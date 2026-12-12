@@ -58,6 +58,7 @@ function = { value = "The second seal rubs, and can hold the full pressure for a
 material = "Carbon against a hard face, in a steel housing"
 mass = { value = "250 kg", range = 90 }
 removable = true
+before-lifting = { value = "Everything that is named for the seal package as a whole." }
 
 [parts]
 stage-1 = { is = "./stage-1" }
