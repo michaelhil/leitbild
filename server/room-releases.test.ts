@@ -73,7 +73,7 @@ describe("the releases of the editions", () => {
     expect(library.shipped.length).toBe(editions.length);
     for (const r of library.shipped) {
       const build = library.catalog.releases.find(b => r.build === b.id)!;
-      expect([r.id, r.build, r.format]).toEqual([build.asset + "@" + build.version, build.id, "components-release/1"]);
+      expect([r.id, r.build, r.format]).toEqual([build.asset + "@" + build.version, build.id, "components-release/2"]);
       expect("release" in open(r, { id: r.id, digest: r.digest })).toBe(true);
       expect(library.catalog.editions.of(build.id)!.digest).toBe(r.digest);
       expect(library.catalog.editions.current(r.id)!.digest).toBe(r.digest);

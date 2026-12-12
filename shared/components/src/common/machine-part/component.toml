@@ -1,0 +1,10 @@
+# One thing of a machine that a person names, handles or looks at. It has no facts of its own: each use states them.
+label = "Machine part"
+
+[properties]
+function = { label = "What it does" }
+material = { label = "Material" }
+mass = { unit = "kg", label = "Mass" }
+removable = { label = "Can be taken out" }
+off-first = { label = "Must be off first" }
+before-lifting = { label = "Before it is lifted" }

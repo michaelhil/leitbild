@@ -1,0 +1,155 @@
+# The motor of a reactor coolant pump: upright, with its flywheel, bearings and oil system. One lift with everything on it.
+# Sources, in short form below: [PCSR] safety report of a 1,650 MWe PWR, sub-chapter 5.4, https://www.edfenergy.com/media/20572/download
+# [LUB] motor lubrication guide, EPRI 1013456 · [REF] a motor maker's reference list, 2018 · [SWING] a 1997 paper on the pump motors
+# of a 1,150 MWe plant
+label = "Pump motor"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+rated-power = { value = "6 MW", allowed = [4.5, 8], unit = "MW", label = "Rated power", class = "decided", evidence = "A 5,968 kW motor drives each pump of a 50 Hz four-loop plant [REF]; others run from 4.5 to 8.7 MW. Cold water needs 5.9 MW." }
+voltage = { value = "6.6 kV", label = "Voltage", class = "decided", evidence = "The unit bus of the reference plant; published motors take 6 to 11 kV." }
+frequency = { value = "50 Hz", label = "Frequency", class = "decided", evidence = "The grid of the reference plant." }
+pole-pairs = { value = "2 count", label = "Pole pairs", class = "computed", evidence = "Four poles turn at 1,500 rpm on 50 Hz." }
+rated-current = { value = "625 A", range = 30, label = "Current at rated power", class = "computed", evidence = "6 MW at 6.6 kV, efficiency 0.955 and power factor 0.88." }
+efficiency = { value = 0.955, range = 0.01, label = "Efficiency", evidence = "Published: 0.96 for a pump motor of 8 MW." }
+mass = { value = "44 t", range = 6, unit = "t", label = "Mass, with flywheel, dry", class = "decided", evidence = "Published pump motors weigh 40 to 61 t, the heaviest for a much larger pump." }
+slip-curve = { value = [0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1], unit = "1", label = "Slip, points of the two curves below", evidence = "Shape of a large deep-bar motor, own judgement; held only against the published need to start at 75 to 80 % voltage [SWING]." }
+torque-curve = { value = [0, 1, 1.65, 2.2, 1.9, 1.4, 0.95, 0.8, 0.75, 0.75], unit = "1", label = "Torque against slip, over rated torque", evidence = "As the slip points." }
+current-curve = { value = [0.3, 1, 1.7, 2.9, 3.8, 4.4, 4.9, 5.2, 5.4, 5.5], unit = "1", label = "Current against slip, over rated current", evidence = "As the slip points; published starting currents are 5 to 6.5 times the rated one." }
+copper-loss = { value = "60 kW", range = 30, unit = "kW", label = "Loss in the windings at rated power", evidence = "About 1 % of rated power." }
+core-loss = { value = "60 kW", range = 30, unit = "kW", label = "Loss in the iron", evidence = "About 1 % of rated power." }
+winding-heat-capacity = { value = "3 MJ/K", range = 1, unit = "MJ/K", label = "Heat the windings hold", evidence = "Some 2.5 t of copper with its slot iron." }
+winding-cooling = { value = "1700 W/K", range = 600, label = "Cooling of the windings", evidence = "Gives a rise of about 70 K at rated load, usual practice for such windings." }
+winding-limit = { value = "423 K", range = 12, label = "Highest winding temperature", evidence = "150 °C; plants state 130 to 155 °C." }
+bearing-alarm = { value = "353 K", range = 5, label = "Bearing temperature, alarm", evidence = "80 °C, own judgement below the stop." }
+bearing-stop = { value = "363 K", range = 7, label = "Bearing temperature, stop the pump", evidence = "90 °C; plants state 79 to 93 °C, seen in search extracts only." }
+oil-volume = { value = "0.98 m3", range = 0.2, label = "Oil, both bearings", class = "document", evidence = "0.90 m3 above with its cooler and 0.08 m3 below [LUB]." }
+oil-heat-capacity = { value = "2 MJ/K", range = 0.6, unit = "MJ/K", label = "Heat the bearing oil holds", evidence = "The upper bearing's oil with the metal it wets." }
+oil-cooling = { value = "3000 W/K", range = 1000, label = "Cooling of the bearing oil", evidence = "Gives a rise of about 20 K at speed." }
+oil-lift-pressure = { value = "8.3 MPa", label = "Oil lift pressure", class = "document", evidence = "Motor lubrication guide [LUB]." }
+film-speed = { value = "100 rpm", range = 30, label = "Speed above which the thrust bearing carries itself", evidence = "Own judgement; the pawls of the anti-reverse device lift near 80 rpm." }
+off-first = { label = "Must be off first" }
+before-lifting = { label = "Before it is lifted" }
+starts-a-year = { value = "30 1/y", unit = "1/y", label = "Starts allowed in a year", class = "document", evidence = "Stated for one pump of 1,000 rpm in a university textbook on PWR equipment." }
+
+[ports.power]
+kind = "electricalAc"
+dir = "in"
+values = { load = "rated-power" }
+[ports.cooling-water-in]
+kind = "coolingWater"
+dir = "in"
+[ports.cooling-water-out]
+kind = "coolingWater"
+dir = "out"
+
+[types.stator]
+is = "machine-part"
+label = "Stator and frame"
+[types.stator.properties]
+function = { value = "Makes the turning field; its frame carries everything above the motor stand." }
+material = "Steel frame, laminated iron, copper"
+removable = false
+
+[types.rotor]
+is = "machine-part"
+label = "Motor rotor and shaft"
+[types.rotor.properties]
+function = { value = "Turns with the field and drives the pump through the spool piece." }
+material = "Steel shaft, laminated iron, copper bars"
+removable = false
+
+[types.flywheel]
+is = "machine-part"
+label = "Flywheel"
+[types.flywheel.properties]
+function = { value = "Keeps the pump turning, and water flowing through the core, after the power is lost." }
+material = "Rolled low-alloy steel plate"
+mass = { value = "3950 kg", range = 300, class = "computed", evidence = "A steel disc of 1.67 m and 0.24 m with a bore of 0.35 m: 1,440 kg m² of the rotor inertia." }
+removable = true
+off-first = ["flywheel-cover"]
+
+[types.flywheel-cover]
+is = "machine-part"
+label = "Flywheel cover"
+[types.flywheel-cover.properties]
+function = { value = "Keeps people and loose things away from the flywheel." }
+material = "Steel plate"
+mass = { value = "500 kg", range = 200 }
+removable = true
+
+[types.thrust-bearing]
+is = "machine-part"
+label = "Upper guide and thrust bearing"
+[types.thrust-bearing.properties]
+function = { value = "Carries the weight of the rotors and the thrust of the water, up and down, on tilting pads in oil." }
+material = "White-metal pads on steel"
+removable = false
+
+[types.lower-bearing]
+is = "machine-part"
+label = "Lower guide bearing"
+[types.lower-bearing.properties]
+function = { value = "Holds the motor shaft sideways above the coupling, in an oil pot with its own cooler." }
+material = "White-metal pads on steel"
+removable = false
+
+[types.anti-reverse]
+is = "machine-part"
+label = "Anti-reverse device"
+[types.anti-reverse.properties]
+function = { value = "Stops the pump from being driven backwards by the other loops." }
+material = "Steel pawls and ratchet plate"
+removable = false
+
+[types.oil-lift-pump]
+is = "machine-part"
+label = "Oil lift pump"
+[types.oil-lift-pump.properties]
+function = { value = "Puts oil under the thrust pads before a start, so that metal never rubs on metal." }
+mass = { value = "200 kg", range = 100 }
+removable = true
+
+[types.oil-cooler]
+is = "machine-part"
+label = "Oil cooler"
+[types.oil-cooler.properties]
+function = { value = "Takes the heat out of the upper bearing's oil." }
+material = "Steel shell, tubes"
+mass = { value = "1200 kg", range = 300 }
+removable = true
+
+[types.air-coolers]
+is = "machine-part"
+label = "Air coolers"
+[types.air-coolers.properties]
+function = { value = "Take the heat out of the air that cools the windings." }
+material = "Finned tubes in steel boxes"
+mass = { value = "3000 kg", range = 1000 }
+removable = true
+
+[types.terminal-box]
+is = "machine-part"
+label = "Terminal box"
+[types.terminal-box.properties]
+function = { value = "Where the power cables end." }
+material = "Steel"
+mass = { value = "300 kg", range = 150 }
+removable = true
+
+[parts]
+stator = { is = "./stator" }
+rotor = { is = "./rotor" }
+flywheel = { is = "./flywheel" }
+flywheel-cover = { is = "./flywheel-cover" }
+thrust-bearing = { is = "./thrust-bearing" }
+lower-bearing = { is = "./lower-bearing" }
+anti-reverse = { is = "./anti-reverse" }
+oil-lift-pump = { is = "./oil-lift-pump" }
+oil-cooler = { is = "./oil-cooler" }
+air-coolers = { is = "./air-coolers" }
+terminal-box = { is = "./terminal-box" }

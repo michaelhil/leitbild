@@ -1,0 +1,2 @@
+[units]
+degC = { of = "temperature", factor = 1 }

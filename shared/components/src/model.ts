@@ -279,7 +279,7 @@ export function check(lib: Library, ref: string, complete = false): Finding[] {
       const above = [...new Set(chain.slice(1).flatMap(x => Object.keys(x.props)))], d = declOf(lib, t, n)!
       if (local && t.is && !above.includes(n)) add(t, 'undeclared', `"${n}" is not a property of ${t.is}, which has: ${above.join(', ') || 'none'}. Use one of those, or declare "${n}" on ${t.is} first`)
       for (const u of new Set([p.decl.unit, p.decl.limitUnit, ...p.stmts.map(s => s.unit)])) if (u && u !== '?' && !has(U, u))
-        add(t, 'unknown-unit', `${n}: unknown unit "${u}"; write it in a unit of the table, or add it to library.toml under [units] with its sort and factor`)
+        add(t, 'unknown-unit', `${n}: unknown unit "${u}"; write it in a unit of the table (0 °C is 273.15 K), or add it to library.toml under [units]`)
       const du = p.decl.unit
       if (du && d.unit && has(U, du) && has(U, d.unit) && U[du]!.of !== U[d.unit]!.of) add(t, 'wrong-unit', `${n} is in "${d.unit}", a ${U[d.unit]!.of}; it cannot be declared in "${du}", a ${U[du]!.of}`)
       const mine = limits(lib.words, p.decl, d.unit), up = chain[1] && declOf(lib, chain[1], n)?.allowed

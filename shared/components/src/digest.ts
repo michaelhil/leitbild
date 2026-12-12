@@ -1,6 +1,7 @@
 // The type digest: sha256 over the meaning of a type. It covers the type, its base chain, every local type and its chain,
-// the type of every part and its chain, their frames, ports, shape, carried, parts and connections, and the word lists;
-// where any of them has parts, also which of them the digest is of. Earlier names (was) and retired names count where stated.
+// the type of every part and its chain, their frames, ports, shape, carried, parts and connections, and the units their
+// values, declarations and limits are written in, no others: a unit added to the table moves no digest. Where any of them
+// has parts, also which of them the digest is of. Earlier names (was) count where stated.
 // File names are left out, so moving a statement to another file does not change it.
 import { find, isObj, lineage, type Comp, type Library } from './model.ts'
 import { assembly, typeOf } from './parts.ts'
@@ -13,8 +14,8 @@ export function canonical(x: unknown): string {
   if (x instanceof Date) return JSON.stringify(x.toISOString())
   return JSON.stringify(x) ?? 'null'
 }
-/** What the digest covers; empty when there is no such component. */
-export function digestInput(lib: Library, ref: string): string {
+/** Every type a component reaches, itself first: bases, local types and the types of parts, and theirs. */
+export function reach(lib: Library, c: Comp): Comp[] {
   const all = new Set<Comp>(), take = (t: Comp) => {
     for (const x of lineage(lib, t)) if (!all.has(x)) {
       all.add(x)
@@ -22,10 +23,16 @@ export function digestInput(lib: Library, ref: string): string {
       for (const p of Object.values(assembly(lib, x).parts)) { const y = typeOf(lib, x, p); if (y) take(y) }
     }
   }
+  take(c)
+  return [...all]
+}
+/** What the digest covers; empty when there is no such component. */
+export function digestInput(lib: Library, ref: string): string {
   const c = find(lib, ref)
   if (!c) return ''
-  take(c)
-  const meaning = [...all].map(t => {
+  const all = reach(lib, c), used = new Set(all.flatMap(t => Object.values(t.props).flatMap(p => [p.decl.unit, p.decl.limitUnit, ...p.stmts.map(s => s.unit)])))
+  const units = Object.fromEntries(Object.entries(lib.words.units).filter(([u]) => used.has(u)))
+  const meaning = all.map(t => {
     const { findings, ...more } = body(lib, t), { findings: _, ...joined } = assembly(lib, t)
     // Parts and connections join the sections only where they are stated, so a digest taken before they existed holds.
     if (Object.keys(joined.parts).length || Object.keys(joined.connections).length) Object.assign(more, joined)
@@ -36,8 +43,8 @@ export function digestInput(lib: Library, ref: string): string {
     }
   }).sort((a, b) => a.id < b.id ? -1 : 1)
   // A component and one of its parts may each hold the other (a cycle check reports): the root then tells their digests apart.
-  const parts = [...all].some(t => Object.keys(assembly(lib, t).parts).length)
-  return canonical({ ...(parts ? { root: c.id } : {}), types: meaning, words: lib.words })
+  const parts = all.some(t => Object.keys(assembly(lib, t).parts).length)
+  return canonical({ ...(parts ? { root: c.id } : {}), types: meaning, units })
 }
 /** The sha256 of digestInput, or '' when there is no such component. */
 export const digest = (lib: Library, ref: string): string => {
