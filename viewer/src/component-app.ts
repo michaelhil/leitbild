@@ -28,7 +28,7 @@ export async function startComponentApp() {
   document.body.append(h("div", "cp-shell", panel, stage));
 
   const [list, { releases }] = await Promise.all([read<CardList>("/components/index.json"), read<{ releases: RoomRelease[] }>(API + "/catalog")]);
-  let card: ComponentCard | undefined, part: CardPart | undefined, tab: typeof TABS[number] = "Facts", look: Look = PLAIN, view: ComponentView | undefined, turn = 0, find = "", person = false, moreOpen = false;
+  let card: ComponentCard | undefined, part: CardPart | undefined, tab: typeof TABS[number] = "Facts", look: Look = PLAIN, view: ComponentView | undefined, turn = 0, find = "", person = false, moreOpen = false, before: Side | undefined;
   const cards = new Map<string, Promise<ComponentCard>>();
   const cardOf = (id: string) => { let c = cards.get(id); if (!c) cards.set(id, c = read<ComponentCard>(`/components/${encodeURIComponent(id)}.json`)); return c; };
   const release = () => releases.find((r) => r.id === card?.release);
@@ -57,7 +57,8 @@ export async function startComponentApp() {
     if (!part) view?.fit();
   }
 
-  const cutOpen = (cut: Look["cut"]) => { set({ cut }); if (cut) view!.face(cut, part?.node); };
+  /** A cut is looked at square on; closed again, the model is seen from where it was before. */
+  const cutOpen = (cut: Look["cut"]) => { if (!look.cut) before = view!.side(); set({ cut }); if (cut) view!.face(cut, part?.node); else view!.fit(part?.node, before); };
   function drawTools() {
     if (!card || !release()) { tools.replaceChildren(); return; }
     const cut = look.cut, press = (label: string, on: boolean, run: () => void, title?: string) => { const b = button(label, run, "cp-tool"); b.setAttribute("aria-pressed", String(on)); if (title) b.title = title; return b; };
@@ -72,7 +73,7 @@ export async function startComponentApp() {
     if (releases.some((r) => r.peopleUrl && !r.retained)) row.append(press("Person", person, () => void stand(!person), "Somebody of average height beside it, for its size"));
     row.append(fit);
     if (look.hidden.length) row.append(press(`Show ${look.hidden.length} hidden`, false, () => set({ hidden: [] })));
-    tools.replaceChildren(row);
+    tools.replaceChildren(row); view?.above(stage.getBoundingClientRect().bottom - row.getBoundingClientRect().top);
   }
 
   // ---- the panel
@@ -104,12 +105,19 @@ export async function startComponentApp() {
   }
   function adjusters(r: RoomRelease): Node[] {
     const joints = r.joints.filter((j) => !j.locked && typeof j.neutral === "number"); if (!joints.length) return [];
-    const show = (j: RoomJoint, v: number) => quantity({ value: j.type === "revolute" ? v * 180 / Math.PI : v * 100, unit: j.type === "revolute" ? "deg" : "cm" })!;
-    return [h("h2", "cp-head2", "Adjustments"), h("div", "cp-adjust", ...joints.map((j) => {
+    // a slide that is counted from where it was drawn has no height or length of its own to tell, only how far it has moved
+    const show = (j: RoomJoint, v: number) => {
+      const turns = j.type === "revolute", n = turns ? v * 180 / Math.PI : v * 100, q = quantity({ value: n, unit: turns ? "deg" : "cm" })!;
+      return turns || j.neutral !== 0 ? q : Math.abs(n) < .05 ? "As drawn" : n > 0 ? "+" + q : q;
+    };
+    // "Seat position: height" stands under "Seat position"
+    const words = (j: RoomJoint) => { const [section, name] = (j.label ?? j.id).split(": ") as [string, string?]; return name ? { section: section === "Other" ? "" : section, name: upper(name) } : { section: "", name: upper(section) }; };
+    const sections = [...new Set(joints.map((j) => words(j).section))];
+    return [h("h2", "cp-head2", "Adjustments"), ...sections.map((section) => h("div", "cp-adjust", section ? h("h3", null, section) : null, ...joints.filter((j) => words(j).section === section).map((j) => {
       const at = Number(look.pose[j.id] ?? j.neutral), s = h("input"), out = h("output", null, show(j, at)); s.type = "range"; s.min = String(j.lower); s.max = String(j.upper); s.step = "any"; s.value = String(at);
       s.oninput = () => { look = { ...look, pose: { ...look.pose, [j.id]: Number(s.value) as JointValue } }; view?.set(look); out.textContent = show(j, Number(s.value)); };
-      return h("label", null, h("span", null, upper((j.label ?? j.id).replace(/^Other: /, ""))), out, s);
-    }))];
+      return h("label", null, h("span", null, words(j).name), out, s);
+    })))];
   }
   function tree(parent?: string): HTMLElement {
     return h("ul", "cp-tree", ...card!.parts.filter((p) => p.parent === parent).map((p) => {

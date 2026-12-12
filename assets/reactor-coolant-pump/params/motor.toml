@@ -3,7 +3,7 @@
 # "The drawing": as in stack.toml, a published section read to about 5 % and multiplied by 0.90. "Own": engineering judgement; no public
 # source gives the figure for a pump of this size. A list's evidence says what its numbers are, in order.
 [motor]
-facets = { value = [72, 36, 28, 16, 8], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: flat faces round the large shells, the rotor's iron, the parts inside, small flanges, and pipes." }
+facets = { value = [72, 36, 40, 16, 8], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: flat faces round the large shells, the rotor's iron, the parts inside, small flanges, and pipes." }
 bolts = { value = [[0.032, 0.024], [0.021, 0.015], [0.014, 0.010]], unit = "m", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Hexagon heads, radius over the corners and height: about M36 for the foot and the flywheel, M24 for flanges, M16 for covers." }
 
 # ---- frame

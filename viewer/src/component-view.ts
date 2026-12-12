@@ -29,8 +29,6 @@ export type Side = [number, number, number];
 const ACCENT = new THREE.Color(0x1d8f77), CHOSEN = 0x80;
 /** What was cut, in one family of warm tones: the parts take them in turn, so that neighbours can be told apart. */
 const CUT_FACES = [0xdcc3a0, 0xc9a27c, 0xe6d6bd, 0xb98f6a, 0xd2b08c].map((c) => new THREE.Color(c));
-/** The bars over the picture take this much of its foot, in pixels. */
-const FOOT = 70;
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** What is faded: only its outline shows, so that many layers over each other stay clear; never over the chosen part, which marks
@@ -172,7 +170,7 @@ export class ComponentView {
     Object.assign(cam, { left: -s.radius * 1.5, right: s.radius * 1.5, top: s.radius * 1.5, bottom: -s.radius * 1.5, near: s.radius, far: s.radius * 6 }); cam.updateProjectionMatrix();
     k.shadow.normalBias = s.radius * .004; k.shadow.bias = -.0004;
     this.floor.position.set(s.center.x, this.box.min.y - s.radius * .0005, s.center.z); this.floor.scale.setScalar(s.radius * 6);
-    this.fit(undefined, side, true);
+    this.first = side; this.fit(undefined, side, true);
     return true;
   }
   private clear() {
@@ -194,16 +192,16 @@ export class ComponentView {
    *  corner of its box stays in the picture: from the side it is seen from now, or from `from`. */
   fit(node?: string, from?: Side, start = false) {
     const b = this.bounds(node), whole = this.box.getBoundingSphere(new THREE.Sphere()).radius, mid = new THREE.Vector3(), c = this.renderer.domElement;
-    if (node) b.expandByScalar(Math.max(b.getBoundingSphere(new THREE.Sphere()).radius * .3, whole * .04)); else if (this.someone?.object()?.visible) b.union(this.someone.box()!);
     const cut = this.look.cut;      // what is cut away needs no room
     if (cut) {
       const [lo, hi] = this.ends(cut.axis), at = lo + (hi - lo) * cut.at, up = cut.axis === "y" ? -at : at, k = PICTURE[cut.axis], here = THREE.MathUtils.clamp(up, b.min[k], b.max[k]);
       if ((cut.axis === "y" ? -cut.away : cut.away) > 0) b.max[k] = here; else b.min[k] = here;
     }
+    if (node) b.expandByScalar(Math.max(b.getBoundingSphere(new THREE.Sphere()).radius * .3, whole * .04)); else if (this.someone?.object()?.visible) b.union(this.someone.box()!);
     b.getCenter(mid);
     const away = (from ? new THREE.Vector3(...from) : this.camera.position.clone().sub(this.controls.target)).normalize();
     const right = new THREE.Vector3(0, 1, 0).cross(away).normalize(), up = away.clone().cross(right), half = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    const high = half * (1 - (FOOT + 40) / Math.max(240, c.clientHeight)), wide = half * this.camera.aspect * .9; let far = 0;
+    const high = half * (1 - (this.foot + 40) / Math.max(240, c.clientHeight)), wide = half * this.camera.aspect * .9; let far = 0;
     for (let i = 0; i < 8; i++) {
       const p = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(mid), near = p.dot(away);
       far = Math.max(far, near + Math.abs(p.dot(right)) / wide, near + Math.abs(p.dot(up)) / high);
@@ -213,7 +211,9 @@ export class ComponentView {
     this.move = { from: [this.controls.target.clone(), this.camera.position.clone()], to: [mid, to], start: performance.now() }; this.draw();
   }
 
-  /** Somebody of average height beside the model, for its size: at its front left corner as the first view shows it. */
+  private first: Side = START;
+  /** Somebody of average height beside the model, for its size: just beyond its left end as the first view shows it, so that nobody
+   *  stands in front of what there is to see. */
   private someone?: RoomAvatar; private asked = false;
   async person(on: boolean, from?: RoomRelease): Promise<boolean> {
     this.asked = on;
@@ -221,7 +221,8 @@ export class ComponentView {
     if (!from || !this.placed) return false;
     const { RoomAvatar } = await import("./room-person-renderer.ts"), model = this.placed, current = () => this.asked && this.placed === model;
     if (!current()) return false;
-    const who: RoomPerson = { id: "scale", label: "Person", stand: { x: this.box.min.x - .4, y: -this.box.max.z, heading: -30, release: from.id },
+    const [east, , south] = this.first, left = new THREE.Vector3(-south, 0, east).normalize(), { min, max } = this.box, beside = { x: (left.x < 0 ? min : max).x + left.x * .5, z: (left.z < 0 ? min : max).z + left.z * .5 };
+    const who: RoomPerson = { id: "scale", label: "Person", stand: { x: beside.x, y: -beside.z, heading: THREE.MathUtils.radToDeg(Math.atan2(-south, east)) + 19, release: from.id },
       state: { style: "dressed", sex: "female", tone: "medium", glasses: false, headset: false, preset: null, body: {}, posture: "standing" } };
     const a = this.someone ??= new RoomAvatar(this.renderer, async () => {});
     await a.stand(this.people, from, who, {}, current);
@@ -321,9 +322,14 @@ export class ComponentView {
     side: side as THREE.Side, colorWrite: false, depthWrite: false, depthTest: false, stencilWrite: true, stencilWriteMask: CHOSEN - 1, stencilFunc: THREE.AlwaysStencilFunc,
     stencilFail: op as THREE.StencilOp, stencilZFail: op as THREE.StencilOp, stencilZPass: op as THREE.StencilOp }));
 
+  /** How much of the picture's foot the bar over it takes, in pixels. */
+  private foot = 0;
+  above(foot: number) { if (Math.abs(foot - this.foot) > 1) { this.foot = foot; this.resize(); } }
+  /** The side the model is seen from now. */
+  side(): Side { return this.camera.position.clone().sub(this.controls.target).normalize().toArray(); }
   private resize() {
     const w = this.host.clientWidth || 1, h = this.host.clientHeight || 1;
-    this.camera.aspect = w / h; this.camera.setViewOffset(w, h, 0, FOOT / 2, w, h); this.renderer.setSize(w, h); this.draw();
+    this.camera.aspect = w / h; this.camera.setViewOffset(w, h, 0, this.foot / 2, w, h); this.renderer.setSize(w, h); this.draw();
   }
   draw() { this.frame ||= requestAnimationFrame((now) => {
     this.frame = 0;

@@ -13,7 +13,7 @@ title = "Reactor coolant pump"
 frame = "Metres, right-handed, Z up. The origin is on the shaft axis at the lower end of the suction nozzle; X points out along the discharge nozzle."
 groups = ["stack", "pump", "motor"]
 stage = { min = [-2.2, -2.2, -1.7], max = [2.2, 2.2, 8.5] }
-budget = { triangles = 120000, bytes = 2600000, primitives = 90 }
+budget = { triangles = 120000, bytes = 2700000, primitives = 90 }
 
 [materials]
 cast_stainless = { color = "#a3a8ab", metallic = 0.55, roughness = 0.62 }   # casing, diffuser, impeller: cast, matt

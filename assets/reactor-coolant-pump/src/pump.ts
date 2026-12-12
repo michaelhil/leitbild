@@ -8,7 +8,7 @@ import { blockBranch, cast, roundBranch } from "./lib/pump-casting.ts";
 import { bladeRow } from "./lib/pump-blades.ts";
 import { drum } from "./lib/pump-shell.ts";
 
-const BIG = 80, MID = 56, HAND = 44, SMALL = 36, INSIDE = 20;   // points round a ring: the large ones (a multiple of twice the 20 studs), the wide internals, seals and coupling, the shaft, rings hidden in a housing
+const BIG = 80, MID = 56, HAND = 44, SMALL = 36, INSIDE = 32;   // points round a ring: the large ones (a multiple of twice the 20 studs), the wide internals, seals and coupling, the shaft, rings hidden in a housing
 const span = (c: Ctx, key: string) => c.arr(`stack.${key}`) as Vec2;
 const studHoles = (c: Ctx, radius: number, depth?: number): Holes => ({ count: c.p("studs.count"), pitch: c.p("studs.circle") / 2, radius, depth, sides: 10 });
 const line = (c: Ctx, key: string, size: number) => (c.arr(key) as Vec2[]).map(([r, z]): Vec2 => [r * size, z * size]);

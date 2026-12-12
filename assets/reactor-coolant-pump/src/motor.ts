@@ -66,7 +66,7 @@ export const components: GroupModule["components"] = {
 
   C_lower_bearing(c) {
     const { a, l } = of(c), [, , inside, few, round] = a("facets"), [r0, r1, w, h, pipeH] = a("low_pot"), [fr, f0, f1] = a("low_flange"), [l0, lz] = a("low_lid"), [p0, p1, pz0, pz1, pn] = a("low_pads"), [hr, h0] = a("low_holder"), [cr, ct, cz, cp, cn] = a("low_coil"), half = a("pad_half")[1];
-    const pot = casing(inside, 2, [[r0, pipeH], [r0 + w, pipeH], [r0 + w, w], [r1 - w, w], [r1 - w, h], [hr, h], [hr, h0], [p1, h0], [p1, h], [l0, h]], [[r0, 0], [r1, 0], [r1, f0], [fr, f0], [fr, f1], [r1, f1], [r1, lz], [l0, lz]]);
+    const pot = casing(inside, 1, [[r0, pipeH], [r0 + w, pipeH], [r0 + w, w], [r1 - w, w], [r1 - w, h], [hr, h], [hr, h0], [p1, h0], [p1, h], [l0, h]], [[r0, 0], [r1, 0], [r1, f0], [fr, f0], [fr, f1], [r1, f1], [r1, lz], [l0, lz]]);
     return [
       c.kit.part("paint_motor", pot),
       c.kit.part("bearing_metal", atAngles(arcBlock(p0, onRound(p1, inside / 2)(0), pz0, pz1, -half, half, 3), evenly(pn))),
@@ -76,10 +76,10 @@ export const components: GroupModule["components"] = {
   },
 
   C_thrust_bearing(c) {
-    const { a, l } = of(c), [, iron, inside, , round] = a("facets"), [r0, r1, w, h, pipeH, fr, ft] = a("pot"), [l0, lz] = a("pot_lid"), [t0, t1, lo0, lo1, hi0, hi1, pn] = a("thrust_pads"), [g0, g1, gz0, gz1, gr] = a("guide_pads"), [half, gHalf] = a("pad_half");
+    const { a, l } = of(c), [fine, , inside, , round] = a("facets"), [r0, r1, w, h, pipeH, fr, ft] = a("pot"), [l0, lz] = a("pot_lid"), [t0, t1, lo0, lo1, hi0, hi1, pn] = a("thrust_pads"), [g0, g1, gz0, gz1, gr] = a("guide_pads"), [half, gHalf] = a("pad_half");
     const pads = (ri: number, ro: number, z0: number, z1: number, ha: number, n: number) => atAngles(arcBlock(ri, ro, z0, z1, -ha, ha, n), evenly(pn));
     return [
-      c.kit.part("paint_motor", casing(iron, 2, [[r0, pipeH], [r0 + w, pipeH], [r0 + w, w], [r1 - w, w], [r1 - w, h], [t1, h], [t1, hi1], [l0, hi1]], [[r0, 0], [fr, 0], [fr, ft], [r1, ft], [r1, h - 2 * w], [fr, h - 2 * w], [fr, lz], [l0, lz]])),
+      c.kit.part("paint_motor", casing(fine, 2, [[r0, pipeH], [r0 + w, pipeH], [r0 + w, w], [r1 - w, w], [r1 - w, h], [t1, h], [t1, hi1], [l0, hi1]], [[r0, 0], [fr, 0], [fr, ft], [r1, ft], [r1, h - 2 * w], [fr, h - 2 * w], [fr, lz], [l0, lz]])),
       c.kit.part("forged_steel", turned([[t0, w], [gr, w], [gr, gz1 + w], [g1, gz1 + w], [g1, lo0], [t0, lo0]], inside)),
       c.kit.part("machined_steel", turned(l("collar") as Vec2[], inside), ...[lz, ft].map((z) => atAngles(place(hex(l("bolts")[0]), [(r1 + fr) / 2, 0, z]), evenly(round)))),   // the water lifts the shaft against the lid
       c.kit.part("bearing_metal", pads(t0, t1, lo0, lo1, half, 2), pads(l0, t1, hi0, hi1, half, 2), pads(g0, onRound(g1, inside)(0), gz0, gz1, gHalf, 3)),
