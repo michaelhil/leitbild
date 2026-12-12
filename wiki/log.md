@@ -3035,3 +3035,8 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   place, the open pump was hardly visible. All corrected.
 - **Run**: the pump in a small simulation, on the tested prototype of the preparation work. It follows two measured trips of a plant.
   The first version stood still on a fast screen: steps shorter than 0.05 s were rounded away. Found by looking, now a test.
+- A second look by a pump engineer and a designer (agents). The engineer found the physics right and these wrong: the heat of the rotor's
+  slip was missing (a low voltage cooled the windings), the band of the seals was drawn from its two ends only, and one sentence told the
+  crew to bring water back to hot seals. The designer refused warnings that vanish, a curve that went flat at the top of its scale, and a
+  panel that hid half its curves on a laptop. All corrected: a lasting list of what happened, scales that grow, all seven curves in view,
+  the model cut open, and what is too hot coloured on it. Of 41 mistakes planted in the model the tests now find all but one, which changes nothing that can be read.

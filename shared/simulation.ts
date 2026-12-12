@@ -9,19 +9,24 @@ export type Values = Readonly<Record<string, number | readonly number[]>>;
 /** One thing a person sets: one of a few named positions. */
 export interface Setting { id: string; label: string; options: readonly { id: string; label: string }[] }
 export type Settings = Readonly<Record<string, string>>;
-/** One thing a person reads, drawn over time between `from` and `to` (in `unit`). `part`: where on the component it is.
- *  `marks`: needs that are limits, the last the gravest. */
-export interface Reading { id: string; label: string; unit: string; from: number; to: number; digits: number; part?: string; marks?: readonly { need: string; label: string }[] }
+/** One thing a person reads, drawn over time from `from` to `to` (in `unit`), or as far as it goes: at most to `end`, beyond which the
+ *  simulation means nothing. `part`: where on the component it is, `made`: only what is of this material there. `marks`: needs that are limits, the last the gravest. */
+export interface Reading { id: string; label: string; unit: string; from: number; to: number; end?: number; digits: number; part?: string; made?: string; marks?: readonly { need: string; label: string }[] }
 /** A number, or the least and most it can be where nobody knows it better. */
 export type Read = Readonly<Record<string, number | readonly [number, number]>>;
+/** What happened at `t` seconds, or came to be so and why. `grave`: 1 asks for attention, 2 for action. `over`: when it stopped being so. */
+export interface Note { t: number; text: string; grave?: 1 | 2; over?: number }
 export interface Run {
   readonly time: number; readonly settings: Settings;
+  /** Why a setting cannot have this option now, in a word or two. */
+  cannot(setting: string, option: string): string | undefined;
+  /** Changes what can be changed. */
   set(change: Settings): void;
   /** On by so much; short calls add up to the same as one long one. */
   go(seconds: number): void;
   read(): Read;
-  /** What a person has to know now: a limit passed, something missing. */
-  says(): string[];
+  /** All that has happened, the earliest first. */
+  notes(): readonly Note[];
 }
 export interface Simulation {
   label: string; about: string;

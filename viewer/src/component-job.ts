@@ -51,13 +51,13 @@ export const summary = (job: Job) => { const e = effort(job); return `${job.step
 
 /** The panel under the page's heading: the steps, the open one told in full. `seen`: what a briefing has uncovered. */
 export function jobPanel(card: ComponentCard, w: Work, row: (f: Fact) => HTMLElement, seen: Set<string>, redraw: () => void): Node[] {
-  const { job, at, briefing } = w, link = (label: string, on: boolean, href: string) => { const a = h("a", null, label); a.href = href; if (on) a.setAttribute("aria-current", "true"); return a; };
+  const { job, at, briefing } = w, link = (label: string, on: boolean, href: string) => { const a = h("a", null, label); a.href = href; if (on) a.setAttribute("aria-current", "true"); return a; }, way = (label: string, on: boolean, href: string) => { const a = link(label, on, href); a.dataset.key = label; return a; };
   const list = h("ol", "cp-job" + (briefing ? " cp-briefing" : ""), ...stepsOf(w).map((n) => {
     const step = job.steps[n - 1], a = link(step?.do ?? "Before the work starts", n === at, jobAddress(card, job, briefing, n)); a.className = "cp-jobstep" + (n ? "" : " cp-first"); if (n) a.prepend(h("span", "cp-num", String(n)));
     if (step?.critical) a.append(h("span", "cp-mark cp-danger", "Critical")); if (step?.hold) a.append(h("span", "cp-mark", "Stop"));
     const li = h("li", null, a); if (n === at) { li.className = "cp-open"; li.append(step ? told(card, job, step, briefing, row, seen, redraw) : start(job, briefing)); } return li;
   }));
-  return [briefed(job).length ? h("div", "cp-ways cp-jobways", link("All steps", !briefing, jobAddress(card, job, false, at)), link("Briefing", briefing, jobAddress(card, job, true, briefed(job).includes(at) ? at : 0))) : h("span"), list];
+  return [briefed(job).length ? h("div", "cp-ways cp-jobways", way("All steps", !briefing, jobAddress(card, job, false, at)), way("Briefing", briefing, jobAddress(card, job, true, briefed(job).includes(at) ? at : 0))) : h("span"), list];
 }
 function start(job: Job, briefing: boolean): HTMLElement {
   const e = effort(job);

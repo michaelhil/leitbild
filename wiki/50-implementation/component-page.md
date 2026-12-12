@@ -16,7 +16,8 @@ tags: [components, viewer, jobs, briefing, simulation]
 - **Cut open** and **Take apart** work on any model that has closed solids and a `[ways]` table ([the asset contract](../40-method/asset-contract.md), section 5).
 - **Jobs** are files of steps, `jobs/<component>/<job>.toml`. They are held against the component's facts and against its model, played
   in the picture, and shown as a briefing.
-- **Run** starts the component's simulation, where there is one: a few things to set, curves of what follows, limits and warnings.
+- **Run** starts the component's simulation, where there is one: a few things to set, curves of what follows, and a list of what
+  happened, when and why. The list stays, so nobody has to catch a warning before it goes; what is past a limit is coloured on the model.
 
 ## What is where
 
@@ -66,7 +67,8 @@ the last answer is uncovered the picture shows the component as it is before the
 
 ## The simulation of the coolant pump
 
-One pump alone in its loop: rotor, motor, the loop's water, bearing oil, motor windings, and the water below the first seal. All its
+One pump alone in its loop: rotor, motor, the loop's water, bearing oil, motor windings, and the water below the first seal. A person
+sets the motor, its supply, the oil lift, the injected water and the cooling water. All its
 values are facts of the shared pump; the test loop and the table of water are its own (`simulations/coolant-pump/component.toml`).
 
 | Held against | Result |
@@ -76,7 +78,13 @@ values are facts of the shared pump; the test loop and the table of water are it
 | Our own pump on the first of the two | within 1.6 %; its inertia was chosen for that |
 | Its energy account, five runs | closes within 0.02 % |
 | Steps five times shorter | the same within 0.5 rpm and 2 kg/s |
+| The heat of the water below the seals | what comes in and goes out explains it within 0.01 % |
 
-**Limits.** 21 of its 44 values are estimates; the panel lists them all. The worst is how fast the seal heats up, drawn as
-a band. Nothing breaks, the other three pumps are not there, and no protection stops the pump. Losing only the injected water, and a
-rotor that seizes, are left out on purpose: with one pump alone both look harmless, and they are not.
+Before it starts it also checks that the values fit together: a pump that would not run at its own rated speed and flow, or that would
+stand above an alarm in normal running, is refused with the reason.
+
+**Limits.** 21 of its 44 values are estimates; the panel lists them all. The worst is how much water stands below the first seal, and so
+how fast the seals heat up. Twelve amounts between the least and the most are followed side by side, and the curve is the band they
+cover; the two ends alone would miss what lies between once the water comes back. Nothing breaks, the other three pumps are not there,
+no protection stops the pump, repeated starts are not judged, and losing the supply takes neither water away. A rotor that seizes is left
+out on purpose: with one pump alone it looks harmless, and it is not.

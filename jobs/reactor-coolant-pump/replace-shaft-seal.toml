@@ -209,7 +209,6 @@ hours = [2, 6]
 id = "hand-back"
 do = "Clear the area and hand the pump back"
 say = "Take down the hoist, take up the deck, and see that everybody is out. Tell the control room what was done, that the water may rise again, and what to watch at the first start. The locks come off the motor last."
-show = ["motor"]
 hold = { ask = "Are the seals full of water and all joints dry, and is every tool and part on the list accounted for?", by = "the engineer and the lead mechanic", then = ["Seals filled and tight", "Tools and parts counted, none missing"] }
 ends = ["Water under the shaft kept low by the control room", "Motor locked off"]
 who = ["2 mechanics", "1 engineer", "1 operator"]

@@ -17,11 +17,12 @@ export type Axis = "x" | "y" | "z";
 export type Out = Readonly<Record<string, number>>;
 /** node ids are the model's. rest: what is drawn of everything but the chosen part. cut: where the plane stands between the model's
  *  two ends along a model axis (0 to 1), and which side of it is taken away. out: how far parts are on their way out, 0 to 1;
- *  a model is cut or taken apart, not both. lit: the parts it is about, faint: drawn as an outline only. covers: a lid where each of these
+ *  a model is cut or taken apart, not both; whole: parts the cut goes round, as a drawing leaves a shaft. lit: the parts it is about, faint: drawn as an
+ *  outline only, marks: those past a limit, 1 to watch and 2 to act on. covers: a lid where each of these
  *  parts was. */
 export interface Look {
   part?: string; rest: "shown" | "faded" | "hidden"; hidden: readonly string[];
-  cut?: { axis: Axis; at: number; away: 1 | -1 }; out?: Out; lit?: readonly string[]; faint?: readonly string[]; covers?: readonly string[]; pose: Record<string, JointValue>;
+  cut?: { axis: Axis; at: number; away: 1 | -1 }; out?: Out; lit?: readonly string[]; faint?: readonly string[]; whole?: readonly string[]; marks?: Readonly<Record<string, 1 | 2>>; covers?: readonly string[]; pose: Record<string, JointValue>;
 }
 export const PLAIN: Look = { rest: "shown", hidden: [], pose: {} };
 
@@ -30,7 +31,7 @@ const PICTURE = { x: "x", y: "z", z: "y" } as const;
 const FOV = 30, TURN_MS = 480, START: Side = [.86, .3, 1];
 /** Where the camera stands, seen from the model: east, up, south in the picture. */
 export type Side = [number, number, number];
-const ACCENT = new THREE.Color(0x1d8f77), LID = 0xe0912f, CHOSEN = 0x80;
+const ACCENT = new THREE.Color(0x1d8f77), MARKS = { 1: new THREE.Color(0xe2a21c), 2: new THREE.Color(0xcf3b22) } as const, LID = 0xe0912f, CHOSEN = 0x80;
 /** What was cut, in one family of warm tones: the parts take them in turn, so that neighbours can be told apart. */
 const CUT_FACES = [0xdcc3a0, 0xc9a27c, 0xe6d6bd, 0xb98f6a, 0xd2b08c].map((c) => new THREE.Color(c));
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -153,7 +154,7 @@ export class ComponentView {
     const solid = (this.placed?.parts ?? []).filter((m) => m.visible && m.material !== this.fade);
     const sides = solid.map((m) => [m.material].flat().map((x) => x.side));
     if (this.look.cut) for (const m of solid) for (const x of [m.material].flat()) x.side = THREE.DoubleSide;
-    const first = ray.intersectObjects(solid, false).find((h) => !this.look.cut || this.plane.distanceToPoint(h.point) >= 0);
+    const first = ray.intersectObjects(solid, false).find((h) => !this.look.cut || h.object.userData.whole || this.plane.distanceToPoint(h.point) >= 0);
     solid.forEach((m, i) => [m.material].flat().forEach((x, j) => { x.side = sides[i]![j]!; }));
     return first && this.partOf(String(first.object.userData.roomMember));
   }
@@ -189,9 +190,9 @@ export class ComponentView {
   }
   hide() { this.clear(); }
 
-  /** The meshes of a node and of everything under it. */
+  /** The meshes of a node and of everything under it; of "node:material", only those made of it. */
   private under(node: string): Set<THREE.Mesh> {
-    const out = new Set<THREE.Mesh>(); this.placed?.objects.get(node)?.traverse((o) => { if (o instanceof THREE.Mesh && this.own.has(o)) out.add(o); }); return out;
+    const out = new Set<THREE.Mesh>(), [name, made] = node.split(":"); this.placed?.objects.get(name!)?.traverse((o) => { if (o instanceof THREE.Mesh && this.own.has(o) && (!made || [this.own.get(o)!].flat().some((m) => m.name === made))) out.add(o); }); return out;
   }
   /** Where a node is, as it is drawn now; the whole model without one. */
   private bounds(node?: string) {
@@ -202,6 +203,8 @@ export class ComponentView {
    *  each of them. */
   fit(node?: string | readonly string[], from?: Side, start = false, outs: readonly (Out | undefined)[] = [this.look.out]) {
     const nodes = [node ?? []].flat(), boxes = outs.flatMap((out) => { this.part(out); return nodes.length ? nodes.map((n) => this.bounds(n)) : [...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m)); }); this.part(this.look.out);
+    // what a part leaves stays in the picture, across the whole width of the model
+    if (nodes.length && outs.length > 1) boxes.push(new THREE.Box3(new THREE.Vector3(this.box.min.x, boxes[0]!.min.y, this.box.min.z), new THREE.Vector3(this.box.max.x, boxes[0]!.max.y, this.box.max.z)));
     const b = boxes.reduce((all, x) => all.union(x), new THREE.Box3()), whole = this.box.getBoundingSphere(new THREE.Sphere()).radius, mid = new THREE.Vector3(), c = this.renderer.domElement;
     const cut = this.look.cut;      // what is cut away needs no room
     if (cut) {
@@ -305,16 +308,17 @@ export class ComponentView {
 
   /** Every mesh in its place in the look: its own material, the fade, or not drawn; the chosen part and the one pointed at lit. */
   private paint() {
-    const { part, rest, hidden, lit: about = [], faint = [] } = this.look, all = (ids: readonly string[]) => new Set(ids.flatMap((n) => [...this.under(n)])), subject = all(about), outline = all(faint);
+    const { part, rest, hidden, lit: about = [], faint = [], whole = [], marks = {} } = this.look, all = (ids: readonly string[]) => new Set(ids.flatMap((n) => [...this.under(n)])), subject = all(about), outline = all(faint), round = all(whole), marked = new Map(Object.entries(marks).flatMap(([n, grave]) => [...this.under(n)].map((m) => [m, MARKS[grave]] as const)));
     const chosen = part ? this.under(part) : undefined, over = this.over ? this.under(this.over) : undefined, gone = new Set(hidden.flatMap((n) => [...this.under(n)]));
     for (const [m, own] of this.own) {
       const other = !!chosen && !chosen.has(m);
       m.visible = !gone.has(m) && !(other && rest === "hidden"); m.material = (other && rest === "faded") || (outline.has(m) && !subject.has(m)) ? this.fade : own; m.castShadow = m.material !== this.fade;
       for (const x of [own].flat()) Object.assign(x, chosen?.has(m) || subject.has(m) ? { stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp } : { stencilWrite: false });
-      const lit = (chosen?.has(m) && rest === "shown") || subject.has(m) ? .8 : over?.has(m) ? .35 : 0;
-      m.userData.lit = lit;
+      const lit = (chosen?.has(m) && rest === "shown") || subject.has(m) || marked.has(m) ? .8 : over?.has(m) ? .35 : 0, hue = subject.has(m) ? ACCENT : marked.get(m) ?? ACCENT;
+      m.userData.lit = lit; m.userData.hue = hue; m.userData.whole = round.has(m);
+      for (const x of [own].flat()) x.clippingPlanes = round.has(m) ? null : this.planes;
       for (const x of [own].flat()) if (x instanceof THREE.MeshStandardMaterial) {
-        x.userData.plain ??= x.color.clone(); x.color.copy(x.userData.plain as THREE.Color).lerp(ACCENT, lit);
+        x.userData.plain ??= x.color.clone(); x.color.copy(x.userData.plain as THREE.Color).lerp(hue, lit);
       }
     }
     this.cap(); this.draw();
@@ -339,7 +343,7 @@ export class ComponentView {
     this.uncap(); if (!this.look.cut) return;
     let order = 10; const n = this.plane.normal, turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n.clone().negate()), members = [...new Set([...this.own.keys()].map((m) => m.userData.roomMember))];
     for (const [m, own] of this.own) {
-      if (!m.visible || m.material === this.fade || Array.isArray(own)) continue;
+      if (!m.visible || m.material === this.fade || m.userData.whole || Array.isArray(own)) continue;
       m.geometry.boundingSphere ?? m.geometry.computeBoundingSphere();
       const s = m.geometry.boundingSphere!.clone().applyMatrix4(m.matrixWorld);
       if (Math.abs(this.plane.distanceToPoint(s.center)) > s.radius) continue;
@@ -350,7 +354,7 @@ export class ComponentView {
       for (let i = 0; i < rim.length; i++) lines[i] = rim[i]! + lift.getComponent(i % 3);
       for (const pass of this.count) { const x = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(fan, 3)), pass); x.renderOrder = order; x.frustumCulled = false; this.caps.add(x); }
       const face = new THREE.Mesh(new THREE.PlaneGeometry(s.radius * 2.1, s.radius * 2.1), new THREE.MeshBasicMaterial({
-        color: new THREE.Color(CUT_FACES[members.indexOf(m.userData.roomMember) % CUT_FACES.length]).lerp(ACCENT, m.userData.lit as number), toneMapped: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: CHOSEN, stencilFuncMask: CHOSEN - 1,
+        color: new THREE.Color(CUT_FACES[members.indexOf(m.userData.roomMember) % CUT_FACES.length]).lerp(m.userData.hue as THREE.Color, m.userData.lit as number), toneMapped: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: CHOSEN, stencilFuncMask: CHOSEN - 1,
         stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.ZeroStencilOp, stencilZPass: THREE.ReplaceStencilOp }));
       face.position.copy(from); face.quaternion.copy(turn); face.renderOrder = order + 1;
       const line = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(lines, 3)), new THREE.LineBasicMaterial({ color: 0x4a3a2c, transparent: true, opacity: .7, toneMapped: false }));
