@@ -12,7 +12,7 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Drives the hot water of one loop round: out of the reactor, through the steam generator and back. A plant has three or four.", label = "What it does" }
+function = { value = "Drives the hot water of one loop round: out of the reactor, through the steam generator and back. A plant like this has four.", label = "What it does" }
 # the rated point
 rated-flow = { value = "4250 kg/s", allowed = [3900, 4900], label = "Flow", class = "decided", evidence = "20,400 m³/h. Published pumps of 50 and 60 Hz move 19,200 to 23,300 m³/h." }
 rated-pressure-rise = { value = "650 kPa", unit = "kPa", allowed = [580, 770], label = "Pressure rise", class = "decided", evidence = "88 m of water. Published pumps of this plant size give 80 to 104 m." }
