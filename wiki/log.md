@@ -3048,3 +3048,4 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 - **The list**: 29 types of the plant simulation, without shapes, with what the simulation falls back on and what each plant states. The pump
   links to the demo it runs in; in Leitbild the pump's faceplate links back ([D-84](20-decisions/decision-log.md#d-84)).
 - Looking at the pages once more after the last change showed that a new style had broken every fact list; no test had seen it.
+- Full checks on the branches, 2026-12-12 and 13: Synergon 0 failures and 1 warning (13 records of the old rig read by nothing), Leitbild 0 failures.

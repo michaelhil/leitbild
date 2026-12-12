@@ -33,6 +33,8 @@ bun run deploy --dry-run     # then `bun run deploy` (see wiki/50-implementation
   `component.toml`), never by its name, and never decides what a thing is from its part names; only the editions table in
   `server/room-library.ts` names assets, and `server/room-library.test.ts` fails on an asset name anywhere else (a fixed
   instance id spelled like an asset goes in `INSTANCE_IDS` in `server/room-model.ts`).
+- A real thing Leitbild uses too (so far the coolant pump, its motor and its seal package) is described once, in `shared/components/src/common`.
+  Leitbild is the master: change the fact there, then `bun tools/copy-library.ts <its checkout>`. Never edit the copies (`shared/components`, `shared/plant-types`).
 - After finishing a piece of work: update the wiki pages it affects, append to `wiki/log.md`,
   run `bun run wiki library` (after a GLB or parameter change), `bun run wiki index`, `bun run wiki lint`
   and `bun run check`.
