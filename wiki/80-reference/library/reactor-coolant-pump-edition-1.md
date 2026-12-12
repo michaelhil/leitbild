@@ -14,7 +14,7 @@ The page below is what the component library's `show` writes for `reactor-coolan
 
 ```text
 Reactor coolant pump  (reactor-coolant-pump)
-is: -    serves as: equipment    digest: 5f14b17cc5606004
+is: -    serves as: equipment    digest: 4f5a6c94c50c96e1
 
 Property                  Value                                            How it is known  Stated in
 motor.facets              72, 36, 28, 16, 8 count                          assumed          motor.toml
@@ -51,7 +51,7 @@ motor.coils               18, 0.012 m ± 0.005                              inve
 motor.coil_slant          8 deg ± 4                                        invented         motor.toml
 motor.instrument_at       325 deg                                          invented         motor.toml
 motor.instrument_box      0.15, 0.13, 1.5, 1.98, 0.014, 0.055 m ± 0.05     invented         motor.toml
-motor.rotor_shaft         17 points, in m ± 0.03                           assumed          motor.toml
+motor.rotor_shaft         19 points, in m ± 0.03                           assumed          motor.toml
 motor.rotor_core          0.495 m ± 0.03                                   document         motor.toml
 motor.rotor_rings         0.375, 0.48, 0.065 m ± 0.02                      assumed          motor.toml
 motor.rotor_fan           0.385, 0.47, 0.012, 0.1, 4 m ± 0.05              invented         motor.toml
@@ -252,6 +252,6 @@ In force: 230 values; source unknown 0; invented 49; no range 4; by an agent, no
 Not usable: unset 0; contested 0; out of limits 0; wrong unit 0.
 
 Frames: 33.
-Shape model: display, generated, reactor-coolant-pump.glb, sha256:284db5513e85….
+Shape model: display, generated, reactor-coolant-pump.glb, sha256:279d800738f4….
 Carried for other apps, not read here: synergon 3.
 ```

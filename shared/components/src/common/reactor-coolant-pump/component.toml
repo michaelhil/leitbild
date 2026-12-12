@@ -82,7 +82,7 @@ is = "seal-package"
 label = "Shaft seal package"
 [types.seal-package.properties]
 off-first = { value = ["small-pipes", "pump-coupling-half"] }
-before-lifting = { value = "The shaft lowered onto its backseat, and the water below it kept under the pressure that would lift it." }
+before-lifting = { value = "The shaft still on its backseat, and the water below it kept under the pressure that would lift it." }
 [types.motor]
 is = "motor"
 label = "Motor"
@@ -188,6 +188,7 @@ material = "Forged steel"
 mass = { value = "700 kg", range = 250, class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %." }
 removable = true
 off-first = ["coupling-guard"]
+before-lifting = { value = "The motor locked off, the loop cold and almost without pressure, the shaft lowered onto its backseat as the bolts come out." }
 
 [types.coupling-guard]
 is = "machine-part"
@@ -206,6 +207,8 @@ function = { value = "Bring the injected and the cooling water, and lead the lea
 material = "Stainless steel"
 mass = { value = "120 kg", range = 60 }
 removable = true
+off-first = ["spool-piece"]
+before-lifting = { value = "The injected and the cooling water shut off and drained, the shaft on its backseat." }
 
 [types.motor-stand]
 is = "machine-part"

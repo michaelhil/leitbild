@@ -90,12 +90,13 @@ label = "Upper guide and thrust bearing"
 function = { value = "Carries the weight of the rotors and the thrust of the water, up and down, on tilting pads in oil." }
 material = "White-metal pads on steel"
 removable = true
+off-first = ["anti-reverse"]
 
 [types.lower-bearing]
 is = "machine-part"
 label = "Lower guide bearing"
 [types.lower-bearing.properties]
-function = { value = "Holds the motor shaft sideways above the coupling, in an oil pot with its own cooler." }
+function = { value = "Holds the motor shaft sideways above the coupling, in an oil pot with its own cooler. On site its pads are changed; the pot comes off in a workshop." }
 material = "White-metal pads on steel"
 removable = true
 
@@ -106,6 +107,7 @@ label = "Anti-reverse device"
 function = { value = "Stops the pump from being driven backwards by the other loops." }
 material = "Steel pawls and ratchet plate"
 removable = true
+off-first = ["flywheel"]
 
 [types.oil-lift-pump]
 is = "machine-part"

@@ -87,8 +87,8 @@ export const components: GroupModule["components"] = {
   },
 
   C_anti_reverse(c) {
-    const { n, a, l, s } = of(c), [, , inside, , round] = a("facets"), [r0, tip, root, base, z0, z1] = a("ratchet"), teeth = n("teeth"), [pr, pinR, nutR] = a("pawl_pin"), under = s("flywheel")[0] - s("thrust_bearing")[1], gap = z0 - base;
-    const plate = lattice(teeth * 2, 1, (i, j, side) => polar(j ? (i % 2 ? root : tip) : r0, (((i >> 1) + (i % 2) / round) / teeth) * TURN, side ? z1 : z0), { wrap: true, crease: 30 });
+    const { n, a, l, s } = of(c), [fine, , inside, , round] = a("facets"), [r0, tip, root, base, z0, z1] = a("ratchet"), teeth = n("teeth"), [pr, pinR, nutR] = a("pawl_pin"), under = s("flywheel")[0] - s("thrust_bearing")[1], gap = z0 - base;
+    const plate = lattice(teeth * 2, 1, (i, j, side) => polar(j ? (i % 2 ? root : tip) : r0, (((i >> 1) + (i % 2) / fine) / teeth) * TURN, side ? z1 : z0), { wrap: true, crease: 30 });
     const outline = (l("pawl") as Vec2[]).map(([along, out]): Vec2 => [out, along]), each = (m: Mesh) => atAngles(place(m, [pr, 0, 0]), evenly(n("pawl_count")));
     return [
       c.kit.part("forged_steel", hoop(r0, root, 0, base, inside), plate, each(up(extrude(outline, z1 - z0 - 2 * gap), z0 + gap))),
