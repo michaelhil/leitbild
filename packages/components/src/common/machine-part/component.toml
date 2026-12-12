@@ -7,3 +7,4 @@ material = { label = "Material" }
 mass = { unit = "kg", label = "Mass" }
 removable = { label = "Can be taken out" }
 off-first = { label = "Must be off first" }
+before-lifting = { label = "Before it is lifted" }

@@ -10,13 +10,13 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-rated-power = { value = "6 MW", allowed = [4.5, 8], unit = "MW", label = "Rated power", class = "decided", evidence = "A 5,968 kW motor drives each pump of a 50 Hz four-loop plant [REF]; others run from 4.5 to 8 MW." }
+rated-power = { value = "6 MW", allowed = [4.5, 8], unit = "MW", label = "Rated power", class = "decided", evidence = "A 5,968 kW motor drives each pump of a 50 Hz four-loop plant [REF]; others run from 4.5 to 8.7 MW. Cold water needs 5.9 MW." }
 voltage = { value = "6.6 kV", label = "Voltage", class = "decided", evidence = "The unit bus of the reference plant; published motors take 6 to 11 kV." }
 frequency = { value = "50 Hz", label = "Frequency", class = "decided", evidence = "The grid of the reference plant." }
 pole-pairs = { value = "2 count", label = "Pole pairs", class = "computed", evidence = "Four poles turn at 1,500 rpm on 50 Hz." }
 rated-current = { value = "625 A", range = 30, label = "Current at rated power", class = "computed", evidence = "6 MW at 6.6 kV, efficiency 0.955 and power factor 0.88." }
 efficiency = { value = 0.955, range = 0.01, label = "Efficiency", evidence = "Published: 0.96 for a pump motor of 8 MW." }
-mass = { value = "44 t", range = 6, unit = "t", label = "Mass, with flywheel, dry", class = "decided", evidence = "Published pump motors weigh 40 to 61 t; 48 t and 52 t are stated for two larger ones." }
+mass = { value = "44 t", range = 6, unit = "t", label = "Mass, with flywheel, dry", class = "decided", evidence = "Published pump motors weigh 40 to 61 t, the heaviest for a much larger pump." }
 slip-curve = { value = [0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1], unit = "1", label = "Slip, points of the two curves below", evidence = "Shape of a large deep-bar motor, own judgement; held only against the published need to start at 75 to 80 % voltage [SWING]." }
 torque-curve = { value = [0, 1, 1.65, 2.2, 1.9, 1.4, 0.95, 0.8, 0.75, 0.75], unit = "1", label = "Torque against slip, over rated torque", evidence = "As the slip points." }
 current-curve = { value = [0.3, 1, 1.7, 2.9, 3.8, 4.4, 4.9, 5.2, 5.4, 5.5], unit = "1", label = "Current against slip, over rated current", evidence = "As the slip points; published starting currents are 5 to 6.5 times the rated one." }
@@ -33,6 +33,7 @@ oil-cooling = { value = "3000 W/K", range = 1000, label = "Cooling of the bearin
 oil-lift-pressure = { value = "8.3 MPa", label = "Oil lift pressure", class = "document", evidence = "Motor lubrication guide [LUB]." }
 film-speed = { value = "100 rpm", range = 30, label = "Speed above which the thrust bearing carries itself", evidence = "Own judgement; the pawls of the anti-reverse device lift near 80 rpm." }
 off-first = { label = "Must be off first" }
+before-lifting = { label = "Before it is lifted" }
 starts-a-year = { value = "30 1/y", unit = "1/y", label = "Starts allowed in a year", class = "document", evidence = "Stated for one pump of 1,000 rpm in a university textbook on PWR equipment." }
 
 [ports.power]
@@ -68,7 +69,7 @@ label = "Flywheel"
 [types.flywheel.properties]
 function = { value = "Keeps the pump turning, and water flowing through the core, after the power is lost." }
 material = "Rolled low-alloy steel plate"
-mass = { value = "4100 kg", range = 400, class = "computed", evidence = "A disc of 1.67 m and 0.24 m, less its bore: 1,400 kg m² of the rotor inertia." }
+mass = { value = "3950 kg", range = 300, class = "computed", evidence = "A steel disc of 1.67 m and 0.24 m with a bore of 0.35 m: 1,440 kg m² of the rotor inertia." }
 removable = true
 off-first = ["flywheel-cover"]
 
