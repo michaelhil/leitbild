@@ -23,8 +23,8 @@ torque-curve = { value = [0, 1, 1.65, 2.2, 1.9, 1.4, 0.95, 0.8, 0.75, 0.75], uni
 current-curve = { value = [0.3, 1, 1.7, 2.9, 3.8, 4.4, 4.9, 5.2, 5.4, 5.5], unit = "1", label = "Current against slip, over rated current", evidence = "As the slip points; published starting currents are 5 to 6.5 times the rated one." }
 copper-loss = { value = "60 kW", range = 30, unit = "kW", label = "Loss in the windings at rated power", evidence = "About 1 % of rated power." }
 core-loss = { value = "60 kW", range = 30, unit = "kW", label = "Loss in the iron", evidence = "About 1 % of rated power." }
-winding-heat-capacity = { value = "3 MJ/K", range = 1, unit = "MJ/K", label = "Heat the windings hold", evidence = "Some 2.5 t of copper with its slot iron." }
-winding-cooling = { value = "1700 W/K", range = 600, label = "Cooling of the windings", evidence = "Gives a rise of about 70 K at rated load, usual practice for such windings." }
+winding-heat-capacity = { value = "3 MJ/K", range = 1, unit = "MJ/K", label = "Heat the windings hold", evidence = "Some 2.5 t of copper, of stator and rotor, with its slot iron." }
+winding-cooling = { value = "2500 W/K", range = 800, label = "Cooling of the windings", evidence = "Takes 180 kW away (the losses in windings and iron, and 1 % slip in the rotor) at a rise of about 70 K at rated load, usual practice for such windings." }
 winding-limit = { value = "423 K", range = 12, label = "Highest winding temperature", evidence = "150 °C; plants state 130 to 155 °C." }
 bearing-alarm = { value = "353 K", range = 5, label = "Bearing temperature, alarm", evidence = "80 °C, own judgement below the stop." }
 bearing-stop = { value = "363 K", range = 7, label = "Bearing temperature, stop the pump", evidence = "90 °C; plants state 79 to 93 °C, seen in search extracts only." }
