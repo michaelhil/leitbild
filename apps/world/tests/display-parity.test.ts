@@ -68,6 +68,8 @@ const VALUE_WORDS = /^(level |carrying flow$|no flow$|no state drawn$)/
  * the model does not solve, still reads "position not measured".
  */
 const NOW_MEASURED = /\.checkValve$/
+/** A unit bus's motors, whose breakers now open on their dead bus: stopped by that, they no longer stand commanded to run. */
+const NOW_SHED = /^(rcp[A-D]|mainFeedwaterPump[AB]|condensatePump[AB]|circulatingWaterPump)$/
 // The immutable old drawing captured the former common RHR header/valve.
 // Source transfer deliberately replaces those two subjects with independently
 // tested per-train paths; compare historical words only for surviving items.
@@ -239,7 +241,7 @@ describe('T39 plant swap parity', () => {
           if (old.startsWith('position not measured')) return NOW_MEASURED.test(id) ? reads(id) : '? (position not measured)'
           const word = stateWord(old, declared.get(ref(`${id}.state`))!.states!.map(stated => stated.label))
           const commanded = commandedWord(old)
-          return commanded === null ? word : `${word} (${commanded})`
+          return commanded === null || (commanded === 'CMD RUN' && NOW_SHED.test(id)) ? word : `${word} (${commanded})`
         }
         expect(worded.map(([id]) => [id, reads(id)])).toEqual(worded.map(([id, old]) => [id, expected(id, old)]))
         // Each drawn item runs or conducts on its state observable, so a drawing writes its word and why.
