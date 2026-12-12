@@ -15,6 +15,12 @@ export const worded = (name: string) => {
   const s = name.split(".").at(-1)!.replace(/^[JCDS]_/, "").replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase().trim();
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
+/** A part's name and what its maker wrote after it: "Headrest (leans with the back)", "Gas lift: the upper sleeve". */
+const named = (label: string) => { const m = /^([^(:]{3,}?)\s*[:(]\s*(.+?)\)?$/s.exec(label) ?? (label.length > 40 ? /^([^,]{8,40}),\s*(.+)$/s.exec(label) : null); return m ? { label: m[1]!, about: m[2]!.charAt(0).toUpperCase() + m[2]!.slice(1) + "." } : { label }; };
+/** What it does, as the library states it, is the sentence under the name and no row of the list. */
+const told = (facts: Fact[]): { about?: string; facts: Fact[] } => { const f = facts.find((x) => x.name === "function"); return { ...(typeof f?.value === "string" ? { about: f.value } : {}), facts: facts.filter((x) => x !== f) }; };
+/** The heading the shared components stand under in the list. */
+const SHARED = "Power plant";
 const nodeOf = (prefix: string, name: string) => prefix + name.replaceAll("-", "_");
 
 function facts(lib: Library, c: Comp, skip: (name: string) => boolean = () => false): Fact[] {
@@ -38,7 +44,7 @@ function libraryParts(lib: Library, c: Comp, path: string[] = [], out: CardPart[
     const t = typeOf(lib, x, p), id = [...path, name].join("/");
     if (path.length > 6 || out.some((q) => q.id === id)) continue;
     const whole = t && [...lib.comps.values()].includes(t) ? t : t && lineage(lib, t).slice(1).find((b) => lib.comps.get(b.id) === b && assembly(lib, b).parts && Object.keys(assembly(lib, b).parts).length > 0);
-    out.push({ id, ...(path.length ? { parent: path.join("/") } : {}), label: p.label ?? t?.label ?? worded(name), ...(whole ? { type: whole.id } : {}), facts: t ? facts(lib, t) : [] });
+    out.push({ id, ...(path.length ? { parent: path.join("/") } : {}), label: p.label ?? t?.label ?? worded(name), ...(whole ? { type: whole.id } : {}), ...told(t ? facts(lib, t).filter((f) => f.value !== undefined || f.fault) : []) });
     if (t) libraryParts(lib, t, [...path, name], out);
   }
   return out;
@@ -66,22 +72,24 @@ export function card(lib: Library, id: string, from: string, edition?: BuiltEdit
     const node = [p.frame, name, nodeOf("D_", name)].find((n) => n && datums.has(n));
     return { id: name, label: (node && datums.get(node)!.label) || worded(name), kind: p.kind, dir: p.dir, ...(p.count ? { count: p.count } : {}), ...(node ? { node } : {}), facts: Object.values(p.values) };
   });
-  const box = m?.totals.bbox;
+  const box = m?.totals.bbox, own = told(all.filter((f) => !used.has(f.name)));
+  // two parts of one short name keep their whole ones
+  for (const p of parts) { const short = named(p.label); if (!p.about && short.about && parts.filter((q) => named(q.label).label === short.label).length === 1) Object.assign(p, short); }
   return {
-    id, label: c.label ?? worded(id), from, ...(edition ? { release: edition.release } : {}),
+    id, label: c.label ?? worded(id), ...own, from, ...(edition ? { release: edition.release } : {}),
     ...(box ? { size: [0, 1, 2].map((i) => Math.round((box.max[i]! - box.min[i]!) * 1000) / 1000) as [number, number, number] } : {}),
-    facts: all.filter((f) => !used.has(f.name)), parts, ports,
+    parts, ports,
   };
 }
 
 /** Every component the library can show: each asset's last edition, then the shared components that no asset shows. */
 export function componentCards(editions: readonly BuiltEdition[]): ComponentCard[] {
   const common = read([COMMON]), last = new Map(editions.map((e) => [e.asset, e])), cards: ComponentCard[] = [];
-  for (const e of last.values()) cards.push(card(read([join(ROOT, "assets"), e.lifted, COMMON]), e.asset, common.comps.has(e.asset) ? "Shared" : "Workplace", e));
+  for (const e of last.values()) cards.push(card(read([join(ROOT, "assets"), e.lifted, COMMON]), e.asset, common.comps.has(e.asset) ? SHARED : "Workplace", e));
   for (const [id, c] of common.comps) {
     // a type that only says what others must state has nothing to show
     if (last.has(id) || (![...Object.values(c.props)].some((p) => p.stmts.length) && !Object.keys(assembly(common, c).parts).length)) continue;
-    cards.push(card(common, id, "Shared"));
+    cards.push(card(common, id, SHARED));
   }
   for (const x of cards) {
     const within = cards.flatMap((y) => y.parts.filter((p) => p.type === x.id).map((p) => ({ id: y.id, label: y.label, part: p.id })));

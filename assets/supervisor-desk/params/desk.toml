@@ -393,6 +393,7 @@ tier = "layout"
 evidence = "Cords leave the cable entry just above the room floor (the same height as the operator desk's ports)."
 
 [ports.power_load]
+label = "Power drawn"
 value = 320
 unit = "W"
 range = 100

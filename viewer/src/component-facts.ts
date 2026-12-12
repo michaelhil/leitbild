@@ -13,7 +13,7 @@ export const KNOWN: Record<string, { word: string; means: string; tone: "firm" |
   decided: { word: "Chosen", means: "A design choice, within what published examples have.", tone: "choice" },
 };
 
-const SIGNS: Record<string, string> = { count: "", "kg/m3": "kg/m³", "m3": "m³", "m2": "m²", "m3/s": "m³/s", "m3/h": "m³/h", "kg.m2": "kg·m²", "N.m": "N·m", "kN.m": "kN·m", deg: "°", degC: "°C", Ohm: "Ω" };
+const SIGNS: Record<string, string> = { count: "", "1/y": "a year", "kg/m3": "kg/m³", "m3": "m³", "m2": "m²", "m3/s": "m³/s", "m3/h": "m³/h", "kg.m2": "kg·m²", "N.m": "N·m", "kN.m": "kN·m", deg: "°", degC: "°C", Ohm: "Ω" };
 /** Four digits that mean something, thousands set apart ("20,400", "0.787"). */
 export const number = (v: number) => {
   const digits = v === 0 ? 0 : Math.max(0, 3 - Math.floor(Math.log10(Math.abs(v)))), r = Number(v.toFixed(Math.min(digits, 6)));
@@ -41,7 +41,9 @@ export function spread(f: Fact): string[] {
 }
 /** A curve, or the points it is stated at. */
 export const isCurve = (f: Fact) => Array.isArray(f.value) && f.value.length > 4 && f.value.every((v) => typeof v === "number");
-/** Those with a written label first, in the order they are stated, curves after the single values; the code-named sizes of the model apart. */
+/** The facts a person reads, those with a written label: in the order they are stated, curves after the single values, what nobody
+ *  knows last. The code-named numbers the model is built from are not among them. */
 export const sorted = (facts: readonly Fact[]) => {
-  const named = facts.filter((f) => !f.coded); return { named: [...named.filter((f) => !isCurve(f)), ...named.filter(isCurve)], sizes: facts.filter((f) => f.coded) };
+  const named = facts.filter((f) => !f.coded), rank = (f: Fact) => f.value === undefined ? 2 : isCurve(f) ? 1 : 0;
+  return [0, 1, 2].flatMap((r) => named.filter((f) => rank(f) === r));
 };

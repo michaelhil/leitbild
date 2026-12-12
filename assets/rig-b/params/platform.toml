@@ -25,7 +25,7 @@ fitting_paddle = { value = [0.05, 0.036, 0.0022, 0.012], unit = "m", class = "as
 power_y = { value = -0.1, unit = "m", class = "invented", tier = "layout", evidence = "Where the power cord leaves the platform's rear face, from the centre line; no cable exit is seen in the photos." }
 data_y = { value = 0.1, unit = "m", class = "invented", tier = "layout", evidence = "Where the network cord leaves the platform's rear face, from the centre line; no cable exit is seen in the photos." }
 height = { value = 0.05, unit = "m", class = "invented", tier = "layout", evidence = "Cords leave the platform's rear face just above the floor; no cable exit is seen in the photos." }
-power_load = { value = 450, unit = "W", range = 150, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Sum of typical nameplate values: the rig's computer (300 W power supply under typical load), the curved main monitor (100 W) and the touchscreen (50 W): 450 W." }
+power_load = { value = 450, unit = "W", label = "Power drawn", range = 150, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Sum of typical nameplate values: the rig's computer (300 W power supply under typical load), the curved main monitor (100 W) and the touchscreen (50 W): 450 W." }
 
 [layout]
 eye_to_display = { value = 1.20, unit = "m", range = 0.05, class = "measured", basis = "user", tier = "critical", evidence = "User, verbal, 2026-11-23: head-to-display distance 1.20 m. Read as provisional eye point to main-screen centre; the reading is an interpretation. The photos fit back-of-head to screen (1.14-1.21), not eye to screen centre (0.97-1.05) in the photographed pose (work/measure/REPORT.md section 6)." }

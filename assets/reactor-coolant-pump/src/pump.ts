@@ -13,9 +13,11 @@ const span = (c: Ctx, key: string) => c.arr(`stack.${key}`) as Vec2;
 const studHoles = (c: Ctx, radius: number, depth?: number): Holes => ({ count: c.p("studs.count"), pitch: c.p("studs.circle") / 2, radius, depth, sides: 10 });
 const line = (c: Ctx, key: string, size: number) => (c.arr(key) as Vec2[]).map(([r, z]): Vec2 => [r * size, z * size]);
 const onCurve = (p: Vec2[]) => (t: number): Vec2 => { const s = 1 - t, w = [s * s * s, 3 * s * s * t, 3 * s * t * t, t * t * t]; return [w.reduce((v, q, i) => v + q * p[i][0], 0), w.reduce((v, q, i) => v + q * p[i][1], 0)]; };
+/** Height of the impeller hub's lower face, where its nut comes. */
+const hubFoot = (c: Ctx) => span(c, "impeller")[0] + (c.arr("impeller.hub_line") as Vec2[])[0][1] * (c.p("impeller.diameter") / 2) - c.p("fits.edge");
 /** Radius of the shaft at a height above the suction end, on its upper and lower tapers. */
 const shaftAt = (c: Ctx, which: "lower" | "upper", z: number) => {
-  const [a, b] = c.arr(`shaft.${which}_taper`) as Vec2, [z0, z1] = span(c, "shaft"), [from, to] = which === "lower" ? [z0, span(c, "impeller")[1]] : [span(c, "coupling_half")[0], z1];
+  const [a, b] = c.arr(`shaft.${which}_taper`) as Vec2, [from, to] = which === "lower" ? [hubFoot(c), span(c, "impeller")[1]] : [span(c, "coupling_half")[0], span(c, "shaft")[1]];
   return mix(a, b, (z - from) / (to - from));
 };
 
@@ -69,12 +71,15 @@ export const components: GroupModule["components"] = {
   C_impeller(c) {
     const s = new Skin(), D = c.p("impeller.diameter") / 2, [z0, z1] = span(c, "impeller"), h = z1 - z0, hub = line(c, "impeller.hub_line", D), tip = line(c, "impeller.tip_line", D), [boss, rise, rim] = c.arr("impeller.boss") as Vec3, e = c.p("fits.edge"), fit = c.p("fits.slide");
     const row = bladeRow(s, { count: c.p("impeller.blades"), low: onCurve(hub), high: onCurve(tip), angles: c.arr("impeller.blade_angles") as [Vec2, Vec2], turn: -1, thickness: c.p("impeller.blade_thickness"), along: 12, across: 3, between: 10, free: true });
-    const [r0, n0] = hub[0], cap = (c.arr("impeller.nose") as Vec2[]).map(([r, z]): Vec2 => [r * r0, z * n0]), nose = s.lathe(cap, SMALL);
-    s.zip(row.low[0], nose[0]); s.fan(nose[1], [0, 0, cap.at(-1)![1] - e / 2]);
-    const [r1, n1] = hub[3], zb = span(c, "shaft")[0] - z0 - e, wide = Math.max(D, r1) - e / 2;
-    const back = s.lathe(rounded([[mix(r1, wide, 0.5), n1 + e], [wide, n1 + 2 * e, e], [wide, n1 + rim, e], [boss, n1 + rim + e, rise], [boss, h, e], [shaftAt(c, "lower", z1) + fit, h], [shaftAt(c, "lower", z0 + zb + e) + fit, zb]], false), MID);
-    s.zip(row.low[1], back[0]); s.fan(back[1], [0, 0, zb]);
-    return c.kit.part("cast_stainless", s.solid(c.kit, 42));
+    const [r0, n0] = hub[0], zf = hubFoot(c) - z0, bore = shaftAt(c, "lower", z0 + zf) + fit, face = s.lathe([[r0, zf + e / 2], [r0 - e / 2, zf], [bore, zf]], MID);
+    s.zip(row.low[0], face[0]);
+    // the nut that holds it on the taper is the rounded nose under the hub
+    const thread = c.p("impeller.nut") + fit, end = span(c, "shaft")[0] - z0 - fit, cap = (c.arr("impeller.nose") as Vec2[]).map(([r, z]): Vec2 => [r * r0, z * n0]);
+    const nut = turned(c.kit, [[0, cap.at(-1)![1] - e / 2], ...cap.toReversed(), [cap[0][0], zf - fit], [thread, zf - fit], [thread, end], [0, end]], SMALL);
+    const [r1, n1] = hub[3], wide = Math.max(D, r1) - e / 2;
+    const back = s.lathe(rounded([[mix(r1, wide, 0.5), n1 + e], [wide, n1 + 2 * e, e], [wide, n1 + rim, e], [boss, n1 + rim + e, rise], [boss, h, e], [shaftAt(c, "lower", z1) + fit, h]], false), MID);
+    s.zip(row.low[1], back[0]); s.strip(back[1], face[1]);
+    return [c.kit.part("cast_stainless", s.solid(c.kit, 42)), c.kit.part("machined_steel", nut)];
   },
 
   C_diffuser(c) {
@@ -91,7 +96,10 @@ export const components: GroupModule["components"] = {
 
   C_thermal_barrier(c) {
     const k = c.kit, [z0, z1] = span(c, "barrier"), h = z1 - z0, rs = (c.arr("shaft.journals") as Vec3)[0], bore = rs + c.p("fits.running"), [tf, sleeve, rp, tp] = c.arr("barrier.body") as number[], e = c.p("fits.edge"), [lip] = c.arr("shaft.backseat") as Vec2, ro = c.p("casing.bore") / 2 - c.p("fits.bore");
-    const body = turned(k, rounded([[bore, 0], [ro, 0, e], [ro, tf, e], [sleeve, tf, e], [sleeve, h - tp, e], [rp, h - tp, e], [rp, h, e], [lip + e, h], [bore, h - (lip + e - bore)]]), MID);
+    const plates = [ringOf(k, bore, ro, 0, tf, MID, e), turned(k, rounded([[bore, h - tp], [rp, h - tp, e], [rp, h, e], [lip + e, h], [bore, h - (lip + e - bore)]]), MID)];
+    // the sleeve between the plates, with openings low and high
+    const [n, every, wide, off, high] = c.arr("barrier.openings") as number[], z = [tf, tf + off, tf + off + high, h - tp - off - high, h - tp - off, h - tp];
+    const body = [...plates, cellPlate(k, n, z.length - 1, (i, j) => j % 2 === 0 || i % every >= wide, (i, j, d) => polar(d ? sleeve : bore, (i / n) * TAU, z[j]), true)];
     const [turns, rc, curl] = c.arr("barrier.coil") as Vec3, from = tf + rc * 2, to = h - tp - rc * 2, coils = (c.arr("barrier.coil_radii") as number[]).map((r, q) => {
       const n = q ? 10 : 20, path = Array.from({ length: turns * n + 1 }, (_, i): Vec3 => polar(r, (i / n) * TAU, mix(from, to, i / (turns * n))));
       const up = bends([path.at(-2)!, path.at(-1)!, [r, 0, h - tp]], curl, 2), down = bends([[r, 0, tf], path[0], path[1]], curl, 2);
@@ -122,8 +130,8 @@ export const components: GroupModule["components"] = {
 
   C_pump_shaft(c) {
     const [z0, z1] = span(c, "shaft"), z = (v: number) => v - z0, hub = span(c, "impeller")[1], [r0, r1, r2] = c.arr("shaft.journals") as Vec3, [collar, drop] = c.arr("shaft.backseat") as Vec2, seat = span(c, "barrier")[1], brg = span(c, "bearing"), e = c.p("fits.edge"), [t0, t1] = c.arr("shaft.lower_taper") as Vec2, [t2, t3] = c.arr("shaft.upper_taper") as Vec2;
-    const under = seat + drop - (collar - r0);   // the cone stands `drop` above the seat it comes down on when the shaft is lowered
-    return c.kit.part("machined_steel", turned(c.kit, rounded([[0, 0], [t0, 0, e], [t1, z(hub)], [r0, z(hub), e], [r0, z(under)], [collar, z(seat + drop)], [collar, z(brg[0] - e)], [r1, z(brg[0] - e)], [r1, z(brg[1] + e), e], [r2, z(brg[1] + e * 2)], [r2, z(span(c, "cartridge")[1] + e * 4), e], [t2, z(span(c, "coupling_half")[0] - e)], [t3, z(z1), e], [0, z(z1)]], false), SMALL));
+    const foot = hubFoot(c) + e / 2, thread = c.p("impeller.nut"), under = seat + drop - (collar - r0);   // the cone stands `drop` above the seat it comes down on when the shaft is lowered
+    return c.kit.part("machined_steel", turned(c.kit, rounded([[0, 0], [thread, 0, e], [thread, z(foot)], [t0, z(foot)], [t1, z(hub)], [r0, z(hub), e], [r0, z(under)], [collar, z(seat + drop)], [collar, z(brg[0] - e)], [r1, z(brg[0] - e)], [r1, z(brg[1] + e), e], [r2, z(brg[1] + e * 2)], [r2, z(span(c, "cartridge")[1] + e * 4), e], [t2, z(span(c, "coupling_half")[0] - e)], [t3, z(z1), e], [0, z(z1)]], false), SMALL));
   },
 
   C_stage_1(c) {

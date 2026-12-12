@@ -27,7 +27,7 @@ test("no card shows a value that cannot be used, and every value says how it is 
 });
 
 test("a shared component's values all have a written label", () => {
-  const shared = new Set(cards.filter((c) => c.from === "Shared").map((c) => c.id));
+  const shared = new Set(cards.filter((c) => c.from === "Power plant").map((c) => c.id));
   const bare = cards.filter((c) => shared.has(c.id)).flatMap((c) => c.facts.filter((f) => f.coded && f.file && !f.file.startsWith("assets/") && !f.file.includes("/lifted/")).map((f) => `${c.id} ${f.name}`));
   expect(bare).toEqual([]);
 });
@@ -39,7 +39,7 @@ test("a card's model is in the catalogue, and its parts are nodes of it", () => 
     for (const p of c.parts) { if (p.node) expect(nodes).toContain(p.node); if (p.parent) expect(c.parts.map((q) => q.id)).toContain(p.parent); }
     if (c.root) expect(nodes).toContain(c.root);
     // a component of the library that is drawn at all is drawn whole: a named part without a shape is a gap in the model
-    if (c.from === "Shared") expect(c.parts.filter((p) => !p.node).map((p) => `${c.id}/${p.id}`)).toEqual([]);
+    if (c.from === "Power plant") expect(c.parts.filter((p) => !p.node).map((p) => `${c.id}/${p.id}`)).toEqual([]);
   }
 });
 

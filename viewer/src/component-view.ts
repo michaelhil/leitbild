@@ -21,7 +21,11 @@ export interface Look {
 }
 export const PLAIN: Look = { rest: "shown", hidden: [], pose: {} };
 
-const FOV = 30, TURN_MS = 480, START = new THREE.Vector3(.86, .3, 1);
+/** The model's x, y, z are the picture's x, -z, y. */
+const PICTURE = { x: "x", y: "z", z: "y" } as const;
+const FOV = 30, TURN_MS = 480, START: Side = [.86, .3, 1];
+/** Where the camera stands, seen from the model: east, up, south in the picture. */
+export type Side = [number, number, number];
 const ACCENT = new THREE.Color(0x1d8f77), CHOSEN = 0x80;
 /** What was cut, in one family of warm tones: the parts take them in turn, so that neighbours can be told apart. */
 const CUT_FACES = [0xdcc3a0, 0xc9a27c, 0xe6d6bd, 0xb98f6a, 0xd2b08c].map((c) => new THREE.Color(c));
@@ -149,8 +153,8 @@ export class ComponentView {
     return first && this.partOf(String(first.object.userData.roomMember));
   }
 
-  /** `root`: only this node of the model and what is under it. */
-  async show(release: RoomRelease, current: () => boolean, root?: string): Promise<boolean> {
+  /** `root`: only this node of the model and what is under it. `side`: where it is seen from first. */
+  async show(release: RoomRelease, current: () => boolean, root?: string, side: Side = START): Promise<boolean> {
     const asset = await loadRoomAsset(release);
     if (!current()) { disposeRoomAsset(asset); return false; }
     this.clear(); this.asset = asset;
@@ -168,7 +172,7 @@ export class ComponentView {
     Object.assign(cam, { left: -s.radius * 1.5, right: s.radius * 1.5, top: s.radius * 1.5, bottom: -s.radius * 1.5, near: s.radius, far: s.radius * 6 }); cam.updateProjectionMatrix();
     k.shadow.normalBias = s.radius * .004; k.shadow.bias = -.0004;
     this.floor.position.set(s.center.x, this.box.min.y - s.radius * .0005, s.center.z); this.floor.scale.setScalar(s.radius * 6);
-    this.fit(undefined, true);
+    this.fit(undefined, side, true);
     return true;
   }
   private clear() {
@@ -186,13 +190,18 @@ export class ComponentView {
   private bounds(node?: string) {
     const b = new THREE.Box3(); for (const m of node ? this.under(node) : this.own.keys()) b.expandByObject(m); return b.isEmpty() ? this.box.clone() : b;
   }
-  /** Turns the camera to the whole model (and the person beside it), or to one part with some of what is round it, keeping the side
-   *  it is seen from: as near as every corner of its box stays in the picture. */
-  fit(node?: string, start = false) {
+  /** Turns the camera to the whole model (and the person beside it), or to one part with some of what is round it, as near as every
+   *  corner of its box stays in the picture: from the side it is seen from now, or from `from`. */
+  fit(node?: string, from?: Side, start = false) {
     const b = this.bounds(node), whole = this.box.getBoundingSphere(new THREE.Sphere()).radius, mid = new THREE.Vector3(), c = this.renderer.domElement;
     if (node) b.expandByScalar(Math.max(b.getBoundingSphere(new THREE.Sphere()).radius * .3, whole * .04)); else if (this.someone?.object()?.visible) b.union(this.someone.box()!);
+    const cut = this.look.cut;      // what is cut away needs no room
+    if (cut) {
+      const [lo, hi] = this.ends(cut.axis), at = lo + (hi - lo) * cut.at, up = cut.axis === "y" ? -at : at, k = PICTURE[cut.axis], here = THREE.MathUtils.clamp(up, b.min[k], b.max[k]);
+      if ((cut.axis === "y" ? -cut.away : cut.away) > 0) b.max[k] = here; else b.min[k] = here;
+    }
     b.getCenter(mid);
-    const away = (start ? START.clone() : this.camera.position.clone().sub(this.controls.target)).normalize();
+    const away = (from ? new THREE.Vector3(...from) : this.camera.position.clone().sub(this.controls.target)).normalize();
     const right = new THREE.Vector3(0, 1, 0).cross(away).normalize(), up = away.clone().cross(right), half = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     const high = half * (1 - (FOOT + 40) / Math.max(240, c.clientHeight)), wide = half * this.camera.aspect * .9; let far = 0;
     for (let i = 0; i < 8; i++) {
@@ -221,11 +230,20 @@ export class ComponentView {
     this.people.position.y = this.floor.position.y; this.people.updateMatrixWorld(true); this.draw();
     await a.completeTextures().catch(() => {}); this.draw(); return true;
   }
-  /** The vertical plane most square to where the camera stands, its near half taken away. */
-  facing(axis?: Axis): { axis: Axis; away: 1 | -1 } {
+  /** A cut across an axis (the vertical one most square to where the camera stands, without one), its near half taken away: through
+   *  the model's own middle line, where that goes through it or through the part `node`, else half way. */
+  cutAt(axis?: Axis, node?: string): NonNullable<Look["cut"]> {
     const d = this.camera.position.clone().sub(this.controls.target), model = { x: d.x, y: -d.z, z: d.y };
-    const a = axis ?? (Math.abs(model.x) > Math.abs(model.y) ? "x" : "y"); return { axis: a, away: model[a] >= 0 ? 1 : -1 };
+    const a = axis ?? (Math.abs(model.x) > Math.abs(model.y) ? "x" : "y"), [lo, hi] = this.ends(a), [from, to] = this.ends(a, this.bounds(node)), zero = -from / (to - from);
+    const at = a !== "z" && zero > .2 && zero < .8 ? 0 : (from + to) / 2; return { axis: a, away: model[a] >= 0 ? 1 : -1, at: (at - lo) / (hi - lo) };
   }
+  /** The camera square to a cut, a level one from steeply above (or below). */
+  face(cut: NonNullable<Look["cut"]>, node?: string) {
+    const d = this.camera.position.clone().sub(this.controls.target).setY(0).normalize().multiplyScalar(.45), k = cut.away;
+    this.fit(node, cut.axis === "x" ? [k, .06, 0] : cut.axis === "y" ? [0, .06, -k] : [d.x, k, d.z]);
+  }
+  /** The two ends of a box, the model's without one, along one of the model's axes. */
+  private ends(a: Axis, { min, max } = this.box): [number, number] { return a === "x" ? [min.x, max.x] : a === "y" ? [-max.z, -min.z] : [min.y, max.y]; }
 
   set(look: Look) {
     if (!this.placed) return;
@@ -235,7 +253,7 @@ export class ComponentView {
     if (look.cut) {
       // the model's x, y, z are the picture's x, -z, y; what lies on the plane's positive side stays
       const { axis, at, away } = look.cut, n = { x: [1, 0, 0], y: [0, 0, -1], z: [0, 1, 0] }[axis] as [number, number, number], normal = new THREE.Vector3(...n);
-      const [lo, hi] = [this.box.min, this.box.max].map((v) => v.dot(normal)).sort((a, b) => a - b) as [number, number];
+      const [lo, hi] = this.ends(axis);
       this.plane.set(normal.multiplyScalar(-away), away * (lo + (hi - lo) * at)); this.planes.push(this.plane);
     }
     this.paint();
@@ -248,38 +266,58 @@ export class ComponentView {
       const other = !!chosen && !chosen.has(m);
       m.visible = !gone.has(m) && !(other && rest === "hidden"); m.material = other && rest === "faded" ? this.fade : own; m.castShadow = m.material !== this.fade;
       for (const x of [own].flat()) Object.assign(x, chosen?.has(m) ? { stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp } : { stencilWrite: false });
-      const lit = chosen?.has(m) && rest === "shown" ? .34 : over?.has(m) ? .16 : 0;
-      for (const x of [own].flat()) if (x instanceof THREE.MeshStandardMaterial && !x.emissiveMap) {
-        x.userData.glowed ??= x.emissive.clone(); x.emissive.copy(x.userData.glowed as THREE.Color).lerp(ACCENT, lit);
+      const lit = chosen?.has(m) && rest === "shown" ? .8 : over?.has(m) ? .35 : 0;
+      for (const x of [own].flat()) if (x instanceof THREE.MeshStandardMaterial) {
+        x.userData.plain ??= x.color.clone(); x.color.copy(x.userData.plain as THREE.Color).lerp(ACCENT, lit);
       }
     }
     this.cap(); this.draw();
   }
 
-  /** The cut faces: for each closed solid the plane goes through, its back faces count up and its front faces down in the stencil,
-   *  which leaves a count where the plane is inside it; there a flat face is drawn and the count cleared for the next solid. */
-  private uncap() { for (const o of [...this.caps.children]) { this.caps.remove(o); if (o.userData.face) { (o as THREE.Mesh).geometry.dispose(); ((o as THREE.Mesh).material as THREE.Material).dispose(); } } }
+  private uncap() { for (const o of [...this.caps.children] as (THREE.Mesh | THREE.LineSegments)[]) { this.caps.remove(o); o.geometry.dispose(); if (!this.count.includes(o.material as THREE.MeshBasicMaterial)) (o.material as THREE.Material).dispose(); } }
+  /** The cut faces: the line where the plane meets a closed solid's surface is worked out; triangles from one point of the plane to
+   *  each piece of it, counted up or down in the stencil by the way they turn, leave a count exactly inside the solid. There a flat
+   *  face is drawn and the count cleared for the next solid; the line itself is drawn over it, so that neighbours can be told apart. */
   private cap() {
     this.uncap(); if (!this.look.cut) return;
-    let order = 10; const members = [...new Set([...this.own.keys()].map((m) => m.userData.roomMember))], turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), this.plane.normal.clone().negate());
+    let order = 10; const n = this.plane.normal, turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n.clone().negate()), members = [...new Set([...this.own.keys()].map((m) => m.userData.roomMember))];
     for (const [m, own] of this.own) {
       if (!m.visible || m.material === this.fade || Array.isArray(own)) continue;
       m.geometry.boundingSphere ?? m.geometry.computeBoundingSphere();
       const s = m.geometry.boundingSphere!.clone().applyMatrix4(m.matrixWorld);
       if (Math.abs(this.plane.distanceToPoint(s.center)) > s.radius) continue;
       const closed = closedSolid(m.geometry); own.side = closed ? THREE.FrontSide : THREE.DoubleSide; if (!closed) continue;
-      for (const pass of this.count) {
-        const x = new THREE.Mesh(m.geometry, pass); x.matrixAutoUpdate = false; x.matrix.copy(m.matrixWorld); x.renderOrder = order; this.caps.add(x);
-      }
-      const face = new THREE.Mesh(new THREE.PlaneGeometry(s.radius * 2, s.radius * 2), new THREE.MeshStandardMaterial({
-        color: CUT_FACES[members.indexOf(m.userData.roomMember) % CUT_FACES.length], roughness: .85, metalness: 0, emissive: (own as THREE.MeshStandardMaterial).emissive, side: THREE.DoubleSide, stencilWrite: true, stencilRef: CHOSEN, stencilFuncMask: CHOSEN - 1,
+      const rim = this.rim(m), from = this.plane.projectPoint(s.center, new THREE.Vector3()); if (!rim.length) continue;
+      const fan = new Float32Array(rim.length / 2 * 3), lines = new Float32Array(rim.length), lift = n.clone().multiplyScalar(-s.radius * .001);
+      for (let i = 0; i < rim.length / 6; i++) { fan.set([from.x, from.y, from.z], i * 9); fan.set(rim.subarray(i * 6, i * 6 + 6), i * 9 + 3); }
+      for (let i = 0; i < rim.length; i++) lines[i] = rim[i]! + lift.getComponent(i % 3);
+      for (const pass of this.count) { const x = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(fan, 3)), pass); x.renderOrder = order; x.frustumCulled = false; this.caps.add(x); }
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(s.radius * 2.1, s.radius * 2.1), new THREE.MeshBasicMaterial({
+        color: CUT_FACES[members.indexOf(m.userData.roomMember) % CUT_FACES.length], toneMapped: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: CHOSEN, stencilFuncMask: CHOSEN - 1,
         stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.ZeroStencilOp, stencilZPass: THREE.ReplaceStencilOp }));
-      this.plane.projectPoint(s.center, face.position); face.quaternion.copy(turn); face.renderOrder = order + 1; face.receiveShadow = true; face.userData.face = true;
-      this.caps.add(face); order += 2;
+      face.position.copy(from); face.quaternion.copy(turn); face.renderOrder = order + 1;
+      const line = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(lines, 3)), new THREE.LineBasicMaterial({ color: 0x4a3a2c, transparent: true, opacity: .7, toneMapped: false }));
+      line.renderOrder = 1e4; this.caps.add(face, line); order += 2;
     }
   }
+  /** Where the plane meets a solid's surface, in pieces of two points, each turning the way its triangle does. */
+  private rim(m: THREE.Mesh): Float32Array {
+    const g = m.geometry, p = g.attributes.position!, index = g.index, e = m.matrixWorld.elements, { normal: n, constant } = this.plane, d = new Float64Array(p.count), w = new Float64Array(p.count * 3), out: number[] = [];
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = e[0]! * x + e[4]! * y + e[8]! * z + e[12]!, b = e[1]! * x + e[5]! * y + e[9]! * z + e[13]!, c = e[2]! * x + e[6]! * y + e[10]! * z + e[14]!;
+      w[i * 3] = a; w[i * 3 + 1] = b; w[i * 3 + 2] = c; d[i] = a * n.x + b * n.y + c * n.z + constant;
+    }
+    // a point on an edge is worked out from its upper end to its lower one, so that both triangles of the edge give the same
+    const on = (u: number, v: number) => { const k = d[u]! / (d[u]! - d[v]!); for (let c = 0; c < 3; c++) out.push(w[u * 3 + c]! + (w[v * 3 + c]! - w[u * 3 + c]!) * k); };
+    for (let i = 0, count = index?.count ?? p.count; i < count; i += 3) {
+      const t = [0, 1, 2].map((j) => index ? index.getX(i + j) : i + j), up = t.map((v) => d[v]! >= 0);
+      const down = [0, 1, 2].find((j) => up[j] && !up[(j + 1) % 3]), rise = [0, 1, 2].find((j) => !up[j] && up[(j + 1) % 3]); if (down === undefined || rise === undefined) continue;
+      on(t[down]!, t[(down + 1) % 3]!); on(t[(rise + 1) % 3]!, t[rise]!);
+    }
+    return new Float32Array(out);
+  }
   private readonly count = [[THREE.BackSide, THREE.IncrementWrapStencilOp], [THREE.FrontSide, THREE.DecrementWrapStencilOp]].map(([side, op]) => new THREE.MeshBasicMaterial({
-    side: side as THREE.Side, colorWrite: false, depthWrite: false, depthTest: false, clippingPlanes: this.planes, stencilWrite: true, stencilWriteMask: CHOSEN - 1, stencilFunc: THREE.AlwaysStencilFunc,
+    side: side as THREE.Side, colorWrite: false, depthWrite: false, depthTest: false, stencilWrite: true, stencilWriteMask: CHOSEN - 1, stencilFunc: THREE.AlwaysStencilFunc,
     stencilFail: op as THREE.StencilOp, stencilZFail: op as THREE.StencilOp, stencilZPass: op as THREE.StencilOp }));
 
   private resize() {

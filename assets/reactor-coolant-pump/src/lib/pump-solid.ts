@@ -200,10 +200,11 @@ export function pipe(k: Kit, path: Vec3[], ro: number, ri: number, seg = 12): Me
   return s.solid(k, 60);
 }
 
-/** A plate on a grid of cells, some of them left out: sheet with square slots. `at` places (column line, row line, side 0 or 1). */
-export function cellPlate(k: Kit, cols: number, rows: number, filled: (c: number, r: number) => boolean, at: (c: number, r: number, side: number) => Vec3): Mesh {
-  const s = new Skin(), id = new Map<string, number>(), v = (c: number, r: number, d: number) => { const q = `${c},${r},${d}`; if (!id.has(q)) id.set(q, s.add(at(c, r, d))); return id.get(q)!; };
-  const on = (c: number, r: number) => c >= 0 && r >= 0 && c < cols && r < rows && filled(c, r);
+/** A plate on a grid of cells, some of them left out: sheet with square slots. `at` places (column line, row line, side 0 or 1);
+ *  `wrap` joins the last column to the first, for a sleeve. */
+export function cellPlate(k: Kit, cols: number, rows: number, filled: (c: number, r: number) => boolean, at: (c: number, r: number, side: number) => Vec3, wrap = false): Mesh {
+  const s = new Skin(), id = new Map<string, number>(), col = (c: number) => wrap ? (c + cols) % cols : c, v = (col0: number, r: number, d: number) => { const c = col(col0), q = `${c},${r},${d}`; if (!id.has(q)) id.set(q, s.add(at(c, r, d))); return id.get(q)!; };
+  const on = (c: number, r: number) => r >= 0 && r < rows && (wrap || (c >= 0 && c < cols)) && filled(col(c), r);
   for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) if (on(c, r)) {
     for (const d of [0, 1]) s.quad(v(c, r, d), v(c + 1, r, d), v(c + 1, r + 1, d), v(c, r + 1, d));
     if (!on(c - 1, r)) s.quad(v(c, r, 0), v(c, r + 1, 0), v(c, r + 1, 1), v(c, r, 1));

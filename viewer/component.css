@@ -20,6 +20,7 @@
 .cp-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 20px 32px; scrollbar-width: thin; scrollbar-color: #c7d1c6 transparent; }
 .cp-size { padding: 10px 0 8px; color: var(--rm-muted); font-variant-numeric: tabular-nums; }
 .cp-head2 { margin: 18px 0 6px !important; font-size: 12px; font-weight: 620; color: var(--rm-muted); }
+.cp-about { margin: 0; font-size: 13px; line-height: 1.5; color: #43564d; max-width: 46ch; }
 .cp-none { padding: 14px 0; color: var(--rm-muted); }
 
 .cp-fact { border-bottom: 1px solid var(--rm-faint); }
@@ -58,6 +59,7 @@
 .cp-tool[aria-pressed=true] { background: var(--rm-tint); color: #135649; } .cp-square { padding: 0 8px; } .cp-bar input[type=range] { width: 190px; flex: 0 1 190px; min-width: 90px; } .cp-bar .cp-ways .cp-tool { min-height: 28px; padding: 0 9px; font-size: 12px; }
 
 @media (max-width: 760px) {
+  .cp-shell:has(.cp-stage:not([data-state])) { grid-template-rows: 0 1fr; }
   .cp-shell { grid-template: minmax(0, 46fr) minmax(0, 54fr) / minmax(0, 1fr); } .cp-panel { grid-row: 2; border-right: 0; border-top: 1px solid #cfd5cc; } .cp-stage { grid-row: 1; }
   .cp-brand { display: none; } .cp-tools { bottom: 8px; } .cp-tool, .cp-ways button, .cp-bar .cp-ways .cp-tool { min-height: 40px; } .cp-bar { flex-wrap: wrap; justify-content: center; }
   .cp-tabs button { min-height: 44px; } .cp-fact > summary, .cp-tree .cp-link { padding-block: 10px; }

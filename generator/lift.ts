@@ -47,7 +47,7 @@ export function lift(x: LiftInput): string {
   for (const file of files) {
     const props: string[] = [], tier: Record<string, unknown> = {}, basis: Record<string, unknown> = {};
     for (const { key: k, given: g, replaces } of x.params.statements.filter((s) => s.source === file)) {
-      props.push(`${key(k)} = ${toml({ value: g.value, unit: g.unit, range: g.range, class: g.class, evidence: g.evidence, replaces })}`);
+      props.push(`${key(k)} = ${toml({ value: g.value, unit: g.unit, range: g.range, class: g.class, evidence: g.evidence, label: g.label, replaces })}`);
       tier[k] = g.tier;
       if (g.basis !== undefined) basis[k] = g.basis;
     }

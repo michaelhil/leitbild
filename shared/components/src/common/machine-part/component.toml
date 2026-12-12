@@ -5,6 +5,6 @@ label = "Machine part"
 function = { label = "What it does" }
 material = { label = "Material" }
 mass = { unit = "kg", label = "Mass" }
-removable = { label = "Can be taken out" }
+removable = { label = "Can be taken out on site" }
 off-first = { label = "Must be off first" }
 before-lifting = { label = "Before it is lifted" }

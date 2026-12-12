@@ -150,6 +150,7 @@ tier = "layout"
 evidence = "Cords leave the open base at its floor plate, just above the room floor."
 
 [ports.power_load]
+label = "Power drawn"
 value = 400
 unit = "W"
 range = 120

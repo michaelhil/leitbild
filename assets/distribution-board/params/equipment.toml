@@ -15,4 +15,4 @@ trunking = { value = [0.06, 0.11], unit = "m", class = "assumed", basis = "conve
 [ports]
 way_y = { value = 0.025, unit = "m", class = "invented", tier = "layout", evidence = "Where the outgoing cables leave the underside, inside the trunking's mouth." }
 supply_y = { value = -0.025, unit = "m", class = "invented", tier = "layout", evidence = "Where the supply cable enters the underside, inside the trunking's mouth." }
-way_rating = { value = 16, unit = "A", class = "assumed", basis = "standard_default", tier = "layout", evidence = "Rated current of each outgoing way: 16 A miniature circuit breakers are the usual protection of socket circuits in offices and control rooms." }
+way_rating = { value = 16, unit = "A", label = "Rating of each outgoing way", class = "assumed", basis = "standard_default", tier = "layout", evidence = "Rated current of each outgoing way: 16 A miniature circuit breakers are the usual protection of socket circuits in offices and control rooms." }

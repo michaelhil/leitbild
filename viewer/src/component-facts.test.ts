@@ -19,9 +19,8 @@ test("a range in kelvin is a difference, not a temperature", () => {
   expect(spread({ name: "t", label: "T", value: 561, unit: "K", range: 5 })).toEqual(["Give or take 5 °C."]);
   expect(spread({ name: "p", label: "P", value: 650, unit: "kPa", allowed: [580, 770] })).toEqual(["Must lie between 580 and 770 kPa."]);
 });
-test("single values first, then curves; the model's own sizes apart", () => {
+test("single values first, then curves, then what is not known; never the model's own code-named numbers", () => {
   const f = (name: string, value: unknown, coded?: true) => ({ name, label: name, value, ...(coded ? { coded } : {}) });
-  const { named, sizes } = sorted([f("curve", [1, 2, 3, 4, 5]), f("mass", 1), f("girth", 2, true)]);
-  expect([named.map((x) => x.name), sizes.map((x) => x.name)]).toEqual([["mass", "curve"], ["girth"]]);
+  expect(sorted([f("load", undefined), f("curve", [1, 2, 3, 4, 5]), f("mass", 1), f("girth", 2, true)]).map((x) => x.name)).toEqual(["mass", "curve", "load"]);
 });
 test("every way the library knows a value has its word", () => { expect(CLASSES.filter((c) => !KNOWN[c])).toEqual([]); });

@@ -76,7 +76,8 @@ tip_line = { value = [[0.892, 0.01], [0.892, 0.21], [0.93, 0.45], [1.0, 0.6]], u
 blade_angles = { value = [[40, 30], [20, 27]], unit = "deg", range = 8, class = "invented", tier = "cosmetic", evidence = "Blade angle at the leading and trailing edge, at the hub and at the tip; follows from speed, flow and head." }
 blade_thickness = { value = 20, unit = "mm", range = 6, class = "invented", tier = "cosmetic", evidence = "No public source." }
 boss = { value = [0.2, 0.05, 0.034], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Radius of the boss above the hub, its fillet, and the thickness of the hub's rim." }
-nose = { value = [[0.97, 0.86], [0.85, 0.5], [0.6, 0.22], [0.3, 0.07]], unit = "ratio", range = 0.1, class = "invented", tier = "cosmetic", evidence = "The rounded cap below the hub, radius and height over those of the hub's lower end." }
+nut = { value = 0.06, unit = "m", range = 0.01, class = "invented", tier = "cosmetic", evidence = "Radius of the thread at the shaft's end that the impeller nut runs on. No public source." }
+nose = { value = [[0.97, 0.86], [0.85, 0.5], [0.6, 0.22], [0.3, 0.07]], unit = "ratio", range = 0.1, class = "invented", tier = "cosmetic", evidence = "The rounded nut below the hub that holds the impeller on its taper, radius and height over those of the hub's lower end." }
 clearance = { value = 3, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap drawn between the blade tips and the wall round them." }
 
 [diffuser]
@@ -92,6 +93,7 @@ outside = { value = [[0.71, -0.45, 0], [0.635, -0.2, 0.3], [0.63, 0.12, 0.3], [0
 
 [barrier]
 body = { value = [0.1, 0.192, 0.415, 0.05], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of the flange that closes the casing bore, radius of the inner sleeve, radius and thickness of the top plate." }
+openings = { value = [28, 7, 2, 0.015, 0.055], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Openings low and high in the inner sleeve, through which water that rises along the shaft passes the coils: pieces the sleeve is divided into, every how many an opening comes, how many it takes, its distance from the plates and its height. No public source." }
 coil = { value = [6, 0.019, 0.029], unit = "m", range = 0.004, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: turns of each cooling coil radius of its tube, bend where it goes into the plates. The drawing shows a stack 0.3 m high." }
 coil_radii = { value = [0.365, 0.285], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radii of the coils, outermost first." }
 
@@ -100,8 +102,8 @@ rings = { value = [0.178, 0.226, 0.283], unit = "m", range = 0.02, class = "assu
 
 [shaft]
 journals = { value = [0.145, 0.149, 0.121], unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "Radius at the thermal barrier (0.29 m across) and in the bearing (bore 0.3 m), from the drawing; through the seals it is own." }
-backseat = { value = [0.172, 0.009], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the collar that closes the pump when the shaft is lowered, and how far it stands above its seat." }
-lower_taper = { value = [0.08, 0.11], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius at the shaft's lower end and where it leaves the impeller's hub." }
+backseat = { value = [0.172, 0.006], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the collar that closes the pump when the shaft is lowered, and how far it stands above its seat: less than the way the impeller has above the diffuser's wall." }
+lower_taper = { value = [0.08, 0.11], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of the taper the impeller sits on, at the lower and the upper end of its hub." }
 upper_taper = { value = [0.112, 0.1], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius at the lower end of the coupling half and at the shaft's top end." }
 
 [seals]

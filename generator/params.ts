@@ -91,7 +91,7 @@ function readFile(table: ParamTable, path: string, name: string, errors: string[
       if (t.range !== undefined && !(typeof t.range === "number" && t.range >= 0)) { errors.push(`${name}: [${key}] range must be a non-negative number`); continue; }
       if (t.basis !== undefined && !BASES.includes(t.basis)) table.warnings.push(`${name}: [${key}] basis '${t.basis}' is not one of ${BASES.join(" | ")}`);
       if (t.class === "assumed" && t.basis === undefined) table.warnings.push(`${name}: [${key}] class "assumed" without a basis`);
-      const unknown = Object.keys(t).filter((f) => !["value", "unit", "range", "class", "basis", "tier", "evidence"].includes(f));
+      const unknown = Object.keys(t).filter((f) => !["value", "unit", "range", "class", "basis", "tier", "evidence", "label"].includes(f));
       if (unknown.length) table.warnings.push(`${name}: [${key}] unknown field(s) ${unknown.join(", ")}`);
       const prev = table.records.get(key);
       table.statements.push({ source: name, key, given: t, ...(prev ? { replaces: prev.source } : {}) });

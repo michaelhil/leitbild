@@ -12,10 +12,11 @@ export interface Fact {
   fault?: string;
 }
 /** A part: `id` is its path in the address (seal-package/stage-1), `node` its place in the 3-D model. */
-export interface CardPart { id: string; parent?: string; node?: string; label: string; type?: string; facts: Fact[] }
+export interface CardPart { id: string; parent?: string; node?: string; label: string; about?: string; type?: string; facts: Fact[] }
 export interface CardPort { id: string; label: string; kind: string; dir: string; count?: number; node?: string; facts: string[] }
 export interface ComponentCard {
-  id: string; label: string; from: string;
+  /** `about`: what it does, in a sentence or two. */
+  id: string; label: string; about?: string; from: string;
   /** The edition whose model shows it (the catalogue's release id), and the model's outer size in metres. `root`: it has no model
    *  of its own and is this node of another's; only that node and what is under it are drawn. */
   release?: string; root?: string; size?: [number, number, number];
