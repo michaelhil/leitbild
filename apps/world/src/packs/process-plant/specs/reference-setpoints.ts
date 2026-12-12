@@ -33,7 +33,7 @@ export interface StatedAddress {
 export interface StatedValue {
   readonly label: string
   readonly value: number
-  /** A unit of the shared component package's table, or one the plant library adds (library/library.toml). */
+  /** A unit of the shared component package's table. */
   readonly unit: 'MPa' | '%' | 'kg/s' | 'Hz' | 'A'
   readonly class: 'decided'
   readonly evidence: string

@@ -1,0 +1,7 @@
+label = "Stand"
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Made for this case."
+[parts]
+heater = { is = "warm" }

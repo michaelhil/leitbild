@@ -1,7 +1,7 @@
 // Releases: a compiled component frozen, with its digest and a lock of every type it reaches; opened again by its pin, which
 // is verified; and followed to a newer release by an explicit conversion that counts what it changed. Parsed answers in,
 // records out: no file, clock or runtime. Where releases are kept is the app's affair.
-import { canonical, digestInput } from './digest.ts'
+import { canonical, digestInput, reach } from './digest.ts'
 import { declOf, find, isObj, num, str, type Finding, type Library } from './model.ts'
 import { KINDS, names, type Kind, type Names } from './names.ts'
 import { check } from './parts.ts'
@@ -10,7 +10,7 @@ import { check } from './parts.ts'
  *  digest is made. Add one only when that changes; `open` verifies a release of any format on the list, and `follow` takes a
  *  document from one to the next. An edit of the package that changes neither (a comment, a faster way to the same answer)
  *  changes no release. */
-export const FORMATS = ['components-release/1'] as const
+export const FORMATS = ['components-release/1', 'components-release/2'] as const
 export const FORMAT: string = FORMATS[FORMATS.length - 1]!
 /** What a document holds of a release: its id and its digest. */
 export type Pin = { id: string; digest: string }
@@ -20,7 +20,8 @@ export type Release = {
   id: string
   /** The component it freezes. */
   type: string
-  /** What the type digest covers (src/digest.ts): the merged component, every type it reaches and the word lists. */
+  /** What the type digest covers (src/digest.ts): the merged component, every type it reaches and the units they use. (In
+   *  format 1 the whole word lists, under `words`.) */
   component: unknown
   /** Every type it reaches, through a base, a local type or a part: the sha256 of that type's own entry in `component`. */
   lock: Record<string, string>
@@ -57,10 +58,11 @@ function filesOf(id: string, x: unknown, out: Record<string, string>) {
   }
 }
 
-/** Freezes a component: refused (its faults returned) when it has an error. `id` names the release (the component's name
- *  when absent); `build` is a further name its owner looks it up by. */
+/** Freezes a component: refused (the faults returned) when it, any type it reaches or a root's word list has an error.
+ *  `id` names the release (the component's name when absent); `build` is a further name its owner looks it up by. */
 export function release(lib: Library, ref: string, o: { id?: string; build?: string } = {}): Release | Finding[] {
-  const c = find(lib, ref), faults = check(lib, ref).filter(f => f.level === 'error')
+  const c = find(lib, ref), types = new Set([ref, ...c ? reach(lib, c).map(t => t.id.split('/')[0]!) : []])
+  const faults = [...lib.findings.filter(f => f.where.endsWith('/library.toml')), ...[...types].flatMap(t => check(lib, t))].filter(f => f.level === 'error')
   if (!c || faults.length) return faults
   const component = JSON.parse(digestInput(lib, ref)), lock: Record<string, string> = {}, files: Record<string, string> = {}
   for (const [id, t] of entries(component)) { lock[id] = sha(canonical(t)); filesOf(id, t, files) }

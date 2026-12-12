@@ -12,7 +12,7 @@ extra units.
 # library.toml
 [roles.patient-carrier]          # every role a component uses is listed here
 [units]
-kW = { of = "power", factor = 1000 }   # optional; see Units below
+nmi = { of = "length", factor = 1852 }   # optional; see Units below
 ```
 
 ## A library type
@@ -54,10 +54,11 @@ kind (`"1 min"` for a property in seconds), and it is converted. A plain number 
 `"1"`, and a word is a fault for a property that holds numbers. `range` is in the value's unit (`"498 mm"` with `range = 2`). Write `allowed` in the unit given on the same line; if the line
 gives none, in the property's unit. A unit nobody knows is `"?"`:
 `{ value = 12, unit = "?" }`; such a value is counted, never converted, and limits are not applied to it. The units are
-`1 % count s min h y m cm mm m3 mm3 kg kg/s Pa MPa Pa(g) K dK rpm 1/h kg.m2 W rad deg` (in `src/units.toml`). Each belongs to a sort (time, length, power and so on; `units.toml` names them). Prefer rewriting a value
+`1 % count s min h y m cm mm in m3 mm3 l m/s kg t kg/s m3/s m3/h l/min kg/m3 N kN N.m kN.m Pa kPa bar MPa Pa(g) K dK rpm 1/h kg.m2 W kW MW
+V kV A Hz rad deg` (in `src/units.toml`). Each belongs to a sort (time, length, power and so on; `units.toml` names them). Prefer rewriting a value
 in a unit of the table. To add a unit, write it in the root's `library.toml` under `[units]`: `of` is its sort, `factor`
-converts it to the sort's first unit (`kW = { of = "power", factor = 1000 }`; a new sort's first unit has factor 1). A factor is above 0, and a unit with an
-offset, such as degrees Celsius, cannot be added: write temperatures in K. A
+converts it to the sort's first unit (`nmi = { of = "length", factor = 1852 }`; a new sort's first unit has factor 1). A factor is above 0, and a unit with an
+offset, such as degrees Celsius, cannot be added: write temperatures in K (292 °C is `565.15 K`), the one unit of temperature. A
 root may add units and roles, never change one. Units and roles added in any root may be used in every root read with it.
 
 ## A use: local types
@@ -222,12 +223,13 @@ again.
 ## Releases
 
 A release freezes a compiled component: everything its type digest covers (the type, every type it reaches through a base,
-a local type or a part, and the word lists), a lock with each of those types' own digest, the checksum of every file a
+a local type or a part, and the units their values are written in, no others), a lock with each of those types' own digest, the checksum of every file a
 section names, each property's limits and its unit, the release format, and the one further key its app may give it
 (`build`). The formats are one list (`FORMATS` in `src/release.ts`, the one place that says what a release holds); a release
 is written in the last, and `open` verifies one of any format on the list, so that a new format leaves every pinned document
 readable and `follow` takes it on. Its digest covers all of that, and nothing else: an edit of this
-package that changes neither what a release holds nor the format changes no release. A component with an error is not
+package that changes neither what a release holds nor the format changes no release. A component with an error, or that
+reaches a type with one, is not
 released. A document that uses a release holds a pin, `{ id, digest }`; `open` verifies a pin against the stored record
 (the id, the digest, the record and the lock) and never trusts it. Where releases are kept is the app's affair.
 

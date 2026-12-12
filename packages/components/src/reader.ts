@@ -25,8 +25,8 @@ export function read(roots: string[]): Library {
       if (w.retired !== undefined) earlier(w.retired) ? (words.retired ??= []).push(...w.retired) : fault('bad-retired', at, 'retired lists names never used again: retired = ["old-name"]')
       for (const [kind, list] of [['units', words.units], ['roles', words.roles]] as const) {
         for (const [k, d] of Object.entries(isObj(w[kind]) ? w[kind] : {})) {
-          const ok = kind === 'roles' ? isObj(d) : isObj(d) && typeof d.of === 'string' && (d.factor === undefined || (Number.isFinite(d.factor) && d.factor > 0)) && k !== '?' && Object.keys(d).every(x => x === 'of' || x === 'factor')
-          if (!ok) fault(`bad-${kind.slice(0, -1)}`, at, kind === 'roles' ? `role "${k}" is a table: [roles.${k}]` : `unit "${k}" is { of = "<sort>", factor = <a number above 0> }`)
+          const ok = kind === 'roles' ? isObj(d) : isObj(d) && typeof d.of === 'string' && d.of !== 'temperature' && (d.factor === undefined || (Number.isFinite(d.factor) && d.factor > 0)) && k !== '?' && Object.keys(d).every(x => x === 'of' || x === 'factor')
+          if (!ok) fault(`bad-${kind.slice(0, -1)}`, at, kind === 'roles' ? `role "${k}" is a table: [roles.${k}]` : `unit "${k}" is { of = "<sort>", factor = <a number above 0> }; temperatures are in K`)
           else if (has(list, k) && (kind === 'roles' ? JSON.stringify(list[k]) !== JSON.stringify(d) : (list[k] as any).of !== d.of || (list[k] as any).factor !== d.factor)) fault(`${kind.slice(0, -1)}-redefined`, at, `"${k}" is already defined differently; a root may add ${kind}, never change one`)
           else (list as Record<string, unknown>)[k] = d
         }

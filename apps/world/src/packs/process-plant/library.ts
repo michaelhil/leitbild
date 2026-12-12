@@ -28,9 +28,8 @@ import { processPlantComponentBehaviorSourcePathByKind } from './runtime/behavio
 
 export const processPlantReadRecordDirectory = join(import.meta.dir, 'read-records')
 
-/** The library files written by hand, not generated (step 8): each kind's defaults, which the solver reads, and the
- *  root's units file, under the Pack. */
-export const handWrittenLibraryFile = (path: string): boolean => path === 'library/library.toml' || path.endsWith(`/${kindDefaultsFile}`)
+/** The library files written by hand, not generated (step 8): each kind's defaults, which the solver reads. */
+export const handWrittenLibraryFile = (path: string): boolean => path.endsWith(`/${kindDefaultsFile}`)
 
 type Table = { [key: string]: unknown }
 const isTable = (value: unknown): value is Table => value !== null && typeof value === 'object' && !Array.isArray(value)
