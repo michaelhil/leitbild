@@ -2,7 +2,7 @@
 title: The asset contract
 tldr: What an asset must satisfy - units, axes, names, parameter records, spec, component modules, materials, GLB, description file, posing and budgets for the rig; and, in section 14, for a character asset (the manikin) - axes, joint names, skins, shape files, compression, budgets and credits.
 status: living
-updated: 2026-12-09
+updated: 2026-12-12
 tags: [contract, format, glb, manifest, parameters]
 ---
 
@@ -197,7 +197,17 @@ J_mon_tilt = ["C_stand_monitor", "S_mon_screen"]     # * is a wildcard
 [symmetry]
 single = ["C_pod_estop_R"]               # ids that exist on one side only
 free = ["C_stand_column_L"]              # pairs (by left id) whose positions are not mirrored
+
+[ways]                                   # optional: how the product is taken apart, in this order
+C_cover = { moves = "ways.cover" }       # a parameter: straight moves [x, y, z] one after the other, in the model's frame
+C_rotor = { moves = "ways.rotor", with = "C_cover" }   # hangs on the cover, which takes it along
 ```
+
+**Ways out** (`[ways]`): the component page's "Take apart" plays them, and the check takes the product apart in their order
+(`tools/ways.ts`): every part, with all that is under its node and all that hangs on it, is moved along its way against everything
+else, what was laid down before it too. Any meeting fails the check. `bun tools/ways.ts --asset <id>` says what meets what, after how many
+metres and where. For a component of the shared library a test also holds the order against its facts: "must be off first", and
+whether a part can be taken out at all. The check sees the product only: no person, crane or sling.
 
 **Expressions** (`pos`, `rpy`, `lower`, `upper`, `neutral`): arithmetic over parameter keys in SI
 units. Operators `+ - * /`, parentheses, unary minus; functions `sin cos tan asin acos atan atan2
@@ -328,6 +338,7 @@ the model frame at the neutral pose.
 | `joints` | object[] | every joint (20); see below |
 | `datums` | object[] | every `D_` node (23 since 2026-11-25): `id`, `parent`, `label`, `origin`, `x_axis`, `z_axis`; where the spec gives a `port`, also `port` (`class`, `dir`, `wiring`, `count`, `load`, `rating`; [cabling layer](../50-implementation/cabling-layer.md)); where the spec gives a `profile`, also `profile` ([t, radius] pairs: the named component's mesh cut across the datum's z axis, t from its origin; the grip handles') and `hold` (a parameter list copied beside it), and with `bins` also `section` (at each height of `profile` the radius in that many directions evenly round the axis, from the datum's x axis counter-clockwise about z; since 2026-12-03, the grip handles'); where it gives a `surface`, also `surface` ([x, height, y from, y to]: how far the named component stands out along the datum's z at each x within `band` along y, the y range where it stands within `edge` of that height; the pods' inner sides), `band` and `edge` |
 | `motion` | object | the spec's expected-motion table, unchanged |
+| `ways` | list | how the product is taken apart, in order: `node`, its `moves` in metres, the parameter `param` that states them, and `with`, the part that takes it along; absent without a `[ways]` table |
 | `omitted` | `{ id, reason }[]` | components left out on purpose (empty as of round 2) |
 | `missing` | string[] | nodes with neither mesh nor reason; must be empty |
 | `not_built` | string[] | nodes skipped by a partial build |

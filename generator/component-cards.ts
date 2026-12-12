@@ -65,7 +65,7 @@ export function card(lib: Library, id: string, from: string, edition?: BuiltEdit
       uses.set(p.id, x.params); for (const k of x.params) used.add(k);
     }
   }
-  const all = facts(lib, c, (n) => joints.has(n.split(".")[0]!)), by = new Map(all.map((f) => [f.name, f]));
+  const paths = new Set(m?.ways?.map((w) => w.param)), all = facts(lib, c, (n) => joints.has(n.split(".")[0]!) || paths.has(n)), by = new Map(all.map((f) => [f.name, f]));
   for (const p of parts) for (const k of uses.get(p.id) ?? []) { const f = by.get(k); if (f) p.facts.push(f); }
   const datums = new Map(m?.datums.map((d) => [d.id, d]));
   const ports: CardPort[] = Object.entries(b.ports).map(([name, p]) => {
@@ -78,7 +78,7 @@ export function card(lib: Library, id: string, from: string, edition?: BuiltEdit
   return {
     id, label: c.label ?? worded(id), ...own, from, ...(edition ? { release: edition.release } : {}),
     ...(box ? { size: [0, 1, 2].map((i) => Math.round((box.max[i]! - box.min[i]!) * 1000) / 1000) as [number, number, number] } : {}),
-    parts, ports,
+    parts, ports, ...(m?.ways ? { ways: m.ways } : {}),
   };
 }
 
@@ -101,6 +101,9 @@ export function componentCards(editions: readonly BuiltEdition[]): ComponentCard
     if (!host.release || host.root || !at?.node) continue;
     x.release = host.release; x.root = at.node;
     for (const p of x.parts) { const node = host.parts.find((q) => q.id === w.part + "/" + p.id)?.node; if (node) p.node = node; }
+    // what only the model tells apart (the two halves of a guard) comes with the part it belongs to
+    for (const q of host.parts) { const above = x.parts.find((p) => p.node && p.node === host.parts.find((o) => o.id === q.parent)?.node); if (above && !x.parts.some((p) => p.node === q.node)) x.parts.push({ ...q, parent: above.id }); }
+    const inside = host.ways?.filter((y) => x.parts.some((p) => p.node === y.node)); if (inside?.length) x.ways = inside;
     break;
   }
   return cards.sort((a, b) => a.label.localeCompare(b.label));

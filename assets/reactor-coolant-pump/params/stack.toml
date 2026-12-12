@@ -24,3 +24,34 @@ flywheel = { value = [7.92, 8.16], unit = "m", range = 0.05, class = "assumed", 
 cover = { value = [7.75, 8.4], unit = "m", range = 0.05, class = "document", tier = "critical", evidence = "The drawing: top of the flywheel cover, 8.41; 8.5 m in a 1984 book for a pump of this plant size." }
 oil_cooler = { value = [5.06, 7.96], unit = "m", range = 0.08, class = "document", tier = "layout", evidence = "The drawing: the upright oil cooler beside the motor." }
 oil_cooler_axis = { value = 1.49, unit = "m", range = 0.07, class = "document", tier = "layout", evidence = "The drawing: shaft axis to the axis of the oil cooler." }
+
+# How each part comes out: straight moves [x, y, z] one after the other, metres in the model's frame. The order, and what takes what along,
+# are in spec/rig.toml [ways]. The first moves are the way out of the pump, which tools/ways.ts checks against everything else; the last ones
+# only lay the part down where it can be seen: the motor to the left, the seals and the stand to the right, the pump's inside above its casing.
+[ways]
+guard_half_1 = { value = [[2, 0, 0], [1.38, 2.22, 0.1]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out through the opening in front of it." }
+guard_half_2 = { value = [[-1.8, 0, 0], [0, 2.22, 0.1], [3.58, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out through the opening behind, then round to the other half." }
+spool_piece = { value = [[2, 0, 0], [0.58, 2.22, -0.2]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Sideways out of the gap between the two halves of the coupling, as published; the motor stays." }
+cooling_pipes = { value = [[0, 0, 0.78], [0, 1.5, 0], [0, 0, -4.5], [2, 0, 0], [0, -0.62, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up until their lower ends are above the opening's edge, then out." }
+seal_water_pipes = { value = [[0, 0, 0.35], [0, -0.16, 0], [0, 0, 0.43], [0, -1.4, 0], [3.15, 0, -2], [0, 5.23, -2.5]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same on the other side, a little outward on the way up, so that the leak-off clears the coupling." }
+pump_coupling_half = { value = [[0, 0, 0.34], [2, 0, 0], [0, 0, -1.02], [0.58, 2.22, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off the shaft, into the room the spool piece left, and out." }
+cartridge = { value = [[0, 0, 0.74], [2, 0, 0], [0, 0, -1.81], [0.58, 2.22, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the shaft's end, then out." }
+stage_1 = { value = [[0, 0, 1.09], [2, 0, 0], [0, 0, -2.61], [0.58, 2.22, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same: the lowest of the three lifts higher than itself." }
+pump_bearing = { value = [[0, 0, 1.22], [2, 0, 0], [0, 0, -3.17], [0.58, 2.22, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same, out of the main flange." }
+motor = { value = [[0, 0, 0.5], [-4.55, -3.91, 0], [0, 0, -5.5]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the stand by crane, and set down on a stand of its own, which is not drawn." }
+flywheel_cover = { value = [[0, 0, 2.3]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up." }
+flywheel = { value = [[0, 0, 1.58]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off the shaft." }
+anti_reverse = { value = [[0, 0, 1.28]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off the shaft." }
+thrust_bearing = { value = [[0, 0, 1]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off the shaft." }
+air_cooler_1 = { value = [[0, 0.9, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Outward." }
+air_cooler_2 = { value = [[0, -0.9, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Outward." }
+terminal_box = { value = [[0.8, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Outward." }
+oil_lift_pump = { value = [[-0.78, -0.45, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Outward." }
+oil_cooler = { value = [[-0.9, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Outward." }
+main_studs = { value = [[0, 0, 0.72]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Screwed up until they are clear of the casing, the flange and the stand's foot. In truth each then leaves by itself through an opening; here they stay in the stand." }
+motor_stand = { value = [[0, 0, 1.85], [4.5, 3.87, 0], [0, 0, -5.62]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the shaft's end by crane, and down on the floor." }
+main_flange = { value = [[0, 0, 3.6]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up by crane, with everything that hangs below it." }
+diffuser = { value = [[0, 0, -1.88]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down from the flange." }
+impeller = { value = [[0, 0, -0.98]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down off the shaft." }
+pump_shaft = { value = [[0, 0, 1.5]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the flange." }
+thermal_barrier = { value = [[0, 0, -0.7]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down from the flange." }

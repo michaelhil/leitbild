@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { type Vec3, type Quat, type Mat4, identity, matMul, translation, matFromQuat, quatFromRpy, quatMul, rotationRpy, xformDir, xformPoint, norm } from "../shared/math.ts";
 import { jointTransform, trsFromPose, type JointValue } from "../shared/pose.ts";
-import type { ManifestComponent, ManifestJoint, ManifestDatum, Box, ParamClass } from "../shared/manifest.ts";
+import type { ManifestComponent, ManifestJoint, ManifestDatum, ManifestWay, Box, ParamClass } from "../shared/manifest.ts";
 import { kit, type Kit, type Lamp, type Part, type Mesh, assertMesh, mergeParts, triangleCount } from "./kit.ts";
 import { evalExpr } from "./expr.ts";
 import { ParamTable } from "./params.ts";
@@ -55,7 +55,9 @@ export interface JointSpec {
 /** `layer`: the information layer the product belongs to ("cabling"), copied to the manifest. `materials`: materials of this asset only, added to the shared palette (colour as "#rrggbb"; `screen` names a built-in picture of generator/textures.ts and makes the material a lit screen). `stage`: the fixed frame of the
  *  orthographic views. `budget`: limits for this asset where they differ from the toolkit's defaults. `clearance`: run the clearance sweep at the joint
  *  limits as part of the check, with this smallest gap (tools/clearance.ts). All are optional. */
-export interface Spec { asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
+/** `ways`: how the product is taken apart, one entry a part in the order they come off: `moves` names a parameter, a list of straight moves
+ *  [x, y, z] in the model's frame; `with` the part that takes it along (shared/manifest.ts ManifestWay). tools/ways.ts checks that nothing is in the way. */
+export interface Spec { ways?: Record<string, { moves: string; with?: string }>; asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
   materials?: Record<string, { color: string; metallic?: number; roughness?: number; note?: string; texture?: string; tile?: number; gain?: number; emissive?: string; screen?: string }>; stage?: Box; budget?: { triangles?: number; primitives?: number; bytes?: number }; clearance?: { min: number; watch?: [string, string][] } }
 
 /** The shared palette plus the spec's own materials (a spec may not redefine a shared one). */
@@ -128,6 +130,13 @@ export function loadSpec(dir: string): Spec {
     if (j.kind === "control" && !j.signal) errs.push(`joint '${id}': control joints need a signal name`);
     if (!spec.motion[id]) errs.push(`joint '${id}': no entry in the [motion] table`);
   }
+  for (const [id, w] of Object.entries(spec.ways ?? {})) {
+    if (!id.startsWith("C_") || !spec.nodes[id]) errs.push(`[ways] '${id}' is not a component`);
+    if (typeof w.moves !== "string") errs.push(`[ways] '${id}': moves must name a parameter`);
+    if (w.with !== undefined && !spec.ways![w.with]) errs.push(`[ways] '${id}': '${w.with}' takes it along, but has no way of its own`);
+    if (w.with !== undefined && spec.nodes[w.with]?.parent !== spec.nodes[id]?.parent) errs.push(`[ways] '${id}': '${w.with}' takes it along, but is not beside it in the tree`);
+    for (let q = w.with, i = 0; q; q = spec.ways![q]?.with) if (++i > 100) { errs.push(`[ways] '${id}': the parts that take it along loop`); break; }
+  }
   for (const id of Object.keys(spec.motion)) if (!spec.joints[id]) errs.push(`[motion] lists '${id}', which is not a joint`);
   if (errs.length) throw new Error(`spec invalid (${errs.length}):\n  ` + errs.join("\n  "));
   return spec;
@@ -144,6 +153,7 @@ export interface Assembly {
   surfaces: BuiltComponent[];
   joints: BuiltJoint[];
   datums: ManifestDatum[];
+  ways: ManifestWay[];
   omitted: { id: string; reason: string }[];
   missing: string[];
   notBuilt: string[];
@@ -332,6 +342,16 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
     } catch (e: any) { errors.push(`${id}: ${e.message}`); }
   }
 
+  // the ways out are the whole's, not a part's: they are read for the root
+  const ways: ManifestWay[] = [];
+  for (const [id, w] of Object.entries(spec.ways ?? {})) {
+    try {
+      const moves = params.arr(w.moves, Object.keys(spec.nodes)[0]) as [number, number, number][];
+      if (!moves.length || moves.some((m) => !Array.isArray(m) || m.length !== 3 || !m.some((v) => v))) throw new Error(`${w.moves} must be a list of moves [x, y, z], none of them nothing`);
+      ways.push({ node: id, moves: moves.map((m) => m.map(r6) as [number, number, number]), param: w.moves, ...(w.with ? { with: w.with } : {}) });
+    } catch (e: any) { errors.push(`way of ${id}: ${e.message}`); }
+  }
+
   // parameter provenance per component (after all nodes: surfaces add to their parent's readers)
   for (const rec of [...components, ...surfaces]) {
     const keys = [...(params.usage.get(ownerOf(rec.id)) ?? [])].sort();
@@ -342,7 +362,7 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
   const rootId = Object.keys(spec.nodes).find((id) => !spec.nodes[id].parent)!;
   const root = out.get(rootId)!;
   root.rotation = quatMul(GLTF_UP, root.rotation);
-  return { root, components, surfaces, joints, datums, omitted, missing, notBuilt, errors, bbox: { min: total.min.map(r6), max: total.max.map(r6) } };
+  return { root, components, surfaces, joints, datums, ways, omitted, missing, notBuilt, errors, bbox: { min: total.min.map(r6), max: total.max.map(r6) } };
 }
 
 export type { Mesh, Part };

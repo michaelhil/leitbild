@@ -61,6 +61,10 @@ export interface ManifestPort {
   load?: number; rating?: number;
 }
 
+/** One step of taking the product apart: the part `node` (with all that is under it) leaves along `moves`, straight lines one after
+ *  the other, metres in the model's frame, which the parameter `param` states. `with`: the part it hangs on or lies in, which takes it along when that one is moved. */
+export interface ManifestWay { node: string; moves: [number, number, number][]; param: string; with?: string }
+
 export interface Manifest {
   schema: string; asset: string; title: string;
   conventions: Record<string, string>;
@@ -71,6 +75,8 @@ export interface Manifest {
   joints: ManifestJoint[];
   datums: ManifestDatum[];
   motion: Record<string, string[]>;
+  /** How it is taken apart, in this order (the spec's [ways]). */
+  ways?: ManifestWay[];
   omitted: { id: string; reason: string }[];
   missing: string[];
   not_built: string[];

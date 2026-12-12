@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import type { ManifestWay } from "../../shared/manifest.ts";
 import type { JointValue } from "../../shared/pose.ts";
 import type { RoomPerson, RoomRelease } from "../../shared/room.ts";
 import { disposeRoomAsset, loadRoomAsset, PlacedAsset, type RoomAsset } from "./room-assets-renderer.ts";
@@ -14,15 +15,18 @@ import type { RoomAvatar } from "./room-person-renderer.ts";
 
 export type Axis = "x" | "y" | "z";
 /** node ids are the model's. rest: what is drawn of everything but the chosen part. cut: where the plane stands between the model's
- *  two ends along a model axis (0 to 1), and which side of it is taken away. */
+ *  two ends along a model axis (0 to 1), and which side of it is taken away. apart: how many steps it has been taken apart, with the
+ *  part of the next that is done; a model is cut or taken apart, not both. */
 export interface Look {
   part?: string; rest: "shown" | "faded" | "hidden"; hidden: readonly string[];
-  cut?: { axis: Axis; at: number; away: 1 | -1 }; pose: Record<string, JointValue>;
+  cut?: { axis: Axis; at: number; away: 1 | -1 }; apart?: number; pose: Record<string, JointValue>;
 }
 export const PLAIN: Look = { rest: "shown", hidden: [], pose: {} };
 
 /** The model's x, y, z are the picture's x, -z, y. */
 const PICTURE = { x: "x", y: "z", z: "y" } as const;
+/** Milliseconds one step of taking the model apart is shown in, and the longest putting it together again takes. */
+const STEP_MS = 340, BACK_MS = 1400;
 const FOV = 30, TURN_MS = 480, START: Side = [.86, .3, 1];
 /** Where the camera stands, seen from the model: east, up, south in the picture. */
 export type Side = [number, number, number];
@@ -89,6 +93,9 @@ export class ComponentView {
   private readonly own = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   private readonly box = new THREE.Box3();
   private look: Look = PLAIN; private over?: string;
+  /** How the model is taken apart, and where each of its moving parts is drawn at rest. */
+  private ways: readonly ManifestWay[] = []; private readonly rest = new Map<string, { o: THREE.Object3D; at: THREE.Vector3; turn: THREE.Quaternion }>();
+  private run?: { from: number; to: number; start: number; ms: number; tell: (at: number) => void };
   private frame = 0; private move?: { from: [THREE.Vector3, THREE.Vector3]; to: [THREE.Vector3, THREE.Vector3]; start: number };
   private readonly watch: ResizeObserver;
   /** Which node a pick on a mesh means (component-app.ts knows the parts). */
@@ -152,7 +159,7 @@ export class ComponentView {
   }
 
   /** `root`: only this node of the model and what is under it. `side`: where it is seen from first. */
-  async show(release: RoomRelease, current: () => boolean, root?: string, side: Side = START): Promise<boolean> {
+  async show(release: RoomRelease, current: () => boolean, root?: string, side: Side = START, ways: readonly ManifestWay[] = []): Promise<boolean> {
     const asset = await loadRoomAsset(release);
     if (!current()) { disposeRoomAsset(asset); return false; }
     this.clear(); this.asset = asset;
@@ -163,6 +170,8 @@ export class ComponentView {
     const kept = new Set<THREE.Object3D>(); if (root) p.objects.get(root)?.traverse((o) => { kept.add(o); });
     for (const m of p.parts) { if (root && !kept.has(m)) { m.visible = false; continue; } this.own.set(m, m.material); for (const x of [m.material].flat()) { x.clippingPlanes = this.planes; x.clipShadows = true; } }
     this.box.makeEmpty(); for (const m of this.own.keys()) this.box.expandByObject(m);
+    this.ways = ways;
+    for (const w of ways) { const o = p.objects.get(w.node); if (o?.parent) this.rest.set(w.node, { o, at: o.position.clone(), turn: o.parent.getWorldQuaternion(new THREE.Quaternion()).invert() }); }
     const s = this.box.getBoundingSphere(new THREE.Sphere()), k = this.key, cam = k.shadow.camera;
     this.camera.near = s.radius / 60; this.camera.far = s.radius * 40; this.camera.updateProjectionMatrix();
     this.controls.minDistance = s.radius / 12; this.controls.maxDistance = s.radius * 12;
@@ -175,7 +184,7 @@ export class ComponentView {
   }
   private clear() {
     if (this.placed) this.scene.remove(this.placed.holder);
-    this.uncap(); this.own.clear(); this.placed = undefined; this.over = undefined; this.look = PLAIN; this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
+    this.uncap(); this.own.clear(); this.rest.clear(); this.ways = []; this.run = undefined; this.placed = undefined; this.over = undefined; this.look = PLAIN; this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
     if (this.asset) disposeRoomAsset(this.asset); this.asset = undefined; this.draw();
   }
   hide() { this.clear(); }
@@ -201,15 +210,41 @@ export class ComponentView {
     b.getCenter(mid);
     const away = (from ? new THREE.Vector3(...from) : this.camera.position.clone().sub(this.controls.target)).normalize();
     const right = new THREE.Vector3(0, 1, 0).cross(away).normalize(), up = away.clone().cross(right), half = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    const high = half * (1 - (this.foot + 40) / Math.max(240, c.clientHeight)), wide = half * this.camera.aspect * .9; let far = 0;
-    for (let i = 0; i < 8; i++) {
-      const p = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(mid), near = p.dot(away);
-      far = Math.max(far, near + Math.abs(p.dot(right)) / wide, near + Math.abs(p.dot(up)) / high);
-    }
+    const high = half * (1 - (this.foot + 40) / Math.max(240, c.clientHeight)), wide = half * this.camera.aspect * .9, corners: THREE.Vector3[] = [];
+    // taken apart, the parts leave most of their common box empty: then it is their own boxes that have to be in the picture
+    for (const x of !node && !cut && this.ways.length ? [...[...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m)), ...(this.someone?.object()?.visible ? [this.someone.box()!] : [])] : [b])
+      for (let i = 0; i < 8; i++) corners.push(new THREE.Vector3(i & 1 ? x.max.x : x.min.x, i & 2 ? x.max.y : x.min.y, i & 4 ? x.max.z : x.min.z));
+    /** How far back the camera must be for every corner, and the two sides that decide it, along one direction of the picture. */
+    const reach = (way: THREE.Vector3, room: number, at: THREE.Vector3) => { const of = (k: 1 | -1) => Math.max(...corners.map((q) => { const p = q.clone().sub(at); return p.dot(away) + k * p.dot(way) / room; })); return [of(1), of(-1)] as const; };
+    // the middle is where both sides ask for the same distance
+    for (let i = 0; i < 4; i++) for (const [way, room] of [[right, wide], [up, high]] as const) { const [a, z] = reach(way, room, mid); mid.addScaledVector(way, (a - z) / 2 * room); }
+    const far = Math.max(...reach(right, wide, mid), ...reach(up, high, mid));
     const to = mid.clone().add(away.multiplyScalar(far));
     if (start || still()) { this.controls.target.copy(mid); this.camera.position.copy(to); this.controls.update(); this.draw(); return; }
     this.move = { from: [this.controls.target.clone(), this.camera.position.clone()], to: [mid, to], start: performance.now() }; this.draw();
   }
+
+  /** Every part as far on its way out as `at` says, each with what it hangs on. */
+  private part(at: number) {
+    const gone = new Map<string, THREE.Vector3>();
+    this.ways.forEach((w, i) => {
+      const t = THREE.MathUtils.clamp(at - i, 0, 1), d = new THREE.Vector3(), long = w.moves.map((m) => Math.hypot(...m)); let left = t * t * (3 - 2 * t) * long.reduce((a, b) => a + b, 0);
+      w.moves.forEach(([x, y, z], k) => { const part = Math.min(1, left / long[k]!); left = Math.max(0, left - long[k]!); d.add(new THREE.Vector3(x, z, -y).multiplyScalar(part)); });
+      gone.set(w.node, d);
+    });
+    const whole = (w: ManifestWay): THREE.Vector3 => { const d = gone.get(w.node)!.clone(), by = this.ways.find((x) => x.node === w.with); return by ? d.add(whole(by)) : d; };
+    for (const w of this.ways) { const r = this.rest.get(w.node); r?.o.position.copy(r.at).add(whole(w).applyQuaternion(r.turn)); }
+    this.placed!.holder.updateMatrixWorld(true);
+  }
+  /** Takes the model apart as far as `to`, or puts it together again, before the eyes; `tell` hears how far it is. The camera goes where
+   *  both ends of it can be seen. */
+  takeApart(to: number, tell: (at: number) => void, from?: Side) {
+    const at = this.look.apart ?? 0; this.part(to); this.fit(undefined, from); this.part(at);
+    if (still() || at === to) { this.run = undefined; tell(to); return; }
+    this.run = { from: at, to, start: performance.now(), ms: to > at ? (to - at) * STEP_MS : Math.min(BACK_MS, (at - to) * STEP_MS), tell }; this.draw();
+  }
+  /** Stops where it is. */
+  halt() { this.run = undefined; }
 
   private first: Side = START;
   /** Somebody of average height beside the model, for its size: just beyond its left end as the first view shows it, so that nobody
@@ -249,6 +284,7 @@ export class ComponentView {
   set(look: Look) {
     if (!this.placed) return;
     if (JSON.stringify(look.pose) !== JSON.stringify(this.look.pose)) this.placed.apply({ x: 0, y: 0, yaw: 0, pose: look.pose } as Parameters<PlacedAsset["apply"]>[0], false);
+    if ((look.apart ?? 0) !== (this.look.apart ?? 0)) this.part(look.apart ?? 0);
     this.look = look; this.placed.holder.updateMatrixWorld(true);
     this.planes.length = 0;
     if (look.cut) {
@@ -262,12 +298,13 @@ export class ComponentView {
 
   /** Every mesh in its place in the look: its own material, the fade, or not drawn; the chosen part and the one pointed at lit. */
   private paint() {
+    const step = this.look.apart && this.look.apart % 1 ? this.ways[Math.floor(this.look.apart)]?.node : undefined, leaving = step ? this.under(step) : undefined;
     const { part, rest, hidden } = this.look, chosen = part ? this.under(part) : undefined, over = this.over ? this.under(this.over) : undefined, gone = new Set(hidden.flatMap((n) => [...this.under(n)]));
     for (const [m, own] of this.own) {
       const other = !!chosen && !chosen.has(m);
       m.visible = !gone.has(m) && !(other && rest === "hidden"); m.material = other && rest === "faded" ? this.fade : own; m.castShadow = m.material !== this.fade;
       for (const x of [own].flat()) Object.assign(x, chosen?.has(m) ? { stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp } : { stencilWrite: false });
-      const lit = chosen?.has(m) && rest === "shown" ? .8 : over?.has(m) ? .35 : 0;
+      const lit = chosen?.has(m) && rest === "shown" ? .8 : over?.has(m) || leaving?.has(m) ? .35 : 0;
       m.userData.lit = lit;
       for (const x of [own].flat()) if (x instanceof THREE.MeshStandardMaterial) {
         x.userData.plain ??= x.color.clone(); x.color.copy(x.userData.plain as THREE.Color).lerp(ACCENT, lit);
@@ -337,7 +374,11 @@ export class ComponentView {
       const { from, to, start } = this.move, t = Math.min(1, Math.max(0, (now - start) / TURN_MS)), k = 1 - (1 - t) ** 3;
       this.controls.target.lerpVectors(from[0], to[0], k); this.camera.position.lerpVectors(from[1], to[1], k); if (t === 1) this.move = undefined;
     }
-    if (this.controls.update() || this.move) this.draw();
+    if (this.run) {
+      const { from, to, start, ms, tell } = this.run, t = Math.min(1, Math.max(0, (now - start) / ms)); if (t === 1) this.run = undefined;
+      tell(t === 1 ? to : from + (to - from) * t);
+    }
+    if (this.controls.update() || this.move || this.run) this.draw();
     this.renderer.render(this.scene, this.camera); this.host.dataset.drawn = String(Number(this.host.dataset.drawn ?? 0) + 1);
   }); }
   dispose() { cancelAnimationFrame(this.frame); this.watch.disconnect(); this.controls.dispose(); this.clear(); this.environment.dispose(); this.renderer.dispose(); }

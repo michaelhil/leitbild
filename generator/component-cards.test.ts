@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "../server/room-library.ts";
-import type { ComponentCard } from "../shared/component-card.ts";
+import { comesOut, type ComponentCard } from "../shared/component-card.ts";
 import { cardFiles, cardList } from "./component-cards.ts";
 
 const tmp = mkdtempSync(join(tmpdir(), "synergon-cards-")); let cards: ComponentCard[], library: Awaited<ReturnType<typeof loadRoomLibrary>>;
@@ -46,6 +46,20 @@ test("a card's model is in the catalogue, and its parts are nodes of it", () => 
 test("a component without a model of its own is shown in one that has it as a part", () => {
   const borrowed = cards.filter((c) => c.root); expect(borrowed.length).toBeGreaterThan(0);
   for (const c of borrowed) expect(c.within!.some((w) => cards.find((x) => x.id === w.id)!.release === c.release)).toBe(true);
+});
+
+test("a model comes apart in an order its own facts allow, and what can be taken out has a way out", () => {
+  const wrong: string[] = []; let checked = 0;
+  for (const c of cards.filter((x) => x.ways)) for (const p of c.parts) {
+    const fact = (name: string) => p.facts.find((f) => f.name === name)?.value, out = comesOut(c, p);
+    if (fact("removable") === true && !out) wrong.push(`${c.id}/${p.id} can be taken out, but has no way`);
+    if (fact("removable") === false && out) wrong.push(`${c.id}/${p.id} stays, but has a way out`);
+    for (const name of out ? (fact("off-first") ?? []) as string[] : []) {
+      const q = c.parts.find((x) => x.parent === p.parent && x.id.split("/").at(-1) === name), before = q && comesOut(c, q); checked++;
+      if (!before || before.last >= out!.first) wrong.push(`${c.id}/${p.id} comes out before ${name}`);
+    }
+  }
+  expect(checked).toBeGreaterThan(10); expect(wrong).toEqual([]);
 });
 
 /** Cubic metres inside the closed surfaces of each node's own mesh, by node name (the plain GLB generator/glb.ts writes). */

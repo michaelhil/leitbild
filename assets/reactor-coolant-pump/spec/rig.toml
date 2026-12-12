@@ -112,12 +112,30 @@ pos = ["0", "0", "stack.spool[0]"]
 parent = "C_reactor_coolant_pump"
 group = "pump"
 label = "Coupling guard"
+assembly = true
 pos = ["0", "0", "stack.coupling_half[0]"]
+[nodes.C_guard_half_1]
+parent = "C_coupling_guard"
+group = "pump"
+label = "First half of the guard"
+[nodes.C_guard_half_2]
+parent = "C_coupling_guard"
+group = "pump"
+label = "Second half of the guard"
 [nodes.C_small_pipes]
 parent = "C_reactor_coolant_pump"
 group = "pump"
 label = "Small pipes to the seals"
+assembly = true
 pos = ["0", "0", "stack.flange_top"]
+[nodes.C_cooling_pipes]
+parent = "C_small_pipes"
+group = "pump"
+label = "Cooling water pipes"
+[nodes.C_seal_water_pipes]
+parent = "C_small_pipes"
+group = "pump"
+label = "Injection and leak-off pipes"
 [nodes.C_motor_stand]
 parent = "C_reactor_coolant_pump"
 group = "pump"
@@ -178,6 +196,15 @@ pos = ["-stack.oil_cooler_axis", "0", "stack.oil_cooler[0] - stack.motor_foot"]
 parent = "C_motor"
 group = "motor"
 label = "Air coolers"
+assembly = true
+[nodes.C_air_cooler_1]
+parent = "C_air_coolers"
+group = "motor"
+label = "First air cooler"
+[nodes.C_air_cooler_2]
+parent = "C_air_coolers"
+group = "motor"
+label = "Second air cooler"
 [nodes.C_terminal_box]
 parent = "C_motor"
 group = "motor"
@@ -193,6 +220,36 @@ parent = "C_reactor_coolant_pump"
 label = "Discharge nozzle"
 pos = ["stack.discharge[0]", "0", "stack.discharge[1]"]
 rpy = ["0", "pi / 2", "0"]
+
+# ---- taking it apart, in this order: the seals first, with the motor in place; then the motor; then the pump below it.
+# `with`: the part that takes it along.
+[ways]
+C_guard_half_1 = { moves = "ways.guard_half_1" }
+C_guard_half_2 = { moves = "ways.guard_half_2" }
+C_spool_piece = { moves = "ways.spool_piece" }
+C_cooling_pipes = { moves = "ways.cooling_pipes" }
+C_seal_water_pipes = { moves = "ways.seal_water_pipes" }
+C_pump_coupling_half = { moves = "ways.pump_coupling_half" }
+C_cartridge = { moves = "ways.cartridge" }
+C_stage_1 = { moves = "ways.stage_1" }
+C_pump_bearing = { moves = "ways.pump_bearing" }
+C_motor = { moves = "ways.motor" }
+C_flywheel_cover = { moves = "ways.flywheel_cover" }
+C_flywheel = { moves = "ways.flywheel" }
+C_anti_reverse = { moves = "ways.anti_reverse" }
+C_air_cooler_1 = { moves = "ways.air_cooler_1" }
+C_air_cooler_2 = { moves = "ways.air_cooler_2" }
+C_terminal_box = { moves = "ways.terminal_box" }
+C_oil_lift_pump = { moves = "ways.oil_lift_pump" }
+C_oil_cooler = { moves = "ways.oil_cooler" }
+C_thrust_bearing = { moves = "ways.thrust_bearing" }
+C_main_studs = { moves = "ways.main_studs", with = "C_motor_stand" }
+C_motor_stand = { moves = "ways.motor_stand" }
+C_main_flange = { moves = "ways.main_flange" }
+C_diffuser = { moves = "ways.diffuser", with = "C_main_flange" }
+C_impeller = { moves = "ways.impeller", with = "C_main_flange" }
+C_pump_shaft = { moves = "ways.pump_shaft", with = "C_main_flange" }
+C_thermal_barrier = { moves = "ways.thermal_barrier", with = "C_main_flange" }
 
 [joints]
 [motion]

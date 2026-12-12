@@ -1,7 +1,7 @@
 // The component page, /components/#<component>/<part>: every component of the library, on its own. One panel and one picture.
 // The panel lists the components, or tells about one of them or one of its parts: facts with how each is known, parts, connections.
 // All of it comes from the component's card (generator/component-cards.ts); nothing here knows a component by name.
-import type { CardList, CardPart, ComponentCard, Fact } from "../../shared/component-card.ts";
+import { comesOut, type CardList, type CardPart, type ComponentCard, type Fact } from "../../shared/component-card.ts";
 import type { JointValue } from "../../shared/pose.ts";
 import type { RoomJoint, RoomRelease } from "../../shared/room.ts";
 import { PLAIN, type Axis, type ComponentView, type Look, type Side } from "./component-view.ts";
@@ -58,7 +58,15 @@ export async function startComponentApp() {
   }
 
   /** A cut is looked at square on; closed again, the model is seen from where it was before. */
-  const cutOpen = (cut: Look["cut"]) => { if (!look.cut) before = view!.side(); set({ cut }); if (cut) view!.face(cut, part?.node); else view!.fit(part?.node, before); };
+  const cutOpen = (cut: Look["cut"]) => { if (!look.cut) before = view!.side(); view!.halt(); set({ cut, apart: undefined }); if (cut) view!.face(cut, part?.node); else view!.fit(part?.node, before); };
+  /** Taken apart step by step, as far as the chosen part comes out, or all of it; and together again. */
+  const steps = () => card?.ways?.length ?? 0;
+  const stepName = (at: number) => { const n = Math.ceil(at), w = card!.ways![n - 1]; return w ? `${n} of ${steps()}: ${card!.parts.find((p) => p.node === w.node)?.label ?? ""}` : "Together"; };
+  function takeApart(on: boolean) {
+    if (look.cut) set({ cut: undefined }); const to = !on ? 0 : part && comesOut(card!, part)?.last || steps();
+    if (on) set({ apart: look.apart ?? 0 });
+    view!.takeApart(to, (at) => { look = { ...look, apart: at }; view?.set(look); const s = tools.querySelector<HTMLInputElement>(".cp-steps"), o = tools.querySelector("output"); if (s) s.value = String(at); if (o) o.textContent = stepName(at); if (at === 0 && !on) set({ apart: undefined }); });
+  }
   function drawTools() {
     if (!card || !release()) { tools.replaceChildren(); return; }
     const cut = look.cut, press = (label: string, on: boolean, run: () => void, title?: string) => { const b = button(label, run, "cp-tool"); b.setAttribute("aria-pressed", String(on)); if (title) b.title = title; return b; };
@@ -68,6 +76,14 @@ export async function startComponentApp() {
       slide.oninput = () => { look = { ...look, cut: { ...look.cut!, at: cut.away > 0 ? 1 - Number(slide.value) : Number(slide.value) } }; view?.set(look); };
       const way = (label: string, axis: Axis) => press(label, cut.axis === axis, () => cutOpen(view!.cutAt(axis, part?.node)), `Cut across: ${label.toLowerCase()}`);
       row.append(slide, h("span", "cp-ways", way("Front", "x"), way("Side", "y"), way("Top", "z")));
+    }
+    if (steps()) {
+      row.append(press("Take apart", look.apart !== undefined, () => takeApart(look.apart === undefined), "One part after the other, in the order they come off"));
+      if (look.apart !== undefined) {
+        const slide = h("input", "cp-steps"), out = h("output", "cp-step", stepName(look.apart)); slide.type = "range"; slide.min = "0"; slide.max = String(steps()); slide.step = ".02"; slide.value = String(look.apart); slide.setAttribute("aria-label", "How far it is taken apart");
+        slide.oninput = () => { view?.halt(); look = { ...look, apart: Number(slide.value) }; view?.set(look); out.textContent = stepName(look.apart!); slide.setAttribute("aria-valuetext", out.textContent); };
+        row.append(slide, out);
+      }
     }
     const fit = button("", () => view?.fit(part?.node), "cp-tool cp-square"); fit.append(icon("fit")); fit.title = part ? "Show the part closer" : "Show all of it"; fit.setAttribute("aria-label", fit.title);
     if (releases.some((r) => r.peopleUrl && !r.retained)) row.append(press("Person", person, () => void stand(!person), "Somebody of average height beside it, for its size"));
@@ -189,7 +205,7 @@ export async function startComponentApp() {
       stage.dataset.state = "loading"; note.replaceChildren(h("p", null, "Loading the model."));
       try {
         const v = await viewer(); v.partOf = (node) => { let o = v.placed?.objects.get(node) ?? null; while (o && !card!.parts.some((p) => p.node === o!.userData.id)) o = o.parent; return o?.userData.id as string | undefined; };
-        if (!await v.show(r, () => mine === turn, card.root, sideOf(r))) return;
+        if (!await v.show(r, () => mine === turn, card.root, sideOf(r), card.ways)) return;
         note.replaceChildren(); v.set(look); person = false; stage.dataset.state = "ready"; if ((r.height ?? 0) > TALL && !card.root) void stand(true); else drawTools();
       } catch (e) { if (mine === turn) { note.replaceChildren(h("p", null, "The model did not load. " + (e instanceof Error ? e.message : ""))); stage.dataset.state = "failed"; } return; }
     }

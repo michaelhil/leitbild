@@ -1,5 +1,7 @@
 // What the component page reads of one component (generator/component-cards.ts writes it at build, one JSON file each).
 
+import type { ManifestWay } from "./manifest.ts";
+
 /** One value, as the library answers it: nothing filled in. `value` absent: asked for, and nobody states it. */
 export interface Fact {
   name: string; label: string;
@@ -21,7 +23,16 @@ export interface ComponentCard {
    *  of its own and is this node of another's; only that node and what is under it are drawn. */
   release?: string; root?: string; size?: [number, number, number];
   facts: Fact[]; parts: CardPart[]; ports: CardPort[];
+  /** How its model is taken apart: one part a step, in this order. */
+  ways?: ManifestWay[];
   /** Components that have this one as a part, by id. */
   within?: { id: string; label: string; part: string }[];
 }
 export type CardList = { id: string; label: string; from: string; model: boolean; parts: number }[];
+
+/** The steps in which a part comes out, counted from 1: its own, or the first and the last of the parts it is made of. Absent: it stays. */
+export function comesOut(card: ComponentCard, part: CardPart): { first: number; last: number } | undefined {
+  const own = part.node ? (card.ways ?? []).findIndex((w) => w.node === part.node) + 1 : 0; if (own) return { first: own, last: own };
+  const of = card.parts.filter((p) => p.parent === part.id).map((p) => comesOut(card, p)).filter((x) => x !== undefined);
+  return of.length ? { first: Math.min(...of.map((x) => x.first)), last: Math.max(...of.map((x) => x.last)) } : undefined;
+}

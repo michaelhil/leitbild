@@ -1,6 +1,6 @@
 // The motor: frame with stator, rotor, bearings, flywheel, oil and air coolers. Every mesh is a set of closed solids (lib/motor-solids.ts),
 // so the viewer can cut through it. Sizes: params/motor.toml; heights where parts meet: params/stack.toml.
-import type { GroupModule } from "../../../generator/assemble.ts";
+import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { TURN, arcBlock, atAngles, bar, bends, boxCasing, bridge, casing, copies, cylinder, disc, evenly, extrude, hex, hollow, hoop, lattice, lug, merge, onRound, outward, pipe, place, polar, rectFrame, rim, rotate, turned, web, type Rect, type Window } from "./lib/motor-solids.ts";
@@ -10,6 +10,28 @@ const of = (c: C) => ({ n: (k: string) => c.p(`motor.${k}`), a: (k: string) => c
 const up = (m: Mesh, z: number) => place(m, [0, 0, z]), range = (n: number) => [...Array(n).keys()];
 /** A box given by its limits. */
 const block = (c: C, x: number[], y: number[], z: number[], bevel = 0) => place(c.kit.box(x[1] - x[0], y[1] - y[0], z[1] - z[0], { bevel }), [(x[0] + x[1]) / 2, (y[0] + y[1]) / 2, z[0]]);
+
+/** One of the two air coolers, at an angle round the motor. */
+function airCooler(c: Ctx, angle: number) {
+  const { a, l } = of(c), [, , , few] = a("facets"), bolt = hex(l("bolts")[2]), [half, z0, z1, w, face, ft] = a("cooler"), [dHalf, , , back] = a("duct"), along = (m: Mesh) => rotate(m, [1, 0, 0], -Math.PI / 2);
+  const rect = (x: number, out: number): Rect => [x, half + out, z0 - out, z1 + out], lip = dHalf - half, body = boxCasing([rect(back, -w), rect(face, -w)], [rect(back, lip), rect(back + ft, lip), rect(back + ft, 0), rect(face - ft, 0), rect(face - ft, lip), rect(face, lip)]);
+  // the finned face: one ribbed plate with bars across
+  const [finN, finD, finT, inset] = a("cooler_fins"), [bars, barH, barT] = a("cooler_bars"), yIn = half - w, xf = face - ft - inset, folds = range(2 * finN + 1), fold = (x: number, i: number): Vec2 => [x - (i % 2 ? finD : 0), yIn * (i / finN - 1)];
+  const fins = place(extrude([...folds.map((i) => fold(xf, i)), [xf - finD - finT, yIn], [xf - finD - finT, -yIn]], z1 - z0 - 2 * w, { crease: 20 }), [0, 0, z0 + w]);
+  const crossbars = range(bars).map((i) => z0 + ((z1 - z0) * (i + 1)) / (bars + 1)).map((z) => block(c, [xf, xf + barT], [-yIn, yIn], [z - barH / 2, z + barH / 2]));
+  const [tr, deep, high, gap] = a("cooler_tubes"), tubes = copies(along(bar(tr, 2 * (half - w), 6)), range(deep * high).map((i): Vec3 => [(back + face) / 2 - finD + gap * ((i % deep) - (deep - 1) / 2), w - half, z0 + ((z1 - z0) * (Math.floor(i / deep) + 0.5)) / high]));
+  // a water box at each end, on its tube plate
+  const [plate, boxD, lap, hw] = a("cooler_header"), [pitch, boxPitch] = a("bolt_pitch"), p0 = back + ft + w, p1 = face - ft - w, q0 = z0 + lap, q1 = z1 - lap, e = half + plate, nb = Math.round((q1 - q0) / boxPitch);
+  const header = merge(block(c, [p0, p1], [half, e], [z0, z1], w / 4), block(c, [p0 + lap, p1 - lap], [e, e + boxD], [q0, q1], w), hollow(block(c, [p0 + lap + hw, p1 - lap - hw], [e + hw, e + boxD - hw], [q0 + hw, q1 - hw])));
+  const headBolts = merge([p0 + lap / 2, p1 - lap / 2].flatMap((x) => range(nb + 1).map((i) => place(along(bolt), [x, e, q0 + ((q1 - q0) * i) / nb])))), otherEnd = (m: Mesh) => place(m, [p0 + p1, 0, 0], [0, 0, Math.PI]);
+  const [so, si, sf, sft, sl, sIn] = a("cooler_stubs"), stub = along(turned([[si, 0], [so, 0], [so, sl - sft], [sf, sl - sft], [sf, sl], [si, sl]], few)), stubs = [q0 + sIn, q1 - sIn].map((z) => place(stub, [(p0 + p1) / 2, e + boxD, z]));
+  const mate = merge(rim(half + lip / 3, z0 - lip / 3, z1 + lip / 3, pitch).map(([y, z]) => place(outward(bolt), [face, y, z]))), there = (...m: (Mesh | Mesh[])[]) => rotate(merge(...m), [0, 0, 1], angle);
+  return [
+    c.kit.part("paint_motor", there(body, crossbars, header, otherEnd(header))),
+    c.kit.part("pipe_steel", there(fins, tubes, stubs)),
+    c.kit.part("machined_steel", there(headBolts, otherEnd(headBolts), mate)),
+  ];
+}
 
 export const components: GroupModule["components"] = {
   // One solid from the foot to the ring under the flywheel cover: foot, skirt, frame, bracket. Ribs, ducts and covers are set on it.
@@ -66,12 +88,14 @@ export const components: GroupModule["components"] = {
 
   C_lower_bearing(c) {
     const { a, l } = of(c), [, , inside, few, round] = a("facets"), [r0, r1, w, h, pipeH] = a("low_pot"), [fr, f0, f1] = a("low_flange"), [l0, lz] = a("low_lid"), [p0, p1, pz0, pz1, pn] = a("low_pads"), [hr, h0] = a("low_holder"), [cr, ct, cz, cp, cn] = a("low_coil"), half = a("pad_half")[1];
+    // four rods the coupling guard hangs from
+    const [off, at, rod] = c.arr("guard.hangers") as number[], long = (c.arr("stack.lower_bearing") as Vec2)[0] - (c.arr("stack.coupling_half") as Vec2)[0] - (c.arr("guard.heights") as Vec2)[1] - c.p("fits.slide");
     const pot = casing(inside, 1, [[r0, pipeH], [r0 + w, pipeH], [r0 + w, w], [r1 - w, w], [r1 - w, h], [hr, h], [hr, h0], [p1, h0], [p1, h], [l0, h]], [[r0, 0], [r1, 0], [r1, f0], [fr, f0], [fr, f1], [r1, f1], [r1, lz], [l0, lz]]);
     return [
       c.kit.part("paint_motor", pot),
       c.kit.part("bearing_metal", atAngles(arcBlock(p0, onRound(p1, inside / 2)(0), pz0, pz1, -half, half, 3), evenly(pn))),
       c.kit.part("pipe_steel", range(cn).map((i) => turned(c.kit.circleOutline(ct, 5).map(([x, z]): Vec2 => [cr + x, cz + i * cp + z]), few, 80))),
-      c.kit.part("machined_steel", atAngles(place(hex(l("bolts")[1]), [(r1 + fr) / 2, 0, f1]), evenly(round))),
+      c.kit.part("machined_steel", atAngles(place(hex(l("bolts")[1]), [(r1 + fr) / 2, 0, f1]), evenly(round)), atAngles(place(c.kit.cylinder(rod, long, { segments: 8 }), [at, 0, -long]), [off, -off, Math.PI + off, Math.PI - off])),
     ];
   },
 
@@ -98,9 +122,9 @@ export const components: GroupModule["components"] = {
 
   // Two plates bolted together, drawn as one solid with the joint between them.
   C_flywheel(c) {
-    const { n, a, l, s } = of(c), [seg, , inside] = a("facets"), R = n("flywheel_radius"), [r, b, joint] = a("flywheel"), [z0, z1] = s("flywheel"), h = z1 - z0, [br, bn] = a("flywheel_bolts"), [nr, nh] = a("flywheel_nut"), bolt = hex(l("bolts")[0]);
+    const { n, a, l, s } = of(c), [seg, , inside] = a("facets"), R = n("flywheel_radius"), [r, b, joint] = a("flywheel"), [z0, z1] = s("flywheel"), h = z1 - z0, [br, bn] = a("flywheel_bolts"), [nr, nh] = a("flywheel_nut"), bolt = hex(l("bolts")[0]), bore = r / Math.cos(Math.PI / (seg / 3));   // its flats clear the round shaft
     return [
-      c.kit.part("forged_steel", casing(seg, 3, [[r, 0], [r, h]], [[R - b, 0], [R, b], [R, (h - joint) / 2], [R - joint, h / 2], [R, (h + joint) / 2], [R, h - b], [R - b, h]])),
+      c.kit.part("forged_steel", casing(seg, 3, [[bore, 0], [bore, h]], [[R - b, 0], [R, b], [R, (h - joint) / 2], [R - joint, h / 2], [R, (h + joint) / 2], [R, h - b], [R - b, h]])),
       c.kit.part("machined_steel", hoop(r, nr, h, h + nh, inside, b), atAngles(place(bolt, [br, 0, h]), evenly(bn)), atAngles(place(bolt, [br, 0, 0], [Math.PI, 0, 0]), evenly(bn))),
     ];
   },
@@ -154,26 +178,8 @@ export const components: GroupModule["components"] = {
   },
 
   // One cooler is built facing +X and set to either side; its water connections then point opposite ways.
-  C_air_coolers(c) {
-    const { a, l } = of(c), [, , , few] = a("facets"), bolt = hex(l("bolts")[2]), [half, z0, z1, w, face, ft] = a("cooler"), [dHalf, , , back] = a("duct"), along = (m: Mesh) => rotate(m, [1, 0, 0], -Math.PI / 2);
-    const rect = (x: number, out: number): Rect => [x, half + out, z0 - out, z1 + out], lip = dHalf - half, body = boxCasing([rect(back, -w), rect(face, -w)], [rect(back, lip), rect(back + ft, lip), rect(back + ft, 0), rect(face - ft, 0), rect(face - ft, lip), rect(face, lip)]);
-    // the finned face: one ribbed plate with bars across
-    const [finN, finD, finT, inset] = a("cooler_fins"), [bars, barH, barT] = a("cooler_bars"), yIn = half - w, xf = face - ft - inset, folds = range(2 * finN + 1), fold = (x: number, i: number): Vec2 => [x - (i % 2 ? finD : 0), yIn * (i / finN - 1)];
-    const fins = place(extrude([...folds.map((i) => fold(xf, i)), [xf - finD - finT, yIn], [xf - finD - finT, -yIn]], z1 - z0 - 2 * w, { crease: 20 }), [0, 0, z0 + w]);
-    const crossbars = range(bars).map((i) => z0 + ((z1 - z0) * (i + 1)) / (bars + 1)).map((z) => block(c, [xf, xf + barT], [-yIn, yIn], [z - barH / 2, z + barH / 2]));
-    const [tr, deep, high, gap] = a("cooler_tubes"), tubes = copies(along(bar(tr, 2 * (half - w), 6)), range(deep * high).map((i): Vec3 => [(back + face) / 2 - finD + gap * ((i % deep) - (deep - 1) / 2), w - half, z0 + ((z1 - z0) * (Math.floor(i / deep) + 0.5)) / high]));
-    // a water box at each end, on its tube plate
-    const [plate, boxD, lap, hw] = a("cooler_header"), [pitch, boxPitch] = a("bolt_pitch"), p0 = back + ft + w, p1 = face - ft - w, q0 = z0 + lap, q1 = z1 - lap, e = half + plate, nb = Math.round((q1 - q0) / boxPitch);
-    const header = merge(block(c, [p0, p1], [half, e], [z0, z1], w / 4), block(c, [p0 + lap, p1 - lap], [e, e + boxD], [q0, q1], w), hollow(block(c, [p0 + lap + hw, p1 - lap - hw], [e + hw, e + boxD - hw], [q0 + hw, q1 - hw])));
-    const headBolts = merge([p0 + lap / 2, p1 - lap / 2].flatMap((x) => range(nb + 1).map((i) => place(along(bolt), [x, e, q0 + ((q1 - q0) * i) / nb])))), otherEnd = (m: Mesh) => place(m, [p0 + p1, 0, 0], [0, 0, Math.PI]);
-    const [so, si, sf, sft, sl, sIn] = a("cooler_stubs"), stub = along(turned([[si, 0], [so, 0], [so, sl - sft], [sf, sl - sft], [sf, sl], [si, sl]], few)), stubs = [q0 + sIn, q1 - sIn].map((z) => place(stub, [(p0 + p1) / 2, e + boxD, z]));
-    const mate = merge(rim(half + lip / 3, z0 - lip / 3, z1 + lip / 3, pitch).map(([y, z]) => place(outward(bolt), [face, y, z]))), both = (...m: (Mesh | Mesh[])[]) => atAngles(merge(...m), [Math.PI / 2, -Math.PI / 2]);
-    return [
-      c.kit.part("paint_motor", both(body, crossbars, header, otherEnd(header))),
-      c.kit.part("pipe_steel", both(fins, tubes, stubs)),
-      c.kit.part("machined_steel", both(headBolts, otherEnd(headBolts), mate)),
-    ];
-  },
+  C_air_cooler_1: (c) => airCooler(c, Math.PI / 2),
+  C_air_cooler_2: (c) => airCooler(c, -Math.PI / 2),
 
   C_terminal_box(c) {
     const { n, a, l } = of(c), [, , , , round] = a("facets"), bolt = outward(hex(l("bolts")[2])), face = n("terminal_face"), [half, z0, z1, w, lid, edge] = a("terminal_box"), [nHalf] = a("neck"), [, , nWall, back] = a("duct"), front = face - lid;

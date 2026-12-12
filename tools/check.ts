@@ -335,6 +335,12 @@ if (spec.clearance) {
   for (const w of r.watch) if (w.gap < r.min) report("warn", "clearance", `watched gap ${w.sets[0]} against ${w.sets[1]}: ${w.gap < 0 ? `OVERLAP ${mm(-w.gap)}` : mm(w.gap)} at ${w.pose}`);
 }
 
+// ---- 11c. the ways out: taken apart in the order of its spec's [ways], no part meets another (tools/ways.ts) ---------------------
+if (manifest.ways?.length) {
+  const { ways, told } = await import("./ways.ts"), r = ways(join(glbPath, ".."), asset);
+  report(!r.meetings.length, "ways out", `${r.steps.length} parts come out in ${r.steps.reduce((n, s) => n + s.moves.length, 0)} moves${r.meetings.length ? `; ${r.meetings.length} time(s) something is in the way` : ", and nothing is in the way"}`, r.meetings.map(told));
+}
+
 // ---- 12. performance budget ------------------------------------------------------------------------
 {
   const t = manifest.totals, problems: string[] = [];

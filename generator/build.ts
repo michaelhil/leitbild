@@ -60,6 +60,7 @@ export async function build(opts: { asset?: string; paramsDir?: string; specDir?
     joints: asm.joints,
     datums: asm.datums,
     motion: spec.motion,
+    ...(asm.ways.length ? { ways: asm.ways } : {}),
     omitted: asm.omitted,
     missing: asm.missing,
     not_built: asm.notBuilt,

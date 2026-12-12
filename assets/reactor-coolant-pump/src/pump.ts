@@ -21,6 +21,48 @@ const shaftAt = (c: Ctx, which: "lower" | "upper", z: number) => {
   return mix(a, b, (z - from) / (to - from));
 };
 
+/** One half of the coupling guard, a half turn from the other. It hangs from rods under the motor's lower bearing, so that nothing
+ *  stands in the way when it is taken out sideways. */
+function guardHalf(c: Ctx, turn: number) {
+  const k = c.kit, R = c.p("guard.radius"), t = c.p("guard.sheet"), [z0, z1] = c.arr("guard.heights") as Vec2, [slots, tiers] = c.arr("guard.slots") as Vec2, [slat, rail] = c.arr("guard.bars") as Vec2, bar = c.p("guard.rolled"), [lip, gap] = c.arr("guard.joint") as Vec2, [off, at, , tab, thick, flats] = c.arr("guard.hangers") as number[], fit = c.p("fits.slide");
+  const cols = 2 * slots + 1, rows = 2 * tiers + 1, half = Math.PI / 2 - gap / R, way = 2 * half * R, slot = (way - (slots + 1) * slat) / slots, tall = (z1 - z0 - (tiers + 1) * rail) / tiers;
+  const a = (i: number) => -half + (Math.ceil(i / 2) * slat + Math.floor(i / 2) * slot) / R, z = (j: number) => z0 + Math.ceil(j / 2) * rail + Math.floor(j / 2) * tall;
+  const sheet = cellPlate(k, cols, rows, (i, j) => i % 2 === 0 || j % 2 === 0, (i, j, d) => polar(R + d * (j && j < rows ? t : t + bar), a(i), z(j)));   // rolled outward at both ends
+  // the two long edges have a lip
+  const edge = (sg: number) => { const m = k.place(k.box(lip, t, z1 - z0 - 2 * rail), [R + t + fit + lip / 2, 0, z0 + rail]); return k.rotate(k.translate(m, [0, -sg * t, 0]), [0, 0, 1], sg * (half + fit)); };
+  // two lugs at its upper end, each with the nut of its rod under it
+  const lug = k.merge(k.place(k.box(tab, tab, thick), [R + t + bar + fit + tab / 2, 0, z1 - thick]), k.place(hex(k, flats, flats / 2), [at, 0, z1 - thick - flats / 2])), one = k.merge(sheet, edge(1), edge(-1), ...[-off, off].map((q) => k.rotate(lug, [0, 0, 1], q)));
+  return k.part("paint_guard", k.rotate(one, [0, 0, 1], c.p("guard.azimuth") + turn));
+}
+
+/** The small pipes leave the stand by two openings opposite each other: the two with cooling water by one, the injected water and the
+ *  leak-off by the other. */
+function smallPipes(c: Ctx, which: "cooling" | "seal water") {
+  const k = c.kit, zf = c.p("stack.flange_top"), [high, side, valveAt, end] = c.arr("pipes.run") as number[], level = high - zf, e = c.p("fits.edge"), fit = c.p("fits.slide"), bend = c.p("pipes.bend"), [leak, start] = c.arr("pipes.rise") as Vec2, tall = leak - zf, pipes: Mesh[] = [], flanges: Mesh[] = [], dark: Mesh[] = [];
+  /** A flange with its bolts round a pipe of radius r, its face at p looking along d. */
+  const flange = (p: Vec3, d: Vec3, r: number, n: number) => { const [wide, t] = (c.arr("pipes.flange") as Vec2), R = r * wide; return aim(k, k.translate(k.merge(ringOf(k, r + fit, R, 0, t, n ? 18 : 12), ...(n ? [bolts(k, n, (R + r) / 2, 0, r * 0.5, t / 2, { down: true, start: Math.PI / n })] : [])), [0, 0, -t]), p, d); };
+  /** A small valve round the pipe at p: body, bonnet, stem and hand wheel, the stem along `up`. */
+  const valve = (p: Vec3, d: Vec3, up: Vec3, r: number) => {
+    const [len, wide, body, neck, stem, wheel, bonnet, low, high] = (c.arr("pipes.valve") as number[]).map((v) => v * r), y = norm(up), x = norm(d), z: Vec3 = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+    dark.push(aim(k, turned(k, rounded([[r + fit, -len / 2], [wide, -len / 2], [wide, -len / 3], [body, -len / 4, e], [body, len / 4, e], [wide, len / 3], [wide, len / 2], [r + fit, len / 2]]), 16), p, d));
+    const s = new Skin(), at = (q: number, a: number, h: number): Vec3 => add(p, add(add(mul(x, q * Math.cos(a)), mul(z, q * Math.sin(a))), mul(y, h))), rim = 12, round = (q: number, h: number | null) => s.loop(Array.from({ length: rim }, (_, i) => { const a = (i / rim) * TAU; return at(q, a, h ?? Math.sqrt(body * body - (q * Math.sin(a)) ** 2) + fit * 4); }));
+    const L = [round(neck, null), round(neck, low), round(bonnet, low), round(bonnet, high), round(neck / 2, high), round(neck / 2, stem)]; L.forEach((l, i) => { if (i) s.strip(L[i - 1], l); });
+    s.fan(L[0], at(0, 0, body + fit * 4)); s.fan(L.at(-1)!, at(0, 0, stem)); dark.push(s.solid(k));
+    const tr = wheel / 9, hr = wheel / 4, torus = turned(k, Array.from({ length: 6 }, (_, i): Vec2 => [wheel + tr * Math.cos((i / 6) * TAU), tr * Math.sin((i / 6) * TAU)]), 18, { crease: 80 }), hub = k.cylinder(hr, tr * 2, { segments: 8 }), spoke = k.place(k.box(wheel - tr - hr, tr, tr), [(wheel - tr + hr) / 2, 0, -tr / 2]);
+    dark.push(aim(k, k.merge(torus, k.translate(hub, [0, 0, -tr]), around(k, spoke, 3)), at(0, 0, stem + tr), y));
+  };
+  const run = (name: string, dir: number, sg: number, first: Vec3[], face: Vec3) => {   // dir: the side of the opening it leaves by; sg: the corner
+    const [r, wall] = c.arr(`pipes.${name}`) as Vec2, x = sg * side, far: Vec3 = [x, dir * end, level], path = bends([...first, [x, first.at(-1)![1], level], far], bend, 4), up = norm([sg, 0, 1]);
+    pipes.push(pipe(k, path, r, r - wall, 10)); flanges.push(flange(first[0], face, r, 0), flange(far, [0, dir, 0], r, 4)); valve([x, dir * valveAt, level], [0, dir, 0], up, r);
+  };
+  const y = Math.sqrt(start * start - side * side), down: Vec3 = [0, 0, -1];
+  if (which === "cooling") { run("cooling", 1, 1, [[side, y, 0]], down); run("cooling", 1, -1, [[-side, y, 0]], down); return [k.part("pipe_steel", pipes, flanges), k.part("dark_fitting", dark)]; }
+  run("injection", -1, 1, [[side, -y, 0]], down);
+  const R = c.p("seals.housing") / 2, a = Math.atan2(-y, -side), n: Vec3 = [Math.cos(a), Math.sin(a), 0];   // the leak-off starts on the side of the first seal's housing
+  run("leak_off", -1, -1, [add(mul(n, R + fit * 2), [0, 0, tall]), add(mul(n, start), [0, 0, tall])], mul(n, -1));
+  return [k.part("pipe_steel", pipes, flanges), k.part("dark_fitting", dark)];
+}
+
 export const components: GroupModule["components"] = {
   C_casing(c) {
     const s = new Skin(), zt = c.p("stack.casing_top"), [reach, zc] = span(c, "discharge"), e = c.p("casing.edge"), R = c.p("casing.width") / 2, Ri = c.p("casing.cavity_width") / 2, bore = c.p("casing.bore") / 2;
@@ -168,43 +210,11 @@ export const components: GroupModule["components"] = {
     return [k.part("forged_steel", body), k.part("machined_steel", bolts(k, n, pitch, t, flats, high), bolts(k, n, pitch, h - t, flats, high, { down: true }))];
   },
 
-  C_coupling_guard(c) {
-    const k = c.kit, R = c.p("guard.radius"), t = c.p("guard.sheet"), [z0, z1] = c.arr("guard.heights") as Vec2, [slots, tiers] = c.arr("guard.slots") as Vec2, [slat, rail] = c.arr("guard.bars") as Vec2, [bar, barHigh] = c.arr("guard.frame") as Vec2, [lip, gap] = c.arr("guard.joint") as Vec2, arms = c.arr("guard.arms") as Vec2, fit = c.p("fits.slide");
-    const cols = 2 * slots + 1, rows = 2 * tiers + 1, half = Math.PI / 2 - gap / R, way = 2 * half * R, slot = (way - (slots + 1) * slat) / slots, tall = (z1 - z0 - (tiers + 1) * rail) / tiers;
-    const a = (i: number) => -half + (Math.ceil(i / 2) * slat + Math.floor(i / 2) * slot) / R, z = (j: number) => z0 + Math.ceil(j / 2) * rail + Math.floor(j / 2) * tall;
-    const sheet = cellPlate(k, cols, rows, (i, j) => i % 2 === 0 || j % 2 === 0, (i, j, d) => polar(R + d * (j && j < rows ? t : t + bar), a(i), z(j)));   // rolled outward at both ends
-    // the two long edges have a lip with bolts; one half's bracket goes out to a pillar of the motor stand
-    const edge = (sg: number) => { const m = k.place(k.box(lip, t, z1 - z0 - 2 * rail), [R + t + fit + lip / 2, 0, z0 + rail]); return k.rotate(k.translate(m, [0, -sg * t, 0]), [0, 0, 1], sg * (half + fit)); };
-    const wall = c.p("stand.diameter") / 2 - c.p("stand.ring_step") - c.p("stand.wall"), [arm, pad, tp] = c.arr("guard.bracket") as Vec3, from = R + t + fit, to = wall - tp - c.p("fits.edge") / 2;
-    const bracket = (low: number) => k.merge(k.place(k.box(to - from - t, arm, barHigh), [(from + t + to) / 2, 0, low]), k.place(k.box(t, 2 * arm, 2 * arm), [from + t / 2, 0, low + barHigh / 2 - arm]), k.place(k.box(tp, pad, pad), [to + tp / 2, 0, low + barHigh / 2 - pad / 2]), ...[1, -1].map((y) => aim(k, hex(k, arm / 3, tp), [to, y * pad / 3, low + barHigh / 2], [-1, 0, 0])));
-    const one = k.merge(sheet, edge(1), edge(-1), ...arms.map(bracket));
-    return k.part("paint_guard", [0, 1].map((i) => k.rotate(one, [0, 0, 1], c.p("guard.azimuth") + i * Math.PI)));
-  },
+  C_guard_half_1: (c) => guardHalf(c, 0),
+  C_guard_half_2: (c) => guardHalf(c, Math.PI),
 
-  C_small_pipes(c) {
-    const k = c.kit, zf = c.p("stack.flange_top"), [high, side, valveAt, end] = c.arr("pipes.run") as number[], level = high - zf, e = c.p("fits.edge"), fit = c.p("fits.slide"), bend = c.p("pipes.bend"), [leak, start] = c.arr("pipes.rise") as Vec2, tall = leak - zf, pipes: Mesh[] = [], flanges: Mesh[] = [], dark: Mesh[] = [];
-    /** A flange with its bolts round a pipe of radius r, its face at p looking along d. */
-    const flange = (p: Vec3, d: Vec3, r: number, n: number) => { const [wide, t] = (c.arr("pipes.flange") as Vec2), R = r * wide; return aim(k, k.translate(k.merge(ringOf(k, r + fit, R, 0, t, n ? 18 : 12), ...(n ? [bolts(k, n, (R + r) / 2, 0, r * 0.5, t / 2, { down: true, start: Math.PI / n })] : [])), [0, 0, -t]), p, d); };
-    /** A small valve round the pipe at p: body, bonnet, stem and hand wheel, the stem along `up`. */
-    const valve = (p: Vec3, d: Vec3, up: Vec3, r: number) => {
-      const [len, wide, body, neck, stem, wheel, bonnet, low, high] = (c.arr("pipes.valve") as number[]).map((v) => v * r), y = norm(up), x = norm(d), z: Vec3 = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
-      dark.push(aim(k, turned(k, rounded([[r + fit, -len / 2], [wide, -len / 2], [wide, -len / 3], [body, -len / 4, e], [body, len / 4, e], [wide, len / 3], [wide, len / 2], [r + fit, len / 2]]), 16), p, d));
-      const s = new Skin(), at = (q: number, a: number, h: number): Vec3 => add(p, add(add(mul(x, q * Math.cos(a)), mul(z, q * Math.sin(a))), mul(y, h))), rim = 12, round = (q: number, h: number | null) => s.loop(Array.from({ length: rim }, (_, i) => { const a = (i / rim) * TAU; return at(q, a, h ?? Math.sqrt(body * body - (q * Math.sin(a)) ** 2) + fit * 4); }));
-      const L = [round(neck, null), round(neck, low), round(bonnet, low), round(bonnet, high), round(neck / 2, high), round(neck / 2, stem)]; L.forEach((l, i) => { if (i) s.strip(L[i - 1], l); });
-      s.fan(L[0], at(0, 0, body + fit * 4)); s.fan(L.at(-1)!, at(0, 0, stem)); dark.push(s.solid(k));
-      const tr = wheel / 9, hr = wheel / 4, torus = turned(k, Array.from({ length: 6 }, (_, i): Vec2 => [wheel + tr * Math.cos((i / 6) * TAU), tr * Math.sin((i / 6) * TAU)]), 18, { crease: 80 }), hub = k.cylinder(hr, tr * 2, { segments: 8 }), spoke = k.place(k.box(wheel - tr - hr, tr, tr), [(wheel - tr + hr) / 2, 0, -tr / 2]);
-      dark.push(aim(k, k.merge(torus, k.translate(hub, [0, 0, -tr]), around(k, spoke, 3)), at(0, 0, stem + tr), y));
-    };
-    const run = (name: string, dir: number, sg: number, first: Vec3[], face: Vec3) => {   // dir: the side of the opening it leaves by; sg: the corner
-      const [r, wall] = c.arr(`pipes.${name}`) as Vec2, x = sg * side, far: Vec3 = [x, dir * end, level], path = bends([...first, [x, first.at(-1)![1], level], far], bend, 4), up = norm([sg, 0, 1]);
-      pipes.push(pipe(k, path, r, r - wall, 10)); flanges.push(flange(first[0], face, r, 0), flange(far, [0, dir, 0], r, 4)); valve([x, dir * valveAt, level], [0, dir, 0], up, r);
-    };
-    const y = Math.sqrt(start * start - side * side), down: Vec3 = [0, 0, -1];
-    run("cooling", 1, 1, [[side, y, 0]], down); run("cooling", 1, -1, [[-side, y, 0]], down); run("injection", -1, 1, [[side, -y, 0]], down);
-    const R = c.p("seals.housing") / 2, a = Math.atan2(-y, -side), n: Vec3 = [Math.cos(a), Math.sin(a), 0];   // the leak-off starts on the side of the first seal's housing
-    run("leak_off", -1, -1, [add(mul(n, R + fit * 2), [0, 0, tall]), add(mul(n, start), [0, 0, tall])], mul(n, -1));
-    return [k.part("pipe_steel", pipes, flanges), k.part("dark_fitting", dark)];
-  },
+  C_cooling_pipes: (c) => smallPipes(c, "cooling"),
+  C_seal_water_pipes: (c) => smallPipes(c, "seal water"),
 
   C_motor_stand(c) {
     const k = c.kit, z0 = c.p("stack.flange_top"), zf = c.p("stack.stand_foot") - z0, zt = c.p("stack.motor_foot") - z0, R = c.p("stand.diameter") / 2, step = c.p("stand.ring_step"), Ro = R - step, Ri = Ro - c.p("stand.wall"), [footIn, topIn, topThick] = c.arr("stand.rings") as Vec3, e = c.p("fits.edge"), weld = c.p("stand.weld");

@@ -130,20 +130,19 @@ bolts = { value = [12, 0.262, 0.05, 0.036], unit = "m", range = 0.01, class = "a
 [guard]
 radius = { value = 0.375, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inside of the guard, 60 mm clear of the coupling." }
 sheet = { value = 4, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: steel sheet." }
-heights = { value = [0.03, 0.85], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower and upper end above the lower end of the coupling half; each half must leave through an opening 0.91 m high." }
+heights = { value = [0.09, 0.85], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower and upper end above the lower end of the coupling half, the lower one over the small pipes; each half must leave through an opening 0.91 m high." }
 slots = { value = [10, 3], unit = "count", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: slots round one half and tiers of them." }
 bars = { value = [24, 40], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of the upright and level strips between the slots." }
-frame = { value = [14, 40], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the two ends are rolled outward, and the height of the arms." }
+rolled = { value = 14, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the two ends are rolled outward." }
 joint = { value = [45, 8], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: depth of the lip along each edge, and half the gap between the two halves." }
-bracket = { value = [0.05, 0.14, 0.012], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of the arm to the stand, side and thickness of its end plate." }
-arms = { value = [0.14, 0.73], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights of the two arms of each half, above the pipes that pass underneath." }
-azimuth = { value = 135, unit = "deg", range = 45, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle of one half, opposite a pillar of the stand, so that no arm crosses an opening." }
+hangers = { value = [0.7854, 0.415, 0.008, 0.045, 0.006, 0.024], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: each half hangs from two rods under the motor's lower bearing: their angle from its middle (radians), distance from the axis, radius; side and thickness of the lug, nut across flats. Arms to the stand would keep the halves from coming out." }
+azimuth = { value = 0, unit = "deg", range = 45, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle of one half, in front of an opening no pipe passes through, so that it leaves straight out." }
 
 [pipes]
 cooling = { value = [38, 5], unit = "mm", range = 8, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius and wall of the two cooling-water lines, for 9 m3/h at about 1 m/s." }
 injection = { value = [30, 8], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius and wall of the injection line, thick because it holds the full pressure." }
 leak_off = { value = [24, 5], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius and wall of the leak-off line." }
-run = { value = [2.868, 0.36, 1.2, 1.45], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of the level run just above an opening's lower edge, its distance from the opening's middle, distances of the valve and of the end flange from the shaft axis." }
+run = { value = [2.868, 0.33, 1.2, 1.45], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of the level run just above an opening's lower edge, its distance from the opening's middle, distances of the valve and of the end flange from the shaft axis." }
 rise = { value = [2.36, 0.47], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height where the leak-off leaves the first seal, and distance of the upright pieces from the shaft axis." }
 bend = { value = 0.09, unit = "m", range = 0.03, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: bend radius." }
 flange = { value = [2.2, 0.022], unit = "ratio", range = 0.4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a flange over that of its pipe, and its thickness in metres." }
