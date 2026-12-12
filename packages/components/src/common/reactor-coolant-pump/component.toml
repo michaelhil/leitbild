@@ -49,6 +49,8 @@ shaft-vibration-stop = { value = "0.51 mm", range = 0.05, unit = "mm", label = "
 shaft-vibration-normal = { value = "0.2 mm", range = 0.1, unit = "mm", label = "Shaft vibration, normal", class = "document", evidence = "Peak to peak at the coupling, measured on a pump of 1,183 rpm." }
 backseat-lift-pressure = { value = "0.1 MPa", range = 0.02, unit = "MPa", label = "Water pressure that lifts the shaft off its backseat", evidence = "Gauge. 15 psi in one plant's calculation, quoted in a regulator's notice, seen in a search extract only. That is another pump: the masses and the seat given here would need 0.17 to 0.22, so 0.1 is on the safe side." }
 required-suction-head = { value = "52 m", range = 8, label = "Suction head it needs", class = "document", evidence = "170 feet in a training manual; 59 m in two safety reports." }
+before-running = { value = ["Shafts run true", "Seals filled and tight", "Tools and parts counted, none missing"], label = "Before it runs again" }
+over-before-running = { value = ["Motor locked off", "Shaft on its backseat", "Injected and cooling water shut off and drained"], label = "Must be over before it runs again" }
 # asked for, and not public
 nozzle-loads = { label = "Forces the pipes may put on it" }
 stud-elongation = { unit = "mm", label = "Elongation of the main studs when tensioned" }
@@ -84,13 +86,13 @@ is = "seal-package"
 label = "Shaft seal package"
 [types.seal-package.properties]
 off-first = { value = ["small-pipes", "pump-coupling-half"] }
-before-lifting = { value = "The shaft still on its backseat, and the water below it kept under the pressure that would lift it." }
+before-lifting = { value = ["Shaft on its backseat", "Water under the shaft kept low by the control room"] }
 [types.motor]
 is = "motor"
 label = "Motor"
 [types.motor.properties]
 off-first = { value = ["spool-piece"] }
-before-lifting = { value = "Power cables, cooling water and instruments off, the bolts of its foot out, the oil drained." }
+before-lifting = { value = ["Motor locked off", "Power cables, cooling water and instruments off", "Bolts of its foot out", "Oil drained"] }
 
 [types.casing]
 is = "machine-part"
@@ -190,7 +192,7 @@ material = "Forged steel"
 mass = { value = "700 kg", range = 250, class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %." }
 removable = true
 off-first = ["coupling-guard"]
-before-lifting = { value = "The motor locked off, the loop cold and almost without pressure, the shaft lowered onto its backseat as the bolts come out." }
+before-lifting = { value = ["Motor locked off", "Loop cold and almost without pressure", "Shaft height and run-out recorded", "Water under the shaft kept low by the control room", "Shaft on its backseat"] }
 
 [types.coupling-guard]
 is = "machine-part"
@@ -200,6 +202,8 @@ function = { value = "Keeps hands away from the turning coupling." }
 material = "Steel sheet"
 mass = { value = "60 kg", range = 30 }
 removable = true
+before-lifting = { value = ["Motor locked off", "Area surveyed and released"] }
+before-refitting = { value = ["Shafts run true"] }
 
 [types.small-pipes]
 is = "machine-part"
@@ -210,7 +214,7 @@ material = "Stainless steel"
 mass = { value = "120 kg", range = 60 }
 removable = true
 off-first = ["spool-piece"]
-before-lifting = { value = "The injected and the cooling water shut off and drained, the shaft on its backseat." }
+before-lifting = { value = ["Injected and cooling water shut off and drained", "Shaft on its backseat"] }
 
 [types.motor-stand]
 is = "machine-part"
@@ -221,7 +225,7 @@ material = "Welded steel"
 mass = { value = "6300 kg", range = 2200, class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %." }
 removable = true
 off-first = ["motor", "main-studs"]
-before-lifting = { value = "The snubbers that hold its top against the building undone." }
+before-lifting = { value = ["Snubbers that hold its top against the building undone"] }
 
 [types.supports]
 is = "machine-part"

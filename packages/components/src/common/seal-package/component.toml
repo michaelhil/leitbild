@@ -49,6 +49,9 @@ material = "Silicon nitride faces in a steel housing"
 mass = { value = "650 kg", range = 230 }
 removable = true
 off-first = ["cartridge"]
+before-lifting = { value = ["Nothing loose above the opening"] }
+before-refitting = { value = ["New part matches the pump's record", "Seat and shaft clean and whole"] }
+leaves-open = true
 
 [types.cartridge]
 is = "machine-part"
@@ -58,7 +61,7 @@ function = { value = "The second seal rubs, and can hold the full pressure for a
 material = "Carbon against a hard face, in a steel housing"
 mass = { value = "250 kg", range = 90 }
 removable = true
-before-lifting = { value = "Everything that is named for the seal package as a whole." }
+before-refitting = { value = ["New part matches the pump's record", "First seal sits level"] }
 
 [parts]
 stage-1 = { is = "./stage-1" }
