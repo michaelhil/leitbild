@@ -174,6 +174,7 @@ kind	steam-generator	initialPrimaryInletTemperatureC	323.3453764752701	operating
 kind	steam-generator	initialPrimaryOutletTemperatureC	287.80174067829387	operating point	computed	read
 kind	steam-generator	initialSecondaryTemperatureC	284.85801502122365	operating point	computed	read
 kind	steam-generator	nominalSecondaryInventoryKg	100000	graph	unsourced	read
+kind	steam-generator	waterBelowNarrowRangeKg	33900	graph	unsourced	read
 kind	steam-generator	nominalSteamFlowKgPerS	475.52138382130744	operating point	computed	read
 kind	steam-generator	initialSteamFlowFraction	1	operating point	computed	read
 kind	steam-generator	recirculationRatio	4.2	graph	unsourced	read
@@ -1300,7 +1301,6 @@ kind	steam-generator	tubeLeakRadiationTimeConstantS	5	library default, library/s
 kind	steam-generator	primaryThermalTimeConstantS	10	library default, library/steam-generator/defaults.toml and runtime/behaviors/steam-generator-behaviors.ts	unsourced	not read
 kind	steam-generator	secondaryThermalTimeConstantS	25	library default, library/steam-generator/defaults.toml and runtime/behaviors/steam-generator-behaviors.ts	unsourced	not read
 kind	steam-generator	steamQualityTimeConstantS	8	library default, library/steam-generator/defaults.toml and runtime/behaviors/steam-generator-behaviors.ts	unsourced	not read
-kind	steam-generator	nominalSecondaryInventoryKg	56000	library default, library/steam-generator/defaults.toml and runtime/behaviors/steam-generator-behaviors.ts and runtime/initializers/steam-generator-initializers.ts and runtime/steam-generator-dome.ts	unsourced	not read
 kind	steam-generator	voidFractionAtNominalBoiling	0.16	library default, library/steam-generator/defaults.toml and runtime/behaviors/steam-generator-behaviors.ts and steam-generator-operating-level.ts	unsourced	not read
 kind	steam-generator	voidFractionTimeConstantS	6	library default, library/steam-generator/defaults.toml and runtime/behaviors/steam-generator-behaviors.ts	unsourced	not read
 kind	steam-generator	swellLevelGainPercent	26	library default, library/steam-generator/defaults.toml and runtime/behaviors/steam-generator-behaviors.ts and steam-generator-operating-level.ts	unsourced	not read
@@ -1352,6 +1352,8 @@ kind	steam-generator	narrowRangeLowerFraction	0	library default, library/steam-g
 kind	steam-generator	narrowRangeUpperFraction	1	library default, library/steam-generator/defaults.toml and steam-generator-operating-level.ts	unsourced	not read
 kind	steam-generator	wideRangeLowerFraction	0	library default, library/steam-generator/defaults.toml and steam-generator-operating-level.ts	unsourced	not read
 kind	steam-generator	wideRangeUpperFraction	1	library default, library/steam-generator/defaults.toml and steam-generator-operating-level.ts	unsourced	not read
+kind	steam-generator	nominalSecondaryInventoryKg	56000	library default, library/steam-generator/defaults.toml and steam-generator-operating-level.ts	unsourced	not read
+kind	steam-generator	waterBelowNarrowRangeKg	`lower * fullHeight`	code default, steam-generator-operating-level.ts	unsourced	not read
 kind	steam-generator	initialSecondaryTemperatureC	`saturationTemperatureCFromPressureMPa(parameterNumber(generator, 'nominalPressureMPa'))`	code default, steam-generator-operating-level.ts	unsourced	not read
 connection	rcs-to-rhr-shutdown-suction-a	physical.diameterM	0.32	graph	unsourced	not read
 connection	rcs-to-rhr-shutdown-suction-a	physical.nominalFlowKgPerS	?	decided in code, runtime/links/process-link-physical.ts	unsourced	read
