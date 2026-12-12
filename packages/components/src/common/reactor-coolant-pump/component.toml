@@ -56,6 +56,10 @@ nozzle-loads = { label = "Forces the pipes may put on it" }
 stud-elongation = { unit = "mm", label = "Elongation of the main studs when tensioned" }
 laydown-area = { label = "Floor space its parts need when out" }
 
+[carried.leitbild]   # where it runs in a whole plant: a featured demo
+demo = "world:halden-offsite-power-restoration"
+label = "Halden: loss of offsite power"
+
 [ports.suction]
 kind = "hydraulicThermal"
 dir = "in"

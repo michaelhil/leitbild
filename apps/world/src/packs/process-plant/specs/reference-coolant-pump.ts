@@ -7,13 +7,14 @@ import type { StatedValue, StatedValues } from './reference-setpoints.ts'
 // loop's water follows, the height natural circulation works over, and which loop it is.
 
 const library = read([COMMON])
+export const referenceCoolantPumpComponent = 'reactor-coolant-pump'
 
 const taken = (fact: string, unit: StatedValue['unit'], key: string): StatedValue => {
-  const answer = resolve(library, 'reactor-coolant-pump', fact)
+  const answer = resolve(library, referenceCoolantPumpComponent, fact)
   const value = answer.status === 'value' && typeof answer.value === 'number' ? convert(library.words, answer.value, answer.unit ?? '1', unit) : `${answer.status}: ${answer.trail.join('; ')}`
   if (typeof value !== 'number') throw new Error(`shared reactor coolant pump, ${fact}: ${String(value)}`)
   return {
-    label: `Reactor coolant pump: ${String(library.comps.get('reactor-coolant-pump')!.props[fact]!.decl.label)}`, value, unit,
+    label: `Reactor coolant pump: ${String(library.comps.get(referenceCoolantPumpComponent)!.props[fact]!.decl.label)}`, value, unit,
     class: answer.stmt!.class as StatedValue['class'], evidence: String(answer.stmt!.evidence), at: [{ owner: 'component', id: 'rcp*', key }],
   }
 }

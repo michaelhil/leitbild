@@ -15,6 +15,7 @@ import { criterionObservables, elementCriteria, elementTables } from './criteria
 import { derivedObservables } from './derived.ts'
 import { withDecidingElements } from './deciding.ts'
 import { shortLabelOf } from './short-labels.ts'
+import { sharedComponentOf } from '../stated-values.ts'
 import { invalidWhileOf, readingWords } from './reading-words.ts'
 import { elementLeads, elementStops, leadDigest } from './leads.ts'
 import {lineStateSignals} from './line-state.ts'
@@ -307,10 +308,12 @@ export const plantDeclaration = (objectId: ObjectId, plant: CompiledProcessPlant
         ...graph.components.map(component => {
           const lead = leadOf(String(component.id))
           const stopped = stopOf(String(component.id))
+          const shared = sharedComponentOf(plant.modelRef, String(component.id))
           return {
             id: String(component.id), class: component.metadata?.equipmentClass ?? component.kind, label: elementLabel(plant, component),
             ...(component.metadata?.presentation?.shortLabel === undefined ? {} : { shortLabel: component.metadata.presentation.shortLabel }),
             ...(component.metadata?.loopId === undefined ? {} : { group: component.metadata.loopId }),
+            ...(shared === undefined ? {} : { component: shared }),
             ...(lead.length === 0 ? {} : { lead }),
             ...(stopped === undefined ? {} : { stopped }),
             ...(criteria.has(String(component.id)) ? { criteria: [...criteria.get(String(component.id))!] } : {}),

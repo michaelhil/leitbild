@@ -44,6 +44,8 @@ export const observationElementSchema = z.object({
   group: z.string().min(1).max(200).optional(),
   /** The element this one is part of (a device its equipment bundles: a vessel's relief valve); its default carries the parent's lead values. */
   parent: z.string().min(1).max(200).optional(),
+  /** The shared component (packages/components) that describes what it is; a faceplate links to its page. */
+  component: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u).max(80).optional(),
   /**
    * What the element's detail leads with, in order, other elements' values among them (a steam generator's feed lines'
    * flows), as its Pack judges now (Q22): where that changes (an operating mode), the declaration's revision changes.
