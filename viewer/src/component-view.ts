@@ -267,6 +267,7 @@ export class ComponentView {
       m.visible = !gone.has(m) && !(other && rest === "hidden"); m.material = other && rest === "faded" ? this.fade : own; m.castShadow = m.material !== this.fade;
       for (const x of [own].flat()) Object.assign(x, chosen?.has(m) ? { stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp } : { stencilWrite: false });
       const lit = chosen?.has(m) && rest === "shown" ? .8 : over?.has(m) ? .35 : 0;
+      m.userData.lit = lit;
       for (const x of [own].flat()) if (x instanceof THREE.MeshStandardMaterial) {
         x.userData.plain ??= x.color.clone(); x.color.copy(x.userData.plain as THREE.Color).lerp(ACCENT, lit);
       }
@@ -293,7 +294,7 @@ export class ComponentView {
       for (let i = 0; i < rim.length; i++) lines[i] = rim[i]! + lift.getComponent(i % 3);
       for (const pass of this.count) { const x = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(fan, 3)), pass); x.renderOrder = order; x.frustumCulled = false; this.caps.add(x); }
       const face = new THREE.Mesh(new THREE.PlaneGeometry(s.radius * 2.1, s.radius * 2.1), new THREE.MeshBasicMaterial({
-        color: CUT_FACES[members.indexOf(m.userData.roomMember) % CUT_FACES.length], toneMapped: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: CHOSEN, stencilFuncMask: CHOSEN - 1,
+        color: new THREE.Color(CUT_FACES[members.indexOf(m.userData.roomMember) % CUT_FACES.length]).lerp(ACCENT, m.userData.lit as number), toneMapped: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: CHOSEN, stencilFuncMask: CHOSEN - 1,
         stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.ZeroStencilOp, stencilZPass: THREE.ReplaceStencilOp }));
       face.position.copy(from); face.quaternion.copy(turn); face.renderOrder = order + 1;
       const line = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(lines, 3)), new THREE.LineBasicMaterial({ color: 0x4a3a2c, transparent: true, opacity: .7, toneMapped: false }));
