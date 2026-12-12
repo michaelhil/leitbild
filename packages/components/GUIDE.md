@@ -199,6 +199,20 @@ app's (src/place.ts). Nothing here enters a release or a digest.
 Leitbild's documents do not use it yet; adopting it converts Leitbild's yaw from radians and nests its hosts, a store
 conversion of its own.
 
+## Shared components
+
+`src/common` is a root of its own: the components both apps use, each described once (`read([COMMON, ...])`). Leitbild holds
+the master; Synergon's copy comes with its copy of this package and is never edited there. An app adds what is its own
+beside it: a plant, a 3-D shape, a job and a simulation each name the component and keep their own list of the facts they
+need. The component never lists its uses, so a new fact for one of them changes nothing for the others.
+
+- Every value has a `label`, a plain name a person reads. A value nobody publishes is declared and left unset.
+- `machine-part` is one thing a person names, handles or looks at. Each part of a machine is a local type of it
+  (`[types.spool-piece] is = "machine-part"`), named under `[parts]`. `off-first` lists the parts beside it that must be off
+  before it can come out; a part that is a component of its own (a motor, a seal package) gets it the same way, from the
+  machine it stands in.
+- Two statements of one fact (an inertia and the time it gives) are held together by a test (`tests/common.test.ts`).
+
 ## Renames and retired names
 
 A name is an id: rename only with `was`, which lists the earlier names.

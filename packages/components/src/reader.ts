@@ -4,6 +4,8 @@ import { basename, join } from 'node:path'
 import { component, earlier, has, isObj, merge, type Comp, type Finding, type Library, type Words } from './model.ts'
 import { renamed } from './names.ts'
 
+/** The root of the components both apps use: read([COMMON, ...]). */
+export const COMMON = join(import.meta.dir, 'common')
 const toml = (file: string): any => Bun.TOML.parse(readFileSync(file, 'utf8'))
 
 /** Roots read as one library. A root holds an optional library.toml ([units], [roles], retired) and one folder per component.
