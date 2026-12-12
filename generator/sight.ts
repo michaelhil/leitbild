@@ -1,5 +1,5 @@
 // What is in sight through an opening: for each piece of work in a model's spec ([work]), which of its points eyes at the outer face of
-// each opening see, at every height. Lines of sight against the model's own triangles, without the parts that come out before the one
+// each opening see, at every height; and how high something of the model fills the place where a person would stand there. Lines of sight against the model's own triangles, without the parts that come out before the one
 // worked on (the order of [ways]). The eyes are at the middle of the opening: nobody moves the head sideways.
 // And whether what the spec says of openings and points is where the model has them (misplaced, for tools/check.ts).
 import type { Manifest, ManifestWork } from "../shared/manifest.ts";
@@ -39,16 +39,32 @@ function lines(tris: Iterable<Tri>) {
 /** A point `r` from the axis and `v` beside the middle of opening `k`. */
 const before = (count: number, k: number, r: number, z: number, v = 0): Vec3 => { const a = k / count * 2 * Math.PI; return [r * Math.cos(a) - v * Math.sin(a), r * Math.sin(a) + v * Math.cos(a), z]; };
 
+/** Where somebody stands in front of an opening: this far out from the wall, and this far to each side (metres). */
+const OUT = [0.03, 0.30] as const, SIDE = 0.20;
+/** How high these triangles come in the standing place of opening `k`, below its lower edge; minus infinity where nothing does. */
+function filled(tris: Iterable<Tri>, o: ManifestWork["opening"], k: number): number {
+  const a = k / o.count * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a); let top = -Infinity;
+  // each triangle cut off at the sides of the place, one after the other: `at` is above 0 inside
+  const sides: ((p: Vec3) => number)[] = [(p) => p[0] - o.outer - OUT[0], (p) => o.outer + OUT[1] - p[0], (p) => p[1] + SIDE, (p) => SIDE - p[1], (p) => o.low - p[2]];
+  for (const t of tris) {
+    let poly = t.map(([x, y, z]): Vec3 => [x * c + y * s, y * c - x * s, z]);
+    for (const at of sides) { poly = poly.flatMap((p, i) => { const q = poly[(i + 1) % poly.length]!, d = at(p), e = at(q), f = d / (d - e); return [...(d >= 0 ? [p] : []), ...(d >= 0 !== e >= 0 ? [[0, 1, 2].map((m) => p[m]! + (q[m]! - p[m]!) * f) as Vec3] : [])]; }); if (!poly.length) break; }
+    for (const p of poly) top = Math.max(top, p[2]);
+  }
+  return top;
+}
+
 export function sighted(work: readonly Omit<ManifestWork, "sight">[], buildDir: string, asset: string): ManifestWork[] {
   const { manifest, parts } = load(buildDir, asset);
   return work.map((w) => {
     const ways = manifest.ways ?? [], gone = ways.slice(0, Math.max(0, ways.findIndex((x) => x.node === w.node))), { opening: o, points } = w;
     const lo: Vec3 = [-o.outer, -o.outer, Math.min(...points.map((p) => p[2]))], hi: Vec3 = [o.outer, o.outer, o.high + ABOVE], near = (a: Vec3, b: Vec3) => a.every((x, k) => x <= hi[k]! && b[k]! >= lo[k]!);
-    const blocked = lines(parts.filter((p) => !gone.some((g) => p.of(g.node)) && near(p.part.min, p.part.max)).flatMap((p) => p.part.tris)
+    const there = parts.filter((p) => !gone.some((g) => p.of(g.node))), blocked = lines(there.filter((p) => near(p.part.min, p.part.max)).flatMap((p) => p.part.tris)
       .filter((t) => near([0, 1, 2].map((k) => Math.min(...t.map((q) => q[k]!))) as Vec3, [0, 1, 2].map((k) => Math.max(...t.map((q) => q[k]!))) as Vec3)));
     const from = Math.round((o.low - ABOVE) / STEP) * STEP, rows = Math.round((o.high + ABOVE - from) / STEP) + 1;
     const through = Array.from({ length: o.count }, (_, k) => Array.from({ length: rows }, (_, i) => points.reduce((bits, p, n) => blocked(before(o.count, k, o.outer + 0.005, from + i * STEP), p) ? bits : bits | 1 << n, 0)));
-    return { ...w, sight: { from: Math.round(from * 1000) / 1000, step: STEP, through } };
+    const solid = there.flatMap((p) => p.part.tris), stand = Array.from({ length: o.count }, (_, k) => Math.max(o.low - 10, Math.round(filled(solid, o, k) * 1000) / 1000));
+    return { ...w, sight: { from: Math.round(from * 1000) / 1000, step: STEP, through, stand } };
   });
 }
 

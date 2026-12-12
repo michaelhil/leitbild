@@ -4,15 +4,15 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ManifestWork } from "./manifest.ts";
-import { answer, band, bands, BODIES, common, count, inSight, shoulders, short, string } from "./reach.ts";
+import { answer, BODIES, count, inSight, longest, scan, shoulders, short, stretches, string, usable } from "./reach.ts";
 import { applySet, defaultPerson } from "./person.ts";
 import { bodyOf, controlValues, readPackage } from "./person-model.ts";
 import { Stander } from "../viewer/src/person/standing.ts";
 
 const ROOT = join(import.meta.dir, "..");
 /** A wall 10 cm thick round the axis, one opening from 1.0 to 1.8 m, one point 0.5 m inside its outer face. Everything is in sight from 1.1 to 1.7 m. */
-const wall = (z: number, extra: Partial<ManifestWork> = {}): ManifestWork => ({ id: "x", label: "X", node: "C_x", range: .05, points: [[.5, 0, z]], opening: { label: "opening", node: "C_w", count: 1, outer: 1, inner: .9, width: .8, low: 1, high: 1.8 },
-  sight: { from: .9, step: .01, through: [Array.from({ length: 101 }, (_, i) => i >= 20 && i <= 80 ? 1 : 0)] }, ...extra });
+const wall = (z: number, extra: Partial<ManifestWork> = {}): ManifestWork => ({ id: "x", label: "X", things: "points", node: "C_x", range: .05, points: [[.5, 0, z]], opening: { label: "opening", node: "C_w", count: 1, outer: 1, inner: .9, width: .8, low: 1, high: 1.8 },
+  sight: { from: .9, step: .01, through: [Array.from({ length: 101 }, (_, i) => i >= 20 && i <= 80 ? 1 : 0)], stand: [-9] }, ...extra });
 
 describe("a string drawn tight through an opening", () => {
   test("straight where nothing is in the way", () => { expect(string(wall(1.4), [0, 1.4], [.5, 1.4])).toBeCloseTo(.5, 9); expect(string(wall(1.4), [0, 1.4], [.5, 1.4], 1.2)).toBeCloseTo(1.3, 9); });
@@ -39,19 +39,18 @@ describe("a person at an opening", () => {
   });
   test("leaning in never makes the arm shorter", () => { for (const b of BODIES) for (let z = .5; z < 2; z += .25) for (let feet = -.4; feet < 1; feet += .1) for (const how of ["straight", "round"] as const) expect(short(wall(z), b, feet, how)[0]).toBeLessThanOrEqual(short(wall(z), b, feet, "upright")[0]! + 1e-9); });
   test("leaning in is a yes or a no only where a straight back and the best case agree", () => { const seen = new Set<string>();
-    for (const b of BODIES) for (let z = .3; z < 1.8; z += .05) for (let feet = -.4; feet < .6; feet += .1) { const w = wall(z), { sure, best, word } = answer(w, b, feet, true).leaning; seen.add(word); expect(best.short).toBeLessThanOrEqual(sure.short); if (word === "yes") expect(sure.short).toBeLessThan(-w.range); if (word === "no") expect(best.short).toBeGreaterThan(w.range); }
+    for (const b of BODIES) for (let z = .3; z < 1.8; z += .05) for (let feet = -.4; feet < .6; feet += .1) { const w = wall(z), { sure, best, reach } = answer(w, b, feet); seen.add(reach); expect(best.short).toBeLessThanOrEqual(sure.short); if (reach === "yes") expect(sure.short).toBeLessThan(-w.range); if (reach === "no") expect(best.short).toBeGreaterThan(w.range); }
     expect(seen.size).toBe(3); });
-  test("too close to call where the sizes decide it, and not where they do not", () => {
-    const at = (u: number) => answer(wall(1.4, { points: [[1 - u, 0, 1.4]] }), man, 1.4 - man.shoulder, true).upright, far = man.arm - man.half;
-    expect(at(far - .06)).toMatchObject({ word: "yes", reaches: 1 }); expect(at(far - .04)).toMatchObject({ word: "too close to call", reaches: 1 }); expect(at(far + .04)).toMatchObject({ word: "too close to call", reaches: 0 }); expect(at(far + .06)).toMatchObject({ word: "no", reaches: 0 });
-    const eye = (z: number) => answer(wall(1.4), man, z - man.eye, true).sight; expect([1.0, 1.07, 1.13, 1.4, 1.67, 1.73, 1.8].map(eye)).toEqual(["no", "too close to call", "too close to call", "yes", "too close to call", "too close to call", "no"]);
+  test("seeing: yes, no, and too close to call where the sizes decide it", () => {
+    const eye = (z: number) => answer(wall(1.4), man, z - man.eye).sight; expect([1.0, 1.07, 1.13, 1.4, 1.67, 1.73, 1.8].map(eye)).toEqual(["no", "too close to call", "too close to call", "yes", "too close to call", "too close to call", "no"]);
   });
-  test("going round to every opening never does worse than one", () => { const w = wall(.9, { points: [[.5, 0, .9], [-.5, 0, .9]], opening: { ...wall(1).opening, count: 2 }, sight: { from: .9, step: .01, through: [Array(101).fill(1), Array(101).fill(2)] } });
-    const one = answer(w, man, 0, false), all = answer(w, man, 0, true); expect([one.sees, all.sees]).toEqual([1, 2]); expect(all.leaning.best.short).toBeLessThan(one.leaning.best.short - .3); });
-  test("the longest run of heights, and what all runs share", () => { expect(band([1, 2, 3, 4, 5, 6], (x) => x !== 3)).toEqual([4, 6]); expect(band([1, 2], () => false)).toBeUndefined(); expect(common([[1, 3], [2, 5]])).toEqual([2, 3]); expect(common([[1, 2], [3, 4]])).toBeUndefined(); expect(common([[1, 2], undefined])).toBeUndefined(); });
+  test("an opening counts only where there is room to stand in front of it", () => { const w = wall(.9, { points: [[.5, 0, .9], [-.5, 0, .9]], opening: { ...wall(1).opening, count: 2 }, sight: { from: .9, step: .01, through: [Array(101).fill(1), Array(101).fill(2)], stand: [-9, -.2] } });
+    expect([usable(w, 0), usable(w, -.2), usable(w, -.3)]).toEqual([[0, 1], [0, 1], [0]]); const both = answer(w, man, -.2), one = answer(w, man, -.21); expect([both.sees, one.sees]).toEqual([2, 1]); expect(both.best.short).toBeLessThan(one.best.short - .3);
+    expect(answer({ ...w, sight: { ...w.sight, stand: [9, 9] } }, man, 0)).toMatchObject({ sees: 0, sight: "no", reach: "no", best: { reaches: 0, short: Infinity } }); });
+  test("the stretches of heights with a yes, and the longest of them", () => { const s = stretches([1, 2, 3, 4, 5, 6].map((edge) => ({ edge })), (x) => x.edge !== 3); expect(s).toEqual([[1, 2], [4, 6]]); expect(longest(s)).toEqual([4, 6]); expect(longest([])).toBeUndefined(); });
 });
 
-test("the three people are the platform's own standing figures", () => {
+test("the two people are the platform's own standing figures", () => {
   const pkg = (id: string) => { const d = join(ROOT, "assets/manikin", id), m = JSON.parse(readFileSync(join(d, `${id}.avatar.json`), "utf8")); return readPackage(id, m, new Uint8Array(readFileSync(join(d, m.glb))), JSON.parse(readFileSync(join(d, m.posesFile), "utf8"))); };
   const packages = Object.fromEntries(["operator-m", "operator-f", "clay-m", "clay-f"].map((id) => [id, pkg(id)])) as unknown as Parameters<typeof defaultPerson>[0], first = defaultPerson(packages)!;
   for (const b of BODIES) {
@@ -65,8 +64,10 @@ const file = join(ROOT, "assets/reactor-coolant-pump/build/reactor-coolant-pump.
 test.skipIf(!existsSync(file))("the pump's seals: what the model says about them", () => {
   const work = JSON.parse(readFileSync(file, "utf8")).work as ManifestWork[], first = work.find((w) => w.id === "first-seal-bolts")!, upper = work.find((w) => w.id === "upper-seal-bolts")!;
   // eyes below the lower edge or above the upper one see nothing
-  for (const w of work) { expect(inSight(w, w.opening.low - .1)).toBe(0); expect(inSight(w, w.opening.high + .1)).toBe(0); expect(Math.max(...w.sight.through[0]!.map(count))).toBeGreaterThan(0); }
+  for (const w of work) { const every = w.sight.stand.map((_, k) => k); expect(inSight(w, w.opening.low - .1, every)).toBe(0); expect(inSight(w, w.opening.high + .1, every)).toBe(0); expect(Math.max(...w.sight.through[0]!.map(count))).toBeGreaterThan(0); }
+  // nobody can stand inside the casing: one opening is above a nozzle
+  expect(new Set(first.sight.stand).size).toBeGreaterThan(1); for (const z of first.sight.stand) expect(z).toBeLessThan(first.opening.low - .9);
   // the first seal's bolts lie further below the edge than any arm is long over it
-  for (const b of bands(first, true)) { expect(b.word).toBe("no"); expect(b.short).toBeGreaterThan(first.range); }
-  expect(Math.max(...bands(upper, true).map((b) => b.short))).toBeLessThan(Math.min(...bands(first, true).map((b) => b.short)));
+  const least = (w: ManifestWork, i: number) => Math.min(...scan(w).map((x) => x.of[i]!.best.short));
+  BODIES.forEach((_, i) => { for (const x of scan(first)) expect(x.of[i]!.reach).toBe("no"); expect(least(first, i)).toBeGreaterThan(first.range); expect(least(upper, i)).toBeLessThan(least(first, i)); });
 });

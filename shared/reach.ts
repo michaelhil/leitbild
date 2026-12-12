@@ -5,13 +5,13 @@
 // the front of the body against the wall, feet on a platform; the eyes are then at the outer face.
 import type { ManifestWork } from "./manifest.ts";
 
-/** A person as the standing figure of the platform has it (shared/reach.test.ts measures it again): heights above the floor of the eyes,
+/** The two ends of who is planned for, from a survey of US Army personnel of 2012: somebody between them is served where both are.
+ *  A person as the standing figure of the platform has it (shared/reach.test.ts measures it again): heights above the floor of the eyes,
  *  the shoulder joint and the hip joint; the straight arm from the shoulder joint to the knuckles; half the depth of the chest. Metres. */
 export interface Body { id: string; label: string; means: string; sex: "female" | "male"; shape: Record<string, number>; eye: number; shoulder: number; hip: number; arm: number; half: number }
 export const BODIES: readonly Body[] = [
-  { id: "P5 woman", label: "Small woman", means: "1.53 m; one woman in twenty is smaller", sex: "female", shape: { stature: 1525, mass: 58.3 }, eye: 1.449, shoulder: 1.214, hip: .826, arm: .563, half: .119 },
-  { id: "P50 man", label: "Average man", means: "1.76 m", sex: "male", shape: { stature: 1756.2, mass: 85.5 }, eye: 1.669, shoulder: 1.411, hip: .974, arm: .654, half: .128 },
-  { id: "P95 man", label: "Tall man", means: "1.87 m; one man in twenty is taller", sex: "male", shape: { stature: 1870, mass: 96.6 }, eye: 1.779, shoulder: 1.513, hip: 1.05, arm: .698, half: .133 },
+  { id: "P5 woman", label: "Small woman", means: "1.53 m, one woman in twenty is shorter", sex: "female", shape: { stature: 1525, mass: 58.3 }, eye: 1.449, shoulder: 1.214, hip: .826, arm: .563, half: .119 },
+  { id: "P95 man", label: "Tall man", means: "1.87 m, one man in twenty is taller", sex: "male", shape: { stature: 1870, mass: 96.6 }, eye: 1.779, shoulder: 1.513, hip: 1.05, arm: .698, half: .133 },
 ];
 
 /** Nearer to the limit than what the model's own sizes can be off is no answer. */
@@ -35,9 +35,13 @@ const seenBy = (w: ManifestWork, [x, y, z]: readonly [number, number, number], k
 /** How far from the opening's middle the shoulder of the reaching arm can be. */
 const aside = (w: ManifestWork) => Math.max(0, w.opening.width / 2 - .06);
 
+/** The openings with room to stand in front of them, for feet at `feet`: each on a platform of its own. */
+export const usable = (w: ManifestWork, feet: number): number[] => w.sight.stand.flatMap((z, k) => z <= feet + 1e-9 ? [k] : []);
+
 /** How a person stands: upright; bent forward from the hip joints with a straight back, the hips as far behind the wall as the chest needs
  *  to clear the lower edge; or, which reaches furthest, bent round the edge (round the hips, where the edge is below them) with the back
- *  rounded over it. A real person is somewhere between the last two. */
+ *  rounded over it. A real person is somewhere between the last two. Bending stops where the back is level: lower reaches more, but is no
+ *  posture to work in. */
 export type Posture = "upright" | "straight" | "round";
 /** The places the shoulder joint can be, for feet at `feet`. */
 export function shoulders(w: ManifestWork, b: Body, feet: number, how: Posture): At[] {
@@ -51,52 +55,38 @@ export function shoulders(w: ManifestWork, b: Body, feet: number, how: Posture):
   }
   return out.filter(([u, z]) => u <= 0 || z < w.opening.high - b.half / 2);
 }
-/** How much too short the arm is for each point, through the opening nearest to it or through one only; below 0, what is to spare. */
-export function short(w: ManifestWork, b: Body, feet: number, how: Posture, only?: number): number[] {
-  const from = shoulders(w, b, feet, how), side = aside(w), ways = only === undefined ? Array.from({ length: w.opening.count }, (_, k) => k) : [only];
+/** How much too short the arm is for each point, through the opening nearest to it; below 0, what is to spare. */
+export function short(w: ManifestWork, b: Body, feet: number, how: Posture): number[] {
+  const from = shoulders(w, b, feet, how), side = aside(w), ways = usable(w, feet);
   return w.points.map((p) => Math.min(...ways.flatMap((k) => { const at = seenBy(w, p, k); return from.map((a) => string(w, a, [at.u, at.z], Math.max(0, at.v - side))); })) - b.arm);
 }
 
-/** Which points are in sight from eyes at height `z`, as bits, through one opening or any of them. */
-export function inSight(w: ManifestWork, z: number, only?: number): number {
-  const i = Math.round((z - w.sight.from) / w.sight.step), of = (k: number) => w.sight.through[k]![i] ?? 0;
-  return only === undefined ? w.sight.through.reduce((a, _, k) => a | of(k), 0) : of(only);
-}
+/** Which points are in sight from eyes at height `z`, as bits, through any of these openings. */
+export const inSight = (w: ManifestWork, z: number, through: readonly number[]): number => { const i = Math.round((z - w.sight.from) / w.sight.step); return through.reduce((a, k) => a | (w.sight.through[k]![i] ?? 0), 0); };
 export const count = (bits: number) => { let n = 0; for (let b = bits; b; b >>>= 1) n += b & 1; return n; };
-/** The opening through which eyes at height `z` see the most. */
-export const bestOpening = (w: ManifestWork, z: number) => w.sight.through.map((_, k) => count(inSight(w, z, k))).reduce((best, n, k, all) => n > all[best]! ? k : best, 0);
-
 /** `reaches`: how many points; `short`: how much too short the arm is for the furthest of them. */
 interface Arm { reaches: number; short: number }
-/** Leaning in is worked out with a straight back (`sure`) and at best (`best`): it is a yes or a no only where both say so. */
-export interface Answer { sees: number; sight: Word; upright: Arm & { word: Word }; leaning: { sure: Arm; best: Arm; word: Word } }
-/** What a person on a platform at `feet` (a height of the model) can do: see every point, reach every point. `round`: going round to
- *  every opening; else through the one that shows the most. */
-export function answer(w: ManifestWork, b: Body, feet: number, round: boolean): Answer {
-  const all = w.points.length, only = round ? undefined : bestOpening(w, feet + b.eye), sees = (z: number) => count(inSight(w, z, only)), near = [-1, -.5, 0, .5, 1].map((k) => sees(feet + b.eye + k * w.range) === all);
-  const arm = (s: number[]): Arm => ({ reaches: s.filter((x) => x <= 0).length, short: Math.max(...s) }), word = (sure: Arm, best = sure): Word => best.short > w.range ? "no" : sure.short < -w.range ? "yes" : "too close to call";
-  const upright = arm(short(w, b, feet, "upright", only)), straight = short(w, b, feet, "straight", only), bent = short(w, b, feet, "round", only), sure = arm(straight), best = arm(straight.map((x, n) => Math.min(x, bent[n]!)));
-  return { sees: sees(feet + b.eye), sight: near.every((x) => x) ? "yes" : near.some((x) => x) ? "too close to call" : "no", upright: { ...upright, word: word(upright) }, leaning: { sure, best, word: word(sure, best) } };
+/** Seeing is worked out upright, reaching leaning in: with a straight back (`sure`) and at best (`best`), a yes or a no only where both say so. */
+export interface Answer { sees: number; sight: Word; sure: Arm; best: Arm; reach: Word }
+/** What a person on a platform at `feet` (a height of the model) can do, going round to every opening with room to stand. */
+export function answer(w: ManifestWork, b: Body, feet: number): Answer {
+  const all = w.points.length, ways = usable(w, feet), sees = (z: number) => count(inSight(w, z, ways)), near = [-1, -.5, 0, .5, 1].map((k) => sees(feet + b.eye + k * w.range) === all);
+  const arm = (s: number[]): Arm => ({ reaches: s.filter((x) => x <= 0).length, short: Math.max(...s) });
+  const straight = short(w, b, feet, "straight"), bent = short(w, b, feet, "round"), sure = arm(straight), best = arm(straight.map((x, n) => Math.min(x, bent[n]!)));
+  return { sees: sees(feet + b.eye), sight: near.every((x) => x) ? "yes" : near.some((x) => x) ? "too close to call" : "no", sure, best, reach: best.short > w.range ? "no" : sure.short < -w.range ? "yes" : "too close to call" };
 }
 
 /** Platforms worth asking about, from the highest down, told by how far above one the lower edge of the opening is: between that and
  *  nothing else lies a guess, as the height of a building's floor would be. */
 const STEP = .02;
-const EDGE = [.5, 1.8] as const;
+const EDGE = [.5, 1.6] as const;
 export const edges = (): number[] => Array.from({ length: Math.round((EDGE[1] - EDGE[0]) / STEP) + 1 }, (_, i) => Math.round((EDGE[0] + i * STEP) * 100) / 100);
-/** Lowest and highest of the longest unbroken run of heights with a yes. */
-export function band(heights: readonly number[], yes: (edge: number) => boolean): [number, number] | undefined {
+/** What each person can do at each of these heights of the edge. */
+export const scan = (w: ManifestWork): { edge: number; of: Answer[] }[] => edges().map((edge) => ({ edge, of: BODIES.map((b) => answer(w, b, w.opening.low - edge)) }));
+/** The unbroken stretches of heights with a yes, each from its lowest to its highest. */
+export function stretches<T extends { edge: number }>(all: readonly T[], yes: (x: T) => boolean): [number, number][] {
   const runs: [number, number][] = []; let open = false;
-  for (const x of heights) { if (!yes(x)) open = false; else if (open) runs.at(-1)![1] = x; else { runs.push([x, x]); open = true; } }
-  return runs.sort((a, b) => b[1] - b[0] - (a[1] - a[0]))[0];
+  for (const x of all) { if (!yes(x)) open = false; else if (open) runs.at(-1)![1] = x.edge; else { runs.push([x.edge, x.edge]); open = true; } }
+  return runs;
 }
-export interface Bands { body: Body; sees?: [number, number]; sure?: [number, number]; leans?: [number, number]; /** the best that leaning in does at any height: how much too short the arm still is, and the answer there */ short: number; word: Word }
-/** What each person can do over all of them: the heights of the edge at which they see every point, and reach every point leaning in, with a
- *  straight back (`sure`) and at best (`leans`). */
-export const bands = (w: ManifestWork, round: boolean): Bands[] => { const hs = edges(); return BODIES.map((body) => {
-  const all = hs.map((edge) => answer(w, body, w.opening.low - edge, round)), where = (yes: (a: Answer) => boolean) => band(hs, (e) => yes(all[hs.indexOf(e)]!)), words = all.map((a) => a.leaning.word);
-  return { body, sees: where((a) => a.sees === w.points.length), sure: where((a) => a.leaning.sure.short <= 0), leans: where((a) => a.leaning.best.short <= 0),
-    short: Math.min(...all.map((a) => a.leaning.best.short)), word: words.includes("yes") ? "yes" : words.includes("too close to call") ? "too close to call" : "no" };
-}); };
-/** Where everybody is served, if anywhere. */
-export const common = (of: readonly ([number, number] | undefined)[]): [number, number] | undefined => { if (of.some((x) => !x)) return; const lo = Math.max(...of.map((x) => x![0])), hi = Math.min(...of.map((x) => x![1])); return hi >= lo ? [lo, hi] : undefined; };
+export const longest = (runs: readonly [number, number][]): [number, number] | undefined => [...runs].sort((a, b) => b[1] - b[0] - (a[1] - a[0]))[0];

@@ -60,7 +60,7 @@ export interface JointSpec {
 /** `openings`: openings of a part, evenly round the upright axis, the first toward +x; `work`: points on a circle about that axis that people
  *  see and reach through one of them (shared/manifest.ts ManifestWork). Every size is an expression; heights are the model's. */
 export interface OpeningSpec { node: string; label: string; count: string; outer: string; inner: string; width: string; low: string; high: string }
-export interface WorkSpec { node: string; label: string; through: string; count: string; radius: string; height: string }
+export interface WorkSpec { node: string; label: string; things: string; through: string; count: string; radius: string; height: string }
 export interface Spec { ways?: Record<string, { moves: string; with?: string }>; openings?: Record<string, OpeningSpec>; work?: Record<string, WorkSpec>; asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
   materials?: Record<string, { color: string; metallic?: number; roughness?: number; note?: string; texture?: string; tile?: number; gain?: number; emissive?: string; screen?: string }>; stage?: Box; budget?: { triangles?: number; primitives?: number; bytes?: number }; clearance?: { min: number; watch?: [string, string][] } }
 
@@ -142,7 +142,7 @@ export function loadSpec(dir: string): Spec {
     for (let q = w.with, i = 0; q; q = spec.ways![q]?.with) if (++i > 100) { errs.push(`[ways] '${id}': the parts that take it along loop`); break; }
   }
   for (const [kind, all, sizes] of [["openings", spec.openings, ["count", "outer", "inner", "width", "low", "high"]], ["work", spec.work, ["count", "radius", "height"]]] as const) for (const [id, x] of Object.entries(all ?? {})) {
-    if (!x.node?.startsWith("C_") || !spec.nodes[x.node]) errs.push(`[${kind}.${id}]: '${x.node}' is not a component`); if (typeof x.label !== "string") errs.push(`[${kind}.${id}]: it needs a label`);
+    if (!x.node?.startsWith("C_") || !spec.nodes[x.node]) errs.push(`[${kind}.${id}]: '${x.node}' is not a component`); if (typeof x.label !== "string") errs.push(`[${kind}.${id}]: it needs a label`); if (kind === "work" && typeof (x as WorkSpec).things !== "string") errs.push(`[work.${id}]: it needs a word for its points (things)`);
     for (const k of sizes) if (typeof (x as unknown as Record<string, unknown>)[k] !== "string") errs.push(`[${kind}.${id}]: ${k} must be an expression`);
   }
   for (const [id, w] of Object.entries(spec.work ?? {})) if (!spec.openings?.[w.through]) errs.push(`[work.${id}]: there is no [openings.${w.through}]`);
@@ -372,7 +372,7 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
       // each value as far off as it can be, and how far that moves the points against the opening; all of them together as independent errors
       const off = [...params.usage.get(reader)!].map((key) => { const by = params.records.get(key)!.range ?? 0, moved = [o.outer, o.low, w.radius, w.height].map((e) => evalExpr(e, (k) => { const v = params.get(k).value; return k !== key ? v : Array.isArray(v) ? v.map((q) => typeof q === "number" ? q + by : q) : (v as number) + by; }, reader) - ev(e, reader, "range")); return Math.max(...moved.map(Math.abs)); });
       const range = Math.hypot(...off);
-      work.push({ id: id.replaceAll("_", "-"), label: w.label, node: w.node, points: Array.from({ length: n }, (_, i) => [r6(radius * Math.cos(i / n * 2 * Math.PI)), r6(radius * Math.sin(i / n * 2 * Math.PI)), z] as [number, number, number]), range: r6(range), opening });
+      work.push({ id: id.replaceAll("_", "-"), label: w.label, things: w.things, node: w.node, points: Array.from({ length: n }, (_, i) => [r6(radius * Math.cos(i / n * 2 * Math.PI)), r6(radius * Math.sin(i / n * 2 * Math.PI)), z] as [number, number, number]), range: r6(range), opening });
     } catch (e: any) { errors.push(`work ${id}: ${e.message}`); }
   }
 

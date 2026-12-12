@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import type { ManifestWay } from "../../shared/manifest.ts";
+import type { ManifestWay, ManifestWork } from "../../shared/manifest.ts";
 import type { JointValue } from "../../shared/pose.ts";
 import type { RoomPerson, RoomRelease } from "../../shared/room.ts";
 import { disposeRoomAsset, loadRoomAsset, PlacedAsset, type RoomAsset } from "./room-assets-renderer.ts";
@@ -24,9 +24,11 @@ export interface Look {
   part?: string; rest: "shown" | "faded" | "hidden"; hidden: readonly string[];
   cut?: { axis: Axis; at: number; away: 1 | -1 }; out?: Out; lit?: readonly string[]; faint?: readonly string[]; whole?: readonly string[]; marks?: Readonly<Record<string, 1 | 2>>; covers?: readonly string[]; pose: Record<string, JointValue>;
 }
-/** Somebody at work at the model, in the model's own frame: where they stand and which way they face (the model's x and y, degrees), how high their feet are, whose
- *  body; where their eyes are, and the points they look for, seen or not. */
-export interface AtWork { x: number; y: number; heading: number; feet: number; sex: "female" | "male"; shape: Record<string, number>; eye: [number, number, number]; points: { at: [number, number, number]; seen: boolean }[] }
+/** Somebody at work at an opening of the model, in the model's own frame: which one, how high the feet are and how far its lower edge is
+ *  above them, whose body, and the points they look for, seen or not. */
+export interface AtWork { opening: ManifestWork["opening"]; k: number; feet: number; edge: number; sex: "female" | "male"; shape: Record<string, number>; points: { at: [number, number, number]; seen: boolean }[] }
+/** The toes of a standing figure are this far in front of where it stands (metres). */
+const TOES = .19, SEEN = 0x1f8a5e;
 export const PLAIN: Look = { rest: "shown", hidden: [], pose: {} };
 
 /** The model's x, y, z are the picture's x, -z, y. */
@@ -269,28 +271,50 @@ export class ComponentView {
     const { RoomAvatar } = await import("./room-person-renderer.ts"), model = this.placed, current = () => this.asked && this.placed === model && this.asks === ask;
     if (!current()) return false;
     const [east, , south] = this.first, left = new THREE.Vector3(-south, 0, east).normalize(), { min, max } = this.box, beside = { x: (left.x < 0 ? min : max).x + left.x * .5, z: (left.z < 0 ? min : max).z + left.z * .5 };
+    const turn = work ? work.k / work.opening.count * 2 * Math.PI : 0, out = work ? work.opening.outer + TOES : 0;
     const look = work && [0, 1, 2].map((k) => work.points.reduce((a, p) => a + p.at[k]!, 0) / work.points.length - (k === 2 ? work.feet : 0)) as [number, number, number] | undefined;
-    const who: RoomPerson = work ? { id: "work", label: "Person", stand: { x: work.x, y: work.y, heading: work.heading, release: from.id }, state: { style: "dressed", sex: work.sex, tone: "medium", glasses: false, headset: false, preset: null, body: work.shape, posture: "standing" } } : { id: "scale", label: "Person", stand: { x: beside.x, y: -beside.z, heading: THREE.MathUtils.radToDeg(Math.atan2(-south, east)) + 19, release: from.id },
+    const who: RoomPerson = work ? { id: "work", label: "Person", stand: { x: out * Math.cos(turn), y: out * Math.sin(turn), heading: THREE.MathUtils.radToDeg(turn) + 180, release: from.id }, state: { style: "dressed", sex: work.sex, tone: "medium", glasses: false, headset: false, preset: null, body: work.shape, posture: "standing" } } : { id: "scale", label: "Person", stand: { x: beside.x, y: -beside.z, heading: THREE.MathUtils.radToDeg(Math.atan2(-south, east)) + 19, release: from.id },
       state: { style: "dressed", sex: "female", tone: "medium", glasses: false, headset: false, preset: null, body: {}, posture: "standing" } };
     const a = this.someone ??= new RoomAvatar(this.renderer, async () => {});
     await a.stand(this.people, from, who, look ? { look } : {}, current);
     if (!current()) return false;
+    if (work && a.eyes) this.sightlines(work, [a.eyes[0], a.eyes[1], a.eyes[2] + work.feet]);
     const cam = this.key.shadow.camera; a.setKey(this.key.color, this.key.intensity, false, { half: (cam.right - cam.left) / 2, range: cam.far - cam.near });
     if (work) this.people.position.copy(this.sight.position).y += work.feet; else this.people.position.set(0, this.floor.position.y, 0); this.people.updateMatrixWorld(true); this.draw();
     await a.completeTextures().catch(() => {}); this.draw(); return true;
   }
-  /** The platform somebody works from, the points they look for, and a line to each they see: drawn over everything, for most are inside. */
+  /** The platform somebody works from, the opening they work through with how far it is above the platform, and the points they look for:
+   *  a green dot in sight, a red ring hidden, drawn over everything, for most are inside. */
   private atWork(w?: AtWork) {
-    for (const o of [...this.sight.children]) { o.removeFromParent(); if (o instanceof THREE.Mesh || o instanceof THREE.Line) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } } this.scene.add(this.sight); if (!w || !this.placed) return;
-    this.sight.position.copy(this.placed.modelFrame.position);
-    const at = ([x, y, z]: readonly [number, number, number]) => new THREE.Vector3(x, z, -y), over = { depthTest: false, transparent: true, fog: false }, seen = 0x2a9d6f, not = 0xcf3b22;
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(.8, .05, 1.2), new THREE.MeshStandardMaterial({ color: 0x8a9490, roughness: .7 })), turn = THREE.MathUtils.degToRad(w.heading); deck.receiveShadow = deck.castShadow = true;
-    deck.position.copy(at([w.x - Math.cos(turn) * .25, w.y - Math.sin(turn) * .25, w.feet - .025])); deck.rotation.y = turn; this.sight.add(deck);
-    for (const p of w.points) {
-      const dot = new THREE.Mesh(new THREE.SphereGeometry(.026, 16, 12), new THREE.MeshBasicMaterial({ ...over, color: p.seen ? seen : not })); dot.position.copy(at(p.at)); dot.renderOrder = 11; this.sight.add(dot); if (!p.seen) continue;
-      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([at(w.eye), at(p.at)]), new THREE.LineBasicMaterial({ ...over, color: seen, opacity: .55 })); line.renderOrder = 10; this.sight.add(line);
-    }
+    this.sight.traverse((o) => { if (o instanceof THREE.Sprite) o.material.map?.dispose(); else if (!(o instanceof THREE.Mesh)) return; if (o instanceof THREE.Mesh) o.geometry.dispose(); (o.material as THREE.Material).dispose(); }); this.sight.clear();
+    this.scene.add(this.sight); if (!w || !this.placed) return; this.sight.position.copy(this.placed.modelFrame.position);
+    const o = w.opening, turn = w.k / o.count * 2 * Math.PI, c = Math.cos(turn), s = Math.sin(turn), ink = 0x20332c;
+    // `r` from the axis, `v` beside the middle of the opening
+    const at = (r: number, v: number, z: number) => new THREE.Vector3(r * c - v * s, z, -(r * s + v * c)), round = (v: number, z: number) => { const a = v / o.outer; return at(o.outer * Math.cos(a) + .012, o.outer * Math.sin(a), z); };
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(.7, .04, 1.1), new THREE.MeshStandardMaterial({ color: 0x9aa39f, roughness: .8 })); deck.position.copy(at(o.outer + .02 + .35, 0, w.feet - .02)); deck.rotation.y = turn; deck.receiveShadow = deck.castShadow = true; this.sight.add(deck);
+    const rod = (a: THREE.Vector3, b: THREE.Vector3, r = .006) => { const d = b.clone().sub(a), x = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 8), new THREE.MeshBasicMaterial({ color: ink })); x.position.copy(a).addScaledVector(d, .5); x.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); this.sight.add(x); };
+    const half = o.width / 2, steps = 12, across = Array.from({ length: steps + 1 }, (_, i) => -half + i / steps * o.width);
+    for (const z of [o.low, o.high]) for (let i = 0; i < steps; i++) rod(round(across[i]!, z), round(across[i + 1]!, z)); for (const v of [-half, half]) rod(round(v, o.low), round(v, o.high));
+    // how far the lower edge is above the platform, beside the person
+    const beside = -half - .02, far = o.outer + .06, foot = at(far, beside, w.feet), top = at(far, beside, o.low); rod(foot, top, .005); for (const [z, r] of [[w.feet, o.outer - .02], [o.low, o.outer - .16]] as const) rod(at(r, beside, z), at(far + .05, beside, z), .004);
+    this.sign(w.edge.toFixed(2) + " m", foot.clone().lerp(top, .5));
+    for (const p of w.points) this.dot(new THREE.Vector3(p.at[0], p.at[2], -p.at[1]), p.seen);
     const here = this.someone?.object(); if (here?.visible) this.people.position.y = this.sight.position.y + w.feet; this.draw();
+  }
+  /** The lines from the eyes to the points in sight. */
+  private sightlines(w: AtWork, eyes: readonly [number, number, number]) {
+    const from = new THREE.Vector3(eyes[0], eyes[2], -eyes[1]);
+    for (const p of w.points) if (p.seen) { const to = new THREE.Vector3(p.at[0], p.at[2], -p.at[1]), d = to.clone().sub(from), x = new THREE.Mesh(new THREE.CylinderGeometry(.0025, .0025, d.length(), 6), new THREE.MeshBasicMaterial({ color: SEEN, transparent: true, opacity: .7, depthTest: false })); x.position.copy(from).addScaledVector(d, .5); x.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); x.renderOrder = 10; this.sight.add(x); }
+  }
+  private drawn(wide: number, high: number, paint: (g: CanvasRenderingContext2D) => void, at: THREE.Vector3, size: number, order: number) {
+    const c = document.createElement("canvas"); c.width = wide; c.height = high; paint(c.getContext("2d")!); const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, transparent: true })); s.scale.set(size * wide / high, size, 1); s.position.copy(at); s.renderOrder = order; this.sight.add(s);
+  }
+  private dot(at: THREE.Vector3, seen: boolean) {
+    this.drawn(64, 64, (g) => { g.beginPath(); g.arc(32, 32, seen ? 26 : 22, 0, 7); g.lineWidth = seen ? 6 : 18; g.strokeStyle = "#fff"; g.stroke(); if (seen) { g.fillStyle = "#" + SEEN.toString(16).padStart(6, "0"); g.fill(); } else { g.lineWidth = 10; g.strokeStyle = "#c0341d"; g.stroke(); } }, at, .062, 11);
+  }
+  private sign(text: string, at: THREE.Vector3) {
+    this.drawn(220, 80, (g) => { g.fillStyle = "#fbfcf8"; g.beginPath(); g.roundRect(4, 4, 212, 72, 18); g.fill(); g.lineWidth = 3; g.strokeStyle = "#20332c"; g.stroke(); g.fillStyle = "#20332c"; g.font = "600 46px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 110, 42); }, at, .13, 12);
   }
   /** A cut across an axis (the vertical one most square to where the camera stands, without one), its near half taken away: through
    *  the model's own middle line, where that goes through it or through the part `node`, else half way. */

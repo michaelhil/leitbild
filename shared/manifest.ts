@@ -68,11 +68,12 @@ export interface ManifestWay { node: string; moves: [number, number, number][]; 
 /** Work that is done through openings (the spec's [openings] and [work]): `points` of the part `node`, metres in the model's frame. The
  *  openings stand evenly round the model's own upright axis, the first toward +x: `outer` and `inner` are the wall's faces from the axis,
  *  `low` and `high` the heights of the edges. `range`: how far the sizes it rests on can be off together. `sight`: the points in sight, as bits, from eyes at the outer face of each opening, from the height `from`
- *  up by `step`; parts that come out before this one (the order of [ways]) are not in the way. */
+ *  up by `step`; parts that come out before this one (the order of [ways]) are not in the way. `stand`: for each opening, how high the model
+ *  fills the place where somebody stands in front of it. `things`: what the points are, as a word. */
 export interface ManifestWork {
-  id: string; label: string; node: string; points: [number, number, number][]; range: number;
+  id: string; label: string; things: string; node: string; points: [number, number, number][]; range: number;
   opening: { label: string; node: string; count: number; outer: number; inner: number; width: number; low: number; high: number };
-  sight: { from: number; step: number; through: number[][] };
+  sight: { from: number; step: number; through: number[][]; stand: number[] };
 }
 
 export interface Manifest {
