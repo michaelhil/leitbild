@@ -1,0 +1,102 @@
+// The component page's data: one card for each component of the library, from the library's own answers (shared/components) and,
+// where a component has a 3-D model, from its description file. Generic: a component is known by its data only, and a part of the
+// library is the model's node of the same name (seal-package is C_seal_package).
+import { assembly, body, COMMON, declOf, lineage, read, resolve, typeOf, type Comp, type Library } from "../shared/components/src/index.ts";
+import type { CardList, CardPart, CardPort, ComponentCard, Fact } from "../shared/component-card.ts";
+import type { Manifest } from "../shared/manifest.ts";
+import { ROOT } from "../tools/timeline.ts";
+import { join } from "node:path";
+
+/** An edition as built: its asset, the catalogue's release id, its lifted view (generator/lift.ts) and its description file. */
+export interface BuiltEdition { asset: string; release: string; lifted: string; manifest: Manifest }
+
+/** "coastdownTimeConstantS", "base.arm_root_radius": the words of a code name, for a value nobody gave a label. */
+export const worded = (name: string) => {
+  const s = name.split(".").at(-1)!.replace(/^[JCDS]_/, "").replace(/([a-z\d])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase().trim();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+const nodeOf = (prefix: string, name: string) => prefix + name.replaceAll("-", "_");
+
+function facts(lib: Library, c: Comp, skip: (name: string) => boolean = () => false): Fact[] {
+  const names = [...new Set(lineage(lib, c).reverse().flatMap((x) => Object.keys(x.props)))].filter((n) => !skip(n));
+  return names.map((name) => {
+    const d = declOf(lib, c, name)!, a = resolve(lib, c, name), s = a.stmt;
+    const ok = a.status === "value", unit = a.unit ?? d.unit;
+    return {
+      name, label: d.label ?? worded(name), ...(d.label ? {} : { coded: true as const }),
+      ...(a.status === "unset" ? {} : { value: a.value }), ...(unit && unit !== "1" ? { unit } : {}),
+      ...(a.range !== undefined ? { range: a.range } : {}), ...(d.allowed ? { allowed: d.allowed } : {}),
+      ...(s ? { known: s.class ?? "unsourced", ...(typeof s.evidence === "string" ? { evidence: s.evidence } : {}), file: s.file } : {}),
+      ...(ok || a.status === "unset" ? {} : { fault: a.trail.at(-1) ?? a.status }),
+    };
+  });
+}
+
+/** The parts the library names, at any depth, in the order it states them. A base's parts count as the component's own. */
+function libraryParts(lib: Library, c: Comp, path: string[] = [], out: CardPart[] = []): CardPart[] {
+  for (const x of lineage(lib, c)) for (const [name, p] of Object.entries(assembly(lib, x).parts)) {
+    const t = typeOf(lib, x, p), id = [...path, name].join("/");
+    if (path.length > 6 || out.some((q) => q.id === id)) continue;
+    const whole = t && [...lib.comps.values()].includes(t) ? t : t && lineage(lib, t).slice(1).find((b) => lib.comps.get(b.id) === b && assembly(lib, b).parts && Object.keys(assembly(lib, b).parts).length > 0);
+    out.push({ id, ...(path.length ? { parent: path.join("/") } : {}), label: p.label ?? t?.label ?? worded(name), ...(whole ? { type: whole.id } : {}), facts: t ? facts(lib, t) : [] });
+    if (t) libraryParts(lib, t, [...path, name], out);
+  }
+  return out;
+}
+
+export function card(lib: Library, id: string, from: string, edition?: BuiltEdition): ComponentCard {
+  const c = lib.comps.get(id)!, m = edition?.manifest, joints = new Set(m?.joints.map((j) => j.id));
+  const parts = libraryParts(lib, c), b = body(lib, c);
+  // a value of the model belongs to the parts that were built from it; the rest are the whole's
+  const uses = new Map<string, string[]>(), used = new Set<string>();
+  if (m) {
+    const nodes = new Set(m.components.map((x) => x.id)), root = m.components.find((x) => !x.parent || !nodes.has(x.parent))?.id;
+    for (const p of parts) { const n = nodeOf("C_", p.id.split("/").at(-1)!); if (nodes.has(n)) p.node = n; }
+    for (const x of [...m.components, ...m.surfaces]) {
+      if (x.id === root) continue;
+      let p = parts.find((q) => q.node === x.id);
+      if (!p) { const above = parts.find((q) => q.node === x.parent), short = x.id.replace(/^[CS]_/, ""); parts.push(p = { id: parts.some((q) => q.id === short) ? x.id : short, ...(above ? { parent: above.id } : {}), node: x.id, label: x.label, facts: [] }); }
+      uses.set(p.id, x.params); for (const k of x.params) used.add(k);
+    }
+  }
+  const all = facts(lib, c, (n) => joints.has(n.split(".")[0]!)), by = new Map(all.map((f) => [f.name, f]));
+  for (const p of parts) for (const k of uses.get(p.id) ?? []) { const f = by.get(k); if (f) p.facts.push(f); }
+  const datums = new Map(m?.datums.map((d) => [d.id, d]));
+  const ports: CardPort[] = Object.entries(b.ports).map(([name, p]) => {
+    const node = [p.frame, name, nodeOf("D_", name)].find((n) => n && datums.has(n));
+    return { id: name, label: (node && datums.get(node)!.label) || worded(name), kind: p.kind, dir: p.dir, ...(p.count ? { count: p.count } : {}), ...(node ? { node } : {}), facts: Object.values(p.values) };
+  });
+  const box = m?.totals.bbox;
+  return {
+    id, label: c.label ?? worded(id), from, ...(edition ? { release: edition.release } : {}),
+    ...(box ? { size: [0, 1, 2].map((i) => Math.round((box.max[i]! - box.min[i]!) * 1000) / 1000) as [number, number, number] } : {}),
+    facts: all.filter((f) => !used.has(f.name)), parts, ports,
+  };
+}
+
+/** Every component the library can show: each asset's last edition, then the shared components that no asset shows. */
+export function componentCards(editions: readonly BuiltEdition[]): ComponentCard[] {
+  const common = read([COMMON]), last = new Map(editions.map((e) => [e.asset, e])), cards: ComponentCard[] = [];
+  for (const e of last.values()) cards.push(card(read([join(ROOT, "assets"), e.lifted, COMMON]), e.asset, common.comps.has(e.asset) ? "Shared" : "Workplace", e));
+  for (const [id, c] of common.comps) {
+    // a type that only says what others must state has nothing to show
+    if (last.has(id) || (![...Object.values(c.props)].some((p) => p.stmts.length) && !Object.keys(assembly(common, c).parts).length)) continue;
+    cards.push(card(common, id, "Shared"));
+  }
+  for (const x of cards) {
+    const within = cards.flatMap((y) => y.parts.filter((p) => p.type === x.id).map((p) => ({ id: y.id, label: y.label, part: p.id })));
+    if (within.length) x.within = within;
+  }
+  // a component without a model of its own is shown as the part it is of one that has one
+  for (const x of cards) for (const w of x.release ? [] : x.within ?? []) {
+    const host = cards.find((y) => y.id === w.id)!, at = host.parts.find((p) => p.id === w.part);
+    if (!host.release || host.root || !at?.node) continue;
+    x.release = host.release; x.root = at.node;
+    for (const p of x.parts) { const node = host.parts.find((q) => q.id === w.part + "/" + p.id)?.node; if (node) p.node = node; }
+    break;
+  }
+  return cards.sort((a, b) => a.label.localeCompare(b.label));
+}
+export const cardList = (cards: readonly ComponentCard[]): CardList => cards.map(({ id, label, from, release, parts }) => ({ id, label, from, model: release !== undefined, parts: parts.length }));
+/** The files the page reads, as the local server and the release serve them under /components/. */
+export const cardFiles = (cards: readonly ComponentCard[]): [string, string][] => cards.length ? [["index.json", JSON.stringify(cardList(cards))], ...cards.map((c) => [c.id + ".json", JSON.stringify(c)] as [string, string])] : [];

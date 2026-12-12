@@ -11,6 +11,7 @@ import type { LayoutShow, LiveApp } from "../shared/room-content.ts";
 import { LOCAL_HOSTS } from "../server/http-guards.ts";
 import { runtimeParams } from "./bundle.ts";
 import { chooseEncoding, compress, compressAnswer } from "../server/compress.ts";
+import { cardFiles } from "../generator/component-cards.ts";
 import { demoFiles } from "./demo-files.ts";
 import { ROOT } from "./timeline.ts";
 import { STORE } from "../server/store-facts.ts";
@@ -34,7 +35,7 @@ export async function serveRoom({ port, dataDir, emptyLibrary = false, apps, lay
   const scripts = new Map(bundle.outputs.map(o => ["/" + basename(o.path), o]));
   const html = Bun.file(join(viewRoot, "room.html"));
   const staticFiles = new Map([
-    ["/room.css", join(viewRoot, "room.css")], ["/room-view.css", join(viewRoot, "room-view.css")],
+    ["/room.css", join(viewRoot, "room.css")], ["/room-view.css", join(viewRoot, "room-view.css")], ["/component.css", join(viewRoot, "component.css")],
     ["/llms.txt", join(viewRoot, "room-guide.txt")],
     ...readdirSync(join(viewRoot, "home")).filter(f => /\.(jpg|avif)$/.test(f)).map(f => ["/home/" + f, join(viewRoot, "home", f)] as [string, string]),
     ["/standards/workstation-screening.md", join(ROOT, "wiki", "85-standards", "workstation-screening.md")],
@@ -42,6 +43,7 @@ export async function serveRoom({ port, dataDir, emptyLibrary = false, apps, lay
     ...readdirSync(join(ROOT, "wiki", "85-standards", "checks")).filter(f => f.endsWith(".md")).map(f => ["/standards/checks/" + f, join(ROOT, "wiki", "85-standards", "checks", f)] as [string, string]),
     ...["basis_transcoder.wasm","basis_transcoder.js"].map(f => ["/libs/basis/" + f, join(ROOT, "node_modules", "three", "examples", "jsm", "libs", "basis", f)] as [string,string]),
   ]);
+  const cards = new Map(cardFiles("cards" in library ? library.cards : []).map(([name, text]) => ["/components/" + name, Buffer.from(text)]));
   const encoded = new Map<string, Uint8Array<ArrayBuffer> | null>();
   const mime: Record<string,string> = { ".glb": "model/gltf-binary", ".json": "application/json", ".ktx2": "image/ktx2", ".png": "image/png", ".jpg":"image/jpeg" };
   // reusePort false: Bun's default let a second server start on the same port on macOS, and the two then answered in turn
@@ -52,7 +54,7 @@ export async function serveRoom({ port, dataDir, emptyLibrary = false, apps, lay
       if (!LOCAL_HOSTS.test(request.headers.get("host") ?? "") || (request.headers.has("origin") && request.headers.get("origin") !== origin)) return new Response("Local access only", { status: 403 });
       if (pathname.startsWith("/api/") || pathname === "/mcp") return pathname.endsWith("/live") ? api.fetch(request) : compressAnswer(request, await api.fetch(request));
       if (!["GET","HEAD"].includes(request.method)) return new Response(null, { status: 405 });
-      if (pathname === "/" || /^\/(?:workspaces|projects)(?:\/[^/]+)?\/?$/.test(pathname)) {
+      if (pathname === "/" || pathname === "/components/" || /^\/(?:workspaces|projects)(?:\/[^/]+)?\/?$/.test(pathname)) {
         return new Response(html, { headers: { "Link": '</llms.txt>; rel="help", </api/commands>; rel="service-desc"', "Cache-Control": "no-cache", "Content-Security-Policy": LOCAL_FRAME_POLICY } });
       }
       if (pathname.startsWith("/wiki/")) {
@@ -84,7 +86,8 @@ export async function serveRoom({ port, dataDir, emptyLibrary = false, apps, lay
       const zipped = (p: Uint8Array<ArrayBuffer> | null): Record<string, string> => p ? { "Content-Encoding": encoding!, "Vary": "Accept-Encoding" } : { "Vary": "Accept-Encoding" };
       if (script) { const p = await packed(pathname, async () => new Uint8Array(await script.arrayBuffer())); return new Response(p ?? script, { headers: { "Content-Type":"text/javascript", "Cache-Control":"no-cache", ...zipped(p) } }); }
       if (path) { const p = await packed(pathname, async () => new Uint8Array(await Bun.file(path).arrayBuffer())); return new Response(p ?? Bun.file(path), { headers: { "Content-Type": Bun.file(path).type, "Last-Modified": new Date(Bun.file(path).lastModified).toUTCString(), ...zipped(p) } }); }   // a validator, as Caddy sends: the browser may keep the file (the KTX2 transcoder was fetched twice per load)
-      const bytes = library.files.get(pathname);
+      if (pathname === "/components") return Response.redirect(origin + "/components/", 301);
+      const bytes = library.files.get(pathname) ?? cards.get(pathname);
       if (bytes) { const p = await packed(pathname, async () => new Uint8Array(bytes)); return new Response(p ?? new Uint8Array(bytes), { headers: { "Content-Type": mime[extname(pathname)] ?? "application/octet-stream", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox", "Cache-Control": "public,max-age=31536000,immutable", ...zipped(p) } }); }
       return new Response("Not found", { status: 404 });
     },

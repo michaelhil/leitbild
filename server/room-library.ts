@@ -3,6 +3,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { build } from "../generator/build.ts";
+import { componentCards, type BuiltEdition } from "../generator/component-cards.ts";
 import { ROOT } from "../tools/timeline.ts";
 import { writeFolder } from "./durable.ts";
 import { body, read, release, type Release } from "../shared/components/src/index.ts";
@@ -30,6 +31,7 @@ export const editions = [
   { asset: "sit-stand-desk", version: "1" },
   { asset: "sit-stand-desk", version: "2" },
   { asset: "bookcase", version: "1" },
+  { asset: "reactor-coolant-pump", version: "1" },
 ] as const;
 
 /** Where an edition is built from: assets/<asset>/releases/<version>/params and /spec where those folders exist, else the
@@ -82,7 +84,7 @@ export function peopleFiles(asset: string, roles: Roles) {
  *  marked retained. */
 export async function loadRoomLibrary(buildDir: string) {
   const roles = assetRoles(), library = createRoomLibrary({ roles });
-  const archive = join(dirname(buildDir), "library-archive"), current = new Set<string>(), frozen: Release[] = [];
+  const archive = join(dirname(buildDir), "library-archive"), current = new Set<string>(), frozen: Release[] = [], made: BuiltEdition[] = [];
   mkdirSync(archive, { recursive: true });
   const keep = (id: string, digest: string, payload: Map<string, Buffer>) => {
     if (existsSync(join(archive, digest))) return;
@@ -108,6 +110,7 @@ export async function loadRoomLibrary(buildDir: string) {
     const payload = new Map([["model.glb", readFileSync(built.glbPath)], ["manifest.json", readFileSync(built.manifestPath)], ...peopleFiles(asset, roles)]);
     const { digest } = releaseInventory(payload), id = name + "#" + digest;
     frozen.push(editionRelease({ asset, version, lifted: join(buildDir, name, "lifted"), build: digest }));
+    made.push({ asset, release: id, lifted: join(buildDir, name, "lifted"), manifest: JSON.parse(payload.get("manifest.json")!.toString()) });
     library.install(id, payload);
     current.add(id);
     keep(id, digest, payload);
@@ -141,5 +144,5 @@ export async function loadRoomLibrary(buildDir: string) {
   };
   const store = openEditions(releasesFolder(archive), frozen);
   library.catalog.editions = store.editions;
-  return Object.assign(library, { shipped: frozen });
+  return Object.assign(library, { shipped: frozen, cards: componentCards(made) });
 }

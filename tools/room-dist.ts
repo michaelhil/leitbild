@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdir
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
+import { cardFiles } from "../generator/component-cards.ts";
 import { loadChecks } from "../server/assess.ts";
 import { assetRoles, loadRoomLibrary } from "../server/room-library.ts";
 import { releaseLibrary } from "../server/room-public-library.ts";
@@ -18,12 +19,17 @@ import { ROOT } from "./timeline.ts";
 export async function buildRoomRelease(out: string, revision?: string) {
   const view = join(ROOT, "viewer");
   const bundle = await Bun.build({
-    entrypoints: [join(view, "src", "room-app.ts")], target: "browser", format: "esm", splitting: true, minify: true,
-    naming: { entry: "room-entry.[ext]", chunk: "room-[hash].[ext]" }, plugins: [runtimeParams],
+    entrypoints: ["room-app.ts", "component-app.ts"].map(f => join(view, "src", f)), target: "browser", format: "esm", splitting: true, minify: true,
+    naming: { entry: "[name].[ext]", chunk: "room-[hash].[ext]" }, plugins: [runtimeParams],
   });
   if (!bundle.success) throw new Error(bundle.logs.map(String).join("\n"));
-  for (const file of bundle.outputs) writeFileSync(join(out, basename(file.path)), new Uint8Array(await file.arrayBuffer()));
-  for (const file of ["release-entry.js", "room.css", "room-view.css"]) copyFileSync(join(view, file), join(out, file));
+  // the scene page's entry is called room-entry.js; nothing else in the bundle may name it
+  const named = (path: string) => basename(path) === "room-app.js" ? "room-entry.js" : basename(path);
+  for (const file of bundle.outputs) {
+    const text = await file.text(); if (text.includes("room-app.js")) throw new Error(basename(file.path) + " imports the scene page's entry by its old name");
+    writeFileSync(join(out, named(file.path)), text);
+  }
+  for (const file of ["release-entry.js", "room.css", "room-view.css", "component.css"]) copyFileSync(join(view, file), join(out, file));
   // The homepage's own small script and its story pictures.
   const home = await Bun.build({ entrypoints: [join(view, "src", "home.ts")], target: "browser", format: "esm", minify: true, naming: { entry: "home.[ext]" } });
   if (!home.success) throw new Error(home.logs.map(String).join("\n"));
@@ -32,7 +38,7 @@ export async function buildRoomRelease(out: string, revision?: string) {
   for (const file of readdirSync(join(view, "home"))) if (/\.(jpg|avif)$/.test(file)) copyFileSync(join(view, "home", file), join(out, "home", file));
   // A tag from the bytes of every page script and stylesheet: a new release gets new addresses, so browsers
   // that cached the previous scripts (they are not marked no-cache) load the new ones.
-  const tagged = ["release-entry.js", "room-entry.js", "home.js", "room.css", "room-view.css"].filter(f => existsSync(join(out, f)));
+  const tagged = ["release-entry.js", "room-entry.js", "component-app.js", "home.js", "room.css", "room-view.css", "component.css"].filter(f => existsSync(join(out, f)));
   const tag = createHash("sha256").update(tagged.map(f => readFileSync(join(out, f))).reduce((a, b) => Buffer.concat([a, b]), Buffer.alloc(0))).digest("hex").slice(0, 12);
   const page = readFileSync(join(view, "room.html"), "utf8");
   if (!page.includes('src="/room-entry.js"')) throw new Error("viewer/room.html does not load /room-entry.js");
@@ -42,7 +48,7 @@ export async function buildRoomRelease(out: string, revision?: string) {
   // The scripts a scene page runs at once (the room app and what it imports statically) are asked for with the page,
   // not one import level after another; a page that is not a scene page ignores them (they are cached for later).
   // ... and the 3D view's chunk, which a scene page opens at once (found by the canvas label it sets)
-  const orbit = bundle.outputs.map(o => basename(o.path)).find(f => f !== "room-entry.js" && readFileSync(join(out, f), "utf8").includes("Orbiting 3D room layout"));
+  const orbit = bundle.outputs.map(o => named(o.path)).find(f => f !== "room-entry.js" && readFileSync(join(out, f), "utf8").includes("Orbiting 3D room layout"));
   const preload = [...new Set([...staticChunks(out, "room-entry.js"), ...(orbit ? staticChunks(out, orbit) : [])])].map(f => "/" + f + (f === "room-entry.js" ? "?v=" + tag : "")).join(" ");
   if (!page.includes("\n  <script>/* A scene page")) throw new Error("viewer/room.html lacks the scene page's early script");
   writeFileSync(join(out, "index.html"), page.replace("<head>", "<head>\n" + frameSrcMeta() + (revision ? '\n<meta name="synergon-release" content="' + revision.replace(/[^\w. -]/g, "") + '">' : "")).replace("\n  <script>/* A scene page", '\n  <script data-preload="' + preload + '">/* A scene page')
@@ -63,7 +69,11 @@ export async function buildRoomRelease(out: string, revision?: string) {
     // the library keeps earlier builds in <dirname(buildDir)>/library-archive: inside this release's own temporary folder,
     // so a release ships only its own editions (scenes pinned to earlier ones resolve from the server's own archive);
     // with tmp itself as buildDir that archive was the system temp folder, shared by every checkout on the machine
-    const { catalog, files, onDisk, shipped } = await loadRoomLibrary(join(tmp, "build"));
+    const { catalog, files, onDisk, shipped, cards } = await loadRoomLibrary(join(tmp, "build"));
+    // the component page: the same page at an address of its own (the proxy serves a folder's index.html), and its cards
+    mkdirSync(join(out, "components"), { recursive: true });
+    copyFileSync(join(out, "index.html"), join(out, "components", "index.html"));
+    for (const [name, text] of cardFiles(cards)) writeFileSync(join(out, "components", name), text);
     const pins = catalog.releases.map(({ id, digest }) => ({ id, digest }));
     if (!catalog.releases.some(r => r.kind === "station")) throw new Error("No built-in station edition for the public release");
     for (const { id } of pins) if (!catalog.transfer?.describe(id).redistributable)

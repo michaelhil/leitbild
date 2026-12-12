@@ -1,0 +1,117 @@
+# The motor. Heights are in the part's own frame (spec/rig.toml): for the stator, the air coolers, the terminal box and the oil lift pump
+# above the motor's foot; for every other part above its own lower end. The interfaces themselves are in stack.toml.
+# "The drawing": as in stack.toml, a published section read to about 5 % and multiplied by 0.90. "Own": engineering judgement; no public
+# source gives the figure for a pump of this size. A list's evidence says what its numbers are, in order.
+[motor]
+facets = { value = [72, 36, 28, 16, 8], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: flat faces round the large shells, the rotor's iron, the parts inside, small flanges, and pipes." }
+bolts = { value = [[0.032, 0.024], [0.021, 0.015], [0.014, 0.010]], unit = "m", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Hexagon heads, radius over the corners and height: about M36 for the foot and the flywheel, M24 for flanges, M16 for covers." }
+
+# ---- frame
+frame_radius = { value = 1.05, unit = "m", range = 0.05, class = "document", tier = "critical", evidence = "The drawing: stator frame 2.10 m wide; here over its ribs and rings." }
+shell = { value = [0.985, 0.025], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside radius and wall of the frame between its ribs." }
+foot = { value = [0.455, 0.965, 0.06], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "critical", evidence = "Bore, outer radius and thickness of the foot flange. The outside matches the ring of the motor stand; the bore lets the lower bearing's oil pot hang through." }
+foot_bolts = { value = [0.933, 24], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of the bolt circle, and how many bolts hold the motor on its stand." }
+skirt = { value = [0.90, 0.025, 0.59, 0.04], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside radius, wall and top of the narrower lower part, round the lower bearing; thickness of the plate above it, where the frame widens." }
+girth = { value = [2.66, 2.69], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lower and upper face of the stiffening ring just above the air coolers." }
+bays = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: ribs round the frame; an opening or a cover sits between each two." }
+rib = { value = 0.02, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of ribs and gussets." }
+window_half = { value = 10, unit = "deg", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width of an opening, seen from the axis." }
+skirt_window = { value = [0.14, 0.50], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lower and upper edge of the openings round the lower bearing. Cooling air enters here." }
+skirt_covered = { value = [1, 4, 7, 10], unit = "count", class = "invented", tier = "cosmetic", evidence = "Which of the lower openings are closed by a bolted inspection cover, counted from the discharge side." }
+frame_window = { value = [2.78, 3.08], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lower and upper edge of the upper air openings." }
+frame_closed = { value = [0, 3, 6, 9], unit = "count", class = "invented", tier = "cosmetic", evidence = "Bays of the upper part without an opening, counted from the discharge side." }
+louvre = { value = [0.16, 0.075, 0.003], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Drip-proof openings: spacing, depth and half the thickness of the slanted blades." }
+louvre_tilt = { value = 40, unit = "deg", range = 10, class = "invented", tier = "cosmetic", evidence = "Slant of the blades, so that dripping water stays out." }
+cover_plate = { value = [0.010, 0.035, 4], unit = "m", range = 0.005, class = "invented", tier = "cosmetic", evidence = "Inspection covers: thickness, overlap on the frame, and bolts in each." }
+long_ribs = { value = [45, 135, 165, 195, 225, 315], unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs that run the whole height beside the stator, clear of the coolers and the terminal box; the others end below those." }
+duct = { value = [0.575, 0.90, 0.04, 1.06], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half width, lower edge and wall of the frame's two air outlets, and the distance from the axis to the face the cooler bolts to. They end at the ring above." }
+neck = { value = [0.38, 1.80], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half width and upper edge of the outlet to the terminal box; lower edge, wall and face as for the air outlets." }
+bracket_bore = { value = 0.26, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: bore of the upper bracket, round the shaft. Inside the ring of openings it is thicker and carries the thrust bearing's oil pot." }
+upper_skirt = { value = [0.90, 0.02, 0.03], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside radius and wall of the ring that carries the flywheel cover, thickness of its top flange, which is as wide as the cover's. The flywheel passes through it." }
+upper_window = { value = [0.06, 0.39], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: openings round the thrust bearing, above the bracket; oil pipes pass through them." }
+gusset = { value = [0.30, 0.03], unit = "m", range = 0.05, class = "invented", tier = "cosmetic", evidence = "Gussets on the bracket: height, and height of their outer end." }
+lugs = { value = [0.065, 0.22, 0.034, 0.05], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the four lifting lugs: half width, height, radius of the hole, thickness. Not a lifting calculation." }
+lug_angles = { value = [45, 135, 225, 315], unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: four lugs, evenly round." }
+core = { value = [0.5025, 0.735], unit = "m", range = 0.04, class = "document", tier = "critical", evidence = "The drawing: stator iron 1.47 m outside. The bore leaves an air gap of 7.5 mm round the rotor's iron, own judgement." }
+core_rings = { value = [0.02, 2], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: thickness and number of the rings that hold the iron in the frame." }
+winding = { value = [[0, 0.545, 0.690], [0.19, 0.562, 0.708], [0.26, 0.600, 0.670]], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the coil ends beyond the iron, as distance from the iron, inner and outer radius." }
+coils = { value = [18, 0.012], unit = "m", range = 0.005, class = "invented", tier = "cosmetic", evidence = "How many coils are seen round the coil ends, and how deep the grooves between them are." }
+coil_slant = { value = 8, unit = "deg", range = 4, class = "invented", tier = "cosmetic", evidence = "How far a coil leans round the axis on its way out." }
+instrument_at = { value = 325, unit = "deg", class = "invented", tier = "cosmetic", evidence = "Where the junction box of the motor's instruments sits round the frame." }
+instrument_box = { value = [0.15, 0.13, 1.50, 1.98, 0.014, 0.055], unit = "m", range = 0.05, class = "invented", tier = "cosmetic", evidence = "That junction box: half width, depth, lower and upper edge, radius of its conduits, distance between them." }
+
+# ---- rotor
+rotor_shaft = { value = [[0.315, 0], [0.315, 0.090], [0.205, 0.090], [0.170, 0.130], [0.170, 0.670], [0.225, 0.670], [0.225, 0.430], [0.260, 0.430], [0.260, 0.730], [0.190, 0.730], [0.190, 1.240], [0.232, 1.260], [0.232, 2.830], [0.200, 2.850], [0.200, 4.290], [0.185, 4.290], [0.185, 4.610]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, as radius and height. The drawing gives the coupling flange, 0.63 m across, and the height of the bearings. The sleeve at 0.43 to 0.73 runs in the lower bearing; the flywheel rests on the step at 4.29." }
+rotor_core = { value = 0.495, unit = "m", range = 0.03, class = "document", tier = "critical", evidence = "The drawing: rotor iron 0.99 m across." }
+rotor_rings = { value = [0.375, 0.480, 0.065], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the copper rings that join the rotor's bars: inner and outer radius, height." }
+rotor_fan = { value = [0.385, 0.47, 0.012, 0.10, 4], unit = "m", range = 0.05, class = "invented", tier = "cosmetic", evidence = "Fan blades on both of those rings: inner and outer radius, thickness, height, number." }
+coupling_bolts = { value = [0.262, 12], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: circle and number of the bolts to the spool piece." }
+
+# ---- lower guide bearing
+low_pot = { value = [0.185, 0.44, 0.015, 0.535, 0.42], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: oil pot: bore, outside radius, wall, height, and height of the inner pipe that keeps the oil in. The drawing gives the height of the whole bearing." }
+low_flange = { value = [0.555, 0.17, 0.205], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outer radius, lower and upper face of the flange that rests on the motor's foot." }
+low_lid = { value = [0.268, 0.56], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bore and top of the pot's lid." }
+low_pads = { value = [0.2635, 0.305, 0.26, 0.46, 8], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: inner and outer radius, lower and upper edge of the guide pads, and how many. Tilting pads in an oil pot are published for such motors." }
+low_holder = { value = [0.345, 0.22], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ring behind the pads, which hangs from the pot's lid: outside radius and lower edge." }
+low_coil = { value = [0.392, 0.014, 0.09, 0.07, 2], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The cooler is built into this pot, as published. Own: radius of the coil and of its tube, height of the first turn, pitch, turns." }
+
+# ---- upper guide and thrust bearing
+pot = { value = [0.225, 0.70, 0.018, 0.38, 0.24, 0.73], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: oil pot: bore, outside radius, wall, height to the lid, height of the inner pipe, outside radius of its flange. The drawing gives the height of the whole bearing." }
+pot_lid = { value = [0.318, 0.41], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bore and top of the lid. The holder of the upper thrust pads is one piece with it." }
+collar = { value = [[0.26, 0.17], [0.47, 0.17], [0.47, 0.27], [0.30, 0.27], [0.30, 0.40], [0.20, 0.40], [0.20, 0.28], [0.26, 0.28]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, as radius and height: the thrust collar, seated on the shaft above the pot's inner pipe." }
+thrust_pads = { value = [0.30, 0.455, 0.125, 0.17, 0.27, 0.31, 8], unit = "m", range = 0.03, class = "assumed", basis = "convention", tier = "layout", evidence = "Eight pads below and eight above one collar are published for such a motor. Own: inner and outer radius, lower and upper face of the lower and of the upper pads." }
+pad_half = { value = [19, 17], unit = "deg", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half the angle of a thrust pad and of a guide pad." }
+guide_pads = { value = [0.4735, 0.51, 0.18, 0.26, 0.555], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the upper guide pads run on the rim of the collar: inner and outer radius, lower and upper edge, outside radius of the ring behind them." }
+
+# ---- anti-reverse device
+ratchet = { value = [0.46, 0.665, 0.62, 0.045, 0.05, 0.10], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: ratchet plate: bore, radius of the teeth's tips and roots, top of the ring it is sprung on, lower and upper face. Pawls, ratchet plate and shock absorbers are published." }
+teeth = { value = 20, unit = "count", range = 12, class = "invented", tier = "cosmetic", evidence = "Teeth round the ratchet plate." }
+pawl_count = { value = 5, unit = "count", range = 2, class = "invented", tier = "cosmetic", evidence = "Pawls under the flywheel." }
+pawl = { value = [[-0.095, 0.022], [-0.060, -0.030], [0.070, -0.030], [0.150, -0.083], [0.158, -0.075], [0.100, 0.018], [-0.050, 0.050]], unit = "m", range = 0.03, class = "invented", tier = "cosmetic", evidence = "Outline of a pawl from its pin, along the rim and outward: the nose rests in a tooth, the heavy tail swings out with speed and lifts it." }
+pawl_pin = { value = [0.735, 0.020, 0.034], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Distance of the pin from the axis, its radius, radius of its nut." }
+
+# ---- flywheel and its cover
+flywheel_radius = { value = 0.835, unit = "m", range = 0.04, class = "document", tier = "critical", evidence = "The drawing: flywheel 1.67 m across." }
+flywheel = { value = [0.185, 0.012, 0.005], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: bore, on the shaft; broken edges; depth of the joint seen between its two plates. Two plates bolted together are published." }
+flywheel_bolts = { value = [0.60, 8], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: circle and number of the bolts through both plates." }
+flywheel_nut = { value = [0.255, 0.055], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ring nut that holds the flywheel on the shaft: outside radius and height." }
+cover = { value = [0.93, 0.90, 0.010, 0.025], unit = "m", range = 0.03, class = "document", tier = "critical", evidence = "The drawing: cover 1.86 m across, here over its flange. Own: outside radius and wall of the drum, thickness of the flange." }
+cover_dome = { value = [[0.900, 0.480], [0.894, 0.512], [0.878, 0.536], [0.850, 0.553], [0.640, 0.600], [0.340, 0.637], [0, 0.650]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, as radius and height: the slightly domed top. Its highest point is the top of the whole pump." }
+cover_vents = { value = [[0.175, 0.265]], unit = "m", range = 0.05, class = "invented", tier = "cosmetic", evidence = "Lower and upper edge of the row of air slots." }
+cover_vent_columns = { value = 12, unit = "count", class = "invented", tier = "cosmetic", evidence = "Slots in each row." }
+cover_vent_half = { value = 10, unit = "deg", class = "invented", tier = "cosmetic", evidence = "Half the width of a slot, seen from the axis." }
+cover_eyes = { value = [0.80, 0.028, 0.075, 0.015, 0.016, 3], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lifting eyes of the cover: distance from the axis, half width, height, radius of the hole, thickness, number." }
+
+# ---- air coolers
+cooler = { value = [0.535, 0.94, 2.62, 0.012, 1.46, 0.02], unit = "m", range = 0.08, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The drawing shows a rectangular box across the motor at stator height. Own: half width, lower and upper edge, wall, distance from the axis to its face, thickness of its flanges." }
+cooler_fins = { value = [20, 0.014, 0.004, 0.012], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "The finned face, drawn as one ribbed plate: ribs, their depth, thickness behind them, and how far the face lies behind the front frame." }
+cooler_bars = { value = [3, 0.03, 0.010], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Bars across the finned face: number, height, thickness." }
+cooler_tubes = { value = [0.020, 2, 4, 0.080], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Water tubes: radius, rows deep, rows high, distance between the rows deep. A real one has many more." }
+cooler_header = { value = [0.030, 0.135, 0.050, 0.020], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: water boxes at both ends: thickness of the tube plate, depth of the box, how far the plate stands out round it, wall." }
+cooler_stubs = { value = [0.060, 0.050, 0.100, 0.020, 0.11, 0.22], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: water connections: outer and inner radius, radius and thickness of the flange, length, distance from the ends of the water box." }
+bolt_pitch = { value = [0.56, 0.60, 0.45], unit = "m", range = 0.05, class = "invented", tier = "cosmetic", evidence = "Distance between the bolts of the cooler's flanges, of its water boxes and of the terminal box." }
+
+# ---- terminal box
+terminal_face = { value = 1.49, unit = "m", range = 0.07, class = "document", tier = "critical", evidence = "The drawing: shaft axis to the face of the terminal box." }
+terminal_box = { value = [0.42, 0.80, 1.86, 0.010, 0.015, 0.035], unit = "m", range = 0.08, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half width, lower and upper edge, wall, thickness of the cover, width of the flange round it." }
+glands = { value = [0.048, 0.030, 0.036, 0.055, 0.21, 0.16], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cable glands under the box, two for each phase: radius and height of the nut, radius and height of the cone, distance between phases and between the two." }
+bushings = { value = [[0.052, 0], [0.034, 0.030], [0.048, 0.060], [0.030, 0.120], [0, 0.120]], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Outline of the three insulators inside, radius and height." }
+busbar = { value = [0.05, 0.012, 0.42, 1.55], unit = "m", range = 0.05, class = "invented", tier = "cosmetic", evidence = "Copper bars inside the box: width, thickness, length, height of the insulators above the motor's foot." }
+
+# ---- oil cooler
+oil_cooler_radius = { value = 0.225, unit = "m", range = 0.02, class = "document", tier = "critical", evidence = "The drawing: oil cooler 0.45 m across." }
+oil_cooler = { value = [0.012, 0.278, 0.032, 0.036, 0.11, 0.27], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: wall, radius and thickness of the flanges, thickness of the tube plates, height of the dished end, height of the water box with it." }
+oil_cooler_dish = { value = [[0, 0], [0.50, 0.08], [0.82, 0.32], [0.96, 0.65], [1, 1]], unit = "ratio", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Shape of a dished end: radius and height as parts of the shell's radius and the end's height." }
+oil_tubes = { value = [0.026, 0.11, 1], unit = "m", range = 0.02, class = "invented", tier = "cosmetic", evidence = "Tubes inside: radius, distance between them, rings round the middle one. A real one has many more, and thinner." }
+oil_pipes = { value = [0.045, 0.037, 0.078, 0.040], unit = "m", range = 0.015, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two oil pipes to the upper bearing: outer and inner radius, radius and thickness of a flange pair." }
+oil_pipe_run = { value = [2.475, 0.45, 0.38, 2.33, 0.12], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of the straight upper pipe; for the lower one, height where it leaves the cooler, distance beside the axis, height where it enters the oil pot, radius of its bends." }
+oil_water = { value = [0.050, 0.042, 0.088, 0.020, 0.36], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: cooling-water connections at both ends: outer and inner radius, radius and thickness of the flange, reach from the cooler's axis." }
+saddle = { value = [0.95, 2.05, 0.14, 0.15, 0.016], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: heights of the two brackets to the frame, their height, half width, thickness of their plates." }
+
+# ---- oil lift pump
+lift_at = { value = 210, unit = "deg", range = 10, class = "invented", tier = "layout", evidence = "Where the set sits round the frame: beside the oil cooler, whose oil it pumps." }
+lift_shelf = { value = [1.017, 1.40, 0.30, 1.00, 0.02, 0.28, 0.265], unit = "m", range = 0.05, class = "invented", tier = "layout", evidence = "Its bracket: inner and outer edge from the axis, half width, height of its top, thickness, depth of the gussets, their distance from the middle." }
+lift_motor = { value = [1.20, 0.115, 0.26, 0.145, 0.016], unit = "m", range = 0.03, class = "assumed", basis = "standard_default", tier = "layout", evidence = "A 7.5 kW motor is published; its usual frame size: distance from the axis, radius over the fins, length of the finned body, height of the shaft, depth of the fins." }
+lift_pump = { value = [0.15, 0.075, 0.045, 0.06], unit = "m", range = 0.03, class = "invented", tier = "cosmetic", evidence = "Pump: length, and radius of its round body; radius and length of the coupling to the motor." }
+lift_pipes = { value = [[0.011, 0.055], [0.016, 0.105]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two thin pipes to the upper bearing: radius, distance beside the middle of the set." }
+lift_run = { value = [1.10, 3.52, 0.06], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: distance of the pipes from the axis on their way up, height where they turn in, radius of the bends." }

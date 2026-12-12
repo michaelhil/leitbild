@@ -173,6 +173,7 @@
 .rm-directory-row span { flex: 1; }
 .rm-directory-row .rm-icon:last-child { width: 15px; }
 .rm-link { margin-left: 12px; color: var(--rm-accent); }
+.rm-about { display: block; padding: 10px 0; color: var(--rm-accent); font-size: 13px; text-underline-offset: 2px; }
 .room-app .dlg { width: min(360px, calc(100vw - 28px)); padding: 24px; border: 1px solid #c8d1c3; border-radius: 9px; background: var(--rm-paper); color: var(--rm-ink); box-shadow: 0 8px 40px #20332c33; }
 .room-app .dlg::backdrop { background: #1a322747; }
 .room-app .dlg h2 { margin-bottom: 18px; font-size: 20px; }

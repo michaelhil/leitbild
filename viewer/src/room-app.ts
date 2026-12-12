@@ -36,7 +36,7 @@ interface Clearance extends Span { opening: Span; door?: string; name?: string; 
 /** A scene of the live stream: the scene of parts, as stored (the page derives its view). `undoable`: whether something can be undone. */
 type Snapshot = SceneDoc & { undoable?: boolean };
 /** A release's kind in words (the library, the object list). */
-const kindLabel = (r: RoomRelease) => r.kind === 'station' ? 'Operator station' : r.kind === 'desk' ? (hasRole(r, 'operator') ? 'Operator desk' : 'Desk') : r.kind === 'equipment' ? 'Cabling equipment' : r.kind === 'furniture' ? 'Furniture' : 'Display';
+const kindLabel = (r: RoomRelease) => r.kind === 'station' ? 'Operator station' : r.kind === 'desk' ? (hasRole(r, 'operator') ? 'Operator desk' : 'Desk') : r.kind === 'equipment' ? (r.layer === CABLING ? 'Cabling equipment' : 'Equipment') : r.kind === 'furniture' ? 'Furniture' : 'Display';
 /** What a release is called where people read it: a station by its kind's words ("Operator station"), as its own label is
  *  the modeller's name of the thing it was built from; any other release by its label ("Wall display"). */
 const displayName = (r: RoomRelease) => r.kind === 'station' ? kindLabel(r) : r.label;
@@ -842,6 +842,8 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
     if (info) { btn.title = info; }
     if (active) btn.append(h('i', 'rm-selected-dot')); return btn;
   }
+  /** The asset's page in the component library, in a tab of its own: the scene stays open. */
+  const aboutLink = (label: string, r: RoomRelease) => { const a = link(label, '/components/#' + encodeURIComponent(r.asset), 'rm-about'); a.target = '_blank'; a.rel = 'noopener'; return a; };
   const freeSpot = () => freeSpotIn(scene, byRelease);
   function libraryPanel() {
     const panel = h('div', 'rm-section');
@@ -893,7 +895,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
       }
       submit.disabled = false;
     });
-    panel.append(picker, form); return panel;
+    panel.append(picker, ...(asset ? [aboutLink('See it on its own', asset)] : []), form); return panel;
   }
   function roomProperties() {
     const { room } = scene;
@@ -1122,7 +1124,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
       void write('parts.swap', { part: item.id, release: versions.value }, shownAt).then(ok => { if (!ok) { versions.value = item.release; swap.disabled = true; } });
     }); swap.disabled = true; versions.onchange = () => { swap.disabled = versions.value === item.release; };
     const remove = action('Remove object', () => void write('parts.remove', { part: item.id }, shownAt), 'remove', 'rm-danger');
-    controls.append(details(prefix + 'release', 'Asset release', [field('Installed release', versions), h('div', 'rm-object-actions', swap, remove)], 'v' + release.version));
+    controls.append(details(prefix + 'release', 'Asset release', [field('Installed release', versions), h('div', 'rm-object-actions', swap, remove)], 'v' + release.version), aboutLink('About this object', release));
     if (isolated) {
       controls.append(details(prefix+'placement','Room placement',[...what, placement]));
       return [section('Asset controls',controls)];

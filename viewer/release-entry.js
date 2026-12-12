@@ -36,4 +36,11 @@ if (/^\/(?:workspaces|projects)(?:\/|$)/.test(location.pathname)) {
   const { startRoomApp } = await import('/room-entry.js' + v);
   await startRoomApp();
 }
+if (location.pathname === '/components/') {
+  for (const href of ['/room.css', '/component.css']) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet'; link.href = href + v; document.head.append(link);
+  }
+  await (await import('/component-app.js' + v)).startComponentApp();
+}
 if (location.pathname === '/') await import('/home.js' + v);

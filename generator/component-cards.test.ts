@@ -1,0 +1,75 @@
+// The component page's cards (generator/component-cards.ts), made from the library as it is built here, and the 3-D models held
+// against the facts the library states. No component is named: what holds, holds for all of them.
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { loadRoomLibrary } from "../server/room-library.ts";
+import type { ComponentCard } from "../shared/component-card.ts";
+import { cardFiles, cardList } from "./component-cards.ts";
+
+const tmp = mkdtempSync(join(tmpdir(), "synergon-cards-")); let cards: ComponentCard[], library: Awaited<ReturnType<typeof loadRoomLibrary>>;
+beforeAll(async () => { library = await loadRoomLibrary(join(tmp, "build")); cards = library.cards; }, 120_000);
+afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+
+const every = () => cards.flatMap((c) => [...c.facts.map((f) => [c.id, f] as const), ...c.parts.flatMap((p) => p.facts.map((f) => [c.id + "/" + p.id, f] as const))]);
+
+test("every asset has one card, each id is there once, and the list and the files are the cards", () => {
+  expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
+  for (const r of library.catalog.releases.filter((x) => !x.retained)) expect(cards.map((c) => c.id)).toContain(r.asset);
+  expect(cardList(cards).map((x) => x.id)).toEqual(cards.map((c) => c.id));
+  expect(cardFiles(cards).map(([name]) => name)).toEqual(["index.json", ...cards.map((c) => c.id + ".json")]);
+});
+
+test("no card shows a value that cannot be used, and every value says how it is known", () => {
+  expect(every().filter(([, f]) => f.fault).map(([at, f]) => `${at} ${f.name}: ${f.fault}`)).toEqual([]);
+  expect(every().filter(([, f]) => f.value !== undefined && !f.known).map(([at, f]) => `${at} ${f.name}`)).toEqual([]);
+});
+
+test("a shared component's values all have a written label", () => {
+  const shared = new Set(cards.filter((c) => c.from === "Shared").map((c) => c.id));
+  const bare = cards.filter((c) => shared.has(c.id)).flatMap((c) => c.facts.filter((f) => f.coded && f.file && !f.file.startsWith("assets/") && !f.file.includes("/lifted/")).map((f) => `${c.id} ${f.name}`));
+  expect(bare).toEqual([]);
+});
+
+test("a card's model is in the catalogue, and its parts are nodes of it", () => {
+  for (const c of cards) {
+    if (!c.release) { expect(c.parts.filter((p) => p.node)).toEqual([]); continue; }
+    const manifest = JSON.parse(library.files.get(library.catalog.releases.find((r) => r.id === c.release)!.manifestUrl)!.toString()), nodes = new Set([...manifest.components, ...manifest.surfaces].map((x: { id: string }) => x.id));
+    for (const p of c.parts) { if (p.node) expect(nodes).toContain(p.node); if (p.parent) expect(c.parts.map((q) => q.id)).toContain(p.parent); }
+    if (c.root) expect(nodes).toContain(c.root);
+    // a component of the library that is drawn at all is drawn whole: a named part without a shape is a gap in the model
+    if (c.from === "Shared") expect(c.parts.filter((p) => !p.node).map((p) => `${c.id}/${p.id}`)).toEqual([]);
+  }
+});
+
+test("a component without a model of its own is shown in one that has it as a part", () => {
+  const borrowed = cards.filter((c) => c.root); expect(borrowed.length).toBeGreaterThan(0);
+  for (const c of borrowed) expect(c.within!.some((w) => cards.find((x) => x.id === w.id)!.release === c.release)).toBe(true);
+});
+
+/** Cubic metres inside the closed surfaces of each node's own mesh, by node name (the plain GLB generator/glb.ts writes). */
+function volumes(glb: Uint8Array): Map<string, number> {
+  const dv = new DataView(glb.buffer, glb.byteOffset, glb.byteLength), json = dv.getUint32(12, true), g = JSON.parse(new TextDecoder().decode(glb.subarray(20, 20 + json)));
+  const start = (a: { bufferView: number; byteOffset?: number }) => 28 + json + (g.bufferViews[a.bufferView].byteOffset ?? 0) + (a.byteOffset ?? 0);
+  return new Map(g.nodes.filter((n: { mesh?: number }) => n.mesh !== undefined).map((n: { name: string; mesh: number }) => {
+    let v = 0;
+    for (const { attributes, indices } of g.meshes[n.mesh].primitives) {
+      const p = g.accessors[attributes.POSITION], ix = g.accessors[indices], po = start(p), step = g.bufferViews[p.bufferView].byteStride ?? 12, io = start(ix), wide = ix.componentType === 5125;
+      const at = (i: number) => { const k = po + step * (wide ? dv.getUint32(io + i * 4, true) : dv.getUint16(io + i * 2, true)); return [0, 4, 8].map((d) => dv.getFloat32(k + d, true)) as [number, number, number]; };
+      for (let i = 0; i < ix.count; i += 3) { const [a, b, c] = [at(i), at(i + 1), at(i + 2)]; v += (a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6; }
+    }
+    return [n.name, v] as const;
+  }));
+}
+
+test("a metal part that states its mass is drawn with about as much metal", () => {
+  const models = new Map<string, Map<string, number>>(), off: string[] = []; let checked = 0;
+  for (const c of cards.filter((x) => x.release && !x.root)) for (const p of c.parts) {
+    const mass = p.facts.find((f) => f.name === "mass"); if (typeof mass?.value !== "number" || mass.range === undefined || !p.node || c.parts.some((q) => q.parent === p.id)) continue;
+    let of = models.get(c.release!); if (!of) models.set(c.release!, of = volumes(new Uint8Array(library.files.get(library.catalog.releases.find((r) => r.id === c.release)!.modelUrl)!)));
+    const kg = (of.get(p.node) ?? 0) * 7850 * (mass.unit === "t" ? .001 : 1); checked++;
+    if (Math.abs(kg - mass.value) > mass.range) off.push(`${c.id}/${p.id}: drawn ${kg.toFixed(0)}, stated ${mass.value} ± ${mass.range}`);
+  }
+  expect(checked).toBeGreaterThan(10); expect(off).toEqual([]);
+});

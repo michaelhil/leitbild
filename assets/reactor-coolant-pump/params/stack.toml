@@ -1,0 +1,26 @@
+# The stack: where one part ends and the next begins. Every other size belongs to the part that has it (pump.toml, motor.toml).
+# Heights in metres above the lower end of the suction nozzle. "The drawing": a published longitudinal section of a 50 Hz pump
+# for a 1,650 MWe plant (safety report, sub-chapter 5.4), read to about 5 % and multiplied by 0.90, the cube root of the ratio of the flows.
+[stack]
+floor = { value = -1.7, unit = "m", range = 0.5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: room for the elbow that brings the water up into the suction nozzle. Columns differ from plant to plant." }
+impeller = { value = [0.88, 1.41], unit = "m", range = 0.05, class = "document", tier = "critical", evidence = "The drawing: suction edge of the impeller to the top of its hub." }
+discharge = { value = [1.51, 1.07], unit = "m", range = 0.05, class = "document", tier = "critical", evidence = "The drawing: shaft axis to the face of the discharge nozzle, and the height of its centreline." }
+barrier = { value = [1.45, 1.93], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "The drawing: thermal barrier with its coils." }
+bearing = { value = [1.95, 2.05], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: between the thermal barrier and the first seal, in the injected water, as published." }
+casing_top = { value = 1.89, unit = "m", range = 0.05, class = "document", tier = "critical", evidence = "The drawing: top face of the casing." }
+flange_top = { value = 2.07, unit = "m", range = 0.05, class = "document", tier = "critical", evidence = "The drawing: top face of the main flange; the seal package and the motor stand rest on it." }
+studs = { value = [1.68, 2.73], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "The drawing: lower and upper end of the main studs." }
+stand_foot = { value = 2.35, unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "The drawing: top of the motor stand's foot, where the main nuts sit." }
+shaft = { value = [0.94, 3.13], unit = "m", range = 0.05, class = "document", tier = "critical", evidence = "The drawing: pump shaft from inside the impeller hub to just under the face of its half of the coupling." }
+cartridge = { value = [2.42, 2.75], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "critical", evidence = "The drawing gives the top of the seal housings, 2.75. Where the first seal ends and the cartridge with the second and third begins is own: each must be short enough to clear the shaft end on its way out." }
+coupling_half = { value = [2.83, 3.15], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The drawing gives its upper face, 3.15; the length of its sleeve is own." }
+spool = { value = [3.15, 3.63], unit = "m", range = 0.04, class = "document", tier = "critical", evidence = "The drawing: lower and upper face of the spool piece." }
+motor_foot = { value = 3.96, unit = "m", range = 0.05, class = "document", tier = "critical", evidence = "The drawing: the motor stands on the motor stand here." }
+lower_bearing = { value = [3.85, 4.41], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "The drawing: lower guide bearing with its oil pot; it hangs a little way down into the stand." }
+stator_core = { value = [5.02, 6.33], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "The drawing: the stator's iron." }
+bracket = { value = [7.2, 7.27], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "The drawing: the upper bracket that carries the thrust bearing." }
+thrust_bearing = { value = [7.3, 7.71], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "The drawing: upper guide and thrust bearing with its oil pot." }
+flywheel = { value = [7.92, 8.16], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "critical", evidence = "Underside from the drawing; 0.24 m thick so that the disc gives 1,400 kg m2 of the rotor's inertia." }
+cover = { value = [7.75, 8.4], unit = "m", range = 0.05, class = "document", tier = "critical", evidence = "The drawing: top of the flywheel cover, 8.41; 8.5 m in a 1984 book for a pump of this plant size." }
+oil_cooler = { value = [5.06, 7.96], unit = "m", range = 0.08, class = "document", tier = "layout", evidence = "The drawing: the upright oil cooler beside the motor." }
+oil_cooler_axis = { value = 1.49, unit = "m", range = 0.07, class = "document", tier = "layout", evidence = "The drawing: shaft axis to the axis of the oil cooler." }
