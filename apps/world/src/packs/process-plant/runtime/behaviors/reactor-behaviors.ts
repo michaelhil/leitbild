@@ -303,7 +303,7 @@ export const reactorBehaviorDefinitions: ReadonlyArray<ComponentBehaviorDefiniti
     reads: ['totalThermalPowerMw', 'reactor coolant pump demandMw'],
     writes: ['pumpHeatMw', 'heatToCoolantMw'],
     update: ({ system, component, context }): void => {
-      // The reactor coolant pumps' shaft power, about 4.5 MW a pump, ends up
+      // The reactor coolant pumps' shaft power, about 4.4 MW a pump, ends up
       // in the coolant as heat, on top of the core's own thermal power.
       let pumpHeat = 0
       for (const pump of primaryLoopPumps(system.graph)) pumpHeat += Math.max(0, context.readNumber(componentVariablePath(pump, 'demandMw')))

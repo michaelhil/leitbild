@@ -161,8 +161,8 @@ describe('plant observation read (P3)', () => {
   test('D1: an operated item reads its state in words, and the command it does not follow', () => {
     const read = (from: ReadonlyArray<Observation>, of: string) => from.find(observation => path(observation) === of)!
     expect(['rcpA.state', 'offsiteBreakerA.state', 'mainSteamIsolationValveA.state'].map(of => [read(facts.atPower, of).value, read(facts.atPower, of).why])).toEqual([['on', undefined], ['on', undefined], ['on', undefined]])
-    // Offsite power lost, the reactor coolant pump stops though its command still runs it, and the offsite breaker opens.
-    expect([read(facts.tripped, 'rcpA.state'), read(facts.tripped, 'offsiteBreakerA.state')].map(observation => [observation.value, observation.why ?? null])).toEqual([['off', 'CMD RUN'], ['off', null]])
+    // Offsite power lost, the reactor coolant pump's breaker opens on its dead bus, so it stops and nothing commands it on, and the offsite breaker opens.
+    expect([read(facts.tripped, 'rcpA.state'), read(facts.tripped, 'offsiteBreakerA.state')].map(observation => [observation.value, observation.why ?? null])).toEqual([['off', null], ['off', null]])
     expect(facts.stuck).toMatchObject({ value: 'on', quality: 'good', priority: 'none', why: 'CMD SHUT' })
   })
 

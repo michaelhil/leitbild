@@ -1095,11 +1095,15 @@
       "parameters": {
         "nominalFlowKgPerS": 4250,
         "nominalHeadPa": 650000,
+        "nominalSpeedRpm": 1485,
+        "hydraulicEfficiencyFraction": 0.84,
+        "fluidDensityKgPerM3": 750,
         "primaryLoopId": "A",
-        "loopInertiaTimeConstantS": 7,
-        "coastdownTimeConstantS": 9,
+        "loopInertiaTimeConstantS": 0.3,
+        "coastdownTimeConstantS": 12.1,
+        "runUpTimeS": 20,
         "loopResistanceCoefficient": 0,
-        "shutoffHeadPa": 1040000,
+        "shutoffHeadPa": 1125000,
         "naturalCirculationHeightM": 7.5
       },
       "variables": [
@@ -1153,11 +1157,15 @@
       "parameters": {
         "nominalFlowKgPerS": 4250,
         "nominalHeadPa": 650000,
+        "nominalSpeedRpm": 1485,
+        "hydraulicEfficiencyFraction": 0.84,
+        "fluidDensityKgPerM3": 750,
         "primaryLoopId": "B",
-        "loopInertiaTimeConstantS": 7,
-        "coastdownTimeConstantS": 9,
+        "loopInertiaTimeConstantS": 0.3,
+        "coastdownTimeConstantS": 12.1,
+        "runUpTimeS": 20,
         "loopResistanceCoefficient": 0,
-        "shutoffHeadPa": 1040000,
+        "shutoffHeadPa": 1125000,
         "naturalCirculationHeightM": 7.5
       },
       "variables": [
@@ -1211,11 +1219,15 @@
       "parameters": {
         "nominalFlowKgPerS": 4250,
         "nominalHeadPa": 650000,
+        "nominalSpeedRpm": 1485,
+        "hydraulicEfficiencyFraction": 0.84,
+        "fluidDensityKgPerM3": 750,
         "primaryLoopId": "C",
-        "loopInertiaTimeConstantS": 7,
-        "coastdownTimeConstantS": 9,
+        "loopInertiaTimeConstantS": 0.3,
+        "coastdownTimeConstantS": 12.1,
+        "runUpTimeS": 20,
         "loopResistanceCoefficient": 0,
-        "shutoffHeadPa": 1040000,
+        "shutoffHeadPa": 1125000,
         "naturalCirculationHeightM": 7.5
       },
       "variables": [
@@ -1269,11 +1281,15 @@
       "parameters": {
         "nominalFlowKgPerS": 4250,
         "nominalHeadPa": 650000,
+        "nominalSpeedRpm": 1485,
+        "hydraulicEfficiencyFraction": 0.84,
+        "fluidDensityKgPerM3": 750,
         "primaryLoopId": "D",
-        "loopInertiaTimeConstantS": 7,
-        "coastdownTimeConstantS": 9,
+        "loopInertiaTimeConstantS": 0.3,
+        "coastdownTimeConstantS": 12.1,
+        "runUpTimeS": 20,
         "loopResistanceCoefficient": 0,
-        "shutoffHeadPa": 1040000,
+        "shutoffHeadPa": 1125000,
         "naturalCirculationHeightM": 7.5
       },
       "variables": [
@@ -1327,11 +1343,15 @@
       "parameters": {
         "nominalFlowKgPerS": 4250,
         "nominalHeadPa": 650000,
+        "nominalSpeedRpm": 1485,
+        "hydraulicEfficiencyFraction": 0.84,
+        "fluidDensityKgPerM3": 750,
         "primaryLoopId": "E",
-        "loopInertiaTimeConstantS": 7,
-        "coastdownTimeConstantS": 9,
+        "loopInertiaTimeConstantS": 0.3,
+        "coastdownTimeConstantS": 12.1,
+        "runUpTimeS": 20,
         "loopResistanceCoefficient": 0,
-        "shutoffHeadPa": 1040000,
+        "shutoffHeadPa": 1125000,
         "naturalCirculationHeightM": 7.5
       },
       "variables": [
@@ -1385,11 +1405,15 @@
       "parameters": {
         "nominalFlowKgPerS": 4250,
         "nominalHeadPa": 650000,
+        "nominalSpeedRpm": 1485,
+        "hydraulicEfficiencyFraction": 0.84,
+        "fluidDensityKgPerM3": 750,
         "primaryLoopId": "F",
-        "loopInertiaTimeConstantS": 7,
-        "coastdownTimeConstantS": 9,
+        "loopInertiaTimeConstantS": 0.3,
+        "coastdownTimeConstantS": 12.1,
+        "runUpTimeS": 20,
         "loopResistanceCoefficient": 0,
-        "shutoffHeadPa": 1040000,
+        "shutoffHeadPa": 1125000,
         "naturalCirculationHeightM": 7.5
       },
       "variables": [

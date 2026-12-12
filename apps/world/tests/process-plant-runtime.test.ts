@@ -783,8 +783,10 @@ describe('process plant runtime', () => {
     runtime.tick(100)
 
     expect(runtime.readVariable(valueOf('rcpA.running'))).toBe(false)
-    expect(runtime.readVariable(valueOf('rcpA.flowKgPerS'))).toBe(0)
-    expect(Number(runtime.readVariable(valueOf('rcpA.loopFlowKgPerS')))).toBeGreaterThan(0)
+    expect(runtime.readVariable(valueOf('rcpA.runningState'))).toBe(false)
+    expect(runtime.readVariable(valueOf('rcpA.demandMw'))).toBe(0)
+    // Its flywheel still drives the loop's flow, which is what it reads.
+    expect(Number(runtime.readVariable(valueOf('rcpA.flowKgPerS')))).toBeGreaterThan(4_000)
   })
 
   test('evolves plant variables without coupling behavior to the caller tick size', () => {
@@ -1286,8 +1288,9 @@ describe('process plant runtime', () => {
     expect(Number(runtime.readVariable(valueOf('main-steam-header-to-turbine-bypass-valve.pressureMPa')))).toBeLessThan(8.27)
     for (const loop of ['A', 'B', 'C', 'D']) expect(Number(runtime.readVariable(valueOf(`mainSteamSafetyValve${loop}.effectivePositionFraction`))), loop).toBe(0)
 
-    // Isolated on P-4 with low Tavg, feedwater stops; the voids collapse and the level shrinks, never swells.
-    expect(maxLevel).toBeLessThan(initialLevel + 1)
+    // The feed outruns the falling steam flow for ten seconds; isolated on P-4 with low Tavg it stops, the voids
+    // collapse and the level shrinks.
+    expect(maxLevel).toBeLessThan(initialLevel + 2.5)
     expect(Number(runtime.readVariable(valueOf('sgA.levelPercent')))).toBeLessThan(initialLevel - 2)
   })
 

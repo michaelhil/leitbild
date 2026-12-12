@@ -170,7 +170,7 @@ export const referenceSetpoints = {
     },
     'low-rcp-flow-reactor-trip': {
       label: 'Reactor coolant pump low loop flow reactor trip', value: 3000, unit: 'kg/s', class: 'decided',
-      evidence: "This model's choice: about two thirds of a running pump's loop flow (some 4,580 kg/s at the four-loop operating point), below which the trip counts the pump lost; no file names a source for it.",
+      evidence: "This model's choice: 71 % of a running pump's loop flow (4,250 kg/s at the four-loop operating point), below which the trip counts the pump lost; no file names a source for it.",
       at: [{ owner: 'rules', id: 'reactor-low-rcp-flow-trip', key: 'condition.conditions.*.value' }],
     },
     'rcs-inventory-loss-reactor-trip': {

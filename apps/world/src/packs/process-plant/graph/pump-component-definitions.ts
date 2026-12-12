@@ -37,10 +37,11 @@ export const pumpComponentDefinitions: ReadonlyArray<ComponentDefinition> = [
        */
       coastdownTimeConstantS: z.number().finite().positive().optional(),
       /**
-       * For a pump its own turbine drives: the time from its start signal to
-       * its commanded speed, as its steam admission valve opens and the
-       * turbine accelerates the pump. Its speed rises evenly over it; any
-       * other pump is at its speed as it starts.
+       * The time from standstill to rated speed, for a pump that takes long to
+       * come up: one its own turbine drives, as its steam admission valve opens
+       * and the turbine accelerates it, or one whose motor must bring a
+       * flywheel up. Its speed rises evenly over it; any other pump is at its
+       * speed as it starts.
        */
       runUpTimeS: z.number().finite().positive().optional(),
       /**

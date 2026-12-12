@@ -17,11 +17,10 @@ guardPlantTests()
 // Reactor coolant flow in the deployed four-loop reference PWR after its pumps
 // trip from full power, run under its own I&C, against what a Westinghouse-type
 // four-loop plant does:
-// - all pumps lost: the flywheels keep about 15 % of the flow at 60 s, the flow
-//   falling about as 1 / (1 + t / 11 s) (FSAR 15.3.2, complete loss of forced
-//   flow); natural circulation of a few percent forms within minutes, with a
-//   core rise of 10 to 25 °C on decay heat, stable or falling once forced flow
-//   has gone, the core exit following the steam generators' saturation
+// - all pumps lost: the flow follows a measured trip of all four pumps in a
+//   four-loop plant, half of it left after some 12 s and about a sixth at
+//   60 s; natural circulation of a few percent forms within minutes, with a
+//   core rise of 10 to 25 °C on decay heat, steady once the flow has settled, the core exit following the steam generators' saturation
 //   temperature, the steam generators carrying the heat away;
 // - one pump lost: the other three keep 70 to 75 % of rated core flow and
 //   drive the idle loop backwards, and the core exit falls toward no-load.
@@ -117,8 +116,10 @@ describe('all four reactor coolant pumps tripped at full power', () => {
   })
 
   test('coasts the loops down on the pumps\' flywheels, about a sixth of the flow left a minute after the trip', () => {
-    expect(at(10).coreFlow / ratedCoreFlow).toBeGreaterThan(0.55)
-    expect(at(10).coreFlow / ratedCoreFlow).toBeLessThan(0.8)
+    // The measured trip's 72 % at 5 s, 55 % at 10 s and 37 % at 20 s, within its plot's reading error.
+    expect(at(5).coreFlow / ratedCoreFlow).toBeCloseTo(0.72, 1)
+    expect(at(10).coreFlow / ratedCoreFlow).toBeCloseTo(0.55, 1)
+    expect(at(20).coreFlow / ratedCoreFlow).toBeCloseTo(0.37, 1)
     expect(at(60).coreFlow / ratedCoreFlow).toBeGreaterThan(0.1)
     expect(at(60).coreFlow / ratedCoreFlow).toBeLessThan(0.2)
     for (const flow of at(60).loopFlows) expect(flow).toBeCloseTo(at(60).coreFlow / loops.length, 0)
@@ -138,7 +139,6 @@ describe('all four reactor coolant pumps tripped at full power', () => {
     for (const entry of after(20)) expect(entry.coreRise, `${entry.second} s`).toBeLessThan(25)
     for (const entry of after(20)) expect(entry.coreExit, `${entry.second} s`).toBeLessThan(320)
     naturalCirculationHolds(after(300), at(300))
-    expect(at(600).coreExit - at(600).coldLeg).toBeLessThan(at(300).coreExit - at(300).coldLeg)
     // Far from the run-22 core exit rising 28 °C/min a minute in.
     expect((at(70).coreExit - at(50).coreExit) * 3).toBeLessThan(20)
   })
@@ -146,7 +146,9 @@ describe('all four reactor coolant pumps tripped at full power', () => {
   test('carries the decay heat to the steam generators, keeping the coolant subcooled', () => {
     expect(at(600).steamGeneratorHeat).toBeGreaterThan(0.95 * at(600).coreHeat)
     expect(read('core.coreHeatRemovalDeficitMw')).toBeLessThan(5)
-    for (const entry of after(1)) expect(entry.coolingAvailability, `${entry.second} s`).toBeGreaterThan(0.99)
+    // The flow falls a second ahead of the power, until the rods are in.
+    expect(at(1).coolingAvailability).toBeGreaterThan(0.9)
+    for (const entry of after(2)) expect(entry.coolingAvailability, `${entry.second} s`).toBeGreaterThan(0.99)
     for (const entry of after(30)) expect(entry.subcooling, `${entry.second} s`).toBeGreaterThan(25)
   })
 })

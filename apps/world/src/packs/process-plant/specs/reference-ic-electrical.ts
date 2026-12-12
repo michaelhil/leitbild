@@ -75,6 +75,34 @@ const loadSequencerRules = (train: 'A' | 'B'): ReadonlyArray<ProcessPlantIcRule>
   ]
 }
 
+// A unit bus's motors, as the graph connects them: the reactor coolant pumps of
+// its loops, a main feedwater pump, a condensate pump and, on bus A, the
+// circulating water pump. No sequencer returns them, as one does the safety
+// buses' loads: once the bus has been dead for the loss-of-voltage relay's
+// second, its undervoltage relays open the motors' breakers, and each stays off
+// until somebody starts it. So none restarts by itself, against a grid still
+// being rebuilt and all at once, when offsite power returns; a shorter dip
+// trips none. The pressurizer's control heaters, no motor, take their power
+// back with the bus.
+const unitBusMotors: Readonly<Record<'A' | 'B', { readonly coolantPumps: ReadonlyArray<ProcessPlantReferenceLoop>; readonly others: ReadonlyArray<string> }>> = {
+  A: { coolantPumps: ['A', 'C', 'E'], others: ['mainFeedwaterPumpA', 'condensatePumpA', 'circulatingWaterPump'] },
+  B: { coolantPumps: ['B', 'D', 'F'], others: ['mainFeedwaterPumpB', 'condensatePumpB'] },
+}
+
+const unitBusLoadShed = (bus: 'A' | 'B', loops: ReadonlyArray<ProcessPlantReferenceLoop>): ProcessPlantIcRule => rule({
+  id: `unit-bus-${bus.toLowerCase()}-load-shed`,
+  label: `Unit bus ${bus} load shed on dead bus`,
+  ruleClass: 'normalControl',
+  condition: comparison({ tagId: `UNIT-BUS-${bus}-ENERGIZED` }, '==', false),
+  delayMs: 1_000,
+  latch: false,
+  resetWhenClear: true,
+  effects: [
+    ...unitBusMotors[bus].coolantPumps.filter(loop => loops.includes(loop)).map(loop => `rcp${loop}`),
+    ...unitBusMotors[bus].others,
+  ].map(id => write(`shed-${id}`, { path: `${id}.running` }, false)),
+})
+
 const electricalAlarm = annunciator({
   system: 'electrical',
   group: 'electrical-power',
@@ -308,6 +336,8 @@ export const electricalReferenceIcRules = (loops: ReadonlyArray<ProcessPlantRefe
     ],
   }),
   lossOfOffsitePowerAuxiliaryFeedwater(loops),
+  unitBusLoadShed('A', loops),
+  unitBusLoadShed('B', loops),
   // Two undervoltage relays watch the offsite supply, as at a reference
   // plant: the degraded-voltage relay at 90 % of nominal and the
   // loss-of-voltage relay at 70 %, the level below which a bus counts dead.

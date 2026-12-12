@@ -58,7 +58,8 @@ describe('current high-pressure heat-sink guidance', () => {
     expect(restoredLeaves).toBeGreaterThan(0)
     // Reconstruct the actual prior definition, including every predicate and
     // control rule, rather than excluding guidance from the evidence hash.
-    expect(processPlantAutomationDigest(priorAutomation)).toBe('5133700f61244983d58c8b2a41ee2157f055640ae1127b0365880d35ad7e8398')
+    // Since then the unit buses have their load shed rules.
+    expect(processPlantAutomationDigest({ ...priorAutomation, rules: priorAutomation.rules.filter(rule => !/^unit-bus-[ab]-load-shed$/.test(rule.id)) })).toBe('5133700f61244983d58c8b2a41ee2157f055640ae1127b0365880d35ad7e8398')
     expect(processPlantAutomationDigest(plant.automation)).not.toBe(processPlantAutomationDigest(priorAutomation))
     const prior = compileResolvedProcessPlant({ id: plant.id, modelRef: plant.modelRef, operatingPointRef: plant.operatingPointRef,
       automationRef: plant.automationRef, graph: plant.sourceGraph, automationForGraph: () => priorAutomation })

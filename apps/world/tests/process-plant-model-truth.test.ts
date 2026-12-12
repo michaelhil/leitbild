@@ -39,7 +39,7 @@ const started = (system = plant) => {
   const protection = createProcessPlantProtectionRunner({ system, protection: system.automation })
   const run = (durationMs: number, options: { readonly withIc: boolean } = { withIc: true }) => {
     for (let elapsed = 0; elapsed < durationMs; elapsed += 1_000) {
-      runtime.tick(1_000)
+      runtime.tick(Math.min(1_000, durationMs - elapsed))
       if (options.withIc) protection.evaluate({ runtime, elapsedMs: runtime.elapsedMs(), simulationRunId: 'run-model-truth' as SimulationRunId, sourceRuntimeId: 'process-plant.local' })
     }
   }
@@ -48,6 +48,7 @@ const started = (system = plant) => {
       runtime.writeCommand({ type: 'setVariable', path: command.path, value: command.value })
     }
   }
+  const write = (path: string, value: boolean) => runtime.writeCommand({ type: 'setVariable', path: path as VariablePath, value })
   const tag = (tagId: string) => runtime.readVariable(resolveProcessPlantSignalBinding(system.graph, { tagId: tagId as never }).path)
   const read = (path: string) => runtime.readVariable(path as VariablePath)
   const activeIds = () => {
@@ -60,7 +61,7 @@ const started = (system = plant) => {
     const reading = readDerived({ plant: system, runtime } as unknown as ProcessPlantRuntimeInstance, `${item}.state`, () => [])
     return { word: observable.states!.find(state => state.value === reading.value)?.label ?? null, why: reading.why ?? null }
   }
-  return { runtime, protection, run, act, tag, read, activeIds, stateOf }
+  return { runtime, protection, run, act, write, tag, read, activeIds, stateOf }
 }
 
 describe('the pressurizer PORV', () => {
@@ -501,7 +502,7 @@ describe('pumps', () => {
     expect(plantRun.tag('UNIT-BUS-A-ENERGIZED')).toBe(false)
     expect(plantRun.tag('UNIT-BUS-B-ENERGIZED')).toBe(false)
     for (const loop of ['A', 'B', 'C', 'D']) {
-      expect(plantRun.tag(`RCP-${loop}-RUN`), loop).toBe(true)
+      expect(plantRun.tag(`RCP-${loop}-RUN`), loop).toBe(false)
       expect(plantRun.tag(`RCP-${loop}-RUNNING`), loop).toBe(false)
       // A minute into their flywheels' coastdown the loops carry about a sixth of their flow.
       expect(Number(plantRun.tag(`RCP-${loop}-FLOW`)), loop).toBeLessThan(0.2 * 4250)
@@ -517,12 +518,79 @@ describe('pumps', () => {
     expect(plantRun.activeIds()).toEqual(expect.arrayContaining(['alarm:rcp-a-trip:not-running', 'trip:reactor-rcp-breaker-open-trip:rcp-breaker-open-trip']))
   })
 
-  test('a reactor coolant pump that loses its power alarms as not running, though its run command stands', () => {
+  const unitBusMotors = ['rcpA', 'rcpB', 'rcpC', 'rcpD', 'mainFeedwaterPumpA', 'mainFeedwaterPumpB', 'condensatePumpA', 'condensatePumpB', 'circulatingWaterPump']
+
+  test('each unit bus sheds every motor it feeds and nothing else, whatever the number of loops', () => {
+    for (let loopCount = 2; loopCount <= 6; loopCount += 1) {
+      const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: `plant:unit-bus-${loopCount}`, loopCount }))
+      for (const bus of ['A', 'B'] as const) {
+        const { index } = system.graph.components.find(component => component.id === `unitBus${bus}`)!
+        const motors: ReadonlyArray<string> = system.graph.links.filter(link => link.fromComponentIndex === index).map(link => system.graph.components[link.toComponentIndex]!).filter(component => component.kind === 'centrifugalPump').map(component => `${component.id}.running`)
+        const shed = system.automation.rules.find(rule => rule.id === `unit-bus-${bus.toLowerCase()}-load-shed`)!.effects.flatMap(effect => effect.type === 'writeSignal' ? [[String(effect.signal.path), effect.value]] : [])
+        expect(motors.length, `${loopCount} loops, bus ${bus}`).toBeGreaterThan(2)
+        expect([...shed].sort(), `${loopCount} loops, bus ${bus}`).toEqual([...motors].sort().map(path => [path, false]))
+      }
+    }
+  })
+
+  test('a dip shorter than the undervoltage relays\' second stops no unit bus motor', () => {
+    const plantRun = started()
+    plantRun.run(2_000)
+    plantRun.write('offsiteGrid.available', false)
+    for (let step = 0; step < 8; step += 1) plantRun.run(100)
+    expect(plantRun.tag('UNIT-BUS-A-ENERGIZED')).toBe(false)
+    expect(plantRun.read('rcpA.runningState')).toBe(false)
+    plantRun.write('offsiteGrid.available', true)
+    plantRun.run(5_000)
+    for (const id of unitBusMotors) expect([plantRun.read(`${id}.running`), plantRun.read(`${id}.runningState`)], id).toEqual([true, true])
+  })
+
+  test('when offsite power returns the unit bus motors stay off until each is started, a reactor coolant pump running up over 20 s', () => {
+    const plantRun = started()
+    plantRun.run(2_000)
+    // A grid fault, as the four-unit scenario has it: the source goes and comes back behind closed breakers.
+    plantRun.write('offsiteGrid.available', false)
+    plantRun.run(120_000)
+    plantRun.write('offsiteGrid.available', true)
+    plantRun.run(30_000)
+    expect(plantRun.tag('UNIT-BUS-A-ENERGIZED')).toBe(true)
+    expect(plantRun.tag('UNIT-BUS-B-ENERGIZED')).toBe(true)
+    for (const id of unitBusMotors) expect([plantRun.read(`${id}.running`), plantRun.read(`${id}.runningState`)], id).toEqual([false, false])
+
+    plantRun.write('rcpA.running', true)
+    plantRun.run(10_000)
+    expect(plantRun.read('rcpA.runningState')).toBe(true)
+    expect(Number(plantRun.read('rcpA.speedRpm')) / 1_485).toBeGreaterThan(0.4)
+    expect(Number(plantRun.read('rcpA.speedRpm')) / 1_485).toBeLessThan(0.65)
+    plantRun.run(12_000)
+    expect(Number(plantRun.read('rcpA.speedRpm'))).toBeCloseTo(1_485, 6)
+    expect(plantRun.read('rcpC.running')).toBe(false)
+  })
+
+  test('a reactor coolant pump\'s flow is its loop\'s, and its power what moving that flow against its head takes', () => {
+    const plantRun = started()
+    plantRun.run(10_000)
+    const pump = () => Object.fromEntries(['flowKgPerS', 'loopFlowKgPerS', 'developedHeadPa', 'demandMw'].map(name => [name, Number(plantRun.read(`rcpA.${name}`))])) as Record<string, number>
+    const running = pump()
+    expect(running.flowKgPerS!).toBe(running.loopFlowKgPerS!)
+    expect(running.flowKgPerS! / 4_250).toBeCloseTo(1, 2)
+    expect(running.demandMw!).toBeCloseTo(running.flowKgPerS! * running.developedHeadPa! / 750 / 0.84 / 1e6, 9)
+    // The power the pumps take is the heat the operating point gives the coolant.
+    expect(Number(plantRun.read('core.pumpHeatMw')) / 4).toBeCloseTo(running.demandMw!, 1)
+    plantRun.write('rcpA.running', false)
+    plantRun.run(5_000)
+    const coasting = pump()
+    expect(coasting.flowKgPerS!).toBe(coasting.loopFlowKgPerS!)
+    expect(coasting.flowKgPerS!).toBeGreaterThan(1_000)
+    expect(coasting.demandMw!).toBe(0)
+  })
+
+  test('a reactor coolant pump that loses its power alarms as not running, and its run command drops out', () => {
     const plantRun = started()
     plantRun.run(2_000)
     plantRun.act('loss-offsite-power')
     plantRun.run(3_000)
-    expect(plantRun.tag('RCP-A-RUN')).toBe(true)
+    expect(plantRun.tag('RCP-A-RUN')).toBe(false)
     expect(plantRun.activeIds()).toEqual(expect.arrayContaining(['alarm:rcp-a-trip:not-running', 'alarm:rcp-b-trip:not-running', 'alarm:main-feedwater-pump-trip:main-feedwater-pump-unavailable']))
   })
 })

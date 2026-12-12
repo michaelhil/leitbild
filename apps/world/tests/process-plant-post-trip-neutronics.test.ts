@@ -83,7 +83,7 @@ describe('at steady full power', () => {
     const { read, tag } = plantRun
     expect(read('core.powerMw')).toBe(ratedPowerMw)
     expect(read('core.reactivityPcm')).toBe(0)
-    expect(read('deltaTChannelA.deltaTC')).toBeCloseTo(35.55, 2)
+    expect(read('deltaTChannelA.deltaTC')).toBeCloseTo(35.54, 2)
     expect(read('deltaTChannelA.overtemperatureSetpointC')).toBeCloseTo(41.84, 2)
     expect(read('deltaTChannelA.overpowerSetpointC')).toBeCloseTo(38.88, 2)
     plantRun.run(60)

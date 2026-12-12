@@ -37,12 +37,14 @@ export const pwrFullPowerParameters = (graph: PlantGraphSpec, authored: Readonly
     }
   }
   sizePumps('primaryCoolant', primaryFlow)
-  // Running reactor coolant pumps heat the coolant by their shaft power (flow
-  // times head over density and hydraulic efficiency, the pump model's own
-  // defaults), so the steam generators carry the core's heat and theirs.
-  const pumpHeatMw = pumpsFor('primaryCoolant').reduce((sum, pump) => {
+  // Running reactor coolant pumps heat the coolant by their shaft power, each
+  // moving its loop's share of the core's flow (flow times head over density
+  // and hydraulic efficiency, as the pump model has it), so the steam
+  // generators carry the core's heat and theirs.
+  const coolantPumps = pumpsFor('primaryCoolant')
+  const pumpHeatMw = coolantPumps.reduce((sum, pump) => {
     const p = sized(pump)
-    return p.parameters.initialRunning === false ? sum : sum + Number(p.parameters.nominalFlowKgPerS) * Number(p.parameters.nominalHeadPa) / libraryParameterNumber(p, 'fluidDensityKgPerM3') / libraryParameterNumber(p, 'hydraulicEfficiencyFraction') / 1_000_000
+    return p.parameters.initialRunning === false ? sum : sum + primaryFlow / coolantPumps.length * Number(p.parameters.nominalHeadPa) / libraryParameterNumber(p, 'fluidDensityKgPerM3') / libraryParameterNumber(p, 'hydraulicEfficiencyFraction') / 1_000_000
   }, 0)
   set(core, { ...result[core.id], reactorCoolantPumpHeatMw: pumpHeatMw })
   const thermal = reactorInitialThermalState(sized(core))

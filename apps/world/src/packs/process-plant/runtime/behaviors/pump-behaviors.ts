@@ -9,7 +9,7 @@ import {
   type ProcessPlantBehaviorContext,
 } from '../behavior-contract.ts'
 import { approach, clamp, optionalParameterNumber, parameterNumber, relaxToward, type ComponentNumericReadContext, libraryParameterNumber } from '../component-helpers.ts'
-import { primaryCircuitHydraulics, primaryLoopPumpHeadPa, primaryLoopSignedFlowKgPerS, solvePrimaryLoopFlows, type PrimaryCircuitHydraulics } from '../primary-loop-hydraulics.ts'
+import { primaryCircuitHydraulics, primaryLoopPumpHeadPa, primaryLoopSignedFlowKgPerS, solvePrimaryLoopFlows, type PrimaryCircuitHydraulics, type PrimaryLoopHydraulics } from '../primary-loop-hydraulics.ts'
 import { reactorCoolantDeliveryFraction } from '../pump-delivery.ts'
 import { incomingComponentLinks, outgoingComponentLinks } from '../component-link-helpers.ts'
 import { downstreamServiceDemandFraction } from '../links/link-flow-helpers.ts'
@@ -76,9 +76,10 @@ const pumpSpeedFraction = (component: CompiledComponent, context: Pick<ProcessPl
 
 const nominalSpeedRpm = (component: CompiledComponent): number => libraryParameterNumber(component, 'nominalSpeedRpm')
 
-// A turbine-driven pump comes up to its commanded speed over its run-up
-// time once started, and the flow it can deliver rises with its speed. A pump
-// with a flywheel coasts when its motor stops. The water's drag on the
+// A pump with a run-up time, one its own turbine drives or one whose motor
+// brings a flywheel up, comes up to its commanded speed over it once started,
+// and the flow it can deliver rises with its speed. A pump with a flywheel
+// coasts when its motor stops. The water's drag on the
 // impeller grows as the square of its speed, so the speed n falls as
 // n' = -n^2 / tau, n0 / (1 + n0 t / tau): it halves in the coastdown time
 // constant tau, and the flow it drives falls with it. Any other pump stops.
@@ -117,6 +118,23 @@ const primaryLoopOf = (system: CompiledProcessPlant, component: CompiledComponen
 const primaryLoopFlowTarget = (system: CompiledProcessPlant, loop: { readonly circuit: PrimaryCircuitHydraulics; readonly index: number }, context: ComponentNumericReadContext): number =>
   solvePrimaryLoopFlows(system, loop.circuit, loop.circuit.loops.map(other => rotorSpeedFraction(other.pump, context)), context)[loop.index]!
 
+// The power a running pump takes at its shaft to move a flow against a head.
+const shaftPowerMw = (component: CompiledComponent, flowKgPerS: number, headPa: number): number =>
+  Math.max(0, flowKgPerS * headPa / libraryParameterNumber(component, 'fluidDensityKgPerM3') / libraryParameterNumber(component, 'hydraulicEfficiencyFraction') / 1_000_000)
+
+// A reactor coolant pump's flow is its loop's: what its head, the buoyancy and
+// the other loops drive through it, whether its motor runs or not. Its head is
+// what its curve gives at its speed and that flow, and a running one takes the
+// power of the two.
+const writePrimaryLoopPump = (component: CompiledComponent, loop: PrimaryLoopHydraulics, context: ProcessPlantBehaviorContext, running: boolean, signedFlowKgPerS: number): void => {
+  const forward = Math.max(0, signedFlowKgPerS)
+  const head = primaryLoopPumpHeadPa(loop, rotorSpeedFraction(component, context), signedFlowKgPerS)
+  writeLoopFlow(component, context, signedFlowKgPerS)
+  context.write(componentVariablePath(component, 'flowKgPerS'), forward)
+  context.write(componentVariablePath(component, 'developedHeadPa'), head)
+  context.write(componentVariablePath(component, 'demandMw'), running ? shaftPowerMw(component, forward, head) : 0)
+}
+
 const reconcileDirectedPumpDelivery = ({ system, component, context }: PumpBehaviorInput): void => {
   const delivered = directedPumpDeliveredFlow(system, component, context)
   if (delivered === null) return
@@ -124,7 +142,7 @@ const reconcileDirectedPumpDelivery = ({ system, component, context }: PumpBehav
   const running = context.readBoolean(componentVariablePath(component, 'runningState'))
   const speed = context.readNumber(componentVariablePath(component, 'speedFraction'))
   const head = parameterNumber(component, 'nominalHeadPa') * speed * speed
-  context.write(componentVariablePath(component, 'demandMw'), running ? delivered * head / libraryParameterNumber(component, 'fluidDensityKgPerM3') / libraryParameterNumber(component, 'hydraulicEfficiencyFraction') / 1_000_000 : 0)
+  context.write(componentVariablePath(component, 'demandMw'), running ? shaftPowerMw(component, delivered, head) : 0)
 }
 
 export const pumpBehaviorDefinitions: ReadonlyArray<ComponentBehaviorDefinition> = [
@@ -145,6 +163,8 @@ export const pumpBehaviorDefinitions: ReadonlyArray<ComponentBehaviorDefinition>
       const speed = pumpSpeedFraction(component, context)
       context.write(componentVariablePath(component, 'runningState'), running)
       context.write(componentVariablePath(component, 'speedRpm'), pumpRotorSpeedRpm(component, context, running, speed))
+      // A reactor coolant pump's flow and power follow its loop's flow (below).
+      if (primaryLoopOf(system, component) !== null) return
       const balancedFlow = balancedHeaderFlow(input, running)
       const targetFlow = running ? balancedFlow ?? parameterNumber(component, 'nominalFlowKgPerS') * speed * reactorCoolantDeliveryFraction(system, component, context, speed) * dischargeOpenFraction(input) : 0
       const currentFlow = context.readNumber(componentVariablePath(component, 'flowKgPerS'))
@@ -156,9 +176,7 @@ export const pumpBehaviorDefinitions: ReadonlyArray<ComponentBehaviorDefinition>
       const flow = Math.min(approach(currentFlow, relaxedFlow, maxRamp * context.dtSeconds), balancedFlow ?? Number.POSITIVE_INFINITY)
       context.write(componentVariablePath(component, 'flowKgPerS'), flow)
       const head = running ? parameterNumber(component, 'nominalHeadPa') * speed * speed : 0
-      const density = libraryParameterNumber(component, 'fluidDensityKgPerM3')
-      const efficiency = libraryParameterNumber(component, 'hydraulicEfficiencyFraction')
-      context.write(componentVariablePath(component, 'demandMw'), running ? Math.max(0, flow * head / density / efficiency / 1_000_000) : 0)
+      context.write(componentVariablePath(component, 'demandMw'), running ? shaftPowerMw(component, flow, head) : 0)
     },
   },
   {
@@ -166,7 +184,7 @@ export const pumpBehaviorDefinitions: ReadonlyArray<ComponentBehaviorDefinition>
     phase: 'solveFluidFlowComponents',
     componentKind: 'centrifugalPump',
     reads: ['running', 'runningState', 'startFailureActive', 'speedFraction', 'speedRpm', 'loopFlowKgPerS', 'loopReverseFlowKgPerS', 'incoming electrical energized?', 'every primary loop pump speedRpm', 'every primary loop leg temperatureC', 'pressurizer.pressureMPa?'],
-    writes: ['developedHeadPa', 'loopFlowTargetKgPerS', 'loopFlowKgPerS', 'loopReverseFlowKgPerS'],
+    writes: ['developedHeadPa', 'loopFlowTargetKgPerS', 'loopFlowKgPerS', 'loopReverseFlowKgPerS', 'flowKgPerS', 'demandMw'],
     update: ({ system, component, context }): void => {
       const loop = primaryLoopOf(system, component)
       if (loop === null) {
@@ -181,9 +199,8 @@ export const pumpBehaviorDefinitions: ReadonlyArray<ComponentBehaviorDefinition>
       // The loop's water follows the head that drives it with the loop's inertia.
       const targetFlow = primaryLoopFlowTarget(system, loop, context)
       const flow = relaxToward(primaryLoopSignedFlowKgPerS(component, context), targetFlow, context.dtSeconds, parameterNumber(component, 'loopInertiaTimeConstantS'))
-      context.write(componentVariablePath(component, 'developedHeadPa'), primaryLoopPumpHeadPa(loop.circuit.loops[loop.index]!, rotorSpeedFraction(component, context), flow))
       context.write(componentVariablePath(component, 'loopFlowTargetKgPerS'), Math.max(0, targetFlow))
-      writeLoopFlow(component, context, flow)
+      writePrimaryLoopPump(component, loop.circuit.loops[loop.index]!, context, context.readBoolean(componentVariablePath(component, 'runningState')), flow)
     },
   },
 ]
@@ -209,9 +226,7 @@ export const pumpInitialReconciliationDefinitions: ReadonlyArray<ComponentInitia
       const componentFlow = running ? balancedHeaderFlow({ system, component, context }, running) ?? nominalFlow * speed * reactorCoolantDeliveryFraction(system, component, context, speed) * dischargeOpenFraction({ system, component, context }) : 0
       context.write(componentVariablePath(component, 'flowKgPerS'), componentFlow)
       context.write(componentVariablePath(component, 'speedRpm'), running ? speed * nominalSpeedRpm(component) : 0)
-      context.write(componentVariablePath(component, 'demandMw'), running
-        ? componentFlow * developedHead / libraryParameterNumber(component, 'fluidDensityKgPerM3') / libraryParameterNumber(component, 'hydraulicEfficiencyFraction') / 1_000_000
-        : 0)
+      context.write(componentVariablePath(component, 'demandMw'), running ? shaftPowerMw(component, componentFlow, developedHead) : 0)
 
       const loop = primaryLoopOf(system, component)
       if (loop === null) {
@@ -221,9 +236,8 @@ export const pumpInitialReconciliationDefinitions: ReadonlyArray<ComponentInitia
         return
       }
       const loopFlow = primaryLoopFlowTarget(system, loop, context)
-      context.write(componentVariablePath(component, 'developedHeadPa'), primaryLoopPumpHeadPa(loop.circuit.loops[loop.index]!, rotorSpeedFraction(component, context), loopFlow))
       context.write(componentVariablePath(component, 'loopFlowTargetKgPerS'), Math.max(0, loopFlow))
-      writeLoopFlow(component, context, loopFlow)
+      writePrimaryLoopPump(component, loop.circuit.loops[loop.index]!, context, running, loopFlow)
     },
   },
 ]

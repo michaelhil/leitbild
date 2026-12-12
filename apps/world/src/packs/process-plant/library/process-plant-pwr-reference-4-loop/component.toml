@@ -121,7 +121,7 @@ label = "P-9, power range above which a turbine trip trips the reactor"
 [properties.low-rcp-flow-reactor-trip]
 value = "3000 kg/s"
 class = "decided"
-evidence = "This model's choice: about two thirds of a running pump's loop flow (some 4,580 kg/s at the four-loop operating point), below which the trip counts the pump lost; no file names a source for it."
+evidence = "This model's choice: 71 % of a running pump's loop flow (4,250 kg/s at the four-loop operating point), below which the trip counts the pump lost; no file names a source for it."
 label = "Reactor coolant pump low loop flow reactor trip"
 
 [properties.rcs-inventory-loss-reactor-trip]
@@ -1092,5 +1092,5 @@ model = "process-plant.pwr.reference"
 model-parameters = { loopCount = 4 }
 operating-point = "process-plant.pwr.full-power"
 automation = "process-plant.pwr.standard"
-model-digest = "93410a6d6d17473598ec96401e492ee25a715cb497968a2a018d209afdd93580"
+model-digest = "67a254887ddbee9b7f9df17c8f9da19cb18dcac3024db72a9be1da00dd73d57d"
 ordered = [["safety-injection-low-pressure", "p-11", "low-pressure-reactor-trip", "porv-reseat", "porv-open", "pressurizer-relief-opening", "high-pressure-reactor-trip", "pressurizer-safety-valves-opening"], ["steam-generator-relief-valve-opening", "main-steam-safety-valves-opening"], ["steam-generator-low-low-level-reactor-trip", "steam-generator-high-high-level"], ["p-7", "p-8", "p-9"], ["containment-pressure-hi-1", "containment-pressure-hi-2", "containment-pressure-hi-3"], ["grid-underfrequency-turbine-trip", "grid-sustained-low-frequency-turbine-trip", "grid-sustained-high-frequency-turbine-trip", "grid-overfrequency-turbine-trip"]]
