@@ -49,8 +49,8 @@ shaft-vibration-stop = { value = "0.51 mm", range = 0.05, unit = "mm", label = "
 shaft-vibration-normal = { value = "0.2 mm", range = 0.1, unit = "mm", label = "Shaft vibration, normal", class = "document", evidence = "Peak to peak at the coupling, measured on a pump of 1,183 rpm." }
 backseat-lift-pressure = { value = "0.1 MPa", range = 0.02, unit = "MPa", label = "Water pressure that lifts the shaft off its backseat", evidence = "Gauge. 15 psi in one plant's calculation, quoted in a regulator's notice, seen in a search extract only. That is another pump: the masses and the seat given here would need 0.17 to 0.22, so 0.1 is on the safe side." }
 required-suction-head = { value = "52 m", range = 8, label = "Suction head it needs", class = "document", evidence = "170 feet in a training manual; 59 m in two safety reports." }
-before-running = { value = ["Shafts run true", "Seals filled and tight", "Tools and parts counted, none missing"], label = "Before it runs again" }
-over-before-running = { value = ["Motor locked off", "Shaft on its backseat", "Injected and cooling water shut off and drained"], label = "Must be over before it runs again" }
+before-running = { value = ["Seals bolted, caps off, pipes connected", "Shafts run true", "Seals filled and tight", "Tools and parts counted, none missing"], label = "Before it runs again, in this order" }
+over-before-running = { value = ["Shaft on its backseat", "Injected and cooling water shut off and drained", "Water under the shaft kept low by the control room", "Motor locked off"], label = "Must be over before it runs again, in this order" }
 # asked for, and not public
 nozzle-loads = { label = "Forces the pipes may put on it" }
 stud-elongation = { unit = "mm", label = "Elongation of the main studs when tensioned" }
@@ -86,13 +86,13 @@ is = "seal-package"
 label = "Shaft seal package"
 [types.seal-package.properties]
 off-first = { value = ["small-pipes", "pump-coupling-half"] }
-before-lifting = { value = ["Shaft on its backseat", "Water under the shaft kept low by the control room"] }
+before-lifting = { value = ["Water under the shaft kept low by the control room", "Shaft on its backseat"] }
 [types.motor]
 is = "motor"
 label = "Motor"
 [types.motor.properties]
 off-first = { value = ["spool-piece"] }
-before-lifting = { value = ["Motor locked off", "Power cables, cooling water and instruments off", "Bolts of its foot out", "Oil drained"] }
+before-lifting = { value = ["Motor locked off", "Oil drained", "Power cables, cooling water and instruments off", "Bolts of its foot out"] }
 
 [types.casing]
 is = "machine-part"
