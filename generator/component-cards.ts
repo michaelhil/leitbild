@@ -79,7 +79,7 @@ export function card(lib: Library, id: string, from: string, edition?: BuiltEdit
   return {
     id, label: c.label ?? worded(id), ...own, from, ...(edition ? { release: edition.release } : {}),
     ...(box ? { size: [0, 1, 2].map((i) => Math.round((box.max[i]! - box.min[i]!) * 1000) / 1000) as [number, number, number] } : {}),
-    parts, ports, ...(m?.ways ? { ways: m.ways } : {}),
+    parts, ports, ...(m?.ways ? { ways: m.ways } : {}), ...(m?.work ? { work: m.work } : {}),
   };
 }
 

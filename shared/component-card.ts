@@ -1,7 +1,7 @@
 // What the component page reads of one component (generator/component-cards.ts writes it at build, one JSON file each).
 
 import type { Job } from "./job.ts";
-import type { ManifestWay } from "./manifest.ts";
+import type { ManifestWay, ManifestWork } from "./manifest.ts";
 import type { Values } from "./simulation.ts";
 
 /** One value, as the library answers it: nothing filled in. `value` absent: asked for, and nobody states it. */
@@ -27,6 +27,8 @@ export interface ComponentCard {
   facts: Fact[]; parts: CardPart[]; ports: CardPort[];
   /** How its model is taken apart: one part a step, in this order. */
   ways?: ManifestWay[];
+  /** What is done on it through openings: who can see and reach it is asked on the page. */
+  work?: ManifestWork[];
   /** Work that is done on it, step by step. */
   jobs?: Job[];
   /** It can be run on the page: the values its simulation reads, in the units it wants, and the facts that are the simulation's own. */

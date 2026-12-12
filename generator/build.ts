@@ -10,6 +10,7 @@ import { loadParams, CLASSES } from "./params.ts";
 import { loadSpec, assemble, paletteOf, NAME_PATTERN } from "./assemble.ts";
 import { writeGlb } from "./glb.ts";
 import { lift } from "./lift.ts";
+import { sighted } from "./sight.ts";
 import { screenTextures } from "./textures.ts";
 import { ROOT, timeline } from "../tools/timeline.ts";
 
@@ -75,6 +76,7 @@ export async function build(opts: { asset?: string; paramsDir?: string; specDir?
   const glbPath = join(outDir, `${asset}.glb`), manifestPath = join(outDir, `${asset}.manifest.json`);
   writeFileSync(glbPath, bytes);
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 1) + "\n");
+  if (asm.work.length) { (manifest as Record<string, unknown>).work = sighted(asm.work, outDir, asset); writeFileSync(manifestPath, JSON.stringify(manifest, null, 1) + "\n"); }
   lift({ asset, outDir, paramsDir, specDir, srcDir: join(dir, "src"), glbPath, spec, params, root: asm.root, manifest });
   const seconds = (performance.now() - t0) / 1000;
 

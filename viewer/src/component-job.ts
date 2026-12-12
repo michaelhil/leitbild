@@ -80,6 +80,7 @@ function told(card: ComponentCard, job: Job, step: JobStep, briefing: boolean, r
     ...(step.critical ? [box("critical", "Critical", "What makes this step critical?", step.critical)] : []),
     ...(step.wrong ? [box("wrong", "What can go wrong", "What can go wrong, and what follows?", step.wrong)] : []),
     // a briefing is about the points to stop at; weights and crew are the plan's, and would give answers away
-    ...(briefing ? [] : [h("dl", "cp-list2", ...line("Weight", ...heavy), ...line("Lifted with", ...(gear ? [`${gear.label}, up to ${quantity({ value: gear.carries, unit: "kg" })}`] : [])), ...line("Who", ...(step.who ? [step.who.join(", ")] : [])), ...line("Time", ...(step.hours ? [hours(step.hours)] : []))),
+    ...(briefing ? [] : [h("dl", "cp-list2", ...line("Weight", ...heavy), ...line("Lifted with", ...(gear ? [`${gear.label}, up to ${quantity({ value: gear.carries, unit: "kg" })}`] : [])), ...line("Who", ...(step.who ? [step.who.join(", ")] : [])), ...line("Time", ...(step.hours ? [hours(step.hours)] : [])),
+      ...(card.work ?? []).filter((w) => moved.some((m) => m.node === w.node)).flatMap((w) => { const a = h("a", "cp-link", w.label); a.href = "#" + [card.id, "reach", w.id].map(encodeURIComponent).join("/"); return [h("dt", null, "See and reach"), h("dd", null, a)]; })),
     ...(step.facts?.length ? [h("div", "cp-facts", ...step.facts.flatMap((n) => card.facts.filter((f) => f.name === n)).map(row))] : [])]));
 }

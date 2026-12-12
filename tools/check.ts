@@ -345,6 +345,12 @@ if (manifest.ways?.length) {
   report(!r.meetings.length, "ways out", `${r.steps.length} parts come out in ${r.steps.reduce((n, s) => n + s.moves.length, 0)} moves${r.meetings.length ? `; ${r.meetings.length} time(s) something is in the way` : ", and nothing is in the way"}`, r.meetings.map(told));
 }
 
+// ---- 11d. work done through openings: the openings and the points are where the spec has them (generator/sight.ts) ---------------
+if (manifest.work?.length) {
+  const { misplaced } = await import("../generator/sight.ts"), wrong = misplaced(manifest.work, join(glbPath, ".."), asset);
+  report(!wrong.length, "work through openings", `${manifest.work.length} piece(s) of work; openings and points ${wrong.length ? "are not" : "are"} where the model has them`, wrong);
+}
+
 // ---- 12. performance budget ------------------------------------------------------------------------
 {
   const t = manifest.totals, problems: string[] = [];

@@ -251,5 +251,30 @@ C_impeller = { moves = "ways.impeller", with = "C_main_flange" }
 C_pump_shaft = { moves = "ways.pump_shaft", with = "C_main_flange" }
 C_thermal_barrier = { moves = "ways.thermal_barrier", with = "C_main_flange" }
 
+# ---- work done through the openings of the motor stand: who can see and reach it (shared/reach.ts). Heights are the model's.
+[openings.stand]
+node = "C_motor_stand"
+label = "openings of the motor stand"
+count = "stand.openings[0]"
+outer = "stand.diameter / 2 - stand.ring_step + stand.rim[1]"
+inner = "stand.diameter / 2 - stand.ring_step - stand.wall - stand.rim[2]"
+width = "stand.openings[1]"
+low = "stand.openings[3]"
+high = "stand.openings[3] + stand.openings[2]"
+[work.first_seal_bolts]
+node = "C_stage_1"
+label = "Bolts of the first seal"
+through = "stand"
+count = "seals.first_bolts[0]"
+radius = "seals.first_flange[2]"
+height = "stack.flange_top + seals.first_flange[1] + seals.first_bolts[2]"
+[work.upper_seal_bolts]
+node = "C_cartridge"
+label = "Bolts of the second and third seal"
+through = "stand"
+count = "seals.cartridge_bolts[0]"
+radius = "seals.cartridge_bolts[3]"
+height = "stack.cartridge[0] + seals.cartridge_body[1] + seals.cartridge_bolts[2]"
+
 [joints]
 [motion]

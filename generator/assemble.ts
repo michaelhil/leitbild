@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { type Vec3, type Quat, type Mat4, identity, matMul, translation, matFromQuat, quatFromRpy, quatMul, rotationRpy, xformDir, xformPoint, norm } from "../shared/math.ts";
 import { jointTransform, trsFromPose, type JointValue } from "../shared/pose.ts";
-import type { ManifestComponent, ManifestJoint, ManifestDatum, ManifestWay, Box, ParamClass } from "../shared/manifest.ts";
+import type { ManifestComponent, ManifestJoint, ManifestDatum, ManifestWay, ManifestWork, Box, ParamClass } from "../shared/manifest.ts";
 import { kit, type Kit, type Lamp, type Part, type Mesh, assertMesh, mergeParts, triangleCount } from "./kit.ts";
 import { evalExpr } from "./expr.ts";
 import { ParamTable } from "./params.ts";
@@ -57,7 +57,11 @@ export interface JointSpec {
  *  limits as part of the check, with this smallest gap (tools/clearance.ts). All are optional. */
 /** `ways`: how the product is taken apart, one entry a part in the order they come off: `moves` names a parameter, a list of straight moves
  *  [x, y, z] in the model's frame; `with` the part that takes it along (shared/manifest.ts ManifestWay). tools/ways.ts checks that nothing is in the way. */
-export interface Spec { ways?: Record<string, { moves: string; with?: string }>; asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
+/** `openings`: openings of a part, evenly round the upright axis, the first toward +x; `work`: points on a circle about that axis that people
+ *  see and reach through one of them (shared/manifest.ts ManifestWork). Every size is an expression; heights are the model's. */
+export interface OpeningSpec { node: string; label: string; count: string; outer: string; inner: string; width: string; low: string; high: string }
+export interface WorkSpec { node: string; label: string; through: string; count: string; radius: string; height: string }
+export interface Spec { ways?: Record<string, { moves: string; with?: string }>; openings?: Record<string, OpeningSpec>; work?: Record<string, WorkSpec>; asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
   materials?: Record<string, { color: string; metallic?: number; roughness?: number; note?: string; texture?: string; tile?: number; gain?: number; emissive?: string; screen?: string }>; stage?: Box; budget?: { triangles?: number; primitives?: number; bytes?: number }; clearance?: { min: number; watch?: [string, string][] } }
 
 /** The shared palette plus the spec's own materials (a spec may not redefine a shared one). */
@@ -137,6 +141,11 @@ export function loadSpec(dir: string): Spec {
     if (w.with !== undefined && spec.nodes[w.with]?.parent !== spec.nodes[id]?.parent) errs.push(`[ways] '${id}': '${w.with}' takes it along, but is not beside it in the tree`);
     for (let q = w.with, i = 0; q; q = spec.ways![q]?.with) if (++i > 100) { errs.push(`[ways] '${id}': the parts that take it along loop`); break; }
   }
+  for (const [kind, all, sizes] of [["openings", spec.openings, ["count", "outer", "inner", "width", "low", "high"]], ["work", spec.work, ["count", "radius", "height"]]] as const) for (const [id, x] of Object.entries(all ?? {})) {
+    if (!x.node?.startsWith("C_") || !spec.nodes[x.node]) errs.push(`[${kind}.${id}]: '${x.node}' is not a component`); if (typeof x.label !== "string") errs.push(`[${kind}.${id}]: it needs a label`);
+    for (const k of sizes) if (typeof (x as unknown as Record<string, unknown>)[k] !== "string") errs.push(`[${kind}.${id}]: ${k} must be an expression`);
+  }
+  for (const [id, w] of Object.entries(spec.work ?? {})) if (!spec.openings?.[w.through]) errs.push(`[work.${id}]: there is no [openings.${w.through}]`);
   for (const id of Object.keys(spec.motion)) if (!spec.joints[id]) errs.push(`[motion] lists '${id}', which is not a joint`);
   if (errs.length) throw new Error(`spec invalid (${errs.length}):\n  ` + errs.join("\n  "));
   return spec;
@@ -154,6 +163,7 @@ export interface Assembly {
   joints: BuiltJoint[];
   datums: ManifestDatum[];
   ways: ManifestWay[];
+  work: Omit<ManifestWork, "sight">[];
   omitted: { id: string; reason: string }[];
   missing: string[];
   notBuilt: string[];
@@ -352,6 +362,20 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
     } catch (e: any) { errors.push(`way of ${id}: ${e.message}`); }
   }
 
+  // what is done through openings, with what its sizes can be off together
+  const work: Omit<ManifestWork, "sight">[] = [];
+  for (const [id, w] of Object.entries(spec.work ?? {})) {
+    try {
+      const o = spec.openings![w.through]!, reader = `work ${id}`, x = (e: string, what: string) => r6(ev(e, reader, what)), n = x(w.count, "count"), radius = ev(w.radius, reader, "radius"), z = x(w.height, "height");
+      const opening = { label: o.label, node: o.node, count: x(o.count, "count"), outer: x(o.outer, "outer"), inner: x(o.inner, "inner"), width: x(o.width, "width"), low: x(o.low, "low"), high: x(o.high, "high") };
+      if (!Number.isInteger(n) || n < 1 || n > 31 || !Number.isInteger(opening.count) || opening.count < 1) throw new Error("it needs 1 to 31 points and a whole number of openings");
+      // each value as far off as it can be, and how far that moves the points against the opening; all of them together as independent errors
+      const off = [...params.usage.get(reader)!].map((key) => { const by = params.records.get(key)!.range ?? 0, moved = [o.outer, o.low, w.radius, w.height].map((e) => evalExpr(e, (k) => { const v = params.get(k).value; return k !== key ? v : Array.isArray(v) ? v.map((q) => typeof q === "number" ? q + by : q) : (v as number) + by; }, reader) - ev(e, reader, "range")); return Math.max(...moved.map(Math.abs)); });
+      const range = Math.hypot(...off);
+      work.push({ id: id.replaceAll("_", "-"), label: w.label, node: w.node, points: Array.from({ length: n }, (_, i) => [r6(radius * Math.cos(i / n * 2 * Math.PI)), r6(radius * Math.sin(i / n * 2 * Math.PI)), z] as [number, number, number]), range: r6(range), opening });
+    } catch (e: any) { errors.push(`work ${id}: ${e.message}`); }
+  }
+
   // parameter provenance per component (after all nodes: surfaces add to their parent's readers)
   for (const rec of [...components, ...surfaces]) {
     const keys = [...(params.usage.get(ownerOf(rec.id)) ?? [])].sort();
@@ -362,7 +386,7 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
   const rootId = Object.keys(spec.nodes).find((id) => !spec.nodes[id].parent)!;
   const root = out.get(rootId)!;
   root.rotation = quatMul(GLTF_UP, root.rotation);
-  return { root, components, surfaces, joints, datums, ways, omitted, missing, notBuilt, errors, bbox: { min: total.min.map(r6), max: total.max.map(r6) } };
+  return { root, components, surfaces, joints, datums, ways, work, omitted, missing, notBuilt, errors, bbox: { min: total.min.map(r6), max: total.max.map(r6) } };
 }
 
 export type { Mesh, Part };

@@ -65,6 +65,16 @@ export interface ManifestPort {
  *  the other, metres in the model's frame, which the parameter `param` states. `with`: the part it hangs on or lies in, which takes it along when that one is moved. */
 export interface ManifestWay { node: string; moves: [number, number, number][]; param: string; with?: string }
 
+/** Work that is done through openings (the spec's [openings] and [work]): `points` of the part `node`, metres in the model's frame. The
+ *  openings stand evenly round the model's own upright axis, the first toward +x: `outer` and `inner` are the wall's faces from the axis,
+ *  `low` and `high` the heights of the edges. `range`: how far the sizes it rests on can be off together. `sight`: the points in sight, as bits, from eyes at the outer face of each opening, from the height `from`
+ *  up by `step`; parts that come out before this one (the order of [ways]) are not in the way. */
+export interface ManifestWork {
+  id: string; label: string; node: string; points: [number, number, number][]; range: number;
+  opening: { label: string; node: string; count: number; outer: number; inner: number; width: number; low: number; high: number };
+  sight: { from: number; step: number; through: number[][] };
+}
+
 export interface Manifest {
   schema: string; asset: string; title: string;
   conventions: Record<string, string>;
@@ -77,6 +87,8 @@ export interface Manifest {
   motion: Record<string, string[]>;
   /** How it is taken apart, in this order (the spec's [ways]). */
   ways?: ManifestWay[];
+  /** What is done on it through openings. */
+  work?: ManifestWork[];
   omitted: { id: string; reason: string }[];
   missing: string[];
   not_built: string[];

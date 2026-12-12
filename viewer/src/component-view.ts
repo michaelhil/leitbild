@@ -24,6 +24,9 @@ export interface Look {
   part?: string; rest: "shown" | "faded" | "hidden"; hidden: readonly string[];
   cut?: { axis: Axis; at: number; away: 1 | -1 }; out?: Out; lit?: readonly string[]; faint?: readonly string[]; whole?: readonly string[]; marks?: Readonly<Record<string, 1 | 2>>; covers?: readonly string[]; pose: Record<string, JointValue>;
 }
+/** Somebody at work at the model, in the model's own frame: where they stand and which way they face (the model's x and y, degrees), how high their feet are, whose
+ *  body; where their eyes are, and the points they look for, seen or not. */
+export interface AtWork { x: number; y: number; heading: number; feet: number; sex: "female" | "male"; shape: Record<string, number>; eye: [number, number, number]; points: { at: [number, number, number]; seen: boolean }[] }
 export const PLAIN: Look = { rest: "shown", hidden: [], pose: {} };
 
 /** The model's x, y, z are the picture's x, -z, y. */
@@ -185,7 +188,7 @@ export class ComponentView {
   }
   private clear() {
     if (this.placed) this.scene.remove(this.placed.holder);
-    this.uncap(); this.own.clear(); this.rest.clear(); this.ways = []; this.run = undefined; this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
+    this.uncap(); this.own.clear(); this.rest.clear(); this.ways = []; this.run = undefined; this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.atWork(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
     if (this.asset) disposeRoomAsset(this.asset); this.asset = undefined; this.draw();
   }
   hide() { this.clear(); }
@@ -213,7 +216,7 @@ export class ComponentView {
     }
     // several parts, or one in several places: each by itself, for most of the box round them all is empty
     const round = nodes.length > 1 || outs.length > 1 ? .12 : .3, room = Math.max(b.getBoundingSphere(new THREE.Sphere()).radius * round, whole * .04);
-    if (nodes.length) for (const x of [b, ...boxes]) x.expandByScalar(room); else if (this.someone?.object()?.visible) { b.union(this.someone.box()!); boxes.push(this.someone.box()!); }
+    if (nodes.length) { for (const x of [b, ...boxes]) x.expandByScalar(room); if (this.sight.children.length && this.someone?.object()?.visible) { b.union(this.someone.box()!); boxes.push(this.someone.box()!); } } else if (this.someone?.object()?.visible) { b.union(this.someone.box()!); boxes.push(this.someone.box()!); }
     b.getCenter(mid);
     const away = (from ? new THREE.Vector3(...from) : this.camera.position.clone().sub(this.controls.target)).normalize();
     const right = new THREE.Vector3(0, 1, 0).cross(away).normalize(), up = away.clone().cross(right), half = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
@@ -258,22 +261,36 @@ export class ComponentView {
   private first: Side = START;
   /** Somebody of average height beside the model, for its size: just beyond its left end as the first view shows it, so that nobody
    *  stands in front of what there is to see. */
-  private someone?: RoomAvatar; private asked = false;
-  async person(on: boolean, from?: RoomRelease): Promise<boolean> {
-    this.asked = on;
+  private someone?: RoomAvatar; private asked = false; private asks = 0; private readonly sight = new THREE.Group();
+  async person(on: boolean, from?: RoomRelease, work?: AtWork): Promise<boolean> {
+    this.asked = on; this.atWork(work); const ask = ++this.asks;
     if (!on) { const o = this.someone?.object(); if (o) o.visible = false; this.draw(); return true; }
     if (!from || !this.placed) return false;
-    const { RoomAvatar } = await import("./room-person-renderer.ts"), model = this.placed, current = () => this.asked && this.placed === model;
+    const { RoomAvatar } = await import("./room-person-renderer.ts"), model = this.placed, current = () => this.asked && this.placed === model && this.asks === ask;
     if (!current()) return false;
     const [east, , south] = this.first, left = new THREE.Vector3(-south, 0, east).normalize(), { min, max } = this.box, beside = { x: (left.x < 0 ? min : max).x + left.x * .5, z: (left.z < 0 ? min : max).z + left.z * .5 };
-    const who: RoomPerson = { id: "scale", label: "Person", stand: { x: beside.x, y: -beside.z, heading: THREE.MathUtils.radToDeg(Math.atan2(-south, east)) + 19, release: from.id },
+    const look = work && [0, 1, 2].map((k) => work.points.reduce((a, p) => a + p.at[k]!, 0) / work.points.length - (k === 2 ? work.feet : 0)) as [number, number, number] | undefined;
+    const who: RoomPerson = work ? { id: "work", label: "Person", stand: { x: work.x, y: work.y, heading: work.heading, release: from.id }, state: { style: "dressed", sex: work.sex, tone: "medium", glasses: false, headset: false, preset: null, body: work.shape, posture: "standing" } } : { id: "scale", label: "Person", stand: { x: beside.x, y: -beside.z, heading: THREE.MathUtils.radToDeg(Math.atan2(-south, east)) + 19, release: from.id },
       state: { style: "dressed", sex: "female", tone: "medium", glasses: false, headset: false, preset: null, body: {}, posture: "standing" } };
     const a = this.someone ??= new RoomAvatar(this.renderer, async () => {});
-    await a.stand(this.people, from, who, {}, current);
+    await a.stand(this.people, from, who, look ? { look } : {}, current);
     if (!current()) return false;
     const cam = this.key.shadow.camera; a.setKey(this.key.color, this.key.intensity, false, { half: (cam.right - cam.left) / 2, range: cam.far - cam.near });
-    this.people.position.y = this.floor.position.y; this.people.updateMatrixWorld(true); this.draw();
+    if (work) this.people.position.copy(this.sight.position).y += work.feet; else this.people.position.set(0, this.floor.position.y, 0); this.people.updateMatrixWorld(true); this.draw();
     await a.completeTextures().catch(() => {}); this.draw(); return true;
+  }
+  /** The platform somebody works from, the points they look for, and a line to each they see: drawn over everything, for most are inside. */
+  private atWork(w?: AtWork) {
+    for (const o of [...this.sight.children]) { o.removeFromParent(); if (o instanceof THREE.Mesh || o instanceof THREE.Line) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } } this.scene.add(this.sight); if (!w || !this.placed) return;
+    this.sight.position.copy(this.placed.modelFrame.position);
+    const at = ([x, y, z]: readonly [number, number, number]) => new THREE.Vector3(x, z, -y), over = { depthTest: false, transparent: true, fog: false }, seen = 0x2a9d6f, not = 0xcf3b22;
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(.8, .05, 1.2), new THREE.MeshStandardMaterial({ color: 0x8a9490, roughness: .7 })), turn = THREE.MathUtils.degToRad(w.heading); deck.receiveShadow = deck.castShadow = true;
+    deck.position.copy(at([w.x - Math.cos(turn) * .25, w.y - Math.sin(turn) * .25, w.feet - .025])); deck.rotation.y = turn; this.sight.add(deck);
+    for (const p of w.points) {
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(.026, 16, 12), new THREE.MeshBasicMaterial({ ...over, color: p.seen ? seen : not })); dot.position.copy(at(p.at)); dot.renderOrder = 11; this.sight.add(dot); if (!p.seen) continue;
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([at(w.eye), at(p.at)]), new THREE.LineBasicMaterial({ ...over, color: seen, opacity: .55 })); line.renderOrder = 10; this.sight.add(line);
+    }
+    const here = this.someone?.object(); if (here?.visible) this.people.position.y = this.sight.position.y + w.feet; this.draw();
   }
   /** A cut across an axis (the vertical one most square to where the camera stands, without one), its near half taken away: through
    *  the model's own middle line, where that goes through it or through the part `node`, else half way. */
