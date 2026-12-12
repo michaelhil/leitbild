@@ -821,7 +821,7 @@ const targets: ReadonlyArray<CredibilityTarget> = [
   // Natural circulation as ES-0.1 verifies it, from five minutes after the trip. Not a flat core exit: with the
   // ANS-5.1 decay heat the steam generators are still coming back from the trip's overcooling to the steam dumps'
   // set point, and the cold legs and the core exit follow their saturation temperature up (about 1.4 °C from five
-  // to ten minutes) while the core rise falls.
+  // to ten minutes) while the core rise holds steady; it falls with the decay heat once the flywheels have stopped.
   {
     id: 'rcp-core-rise-not-rising',
     caseId: 'all-rcp-trip',

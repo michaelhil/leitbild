@@ -21,7 +21,6 @@ export interface MainSteamTopology {
 
 const downstreamDemandPathCache = new WeakMap<CompiledProcessPlant, Map<number, ReadonlyArray<ProcessLinkPath>>>()
 const mainSteamTopologyCache = new WeakMap<CompiledProcessPlant, MainSteamTopology>()
-const primaryLoopResistanceCache = new WeakMap<CompiledPlantGraph, ReadonlyMap<number, number>>()
 
 const isFluidDemandTerminal = (
   system: CompiledProcessPlant,
@@ -119,30 +118,3 @@ export const mainSteamTopologyForSystem = (
   mainSteamTopologyCache.set(system, topology)
   return topology
 }
-
-const primaryLoopResistanceByPumpIndex = (
-  graph: CompiledPlantGraph,
-): ReadonlyMap<number, number> => {
-  const cached = primaryLoopResistanceCache.get(graph)
-  if (cached) return cached
-
-  const resistanceByPumpIndex = new Map<number, number>()
-  for (const component of graph.components) {
-    const loopId = primaryLoopIdForPump(component)
-    if (loopId === null) continue
-    let nominalPressureDropMPa = 0
-    for (const link of graph.links) {
-      if (primaryLoopIdForLink(graph, link) !== loopId) continue
-      nominalPressureDropMPa += Math.max(0, physicalNumber(link, 'nominalResistance', 0))
-    }
-    resistanceByPumpIndex.set(component.index, nominalPressureDropMPa / 0.5)
-  }
-
-  primaryLoopResistanceCache.set(graph, resistanceByPumpIndex)
-  return resistanceByPumpIndex
-}
-
-export const primaryLoopLinkResistanceCoefficient = (
-  component: CompiledComponent,
-  graph: CompiledPlantGraph,
-): number => primaryLoopResistanceByPumpIndex(graph).get(component.index) ?? 0

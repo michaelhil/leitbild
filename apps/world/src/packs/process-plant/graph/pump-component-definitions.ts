@@ -51,7 +51,6 @@ export const pumpComponentDefinitions: ReadonlyArray<ComponentDefinition> = [
        * no steam, no pump.
        */
       minimumDriveSteamFlowKgPerS: z.number().finite().positive().optional(),
-      loopResistanceCoefficient: z.number().finite().nonnegative().optional(),
       /**
        * The head it develops at rated speed with no flow. Its head falls along
        * a parabola from it through its nominal head at its nominal flow, which

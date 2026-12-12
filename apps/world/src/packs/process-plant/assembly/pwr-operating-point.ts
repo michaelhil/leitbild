@@ -28,13 +28,7 @@ export const pwrFullPowerParameters = (graph: PlantGraphSpec, authored: Readonly
   const sizePumps = (service: string, flow: number): void => {
     const pumps = pumpsFor(service)
     if (pumps.length === 0) throw new Error(`PWR operating point has no ${service} pump`)
-    for (const pump of pumps) {
-      const p = sized(pump)
-      const loopId = p.parameters.primaryLoopId
-      const loopResistance = service === 'primaryCoolant' ? graph.connections.filter(link => link.service === 'primaryCoolant' && link.metadata?.loopId === loopId).reduce((sum, link) => sum + Number(link.physical?.nominalResistance ?? 0), 0) / 0.5 : 0
-      const resistanceFactor = 1 + loopResistance + libraryParameterNumber(p, 'loopResistanceCoefficient')
-      set(pump, { nominalFlowKgPerS: flow / pumps.length * Math.sqrt(resistanceFactor) })
-    }
+    for (const pump of pumps) set(pump, { nominalFlowKgPerS: flow / pumps.length })
   }
   sizePumps('primaryCoolant', primaryFlow)
   // Running reactor coolant pumps heat the coolant by their shaft power, each

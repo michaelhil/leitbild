@@ -38,7 +38,7 @@ describe('process plant model composition', () => {
     // Resolved component variables, ports and semantics remain in identity.
     // Fresh sandbox Runs only; old checkpoints and proof are never rewritten.
     // Scope and operating semantics: wiki world/packs/process-plant/signals-and-actions.md.
-    expect(system.modelDigest).toBe('67a254887ddbee9b7f9df17c8f9da19cb18dcac3024db72a9be1da00dd73d57d')
+    expect(system.modelDigest).toBe('df70c236ae323a4ea25ac85c7d6691bd8cadb1a75c74fd155d679b9790cb4c94')
     const running = createProcessPlantRuntime({ system })
     running.tick(1_300)
     const persisted = JSON.parse(JSON.stringify(running.checkpoint()))

@@ -1954,27 +1954,6 @@ describe('process plant runtime', () => {
     expect(Number(runtime.readVariable(valueOf('rcs-hot-leg-a.flowKgPerS')))).toBeGreaterThan(0)
   })
 
-  test('primary loop link resistance contributes to reactor coolant pump flow target', () => {
-    // Both as the template stands: the operating point would size the pumps to the resistance.
-    const baseline = createProcessPlantRuntime({ system: compileTestSystem({ id: 'plant', graph: pressurizedWaterReactorPlantSpec }) })
-    const restricted = createProcessPlantRuntime({
-      system: compiledSystemWithConnectionPhysical('rcs-hot-leg-a', { nominalResistance: 0.4 }),
-    })
-
-    for (let index = 0; index < 160; index += 1) {
-      baseline.tick(100)
-      restricted.tick(100)
-    }
-
-    expect(Number(restricted.readVariable(valueOf('rcpA.loopFlowTargetKgPerS'))))
-      .toBeLessThan(Number(baseline.readVariable(valueOf('rcpA.loopFlowTargetKgPerS'))))
-    expect(Number(restricted.readVariable(valueOf('rcs-hot-leg-a.flowKgPerS'))))
-      .toBeLessThan(Number(baseline.readVariable(valueOf('rcs-hot-leg-a.flowKgPerS'))))
-    const baselineLoopB = Number(baseline.readVariable(valueOf('rcs-hot-leg-b.flowKgPerS')))
-    const restrictedLoopB = Number(restricted.readVariable(valueOf('rcs-hot-leg-b.flowKgPerS')))
-    expect(Math.abs(restrictedLoopB - baselineLoopB)).toBeLessThan(baselineLoopB * 0.02)
-  })
-
   test('primary and secondary network flows remain coherent across pump and header links', () => {
     const system = compiledSystemWithStaticFeedwaterValves()
     const runtime = createProcessPlantRuntime({ system })

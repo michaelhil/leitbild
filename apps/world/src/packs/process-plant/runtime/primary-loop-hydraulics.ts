@@ -4,7 +4,6 @@ import { reactorInitialThermalState } from '../reactor-initial-conditions.ts'
 import { componentVariablePath, processLinkVariablePath } from './behavior-contract.ts'
 import { parameterNumber, type ComponentNumericReadContext, libraryParameterNumber } from './component-helpers.ts'
 import { primarySystemPressurizer, primarySystemReactorCore } from './system-topology.ts'
-import { primaryLoopLinkResistanceCoefficient } from './topology-cache.ts'
 import { compressedWaterState } from './water-properties.ts'
 
 // The reactor coolant loops run in parallel between the reactor vessel's
@@ -84,15 +83,8 @@ export const primaryCircuitHydraulics = (system: CompiledProcessPlant): PrimaryC
   // The design point's hot leg carries the core outlet; its cold leg the
   // steam generator outlet, the pumps' heat reaching the coolant in the core.
   const designDensityDifference = coolantDensityKgPerM3(design.steamGeneratorOutlet, designPressure) - coolantDensityKgPerM3(design.outlet, designPressure)
-  // A loop pump's nominal flow is what it would pass with no loop to push
-  // through; its loop's links and declared resistance take it down to the
-  // rated flow, the core's share, as the operating point sizes it.
-  const rated = pumps.map(pump => ({
-    pump,
-    ratedHeadPa: parameterNumber(pump, 'nominalHeadPa'),
-    ratedFlowKgPerS: parameterNumber(pump, 'nominalFlowKgPerS')
-      / Math.sqrt(1 + libraryParameterNumber(pump, 'loopResistanceCoefficient') + primaryLoopLinkResistanceCoefficient(pump, system.graph)),
-  }))
+  // A loop pump's nominal flow is the core's share, as the operating point sizes it.
+  const rated = pumps.map(pump => ({ pump, ratedHeadPa: parameterNumber(pump, 'nominalHeadPa'), ratedFlowKgPerS: parameterNumber(pump, 'nominalFlowKgPerS') }))
   const vesselFlow = rated.reduce((sum, loop) => sum + loop.ratedFlowKgPerS, 0)
   const vesselPressureDropPa = parameterNumber(core, 'nominalPressureDropMPa') * 1_000_000
   const loops = rated.map(({ pump, ratedHeadPa, ratedFlowKgPerS }) => {

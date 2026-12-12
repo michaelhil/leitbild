@@ -16,7 +16,7 @@ export const reactorCoolantPumpReferenceIcRules = (loop: ProcessPlantReferenceLo
       id: `rcp-${lower}-trip`,
       label: `RCP ${loop} not running`,
       ruleClass: 'alarm',
-      // The run feedback, so a pump that loses its power alarms though its run command stands.
+      // The run feedback, so a pump that has lost its power alarms as one that was stopped does.
       condition: comparison({ tagId: `RCP-${loop}-RUNNING` }, '==', false),
       clearCondition: comparison({ tagId: `RCP-${loop}-RUNNING` }, '==', true),
       clearDelayMs: 1_000,

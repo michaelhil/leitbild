@@ -47,8 +47,8 @@ interface Sample {
   readonly coolingAvailability: number
 }
 
-/** Steady full power for a minute, the fault, then ten minutes sampled each second. */
-const afterFault = (fault: (act: (actionId: string) => void, write: (path: string, value: boolean) => void) => void) => {
+/** Steady full power for a minute, the fault, then ten minutes, or as many seconds as given, sampled each second. */
+const afterFault = (fault: (act: (actionId: string) => void, write: (path: string, value: boolean) => void) => void, seconds = 600) => {
   const runtime = createProcessPlantRuntime({ system: plant })
   const protection = createProcessPlantProtectionRunner({ system: plant, protection: plant.automation })
   const read = (path: string): number => Number(runtime.readVariable(path as VariablePath))
@@ -81,7 +81,7 @@ const afterFault = (fault: (act: (actionId: string) => void, write: (path: strin
     (path, value) => runtime.writeCommand({ type: 'setVariable', path: path as VariablePath, value }),
   )
   const samples: Sample[] = []
-  for (let index = 1; index <= 600; index++) {
+  for (let index = 1; index <= seconds; index++) {
     second()
     samples.push(sample(index))
   }
@@ -108,7 +108,7 @@ const naturalCirculationHolds = (fromFive: ReadonlyArray<Sample>, atFive: Sample
 }
 
 describe('all four reactor coolant pumps tripped at full power', () => {
-  const { before, at, after, read } = afterFault(act => act('trip-reactor-coolant-pumps'))
+  const { before, at, after, read } = afterFault(act => act('trip-reactor-coolant-pumps'), 900)
 
   test('starts from the full-power operating point, every loop at its rated flow', () => {
     for (const flow of before.loopFlows) expect(flow).toBeCloseTo(ratedLoopFlow, 0)
@@ -139,6 +139,8 @@ describe('all four reactor coolant pumps tripped at full power', () => {
     for (const entry of after(20)) expect(entry.coreRise, `${entry.second} s`).toBeLessThan(25)
     for (const entry of after(20)) expect(entry.coreExit, `${entry.second} s`).toBeLessThan(320)
     naturalCirculationHolds(after(300), at(300))
+    // Once the flywheels have all but stopped, the rise falls with the decay heat.
+    expect(at(900).coreRise).toBeLessThan(at(600).coreRise)
     // Far from the run-22 core exit rising 28 °C/min a minute in.
     expect((at(70).coreExit - at(50).coreExit) * 3).toBeLessThan(20)
   })
