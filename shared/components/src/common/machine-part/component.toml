@@ -8,3 +8,5 @@ mass = { unit = "kg", label = "Mass" }
 removable = { label = "Can be taken out on site" }
 off-first = { label = "Must be off first" }
 before-lifting = { label = "Before it is lifted" }
+before-refitting = { label = "Before it goes back" }
+leaves-open = { label = "Leaves an opening when it is out" }

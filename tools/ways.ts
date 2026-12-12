@@ -56,14 +56,16 @@ function meet(from: Body, to: Body, d: Vec3): { after: number; at: Vec3; points:
   return points ? { after, at, points } : undefined;
 }
 
-export function ways(buildDir: string, asset: string): { steps: ManifestWay[]; meetings: Meeting[] } {
-  const { manifest, rest } = scene(buildDir, asset), steps = (manifest.ways ?? []) as ManifestWay[], meetings: Meeting[] = [];
+/** `order`: which parts move, and which way; all of them out, without it. A job (shared/job.ts) has an order of its own, there and back. */
+export function ways(buildDir: string, asset: string, order?: readonly { node: string; back: boolean }[]): { steps: ManifestWay[]; meetings: Meeting[] } {
+  const { manifest, rest } = scene(buildDir, asset), all = (manifest.ways ?? []) as ManifestWay[], meetings: Meeting[] = [];
+  const steps = order ? order.map(({ node, back }) => { const w = all.find((x) => x.node === node)!; return back ? { ...w, moves: w.moves.map((d) => mul(d, -1)).reverse() } : w; }) : all;
   const above = new Map<string, string | null>([...manifest.components, ...manifest.surfaces].map((c: { id: string; parent: string | null }) => [c.id, c.parent]));
   const bodies = new Map<string, Body>([...rest].map(([id, { part }]) => [id, { id, tris: part.tris, min: part.min, max: part.max }]));
   /** What a step takes along: what is under its node, and what hangs on any of that. */
   const along = (node: string): Set<string> => {
     const under = (id: string | null | undefined): boolean => !!id && (id === node || under(above.get(id))), out = new Set([...bodies.keys()].filter(under));
-    for (const s of steps) if (s.with && (s.with === node || out.has(s.with) || under(s.with))) for (const id of along(s.node)) out.add(id);
+    for (const s of all) if (s.with && (s.with === node || out.has(s.with) || under(s.with))) for (const id of along(s.node)) out.add(id);
     return out;
   };
   for (const step of steps) {

@@ -338,6 +338,8 @@ if (spec.clearance) {
 // ---- 11c. the ways out: taken apart in the order of its spec's [ways], no part meets another (tools/ways.ts) ---------------------
 if (manifest.ways?.length) {
   const { ways, told } = await import("./ways.ts"), r = ways(join(glbPath, ".."), asset);
+  const { assetJobs } = await import("./jobs.ts");
+  for (const { job, wrong, parts } of await assetJobs(asset, join(glbPath, ".."))) report(!wrong.length, "job", `"${job.label}": ${job.steps.length} steps, ${parts} times a part moves${wrong.length ? "" : "; its component's facts allow it, and nothing is in the way"}`, wrong);
   report(!r.meetings.length, "ways out", `${r.steps.length} parts come out in ${r.steps.reduce((n, s) => n + s.moves.length, 0)} moves${r.meetings.length ? `; ${r.meetings.length} time(s) something is in the way` : ", and nothing is in the way"}`, r.meetings.map(told));
 }
 

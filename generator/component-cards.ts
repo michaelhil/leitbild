@@ -5,6 +5,7 @@ import { assembly, body, COMMON, declOf, lineage, read, resolve, typeOf, type Co
 import type { CardList, CardPart, CardPort, ComponentCard, Fact } from "../shared/component-card.ts";
 import type { Manifest } from "../shared/manifest.ts";
 import { ROOT } from "../tools/timeline.ts";
+import { readJobs } from "./jobs.ts";
 import { join } from "node:path";
 
 /** An edition as built: its asset, the catalogue's release id, its lifted view (generator/lift.ts) and its description file. */
@@ -106,6 +107,7 @@ export function componentCards(editions: readonly BuiltEdition[]): ComponentCard
     const inside = host.ways?.filter((y) => x.parts.some((p) => p.node === y.node)); if (inside?.length) x.ways = inside;
     break;
   }
+  for (const [id, jobs] of readJobs(join(ROOT, "jobs"))) { const x = cards.find((c) => c.id === id); if (!x) throw new Error(`jobs/${id}: there is no component of that name`); if (jobs.length) x.jobs = jobs; }
   return cards.sort((a, b) => a.label.localeCompare(b.label));
 }
 export const cardList = (cards: readonly ComponentCard[]): CardList => cards.map(({ id, label, from, release, parts }) => ({ id, label, from, model: release !== undefined, parts: parts.length }));

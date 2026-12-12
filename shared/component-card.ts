@@ -1,5 +1,6 @@
 // What the component page reads of one component (generator/component-cards.ts writes it at build, one JSON file each).
 
+import type { Job } from "./job.ts";
 import type { ManifestWay } from "./manifest.ts";
 
 /** One value, as the library answers it: nothing filled in. `value` absent: asked for, and nobody states it. */
@@ -25,6 +26,8 @@ export interface ComponentCard {
   facts: Fact[]; parts: CardPart[]; ports: CardPort[];
   /** How its model is taken apart: one part a step, in this order. */
   ways?: ManifestWay[];
+  /** Work that is done on it, step by step. */
+  jobs?: Job[];
   /** Components that have this one as a part, by id. */
   within?: { id: string; label: string; part: string }[];
 }

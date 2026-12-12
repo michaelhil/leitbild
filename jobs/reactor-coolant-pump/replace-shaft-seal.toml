@@ -1,0 +1,202 @@
+# Replace the three shaft seals of the representative pump, the motor left in place. Written for understanding and planning. Checked against
+# the pump's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
+job = "Replace the shaft seals"
+about = "All three seals come out and new ones go in, through the openings of the motor stand. The motor stays where it is."
+basis = "The order of the work follows a published list for this job at power plants (Dionne and Baum, 1984, https://www.osti.gov/servlets/purl/6061305). The split into steps, the people and the hours are our own estimates. A study for the US regulator counted 300 person-hours for one pump."
+note = "Fictional pump. For understanding and planning, not for carrying out work."
+start = ["Motor locked off", "Loop cold and almost without pressure", "Injected and cooling water shut off and drained"]
+through = ["motor-stand"]
+
+[gear.stand-hoist]
+label = "Chain hoist on the motor stand"
+carries = "2000 kg"
+
+[things.opening-cover]
+label = "Cover over the open pump"
+over = "seal-package/stage-1"
+
+[[step]]
+id = "set-up"
+do = "Set up the work area"
+say = "Lay the deck round the pump, hang the chain hoist in the motor stand, and count every tool that comes in."
+show = ["motor-stand"]
+wrong = "A tool nobody counted is a tool nobody misses."
+who = ["2 mechanics", "1 radiation protection"]
+hours = [2, 6]
+
+[[step]]
+id = "guard-off"
+do = "Take off the coupling guard"
+say = "Unbolt the two halves and bring them out through the openings."
+off = ["coupling-guard"]
+lift = "stand-hoist"
+hold = { ask = "Has the area been surveyed, and is it released for work?", by = "Radiation protection", then = ["Area surveyed and released"] }
+who = ["2 mechanics"]
+hours = [1, 2]
+
+[[step]]
+id = "measure"
+do = "Record where the shaft stands"
+say = "Measure the height of the shaft and how true it runs, and sign the readings. The new seals are set by them."
+show = ["spool-piece", "pump-coupling-half"]
+wrong = "Without these readings the shaft can only be centred by trial."
+then = ["Shaft height and run-out recorded"]
+who = ["1 mechanic", "1 engineer"]
+hours = [0.5, 1]
+
+[[step]]
+id = "shaft-down"
+do = "Let the shaft down onto its backseat"
+say = "Loosen the coupling bolts in turn. The shaft sinks a few millimetres, too little to draw here, and closes the pump from inside."
+show = ["pump-shaft", "spool-piece"]
+hold = { ask = "Are water level and pressure low enough, and will they stay there until the new seals are in?", by = "Control room", then = ["Water under the shaft kept low by the control room"] }
+critical = "From here on only the weight of the shaft keeps the reactor water in."
+wrong = "If level or pressure rises, the shaft lifts and water comes out where people work."
+facts = ["backseat-lift-pressure"]
+then = ["Shaft on its backseat"]
+who = ["2 mechanics", "1 operator"]
+hours = [1, 3]
+
+[[step]]
+id = "spool-out"
+do = "Take out the spool piece"
+say = "Take its weight on the hoist, draw the bolts, and bring it out sideways. The room it leaves is the way out for the seals."
+off = ["spool-piece"]
+lift = "stand-hoist"
+wrong = "It swings in a narrow opening: hands get caught, or it strikes the end of the shaft."
+who = ["3 mechanics"]
+hours = [1, 2]
+
+[[step]]
+id = "pipes-off"
+do = "Take off the small pipes"
+say = "Undo the pipes for injected water, leak-off and cooling water. Cap every open end at once."
+off = ["small-pipes"]
+lift = "stand-hoist"
+wrong = "Dirt in an open pipe goes straight to the new seals."
+who = ["2 mechanics"]
+hours = [1, 3]
+
+[[step]]
+id = "coupling-off"
+do = "Draw off the pump half of the coupling"
+say = "Warm it evenly until it lets go of the shaft, then lift it off."
+off = ["pump-coupling-half"]
+lift = "stand-hoist"
+wrong = "Hot work beside oily parts can start a fire. Keep a fire watch."
+who = ["2 mechanics", "1 fire watch"]
+hours = [1, 4]
+
+[[step]]
+id = "cartridge-out"
+do = "Lift out the second and third seal"
+say = "Lift them in one piece, straight up until they are clear of the shaft, then out through the opening."
+off = ["seal-package/cartridge"]
+lift = "stand-hoist"
+hold = { ask = "Is there anything loose above the opening, on the deck or in a pocket?", by = "A second person", then = ["Nothing loose above the opening"] }
+who = ["3 mechanics", "1 radiation protection"]
+hours = [1, 2]
+
+[[step]]
+id = "first-seal-out"
+do = "Lift out the first seal and cover the opening"
+say = "Lift it the same way. Put the cover on before anyone turns to anything else."
+off = ["seal-package/stage-1"]
+on = ["opening-cover"]
+lift = "stand-hoist"
+critical = "The pump is open. What falls in now can stop the plant from starting again."
+wrong = "A bolt or a tool falls in beside the shaft, and the search takes longer than the job."
+who = ["3 mechanics", "1 radiation protection"]
+hours = [1, 2]
+
+[[step]]
+id = "clean"
+do = "Clean the seat and the shaft"
+say = "Work under the cover's edge, a part of the ring at a time. Look for scratches on every surface a seal will rest on."
+show = ["pump-shaft", "main-flange"]
+wrong = "A scratch left on the seat is a leak at start-up."
+who = ["1 mechanic", "1 inspector"]
+hours = [2, 4]
+
+[[step]]
+id = "first-seal-in"
+do = "Set in the new first seal"
+say = "Take the cover off, lower the seal square onto its seat, and tighten its bolts in stages, each opposite the last."
+off = ["opening-cover"]
+on = ["seal-package/stage-1"]
+lift = "stand-hoist"
+hold = { ask = "Do the numbers on the new seals match this pump's record, and are the seat and the shaft accepted?", by = "Inspector", then = ["New part matches the pump's record", "Seat and shaft clean and whole"] }
+critical = "The pump is open until this seal sits."
+wrong = "Lowered at an angle, its face chips. It shows only at start-up, as a leak."
+who = ["3 mechanics"]
+hours = [2, 3]
+
+[[step]]
+id = "cartridge-in"
+do = "Set in the new second and third seal"
+say = "Lower them in one piece over the shaft and bolt them down."
+on = ["seal-package/cartridge"]
+lift = "stand-hoist"
+hold = { ask = "Is the gap under the first seal the same all the way round?", by = "Engineer", then = ["First seal sits level"] }
+who = ["3 mechanics"]
+hours = [1, 3]
+
+[[step]]
+id = "pipes-on"
+do = "Put back the coupling half and the pipes"
+say = "Warm the coupling half and slide it onto the shaft. When it has cooled, take the caps off and connect the pipes."
+on = ["pump-coupling-half", "small-pipes"]
+lift = "stand-hoist"
+wrong = "A cap forgotten in a pipe starves the new seals of water."
+who = ["2 mechanics", "1 fire watch"]
+hours = [2, 5]
+
+[[step]]
+id = "spool-in"
+do = "Put back the spool piece"
+say = "Bring it in from the side and set it between the two coupling halves, with the bolts hand-tight."
+on = ["spool-piece"]
+lift = "stand-hoist"
+who = ["3 mechanics"]
+hours = [1, 2]
+
+[[step]]
+id = "shaft-up"
+do = "Lift the shaft and centre it"
+say = "Tighten the coupling bolts in turn. They draw the shaft up off its backseat. Turn it by hand and centre it to the readings from before."
+show = ["pump-shaft", "spool-piece"]
+critical = "From here on the new seals keep the reactor water in."
+wrong = "A shaft off its centre shakes, and wears the new seals out."
+ends = ["Shaft on its backseat"]
+who = ["2 mechanics", "1 engineer"]
+hours = [3, 10]
+
+[[step]]
+id = "guard-on"
+do = "Put back the coupling guard"
+say = "Bolt both halves on and take the hoist down."
+on = ["coupling-guard"]
+lift = "stand-hoist"
+hold = { ask = "Does the shaft run true, within the maker's limit, and is the reading signed?", by = "Engineer", then = ["Shafts run true"] }
+who = ["2 mechanics"]
+hours = [1, 2]
+
+[[step]]
+id = "fill"
+do = "Let the water back in and look for leaks"
+say = "Open the injected and the cooling water, let the air out, and watch every joint that was open."
+show = ["small-pipes", "seal-package"]
+wrong = "Air left in the seals lets them run dry in the first minutes."
+ends = ["Injected and cooling water shut off and drained"]
+who = ["1 mechanic", "1 engineer", "1 operator"]
+hours = [2, 6]
+
+[[step]]
+id = "hand-back"
+do = "Clear the area and hand the pump back"
+say = "Take up the deck, take the locks off the motor, and tell the control room what was done and what to watch at the first start."
+show = ["motor"]
+hold = { ask = "Are the seals tight, and is every tool and part on the list accounted for?", by = "Engineer and lead mechanic", then = ["Seals filled and tight", "Tools and parts counted, none missing"] }
+ends = ["Motor locked off"]
+who = ["2 mechanics", "1 engineer", "1 operator"]
+hours = [1, 3]

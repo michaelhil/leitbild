@@ -4,7 +4,8 @@
 import { comesOut, type CardList, type CardPart, type ComponentCard, type Fact } from "../../shared/component-card.ts";
 import type { JointValue } from "../../shared/pose.ts";
 import type { RoomJoint, RoomRelease } from "../../shared/room.ts";
-import { PLAIN, type Axis, type ComponentView, type Look, type Side } from "./component-view.ts";
+import { PLAIN, type Axis, type ComponentView, type Look, type Out, type Side } from "./component-view.ts";
+import { jobAddress, jobPanel, lookAt, MOVE_MS, stepsOf, summary, workAt, type Work } from "./component-job.ts";
 import { isCurve, KNOWN, quantity, sorted, spread } from "./component-facts.ts";
 import { button, h } from "./dom.ts";
 import { brand, icon } from "./room-controls.ts";
@@ -12,7 +13,9 @@ import { API } from "./room-paths.ts";
 
 const read = async <T>(url: string): Promise<T> => { const r = await fetch(url, { cache: "no-cache" }); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json() as Promise<T>; };
 const address = (id: string, part?: string) => "#" + [id, ...(part ? part.split("/") : [])].map(encodeURIComponent).join("/");
-const TABS = ["Facts", "Parts", "Connections"] as const;
+const TABS = ["Facts", "Parts", "Connections", "Jobs"] as const;
+/** Milliseconds one step of taking a model apart is shown in, and the longest putting it together again takes. */
+const STEP_MS = 340, BACK_MS = 1400;
 /** A model higher than this (metres) shows a person beside it from the start. */
 const TALL = 2.5, MAIN = 8;
 /** Where a model is seen from first. What a person works at or looks at shows its face to -x (the asset contract: x is the way its
@@ -29,6 +32,8 @@ export async function startComponentApp() {
 
   const [list, { releases }] = await Promise.all([read<CardList>("/components/index.json"), read<{ releases: RoomRelease[] }>(API + "/catalog")]);
   let card: ComponentCard | undefined, part: CardPart | undefined, tab: typeof TABS[number] = "Facts", look: Look = PLAIN, view: ComponentView | undefined, turn = 0, find = "", person = false, moreOpen = false, before: Side | undefined;
+  /** How many steps the model is taken apart, with the part of the next that is done; the job that is open, and what its briefing has uncovered. */
+  let apart: number | undefined, work: Work | undefined, seen = new Set<string>();
   const cards = new Map<string, Promise<ComponentCard>>();
   const cardOf = (id: string) => { let c = cards.get(id); if (!c) cards.set(id, c = read<ComponentCard>(`/components/${encodeURIComponent(id)}.json`)); return c; };
   const release = () => releases.find((r) => r.id === card?.release);
@@ -40,7 +45,7 @@ export async function startComponentApp() {
     if (view) return view;
     const { ComponentView } = await import("./component-view.ts");
     view ??= new ComponentView(canvas, {
-      pick(node) { const p = card?.parts.find((q) => q.node === node); if (p !== part) choose(p, "picture"); },
+      pick(node) { if (work) return; const p = card?.parts.find((q) => q.node === node); if (p !== part) choose(p, "picture"); },
       hover(node, x, y) {
         const p = node && card?.parts.find((q) => q.node === node); tip.hidden = !p; if (!p) return;
         const r = stage.getBoundingClientRect(); tip.textContent = p.label; tip.style.transform = `translate(${Math.min(x - r.left + 14, r.width - tip.offsetWidth - 8)}px, ${Math.max(8, y - r.top - 34)}px)`;
@@ -54,22 +59,42 @@ export async function startComponentApp() {
   async function stand(on: boolean) {
     person = on; drawTools();
     try { await view?.person(on, releases.find((r) => r.peopleUrl && !r.retained)); } catch { person = false; drawTools(); }
-    if (!part) view?.fit();
+    if (!part && !work?.at) view?.fit();
   }
 
   /** A cut is looked at square on; closed again, the model is seen from where it was before. */
-  const cutOpen = (cut: Look["cut"]) => { if (!look.cut) before = view!.side(); view!.halt(); set({ cut, apart: undefined }); if (cut) view!.face(cut, part?.node); else view!.fit(part?.node, before); };
+  const cutOpen = (cut: Look["cut"]) => { if (!look.cut) before = view!.side(); view!.halt(); apart = undefined; set({ cut, out: undefined, lit: undefined }); if (cut) view!.face(cut, part?.node); else view!.fit(part?.node, before); };
   /** Taken apart step by step, as far as the chosen part comes out, or all of it; and together again. */
   const steps = () => card?.ways?.length ?? 0;
   const stepName = (at: number) => { const n = Math.ceil(at), w = card!.ways![n - 1]; return w ? `${n} of ${steps()}: ${card!.parts.find((p) => p.node === w.node)?.label ?? ""}` : "Together"; };
+  const outAt = (at: number): Out => Object.fromEntries(card!.ways!.map((w, i) => [w.node, Math.min(1, Math.max(0, at - i))]));
+  const apartTo = (at: number) => {
+    apart = at; look = { ...look, out: outAt(at), lit: at % 1 ? [card!.ways![Math.floor(at)]!.node] : undefined }; view?.set(look);
+    const s = tools.querySelector<HTMLInputElement>(".cp-steps"), o = tools.querySelector("output"); if (s && document.activeElement !== s) s.value = String(at); if (o) o.textContent = stepName(at);
+  };
   function takeApart(on: boolean) {
-    if (look.cut) set({ cut: undefined }); const to = !on ? 0 : part && comesOut(card!, part)?.last || steps();
-    if (on) set({ apart: look.apart ?? 0 });
-    view!.takeApart(to, (at) => { look = { ...look, apart: at }; view?.set(look); const s = tools.querySelector<HTMLInputElement>(".cp-steps"), o = tools.querySelector("output"); if (s) s.value = String(at); if (o) o.textContent = stepName(at); if (at === 0 && !on) set({ apart: undefined }); });
+    const from = apart ?? 0, to = !on ? 0 : part && comesOut(card!, part)?.last || steps(); if (look.cut) look = { ...look, cut: undefined };
+    if (on) { apart = from; drawTools(); } view!.set(look); view!.fit(undefined, undefined, false, [outAt(to)]);
+    view!.play(to > from ? (to - from) * STEP_MS : Math.min(BACK_MS, (from - to) * STEP_MS), (t) => { apartTo(t === 1 ? to : from + (to - from) * t); if (t === 1 && !on) { apart = undefined; set({ out: undefined, lit: undefined }); } });
   }
+  /** The step of the job that is open: its parts move once, then the picture stands still, and what went back on is seen closer.
+   *  `moves` false: as it is when done. */
+  function playStep(moves = true) {
+    const w = work!, { about, outs, moving, settled } = lookAt(card!, w, 1);
+    const show = (t: number) => { look = lookAt(card!, w, t).look; view?.set(look); if (t === 1 && settled) view?.fit(settled, undefined, false, [outs.at(-1)]); };
+    if (!view?.placed) return; show(moves && moving ? 0 : 1); view.fit(about, about.length ? undefined : sideOf(release()!), false, outs); view.play(moves ? moving * MOVE_MS : 0, show);
+  }
+  const walk = (by: number) => { const all = stepsOf(work!), i = all.indexOf(work!.at) + by; return i >= 0 && i < all.length ? jobAddress(card!, work!.job, work!.briefing, all[i]!) : undefined; };
   function drawTools() {
     if (!card || !release()) { tools.replaceChildren(); return; }
     const cut = look.cut, press = (label: string, on: boolean, run: () => void, title?: string) => { const b = button(label, run, "cp-tool"); b.setAttribute("aria-pressed", String(on)); if (title) b.title = title; return b; };
+    if (work) {
+      const all = stepsOf(work), go = (label: string, by: number, main = false) => { const b = press(label, false, () => { location.hash = walk(by)!; }); b.removeAttribute("aria-pressed"); b.disabled = !walk(by); if (main) b.classList.add("cp-main"); return b; };
+      const again = press("Again", false, () => playStep(), "Show the movement of this step again"); again.removeAttribute("aria-pressed"); again.disabled = !lookAt(card, work, 1).moving;
+      const fit = button("", () => { const { about, outs, settled } = lookAt(card!, work!, 1); view?.fit(settled ?? about, undefined, false, settled ? [outs.at(-1)] : outs); }, "cp-tool cp-square"); fit.append(icon("fit")); fit.title = "Show what the step is about"; fit.setAttribute("aria-label", fit.title);
+      const row = h("div", "cp-bar", go("Back", -1), h("output", "cp-count", work.at ? `${all.indexOf(work.at)} of ${all.length - 1}` : "Start"), go("Next", 1, true), again, fit);
+      tools.replaceChildren(row); view?.above(stage.getBoundingClientRect().bottom - row.getBoundingClientRect().top); return;
+    }
     const row = h("div", "cp-bar", press("Cut open", !!cut, () => cutOpen(cut ? undefined : view!.cutAt(undefined, part?.node))));
     if (cut) {
       const slide = h("input"); slide.type = "range"; slide.min = "0"; slide.max = "1"; slide.step = ".002"; slide.value = String(cut.away > 0 ? 1 - cut.at : cut.at); slide.setAttribute("aria-label", "Where it is cut");
@@ -78,10 +103,10 @@ export async function startComponentApp() {
       row.append(slide, h("span", "cp-ways", way("Front", "x"), way("Side", "y"), way("Top", "z")));
     }
     if (steps()) {
-      row.append(press("Take apart", look.apart !== undefined, () => takeApart(look.apart === undefined), "One part after the other, in the order they come off"));
-      if (look.apart !== undefined) {
-        const slide = h("input", "cp-steps"), out = h("output", "cp-step", stepName(look.apart)); slide.type = "range"; slide.min = "0"; slide.max = String(steps()); slide.step = ".02"; slide.value = String(look.apart); slide.setAttribute("aria-label", "How far it is taken apart");
-        slide.oninput = () => { view?.halt(); look = { ...look, apart: Number(slide.value) }; view?.set(look); out.textContent = stepName(look.apart!); slide.setAttribute("aria-valuetext", out.textContent); };
+      row.append(press("Take apart", apart !== undefined, () => takeApart(apart === undefined), "One part after the other, in the order they come off"));
+      if (apart !== undefined) {
+        const slide = h("input", "cp-steps"), out = h("output", "cp-step", stepName(apart)); slide.type = "range"; slide.min = "0"; slide.max = String(steps()); slide.step = ".02"; slide.value = String(apart); slide.setAttribute("aria-label", "How far it is taken apart");
+        slide.oninput = () => { view?.halt(); apartTo(Number(slide.value)); slide.setAttribute("aria-valuetext", out.textContent!); };
         row.append(slide, out);
       }
     }
@@ -101,9 +126,10 @@ export async function startComponentApp() {
   function factRow(f: Fact): HTMLElement {
     const known = f.known ? KNOWN[f.known] ?? { word: f.known, means: "", tone: "weak" as const } : undefined, text = quantity(f), vs = [f.value].flat();
     const numbers = isCurve(f), list = !text && Array.isArray(f.value) && links(f.value);
+    const lines = !text && !numbers && !list && vs.length > 1 && vs.some((v) => String(v).includes(" ")) ? h("span", "cp-lines", ...vs.map((v) => h("span", null, String(v)))) : undefined;
     const words = !text && !numbers && !list && f.value !== undefined ? vs.map((v) => v === true ? "Yes" : v === false ? "No" : String(v)).join(", ") : undefined;
     const row = h("details", "cp-fact" + (words && words.length > 26 ? " cp-long" : ""), h("summary", null, h("span", "cp-name", f.label),
-      h("span", "cp-value" + (f.value === undefined ? " cp-unset" : ""), f.fault ? "Not usable" : f.value === undefined ? "Not known" : text ?? (numbers ? curve(vs as number[]) : list || words || "")),
+      h("span", "cp-value" + (f.value === undefined ? " cp-unset" : ""), f.fault ? "Not usable" : f.value === undefined ? "Not known" : text ?? (numbers ? curve(vs as number[]) : list || lines || words || "")),
       known && h("span", "cp-known cp-" + known.tone, (words || list) && f.known === "assumed" ? "Our judgement" : known.word)));
     const body = h("div", "cp-why");
     if (f.fault) body.append(h("p", null, f.fault));
@@ -145,6 +171,7 @@ export async function startComponentApp() {
   function body(): Node[] {
     const c = card!, r = release();
     if (tab === "Parts") return [tree()];
+    if (tab === "Jobs") return [h("div", "cp-joblist", ...c.jobs!.map((j) => { const a = h("a", "cp-item", h("span", null, h("strong", null, j.label), h("small", null, summary(j)))); a.href = jobAddress(c, j); return a; }))];
     if (tab === "Connections") return [h("div", "cp-ports", ...c.ports.map((p) => h("section", null, h("h3", null, p.label), h("p", "cp-fine", { in: "Into the component", out: "Out of the component", both: "Both ways" }[p.dir] ?? p.dir),
       h("div", "cp-facts", ...p.facts.flatMap((n) => c.facts.filter((f) => f.name === n)).map(factRow)))))];
     if (part) { const facts = factList(part.facts); return facts.length ? facts : [h("p", "cp-none", "Nothing is stated about this part yet.")]; }
@@ -152,7 +179,7 @@ export async function startComponentApp() {
     return [...(size ? [size] : []), ...(r && !c.root ? adjusters(r) : []), ...factList(c.facts)];
   }
   function drawCard() {
-    const c = card!, has = { Facts: true, Parts: c.parts.length > 0, Connections: c.ports.length > 0 };
+    const c = card!, has = { Facts: true, Parts: c.parts.length > 0, Connections: c.ports.length > 0, Jobs: !part && !!c.jobs?.length };
     const crumbs = h("nav", "cp-crumbs"); crumbs.setAttribute("aria-label", "Where you are");
     const up = (label: string, href: string) => { const a = h("a", null, label); a.href = href; return a; };
     crumbs.append(up("All components", "#"), ...(part ? [up(c.label, address(c.id)), ...above(part).map((p) => up(p.label, address(c.id, p.id)))] : []));
@@ -170,6 +197,15 @@ export async function startComponentApp() {
     const tabs = h("div", "cp-tabs", ...TABS.filter((t) => has[t]).map((t) => { const b = button(t, () => { tab = t; drawCard(); }); b.setAttribute("aria-pressed", String(t === tab)); return b; }));
     const scroll = h("div", "cp-scroll", ...body()), kept = panel.querySelector(".cp-scroll"), same = panel.dataset.shows === [c.id, part?.id, tab].join("|"), top = kept?.scrollTop ?? 0;
     panel.replaceChildren(h("div", "cp-brand", brand()), head, tabs, scroll); panel.dataset.shows = [c.id, part?.id, tab].join("|"); if (same) scroll.scrollTop = top;
+  }
+  function drawJob() {
+    const c = card!, w = work!, key = [c.id, w.job.id, w.briefing].join("|"), same = panel.dataset.shows === key, top = panel.querySelector(".cp-scroll")?.scrollTop ?? 0;
+    const crumbs = h("nav", "cp-crumbs"); crumbs.setAttribute("aria-label", "Where you are"); for (const [label, href] of [["All components", "#"], [c.label, address(c.id)]]) { const a = h("a", null, label); a.href = href!; crumbs.append(a); }
+    const scroll = h("div", "cp-scroll cp-jobscroll"), [ways, steps] = jobPanel(c, w, factRow, seen, drawJob);
+    scroll.append(steps!); panel.replaceChildren(h("div", "cp-brand", brand()), h("header", "cp-head", crumbs, h("h1", null, w.job.label), ways!), scroll, h("p", "cp-foot", w.job.note)); panel.dataset.shows = key;
+    if (same) scroll.scrollTop = top;
+    const open = scroll.querySelector<HTMLElement>(".cp-open"); if (open) { const at = open.offsetTop - scroll.offsetTop, low = at + open.offsetHeight; if (at < scroll.scrollTop || low > scroll.scrollTop + scroll.clientHeight) scroll.scrollTop = Math.max(0, at - 8); }
+    document.title = `${w.job.label} · ${c.label} · Synergon`;
   }
   function drawList() {
     const search = h("input", "cp-search"); search.type = "search"; search.placeholder = "Find a component"; search.setAttribute("aria-label", "Find a component"); search.value = find;
@@ -195,12 +231,13 @@ export async function startComponentApp() {
   }
   async function go() {
     const [id, ...rest] = location.hash.slice(1).split("/").map(decodeURIComponent), mine = ++turn;
-    if (!id) { card = part = undefined; look = PLAIN; view?.hide(); canvas.hidden = true; note.textContent = ""; note.replaceChildren(h("p", null, "Choose a component.")); drawTools(); drawList(); document.title = "Components · Synergon"; return; }
+    const left = work; work = undefined;
+    if (!id) { card = part = undefined; apart = undefined; look = PLAIN; view?.hide(); canvas.hidden = true; note.textContent = ""; note.replaceChildren(h("p", null, "Choose a component.")); drawTools(); drawList(); document.title = "Components · Synergon"; return; }
     if (card?.id !== id) {
       if (!list.some((x) => x.id === id)) { location.hash = ""; return; }
       const next = await cardOf(id); if (mine !== turn) return;
-      card = next; part = undefined; tab = "Facts"; look = PLAIN; note.replaceChildren();
-      const r = release(); canvas.hidden = !r; part = partAt(rest.join("/")); drawCard(); drawTools();
+      card = next; part = undefined; tab = "Facts"; look = PLAIN; apart = undefined; note.replaceChildren();
+      const r = release(); canvas.hidden = !r; work = rest[0] === "jobs" ? workAt(card, rest.slice(1)) : undefined; part = partAt(rest.join("/")); if (work) drawJob(); else drawCard(); drawTools();
       if (!r) { view?.hide(); note.replaceChildren(h("div", "cp-nomodel", h("strong", null, card.label), h("p", null, "No 3-D model of its own yet."))); return; }
       stage.dataset.state = "loading"; note.replaceChildren(h("p", null, "Loading the model."));
       try {
@@ -209,6 +246,12 @@ export async function startComponentApp() {
         note.replaceChildren(); v.set(look); person = false; stage.dataset.state = "ready"; if ((r.height ?? 0) > TALL && !card.root) void stand(true); else drawTools();
       } catch (e) { if (mine === turn) { note.replaceChildren(h("p", null, "The model did not load. " + (e instanceof Error ? e.message : ""))); stage.dataset.state = "failed"; } return; }
     }
+    work = rest[0] === "jobs" ? workAt(card, rest.slice(1)) : undefined;
+    if (work) {
+      if (!left || left.job !== work.job) seen = new Set(); const all = work.job.steps, back = left?.job === work.job && left.at > work.at;
+      if (!left) { part = undefined; apart = undefined; } drawJob(); drawTools(); if (!left || left.at !== work.at || left.job !== work.job) playStep(!back && all.length > 0); return;
+    }
+    if (left) { look = PLAIN; view?.halt(); view?.set(look); tab = "Jobs"; drawTools(); view?.fit(undefined, sideOf(release()!)); }
     const p = partAt(rest.join("/")); if (p !== part || p) choose(p, "panel"); else { drawCard(); document.title = `${card!.label} · Synergon`; }
   }
   addEventListener("hashchange", () => void go());

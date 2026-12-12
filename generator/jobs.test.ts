@@ -1,0 +1,89 @@
+// The jobs (jobs/<component>/*.toml): each one is allowed by its component's facts, and the check sees the mistakes that would hurt someone.
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { loadRoomLibrary } from "../server/room-library.ts";
+import type { CardPart, ComponentCard } from "../shared/component-card.ts";
+import { after, effort, faults, type Job } from "../shared/job.ts";
+import { readJob } from "./jobs.ts";
+
+const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); let cards: ComponentCard[];
+beforeAll(async () => { cards = (await loadRoomLibrary(join(tmp, "build"))).cards; }, 120_000);
+afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+const jobs = () => cards.flatMap((card) => (card.jobs ?? []).map((job) => ({ card, job })));
+
+test("every job is allowed by its component, and ends as it began: everything back on", () => {
+  expect(jobs().length).toBeGreaterThan(0);
+  for (const { card, job } of jobs()) {
+    expect(faults(job, card)).toEqual([]);
+    const end = after(job, card, job.steps.length); expect([end.out, end.things]).toEqual([[], []]);
+    expect(effort(job).clock[1]).toBeGreaterThan(0);
+  }
+});
+
+describe("a job with a mistake in it is refused", () => {
+  /** Each is made in every job that has what it needs; `made` counts them, so that none passes for want of a job. */
+  const cases: [string, (job: Job, card: ComponentCard) => boolean][] = [
+    ["a hold deleted", (j) => { const s = j.steps.find((x) => x.hold); if (s) delete s.hold; return !!s; }],
+    ["every hold moved to the end", (j) => { const held = j.steps.filter((x) => x.hold), last = j.steps.at(-1)!; for (const s of held) if (s !== last) { last.then = [...last.then ?? [], ...s.hold!.then]; delete s.hold; } return held.length > 1; }],
+    ["no lifting gear for a heavy part that goes back", (j) => { const s = j.steps.find((x) => x.on && x.lift); if (s) delete s.lift; return !!s; }],
+    ["gear that is too weak", (j) => { for (const g of Object.values(j.gear ?? {})) g.carries = 30; return !!j.gear; }],
+    ["two steps the wrong way round", (j) => { const a = j.steps.findIndex((x) => x.off); const b = j.steps.findIndex((x, i) => i > a && x.off); if (b < 0) return false; [j.steps[a], j.steps[b]] = [j.steps[b]!, j.steps[a]!]; return true; }],
+    ["the last part forgotten", (j) => { const i = j.steps.findLastIndex((x) => x.on); if (i >= 0) j.steps.splice(i, 1); return i >= 0; }],
+    ["a cover left on", (j) => { const s = j.steps.find((x) => x.off?.some((id) => j.things?.[id])); if (s) s.off = s.off!.filter((id) => !j.things![id]); return !!s; }],
+    ["an opening left uncovered", (j) => { const s = j.steps.find((x) => x.on?.some((id) => j.things?.[id])); if (s) s.on = s.on!.filter((id) => !j.things![id]); return !!s; }],
+    ["every critical point deleted", (j) => { const some = j.steps.some((s) => s.critical); for (const s of j.steps) delete s.critical; return some; }],
+    ["a part that is not there", (j) => { j.steps[0]!.show = ["no-such-part"]; return true; }],
+  ];
+  for (const [name, spoil] of cases) test(name, () => {
+    let made = 0; for (const { card, job } of jobs()) { const j = structuredClone(job); if (spoil(j, card)) { made++; expect(faults(j, card)).not.toEqual([]); } }
+    expect(made).toBeGreaterThan(0);
+  });
+  test("any step left out that changes something", () => {
+    for (const { card, job } of jobs()) for (const [i, s] of job.steps.entries()) if (s.off || s.on || s.then || s.ends || s.hold) { const j = structuredClone(job); j.steps.splice(i, 1); expect([s.id, faults(j, card).length > 0]).toEqual([s.id, true]); }
+  });
+});
+
+test("a job file says what is wrong with it", () => {
+  expect(() => readJob('job = "X"\nabout = "a"\nbasis = "b"\nnote = "c"\nstart = ["d"]\ntorque = 3\n[[step]]\nid = "one"\ndo = "One"\nsay = ""\nhours = [4, 2]', "x")).toThrow(/"torque" is not a word here[\s\S]*say: has to be a sentence[\s\S]*hours: has to be least and most/);
+});
+
+/** A job of three steps on another component of the library, one that has nothing in common with the first: a screen is swapped. */
+test("a three-step job on a wall display", () => {
+  const { card, job } = screenSwap(cards);
+  expect(faults(job, card)).toEqual([]);
+  expect(after(job, card, 1).out.map((p) => p.label)).toEqual([card.parts.find((p) => p.id === "panel")!.label]);
+  const alone = structuredClone(job); delete alone.steps[0]!.lift; expect(faults(alone, card).join()).toContain("does not say what lifts it");
+});
+export function screenSwap(all: readonly ComponentCard[]): { card: ComponentCard; job: Job } {
+  const card = structuredClone(all.find((c) => c.parts.some((p) => p.id === "panel") && c.parts.some((p) => p.id === "mount"))!), panel = card.parts.find((p) => p.id === "panel")! as CardPart;
+  panel.facts.push({ name: "mass", label: "Mass", value: 38, range: 6, unit: "kg", known: "assumed" }, { name: "before-lifting", label: "Before it is lifted", value: ["Screen switched off and unplugged"] });
+  card.ways = [{ node: panel.node!, moves: [[-.4, 0, 0], [0, 1.6, 0]], param: "" }];
+  const job = readJob(`job = "Swap the screen"
+about = "The old screen comes off its bracket and a new one goes on."
+basis = "Our own estimate."
+note = "An example."
+start = ["Screen switched off and unplugged"]
+[gear.two]
+label = "Two people, each at one end"
+carries = "50 kg"
+[[step]]
+id = "off"
+do = "Take the old screen off"
+say = "Lift it out of the bracket and carry it aside."
+off = ["panel"]
+lift = "two"
+[[step]]
+id = "look"
+do = "Look at the bracket"
+say = "All four screws tight?"
+show = ["mount"]
+[[step]]
+id = "on"
+do = "Hang the new screen"
+say = "Set it on the bracket until it clicks."
+on = ["panel"]
+lift = "two"`, "swap-screen");
+  card.jobs = [job]; return { card, job };
+}

@@ -1,0 +1,74 @@
+// A job on a component, as the component page shows it: the panel's steps or briefing, and what the picture shows of a step. The job
+// and its meaning are shared/job.ts; component-app.ts owns the page. Nothing here knows a job or a component by name.
+import type { CardPart, ComponentCard, Fact } from "../../shared/component-card.ts";
+import { after, effort, moves, pieces, type Job, type JobStep } from "../../shared/job.ts";
+import { PLAIN, type Look, type Out } from "./component-view.ts";
+import { number, quantity } from "./component-facts.ts";
+import { button, h } from "./dom.ts";
+
+/** `at`: which step, from 1; 0 is before the first. A briefing goes through the steps where somebody must stop or cannot go back. */
+export interface Work { job: Job; at: number; briefing: boolean }
+/** Milliseconds one part takes on its way in or out. */
+export const MOVE_MS = 1500;
+
+export const briefed = (job: Job) => job.steps.flatMap((s, i) => s.critical || s.hold ? [i + 1] : []);
+export const stepsOf = (w: Pick<Work, "job" | "briefing">) => [0, ...(w.briefing ? briefed(w.job) : w.job.steps.map((_, i) => i + 1))];
+export const jobAddress = (card: ComponentCard, job: Job, briefing = false, at = 0) => "#" + [card.id, "jobs", job.id, ...(briefing ? ["briefing"] : []), ...(at ? [job.steps[at - 1]!.id] : [])].map(encodeURIComponent).join("/");
+/** What an address after "jobs" means. */
+export function workAt(card: ComponentCard, [id, ...rest]: string[]): Work | undefined {
+  const job = card.jobs?.find((j) => j.id === id); if (!job) return undefined;
+  const briefing = rest[0] === "briefing"; return { job, briefing, at: Math.max(0, job.steps.findIndex((s) => s.id === rest[briefing ? 1 : 0]) + 1) };
+}
+
+const nodes = (card: ComponentCard, ids: readonly string[] = []) => ids.flatMap((id) => card.parts.find((p) => p.id === id)?.node ?? []);
+const outs = (parts: readonly CardPart[]): Record<string, number> => Object.fromEntries(parts.map((p) => [p.node!, 1]));
+/** What the picture shows of a step when `t` of it is done, 0 to 1: its parts one after the other on their way, what came off before as
+ *  an outline, and the parts in front of the work as one too. `about`: what the camera goes to, in
+ *  each of `outs`, its places; `settled`: what it goes to when nothing moves any more, if that is somewhere else, the place of the work. */
+export function lookAt(card: ComponentCard, { job, at }: Work, t: number): { look: Look; about: string[]; outs: Out[]; moving: number; settled?: string[] } {
+  const step = job.steps[at - 1]; if (!step) return { look: { ...PLAIN, out: {} }, about: [], outs: [{}], moving: 0 };
+  const before = after(job, card, at - 1), end = after(job, card, at), all = moves(card, step), out = outs(before.out);
+  all.forEach(({ part, back }, i) => { const done = Math.min(1, Math.max(0, t * all.length - i)); out[part.node!] = back ? 1 - done : done; });
+  const moved = all.map((m) => m.part.node!), shown = nodes(card, step.show), lit = [...moved, ...shown], things = t < 1 ? before.things.filter((x) => !step.off?.includes(x)) : end.things;
+  const place = lit.length ? [...new Set([...lit, ...nodes(card, job.through)])] : [];
+  const faint = [...before.out.map((p) => p.node!).filter((n) => !moved.includes(n)), ...nodes(card, job.through)].filter((n) => !lit.includes(n));
+  return { look: { ...PLAIN, out, lit, faint, covers: things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""])) }, about: all.length ? lit : place, outs: [outs(before.out), outs(end.out)], moving: all.length, ...(all.length && all.every((m) => m.back) ? { settled: place } : {}) };
+}
+
+const hours = ([lo, hi]: readonly [number, number]) => lo === hi ? `${number(lo)} h` : `${number(lo)} to ${number(hi)} h`;
+export const summary = (job: Job) => { const e = effort(job); return `${job.steps.length} steps · ${hours(e.clock)}`; };
+
+/** The panel under the page's heading: the steps, the open one told in full. `seen`: what a briefing has uncovered. */
+export function jobPanel(card: ComponentCard, w: Work, row: (f: Fact) => HTMLElement, seen: Set<string>, redraw: () => void): Node[] {
+  const { job, at, briefing } = w, link = (label: string, on: boolean, href: string) => { const a = h("a", null, label); a.href = href; if (on) a.setAttribute("aria-current", "true"); return a; };
+  const list = h("ol", "cp-job", ...stepsOf(w).map((n) => {
+    const step = job.steps[n - 1], a = link(step?.do ?? "Before the work starts", n === at, jobAddress(card, job, briefing, n)); a.className = "cp-jobstep"; a.prepend(h("span", "cp-num", n ? String(n) : ""));
+    if (step?.critical) a.append(h("span", "cp-mark cp-danger", "Critical")); if (step?.hold) a.append(h("span", "cp-mark", "Stop"));
+    const li = h("li", null, a); if (n === at) { li.className = "cp-open"; li.append(step ? told(card, job, step, briefing, row, seen, redraw) : start(job, briefing)); } return li;
+  }));
+  return [briefed(job).length ? h("div", "cp-ways cp-jobways", link("All steps", !briefing, jobAddress(card, job, false, at)), link("Briefing", briefing, jobAddress(card, job, true, briefed(job).includes(at) ? at : 0))) : h("span"), list];
+}
+function start(job: Job, briefing: boolean): HTMLElement {
+  const e = effort(job);
+  return h("div", "cp-told", h("p", null, briefing ? "For the crew, together, before anyone starts. Each step here has a point where somebody must stop, or cannot go back. Say the answer first, then uncover it." : job.about),
+    h("h3", null, "What must be so first"), h("ul", null, ...job.start.map((x) => h("li", null, x))),
+    h("h3", null, "How much work"), h("p", null, `${hours(e.clock)} on the clock, ${hours(e.people)} of people's time.`), h("p", "cp-fine", ...job.basis.split(/(https:\/\/[^\s),]*[^\s),.])/).map((x) => { if (!x.startsWith("https://")) return x; const a = h("a", null, new URL(x).hostname.replace(/^www\./, "")); a.href = x; a.target = "_blank"; a.rel = "noopener"; return a; })));
+}
+function told(card: ComponentCard, job: Job, step: JobStep, briefing: boolean, row: (f: Fact) => HTMLElement, seen: Set<string>, redraw: () => void): HTMLElement {
+  /** In a briefing the answer stays covered until the crew has said it. */
+  const box = (kind: string, title: string, ask: string, ...text: string[]) => {
+    const key = step.id + " " + kind; if (!briefing || seen.has(key)) return h("section", "cp-box cp-" + kind, h("h3", null, title), ...text.map((x) => h("p", null, x)));
+    return h("section", "cp-box cp-ask", h("h3", null, ask), button("Uncover", () => { seen.add(key); redraw(); }, "cp-quiet"));
+  };
+  const moved = [...new Set(moves(card, step).map((m) => m.part))], ids = [...step.off ?? [], ...step.on ?? []], gear = step.lift ? job.gear?.[step.lift] : undefined;
+  const heavy = ids.flatMap((id) => { const p = card.parts.find((q) => q.id === id), f = p?.facts.find((x) => x.name === "mass") ?? card.parts.find((q) => q.id === p?.parent)?.facts.find((x) => x.name === "mass"); return p && f && moved.some((m) => pieces(card, p).includes(m)) ? [`${p.label}: ${quantity(f)}${f.range ? `, give or take ${number(f.range)}` : ""}`] : []; });
+  const line = (name: string, ...text: string[]) => text.length ? [h("dt", null, name), h("dd", null, ...text.map((x) => h("div", null, x)))] : [];
+  return h("div", "cp-told",
+    ...(step.hold ? [box("stop", `Stop. ${step.hold.by} says go`, "Who has to say go, and what do they check?", ...(briefing ? [step.hold.by + ": " + lower(step.hold.ask)] : [step.hold.ask]))] : []),
+    h("p", "cp-do", step.say),
+    ...(step.critical ? [box("danger", "Critical", "What makes this step critical?", step.critical)] : []),
+    ...(step.wrong ? [box("wrong", "What can go wrong", "What can go wrong, and what follows?", step.wrong)] : []),
+    h("dl", "cp-list2", ...line("Weight", ...heavy), ...line("Lifted with", ...(gear ? [`${gear.label}, carries ${quantity({ value: gear.carries, unit: "kg" })}`] : [])), ...line("Who", ...(step.who ? [step.who.join(", ")] : [])), ...line("Time", ...(step.hours ? [hours(step.hours)] : []))),
+    ...(step.facts?.length ? [h("div", "cp-facts", ...step.facts.flatMap((n) => card.facts.filter((f) => f.name === n)).map(row))] : []));
+}
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);

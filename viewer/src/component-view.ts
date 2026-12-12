@@ -14,23 +14,23 @@ import { LIGHTING } from "./room-lighting-params.ts";
 import type { RoomAvatar } from "./room-person-renderer.ts";
 
 export type Axis = "x" | "y" | "z";
+export type Out = Readonly<Record<string, number>>;
 /** node ids are the model's. rest: what is drawn of everything but the chosen part. cut: where the plane stands between the model's
- *  two ends along a model axis (0 to 1), and which side of it is taken away. apart: how many steps it has been taken apart, with the
- *  part of the next that is done; a model is cut or taken apart, not both. */
+ *  two ends along a model axis (0 to 1), and which side of it is taken away. out: how far parts are on their way out, 0 to 1;
+ *  a model is cut or taken apart, not both. lit: the parts it is about, faint: drawn as an outline only. covers: a lid where each of these
+ *  parts was. */
 export interface Look {
   part?: string; rest: "shown" | "faded" | "hidden"; hidden: readonly string[];
-  cut?: { axis: Axis; at: number; away: 1 | -1 }; apart?: number; pose: Record<string, JointValue>;
+  cut?: { axis: Axis; at: number; away: 1 | -1 }; out?: Out; lit?: readonly string[]; faint?: readonly string[]; covers?: readonly string[]; pose: Record<string, JointValue>;
 }
 export const PLAIN: Look = { rest: "shown", hidden: [], pose: {} };
 
 /** The model's x, y, z are the picture's x, -z, y. */
 const PICTURE = { x: "x", y: "z", z: "y" } as const;
-/** Milliseconds one step of taking the model apart is shown in, and the longest putting it together again takes. */
-const STEP_MS = 340, BACK_MS = 1400;
 const FOV = 30, TURN_MS = 480, START: Side = [.86, .3, 1];
 /** Where the camera stands, seen from the model: east, up, south in the picture. */
 export type Side = [number, number, number];
-const ACCENT = new THREE.Color(0x1d8f77), CHOSEN = 0x80;
+const ACCENT = new THREE.Color(0x1d8f77), LID = 0xe0912f, CHOSEN = 0x80;
 /** What was cut, in one family of warm tones: the parts take them in turn, so that neighbours can be told apart. */
 const CUT_FACES = [0xdcc3a0, 0xc9a27c, 0xe6d6bd, 0xb98f6a, 0xd2b08c].map((c) => new THREE.Color(c));
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -87,7 +87,7 @@ export class ComponentView {
   private readonly planes: THREE.Plane[] = [];
   private readonly fade = faded(this.planes);
   private readonly caps = new THREE.Group();
-  private readonly people = new THREE.Group();
+  private readonly people = new THREE.Group(); private readonly lids = new THREE.Group();
   private readonly environment: THREE.WebGLRenderTarget;
   private asset?: RoomAsset; placed?: PlacedAsset;
   private readonly own = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
@@ -95,7 +95,7 @@ export class ComponentView {
   private look: Look = PLAIN; private over?: string;
   /** How the model is taken apart, and where each of its moving parts is drawn at rest. */
   private ways: readonly ManifestWay[] = []; private readonly rest = new Map<string, { o: THREE.Object3D; at: THREE.Vector3; turn: THREE.Quaternion }>();
-  private run?: { from: number; to: number; start: number; ms: number; tell: (at: number) => void };
+  private run?: { start: number; ms: number; each: (t: number) => void };
   private frame = 0; private move?: { from: [THREE.Vector3, THREE.Vector3]; to: [THREE.Vector3, THREE.Vector3]; start: number };
   private readonly watch: ResizeObserver;
   /** Which node a pick on a mesh means (component-app.ts knows the parts). */
@@ -114,7 +114,7 @@ export class ComponentView {
     this.scene.environment = this.environment.texture; this.scene.environmentIntensity = LIGHTING.daylight.environment;
     this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.radius = LIGHTING.key.radius;
     this.floor.rotation.x = -Math.PI / 2; this.floor.receiveShadow = true;
-    this.scene.add(new THREE.HemisphereLight(0xebf1f3, 0x9da697, LIGHTING.daylight.sky), this.key, this.key.target, this.floor, this.caps, this.people);
+    this.scene.add(new THREE.HemisphereLight(0xebf1f3, 0x9da697, LIGHTING.daylight.sky), this.key, this.key.target, this.floor, this.caps, this.people, this.lids);
     this.controls = new OrbitControls(this.camera, c);
     Object.assign(this.controls, { enableDamping: !still(), dampingFactor: .12, zoomToCursor: true, maxPolarAngle: Math.PI * .93 });
     this.controls.addEventListener("change", () => this.draw()); this.controls.addEventListener("start", () => { this.move = undefined; });
@@ -184,7 +184,7 @@ export class ComponentView {
   }
   private clear() {
     if (this.placed) this.scene.remove(this.placed.holder);
-    this.uncap(); this.own.clear(); this.rest.clear(); this.ways = []; this.run = undefined; this.placed = undefined; this.over = undefined; this.look = PLAIN; this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
+    this.uncap(); this.own.clear(); this.rest.clear(); this.ways = []; this.run = undefined; this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
     if (this.asset) disposeRoomAsset(this.asset); this.asset = undefined; this.draw();
   }
   hide() { this.clear(); }
@@ -198,21 +198,23 @@ export class ComponentView {
     const b = new THREE.Box3(); for (const m of node ? this.under(node) : this.own.keys()) b.expandByObject(m); return b.isEmpty() ? this.box.clone() : b;
   }
   /** Turns the camera to the whole model (and the person beside it), or to one part with some of what is round it, as near as every
-   *  corner of its box stays in the picture: from the side it is seen from now, or from `from`. */
-  fit(node?: string, from?: Side, start = false) {
-    const b = this.bounds(node), whole = this.box.getBoundingSphere(new THREE.Sphere()).radius, mid = new THREE.Vector3(), c = this.renderer.domElement;
+   *  corner of its box stays in the picture: from the side it is seen from now, or from `from`. `outs`: with the parts this far out, in
+   *  each of them. */
+  fit(node?: string | readonly string[], from?: Side, start = false, outs: readonly (Out | undefined)[] = [this.look.out]) {
+    const nodes = [node ?? []].flat(), boxes = outs.flatMap((out) => { this.part(out); return nodes.length ? nodes.map((n) => this.bounds(n)) : [...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m)); }); this.part(this.look.out);
+    const b = boxes.reduce((all, x) => all.union(x), new THREE.Box3()), whole = this.box.getBoundingSphere(new THREE.Sphere()).radius, mid = new THREE.Vector3(), c = this.renderer.domElement;
     const cut = this.look.cut;      // what is cut away needs no room
     if (cut) {
       const [lo, hi] = this.ends(cut.axis), at = lo + (hi - lo) * cut.at, up = cut.axis === "y" ? -at : at, k = PICTURE[cut.axis], here = THREE.MathUtils.clamp(up, b.min[k], b.max[k]);
       if ((cut.axis === "y" ? -cut.away : cut.away) > 0) b.max[k] = here; else b.min[k] = here;
     }
-    if (node) b.expandByScalar(Math.max(b.getBoundingSphere(new THREE.Sphere()).radius * .3, whole * .04)); else if (this.someone?.object()?.visible) b.union(this.someone.box()!);
+    if (nodes.length) b.expandByScalar(Math.max(b.getBoundingSphere(new THREE.Sphere()).radius * .3, whole * .04)); else if (this.someone?.object()?.visible) { b.union(this.someone.box()!); boxes.push(this.someone.box()!); }
     b.getCenter(mid);
     const away = (from ? new THREE.Vector3(...from) : this.camera.position.clone().sub(this.controls.target)).normalize();
     const right = new THREE.Vector3(0, 1, 0).cross(away).normalize(), up = away.clone().cross(right), half = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     const high = half * (1 - (this.foot + 40) / Math.max(240, c.clientHeight)), wide = half * this.camera.aspect * .9, corners: THREE.Vector3[] = [];
     // taken apart, the parts leave most of their common box empty: then it is their own boxes that have to be in the picture
-    for (const x of !node && !cut && this.ways.length ? [...[...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m)), ...(this.someone?.object()?.visible ? [this.someone.box()!] : [])] : [b])
+    for (const x of !nodes.length && !cut && this.ways.length ? boxes : [b])
       for (let i = 0; i < 8; i++) corners.push(new THREE.Vector3(i & 1 ? x.max.x : x.min.x, i & 2 ? x.max.y : x.min.y, i & 4 ? x.max.z : x.min.z));
     /** How far back the camera must be for every corner, and the two sides that decide it, along one direction of the picture. */
     const reach = (way: THREE.Vector3, room: number, at: THREE.Vector3) => { const of = (k: 1 | -1) => Math.max(...corners.map((q) => { const p = q.clone().sub(at); return p.dot(away) + k * p.dot(way) / room; })); return [of(1), of(-1)] as const; };
@@ -224,24 +226,22 @@ export class ComponentView {
     this.move = { from: [this.controls.target.clone(), this.camera.position.clone()], to: [mid, to], start: performance.now() }; this.draw();
   }
 
-  /** Every part as far on its way out as `at` says, each with what it hangs on. */
-  private part(at: number) {
+  /** Every part as far on its way out as `out` says, each with what it hangs on. */
+  private part(out: Out = {}) {
     const gone = new Map<string, THREE.Vector3>();
-    this.ways.forEach((w, i) => {
-      const t = THREE.MathUtils.clamp(at - i, 0, 1), d = new THREE.Vector3(), long = w.moves.map((m) => Math.hypot(...m)); let left = t * t * (3 - 2 * t) * long.reduce((a, b) => a + b, 0);
+    for (const w of this.ways) {
+      const t = out[w.node] ?? 0, d = new THREE.Vector3(), long = w.moves.map((m) => Math.hypot(...m)); let left = t * t * (3 - 2 * t) * long.reduce((a, b) => a + b, 0);
       w.moves.forEach(([x, y, z], k) => { const part = Math.min(1, left / long[k]!); left = Math.max(0, left - long[k]!); d.add(new THREE.Vector3(x, z, -y).multiplyScalar(part)); });
       gone.set(w.node, d);
-    });
+    }
     const whole = (w: ManifestWay): THREE.Vector3 => { const d = gone.get(w.node)!.clone(), by = this.ways.find((x) => x.node === w.with); return by ? d.add(whole(by)) : d; };
     for (const w of this.ways) { const r = this.rest.get(w.node); r?.o.position.copy(r.at).add(whole(w).applyQuaternion(r.turn)); }
-    this.placed!.holder.updateMatrixWorld(true);
+    this.placed?.holder.updateMatrixWorld(true);
   }
-  /** Takes the model apart as far as `to`, or puts it together again, before the eyes; `tell` hears how far it is. The camera goes where
-   *  both ends of it can be seen. */
-  takeApart(to: number, tell: (at: number) => void, from?: Side) {
-    const at = this.look.apart ?? 0; this.part(to); this.fit(undefined, from); this.part(at);
-    if (still() || at === to) { this.run = undefined; tell(to); return; }
-    this.run = { from: at, to, start: performance.now(), ms: to > at ? (to - at) * STEP_MS : Math.min(BACK_MS, (at - to) * STEP_MS), tell }; this.draw();
+  /** A change before the eyes: `each` hears how much of it is done, 0 to 1, and shows it. At once for who wants no movement. */
+  play(ms: number, each: (t: number) => void) {
+    if (still() || ms <= 0) { this.run = undefined; each(1); return; }
+    this.run = { start: performance.now(), ms, each }; each(0); this.draw();
   }
   /** Stops where it is. */
   halt() { this.run = undefined; }
@@ -284,8 +284,9 @@ export class ComponentView {
   set(look: Look) {
     if (!this.placed) return;
     if (JSON.stringify(look.pose) !== JSON.stringify(this.look.pose)) this.placed.apply({ x: 0, y: 0, yaw: 0, pose: look.pose } as Parameters<PlacedAsset["apply"]>[0], false);
-    if ((look.apart ?? 0) !== (this.look.apart ?? 0)) this.part(look.apart ?? 0);
-    this.look = look; this.placed.holder.updateMatrixWorld(true);
+    const moved = look.out !== this.look.out, lids = JSON.stringify(look.covers) !== JSON.stringify(this.look.covers);
+    if (moved) this.part(look.out);
+    this.look = look; if (lids) this.cover(); this.placed.holder.updateMatrixWorld(true);
     this.planes.length = 0;
     if (look.cut) {
       // the model's x, y, z are the picture's x, -z, y; what lies on the plane's positive side stays
@@ -298,19 +299,30 @@ export class ComponentView {
 
   /** Every mesh in its place in the look: its own material, the fade, or not drawn; the chosen part and the one pointed at lit. */
   private paint() {
-    const step = this.look.apart && this.look.apart % 1 ? this.ways[Math.floor(this.look.apart)]?.node : undefined, leaving = step ? this.under(step) : undefined;
-    const { part, rest, hidden } = this.look, chosen = part ? this.under(part) : undefined, over = this.over ? this.under(this.over) : undefined, gone = new Set(hidden.flatMap((n) => [...this.under(n)]));
+    const { part, rest, hidden, lit: about = [], faint = [] } = this.look, all = (ids: readonly string[]) => new Set(ids.flatMap((n) => [...this.under(n)])), subject = all(about), outline = all(faint);
+    const chosen = part ? this.under(part) : undefined, over = this.over ? this.under(this.over) : undefined, gone = new Set(hidden.flatMap((n) => [...this.under(n)]));
     for (const [m, own] of this.own) {
       const other = !!chosen && !chosen.has(m);
-      m.visible = !gone.has(m) && !(other && rest === "hidden"); m.material = other && rest === "faded" ? this.fade : own; m.castShadow = m.material !== this.fade;
-      for (const x of [own].flat()) Object.assign(x, chosen?.has(m) ? { stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp } : { stencilWrite: false });
-      const lit = chosen?.has(m) && rest === "shown" ? .8 : over?.has(m) || leaving?.has(m) ? .35 : 0;
+      m.visible = !gone.has(m) && !(other && rest === "hidden"); m.material = (other && rest === "faded") || (outline.has(m) && !subject.has(m)) ? this.fade : own; m.castShadow = m.material !== this.fade;
+      for (const x of [own].flat()) Object.assign(x, chosen?.has(m) || subject.has(m) ? { stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp } : { stencilWrite: false });
+      const lit = chosen?.has(m) && rest === "shown" ? .8 : subject.has(m) ? .42 : over?.has(m) ? .35 : 0;
       m.userData.lit = lit;
       for (const x of [own].flat()) if (x instanceof THREE.MeshStandardMaterial) {
         x.userData.plain ??= x.color.clone(); x.color.copy(x.userData.plain as THREE.Color).lerp(ACCENT, lit);
       }
     }
     this.cap(); this.draw();
+  }
+
+  /** A lid over the opening a part has left: a disc as wide as the part, where its foot stood. */
+  private cover() {
+    for (const o of [...this.lids.children] as THREE.Mesh[]) { this.lids.remove(o); o.geometry.dispose(); (o.material as THREE.Material).dispose(); }
+    if (!this.look.covers?.length) return;
+    this.part({}); const at = this.look.covers.map((n) => this.bounds(n)); this.part(this.look.out);
+    for (const b of at) {
+      const size = b.getSize(new THREE.Vector3()), r = Math.max(size.x, size.z) / 2, lid = new THREE.Mesh(new THREE.CylinderGeometry(r, r, r * .06, 48), new THREE.MeshStandardMaterial({ color: LID, roughness: .7, stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp }));
+      b.getCenter(lid.position).setY(b.min.y + r * .03); lid.castShadow = lid.receiveShadow = true; this.lids.add(lid);
+    }
   }
 
   private uncap() { for (const o of [...this.caps.children] as (THREE.Mesh | THREE.LineSegments)[]) { this.caps.remove(o); o.geometry.dispose(); if (!this.count.includes(o.material as THREE.MeshBasicMaterial)) (o.material as THREE.Material).dispose(); } }
@@ -375,8 +387,8 @@ export class ComponentView {
       this.controls.target.lerpVectors(from[0], to[0], k); this.camera.position.lerpVectors(from[1], to[1], k); if (t === 1) this.move = undefined;
     }
     if (this.run) {
-      const { from, to, start, ms, tell } = this.run, t = Math.min(1, Math.max(0, (now - start) / ms)); if (t === 1) this.run = undefined;
-      tell(t === 1 ? to : from + (to - from) * t);
+      const { start, ms, each } = this.run, t = Math.min(1, Math.max(0, (now - start) / ms)); if (t === 1) this.run = undefined;
+      each(t);
     }
     if (this.controls.update() || this.move || this.run) this.draw();
     this.renderer.render(this.scene, this.camera); this.host.dataset.drawn = String(Number(this.host.dataset.drawn ?? 0) + 1);
