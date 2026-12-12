@@ -209,6 +209,32 @@ else, what was laid down before it too. Any meeting fails the check. `bun tools/
 metres and where. For a component of the shared library a test also holds the order against its facts: "must be off first", and
 whether a part can be taken out at all. The check sees the product only: no person, crane or sling.
 
+**Openings and work** (`[openings]`, `[work]`): what is worked on through an opening of the product, so that the component page can say who
+sees and reaches it ([see and reach](../50-implementation/component-page.md#see-and-reach)).
+
+```toml
+[openings.stand]                         # equal openings in a round wall, the first at +X; sizes are expressions
+node = "C_stand"
+label = "openings of the stand"
+count = "stand.openings[0]"
+outer = "stand.diameter / 2"             # radius of the wall outside, and inside
+inner = "stand.diameter / 2 - stand.wall"
+width = "stand.openings[1]"
+low = "stand.openings[3]"                # height of the lower and the upper edge
+high = "stand.openings[3] + stand.openings[2]"
+[work.cover_bolts]                       # points on a circle around the same axis
+node = "C_cover"                         # parts that come out before this one ([ways]) are not in the way
+label = "Bolts of the cover"
+things = "bolts"                         # what the points are, in a word
+through = "stand"
+count = "cover.bolts[0]"
+radius = "cover.bolts[3]"
+height = "cover.top"
+```
+
+The build refuses a name that is not there and points that lie outside the wall. The check holds the openings and the points against the
+built model: each edge where the spec has it, within 15 mm, and each point on its part.
+
 **Expressions** (`pos`, `rpy`, `lower`, `upper`, `neutral`): arithmetic over parameter keys in SI
 units. Operators `+ - * /`, parentheses, unary minus; functions `sin cos tan asin acos atan atan2
 sqrt abs min max`; the constant `pi`; list indexing `pods.button_xy_L[2][0]`. The result must be
@@ -339,6 +365,7 @@ the model frame at the neutral pose.
 | `datums` | object[] | every `D_` node (23 since 2026-11-25): `id`, `parent`, `label`, `origin`, `x_axis`, `z_axis`; where the spec gives a `port`, also `port` (`class`, `dir`, `wiring`, `count`, `load`, `rating`; [cabling layer](../50-implementation/cabling-layer.md)); where the spec gives a `profile`, also `profile` ([t, radius] pairs: the named component's mesh cut across the datum's z axis, t from its origin; the grip handles') and `hold` (a parameter list copied beside it), and with `bins` also `section` (at each height of `profile` the radius in that many directions evenly round the axis, from the datum's x axis counter-clockwise about z; since 2026-12-03, the grip handles'); where it gives a `surface`, also `surface` ([x, height, y from, y to]: how far the named component stands out along the datum's z at each x within `band` along y, the y range where it stands within `edge` of that height; the pods' inner sides), `band` and `edge` |
 | `motion` | object | the spec's expected-motion table, unchanged |
 | `ways` | list | how the product is taken apart, in order: `node`, its `moves` in metres, the parameter `param` that states them, and `with`, the part that takes it along; absent without a `[ways]` table |
+| `work` | list | work through openings: `opening`, the `points`, `range` (how far the sizes can be off together) and `sight`: for every opening and eye height which points are in sight, and how high the model fills the place in front of it; absent without a `[work]` table |
 | `omitted` | `{ id, reason }[]` | components left out on purpose (empty as of round 2) |
 | `missing` | string[] | nodes with neither mesh nor reason; must be empty |
 | `not_built` | string[] | nodes skipped by a partial build |

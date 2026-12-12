@@ -1,9 +1,9 @@
 ---
 title: The component page
-tldr: The page /components/ shows every component of the library on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, and runs its simulation.
+tldr: The page /components/ shows every component of the library on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work through an opening, and runs its simulation.
 status: living
 updated: 2026-12-12
-tags: [components, viewer, jobs, briefing, simulation]
+tags: [components, viewer, jobs, briefing, reach, simulation]
 ---
 
 # The component page
@@ -13,9 +13,13 @@ tags: [components, viewer, jobs, briefing, simulation]
 - `/components/` lists every component of the library; `/components/#<component>/<part>` opens one, or one of its parts.
 - Nothing on the page knows a component by name. Each is one card (`shared/component-card.ts`), written at build from the shared
   library and the model's description file by `generator/component-cards.ts`.
+- The list has three groups: the shared components of a power plant, the workplace, and the types of Leitbild's plant simulation, which have
+  no shape. Where the library says that a component runs in an app's demo, the page links to it.
 - **Cut open** and **Take apart** work on any model that has closed solids and a `[ways]` table ([the asset contract](../40-method/asset-contract.md), section 5).
 - **Jobs** are files of steps, `jobs/<component>/<job>.toml`. They are held against the component's facts and against its model, played
   in the picture, and shown as a briefing.
+- **See and reach** says, for work done through an opening, how far below it a platform has to be for a small woman and a tall man to see
+  it, and whether they can reach it by hand.
 - **Run** starts the component's simulation, where there is one: a few things to set, curves of what follows, and a list of what
   happened, when and why. The list stays, so nobody has to catch a warning before it goes; what is past a limit is coloured on the model.
 
@@ -23,11 +27,15 @@ tags: [components, viewer, jobs, briefing, simulation]
 
 | File | What it does |
 |---|---|
-| `generator/component-cards.ts` | The cards: facts, parts, ports, ways out, jobs |
+| `generator/component-cards.ts` | The cards: facts, parts, ports, ways out, jobs, work through openings, links to demos |
+| `tools/copy-library.ts` | Copies the component package and the plant simulation's types from Leitbild, the master |
 | `viewer/src/component-app.ts` | The page: list, card, tools under the picture, address |
 | `viewer/src/component-view.ts` | The picture: one record, `Look`, says all that is seen (chosen part, what is faded or hidden, the cut, how far each part is out) |
 | `viewer/src/component-facts.ts` | How values and units are written |
 | `viewer/src/component-job.ts` | The steps and the briefing, and the `Look` of a step |
+| `viewer/src/component-reach.ts` | See and reach: the answer, the slider, the bars, what the picture shows |
+| `shared/reach.ts` | Its geometry: two people at an opening |
+| `generator/sight.ts` | What is in sight through each opening at every eye height, and where there is room to stand, worked out at build |
 | `viewer/src/component-run.ts` | The simulation's settings, curves and clock |
 | `shared/simulation.ts` | What the page knows of a simulation: what it needs, what is set, what is read |
 | `generator/simulations.ts` | Takes the values a simulation needs from the card, in its units; a missing or impossible one stops the build |
@@ -64,6 +72,34 @@ blood has read the seal job yet.**
 The same steps, only those with a hold or a critical point. The question stands there first ("Who has to say go, and what do they
 check?"), and the answer is uncovered once the crew has said it: understanding is checked by saying it back, not by reading along. Until
 the last answer is uncovered the picture shows the component as it is before the step, so that it gives nothing away.
+
+## See and reach
+
+A spec names openings and what is worked on through them (`[openings]`, `[work]`: [the asset contract](../40-method/asset-contract.md)).
+The page then answers, for a platform at any height below the opening:
+
+- **Seeing.** The build draws a line from eyes at the opening to every point, every centimetre up, against all parts that are still there at
+  that step. A person stands upright and goes round the openings.
+- **Reaching.** The shortest way over the lower edge to the point, from the shoulder of a person leaning in, against the length of the
+  straight arm to the knuckles. It is worked out twice, with a straight back and with a rounded one; bending stops where the back is level.
+- **Standing.** An opening counts only where the model leaves a place 40 cm wide and 30 cm deep free in front of it.
+
+All three are yes, no, or too close to call: the spec says how far the sizes can be off together (`range`, 9 cm for the pump), and what is
+nearer to a limit than that is no answer. The two people are the 5th percentile woman and the 95th percentile man of the manikin, and a
+test measures them again.
+
+What it says of the pump: both see all the bolts of the first seal from 0.96 to 1.10 m below the openings, and nobody reaches them by
+hand. The bolts of the second and third seal are in sight from 0.94 to 1.28 m; whether they can be reached is too close to call.
+
+**Limits.** Whether something blocks the arm is not checked, and the studs of the main flange stand around the seal. Light, hoses and other
+people are not there. Reach is enough to touch, not to pull. All of it comes from the model: a real site has to be measured.
+
+## The types of the plant simulation
+
+`shared/plant-types` is a copy of the component types Leitbild's plant simulation solves. They have no shape. A card shows what the
+simulation falls back on where a plant says nothing, and what each plant has to state. The units are read from the names
+(`liquidDensityKgPerM3`). None of these values has a recorded source, and the page says so at each one. Types that only pass on another
+simulator's readings are left out.
 
 ## The simulation of the coolant pump
 

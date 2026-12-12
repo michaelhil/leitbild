@@ -3040,3 +3040,11 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   crew to bring water back to hot seals. The designer refused warnings that vanish, a curve that went flat at the top of its scale, and a
   panel that hid half its curves on a laptop. All corrected: a lasting list of what happened, scales that grow, all seven curves in view,
   the model cut open, and what is too hot coloured on it. Of 41 mistakes planted in the model the tests now find all but one, which changes nothing that can be read.
+- **See and reach**: who can see and reach the seal bolts through the openings of the motor stand, at which platform height. Both a small
+  woman and a tall man see all bolts of the first seal from 0.96 to 1.10 m below the openings; nobody reaches them by hand. Two rounds of
+  review (a designer, an ergonomist, then one fresh look at both) cut the page from three people, two switches and a table to one answer, one
+  slider and two people, and found what the first version left out: bending has to stop somewhere, seeing all bolts means going round the
+  openings, and one of the four openings has the outlet pipe under it, so nobody can stand there on a low platform.
+- **The list**: 29 types of the plant simulation, without shapes, with what the simulation falls back on and what each plant states. The pump
+  links to the demo it runs in; in Leitbild the pump's faceplate links back ([D-84](20-decisions/decision-log.md#d-84)).
+- Looking at the pages once more after the last change showed that a new style had broken every fact list; no test had seen it.

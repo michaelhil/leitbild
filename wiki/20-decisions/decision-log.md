@@ -1,8 +1,8 @@
 ---
 title: Decision log
-tldr: 80 decisions, D-01 to D-80, each with context, alternatives, reason, who decided, status and consequences, from the approved plan (D-01 to D-20) to the component library shared with Leitbild (D-79 and D-80, 2026-12-09).
+tldr: 84 decisions, D-01 to D-84, each with context, alternatives, reason, who decided, status and consequences, from the approved plan (D-01 to D-20) to the component library shared with Leitbild (D-79 and D-80, 2026-12-09) and the things both apps describe once (D-84, 2026-12-12).
 status: living
-updated: 2026-12-09
+updated: 2026-12-12
 tags: [decisions, log, platform]
 ---
 
@@ -771,3 +771,16 @@ project's working files.
 - **Reason.** The component library already records for each value who made it and on what evidence, which was the
   log's purpose ([D-80](#d-80)); the reader reads a format written before the library and would be redone.
 - **Consequences.** If facility planning resumes, it starts as a new plan on the library's form, not as a resume.
+
+### D-84 — A real thing used by both apps is described once (2026-12-12)
+
+- **Decided by / status.** The owner, 2026-12-12, approving the plan for the coolant pump ("go ahead with A and then B"). In force on the
+  branch, not released.
+- **What.** Things that exist in the world and are used by both apps are described once, in the folder `common` of the shared component package
+  (`shared/components/src/common`): the reactor coolant pump, its motor and its seal package. Synergon's model, job and simulation read their
+  facts there, and so do the pumps of Leitbild's reference plant. This changes the point of [D-79](#d-79) that each app keeps all its types to
+  itself; types only one app uses stay with it.
+- **Alternatives.** One description in each app, linked by name: the pump's inertia, flow and head would be stated twice and drift apart.
+- **Reason.** The demo plant's pump had numbers that did not fit each other, and nobody could see it from either side.
+- **Consequences.** A fact of a shared thing is changed in Leitbild, the master, and copied (`tools/copy-library.ts`). The package grows by the
+  pump's facts. A plant still reads only the few values its solver asks for: the rest costs it nothing.
