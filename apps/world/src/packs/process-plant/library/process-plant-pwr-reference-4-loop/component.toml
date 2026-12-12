@@ -172,6 +172,54 @@ class = "decided"
 evidence = "Above it the code asks nothing of the unit; the relay trips the turbine after 0.5 s (NC RfG Article 13 (Commission Regulation (EU) 2016/631, Table 2), Nordic values for a 50 Hz grid, the reference plant's nominal frequency)."
 label = "Turbine trip on grid frequency above the ride-through band"
 
+[properties.coolant-pump-flow]
+value = "4250 kg/s"
+class = "decided"
+evidence = "20,400 m³/h. Published pumps of 50 and 60 Hz move 19,200 to 23,300 m³/h."
+label = "Reactor coolant pump: Flow"
+
+[properties.coolant-pump-pressure-rise]
+value = "650000 Pa"
+class = "decided"
+evidence = "88 m of water. Published pumps of this plant size give 80 to 104 m."
+label = "Reactor coolant pump: Pressure rise"
+
+[properties.coolant-pump-shutoff-pressure-rise]
+value = "1125000 Pa"
+class = "computed"
+evidence = "1.73 times the rated one, as in a published benchmark of a four-loop plant; the measured curve gives 1.75."
+label = "Reactor coolant pump: Pressure rise with no flow"
+
+[properties.coolant-pump-speed]
+value = "1485 rpm"
+class = "document"
+evidence = "Safety report of a 1,650 MWe PWR; a second 50 Hz pump turns at 1,484 rpm."
+label = "Reactor coolant pump: Speed"
+
+[properties.coolant-pump-efficiency]
+value = 0.84
+class = "decided"
+evidence = "A maker states 0.83 to 0.85; model pumps reach 0.81 and 0.83."
+label = "Reactor coolant pump: Efficiency of the pump"
+
+[properties.coolant-pump-water-density]
+value = "750 kg/m3"
+class = "computed"
+evidence = "Water at 15.5 MPa and 288 °C."
+label = "Reactor coolant pump: Density of the water"
+
+[properties.coolant-pump-coastdown]
+value = "12.1 s"
+class = "decided"
+evidence = "Follows the same measured trip. The rotor inertia over the rated shaft power gives 12.5 s: 2,300 × 155.5² / 4.45 MW."
+label = "Reactor coolant pump: Time to half speed after a trip"
+
+[properties.coolant-pump-start]
+value = "20 s"
+class = "assumed"
+evidence = "The motor's own curves give 12 to 13 s at full voltage and 22 to 27 s at 80 %."
+label = "Reactor coolant pump: Time to full speed"
+
 [parts]
 core = { is = "reactor-core", label = "Reactor Core" }
 vessel = { is = "reactor-vessel", label = "Reactor Vessel" }

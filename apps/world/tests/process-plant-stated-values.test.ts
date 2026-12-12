@@ -4,6 +4,7 @@ import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlant
 import { processPlantLibraryRoot } from '../src/packs/process-plant/runtime/kind-defaults.ts'
 import { processPlantReadRecord } from '../src/packs/process-plant/read-record.ts'
 import { statedOrderFindings, statedValuesFor, valuesAt } from '../src/packs/process-plant/stated-values.ts'
+import { referenceCoolantPump } from '../src/packs/process-plant/specs/reference-coolant-pump.ts'
 import { referenceSetpoints, setpoint } from '../src/packs/process-plant/specs/reference-setpoints.ts'
 import { pwrReferenceTemplate, withStatedComponentValues } from '../src/packs/process-plant/specs/pwr-reference-template.ts'
 import rawTemplate from '../src/packs/process-plant/specs/pwr-reference-template.graph.json'
@@ -37,14 +38,24 @@ describe('stated trip and relief setpoints', () => {
   })
 
   test('a model ref names its stated values and their file; another ref states none', () => {
-    expect(statedValuesFor('process-plant.pwr.reference')).toEqual({ stated: referenceSetpoints, file: 'specs/reference-setpoints.ts' })
-    expect(statedValuesFor('process-plant.ld01.unit')).toBeUndefined()
+    expect(statedValuesFor('process-plant.pwr.reference')).toEqual([{ stated: referenceSetpoints, file: 'specs/reference-setpoints.ts' }, { stated: referenceCoolantPump, file: 'specs/reference-coolant-pump.ts' }])
+    expect(statedValuesFor('process-plant.ld01.unit')).toEqual([])
+  })
+
+  test('the coolant pumps take eight numbers from the shared pump, each with its class and evidence', () => {
+    expect(Object.fromEntries(Object.values(referenceCoolantPump.values).map(entry => [entry.at[0]!.key, entry.value]))).toEqual({
+      nominalFlowKgPerS: 4250, nominalHeadPa: 650_000, shutoffHeadPa: 1_125_000, nominalSpeedRpm: 1485,
+      hydraulicEfficiencyFraction: 0.84, fluidDensityKgPerM3: 750, coastdownTimeConstantS: 12.1, runUpTimeS: 20,
+    })
+    for (const entry of Object.values(referenceCoolantPump.values)) expect(entry.evidence.length).toBeGreaterThan(20)
   })
 
   test('every loop count reads every stated value', () => {
     for (const loopCount of [2, 3, 4, 5, 6]) {
       const compiled = plant(loopCount)
-      for (const [name, entry] of Object.entries(referenceSetpoints.values)) {
+      // the operating point shares the core's flow among the loops, so only at four is it the pump's own
+      const pump = Object.entries(referenceCoolantPump.values).filter(([name]) => loopCount === 4 || name !== 'coolant-pump-flow')
+      for (const [name, entry] of [...Object.entries(referenceSetpoints.values), ...pump]) {
         const values = entry.at.flatMap(address => valuesAt(compiled, address))
         expect(values.length > 0 ? name : `${name} not read at ${loopCount} loops`).toBe(name)
         expect(values.every(found => found.value === entry.value)).toBe(true)

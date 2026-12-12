@@ -204,53 +204,53 @@ kind	steam-generator	variables.wideRangeLevelPercent.limits.hardRange.max	100	co
 kind	steam-generator	variables.wideRangeLevelPercent.limits.instrumentSpan.min	0	code, graph/steam-generator-component-definitions.ts	unsourced	-
 kind	steam-generator	variables.wideRangeLevelPercent.limits.instrumentSpan.max	100	code, graph/steam-generator-component-definitions.ts	unsourced	-
 component	rcpA	nominalFlowKgPerS	4250	operating point (equal to the graph)	computed	read
-component	rcpA	nominalHeadPa	650000	graph	unsourced	read
-component	rcpA	nominalSpeedRpm	1485	graph	unsourced	read
+component	rcpA	nominalHeadPa	650000	stated in specs/reference-coolant-pump.ts	decided	read
+component	rcpA	nominalSpeedRpm	1485	stated in specs/reference-coolant-pump.ts	document	read
 component	rcpA	loopInertiaTimeConstantS	0.3	graph	unsourced	read
-component	rcpA	coastdownTimeConstantS	12.1	graph	unsourced	not read
-component	rcpA	runUpTimeS	20	graph	unsourced	read
-component	rcpA	shutoffHeadPa	1125000	graph	unsourced	read
+component	rcpA	coastdownTimeConstantS	12.1	stated in specs/reference-coolant-pump.ts	decided	not read
+component	rcpA	runUpTimeS	20	stated in specs/reference-coolant-pump.ts	assumed	read
+component	rcpA	shutoffHeadPa	1125000	stated in specs/reference-coolant-pump.ts	computed	read
 component	rcpA	naturalCirculationHeightM	7.5	graph	unsourced	read
-component	rcpA	hydraulicEfficiencyFraction	0.84	graph	unsourced	read
-component	rcpA	fluidDensityKgPerM3	750	graph	unsourced	read
+component	rcpA	hydraulicEfficiencyFraction	0.84	stated in specs/reference-coolant-pump.ts	decided	read
+component	rcpA	fluidDensityKgPerM3	750	stated in specs/reference-coolant-pump.ts	computed	read
 component	rcpA	flowDemandPath	?	decided in code, runtime/behaviors/pump-behaviors.ts	unsourced	read
 component	rcpA	reactorCoolantShutoffPressureMPa	?	decided in code, runtime/pump-delivery.ts	unsourced	read
 kind	centrifugal-pump	variables.speedFraction.limits.hardRange.min	0	code, graph/pump-component-definitions.ts	unsourced	-
 kind	centrifugal-pump	variables.speedFraction.limits.hardRange.max	1	code, graph/pump-component-definitions.ts	unsourced	-
 component	rcpB	nominalFlowKgPerS	4250	operating point (equal to the graph)	computed	read
-component	rcpB	nominalHeadPa	650000	graph	unsourced	read
-component	rcpB	nominalSpeedRpm	1485	graph	unsourced	read
+component	rcpB	nominalHeadPa	650000	stated in specs/reference-coolant-pump.ts	decided	read
+component	rcpB	nominalSpeedRpm	1485	stated in specs/reference-coolant-pump.ts	document	read
 component	rcpB	loopInertiaTimeConstantS	0.3	graph	unsourced	read
-component	rcpB	coastdownTimeConstantS	12.1	graph	unsourced	not read
-component	rcpB	runUpTimeS	20	graph	unsourced	read
-component	rcpB	shutoffHeadPa	1125000	graph	unsourced	read
+component	rcpB	coastdownTimeConstantS	12.1	stated in specs/reference-coolant-pump.ts	decided	not read
+component	rcpB	runUpTimeS	20	stated in specs/reference-coolant-pump.ts	assumed	read
+component	rcpB	shutoffHeadPa	1125000	stated in specs/reference-coolant-pump.ts	computed	read
 component	rcpB	naturalCirculationHeightM	7.5	graph	unsourced	read
-component	rcpB	hydraulicEfficiencyFraction	0.84	graph	unsourced	read
-component	rcpB	fluidDensityKgPerM3	750	graph	unsourced	read
+component	rcpB	hydraulicEfficiencyFraction	0.84	stated in specs/reference-coolant-pump.ts	decided	read
+component	rcpB	fluidDensityKgPerM3	750	stated in specs/reference-coolant-pump.ts	computed	read
 component	rcpB	flowDemandPath	?	decided in code, runtime/behaviors/pump-behaviors.ts	unsourced	read
 component	rcpB	reactorCoolantShutoffPressureMPa	?	decided in code, runtime/pump-delivery.ts	unsourced	read
 component	rcpC	nominalFlowKgPerS	4250	operating point (equal to the graph)	computed	read
-component	rcpC	nominalHeadPa	650000	graph	unsourced	read
-component	rcpC	nominalSpeedRpm	1485	graph	unsourced	read
+component	rcpC	nominalHeadPa	650000	stated in specs/reference-coolant-pump.ts	decided	read
+component	rcpC	nominalSpeedRpm	1485	stated in specs/reference-coolant-pump.ts	document	read
 component	rcpC	loopInertiaTimeConstantS	0.3	graph	unsourced	read
-component	rcpC	coastdownTimeConstantS	12.1	graph	unsourced	not read
-component	rcpC	runUpTimeS	20	graph	unsourced	read
-component	rcpC	shutoffHeadPa	1125000	graph	unsourced	read
+component	rcpC	coastdownTimeConstantS	12.1	stated in specs/reference-coolant-pump.ts	decided	not read
+component	rcpC	runUpTimeS	20	stated in specs/reference-coolant-pump.ts	assumed	read
+component	rcpC	shutoffHeadPa	1125000	stated in specs/reference-coolant-pump.ts	computed	read
 component	rcpC	naturalCirculationHeightM	7.5	graph	unsourced	read
-component	rcpC	hydraulicEfficiencyFraction	0.84	graph	unsourced	read
-component	rcpC	fluidDensityKgPerM3	750	graph	unsourced	read
+component	rcpC	hydraulicEfficiencyFraction	0.84	stated in specs/reference-coolant-pump.ts	decided	read
+component	rcpC	fluidDensityKgPerM3	750	stated in specs/reference-coolant-pump.ts	computed	read
 component	rcpC	flowDemandPath	?	decided in code, runtime/behaviors/pump-behaviors.ts	unsourced	read
 component	rcpC	reactorCoolantShutoffPressureMPa	?	decided in code, runtime/pump-delivery.ts	unsourced	read
 component	rcpD	nominalFlowKgPerS	4250	operating point (equal to the graph)	computed	read
-component	rcpD	nominalHeadPa	650000	graph	unsourced	read
-component	rcpD	nominalSpeedRpm	1485	graph	unsourced	read
+component	rcpD	nominalHeadPa	650000	stated in specs/reference-coolant-pump.ts	decided	read
+component	rcpD	nominalSpeedRpm	1485	stated in specs/reference-coolant-pump.ts	document	read
 component	rcpD	loopInertiaTimeConstantS	0.3	graph	unsourced	read
-component	rcpD	coastdownTimeConstantS	12.1	graph	unsourced	not read
-component	rcpD	runUpTimeS	20	graph	unsourced	read
-component	rcpD	shutoffHeadPa	1125000	graph	unsourced	read
+component	rcpD	coastdownTimeConstantS	12.1	stated in specs/reference-coolant-pump.ts	decided	not read
+component	rcpD	runUpTimeS	20	stated in specs/reference-coolant-pump.ts	assumed	read
+component	rcpD	shutoffHeadPa	1125000	stated in specs/reference-coolant-pump.ts	computed	read
 component	rcpD	naturalCirculationHeightM	7.5	graph	unsourced	read
-component	rcpD	hydraulicEfficiencyFraction	0.84	graph	unsourced	read
-component	rcpD	fluidDensityKgPerM3	750	graph	unsourced	read
+component	rcpD	hydraulicEfficiencyFraction	0.84	stated in specs/reference-coolant-pump.ts	decided	read
+component	rcpD	fluidDensityKgPerM3	750	stated in specs/reference-coolant-pump.ts	computed	read
 component	rcpD	flowDemandPath	?	decided in code, runtime/behaviors/pump-behaviors.ts	unsourced	read
 component	rcpD	reactorCoolantShutoffPressureMPa	?	decided in code, runtime/pump-delivery.ts	unsourced	read
 component	mainFeedwaterPumpA	nominalFlowKgPerS	1268.0570235234866	operating point	computed	read

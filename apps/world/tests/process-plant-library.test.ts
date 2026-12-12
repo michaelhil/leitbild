@@ -80,11 +80,12 @@ describe('the plant library', () => {
     const sources = /^(graph|operating point|operating point \(equal to the graph\)|scenario override|schema default|code default|decided in code|code|from parameters|entry defined in|stated in|library default)$/u
     for (const row of record.rows) {
       expect(row.source).toMatch(sources)
-      expect(['unsourced', 'computed', 'decided']).toContain(row.class)
+      expect(['unsourced', 'computed', 'decided', 'document', 'assumed']).toContain(row.class)
       expect(['read', 'not read', '-']).toContain(row.read)
       expect(row.value).not.toBe('')
-      expect(row.class === 'computed').toBe(row.source.startsWith('operating point'))
-      expect(row.class === 'decided').toBe(row.source === 'stated in')
+      // an operating point's values are computed; a stated value or order has its statement's class; nothing else has a source
+      if (row.source.startsWith('operating point')) expect(row.class).toBe('computed')
+      else expect(row.class !== 'unsourced').toBe(row.source === 'stated in')
       if (['code default', 'decided in code', 'schema default', 'library default'].includes(row.source)) expect(row.sites.length).toBeGreaterThan(0)
       if (row.source === 'library default') expect(row.sites[0]!.file).toBe(`library/${row.id}/${kindDefaultsFile}`)
     }

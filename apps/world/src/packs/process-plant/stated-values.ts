@@ -1,20 +1,23 @@
 import { processPlantPwrReferenceModelRef } from './plant-definitions.ts'
 import type { PlantGraphSpec } from './graph/index.ts'
 import type { ProcessPlantProtectionConfig } from './runtime/ic/control-protection-model.ts'
+import { referenceCoolantPump } from './specs/reference-coolant-pump.ts'
 import { referenceSetpoints, statedIdMatches, statedKeyMatches, type StatedAddress, type StatedValue, type StatedValues } from './specs/reference-setpoints.ts'
 
 /**
  * Stated values (component library programme, step 8): the numbers of a model that are stated once, with a class and
  * evidence, and the order requirements between them. One mechanism for every model: a model states its values in the
- * file this table names for its ref; the reference PWR states its trip, relief and actuation setpoints
- * (specs/reference-setpoints.ts). A model the table does not name states none.
+ * files this table names for its ref; the reference PWR states its trip, relief and actuation setpoints
+ * (specs/reference-setpoints.ts) and what its coolant pumps take from the shared pump (specs/reference-coolant-pump.ts).
+ * A model the table does not name states none.
  */
-const statedByModel: Readonly<Record<string, { readonly stated: StatedValues; readonly file: string }>> = {
-  [processPlantPwrReferenceModelRef]: { stated: referenceSetpoints, file: 'specs/reference-setpoints.ts' },
+export interface StatedSource { readonly stated: StatedValues; readonly file: string }
+const statedByModel: Readonly<Record<string, ReadonlyArray<StatedSource>>> = {
+  [processPlantPwrReferenceModelRef]: [{ stated: referenceSetpoints, file: 'specs/reference-setpoints.ts' }, { stated: referenceCoolantPump, file: 'specs/reference-coolant-pump.ts' }],
 }
 
-/** The values a model states and the file, under the Pack, that states them; none for a model that states none. */
-export const statedValuesFor = (modelRef: string): { readonly stated: StatedValues; readonly file: string } | undefined => statedByModel[modelRef]
+/** The values a model states, with the file, under the Pack, that states them; none for a model that states none. */
+export const statedValuesFor = (modelRef: string): ReadonlyArray<StatedSource> => statedByModel[modelRef] ?? []
 
 interface PlantNumbers {
   readonly sourceGraph: PlantGraphSpec
@@ -51,8 +54,8 @@ export const valuesAt = (plant: PlantNumbers, address: StatedAddress): ReadonlyA
 }
 
 /** The stated value at an owner, id and key of a Plant's read record, if one is stated there. */
-export const statedValueAt = (stated: StatedValues | undefined, owner: string, id: string, key: string): { readonly name: string; readonly entry: StatedValue } | undefined => {
-  for (const [name, entry] of Object.entries(stated?.values ?? {})) {
+export const statedValueAt = (stated: StatedValues, owner: string, id: string, key: string): { readonly name: string; readonly entry: StatedValue } | undefined => {
+  for (const [name, entry] of Object.entries(stated.values)) {
     if (entry.at.some(address => address.owner === owner && statedKeyMatches(address.key, key) && statedIdMatches(address.id, id))) return { name, entry }
   }
   return undefined

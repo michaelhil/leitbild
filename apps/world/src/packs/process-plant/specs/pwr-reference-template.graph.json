@@ -1093,16 +1093,8 @@
       "kind": "centrifugalPump",
       "label": "Reactor Coolant Pump A",
       "parameters": {
-        "nominalFlowKgPerS": 4250,
-        "nominalHeadPa": 650000,
-        "nominalSpeedRpm": 1485,
-        "hydraulicEfficiencyFraction": 0.84,
-        "fluidDensityKgPerM3": 750,
         "primaryLoopId": "A",
         "loopInertiaTimeConstantS": 0.3,
-        "coastdownTimeConstantS": 12.1,
-        "runUpTimeS": 20,
-        "shutoffHeadPa": 1125000,
         "naturalCirculationHeightM": 7.5
       },
       "variables": [
@@ -1154,16 +1146,8 @@
       "kind": "centrifugalPump",
       "label": "Reactor Coolant Pump B",
       "parameters": {
-        "nominalFlowKgPerS": 4250,
-        "nominalHeadPa": 650000,
-        "nominalSpeedRpm": 1485,
-        "hydraulicEfficiencyFraction": 0.84,
-        "fluidDensityKgPerM3": 750,
         "primaryLoopId": "B",
         "loopInertiaTimeConstantS": 0.3,
-        "coastdownTimeConstantS": 12.1,
-        "runUpTimeS": 20,
-        "shutoffHeadPa": 1125000,
         "naturalCirculationHeightM": 7.5
       },
       "variables": [
@@ -1215,16 +1199,8 @@
       "kind": "centrifugalPump",
       "label": "Reactor Coolant Pump C",
       "parameters": {
-        "nominalFlowKgPerS": 4250,
-        "nominalHeadPa": 650000,
-        "nominalSpeedRpm": 1485,
-        "hydraulicEfficiencyFraction": 0.84,
-        "fluidDensityKgPerM3": 750,
         "primaryLoopId": "C",
         "loopInertiaTimeConstantS": 0.3,
-        "coastdownTimeConstantS": 12.1,
-        "runUpTimeS": 20,
-        "shutoffHeadPa": 1125000,
         "naturalCirculationHeightM": 7.5
       },
       "variables": [
@@ -1276,16 +1252,8 @@
       "kind": "centrifugalPump",
       "label": "Reactor Coolant Pump D",
       "parameters": {
-        "nominalFlowKgPerS": 4250,
-        "nominalHeadPa": 650000,
-        "nominalSpeedRpm": 1485,
-        "hydraulicEfficiencyFraction": 0.84,
-        "fluidDensityKgPerM3": 750,
         "primaryLoopId": "D",
         "loopInertiaTimeConstantS": 0.3,
-        "coastdownTimeConstantS": 12.1,
-        "runUpTimeS": 20,
-        "shutoffHeadPa": 1125000,
         "naturalCirculationHeightM": 7.5
       },
       "variables": [
@@ -1337,16 +1305,8 @@
       "kind": "centrifugalPump",
       "label": "Reactor Coolant Pump E",
       "parameters": {
-        "nominalFlowKgPerS": 4250,
-        "nominalHeadPa": 650000,
-        "nominalSpeedRpm": 1485,
-        "hydraulicEfficiencyFraction": 0.84,
-        "fluidDensityKgPerM3": 750,
         "primaryLoopId": "E",
         "loopInertiaTimeConstantS": 0.3,
-        "coastdownTimeConstantS": 12.1,
-        "runUpTimeS": 20,
-        "shutoffHeadPa": 1125000,
         "naturalCirculationHeightM": 7.5
       },
       "variables": [
@@ -1398,16 +1358,8 @@
       "kind": "centrifugalPump",
       "label": "Reactor Coolant Pump F",
       "parameters": {
-        "nominalFlowKgPerS": 4250,
-        "nominalHeadPa": 650000,
-        "nominalSpeedRpm": 1485,
-        "hydraulicEfficiencyFraction": 0.84,
-        "fluidDensityKgPerM3": 750,
         "primaryLoopId": "F",
         "loopInertiaTimeConstantS": 0.3,
-        "coastdownTimeConstantS": 12.1,
-        "runUpTimeS": 20,
-        "shutoffHeadPa": 1125000,
         "naturalCirculationHeightM": 7.5
       },
       "variables": [
