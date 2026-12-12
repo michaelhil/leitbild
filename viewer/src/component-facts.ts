@@ -28,6 +28,8 @@ function reading(unit = "", v = 1): { sign: string; of: (v: number) => number; s
   if (unit === "kg" && Math.abs(v) >= 2000) return { sign: "t", of: by(.001), span: by(.001) };
   return { sign: SIGNS[unit] ?? (unit === "1" ? "" : unit), of: same, span: same };
 }
+/** The same for a page that writes its own digits. */
+export const sign = (unit: string) => unit === "K" ? { sign: "°C", of: (x: number) => x - 273.15 } : reading(unit);
 const joined = (text: string, sign: string) => (sign === "" ? text : sign === "°" ? text + sign : text + " " + sign);
 /** A number, or several, with its unit; undefined where the value is not numbers (a list of names, a sentence, a curve). */
 export function quantity(f: Pick<Fact, "value" | "unit">): string | undefined {

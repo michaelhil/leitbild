@@ -11,6 +11,12 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string | 
 export function button(label: string, onClick: () => void, cls?: string): HTMLButtonElement {
   const b = h('button', cls, label); b.type = 'button'; b.addEventListener('click', onClick); return b;
 }
+/** New content in place of the old, with the keyboard where it was: on what has the same key, address, name or words. */
+export function refill(into: HTMLElement, ...nodes: Node[]): void {
+  const key = (e: Element) => (e as HTMLElement).dataset.key ?? e.getAttribute("href") ?? e.getAttribute("aria-label") ?? e.textContent, was = document.activeElement, kept = was && was !== into && into.contains(was) ? key(was) : undefined;
+  into.replaceChildren(...nodes); if (kept === undefined) return;
+  const all = [...into.querySelectorAll<HTMLElement>("a, button, input, summary, [tabindex]")].filter((e) => !(e as HTMLButtonElement).disabled); (all.find((e) => key(e) === kept) ?? all[0])?.focus({ preventScroll: true });
+}
 /** A link to an address of this site. */
 export function link(label: string, href: string, cls?: string): HTMLAnchorElement {
   const a = h('a', cls, label); a.href = href; return a;

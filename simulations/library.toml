@@ -1,0 +1,5 @@
+# Units the simulations need beside the library's own.
+[units]
+"1/m" = { of = "length over area", factor = 1 }
+"J/kg" = { of = "heat in a kilogram", factor = 1 }
+"kJ/kg" = { of = "heat in a kilogram", factor = 1000 }

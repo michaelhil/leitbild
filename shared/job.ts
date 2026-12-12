@@ -9,6 +9,8 @@ export interface JobStep {
   id: string; do: string; say: string;
   /** Parts, or things of the job, that come off and go on; parts to look at. `lift`: with which of the job's gear. */
   off?: string[]; on?: string[]; show?: string[]; lift?: string;
+  /** What it shows is inside: the model is cut open. */
+  cut?: boolean;
   hold?: Hold; critical?: string; wrong?: string;
   /** What is so after the step, and what no longer is: the sentences the component's facts use. */
   then?: string[]; ends?: string[];
@@ -41,7 +43,11 @@ export function pieces(card: ComponentCard, p: CardPart): CardPart[] {
 }
 /** A part and what it belongs to, as far up as that does not come out in one: what is asked of a whole is asked of each of its pieces. */
 function wholes(card: ComponentCard, p: CardPart): CardPart[] { const up = card.parts.find((q) => q.id === p.parent); return up && !hasWay(card, up) ? [p, ...wholes(card, up)] : [p]; }
-const kilograms = (card: ComponentCard, p: CardPart) => { for (const q of wholes(card, p)) { const f = q.facts.find((x) => x.name === "mass"); if (typeof f?.value === "number") return { most: (f.value + (f.range ?? 0)) * (f.unit === "t" ? 1000 : 1) }; } return undefined; };
+/** The most a part can weigh, in kilograms: as stated, or all it is made of, or at worst all of what it belongs to. */
+function most(card: ComponentCard, p: CardPart): number | undefined {
+  const own = (q: CardPart) => { const f = q.facts.find((x) => x.name === "mass"); return typeof f?.value === "number" ? (f.value + (f.range ?? 0)) * (f.unit === "t" ? 1000 : 1) : undefined; };
+  const all = pieces(card, p).filter((q) => q !== p).map(own); return own(p) ?? (all.length && all.every((x) => x !== undefined) ? all.reduce((a, b) => a + b, 0) : wholes(card, p).map(own).find((x) => x !== undefined));
+}
 
 /** What moves in a step, one after the other: out in the order the model comes apart, back the other way round. */
 export function moves(card: ComponentCard, step: JobStep): { part: CardPart; back: boolean }[] {
@@ -64,11 +70,19 @@ export function after(job: Job, card: ComponentCard, n: number): State {
 /** Everything in a job that its component does not allow, each in a sentence that names the step. Empty: none was found, which is not
  *  the same as a job that is right; a person who knows the work has to read it. */
 export function faults(job: Job, card: ComponentCard): string[] {
-  const out: string[] = [], ids = new Set<string>(), part = (id: string) => card.parts.find((p) => p.id === id), off = new Set<CardPart>(), things = new Set<string>(), so = new Set(job.start), open = new Map<CardPart, number>();
+  const out: string[] = [], ids = new Set<string>(), part = (id: string) => card.parts.find((p) => p.id === id), off = new Set<CardPart>(), things = new Set<string>(), so = new Set(job.start), open = new Set<CardPart>();
   const known = new Set(card.facts.map((f) => f.name)), asked = new Set([...card.parts.flatMap((p) => [...list(p, "before-lifting"), ...list(p, "before-refitting")]), ...["before-running", "over-before-running"].flatMap((n) => list({ facts: card.facts } as CardPart, n))]);
   const named = (p: CardPart) => p.label.toLowerCase(), beside = (p: CardPart, name: string) => card.parts.find((q) => q.parent === p.parent && q.id.split("/").at(-1) === name);
   /** The parts that must be off before a piece comes out. */
   const first = (p: CardPart) => wholes(card, p).flatMap((w) => list(w, "off-first").map((n) => beside(w, n)).filter((q) => q !== undefined));
+  // every list of sentences stands in the order in which they have to come true (the library's guide)
+  const whole = { facts: card.facts } as CardPart, running = list(whole, "before-running"), over = list(whole, "over-before-running"), since = new Map(job.start.map((x) => [x, -1]));
+  job.steps.forEach((s, i) => { for (const x of [...s.hold?.then ?? [], ...s.then ?? []]) if (!since.has(x)) since.set(x, i); });
+  const orders = new Set([running, ...card.parts.flatMap((p) => [list(p, "before-lifting"), list(p, "before-refitting")])].flatMap((l) => l.slice(1).map((x, k) => JSON.stringify([l[k], x]))));
+  for (const pair of orders) { const [a, b] = JSON.parse(pair) as [string, string], [i, j] = [since.get(a), since.get(b)]; if (i !== undefined && j !== undefined && j < i) out.push(`${j < 0 ? "start" : job.steps[j]!.id}: "${b}" is said before "${a}", which has to come first`); }
+  // what is asked of a part that goes back, or of the whole, cannot be known while parts are still coming off
+  const lastOff = job.steps.findLastIndex((s) => moves(card, s).some((m) => !m.back)), later = new Set([...card.parts.flatMap((p) => list(p, "before-refitting")), ...running]);
+  for (const x of later) { const i = since.get(x); if (i !== undefined && i <= lastOff) out.push(`${i < 0 ? "start" : job.steps[i]!.id}: "${x}" is said before the last part has come off, when nobody can know it yet`); }
   if (!job.start.length) out.push("start: it does not say what must be so before the first step");
   for (const id of job.through ?? []) if (!part(id)) out.push(`through: there is no part "${id}"`);
   for (const [id, t] of Object.entries(job.things ?? {})) if (t.over && !part(t.over)) out.push(`${id}: there is no part "${t.over}"`);
@@ -79,44 +93,49 @@ export function faults(job: Job, card: ComponentCard): string[] {
     for (const id of step.show ?? []) if (!part(id)) say(`there is no part "${id}"`);
     for (const x of step.hold?.then ?? []) { if (!asked.has(x)) say(`"${x}" is asked for by no part, so this hold could be dropped and nobody would notice`); so.add(x); }
     const gear = step.lift === undefined ? undefined : job.gear?.[step.lift]; if (step.lift !== undefined && !gear) say(`"${step.lift}" is none of the job's lifting gear`);
+    const crew = (step.who ?? []).reduce((a, w) => a + (parseInt(w) || 1), 0);
+    if (step.critical && !step.hold) say("this step is critical, and nobody is asked before it");
+    if (gear && crew < 2) say("something is lifted with gear, and the step does not name at least two people");
+    /** What is named together is lifted together. */
     const lifted = (p: CardPart) => {
-      const kg = kilograms(card, p); if (!kg) return say(`nobody states what the ${named(p)} weighs`);
-      if (kg.most > BY_HAND && !gear) say(`the ${named(p)} can weigh ${Math.round(kg.most)} kg, and the step does not say what lifts it`);
-      else if (gear && kg.most > gear.carries) say(`the ${named(p)} can weigh ${Math.round(kg.most)} kg, more than the ${gear.carries} kg that "${gear.label}" carries`);
+      const kg = most(card, p); if (kg === undefined) return say(`nobody states the weight of: ${named(p)}`);
+      if (kg > BY_HAND && !gear) say(`the ${named(p)} can weigh ${Math.round(kg)} kg, and the step does not say what lifts it`);
+      else if (gear && kg > gear.carries) say(`the ${named(p)} can weigh ${Math.round(kg)} kg, more than the ${gear.carries} kg that "${gear.label}" carries`);
     };
     const under = (id: string) => { const t = job.things![id]!.over; return t && part(t) ? pieces(card, part(t)!) : []; }, thing = (ids: string[] = []) => ids.filter((id) => job.things?.[id]);
-    for (const id of [...step.off ?? [], ...step.on ?? []]) if (!job.things?.[id]) { const p = part(id); if (!p) say(`there is no part "${id}"`); else if (!pieces(card, p).length) say(`the ${named(p)} has no way out`); }
-    for (const id of thing(step.off)) { if (!things.delete(id)) say(`"${id}" is not there to take away`); for (const p of under(id)) if (off.has(p)) open.set(p, i); }
+    for (const id of [...step.off ?? [], ...step.on ?? []]) if (!job.things?.[id]) { const p = part(id); if (!p) say(`there is no part "${id}"`); else if (!pieces(card, p).length) say(`the model has no way out for: ${named(p)}`); else lifted(p); }
+    for (const id of thing(step.off)) { if (!things.delete(id)) say(`"${id}" is not there to take away`); for (const p of under(id)) if (off.has(p)) { open.add(p); if (!step.critical) say(`without "${job.things![id]!.label}" there is an opening, and the step does not call it critical`); } }
     for (const { part: q, back } of moves(card, step)) {
-      lifted(q);
       if (!back) {
-        if (off.has(q)) { say(`the ${named(q)} is off already`); continue; }
-        for (const f of first(q)) if (pieces(card, f).some((x) => !off.has(x))) say(`the ${named(q)} cannot come off while the ${named(f)} is on`);
-        for (const w of wholes(card, q)) for (const x of list(w, "before-lifting")) if (!so.has(x)) say(`before the ${named(w)} is lifted: "${x}", which nothing has made so`);
-        if (q.facts.some((f) => f.name === "leaves-open" && f.value === true)) { open.set(q, i); if (!step.critical) say(`taking out the ${named(q)} leaves an opening, and the step does not call it critical`); }
+        if (off.has(q)) { say(`off already: ${named(q)}`); continue; }
+        for (const f of first(q)) if (pieces(card, f).some((x) => !off.has(x))) say(`the ${named(q)} cannot come off with the ${named(f)} still on`);
+        for (const w of wholes(card, q)) for (const x of list(w, "before-lifting")) if (!so.has(x)) say(`before the ${named(w)} is lifted: "${x}", and no step or hold before this says so`);
+        if (q.facts.some((f) => f.name === "leaves-open" && f.value === true)) { open.add(q); if (!step.critical) say(`taking out the ${named(q)} leaves an opening, and the step does not call it critical`); }
         off.add(q);
       } else {
-        if (!off.delete(q)) { say(`the ${named(q)} is on already`); continue; }
+        if (!off.delete(q)) { say(`on already: ${named(q)}`); continue; }
         open.delete(q);
         for (const r of off) if (first(r).some((f) => pieces(card, f).includes(q))) say(`the ${named(q)} goes back before the ${named(r)}, which then cannot`);
         for (const id of things) if (under(id).includes(q)) say(`the ${named(q)} goes back, and "${job.things![id]!.label}" is still there`);
-        for (const w of wholes(card, q)) for (const x of list(w, "before-refitting")) if (!so.has(x)) say(`before the ${named(w)} goes back: "${x}", which nothing has made so`);
+        for (const w of wholes(card, q)) for (const x of list(w, "before-refitting")) if (!so.has(x)) say(`before the ${named(w)} goes back: "${x}", and no step or hold before this says so`);
       }
     }
     for (const id of thing(step.on)) { if (things.has(id)) say(`"${id}" is there already`); things.add(id); for (const p of under(id)) { if (!off.has(p)) say(`"${job.things![id]!.label}" cannot lie where the ${named(p)} still is`); open.delete(p); } }
     for (const x of step.then ?? []) so.add(x);
     for (const x of step.ends ?? []) {
       if (!so.delete(x)) say(`"${x}" is not so, and cannot end`);
-      for (const p of off) if (wholes(card, p).some((w) => list(w, "before-lifting").includes(x))) say(`"${x}" ends while the ${named(p)} is out, which needs it`);
+      for (const p of off) if (wholes(card, p).some((w) => list(w, "before-lifting").includes(x))) say(`"${x}" ends while a part is out that needs it: ${named(p)}`);
+      const k = over.indexOf(x); if (k < 0) { say(`"${x}" ends, and the component does not say that it has to`); continue; }
+      for (const y of over.slice(0, k)) if (so.has(y)) say(`"${x}" ends before "${y}", which has to end first`);
+      if (k === over.length - 1) for (const y of running) if (!so.has(y)) say(`"${x}" ends, and nobody has said yet: "${y}"`);
     }
-    for (const [p, at] of open) if (at < i) { say(`the opening under the ${named(p)} is left uncovered`); open.delete(p); }
+    for (const p of open) say(`the opening under the ${named(p)} is left uncovered`); open.clear();
   });
   if (off.size) out.push(`at the end: still off: ${[...off].map(named).join(", ")}`);
   for (const t of things) out.push(`at the end: "${job.things![t]!.label}" is still there`);
-  const whole = { facts: card.facts } as CardPart;
-  for (const x of list(whole, "before-running")) if (!so.has(x)) out.push(`at the end: "${x}", which it needs to run, and nothing has made so`);
-  for (const x of list(whole, "over-before-running")) if (so.has(x)) out.push(`at the end: "${x}" is still so`);
-  return out;
+  for (const x of running) if (!so.has(x)) out.push(`at the end: "${x}", which it needs to run, and nobody has said so`);
+  for (const x of over) if (so.has(x)) out.push(`at the end: "${x}" is still so`);
+  return [...new Set(out)];
 }
 
 /** Hours on the clock and hours of people, least and most. */

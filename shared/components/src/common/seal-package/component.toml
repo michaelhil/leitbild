@@ -50,7 +50,7 @@ mass = { value = "650 kg", range = 230 }
 removable = true
 off-first = ["cartridge"]
 before-lifting = { value = ["Nothing loose above the opening"] }
-before-refitting = { value = ["New part matches the pump's record", "Seat and shaft clean and whole"] }
+before-refitting = { value = ["New part matches the pump's record", "Seat and shaft clean and whole", "Nothing left in the opening"] }
 leaves-open = true
 
 [types.cartridge]

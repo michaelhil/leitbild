@@ -24,7 +24,7 @@ const told = (facts: Fact[]): { about?: string; facts: Fact[] } => { const f = f
 const SHARED = "Power plant";
 const nodeOf = (prefix: string, name: string) => prefix + name.replaceAll("-", "_");
 
-function facts(lib: Library, c: Comp, skip: (name: string) => boolean = () => false): Fact[] {
+export function facts(lib: Library, c: Comp, skip: (name: string) => boolean = () => false): Fact[] {
   const names = [...new Set(lineage(lib, c).reverse().flatMap((x) => Object.keys(x.props)))].filter((n) => !skip(n));
   return names.map((name) => {
     const d = declOf(lib, c, name)!, a = resolve(lib, c, name), s = a.stmt;

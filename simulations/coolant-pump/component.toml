@@ -1,0 +1,13 @@
+# What the simulation of one coolant pump needs beside the pump: the loop it stands in, and water.
+label = "Test loop for one coolant pump"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+inertance = { value = "147 1/m", unit = "1/m", allowed = [100, 300], label = "Inertia of the loop's water", class = "computed", evidence = "Length over area, added up along one pump's share of a four-loop plant; other layouts give 100 to 300." }
+cooling-water-temperature = { value = "308 K", range = 4, label = "Temperature of the cooling water", evidence = "35 °C, a little under the warmest allowed." }
+temperature = { unit = "K", label = "Water at 15.5 MPa: temperature", class = "document", evidence = "IAPWS-IF97, region 1.", value = [293.15, 303.15, 313.15, 323.15, 333.15, 343.15, 353.15, 363.15, 373.15, 383.15, 393.15, 403.15, 413.15, 423.15, 433.15, 443.15, 453.15, 463.15, 473.15, 483.15, 493.15, 503.15, 513.15, 523.15, 533.15, 543.15, 553.15, 563.15, 573.15, 583.15, 593.15, 603.15, 613.15] }
+enthalpy = { unit = "kJ/kg", label = "Water at 15.5 MPa: heat it holds", class = "document", evidence = "IAPWS-IF97, region 1.", value = [98.403, 139.802, 181.216, 222.654, 264.13, 305.657, 347.251, 388.926, 430.698, 472.586, 514.605, 556.776, 599.119, 641.657, 684.418, 727.429, 770.726, 814.349, 858.341, 902.757, 947.659, 993.119, 1039.224, 1086.081, 1133.816, 1182.592, 1232.617, 1284.166, 1337.626, 1393.564, 1452.879, 1517.147, 1589.702] }

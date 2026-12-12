@@ -208,13 +208,14 @@ export class ComponentView {
       const [lo, hi] = this.ends(cut.axis), at = lo + (hi - lo) * cut.at, up = cut.axis === "y" ? -at : at, k = PICTURE[cut.axis], here = THREE.MathUtils.clamp(up, b.min[k], b.max[k]);
       if ((cut.axis === "y" ? -cut.away : cut.away) > 0) b.max[k] = here; else b.min[k] = here;
     }
-    if (nodes.length) b.expandByScalar(Math.max(b.getBoundingSphere(new THREE.Sphere()).radius * .3, whole * .04)); else if (this.someone?.object()?.visible) { b.union(this.someone.box()!); boxes.push(this.someone.box()!); }
+    // several parts, or one in several places: each by itself, for most of the box round them all is empty
+    const round = nodes.length > 1 || outs.length > 1 ? .12 : .3, room = Math.max(b.getBoundingSphere(new THREE.Sphere()).radius * round, whole * .04);
+    if (nodes.length) for (const x of [b, ...boxes]) x.expandByScalar(room); else if (this.someone?.object()?.visible) { b.union(this.someone.box()!); boxes.push(this.someone.box()!); }
     b.getCenter(mid);
     const away = (from ? new THREE.Vector3(...from) : this.camera.position.clone().sub(this.controls.target)).normalize();
     const right = new THREE.Vector3(0, 1, 0).cross(away).normalize(), up = away.clone().cross(right), half = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     const high = half * (1 - (this.foot + 40) / Math.max(240, c.clientHeight)), wide = half * this.camera.aspect * .9, corners: THREE.Vector3[] = [];
-    // taken apart, the parts leave most of their common box empty: then it is their own boxes that have to be in the picture
-    for (const x of !nodes.length && !cut && this.ways.length ? boxes : [b])
+    for (const x of !cut && (nodes.length || this.ways.length) ? boxes : [b])
       for (let i = 0; i < 8; i++) corners.push(new THREE.Vector3(i & 1 ? x.max.x : x.min.x, i & 2 ? x.max.y : x.min.y, i & 4 ? x.max.z : x.min.z));
     /** How far back the camera must be for every corner, and the two sides that decide it, along one direction of the picture. */
     const reach = (way: THREE.Vector3, room: number, at: THREE.Vector3) => { const of = (k: 1 | -1) => Math.max(...corners.map((q) => { const p = q.clone().sub(at); return p.dot(away) + k * p.dot(way) / room; })); return [of(1), of(-1)] as const; };
@@ -237,6 +238,11 @@ export class ComponentView {
     const whole = (w: ManifestWay): THREE.Vector3 => { const d = gone.get(w.node)!.clone(), by = this.ways.find((x) => x.node === w.with); return by ? d.add(whole(by)) : d; };
     for (const w of this.ways) { const r = this.rest.get(w.node); r?.o.position.copy(r.at).add(whole(w).applyQuaternion(r.turn)); }
     this.placed?.holder.updateMatrixWorld(true);
+  }
+  /** Turns parts about the upright axis through where they stand, from how they were built; 0 sets them back. */
+  turn(nodes: readonly string[], angle: number) {
+    for (const n of nodes) { const o = this.placed?.objects.get(n); if (!o) continue; const still = (o.userData.still ??= o.quaternion.clone()) as THREE.Quaternion, up = new THREE.Vector3(0, 1, 0).applyQuaternion(o.parent!.getWorldQuaternion(new THREE.Quaternion()).invert()); o.quaternion.setFromAxisAngle(up, angle).multiply(still); }
+    this.placed?.holder.updateMatrixWorld(true); this.draw();
   }
   /** A change before the eyes: `each` hears how much of it is done, 0 to 1, and shows it. At once for who wants no movement. */
   play(ms: number, each: (t: number) => void) {
@@ -305,7 +311,7 @@ export class ComponentView {
       const other = !!chosen && !chosen.has(m);
       m.visible = !gone.has(m) && !(other && rest === "hidden"); m.material = (other && rest === "faded") || (outline.has(m) && !subject.has(m)) ? this.fade : own; m.castShadow = m.material !== this.fade;
       for (const x of [own].flat()) Object.assign(x, chosen?.has(m) || subject.has(m) ? { stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp } : { stencilWrite: false });
-      const lit = chosen?.has(m) && rest === "shown" ? .8 : subject.has(m) ? .42 : over?.has(m) ? .35 : 0;
+      const lit = (chosen?.has(m) && rest === "shown") || subject.has(m) ? .8 : over?.has(m) ? .35 : 0;
       m.userData.lit = lit;
       for (const x of [own].flat()) if (x instanceof THREE.MeshStandardMaterial) {
         x.userData.plain ??= x.color.clone(); x.color.copy(x.userData.plain as THREE.Color).lerp(ACCENT, lit);

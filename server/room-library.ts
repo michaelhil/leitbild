@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { dirname, join } from "node:path";
 import { build } from "../generator/build.ts";
 import { componentCards, type BuiltEdition } from "../generator/component-cards.ts";
+import { addSimulations } from "../generator/simulations.ts";
 import { ROOT } from "../tools/timeline.ts";
 import { writeFolder } from "./durable.ts";
 import { body, read, release, type Release } from "../shared/components/src/index.ts";
@@ -144,5 +145,6 @@ export async function loadRoomLibrary(buildDir: string) {
   };
   const store = openEditions(releasesFolder(archive), frozen);
   library.catalog.editions = store.editions;
-  return Object.assign(library, { shipped: frozen, cards: componentCards(made) });
+  const cards = componentCards(made); if (cards.length) await addSimulations(cards);
+  return Object.assign(library, { shipped: frozen, cards });
 }

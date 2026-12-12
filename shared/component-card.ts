@@ -2,6 +2,7 @@
 
 import type { Job } from "./job.ts";
 import type { ManifestWay } from "./manifest.ts";
+import type { Values } from "./simulation.ts";
 
 /** One value, as the library answers it: nothing filled in. `value` absent: asked for, and nobody states it. */
 export interface Fact {
@@ -28,6 +29,8 @@ export interface ComponentCard {
   ways?: ManifestWay[];
   /** Work that is done on it, step by step. */
   jobs?: Job[];
+  /** It can be run on the page: the values its simulation reads, in the units it wants, and the facts that are the simulation's own. */
+  simulation?: { label: string; values: Values; own: Fact[] };
   /** Components that have this one as a part, by id. */
   within?: { id: string; label: string; part: string }[];
 }

@@ -210,8 +210,9 @@ need. The component never lists its uses, so a new fact for one of them changes 
 - `machine-part` is one thing a person names, handles or looks at. Each part of a machine is a local type of it
   (`[types.spool-piece] is = "machine-part"`), named under `[parts]`. `off-first` lists the parts beside it that must be off
   before it can come out; a part that is a component of its own (a motor, a seal package) gets it the same way, from the
-  machine it stands in. `before-lifting` and `before-refitting` list what must be so first, each a short sentence; a job that does
-  the work (Synergon's `jobs/`) uses the same sentences, word for word, and is checked against them.
+  machine it stands in. `before-lifting` and `before-refitting` list what must be so first, each a short sentence, in the order in
+  which they have to come true; `before-running` and `over-before-running` do the same for the whole machine. A job that does the
+  work (Synergon's `jobs/`) uses the same sentences, word for word, and is checked against them and their order.
 - Two statements of one fact (an inertia and the time it gives) are held together by a test (`tests/common.test.ts`).
 
 ## Renames and retired names

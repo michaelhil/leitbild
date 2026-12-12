@@ -74,6 +74,7 @@ do = "Take the old screen off"
 say = "Lift it out of the bracket and carry it aside."
 off = ["panel"]
 lift = "two"
+who = ["2 fitters"]
 [[step]]
 id = "look"
 do = "Look at the bracket"
@@ -84,6 +85,7 @@ id = "on"
 do = "Hang the new screen"
 say = "Set it on the bracket until it clicks."
 on = ["panel"]
-lift = "two"`, "swap-screen");
+lift = "two"
+who = ["2 fitters"]`, "swap-screen");
   card.jobs = [job]; return { card, job };
 }

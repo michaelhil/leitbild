@@ -3020,3 +3020,18 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 - Live look: the workspace's, the project's and the scene's links each open the Rig lab; an unknown id answers 404; the
   workspace menu's "Copy link to this workspace" showed the address in a selected field where the browser refused the
   clipboard. Anyone with a public link can edit the scene (there is no view-only link yet).
+
+## 2026-12-12 · The shared coolant pump: taken apart, a job on it, and a simulation (branch, not released)
+
+- **Take apart** on the component page: any model with a `[ways]` table comes apart part by part, in an order its own facts allow; the check
+  moves every part along its way and refuses a meeting.
+- **Jobs**: `jobs/<component>/<job>.toml`, held against the component's facts and the model. The first: the pump's shaft seals replaced, 19
+  steps, with a briefing that covers its answers until the crew has said them.
+- A maintenance planner (agent) planted 31 mistakes in the job: 23 passed the check. New rules: lists of conditions come true in the order
+  they are listed, a critical step has a hold of its own, nothing is said before it can be known, an opening is covered in the step that
+  makes it, two people at every lift. Now 23 are refused and the 6 that cannot be seen are listed as such. Seven points of the job itself
+  were wrong or dangerous and were corrected; three lists of the shared pump were corrected with them (Leitbild fb53e3bcb).
+- A designer (agent) refused the page first: the moving part did not stand out, the briefing gave its answers away, keyboard users lost their
+  place, the open pump was hardly visible. All corrected.
+- **Run**: the pump in a small simulation, on the tested prototype of the preparation work. It follows two measured trips of a plant.
+  The first version stood still on a fast screen: steps shorter than 0.05 s were rounded away. Found by looking, now a test.

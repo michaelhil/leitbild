@@ -1,6 +1,6 @@
 ---
 title: Checks
-tldr: Every automatic check of the asset and the platform, C-01 to C-122, with what each verifies, the real failure it exists to catch and its result. 
+tldr: Every automatic check of the asset and the platform, C-01 to C-125, with what each verifies, the real failure it exists to catch and its result. 
 status: living
 updated: 2026-12-09
 tags: [checks, quality, method, viewer]
@@ -253,6 +253,9 @@ both run in the default run, after the unit tests. C-122 came with step 2 and ru
 | C-120 | library copy | `shared/components/` has the digest recorded in `copied-from.json` with the Leitbild commit it was copied from (dot-files not counted). The master is Leitbild's `packages/components` at that commit | an accidental edit of the copy, which would make the two apps answer differently; it does not compare with Leitbild |
 | C-121 | components | Every `assets/<asset>/component.toml` and `assets/library.toml` checks without an error; every asset of the editions table has a `component.toml`; its first role is one of `KINDS` (`shared/room.ts`); at most one of `wall-mounted` and `freestanding`; never both `station` and `seat`; no `is` | an edition that would be refused when the server starts, or placed as the wrong kind; a base whose roles the package shows but Synergon does not read |
 | C-122 | lifted view | The build's lifted view (`build/lifted/<asset>/`, [asset contract](asset-contract.md#1-files-of-an-asset)) read with the asset's `component.toml`: no error from the package; every node of the manifest is a frame; the wiki page of the edition built from the asset's own files (`wiki/80-reference/library/<asset>-edition-<version>.md`) holds the build's page. Runs in every asset's part of the gate, after the build. The field-by-field comparison is a kit test, `generator/lift.test.ts`, over every edition: each statement of every parameter file (value, unit, range, class, evidence, `replaces`, carried tier and basis) and the statement in force; each joint (type, axis, use, locked, neutral, limits, class as the weakest of the records it reads); each port (kind, direction, count, frame, load and rating, carried wiring); the shape (the GLB's name and checksum); each frame (parent, label, position and turn against the GLB's node; placed from the root, within a micrometre of the manifest); every ball joint posed off neutral by the written convention and by `poseFromRest`; every edition's wiki page | an adapter that drops, misplaces or misnames what the build made. The kit test fails under each of 14 alterations (2026-12-09): a reversed `replaces`, a wrong frame turn, a flipped axis, widened limits, a changed port kind, degrees written as radians, every joint's class set to measured, a zeroed checksum, a wrong GLB name, roll, pitch and yaw reordered, tier dropped, wiring dropped, evidence replaced, labels dropped; a parameter file the library cannot read; a wiki page left stale |
+| C-123 | ways, jobs | Every part of a product with `[ways]` comes out in the stated order with nothing in its way (`tools/ways.ts`), and the parts of each of its jobs move in the job's own order, out and back (`tools/jobs.ts`); each job is allowed by the component's facts (`shared/job.ts`). Runs in the asset's part | a seal that hit the shaft and could not come out; a job that took the coupling off with the guard still on |
+| C-124 | jobs | `bun test ./jobs`: 23 mistakes planted by a maintenance planner are refused, each for the right reason; 6 that the check cannot see are listed and held to that | before the planner's review the check let 23 of 31 planted mistakes through |
+| C-125 | simulations | `bun test ./simulations`: each simulation against what was measured, its own energy account, shorter steps, and values that cannot be | a clock that stood still on a fast screen, because steps shorter than 0.05 s were rounded away |
 
 ## Check of the distribution build (`bun run dist`)
 
@@ -312,6 +315,6 @@ To `bun run check` (`tools/check.ts`):
    (a time limit and a message) and Chrome with `Browser.launch` or `launchChrome`, never by yourself.
 5. **Prove it can fail.** Break the model on purpose once and see the check go red with a useful
    message (the infrastructure agent did this with a zero-height cylinder and a misspelt key).
-6. Add a row here with the next free id (`C-122`), and say what it exists to catch.
+6. Add a row here with the next free id (`C-126`), and say what it exists to catch.
 
 To the scene page: a script `tools/room-*-check.ts` like the others, added to the list in the last block of `tools/check.ts`.
