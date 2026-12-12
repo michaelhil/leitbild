@@ -1,0 +1,16 @@
+label = "Delta-T Protection Channel"
+ports = { power = { kind = "electricalAc", dir = "in" } }
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind deltaTProtectionChannel in graph/instrumentation-component-definitions.ts. Generated; edit the code, not this file."
+
+[properties]
+overtemperatureK1 = { required = true }
+overtemperatureK2PerC = { required = true }
+overtemperatureK3PerMPa = { required = true }
+overpowerK4 = { required = true }
+overpowerK6PerC = { required = true }
+
+[carried]
+process-plant = { kind = "deltaTProtectionChannel", solved-in = "runtime/behaviors/instrumentation-behaviors.ts" }

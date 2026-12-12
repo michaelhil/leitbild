@@ -140,11 +140,11 @@ export async function startComponentApp() {
     const lines = !text && !numbers && !list && vs.length > 1 && vs.some((v) => String(v).includes(" ")) ? h("span", "cp-lines", ...vs.map((v) => h("span", null, String(v)))) : undefined;
     const words = !text && !numbers && !list && f.value !== undefined ? vs.map((v) => v === true ? "Yes" : v === false ? "No" : String(v)).join(", ") : undefined;
     const row = h("details", "cp-fact" + (words && words.length > 26 ? " cp-long" : ""), h("summary", null, h("span", "cp-name", f.label),
-      h("span", "cp-value" + (f.value === undefined ? " cp-unset" : ""), f.fault ? "Not usable" : f.value === undefined ? "Not known" : text ?? (numbers ? curve(vs as number[]) : list || lines || words || "")),
+      h("span", "cp-value" + (f.value === undefined ? " cp-unset" : ""), f.fault ? "Not usable" : f.each ? "Set by each plant" : f.value === undefined ? "Not known" : text ?? (numbers ? curve(vs as number[]) : list || lines || words || "")),
       known && h("span", "cp-known cp-" + known.tone, (words || list) && f.known === "assumed" ? "Our judgement" : known.word)));
     const body = h("div", "cp-why");
     if (f.fault) body.append(h("p", null, f.fault));
-    if (f.value === undefined) body.append(h("p", null, "It is needed, and no public source gives it."));
+    if (f.value === undefined) body.append(h("p", null, f.each ? "A plant that uses it states its own value" + (f.unit ? `, in ${f.unit}.` : ".") : "It is needed, and no public source gives it."));
     if (f.evidence) body.append(h("p", null, f.evidence)); else if (known) body.append(h("p", null, known.means));
     for (const s of spread(f)) body.append(h("p", null, s));
     if (numbers) body.append(h("p", "cp-fine", (vs as number[]).map((v) => Number(v.toPrecision(3))).join(", ") + (f.unit ? " " + f.unit : "")));
@@ -205,6 +205,7 @@ export async function startComponentApp() {
     if (other) head.append(h("p", "cp-fine", "The same component on its own: ", up(list.find((x) => x.id === other)!.label, address(other))));
     if (!part && c.within?.length) head.append(h("p", "cp-fine", "See it in place: ", ...c.within.flatMap((w, i) => [i ? ", " : "", up(w.label, address(w.id, w.part))])));
     const about = part ? part.about : c.about; if (about) head.append(h("p", "cp-about", about));
+    if (!part && c.runs) head.append(h("p", "cp-fine", "In a whole plant: ", ...c.runs.map((r) => { const a = h("a", "cp-out", r.label + " ↗"); a.href = r.href; a.target = "_blank"; a.rel = "noopener"; return a; })));
     const tabs = h("div", "cp-tabs", ...TABS.filter((t) => has[t]).map((t) => { const b = button(t, () => { if (t === "Run") location.hash = address(c.id, "run"); else { tab = t; drawCard(); } }); b.setAttribute("aria-pressed", String(t === tab)); return b; }));
     const scroll = h("div", "cp-scroll", ...body()), kept = panel.querySelector(".cp-scroll"), same = panel.dataset.shows === [c.id, part?.id, tab].join("|"), top = kept?.scrollTop ?? 0;
     panel.replaceChildren(h("div", "cp-brand", brand()), head, tabs, scroll); panel.dataset.shows = [c.id, part?.id, tab].join("|"); if (same) scroll.scrollTop = top;
@@ -248,9 +249,10 @@ export async function startComponentApp() {
   function drawList() {
     const search = h("input", "cp-search"); search.type = "search"; search.placeholder = "Find a component"; search.setAttribute("aria-label", "Find a component"); search.value = find;
     const rows = h("div", "cp-list");
+    const shown = (from: string) => list.some((x) => x.from === from && x.model);       // what can be looked at comes first
     const fill = () => {
       const q = find.trim().toLowerCase(), hits = list.filter((x) => (x.label + " " + x.from).toLowerCase().includes(q));
-      rows.replaceChildren(...[...new Set(hits.map((x) => x.from))].sort().flatMap((from) => [h("h2", "cp-head2", from), ...hits.filter((x) => x.from === from).map((x) => {
+      rows.replaceChildren(...[...new Set(hits.map((x) => x.from))].sort((a, b) => Number(shown(b)) - Number(shown(a)) || a.localeCompare(b)).flatMap((from) => [h("h2", "cp-head2", from), ...hits.filter((x) => x.from === from).map((x) => {
         const a = h("a", "cp-item", icon(x.model ? "cube" : "layers"), h("span", null, x.label), x.parts ? h("small", null, x.parts === 1 ? "1 part" : `${x.parts} parts`) : null); a.href = address(x.id); return a;
       })]), ...(hits.length ? [] : [h("p", "cp-none", "No component has that name.")]));
     };

@@ -1,0 +1,59 @@
+label = "Reactor Core"
+carried = { process-plant = { kind = "reactorCore", solved-in = "runtime/behaviors/reactor-behaviors.ts" } }
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind reactorCore in graph/reactor-component-definitions.ts. Generated; edit the code, not this file."
+
+[properties]
+ratedPowerMw = { required = true }
+nominalCoolantPressureMPa = { required = true }
+primaryLoopIds = {}
+initialPowerFraction = { required = true }
+initialCoolantInletTemperatureC = {}
+coolantThermalTimeConstantS = {}
+fuelThermalTimeConstantS = {}
+fuelTemperatureRiseAtRatedPowerC = {}
+delayedNeutrons = { required = true }
+decayHeatGroups = { required = true }
+scram = { required = true }
+rodBanks = { required = true }
+temperatureProgram = { required = true }
+referenceCoolantOutletTemperatureC = {}
+referenceFuelTemperatureC = {}
+coolantTemperatureFeedbackPcmPerC = {}
+fuelTemperatureFeedbackPcmPerC = {}
+referenceBoronConcentrationPpm = {}
+boronFeedbackPcmPerPpm = {}
+voidFeedbackPcmPerPercent = {}
+criticalRodInsertionFraction = {}
+rodWorthPcm = {}
+kineticsPcmPerEfoldPerSecond = {}
+maxPowerRampFractionPerS = {}
+fuelThermalCapacityMjPerC = { required = true }
+nominalPrimaryFlowKgPerS = {}
+nominalPressureDropMPa = {}
+coreBypassFlowFraction = {}
+reactorCoolantPumpHeatMw = {}
+nominalSourceRangeCountRateCps = {}
+nominalIntermediateRangeCurrentAmps = {}
+p6IntermediateRangeCurrentAmps = { required = true }
+p10PowerRangePercent = { required = true }
+minimumNaturalCirculationCoolingFraction = {}
+
+[ports]
+hotLegA = { kind = "hydraulicThermal", dir = "out", carried = { process-plant = { circuit = "coolant" } } }
+hotLegB = { kind = "hydraulicThermal", dir = "out", carried = { process-plant = { circuit = "coolant" } } }
+hotLegC = { kind = "hydraulicThermal", dir = "out", carried = { process-plant = { circuit = "coolant" } } }
+hotLegD = { kind = "hydraulicThermal", dir = "out", carried = { process-plant = { circuit = "coolant" } } }
+hotLegE = { kind = "hydraulicThermal", dir = "out", carried = { process-plant = { circuit = "coolant" } } }
+hotLegF = { kind = "hydraulicThermal", dir = "out", carried = { process-plant = { circuit = "coolant" } } }
+coldLegA = { kind = "hydraulicThermal", dir = "in", carried = { process-plant = { circuit = "coolant" } } }
+coldLegB = { kind = "hydraulicThermal", dir = "in", carried = { process-plant = { circuit = "coolant" } } }
+coldLegC = { kind = "hydraulicThermal", dir = "in", carried = { process-plant = { circuit = "coolant" } } }
+coldLegD = { kind = "hydraulicThermal", dir = "in", carried = { process-plant = { circuit = "coolant" } } }
+coldLegE = { kind = "hydraulicThermal", dir = "in", carried = { process-plant = { circuit = "coolant" } } }
+coldLegF = { kind = "hydraulicThermal", dir = "in", carried = { process-plant = { circuit = "coolant" } } }
+vesselThermal = { kind = "thermal", dir = "out" }
+rodDemand = { kind = "controlSignal", dir = "in" }
+tripSignal = { kind = "logicSignal", dir = "in" }

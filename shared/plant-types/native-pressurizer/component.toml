@@ -1,0 +1,20 @@
+label = "Pressurizer"
+carried = { process-plant = { kind = "nativePressurizer" } }
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind nativePressurizer in graph/native-unit-component-definitions.ts. Generated; edit the code, not this file."
+
+[properties]
+readings = { required = true }
+commands = {}
+setpoints = {}
+keyValues = {}
+volumeM3 = { required = true }
+bottomM = { required = true }
+topM = { required = true }
+levelReading = {}
+
+[ports]
+surgeLine = { kind = "hydraulicThermal", dir = "both", carried = { process-plant = { circuit = "coolant" } } }
+sprayInlet = { kind = "hydraulicThermal", dir = "in", carried = { process-plant = { circuit = "coolant" } } }

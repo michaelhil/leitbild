@@ -1,0 +1,25 @@
+label = "Accumulator"
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind accumulator in graph/accumulator-component-definitions.ts. Generated; edit the code, not this file."
+
+[properties]
+totalVolumeM3 = { required = true }
+initialLiquidInventoryKg = { required = true }
+liquidDensityKgPerM3 = {}
+initialGasPressureMPa = { required = true }
+gasPolytropicExponent = {}
+outletCvKgPerSPerSqrtMPa = { required = true }
+minimumUsableInventoryKg = {}
+checkValveEnabled = {}
+initialDischargeIsolationOpen = {}
+initialTemperatureC = {}
+
+[ports]
+outlet = { kind = "hydraulicThermal", dir = "out", carried = { process-plant = { circuit = "injection" } } }
+fill = { kind = "hydraulicThermal", dir = "in", carried = { process-plant = { circuit = "injection" } } }
+gasCharge = { kind = "controlSignal", dir = "in" }
+
+[carried]
+process-plant = { kind = "accumulator", solved-in = "runtime/behaviors/accumulator-behaviors.ts" }

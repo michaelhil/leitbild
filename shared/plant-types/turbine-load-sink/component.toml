@@ -1,0 +1,27 @@
+label = "Turbine Load Sink"
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind turbineLoadSink in graph/balance-of-plant-component-definitions.ts. Generated; edit the code, not this file."
+
+[properties]
+nominalElectricMw = { required = true }
+grossCycleEfficiencyFraction = {}
+nominalBackPressurePa = {}
+nominalSteamPressureMPa = {}
+initialLoadFraction = { required = true }
+nominalSteamFlowKgPerS = { required = true }
+electricalTimeConstantS = {}
+exhaustTemperatureAtFullLoadC = {}
+exhaustTemperatureAtNoLoadC = {}
+gridSource = { required = true }
+generatorPoleCount = { required = true }
+
+[ports]
+steamInlet = { kind = "steam", dir = "in", carried = { process-plant = { circuit = "steam" } } }
+exhaustSteamOutlet = { kind = "steam", dir = "out", carried = { process-plant = { circuit = "steam" } } }
+loadDemand = { kind = "controlSignal", dir = "in" }
+generatorOutput = { kind = "electricalAc", dir = "out" }
+
+[carried]
+process-plant = { kind = "turbineLoadSink", solved-in = "runtime/behaviors/balance-of-plant-behaviors.ts" }

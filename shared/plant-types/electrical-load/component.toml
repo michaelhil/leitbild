@@ -1,0 +1,10 @@
+label = "Electrical Load"
+properties = { nominalLoadMw = { required = true }, essential = {}, initialConnected = {} }
+ports = { power = { kind = "electricalAc", dir = "in" } }
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind electricalLoad in graph/electrical-component-definitions.ts. Generated; edit the code, not this file."
+
+[carried]
+process-plant = { kind = "electricalLoad", solved-in = "runtime/behaviors/electrical-behaviors.ts" }

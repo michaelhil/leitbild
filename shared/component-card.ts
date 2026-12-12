@@ -12,6 +12,8 @@ export interface Fact {
   value?: unknown; unit?: string; range?: number; allowed?: [number, number];
   /** How it is known (shared/components CLASSES), and the sentence that says from where. */
   known?: string; evidence?: string; file?: string;
+  /** No value here: each plant states its own. */
+  each?: true;
   /** Not a usable value, with the library's reason (contested, out of limits, wrong unit). */
   fault?: string;
 }
@@ -33,6 +35,8 @@ export interface ComponentCard {
   jobs?: Job[];
   /** It can be run on the page: the values its simulation reads, in the units it wants, and the facts that are the simulation's own. */
   simulation?: { label: string; values: Values; own: Fact[] };
+  /** Where it runs in a whole plant, in another app. */
+  runs?: { label: string; href: string }[];
   /** Components that have this one as a part, by id. */
   within?: { id: string; label: string; part: string }[];
 }

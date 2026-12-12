@@ -1,0 +1,21 @@
+label = "Diesel Generator"
+
+[origin]
+made = "generated"
+evidence = "The process-plant code registry: kind dieselGenerator in graph/electrical-component-definitions.ts. Generated; edit the code, not this file."
+
+[properties]
+nominalPowerMw = { required = true }
+nominalVoltageKv = { required = true }
+nominalFrequencyHz = { required = true }
+startDelayS = {}
+initialRunning = {}
+initialAvailable = {}
+loadResponse = { required = true }
+
+[ports]
+outlet = { kind = "electricalAc", dir = "out" }
+startSignal = { kind = "logicSignal", dir = "in" }
+
+[carried]
+process-plant = { kind = "dieselGenerator", solved-in = "runtime/behaviors/electrical-behaviors.ts" }

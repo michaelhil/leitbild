@@ -17,6 +17,7 @@ import { join, relative } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
+import { COPIES, digested } from "./copy-library.ts";
 import { ROOT, timeline } from "./timeline.ts";
 import { build } from "../generator/build.ts";
 import { loadSpec, NAME_PATTERN } from "../generator/assemble.ts";
@@ -161,17 +162,15 @@ if (!own) for (const [name, dir, what] of [
   report(r.ok, name, r.ok ? `${(out.find((l) => /^\s*\d+ pass\b/.test(l)) ?? "").trim()} (${what})` : `bun test ${dir} failed`, r.ok ? [] : why(r, out.filter((l) => /\(fail\)|error|expect/i.test(l))));
 }
 
-// ---- 2c. the component library. The copy in shared/components is Leitbild's packages/components at the commit recorded in
-// copied-from.json, which is the master; the digest guards against an accidental edit of the copy, nothing more (dot-files such
-// as .DS_Store are not counted). The digest: sha256 of the lines "<sha256 of the file>  <path>", sorted by path, joined by
-// newlines, over every file but copied-from.json. Then every asset's component.toml: no error from the package, and the
-// role rules Synergon reads (server/room-installed.ts).
+// ---- 2c. the component library. shared/components and shared/plant-types are copies (tools/copy-library.ts) of Leitbild's component
+// package and of its plant simulation's types, at the commit recorded in copied-from.json; Leitbild is the master, and the digest guards
+// against an accidental edit of a copy, nothing more. Then every asset's component.toml: no error from the package, and the role rules
+// Synergon reads (server/room-installed.ts).
 if (!own) {
-  const dir = join(ROOT, "shared", "components"), record = JSON.parse(readFileSync(join(dir, "copied-from.json"), "utf8"));
-  const sha = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
-  const files = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => f !== "copied-from.json" && !f.split("/").some((p) => p.startsWith(".")) && statSync(join(dir, f)).isFile()).sort();
-  const digest = sha(files.map((f) => sha(readFileSync(join(dir, f))) + "  " + f).join("\n"));
-  report(digest === record.sha256, "library copy", digest === record.sha256 ? `${files.length} files as copied from Leitbild ${record.commit}` : `shared/components differs from Leitbild ${record.commit}: copy the package again and record its digest ${digest}`);
+  for (const copy of COPIES) {
+    const dir = join(ROOT, copy), record = JSON.parse(readFileSync(join(dir, "copied-from.json"), "utf8")), { files, digest } = digested(dir), same = digest === record.sha256;
+    report(same, "library copy", same ? `${copy}: ${files.length} files as copied from Leitbild ${record.commit}` : `${copy} differs from Leitbild ${record.commit}: copy it again (bun tools/copy-library.ts <Leitbild checkout>)`);
+  }
   const { read, check } = await import("../shared/components/src/index.ts"), { editions } = await import("../server/room-library.ts"), { KINDS } = await import("../shared/room.ts");
   const assets = join(ROOT, "assets"), lib = read([assets]), ids = readdirSync(assets).filter((id) => existsSync(join(assets, id, "component.toml")));
   const problems = [...lib.findings.filter((f) => f.where.endsWith("/library.toml")), ...ids.flatMap((id) => check(lib, id))].filter((f) => f.level === "error").map((f) => `${f.where}  ${f.text}`);

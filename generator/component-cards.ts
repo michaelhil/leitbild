@@ -6,6 +6,7 @@ import type { CardList, CardPart, CardPort, ComponentCard, Fact } from "../share
 import type { Manifest } from "../shared/manifest.ts";
 import { ROOT } from "../tools/timeline.ts";
 import { readJobs } from "./jobs.ts";
+import apps from "../server/live-apps.json" with { type: "json" };
 import { join } from "node:path";
 
 /** An edition as built: its asset, the catalogue's release id, its lifted view (generator/lift.ts) and its description file. */
@@ -21,7 +22,7 @@ const named = (label: string) => { const m = /^([^(:]{3,}?)\s*[:(]\s*(.+?)\)?$/s
 /** What it does, as the library states it, is the sentence under the name and no row of the list. */
 const told = (facts: Fact[]): { about?: string; facts: Fact[] } => { const f = facts.find((x) => x.name === "function"); return { ...(typeof f?.value === "string" ? { about: f.value } : {}), facts: facts.filter((x) => x !== f) }; };
 /** The heading the shared components stand under in the list. */
-const SHARED = "Power plant";
+const SHARED = "Power plant", SIMULATED = "Plant simulation";
 const nodeOf = (prefix: string, name: string) => prefix + name.replaceAll("-", "_");
 
 export function facts(lib: Library, c: Comp, skip: (name: string) => boolean = () => false): Fact[] {
@@ -73,17 +74,36 @@ export function card(lib: Library, id: string, from: string, edition?: BuiltEdit
     const node = [p.frame, name, nodeOf("D_", name)].find((n) => n && datums.has(n));
     return { id: name, label: (node && datums.get(node)!.label) || worded(name), kind: p.kind, dir: p.dir, ...(p.count ? { count: p.count } : {}), ...(node ? { node } : {}), facts: Object.values(p.values) };
   });
+  // where it runs, as an app's own section of the library says it: [carried.<app>] demo = "<key>", label = "..."
+  const runs = b.carried.flatMap(({ owner, data }) => { const app = apps.apps.find((a) => a.id === owner), d = data as { demo?: unknown; label?: unknown }; return app && typeof d.demo === "string" ? [{ label: String(d.label ?? app.label), href: `${app.origin}/workspaces?demos=${encodeURIComponent(d.demo)}` }] : []; });
   const box = m?.totals.bbox, own = told(all.filter((f) => !used.has(f.name)));
   // two parts of one short name keep their whole ones
   for (const p of parts) { const short = named(p.label); if (!p.about && short.about && parts.filter((q) => named(q.label).label === short.label).length === 1) Object.assign(p, short); }
   return {
     id, label: c.label ?? worded(id), ...own, from, ...(edition ? { release: edition.release } : {}),
     ...(box ? { size: [0, 1, 2].map((i) => Math.round((box.max[i]! - box.min[i]!) * 1000) / 1000) as [number, number, number] } : {}),
-    parts, ports, ...(m?.ways ? { ways: m.ways } : {}), ...(m?.work ? { work: m.work } : {}),
+    parts, ports, ...(m?.ways ? { ways: m.ways } : {}), ...(m?.work ? { work: m.work } : {}), ...(runs.length ? { runs } : {}),
   };
 }
 
-/** Every component the library can show: each asset's last edition, then the shared components that no asset shows. */
+/** The units the plant simulation writes at the end of a value's name ("liquidDensityKgPerM3"), as a person reads them. */
+const ENDS: Record<string, string> = { KgS: "(kg/s)", MSv: "mSv", MPa: "MPa", Rpm: "rpm", Vdc: "V", Ppm: "ppm", Pcm: "pcm", Cps: "counts/s", Amps: "A", Percent: "%", Second: "s", Efold: "e-fold", Kg: "kg", Pa: "Pa", Hz: "Hz", Mw: "MW", Mj: "MJ", M3: "m³", M2: "m²", C: "°C", K: "K", S: "s", H: "h", M: "m" };
+const END = new RegExp(`^([a-z].*?)((?:${Object.keys(ENDS).join("|")})(?:Per(?!cent)(?:Sqrt)?(?:${Object.keys(ENDS).join("|")}))*)$`);
+/** A value's name taken apart: "flowTimeConstantS" is "Flow time constant", in s. A fraction of a whole is read in per cent. */
+export function taken(name: string): { label: string; unit?: string; by?: number } {
+  const share = /^(.+)Fraction$/.exec(name), m = END.exec(name), of = (s: string) => worded(s === "ua" ? "heatTransfer" : s).replace(/\b(cv|[a-z]\d+)\b/g, (x) => x.charAt(0).toUpperCase() + x.slice(1));
+  if (share) return { label: of(share[1]!), unit: "%", by: 100 }; if (!m) return { label: of(name) };
+  const unit = m[2]!.split(/Per(?!cent)/).map((u) => u.startsWith("Sqrt") ? "√" + ENDS[u.slice(4)] : ENDS[u]).join("/"); return m[1]!.endsWith("Per") ? { label: of(m[1]!.slice(0, -3)), unit: "1/" + unit } : { label: of(m[1]!), unit };
+}
+/** A component type of the plant simulation: no shape, the values it falls back on, and the quantities each plant states. Absent for a
+ *  type that only ties a plant's screens to another simulator's readings. */
+function simulated(lib: Library, id: string): ComponentCard | undefined {
+  const c = card(lib, id, SIMULATED); if (c.facts.some((f) => f.name === "readings")) return undefined;
+  const facts = c.facts.map((f): Fact => { const { coded: _, evidence: _e, file: _f, ...x } = f, { label, unit, by } = taken(f.name); return { ...x, label, ...(unit ? { unit } : {}), ...(f.value === undefined ? { each: true as const } : by && typeof f.value === "number" ? { value: Math.round(f.value * by * 1e6) / 1e6 } : {}) }; });
+  return { ...c, label: c.label.replace(/ [A-Z](?=[a-z])/g, (s) => s.toLowerCase()), about: "A building block of the plant simulation.", facts: facts.filter((f) => !f.each || f.unit) };
+}
+
+/** Every component the library can show: each asset's last edition, the shared components that no asset shows, then the types of the plant simulation. */
 export function componentCards(editions: readonly BuiltEdition[]): ComponentCard[] {
   const common = read([COMMON]), last = new Map(editions.map((e) => [e.asset, e])), cards: ComponentCard[] = [];
   for (const e of last.values()) cards.push(card(read([join(ROOT, "assets"), e.lifted, COMMON]), e.asset, common.comps.has(e.asset) ? SHARED : "Workplace", e));
@@ -92,6 +112,8 @@ export function componentCards(editions: readonly BuiltEdition[]): ComponentCard
     if (last.has(id) || (![...Object.values(c.props)].some((p) => p.stmts.length) && !Object.keys(assembly(common, c).parts).length)) continue;
     cards.push(card(common, id, SHARED));
   }
+  const plant = read([join(ROOT, "shared", "plant-types")]);
+  for (const id of plant.comps.keys()) { const x = simulated(plant, id); if (!x || !x.facts.length) continue; if (cards.some((y) => y.id === id)) throw new Error(`two components are called ${id}`); cards.push(x); }
   for (const x of cards) {
     const within = cards.flatMap((y) => y.parts.filter((p) => p.type === x.id).map((p) => ({ id: y.id, label: y.label, part: p.id })));
     if (within.length) x.within = within;

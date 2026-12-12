@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "../server/room-library.ts";
 import { comesOut, type ComponentCard } from "../shared/component-card.ts";
-import { cardFiles, cardList } from "./component-cards.ts";
+import { cardFiles, cardList, taken } from "./component-cards.ts";
 
 const tmp = mkdtempSync(join(tmpdir(), "synergon-cards-")); let cards: ComponentCard[], library: Awaited<ReturnType<typeof loadRoomLibrary>>;
 beforeAll(async () => { library = await loadRoomLibrary(join(tmp, "build")); cards = library.cards; }, 120_000);
@@ -30,6 +30,19 @@ test("a shared component's values all have a written label", () => {
   const shared = new Set(cards.filter((c) => c.from === "Power plant").map((c) => c.id));
   const bare = cards.filter((c) => shared.has(c.id)).flatMap((c) => c.facts.filter((f) => f.coded && f.file && !f.file.startsWith("assets/") && !f.file.includes("/lifted/")).map((f) => `${c.id} ${f.name}`));
   expect(bare).toEqual([]);
+});
+
+test("a type of the plant simulation shows what it falls back on and what a plant has to state, in units a person reads", () => {
+  expect(["liquidDensityKgPerM3", "flowTimeConstantS", "tubeLeakFlowCoefficientKgPerSPerSqrtMPa", "initialHumidityFraction", "exhaustTemperatureAtNoLoadC", "kineticsPcmPerEfoldPerSecond", "recirculationRatio", "blockValveStrokeTimeS", "speedReading", "nominalVoltageVdc", "overtemperatureK2PerC", "nominalLevelPercent", "voidFeedbackPcmPerPercent"].map(taken)).toEqual([
+    { label: "Liquid density", unit: "kg/m³" }, { label: "Flow time constant", unit: "s" }, { label: "Tube leak flow coefficient", unit: "kg/s/√MPa" }, { label: "Initial humidity", unit: "%", by: 100 }, { label: "Exhaust temperature at no load", unit: "°C" },
+    { label: "Kinetics", unit: "pcm/e-fold/s" }, { label: "Recirculation ratio" }, { label: "Block valve stroke time", unit: "s" }, { label: "Speed reading" }, { label: "Nominal voltage", unit: "V" }, { label: "Overtemperature K2", unit: "1/°C" }, { label: "Nominal level", unit: "%" }, { label: "Void feedback", unit: "pcm/%" }]);
+  const types = cards.filter((c) => c.from.includes("simulation")); expect(types.length).toBeGreaterThan(20);
+  for (const c of types) { expect(c.release).toBeUndefined(); expect(c.facts.length).toBeGreaterThan(0); for (const f of c.facts) { expect(f.coded).toBeUndefined(); expect(f.each ? f.value : f.known).toBe(f.each ? undefined : "unsourced"); } }
+  expect(new Set(types.map((c) => c.label)).size).toBe(types.length);
+});
+
+test("a component that runs in another app's plant links to it there", () => {
+  const runs = cards.flatMap((c) => c.runs ?? []); expect(runs.length).toBeGreaterThan(0); for (const r of runs) expect(r.href).toMatch(/^https:\/\/[a-z.]+\/workspaces\?demos=world%3A[a-z-]+$/);
 });
 
 test("a card's model is in the catalogue, and its parts are nodes of it", () => {
