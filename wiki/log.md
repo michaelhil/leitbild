@@ -3104,3 +3104,5 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   opened a link saw the homepage until the app's scripts had come: 0.4 to 1 s on a first visit, 2.7 s at 1.6 Mbit/s.
 - `viewer/room.html` now hides it wherever an app opens (components, scenes, projects), and shows the word "Opening…" if the wait passes 0.6 s.
   The homepage itself is as before. `tools/room-home-check.ts` holds the app's script back and looks at each address; it fails on the old page.
+- Released as f8b2f6a (full check passed, 73 results; upload and switch 14.1 s). Seen on the public site on first visits, at normal speed and at
+  1.6 Mbit/s: no homepage before a component, the list of components, a scene or the start page; the homepage itself unchanged.
