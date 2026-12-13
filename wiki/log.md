@@ -3055,3 +3055,10 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 - Everything above, together with Leitbild's side. A repair of Leitbild's plant went with it: its steam generators held 245 t of water where a
   published study gives 160, found when its credibility check was made to run again. The plant types were copied once more for it.
 - What it costs, told beforehand: saved scenes lose their undo history once; saved runs of Leitbild's demo plants no longer open.
+- Live since 03:13 (Leitbild 86bb15321, its wiki b2fbb888) and 03:55 (Synergon 68d2789), and seen there. In the Halden demo all four pumps
+  stop when offsite power is lost at two minutes and stay stopped; a pump's panel links to its component page, and that page links back to the
+  demo. The pump's facts, the seal job, see and reach, and the run work at `/components/#reactor-coolant-pump`.
+- Synergon's first try broke off before the switch: after five SSH logins within seconds the server's port 22 no longer answered this Mac,
+  and it answered again when tried 12 minutes later. The server keeps no ban list, so the likely cause, not confirmed, is the intrusion
+  prevention switched on in the home network the day before. The second try sent every command over one login and went through in 11 s.
+  `tools/deploy.ts` itself still logs in once per command.
