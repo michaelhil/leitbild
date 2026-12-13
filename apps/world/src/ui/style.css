@@ -2465,8 +2465,15 @@ body.rail-resizing {
   min-width: 0;
   min-height: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   overflow: auto;
+}
+
+/* The raw text scrolls by itself; it must not widen the summary above it. */
+.process-credibility-panel pre {
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .process-credibility-evidence-header {
@@ -2593,6 +2600,26 @@ body.rail-resizing {
 .process-credibility-svg svg {
   display: block;
   max-width: none;
+}
+
+@media (max-width: 760px) {
+  .process-credibility-layout,
+  .process-credibility-evidence-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .process-credibility-layout {
+    align-content: start;
+  }
+
+  .process-credibility-list {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .process-credibility-artifact-tabs {
+    justify-content: flex-start;
+  }
 }
 
 .process-component-source-backdrop {

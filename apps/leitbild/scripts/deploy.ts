@@ -128,7 +128,8 @@ export const isProductionSourcePath = (workspace: 'host' | 'world' | 'agents' | 
       || /^deploy\/leitbild-(?:host|world|agents|planning)\.service$/.test(path)
       || path.startsWith('deploy/retired/')
   }
-  if (workspace === 'world') return path === 'package.json' || path.startsWith('src/')
+  // World reads the reports of its plant model checks from docs/assets while running (credibility-query.ts).
+  if (workspace === 'world') return path === 'package.json' || path.startsWith('src/') || path.startsWith('docs/assets/')
   if (workspace === 'agents') {
     return path === 'package.json'
       || path.startsWith('src/')

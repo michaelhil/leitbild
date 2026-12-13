@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import { resolve } from 'node:path'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
+import { processPlantCatalog } from '../../world/src/packs/process-plant/catalog-contributions.ts'
 import {
   INSTALL_MANIFEST_ONLY_WORKSPACE_PATHS,
   isProductKnowledgePath,
@@ -119,6 +120,15 @@ test('production artifact excludes development-only files', () => {
   expect(isProductKnowledgePath('contexts/agents/CONTEXT.md')).toBe(true)
   expect(isProductKnowledgePath('apps/world/README.md')).toBe(true)
   expect(isProductKnowledgePath('.env')).toBe(false)
+})
+
+test('every credibility report the plant window offers is in the repository and in the release', async () => {
+  const paths = [...processPlantCatalog.credibilityEvidenceById.values()].flatMap(evidence => evidence.artifacts.map(artifact => artifact.path))
+  expect(paths.length).toBeGreaterThan(0)
+  for (const path of paths) {
+    expect(await Bun.file(resolve(workspaceRoot, 'apps/world', path)).exists()).toBe(true)
+    expect({ path, shipped: isProductionSourcePath('world', path) }).toEqual({ path, shipped: true })
+  }
 })
 
 test('Planning service keeps its writer, internal routing and backup boundaries explicit', async () => {
