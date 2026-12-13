@@ -3049,3 +3049,9 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   links to the demo it runs in; in Leitbild the pump's faceplate links back ([D-84](20-decisions/decision-log.md#d-84)).
 - Looking at the pages once more after the last change showed that a new style had broken every fact list; no test had seen it.
 - Full checks on the branches, 2026-12-12 and 13: Synergon 0 failures and 1 warning (13 records of the old rig read by nothing), Leitbild 0 failures.
+
+## 2026-12-13 · The coolant pump released, on the owner's word ("Yes, release both")
+
+- Everything above, together with Leitbild's side. A repair of Leitbild's plant went with it: its steam generators held 245 t of water where a
+  published study gives 160, found when its credibility check was made to run again. The plant types were copied once more for it.
+- What it costs, told beforehand: saved scenes lose their undo history once; saved runs of Leitbild's demo plants no longer open.

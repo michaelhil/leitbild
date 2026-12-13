@@ -774,8 +774,7 @@ project's working files.
 
 ### D-84 — A real thing used by both apps is described once (2026-12-12)
 
-- **Decided by / status.** The owner, 2026-12-12, approving the plan for the coolant pump ("go ahead with A and then B"). In force on the
-  branch, not released.
+- **Decided by / status.** The owner, 2026-12-12, approving the plan for the coolant pump ("go ahead with A and then B"). In force.
 - **What.** Things that exist in the world and are used by both apps are described once, in the folder `common` of the shared component package
   (`shared/components/src/common`): the reactor coolant pump, its motor and its seal package. Synergon's model, job and simulation read their
   facts there, and so do the pumps of Leitbild's reference plant. This changes the point of [D-79](#d-79) that each app keeps all its types to
