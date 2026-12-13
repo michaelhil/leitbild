@@ -33,9 +33,9 @@ export interface StatedAddress {
 export interface StatedValue {
   readonly label: string
   readonly value: number
-  /** A unit of the shared component package's table, or one the plant library adds (library/library.toml). */
-  readonly unit: 'MPa' | '%' | 'kg/s' | 'Hz' | 'A'
-  readonly class: 'decided'
+  /** A unit of the shared component package's table. */
+  readonly unit: 'MPa' | '%' | 'kg/s' | 'Hz' | 'A' | 'Pa' | 'rpm' | '1' | 'kg/m3' | 's'
+  readonly class: 'decided' | 'document' | 'computed' | 'assumed'
   readonly evidence: string
   readonly at: ReadonlyArray<StatedAddress>
 }

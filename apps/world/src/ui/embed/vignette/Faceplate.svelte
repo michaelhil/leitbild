@@ -8,6 +8,7 @@
   import '@oicl/openbridge-webcomponents/dist/icons/icon-drag-horizontal.js'
   import '@oicl/openbridge-webcomponents/dist/icons/icon-resize-corner.js'
   import type { Component } from 'svelte'
+  import { componentPageHref } from '../../../core/external-screens.ts'
   import { objectIdSchema, type SimulationRunId } from '../../../core/model/index.ts'
   import type { PackElementActionsProps } from '../../../core/packs/protocol.ts'
   import type { AlertRow } from '../../../features/displays/alerts/rows.ts'
@@ -117,6 +118,8 @@
   const fit = $derived(shownReadings(readings?.values.length ?? 0, { rest, row: FACEPLATE_ROW, pending, rows: pinned?.rows ?? null }))
   /** Its readings as the column's lead rows read, sparklines included (D-C); frozen, the last it had, low-integrity. */
   const rows = $derived(readings === null ? [] : faceplateRows(readings, fit.shown, { title, elementId, frozen }))
+  /** The shared component that describes it, which has a page of its own. */
+  const about = $derived(group ? undefined : readings?.values.find(value => value.element?.id === elementId)?.element?.component)
   const width = $derived(Math.min(pinned?.width ?? FACEPLATE_WIDTH, maxWidth))
   const place = $derived(pinned !== null ? { x: pinned.x, y: pinned.y } : anchor !== null ? faceplatePlacement(anchor, { width, height }, room, zoom, avoid)
     : faceplatePlacement({ ...(at ?? { x: room.x, y: room.y }), width: 0, height: 0 }, { width, height }, room, zoom, avoid))
@@ -295,6 +298,7 @@
             <AlertsSection rows={alerts} section={{ objectIds: [objectId], elements: [...alertElements] }} room={1 + Math.min(FACEPLATE_ALERTS, own.length)} />
           </div>
         {/if}
+        {#if about !== undefined}<p class="about"><a href={componentPageHref(about)} target="_blank" rel="noopener">About this component ↗</a></p>{/if}
         {#if related !== null && related.entries.length > 0}
           <ul class="related" aria-label={related.heading}>
             {#each related.entries as entry (entry.element)}
@@ -350,6 +354,9 @@
   button.more:hover { text-decoration: underline; }
   /* On a touch screen its press target reaches 40 px, an unseen margin round its one row (W8.3). */
   @media (pointer: coarse) { button.more { position: relative; } button.more::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 40px; transform: translateY(-50%); } }
+  .about { margin: 0; }
+  .about a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; color: var(--element-active-color); }
+  .about a:focus-visible { outline: 2px solid var(--border-focus-color); }
   .related { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; padding: 0; list-style: none; }
   .related li { display: inline-flex; align-items: center; }
   .related button { height: 40px; padding: 0 4px; border: none; background: none; font: inherit; color: var(--element-active-color); cursor: pointer; }

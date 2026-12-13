@@ -28,9 +28,8 @@ import { processPlantComponentBehaviorSourcePathByKind } from './runtime/behavio
 
 export const processPlantReadRecordDirectory = join(import.meta.dir, 'read-records')
 
-/** The library files written by hand, not generated (step 8): each kind's defaults, which the solver reads, and the
- *  root's units file, under the Pack. */
-export const handWrittenLibraryFile = (path: string): boolean => path === 'library/library.toml' || path.endsWith(`/${kindDefaultsFile}`)
+/** The library files written by hand, not generated (step 8): each kind's defaults, which the solver reads. */
+export const handWrittenLibraryFile = (path: string): boolean => path.endsWith(`/${kindDefaultsFile}`)
 
 type Table = { [key: string]: unknown }
 const isTable = (value: unknown): value is Table => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -109,20 +108,19 @@ export const plantFolder = (record: ReadRecord, definition: ProcessPlantDefiniti
 /** The values a Plant's model states (stated-values.ts) that are in force as stated, as properties of its composite with
  *  their class and evidence; a value an override changed is left to the read record. */
 const statedProperties = (record: ReadRecord, definition: ProcessPlantDefinition): Table => {
-  const stated = statedValuesFor(definition.model.ref)?.stated
-  return Object.fromEntries(Object.entries(stated?.values ?? {}).flatMap(([name, entry]) => {
+  return Object.fromEntries(statedValuesFor(definition.model.ref).flatMap(({ stated }) => Object.entries(stated.values)).flatMap(([name, entry]) => {
     const values = entry.at.flatMap(address => valuesAt(record.plant, address))
     if (values.length === 0 || values.some(({ value }) => value !== entry.value)) return []
-    return [[name, { value: `${entry.value} ${entry.unit}`, class: entry.class, evidence: entry.evidence, label: entry.label }]]
+    return [[name, { value: entry.unit === '1' ? entry.value : `${entry.value} ${entry.unit}`, class: entry.class, evidence: entry.evidence, label: entry.label }]]
   }))
 }
 
 /** The orders the model states between the stated properties, for the process-plant Pack (stated-values.ts); where
  *  each is read, and each order's verdict, are in the read record. */
 const statedCarried = (properties: Table, definition: ProcessPlantDefinition): Table => {
-  const stated = statedValuesFor(definition.model.ref)?.stated
-  if (stated === undefined || Object.keys(properties).length === 0) return {}
-  return { ordered: stated.ordered.map(list => list.filter(name => name in properties)).filter(list => list.length > 1) }
+  const ordered = statedValuesFor(definition.model.ref).flatMap(({ stated }) => stated.ordered)
+  if (ordered.length === 0 || Object.keys(properties).length === 0) return {}
+  return { ordered: ordered.map(list => list.filter(name => name in properties)).filter(list => list.length > 1) }
 }
 
 /**

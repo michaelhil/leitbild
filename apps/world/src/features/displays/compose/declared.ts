@@ -104,8 +104,8 @@ export const valueOf = ({ observable, object, element, measured }: Declared): Vi
   ...(measured === true && observable.basis === 'model' ? { simulated: true } : {}),
 })
 /** An element as a value names it: what it leads with stays in its declaration. */
-const named = ({ id, class: kind, label, shortLabel, group, parent }: VignetteElement): VignetteElement =>
-  ({ id, class: kind, label, ...(shortLabel === undefined ? {} : { shortLabel }), ...(group === undefined ? {} : { group }), ...(parent === undefined ? {} : { parent }) })
+const named = ({ id, class: kind, label, shortLabel, group, parent, component }: VignetteElement): VignetteElement =>
+  ({ id, class: kind, label, ...(shortLabel === undefined ? {} : { shortLabel }), ...(group === undefined ? {} : { group }), ...(parent === undefined ? {} : { parent }), ...(component === undefined ? {} : { component }) })
 
 /** The devices an element bundles (a vessel's relief and block valves): the declared elements naming it as their parent. */
 export const bundledDevices = async (run: SearchRun, objectId: string, elementId: string): Promise<ReadonlyArray<VignetteElement>> =>

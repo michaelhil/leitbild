@@ -7,8 +7,13 @@ import { RESERVED_WORKSPACE } from '@leitbild/contracts'
 // here, not a setting: the server's frame-ancestors and the page's greeting
 // read the same words.
 
+/** The site that shows components on their own: facts, shape, jobs (the component library's shared descriptions, packages/components). */
+const COMPONENT_SITE = 'https://synergon.mightwork.ai'
+/** A shared component's own page there. */
+export const componentPageHref = (component: string): string => `${COMPONENT_SITE}/components/#${encodeURIComponent(component)}`
+
 /** CSP source expressions of the sites that may frame an external screen's page, besides Leitbild itself. */
-export const SCREEN_PARENT_SOURCES = ['https://synergon.mightwork.ai', 'http://127.0.0.1:*', 'http://localhost:*'] as const
+export const SCREEN_PARENT_SOURCES = [COMPONENT_SITE, 'http://127.0.0.1:*', 'http://localhost:*'] as const
 
 /** A Run another site shows: `run-ext-` and 26 base32 characters of the name that site derived. */
 export const EXTERNAL_RUN_ID_PATTERN = /^run-ext-[a-z2-7]{26}$/

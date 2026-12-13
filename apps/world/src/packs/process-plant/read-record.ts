@@ -1,6 +1,7 @@
 import { kindDefaultsFile, kindDefaultsOf, libraryName } from './runtime/kind-defaults.ts'
 import { CLASSES } from '@shared/components'
 import { statedOrderFindings, statedValueAt, statedValuesFor, type OrderFinding } from './stated-values.ts'
+import type { StatedValue } from './specs/reference-setpoints.ts'
 import { readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import type { z } from 'zod'
@@ -31,7 +32,7 @@ import { createProcessPlantRuntime } from './runtime/runtime.ts'
  * plant library (library/<kind>/defaults.toml, step 8) where a component lacks the key, named with that file and the
  * calls that read it, its class as the library states it; "entry defined in", an automation entry's numbers, by the reference
  * I&C file that defines the entry (not always where the number is written); "stated in", a value the model states
- * once with its class and evidence (stated-values.ts), in force as stated. Classes: "decided" for a stated value,
+ * once with its class and evidence (stated-values.ts), in force as stated. Classes: a stated value's own ("decided" for a setpoint),
  * "computed" for the operating point's values, "unsourced" for every other number, since no file names a source for it.
  *
  * The dry run compiles the Plant's graph again through the code registry with every component's parsed parameters
@@ -56,7 +57,7 @@ export interface ReadRecordRow {
   readonly sites: ReadonlyArray<Site>
   readonly either?: boolean
   readonly note?: string
-  readonly class: 'unsourced' | 'computed' | 'decided'
+  readonly class: 'unsourced' | StatedValue['class']
   readonly read: ReadMark
   /** The kind, connection kind or id pattern the row's owner is one of, for grouping. */
   readonly family?: { readonly owner: string; readonly id: string }
@@ -352,10 +353,10 @@ export const processPlantReadRecord = (definition: ProcessPlantDefinition): Read
   // states between two of them is a row of its own, owner "order", its value the verdict on the values in force.
   const stated = statedValuesFor(definition.model.ref)
   const statedRows = rows.map(row => {
-    const found = statedValueAt(stated?.stated, row.owner, row.id, row.key)
-    if (stated === undefined || found === undefined || row.value !== text(found.entry.value) || !(row.source === 'graph' || row.source === 'entry defined in')) return row
+    const { source, found } = stated.map(source => ({ source, found: statedValueAt(source.stated, row.owner, row.id, row.key) })).find(one => one.found !== undefined) ?? {}
+    if (source === undefined || found === undefined || row.value !== text(found.entry.value) || !(row.source === 'graph' || row.source === 'entry defined in')) return row
     const { either: _either, note: _note, ...rest } = row
-    return { ...rest, source: 'stated in', sites: [statedSite(stated.file, `'${found.name}': {`)], class: found.entry.class }
+    return { ...rest, source: 'stated in', sites: [statedSite(source.file, `'${found.name}': `)], class: found.entry.class }
   })
   // A verdict's class is the weakest class of the values it rests on, as their rows give it (a value an override set
   // keeps its own); "decided" (a choice, not a claim) only where all of them are decided. One it cannot place, and every
@@ -366,10 +367,10 @@ export const processPlantReadRecord = (definition: ProcessPlantDefinition): Read
     const claims = classes.filter(name => name !== 'decided')
     return classes.length === 0 ? 'unsourced' : claims.length === 0 ? 'decided' : claims.reduce((a, b) => ranked.indexOf(b) > ranked.indexOf(a) ? b : a)
   }
-  const orderRows = stated === undefined ? [] : statedOrderFindings(plant, stated.stated).map((finding): ReadRecordRow => ({
+  const orderRows = stated.flatMap(source => statedOrderFindings(plant, source.stated).map((finding): ReadRecordRow => ({
     owner: 'order', id: `${finding.below} < ${finding.above}`, key: 'verdict', value: finding.verdict, source: 'stated in',
-    sites: [statedSite(stated.file, `'${finding.below}', '${finding.above}'`)], note: finding.why, class: finding.verdict === 'cannot say' ? 'unsourced' : classOf(finding.rests), read: '-',
-  }))
+    sites: [statedSite(source.file, `'${finding.below}', '${finding.above}'`)], note: finding.why, class: finding.verdict === 'cannot say' ? 'unsourced' : classOf(finding.rests), read: '-',
+  })))
   return { plant, rows: [...statedRows, ...orderRows], families }
 }
 

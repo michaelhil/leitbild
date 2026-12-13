@@ -1,4 +1,1 @@
 [roles.dispatch-unit]
-
-[units]
-"m/s" = { of = "speed", factor = 1 }

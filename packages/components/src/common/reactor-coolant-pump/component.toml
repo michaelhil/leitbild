@@ -1,0 +1,258 @@
+# One representative pump of a four-loop PWR on a 50 Hz grid. Fictional: no real pump has all these values. For understanding
+# and planning, not for carrying out work.
+# Sources: safety report of a 1,650 MWe PWR, sub-chapter 5.4, https://www.edfenergy.com/media/20572/download
+# startup test report of a four-loop plant, 1976, figures 3.4 and 3.5, https://www.nrc.gov/docs/ML1002/ML100271789.pdf
+# EPRI NP-1556 vol. 2 (1980), table 4-6, a pump at one fifth scale, https://www.osti.gov/servlets/purl/7065262
+# benchmark input of a four-loop plant, NEA/CSNI/R(2008)6 vol. 2 · a 1984 book on the four-loop 1,100 MWe PWR
+label = "Reactor coolant pump"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Drives the hot water of one loop round: out of the reactor, through the steam generator and back. A plant like this has four.", label = "What it does" }
+# how big it is
+height = { value = "8.4 m", range = 0.4, label = "Height without the supports", class = "decided", evidence = "Published pumps of this size stand 8.2 to 8.7 m; 8.40 m when the drawing in the safety report of a 1,650 MWe PWR is scaled to this flow." }
+mass = { value = "87 t", range = 10, unit = "t", label = "Mass, dry, with motor", class = "decided", evidence = "Published pumps of this size weigh 86 to 100 t; the parts listed here add up to 87." }
+# the rated point
+rated-flow = { value = "4250 kg/s", allowed = [3900, 4900], label = "Flow", class = "decided", evidence = "20,400 m³/h. Published pumps of 50 and 60 Hz move 19,200 to 23,300 m³/h." }
+rated-pressure-rise = { value = "650 kPa", unit = "kPa", allowed = [580, 770], label = "Pressure rise", class = "decided", evidence = "88 m of water. Published pumps of this plant size give 80 to 104 m." }
+rated-speed = { value = "1485 rpm", allowed = [1480, 1490], label = "Speed", class = "document", evidence = "Safety report of a 1,650 MWe PWR; a second 50 Hz pump turns at 1,484 rpm." }
+rated-temperature = { value = "561 K", range = 5, label = "Temperature of the water", class = "decided", evidence = "The cold leg of the reference plant, 288 °C; published plants run at 288 to 296 °C." }
+efficiency = { value = 0.84, allowed = [0.81, 0.85], label = "Efficiency of the pump", class = "decided", evidence = "A maker states 0.83 to 0.85; model pumps reach 0.81 and 0.83." }
+characteristic-angle = { value = [-90, -82.5, -75, -67.5, -60, -52.5, -45, -37.5, -30, -22.5, -15, -7.5, 0, 7.5, 15, 22.5, 30, 37.5, 45, 52.5, 60, 67.5, 75, 82.5, 90], unit = "deg", label = "Angle between flow and speed, points of the two curves below", class = "document", evidence = "57 measured points of a pump at one fifth scale, smoothed; the last 10 degrees are assumed." }
+characteristic-head = { value = [1.5161, 1.609, 1.7019, 1.7548, 1.7908, 1.8347, 1.9231, 2.0453, 1.9327, 1.8306, 1.8074, 1.7922, 1.7466, 1.6239, 1.4273, 1.2141, 0.9907, 0.7722, 0.5, 0.1779, -0.1786, -0.4444, -0.7419, -0.9401, -1.0078], unit = "1", label = "Pressure rise over the rated one, divided by speed squared plus flow squared", class = "document", evidence = "As the angle." }
+characteristic-torque = { value = [1.3176, 1.4115, 1.5055, 1.4806, 1.4077, 1.3406, 1.4635, 1.7031, 1.2533, 1.106, 0.9864, 0.855, 0.7943, 0.8087, 0.8081, 0.7726, 0.725, 0.6302, 0.5, 0.3286, 0.0845, -0.2297, -0.682, -0.8672, -0.9225], unit = "1", label = "Torque over the rated one, divided the same way", class = "document", evidence = "As the angle." }
+# the rotor
+rotor-inertia = { value = "2300 kg.m2", allowed = [2200, 3500], label = "Inertia of everything that turns", class = "decided", evidence = "Chosen so that the flow after a trip of all four pumps follows the one measured trip, on average within 1.5 % of full flow. Two published pumps store the energy that 2,200 and 3,000 would at this speed." }
+coastdown-time = { value = "12.1 s", range = 1.5, label = "Time to half speed after a trip", class = "decided", evidence = "Follows the same measured trip. The rotor inertia over the rated shaft power gives 12.5 s: 2,300 × 155.5² / 4.45 MW." }
+start-time = { value = "20 s", range = 8, label = "Time to full speed", evidence = "The motor's own curves give 12 to 13 s at full voltage and 22 to 27 s at 80 %." }
+friction-power = { value = "60 kW", range = 40, unit = "kW", label = "Loss in bearings and seals at speed", evidence = "About 1 % of the shaft power." }
+breakaway-torque-lifted = { value = "300 N.m", range = 200, label = "Torque to start turning, oil lift on", evidence = "About 1 % of rated torque." }
+breakaway-torque-dry = { value = "6000 N.m", range = 3000, label = "Torque to start turning, oil lift off", evidence = "Contact friction of a loaded thrust bearing, about 20 % of rated torque." }
+overspeed-design = { value = 1.25, label = "Highest speed it is designed for, over rated", class = "document", evidence = "Safety report of a 1,650 MWe PWR." }
+# more about the water
+rated-density = { value = "750 kg/m3", range = 10, label = "Density of the water", class = "computed", evidence = "Water at 15.5 MPa and 288 °C." }
+shutoff-pressure-rise = { value = "1125 kPa", unit = "kPa", label = "Pressure rise with no flow", class = "computed", evidence = "1.73 times the rated one, as in a published benchmark of a four-loop plant; the measured curve gives 1.75." }
+# the body
+design-pressure = { value = "17.2 MPa", range = 0.4, label = "Design pressure", class = "document", evidence = "The same in three published pumps; 17.6 in the safety report of a 1,650 MWe PWR." }
+design-temperature = { value = "616 K", range = 8, label = "Design temperature", class = "document", evidence = "343 °C; published pumps state 343 to 351 °C." }
+suction-bore = { value = "0.787 m", range = 0.01, label = "Opening on the suction side", class = "document", evidence = "31 inches in three published pumps; 0.78 m in the safety report of a 1,650 MWe PWR." }
+discharge-bore = { value = "0.699 m", range = 0.01, label = "Opening on the discharge side", class = "document", evidence = "27.5 inches in three published pumps; 0.78 m in the safety report of a 1,650 MWe PWR." }
+impeller-diameter = { value = "0.75 m", range = 0.05, label = "Impeller, outer diameter", class = "computed", evidence = "Scaled from a model pump by flow, head and speed." }
+water-volume = { value = "2 m3", range = 0.4, label = "Water inside", evidence = "1.6 to 2.2 m³ for such pumps, seen in search extracts only." }
+cooling-water-flow = { value = "40 m3/h", unit = "m3/h", allowed = [35, 110], label = "Cooling water, whole pump", evidence = "At least 40 m³/h for one published pump, 99 for another." }
+cooling-water-highest = { value = "311 K", range = 5, label = "Warmest cooling water allowed", class = "document", evidence = "38 °C in the safety report of a 1,650 MWe PWR; 33 °C for another pump." }
+shaft-vibration-stop = { value = "0.51 mm", range = 0.05, unit = "mm", label = "Shaft vibration, stop the pump", evidence = "Peak to peak; seen in search extracts only." }
+shaft-vibration-normal = { value = "0.2 mm", range = 0.1, unit = "mm", label = "Shaft vibration, normal", class = "document", evidence = "Peak to peak at the coupling, measured on a pump of 1,183 rpm." }
+backseat-lift-pressure = { value = "0.1 MPa", range = 0.02, unit = "MPa", label = "Water pressure that lifts the shaft off its backseat", evidence = "Gauge. 15 psi in one plant's calculation, quoted in a regulator's notice, seen in a search extract only. That is another pump: the masses and the seat given here would need 0.17 to 0.22, so 0.1 is on the safe side." }
+required-suction-head = { value = "52 m", range = 8, label = "Suction head it needs", class = "document", evidence = "170 feet in a training manual; 59 m in two safety reports." }
+before-running = { value = ["Seals bolted, caps off, pipes connected", "Shafts run true", "Seals filled and tight", "Tools and parts counted, none missing"], label = "Before it runs again, in this order" }
+over-before-running = { value = ["Shaft on its backseat", "Injected and cooling water shut off and drained", "Water under the shaft kept low by the control room", "Motor locked off"], label = "Must be over before it runs again, in this order" }
+# asked for, and not public
+nozzle-loads = { label = "Forces the pipes may put on it" }
+stud-elongation = { unit = "mm", label = "Elongation of the main studs when tensioned" }
+laydown-area = { label = "Floor space its parts need when out" }
+
+[carried.leitbild]   # where it runs in a whole plant: a featured demo
+demo = "world:halden-offsite-power-restoration"
+label = "Halden: loss of offsite power"
+
+[ports.suction]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "rated-flow" }
+[ports.discharge]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "rated-flow" }
+[ports.power]
+kind = "electricalAc"
+dir = "in"
+[ports.seal-injection]
+kind = "sealWater"
+dir = "in"
+[ports.seal-leak-off]
+kind = "sealWater"
+dir = "out"
+[ports.cooling-water-in]
+kind = "coolingWater"
+dir = "in"
+values = { flow = "cooling-water-flow" }
+[ports.cooling-water-out]
+kind = "coolingWater"
+dir = "out"
+
+[types.seal-package]
+is = "seal-package"
+label = "Shaft seal package"
+[types.seal-package.properties]
+off-first = { value = ["small-pipes", "pump-coupling-half"] }
+before-lifting = { value = ["Water under the shaft kept low by the control room", "Shaft on its backseat"] }
+[types.motor]
+is = "motor"
+label = "Motor"
+[types.motor.properties]
+off-first = { value = ["spool-piece"] }
+before-lifting = { value = ["Motor locked off", "Oil drained", "Power cables, cooling water and instruments off", "Bolts of its foot out"] }
+
+[types.casing]
+is = "machine-part"
+label = "Casing"
+[types.casing.properties]
+function = { value = "Holds the pressure and collects the water from the impeller. Welded into the loop: the one part that always stays." }
+material = "Cast stainless steel"
+mass = { value = "21000 kg", range = 7000, class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %." }
+removable = false
+
+[types.main-studs]
+is = "machine-part"
+label = "Main studs"
+[types.main-studs.properties]
+function = { value = "Close the casing. The same studs pass through the foot of the motor stand." }
+material = "Alloy steel"
+mass = { value = "1700 kg", range = 600, class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %." }
+removable = true
+off-first = ["motor", "seal-package"]
+
+[types.main-flange]
+is = "machine-part"
+label = "Main flange"
+[types.main-flange.properties]
+function = { value = "The lid of the casing. It comes out together with everything that hangs below it; the bolts that hold the thermal barrier and the diffuser to it are not drawn." }
+material = "Forged low-alloy steel, clad with stainless"
+mass = { value = "6700 kg", range = 2300, class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %." }
+removable = true
+off-first = ["main-studs", "motor-stand"]
+
+[types.thermal-barrier]
+is = "machine-part"
+label = "Thermal barrier"
+[types.thermal-barrier.properties]
+function = { value = "Keeps the heat of the reactor water from the bearing and the seals; its coils cool the water that rises when injection is lost." }
+material = "Stainless steel"
+mass = { value = "1800 kg", range = 600, class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %." }
+removable = true
+off-first = ["diffuser", "pump-shaft"]
+
+[types.diffuser]
+is = "machine-part"
+label = "Diffuser"
+[types.diffuser.properties]
+function = { value = "Turns the speed of the water into pressure." }
+material = "Cast stainless steel"
+mass = { value = "1800 kg", range = 600, class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %." }
+removable = true
+off-first = ["main-flange"]
+
+[types.impeller]
+is = "machine-part"
+label = "Impeller"
+[types.impeller.properties]
+function = { value = "Moves the water: over four tonnes every second." }
+material = "Cast stainless steel"
+mass = { value = "700 kg", range = 250, class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %." }
+removable = true
+off-first = ["diffuser"]
+
+[types.pump-shaft]
+is = "machine-part"
+label = "Pump shaft"
+[types.pump-shaft.properties]
+function = { value = "Carries the impeller. Lowered onto its backseat it closes the pump, so that the seals can come out." }
+material = "Stainless steel"
+mass = { value = "1100 kg", range = 400, class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %." }
+removable = true
+off-first = ["impeller", "pump-bearing"]
+
+[types.pump-bearing]
+is = "machine-part"
+label = "Pump bearing"
+[types.pump-bearing.properties]
+function = { value = "Holds the shaft low down, in the clean injected water. Drawn shorter than a real one." }
+material = "Carbon graphite against a hard-faced sleeve"
+mass = { value = "200 kg", range = 100 }
+removable = true
+off-first = ["seal-package"]
+
+[types.pump-coupling-half]
+is = "machine-part"
+label = "Pump half of the coupling"
+[types.pump-coupling-half.properties]
+function = { value = "Shrunk onto the top of the pump shaft; taken off with heat or with oil pressed in under it." }
+material = "Forged steel"
+mass = { value = "250 kg", range = 100 }
+removable = true
+off-first = ["spool-piece"]
+
+[types.spool-piece]
+is = "machine-part"
+label = "Spool piece"
+[types.spool-piece.properties]
+function = { value = "Joins the two shafts. Taken out sideways it leaves room to lift out the seals, with the motor in place." }
+material = "Forged steel"
+mass = { value = "700 kg", range = 250, class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %." }
+removable = true
+off-first = ["coupling-guard"]
+before-lifting = { value = ["Motor locked off", "Loop cold and almost without pressure", "Shaft height and run-out recorded", "Water under the shaft kept low by the control room", "Shaft on its backseat"] }
+
+[types.coupling-guard]
+is = "machine-part"
+label = "Coupling guard"
+[types.coupling-guard.properties]
+function = { value = "Keeps hands away from the turning coupling." }
+material = "Steel sheet"
+mass = { value = "60 kg", range = 30 }
+removable = true
+before-lifting = { value = ["Motor locked off", "Area surveyed and released"] }
+before-refitting = { value = ["Shafts run true"] }
+
+[types.small-pipes]
+is = "machine-part"
+label = "Small pipes to the seals"
+[types.small-pipes.properties]
+function = { value = "Bring the injected and the cooling water, and lead the leak-off away." }
+material = "Stainless steel"
+mass = { value = "120 kg", range = 60 }
+removable = true
+off-first = ["spool-piece"]
+before-lifting = { value = ["Injected and cooling water shut off and drained", "Shaft on its backseat"] }
+
+[types.motor-stand]
+is = "machine-part"
+label = "Motor stand"
+[types.motor-stand.properties]
+function = { value = "Carries the motor above the seals; people work through its openings." }
+material = "Welded steel"
+mass = { value = "6300 kg", range = 2200, class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %." }
+removable = true
+off-first = ["motor", "main-studs"]
+before-lifting = { value = ["Snubbers that hold its top against the building undone"] }
+
+[types.supports]
+is = "machine-part"
+label = "Supports"
+[types.supports.properties]
+function = { value = "Three hinged columns carry the pump and let it move as the loop warms up." }
+material = "Steel"
+removable = false
+
+[parts]
+seal-package = { is = "./seal-package" }
+motor = { is = "./motor" }
+casing = { is = "./casing" }
+main-studs = { is = "./main-studs" }
+main-flange = { is = "./main-flange" }
+thermal-barrier = { is = "./thermal-barrier" }
+diffuser = { is = "./diffuser" }
+impeller = { is = "./impeller" }
+pump-shaft = { is = "./pump-shaft" }
+pump-bearing = { is = "./pump-bearing" }
+pump-coupling-half = { is = "./pump-coupling-half" }
+spool-piece = { is = "./spool-piece" }
+coupling-guard = { is = "./coupling-guard" }
+small-pipes = { is = "./small-pipes" }
+motor-stand = { is = "./motor-stand" }
+supports = { is = "./supports" }

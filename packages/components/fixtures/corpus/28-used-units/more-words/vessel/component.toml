@@ -1,0 +1,10 @@
+label = "Vessel"
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Made for this case."
+[properties]
+pressure = { value = "155 bar", allowed = [1, 20], unit = "MPa" }
+flow = "20600 m3/h"
+mass = "84 t"
+torque = "38.6 kN.m"
