@@ -131,6 +131,13 @@ test('every credibility report the plant window offers is in the repository and 
   }
 })
 
+test('every command on the host and the upload share one login', async () => {
+  const source = await readFile(resolve(import.meta.dir, 'deploy.ts'), 'utf8')
+  const remote = source.match(/\['(?:ssh|scp)',.{0,20}/g) ?? []
+  expect(remote).toHaveLength(4)
+  expect(remote.filter(call => !call.includes('...SHARED_LOGIN,'))).toEqual([])
+})
+
 test('Planning service keeps its writer, internal routing and backup boundaries explicit', async () => {
   const read = (path: string) => Bun.file(resolve(workspaceRoot, 'apps/leitbild/deploy', path)).text()
   const unit = await read('leitbild-planning.service')

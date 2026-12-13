@@ -9,6 +9,8 @@ import type { KnowledgeSnapshot } from '@leitbild/knowledge'
 
 const APP_ID = 'leitbild-platform'
 const SSH_HOST = process.env.LEITBILD_SSH_HOST ?? 'samsinn'
+/** Preflight, upload and activation share one login, kept until it has been idle for a minute: several logins within seconds can look like an attack and get this machine shut out. */
+const SHARED_LOGIN = ['-o', 'ControlMaster=auto', '-o', 'ControlPath=~/.ssh/leitbild-%C', '-o', 'ControlPersist=60'] as const
 const WORKSPACE_ROOT = resolve(import.meta.dir, '../../..')
 export const PRODUCTION_DEPENDENCY_WORKSPACE_PATHS = [
   'packages/contracts',
@@ -634,7 +636,7 @@ const confirmMutation = (id: string, yes: boolean): void => {
 
 const observeActiveRelease = async (baseCommit: string, install: boolean) => {
   const current = shellQuote(CURRENT_LINK)
-  const output = await capture(['ssh', SSH_HOST, `set -eu
+  const output = await capture(['ssh', ...SHARED_LOGIN, SSH_HOST, `set -eu
 if test -L ${current}; then
   jq -ce '{releaseId,baseCommit,knowledgeRevision,dirty}' ${current}/DEPLOYMENT.json
 elif test -e ${current}; then
@@ -679,10 +681,10 @@ const main = async (): Promise<void> => {
     console.log(`Files: ${artifact.manifest.fileCount}`)
     if (options.dryRun) return console.log('\n✓ Dry run complete; production was not changed')
     confirmMutation(artifact.manifest.releaseId, options.yes)
-    await run('Production preflight', ['ssh', SSH_HOST, remotePreflight(options.install)])
+    await run('Production preflight', ['ssh', ...SHARED_LOGIN, SSH_HOST, remotePreflight(options.install)])
     const remoteArchive = `/tmp/leitbild-${artifact.manifest.releaseId}.tgz`
-    await run('Upload immutable Leitbild artifact', ['scp', artifact.archivePath, `${SSH_HOST}:${remoteArchive}`])
-    await run('Activate Leitbild release', ['ssh', SSH_HOST, remoteDeploy(artifact, remoteArchive, options.install, activeRelease?.releaseId ?? null)])
+    await run('Upload immutable Leitbild artifact', ['scp', ...SHARED_LOGIN, artifact.archivePath, `${SSH_HOST}:${remoteArchive}`])
+    await run('Activate Leitbild release', ['ssh', ...SHARED_LOGIN, SSH_HOST, remoteDeploy(artifact, remoteArchive, options.install, activeRelease?.releaseId ?? null)])
     console.log(`✓ Release activation and ${PUBLIC_HEALTH_URL} verified on the host`)
   } finally {
     await artifact.cleanup()
