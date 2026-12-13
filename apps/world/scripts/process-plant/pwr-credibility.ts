@@ -39,6 +39,7 @@ type SourceRefId =
   | 'leitbild-pwr-scope'
   | 'leitbild-pwr-loop-hydraulics'
   | 'lanl-zion-lofw'
+  | 'lanl-decay-heat'
   | 'ineel-surry-blackout'
   | 'leitbild-es-0-1'
 
@@ -109,6 +110,12 @@ const sourceRefs: Readonly<Record<SourceRefId, SourceRef>> = {
     title: 'R. D. Burns III, Loss-of-feedwater transients in PWRs (Los Alamos LA-UR-80-2811, 1980)',
     url: 'https://www.osti.gov/biblio/6930561',
     note: 'TRAC calculation of Zion-1, a four-loop plant of 3,250 MWt: offsite power and all feedwater lost, the reactor and its coolant pumps tripped at once, no auxiliary feedwater. The four steam generators, 160 t of water in all, boil dry at about 70 minutes; the primary then heats up.',
+  },
+  'lanl-decay-heat': {
+    id: 'lanl-decay-heat',
+    title: 'J. L. Yarnell and P. J. Bendt, Decay heat measurements by fast-response boil-off calorimetry (Los Alamos LA-UR-77-1758, 1977)',
+    url: 'https://www.osti.gov/servlets/purl/7301911',
+    note: 'The decay heat of U-235 measured from 10 s to 28 hours after shutdown, to 1 to 4 %. The model follows its table for a core long at power.',
   },
   'ineel-surry-blackout': {
     id: 'ineel-surry-blackout',
@@ -268,8 +275,8 @@ export const cases: ReadonlyArray<CredibilityCase> = [
     actions: system => [
       ...tripComponentsMatching(system, 60_000, 'trip-main-feedwater-no-afw-inventory', isMainFeedwaterPump),
     ],
-    // With the pumps running, the generators that also drive the auxiliary feedwater turbine are dry some 40 minutes
-    // after the feedwater is lost, the other two some 53.
+    // With the pumps running, the generators that also drive the auxiliary feedwater turbine are dry some 32 minutes
+    // after the feedwater is lost, the other two some 40.
     durationMs: 3_600_000,
   },
   {
@@ -610,14 +617,15 @@ export const targets: ReadonlyArray<CredibilityTarget> = [
     caseId: 'loss-heat-sink-dryout',
     label: 'With the SGs dry, the heat the core and pumps make stays in the coolant',
     signal: 'core.coreHeatRemovalDeficitMw final value',
-    // An hour after the trip decay heat is about 1 % of 3,400 MW, 34 MW, and the four running coolant pumps add
-    // 17.5 MW. The deficit cannot exceed their sum. The earlier limit, at least 100 MW, dates from a diagnostic that
-    // took the deficit from the flow alone; after a trip no plant of this size makes that much heat.
-    expectation: 'Nothing takes the heat out once the generators are dry: the deficit should be nearly all of the 52 MW that decay heat and the running pumps make an hour after the trip, and no more.',
+    // An hour after the trip the measured decay heat of U-235 is 1.3 % of 3,400 MW, 45 MW, and the four running
+    // coolant pumps add 17.5 MW. The deficit cannot exceed their sum. The earlier limit, at least 100 MW, dates from
+    // a diagnostic that took the deficit from the flow alone; an hour after a trip no plant of this size makes that
+    // much heat.
+    expectation: 'Nothing takes the heat out once the generators are dry: the deficit should be nearly all of the 62 MW that decay heat and the running pumps make an hour after the trip, and no more.',
     measure: { kind: 'point', path: variablePath('core.coreHeatRemovalDeficitMw'), atMs: 3_600_000 },
-    acceptable: { min: 45, max: 55 },
+    acceptable: { min: 55, max: 65 },
     severity: 'watch',
-    sourceRefs: ['lanl-zion-lofw', 'leitbild-pwr-scope'],
+    sourceRefs: ['lanl-decay-heat', 'leitbild-pwr-scope'],
   },
   {
     id: 'blackout-generators-dry',
@@ -877,10 +885,10 @@ export const targets: ReadonlyArray<CredibilityTarget> = [
     severity: 'gate',
     sourceRefs: ['nrc-srp-ch15', 'leitbild-pwr-loop-hydraulics'],
   },
-  // Natural circulation as ES-0.1 verifies it, from five minutes after the trip. Not a flat core exit: with the
-  // ANS-5.1 decay heat the steam generators are still coming back from the trip's overcooling to the steam dumps'
-  // set point, and the cold legs and the core exit follow their saturation temperature up (about 1.4 °C from five
-  // to ten minutes) while the core rise holds steady; it falls with the decay heat once the flywheels have stopped.
+  // Natural circulation as ES-0.1 verifies it, from five minutes after the trip. Not a flat core exit: the steam
+  // generators are still coming back to the steam dumps' set point, and the cold legs and the core exit follow their
+  // saturation temperature up (about 0.4 °C from five to ten minutes) while the core rise holds steady; it falls with
+  // the decay heat once the flywheels have stopped.
   {
     id: 'rcp-core-rise-not-rising',
     caseId: 'all-rcp-trip',
@@ -914,12 +922,16 @@ export const targets: ReadonlyArray<CredibilityTarget> = [
     severity: 'gate',
     sourceRefs: ['nrc-srp-ch15', 'leitbild-pwr-loop-hydraulics'],
   },
+  // The 30 °C is this project's own expectation and has no published source. The one sourced figure, the procedures'
+  // 30 °F (16.7 °C), is where operators must act, not what a plant is expected to show, so it does not replace it.
+  // The model misses it: with the measured decay heat the margin is below 30 °C from four to seven minutes after the
+  // trip, 29.2 °C at the lowest, while the pressurizer's pressure is still recovering from the trip.
   {
     id: 'rcp-subcooling-held',
     caseId: 'all-rcp-trip',
     label: 'Subcooling stays above 30 °C while the steam generators remove the heat',
     signal: 'vessel.subcoolingMarginC min after T+120s',
-    expectation: 'With the steam generators a heat sink, a natural-circulation core rise on decay heat keeps the coolant at least 30 °C subcooled; the margin falls with the decay heat the core makes.',
+    expectation: 'With the steam generators a heat sink, a natural-circulation core rise on decay heat keeps the coolant at least 30 °C subcooled. The 30 °C is our own expectation, not a published limit; the procedures have operators act at 16.7 °C (30 °F).',
     measure: { kind: 'minAfter', path: variablePath('vessel.subcoolingMarginC'), afterMs: 120_000 },
     acceptable: { min: 30 },
     severity: 'watch',

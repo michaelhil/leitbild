@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T23:25:43.668Z",
+  "generatedAt": "2026-12-13T01:14:37.327Z",
   "durationMs": 600000,
   "stepMs": 1000,
   "sampleIntervalMs": 2000,
@@ -12,8 +12,8 @@
   "targetCount": 54,
   "failedGateTargetCount": 0,
   "failedWatchTargetCount": 1,
-  "wallMs": 108347.909834,
-  "realtimeFactor": 155.05605992528425,
+  "wallMs": 138990.138708,
+  "realtimeFactor": 120.87188455358397,
   "graph": {
     "componentCount": 151,
     "linkCount": 233,
@@ -79,6 +79,12 @@
       "title": "R. D. Burns III, Loss-of-feedwater transients in PWRs (Los Alamos LA-UR-80-2811, 1980)",
       "url": "https://www.osti.gov/biblio/6930561",
       "note": "TRAC calculation of Zion-1, a four-loop plant of 3,250 MWt: offsite power and all feedwater lost, the reactor and its coolant pumps tripped at once, no auxiliary feedwater. The four steam generators, 160 t of water in all, boil dry at about 70 minutes; the primary then heats up."
+    },
+    "lanl-decay-heat": {
+      "id": "lanl-decay-heat",
+      "title": "J. L. Yarnell and P. J. Bendt, Decay heat measurements by fast-response boil-off calorimetry (Los Alamos LA-UR-77-1758, 1977)",
+      "url": "https://www.osti.gov/servlets/purl/7301911",
+      "note": "The decay heat of U-235 measured from 10 s to 28 hours after shutdown, to 1 to 4 %. The model follows its table for a core long at power."
     },
     "ineel-surry-blackout": {
       "id": "ineel-surry-blackout",
@@ -279,9 +285,9 @@
       "title": "Loss Of Offsite Power Without Auxiliary Feedwater",
       "eventFamily": "Published plant calculations of steam generator dry-out",
       "targetCount": 1,
-      "passedTargetCount": 0,
+      "passedTargetCount": 1,
       "failedGateTargetCount": 0,
-      "failedWatchTargetCount": 1
+      "failedWatchTargetCount": 0
     },
     {
       "caseId": "turbine-trip-bypass",
@@ -324,9 +330,9 @@
       "title": "Loss Of Forced Primary Flow",
       "eventFamily": "NRC SRP 15.3.1 loss of forced reactor coolant flow",
       "targetCount": 13,
-      "passedTargetCount": 13,
+      "passedTargetCount": 12,
       "failedGateTargetCount": 0,
-      "failedWatchTargetCount": 0
+      "failedWatchTargetCount": 1
     },
     {
       "caseId": "loss-offsite-power",
@@ -345,7 +351,7 @@
       "label": "Pressurizer pressure remains in the reference operating band",
       "signal": "pressurizer.pressureMPa final value",
       "expectation": "Stable PWR operation should remain close to nominal RCS pressure.",
-      "observed": 15.49759395453076,
+      "observed": 15.497592070925062,
       "acceptable": {
         "min": 14.8,
         "max": 15.8
@@ -363,7 +369,7 @@
       "label": "Steam-generator level remains controllable",
       "signal": "sgA.levelPercent final value",
       "expectation": "Normal operation should not drift toward dryout or high-level challenge.",
-      "observed": 55.34174494372744,
+      "observed": 55.34198771025427,
       "acceptable": {
         "min": 45,
         "max": 70
@@ -381,7 +387,7 @@
       "label": "Electric output remains in the reference plant range",
       "signal": "turbine.electricMw final value",
       "expectation": "The reference plant should produce the gross electrical output its heat balance gives: 3,400 MWt of core and about 18 MWt of pump heat at a 33 to 35 % gross cycle efficiency.",
-      "observed": 1161.6840751363384,
+      "observed": 1161.6838560726133,
       "acceptable": {
         "min": 1120,
         "max": 1200
@@ -399,7 +405,7 @@
       "label": "Loss of feedwater visibly lowers SG level before recovery",
       "signal": "sgA.levelPercent delta from T+80s to T+170s",
       "expectation": "Normal feedwater loss should deplete secondary inventory before AFW recovery.",
-      "observed": -12.98148023967408,
+      "observed": -12.981497694716982,
       "acceptable": {
         "max": -8
       },
@@ -416,7 +422,7 @@
       "label": "Auxiliary feedwater reaches the affected SG branch",
       "signal": "aux-feedwater-valve-a-to-sg-a.flowKgPerS max after T+190s",
       "expectation": "AFW should provide a visible secondary heat-sink recovery path.",
-      "observed": 27.839306024322546,
+      "observed": 27.63156368113612,
       "acceptable": {
         "min": 20
       },
@@ -468,7 +474,7 @@
       "label": "Low-low SG level trips the reactor",
       "signal": "core.powerMw max after T+200s",
       "expectation": "Steam generator low-low level should trip the reactor, so that only decay heat is left for auxiliary feedwater to remove.",
-      "observed": 8.662158360061472,
+      "observed": 8.652316935543954,
       "acceptable": {
         "max": 100
       },
@@ -502,7 +508,7 @@
       "label": "Reference I&C actuates AFW after low-low SG level",
       "signal": "aux-feedwater-valve-a-to-sg-a.flowKgPerS max after T+120s",
       "expectation": "Graph-aware steam-generator I&C should open the affected AFW branch without a hand-coded manual schedule.",
-      "observed": 29.319825149539962,
+      "observed": 29.234212541472782,
       "acceptable": {
         "min": 20
       },
@@ -519,7 +525,7 @@
       "label": "Automatic AFW outpaces decay-heat boil-off and refills the SG",
       "signal": "sgA.collapsedLevelPercent delta from T+260s to final",
       "expectation": "Once the reactor has tripped, AFW flow should exceed what decay heat boils off, so the water inventory of the affected SG, read over its full height, turns and recovers.",
-      "observed": 11.116625972779374,
+      "observed": 9.00849789955187,
       "acceptable": {
         "min": 2
       },
@@ -554,7 +560,7 @@
       "label": "AFW and the steam dumps hold the RCS near no-load temperature",
       "signal": "vessel.meanPrimaryCoolantTemperatureC max after T+300s",
       "expectation": "With AFW established the steam generators should remove decay heat at no-load steam pressure, holding average coolant temperature near 291.7 °C (557 °F) instead of letting it rise.",
-      "observed": 292.4311478919063,
+      "observed": 292.5784853207224,
       "acceptable": {
         "max": 300
       },
@@ -571,7 +577,7 @@
       "label": "RCS pressure stays below 110 % of design",
       "signal": "pressurizer.pressureMPa max after T+60s",
       "expectation": "Reactor coolant pressure should stay below 110 % of the 17.24 MPa (2,485 psig) design pressure.",
-      "observed": 15.499184512985382,
+      "observed": 15.49918418179628,
       "acceptable": {
         "max": 18.96
       },
@@ -587,7 +593,7 @@
       "label": "Main steam pressure stays below 110 % of design",
       "signal": "sgA.pressureMPa max after T+60s",
       "expectation": "Steam generator pressure should stay below 110 % of its 8.27 MPa (1,185 psig) design pressure, where the lowest safety valve is set.",
-      "observed": 8.071258692265383,
+      "observed": 8.073329242274186,
       "acceptable": {
         "max": 9.1
       },
@@ -603,7 +609,7 @@
       "label": "The pressurizer does not fill",
       "signal": "pressurizer.levelPercent max after T+60s",
       "expectation": "The coolant heat-up before the trip should not fill the pressurizer and relieve water through its valves.",
-      "observed": 54.98571908158192,
+      "observed": 54.98571324084119,
       "acceptable": {
         "max": 95
       },
@@ -653,16 +659,16 @@
       "caseId": "loss-heat-sink-dryout",
       "label": "With the SGs dry, the heat the core and pumps make stays in the coolant",
       "signal": "core.coreHeatRemovalDeficitMw final value",
-      "expectation": "Nothing takes the heat out once the generators are dry: the deficit should be nearly all of the 52 MW that decay heat and the running pumps make an hour after the trip, and no more.",
-      "observed": 49.57660610031865,
+      "expectation": "Nothing takes the heat out once the generators are dry: the deficit should be nearly all of the 62 MW that decay heat and the running pumps make an hour after the trip, and no more.",
+      "observed": 59.93802920760953,
       "acceptable": {
-        "min": 45,
-        "max": 55
+        "min": 55,
+        "max": 65
       },
       "passed": true,
       "severity": "watch",
       "sourceRefs": [
-        "lanl-zion-lofw",
+        "lanl-decay-heat",
         "leitbild-pwr-scope"
       ]
     },
@@ -672,12 +678,12 @@
       "label": "SGs without feed boil dry as fast as in published plant calculations",
       "signal": "minutes from the loss of power until sgA.secondaryInventoryKg is below 1 t",
       "expectation": "On decay heat alone the steam generators should be dry 70 minutes (Zion) to 84 minutes (Surry) after the event. Later means the model gives operators more time than a plant would.",
-      "observed": 115.96666666666667,
+      "observed": 79.03333333333333,
       "acceptable": {
         "min": 60,
         "max": 90
       },
-      "passed": false,
+      "passed": true,
       "severity": "watch",
       "sourceRefs": [
         "lanl-zion-lofw",
@@ -723,7 +729,7 @@
       "label": "Steam bypass opens to absorb the load rejection",
       "signal": "turbine-bypass-valve-to-condenser.flowKgPerS max after T+100s",
       "expectation": "A turbine trip should route main steam to the condenser bypass before relying on safety-valve discharge.",
-      "observed": 1917.2362624717462,
+      "observed": 1921.0778532964973,
       "acceptable": {
         "min": 100
       },
@@ -740,7 +746,7 @@
       "label": "Main steam pressure rises to the steam dumps and stays below the safety valves",
       "signal": "main-steam-header-to-turbine-bypass-valve.pressureMPa max after T+100s",
       "expectation": "The load rejection should drive steam pressure above the dumps' 7.6 MPa (1,092 psig) no-load set pressure, and the dumps should hold it below the 8.27 MPa safety valve set pressure.",
-      "observed": 8.202102391254465,
+      "observed": 8.203525670217882,
       "acceptable": {
         "min": 7.6,
         "max": 8.27
@@ -775,7 +781,7 @@
       "label": "SG level does not swell after the trip",
       "signal": "sgA.levelPercent max from T+90s to T+210s",
       "expectation": "As steaming falls after the trip and feedwater is isolated (P-4 with low Tavg), the voids collapse: over the two minutes that takes, the level must not rise above its 55 % program.",
-      "observed": 55.386607703489574,
+      "observed": 55.38534480287376,
       "acceptable": {
         "max": 56
       },
@@ -792,7 +798,7 @@
       "label": "Auxiliary feedwater has refilled the SG, short of the level that calls for FR-H.3",
       "signal": "sgA.levelPercent final value",
       "expectation": "With nobody throttling it, auxiliary feedwater should bring the level back into the 40 to 70 % that ES-0.1 has operators hold, and not past 75 % within the eight and a half minutes after the trip.",
-      "observed": 61.0778595914391,
+      "observed": 51.42265141270285,
       "acceptable": {
         "min": 40,
         "max": 75
@@ -810,7 +816,7 @@
       "label": "SG level shrinks after the trip",
       "signal": "sgA.levelPercent min after T+90s",
       "expectation": "Void collapse after a trip from full power should shrink the narrow-range level by tens of percent, often toward the low-low set point.",
-      "observed": 8.90814732650409,
+      "observed": 8.197741424689706,
       "acceptable": {
         "max": 35
       },
@@ -827,7 +833,7 @@
       "label": "Pressurizer relief flow occurs during overpressure challenge",
       "signal": "pressurizer.reliefFlowKgPerS max after T+0s",
       "expectation": "A high RCS-pressure condition should create a visible relief path.",
-      "observed": 26.490475168573813,
+      "observed": 26.490487989837458,
       "acceptable": {
         "min": 10
       },
@@ -844,7 +850,7 @@
       "label": "Pressurizer pressure returns below high-trip challenge band",
       "signal": "pressurizer.pressureMPa final value",
       "expectation": "Relief and normal pressure control should reduce pressure after the overpressure challenge.",
-      "observed": 15.587402156224764,
+      "observed": 15.587402339354744,
       "acceptable": {
         "min": 14.8,
         "max": 16.25
@@ -863,7 +869,7 @@
       "label": "Relief path is visible in primary inventory accounting",
       "signal": "vessel.reliefOutflowKgPerS max after T+0s",
       "expectation": "Pressurizer relief should be coupled to vessel inventory diagnostics, not only a local pressurizer display variable.",
-      "observed": 26.503307120959565,
+      "observed": 26.503319265070253,
       "acceptable": {
         "min": 5
       },
@@ -879,7 +885,7 @@
       "label": "SGTR produces measurable primary-to-secondary leakage",
       "signal": "sgA.primaryToSecondaryLeakKgPerS max after T+100s",
       "expectation": "A tube leak should create an affected-SG leak path without contaminating unrelated SGs.",
-      "observed": 113.9681951382203,
+      "observed": 113.96846155413698,
       "acceptable": {
         "min": 40,
         "max": 220
@@ -897,7 +903,7 @@
       "label": "SGTR drains reactor coolant inventory until safety injection makes it up",
       "signal": "rcsInventoryBalance.balancedInventoryKg delta from T+80s to final",
       "expectation": "Primary-to-secondary leakage should drain the reactor coolant system, loops and pressurizer together, until safety injection makes up the break flow, leaving a lasting loss of about the pressurizer's water.",
-      "observed": -5797.438800630451,
+      "observed": -6714.372026632889,
       "acceptable": {
         "min": -25000,
         "max": -3000
@@ -915,7 +921,7 @@
       "label": "Affected secondary radiation rises",
       "signal": "sgA.secondaryRadiationMSvPerH max after T+100s",
       "expectation": "SGTR diagnosis should be visible through affected secondary radiation.",
-      "observed": 78.18870162598458,
+      "observed": 78.18864919825069,
       "acceptable": {
         "min": 20
       },
@@ -932,7 +938,7 @@
       "label": "Primary boundary leak creates containment release flow",
       "signal": "vessel-release-to-containment.flowKgPerS max after T+100s",
       "expectation": "A primary-boundary break should move mass from RCS to containment.",
-      "observed": 5304.110583221814,
+      "observed": 5317.483417964022,
       "acceptable": {
         "min": 50
       },
@@ -949,7 +955,7 @@
       "label": "Containment pressure rises after release",
       "signal": "containment.pressureMPa delta from T+80s to final",
       "expectation": "Containment should respond thermodynamically to primary mass-energy release.",
-      "observed": 0.12345218478617921,
+      "observed": 0.1248812242499119,
       "acceptable": {
         "min": 0.01
       },
@@ -966,7 +972,7 @@
       "label": "Accumulator injects after depressurization",
       "signal": "safetyAccumulatorA.outletFlowKgPerS max after T+100s",
       "expectation": "Passive safety injection should become visible as RCS pressure falls below the accumulator head.",
-      "observed": 104.65695622480602,
+      "observed": 104.85201827041045,
       "acceptable": {
         "min": 1
       },
@@ -983,7 +989,7 @@
       "label": "Forced primary flow coasts down rather than teleporting to zero",
       "signal": "rcpA.loopFlowKgPerS delta from T+88s to T+110s",
       "expectation": "RCP trip should show inertia/coastdown, not an instant hydraulic collapse.",
-      "observed": -2677.6521098754315,
+      "observed": -2677.278923628724,
       "acceptable": {
         "min": -5000,
         "max": -500
@@ -1001,7 +1007,7 @@
       "label": "The pumps' flywheels still carry about a sixth of the flow a minute after the trip",
       "signal": "core.primaryLoopNetFlowKgPerS at T+150s",
       "expectation": "A minute into the coastdown a four-loop plant keeps about 15 % of its rated core flow, 10 to 20 % of 17,000 kg/s.",
-      "observed": 2865.7179371067828,
+      "observed": 2875.996704625865,
       "acceptable": {
         "min": 1700,
         "max": 3400
@@ -1019,7 +1025,7 @@
       "label": "Natural circulation carries a few percent of rated flow once the pumps have coasted down",
       "signal": "core.primaryLoopNetFlowKgPerS final value",
       "expectation": "Buoyancy alone drives the loops at 2 to 6.5 % of rated core flow on decay heat, not a fixed flow and not none.",
-      "observed": 794.2443438740738,
+      "observed": 876.6557537764891,
       "acceptable": {
         "min": 340,
         "max": 1105
@@ -1054,7 +1060,7 @@
       "label": "The core exit stays below the full-power hot leg on natural circulation",
       "signal": "core.coreExitTemperatureC max after T+100s",
       "expectation": "On decay heat the natural-circulation core rise of 10 to 25 °C keeps the core exit below its full-power reading.",
-      "observed": 304.83634943965944,
+      "observed": 308.3024237166818,
       "acceptable": {
         "max": 320
       },
@@ -1071,7 +1077,7 @@
       "label": "The core rise is stable or falling once forced flow has gone",
       "signal": "core.coreExitTemperatureC above core.coolantInletTemperatureC, delta from T+390s to T+600s",
       "expectation": "From five minutes after the trip natural circulation carries the falling decay heat at a stable or falling core rise.",
-      "observed": 0.3955794848959613,
+      "observed": 0.4322103404762174,
       "acceptable": {
         "min": -20,
         "max": 0.5
@@ -1089,7 +1095,7 @@
       "label": "The cold legs stand at the steam generators' saturation temperature",
       "signal": "core.coolantInletTemperatureC apart from the saturation temperature at sgA.pressureMPa, max after T+390s",
       "expectation": "In natural circulation the steam generators set the cold legs: within a few degrees of their saturation temperature.",
-      "observed": 0.8496628867493996,
+      "observed": 0.8236497101898976,
       "acceptable": {
         "max": 3
       },
@@ -1106,7 +1112,7 @@
       "label": "The core exit rises no further than the steam generators' saturation temperature",
       "signal": "core.coreExitTemperatureC above the saturation temperature at sgA.pressureMPa, delta from T+390s to T+600s",
       "expectation": "A core exit that rises only as its steam generators return to their set point is natural circulation holding; one that gains on them is a heat-up.",
-      "observed": 0.1984001932041224,
+      "observed": 0.1540810463761204,
       "acceptable": {
         "min": -20,
         "max": 1
@@ -1123,12 +1129,12 @@
       "caseId": "all-rcp-trip",
       "label": "Subcooling stays above 30 °C while the steam generators remove the heat",
       "signal": "vessel.subcoolingMarginC min after T+120s",
-      "expectation": "With the steam generators a heat sink, a natural-circulation core rise on decay heat keeps the coolant at least 30 °C subcooled; the margin falls with the decay heat the core makes.",
-      "observed": 32.16583333252254,
+      "expectation": "With the steam generators a heat sink, a natural-circulation core rise on decay heat keeps the coolant at least 30 °C subcooled. The 30 °C is our own expectation, not a published limit; the procedures have operators act at 16.7 °C (30 °F).",
+      "observed": 29.18286089268679,
       "acceptable": {
         "min": 30
       },
-      "passed": true,
+      "passed": false,
       "severity": "watch",
       "sourceRefs": [
         "nrc-srp-ch15",
@@ -1141,7 +1147,7 @@
       "label": "Reference protection suppresses fission power after the RCP breaker trip",
       "signal": "core.powerMw final value",
       "expectation": "Loss of forced primary flow should actuate reactor protection and reduce fission power to a shutdown-range value.",
-      "observed": 0.03864168891355466,
+      "observed": 0.03844698241466717,
       "acceptable": {
         "max": 100
       },
@@ -1192,7 +1198,7 @@
       "label": "Fuel heatup remains bounded in the demo window",
       "signal": "core.fuelHeatupRateCPerS max after T+90s",
       "expectation": "The compact model should show bounded thermal consequence during pump coastdown and protection response without claiming severe-accident fidelity.",
-      "observed": 0.22186108370704005,
+      "observed": 0.22186711524227576,
       "acceptable": {
         "min": 0.01,
         "max": 2
@@ -1210,7 +1216,7 @@
       "label": "Safety bus A recovers after diesel start",
       "signal": "safetyBusA.voltageFraction min after T+150s",
       "expectation": "LOOP should be visible but recover essential safety bus voltage after EDG start.",
-      "observed": 0.9999857828767388,
+      "observed": 0.9999993443136457,
       "acceptable": {
         "min": 0.9
       },
@@ -1227,7 +1233,7 @@
       "label": "Safety bus B recovers after diesel start",
       "signal": "safetyBusB.voltageFraction min after T+150s",
       "expectation": "LOOP should be visible but recover redundant safety bus voltage after EDG start.",
-      "observed": 0.9999984449402437,
+      "observed": 0.9999991960073523,
       "acceptable": {
         "min": 0.9
       },
@@ -1244,7 +1250,7 @@
       "label": "With the pumps' buses dead, natural circulation carries the decay heat",
       "signal": "core.primaryLoopNetFlowKgPerS final value",
       "expectation": "Loss of offsite power stops every reactor coolant pump; buoyancy drives the loops at 2 to 6.5 % of rated core flow.",
-      "observed": 798.1407135987326,
+      "observed": 881.0884815587739,
       "acceptable": {
         "min": 340,
         "max": 1105
@@ -1275,7 +1281,7 @@
     }
   ],
   "automationRef": "process-plant.pwr.standard",
-  "modelDigest": "6dbc9961decbeb55308d63be5f1c2500b341e4f45fad1b6b1482aa46986b5098",
+  "modelDigest": "d881003041d25393b3fb241e280c62c5947c1251ebfe9ddba5bf3d6d4f54acfb",
   "artifacts": {
     "summaryJsonPath": "docs/assets/process-plant-pwr-credibility-summary.json",
     "reportSvgPath": "docs/assets/process-plant-pwr-credibility-report.svg"

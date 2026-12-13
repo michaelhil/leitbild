@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="2502" viewBox="0 0 1200 2502">
   <rect width="1200" height="2502" fill="#eef2f7"/>
   <text x="50" y="42" font-family="Inter, system-ui, sans-serif" font-size="26" font-weight="800" fill="#111827">PWR Credibility Target Report</text>
-  <text x="50" y="68" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#475569">Source-backed target envelopes against the modular PWR assembly. Gate failures: 0; watch misses: 1; wall 108348ms.</text>
+  <text x="50" y="68" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#475569">Source-backed target envelopes against the modular PWR assembly. Gate failures: 0; watch misses: 1; wall 138990ms.</text>
   <text x="50" y="92" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#64748b">Scope: operational/training credibility, not licensing-basis safety analysis.</text>
   
       <g>
@@ -41,7 +41,7 @@
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Auxiliary feedwater reaches the affected SG branch</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 27.839 / target &gt;= 20</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 27.632 / target &gt;= 20</text>
         </g>
         <g transform="translate(52 376)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
@@ -64,7 +64,7 @@
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Low-low SG level trips the reactor</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 8.662 / target &lt;= 100</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 8.652 / target &lt;= 100</text>
         </g>
         <g transform="translate(52 526)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
@@ -76,13 +76,13 @@
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Reference I&amp;C actuates AFW after low-low SG level</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 29.320 / target &gt;= 20</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 29.234 / target &gt;= 20</text>
         </g>
         <g transform="translate(52 594)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Automatic AFW outpaces decay-heat boil-off and refills the SG</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 11.117 / target &gt;= 2</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 9.008 / target &gt;= 2</text>
         </g>
         <g transform="translate(52 628)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
@@ -94,7 +94,7 @@
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">AFW and the steam dumps hold the RCS near no-load temperature</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 292.431 / target &lt;= 300</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 292.578 / target &lt;= 300</text>
         </g>
         <g transform="translate(52 696)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
@@ -106,7 +106,7 @@
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Main steam pressure stays below 110 % of design</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 8.071 / target &lt;= 9.1</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 8.073 / target &lt;= 9.1</text>
         </g>
         <g transform="translate(52 764)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
@@ -135,7 +135,7 @@
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">With the SGs dry, the heat the core and pumps make stays in the coolant</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 49.577 / target 45 to 55</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 59.938 / target 55 to 65</text>
         </g>
       </g>
       <g>
@@ -144,9 +144,9 @@
         
         <g transform="translate(52 996)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
-          <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#a16207">WATCH</text>
+          <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">SGs without feed boil dry as fast as in published plant calculations</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 115.967 / target 60 to 90</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 79.033 / target 60 to 90</text>
         </g>
       </g>
       <g>
@@ -169,13 +169,13 @@
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Steam bypass opens to absorb the load rejection</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 1917.236 / target &gt;= 100</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 1921.078 / target &gt;= 100</text>
         </g>
         <g transform="translate(52 1180)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Main steam pressure rises to the steam dumps and stays below the safety valves</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 8.202 / target 7.6 to 8.27</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 8.204 / target 7.6 to 8.27</text>
         </g>
         <g transform="translate(52 1214)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
@@ -187,19 +187,19 @@
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">SG level does not swell after the trip</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 55.387 / target &lt;= 56</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 55.385 / target &lt;= 56</text>
         </g>
         <g transform="translate(52 1282)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Auxiliary feedwater has refilled the SG, short of the level that calls for FR-H.3</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 61.078 / target 40 to 75</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 51.423 / target 40 to 75</text>
         </g>
         <g transform="translate(52 1316)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">SG level shrinks after the trip</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 8.908 / target &lt;= 35</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 8.198 / target &lt;= 35</text>
         </g>
       </g>
       <g>
@@ -239,7 +239,7 @@
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">SGTR drains reactor coolant inventory until safety injection makes it up</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs -5797.439 / target -25000 to -3000</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs -6714.372 / target -25000 to -3000</text>
         </g>
         <g transform="translate(52 1616)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
@@ -256,19 +256,19 @@
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Primary boundary leak creates containment release flow</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 5304.111 / target &gt;= 50</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 5317.483 / target &gt;= 50</text>
         </g>
         <g transform="translate(52 1732)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Containment pressure rises after release</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 0.123 / target &gt;= 0.01</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 0.125 / target &gt;= 0.01</text>
         </g>
         <g transform="translate(52 1766)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Accumulator injects after depressurization</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 104.657 / target &gt;= 1</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 104.852 / target &gt;= 1</text>
         </g>
       </g>
       <g>
@@ -279,19 +279,19 @@
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Forced primary flow coasts down rather than teleporting to zero</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs -2677.652 / target -5000 to -500</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs -2677.279 / target -5000 to -500</text>
         </g>
         <g transform="translate(52 1882)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">The pumps' flywheels still carry about a sixth of the flow a minute after the trip</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 2865.718 / target 1700 to 3400</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 2875.997 / target 1700 to 3400</text>
         </g>
         <g transform="translate(52 1916)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Natural circulation carries a few percent of rated flow once the pumps have coasted down</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 794.244 / target 340 to 1105</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 876.656 / target 340 to 1105</text>
         </g>
         <g transform="translate(52 1950)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
@@ -303,37 +303,37 @@
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">The core exit stays below the full-power hot leg on natural circulation</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 304.836 / target &lt;= 320</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 308.302 / target &lt;= 320</text>
         </g>
         <g transform="translate(52 2018)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">The core rise is stable or falling once forced flow has gone</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 0.396 / target -20 to 0.5</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 0.432 / target -20 to 0.5</text>
         </g>
         <g transform="translate(52 2052)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">The cold legs stand at the steam generators' saturation temperature</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 0.850 / target &lt;= 3</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 0.824 / target &lt;= 3</text>
         </g>
         <g transform="translate(52 2086)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">The core exit rises no further than the steam generators' saturation temperature</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 0.198 / target -20 to 1</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 0.154 / target -20 to 1</text>
         </g>
         <g transform="translate(52 2120)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
-          <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
+          <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#a16207">WATCH</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Subcooling stays above 30 °C while the steam generators remove the heat</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 32.166 / target &gt;= 30</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 29.183 / target &gt;= 30</text>
         </g>
         <g transform="translate(52 2154)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">Reference protection suppresses fission power after the RCP breaker trip</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 0.039 / target &lt;= 100</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 0.038 / target &lt;= 100</text>
         </g>
         <g transform="translate(52 2188)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
@@ -374,7 +374,7 @@
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
           <text x="12" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#15803d">PASS</text>
           <text x="82" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#111827">With the pumps' buses dead, natural circulation carries the decay heat</text>
-          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 798.141 / target 340 to 1105</text>
+          <text x="590" y="-2" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#475569">obs 881.088 / target 340 to 1105</text>
         </g>
         <g transform="translate(52 2440)">
           <rect x="0" y="-21" width="1096" height="30" rx="4" fill="#f8fafc" stroke="#e5e7eb"/>
