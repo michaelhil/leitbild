@@ -312,10 +312,10 @@ describe('the plant library', () => {
     for (const [handler, held] of shared) expect(held.keys.has((handler as { name: string }).name) ? `${[...held.kinds]} share an inline handler` : 'named').toBe('named')
   })
 
-  test('the Pack\'s helper calls: 149 get their kind from a kind test, guard or handler, 18 by registration, 2 by name, 27 as the only kind with the key, 1 none', () => {
+  test('the Pack\'s helper calls: 146 get their kind from a kind test, guard or handler, 18 by registration, 2 by name, 28 as the only kind with the key, 1 none', () => {
     // A guard on how kinds are found: a change in the tests cannot hide behind the sole-key fallback.
     const helpers = packSourceScan().helpers
-    expect((['test', 'registration', 'name', 'sole key', undefined] as const).map(by => helpers.filter(site => site.by === by).length)).toEqual([149, 18, 2, 27, 1])
+    expect((['test', 'registration', 'name', 'sole key', undefined] as const).map(by => helpers.filter(site => site.by === by).length)).toEqual([146, 18, 2, 28, 1])
     for (const site of helpers.filter(found => found.file === 'runtime/behaviors/heat-exchanger-behaviors.ts')) expect(site.by).toBe('test')
   })
 

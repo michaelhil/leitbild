@@ -199,7 +199,7 @@ describe('critical safety function challenges in the slot (Q7)', () => {
 
     test('the heat sink goes yellow: its alert names the function, the procedure and where the tree ends, never a value, and colours its status (T05)', () => {
       expect(challenge.alerts).toEqual([{
-        id: 'csf:heat-sink:nyyyyn', kind: 'safety-function', severity: 'warning', priority: 'caution', acknowledged: false, clock: 'simulation', raisedAt: '2026-01-01T10:00:34.000Z',
+        id: 'csf:heat-sink:nyyyyn', kind: 'safety-function', severity: 'warning', priority: 'caution', acknowledged: false, clock: 'simulation', raisedAt: '2026-01-01T10:00:32.000Z',
         message: expect.stringMatching(/^Heat sink \(FR-H\.5\): A steam generator's narrow-range level is below span/), observable: `${fed.plantId}#csf.heat-sink`,
       }])
       // Its status reads the procedure as its pointer, and the tree's path that decided it with its readings (W4.1).

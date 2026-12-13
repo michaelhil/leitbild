@@ -1,6 +1,6 @@
 import { optionalParameterNumber, parameterNumber, libraryParameterNumber } from '../component-helpers.ts'
 import type { ComponentInitialValueDefinition } from './model.ts'
-import { steamGeneratorFeedToSteamEnthalpyMjPerKg, steamGeneratorInitialSecondaryTemperatureC, steamGeneratorLevelOnSpanPercent, steamGeneratorOperatingLevel, steamGeneratorWideRange } from '../../steam-generator-operating-level.ts'
+import { steamGeneratorFeedToSteamEnthalpyMjPerKg, steamGeneratorInitialSecondaryTemperatureC, steamGeneratorLevelOnSpanPercent, steamGeneratorOperatingLevel, steamGeneratorWaterKg, steamGeneratorWideRange } from '../../steam-generator-operating-level.ts'
 import { steamGeneratorDomeState } from '../steam-generator-dome.ts'
 
 export const steamGeneratorInitialValueDefinitions: ReadonlyArray<ComponentInitialValueDefinition> = [
@@ -28,7 +28,7 @@ export const steamGeneratorInitialValueDefinitions: ReadonlyArray<ComponentIniti
       if (localPath === 'feedwaterFlowKgPerS') return initialSteamFlow
       if (localPath === 'steamOutflowKgPerS') return initialSteamFlow
       if (localPath === 'steamQualityFraction') return 1
-      if (localPath === 'secondaryInventoryKg') return libraryParameterNumber(component, 'nominalSecondaryInventoryKg') * level.collapsed / 100
+      if (localPath === 'secondaryInventoryKg') return steamGeneratorWaterKg(component, level.collapsed)
       if (localPath === 'collapsedLevelPercent') return level.collapsed
       if (localPath === 'voidFraction') return level.voidFraction
       if (localPath === 'swellLevelPercent') return level.swell
@@ -39,7 +39,7 @@ export const steamGeneratorInitialValueDefinitions: ReadonlyArray<ComponentIniti
       if (localPath === 'pressureTargetMPa') return parameterNumber(component, 'nominalPressureMPa')
       if (localPath === 'steamSpaceVolumeM3') {
         const dome = steamGeneratorDomeState(component, {
-          liquidInventoryKg: libraryParameterNumber(component, 'nominalSecondaryInventoryKg') * level.collapsed / 100,
+          liquidInventoryKg: steamGeneratorWaterKg(component, level.collapsed),
           liquidTemperatureC: steamGeneratorInitialSecondaryTemperatureC(component),
           steamMassKg: libraryParameterNumber(component, 'nominalSteamMassKg'), pressureMPa: parameterNumber(component, 'nominalPressureMPa'),
         })

@@ -8,6 +8,7 @@ import {
   createPwrReferencePlantDefinition,
   type VariablePath,
 } from '../src/packs/process-plant/index.ts'
+import { steamGeneratorCollapsedLevelPercent, steamGeneratorWaterKg } from '../src/packs/process-plant/steam-generator-operating-level.ts'
 import { resolveProcessPlantSignalBinding } from '../src/packs/process-plant/signals.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -50,6 +51,26 @@ const wideRangeOf = (mixturePercent: number): number => mixturePercent / 0.731
 /** The wide-range reading of an on-scale narrow-range one: both read the same mixture. */
 const wideRangeOfNarrow = (narrowPercent: number): number => wideRangeOf((0.551 + narrowPercent / 100 * 0.18) * 100)
 
+describe('steam generator water', () => {
+  const generator = graph.components.find(component => String(component.id) === 'sgA')!
+
+  test('the four hold 160 t at full power, as Zion\'s four Model 51 generators do (LA-UR-80-2811)', () => {
+    const { read } = started()
+    const tonnes = loops.reduce((sum, loop) => sum + read(`sg${loop}.secondaryInventoryKg`), 0) / 1_000
+    expect(tonnes).toBeCloseTo(160, 0)
+  })
+
+  test('water and collapsed level convert both ways, with less water to the metre around the tubes than above them', () => {
+    for (const level of [0, 10, 55.1, 61.2, 80, 100]) {
+      expect(steamGeneratorCollapsedLevelPercent(generator, steamGeneratorWaterKg(generator, level))).toBeCloseTo(level, 9)
+    }
+    expect(steamGeneratorWaterKg(generator, 0)).toBe(0)
+    expect(steamGeneratorWaterKg(generator, 55.1)).toBeCloseTo(33_900, 6)
+    // Above the bundle the narrow range holds 180 kg per percent of its span.
+    expect((steamGeneratorWaterKg(generator, 73.1) - steamGeneratorWaterKg(generator, 55.1)) / 100).toBeCloseTo(180, 6)
+  })
+})
+
 describe('steam generator level instruments', () => {
   test('declare each 0 to 100 % of its own span, tagged like the narrow range', () => {
     for (const loop of loops) {
@@ -86,7 +107,7 @@ describe('steam generator level instruments', () => {
     const { read, tag } = plantRun
     // The reactor trips on low-low level with the generators still boiling at full power: the trip's void collapse
     // and the boil-off of the coolant's stored heat on auxiliary feed alone take the mixture below the narrow range's
-    // span, which reads its bottom end, while the wide range reads about 64 %, far above the bleed-and-feed region
+    // span, which reads its bottom end, while the wide range reads about 56 %, far above the bleed-and-feed region
     // of a heat sink lost.
     const atTwoMinutes = tag('SG-A-LVL-WR')
     expect(tag('SG-A-LVL-NR')).toBe(0)

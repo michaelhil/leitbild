@@ -37,6 +37,33 @@ export const steamGeneratorLevelOnSpanPercent = (
 ): number => Math.min(100, Math.max(0, (mixtureLevelPercent / 100 - range.lower) / (range.upper - range.lower) * 100))
 
 /**
+ * The water a generator holds and the collapsed level it stands at, in percent
+ * of the generator's height. Above the narrow range's lower end every percent
+ * of the height holds a hundredth of `nominalSecondaryInventoryKg`. Below it
+ * stands the tube bundle, whose tubes take up much of the room, so the same
+ * height holds less: `waterBelowNarrowRangeKg` in all. Without that parameter
+ * the region below holds as much per percent as the region above.
+ */
+const steamGeneratorWaterColumn = (generator: ParameterHolder) => {
+  const fullHeight = libraryParameterNumber(generator, 'nominalSecondaryInventoryKg')
+  const lower = steamGeneratorNarrowRange(generator).lower
+  return { fullHeight, lower, below: optionalParameterNumber(generator, 'waterBelowNarrowRangeKg', lower * fullHeight) }
+}
+
+/** The collapsed level, in percent of the generator's height, that an amount of water stands at. */
+export const steamGeneratorCollapsedLevelPercent = (generator: ParameterHolder, waterKg: number): number => {
+  const { fullHeight, lower, below } = steamGeneratorWaterColumn(generator)
+  return waterKg < below ? waterKg / below * lower * 100 : (lower + (waterKg - below) / fullHeight) * 100
+}
+
+/** The water a generator holds at a collapsed level: `steamGeneratorCollapsedLevelPercent` read the other way. */
+export const steamGeneratorWaterKg = (generator: ParameterHolder, collapsedLevelPercent: number): number => {
+  const { fullHeight, lower, below } = steamGeneratorWaterColumn(generator)
+  const level = collapsedLevelPercent / 100
+  return level < lower ? level / lower * below : below + (level - lower) * fullHeight
+}
+
+/**
  * The energy, in MJ, each kilogram of feedwater takes up in a steam generator
  * to leave as its steam: saturated steam at the generator's nominal pressure
  * less feedwater at its design temperature, both from the IF97 tables. The

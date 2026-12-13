@@ -1648,8 +1648,8 @@ describe('process plant runtime', () => {
     for (let index = 0; index < 120; index += 1) runtime.tick(100)
 
     expect(Number(runtime.readVariable(valueOf('sgA.collapsedLevelPercent')))).toBeLessThan(beforeCollapsedLevel)
-    // The collapsed level is a share of the 100 t full-height inventory.
-    expect(Number(runtime.readVariable(valueOf('sgA.secondaryInventoryKg')))).toBeLessThan(100_000 * beforeCollapsedLevel / 100)
+    // The generator holds 40 t at full power, and less as it boils without feed.
+    expect(Number(runtime.readVariable(valueOf('sgA.secondaryInventoryKg')))).toBeLessThan(39_000)
     expect(Number(runtime.readVariable(valueOf('sgA.feedwaterFlowKgPerS')))).toBeLessThan(initialFeedwaterFlow)
     // The narrow range reads the boiling mixture, collapsed water and swell, over its 55.1 % to 73.1 % span of full height.
     const mixture = Number(runtime.readVariable(valueOf('sgA.collapsedLevelPercent'))) + Number(runtime.readVariable(valueOf('sgA.swellLevelPercent')))

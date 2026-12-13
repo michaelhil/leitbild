@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-09-01T19:18:01.277Z",
+  "generatedAt": "2026-12-12T23:25:43.668Z",
   "durationMs": 600000,
   "stepMs": 1000,
   "sampleIntervalMs": 2000,
@@ -8,16 +8,16 @@
   "modelParameters": {
     "loopCount": 4
   },
-  "caseCount": 10,
-  "targetCount": 34,
+  "caseCount": 11,
+  "targetCount": 54,
   "failedGateTargetCount": 0,
-  "failedWatchTargetCount": 0,
-  "wallMs": 15989.423459,
-  "realtimeFactor": 375.24805165021553,
+  "failedWatchTargetCount": 1,
+  "wallMs": 108347.909834,
+  "realtimeFactor": 155.05605992528425,
   "graph": {
-    "componentCount": 86,
-    "linkCount": 129,
-    "variableCount": 1137
+    "componentCount": 151,
+    "linkCount": 233,
+    "variableCount": 2323
   },
   "sourceRefs": {
     "nrc-srp-ch15": {
@@ -25,6 +25,24 @@
       "title": "NRC NUREG-0800 Chapter 15",
       "url": "https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr0800/ch15/index.html",
       "note": "Event-family taxonomy for LWR transient and accident analysis."
+    },
+    "nrc-srp-15-2-7": {
+      "id": "nrc-srp-15-2-7",
+      "title": "NRC NUREG-0800 Section 15.2.7, Loss of Normal Feedwater Flow (Rev. 2, March 2007)",
+      "url": "https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr0800/ch15/index.html",
+      "note": "A moderate-frequency event: reactor coolant and main steam pressure stay below 110 % of design, fuel cladding stays intact, and the event does not grow into an accident. Plant analyses meet it by tripping the reactor on low-low steam generator level and removing decay heat with auxiliary feedwater, without the pressurizer filling."
+    },
+    "nrc-srp-15-6-3": {
+      "id": "nrc-srp-15-6-3",
+      "title": "NRC NUREG-0800 Section 15.6.3, Radiological Consequences of Steam Generator Tube Failure (PWR)",
+      "url": "https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr0800/ch15/index.html",
+      "note": "The design-basis tube failure is a double-ended rupture of one tube. In the Westinghouse analyses it rests on (WCAP-10698, the margin-to-overfill methodology) the break drains the pressurizer within minutes, the reactor trips and safety injection actuates on low pressurizer pressure, and safety injection then makes up the break flow until the operators equalize primary and secondary pressure. The loops stay full: the lasting loss is about the pressurizer's water, while most of the leaked mass is replaced."
+    },
+    "leitbild-pwr-heat-balance": {
+      "id": "leitbild-pwr-heat-balance",
+      "title": "Leitbild reference PWR heat balance",
+      "url": "apps/world/tests/process-plant-primary-thermal-hydraulics.test.ts",
+      "note": "The reference core's 3,400 MWt and about 18 MWt of reactor coolant pump heat reach the steam generators; a saturated-steam turbine cycle at about 6.9 MPa converts 33 to 35 % of that, so gross output is about 1,130 to 1,200 MWe, as four-loop plants of that rating deliver."
     },
     "iaea-ssg-2": {
       "id": "iaea-ssg-2",
@@ -44,11 +62,35 @@
       "url": "https://harbor.oecd-nea.org/jcms/pl_32205/pressurised-water-reactor-main-steam-line-break-mslb-benchmark",
       "note": "Benchmark pattern for event sequence, setpoints, plant conditions, and trace comparisons."
     },
+    "leitbild-pwr-loop-hydraulics": {
+      "id": "leitbild-pwr-loop-hydraulics",
+      "title": "Leitbild reference PWR reactor coolant flow after pump trips",
+      "url": "apps/world/tests/process-plant-reactor-coolant-flow.test.ts",
+      "note": "With every pump lost a four-loop plant keeps about 15 % of its flow at 60 s on its flywheels, the flow falling about as 1 / (1 + t / 11 s) (FSAR 15.3.2), and its loops settle into natural circulation of a few percent within minutes, the core exit flat or falling once forced flow has gone, the core rise 10 to 25 °C on decay heat. With one pump lost the other three keep 70 to 75 % of rated core flow and drive the idle loop backwards."
+    },
     "leitbild-pwr-scope": {
       "id": "leitbild-pwr-scope",
       "title": "Leitbild PWR operational-simulator scope",
-      "url": "docs/wiki/pwr-ops.md",
-      "note": "Local scope boundary: deterministic lumped operational simulator, not a licensing-basis safety-analysis code."
+      "url": "wiki/world/packs/process-plant/displays/reference-plant-instrumentation.md",
+      "note": "Local scope boundary: deterministic lumped operational simulator, not a licensing-basis safety-analysis code. The page lists where the model departs from a real plant."
+    },
+    "lanl-zion-lofw": {
+      "id": "lanl-zion-lofw",
+      "title": "R. D. Burns III, Loss-of-feedwater transients in PWRs (Los Alamos LA-UR-80-2811, 1980)",
+      "url": "https://www.osti.gov/biblio/6930561",
+      "note": "TRAC calculation of Zion-1, a four-loop plant of 3,250 MWt: offsite power and all feedwater lost, the reactor and its coolant pumps tripped at once, no auxiliary feedwater. The four steam generators, 160 t of water in all, boil dry at about 70 minutes; the primary then heats up."
+    },
+    "ineel-surry-blackout": {
+      "id": "ineel-surry-blackout",
+      "title": "D. L. Knudson and others, SCDAP/RELAP5 evaluation of steam generator tube ruptures (INEEL/EXT-98-00286 Rev. 1, 1998), Table 6",
+      "url": "https://inldigitallibrary.inl.gov/sites/sti/sti/3156830.pdf",
+      "note": "Surry, three loops with about the same heat per steam generator as four loops at 3,400 MWt: in a station blackout without auxiliary feedwater the steam generators are dry at 5,010 to 5,040 s, 84 minutes."
+    },
+    "leitbild-es-0-1": {
+      "id": "leitbild-es-0-1",
+      "title": "Leitbild reference PWR procedures ES-0.1 and FR-H.3",
+      "url": "wiki/world/packs/process-plant/procedures/ES-0.1.md",
+      "note": "After a trip operators hold each narrow-range level between 40 and 70 % with the auxiliary feedwater valves, and go to FR-H.3 above 75 %."
     }
   },
   "cases": [
@@ -66,7 +108,7 @@
       "id": "loss-feedwater-afw",
       "title": "Loss Of Feedwater With AFW",
       "eventFamily": "NRC SRP 15.2.7 loss of normal feedwater flow",
-      "description": "Main feedwater trips; auxiliary feedwater starts and should preserve a secondary heat sink.",
+      "description": "Main feedwater trips; the reactor trips on low-low steam generator level, and auxiliary feedwater (also aligned by schedule at T+180s) should preserve a secondary heat sink.",
       "sourceRefs": [
         "nrc-srp-ch15",
         "iaea-ssg-2",
@@ -77,9 +119,9 @@
       "id": "loss-feedwater-auto-afw",
       "title": "Loss Of Feedwater With Automatic AFW",
       "eventFamily": "NRC SRP 15.2.7 loss of normal feedwater flow",
-      "description": "Main feedwater trips; graph-aware reference I&C should diagnose low-low SG level and actuate AFW without manual schedule help.",
+      "description": "Main feedwater trips; the reference protection should trip the reactor, on overtemperature delta-T or low-low SG level, whichever comes first, and the graph-aware reference I&C actuate AFW without manual schedule help; AFW should then remove decay heat.",
       "sourceRefs": [
-        "nrc-srp-ch15",
+        "nrc-srp-15-2-7",
         "iaea-ssg-2",
         "leitbild-pwr-scope"
       ]
@@ -88,7 +130,7 @@
       "id": "loss-heat-sink-dryout",
       "title": "Loss Of Secondary Heat Sink Without AFW Inventory",
       "eventFamily": "NRC SRP Chapter 15 heat-sink degradation envelope",
-      "description": "Normal feedwater is lost while AFW inventory is unavailable; SG level should uncover tubes and degrade heat transfer in the compact model.",
+      "description": "Normal feedwater is lost while AFW inventory is unavailable; after the low-low level reactor trip, decay heat and the running reactor coolant pumps' heat boil the SGs dry, uncovering tubes and degrading heat transfer in the compact model.",
       "sourceRefs": [
         "nrc-srp-ch15",
         "nrc-trace",
@@ -98,8 +140,30 @@
       "initialState": {
         "auxFeedwaterTank.inventoryKg": 0,
         "auxFeedwaterTank.levelPercent": 0,
-        "auxFeedwaterTank.availableOutletFlowKgPerS": 0
-      }
+        "auxFeedwaterTank.availableOutletFlowKgPerS": 0,
+        "hotwellRejectValve.positionFailureActive": true,
+        "hotwellRejectValve.failedPositionFraction": 0
+      },
+      "durationMs": 3600000
+    },
+    {
+      "id": "loss-offsite-power-dryout",
+      "title": "Loss Of Offsite Power Without Auxiliary Feedwater",
+      "eventFamily": "Published plant calculations of steam generator dry-out",
+      "description": "Offsite power and all feedwater are lost, the reactor and its coolant pumps stop, and no auxiliary feedwater is available: how long the steam generators last on decay heat alone, against published calculations of the same event.",
+      "sourceRefs": [
+        "lanl-zion-lofw",
+        "ineel-surry-blackout",
+        "leitbild-pwr-scope"
+      ],
+      "initialState": {
+        "auxFeedwaterTank.inventoryKg": 0,
+        "auxFeedwaterTank.levelPercent": 0,
+        "auxFeedwaterTank.availableOutletFlowKgPerS": 0,
+        "hotwellRejectValve.positionFailureActive": true,
+        "hotwellRejectValve.failedPositionFraction": 0
+      },
+      "durationMs": 7800000
     },
     {
       "id": "turbine-trip-bypass",
@@ -123,8 +187,7 @@
         "leitbild-pwr-scope"
       ],
       "initialState": {
-        "pressurizer.pressureMPa": 16.45,
-        "pressurizer.steamPressureMPa": 16.45
+        "pressurizer.pressureMPa": 16.45
       }
     },
     {
@@ -133,7 +196,7 @@
       "eventFamily": "NRC SRP 15.6.3 steam generator tube failure indication",
       "description": "Primary-to-secondary leakage should drain RCS inventory and produce affected-secondary radiation.",
       "sourceRefs": [
-        "nrc-srp-ch15",
+        "nrc-srp-15-6-3",
         "iaea-ssg-2",
         "leitbild-pwr-scope"
       ]
@@ -197,8 +260,8 @@
       "caseId": "loss-feedwater-auto-afw",
       "title": "Loss Of Feedwater With Automatic AFW",
       "eventFamily": "NRC SRP 15.2.7 loss of normal feedwater flow",
-      "targetCount": 3,
-      "passedTargetCount": 3,
+      "targetCount": 10,
+      "passedTargetCount": 10,
       "failedGateTargetCount": 0,
       "failedWatchTargetCount": 0
     },
@@ -212,11 +275,20 @@
       "failedWatchTargetCount": 0
     },
     {
+      "caseId": "loss-offsite-power-dryout",
+      "title": "Loss Of Offsite Power Without Auxiliary Feedwater",
+      "eventFamily": "Published plant calculations of steam generator dry-out",
+      "targetCount": 1,
+      "passedTargetCount": 0,
+      "failedGateTargetCount": 0,
+      "failedWatchTargetCount": 1
+    },
+    {
       "caseId": "turbine-trip-bypass",
       "title": "Turbine Trip With Steam Bypass",
       "eventFamily": "NRC SRP 15.2 turbine trip and loss of load family",
-      "targetCount": 4,
-      "passedTargetCount": 4,
+      "targetCount": 8,
+      "passedTargetCount": 8,
       "failedGateTargetCount": 0,
       "failedWatchTargetCount": 0
     },
@@ -251,8 +323,8 @@
       "caseId": "all-rcp-trip",
       "title": "Loss Of Forced Primary Flow",
       "eventFamily": "NRC SRP 15.3.1 loss of forced reactor coolant flow",
-      "targetCount": 6,
-      "passedTargetCount": 6,
+      "targetCount": 13,
+      "passedTargetCount": 13,
       "failedGateTargetCount": 0,
       "failedWatchTargetCount": 0
     },
@@ -260,8 +332,8 @@
       "caseId": "loss-offsite-power",
       "title": "Loss Of Offsite Power",
       "eventFamily": "NRC SRP 15.2.6 loss of nonemergency AC power",
-      "targetCount": 3,
-      "passedTargetCount": 3,
+      "targetCount": 4,
+      "passedTargetCount": 4,
       "failedGateTargetCount": 0,
       "failedWatchTargetCount": 0
     }
@@ -273,7 +345,7 @@
       "label": "Pressurizer pressure remains in the reference operating band",
       "signal": "pressurizer.pressureMPa final value",
       "expectation": "Stable PWR operation should remain close to nominal RCS pressure.",
-      "observed": 15.484149172529929,
+      "observed": 15.49759395453076,
       "acceptable": {
         "min": 14.8,
         "max": 15.8
@@ -291,7 +363,7 @@
       "label": "Steam-generator level remains controllable",
       "signal": "sgA.levelPercent final value",
       "expectation": "Normal operation should not drift toward dryout or high-level challenge.",
-      "observed": 54.447752362285286,
+      "observed": 55.34174494372744,
       "acceptable": {
         "min": 45,
         "max": 70
@@ -308,15 +380,16 @@
       "caseId": "steady-power",
       "label": "Electric output remains in the reference plant range",
       "signal": "turbine.electricMw final value",
-      "expectation": "The reference plant should produce a plausible large-PWR electrical output at power.",
-      "observed": 801.5846882919566,
+      "expectation": "The reference plant should produce the gross electrical output its heat balance gives: 3,400 MWt of core and about 18 MWt of pump heat at a 33 to 35 % gross cycle efficiency.",
+      "observed": 1161.6840751363384,
       "acceptable": {
-        "min": 650,
-        "max": 950
+        "min": 1120,
+        "max": 1200
       },
       "passed": true,
       "severity": "watch",
       "sourceRefs": [
+        "leitbild-pwr-heat-balance",
         "leitbild-pwr-scope"
       ]
     },
@@ -326,7 +399,7 @@
       "label": "Loss of feedwater visibly lowers SG level before recovery",
       "signal": "sgA.levelPercent delta from T+80s to T+170s",
       "expectation": "Normal feedwater loss should deplete secondary inventory before AFW recovery.",
-      "observed": -25.512953028673564,
+      "observed": -12.98148023967408,
       "acceptable": {
         "max": -8
       },
@@ -343,7 +416,7 @@
       "label": "Auxiliary feedwater reaches the affected SG branch",
       "signal": "aux-feedwater-valve-a-to-sg-a.flowKgPerS max after T+190s",
       "expectation": "AFW should provide a visible secondary heat-sink recovery path.",
-      "observed": 105,
+      "observed": 27.839306024322546,
       "acceptable": {
         "min": 20
       },
@@ -357,16 +430,17 @@
     {
       "targetId": "lofw-no-dryout",
       "caseId": "loss-feedwater-afw",
-      "label": "AFW recovery avoids SG dryout in the demo window",
-      "signal": "sgA.levelPercent min after T+60s",
-      "expectation": "The modeled recovery should preserve a usable heat sink during the scenario.",
-      "observed": 25.097926816673446,
+      "label": "AFW keeps the SG tube bundle covered",
+      "signal": "sgA.tubeCoverageFraction min after T+60s",
+      "expectation": "The narrow-range level may go off scale low as the voids collapse after the trip, but AFW should keep the tube bundle covered: that, not the narrow range, is dryout.",
+      "observed": 1,
       "acceptable": {
-        "min": 5
+        "min": 0.99
       },
       "passed": true,
       "severity": "gate",
       "sourceRefs": [
+        "nrc-srp-15-2-7",
         "iaea-ssg-2",
         "leitbild-pwr-scope"
       ]
@@ -374,18 +448,51 @@
     {
       "targetId": "auto-afw-level-challenge",
       "caseId": "loss-feedwater-auto-afw",
-      "label": "Automatic AFW waits for a real low-low level challenge",
+      "label": "SG level falls through the low-low trip set point",
       "signal": "sgA.levelPercent min after T+60s",
-      "expectation": "The automatic response should not mask the initiating loss of feedwater before SG level challenges the low-low setpoint.",
-      "observed": 19.70780300259269,
+      "expectation": "Auxiliary feedwater starting with the main feedwater pump trip should not mask the loss of feedwater: SG level still falls to the 20 % low-low set point that trips the reactor.",
+      "observed": 0,
       "acceptable": {
-        "min": 5,
-        "max": 24
+        "max": 20
       },
       "passed": true,
       "severity": "watch",
       "sourceRefs": [
-        "nrc-srp-ch15",
+        "nrc-srp-15-2-7",
+        "leitbild-pwr-scope"
+      ]
+    },
+    {
+      "targetId": "auto-afw-reactor-trip",
+      "caseId": "loss-feedwater-auto-afw",
+      "label": "Low-low SG level trips the reactor",
+      "signal": "core.powerMw max after T+200s",
+      "expectation": "Steam generator low-low level should trip the reactor, so that only decay heat is left for auxiliary feedwater to remove.",
+      "observed": 8.662158360061472,
+      "acceptable": {
+        "max": 100
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-15-2-7",
+        "leitbild-pwr-scope"
+      ]
+    },
+    {
+      "targetId": "auto-afw-reactor-trip-rods-inserted",
+      "caseId": "loss-feedwater-auto-afw",
+      "label": "The low-low level trip inserts the rods",
+      "signal": "core.rodInsertionFraction final value",
+      "expectation": "The reactor trip should be visible as rod insertion as well as reduced power.",
+      "observed": 1,
+      "acceptable": {
+        "min": 0.95
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-15-2-7",
         "leitbild-pwr-scope"
       ]
     },
@@ -395,7 +502,7 @@
       "label": "Reference I&C actuates AFW after low-low SG level",
       "signal": "aux-feedwater-valve-a-to-sg-a.flowKgPerS max after T+120s",
       "expectation": "Graph-aware steam-generator I&C should open the affected AFW branch without a hand-coded manual schedule.",
-      "observed": 70,
+      "observed": 29.319825149539962,
       "acceptable": {
         "min": 20
       },
@@ -409,29 +516,113 @@
     {
       "targetId": "auto-afw-heat-sink-preserved",
       "caseId": "loss-feedwater-auto-afw",
-      "label": "Automatic AFW preserves usable SG heat transfer",
-      "signal": "sgA.heatTransferMw min after T+260s",
-      "expectation": "The affected steam generator should retain a meaningful heat sink after AFW actuation.",
-      "observed": 125.18362145912216,
+      "label": "Automatic AFW outpaces decay-heat boil-off and refills the SG",
+      "signal": "sgA.collapsedLevelPercent delta from T+260s to final",
+      "expectation": "Once the reactor has tripped, AFW flow should exceed what decay heat boils off, so the water inventory of the affected SG, read over its full height, turns and recovers.",
+      "observed": 11.116625972779374,
       "acceptable": {
-        "min": 120
+        "min": 2
       },
       "passed": true,
       "severity": "gate",
       "sourceRefs": [
+        "nrc-srp-15-2-7",
         "iaea-ssg-2",
+        "leitbild-pwr-scope"
+      ]
+    },
+    {
+      "targetId": "auto-afw-tubes-covered",
+      "caseId": "loss-feedwater-auto-afw",
+      "label": "The SG tube bundle stays covered",
+      "signal": "sgA.tubeCoverageFraction min after T+60s",
+      "expectation": "The low-low trip and AFW should keep the tube bundle covered, so the steam generator remains a heat sink.",
+      "observed": 1,
+      "acceptable": {
+        "min": 0.99
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-15-2-7",
+        "leitbild-pwr-scope"
+      ]
+    },
+    {
+      "targetId": "auto-afw-rcs-heat-removed",
+      "caseId": "loss-feedwater-auto-afw",
+      "label": "AFW and the steam dumps hold the RCS near no-load temperature",
+      "signal": "vessel.meanPrimaryCoolantTemperatureC max after T+300s",
+      "expectation": "With AFW established the steam generators should remove decay heat at no-load steam pressure, holding average coolant temperature near 291.7 °C (557 °F) instead of letting it rise.",
+      "observed": 292.4311478919063,
+      "acceptable": {
+        "max": 300
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-15-2-7",
+        "leitbild-pwr-scope"
+      ]
+    },
+    {
+      "targetId": "auto-afw-rcs-pressure-bounded",
+      "caseId": "loss-feedwater-auto-afw",
+      "label": "RCS pressure stays below 110 % of design",
+      "signal": "pressurizer.pressureMPa max after T+60s",
+      "expectation": "Reactor coolant pressure should stay below 110 % of the 17.24 MPa (2,485 psig) design pressure.",
+      "observed": 15.499184512985382,
+      "acceptable": {
+        "max": 18.96
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-15-2-7"
+      ]
+    },
+    {
+      "targetId": "auto-afw-steam-pressure-bounded",
+      "caseId": "loss-feedwater-auto-afw",
+      "label": "Main steam pressure stays below 110 % of design",
+      "signal": "sgA.pressureMPa max after T+60s",
+      "expectation": "Steam generator pressure should stay below 110 % of its 8.27 MPa (1,185 psig) design pressure, where the lowest safety valve is set.",
+      "observed": 8.071258692265383,
+      "acceptable": {
+        "max": 9.1
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-15-2-7"
+      ]
+    },
+    {
+      "targetId": "auto-afw-pressurizer-not-solid",
+      "caseId": "loss-feedwater-auto-afw",
+      "label": "The pressurizer does not fill",
+      "signal": "pressurizer.levelPercent max after T+60s",
+      "expectation": "The coolant heat-up before the trip should not fill the pressurizer and relieve water through its valves.",
+      "observed": 54.98571908158192,
+      "acceptable": {
+        "max": 95
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-15-2-7",
         "leitbild-pwr-scope"
       ]
     },
     {
       "targetId": "dryout-tube-uncovering",
       "caseId": "loss-heat-sink-dryout",
-      "label": "Loss of secondary heat sink uncovers SG tubes",
+      "label": "Loss of secondary heat sink begins to uncover SG tubes",
       "signal": "sgA.tubeCoverageFraction min after T+180s",
-      "expectation": "Without AFW inventory, SG level should uncover the tube bundle rather than leaving heat transfer artificially intact.",
+      "expectation": "Without AFW inventory, decay heat after the trip should boil the SG down until its tube bundle begins to uncover, rather than leaving heat transfer artificially intact.",
       "observed": 0,
       "acceptable": {
-        "max": 0.75
+        "max": 0.9
       },
       "passed": true,
       "severity": "gate",
@@ -448,7 +639,7 @@
       "expectation": "The compact SG model should reduce available heat transfer as tubes uncover.",
       "observed": 0.12,
       "acceptable": {
-        "max": 0.8
+        "max": 0.9
       },
       "passed": true,
       "severity": "gate",
@@ -460,18 +651,37 @@
     {
       "targetId": "dryout-core-heat-removal-deficit",
       "caseId": "loss-heat-sink-dryout",
-      "label": "Loss of heat sink creates a visible core heat-removal deficit",
-      "signal": "core.coreHeatRemovalDeficitMw max after T+240s",
-      "expectation": "Heat-sink degradation should be visible in core diagnostic terms even in a lumped model.",
-      "observed": 205.42020609093044,
+      "label": "With the SGs dry, the heat the core and pumps make stays in the coolant",
+      "signal": "core.coreHeatRemovalDeficitMw final value",
+      "expectation": "Nothing takes the heat out once the generators are dry: the deficit should be nearly all of the 52 MW that decay heat and the running pumps make an hour after the trip, and no more.",
+      "observed": 49.57660610031865,
       "acceptable": {
-        "min": 100
+        "min": 45,
+        "max": 55
       },
       "passed": true,
       "severity": "watch",
       "sourceRefs": [
-        "nrc-trace",
+        "lanl-zion-lofw",
         "leitbild-pwr-scope"
+      ]
+    },
+    {
+      "targetId": "blackout-generators-dry",
+      "caseId": "loss-offsite-power-dryout",
+      "label": "SGs without feed boil dry as fast as in published plant calculations",
+      "signal": "minutes from the loss of power until sgA.secondaryInventoryKg is below 1 t",
+      "expectation": "On decay heat alone the steam generators should be dry 70 minutes (Zion) to 84 minutes (Surry) after the event. Later means the model gives operators more time than a plant would.",
+      "observed": 115.96666666666667,
+      "acceptable": {
+        "min": 60,
+        "max": 90
+      },
+      "passed": false,
+      "severity": "watch",
+      "sourceRefs": [
+        "lanl-zion-lofw",
+        "ineel-surry-blackout"
       ]
     },
     {
@@ -480,7 +690,7 @@
       "label": "Turbine trip rejects generator load",
       "signal": "turbine.electricMw final value",
       "expectation": "A turbine trip or load rejection should collapse electrical output.",
-      "observed": 1.173719978476562e-42,
+      "observed": 0,
       "acceptable": {
         "max": 25
       },
@@ -513,7 +723,7 @@
       "label": "Steam bypass opens to absorb the load rejection",
       "signal": "turbine-bypass-valve-to-condenser.flowKgPerS max after T+100s",
       "expectation": "A turbine trip should route main steam to the condenser bypass before relying on safety-valve discharge.",
-      "observed": 510.5879790052572,
+      "observed": 1917.2362624717462,
       "acceptable": {
         "min": 100
       },
@@ -527,15 +737,85 @@
     {
       "targetId": "turbine-trip-pressure-challenge",
       "caseId": "turbine-trip-bypass",
-      "label": "Main steam pressure challenge is visible",
+      "label": "Main steam pressure rises to the steam dumps and stays below the safety valves",
       "signal": "main-steam-header-to-turbine-bypass-valve.pressureMPa max after T+100s",
-      "expectation": "The load rejection should produce a detectable main-steam pressure challenge, not only a UI state change.",
-      "observed": 8.861007118584938,
+      "expectation": "The load rejection should drive steam pressure above the dumps' 7.6 MPa (1,092 psig) no-load set pressure, and the dumps should hold it below the 8.27 MPa safety valve set pressure.",
+      "observed": 8.202102391254465,
       "acceptable": {
-        "min": 8.2
+        "min": 7.6,
+        "max": 8.27
       },
       "passed": true,
       "severity": "watch",
+      "sourceRefs": [
+        "nrc-srp-ch15",
+        "leitbild-pwr-scope"
+      ]
+    },
+    {
+      "targetId": "turbine-trip-safety-valves-shut",
+      "caseId": "turbine-trip-bypass",
+      "label": "The main steam safety valves stay shut",
+      "signal": "mainSteamSafetyValveA.effectivePositionFraction max after T+90s",
+      "expectation": "With the condenser steam dumps available, a turbine trip should not lift the safety valves.",
+      "observed": 0,
+      "acceptable": {
+        "max": 0.05
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-ch15",
+        "leitbild-pwr-scope"
+      ]
+    },
+    {
+      "targetId": "turbine-trip-sg-level-no-swell",
+      "caseId": "turbine-trip-bypass",
+      "label": "SG level does not swell after the trip",
+      "signal": "sgA.levelPercent max from T+90s to T+210s",
+      "expectation": "As steaming falls after the trip and feedwater is isolated (P-4 with low Tavg), the voids collapse: over the two minutes that takes, the level must not rise above its 55 % program.",
+      "observed": 55.386607703489574,
+      "acceptable": {
+        "max": 56
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-ch15",
+        "leitbild-pwr-scope"
+      ]
+    },
+    {
+      "targetId": "turbine-trip-sg-level-refilled",
+      "caseId": "turbine-trip-bypass",
+      "label": "Auxiliary feedwater has refilled the SG, short of the level that calls for FR-H.3",
+      "signal": "sgA.levelPercent final value",
+      "expectation": "With nobody throttling it, auxiliary feedwater should bring the level back into the 40 to 70 % that ES-0.1 has operators hold, and not past 75 % within the eight and a half minutes after the trip.",
+      "observed": 61.0778595914391,
+      "acceptable": {
+        "min": 40,
+        "max": 75
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "leitbild-es-0-1",
+        "leitbild-pwr-scope"
+      ]
+    },
+    {
+      "targetId": "turbine-trip-sg-level-shrinks",
+      "caseId": "turbine-trip-bypass",
+      "label": "SG level shrinks after the trip",
+      "signal": "sgA.levelPercent min after T+90s",
+      "expectation": "Void collapse after a trip from full power should shrink the narrow-range level by tens of percent, often toward the low-low set point.",
+      "observed": 8.90814732650409,
+      "acceptable": {
+        "max": 35
+      },
+      "passed": true,
+      "severity": "gate",
       "sourceRefs": [
         "nrc-srp-ch15",
         "leitbild-pwr-scope"
@@ -547,7 +827,7 @@
       "label": "Pressurizer relief flow occurs during overpressure challenge",
       "signal": "pressurizer.reliefFlowKgPerS max after T+0s",
       "expectation": "A high RCS-pressure condition should create a visible relief path.",
-      "observed": 87.52298047136382,
+      "observed": 26.490475168573813,
       "acceptable": {
         "min": 10
       },
@@ -564,7 +844,7 @@
       "label": "Pressurizer pressure returns below high-trip challenge band",
       "signal": "pressurizer.pressureMPa final value",
       "expectation": "Relief and normal pressure control should reduce pressure after the overpressure challenge.",
-      "observed": 15.538150071940802,
+      "observed": 15.587402156224764,
       "acceptable": {
         "min": 14.8,
         "max": 16.25
@@ -583,7 +863,7 @@
       "label": "Relief path is visible in primary inventory accounting",
       "signal": "vessel.reliefOutflowKgPerS max after T+0s",
       "expectation": "Pressurizer relief should be coupled to vessel inventory diagnostics, not only a local pressurizer display variable.",
-      "observed": 87.63646005591445,
+      "observed": 26.503307120959565,
       "acceptable": {
         "min": 5
       },
@@ -599,7 +879,7 @@
       "label": "SGTR produces measurable primary-to-secondary leakage",
       "signal": "sgA.primaryToSecondaryLeakKgPerS max after T+100s",
       "expectation": "A tube leak should create an affected-SG leak path without contaminating unrelated SGs.",
-      "observed": 110.42998908259422,
+      "observed": 113.9681951382203,
       "acceptable": {
         "min": 40,
         "max": 220
@@ -614,18 +894,18 @@
     {
       "targetId": "sgtr-primary-inventory-loss",
       "caseId": "sgtr",
-      "label": "SGTR drains primary inventory",
-      "signal": "vessel.primaryCoolantInventoryKg delta from T+80s to final",
-      "expectation": "Primary-to-secondary leakage should produce a durable RCS inventory consequence.",
-      "observed": -59179.070273258694,
+      "label": "SGTR drains reactor coolant inventory until safety injection makes it up",
+      "signal": "rcsInventoryBalance.balancedInventoryKg delta from T+80s to final",
+      "expectation": "Primary-to-secondary leakage should drain the reactor coolant system, loops and pressurizer together, until safety injection makes up the break flow, leaving a lasting loss of about the pressurizer's water.",
+      "observed": -5797.438800630451,
       "acceptable": {
-        "min": -80000,
-        "max": -8000
+        "min": -25000,
+        "max": -3000
       },
       "passed": true,
       "severity": "gate",
       "sourceRefs": [
-        "nrc-srp-ch15",
+        "nrc-srp-15-6-3",
         "iaea-ssg-2"
       ]
     },
@@ -635,7 +915,7 @@
       "label": "Affected secondary radiation rises",
       "signal": "sgA.secondaryRadiationMSvPerH max after T+100s",
       "expectation": "SGTR diagnosis should be visible through affected secondary radiation.",
-      "observed": 75.71234183908024,
+      "observed": 78.18870162598458,
       "acceptable": {
         "min": 20
       },
@@ -652,7 +932,7 @@
       "label": "Primary boundary leak creates containment release flow",
       "signal": "vessel-release-to-containment.flowKgPerS max after T+100s",
       "expectation": "A primary-boundary break should move mass from RCS to containment.",
-      "observed": 890.8090296725676,
+      "observed": 5304.110583221814,
       "acceptable": {
         "min": 50
       },
@@ -669,7 +949,7 @@
       "label": "Containment pressure rises after release",
       "signal": "containment.pressureMPa delta from T+80s to final",
       "expectation": "Containment should respond thermodynamically to primary mass-energy release.",
-      "observed": 0.2323990017125705,
+      "observed": 0.12345218478617921,
       "acceptable": {
         "min": 0.01
       },
@@ -686,7 +966,7 @@
       "label": "Accumulator injects after depressurization",
       "signal": "safetyAccumulatorA.outletFlowKgPerS max after T+100s",
       "expectation": "Passive safety injection should become visible as RCS pressure falls below the accumulator head.",
-      "observed": 51.76343425345868,
+      "observed": 104.65695622480602,
       "acceptable": {
         "min": 1
       },
@@ -703,7 +983,7 @@
       "label": "Forced primary flow coasts down rather than teleporting to zero",
       "signal": "rcpA.loopFlowKgPerS delta from T+88s to T+110s",
       "expectation": "RCP trip should show inertia/coastdown, not an instant hydraulic collapse.",
-      "observed": -2541.913100908879,
+      "observed": -2677.6521098754315,
       "acceptable": {
         "min": -5000,
         "max": -500
@@ -716,31 +996,152 @@
       ]
     },
     {
-      "targetId": "rcp-cooling-availability-response",
+      "targetId": "rcp-flywheel-flow-at-one-minute",
       "caseId": "all-rcp-trip",
-      "label": "Core cooling availability responds to loss of forced flow",
-      "signal": "core.coreCoolingAvailabilityFraction min after T+120s",
-      "expectation": "Loss of forced primary flow should be visible in core cooling diagnostics.",
-      "observed": 0.08,
+      "label": "The pumps' flywheels still carry about a sixth of the flow a minute after the trip",
+      "signal": "core.primaryLoopNetFlowKgPerS at T+150s",
+      "expectation": "A minute into the coastdown a four-loop plant keeps about 15 % of its rated core flow, 10 to 20 % of 17,000 kg/s.",
+      "observed": 2865.7179371067828,
       "acceptable": {
-        "min": 0.04,
-        "max": 0.35
+        "min": 1700,
+        "max": 3400
       },
       "passed": true,
       "severity": "gate",
       "sourceRefs": [
         "nrc-srp-ch15",
-        "nrc-trace",
-        "leitbild-pwr-scope"
+        "leitbild-pwr-loop-hydraulics"
+      ]
+    },
+    {
+      "targetId": "rcp-natural-circulation-flow",
+      "caseId": "all-rcp-trip",
+      "label": "Natural circulation carries a few percent of rated flow once the pumps have coasted down",
+      "signal": "core.primaryLoopNetFlowKgPerS final value",
+      "expectation": "Buoyancy alone drives the loops at 2 to 6.5 % of rated core flow on decay heat, not a fixed flow and not none.",
+      "observed": 794.2443438740738,
+      "acceptable": {
+        "min": 340,
+        "max": 1105
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-ch15",
+        "leitbild-pwr-loop-hydraulics"
+      ]
+    },
+    {
+      "targetId": "rcp-core-cooling-holds",
+      "caseId": "all-rcp-trip",
+      "label": "Coastdown and natural circulation carry the decay heat within the core's rated rise",
+      "signal": "core.coreCoolingAvailabilityFraction min after T+120s",
+      "expectation": "Once the reactor has tripped the flow needed falls with the power; the coasting and naturally circulating flow cools the core in full.",
+      "observed": 1,
+      "acceptable": {
+        "min": 0.99
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-ch15",
+        "leitbild-pwr-loop-hydraulics"
+      ]
+    },
+    {
+      "targetId": "rcp-core-exit-bounded",
+      "caseId": "all-rcp-trip",
+      "label": "The core exit stays below the full-power hot leg on natural circulation",
+      "signal": "core.coreExitTemperatureC max after T+100s",
+      "expectation": "On decay heat the natural-circulation core rise of 10 to 25 °C keeps the core exit below its full-power reading.",
+      "observed": 304.83634943965944,
+      "acceptable": {
+        "max": 320
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-ch15",
+        "leitbild-pwr-loop-hydraulics"
+      ]
+    },
+    {
+      "targetId": "rcp-core-rise-not-rising",
+      "caseId": "all-rcp-trip",
+      "label": "The core rise is stable or falling once forced flow has gone",
+      "signal": "core.coreExitTemperatureC above core.coolantInletTemperatureC, delta from T+390s to T+600s",
+      "expectation": "From five minutes after the trip natural circulation carries the falling decay heat at a stable or falling core rise.",
+      "observed": 0.3955794848959613,
+      "acceptable": {
+        "min": -20,
+        "max": 0.5
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-ch15",
+        "leitbild-pwr-loop-hydraulics"
+      ]
+    },
+    {
+      "targetId": "rcp-cold-legs-at-steam-generator-saturation",
+      "caseId": "all-rcp-trip",
+      "label": "The cold legs stand at the steam generators' saturation temperature",
+      "signal": "core.coolantInletTemperatureC apart from the saturation temperature at sgA.pressureMPa, max after T+390s",
+      "expectation": "In natural circulation the steam generators set the cold legs: within a few degrees of their saturation temperature.",
+      "observed": 0.8496628867493996,
+      "acceptable": {
+        "max": 3
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-ch15",
+        "leitbild-pwr-loop-hydraulics"
+      ]
+    },
+    {
+      "targetId": "rcp-core-exit-follows-steam-generators",
+      "caseId": "all-rcp-trip",
+      "label": "The core exit rises no further than the steam generators' saturation temperature",
+      "signal": "core.coreExitTemperatureC above the saturation temperature at sgA.pressureMPa, delta from T+390s to T+600s",
+      "expectation": "A core exit that rises only as its steam generators return to their set point is natural circulation holding; one that gains on them is a heat-up.",
+      "observed": 0.1984001932041224,
+      "acceptable": {
+        "min": -20,
+        "max": 1
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-ch15",
+        "leitbild-pwr-loop-hydraulics"
+      ]
+    },
+    {
+      "targetId": "rcp-subcooling-held",
+      "caseId": "all-rcp-trip",
+      "label": "Subcooling stays above 30 °C while the steam generators remove the heat",
+      "signal": "vessel.subcoolingMarginC min after T+120s",
+      "expectation": "With the steam generators a heat sink, a natural-circulation core rise on decay heat keeps the coolant at least 30 °C subcooled; the margin falls with the decay heat the core makes.",
+      "observed": 32.16583333252254,
+      "acceptable": {
+        "min": 30
+      },
+      "passed": true,
+      "severity": "watch",
+      "sourceRefs": [
+        "nrc-srp-ch15",
+        "leitbild-pwr-loop-hydraulics"
       ]
     },
     {
       "targetId": "rcp-reactor-trip-power-suppression",
       "caseId": "all-rcp-trip",
-      "label": "Reference protection suppresses fission power after low-flow trip",
+      "label": "Reference protection suppresses fission power after the RCP breaker trip",
       "signal": "core.powerMw final value",
       "expectation": "Loss of forced primary flow should actuate reactor protection and reduce fission power to a shutdown-range value.",
-      "observed": 1.1713037295661862e-93,
+      "observed": 0.03864168891355466,
       "acceptable": {
         "max": 100
       },
@@ -754,9 +1155,9 @@
     {
       "targetId": "rcp-reactor-trip-rods-inserted",
       "caseId": "all-rcp-trip",
-      "label": "Reference protection inserts rods after low-flow trip",
+      "label": "Reference protection inserts rods after the RCP breaker trip",
       "signal": "core.rodInsertionFraction final value",
-      "expectation": "A low-flow reactor trip should be procedure-visible through rod insertion as well as reduced power.",
+      "expectation": "The reactor trip on the stopped pumps should be procedure-visible through rod insertion as well as reduced power.",
       "observed": 1,
       "acceptable": {
         "min": 0.95
@@ -791,7 +1192,7 @@
       "label": "Fuel heatup remains bounded in the demo window",
       "signal": "core.fuelHeatupRateCPerS max after T+90s",
       "expectation": "The compact model should show bounded thermal consequence during pump coastdown and protection response without claiming severe-accident fidelity.",
-      "observed": 1.021300393692286,
+      "observed": 0.22186108370704005,
       "acceptable": {
         "min": 0.01,
         "max": 2
@@ -809,7 +1210,7 @@
       "label": "Safety bus A recovers after diesel start",
       "signal": "safetyBusA.voltageFraction min after T+150s",
       "expectation": "LOOP should be visible but recover essential safety bus voltage after EDG start.",
-      "observed": 1,
+      "observed": 0.9999857828767388,
       "acceptable": {
         "min": 0.9
       },
@@ -826,7 +1227,7 @@
       "label": "Safety bus B recovers after diesel start",
       "signal": "safetyBusB.voltageFraction min after T+150s",
       "expectation": "LOOP should be visible but recover redundant safety bus voltage after EDG start.",
-      "observed": 1,
+      "observed": 0.9999984449402437,
       "acceptable": {
         "min": 0.9
       },
@@ -835,6 +1236,24 @@
       "sourceRefs": [
         "nrc-srp-ch15",
         "leitbild-pwr-scope"
+      ]
+    },
+    {
+      "targetId": "loop-natural-circulation-flow",
+      "caseId": "loss-offsite-power",
+      "label": "With the pumps' buses dead, natural circulation carries the decay heat",
+      "signal": "core.primaryLoopNetFlowKgPerS final value",
+      "expectation": "Loss of offsite power stops every reactor coolant pump; buoyancy drives the loops at 2 to 6.5 % of rated core flow.",
+      "observed": 798.1407135987326,
+      "acceptable": {
+        "min": 340,
+        "max": 1105
+      },
+      "passed": true,
+      "severity": "gate",
+      "sourceRefs": [
+        "nrc-srp-ch15",
+        "leitbild-pwr-loop-hydraulics"
       ]
     },
     {
@@ -856,6 +1275,7 @@
     }
   ],
   "automationRef": "process-plant.pwr.standard",
+  "modelDigest": "6dbc9961decbeb55308d63be5f1c2500b341e4f45fad1b6b1482aa46986b5098",
   "artifacts": {
     "summaryJsonPath": "docs/assets/process-plant-pwr-credibility-summary.json",
     "reportSvgPath": "docs/assets/process-plant-pwr-credibility-report.svg"

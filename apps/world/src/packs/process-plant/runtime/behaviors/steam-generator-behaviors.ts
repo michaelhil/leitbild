@@ -9,7 +9,7 @@ import {
 import { primaryLoopLegReversed } from '../primary-loop-hydraulics.ts'
 import { inventoryBalanceStep } from '../physics.ts'
 import { primarySystemPressurizer, primarySystemReactorCore } from '../system-topology.ts'
-import { steamGeneratorFeedToSteamEnthalpyMjPerKg, steamGeneratorLevelOnSpanPercent, steamGeneratorNarrowRange, steamGeneratorWideRange } from '../../steam-generator-operating-level.ts'
+import { steamGeneratorCollapsedLevelPercent, steamGeneratorFeedToSteamEnthalpyMjPerKg, steamGeneratorLevelOnSpanPercent, steamGeneratorNarrowRange, steamGeneratorWaterKg, steamGeneratorWideRange } from '../../steam-generator-operating-level.ts'
 import {
   heatMwFromWaterFlowAndDeltaT,
   saturationTemperatureCFromPressureMPa,
@@ -64,7 +64,7 @@ export const steamGeneratorBehaviorDefinitions: ReadonlyArray<ComponentBehaviorD
       const secondaryTemperature = context.readNumber(componentVariablePath(component, 'secondaryTemperatureC'))
       const tubeMetalTemperature = context.readNumber(componentVariablePath(component, 'tubeMetalTemperatureC'))
       // The tubes are covered while the two-phase mixture (collapsed water and
-      // its boiling swell, in fractions of the full-scale inventory) stands
+      // its boiling swell, in fractions of the generator's height) stands
       // above the bundle. The narrow range spans the region above it, so they
       // transfer heat in full at any narrow-range level, the low-low trip set
       // point included, and uncover only as the generator boils toward dry.
@@ -273,7 +273,6 @@ export const steamGeneratorBehaviorDefinitions: ReadonlyArray<ComponentBehaviorD
           libraryParameterNumber(component, 'steamQualityTimeConstantS'),
         ),
       )
-      const nominalInventory = libraryParameterNumber(component, 'nominalSecondaryInventoryKg')
       const currentInventory = context.readNumber(componentVariablePath(component, 'secondaryInventoryKg'))
       const nextInventory = inventoryBalanceStep({
         currentInventory,
@@ -281,14 +280,14 @@ export const steamGeneratorBehaviorDefinitions: ReadonlyArray<ComponentBehaviorD
         outflowKgPerS: boilingRate,
         dtSeconds: context.dtSeconds,
         minInventory: 0,
-        maxInventory: nominalInventory,
+        maxInventory: steamGeneratorWaterKg(component, 100),
       })
       context.write(componentVariablePath(component, 'secondaryInventoryKg'), nextInventory)
       context.write(
         componentVariablePath(component, 'secondaryInventoryBalanceResidualKg'),
         nextInventory - currentInventory - (feedwaterFlow + tubeLeakFlow - boilingRate) * context.dtSeconds,
       )
-      const collapsedLevel = clamp((nextInventory / nominalInventory) * 100, 0, 100)
+      const collapsedLevel = clamp(steamGeneratorCollapsedLevelPercent(component, nextInventory), 0, 100)
       context.write(componentVariablePath(component, 'collapsedLevelPercent'), collapsedLevel)
       const recirculationRatio = libraryParameterNumber(component, 'recirculationRatio')
       const nominalSteamFlow = libraryParameterNumber(component, 'nominalSteamFlowKgPerS')

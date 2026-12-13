@@ -38,6 +38,9 @@ type SourceRefId =
   | 'oecd-nea-mslb'
   | 'leitbild-pwr-scope'
   | 'leitbild-pwr-loop-hydraulics'
+  | 'lanl-zion-lofw'
+  | 'ineel-surry-blackout'
+  | 'leitbild-es-0-1'
 
 interface SourceRef {
   readonly id: SourceRefId
@@ -98,8 +101,26 @@ const sourceRefs: Readonly<Record<SourceRefId, SourceRef>> = {
   'leitbild-pwr-scope': {
     id: 'leitbild-pwr-scope',
     title: 'Leitbild PWR operational-simulator scope',
-    url: 'docs/wiki/pwr-ops.md',
-    note: 'Local scope boundary: deterministic lumped operational simulator, not a licensing-basis safety-analysis code.',
+    url: 'wiki/world/packs/process-plant/displays/reference-plant-instrumentation.md',
+    note: 'Local scope boundary: deterministic lumped operational simulator, not a licensing-basis safety-analysis code. The page lists where the model departs from a real plant.',
+  },
+  'lanl-zion-lofw': {
+    id: 'lanl-zion-lofw',
+    title: 'R. D. Burns III, Loss-of-feedwater transients in PWRs (Los Alamos LA-UR-80-2811, 1980)',
+    url: 'https://www.osti.gov/biblio/6930561',
+    note: 'TRAC calculation of Zion-1, a four-loop plant of 3,250 MWt: offsite power and all feedwater lost, the reactor and its coolant pumps tripped at once, no auxiliary feedwater. The four steam generators, 160 t of water in all, boil dry at about 70 minutes; the primary then heats up.',
+  },
+  'ineel-surry-blackout': {
+    id: 'ineel-surry-blackout',
+    title: 'D. L. Knudson and others, SCDAP/RELAP5 evaluation of steam generator tube ruptures (INEEL/EXT-98-00286 Rev. 1, 1998), Table 6',
+    url: 'https://inldigitallibrary.inl.gov/sites/sti/sti/3156830.pdf',
+    note: 'Surry, three loops with about the same heat per steam generator as four loops at 3,400 MWt: in a station blackout without auxiliary feedwater the steam generators are dry at 5,010 to 5,040 s, 84 minutes.',
+  },
+  'leitbild-es-0-1': {
+    id: 'leitbild-es-0-1',
+    title: 'Leitbild reference PWR procedures ES-0.1 and FR-H.3',
+    url: 'wiki/world/packs/process-plant/procedures/ES-0.1.md',
+    note: 'After a trip operators hold each narrow-range level between 40 and 70 % with the auxiliary feedwater valves, and go to FR-H.3 above 75 %.',
   },
 }
 
@@ -108,6 +129,7 @@ type CaseId =
   | 'loss-feedwater-afw'
   | 'loss-feedwater-auto-afw'
   | 'loss-heat-sink-dryout'
+  | 'loss-offsite-power-dryout'
   | 'turbine-trip-bypass'
   | 'pressurizer-relief-challenge'
   | 'sgtr'
@@ -193,7 +215,17 @@ const isAuxFeedwaterValve = (component: CompiledComponent): boolean =>
 const isReactorCoolantPump = (component: CompiledComponent): boolean =>
   component.kind === 'centrifugalPump' && String(component.id).startsWith('rcp')
 
-const cases: ReadonlyArray<CredibilityCase> = [
+/** The condensate storage tank is empty, and its hotwell reject is failed shut, so the water a rising hotwell would
+ * return cannot refill it. */
+const noAuxFeedwater = {
+  'auxFeedwaterTank.inventoryKg': 0,
+  'auxFeedwaterTank.levelPercent': 0,
+  'auxFeedwaterTank.availableOutletFlowKgPerS': 0,
+  'hotwellRejectValve.positionFailureActive': true,
+  'hotwellRejectValve.failedPositionFraction': 0,
+}
+
+export const cases: ReadonlyArray<CredibilityCase> = [
   {
     id: 'steady-power',
     title: 'Steady Power Operation',
@@ -230,24 +262,25 @@ const cases: ReadonlyArray<CredibilityCase> = [
     id: 'loss-heat-sink-dryout',
     title: 'Loss Of Secondary Heat Sink Without AFW Inventory',
     eventFamily: 'NRC SRP Chapter 15 heat-sink degradation envelope',
-    description: 'Normal feedwater is lost while AFW inventory is unavailable; after the low-low level reactor trip, decay heat boils the SGs down, uncovering tubes and degrading heat transfer in the compact model.',
+    description: 'Normal feedwater is lost while AFW inventory is unavailable; after the low-low level reactor trip, decay heat and the running reactor coolant pumps\' heat boil the SGs dry, uncovering tubes and degrading heat transfer in the compact model.',
     sourceRefs: ['nrc-srp-ch15', 'nrc-trace', 'iaea-ssg-2', 'leitbild-pwr-scope'],
-    // The condensate storage tank is empty, and its hotwell reject is failed shut, so the water a rising
-    // hotwell would return cannot refill it.
-    initialState: {
-      'auxFeedwaterTank.inventoryKg': 0,
-      'auxFeedwaterTank.levelPercent': 0,
-      'auxFeedwaterTank.availableOutletFlowKgPerS': 0,
-      'hotwellRejectValve.positionFailureActive': true,
-      'hotwellRejectValve.failedPositionFraction': 0,
-    },
+    initialState: noAuxFeedwater,
     actions: system => [
       ...tripComponentsMatching(system, 60_000, 'trip-main-feedwater-no-afw-inventory', isMainFeedwaterPump),
     ],
-    // Tripped on a low-low level a quarter of the wide range below normal, the
-    // generators keep most of their water: on ANS-5.1 decay heat they boil
-    // down to their tubes some 50 minutes after the feedwater is lost.
+    // With the pumps running, the generators that also drive the auxiliary feedwater turbine are dry some 40 minutes
+    // after the feedwater is lost, the other two some 53.
     durationMs: 3_600_000,
+  },
+  {
+    id: 'loss-offsite-power-dryout',
+    title: 'Loss Of Offsite Power Without Auxiliary Feedwater',
+    eventFamily: 'Published plant calculations of steam generator dry-out',
+    description: 'Offsite power and all feedwater are lost, the reactor and its coolant pumps stop, and no auxiliary feedwater is available: how long the steam generators last on decay heat alone, against published calculations of the same event.',
+    sourceRefs: ['lanl-zion-lofw', 'ineel-surry-blackout', 'leitbild-pwr-scope'],
+    initialState: noAuxFeedwater,
+    actions: () => [{ id: 'loss-of-offsite-power-no-afw', atMs: 60_000, type: 'lossOfOffsitePower' }],
+    durationMs: 7_800_000,
   },
   {
     id: 'turbine-trip-bypass',
@@ -313,7 +346,7 @@ const cases: ReadonlyArray<CredibilityCase> = [
   },
 ]
 
-const telemetryVariables = [
+export const telemetryVariables = [
   'core.powerMw',
   'core.totalThermalPowerMw',
   'core.decayHeatMw',
@@ -335,6 +368,7 @@ const telemetryVariables = [
   'pressurizer.reliefValvePositionFraction',
   'sgA.levelPercent',
   'sgA.collapsedLevelPercent',
+  'sgA.secondaryInventoryKg',
   'sgA.tubeCoverageFraction',
   'sgA.tubeUncoveredFraction',
   'sgA.availableHeatTransferFraction',
@@ -372,7 +406,7 @@ const telemetryVariables = [
   'plantControlsLoadB.servedFraction',
 ] as const satisfies ReadonlyArray<string>
 
-const targets: ReadonlyArray<CredibilityTarget> = [
+export const targets: ReadonlyArray<CredibilityTarget> = [
   {
     id: 'steady-pzr-pressure-band',
     caseId: 'steady-power',
@@ -574,13 +608,27 @@ const targets: ReadonlyArray<CredibilityTarget> = [
   {
     id: 'dryout-core-heat-removal-deficit',
     caseId: 'loss-heat-sink-dryout',
-    label: 'Loss of heat sink creates a visible core heat-removal deficit',
-    signal: 'core.coreHeatRemovalDeficitMw max after T+240s',
-    expectation: 'Heat-sink degradation should be visible in core diagnostic terms even in a lumped model.',
-    measure: { kind: 'maxAfter', path: variablePath('core.coreHeatRemovalDeficitMw'), afterMs: 240_000 },
-    acceptable: { min: 100 },
+    label: 'With the SGs dry, the heat the core and pumps make stays in the coolant',
+    signal: 'core.coreHeatRemovalDeficitMw final value',
+    // An hour after the trip decay heat is about 1 % of 3,400 MW, 34 MW, and the four running coolant pumps add
+    // 17.5 MW. The deficit cannot exceed their sum. The earlier limit, at least 100 MW, dates from a diagnostic that
+    // took the deficit from the flow alone; after a trip no plant of this size makes that much heat.
+    expectation: 'Nothing takes the heat out once the generators are dry: the deficit should be nearly all of the 52 MW that decay heat and the running pumps make an hour after the trip, and no more.',
+    measure: { kind: 'point', path: variablePath('core.coreHeatRemovalDeficitMw'), atMs: 3_600_000 },
+    acceptable: { min: 45, max: 55 },
     severity: 'watch',
-    sourceRefs: ['nrc-trace', 'leitbild-pwr-scope'],
+    sourceRefs: ['lanl-zion-lofw', 'leitbild-pwr-scope'],
+  },
+  {
+    id: 'blackout-generators-dry',
+    caseId: 'loss-offsite-power-dryout',
+    label: 'SGs without feed boil dry as fast as in published plant calculations',
+    signal: 'minutes from the loss of power until sgA.secondaryInventoryKg is below 1 t',
+    expectation: 'On decay heat alone the steam generators should be dry 70 minutes (Zion) to 84 minutes (Surry) after the event. Later means the model gives operators more time than a plant would.',
+    measure: { kind: 'minutesUntilBelow', path: variablePath('sgA.secondaryInventoryKg'), below: 1_000, fromMs: 60_000 },
+    acceptable: { min: 60, max: 90 },
+    severity: 'watch',
+    sourceRefs: ['lanl-zion-lofw', 'ineel-surry-blackout'],
   },
   {
     id: 'turbine-trip-load-rejection',
@@ -641,12 +689,25 @@ const targets: ReadonlyArray<CredibilityTarget> = [
     id: 'turbine-trip-sg-level-no-swell',
     caseId: 'turbine-trip-bypass',
     label: 'SG level does not swell after the trip',
-    signal: 'sgA.levelPercent max after T+90s',
-    expectation: 'As steaming falls after the trip and feedwater is isolated (P-4 with low Tavg), the voids collapse: the level must not rise above its 55 % program.',
-    measure: { kind: 'maxAfter', path: variablePath('sgA.levelPercent'), afterMs: 90_000 },
+    signal: 'sgA.levelPercent max from T+90s to T+210s',
+    // The shrink is over within two minutes of the trip. After that auxiliary feedwater refills the generator, through
+    // its program and on, until somebody throttles it: that is water added, not swell, and the next target judges it.
+    expectation: 'As steaming falls after the trip and feedwater is isolated (P-4 with low Tavg), the voids collapse: over the two minutes that takes, the level must not rise above its 55 % program.',
+    measure: { kind: 'maxBetween', path: variablePath('sgA.levelPercent'), fromMs: 90_000, toMs: 210_000 },
     acceptable: { max: 56 },
     severity: 'gate',
     sourceRefs: ['nrc-srp-ch15', 'leitbild-pwr-scope'],
+  },
+  {
+    id: 'turbine-trip-sg-level-refilled',
+    caseId: 'turbine-trip-bypass',
+    label: 'Auxiliary feedwater has refilled the SG, short of the level that calls for FR-H.3',
+    signal: 'sgA.levelPercent final value',
+    expectation: 'With nobody throttling it, auxiliary feedwater should bring the level back into the 40 to 70 % that ES-0.1 has operators hold, and not past 75 % within the eight and a half minutes after the trip.',
+    measure: { kind: 'point', path: variablePath('sgA.levelPercent'), atMs: durationMs },
+    acceptable: { min: 40, max: 75 },
+    severity: 'gate',
+    sourceRefs: ['leitbild-es-0-1', 'leitbild-pwr-scope'],
   },
   {
     id: 'turbine-trip-sg-level-shrinks',
@@ -954,6 +1015,9 @@ const targets: ReadonlyArray<CredibilityTarget> = [
   },
 ]
 
+/** The reference plant the cases start from, before a case states its own title and initial values. */
+export const referencePlant = (): CompiledProcessPlant => compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:credibility' }))
+
 const compiledSystem = (testCase: CredibilityCase): CompiledProcessPlant =>
   compileProcessPlant(createPwrReferencePlantDefinition({
     id: testCase.id,
@@ -1015,6 +1079,7 @@ const main = async (): Promise<void> => {
     caseResults,
     results,
     automationRef: runConfigs[0]?.plant.automationRef,
+    modelDigest: referencePlant().modelDigest,
     artifacts: {
       summaryJsonPath,
       reportSvgPath,
@@ -1045,4 +1110,4 @@ const main = async (): Promise<void> => {
   }, null, 2))
 }
 
-await main()
+if (import.meta.main) await main()

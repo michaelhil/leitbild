@@ -896,11 +896,14 @@ describe('steam generator low-low level', () => {
     plantRun.protection.snapshot().trips.find(lifecycle => lifecycle.id === id)!
   const reactorTripOf = (loop: string) => `trip:sg-${loop}-level-low-low-reactor-trip:low-low-level-reactor-trip`
 
-  // Run until the trip breakers read open, and say when and at what level.
+  // Run until the trip breakers read open, and say when, at what level, and how long after the level passed 20 %.
   const runToReactorTrip = (plantRun: ReturnType<typeof started>) => {
-    for (let second = 1; second <= 300; second += 1) {
-      plantRun.run(1_000)
-      if (plantRun.tag('TRIP-BKR-A-POS') === false) return { second, level: Number(plantRun.tag('SG-A-LVL-NR')), tubeCoverage: Number(plantRun.read('sgA.tubeCoverageFraction')) }
+    let belowSince: number | null = null
+    for (let tenth = 1; tenth <= 3_000; tenth += 1) {
+      plantRun.run(100)
+      const second = tenth / 10, level = Number(plantRun.tag('SG-A-LVL-NR'))
+      if (level < 20) belowSince ??= second
+      if (plantRun.tag('TRIP-BKR-A-POS') === false) return { second, level, secondsBelowSetPoint: belowSince === null ? null : second - belowSince, tubeCoverage: Number(plantRun.read('sgA.tubeCoverageFraction')) }
     }
     throw new Error('the reactor did not trip within 300 s of the loss of main feedwater')
   }
@@ -910,11 +913,11 @@ describe('steam generator low-low level', () => {
     plantRun.run(5_000)
     plantRun.act('loss-main-feedwater')
     const tripped = runToReactorTrip(plantRun)
-    // The trip comes in as the level crosses the 20 % set point, not later on another limit: the narrow range,
-    // a quarter of the wide range, falls about 6 % a second, so it reads a few percent below the set point by the
-    // end of the trip's one-second delay.
+    // The trip comes in as the level crosses the 20 % set point, not later on another limit: the breakers open
+    // a second after the crossing, the trip's delay.
     expect(tripped.level).toBeLessThan(20)
-    expect(tripped.level).toBeGreaterThan(10)
+    expect(tripped.secondsBelowSetPoint).toBeGreaterThanOrEqual(1)
+    expect(tripped.secondsBelowSetPoint).toBeLessThanOrEqual(1.5)
     // The narrow range sits above the tube bundle: at the trip the tubes are still covered.
     expect(tripped.tubeCoverage).toBe(1)
     plantRun.run(30_000)

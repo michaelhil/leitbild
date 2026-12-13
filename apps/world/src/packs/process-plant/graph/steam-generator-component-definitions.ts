@@ -31,7 +31,15 @@ export const steamGeneratorComponentDefinitions: ReadonlyArray<ComponentDefiniti
       initialPrimaryInletTemperatureC: z.number().finite().optional(),
       initialPrimaryOutletTemperatureC: z.number().finite().optional(),
       initialSecondaryTemperatureC: z.number().finite().optional(),
+      /** The water the generator's whole height would hold if every part of it held as much as the part above the tube bundle. */
       nominalSecondaryInventoryKg: z.number().finite().positive().optional(),
+      /**
+       * The water that stands below the narrow range, around the tubes, when the collapsed level is at the narrow
+       * range's 0 %. It sets how long a generator without feed lasts. Calibrate it against the water a generator holds
+       * at full power: the reference's four hold 160 t, as Zion's four Model 51 generators do (R. D. Burns III,
+       * "Loss-of-feedwater transients in PWRs", Los Alamos LA-UR-80-2811, 1980).
+       */
+      waterBelowNarrowRangeKg: z.number().finite().positive().optional(),
       nominalSteamFlowKgPerS: z.number().finite().positive().optional(),
       initialSteamFlowFraction: normalized.optional(),
       recirculationRatio: z.number().finite().positive().optional(),

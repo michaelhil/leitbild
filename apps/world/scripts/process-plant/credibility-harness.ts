@@ -26,6 +26,20 @@ export type ProcessPlantCredibilityMeasurement =
       readonly afterMs: number
     }
   | {
+      /** The highest reading from fromMs to toMs: for what an event does before something else takes over. */
+      readonly kind: 'maxBetween'
+      readonly path: VariablePath
+      readonly fromMs: number
+      readonly toMs: number
+    }
+  | {
+      /** The minutes from fromMs until a reading is first at or below a value; if it never is, the minutes to the end of the run. */
+      readonly kind: 'minutesUntilBelow'
+      readonly path: VariablePath
+      readonly below: number
+      readonly fromMs: number
+    }
+  | {
       readonly kind: 'delta'
       readonly path: VariablePath
       readonly fromMs: number
@@ -159,6 +173,21 @@ const valuesAfter = (
   return values
 }
 
+const maxBetween = (telemetry: ReadonlyArray<ProcessPlantTelemetrySeries>, path: VariablePath, fromMs: number, toMs: number): number => {
+  const series = seriesFor(telemetry, path)
+  const values = series.points.flatMap((point, index) => point.elapsedMs >= fromMs && point.elapsedMs <= toMs ? [numericValue(series, index)] : [])
+  if (values.length === 0) throw new Error(`missing process plant credibility points for ${path} from ${fromMs}ms to ${toMs}ms`)
+  return Math.max(...values)
+}
+
+const minutesUntilBelow = (telemetry: ReadonlyArray<ProcessPlantTelemetrySeries>, path: VariablePath, below: number, fromMs: number): number => {
+  const series = seriesFor(telemetry, path)
+  const first = series.points.findIndex((point, index) => point.elapsedMs >= fromMs && numericValue(series, index) <= below)
+  const point = first < 0 ? series.points.at(-1) : series.points[first]
+  if (!point) throw new Error(`missing process plant credibility points for ${path}`)
+  return (point.elapsedMs - fromMs) / 60_000
+}
+
 const referenceValue = (reference: ProcessPlantCredibilityReference, value: number): number =>
   reference.as === 'saturationTemperatureC' ? saturationTemperatureCFromPressureMPa(value) : value
 
@@ -177,6 +206,8 @@ const measureValue = (
   if (measure.kind === 'point') return valueAtOrAfter(telemetry, measure.path, measure.atMs)
   if (measure.kind === 'minAfter') return Math.min(...valuesAfter(telemetry, measure.path, measure.afterMs))
   if (measure.kind === 'maxAfter') return Math.max(...valuesAfter(telemetry, measure.path, measure.afterMs))
+  if (measure.kind === 'maxBetween') return maxBetween(telemetry, measure.path, measure.fromMs, measure.toMs)
+  if (measure.kind === 'minutesUntilBelow') return minutesUntilBelow(telemetry, measure.path, measure.below, measure.fromMs)
   if (measure.kind === 'deltaAbove') return aboveAt(telemetry, measure.path, measure.reference, measure.toMs) - aboveAt(telemetry, measure.path, measure.reference, measure.fromMs)
   if (measure.kind === 'maxApartAfter') {
     const times = seriesFor(telemetry, measure.path).points.filter(point => point.elapsedMs >= measure.afterMs).map(point => point.elapsedMs)
