@@ -3086,3 +3086,14 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   phone links to a run or a job that did not say which component they are about. All put right. Furniture is now framed for the room its
   adjustments can need, so that nothing moves while somebody adjusts it.
 - `tools/component-links-check.ts` opens every kind of view of every component cold and compares it with the one reached by clicking.
+
+## 2026-12-13 · Component links released (dabe750)
+
+- On the owner's word ("Yes, release it"): the links and the resizable panel are live at `/components/`. The full check passed on the released
+  commit (73 results), and the upload and switch went over one SSH login in 13.5 s, the first real use of that change.
+- The link check, pointed at the public site for the coolant pump, the sit-stand desk and the wall display, found no fault once it waited as
+  long as a real connection needs (its own limits are for a local server). Copy icon, resize, fold and the remembered width were tried there too.
+- Measured on first visits with nothing stored: the pump's model after 1 to 2 s, the person beside it after 5 to 8 s, the person's finest
+  textures after 10 to 13 s (10.7 MB in all). The first press on Run waits about 0.35 s for the simulation's file. None of this is new.
+- Seen, not changed: until its script has run (0.4 to 1 s on a first visit) the component page shows the homepage, because both are served from
+  the same file; scene pages are served that way too.
