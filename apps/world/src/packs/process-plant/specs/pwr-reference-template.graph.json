@@ -30,13 +30,13 @@
           ]
         },
         "decayHeatGroups": [
-          { "fractionOfFissionPower": 0.0184, "timeConstantS": 3 },
-          { "fractionOfFissionPower": 0.015, "timeConstantS": 25 },
-          { "fractionOfFissionPower": 0.0095, "timeConstantS": 200 },
-          { "fractionOfFissionPower": 0.0064, "timeConstantS": 1500 },
-          { "fractionOfFissionPower": 0.0044, "timeConstantS": 12000 },
-          { "fractionOfFissionPower": 0.0027, "timeConstantS": 100000 },
-          { "fractionOfFissionPower": 0.0036, "timeConstantS": 1000000 }
+          { "fractionOfFissionPower": 0.0181, "timeConstantS": 7.3 },
+          { "fractionOfFissionPower": 0.0135, "timeConstantS": 46 },
+          { "fractionOfFissionPower": 0.0082, "timeConstantS": 220 },
+          { "fractionOfFissionPower": 0.0078, "timeConstantS": 1100 },
+          { "fractionOfFissionPower": 0.0063, "timeConstantS": 4000 },
+          { "fractionOfFissionPower": 0.005, "timeConstantS": 21000 },
+          { "fractionOfFissionPower": 0.0061, "timeConstantS": 430000 }
         ],
         "temperatureProgram": {
           "noLoadAverageTemperatureC": 291.7,

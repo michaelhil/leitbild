@@ -109,7 +109,7 @@ Check: Is SI actuated? «SI-ACTUATED» «SI-CL-A-FLOW»
 
   test('the table moves neither digest', () => {
     const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:status-digests', loopCount: 4 }))
-    expect(plant.modelDigest.startsWith('6dbc9961decb')).toBe(true)
+    expect(plant.modelDigest.startsWith('d881003041d2')).toBe(true)
     expect(processPlantAutomationDigest(plant.automation).startsWith('89f04f9888c9')).toBe(true)
   })
 })

@@ -25,7 +25,7 @@ guardPlantTests()
 // - one pump lost: the other three keep 70 to 75 % of rated core flow and
 //   drive the idle loop backwards, and the core exit falls toward no-load.
 // The core rise and the subcooling margin follow the decay heat the core
-// makes, here the ANS-5.1 curve's.
+// makes, here the curve measured for U-235.
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:reactor-coolant-flow', loopCount: 4 }))
 const loops = ['A', 'B', 'C', 'D'] as const

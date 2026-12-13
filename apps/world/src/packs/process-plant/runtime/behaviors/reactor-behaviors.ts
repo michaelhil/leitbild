@@ -419,7 +419,7 @@ export const reactorBehaviorDefinitions: ReadonlyArray<ComponentBehaviorDefiniti
       // heat of earlier fissions, in groups that each hold their share of
       // fission power at equilibrium and decay with their own time constant.
       // At steady power thermal and fission power agree; after a trip the
-      // decay heat lingers on the shape of the ANS-5.1 curve.
+      // decay heat lingers as measured for U-235.
       let decayFraction = 0
       let nextDecayHeat = 0
       decayHeatGroupPaths(component).forEach((path, index) => {

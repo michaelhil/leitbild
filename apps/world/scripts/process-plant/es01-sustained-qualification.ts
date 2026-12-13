@@ -121,8 +121,10 @@ for (const variant of ['unregulated-feed', 'regulated-feed', 'condenser-loss-unr
     receiverHistory.push({ elapsedMs: runtime.elapsedMs(), masses })
     const beforeFiveSeconds = receiverHistory.find(row => row.elapsedMs === runtime.elapsedMs() - 5_000)
     lowerRangeTransientSeen ||= levels.some(level => level <= 20)
+    // Lowering the steam target boils off water and dips the levels by some 3 points, so the actor first waits until
+    // each stands 5 points above the 20 % low-low level.
     if (steamRegulationStartedAtSeconds === null && runtime.elapsedMs() > 16_000 && lowerRangeTransientSeen
-      && levels.every(level => level > 20 && level < 82)
+      && levels.every(level => level > 25 && level < 82)
       && loops.every(loop => number(runtime, `aux-feedwater-valve-${loop.toLowerCase()}-to-sg-${loop.toLowerCase()}.flowKgPerS`) >= 1)
       && number(runtime, 'auxFeedwaterHeader.outletFlowKgPerS') >= 27.8
       && beforeFiveSeconds !== undefined && masses.every((mass, index) => mass > beforeFiveSeconds.masses[index]!)
@@ -166,7 +168,7 @@ for (const variant of ['unregulated-feed', 'regulated-feed', 'condenser-loss-unr
 assert(Number(results[3]!.final.values['sgA.pressureMPa']) < Number(results[2]!.final.values['sgA.pressureMPa']), 'atmospheric recovery has no pressure improvement over the actual lost-condenser case')
 const report = { sourceCommit, dirty, modelRef: plant.modelRef, modelDigest: plant.modelDigest, automationRef: plant.automationRef, automationDigest: processPlantAutomationDigest(plant.automation),
   experiment: { durationSeconds: 1_200, integratorTickSeconds: 1, reportSamplingSeconds: 10, monitoringChecksFrom: 'actual receiver reacquisition and subsequent elective steam-target operation', feedReviewCadenceSeconds: 30,
-    preparation: 'Ordinary manual trip at 0 s; all three AFW starts, actual TD steam-valve alignment and full AFW valve demands at 16 s. Retain existing bypass AUTO 7.6 MPa until the low-NR transient has been observed, all NR >20%, actual delivery and positive five-second receiver mass change are reacquired with all six CSFs green; only then lower the elective steam target to 7.4 MPa. Ordinary protection remains active.',
+    preparation: 'Ordinary manual trip at 0 s; all three AFW starts, actual TD steam-valve alignment and full AFW valve demands at 16 s. Retain existing bypass AUTO 7.6 MPa until the low-NR transient has been observed, all NR >25%, actual delivery and positive five-second receiver mass change are reacquired with all six CSFs green; only then lower the elective steam target to 7.4 MPa. Ordinary protection remains active.',
     regulationRecipe: 'At 30 s review timestamps after entry reduce each AFW demand by 0.1 if its NR >=50; increase by 0.1 if <=40; retain between. Respect the existing 0.2 protection floor and 1 physical endpoint. No unchanged writes.',
     counterfactual: 'Condenser variants stop offered CW pump at 600 s; only recovery selects all ARV AUTO 7.4 MPa at 630 s.' },
   acceptedOperationCount: operations.length, results,

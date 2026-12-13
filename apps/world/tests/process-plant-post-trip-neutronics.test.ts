@@ -17,16 +17,21 @@ guardPlantTests()
 // The four-loop reference PWR tripped from steady full power, against what a
 // Westinghouse-type four-loop plant does: the power drops promptly as the rods
 // fall, then falls on the longest-lived delayed-neutron group's period, about
-// -80 s (-1/3 decade a minute); decay heat follows the ANS-5.1 curve; the
+// -80 s (-1/3 decade a minute); decay heat follows the measured curve; the
 // source range comes back on below P-6 some 10 to 20 minutes after the trip.
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'plant:post-trip-neutronics', loopCount: 4 }))
 const core = plant.graph.components[plant.graph.componentIndexById.get('core' as never)!]!
 const ratedPowerMw = 3_400
 
-/** The Wigner–Way fit to the ANS-5.1 decay-heat curve for a core a year at power, as a share of its power. */
-const yearAtPower = 365.25 * 86_400
-const ansDecayHeatFraction = (seconds: number): number => 0.0622 * (seconds ** -0.2 - (seconds + yearAtPower) ** -0.2)
+/** The decay heat of U-235 after a long time at power, seconds after shutdown and MeV a fission: J. L. Yarnell and
+ * P. J. Bendt, Los Alamos LA-UR-77-1758 (1977), the table's infinite irradiation, measured to 1 to 4 %. */
+const measuredDecayHeatMev: ReadonlyArray<readonly [number, number]> = [
+  [10, 9.65], [20, 8.48], [30, 7.882], [60, 6.904], [100, 6.212], [200, 5.384], [400, 4.673], [600, 4.28], [1_000, 3.789], [1_200, 3.614],
+  [1_800, 3.229], [2_500, 2.925], [3_500, 2.641], [5_000, 2.36], [7_000, 2.135], [10_000, 1.912], [20_000, 1.552], [30_000, 1.375], [62_183, 1.105], [100_000, 0.971],
+]
+/** The same as a share of full power, at the 200 MeV a fission gives a core. */
+const measuredDecayHeatFraction = (seconds: number): number => measuredDecayHeatMev.find(([at]) => at === seconds)![1] / 200
 
 const started = () => {
   const runtime = createProcessPlantRuntime({ system: plant })
@@ -93,8 +98,8 @@ describe('at steady full power', () => {
     expect(Number(tag('NIS-PR-AVG'))).toBeCloseTo(read('core.powerMw') / ratedPowerMw * 100, 8)
     expect(Number(tag('NIS-IR'))).toBeCloseTo(read('core.powerMw') / ratedPowerMw * 5e-4, 10)
     expect(read('core.totalThermalPowerMw')).toBeCloseTo(read('core.powerMw'), 1)
-    // Decay heat holds its 6 % share of fission power; each precursor group sustains the power it has.
-    expect(read('core.decayHeatMw') / read('core.powerMw')).toBeCloseTo(0.06, 5)
+    // Decay heat holds its 6.5 % share of fission power; each precursor group sustains the power it has.
+    expect(read('core.decayHeatMw') / read('core.powerMw')).toBeCloseTo(0.065, 5)
     for (let group = 1; group <= 6; group++) expect(read(`core.delayedNeutronGroup${group}PowerMw`)).toBeCloseTo(read('core.powerMw'), 1)
     // The protection channels follow their actual loop temperatures, with
     // positive OT/OP margins; the Tavg-program bound below remains independent.
@@ -170,12 +175,12 @@ describe('a reactor trip from full power', () => {
     expect(Math.max(...tripped().samples.map(sample => sample.startupRate as number))).toBeLessThanOrEqual(0)
   }, PLANT_HANG_GUARD_MS) // The trip is held for 20 minutes, the same watchdog as the runtime's long trajectories.
 
-  test('leaves decay heat on the ANS-5.1 curve', () => {
+  test('leaves decay heat on the measured curve', () => {
     // The fission power still falling in the first seconds adds its own share, a few percent at most.
-    for (const second of [10, 30, 93, 300, 600, 1_200]) {
+    for (const second of [10, 30, 100, 400, 600, 1_200]) {
       const fraction = (at(second).decayHeatMw as number) / ratedPowerMw
-      expect(fraction / ansDecayHeatFraction(second)).toBeGreaterThan(0.97)
-      expect(fraction / ansDecayHeatFraction(second)).toBeLessThan(1.05)
+      expect(fraction / measuredDecayHeatFraction(second)).toBeGreaterThan(0.98)
+      expect(fraction / measuredDecayHeatFraction(second)).toBeLessThan(1.05)
     }
   }, PLANT_HANG_GUARD_MS)
 
@@ -201,19 +206,11 @@ describe('a reactor trip from full power', () => {
 })
 
 describe('the declared decay heat groups', () => {
-  test('follow the ANS-5.1 curve from 10 s to two days, from 6 % at shutdown', () => {
+  test('follow the measured decay heat of U-235 from 10 s to 28 hours, from 6.5 % at shutdown', () => {
     const groups = reactorNeutronics(core).decayHeatGroups
     const decayHeat = (seconds: number): number => groups.reduce((sum, group) => sum + group.fractionOfFissionPower * Math.exp(-seconds / group.timeConstantS), 0)
-    expect(decayHeat(0)).toBeCloseTo(0.06, 6)
-    for (let exponent = 1; exponent <= Math.log10(2 * 86_400); exponent += 0.05) {
-      const seconds = 10 ** exponent
-      expect(Math.abs(decayHeat(seconds) / ansDecayHeatFraction(seconds) - 1)).toBeLessThan(0.03)
-    }
-    // The senior reactor operator's reference points: about 4 % at 10 s, 2.3 % at 100 s, 1.5 % at 10 min, 1 % at an hour.
-    expect(decayHeat(10)).toBeCloseTo(0.037, 2)
-    expect(decayHeat(100)).toBeCloseTo(0.023, 3)
-    expect(decayHeat(600)).toBeCloseTo(0.015, 3)
-    expect(decayHeat(3_600)).toBeCloseTo(0.010, 3)
+    expect(decayHeat(0)).toBeCloseTo(0.065, 6)
+    for (const [seconds] of measuredDecayHeatMev) expect(Math.abs(decayHeat(seconds) / measuredDecayHeatFraction(seconds) - 1)).toBeLessThan(0.01)
   })
 })
 

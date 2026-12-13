@@ -87,7 +87,7 @@ describe('the full-power operating point', () => {
     const thermal = read('core.totalThermalPowerMw')
     const pumpHeat = read('core.pumpHeatMw')
     // Core thermal power is the prompt share of fission power plus decay heat, and at steady power equals it.
-    expect(thermal).toBeCloseTo(fission * 0.94 + read('core.decayHeatMw'), 6)
+    expect(thermal).toBeCloseTo(fission * 0.935 + read('core.decayHeatMw'), 6)
     expect(Math.abs(thermal - fission)).toBeLessThan(fission * 0.002)
     expect(pumpHeat).toBeGreaterThan(15)
     expect(pumpHeat).toBeLessThan(25)
@@ -250,8 +250,9 @@ describe('a reactor trip', () => {
     expect(initialLevel - lowestLevel).toBeGreaterThan(20)
     expect((initialLevel - lowestLevel) / (initialMeanTemperature - lowestMeanTemperature)).toBeGreaterThan(1.5)
     expect((initialLevel - lowestLevel) / (initialMeanTemperature - lowestMeanTemperature)).toBeLessThan(2.8)
-    // The outsurge flashes the pressurizer water, which holds the pressure up.
-    expect(lowestPressure).toBeGreaterThan(13)
+    // The outsurge flashes the pressurizer water, which holds the pressure above the 12.7 MPa that starts safety
+    // injection: a plain trip needs none.
+    expect(lowestPressure).toBeGreaterThan(12.7)
     expect(read('vessel.loopVoidFraction')).toBeLessThan(1e-6)
   })
 })
@@ -414,8 +415,8 @@ describe('after a loss of offsite power', () => {
     for (const diesel of ['dieselGeneratorA', 'dieselGeneratorB']) {
       plantRun.runtime.writeCommand({ type: 'setVariable', path: `${diesel}.startCommand` as VariablePath, value: true })
     }
-    // On the ANS-5.1 decay heat the generators take some 16 minutes to heat
-    // their auxiliary feed back up to the relief valves' set point.
+    // The decay heat warms the generators' auxiliary feed back up to the
+    // relief valves' set point within some four minutes.
     plantRun.run(1_180)
     // Natural circulation carries the decay heat to the generators; their
     // relief valves, set at 7.86 MPa, open only as far as it takes to pass

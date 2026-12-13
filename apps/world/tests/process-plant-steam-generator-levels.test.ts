@@ -122,8 +122,8 @@ describe('steam generator level instruments', () => {
     // Well above the top of the tube bundle, at 12 % of the full-scale inventory: the tubes are covered.
     expect(tag('SG-A-LVL-WR')).toBeGreaterThan(wideRangeOf(12))
     expect(read('sgA.tubeCoverageFraction')).toBe(1)
-    // The narrow range is back on its span, above F-0.3's 10 %, about eleven minutes after the loss of feed.
-    plantRun.run(390)
+    // The narrow range is back on its span, above F-0.3's 10 %, about fourteen minutes after the loss of feed.
+    plantRun.run(550)
     for (const loop of loops) expect(tag(`SG-${loop}-LVL-NR`)).toBeGreaterThan(10)
   })
 
@@ -139,7 +139,7 @@ describe('steam generator level instruments', () => {
     const narrow: number[] = []
     const wide: number[] = []
     let afwStartedAt: number | null = null
-    for (let second = 1; second <= 480; second += 1) {
+    for (let second = 1; second <= 600; second += 1) {
       plantRun.run(1)
       narrow.push(plantRun.tag('SG-A-LVL-NR'))
       wide.push(plantRun.tag('SG-A-LVL-WR'))
@@ -157,7 +157,7 @@ describe('steam generator level instruments', () => {
     expect(wideFall).toBeGreaterThan(5)
     expect(wideFall).toBeLessThan(15)
     // The shrink passes the 20 % low-low level, which starts the motor-driven pumps, as after most trips from full
-    // power; they refill the generators to their 55 % program within eight minutes.
+    // power; they refill the generators to about their 55 % program within ten minutes.
     expect(afwStartedAt).not.toBeNull()
     expect(afwStartedAt!).toBeLessThan(lowestAt)
     for (const loop of loops) expect(plantRun.tag(`SG-${loop}-LVL-NR`)).toBeGreaterThan(50)

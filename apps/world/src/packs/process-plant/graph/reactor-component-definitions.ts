@@ -33,10 +33,14 @@ export const nuclearInstrumentSpans = {
 // - Keepin's six delayed-neutron groups for thermal fission of U-235, beta
 //   0.0065 (G. R. Keepin, Physics of Nuclear Kinetics, 1965; Lamarsh and
 //   Baratta, Introduction to Nuclear Engineering, Table 7.4);
-// - seven decay-heat groups fitted, within 3 % from 10 s to two days, to the
-//   Wigner-Way fit of the ANS-5.1 curve for a core a year at power,
-//   P / P0 = 0.0622 (t^-0.2 - (t + T)^-0.2): 6 % at shutdown, 3.7 % at 10 s,
-//   2.3 % at 100 s, 1.5 % at ten minutes, 1 % at an hour;
+// - seven decay-heat groups fitted, within 1 % from 10 s to 28 hours, to the
+//   decay heat measured for U-235 after long operation (J. L. Yarnell and
+//   P. J. Bendt, Decay Heat Measurements by Fast-Response Boil-Off Calorimetry,
+//   Los Alamos LA-UR-77-1758, 1977, infinite irradiation), at 200 MeV a
+//   fission: 4.8 % at 10 s, 3.1 % at 100 s, 2.1 % at ten minutes, 1.3 % at an
+//   hour. The first seconds are not measured; the groups add up to 6.5 % at
+//   shutdown, the 13 MeV of a fission that its products release as heat. The
+//   heat of U-239 and Np-239 is left out;
 // - the 4 % dk/k total trip reactivity and 2.7 s drop to dashpot entry that
 //   Westinghouse four-loop safety analyses assume for the falling rods (FSAR
 //   Chapter 15.0, rod cluster control assembly insertion characteristics),

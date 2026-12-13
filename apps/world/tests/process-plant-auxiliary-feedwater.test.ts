@@ -327,9 +327,12 @@ describe('condensate storage tank', () => {
     plantRun.run(180)
     const { read, tag } = plantRun
     expect(read('auxFeedwaterTank.inventoryKg') / read('auxFeedwaterTank.levelPercent') * 100).toBeCloseTo(1_690_000, -3)
+    // The steam dumps open within the two minutes, and the hotwell returns what they condense: that is added back,
+    // so the fall is what the pumps draw.
     const before = tag('CST-LVL')
-    plantRun.run(120)
-    const fallPerMinute = (before - tag('CST-LVL')) / 2
+    let returnedKg = 0
+    plantRun.run(120, () => { returnedKg += tag('HOTWELL-REJECT-FLOW') })
+    const fallPerMinute = (before - tag('CST-LVL') + returnedKg / 1_690_000 * 100) / 2
     expect(tag('AFW-FLOW')).toBeGreaterThan(100)
     expect(fallPerMinute).toBeGreaterThan(0.35)
     expect(fallPerMinute).toBeLessThan(0.45)

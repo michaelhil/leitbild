@@ -1288,9 +1288,9 @@ describe('process plant runtime', () => {
     expect(Number(runtime.readVariable(valueOf('main-steam-header-to-turbine-bypass-valve.pressureMPa')))).toBeLessThan(8.27)
     for (const loop of ['A', 'B', 'C', 'D']) expect(Number(runtime.readVariable(valueOf(`mainSteamSafetyValve${loop}.effectivePositionFraction`))), loop).toBe(0)
 
-    // The feed outruns the falling steam flow for ten seconds; isolated on P-4 with low Tavg it stops, the voids
-    // collapse and the level shrinks.
-    expect(maxLevel).toBeLessThan(initialLevel + 2.5)
+    // The feed outruns the falling steam flow for ten seconds, while decay heat still holds up some of the voids;
+    // isolated on P-4 with low Tavg it stops, the voids collapse and the level shrinks.
+    expect(maxLevel).toBeLessThan(initialLevel + 3)
     expect(Number(runtime.readVariable(valueOf('sgA.levelPercent')))).toBeLessThan(initialLevel - 2)
   })
 
@@ -1371,10 +1371,10 @@ describe('process plant runtime', () => {
     expect(Number(runtime.readVariable(valueOf('core.promptReactivityPcm')))).toBeCloseTo(0, 6)
     expect(Math.abs(Number(runtime.readVariable(valueOf('core.effectiveReactivityPcm'))))).toBeLessThan(35)
     expect(Number(runtime.readVariable(valueOf('core.fissionPowerMw')))).toBeCloseTo(Number(runtime.readVariable(valueOf('core.powerMw'))), 6)
-    // Core thermal power is the prompt 94% of fission power plus decay heat,
-    // which at steady power is the other 6%: the two powers agree.
+    // Core thermal power is the prompt 93.5% of fission power plus decay heat,
+    // which at steady power is the other 6.5%: the two powers agree.
     expect(Number(runtime.readVariable(valueOf('core.totalThermalPowerMw'))))
-      .toBeCloseTo(Number(runtime.readVariable(valueOf('core.fissionPowerMw'))) * 0.94 + Number(runtime.readVariable(valueOf('core.decayHeatMw'))), 6)
+      .toBeCloseTo(Number(runtime.readVariable(valueOf('core.fissionPowerMw'))) * 0.935 + Number(runtime.readVariable(valueOf('core.decayHeatMw'))), 6)
     expect(Number(runtime.readVariable(valueOf('core.totalThermalPowerMw'))))
       .toBeCloseTo(Number(runtime.readVariable(valueOf('core.fissionPowerMw'))), -1)
     expect(Number(runtime.readVariable(valueOf('core.fuelStoredEnergyMj')))).toBeGreaterThan(0)

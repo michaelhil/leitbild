@@ -94,8 +94,9 @@ describe('critical safety function status trees', () => {
     const coreCooling = judged(after({ actionId: 'trip-reactor-coolant-pumps' }, 60)).get('core-cooling')!
     expect(coreCooling.status).toBe('green')
     // A minute in, the flywheels still carry a sixth of the flow: subcooling and the cold legs are where natural
-    // circulation wants them and the hot legs and the core exit steady, while the steam generators' pressures rise.
-    expect(coreCooling.checks.map(check => [check.basis.slice(0, 5), check.met])).toEqual([['ES-0.', 'yes'], ['ES-0.', 'yes'], ['ES-0.', 'no'], ['ES-0.', 'yes'], ['ES-0.', 'yes']])
+    // circulation wants them, while the decay heat makes the hot legs, the core exit and the steam generators'
+    // pressures rise.
+    expect(coreCooling.checks.map(check => [check.basis.slice(0, 5), check.met])).toEqual([['ES-0.', 'yes'], ['ES-0.', 'yes'], ['ES-0.', 'no'], ['ES-0.', 'no'], ['ES-0.', 'no']])
     expect(coreCooling.checks[1]!.comparisons).toHaveLength(4)
     expect(coreCooling.checks[1]!.comparisons.every(comparison => comparison.combines === 'difference')).toBe(true)
     expect(coreCooling.checks.slice(2).map(check => check.comparisons.map(comparison => comparison.reads[0]!.signal))).toEqual([

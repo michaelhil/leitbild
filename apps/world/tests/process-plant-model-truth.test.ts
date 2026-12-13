@@ -1058,8 +1058,8 @@ describe('steam generator atmospheric relief valves', () => {
     let dumpOpening = 0
     let safetyValveOpening = 0
     const pressures: number[] = []
-    // On the ANS-5.1 decay heat the generators take some 16 minutes to heat their auxiliary feed back up to the
-    // relief valves' set point; the last five minutes show them holding it.
+    // The decay heat warms the generators' auxiliary feed back up to the relief valves' set point within some four
+    // minutes; the last five minutes show them holding it.
     for (let second = 1; second <= 1_500; second += 1) {
       plantRun.run(1_000)
       leastSubcooling = Math.min(leastSubcooling, Number(plantRun.tag('SUB-MARGIN')))
