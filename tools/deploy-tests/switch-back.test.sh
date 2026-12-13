@@ -101,6 +101,7 @@ release 20261101T000000Z-0000001 0000001 1; release 20261110T000000Z-0000002 000
 NAME=good deploy_new 2222222 '{"built": "2026-12-02T10:00:00Z"}'
 expect "exit 0 and live" '[[ $(cat "$T/good.rc") == 0 && $(live) == 20261202T100000Z-2222222 ]]'
 expect "the previous release's version.json is read before the switch" 'grep -nE "^  [$] ssh.*(cat |ln -sfn)" "$T/good.log" | head -1 | grep -q "cat "'
+expect "every command and the upload share one login" '[[ $(grep -cE "^  [$] (ssh|rsync) " "$T/good.log") -ge 9 && $(grep -E "^  [$] (ssh|rsync) " "$T/good.log" | grep -vc "ControlMaster=auto.*ControlPath=.*ControlPersist=") == 0 ]]'
 expect "the deploy receipt stays on this machine" '[[ -f "$T/new/deploy-receipt.json" && ! -e "$T/srv/synergon/releases/20261202T100000Z-2222222/deploy-receipt.json" ]]'
 expect "every other release folder is deleted, the one before it too, and nothing else" '[[ "$(ls "$T/srv/synergon/releases" | tr "\n" " ")" == "20261202T100000Z-2222222 not-a-release " ]]'
 expect "the receipt names them" '[[ $(grep -c "Z-000000[12]\|Z-1111111" "$T/new/deploy-receipt.json") -ge 3 ]]'

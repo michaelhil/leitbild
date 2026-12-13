@@ -3062,3 +3062,9 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   and it answered again when tried 12 minutes later. The server keeps no ban list, so the likely cause, not confirmed, is the intrusion
   prevention switched on in the home network the day before. The second try sent every command over one login and went through in 11 s.
   `tools/deploy.ts` itself still logs in once per command.
+
+## 2026-12-13 · The release tool logs in once
+
+- `bun run deploy` sends all its commands and the upload over one SSH login instead of one login each ([deployment](50-implementation/deployment.md)),
+  after the cut-off deploy of the night. Tried against the real server with ten read-only commands: one login, 0.1 s each after the first.
+  The switch-back test checks that every command and the upload use it. The next release is its first full use.

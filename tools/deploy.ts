@@ -86,7 +86,9 @@ const forcedArg = args.includes("--force-check") ? args[args.indexOf("--force-ch
 /** The distribution to publish (another one only in tools/deploy-tests/switch-back.test.sh). */
 const DIST = process.env.SYNERGON_DIST_TEST_DIR || join(ROOT, "dist");
 const RELEASE_NAME = /^\d{8}T\d{6}Z-[A-Za-z0-9._+-]+$/;
-const SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=20"];
+/** All commands and the upload share one login, kept open until it has been idle for a minute: about ten logins within seconds
+ *  look like an attack, and on 2026-12-13 the server's SSH port stopped answering in the middle of a deploy. */
+const SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ControlMaster=auto", "-o", "ControlPath=~/.ssh/synergon-%C", "-o", "ControlPersist=60"];
 const t0 = performance.now(), steps: Step[] = [];
 const secs = (from: number) => (performance.now() - from) / 1000;
 const q = (s: string) => (/^[A-Za-z0-9_./:=@%+-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);   // shell quoting for printed and remote commands

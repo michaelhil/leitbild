@@ -2,7 +2,7 @@
 title: Deployment
 tldr: Every push to main deploys automatically; bun run deploy does the same by hand. It checks everything, builds the viewer, model, wiki and server into one release, uploads it through a restricted account, switches the site atomically, checks it over HTTPS at synergon.mightwork.ai and switches back on failure. The host's one-time setup, its service and the cutover from the earlier address are on a page of their own.
 status: living
-updated: 2026-11-28
+updated: 2026-12-13
 tags: [deployment, implementation, wiki, viewer, server]
 ---
 
@@ -156,6 +156,11 @@ stored in the repository.
    ```
 
    A release folder that already exists is never overwritten.
+
+   Every command and the upload go over **one login**, which closes by itself after a minute without use (`SSH_OPTS` in `tools/deploy.ts`).
+   About ten logins within seconds look like an attack: on 2026-12-13 the server's SSH port stopped answering this Mac in the middle
+   of a deploy and answered again when tried 12 minutes later. If it happens again, wait that long without trying. An upload that was cut
+   off leaves its folder behind; nothing points at it, but it has to be removed before the same release can go up.
 5. **Switch** the live link in one step (the web server sees either the old or the new release, never a mix):
 
    ```sh
