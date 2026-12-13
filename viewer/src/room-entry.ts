@@ -4,8 +4,6 @@ if (project || components || location.pathname.startsWith("/workspaces")) {
     const link = document.createElement("link");
     link.rel = "stylesheet"; link.href = path; document.head.append(link);
   }
-  document.body.className = "";
-  document.body.replaceChildren();
   if (components) {
     await (await import("./component-app.ts")).startComponentApp();
   } else if (project) {

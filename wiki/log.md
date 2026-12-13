@@ -3097,3 +3097,10 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   textures after 10 to 13 s (10.7 MB in all). The first press on Run waits about 0.35 s for the simulation's file. None of this is new.
 - Seen, not changed: until its script has run (0.4 to 1 s on a first visit) the component page shows the homepage, because both are served from
   the same file; scene pages are served that way too.
+
+## 2026-12-13 · No homepage before a component or a scene
+
+- The owner, on the flash seen after the release: "Yes, fix and release". Every page is served from one file that holds the homepage, so whoever
+  opened a link saw the homepage until the app's scripts had come: 0.4 to 1 s on a first visit, 2.7 s at 1.6 Mbit/s.
+- `viewer/room.html` now hides it wherever an app opens (components, scenes, projects), and shows the word "Opening…" if the wait passes 0.6 s.
+  The homepage itself is as before. `tools/room-home-check.ts` holds the app's script back and looks at each address; it fails on the old page.

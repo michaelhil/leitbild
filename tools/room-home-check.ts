@@ -2,7 +2,7 @@
 // it credits the people's clothes; and it fetches what "Open demo" will load, once the page is idle: exactly the files of one load
 // of the demo, each once and not again on the next visit; the demo then takes them from the browser's cache: the models and the
 // people's first parts for its first full picture, the top parts of their textures once that stands. Not on a touch screen and not
-// when the browser asks to save data.
+// when the browser asks to save data. And where an app opens, the homepage, which is in the same file, is never seen before it.
 import { strict as assert } from "node:assert";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -61,11 +61,19 @@ try {
   const wire = demo.reduce((n, e) => n + (e.path.includes("/library/") && list.includes(e.path) ? e.wire : 0), 0);
   assert.equal(wire, 0, "library files that the demo fetched again, bytes");
 
+  // while an app's script is still on its way: not the homepage, but a word, and that only after a moment
+  for (const [path, home] of [["/", true], ["/components/", false], ["/workspaces/", false], ["/workspaces/any", false], ["/projects/", false]] as const) {
+    const page = await browser.page("about:blank"); await page.call("Network.enable"); await page.call("Network.setBlockedURLs", { urls: [site + "/room-entry.js*"] });
+    await page.call("Page.navigate", { url: site + path }); await page.waitFor("document.readyState === 'complete' && location.pathname === " + JSON.stringify(path), path);
+    assert.equal(await page.evaluate("document.body.innerText.trim() !== ''"), home, path + (home ? ": no homepage" : ": the homepage is seen before the app"));
+    await page.waitFor("document.getAnimations({ subtree: true }).every((a) => a.playState === 'finished')", "the word's moment", 5000); assert.equal(await page.evaluate("(() => { const s = getComputedStyle(document.body, '::before'); return s.content !== 'none' && s.visibility === 'visible'; })()"), !home, path + ": the word that something is opening"); await page.close();
+  }
+
   // the next visit fetches nothing ahead
   const again = await open(site + "/"); await Bun.sleep(5500);
   assert.deepEqual((await loaded(again)).filter(e => e.path.includes("/library/")), [], "a second visit fetched the demo again");
   assert.deepEqual([...page.errors, ...again.errors].filter(e => !/favicon|ERR_|net::/i.test(e)).slice(0, 3), [], "the pages logged errors or warnings");
-  console.log(`homepage: 2 of 7 pictures at first (${Math.round(pictures.reduce((n, e) => n + e.body, 0) / 1000)} KB), the clothes credited; ${list.length} files of the demo fetched ahead (${(ahead.reduce((n, e) => n + e.wire, 0) / 1e6).toFixed(1)} MB), exactly those it loads, none of them a second time; nothing on a touch screen, with data saving or on the next visit`);
+  console.log(`homepage: 2 of 7 pictures at first (${Math.round(pictures.reduce((n, e) => n + e.body, 0) / 1000)} KB), the clothes credited; ${list.length} files of the demo fetched ahead (${(ahead.reduce((n, e) => n + e.wire, 0) / 1e6).toFixed(1)} MB), exactly those it loads, none of them a second time; nothing of it seen before an app; nothing on a touch screen, with data saving or on the next visit`);
 } finally {
   await browser.close(); service.close(); rmSync(temp, { recursive: true, force: true });
 }
