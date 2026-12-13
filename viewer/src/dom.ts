@@ -17,7 +17,9 @@ export function refill(into: HTMLElement, ...nodes: Node[]): void {
   into.replaceChildren(...nodes); if (kept === undefined) return;
   const all = [...into.querySelectorAll<HTMLElement>("a, button, input, summary, [tabindex]")].filter((e) => !(e as HTMLButtonElement).disabled); (all.find((e) => key(e) === kept) ?? all[0])?.focus({ preventScroll: true });
 }
-/** A link to an address of this site. */
-export function link(label: string, href: string, cls?: string): HTMLAnchorElement {
-  const a = h('a', cls, label); a.href = href; return a;
+/** A link to an address of this site; one that follows from what is shown is given as a function, and `relink` asks it again. */
+const asked = new WeakMap<HTMLAnchorElement, () => string>();
+export function link(label: string, href: string | (() => string), cls?: string): HTMLAnchorElement {
+  const a = h('a', cls, label); if (typeof href === "string") a.href = href; else { asked.set(a, href); a.href = href(); } return a;
 }
+export function relink(all: Element): void { for (const a of all.querySelectorAll("a")) { const href = asked.get(a); if (href) a.href = href(); } }

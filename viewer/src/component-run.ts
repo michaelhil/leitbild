@@ -1,7 +1,8 @@
 // A simulation of a component, as the component page runs it: what a person sets, what happened, what they read over time, and the clock.
 // What is simulated, and how, is the simulation's own (simulations/); component-app.ts owns the page. Nothing here knows a component by name.
 import type { ComponentCard, Fact } from "../../shared/component-card.ts";
-import type { Note, Read, Reading, Run, Simulation } from "../../shared/simulation.ts";
+import type { Note, Read, Reading, Run, Settings, Simulation } from "../../shared/simulation.ts";
+import type { At } from "./component-address.ts";
 import { KNOWN, number, sign } from "./component-facts.ts";
 import { button, h, refill } from "./dom.ts";
 
@@ -15,7 +16,7 @@ const WIDE = 300, HIGH = 36, EVERY = 60;
 export interface Running { head: Node[]; body: Node[]; note: string; bar: Node[]; aside?: HTMLElement; stop(): void }
 /** What the page does for it: shows a fact, lights places of the model (a part, or "part:material"), marks those past a limit, turns
  *  parts by an angle. */
-export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; turn(parts: readonly string[], angle: number): void }
+export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; turn(parts: readonly string[], angle: number): void; /** says in the address how it began and what is set */ note(change: At): void }
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, has: Record<string, string | number>) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(has)) e.setAttribute(k, String(v)); return e; };
 const place = (r: Reading) => r.part && (r.made ? `${r.part}:${r.made}` : r.part);
@@ -33,19 +34,28 @@ export const scaleTop = (r: Pick<Reading, "from" | "to" | "end">, highest: numbe
 interface Sample { t: number; is: Read }
 interface Plot { reading: Reading; marks: { at: number; label: string; line: SVGLineElement }[]; value: HTMLElement; line: SVGPathElement; band: SVGPathElement; when: SVGPathElement; cross: SVGLineElement }
 
-export function startRun(card: ComponentCard, sim: Simulation, page: Page): Running {
+/** `shown`: what the address says: where it `start`s and what is `set.<setting>` otherwise than usual then. Such a run waits at 0:00, so that
+ *  nobody misses what follows. */
+export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: Page): Running {
   const values = card.simulation!.values, turning = sim.turns?.parts ?? [];
-  let run: Run = sim.begin(values, sim.starts[0]!.id), playing = true, faster = FASTER[0]!, samples: Sample[] = [{ t: 0, is: run.read() }], changes: number[] = [], look: number | undefined, angle = 0, frame = 0, last = performance.now(), drawn = 0;
+  let run!: Run, start = "", usual: Settings = {}, playing = true, faster = FASTER[0]!, samples: Sample[] = [], changes: number[] = [], look: number | undefined, angle = 0, frame = 0, last = performance.now(), drawn = 0;
+  const noted = () => page.note({ ...Object.fromEntries(Object.keys(shown).filter((k) => k.startsWith("set.")).map((k) => [k, undefined])), start: start === sim.starts[0]!.id ? undefined : start, ...Object.fromEntries(sim.settings.map((s) => ["set." + s.id, run.settings[s.id] === usual[s.id] ? undefined : run.settings[s.id]])) });
+  function begin(from: string, at: At = {}) {
+    run = sim.begin(values, from); start = from; usual = run.settings;
+    const other = sim.settings.flatMap((s) => { const o = s.options.find((x) => x.id === at["set." + s.id]); return o && o.id !== usual[s.id] && !run.cannot(s.id, o.id) ? [[s.id, o.id]] : []; });
+    if (other.length) run.set(Object.fromEntries(other)); playing = !other.length; samples = [{ t: 0, is: run.read() }]; changes = []; look = undefined; noted();
+  }
+  begin((sim.starts.find((s) => s.id === shown.start) ?? sim.starts[0]!).id, shown);
 
   // ---- what a person sets
   const settings = h("div", "cp-set");
   const drawSettings = () => refill(settings, ...sim.settings.map((s) => {
     const why = s.options.map((o) => run.cannot(s.id, o.id)).find((x) => x);
     return h("div", null, h("span", null, s.label, why ? h("small", null, why) : null), h("span", "cp-ways", ...s.options.map((o) => {
-      const b = button(o.label, () => { if (run.settings[s.id] === o.id || run.cannot(s.id, o.id)) return; run.set({ [s.id]: o.id }); changes.push(run.time); sample(); drawSettings(); draw(); });
+      const b = button(o.label, () => { if (run.settings[s.id] === o.id || run.cannot(s.id, o.id)) return; run.set({ [s.id]: o.id }); changes.push(run.time); noted(); sample(); drawSettings(); draw(); });
       b.setAttribute("aria-pressed", String(run.settings[s.id] === o.id)); b.setAttribute("aria-label", `${s.label}: ${o.label}`); if (run.cannot(s.id, o.id)) b.setAttribute("aria-disabled", "true"); return b;
     })));
-  }), h("div", "cp-again", h("span", null, "Start again"), h("span", "cp-starts", ...sim.starts.map((s) => button(s.label, () => { run = sim.begin(values, s.id); samples = [{ t: 0, is: run.read() }]; changes = []; look = undefined; playing = true; drawBar(); drawSettings(); draw(); })))));
+  }), h("div", "cp-again", h("span", null, "Start again"), h("span", "cp-starts", ...sim.starts.map((s) => button(s.label, () => { begin(s.id); drawBar(); drawSettings(); draw(); })))));
 
   // ---- what happened, the latest on top: it stays, so that nobody has to catch it
   const notes = h("ol", "cp-notes"); notes.setAttribute("role", "log"); notes.setAttribute("aria-label", "What happened"); notes.tabIndex = 0;
@@ -97,7 +107,7 @@ export function startRun(card: ComponentCard, sim: Simulation, page: Page): Runn
   // ---- the clock
   const time = h("span", "cp-count"), play = button("", () => { playing = !playing; drawBar(); }, "cp-tool cp-main"), paces = h("span", "cp-ways"); paces.title = "How many times faster than life"; time.title = "Time since the start";
   const drawBar = () => {
-    play.textContent = playing ? "Pause" : "Go on";
+    play.textContent = playing ? "Pause" : run.time ? "Go on" : "Start";
     refill(paces, ...FASTER.map((f) => { const b = button(f + "×", () => { faster = f; drawBar(); draw(); }, "cp-tool"); b.setAttribute("aria-pressed", String(f === faster)); b.setAttribute("aria-label", f === 1 ? "As fast as life" : `${f} times faster than life`); return b; }));
   };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, spins = turning.length > 0 && !calm;

@@ -1,25 +1,25 @@
-// The component page, /components/#<component>/<part>: every component of the library, on its own. One panel and one picture.
+// The component page, /components/#<component>/<part>?…: every component of the library, on its own. One panel and one picture.
 // The panel lists the components, or tells about one of them or one of its parts: facts with how each is known, parts, connections.
 // All of it comes from the component's card (generator/component-cards.ts); nothing here knows a component by name.
+// One address, one picture: the address says all that is shown (component-address.ts), and what it leaves out is as the component first
+// opens. A link goes to another address. What is set on the page is said in it: by `set`, which tells the panel again, or by `say`.
 import { comesOut, type CardList, type CardPart, type ComponentCard, type Fact } from "../../shared/component-card.ts";
 import type { Simulation } from "../../shared/simulation.ts";
 import type { ManifestWork } from "../../shared/manifest.ts";
-import { BODIES } from "../../shared/reach.ts";
 import type { JointValue } from "../../shared/pose.ts";
 import type { RoomJoint, RoomRelease } from "../../shared/room.ts";
-import { PLAIN, type Axis, type ComponentView, type Look, type Out, type Side } from "./component-view.ts";
+import { hrefOf, readAt, type At } from "./component-address.ts";
+import { PLAIN, sideAt, type Axis, type ComponentView, type Look, type Out, type Side } from "./component-view.ts";
 import { startRun, type Running } from "./component-run.ts";
-import { brief, startReach, type Scene } from "./component-reach.ts";
+import { brief, startReach, type Reaching, type Scene } from "./component-reach.ts";
 import { SIMULATIONS } from "../../simulations/index.ts";
-import { covered, jobAddress, jobPanel, lookAt, MOVE_MS, stepsOf, summary, workAt, type Work } from "./component-job.ts";
+import { covered, jobPanel, lookAt, MOVE_MS, stepsOf, summary, workAt, type Work } from "./component-job.ts";
 import { isCurve, KNOWN, quantity, sorted, spread } from "./component-facts.ts";
-import { button, h, refill } from "./dom.ts";
-import { brand, icon } from "./room-controls.ts";
+import { button, h, link, refill, relink } from "./dom.ts";
+import { brand, icon, iconAction, linkButton, wirePanel } from "./room-controls.ts";
 import { API } from "./room-paths.ts";
 
 const read = async <T>(url: string): Promise<T> => { const r = await fetch(url, { cache: "no-cache" }); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json() as Promise<T>; };
-const address = (id: string, part?: string) => "#" + [id, ...(part ? part.split("/") : [])].map(encodeURIComponent).join("/");
-const TABS = ["Facts", "Parts", "Connections", "Jobs", "Run"] as const;
 /** Milliseconds one step of taking a model apart is shown in, and the longest putting it together again takes. */
 const STEP_MS = 340, BACK_MS = 1400;
 /** A model higher than this (metres) shows a person beside it from the start. */
@@ -28,113 +28,192 @@ const TALL = 2.5, MAIN = 8;
  *  user looks), a seat to +x; a component of no such kind from +x. */
 const sideOf = (r: RoomRelease): Side => r.layer || r.kind === "display" || r.kind === "desk" ? [-.86, .3, 1] : [.86, .3, 1];
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** A cut in the address: which side is taken away and how far along the model, "y,0.42" or "-x"; without a number, through the middle. */
+const CUT = /^(-?)([xyz])(?:,(0(?:\.\d+)?|1))?$/, cutText = (c: NonNullable<Look["cut"]>, at = true) => (c.away < 0 ? "-" : "") + c.axis + (at ? "," + Number(c.at.toFixed(3)) : "");
+/** What a name in the address stands for, where that is another word. */
+const GONE: Record<string, string> = { tab: "view", reach: "piece of work", apart: "part", hidden: "part" };
+const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 
 export async function startComponentApp() {
   document.title = "Components · Synergon"; document.body.className = "room-app"; document.body.replaceChildren();
-  const panel = h("aside", "cp-panel"), stage = h("main", "cp-stage"), canvas = h("div", "cp-canvas"), tip = h("div", "cp-tip"), tools = h("div", "cp-tools"), note = h("div", "cp-note");
-  tip.hidden = true; note.setAttribute("role", "status");
-  stage.append(canvas, note, tools, tip);
-  document.body.append(h("div", "cp-shell", panel, stage));
+  const panel = h("aside", "cp-panel"), stage = h("main", "cp-stage"), canvas = h("div", "cp-canvas"), tip = h("div", "cp-tip"), tools = h("div", "cp-tools"), note = h("div", "cp-note"), inside = h("div", "cp-inside");
+  tip.hidden = true; note.setAttribute("role", "status"); panel.id = "component-panel"; panel.setAttribute("aria-label", "About the component");
+  stage.append(canvas, note, tools, tip); panel.append(h("div", "cp-brand", brand()), inside);
+  const hide = iconAction("Collapse panel", () => {}, "back"), open = iconAction("Open panel", () => {}, "next"), grip = h("div", "rm-grip"), shell = h("div", "cp-shell", panel, grip, hide, stage, open);
+  hide.classList.add("rm-edge-tab", "rm-hide"); open.classList.add("rm-edge-tab", "rm-reopen"); document.body.append(shell);
+  wirePanel(shell, panel, grip, open, hide, { key: "synergon.componentPanelWidth", min: 320, max: 640, start: 400, leave: 360, narrow: "(max-width: 760px)", over: false });
 
   const [list, { releases }] = await Promise.all([read<CardList>("/components/index.json"), read<{ releases: RoomRelease[] }>(API + "/catalog")]);
-  let card: ComponentCard | undefined, part: CardPart | undefined, tab: typeof TABS[number] = "Facts", look: Look = PLAIN, view: ComponentView | undefined, turn = 0, find = "", person = false, moreOpen = false, before: Side | undefined;
-  /** How many steps the model is taken apart, with the part of the next that is done; the job that is open, and what its briefing has uncovered. */
-  let apart: number | undefined, work: Work | undefined, seen = new Set<string>(), run: Running | undefined, beside = false, reach: string | undefined;
-  const kept = { who: BODIES[0]!.id }; let reachSide: HTMLElement | undefined, from: { label: string; href: string } | undefined;
+  /** What the address says, and what follows from it, which only `go` sets. `gone`: what it named that is not there (any more). */
+  let at: At = readAt(location.hash), card: ComponentCard | undefined, part: CardPart | undefined, work: Work | undefined, through: ManifestWork | undefined, run: Running | undefined, reaching: Reaching | undefined, gone = "";
+  /** What is drawn at this moment: while something moves, or is being slid, ahead of the address. `apart`: how many steps it is taken apart.
+   *  `framed`: what the camera was last turned to, empty before the first time. */
+  let look: Look = PLAIN, apart = 0, framed = "", beside: boolean | undefined, stood: Scene | undefined, view: ComponentView | undefined, ready: Promise<boolean> | undefined;
+  let turn = 0, find = "", moreOpen = false, seen = new Set<string>(), words: string[] = [], later = 0;
+  const to = (change: At) => hrefOf({ ...at, ...change });
+  /** At rest only: a browser stops listening to a page that changes its address too often. */
+  const write = () => { clearTimeout(later); later = 0; if (hrefOf(at) !== (location.hash || "#")) try { history.replaceState(null, "", hrefOf(at)); } catch { later = window.setTimeout(write, 1000); } };
+  const put = (change: At) => { at = { ...at, ...change }; relink(inside); clearTimeout(later); later = window.setTimeout(write, 250); };
+  const say = (change: At) => { put(change); entitle(); picture(false); }, set = (change: At) => { put(change); void go(); };
+  const copy = linkButton(() => { write(); return location.href; });
+  (window as unknown as { __components: unknown }).__components = { get view() { return view; }, look: () => look, at: () => at };
   const cards = new Map<string, Promise<ComponentCard>>();
   const cardOf = (id: string) => { let c = cards.get(id); if (!c) cards.set(id, c = read<ComponentCard>(`/components/${encodeURIComponent(id)}.json`)); return c; };
-  const release = () => releases.find((r) => r.id === card?.release);
+  const release = () => releases.find((r) => r.id === card?.release), people = releases.find((r) => r.peopleUrl && !r.retained);
   const partAt = (id?: string) => card?.parts.find((p) => p.id === id);
   const above = (p: CardPart): CardPart[] => { const q = partAt(p.parent); return q ? [...above(q), q] : []; };
+  const hidden = () => (at.hidden ?? "").split(",").filter((id) => partAt(id)?.node), without = (id?: string) => hidden().filter((x) => x !== id && !id?.startsWith(x + "/")).join(",");
+  /** Choosing a part: the rest fades, the cut goes through it, it is not hidden any more, and it is seen from the side the model is seen from. */
+  const onto = (p?: CardPart): At => ({ part: p?.id, tab: at.tab === "parts" ? at.tab : undefined, fact: undefined, rest: undefined, cut: at.cut?.split(",")[0], hidden: without(p?.id), view: facing() });
+
+  // ---- where it is seen from: `view` in the address is the side, or exactly where somebody's hand has put the camera
+  const facing = () => at.view?.split(",").slice(0, 2).join(","), hand = () => view!.eye().map((n, i) => Number(n.toFixed(i < 2 ? 1 : 4))).join(",");
+  /** As the address can say it: who opens it sees exactly this. */
+  const here = (glide = false) => { const eye = hand(); view!.from(eye.split(",").map(Number), glide); return eye; };
+  /** The camera has been moved already: the address says where to. */
+  const seenFrom = (view?: string) => { put({ view }); framed = frame(); };
+  /** The address for a camera that stays where it is while something else is chosen. */
+  const held = () => !view?.placed || at.view?.split(",").length === 6 || !(at.cut || at.apart || (part && at.rest !== "shown")) ? at.view : here();
 
   // ---- the picture
   async function viewer() {
     if (view) return view;
     const { ComponentView } = await import("./component-view.ts");
     view ??= new ComponentView(canvas, {
-      pick(node) { if (work || run || reach) return; const p = card?.parts.find((q) => q.node === node); if (p !== part) choose(p, "picture"); },
+      // one picked in the picture is in view already: what is round it stays as it is
+      pick(node) { if (work || run || through || stage.dataset.state !== "ready") return; const p = card?.parts.find((q) => q.node === node); if (p !== part) set({ ...onto(p), tab: undefined, cut: at.cut, rest: !p ? undefined : part && at.rest !== "hidden" ? at.rest : "shown", view: held() }); },
+      turned() { if (framed) seenFrom(here()); },
       hover(node, x, y) {
         const p = node && card?.parts.find((q) => q.node === node); tip.hidden = !p; if (!p) return;
         const r = stage.getBoundingClientRect(); tip.textContent = p.label; tip.style.transform = `translate(${Math.min(x - r.left + 14, r.width - tip.offsetWidth - 8)}px, ${Math.max(8, y - r.top - 34)}px)`;
       },
     });
-    (window as unknown as { __components: unknown }).__components = { view, look: () => look };
     return view;
   }
-  const set = (change: Partial<Look>) => { look = { ...look, ...change }; view?.set(look); drawTools(); };
-
-  async function stand(on: boolean) {
-    person = on; drawTools();
-    try { await view?.person(on, releases.find((r) => r.peopleUrl && !r.retained)); } catch { person = false; drawTools(); }
-    if (!part && !work?.at) view?.fit();
+  const show = (l: Look) => { look = l; view?.set(look); }, draw = (change: Partial<Look>) => show({ ...look, ...change });
+  /** The model of a card, loaded once however much is chosen meanwhile. */
+  async function load(c: ComponentCard): Promise<boolean> {
+    const r = release(); canvas.hidden = !r; tools.replaceChildren(); note.replaceChildren(r ? h("p", null, "Loading the model.") : h("div", "cp-nomodel", h("strong", null, c.label), h("p", null, "No 3-D model of its own yet."))); if (!r) { view?.hide(); delete stage.dataset.state; return false; }
+    stage.dataset.state = "loading";
+    try {
+      const v = await viewer(); v.partOf = (node) => { let o = v.placed?.objects.get(node) ?? null; while (o && !card!.parts.some((p) => p.node === o!.userData.id)) o = o.parent; return o?.userData.id as string | undefined; };
+      if (!await v.show(r, () => card === c, c.root, sideOf(r), c.ways)) return false;
+      note.replaceChildren(); return true;
+    } catch (e) { if (card === c) { note.replaceChildren(h("p", null, "The model did not load. " + (e instanceof Error ? e.message : ""))); stage.dataset.state = "failed"; } return false; }
   }
-
-  /** A cut is looked at square on; closed again, the model is seen from where it was before. */
-  const cutOpen = (cut: Look["cut"]) => { if (!look.cut) before = view!.side(); view!.halt(); apart = undefined; set({ cut, out: undefined, lit: undefined }); if (cut) view!.face(cut, part?.node); else view!.fit(part?.node, before); };
+  const person = (on: boolean) => { if (on === beside) return; beside = on; void view!.person(on, people).catch(() => {}); };
+  const cutOf = (): Look["cut"] => { const m = CUT.exec(at.cut ?? ""); if (!m) return undefined; const c = view!.cutAt(m[2] as Axis, part?.node); return { axis: c.axis, away: m[1] ? -1 : 1, at: m[3] ? Number(m[3]) : c.at }; };
+  const joints = () => card?.root ? [] : release()?.joints.filter((j) => !j.locked && typeof j.neutral === "number") ?? [];
+  const poseOf = () => Object.fromEntries(joints().flatMap((j) => at["set." + j.id] ? [[j.id, Number(at["set." + j.id]) as JointValue]] : []));
   /** Taken apart step by step, as far as the chosen part comes out, or all of it; and together again. */
   const steps = () => card?.ways?.length ?? 0;
-  const stepName = (at: number) => { const n = Math.ceil(at), w = card!.ways![n - 1]; return w ? `${n} of ${steps()}: ${card!.parts.find((p) => p.node === w.node)?.label ?? ""}` : "Together"; };
-  const outAt = (at: number): Out => Object.fromEntries(card!.ways!.map((w, i) => [w.node, Math.min(1, Math.max(0, at - i))]));
-  const apartTo = (at: number) => {
-    apart = at; look = { ...look, out: outAt(at), lit: at > 0 ? [card!.ways![Math.ceil(at) - 1]!.node] : undefined }; view?.set(look);
-    const s = tools.querySelector<HTMLInputElement>(".cp-steps"), o = tools.querySelector("output"); if (s && document.activeElement !== s) s.value = String(at); if (o) o.textContent = stepName(at);
+  const stepName = (n: number) => { const w = card!.ways![Math.ceil(n) - 1]; return w ? `${Math.ceil(n)} of ${steps()}: ${card!.parts.find((p) => p.node === w.node)?.label ?? ""}` : "Together"; };
+  const outAt = (n: number): Out => Object.fromEntries((card!.ways ?? []).map((w, i) => [w.node, clamp(n - i, 0, 1)]));
+  /** In the address: the last part that is out, or all; so that it means the same when the model has got more parts. */
+  const farOf = () => { const p = partAt(at.apart); return at.apart === "all" ? steps() : p && comesOut(card!, p)?.last || 0; }, farText = (n: number) => !n ? undefined : n === steps() ? "all" : card!.parts.find((p) => p.node === card!.ways![n - 1]!.node)?.id;
+  const spreadAt = (n: number): Partial<Look> => ({ out: n ? outAt(n) : undefined, lit: n ? [card!.ways![Math.ceil(n) - 1]!.node] : undefined });
+  const apartTo = (n: number) => {
+    apart = n; draw(spreadAt(n));
+    const s = tools.querySelector<HTMLInputElement>(".cp-steps"), o = tools.querySelector("output"); if (s && document.activeElement !== s) s.value = String(n); if (o) o.textContent = stepName(n);
   };
-  function takeApart(on: boolean) {
-    const from = apart ?? 0, to = !on ? 0 : part && comesOut(card!, part)?.last || steps(); if (look.cut) look = { ...look, cut: undefined };
-    if (on) { apart = from; drawTools(); } view!.set(look); view!.fit(undefined, undefined, false, [outAt(to)]);
-    view!.play(to > from ? (to - from) * STEP_MS : Math.min(BACK_MS, (from - to) * STEP_MS), (t) => { apartTo(t === 1 ? to : from + (to - from) * t); if (t === 1 && !on) { apart = undefined; set({ out: undefined, lit: undefined }); } });
-  }
   /** The step of the job that is open: its parts move once, then the picture stands still, and what went back on is seen closer.
    *  `moves` false: as it is when done. */
   function playStep(moves = true) {
-    const w = work!, { about, outs, moving, settled } = lookAt(card!, w, 1);
-    const asked = covered(w, seen), cut = w.job.steps[w.at - 1]?.cut, side = look.cut || look.covers?.length || !about.length ? sideOf(release()!) : undefined, t0 = (moves && moving) || asked ? 0 : 1;
-    const show = (t: number) => { look = lookAt(card!, w, t).look; if (cut) look.cut = view!.cutAt(undefined, about[0]); view!.set(look); if (t === 1 && settled) view!.fit(settled.nodes, settled.from ?? (t0 ? side : undefined), false, [settled.out]); };
-    if (!view?.placed) return; view.halt(); show(t0); if (cut) view.face(look.cut!, about[0]); else if (!(t0 === 1 && settled)) view.fit(about, side, false, outs);
-    if (t0 === 0 && !asked) view.play(moving * MOVE_MS, show);
+    const w = work!, v = view!, { about, outs, moving, settled } = lookAt(card!, w, 1), side = sideOf(release()!);
+    const asked = covered(w, seen), cut = w.job.steps[w.at - 1]?.cut, t0 = (moves && moving) || asked ? 0 : 1;
+    const stand = (t: number) => { const l = lookAt(card!, w, t).look; show(cut ? { ...l, cut: v.cutAt(undefined, about[0], side) } : l); if (t === 1 && settled && !at.view) v.fit(settled.nodes, settled.from ?? side, [settled.out]); };
+    v.halt(); stand(t0); if (cut) v.face(look.cut!, about[0], side); else if (!(t0 === 1 && settled)) v.fit(about, side, outs);
+    if (t0 === 0 && !asked) v.play(moving * MOVE_MS, stand);
   }
-  const walk = (by: number) => { const all = stepsOf(work!), i = all.indexOf(work!.at) + by; return i >= 0 && i < all.length ? jobAddress(card!, work!.job, work!.briefing, all[i]!) : undefined; };
+  const replay = () => { seenFrom(); playStep(); };
+  const walk = (by: number) => { const all = stepsOf(work!), i = all.indexOf(work!.at) + by; return i >= 0 && i < all.length ? next({ step: work!.job.steps[all[i]! - 1]?.id }) : undefined; };
+  /** Another step, or another way of telling it: seen as the page frames it. */
+  const next = (change: At) => to({ fact: undefined, view: undefined, ...change });
   function drawTools() {
-    if (!card || !release()) { tools.replaceChildren(); return; }
-    const cut = look.cut, press = (label: string, on: boolean, run: () => void, title?: string) => { const b = button(label, run, "cp-tool"); b.setAttribute("aria-pressed", String(on)); if (title) b.title = title; return b; };
-    if (reach) { tools.replaceChildren(); view?.above(0); return; }
-    if (run) { const row = h("div", "cp-bar", ...run.bar); tools.replaceChildren(row); view?.above(stage.getBoundingClientRect().bottom - row.getBoundingClientRect().top); return; }
+    const v = view!, lift = () => v.above(stage.getBoundingClientRect().bottom - tools.firstElementChild!.getBoundingClientRect().top);
+    if (through) { tools.replaceChildren(); v.above(0); return; }
+    if (run) { refill(tools, h("div", "cp-bar", ...run.bar)); lift(); return; }
+    const press = (label: string, on: boolean, run: () => void, title?: string) => { const b = button(label, run, "cp-tool"); b.setAttribute("aria-pressed", String(on)); if (title) b.title = title; return b; };
+    // a part chosen among all the rest is framed with it; nearer than that is somebody's own view
+    const closer = () => { v.fit(part!.node); seenFrom(here(true)); }, fit = button("", () => part?.node && at.rest === "shown" ? closer() : say({ view: work ? undefined : facing() }), "cp-tool cp-square"); fit.append(icon("fit")); fit.title = work ? "Show what the step is about" : part ? "Show the part closer" : "Show all of it"; fit.setAttribute("aria-label", fit.title);
     if (work) {
-      const all = stepsOf(work), go = (label: string, by: number, main = false) => { const b = press(label, false, () => { const to = walk(by); if (to) location.hash = to; }); b.removeAttribute("aria-pressed"); if (!walk(by)) b.setAttribute("aria-disabled", "true"); if (main) b.classList.add("cp-main"); return b; };
-      const again = press("Again", false, () => playStep(), "Show the movement of this step again"); again.removeAttribute("aria-pressed"); again.disabled = !lookAt(card, work, 1).moving || covered(work, seen);
-      const fit = button("", () => { const { about, outs, settled } = lookAt(card!, work!, 1), end = settled && !covered(work!, seen); view?.fit(end ? settled.nodes : about, undefined, false, end ? [settled.out] : outs); }, "cp-tool cp-square"); fit.append(icon("fit")); fit.title = "Show what the step is about"; fit.setAttribute("aria-label", fit.title);
-      const row = h("div", "cp-bar", go("Back", -1), h("output", "cp-count", `${all.indexOf(work.at)} of ${all.length - 1}`), go("Next", 1, true), again, fit);
-      refill(tools, row); view?.above(stage.getBoundingClientRect().bottom - row.getBoundingClientRect().top); return;
+      const all = stepsOf(work), go = (label: string, by: number, main = false) => { const b = press(label, false, () => { const there = walk(by); if (there) location.hash = there; }); b.removeAttribute("aria-pressed"); if (!walk(by)) b.setAttribute("aria-disabled", "true"); if (main) b.classList.add("cp-main"); return b; };
+      const again = press("Again", false, replay, "Show the movement of this step again"); again.removeAttribute("aria-pressed"); again.disabled = !lookAt(card!, work, 1).moving || covered(work, seen);
+      refill(tools, h("div", "cp-bar", go("Back", -1), h("output", "cp-count", `${all.indexOf(work.at)} of ${all.length - 1}`), go("Next", 1, true), again, fit)); lift(); return;
     }
-    const row = h("div", "cp-bar", press("Cut open", !!cut, () => cutOpen(cut ? undefined : view!.cutAt(undefined, part?.node))));
+    const cut = look.cut, cutAs = (axis?: Axis) => set({ cut: cutText(v.cutAt(axis, part?.node), false), apart: undefined, view: undefined });
+    const row = h("div", "cp-bar", press("Cut open", !!cut, () => cut ? set({ cut: undefined, view: undefined }) : cutAs()));
     if (cut) {
       const slide = h("input"); slide.type = "range"; slide.min = "0"; slide.max = "1"; slide.step = ".002"; slide.value = String(cut.away > 0 ? 1 - cut.at : cut.at); slide.setAttribute("aria-label", "Where it is cut");
-      slide.oninput = () => { look = { ...look, cut: { ...look.cut!, at: cut.away > 0 ? 1 - Number(slide.value) : Number(slide.value) } }; view?.set(look); };
-      const way = (label: string, axis: Axis) => press(label, cut.axis === axis, () => cutOpen(view!.cutAt(axis, part?.node)), `Cut across: ${label.toLowerCase()}`);
+      slide.oninput = () => draw({ cut: { ...look.cut!, at: cut.away > 0 ? 1 - Number(slide.value) : Number(slide.value) } }); slide.onchange = () => say({ cut: cutText(look.cut!) });
+      const way = (label: string, axis: Axis) => press(label, cut.axis === axis, () => cutAs(axis), `Cut across: ${label.toLowerCase()}`);
       row.append(slide, h("span", "cp-ways", way("Front", "x"), way("Side", "y"), way("Top", "z")));
     }
     if (steps()) {
-      row.append(press("Take apart", apart !== undefined, () => takeApart(apart === undefined), "One part after the other, in the order they come off"));
-      if (apart !== undefined) {
+      row.append(press("Take apart", !!farOf(), () => set(farOf() ? { apart: undefined, view: facing() } : { cut: undefined, apart: farText(part && comesOut(card!, part)?.last || steps()), view: facing() }), "One part after the other, in the order they come off"));
+      if (farOf()) {
         const slide = h("input", "cp-steps"), out = h("output", "cp-step", stepName(apart)); slide.type = "range"; slide.min = "0"; slide.max = String(steps()); slide.step = ".02"; slide.value = String(apart); slide.setAttribute("aria-label", "How far it is taken apart");
-        slide.oninput = () => { view?.halt(); apartTo(Number(slide.value)); slide.setAttribute("aria-valuetext", out.textContent!); };
+        slide.oninput = () => { v.halt(); apartTo(Number(slide.value)); slide.setAttribute("aria-valuetext", out.textContent!); };
+        // at rest between two steps it goes on to the nearer one
+        slide.onchange = () => { const n = Math.round(Number(slide.value)); apartTo(n); slide.value = String(n); if (n) say({ apart: farText(n) }); else set({ apart: undefined }); };
         row.append(slide, out);
       }
     }
-    const fit = button("", () => view?.fit(part?.node), "cp-tool cp-square"); fit.append(icon("fit")); fit.title = part ? "Show the part closer" : "Show all of it"; fit.setAttribute("aria-label", fit.title);
-    if (releases.some((r) => r.peopleUrl && !r.retained)) row.append(press("Person", person, () => void stand(!person), "Somebody of average height beside it, for its size"));
-    row.append(fit);
-    if (look.hidden.length) row.append(press(`Show ${look.hidden.length} hidden`, false, () => set({ hidden: [] })));
-    tools.replaceChildren(row); view?.above(stage.getBoundingClientRect().bottom - row.getBoundingClientRect().top);
+    if (people) row.append(press("Person", stands(), () => set({ person: stands() ? "no" : "yes" }), "Somebody of average height beside it, for its size"));
+    row.append(fit); const off = hidden().length;
+    if (off) row.append(press(`Show ${off} hidden`, false, () => set({ hidden: undefined })));
+    refill(tools, row); lift();
+  }
+  const tall = () => (release()?.height ?? 0) > TALL && !card!.root, stands = () => at.person ? at.person === "yes" : tall();
+  /** What the camera is turned to, in words: it moves when they change, and only then. */
+  const frame = () => JSON.stringify([at.view, ...(through ? [through.id, at.below, at.who] : run ? ["run"] : work ? [work.job.id, work.at, work.briefing] : ["", at.rest === "shown" ? "" : part?.id, at.cut, at.apart, stands(), poseOf()])]);
+  /** The picture as the address says. When the component has just been opened it stands there at once, and nothing plays. `redraw`: the tools
+   *  under it too. */
+  function picture(redraw = true) {
+    const v = view, r = release(); if (!v?.placed || !r || !ready) return;
+    const was = framed, cold = !was, moved = was !== (framed = frame()), node = part?.node, eye = at.view?.split(",").map(Number), side = eye ? sideAt(eye[0]!, eye[1]!) : sideOf(r);
+    if (through) {
+      apart = 0; beside = undefined; const w = through, ways = (card!.ways ?? []).map((x) => x.node); if (moved) v.halt();
+      show({ ...PLAIN, hidden: ways.slice(0, Math.max(0, ways.indexOf(w.node))), faint: [w.opening.node] }); if (redraw) { drawTools(); reaching!.draw(); }
+      const a = stood!.opening / w.opening.count * 2 * Math.PI; if (moved) v.fit([w.node, w.opening.node], eye ? side : [Math.cos(a - 1.05), .34, -Math.sin(a - 1.05)]);
+    } else if (run) {
+      if (!moved) return; apart = 0; person(stands()); v.halt(); const cut = turning.length ? v.cutAt(undefined, undefined, side) : undefined; show({ ...PLAIN, cut, whole: turning, lit: look.lit, marks: look.marks }); if (redraw) drawTools(); if (cut) v.face(cut, undefined, side); else v.fit(undefined, side);
+    } else if (work) {
+      apart = 0; person(stands() && !work.at); if (redraw) drawTools(); if (!moved) return;
+      const [, job, n] = JSON.parse(was || "[null,null,0]") as [unknown, string, number]; playStep(!cold && !eye && !(job === work.job.id && n > work.at));
+    } else {
+      const cut = cutOf(), far = cut ? 0 : farOf(), subject = at.rest === "shown" ? undefined : node; if (moved) v.halt(); person(stands());
+      if (cut || cold) apart = far; show({ ...PLAIN, part: node, rest: (at.rest ?? (node ? "faded" : "shown")) as Look["rest"], hidden: hidden().map((id) => partAt(id)!.node!), cut, pose: poseOf(), ...spreadAt(apart) }); if (redraw) drawTools(); if (!moved) return;
+      if (cut && !eye) v.face(cut, node, side); else v.fit(subject, side, far && subject ? [{}, outAt(far)] : [outAt(far)]);
+      if (far !== apart) { const from = apart; v.play(far > from ? (far - from) * STEP_MS : Math.min(BACK_MS, (from - far) * STEP_MS), (t) => apartTo(t === 1 ? far : from + (far - from) * t)); }
+    }
+    if (eye?.length === 6) v.from(eye); if (cold) v.halt();
   }
 
   // ---- the panel
+  /** What every panel is: where it stands, a title, what is told. Told again about the same, it stays where the reader has moved it. */
+  function tell(key: unknown[], title: string, ups: [string, () => At][], head: (Node | undefined)[], body: Node[], o: { cls?: string; tabs?: Node; foot?: string; name?: string } = {}) {
+    const name = [card?.id, ...key].join("|"), same = inside.dataset.shows === name, top = inside.querySelector(".cp-scroll")?.scrollTop ?? 0, crumbs = h("nav", "cp-crumbs", ...ups.map(([label, where]) => link(label, () => hrefOf(where())))), scroll = h("div", "cp-scroll " + (o.cls ?? ""), ...body); crumbs.setAttribute("aria-label", "Where you are");
+    refill(inside, h("header", "cp-head", ups.length ? crumbs : null, h("div", "cp-title", h("h1", null, title), copy), gone ? lost() : null, ...head), ...(o.tabs ? [o.tabs] : []), scroll, ...(o.foot ? [h("p", "cp-foot", o.foot)] : [])); inside.dataset.shows = name;
+    // what is chosen is in sight; a list that is still there moves no further than that takes
+    const chosen = hrefOf({ part: at.part, fact: at.fact }); if (same) scroll.scrollTop = top; if (!same || inside.dataset.chosen !== chosen) scroll.querySelector(".cp-fact[open], .cp-tree [aria-current]")?.scrollIntoView({ block: same ? "nearest" : "center" }); inside.dataset.chosen = chosen;
+    words = [...new Set([o.name ?? title, title, ...(card ? [card.label] : []), "Synergon"])]; entitle(); return { scroll, same };
+  }
+  const lost = () => { const p = h("p", "cp-gone", `The ${gone} in this link is no longer here.`); p.setAttribute("role", "status"); return p; };
+  const facts = () => (at.tab === "connections" ? card : part ?? card)?.facts ?? [], opened = () => (at.fact ?? "").split(",").filter((name) => facts().some((f) => f.name === name));
+  /** The narrowest thing first: a program may take it for the name of the link. */
+  const entitle = () => { const f = facts().find((x) => x.name === opened().at(-1)); document.title = [...(f ? [f.label] : []), ...words].join(" · "); };
+  const ALL: [string, () => At] = ["All components", () => ({})], home = (tab?: string): [string, () => At][] => [ALL, [card!.label, () => ({ id: at.id, tab })]];
   const links = (names: unknown[]) => {
     const found = names.map((n) => card!.parts.find((p) => p.id === n || (p.parent === part?.parent && p.id.split("/").at(-1) === n)));
     return found.every((p) => p) ? h("span", "cp-links", ...found.map((p) => partLink(p!))) : undefined;
   };
-  const partLink = (p: CardPart) => { const a = h("a", "cp-link", p.label); a.href = address(card!.id, p.id); return a; };
-  function factRow(f: Fact): HTMLElement {
+  const partLink = (p: CardPart) => link(p.label, () => to(onto(p)), "cp-link");
+  const factRow = (f: Fact): HTMLElement => {
+    const row = factOf(f); row.dataset.fact = f.name; row.open = opened().includes(f.name); row.ontoggle = () => { const others = opened().filter((x) => x !== f.name); if (row.open === (others.length === opened().length)) say({ fact: [...others, ...(row.open ? [f.name] : [])].join(",") });
+      for (const twin of inside.querySelectorAll<HTMLDetailsElement>(`[data-fact="${CSS.escape(f.name)}"]`)) twin.open = row.open; }; return row;      // a fact of two connections is one fact
+  };
+  function factOf(f: Fact): HTMLDetailsElement {
     const known = f.known ? KNOWN[f.known] ?? { word: f.known, means: "", tone: "weak" as const } : undefined, text = quantity(f), vs = [f.value].flat();
     const numbers = isCurve(f), list = !text && Array.isArray(f.value) && links(f.value);
     const lines = !text && !numbers && !list && vs.length > 1 && vs.some((v) => String(v).includes(" ")) ? h("span", "cp-lines", ...vs.map((v) => h("span", null, String(v)))) : undefined;
@@ -153,11 +232,11 @@ export async function startComponentApp() {
   /** The first facts stated are the main ones; a long list folds the rest away. */
   function factList(facts: readonly Fact[]): Node[] {
     const all = sorted(facts), main = all.length > MAIN + 2 ? all.slice(0, MAIN) : all, more = all.slice(main.length), out: Node[] = main.length ? [h("div", "cp-facts", ...main.map(factRow))] : [];
-    if (more.length) { const fold = h("details", "cp-fold", h("summary", null, `${more.length} more facts`), h("div", "cp-facts", ...more.map(factRow))); fold.open = moreOpen; fold.ontoggle = () => { moreOpen = fold.open; }; out.push(fold); }
+    if (more.length) { const fold = h("details", "cp-fold", h("summary", null, `${more.length} more facts`), h("div", "cp-facts", ...more.map(factRow))); fold.open = moreOpen || more.some((f) => opened().includes(f.name)); fold.ontoggle = () => { moreOpen = fold.open; }; out.push(fold); }
     return out;
   }
-  function adjusters(r: RoomRelease): Node[] {
-    const joints = r.joints.filter((j) => !j.locked && typeof j.neutral === "number"); if (!joints.length) return [];
+  function adjusters(): Node[] {
+    const all = joints(); if (!all.length) return [];
     // a slide that is counted from where it was drawn has no height or length of its own to tell, only how far it has moved
     const show = (j: RoomJoint, v: number) => {
       const turns = j.type === "revolute", n = turns ? v * 180 / Math.PI : v * 100, q = quantity({ value: n, unit: turns ? "deg" : "cm" })!;
@@ -165,86 +244,65 @@ export async function startComponentApp() {
     };
     // "Seat position: height" stands under "Seat position"
     const words = (j: RoomJoint) => { const [section, name] = (j.label ?? j.id).split(": ") as [string, string?]; return name ? { section: section === "Other" ? "" : section, name: upper(name) } : { section: "", name: upper(section) }; };
-    const sections = [...new Set(joints.map((j) => words(j).section))];
-    return [h("h2", "cp-head2", "Adjustments"), ...sections.map((section) => h("div", "cp-adjust", section ? h("h3", null, section) : null, ...joints.filter((j) => words(j).section === section).map((j) => {
-      const at = Number(look.pose[j.id] ?? j.neutral), s = h("input"), out = h("output", null, show(j, at)); s.type = "range"; s.min = String(j.lower); s.max = String(j.upper); s.step = "any"; s.value = String(at);
-      s.oninput = () => { look = { ...look, pose: { ...look.pose, [j.id]: Number(s.value) as JointValue } }; view?.set(look); out.textContent = show(j, Number(s.value)); };
+    const sections = [...new Set(all.map((j) => words(j).section))];
+    return [h("h2", "cp-head2", "Adjustments"), ...sections.map((section) => h("div", "cp-adjust", section ? h("h3", null, section) : null, ...all.filter((j) => words(j).section === section).map((j) => {
+      const now = Number(poseOf()[j.id] ?? j.neutral), s = h("input"), out = h("output", null, show(j, now)); s.type = "range"; s.min = String(j.lower); s.max = String(j.upper); s.step = "any"; s.value = String(now); s.setAttribute("aria-label", j.label ?? j.id);
+      s.oninput = () => { draw({ pose: { ...look.pose, [j.id]: Number(s.value) as JointValue } }); out.textContent = show(j, Number(s.value)); }; s.onchange = () => say({ ["set." + j.id]: Math.abs(Number(s.value) - (j.neutral as number)) < 1e-4 ? undefined : String(Number(Number(s.value).toFixed(4))) });
       return h("label", null, h("span", null, words(j).name), out, s);
     })))];
   }
   function tree(parent?: string): HTMLElement {
     return h("ul", "cp-tree", ...card!.parts.filter((p) => p.parent === parent).map((p) => {
       const row = h("li", null, partLink(p)); if (p === part) row.firstElementChild!.setAttribute("aria-current", "true");
-      if (p.node && look.hidden.includes(p.node)) row.classList.add("cp-off");
+      if (hidden().includes(p.id)) row.classList.add("cp-off");
       if (card!.parts.some((q) => q.parent === p.id)) row.append(tree(p.id)); return row;
     }));
   }
-  function body(): Node[] {
-    const c = card!, r = release();
-    if (tab === "Parts") return [tree()];
-    if (tab === "Jobs") return [h("div", "cp-joblist", ...(c.jobs ?? []).map((j) => { const a = h("a", "cp-item", h("span", null, h("strong", null, j.label), h("small", null, summary(j)))); a.href = jobAddress(c, j); return a; }), ...(c.work ? [h("h2", "cp-head2", "Can people see and reach it?"), ...c.work.map((w) => { const a = h("a", "cp-item", h("span", null, h("strong", null, w.label), h("small", null, brief(w)))); a.href = address(c.id, "reach/" + w.id); return a; })] : []))];
-    if (tab === "Connections") return [h("div", "cp-ports", ...c.ports.map((p) => h("section", null, h("h3", null, p.label), h("p", "cp-fine", { in: "Into the component", out: "Out of the component", both: "Both ways" }[p.dir] ?? p.dir),
+  function body(tab: string): Node[] {
+    const c = card!, item = (href: string, label: string, small: string) => { const a = h("a", "cp-item", h("span", null, h("strong", null, label), h("small", null, small))); a.href = href; return a; };
+    if (tab === "parts") return [tree()];
+    if (tab === "jobs") return [h("div", "cp-joblist", ...(c.jobs ?? []).map((j) => item(hrefOf({ id: c.id, job: j.id }), j.label, summary(j))), ...(c.work ? [h("h2", "cp-head2", "Can people see and reach it?"), ...c.work.map((w) => item(hrefOf({ id: c.id, reach: w.id }), w.label, brief(w)))] : []))];
+    if (tab === "connections") return [h("div", "cp-ports", ...c.ports.map((p) => h("section", null, h("h3", null, p.label), h("p", "cp-fine", { in: "Into the component", out: "Out of the component", both: "Both ways" }[p.dir] ?? p.dir),
       h("div", "cp-facts", ...p.facts.flatMap((n) => c.facts.filter((f) => f.name === n)).map(factRow)))))];
     if (part) { const facts = factList(part.facts); return facts.length ? facts : [h("p", "cp-none", "Nothing is stated about this part yet.")]; }
     const size = c.size && h("p", "cp-size", `As drawn: ${c.size.slice(0, 2).map((v) => v.toFixed(2)).join(" × ")} m, ${c.size[2].toFixed(2)} m high`);
-    return [...(size ? [size] : []), ...(r && !c.root ? adjusters(r) : []), ...factList(c.facts)];
+    return [...(size ? [size] : []), ...adjusters(), ...factList(c.facts)];
   }
+  /** What can be told about what is chosen. */
+  const tabsOf = () => { const c = card!, p = part; return ([["facts", "Facts", true], ["parts", "Parts", c.parts.length], ["connections", "Connections", c.ports.length], ["jobs", "Jobs", !p && (c.jobs?.length || c.work?.length)], ["run", "Run", !p && c.simulation]] as const).filter((t) => t[2]); };
   function drawCard() {
-    const c = card!, has = { Facts: true, Parts: c.parts.length > 0, Connections: c.ports.length > 0, Jobs: !part && !!(c.jobs?.length || c.work?.length), Run: !part && !!c.simulation };
-    const crumbs = h("nav", "cp-crumbs"); crumbs.setAttribute("aria-label", "Where you are");
-    const up = (label: string, href: string) => { const a = h("a", null, label); a.href = href; return a; };
-    crumbs.append(up("All components", "#"), ...(part ? [up(c.label, address(c.id)), ...above(part).map((p) => up(p.label, address(c.id, p.id)))] : []));
-    const head = h("header", "cp-head", crumbs, h("h1", null, part?.label ?? c.label));
-    if (part && part.node && release()) {
-      const node = part.node, rest = (label: string, value: Look["rest"]) => { const b = button(label, () => { set({ rest: value }); view?.fit(value === "shown" ? undefined : node); drawCard(); }); b.setAttribute("aria-pressed", String(look.rest === value)); return b; };
-      const off = look.hidden.includes(node);
-      head.append(h("div", "cp-part", h("span", "cp-ways", rest("With the rest", "shown"), rest("Rest faded", "faded"), rest("Alone", "hidden")),
-        button(off ? "Show it" : "Hide it", () => { set({ hidden: off ? look.hidden.filter((n) => n !== node) : [...look.hidden, node] }); drawCard(); }, "cp-quiet")));
+    const c = card!, p = part, has = tabsOf(), tab = at.tab ?? "facts", head: Node[] = [], fine = (...x: (Node | string)[]) => head.push(h("p", "cp-fine", ...x));
+    if (p?.node && release()) {
+      const now = at.rest ?? "faded", off = hidden().includes(p.id), rest = (label: string, value: Look["rest"]) => { const b = button(label, () => set({ rest: value === "faded" ? undefined : value, view: facing() })); b.setAttribute("aria-pressed", String(now === value)); return b; };
+      const hide = button(off ? "Show it" : "Hide it", () => set(off ? { hidden: without(p.id) } : { hidden: [...hidden(), p.id].join(","), rest: "shown", view: held() }), "cp-quiet"); hide.dataset.key = "hide";
+      head.push(h("div", "cp-part", h("span", "cp-ways", rest("With the rest", "shown"), rest("Rest faded", "faded"), rest("Alone", "hidden")), hide));
     }
-    const type = part ? part.type : undefined, other = type && list.some((x) => x.id === type) ? type : undefined;
-    if (other) head.append(h("p", "cp-fine", "The same component on its own: ", up(list.find((x) => x.id === other)!.label, address(other))));
-    if (!part && c.within?.length) head.append(h("p", "cp-fine", "See it in place: ", ...c.within.flatMap((w, i) => [i ? ", " : "", up(w.label, address(w.id, w.part))])));
-    const about = part ? part.about : c.about; if (about) head.append(h("p", "cp-about", about));
-    if (!part && c.runs) head.append(h("p", "cp-fine", "In a whole plant: ", ...c.runs.map((r) => { const a = h("a", "cp-out", r.label + " ↗"); a.href = r.href; a.target = "_blank"; a.rel = "noopener"; return a; })));
-    const tabs = h("div", "cp-tabs", ...TABS.filter((t) => has[t]).map((t) => { const b = button(t, () => { if (t === "Run") location.hash = address(c.id, "run"); else { tab = t; drawCard(); } }); b.setAttribute("aria-pressed", String(t === tab)); return b; }));
-    const scroll = h("div", "cp-scroll", ...body()), kept = panel.querySelector(".cp-scroll"), same = panel.dataset.shows === [c.id, part?.id, tab].join("|"), top = kept?.scrollTop ?? 0;
-    panel.replaceChildren(h("div", "cp-brand", brand()), head, tabs, scroll); panel.dataset.shows = [c.id, part?.id, tab].join("|"); if (same) scroll.scrollTop = top;
+    const other = p?.type && list.find((x) => x.id === p.type); if (other) fine("The same component on its own: ", link(other.label, hrefOf({ id: other.id })));
+    if (!p && c.within?.length) fine("See it in place: ", ...c.within.flatMap((w, i) => [i ? ", " : "", link(w.label, hrefOf({ id: w.id, part: w.part }))]));
+    const about = p ? p.about : c.about; if (about) head.push(h("p", "cp-about", about));
+    if (!p && c.runs) fine("In a whole plant: ", ...c.runs.map((r) => { const a = link(r.label + " ↗", r.href, "cp-out"); a.target = "_blank"; a.rel = "noopener"; return a; }));
+    tell([tab === "parts" ? "" : p?.id, tab], p?.label ?? c.label, [ALL, ...(p ? [undefined, ...above(p)].map((q): [string, () => At] => [q?.label ?? c.label, () => ({ ...at, ...onto(q) })]) : [])], head, body(tab),
+      { name: tab === "facts" ? undefined : has.find((t) => t[0] === tab)?.[1], tabs: h("nav", "cp-tabs", ...has.map(([id, label]) => { const a = link(label, () => id === "run" ? hrefOf({ id: c.id, tab: id }) : to({ tab: id === "facts" ? undefined : id, fact: undefined })); if (id === tab) a.setAttribute("aria-current", "page"); return a; })) });
   }
   function drawJob() {
-    const c = card!, w = work!, key = [c.id, w.job.id, w.briefing].join("|"), same = panel.dataset.shows === key, top = panel.querySelector(".cp-scroll")?.scrollTop ?? 0;
-    const crumbs = h("nav", "cp-crumbs"); crumbs.setAttribute("aria-label", "Where you are"); for (const [label, href] of [["All components", "#"], [c.label, address(c.id)]]) { const a = h("a", null, label); a.href = href!; crumbs.append(a); }
-    const scroll = h("div", "cp-scroll cp-jobscroll"), [ways, steps] = jobPanel(c, w, factRow, seen, () => { drawJob(); drawTools(); if (!covered(w, seen)) playStep(); });
-    scroll.append(steps!, h("p", "cp-foot cp-after", w.job.note)); refill(panel, h("div", "cp-brand", brand()), h("header", "cp-head", crumbs, h("h1", null, w.job.label), ways!), scroll, h("p", "cp-foot", w.job.note)); panel.dataset.shows = key;
-    if (same) scroll.scrollTop = top;
+    const w = work!, [ways, steps] = jobPanel(card!, w, next, (f) => factRow(f), seen, () => { drawJob(); drawTools(); if (!covered(w, seen)) replay(); });
+    const { scroll, same } = tell([card!.id, w.job.id, w.briefing], w.job.label, home("jobs"), [ways], [steps!, h("p", "cp-foot cp-after", w.job.note)], { cls: "cp-jobscroll", foot: w.job.note, name: w.job.steps[w.at - 1]?.do });
     // the open step always stands in the same place; another redraw leaves it where the reader has moved it
-    const open = scroll.querySelector<HTMLElement>(".cp-open"), step = String(w.at); if (open && (!same || panel.dataset.step !== step)) scroll.scrollTop = Math.max(0, open.offsetTop - 8); panel.dataset.step = step;
-    document.title = `${w.job.label} · ${c.label} · Synergon`;
+    const open = scroll.querySelector<HTMLElement>(".cp-open"), step = String(w.at); if (open && (!same || inside.dataset.step !== step)) scroll.scrollTop = Math.max(0, open.offsetTop - 8); inside.dataset.step = step;
   }
   /** The simulation: the model cut open, what turns left whole inside it; what a reading is about is lit, what is past a limit marked. */
+  const nodes = (places: readonly string[]) => places.flatMap((x) => { const [id, made] = x.split(":"), node = partAt(id)?.node; return node ? [made ? `${node}:${made}` : node] : []; }); let turning: string[] = [];
   function openRun(sim: Simulation) {
-    const c = card!, nodes = (places: readonly string[]) => places.flatMap((at) => { const [id, made] = at.split(":"), node = c.parts.find((p) => p.id === id)?.node; return node ? [made ? `${node}:${made}` : node] : []; }), turning = sim.turns?.parts ?? []; let marked = "{}";
-    part = undefined; apart = undefined; view?.halt(); if (view && turning.length) { const cut = view.cutAt(); look = { ...PLAIN, cut, whole: nodes(turning) }; view.set(look); view.face(cut); } else { look = PLAIN; view?.set(look); view?.fit(undefined, sideOf(release()!)); }
-    run = startRun(c, sim, { row: factRow, light: (parts) => { look = { ...look, lit: nodes(parts) }; view?.set(look); }, turn: (parts, angle) => view?.turn(nodes(parts), angle),
-      mark: (parts) => { const now = JSON.stringify(parts); if (now === marked) return; marked = now; look = { ...look, marks: Object.fromEntries(Object.entries(parts).flatMap(([id, grave]) => nodes([id]).map((n) => [n, grave]))) }; view?.set(look); } });
-    const crumbs = h("nav", "cp-crumbs"); crumbs.setAttribute("aria-label", "Where you are"); for (const [label, href] of [["All components", "#"], [c.label, address(c.id)]]) { const a = h("a", null, label); a.href = href!; crumbs.append(a); }
-    panel.replaceChildren(h("div", "cp-brand", brand()), h("header", "cp-head", crumbs, h("h1", null, sim.label), ...run.head), h("div", "cp-scroll cp-jobscroll cp-run", ...run.body), h("p", "cp-foot", run.note)); panel.dataset.shows = c.id + "|run";
-    if (run.aside) stage.append(run.aside); drawTools(); document.title = `${sim.label} · ${c.label} · Synergon`;
+    let marked = "{}"; framed &&= "[]"; turning = nodes(sim.turns?.parts ?? []); look = PLAIN;
+    run = startRun(card!, sim, at, { row: factOf, note: put, light: (parts) => draw({ lit: nodes(parts) }), turn: (parts, angle) => view?.turn(nodes(parts), angle),
+      mark: (parts) => { const now = JSON.stringify(parts); if (now === marked) return; marked = now; draw({ marks: Object.fromEntries(Object.entries(parts).flatMap(([id, grave]) => nodes([id]).map((n) => [n, grave]))) }); } });
+    tell(["run"], sim.label, home(), run.head, run.body, { cls: "cp-jobscroll cp-run", foot: run.note }); if (run.aside) stage.append(run.aside);
   }
   /** Who can see and reach a piece of work through an opening: a person stands there, what comes out before it is gone, and the wall is an
    *  outline, for the work is behind it. */
   function openReach(w: ManifestWork) {
-    const c = card!, ways = (c.ways ?? []).map((x) => x.node), gone = ways.slice(0, Math.max(0, ways.indexOf(w.node))), first = reach !== w.id; let asked = 0;
-    part = undefined; apart = undefined; reach = w.id; view?.halt(); look = { ...PLAIN, hidden: gone, faint: [w.opening.node] }; view?.set(look);
-    const show = async (s: Scene, now = false) => {
-      const a = s.opening / w.opening.count * 2 * Math.PI, mine = ++asked; if (!now && !view?.placed) return;
-      await view?.person(true, releases.find((x) => x.peopleUrl && !x.retained), { opening: w.opening, k: s.opening, feet: s.feet, edge: s.edge, sex: s.body.sex, shape: s.body.shape, points: s.points }).catch(() => {});
-      if (mine === asked && reach === w.id && !fitted) { fitted = true; view?.fit([w.node, w.opening.node], [Math.cos(a - 1.05), .34, -Math.sin(a - 1.05)]); }
-    };
-    let fitted = !first; const parts = startReach(c.work!, w, (x) => address(c.id, "reach/" + x.id), (s) => void show(s), kept);
-    const crumbs = h("nav", "cp-crumbs"); crumbs.setAttribute("aria-label", "Where you are"); for (const [label, href] of [["All components", "#"], [c.label, address(c.id)], ...(from ? [[from.label, from.href]] : [])]) { const a = h("a", null, label); a.href = href!; crumbs.append(a); }
-    reachSide?.remove(); reachSide = parts.aside; stage.append(reachSide);
-    panel.replaceChildren(h("div", "cp-brand", brand()), h("header", "cp-head", crumbs, h("h1", null, "See and reach"), ...parts.head), h("div", "cp-scroll cp-jobscroll cp-reach", ...parts.body), h("p", "cp-foot", parts.note)); panel.dataset.shows = c.id + "|reach";
-    drawTools(); document.title = `See and reach · ${c.label} · Synergon`;
+    reaching = startReach(card!.work!, w, at, next, (change) => { put(change); if (reaching) picture(false); }, (s) => { stood = s; if (view?.placed && ready) void view.person(true, people, { opening: w.opening, k: s.opening, feet: s.feet, edge: s.edge, sex: s.body.sex, shape: s.body.shape, points: s.points }).catch(() => {}); }); stage.append(reaching.aside);
+    tell(["reach", w.id], "See and reach", [...home("jobs"), ...(work ? [[work.job.label, () => ({ ...at, reach: undefined, who: undefined, below: undefined, view: undefined })] as [string, () => At]] : [])], reaching.head, reaching.body, { cls: "cp-jobscroll cp-reach", foot: reaching.note, name: w.label });
   }
   function drawList() {
     const search = h("input", "cp-search"); search.type = "search"; search.placeholder = "Find a component"; search.setAttribute("aria-label", "Find a component"); search.value = find;
@@ -253,54 +311,51 @@ export async function startComponentApp() {
     const fill = () => {
       const q = find.trim().toLowerCase(), hits = list.filter((x) => (x.label + " " + x.from).toLowerCase().includes(q));
       rows.replaceChildren(...[...new Set(hits.map((x) => x.from))].sort((a, b) => Number(shown(b)) - Number(shown(a)) || a.localeCompare(b)).flatMap((from) => [h("h2", "cp-head2", from), ...hits.filter((x) => x.from === from).map((x) => {
-        const a = h("a", "cp-item", icon(x.model ? "cube" : "layers"), h("span", null, x.label), x.parts ? h("small", null, x.parts === 1 ? "1 part" : `${x.parts} parts`) : null); a.href = address(x.id); return a;
+        const a = h("a", "cp-item", icon(x.model ? "cube" : "layers"), h("span", null, x.label), x.parts ? h("small", null, x.parts === 1 ? "1 part" : `${x.parts} parts`) : null); a.href = hrefOf({ id: x.id }); return a;
       })]), ...(hits.length ? [] : [h("p", "cp-none", "No component has that name.")]));
     };
-    search.oninput = () => { find = search.value; fill(); }; fill();
-    panel.replaceChildren(h("div", "cp-brand", brand()), h("header", "cp-head", h("h1", null, "Components"), search), h("div", "cp-scroll", rows)); panel.dataset.shows = "list"; delete stage.dataset.state;
+    search.oninput = () => { find = search.value; fill(); }; fill(); tell(["list"], "Components", [], [search], [rows]);
   }
 
-  /** A part chosen in the panel may be inside: the rest fades. One picked in the picture is in view already. */
-  function choose(p: CardPart | undefined, from: "picture" | "panel") {
-    part = p; tab = p && tab === "Connections" ? "Facts" : tab === "Parts" && from === "picture" ? "Facts" : tab;
-    const node = p?.node; look = { ...look, part: node, rest: !node ? "shown" : from === "panel" ? "faded" : look.rest === "hidden" ? "shown" : look.rest, hidden: node ? look.hidden.filter((n) => n !== node) : look.hidden };
-    if (from === "panel" && look.cut && view) look.cut = view.cutAt(look.cut.axis, node);      // a cut goes with what is chosen
-    history.replaceState(null, "", address(card!.id, p?.id)); view?.set(look); drawTools(); drawCard();
-    document.title = `${p ? p.label + " · " : ""}${card!.label} · Synergon`;
-    if (from === "panel") view?.fit(node);
+  /** The same address without what is not there (any more): for a part the one it was in, for a number out of range the nearest, for anything
+   *  else what is usual. */
+  function real(): At {
+    const c = card!, one = <T,>(name: string, found: T | undefined): T | undefined => { if (at[name] && !found) gone ||= GONE[name] ?? name; return found; }, named = <T extends { id: string }>(name: string, all: readonly T[] = []) => one(name, all.find((x) => x.id === at[name]));
+    const job = named("job", c.jobs), reach = named("reach", c.work); let id = at.part; while (id && !partAt(id)) id = id.split("/").slice(0, -1).join("/"); if (id !== at.part) gone ||= "part"; part = job || reach ? undefined : partAt(id);
+    const step = named("step", job?.steps), tabs = tabsOf().map(([x]) => ({ id: x })), tab = job || reach ? undefined : at.job || at.reach ? tabs.find((x) => x.id === "jobs") : named("tab", tabs), cut = CUT.test(at.cut ?? ""), turned = at.view?.split(",").map(Number) ?? [];
+    // what is set on the furniture; a simulation looks after its own
+    const all = joints(), held = Object.keys(at).filter((k) => k.startsWith("set.") && tab?.id !== "run").map((k) => { const j = all.find((x) => "set." + x.id === k), n = Number(at[k]); return [k, j && Number.isFinite(n) ? String(clamp(n, j.lower, j.upper)) : undefined]; });
+    return { ...at, ...Object.fromEntries(held),
+      part: part?.id,
+      tab: tab?.id === "facts" ? undefined : tab?.id,
+      fact: one("fact", opened().join(",") || undefined),
+      job: job?.id, step: step?.id, briefing: job && at.briefing, reach: reach?.id,
+      rest: part && ["shown", "hidden"].includes(at.rest ?? "") ? at.rest : undefined,
+      hidden: one("hidden", hidden().join(",") || undefined) && (at.rest === "hidden" ? without(part?.id) : hidden().join(",")),      // alone, and hidden: nothing would be left
+      cut: cut ? at.cut : undefined,
+      apart: cut ? undefined : one("apart", farOf() ? at.apart : undefined),
+      person: at.person === (tall() ? "no" : "yes") ? at.person : undefined,
+      view: [2, 6].includes(turned.length) && turned.every(Number.isFinite) ? at.view : undefined };
   }
+  /** Shows what the address says. */
   async function go() {
-    const [id, ...rest] = location.hash.slice(1).split("/").map(decodeURIComponent), mine = ++turn;
-    const left = work, reached = card?.id === id && reach, ran = run ?? reached; work = undefined; if (rest[0] !== "reach" || !reached) reach = undefined; if (run) { run.stop(); run.aside?.remove(); run = undefined; }
-    if (!id) { card = part = undefined; apart = undefined; look = PLAIN; view?.hide(); canvas.hidden = true; note.textContent = ""; note.replaceChildren(h("p", null, "Choose a component.")); drawTools(); drawList(); document.title = "Components · Synergon"; return; }
-    if (card?.id !== id) {
-      if (!list.some((x) => x.id === id)) { location.hash = ""; return; }
-      const next = await cardOf(id); if (mine !== turn) return;
-      card = next; part = undefined; tab = "Facts"; look = PLAIN; apart = undefined; note.replaceChildren();
-      const r = release(); canvas.hidden = !r; work = rest[0] === "jobs" ? workAt(card, rest.slice(1)) : undefined; part = partAt(rest.join("/")); if (work) drawJob(); else drawCard(); drawTools();
-      if (!r) { view?.hide(); note.replaceChildren(h("div", "cp-nomodel", h("strong", null, card.label), h("p", null, "No 3-D model of its own yet."))); return; }
-      stage.dataset.state = "loading"; note.replaceChildren(h("p", null, "Loading the model."));
-      try {
-        const v = await viewer(); v.partOf = (node) => { let o = v.placed?.objects.get(node) ?? null; while (o && !card!.parts.some((p) => p.node === o!.userData.id)) o = o.parent; return o?.userData.id as string | undefined; };
-        if (!await v.show(r, () => mine === turn, card.root, sideOf(r), card.ways)) return;
-        note.replaceChildren(); v.set(look); person = false; stage.dataset.state = "ready"; if ((r.height ?? 0) > TALL && !card.root) void stand(true); else drawTools();
-      } catch (e) { if (mine === turn) { note.replaceChildren(h("p", null, "The model did not load. " + (e instanceof Error ? e.message : ""))); stage.dataset.state = "failed"; } return; }
+    if (card?.id !== at.id) delete stage.dataset.state; const mine = ++turn, next = list.some((x) => x.id === at.id) ? await cardOf(at.id!) : undefined; if (mine !== turn) return;
+    run?.stop(); run?.aside?.remove(); reaching?.aside.remove(); run = reaching = undefined; gone = "";
+    if (card !== next || !next) { view?.halt(); card = next; look = PLAIN; apart = 0; framed = ""; beside = undefined; ready = undefined; }
+    if (!card) {
+      part = work = through = undefined; gone = at.id ? "component" : ""; if (gone) { at = {}; write(); } view?.hide(); canvas.hidden = true; delete stage.dataset.state; tools.replaceChildren(); note.replaceChildren(h("p", null, "Choose a component.")); drawList(); return;
     }
-    if (!reach) { reachSide?.remove(); reachSide = undefined; }
-    if (reached && !reach) { look = PLAIN; await stand(beside); if (mine !== turn) return; }
-    work = rest[0] === "jobs" ? workAt(card, rest.slice(1)) : undefined;
-    if (work) {
-      if (!left || left.job !== work.job) seen = new Set(); const all = work.job.steps, back = left?.job === work.job && left.at > work.at;
-      if (!left) { part = undefined; apart = undefined; beside = person; } const wanted = beside && !work.at; if (person !== wanted) await stand(wanted); if (mine !== turn) return; drawJob(); drawTools(); if (!left || left.at !== work.at || left.job !== work.job) playStep(!back && all.length > 0); return;
-    }
-    if (rest[0] === "run" && card.simulation) { const { simulation } = await SIMULATIONS[card.id]!.load(); if (mine === turn) openRun(simulation); return; }
-    const through = rest[0] === "reach" ? card.work?.find((w) => w.id === rest[1]) : undefined; if (through) { if (!reached) { if (!left) beside = person; from = left ? { label: left.job.label, href: jobAddress(card, left.job, left.briefing, left.at) } : undefined; } openReach(through); return; }
-    if (left && person !== beside) void stand(beside);
-    if (left || ran) { look = PLAIN; view?.halt(); view?.set(look); tab = left || reached ? "Jobs" : "Facts"; drawTools(); view?.fit(undefined, sideOf(release()!)); }
-    const p = partAt(rest.join("/")); if (p !== part || p) choose(p, "panel"); else { drawCard(); document.title = `${card!.label} · Synergon`; }
+    at = real(); if (gone) write(); else if (hrefOf(at) !== location.hash) put({});
+    const job = work?.job; work = workAt(card, at); through = card.work?.find((w) => w.id === at.reach); if (job !== work?.job) seen = new Set();
+    const sim = at.tab === "run" ? (await SIMULATIONS[card.id]!.load()).simulation : undefined; if (mine !== turn) return;
+    if (through) openReach(through); else if (work) drawJob(); else if (sim) openRun(sim); else drawCard();
+    if (!await (ready ??= load(card)) || mine !== turn) return;
+    picture(); stage.dataset.state = "ready";
   }
-  addEventListener("hashchange", () => void go());
-  addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Escape" && part) choose(undefined, "picture"); });
+  // what is pressed next goes on from what is shown, and Back from where it leads
+  addEventListener("click", () => { if (later) write(); }, true); addEventListener("popstate", () => clearTimeout(later));
+  addEventListener("hashchange", () => { clearTimeout(later); at = readAt(location.hash); void go(); });
+  addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Escape" && part && card?.id === at.id) set({ ...onto(), view: held() }); });
   await go();
 }
 

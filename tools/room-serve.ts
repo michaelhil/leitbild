@@ -13,6 +13,7 @@ import { runtimeParams } from "./bundle.ts";
 import { chooseEncoding, compress, compressAnswer } from "../server/compress.ts";
 import { cardFiles } from "../generator/component-cards.ts";
 import { demoFiles } from "./demo-files.ts";
+import { componentsPage } from "./room-dist.ts";
 import { ROOT } from "./timeline.ts";
 import { STORE } from "../server/store-facts.ts";
 
@@ -55,7 +56,7 @@ export async function serveRoom({ port, dataDir, emptyLibrary = false, apps, lay
       if (pathname.startsWith("/api/") || pathname === "/mcp") return pathname.endsWith("/live") ? api.fetch(request) : compressAnswer(request, await api.fetch(request));
       if (!["GET","HEAD"].includes(request.method)) return new Response(null, { status: 405 });
       if (pathname === "/" || pathname === "/components/" || /^\/(?:workspaces|projects)(?:\/[^/]+)?\/?$/.test(pathname)) {
-        return new Response(html, { headers: { "Link": '</llms.txt>; rel="help", </api/commands>; rel="service-desc"', "Cache-Control": "no-cache", "Content-Security-Policy": LOCAL_FRAME_POLICY } });
+        return new Response(pathname === "/components/" ? componentsPage(await html.text()) : html, { headers: { "Content-Type": "text/html;charset=utf-8", "Link": '</llms.txt>; rel="help", </api/commands>; rel="service-desc"', "Cache-Control": "no-cache", "Content-Security-Policy": LOCAL_FRAME_POLICY } });
       }
       if (pathname.startsWith("/wiki/")) {
         let relative = decodeURIComponent(pathname.slice(6));

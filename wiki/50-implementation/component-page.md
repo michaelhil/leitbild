@@ -1,9 +1,9 @@
 ---
 title: The component page
-tldr: The page /components/ shows every component of the library on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work through an opening, and runs its simulation.
+tldr: The page /components/ shows every component of the library on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work through an opening, and runs its simulation. Its address says all that is shown, so any view can be sent as a link.
 status: living
-updated: 2026-12-12
-tags: [components, viewer, jobs, briefing, reach, simulation]
+updated: 2026-12-13
+tags: [components, viewer, links, jobs, briefing, reach, simulation]
 ---
 
 # The component page
@@ -11,6 +11,9 @@ tags: [components, viewer, jobs, briefing, reach, simulation]
 ## TL;DR
 
 - `/components/` lists every component of the library; `/components/#<component>/<part>` opens one, or one of its parts.
+- **One address, one picture.** Whatever is shown is in the address, for every component: copy it from the address bar or with the link icon
+  beside the title, and who opens it sees the same ([below](#links)).
+- The panel is as wide as its edge is dragged; dragged narrow, it folds away, and a tab brings it back.
 - Nothing on the page knows a component by name. Each is one card (`shared/component-card.ts`), written at build from the shared
   library and the model's description file by `generator/component-cards.ts`.
 - The list has three groups: the shared components of a power plant, the workplace, and the types of Leitbild's plant simulation, which have
@@ -23,14 +26,47 @@ tags: [components, viewer, jobs, briefing, reach, simulation]
 - **Run** starts the component's simulation, where there is one: a few things to set, curves of what follows, and a list of what
   happened, when and why. The list stays, so nobody has to catch a warning before it goes; what is past a limit is coloured on the model.
 
+## Links
+
+`/components/#<component>/<part>?<name>=<value>&…`. Only what is not as usual is named, so most links are short.
+
+| To open | After `/components/#reactor-coolant-pump` |
+|---|---|
+| A tab | `?tab=parts`, `?tab=connections`, `?tab=jobs`, `?tab=run` |
+| A part | `/motor/rotor`; with `?rest=shown` among the rest, `?rest=hidden` alone; `?hidden=motor` without some |
+| A fact, open | `?fact=<name>`, also of a part; several with commas |
+| Cut open | `?cut=-y`: the side taken away and the axis; `?cut=-y,0.3` also where |
+| Taken apart | `?apart=all`, or `?apart=<the last part that is out>` |
+| A job, a step, its briefing | `?job=replace-shaft-seal`, `&step=cartridge-out`, `&briefing=yes` |
+| See and reach | `?reach=first-seal-bolts`, `&below=1.10` (metres), `&who=tall-man` |
+| The simulation | `?tab=run`, `&start=standing`, `&set.supply=none` |
+| Furniture, adjusted | `?set.<joint>=<value>` |
+| With or without a person beside it | `?person=yes`, `?person=no` |
+| From a certain side | `view=…`, written once somebody has turned the model by hand |
+
+Rules:
+
+- A link opens a state, not a movement: nothing moves on arrival. Only the simulation starts by itself, as it does when
+  its tab is pressed; with something set otherwise than usual it waits at 0:00 for **Start**, so that nobody misses what follows.
+- A step in the page (a tab, a part, a step of a job) can be taken back with the browser's Back. Tools and sliders change the address in place.
+- A part that is gone gives way to the one it was in, a job to the list of jobs, a component to the list of components, and the page
+  says what is no longer here ("The job in this link is no longer here.").
+- A link shows the component as it is today, not as it was when the link was sent. A report has to print the value and the date beside it.
+- Not in a link: uncovered answers of a briefing (they would be given away), the clock of a run, the search, how wide the panel is.
+
+Nothing lists the names. Who shows something new reads `at.<name>` and says `set({ <name>: … })`; names that a component gives itself
+(a joint, a setting of its simulation) stand after `set.`, so that they cannot meet the page's own.
+
 ## What is where
 
 | File | What it does |
 |---|---|
 | `generator/component-cards.ts` | The cards: facts, parts, ports, ways out, jobs, work through openings, links to demos |
 | `tools/copy-library.ts` | Copies the component package and the plant simulation's types from Leitbild, the master |
-| `viewer/src/component-app.ts` | The page: list, card, tools under the picture, address |
-| `viewer/src/component-view.ts` | The picture: one record, `Look`, says all that is seen (chosen part, what is faded or hidden, the cut, how far each part is out) |
+| `viewer/src/component-address.ts` | Reads and writes the address |
+| `viewer/src/component-app.ts` | The page: `go` reads what the address says and tells it in the panel, `picture` shows it; list, card, tools under the picture |
+| `viewer/src/component-view.ts` | The picture: one record, `Look`, says all that is seen (chosen part, what is faded or hidden, the cut, how far each part is out), and the camera: what it is framed on, or where a hand has put it |
+| `tools/component-links-check.ts` | Opens every kind of view of every component by its address, and compares it with the same view reached by clicking |
 | `viewer/src/component-facts.ts` | How values and units are written |
 | `viewer/src/component-job.ts` | The steps and the briefing, and the `Look` of a step |
 | `viewer/src/component-reach.ts` | See and reach: the answer, the slider, the bars, what the picture shows |

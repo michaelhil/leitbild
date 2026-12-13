@@ -6,6 +6,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "../server/room-library.ts";
 import { comesOut, type ComponentCard } from "../shared/component-card.ts";
+import { BODIES } from "../shared/reach.ts";
+import { SIMULATIONS } from "../simulations/index.ts";
+import { hrefOf, readAt, type At } from "../viewer/src/component-address.ts";
 import { cardFiles, cardList, taken } from "./component-cards.ts";
 
 const tmp = mkdtempSync(join(tmpdir(), "synergon-cards-")); let cards: ComponentCard[], library: Awaited<ReturnType<typeof loadRoomLibrary>>;
@@ -73,6 +76,30 @@ test("a model comes apart in an order its own facts allow, and what can be taken
     }
   }
   expect(checked).toBeGreaterThan(10); expect(wrong).toEqual([]);
+});
+
+test("whatever the page can show of a component reads back from its address, and no name in it needs a disguise", async () => {
+  const lost: string[] = [], odd = new Set<string>(); let checked = 0;
+  for (const c of cards) {
+    const sim = c.simulation && (await SIMULATIONS[c.id]!.load()).simulation, joints = c.root ? [] : library.catalog.releases.find((r) => r.id === c.release)?.joints ?? [], id = c.id, facts = [...c.facts, ...c.parts.flatMap((p) => p.facts)];
+    const shown: At[] = [{}, ...["parts", "connections", "jobs", "run"].map((tab) => ({ tab })), ...facts.map((f) => ({ fact: f.name })), ...(facts.length ? [{ fact: facts.map((f) => f.name).join(",") }] : []), ...c.parts.flatMap((p) => [{ part: p.id }, { part: p.id, rest: "hidden", hidden: p.id, cut: "-y,0.483", person: "no" }, { apart: p.id }]),
+      ...(c.parts.length ? [{ hidden: c.parts.map((p) => p.id).join(","), apart: "all", view: "-40.7,12.5,0.5,0.481,0.5,1.04" }] : []), ...(c.jobs ?? []).flatMap((j) => [{ job: j.id }, ...j.steps.flatMap((s) => [{ job: j.id, step: s.id }, { job: j.id, step: s.id, briefing: "yes" }])]),
+      ...(c.work ?? []).flatMap((w) => BODIES.map((b) => ({ reach: w.id, below: "1.36", who: b.label.toLowerCase().replace(/\W+/g, "-") }))), ...joints.map((j) => ({ ["set." + j.id]: "-0.1234" })), ...(sim ? [...sim.starts.map((s) => ({ start: s.id })), ...sim.settings.flatMap((s) => s.options.map((o) => ({ ["set." + s.id]: o.id })))] : [])];
+    for (const at of shown) {
+      const href = hrefOf({ id, ...at }), back = readAt(href); checked++;
+      if (JSON.stringify(Object.entries(back).filter((x) => x[1]).sort()) !== JSON.stringify(Object.entries({ id, ...at }).sort()) || hrefOf(back) !== href) lost.push(`${href} reads as ${JSON.stringify(back)}`);
+      // mail and chat programs cut an address at some signs and rewrite others; these they leave alone
+      for (const x of [id, ...Object.entries(at).flat()].flatMap((s) => s!.split(","))) if (!/^[\w./-]+$/.test(x)) odd.add(`${id}: ${x}`);
+    }
+  }
+  expect(checked).toBeGreaterThan(1000); expect(lost).toEqual([]); expect([...odd]).toEqual([]);
+});
+
+test("another site's plain link to a component still works, and a broken address is only an address of something else", () => {
+  for (const c of cards) { expect(hrefOf({ id: c.id })).toBe("#" + c.id); expect(readAt("#" + c.id)).toEqual({ id: c.id, part: undefined }); }
+  for (const text of ["", "#", "#?", "#/", "##", "#%", "#%E0%A4", "#a/%E0%A4?cut=%", "#a?%E0%A4=%E0%A4", "#a?=&&=b", "#a?b?c=d", "#a?tab", "#a?__proto__=b&constructor=c", "#\u0000\ud800", "#" + "a/".repeat(5000)]) {
+    const at = readAt(text), href = hrefOf(at); expect(hrefOf(readAt(href))).toBe(href); expect([typeof at.id, typeof at.part].every((t) => t === "string" || t === "undefined")).toBe(true);
+  }
 });
 
 /** Cubic metres inside the closed surfaces of each node's own mesh, by node name (the plain GLB generator/glb.ts writes). */

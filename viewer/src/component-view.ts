@@ -33,9 +33,13 @@ export const PLAIN: Look = { rest: "shown", hidden: [], pose: {} };
 
 /** The model's x, y, z are the picture's x, -z, y. */
 const PICTURE = { x: "x", y: "z", z: "y" } as const;
-const FOV = 30, TURN_MS = 480, START: Side = [.86, .3, 1];
+const FOV = 30, TURN_MS = 480, REST_MS = 200, START: Side = [.86, .3, 1], { clamp, degToRad, radToDeg } = THREE.MathUtils, HALF = Math.tan(degToRad(FOV / 2));
 /** Where the camera stands, seen from the model: east, up, south in the picture. */
 export type Side = [number, number, number];
+/** The side that the first two numbers of eye() mean: degrees round the model from its x towards its y, and degrees up. */
+export const sideAt = (azimuth: number, elevation: number): Side => { const a = degToRad(azimuth), e = degToRad(clamp(elevation, -89.99, 89.99)); return [Math.cos(e) * Math.cos(a), Math.sin(e), -Math.cos(e) * Math.sin(a)]; };
+/** Where a standing person is: somebody of so much height, wherever the arms are. */
+const standing = (x: number, y: number, z: number, height: number) => new THREE.Box3(new THREE.Vector3(x - .32, y, z - .32), new THREE.Vector3(x + .32, y + height + .06, z + .32));
 const ACCENT = new THREE.Color(0x1d8f77), MARKS = { 1: new THREE.Color(0xe2a21c), 2: new THREE.Color(0xcf3b22) } as const, LID = 0xe0912f, CHOSEN = 0x80;
 /** What was cut, in one family of warm tones: the parts take them in turn, so that neighbours can be told apart. */
 const CUT_FACES = [0xdcc3a0, 0xc9a27c, 0xe6d6bd, 0xb98f6a, 0xd2b08c].map((c) => new THREE.Color(c));
@@ -97,17 +101,23 @@ export class ComponentView {
   private readonly environment: THREE.WebGLRenderTarget;
   private asset?: RoomAsset; placed?: PlacedAsset;
   private readonly own = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
-  private readonly box = new THREE.Box3();
+  private readonly built = new Map<THREE.Mesh, THREE.Box3>();        // where each stood before anything moved
+  private readonly box = new THREE.Box3(); private room?: THREE.Box3;        // as it was built; and with the room its joints can need, if it has any
   private look: Look = PLAIN; private over?: string;
   /** How the model is taken apart, and where each of its moving parts is drawn at rest. */
   private ways: readonly ManifestWay[] = []; private readonly rest = new Map<string, { o: THREE.Object3D; at: THREE.Vector3; turn: THREE.Quaternion }>();
   private run?: { start: number; ms: number; each: (t: number) => void };
-  private frame = 0; private move?: { from: [THREE.Vector3, THREE.Vector3]; to: [THREE.Vector3, THREE.Vector3]; start: number };
+  /** The camera and the point it looks at are always where they are going to; `move`: the picture is still on its way there, from what
+   *  was seen. `seen`: what was drawn last, nothing yet of a new model: then there is no way to show. */
+  private frame = 0; private move?: { from: [THREE.Vector3, THREE.Vector3]; start: number }; private seen?: [THREE.Vector3, THREE.Vector3];
+  /** What the page framed last, from which side: framed again when the picture's size changes. Or, once a person has turned it, where they left it. */
+  private framed?: { nodes: readonly string[]; away: THREE.Vector3; outs?: readonly (Out | undefined)[] }; private kept?: readonly number[];
+  private held = false; private turning = false; private timer = 0;
   private readonly watch: ResizeObserver;
   /** Which node a pick on a mesh means (component-app.ts knows the parts). */
   partOf: (node: string) => string | undefined = (n) => n;
 
-  constructor(private readonly host: HTMLElement, private readonly on: { pick(node?: string): void; hover(node: string | undefined, x: number, y: number): void }) {
+  constructor(private readonly host: HTMLElement, private readonly on: { pick(node?: string): void; hover(node: string | undefined, x: number, y: number): void; /** a person has moved the camera, and it is at rest */ turned(): void }) {
     const r = this.renderer, c = r.domElement;
     r.setPixelRatio(Math.min(devicePixelRatio, 2));
     r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = LIGHTING.daylight.exposure;
@@ -123,16 +133,18 @@ export class ComponentView {
     this.scene.add(new THREE.HemisphereLight(0xebf1f3, 0x9da697, LIGHTING.daylight.sky), this.key, this.key.target, this.floor, this.caps, this.people, this.lids);
     this.controls = new OrbitControls(this.camera, c);
     Object.assign(this.controls, { enableDamping: !still(), dampingFactor: .12, zoomToCursor: true, maxPolarAngle: Math.PI * .93 });
-    this.controls.addEventListener("change", () => this.draw()); this.controls.addEventListener("start", () => { this.move = undefined; });
+    this.controls.addEventListener("change", () => { if (this.held || this.turning) this.byHand(); this.draw(); });
+    this.controls.addEventListener("start", () => { this.held = true; }); this.controls.addEventListener("end", () => { this.held = false; if (this.turning) this.byHand(); });
     this.watch = new ResizeObserver(() => this.resize()); this.watch.observe(host); this.resize();
     this.pointer(c);
   }
 
   private pointer(c: HTMLCanvasElement) {
-    let down: [number, number] | undefined, next: PointerEvent | undefined;
-    c.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; this.hover(); });
+    let down: [number, number] | undefined, next: PointerEvent | undefined, back = () => {};
+    c.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; this.hover(); const { framed, kept, turning } = this, at = this.goal(); back = () => { if (!turning && this.turning) { this.settled(); this.stand(...at); Object.assign(this, { framed, kept }); } }; });
     c.addEventListener("pointerup", (e) => {
-      if (down && e.button === 0 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) this.on.pick(this.hit(e)); down = undefined;
+      // a hand that shakes while it clicks has turned nothing
+      if (down && e.button === 0 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) { const node = this.hit(e); back(); this.on.pick(node); } down = undefined;
     });
     c.addEventListener("pointermove", (e) => {
       if (down || e.pointerType === "touch") return;
@@ -144,7 +156,7 @@ export class ComponentView {
       const turn = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!turn) return;
       e.preventDefault(); const s = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target));
       s.theta += turn[0]! * .12; s.phi = Math.min(this.controls.maxPolarAngle, Math.max(.05, s.phi + turn[1]! * .12));
-      this.camera.position.copy(this.controls.target).add(new THREE.Vector3().setFromSpherical(s)); this.controls.update(); this.draw();
+      this.camera.position.copy(this.controls.target).add(new THREE.Vector3().setFromSpherical(s)); this.turning = true; this.controls.update(); this.byHand(); this.draw();
     });
   }
   private hover(node?: string, at?: PointerEvent) {
@@ -166,7 +178,7 @@ export class ComponentView {
 
   /** `root`: only this node of the model and what is under it. `side`: where it is seen from first. */
   async show(release: RoomRelease, current: () => boolean, root?: string, side: Side = START, ways: readonly ManifestWay[] = []): Promise<boolean> {
-    const asset = await loadRoomAsset(release);
+    this.halt(); const asset = await loadRoomAsset(release);
     if (!current()) { disposeRoomAsset(asset); return false; }
     this.clear(); this.asset = asset;
     const p = this.placed = new PlacedAsset(asset, release, "component");
@@ -175,22 +187,26 @@ export class ComponentView {
     this.scene.add(p.holder); p.holder.updateMatrixWorld(true);
     const kept = new Set<THREE.Object3D>(); if (root) p.objects.get(root)?.traverse((o) => { kept.add(o); });
     for (const m of p.parts) { if (root && !kept.has(m)) { m.visible = false; continue; } this.own.set(m, m.material); for (const x of [m.material].flat()) { x.clippingPlanes = this.planes; x.clipShadows = true; } }
-    this.box.makeEmpty(); for (const m of this.own.keys()) this.box.expandByObject(m);
+    this.box.makeEmpty(); for (const m of this.own.keys()) { const b = new THREE.Box3().expandByObject(m); this.built.set(m, b); this.box.union(b); }
+    // each joint from end to end (and on its way as often as it turns by an eighth) with the others as drawn, then all at either end together, then as drawn again
+    const joints = root ? [] : release.joints.filter((j) => !j.locked && typeof j.neutral === "number"); this.room = joints.length ? this.box.clone() : undefined;
+    const poses = joints.flatMap((j) => { const n = j.type === "revolute" ? Math.ceil((j.upper - j.lower) / (Math.PI / 4)) : 1; return Array.from({ length: n + 1 }, (_, i) => ({ [j.id]: j.lower + (j.upper - j.lower) * i / n })); });
+    if (this.room) for (const pose of [...poses, ...(["lower", "upper"] as const).map((end) => Object.fromEntries(joints.map((j) => [j.id, j[end]]))), {}]) { p.apply({ x: 0, y: 0, yaw: 0, pose } as Parameters<PlacedAsset["apply"]>[0], false); p.holder.updateMatrixWorld(true); for (const m of this.own.keys()) this.room.expandByObject(m); }
     this.ways = ways;
     for (const w of ways) { const o = p.objects.get(w.node); if (o?.parent) this.rest.set(w.node, { o, at: o.position.clone(), turn: o.parent.getWorldQuaternion(new THREE.Quaternion()).invert() }); }
     const s = this.box.getBoundingSphere(new THREE.Sphere()), k = this.key, cam = k.shadow.camera;
-    this.camera.near = s.radius / 60; this.camera.far = s.radius * 40; this.camera.updateProjectionMatrix();
-    this.controls.minDistance = s.radius / 12; this.controls.maxDistance = s.radius * 12;
+    this.camera.near = s.radius / 60; this.camera.far = Math.max(1, s.radius) * 40; this.camera.updateProjectionMatrix();
+    this.radius = s.radius; this.limits();
     k.target.position.copy(s.center); k.position.copy(s.center).add(new THREE.Vector3(-.55, 1.5, .9).normalize().multiplyScalar(s.radius * 3));
     Object.assign(cam, { left: -s.radius * 1.5, right: s.radius * 1.5, top: s.radius * 1.5, bottom: -s.radius * 1.5, near: s.radius, far: s.radius * 6 }); cam.updateProjectionMatrix();
     k.shadow.normalBias = s.radius * .004; k.shadow.bias = -.0004;
     this.floor.position.set(s.center.x, this.box.min.y - s.radius * .0005, s.center.z); this.floor.scale.setScalar(s.radius * 6);
-    this.first = side; this.fit(undefined, side, true);
+    this.first = side; this.fit(undefined, side);
     return true;
   }
   private clear() {
     if (this.placed) this.scene.remove(this.placed.holder);
-    this.uncap(); this.own.clear(); this.rest.clear(); this.ways = []; this.run = undefined; this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.atWork(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
+    this.uncap(); this.own.clear(); this.built.clear(); this.rest.clear(); this.ways = []; this.run = this.move = this.seen = this.framed = this.kept = this.space = undefined; this.settled(); this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.atWork(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
     if (this.asset) disposeRoomAsset(this.asset); this.asset = undefined; this.draw();
   }
   hide() { this.clear(); }
@@ -205,35 +221,69 @@ export class ComponentView {
   }
   /** Turns the camera to the whole model (and the person beside it), or to one part with some of what is round it, as near as every
    *  corner of its box stays in the picture: from the side it is seen from now, or from `from`. `outs`: with the parts this far out, in
-   *  each of them. */
-  fit(node?: string | readonly string[], from?: Side, start = false, outs: readonly (Out | undefined)[] = [this.look.out]) {
-    const nodes = [node ?? []].flat(), boxes = outs.flatMap((out) => { this.part(out); return nodes.length ? nodes.map((n) => this.bounds(n)) : [...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m)); }); this.part(this.look.out);
+   *  each of them. At once, when nothing has been drawn yet. */
+  fit(node?: string | readonly string[], from?: Side, outs?: readonly (Out | undefined)[]) {
+    if (!this.placed) return;
+    this.framed = { nodes: [node ?? []].flat(), away: new THREE.Vector3(...(from?.every(Number.isFinite) ? from : this.side())).normalize(), outs }; this.kept = undefined; this.settled();
+    this.move = still() || !this.seen ? undefined : { from: this.seen, start: performance.now() }; this.aim(); this.draw();
+  }
+  /** Puts the camera where what is framed fills the picture as it is now. */
+  private aim() {
+    const { nodes, away, outs = [this.look.out] } = this.framed!, boxes = outs.flatMap((out) => { this.part(out); return nodes.length ? nodes.map((n) => this.bounds(n)) : this.room && !this.ways.length ? [this.room] : [...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m)); }); this.part(this.look.out);
     // what a part leaves stays in the picture, across the whole width of the model
     if (nodes.length && outs.length > 1) boxes.push(new THREE.Box3(new THREE.Vector3(this.box.min.x, boxes[0]!.min.y, this.box.min.z), new THREE.Vector3(this.box.max.x, boxes[0]!.max.y, this.box.max.z)));
-    const b = boxes.reduce((all, x) => all.union(x), new THREE.Box3()), whole = this.box.getBoundingSphere(new THREE.Sphere()).radius, mid = new THREE.Vector3(), c = this.renderer.domElement;
-    const cut = this.look.cut;      // what is cut away needs no room
-    if (cut) {
-      const [lo, hi] = this.ends(cut.axis), at = lo + (hi - lo) * cut.at, up = cut.axis === "y" ? -at : at, k = PICTURE[cut.axis], here = THREE.MathUtils.clamp(up, b.min[k], b.max[k]);
+    const b = boxes.reduce((all, x) => all.union(x), new THREE.Box3()), mid = new THREE.Vector3(), cut = this.look.cut;
+    if (cut) {      // what is cut away needs no room
+      const [lo, hi] = this.ends(cut.axis), at = lo + (hi - lo) * cut.at, up = cut.axis === "y" ? -at : at, k = PICTURE[cut.axis], here = clamp(up, b.min[k], b.max[k]);
       if ((cut.axis === "y" ? -cut.away : cut.away) > 0) b.max[k] = here; else b.min[k] = here;
     }
     // several parts, or one in several places: each by itself, for most of the box round them all is empty
-    const round = nodes.length > 1 || outs.length > 1 ? .12 : .3, room = Math.max(b.getBoundingSphere(new THREE.Sphere()).radius * round, whole * .04);
-    if (nodes.length) { for (const x of [b, ...boxes]) x.expandByScalar(room); if (this.sight.children.length && this.someone?.object()?.visible) { b.union(this.someone.box()!); boxes.push(this.someone.box()!); } } else if (this.someone?.object()?.visible) { b.union(this.someone.box()!); boxes.push(this.someone.box()!); }
+    const round = nodes.length > 1 || outs.length > 1 ? .12 : .3, room = Math.max(b.getBoundingSphere(new THREE.Sphere()).radius * round, this.radius * .04);
+    if (nodes.length) for (const x of [b, ...boxes]) x.expandByScalar(room);
+    if (this.space && (!nodes.length || this.sight.children.length)) { b.union(this.space); boxes.push(this.space); }
     b.getCenter(mid);
-    const away = (from ? new THREE.Vector3(...from) : this.camera.position.clone().sub(this.controls.target)).normalize();
-    const right = new THREE.Vector3(0, 1, 0).cross(away).normalize(), up = away.clone().cross(right), half = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    const high = half * (1 - (this.foot + 40) / Math.max(240, c.clientHeight)), wide = half * this.camera.aspect * .9, corners: THREE.Vector3[] = [];
+    const right = new THREE.Vector3(0, 1, 0).cross(away).normalize(), up = away.clone().cross(right), [across, free] = this.span(), wide = across * .9, high = free - 40 * HALF / this.tall(), corners: THREE.Vector3[] = [];
     for (const x of !cut && (nodes.length || this.ways.length) ? boxes : [b])
       for (let i = 0; i < 8; i++) corners.push(new THREE.Vector3(i & 1 ? x.max.x : x.min.x, i & 2 ? x.max.y : x.min.y, i & 4 ? x.max.z : x.min.z));
     /** How far back the camera must be for every corner, and the two sides that decide it, along one direction of the picture. */
     const reach = (way: THREE.Vector3, room: number, at: THREE.Vector3) => { const of = (k: 1 | -1) => Math.max(...corners.map((q) => { const p = q.clone().sub(at); return p.dot(away) + k * p.dot(way) / room; })); return [of(1), of(-1)] as const; };
     // the middle is where both sides ask for the same distance
     for (let i = 0; i < 4; i++) for (const [way, room] of [[right, wide], [up, high]] as const) { const [a, z] = reach(way, room, mid); mid.addScaledVector(way, (a - z) / 2 * room); }
-    const far = Math.max(...reach(right, wide, mid), ...reach(up, high, mid));
-    const to = mid.clone().add(away.multiplyScalar(far));
-    if (start || still()) { this.controls.target.copy(mid); this.camera.position.copy(to); this.controls.update(); this.draw(); return; }
-    this.move = { from: [this.controls.target.clone(), this.camera.position.clone()], to: [mid, to], start: performance.now() }; this.draw();
+    this.stand(mid, mid.clone().addScaledVector(away, Math.max(...reach(right, wide, mid), ...reach(up, high, mid))));
   }
+
+  /** Where the camera stands, whatever shape the picture has: degrees round the model and up (sideAt), the point looked at as shares of
+   *  the model's own box along its x, y and z, and how much is in sight round that point, as a share of the model's radius. */
+  eye(): number[] {
+    if (!this.placed) return []; const { x, y, z } = this.controls.target, [east, up, south] = this.side();
+    return [radToDeg(Math.atan2(-south, east)), radToDeg(Math.asin(clamp(up, -1, 1))), ...(["x", "y", "z"] as const).map((a) => { const [lo, hi] = this.ends(a); return ({ x, y: -z, z: y }[a] - lo) / (hi - lo || 1); }), this.camera.position.distanceTo(this.controls.target) * Math.min(...this.span()) / this.radius];
+  }
+  /** Stands there, at once or (`glide`) from where it is seen now, and stays there when the picture's size changes. */
+  from(eye: readonly number[], glide = false) {
+    if (!this.placed || eye.length !== 6 || !eye.every(Number.isFinite) || eye[5]! <= 0) return;
+    this.framed = undefined; this.move = glide && this.seen && !still() ? { from: this.seen, start: performance.now() } : undefined; this.kept = [...eye]; this.settled(); this.put(eye); this.draw();
+  }
+  private put([azimuth, elevation, x, y, z, wide]: readonly number[]) {
+    const [a, b, c] = (["x", "y", "z"] as const).map((k, i) => { const [lo, hi] = this.ends(k); return lo + [x!, y!, z!][i]! * (hi - lo || 1); }), at = new THREE.Vector3(a, c, -b!);
+    this.stand(at, at.clone().addScaledVector(new THREE.Vector3(...sideAt(azimuth!, elevation!)), wide! * this.radius / Math.min(...this.span())));
+  }
+  /** Half of what is in sight at one metre, across, and up over the bar at the picture's foot; the picture's height. */
+  private span(): [number, number] { const h = this.tall(); return [HALF * this.camera.aspect, HALF * (1 - Math.min(this.foot, h / 2) / h)]; }
+  private tall() { return Math.max(240, this.renderer.domElement.clientHeight); }
+  private radius = 1;
+  /** As near and as far as a person can go: as much in sight, whatever shape the picture has; a small thing from far enough to see somebody beside it. */
+  private limits() { const d = this.radius * HALF / Math.min(...this.span()); this.controls.minDistance = d / 12; this.controls.maxDistance = Math.max(d, d / this.radius) * 12; }
+  private goal(): [THREE.Vector3, THREE.Vector3] { return [this.controls.target.clone(), this.camera.position.clone()]; }
+  /** The camera to a place, without what is left of a hand's swing. */
+  private stand(target: THREE.Vector3, position: THREE.Vector3) {
+    const c = this.controls, { held, turning } = this; this.held = this.turning = false; c.enableDamping = false; c.update(); c.target.copy(target); this.camera.position.copy(position); c.update(); c.enableDamping = !still(); Object.assign(this, { held, turning });
+  }
+  /** A person moves the camera: what was framed is no more, and the page hears of it once, when the hand has let go and nothing swings. */
+  private byHand() {
+    this.framed = this.kept = undefined; this.turning = true; clearTimeout(this.timer);
+    this.timer = window.setTimeout(() => { if (this.held) return; this.settled(); this.stand(...this.goal()); this.kept = this.eye(); this.on.turned(); }, REST_MS);
+  }
+  private settled() { clearTimeout(this.timer); this.turning = false; }
 
   /** Every part as far on its way out as `out` says, each with what it hangs on. */
   private part(out: Out = {}) {
@@ -254,27 +304,29 @@ export class ComponentView {
   }
   /** A change before the eyes: `each` hears how much of it is done, 0 to 1, and shows it. At once for who wants no movement. */
   play(ms: number, each: (t: number) => void) {
-    if (still() || ms <= 0) { this.run = undefined; each(1); return; }
+    if (still() || ms <= 0 || !this.placed) { this.run = undefined; each(1); return; }
     this.run = { start: performance.now(), ms, each }; each(0); this.draw();
   }
-  /** Stops where it is. */
-  halt() { this.run = undefined; }
+  /** What moves stops where it is; the camera is where it was going to. */
+  halt() { this.run = this.move = undefined; this.draw(); }
 
   private first: Side = START;
   /** Somebody of average height beside the model, for its size: just beyond its left end as the first view shows it, so that nobody
    *  stands in front of what there is to see. */
-  private someone?: RoomAvatar; private asked = false; private asks = 0; private readonly sight = new THREE.Group();
+  private someone?: RoomAvatar; private space?: THREE.Box3; private asked = false; private asks = 0; private readonly sight = new THREE.Group();
   async person(on: boolean, from?: RoomRelease, work?: AtWork): Promise<boolean> {
-    this.asked = on; this.atWork(work); const ask = ++this.asks;
+    this.asked = on; this.space = undefined; this.atWork(work); const ask = ++this.asks;
     if (!on) { const o = this.someone?.object(); if (o) o.visible = false; this.draw(); return true; }
     if (!from || !this.placed) return false;
-    const { RoomAvatar } = await import("./room-person-renderer.ts"), model = this.placed, current = () => this.asked && this.placed === model && this.asks === ask;
-    if (!current()) return false;
     const [east, , south] = this.first, left = new THREE.Vector3(-south, 0, east).normalize(), { min, max } = this.box, beside = { x: (left.x < 0 ? min : max).x + left.x * .5, z: (left.z < 0 ? min : max).z + left.z * .5 };
     const turn = work ? work.k / work.opening.count * 2 * Math.PI : 0, out = work ? work.opening.outer + TOES : 0;
     const look = work && [0, 1, 2].map((k) => work.points.reduce((a, p) => a + p.at[k]!, 0) / work.points.length - (k === 2 ? work.feet : 0)) as [number, number, number] | undefined;
     const who: RoomPerson = work ? { id: "work", label: "Person", stand: { x: out * Math.cos(turn), y: out * Math.sin(turn), heading: THREE.MathUtils.radToDeg(turn) + 180, release: from.id }, state: { style: "dressed", sex: work.sex, tone: "medium", glasses: false, headset: false, preset: null, body: work.shape, posture: "standing" } } : { id: "scale", label: "Person", stand: { x: beside.x, y: -beside.z, heading: THREE.MathUtils.radToDeg(Math.atan2(-south, east)) + 19, release: from.id },
       state: { style: "dressed", sex: "female", tone: "medium", glasses: false, headset: false, preset: null, body: {}, posture: "standing" } };
+    // the place is taken before anybody stands there, so that nothing moves when they come
+    this.space = work ? standing(this.sight.position.x + who.stand!.x, this.sight.position.y + work.feet, this.sight.position.z - who.stand!.y, (work.shape.stature ?? 1700) / 1000) : standing(beside.x, this.floor.position.y, beside.z, 1.63);
+    const { RoomAvatar } = await import("./room-person-renderer.ts"), model = this.placed, current = () => this.asked && this.placed === model && this.asks === ask;
+    if (!current()) return false;
     const a = this.someone ??= new RoomAvatar(this.renderer, async () => {});
     await a.stand(this.people, from, who, look ? { look } : {}, current);
     if (!current()) return false;
@@ -316,24 +368,25 @@ export class ComponentView {
   private sign(text: string, at: THREE.Vector3) {
     this.drawn(220, 80, (g) => { g.fillStyle = "#fbfcf8"; g.beginPath(); g.roundRect(4, 4, 212, 72, 18); g.fill(); g.lineWidth = 3; g.strokeStyle = "#20332c"; g.stroke(); g.fillStyle = "#20332c"; g.font = "600 46px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 110, 42); }, at, .13, 12);
   }
-  /** A cut across an axis (the vertical one most square to where the camera stands, without one), its near half taken away: through
-   *  the model's own middle line, where that goes through it or through the part `node`, else half way. */
-  cutAt(axis?: Axis, node?: string): NonNullable<Look["cut"]> {
-    const d = this.camera.position.clone().sub(this.controls.target), model = { x: d.x, y: -d.z, z: d.y };
-    const a = axis ?? (Math.abs(model.x) > Math.abs(model.y) ? "x" : "y"), [lo, hi] = this.ends(a), [from, to] = this.ends(a, this.bounds(node)), zero = -from / (to - from);
-    const at = a !== "z" && zero > .2 && zero < .8 ? 0 : (from + to) / 2; return { axis: a, away: model[a] >= 0 ? 1 : -1, at: (at - lo) / (hi - lo) };
+  /** A cut across an axis (the vertical one most square to where the camera stands, or to `from`, without one), its near half taken away:
+   *  through the model's own middle line, where that goes through it or through the part `node`, else half way; measured as it was built, whatever is out or adjusted at this moment. */
+  cutAt(axis?: Axis, node?: string, from?: Side): NonNullable<Look["cut"]> {
+    const [east, up, south] = from ?? this.side(), model = { x: east, y: -south, z: up }, a = axis ?? (Math.abs(model.x) > Math.abs(model.y) ? "x" : "y"), away = model[a] >= 0 ? 1 : -1;
+    if (!this.placed) return { axis: a, away, at: .5 };
+    const b = new THREE.Box3(); if (node) for (const m of this.under(node)) b.union(this.built.get(m)!);
+    const [lo, hi] = this.ends(a), [first, last] = this.ends(a, b.isEmpty() ? this.box : b), zero = -first / (last - first), at = a !== "z" && zero > .2 && zero < .8 ? 0 : (first + last) / 2; return { axis: a, away, at: (at - lo) / (hi - lo) };
   }
-  /** The camera square to a cut, a level one from steeply above (or below). */
-  face(cut: NonNullable<Look["cut"]>, node?: string) {
-    const d = this.camera.position.clone().sub(this.controls.target).setY(0).normalize().multiplyScalar(.45), k = cut.away;
-    this.fit(node, cut.axis === "x" ? [k, .06, 0] : cut.axis === "y" ? [0, .06, -k] : [d.x, k, d.z]);
+  /** The camera square to a cut; a level one from steeply above (or below), on the side of `from` or of where it stands now. */
+  face(cut: NonNullable<Look["cut"]>, node?: string, from?: Side) {
+    const [east, , south] = from ?? this.side(), flat = .45 / (Math.hypot(east, south) || 1), k = cut.away;
+    this.fit(node, cut.axis === "x" ? [k, .06, 0] : cut.axis === "y" ? [0, .06, -k] : [east * flat, k, south * flat]);
   }
   /** The two ends of a box, the model's without one, along one of the model's axes. */
   private ends(a: Axis, { min, max } = this.box): [number, number] { return a === "x" ? [min.x, max.x] : a === "y" ? [-max.z, -min.z] : [min.y, max.y]; }
 
   set(look: Look) {
     if (!this.placed) return;
-    if (JSON.stringify(look.pose) !== JSON.stringify(this.look.pose)) this.placed.apply({ x: 0, y: 0, yaw: 0, pose: look.pose } as Parameters<PlacedAsset["apply"]>[0], false);
+    const recut = JSON.stringify(look.cut) !== JSON.stringify(this.look.cut); if (JSON.stringify(look.pose) !== JSON.stringify(this.look.pose)) this.placed.apply({ x: 0, y: 0, yaw: 0, pose: look.pose } as Parameters<PlacedAsset["apply"]>[0], false);
     const moved = look.out !== this.look.out, lids = JSON.stringify(look.covers) !== JSON.stringify(this.look.covers);
     if (moved) this.part(look.out);
     this.look = look; if (lids) this.cover(); this.placed.holder.updateMatrixWorld(true);
@@ -344,6 +397,7 @@ export class ComponentView {
       const [lo, hi] = this.ends(axis);
       this.plane.set(normal.multiplyScalar(-away), away * (lo + (hi - lo) * at)); this.planes.push(this.plane);
     }
+    if (this.framed && recut) this.aim();      // what is framed stays framed; for what is adjusted there is room already
     this.paint();
   }
 
@@ -357,7 +411,7 @@ export class ComponentView {
       for (const x of [own].flat()) Object.assign(x, chosen?.has(m) || subject.has(m) ? { stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp } : { stencilWrite: false });
       const lit = (chosen?.has(m) && rest === "shown") || subject.has(m) || marked.has(m) ? .8 : over?.has(m) ? .35 : 0, hue = subject.has(m) ? ACCENT : marked.get(m) ?? ACCENT;
       m.userData.lit = lit; m.userData.hue = hue; m.userData.whole = round.has(m);
-      for (const x of [own].flat()) x.clippingPlanes = round.has(m) ? null : this.planes;
+      for (const x of [own].flat()) { x.clippingPlanes = round.has(m) ? null : this.planes; x.side = (x.userData.side ??= x.side) as THREE.Side; }      // a cut may turn it (cap)
       for (const x of [own].flat()) if (x instanceof THREE.MeshStandardMaterial) {
         x.userData.plain ??= x.color.clone(); x.color.copy(x.userData.plain as THREE.Color).lerp(hue, lit);
       }
@@ -425,24 +479,27 @@ export class ComponentView {
   /** How much of the picture's foot the bar over it takes, in pixels. */
   private foot = 0;
   above(foot: number) { if (Math.abs(foot - this.foot) > 1) { this.foot = foot; this.resize(); } }
-  /** The side the model is seen from now. */
-  side(): Side { return this.camera.position.clone().sub(this.controls.target).normalize().toArray(); }
+  /** The side the model is seen from now, or will be when the camera has come to rest. */
+  side(): Side { const d = this.camera.position.clone().sub(this.controls.target); return d.lengthSq() ? d.normalize().toArray() : this.first; }
+  /** The canvas is empty once its size has changed: drawn again here, in the same task, so that nobody sees that. */
   private resize() {
-    const w = this.host.clientWidth || 1, h = this.host.clientHeight || 1;
-    this.camera.aspect = w / h; this.camera.setViewOffset(w, h, 0, this.foot / 2, w, h); this.renderer.setSize(w, h); this.draw();
+    const w = this.host.clientWidth || 1, h = this.host.clientHeight || 1, eye = this.kept ?? this.eye(), size = this.renderer.getSize(new THREE.Vector2()), same = size.x === w && size.y === h;
+    this.camera.aspect = w / h; if (!same) this.renderer.setSize(w, h); this.camera.setViewOffset(w, h, 0, this.foot / 2, w, h);
+    if (this.placed) { this.limits(); if (this.framed) this.aim(); else this.put(eye); } if (same || !this.placed) this.draw(); else this.render();
+  }
+  private render(now = performance.now()) {
+    const [target, position] = this.goal(), c = this.camera, way = c.quaternion.clone(), t = this.move ? clamp((now - this.move.start) / TURN_MS, 0, 1) : 1, k = 1 - (1 - t) ** 3; if (t === 1) this.move = undefined;
+    const at: [THREE.Vector3, THREE.Vector3] = this.move ? [this.move.from[0].clone().lerp(target, k), this.move.from[1].clone().lerp(position, k)] : [target, position];
+    if (this.move) { c.position.copy(at[1]); c.lookAt(at[0]); } this.renderer.render(this.scene, c); c.position.copy(position); c.quaternion.copy(way); if (this.placed) this.seen = at;
+    this.host.dataset.drawn = String(Number(this.host.dataset.drawn ?? 0) + 1);
   }
   draw() { this.frame ||= requestAnimationFrame((now) => {
     this.frame = 0;
-    if (this.move) {
-      const { from, to, start } = this.move, t = Math.min(1, Math.max(0, (now - start) / TURN_MS)), k = 1 - (1 - t) ** 3;
-      this.controls.target.lerpVectors(from[0], to[0], k); this.camera.position.lerpVectors(from[1], to[1], k); if (t === 1) this.move = undefined;
-    }
     if (this.run) {
       const { start, ms, each } = this.run, t = Math.min(1, Math.max(0, (now - start) / ms)); if (t === 1) this.run = undefined;
       each(t);
     }
-    if (this.controls.update() || this.move || this.run) this.draw();
-    this.renderer.render(this.scene, this.camera); this.host.dataset.drawn = String(Number(this.host.dataset.drawn ?? 0) + 1);
+    const swings = this.controls.update(); this.render(now); if (swings || this.move || this.run) this.draw();
   }); }
   dispose() { cancelAnimationFrame(this.frame); this.watch.disconnect(); this.controls.dispose(); this.clear(); this.environment.dispose(); this.renderer.dispose(); }
 }

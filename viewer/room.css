@@ -18,7 +18,8 @@
 .rm-shell { position: fixed; inset: 0; display: grid; grid-template-columns: var(--rm-panel-width, 302px) minmax(0, 1fr); }
 .rm-panel { grid-row: 1; grid-column: 1; min-width: 0; overflow: hidden; z-index: 5; display: flex; flex-direction: column; background: var(--rm-paper); border-right: 1px solid #cfd5cc; }
 .rm-panel-closed { grid-template-columns: 0 minmax(0, 1fr); }
-.rm-panel-closed .rm-panel, .rm-panel-closed .rm-grip { visibility: hidden; }
+.rm-panel-closed :is(.rm-panel, .cp-panel, .rm-grip) { visibility: hidden; }
+.rm-panel-closed :is(.rm-panel, .cp-panel) { width: var(--rm-panel-width); }  /* what it holds keeps its shape and its place */
 .rm-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; flex: none; vertical-align: middle; }
 .rm-brand-row { position: relative; z-index: 6; min-height: 50px; display: flex; gap: 9px; align-items: center; padding: 0 8px 0 15px; border-bottom: 1px solid var(--rm-faint); }
 .rm-brand { display: inline-flex; gap: 9px; align-items: center; color: #243a2f; font-size: 21px; font-weight: 650; letter-spacing: -.065em; text-decoration: none; }
@@ -152,15 +153,17 @@
 .rm-notice .rm-icon-action { flex: none; }
 .rm-grip { position: absolute; z-index: 7; top: 0; bottom: 0; left: calc(var(--rm-panel-width) - 3px); width: 7px; touch-action: none; cursor: col-resize; }
 .rm-grip::before { content: ''; position: absolute; top: 47%; left: 2px; width: 3px; height: 28px; background: #b9c5b7; border-radius: 3px; }
-.rm-grip:hover::before, .rm-snap .rm-grip::before { background: var(--rm-accent); }
+.rm-grip:is(:hover, :active)::before { background: var(--rm-accent); }
 /* The tab on the panel's edge that folds it away, and the one at the drawing's edge that brings it back. */
 .rm-button.rm-edge-tab { position: absolute; z-index: 8; top: 10px; width: 24px; min-height: 40px; padding: 0; border: 1px solid #cfd5cc; border-left: 0; border-radius: 0 6px 6px 0; background: var(--rm-paper); color: var(--rm-muted); box-shadow: 2px 1px 5px #243a2f14; }
 .rm-button.rm-edge-tab .rm-icon { width: 14px; height: 14px; stroke-width: 2; }
 .rm-button.rm-edge-tab:hover { background: #eff3ec; color: var(--rm-accent); }
 .rm-hide { left: var(--rm-panel-width, 302px); }
 .rm-panel-closed .rm-hide { display: none; }
-.rm-button.rm-reopen { display: none; left: 0; }
+.rm-button.rm-reopen { display: none; left: 0; touch-action: none; }
 .rm-panel-closed .rm-reopen { display: inline-flex; }
+/* a finger needs more to hold than a pointer */
+@media (pointer: coarse) { .rm-grip { width: 24px; left: calc(var(--rm-panel-width) - 12px); } .rm-grip::before { left: 11px; } .rm-button.rm-edge-tab { width: 32px; min-height: 44px; } }
 .rm-backdrop { display: none; }
 .rm-directory, .rm-loading { height: 100dvh; overflow: auto; padding: clamp(24px, 5vw, 70px); background: var(--rm-paper); }
 .rm-loading { display: grid; align-content: start; justify-items: start; gap: 30px; }
@@ -270,7 +273,6 @@
 .hy-editor .hy-item[aria-current] {font-weight:600;color:#214f40}
 .hy-editor .hy-item .rm-icon {width:15px;height:15px;color:var(--rm-accent)}
 .hy-editor .hy-action {color:var(--rm-accent)}
-.hy-link-field {font:inherit;width:100%;box-sizing:border-box;user-select:all}
 .hy-editor .hy-divider {border-top:1px solid var(--rm-faint);margin:4px 2px}
 .hy-editor .hy-note {padding:7px 8px;color:var(--rm-muted);font-size:12px}
 

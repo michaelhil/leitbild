@@ -15,6 +15,16 @@ import { runtimeParams } from "./bundle.ts";
 import { demoFiles } from "./demo-files.ts";
 import { ROOT } from "./timeline.ts";
 
+/** The component page is the same page at an address of its own, under its own name: a chat program shows a link's title and sentence as the
+ *  page is served, before any script runs, and never learns what stands after the #. */
+export function componentsPage(page: string): string {
+  for (const [from, to] of [[/<title>[^<]*<\/title>/g, "<title>Components · Synergon</title>"], [/<meta name="description" content="[^"]*">/g, '<meta name="description" content="Every component in Synergon on a page of its own: what is known about it, its parts, and its 3-D model to turn, cut open and take apart.">']] as const) {
+    if (page.match(from)?.length !== 1) throw new Error(`viewer/room.html needs exactly one ${from.source}`);
+    page = page.replace(from, to);
+  }
+  return page;
+}
+
 /** `revision`: the release the page says it is of, compared with the server's on every open (viewer/release-entry.js). */
 export async function buildRoomRelease(out: string, revision?: string) {
   const view = join(ROOT, "viewer");
@@ -70,9 +80,9 @@ export async function buildRoomRelease(out: string, revision?: string) {
     // so a release ships only its own editions (scenes pinned to earlier ones resolve from the server's own archive);
     // with tmp itself as buildDir that archive was the system temp folder, shared by every checkout on the machine
     const { catalog, files, onDisk, shipped, cards } = await loadRoomLibrary(join(tmp, "build"));
-    // the component page: the same page at an address of its own (the proxy serves a folder's index.html), and its cards
+    // the component page (the proxy serves a folder's index.html), and its cards
     mkdirSync(join(out, "components"), { recursive: true });
-    copyFileSync(join(out, "index.html"), join(out, "components", "index.html"));
+    writeFileSync(join(out, "components", "index.html"), componentsPage(readFileSync(join(out, "index.html"), "utf8")));
     for (const [name, text] of cardFiles(cards)) writeFileSync(join(out, "components", name), text);
     const pins = catalog.releases.map(({ id, digest }) => ({ id, digest }));
     if (!catalog.releases.some(r => r.kind === "station")) throw new Error("No built-in station edition for the public release");

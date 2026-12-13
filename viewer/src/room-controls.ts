@@ -1,7 +1,7 @@
 // Small controls shared by the room editor and its workspace directory.
 import { h } from './dom.ts';
 
-const paths = {
+export const paths = {
   logo: 'M3 6.5 12 2l9 4.5-9 4.6z M3 11.3l9 4.6 9-4.6 M3 16.2l9 4.6 9-4.6',
   room: 'M3 3h18v18h-7m-5 0H3V3m6 18v-5a5 5 0 0 1 5 5',
   station: 'M3 4h12v8H3z M9 12v4m-5 0h10m4-7v6h3v4h-7v-4h4m-2 4v2m4-2v2',
@@ -10,6 +10,7 @@ const paths = {
   layers: 'm3 8 9-5 9 5-9 5z M3 12l9 5 9-5 M3 16l9 5 9-5',
   measure: 'm3 15 12-12 6 6L9 21z M12 6l3 3m-6 0 2 2m-5 1 3 3',
   pop: 'M13 3h8v8m0-8L10 14M9 5H4v15h15v-5',
+  link: 'M9.5 14.5l5-5 M11 6.5l2-2a4.6 4.6 0 0 1 6.5 6.5l-2 2 M13 17.5l-2 2a4.6 4.6 0 0 1-6.5-6.5l2-2',
   plus: 'M12 5v14 M5 12h14', chevron: 'm7 10 5 5 5-5', next: 'm9 6 6 6-6 6',
   collapse: 'M3 4h18v16H3z M9 4v16m8-11-3 3 3 3', expand: 'M3 4h18v16H3z M9 4v16m4-11 3 3-3 3',
   undo: 'M9 4 3 10l6 6 M4 10h10a6 6 0 0 1 6 6v3',
@@ -72,53 +73,79 @@ export function section(title: string, ...content: (Node | string)[]) {
 export function stored(key: string) { try { return localStorage.getItem(key); } catch { return null; } }
 export function store(key: string, value: string) { try { localStorage.setItem(key, value); } catch { /* session still works */ } }
 
-/** Pointer and keyboard resizing use the same collapse threshold. Narrow viewports start with the drawing visible. */
-export function wirePanel(shell: HTMLElement, panel: HTMLElement, grip: HTMLElement, reopen: HTMLButtonElement, collapse: HTMLButtonElement) {
-  const small = matchMedia('(max-width: 700px)');
-  const min = 252, max = 460, key = 'synergon.roomPanelWidth';
-  const saved = Number(stored(key)); let width = saved >= min && saved <= max ? saved : 302;
-  let collapsed = small.matches || stored('synergon.roomPanelClosed') === 'yes';
+/** Copies a text, also where the browser keeps its clipboard to itself; fails when it allows neither way. */
+export async function copyText(text: string) {
+  try { await navigator.clipboard.writeText(text); return; } catch { /* the older way */ }
+  const t = h('textarea'), was = document.activeElement; t.value = text; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.append(t); t.select();
+  const done = document.execCommand('copy'); t.remove(); if (was instanceof HTMLElement) was.focus({ preventScroll: true });
+  if (!done) throw new Error('This browser does not let the page copy.');
+}
+/** Copies an address, as it is when pressed, and says so for a moment in a tag under it. Built once; it stands beside a title. */
+export function linkButton(address: () => string): HTMLElement {
+  const said = h('span', 'rm-copied'), b = iconAction('Copy link to this view', () => void copyText(address()).then(() => say('Link to this view copied', 'check', 1600), () => say('Copy it from the address bar', 'link', 4000)), 'link');
+  let back = 0; said.setAttribute('role', 'status');
+  const show = (text: string, glyph: Glyph) => { said.textContent = text; b.firstElementChild!.replaceWith(icon(glyph)); };
+  const say = (text: string, glyph: Glyph, ms: number) => { show(text, glyph); clearTimeout(back); back = window.setTimeout(() => show('', 'link'), ms); };
+  return h('span', 'rm-copy', b, said);
+}
+
+/** What differs between the pages with a panel. `key`: where its width is kept; `closed`: where it is kept that it is folded away, if at all.
+ *  `leave`: what always stays for the drawing beside it. On a window as narrow as `narrow` it lies `over` the drawing and starts folded
+ *  away, or else is always there. */
+export interface PanelOptions { key: string; closed?: string; min: number; max: number; start: number; leave?: number; narrow: string; over: boolean }
+/** A panel as wide as its edge is dragged (or moved with the arrow keys). Dragged to less than half its least width it folds away at once, and
+ *  comes back when pulled out again, also by the tab that is left on the edge. Pressed, that tab opens it as wide as it was. */
+export function wirePanel(shell: HTMLElement, panel: HTMLElement, grip: HTMLElement, reopen: HTMLButtonElement, collapse: HTMLButtonElement, { key, closed, min, max, start, leave = 0, narrow, over }: PanelOptions) {
+  const small = matchMedia(narrow), opens = () => small.matches ? !over : !(closed && stored(closed) === 'yes');
+  const saved = Number(stored(key)); let width = start, folded = false;
+  // the style itself holds what the window has no room for, so a smaller window needs nothing done
   const setWidth = (w: number) => {
-    width = Math.min(max, Math.max(min, Math.round(w)));
-    shell.style.setProperty('--rm-panel-width', width + 'px'); grip.setAttribute('aria-valuenow', String(width));
+    width = Math.min(max, Math.max(min, Math.round(w))); shell.style.setProperty('--rm-panel-width', `min(${width}px, 100vw - ${leave}px)`);
+    grip.setAttribute('aria-valuenow', String(Math.min(width, innerWidth - leave)));
   };
-  function show(open: boolean) {
-    collapsed = !open; shell.classList.toggle('rm-panel-closed', collapsed); panel.inert = collapsed;
-    reopen.setAttribute('aria-expanded', String(open)); grip.tabIndex = open ? 0 : -1;
-    if (!small.matches) store('synergon.roomPanelClosed', collapsed ? 'yes' : 'no');
-  }
-  setWidth(width); show(!collapsed);
+  const fold = (away: boolean) => {
+    folded = away; shell.classList.toggle('rm-panel-closed', away); panel.inert = away;
+    reopen.setAttribute('aria-expanded', String(!away)); grip.tabIndex = away ? -1 : 0;
+  };
+  function show(open: boolean) { fold(!open); if (closed && !small.matches) store(closed, open ? 'no' : 'yes'); }
+  const away = () => { show(false); reopen.focus(); };
+  setWidth(saved >= min && saved <= max ? saved : start); show(opens());
   reopen.addEventListener('click', () => { show(true); collapse.focus(); });
-  collapse.addEventListener('click', () => { show(false); reopen.focus(); });
-  const backdrop = h('button', 'rm-backdrop'); backdrop.type = 'button'; backdrop.setAttribute('aria-label', 'Close workspace panel');
-  backdrop.tabIndex = -1; backdrop.onclick = () => show(false); shell.append(backdrop);
-  small.addEventListener('change', () => show(!small.matches && stored('synergon.roomPanelClosed') !== 'yes'));
-  grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical'); grip.setAttribute('aria-label', 'Workspace panel width');
+  collapse.addEventListener('click', away);
+  if (over) {
+    const backdrop = h('button', 'rm-backdrop'); backdrop.type = 'button'; backdrop.setAttribute('aria-label', 'Close the panel');
+    backdrop.tabIndex = -1; backdrop.onclick = () => show(false); shell.append(backdrop);
+    for (const el of [panel, collapse]) el.addEventListener('keydown', e => { if (e.key === 'Escape' && small.matches) away(); });
+  }
+  small.addEventListener('change', () => show(opens()));
+  grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical'); grip.setAttribute('aria-label', 'Panel width');
   grip.setAttribute('aria-valuemin', String(min)); grip.setAttribute('aria-valuemax', String(max));
   grip.title = 'Drag to resize. Click to collapse.';
-  let drag: { id: number; x: number; width: number; distance: number } | null = null;
-  grip.addEventListener('pointerdown', e => {
+  /** `from`: the width the drag started at, as shown, so 0 from the tab; `was`: the one to come back to when it ends folded away. */
+  let drag: { id: number; x: number; from: number; was: number; moved: boolean } | null = null;
+  const press = (held: HTMLElement, e: PointerEvent, from: number) => {
     if (e.button !== 0) return;
-    drag = { id: e.pointerId, x: e.clientX, width, distance: 0 }; grip.setPointerCapture(e.pointerId); e.preventDefault();
-  });
-  grip.addEventListener('pointermove', e => {
+    drag = { id: e.pointerId, x: e.clientX, from, was: width, moved: false }; held.setPointerCapture(e.pointerId); e.preventDefault();
+  };
+  const pull = (e: PointerEvent) => {
     if (drag?.id !== e.pointerId) return;
-    const delta = e.clientX - drag.x; drag.distance = Math.max(drag.distance, Math.abs(delta));
-    if (drag.distance > 3) {
-      const proposed = drag.width + delta; shell.classList.toggle('rm-snap', proposed < min / 2);
-      setWidth(proposed);
-    }
-  });
+    const by = e.clientX - drag.x; if (!(drag.moved ||= Math.abs(by) > 3)) return;
+    grip.setPointerCapture(e.pointerId);  // the tab is gone once the panel is there
+    const less = drag.from + by < min / 2; if (less !== folded) fold(less);
+    if (!less) setWidth(drag.from + by);
+  };
+  grip.addEventListener('pointerdown', e => press(grip, e, panel.offsetWidth)); grip.addEventListener('pointermove', pull);
+  // over the drawing a panel has one width, so there the tab is only pressed
+  reopen.addEventListener('pointerdown', e => { if (!small.matches) press(reopen, e, 0); }); reopen.addEventListener('pointermove', pull);
+  for (const end of ['pointerup', 'pointercancel']) reopen.addEventListener(end, () => { drag = null; });
   grip.addEventListener('pointerup', e => {
     if (drag?.id !== e.pointerId) return;
-    const snap = shell.classList.contains('rm-snap') || drag.distance < 4;
-    if (snap) { setWidth(drag.width); show(false); reopen.focus(); } else store(key, String(width));
-    drag = null; shell.classList.remove('rm-snap');
+    if (folded || !drag.moved) { setWidth(drag.was); away(); } else { show(true); store(key, String(width)); }
+    drag = null;
   });
-  grip.addEventListener('pointercancel', () => { if (drag) setWidth(drag.width); drag = null; shell.classList.remove('rm-snap'); });
+  grip.addEventListener('pointercancel', () => { if (drag) { setWidth(drag.was); fold(!drag.from); } drag = null; });
   grip.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setWidth(width + (e.key === 'ArrowLeft' ? -16 : 16)); store(key, String(width)); }
-    if (e.key === 'Enter' || e.key === 'Home') { e.preventDefault(); show(false); reopen.focus(); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setWidth(panel.offsetWidth + (e.key === 'ArrowLeft' ? -16 : 16)); store(key, String(width)); }
+    if (e.key === 'Enter' || e.key === 'Home') { e.preventDefault(); away(); }
   });
-  panel.addEventListener('keydown', e => { if (e.key === 'Escape' && small.matches) { show(false); reopen.focus(); } });
 }

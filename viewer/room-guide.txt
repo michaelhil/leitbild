@@ -38,6 +38,7 @@ measure.distance takes from and to, each {"part":"...","member":"..."}. Every pl
 
 ## Look at one component
 /components/ shows every component of the library on its own, with its facts, parts and connections; /components/#{component}/{part} opens one of its parts, for example /components/#task-chair/seat. Give the user such a link when they ask what something is or looks like inside.
+A link can open any view of it, for example ?tab=parts, ?fact={fact name}, ?cut=x (or -x, y, -y, z, -z; ?cut=-y,0.3 says where), ?apart=all or ?apart={part}, ?job={job}&step={step} (&briefing=yes), ?reach={work}&below={metres}, ?tab=run&start={start}&set.{setting}={option}, /components/#reactor-coolant-pump/motor/rotor?rest=hidden. Take ids from the component's card. What it leaves out is as the component first opens.
 The same as data: GET /components/index.json lists the components ({id,label,from,model,parts}); GET /components/{component}.json is one component's card: facts ({name,label,value,unit,range,allowed,known,evidence}), parts (each with its facts; parent is the part it belongs to) and ports. known says how a value is known (document, measured, photo, computed, decided, assumed, invented); say so when you pass a value on, and say it when no value is stated (no value field). Temperatures are in kelvin.
 
 ## People

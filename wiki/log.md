@@ -3068,3 +3068,21 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 - `bun run deploy` sends all its commands and the upload over one SSH login instead of one login each ([deployment](50-implementation/deployment.md)),
   after the cut-off deploy of the night. Tried against the real server with ten read-only commands: one login, 0.1 s each after the first.
   The switch-back test checks that every command and the upload use it. The next release is its first full use.
+
+## 2026-12-13 · A link to any view of a component, and a panel as wide as its reader wants
+
+- The owner: "i want to be able to directly send people URLs launching into certain functoinalities on a component", universal, without a
+  separate button for each; and a panel that can be resized and folds away. Five specialists looked at it in parallel (addresses, looks,
+  what senders and receivers need, could it be simpler, how it breaks); the simpler one's working trial became the base.
+- One address, one picture: [the component page](50-implementation/component-page.md) keeps what it shows in its address and draws itself from
+  that, so a link to any tab, part, fact, cut, step, briefing, run or reach case exists by itself, and for what is added later too. A link icon
+  beside the title copies it. Not asked for, but missed otherwise: one fact, what was set, where somebody has turned the model, and a
+  plain word when a link names something that is gone.
+- Old links to a job, a run or a see-and-reach case (`#<component>/jobs/…`) no longer work; `#<component>` and `#<component>/<part>` do.
+- Put right on the way: the page stayed at "Loading the model." when something was chosen too early; the camera moved by itself seconds after
+  the model stood there; the picture was empty while its size changed; Back kept the cut of the view before.
+- Three fresh reviews (code, looks, simplicity) then found what a first version gets wrong: links in the panel that still held the address of
+  before and so undid what had been set, a linked fact or part out of sight on arrival, a desk that left the picture when it was raised, and
+  phone links to a run or a job that did not say which component they are about. All put right. Furniture is now framed for the room its
+  adjustments can need, so that nothing moves while somebody adjusts it.
+- `tools/component-links-check.ts` opens every kind of view of every component cold and compares it with the one reached by clicking.

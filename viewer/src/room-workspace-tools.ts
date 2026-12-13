@@ -1,6 +1,6 @@
 import { h, link } from "./dom.ts";
 import { ask } from "./dialog.ts";
-import { field, select } from "./room-controls.ts";
+import { copyText, field, paths, select } from "./room-controls.ts";
 import { readLayersLink, readRoomViewLink, type CameraPreset } from "./room-camera-state.ts";
 import { CABLING, type CablingList } from "./room-cabling.ts";
 import { DESIGN } from "../../shared/room-design-names.ts";
@@ -28,7 +28,7 @@ interface ToolsOptions {
   apiRoot: string;
 }
 const symbols = {
-  link: "M10 14l4-4m-5-2 2-2a4 4 0 0 1 6 6l-2 2m0 2-2 2a4 4 0 0 1-6-6l2-2",
+  link: paths.link,
   picture: "M3 7h5l2-3h4l2 3h5v13H3z M15 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
   trace: "M4 6h16M4 12h4l2-4 4 9 2-5h4M4 20h16",
   settings:
@@ -94,22 +94,6 @@ function check(label: string, value: boolean, change: (on: boolean) => void) {
   box.checked = value;
   box.onchange = () => change(box.checked);
   return h("label", "rw-check", box, label);
-}
-async function copy(value: string) {
-  try {
-    await navigator.clipboard.writeText(value);
-    return;
-  } catch {
-    /* Fall back to the selected permission-compatible field. */
-  }
-  const t = h("textarea");
-  t.value = value;
-  t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
-  document.body.append(t);
-  t.select();
-  const done = document.execCommand("copy");
-  t.remove();
-  if (!done) throw new Error("Clipboard access is unavailable in this browser.");
 }
 export function mountRoomWorkspaceTools(o: ToolsOptions) {
   type Panel = "Settings" | "Activity" | "Views";
@@ -198,7 +182,7 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
     const url = new URL(location.href);
     const state = view.cameraState();
     url.hash = new URLSearchParams({ view: JSON.stringify(state) }).toString();
-    void copy(url.href)
+    void copyText(url.href)
       .then(() => o.notify("View link copied."))
       .catch(report);
   });
@@ -433,7 +417,7 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
     input.onclick = () => input.select();
     const copyEndpoint = h("button", "rm-button", "Copy MCP endpoint");
     copyEndpoint.onclick = () =>
-      void copy(endpoint)
+      void copyText(endpoint)
         .then(() => o.notify("Scene endpoint copied."))
         .catch(report);
     const all = h("button", "rm-button", "All credits");

@@ -2,7 +2,7 @@
 import { API, apiRoot, publicSite, sceneURL } from './room-paths.ts';
 import { earlyFetch } from './room-early.ts';
 import { h, link } from './dom.ts';
-import { action, ALT_KEY, brand, displayNumber, field, icon, iconAction, metresText, section, select, store, stored, wirePanel, type Glyph } from './room-controls.ts';
+import { action, ALT_KEY, brand, displayNumber, field, icon, iconAction, metresText, copyText, section, select, store, stored, wirePanel, type Glyph } from './room-controls.ts';
 import { sliderRow, type SliderSpec, type Drag } from "./room-slider.ts";
 import { componentCard, componentPanel, floatingCard, placeFloatingCard, replaceComponentCard, type BeginPoseGesture } from './room-component-card.ts';
 import {mountRoomWorkspaceTools} from './room-workspace-tools.ts';
@@ -198,7 +198,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
   const nav=h('div','rm-panel-foot',fit,undo);
   pane.append(railTop,tabs,scroll,h('footer','rm-panel-tools',status,nav,toolbar));
   const shell = h('div', 'rm-shell', pane, resize, hide, drawing, open); document.body.replaceChildren(shell);
-  wirePanel(shell, pane, resize, open, hide);
+  wirePanel(shell, pane, resize, open, hide, { key: 'synergon.roomPanelWidth', min: 252, max: 460, start: 302, narrow: '(max-width: 700px)', over: true, closed: 'synergon.roomPanelClosed' });
   let placementVersion = scene.version;
   let scopeBefore: string|null=null, roomTab: PanelTab | undefined;
   const view = mountRoomView(stage, {
@@ -1372,7 +1372,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
       const keys = () => Object.entries(sceneContent().shows).flatMap(([i, screens]) => Object.entries(screens).filter(([, v]) => v.source === id).map(([k]) => screenKey(i, k)));
       const codeBox = h('input', 'rm-sim-code'); codeBox.readOnly = true; codeBox.value = code; codeBox.setAttribute('aria-label', 'Run code');
       codeBox.title = 'Another scene joins this run with this code'; codeBox.onfocus = () => codeBox.select();
-      const copy = action('Copy', () => { void navigator.clipboard?.writeText(code).then(() => tell('Run code copied.'), () => codeBox.select()); }, undefined, 'rm-text-action');
+      const copy = action('Copy', () => { void copyText(code).then(() => tell('Run code copied.'), () => codeBox.select()); }, undefined, 'rm-text-action');
       body.append(h('div', 'rm-sim-run', h('strong', null, (app?.label ?? src.app) + ' · ' + src.label),
         statusLine(keys),
         ...(code ? [field('Run code', h('div', 'rm-sim-row', codeBox, copy))] : []),

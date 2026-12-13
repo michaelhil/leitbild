@@ -1,8 +1,8 @@
 ---
 title: Checks
-tldr: Every automatic check of the asset and the platform, C-01 to C-125, with what each verifies, the real failure it exists to catch and its result. 
+tldr: Every automatic check of the asset and the platform, C-01 to C-127, with what each verifies, the real failure it exists to catch and its result. 
 status: living
-updated: 2026-12-09
+updated: 2026-12-13
 tags: [checks, quality, method, viewer]
 ---
 
@@ -258,6 +258,15 @@ both run in the default run, after the unit tests. C-122 came with step 2 and ru
 | C-125 | simulations | `bun test ./simulations`: each simulation against what was measured, its own energy account, shorter steps, and values that cannot be | a clock that stood still on a fast screen, because steps shorter than 0.05 s were rounded away |
 | C-126 | work through openings | Every opening a spec names is a hole in the built model, with its edges within 15 mm of where the spec has them, and every point of a `[work]` table lies on its part (`generator/sight.ts`, also tested on a cupboard made in the test) | the answer about sight and reach rests on the spec's numbers; a model changed without them would leave it wrong and unnoticed |
 
+### The component page and its addresses (2026-12-13)
+
+Until then no browser check opened [the component page](../50-implementation/component-page.md). C-127 runs in the full run only.
+
+| ID | Where | Verifies, and how | The failure it exists to catch |
+|---|---|---|---|
+| C-127 | `component links` (`tools/component-links-check.ts`, headless Chromium) | Every component of the library is walked by pressing what its page offers; no component, part or job is named in the check. One address is one picture: the same state, links, camera and, for one of each sort, pixels after the press, after Back, opened cold, reached from another address, in a window of another size and asked for while the model loads. The tabs always keep what the address says now. What the page writes reads back to itself; a link makes a Back step, a tool none. Nothing moves once the page is ready. An address of something that is not there ends at the nearest thing that is, corrected, with a line that says what is gone; a number out of range is corrected without one. The copy icon hands over the address in every mode. The panel is resized, folded and opened again, also while the picture moves, and the picture is never empty | a link clicked while the model loaded left the page loading for ever; the camera moved by itself 6 to 10 s after the model was there; a cut, a tab or a person stayed on at an address that said nothing of them; a resized picture was empty at every step |
+| – | `kit tests` (C-02): `generator/component-cards.test.ts`, 2 tests | For every part, fact, job, step, work, joint, start and setting of every card: the address reads back as what was put in, and every id in it uses only letters, digits and `- _ . /`. Broken text never throws; a plain `#<component>`, as Leitbild links to it, still works | an id that a mail or chat program cuts or rewrites |
+
 ## Check of the distribution build (`bun run dist`)
 
 | Id | Verifies, and how | The failure it exists to catch | Result |
@@ -316,6 +325,6 @@ To `bun run check` (`tools/check.ts`):
    (a time limit and a message) and Chrome with `Browser.launch` or `launchChrome`, never by yourself.
 5. **Prove it can fail.** Break the model on purpose once and see the check go red with a useful
    message (the infrastructure agent did this with a zero-height cylinder and a misspelt key).
-6. Add a row here with the next free id (`C-126`), and say what it exists to catch.
+6. Add a row here with the next free id (`C-128`), and say what it exists to catch.
 
 To the scene page: a script `tools/room-*-check.ts` like the others, added to the list in the last block of `tools/check.ts`.

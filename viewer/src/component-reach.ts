@@ -3,7 +3,8 @@
 // knows a component by name.
 import type { ManifestWork } from "../../shared/manifest.ts";
 import { answer, BODIES, count, inSight, longest, scan, stretches, usable, type Answer, type Body, type Word } from "../../shared/reach.ts";
-import { h } from "./dom.ts";
+import type { At } from "./component-address.ts";
+import { h, link } from "./dom.ts";
 
 /** What the picture shows: a person at an opening, feet at a height of the model, the points as that person sees them, and how high the
  *  opening's lower edge is above the feet. */
@@ -35,13 +36,17 @@ export function brief(w: ManifestWork): string {
   return `${bothSee(all) ? "Both can see them" : "Not everybody sees them"}; ${words.every((x) => x === "yes") ? "both reach them" : words.every((x) => x === "no") ? "nobody reaches them by hand" : "too close to call whether they reach them"}`;
 }
 
-export interface Reaching { head: Node[]; body: Node[]; note: string; /** what the picture shows, in words on it */ aside: HTMLElement }
-/** `show`: puts it in the picture. `href`: where each piece of work of this component is. `kept.who`: whose body is in the picture. */
-export function startReach(every: readonly ManifestWork[], w: ManifestWork, href: (w: ManifestWork) => string, show: (s: Scene) => void, kept: { who: string }): Reaching {
+export interface Reaching { head: Node[]; body: Node[]; note: string; /** what the picture shows, in words on it */ aside: HTMLElement; /** puts it in the picture again */ draw(): void }
+/** `show`: puts it in the picture. `shown`: what the address says: `who` is in the picture and how far `below` the opening the platform is.
+ *  `note` writes there what is so now, `to` is the address with something changed. */
+export function startReach(every: readonly ManifestWork[], w: ManifestWork, shown: At, to: (change: At) => string, note: (change: At) => void, show: (s: Scene) => void): Reaching {
   const all = scan(w), first = all[0]!.edge, last = all.at(-1)!.edge, n = w.points.length, at = (e: number) => (e - first) / (last - first) * 100;
-  // the first height shown: the middle of where both see it all, or else where the most do
+  const named = (b: Body) => b.label.toLowerCase().replace(/\W+/g, "-"); let who = BODIES.find((b) => named(b) === shown.who) ?? BODIES[0]!;
+  // the first height shown, if the address has none: the middle of where both see it all, or else where the most do
   const good = bothSee(all), sure = (x: Scan[number]) => x.of.filter((a) => a.sight === "yes").length;
-  let now = good ? all.reduce((a, x) => Math.abs(x.edge - (good[0] + good[1]) / 2) < Math.abs(a.edge - (good[0] + good[1]) / 2) - 1e-9 ? x : a) : all.reduce((a, x) => sure(x) > sure(a) ? x : a);
+  const near = (e: number) => all.reduce((a, x) => Math.abs(x.edge - e) < Math.abs(a.edge - e) - 1e-9 ? x : a);
+  const usual = good ? near((good[0] + good[1]) / 2) : all.reduce((a, x) => sure(x) > sure(a) ? x : a); let now = Number(shown.below) ? near(Number(shown.below)) : usual;
+  const noted = () => note({ below: now === usual ? undefined : now.edge.toFixed(2), who: who === BODIES[0] ? undefined : named(who) }); noted();
 
   /** A bar over all heights: filled where it is a yes, an outline where it is too close to call. */
   const bar = (i: number, word: (a: Answer) => Word, cls: string) => {
@@ -52,28 +57,28 @@ export function startReach(every: readonly ManifestWork[], w: ManifestWork, href
   const told = (i: number, word: (a: Answer) => Word, what: string) => { const yes = stretches(all, (y) => word(y.of[i]!) === "yes"); return `${what} for certain: ${yes.length ? yes.map(([a, b]) => `${m(a)} to ${m(b)}`).join(", ") : "at no height"}`; };
   const rows = BODIES.map((b, i) => {
     const sees = h("strong"), arm = h("strong"), row = h("button", "cp-body", h("span", "cp-name", h("strong", null, b.label), " ", h("small", null, b.means)), h("span", null, sees), bar(i, (a) => a.sight, "cp-sees"), h("span", null, arm), bar(i, (a) => a.reach, "cp-arm"));
-    row.type = "button"; row.title = `${told(i, (a) => a.sight, "Sees them all")}. ${told(i, (a) => a.reach, "Reaches them all")}. Click to put this person in the picture.`; row.onclick = () => { kept.who = b.id; draw(); };
+    row.type = "button"; row.title = `${told(i, (a) => a.sight, "Sees them all")}. ${told(i, (a) => a.reach, "Reaches them all")}. Click to put this person in the picture.`; row.onclick = () => { who = b; draw(); noted(); };
     return { b, i, row, sees, arm };
   });
-  const height = h("strong"), slider = h("input"); slider.type = "range"; slider.min = "0"; slider.max = String(all.length - 1); slider.step = "1"; slider.setAttribute("aria-label", "Platform below the opening's lower edge"); slider.oninput = () => { now = all[Number(slider.value)]!; draw(); };
-  const lanes = h("div", "cp-lanes", slider, ...rows.map((r) => r.row), h("p", "cp-scale", h("span", null, `${m(first)}, high`), h("span", null, `${m(last)}, low`))), aside = h("p", "cp-aside cp-seen");
+  const height = h("strong"), slider = h("input"); slider.type = "range"; slider.min = "0"; slider.max = String(all.length - 1); slider.step = "1"; slider.setAttribute("aria-label", "Platform below the opening's lower edge"); slider.oninput = () => { now = all[Number(slider.value)]!; draw(); }; slider.onchange = noted;
+  const lanes = h("div", "cp-lanes", slider, ...rows.map((r) => r.row), h("p", "cp-scale", h("span", null, m(first)), h("span", null, m(last)))), aside = h("p", "cp-aside cp-seen");
   const say = (e: HTMLElement, word: Word, text: string) => { e.textContent = text; e.className = "cp-w-" + (word === "yes" ? "yes" : word === "no" ? "no" : "close"); };
   function draw() {
     const { edge, of } = now, feet = w.opening.low - edge, ways = usable(w, feet), o = w.opening;
     slider.value = String(all.indexOf(now)); height.textContent = m(edge); lanes.style.setProperty("--at", String(at(edge) / 100));
     for (const { b, i, row, sees, arm } of rows) {
-      const a = of[i]!; row.setAttribute("aria-pressed", String(b.id === kept.who));
+      const a = of[i]!; row.setAttribute("aria-pressed", String(b === who));
       say(sees, a.sight, a.sight === "yes" ? `Sees all ${n}` : a.sight === "no" ? !ways.length ? "No room to stand" : a.sees ? `Sees ${a.sees} of ${n}` : "Sees none" : "Sight: " + CLOSE);
       say(arm, a.reach, a.reach === "yes" ? `Reaches all ${n}` : a.reach === "no" ? Number.isFinite(a.best.short) ? `Arm ${cm(a.best.short)} cm too short` : "Reaches none" : "Reach: " + CLOSE);
     }
     slider.setAttribute("aria-valuetext", `${m(edge)}. ` + rows.map(({ b, sees, arm }) => `${b.label}: ${low(sees.textContent!)}, ${low(arm.textContent!)}.`).join(" "));
     // the picture: at the opening with the most room to stand, so that it stays the same one while the height changes
-    const body = BODIES.find((b) => b.id === kept.who)!, z = feet + body.eye, k = w.sight.stand.reduce((a, x, j, s) => x < s[a]! ? j : a, 0), bits = inSight(w, z, ways.includes(k) ? [k] : []), seen = count(bits), whole = count(inSight(w, z, ways));
+    const body = who, z = feet + body.eye, k = w.sight.stand.reduce((a, x, j, s) => x < s[a]! ? j : a, 0), bits = inSight(w, z, ways.includes(k) ? [k] : []), seen = count(bits), whole = count(inSight(w, z, ways));
     const rest = whole - seen; aside.replaceChildren(ways.includes(k) ? h("span", null, `From this opening: ${seen} of ${n} in sight`) : h("span", null, "The model is in the way of a platform this low"), ...(rest > 0 ? [h("span", null, `${rest} more from the other openings`)] : []), ...(o.count > ways.length && ways.length ? [h("span", null, `Room to stand at ${ways.length} of ${o.count} openings`)] : []));
     show({ body, opening: k, feet, edge, points: w.points.map((p, j) => ({ at: p, seen: !!(bits >> j & 1) })) });
   }
   draw();
-  const ways = every.length > 1 ? [h("nav", "cp-ways cp-works", ...every.map((y) => { const a = h("a", null, y.label); a.href = href(y); if (y === w) a.setAttribute("aria-current", "page"); return a; }))] : []; ways[0]?.setAttribute("aria-label", "Work");
+  const ways = every.length > 1 ? [h("nav", "cp-ways cp-works", ...every.map((y) => { const a = link(y.label, () => to({ reach: y.id, below: undefined })); if (y === w) a.setAttribute("aria-current", "page"); return a; }))] : []; ways[0]?.setAttribute("aria-label", "Work");
   const more = h("details", "cp-more", h("summary", null, "How this is worked out"), h("ul", "cp-misses", ...[
     `The sizes this rests on can be ${cm(w.range)} cm off together. What is nearer to a limit than that is too close to call.`,
     "Seeing is worked out standing upright, with the eyes at the opening; reaching, leaning in. Whether they see what they reach for while they lean is not worked out.",
@@ -85,7 +90,7 @@ export function startReach(every: readonly ManifestWork[], w: ManifestWork, href
     "Both are US Army personnel of a survey of 2012, in work clothes and shoes. Nobody kneels, climbs in or uses a ladder.",
   ].map((s) => h("li", null, s))));
   return {
-    head: [h("p", "cp-about", `${every.length > 1 ? "Through" : w.label + ", through"} the ${w.opening.label}`)], note: "From the model only. A real site has to be measured.", aside,
+    head: [h("p", "cp-about", `${every.length > 1 ? "Through" : w.label + ", through"} the ${w.opening.label}`)], note: "From the model only. A real site has to be measured.", aside, draw,
     body: [...ways, h("div", "cp-verdict", ...verdict(w, all).map((s) => h("p", null, s))), h("div", "cp-height", h("span", null, "Platform below the opening's lower edge"), height), lanes, h("p", "cp-keys", h("span", "cp-sure", "yes"), h("span", "cp-close", CLOSE), h("span", "cp-never", "no")), more],
   };
 }
