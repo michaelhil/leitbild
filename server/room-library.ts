@@ -153,6 +153,6 @@ export async function loadRoomLibrary(buildDir: string) {
   };
   const store = openEditions(releasesFolder(archive), frozen);
   library.catalog.editions = store.editions;
-  const cards = componentCards(made); if (cards.length) await addSimulations(cards);
+  const cards = componentCards(made); if (cards.length) await addSimulations(cards, made);
   return Object.assign(library, { shipped: frozen, cards });
 }

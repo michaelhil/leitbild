@@ -245,7 +245,7 @@ may run into another by more than 0.5 mm (`tools/solids.ts`; it does not see an 
 metres and where. For a component of the shared library a test also holds the order against its facts: "must be off first", and
 whether a part can be taken out at all. The check sees the product only: no person, crane or sling.
 
-**Openings and work** (`[openings]`, `[work]`): what is worked on through an opening of the product, so that the component page can say who
+**Openings and work** (`[openings]`, `[work]`): what is worked on, through an opening of the product or in the open, so that the component page can say who
 sees and reaches it ([see and reach](../50-implementation/component-page.md#see-and-reach)).
 
 ```toml
@@ -266,10 +266,22 @@ through = "stand"
 count = "cover.bolts[0]"
 radius = "cover.bolts[3]"
 height = "cover.top"
+[work.rear_posts]                        # in the open: `stand` and `on` instead of `through`
+node = "C_rear_row"
+label = "Posts of the rear row"
+things = "posts"
+points = [["rack.rear_x", "-cell.pitch", "cell.top"], ["rack.rear_x", "cell.pitch", "cell.top"]]
+stand = ["rack.front_x - 0.1", "0", "rack.floor"]  # under the front of the body, at the height of the floor or deck
+on = "floor"                             # what that is, in a word
+over = "C_front_row"                     # only where something has to be reached over: a part in front of the points
 ```
 
-The build refuses a name that is not there and points that lie outside the wall. The check holds the openings and the points against the
-built model: each edge where the spec has it, within 15 mm, and each point on its part.
+The points are a list of places `[x, y, z]` or `count`, `radius` and `height` of a circle, whichever way the person stands; at most 31. In the
+open the person faces the middle of them. The size of the part in `over` is measured from the model and not stated.
+
+The build refuses a name that is not there, a piece of work with both `through` and `stand` or neither, and a place to stand right under the points. The
+check holds all of it against the built model: each edge of an opening where the spec has it, within 15 mm; each point on its part; in the
+open, room to stand, and every point behind or above what is reached over.
 
 **Expressions** (`pos`, `rpy`, `lower`, `upper`, `neutral`): arithmetic over parameter keys in SI
 units. Operators `+ - * /`, parentheses, unary minus; functions `sin cos tan asin acos atan atan2
@@ -404,7 +416,7 @@ the model frame at the neutral pose.
 | `datums` | object[] | every `D_` node (23 since 2026-11-25): `id`, `parent`, `label`, `origin`, `x_axis`, `z_axis`; where the spec gives a `port`, also `port` (`class`, `dir`, `wiring`, `count`, `load`, `rating`; [cabling layer](../50-implementation/cabling-layer.md)); where the spec gives a `profile`, also `profile` ([t, radius] pairs: the named component's mesh cut across the datum's z axis, t from its origin; the grip handles') and `hold` (a parameter list copied beside it), and with `bins` also `section` (at each height of `profile` the radius in that many directions evenly round the axis, from the datum's x axis counter-clockwise about z; since 2026-12-03, the grip handles'); where it gives a `surface`, also `surface` ([x, height, y from, y to]: how far the named component stands out along the datum's z at each x within `band` along y, the y range where it stands within `edge` of that height; the pods' inner sides), `band` and `edge` |
 | `motion` | object | the spec's expected-motion table, unchanged |
 | `ways` | list | how the product is taken apart, in order: `node`, its `moves` in metres, the parameter `param` that states them, and `with`, the part that takes it along; absent without a `[ways]` table |
-| `work` | list | work through openings: `opening`, the `points`, `range` (how far the sizes can be off together) and `sight`: for every opening and eye height which points are in sight, and how high the model fills the place in front of it; absent without a `[work]` table |
+| `work` | list | work that people see and reach: `opening`, or in the open `stand` (the place, what it is `on`, the part `over` which they reach), the `points`, `range` (how far the sizes can be off together) and `sight`: for every opening or place and every eye height which points are in sight, how high the model fills the place where somebody stands, and how high and how far from them the part is that they reach over; absent without a `[work]` table |
 | `omitted` | `{ id, reason }[]` | components left out on purpose (empty as of round 2) |
 | `missing` | string[] | nodes with neither mesh nor reason; must be empty |
 | `not_built` | string[] | nodes skipped by a partial build |

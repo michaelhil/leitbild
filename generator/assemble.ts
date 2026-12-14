@@ -57,10 +57,12 @@ export interface JointSpec {
  *  limits as part of the check, with this smallest gap (tools/clearance.ts). All are optional. */
 /** `ways`: how the product is taken apart, one entry a part in the order they come off: `moves` names a parameter, a list of straight moves
  *  [x, y, z] in the model's frame; `with` the part that takes it along (shared/manifest.ts ManifestWay). tools/ways.ts checks that nothing is in the way. */
-/** `openings`: openings of a part, evenly round the upright axis, the first toward +x; `work`: points on a circle about that axis that people
- *  see and reach through one of them (shared/manifest.ts ManifestWork). Every size is an expression; heights are the model's. */
+/** `openings`: openings of a part, evenly round the upright axis, the first toward +x; `work`: points that people see and reach `through` one of
+ *  them, or in the open from where the front of the body is (`stand`, on a floor or deck: `on`), over a part in front (`over`), if any
+ *  (shared/manifest.ts ManifestWork). The points are a list [x, y, z], or `count` on a circle about the upright axis. Every size is an expression; places and heights are the model's. */
 export interface OpeningSpec { node: string; label: string; count: string; outer: string; inner: string; width: string; low: string; high: string }
-export interface WorkSpec { node: string; label: string; things: string; through: string; count: string; radius: string; height: string }
+type Place = (string | number)[];
+export interface WorkSpec { node: string; label: string; things: string; through?: string; stand?: Place; on?: string; over?: string; points?: Place[]; count?: string; radius?: string; height?: string }
 export interface Spec { ways?: Record<string, { moves: string; with?: string }>; openings?: Record<string, OpeningSpec>; work?: Record<string, WorkSpec>; asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
   materials?: Record<string, { color: string; metallic?: number; roughness?: number; note?: string; texture?: string; tile?: number; gain?: number; emissive?: string; screen?: string }>; stage?: Box; budget?: { triangles?: number; primitives?: number; bytes?: number }; clearance?: { min: number; watch?: [string, string][] } }
 
@@ -141,11 +143,20 @@ export function loadSpec(dir: string): Spec {
     if (w.with !== undefined && spec.nodes[w.with]?.parent !== spec.nodes[id]?.parent) errs.push(`[ways] '${id}': '${w.with}' takes it along, but is not beside it in the tree`);
     for (let q = w.with, i = 0; q; q = spec.ways![q]?.with) if (++i > 100) { errs.push(`[ways] '${id}': the parts that take it along loop`); break; }
   }
-  for (const [kind, all, sizes] of [["openings", spec.openings, ["count", "outer", "inner", "width", "low", "high"]], ["work", spec.work, ["count", "radius", "height"]]] as const) for (const [id, x] of Object.entries(all ?? {})) {
+  for (const [kind, all, sizes] of [["openings", spec.openings, ["count", "outer", "inner", "width", "low", "high"]], ["work", spec.work, []]] as const) for (const [id, x] of Object.entries(all ?? {})) {
     if (!x.node?.startsWith("C_") || !spec.nodes[x.node]) errs.push(`[${kind}.${id}]: '${x.node}' is not a component`); if (typeof x.label !== "string") errs.push(`[${kind}.${id}]: it needs a label`); if (kind === "work" && typeof (x as WorkSpec).things !== "string") errs.push(`[work.${id}]: it needs a word for its points (things)`);
     for (const k of sizes) if (typeof (x as unknown as Record<string, unknown>)[k] !== "string") errs.push(`[${kind}.${id}]: ${k} must be an expression`);
   }
-  for (const [id, w] of Object.entries(spec.work ?? {})) if (!spec.openings?.[w.through]) errs.push(`[work.${id}]: there is no [openings.${w.through}]`);
+  const isPlace = (p: unknown) => Array.isArray(p) && p.length === 3 && p.every((x) => typeof x === "string" || typeof x === "number");
+  for (const [id, w] of Object.entries(spec.work ?? {})) {
+    const say = (text: string) => errs.push(`[work.${id}]: ${text}`), circle = [w.count, w.radius, w.height].filter((x) => x !== undefined);
+    if (w.points ? circle.length || !Array.isArray(w.points) || !w.points.every(isPlace) : circle.length < 3 || circle.some((x) => typeof x !== "string")) say("its points are a list of [x, y, z], or count, radius and height as expressions");
+    if (w.through !== undefined && !spec.openings?.[w.through]) say(`there is no [openings.${w.through}]`);
+    if ((w.through === undefined) === (w.stand === undefined)) say("it is done through an opening (through) or in the open (stand), one of the two");
+    if (w.stand !== undefined && (!isPlace(w.stand) || typeof w.on !== "string")) say("stand is the place [x, y, z] under the front of the body, and on says in a word what that is (floor, deck)");
+    if (w.stand === undefined && (w.on ?? w.over) !== undefined) say("on and over belong to a stand");
+    if (w.over !== undefined && (!w.over.startsWith("C_") || !spec.nodes[w.over])) say(`'${w.over}' is not a component`);
+  }
   for (const id of Object.keys(spec.motion)) if (!spec.joints[id]) errs.push(`[motion] lists '${id}', which is not a joint`);
   if (errs.length) throw new Error(`spec invalid (${errs.length}):\n  ` + errs.join("\n  "));
   return spec;
@@ -362,17 +373,21 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
     } catch (e: any) { errors.push(`way of ${id}: ${e.message}`); }
   }
 
-  // what is done through openings, with what its sizes can be off together
+  // what people see and reach, through openings or in the open, with what its sizes can be off together
   const work: Omit<ManifestWork, "sight">[] = [];
   for (const [id, w] of Object.entries(spec.work ?? {})) {
     try {
-      const o = spec.openings![w.through]!, reader = `work ${id}`, x = (e: string, what: string) => r6(ev(e, reader, what)), n = x(w.count, "count"), radius = ev(w.radius, reader, "radius"), z = x(w.height, "height");
-      const opening = { label: o.label, node: o.node, count: x(o.count, "count"), outer: x(o.outer, "outer"), inner: x(o.inner, "inner"), width: x(o.width, "width"), low: x(o.low, "low"), high: x(o.high, "high") };
-      if (!Number.isInteger(n) || n < 1 || n > 31 || !Number.isInteger(opening.count) || opening.count < 1) throw new Error("it needs 1 to 31 points and a whole number of openings");
+      const o = w.through === undefined ? undefined : spec.openings![w.through]!, reader = `work ${id}`, x = (e: string, what: string) => r6(ev(e, reader, what)), at = (p: Place, what: string) => ev3(p, reader, what).map(r6) as [number, number, number];
+      const n = w.points ? w.points.length : x(w.count!, "count"), radius = w.points ? 0 : ev(w.radius, reader, "radius"), z = w.points ? 0 : x(w.height!, "height");
+      const opening = o && { label: o.label, node: o.node, count: x(o.count, "count"), outer: x(o.outer, "outer"), inner: x(o.inner, "inner"), width: x(o.width, "width"), low: x(o.low, "low"), high: x(o.high, "high") };
+      const stand = w.stand && { on: w.on!, at: at(w.stand, "stand"), ...(w.over ? { over: { node: w.over, label: spec.nodes[w.over]!.label ?? w.over } } : {}) };
+      if (!Number.isInteger(n) || n < 1 || n > 31 || (opening && (!Number.isInteger(opening.count) || opening.count < 1))) throw new Error("it needs 1 to 31 points and a whole number of openings");
+      const points = w.points ? w.points.map((p, i) => at(p, `point ${i + 1}`)) : Array.from({ length: n }, (_, i) => [r6(radius * Math.cos(i / n * 2 * Math.PI)), r6(radius * Math.sin(i / n * 2 * Math.PI)), z] as [number, number, number]);
+      if (stand && Math.hypot(...[0, 1].map((i) => points.reduce((a, p) => a + p[i]!, 0) / n - stand.at[i]!)) < 0.05) throw new Error("the points are right above the place to stand; somebody has to stand before them");
       // each value as far off as it can be, and how far that moves the points against the opening; all of them together as independent errors
-      const off = [...params.usage.get(reader)!].map((key) => { const by = params.records.get(key)!.range ?? 0, moved = [o.outer, o.low, w.radius, w.height].map((e) => evalExpr(e, (k) => { const v = params.get(k).value; return k !== key ? v : Array.isArray(v) ? v.map((q) => typeof q === "number" ? q + by : q) : (v as number) + by; }, reader) - ev(e, reader, "range")); return Math.max(...moved.map(Math.abs)); });
+      const off = [...params.usage.get(reader)!].map((key) => { const by = params.records.get(key)!.range ?? 0, moved = [o?.outer, o?.low, w.radius, w.height, ...(w.points ?? []).flat(), ...(w.stand ?? [])].filter((e) => e !== undefined).map((e) => evalExpr(e, (k) => { const v = params.get(k).value; return k !== key ? v : Array.isArray(v) ? v.map((q) => typeof q === "number" ? q + by : q) : (v as number) + by; }, reader) - ev(e, reader, "range")); return Math.max(...moved.map(Math.abs)); });
       const range = Math.hypot(...off);
-      work.push({ id: id.replaceAll("_", "-"), label: w.label, things: w.things, node: w.node, points: Array.from({ length: n }, (_, i) => [r6(radius * Math.cos(i / n * 2 * Math.PI)), r6(radius * Math.sin(i / n * 2 * Math.PI)), z] as [number, number, number]), range: r6(range), opening });
+      work.push({ id: id.replaceAll("_", "-"), label: w.label, things: w.things, node: w.node, points, range: r6(range), ...(opening ? { opening } : { stand }) });
     } catch (e: any) { errors.push(`work ${id}: ${e.message}`); }
   }
 

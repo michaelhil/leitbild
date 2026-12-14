@@ -29,12 +29,13 @@ export interface ComponentCard {
   facts: Fact[]; parts: CardPart[]; ports: CardPort[];
   /** How its model is taken apart: one part a step, in this order. */
   ways?: ManifestWay[];
-  /** What is done on it through openings: who can see and reach it is asked on the page. */
+  /** What is done on it, through openings or in the open: who can see and reach it is asked on the page. */
   work?: ManifestWork[];
   /** Work that is done on it, step by step. */
   jobs?: Job[];
-  /** It can be run on the page: the values its simulation reads, in the units it wants, and the facts that are the simulation's own. */
-  simulation?: { label: string; values: Values; own: Fact[] };
+  /** It can be run on the page: the values its simulation reads, in the units it wants, the facts that are the simulation's own, and the
+   *  joints of the model that its readings move: which reading, `times` what is metres or radians, and the node that moves. */
+  simulation?: { label: string; values: Values; own: Fact[]; joints?: Record<string, { by: string; times: number; node: string }> };
   /** Where it runs in a whole plant, in another app. */
   runs?: { label: string; href: string }[];
   /** Components that have this one as a part, by id. */

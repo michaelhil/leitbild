@@ -6,17 +6,17 @@ import type { At } from "./component-address.ts";
 import { KNOWN, number, sign } from "./component-facts.ts";
 import { button, h, refill } from "./dom.ts";
 
-/** How many times faster than life it can run, and how many seconds its curves show at life speed: the curves move equally fast at each. */
+/** How many times faster than life it can run where it says nothing of its own, and how many seconds its curves show at life speed: the curves move equally fast at each. */
 const FASTER = [1, 10, 60], WINDOW = 60;
 /** What turns is shown this many times slower: at its real speed nothing would be seen. */
 const SLOWER = 60;
 /** The curves: their own units across and down, milliseconds between two drawings. */
 const WIDE = 300, HIGH = 36, EVERY = 60;
 
-export interface Running { head: Node[]; body: Node[]; note: string; bar: Node[]; aside?: HTMLElement; stop(): void }
-/** What the page does for it: shows a fact, lights places of the model (a part, or "part:material"), marks those past a limit, turns
- *  parts by an angle. */
-export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; turn(parts: readonly string[], angle: number): void; /** says in the address how it began and what is set */ note(change: At): void }
+export interface Running { head: Node[]; body: Node[]; note: string; bar: Node[]; aside?: HTMLElement; /** puts the model as the run is now, once it is there */ stand(): void; stop(): void }
+/** What the page does for it: shows a fact, lights places of the model (a part, or "part:material"), marks those past a limit, puts joints
+ *  where they stand now and turns parts by an angle. */
+export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; move(joints: Readonly<Record<string, number>>, parts: readonly string[], angle: number): void; /** says in the address how it began and what is set */ note(change: At): void }
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, has: Record<string, string | number>) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(has)) e.setAttribute(k, String(v)); return e; };
 const place = (r: Reading) => r.part && (r.made ? `${r.part}:${r.made}` : r.part);
@@ -37,14 +37,16 @@ interface Plot { reading: Reading; marks: { at: number; label: string; line: SVG
 /** `shown`: what the address says: where it `start`s and what is `set.<setting>` otherwise than usual then. Such a run waits at 0:00, so that
  *  nobody misses what follows. */
 export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: Page): Running {
-  const values = card.simulation!.values, turning = sim.turns?.parts ?? [];
-  let run!: Run, start = "", usual: Settings = {}, playing = true, faster = FASTER[0]!, samples: Sample[] = [], changes: number[] = [], look: number | undefined, angle = 0, frame = 0, last = performance.now(), drawn = 0;
+  const { values, joints = {} } = card.simulation!, turning = sim.turns?.parts ?? [], moved = Object.entries(joints), speeds = sim.speeds ?? FASTER;
+  let run!: Run, start = "", usual: Settings = {}, playing = true, faster = speeds[0]!, samples: Sample[] = [], changes: number[] = [], look: number | undefined, pointed: Read, angle = 0, frame = 0, last = performance.now(), drawn = 0;
   const noted = () => page.note({ ...Object.fromEntries(Object.keys(shown).filter((k) => k.startsWith("set.")).map((k) => [k, undefined])), start: start === sim.starts[0]!.id ? undefined : start, ...Object.fromEntries(sim.settings.map((s) => ["set." + s.id, run.settings[s.id] === usual[s.id] ? undefined : run.settings[s.id]])) });
   function begin(from: string, at: At = {}) {
     run = sim.begin(values, from); start = from; usual = run.settings;
     const other = sim.settings.flatMap((s) => { const o = s.options.find((x) => x.id === at["set." + s.id]); return o && o.id !== usual[s.id] && !run.cannot(s.id, o.id) ? [[s.id, o.id]] : []; });
     if (other.length) run.set(Object.fromEntries(other)); playing = !other.length; samples = [{ t: 0, is: run.read() }]; changes = []; look = undefined; noted();
   }
+  /** The model as these readings say. */
+  const stand = (is: Read) => page.move(Object.fromEntries(moved.map(([id, { by, times }]) => [id, ends(is[by]!)[1] * times])), turning, angle);
   begin((sim.starts.find((s) => s.id === shown.start) ?? sim.starts[0]!).id, shown);
 
   // ---- what a person sets
@@ -84,7 +86,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   rows.onkeydown = (e) => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (e.key === "Escape") point(); else if (by) { e.preventDefault(); const [from, to] = span(); point((look ?? run.time) + by * (to - from) / 60); } }; rows.onblur = () => point();
   const from0 = h("span"), at0 = h("strong"), to0 = h("span"), axis = h("div", "cp-axis", from0, at0, to0); rows.append(axis);
   const span = (): [number, number] => { const w = WINDOW * faster; return [Math.max(0, run.time - w), Math.max(w, run.time)]; };
-  const sample = () => { samples.push({ t: run.time, is: run.read() }); if (samples.length > 2 && samples[1]!.t < run.time - WINDOW * FASTER.at(-1)!) samples.shift(); };
+  const sample = () => { samples.push({ t: run.time, is: run.read() }); if (samples.length > 2 && samples[1]!.t < run.time - WINDOW * Math.max(...speeds)) samples.shift(); };
   function draw() {
     const [from, to] = span(), x = (t: number) => (t - from) / (to - from) * WIDE;
     // one point a half-unit of width is as fine as it shows
@@ -101,20 +103,21 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
       p.cross.style.display = look === undefined ? "none" : ""; p.cross.setAttribute("x1", x(at.t).toFixed(1)); p.cross.setAttribute("x2", x(at.t).toFixed(1));
     }
     from0.textContent = clock(from); to0.textContent = clock(to); at0.textContent = look === undefined ? "" : clock(at.t); at0.style.left = x(at.t) / WIDE * 100 + "%";
-    time.textContent = clock(run.time); page.mark(past); drawNotes(run.notes());
+    pointed = at.is; time.textContent = clock(run.time); page.mark(past); drawNotes(run.notes()); if (moved.length) stand(pointed);
   }
 
   // ---- the clock
   const time = h("span", "cp-count"), play = button("", () => { playing = !playing; drawBar(); }, "cp-tool cp-main"), paces = h("span", "cp-ways"); paces.title = "How many times faster than life"; time.title = "Time since the start";
   const drawBar = () => {
     play.textContent = playing ? "Pause" : run.time ? "Go on" : "Start";
-    refill(paces, ...FASTER.map((f) => { const b = button(f + "×", () => { faster = f; drawBar(); draw(); }, "cp-tool"); b.setAttribute("aria-pressed", String(f === faster)); b.setAttribute("aria-label", f === 1 ? "As fast as life" : `${f} times faster than life`); return b; }));
+    refill(paces, ...speeds.map((f) => { const b = button(number(f) + "×", () => { faster = f; drawBar(); draw(); }, "cp-tool"); b.setAttribute("aria-pressed", String(f === faster)); b.setAttribute("aria-label", f === 1 ? "As fast as life" : `${number(f)} times faster than life`); return b; }));
   };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, spins = turning.length > 0 && !calm;
   function tick(now: number) {
     const real = Math.min(1, (now - last) / 1000); last = now; frame = requestAnimationFrame(tick); if (!playing) return;
     run.go(real * faster);
-    if (spins) { angle = (angle + ends(run.read()[sim.turns!.by]!)[1] * 2 * Math.PI / 60 * real / SLOWER) % (2 * Math.PI); page.turn(turning, angle); }
+    const is = run.read(); if (spins) angle = (angle + ends(is[sim.turns!.by]!)[1] * 2 * Math.PI / 60 * real / SLOWER) % (2 * Math.PI);
+    if (spins || moved.length) stand(look === undefined ? is : pointed);
     if (now - drawn > EVERY) { drawn = now; sample(); draw(); }
   }
 
@@ -125,6 +128,6 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   drawSettings(); drawBar(); draw(); frame = requestAnimationFrame((t) => { last = t; tick(t); });
   return {
     head: [h("p", "cp-about", sim.about)], body: [settings, notes, rows, h("h2", "cp-head2", "What to bear in mind"), h("ul", "cp-misses", ...sim.misses.map((x) => h("li", null, x))), fold], note: sim.note,
-    bar: [play, paces, time], ...(spins ? { aside: h("p", "cp-aside", `What turns is shown ${SLOWER} times slower`) } : {}), stop() { cancelAnimationFrame(frame); page.turn(turning, 0); page.light([]); page.mark({}); },
+    bar: [play, paces, time], ...(spins ? { aside: h("p", "cp-aside", `What turns is shown ${SLOWER} times slower`) } : {}), stand() { stand(pointed); }, stop() { cancelAnimationFrame(frame); page.move({}, turning, 0); page.light([]); page.mark({}); },
   };
 }

@@ -1,17 +1,18 @@
-// Who can see and reach work through an opening (shared/reach.ts): against numbers worked out by hand, the platform's own standing
+// Who can see and reach work through an opening or in the open (shared/reach.ts): against numbers worked out by hand, the platform's own standing
 // people, and the pump's description file.
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ManifestWork } from "./manifest.ts";
-import { answer, BODIES, count, inSight, longest, scan, shoulders, short, stretches, string, usable } from "./reach.ts";
+import { answer, BODIES, count, inSight, longest, place, scan, shoulders, short, stretches, string, usable } from "./reach.ts";
 import { applySet, defaultPerson } from "./person.ts";
 import { bodyOf, controlValues, readPackage } from "./person-model.ts";
 import { Stander } from "../viewer/src/person/standing.ts";
 
 const ROOT = join(import.meta.dir, "..");
 /** A wall 10 cm thick round the axis, one opening from 1.0 to 1.8 m, one point 0.5 m inside its outer face. Everything is in sight from 1.1 to 1.7 m. */
-const wall = (z: number, extra: Partial<ManifestWork> = {}): ManifestWork => ({ id: "x", label: "X", things: "points", node: "C_x", range: .05, points: [[.5, 0, z]], opening: { label: "opening", node: "C_w", count: 1, outer: 1, inner: .9, width: .8, low: 1, high: 1.8 },
+type Through = ManifestWork & { opening: NonNullable<ManifestWork["opening"]> };
+const wall = (z: number, extra: Partial<Through> = {}): Through => ({ id: "x", label: "X", things: "points", node: "C_x", range: .05, points: [[.5, 0, z]], opening: { label: "opening", node: "C_w", count: 1, outer: 1, inner: .9, width: .8, low: 1, high: 1.8 },
   sight: { from: .9, step: .01, through: [Array.from({ length: 101 }, (_, i) => i >= 20 && i <= 80 ? 1 : 0)], stand: [-9] }, ...extra });
 
 describe("a string drawn tight through an opening", () => {
@@ -50,6 +51,28 @@ describe("a person at an opening", () => {
   test("the stretches of heights with a yes, and the longest of them", () => { const s = stretches([1, 2, 3, 4, 5, 6].map((edge) => ({ edge })), (x) => x.edge !== 3); expect(s).toEqual([[1, 2], [4, 6]]); expect(longest(s)).toEqual([4, 6]); expect(longest([])).toBeUndefined(); });
 });
 
+describe("a person in the open", () => {
+  const [woman, man] = BODIES as [typeof BODIES[0], typeof BODIES[0]];
+  /** Somebody on a floor at height 2, the front of the body above (1, 1), who looks along +y at points 0.5 m in front; all in sight above 1.3 m. */
+  const open = (z: number, over?: { height: number; depth: number }, aside = 0): ManifestWork => ({ id: "x", label: "X", things: "points", node: "C_x", range: .02, points: [[1 - aside, 1.5, 2 + z], [1 + aside, 1.5, 2 + z]], stand: { on: "floor", at: [1, 1, 2], ...(over ? { over: { node: "C_o", label: "Box" } } : {}) },
+    sight: { from: 3.3, step: .01, through: [Array(80).fill(3)], stand: [-8], ...(over ? { over } : {}) } });
+  test("stands before the points and faces them", () => { const p = place(open(1), 0); expect([p.x, p.y]).toEqual([1, 1]); expect(p.turn).toBeCloseTo(-Math.PI / 2, 9); });
+  test("how much too short the arm is, by hand: straight, beside the middle, and over a box", () => {
+    expect(short(open(woman.shoulder), woman, 2, "upright")[0]).toBeCloseTo(.5 + woman.half - woman.arm, 9); expect(short(open(1), man, 2, "upright")[0]).toBeCloseTo(Math.hypot(.5 + man.half, man.shoulder - 1) - man.arm, 9);
+    expect(short(open(woman.shoulder, undefined, .3), woman, 2, "upright")[1]).toBeCloseTo(Math.hypot(.5 + woman.half, .3 - .14) - woman.arm, 9);
+    // over a box 1 m high that ends 0.3 m in front, down to a point 0.2 m below its top
+    expect(short(open(.8, { height: 3, depth: .3 }), woman, 2, "upright")[0]).toBeCloseTo(Math.hypot(.3 + woman.half, woman.shoulder - 1) + Math.hypot(.2, .2) - woman.arm, 9);
+  });
+  test("there is one answer, for the floor there is: sight, reach and by how much, and leaning forward helps", () => {
+    const all = scan(open(1.2)); expect(all).toHaveLength(1); for (const a of all[0]!.of) { expect(a).toMatchObject({ sees: 2, sight: "yes", reach: "yes" }); expect(a.sure.short).toBeLessThan(-.02); }
+    const far = { ...open(1.1), points: [[1, 2.3, 3.1]] } as ManifestWork, [w, m] = scan(far)[0]!.of as [ReturnType<typeof answer>, ReturnType<typeof answer>]; expect([w.reach, m.reach]).toEqual(["no", "no"]); expect(w.best.short).toBeGreaterThan(m.best.short); expect(w.best.short).toBeLessThan(short(far, woman, 2, "upright")[0]!);
+  });
+  test("a box in front makes the way longer, and somebody who has no room to stand does nothing", () => {
+    for (const b of BODIES) for (const z of [.6, .9, 1.2]) for (const how of ["upright", "straight", "round"] as const) expect(short(open(z, { height: 2.95, depth: .4 }), b, 2, how)[0]).toBeGreaterThanOrEqual(short(open(z), b, 2, how)[0]! - 1e-9);
+    const w = open(1.2); expect(answer({ ...w, sight: { ...w.sight, stand: [2.5] } }, man, 2)).toMatchObject({ sees: 0, sight: "no", reach: "no" });
+  });
+});
+
 test("the two people are the platform's own standing figures", () => {
   const pkg = (id: string) => { const d = join(ROOT, "assets/manikin", id), m = JSON.parse(readFileSync(join(d, `${id}.avatar.json`), "utf8")); return readPackage(id, m, new Uint8Array(readFileSync(join(d, m.glb))), JSON.parse(readFileSync(join(d, m.posesFile), "utf8"))); };
   const packages = Object.fromEntries(["operator-m", "operator-f", "clay-m", "clay-f"].map((id) => [id, pkg(id)])) as unknown as Parameters<typeof defaultPerson>[0], first = defaultPerson(packages)!;
@@ -62,7 +85,7 @@ test("the two people are the platform's own standing figures", () => {
 
 const file = join(ROOT, "assets/reactor-coolant-pump/build/reactor-coolant-pump.manifest.json");
 test.skipIf(!existsSync(file))("the pump's seals: what the model says about them", () => {
-  const work = JSON.parse(readFileSync(file, "utf8")).work as ManifestWork[], first = work.find((w) => w.id === "first-seal-bolts")!, upper = work.find((w) => w.id === "upper-seal-bolts")!;
+  const work = JSON.parse(readFileSync(file, "utf8")).work as Through[], first = work.find((w) => w.id === "first-seal-bolts")!, upper = work.find((w) => w.id === "upper-seal-bolts")!;
   // eyes below the lower edge or above the upper one see nothing
   for (const w of work) { const every = w.sight.stand.map((_, k) => k); expect(inSight(w, w.opening.low - .1, every)).toBe(0); expect(inSight(w, w.opening.high + .1, every)).toBe(0); expect(Math.max(...w.sight.through[0]!.map(count))).toBeGreaterThan(0); }
   // nobody can stand inside the casing: one opening is above a nozzle

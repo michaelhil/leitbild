@@ -148,12 +148,14 @@ Never import another asset's `src/`. **Three rules for looks:**
 - It follows a measurement it was not fitted to, its energy adds up, and it agrees with the facts.
 - Many short calls of `go` add up to one long one; otherwise the clock stands still on a fast screen.
 - What nobody knows better is a band. A message that asks for action stays. Here too somebody else plants mistakes.
-- *To come, 1: a run that moves a joint, such as a valve's stem.*
-- *To come, 2: a run with speeds of its own, such as hours for a battery.*
+- `joint: "J_<name>"` on a reading moves that joint of the spec (a stem, a truck); its unit converts to the joint's, its start lies within the joint's limits.
+  `turns.parts` turn about the joint they hang on, otherwise about an upright axis.
+- `speeds: [1, 60, 3600]` where 1, 10 and 60 do not fit; the first is the one it starts with.
 
 **See and reach.** `[openings]` and `[work]` in the spec: the contract, section 5, "Openings and work". The job uses the answer.
 
-- *To come, 3: points in the open, without an opening.*
+Work in the open, `[work.<id>]`: `points = [[x, y, z], …]`, `stand = [x, y, z]` (on the floor, under the front of the body), `on = "floor"`, and `over = "C_<part>"` if
+somebody reaches over it. It does not know whether something blocks the arm, and `over` may be touched: near live parts say that the real reach is shorter.
 
 ### 8. Two fresh reviewers, two rounds at most
 

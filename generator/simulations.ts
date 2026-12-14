@@ -2,9 +2,10 @@
 // in the units it wants. A value that is missing, unusable or impossible stops the build: nothing is filled in.
 import { COMMON, convert, read, type Words } from "../shared/components/src/index.ts";
 import type { ComponentCard, Fact } from "../shared/component-card.ts";
+import type { ManifestJoint } from "../shared/manifest.ts";
 import type { Need, Simulation, Values } from "../shared/simulation.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
-import { facts } from "./component-cards.ts";
+import { facts, type BuiltEdition } from "./component-cards.ts";
 import { ROOT } from "../tools/timeline.ts";
 import { join } from "node:path";
 
@@ -26,13 +27,28 @@ export function simulationValues(sim: Simulation, card: ComponentCard, own: read
   return out;
 }
 
-/** Gives every simulated component its values, and runs each start once: an impossible value is found here and not by a reader. */
-export async function addSimulations(cards: ComponentCard[]): Promise<void> {
+/** The joints that readings move, each with what makes a reading metres or radians. Each start is run once: an impossible value, or a joint that
+ *  cannot stand where the run begins, is found here and not by a reader. */
+export function movedJoints(sim: Simulation, values: Values, joints: readonly ManifestJoint[], words: Words): NonNullable<NonNullable<ComponentCard["simulation"]>["joints"]> {
+  const out: Record<string, { by: string; times: number; node: string }> = {}, wrong: string[] = [];
+  for (const r of sim.readings) if (r.joint) {
+    const j = joints.find((x) => x.id === r.joint), times = j && convert(words, 1, r.unit, j.unit), bad = !j ? "the model has no such joint" : j.type === "ball" ? "one reading cannot say where a ball joint stands" : out[j.id] ? `${out[j.id]!.by} moves it already` : typeof times === "string" ? times : undefined;
+    if (bad) wrong.push(`${r.id} moves ${r.joint}: ${bad}`); else out[j!.id] = { by: r.id, times: times as number, node: j!.child };
+  }
+  for (const s of sim.starts) {
+    const is = sim.begin(values, s.id).read();
+    for (const [id, { by, times }] of Object.entries(out)) { const j = joints.find((x) => x.id === id)!, at = [is[by]!].flat().map((v) => v * times); if (at.some((v) => !(v >= j.lower - 1e-6 && v <= j.upper + 1e-6))) wrong.push(`${by} moves ${id}: it would begin "${s.label}" at ${at.join(" to ")} ${j.unit}, and goes from ${j.lower} to ${j.upper}`); }
+  }
+  if (wrong.length) throw new Error(`the simulation "${sim.label}" does not fit the model:\n  ${wrong.join("\n  ")}`); return out;
+}
+
+/** Gives every simulated component its values, and the joints of its model that the run moves. */
+export async function addSimulations(cards: ComponentCard[], editions: readonly BuiltEdition[]): Promise<void> {
   const lib = read([join(ROOT, "simulations"), COMMON]), fault = lib.findings.find((f) => f.level === "error"); if (fault) throw new Error(`simulations: ${fault.where}: ${fault.text}`);
   for (const [id, { name, load }] of Object.entries(SIMULATIONS)) {
     const card = cards.find((c) => c.id === id); if (!card) throw new Error(`simulations/${name}: there is no component "${id}"`);
     const { simulation } = await load(), own = facts(lib, lib.comps.get(name)!), values = simulationValues(simulation, card, own, lib.words);
-    for (const s of simulation.starts) simulation.begin(values, s.id);
-    card.simulation = { label: simulation.label, values, own };
+    const joints = movedJoints(simulation, values, card.root ? [] : editions.find((e) => e.release === card.release)?.manifest.joints ?? [], lib.words);
+    card.simulation = { label: simulation.label, values, own, ...(Object.keys(joints).length ? { joints } : {}) };
   }
 }

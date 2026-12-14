@@ -1,6 +1,6 @@
 ---
 title: The component page
-tldr: The page /components/ shows every component of the library on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work through an opening, and runs its simulation. Its address says all that is shown, so any view can be sent as a link.
+tldr: The page /components/ shows every component of the library on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work, and runs its simulation. Its address says all that is shown, so any view can be sent as a link.
 status: living
 updated: 2026-12-14
 tags: [components, viewer, links, jobs, briefing, reach, simulation]
@@ -23,7 +23,7 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
 - **Jobs** are files of steps, `jobs/<component>/<job>.toml`. They are held against the component's facts and against its model, played
   in the picture, and shown as a briefing.
 - **See and reach** says, for work done through an opening, how far below it a platform has to be for a small woman and a tall man to see
-  it, and whether they can reach it by hand.
+  it, and whether they can reach it by hand. For work in the open, where the floor is given, it says the same of the place they stand.
 - **Run** starts the component's simulation, where there is one: a few things to set, curves of what follows, and a list of what
   happened, when and why. The list stays, so nobody has to catch a warning before it goes; what is past a limit is coloured on the model.
 
@@ -62,7 +62,7 @@ Nothing lists the names. Who shows something new reads `at.<name>` and says `set
 
 | File | What it does |
 |---|---|
-| `generator/component-cards.ts` | The cards: facts, parts, ports, ways out, jobs, work through openings, links to demos |
+| `generator/component-cards.ts` | The cards: facts, parts, ports, ways out, jobs, work to see and reach, links to demos |
 | `tools/copy-library.ts` | Copies the component package and the plant simulation's types from Leitbild, the master |
 | `viewer/src/component-address.ts` | Reads and writes the address |
 | `viewer/src/component-app.ts` | The page: `go` reads what the address says and tells it in the panel, `picture` shows it; list, card, tools under the picture |
@@ -71,11 +71,11 @@ Nothing lists the names. Who shows something new reads `at.<name>` and says `set
 | `viewer/src/component-facts.ts` | How values and units are written |
 | `viewer/src/component-job.ts` | The steps and the briefing, and the `Look` of a step |
 | `viewer/src/component-reach.ts` | See and reach: the answer, the slider, the bars, what the picture shows |
-| `shared/reach.ts` | Its geometry: two people at an opening |
-| `generator/sight.ts` | What is in sight through each opening at every eye height, and where there is room to stand, worked out at build |
+| `shared/reach.ts` | Its geometry: two people at an opening, or in the open |
+| `generator/sight.ts` | What is in sight through each opening, or from a place in the open, at every eye height, where there is room to stand, and how big the part is that is reached over, worked out at build |
 | `viewer/src/component-run.ts` | The simulation's settings, curves and clock |
 | `shared/simulation.ts` | What the page knows of a simulation: what it needs, what is set, what is read |
-| `generator/simulations.ts` | Takes the values a simulation needs from the card, in its units; a missing or impossible one stops the build |
+| `generator/simulations.ts` | Takes the values a simulation needs from the card, in its units, and finds the joints its readings move; a missing or impossible one stops the build |
 | `simulations/<name>/` | One simulation: `model.ts`, its own facts (`component.toml`), its tests; `simulations/index.ts` says which component each runs |
 | `shared/job.ts` | What a job is, where it stands after a step, and the check against the facts |
 | `generator/jobs.ts` | Reads the job files, strictly |
@@ -137,11 +137,18 @@ All three are yes, no, or too close to call: the spec says how far the sizes can
 nearer to a limit than that is no answer. The two people are the 5th percentile woman and the 95th percentile man of the manikin, and a
 test measures them again.
 
+**In the open** (a hand wheel, a lifting lever, the rear row of a rack) the spec says where the front of the body is and on what floor or deck
+the person stands. The rule is the same without the wall: an opening with no sides and no top, whose lower edge is the part that is reached
+over, if there is one. The build measures that part: how high it comes, and how far from the body it ends; once it is taken out
+before the part that is worked on (`[ways]`) there is nothing to reach over. There is one floor, so there is no slider: for each of the two
+people the page says seen or hidden, and within reach or not and by how many centimetres.
+
 What it says of the pump: both see all the nuts of the first seal from 0.96 to 1.10 m below the openings, and nobody reaches them by
 hand: the job has them loosened and tightened with a stud tensioner on a long arm. The bolts of the second and third seal are in sight from 0.94 to 1.28 m; whether they can be reached is too close to call.
 
 **Limits.** Whether something blocks the arm is not checked, and the studs of the main flange stand around the seal. Light, hoses and other
-people are not there. Reach is enough to touch, not to pull. All of it comes from the model: a real site has to be measured.
+people are not there. In the open the person faces the middle of the points and does not step closer or to the side, and what is reached over is a
+block as high as its highest point, which arm and chest may touch: near live parts the real reach is shorter. Reach is enough to touch, not to pull. All of it comes from the model: a real site has to be measured.
 
 ## The types of the plant simulation
 
@@ -149,6 +156,30 @@ people are not there. Reach is enough to touch, not to pull. All of it comes fro
 simulation falls back on where a plant says nothing, and what each plant has to state. The units are read from the names
 (`liquidDensityKgPerM3`). None of these values has a recorded source, and the page says so at each one. Types that only pass on another
 simulator's readings are left out.
+
+## A simulation, and what it moves
+
+A simulation is written to one small contract (`shared/simulation.ts`): what it needs, what is set, what is read. A reading can also move the
+model, so that a valve's stem rises while its curve does:
+
+```ts
+readings: [{ id: "lift", label: "Stem", unit: "mm", from: 0, to: 300, digits: 0, part: "stem", joint: "J_stem" }],
+turns: { by: "speed", parts: ["motor-shaft"] },      // a reading in rpm
+```
+
+- **`joint`** names a joint of the model's own spec ([the asset contract](../40-method/asset-contract.md), section 5). It stands where the
+  reading says: 0 of the reading is 0 of the joint. A joint that slides takes any length, one that turns any angle (`deg`, `rad`, or `turn`
+  for a hand wheel). Where a reading is a band, its upper end counts.
+- **`turns`** is for what turns on and on: about the axis of the joint the part hangs on, or, without a joint, about the upright one through
+  where the part stands. It is shown 60 times slower than it turns.
+- **`speeds`** names how many times faster than life it can run, the first at the start: `speeds: [60, 600, 3600]` for a battery that lasts
+  for hours. Without it 1, 10 and 60. At each speed the curves show one minute of the reader's own time, so at 3,600 times two and a half days.
+- What moves is left whole when the model is cut open, as a drawing leaves a shaft.
+- Leave the joint of something that travels unlocked: the picture then keeps room for its travel, and the first tab offers it under
+  Adjustments. Lock a joint that only gives a turning part its axis.
+
+The build refuses a joint the model does not have, a ball joint, a unit of another kind, two readings for one joint, and a run that would
+begin where the joint cannot stand. Later in a run a joint stops at its limit.
 
 ## The simulation of the coolant pump
 

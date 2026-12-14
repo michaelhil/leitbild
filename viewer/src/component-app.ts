@@ -12,6 +12,7 @@ import { hrefOf, readAt, type At } from "./component-address.ts";
 import { PLAIN, sideAt, type Axis, type ComponentView, type Look, type Out, type Side } from "./component-view.ts";
 import { startRun, type Running } from "./component-run.ts";
 import { brief, startReach, type Reaching, type Scene } from "./component-reach.ts";
+import { place } from "../../shared/reach.ts";
 import { SIMULATIONS } from "../../simulations/index.ts";
 import { covered, jobPanel, lookAt, MOVE_MS, stepsOf, summary, workAt, type Work } from "./component-job.ts";
 import { isCurve, KNOWN, quantity, sorted, spread } from "./component-facts.ts";
@@ -174,10 +175,10 @@ export async function startComponentApp() {
     const was = framed, cold = !was, moved = was !== (framed = frame()), node = part?.node, eye = at.view?.split(",").map(Number), side = eye ? sideAt(eye[0]!, eye[1]!) : sideOf(r);
     if (through) {
       apart = 0; beside = undefined; const w = through, ways = (card!.ways ?? []).map((x) => x.node); if (moved) v.halt();
-      show({ ...PLAIN, hidden: ways.slice(0, Math.max(0, ways.indexOf(w.node))), faint: [w.opening.node] }); if (redraw) { drawTools(); reaching!.draw(); }
-      const a = stood!.opening / w.opening.count * 2 * Math.PI; if (moved) v.fit([w.node, w.opening.node], eye ? side : [Math.cos(a - 1.05), .34, -Math.sin(a - 1.05)]);
+      show({ ...PLAIN, hidden: ways.slice(0, Math.max(0, ways.indexOf(w.node))), faint: w.opening ? [w.opening.node] : [] }); if (redraw) { drawTools(); reaching!.draw(); }
+      const a = place(w, stood!.place).turn; if (moved) v.fit(w.opening && [w.node, w.opening.node], eye ? side : [Math.cos(a - 1.05), .34, -Math.sin(a - 1.05)]);
     } else if (run) {
-      if (!moved) return; apart = 0; person(stands()); v.halt(); const cut = turning.length ? v.cutAt(undefined, undefined, side) : undefined; show({ ...PLAIN, cut, whole: turning, lit: look.lit, marks: look.marks }); if (redraw) drawTools(); if (cut) v.face(cut, undefined, side); else v.fit(undefined, side);
+      if (!moved) return; apart = 0; person(stands()); v.halt(); const cut = moving.length ? v.cutAt(undefined, undefined, side) : undefined; show({ ...PLAIN, cut, whole: moving, lit: look.lit, marks: look.marks }); run.stand(); if (redraw) drawTools(); if (cut) v.face(cut, undefined, side); else v.fit(undefined, side);
     } else if (work) {
       apart = 0; person(stands() && !work.at); if (redraw) drawTools(); if (!moved) return;
       const [, job, n] = JSON.parse(was || "[null,null,0]") as [unknown, string, number]; playStep(!cold && !eye && !(job === work.job.id && n > work.at));
@@ -297,18 +298,18 @@ export async function startComponentApp() {
     // the open step always stands in the same place; another redraw leaves it where the reader has moved it
     const open = scroll.querySelector<HTMLElement>(".cp-open"), step = String(w.at); if (open && (!same || inside.dataset.step !== step)) scroll.scrollTop = Math.max(0, open.offsetTop - 8); inside.dataset.step = step;
   }
-  /** The simulation: the model cut open, what turns left whole inside it; what a reading is about is lit, what is past a limit marked. */
-  const nodes = (places: readonly string[]) => places.flatMap((x) => { const [id, made] = x.split(":"), node = partAt(id)?.node; return node ? [made ? `${node}:${made}` : node] : []; }); let turning: string[] = [];
+  /** The simulation: the model cut open, what moves left whole inside it; what a reading is about is lit, what is past a limit marked. */
+  const nodes = (places: readonly string[]) => places.flatMap((x) => { const [id, made] = x.split(":"), node = partAt(id)?.node; return node ? [made ? `${node}:${made}` : node] : []; }); let moving: string[] = [];
   function openRun(sim: Simulation) {
-    let marked = "{}"; framed &&= "[]"; turning = nodes(sim.turns?.parts ?? []); look = PLAIN;
-    run = startRun(card!, sim, at, { row: factOf, note: put, light: (parts) => draw({ lit: nodes(parts) }), turn: (parts, angle) => view?.turn(nodes(parts), angle),
+    let marked = "{}"; framed &&= "[]"; moving = [...nodes(sim.turns?.parts ?? []), ...Object.values(card!.simulation!.joints ?? {}).map((j) => j.node)]; look = PLAIN;
+    run = startRun(card!, sim, at, { row: factOf, note: put, light: (parts) => draw({ lit: nodes(parts) }), move: (joints, parts, angle) => view?.pose(joints, nodes(parts), angle),
       mark: (parts) => { const now = JSON.stringify(parts); if (now === marked) return; marked = now; draw({ marks: Object.fromEntries(Object.entries(parts).flatMap(([id, grave]) => nodes([id]).map((n) => [n, grave]))) }); } });
     tell(["run"], sim.label, home(), run.head, run.body, { cls: "cp-jobscroll cp-run", foot: run.note }); if (run.aside) stage.append(run.aside);
   }
-  /** Who can see and reach a piece of work through an opening: a person stands there, what comes out before it is gone, and the wall is an
-   *  outline, for the work is behind it. */
+  /** Who can see and reach a piece of work, through an opening or in the open: a person stands there, what comes out before it is gone, and the
+   *  wall of an opening is an outline, for the work is behind it. */
   function openReach(w: ManifestWork) {
-    reaching = startReach(card!.work!, w, at, next, (change) => { put(change); if (reaching) picture(false); }, (s) => { stood = s; if (view?.placed && ready) void view.person(true, people, { opening: w.opening, k: s.opening, feet: s.feet, edge: s.edge, sex: s.body.sex, shape: s.body.shape, points: s.points }).catch(() => {}); }); stage.append(reaching.aside);
+    reaching = startReach(card!.work!, w, at, next, (change) => { put(change); if (reaching) picture(false); }, (s) => { stood = s; if (view?.placed && ready) void view.person(true, people, { work: w, k: s.place, feet: s.feet, edge: s.edge, sex: s.body.sex, shape: s.body.shape, points: s.points }).catch(() => {}); }); stage.append(reaching.aside);
     tell(["reach", w.id], "See and reach", [...home("jobs"), ...(work ? [[work.job.label, () => ({ ...at, reach: undefined, who: undefined, below: undefined, view: undefined })] as [string, () => At]] : [])], reaching.head, reaching.body, { cls: "cp-jobscroll cp-reach", foot: reaching.note, name: w.label });
   }
   function drawList() {

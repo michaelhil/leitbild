@@ -1,5 +1,6 @@
 // Work done through openings on a second component, made here: a cupboard with an opening in front and one behind, four screws on a table
-// inside it, a lid over them and a post between them. From its spec to what is in sight, against lines of sight worked out by hand.
+// inside it, a lid over them and a post between them. And work in the open on a third, a stand with two rows of jars, one behind the other.
+// From their specs to what is in sight, against lines of sight worked out by hand.
 import { afterAll, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,6 +11,7 @@ import { assemble, loadSpec, paletteOf } from "./assemble.ts";
 import { writeGlb } from "./glb.ts";
 import { loadParams } from "./params.ts";
 import { misplaced, sighted } from "./sight.ts";
+import { verdict } from "../viewer/src/component-reach.ts";
 
 const root = mkdtempSync(join(tmpdir(), "synergon-sight-")); let n = 0;
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -65,3 +67,40 @@ test("the same questions as for any other component get an answer", async () => 
   for (const i of [0, 1]) expect(all.some((x) => x.of[i]!.sight === "yes")).toBe(true); expect(least[0]!).toBeGreaterThan(least[1]!); expect(least[1]!).toBeLessThan(0); });
 test("a spec that names no such opening, or no such part, is refused", async () => { const bad = async (find: string, put: string) => { const dir = join(root, "bad" + n++), from = join(root, "0/spec/rig.toml"); mkdirSync(dir); writeFileSync(join(dir, "rig.toml"), (await Bun.file(from).text()).replace(find, put)); return () => loadSpec(dir); };
   expect(await bad("through = \"door\"", "through = \"window\"")).toThrow("there is no [openings.window]"); expect(await bad("node = \"C_table\"\nlabel = \"Screws\"", "node = \"C_shelf\"\nlabel = \"Screws\"")).toThrow("'C_shelf' is not a component"); });
+
+// ---- in the open: somebody stands on the floor at x = 0 and looks along +x; the front row stands from 0.1 to 0.4 m, the rear one, a step
+// higher, from 0.5 to 0.8 m with its lids at 1.1 m; two knobs lie on the lids, 0.65 m in
+async function jars({ front = .8, over = "over = \"C_front\"\n", lids = "1.1", box = "", stand = `stand = ["0", "0", "0"]\non = "floor"\n`, frontFirst = false } = {}) {
+  const dir = join(root, String(n++)), out = join(dir, "build"); for (const d of ["spec", "params", "src", "build"]) mkdirSync(join(dir, d), { recursive: true });
+  writeFileSync(join(dir, "src/body.ts"), `const at = (c, x, y, z) => c.kit.part("metal_dark", c.kit.place(c.kit.box(x[1] - x[0], y[1] - y[0], z[1] - z[0]), [(x[0] + x[1]) / 2, (y[0] + y[1]) / 2, z[0]]));
+export const components = { C_front: (c) => [at(c, [.1, .4], [-.6, .6], [.2, ${front}])], C_rear: (c) => [at(c, [.5, .8], [-.6, .6], [.5, 1.1])], C_box: (c) => [at(c, ${box || "[2, 2.1], [0, .1], [0, .1]"})] };`);
+  writeFileSync(join(dir, "params/body.toml"), `[jars]\nknob = { value = 0.65, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "made up" }\nway = { value = [[0, 0, 0.5]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "made up" }\n`);
+  writeFileSync(join(dir, "spec/rig.toml"), `asset = "jars"\ntitle = "Jars"\ngroups = ["body"]\n[nodes.C_jars]\nlabel = "Jars"\nassembly = true\n${[["C_front", "Front row"], ["C_rear", "Rear row"], ["C_box", "Box"]].map(([id, label]) => `[nodes.${id}]\nparent = "C_jars"\nlabel = "${label}"\ngroup = "body"\n`).join("")}`
+    + `[ways]\n${(frontFirst ? ["C_front", "C_rear"] : ["C_rear"]).map((id) => `${id} = { moves = "jars.way" }\n`).join("")}[work.rear_knobs]\nnode = "C_rear"\nlabel = "Knobs of the rear row"\nthings = "knobs"\npoints = [["jars.knob", "-0.1", "${lids}"], ["jars.knob", "0.1", "${lids}"]]\n${stand}${over}[joints]\n[motion]\n`);
+  const spec = loadSpec(join(dir, "spec")), params = loadParams(join(dir, "params"), spec.groups), asm = await assemble(spec, params, { srcDir: join(dir, "src") }); if (asm.errors.length) throw new Error(asm.errors.join("\n"));
+  writeFileSync(join(out, "jars.glb"), writeGlb(asm.root, paletteOf(spec), {}, {}).bytes); writeFileSync(join(out, "jars.manifest.json"), JSON.stringify({ components: asm.components, joints: asm.joints, ways: asm.ways }));
+  const w = sighted(asm.work, out, "jars")[0]!; return { w, wrong: misplaced([w], out, "jars"), of: scan(w)[0]!.of, said: verdict(w, scan(w)) };
+}
+test("in the open: what is reached over is measured from the model, and the knobs are in sight from where a line drawn by hand clears it", async () => {
+  const { w, wrong, of, said } = await jars({ front: 1.25 }); expect(wrong).toEqual([]); expect(w.range).toBeCloseTo(.02, 6); expect(w.sight.over).toEqual({ height: 1.25, depth: .4 });
+  // the line to a knob passes the far edge of the front row, 0.4 of the 0.655 m in, above 1.25 m
+  for (let z = 1.43; z < 1.8; z += .01) { const clears = (e: number) => e + (1.1 - e) * .405 / .655 > 1.25; if (clears(z - .002) === clears(z + .002)) expect([z, inSight(w, z, [0])]).toEqual([z, clears(z) ? 3 : 0]); }
+  expect(of.map((a) => [a.sight, a.sees])).toEqual([["no", 0], ["yes", 2]]); expect(said[0]).toBe("Standing upright on the floor, the small woman sees none of the 2 knobs, the tall man sees all 2 knobs.");
+});
+test("in the open: who reaches it over the front row and by how much; once that row is away, further", async () => {
+  const over = await jars({ front: 1.25 }), low = await jars(), away = await jars({ front: 1.25, frontFirst: true }), none = await jars({ over: "" }), best = (x: typeof over) => x.of.map((a) => a.best.short);
+  expect(away.w.sight.over).toBeUndefined(); expect(away.of[0]!.sight).toBe("yes"); expect(best(away)).toEqual(best(none)); for (const i of [0, 1]) { expect(best(over)[i]!).toBeGreaterThan(best(low)[i]!); expect(best(low)[i]!).toBeGreaterThanOrEqual(best(none)[i]!); }
+  expect(low.of.map((a) => a.reach)).toEqual(["yes", "yes"]); expect(low.said[1]).toMatch(/^By hand, over the front row: the small woman reaches all 2, leaning forward, with \d+ cm to spare; the tall man reaches all 2, leaning forward, with \d+ cm to spare\.$/);
+  const far = await jars({ stand: `stand = ["-0.6", "0", "0"]\non = "floor"\n` }); expect(far.of.map((a) => a.reach)).toEqual(["no", "no"]); expect(far.said[1]).toContain(`the small woman's arm is ${Math.round(far.of[0]!.best.short * 100)} cm too short`);
+});
+test("in the open: a knob that is not on its part, or not behind what is reached over, a place that is taken and a deck under the feet are told apart", async () => {
+  expect((await jars({ lids: "1.15" })).wrong).toEqual([1, 2].map((k) => `rear-knobs: point ${k} is not on C_rear`));
+  expect((await jars({ box: "[.1, .9], [-.6, .6], [1.2, 1.3]", over: "over = \"C_box\"\n" })).wrong).toEqual([1, 2].map((k) => `rear-knobs: point ${k} is neither behind C_box nor above it`));
+  const taken = await jars({ box: "[-.25, -.1], [-.1, .1], [0, .5]" }); expect(taken.wrong).toEqual(["rear-knobs: no room to stand: something of the model is in the way up to 0.50 m above the floor"]); expect(taken.said).toEqual(["There is no room to stand here: the model is in the way.", ""]);
+  const deck = await jars({ box: "[-.8, 0], [-.5, .5], [.2, .3]", stand: `stand = ["0", "0", "0.3"]\non = "deck"\n` }); expect(deck.wrong).toEqual([]); expect(deck.of.map((a) => a.sight)).toEqual(["yes", "yes"]); expect(deck.said[0]).toContain("on the deck, both see all 2 knobs");
+});
+test("in the open: a spec that says too little or two things at once is refused", async () => {
+  const refused = async (o: Parameters<typeof jars>[0]) => jars(o).then(() => "", (e: Error) => e.message);
+  expect(await refused({ stand: "", over: "" })).toContain("through an opening (through) or in the open (stand), one of the two"); expect(await refused({ stand: `stand = ["0", "0"]\non = "floor"\n` })).toContain("stand is the place [x, y, z]"); expect(await refused({ stand: `stand = ["0", "0", "0"]\n` })).toContain("on says in a word");
+  expect(await refused({ over: "over = \"C_middle\"\n" })).toContain("'C_middle' is not a component"); expect(await refused({ over: "count = \"4\"\n" })).toContain("a list of [x, y, z], or count, radius and height"); expect(await refused({ stand: `stand = ["jars.knob", "0", "0"]\non = "floor"\n` })).toContain("somebody has to stand before them");
+});

@@ -13,7 +13,7 @@ export const KNOWN: Record<string, { word: string; means: string; tone: "firm" |
   decided: { word: "Chosen", means: "A design choice, within what published examples have.", tone: "choice" },
 };
 
-const SIGNS: Record<string, string> = { count: "", "1/y": "a year", "1/h": "an hour", "kg/m3": "kg/m³", m2: "m²", m3: "m³", mm3: "mm³", "m3/s": "m³/s", "m3/h": "m³/h", "kg.m2": "kg·m²", "N.m": "N·m", "kN.m": "kN·m", "W/(m2.K)": "W/(m²·K)", "A.h": "Ah", dK: "K", deg: "°", degC: "°C", Ohm: "Ω" };
+const SIGNS: Record<string, string> = { count: "", "1/y": "a year", "1/h": "an hour", "kg/m3": "kg/m³", m2: "m²", m3: "m³", mm3: "mm³", "m3/s": "m³/s", "m3/h": "m³/h", "kg.m2": "kg·m²", "N.m": "N·m", "kN.m": "kN·m", "W/(m2.K)": "W/(m²·K)", "A.h": "Ah", dK: "K", deg: "°", turn: "turns", degC: "°C", Ohm: "Ω" };
 /** Four digits that mean something, thousands set apart ("20,400", "0.787"). */
 export const number = (v: number) => {
   const digits = v === 0 ? 0 : Math.max(0, 3 - Math.floor(Math.log10(Math.abs(v)))), r = Number(v.toFixed(Math.min(digits, 6)));
