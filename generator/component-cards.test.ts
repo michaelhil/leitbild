@@ -9,7 +9,7 @@ import { comesOut, type CardPart, type ComponentCard } from "../shared/component
 import { BODIES } from "../shared/reach.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
 import { hrefOf, readAt, type At } from "../viewer/src/component-address.ts";
-import { cardFiles, cardList, taken } from "./component-cards.ts";
+import { cardFiles, cardList, SHARED, taken } from "./component-cards.ts";
 
 const tmp = mkdtempSync(join(tmpdir(), "synergon-cards-")); let cards: ComponentCard[], library: Awaited<ReturnType<typeof loadRoomLibrary>>;
 beforeAll(async () => { library = await loadRoomLibrary(join(tmp, "build")); cards = library.cards; }, 120_000);
@@ -100,6 +100,18 @@ test("another site's plain link to a component still works, and a broken address
   for (const text of ["", "#", "#?", "#/", "##", "#%", "#%E0%A4", "#a/%E0%A4?cut=%", "#a?%E0%A4=%E0%A4", "#a?=&&=b", "#a?b?c=d", "#a?tab", "#a?__proto__=b&constructor=c", "#\u0000\ud800", "#" + "a/".repeat(5000)]) {
     const at = readAt(text), href = hrefOf(at); expect(hrefOf(readAt(href))).toBe(href); expect([typeof at.id, typeof at.part].every((t) => t === "string" || t === "undefined")).toBe(true);
   }
+});
+
+// the shared components that have a model of their own
+const machines = () => cards.filter((c) => c.release && !c.root && c.from === SHARED);
+test("every connection of a shared component that has a model has its place in it", () => {
+  expect(machines().length).toBeGreaterThan(0);
+  expect(machines().flatMap((c) => c.ports.filter((p) => !p.node).map((p) => `${c.id}: ${p.id} has no D_${p.id.replaceAll("-", "_")}`))).toEqual([]);
+});
+test("what can be taken out of a shared component has a mass: a hoist has to carry it", () => {
+  const said = (p: CardPart, name: string) => p.facts.find((f) => f.name === name)?.value;
+  const loose = cards.filter((c) => c.from === SHARED).flatMap((c) => c.parts.filter((p) => said(p, "removable") === true || (p.type && comesOut(c, p))).map((p) => ({ at: c.id + "/" + p.id, mass: said(p, "mass") })));
+  expect(loose.length).toBeGreaterThan(20); expect(loose.filter((x) => typeof x.mass !== "number")).toEqual([]);
 });
 
 /** Cubic metres inside the closed surfaces of each node's own mesh, by node name (the plain GLB generator/glb.ts writes). */

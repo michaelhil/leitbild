@@ -28,7 +28,7 @@ const together = (facts: Fact[]): Fact[] => {
   return facts.flatMap((f) => f === mass ? [{ ...f, label: "Mass of one" }] : f === count ? [f, all] : [f]);
 };
 /** The heading the shared components stand under in the list. */
-const SHARED = "Power plant", SIMULATED = "Plant simulation";
+export const SHARED = "Power plant", SIMULATED = "Plant simulation";
 const nodeOf = (prefix: string, name: string) => prefix + name.replaceAll("-", "_");
 
 export function facts(lib: Library, c: Comp, skip: (name: string) => boolean = () => false): Fact[] {
