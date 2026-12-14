@@ -4,7 +4,7 @@
 # the crank, the order of work with the door shut.
 #
 # Does the value set fit together? (own arithmetic)
-#   weight     900 kg of cubicle + 174 breaker + 3 x 20 current transformers = 1,134 kg. The parts below add up to 755 with breaker and transformers; 379 of the 900 are not listed (mass-not-drawn).
+#   weight     900 kg of cubicle + 174 breaker + 3 x 20 current transformers = 1,134 kg. The parts below add up to 753 with breaker and transformers; 381 of the 900 are not listed (mass-not-drawn).
 #   copper     the bars as drawn: 17 kg of bus bars and 50 of branches, 67 together; [1] p. 1/5 gives 52 to 150 kg a cubicle for all sizes, and ours has the second smallest bars of its table.
 #   power      1,250 A at 6.6 kV = 14.3 MVA: enough for two motors of 6 MW on one row, not for more.
 #   heights    breaker rail at 716 mm, underside of the truck 4 higher at 720: lower contacts 720 + 280 = 1,000 mm, upper ones 1,310; crank 720 + 21.5 = 741 mm above the floor.
@@ -32,7 +32,7 @@ height = { value = "2200 mm", unit = "mm", allowed = [2100, 2675], label = "Heig
 width = { value = "800 mm", unit = "mm", label = "Width", class = "document", evidence = "[1] p. 1/11: up to 1,250 A, above 31.5 kA." }
 depth = { value = "1340 mm", unit = "mm", allowed = [1300, 1340], label = "Depth", class = "document", evidence = "[1] p. 2/3: 1,340. By p. 1/11, note 3, a vacuum breaker can do with 1,300." }
 mass = { value = "1134 kg", range = 60, unit = "kg", label = "Mass with the breaker, without relays and wiring", class = "computed", evidence = "Cubicle 900 ([1] p. 8/2, without auxiliary apparatus), breaker 174 ([4] p. 24), three current transformers 60 kg ([1] p. 7/5)." }
-mass-not-drawn = { value = "379 kg", unit = "kg", range = 90, label = "Of that: what is not listed as a part", class = "computed", evidence = "Bolts, stiffeners, the drives of the shutters and locks, flaps and duct on the roof: 900 kg published less the parts listed here." }
+mass-not-drawn = { value = "381 kg", unit = "kg", range = 90, label = "Of that: what is not listed as a part", class = "computed", evidence = "Bolts, stiffeners, the drives of the shutters and locks, flaps and duct on the roof: 900 kg published less the parts listed here." }
 mass-empty = { value = "900 kg", unit = "kg", label = "Mass without breaker and transformers", class = "document", evidence = "[1] p. 8/2: 800 mm wide, 630 to 2,000 A." }
 # what it can do
 system-voltage = { value = "6.6 kV", unit = "kV", label = "Voltage it works at", class = "decided", evidence = "The voltage of the plant's big motors." }
