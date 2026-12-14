@@ -2,7 +2,7 @@
 # Sources: safety report of a 1,650 MWe PWR, sub-chapter 5.4, https://www.edfenergy.com/media/20572/download
 # motor lubrication guide, EPRI 1013456 · a motor maker's reference list, 2018 · a 1997 paper on the pump motors
 # of a 1,150 MWe plant
-label = "Pump motor"
+label = "Coolant pump motor"
 
 [origin]
 made = "agent"

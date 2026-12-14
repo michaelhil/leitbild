@@ -86,13 +86,13 @@ kind = "coolingWater"
 dir = "out"
 
 [types.seal-package]
-is = "seal-package"
+is = "coolant-pump-seals"
 label = "Shaft seal package"
 [types.seal-package.properties]
 off-first = { value = ["small-pipes", "pump-coupling-half"] }
 before-lifting = { value = ["Water under the shaft kept low by the control room", "Shaft on its backseat"] }
 [types.motor]
-is = "motor"
+is = "coolant-pump-motor"
 label = "Motor"
 [types.motor.properties]
 off-first = { value = ["spool-piece"] }

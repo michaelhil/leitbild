@@ -1,7 +1,7 @@
 # Three shaft seals in a row. The first leaks on purpose: clean water injected below it flows up through a film and is led away.
-# Sources: the safety report named in motor · shaft seal guidelines, EPRI NP-2965 vol. 2, https://www.osti.gov/servlets/purl/6243871
+# Sources: the safety report named in coolant-pump-motor · shaft seal guidelines, EPRI NP-2965 vol. 2, https://www.osti.gov/servlets/purl/6243871
 # a 1984 book on the four-loop 1,100 MWe PWR · seal leak sizes and times, WCAP-17100-NP, https://www.nrc.gov/docs/ML1010/ML101020568.pdf
-label = "Shaft seal package"
+label = "Coolant pump shaft seals"
 
 [origin]
 made = "agent"

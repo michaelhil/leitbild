@@ -206,6 +206,9 @@ the master; Synergon's copy comes with its copy of this package and is never edi
 beside it: a plant, a 3-D shape, a job and a simulation each name the component and keep their own list of the facts they
 need. The component never lists its uses, so a new fact for one of them changes nothing for the others.
 
+- Its name is the real thing's, as somebody from the trade would say it (`coolant-pump-motor`, `vacuum-circuit-breaker`). Never a general word that
+  another machine's part would want too (`motor`), and never the name of a type a plant simulation already has (`steam-generator`, `battery`):
+  Synergon lists those beside it and refuses a name that is there twice. A part inside a machine keeps its short name (`motor = { is = "./motor" }`).
 - Every value has a `label`, a plain name a person reads. A value nobody publishes is declared and left unset.
 - `machine-part` is one thing a person names, handles or looks at. Each part of a machine is a local type of it
   (`[types.spool-piece] is = "machine-part"`), named under `[parts]`. `off-first` lists the parts beside it that must be off
@@ -213,7 +216,7 @@ need. The component never lists its uses, so a new fact for one of them changes 
   machine it stands in. `before-lifting` and `before-refitting` list what must be so first, each a short sentence, in the order in
   which they have to come true; `before-running` and `over-before-running` do the same for the whole machine. A job that does the
   work (Synergon's `jobs/`) uses the same sentences, word for word, and is checked against them and their order.
-- Two statements of one fact (an inertia and the time it gives) are held together by a test (`tests/common.test.ts`).
+- Two statements of one fact (an inertia and the time it gives) are held together by a test, in a file of the component's own (`tests/reactor-coolant-pump.test.ts`); no test lists the components.
 
 ## Renames and retired names
 
