@@ -18,7 +18,7 @@ bun run build                # parameters + sources -> assets/rig-b/build/rig-b.
 bun run check                # every check; must pass before a commit or a deploy
 bun run render --set sheet   # contact sheet (also: ortho, ids, groups, matched, focus, wiki)
 bun run serve                # workspaces and viewer at http://127.0.0.1:4173/
-bun run wiki index|lint|build|library   # library: one page per asset edition, after a GLB or parameter change
+bun run wiki index|lint|build
 bun run deploy --dry-run     # then `bun run deploy` (see wiki/50-implementation/deployment.md)
 ```
 
@@ -36,5 +36,5 @@ bun run deploy --dry-run     # then `bun run deploy` (see wiki/50-implementation
 - A real thing Leitbild uses too (so far the coolant pump, its motor and its seal package) is described once, in `shared/components/src/common`.
   Leitbild is the master: change the fact there, then `bun tools/copy-library.ts <its checkout>`. Never edit the copies (`shared/components`, `shared/plant-types`).
 - After finishing a piece of work: update the wiki pages it affects, append to `wiki/log.md`,
-  run `bun run wiki library` (after a GLB or parameter change), `bun run wiki index`, `bun run wiki lint`
+  run `bun run wiki index`, `bun run wiki lint`
   and `bun run check`.
