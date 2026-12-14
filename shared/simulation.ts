@@ -10,8 +10,9 @@ export type Values = Readonly<Record<string, number | readonly number[]>>;
 export interface Setting { id: string; label: string; options: readonly { id: string; label: string }[] }
 export type Settings = Readonly<Record<string, string>>;
 /** One thing a person reads, drawn over time from `from` to `to` (in `unit`), or as far as it goes: at most to `end`, beyond which the
- *  simulation means nothing. `part`: where on the component it is, `made`: only what is of this material there. `marks`: needs that are limits, the last the gravest. */
-export interface Reading { id: string; label: string; unit: string; from: number; to: number; end?: number; digits: number; part?: string; made?: string; marks?: readonly { need: string; label: string }[] }
+ *  simulation means nothing. `part`: where on the component it is, `made`: only what is of this material there. `marks`: needs that are limits, the last the gravest.
+ *  `joint`: a joint of the model that stands where this reading says: a length for one that slides, an angle for one that turns. */
+export interface Reading { id: string; label: string; unit: string; from: number; to: number; end?: number; digits: number; part?: string; made?: string; joint?: string; marks?: readonly { need: string; label: string }[] }
 /** A number, or the least and most it can be where nobody knows it better. */
 export type Read = Readonly<Record<string, number | readonly [number, number]>>;
 /** What happened at `t` seconds, or came to be so and why. `grave`: 1 asks for attention, 2 for action. `over`: when it stopped being so. */
@@ -35,7 +36,8 @@ export interface Simulation {
   needs: Readonly<Record<string, Need>>; settings: readonly Setting[]; readings: readonly Reading[];
   /** Where a run can begin. */
   starts: readonly { id: string; label: string }[];
-  /** The parts that turn with a reading in revolutions a minute, each about its own upright axis. */
+  /** The parts that turn on and on with a reading in revolutions a minute, each about the axis of the joint it hangs on, or about its own
+   *  upright one where it hangs on none. */
   turns?: { by: string; parts: readonly string[] };
   begin(values: Values, start: string): Run;
 }

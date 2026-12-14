@@ -74,7 +74,7 @@ Nothing lists the names. Who shows something new reads `at.<name>` and says `set
 | `generator/sight.ts` | What is in sight through each opening at every eye height, and where there is room to stand, worked out at build |
 | `viewer/src/component-run.ts` | The simulation's settings, curves and clock |
 | `shared/simulation.ts` | What the page knows of a simulation: what it needs, what is set, what is read |
-| `generator/simulations.ts` | Takes the values a simulation needs from the card, in its units; a missing or impossible one stops the build |
+| `generator/simulations.ts` | Takes the values a simulation needs from the card, in its units, and finds the joints its readings move; a missing or impossible one stops the build |
 | `simulations/<name>/` | One simulation: `model.ts`, its own facts (`component.toml`), its tests; `simulations/index.ts` says which component each runs |
 | `shared/job.ts` | What a job is, where it stands after a step, and the check against the facts |
 | `generator/jobs.ts` | Reads the job files, strictly |
@@ -136,6 +136,28 @@ people are not there. Reach is enough to touch, not to pull. All of it comes fro
 simulation falls back on where a plant says nothing, and what each plant has to state. The units are read from the names
 (`liquidDensityKgPerM3`). None of these values has a recorded source, and the page says so at each one. Types that only pass on another
 simulator's readings are left out.
+
+## A simulation, and what it moves
+
+A simulation is written to one small contract (`shared/simulation.ts`): what it needs, what is set, what is read. A reading can also move the
+model, so that a valve's stem rises while its curve does:
+
+```ts
+readings: [{ id: "lift", label: "Stem", unit: "mm", from: 0, to: 300, digits: 0, part: "stem", joint: "J_stem" }],
+turns: { by: "speed", parts: ["motor-shaft"] },      // a reading in rpm
+```
+
+- **`joint`** names a joint of the model's own spec ([the asset contract](../40-method/asset-contract.md), section 5). It stands where the
+  reading says: 0 of the reading is 0 of the joint. A joint that slides takes any length, one that turns any angle (`deg`, `rad`, or `turn`
+  for a hand wheel). Where a reading is a band, its upper end counts.
+- **`turns`** is for what turns on and on: about the axis of the joint the part hangs on, or, without a joint, about the upright one through
+  where the part stands. It is shown 60 times slower than it turns.
+- What moves is left whole when the model is cut open, as a drawing leaves a shaft.
+- Leave the joint of something that travels unlocked: the picture then keeps room for its travel, and the first tab offers it under
+  Adjustments. Lock a joint that only gives a turning part its axis.
+
+The build refuses a joint the model does not have, a ball joint, a unit of another kind, two readings for one joint, and a run that would
+begin where the joint cannot stand. Later in a run a joint stops at its limit.
 
 ## The simulation of the coolant pump
 

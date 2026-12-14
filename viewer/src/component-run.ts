@@ -13,10 +13,10 @@ const SLOWER = 60;
 /** The curves: their own units across and down, milliseconds between two drawings. */
 const WIDE = 300, HIGH = 36, EVERY = 60;
 
-export interface Running { head: Node[]; body: Node[]; note: string; bar: Node[]; aside?: HTMLElement; stop(): void }
-/** What the page does for it: shows a fact, lights places of the model (a part, or "part:material"), marks those past a limit, turns
- *  parts by an angle. */
-export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; turn(parts: readonly string[], angle: number): void; /** says in the address how it began and what is set */ note(change: At): void }
+export interface Running { head: Node[]; body: Node[]; note: string; bar: Node[]; aside?: HTMLElement; /** puts the model as the run is now, once it is there */ stand(): void; stop(): void }
+/** What the page does for it: shows a fact, lights places of the model (a part, or "part:material"), marks those past a limit, puts joints
+ *  where they stand now and turns parts by an angle. */
+export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; move(joints: Readonly<Record<string, number>>, parts: readonly string[], angle: number): void; /** says in the address how it began and what is set */ note(change: At): void }
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, has: Record<string, string | number>) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(has)) e.setAttribute(k, String(v)); return e; };
 const place = (r: Reading) => r.part && (r.made ? `${r.part}:${r.made}` : r.part);
@@ -37,14 +37,16 @@ interface Plot { reading: Reading; marks: { at: number; label: string; line: SVG
 /** `shown`: what the address says: where it `start`s and what is `set.<setting>` otherwise than usual then. Such a run waits at 0:00, so that
  *  nobody misses what follows. */
 export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: Page): Running {
-  const values = card.simulation!.values, turning = sim.turns?.parts ?? [];
-  let run!: Run, start = "", usual: Settings = {}, playing = true, faster = FASTER[0]!, samples: Sample[] = [], changes: number[] = [], look: number | undefined, angle = 0, frame = 0, last = performance.now(), drawn = 0;
+  const { values, joints = {} } = card.simulation!, turning = sim.turns?.parts ?? [], moved = Object.entries(joints);
+  let run!: Run, start = "", usual: Settings = {}, playing = true, faster = FASTER[0]!, samples: Sample[] = [], changes: number[] = [], look: number | undefined, pointed: Read, angle = 0, frame = 0, last = performance.now(), drawn = 0;
   const noted = () => page.note({ ...Object.fromEntries(Object.keys(shown).filter((k) => k.startsWith("set.")).map((k) => [k, undefined])), start: start === sim.starts[0]!.id ? undefined : start, ...Object.fromEntries(sim.settings.map((s) => ["set." + s.id, run.settings[s.id] === usual[s.id] ? undefined : run.settings[s.id]])) });
   function begin(from: string, at: At = {}) {
     run = sim.begin(values, from); start = from; usual = run.settings;
     const other = sim.settings.flatMap((s) => { const o = s.options.find((x) => x.id === at["set." + s.id]); return o && o.id !== usual[s.id] && !run.cannot(s.id, o.id) ? [[s.id, o.id]] : []; });
     if (other.length) run.set(Object.fromEntries(other)); playing = !other.length; samples = [{ t: 0, is: run.read() }]; changes = []; look = undefined; noted();
   }
+  /** The model as these readings say. */
+  const stand = (is: Read) => page.move(Object.fromEntries(moved.map(([id, { by, times }]) => [id, ends(is[by]!)[1] * times])), turning, angle);
   begin((sim.starts.find((s) => s.id === shown.start) ?? sim.starts[0]!).id, shown);
 
   // ---- what a person sets
@@ -101,7 +103,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
       p.cross.style.display = look === undefined ? "none" : ""; p.cross.setAttribute("x1", x(at.t).toFixed(1)); p.cross.setAttribute("x2", x(at.t).toFixed(1));
     }
     from0.textContent = clock(from); to0.textContent = clock(to); at0.textContent = look === undefined ? "" : clock(at.t); at0.style.left = x(at.t) / WIDE * 100 + "%";
-    time.textContent = clock(run.time); page.mark(past); drawNotes(run.notes());
+    pointed = at.is; time.textContent = clock(run.time); page.mark(past); drawNotes(run.notes()); if (moved.length) stand(pointed);
   }
 
   // ---- the clock
@@ -114,7 +116,8 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   function tick(now: number) {
     const real = Math.min(1, (now - last) / 1000); last = now; frame = requestAnimationFrame(tick); if (!playing) return;
     run.go(real * faster);
-    if (spins) { angle = (angle + ends(run.read()[sim.turns!.by]!)[1] * 2 * Math.PI / 60 * real / SLOWER) % (2 * Math.PI); page.turn(turning, angle); }
+    const is = run.read(); if (spins) angle = (angle + ends(is[sim.turns!.by]!)[1] * 2 * Math.PI / 60 * real / SLOWER) % (2 * Math.PI);
+    if (spins || moved.length) stand(look === undefined ? is : pointed);
     if (now - drawn > EVERY) { drawn = now; sample(); draw(); }
   }
 
@@ -125,6 +128,6 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   drawSettings(); drawBar(); draw(); frame = requestAnimationFrame((t) => { last = t; tick(t); });
   return {
     head: [h("p", "cp-about", sim.about)], body: [settings, notes, rows, h("h2", "cp-head2", "What to bear in mind"), h("ul", "cp-misses", ...sim.misses.map((x) => h("li", null, x))), fold], note: sim.note,
-    bar: [play, paces, time], ...(spins ? { aside: h("p", "cp-aside", `What turns is shown ${SLOWER} times slower`) } : {}), stop() { cancelAnimationFrame(frame); page.turn(turning, 0); page.light([]); page.mark({}); },
+    bar: [play, paces, time], ...(spins ? { aside: h("p", "cp-aside", `What turns is shown ${SLOWER} times slower`) } : {}), stand() { stand(pointed); }, stop() { cancelAnimationFrame(frame); page.move({}, turning, 0); page.light([]); page.mark({}); },
   };
 }

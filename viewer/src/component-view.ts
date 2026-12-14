@@ -86,6 +86,17 @@ export function closedSolid(g: THREE.BufferGeometry): boolean {
   CLOSED.set(g, closed); return closed;
 }
 
+/** Puts joints of a model where they stand now (metres or radians, no further than they go), every other as it was built, and turns parts by an
+ *  angle from how they were built: about the axis of the joint that a part hangs on, or else about the upright one through where it stands. */
+export function moveParts(p: PlacedAsset, joints: Readonly<Record<string, number>>, turning: readonly string[], angle: number) {
+  const all = p.asset.manifest.joints, hung = new Map(turning.map((n) => [n, all.findLast((j) => j.child === n && j.type === "revolute")])), pose: Record<string, JointValue> = {};
+  for (const j of all) if (joints[j.id] !== undefined) pose[j.id] = clamp(joints[j.id]!, j.lower, j.upper);
+  for (const j of hung.values()) if (j) pose[j.id] = (j.neutral as number) + angle;
+  p.apply({ x: 0, y: 0, yaw: 0, pose } as Parameters<PlacedAsset["apply"]>[0], false);
+  for (const [n, j] of hung) { const o = p.objects.get(n); if (!o || j) continue; const still = (o.userData.still ??= o.quaternion.clone()) as THREE.Quaternion, up = new THREE.Vector3(0, 1, 0).applyQuaternion(o.parent!.getWorldQuaternion(new THREE.Quaternion()).invert()); o.quaternion.setFromAxisAngle(up, angle).multiply(still); }
+  p.holder.updateMatrixWorld(true);
+}
+
 export class ComponentView {
   private readonly renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true, preserveDrawingBuffer: true });
   private readonly scene = new THREE.Scene();
@@ -188,9 +199,9 @@ export class ComponentView {
     const kept = new Set<THREE.Object3D>(); if (root) p.objects.get(root)?.traverse((o) => { kept.add(o); });
     for (const m of p.parts) { if (root && !kept.has(m)) { m.visible = false; continue; } this.own.set(m, m.material); for (const x of [m.material].flat()) { x.clippingPlanes = this.planes; x.clipShadows = true; } }
     this.box.makeEmpty(); for (const m of this.own.keys()) { const b = new THREE.Box3().expandByObject(m); this.built.set(m, b); this.box.union(b); }
-    // each joint from end to end (and on its way as often as it turns by an eighth) with the others as drawn, then all at either end together, then as drawn again
+    // each joint from end to end (and on its way as often as it turns by an eighth, once round at most) with the others as drawn, then all at either end together, then as drawn again
     const joints = root ? [] : release.joints.filter((j) => !j.locked && typeof j.neutral === "number"); this.room = joints.length ? this.box.clone() : undefined;
-    const poses = joints.flatMap((j) => { const n = j.type === "revolute" ? Math.ceil((j.upper - j.lower) / (Math.PI / 4)) : 1; return Array.from({ length: n + 1 }, (_, i) => ({ [j.id]: j.lower + (j.upper - j.lower) * i / n })); });
+    const poses = joints.flatMap((j) => { const way = j.type === "revolute" ? Math.min(j.upper - j.lower, 2 * Math.PI) : j.upper - j.lower, n = j.type === "revolute" ? Math.ceil(way / (Math.PI / 4)) : 1; return Array.from({ length: n + 1 }, (_, i) => ({ [j.id]: j.lower + way * i / n })); });
     if (this.room) for (const pose of [...poses, ...(["lower", "upper"] as const).map((end) => Object.fromEntries(joints.map((j) => [j.id, j[end]]))), {}]) { p.apply({ x: 0, y: 0, yaw: 0, pose } as Parameters<PlacedAsset["apply"]>[0], false); p.holder.updateMatrixWorld(true); for (const m of this.own.keys()) this.room.expandByObject(m); }
     this.ways = ways;
     for (const w of ways) { const o = p.objects.get(w.node); if (o?.parent) this.rest.set(w.node, { o, at: o.position.clone(), turn: o.parent.getWorldQuaternion(new THREE.Quaternion()).invert() }); }
@@ -229,7 +240,7 @@ export class ComponentView {
   }
   /** Puts the camera where what is framed fills the picture as it is now. */
   private aim() {
-    const { nodes, away, outs = [this.look.out] } = this.framed!, boxes = outs.flatMap((out) => { this.part(out); return nodes.length ? nodes.map((n) => this.bounds(n)) : this.room && !this.ways.length ? [this.room] : [...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m)); }); this.part(this.look.out);
+    const { nodes, away, outs = [this.look.out] } = this.framed!, boxes = outs.flatMap((out) => { this.part(out); return nodes.length ? nodes.map((n) => this.bounds(n)) : this.room && !this.ways.length ? [this.room] : [...(this.room ? [this.room] : []), ...[...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m))]; }); this.part(this.look.out);
     // what a part leaves stays in the picture, across the whole width of the model
     if (nodes.length && outs.length > 1) boxes.push(new THREE.Box3(new THREE.Vector3(this.box.min.x, boxes[0]!.min.y, this.box.min.z), new THREE.Vector3(this.box.max.x, boxes[0]!.max.y, this.box.max.z)));
     const b = boxes.reduce((all, x) => all.union(x), new THREE.Box3()), mid = new THREE.Vector3(), cut = this.look.cut;
@@ -297,11 +308,8 @@ export class ComponentView {
     for (const w of this.ways) { const r = this.rest.get(w.node); r?.o.position.copy(r.at).add(whole(w).applyQuaternion(r.turn)); }
     this.placed?.holder.updateMatrixWorld(true);
   }
-  /** Turns parts about the upright axis through where they stand, from how they were built; 0 sets them back. */
-  turn(nodes: readonly string[], angle: number) {
-    for (const n of nodes) { const o = this.placed?.objects.get(n); if (!o) continue; const still = (o.userData.still ??= o.quaternion.clone()) as THREE.Quaternion, up = new THREE.Vector3(0, 1, 0).applyQuaternion(o.parent!.getWorldQuaternion(new THREE.Quaternion()).invert()); o.quaternion.setFromAxisAngle(up, angle).multiply(still); }
-    this.placed?.holder.updateMatrixWorld(true); this.draw();
-  }
+  /** What a run moves (moveParts). */
+  pose(joints: Readonly<Record<string, number>>, turning: readonly string[], angle: number) { if (this.placed) moveParts(this.placed, joints, turning, angle); this.draw(); }
   /** A change before the eyes: `each` hears how much of it is done, 0 to 1, and shows it. At once for who wants no movement. */
   play(ms: number, each: (t: number) => void) {
     if (still() || ms <= 0 || !this.placed) { this.run = undefined; each(1); return; }

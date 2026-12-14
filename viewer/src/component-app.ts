@@ -177,7 +177,7 @@ export async function startComponentApp() {
       show({ ...PLAIN, hidden: ways.slice(0, Math.max(0, ways.indexOf(w.node))), faint: [w.opening.node] }); if (redraw) { drawTools(); reaching!.draw(); }
       const a = stood!.opening / w.opening.count * 2 * Math.PI; if (moved) v.fit([w.node, w.opening.node], eye ? side : [Math.cos(a - 1.05), .34, -Math.sin(a - 1.05)]);
     } else if (run) {
-      if (!moved) return; apart = 0; person(stands()); v.halt(); const cut = turning.length ? v.cutAt(undefined, undefined, side) : undefined; show({ ...PLAIN, cut, whole: turning, lit: look.lit, marks: look.marks }); if (redraw) drawTools(); if (cut) v.face(cut, undefined, side); else v.fit(undefined, side);
+      if (!moved) return; apart = 0; person(stands()); v.halt(); const cut = moving.length ? v.cutAt(undefined, undefined, side) : undefined; show({ ...PLAIN, cut, whole: moving, lit: look.lit, marks: look.marks }); run.stand(); if (redraw) drawTools(); if (cut) v.face(cut, undefined, side); else v.fit(undefined, side);
     } else if (work) {
       apart = 0; person(stands() && !work.at); if (redraw) drawTools(); if (!moved) return;
       const [, job, n] = JSON.parse(was || "[null,null,0]") as [unknown, string, number]; playStep(!cold && !eye && !(job === work.job.id && n > work.at));
@@ -290,11 +290,11 @@ export async function startComponentApp() {
     // the open step always stands in the same place; another redraw leaves it where the reader has moved it
     const open = scroll.querySelector<HTMLElement>(".cp-open"), step = String(w.at); if (open && (!same || inside.dataset.step !== step)) scroll.scrollTop = Math.max(0, open.offsetTop - 8); inside.dataset.step = step;
   }
-  /** The simulation: the model cut open, what turns left whole inside it; what a reading is about is lit, what is past a limit marked. */
-  const nodes = (places: readonly string[]) => places.flatMap((x) => { const [id, made] = x.split(":"), node = partAt(id)?.node; return node ? [made ? `${node}:${made}` : node] : []; }); let turning: string[] = [];
+  /** The simulation: the model cut open, what moves left whole inside it; what a reading is about is lit, what is past a limit marked. */
+  const nodes = (places: readonly string[]) => places.flatMap((x) => { const [id, made] = x.split(":"), node = partAt(id)?.node; return node ? [made ? `${node}:${made}` : node] : []; }); let moving: string[] = [];
   function openRun(sim: Simulation) {
-    let marked = "{}"; framed &&= "[]"; turning = nodes(sim.turns?.parts ?? []); look = PLAIN;
-    run = startRun(card!, sim, at, { row: factOf, note: put, light: (parts) => draw({ lit: nodes(parts) }), turn: (parts, angle) => view?.turn(nodes(parts), angle),
+    let marked = "{}"; framed &&= "[]"; moving = [...nodes(sim.turns?.parts ?? []), ...Object.values(card!.simulation!.joints ?? {}).map((j) => j.node)]; look = PLAIN;
+    run = startRun(card!, sim, at, { row: factOf, note: put, light: (parts) => draw({ lit: nodes(parts) }), move: (joints, parts, angle) => view?.pose(joints, nodes(parts), angle),
       mark: (parts) => { const now = JSON.stringify(parts); if (now === marked) return; marked = now; draw({ marks: Object.fromEntries(Object.entries(parts).flatMap(([id, grave]) => nodes([id]).map((n) => [n, grave]))) }); } });
     tell(["run"], sim.label, home(), run.head, run.body, { cls: "cp-jobscroll cp-run", foot: run.note }); if (run.aside) stage.append(run.aside);
   }

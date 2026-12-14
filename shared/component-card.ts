@@ -33,8 +33,9 @@ export interface ComponentCard {
   work?: ManifestWork[];
   /** Work that is done on it, step by step. */
   jobs?: Job[];
-  /** It can be run on the page: the values its simulation reads, in the units it wants, and the facts that are the simulation's own. */
-  simulation?: { label: string; values: Values; own: Fact[] };
+  /** It can be run on the page: the values its simulation reads, in the units it wants, the facts that are the simulation's own, and the
+   *  joints of the model that its readings move: which reading, `times` what is metres or radians, and the node that moves. */
+  simulation?: { label: string; values: Values; own: Fact[]; joints?: Record<string, { by: string; times: number; node: string }> };
   /** Where it runs in a whole plant, in another app. */
   runs?: { label: string; href: string }[];
   /** Components that have this one as a part, by id. */

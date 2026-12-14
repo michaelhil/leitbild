@@ -161,7 +161,7 @@ try {
 // have (the first automatic deploy with them failed for that reason, 2026-11-24).
 if (!own) for (const [name, dir, what] of [
   ["shared", "shared", "a person's look, body and postures, argument schemas, posed frames against an independent computation, the cabling layer's routes, lengths and fill; the component library's corpus; the scene form's rules and its view"],
-  ["tools", `tools/gate.test.ts tools/serve-port.test.ts tools/live-apps.test.ts${fast ? "" : " tools/browser-lifeline.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; one server per port; the contract probe against stand-in answers${fast ? "" : "; no Chrome outlives its tool"}`],
+  ["tools", `tools/gate.test.ts tools/serve-port.test.ts tools/live-apps.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; one server per port; the contract probe against stand-in answers${fast ? "" : "; no Chrome outlives its tool"}`],
   ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed"],
   ["simulations", "./simulations", "a pump against two measured trips of a plant, its energy account, its step size, values that cannot be"],
   ["server", "server", "scenes and projects over HTTP and MCP, undo, people and their reports, live content, cabling, the viewing check, packages, housekeeping, a scene's lock and the floor datum of every shipped release; the public server's limits and guards, streams, release switch"],
