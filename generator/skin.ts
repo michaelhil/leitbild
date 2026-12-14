@@ -1,7 +1,9 @@
 // Closed solids the kit has no operation for: one skin put together from loops of points. Every solid is welded, turned
 // outward and refused when an edge is open, because the viewer cuts the model with a plane and fills the cut.
-import type { Kit, Mesh } from "../../../../generator/kit.ts";
-import { type Vec2, type Vec3, add, sub, mul, dot, cross, len, norm } from "../../../../generator/math.ts";
+// Turned parts with bolt holes, rounded profiles, hexagon bolts, plates with a hole or slots, hollow pipes. lattice.ts does walls with
+// openings; casting.ts, drum.ts and blades.ts build on this file. Some names are in both (turned, pipe, bends, hex): they differ.
+import type { Kit, Mesh } from "./kit.ts";
+import { type Vec2, type Vec3, add, sub, mul, dot, cross, len, norm } from "./math.ts";
 
 export const TAU = 2 * Math.PI;
 /** [radius, height] or [radius, height, corner]: the corner radius rounds that point (a small one gives a single chamfer). */

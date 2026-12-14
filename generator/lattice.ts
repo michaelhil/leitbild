@@ -1,7 +1,8 @@
-// Closed solids the kit has no function for: plates and walls with openings, hollow pipes, plates with a hole. No sizes in here.
-// Every function returns one closed shell with its faces outward, so that a cut through the model can be filled.
-import { circleOutline, cylinder, extrude, merge, place, revolve, rotate, shade, type Mesh } from "../../../../generator/kit.ts";
-import { add, cross, dot, mul, norm, sub, type Vec2, type Vec3 } from "../../../../generator/math.ts";
+// Closed solids the kit has no function for, each a lattice of cells between two surfaces: round and rectangular casings with
+// openings, frames, pieces of a ring, lifting lugs, pipes that fit what they meet. No sizes in here. Every function returns one closed
+// shell with its faces outward, so that a cut through the model can be filled. skin.ts does turned parts with holes and free shapes.
+import { circleOutline, cylinder, extrude, merge, place, revolve, rotate, shade, type Mesh } from "./kit.ts";
+import { add, cross, dot, mul, norm, sub, type Vec2, type Vec3 } from "./math.ts";
 
 export const TURN = 2 * Math.PI;
 export const polar = (r: number, a: number, z: number): Vec3 => [r * Math.cos(a), r * Math.sin(a), z];

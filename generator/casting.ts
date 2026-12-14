@@ -1,8 +1,8 @@
 // A cast body: a turned surface with branches (nozzles, feet) growing out of it through smooth blends, as one skin.
 // Where a branch leaves, a patch of the turned grid is left out; loops of points run from the patch's edge to the branch's
 // own section and are drawn onto the smooth union of the two shapes, which gives the blend a casting has.
-import type { Vec2, Vec3 } from "../../../../generator/math.ts";
-import { Skin, TAU, type Loop, polar, mix } from "./pump-solid.ts";
+import type { Vec2, Vec3 } from "./math.ts";
+import { Skin, TAU, type Loop, polar, mix } from "./skin.ts";
 
 /** Signed distance to a closed polygon, negative inside. */
 export function polygonDistance(poly: Vec2[]): (x: number, y: number) => number {

@@ -3,7 +3,7 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { TURN, arcBlock, atAngles, bar, bends, boxCasing, bridge, casing, copies, cylinder, disc, evenly, extrude, hex, hollow, hoop, lattice, lug, merge, onRound, outward, pipe, place, polar, rectFrame, rim, rotate, turned, web, type Rect, type Window } from "./lib/motor-solids.ts";
+import { TURN, arcBlock, atAngles, bar, bends, boxCasing, bridge, casing, copies, cylinder, disc, evenly, extrude, hex, hollow, hoop, lattice, lug, merge, onRound, outward, pipe, place, polar, rectFrame, rim, rotate, turned, web, type Rect, type Window } from "../../../generator/lattice.ts";
 
 type C = Parameters<GroupModule["components"][string]>[0];
 const of = (c: C) => ({ n: (k: string) => c.p(`motor.${k}`), a: (k: string) => c.arr(`motor.${k}`) as number[], l: (k: string) => c.arr(`motor.${k}`) as number[][], s: (k: string) => c.arr(`stack.${k}`) as number[], foot: c.p("stack.motor_foot") });

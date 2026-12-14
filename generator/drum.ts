@@ -1,7 +1,7 @@
-// The motor stand: one welded drum, foot ring and top ring included, with rounded openings that each have a welded rim.
-import type { Kit, Mesh } from "../../../../generator/kit.ts";
-import type { Vec2, Vec3 } from "../../../../generator/math.ts";
-import { Skin, TAU, type Holes, type Loop, holedRing, holeWalls, polar } from "./pump-solid.ts";
+// A stand or a skirt: one welded drum, foot ring and top ring included, with rounded openings that each have a welded rim.
+import type { Kit, Mesh } from "./kit.ts";
+import type { Vec2, Vec3 } from "./math.ts";
+import { Skin, TAU, type Holes, type Loop, holedRing, holeWalls, polar } from "./skin.ts";
 
 export interface Drum {
   /** Shell radii, outer and inner; ring radii of foot and top ring: outer, inner; heights: foot ring, underside of top ring, top. */

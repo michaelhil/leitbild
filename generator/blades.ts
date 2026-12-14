@@ -1,6 +1,6 @@
 // A row of curved blades grown out of a turned wall (impeller) or between two walls (diffuser), as one skin with them.
-import type { Vec2 } from "../../../../generator/math.ts";
-import { Skin, TAU, type Loop, polar, mix } from "./pump-solid.ts";
+import type { Vec2 } from "./math.ts";
+import { Skin, TAU, type Loop, polar, mix } from "./skin.ts";
 
 export interface BladeRow {
   count: number;

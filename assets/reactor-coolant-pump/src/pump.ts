@@ -3,10 +3,10 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 import { type Vec2, type Vec3, add, mul, norm } from "../../../generator/math.ts";
-import { type Corner, type Holes, Skin, TAU, aim, around, bends, bezier, bolts, cellPlate, eyePlate, hex, holeWalls, holedRing, mix, pipe, polar, ringOf, rounded, smooth, turned } from "./lib/pump-solid.ts";
-import { blockBranch, cast, roundBranch } from "./lib/pump-casting.ts";
-import { bladeRow } from "./lib/pump-blades.ts";
-import { drum } from "./lib/pump-shell.ts";
+import { type Corner, type Holes, Skin, TAU, aim, around, bends, bezier, bolts, cellPlate, eyePlate, hex, holeWalls, holedRing, mix, pipe, polar, ringOf, rounded, smooth, turned } from "../../../generator/skin.ts";
+import { blockBranch, cast, roundBranch } from "../../../generator/casting.ts";
+import { bladeRow } from "../../../generator/blades.ts";
+import { drum } from "../../../generator/drum.ts";
 
 const BIG = 80, MID = 56, HAND = 44, SMALL = 36, INSIDE = 32;   // points round a ring: the large ones (a multiple of twice the 20 studs), the wide internals, seals and coupling, the shaft, rings hidden in a housing
 const span = (c: Ctx, key: string) => c.arr(`stack.${key}`) as Vec2;
