@@ -347,8 +347,8 @@ stand = ["-place.wheel[0]", "hand_wheel.grip[0] + 0.3", "-floor.below"]
 on = "floor"
 [work.declutch_lever]
 node = "C_declutch_lever"
-label = "End of the declutch lever"
-things = "end"
-points = [["-lever.pivot[0] + lever.arm[0] * cos(lever.rise)", "lever.hub[1] + lever.arm[1]", "place.height + lever.pivot[1] + lever.arm[0] * sin(lever.rise)"]]
+label = "Declutch lever"
+things = "places on it"
+points = [["-lever.pivot[0] + lever.arm[0] * cos(lever.rise)", "lever.hub[1] + lever.arm[1]", "place.height + lever.pivot[1] + lever.arm[0] * sin(lever.rise)"], ["-lever.pivot[0] + lever.arm[0] * cos(lever.rise) * 0.6", "lever.hub[1] + lever.arm[1] * 0.4", "place.height + lever.pivot[1] + lever.arm[0] * sin(lever.rise) * 0.6"]]
 stand = ["-place.wheel[0]", "hand_wheel.grip[0] + 0.3", "-floor.below"]
 on = "floor"
