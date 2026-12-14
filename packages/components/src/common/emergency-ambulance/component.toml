@@ -388,7 +388,7 @@ label = "Vacuum mattress"
 [types.vacuum-mattress.properties]
 function = { value = "Turns hard round the body when the air is pumped out, and keeps it still. Rolled up in the locker at the rear right." }
 material = "Coated cloth, filled with plastic beads"
-mass = { value = "6.5 kg", range = 2.5, class = "decided", evidence = "Others weigh 4.1 kg without the pump [24] and 8 kg, in a Norwegian aircraft [20] p. 18." }
+mass = { value = "6.5 kg", range = 2.5, class = "decided", evidence = "One supplier states 6.5 kg, seen in a search extract only. Others weigh 4.1 kg without the pump [24] and 8 kg, in a Norwegian aircraft [20] p. 18." }
 density = "60 kg/m3"
 removable = true
 
