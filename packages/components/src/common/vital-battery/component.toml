@@ -9,7 +9,7 @@
 #   energy      187 A for 8 h: 1,490 A.h x 60 x 1.93 V = 173 kWh. 41 A for 48 h: 1,984 A.h x 60 x 1.945 V (mean of the measured curve) = 232 kWh.
 #   rack        15 cells x 235 mm + 14 gaps x 9.5 mm = 3.66 m of cells on rails of 3.9 m.
 #   depth       3 uprights of 64 mm + 2 x (368 mm cell + 2 x 46 mm for side rail, channel and gap) = 1.11 m.
-#   weight      60 x 137 = 8.22 t, two racks 0.75 t, their four loose rails 0.02, copper, covers and foam 0.06 t: 9.05 t.
+#   weight      60 x 137 = 8.22 t, two racks 0.78 t, the two loose rails 0.02 t, copper, cables and covers 0.09 t: 9.1 t.
 #   one day     the same cells, measured: 112 A for 2 h, then 38 A, lasted 47.7 h to 105 V (one string of 12 cells, scaled here by number only).
 #
 # Four more published runs of this cell type with the loads of real plants, for a simulation to be held against ([1] p. 9, 41, 44, 47, 52):
@@ -32,7 +32,7 @@ length = { value = "3.9 m", range = 0.1, label = "Length of a rack", class = "co
 depth = { value = "1.11 m", range = 0.08, label = "Depth of a rack", class = "computed", evidence = "Two rows of cells 368 mm wide ([2] p. 2) between three uprights, laid out after the drawings in [5] p. 6 and 24; no maker's drawing with sizes was found." }
 height = { value = "1.07 m", range = 0.08, label = "Height to the top of the back posts", class = "decided", evidence = "Below the usual limit of 1.2 m from the floor to the top of the upper jars ([6] p. 11)." }
 aisle = { value = "1.2 m", range = 0.2, label = "Aisle between the racks", class = "decided", evidence = "Own choice: a lifting truck must turn in it. No published least width was found." }
-mass = { value = "9.05 t", range = 0.3, unit = "t", label = "Mass, both racks with cells", class = "computed", evidence = "60 cells of 137 kg ([2] p. 2), two racks and the copper." }
+mass = { value = "9.1 t", range = 0.3, unit = "t", label = "Mass, both racks with cells", class = "computed", evidence = "60 cells of 137 kg ([2] p. 2), two racks and the copper." }
 # what it gives
 cells = { value = "60 count", label = "Cells, one after the other", class = "document", evidence = "[3] p. 6: 60 cells, as typically used in nuclear power plants." }
 nominal-voltage = { value = "125 V", label = "Nominal voltage", class = "document", evidence = "[4] p. 10: a 125 V plant with 60 cells." }
@@ -102,7 +102,7 @@ function = { value = "Stand in a row electrically: the same current goes through
 material = "Clear plastic jar, lead plates, acid"
 count = "59 count"
 mass = { value = "137 kg", range = 3, class = "document", evidence = "[2] p. 2, one cell, filled." }
-density = { value = "4850 kg/m3", class = "computed", evidence = "A mean of lead, acid and plastic: 137 kg over the 28 l that are drawn of one of these cells, which leaves out its separators and the acid between its plates." }
+density = { value = "4030 kg/m3", class = "computed", evidence = "A mean of lead, acid and plastic: 137 kg over the 34 l that are drawn of one of these cells, which leaves out its separators and the acid between its plates." }
 
 [types.cell-connectors]
 is = "machine-part"
@@ -133,9 +133,10 @@ is = "machine-part"
 label = "Cables between the rows"
 [types.row-cables.properties]
 function = { value = "Join front and back row of each rack, and the two racks." }
-material = "Copper cable with lugs, insulated"
+material = "Copper cable with lugs, insulated; a rubber ramp over those that cross the aisle"
 count = { value = "3 count", class = "computed", evidence = "60 cells have 59 joints, 56 of them with bars. Each of the three is a pair of cables." }
-mass = { value = "6 kg", range = 4 }
+mass = { value = "10 kg", range = 3, class = "computed", evidence = "About 4.7 m of cable with 185 mm2 of copper in each pair, its lugs, and a third of the rubber ramp over those on the floor; all sizes are assumed." }
+density = { value = "4050 kg/m3", class = "computed", evidence = "A mean of copper, its insulation and rubber." }
 
 [types.terminal-plates]
 is = "machine-part"
@@ -144,8 +145,8 @@ label = "Terminal plates"
 function = { value = "Where the cables to the battery switch end; never on a post itself." }
 material = "Copper, plated with lead"
 count = "2 count"
-mass = { value = "2 kg", range = 1 }
-density = { value = "8900 kg/m3" }
+mass = { value = "4.5 kg", range = 1, class = "computed", evidence = "A plate of 300 x 100 x 10 mm, the two bars to the posts, two insulators and their steel angles; all sizes are assumed." }
+density = { value = "7000 kg/m3", class = "computed", evidence = "A mean of copper, steel and plastic." }
 
 [types.cover-at-cell]
 is = "machine-part"
@@ -174,8 +175,8 @@ label = "Racks"
 function = { value = "Carry the cells in two steps, bolted to the floor, and hold them in an earthquake: rails all round, braces along, clamps and foam between the jars." }
 material = { value = "Painted steel; plastic channel on every rail", class = "document", evidence = "[6] p. 11 and [5] p. 3." }
 count = "2 count"
-mass = { value = "374 kg", range = 120, class = "computed", evidence = "Own build-up for one rack: five frames, six support rails, six side rails, braces, end rails. The two rails before the back row are a part of their own." }
-density = { value = "7850 kg/m3" }
+mass = { value = "390 kg", range = 120, class = "computed", evidence = "Own build-up for one rack: five frames, six support rails, six side rails, braces, end rails. The two rails before the back row are a part of their own." }
+density = { value = "6700 kg/m3", class = "computed", evidence = "A mean of steel and the plastic clipped on the rails." }
 removable = false
 
 [types.back-row-rails]
@@ -185,8 +186,8 @@ label = "Side rails before the back row"
 function = { value = "Two rails, one above the other, that keep the back row from sliding forward. The clamps between the jars hang on them and come off with them. Until they are back, the row is not safe in an earthquake." }
 material = "Painted steel channel"
 count = "2 count"
-mass = { value = "11 kg", range = 3, class = "computed", evidence = "3.9 m of a channel of 41 x 41 x 2.5 mm." }
-density = { value = "7850 kg/m3" }
+mass = { value = "12 kg", range = 3, class = "computed", evidence = "3.75 m of a channel of 41 x 41 x 2.5 mm, its plastic and two of the four clamps." }
+density = { value = "5700 kg/m3", class = "computed", evidence = "A mean of steel and the plastic clipped on it." }
 removable = true
 
 [types.foam-at-cell]
@@ -196,7 +197,7 @@ label = "Foam on both sides of the cell"
 function = { value = "Comes out first: the belt goes down these two gaps and under the jar." }
 material = { value = "Foam", class = "document", evidence = "[5] p. 4 and 5." }
 count = "2 count"
-mass = { value = "0.05 kg", range = 0.03 }
+mass = { value = "0.02 kg", range = 0.01, class = "computed", evidence = "A sheet of 250 x 250 x 8 mm, which is assumed." }
 density = { value = "40 kg/m3" }
 removable = true
 off-first = ["cell-connectors"]
@@ -208,7 +209,7 @@ label = "Foam between the other jars"
 function = { value = "Keeps the jars from striking each other in an earthquake." }
 material = { value = "Foam", class = "document", evidence = "[5] p. 4 and 5." }
 count = "54 count"
-mass = { value = "0.05 kg", range = 0.03 }
+mass = { value = "0.02 kg", range = 0.01, class = "computed", evidence = "A sheet of 250 x 250 x 8 mm, which is assumed." }
 density = { value = "40 kg/m3" }
 
 [parts]
