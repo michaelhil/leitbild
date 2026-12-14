@@ -66,15 +66,17 @@ export interface ManifestPort {
  *  the other, metres in the model's frame, which the parameter `param` states. `with`: the part it hangs on or lies in, which takes it along when that one is moved. */
 export interface ManifestWay { node: string; moves: [number, number, number][]; param: string; with?: string }
 
-/** Work that is done through openings (the spec's [openings] and [work]): `points` of the part `node`, metres in the model's frame. The
- *  openings stand evenly round the model's own upright axis, the first toward +x: `outer` and `inner` are the wall's faces from the axis,
- *  `low` and `high` the heights of the edges. `range`: how far the sizes it rests on can be off together. `sight`: the points in sight, as bits, from eyes at the outer face of each opening, from the height `from`
- *  up by `step`; parts that come out before this one (the order of [ways]) are not in the way. `stand`: for each opening, how high the model
- *  fills the place where somebody stands in front of it. `things`: what the points are, as a word. */
+/** Work that people see and reach (the spec's [work]): `points` of the part `node`, metres in the model's frame, worked on through one of some
+ *  openings or standing in the open. The openings ([openings]) stand evenly round the model's own upright axis, the first toward +x: `outer` and `inner` are the wall's faces from the axis,
+ *  `low` and `high` the heights of the edges. `stand`: in the open, the front of the body is above the point `at` of a floor or deck, what it
+ *  stands `on`, and reaches over the part `over`. `range`: how far the sizes it rests on can be off together. `sight`: the points in sight, as bits, from eyes at the outer face of each opening or above `at`, from the height `from`
+ *  up by `step`; parts that come out before this one (the order of [ways]) are not in the way. `stand`: for each such place, how high the model
+ *  fills it where somebody stands. `over`: how high what is reached over comes, and how far from the body it ends. `things`: what the points are, as a word. */
 export interface ManifestWork {
   id: string; label: string; things: string; node: string; points: [number, number, number][]; range: number;
-  opening: { label: string; node: string; count: number; outer: number; inner: number; width: number; low: number; high: number };
-  sight: { from: number; step: number; through: number[][]; stand: number[] };
+  opening?: { label: string; node: string; count: number; outer: number; inner: number; width: number; low: number; high: number };
+  stand?: { on: string; at: [number, number, number]; over?: { node: string; label: string } };
+  sight: { from: number; step: number; through: number[][]; stand: number[]; over?: { height: number; depth: number } };
 }
 
 export interface Manifest {
@@ -89,7 +91,7 @@ export interface Manifest {
   motion: Record<string, string[]>;
   /** How it is taken apart, in this order (the spec's [ways]). */
   ways?: ManifestWay[];
-  /** What is done on it through openings. */
+  /** What is done on it that people have to see and reach. */
   work?: ManifestWork[];
   omitted: { id: string; reason: string }[];
   missing: string[];

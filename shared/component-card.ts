@@ -29,7 +29,7 @@ export interface ComponentCard {
   facts: Fact[]; parts: CardPart[]; ports: CardPort[];
   /** How its model is taken apart: one part a step, in this order. */
   ways?: ManifestWay[];
-  /** What is done on it through openings: who can see and reach it is asked on the page. */
+  /** What is done on it, through openings or in the open: who can see and reach it is asked on the page. */
   work?: ManifestWork[];
   /** Work that is done on it, step by step. */
   jobs?: Job[];

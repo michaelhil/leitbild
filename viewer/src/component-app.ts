@@ -12,6 +12,7 @@ import { hrefOf, readAt, type At } from "./component-address.ts";
 import { PLAIN, sideAt, type Axis, type ComponentView, type Look, type Out, type Side } from "./component-view.ts";
 import { startRun, type Running } from "./component-run.ts";
 import { brief, startReach, type Reaching, type Scene } from "./component-reach.ts";
+import { place } from "../../shared/reach.ts";
 import { SIMULATIONS } from "../../simulations/index.ts";
 import { covered, jobPanel, lookAt, MOVE_MS, stepsOf, summary, workAt, type Work } from "./component-job.ts";
 import { isCurve, KNOWN, quantity, sorted, spread } from "./component-facts.ts";
@@ -174,8 +175,8 @@ export async function startComponentApp() {
     const was = framed, cold = !was, moved = was !== (framed = frame()), node = part?.node, eye = at.view?.split(",").map(Number), side = eye ? sideAt(eye[0]!, eye[1]!) : sideOf(r);
     if (through) {
       apart = 0; beside = undefined; const w = through, ways = (card!.ways ?? []).map((x) => x.node); if (moved) v.halt();
-      show({ ...PLAIN, hidden: ways.slice(0, Math.max(0, ways.indexOf(w.node))), faint: [w.opening.node] }); if (redraw) { drawTools(); reaching!.draw(); }
-      const a = stood!.opening / w.opening.count * 2 * Math.PI; if (moved) v.fit([w.node, w.opening.node], eye ? side : [Math.cos(a - 1.05), .34, -Math.sin(a - 1.05)]);
+      show({ ...PLAIN, hidden: ways.slice(0, Math.max(0, ways.indexOf(w.node))), faint: w.opening ? [w.opening.node] : [] }); if (redraw) { drawTools(); reaching!.draw(); }
+      const a = place(w, stood!.place).turn; if (moved) v.fit(w.opening && [w.node, w.opening.node], eye ? side : [Math.cos(a - 1.05), .34, -Math.sin(a - 1.05)]);
     } else if (run) {
       if (!moved) return; apart = 0; person(stands()); v.halt(); const cut = moving.length ? v.cutAt(undefined, undefined, side) : undefined; show({ ...PLAIN, cut, whole: moving, lit: look.lit, marks: look.marks }); run.stand(); if (redraw) drawTools(); if (cut) v.face(cut, undefined, side); else v.fit(undefined, side);
     } else if (work) {
@@ -298,10 +299,10 @@ export async function startComponentApp() {
       mark: (parts) => { const now = JSON.stringify(parts); if (now === marked) return; marked = now; draw({ marks: Object.fromEntries(Object.entries(parts).flatMap(([id, grave]) => nodes([id]).map((n) => [n, grave]))) }); } });
     tell(["run"], sim.label, home(), run.head, run.body, { cls: "cp-jobscroll cp-run", foot: run.note }); if (run.aside) stage.append(run.aside);
   }
-  /** Who can see and reach a piece of work through an opening: a person stands there, what comes out before it is gone, and the wall is an
-   *  outline, for the work is behind it. */
+  /** Who can see and reach a piece of work, through an opening or in the open: a person stands there, what comes out before it is gone, and the
+   *  wall of an opening is an outline, for the work is behind it. */
   function openReach(w: ManifestWork) {
-    reaching = startReach(card!.work!, w, at, next, (change) => { put(change); if (reaching) picture(false); }, (s) => { stood = s; if (view?.placed && ready) void view.person(true, people, { opening: w.opening, k: s.opening, feet: s.feet, edge: s.edge, sex: s.body.sex, shape: s.body.shape, points: s.points }).catch(() => {}); }); stage.append(reaching.aside);
+    reaching = startReach(card!.work!, w, at, next, (change) => { put(change); if (reaching) picture(false); }, (s) => { stood = s; if (view?.placed && ready) void view.person(true, people, { work: w, k: s.place, feet: s.feet, edge: s.edge, sex: s.body.sex, shape: s.body.shape, points: s.points }).catch(() => {}); }); stage.append(reaching.aside);
     tell(["reach", w.id], "See and reach", [...home("jobs"), ...(work ? [[work.job.label, () => ({ ...at, reach: undefined, who: undefined, below: undefined, view: undefined })] as [string, () => At]] : [])], reaching.head, reaching.body, { cls: "cp-jobscroll cp-reach", foot: reaching.note, name: w.label });
   }
   function drawList() {

@@ -1,8 +1,9 @@
-// Work done through an opening: who can see it, and whose arm is long enough. The openings, the points and what is in sight from which
-// height come from the model (the spec's [openings] and [work], generator/sight.ts); the people are the platform's own. Pure geometry.
+// Work done through an opening or in the open: who can see it, and whose arm is long enough. The openings, the places to stand, the points
+// and what is in sight from which height come from the model (the spec's [openings] and [work], generator/sight.ts); the people are the platform's own. Pure geometry.
 //
 // Seen from the side of one opening: `u` goes inward from the wall's outer face, `z` up, in the model's heights. A person stands with
-// the front of the body against the wall, feet on a platform; the eyes are then at the outer face.
+// the front of the body against the wall, feet on a platform; the eyes are then at the outer face. In the open it is the same without a
+// wall: what is reached over is the lower edge, from the body to its far side, and there is no upper one.
 import type { ManifestWork } from "./manifest.ts";
 
 /** The two ends of who is planned for, from a survey of US Army personnel of 2012: somebody between them is served where both are.
@@ -17,11 +18,24 @@ export const BODIES: readonly Body[] = [
 /** Nearer to the limit than what the model's own sizes can be off is no answer. */
 export type Word = "yes" | "no" | "too close to call";
 type At = readonly [u: number, z: number];
+type Work = Omit<ManifestWork, "sight">;
+
+/** Where the front of the body is at place `k` (one for each opening, in the open only one), and the direction from the work to the person,
+ *  in radians: in the open they face the middle of the points. */
+export function place(w: Work, k: number): { x: number; y: number; turn: number } {
+  const o = w.opening; if (o) { const turn = k / o.count * 2 * Math.PI; return { x: o.outer * Math.cos(turn), y: o.outer * Math.sin(turn), turn }; }
+  const [x, y] = w.stand!.at, mid = (i: 0 | 1) => w.points.reduce((a, p) => a + p[i], 0) / w.points.length; return { x, y, turn: Math.atan2(y - mid(1), x - mid(0)) };
+}
+/** The edges the arm and the body pass, how thick they are, and how far from the middle the shoulder of the reaching arm can be: in the open
+ *  as far as at an opening of the 40 cm that somebody stands in. */
+const gap = ({ opening: o, stand, sight }: ManifestWork) => o ? { low: o.low, high: o.high, deep: o.outer - o.inner, side: Math.max(0, o.width / 2 - .06) } : { low: sight.over?.height ?? stand!.at[2], high: Infinity, deep: sight.over?.depth ?? 0, side: .14 };
+/** The height of the feet: on the floor there is, or on a platform so far below the opening's lower edge. */
+export const feetAt = (w: ManifestWork, edge: number) => w.opening ? w.opening.low - edge : w.stand!.at[2];
 
 /** How long a string from `a` outside or in the opening to `b` inside is, drawn tight over the opening's edges; `aside`: how far one is
  *  beside the other. Infinite where it cannot pass. */
 export function string(w: ManifestWork, a: At, b: At, aside = 0): number {
-  const { outer, inner, low, high } = w.opening, deep = outer - inner, A: At = [0, low], B: At = [deep, low], C: At = [0, high], D: At = [deep, high], ok = (z: number) => z > low - 1e-9 && z < high + 1e-9;
+  const { low, high, deep } = gap(w), A: At = [0, low], B: At = [deep, low], C: At = [0, high], D: At = [deep, high], ok = (z: number) => z > low - 1e-9 && z < high + 1e-9;
   let best = Infinity;
   for (const over of [[], [A], [B], [A, B], [C], [D], [C, D]] as At[][]) {
     const way = [a, ...over, b]; let long = 0, free = true;
@@ -30,10 +44,8 @@ export function string(w: ManifestWork, a: At, b: At, aside = 0): number {
   }
   return Math.hypot(best, aside);
 }
-/** A point as opening `k` sees it: how far in, how far beside its middle, how high. */
-const seenBy = (w: ManifestWork, [x, y, z]: readonly [number, number, number], k: number) => { const a = k / w.opening.count * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a); return { u: w.opening.outer - (x * c + y * s), v: Math.abs(y * c - x * s), z }; };
-/** How far from the opening's middle the shoulder of the reaching arm can be. */
-const aside = (w: ManifestWork) => Math.max(0, w.opening.width / 2 - .06);
+/** A point as seen from place `k`: how far in, how far beside its middle, how high. */
+export const seenFrom = (w: Work, [x, y, z]: readonly [number, number, number], k: number) => { const p = place(w, k), c = Math.cos(p.turn), s = Math.sin(p.turn); return { u: (p.x - x) * c + (p.y - y) * s, v: Math.abs((y - p.y) * c - (x - p.x) * s), z }; };
 
 /** The openings with room to stand in front of them, for feet at `feet`: each on a platform of its own. */
 export const usable = (w: ManifestWork, feet: number): number[] => w.sight.stand.flatMap((z, k) => z <= feet + 1e-9 ? [k] : []);
@@ -46,19 +58,19 @@ export type Posture = "upright" | "straight" | "round";
 /** The places the shoulder joint can be, for feet at `feet`. */
 export function shoulders(w: ManifestWork, b: Body, feet: number, how: Posture): At[] {
   const out: At[] = [[-b.half, feet + b.shoulder]], hips = feet + b.hip, trunk = b.shoulder - b.hip; if (how === "upright") return out;
-  const hinge = Math.max(w.opening.low, hips), above = feet + b.shoulder - hinge; if (above <= 0) return out;
+  const { low, high } = gap(w), hinge = Math.max(low, hips), above = feet + b.shoulder - hinge; if (above <= 0) return out;
   for (let d = 3; d <= 87; d += 3) {
     const s = Math.sin(d * Math.PI / 180), c = Math.cos(d * Math.PI / 180);
     if (how === "round") { out.push([above * s - b.half * c, hinge + above * c + b.half * s]); continue; }
     // how far along the straight trunk, from the hip joints, the edge touches its front
-    const touch = Math.max(0, (w.opening.low + b.half * s - hips) / c); if (touch < trunk) out.push([Math.min(-b.half, -b.half * c - touch * s) + trunk * s, hips + trunk * c]);
+    const touch = Math.max(0, (low + b.half * s - hips) / c); if (touch < trunk) out.push([Math.min(-b.half, -b.half * c - touch * s) + trunk * s, hips + trunk * c]);
   }
-  return out.filter(([u, z]) => u <= 0 || z < w.opening.high - b.half / 2);
+  return out.filter(([u, z]) => u <= 0 || z < high - b.half / 2);
 }
 /** How much too short the arm is for each point, through the opening nearest to it; below 0, what is to spare. */
 export function short(w: ManifestWork, b: Body, feet: number, how: Posture, ways = usable(w, feet)): number[] {
-  const from = shoulders(w, b, feet, how), side = aside(w);
-  return w.points.map((p) => Math.min(...ways.flatMap((k) => { const at = seenBy(w, p, k); return from.map((a) => string(w, a, [at.u, at.z], Math.max(0, at.v - side))); })) - b.arm);
+  const from = shoulders(w, b, feet, how), { side } = gap(w);
+  return w.points.map((p) => Math.min(...ways.flatMap((k) => { const at = seenFrom(w, p, k); return from.map((a) => string(w, a, [at.u, at.z], Math.max(0, at.v - side))); })) - b.arm);
 }
 
 /** Which points are in sight from eyes at height `z`, as bits, through any of these openings. */
@@ -86,8 +98,8 @@ export function answer(w: ManifestWork, b: Body, feet: number): Answer {
 const STEP = .02;
 const EDGE = [.5, 1.6] as const;
 export const edges = (): number[] => Array.from({ length: Math.round((EDGE[1] - EDGE[0]) / STEP) + 1 }, (_, i) => Math.round((EDGE[0] + i * STEP) * 100) / 100);
-/** What each person can do at each of these heights of the edge. */
-export function scan(w: ManifestWork): readonly { edge: number; of: Answer[] }[] { let all = scanned.get(w); if (!all) scanned.set(w, all = edges().map((edge) => ({ edge, of: BODIES.map((b) => answer(w, b, w.opening.low - edge)) }))); return all; }
+/** What each person can do at each of these heights of the edge; in the open, on the one floor there is. */
+export function scan(w: ManifestWork): readonly { edge: number; of: Answer[] }[] { let all = scanned.get(w); if (!all) scanned.set(w, all = (w.opening ? edges() : [0]).map((edge) => ({ edge, of: BODIES.map((b) => answer(w, b, feetAt(w, edge))) }))); return all; }
 const scanned = new WeakMap<ManifestWork, { edge: number; of: Answer[] }[]>();
 /** The unbroken stretches of heights with a yes, each from its lowest to its highest. */
 export function stretches<T extends { edge: number }>(all: readonly T[], yes: (x: T) => boolean): [number, number][] {
