@@ -22,7 +22,7 @@ const WATER = "Water under the shaft kept low by the control room";
 
 const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the shaft lowered first, and its height measured after", (j) => { move(j, "shaft-down", "measure"); move(j, "spool-out", "measure"); }, /said before "Shaft height and run-out recorded"/],
-  ["all holds made one, at the second step", (j) => { const all = j.steps.flatMap((x) => x.hold?.then ?? []); for (const x of j.steps) delete x.hold; s(j, "guard-off").hold = { ask: "Is everything ready?", by: "Supervisor", then: all }; }, /when nobody can know it yet/],
+  ["all holds made one, when the guard comes off", (j) => { const all = j.steps.flatMap((x) => x.hold?.then ?? []); for (const x of j.steps) delete x.hold; s(j, "guard-off").hold = { ask: "Is everything ready?", by: "Supervisor", then: all }; }, /when nobody can know it yet/],
   ["every hold made a plain statement: nobody is asked", (j) => { for (const [i, x] of j.steps.entries()) if (x.hold) { const p = j.steps[i - 1] ?? x; p.then = [...p.then ?? [], ...x.hold.then]; delete x.hold; } }, /critical, and nobody is asked/],
   ["the shaft said to be down before the work starts", (j) => { j.start.push("Shaft on its backseat", WATER); drop(j, "shaft-down"); delete s(j, "spool-out").hold; }, /start: "Water under the shaft kept low by the control room" is said before/],
   ["the control room asked only after the shaft is down", (j) => { s(j, "pipes-off").hold = s(j, "shaft-down").hold!; delete s(j, "shaft-down").hold; }, /Water under the shaft/],
