@@ -1,6 +1,6 @@
 ---
 title: Deployment
-tldr: Every push to main deploys automatically; bun run deploy does the same by hand. It checks everything, builds the viewer, model, wiki and server into one release, uploads it through a restricted account, switches the site atomically, checks it over HTTPS at synergon.mightwork.ai and switches back on failure. The host's one-time setup, its service and the cutover from the earlier address are on a page of their own.
+tldr: A release is made by hand with bun run deploy, from a clean checkout of main; a push to GitHub runs the quick checks and deploys nothing. It checks everything, builds the viewer, model, wiki and server into one release, uploads it through a restricted account, switches the site atomically, checks it over HTTPS at synergon.mightwork.ai and switches back on failure. The host's one-time setup, its service and the cutover from the earlier address are on a page of their own.
 status: living
 updated: 2026-12-13
 tags: [deployment, implementation, wiki, viewer, server]
@@ -199,8 +199,8 @@ GitHub Actions uses the pair so that the deploy key is on disk only for the netw
 which the documentation images take 10 s, `check` 4.5 s and `dist` with its browser test 1.5 s. The same
 pipeline was run end to end against a stand-in server on the build machine (a local folder reached
 through a substitute for `ssh`, and a local web server): three deployments, pruning and an automatic switch back after a deliberately failed check all behaved as
-described (*tested*). Since the first deployment on 2026-11-23 it runs against the production server
-on every push ([production state](#production-state)).
+described (*tested*). It has run against the production server since 2026-11-23: on every push until 2026-11-28, by hand
+since then ([production state](#production-state)).
 
 <a id="rolling-back"></a>
 

@@ -1,6 +1,6 @@
 ---
 title: Lessons learned
-tldr: Fifty-eight numbered lessons (L-01 to L-58) from building a 3D asset from photos with a team of AI agents, each one sentence with its evidence and how it is now applied, grouped by topic, with a top ten and a map to the failures and patterns behind them.
+tldr: Fifty-nine numbered lessons (L-01 to L-59) from building a 3D asset from photos with a team of AI agents, each one sentence with its evidence and how it is now applied, grouped by topic, with a top ten and a map to the failures and patterns behind them.
 status: living
 updated: 2026-12-03
 tags: [lessons, measurement, modelling, review, agents, viewer, planning]

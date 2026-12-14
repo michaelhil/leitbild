@@ -8,7 +8,7 @@ implements it and how to work with it.
 ```
 bun install                                   # once; the only install step
 bun run build [--only seat[,pods]]            # params + spec + src -> assets/rig-b/build/rig-b.glb + manifest (about 0.15 s)
-bun run check [--fast]                        # every check; non-zero exit on failure (about 4 s; --fast skips the browser, 1.5 s)
+bun run check [--fast]                        # every check of everything; non-zero exit on failure (15 to 20 minutes; one asset: --asset <id>, about 30 s; --fast skips the browser)
 bun run render --set sheet                    # contact sheet -> work/renders/sheet/sheet.png (about 4 s)
 bun run render --set groups --only seat       # one group isolated, three views
 bun run render --set focus --fit C_joy_lever_L [--only pods] [--mode ids]   # close-ups framed on parts
@@ -92,7 +92,8 @@ C_stand_shelf: (c) => {
      `plastic_black`, `panel_dark`, `deck_dark`, `plinth_dark`, `rubber_black`, `metal_dark`, `metal_bright`,
      `glass_black`, `estop_red`, `estop_yellow`, `screen_main`, `screen_touch`, and the abstract control-room screens `screen_process`, `screen_process_b`, `screen_trend`, `screen_trend_b`, `screen_overview`, `screen_console`.
    - Parts with the same material are merged; **each remaining part is one draw call**. The budget
-     is 80 for the whole rig (the blockout uses 62), so small components should use one material.
+     is 80 for a whole asset, so small components should use one material. An asset adds materials of its own in
+     its spec (`[materials]`).
    - `S_` surfaces are built the same way and must have 0–1 UVs (`kit.sheet`, `kit.arcSheet`).
 3. To leave a component out on purpose, export `omitted = { C_x: "reason" }` from the group file.
    A component with neither a function nor a reason fails `check`

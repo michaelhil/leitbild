@@ -166,7 +166,7 @@ out and say so.
 
 - After the last change look at every tab again, wide and narrow. A late style once broke every list of facts, unseen by the tests.
 - Hand over the commits, the sheet, what is not known, both verdicts and two lines for `wiki/log.md`; a component has no wiki page. Who
-  merges writes the log and runs `bun run wiki index`, `bun run wiki lint` and, once a batch, `bun run check` (about 20 minutes).
+  merges writes the log and runs `bun run wiki index`, `bun run wiki lint` and, once a batch, `bun run check` (15 to 20 minutes).
 - Release on the owner's word: Leitbild, then copy, then Synergon. Say beforehand what users lose (with the pump: undo history, saved runs).
 
 ## The standard, and what blocks a merge
