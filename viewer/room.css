@@ -145,7 +145,7 @@
 .rm-status { gap: 12px; white-space: nowrap; margin-left: auto; }
 .rm-connected::before { content: ''; background: #578362; }
 .rm-version { border-left: 1px solid #cbd4c8; padding-left: 12px; font-variant-numeric: tabular-nums; }
-.rm-notice { position: absolute; z-index: 6; bottom: 64px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; min-width: 200px; width: max-content; max-width: min(530px, calc(100% - 24px)); padding: 8px 8px 8px 14px; background: #fff; color: var(--rm-ink); border: 1px solid #b4c3b4; border-radius: 6px; box-shadow: 0 4px 16px #233b2715; }
+.rm-notice { position: absolute; z-index: 6; bottom: var(--rm-above-tools); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; min-width: 200px; width: max-content; max-width: min(530px, calc(100% - 24px)); padding: 8px 8px 8px 14px; background: #fff; color: var(--rm-ink); border: 1px solid #b4c3b4; border-radius: 6px; box-shadow: 0 4px 16px #233b2715; }
 .rm-notice.rm-error { border-color: #c7a58c; background: #fff9ef; }
 /* The first-visit note sits at the top of the drawing, clear of the furnished room. */
 @media (min-width: 761px) { .rm-notice.rm-notice-top { top: 16px; bottom: auto; } }
@@ -200,7 +200,7 @@
   .rm-backdrop { display: block; position: absolute; inset: 0; z-index: 4; background: #22392e33; border: 0; border-radius: 0; }
   .rm-panel-closed .rm-backdrop { display: none; }
   .rm-hide { left: min(var(--rm-panel-width), calc(100% - 42px)); }
-  .rm-notice { position: fixed; z-index: 9; bottom: 9px; width: calc(100% - 20px); }
+  .rm-notice { position: fixed; z-index: 9; width: calc(100% - 20px); }
 }
 @media (max-height: 580px) {
   .rm-brand-row { min-height: 43px; }

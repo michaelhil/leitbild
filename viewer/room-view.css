@@ -49,13 +49,16 @@
 .rv-orbit-tags { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .rv-orbit-tag { position: absolute; transform: translate(-50%,-100%); padding: 2px 5px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 550 11px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color: #34453d; background: rgb(251 251 245 / 92%); border-radius: 2px; }
 .rv-orbit-tag[data-active] { color: #0b6252; box-shadow: inset 0 -1px #37917a; }
-.rv-status { position: absolute; z-index: 4; inset: auto auto 12px 50%; transform: translateX(-50%); max-width: min(75%,520px); padding: 6px 12px; border: 1px solid #d6ddd2; border-radius: 5px; background: #fdfdf8; font-size: 12px; color: #465a4e; text-align: center; pointer-events: none; }
+.rv-status { position: absolute; z-index: 4; inset: auto auto var(--rm-above-tools) 50%; transform: translateX(-50%); max-width: min(75%,520px); padding: 6px 12px; border: 1px solid #d6ddd2; border-radius: 5px; background: #fdfdf8; font-size: 12px; color: #465a4e; text-align: center; pointer-events: none; }
 
 /* Bottom-rail tools and drawing controls occupy separate landmarks on desktop and touch layouts. */
 .rw-toolbar { width:100%; display:flex; align-items:center; gap:5px; }
 .rw-toolbar .rw-cog { margin-left:auto; }
 .rw-tool { flex:none; }
-/* the view tools float over the drawing, half see-through so they do not stand out */
+/* the view tools float over the drawing, half see-through so they do not stand out. Every message at the lower edge (the
+   progress card, .rv-status, .rm-notice) stands above them, at any width: whether one fits beside them depends on the
+   window, the panel, the tools and the message. */
+.rm-drawing { --rm-above-tools: 64px; }
 .rw-cameras { position:absolute; bottom:14px; right:14px; display:flex; align-items:center; gap:3px; padding:4px; border:1px solid #c6d0c466; border-radius:7px; background:#fbfcf68c; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); z-index:3; transition:background .15s; }
 .rw-cameras:hover, .rw-cameras:focus-within { background:#fbfcf6e6; }
 .rw-cameras .rw-tool { border-color:transparent; background:transparent; }
@@ -102,9 +105,11 @@
 
 /* The central progress card (loading, seating the operator, preparing the lighting). The view stays movable. */
 .rv-progress { position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(86%, 480px); padding: 12px 10px 12px 16px; border: 1px solid #d3dbd0; border-radius: 10px; background: #fdfdf8f2; box-shadow: 0 8px 28px #233b2722; font-size: 13px; color: #2f4238; pointer-events: auto; }
-/* once the room is drawn the card would cover what it talks about: it goes to the lower edge, beside the view's buttons (above them where the view is narrow) */
-.rv-stage[data-drawn] .rv-progress { top: auto; bottom: 12px; transform: translateX(-50%); }
-@media (max-width: 1000px) { .rv-stage[data-drawn] .rv-progress { bottom: 64px; } }
+/* once the room is drawn the card would cover what it talks about: it goes to the lower edge, and a message that shows
+   meanwhile stands above it (72px: the card on two lines, and a gap). The lasting error line waits for the notice, which says the same first. */
+.rv-stage[data-drawn] .rv-progress { top: auto; bottom: var(--rm-above-tools); transform: translateX(-50%); }
+.rm-drawing:has(.rv-stage[data-drawn] .rv-progress:not([hidden])) :is(.rv-status, .rm-notice:not(.rm-notice-top)) { bottom: calc(var(--rm-above-tools) + 72px); }
+.rm-drawing:has(.rm-notice:not([hidden], .rm-notice-top)) .rv-status { visibility: hidden; }
 .rv-spinner { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #c9d4c9; border-top-color: #12695c; animation: rv-spin .8s linear infinite; }
 @keyframes rv-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .rv-spinner { animation-duration: 2.4s; } }

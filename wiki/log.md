@@ -3106,3 +3106,11 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   The homepage itself is as before. `tools/room-home-check.ts` holds the app's script back and looks at each address; it fails on the old page.
 - Released as f8b2f6a (full check passed, 73 results; upload and switch 14.1 s). Seen on the public site on first visits, at normal speed and at
   1.6 Mbit/s: no homepage before a component, the list of components, a scene or the start page; the homepage itself unchanged.
+
+## 2026-12-14 · Messages clear of the view tools
+
+- The owner, on what was seen while checking the last release: "fix the notice overlapping the toolbar and release". The card "Placing people"
+  stood beside the view tools wherever the window was wider than 1000 px, but whether it fits there depends on the drawing, the panel and the
+  text: it covered the tools in 7 of 19 sizes tried. The lasting error line had the same fault in 28 of 38, and on a phone every notice did.
+- One rule instead of a width: whatever says something at the lower edge stands above the view tools, and a notice above the card while both
+  show. `tools/room-workspace-tools-check.ts` tries all three, alone and together, at eleven widths; it fails on the old styles.

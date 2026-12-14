@@ -239,6 +239,32 @@ try {
     const off = await cab.evaluate(state);
     assert.deepEqual([off.layers, off.orbit.shown, off.equipment.orbit], [[], false, []], JSON.stringify(off));
     assert(!(await cab.evaluate("document.querySelector('.rm-object-list').textContent")).includes(box.label), "Hidden equipment is listed");
+    // Whatever says something at the drawing's lower edge leaves the view tools and one another free, at any width of the window
+    // and the panel: the progress card, the lasting error line and the notice, alone and together (set by hand, in one task).
+    for (const [width, panel] of [[360, 0], [480, 0], [701, 302], [800, 302], [1001, 302], [1001, 460], [1100, 302], [1280, 302], [1280, 460], [1440, 460], [1920, 302]] as const) {
+      await cab.viewport(width, 800);
+      assert.deepEqual(await cab.evaluate(`(() => {
+        const shell = document.querySelector('.rm-shell'), was = shell.style.getPropertyValue('--rm-panel-width'), wrong = [];
+        if (${panel}) shell.style.setProperty('--rm-panel-width', '${panel}px');
+        const card = document.querySelector('.rv-progress'), line = document.querySelector('.rv-status'), notice = document.querySelector('.rm-notice'), all = [card, line, notice];
+        const before = all.map(e => [e, e.hidden, e.className, [...e.childNodes]]), text = card.querySelector('[role=status]'), said = text.textContent;
+        const name = e => e.classList[0];
+        text.textContent = 'Placing people (0 of 4). You can already move the view.'; line.textContent = 'A person is taking unusually long to appear. Reloading the page may help.';
+        const close = document.createElement('button'); close.textContent = 'Undo'; notice.className = 'rm-notice rm-error'; notice.replaceChildren('A person is taking unusually long to appear. Reloading the page may help.', close);
+        for (const shown of [[card], [line], [notice], [card, line], [card, notice], [line, notice], all]) {
+          for (const e of all) e.hidden = !shown.includes(e);
+          const there = [...shown, document.querySelector('.rw-cameras')].filter(e => getComputedStyle(e).visibility !== 'hidden'), at = there.map(e => e.getBoundingClientRect());
+          // the line alone waits, for the notice
+          for (const e of shown) if (there.includes(e) === (e === line && shown.includes(notice))) wrong.push(name(e) + ' of ' + shown.map(name));
+          for (let i = 0; i < at.length; i++) for (let j = 0; j < i; j++)
+            if (at[i].left < at[j].right && at[j].left < at[i].right && at[i].top < at[j].bottom && at[j].top < at[i].bottom) wrong.push(name(there[j]) + ' over ' + name(there[i]));
+        }
+        for (const [e, hidden, cls, nodes] of before) { e.hidden = hidden; e.className = cls; e.replaceChildren(...nodes); }
+        text.textContent = said; shell.style.setProperty('--rm-panel-width', was);
+        return wrong;
+      })()`), [], `messages at the lower edge, window ${width}, panel ${panel}`);
+    }
+    await cab.viewport(1280, 880);
     await cab.evaluate(`${button}.click()`);
     await wait(cab, `${state}.orbit.shown && ${state}.orbit.meshes.length && ${state}.equipment.orbit.includes('${box.id}')`);
     assert.deepEqual([...(await cab.evaluate(state)).orbit.meshes].sort(), systems);
