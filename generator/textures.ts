@@ -362,7 +362,44 @@ function controlPanel(w: number, h: number): Uint8Array {
   return encodePng(w, h, c.data);
 }
 
+/** A patient monitor: heart trace, pulse wave and breathing on black, each with its colour's reading beside it. */
+function vitals(w: number, h: number): Uint8Array {
+  const c = new Painter(w, h, [4, 6, 9]), wide = w * 0.74, bump = (u: number, at: number, width: number) => Math.exp(-(((u - at) / width) ** 2));
+  const rows: [number, number, number, number[], (u: number) => number][] = [   // top, height, beats across, colour, one beat (0 to 1)
+    [0.07, 0.27, 6, GREEN, (u) => 0.2 + 0.1 * bump(u, 0.2, 0.035) - 0.1 * bump(u, 0.335, 0.012) + 0.8 * bump(u, 0.365, 0.014) - 0.18 * bump(u, 0.4, 0.014) + 0.2 * bump(u, 0.63, 0.06)],
+    [0.38, 0.25, 6, CYAN, (u) => 0.1 + 0.8 * bump(u, 0.42, 0.13) + 0.34 * bump(u, 0.7, 0.13)],
+    [0.67, 0.23, 1.6, AMBER, (u) => 0.08 + 0.72 / (1 + Math.exp((0.3 - u) * 60)) / (1 + Math.exp((u - 0.72) * 70)) * (0.9 + 0.2 * u)]];
+  for (const [top, high, beats, colour, beat] of rows) {
+    const y = (x: number) => h * (top + high * (1 - beat((x / wide * beats) % 1)));
+    for (let x = 8; x < wide; x += 0.25) c.line(x - 0.25, y(x - 0.25), x, y(x), 3, colour);   // in quarters, or the narrow peaks come out uneven
+    c.box(wide + w * 0.03, h * (top + high * 0.1), w * 0.15, h * 0.12, colour); c.box(wide + w * 0.03, h * (top + high * 0.1) + h * 0.145, w * 0.09, h * 0.025, mix(BG, colour, 0.5));
+    c.box(8, h * (top + high) + 4, w - 16, 1, FRAME);
+  }
+  c.box(0, 0, w, h * 0.05, [24, 32, 46]); c.disk(Math.round(w * 0.96), Math.round(h * 0.025), 4, GREEN);
+  return encodePng(w, h, c.data);
+}
+
+/** A navigation map at night with a route on it, and a column of keys: streets, a main road, water, where one is and where one goes. */
+function mapView(w: number, h: number): Uint8Array {
+  const c = new Painter(w, h, [30, 38, 48]), map = w * 0.8, street = [58, 70, 84], road = [112, 124, 138], water = [22, 52, 78];
+  const P = (u: number, v: number): [number, number] => [map * u, h * v], path = (points: [number, number][], t: number, col: number[]) => { for (let i = 1; i < points.length; i++) c.line(...P(...points[i - 1]), ...P(...points[i]), t, col); };
+  for (let x = 0; x < map; x++) { const y = h * (0.13 + 0.07 * Math.sin(x / map * 4.2 + 0.6)); c.box(x, 0, 1, y, water); }
+  path([[0.66, 0.1], [0.7, 0.34], [0.83, 0.55], [0.86, 1]], h * 0.06, water);
+  for (const v of [0.34, 0.47, 0.72, 0.86]) path([[0, v], [0.62, v - 0.06], [1, v + 0.05]], 3, street);
+  for (const u of [0.1, 0.24, 0.5, 0.62, 0.94]) path([[u, 0.28], [u + 0.04, 1]], 3, street);
+  path([[0, 0.64], [0.36, 0.6], [0.6, 0.62], [1, 0.46]], 9, road); path([[0.36, 0.27], [0.36, 0.6], [0.4, 1]], 9, road);
+  const route: [number, number][] = [[0.39, 0.9], [0.36, 0.6], [0.6, 0.62], [0.86, 0.52], [0.9, 0.3]];
+  path(route, 11, [26, 74, 116]); path(route, 7, CYAN);
+  const [gx, gy] = P(...route.at(-1)!).map(Math.round), [ax, ay] = P(...route[0]).map(Math.round);
+  c.disk(gx, gy, 12, RED); c.disk(gx, gy, 5, [240, 240, 240]);
+  c.disk(ax, ay, 15, [240, 244, 248]); for (let i = 0; i <= 18; i++) c.box(ax - i / 2.4, ay - 10 + i, i / 1.2, 1.5, [30, 110, 190]);
+  c.box(map, 0, w - map, h, [18, 24, 34]);
+  [GREEN, AMBER, CYAN, FRAME, FRAME].forEach((col, i) => { const y = h * (0.03 + i * 0.192); c.box(map + 8, y, w - map - 16, h * 0.165, mix(BG, col, i < 3 ? 0.55 : 0.8)); c.box(map + 8, y, 5, h * 0.165, i < 3 ? col : PIPE); });
+  return encodePng(w, h, c.data);
+}
+
 export interface Texture { name: string; png: Uint8Array; width: number; height: number }
+const once = (texture: object, png: Uint8Array) => { Object.defineProperty(texture, "png", { value: png }); return png; };
 export function screenTextures(): Record<string, Texture> {
   return {
     screen_main: { name: "screen_main", width: 1024, height: 256, png: mosaic(1024, 256, [5, 3], 4) },
@@ -373,7 +410,9 @@ export function screenTextures(): Record<string, Texture> {
     screen_trend_b: { name: "screen_trend_b", width: 768, height: 432, png: trends(768, 432, 2.6) },
     screen_overview: { name: "screen_overview", width: 1024, height: 576, png: siteOverview(1024, 576) },
     screen_console: { name: "screen_console", width: 512, height: 256, png: controlPanel(512, 256) },
-    // the video wall's overview (32:9): painted only when a model uses it (it is twice the size of the largest of the others)
-    screen_wall: { name: "screen_wall", width: 2048, height: 576, get png() { const png = wallOverview(2048, 576); Object.defineProperty(this, "png", { value: png }); return png; } },
+    // painted only when a model uses them: the video wall's overview (32:9, twice the size of the largest above), and two for vehicles
+    screen_wall: { name: "screen_wall", width: 2048, height: 576, get png() { return once(this, wallOverview(2048, 576)); } },
+    screen_vitals: { name: "screen_vitals", width: 512, height: 384, get png() { return once(this, vitals(512, 384)); } },
+    screen_map: { name: "screen_map", width: 640, height: 400, get png() { return once(this, mapView(640, 400)); } },
   };
 }

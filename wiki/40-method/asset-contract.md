@@ -370,6 +370,8 @@ A spec's own material becomes a lit screen with `screen = "<name>"`: the name of
 spec as `[materials] x = { ..., screen = "<name>" }`. The video wall uses it for its plant-overview picture
 `screen_wall` (2048 × 576 px), which the supervisor desk's display shows too
 ([the control-room demo](../50-implementation/control-room-demo.md#the-video-wall); added 2026-12-01).
+Two more, for vehicles (2026-12-14): `screen_vitals` (512 × 384 px, a patient monitor's heart trace, pulse and breathing) and
+`screen_map` (640 × 400 px, a navigation map with a route).
 
 ## 8. The GLB
 

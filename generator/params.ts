@@ -110,7 +110,7 @@ function readFile(table: ParamTable, path: string, name: string, errors: string[
 /** Load devices.toml, the group files, then measured.toml. Throws one error listing every bad record. */
 export function loadParams(dir: string, groups: string[]): ParamTable {
   const table = new ParamTable(), errors: string[] = [];
-  const order = ["devices", ...groups, "measured"];
+  const order = [...new Set(["devices", ...groups, "measured"])];   // an asset may have a group called devices
   for (const g of order) {
     const p = join(dir, g + ".toml");
     if (existsSync(p)) readFile(table, p, g + ".toml", errors);

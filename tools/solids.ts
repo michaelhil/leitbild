@@ -1,4 +1,4 @@
-// bun tools/solids.ts [--asset <id>] [--build <name>]
+// bun tools/solids.ts [--asset <id>] [--build <name>, or SYNERGON_BUILD_DIR=<name>]
 // Closed, separate solids, which the viewer's cut relies on: it fills what the plane opens, one part and one material at a time.
 //   closed:   in every mesh of one material each edge is used as often one way as the other, so no surface ends in the air;
 //   separate: no part reaches more than REACH into another, each where it stands in the model, turned or not.
@@ -81,9 +81,9 @@ export const solids = (buildDir: string, asset: string): string[] => [
   ...overlaps(buildDir, asset).map((o) => `${o.part} reaches ${(o.depth * 1e3).toFixed(1)} mm into ${o.other}, at ${o.at.map((v) => v.toFixed(3)).join(" ")}`)];
 
 if (import.meta.main) {
-  const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; }, asset = opt("--asset");
+  const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; }, asset = opt("--asset"), named = opt("--build") ?? process.env.SYNERGON_BUILD_DIR;
   if (!asset) { console.error("which asset? --asset <id>"); process.exit(1); }
-  const dir = opt("--build") ? join(ROOT, "work", opt("--build")!, "build") : join(ROOT, "assets", asset, "build");
+  const dir = named ? join(ROOT, "work", named, "build") : join(ROOT, "assets", asset, "build");
   if (!existsSync(join(dir, `${asset}.glb`))) { console.error(`${asset} is not built: bun run build --asset ${asset}`); process.exit(1); }
   const wrong = solids(dir, asset);
   console.log(`${asset}: ${wrong.length ? `${wrong.length} thing(s) wrong` : "every solid is closed, and no part runs into another"}`); for (const w of wrong) console.log("  " + w);
