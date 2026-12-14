@@ -187,13 +187,13 @@ label = "Reactor coolant pump: Pressure rise"
 [properties.coolant-pump-shutoff-pressure-rise]
 value = "1125000 Pa"
 class = "computed"
-evidence = "1.73 times the rated one, as in a published benchmark of a four-loop plant; the measured curve gives 1.75."
+evidence = "1.73 times the rated one, as in a published benchmark of a four-loop plant [5]; the measured curve [4] gives 1.75."
 label = "Reactor coolant pump: Pressure rise with no flow"
 
 [properties.coolant-pump-speed]
 value = "1485 rpm"
 class = "document"
-evidence = "Safety report of a 1,650 MWe PWR; a second 50 Hz pump turns at 1,484 rpm."
+evidence = "[1] Safety report of a 1,650 MWe PWR; a second 50 Hz pump turns at 1,484 rpm."
 label = "Reactor coolant pump: Speed"
 
 [properties.coolant-pump-efficiency]
@@ -217,8 +217,8 @@ label = "Reactor coolant pump: Time to half speed after a trip"
 [properties.coolant-pump-start]
 value = "20 s"
 class = "assumed"
-evidence = "The motor's own curves give 12 to 13 s at full voltage and 22 to 27 s at 80 %."
-label = "Reactor coolant pump: Time to full speed"
+evidence = "Chosen near the 21 s our own model gives at 80 % voltage; at full voltage it gives 11 s. Leitbild's plant starts its pumps in this time at any voltage."
+label = "Reactor coolant pump: Time to full speed on a weak supply"
 
 [parts]
 core = { is = "reactor-core", label = "Reactor Core" }

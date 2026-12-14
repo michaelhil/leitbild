@@ -23,6 +23,13 @@ for (const id of ids) describe(id, () => {
     expect(Object.entries(c.props).filter(([, p]) => !p.decl.label).map(([n]) => n)).toEqual([])
     expect(parts(c).filter(([, t]) => !t.label).map(([n]) => n)).toEqual([])
   })
+  test('a value from a document says which of the stated sources it is from', () => {
+    const listed = c.props.sources ? at(c, 'sources').value as string[] : undefined
+    if (!listed) return
+    expect(listed.filter((x, i) => !new RegExp(`^\\[${i + 1}\\] .+, https://\\S+, (read|extract)$`).test(x))).toEqual([])
+    const loose = [c, ...Object.values(c.types)].flatMap(x => Object.entries(x.props).flatMap(([n, p]) => p.stmts.filter(s => s.class === 'document' && !listed[Number(/^\[(\d+)\] /.exec(String(s.evidence))?.[1]) - 1]).map(() => `${x.id} ${n}`)))
+    expect(loose).toEqual([])
+  })
   test('what must be off first is there, and never waits for itself', () => {
     const first = new Map(parts(c).map(([n, t]) => [n, (at(t, 'off-first').value ?? []) as string[]]))
     for (const [n, list] of first) for (const x of list) expect(first.has(x) ? '' : `${n} waits for ${x}, which is no part`).toBe('')
