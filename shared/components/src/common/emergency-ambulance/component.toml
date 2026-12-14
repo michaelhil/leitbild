@@ -49,7 +49,7 @@ side-door-height = { value = "1.818 m", label = "Side door, clear height", class
 inside-length = { value = "3.23 m", range = 0.05, label = "Patient compartment, length", class = "computed", evidence = "The bare van's 3.316 m [1] p. 5, less 0.046 for the partition and 0.04 for the lining of the rear doors, both our estimates." }
 inside-width = { value = "1.73 m", range = 0.03, label = "Patient compartment, width between the walls", class = "computed", evidence = "The bare van's 1.783 m [1] p. 5, less 0.026 of lining on each side, our estimate. The cabinets stand inside this." }
 inside-height = { value = "1.89 m", label = "Patient compartment, height to stand in", class = "decided", evidence = "The least an English specification allows [7] p. 55; the bare van has 2.009 m [1] p. 5." }
-passage-width = { value = "0.62 m", label = "Free passage beside the stretcher, as asked for in England", class = "document", evidence = "[7] p. 55: at least this, so that a carrying chair gets through. No Norwegian figure was found." }
+passage-width = { value = "0.26 m", label = "Free passage between the stretcher and the locker on the right", class = "decided", evidence = "Our own layout: it has the stretcher, two seats and the locker in a van of this width. Less than the 0.62 m an English specification asks for [7] p. 55." }
 seat-height = { value = "0.47 m", label = "Seat above the floor, at most", class = "document", evidence = "[7] pp. 51 and 70: an English specification, for all seats beside the patient." }
 # the equipment
 stretcher-length = { value = "2 m", label = "Stretcher, length", class = "document", evidence = "[13] p. 9; it shortens to 1.63 m." }
