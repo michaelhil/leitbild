@@ -137,7 +137,7 @@ slots = { value = [10, 3], unit = "count", range = 4, class = "assumed", basis =
 bars = { value = [24, 40], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of the upright and level strips between the slots." }
 rolled = { value = 14, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the two ends are rolled outward." }
 joint = { value = [45, 8], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: depth of the lip along each edge, and half the gap between the two halves." }
-hangers = { value = [0.7854, 0.415, 0.008, 0.045, 0.006, 0.024], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: each half hangs from two rods under the motor's lower bearing: their angle from its middle (radians), distance from the axis, radius; side and thickness of the lug, nut across flats. Arms to the stand would keep the halves from coming out." }
+hangers = { value = [0.7854, 0.415, 0.008, 0.045, 0.006, 0.024], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: each half is bolted under a ring that hangs on four rods from the motor's lower bearing, two for each half: their angle from its middle (radians), distance from the axis, radius; side and thickness of the lug, nut across flats. Arms to the stand would keep the halves from coming out." }
 azimuth = { value = 0, unit = "deg", range = 45, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle of one half, in front of an opening no pipe passes through, so that it leaves straight out." }
 
 [pipes]

@@ -21,7 +21,7 @@ const shaftAt = (c: Ctx, which: "lower" | "upper", z: number) => {
   return mix(a, b, (z - from) / (to - from));
 };
 
-/** One half of the coupling guard, a half turn from the other. It hangs from rods under the motor's lower bearing, so that nothing
+/** One half of the coupling guard, a half turn from the other. It hangs from a ring on rods under the motor's lower bearing, so that nothing
  *  stands in the way when it is taken out sideways. */
 function guardHalf(c: Ctx, turn: number) {
   const k = c.kit, R = c.p("guard.radius"), t = c.p("guard.sheet"), [z0, z1] = c.arr("guard.heights") as Vec2, [slots, tiers] = c.arr("guard.slots") as Vec2, [slat, rail] = c.arr("guard.bars") as Vec2, bar = c.p("guard.rolled"), [lip, gap] = c.arr("guard.joint") as Vec2, [off, at, , tab, thick, flats] = c.arr("guard.hangers") as number[], fit = c.p("fits.slide");

@@ -77,24 +77,31 @@ export const components: GroupModule["components"] = {
     const closed = covered.map((i) => i * bay), [pT, pLap, pBolts] = a("cover_plate"), pHalf = half + pLap / sr, gaps = pBolts / 2 - 1;
     const plates = atAngles(arcBlock(sr * Math.cos(Math.PI / seg), sr + pT, w0 - pLap, w1 + pLap, -pHalf, pHalf, 10), closed);
     const plateBolts = atAngles(merge(range(gaps + 1).flatMap((i) => [w0 - pLap / 2, w1 + pLap / 2].map((z) => rotate(place(outward(hex(small)), [sr + pT, 0, z]), [0, 0, 1], (pHalf - pLap / sr / 2) * ((2 * i) / gaps - 1))))), closed);
-    const [pitch, deep, thin] = a("louvre"), dx = (deep / 2) * Math.cos(n("louvre_tilt")), dz = (deep / 2) * Math.sin(n("louvre_tilt"));
-    const blades = (r: number, w: number, z0: number, z1: number, at: number[]) => { const q = Math.round((z1 - z0) / pitch), blade = web([[-dx, dz - thin], [dx, -dz], [-dx, dz + thin]], 2 * (r - w) * Math.sin(half) - t); return atAngles(merge(range(q).map((i) => place(blade, [(r - w) * Math.cos(half), 0, z0 + ((z1 - z0) * (i + 0.5)) / q]))), at); };
+    // a louvre: slanted blades flush with the wall, a frame on the wall that hides their ends, a dark screen behind them, boxed in to the wall, and a grey mat behind that, seen from inside
+    const [pitch, deep, thin] = a("louvre"), [fOut, fLap, fLip, screenT] = a("louvre_frame"), dx = (deep / 2) * Math.cos(n("louvre_tilt")), dz = (deep / 2) * Math.sin(n("louvre_tilt")), fit = c.p("fits.slide");
+    const louvres = (r: number, w: number, z0: number, z1: number, at: number[]) => {
+      const flat = r * Math.cos(Math.PI / seg), wide = (r - w) * Math.sin(half), xb = flat * Math.cos(half) - dx - fit, x0 = xb - dx - fit, q = Math.round((z1 - z0) / pitch), over = half + fLap / r, clear = half - fLip / r, zs = [z0 - fLap, z0 + fLip, z1 - fLip, z1 + fLap], as = [-over, ...range(5).map((i) => clear * (i / 2 - 1)), over];
+      const frame = lattice(as.length - 1, 3, (i, j, side) => polar(side ? r + fOut : flat, as[i], zs[j]), { open: (i, j) => j === 1 && i > 0 && i < as.length - 2 });
+      const blade = web([[-dx, dz - thin], [dx, -dz - thin], [dx, -dz + thin], [-dx, dz + thin]], 2 * (wide - fit)), back = (x: number) => block(c, [x - screenT, x], [-wide - screenT, wide + screenT], [z0 - screenT, z1 + screenT]), box = rectFrame(wide + screenT, z0 - screenT, z1 + screenT, screenT, onRound(r - w, seg / 2), x0);
+      return [frame, merge(back(x0 - screenT), range(q).map((i) => place(blade, [xb, 0, z0 + ((z1 - z0) * (i + 0.5)) / q]))), merge(box, back(x0))].map((m) => atAngles(m, at));
+    };
+    const low = louvres(sr, sw, w0, w1, inSkirt), high = louvres(ro, wall, f0, f1, inFrame);
     const [fb, fn] = a("foot_bolts"), footBolts = atAngles(place(hex(big, true), [fb, 0, footH]), evenly(fn, TURN / fn / 2));
-    // a junction box for the instruments, with its conduits into the frame below it
-    const [iHalf, iDeep, i0, i1, iR, iGap, iIn] = a("instrument_box"), x0 = ro + t, atBox = (m: Mesh) => rotate(m, [0, 0, 1], n("instrument_at"));
-    const iLid = place(lid(c, iHalf - t, i0 + t, i1 - t, t / 2, t, t / 8), [x0 + iDeep, 0, 0]), iBox = merge(block(c, [x0, x0 + iDeep], [-iHalf, iHalf], [i0, i1], t / 2), [i0 + t, i1 - 2 * t].map((z) => bridge(iHalf - t, onShell, () => x0, z, z + t, 4)));
-    const xc = x0 + iDeep / 2, conduits = merge([-1, 0, 1].map((k) => { const y = k * iGap, at = onShell(y); return [pipe(bends([[xc, y, i0 - t], [xc, y, iIn], [at, y, iIn]], 3 * iR, 4), iR, 0, round, { end: (p) => [onShell(p[1]), p[1], p[2]] }), place(cylinder((3 * iR) / 2, t, { segments: round, bevel: t / 5 }), [xc, y, i0 - t])]; }).flat());
+    // a junction box for the instruments, with its conduits through a gland plate into the frame below it
+    const [iHalf, iDeep, i0, i1, iR, iGap, iIn, iPlate] = a("instrument_box"), x0 = ro + t, atBox = (m: Mesh) => rotate(m, [0, 0, 1], n("instrument_at"));
+    const iLid = place(lid(c, iHalf - t, i0 + t, i1 - t, t / 2, t, t / 8), [x0 + iDeep, 0, 0]), iBox = merge(block(c, [x0, x0 + iDeep], [-iHalf, iHalf], [i0, i1], t / 2), [i0 + t, i1 - 2 * t].map((z) => bridge(iHalf - t, onShell, () => x0, z, z + t, 4)), bridge(iHalf - t, onShell, () => x0, iIn - iPlate, iIn + iPlate, 4));
+    const xc = x0 + iDeep / 2, nut = cylinder((3 * iR) / 2, t, { segments: round, bevel: t / 5 }), conduits = merge([-1, 0, 1].flatMap((k) => { const y = k * iGap; return [pipe(bends([[xc, y, i0 - t], [xc, y, iIn], [x0, y, iIn]], 3 * iR, 4), iR, 0, round), place(nut, [xc, y, i0 - t]), place(outward(nut), [x0, y, iIn])]; }));
     // iron and windings
     const [rc, oc] = a("core"), [k0, k1] = s("stator_core").map((z) => z - foot), [ringT, ringN] = a("core_rings"), rings = range(ringN).map((i) => k0 + ((k1 - k0 - ringT) * i) / (ringN - 1)).map((z) => hoop(oc, ro - wall, z, z + ringT, iron));
     const prof = l("winding"), [coils, groove] = a("coils"), slant = n("coil_slant"), reach = prof.at(-1)![0];
     const ends = lattice(coils * 2, prof.length - 1, (i, j, side) => { const [z, r0, r1] = prof[j], g = ((i % 2 ? 1 : -1) * groove) / 2; return polar(side ? r1 + g : r0 - g, (i / coils / 2) * TURN + (slant * z) / reach, z); }, { wrap: true });
     return [
       c.kit.part("paint_motor", body, ducts, neck, ribs, eyes, rings),
-      c.kit.part("paint_cover", plates, atBox(iLid)),
-      c.kit.part("paint_box", atBox(iBox)),
+      c.kit.part("paint_cover", plates, low[0], high[0], atBox(iLid)),
+      c.kit.part("paint_box", low[1], high[1], atBox(iBox)),
       c.kit.part("laminated_iron", hoop(rc, oc, k0, k1, iron)),
       c.kit.part("copper", up(ends, k1), place(ends, [0, 0, k0], [Math.PI, 0, 0])),
-      c.kit.part("dark_fitting", blades(sr, sw, w0, w1, inSkirt), blades(ro, wall, f0, f1, inFrame), atBox(conduits)),
+      c.kit.part("dark_fitting", low[2], high[2], atBox(conduits)),
       c.kit.part("machined_steel", footBolts, plateBolts),
     ];
   },
@@ -113,14 +120,14 @@ export const components: GroupModule["components"] = {
 
   C_lower_bearing(c) {
     const { a, l } = of(c), [, , inside, few, round] = a("facets"), [r0, r1, w, h, pipeH] = a("low_pot"), [fr, f0, f1] = a("low_flange"), [l0, lz] = a("low_lid"), [p0, p1, pz0, pz1, pn] = a("low_pads"), [hr, h0] = a("low_holder"), [cr, ct, cz, cp, cn] = a("low_coil"), half = a("pad_half")[1];
-    // four rods the coupling guard hangs from
-    const [off, at, rod] = c.arr("guard.hangers") as number[], long = (c.arr("stack.lower_bearing") as Vec2)[0] - (c.arr("stack.coupling_half") as Vec2)[0] - (c.arr("guard.heights") as Vec2)[1] - c.p("fits.slide");
+    // the ring the coupling guard hangs from, on four rods
+    const [off, at, rod] = c.arr("guard.hangers") as number[], [ringHalf, ringT] = a("guard_ring"), long = (c.arr("stack.lower_bearing") as Vec2)[0] - (c.arr("stack.coupling_half") as Vec2)[0] - (c.arr("guard.heights") as Vec2)[1] - c.p("fits.slide");
     const pot = casing(inside, 1, [[r0, pipeH], [r0 + w, pipeH], [r0 + w, w], [r1 - w, w], [r1 - w, h], [hr, h], [hr, h0], [p1, h0], [p1, h], [l0, h]], [[r0, 0], [r1, 0], [r1, f0], [fr, f0], [fr, f1], [r1, f1], [r1, lz], [l0, lz]]);
     return [
       c.kit.part("paint_motor", pot),
       c.kit.part("bearing_metal", atAngles(arcBlock(p0, onRound(p1, inside / 2)(0), pz0, pz1, -half, half, 3), evenly(pn))),
       c.kit.part("pipe_steel", range(cn).map((i) => turned(c.kit.circleOutline(ct, 5).map(([x, z]): Vec2 => [cr + x, cz + i * cp + z]), few, 80))),
-      c.kit.part("machined_steel", atAngles(place(hex(l("bolts")[1]), [(r1 + fr) / 2, 0, f1]), evenly(round)), atAngles(place(c.kit.cylinder(rod, long, { segments: 8 }), [at, 0, -long]), [off, -off, Math.PI + off, Math.PI - off])),
+      c.kit.part("machined_steel", atAngles(place(hex(l("bolts")[1]), [(r1 + fr) / 2, 0, f1]), evenly(round)), up(hoop(at - ringHalf, at + ringHalf, 0, ringT, inside, ringT / 6), -long), atAngles(place(c.kit.cylinder(rod, long - ringT, { segments: 8 }), [at, 0, ringT - long]), [off, -off, Math.PI + off, Math.PI - off])),
     ];
   },
 
@@ -128,7 +135,7 @@ export const components: GroupModule["components"] = {
     const { a, l } = of(c), [fine, , inside, , round] = a("facets"), [r0, r1, w, h, pipeH, fr, ft] = a("pot"), [l0, lz] = a("pot_lid"), [t0, t1, lo0, lo1, hi0, hi1, pn] = a("thrust_pads"), [g0, g1, gz0, gz1, gr] = a("guide_pads"), [half, gHalf] = a("pad_half");
     const pads = (ri: number, ro: number, z0: number, z1: number, ha: number, n: number) => atAngles(arcBlock(ri, ro, z0, z1, -ha, ha, n), evenly(pn));
     return [
-      c.kit.part("paint_motor", casing(fine, 2, [[r0, pipeH], [r0 + w, pipeH], [r0 + w, w], [r1 - w, w], [r1 - w, h], [t1, h], [t1, hi1], [l0, hi1]], [[r0, 0], [fr, 0], [fr, ft], [r1, ft], [r1, h - 2 * w], [fr, h - 2 * w], [fr, lz], [l0, lz]])),
+      c.kit.part("paint_pot", casing(fine, 2, [[r0, pipeH], [r0 + w, pipeH], [r0 + w, w], [r1 - w, w], [r1 - w, h], [t1, h], [t1, hi1], [l0, hi1]], [[r0, 0], [fr, 0], [fr, ft], [r1, ft], [r1, h - 2 * w], [fr, h - 2 * w], [fr, lz], [l0, lz]])),
       c.kit.part("forged_steel", turned([[t0, w], [gr, w], [gr, gz1 + w], [g1, gz1 + w], [g1, lo0], [t0, lo0]], inside)),
       c.kit.part("machined_steel", turned(l("collar") as Vec2[], inside), ...[lz, ft].map((z) => atAngles(place(hex(l("bolts")[0]), [(r1 + fr) / 2, 0, z]), evenly(round)))),   // the water lifts the shaft against the lid
       c.kit.part("bearing_metal", pads(t0, t1, lo0, lo1, half, 2), pads(l0, t1, hi0, hi1, half, 2), pads(g0, onRound(g1, inside)(0), gz0, gz1, gHalf, 3)),
@@ -210,13 +217,12 @@ export const components: GroupModule["components"] = {
     const { n, a, l } = of(c), [, , , , round] = a("facets"), bolt = outward(hex(l("bolts")[2])), face = n("terminal_face"), [half, z0, z1, w, lidT, edge] = a("terminal_box"), [cr, cn] = a("sheet_corner"), [nHalf] = a("neck"), [, , nWall, back] = a("duct"), front = face - lidT;
     const rect = (x: number, out: number): Rect => [x, half + out, z0 - out, z1 + out], hole = nHalf - nWall - half;
     const shell = sheetBox([rect(back, hole), rect(back + w, hole), rect(back + w, -w), rect(front, -w)], [rect(back, 0), rect(front - lidT, 0), ...flanged(rect, front - lidT, front, edge, lidT / 4)], cr, w, cn), cover = place(lid(c, half + edge, z0 - edge, z1 + edge, lidT, cr, lidT / 4), [front, 0, 0]);
-    const [g0, gh, g1, gk, gy, gx] = a("glands"), xm = (back + front) / 2, gland = place(turned([[0, 0], [g0, 0], [g0, gh], [g1, gh], [g1 - w / 2, gh + gk], [0, gh + gk]], round), [0, 0, 0], [Math.PI, 0, 0]), phases = [-gy, 0, gy];
-    const [bw, bt, bl, bz] = a("busbar"), post = l("bushings") as Vec2[], tip = back + w + post.at(-1)![1];
+    const [gx, gy, gt, gIn, gPitch] = a("gland_plate"), xm = (back + front) / 2, plateBolts = rim(gy - gIn, gIn - gx, gx - gIn, gPitch).map(([y, x]) => place(hex(l("bolts")[2]), [xm + x, y, z0 - gt], [Math.PI, 0, 0]));
+    const [bw, bt, bl, bz, apart] = a("busbar"), phases = [-apart, 0, apart], post = l("bushings") as Vec2[], tip = back + w + post.at(-1)![1];
     return [
-      c.kit.part("paint_box", shell, block(c, [xm - gx, xm + gx], [-gy - 2 * g0, gy + 2 * g0], [z0 - w, z0]), place(eyesOn(c), [xm, 0, z1])),
-      c.kit.part("paint_cover", cover),
-      c.kit.part("dark_fitting", copies(gland, phases.flatMap((y) => [-gx / 2, gx / 2].map((x): Vec3 => [xm + x, y, z0 - w])))),
-      c.kit.part("machined_steel", merge(rim(half + edge / 2, z0 - edge / 2, z1 + edge / 2, a("bolt_pitch")[2]).map(([y, z]) => place(bolt, [face, y, z])))),
+      c.kit.part("paint_box", shell, place(eyesOn(c), [xm, 0, z1])),
+      c.kit.part("paint_cover", cover, block(c, [xm - gx, xm + gx], [-gy, gy], [z0 - gt, z0], gt / 4)),
+      c.kit.part("machined_steel", merge(rim(half + edge / 2, z0 - edge / 2, z1 + edge / 2, a("bolt_pitch")[2]).map(([y, z]) => place(bolt, [face, y, z]))), plateBolts),
       c.kit.part("bearing_metal", copies(outward(turned([[0, 0], ...post], round, 70)), phases.map((y): Vec3 => [back + w, y, bz]))),
       c.kit.part("copper", phases.map((y) => block(c, [tip, tip + bt], [y - bw / 2, y + bw / 2], [bz + bw - bl, bz + bw], bt / 4))),
     ];
