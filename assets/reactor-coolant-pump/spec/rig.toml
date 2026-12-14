@@ -13,7 +13,6 @@ title = "Reactor coolant pump"
 frame = "Metres, right-handed, Z up. The origin is on the shaft axis at the lower end of the suction nozzle; X points out along the discharge nozzle."
 groups = ["stack", "pump", "motor"]
 stage = { min = [-2.2, -2.2, -1.7], max = [2.2, 2.2, 8.5] }
-budget = { triangles = 120000, bytes = 2700000, primitives = 90 }
 
 [materials]
 cast_stainless = { color = "#a3a8ab", metallic = 0.55, roughness = 0.62 }   # casing, diffuser, impeller: cast, matt
@@ -22,7 +21,10 @@ forged_steel   = { color = "#8d9398", metallic = 0.65, roughness = 0.45 }   # ma
 seal_steel     = { color = "#b9c2c9", metallic = 0.75, roughness = 0.35 }   # seal housings
 seal_face      = { color = "#33363a", metallic = 0.0, roughness = 0.35 }    # carbon and ceramic faces, pump bearing
 paint_stand    = { color = "#6f8794", metallic = 0.0, roughness = 0.50 }    # motor stand, supports: painted steel
-paint_motor    = { color = "#8fa6b2", metallic = 0.0, roughness = 0.48 }    # motor frame, coolers, covers: painted steel, lighter
+paint_motor    = { color = "#7a8b92", metallic = 0.0, roughness = 0.48 }    # motor frame, oil pots: painted steel
+paint_cooler   = { color = "#a6abaa", metallic = 0.0, roughness = 0.55 }    # air coolers and oil cooler: light grey
+paint_box      = { color = "#667178", metallic = 0.0, roughness = 0.50 }    # terminal box, junction box, water boxes: dark grey
+paint_cover    = { color = "#5f7986", metallic = 0.0, roughness = 0.42 }    # what is unbolted to look inside: flywheel cover, inspection covers, lids
 paint_guard    = { color = "#d8a21c", metallic = 0.0, roughness = 0.55 }    # coupling guard: safety yellow
 laminated_iron = { color = "#565b60", metallic = 0.5, roughness = 0.60 }    # stator and rotor iron
 copper         = { color = "#b06a3f", metallic = 0.7, roughness = 0.42 }    # windings
