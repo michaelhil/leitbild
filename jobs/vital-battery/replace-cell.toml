@@ -24,7 +24,7 @@ hours = [1, 2]
 [[step]]
 id = "other-battery"
 do = "Put another battery on the loads"
-say = "Its voltage, and which of its ends is plus, have been measured right at the place where it is joined to the loads. Switch it in beside this one, and measure on its own cables that current flows."
+say = "Its voltage, and which of its ends is plus, have been measured right at the place where it is joined to the loads. Switch it in beside this one. A full battery takes almost no current while the charger feeds the loads, so the control room lowers the supply a little, until current is seen to flow out of it; then up again."
 show = ["terminal-plates"]
 hold = { ask = "Do its voltage, its plus and its minus agree with the supply's, and may it be switched in now?", by = "the engineer and the control room", then = ["Plus and minus of the other battery agree with the supply's"] }
 critical = "From here until the last step the plant's instruments and breakers depend on the other battery."
@@ -38,7 +38,7 @@ id = "switch-open"
 do = "Open the battery switch and lock it"
 say = "Open it, lock it and hang a tag on it. Then measure from each end of the battery to the rack: a voltage that stays there means a fault to earth, and then nobody touches a post until it is found."
 show = ["terminal-plates", "racks"]
-hold = { ask = "Does the other battery carry the loads: is current measured on its own cables?", by = "the control room", then = ["Another battery carries the loads"] }
+hold = { ask = "Has the other battery been seen to carry the loads, with current out of its own cables?", by = "the control room", then = ["Another battery carries the loads"] }
 then = ["Battery switch open and locked"]
 wrong = "Somebody believes that the battery is dead now. It never is: each cell keeps its 2 V, and up to 62 V stand between a cell of the front row and the one behind it."
 facts = ["voltage-between-rows"]
@@ -59,7 +59,7 @@ hours = [0.25, 0.5]
 [[step]]
 id = "cover-off"
 do = "Take the cover off the back row"
-say = "Lift it straight up off the vents and pass it out behind the rack. Then insulating caps on all posts of the back row but the cell's own and those it is joined to. From now on only insulated tools come near the row."
+say = "Lift it straight up off the vents and pass it out at the end of the rack. Then insulating caps on all posts of the back row but the cell's own and those it is joined to. From now on only insulated tools come near the row."
 off = ["cover-at-cell"]
 who = ["2 electricians"]
 hours = [0.1, 0.25]
@@ -69,7 +69,7 @@ id = "connectors-off"
 do = "Take off the four connectors"
 say = "One joint at a time: hold the nut, loosen the bolt, lift the bar away, cap both posts. In this model a small and a tall person see all eight joints, but it is too close to call whether they reach the far ones, and that counts touching the front row: use insulated wrenches with long handles, and two people, one to each side of the cell."
 off = ["cell-connectors"]
-hold = { ask = "Has somebody measured on the cables between the rows that no current flows, and are all other posts of the back row capped?", by = "a second person", then = ["No current in the battery, other posts capped"] }
+hold = { ask = "Has somebody measured on the cables between the rows that no current flows, has the battery no fault to earth, and are all other posts of the back row capped?", by = "a second person", then = ["No current in the battery, other posts capped"] }
 wrong = "A bar that slips off its bolt lies across two posts: 12,000 A, right under the hands. An open joint with current in it draws an arc."
 facts = ["reach-back-posts", "post-height-back", "short-circuit-current"]
 who = ["2 electricians"]
@@ -199,7 +199,7 @@ hours = [0.25, 0.5]
 [[step]]
 id = "match-voltage"
 do = "Match the voltage"
-say = "The battery stands at about 124 V, and the supply at up to 135 V. Bring the supply down until a meter across the open switch shows less than 1 V; that limit is our own choice."
+say = "The battery stands at about 124 V, and the supply at up to 135 V. When the control room agrees, it brings the supply down until a meter across the open switch shows less than 1 V; that limit is our own choice."
 show = ["terminal-plates"]
 facts = ["float-voltage"]
 who = ["1 electrician", "1 operator"]
@@ -219,11 +219,11 @@ hours = [0.25, 0.5]
 [[step]]
 id = "charge"
 do = "Charge until the current is steady"
-say = "Keep the battery on charge and the room aired: charging makes hydrogen. Read the charging current every hour. When it stays the same, read the voltage of each cell and the density of its acid, one row at a time with its cover off, dressed as before."
+say = "The control room raises the supply again, to the 135 V at which the battery charges. Keep the room aired: charging makes hydrogen. Read the current every hour. When it stays the same, read the voltage of each cell and the density of its acid, one row at a time with its cover off, dressed as before; for a back row, boards over the front one."
 show = ["cell", "other-cells"]
-wrong = "Handed back half charged, it lasts half as long in a blackout, and nobody sees it from outside."
-facts = ["hydrogen-highest"]
-who = ["2 electricians"]
+wrong = "With the supply left low the current is steady at once, and the battery is empty all the same. Handed back half charged, it lasts half as long in a blackout, and nobody sees it from outside."
+facts = ["float-voltage", "hydrogen-highest"]
+who = ["2 electricians", "1 operator"]
 hours = [8, 24]
 
 [[step]]
