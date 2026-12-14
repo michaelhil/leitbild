@@ -54,7 +54,7 @@ export const components: GroupModule["components"] = {
     const f = join(0, cut(out, 0, cut(inside, 0, ring), tunnel, passage, chamber, room, holes, threads, rest, rod([0, 0, -bh], [0, 0, dz], sr), behind([0, b0, 0], [0, 1, 0])), cut(rod([0, 0, -sh], [0, 0, e], sd / 2, e / 2), 0, rod([0, 0, -bh], [0, 0, bh], sr)));
     const iron = solidOf(k, f, { min: [Math.min(x0, l0), b0, -sh], max: [l1, bd / 2, c1 + lo], cell: wall / 3.2, fine: gap * .8 });
     const [, rt, rout, rh] = c.arr("sleeve.bearing") as Four, race = ringOf(k, c.arr("sleeve.radii")[0] + rt + gap / 2, rout, fz + gap * 5, fz + gap * 5 + rh, BIG, e / 2);
-    const [pl, pp, pt, pz] = c.arr("housing.plate") as Four, plate = k.place(k.box(pl, pt, pp), [0, dd / 2 + pt / 2 - e, pz]), pad = k.place(k.box(pl + e * 4, e * 4, pp + e * 4), [0, dd / 2 - e * 3, pz]);
+    const [pl, pp, pt, pz] = c.arr("housing.plate") as Four, plate = k.place(k.box(pl, pt, pp), [0, dd / 2 + e * 2 + pt / 2, pz]), pad = k.place(k.box(pl + e * 6, e * 14, pp + e * 6), [0, dd / 2 - e * 5, pz - e * 3]);
     return [k.part("paint_actuator", iron, pad), k.part("bearing_steel", race), k.part("plate_metal", plate)];
   },
 

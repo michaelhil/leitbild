@@ -83,22 +83,22 @@ below = { value = 360, unit = "mm", fact = "axis-above-floor", range = 20, class
 # spec/rig.toml [ways]. The first moves are the way out, which tools/ways.ts checks against everything else; the last ones only lay the part down where
 # it can be seen: the actuator to the left of the valve, the bonnet with what hangs on it to the right.
 [ways]
-actuator = { value = [[0, 0, 420], [0, -1300, 0], [0, 0, -850]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up by crane until the stem has left it, then beside the valve. In truth its nut is first turned off the thread of the stem, by its hand wheel." }
-switch_cover = { value = [[480, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight off its studs; in use it swings on its hinge." }
-limit_switch = { value = [[200, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the open box." }
-torque_switch = { value = [[200, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the open box." }
+actuator = { value = [[0, 0, 420], [0, -1750, 0], [0, 0, -850]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up by crane until the stem has left it, then beside the valve. In truth its nut is first turned off the thread of the stem, by its hand wheel." }
+switch_cover = { value = [[-480, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight off its studs; in use it swings on its hinge." }
+limit_switch = { value = [[-200, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the open box." }
+torque_switch = { value = [[-200, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the open box." }
 stem_cover = { value = [[0, 0, 960]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Screwed out, up." }
 stem_nut = { value = [[0, 0, 930]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Screwed up and out through the hole of the cover, as the course shows it." }
 housing_cover = { value = [[0, 0, 600]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, with the race of the upper bearing in it." }
 drive_sleeve = { value = [[0, 0, 470]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the housing, with the gear and both bearings on it." }
 worm_gear = { value = [[0, 0, -130]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down off the sleeve." }
-motor = { value = [[0, -420, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Away from the housing: it needs 102 free behind it." }
-clutch_housing = { value = [[0, -190, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same way." }
-hand_wheel = { value = [[0, 570, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off its shaft." }
+motor = { value = [[0, 420, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Away from the housing: it needs 102 free behind it." }
+clutch_housing = { value = [[0, 190, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same way." }
+hand_wheel = { value = [[0, -570, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off its shaft." }
 hand_wheel_shaft = { value = [[0, 0, 110]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. It comes out together with the worm shaft, their gears in one another, and is then laid above it." }
-declutch_lever = { value = [[0, 55, 0], [300, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out with its shaft." }
-bearing_cap = { value = [[0, 150, 0], [-320, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off its bolts." }
-worm_shaft = { value = [[0, 490, 0], [0, 0, -130]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out on the side of the hand wheel, after the worm gear." }
+declutch_lever = { value = [[0, -55, 0], [-300, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out with its shaft." }
+bearing_cap = { value = [[0, -150, 0], [320, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off its bolts." }
+worm_shaft = { value = [[0, -490, 0], [0, 0, -130]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out on the side of the hand wheel, after the worm gear." }
 lower_nuts = { value = [[0, 0, -45]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down off the studs." }
 bonnet_studs = { value = [[0, 0, 240]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, with the upper nuts on them." }
 bonnet = { value = [[0, 0, 560], [0, 760, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up by crane with everything that hangs on it until the wedge has left the body, then beside it." }

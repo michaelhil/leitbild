@@ -3,7 +3,7 @@
 # "the views": proportions read off these. "The exploded view": the training course the facts call [6], figure 6-1, of the next smaller size.
 [place]
 height = { value = 880, unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Where its base stands above the middle of the pipe: the top of the yoke's plate (valve.toml)." }
-turn = { value = 90, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own choice: its motor lies across the pipe, so that the hand wheel stands beside the pipe and not over it." }
+turn = { value = -90, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own choice: its motor lies across the pipe, so that the hand wheel stands beside the pipe and not over it." }
 motor = { value = [-86, 150], unit = "mm", class = "document", tier = "critical", evidence = "The table, letters B and X: axis of the motor in front of the stem and above the base." }
 wheel = { value = [-91, 168], unit = "mm", class = "document", tier = "critical", evidence = "The table, letters L and Y: axis of the hand wheel." }
 worm = { value = [-91, 95], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Read off the side view, where the cap over the springs lies straight under the axis of the hand wheel; not in the table." }

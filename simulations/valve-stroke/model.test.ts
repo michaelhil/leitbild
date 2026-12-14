@@ -37,7 +37,7 @@ describe("the facts of the valve", () => {
   test("a wedge that the motor has shut asks for about 680 N at the rim, whatever the pressure is", () => { const s = { x: -.0005, grip: v.trip / arm(v, v.grease) }; within(rim(hardest(v, s, NONE, -1)), 680, .02); expect(rim(hardest(v, s, FULL, -1))).toBeWithin(600, 700); });
   test("the time by motor, and the turns and the time by hand", () => {
     const r = after("shut", { order: "open" }, 80), took = Number(/Open after (\d+) s/.exec(told(r))![1]); expect(Math.abs(took - of("stroke-time"))).toBeLessThan(valve.facts.find((f) => f.name === "stroke-time")!.range!);
-    const h = after("by hand", { difference: "none", hand: "open" }, 1200), [, minutes, turns] = /Open by hand after (\d+) min and (\d+) turns/.exec(told(h))!; within(Number(turns), of("hand-turns"), .01); within(Number(minutes), of("hand-time"), .03);
+    const h = after("shut-by-hand", { difference: "none", hand: "open" }, 1200), [, minutes, turns] = /Open by hand after (\d+) min and (\d+) turns/.exec(told(h))!; within(Number(turns), of("hand-turns"), .01); within(Number(minutes), of("hand-time"), .03);
   });
 });
 
@@ -65,10 +65,10 @@ describe("what the voltage decides, against the full pressure difference", () =>
 });
 
 describe("by hand", () => {
-  test("one person opens what a person has shut once the pressures are equal, and not before", () => { const r = after("by hand", { supply: "none", hand: "open" }, 30); expect(now(r).travel).toBe(0); expect(told(r)).toContain("Make the pressures equal first"); r.set({ difference: "none" }); r.go(60); expect(now(r).travel).toBeGreaterThan(10); });
+  test("one person opens what a person has shut once the pressures are equal, and not before", () => { const r = after("shut-by-hand", { supply: "none", hand: "open" }, 30); expect(now(r).travel).toBe(0); expect(told(r)).toContain("Make the pressures equal first"); r.set({ difference: "none" }); r.go(60); expect(now(r).travel).toBeGreaterThan(10); });
   test("what the motor has shut takes two", () => { const r = after("shut", { supply: "none", difference: "none", hand: "open" }, 30); expect(now(r).travel).toBe(0); expect(told(r)).toContain("call a second person"); r.set({ hand: "two" }); r.go(60); expect(now(r).travel).toBeGreaterThan(10); });
-  test("the motor takes the wheel away from whoever turns it, and nobody can turn while it has an order", () => { const r = after("by hand", { difference: "none", hand: "open" }, 30); r.set({ order: "open" }); expect(r.settings.hand).toBe("off"); expect(r.notes().some((x) => x.grave === 2 && /goes dead in the hands/.test(x.text))).toBe(true); expect(r.cannot("hand", "open")).toBe("press Stop"); });
-  test("the lever goes down and comes back by itself", () => { const r = after("by hand", { difference: "none", hand: "open" }, .5); expect(now(r).lever).toBeCloseTo(v.lever, 3); r.go(1); expect(now(r).lever).toBeCloseTo(0, 6); });
+  test("the motor takes the wheel away from whoever turns it, and nobody can turn while it has an order", () => { const r = after("shut-by-hand", { difference: "none", hand: "open" }, 30); r.set({ order: "open" }); expect(r.settings.hand).toBe("off"); expect(r.notes().some((x) => x.grave === 2 && /goes dead in the hands/.test(x.text))).toBe(true); expect(r.cannot("hand", "open")).toBe("press Stop"); });
+  test("the lever goes down and comes back by itself", () => { const r = after("shut-by-hand", { difference: "none", hand: "open" }, .5); expect(now(r).lever).toBeCloseTo(v.lever, 3); r.go(1); expect(now(r).lever).toBeCloseTo(0, 6); });
 });
 
 test("without power no order is taken, and one that was given is forgotten", () => {

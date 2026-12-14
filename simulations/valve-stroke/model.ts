@@ -99,12 +99,12 @@ const long = (t: number) => t < 100 ? `${Math.round(t)} s` : `${Math.round(t / 6
 function begin(values: Values, start: string): Run {
   const v = given(values), one = v.handTorque * v.wheelRatio * v.wheelEfficiency, most = v.handTorque / (v.wheel / 2);      // what one person gives: at the stem nut, and at the rim
   const shut = (torque: number, difference: number): State => { const grip = torque / arm(v, v.grease); return { grip, x: seated(v, grip, { grease: v.grease, difference }) }; };
-  let s = start === "open" ? { x: v.stroke, grip: 0 } : start === "by hand" ? shut(one, 0) : shut(v.trip, v.full), set: Settings = REST;
+  let s = start === "open" ? { x: v.stroke, grip: 0 } : start === "shut-by-hand" ? shut(one, 0) : shut(v.trip, v.full), set: Settings = REST;
   // what is on now; `done`: there is nothing left to do; `began`, `turned`: when, and how many turns of the wheel ago
   let steps = 0, due = 0, rpm = 0, amps = 0, torque = 0, force = 0, effort = 0, wheel = 0, done = true, began = 0, turned = 0, lever = -Infinity;
   const now = () => Math.round(steps * STEP * 100) / 100, volts = () => set.supply === "none" ? 0 : Number(set.supply) / 100, where = () => s.x <= 0 ? "shut" : s.x >= v.stroke ? "open" : `${Math.max(1, Math.round(s.x / v.stroke * 100))} % open`;
   const load = (): Load => ({ grease: set.grease === "fresh" ? v.greases[0]! : set.grease === "dry" ? v.greases[1]! : v.grease, difference: SHARE[set.difference!]! * v.full });
-  const notes: Note[] = [{ t: 0, text: start === "open" ? "The valve is open and the motor off." : start === "by hand" ? "The valve is shut. Somebody shut it by hand, before there was any pressure on it." : `The valve is shut. The motor shut it, until the torque switch stopped it at ${count(v.trip)} N·m: the wedge sits hard.` }], open = new Map<string, Note>();
+  const notes: Note[] = [{ t: 0, text: start === "open" ? "The valve is open and the motor off." : start === "shut-by-hand" ? "The valve is shut. Somebody shut it by hand, before there was any pressure on it." : `The valve is shut. The motor shut it, until the torque switch stopped it at ${count(v.trip)} N·m: the wedge sits hard.` }], open = new Map<string, Note>();
   const happened = (text: string, grave?: 1 | 2) => { notes.push({ t: now(), text, ...(grave ? { grave } : {}) }); };
   /** Told once, when it comes to be so, and marked when it no longer is. */
   const tell = (id: string, so: boolean, text = () => "") => { const o = open.get(id); if (so && !o) { const x: Note = { t: now(), text: text(), grave: 2 }; notes.push(x); open.set(id, x); } else if (!so && o) { o.over = now(); open.delete(id); } };
@@ -201,7 +201,7 @@ export const simulation: Simulation = {
     { id: "wheel", label: "Hand wheel", unit: "turn", from: 0, to: 1, digits: 2, joint: "J_hand_wheel", unseen: true },
     { id: "lever", label: "Declutch lever", unit: "deg", from: 0, to: 45, digits: 0, joint: "J_lever", unseen: true },
   ],
-  starts: [{ id: "shut", label: "Shut by motor" }, { id: "by hand", label: "Shut by hand" }, { id: "open", label: "Open" }],
+  starts: [{ id: "shut", label: "Shut by motor" }, { id: "shut-by-hand", label: "Shut by hand" }, { id: "open", label: "Open" }],
   speeds: [1, 5, 60],
   begin,
 };

@@ -169,8 +169,8 @@ function shaded(k: Kit, P: Vec3[], T: number[], grad: (x: number, y: number, z: 
   const mesh: Mesh = { positions: [], normals: [], indices: new Array(T.length) }, at: number[][] = P.map(() => []), N: Vec3[] = new Array(T.length), cos = Math.cos(crease * Math.PI / 180), W: number[] = new Array(T.length);
   for (let t = 0; t < T.length; t += 3) {
     const [a, b, c] = [P[T[t]!]!, P[T[t + 1]!]!, P[T[t + 2]!]!], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], x: Vec3 = [u[1]! * w[2]! - u[2]! * w[1]!, u[2]! * w[0]! - u[0]! * w[2]!, u[0]! * w[1]! - u[1]! * w[0]!], l = Math.hypot(...x), flat: Vec3 = [x[0] / l, x[1] / l, x[2] / l];
-    for (let e = 0; e < 3; e++) {      // a little way into the face, so that a corner on a sharp edge takes this side of it
-      const p = P[T[t + e]!]!, m = [0, 1, 2].map((i) => (a[i]! + b[i]! + c[i]!) / 3 - p[i]!), far = Math.hypot(...m), s = Math.min(.2, 8e-4 / far), g = grad(p[0] + m[0]! * s, p[1] + m[1]! * s, p[2] + m[2]! * s);
+    for (let e = 0; e < 3; e++) {      // a part of the way into the face: a corner on an edge takes this side of it, and one where a fillet begins does not bend the light on the long face beside it
+      const p = P[T[t + e]!]!, m = [0, 1, 2].map((i) => (a[i]! + b[i]! + c[i]!) / 3 - p[i]!), s = .15, g = grad(p[0] + m[0]! * s, p[1] + m[1]! * s, p[2] + m[2]! * s);
       N[t + e] = g[0] * flat[0] + g[1] * flat[1] + g[2] * flat[2] > .5 ? g : flat; W[t + e] = l; at[T[t + e]!]!.push(t + e);
     }
   }
