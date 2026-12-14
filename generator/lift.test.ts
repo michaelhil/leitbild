@@ -5,11 +5,10 @@
 //   shape (the GLB's name and checksum); each frame against the GLB's node (parent, label, position and turn, to the GLB's own
 //   rounding: 1e-6 m and 1e-7) and, placed from the root down, against the manifest's position within a micrometre.
 // A ball joint posed off neutral by the convention written in build.toml lands where Synergon poses it (shared/pose.ts).
-// Every edition's page in the wiki is its build's page, and no other edition page is left in the folder.
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, join } from "node:path";
 import { check, body, convert, declOf, find, read, resolve, type Body, type Comp, type Library } from "../shared/components/src/index.ts";
 import { matFromQuat, matMul, quatConj, quatFromAxisAngle, quatMul, translation, type Quat, type Vec3 } from "../shared/math.ts";
 import type { Manifest } from "../shared/manifest.ts";
@@ -18,14 +17,13 @@ import { editions, editionSources } from "../server/room-library.ts";
 import { GLTF_UP, loadSpec, type Spec } from "./assemble.ts";
 import { build } from "./build.ts";
 import { evalExpr } from "./expr.ts";
-import { fenced, libraryPage } from "./lift.ts";
 import { CLASSES, loadParams, type ParamTable } from "./params.ts";
 import { ROOT } from "../tools/timeline.ts";
 
 /** Written here, not imported from the adapter it checks. */
 const BALL = ["roll", "pitch", "yaw"];
 interface Node { name: string; translation?: number[]; rotation?: number[]; children?: number[] }
-interface Built { at: string; asset: string; version: string; m: Manifest; glb: string; spec: Spec; params: ParamTable; lib: Library; b: Body; c: Comp; page: string }
+interface Built { at: string; asset: string; version: string; m: Manifest; glb: string; spec: Spec; params: ParamTable; lib: Library; b: Body; c: Comp }
 const near = (a: number[], b: number[], tol: number) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]!) <= tol);
 /** The GLB's node tree: each node by name, with its parent's name. */
 function nodes(glb: string): Map<string, Node & { parent?: string }> {
@@ -46,8 +44,7 @@ beforeAll(async () => {
     const r = await build({ asset: e.asset, paramsDir, specDir, outDir: join(out, at), quiet: true });
     if (!r.ok) throw new Error(`${at}: the build failed`);
     const spec = loadSpec(specDir), lib = read([join(ROOT, "assets"), join(out, at, "lifted")]);
-    built.push({ at, asset: e.asset, version: e.version, m: r.manifest as Manifest, glb: r.glbPath, spec, params: loadParams(paramsDir, spec.groups), lib, b: body(lib, e.asset), c: find(lib, e.asset)!,
-      page: readFileSync(join(out, at, `${e.asset}.page.txt`), "utf8") });
+    built.push({ at, asset: e.asset, version: e.version, m: r.manifest as Manifest, glb: r.glbPath, spec, params: loadParams(paramsDir, spec.groups), lib, b: body(lib, e.asset), c: find(lib, e.asset)! });
   }
 }, 120_000);
 afterAll(() => rmSync(out, { recursive: true, force: true }));
@@ -160,15 +157,4 @@ test("a ball joint moved off neutral by the written convention lands where Syner
   }
   expect(balls).toBeGreaterThan(0);
   expect(problems).toEqual([]);
-});
-
-test("every edition's page in the wiki is its build's page", () => {
-  const stale = built.filter(({ asset, version, page }) => !existsSync(libraryPage(asset, version)) || !readFileSync(libraryPage(asset, version), "utf8").includes(fenced(page)));
-  expect(stale.map((x) => `${x.at}: run 'bun run wiki library'`)).toEqual([]);
-});
-
-test("no edition page in the wiki is left from an edition the room library no longer serves", () => {
-  const folder = dirname(libraryPage("x", "1")), served = new Set(editions.map((e) => basename(libraryPage(e.asset, e.version))));
-  const left = readdirSync(folder).filter((f) => /-edition-.+\.md$/.test(f) && !served.has(f));
-  expect(left.map((f) => `${f}: no edition in server/room-library.ts; delete it`)).toEqual([]);
 });

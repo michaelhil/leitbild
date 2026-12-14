@@ -2,7 +2,7 @@
 title: The asset contract
 tldr: What an asset must satisfy - units, axes, names, parameter records, spec, component modules, materials, GLB, description file, posing and budgets for the rig; and, in section 14, for a character asset (the manikin) - axes, joint names, skins, shape files, compression, budgets and credits.
 status: living
-updated: 2026-12-12
+updated: 2026-12-14
 tags: [contract, format, glb, manifest, parameters]
 ---
 
@@ -35,7 +35,6 @@ assets/<asset>/
   build/<asset>.glb          compiled; not committed
   build/<asset>.manifest.json
   build/lifted/<asset>/*.toml  the lifted view for the component library (below); not committed
-  build/<asset>.page.txt       its page
 ```
 
 `component.toml` is the asset's entry in the shared component library ([the programme](../30-plan/component-library-plan.md); the
@@ -79,11 +78,10 @@ does (`shared/pose.ts`). For a prismatic joint (a slide along its axis) and a re
 is motion(v − neutral). For a ball joint, v = [roll, pitch, yaw] and motion(v) = Rz(yaw) · Ry(pitch) · Rx(roll): roll
 about x first, then pitch about y, then yaw about z, the fixed axes of the frame it is mounted in. That is not
 motion(v − neutral) unless the neutral is zero; a kit test poses every ball joint off neutral both ways.
-`build/<asset>.page.txt` is the package's page of it: every number, its unit, how it is known, the file that states it,
-its limits (an angle also in degrees), what it replaced, and the counts. `bun run wiki library` publishes one page per
-edition under `wiki/80-reference/library/` ([Rig B's](../80-reference/library/rig-b-edition-1.md)). The parameter
+The [component page](../50-implementation/component-page.md) shows every number with its unit, limits, source and file;
+`bun shared/components/cli.ts show <asset> --lib assets --lib assets/<asset>/build/lifted` prints the same as text. The parameter
 files stay the authority. `bun run check` reads the view with `component.toml` (roots `assets/` and `build/lifted/`) and
-fails on any error, on a node of the manifest that is no frame, and on a stale wiki page (C-122); `generator/lift.test.ts`
+fails on any error, on a node of the manifest that is no frame, and on an asset that no edition builds (C-122); `generator/lift.test.ts`
 compares every edition's view with its build field by field. Units the loader knows and the library's table does not
 (`in`, `ratio`, `A`) are listed in `assets/library.toml`.
 

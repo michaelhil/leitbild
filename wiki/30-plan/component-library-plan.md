@@ -2,7 +2,7 @@
 title: The component library programme
 tldr: Approved by the owner on 2026-12-09 and closed on 2026-12-11. Synergon and Leitbild got one shared component library and cleaned house in steps 0 to 8, all released; step 9, the pump wear study, was dropped by the owner (D-82).
 status: stable
-updated: 2026-12-11
+updated: 2026-12-14
 tags: [plan, components, leitbild, decisions]
 ---
 
@@ -96,9 +96,9 @@ dropped from the table, and the scenes pinned to them, still open.
 
 ## Step 2 in Synergon: the lifted view
 
-Every build writes the asset as the library sees it, beside the GLB, and a page of it
-([the asset contract](../40-method/asset-contract.md#1-files-of-an-asset)); each asset's page is published in the wiki
-([Rig B's](../80-reference/library/rig-b-edition-1.md), one page per edition). No value changes and the parameter files stay the authority. The package
+Every build writes the asset as the library sees it, beside the GLB
+([the asset contract](../40-method/asset-contract.md#1-files-of-an-asset)); the component page shows it (a wiki page per
+edition did until 2026-12-14). No value changes and the parameter files stay the authority. The package
 learnt frames with joints whose position is a property (a ball joint's roll, pitch and yaw as three, each with its own
 limits), ports that name the properties of their values, shape as a file with its checksum, and `[carried.<app>]` for what
 only one app reads; Leitbild runs the same new corpus cases. Rig B lifts to 324 parameter records (5 of them replace a

@@ -130,21 +130,17 @@ try {
 } catch (e: any) { report(false, "parameters / build", String(e.message).split("\n")[0], String(e.message).split("\n").slice(1)); finish("aborted"); }
 
 // ---- 2a. the lifted view (generator/lift.ts, written by the build beside the GLB): the component library reads it with the
-// asset's roles and finds no error, every node of the manifest is a frame of it, and the wiki page of the edition built from
-// the asset's own params and spec is the build's page. Field by field against the build, and every edition's page:
-// generator/lift.test.ts.
+// asset's roles and finds no error, and every node of the manifest is a frame of it. An asset that no row of the editions table
+// builds from its own params and spec is refused: nothing would show it. Field by field against the build: generator/lift.test.ts.
 {
-  const { read, check, body } = await import("../shared/components/src/index.ts"), { fenced, libraryPage } = await import("../generator/lift.ts");
-  const { editions: all, editionSources } = await import("../server/room-library.ts");
+  const { read, check, body } = await import("../shared/components/src/index.ts"), { editions: all, editionSources } = await import("../server/room-library.ts");
   const own = (what: string) => join(ROOT, "assets", asset, what);
-  const mine = all.find((e) => { const s = editionSources(e); return e.asset === asset && s.paramsDir === own("params") && s.specDir === own("spec"); });
-  const lib = read([join(ROOT, "assets"), join(glbPath, "..", "lifted")]), b = body(lib, asset), wiki = libraryPage(asset, mine?.version ?? "");
+  const mine = all.some((e) => { const s = editionSources(e); return e.asset === asset && s.paramsDir === own("params") && s.specDir === own("spec"); });
+  const lib = read([join(ROOT, "assets"), join(glbPath, "..", "lifted")]), b = body(lib, asset);
   const problems = check(lib, asset).filter((f) => f.level === "error").map((f) => `${f.where}  ${f.text}`);
   for (const n of [...manifest.components, ...manifest.surfaces, ...manifest.joints, ...manifest.datums]) if (!b.frames[n.id]) problems.push(`${n.id}: in the manifest, not a lifted frame`);
-  const page = readFileSync(join(glbPath, "..", `${asset}.page.txt`), "utf8");
-  if (!mine) problems.push(`${asset} is not an edition built from its own params and spec in server/room-library.ts, so it has no page in the wiki`);
-  else if (!existsSync(wiki) || !readFileSync(wiki, "utf8").includes(fenced(page))) problems.push(`${relative(ROOT, wiki)} is not the build's page; run 'bun run wiki library'`);
-  report(!problems.length, "lifted view", problems.length ? `${problems.length} problem(s)` : `no error, every node a frame, ${relative(ROOT, wiki)} up to date`, problems);
+  if (!mine) problems.push(`${asset} is not an edition built from its own params and spec in server/room-library.ts, so nothing shows it`);
+  report(!problems.length, "lifted view", problems.length ? `${problems.length} problem(s)` : "no error, every node a frame", problems);
 }
 
 // ---- 2b. shared code, server, tools and viewer: unit tests and, for the server, tests over real HTTP.
