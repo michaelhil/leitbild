@@ -17,8 +17,9 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
 - The panel is as wide as its edge is dragged; dragged narrow, it folds away, and a tab brings it back.
 - Nothing on the page knows a component by name. Each is one card (`shared/component-card.ts`), written at build from the shared
   library and the model's description file by `generator/component-cards.ts`.
-- The list has three groups: the shared components of a power plant, the workplace, and the types of Leitbild's plant simulation, which have
-  no shape. Where the library says that a component runs in an app's demo, the page links to it.
+- The list stands under headings: the workplace, the types of Leitbild's plant simulation, which have no shape, and for each shared
+  component the one it names itself: `[carried.synergon] group = "…"` in its `component.toml` in Leitbild, "Power plant" where it says nothing.
+  Its card says `shared`, and the tests for shared components go by that, not by the heading. Where the library says that a component runs in an app's demo, the page links to it.
 - **Cut open** and **Take apart** work on any model that has closed solids and a `[ways]` table ([the asset contract](../40-method/asset-contract.md), section 5).
 - **Jobs** are files of steps, `jobs/<component>/<job>.toml`. They are held against the component's facts and against its model, played
   in the picture, and shown as a briefing.

@@ -5,13 +5,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "../server/room-library.ts";
-import { read } from "../shared/components/src/index.ts";
+import { COMMON, read } from "../shared/components/src/index.ts";
 import { comesOut, type CardPart, type ComponentCard } from "../shared/component-card.ts";
 import type { Manifest } from "../shared/manifest.ts";
 import { BODIES } from "../shared/reach.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
 import { hrefOf, readAt, type At } from "../viewer/src/component-address.ts";
-import { card, cardFiles, cardList, SHARED, taken } from "./component-cards.ts";
+import { card, cardFiles, cardList, taken } from "./component-cards.ts";
 
 const tmp = mkdtempSync(join(tmpdir(), "synergon-cards-")); let cards: ComponentCard[], library: Awaited<ReturnType<typeof loadRoomLibrary>>;
 beforeAll(async () => { library = await loadRoomLibrary(join(tmp, "build")); cards = library.cards; }, 120_000);
@@ -31,8 +31,15 @@ test("no card shows a value that cannot be used, and every value says how it is 
   expect(every().filter(([, f]) => f.value !== undefined && !f.known).map(([at, f]) => `${at} ${f.name}`)).toEqual([]);
 });
 
+test("the shared components are marked as such, and each says the heading it stands under", () => {
+  const dir = join(tmp, "headings"); for (const [id, text] of [["kettle", `[carried.synergon]\ngroup = "Kitchen"\n`], ["valve", `[carried.leitbild]\ngroup = "Another app's"\n`]] as const) { mkdirSync(join(dir, id), { recursive: true }); writeFileSync(join(dir, id, "component.toml"), text); }
+  const lib = read([dir]), common = read([COMMON]), said = (id: string, from?: string) => { const c = card(lib, id, from); return [c.from, c.shared]; };
+  expect([said("kettle"), said("valve"), said("kettle", "Workplace")]).toEqual([["Kitchen", true], ["Power plant", true], ["Workplace", undefined]]);
+  expect(cards.filter((c) => c.shared).length).toBeGreaterThan(0); expect(cards.filter((c) => !c.shared !== !common.comps.has(c.id)).map((c) => c.id)).toEqual([]);
+});
+
 test("a shared component's values all have a written label", () => {
-  const shared = new Set(cards.filter((c) => c.from === "Power plant").map((c) => c.id));
+  const shared = new Set(cards.filter((c) => c.shared).map((c) => c.id));
   const bare = cards.filter((c) => shared.has(c.id)).flatMap((c) => c.facts.filter((f) => f.coded && f.file && !f.file.startsWith("assets/") && !f.file.includes("/lifted/")).map((f) => `${c.id} ${f.name}`));
   expect(bare).toEqual([]);
 });
@@ -57,7 +64,7 @@ test("a card's model is in the catalogue, and its parts are nodes of it", () => 
     for (const p of c.parts) { if (p.node) expect(nodes).toContain(p.node); if (p.parent) expect(c.parts.map((q) => q.id)).toContain(p.parent); }
     if (c.root) expect(nodes).toContain(c.root);
     // a component of the library that is drawn at all is drawn whole: a named part without a shape is a gap in the model
-    if (c.from === "Power plant") expect(c.parts.filter((p) => !p.node).map((p) => `${c.id}/${p.id}`)).toEqual([]);
+    if (c.shared) expect(c.parts.filter((p) => !p.node).map((p) => `${c.id}/${p.id}`)).toEqual([]);
   }
 });
 
@@ -126,14 +133,14 @@ test("a size the model is drawn with and the component states is one number", ()
   expect(checked).toBeGreaterThan(3); expect(off).toEqual([]);
 });
 // the shared components that have a model of their own
-const machines = () => cards.filter((c) => c.release && !c.root && c.from === SHARED);
+const machines = () => cards.filter((c) => c.release && !c.root && c.shared);
 test("every connection of a shared component that has a model has its place in it", () => {
   expect(machines().length).toBeGreaterThan(0);
   expect(machines().flatMap((c) => c.ports.filter((p) => !p.node).map((p) => `${c.id}: ${p.id} has no D_${p.id.replaceAll("-", "_")}`))).toEqual([]);
 });
 test("what can be taken out of a shared component has a mass: a hoist has to carry it", () => {
   const said = (p: CardPart, name: string) => p.facts.find((f) => f.name === name)?.value;
-  const loose = cards.filter((c) => c.from === SHARED).flatMap((c) => c.parts.filter((p) => said(p, "removable") === true || (p.type && comesOut(c, p))).map((p) => ({ at: c.id + "/" + p.id, mass: said(p, "mass") })));
+  const loose = cards.filter((c) => c.shared).flatMap((c) => c.parts.filter((p) => said(p, "removable") === true || (p.type && comesOut(c, p))).map((p) => ({ at: c.id + "/" + p.id, mass: said(p, "mass") })));
   expect(loose.length).toBeGreaterThan(20); expect(loose.filter((x) => typeof x.mass !== "number")).toEqual([]);
 });
 

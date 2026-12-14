@@ -21,8 +21,8 @@ export interface Fact {
 export interface CardPart { id: string; parent?: string; node?: string; label: string; about?: string; type?: string; facts: Fact[] }
 export interface CardPort { id: string; label: string; kind: string; dir: string; count?: number; node?: string; facts: string[] }
 export interface ComponentCard {
-  /** `about`: what it does, in a sentence or two. */
-  id: string; label: string; about?: string; from: string;
+  /** `about`: what it does, in a sentence or two. `from`: its heading in the list. `shared`: Leitbild uses it too, and holds the master. */
+  id: string; label: string; about?: string; from: string; shared?: true;
   /** The edition whose model shows it (the catalogue's release id), and the model's outer size in metres. `root`: it has no model
    *  of its own and is this node of another's; only that node and what is under it are drawn. */
   release?: string; root?: string; size?: [number, number, number];

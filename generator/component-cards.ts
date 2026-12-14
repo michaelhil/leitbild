@@ -27,8 +27,7 @@ const together = (facts: Fact[]): Fact[] => {
   const all: Fact = { name: "mass-together", label: "Mass of all together", value: Number((mass.value * count.value).toPrecision(12)), ...(mass.unit ? { unit: mass.unit } : {}), known: "computed", evidence: `${count.value} times the mass of one.` };
   return facts.flatMap((f) => f === mass ? [{ ...f, label: "Mass of one" }] : f === count ? [f, all] : [f]);
 };
-/** The heading the shared components stand under in the list. */
-export const SHARED = "Power plant", SIMULATED = "Plant simulation";
+const SIMULATED = "Plant simulation";
 const nodeOf = (prefix: string, name: string) => prefix + name.replaceAll("-", "_");
 
 export function facts(lib: Library, c: Comp, skip: (name: string) => boolean = () => false): Fact[] {
@@ -58,7 +57,8 @@ function libraryParts(lib: Library, c: Comp, path: string[] = [], out: CardPart[
   return out;
 }
 
-export function card(lib: Library, id: string, from: string, edition?: BuiltEdition): ComponentCard {
+/** `from`: the heading it stands under in the list. Without one it is a shared component, which says its own: [carried.synergon] group = "...". */
+export function card(lib: Library, id: string, from?: string, edition?: BuiltEdition): ComponentCard {
   const c = lib.comps.get(id)!, m = edition?.manifest, joints = new Set(m?.joints.map((j) => j.id));
   const parts = libraryParts(lib, c), b = body(lib, c);
   // a value of the model belongs to the parts that were built from it; the rest are the whole's
@@ -86,11 +86,12 @@ export function card(lib: Library, id: string, from: string, edition?: BuiltEdit
   });
   // where it runs, as an app's own section of the library says it: [carried.<app>] demo = "<key>", label = "..."
   const runs = b.carried.flatMap(({ owner, data }) => { const app = apps.apps.find((a) => a.id === owner), d = data as { demo?: unknown; label?: unknown }; return app && typeof d.demo === "string" ? [{ label: String(d.label ?? app.label), href: `${app.origin}/workspaces?demos=${encodeURIComponent(d.demo)}` }] : []; });
+  const group = b.carried.find((x) => x.owner === "synergon" && x.data.group)?.data.group;
   const box = m?.totals.bbox, own = told(all.filter((f) => !used.has(f.name)));
   // two parts of one short name keep their whole ones
   for (const p of parts) { const short = named(p.label); if (!p.about && short.about && parts.filter((q) => named(q.label).label === short.label).length === 1) Object.assign(p, short); }
   return {
-    id, label: c.label ?? worded(id), ...own, from, ...(edition ? { release: edition.release } : {}),
+    id, label: c.label ?? worded(id), ...own, ...(from === undefined ? { from: String(group ?? "Power plant"), shared: true as const } : { from }), ...(edition ? { release: edition.release } : {}),
     ...(box ? { size: [0, 1, 2].map((i) => Math.round((box.max[i]! - box.min[i]!) * 1000) / 1000) as [number, number, number] } : {}),
     parts, ports, ...(m?.ways ? { ways: m.ways } : {}), ...(m?.work ? { work: m.work } : {}), ...(runs.length ? { runs } : {}),
   };
@@ -116,11 +117,11 @@ function simulated(lib: Library, id: string): ComponentCard | undefined {
 /** Every component the library can show: each asset's last edition, the shared components that no asset shows, then the types of the plant simulation. */
 export function componentCards(editions: readonly BuiltEdition[]): ComponentCard[] {
   const common = read([COMMON]), last = new Map(editions.map((e) => [e.asset, e])), cards: ComponentCard[] = [];
-  for (const e of last.values()) cards.push(card(read([join(ROOT, "assets"), e.lifted, COMMON]), e.asset, common.comps.has(e.asset) ? SHARED : "Workplace", e));
+  for (const e of last.values()) cards.push(card(read([join(ROOT, "assets"), e.lifted, COMMON]), e.asset, common.comps.has(e.asset) ? undefined : "Workplace", e));
   for (const [id, c] of common.comps) {
     // a type that only says what others must state has nothing to show
     if (last.has(id) || (![...Object.values(c.props)].some((p) => p.stmts.length) && !Object.keys(assembly(common, c).parts).length)) continue;
-    cards.push(card(common, id, SHARED));
+    cards.push(card(common, id));
   }
   const plant = read([join(ROOT, "shared", "plant-types")]);
   for (const id of plant.comps.keys()) { const x = simulated(plant, id); if (!x || !x.facts.length) continue; if (cards.some((y) => y.id === id)) throw new Error(`two components are called ${id}`); cards.push(x); }
