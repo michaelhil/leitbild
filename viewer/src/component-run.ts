@@ -32,7 +32,7 @@ export const told = (r: Pick<Reading, "unit" | "digits" | "end">, v: Read[string
 export const scaleTop = (r: Pick<Reading, "from" | "to" | "end">, highest: number) => { const part = (r.to - r.from) / 4; return Math.min(r.end ?? Infinity, Math.max(r.to, r.from + Math.ceil((highest - r.from) / part - 1e-6) * part)); };
 
 interface Sample { t: number; is: Read }
-interface Plot { reading: Reading; marks: { at: number; label: string; line: SVGLineElement }[]; value: HTMLElement; line: SVGPathElement; band: SVGPathElement; when: SVGPathElement; cross: SVGLineElement }
+interface Plot { reading: Reading; marks: { at: number; label: string; low: boolean; last: boolean; line: SVGLineElement }[]; value: HTMLElement; line: SVGPathElement; band: SVGPathElement; when: SVGPathElement; cross: SVGLineElement }
 
 /** `shown`: what the address says: where it `start`s and what is `set.<setting>` otherwise than usual then. Such a run waits at 0:00, so that
  *  nobody misses what follows. */
@@ -69,7 +69,8 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
 
   // ---- what a person reads
   const plots: Plot[] = sim.readings.map((reading) => {
-    const marks = (reading.marks ?? []).map((m) => ({ at: values[m.need] as number, label: m.label })).sort((a, b) => a.at - b.at).map((m, i, all) => ({ ...m, line: svg("line", { class: "cp-limit" + (i === all.length - 1 ? " cp-last" : ""), x1: 0, x2: WIDE }) }));
+    // the gravest is the highest, or, of those that are passed downwards, the lowest
+    const marks = (reading.marks ?? []).map((m) => ({ at: values[m.need] as number, label: m.label, low: !!m.low })).sort((a, b) => a.at - b.at).map((m, _, all) => { const side = all.filter((x) => x.low === m.low), last = m === (m.low ? side[0] : side.at(-1)); return { ...m, last, line: svg("line", { class: "cp-limit" + (last ? " cp-last" : ""), x1: 0, x2: WIDE }) }; });
     return { reading, marks, value: h("span", "cp-now"), line: svg("path", { class: "cp-line" }), band: svg("path", { class: "cp-band" }), when: svg("path", { class: "cp-when" }), cross: svg("line", { class: "cp-cross", y1: 0, y2: HIGH }) };
   });
   const rows = h("div", "cp-read", ...plots.map((p) => {
@@ -97,9 +98,9 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
       const of = (k: 0 | 1) => shown.map((s, i) => `${Math.max(0, x(s.t)).toFixed(1)} ${y(all[i]![k])}`), hi = of(1), wide = Array.isArray(at.is[r.id]);
       p.line.setAttribute("d", "M" + hi.join("L") + (wide ? "M" + of(0).join("L") : "")); p.band.setAttribute("d", wide ? "M" + [...hi, ...of(0).reverse()].join("L") + "Z" : ""); p.when.setAttribute("d", when || "M0 0");
       for (const m of p.marks) { m.line.setAttribute("y1", y(m.at)); m.line.setAttribute("y2", y(m.at)); }
-      const over = (s: Sample) => { const i = p.marks.findLastIndex((m) => ends(s.is[r.id]!)[1] >= m.at); return i < 0 ? undefined : { label: p.marks[i]!.label, grave: i === p.marks.length - 1 ? 2 as const : 1 as const }; }, then = over(at), now = over(samples.at(-1)!);
+      const over = (s: Sample) => { const [lo, hi] = ends(s.is[r.id]!), m = p.marks.find((m) => m.low && lo <= m.at) ?? p.marks.findLast((m) => !m.low && hi >= m.at); return m && { label: m.label, low: m.low, grave: m.last ? 2 as const : 1 as const }; }, then = over(at), now = over(samples.at(-1)!);
       const where = place(r); if (now && where) past[where] = Math.max(now.grave, past[where] ?? 0) as 1 | 2;
-      p.value.replaceChildren(h("span", null, told(r, at.is[r.id]!)), ...(then ? [h("small", then.grave > 1 ? "cp-stop" : "cp-alarm", then.grave > 1 && then.label === "stop" ? "past stop limit" : `past the ${then.label}`)] : []));
+      p.value.replaceChildren(h("span", null, told(r, at.is[r.id]!)), ...(then ? [h("small", then.grave > 1 ? "cp-stop" : "cp-alarm", then.grave > 1 && then.label === "stop" ? "past stop limit" : `${then.low ? "below" : "past"} the ${then.label}`)] : []));
       p.cross.style.display = look === undefined ? "none" : ""; p.cross.setAttribute("x1", x(at.t).toFixed(1)); p.cross.setAttribute("x2", x(at.t).toFixed(1));
     }
     from0.textContent = clock(from); to0.textContent = clock(to); at0.textContent = look === undefined ? "" : clock(at.t); at0.style.left = x(at.t) / WIDE * 100 + "%";

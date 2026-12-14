@@ -174,6 +174,8 @@ turns: { by: "speed", parts: ["motor-shaft"] },      // a reading in rpm
   where the part stands. It is shown 60 times slower than it turns.
 - **`speeds`** names how many times faster than life it can run, the first at the start: `speeds: [60, 600, 3600]` for a battery that lasts
   for hours. Without it 1, 10 and 60. At each speed the curves show one minute of the reader's own time, so at 3,600 times two and a half days.
+- A limit in **`marks`** is passed upwards, as a hottest temperature is. `low: true` makes it one that is passed downwards: a lowest voltage, level
+  or pressure. Of several the last passed is the gravest.
 - What moves is left whole when the model is cut open, as a drawing leaves a shaft.
 - Leave the joint of something that travels unlocked: the picture then keeps room for its travel, and the first tab offers it under
   Adjustments. Lock a joint that only gives a turning part its axis.
@@ -198,6 +200,25 @@ values are facts of the shared pump; the test loop and the table of water are it
 
 Before it starts it also checks that the values fit together: a pump that would not run at its own rated speed and flow, or that would
 stand above an alarm in normal running, is refused with the reason.
+
+## The simulation of the vital battery
+
+A blackout of hours, at 3,600, 600 or 60 times the speed of life. One cell stands for all sixty. Its acid is followed in three places: in the
+pores of the plates, beside the plates, and over and under them. The plates take acid from their pores; how fast more arrives decides how long
+the battery lasts. A person sets one thing, the loads: all, only the needed ones, or none. Three numbers were fitted, to the maker's curve for 1
+to 8 hours and to nothing else (`simulations/blackout/component.toml`).
+
+| Held against | Result |
+|---|---|
+| The maker's curve, 1 to 8 hours, to which it was fitted | within 6 %, 2.5 % on average |
+| Measured runs of 12, 26, 37 and 48 hours at constant current | within 3 % |
+| The longest measured run, 68 hours | 9 % too long |
+| Four measured blackouts with changing loads, 22 to 48 hours | 3 to 6 % too long |
+| The voltage all through the 48-hour run | within 0.017 V a cell, until the last bend |
+| The acid's density after six runs | within 0.017 kg/l, always too low |
+
+The measurements are a laboratory's, on the same type of cell (NUREG/CR-7188). At the lowest voltage the loads go off, as they did there: nothing
+was measured below it.
 
 **Limits.** 21 of its 44 values are estimates; the panel lists them all. The worst is how much water stands below the first seal, and so
 how fast the seals heat up. Twelve amounts between the least and the most are followed side by side, and the curve is the band they
