@@ -62,7 +62,7 @@ platform-size = { value = [2000, 570, 260], unit = "mm", label = "Loading platfo
 monitor-size = { value = [305, 195, 296], unit = "mm", label = "Monitor: width, depth, height", class = "document", evidence = "[15] p. 2." }
 backpack-size = { value = [460, 200, 560], unit = "mm", label = "Emergency backpack: width, depth, height", class = "document", evidence = "[19] p. 4." }
 chair-size = { value = [520, 200, 953], unit = "mm", label = "Carrying chair, folded: width, depth, height", class = "document", evidence = "[22] p. 4; unfolded it is 710 mm deep." }
-scoop-size = { value = [1200, 425, 80], unit = "mm", label = "Scoop stretcher, folded: length, width, height", class = "document", evidence = "[23] p. 8; in use 1,635 to 2,000 mm long." }
+scoop-size = { value = [1635, 425, 70], unit = "mm", label = "Scoop stretcher, at its shortest: length, width, height", class = "document", evidence = "[23] p. 8; it pulls out to 2,000 mm, and folds to 1,200 x 425 x 80." }
 oxygen-cylinders = { value = "2 count", label = "Main oxygen cylinders", class = "decided", evidence = "So that one feeds the outlets while the other is changed. How many Norwegian ambulances carry was not found." }
 oxygen-cylinder-size = { value = [144, 940], unit = "mm", label = "Main oxygen cylinder: diameter, height", class = "document", evidence = "[18] A web page without page numbers." }
 oxygen-cylinder-volume = { value = [10, 3], unit = "l", label = "Inside a main and a portable cylinder", class = "decided", evidence = "10 l is sold in Norway [27] section 6.5; Norwegian lists have 3 l for the portable one [20] p. 4." }
