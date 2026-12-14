@@ -24,7 +24,7 @@ export function softRect(a0: number, b0: number, a1: number, b1: number, r: numb
   });
 }
 const middle = (o: Vec2[]): Vec2 => [(Math.min(...o.map((p) => p[0])) + Math.max(...o.map((p) => p[0]))) / 2, (Math.min(...o.map((p) => p[1])) + Math.max(...o.map((p) => p[1]))) / 2];
-/** The outline drawn in by `by` along the lines that halve its corners. */
+/** The outline drawn in by `by` along the lines that halve its corners: as the kit's offsetOutline, which cuts very sharp corners short. */
 export function drawnIn(o: Vec2[], by: number): Vec2[] {
   const n = o.length, area = o.reduce((s, p, i) => s + p[0] * o[(i + 1) % n]![1] - o[(i + 1) % n]![0] * p[1], 0), turn = Math.sign(area) || 1;
   return o.map((p, i) => {

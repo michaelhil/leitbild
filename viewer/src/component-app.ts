@@ -288,7 +288,7 @@ export async function startComponentApp() {
     const other = p?.type && list.find((x) => x.id === p.type); if (other) fine("The same component on its own: ", link(other.label, hrefOf({ id: other.id })));
     if (!p && c.within?.length) fine("See it in place: ", ...c.within.flatMap((w, i) => [i ? ", " : "", link(w.label, hrefOf({ id: w.id, part: w.part }))]));
     const about = p ? p.about : c.about; if (about) head.push(h("p", "cp-about", about));
-    if (!p && c.runs) fine("In a whole plant: ", ...c.runs.map((r) => { const a = link(r.label + " ↗", r.href, "cp-out"); a.target = "_blank"; a.rel = "noopener"; return a; }));
+    if (!p && c.runs) fine("At work in: ", ...c.runs.map((r) => { const a = link(r.label + " ↗", r.href, "cp-out"); a.target = "_blank"; a.rel = "noopener"; return a; }));
     tell([tab === "parts" ? "" : p?.id, tab], p?.label ?? c.label, [ALL, ...(p ? [undefined, ...above(p)].map((q): [string, () => At] => [q?.label ?? c.label, () => ({ ...at, ...onto(q) })]) : [])], head, body(tab),
       { name: tab === "facts" ? undefined : has.find((t) => t[0] === tab)?.[1], tabs: h("nav", "cp-tabs", ...has.map(([id, label]) => { const a = link(label, () => id === "run" ? hrefOf({ id: c.id, tab: id }) : to({ tab: id === "facts" ? undefined : id, fact: undefined })); if (id === tab) a.setAttribute("aria-current", "page"); return a; })) });
   }
