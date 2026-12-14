@@ -18,7 +18,7 @@ and are copied here. Its **shape**, **jobs** and **run** (a small simulation) ar
 - `<id>`: what the trade calls it, with hyphens (`vacuum-circuit-breaker`). No general word (`motor`), no name that
   `shared/plant-types/` has.
 - `S`: your worktree of this repository. `L`: your worktree of Leitbild, whose checkout is `ChatGPT/Leitbild` beside this
-  repository's main folder. Each needs `bun install` once.
+  repository's main folder. Each on a branch of its own, `bun install` once; commit in small steps, never push.
 - `work/<id>/` in S: scope, notes, reviews. Git ignores it.
 
 **Always**
@@ -107,7 +107,11 @@ bun tools/solids.ts --asset <id>      # open edges, parts inside each other
 bun tools/ways.ts --asset <id>        # what is in the way of what
 bun run check --asset <id>            # this one alone, 30 s
 bun tools/component-sheet.ts <id>     # look: work/renders/components/<id>.png
+bun run serve                         # the page: http://127.0.0.1:4173/components/#<id>; start it again after a change
 ```
+
+Every view has an address: `#<id>/<part>`, `?cut=-y`, `?apart=all`, `?job=<job>&step=<step>`, `?tab=run`. Open no browser window: photograph an address as
+`picture()` in `tools/component-sheet.ts` does.
 
 ### 6. Shape, outside first, then inside
 
