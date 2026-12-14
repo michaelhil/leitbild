@@ -35,7 +35,7 @@ const wipe = opt("--wipe");
 if (wipe !== undefined && wipe !== "rooms") { console.error("--wipe takes the folder name rooms, nothing else"); process.exit(2); }
 const BUDGET = { triangles: 150000, bytes: 4_000_000, primitives: 80, fps: 55 };   // the toolkit's defaults; a spec's [budget] replaces them for its asset
 const t0 = performance.now();
-let failures = 0, warnings = 0, lastReport = performance.now(), lock: Awaited<ReturnType<typeof holdLock>> | null = null;
+let failures = 0, warnings = 0, lastReport = performance.now(), lock: Awaited<ReturnType<typeof holdLock>> | null = null, editionsDir = "";
 const results: CheckReceipt["checks"] = [];
 const report = (ok: boolean | "warn", name: string, summary: string, details: string[] = []) => {
   if (ok === false) failures++; if (ok === "warn") warnings++;
@@ -70,6 +70,7 @@ if (!nested) {
 /** Ends the run: the sleeps, the receipt, the last line. */
 function finish(result?: "aborted"): never {
   const seconds = (performance.now() - t0) / 1000;
+  if (editionsDir) rmSync(editionsDir, { recursive: true, force: true });
   if (receipt) {
     const r = receipt, end = Date.now(); receipt = null;
     r.sleeps = sleepsSince(Date.parse(r.started)); r.timingsVoid = r.sleeps.length > 0; r.power.end = powerSource();
@@ -88,6 +89,18 @@ process.on("uncaughtException", (e) => { endTools(); console.error(e); report(fa
 process.on("unhandledRejection", (e: any) => { endTools(); console.error(e); report(false, "check", String(e?.message ?? e)); finish("aborted"); });
 
 const glob = (pattern: string) => new RegExp("^" + pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
+
+// ---- 0b. every edition of the room library, built once from source into a fresh folder of this run. loadRoomLibrary copies from there
+// (server/room-library.ts), in the tests, the browser checks and dist alike, instead of building all of them some fifty times. What
+// must be built afresh does not read it: the asset's own build, its second build (determinism) and generator/lift.test.ts.
+if (!nested) {
+  const { editions, buildEdition } = await import("../server/room-library.ts");
+  editionsDir = mkdtempSync(join(tmpdir(), "synergon-editions-"));
+  try { for (const e of editions) await buildEdition(e, join(editionsDir, e.asset + "@" + e.version), ""); }
+  catch (e: any) { report(false, "editions", String(e.message).split("\n")[0]!, String(e.message).split("\n").slice(1)); finish("aborted"); }
+  process.env.SYNERGON_EDITIONS = editionsDir;
+  report(true, "editions", `${editions.length} built from source, for this run`);
+}
 
 // ---- 1. type check ---------------------------------------------------------------------------------
 if (!nested) {

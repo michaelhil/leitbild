@@ -1,6 +1,6 @@
 // The local installation publishes exact asset releases. The same bytes supply the viewer, the
 // numeric command solver and the digest. A changed dependency produces a different release pin.
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { build } from "../generator/build.ts";
 import { componentCards, type BuiltEdition } from "../generator/component-cards.ts";
@@ -80,7 +80,16 @@ export function peopleFiles(asset: string, roles: Roles) {
   return files;
 }
 
-/** Builds the current editions from source. Earlier builds stay in <data>/library-archive until the stored scenes have
+/** Builds an edition from source into `dir`; or, inside a run of the check, copies it from the folder that run has built all of them
+ *  into (tools/check.ts names it in SYNERGON_EDITIONS for its own tools, and removes it at its end). */
+export async function buildEdition(edition: { asset: string; version: string }, dir: string, shared = process.env.SYNERGON_EDITIONS) {
+  const name = edition.asset + "@" + edition.version, ready = shared && join(shared, name);
+  if (ready && existsSync(ready)) { cpSync(ready, dir, { recursive: true }); return; }
+  const built = await build({ asset: edition.asset, ...editionSources(edition), outDir: dir, quiet: true });
+  if (!built.ok) throw new Error(name + ": " + built.messages.join("\n"));
+}
+
+/** Builds the current editions from source (buildEdition). Earlier builds stay in <data>/library-archive until the stored scenes have
  *  followed to the current ones (server/housekeeping.ts); one that a scene or a saved assessment still needs is kept and
  *  marked retained. */
 export async function loadRoomLibrary(buildDir: string) {
@@ -105,13 +114,12 @@ export async function loadRoomLibrary(buildDir: string) {
     keep(name + "#" + digest, digest, payload);
   }
   for (const edition of editions) {
-    const { asset, version } = edition, name = asset + "@" + version;
-    const built = await build({ asset, ...editionSources(edition), outDir: join(buildDir, name), quiet: true });
-    if (!built.ok) throw new Error(name + ": " + built.messages.join("\n"));
-    const payload = new Map([["model.glb", readFileSync(built.glbPath)], ["manifest.json", readFileSync(built.manifestPath)], ...peopleFiles(asset, roles)]);
+    const { asset, version } = edition, name = asset + "@" + version, dir = join(buildDir, name);
+    await buildEdition(edition, dir);
+    const payload = new Map([["model.glb", readFileSync(join(dir, asset + ".glb"))], ["manifest.json", readFileSync(join(dir, asset + ".manifest.json"))], ...peopleFiles(asset, roles)]);
     const { digest } = releaseInventory(payload), id = name + "#" + digest;
-    frozen.push(editionRelease({ asset, version, lifted: join(buildDir, name, "lifted"), build: digest }));
-    made.push({ asset, release: id, lifted: join(buildDir, name, "lifted"), manifest: JSON.parse(payload.get("manifest.json")!.toString()) });
+    frozen.push(editionRelease({ asset, version, lifted: join(dir, "lifted"), build: digest }));
+    made.push({ asset, release: id, lifted: join(dir, "lifted"), manifest: JSON.parse(payload.get("manifest.json")!.toString()) });
     library.install(id, payload);
     current.add(id);
     keep(id, digest, payload);
