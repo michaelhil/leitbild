@@ -6,7 +6,7 @@ import type { Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { carved, pierced } from "../../../generator/skin.ts";
 import { bends, copies, cylinder, pipe, turned } from "../../../generator/lattice.ts";
-import { BACK, FAR, FRONT, NEAR, along, alongX, alongY, atCells, block, cells, extrude, merge, pitch, place, post, rotate, sheet, sixSided, spot, square, strip, stub, type C, type Cell } from "./place.ts";
+import { BACK, FAR, FRONT, NEAR, along, alongX, alongY, atCells, block, cells, extrude, merge, pitch, place, post, rotate, sheet, sixSided, spot, square, strip, stub, way, type C, type Cell } from "./place.ts";
 
 const range = (n: number) => [...Array(n).keys()], both = [-1, 1];
 const of = (c: C) => ({ n: (k: string) => c.p(`cell.${k}`), a: (k: string) => c.arr(`cell.${k}`) as number[], l: (k: string) => c.arr(`cell.${k}`) as number[][] });
@@ -44,6 +44,18 @@ function lines(c: C): Mesh {
     block(c, s > 0 ? [L / 2 - set, L / 2 + out] : [-L / 2 - out, set - L / 2], [-W / 2 + r, W / 2 - r], [z - w / 2, z + w / 2])])));
 }
 
+/** The lead grid of a minus plate, a little proud of its paste, on the outer face of the last plate at `s` of the row of plates. */
+function grid(c: C, s: number): Mesh {
+  const { a, n } = of(c), [w, h] = a("plate") as [number, number], [across, up, bar, frame, proud] = a("grid") as [number, number, number, number, number], x = s * (plates(c)[1].at(-1)! + a("plate_thick")[1]! / 2), z0 = n("plate_foot");
+  const line = (y: number, z: number, dy: number, dz: number) => place(rotate(strip(dz, dy, proud), [0, 1, 0], (s * Math.PI) / 2), [x, y, z]), evenly = (count: number, size: number, of: number) => range(count + 2).map((i) => ({ at: i === 0 ? size / 2 : i > count ? of - size / 2 : (i * of) / (count + 1), wide: i % (count + 1) ? bar : size }));
+  return merge([...evenly(across, frame, w).map((q) => line(q.at - w / 2, z0 + h / 2, q.wide, h)), ...evenly(up, frame, h).map((q) => line(0, z0 + q.at, w, q.wide))]);
+}
+/** Plus and minus on the cover, raised, beside each post. */
+function signs(c: C): Mesh {
+  const { a } = of(c), [long, wide, high, off] = a("signs") as [number, number, number, number], z = a("lid")[1]!, bar = (x: number, y: number, turned: boolean) => place(turned ? strip(wide, long, high) : strip(long, wide, high), [x, y, z]);
+  return merge(posts(c).flatMap(([x, y], i) => { const at = Math.sign(y) * (Math.abs(y) + off); return [bar(x, at, false), ...(i < 2 ? [bar(x, at, true)] : [])]; }));
+}
+
 /** One of the fifty-nine: what is seen of it, with as few points as that takes. Its separators, tabs and the acid between its plates are left out. `near`: next to the open one. */
 function closed(c: C, near: boolean): Record<string, Mesh> {
   const { a, n, l } = of(c), [L, W, H] = a("size") as [number, number, number], [z0, z1, b] = a("lid") as [number, number, number], [w, floor] = a("wall") as [number, number], [pw, ph] = a("plate") as [number, number], thick = a("plate_thick"), foot = n("plate_foot"), [x0, low, high, d] = a("cross_bars") as [number, number, number, number];
@@ -54,9 +66,9 @@ function closed(c: C, near: boolean): Record<string, Mesh> {
   return {
     clear_jar: jar(c, 2, false), lid: place(c.kit.roundedBox(L, W, z1 - z0, a("corner")[0]!, { segments: 2, bevelTop: b }), [0, 0, z0]), plate_plus: pack(plus, thick[0]!), plate_minus: pack(minus, thick[1]!),
     lead: merge([...leads(c, foot + ph).flatMap((q) => [...q.along.map(([x, y, z]) => post(x!, y!, [z![0]!, low], false)), post(q.across[0]!, q.across[1]!, q.across[2]!, false)]), ...posts(c).map(([x, y]) => post([x - d / 2, x + d / 2], [y - side / 2, y + side / 2], [high, z0], false))]),
-    post: merge(posts(c).map(([x, y]) => near ? place(drilled(c, z1 + hs), [x, y, 0]) : block(c, [x - side / 2, x + side / 2], [y - side / 2, y + side / 2], [z1 + hs, H], broken))), seal_plus: nuts(0), seal_minus: nuts(2),
+    sign: signs(c), post: merge(posts(c).map(([x, y]) => near ? place(drilled(c, z1 + hs), [x, y, 0]) : block(c, [x - side / 2, x + side / 2], [y - side / 2, y + side / 2], [z1 + hs, H], broken))), seal_plus: nuts(0), seal_minus: nuts(2),
     vent_foot: disc(l("vent_foot")[4]![0]!, top - z1, [0, 0, z1]), vent_stone: disc(stone[1]![0]!, stone[2]![1]! - stone[1]![1]!, [0, 0, stone[1]![1]!], round, false), vent_cap: c.kit.loft([cap[1]!, cap[3]!, cap[5]!].map(([r, z]) => c.kit.circleOutline(r!, round).map(([x, y]) => [x, y, z!] as Vec3))),
-    dark_plastic: merge([...plugs(c).map(([x, y]) => disc(rPlug, hPlug, [x, y, z1], few)), ...[lineLow, lineHigh].flatMap((z) => both.map((s) => lineOn(z, s)))]), acid: alongX(pierced(c.kit, acid, [room], L - 2 * w), -(L - 2 * w) / 2),
+    plug: merge(plugs(c).map(([x, y]) => disc(rPlug, hPlug, [x, y, z1], few))), dark_plastic: merge([lineLow, lineHigh].flatMap((z) => both.map((s) => lineOn(z, s)))), acid: alongX(pierced(c.kit, acid, [room], L - 2 * w), -(L - 2 * w) / 2),
   };
 }
 
@@ -69,7 +81,7 @@ function connector(c: C, s: number, fine: boolean): Record<string, Mesh> {
 }
 const hexed = (flats: number, h: number, z: number) => place(stub(sixSided(flats), h), [0, 0, z]);
 /** The joints of a row with bars: after each cell but the last. */
-const joints = (c: C) => cells(c).filter((q) => q.nth < c.p("cell.in_row") - 1), atCell = (c: C, q: Cell) => q.rack === FAR && q.row === BACK && Math.abs(q.nth + 1.5 - c.p("cell.changed")) < 1;
+const joints = (c: C) => cells(c).filter((q) => q.nth < c.p("cell.in_row") - 1), atCell = (c: C, q: Cell) => q.rack === FAR && q.row === BACK && [0, 1].includes(c.p("cell.changed") - 1 - q.nth);
 /** Meshes made for a joint (x along the row, its middle on the gap) at each of these. */
 const atJoints = (c: C, m: Mesh, list: readonly Cell[]) => merge(list.map((q) => place(rotate(m, [0, 0, 1], Math.PI / 2), [q.at[0], q.at[1] + pitch(c) / 2, q.at[2]])));
 function connectors(c: C, mine: boolean) {
@@ -84,15 +96,15 @@ function cover(c: C, rack: number, row: number) {
   return c.kit.part("clear_cover", place(alongY(extrude(o, long), long / 2), spot(c, rack, c.arr("rack.rows")[row], 0, c.arr("rack.shelf")[row])));
 }
 
-/** A pair of cables from the posts at the end of one row to those of another; `end` is -1 or 1 along the row, `way` the corners between. */
-function cablePair(c: C, end: number, from: [number, number], to: [number, number], way: (pair: number, a: Vec3, b: Vec3) => Vec3[]): Record<string, Mesh[]> {
+/** A pair of cables from the posts at the end of one row to those of another; `end` is -1 or 1 along the row, `corners` the ones between. */
+function cablePair(c: C, end: number, from: [number, number], to: [number, number], corners: (pair: number, a: Vec3, b: Vec3) => Vec3[]): Record<string, Mesh[]> {
   const { a, n } = of(c), [r, rs, ls, bend] = a("cable") as [number, number, number, number], [h, t, past] = a("lug_plate") as [number, number, number], [y, side] = a("posts") as [number, number], z = a("bar")[3]!, out = a("cable_out"), [flats, head, , wt] = a("bar_bolt") as [number, number, number, number], seg = a("facets")[2]!;
   const last = along(c, c.p("cell.in_row") - 1) + a("cross_bars")[0]!, off = y + side / 2 + t / 2, got: Record<string, Mesh[]> = { cable: [], dark_plastic: [], plated: [], zinc: [] };
   // the post of a row that cable `pair` starts from: the two posts that look at each other make the inner cable
   const place2 = ([rack, row]: [number, number], s: number) => ({ s, rack, at: spot(c, rack, c.arr("rack.rows")[row] + s * off, end * last, c.arr("rack.shelf")[row] + z) });
   for (const pair of [0, 1]) {
     const sides = from[0] === to[0] ? (pair ? [-1, 1] : [1, -1]) : pair ? [1, 1] : [-1, -1], A = place2(from, sides[0]!), B = place2(to, sides[1]!), far = (p: Vec3): Vec3 => [p[0], c.p("rack.middle") + end * out[pair]!, p[2]], start = (p: Vec3): Vec3 => [p[0], p[1] + end * past, p[2]];
-    got.cable!.push(pipe(bends([start(A.at), far(A.at), ...way(pair, far(A.at), far(B.at)), far(B.at), start(B.at)], bend, 5), r, 0, seg));
+    got.cable!.push(pipe(bends([start(A.at), far(A.at), ...corners(pair, far(A.at), far(B.at)), far(B.at), start(B.at)], bend, 5), r, 0, seg));
     for (const q of [A, B]) {
       const dir = (q.rack === FAR ? -1 : 1) * q.s, flat = (m: Mesh) => rotate(m, [0, 1, 0], (dir * Math.PI) / 2), x0 = q.at[0], y0 = q.at[1];
       got.plated!.push(block(c, [x0 - t / 2, x0 + t / 2], [Math.min(y0 - end * side / 2, y0 + end * past), Math.max(y0 - end * side / 2, y0 + end * past)], [q.at[2] - h / 2, q.at[2] + h / 2]));
@@ -112,7 +124,7 @@ export const components: GroupModule["components"] = {
   C_cover: (c) => {
     const { a } = of(c), [L, W] = a("size") as [number, number], [z0, z1, b] = a("lid") as [number, number, number], [neck] = a("vent_neck") as [number], [, side] = a("posts") as [number, number], [, , rp, hp] = a("plugs") as [number, number, number, number], [round, , , few] = a("facets") as [number, number, number, number];
     const holes = [c.kit.circleOutline(neck, 2 * round), ...posts(c).map(([x, y]) => square(x, y, side))];
-    return [c.kit.part("lid", place(pierced(c.kit, c.kit.roundedRectOutline(L, W, a("corner")[0]!, 5), holes, z1 - z0, b, 30), [0, 0, z0])), c.kit.part("dark_plastic", copies(cylinder(rp, hp, { segments: 2 * few, bevel: hp / 8 }), plugs(c).map(([x, y]) => [x, y, z1] as Vec3)))];
+    return [c.kit.part("lid", place(pierced(c.kit, c.kit.roundedRectOutline(L, W, a("corner")[0]!, 5), holes, z1 - z0, b, 30), [0, 0, z0])), c.kit.part("plug", copies(cylinder(rp, hp, { segments: 2 * few, bevel: hp / 8 }), plugs(c).map(([x, y]) => [x, y, z1] as Vec3))), c.kit.part("sign", signs(c))];
   },
   C_flame_arrester: (c) => { const { l, a } = of(c), seg = 2 * a("facets")[0]!; return (["vent_foot", "vent_stone", "vent_cap"] as const).map((m) => c.kit.part(m, turned(l(m) as Vec2[], seg))); },
   C_posts: (c) => {
@@ -121,7 +133,7 @@ export const components: GroupModule["components"] = {
     return [c.kit.part("post", merge(at(post, 0, 0), at(post, 2, 0))), c.kit.part("lead", merge(bars.flatMap((q) => [...q.along, ...q.risers, q.across].map(([x, y, z]) => block(c, x!, y!, z!, b))))), c.kit.part("seal_plus", at(nut, 0, z1)), c.kit.part("seal_minus", at(nut, 2, z1))];
   },
   C_positive_plates: (c) => c.kit.part("plate_plus", plateSet(c, 0)),
-  C_negative_plates: (c) => c.kit.part("plate_minus", plateSet(c, 1)),
+  C_negative_plates: (c) => [c.kit.part("plate_minus", plateSet(c, 1)), c.kit.part("lead", merge(both.map((s) => grid(c, s))))],
   C_separators: (c) => {
     const { a, n } = of(c), [t, w, top] = a("separator") as [number, number, number], at = plates(c).flat().sort((p, q) => p - q), thick = a("plate_thick");
     // each stands half-way between the faces of its two plates
@@ -135,7 +147,8 @@ export const components: GroupModule["components"] = {
   },
   C_other_cells: (c) => {
     const list = cells(c).filter((q) => !q.changed), beside = (q: Cell) => q.rack === FAR && q.row === BACK && Math.abs(q.nth + 1 - c.p("cell.changed")) === 1, [far, near] = [false, true].map((b) => closed(c, b)) as [Record<string, Mesh>, Record<string, Mesh>];
-    return Object.keys(far).map((m) => c.kit.part(m, merge(atCells(far[m]!, list.filter((q) => !beside(q))), atCells(near[m]!, list.filter(beside)))));
+    const ends = [0, c.p("cell.in_row") - 1].flatMap((nth, i) => list.filter((q) => q.nth === nth).map((q) => atCells(grid(c, (i ? 1 : -1) * way(q.rack, q.row)), [q])));      // the last plate of a row is seen whole
+    return Object.keys(far).map((m) => c.kit.part(m, merge(atCells(far[m]!, list.filter((q) => !beside(q))), atCells(near[m]!, list.filter(beside)), ...(m === "lead" ? ends : []))));
   },
   C_cell_connectors: (c) => connectors(c, true),
   C_other_connectors: (c) => connectors(c, false),
@@ -147,14 +160,15 @@ export const components: GroupModule["components"] = {
   C_row_cables: (c) => {
     const floor = of(c).n("cable_floor"), up = (_: number, a: Vec3, b: Vec3): Vec3[] => [[b[0], a[1], a[2]]], under = (_: number, a: Vec3, b: Vec3): Vec3[] => [[a[0], a[1], floor], [b[0], b[1], floor]];
     const sets = [cablePair(c, 1, [FAR, FRONT], [FAR, BACK], up), cablePair(c, 1, [NEAR, FRONT], [NEAR, BACK], up), cablePair(c, -1, [FAR, BACK], [NEAR, BACK], under)];
-    return Object.keys(sets[0]!).map((m) => c.kit.part(m, merge(sets.flatMap((q) => q[m]!))));
+    const [foot, top, high, t, long] = of(c).a("ramp") as [number, number, number, number, number], y = c.p("rack.middle") - (of(c).a("cable_out")[0]! + of(c).a("cable_out")[1]!) / 2, o: Vec2[] = [[-foot / 2, 0], [t * 2 - foot / 2, 0], [t - top / 2, high - t], [top / 2 - t, high - t], [foot / 2 - t * 2, 0], [foot / 2, 0], [top / 2, high], [-top / 2, high]];
+    return [...Object.keys(sets[0]!).map((m) => c.kit.part(m, merge(sets.flatMap((q) => q[m]!)))), c.kit.part("ramp", place(alongX(extrude(o, long), -long / 2), [0, y, 0]))];
   },
   C_terminal_plates: (c) => {
-    const { a, l } = of(c), [w, h, t, out, b] = a("end_plate") as [number, number, number, number, number], [flats, head] = a("end_bolt") as [number, number], [rw, re, apart] = a("insulator") as [number, number, number], [bw, bt] = a("bracket") as [number, number], [y, side] = a("posts") as [number, number], bar = a("bar"), seg = a("facets")[1]!, [cs] = c.arr("rack.channel") as [number], [lt] = c.arr("rack.liner") as [number];
+    const { a, l } = of(c), [w, h, t, out, b] = a("end_plate") as [number, number, number, number, number], [flats, head] = a("end_bolt") as [number, number], [rw, re, apart, rim] = a("insulator") as [number, number, number, number], [bw, bt] = a("bracket") as [number, number], [y, side] = a("posts") as [number, number], bar = a("bar"), seg = a("facets")[1]!, [cs] = c.arr("rack.channel") as [number], [lt] = c.arr("rack.liner") as [number];
     const post = along(c, 0) - a("cross_bars")[0]!, z = c.arr("rack.shelf")[FRONT] + bar[3]!, zp = z + (bar[1]! - h) / 2 + b * 2, rail = along(c, 0) - a("size")[0]! / 2 - c.p("rack.end_gap") - lt - cs, zr = c.arr("rack.shelf")[FRONT] + c.arr("rack.side_up")[1] - cs / 2, mid = c.arr("rack.rows")[FRONT] as number;
     const wide = rail - bt + out, mine = [FAR, NEAR].map((rack) => {
       const at = (m: Mesh) => place(m, spot(c, rack, mid, 0, 0)), face = (m: Mesh) => rotate(m, [1, 0, 0], Math.PI / 2);      // up becomes outward (-y)
-      const insulator = turned([[0, 0], [re, 0], [re, 0.006], [rw, 0.012], [rw, wide - 0.012], [re, wide - 0.006], [re, wide], [0, wide]], seg);
+      const insulator = turned([[0, 0], [re, 0], [re, rim], [rw, 2 * rim], [rw, wide - 2 * rim], [re, wide - rim], [re, wide], [0, wide]], seg);
       return { plated: at(merge(place(face(c.kit.box(w, h, t, { bevel: b })), [0, -out, zp]), both.map((s) => block(c, s > 0 ? [y + side / 2, y + side / 2 + bar[2]!] : [-y - side / 2 - bar[2]!, -y - side / 2], [-out, post + side / 2], [z - bar[1]! / 2, z + bar[1]! / 2])))),
         insulator: at(merge(both.map((s) => place(face(insulator), [s * apart, rail - bt, zp])))),
         rack_paint: at(merge(both.map((s) => block(c, [s * apart - bw / 2, s * apart + bw / 2], [rail - bt, rail], [zr, zp + re])))),

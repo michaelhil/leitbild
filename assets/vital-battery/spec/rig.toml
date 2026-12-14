@@ -14,25 +14,28 @@ groups = ["rack", "cell"]
 stage = { min = [-1.9, -2.1, 0.0], max = [1.9, 2.1, 1.2] }
 
 [materials]
-rack_paint    = { color = "#5f7683", metallic = 0.0, roughness = 0.46 }    # racks: painted steel
+rack_paint    = { color = "#6b7d87", metallic = 0.0, roughness = 0.46 }    # racks: painted steel
 liner         = { color = "#23282c", metallic = 0.0, roughness = 0.62 }    # plastic clipped on the rails, caps of the tubes
 zinc          = { color = "#c3c8ca", metallic = 0.8, roughness = 0.36 }    # bolts, anchors, clamps' bolts
-clear_jar     = { color = "#d9e8ea", metallic = 0.0, roughness = 0.08, opacity = 0.2 }     # clear plastic of the jars
+clear_jar     = { color = "#d9e8ea", metallic = 0.0, roughness = 0.08, opacity = 0.24 }    # clear plastic of the jars
 clear_rest    = { color = "#d9e8ea", metallic = 0.0, roughness = 0.2, opacity = 0.35 }     # the two ribs the plates stand on
-clear_cover   = { color = "#e6eef0", metallic = 0.0, roughness = 0.1, opacity = 0.16 }     # covers over the posts
-lid           = { color = "#8f9799", metallic = 0.0, roughness = 0.5 }     # covers of the cells: grey plastic
+clear_cover   = { color = "#e6eef0", metallic = 0.0, roughness = 0.1, opacity = 0.22 }     # covers over the posts
+lid           = { color = "#33393d", metallic = 0.0, roughness = 0.42 }    # covers of the cells: black plastic
 dark_plastic  = { color = "#2b3034", metallic = 0.0, roughness = 0.55 }    # caps, the lines on the jars, sleeves
-acid          = { color = "#b9d6e2", metallic = 0.0, roughness = 0.06, opacity = 0.3 }     # sulphuric acid in water: clear; its tint is ours, so that its level is seen
+acid          = { color = "#a9cfe0", metallic = 0.0, roughness = 0.06, opacity = 0.36 }     # sulphuric acid in water: clear; its tint is ours, so that its level is seen
 plate_plus    = { color = "#573727", metallic = 0.0, roughness = 0.82 }    # lead dioxide: dark brown
 plate_minus   = { color = "#8a9196", metallic = 0.15, roughness = 0.7 }    # spongy lead: grey
-separator     = { color = "#e3dfd2", metallic = 0.0, roughness = 0.85 }    # porous sheets between the plates
+separator     = { color = "#b9b6a8", metallic = 0.0, roughness = 0.85 }    # porous sheets between the plates
 lead          = { color = "#7b8287", metallic = 0.55, roughness = 0.48 }   # bars and tabs inside
 post          = { color = "#b3b9bd", metallic = 0.75, roughness = 0.36 }   # posts, cleaned bright
 plated        = { color = "#c5c2b8", metallic = 0.75, roughness = 0.34 }   # copper with a coat of lead
 seal_plus     = { color = "#b5352b", metallic = 0.0, roughness = 0.42 }    # nuts round the plus posts
 seal_minus    = { color = "#2b5c9e", metallic = 0.0, roughness = 0.42 }    # nuts round the minus posts
-vent_foot     = { color = "#33393d", metallic = 0.0, roughness = 0.5 }
-vent_stone    = { color = "#d8d2c2", metallic = 0.0, roughness = 0.95 }    # porous ceramic
+sign          = { color = "#e8eaea", metallic = 0.0, roughness = 0.6 }     # plus and minus on the covers
+ramp          = { color = "#3a4044", metallic = 0.0, roughness = 0.8 }     # rubber ramp over the cables in the aisle
+vent_foot     = { color = "#1d2124", metallic = 0.0, roughness = 0.5 }
+vent_stone    = { color = "#b9b7ae", metallic = 0.0, roughness = 0.95 }    # porous ceramic: grey
+plug          = { color = "#a9b0b3", metallic = 0.0, roughness = 0.55 }    # caps of the tubes for samples of the acid
 vent_cap      = { color = "#3f8a5a", metallic = 0.0, roughness = 0.45 }
 foam          = { color = "#d3d4d0", metallic = 0.0, roughness = 0.95 }
 cable         = { color = "#1f2326", metallic = 0.0, roughness = 0.5 }

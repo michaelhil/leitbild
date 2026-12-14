@@ -44,7 +44,7 @@ export function stub(outline: Vec2[], h: number, o: { round?: boolean; lit?: boo
   const n = outline.length, m: Mesh = { positions: [], normals: [], indices: [] }, next = (i: number) => (i + 1) % n, lit = o.lit ?? true;
   const add = (p: Vec2, z: number, q: Vec3) => { m.positions.push(p[0], p[1], z); m.normals.push(...q); return m.positions.length / 3 - 1; };
   const out = (i: number): Vec2 => { const a = outline[i]!, b = outline[next(i)]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / l, (a[0] - b[0]) / l]; };
-  const low: number[] = [], high: number[] = [], lean = 0.1, r = Math.hypot(1, lean), bent = ([x, y]: Vec2, s: number): Vec3 => [x / r, y / r, (s * lean) / r], up = lit ? 0 : 1;
+  const low: number[] = [], high: number[] = [], lean = 1 / 10, r = Math.hypot(1, lean), bent = ([x, y]: Vec2, s: number): Vec3 => [x / r, y / r, (s * lean) / r], up = lit ? 0 : 1;
   outline.forEach((p, i) => {
     const q = out(i), before = out((i + n - 1) % n), l = Math.hypot(q[0] + before[0], q[1] + before[1]);
     if (o.round) { const at: Vec2 = [(q[0] + before[0]) / l, (q[1] + before[1]) / l]; low.push(add(p, 0, bent(at, -1))); high.push(add(p, h, up ? bent(at, 1) : [...at, 0])); }
@@ -67,7 +67,7 @@ export function sheet(x: readonly number[], y: readonly number[], z: readonly nu
 }
 /** A thin line lying on a face, on z = 0: eight points. */
 export function strip(x: number, y: number, h: number): Mesh {
-  const at = square(0, 0, x, y), m: Mesh = { positions: [], normals: [], indices: [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7] }, s = 0.7, d = Math.sqrt(1 - 2 * s * s);
+  const at = square(0, 0, x, y), m: Mesh = { positions: [], normals: [], indices: [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7] }, s = 7 / 10, d = Math.sqrt(1 - 2 * s * s);
   for (const [z, n] of [[0, -1], [h, 1]] as const) for (const p of at) { m.positions.push(...p, z); m.normals.push(...(n > 0 ? [0, 0, 1] : [Math.sign(p[0]) * s, Math.sign(p[1]) * s, -d])); }
   for (const i of [0, 1, 2, 3]) { const j = (i + 1) % 4; m.indices.push(i, j, 4 + j, i, 4 + j, 4 + i); }
   return m;

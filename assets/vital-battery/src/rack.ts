@@ -14,8 +14,8 @@ const of = (c: C) => ({ n: (k: string) => c.p(`rack.${k}`), a: (k: string) => c.
 const tube = (c: C, w: number, d: number, t: number, h: number, r: number) => pierced(c.kit, c.kit.roundedRectOutline(w, d, r, 1), [square(0, 0, w - 2 * t, d - 2 * t)], h, 0, 50);
 /** The section of the channel, its back at v = 0 and open toward +v, u across it; and of the plastic that is clipped over its back. */
 function sections(c: C): { steel: Vec2[]; plastic: Vec2[] } {
-  const [s, t, lip, b] = of(c).a("channel") as [number, number, number, number], [p, grip] = of(c).a("liner") as [number, number], h = s / 2;
-  const half: Vec2[] = [[h - b, 0], [h, b], [h, s], [h - lip, s], [h - lip, s - lip * 0.7], [h - lip + t, s - lip * 0.7], [h - lip + t, s - t], [h - t, s - t], [h - t, t]], sheet: Vec2[] = [[h + p - b, -p], [h + p, b - p], [h + p, grip], [h, grip], [h, b], [h - b, 0]];
+  const [s, t, lip, b, deep] = of(c).a("channel") as [number, number, number, number, number], [p, grip] = of(c).a("liner") as [number, number], h = s / 2;
+  const half: Vec2[] = [[h - b, 0], [h, b], [h, s], [h - lip, s], [h - lip, s - deep], [h - lip + t, s - deep], [h - lip + t, s - t], [h - t, s - t], [h - t, t]], sheet: Vec2[] = [[h + p - b, -p], [h + p, b - p], [h + p, grip], [h, grip], [h, b], [h - b, 0]];
   const turn = (o: Vec2[]) => [...o, ...o.slice().reverse().map(([u, v]): Vec2 => [-u, v])];
   return { steel: turn(half), plastic: turn(sheet) };
 }
@@ -71,12 +71,12 @@ function rack(c: C, open: boolean): Record<string, Mesh> {
     if (wide < W) throw new Error("the rails across the ends are narrower than the cells");
   }
   // crossed bars with their corner plates, in the plane of the uprights
-  const [pw, pt, plate, short] = a("brace") as [number, number, number, number];
+  const [pw, pt, plate, short, hold] = a("brace") as [number, number, number, number, number], face = pt / 2 + pt;
   const crossed = (x: number, bay: number, [low, high]: number[]) => {
     const y0 = feet[bay]! + w / 2, y1 = feet[bay + 1]! - w / 2;
     steel.push(flat(c, x + pt, [y0 + short, low! + pw / 2], [y1 - short, high! - pw / 2], pw, pt), flat(c, x - pt, [y0 + short, high! - pw / 2], [y1 - short, low! + pw / 2], pw, pt));
-    for (const [y, e] of [[y0, 1], [y1, -1]] as const) for (const z of [low!, high! - plate]) { steel.push(block(c, [x - pt / 2, x + pt / 2], e > 0 ? [y, y + plate] : [y - plate, y], [z, z + plate])); const top = z > low!, front = (e > 0) !== top; zinc.push(place(bolt(c, front ? 1 : -1), [x + (front ? 1.5 : -1.5) * pt, y + e * plate * 0.62, z + plate / 2])); }
-    zinc.push(place(bolt(c, 1), [x + 1.5 * pt, (y0 + y1) / 2, (low! + high!) / 2]));
+    for (const [y, e] of [[y0, 1], [y1, -1]] as const) for (const z of [low!, high! - plate]) { steel.push(block(c, [x - pt / 2, x + pt / 2], e > 0 ? [y, y + plate] : [y - plate, y], [z, z + plate])); const top = z > low!, front = (e > 0) !== top; zinc.push(place(bolt(c, front ? 1 : -1), [x + (front ? face : -face), y + e * hold, z + plate / 2])); }
+    zinc.push(place(bolt(c, 1), [x + face, (y0 + y1) / 2, (low! + high!) / 2]));
   };
   for (const bay of range(frames - 1)) { crossed(-ups[1]!, bay, a("brace_low")); crossed(-ups[2]!, bay, a("brace_low")); if (bay === 0 || bay === frames - 2) crossed(-ups[0]!, bay, a("brace_front")); }
   // where it is earthed: a plate with its bolt on the last rear upright

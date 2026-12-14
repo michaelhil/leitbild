@@ -46,11 +46,12 @@ const ACCENT = new THREE.Color(0x1d8f77), MARKS = { 1: new THREE.Color(0xe2a21c)
 const CUT_FACES = [0xdcc3a0, 0xc9a27c, 0xe6d6bd, 0xb98f6a, 0xd2b08c].map((c) => new THREE.Color(c));
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** What is faded: only its outline shows, so that many layers over each other stay clear; never over the chosen part, which marks
- *  its own pixels in the stencil (CHOSEN; the count of the cut faces uses the other bits). */
+/** What is faded: only its outline shows, and of many layers over each other the strongest alone (the maximum, not the sum), so that a model
+ *  of any density stays clear; never over the chosen part, which marks its own pixels in the stencil (CHOSEN; the count of the cut faces
+ *  uses the other bits). */
 const faded = (planes: THREE.Plane[]) => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, clipping: true, clippingPlanes: planes, stencilWrite: true, stencilFunc: THREE.EqualStencilFunc, stencilRef: 0, stencilFuncMask: CHOSEN,
-  uniforms: { ink: { value: new THREE.Color(0x46635b) } },
+  blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, uniforms: { ink: { value: new THREE.Color(0x46635b) } },
   vertexShader: `
 #include <clipping_planes_pars_vertex>
     varying vec3 vN, vV;
@@ -65,7 +66,7 @@ const faded = (planes: THREE.Plane[]) => new THREE.ShaderMaterial({
     void main() {
 #include <clipping_planes_fragment>
       float edge = 1. - abs(dot(normalize(vN), normalize(vV)));
-      gl_FragColor = vec4(ink, .025 + .3 * edge * edge * edge); }`,
+      gl_FragColor = vec4(ink, 1.) * (.03 + .4 * edge * edge * edge); }`,
 });
 
 /** Whether every edge of a mesh joins two triangles: only a closed solid has a cut face that can be filled. */
