@@ -185,6 +185,14 @@ function = { value = "Two seats, the controls, and the switches for lights and s
 material = "Plastic, foam and cloth"
 removable = false
 
+[types.cab-lining]
+is = "machine-part"
+label = "Cab lining"
+[types.cab-lining.properties]
+function = { value = "Covers the bare sheet and the cables over and beside the crew, and holds the sun visors and the reading lamps." }
+material = "Plastic and felt"
+removable = false
+
 [types.radio-terminal]
 is = "machine-part"
 label = "Radio and map terminal"
@@ -429,6 +437,7 @@ rear-door-left = { is = "./rear-door-left" }
 rear-door-right = { is = "./rear-door-right" }
 side-door = { is = "./side-door" }
 cab = { is = "./cab" }
+cab-lining = { is = "./cab-lining" }
 radio-terminal = { is = "./radio-terminal" }
 lining = { is = "./lining" }
 floor = { is = "./floor" }
