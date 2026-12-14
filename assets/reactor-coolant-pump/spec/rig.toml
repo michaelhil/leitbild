@@ -140,7 +140,7 @@ label = "Injection and leak-off pipes"
 parent = "C_reactor_coolant_pump"
 group = "pump"
 label = "Motor stand"
-pos = ["0", "0", "stack.flange_top"]
+pos = ["0", "0", "stack.flange_rim"]
 
 # ---- the motor, one lift
 [nodes.C_motor]
@@ -220,6 +220,31 @@ parent = "C_reactor_coolant_pump"
 label = "Discharge nozzle"
 pos = ["stack.discharge[0]", "0", "stack.discharge[1]"]
 rpy = ["0", "pi / 2", "0"]
+[nodes.D_power]
+parent = "C_terminal_box"
+label = "Power cables"
+pos = ["(motor.duct[3] + motor.terminal_face - motor.terminal_box[4]) / 2", "0", "motor.terminal_box[1] - motor.terminal_box[3] - motor.glands[1] - motor.glands[3]"]
+rpy = ["pi", "0", "0"]
+[nodes.D_seal_injection]
+parent = "C_seal_water_pipes"
+label = "Water injected below the first seal"
+pos = ["pipes.run[1]", "-pipes.run[3]", "pipes.run[0] - stack.flange_top"]
+rpy = ["pi / 2", "0", "0"]
+[nodes.D_seal_leak_off]
+parent = "C_seal_water_pipes"
+label = "Leak-off above the first seal"
+pos = ["-pipes.run[1]", "-pipes.run[3]", "pipes.run[0] - stack.flange_top"]
+rpy = ["pi / 2", "0", "0"]
+[nodes.D_cooling_water_in]
+parent = "C_cooling_pipes"
+label = "Cooling water in"
+pos = ["pipes.run[1]", "pipes.run[3]", "pipes.run[0] - stack.flange_top"]
+rpy = ["-pi / 2", "0", "0"]
+[nodes.D_cooling_water_out]
+parent = "C_cooling_pipes"
+label = "Cooling water out"
+pos = ["-pipes.run[1]", "pipes.run[3]", "pipes.run[0] - stack.flange_top"]
+rpy = ["-pi / 2", "0", "0"]
 
 # ---- taking it apart, in this order: the seals first, with the motor in place; then the motor; then the pump below it.
 # `with`: the part that takes it along.

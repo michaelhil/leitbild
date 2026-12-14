@@ -157,8 +157,8 @@ export const components: GroupModule["components"] = {
   },
 
   C_main_flange(c) {
-    const z0 = c.p("stack.casing_top"), h = c.p("stack.flange_top") - z0, R = c.p("flange.diameter") / 2, [b0, b1] = span(c, "barrier"), e = c.p("fits.edge"), chamfer = c.p("flange.edge"), [ri, lip] = c.arr("flange.bore") as Vec2, inside = c.p("flange.spigot_bore"), ro = c.p("casing.bore") / 2 - c.p("fits.bore") / 2, seat = span(c, "bearing")[0] - z0, foot = b0 + (c.arr("barrier.body") as number[])[0] - z0;
-    const profile = rounded([[R, 0, chamfer], [R, h, chamfer], [ri, h, e], [ri, seat], [lip, seat], [lip, b1 - z0 + e], [inside, b1 - z0 + e], [inside, foot, e], [ro, foot, e], [ro, 0]]);
+    const z0 = c.p("stack.casing_top"), h = c.p("stack.flange_top") - z0, H = c.p("stack.flange_rim") - z0, R = c.p("flange.diameter") / 2, low = c.p("flange.lower"), [well, round] = c.arr("flange.well") as Vec2, [b0, b1] = span(c, "barrier"), e = c.p("fits.edge"), chamfer = c.p("flange.edge"), [ri, lip] = c.arr("flange.bore") as Vec2, inside = c.p("flange.spigot_bore"), ro = c.p("casing.bore") / 2 - c.p("fits.bore") / 2, seat = span(c, "bearing")[0] - z0, foot = b0 + (c.arr("barrier.body") as number[])[0] - z0;
+    const profile = rounded([[low, 0, e], [low, h], [R, h, chamfer], [R, H, chamfer], [well, H, chamfer], [well, h, round], [ri, h, e], [ri, seat], [lip, seat], [lip, b1 - z0 + e], [inside, b1 - z0 + e], [inside, foot, e], [ro, foot, e], [ro, 0]]);
     return c.kit.part("forged_steel", turned(c.kit, profile, BIG, { holes: studHoles(c, c.p("flange.stud_hole") / 2) }));
   },
 
@@ -217,7 +217,7 @@ export const components: GroupModule["components"] = {
   C_seal_water_pipes: (c) => smallPipes(c, "seal water"),
 
   C_motor_stand(c) {
-    const k = c.kit, z0 = c.p("stack.flange_top"), zf = c.p("stack.stand_foot") - z0, zt = c.p("stack.motor_foot") - z0, R = c.p("stand.diameter") / 2, step = c.p("stand.ring_step"), Ro = R - step, Ri = Ro - c.p("stand.wall"), [footIn, topIn, topThick] = c.arr("stand.rings") as Vec3, e = c.p("fits.edge"), weld = c.p("stand.weld");
+    const k = c.kit, z0 = c.p("stack.flange_rim"), zf = c.p("stack.stand_foot") - z0, zt = c.p("stack.motor_foot") - z0, R = c.p("stand.diameter") / 2, step = c.p("stand.ring_step"), Ro = R - step, Ri = Ro - c.p("stand.wall"), [footIn, topIn, topThick] = c.arr("stand.rings") as Vec3, e = c.p("fits.edge"), weld = c.p("stand.weld");
     const [n, width, height, low, corner] = c.arr("stand.openings") as number[], [rw, rout, rin] = c.arr("stand.rim") as Vec3, zu = zt - topThick;
     const body = drum(k, { shell: [Ro, Ri], foot: [R, footIn], top: [R, topIn], heights: [zf, zu, zt], openings: { count: n, width, low: low - z0, high: low - z0 + height, corner }, rim: { width: rw, out: Ro + rout, into: Ri - rin }, weld, edge: e, holes: studHoles(c, c.p("flange.stud_hole") / 2), seg: BIG });
     const [gIn, gHigh, gThick] = c.arr("stand.gussets") as Vec3, fit = c.p("fits.slide"), back = Ri - fit, plate: Vec2[] = [[back - 2 * weld, zf + fit], [back, zf + 2 * weld], [back, zf + gHigh], [back - 2 * weld, zf + gHigh], [gIn, zf + 2 * weld], [gIn, zf + fit]];

@@ -15,7 +15,7 @@ discharge_bore = { value = 0.699, unit = "m", range = 0.01, class = "assumed", b
 width = { value = 2.2, unit = "m", range = 0.11, class = "document", tier = "critical", evidence = "The drawing: width over the volute." }
 cavity_width = { value = 1.88, unit = "m", range = 0.1, class = "document", tier = "layout", evidence = "The drawing: inner width of the volute, twice 0.94 m." }
 bore = { value = 1.26, unit = "m", range = 0.06, class = "document", tier = "critical", evidence = "The drawing: bore under the main flange." }
-neck = { value = [0.98, 0.27], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius and height of the thick ring at the top that holds the main studs, a little wider than the flange." }
+neck = { value = [0.98, 0.27], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius and height of the thick ring at the top that holds the main studs, a little wider than the stand on the flange." }
 shoulder_ease = { value = [0.46, 0.5], unit = "ratio", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how softly the neck runs into the bowl, above and below." }
 bowl_depth = { value = 0.74, unit = "m", range = 0.06, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: depth of the bowl's lower half, chosen for a wall of about 0.16 m." }
 bowl_to_nozzle = { value = 0.7, unit = "ratio", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the bowl starts to run into the suction nozzle, as a part of the bowl's radius." }
@@ -34,7 +34,9 @@ foot_angles = { value = [60, 180, 300], unit = "deg", range = 5, class = "docume
 haunch = { value = [1.0, 1.23], unit = "m", range = 0.06, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: distances between which the underside of a foot rises to its flat end." }
 
 [flange]
-diameter = { value = 1.9, unit = "m", range = 0.1, class = "document", tier = "critical", evidence = "The drawing: main flange." }
+diameter = { value = 1.75, unit = "m", range = 0.08, class = "document", tier = "critical", evidence = "The drawing: the upper flange, through which the main studs pass." }
+lower = { value = 0.7, unit = "m", range = 0.04, class = "document", tier = "layout", evidence = "The drawing: radius of the lower flange, which lies on the casing inside the circle of the studs; 0.716 there, a little less here so that the studs' holes stay whole." }
+well = { value = [0.57, 0.02], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the well the seals stand in, and the round at its bottom. The drawing has 0.46 m, narrowing to 0.38; here the small pipes rise inside it." }
 spigot_bore = { value = 0.43, unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inner radius of the skirt that reaches into the casing and clamps the thermal barrier." }
 bore = { value = [0.287, 0.262], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the bore that takes the pump bearing, and of the lip it sits on." }
 stud_hole = { value = 116, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: clearance hole for the 105 mm studs, the same in the flange and the stand's foot." }
@@ -51,7 +53,7 @@ nut = { value = [155, 110], unit = "mm", range = 10, class = "assumed", basis = 
 diameter = { value = 1.93, unit = "m", range = 0.1, class = "document", tier = "critical", evidence = "The drawing: width of the motor stand; here its foot ring and top ring." }
 ring_step = { value = 15, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the two rings stand out from the drum between them." }
 wall = { value = 40, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: plate of the drum, chosen with the rings for a stand of about 6 t." }
-rings = { value = [0.63, 0.7, 0.08], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inner radius of the foot ring, inner radius and thickness of the top ring." }
+rings = { value = [0.63, 0.7, 0.16], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: inner radius of the foot ring, inner radius and thickness of the top ring; the drawing has it about 0.24 m thick, here the openings reach higher." }
 openings = { value = [4, 0.95, 0.91, 2.8, 0.14], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: number, clear width, clear height, height of the lower edge, corner radius. Wide and high enough for the spool piece and the seals to leave sideways." }
 rim = { value = [35, 45, 30], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the welded rim round an opening, its width and how far it stands out outside and inside." }
 weld = { value = 12, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: fillet welds." }

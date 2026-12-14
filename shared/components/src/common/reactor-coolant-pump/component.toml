@@ -129,7 +129,7 @@ label = "Main flange"
 [types.main-flange.properties]
 function = { value = "The lid of the casing. It comes out together with everything that hangs below it; the bolts that hold the thermal barrier and the diffuser to it are not drawn." }
 material = "Forged low-alloy steel, clad with stainless"
-mass = { value = "6700 kg", range = 2300, class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %." }
+mass = { value = "6000 kg", range = 2000, class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing [1], where it is two flanges on one another: the lower 0.18 m thick inside the circle of the studs, the upper 1.75 m wide and 0.28 m thick. The skirt below them, 1.7 t, is our own. Within about 35 %." }
 removable = true
 off-first = ["main-studs", "motor-stand"]
 
