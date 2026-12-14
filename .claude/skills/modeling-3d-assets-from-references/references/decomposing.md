@@ -1,7 +1,7 @@
 # Decomposing an object into components, joints and frames
 
 How to get from photos to the spec: the tree, what is attached to what, what moves, and where
-the reference frames go. Record formats are in `asset-contract.md`. Examples use neutral objects
+the reference frames go. Record formats are in the asset contract (`wiki/40-method/asset-contract.md`). Examples use neutral objects
 (a desk lamp, a tool cabinet).
 
 ## Contents
@@ -186,4 +186,4 @@ real object moves that way, and it does not detect collisions or torn meshes.
 Known strains, from a paper test against other asset types (not built): several user positions
 sharing one interface; identical modules repeated; a part that moves passively; a reference that
 is a region; closed mechanical loops; enclosures whose openings matter for vision; an asset that
-is a sub-assembly of a larger one. See "Known gaps" in `asset-contract.md`.
+is a sub-assembly of a larger one. See "Not in the contract" in section 13 of the asset contract.

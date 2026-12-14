@@ -11,24 +11,25 @@ tags: [contract, format, glb, manifest, parameters]
 ## TL;DR
 
 - An asset is **source** (`params/*.toml`, `spec/rig.toml`, `src/*.ts`) and **compiled output** (`<asset>.glb` + `<asset>.manifest.json`). Only the source is edited.
-- Metres and radians; right-handed; **Z up, X forward, Y to the operator's left**; origin at the centre of the deck's top surface. The GLB's root node converts to glTF's Y-up once.
+- Metres and radians; right-handed; **Z up, X forward, Y to the user's left**; the origin is a named place of the asset, stated in its spec. The GLB's root node converts to glTF's Y-up once.
 - Names follow `^(C|J|D|S)_[a-z0-9]+(_([a-z0-9]+|[LR]))*$` and are stable identifiers.
 - One definition of joint posing: `shared/pose.ts`. Consumers either import it or reproduce `rest · motion(neutral)⁻¹ · motion(value)`.
 - Schema identifiers are `synergon-manifest/1` and `synergon-glb/1`. Items marked **provisional** may change before version 2.
-- Sections 1 to 13 are the rig's rules and stay as they are. A **character asset** (the manikin, `assets/manikin/`) follows section 14 instead: glTF's Y-up, game joint names, skins and morphs, committed compressed binaries with checksums.
+- Sections 1 to 13 hold for every asset, whether its sizes come from photographs or from published documents; what only an asset measured from photographs needs says **(photographs)**. A **character asset** (the manikin, `assets/manikin/`) follows section 14 instead: glTF's Y-up, game joint names, skins and morphs, committed compressed binaries with checksums.
 
-This page is what tools and later phases bind to. It describes the code as it is (*verified by
-reading the code and the built manifest of round 2*). Terms are in the
-[glossary](../00-overview/glossary.md).
+This is the only set of asset rules; tools and both skills that make assets bind to it. It describes the code as it is. Examples and
+counts are those of Rig B, the first asset, unless another is named. How to go about it: the skill `making-components` for a machine known from
+published documents, `modeling-3d-assets-from-references` for an object known from photographs or measurements
+([skills](../80-reference/skills-and-agents.md)). Terms are in the [glossary](../00-overview/glossary.md).
 
 ## 1. Files of an asset
 
 ```
 assets/<asset>/
   component.toml             roles; the first is the kind it is placed as (see below)
-  params/devices.toml        purchased parts (maker's data)
+  params/devices.toml        optional; purchased parts (maker's data)
   params/<group>.toml        one file per group named in the spec; all must exist
-  params/measured.toml       optional; real measurements; read last
+  params/measured.toml       optional; real measurements; read last (photographs)
   spec/rig.toml              tree, mounts, joints, datums, expected motion, left/right table
   src/<group>.ts             one module per group
   src/lib/<group>-*.ts       optional helpers of a group
@@ -85,17 +86,20 @@ fails on any error, on a node of the manifest that is no frame, and on an asset 
 compares every edition's view with its build field by field. Units the loader knows and the library's table does not
 (`in`, `ratio`, `A`) are listed in `assets/library.toml`.
 
-The asset name is fixed to `rig-b` in `check`, `render`, `serve` and `dist` (**provisional**:
-`build` accepts `--asset`, the other tools do not yet).
+`build`, `check`, `render`, `tools/serve.ts` and `tools/clearance.ts` take `--asset <id>`; without it they mean `rig-b`.
+
+**A component of the shared library** (its facts are in `shared/components/src/common/<id>`) has an asset of the same id. Their names tie them
+together, with hyphens there and underscores here: the root is `C_<id>`, the part `spool-piece` is `C_spool_piece`, the connection
+`seal-injection` is `D_seal_injection`. Two parts that would be one node are refused.
 
 ## 2. Units, axes, origin
 
 | Item | Rule |
 |---|---|
 | Units | metres, radians everywhere after loading. Parameter files may be written in `m`, `mm`, `cm`, `in`, `rad`, `deg`, or the unitless `1`, `ratio`, `count`, and a port's load and rating in `W` and `A`; the loader converts once |
-| Handedness and axes | right-handed; Z up; X forward, from the operator toward the main display; Y to the operator's left |
-| Origin | centre of the platform deck's top surface (z = 0 is the deck top; the room floor is at `D_floor`) |
-| Left and right | always the **operator's** left and right |
+| Handedness and axes | right-handed; Z up; X forward, from the user toward what they face; Y to the user's left. A machine nobody sits at says what X points along |
+| Origin | a named place of the fixed structure that a person could find with a tape. The spec's `frame` states it in a sentence, which goes into the description file. Rig B: the centre of the deck's top surface (the room floor is at `D_floor`); the coolant pump: on the shaft axis at the lower end of the suction nozzle |
+| Left and right | always the **user's** left and right |
 | Rotations | `rpy` = roll about X, pitch about Y, yaw about Z, composed as `Rz(yaw)·Ry(pitch)·Rx(roll)`; quaternions are written x, y, z, w |
 | Component meshes | authored in the component's own frame (the node origin). A moving part's node origin lies on its physical axis of motion |
 | glTF | glTF is Y-up. The root node carries the only conversion, rotation quaternion (−0.7071, 0, 0, 0.7071): `x_gltf = x, y_gltf = z, z_gltf = −y`. Every node below the root is in the model frame |
@@ -135,7 +139,7 @@ range = 0.03                 # optional; ± in the same unit; non-negative
 class = "photo"              # measured | document | photo | assumed | invented
 basis = "by_eye"             # optional; user | by_eye | cross_instance | symmetry | convention | standard_default
 tier = "critical"            # critical | layout | cosmetic
-evidence = "One photo ray on the symmetry plane …"
+evidence = "One photo ray on the symmetry plane …"   # or "[2] page 41: …"
 fact = "height"              # optional; the fact of the component (component.toml) that states the same size
 ```
 
@@ -153,6 +157,17 @@ fact = "height"              # optional; the fact of the component (component.to
 | Key prefixes | free: a group file may define keys under any table name (`touchscreen.*` in `pods.toml`) |
 | Lists | a list is converted element by element; shape lists should be proportions or coordinates in a stated frame |
 
+- **Class** says how the value is known, strongest first: `measured` (on this object, by a person), `document` (taken over from a published
+  data sheet or drawing), `photo` (calculated from photographs), `assumed` (a stated basis, no calculation from the object), `invented` (a plain guess, or a device of the
+  model such as a number of segments). A size scaled from a published drawing of another size is `assumed`, basis `cross_instance`, with source and factor in
+  the evidence.
+- **Range** claims to hold the truth nine times in ten. Values set by eye and invented ones claim nothing and have none.
+- **Tier:** `critical` feeds an assessment, a size the body touches or a stated fact; `layout` places parts; `cosmetic` only affects looks.
+- **Evidence** names the source, the assumption made and what it rests on. Sources that disagree stand in the same text.
+- **(photographs)** The evidence of a `photo` value begins with the method: two-view, one ray on a measured plane, one ray on an assumed plane, model
+  fit. A real measurement arrives as a record in `measured.toml`, with who and when. A figure somebody stated that the model does not follow
+  stays as a record of its own (`<name>_user`, basis `user`); the check lists it as read by nothing, a warning.
+
 How values, ranges and classes are chosen: [Filling gaps](filling-gaps.md).
 
 ## 5. The spec (`spec/rig.toml`)
@@ -160,6 +175,7 @@ How values, ranges and classes are chosen: [Filling gaps](filling-gaps.md).
 ```toml
 asset = "rig-b"
 title = "Rig B"
+# frame = "Metres, right-handed, Z up. The origin is …"    # expected of every asset but Rig B, whose frame is the default sentence
 groups = ["platform", "seat", "pods", "stand", "pedals"]
 # layer = "cabling"     # optional: an information layer's equipment (shown only while that layer is on; its kind is its first role)
 
@@ -204,10 +220,28 @@ C_cover = { moves = "ways.cover" }       # a parameter: straight moves [x, y, z]
 C_rotor = { moves = "ways.rotor", with = "C_cover" }   # hangs on the cover, which takes it along
 ```
 
+**Optional tables.**
+
+| Table | Holds |
+|---|---|
+| `[materials]` | this asset's own materials: `name = { color = "#rrggbb", metallic, roughness, note, emissive, texture, tile, gain, screen }`, all but the colour optional; a name of the shared palette is refused (section 7) |
+| `[stage]` | `min` and `max`, the fixed frame of the orthographic pictures, so that pictures of two builds can be laid over one another |
+| `[budget]` | `triangles`, `primitives`, `bytes`, where the limits differ from section 12; a new asset keeps the defaults |
+| `[clearance]` | `min`, the smallest gap in metres, and `watch`, pairs of parts: the check sweeps the joints' limits, alone and together (`tools/clearance.ts`). A screen, not a proof: its report says what it cannot see |
+
+**Joints.** `evidence` says whether the motion exists at all, apart from its range: `seen` (a fastener, an axle, two positions; for a published
+machine its document), `inferred` (from what carries what), `assumed` (things of this sort move so). `locked` marks a motion the asset does not vouch
+for: a script needs `force`, a viewer offers it labelled "assumed range" with a way back. A mechanism with more links than its output needs is modelled by the
+motion it makes: drive the visible links from the same joint, or lock it; no child may leave its carrier.
+
+**Reference frames** (`D_`) are children of the body they are fixed to and are placed by expressions, never by eye. The label says in words what
+the frame is; one that stands in for a standard's reference point without the standard's procedure says "estimated". Where a carrier adjusts, give a
+fixed frame and a live one, and say which is which. A connection of a machine has its z axis pointing out.
+
 **Ways out** (`[ways]`): the component page's "Take apart" plays them, and the check takes the product apart in their order
 (`tools/ways.ts`): every part, with all that is under its node and all that hangs on it, is moved along its way against everything
 else, what was laid down before it too. Any meeting fails the check. The product is also cut open, so its solids must be closed and no part
-may run into another by more than 0.5 mm (`tools/solids.ts`). `bun tools/ways.ts --asset <id>` says what meets what, after how many
+may run into another by more than 0.5 mm (`tools/solids.ts`; it does not see an overlap inside one part). `bun tools/ways.ts --asset <id>` says what meets what, after how many
 metres and where. For a component of the shared library a test also holds the order against its facts: "must be off first", and
 whether a part can be taken out at all. The check sees the product only: no person, crane or sling.
 
@@ -282,7 +316,9 @@ export const omitted = { C_x: "reason it is left out on purpose" };   // optiona
 
 The kit's operations are listed in `generator/README.md` (box, rounded box, cylinder, tube, sphere,
 extrude, revolve, loft, arc sweep, tube along a path, faceted cage, prism, screen sheets, outlines,
-transforms). Kit primitives sit on z = 0 and grow upward, centred in x and y.
+transforms). Kit primitives sit on z = 0 and grow upward, centred in x and y. Closed solids for machines are in `generator/` too and
+refuse an open edge: `skin.ts` (turned parts with holes, bolts, plates, pipes, free shapes), `lattice.ts` (housings with openings, frames, lugs), `casting.ts`
+(cast bodies with nozzles), `drum.ts` (stands), `blades.ts` (impellers). An asset never imports another asset's `src/`.
 
 **Lamps.** A component function may also return lamps with `c.kit.lamp({...})` beside its parts: a `spot` (position,
 direction, half beam angle, soft edge) or a `strip` (a lit rectangle of a length and width facing a direction), each
@@ -293,18 +329,18 @@ viewer turns them into real lights; they show the character of the light, not lu
 ## 7. Materials palette
 
 Defined in `generator/materials.ts`; colours are written in sRGB and converted to linear values in
-the GLB. **As of round 2** (values were retuned once after the first review), with the upholstery and the platform
-lightened on 2026-12-02 so the rig reads in a demo (the owner: "too dark"; the photos show both black):
+the GLB. These are the shared ones; the upholstery and the platform were lightened on 2026-12-02 so the rig reads in a demo (the
+owner: "too dark"; the photos show both black). An asset adds its own in its spec (`[materials]`), as every machine does:
 
 | Key | Colour (sRGB) | Metallic | Roughness | Use |
 |---|---|---|---|---|
 | `shell_white` | `#f1f1ee` | 0 | 0.42, clearcoat 0.25 (roughness 0.3) | moulded shells, rim, columns, shelf, monitor arm |
 | `leather_black` | `#4a4c52` (`#2a2b2f` until 2026-12-02) | 0 | 0.60 | upholstery: cushions, armrest pads, headrest |
-| `plastic_black` | `#141516` | 0 | 0.82 | plates, housings, grips, pedal frame |
+| `plastic_black` | `#1e1f21` | 0 | 0.64 | plates, housings, grips, pedal frame |
 | `panel_dark` | `#2a2d33` | 0 | 0.75 | dark inset panels |
 | `deck_dark` | `#4a4f57` (`#1f2228` until 2026-12-02) | 0 | 0.85 | deck panels |
 | `plinth_dark` | `#3c4047` | 0 | 0.70 | the platform's plinth and base (`plastic_black` until 2026-12-02) |
-| `rubber_black` | `#0c0c0d` | 0 | 0.97 | bellows, pedal pads |
+| `rubber_black` | `#1c1c1e` | 0 | 0.62 | bellows, pedal pads |
 | `metal_dark` | `#3a3c40` | 1 | 0.58 | dark metal: mechanisms, pedal arms |
 | `metal_bright` | `#c9cbd0` | 1 | 0.28 | bezels, key switch |
 | `glass_black` | `#050506` | 0 | 0.30 | screen bezels, unlit glass |
@@ -312,8 +348,9 @@ lightened on 2026-12-02 so the rig reads in a demo (the owner: "too dark"; the p
 | `estop_yellow` | `#e9bd16` | 0 | 0.50 | emergency stop base |
 | `screen_main` | black, emissive image 1024 × 256 px | 0 | 0.60 | main monitor's lit area |
 | `screen_touch` | black, emissive image 512 × 256 px | 0 | 0.60 | touchscreen's lit area |
+| `screen_process`, `screen_process_b`, `screen_trend`, `screen_trend_b`, `screen_overview`, `screen_console` | black, emissive image | 0 | 0.50 | control-room displays: abstract process pictures without text |
 
-The two screen images are generated by code (neutral tiles, no photo content, no text) and embedded
+The screen images are generated by code (neutral tiles, no photo content, no text) and embedded
 as PNG. No logos, decals or text anywhere on the model.
 
 A spec's own material becomes a lit screen with `screen = "<name>"`: the name of a built-in picture in
@@ -327,7 +364,7 @@ spec as `[materials] x = { ..., screen = "<name>" }`. The video wall uses it for
 | Aspect | Convention |
 |---|---|
 | Container | binary glTF 2.0, one file, one buffer; `asset.generator = "synergon generator"`; `asset.extras = { asset, schema: "synergon-glb/1", frame }` |
-| Scene | one scene, one root node (`C_rig`) |
+| Scene | one scene, one root node (Rig B's is `C_rig`) |
 | Nodes | one node per component, assembly, joint frame, reference frame and surface; `name` = id; only `translation` and `rotation` are used (no scale, no matrix); zero translation and identity rotation are omitted |
 | Hierarchy | parent → joint frames (outermost first) → node. A joint is a node, not an animation or skin |
 | Stored pose | every joint at its `neutral` value. Controls neutral; adjustments as photographed |
@@ -458,9 +495,9 @@ A third consumer must pass the same comparison.
 
 ## 12. Budgets
 
-Enforced by `bun run check` (C-14, C-18, C-19):
+Enforced by `bun run check` (C-14, C-18, C-19) for every asset. One node with two materials is two draw primitives, usually the tighter limit.
 
-| Quantity | Limit | As of round 2 |
+| Quantity | Limit | Rig B, round 2 |
 |---|---|---|
 | Triangles, whole asset | ≤ 150,000 | 28,042 |
 | GLB size | ≤ 4 MB | 0.72 MB |
@@ -478,10 +515,14 @@ Enforced by `bun run check` (C-14, C-18, C-19):
 | Screen surfaces | their normal, size and curvature are in the parameters, not in dedicated manifest fields |
 | States of buttons, key switch, emergency stop; named poses | not modelled |
 | `materials` in the manifest | no clearcoat or texture information |
-| Asset name | hard-wired as `rig-b` outside `build` |
-| Evidence for `photo` values | free text; a link to a measurement record is planned |
+| Evidence for `photo` values (photographs) | free text; a link to a measurement record is planned |
 | `evidence: assumed` ⇒ `locked: true` | true in the data, not enforced by the spec loader |
 | Per-component mesh export (OBJ) and batch export of frames for many poses | planned for assessment tools; not implemented |
+| Not in the contract | several user positions at one interface; a module level in the names of repeated identical units; motion that is passive (a suspension); a reference that is a region; closed mechanical loops; a mark that a value filled from a standard cannot be assessed against that standard; a class for a value that is a tool's output |
+
+**What the checks prove.** That the GLB, the description file and the spec agree, that the files are valid and, with `[ways]`, that the solids are
+closed and the parts come out. They do not prove that the real object is built or moves that way, that a size is right, or that
+the asset looks like what it is. That rests on the sources, on a fresh reviewer and, for an object that stands somewhere, on a tape.
 
 ## 14. Character assets (the manikin)
 
