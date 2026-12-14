@@ -34,6 +34,8 @@ export interface Simulation {
   /** What it is for and not for, in one line; and what it leaves out or may get wrong. */
   note: string; misses: readonly string[];
   needs: Readonly<Record<string, Need>>; settings: readonly Setting[]; readings: readonly Reading[];
+  /** How many times faster than life it can run, the first at the start; without them 1, 10 and 60. Its curves show a minute at each. */
+  speeds?: readonly number[];
   /** Where a run can begin. */
   starts: readonly { id: string; label: string }[];
   /** The parts that turn on and on with a reading in revolutions a minute, each about the axis of the joint it hangs on, or about its own

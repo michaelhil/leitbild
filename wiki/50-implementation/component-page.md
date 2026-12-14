@@ -152,6 +152,8 @@ turns: { by: "speed", parts: ["motor-shaft"] },      // a reading in rpm
   for a hand wheel). Where a reading is a band, its upper end counts.
 - **`turns`** is for what turns on and on: about the axis of the joint the part hangs on, or, without a joint, about the upright one through
   where the part stands. It is shown 60 times slower than it turns.
+- **`speeds`** names how many times faster than life it can run, the first at the start: `speeds: [60, 600, 3600]` for a battery that lasts
+  for hours. Without it 1, 10 and 60. At each speed the curves show one minute of the reader's own time, so at 3,600 times two and a half days.
 - What moves is left whole when the model is cut open, as a drawing leaves a shaft.
 - Leave the joint of something that travels unlocked: the picture then keeps room for its travel, and the first tab offers it under
   Adjustments. Lock a joint that only gives a turning part its axis.

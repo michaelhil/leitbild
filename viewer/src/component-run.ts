@@ -6,7 +6,7 @@ import type { At } from "./component-address.ts";
 import { KNOWN, number, sign } from "./component-facts.ts";
 import { button, h, refill } from "./dom.ts";
 
-/** How many times faster than life it can run, and how many seconds its curves show at life speed: the curves move equally fast at each. */
+/** How many times faster than life it can run where it says nothing of its own, and how many seconds its curves show at life speed: the curves move equally fast at each. */
 const FASTER = [1, 10, 60], WINDOW = 60;
 /** What turns is shown this many times slower: at its real speed nothing would be seen. */
 const SLOWER = 60;
@@ -37,8 +37,8 @@ interface Plot { reading: Reading; marks: { at: number; label: string; line: SVG
 /** `shown`: what the address says: where it `start`s and what is `set.<setting>` otherwise than usual then. Such a run waits at 0:00, so that
  *  nobody misses what follows. */
 export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: Page): Running {
-  const { values, joints = {} } = card.simulation!, turning = sim.turns?.parts ?? [], moved = Object.entries(joints);
-  let run!: Run, start = "", usual: Settings = {}, playing = true, faster = FASTER[0]!, samples: Sample[] = [], changes: number[] = [], look: number | undefined, pointed: Read, angle = 0, frame = 0, last = performance.now(), drawn = 0;
+  const { values, joints = {} } = card.simulation!, turning = sim.turns?.parts ?? [], moved = Object.entries(joints), speeds = sim.speeds ?? FASTER;
+  let run!: Run, start = "", usual: Settings = {}, playing = true, faster = speeds[0]!, samples: Sample[] = [], changes: number[] = [], look: number | undefined, pointed: Read, angle = 0, frame = 0, last = performance.now(), drawn = 0;
   const noted = () => page.note({ ...Object.fromEntries(Object.keys(shown).filter((k) => k.startsWith("set.")).map((k) => [k, undefined])), start: start === sim.starts[0]!.id ? undefined : start, ...Object.fromEntries(sim.settings.map((s) => ["set." + s.id, run.settings[s.id] === usual[s.id] ? undefined : run.settings[s.id]])) });
   function begin(from: string, at: At = {}) {
     run = sim.begin(values, from); start = from; usual = run.settings;
@@ -86,7 +86,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   rows.onkeydown = (e) => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (e.key === "Escape") point(); else if (by) { e.preventDefault(); const [from, to] = span(); point((look ?? run.time) + by * (to - from) / 60); } }; rows.onblur = () => point();
   const from0 = h("span"), at0 = h("strong"), to0 = h("span"), axis = h("div", "cp-axis", from0, at0, to0); rows.append(axis);
   const span = (): [number, number] => { const w = WINDOW * faster; return [Math.max(0, run.time - w), Math.max(w, run.time)]; };
-  const sample = () => { samples.push({ t: run.time, is: run.read() }); if (samples.length > 2 && samples[1]!.t < run.time - WINDOW * FASTER.at(-1)!) samples.shift(); };
+  const sample = () => { samples.push({ t: run.time, is: run.read() }); if (samples.length > 2 && samples[1]!.t < run.time - WINDOW * Math.max(...speeds)) samples.shift(); };
   function draw() {
     const [from, to] = span(), x = (t: number) => (t - from) / (to - from) * WIDE;
     // one point a half-unit of width is as fine as it shows
@@ -110,7 +110,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   const time = h("span", "cp-count"), play = button("", () => { playing = !playing; drawBar(); }, "cp-tool cp-main"), paces = h("span", "cp-ways"); paces.title = "How many times faster than life"; time.title = "Time since the start";
   const drawBar = () => {
     play.textContent = playing ? "Pause" : run.time ? "Go on" : "Start";
-    refill(paces, ...FASTER.map((f) => { const b = button(f + "×", () => { faster = f; drawBar(); draw(); }, "cp-tool"); b.setAttribute("aria-pressed", String(f === faster)); b.setAttribute("aria-label", f === 1 ? "As fast as life" : `${f} times faster than life`); return b; }));
+    refill(paces, ...speeds.map((f) => { const b = button(number(f) + "×", () => { faster = f; drawBar(); draw(); }, "cp-tool"); b.setAttribute("aria-pressed", String(f === faster)); b.setAttribute("aria-label", f === 1 ? "As fast as life" : `${number(f)} times faster than life`); return b; }));
   };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, spins = turning.length > 0 && !calm;
   function tick(now: number) {

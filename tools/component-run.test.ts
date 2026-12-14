@@ -22,6 +22,9 @@ beforeAll(async () => {
   browser = await Browser.launch(); page = await browser.page("data:text/html,<body>"); await page.evaluate(await made.outputs[0]!.text() + ";0");
 }, 30_000);
 afterAll(async () => { await browser?.close(); rmSync(dir, { recursive: true, force: true }); });
+const speeds = () => page.evaluate("[...document.querySelectorAll('.cp-ways button')].filter((b) => b.textContent.endsWith('×')).map((b) => [b.textContent, b.ariaLabel, b.ariaPressed])");
+/** Seconds of the tank that pass in one second, by the page's own clock. */
+const pace = () => page.evaluate("(async () => { const t = performance.now(), at = moves.at(-1).J_float; await new Promise((r) => setTimeout(r, 500)); return (moves.at(-1).J_float - at) * 1e6 / (performance.now() - t); })()") as Promise<number>;
 const level = (text: string) => Number(/Level\s*([\d,]+) mm/.exec(text)![1]!.replace(",", ""));
 
 test("the joint stands where the reading says, in the joint's own unit, also while the run waits and at an earlier moment", async () => {
@@ -32,4 +35,11 @@ test("the joint stands where the reading says, in the joint's own unit, also whi
   const then = await at("document.querySelector('.cp-read').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' })); document.querySelector('.cp-read').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }))");
   expect(then.joint).toBeLessThan(now.joint); expect(Math.abs(then.joint * 1000 - level(then.text))).toBeLessThanOrEqual(.5);
   expect(await page.evaluate("run.stop(); moves.at(-1)")).toEqual({ parts: [], angle: 0 });      // all as it was built
+});
+test("a simulation runs at the speeds it names, the first at the start, and at 1, 10 and 60 times where it names none", async () => {
+  await page.evaluate("open()"); expect(await speeds()).toEqual([["1×", "As fast as life", "true"], ["10×", "10 times faster than life", "false"], ["60×", "60 times faster than life", "false"]]);
+  await page.evaluate("open({}, { speeds: [60, 3600] })"); expect(await speeds()).toEqual([["60×", "60 times faster than life", "true"], ["3,600×", "3,600 times faster than life", "false"]]);
+  const slow = await pace(); expect(slow).toBeGreaterThan(40); expect(slow).toBeLessThan(80);
+  await page.evaluate("press('3,600×')"); const fast = await pace(); expect(fast).toBeGreaterThan(2400); expect(fast).toBeLessThan(4800);
+  await page.evaluate("run.stop()");
 });
