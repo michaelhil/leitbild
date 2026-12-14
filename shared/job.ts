@@ -110,6 +110,7 @@ export function faults(job: Job, card: ComponentCard): string[] {
         if (off.has(q)) { say(`off already: ${named(q)}`); continue; }
         for (const f of first(q)) if (pieces(card, f).some((x) => !off.has(x))) say(`the ${named(q)} cannot come off with the ${named(f)} still on`);
         for (const w of wholes(card, q)) for (const x of list(w, "before-lifting")) if (!so.has(x)) say(`before the ${named(w)} is lifted: "${x}", and no step or hold before this says so`);
+        if (!step.critical && q.facts.some((f) => f.name === "holds-pressure" && f.value === true)) say(`the ${named(q)} held back pressure, and the step does not call it critical`);
         if (q.facts.some((f) => f.name === "leaves-open" && f.value === true)) { open.add(q); if (!step.critical) say(`taking out the ${named(q)} leaves an opening, and the step does not call it critical`); }
         off.add(q);
       } else {

@@ -108,6 +108,7 @@ The check refuses a job in which
 - a step is critical and nobody is asked before it;
 - a part heavier than 25 kg (ISO 11228-1, one person) moves without lifting gear, with gear that carries less than it can weigh, or with
   fewer than two people there;
+- a part that held back pressure (`holds-pressure`) comes off, or an opening is left, in a step that is not called critical;
 - an opening is left uncovered, a cover is left on, a part is left off;
 - a hold gives a sentence nobody asks for, so that nobody would miss it.
 

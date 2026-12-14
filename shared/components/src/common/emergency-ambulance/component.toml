@@ -265,7 +265,7 @@ label = "Stretcher"
 function = { value = "Carries the patient, lying or sitting up, and raises and lowers itself on a battery." }
 material = "Aluminium and steel, foam mattress"
 mass = { value = "82 kg", range = 10, class = "document", evidence = "[13] p. 9: with mattress, side rails and belts; 75 kg without. Another maker's weighs 57 kg without its mattress." }
-density = "600 kg/m3"
+density = { value = "720 kg/m3", class = "computed", evidence = "82 kg over the 115 l its closed shape holds." }
 removable = true
 
 [types.patient-monitor]
@@ -275,7 +275,7 @@ label = "Monitor and defibrillator"
 function = { value = "Shows heart rhythm, pulse, oxygen in the blood and blood pressure, and can give the heart a shock. It comes along to the patient." }
 material = "Plastic case, electronics, battery"
 mass = { value = "6.5 kg", range = 2, class = "document", evidence = "[15] p. 2: the basic set. One in a Norwegian aircraft weighs 8.5 kg with three batteries [20] p. 5." }
-density = "400 kg/m3"
+density = { value = "490 kg/m3", class = "computed", evidence = "6.5 kg over the 13.3 l its closed shape holds." }
 removable = true
 
 [types.suction-unit]
@@ -285,7 +285,7 @@ label = "Suction unit"
 function = { value = "Clears mouth and throat. It stands in a bracket that charges it and is taken along when needed." }
 material = "Plastic case, pump, battery"
 mass = { value = "4 kg", range = 0.6, class = "document", evidence = "[16] p. 23: with its battery; another weighs 3.5 kg [19] p. 3." }
-density = "320 kg/m3"
+density = { value = "350 kg/m3", class = "computed", evidence = "4 kg over the 11.6 l its closed shape holds." }
 removable = true
 
 [types.chest-compressor]
@@ -295,7 +295,7 @@ label = "Chest compression device"
 function = { value = "Presses on the chest in a steady rhythm, so that nobody has to stand and do it. Not every ambulance carries one. In the rack by the side door." }
 material = "Plastic housing, electric drive, battery"
 mass = { value = "8 kg", range = 1.5, class = "document", evidence = "[17] p. 3: with its battery. Norwegian lists have 7.8 kg [19] p. 3 and 10.6 kg [20] p. 4." }
-density = "180 kg/m3"
+density = { value = "560 kg/m3", class = "computed", evidence = "8 kg over the 14.2 l its closed shape holds." }
 removable = true
 
 [types.oxygen-supply]
@@ -314,8 +314,9 @@ label = "Regulator with its hose"
 function = { value = "Brings the pressure of its cylinder down to about 4 bar and shows on a gauge what is left. Its hose leads to the changeover valve." }
 material = "Brass, rubber hose"
 mass = { value = "1.5 kg", range = 0.7 }
-density = "3500 kg/m3"
+density = "7000 kg/m3"
 removable = true
+holds-pressure = { value = true, evidence = "[26] p. 1 and [21] p. 16: the pressure is let off before the regulator comes off." }
 before-lifting = { value = ["Ambulance off duty, no patient in it", "Valve of the empty cylinder closed", "Pressure let off, gauge at zero"], evidence = "[26] p. 1 and [21] p. 16; the first is our own." }
 before-refitting = { value = ["New cylinder strapped in", "Sealing ring whole, no grease on it"], evidence = "[26] p. 1 and [21] p. 17." }
 
@@ -326,7 +327,7 @@ label = "Main oxygen cylinder"
 function = { value = "Holds 10 litres of oxygen at 200 bar, 2,000 litres when let out. It is the one nearer the middle; the second one beside it goes on feeding the outlets while this one is changed, through the rear doors." }
 material = "Aluminium, brass valve"
 mass = { value = "17 kg", range = 1, class = "document", evidence = "[18] Full, with its valve; about 14 kg empty." }
-density = { value = "1150 kg/m3", class = "computed", evidence = "17 kg over a solid of 144 by 940 mm, rounded at the top." }
+density = { value = "1290 kg/m3", class = "computed", evidence = "17 kg over the 13.2 l its closed shape holds." }
 removable = true
 off-first = ["oxygen-regulator"]
 before-lifting = { value = ["Regulator off, a hand on the cylinder"], evidence = "The regulator before the straps: [26] p. 1. The hand is our own." }
@@ -347,7 +348,7 @@ label = "Portable oxygen"
 function = { value = "Goes with the crew to the patient." }
 material = "Aluminium cylinder, plastic guard"
 mass = { value = "4.5 kg", range = 0.7, class = "document", evidence = "[20] p. 4: a 3 l cylinder in a Norwegian aircraft." }
-density = "850 kg/m3"
+density = { value = "790 kg/m3", class = "computed", evidence = "4.5 kg over the 5.7 l its closed shape holds." }
 removable = true
 
 [types.emergency-backpack]
@@ -357,7 +358,7 @@ label = "Emergency backpack"
 function = { value = "The first bag to the patient: things for airway, breathing, bleeding and infusion. In the rack by the side door." }
 material = "Coated cloth, packed"
 mass = { value = "11 kg", range = 2, class = "document", evidence = "[19] p. 4: packed." }
-density = "250 kg/m3"
+density = { value = "270 kg/m3", class = "computed", evidence = "11 kg over the 40 l its closed shape holds." }
 removable = true
 
 [types.medicine-bag]
@@ -367,7 +368,7 @@ label = "Medicine bag"
 function = { value = "Keeps the medicines together and locked. In the rack by the side door." }
 material = "Padded cloth case, packed"
 mass = { value = "3 kg", range = 2, evidence = "A case of this size weighs 0.8 kg empty [25]; a packed one was not found. The medicine unit of a Norwegian aircraft weighs 4.5 kg [20] p. 14." }
-density = "350 kg/m3"
+density = { value = "370 kg/m3", class = "computed", evidence = "3 kg over the 8.1 l its closed shape holds." }
 removable = true
 
 [types.carrying-chair]
@@ -377,7 +378,7 @@ label = "Carrying chair"
 function = { value = "Takes a sitting patient down stairs, on tracks that slide over the steps. Folded in the locker at the rear right." }
 material = "Aluminium tube, plastic, cloth"
 mass = { value = "14.9 kg", range = 2, class = "document", evidence = "[22] p. 4." }
-density = "900 kg/m3"
+density = { value = "1330 kg/m3", class = "computed", evidence = "14.9 kg over the 11.2 l its closed shape holds." }
 removable = true
 
 [types.scoop-stretcher]
@@ -387,7 +388,7 @@ label = "Scoop stretcher"
 function = { value = "Comes apart lengthwise, so that it slides in under somebody lying on the ground from both sides. In the locker at the rear right." }
 material = "Aluminium and plastic"
 mass = { value = "8 kg", range = 1, class = "document", evidence = "[23] p. 8." }
-density = "450 kg/m3"
+density = { value = "2400 kg/m3", class = "computed", evidence = "8 kg over the 3.3 l its closed shape holds." }
 removable = true
 
 [types.vacuum-mattress]
@@ -397,7 +398,7 @@ label = "Vacuum mattress"
 function = { value = "Turns hard round the body when the air is pumped out, and keeps it still. Rolled up in the locker at the rear right." }
 material = "Coated cloth, filled with plastic beads"
 mass = { value = "6.5 kg", range = 2.5, class = "decided", evidence = "One supplier states 6.5 kg, seen in a search extract only. Others weigh 4.1 kg without the pump [24] and 8 kg, in a Norwegian aircraft [20] p. 18." }
-density = "60 kg/m3"
+density = { value = "95 kg/m3", class = "computed", evidence = "6.5 kg over the 68 l its closed shape holds." }
 removable = true
 
 [types.splint-bag]
@@ -407,7 +408,7 @@ label = "Splints and collars"
 function = { value = "Splints for arms and legs, and stiff collars for the neck, in one long bag in the locker at the rear right." }
 material = "Coated cloth, foam and plastic"
 mass = { value = "3 kg", range = 1, class = "document", evidence = "[19] p. 4." }
-density = "125 kg/m3"
+density = { value = "140 kg/m3", class = "computed", evidence = "3 kg over the 21 l its closed shape holds." }
 removable = true
 
 [types.fire-extinguisher]
@@ -417,7 +418,7 @@ label = "Fire extinguisher"
 function = { value = "For a small fire in or at the vehicle: 2 kg of powder, spent in about ten seconds." }
 material = "Steel bottle, powder"
 mass = { value = "3.5 kg", range = 0.5, class = "decided", evidence = "Three data sheets of such bottles have 3.5 to 3.7 kg, seen in search extracts only." }
-density = "1400 kg/m3"
+density = { value = "1350 kg/m3", class = "computed", evidence = "3.5 kg over the 2.6 l its closed shape holds." }
 removable = true
 
 [types.waste-and-sharps]
