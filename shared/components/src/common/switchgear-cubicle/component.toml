@@ -4,7 +4,7 @@
 # the crank, the order of work with the door shut.
 #
 # Does the value set fit together? (own arithmetic)
-#   weight     900 kg of cubicle + 174 breaker + 3 x 20 current transformers = 1,134 kg. The parts below add up to 870; 264 of the 900 are not listed (mass-not-drawn).
+#   weight     900 kg of cubicle + 174 breaker + 3 x 20 current transformers = 1,134 kg. The parts below add up to 753 with breaker and transformers; 381 of the 900 are not listed (mass-not-drawn).
 #   copper     the bars as drawn: 17 kg of bus bars and 50 of branches, 67 together; [1] p. 1/5 gives 52 to 150 kg a cubicle for all sizes, and ours has the second smallest bars of its table.
 #   power      1,250 A at 6.6 kV = 14.3 MVA: enough for two motors of 6 MW on one row, not for more.
 #   heights    breaker rail at 716 mm, underside of the truck 4 higher at 720: lower contacts 720 + 280 = 1,000 mm, upper ones 1,310; crank 720 + 21.5 = 741 mm above the floor.
@@ -32,7 +32,7 @@ height = { value = "2200 mm", unit = "mm", allowed = [2100, 2675], label = "Heig
 width = { value = "800 mm", unit = "mm", label = "Width", class = "document", evidence = "[1] p. 1/11: up to 1,250 A, above 31.5 kA." }
 depth = { value = "1340 mm", unit = "mm", allowed = [1300, 1340], label = "Depth", class = "document", evidence = "[1] p. 2/3: 1,340. By p. 1/11, note 3, a vacuum breaker can do with 1,300." }
 mass = { value = "1134 kg", range = 60, unit = "kg", label = "Mass with the breaker, without relays and wiring", class = "computed", evidence = "Cubicle 900 ([1] p. 8/2, without auxiliary apparatus), breaker 174 ([4] p. 24), three current transformers 60 kg ([1] p. 7/5)." }
-mass-not-drawn = { value = "264 kg", unit = "kg", range = 90, label = "Of that: what is not listed as a part", class = "computed", evidence = "Bolts, stiffeners, the drives of the shutters and locks: 900 kg published less the parts listed here." }
+mass-not-drawn = { value = "381 kg", unit = "kg", range = 90, label = "Of that: what is not listed as a part", class = "computed", evidence = "Bolts, stiffeners, the drives of the shutters and locks, flaps and duct on the roof: 900 kg published less the parts listed here." }
 mass-empty = { value = "900 kg", unit = "kg", label = "Mass without breaker and transformers", class = "document", evidence = "[1] p. 8/2: 800 mm wide, 630 to 2,000 A." }
 # what it can do
 system-voltage = { value = "6.6 kV", unit = "kV", label = "Voltage it works at", class = "decided", evidence = "The voltage of the plant's big motors." }
@@ -100,7 +100,7 @@ label = "Frame with its partitions"
 [types.frame.properties]
 function = { value = "Four separate rooms of earthed steel: breaker, bus bars, cables, controls. An arc in one of them blows out through its own flap in the roof." }
 material = { value = "Steel sheet, 2 mm, coated with aluminium and zinc", class = "document", evidence = "[1] p. 1/3." }
-mass = { value = "380 kg", range = 70, class = "document", evidence = "[1] p. 1/3: 310 to 450 kg for the coated sheet of all widths, 550 to 1,000 mm; ours, 800, taken in the middle. Bolts, stiffeners and the drives of the shutters are in the mass not drawn." }
+mass = { value = "290 kg", range = 70, class = "computed", evidence = "[1] p. 1/3: 310 to 450 kg for all coated sheet of a cubicle of 550 to 1,000 mm; taken in the middle, 380, less control cabinet, shutters and about 25 for the flaps and the duct on the roof." }
 removable = false
 
 [types.breaker-door]
@@ -109,7 +109,7 @@ label = "Door of the breaker room"
 [types.breaker-door.properties]
 function = { value = "Stays shut while the breaker is moved, and holds an arc back. It has a window, a hole for the crank and the sign for the position." }
 material = { value = "Steel sheet, painted, with a glass window", class = "document", evidence = "[1] p. 1/4 and 1/7." }
-mass = { value = "30 kg", range = 10 }
+mass = { value = "22 kg", range = 8, evidence = "2 mm sheet with its channels and the window 16 kg; the rest is the rods and bolts of its locks." }
 removable = true
 before-lifting = { value = ["Breaker in the test position"] }
 
@@ -119,7 +119,7 @@ label = "Door of the cable room"
 [types.cable-door.properties]
 function = { value = "Opens only when the earthing switch has tied the cables to earth." }
 material = { value = "Steel sheet, painted", class = "document", evidence = "[1] p. 1/4." }
-mass = { value = "22 kg", range = 8 }
+mass = { value = "16 kg", range = 6, evidence = "2 mm sheet with its channels 11 kg; the rest is the rods and bolts of its locks." }
 removable = true
 before-lifting = { value = ["Breaker in the test position, its crank hole locked and tagged", "Earthing switch closed, locked and tagged"] }
 
@@ -129,7 +129,7 @@ label = "Shutters"
 [types.shutters.properties]
 function = { value = "Two plates that drop over the fixed contacts as the breaker leaves them. Behind the upper one the bus bars stay live." }
 material = "Steel sheet"
-mass = { value = "8 kg", range = 3, evidence = "Both together." }
+mass = { value = "4 kg", range = 2, evidence = "Both together, 2 mm sheet." }
 removable = true
 off-first = ["breaker"]
 before-lifting = { value = ["Whole row switched off, earthed and locked"], evidence = "Behind the upper one are the bus bars. Our own judgement; none of the sources says how they come out." }
@@ -152,7 +152,7 @@ label = "Branches, cable bars and earth bar"
 function = { value = "Take the current from the bus bars down to the breaker, and from the breaker through the current transformers to the cable ends." }
 material = { value = "Copper, 80 × 10 mm; earth bar 30 × 8", class = "document", evidence = "[1] p. 1/5." }
 mass = { value = "50 kg", range = 15, class = "computed", evidence = "As drawn: 6 m of bar at 7.2 kg a metre, 8 kg of lugs, earthing contacts and earth bar. [1] p. 1/5: 52 to 150 kg of copper in a cubicle, bus bars included, from the smallest to three times our section." }
-density = { value = "8900 kg/m3", class = "computed", evidence = "Copper." }
+density = { value = "7500 kg/m3", class = "computed", evidence = "Mean of copper, steel bolts and the plastic shrunk onto two of the bars." }
 removable = false
 
 [types.fixed-contacts]
@@ -161,7 +161,8 @@ label = "Fixed contacts in their sleeves"
 [types.fixed-contacts.properties]
 function = { value = "Round copper pins deep in resin sleeves; the breaker plugs onto them." }
 material = "Copper, silver-plated, in epoxy resin"
-mass = { value = "8 kg", range = 3, evidence = "One contact with its sleeve." }
+mass = { value = "6.5 kg", range = 2, evidence = "One contact with its sleeve." }
+density = { value = "2900 kg/m3", class = "computed", evidence = "Mean of the resin sleeve and the copper in it." }
 count = "6 count"
 removable = false
 
@@ -208,7 +209,8 @@ label = "Control cabinet"
 [types.control-room.properties]
 function = { value = "Relay, switches, terminals, the switch for the winding motor and the lamps that show voltage on the cables. The only part one may open with everything live." }
 material = { value = "Steel sheet, painted", class = "document", evidence = "[1] p. 1/4." }
-mass = { value = "60 kg", range = 20, evidence = "Steel only; relays and wiring are not in the published weight." }
+mass = { value = "60 kg", range = 20, evidence = "With its door. Steel and plastic devices; relays and wiring are not in the published weight." }
+density = { value = "3400 kg/m3", class = "computed", evidence = "Mean of sheet steel and hollow plastic devices." }
 removable = false
 
 [parts]
