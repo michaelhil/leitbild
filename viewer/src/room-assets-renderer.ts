@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
 import { nodesFromGlb, type KNode } from "../../shared/kinematics.ts";
 import type { Manifest } from "../../shared/manifest.ts";
-import { poseFromRest, type JointValue, type Trs } from "../../shared/pose.ts";
+import { poseFromRest, withFollowers, type JointValue, type Trs } from "../../shared/pose.ts";
 import type { AssetPlace, RoomLighting, RoomRelease } from "../../shared/room.ts";
 import { LIGHTING } from "./room-lighting-params.ts";
 import { patchLightChunks } from "./light-chunks.ts";
@@ -233,7 +233,8 @@ export class PlacedAsset {
     }
   }
 
-  private pose(values: Record<string, JointValue>) {
+  private pose(given: Record<string, JointValue>) {
+    const values = withFollowers(this.asset.manifest.joints, given);
     for (const joint of this.asset.manifest.joints) {
       const o = this.objects.get(joint.id), rest = this.rest.get(joint.id);
       if (!o || !rest) continue;
