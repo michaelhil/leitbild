@@ -91,7 +91,7 @@ is = "battery-cell"
 label = "Cell to be replaced"
 [types.cell.properties]
 off-first = { value = ["cell-connectors", "back-row-rails", "foam-at-cell"] }
-before-lifting = { value = ["Another battery carries the loads", "Battery switch open and locked", "Front posts under boards", "Belt under the jar, cell hangs level"] }
+before-lifting = { value = ["Another battery carries the loads", "Battery switch open and locked", "Front posts under boards", "Belt under the jar, cell hangs level", "Nobody in the path of the cell"] }
 before-refitting = { value = ["New cell charged and checked"] }
 
 [types.other-cells]
@@ -115,7 +115,7 @@ mass = { value = "0.21 kg", range = 0.1, class = "computed", evidence = "A bar o
 density = { value = "8900 kg/m3" }
 removable = true
 off-first = ["cover-at-cell"]
-before-lifting = { value = ["Another battery carries the loads", "Battery switch open and locked"] }
+before-lifting = { value = ["Eye wash runs clear, hydrogen below the limit", "Another battery carries the loads", "Battery switch open and locked", "No current in the battery, other posts capped"] }
 before-refitting = { value = ["Contact faces clean and greased", "No voltage across the open joint"] }
 
 [types.other-connectors]
@@ -189,6 +189,7 @@ count = "2 count"
 mass = { value = "12 kg", range = 3, class = "computed", evidence = "3.75 m of a channel of 41 x 41 x 2.5 mm, its plastic and two of the four clamps." }
 density = { value = "5700 kg/m3", class = "computed", evidence = "A mean of steel and the plastic clipped on it." }
 removable = true
+before-lifting = { value = ["Front posts under boards", "Crew stays until the rails are back"] }
 
 [types.foam-at-cell]
 is = "machine-part"
