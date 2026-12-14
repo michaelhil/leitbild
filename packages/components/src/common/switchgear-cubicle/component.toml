@@ -1,0 +1,227 @@
+# One cubicle of a 6.6 kV switchgear row, with its breaker: it feeds one big motor. Fictional: no real cubicle has all these values.
+# For understanding and planning, not for carrying out work.
+# Chosen: the 800 mm wide cubicle for the breaker of 1,250 A and 40 kA; narrower ones stop at 31.5 kA ([1] p. 1/11). Published: outside size, weight, height of the cables,
+# the crank, the order of work with the door shut.
+#
+# Does the value set fit together? (own arithmetic)
+#   weight     900 kg of cubicle + 174 breaker + 3 x 20 current transformers = 1,134 kg. The parts below add up to 870; 264 of the 900 are not listed (mass-not-drawn).
+#   copper     the bars as drawn: 17 kg of bus bars and 50 of branches, 67 together; [1] p. 1/5 gives 52 to 150 kg a cubicle for all sizes, and ours has the second smallest bars of its table.
+#   power      1,250 A at 6.6 kV = 14.3 MVA: enough for two motors of 6 MW on one row, not for more.
+#   heights    breaker rail at 716 mm, underside of the truck 4 higher at 720: lower contacts 720 + 280 = 1,000 mm, upper ones 1,310; crank 720 + 21.5 = 741 mm above the floor.
+#   depth      breaker room 680 deep behind the door. In test the contacts end 694 mm behind the door face, 26 before the back wall at 720; in service 200 further, 174 deep in the sleeves.
+#              The front bar of the truck stays hooked 105 behind the door face; the breaker alone moves (racked-in of the breaker = 200 - breaker-position). So the crank is at the same place in both positions.
+#              The upper contact (1,310) lands in the bus bar room (its floor is at 1,149), the lower (1,000) in the cable room: as it must be.
+# Page numbers of [1] are those printed, chapter/page.
+label = "Switchgear cubicle"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Joins one motor to the bus bars through its breaker, and keeps people away from 6.6 kV. The breaker is moved in and out with the door shut.", label = "What it does" }
+sources = { value = [
+  "[1] Maker's technical guide to air-insulated switchgear, 1VLM000005 rev. 4, https://library.e.abb.com/public/40813c97d07812bdc1257b13005735d2/Guide_UNIGEAR(en)_1VLM000005%20Rev4.pdf, read",
+  "[2] Instruction manual of a similar smaller cubicle, https://library.e.abb.com/public/63d6242b0145d8e9c1257b1300572e0f/UniSwitch%20manual.pdf, read",
+  "[3] Maker's instructions for a breaker of this cubicle, 1VCD600182 rev. H, 2022, https://library.e.abb.com/public/f3cdc60850084896ba5426626ff55f40/Ma_VM1_1VCD600182-V8773(EN)H.pdf, read",
+  "[4] Maker's catalogue of vacuum circuit breakers, 1VCP000001, 2009, https://library.e.abb.com/public/050f1c7c18cd23dec125766c003835ec/TK%20521_VD4_40kA_E.pdf, read",
+], label = "Sources" }
+# how big it is
+height = { value = "2200 mm", unit = "mm", allowed = [2100, 2675], label = "Height", class = "document", evidence = "[1] p. 1/11 and 2/3: 2,200 mm; 2,675 with the duct for hot gas on top." }
+width = { value = "800 mm", unit = "mm", label = "Width", class = "document", evidence = "[1] p. 1/11: up to 1,250 A, above 31.5 kA." }
+depth = { value = "1340 mm", unit = "mm", allowed = [1300, 1340], label = "Depth", class = "document", evidence = "[1] p. 2/3: 1,340. By p. 1/11, note 3, a vacuum breaker can do with 1,300." }
+mass = { value = "1134 kg", range = 60, unit = "kg", label = "Mass with the breaker, without relays and wiring", class = "computed", evidence = "Cubicle 900 ([1] p. 8/2, without auxiliary apparatus), breaker 174 ([4] p. 24), three current transformers 60 kg ([1] p. 7/5)." }
+mass-not-drawn = { value = "264 kg", unit = "kg", range = 90, label = "Of that: what is not listed as a part", class = "computed", evidence = "Bolts, stiffeners, the drives of the shutters and locks: 900 kg published less the parts listed here." }
+mass-empty = { value = "900 kg", unit = "kg", label = "Mass without breaker and transformers", class = "document", evidence = "[1] p. 8/2: 800 mm wide, 630 to 2,000 A." }
+# what it can do
+system-voltage = { value = "6.6 kV", unit = "kV", label = "Voltage it works at", class = "decided", evidence = "The voltage of the plant's big motors." }
+rated-voltage = { value = "12 kV", unit = "kV", label = "Highest voltage it is made for", class = "document", evidence = "[1] p. 1/8." }
+rated-current = { value = "1250 A", label = "Current it may carry all the time", class = "document", evidence = "[1] p. 2/3, the 40 kA version." }
+short-circuit-current = { value = "40000 A", label = "Short circuit it can stand for 3 s", class = "document", evidence = "[1] p. 1/5 and 2/3: 40 kA." }
+arc-current = { value = "40000 A", label = "Arc inside that it can contain for 1 s", class = "document", evidence = "[1] p. 1/8: 40 kA for 1 s, with doors shut." }
+earthing-switch-making = { value = "120000 A", label = "Short circuit the earthing switch can be closed on, peak", class = "document", evidence = "[1] p. 1/8: 80 and 120 kA at 12 kV, without saying which goes with 40 kA; 80 is less than 2.5 times 40." }
+# the breaker in it
+breaker-position = { value = "0 mm", unit = "mm", allowed = [0, 200], label = "Breaker, how far pulled back", class = "decided", evidence = "0 is service, 200 is test." }
+breaker-stops = { value = [0, 200], unit = "mm", label = "Where it may stand: service and test, never between", class = "decided", evidence = "[2] p. 31 for the rule; the 200 mm are ours, see the breaker." }
+crank-turns = { value = "20 count", label = "Turns of the crank from one to the other", class = "document", evidence = "[3] p. 40: about 20 up to 17.5 kV; the same in [2] p. 31." }
+crank-torque-limit = { value = "25 N.m", label = "Highest torque on the crank", class = "document", evidence = "[3] p. 40 and 41: must not be exceeded." }
+crank-force = { value = "250 N", allowed = [0, 250], label = "Force of the hand, at most", class = "computed", evidence = "The most the torque limit leaves on a crank of 100 mm, its length judged from a photograph in [3] p. 41. [2] p. 31 gives 260 N as normal and 400 N as the most." }
+crank-height = { value = "741 mm", unit = "mm", range = 30, label = "Crank above the floor", class = "computed", evidence = "Underside of the truck at 720, the screw 21.5 above it ([4] p. 65). The front drawing in [1] p. 1/11 gives 733 when scaled." }
+rail-height = { value = "716 mm", unit = "mm", range = 30, label = "Breaker rail above the floor", class = "computed", evidence = "Scaled from the side view in [1] p. 1/11: the floor of the breaker room stands at about 710, the rail 6 above it." }
+cable-height = { value = "465 mm", unit = "mm", label = "Cable ends above the floor", class = "document", evidence = "[1] p. 8/4, 1,250 A in 800 mm width." }
+cables-for-each-phase = { value = "3 count", label = "Cables for each phase, at most", class = "document", evidence = "[1] p. 2/3 and 8/4." }
+aisle = { value = "1500 mm", unit = "mm", allowed = [1200, 2500], label = "Free floor in front", class = "decided", evidence = "The service truck with the breaker on it, 800 mm, and a person behind it." }
+# the order of things
+before-racking = { value = ["Breaker switched off from the control room, its control switch blocked and tagged, its control supply left on", "Breaker open, seen on its sign", "Door shut", "Control plug in", "Earthing switch open"], label = "Before the breaker is moved in or out, in this order" }
+before-earthing = { value = ["Lamps seen alight before switching off", "Breaker in the test position, or out", "Both doors shut", "Motor stands still, all three lamps out", "In doubt: a tester at the sockets of the lamps"], label = "Before the earthing switch is closed, in this order" }
+before-opening = { value = ["Breaker in the test position, its crank hole locked and tagged", "Three lamps out", "Earthing switch closed, locked and tagged"], label = "Before the door of the cable room is opened, in this order" }
+before-touching = { value = ["Cable door open", "Tester tried on something live", "Cable ends found dead, all three"], label = "Before a hand goes to the cable ends, in this order" }
+before-running = { value = ["Breaker on its rail, hooked in", "Control plug in, spring wound", "Door shut", "Tools and earths counted, none missing", "Cable door shut", "Earthing switch open", "Breaker in the service position"], label = "Before it carries current again, in this order" }
+over-before-running = { value = ["Earthing switch closed, locked and tagged", "Breaker in the test position, its crank hole locked and tagged", "Breaker switched off from the control room, its control switch blocked and tagged, its control supply left on"], label = "Must be over before it carries current again, in this order" }
+# asked for, and found in no open source
+incident-energy = { label = "Heat of an arc at the place of the person" }
+service-truck-mass = { unit = "kg", label = "Mass of the service truck" }
+
+# as the model stands: x points out of the front, y to the right of who stands before it, z up; the origin is on the floor below the middle of the doors
+[frames.breaker-truck]
+parent = "origin"
+pos = [-0.305, 0, 0.72]
+joint = { type = "prismatic", axis = [1, 0, 0], use = "control", position = "breaker-position" }
+
+[ports.bus]
+kind = "electricalAc"
+dir = "both"
+count = 3
+[ports.cable]
+kind = "electricalAc"
+dir = "both"
+count = 3
+[ports.control-supply]
+kind = "electricalDc"
+dir = "in"
+[ports.commands]
+kind = "logicSignal"
+dir = "in"
+[ports.position]
+kind = "logicSignal"
+dir = "out"
+
+[types.breaker]
+is = "medium-voltage-breaker"
+label = "Breaker on its truck"
+[types.breaker.properties]
+off-first = { value = ["breaker-door"] }
+before-lifting = { value = ["Breaker open, seen on its sign", "Breaker in the test position", "Supply of the winding motor off", "Closed once, opened once", "Signs say: open, not wound", "Control plug out and stowed", "Service truck hooked to the cubicle, at the right height"] }
+
+[types.frame]
+is = "machine-part"
+label = "Frame with its partitions"
+[types.frame.properties]
+function = { value = "Four separate rooms of earthed steel: breaker, bus bars, cables, controls. An arc in one of them blows out through its own flap in the roof." }
+material = { value = "Steel sheet, 2 mm, coated with aluminium and zinc", class = "document", evidence = "[1] p. 1/3." }
+mass = { value = "380 kg", range = 70, class = "document", evidence = "[1] p. 1/3: 310 to 450 kg for the coated sheet of all widths, 550 to 1,000 mm; ours, 800, taken in the middle. Bolts, stiffeners and the drives of the shutters are in the mass not drawn." }
+removable = false
+
+[types.breaker-door]
+is = "machine-part"
+label = "Door of the breaker room"
+[types.breaker-door.properties]
+function = { value = "Stays shut while the breaker is moved, and holds an arc back. It has a window, a hole for the crank and the sign for the position." }
+material = { value = "Steel sheet, painted, with a glass window", class = "document", evidence = "[1] p. 1/4 and 1/7." }
+mass = { value = "30 kg", range = 10 }
+removable = true
+before-lifting = { value = ["Breaker in the test position"] }
+
+[types.cable-door]
+is = "machine-part"
+label = "Door of the cable room"
+[types.cable-door.properties]
+function = { value = "Opens only when the earthing switch has tied the cables to earth." }
+material = { value = "Steel sheet, painted", class = "document", evidence = "[1] p. 1/4." }
+mass = { value = "22 kg", range = 8 }
+removable = true
+before-lifting = { value = ["Breaker in the test position, its crank hole locked and tagged", "Earthing switch closed, locked and tagged"] }
+
+[types.shutters]
+is = "machine-part"
+label = "Shutters"
+[types.shutters.properties]
+function = { value = "Two plates that drop over the fixed contacts as the breaker leaves them. Behind the upper one the bus bars stay live." }
+material = "Steel sheet"
+mass = { value = "8 kg", range = 3, evidence = "Both together." }
+removable = true
+off-first = ["breaker"]
+before-lifting = { value = ["Whole row switched off, earthed and locked"], evidence = "Behind the upper one are the bus bars. Our own judgement; none of the sources says how they come out." }
+
+[types.bus-bars]
+is = "machine-part"
+label = "Bus bars"
+[types.bus-bars.properties]
+function = { value = "Carry the current of the whole row, from cubicle to cubicle: at 1,250 A enough for two motors of 6 MW. They stay live when one breaker is out." }
+material = { value = "Copper, 80 × 10 mm", class = "document", evidence = "[1] p. 1/5: 1,250 A, 40 kA." }
+mass = { value = "5.7 kg", range = 0.5, class = "computed", evidence = "One bar, 0.8 m long." }
+count = "3 count"
+density = { value = "8900 kg/m3", class = "computed", evidence = "Copper." }
+removable = false
+
+[types.branches]
+is = "machine-part"
+label = "Branches, cable bars and earth bar"
+[types.branches.properties]
+function = { value = "Take the current from the bus bars down to the breaker, and from the breaker through the current transformers to the cable ends." }
+material = { value = "Copper, 80 × 10 mm; earth bar 30 × 8", class = "document", evidence = "[1] p. 1/5." }
+mass = { value = "50 kg", range = 15, class = "computed", evidence = "As drawn: 6 m of bar at 7.2 kg a metre, 8 kg of lugs, earthing contacts and earth bar. [1] p. 1/5: 52 to 150 kg of copper in a cubicle, bus bars included, from the smallest to three times our section." }
+density = { value = "8900 kg/m3", class = "computed", evidence = "Copper." }
+removable = false
+
+[types.fixed-contacts]
+is = "machine-part"
+label = "Fixed contacts in their sleeves"
+[types.fixed-contacts.properties]
+function = { value = "Round copper pins deep in resin sleeves; the breaker plugs onto them." }
+material = "Copper, silver-plated, in epoxy resin"
+mass = { value = "8 kg", range = 3, evidence = "One contact with its sleeve." }
+count = "6 count"
+removable = false
+
+[types.insulators]
+is = "machine-part"
+label = "Insulators"
+[types.insulators.properties]
+function = { value = "Hold the bars away from the earthed steel: three posts carry the cable bars, and a plate with three rings lets the bus bars through to the next cubicle." }
+material = { value = "Epoxy resin", class = "document", evidence = "[1] p. 1/7." }
+mass = { value = "7 kg", range = 3, evidence = "All of them together." }
+density = { value = "1900 kg/m3", evidence = "Epoxy resin filled with quartz." }
+removable = false
+
+[types.cables]
+is = "machine-part"
+label = "Power cables with their ends"
+[types.cables.properties]
+function = { value = "Lead from the cubicle down through its floor to the motor. Two a phase are drawn. They can stay charged after the breaker has opened, until they are earthed." }
+material = "Copper in plastic, ends of shrunk-on plastic"
+removable = false
+
+[types.earthing-switch]
+is = "machine-part"
+label = "Earthing switch"
+[types.earthing-switch.properties]
+function = { value = "Ties the dead cables to earth. It snaps shut by a spring, half a turn of its lever; only with the breaker in test or out." }
+material = "Copper blades on a steel shaft"
+mass = { value = "14 kg", range = 5 }
+removable = false
+
+[types.current-transformers]
+is = "machine-part"
+label = "Current transformer"
+[types.current-transformers.properties]
+function = { value = "Measures the current of one phase for the relay." }
+material = { value = "Copper and iron in epoxy resin", class = "document", evidence = "[1] p. 1/7." }
+mass = { value = "20 kg", class = "document", evidence = "[1] p. 7/5: up to 1,250 A, medium size, one piece." }
+count = "3 count"
+removable = false
+
+[types.control-room]
+is = "machine-part"
+label = "Control cabinet"
+[types.control-room.properties]
+function = { value = "Relay, switches, terminals, the switch for the winding motor and the lamps that show voltage on the cables. The only part one may open with everything live." }
+material = { value = "Steel sheet, painted", class = "document", evidence = "[1] p. 1/4." }
+mass = { value = "60 kg", range = 20, evidence = "Steel only; relays and wiring are not in the published weight." }
+removable = false
+
+[parts]
+frame = { is = "./frame" }
+breaker = { is = "./breaker" }
+breaker-door = { is = "./breaker-door" }
+cable-door = { is = "./cable-door" }
+shutters = { is = "./shutters" }
+bus-bars = { is = "./bus-bars" }
+branches = { is = "./branches" }
+fixed-contacts = { is = "./fixed-contacts" }
+insulators = { is = "./insulators" }
+earthing-switch = { is = "./earthing-switch" }
+current-transformers = { is = "./current-transformers" }
+cables = { is = "./cables" }
+control-room = { is = "./control-room" }
