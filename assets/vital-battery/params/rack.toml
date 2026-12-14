@@ -31,6 +31,15 @@ brace_low = { value = [0.07, 0.44], unit = "m", range = 0.05, class = "assumed",
 brace_front = { value = [0.07, 0.6], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The same at the front, where only the two outer bays have them. Own." }
 earth = { value = [0.12, 0.04, 0.006, 0.019, 0.01], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Place where the rack is earthed, on a rear upright: its height; side and thickness of the plate; its bolt across the flats and its height." }
 
+[rack.toes]
+value = 0.1
+unit = "m"
+range = 0.05
+class = "assumed"
+basis = "convention"
+tier = "layout"
+evidence = "Who works at the back row stands with the front of the body so far before the front uprights. Own."
+
 # How each part comes out: straight moves [x, y, z] one after the other, metres in the model's frame (x across the racks, y along them). The order is
 # in spec/rig.toml [ways]. First the way out, which tools/ways.ts checks against everything else; then to where it can be seen.
 [ways]

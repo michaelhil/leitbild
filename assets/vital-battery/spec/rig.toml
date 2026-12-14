@@ -125,7 +125,7 @@ assembly = true
 [nodes.C_cover_before_cell]
 parent = "C_post_covers"
 group = "cell"
-label = "cover of the front row, over live posts"
+label = "Cover of the live front row"
 [nodes.C_covers_near]
 parent = "C_post_covers"
 group = "cell"
@@ -183,6 +183,25 @@ C_rail_bolts = { moves = "ways.rail_bolts" }
 C_loose_rails = { moves = "ways.rails" }
 C_foam_at_cell = { moves = "ways.foam" }
 C_cell = { moves = "ways.cell" }
+
+# ---- work on the cell's connectors, over the front row (shared/reach.ts): where the near bars are bolted to the posts, then the far ones
+[work.connector_joints]
+node = "C_cell_connectors"
+label = "Joints of the cell's connectors"
+things = "joints"
+points = [
+  ["-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle - cell.cross_bars[0] - 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle - cell.cross_bars[0]", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle + cell.cross_bars[0]", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle + cell.cross_bars[0] + 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle - cell.cross_bars[0] - 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle - cell.cross_bars[0]", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle + cell.cross_bars[0]", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle + cell.cross_bars[0] + 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+]
+stand = ["-rack.aisle / 2 + rack.toes", "rack.middle", "0"]
+on = "floor"
+over = "C_cover_before_cell"
 
 [joints]
 [motion]
