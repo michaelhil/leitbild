@@ -13,7 +13,7 @@ carries = "250 kg"
 [[step]]
 id = "set-up"
 do = "Dress, and clear the aisle"
-say = "Goggles, face shield without a metal rim, rubber apron and rubber gloves, for everybody who works at cells or acid, until the last cover is back on. Rings, watches and keys come off. Lay out insulated tools on a list, with soda solution and water against spilled acid. Bring the lifting truck into the aisle and lift 150 kg with it once: its hook has to go up to 2.1 m and reach 0.82 m in over the rack."
+say = "Goggles, face shield without a metal rim, rubber apron and rubber gloves, for everybody who works at cells or acid, whenever a cover is off. Rings, watches and keys come off. Lay out insulated tools on a list, with soda solution and water against spilled acid. Bring the lifting truck into the aisle and lift 150 kg with it once: its hook has to go up to 2.1 m and reach 0.82 m in over the rack."
 show = ["racks"]
 hold = { ask = "Does the eye wash run clear, and is there less hydrogen in the air than the limit?", by = "a second person", then = ["Eye wash runs clear, hydrogen below the limit"] }
 wrong = "A spanner that falls across two posts draws about 12,000 A: it glows, melts and throws molten metal. Gas above the cells can explode from a spark."
@@ -24,9 +24,9 @@ hours = [1, 2]
 [[step]]
 id = "other-battery"
 do = "Put another battery on the loads"
-say = "Measure its voltage, and which of its ends is plus, right at the place where it is joined to the loads. Then switch it in beside this one."
+say = "Its voltage, and which of its ends is plus, have been measured right at the place where it is joined to the loads. Switch it in beside this one, and measure on its own cables that current flows."
 show = ["terminal-plates"]
-hold = { ask = "Do its voltage, its plus and its minus agree with the supply's, and does the control room want it switched in now?", by = "the control room", then = ["Another battery carries the loads"] }
+hold = { ask = "Do its voltage, its plus and its minus agree with the supply's, and may it be switched in now?", by = "the engineer and the control room", then = ["Plus and minus of the other battery agree with the supply's"] }
 critical = "From here until the last step the plant's instruments and breakers depend on the other battery."
 wrong = "Connected the wrong way round it is a short circuit. With the switch of this battery opened first, the charger alone feeds the instruments, and one fault of it makes the control room blind."
 facts = ["float-voltage"]
@@ -36,8 +36,9 @@ hours = [0.5, 1]
 [[step]]
 id = "switch-open"
 do = "Open the battery switch and lock it"
-say = "Lock it and hang a tag on it. Measure that no current flows in the cables between the rows."
-show = ["terminal-plates", "row-cables"]
+say = "Open it, lock it and hang a tag on it. Then measure from each end of the battery to the rack: a voltage that stays there means a fault to earth, and then nobody touches a post until it is found."
+show = ["terminal-plates", "racks"]
+hold = { ask = "Does the other battery carry the loads: is current measured on its own cables?", by = "the control room", then = ["Another battery carries the loads"] }
 then = ["Battery switch open and locked"]
 wrong = "Somebody believes that the battery is dead now. It never is: each cell keeps its 2 V, and up to 62 V stand between a cell of the front row and the one behind it."
 facts = ["voltage-between-rows"]
@@ -47,7 +48,7 @@ hours = [0.25, 0.5]
 [[step]]
 id = "boards-on"
 do = "Lay boards over the front row"
-say = "Stiff insulating boards above the clear cover of the front row, 1.5 m to each side of the cell, on wooden blocks that stand on the side rails: no weight comes on the cover or the posts. Everybody who reaches for the back row leans on them, and the cell passes over them."
+say = "Stiff insulating boards above the clear cover of the front row, along the whole of it, on wooden blocks that stand on the side rails: no weight comes on the cover or the posts. Everybody who reaches for the back row leans on them, and the cell passes over them."
 show = ["post-covers"]
 then = ["Front posts under boards"]
 wrong = "Without boards the worker leans on a thin sheet over live posts. A soft mat does not keep a cell of 137 kg off them."
@@ -58,7 +59,7 @@ hours = [0.25, 0.5]
 [[step]]
 id = "cover-off"
 do = "Take the cover off the back row"
-say = "Lift it straight up off the vents and pass it out at the end of the rack. From now on only insulated tools come near the back row."
+say = "Lift it straight up off the vents and pass it out behind the rack. Then insulating caps on all posts of the back row but the cell's own and those it is joined to. From now on only insulated tools come near the row."
 off = ["cover-at-cell"]
 who = ["2 electricians"]
 hours = [0.1, 0.25]
@@ -66,9 +67,9 @@ hours = [0.1, 0.25]
 [[step]]
 id = "connectors-off"
 do = "Take off the four connectors"
-say = "Insulating caps first, on all bare posts of the back row but those you work on. Then one joint at a time: hold the nut, loosen the bolt, lift the bar away, cap the post. In this model a small and a tall person see all eight joints, but it is too close to call whether they reach the far ones, and that counts touching the front row: use insulated wrenches with long handles, and two people, one to each side of the cell."
+say = "One joint at a time: hold the nut, loosen the bolt, lift the bar away, cap both posts. In this model a small and a tall person see all eight joints, but it is too close to call whether they reach the far ones, and that counts touching the front row: use insulated wrenches with long handles, and two people, one to each side of the cell."
 off = ["cell-connectors"]
-hold = { ask = "Has somebody measured, on the cables themselves, that no current flows, and are all other posts of the back row capped?", by = "a second person", then = ["No current in the battery, other posts capped"] }
+hold = { ask = "Has somebody measured on the cables between the rows that no current flows, and are all other posts of the back row capped?", by = "a second person", then = ["No current in the battery, other posts capped"] }
 wrong = "A bar that slips off its bolt lies across two posts: 12,000 A, right under the hands. An open joint with current in it draws an arc."
 facts = ["reach-back-posts", "post-height-back", "short-circuit-current"]
 who = ["2 electricians"]
@@ -90,29 +91,28 @@ id = "foam-out"
 do = "Pull out the foam on both sides"
 say = "One sheet on each side of the cell. The two gaps are 9.5 mm wide: the belt goes down them."
 off = ["foam-at-cell"]
-who = ["1 mechanic"]
+who = ["2 mechanics"]
 hours = [0.1, 0.25]
 
 [[step]]
 id = "belt"
 do = "Pass the belt under the jar"
-say = "Push the belt down one gap with a flat plastic strip, under the jar between the support rails, and up the other gap. Spreader bar on top, so that the belt does not press the jar in. Hook on and take the weight, no more."
+say = "Push the belt down one gap with a flat plastic strip, under the jar between the support rails, and up the other gap. Spreader bar on top, so that the belt does not press the jar in. Hook on and lift until the cell is just free, no more: it has to hang level."
 show = ["cell/jar", "cell/posts"]
-hold = { ask = "Does the belt lie flat under the middle of the jar on both sides, and does the cell hang level when it is just free?", by = "a second rigger", then = ["Belt under the jar, cell hangs level"] }
 wrong = "Lifted by its posts, the seal round them breaks and acid comes out. A belt that sits to one side tips the cell."
-who = ["2 riggers"]
+who = ["2 riggers", "1 electrician"]
 hours = [0.5, 1]
 
 [[step]]
 id = "cell-out"
 do = "Lift the old cell out"
-say = "Straight up by half a metre, until it is clear of the middle uprights, then out over the boards, and down on a pallet with a tray in the aisle. Guide it with a line from the side. Nobody stands under or beside its path, and nobody leans over the front row while it hangs."
+say = "Straight up by half a metre, until it is clear of the middle uprights, then out over the boards, and down on a pallet with a tray in the aisle. Guide it with a line from the side. Nobody stands under or beside its path, and nobody leans over the front row while it hangs. Then take it out of the aisle, so that there is room for the new one."
 off = ["cell"]
 lift = "truck"
-hold = { ask = "Is everybody out of the path, and is the pallet ready where the cell comes down?", by = "the rigger in charge", then = ["Nobody in the path of the cell"] }
+hold = { ask = "Does the belt lie flat under the middle of the jar, does the cell hang level, is everybody out of its path, and is the pallet ready?", by = "the rigger in charge", then = ["Belt under the jar, cell hangs level", "Nobody in the path of the cell"] }
 critical = "A cell of 137 kg hangs above live posts. It moves slowly and only once: no stop on the way, no second try above the front row."
 wrong = "It strikes the rack and the jar cracks: 23 litres of acid run over the front row. Then everybody leaves; only people in full protection come back, with soda solution."
-who = ["2 riggers", "1 mechanic"]
+who = ["2 riggers", "1 mechanic", "1 electrician"]
 hours = [0.5, 1]
 
 [[step]]
@@ -127,10 +127,10 @@ hours = [0.25, 0.5]
 [[step]]
 id = "cell-in"
 do = "Lift the new cell in"
-say = "Same belt, same path back. Its plus posts point the same way as in the cells beside it: red next to blue on both sides. Let it down between the neighbours without touching them, then pull out the belt."
+say = "Its posts capped, same belt, same path back. Its plus posts point the same way as in the cells beside it: red next to blue on both sides. The gaps are narrow: two flat plastic strips on the jars beside it lead it down, and the line from the side holds it straight. Then pull out the belt."
 on = ["cell"]
 lift = "truck"
-hold = { ask = "Same type, charged, its voltage and the density of its acid on the record, its vent on, and plus on the right side?", by = "a second electrician", then = ["New cell charged and checked"] }
+hold = { ask = "Is it the same type, charged, its voltage and the density of its acid on the record, plus on the right side? Does it hang level, and is everybody out of its path?", by = "a second electrician and the rigger in charge", then = ["New cell charged and checked"] }
 critical = "Again 137 kg above live posts: everybody out of the path, one slow move."
 wrong = "Turned round, the cell works against the 59 others: the battery loses 4 V, and in a blackout the cell is driven backwards and gets hot."
 who = ["2 riggers", "1 mechanic", "1 electrician"]
@@ -146,15 +146,25 @@ who = ["2 mechanics", "1 electrician"]
 hours = [0.5, 1]
 
 [[step]]
+id = "contacts"
+do = "Clean the contacts and measure"
+say = "Caps off one joint at a time. Brush every contact face bright and grease it at once. One connector goes on first, loosely, on one side of the cell; then measure across the open joint on its other side."
+show = ["cell/posts"]
+wrong = "If there is a voltage across the open joint, current can still flow somewhere: the last bar would close the circuit with an arc."
+facts = ["voltage-between-rows"]
+who = ["2 electricians"]
+hours = [0.5, 1]
+
+[[step]]
 id = "connectors-on"
 do = "Put the connectors back"
-say = "Brush every contact face bright and grease it at once. Measure between the new post and its neighbour before a bar joins them. Bars on, bolts in by hand, then tighten with a wrench set to the value in the cell maker's instructions."
+say = "Bars on, bolts in by hand, then tighten with an insulated wrench set to the value in the cell maker's instructions, while a second one holds the nut."
 on = ["cell-connectors"]
-hold = { ask = "Are the faces bright and greased, and does the meter show nothing across the joint that is closed next?", by = "a second electrician", then = ["Contact faces clean and greased", "No voltage across the open joint"] }
-wrong = "A loose joint gets hot when the battery is needed most. Too tight, the soft lead of the post gives way. If there is voltage across the joint, a current path is still closed somewhere."
+hold = { ask = "Are the faces bright and greased, and did the meter show nothing across the last open joint?", by = "a second electrician", then = ["Contact faces clean and greased", "No voltage across the open joint"] }
+wrong = "A loose joint gets hot when the battery is needed most. Too tight, the soft lead of the post gives way."
 facts = ["pull-on-spanner", "bolt-torque"]
 who = ["2 electricians"]
-hours = [1, 2]
+hours = [0.5, 1]
 
 [[step]]
 id = "joint-resistance"
@@ -170,7 +180,6 @@ id = "whole-battery"
 do = "Measure the whole battery"
 say = "Between the two terminal plates, with the switch still open: about 124 V at rest, 2.06 V for each of 60 cells. Then the new cell by itself."
 show = ["terminal-plates", "cell"]
-hold = { ask = "Is the voltage that of sixty cells, and not 4 V less?", by = "the engineer", then = ["Whole battery measured, no cell reversed"] }
 wrong = "About 4 V less means that the new cell stands the wrong way round. The meter across the open joint could not show that."
 facts = ["nominal-voltage"]
 who = ["1 electrician", "1 engineer"]
@@ -178,43 +187,52 @@ hours = [0.25, 0.5]
 
 [[step]]
 id = "cover-on"
-do = "Count the tools, boards off, cover on"
-say = "Take the caps off the posts, count them and the tools against the list, look along both rows with a lamp. Then the cover goes back on the back row, and the boards come off the front row."
+do = "Cover on, boards off, tools counted"
+say = "Caps off the posts, and the cover back on the back row. Then the boards and their blocks off the front row. Count caps, blocks and tools against the list, and look along both rows with a lamp."
 on = ["cover-at-cell"]
 ends = ["Front posts under boards"]
+hold = { ask = "Is the voltage that of sixty cells, and not 4 V less?", by = "the engineer", then = ["Whole battery measured, no cell reversed"] }
 wrong = "A spanner left under a cover lies there until something shakes the rack."
 who = ["2 electricians"]
 hours = [0.25, 0.5]
 
 [[step]]
-id = "switch-closed"
-do = "Match the voltage and close the switch"
-say = "Set the charger so that the voltage on both sides of the switch is the same. Take off the lock and the tag, close the switch, watch the current."
+id = "match-voltage"
+do = "Match the voltage"
+say = "The battery stands at about 124 V, and the supply at up to 135 V. Bring the supply down until a meter across the open switch shows less than 1 V; that limit is our own choice."
 show = ["terminal-plates"]
-hold = { ask = "Is the voltage the same on both sides of the open switch?", by = "the engineer and the control room", then = ["Voltage of the battery matches the supply's"] }
-ends = ["Battery switch open and locked"]
-wrong = "Closed at a different voltage, a large current flows in the same moment."
 facts = ["float-voltage"]
 who = ["1 electrician", "1 operator"]
-hours = [0.5, 2]
+hours = [0.25, 1]
+
+[[step]]
+id = "switch-closed"
+do = "Close the battery switch"
+say = "Take off the lock and the tag, close the switch, and watch the current."
+show = ["terminal-plates"]
+hold = { ask = "Is the voltage the same on both sides of the open switch, and is every tool, cap and block on the list accounted for?", by = "the engineer and the control room", then = ["Voltage of the battery matches the supply's"] }
+ends = ["Battery switch open and locked"]
+wrong = "Closed at a different voltage, a large current flows in the same moment. A spanner that nobody misses is found by the short circuit."
+who = ["1 electrician", "1 operator"]
+hours = [0.25, 0.5]
 
 [[step]]
 id = "charge"
 do = "Charge until the current is steady"
-say = "Keep the battery on charge and the room aired: charging makes hydrogen. Read the charging current every hour. When it stays the same, read the voltage of each cell and the density of its acid."
+say = "Keep the battery on charge and the room aired: charging makes hydrogen. Read the charging current every hour. When it stays the same, read the voltage of each cell and the density of its acid, one row at a time with its cover off, dressed as before."
 show = ["cell", "other-cells"]
-hold = { ask = "Has the current been steady for three readings, and is no cell low?", by = "the engineer", then = ["Charged until the current is steady, every cell's voltage read"] }
 wrong = "Handed back half charged, it lasts half as long in a blackout, and nobody sees it from outside."
 facts = ["hydrogen-highest"]
-who = ["1 electrician"]
+who = ["2 electricians"]
 hours = [8, 24]
 
 [[step]]
 id = "hand-back"
 do = "Take the other battery off, hand back"
-say = "When the control room says so, and this battery is back in service, switch the other one away. Write down what was changed. Read the new cell's voltage every week for the first months: one new cell among old ones is a stopgap."
+say = "Switch the other battery away. Write down what was changed. Read the new cell's voltage every week for the first months: one new cell among old ones is a stopgap."
 show = ["terminal-plates"]
 ends = ["Another battery carries the loads"]
+hold = { ask = "Was the charging current steady for three readings, is no cell low, are all covers on, and may the other battery go?", by = "the engineer and the control room", then = ["Charged until the current is steady, every cell's voltage read"] }
 facts = ["blackout-time"]
 who = ["1 electrician", "1 operator"]
 hours = [0.5, 1]
