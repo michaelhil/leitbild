@@ -24,6 +24,7 @@
   grid.style.gridTemplateColumns = `repeat(${spec.cols}, ${spec.tileWidth}px)`;
   const waits = [];
   for (const t of spec.tiles) {
+    if (!t.src) { grid.append(document.createElement('div')); continue; }   // an empty place in a row
     const f = document.createElement('figure'), img = new Image(), c = document.createElement('figcaption');
     img.src = t.src; c.textContent = t.label; f.append(img, c); grid.append(f);
     waits.push(img.decode().catch(() => { c.textContent += ' (image missing)'; }));
