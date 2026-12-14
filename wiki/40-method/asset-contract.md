@@ -226,7 +226,7 @@ C_rotor = { moves = "ways.rotor", with = "C_cover" }   # hangs on the cover, whi
 
 | Table | Holds |
 |---|---|
-| `[materials]` | this asset's own materials: `name = { color = "#rrggbb", metallic, roughness, note, emissive, texture, tile, gain, screen }`, all but the colour optional; a name of the shared palette is refused (section 7) |
+| `[materials]` | this asset's own materials: `name = { color = "#rrggbb", metallic, roughness, note, emissive, texture, tile, gain, screen, opacity }`, all but the colour optional; `opacity`, above 0 and below 1, makes it clear; a name of the shared palette is refused (section 7) |
 | `[stage]` | `min` and `max`, the fixed frame of the orthographic pictures, so that pictures of two builds can be laid over one another |
 | `[budget]` | `triangles`, `primitives`, `bytes`, where the limits differ from section 12; a new asset keeps the defaults |
 | `[clearance]` | `min`, the smallest gap in metres, and `watch`, pairs of parts: the check sweeps the joints' limits, alone and together (`tools/clearance.ts`). A screen, not a proof: its report says what it cannot see |
