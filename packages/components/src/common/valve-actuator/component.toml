@@ -72,7 +72,7 @@ room-for-motor = { value = "102 mm", unit = "mm", label = "Free space behind the
 before-running = { value = ["Grease checked, worm in grease", "Limit and torque switches set", "Switch cover on, with its gasket", "Moved off its end by hand, then started by motor and stopped half way"], label = "Before it runs again, in this order" }
 off-first = { label = "Must be off first" }
 before-lifting = { label = "Before it is lifted" }
-# asked for, and not public
+# asked for, and found in no open source
 motor-power = { unit = "kW", label = "Motor, rated power" }
 spring-pack-stiffness = { label = "Stiffness of the spring pack" }
 earthquake-loads = { label = "Shaking it is tested for" }

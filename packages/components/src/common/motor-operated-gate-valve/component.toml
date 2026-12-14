@@ -73,7 +73,7 @@ stud-torque = { value = "1071 N.m", allowed = [712, 1424], label = "Torque for t
 # the whole
 before-running = { value = ["Nobody's hand at the wheel, safety tags cleared", "Packing gland tightened evenly, no drips", "Stem threads clean and greased", "Stem clamp off", "Actuator's switches set and its cover on", "Stroked once by motor and timed"], label = "Before it runs again, in this order" }
 over-before-running = { value = ["Pipe section shut off, drained and vented", "Stem clamped", "Actuator locked off"], label = "Must be over before it runs again, in this order" }
-# asked for, and not public
+# asked for, and found in no open source
 nozzle-loads = { label = "Forces the pipe may put on it" }
 seat-leakage = { label = "Leak allowed past the shut wedge" }
 
