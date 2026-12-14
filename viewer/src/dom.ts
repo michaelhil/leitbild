@@ -17,6 +17,10 @@ export function refill(into: HTMLElement, ...nodes: Node[]): void {
   into.replaceChildren(...nodes); if (kept === undefined) return;
   const all = [...into.querySelectorAll<HTMLElement>("a, button, input, summary, [tabindex]")].filter((e) => !(e as HTMLButtonElement).disabled); (all.find((e) => key(e) === kept) ?? all[0])?.focus({ preventScroll: true });
 }
+/** A link to another site, in a tab of its own. */
+export function away(label: string, href: string): HTMLAnchorElement { const a = h("a", null, label); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
+/** A text whose addresses are links, each read as the site it leads to. */
+export const linked = (text: string): (Node | string)[] => text.split(/(https:\/\/[^\s),]*[^\s),.])/).map((x) => x.startsWith("https://") ? away(new URL(x).hostname.replace(/^www\./, ""), x) : x);
 /** A link to an address of this site; one that follows from what is shown is given as a function, and `relink` asks it again. */
 const asked = new WeakMap<HTMLAnchorElement, () => string>();
 export function link(label: string, href: string | (() => string), cls?: string): HTMLAnchorElement {

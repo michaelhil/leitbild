@@ -15,7 +15,7 @@ import { brief, startReach, type Reaching, type Scene } from "./component-reach.
 import { SIMULATIONS } from "../../simulations/index.ts";
 import { covered, jobPanel, lookAt, MOVE_MS, stepsOf, summary, workAt, type Work } from "./component-job.ts";
 import { isCurve, KNOWN, quantity, sorted, spread } from "./component-facts.ts";
-import { button, h, link, refill, relink } from "./dom.ts";
+import { away, button, h, link, linked, refill, relink } from "./dom.ts";
 import { brand, icon, iconAction, linkButton, wirePanel } from "./room-controls.ts";
 import { API } from "./room-paths.ts";
 
@@ -213,18 +213,25 @@ export async function startComponentApp() {
     const row = factOf(f); row.dataset.fact = f.name; row.open = opened().includes(f.name); row.ontoggle = () => { const others = opened().filter((x) => x !== f.name); if (row.open === (others.length === opened().length)) say({ fact: [...others, ...(row.open ? [f.name] : [])].join(",") });
       for (const twin of inside.querySelectorAll<HTMLDetailsElement>(`[data-fact="${CSS.escape(f.name)}"]`)) twin.open = row.open; }; return row;      // a fact of two connections is one fact
   };
+  /** "[2] 31 inches": the key leads to the source of that number in the list beside the fact. */
+  const keyed = (text: string, f: Fact) => {
+    const all = ([card!, ...card!.parts].find((x) => x.facts.includes(f))?.facts.find((x) => x.name === "sources")?.value ?? []) as unknown[];
+    return text.split(/(\[\d+\])/).map((x) => { const href = /^\[\d+\]$/.test(x) && /https:\/\/[^\s,]+/.exec(String(all[Number(x.slice(1, -1)) - 1]))?.[0]; return href ? away(x, href) : x; });
+  };
   function factOf(f: Fact): HTMLDetailsElement {
     const known = f.known ? KNOWN[f.known] ?? { word: f.known, means: "", tone: "weak" as const } : undefined, text = quantity(f), vs = [f.value].flat();
+    // what was read, each with its address: how it is known is no question here
+    const sources = vs.length > 0 && vs.every((v) => typeof v === "string" && v.includes("https://"));
     const numbers = isCurve(f), list = !text && Array.isArray(f.value) && links(f.value);
-    const lines = !text && !numbers && !list && vs.length > 1 && vs.some((v) => String(v).includes(" ")) ? h("span", "cp-lines", ...vs.map((v) => h("span", null, String(v)))) : undefined;
-    const words = !text && !numbers && !list && f.value !== undefined ? vs.map((v) => v === true ? "Yes" : v === false ? "No" : String(v)).join(", ") : undefined;
+    const lines = !sources && !text && !numbers && !list && vs.length > 1 && vs.some((v) => String(v).includes(" ")) ? h("span", "cp-lines", ...vs.map((v) => h("span", null, String(v)))) : undefined;
+    const words = sources ? String(vs.length) : !text && !numbers && !list && f.value !== undefined ? vs.map((v) => v === true ? "Yes" : v === false ? "No" : String(v)).join(", ") : undefined;
     const row = h("details", "cp-fact" + (words && words.length > 26 ? " cp-long" : ""), h("summary", null, h("span", "cp-name", f.label),
       h("span", "cp-value" + (f.value === undefined ? " cp-unset" : ""), f.fault ? "Not usable" : f.each ? "Set by each plant" : f.value === undefined ? "Not known" : text ?? (numbers ? curve(vs as number[]) : list || lines || words || "")),
-      known && h("span", "cp-known cp-" + known.tone, (words || list) && f.known === "assumed" ? "Our judgement" : known.word)));
+      known && !sources && h("span", "cp-known cp-" + known.tone, (words || list) && f.known === "assumed" ? "Our judgement" : known.word)));
     const body = h("div", "cp-why");
     if (f.fault) body.append(h("p", null, f.fault));
     if (f.value === undefined) body.append(h("p", null, f.each ? "A plant that uses it states its own value" + (f.unit ? `, in ${f.unit}.` : ".") : "It is needed, and no public source gives it."));
-    if (f.evidence) body.append(h("p", null, f.evidence)); else if (known) body.append(h("p", null, known.means));
+    if (sources) body.append(...vs.map((v) => h("p", null, ...linked(String(v))))); else if (f.evidence) body.append(h("p", null, ...keyed(f.evidence, f))); else if (known) body.append(h("p", null, known.means));
     for (const s of spread(f)) body.append(h("p", null, s));
     if (numbers) body.append(h("p", "cp-fine", (vs as number[]).map((v) => Number(v.toPrecision(3))).join(", ") + (f.unit ? " " + f.unit : "")));
     row.append(body); return row;

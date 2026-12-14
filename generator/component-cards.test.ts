@@ -6,12 +6,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "../server/room-library.ts";
 import { read } from "../shared/components/src/index.ts";
-import { comesOut, type ComponentCard } from "../shared/component-card.ts";
+import { comesOut, type CardPart, type ComponentCard } from "../shared/component-card.ts";
 import type { Manifest } from "../shared/manifest.ts";
 import { BODIES } from "../shared/reach.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
 import { hrefOf, readAt, type At } from "../viewer/src/component-address.ts";
-import { card, cardFiles, cardList, taken } from "./component-cards.ts";
+import { card, cardFiles, cardList, SHARED, taken } from "./component-cards.ts";
 
 const tmp = mkdtempSync(join(tmpdir(), "synergon-cards-")); let cards: ComponentCard[], library: Awaited<ReturnType<typeof loadRoomLibrary>>;
 beforeAll(async () => { library = await loadRoomLibrary(join(tmp, "build")); cards = library.cards; }, 120_000);
@@ -125,6 +125,17 @@ test("a size the model is drawn with and the component states is one number", ()
   }
   expect(checked).toBeGreaterThan(3); expect(off).toEqual([]);
 });
+// the shared components that have a model of their own
+const machines = () => cards.filter((c) => c.release && !c.root && c.from === SHARED);
+test("every connection of a shared component that has a model has its place in it", () => {
+  expect(machines().length).toBeGreaterThan(0);
+  expect(machines().flatMap((c) => c.ports.filter((p) => !p.node).map((p) => `${c.id}: ${p.id} has no D_${p.id.replaceAll("-", "_")}`))).toEqual([]);
+});
+test("what can be taken out of a shared component has a mass: a hoist has to carry it", () => {
+  const said = (p: CardPart, name: string) => p.facts.find((f) => f.name === name)?.value;
+  const loose = cards.filter((c) => c.from === SHARED).flatMap((c) => c.parts.filter((p) => said(p, "removable") === true || (p.type && comesOut(c, p))).map((p) => ({ at: c.id + "/" + p.id, mass: said(p, "mass") })));
+  expect(loose.length).toBeGreaterThan(20); expect(loose.filter((x) => typeof x.mass !== "number")).toEqual([]);
+});
 
 /** Cubic metres inside the closed surfaces of each node's own mesh, by node name (the plain GLB generator/glb.ts writes). */
 function volumes(glb: Uint8Array): Map<string, number> {
@@ -141,12 +152,16 @@ function volumes(glb: Uint8Array): Map<string, number> {
   }));
 }
 
-test("a metal part that states its mass is drawn with about as much metal", () => {
+/** The parts inside a part, at any depth. */
+const inside = (parts: readonly CardPart[], p: CardPart): CardPart[] => parts.filter((q) => q.parent === p.id).flatMap((q) => [q, ...inside(parts, q)]);
+test("a part that states its mass is drawn with about as much metal, or as much of what it says it is made of", () => {
   const models = new Map<string, Map<string, number>>(), off: string[] = []; let checked = 0;
   for (const c of cards.filter((x) => x.release && !x.root)) for (const p of c.parts) {
-    const mass = p.facts.find((f) => f.name === "mass"); if (typeof mass?.value !== "number" || mass.range === undefined || !p.node || c.parts.some((q) => q.parent === p.id)) continue;
+    // the mass is that of one piece; pieces that state a mass of their own are weighed by themselves
+    const said = (name: string) => p.facts.find((f) => f.name === name), mass = said("mass"), within = inside(c.parts, p), [density, count] = [said("density")?.value ?? 7850, said("count")?.value ?? 1] as [number, number];
+    if (typeof mass?.value !== "number" || mass.range === undefined || !p.node || within.some((q) => q.facts.some((f) => f.name === "mass"))) continue;
     let of = models.get(c.release!); if (!of) models.set(c.release!, of = volumes(new Uint8Array(library.files.get(library.catalog.releases.find((r) => r.id === c.release)!.modelUrl)!)));
-    const kg = (of.get(p.node) ?? 0) * 7850 * (mass.unit === "t" ? .001 : 1); checked++;
+    const drawn = [p, ...within].reduce((sum, q) => sum + (of.get(q.node!) ?? 0), 0), kg = drawn * density / count * (mass.unit === "t" ? .001 : 1); checked++;
     if (Math.abs(kg - mass.value) > mass.range) off.push(`${c.id}/${p.id}: drawn ${kg.toFixed(0)}, stated ${mass.value} ± ${mass.range}`);
   }
   expect(checked).toBeGreaterThan(10); expect(off).toEqual([]);

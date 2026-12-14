@@ -4,6 +4,7 @@
 "%" = { of = "ratio", factor = 0.01 }
 count = { of = "count", factor = 1 }
 s = { of = "time", factor = 1 }
+ms = { of = "time", factor = 0.001 }
 min = { of = "time", factor = 60 }
 h = { of = "time", factor = 3600 }
 y = { of = "time", factor = 31557600 }
@@ -11,6 +12,7 @@ m = { of = "length", factor = 1 }
 cm = { of = "length", factor = 0.01 }
 mm = { of = "length", factor = 0.001 }
 in = { of = "length", factor = 0.0254 }
+m2 = { of = "area", factor = 1 }
 m3 = { of = "volume", factor = 1 }
 mm3 = { of = "volume", factor = 1e-9 }
 l = { of = "volume", factor = 0.001 }
@@ -31,18 +33,30 @@ kPa = { of = "absolute pressure", factor = 1000 }
 bar = { of = "absolute pressure", factor = 100000 }
 MPa = { of = "absolute pressure", factor = 1000000 }
 "Pa(g)" = { of = "gauge pressure", factor = 1 }
+"bar(g)" = { of = "gauge pressure", factor = 100000 }
+"MPa(g)" = { of = "gauge pressure", factor = 1000000 }
 # The one unit of temperature: degrees Celsius and Fahrenheit have an offset, which a factor cannot carry.
 K = { of = "temperature", factor = 1 }
 dK = { of = "temperature difference", factor = 1 }
+"W/(m2.K)" = { of = "heat transfer coefficient", factor = 1 }
 rpm = { of = "rotation rate", factor = 1 }
 "1/h" = { of = "rate", factor = 1 }
 "kg.m2" = { of = "inertia", factor = 1 }
 W = { of = "power", factor = 1 }
 kW = { of = "power", factor = 1000 }
 MW = { of = "power", factor = 1000000 }
+kVA = { of = "apparent power", factor = 1 }
+MVA = { of = "apparent power", factor = 1000 }
+J = { of = "energy", factor = 1 }
+kJ = { of = "energy", factor = 1000 }
+kWh = { of = "energy", factor = 3600000 }
 V = { of = "voltage", factor = 1 }
 kV = { of = "voltage", factor = 1000 }
 A = { of = "electric current", factor = 1 }
+mA = { of = "electric current", factor = 0.001 }
+kA = { of = "electric current", factor = 1000 }
+"A.h" = { of = "electric charge", factor = 1 }
+Ohm = { of = "resistance", factor = 1 }
 Hz = { of = "frequency", factor = 1 }
 rad = { of = "angle", factor = 1 }
 deg = { of = "angle", factor = 0.017453292519943295 }

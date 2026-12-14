@@ -41,9 +41,9 @@ describe("our pump", () => {
     expect(Math.abs(hot.flow / v.flow - 1)).toBeLessThan(0.005); expect(Math.abs(hot.speed / RPM / v.speed - 1)).toBeLessThan(0.005);
     const later = run(ours, hot, ON, 600).at(-1)!; expect(later.speed).toBeCloseTo(hot.speed, 6); expect(later.oil).toBeCloseTo(hot.oil, 2); expect(later.winding).toBeCloseTo(hot.winding, 2);
   });
-  test("starts in some twelve seconds, within what the library allows, slower on a weak supply, and not at all on a very weak one", () => {
-    const time = (volts: number) => run(ours, cold, { ...ON, volts, lift: true }, 120).findIndex((s) => s.speed / RPM > 0.95 * 1500);
-    expect(simulation.begin(ours, "standing").read().speed).toBe(0); const fact = pump.facts.find((x) => x.name === "start-time")!; expect(time(1)).toBeWithin((fact.value as number) - fact.range!, 15); expect(time(0.8)).toBeWithin(20, 29); expect(time(0.5)).toBe(-1);
+  test("starts in the times the library states for full and for 80 % voltage, and not at all on a very weak supply", () => {
+    const time = (volts: number) => run(ours, cold, { ...ON, volts, lift: true }, 120).findIndex((s) => s.speed / RPM >= 0.95 * v.speed);
+    expect(simulation.begin(ours, "standing").read().speed).toBe(0); const [full, weak] = pump.facts.find((x) => x.name === "start-times")!.value as [number, number]; expect(Math.abs(time(1) - full)).toBeLessThan(1.1); expect(Math.abs(time(0.8) - weak)).toBeLessThan(1.1); expect(time(0.5)).toBe(-1);
   });
   test("accounts for its energy: what goes in and does not come out is in the rotor, the water, the windings and the oil", () => {
     const held = (s: State) => v.inertia * s.speed ** 2 / 2 + v.inertance * s.flow ** 2 / 2 / v.density + v.windingHeat * s.winding + v.oilHeat * s.oil;
@@ -150,7 +150,7 @@ describe("values that cannot be", () => {
   test.each([
     ["missing", { inertia: undefined, hot: undefined }, /rated-temperature \(K\) is not stated\n.*rotor-inertia \(kg.m2\) is not stated/],
     ["no number", { inertia: NaN }, /rotor-inertia: NaN/], ["typed in percent", { efficiency: 84 }, /efficiency: 84 1 is impossible/], ["one number for a list", { head: 1 }, /characteristic-head: a list of numbers/],
-    ["a curve that is too short", { torque: [0, 1] }, /characteristic-torque has 2 points/], ["a curve that turns back", { slips: [0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.6, 0.4, 0.8, 1] }, /slip-curve does not rise/],
+    ["a curve that is too short", { torque: [0, 1] }, /characteristic-torque has 2 points/], ["a curve that turns back", { slips: (ours.slips as number[]).map((x, i, all) => i === 40 ? all[41]! : i === 41 ? all[40]! : x) }, /slip-curve does not rise/],
     ["faster than the motor's field", { speed: 1500 }, /not below the 1500 rpm/], ["a motor too weak", { power: 2e6 }, /2.0 MW cannot drive/], ["a motor for another speed", { pairs: 1 }, /it would run at \d+ rpm/], ["a curve for another pump", { head: (ours.head as number[]).map((x) => 2 * x) }, /it would run at .* kg\/s/], ["windings nothing cools", { windingCooling: 100 }, /windings would always be above the limit/],
     ["an alarm after the stop", { oilAlarm: 370 }, /bearing-alarm is not below/], ["a table that ends too soon", { hot: 619 }, /table of water has to reach/], ["a cliff in the motor's curve", { slips: (ours.slips as number[]).map((x, i, all) => i === 3 ? all[2]! + 0.001 : x), torques: (ours.torques as number[]).map((x, i) => i === 3 ? x + 1.5 : x) }, /too quick for steps/], ["too quick", { inertia: 110 }, /too quick for steps/],
   ] as [string, Record<string, unknown>, RegExp][])("%s", (_, change, says) => { expect(why(change)).toMatch(says); });

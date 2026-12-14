@@ -2,7 +2,7 @@
 title: The component page
 tldr: The page /components/ shows every component of the library on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work through an opening, and runs its simulation. Its address says all that is shown, so any view can be sent as a link.
 status: living
-updated: 2026-12-13
+updated: 2026-12-14
 tags: [components, viewer, links, jobs, briefing, reach, simulation]
 ---
 
@@ -81,6 +81,17 @@ Nothing lists the names. Who shows something new reads `at.<name>` and says `set
 | `generator/jobs.ts` | Reads the job files, strictly |
 | `tools/ways.ts`, `tools/jobs.ts` | Whether the parts can move as stated without meeting anything |
 
+## What a card says of a value
+
+- **Sources.** A component may state `sources`, a list with one entry for each: "[1] title, link, read or extract". The page shows them as
+  links. The evidence of a value that is from a document begins with the number of its source, and the number on the page leads to it.
+  A test refuses such a value without a number, and a number without an entry, in every shared component that states sources.
+- **Mass.** The mass of a part is that of one piece; `count` says how many there are, and the page adds what all weigh together. What the
+  model is drawn with is held against it: its volume times the part's `density`, or 7,850 kg/m³ where none is stated.
+- **Connections.** Every connection of a shared component that has a model of its own has a place in it, `D_<its name>`, and what can be
+  taken out of one has a mass. Tests hold both.
+- **Units** are written with their signs (`viewer/src/component-facts.ts`); a test refuses one the library has and the page cannot write.
+
 ## A job
 
 A job names parts of the component and the component's own sentences; it holds no shapes and no weights. A step says what is done (`do`,
@@ -100,9 +111,10 @@ The check refuses a job in which
 - a hold gives a sentence nobody asks for, so that nobody would miss it.
 
 `bun tools/jobs.ts` runs it, with the parts moving through the 3-D model in the job's own order, out and back; `bun run check` does too. It
-cannot see a step nobody thought of, a wrong limit, or that the one who does the work also says go (`jobs/*/mistakes.test.ts` lists what it
+cannot see a step nobody thought of, a tool nobody named, a wrong limit, or that the one who does the work also says go (`jobs/*/mistakes.test.ts` lists what it
 sees and what it does not): a person who knows the work has to read a job before it is used for anything. **No maintenance planner of flesh and
-blood has read the seal job yet.**
+blood has read the seal job yet**, and the job says so under its steps until one has. What it says of the deck's height, of who sees the nuts
+and of who reaches them is held to what see and reach works out (the same test file).
 
 ## The briefing
 
@@ -125,8 +137,8 @@ All three are yes, no, or too close to call: the spec says how far the sizes can
 nearer to a limit than that is no answer. The two people are the 5th percentile woman and the 95th percentile man of the manikin, and a
 test measures them again.
 
-What it says of the pump: both see all the bolts of the first seal from 0.96 to 1.10 m below the openings, and nobody reaches them by
-hand. The bolts of the second and third seal are in sight from 0.94 to 1.28 m; whether they can be reached is too close to call.
+What it says of the pump: both see all the nuts of the first seal from 0.96 to 1.10 m below the openings, and nobody reaches them by
+hand: the job has them loosened and tightened with a stud tensioner on a long arm. The bolts of the second and third seal are in sight from 0.94 to 1.28 m; whether they can be reached is too close to call.
 
 **Limits.** Whether something blocks the arm is not checked, and the studs of the main flange stand around the seal. Light, hoses and other
 people are not there. Reach is enough to touch, not to pull. All of it comes from the model: a real site has to be measured.

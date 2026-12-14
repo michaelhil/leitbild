@@ -1,7 +1,5 @@
 # Three shaft seals in a row. The first leaks on purpose: clean water injected below it flows up through a film and is led away.
-# Sources: the safety report named in motor · shaft seal guidelines, EPRI NP-2965 vol. 2, https://www.osti.gov/servlets/purl/6243871
-# a 1984 book on the four-loop 1,100 MWe PWR · seal leak sizes and times, WCAP-17100-NP, https://www.nrc.gov/docs/ML1010/ML101020568.pdf
-label = "Shaft seal package"
+label = "Coolant pump shaft seals"
 
 [origin]
 made = "agent"
@@ -10,24 +8,30 @@ evidence = "Own engineering judgement; read from no source."
 
 [properties]
 function = { value = "Three seals in a row keep the reactor water in where the shaft comes out. The first leaks on purpose: clean water injected below it flows up through a thin film and is led away. Drawn in outline only: the rings, and the channels for the water, are simplified.", label = "What it does" }
-injection-flow = { value = "1.8 m3/h", unit = "m3/h", allowed = [1.4, 3], label = "Injected water", class = "document", evidence = "The same in three safety reports and a maker's page; 1.4 to 3.0 across plants." }
-leak-off-flow = { value = "0.68 m3/h", unit = "m3/h", allowed = [0.2, 1.3], label = "Leak-off above the first seal", class = "document", evidence = "Safety report of a 1,650 MWe PWR and a 1984 book on the four-loop 1,100 MWe PWR." }
+injection-flow = { value = "1.8 m3/h", unit = "m3/h", allowed = [1.4, 3], label = "Injected water", class = "document", evidence = "[1] The same in [4], in two more safety reports and on a maker's page; 1.4 to 3.0 across plants." }
+leak-off-flow = { value = "0.68 m3/h", unit = "m3/h", allowed = [0.2, 1.3], label = "Leak-off above the first seal", class = "document", evidence = "[1] The same in [4]: 3 US gallons a minute." }
 injection-temperature = { value = "328 K", range = 8, label = "Temperature of the injected water", evidence = "55 °C; plants state 40 to 70 °C." }
-stage-pressures = { value = [15.5, 0.35, 0.03], unit = "MPa", label = "Pressure below each seal, first to third", class = "document", evidence = "A 1984 book on the four-loop 1,100 MWe PWR and shaft seal guidelines, EPRI NP-2965; the first absolute, the others gauge. The guidelines have 14.8 for the first." }
-pressure-to-run = { value = "1.4 MPa", range = 0.5, unit = "MPa", label = "Least pressure across the first seal to run", evidence = "Plants state 1.4 to 2.0 MPa; that the first seal needs pressure before it turns is in EPRI NP-2965." }
-barrier-flow = { value = "9 m3/h", unit = "m3/h", allowed = [5.7, 10], label = "Cooling water to the thermal barrier", class = "document", evidence = "Safety report of a 1,650 MWe PWR and a maker's page; 5.7 in EPRI NP-2965." }
+stage-pressures = { value = [15.5, 0.35, 0.03], unit = "MPa", label = "Pressure below each seal, first to third", class = "document", evidence = "[2] 50 psi below the second seal and less than 5 below the third, gauge. The first is the pressure of this plant's water, absolute; the guidelines have 14.8 there." }
+pressure-to-run = { value = "1.4 MPa", range = 0.5, unit = "MPa", label = "Least pressure across the first seal to run", evidence = "Plants state 1.4 to 2.0 MPa; that the first seal needs pressure before it turns is in [2]." }
+barrier-flow = { value = "9 m3/h", unit = "m3/h", allowed = [5.7, 10], label = "Cooling water to the thermal barrier", class = "document", evidence = "[1] The same on a maker's page; 5.7 in [2]." }
 barrier-cooling = { value = "4000 W/K", allowed = [2500, 10000], label = "Cooling the thermal barrier gives", evidence = "Own judgement: enough that cooling water alone keeps a sound seal cool, as published; below 2,500 the leak and its heat would drive each other up." }
 water-below-seal = { value = "147 kg", allowed = [20, 160], label = "Cool water held below the first seal", class = "computed", evidence = "Published: hot water reaches the seal after 13 minutes at 0.19 kg/s. Other published times give as little as 23 kg." }
 temperature-alarm = { value = "355 K", range = 5, label = "Seal water temperature, alarm", evidence = "82 °C, seen in search extracts only." }
 temperature-stop = { value = "383 K", range = 4, label = "Seal water temperature, stop the pump", evidence = "110 °C; plants state 107 to 113 °C, seen in search extracts only." }
-both-coolings-lost = { value = "2 min", unit = "min", label = "Time to bring back one cooling, or stop the pump", class = "document", evidence = "Safety report of a 1,650 MWe PWR; some say 1 minute." }
-leak-temperature = { value = [323, 561], unit = "K", label = "Seal water temperature, the two points of the leaks below", class = "document", evidence = "Cold and hot case of the published leak figures, WCAP-17100." }
-leak-sound = { value = [0.188, 1.318], unit = "kg/s", label = "Leak with all seals sound, cold and hot", class = "document", evidence = "3 and 21 US gallons a minute (WCAP-17100), turned into mass here as cold water." }
-leak-first-failed = { value = [1.57, 4.77], unit = "kg/s", label = "Leak with the first seal failed", class = "document", evidence = "Cold 25 US gallons a minute, the second seal holding (EPRI NP-2965); hot 76 (WCAP-17100)." }
-leak-second-failed = { value = [0.188, 11.42], unit = "kg/s", label = "Leak with the second seal failed", evidence = "Hot 182 US gallons a minute, the likeliest failure once both coolings are lost (WCAP-17100). Cold is own: the first seal still holds it back." }
-leak-both-failed = { value = [30.12, 30.12], unit = "kg/s", label = "Leak with the first two seals failed", evidence = "Hot 480 US gallons a minute (WCAP-17100); taken the same when cold." }
+both-coolings-lost = { value = "2 min", unit = "min", label = "Time to bring back one cooling, or stop the pump", class = "document", evidence = "[1] Less than two minutes; some say 1 minute." }
+leak-temperature = { value = [323, 561], unit = "K", label = "Seal water temperature, the two points of the leaks below", class = "document", evidence = "[3] Cold and hot case of the published leak figures." }
+leak-sound = { value = [0.188, 1.318], unit = "kg/s", label = "Leak with all seals sound, cold and hot", class = "document", evidence = "[3] 3 and 21 US gallons a minute, turned into mass here as cold water." }
+leak-first-failed = { value = [1.57, 4.77], unit = "kg/s", label = "Leak with the first seal failed", class = "document", evidence = "[2] Cold 25 US gallons a minute, the second seal holding; hot 76 in [3]." }
+leak-second-failed = { value = [0.188, 11.42], unit = "kg/s", label = "Leak with the second seal failed", evidence = "Hot 182 US gallons a minute, the likeliest failure once both coolings are lost [3]. Cold is own: the first seal still holds it back." }
+leak-both-failed = { value = [30.12, 30.12], unit = "kg/s", label = "Leak with the first two seals failed", evidence = "Hot 480 US gallons a minute [3]; taken the same when cold." }
 torque-of-bolts = { unit = "N.m", label = "Tightening torque of the seal bolts" }
 mass = { value = "900 kg", range = 300, label = "Mass, with housings", class = "computed", evidence = "Own build-up from the sizes in a published sectional drawing; its sum comes within 6 % of the one total published with them, a single part within about 35 %." }
+sources = { value = [
+  "[1] Safety report of a 1,650 MWe PWR, sub-chapter 5.4, https://www.edfenergy.com/media/20572/download, read",
+  "[2] Shaft seal guidelines, EPRI NP-2965 vol. 2, https://www.osti.gov/servlets/purl/6243871, read",
+  "[3] Seal leak sizes and times, WCAP-17100-NP, https://www.nrc.gov/docs/ML1010/ML101020568.pdf, read",
+  "[4] Training manual of the US regulator, section 3.2, https://www.nrc.gov/docs/ML1122/ML11223A213.pdf, read",
+], label = "Sources" }
 off-first = { label = "Must be off first" }
 before-lifting = { label = "Before it is lifted" }
 

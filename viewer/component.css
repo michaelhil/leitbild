@@ -11,7 +11,7 @@
 .cp-crumbs { display: flex; flex-wrap: wrap; gap: 2px 4px; font-size: 12px; }
 .cp-crumbs a { color: var(--rm-muted); text-decoration: none; } .cp-crumbs a:hover { color: var(--rm-accent); text-decoration: underline; }
 .cp-crumbs a + a::before { content: "›"; margin-right: 4px; color: #a3aea5; }
-.cp-fine { font-size: 12px; color: var(--rm-muted); margin: 0; } .cp-fine a, .cp-link { color: var(--rm-accent); text-underline-offset: 2px; }
+.cp-fine { font-size: 12px; color: var(--rm-muted); margin: 0; } .cp-fine a, .cp-why a, .cp-link { color: var(--rm-accent); text-underline-offset: 2px; }
 .cp-part { display: flex; align-items: center; gap: 8px; }
 .cp-ways { display: inline-flex; border: 1px solid #cdd5ca; border-radius: 7px; background: #fff; padding: 2px; }
 .cp-ways button { min-height: 28px; padding: 0 9px; border: 0; border-radius: 5px; background: none; font-size: 12px; color: var(--rm-muted); white-space: nowrap; }

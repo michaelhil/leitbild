@@ -2,8 +2,8 @@
 # the pump's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
 job = "Replace the shaft seals"
 about = "All three seals come out and new ones go in, through the openings of the motor stand. The motor stays where it is. The parts and the water in them give off radiation, so the crew plans to be near the pump as briefly as it can."
-basis = "The order of the work follows a published list for this job at power plants (Dionne and Baum, 1984, https://www.osti.gov/servlets/purl/6061305). The split into steps, the people and the hours are our own estimates. A study for the US regulator counted 300 person-hours for one pump; ours come to less, because they leave out changing clothes, waiting, shielding and training."
-note = "Fictional pump. For understanding and planning, not for carrying out work."
+basis = "The main order follows a published list for this job at power plants (Dionne and Baum, 1984, page 7, https://www.osti.gov/servlets/purl/6061305). That list also takes off the oil pan under the motor, and puts its oil back; this pump has a spool piece, and the room it leaves is enough, so the oil stays in. That the first seal is held by studs made to be stretched or heated is from the pump's first source, page 8. The tools, the split into steps, the people and the hours are our own estimates. A study for the US regulator counted 300 person-hours for one pump; ours come to less, because they leave out changing clothes, waiting, shielding and training."
+note = "Fictional pump. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
 start = ["New seals on site and checked against the pump's record", "Motor locked off", "Loop cold and almost without pressure", "Injected and cooling water shut off and drained"]
 through = ["motor-stand"]
 
@@ -18,7 +18,7 @@ over = "seal-package/stage-1"
 [[step]]
 id = "set-up"
 do = "Set up the work area"
-say = "Lay the deck round the pump, hang the chain hoist in the motor stand, and count every tool that comes in."
+say = "Lay the deck round the pump, in this model 0.96 to 1.10 m below the lower edge of the openings: from there everybody sees all the nuts of the first seal. All work on the seals is done from this deck, through the openings. Hang the chain hoist in the motor stand, and count every tool that comes in, the stud tensioner and the long keys too."
 show = ["motor-stand"]
 hold = { ask = "Has the area been surveyed and released, and has somebody seen on the spot that the motor is locked off and the water lines are drained?", by = "radiation protection and the control room", then = ["Area surveyed and released"] }
 wrong = "A tool that is not on the list can stay in the pump, and nobody will look for it."
@@ -91,7 +91,7 @@ hours = [1, 4]
 [[step]]
 id = "cartridge-out"
 do = "Lift out the second and third seal"
-say = "Lift them in one piece, straight up until they are clear of the shaft, then out through the opening."
+say = "Undo their bolts from the deck with a long key: in this model it is too close to call whether a hand gets there. Lift both seals in one piece, straight up until they are clear of the shaft, then out through the opening."
 off = ["seal-package/cartridge"]
 lift = "stand-hoist"
 who = ["3 mechanics", "1 radiation protection"]
@@ -100,20 +100,20 @@ hours = [1, 2]
 [[step]]
 id = "first-seal-out"
 do = "Lift out the first seal and cover the opening"
-say = "Lift it the same way. Put the cover on before anyone turns to anything else."
+say = "From the deck everybody sees the nuts, and nobody reaches them by hand. Set the stud tensioner on the studs with a long arm, connect it, let it stretch them, and run the nuts off. Count the nuts; the studs stay in the flange. Lift the seal out the same way as the other two. Put the cover on before anyone turns to anything else."
 off = ["seal-package/stage-1"]
 on = ["opening-cover"]
 lift = "stand-hoist"
 hold = { ask = "Is everything above the opening tied on or taken away, are all pockets empty, and is the cover ready?", by = "a second person", then = ["Nothing loose above the opening"] }
 critical = "The pump is open. What falls in now can stop the plant from starting again."
-wrong = "A bolt or a tool falls in beside the shaft, and the search takes longer than the job."
+wrong = "A nut or a tool falls in beside the shaft, and the search takes longer than the job."
 who = ["3 mechanics", "1 radiation protection"]
 hours = [1, 2]
 
 [[step]]
 id = "clean"
 do = "Clean the seat and the shaft"
-say = "Lift the cover only where you are working, a part of the ring at a time. Look for scratches on every surface a seal will rest on."
+say = "Lift the cover only where you are working, a part of the ring at a time. The seat lies lower than the nuts, out of reach of a hand: use cloths, lamp and mirror on long handles, each tied on. Look for scratches on every surface a seal will rest on, and for damage on the threads of the studs."
 show = ["pump-shaft", "main-flange"]
 wrong = "The pump is open at the lifted edge, and the worker leans over it: a cloth can fall in. A scratch left on the seat is a leak at start-up."
 who = ["1 mechanic", "1 inspector", "1 radiation protection"]
@@ -122,7 +122,7 @@ hours = [2, 4]
 [[step]]
 id = "first-seal-in"
 do = "Set in the new first seal"
-say = "Take the cover off, lower the seal square onto its seat, and tighten its bolts in stages, each opposite the last."
+say = "Take the cover off and lower the seal square over its studs onto its seat. Run the nuts on with a long key, and count them. Then set the stud tensioner on the studs, stretch them in stages, each opposite the last, and turn the nuts down before the pressure is let off."
 off = ["opening-cover"]
 on = ["seal-package/stage-1"]
 lift = "stand-hoist"
@@ -135,7 +135,7 @@ hours = [2, 3]
 [[step]]
 id = "cartridge-in"
 do = "Set in the new second and third seal"
-say = "Lower them in one piece over the shaft and bolt them down."
+say = "Lower them in one piece over the shaft and bolt them down from the deck with the long key."
 on = ["seal-package/cartridge"]
 lift = "stand-hoist"
 hold = { ask = "Does the first seal sit level, measured at several places round it?", by = "the engineer", then = ["First seal sits level"] }
