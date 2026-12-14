@@ -59,7 +59,11 @@ export function card(lib: Library, id: string, from: string, edition?: BuiltEdit
   const uses = new Map<string, string[]>(), used = new Set<string>();
   if (m) {
     const nodes = new Set(m.components.map((x) => x.id)), root = m.components.find((x) => !x.parent || !nodes.has(x.parent))?.id;
-    for (const p of parts) { const n = nodeOf("C_", p.id.split("/").at(-1)!); if (nodes.has(n)) p.node = n; }
+    for (const p of parts) {
+      const n = nodeOf("C_", p.id.split("/").at(-1)!), twin = parts.find((q) => q.node === n); if (!nodes.has(n)) continue;
+      if (twin) throw new Error(`${id}: the parts "${twin.id}" and "${p.id}" would both be shown as ${n} of the model; give one of them another name`);
+      p.node = n;
+    }
     for (const x of [...m.components, ...m.surfaces]) {
       if (x.id === root) continue;
       let p = parts.find((q) => q.node === x.id);

@@ -1,15 +1,17 @@
 // The component page's cards (generator/component-cards.ts), made from the library as it is built here, and the 3-D models held
 // against the facts the library states. No component is named: what holds, holds for all of them.
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "../server/room-library.ts";
+import { read } from "../shared/components/src/index.ts";
 import { comesOut, type ComponentCard } from "../shared/component-card.ts";
+import type { Manifest } from "../shared/manifest.ts";
 import { BODIES } from "../shared/reach.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
 import { hrefOf, readAt, type At } from "../viewer/src/component-address.ts";
-import { cardFiles, cardList, taken } from "./component-cards.ts";
+import { card, cardFiles, cardList, taken } from "./component-cards.ts";
 
 const tmp = mkdtempSync(join(tmpdir(), "synergon-cards-")); let cards: ComponentCard[], library: Awaited<ReturnType<typeof loadRoomLibrary>>;
 beforeAll(async () => { library = await loadRoomLibrary(join(tmp, "build")); cards = library.cards; }, 120_000);
@@ -57,6 +59,16 @@ test("a card's model is in the catalogue, and its parts are nodes of it", () => 
     // a component of the library that is drawn at all is drawn whole: a named part without a shape is a gap in the model
     if (c.from === "Power plant") expect(c.parts.filter((p) => !p.node).map((p) => `${c.id}/${p.id}`)).toEqual([]);
   }
+});
+
+test("two parts that would be one node of the model are refused, and told apart by name they are not", () => {
+  const made = (other: string) => {
+    const dir = join(tmp, other); for (const [id, text] of [["train", `[parts.pump]\nis = "pump"\n[parts.motor]\nis = "motor"\n`], ["pump", "[parts.seal]\n"], ["motor", `[parts.${other}]\n`]] as const) { mkdirSync(join(dir, id), { recursive: true }); writeFileSync(join(dir, id, "component.toml"), text); }
+    const components = ["C_train", "C_pump", "C_motor", "C_seal", "C_shaft_seal"].map((id, i) => ({ id, label: id, parent: i ? "C_train" : null, params: [] })), box = { min: [0, 0, 0], max: [1, 1, 1] };
+    return () => card(read([dir]), "train", "Workplace", { asset: "train", release: "train@1", lifted: "", manifest: { components, surfaces: [], joints: [], datums: [], totals: { bbox: box } } as unknown as Manifest });
+  };
+  expect(made("seal")).toThrow('train: the parts "pump/seal" and "motor/seal" would both be shown as C_seal of the model; give one of them another name');
+  expect(made("shaft-seal")().parts.map((p) => [p.id, p.node])).toEqual([["pump", "C_pump"], ["pump/seal", "C_seal"], ["motor", "C_motor"], ["motor/shaft-seal", "C_shaft_seal"]]);
 });
 
 test("a component without a model of its own is shown in one that has it as a part", () => {
