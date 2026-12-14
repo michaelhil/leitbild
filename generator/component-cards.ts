@@ -21,6 +21,12 @@ export const worded = (name: string) => {
 const named = (label: string) => { const m = /^([^(:]{3,}?)\s*[:(]\s*(.+?)\)?$/s.exec(label) ?? (label.length > 40 ? /^([^,]{8,40}),\s*(.+)$/s.exec(label) : null); return m ? { label: m[1]!, about: m[2]!.charAt(0).toUpperCase() + m[2]!.slice(1) + "." } : { label }; };
 /** What it does, as the library states it, is the sentence under the name and no row of the list. */
 const told = (facts: Fact[]): { about?: string; facts: Fact[] } => { const f = facts.find((x) => x.name === "function"); return { ...(typeof f?.value === "string" ? { about: f.value } : {}), facts: facts.filter((x) => x !== f) }; };
+/** Several alike: the mass is stated for one, what they weigh together is worked out here. */
+const together = (facts: Fact[]): Fact[] => {
+  const mass = facts.find((f) => f.name === "mass"), count = facts.find((f) => f.name === "count"); if (typeof mass?.value !== "number" || typeof count?.value !== "number" || count.value === 1) return facts;
+  const all: Fact = { name: "mass-together", label: "Mass of all together", value: Number((mass.value * count.value).toPrecision(12)), ...(mass.unit ? { unit: mass.unit } : {}), known: "computed", evidence: `${count.value} times the mass of one.` };
+  return facts.flatMap((f) => f === mass ? [{ ...f, label: "Mass of one" }] : f === count ? [f, all] : [f]);
+};
 /** The heading the shared components stand under in the list. */
 const SHARED = "Power plant", SIMULATED = "Plant simulation";
 const nodeOf = (prefix: string, name: string) => prefix + name.replaceAll("-", "_");
@@ -46,7 +52,7 @@ function libraryParts(lib: Library, c: Comp, path: string[] = [], out: CardPart[
     const t = typeOf(lib, x, p), id = [...path, name].join("/");
     if (path.length > 6 || out.some((q) => q.id === id)) continue;
     const whole = t && [...lib.comps.values()].includes(t) ? t : t && lineage(lib, t).slice(1).find((b) => lib.comps.get(b.id) === b && assembly(lib, b).parts && Object.keys(assembly(lib, b).parts).length > 0);
-    out.push({ id, ...(path.length ? { parent: path.join("/") } : {}), label: p.label ?? t?.label ?? worded(name), ...(whole ? { type: whole.id } : {}), ...told(t ? facts(lib, t).filter((f) => f.value !== undefined || f.fault) : []) });
+    out.push({ id, ...(path.length ? { parent: path.join("/") } : {}), label: p.label ?? t?.label ?? worded(name), ...(whole ? { type: whole.id } : {}), ...told(t ? together(facts(lib, t).filter((f) => f.value !== undefined || f.fault)) : []) });
     if (t) libraryParts(lib, t, [...path, name], out);
   }
   return out;

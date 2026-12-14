@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "../server/room-library.ts";
-import { comesOut, type ComponentCard } from "../shared/component-card.ts";
+import { comesOut, type CardPart, type ComponentCard } from "../shared/component-card.ts";
 import { BODIES } from "../shared/reach.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
 import { hrefOf, readAt, type At } from "../viewer/src/component-address.ts";
@@ -117,12 +117,16 @@ function volumes(glb: Uint8Array): Map<string, number> {
   }));
 }
 
-test("a metal part that states its mass is drawn with about as much metal", () => {
+/** The parts inside a part, at any depth. */
+const inside = (parts: readonly CardPart[], p: CardPart): CardPart[] => parts.filter((q) => q.parent === p.id).flatMap((q) => [q, ...inside(parts, q)]);
+test("a part that states its mass is drawn with about as much metal, or as much of what it says it is made of", () => {
   const models = new Map<string, Map<string, number>>(), off: string[] = []; let checked = 0;
   for (const c of cards.filter((x) => x.release && !x.root)) for (const p of c.parts) {
-    const mass = p.facts.find((f) => f.name === "mass"); if (typeof mass?.value !== "number" || mass.range === undefined || !p.node || c.parts.some((q) => q.parent === p.id)) continue;
+    // the mass is that of one piece; pieces that state a mass of their own are weighed by themselves
+    const said = (name: string) => p.facts.find((f) => f.name === name), mass = said("mass"), within = inside(c.parts, p), [density, count] = [said("density")?.value ?? 7850, said("count")?.value ?? 1] as [number, number];
+    if (typeof mass?.value !== "number" || mass.range === undefined || !p.node || within.some((q) => q.facts.some((f) => f.name === "mass"))) continue;
     let of = models.get(c.release!); if (!of) models.set(c.release!, of = volumes(new Uint8Array(library.files.get(library.catalog.releases.find((r) => r.id === c.release)!.modelUrl)!)));
-    const kg = (of.get(p.node) ?? 0) * 7850 * (mass.unit === "t" ? .001 : 1); checked++;
+    const drawn = [p, ...within].reduce((sum, q) => sum + (of.get(q.node!) ?? 0), 0), kg = drawn * density / count * (mass.unit === "t" ? .001 : 1); checked++;
     if (Math.abs(kg - mass.value) > mass.range) off.push(`${c.id}/${p.id}: drawn ${kg.toFixed(0)}, stated ${mass.value} ± ${mass.range}`);
   }
   expect(checked).toBeGreaterThan(10); expect(off).toEqual([]);
