@@ -84,6 +84,7 @@ const unitRowSchema = z.object({
   label: text.describe('The unit\'s label.'),
   icon: text.describe('The unit type\'s icon.'),
   typeLabel: text.describe('The unit type\'s label.'),
+  describedBy: configIdSchema.optional().describe('The shared component that describes the real thing; present only when the type names one.'),
   group: z.object({ id: configIdSchema.describe('The group id.'), label: text.describe('The group\'s label.') }).strict().nullable()
     .describe('The declared group the unit belongs to; null when none.'),
   status: statusSchema,
@@ -177,6 +178,7 @@ const siteRowSchema = z.object({
   label: text.describe('The site\'s label.'),
   icon: text.describe('The site type\'s icon.'),
   typeLabel: text.describe('The site type\'s label.'),
+  describedBy: configIdSchema.optional().describe('The shared component that describes the real thing; present only when the type names one.'),
   accepting: z.boolean().nullable().describe('Whether it takes arrivals now: accepting and not destroyed; null for a place that receives no load.'),
   slots: z.object({ used: count.describe('Slots in use.'), total: count.describe('All slots.') }).strict().nullable()
     .describe('Handover slots; null for a place that receives no load.'),

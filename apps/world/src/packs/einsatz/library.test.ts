@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { COMMON, read, resolve } from '@shared/components'
 import { z } from 'zod'
 import { builtinScenarioDefinitions } from '../../scenarios/definitions.ts'
 import { einsatzConfigSchema } from './config-validation.ts'
@@ -21,6 +22,13 @@ const movingType = () => [...dispatchLibrary().comps.values()].find(type => type
 describe('Einsatz library types', () => {
   test('the library checks clean, and the base declares exactly the mapped properties', () => {
     expect(Object.keys(dispatchLibrary().comps.get('dispatch-unit')!.props).sort()).toEqual(libraryMap.map(row => row.name).sort())
+  })
+
+  test('a library type that says what describes it names a component of the shared library', () => {
+    const library = dispatchLibrary(), shared = read([COMMON])
+    const named = [...library.comps.keys()].map(id => resolve(library, id, 'described-by')).filter(answer => answer.status !== 'unset')
+    expect(named.length).toBeGreaterThan(0)
+    for (const answer of named) expect([...shared.comps.keys()]).toContain(String(answer.value))
   })
 
   test('every unit type in a bundled exercise names a library type (the freeze in apps/world/AGENTS.md)', () => {

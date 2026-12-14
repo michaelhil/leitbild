@@ -56,6 +56,7 @@ export const libraryMap: ReadonlyArray<{ readonly name: string; readonly path: R
   { name: 'return-after-idle', path: ['standingOrders', 'return', 'afterIdleS'] },
   { name: 'rules-of-engagement', path: ['standingOrders', 'roe'] },
   { name: 'withdraw-when-damaged', path: ['standingOrders', 'withdraw', 'whenDamaged'] },
+  { name: 'described-by', path: ['describedBy'] },
 ]
 
 type Table = Record<string, unknown>
