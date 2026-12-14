@@ -1,17 +1,17 @@
 ---
 name: modeling-3d-assets-from-references
 description: >-
-  Builds credible, modular, parametric 3D assets (a GLB with a named component tree, joints and
-  reference frames, plus a description file) from reference photos, sketches or partial
-  measurements, using generator code and parameter records in which every value has a source and a
-  range, camera-matched comparison against the photos, automated checks and an independent
-  reviewer. Use whenever the task is to model, reconstruct, block out, refine, re-dimension,
-  review or resume a 3D model of a physical object (workstation, cockpit, rig, console, vehicle
-  interior, machine, furniture, equipment) from pictures or incomplete data, even if the user only
-  says "make a 3D model of this from these photos"; when a model must stay adjustable as real
-  measurements arrive; or when a component and joint decomposition is needed for ergonomic
-  assessment or simulation. Not for photogrammetry or 3D scanning, free-form sculpting, texture
-  painting or text-to-3D generation.
+  Builds a credible, modular, parametric 3D asset (a GLB with a named component tree, joints and
+  reference frames, plus a description file) of one real object that somebody photographed or
+  measured, using generator code, parameter records in which every value has a source and a range,
+  camera-matched comparison against the photos, automated checks and an independent reviewer. Use
+  to model, reconstruct, block out, refine, re-dimension, review or resume a 3D model of a physical
+  object (workstation, cockpit, rig, console, vehicle interior, furniture, equipment) from photos,
+  sketches or partial measurements, even if the user only says "make a 3D model of this from these
+  photos", or when its decomposition into components and joints is needed for ergonomic assessment
+  or simulation. Not for a machine known from published documents, such as a pump, valve, breaker or
+  battery of the component library (that is making-components). Not for photogrammetry or 3D
+  scanning, free-form sculpting, texture painting or text-to-3D generation.
 compatibility: >-
   Needs the project toolkit beside it: parameter loader, generator, checks, headless render driver
   and viewer (run with Bun; Python 3 for the independent reader). Written for Claude Code in a
@@ -173,8 +173,8 @@ bash .claude/skills/modeling-3d-assets-from-references/scripts/check-vocabulary.
 
 Set `SYNERGON_BUILD_DIR=<name>` and `SYNERGON_AGENT=<role>` when working in parallel. Images with
 photo pixels are written under `private/renders/`. Every agent appends timings to
-`work/timeline.jsonl`. `generator/README.md` lists the kit operations. `serve` and `dist` still
-serve the first asset only [N].
+`work/timeline.jsonl`. `generator/README.md` lists the kit operations. `tools/serve.ts` takes
+`--asset`; `dist` packs the asset renderer for one asset, the library's first station.
 
 ## Stop rules
 
@@ -204,7 +204,7 @@ serve the first asset only [N].
 
 ## Where to read more
 
-- `references/asset-contract.md`: read when writing a spec, parameters, joints or frames.
+- `wiki/40-method/asset-contract.md`: read when writing a spec, parameters, joints or frames.
 - `references/measuring-from-photos.md`: read before solving cameras, estimating or filling a
   size, handling a conflicting figure, or asking for photos and tape values.
 - `references/decomposing.md`: read before changing the tree, joints, pivots or motion table.
