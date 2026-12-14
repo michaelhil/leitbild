@@ -66,7 +66,7 @@ drawing. Not found in the time: stop and say so.
 - Fix one set of values before anybody draws or computes.
 - A part is what somebody lifts, replaces or looks at, or what the run colours. Bolts in groups, nothing finer. It states `function`,
   `material`, `mass` with `range` (of one piece; `count` says how many, `density` if not steel), `removable`, and `off-first`.
-- `sources` lists `"[1] <title>, https://…, read"`, or `extract` if only a search result was seen.
+- `sources` lists `"[1] <title>, https://…, read"`, or `extract` if only a search result was seen. `read` means the pages you cite, not the whole document.
 - `document`: taken over unchanged; its evidence begins `[1]` and gives the page. `decided`: chosen for this machine, with the
   sources and their spread beside it. `computed`: the sum is in the evidence. `assumed`: own judgement. Nothing is `measured`.
 - Values that say one thing twice get a test: `tests/<id>.test.ts`.
@@ -177,7 +177,7 @@ out and say so.
 
 | Must be true | Who says so |
 |---|---|
-| Key values, outside size and lifted weights come from a document; so does what half of all numbers rest on | second agent |
+| Key values, outside size and the weight of what is lifted come from a document; every other number says how it is known | second agent |
 | Each value has unit, class and evidence, each `document` its source | `bun test` in L |
 | An amount has a range; values fit together; what is not public stands as not known | engineer |
 | Solids are closed, and no part reaches 0.5 mm into another (not seen: overlaps inside one part; a model without `[ways]`) | check: solids |
