@@ -77,7 +77,7 @@ slide = { value = 1, unit = "mm", class = "assumed", basis = "convention", tier 
 edge = { value = 1.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edge of a machined part." }
 
 [floor]
-below = { value = 360, unit = "mm", fact = "axis-above-floor", range = 400, class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts state: it brings the hand wheel to the height where people turn it hardest." }
+below = { value = 360, unit = "mm", fact = "axis-above-floor", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts state: a chosen height, which brings the hand wheel to where people turn it hardest. The range is how exactly a pipe is hung, not how else one could choose." }
 
 # How each part comes out: straight moves [x, y, z] one after the other, in the model's frame. The order, and what takes what along, are in
 # spec/rig.toml [ways]. The first moves are the way out, which tools/ways.ts checks against everything else; the last ones only lay the part down where

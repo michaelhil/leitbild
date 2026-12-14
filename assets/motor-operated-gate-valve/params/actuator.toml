@@ -75,15 +75,15 @@ count = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier =
 trippers = { value = [-228, -216, 51, 62], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The course, figure 2-44: the two trippers that hold the clutch: from and to along the shaft, and how far from it." }
 
 [motor]
-shell = { value = [280, -370, -668, 8], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "From the views: the round shell, from and to; its wall is own. With its long bolts it is 305 across, as in the table, letter W." }
+shell = { value = [280, -370, -668, 6], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "From the views: the round shell, from and to; its wall is own. With its long bolts it is 305 across, as in the table, letter W." }
 shield = { value = [292, 24], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "From the views: the two cast end shields, diameter and the width of their rim." }
 end = { value = [-719, 70, -698], unit = "mm", class = "document", tier = "critical", evidence = "The table, letter D: 719 from the stem to its far end. The small cap there, and where the shield ends, from the views." }
 neck = { value = [-281.4, 226, 14, 158, -322], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "From the views: the flange it is bolted on with, its diameter and thickness, and the neck between flange and shell, how thick and where it begins to widen." }
 bolts = { value = [214, 17, 9], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "From the views: the bolts of this flange: circle, heads across the flats and high." }
 ties = { value = [147, 5], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The exploded view: long bolts from shield to shield, outside the shell: their distance from the axis and radius." }
 tie_count = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The exploded view." }
-iron = { value = [-560, -436, 128, 74], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the iron of the stator, from and to, outer and inner radius." }
-windings = { value = [34, 80, 122], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far the windings stand out of the iron, and between which radii." }
+iron = { value = [-556, -444, 128, 74], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the iron of the stator, from and to, outer and inner radius." }
+windings = { value = [32, 82, 120], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far the windings stand out of the iron, and between which radii." }
 rotor = { value = [73.2, 10, 46], unit = "mm", range = 8, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of the rotor, thickness of the rings at its ends, and their inner radius." }
 shaft = { value = [-700, -226, 19, 13], unit = "mm", range = 8, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: from and to; radius in the motor and at the pinion." }
 pinion = { value = [-262, -229, 19.4, 1.3], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The small helical gear on its shaft: from and to; its radius follows from the distance of the two shafts and the teeth, less 1 mm like its partner's; height of a tooth above it." }

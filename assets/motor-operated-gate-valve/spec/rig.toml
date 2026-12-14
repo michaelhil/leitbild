@@ -336,3 +336,19 @@ C_stem = { moves = "ways.stem" }
 C_yoke = { moves = "ways.yoke", with = "C_bonnet" }
 C_gland = { moves = "ways.gland", with = "C_bonnet" }
 C_packing = { moves = "ways.packing", with = "C_bonnet" }
+
+# ---- what people reach for, in the open, from the floor beside the pipe
+[work.hand_wheel]
+node = "C_hand_wheel"
+label = "Rim of the hand wheel"
+things = "places on the rim"
+points = [["-place.wheel[0]", "hand_wheel.plane", "place.height + place.wheel[1] + hand_wheel.diameter / 2 - hand_wheel.rim[0]"], ["-place.wheel[0] + hand_wheel.diameter / 2 - hand_wheel.rim[0]", "hand_wheel.plane", "place.height + place.wheel[1]"], ["-place.wheel[0]", "hand_wheel.plane", "place.height + place.wheel[1] - hand_wheel.diameter / 2 + hand_wheel.rim[0]"], ["-place.wheel[0] - hand_wheel.diameter / 2 + hand_wheel.rim[0]", "hand_wheel.plane", "place.height + place.wheel[1]"]]
+stand = ["-place.wheel[0]", "hand_wheel.grip[0] + 0.3", "-floor.below"]
+on = "floor"
+[work.declutch_lever]
+node = "C_declutch_lever"
+label = "End of the declutch lever"
+things = "end"
+points = [["-lever.pivot[0] + lever.arm[0] * cos(lever.rise)", "lever.hub[1] + lever.arm[1]", "place.height + lever.pivot[1] + lever.arm[0] * sin(lever.rise)"]]
+stand = ["-place.wheel[0]", "hand_wheel.grip[0] + 0.3", "-floor.below"]
+on = "floor"
