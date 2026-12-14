@@ -203,7 +203,8 @@ C_rotor = { moves = "ways.rotor", with = "C_cover" }   # hangs on the cover, whi
 
 **Ways out** (`[ways]`): the component page's "Take apart" plays them, and the check takes the product apart in their order
 (`tools/ways.ts`): every part, with all that is under its node and all that hangs on it, is moved along its way against everything
-else, what was laid down before it too. Any meeting fails the check. `bun tools/ways.ts --asset <id>` says what meets what, after how many
+else, what was laid down before it too. Any meeting fails the check. The product is also cut open, so its solids must be closed and no part
+may run into another by more than 0.5 mm (`tools/solids.ts`). `bun tools/ways.ts --asset <id>` says what meets what, after how many
 metres and where. For a component of the shared library a test also holds the order against its facts: "must be off first", and
 whether a part can be taken out at all. The check sees the product only: no person, crane or sling.
 

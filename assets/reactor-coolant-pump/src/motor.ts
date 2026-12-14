@@ -1,4 +1,4 @@
-// The motor: frame with stator, rotor, bearings, flywheel, oil and air coolers. Every mesh is a set of closed solids (lib/motor-solids.ts),
+// The motor: frame with stator, rotor, bearings, flywheel, oil and air coolers. Every mesh is a set of closed solids (generator/lattice.ts),
 // so the viewer can cut through it. Sizes: params/motor.toml; heights where parts meet: params/stack.toml.
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
@@ -146,7 +146,7 @@ export const components: GroupModule["components"] = {
     const along = (m: Mesh, y: number) => place(m, [mx, y, z + mh], [-Math.PI / 2, 0, 0]), teeth = few, fins = range(2 * teeth).map((i): Vec2 => { const r = i % 2 ? mr - fin : mr, at = (i / 2 / teeth) * TURN; return [r * Math.cos(at), r * Math.sin(at)]; });
     const m0 = fin - half, m1 = m0 + 2 * fin, m2 = m1 + ml, m3 = m2 + 2 * fin, p0 = m3 + cl, shield = cylinder(mr - fin / 2, 2 * fin, { segments: few + round, bevel: fin / 2 }), feet = [[m0, m1], [m2, m3]].map((y) => block(c, [mx - mr / 2, mx + mr / 2], y, [z, z + mh - mr + fin]));
     const box = block(c, [mx - mr / 3, mx + mr / 3], [m1 + ml / 4, m2 - ml / 4], [z + mh + mr, z + mh + mr + 3 * fin], fin / 4), pump = [along(bar(pr, pw, few), p0), block(c, [mx - pr, mx + pr], [p0 + fin, p0 + pw - fin], [z, z + mh - pr + fin / 8])], zp = z + mh + pr;
-    const pot = onRound(a("pot")[1] / Math.cos(Math.PI / iron), iron), R = onRound(n("frame_radius"), seg), lines = l("lift_pipes"), runs = lines.map(([r, y], i) => { const py = p0 + (pw * (2 * i + 1)) / 4, rise = zp + rb * (4 - 2 * i); return pipe(bends([[mx, py, zp], [mx, py, rise], [rx, y, rise], [rx, y, rz], [pot(y), y, rz]], rb, 3), r, 0, round, { end: (p) => [pot(p[1]), p[1], p[2]] }); });
+    const pot = onRound(a("pot")[1] / Math.cos(Math.PI / iron), iron), R = onRound(n("frame_radius") / Math.cos(Math.PI / seg), seg), lines = l("lift_pipes"), runs = lines.map(([r, y], i) => { const py = p0 + (pw * (2 * i + 1)) / 4, rise = zp + rb * (4 - 2 * i); return pipe(bends([[mx, py, zp], [mx, py, rise], [rx, y, rise], [rx, y, rz], [pot(y), y, rz]], rb, 3), r, 0, round, { end: (p) => [pot(p[1]), p[1], p[2]] }); });
     const clips = [a("girth")[1], s("bracket")[1] - foot - t].map((zc) => merge(lines.map(([r, y]) => block(c, [R(y - r), rx - r], [y - r, y + r], [zc - t, zc]))));
     return [
       c.kit.part("paint_motor", turn(shelf, along(shield, m0), along(extrude(fins, ml, { crease: 20 }), m1), along(shield, m2), feet)),
@@ -162,7 +162,7 @@ export const components: GroupModule["components"] = {
     const ring = atAngles(merge(place(mid, [(R + fr) / 2, 0, sh]), place(mid, [(R + fr) / 2, 0, f0], [Math.PI, 0, 0])), evenly(round, TURN / round / 2));
     const [tr, gap, rows] = a("oil_tubes"), hexes = range(2 * rows + 1).map((i) => i - rows), spots = hexes.flatMap((q) => hexes.filter((r) => Math.abs(q + r) <= rows).map((r): Vec3 => [gap * (q + r / 2), (gap * r * Math.sqrt(3)) / 2, t1]));
     // the saddles that tie it to the frame
-    const [b0, b1, bh, sHalf, st] = a("saddle"), shellAt = onRound(R / Math.cos(Math.PI / inside), inside), frameAt = onRound(a("shell")[0], seg);
+    const [b0, b1, bh, sHalf, st] = a("saddle"), shellAt = onRound(R / Math.cos(Math.PI / inside), inside), frameAt = onRound(a("shell")[0] / Math.cos(Math.PI / seg), seg);
     const saddle = (z: number) => [...[z - bh / 2, z + bh / 2 - st].map((q) => bridge(sHalf, shellAt, (y) => axis - frameAt(y), q, q + st, round)), ...[-1, 1].map((k) => lattice(1, 1, (i, j, side): Vec3 => { const y = k * (sHalf - st * (i + 1)); return [j ? axis - frameAt(y) : shellAt(y), y, side ? z + bh / 2 - st : z - bh / 2 + st]; }))];
     // oil to and from the upper bearing's pot, whose axis is the motor's
     const [po, pi, pf, pt] = a("oil_pipes"), [hz, lz, ly, ez, bend] = a("oil_pipe_run"), potAt = onRound(a("pot")[1] / Math.cos(Math.PI / iron), iron), joint = hoop(po, pf, 0, pt, few, pt / 8);

@@ -28,7 +28,7 @@ interface Part { id: string; tris: Tri[]; box: Float64Array; pts: Vec3[]; min: V
 export interface PairResult { a: string; b: string; depth: number; gap: number }
 export interface Finding { joint: string; end: "lower" | "upper"; value: number; locked: boolean; a: string; b: string; depth: number; gap: number; rest_depth: number; rest_gap: number }
 
-function readGlb(file: string) {
+export function readGlb(file: string) {
   const buf = readFileSync(file), jsonLen = buf.readUInt32LE(12), json = JSON.parse(buf.subarray(20, 20 + jsonLen).toString("utf8")), bin = buf.subarray(20 + jsonLen + 8);
   const accessor = (i: number): number[] => {
     const a = json.accessors[i], v = json.bufferViews[a.bufferView], off = (v.byteOffset ?? 0) + (a.byteOffset ?? 0), n = a.count * ({ SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 } as Record<string, number>)[a.type], out = new Array<number>(n);
@@ -42,7 +42,7 @@ const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
 const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 /** Squared distance from a point to a triangle (Ericson, Real-Time Collision Detection 5.1.5). */
-function dist2(p: Vec3, [a, b, c]: Tri): number {
+export function dist2(p: Vec3, [a, b, c]: Tri): number {
   const ab = sub(b, a), ac = sub(c, a), ap = sub(p, a), d1 = dot(ab, ap), d2 = dot(ac, ap);
   let q: Vec3;
   if (d1 <= 0 && d2 <= 0) q = a;

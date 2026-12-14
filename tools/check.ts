@@ -332,8 +332,11 @@ if (spec.clearance) {
   for (const w of r.watch) if (w.gap < r.min) report("warn", "clearance", `watched gap ${w.sets[0]} against ${w.sets[1]}: ${w.gap < 0 ? `OVERLAP ${mm(-w.gap)}` : mm(w.gap)} at ${w.pose}`);
 }
 
-// ---- 11c. the ways out: taken apart in the order of its spec's [ways], no part meets another (tools/ways.ts) ---------------------
+// ---- 11c. a product that comes apart ([ways] in its spec): its solids are closed and separate, which the cut relies on (tools/solids.ts);
+// taken apart in that order, no part meets another (tools/ways.ts) ----------------------------------------------------------------
 if (manifest.ways?.length) {
+  const wrong = (await import("./solids.ts")).solids(join(glbPath, ".."), asset);
+  report(!wrong.length, "solids", wrong.length ? `${wrong.length} thing(s) wrong` : "every solid is closed, and no part runs into another", wrong);
   const { ways, told } = await import("./ways.ts"), r = ways(join(glbPath, ".."), asset);
   const { assetJobs } = await import("./jobs.ts");
   for (const { job, wrong, parts } of await assetJobs(asset, join(glbPath, ".."))) report(!wrong.length, "job", `"${job.label}": ${job.steps.length} steps, ${parts} times a part moves${wrong.length ? "" : "; its component's facts allow it, and nothing is in the way"}`, wrong);
