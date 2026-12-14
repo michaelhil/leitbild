@@ -3114,3 +3114,5 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   text: it covered the tools in 7 of 19 sizes tried. The lasting error line had the same fault in 28 of 38, and on a phone every notice did.
 - One rule instead of a width: whatever says something at the lower edge stands above the view tools, and a notice above the card while both
   show. `tools/room-workspace-tools-check.ts` tries all three, alone and together, at eleven widths; it fails on the old styles.
+- Released as b5a80e3 (full check passed, 72 results and the one old warning; upload and switch 12.7 s). Seen on the public site while seven people were loading,
+  in a window of 1280 px and at phone size: the card stands clear above the view tools.
