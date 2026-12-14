@@ -1,0 +1,85 @@
+# The patient compartment: lining, floor, partition, cabinets, seats. Where things are: layout.toml. Furniture is drawn on the left, so
+# that a y here is a distance from the middle; the right side's is turned over.
+
+# ---- walls and ceiling
+[lining]
+thickness = { value = 0.012, unit = "m", range = 0.008, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a moulded plastic sheet; no source gives its thickness." }
+clear = { value = 0.006, unit = "m", range = 0.006, class = "invented", tier = "cosmetic", evidence = "Least gap between the ceiling sheet and the van's roof sheet." }
+cove = { value = [0.13, 0.08], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width and height of the round between wall and ceiling." }
+cove_steps = { value = 5, unit = "count", class = "invented", tier = "cosmetic", evidence = "Facets of that round." }
+ceiling_steps = { value = 2, unit = "count", class = "invented", tier = "cosmetic", evidence = "Pieces of the ceiling sheet from the round to the middle." }
+housing_gap = { value = 0.01, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what lining, floor and furniture keep from the wheel housings." }
+stations = { value = [-1.02, -0.8], unit = "m", class = "invented", tier = "cosmetic", evidence = "Places along the vehicle where the sheet is bent to follow the body." }
+rows = { value = [1.22, 1.35, 1.55, 1.75, 1.95, 2.15, 2.33, 2.42], unit = "m", class = "invented", tier = "cosmetic", evidence = "Heights above the ground where the wall sheet is bent to follow the body." }
+door_gap = { value = 0.005, unit = "m", range = 0.003, class = "invented", tier = "cosmetic", evidence = "What the lining keeps from the frame of the side door." }
+rear_gap = { value = 0.084, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: distance of lining and furniture from the outside of the rear doors; their frame is in between." }
+door_steps = { value = [0.076, 0.293, 0.617, 1.0], unit = "ratio", class = "invented", tier = "cosmetic", evidence = "Where the rounded corner has points, as a part of its radius." }
+lights = { value = [0.34, 0.07, 0.010, -0.92, 2.0, 0.016], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Two rows of lights are published for such a vehicle; place, width, depth, ends and the frame's edge are our own." }
+rail = { value = [-0.11, 2.515, 0.016, -0.95, 1.40, 0.04], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "A grab rail over the stretcher is published for such a vehicle; its place from the middle, height, radius, ends and bends are our own." }
+rail_posts = { value = [-0.35, 0.25, 0.85], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the rail hangs from the ceiling between its ends." }
+handle = { value = [0.82, 1.25, 1.75, 0.055, 0.013], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a handle to hold when stepping in at the side: place along, lower and upper end, how far it stands off the wall, radius." }
+hooks = { value = [[-0.35, 0.16], [0.75, 0.16]], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Hooks for infusion bags are published for such a vehicle; their places along and from the middle are our own." }
+hook = { value = [0.0045, 0.012, 0.085, 0.016, 0.03], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the wire, half the distance of its two arms, how far it hangs down, how far it turns up, radius of its plate." }
+vents = { value = [[-0.60, -0.21], [0.55, -0.50], [1.50, -0.50], [1.50, 0.14]], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Four air vents are published for such a vehicle; their places along and from the middle are our own." }
+vent = { value = [0.0, 0.014, 0.024, 0.014, 0.030, 0.005, 0.044, 0.011, 0.050, 0.004, 0.068, 0.0], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: section of a round air vent from its middle outwards: radius and depth under the ceiling, in pairs." }
+hatch = { value = [0.30, 0.135, 0.40, 0.34, 0.018, 0.03], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "A roof vent over the stretcher is published for such a vehicle; middle along and across, length, width, depth and edge are our own." }
+
+# ---- floor
+[floor]
+under = { value = 0.673, unit = "m", fact = "floor-height", class = "document", tier = "critical", evidence = "Data sheet of the base van, page 5: load floor at the rear door 673 mm above the ground." }
+sill = { value = [0.90, 0.04, 0.10, 5, 0.0015], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the floor reaches out from the middle at the side door, the width of the ribbed edge there and at the rear, where it ends before the round corners of the opening, how many ribs, how deep." }
+cove = { value = [0.06, 0.02, 0.003], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the covering is turned up at the walls; height, radius and thickness." }
+
+# ---- partition
+[partition]
+window = { value = [0.42, 0.26, -0.04, 2.05], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width, height, middle from the vehicle's middle, height above the ground. Photographs of such vehicles show a small sliding window." }
+edge = { value = [0.03, 0.014, 0.004, 0.02], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of the window's frame, how far it stands out, how far one pane lies behind the other, width of the bar between them." }
+
+# ---- cabinets
+[cabinets]
+board = { value = 0.016, unit = "m", range = 0.004, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: usual thickness of light plywood panels in vehicle furniture." }
+bevel = { value = 0.002, unit = "m", range = 0.001, class = "invented", tier = "cosmetic", evidence = "Broken edge of the panels." }
+scribe = { value = 0.003, unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: gap between a panel cut to fit and the lining." }
+follow = { value = [1.35, 1.75, 2.0, 2.15, 2.30], unit = "m", class = "invented", tier = "cosmetic", evidence = "Heights at which a panel's edge is cut to follow the wall or the rear doors." }
+rear_step = { value = 0.01, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the furniture ends this far in front of the lining's rear edge." }
+bays = { value = [-0.76, -0.16, 0.44, 1.04, 1.64], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the worktop section in four equal bays." }
+gap = { value = 0.004, unit = "m", range = 0.001, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap between two fronts, usual in furniture." }
+front_corner = { value = 0.008, unit = "m", range = 0.004, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a front's corners." }
+latch = { value = [0.09, 0.045, 0.004, 0.002], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: push latch that keeps a front shut while driving: length, height, how far it stands out, depth of its dent." }
+band = { value = 0.02, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of the soft edge along the underside of the upper cabinets." }
+fronts = { value = [[0, -1, 1.28, 0.5, 0.05], [0, 1.28, -1, 0.5, 0.05], [1, -1, 1.02, 0.5, 0.05], [1, 1.02, 1.24, 0.5, 0.05], [1, 1.24, -1, 0.5, 0.05], [2, -1, 1.02, 0.5, 0.05], [2, 1.02, 1.24, 0.5, 0.05], [2, 1.24, -1, 0.5, 0.05], [3, -1, 1.28, 0.5, 0.05], [3, 1.28, -1, 0.5, 0.05]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: doors and drawers under the worktop: bay, lower and upper edge above the ground (-1: that of the cabinet), the latch's place along (part of the length) and down from the top." }
+shutters = { value = [2.175, 0.022, 8, 0.004, 0.005, 0.024], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lower edge above the ground, width of the posts between, slats, groove between them, how far they stand back, height of the bar they are lifted by." }
+tall_doors = { value = [0.80, 1.74, 2.45], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: edges of the two doors of the tall cupboard." }
+tall_pull = { value = [0.20, 0.07], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: latch of the tall cupboard's lower door: part of its width, then metres from its top." }
+tall_pull_high = { value = [0.20, 0.64], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: latch of the upper door: part of its width, then metres from its top." }
+sockets = { value = [1.12, 1.68, 0.08, 0.044, 3], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: row of sockets on the wall over the free part of the worktop: where it starts along and up, side of a plate, width of its hole, how many." }
+edge = { value = [0.012, 0.003], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rounded edges on the open ends of panels: how far they reach over the panel, how far they stand out." }
+divider_gap = { value = 0.001, unit = "m", range = 0.001, class = "invented", tier = "cosmetic", evidence = "What the thin sheet between scoop stretcher and shelves keeps from both." }
+grip = { value = [-0.94, 0.40, 1.15, 1.75, 0.014], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a handle to hold when stepping in from behind: place along, distance from the middle, lower and upper end, radius." }
+strap = { value = [0.04, 0.003, 0.5], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: strap across each opening of the rack towards the rear: width, thickness, height as a part of the opening (not metres)." }
+lip = { value = 0.018, unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own height: a published specification asks for a low lip that the large cylinders are lifted over." }
+posts = { value = [0.016, 0.05], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: side of the square posts of the rack by the side door, height of the guards on its shelves towards the rear." }
+rack_top = { value = 2.385, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: top of the rack by the side door, above the chest compression device and under the round corner of the door." }
+set_back = { value = 0.03, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the panel between cabinets and ceiling stands back." }
+plinth = { value = 0.04, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the base stands back for the toes." }
+wall = { value = [0.826, 0.012], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: face of the panel the devices hang on, from the middle, and its thickness." }
+rails = { value = [1.60, 1.80, 0.045, 0.011, 0.014], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: heights of the two fixing rails for devices, their width, depth and slot." }
+worktop = { value = [0.035, 0.012], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the worktop, and how far its edge stands out." }
+
+# ---- seats: both are the same seat on the same foot. Drawn looking along +x, its foot on the floor under the middle of its room.
+[seat]
+cushion = { value = [0.42, 0.45, 0.09, 0.462, -0.16], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: width, length, thickness, height of its top above the floor, where it starts. A published specification allows at most 470 mm for the height." }
+back = { value = [0.42, 0.60, 0.085, 0.43, -0.125], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width, length, thickness of the backrest, height of its lower edge above the floor, its place at that height." }
+head = { value = [0.27, 0.18, 0.08, 1.045], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width, height, thickness of the head rest, height of its lower edge above the floor." }
+lean = { value = 7, unit = "deg", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the backrest leans back." }
+pad = { value = [[0, 0.0], [0.90, 0.0], [1.0, 0.22], [1.0, 0.72], [0.95, 0.95], [0.84, 1.0], [0.72, 0.92], [0.58, 0.78], [0.30, 0.74], [0, 0.74]], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the cross-section of a cushion with raised sides, as parts of half its width and of its thickness." }
+round = { value = [0.028, 3, 0.006, 0.010], unit = "m", range = 0.01, class = "invented", tier = "cosmetic", evidence = "Radius of a cushion's ends, its facets, depth and half width of a seam." }
+seams = { value = [0.36, 0.70], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the cushion and the backrest have a seam, as a part of their length." }
+shell = { value = [0.018, 0.045, 0.012], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the plastic shell behind the backrest and under the cushion, its corner radius, what it stays inside the cushion's edge." }
+foot = { value = [0.26, 0.17, 0.20, 0.14, 0.030, 0.05], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length and width of the foot at the floor and at its top, its edge radius, where its middle is along the seat." }
+ring = { value = [0.115, 0.03], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and height of the turning ring under the seat." }
+rails = { value = [0.48, 0.075, 0.035, 0.010], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two floor rails of a seat: length, distance from the foot's middle, width, height. A published specification asks for a head seat that slides fore and aft." }
+plate = { value = [0.34, 0.22, 0.012], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: plate under the foot: length, width, thickness." }
+arm = { value = [0.235, 0.20, 0.30, 0.048, 0.034, 0.75], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: arm rest: its middle from the seat's middle, height above the cushion, length, width, thickness, radius of its pivot as a part of the thickness (not metres)." }
+belt = { value = [0.046, 0.003, 0.15, 0.06], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: width and thickness of the belt, where it leaves the backrest from its middle and from its top. Seat belts are 46 to 48 mm wide." }
+side_foot = { value = 0.055, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the foot of the seat at the side stands this far towards the stretcher, beside the wheel housing." }

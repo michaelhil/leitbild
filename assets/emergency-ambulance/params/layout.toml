@@ -1,0 +1,55 @@
+# Where everything in the vehicle is: one record a thing, the middle of its underside and the room it may take.
+# [x, y, z, length, width, height] in the model's frame: x forward from the rear axle, y to the driver's left, z up from the ground.
+# A thing's own sizes stand in its group's file; its group draws it inside this room. Positions are our own plan of a representative vehicle.
+
+[layout]
+# the patient compartment: rear end, front end, half the width between the linings at the belt, top of the floor, ceiling
+compartment = { value = [-1.08, 2.15, 0.865, 0.70, 2.59], unit = "m", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Our plan inside the bare van of a supplier's dimensioned drawing (3.316 long, 1.783 wide, 2.009 high): less partition, door linings and wall linings. Height 1.89 is the least that an English national specification asks for, p. 55." }
+# the lining's inner face stays this far inside the outside of the body where that leans in (upper walls), and at the half width above elsewhere
+lining = { value = 0.09, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: room for insulation and ribs." }
+# the partition behind the cab: its rear and its front face
+partition = { value = [2.15, 2.196], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own thickness; placed so that the side door's opening starts right behind it." }
+# the furniture: back (higher up it follows the lining where that leans in) and front of it as distance from the middle, height it stands at, worktop, underside of the upper cabinets, top
+furniture = { value = [0.82, 0.46, 0.80, 1.50, 1.98, 2.45], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a worktop 0.80 over the floor, upper cabinets that start 1.28 over it, and a passage of 0.62 beside the stretcher's poles on the right (English national specification, p. 55)." }
+# the sections of the furniture along x. Left: oxygen cupboard, worktop, closed cupboard. Right: long-things locker, rack by the side door
+left_sections = { value = [[-1.07, -0.76], [-0.76, 1.64], [1.64, 2.14]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cylinders stand at the rear, low, where they are lifted in and out (as an English national specification asks for, p. 74); the worktop beside the patient." }
+right_sections = { value = [[-1.07, -0.07], [1.81, 2.14]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: long things by the rear doors, what goes to the patient by the side door." }
+# shelves of the rack by the side door (top faces)
+rack_shelves = { value = [0.78, 1.38, 1.74], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, from the heights of what stands on them." }
+
+# what the rear wheel housings take of the inside, left and right: half their length about the axle, their inner side from the middle, their top
+wheel_housing = { value = [0.46, 0.675, 0.995], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "From the same drawing: housings 0.92 long and 0.322 high on the van's floor, 1.35 between them." }
+
+loading_platform = { value = [-0.04, 0.105, 0.70, 2.04, 0.58, 0.30], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. Room from the size of a published platform, 2.00 x 0.57 x 0.26." }
+stretcher = { value = [-0.04, 0.105, 0.96, 2.02, 0.60, 1.00], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place, 0.105 to the left for the passage on the right. Room from the size of a published stretcher, 2.00 x 0.60." }
+seat_head = { value = [1.81, 0.105, 0.70, 0.62, 0.52, 1.25], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place: behind the patient's head, facing the rear, as published plans have it. No size published." }
+seat_side = { value = [0.47, -0.58, 0.70, 0.58, 0.52, 1.25], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place: right wall, behind the side door. No size published." }
+
+# left, from the rear forward: oxygen cupboard, open to the rear doors; worktop; a closed cupboard at the partition
+waste = { value = [-0.60, 0.64, 1.50, 0.22, 0.30, 0.36], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. The room is the published size of such a thing with some air, or our own where none is published (see its group's file)." }
+suction_unit = { value = [0.10, 0.64, 1.50, 0.38, 0.34, 0.40], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. The room is the published size of such a thing with some air, or our own where none is published (see its group's file)." }
+patient_monitor = { value = [0.74, 0.64, 1.50, 0.42, 0.34, 0.42], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. The room is the published size of such a thing with some air, or our own where none is published (see its group's file)." }
+oxygen_supply = { value = [-0.92, 0.63, 0.74, 0.24, 0.34, 1.35], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. The room is the published size of such a thing with some air, or our own where none is published (see its group's file)." }
+# regulator and outlets: on the front of the upper cabinets' lower edge, over the patient's head
+oxygen_panel = { value = [1.05, 0.43, 2.00, 0.40, 0.06, 0.16], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. The room is the published size of such a thing with some air, or our own where none is published (see its group's file)." }
+
+# right: locker by the rear doors, then the wall, then the rack that is reached from the ground through the side door
+scoop_stretcher = { value = [-0.57, -0.52, 0.74, 0.96, 0.10, 1.70], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. The room is the published size of such a thing with some air, or our own where none is published (see its group's file)." }
+carrying_chair = { value = [-0.57, -0.69, 1.00, 0.97, 0.22, 0.54], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. The room is the published size of such a thing with some air, or our own where none is published (see its group's file)." }
+vacuum_mattress = { value = [-0.57, -0.69, 1.58, 0.96, 0.20, 0.50], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. The room is the published size of such a thing with some air, or our own where none is published (see its group's file)." }
+splint_bag = { value = [-0.57, -0.66, 2.12, 0.90, 0.16, 0.33], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. The room is the published size of such a thing with some air, or our own where none is published (see its group's file)." }
+fire_extinguisher = { value = [0.05, -0.77, 1.01, 0.18, 0.19, 0.36], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. The room is the published size of such a thing with some air, or our own where none is published (see its group's file)." }
+emergency_backpack = { value = [1.975, -0.61, 0.78, 0.31, 0.48, 0.58], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. The room is the published size of such a thing with some air, or our own where none is published (see its group's file)." }
+medicine_bag = { value = [1.975, -0.61, 1.38, 0.31, 0.48, 0.32], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. The room is the published size of such a thing with some air, or our own where none is published (see its group's file)." }
+chest_compressor = { value = [1.975, -0.56, 1.74, 0.31, 0.36, 0.62], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. The room is the published size of such a thing with some air, or our own where none is published (see its group's file)." }
+portable_oxygen = { value = [2.03, -0.265, 0.74, 0.19, 0.19, 0.68], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place. The room is the published size of such a thing with some air, or our own where none is published (see its group's file)." }
+
+# the cab: floor, middle of a front seat (left one; the right one mirrors it), middle of the steering wheel, dashboard from and to
+cab_floor = { value = 0.735, unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from the side view of the same drawing (foot of the seat box)." }
+cab_seat = { value = [2.60, 0.485], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from the side view of the same drawing." }
+steering_wheel = { value = [3.005, 0.485, 1.61], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from the side view of the same drawing." }
+dashboard = { value = [3.20, 3.48], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, up to the foot of the windscreen in that drawing." }
+radio_terminal = { value = [3.12, -0.12, 1.40, 0.26, 0.50, 0.32], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place: within reach of both people in the cab." }
+
+# the stripe of green and white squares round the body: its lower edge above the ground, its height, the length of a square
+stripe = { value = [0.95, 0.10, 0.10], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The Norwegian circular of 2015 on ambulances allows a stripe of green and white squares, at most 100 mm wide, below the windows (p. 16). Its height above the ground is ours." }
