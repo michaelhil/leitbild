@@ -136,6 +136,7 @@ class = "photo"              # measured | document | photo | assumed | invented
 basis = "by_eye"             # optional; user | by_eye | cross_instance | symmetry | convention | standard_default
 tier = "critical"            # critical | layout | cosmetic
 evidence = "One photo ray on the symmetry plane …"
+fact = "height"              # optional; the fact of the component (component.toml) that states the same size
 ```
 
 | Rule | Effect |
@@ -143,10 +144,12 @@ evidence = "One photo ray on the symmetry plane …"
 | `value`, `unit`, `class`, `tier`, `evidence` missing or empty | build stops; every bad record is listed |
 | value not numeric, unknown unit, unknown class or tier, negative range | build stops |
 | a bare value instead of a record; a table mixing record fields with sub-tables | build stops |
+| `fact` that is no name; for a list, not one name for each number (`""` for none: `fact = ["", "height"]`) | build stops |
 | `assumed` without `basis`; basis not in the list; unknown field | warning |
 | a `.toml` file in `params/` that is neither `devices`, a group, nor `measured` | warning, file ignored |
 | a group file missing | build stops |
 | **Load order** | `devices.toml`, the group files in the order of the spec's `groups`, `measured.toml`. A later record with the same key replaces the earlier one; the manifest notes `replaces` |
+| `fact` | a size that the component states and the model is drawn with stands in both files; a kit test (`generator/component-cards.test.ts`) fails when the numbers or their units differ. Class and evidence may differ |
 | Key prefixes | free: a group file may define keys under any table name (`touchscreen.*` in `pods.toml`) |
 | Lists | a list is converted element by element; shape lists should be proportions or coordinates in a stated frame |
 

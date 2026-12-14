@@ -91,14 +91,15 @@ function readFile(table: ParamTable, path: string, name: string, errors: string[
       if (t.range !== undefined && !(typeof t.range === "number" && t.range >= 0)) { errors.push(`${name}: [${key}] range must be a non-negative number`); continue; }
       if (t.basis !== undefined && !BASES.includes(t.basis)) table.warnings.push(`${name}: [${key}] basis '${t.basis}' is not one of ${BASES.join(" | ")}`);
       if (t.class === "assumed" && t.basis === undefined) table.warnings.push(`${name}: [${key}] class "assumed" without a basis`);
-      const unknown = Object.keys(t).filter((f) => !["value", "unit", "range", "class", "basis", "tier", "evidence", "label"].includes(f));
+      const names = [t.fact ?? []].flat(); if (t.fact !== undefined && !(Array.isArray(t.fact) === Array.isArray(t.value) && names.length === [t.value].flat().length && names.every((n) => typeof n === "string") && names.some((n) => n))) { errors.push(`${name}: [${key}] fact must name a fact of the component; for a list, one name for each number ("" for none)`); continue; }
+      const unknown = Object.keys(t).filter((f) => !["value", "unit", "range", "class", "basis", "tier", "evidence", "fact", "label"].includes(f));
       if (unknown.length) table.warnings.push(`${name}: [${key}] unknown field(s) ${unknown.join(", ")}`);
       const prev = table.records.get(key);
       table.statements.push({ source: name, key, given: t, ...(prev ? { replaces: prev.source } : {}) });
       table.records.set(key, {
         key, value: convert(t.value, u.k), unit: u.si, given: t.value, given_unit: String(t.unit),
         ...(t.range !== undefined ? { range: t.range * u.k } : {}),
-        class: t.class, ...(t.basis !== undefined ? { basis: t.basis } : {}), tier: t.tier, evidence: String(t.evidence), source: name,
+        class: t.class, ...(t.basis !== undefined ? { basis: t.basis } : {}), tier: t.tier, evidence: String(t.evidence), ...(t.fact !== undefined ? { fact: t.fact } : {}), source: name,
         ...(prev ? { replaces: prev.source } : {}),
       });
     }

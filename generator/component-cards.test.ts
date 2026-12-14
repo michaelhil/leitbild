@@ -114,6 +114,18 @@ test("another site's plain link to a component still works, and a broken address
   }
 });
 
+test("a size the model is drawn with and the component states is one number", () => {
+  const off: string[] = []; let checked = 0;
+  for (const c of cards.filter((x) => x.release && !x.root)) {
+    const manifest = JSON.parse(library.files.get(library.catalog.releases.find((r) => r.id === c.release)!.manifestUrl)!.toString()) as Manifest;
+    for (const r of Object.values(manifest.parameters)) for (const [i, name] of [r.fact ?? []].flat().entries()) {
+      if (!name) continue; const f = c.facts.find((x) => x.name === name), drawn = `${[r.given].flat()[i]} ${r.given_unit}`, stated = `${f?.value} ${f?.unit}`; checked++;
+      if (drawn !== stated) off.push(`${c.id}: ${r.key} (${r.source}) is ${drawn}, ${name} is ${f ? stated : "not stated"}`);
+    }
+  }
+  expect(checked).toBeGreaterThan(3); expect(off).toEqual([]);
+});
+
 /** Cubic metres inside the closed surfaces of each node's own mesh, by node name (the plain GLB generator/glb.ts writes). */
 function volumes(glb: Uint8Array): Map<string, number> {
   const dv = new DataView(glb.buffer, glb.byteOffset, glb.byteLength), json = dv.getUint32(12, true), g = JSON.parse(new TextDecoder().decode(glb.subarray(20, 20 + json)));

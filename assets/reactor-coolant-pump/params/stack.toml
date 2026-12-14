@@ -21,7 +21,7 @@ stator_core = { value = [5.02, 6.33], unit = "m", range = 0.05, class = "documen
 bracket = { value = [7.2, 7.27], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "The drawing: the upper bracket that carries the thrust bearing." }
 thrust_bearing = { value = [7.3, 7.71], unit = "m", range = 0.05, class = "document", tier = "layout", evidence = "The drawing: upper guide and thrust bearing with its oil pot." }
 flywheel = { value = [7.92, 8.16], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "critical", evidence = "Underside from the drawing; 0.24 m thick so that the disc gives 1,400 kg m2 of the rotor's inertia." }
-cover = { value = [7.75, 8.4], unit = "m", range = 0.05, class = "document", tier = "critical", evidence = "The drawing: top of the flywheel cover, 8.41; 8.5 m in a 1984 book for a pump of this plant size." }
+cover = { value = [7.75, 8.4], unit = "m", fact = ["", "height"], range = 0.05, class = "document", tier = "critical", evidence = "The drawing: top of the flywheel cover, 8.41; 8.5 m in a 1984 book for a pump of this plant size." }
 oil_cooler = { value = [5.06, 7.96], unit = "m", range = 0.08, class = "document", tier = "layout", evidence = "The drawing: the upright oil cooler beside the motor." }
 oil_cooler_axis = { value = 1.49, unit = "m", range = 0.07, class = "document", tier = "layout", evidence = "The drawing: shaft axis to the axis of the oil cooler." }
 

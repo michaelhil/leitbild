@@ -16,6 +16,7 @@ export interface ParamRecord {
   basis?: string;
   tier: string;
   evidence: string;
+  fact?: string | string[]; // the component's fact that states the same size; for a list one name a number, "" for none
   source: string;         // file name
   replaces?: string;      // file whose record this one replaced
 }

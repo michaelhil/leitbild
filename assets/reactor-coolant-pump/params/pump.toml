@@ -10,8 +10,8 @@ thread = { value = 4, unit = "mm", range = 2, class = "assumed", basis = "conven
 bore = { value = 6, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap between the casing bore and what hangs in it." }
 
 [casing]
-suction_bore = { value = 0.787, unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "31 inches, the opening the shared component states; the drawing has 0.78 m." }
-discharge_bore = { value = 0.699, unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "27.5 inches, the opening the shared component states; published pumps have 0.70 to 0.78 m." }
+suction_bore = { value = 0.787, unit = "m", fact = "suction-bore", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "31 inches, the opening the shared component states; the drawing has 0.78 m." }
+discharge_bore = { value = 0.699, unit = "m", fact = "discharge-bore", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "27.5 inches, the opening the shared component states; published pumps have 0.70 to 0.78 m." }
 width = { value = 2.2, unit = "m", range = 0.11, class = "document", tier = "critical", evidence = "The drawing: width over the volute." }
 cavity_width = { value = 1.88, unit = "m", range = 0.1, class = "document", tier = "layout", evidence = "The drawing: inner width of the volute, twice 0.94 m." }
 bore = { value = 1.26, unit = "m", range = 0.06, class = "document", tier = "critical", evidence = "The drawing: bore under the main flange." }
@@ -69,7 +69,7 @@ bolts = { value = [0.05, 0.035], unit = "m", range = 0.01, class = "assumed", ba
 foot_nut = { value = [0.11, 0.07, 0.085, 0.014, 0.037, 0.035], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "A vertical stud goes through each foot to its column, as published; the sizes are own: nut across flats and height, washer radius and thickness, radius of the stud and how far it stands out." }
 
 [impeller]
-diameter = { value = 0.75, unit = "m", range = 0.05, class = "document", tier = "critical", evidence = "Outlet diameter, worked out from a published model pump by flow, head and speed." }
+diameter = { value = 0.75, unit = "m", fact = "impeller-diameter", range = 0.05, class = "document", tier = "critical", evidence = "Outlet diameter, worked out from a published model pump by flow, head and speed." }
 blades = { value = 5, unit = "count", range = 2, class = "document", tier = "layout", evidence = "Five in two published machines; 4 to 7 occur." }
 hub_line = { value = [[0.3, 0.2], [0.35, 0.45], [0.61, 0.76], [0.96, 0.88]], unit = "ratio", range = 0.1, class = "invented", tier = "layout", evidence = "Four points that draw the hub in half section, radius and height over half the diameter. No public source." }
 tip_line = { value = [[0.892, 0.01], [0.892, 0.21], [0.93, 0.45], [1.0, 0.6]], unit = "ratio", range = 0.05, class = "invented", tier = "layout", evidence = "The same for the blade tips; the eye, 0.67 m wide, is read from the drawing." }

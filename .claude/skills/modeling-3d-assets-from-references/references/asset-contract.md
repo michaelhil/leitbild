@@ -112,6 +112,8 @@ evidence = "Two-view triangulation between photos 3 and 7 (31° between sight li
   `convention`, `standard_default`. For `photo`, start the evidence text with the method
   (two-view, one ray on a measured plane, one ray on an assumed plane, model fit); the loader's
   basis list does not yet hold those words.
+- **Fact:** a size that the shared component states too is marked `fact = "<its name there>"`, for a list one name for each
+  number (`fact = ["", "height"]`); a test fails when the two numbers differ.
 - **Range** is omitted for by-eye and invented values, which claim no coverage.
 - **Tier:** `critical` values feed an assessment or a body-contact dimension; `layout` values
   place parts; `cosmetic` values only affect looks.
