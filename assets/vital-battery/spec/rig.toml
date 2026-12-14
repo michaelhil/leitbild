@@ -1,0 +1,185 @@
+# The vital battery: sixty lead-acid cells on two stepped racks that face each other across an aisle. Fictional: built from published sizes, not
+# from photographs or from any one maker's drawing. Its facts are the shared component's (shared/components/src/common/vital-battery, and
+# battery-cell for one cell); the build does not read them; a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "row-cables" is the node C_row_cables here, and its connection "positive" is at D_positive.
+# One cell is drawn open, with its plates, acid and posts as parts of their own (C_cell); the other fifty-nine are one node.
+#
+# Frame: metres, radians, right-handed, Z up. X runs across the aisle: the far rack stands at -X and looks toward +X. Y runs along the racks.
+
+asset = "vital-battery"
+title = "Vital battery"
+frame = "Metres, right-handed, Z up. The origin is on the floor, half-way between the two racks and 55 mm beside the middle of their length, so that a cut through it goes through a positive plate and its posts. X points across the aisle from the rack whose cell is changed to the other one."
+groups = ["rack", "cell"]
+stage = { min = [-1.9, -2.1, 0.0], max = [1.9, 2.1, 1.2] }
+
+[materials]
+rack_paint    = { color = "#5f7683", metallic = 0.0, roughness = 0.46 }    # racks: painted steel
+liner         = { color = "#23282c", metallic = 0.0, roughness = 0.62 }    # plastic clipped on the rails, caps of the tubes
+zinc          = { color = "#c3c8ca", metallic = 0.8, roughness = 0.36 }    # bolts, anchors, clamps' bolts
+clear_jar     = { color = "#d9e8ea", metallic = 0.0, roughness = 0.08, opacity = 0.2 }     # clear plastic of the jars
+clear_rest    = { color = "#d9e8ea", metallic = 0.0, roughness = 0.2, opacity = 0.35 }     # the two ribs the plates stand on
+clear_cover   = { color = "#e6eef0", metallic = 0.0, roughness = 0.1, opacity = 0.16 }     # covers over the posts
+lid           = { color = "#8f9799", metallic = 0.0, roughness = 0.5 }     # covers of the cells: grey plastic
+dark_plastic  = { color = "#2b3034", metallic = 0.0, roughness = 0.55 }    # caps, the lines on the jars, sleeves
+acid          = { color = "#b9d6e2", metallic = 0.0, roughness = 0.06, opacity = 0.3 }     # sulphuric acid in water: clear; its tint is ours, so that its level is seen
+plate_plus    = { color = "#573727", metallic = 0.0, roughness = 0.82 }    # lead dioxide: dark brown
+plate_minus   = { color = "#8a9196", metallic = 0.15, roughness = 0.7 }    # spongy lead: grey
+separator     = { color = "#e3dfd2", metallic = 0.0, roughness = 0.85 }    # porous sheets between the plates
+lead          = { color = "#7b8287", metallic = 0.55, roughness = 0.48 }   # bars and tabs inside
+post          = { color = "#b3b9bd", metallic = 0.75, roughness = 0.36 }   # posts, cleaned bright
+plated        = { color = "#c5c2b8", metallic = 0.75, roughness = 0.34 }   # copper with a coat of lead
+seal_plus     = { color = "#b5352b", metallic = 0.0, roughness = 0.42 }    # nuts round the plus posts
+seal_minus    = { color = "#2b5c9e", metallic = 0.0, roughness = 0.42 }    # nuts round the minus posts
+vent_foot     = { color = "#33393d", metallic = 0.0, roughness = 0.5 }
+vent_stone    = { color = "#d8d2c2", metallic = 0.0, roughness = 0.95 }    # porous ceramic
+vent_cap      = { color = "#3f8a5a", metallic = 0.0, roughness = 0.45 }
+foam          = { color = "#d3d4d0", metallic = 0.0, roughness = 0.95 }
+cable         = { color = "#1f2326", metallic = 0.0, roughness = 0.5 }
+insulator     = { color = "#a2402c", metallic = 0.0, roughness = 0.4 }
+
+[nodes.C_vital_battery]
+label = "Vital battery"
+assembly = true
+[nodes.D_floor]
+parent = "C_vital_battery"
+label = "Floor, in the middle of the aisle"
+
+# ---- the cell that is changed, open: x of its own frame points along the row toward its plus posts
+[nodes.C_cell]
+parent = "C_vital_battery"
+group = "cell"
+label = "Cell to be replaced"
+assembly = true
+pos = ["-rack.aisle / 2 - rack.rows[1]", "rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap)", "rack.shelf[1]"]
+rpy = ["0", "0", "-pi / 2"]
+[nodes.C_jar]
+parent = "C_cell"
+group = "cell"
+label = "Jar"
+[nodes.C_cover]
+parent = "C_cell"
+group = "cell"
+label = "Cover"
+[nodes.C_flame_arrester]
+parent = "C_cell"
+group = "cell"
+label = "Flame arrester"
+[nodes.C_posts]
+parent = "C_cell"
+group = "cell"
+label = "Posts and the bars under them"
+[nodes.C_positive_plates]
+parent = "C_cell"
+group = "cell"
+label = "Positive plates"
+[nodes.C_negative_plates]
+parent = "C_cell"
+group = "cell"
+label = "Negative plates"
+[nodes.C_separators]
+parent = "C_cell"
+group = "cell"
+label = "Separators"
+[nodes.C_acid]
+parent = "C_cell"
+group = "cell"
+label = "Acid"
+
+[nodes.C_other_cells]
+parent = "C_vital_battery"
+group = "cell"
+label = "The other cells"
+
+# ---- what joins them
+[nodes.C_cell_connectors]
+parent = "C_vital_battery"
+group = "cell"
+label = "Connectors of the cell"
+[nodes.C_other_connectors]
+parent = "C_vital_battery"
+group = "cell"
+label = "The other connectors"
+[nodes.C_row_cables]
+parent = "C_vital_battery"
+group = "cell"
+label = "Cables between the rows"
+[nodes.C_terminal_plates]
+parent = "C_vital_battery"
+group = "cell"
+label = "Terminal plates"
+
+# ---- covers: the one over the row of the cell comes off, the others stay
+[nodes.C_cover_at_cell]
+parent = "C_vital_battery"
+group = "cell"
+label = "Cover over the row of the cell"
+[nodes.C_post_covers]
+parent = "C_vital_battery"
+group = "cell"
+label = "Covers over the other rows"
+assembly = true
+[nodes.C_cover_before_cell]
+parent = "C_post_covers"
+group = "cell"
+label = "cover of the front row, over live posts"
+[nodes.C_covers_near]
+parent = "C_post_covers"
+group = "cell"
+label = "Covers of the near rack"
+
+# ---- what carries and holds them
+[nodes.C_racks]
+parent = "C_vital_battery"
+group = "rack"
+label = "Racks"
+[nodes.C_back_row_rails]
+parent = "C_vital_battery"
+group = "rack"
+label = "Side rails before the back row"
+assembly = true
+[nodes.C_rail_bolts]
+parent = "C_back_row_rails"
+group = "rack"
+label = "Bolts of the rails"
+[nodes.C_loose_rails]
+parent = "C_back_row_rails"
+group = "rack"
+label = "Rails with their clamps"
+[nodes.C_foam_at_cell]
+parent = "C_vital_battery"
+group = "cell"
+label = "Foam on both sides of the cell"
+[nodes.C_foam_spacers]
+parent = "C_vital_battery"
+group = "cell"
+label = "Foam between the other jars"
+
+# ---- where it is connected; z points out of the battery
+[nodes.D_positive]
+parent = "C_terminal_plates"
+label = "Plus: charger and loads, behind the battery switch"
+pos = ["rack.aisle / 2 + rack.rows[0]", "rack.middle - cell.end_plate[3] - cell.end_plate[2]", "rack.shelf[0] + cell.bar[3] + (cell.bar[1] - cell.end_plate[1]) / 2 + 2 * cell.end_plate[4]"]
+rpy = ["pi / 2", "0", "0"]
+[nodes.D_negative]
+parent = "C_terminal_plates"
+label = "Minus: charger and loads, behind the battery switch"
+pos = ["-rack.aisle / 2 - rack.rows[0]", "rack.middle - cell.end_plate[3] - cell.end_plate[2]", "rack.shelf[0] + cell.bar[3] + (cell.bar[1] - cell.end_plate[1]) / 2 + 2 * cell.end_plate[4]"]
+rpy = ["pi / 2", "0", "0"]
+[nodes.D_ground]
+parent = "C_racks"
+label = "Earth of the racks"
+pos = ["-rack.aisle / 2 - rack.uprights[2]", "rack.middle - (rack.frames[0] - 1) / 2 * rack.frames[1] - rack.upright[0] / 2 - rack.earth[2] - rack.earth[4]", "rack.earth[0]"]
+rpy = ["pi / 2", "0", "0"]
+
+# ---- taking it apart, in this order: what is above and before the cell, then the cell itself
+[ways]
+C_cover_at_cell = { moves = "ways.cover" }
+C_cell_connectors = { moves = "ways.connectors" }
+C_rail_bolts = { moves = "ways.rail_bolts" }
+C_loose_rails = { moves = "ways.rails" }
+C_foam_at_cell = { moves = "ways.foam" }
+C_cell = { moves = "ways.cell" }
+
+[joints]
+[motion]

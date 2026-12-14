@@ -64,7 +64,7 @@ export interface OpeningSpec { node: string; label: string; count: string; outer
 type Place = (string | number)[];
 export interface WorkSpec { node: string; label: string; things: string; through?: string; stand?: Place; on?: string; over?: string; points?: Place[]; count?: string; radius?: string; height?: string }
 export interface Spec { ways?: Record<string, { moves: string; with?: string }>; openings?: Record<string, OpeningSpec>; work?: Record<string, WorkSpec>; asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
-  materials?: Record<string, { color: string; metallic?: number; roughness?: number; note?: string; texture?: string; tile?: number; gain?: number; emissive?: string; screen?: string }>; stage?: Box; budget?: { triangles?: number; primitives?: number; bytes?: number }; clearance?: { min: number; watch?: [string, string][] } }
+  materials?: Record<string, { color: string; metallic?: number; roughness?: number; note?: string; texture?: string; tile?: number; gain?: number; emissive?: string; screen?: string; opacity?: number }>; stage?: Box; budget?: { triangles?: number; primitives?: number; bytes?: number }; clearance?: { min: number; watch?: [string, string][] } }
 
 /** The shared palette plus the spec's own materials (a spec may not redefine a shared one). */
 export function paletteOf(spec: Spec): Record<string, Material> {
@@ -73,11 +73,12 @@ export function paletteOf(spec: Spec): Record<string, Material> {
     if (PALETTE[name]) throw new Error(`spec material '${name}' has the name of a shared material`);
     if (!/^#[0-9a-fA-F]{6}$/.test(m.color ?? "")) throw new Error(`spec material '${name}': color must be "#rrggbb"`);
     if (m.emissive !== undefined && !/^#[0-9a-fA-F]{6}$/.test(m.emissive)) throw new Error(`spec material '${name}': emissive must be "#rrggbb"`);
+    if (m.opacity !== undefined && !(m.opacity > 0 && m.opacity < 1)) throw new Error(`spec material '${name}': opacity must lie between 0 and 1; leave it out for what hides all behind it`);
     // `screen`: the material is a lit screen showing a built-in picture (as the shared screen_* materials do), for this asset only
     if (m.screen !== undefined && !Object.hasOwn(screenTextures(), m.screen)) throw new Error(`spec material '${name}': screen '${m.screen}' is not a built-in picture (generator/textures.ts has: ${Object.keys(screenTextures()).join(", ")})`);
     out[name] = { color: [1, 3, 5].map((i) => parseInt(m.color.slice(i, i + 2), 16) / 255) as [number, number, number],
       ...(m.emissive ? { emissive: [1, 3, 5].map((i) => parseInt(m.emissive!.slice(i, i + 2), 16) / 255) as [number, number, number] } : {}), metallic: m.metallic ?? 0, roughness: m.roughness ?? 0.6, note: m.note ?? "",
-      ...(m.texture ? { texture: { file: m.texture, tile: m.tile ?? 0.25, gain: m.gain ?? 1 } } : {}), ...(m.screen ? { emissiveTexture: m.screen } : {}) };
+      ...(m.texture ? { texture: { file: m.texture, tile: m.tile ?? 0.25, gain: m.gain ?? 1 } } : {}), ...(m.screen ? { emissiveTexture: m.screen } : {}), ...(m.opacity !== undefined ? { opacity: m.opacity } : {}) };
   }
   return out;
 }

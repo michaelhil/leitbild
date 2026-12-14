@@ -1,0 +1,57 @@
+# One cell, its neighbours and what joins them. Metres, in the cell's own frame: X along the row toward its plus posts, Y across the row, Z up
+# from the underside of its jar. "The data sheet": source [2] of the component battery-cell, page 2. "The picture": the cell shown there.
+[cell]
+size = { value = [0.235, 0.368, 0.572], unit = "m", range = 0.003, class = "document", tier = "critical", evidence = "[2] p. 2, the type with 21 plates: along the row, across it, height with the posts." }
+in_row = { value = 15, unit = "count", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: sixty cells in four rows." }
+changed = { value = 8, unit = "count", class = "assumed", basis = "convention", tier = "critical", evidence = "Which cell of the back row is drawn open and comes out: the middle one, the hardest to get at." }
+gap = { value = 0.0095, unit = "m", range = 0.003, class = "document", tier = "layout", evidence = "[5] of the battery, p. 4: between two jars." }
+wall = { value = [0.005, 0.006], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Wall and bottom of the jar. Own." }
+corner = { value = [0.006, 0.0005], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Rounding of the jar's upright edges, outside and inside. Own." }
+lid = { value = [0.515, 0.527, 0.002], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Underside and top of the cover, and how far its edges are broken. From the picture; with posts of 45 mm the cell is 572 high." }
+rests = { value = [0.08, 0.01], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Two ribs on the bottom that the plates stand on: how far from the middle, and how thick. Own; the data sheet gives only the space under the plates." }
+lines = { value = [0.452, 0.492, 0.0016, 0.0006], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Low and high line for the acid, on every face of the jar; their width and how far they stand out. Own: the acid stands between them." }
+acid_top = { value = 0.4846, unit = "m", range = 0.005, class = "document", tier = "critical", evidence = "[2] p. 2: 2.66 in over the plates, whose upper edge is 417 mm above the underside: 30 mm of room under them and 6 of bottom." }
+
+# ---- the plates
+plate = { value = [0.3175, 0.381], unit = "m", range = 0.002, class = "document", tier = "critical", evidence = "[2] p. 2: 12.5 in across the row, 15 in high." }
+plate_thick = { value = [0.00826, 0.00559], unit = "m", range = 0.0002, class = "document", tier = "critical", evidence = "[2] p. 2: positive 0.325 in, negative 0.220 in." }
+plates = { value = [10, 11], unit = "count", class = "assumed", basis = "convention", tier = "critical", evidence = "Positive and negative: 21 together, one more negative." }
+plate_foot = { value = 0.036, unit = "m", range = 0.003, class = "document", tier = "layout", evidence = "[2] p. 2: 1.19 in of room under the plates, over a bottom of 6 mm, which is own." }
+pack = { value = 0.001, unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Between the two outer plates and the jar. With the plates' thickness it leaves 3.9 mm between two plates." }
+separator = { value = [0.0021, 0.326, 0.422], unit = "m", range = 0.0005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Thickness, width across the row, and upper edge. Own: they stand out a little on all sides of the plates, so that nothing can bridge two of them." }
+lug = { value = [0.022, 0.425], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The two tabs of each plate: width and upper edge. Own." }
+
+# ---- what carries the current up
+lug_bars = { value = [0.125, 0.045, 0.02, 0.443], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Bars along the row that join the tabs: those of the positive plates so far from the middle, those of the negative ones so far; width; upper edge. Own sizes; the picture shows the idea." }
+cross_bars = { value = [0.06, 0.45, 0.47, 0.026], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "One bar for each kind across the row, under its two posts: plus on this side of the middle, minus on the other; lower and upper edge; width. Own, under the acid." }
+posts = { value = [0.085, 0.0254, 0.002], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Posts: how far from the middle across the row (from the picture), their side (1 in square, [2] p. 2), and how far their edges are broken." }
+seal = { value = [0.025, 0.015, 0.002], unit = "m", range = 0.004, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Round nut that seals each post: radius, height, broken edge. From the picture. Red for plus and blue for minus is our own choice." }
+
+# ---- the vent in the middle of the cover
+vent_neck = { value = [0.028, 0.498, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Neck through the cover: radius, lower end, and radius of the hole through it." }
+vent_foot = { value = [[0.012, 0.498], [0.028, 0.498], [0.028, 0.527], [0.044, 0.527], [0.046, 0.529], [0.046, 0.535], [0.012, 0.535]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Outline of the neck with its flange on the cover, radius and height." }
+vent_stone = { value = [[0.03, 0.535], [0.042, 0.535], [0.042, 0.565], [0.03, 0.565]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Porous ring that lets gas out and keeps a flame from going in. From the picture: the whole vent is about 100 mm across and 55 high." }
+vent_cap = { value = [[0, 0.565], [0.048, 0.565], [0.05, 0.567], [0.05, 0.574], [0.046, 0.5785], [0.024, 0.5815], [0.02, 0.5795], [0, 0.5795]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Green cap over it. From the picture." }
+plugs = { value = [0.095, 0.152, 0.0125, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Caps of the two tubes for taking samples of the acid ([2] p. 2: two), near opposite corners: place along and across, radius, height." }
+
+# ---- between the cells
+bar = { value = [0.15, 0.025, 0.0064, 0.5575, 0.0015], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Connector: length, height, thickness, height of its middle above the underside of the jar, broken edge. Own; plated copper as in [2] p. 2." }
+bar_bolt = { value = [0.013, 0.0055, 0.0095, 0.0015, 0.0045], unit = "m", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Its bolts, about M8: across the flats, height of the head, radius and thickness of the washer, radius of the hole through the post. The nuts on the inner side are not drawn." }
+foam = { value = [0.008, 0.25, 0.04, 0.29], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Foam between two jars: thickness, width across the row, lower and upper edge above the underside of the jars. That there is foam: [5] of the battery, p. 4." }
+cover = { value = [0.26, 0.59, 0.003, 3.66], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Clear cover over the posts of a row: width, underside of its top above the underside of the jars, thickness of the sheet, length. Own: its two rims stand on the cells, its ends are open for the cables." }
+
+# ---- cables between the rows, and the two plates where the battery ends
+cable = { value = [0.0115, 0.0145, 0.04, 0.09], unit = "m", range = 0.003, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Radius over its insulation, of the sleeve over the lug, length of that sleeve, radius of its bends. About 185 mm² of copper, which carries the 443 A of the hardest published load." }
+cable_out = { value = [1.995, 2.04], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "How far from the middle of the racks the two cables of a pair run, past the ends of all rails." }
+cable_floor = { value = 0.02, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Height of the cables' middle where they cross the aisle." }
+lug_plate = { value = [0.025, 0.006, 0.04], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Flat end of a cable lug: height, thickness, how far it stands out past the middle of the post." }
+ramp = { value = [0.2, 0.1, 0.045, 0.005, 1.12], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Ramp over the cables in the aisle: width at the floor and at its top, height, sheet, length. Own, so that nobody trips." }
+end_plate = { value = [0.3, 0.1, 0.01, 1.97, 0.002], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Terminal plate: width, height, thickness, how far its inner face is from the middle of the rack, broken edge. Own." }
+end_bolts = { value = [[-0.105, 0.028], [-0.055, 0.028], [-0.105, -0.022], [-0.055, -0.022], [0.055, 0.028], [0.105, 0.028], [0.055, -0.022], [0.105, -0.022]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Bolts for the cables to the battery switch, from the middle of the plate." }
+end_bolt = { value = [0.019, 0.01, 0.0015], unit = "m", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "About M12: across the flats, height, broken edge." }
+insulator = { value = [0.016, 0.02, 0.095], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The two insulators under a terminal plate: radius at the waist and at the ends, how far from its middle." }
+bracket = { value = [0.05, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Steel angles on the rail across the end of the row that carry the insulators: width, thickness." }
+
+# ---- how finely round things are drawn
+facets = { value = [32, 20, 12, 12], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Flat faces round the vent, round a post's seal, round cables, round washers and small caps of what is drawn once; the vent, seals and caps of the open cell have twice as many." }
+facets_far = { value = [16, 12, 8], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The same for the vent, a seal and a cap of the fifty-nine others." }
