@@ -1,0 +1,19 @@
+# What the run of a motor-operated valve needs beside the valve: the grid it hangs on, the shape of its thread and wedge, and the person at the wheel.
+label = "Grid, thread and person for one motor-operated valve"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+field-speed = { value = "1500 rpm", label = "Speed of the motor's field", class = "computed", evidence = "Four poles on 50 Hz. The motor was measured on 60 Hz, where its field turns at 1,800 rpm; its curves are used at the same part of the field's speed." }
+flank-angle = { value = "14.5 deg", label = "Lean of the flanks of the stem thread", class = "document", evidence = "The common trapezoidal thread of valve stems, 29 degrees between its flanks (ASME B1.5)." }
+seat-lean = { value = "5 deg", label = "Lean of each seat", class = "assumed", evidence = "The usual angle of a wedge gate; the facts of the valve say the same of its seat rings." }
+stiffness = { value = "250 kN/mm", allowed = [150, 400], label = "Push for each millimetre that stem and yoke give", evidence = "Own sum: a stem of 54 mm, 900 mm long, gives 1 mm for 520 kN; the yoke is taken as just as stiff. It decides only how fast the push rises once the wedge sits." }
+break-travel = { value = "5 mm", allowed = [2, 10], label = "Travel over which the wedge comes off its seats", evidence = "Own judgement; no whole stroke was measured in the open sources." }
+free-share = { value = 0.8, allowed = [0.6, 0.95], label = "Part of the travel after which the pressure no longer holds the wedge", evidence = "Own judgement; the push is taken to fall evenly until there." }
+hand-speed = { value = "30 rpm", allowed = [15, 40], label = "How fast somebody turns the wheel", evidence = "Own judgement, without a rest; the facts of the valve use the same." }
+hand-torque = { value = "72 N.m", allowed = [19.5, 75], label = "Torque an average person gives at the wheel", class = "document", evidence = "Al-Qaisi, Aghazadeh and Ikuma, 2014, table 1: an upright wheel at shoulder height. Nearly everybody can give 19.5 (the same, table 3). https://openaccess-api.cms-conferences.org/articles/download/978-1-4951-2105-0_12" }
+lever-travel = { value = "35 deg", label = "How far the declutch lever is pressed", evidence = "As drawn in the model." }
+worm-turns = { value = 34, label = "Turns of the worm for one turn of the stem nut", evidence = "As drawn in the model: the published whole, 56.64, is this and a pair of gears of 45 and 27 teeth." }
