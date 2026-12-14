@@ -8,6 +8,8 @@ import { loadRoomLibrary } from "../../server/room-library.ts";
 import type { ComponentCard } from "../../shared/component-card.ts";
 import { faults, type Job, type JobStep } from "../../shared/job.ts";
 import { readJob } from "../../generator/jobs.ts";
+import { verdict } from "../../viewer/src/component-reach.ts";
+import { scan } from "../../shared/reach.ts";
 
 const job = readJob(readFileSync(join(import.meta.dir, "replace-shaft-seal.toml"), "utf8"), "replace-shaft-seal"); let card: ComponentCard;
 beforeAll(async () => { const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); try { card = (await loadRoomLibrary(join(tmp, "build"))).cards.find((c) => c.id === "reactor-coolant-pump")!; } finally { rmSync(tmp, { recursive: true, force: true }); } }, 120_000);
@@ -49,9 +51,17 @@ const MISSED: [string, (j: Job) => void][] = [
   ["the pipes never capped", (j) => { s(j, "pipes-off").say = "Undo the pipes."; }],
   ["a hoist that carries ten times as much, by a slip of the pen", (j) => { j.gear!["stand-hoist"]!.carries = 20000; }],
   ["no fire watch at the hot work", (j) => { for (const id of ["coupling-off", "coupling-on"]) s(j, id).who = ["2 mechanics"]; }],
+  ["the first seal lifted with its nuts still on: no word of them or of the tensioner", (j) => { s(j, "first-seal-out").say = "Lift it the same way."; }],
+  ["the deck laid where nobody sees the nuts", (j) => { s(j, "set-up").say = s(j, "set-up").say.replace(/[\d.]+ to [\d.]+ m/, "0.20 to 0.30 m"); }],
   ["a step no longer called critical", (j) => { for (const id of ["shaft-down", "shaft-up"]) delete s(j, id).critical; }],
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };
 test("the job itself has no fault", () => expect(faults(job, card)).toEqual([]));
+test("what it says of the deck, of sight and of reach is what see and reach works out", () => {
+  const of = (id: string) => { const w = card.work!.find((x) => x.id === id)!; return verdict(w, scan(w)); }, [see, reach] = of("first-seal-bolts"), deck = /[\d.]+ to [\d.]+ m below/;
+  expect(see).toContain("both see all 12 nuts"); expect(s(job, "set-up").say.match(deck)![0]).toBe(see.match(deck)![0]);
+  expect(reach).toMatch(/^Nobody reaches/); expect(s(job, "first-seal-out").say).toContain("nobody reaches them by hand");
+  expect(of("upper-seal-bolts")[1]).toContain("too close to call"); expect(s(job, "cartridge-out").say).toContain("too close to call");
+});
 describe("the check sees it", () => { test.each(SEEN)("%s", (_, spoil, says) => expect(spoilt(spoil).join("\n")).toMatch(says)); });
 describe("the check cannot see it", () => { test.each(MISSED)("%s", (_, spoil) => expect(spoilt(spoil)).toEqual([])); });
