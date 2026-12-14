@@ -15,9 +15,9 @@ tags: [next-steps, planning, open-questions]
 - **Platform step 1 first** ([the platform plan](../30-plan/platform-plan.md)): it is built on the branch `platform-step1-main` and passes every check. It is live on mightwork.ai since 2026-11-24: the host was set up and the merge deployed, both with the owner's yes, and the two-browser check on the live site passed. What remains: the result of the ten-minute idle test, the owner trying it, and the re-forecast of the later steps ([below](#0-platform-step-1-the-rollout-and-after)). The public site gets it without the manikin ([D-44](../20-decisions/decision-log.md#d-44)).
 - **First, a tape session** on the reference rig (owner or client, 30–40 minutes on site) with four questions answered: which of the owner's three figures is right, what really adjusts on the seat, pods and pedals, the touchscreen's model label, and the seat's maker and model. Nothing else improves the model's accuracy as much.
 - **Second, test the reviewer** with planted errors of known size (agents, a few hours). Until then its "accepted" has no stated power.
-- **Third, build a second, different object** with only the Skill, against tape values the owner keeps sealed (owner and agents). That is what turns Skill 0.1.0 into 1.0.
+- **Third, build a second, different object** with only the Skill, against tape values the owner keeps sealed (owner and agents). That is what turns the photograph Skill (0.2.0) into 1.0.
 - Then: small fixes and hardening, other rig configurations as overlays, and the two later phases, **assessment** (a digital human layer has to be built; standards to buy) and **simulator** (real joysticks and pedals through the browser, live pictures on the screens, a first-person view).
-- Continuous deployment from GitHub is **done** (2026-11-23): every push to `main` deploys. Routine changes follow the maintenance steps at the end.
+- Releases are made from a clean checkout with `bun run deploy` (since 2026-11-28; a push to GitHub deploys nothing). Routine changes follow the maintenance steps at the end.
 
 ## After the control-room demo (2026-12-01)
 
@@ -145,7 +145,7 @@ share a family.
 A second object, a control-room desk, was built on 2026-11-26/27, though not under the sealed-tape rules below: see [Operator desk](../75-operator-desk/overview.md).
 
 **Owner and agents, size L** ([I-05](../60-lessons/ideas.md#i-05)). The condition for Skill 1.0,
-from its changelog ([skills and agents](../80-reference/skills-and-agents.md#version-010-and-what-makes-it-10)):
+from its changelog ([skills and agents](../80-reference/skills-and-agents.md#the-photograph-skills-version-and-what-makes-it-10)):
 
 1. The owner chooses a different object with moving parts, photographs it casually, tapes about ten
    dimensions and **keeps the values sealed**.

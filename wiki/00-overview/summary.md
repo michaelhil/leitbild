@@ -1,12 +1,16 @@
 ---
 title: Summary
-tldr: Synergon supports work environment layout, design and evaluation, organised as Workspace → Project → Scene. Its first example is a photo-estimated remote operator’s station with an adjustable rig and a seated person, placed in scenes that people and AI agents edit together.
+tldr: Synergon supports work environment layout, design and evaluation, organised as Workspace → Project → Scene, in scenes that people and AI agents edit together, and shows a library of components, each with its facts, its model and the work done on it. Its first example is a photo-estimated remote operator’s station with an adjustable rig and a seated person.
 status: living
-updated: 2026-12-07
+updated: 2026-12-14
 tags: [overview, summary, results]
 ---
 
 # Summary
+
+**The component library** (live since 2026-12-13): `/components/` shows every component on a page of its own, with its facts and how each is known. The first machine, a reactor coolant pump shared with Leitbild, can be cut open and taken apart, has a maintenance job with a briefing, says who can see and reach the work, and runs in a small simulation; every view has a link. To make another, use the Skill `making-components`. [The component page](../50-implementation/component-page.md), [D-84](../20-decisions/decision-log.md#d-84)
+
+**The rig lab** (live since 2026-12-11): a whole room with four rig stations, modelled from photographs and built by a script of scene commands. [The rig lab](../76-rig-lab/overview.md)
 
 **Design mode** (2026-12-07; version 2 the same day, after two four-expert reviews; the owner's regressions of version 2 fixed the same evening; the panel tidied that night): which design decisions of a scene are taken. A few decisions per object, derived the same way for every asset (model, placement as gaps to the walls, the adjustments set up before use; the room's floor, ceiling, door, window, raised floor), each clicked through unchecked, confirmed, deficient, not applicable and assigned (to an owner by a due date), keeping its note and owner through every state; a whole object at once. A *Design* button shades the objects by status with thin lines along their edges (or shows badges only; the room only on its walls), puts a review into the Layout panel (on-off status filters without words, then each object a fold with its decisions under its name, and Edit for the picked one's card), and draws the picked object's gaps to the walls in the plan. AI agents use `design.list` and `design.set`. [Design mode](../50-implementation/design-mode.md)
 
@@ -36,7 +40,7 @@ tags: [overview, summary, results]
 
 **Cabling layer** (2026-11-30): the first information layer. The assets carry ports (power, data, video); floor boxes, a distribution board and an equipment rack are assets shown only while a viewer's *Cabling* switch is on; a scene stores its raised floor, trays and cables, and Synergon works out routes, lengths, how full each tray is, circuit loads and problems. AI agents plan and fix the cabling with `layer.list`, `layer.connect` and `layer.set`; the demo comes cabled, with one deliberate problem to fix (so does the small room, the demo until 2026-12-01). [Cabling layer](../50-implementation/cabling-layer.md)
 
-**Several people per scene** (2026-11-29, branch `people`): a scene holds several people, each seated at a station or standing on the floor with aims (look at, point at a screen); the small room, the demo then, starts with four, and the control-room demo has six. [Several people](../50-implementation/several-people.md)
+**Several people per scene** (2026-11-29): a scene holds several people, each seated at a station or standing on the floor with aims (look at, point at a screen); the small room, the demo then, starts with four, and the control-room demo has seven. [Several people](../50-implementation/several-people.md)
 
 Synergon is organised as **Workspace → Project → Scene** ([workspaces, projects and scenes](../50-implementation/workspaces-projects-scenes.md)). A scene holds a room, its placed assets and optionally a seated operator; the scene editor supports independent placements, component and operator editing, and modular ergonomic screening. Projects carry scenes, named versions and assessment records, and on a local installation transfer between installations. [Scene editor](../50-implementation/room-layout.md) · [Portable projects](../50-implementation/portable-projects.md) · [Screening criteria](../85-standards/workstation-screening.md)
 
@@ -51,7 +55,7 @@ Synergon is a tool for the layout, design and evaluation of work environments. I
 - **Built:** a model of Rig B with 46 parts that have shape, 20 joints and 14 reference points, generated from 305 parameter records by code; 28,070 triangles, 0.72 MB; a browser viewer to turn, hide and adjust every part; 20 automatic checks; an Agent Skill for the next asset.
 - **Shown:** an independent reviewer that never saw the builders' notes accepted the model after two rounds (41 of 46 parts accepted, 5 with minor fixes, none rejected); the three small fixes it required were then made. Every joint moves to both limits without tearing or collision.
 - **Not shown:** that the sizes are right. They are photo estimates with stated ranges, unchecked against any tape. All three of the owner's remembered figures conflict with the photos, and the seat's five adjustments are assumed, not seen.
-- **Platform step 1** (2026-11-24, [plan](../30-plan/platform-plan.md)): Claude Code can move parts and steer a browser's view through `bun run rig`; every open viewer shows each change at once with who made it and an Undo; one small server keeps the shared scene, the same program on the laptop and on mightwork.ai. Built and checked on the branch `platform-step1-main`; live on mightwork.ai since 2026-11-24 (host setup and merge with the owner's yes; the two-browser check on the live site passed). The public site has it without the manikin until the owner approves it.
+- **Platform step 1** (2026-11-24, [plan](../30-plan/platform-plan.md)): Claude Code can move parts and steer a browser's view through `bun run rig`; every open viewer shows each change at once with who made it and an Undo; one small server keeps the shared scene, the same program on the laptop and on mightwork.ai. Built and checked on the branch `platform-step1-main`; live on mightwork.ai since 2026-11-24 (host setup and merge with the owner's yes; the two-browser check on the live site passed). The manikin followed on 2026-11-25.
 - **Agent interface v2** (2026-11-24, [D-47](../20-decisions/decision-log.md#d-47)): an agent does an everyday request in one tool call, in plain words ("make the backrest straight"), through five MCP tools the server itself offers, locally and on mightwork.ai; it can ask a browser for a picture of its view. What every adjustment means is generated into the tools' descriptions, the Skill and the wiki.
 - **Remote commands** gained scoped discovery, structured receipts and aim updates that preserve other aims on 2026-11-26. [Remote commands guide](../80-reference/remote-commands.md)
 - **Cost:** about 3.5 hours of planning with 16 agents, then 2 h 46 min to the reviewed model with 14 agent runs; 12.3 agent-hours and 9.4 million tokens in those two phases.
@@ -86,7 +90,7 @@ a private GitHub repository and deployment to the owner's server. The owner's wo
 | The asset renderer | the page and tools that make every image of a single asset the agents judge | [asset renderer](../50-implementation/asset-renderer.md) |
 | The checks | checks on every build, unit and server tests, browser checks of the scene page | [checks](../40-method/checks.md) |
 | The method | measuring from photos, filling gaps honestly, decomposition, the agent process | [pipeline](../40-method/pipeline.md) |
-| The Skill | `modeling-3d-assets-from-references` 0.1.0 and three agent definitions | [skills and agents](../80-reference/skills-and-agents.md) |
+| The Skills | for a machine known from published documents `making-components`; for an object known from photographs `modeling-3d-assets-from-references` 0.2.0 with three agent definitions; two more for working in scenes and assessing them | [skills and agents](../80-reference/skills-and-agents.md) |
 | The platform, step 1 | commands, a server with a live channel and undo, the operating Skill, the host's service and setup script (the single-station viewer it was built with was deleted on 2026-12-02) | [platform plan](../30-plan/platform-plan.md), [deployment](../50-implementation/deployment.md) |
 | Live screen content | web pages and app views (Leitbild) on the scene's flat screens, operable with *Use*, configured by people and agents with the `content.*` commands | [live screen content](../50-implementation/live-screen-content.md) |
 | The control-room demo (live since 2026-12-01) | a furnished concept control room in a room of eight walls; rooms of any outline; three concept assets | [the control-room demo](../50-implementation/control-room-demo.md) |
@@ -143,21 +147,21 @@ All figures come from one Apple M2 machine and one run of the project on 2026-11
 
 ## Current status
 
-As of 2026-11-25 (the model's rows unchanged since 2026-11-23, about 22:00 local time):
+As of 2026-12-14; a row with an earlier date holds since then:
 
 | Item | Status |
 |---|---|
 | Model | round 3 done: the three fixes required by the round-2 reviewer and a joint-limit bug; all checks pass; spot-checked by the coordinator |
-| Wiki | 39 pages on the platform branch (37 published on main); lint clean; published with the viewer. On 2026-12-01: 69 pages and the generated index, lint without errors |
-| Skill | version 0.1.0; not yet tested on a second object |
+| Wiki | 79 pages and the generated index; lint without errors; published with every release |
+| Skills | the photograph Skill is 0.2.0, used for a second object, the [operator desk](../75-operator-desk/overview.md), though without sealed tape values; `making-components` is new (2026-12-14), and nothing has been made by following it yet |
 | Tape measurements, seat make and model, which adjustments exist | requested, not received |
 | GitHub repository | <https://github.com/michaelhil/synergon> (renamed on 2026-11-25; GitHub keeps a redirect from the earlier address); **public**, as GitHub reports it since its creation on 2026-11-23, although the request and [D-33](../20-decisions/decision-log.md#d-33) said private: the owner decides |
-| Public site | <https://synergon.mightwork.ai/>, live since 2026-11-25 (first release `998bd07` from this Mac, then `2f12241` from GitHub); since 2026-11-27 it serves only Workspace → Project → Scene (the single-station workspaces such as the Playground are retired); the earlier address answers 404; every push to `main` deploys automatically ([D-37](../20-decisions/decision-log.md#d-37)) |
+| Public site | <https://synergon.mightwork.ai/>, live since 2026-11-25 (first release `998bd07` from this Mac, then `2f12241` from GitHub); since 2026-11-27 it serves only Workspace → Project → Scene (the single-station workspaces such as the Playground are retired); the earlier address answers 404; releases are made by hand with `bun run deploy` since 2026-11-28, a push deploys nothing ([D-62](../20-decisions/decision-log.md#d-62)) |
 | Public wiki | <https://synergon.mightwork.ai/wiki/>, live since 2026-11-25 |
 | Platform step 1 (agent control) | live on the public site since 2026-11-24 (commit `ff90f30`): the server's health check reports the deployed revision, the checks on the host after the release passed, and the two-browser check on the live site passed and left the public scene as it found it. Open: the result of the ten-minute idle test, the owner's own trial, the re-forecast of the later steps ([next steps](../90-next/next-steps.md#0-platform-step-1-the-rollout-and-after)) |
 | Remote commands | Scene commands over HTTP, MCP (`/api/scenes/<id>/mcp`) and `bun run rig`, plus creation of workspaces, projects and scenes; the agent guide `/llms.txt` explains the hierarchy ([remote commands](../80-reference/remote-commands.md), [how-to](../80-reference/agent-how-to.md)) |
 | Workspaces | since 2026-11-27 the top of Workspace → Project → Scene, the same on both installations; the earlier single-station workspaces (2026-11-25 to 2026-11-27, [D-57](../20-decisions/decision-log.md#d-57)) are retired ([workspaces, projects and scenes](../50-implementation/workspaces-projects-scenes.md)) |
-| Live screen content | step 1 (2026-11-28): Release A (the reader) is on `main`; the server, viewer and agent guide are built on the branch `live-surfaces` and are released after Leitbild's side is deployed and the live gates pass ([live screen content](../50-implementation/live-screen-content.md)) |
+| Live screen content | released ([live screen content](../50-implementation/live-screen-content.md)) |
 | Demo scene | a control room with eight walls, live on the public site since 2026-12-01: *Open demo* and `demo.open` give it; the template `small` gives the earlier small room (8 × 6 m, two stations, four people). The scene stored on the public site as "Examples / Control room" was made before this release and is not replaced by it: it stays the small room until someone replaces it by hand ([the control-room demo](../50-implementation/control-room-demo.md)) |
 | Concept assets | video wall, supervisor desk, task chair (live since 2026-12-01): built without photographs, every size invented or assumed, each passes its asset check, **no independent review** |
 | Manikin | live since 2026-11-25 (the dressed operator by default, the clay figure one click away), after the designer's pass and the owner's local preview ([D-44](../20-decisions/decision-log.md#d-44), [the person in the viewer](../50-implementation/person-in-viewer.md)) |

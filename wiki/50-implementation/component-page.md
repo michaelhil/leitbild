@@ -10,7 +10,8 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
 
 ## TL;DR
 
-- `/components/` lists every component of the library; `/components/#<component>/<part>` opens one, or one of its parts.
+- `/components/` lists every component of the library; `/components/#<component>/<part>` opens one, or one of its parts. To make one or
+  change one, use the Skill `making-components` ([skills](../80-reference/skills-and-agents.md)).
 - **One address, one picture.** Whatever is shown is in the address, for every component: copy it from the address bar or with the link icon
   beside the title, and who opens it sees the same ([below](#links)).
 - The panel is as wide as its edge is dragged; dragged narrow, it folds away, and a tab brings it back.
