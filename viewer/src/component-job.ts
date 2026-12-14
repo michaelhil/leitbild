@@ -5,7 +5,7 @@ import { after, effort, moves, pieces, type Job, type JobStep } from "../../shar
 import type { At } from "./component-address.ts";
 import { PLAIN, type Look, type Out, type Side } from "./component-view.ts";
 import { number, quantity } from "./component-facts.ts";
-import { button, h } from "./dom.ts";
+import { button, h, linked } from "./dom.ts";
 
 /** `at`: which step, from 1; 0 is before the first. A briefing goes through the steps where somebody must stop or cannot go back. */
 export interface Work { job: Job; at: number; briefing: boolean }
@@ -64,7 +64,7 @@ function start(job: Job, briefing: boolean): HTMLElement {
   const e = effort(job);
   return h("div", "cp-told", h("p", null, briefing ? "For the crew, together, before anyone starts. Each step here has a point where somebody must stop, or cannot go back. Say the answer first, then uncover it." : job.about),
     h("h3", null, "What must be true first"), h("ul", null, ...job.start.map((x) => h("li", null, x))),
-    h("h3", null, "How much work"), h("p", null, `${hours(e.clock)} on the clock, ${hours(e.people)} of people's time.`), h("p", "cp-fine", ...job.basis.split(/(https:\/\/[^\s),]*[^\s),.])/).map((x) => { if (!x.startsWith("https://")) return x; const a = h("a", null, new URL(x).hostname.replace(/^www\./, "")); a.href = x; a.target = "_blank"; a.rel = "noopener"; return a; })));
+    h("h3", null, "How much work"), h("p", null, `${hours(e.clock)} on the clock, ${hours(e.people)} of people's time.`), h("p", "cp-fine", ...linked(job.basis)));
 }
 function told(card: ComponentCard, job: Job, step: JobStep, briefing: boolean, to: (change: At) => string, row: (f: Fact) => HTMLElement, seen: Set<string>, redraw: () => void): HTMLElement {
   /** In a briefing the answer stays covered until the crew has said it. */
