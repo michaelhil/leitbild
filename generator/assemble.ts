@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { type Vec3, type Quat, type Mat4, identity, matMul, translation, matFromQuat, quatFromRpy, quatMul, rotationRpy, xformDir, xformPoint, norm } from "../shared/math.ts";
-import { jointTransform, trsFromPose, type JointValue } from "../shared/pose.ts";
+import { followed, jointTransform, trsFromPose, type Follows, type JointValue } from "../shared/pose.ts";
 import type { ManifestComponent, ManifestJoint, ManifestDatum, ManifestWay, ManifestWork, Box, ParamClass } from "../shared/manifest.ts";
 import { kit, type Kit, type Lamp, type Part, type Mesh, assertMesh, mergeParts, triangleCount } from "./kit.ts";
 import { evalExpr } from "./expr.ts";
@@ -51,6 +51,8 @@ export interface JointSpec {
   type: "revolute" | "prismatic" | "ball"; axis?: number[]; pos?: (string | number)[]; rpy?: (string | number)[];
   lower: string | number; upper: string | number; neutral: string | number | (string | number)[];
   kind: "adjustment" | "control"; evidence: "seen" | "inferred" | "assumed"; locked: boolean; signal?: string;
+  /** Another joint moves it: [that joint's value, its own] pairs, expressions, the first rising (shared/pose.ts Follows). */
+  follows?: { joint: string; points: [string | number, string | number][] };
 }
 /** `layer`: the information layer the product belongs to ("cabling"), copied to the manifest. `materials`: materials of this asset only, added to the shared palette (colour as "#rrggbb"; `screen` names a built-in picture of generator/textures.ts and makes the material a lit screen). `stage`: the fixed frame of the
  *  orthographic views. `budget`: limits for this asset where they differ from the toolkit's defaults. `clearance`: run the clearance sweep at the joint
@@ -133,6 +135,13 @@ export function loadSpec(dir: string): Spec {
     if (!["adjustment", "control"].includes(j.kind)) errs.push(`joint '${id}': kind '${j.kind}'`);
     if (!["seen", "inferred", "assumed"].includes(j.evidence)) errs.push(`joint '${id}': evidence '${j.evidence}'`);
     if (typeof j.locked !== "boolean") errs.push(`joint '${id}': locked must be true or false`);
+    if (j.follows) {
+      const lead = spec.joints[j.follows.joint], say = (text: string) => errs.push(`joint '${id}': ${text}`);
+      if (!lead) say(`it follows '${j.follows.joint}', which is not a joint`); else if (lead.follows) say(`'${j.follows.joint}' follows another joint itself: name the one that leads`);
+      if (j.type === "ball" || lead?.type === "ball") say("a ball joint has no one value to follow or to lead by");
+      if (!j.locked) say("another joint moves it, so it is locked");
+      if (!Array.isArray(j.follows.points) || j.follows.points.length < 2 || j.follows.points.some((p) => !Array.isArray(p) || p.length !== 2)) say("follows needs two or more [value of the other, own value] pairs");
+    }
     if (j.kind === "control" && !j.signal) errs.push(`joint '${id}': control joints need a signal name`);
     if (!spec.motion[id]) errs.push(`joint '${id}': no entry in the [motion] table`);
   }
@@ -242,13 +251,21 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
         // the one shared definition: node transform = mount · motion(value), stored at value = neutral
         const { t, q } = jointTransform(trsFromPose(pos, rpy), { type: j.type, axis }, neutral);
         if (!(lower <= upper)) throw new Error(`joint ${jid}: lower ${lower} > upper ${upper}`);
+        let follows: Follows | undefined;
+        if (j.follows) {
+          const points = j.follows.points.map((p) => p.map((e) => r6(ev(e, reader, `joint ${jid} follows`))) as [number, number]), lead = spec.joints[j.follows.joint], at = ev(lead.neutral as string | number, reader, `joint ${j.follows.joint} neutral`);
+          if (points.some((p, i) => i > 0 && !(p[0] > points[i - 1][0]))) throw new Error(`joint ${jid}: the values it follows must rise from pair to pair`);
+          if (points.some((p) => p[1] < lower - 1e-6 || p[1] > upper + 1e-6)) throw new Error(`joint ${jid}: a pair is outside [${lower}, ${upper}]`);
+          if (Math.abs(followed(points, at) - (neutral as number)) > 2e-6) throw new Error(`joint ${jid}: neutral ${neutral}, but where ${j.follows.joint} is neutral it stands at ${followed(points, at)}`);
+          follows = { joint: j.follows.joint, points };
+        }
         const node: OutNode = {
           name: jid, translation: t, rotation: q, children: [],
-          extras: { id: jid, kind: "joint", joint: { type: j.type, axis: axis ? axis.map(r6) : null, lower: r6(lower), upper: r6(upper), neutral, unit: j.type === "prismatic" ? "m" : "rad", kind: j.kind, evidence: j.evidence, locked: j.locked, signal: j.signal ?? null } },
+          extras: { id: jid, kind: "joint", joint: { type: j.type, axis: axis ? axis.map(r6) : null, lower: r6(lower), upper: r6(upper), neutral, unit: j.type === "prismatic" ? "m" : "rad", kind: j.kind, evidence: j.evidence, locked: j.locked, signal: j.signal ?? null, ...(follows ? { follows } : {}) } },
         };
         (parentOut ? parentOut.children : []).push(node);
         parentWorld = matMul(parentWorld, matMul(translation(t), matFromQuat(q)));
-        joints.push({ id: jid, node: jid, parent: chainParent, child: id, type: j.type, axis: axis ? axis.map(r6) : null, lower: r6(lower), upper: r6(upper), neutral, unit: j.type === "prismatic" ? "m" : "rad", kind: j.kind, evidence: j.evidence, locked: j.locked, signal: j.signal ?? null, rest: { t: t.map(r6), q: q.map(r7) }, origin: originOf(parentWorld) });
+        joints.push({ id: jid, node: jid, parent: chainParent, child: id, type: j.type, axis: axis ? axis.map(r6) : null, lower: r6(lower), upper: r6(upper), neutral, unit: j.type === "prismatic" ? "m" : "rad", kind: j.kind, evidence: j.evidence, locked: j.locked, signal: j.signal ?? null, ...(follows ? { follows } : {}), rest: { t: t.map(r6), q: q.map(r7) }, origin: originOf(parentWorld) });
         parentOut = node; chainParent = jid;
       }
       const pos = ev3(n.pos, reader, "pos"), rpy = ev3(n.rpy, reader, "rpy");

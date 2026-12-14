@@ -207,6 +207,8 @@ kind = "adjustment"                      # adjustment | control
 evidence = "inferred"                    # seen | inferred | assumed
 locked = false
 signal = "joy_L.x"                       # required when kind = "control"
+# optional: another joint moves this one, by [that joint's value, its own] pairs, the first rising, with straight lines between them
+# follows = { joint = "J_truck", points = [["0", "shutter.travel"], ["truck.travel - 0.02", "shutter.travel"], ["truck.travel", "0"]] }
 
 [motion]
 J_mon_tilt = ["C_stand_monitor", "S_mon_screen"]     # * is a wildcard
@@ -232,7 +234,9 @@ C_rotor = { moves = "ways.rotor", with = "C_cover" }   # hangs on the cover, whi
 **Joints.** `evidence` says whether the motion exists at all, apart from its range: `seen` (a fastener, an axle, two positions; for a published
 machine its document), `inferred` (from what carries what), `assumed` (things of this sort move so). `locked` marks a motion the asset does not vouch
 for: a script needs `force`, a viewer offers it labelled "assumed range" with a way back. A mechanism with more links than its output needs is modelled by the
-motion it makes: drive the visible links from the same joint, or lock it; no child may leave its carrier.
+motion it makes: drive the visible links from the same joint, or lock it; no child may leave its carrier. A part that another one moves through a
+mechanism (a shutter that a truck pushes up, a shaft that turns twice as far as its blades) has a joint of its own with `follows`: it is locked, takes no
+value of its own, and stands wherever the joint it names takes it, in every picture and every distance (`shared/pose.ts` `withFollowers`).
 
 **Reference frames** (`D_`) are children of the body they are fixed to and are placed by expressions, never by eye. The label says in words what
 the frame is; one that stands in for a standard's reference point without the standard's procedure says "estimated". Where a carrier adjusts, give a
@@ -392,7 +396,7 @@ spec as `[materials] x = { ..., screen = "<name>" }`. The video wall uses it for
 | Node kind | `extras` |
 |---|---|
 | component, assembly, surface | `{ id, kind: "component" \| "surface", group, class, label, assembly?: true }` |
-| joint | `{ id, kind: "joint", joint: { type, axis, lower, upper, neutral, unit, kind, evidence, locked, signal } }` |
+| joint | `{ id, kind: "joint", joint: { type, axis, lower, upper, neutral, unit, kind, evidence, locked, signal, follows } }`, `follows` only where another joint moves it |
 | reference frame | `{ id, kind: "datum", label }` |
 | a component with lamps | the component's extras plus `lamps: [{ kind: "spot" \| "strip", at, dir, colour, intensity, angle?, penumbra?, length?, width? }]` in the node's frame (metres, Z up) |
 
