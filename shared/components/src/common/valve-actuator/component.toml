@@ -72,7 +72,7 @@ room-for-motor = { value = "102 mm", unit = "mm", label = "Free space behind the
 before-running = { value = ["Grease checked, worm in grease", "Limit and torque switches set", "Switch cover on, with its gasket", "Moved off its end by hand, then started by motor and stopped half way"], label = "Before it runs again, in this order" }
 off-first = { label = "Must be off first" }
 before-lifting = { label = "Before it is lifted" }
-# asked for, and not public
+# asked for, and found in no open source
 motor-power = { unit = "kW", label = "Motor, rated power" }
 spring-pack-stiffness = { label = "Stiffness of the spring pack" }
 earthquake-loads = { label = "Shaking it is tested for" }
@@ -94,7 +94,7 @@ label = "Housing"
 [types.housing.properties]
 function = { value = "Holds the gears in grease and sits on the yoke of the valve with eight bolts." }
 material = { value = "Cast iron or ductile iron", class = "document", evidence = "[3] p. 6." }
-mass = { value = "84 kg", range = 30, class = "computed", evidence = "The published whole less all other parts, which are judged." }
+mass = { value = "88 kg", range = 30, class = "computed", evidence = "The published whole less all other parts, which are judged; the grease is in it. The sizes drawn give 66." }
 removable = false
 
 [types.motor]
@@ -103,7 +103,7 @@ label = "Motor"
 [types.motor.properties]
 function = { value = "Starts against full load, then runs almost idle. A plain part here: the shared motor is a large one." }
 material = "Squirrel-cage motor in a steel shell, cast end shields"
-mass = { value = "65 kg", range = 20, evidence = "Not published; judged from its envelope, 305 mm across." }
+mass = { value = "90 kg", range = 25, evidence = "Not published; judged from its envelope, 305 mm across and 440 long. The published weight of the whole is with the largest motor." }
 removable = true
 off-first = ["switch-cover"]
 before-lifting = { value = ["Actuator locked off and checked dead", "Motor leads marked and off", "Tray under the joint, grease can run out"] }
@@ -114,7 +114,7 @@ label = "Clutch housing"
 [types.clutch-housing.properties]
 function = { value = "Joins the motor to the housing and covers the pair of helical gears and the two trippers that let go of the clutch when the motor starts." }
 material = "Cast iron"
-mass = { value = "20 kg", range = 8 }
+mass = { value = "14 kg", range = 5, class = "computed", evidence = "From the sizes drawn." }
 removable = true
 off-first = ["motor"]
 
@@ -124,7 +124,7 @@ label = "Worm shaft with worm, clutch and spring pack"
 [types.worm-shaft.properties]
 function = { value = "Takes the turn from the motor or from the hand wheel, never from both. The worm slides against the springs when the load rises, and that movement is the measure of torque." }
 material = { value = "Worm of alloy steel, disc springs of spring steel", class = "document", evidence = "[3] p. 6 for the worm." }
-mass = { value = "14 kg", range = 5 }
+mass = { value = "8 kg", range = 3, class = "computed", evidence = "From the sizes drawn." }
 removable = true
 off-first = ["clutch-housing", "bearing-cap"]
 
@@ -134,7 +134,8 @@ label = "Worm gear"
 [types.worm-gear.properties]
 function = { value = "Turns the drive sleeve through two lugs. The lugs first travel part of a turn before they meet, so that the motor is at speed when it hits: the hammer blow." }
 material = { value = "Alloy bronze", class = "document", evidence = "[3] p. 6." }
-mass = { value = "12 kg", range = 4 }
+mass = { value = "3 kg", range = 1, class = "computed", evidence = "From the sizes drawn: the published distance of the shafts leaves it 140 mm across." }
+density = { value = "8500 kg/m3", evidence = "Bronze, with a steel spacer." }
 removable = true
 off-first = ["housing-cover"]
 
@@ -144,7 +145,7 @@ label = "Drive sleeve with its two bearings"
 [types.drive-sleeve.properties]
 function = { value = "Carries the stem nut and passes the whole push of the stem into the housing." }
 material = "Alloy steel"
-mass = { value = "13 kg", range = 4 }
+mass = { value = "8 kg", range = 2.5, class = "computed", evidence = "From the sizes drawn." }
 removable = true
 off-first = ["housing-cover", "stem-nut"]
 
@@ -154,7 +155,8 @@ label = "Stem nut with locknut"
 [types.stem-nut.properties]
 function = { value = "Turns on the spot and so screws the stem up or down. The part that wears by design." }
 material = "Bronze"
-mass = { value = "4 kg", range = 1.5 }
+mass = { value = "2.5 kg", range = 1, class = "computed", evidence = "From the sizes drawn." }
+density = { value = "8500 kg/m3", evidence = "Bronze, with a steel locknut." }
 removable = true
 off-first = ["stem-cover"]
 before-lifting = { value = ["Actuator locked off and tagged", "Pipe section shut off, drained, vented and tagged", "Stem clamped so that it cannot move"] }
@@ -175,7 +177,7 @@ label = "Stem cover"
 [types.stem-cover.properties]
 function = { value = "A pipe with a cap over the rising stem, against dust, water and hands." }
 material = "Steel pipe, painted"
-mass = { value = "4 kg", range = 2 }
+mass = { value = "4.5 kg", range = 2 }
 removable = true
 
 [types.bearing-cap]
@@ -184,7 +186,7 @@ label = "Bearing cap, hand-wheel side"
 [types.bearing-cap.properties]
 function = { value = "Closes the housing beside the hand wheel and holds the spring pack and the shaft of the wheel." }
 material = "Cast iron"
-mass = { value = "9 kg", range = 3 }
+mass = { value = "6 kg", range = 2, class = "computed", evidence = "From the sizes drawn." }
 removable = true
 off-first = ["hand-wheel"]
 
@@ -194,8 +196,18 @@ label = "Hand wheel"
 [types.hand-wheel.properties]
 function = { value = "Moves the valve by hand. It stands still when the motor runs. Clockwise shuts." }
 material = "Cast iron"
-mass = { value = "6 kg", range = 2 }
+mass = { value = "4 kg", range = 1.5, class = "computed", evidence = "From the sizes drawn." }
 removable = true
+
+[types.hand-wheel-shaft]
+is = "machine-part"
+label = "Shaft of the hand wheel"
+[types.hand-wheel-shaft.properties]
+function = { value = "Its gear is always in the gear on the worm shaft, but drives it only while the clutch is on the side of the hand wheel." }
+material = "Steel"
+mass = { value = "2.5 kg", range = 1, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["hand-wheel", "bearing-cap"]
 
 [types.declutch-lever]
 is = "machine-part"
@@ -213,6 +225,7 @@ label = "Limit switch"
 function = { value = "Counts the turns of the worm shaft, by motor or by hand. Stops the motor at open and sends open and shut to the control room." }
 material = { value = "Gear frame with four drums and 16 contacts", class = "document", evidence = "[3] p. 6." }
 mass = { value = "3 kg", range = 1 }
+density = { value = "4500 kg/m3", evidence = "Own judgement for gears and contacts in moulded plastic, taken together." }
 removable = true
 off-first = ["switch-cover"]
 before-lifting = { value = ["Actuator locked off and checked dead", "Wires marked and off"] }
@@ -224,6 +237,7 @@ label = "Torque switch"
 function = { value = "Stops the motor when the worm has moved far enough against its springs. It does not act when the wheel is turned by hand." }
 material = "Contacts on moulded plastic, dial with two pointers"
 mass = { value = "1 kg", range = 0.5 }
+density = { value = "1900 kg/m3", evidence = "Moulded plastic with contacts of brass." }
 removable = true
 off-first = ["switch-cover"]
 before-lifting = { value = ["Actuator locked off and checked dead", "Wires marked and off"] }
@@ -249,6 +263,7 @@ clutch-housing = { is = "./clutch-housing" }
 motor = { is = "./motor" }
 bearing-cap = { is = "./bearing-cap" }
 hand-wheel = { is = "./hand-wheel" }
+hand-wheel-shaft = { is = "./hand-wheel-shaft" }
 declutch-lever = { is = "./declutch-lever" }
 switch-cover = { is = "./switch-cover" }
 limit-switch = { is = "./limit-switch" }

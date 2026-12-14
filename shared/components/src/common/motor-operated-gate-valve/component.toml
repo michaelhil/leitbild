@@ -73,7 +73,7 @@ stud-torque = { value = "1071 N.m", allowed = [712, 1424], label = "Torque for t
 # the whole
 before-running = { value = ["Nobody's hand at the wheel, safety tags cleared", "Packing gland tightened evenly, no drips", "Stem threads clean and greased", "Stem clamp off", "Actuator's switches set and its cover on", "Stroked once by motor and timed"], label = "Before it runs again, in this order" }
 over-before-running = { value = ["Pipe section shut off, drained and vented", "Stem clamped", "Actuator locked off"], label = "Must be over before it runs again, in this order" }
-# asked for, and not public
+# asked for, and found in no open source
 nozzle-loads = { label = "Forces the pipe may put on it" }
 seat-leakage = { label = "Leak allowed past the shut wedge" }
 
@@ -96,7 +96,7 @@ label = "Body"
 [types.body.properties]
 function = { value = "Holds the pressure. Welded into the pipe at both ends: the one part that always stays." }
 material = { value = "Cast carbon steel, ASTM A216 WCB", class = "document", evidence = "[1] p. 9." }
-mass = { value = "253 kg", range = 40, class = "computed", evidence = "The published weight less all other parts; the sizes drawn give 262." }
+mass = { value = "287 kg", range = 40, class = "computed", evidence = "The published weight less all other parts; the sizes drawn give 257." }
 removable = false
 
 [types.seat-rings]
@@ -105,7 +105,7 @@ label = "Seat rings"
 [types.seat-rings.properties]
 function = { value = "The two faces the wedge seals against, leaning 5 degrees towards each other. Welded in." }
 material = { value = "Forged steel, faced with a hard cobalt alloy", class = "document", evidence = "[1] p. 9: A105N with Alloy 6." }
-mass = { value = "4.3 kg", range = 1.5, class = "computed", evidence = "One ring, from the sizes drawn." }
+mass = { value = "4 kg", range = 1.5, class = "computed", evidence = "One ring, from the sizes drawn." }
 count = "2 count"
 removable = false
 
@@ -115,7 +115,7 @@ label = "Wedge"
 [types.wedge.properties]
 function = { value = "The gate. Two discs on a short hub, so that it gives a little and seals on both seats." }
 material = { value = "Cast carbon steel, faced with 13 % chromium steel", class = "document", evidence = "[1] p. 9." }
-mass = { value = "43 kg", range = 10, class = "computed", evidence = "Own build-up from the sizes drawn." }
+mass = { value = "36 kg", range = 8, class = "computed", evidence = "Own build-up; the sizes drawn give 31." }
 removable = true
 off-first = ["bonnet"]
 before-lifting = { value = ["Wedge marked to the body, after the bonnet is up"], class = "document", evidence = "[5] p. 14." }
@@ -126,7 +126,7 @@ label = "Stem"
 [types.stem.properties]
 function = { value = "Pulls the wedge up and pushes it down without turning. How much of it stands out on top shows how far the valve is open." }
 material = { value = "Forged 13 % chromium steel, ASTM A182 F6a", class = "document", evidence = "[1] p. 9." }
-mass = { value = "18 kg", range = 4, class = "computed", evidence = "54 mm thick and 980 mm long." }
+mass = { value = "17 kg", range = 4, class = "computed", evidence = "54 mm thick and 980 mm long, less its thread." }
 removable = true
 off-first = ["wedge"]
 
@@ -134,9 +134,9 @@ off-first = ["wedge"]
 is = "machine-part"
 label = "Bonnet"
 [types.bonnet.properties]
-function = { value = "The lid of the body, with the throat for the packing. It comes up with yoke, stem and wedge in one lift of about 235 kg." }
+function = { value = "The lid of the body, with the throat for the packing. It comes up with yoke, stem and wedge in one lift of about 200 kg." }
 material = { value = "Cast carbon steel, ASTM A216 WCB", class = "document", evidence = "[1] p. 9." }
-mass = { value = "132 kg", range = 25, class = "computed", evidence = "Own build-up from the sizes drawn." }
+mass = { value = "115 kg", range = 20, class = "computed", evidence = "Own build-up; the sizes drawn give 102." }
 removable = true
 off-first = ["bonnet-studs"]
 before-lifting = { value = ["Pipe section shut off, drained, vented and tagged", "Nobody under the load"] }
@@ -147,7 +147,7 @@ label = "Bonnet studs"
 [types.bonnet-studs.properties]
 function = { value = "Press the bonnet on its ring gasket. Number and size are judged, not published." }
 material = { value = "Alloy steel, ASTM A193 B7, nuts A194 2H", class = "document", evidence = "[1] p. 9." }
-mass = { value = "2.3 kg", range = 0.6, class = "computed", evidence = "One stud of 1.25 inches with two nuts." }
+mass = { value = "2 kg", range = 0.5, class = "computed", evidence = "One stud of 1.25 inches with two nuts." }
 count = "16 count"
 removable = true
 off-first = ["actuator"]
@@ -170,7 +170,8 @@ label = "Packing"
 [types.packing.properties]
 function = { value = "Soft rings that seal the moving stem; five of them here, our choice. Tightened too hard, it can stop the valve." }
 material = { value = "Graphite, braided at the ends, pressed rings between", class = "document", evidence = "[1] p. 9." }
-mass = { value = "0.5 kg", range = 0.3 }
+mass = { value = "0.3 kg", range = 0.2, class = "computed", evidence = "From the sizes drawn." }
+density = { value = "1600 kg/m3", evidence = "Pressed graphite; braided it is a little lighter." }
 removable = true
 off-first = ["gland"]
 
@@ -180,7 +181,7 @@ label = "Gland with its flange"
 [types.gland.properties]
 function = { value = "Presses the packing, drawn down by two eye bolts that swing aside." }
 material = { value = "13 % chromium steel, flange of cast carbon steel", class = "document", evidence = "[1] p. 9." }
-mass = { value = "7 kg", range = 2, class = "computed", evidence = "With the two eye bolts, from the sizes drawn." }
+mass = { value = "5 kg", range = 1.5, class = "computed", evidence = "With the two eye bolts, from the sizes drawn." }
 removable = true
 off-first = ["stem"]
 
@@ -190,7 +191,7 @@ label = "Yoke"
 [types.yoke.properties]
 function = { value = "Carries the actuator over the packing and takes the push between stem and bonnet. Bolted to the bonnet here, our choice." }
 material = { value = "Cast carbon steel, ASTM A216 WCB", class = "document", evidence = "[1] p. 9." }
-mass = { value = "29 kg", range = 8, class = "computed", evidence = "Own build-up from the sizes drawn." }
+mass = { value = "27 kg", range = 6, class = "computed", evidence = "Own build-up from the sizes drawn." }
 removable = true
 off-first = ["actuator", "stem"]
 
