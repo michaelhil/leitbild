@@ -126,7 +126,9 @@ controls.minZoom = 0.4; controls.maxZoom = 12;
 controls.zoomToCursor = true; controls.zoomSpeed = 3;      // toward the pointer, about three times the stock step per wheel notch
 controls.addEventListener('start', () => { if (camera.up.y !== 1) camera.up.set(0, 1, 0); });
 controls.addEventListener('change', () => {
-  const t = controls.target; t.x = THREE.MathUtils.clamp(t.x, -1.5, 1.5); t.y = THREE.MathUtils.clamp(t.y, -0.4, 2); t.z = THREE.MathUtils.clamp(t.z, -1.5, 1.5);
+  // the aim stays by the model: within 1.5 m of its origin, or inside its box where that is larger (z here is the model's -y)
+  const t = controls.target, { min, max } = S.manifest?.totals.bbox ?? { min: [0, 0, 0], max: [0, 0, 0] }, keep = (v: number, a: number, b: number) => THREE.MathUtils.clamp(v, a, b);
+  t.x = keep(t.x, Math.min(-1.5, min[0]), Math.max(1.5, max[0])); t.y = keep(t.y, -0.4, Math.max(2, max[2])); t.z = keep(t.z, Math.min(-1.5, -max[1]), Math.max(1.5, -min[1]));
   invalidate();
 });
 

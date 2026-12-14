@@ -26,14 +26,14 @@ oxygen-main-time = { value = [267, 400], unit = "min", label = "The main cylinde
 oxygen-portable = { value = "600 l", label = "Oxygen in the portable cylinder", class = "computed", evidence = "One cylinder of 3 l at 200 bar, the size in two Norwegian lists, one of them [20] p. 4. The least asked for is 400 l [8] p. 28." }
 oxygen-portable-time = { value = [40, 60], unit = "min", label = "The portable cylinder lasts, at 15 and at 10 l/min", class = "computed", evidence = "600 l over the flow, again down to an empty cylinder: count on less." }
 floor-height = { value = "0.673 m", range = 0.05, label = "Floor of the van above the ground, at the rear doors", class = "document", evidence = "[1] p. 5: empty. Load and equipment move it by up to 0.05 m [3]; the floor covering adds about 0.03 m." }
-driving-range = { value = "550 km", unit = "km", range = 45, label = "Distance on one tank", class = "computed", evidence = "71 l at 13 l for 100 km gives 546 km." }
+driving-range = { value = "715 km", unit = "km", range = 60, label = "Distance on one tank", class = "computed", evidence = "93 l at 13 l for 100 km." }
 # the vehicle
 width-with-mirrors = { value = "2.345 m", range = 0.08, label = "Width with mirrors", class = "document", evidence = "[1] p. 5; the second van has 2.427 m [3] p. 2." }
 wheelbase = { value = "3.665 m", label = "Between the axles", class = "document", evidence = "[1] p. 5." }
 front-overhang = { value = "1.021 m", label = "From the front axle forward", class = "document", evidence = "[1] p. 5." }
 rear-overhang = { value = "1.246 m", label = "From the rear axle back, to the bumper", class = "computed", evidence = "What the other two lengths leave of 5.932 m." }
 turning-circle = { value = "13.4 m", range = 0.5, label = "Turning circle", class = "document", evidence = "[1] p. 5: from kerb to kerb or from wall to wall is not said. The second van has 13.9 m [3] p. 2." }
-fuel-tank = { value = "71 l", label = "Fuel tank", class = "document", evidence = "[1] p. 2: diesel." }
+fuel-tank = { value = "93 l", label = "Fuel tank", class = "document", evidence = "[4] Diesel; the van with four driven wheels. With driven rear wheels only, 71 l [1] p. 2. A web page without page numbers." }
 fuel-use = { value = "13 l/100km", unit = "l/100km", allowed = [10, 14], label = "Fuel for 100 km", class = "decided", evidence = "Norwegian ambulances use 10 to 14 l, says a trade magazine [11]." }
 licence = { value = "C1", label = "Driving licence", class = "document", evidence = "[10] For 3,500 to 7,500 kg, from 18 years; a web page without page numbers." }
 crew = { value = "2 count", label = "Crew, at least", class = "document", evidence = "[9] § 11: two, both with health training. Both hold the licence, and at least one the certificate for emergency driving." }
@@ -69,7 +69,7 @@ oxygen-cylinder-volume = { value = [10, 3], unit = "l", label = "Inside a main a
 oxygen-pressure = { value = "200 bar", unit = "bar", label = "Pressure in a full cylinder", class = "document", evidence = "[27] Section 6.5: the cylinders of 10 l." }
 oxygen-flow = { value = "15 l/min", unit = "l/min", label = "Flow the oxygen outlets must give, at least", class = "document", evidence = "[8] p. 28." }
 oxygen-outlet-pressure = { value = "3.9 bar", unit = "bar", label = "Pressure at the oxygen outlets", class = "document", evidence = "[21] p. 7: British, of 2001." }
-battery-times = { value = [7, 0.75, 0.75], unit = "h", label = "On battery: monitor, suction unit, chest compression device", class = "document", evidence = "[15] p. 2, 7 to 10 h; [16] p. 23, 45 min at full strength and over 3 h at the lowest; [17] p. 2, 45 min as a rule." }
+battery-times = { value = [7, 0.75, 0.75], unit = "h", label = "On battery: monitor, suction unit, chest compression device", class = "document", evidence = "[15] p. 2, 7 to 10 h; [16] p. 23, 45 min at full strength and over 3 h at the lowest; [17] p. 3, 45 min as a rule." }
 before-running = { value = ["Regulator on, all outlets closed", "No leak at the new joint", "Both gauges read"], label = "Before it goes back on duty with a new oxygen cylinder, in this order" }
 over-before-running = { value = ["Ambulance off duty, no patient in it"], label = "Must be over before it goes back on duty" }
 sources = { value = [
@@ -286,7 +286,7 @@ label = "Chest compression device"
 [types.chest-compressor.properties]
 function = { value = "Presses on the chest in a steady rhythm, so that nobody has to stand and do it. Not every ambulance carries one. In the rack by the side door." }
 material = "Plastic housing, electric drive, battery"
-mass = { value = "8 kg", range = 1.5, class = "document", evidence = "[17] p. 2: with its battery. Norwegian lists have 7.8 kg [19] p. 3 and 10.6 kg [20] p. 4." }
+mass = { value = "8 kg", range = 1.5, class = "document", evidence = "[17] p. 3: with its battery. Norwegian lists have 7.8 kg [19] p. 3 and 10.6 kg [20] p. 4." }
 density = "180 kg/m3"
 removable = true
 
@@ -388,7 +388,7 @@ label = "Vacuum mattress"
 [types.vacuum-mattress.properties]
 function = { value = "Turns hard round the body when the air is pumped out, and keeps it still. Rolled up in the locker at the rear right." }
 material = "Coated cloth, filled with plastic beads"
-mass = { value = "6.5 kg", range = 2.5, class = "decided", evidence = "Others weigh 4.1 kg without the pump [24] and 8 kg, in a Norwegian aircraft [20] p. 18." }
+mass = { value = "6.5 kg", range = 2.5, class = "decided", evidence = "One supplier states 6.5 kg, seen in a search extract only. Others weigh 4.1 kg without the pump [24] and 8 kg, in a Norwegian aircraft [20] p. 18." }
 density = "60 kg/m3"
 removable = true
 
