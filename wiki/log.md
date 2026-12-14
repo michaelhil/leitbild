@@ -3116,3 +3116,23 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   show. `tools/room-workspace-tools-check.ts` tries all three, alone and together, at eleven widths; it fails on the old styles.
 - Released as b5a80e3 (full check passed, 72 results and the one old warning; upload and switch 12.7 s). Seen on the public site while seven people were loading,
   in a window of 1280 px and at phone size: the card stands clear above the view tools.
+
+## 2026-12-14 · Before the next components: repairs, and one instruction to make them by
+
+- The owner asked what is left to do on the coolant pump, whether lessons, documents, process and data model are ready for more, and for ten
+  components to make next. Six agents looked, three others attacked the plan, and the owner said: "do everything on one batch". Ten trial
+  descriptions had shown that the data model holds; what was missing is below.
+- **Gone:** the generated wiki page per edition (17 pages, and `bun run wiki library`). The component page shows the same values.
+- **Checks:** every solid of a product that comes apart is closed, and no part reaches more than 0.5 mm into another (C-128: it found two such
+  places in the pump's motor); one part per node of the model; a size that a component states and its model is drawn with is one number (`fact` on
+  the parameter record); every connection has its place in the model, and what comes out has a mass. A run of the check builds the library once and
+  copies it (C-129): the server tests take 79 s instead of 323.
+- **Component page:** sources are links, and a value's evidence leads to its source; a reading of a run can move a joint, and a part turns about its
+  joint's own axis (C-130); a simulation may name its speeds; see and reach also answers for work in the open, and over a part in front.
+- **Shared description:** the pump's motor and seals have their own names; a part says how many of it there are and what one weighs; 14 more units.
+- **Coolant pump:** start-up 11 s at full voltage and 21 s at 80 %, from our own model (Leitbild's plant keeps its 20 s); the main flange as the published drawing has it;
+  places for all seven connections. The seal job names studs, nuts and tensioner, the deck, rails and two hoists, after a reading by an agent in the
+  part of a planner; it says that nobody from the trade has read it. The motor's outside was redrawn: a designer who was shown both versions
+  without being told which was which called the old one "not good enough" and the new one good enough.
+- **How to make one:** the skill `making-components`, one file with nine steps, the standard and the lessons of the pump. One set of asset rules
+  (`40-method/asset-contract.md`). `bun tools/component-sheet.ts <id> …` photographs any components whole, cut, apart and close up.
