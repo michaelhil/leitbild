@@ -98,7 +98,7 @@ label = "Truck"
 [types.truck.properties]
 function = { value = "Low frame on four small wheels that carries the breaker. The screw runs through it and pushes it away from the front bar, or pulls it back." }
 material = "Steel, zinc-plated"
-mass = { value = "27 kg", range = 8, evidence = "With screw and pole carrier; share of the published whole." }
+mass = { value = "21 kg", range = 7, evidence = "With the pole carrier; 3 mm sheet, wheels and pins. Share of the published whole." }
 removable = true
 off-first = ["spring-drive"]
 
@@ -108,9 +108,17 @@ label = "Front bar with handles"
 [types.front-bar.properties]
 function = { value = "Hooks into both sides of the cubicle and stays there while the breaker moves. Two handles pull the hooks in; the crank goes into the collar in its middle." }
 material = "Steel, zinc-plated"
-mass = { value = "8 kg", range = 3, evidence = "Share of the published whole." }
+mass = { value = "3.2 kg", range = 1.5, evidence = "With the screw, without the handles; share of the published whole." }
 removable = true
 off-first = ["truck"]
+
+[types.handle]
+is = "machine-part"
+label = "Handle with its catch"
+[types.handle.properties]
+function = { value = "Its other end is the catch that holds the front bar in the cubicle. Both handles slid inwards free the truck.", class = "document", evidence = "[1] p. 65 and [4] p. 16." }
+material = "Steel, zinc-plated"
+mass = { value = "0.4 kg", range = 0.2, evidence = "One handle with its catch." }
 
 [types.spring-drive]
 is = "machine-part"
@@ -118,7 +126,7 @@ label = "Spring drive in its frame"
 [types.spring-drive.properties]
 function = { value = "Holds the energy for opening, closing and opening again, without any supply. On its front are the two buttons, the lever to wind it, and the signs for open or closed, wound or not." }
 material = "Painted sheet steel, steel mechanism"
-mass = { value = "64 kg", range = 15, evidence = "Share of the published whole." }
+mass = { value = "66 kg", range = 20, evidence = "What the other parts leave of the published whole." }
 removable = true
 before-lifting = { value = ["Supply of the winding motor off", "In the test position: closed once, opened once", "Signs say: open, not wound", "Control plug out", "Breaker out on its service truck"], evidence = "[5] p. 25 and 27: motor off, then let go by switching on and off. With the motor on it winds again at once ([1] p. 49)." }
 
@@ -128,7 +136,8 @@ label = "Pole"
 [types.pole.properties]
 function = { value = "One for each phase: a vacuum bottle cast into resin. In it one contact moves by about a centimetre; in a vacuum the arc dies at the next zero of the current." }
 material = { value = "Vacuum bottle of ceramic and steel in epoxy resin", class = "document", evidence = "[1] p. 4 and 6; epoxy: [2] p. 1/7." }
-mass = { value = "17 kg", range = 5, evidence = "One pole; share of the published whole." }
+mass = { value = "18 kg", range = 5, evidence = "One pole; share of the published whole." }
+density = { value = "2900 kg/m3", class = "computed", evidence = "Mean of resin, copper, ceramic and steel." }
 count = "3 count"
 removable = true
 off-first = ["contact-arm"]
@@ -140,7 +149,8 @@ label = "Contact arm with its fingers"
 [types.contact-arm.properties]
 function = { value = "Plugs into the cubicle. A ring of sprung fingers grips the round fixed contact." }
 material = "Copper, silver-plated, in an insulating sleeve"
-mass = { value = "3.5 kg", range = 1, evidence = "One arm; share of the published whole." }
+mass = { value = "4.5 kg", range = 1, evidence = "One arm; share of the published whole." }
+density = { value = "4500 kg/m3", class = "computed", evidence = "Mean of copper and the resin sleeve." }
 count = "6 count"
 removable = true
 
@@ -150,12 +160,15 @@ label = "Control plug with its hose"
 [types.control-plug.properties]
 function = { value = "Brings supply, commands and signals through 58 pins. It can only be pulled in the test position; its coding pins keep a wrong breaker out.", evidence = "58 pins: [4] p. 16." }
 material = "Moulded plug, corrugated plastic hose"
-mass = { value = "3 kg", range = 1 }
+mass = { value = "2 kg", range = 1, evidence = "With its hose and the wires in it." }
+density = { value = "1300 kg/m3", evidence = "Plastic." }
 removable = true
 
 [parts]
 truck = { is = "./truck" }
 front-bar = { is = "./front-bar" }
+left-handle = { is = "./handle", label = "Left handle with its catch" }
+right-handle = { is = "./handle", label = "Right handle with its catch" }
 spring-drive = { is = "./spring-drive" }
 pole = { is = "./pole" }
 contact-arm = { is = "./contact-arm" }
