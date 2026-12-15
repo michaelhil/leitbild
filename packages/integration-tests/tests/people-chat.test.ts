@@ -226,12 +226,19 @@ describe('People and direct chat through the Host', () => {
     const anna = await joinPerson()
     const screen = crypto.randomUUID()
     const first = await sync(anna.token, screen)
-    const started = performance.now()
-    const held = await invoke('agents.people.sync', {
-      token: anna.token, screen, viewing: run, waitMs: 12_000, after: first.cursor, storeId: first.storeId, view: first.view,
-    })
-    expect(held.status).toBe(200)
-    expect(performance.now() - started).toBeGreaterThan(11_000)
+    const hold = async (from: SyncResult) => {
+      const started = performance.now()
+      const held = await invoke('agents.people.sync', {
+        token: anna.token, screen, viewing: run, waitMs: 12_000, after: from.cursor, storeId: from.storeId, view: from.view,
+      })
+      expect(held.status).toBe(200)
+      return { ms: performance.now() - started, answer: held.body.result as SyncResult }
+    }
+    let held = await hold(first)
+    // The warm-up ends 30 s after the process starts. That is a change and answers a held sync, whenever the tests before this one
+    // took just so long; then it is held once more.
+    if (first.presenceWarming && !held.answer.presenceWarming) held = await hold(held.answer)
+    expect(held.ms).toBeGreaterThan(11_000)
   }, 60_000)
 
   test('deleting the Workspace answers a pending sync and removes the People file', async () => {
