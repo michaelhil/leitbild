@@ -108,7 +108,7 @@ const railEnd = (c: C) => along(c, c.p("cell.in_row") - 1) + of(c).a("size")[0]!
 /** The two bars on the free posts of a row's end cell, from its inner post to `reach` past the middle of that cell (outward, `end`), with a bolt in
  *  each post; in the racks' frame, at that cell. */
 function endBars(c: C, end: number, reach: number): Record<string, Mesh> {
-  const { a } = of(c), [, high, t, z, b] = a("bar") as [number, number, number, number, number], [flats, head] = a("bar_bolt") as [number, number], [px, , side] = a("posts") as [number, number, number], y0 = -end * (px + side / 2 + 0.005);
+  const { a } = of(c), [, high, t, z, b] = a("bar") as [number, number, number, number, number], [flats, head] = a("bar_bolt") as [number, number], [px, , side] = a("posts") as [number, number, number], y0 = -end * (px + side / 2 + a("gaps")[0]!);
   return {
     plated: merge(both.map((f) => block(c, f > 0 ? [side / 2, side / 2 + t] : [-side / 2 - t, -side / 2], [Math.min(y0, end * reach), Math.max(y0, end * reach)], [z - high / 2, z + high / 2], b))),
     zinc: merge([-px, px].flatMap((y) => both.map((f) => place(rotate(hexed(flats, head, 0), [0, 1, 0], (f * Math.PI) / 2), [f * (side / 2 + t), y, z])))),
@@ -140,7 +140,7 @@ function cablePair(c: C, end: number, from: [number, number], to: [number, numbe
     if (e.row !== BACK) continue;
     const xs = [faces[0]![e === A ? 0 : 1], faces[1]![e === A ? 0 : 1]].map((f) => lug(e, f)), y = c.p("rack.middle") + end * railEnd(c), y1 = c.p("rack.middle") + end * (out[1]! + r + past);
     const outline = square((Math.min(...xs) + Math.max(...xs)) / 2, (y + y1) / 2, Math.abs(xs[0]! - xs[1]!) + 2 * (r + m), Math.abs(y1 - y)), holes = xs.map((x, pair) => c.kit.circleOutline(r + play, seg).map(([u, v]): Vec2 => [u + x, v + c.p("rack.middle") + end * out[pair]!]));
-    for (const v of c.arr("rack.side_up") as number[]) got.dark_plastic!.push(place(pierced(c.kit, outline, holes, s, 0.002), [0, 0, c.arr("rack.shelf")[BACK] + v - s / 2]));
+    for (const v of c.arr("rack.side_up") as number[]) got.dark_plastic!.push(place(pierced(c.kit, outline, holes, s, a("gaps")[1]!), [0, 0, c.arr("rack.shelf")[BACK] + v - s / 2]));
   }
   return got;
 }
@@ -206,7 +206,7 @@ const made: GroupModule["components"] = {
     const [lx, lw, ls, turn, lb] = a("main_lead") as [number, number, number, number, number], [r, rs] = a("cable") as [number, number], lugT = a("lug_plate")[1]!, [bxw, bxd, bxh, bxy, bxb] = a("floor_box") as [number, number, number, number, number], cseg = a("facets")[2]!;
     const z = c.arr("rack.shelf")[FRONT] + bar[3]!, zp = z + (bar[1]! - h) / 2 + b * 2, rail = along(c, 0) - a("size")[0]! / 2 - c.p("rack.end_gap") - lt - cs, zr = c.arr("rack.shelf")[FRONT] + c.arr("rack.side_up")[1] - cs / 2, mid = c.arr("rack.rows")[FRONT] as number, middle = c.p("rack.middle");
     const wide = rail - bt + out, face = (m: Mesh) => rotate(m, [1, 0, 0], Math.PI / 2), insulator = turned([[0, 0], [re, 0], [re, rim], [rw, 2 * rim], [rw, wide - 2 * rim], [re, wide - rim], [re, wide], [0, wide]], seg);
-    const bolts = l("end_bolts"), low = Math.min(...bolts.map(([, q]) => q!)) - flats / 2 - 0.01, high = Math.max(...bolts.map(([, q]) => q!)) + flats / 2 + 0.005, outer = -out - t - lugT;
+    const bolts = l("end_bolts"), low = Math.min(...bolts.map(([, q]) => q!)) - flats / 2 - a("gaps")[2]!, high = Math.max(...bolts.map(([, q]) => q!)) + flats / 2 + a("gaps")[0]!, outer = -out - t - lugT;
     const mine = [FAR, NEAR].map((rack) => {
       // made from the middle of the front row, x across in the racks' frame, y along from the middle of the racks
       const f = free(c, rack, FRONT, -1), x0 = spot(c, rack, mid, 0, 0)[0], at = (m: Mesh) => place(m, [x0, middle, 0]), bars = endBars(c, -1, out + f.cell.at[1] - middle), here = (m: Mesh) => place(m, [f.cell.at[0] + f.side * py - x0, f.cell.at[1] - middle, f.cell.at[2]]);

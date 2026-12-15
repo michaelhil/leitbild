@@ -19,7 +19,7 @@ const move = (j: Job, id: string, before: string) => { const [x] = j.steps.splic
 const ends = (j: Job, x: string, from: string, to: string) => { s(j, from).ends = s(j, from).ends!.filter((y) => y !== x); (s(j, to).ends ??= []).push(x); };
 /** Other words in a step. They have to be there: a text that has changed must not make a mistake vanish unseen. */
 const reword = (j: Job, id: string, old: string, now: string) => { const x = s(j, id); if (!x.say.includes(old)) throw new Error(`${id} does not say "${old}" any more`); x.say = x.say.replace(old, now); };
-const BOARDS = "Front posts under boards", BELT = "Belt under the jar, cell hangs level", LOCK = "Battery switch open and locked", JOINTS = "Joints tight and their resistance measured";
+const BOARDS = "Front posts under boards", BELT = "Two belts flat in their bays, cell hangs level", LOCK = "Battery switch open and locked", JOINTS = "Joints tight and their resistance measured";
 
 const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the switch opened first, and the other battery put on after", (j) => { s(j, "other-battery").hold!.then.push(...s(j, "switch-open").hold!.then); delete s(j, "switch-open").hold; move(j, "switch-open", "other-battery"); }, /switch-open: "Battery switch open and locked" is said before "Another battery carries the loads"/],
@@ -27,7 +27,7 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the boards laid only for the lift: eight joints undone over a live front row without them", (j) => move(j, "boards-on", "rails-off"), /connectors-off: before the connectors of the cell is lifted: "Front posts under boards"/],
   ["nobody asks whether a current flows before the joints are opened", (j) => { delete s(j, "connectors-off").hold; }, /connectors-off: before the connectors of the cell is lifted: "No current in the battery, other posts capped"/],
   ["the old cell lifted over the rails, to save taking them off", (j) => { drop(j, "rails-off"); s(j, "rails-on").on = ["foam-at-cell"]; }, /cell-out: the cell to be replaced cannot come off with the side rails before the back row still on/],
-  ["somebody looks at the belt only when the cell is down", (j) => { const h = s(j, "cell-out").hold!; h.then = h.then.filter((x) => x !== BELT); s(j, "clean").then = [BELT]; }, /cell-out: before the cell to be replaced is lifted: "Belt under the jar, cell hangs level"/],
+  ["somebody looks at the belts only when the cell is down", (j) => { const h = s(j, "cell-out").hold!; h.then = h.then.filter((x) => x !== BELT); s(j, "clean").then = [BELT]; }, /cell-out: before the cell to be replaced is lifted: "Two belts flat in their bays, cell hangs level"/],
   ["a truck for 125 kg, as it was enough for the last battery", (j) => { j.gear!.truck!.carries = 125; }, /cell-out: the cell to be replaced can weigh 140 kg, more than the 125 kg/],
   ["one rigger alone at the truck", (j) => { for (const x of j.steps) if (x.lift) x.who = ["1 rigger"]; }, /cell-out: something is lifted with gear, and the step does not name at least two people/],
   ["the boards taken away when the old cell is down, and the new one lifted over live posts without them", (j) => ends(j, BOARDS, "cover-on", "clean"), /clean: "Front posts under boards" ends while a part is out that needs it: cell to be replaced/],
@@ -44,7 +44,7 @@ const MISSED: [string, (j: Job) => void][] = [
   ["the joints signed as tight and measured before a single bar is on", (j) => { s(j, "connectors-on").hold!.then.push(JOINTS); drop(j, "joint-resistance"); }],
   ["one electrician alone, bent over live posts", (j) => { for (const id of ["connectors-off", "connectors-on"]) s(j, id).who = ["1 electrician"]; }],
   ["the hook on the posts, and the belt signed for all the same", (j) => reword(j, "belt", "Hook on and lift", "Hook on to its posts and lift")],
-  ["the truck not tried: its 250 kg are true close to its mast, not 0.82 m out", (j) => reword(j, "set-up", "Bring the lifting truck into the aisle and lift 150 kg with it once: its hook has to go up to 2.1 m and reach 0.82 m in over the rack.", "Bring the lifting truck into the aisle.")],
+  ["the truck not tried: its 250 kg are true close to its mast, not 1.0 m out", (j) => reword(j, "set-up", " Make the trial lift there, at that outreach and height, with 150 kg.", "")],
   ["the second lift, and nobody asks whether the path is clear", (j) => { s(j, "cell-in").hold!.ask = "Is it the same type, charged, and plus on the right side?"; }],
   ["no cleaning: acid stays on the rail, under the new cell", (j) => drop(j, "clean")],
   ["who does the work also says go", (j) => { for (const x of j.steps) if (x.hold) x.hold.by = "The electrician who did it"; }],
