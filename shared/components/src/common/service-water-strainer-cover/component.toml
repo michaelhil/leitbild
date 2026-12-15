@@ -1,0 +1,137 @@
+# The cover of the service water strainer with everything that hangs from it: dome, drive, shaft seal, rinsing arm, screen and the ring that holds the screen.
+# Fictional: no real plant has exactly this one. For understanding and planning, not for carrying out work.
+# A component of its own because it is lifted off as one piece, and the screen comes out of it only on the floor, in an order of its own.
+#
+# Does the value set fit together? (own arithmetic, steel 7,850 kg/m3)
+#   dome       head 123 + wall of 660 mm 218 + edge and 24 slotted blocks 82 + stool, bearing housing and lugs 30 + plate under the dome 26 = 479 kg
+#   the rest   drive 60 + arm with shaft 60 + screen 50 + ring 45 + small parts 5 = 220 kg; together 699, published 671: 4 % too much. The dome takes the difference.
+label = "Cover of the service water strainer"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Closes the strainer and carries all its works. One lift brings motor, gear, arm and screen out together.", label = "What it does" }
+diameter = { value = "1250 mm", range = 40, unit = "mm", label = "Diameter over the blocks for the bolts", class = "computed", evidence = "Scaled from the drawing in [1] p. 2." }
+height = { value = "1418 mm", range = 80, unit = "mm", label = "Height from the ring under the screen to the top of the drive", class = "computed", evidence = "3,048 mm in all ([1] p. 2) less 1,650 to the joint, and the ring that hangs 20 mm below it. The end of the shaft hangs 40 mm lower still." }
+mass = { value = "671 kg", range = 35, unit = "kg", label = "Mass as it is lifted", class = "document", evidence = "[1] p. 2: 1,480 lb; p. 1 says that motor, gear and works lift off with the cover." }
+lifting-points = { value = "3 count", label = "Lugs for the slings", class = "document", evidence = "[1] p. 2, drawing." }
+mass-without-screen = { value = "576 kg", range = 40, unit = "kg", label = "Mass of the second lift, off the screen", class = "computed", evidence = "671 kg less screen and ring, both our own sums. No open source gives the weight of this lift." }
+screen-diameter = { value = "835 mm", range = 40, unit = "mm", label = "Diameter of the screen", class = "computed", evidence = "Scaled from the drawing in [1] p. 2." }
+screen-height = { value = "680 mm", range = 50, unit = "mm", label = "Height of the screen", class = "computed", evidence = "Scaled from the drawing in [1] p. 2." }
+screen-area = { value = "1.78 m2", range = 0.2, label = "Area of the screen", class = "computed", evidence = "From diameter and height; nine times the pipe, half of it open." }
+motor-power = { value = "0.19 kW", unit = "kW", label = "Power of the motor", class = "document", evidence = "[3] p. 6: 1/4 hp for another maker's strainer of the same size." }
+hand-turning-speed = { value = "5 rpm", label = "Speed for turning the arm by hand", class = "document", evidence = "[2] p. 6, about, with a wrench on the flats of the shaft." }
+before-running = { value = ["Screen clean and undamaged", "Arm goes round without touching the screen"], label = "Before it goes back on the body, in this order" }
+off-first = { label = "Must be off first" }
+before-lifting = { label = "Before it is lifted" }
+before-refitting = { label = "Before it goes back" }
+# asked for, and not public
+arm-clearance = { unit = "mm", label = "Gap between arm and screen" }
+screen-life = { unit = "y", label = "How long a screen lasts" }
+sources = { value = [
+  "[1] Data sheet of automatic self-cleaning strainers, welded, 10 to 60 inch, 2018, https://www.johnbrooks.ca/hubfs/JohnBrooks/Resources/Eaton-Automatic-Self-Cleaning-Cast-Strainer-Model-2596-10-60-Technical-Information-US.pdf, read",
+  "[2] Installation, operation and maintenance manual of the same strainers, 2011, 15 pages, https://www.manualslib.com/manual/2996917/Eaton-2596.html, read",
+  "[3] Catalogue of another maker's automatic strainers, 2024, https://sureflowequipment.com/wp-content/uploads/2024/06/Automatic-Strainers-Catalogue-2024-Sure-Flow-Equipment.pdf, read",
+], label = "Sources" }
+
+[ports.power]
+kind = "electricalAc"
+dir = "in"
+values = { load = "motor-power" }
+
+[types.dome]
+is = "machine-part"
+label = "Dome"
+[types.dome.properties]
+function = { value = "The pressure shell of the cover. A plate fixed under it closes the screen from above. Drive, shaft seal and arm stay on it when it is lifted off the screen." }
+material = { value = "Carbon steel, welded, painted", class = "document", evidence = "[1] p. 1." }
+mass = { value = "451 kg", range = 40, class = "computed", evidence = "What is left of 671 kg ([1] p. 2) after the other parts, with the plate under it; our own sum from the plates gives 479." }
+removable = true
+off-first = ["ring-bolts"]
+before-lifting = { value = ["Cover stands on trestles under the ring"] }
+before-refitting = { value = ["Screen clean and undamaged"] }
+
+[types.drive]
+is = "machine-part"
+label = "Motor and gear"
+[types.drive.properties]
+function = { value = "Turns the arm, slowly. A pin joins gear and shaft: pull it, and the arm can be turned by hand with a wrench." }
+material = "Cast iron housing, steel gears, oil"
+mass = { value = "60 kg", range = 25 }
+density = { value = "5000 kg/m3" }
+removable = true
+before-lifting = { value = ["Drive locked off"] }
+
+[types.shaft-seal]
+is = "machine-part"
+label = "Shaft seal"
+[types.shaft-seal.properties]
+function = { value = "Four-lipped rubber rings round the shaft where it leaves the dome. Can be changed with the cover in place, once the gear is off." }
+material = { value = "Rubber rings and a bush in a metal housing", class = "document", evidence = "[2] p. 11 and 14." }
+mass = { value = "3 kg", range = 1.5 }
+removable = true
+off-first = ["drive"]
+
+[types.backwash-arm]
+is = "machine-part"
+label = "Rinsing arm with its shaft"
+[types.backwash-arm.properties]
+function = { value = "A hollow wing as high as the screen, open at the edge that passes along it. Opened to the drain, it sucks the dirt off a strip at a time." }
+material = { value = "Stainless steel", class = "document", evidence = "[3] p. 8, for another maker's." }
+mass = { value = "60 kg", range = 20, class = "computed", evidence = "Shaft of 60 mm and a wing of 4 mm plate, 390 x 680 mm." }
+removable = true
+off-first = ["dome"]
+
+[types.screen]
+is = "machine-part"
+label = "Screen"
+[types.screen.properties]
+function = { value = "A drum of wedge-shaped wire, open at both ends and smooth inside, where the dirt stops. Brushed or hosed down; it must not dry out dirty." }
+material = { value = "Stainless steel", class = "document", evidence = "[3] p. 4." }
+mass = { value = "50 kg", range = 15, class = "computed", evidence = "1.78 m² of wire 2.4 mm wide with slots of 1.6, rods and two end rings." }
+removable = true
+off-first = ["dome"]
+
+[types.support-ring]
+is = "machine-part"
+label = "Ring under the screen"
+[types.support-ring.properties]
+function = { value = "Carries the screen and the lower bush of the shaft. The clean water runs down between it and the body. The whole cover stands on it on the trestles." }
+material = "Steel"
+mass = { value = "45 kg", range = 12, class = "computed", evidence = "A ring of 900 outside, 790 inside and 20 mm thick, with four lugs for the bolts, three spokes and a hub." }
+removable = false
+
+[types.ring-bolts]
+is = "machine-part"
+label = "Bolts of the ring"
+[types.ring-bolts.properties]
+function = { value = "Hold the ring with the screen under the dome. Their locking nuts are new every time." }
+material = "Steel"
+count = { value = "4 count", class = "document", evidence = "[2] p. 7." }
+mass = { value = "0.3 kg", range = 0.15 }
+removable = true
+before-lifting = { value = ["Cover stands on trestles under the ring"] }
+
+[types.arm-bush]
+is = "machine-part"
+label = "Lower bush of the arm"
+[types.arm-bush.properties]
+function = { value = "Guides the lower end of the shaft. The water that flows past is its only lubricant, so the arm must not turn long in an empty strainer." }
+material = "Plastic"
+mass = { value = "0.4 kg", range = 0.2 }
+density = { value = "1400 kg/m3" }
+removable = true
+off-first = ["dome"]
+
+[parts]
+dome = { is = "./dome" }
+drive = { is = "./drive" }
+shaft-seal = { is = "./shaft-seal" }
+backwash-arm = { is = "./backwash-arm" }
+screen = { is = "./screen" }
+support-ring = { is = "./support-ring" }
+ring-bolts = { is = "./ring-bolts" }
+arm-bush = { is = "./arm-bush" }
