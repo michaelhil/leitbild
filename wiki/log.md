@@ -2,7 +2,7 @@
 title: Project log
 tldr: The dated, append-only record of the project - from the owner's first request through planning, plan approval, implementation, the owner's mid-run requests, the model reviews, the viewer redesign, the usage-limit interruption and recovery, to the final fixes. Newest entries at the bottom; append, never rewrite.
 status: living
-updated: 2026-12-01
+updated: 2026-12-15
 tags: [meta, log, history]
 ---
 
@@ -3164,3 +3164,17 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 - Released: Leitbild 9ee770e58 (release 20261215T054925Z, its deploy's first use of one SSH login: went through) and Synergon as 539f9be (full
   check passed, 75 results; upload and switch 12.8 s). Seen on the public site: the ambulance's page and its job open in about a second, and the
   coolant pump's page and seal job as before; the catalogue lists both.
+
+## 2026-12-15 · Wheel loader: the frozen block-out, and a clearance check that looks between the limits
+
+- The wheel loader stands as a block-out: 107 nodes on their real pins, one plain body a part. Arms, bucket, bend, rear axle, door, levers and
+  pedals move; the rest follows by the linkage rule. Heights, reaches and angles meet the published numbers within 6 mm and 0.2 degrees, except the
+  digging depth with the bucket fully dumped (1.33 m, published 1.40 m). The pins are fitted by us to those numbers; they are not published.
+- After an auditor's and a picture critic's first round the outlines were read again off the maker's drawing: lift cylinders under the arm plates,
+  the towers flaring to the joint, one closed hood, flat lamps, the door hinged in front, the lock bar low on the front frame, the rear camera in
+  the grille.
+- `tools/clearance.ts` now looks at each joint between its limits too, takes followers along, and tries two joints that lead one linkage at every
+  combination of their steps. Its first run on the loader named 24 places that touched; none is left. What it cannot see stands in the
+  [asset contract](40-method/asset-contract.md). The renderer takes followers along as well, and a check says so ([checks](40-method/checks.md)).
+- Open: form and masses of the solid stand-ins (hood, tanks, cab, counterweight, engine) are the modellers' next work, so the part's check is
+  not green yet.
