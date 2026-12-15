@@ -386,7 +386,7 @@ export const simulation: Simulation = {
     moves("height", "Bucket's pins above the ground", "m", 0, 5), moves("gear", "Gear, below nought in reverse", "1", -4, 4), moves("lifted", "Lift cylinders, out", "m", 0, .768, "J_lift"), moves("tilted", "Tilt cylinder, out", "m", 0, .455, "J_tilt"), moves("bend", "Bent to the left", "deg", -37, 37, "J_steer"), moves("axle", "Rear axle, left side up", "deg", -15, 15, "J_axle"),
     moves("wheel-front-left", "Front wheel, left", "turn", -1, 1, "J_wheel_front_left"), moves("wheel-front-right", "Front wheel, right", "turn", -1, 1, "J_wheel_front_right"), moves("wheel-rear-left", "Rear wheel, left", "turn", -1, 1, "J_wheel_rear_left"), moves("wheel-rear-right", "Rear wheel, right", "turn", -1, 1, "J_wheel_rear_right"),
     moves("spin", "Time the wheels have spun", "s", 0, 60), moves("spill", "Gravel spilt on the way", "kg", 0, 5e3), moves("touches", "Touched the lorry or the wall", "count", 0, 20), moves("carried-high", "Time driven with a high bucket", "s", 0, 60), moves("rear", "Weight on the rear wheels", "t", 0, 25),
-    sees("on-lorry", "Load on the lorry", "t", 0, 40, 1, { unseen: true }), moves("over-lorry", "Cutting edge in over the lorry", "m", -20, 5),
+    sees("on-lorry", "Load on the lorry", "t", 0, 40, 1, { short: "on the lorry", unseen: true }), moves("over-lorry", "Cutting edge in over the lorry", "m", -20, 5),
     moves("beat", "Cylinders that fire in a second", "Hz", 0, 120), moves("effort", "How hard the engine works, of what it can at this speed", "1", 0, 1), moves("presses", "How hard the pump presses, of its most", "1", 0, 1), moves("slip", "Tyres run on the ground", "m/s", 0, 5),
     ...controls.map((c) => moves(c.signal, c.label, "1", c.from, 1)),
   ],
