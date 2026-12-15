@@ -4,12 +4,13 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "../server/room-library.ts";
+import { lockOffers } from "../server/scene-lock.ts";
 import { newRoom, roomCommand, type RoomRecord } from "../server/room-model.ts";
-import { faults, things, type Scene } from "../shared/components/src/index.ts";
+import { faults, things, type Answers, type Scene } from "../shared/components/src/index.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import type { SceneDoc } from "../shared/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
-import { toDoc, toScene, WANTED } from "./scene-form.ts";
+import { answers, toDoc, toScene, WANTED } from "./scene-form.ts";
 
 const ID = "00000000-0000-4000-8000-0000000000f0";
 let catalog: RoomCatalog;
@@ -23,9 +24,11 @@ function rigLab(): RoomRecord {
   for (const { id, args = {} } of (Bun.TOML.parse(readFileSync(join(import.meta.dir, "../scenes/rig-lab.toml"), "utf8")) as any).step) record = roomCommand(record, catalog, { id, args: nulls(args) }).record;
   return record;
 }
+/** What the library says, for a room of these builds. */
+const asked = (doc: SceneDoc): Answers => answers(catalog.releases, lockOffers(doc, catalog.editions));
 const check = (doc: SceneDoc) => {
   const { scene, beside } = toScene(doc), written = JSON.parse(JSON.stringify(scene)) as Scene;
-  expect(faults(written, { condition: (c) => c === "light", rules: () => false })).toEqual([]);
+  expect(faults(written, asked(doc))).toEqual([]);
   const back = toDoc(written, beside, doc.lock);
   expect(back).toEqual(JSON.parse(JSON.stringify(doc)));
   expect(formProblems(back)).toEqual([]);
@@ -53,19 +56,28 @@ describe("Synergon's rooms as scenes", () => {
   });
 
   test("two of them side by side are one scene, a floor, and share a wall", () => {
-    const a = toScene(newRoom(ID, "A", catalog, "small").doc).scene, b = toScene(newRoom(ID, "B", catalog, "small").doc).scene;
+    const first = newRoom(ID, "A", catalog, "small").doc, app = asked(first), a = toScene(first).scene, b = toScene(newRoom(ID, "B", catalog, "small").doc).scene;
     // Names are one for the whole scene, so what comes from the second room gets that room's name in front, also where it is pointed at.
     const point = (x: any): any => Array.isArray(x) ? x.map(point) : x && typeof x === "object" ? typeof x.to === "string" ? { ...x, to: "b." + x.to } : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, point(v)])) : x;
     const named = (parts: Scene["parts"]): Scene["parts"] => Object.fromEntries(Object.entries(parts).map(([id, t]) => ["b." + id, { ...t, ...(t.set && { set: point(t.set) }), ...(t.parts && { parts: named(t.parts) }) }]));
-    const floor: Scene = { format: "scene/1", id: "floor", label: "Floor", conditions: {}, parts: { ...a.parts, "room-b": { is: "group", at: { pos: [20, 0, 0], turn: 90 }, parts: named(b.parts) } } };
-    expect(faults(floor)).toEqual([]);
+    const floor: Scene = { format: "scene/1", id: "floor", label: "Floor", conditions: {}, parts: { ...a.parts, "room-b": { is: "workstation", at: { pos: [20, 0, 0], turn: 90 }, parts: named(b.parts) } } };
+    expect(faults(floor, app)).toEqual([]);
     // The second room's west wall is the first one's east wall: one thing, listed by both.
     const inner = { ...floor.parts["room-b"]!.parts } as Record<string, any>, walls = [...inner["b.room"].set.walls]; walls[3] = { to: "wall-1" }; delete inner["b.wall-3"];
     const shared: Scene = { ...floor, parts: { ...floor.parts, "room-b": { ...floor.parts["room-b"]!, parts: { ...inner, "b.room": { ...inner["b.room"], set: { ...inner["b.room"].set, walls } } } } } };
-    expect(faults(shared)).toEqual([]);
+    expect(faults(shared, app)).toEqual([]);
     const all = [...things(floor).parts.values()];
     expect(all.filter((p) => p.is === "room")).toHaveLength(2);
     expect(all.find((p) => p.id === "b.room")!.pose).toEqual({ pos: [20, 0, 0], turn: 90 });
+  });
+
+  test("the check is awake: an unknown thing, joint, socket or condition is a fault, and so is a joint beyond its limits", () => {
+    const doc = newRoom(ID, "Room", catalog, "small").doc, app = asked(doc), { scene } = toScene(doc), codes = (x: object) => faults({ ...scene, ...x }, app).map((f) => f.code);
+    const p = [...things(scene).parts.values()].find((p) => !(WANTED as readonly string[]).includes(p.is!) && Object.values(app.settings!(p.is!)!).some((o) => o.allowed))!, [joint, { allowed }] = Object.entries(app.settings!(p.is!)!).find(([, o]) => o.allowed)!;
+    const extra = (set: object, is = p.is) => codes({ parts: { ...scene.parts, extra: { is, set } } });
+    expect(extra({ [joint]: allowed![1] })).toEqual([]); expect(extra({ [joint]: allowed![1] + 1 })).toEqual(["not-allowed"]); expect(extra({ wings: 2 })).toEqual(["not-offered"]); expect(extra({ edition: "99" })).toEqual(["not-allowed"]);
+    expect(extra({}, "flying-carpet")).toContain("no-such-component"); expect(codes({ conditions: { tide: 1 } })).toEqual(["bad-condition"]);
+    expect(codes({ connections: { c: { a: { part: p.id, port: "cellar" }, b: { part: p.id, port: "attic" } } } })).toContain("no-port");
   });
 
   test("what is no component yet is on the list, and nothing else", () => {

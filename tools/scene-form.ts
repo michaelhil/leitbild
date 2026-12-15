@@ -1,8 +1,9 @@
 // Today's room document (shared/scene.ts) as a scene in the one form of every program (shared/components/src/scene.ts),
 // and back. A proof that the form holds every room, and the tool that rewrites them once; it goes when the server reads
 // scenes itself. What is neither the scene's nor beside it is in DROPPED, with the reason.
-import type { Link, Scene, Settings, Thing } from "../shared/components/src/index.ts";
+import { joined, type Answers, type Link, type Offer, type Offered, type Scene, type Settings, type Thing } from "../shared/components/src/index.ts";
 import type { Pin } from "../shared/components/src/release.ts";
+import type { RoomRelease } from "../shared/room.ts";
 import { ROOM, SCENE_FORMAT, type SceneDoc } from "../shared/scene.ts";
 
 type Raw = Record<string, any>;
@@ -72,4 +73,30 @@ export function toDoc(scene: Scene, beside: Beside, lock: readonly Pin[]): Scene
     ...some("connections", Object.fromEntries(Object.entries(scene.connections ?? {}).map(([id, { by, ...k }]) => [id, { ...k, carrier: by }]))),
     ...some("lighting", lighting), ...(Object.keys(sources).length + Object.keys(shows).length > 0 && { content: { sources, shows } }), ...(beside.design && { design: beside.design }),
   } as unknown as SceneDoc;
+}
+
+/** What the things that are no components yet offer a scene: what their component.toml has to say when they are. */
+const words = (...w: string[]): Record<string, Offered> => Object.fromEntries(w.map((x) => [x, {}]));
+const OPENING = words("width", "height", "sill");
+const DRAWN: Record<typeof WANTED[number], Record<string, Offered>> = {
+  room: words("width", "depth", "height", "outline", "raised_floor", "wall_thickness", "walls", "ceiling"), wall: words("thickness"), door: OPENING, window: OPENING, workstation: {},
+  person: { ...words("tone", "preset", "body", "posture", "aims", "drawn_by", "reaches"), style: { values: ["dressed", "clay"] }, sex: { values: ["female", "male"] }, glasses: { values: [true, false] }, headset: { values: [true, false] } },
+  "cable-way": words("way", "points", "section", "carries"), "another-scene": words("app", "item"), "web-page": words("url"),
+};
+/** Synergon's answers about a scene: each component's joints that are not locked, within their limits, and the words Synergon
+ *  adds to every one (its lamp, what its screens show, its edition). "offerOf": the frames and ports of a release, "desk@2". */
+export function answers(releases: readonly RoomRelease[], offerOf: (release: string) => Offer | undefined): Answers {
+  const drawn = (is: string) => Object.hasOwn(DRAWN, is) ? DRAWN[is as keyof typeof DRAWN] : undefined, of = (is: string) => releases.filter((r) => r.asset === is);
+  return {
+    offer: (is) => drawn(is) ? { frames: {}, ports: {} } : of(is).map((r) => offerOf(is + "@" + r.version)).find((o) => o),
+    settings: (is) => {
+      const own = of(is), known = drawn(is); if (known || !own.length) return known;
+      const joints: Record<string, Offered> = {};
+      for (const r of own) for (const j of r.joints) if (!j.locked) joints[j.id] = j.type === "ball" ? { count: 3 } : { allowed: [j.lower, j.upper] };
+      const { settings, findings } = joined({ [is]: joints, Synergon: { ...words("light", "shows"), edition: { values: own.map((r) => r.version) } } });
+      if (findings.length) throw new Error(findings.map((f) => f.text).join("; "));
+      return settings;
+    },
+    tells: () => [], condition: (name) => name === "light" ? undefined : "nothing in Synergon knows this condition", rules: () => "Synergon has no plugins yet",
+  };
 }
