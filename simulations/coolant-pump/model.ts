@@ -216,6 +216,6 @@ export const simulation: Simulation = {
     { id: "leak", label: "Leak past first seal", unit: "kg/s", from: 0, to: 0.5, digits: 2, part: "seal-package/stage-1" },
   ],
   starts: [{ id: "running", label: "Running" }, { id: "standing", label: "Standing still" }],
-  turns: { by: "speed", parts: ["impeller", "pump-shaft", "pump-coupling-half", "spool-piece", "motor/rotor", "motor/flywheel"] },
+  turns: [{ by: "speed", parts: ["impeller", "pump-shaft", "pump-coupling-half", "spool-piece", "motor/rotor", "motor/flywheel"] }],
   begin,
 };

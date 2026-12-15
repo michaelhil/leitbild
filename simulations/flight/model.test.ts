@@ -6,23 +6,28 @@ import { PLACE, ROOM } from "../practice-place.ts";
 import { sight, type Point } from "../unmanned.ts";
 import { flight, G, given, open, thin, type State } from "./model.ts";
 import { ROWS } from "./rows.ts";
-import { blow, both, CAGED, cards, corner, cost, flat, HIGH, LIFTER, lines, now, ours, outAndHome, QUAD, rig, said, until, VIEWED, VTOL, type Rig } from "./table.ts";
+import { blow, both, CAGED, cards, corner, cost, flat, flights, HIGH, LIFTER, lines, now, ours, outAndHome, QUAD, rig, said, until, VIEWED, VTOL, type Rig } from "./table.ts";
 
 setDefaultTimeout(60_000);   // a busy machine takes ten times as long
 const IDS = Object.keys(ROWS), ROTORS = IDS.filter((id) => ROWS[id]!.rotors), PLACED = IDS.filter((id) => ROWS[id]!.hands === "place"), WINGS = IDS.filter((id) => ROWS[id]!.hands === "wing"), who = (m: Rig) => m.state.set.flying;
 /** The same numbers by chance in every run. */ const dice = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-describe("beside what is known", () => { for (const l of lines) test(`${l.id} ${l.what}`, () => { const r = l.run(); if (!r.in) throw new Error(`ours ${r.ours}; ${l.how}: ${l.wanted}`); }); });
+describe("beside what is known", () => {
+  test("the page of five flights can be told, without a hole in it", () => { const page = [...flights()].join("\n"); if (process.env.PAGE) console.log(page); expect(page).not.toMatch(/undefined|NaN|Infinity|GOES OUTSIDE|does NOT/); expect(page).toContain("Lifter, the same in still air: is DOWN"); expect(page).toContain("Vertical take-off, the same in still air: stands"); });
+  for (const l of lines) test(`${l.id} ${l.what}`, () => { const r = l.run(); if (!r.in) throw new Error(`ours ${r.ours}; ${l.how}: ${l.wanted}`); });
+});
 
 describe("each row against its sheet", () => {
   for (const id of IDS) test(id, () => {
     const r = ROWS[id]!, sim = flight(r), fact = (name: string) => cards[id]!.facts.find((f) => f.name === name)?.value, said = (name: string) => fact(name) !== undefined;
     expect({ link: fact("when-link-lost"), low: fact("when-battery-low"), critical: fact("when-battery-critical"), position: fact("when-position-lost"), fence: fact("when-fence") } as Record<string, unknown>).toEqual({ ...r.when });
-    expect({ circles: !!r.circles, pan: !!r.camera.pan, rotors: !!r.rotors, turbo: !!r.turbo }).toEqual({ circles: said("link-circle-time"), pan: said("camera-pan"), rotors: said("rotor-diameter"), turbo: said("engine-power-high") }); if (r.rotors) expect(r.rotors.length).toBe(fact("rotors") as number);
+    expect({ circles: !!r.circles, pan: !!r.camera.pan, rotors: !!r.rotors, turbo: !!r.turbo }).toEqual({ circles: said("link-circle-time"), pan: said("camera-pan"), rotors: said("rotor-diameter"), turbo: said("engine-power-high") });
     const [down, up] = fact("camera-tilt") as readonly number[]; expect(!!r.camera.tilt).toBe(down !== up); expect(!!r.camera.zooms).toBe((fact("zoom") as number) > 1);
-    expect(() => given(r, ours[id]!)).not.toThrow(); for (const m of sim.readings.flatMap((x) => x.marks ?? [])) expect(Object.keys(sim.needs)).toContain(m.need); if (sim.turns) expect(sim.readings.map((x) => x.id)).toContain(sim.turns.by);
+    expect(() => given(r, ours[id]!)).not.toThrow(); for (const m of sim.readings.flatMap((x) => x.marks ?? [])) expect(Object.keys(sim.needs)).toContain(m.need); for (const q of sim.turns!) { expect(sim.readings.map((x) => x.id)).toContain(q.by); for (const part of q.parts) expect(cards[id]!.parts.map((x) => x.id)).toContain(part); } expect(sim.turns!.length).toBe(Number(!!r.rotors) + Number(!!r.propeller));
+    // what stands on the small line is short there
+    for (const x of [...sim.settings.flatMap((s) => s.id === "flying" || s.id === "load" ? s.options : []), ...sim.readings.filter((q) => !q.unseen)]) expect((x.short ?? x.label).length, x.id).toBeLessThan(13);
     // no name twice, and no key for two things: within one switch the same key goes round its options
-    const names = [...sim.readings.map((x) => x.id)], keys = [...sim.controls.flatMap((c) => c.by.flat()), ...sim.settings.flatMap((s) => s.id === "flying" ? s.options.flatMap((o) => [...(o.by ?? [])]) : [...new Set(s.options.flatMap((o) => [...(o.by ?? [])]))])];
+    const names = [...sim.readings.map((x) => x.id)], keys = [...sim.controls!.flatMap((c) => c.by.flat()), ...sim.settings.flatMap((s) => s.id === "flying" ? s.options.flatMap((o) => [...(o.by ?? [])]) : [...new Set(s.options.flatMap((o) => [...(o.by ?? [])]))])];
     expect(names.filter((x, i) => names.indexOf(x) !== i)).toEqual([]); expect(keys.filter((x, i) => keys.indexOf(x) !== i)).toEqual([]); expect(keys.filter((k) => (FIXED as readonly string[]).includes(k))).toEqual([]);
   });
   test("the model names no machine", () => { const text = ["model.ts", "../unmanned.ts"].map((f) => readFileSync(`${import.meta.dir}/${f}`, "utf8")).join(""); for (const id of IDS) expect(text).not.toContain(id); });
@@ -75,7 +80,7 @@ describe("when something goes", () => {
   test("battery low: it goes home by itself, Hold stops that once; nearly empty: it lands, and nobody stops that", () => { const m = rig(LIFTER, "late"); until(m, () => who(m) === "home", 200); expect(now(m).battery).toBeWithin(29.9, 30.1); m.run.go(1); m.run.set({ flying: "hold" }); m.run.go(30); expect(who(m)).toBe("hold"); m.state.used = .851 * m.v.store; m.run.go(1); expect(who(m)).toBe("land"); expect(m.run.cannot!("flying", "hold")).toBe("battery nearly empty"); });
   test("the tank runs dry: one glides, sixteen metres for each metre of height; the other comes down on its rotors", () => { const dry = rig(HIGH, "high", { used: 299.9 }); until(dry, () => who(dry) === "glide", 200); expect(who(dry)).toBe("glide"); expect(dry.state.used).toBeGreaterThan(296); /* at full weight, as the sheet's own sum has it */ const m = rig(HIGH, "high", {}, { fence: [1e6, 9000] }), s = m.state; s.set = { ...s.set, flying: "glide" }; m.run.go(60); const z = s.z; let way = 0, [a, b] = [s.x, s.y]; for (let i = 0; i < 600; i++) { m.run.go(.5); way += Math.hypot(s.x - a, s.y - b); [a, b] = [s.x, s.y]; } expect(way / (z - s.z)).toBeWithin(15, 18.5); const w = rig(VTOL, "air", { used: 7.49 }); until(w, () => who(w) === "ground" || who(w) === "down", 600); expect(who(w)).toBe("ground"); });
   test("without its position it goes by lean, and says neither how far home is nor how long it may stay", () => { const m = blow(rig(LIFTER, "air"), 5); m.run.set({ position: "lost" }); m.run.go(60); expect(m.state.vx).toBeGreaterThan(3); const q = m.run.read(); expect(Array.isArray(q["distance-home"])).toBe(true); expect(Array.isArray(q["turn-back"])).toBe(true); expect(m.run.cannot!("flying", "home")).toBe("it does not know where it is"); });
-  test("link and position lost together: the one with a wing circles, stops in the air and comes down with the wind; the first-person one falls", () => { const v = both(VTOL); expect(said(v.m)).toContain("then lands where it is"); expect(both(VIEWED).m.state.set.flying).toBe("down"); expect(who(both(HIGH).m)).toBe("circle"); });
+  test("link and position lost together: the one with a wing circles, stops in the air and comes down with the wind; the first-person one falls", () => { const v = both(VTOL); expect(said(v.m)).toContain("then lands where it is"); expect(who(both(VTOL, 0).m)).toBe("ground"); for (const wind of [0, 5]) { const q = both(LIFTER, wind).m; expect(who(q)).toBe("down"); expect(said(q)).toContain("still drifting at"); expect(said(q)).toContain("know its place"); } expect(both(VIEWED).m.state.set.flying).toBe("down"); expect(who(both(HIGH).m)).toBe("circle"); });
 });
 
 describe("on its wing and on its rotors", () => {

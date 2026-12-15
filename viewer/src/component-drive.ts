@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { OUTSIDE, viewsOf, type View } from "../../shared/manifest.ts";
 import { inside } from "../../shared/ground.ts";
 import type { Field, Place, Run, World } from "../../shared/simulation.ts";
-import { moveParts } from "./component-view.ts";
+import { moveParts, turned } from "./component-view.ts";
 import { BLURS, blur, type Blur } from "./drive-blur.ts";
 import { chance, DARK, Ground, surroundings, thing, type Around } from "./drive-look.ts";
 import type { PlacedAsset } from "./room-assets-renderer.ts";
@@ -118,7 +118,7 @@ export class Yard {
     this.machine.updateMatrixWorld(true); for (const c of model.asset.manifest.components) { const o = c.tags.includes(LOADS.tag) && c.id.startsWith(LOADS.node) && model.objects.get(c.id); if (o) { const all = corners(o), [a, b] = [all[0]!, all[7]!]; this.loads.set(c.id, { o, under: new THREE.Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, a.z) }); } }
     // on the card they stand around; here each is nowhere until the run says where, and none is part of the machine's size
     for (const { o } of this.loads.values()) o.removeFromParent(); const box = new THREE.Box3().setFromObject(model.holder); box.getSize(this.size); box.getCenter(this.middle);
-    const { joints } = model.asset.manifest; this.turns = turning.map((nodes) => ({ nodes, angle: 0, blurs: nodes.flatMap((n) => {
+    const { joints } = model.asset.manifest; this.turns = turning.map((parts) => parts.flatMap((n) => turned(model, n))).map((nodes) => ({ nodes, angle: 0, blurs: nodes.flatMap((n) => {
       const part = model.objects.get(n), j = joints.findLast((j) => j.child === n && j.type === "revolute"), on = j && model.objects.get(j.id); if (!part) return [];
       return blur(part, (on ?? part).getWorldPosition(new THREE.Vector3()), on ? new THREE.Vector3().fromArray(j!.axis!).transformDirection(on.matrixWorld) : new THREE.Vector3(0, 1, 0)) ?? [];
     }) }));
@@ -164,7 +164,7 @@ export class Yard {
   /** The machine and its yard as the run is now. `seconds` of the run since the last time; `joints` as a component's view poses a model; `rates`: how many times a second each group turns. */
   follow(joints: Readonly<Record<string, number>>, rates: readonly number[], seconds: number) {
     const angles: Record<string, number> = {}; for (const [i, t] of this.turns.entries()) { const rate = rates[i] ?? 0; if (!this.calm) t.angle = (t.angle + Math.min(rate, BLURS) * 2 * Math.PI * seconds) % (2 * Math.PI); for (const b of t.blurs) b.show(rate > BLURS); for (const n of t.nodes) angles[n] = t.angle; }
-    const at = this.run.place!(), world = this.run.world!(), { over } = this.ground; moveParts(this.model, joints, Object.keys(angles), angles); stand(this.machine, at); this.machine.updateMatrixWorld(true);
+    const at = this.run.place!(), world = this.run.world!(), { over } = this.ground; moveParts(this.model, joints, angles); stand(this.machine, at); this.machine.updateMatrixWorld(true);
     for (const f of this.fields) f.follow(); this.put(world.things); this.falling.follow(world.falling, seconds);
     const c = this.middle.clone().applyEuler(new THREE.Euler(0, at.yaw, 0)); over.at[0]!.set(at.x + c.x, -at.y + c.z, Math.cos(at.yaw), Math.sin(at.yaw));
     // the higher it is, the less sky it keeps off the ground and the softer the edge of that; half a metre is how much the ground under a machine on wheels can be uneven

@@ -78,8 +78,9 @@ export interface Simulation {
   /** The levers and pedals, for one that a person steers while it runs. */
   controls?: readonly Control[];
   /** The parts that turn on and on with a reading in revolutions a minute, each about the axis of the joint it hangs on, or about its own
-   *  upright one where it hangs on none. */
-  turns?: { by: string; parts: readonly string[] };
+   *  upright one where it hangs on none: in groups, each with the reading it turns with.
+   *  A part that is there several times, each on a joint of its own (four propellers), turns at every place. */
+  turns?: readonly { by: string; parts: readonly string[] }[];
   /** The reading of each voice, for one that a person steers. The page makes the sounds; whatever they tell has to be seen too. */
   sounds?: Readonly<Partial<Record<Voice, string>>>;
   begin(values: Values, start: string): Run;

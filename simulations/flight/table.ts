@@ -58,8 +58,8 @@ export function outAndHome(id: string, load?: string) {
 }
 /** Flat out towards a corner of its fence with 15 m/s behind: how near it came to one of the sides, m; below nought it was outside. */
 export function corner(id: string, wind = 15) { const m = blow(rig(id, "air", { x: 0, y: 0, yaw: Math.PI / 4, ...(ROWS[id]!.hands === "wing" ? { vx: 45, vy: 30 } : {}) }), wind), s = m.state, f = m.v.fence[0]!; let least = f; m.run.steer!({ ahead: 1 }); for (let i = 0; i < 9000; i++) { m.run.go(.1); least = Math.min(least, f - Math.abs(s.x), f - Math.abs(s.y)); } return { m, least }; }
-/** Link and position lost in the same moment, in 5 m/s, while it flies. */
-export function both(id: string) { const r = ROWS[id]!, m = blow(rig(id, "air", r.hands === "wing" ? {} : { x: 0, y: 0 }), 5), s = m.state; if (r.hands === "lean") m.run.steer!({ ahead: .3 }); else if (r.hands === "place") m.run.steer!({ ahead: .5 }); m.run.go(6); const at = [s.x, s.y] as const; m.run.set({ link: "lost", ...(r.when.position === "none" ? {} : { position: "lost" }) }); const t = until(m, () => ["down", "ground"].includes(s.set.flying!), 900); return { m, t, drift: Math.hypot(s.x - at[0], s.y - at[1]) }; }
+/** Link and position lost in the same moment, while it flies. */
+export function both(id: string, wind = 5) { const r = ROWS[id]!, m = blow(rig(id, "air", r.hands === "wing" ? {} : { x: 0, y: 0 }), wind), s = m.state; if (r.hands === "lean") m.run.steer!({ ahead: .3 }); else if (r.hands === "place") m.run.steer!({ ahead: .5 }); m.run.go(6); const at = [s.x, s.y] as const; m.run.set({ link: "lost", ...(r.when.position === "none" ? {} : { position: "lost" }) }); const t = until(m, () => ["down", "ground"].includes(s.set.flying!), 900); return { m, t, drift: Math.hypot(s.x - at[0], s.y - at[1]) }; }
 const NAMES: Record<string, string> = { [LIFTER]: "Lifter", [VTOL]: "Vertical take-off", [HIGH]: "Long endurance", [VIEWED]: "First person" }, FOUR = [LIFTER, VTOL, HIGH, VIEWED] as const;
 const notes = (m: Rig, from = 1) => m.run.notes().slice(from).map((n) => `${minutes(n.t)}: ${n.text}`);
 export function* flights(): Generator<string> {
@@ -76,8 +76,9 @@ export function* flights(): Generator<string> {
   };
   for (const [id, load] of [[LIFTER, "tank"], [LIFTER, "box"], [VIEWED, "parcel"]] as const) { const w = hovers(id, load), o = hovers(id); yield `   ${NAMES[id]}, ${round(w.kg - o.kg, 1)} kg on: hovers on ${round(w.kw, 2)} kW in place of ${round(o.kw, 2)}, ${round(w.min, 0)} min in place of ${round(o.min, 0)}; flies ${round(w.far)} km in place of ${round(o.far)}; rotors turn ${round(w.rpm, 0)} in place of ${round(o.rpm, 0)} a minute; pulls at most ${round(w.share)} times its weight in place of ${round(o.share)}.`; }
   yield "   Vertical take-off, long endurance: their cameras are fitted for good. Nothing comes on or off.";
-  yield "\n5. LINK AND POSITION LOST TOGETHER, IN 5 M/S";
-  for (const id of FOUR) { const q = both(id), s = q.m.state; yield `   ${NAMES[id]}: ${s.set.flying === "ground" ? "stands" : s.set.flying === "down" ? "is DOWN" : "still flies, on its own"} after ${minutes(q.t)}, ${round(q.drift, 0)} m from where it was.\n      ${notes(q.m).join("\n      ")}`; }
+  yield "\n5. LINK AND POSITION LOST TOGETHER, IN 5 M/S, AND ONCE IN STILL AIR";
+  for (const [id, wind] of [...FOUR.map((id) => [id, 5] as const), [LIFTER, 0], [VTOL, 0]] as const) { const q = both(id, wind), s = q.m.state; yield `   ${NAMES[id]}${wind ? "" : ", the same in still air"}: ${s.set.flying === "ground" ? "stands" : s.set.flying === "down" ? "is DOWN" : "still flies, on its own"} after ${minutes(q.t)}, ${round(q.drift, 0)} m from where it was.\n      ${notes(q.m).join("\n      ")}`; }
+  yield "   So it is the coasting and not the wind that fells the lifter: it levels out and goes on, for without its place it does not know that it moves.\n   What has a wing feels the air and stops in it; only the wind still carries it.";
 }
 /** So many of them at once for ten minutes, each between two points: what that takes of one processor. */
 export function cost(count: number) { const ids = Object.keys(ROWS).filter((id) => ROWS[id]!.when.position !== "none"), all = Array.from({ length: count }, (_, i) => rig(ids[i % ids.length]!, "air", {}, {}, PLACE)), t = performance.now(); for (let k = 0; k < 600; k++) all.forEach((m, i) => { if (k % 60 === 0) m.to(k % 120 ? 80 : -80, 5 * i % 90, m.state.z, 10); m.run.go(1); }); return (performance.now() - t) / 1000; }

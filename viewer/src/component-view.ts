@@ -104,14 +104,19 @@ export function closedSolid(g: THREE.BufferGeometry): boolean {
   CLOSED.set(g, closed); return closed;
 }
 
-/** Puts joints of a model where they stand now (metres or radians, no further than they go), every other as it was built, and turns parts by an
- *  angle from how they were built, all by the same or each by its own: about the axis of the joint that a part hangs on, or else about the upright one of the model (which may lean) through where it stands. */
-export function moveParts(p: PlacedAsset, joints: Readonly<Record<string, number>>, turning: readonly string[], angle: number | Readonly<Record<string, number>>) {
-  const by = (n: string) => typeof angle === "number" ? angle : angle[n]!, all = p.asset.manifest.joints, hung = new Map(turning.map((n) => [n, all.findLast((j) => j.child === n && j.type === "revolute")])), pose: Record<string, JointValue> = {};
+/** What turns when a part does: itself, or where it hangs on no joint and parts right under it do (one kind of propeller, at four places), each of those. */
+export function turned(p: PlacedAsset, part: string): readonly string[] {
+  const { joints, components } = p.asset.manifest, hangs = (n: string) => joints.some((j) => j.child === n && j.type === "revolute"), each = hangs(part) ? [] : components.filter((c) => c.parent === part && hangs(c.id)); return each.length ? each.map((c) => c.id) : [part];
+}
+
+/** Puts joints of a model where they stand now (metres or radians, no further than they go), every other as it was built, and turns parts each by
+ *  its angle from how it was built (`angles`, by node): about the axis of the joint that a part hangs on, or else about the upright one of the model (which may lean) through where it stands. */
+export function moveParts(p: PlacedAsset, joints: Readonly<Record<string, number>>, angles: Readonly<Record<string, number>>) {
+  const all = p.asset.manifest.joints, hung = new Map(Object.keys(angles).map((n) => [n, all.findLast((j) => j.child === n && j.type === "revolute")])), pose: Record<string, JointValue> = {};
   for (const j of all) if (joints[j.id] !== undefined) pose[j.id] = clamp(joints[j.id]!, j.lower, j.upper);
-  for (const [n, j] of hung) if (j) pose[j.id] = (j.neutral as number) + by(n);
+  for (const [n, j] of hung) if (j) pose[j.id] = (j.neutral as number) + angles[n]!;
   p.apply({ x: 0, y: 0, yaw: 0, pose } as Parameters<PlacedAsset["apply"]>[0], false);
-  for (const [n, j] of hung) { const o = p.objects.get(n); if (!o || j) continue; const still = (o.userData.still ??= o.quaternion.clone()) as THREE.Quaternion, up = new THREE.Vector3(0, 1, 0).applyQuaternion(p.holder.getWorldQuaternion(new THREE.Quaternion())).applyQuaternion(o.parent!.getWorldQuaternion(new THREE.Quaternion()).invert()); o.quaternion.setFromAxisAngle(up, by(n)).multiply(still); }
+  for (const [n, j] of hung) { const o = p.objects.get(n); if (!o || j) continue; const still = (o.userData.still ??= o.quaternion.clone()) as THREE.Quaternion, up = new THREE.Vector3(0, 1, 0).applyQuaternion(p.holder.getWorldQuaternion(new THREE.Quaternion())).applyQuaternion(o.parent!.getWorldQuaternion(new THREE.Quaternion()).invert()); o.quaternion.setFromAxisAngle(up, angles[n]!).multiply(still); }
   p.holder.updateMatrixWorld(true);
 }
 
@@ -372,7 +377,7 @@ export class ComponentView {
     this.placed?.holder.updateMatrixWorld(true);
   }
   /** What a run moves (moveParts). */
-  pose(joints: Readonly<Record<string, number>>, turning: readonly string[], angle: number) { if (this.placed) moveParts(this.placed, joints, turning, angle); this.draw(); }
+  pose(joints: Readonly<Record<string, number>>, angles: Readonly<Record<string, number>>) { const p = this.placed; if (p) moveParts(p, joints, Object.fromEntries(Object.entries(angles).flatMap(([n, a]) => turned(p, n).map((x) => [x, a])))); this.draw(); }
   /** A change before the eyes: `each` hears how much of it is done, 0 to 1, and shows it. At once for who wants no movement. */
   play(ms: number, each: (t: number) => void) {
     if (still() || ms <= 0 || !this.placed) { this.run = undefined; each(1); return; }

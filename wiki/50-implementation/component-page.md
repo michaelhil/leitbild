@@ -195,14 +195,15 @@ model, so that a valve's stem rises while its curve does:
 
 ```ts
 readings: [{ id: "lift", label: "Stem", unit: "mm", from: 0, to: 300, digits: 0, part: "stem", joint: "J_stem" }],
-turns: { by: "speed", parts: ["motor-shaft"] },      // a reading in rpm
+turns: [{ by: "speed", parts: ["motor-shaft"] }],      // a reading in rpm
 ```
 
 - **`joint`** names a joint of the model's own spec ([the asset contract](../40-method/asset-contract.md), section 5). It stands where the
   reading says: 0 of the reading is 0 of the joint. A joint that slides takes any length, one that turns any angle (`deg`, `rad`, or `turn`
   for a hand wheel). Where a reading is a band, its upper end counts.
-- **`turns`** is for what turns on and on: about the axis of the joint the part hangs on, or, without a joint, about the upright one through
-  where the part stands. It is shown 60 times slower than it turns.
+- **`turns`** is for what turns on and on, in groups, each with its own reading: about the axis of the joint the part hangs on, or, without a joint, about the upright one through
+  where the part stands. A part that is there several times, each on its own joint (four propellers), turns at every place. It is shown 60 times
+  slower than it turns.
 - **`speeds`** names how many times faster than life it can run, the first at the start: `speeds: [60, 600, 3600]` for a battery that lasts
   for hours. Without it 1, 10 and 60. At each speed the curves show one minute of the reader's own time, so at 3,600 times two and a half days.
 - A limit in **`marks`** is passed upwards, as a hottest temperature is. `low: true` makes it one that is passed downwards: a lowest voltage, level

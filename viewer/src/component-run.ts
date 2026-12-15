@@ -21,8 +21,8 @@ export const keyCap = (by: readonly string[] = []) => by.find((k) => !/^-?(axis|
 
 export interface Running { head: Node[]; body: Node[]; note: string; bar: Node[]; aside?: HTMLElement; /** It draws a picture of its own over the model's (a machine that is steered): when that is there */ ready?: Promise<void>; /** puts the model as the run is now, once it is there */ stand(): void; stop(): void }
 /** What the page does for it: shows a fact, lights places of the model (a part, or "part:material"), marks those past a limit, puts joints
- *  where they stand now and turns parts by an angle. */
-export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; move(joints: Readonly<Record<string, number>>, parts: readonly string[], angle: number): void; /** says in the address how it began and what is set */ note(change: At): void; /** where a machine that is steered is drawn, and its model */ stage?: HTMLElement; release?: RoomRelease; /** what is learned on it */ lesson?: Lesson }
+ *  where they stand now and turns parts, each by its angle. */
+export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; move(joints: Readonly<Record<string, number>>, angles: Readonly<Record<string, number>>): void; /** says in the address how it began and what is set */ note(change: At): void; /** where a machine that is steered is drawn, and its model */ stage?: HTMLElement; release?: RoomRelease; /** what is learned on it */ lesson?: Lesson }
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, has: Record<string, string | number>) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(has)) e.setAttribute(k, String(v)); return e; };
 const place = (r: Reading) => r.part && (r.made ? `${r.part}:${r.made}` : r.part);
@@ -45,16 +45,17 @@ interface Plot { reading: Reading; marks: { at: number; label: string; low: bool
 /** `shown`: what the address says: where it `start`s and what is `set.<setting>` otherwise than usual then. Such a run waits at 0:00, so that
  *  nobody misses what follows. */
 export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: Page): Running {
-  const { values, joints = {} } = card.simulation!, turning = sim.turns?.parts ?? [], moved = Object.entries(joints), speeds = sim.speeds ?? FASTER, steered = !!sim.controls && !!page.stage && !!page.release;
-  let run!: Run, start = "", usual: Settings = {}, playing = true, faster = speeds[0]!, samples: Sample[] = [], changes: number[] = [], look: number | undefined, pointed: Read, angle = 0, frame = 0, last = performance.now(), drawn = 0, drive: Drive | undefined, gone = false, stood = "";
+  const { values, joints = {} } = card.simulation!, turning = (sim.turns ?? []).map((t) => ({ ...t, angle: 0 })), moved = Object.entries(joints), speeds = sim.speeds ?? FASTER, steered = !!sim.controls && !!page.stage && !!page.release;
+  let run!: Run, start = "", usual: Settings = {}, playing = true, faster = speeds[0]!, samples: Sample[] = [], changes: number[] = [], look: number | undefined, pointed: Read, frame = 0, last = performance.now(), drawn = 0, drive: Drive | undefined, gone = false, stood = "";
   const noted = () => page.note({ ...Object.fromEntries(Object.keys(shown).filter((k) => k.startsWith("set.")).map((k) => [k, undefined])), start: start === sim.starts[0]!.id ? undefined : start, ...Object.fromEntries(sim.settings.map((s) => ["set." + s.id, run.settings[s.id] === usual[s.id] ? undefined : run.settings[s.id]])) });
   function begin(from: string, at: At = {}) {
     run = sim.begin(values, from); start = from; usual = run.settings;
     const other = sim.settings.flatMap((s) => { const o = s.options.find((x) => x.id === at["set." + s.id]); return o && o.id !== usual[s.id] && !run.cannot(s.id, o.id) ? [[s.id, o.id]] : []; });
     if (other.length) run.set(Object.fromEntries(other)); playing = !other.length && !steered; samples = [{ t: 0, is: run.read() }]; changes = []; look = undefined; noted();
   }
+  const angles = () => Object.fromEntries(turning.flatMap((t) => t.parts.map((p) => [p, t.angle])));
   /** The model as these readings say. */
-  const stand = (is: Read) => page.move(Object.fromEntries(moved.map(([id, { by, times }]) => [id, ends(is[by]!)[1] * times])), turning, angle);
+  const stand = (is: Read) => page.move(Object.fromEntries(moved.map(([id, { by, times }]) => [id, ends(is[by]!)[1] * times])), angles());
   begin((sim.starts.find((s) => s.id === shown.start) ?? sim.starts[0]!).id, shown);
 
   // ---- what a person sets
@@ -126,7 +127,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   function tick(now: number) {
     const real = Math.min(steered ? .1 : 1, (now - last) / 1000); last = now; frame = requestAnimationFrame(tick); drive?.steer(real, playing); if (!playing) { drive?.show(real, false); return; }
     run.go(real * faster); const set = Object.values(run.settings).join(); if (set !== stood) { stood = set; drawSettings(); drive?.changed(); }
-    const is = run.read(); if (spins) angle = (angle + ends(is[sim.turns!.by]!)[1] * 2 * Math.PI / 60 * real / SLOWER) % (2 * Math.PI);
+    const is = run.read(); if (spins) for (const t of turning) t.angle = (t.angle + ends(is[t.by]!)[1] * 2 * Math.PI / 60 * real / SLOWER) % (2 * Math.PI);
     if (drive) drive.show(real, true); else if (spins || moved.length) stand(look === undefined ? is : pointed);
     if (now - drawn > EVERY) { drawn = now; sample(); draw(); }
   }
@@ -137,9 +138,9 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
 
   drawSettings(); drawBar(); draw(); frame = requestAnimationFrame((t) => { last = t; tick(t); });
   // a machine that is steered stands in a yard of its own; the code for that is fetched only now
-  const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, bar: [play, time], again: sim.starts.filter((s) => !page.lesson || s.id === page.lesson.job.begin).map((s) => startButton(s)), lesson: page.lesson, release: page.release!, sim, joints, turns: [sim.turns ?? []].flat().map(({ by, parts }) => ({ by, nodes: parts.flatMap((id) => card.parts.find((p) => p.id === id)?.node ?? []) })), eye: shown.eye, usual: () => usual, anew: () => anew(), run: () => run, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
+  const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, bar: [play, time], again: sim.starts.filter((s) => !page.lesson || s.id === page.lesson.job.begin).map((s) => startButton(s)), lesson: page.lesson, release: page.release!, sim, joints, turns: turning.map(({ by, parts }) => ({ by, nodes: parts.flatMap((id) => card.parts.find((p) => p.id === id)?.node ?? []) })), eye: shown.eye, usual: () => usual, anew: () => anew(), run: () => run, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
   return {
     head: [h("p", "cp-about", sim.about)], body: [settings, notes, rows, h("h2", "cp-head2", "What to bear in mind"), h("ul", "cp-misses", ...sim.misses.map((x) => h("li", null, x))), fold], note: sim.note,
-    bar: steered ? [] : [play, paces, time], ...(ready ? { ready } : {}), ...(spins ? { aside: h("p", "cp-aside", `What turns is shown ${SLOWER} times slower`) } : {}), stand() { stand(pointed); }, stop() { gone = true; cancelAnimationFrame(frame); drive?.stop(); page.move({}, turning, 0); page.light([]); page.mark({}); },
+    bar: steered ? [] : [play, paces, time], ...(ready ? { ready } : {}), ...(spins ? { aside: h("p", "cp-aside", `What turns is shown ${SLOWER} times slower`) } : {}), stand() { stand(pointed); }, stop() { gone = true; cancelAnimationFrame(frame); drive?.stop(); for (const t of turning) t.angle = 0; page.move({}, angles()); page.light([]); page.mark({}); },
   };
 }

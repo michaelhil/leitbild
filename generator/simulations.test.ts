@@ -33,7 +33,7 @@ export const components = { C_gate: (c) => at(c, 0, 0, 0), C_crank: (c) => at(c,
 });
 /** The middle of a part in the model's own x, y, z, to a tenth of a millimetre. */
 const middle = (id: string) => { const c = new THREE.Box3().setFromObject(placed.objects.get(id)!).getCenter(new THREE.Vector3()); return [c.x, -c.z, c.y].map((v) => Math.round(v * 1e4) / 1e4 + 0); };
-const move = (joints: Record<string, number>, turning: string[] = [], angle = 0) => { moveParts(placed, joints, turning, angle); return ["C_gate", "C_crank", "C_cap"].map(middle); };
+const move = (joints: Record<string, number>, turning: string[] = [], angle = 0) => { moveParts(placed, joints, Object.fromEntries(turning.map((n) => [n, angle]))); return ["C_gate", "C_crank", "C_cap"].map(middle); };
 const REST = [[0, 0, 0], [0, .1, 1.2], [.3, 0, 2]];
 
 test("a joint stands where a reading says, no further than it goes, and as it was built without one", () => {

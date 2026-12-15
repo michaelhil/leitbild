@@ -16,8 +16,7 @@ export interface Row {
   /** Weights it always carries, and what can be put on it, each the name of a fact. `size`: the one that says how large it is. `heavy`: there to be refused, so no key leads to it. */
   fitted?: readonly string[]; loads: readonly { id: string; label: string; fact: string; own?: true; size?: string; heavy?: true }[];
 }
-export const need = (fact: string, unit: string, least: number, most: number, more: Pick<Need, "own" | "as"> = {}): Need => ({ fact, unit, least, most, ...more }), OWN = { own: true } as const, LIST = { as: "list" } as const;
-/** What every such simulation needs: of the machine, and (`OWN`) from its own component.toml. */
+export const need = (fact: string, unit: string, least: number, most: number, more: Pick<Need, "own" | "as"> = {}): Need => ({ fact, unit, least, most, ...more }), OWN = { own: true } as const, LIST = { as: "list" } as const; /** What every such simulation needs: of the machine, and (`OWN`) from its own component.toml. */
 export const needsOf = (r: Row): Record<string, Need> => ({
   mass: need("mass", "kg", .1, 1e5), gross: need("gross-mass", "kg", .1, 1e5), low: need("battery-low", "%", 0, 100), critical: need("battery-critical", "%", 0, 100), wait: need("link-wait", "s", 0, 600), ...(r.circles ? { circling: need("link-circle-time", "s", 0, 3600) } : {}),
   view: need("view-widest", "rad", .01, 3), zoom: need("zoom", "1", 1, 200), tilts: need("camera-tilt", "rad", -3.2, 3.2, LIST), ...(r.camera.pan ? { pans: need("camera-pan", "rad", -7, 7, LIST) } : {}),
@@ -27,13 +26,14 @@ export const needsOf = (r: Row): Record<string, Need> => ({
 /** The same as numbers, with whatever else the simulation needs. */
 export interface Common { mass: number; gross: number; low: number; critical: number; wait: number; circling?: number; view: number; zoom: number; tilts: readonly number[]; pans?: readonly number[]; swing: number; zooming: number; density: number; reach: number; readonly [more: string]: number | readonly number[] | undefined }
 const LABELS: Record<State, string> = { hand: "By hand", hold: "Holds", circle: "Circles", home: "Goes home", "own-track": "Back along its own track", rise: "Takes off", land: "Lands", point: "On its way to a point", stop: "Stopped for good", glide: "Glides", fall: "Falls", ground: "On the ground", down: "Down" };
+/** The same in one word. */ const SHORT: Record<State, string> = { hand: "Hands", hold: "Holds", circle: "Circles", home: "Home", "own-track": "Back", rise: "Up", land: "Lands", point: "Goes", stop: "Stopped", glide: "Glides", fall: "Falls", ground: "Stands", down: "Down" };
 /** What a person may ask for, and by what; every other state comes by itself. */
 const KEYS: Partial<Record<State, readonly string[]>> = { hand: [], hold: ["Space", "Digit3", "button1"], circle: ["KeyO", "button0"], home: ["KeyH", "Digit4", "button3"], "own-track": ["KeyH", "Digit4", "button3"], rise: ["KeyK", "Digit1", "button12"], land: ["KeyL", "Digit2", "button13"] };
 const onOff = (id: string, label: string, by: readonly string[], on = "On", short = label): Setting => ({ id, label, short, options: [{ id: "off", label: "Off", by }, { id: "on", label: on, by }] });
 /** The switches they share: who has it, what it carries, its camera, and what goes wrong. */
 export const switches = (r: Row, who: string, states: readonly State[], says: Partial<Record<State, string>> = {}): Setting[] => [
-  { id: "flying", label: who, options: states.map((id) => ({ id, label: says[id] ?? LABELS[id], ...(KEYS[id]?.length ? { by: KEYS[id] } : {}) })) },
-  ...(r.loads.length ? [{ id: "load", label: "Load", options: [{ id: "none", label: "None", by: ["KeyJ"] }, ...r.loads.map(({ id, label, heavy }) => ({ id, label, ...(heavy ? {} : { by: ["KeyJ"] }) }))] }] : []),
+  { id: "flying", label: who, options: states.map((id) => ({ id, label: says[id] ?? LABELS[id], short: SHORT[id], ...(KEYS[id]?.length ? { by: KEYS[id] } : {}) })) },
+  ...(r.loads.length ? [{ id: "load", label: "Load", options: [{ id: "none", label: "None", by: ["KeyJ"] }, ...r.loads.map(({ id, label, heavy }) => ({ id, label, short: id[0]!.toUpperCase() + id.slice(1), ...(heavy ? {} : { by: ["KeyJ"] }) }))] }] : []),
   ...(r.camera.tilt ? [onOff("lock", "Keep looking there", ["KeyV", "button11"], "On", "Look there")] : []), onOff("picture", "Take a picture", ["KeyP", "button2"], "Now", "Picture"),
   { id: "link", label: "Radio link", short: "Link", options: [{ id: "on", label: "There" }, { id: "lost", label: "Lost" }] }, ...(r.when.position === "none" ? [] : [{ id: "position", label: "Its position", short: "Position", options: [{ id: "known", label: "Known" }, { id: "lost", label: "Lost" }] }]),
 ];
