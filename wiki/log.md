@@ -3155,5 +3155,9 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   page looks from where the parts come out and shows nobody beside it; a work platform drawn standing on the ground; the reach picture from the
   side with the clearest view; `generator/panels.ts` for curved sheet and soft things; three job rules (nothing shown that is off, two people at
   a critical step, no answer before what is above the part is off).
+- The full check stopped on one server test: every asset of the library was to find a free place in the furnished demo room, and the
+  ambulance (6.8 × 2.4 m) fits nowhere among its furniture, turned or not; adding it there is refused, as it should be (`no_free_place`). On the
+  owner's word ("widen the test's rule"), the test now asks a free place in the furnished demo or, where it leaves none, a refusal there and a
+  place in an empty room (`server/room-place.test.ts`). Larger plant (a diesel set) will meet the same.
 - Released on the owner's word ("merge and release", then "release now, batch work too"), together with the batch work it was built on: the repairs
   of 2026-12-14 above, up to the coolant pump's finished seal job. The rest of the batch follows in its own release.

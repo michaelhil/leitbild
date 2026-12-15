@@ -16,6 +16,7 @@ let catalog: RoomCatalog;
 beforeAll(async () => { catalog = (await loadRoomLibrary(mkdtempSync(join(tmpdir(), "room-place-")))).catalog; }, 120_000);
 const pick = (asset: string) => catalog.releases.find(r => r.asset === asset && !r.retained)!;
 const run = (r: RoomRecord, id: string, args: object) => roomCommand(r, catalog, { id, args });
+const refusalOr = <T,>(f: () => T): T | RoomError => { try { return f(); } catch (e) { if (e instanceof RoomError) return e; throw e; } };
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof RoomError) return e; throw e; } throw new Error("accepted"); };
 const demo = (template: "demo" | "small" | "empty" = "demo") => newRoom("00000000-0000-4000-8000-0000000000d1", "T", catalog, template);
 const v = (r: RoomRecord) => viewOf(r, catalog);
@@ -60,9 +61,12 @@ describe("moving and adding by numbers", () => {
 });
 
 describe("adding without a place", () => {
-  test("every asset of the library finds a free place in the furnished demo, inside the room and over nothing", () => {
+  test("every asset of the library finds a free place, inside the room and over nothing: in the furnished demo, or, where it leaves none, in an empty room", () => {
+    // a thing bigger than any floor the demo's furniture leaves free (a vehicle) is refused there with a sentence, and placed in an empty room
     for (const release of catalog.releases.filter(r => !r.retained && r.asset !== "video-wall")) {
-      const r = demo(), added = run(r, "parts.add", { release: release.id }), item = (added.result as { part: AssetPlace }).part;
+      const full = refusalOr(() => run(demo(), "parts.add", { release: release.id }));
+      if (full instanceof RoomError) expect([release.asset, full.code, full.message]).toEqual([release.asset, "no_free_place", "The room has no free place for " + release.label + "."]);
+      const r = full instanceof RoomError ? demo("empty") : demo(), added = full instanceof RoomError ? run(r, "parts.add", { release: release.id }) : full, item = (added.result as { part: AssetPlace }).part;
       expect([release.asset, inside(added.record, item)]).toEqual([release.asset, true]);
       for (const other of v(r).assets) expect([release.asset, other.id, overlap(boxes(r, item), boxes(r, other))]).toEqual([release.asset, other.id, false]);
     }
