@@ -56,7 +56,7 @@ function dome(c: Ctx): Mesh[] {
  *  reaches down over the shaft, a pin through both. */
 function drive(c: Ctx) {
   const k = c.kit, { stool } = tops(c), [fl, fw, fh, hl, hw, hh] = c.arr("drive.gear") as number[], [md, ml, my, mz] = c.arr("drive.motor") as number[], [fd, ft] = c.arr("drive.flange") as Vec2;
-  const [rh, rt, corner] = c.arr("drive.ribs") as Vec3, [td, tw] = c.arr("drive.terminal") as Vec2, [gd, gh] = c.arr("drive.gland") as Vec2, [ud, ul, pin] = c.arr("drive.hub") as Vec3, e = c.p("shell.edge");
+  const [rh, rt, corner] = c.arr("drive.ribs") as Vec3, [td, tw] = c.arr("drive.terminal") as Vec2, [gd, gh, gn] = c.arr("drive.gland") as Vec3, [ud, ul, pin] = c.arr("drive.hub") as Vec3, e = c.p("shell.edge");
   const z1 = stool + fh!, z2 = z1 + hh!, zm = z2 - mz!, x0 = -hl! / 2, rm = md! / 2, top = c.p("stack.top") - gh;
   const gear = [
     k.translate(k.roundedBox(fl!, fw!, fh!, corner * 3, { bevel: e }), [0, 0, stool]),
@@ -76,7 +76,7 @@ function drive(c: Ctx) {
   );
   const motor = [aim(k, along, [x0, my!, zm], [-1, 0, 0])];
   const xb = x0 - ft - ml! / 2, box = k.translate(k.roundedBox(td, tw, top - zm, corner, { bevel: e }), [xb, my!, zm]);
-  const gland = k.merge(k.translate(hex(k, gd * 1.15, gh / 2), [xb, my!, top]), k.translate(k.cylinder(gd / 2 - e, gh, { segments: 16, bevel: e }), [xb, my!, top]));
+  const gland = k.merge(k.translate(hex(k, gn, gh / 2), [xb, my!, top]), k.translate(k.cylinder(gd / 2 - e, gh, { segments: 16, bevel: e }), [xb, my!, top]));
   return { gear, motor: [...motor, box], gland };
 }
 

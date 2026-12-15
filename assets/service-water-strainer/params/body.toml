@@ -127,6 +127,6 @@ cover_ring = { value = [[0, 0, 0.3]], unit = "m", range = 0.1, class = "assumed"
 
 # Where people stand for the work the page shows ([work] in spec/rig.toml): on the floor, or on the job's platform, at the free side.
 [standing]
-platform = { value = 600, unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the platform of the job (jobs/service-water-strainer), which puts the nuts at chest height." }
-toes = { value = 100, unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far beyond the lugs of the swing bolts the toes are." }
-side = { value = 90, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the side that neither pipe, nor the rinsing pipe, nor a drain is on." }
+platform = { value = 600, unit = "mm", label = "Height of the platform at the cover", range = 100, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the platform of the job (jobs/service-water-strainer), which puts the nuts at chest height." }
+toes = { value = 100, unit = "mm", label = "Where people stand: toes beyond the lugs", range = 50, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far beyond the lugs of the swing bolts the toes are." }
+side = { value = 90, unit = "deg", label = "Where people stand: side, turned from the inlet", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the side that neither pipe, nor the rinsing pipe, nor a drain is on." }
