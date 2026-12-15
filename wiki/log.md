@@ -3161,3 +3161,6 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   place in an empty room (`server/room-place.test.ts`). Larger plant (a diesel set) will meet the same.
 - Released on the owner's word ("merge and release", then "release now, batch work too"), together with the batch work it was built on: the repairs
   of 2026-12-14 above, up to the coolant pump's finished seal job. The rest of the batch follows in its own release.
+- Released: Leitbild 9ee770e58 (release 20261215T054925Z, its deploy's first use of one SSH login: went through) and Synergon as 539f9be (full
+  check passed, 75 results; upload and switch 12.8 s). Seen on the public site: the ambulance's page and its job open in about a second, and the
+  coolant pump's page and seal job as before; the catalogue lists both.
