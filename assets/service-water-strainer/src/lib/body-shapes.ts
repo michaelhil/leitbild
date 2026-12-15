@@ -1,10 +1,9 @@
-// Shapes the body and the cover both use: the dished ends, the swing bolts' blocks, small ball valves, flanges, nuts. No sizes in here:
+// Shapes the body and the cover both use: the dished ends, the closure's forks, pins and ears, fillet welds, small ball valves, flanges, nuts. No sizes in here:
 // every size comes from the parameters, through the callers.
 import type { Ctx } from "../../../../generator/assemble.ts";
 import type { Kit, Mesh } from "../../../../generator/kit.ts";
 import { type Vec2, type Vec3, add, cross, mul, norm } from "../../../../generator/math.ts";
-import { type Corner, Skin, TAU, aim, hex, rounded, turned } from "../../../../generator/skin.ts";
-import { web } from "../../../../generator/lattice.ts";
+import { type Corner, Skin, TAU, aim, eyePlate, hex, rounded, turned } from "../../../../generator/skin.ts";
 
 /** The shell: outer radius, wall, depth of a dished end outside, the joint, and where the body's straight wall ends below. */
 export function shell(c: Ctx) {
@@ -16,27 +15,58 @@ export function dished(c: Ctx, zk: number, sign: 1 | -1, inner = false) {
   const s = shell(c), a = inner ? s.Ri : s.R, b = inner ? s.D - s.t : s.D;
   return (r: number) => zk + sign * b * Math.sqrt(Math.max(0, 1 - (r / a) * (r / a)));
 }
+/** Where the inlet points: every other direction round the body is stated from it (pipes.inlet). */
+export const inlet = (c: Ctx) => c.p("pipes.inlet");
 /** The swing bolts' angles. */
-export const boltAngles = (c: Ctx) => Array.from({ length: c.p("bolts.count") }, (_, i) => c.p("bolts.start") + (i / c.p("bolts.count")) * TAU);
-/** Points of a half circle round (x, y), from angle a0 to a1, n steps. */
-const arc = (x: number, y: number, r: number, a0: number, a1: number, n: number): Corner[] => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / n; return [x + r * Math.cos(a), y + r * Math.sin(a)]; });
+export const boltAngles = (c: Ctx) => Array.from({ length: c.p("bolts.count") }, (_, i) => inlet(c) + c.p("bolts.start") + (i / c.p("bolts.count")) * TAU);
+/** Points of an arc round (x, y), from angle a0 to a1, n steps. */
+export const arc = (x: number, y: number, r: number, a0: number, a1: number, n: number): Corner[] => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / n; return [x + r * Math.cos(a), y + r * Math.sin(a)]; });
+/** A plate in the x-z plane, `t` thick across y and centred on it, from a mesh made in x-y and pushed up along z. */
+const upright = (k: Kit, m: Mesh, t: number): Mesh => k.translate(k.rotate(m, [1, 0, 0], Math.PI / 2), [0, t / 2, 0]);
+/** A fillet weld of leg `leg` along the line from `p` to `q`, in the corner between two faces whose outward directions are `u` and `v`. */
+export function bead(k: Kit, p: Vec3, q: Vec3, u: Vec3, v: Vec3, leg: number): Mesh {
+  const d = norm([q[0] - p[0], q[1] - p[1], q[2] - p[2]]), tri = (o: Vec3): Vec3[] => { const c = [o, add(o, mul(u, leg)), add(o, mul(v, leg))]; return Math.sign(dot(cross(sub(c[1]!, o), sub(c[2]!, o)), d)) > 0 ? c : [c[0]!, c[2]!, c[1]!]; };
+  return k.prism(tri(q), tri(p));
+}
+const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
-/** Plates welded to the shell for a swing bolt, in its own frame (x out from the axis, y across, z up), from z0 up by h, a slot for the
- *  bolt between them. `fork`: each with a notch for the pin at height zp, open outwards, and a web that joins them against the shell;
- *  else a pair of lugs whose tops the nut bears on, narrower below. */
-export function boltBlock(c: Ctx, k: Kit, z0: number, h: number, fork: boolean, zp = 0): Mesh {
-  const { R, e } = shell(c), x0 = R - c.p("dome.gap"), x1 = c.p("blocks.reach"), slot = c.p("blocks.slot") / 2, xb = c.p("bolts.circle") / 2, cheek = c.p("blocks.cheek");
-  const pair = (outline: Corner[]) => { const side = (y: number) => k.translate(web(rounded(outline), cheek), [0, y, 0]); return [side(slot + cheek / 2), side(-slot - cheek / 2)]; };
-  if (!fork) return k.merge(...pair([[x0, z0], [x1, z0 + h / 3, e], [x1, z0 + h, e], [x0, z0 + h]]));
-  // two cheeks, each with a notch for the pin, and the web that joins them against the shell
-  const pin = (c.arr("bolts.pin_size")[0]! + c.p("dome.gap")) / 2, wb = c.p("blocks.web");
-  return k.merge(...pair([[x0, z0], [x1, z0, e], [x1, zp - pin, e / 2], ...arc(xb, zp, pin, -Math.PI / 2, -3 * Math.PI / 2, 8), [x1, zp + pin, e / 2], [x1, z0 + h, e], [x0, z0 + h]]), k.translate(k.box(wb, 2 * slot, h, { bevel: e / 2 }), [x0 + wb / 2, 0, z0]));
+/** The fork under the body's ring that a swing bolt hangs in, in the bolt's own frame (x out from the axis, y across, z up): two cast
+ *  cheeks from the ring's underside down round the pin, each with the pin's hole in a round boss, tapering back to the shell below it; the
+ *  web that joins them against the shell; fillet welds where the cheeks meet shell and ring. The pin itself is pin(). */
+export function fork(c: Ctx, k: Kit): Mesh {
+  const { R, e, w, zJ, flange: [fh, fo] } = shell(c), x0 = R - c.p("dome.gap"), xb = c.p("bolts.circle") / 2, zp = c.p("bolts.pin"), rb = c.p("blocks.boss"), zU = zJ - fh, xf = R + fo;
+  const slot = c.p("blocks.slot") / 2, cheek = c.p("blocks.cheek"), z0 = zp - rb - c.p("blocks.lower"), hole = (c.arr("bolts.pin_size")[0]! + c.p("dome.gap")) / 2;
+  const outline = rounded([[x0, z0], [xb, zp - rb, e * 4], ...arc(xb, zp, rb, -Math.PI / 2 + 0.2, Math.PI / 2 - 0.2, 10), [xb, zp + rb, e * 3], [xf, zU, e], [x0, zU]]);
+  const plate = upright(k, eyePlate(k, outline, [xb, zp], hole, cheek, 20, e / 2), cheek), yc = slot + cheek;
+  const cheeks = [-1, 1].map((s) => k.translate(plate, [0, s * (slot + cheek / 2), 0])), wb = c.p("blocks.web");
+  const webPlate = k.translate(k.box(wb, 2 * slot, zU - z0 - rb, { bevel: e / 2 }), [x0 + wb / 2, 0, z0 + rb]);
+  const welds = [-1, 1].flatMap((s) => [bead(k, [R - e, s * yc, z0 + e * 2], [R - e, s * yc, zU], [1, 0, 0], [0, s, 0], w * 0.6), bead(k, [R, s * yc, zU], [xf - e, s * yc, zU], [0, 0, -1], [0, s, 0], w * 0.6)]);
+  return k.merge(...cheeks, webPlate, ...welds);
+}
+
+/** The pin a swing bolt turns on, across the fork: a head on one side, a washer and the end of the pin on the other. */
+export function pin(c: Ctx, k: Kit): Mesh {
+  const [pd, pl] = c.arr("bolts.pin_size") as Vec2, [hd, ht, wt] = c.arr("bolts.pin_ends") as Vec3, side = c.p("blocks.slot") / 2 + c.p("blocks.cheek") + c.p("dome.gap") / 4;
+  const across = (m: Mesh, y: number) => k.translate(k.rotate(m, [1, 0, 0], -Math.PI / 2), [c.p("bolts.circle") / 2, y, c.p("bolts.pin")]);
+  return k.merge(across(k.cylinder(pd / 2, pl, { segments: 16, bevel: pd / 10 }), -side - ht), across(k.cylinder(hd / 2, ht, { segments: 24, bevel: ht / 3 }), -side - ht), across(k.tube(hd / 2, pd / 2, wt, { segments: 24, bevel: wt / 4 }), side));
+}
+
+/** The ear on the cover's ring that a swing bolt swings into, in the bolt's frame: two cast cheeks standing on the ring and leaning out
+ *  past its edge to the bolt, their tops the seat of the washer and nut; the web that joins them on the ring; fillet welds to the ring. */
+export function ear(c: Ctx, k: Kit): Mesh {
+  const { R, e, w, zJ, flange: [fh, fo] } = shell(c), x1 = c.p("blocks.reach"), zF = zJ + fh, xf = R + fo, hs = c.p("blocks.upper"), xb = c.p("bolts.circle") / 2;
+  const [wd, wt] = c.arr("bolts.washer") as Vec2, seat = c.p("bolts.nut") - c.arr("bolts.nut_size")[1]! / 2 - wt, slot = c.p("blocks.slot") / 2, cheek = c.p("blocks.cheek"), yc = slot + cheek, x0 = xb - wd / 2 - e;
+  const plate = upright(k, k.extrude(rounded([[R, zF], [xf - e, zF, e], [x1, seat - hs, hs / 2], [x1, seat, e * 2], [x0, seat, e * 2], [R, zF + hs, hs / 2]]), cheek, { bevel: e / 2 }), cheek);
+  const cheeks = [-1, 1].map((s) => k.translate(plate, [0, s * (slot + cheek / 2), 0])), wb = c.p("blocks.web");
+  const webPlate = k.translate(k.box(xf - R - e, 2 * slot, wb, { bevel: e / 2 }), [(R + xf - e) / 2, 0, zF]);
+  const welds = [-1, 1].map((s) => bead(k, [R, s * yc, zF], [xf - e, s * yc, zF], [0, 0, 1], [0, s, 0], w * 0.6));
+  return k.merge(...cheeks, webPlate, ...welds);
 }
 
 /** The welds of a shell: round where a dished end meets it, `zs`, and along it at seam_angle from z0 to z1; low beads of lens section. */
 export function seams(c: Ctx, k: Kit, zs: number, z0: number, z1: number): Mesh {
   const { R } = shell(c), [, sw, sh] = c.arr("shell.seam") as Vec3, lens = (u: number): Vec2[] => [[R - sh, u - sw / 2], [R + sh / 2, u - sw / 4], [R + sh, u], [R + sh / 2, u + sw / 4], [R - sh, u + sw / 2]];
-  const along = k.rotate(k.translate(k.extrude(lens(0).map(([x, y]): Vec2 => [x, -y]), z1 - z0), [0, 0, z0]), [0, 0, 1], c.p("shell.seam_angle"));
+  const along = k.rotate(k.translate(k.extrude(lens(0).map(([x, y]): Vec2 => [x, -y]), z1 - z0), [0, 0, z0]), [0, 0, 1], inlet(c) + c.p("shell.seam_angle"));
   return k.merge(turned(k, lens(zs).map(([r, z]): Vec2 => [r, z]).reverse(), 96), along);
 }
 
