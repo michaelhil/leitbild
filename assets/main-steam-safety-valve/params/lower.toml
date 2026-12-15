@@ -87,6 +87,8 @@ vent = { value = [80, 50, 636, 179, 158], unit = "mm", range = 5, class = "docum
 pipe = { value = [168.3, 18.3], unit = "mm", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "A 6 inch pipe of schedule 160, from memory: outside and wall." }
 flange = { value = [83, 206, 88], unit = "mm", range = 10, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Its welding-neck flange of class 1500: thick, hub and length of the hub, from memory." }
 sleeve = { value = [300, 6, 100], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the ring round the pipe where it passes the platform's grating, so that nothing rolls into the gap: inside, sheet and high." }
+lagging = { value = [270, 30, 20, 2], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the sheet round the line's insulation, outside; how far below the flange's weld it stops, so that the studs can be drawn; the bands that hold it, wide and thick." }
+bands = { value = 3, unit = "count", class = "invented", tier = "cosmetic", evidence = "Own: the bands round the insulation." }
 gasket = { value = [3, 230], unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "A spiral-wound gasket between the flanges: thick and round." }
 nut = { value = [55.6, 35, 10], unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Nuts of the 1 3/8 inch studs: 2 3/16 inch across and as high as the stud is thick; the studs stand 10 out of them." }
 

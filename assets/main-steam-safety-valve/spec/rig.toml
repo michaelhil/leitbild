@@ -38,6 +38,7 @@ ring_steel     = { color = "#9fa7ad", metallic = 0.8, roughness = 0.3 }    # the
 bearing_steel  = { color = "#d3d6d8", metallic = 0.9, roughness = 0.16 }   # thrust bearing
 fastener       = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }   # nuts, studs, pins: blackened steel
 pipe_steel     = { color = "#767c80", metallic = 0.45, roughness = 0.58 }  # the steam line it stands on
+lagging        = { color = "#b4b8b9", metallic = 0.6, roughness = 0.46 }    # the sheet round the steam line's insulation, as at the trip valve
 platform_steel = { color = "#a3a69f", metallic = 0.5, roughness = 0.7 }    # the ring where the line passes the platform: galvanised
 gasket         = { color = "#303234", metallic = 0.2, roughness = 0.6 }    # spiral-wound gasket
 lead_seal      = { color = "#7b7f80", metallic = 0.5, roughness = 0.55 }   # seals of wire and lead
