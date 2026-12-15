@@ -1,6 +1,7 @@
 // Deterministic GLB writer: node hierarchy with names, TRS and extras; one mesh per node with one
 // primitive per material; PBR materials from the palette; generated emissive textures for screens.
 // No timestamps, no random ids: the same input gives the same bytes.
+import { createHash } from "node:crypto";
 import type { Vec3, Quat } from "./math.ts";
 import type { Part } from "./kit.ts";
 import { type Material, srgbToLinear } from "./materials.ts";
@@ -46,15 +47,20 @@ export function boxUv(mesh: Part["mesh"], tile: number): Part["mesh"] {
   return out;
 }
 
-export function writeGlb(root: OutNode, palette: Record<string, Material>, textures: Record<string, Texture>, assetExtras: Record<string, unknown>, swatches: Record<string, Uint8Array> = {}): { bytes: Uint8Array; stats: GlbStats } {
+/** `equalOnce`: equal data lies in the file once (four wheels alike cost one), where the spec's [budget] asks for it. */
+export function writeGlb(root: OutNode, palette: Record<string, Material>, textures: Record<string, Texture>, assetExtras: Record<string, unknown>, swatches: Record<string, Uint8Array> = {}, equalOnce = false): { bytes: Uint8Array; stats: GlbStats } {
   const chunks: Uint8Array[] = [];
   let binLength = 0;
   const bufferViews: any[] = [], accessors: any[] = [];
+  const lies = new Map<string, number>();   // where a piece of data lies; each use has a view of its own, so a reader sees no difference
   const pushView = (data: Uint8Array, target?: number): number => {
-    const pad = (4 - (binLength % 4)) % 4;
-    if (pad) { chunks.push(new Uint8Array(pad)); binLength += pad; }
-    bufferViews.push({ buffer: 0, byteOffset: binLength, byteLength: data.byteLength, ...(target ? { target } : {}) });
-    chunks.push(data); binLength += data.byteLength;
+    const sum = equalOnce ? createHash("sha256").update(data).digest("hex") : String(bufferViews.length); let at = lies.get(sum);
+    if (at === undefined) {
+      const pad = (4 - (binLength % 4)) % 4;
+      if (pad) { chunks.push(new Uint8Array(pad)); binLength += pad; }
+      lies.set(sum, at = binLength); chunks.push(data); binLength += data.byteLength;
+    }
+    bufferViews.push({ buffer: 0, byteOffset: at, byteLength: data.byteLength, ...(target ? { target } : {}) });
     return bufferViews.length - 1;
   };
   const f32 = (arr: number[], round: (v: number) => number) => { const a = new Float32Array(arr.length); for (let i = 0; i < arr.length; i++) a[i] = round(arr[i]); return a; };

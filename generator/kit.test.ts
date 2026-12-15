@@ -2,6 +2,8 @@
 import { test, expect } from "bun:test";
 import { kit, assertMesh, type Mesh } from "./kit.ts";
 import { evalExpr } from "./expr.ts";
+import { writeGlb, type OutNode } from "./glb.ts";
+import { PALETTE } from "./materials.ts";
 import { jointMotion, composeTrs, invertTrs, poseFromRest, trsFromPose } from "../shared/pose.ts";
 
 function volume(m: Mesh): number {
@@ -67,4 +69,15 @@ test("expressions and the shared pose function", () => {
   for (let i = 0; i < 4; i++) expect(Math.abs(a.q[i] - b.q[i])).toBeLessThan(1e-12);
   const id = composeTrs(mount, invertTrs(mount));
   expect(Math.hypot(...id.t)).toBeLessThan(1e-12);
+});
+
+test("equal meshes lie in the file once where that is asked for, and each node still has a view of its own", () => {
+  const node = (name: string, meshes: Mesh[], children: OutNode[] = []): OutNode => ({ name, translation: [0, 0, 0], rotation: [0, 0, 0, 1], extras: {}, parts: meshes.map((mesh) => ({ material: "metal_dark", mesh })), children });
+  const file = (meshes: Mesh[], once = true) => {
+    const { bytes } = writeGlb(node("C_model", [], meshes.map((m, i) => node(`C_${i}`, [m]))), PALETTE, {}, {}, {}, once), length = new DataView(bytes.buffer).getUint32(12, true), json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + length)));
+    return { data: json.buffers[0].byteLength, views: json.bufferViews.map((v: { byteOffset: number }) => v.byteOffset) };
+  };
+  const wheels = [1, 2, 3, 4].map(() => kit.box(1, 2, 3)), one = file([kit.box(1, 2, 3)]), four = file(wheels), other = file([kit.box(1, 2, 3), kit.box(1, 2, 4)]);
+  expect(four.data).toBe(one.data); expect(four.views).toEqual([one.views, one.views, one.views, one.views].flat());
+  expect(file([kit.box(1, 2, 3)], false)).toEqual(one); expect(file(wheels, false).data).toBe(4 * one.data); expect(other.data).toBeGreaterThan(one.data); expect(other.views.slice(0, 3)).toEqual(one.views);
 });

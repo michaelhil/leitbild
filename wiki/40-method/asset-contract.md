@@ -230,7 +230,7 @@ C_rotor = { moves = "ways.rotor", with = "C_cover" }   # hangs on the cover, whi
 |---|---|
 | `[materials]` | this asset's own materials: `name = { color = "#rrggbb", metallic, roughness, note, emissive, texture, tile, gain, screen, opacity }`, all but the colour optional; `opacity`, above 0 and below 1, makes it clear; a name of the shared palette is refused (section 7) |
 | `[stage]` | `min` and `max`, the fixed frame of the orthographic pictures, so that pictures of two builds can be laid over one another |
-| `[budget]` | `triangles`, `primitives`, `bytes`, where the limits differ from section 12; a new asset keeps the defaults |
+| `[budget]` | `triangles`, `primitives`, `bytes`, where the limits differ from section 12; a new asset keeps the defaults. `equal_once = true` stores equal meshes once (section 8): for a new asset, or with the next change of shape of a released one, whose file it changes, so that saved scenes follow to the new build and lose their undo history |
 | `[clearance]` | `min`, the smallest gap in metres, and `watch`, pairs of parts: the check sweeps the joints' limits, alone and together (`tools/clearance.ts`). A screen, not a proof: its report says what it cannot see |
 
 **Joints.** `evidence` says whether the motion exists at all, apart from its range: `seen` (a fastener, an axle, two positions; for a published
@@ -397,6 +397,7 @@ Two more, for vehicles (2026-12-14): `screen_vitals` (512 × 384 px, a patient m
 | Textures | PNG, embedded; linear filtering with mipmaps; clamped |
 | Precision | positions, normals, texture coordinates and translations rounded to 1e-6, quaternions to 1e-7, stored as 32-bit floats |
 | Determinism | no timestamps, no random identifiers: the same source gives the same bytes |
+| Equal data | with `equal_once = true` in the spec's `[budget]`, lies in the buffer once (four wheels alike cost one); each use has a buffer view of its own, so every reader works as before |
 | Not used | animations, skins, cameras, lights, Draco or meshopt compression, multiple scenes |
 
 `extras` on each node:

@@ -37,7 +37,7 @@ export async function build(opts: { asset?: string; paramsDir?: string; specDir?
   const { bytes, stats } = writeGlb(asm.root, PALETTE, screenTextures(), {
     asset, schema: "synergon-glb/1",
     frame: spec.frame ?? "children of the root node use: metres, Z up, X forward (operator to main display), Y to the operator's left; origin at the centre of the deck top. The root node rotation converts to glTF Y-up.",
-  }, swatches);
+  }, swatches, spec.budget?.equal_once);
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   const unused = [...params.records.keys()].filter((k) => ![...params.usage.values()].some((s) => s.has(k)));
   const manifest = {
