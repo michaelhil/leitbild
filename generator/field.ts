@@ -32,13 +32,14 @@ export const limb = (a: Vec3, b: Vec3, ra: number, rb = ra): Field => {
   return (x, y, z) => { const p = x - a[0], q = y - a[1], s = z - a[2], t = clamp((p * d[0]! + q * d[1]! + s * d[2]!) / ll, 0, 1); return far(p - d[0]! * t, q - d[1]! * t, s - d[2]! * t) - ra - (rb - ra) * t; };
 };
 /** A ring of round section about an axis through `c` along x (0), y (1) or z (2). */
-export const torus = (c: Vec3, axis: 0 | 1 | 2, big: number, small: number): Field => (x, y, z) => { const p = [x - c[0], y - c[1], z - c[2]], a = p[axis]!; return far(far(p[(axis + 1) % 3]!, p[(axis + 2) % 3]!, 0) - big, a, 0) - small; };
+export const torus = (c: Vec3, axis: 0 | 1 | 2, big: number, small: number): Field => { const of = (a: number, u: number, v: number) => far(far(u, v, 0) - big, a, 0) - small; return axis === 0 ? (x, y, z) => of(x - c[0], y - c[1], z - c[2]) : axis === 1 ? (x, y, z) => of(y - c[1], z - c[2], x - c[0]) : (x, y, z) => of(z - c[2], x - c[0], y - c[1]); };
 /** A closed outline [radius, height] turned about the z axis. */
 export const spun = (outline: Vec2[]): Field => { const d = polygonDistance(outline); return (x, y, z) => d(far(x, y, 0), z); };
 /** A closed outline in two directions, as thick as from `lo` to `hi` along the third (0 = x, 1 = y, 2 = z; the outline's two follow it in turn: y z, z x, x y). */
 export const slab = (outline: Vec2[], axis: 0 | 1 | 2, lo: number, hi: number, r = 0): Field => {
   const d = polygonDistance(outline), m = (lo + hi) / 2, h = (hi - lo) / 2 - r;
-  return (x, y, z) => { const p = [x, y, z], u = d(p[(axis + 1) % 3]!, p[(axis + 2) % 3]!) + r, v = Math.abs(p[axis]! - m) - h, o = Math.max(u, v); return o <= 0 ? o - r : far(Math.max(u, 0), Math.max(v, 0), 0) - r; };
+  const of = (a: number, b: number, c: number) => { const u = d(b, c) + r, v = Math.abs(a - m) - h, o = Math.max(u, v); return o <= 0 ? o - r : far(Math.max(u, 0), Math.max(v, 0), 0) - r; };
+  return axis === 0 ? of : axis === 1 ? (x, y, z) => of(y, z, x) : (x, y, z) => of(z, x, y);
 };
 /** What lies on the far side of a plane from where `n` points. */
 export const behind = (p: Vec3, n: Vec3): Field => { const l = Math.hypot(...n), [a, b, c] = n.map((v) => v / l) as Vec3; return (x, y, z) => (x - p[0]) * a + (y - p[1]) * b + (z - p[2]) * c; };
@@ -62,7 +63,21 @@ const EDGES: [number, number][] = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3
 const FACES = [[0, 2, 6, 4], [1, 3, 7, 5], [0, 1, 5, 4], [2, 3, 7, 6], [0, 1, 3, 2], [4, 5, 7, 6]];
 const edgeOf = (a: number, b: number) => EDGES.findIndex(([p, q]) => (p === a && q === b) || (p === b && q === a));
 const FACE_EDGES = FACES.map((f) => f.map((a, i) => edgeOf(a, f[(i + 1) % 4]!)));
+/** Which of the four cells round a line of the grid sees it as this edge: bit 0 and 1 are where the edge lies along the next two directions. */
+const ROUND = EDGES.map(([a], e) => ((a >> (((e >> 2) + 1) % 3)) & 1) + 2 * ((a >> (((e >> 2) + 2) % 3)) & 1));
+/** The pieces of surface in a cell, each the edges it crosses, by which corners lie inside (one bit each): worked out once for each of the 256. */
+const PIECES: number[][][] = Array.from({ length: 256 }, (_, m) => {
+  const s = [0, 1, 2, 3, 4, 5, 6, 7].map((q) => !!((m >> q) & 1)), group = EDGES.map(([a, b], e) => s[a] !== s[b] ? e : -1), root = (e: number): number => group[e] === e ? e : root(group[e]!);
+  FACES.forEach((face, q) => {
+    const crossed = FACE_EDGES[q]!.filter((e) => group[e]! >= 0); if (crossed.length === 2) group[root(crossed[0]!)] = root(crossed[1]!);
+    else if (crossed.length === 4) face.forEach((corner, w) => { if (s[corner]) group[root(FACE_EDGES[q]![w]!)] = root(FACE_EDGES[q]![(w + 3) % 4]!); });
+  });
+  const pieces = new Map<number, number[]>(); EDGES.forEach((_, e) => { if (group[e]! >= 0) { const r = root(e); pieces.set(r, [...pieces.get(r) ?? [], e]); } });
+  return [...pieces.values()];
+});
 
+/** Where a line of the grid goes through the surface, how the surface lies there, and the point in each of the four cells round the line. */
+interface Hit { p: Vec3; n: Vec3; round: [number, number, number, number] }
 export interface Sampling { /** from where to where; the surface must lie inside */ min: Vec3; max: Vec3; /** size of the cells it is found with: no wall and no gap thinner than twice this */ cell: number; /** how far a flat triangle may stand off the true surface */ fine: number; /** degrees between two faces from where an edge is drawn sharp */ crease?: number }
 
 /** The surface of `f` as one closed mesh. */
@@ -78,45 +93,38 @@ export function solidOf(k: Kit, f: Field, o: Sampling): Mesh {
   }
   const grad = (x: number, y: number, z: number): Vec3 => { const g: Vec3 = [f(x + eps, y, z) - f(x - eps, y, z), f(x, y + eps, z) - f(x, y - eps, z), f(x, y, z + eps) - f(x, y, z - eps)], l = far(...g) || 1; return [g[0] / l, g[1] / l, g[2] / l]; };
   // where the grid's lines go through the surface, and how it lies there
-  const hits = new Map<number, { p: Vec3; n: Vec3 }>(), step = [1, nx, nx * ny], hit = (c: number, axis: number, i: number, j: number, l: number) => {
+  const hits = new Map<number, Hit>(), step = [1, nx, nx * ny], hit = (c: number, axis: number, i: number, j: number, l: number) => {
     const key = c * 3 + axis, known = hits.get(key); if (known) return known;
     const p: Vec3 = [px(i), py(j), pz(l)], a = p[axis]!; let t0 = 0, t1 = 1, s0 = v[c]!, s1 = v[c + step[axis]!]!; const inside = s0 < 0;
-    for (let r = 0; r < 40 && t1 - t0 > 1e-7; r++) { const t = r % 3 === 2 ? (t0 + t1) / 2 : clamp(t0 + (t1 - t0) * s0 / (s0 - s1), t0 + (t1 - t0) * .02, t1 - (t1 - t0) * .02); p[axis] = a + t * cell; const s = f(...p); if (s < 0 === inside) { t0 = t; s0 = s; } else { t1 = t; s1 = s; } if (Math.abs(s) < 1e-8) break; }
-    const h = { p, n: grad(...p) }; hits.set(key, h); return h;
+    for (let r = 0; r < 40 && t1 - t0 > 1e-7; r++) { const t = r % 3 === 2 ? (t0 + t1) / 2 : clamp(t0 + (t1 - t0) * s0 / (s0 - s1), t0 + (t1 - t0) * .02, t1 - (t1 - t0) * .02); p[axis] = a + t * cell; const s = f(p[0], p[1], p[2]); if (s < 0 === inside) { t0 = t; s0 = s; } else { t1 = t; s1 = s; } if (Math.abs(s) < 1e-8) break; }
+    const h: Hit = { p, n: grad(p[0], p[1], p[2]), round: [-1, -1, -1, -1] }; hits.set(key, h); return h;
   };
   // one point for every piece of the surface in a cell (two that only touch at a corner stay two, so that no edge has four faces)
-  const pts: Vec3[] = [], of = new Map<number, number>(), tris: number[] = [];
-  for (let l = 0; l + 1 < nz; l++) for (let j = 0; j + 1 < ny; j++) for (let i = 0; i + 1 < nx; i++) {
-    const c = at(i, j, l), s = [0, 1, 2, 3, 4, 5, 6, 7].map((q) => v[c + (q & 1) + nx * ((q >> 1) & 1) + nx * ny * (q >> 2)]! < 0), count = s.filter(Boolean).length; if (!count || count === 8) continue;
-    const group = EDGES.map(([a, b], e) => s[a] !== s[b] ? e : -1), root = (e: number): number => group[e] === e ? e : root(group[e]!);
-    FACES.forEach((face, q) => {
-      const crossed = FACE_EDGES[q]!.filter((e) => group[e]! >= 0); if (crossed.length === 2) group[root(crossed[0]!)] = root(crossed[1]!);
-      else if (crossed.length === 4) face.forEach((corner, w) => { if (s[corner]) group[root(FACE_EDGES[q]![w]!)] = root(FACE_EDGES[q]![(w + 3) % 4]!); });
-    });
-    const pieces = new Map<number, number[]>(); EDGES.forEach((_, e) => { if (group[e]! >= 0) { const r = root(e); pieces.set(r, [...pieces.get(r) ?? [], e]); } });
-    for (const es of pieces.values()) {
-      const hs = es.map((e) => { const [a] = EDGES[e]!, ai = a & 1, aj = (a >> 1) & 1, al = a >> 2; return hit(c + ai + nx * aj + nx * ny * al, e >> 2, i + ai, j + aj, l + al); });
-      const m = [0, 1, 2].map((w) => hs.reduce((t, h) => t + h.p[w]!, 0) / hs.length) as Vec3, A = [[.02, 0, 0], [0, .02, 0], [0, 0, .02]], r = [0, 0, 0];
-      for (const h of hs) { const d = h.n[0] * (h.p[0] - m[0]) + h.n[1] * (h.p[1] - m[1]) + h.n[2] * (h.p[2] - m[2]); for (let a = 0; a < 3; a++) { r[a]! += h.n[a]! * d; for (let b = 0; b < 3; b++) A[a]![b]! += h.n[a]! * h.n[b]!; } }
-      const x = solve(A, r), p = m.map((w, a) => clamp(w + x[a]!, lo[a]! + cell * ([i, j, l][a]! + .02), lo[a]! + cell * ([i, j, l][a]! + .98))) as Vec3;
-      for (const e of es) of.set(c * 12 + e, pts.length); pts.push(p);
+  const pts: Vec3[] = [], tris: number[] = [], up = nx * ny, within = (w: number, a: number, i: number) => clamp(w, lo[a]! + cell * (i + .02), lo[a]! + cell * (i + .98));
+  for (let l = 0; l + 1 < nz; l++) for (let j = 0; j + 1 < ny; j++) for (let i = 0, inside = 0, c = at(0, j, l); i + 1 < nx; i++, c++) {
+    // the corners on the left are those that were on the right one cell before
+    if (!i) inside = (v[c]! < 0 ? 2 : 0) | (v[c + nx]! < 0 ? 8 : 0) | (v[c + up]! < 0 ? 32 : 0) | (v[c + nx + up]! < 0 ? 128 : 0);
+    inside = ((inside >> 1) & 85) | (v[c + 1]! < 0 ? 2 : 0) | (v[c + 1 + nx]! < 0 ? 8 : 0) | (v[c + 1 + up]! < 0 ? 32 : 0) | (v[c + 1 + nx + up]! < 0 ? 128 : 0);
+    if (inside === 0 || inside === 255) continue;
+    for (const es of PIECES[inside]!) {
+      let mx = 0, my = 0, mz = 0; const hs: Hit[] = []; for (const e of es) { const a = EDGES[e]![0], ai = a & 1, aj = (a >> 1) & 1, al = a >> 2, h = hit(c + ai + nx * aj + up * al, e >> 2, i + ai, j + aj, l + al); hs.push(h); h.round[ROUND[e]!] = pts.length; mx += h.p[0]; my += h.p[1]; mz += h.p[2]; }
+      mx /= hs.length; my /= hs.length; mz /= hs.length;
+      // the point nearest to all the faces that pass here: three equations in three unknowns, the same on both sides of the diagonal
+      let a = .02, b = 0, e = 0, g = .02, q = 0, w = .02, r = 0, s = 0, t = 0;
+      for (const { p, n } of hs) { const d = n[0] * (p[0] - mx) + n[1] * (p[1] - my) + n[2] * (p[2] - mz); r += n[0] * d; s += n[1] * d; t += n[2] * d; a += n[0] * n[0]; b += n[0] * n[1]; e += n[0] * n[2]; g += n[1] * n[1]; q += n[1] * n[2]; w += n[2] * n[2]; }
+      const det = a * (g * w - q * q) - b * (b * w - q * e) + e * (b * q - g * e);
+      const x = (r * (g * w - q * q) - b * (s * w - q * t) + e * (s * q - g * t)) / det, y = (a * (s * w - q * t) - r * (b * w - q * e) + e * (b * t - s * e)) / det, z = (a * (g * t - s * q) - b * (b * t - s * e) + r * (b * q - g * e)) / det;
+      pts.push([within(mx + x, 0, i), within(my + y, 1, j), within(mz + z, 2, l)]);
     }
   }
   // four cells round every crossed line of the grid
-  for (const key of hits.keys()) {
-    const c = Math.floor(key / 3), axis = key % 3, b = (axis + 1) % 3, d = (axis + 2) % 3, L = (p: number, q: number) => { const e = EDGES.findIndex(([a, z]) => z - a === 1 << axis && ((a >> b) & 1) === p && ((a >> d) & 1) === q); return of.get((c - p * step[b]! - q * step[d]!) * 12 + e)!; };
-    const q = [L(1, 1), L(0, 1), L(0, 0), L(1, 0)], w = v[c]! < 0 ? q : q.reverse(); if (q.some((x) => x === undefined)) throw new Error(`field: the surface reaches out of the box it was looked for in, near ${hits.get(key)!.p.map((x) => x.toFixed(3)).join(" ")}`);
+  for (const [key, { p, round: [o, u, x, y] }] of hits) {
+    const w = v[Math.floor(key / 3)]! < 0 ? [y, x, o, u] : [u, o, x, y]; if (w.some((x) => x < 0)) throw new Error(`field: the surface reaches out of the box it was looked for in, near ${p.map((x) => x.toFixed(3)).join(" ")}`);
     const [p0, p1, p2, p3] = w.map((x) => pts[x]!) as [Vec3, Vec3, Vec3, Vec3], D = (a: Vec3, z: Vec3) => far(a[0] - z[0], a[1] - z[1], a[2] - z[2]);
     if (D(p0, p2) <= D(p1, p3)) tris.push(w[0]!, w[1]!, w[2]!, w[0]!, w[2]!, w[3]!); else tris.push(w[1]!, w[2]!, w[3]!, w[1]!, w[3]!, w[0]!);
   }
   const { P, T } = fewer(pts, tris, fine);
   return shaded(k, P, T, grad, o.crease ?? 32);
-}
-
-/** Three equations in three unknowns. */
-function solve(A: number[][], r: number[]): Vec3 {
-  const [a, b, c] = A as [number[], number[], number[]], det = a[0]! * (b[1]! * c[2]! - b[2]! * c[1]!) - a[1]! * (b[0]! * c[2]! - b[2]! * c[0]!) + a[2]! * (b[0]! * c[1]! - b[1]! * c[0]!), by = (i: number) => { const M = [a, b, c].map((l, j) => l.map((v, q) => q === i ? r[j]! : v)) as [number[], number[], number[]]; return (M[0][0]! * (M[1][1]! * M[2][2]! - M[1][2]! * M[2][1]!) - M[0][1]! * (M[1][0]! * M[2][2]! - M[1][2]! * M[2][0]!) + M[0][2]! * (M[1][0]! * M[2][1]! - M[1][1]! * M[2][0]!)) / det; };
-  return [by(0), by(1), by(2)];
 }
 
 /** Draws edges together as long as the surface stays within `fine` of where it was (Garland and Heckbert's measure), cheapest first. */
@@ -147,10 +155,11 @@ function fewer(pts: Vec3[], tris: number[], fine: number): { P: Vec3[]; T: numbe
   const round = (i: number) => { const s: number[] = []; for (const t of faces[i]!) for (let w = 0; w < 3; w++) { const v = T[t + w]!; if (v !== i && !s.includes(v)) s.push(v); } return s; };
   /** Whether a face may have its corner `i` at `x y z`: it must not turn over, nor become a needle that it was not. */
   const fits = (t: number, i: number, x: number, y: number, z: number) => {
-    const o: number[] = [], p: number[] = []; for (let w = 0; w < 3; w++) { const v = T[t + w]!; o.push(P[v * 3]!, P[v * 3 + 1]!, P[v * 3 + 2]!); if (v === i) p.push(x, y, z); else p.push(P[v * 3]!, P[v * 3 + 1]!, P[v * 3 + 2]!); }
-    const long = (q: number[]) => { let m = 0; for (let a = 0; a < 9; a += 3) { const b = (a + 3) % 9; m = Math.max(m, (q[a]! - q[b]!) ** 2 + (q[a + 1]! - q[b + 1]!) ** 2 + (q[a + 2]! - q[b + 2]!) ** 2); } return m; };
-    normal(...o as [number, number, number, number, number, number, number, number, number]); const [a, b, c, was] = N as unknown as [number, number, number, number]; normal(...p as [number, number, number, number, number, number, number, number, number]);
-    const shape = N[3]! / long(p); return a * N[0]! + b * N[1]! + c * N[2]! > .5 && N[3]! > 1e-10 && (shape > .004 || shape > was / long(o));
+    // the face turned so that `i` is its first corner; `o` is where that stands now
+    const w = T[t] === i ? 0 : T[t + 1] === i ? 1 : 2, o = i * 3, q = T[t + (w + 1) % 3]! * 3, r = T[t + (w + 2) % 3]! * 3, qx = P[q]!, qy = P[q + 1]!, qz = P[q + 2]!, rx = P[r]!, ry = P[r + 1]!, rz = P[r + 2]!;
+    const long = (x: number, y: number, z: number) => Math.max((x - qx) ** 2 + (y - qy) ** 2 + (z - qz) ** 2, (qx - rx) ** 2 + (qy - ry) ** 2 + (qz - rz) ** 2, (rx - x) ** 2 + (ry - y) ** 2 + (rz - z) ** 2);
+    normal(P[o]!, P[o + 1]!, P[o + 2]!, qx, qy, qz, rx, ry, rz); const a = N[0]!, b = N[1]!, c = N[2]!, was = N[3]!; normal(x, y, z, qx, qy, qz, rx, ry, rz);
+    const shape = N[3]! / long(x, y, z); return a * N[0]! + b * N[1]! + c * N[2]! > .5 && N[3]! > 1e-10 && (shape > .004 || shape > was / long(P[o]!, P[o + 1]!, P[o + 2]!));
   };
   for (let t = 0; t < T.length; t += 3) for (let w = 0; w < 3; w++) { const a = T[t + w]!, b = T[t + (w + 1) % 3]!; if (a < b) offer(a, b); }
   while (heap.length) {

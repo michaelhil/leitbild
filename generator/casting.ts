@@ -6,12 +6,14 @@ import { Skin, TAU, type Loop, polar, mix } from "./skin.ts";
 
 /** Signed distance to a closed polygon, negative inside. */
 export function polygonDistance(poly: Vec2[]): (x: number, y: number) => number {
+  // each side once, in plain numbers (where it begins, how it runs, its length squared, where it ends): a cast body asks this millions of times
+  const n = poly.length, S = new Float64Array(n * 6); for (let i = 0, j = n - 1; i < n; j = i++) { const [ax, ay] = poly[j]!, [bx, by] = poly[i]!, ex = bx - ax, ey = by - ay; S.set([ax, ay, ex, ey, ex * ex + ey * ey, by], i * 6); }
   return (x, y) => {
     let d = Infinity, inside = false;
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      const [ax, ay] = poly[j], [bx, by] = poly[i], ex = bx - ax, ey = by - ay, l = ex * ex + ey * ey, t = l > 0 ? Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / l)) : 0;
-      d = Math.min(d, (x - ax - ex * t) ** 2 + (y - ay - ey * t) ** 2);
-      if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * ex) inside = !inside;
+    for (let i = 0; i < S.length; i += 6) {
+      const ay = S[i + 1]!, ex = S[i + 2]!, ey = S[i + 3]!, l = S[i + 4]!, by = S[i + 5]!, u = x - S[i]!, v = y - ay, s = u * ex + v * ey, t = l > 0 ? s <= 0 ? 0 : s >= l ? 1 : s / l : 0, p = u - ex * t, q = v - ey * t, e = p * p + q * q;
+      if (e < d) d = e;
+      if (ay > y !== by > y && x < S[i]! + (v / (by - ay)) * ex) inside = !inside;
     }
     return inside ? -Math.sqrt(d) : Math.sqrt(d);
   };
