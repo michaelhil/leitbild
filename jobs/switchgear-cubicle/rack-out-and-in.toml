@@ -1,0 +1,217 @@
+# Rack the breaker of the representative 6.6 kV cubicle out, earth the circuit, and rack it in again, with the door of the breaker shut all the
+# time. Written for understanding and planning. Checked against the cubicle's facts and its 3-D model (shared/job.ts, generator/jobs.ts).
+job = "Make the motor's circuit dead, and live again"
+about = "The breaker is switched off, wound 200 mm back behind its shut door, and the cable is earthed. Then people can work on the cable or the motor. Afterwards everything goes back the same way. The door of the breaker stays shut from the first step to the last: behind it, 6.6 kV is pulled apart half a metre from somebody's face."
+basis = "The order from the crank to the earthing switch, and back, is published by a maker for a similar, smaller cubicle: instruction manual, pages 30, 31 and 33, https://library.e.abb.com/public/63d6242b0145d8e9c1257b1300572e0f/UniSwitch%20manual.pdf. Turns, torque and direction are also in the instructions for a breaker of this cubicle, pages 40 and 41, https://library.e.abb.com/public/f3cdc60850084896ba5426626ff55f40/Ma_VM1_1VCD600182-V8773(EN)H.pdf. Ours: naming the cubicle, the lamps looked at twice, tags and padlocks at the control switch and the crank hole, clothing, the second person, the test at the cable ends, the count of tools, who says go, and all the hours; no published time was found. What is done on the motor is not in this job and not in its hours."
+note = "Fictional cubicle. Nobody who does this for a living has read this job yet. For understanding and planning, not for carrying out work. The model shows the control plug parked on the breaker; during this job it is plugged in."
+start = ["The plant can do without this motor", "Two people there who are trained on this switchgear, with a written order", "Breaker in the service position", "Breaker on its rail, hooked in"]
+set = { J_breaker = "0 mm", J_contacts = "10 mm", J_earthing = "0 deg", J_crank_slide = "0 deg", J_cable_door = "0 deg" }
+
+[[step]]
+id = "lamps-alight"
+do = "Name the cubicle, and see its three lamps alight"
+say = "Both people read the name on the door and on the order aloud, and point at it: the cubicles beside it look the same and stay live. Then look at the three lamps of the cable. They must be alight now, or their going out later says nothing."
+show = ["control_door"]
+wrong = "The right work at the wrong cubicle. It is the mistake that nothing here can stop."
+then = ["Lamps seen alight before switching off"]
+who = ["2 electricians"]
+hours = [0.05, 0.1]
+
+[[step]]
+id = "switch-off"
+do = "Have the breaker switched off"
+say = "The control room switches it off, blocks its control switch and hangs a tag there. In the three bottles the contacts part by 10 mm, and the current stops. The control supply stays on: without it a magnet locks the truck, and the crank will not turn."
+set = { J_contacts = "0 mm" }
+cut = true
+show = ["breaker/pole"]
+then = ["Breaker switched off from the control room, its control switch blocked and tagged, its control supply left on"]
+facts = ["rated-current", "short-circuit-current"]
+who = ["2 electricians", "1 control room operator"]
+hours = [0.1, 0.2]
+
+[[step]]
+id = "sign-open"
+do = "See for yourself that it is open"
+say = "Look through the window of the door: the sign on the breaker shows O, open. The three lamps are out, and the motor has stopped."
+show = ["breaker-door", "state_sign"]
+wrong = "The order to open was given, and the breaker did not. The sign moves with the contacts; a lamp in the control room is only told."
+then = ["Breaker open, seen on its sign"]
+who = ["2 electricians"]
+hours = [0.05, 0.1]
+
+[[step]]
+id = "crank-on"
+do = "Open the crank hole and put the crank on"
+say = "Turn the slide away from the hole low in the door. Push the crank through it onto the square end of the screw, all the way. Only the crank that belongs to this switchgear."
+set = { J_crank_slide = "100 deg" }
+show = ["crank_slide"]
+facts = ["crank-height"]
+who = ["2 electricians"]
+hours = [0.05, 0.1]
+
+[[step]]
+id = "rack-out"
+do = "Wind the breaker back, behind the shut door"
+say = "Stand beside the hole, not before it, the arm stretched, one knee down: the crank is at knee to hip height. Turn anticlockwise, steadily, about 20 turns, until it stops. The fingers leave their contacts, then the two shutters slide over the sleeves."
+hold = { ask = "Is the door shut, with all its locks? Is the cable door shut? Does the sign on the breaker say open, and spring wound? Is the control plug in, and the earthing switch open? Are both dressed against an arc, and does the second one stand well back?", by = "the second person, before the first one touches the crank", then = ["Control plug in, spring wound", "Door shut", "Control plug in", "Earthing switch open", "Cable door shut"] }
+needs = ["before-racking"]
+critical = "Contacts at 6.6 kV are pulled apart close to a person. If the breaker were still closed, they would draw an arc; a lock stops the crank after half a turn, and the shut door is what is left if the lock fails."
+wrong = "It turns hard: more than 25 newton metres means that something is locked. Do not force it, find out what is missing. And never leave it half way: between its two places it is neither in nor out."
+set = { J_breaker = "200 mm" }
+cut = true
+show = ["breaker", "shutters"]
+then = ["Breaker in the test position, or out"]
+ends = ["Breaker in the service position"]
+facts = ["crank-turns", "crank-torque-limit", "crank-force", "arc-current"]
+who = ["2 electricians"]
+hours = [0.05, 0.1]
+
+[[step]]
+id = "lock-crank"
+do = "Read the sign, take the crank off, lock the hole"
+say = "The sign on the door says test position. Take the crank off and turn the slide over the hole; padlock and tag on it. The breaker is now cut off from the bus bars by air and by two shutters."
+set = { J_crank_slide = "0 deg" }
+show = ["position_pointer", "crank_slide"]
+then = ["Breaker in the test position, its crank hole locked and tagged"]
+who = ["2 electricians"]
+hours = [0.05, 0.1]
+
+[[step]]
+id = "earth"
+do = "Earth the cable"
+say = "Press the slide down, put the lever on the shaft and turn it half a turn clockwise, to its stop. A spring does the last part by itself: the three blades snap onto the cable bars. The slide stays down, and with it the breaker cannot come in."
+hold = { ask = "Are both doors shut? Were the lamps alight before, and are all three out now? Does the motor stand still? If anybody is in doubt: what does a tester say at the sockets of the lamps?", by = "the second person", then = ["Both doors shut", "Motor stands still, all three lamps out", "In doubt: a tester at the sockets of the lamps", "Three lamps out"] }
+needs = ["before-earthing"]
+critical = "On a live cable this makes a short circuit. The switch is made to be closed on one and the doors to hold the arc, but nobody plans to find out."
+wrong = "The motor still turns and feeds the cable, or another supply does. Stopped, and lamps out: both, not one of them."
+set = { J_earthing = "85 deg" }
+cut = true
+show = ["earthing_blades"]
+ends = ["Earthing switch open"]
+facts = ["earthing-switch-making", "arc-current"]
+who = ["2 electricians"]
+hours = [0.05, 0.1]
+
+[[step]]
+id = "lock-earth"
+do = "Read its sign, take the lever off, lock it"
+say = "Padlock and tag on the earthing switch. Each person who will work on the cable or the motor hangs on a lock of their own."
+show = ["earthing_slide"]
+then = ["Earthing switch closed, locked and tagged"]
+who = ["2 electricians"]
+hours = [0.05, 0.1]
+
+[[step]]
+id = "open-cable-door"
+do = "Open the door of the cable room"
+say = "The lower door only. The door of the breaker stays shut: behind the upper shutter the bus bars are live."
+needs = ["before-opening"]
+set = { J_cable_door = "155 deg" }
+show = ["cable-door", "cables"]
+then = ["Cable door open"]
+ends = ["Cable door shut", "Both doors shut"]
+who = ["2 electricians"]
+hours = [0.05, 0.1]
+
+[[step]]
+id = "test-dead"
+do = "Test all three cable ends"
+say = "Try the tester on something live, test the three ends one after the other, and try it on something live again. Kneel beside the opening, not in it."
+cut = true
+show = ["cables"]
+wrong = "A tester that does not work finds every cable dead."
+then = ["Tester tried on something live", "Cable ends found dead, all three"]
+facts = ["cable-height"]
+who = ["2 electricians"]
+hours = [0.1, 0.2]
+
+[[step]]
+id = "hand-over"
+do = "Hand the dead circuit over to those who work on it"
+say = "From now on a hand may go to the cable ends and to the motor. What is done there is their job, not this one. The locks stay until each has taken off their own."
+needs = ["before-touching"]
+cut = true
+show = ["cables", "earthing_blades"]
+who = ["2 electricians"]
+hours = [0.1, 0.2]
+
+[[step]]
+id = "close-cable-door"
+do = "Work over: count, and shut the cable room"
+say = "Shut the lower door and all its locks. From now on nobody touches the cable or the motor: it counts as live."
+hold = { ask = "Are all people away from the cable and the motor? Is every tool and every loose earth back, counted against the list?", by = "the one who leads the work on the motor", then = ["Tools and earths counted, none missing"] }
+critical = "What is forgotten in there makes a short circuit when the breaker is closed."
+set = { J_cable_door = "0 deg" }
+show = ["cable-door"]
+then = ["Cable door shut"]
+ends = ["Cable door open", "Tester tried on something live", "Cable ends found dead, all three"]
+who = ["2 electricians", "1 leader of the work"]
+hours = [0.1, 0.3]
+
+[[step]]
+id = "unearth"
+do = "Open the earthing switch"
+say = "Each takes off their own lock. Then the lever on the shaft, anticlockwise to the stop; lever off, and the slide springs up over the hole."
+set = { J_earthing = "0 deg" }
+cut = true
+show = ["earthing_blades"]
+then = ["Earthing switch open"]
+ends = ["Earthing switch closed, locked and tagged"]
+who = ["2 electricians"]
+hours = [0.1, 0.2]
+
+[[step]]
+id = "crank-on-again"
+do = "Take the lock off the crank hole, crank on"
+say = "Turn the slide away and push the crank onto the screw."
+set = { J_crank_slide = "100 deg" }
+show = ["crank_slide"]
+ends = ["Breaker in the test position, its crank hole locked and tagged"]
+who = ["2 electricians"]
+hours = [0.05, 0.1]
+
+[[step]]
+id = "rack-in"
+do = "Wind the breaker in, behind the shut door"
+say = "The same place and the same posture as before. Clockwise, about 20 turns, until it stops. The shutters open first, then the fingers close round their contacts."
+hold = { ask = "Read it all again: does the breaker say open, and spring wound? Are both doors shut, with all their locks? Is the earthing switch open? Are both dressed against an arc, and does the second one stand well back?", by = "the second person", then = ["Breaker open, seen on its sign"] }
+needs = ["before-racking"]
+critical = "With the breaker closed, the motor would start on the contacts as they touch, with an arc. With the cable earthed it would be a short circuit. Locks stop both: after half a turn the one, after two turns the other."
+wrong = "It stops early. Do not force it: the control plug, the earthing switch or the control supply is not as it should be."
+set = { J_breaker = "0 mm" }
+cut = true
+show = ["breaker", "shutters"]
+then = ["Breaker in the service position"]
+ends = ["Breaker in the test position, or out"]
+facts = ["crank-turns", "crank-torque-limit"]
+who = ["2 electricians"]
+hours = [0.05, 0.1]
+
+[[step]]
+id = "crank-off"
+do = "Read the sign, take the crank off"
+say = "The sign on the door says service position. Crank off, and the slide over the hole."
+set = { J_crank_slide = "0 deg" }
+show = ["position_pointer", "crank_slide"]
+who = ["2 electricians"]
+hours = [0.05, 0.1]
+
+[[step]]
+id = "hand-back"
+do = "Hand it back to the control room"
+say = "The tag comes off the control switch. Both people go away from the doors before anything is switched."
+show = ["control_door"]
+ends = ["Breaker switched off from the control room, its control switch blocked and tagged, its control supply left on"]
+who = ["2 electricians", "1 control room operator"]
+hours = [0.05, 0.1]
+
+[[step]]
+id = "switch-on"
+do = "The control room switches it on"
+say = "The contacts meet in the three bottles, the motor starts, the three lamps are alight again, and the sign says closed."
+set = { J_contacts = "10 mm" }
+cut = true
+show = ["breaker/pole"]
+ends = ["Breaker open, seen on its sign"]
+who = ["1 control room operator"]
+hours = [0.05, 0.1]

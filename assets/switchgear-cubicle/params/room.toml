@@ -56,7 +56,7 @@ hinges_control = { value = [1610, 2109], unit = "mm", range = 10, class = "docum
 lock = { value = [360, 13, 9, 1713], unit = "mm", range = 10, class = "document", tier = "cosmetic", evidence = "The front drawing: round locks down the right edge: across, radius; how far they stand out is own; height of the one on the control cabinet." }
 handle = { value = [360, 150, 26, 30], unit = "mm", range = 20, class = "document", tier = "cosmetic", evidence = "The picture on Guide p. 1/2 shows a black lever handle on both lower doors: across, long, wide, how far it stands out; sizes by eye." }
 handle_at = { value = [1088, 306], unit = "mm", range = 30, class = "document", tier = "cosmetic", evidence = "The same picture: middle height on the breaker door and on the cable door." }
-opening = { value = 130, unit = "deg", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far the doors open." }
+opening = { value = 160, unit = "deg", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far the doors open on hinges that stand outside; the handle of the next cubicle's door then is in the way." }
 window = { value = [300, 155, 939, 18, 14], unit = "mm", range = 10, class = "document", tier = "layout", evidence = "The front drawing: 300 wide, 861 to 1,016 high; corner radius, and the rubber round it by eye." }
 glass = { value = 8, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
 button = { value = [804, 13, 8, 16, 4], unit = "mm", range = 5, class = "document", tier = "layout", evidence = "The front drawing: a push button under the window: height; radius of its ring and of the button, how far behind the front its rod goes and how far it stands out are own." }
@@ -118,7 +118,3 @@ truck = { value = [[-0.32, 0, 0], [0, 0, -0.38]], unit = "m", range = 0.3, class
 front_bar = { value = [[0.1, 0, 0], [0, 0, -0.38]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. What is left, with the screw." }
 shutter_upper = { value = [[0, 0, 0.36], [0.12, 0, 0], [0, 0, -0.36], [0.8, 0, 0], [0, 0.95, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of its guides, forward, down, and out through the door." }
 shutter_lower = { value = [[0, 0, 0.67], [0.12, 0, 0], [0, 0, -0.67], [0.8, 0, 0], [0, 0.95, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same, through the guides of the upper one." }
-
-[person]
-crank = { value = [0.5, -0.12, 0], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the front of the body is when somebody turns the crank: an arm before the door, a little to the left of the hole." }
-lever = { value = [0.5, 0.24, 0], unit = "m", range = 0.2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same before the hole for the earthing lever." }

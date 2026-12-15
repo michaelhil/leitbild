@@ -161,7 +161,10 @@ test("a part that states its mass is drawn with about as much metal, or as much 
     const said = (name: string) => p.facts.find((f) => f.name === name), mass = said("mass"), within = inside(c.parts, p), [density, count] = [said("density")?.value ?? 7850, said("count")?.value ?? 1] as [number, number];
     if (typeof mass?.value !== "number" || mass.range === undefined || !p.node || within.some((q) => q.facts.some((f) => f.name === "mass"))) continue;
     let of = models.get(c.release!); if (!of) models.set(c.release!, of = volumes(new Uint8Array(library.files.get(library.catalog.releases.find((r) => r.id === c.release)!.modelUrl)!)));
-    const drawn = [p, ...within].reduce((sum, q) => sum + (of.get(q.node!) ?? 0), 0), kg = drawn * density / count * (mass.unit === "t" ? .001 : 1); checked++;
+    // what hangs under a part in the model and is no part itself belongs to it: a contact in its sleeve, drawn apart so that a cut tells them from one another
+    const { components } = JSON.parse(library.files.get(library.catalog.releases.find((r) => r.id === c.release)!.manifestUrl)!.toString()) as Manifest, parts = new Set(c.parts.map((q) => q.node));
+    const nodes = (id: string): string[] => [id, ...components.filter((x) => x.parent === id && !parts.has(x.id)).flatMap((x) => nodes(x.id))];
+    const drawn = [p, ...within].flatMap((q) => q.node ? nodes(q.node) : []).reduce((sum, id) => sum + (of.get(id) ?? 0), 0), kg = drawn * density / count * (mass.unit === "t" ? .001 : 1); checked++;
     if (Math.abs(kg - mass.value) > mass.range) off.push(`${c.id}/${p.id}: drawn ${kg.toFixed(0)}, stated ${mass.value} ± ${mass.range}`);
   }
   expect(checked).toBeGreaterThan(10); expect(off).toEqual([]);

@@ -41,7 +41,7 @@ sign_yellow   = { color = "#f0c419", metallic = 0.0, roughness = 0.50 }
 sign_white    = { color = "#eef0ee", metallic = 0.0, roughness = 0.50 }
 button_red    = { color = "#c5221f", metallic = 0.0, roughness = 0.40 }
 button_green  = { color = "#1f8a4c", metallic = 0.0, roughness = 0.40 }
-display_green = { color = "#9fd65c", metallic = 0.0, roughness = 0.35, emissive = "#4f7a24" }
+display_green = { color = "#93ad6c", metallic = 0.0, roughness = 0.35, emissive = "#33461c" }
 window_glass  = { color = "#a9c9bf", metallic = 0.0, roughness = 0.12, opacity = 0.28 }
 
 [nodes.C_switchgear_cubicle]
@@ -466,19 +466,19 @@ node = "C_breaker_door"
 label = "Hole for the crank"
 things = "hole"
 points = [["0", "0", "door.crank_hole[0]"]]
-stand = ["person.crank[0]", "person.crank[1]", "0"]
+stand = ["0.5", "-0.12", "0"]        # an arm before the door, beside the hole: our own judgement
 on = "floor"
 [work.position_sign]
 node = "C_position_pointer"
 label = "Sign that shows where the breaker stands"
 things = "sign"
 points = [["0", "(door.sign[0] + door.sign[1]) / 2", "(door.sign[2] + door.sign[3]) / 2"]]
-stand = ["person.crank[0]", "person.crank[1]", "0"]
+stand = ["0.5", "-0.12", "0"]        # an arm before the door, beside the hole: our own judgement
 on = "floor"
 [work.earthing_lever]
 node = "C_earthing_shaft"
 label = "Shaft for the earthing lever"
 things = "shaft end"
 points = [["-earthing.drive[3]", "earthing.drive[1]", "earthing.drive[2]"]]
-stand = ["person.lever[0]", "person.lever[1]", "0"]
+stand = ["0.5", "0.24", "0"]         # the same before the lever
 on = "floor"

@@ -99,6 +99,11 @@ A job names parts of the component and the component's own sentences; it holds n
 go and what is so from then on (`hold`), why it is critical (`critical`), what can go wrong (`wrong`), what it makes so or ends (`then`,
 `ends`), who and how long (`who`, `hours`), and whether the model is cut open to show it (`cut`). A hold always comes before its step.
 
+Where nothing comes off but something is turned, pushed or opened, a step sets joints of the model: `set = { J_breaker = "200 mm" }`, or
+`"85 deg"`; the picture moves them one after the other. The job itself says with the same word where each of them stands before the first
+step. What must be so before such a step is a list among the component's facts (`before-racking`), and the step names it:
+`needs = ["before-racking"]`. The page shows that list under the step.
+
 The check refuses a job in which
 
 - a part comes off while what must be off first is still on, or goes back in an order that leaves another part out;
@@ -107,7 +112,9 @@ The check refuses a job in which
 - a step is critical and nobody is asked before it;
 - a part heavier than 25 kg (ISO 11228-1, one person) moves without lifting gear, with gear that carries less than it can weigh, or with
   fewer than two people there;
-- an opening is left uncovered, a cover is left on, a part is left off;
+- an opening is left uncovered, a cover is left on, a part is left off, a joint does not end where it stood before the work;
+- a step needs a list of sentences, and one of them is not so, has ended since, or came true out of the order of the list;
+- a joint is set that the model does not have, that only follows another, or past its end (this one stops the build of the library);
 - a hold gives a sentence nobody asks for, so that nobody would miss it.
 
 `bun tools/jobs.ts` runs it, with the parts moving through the 3-D model in the job's own order, out and back; `bun run check` does too. It
