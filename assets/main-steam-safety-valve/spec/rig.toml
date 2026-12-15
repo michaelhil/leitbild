@@ -7,9 +7,10 @@
 # Nodes that are no part of the library are pieces of one that is: the cap is its shell, its levers, their pin and the release nut; the spring is
 # six pieces, so that it can be pressed by the lift; the spring washers are the lower plate, the upper plate and the thrust bearing.
 #
-# Frame: metres, radians, right-handed, Z up. The origin is in the middle of the inlet face; X points along the outlet, the rods stand at +Y and -Y,
-# the lifting lever hangs on the -X side. Parts are drawn in this frame where they stand when the valve is shut; a part that turns has its frame
-# on its pin.
+# Frame: metres, radians, right-handed, Z up. The origin is in the middle of the inlet face. Every part under the root is turned a quarter
+# round (stack.turn), so that the outlet points along +Y, the rods stand at -X and +X and the lifting lever hangs on the -Y side: a cut across Y
+# then runs through both rods and the yoke. Inside its turned frame a part is drawn as if the outlet pointed along X. Ways and work are in the
+# model's frame. Parts are drawn where they stand when the valve is shut; a part that turns has its frame on its pin.
 #
 # One joint leads: the long lever. The short lever, and what the release nut lifts (spindle, disc, holder, lower plate, the spring as far as it
 # is pressed), follow it. The lever lifts the disc a little once the play at the nut is taken up; in its last degrees the steam takes over and the
@@ -17,7 +18,7 @@
 
 asset = "main-steam-safety-valve"
 title = "Main steam safety valve"
-frame = "Metres, right-handed, Z up. The origin is in the middle of the inlet face; X points along the outlet, the yoke rods stand at +Y and -Y, the lifting lever hangs on the -X side."
+frame = "Metres, right-handed, Z up. The origin is in the middle of the inlet face; Y points along the outlet, the yoke rods stand at -X and +X, the lifting lever hangs on the -Y side."
 groups = ["lower", "upper"]
 stage = { min = [-0.8, -0.8, -0.75], max = [0.8, 0.8, 1.9] }
 
@@ -51,10 +52,12 @@ pos = ["0", "0", "-stack.platform"]
 
 [nodes.C_steam_line]
 parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
 group = "lower"
 label = "Branch of the steam line it stands on, with the inlet studs (not part of the valve)"
 [nodes.C_body]
 parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
 group = "lower"
 label = "Body"
 [nodes.D_inlet]
@@ -77,14 +80,17 @@ group = "lower"
 label = "Nozzle with the seat"
 [nodes.C_lower_ring]
 parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
 group = "lower"
 label = "Lower ring"
 [nodes.C_guide]
 parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
 group = "lower"
 label = "Guide with the upper ring"
 [nodes.C_spindle]
 parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
 group = "lower"
 label = "Spindle"
 joints = ["J_lift"]
@@ -98,6 +104,7 @@ group = "lower"
 label = "Disc"
 [nodes.C_cover_plate]
 parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
 group = "lower"
 label = "Cover plate"
 [nodes.D_cover_vent]
@@ -109,6 +116,7 @@ rpy = ["0", "-pi / 2", "0"]
 # ---- the spring and what holds it
 [nodes.C_spring_washer]
 parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
 group = "upper"
 label = "Spring washers"
 assembly = true
@@ -127,6 +135,7 @@ group = "upper"
 label = "Thrust bearing with its adapter"
 [nodes.C_spring]
 parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
 group = "upper"
 label = "Spring"
 assembly = true
@@ -161,24 +170,29 @@ group = "upper"
 label = "Spring, highest turns"
 [nodes.C_yoke_rod]
 parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
 group = "upper"
 label = "Yoke rods"
 [nodes.C_rod_nuts]
 parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
 group = "upper"
 label = "Nuts under the body's ears"
 [nodes.C_yoke]
 parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
 group = "upper"
 label = "Yoke with its screw"
 [nodes.C_yoke_nut]
 parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
 group = "upper"
 label = "Nuts of the yoke"
 
 # ---- the cap and the lifting gear
 [nodes.C_cap]
 parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
 group = "upper"
 label = "Cap with the lifting levers"
 assembly = true
@@ -415,13 +429,13 @@ C_body = { moves = "ways.body" }
 node = "C_long_lever"
 label = "Eye of the lifting lever"
 things = "eye"
-points = [["-lever.pin[0] - sqrt(lever.length * lever.length - (stack.top - lever.pin[1] - lever.eye_z) * (stack.top - lever.pin[1] - lever.eye_z)) - lever.eye[0] / 2", "0", "lever.eye_z"]]
-stand = ["-lever.pin[0] - sqrt(lever.length * lever.length - (stack.top - lever.pin[1] - lever.eye_z) * (stack.top - lever.pin[1] - lever.eye_z)) - lever.eye[0] / 2 - 0.25", "0", "-stack.platform"]
+points = [["0", "-lever.pin[0] - sqrt(lever.length * lever.length - (stack.top - lever.pin[1] - lever.eye_z) * (stack.top - lever.pin[1] - lever.eye_z)) - lever.eye[0] / 2", "lever.eye_z"]]
+stand = ["0", "-lever.pin[0] - sqrt(lever.length * lever.length - (stack.top - lever.pin[1] - lever.eye_z) * (stack.top - lever.pin[1] - lever.eye_z)) - lever.eye[0] / 2 - 0.25", "-stack.platform"]
 on = "platform"
 [work.yoke_nuts]
 node = "C_yoke_nut"
 label = "Nuts on the yoke"
 things = "nuts"
-points = [["-rods.nut[0] / 2", "rods.place", "yoke.yoke[2] + rods.nut[1] / 2"], ["-rods.nut[0] / 2", "-rods.place", "yoke.yoke[2] + rods.nut[1] / 2"]]
-stand = ["-0.35", "0", "0.8 - stack.platform"]
+points = [["-rods.place", "-rods.nut[0] / 2", "yoke.yoke[2] + rods.nut[1] / 2"], ["rods.place", "-rods.nut[0] / 2", "yoke.yoke[2] + rods.nut[1] / 2"]]
+stand = ["0", "-0.35", "0.8 - stack.platform"]
 on = "step"

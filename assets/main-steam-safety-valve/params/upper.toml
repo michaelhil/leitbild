@@ -73,15 +73,15 @@ nut = { value = [70, 1628, 18], unit = "mm", range = 3, class = "assumed", basis
 seal = { value = [14, 4], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the seals of lead on wire at the cap and the ring pins, round and thick." }
 
 [ways]
-lever_pin = { value = [[0, 0.4, 0], [0, 0, -0.35]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of its lugs, then aside." }
-short_lever = { value = [[-0.45, 0, 0], [0.15, 0.5, 0], [0, 0, -0.3]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out through the slot of the cap past the head of the long lever, then up." }
-cap_shell = { value = [[0, 0, 0.2], [0, -0.55, 0], [0, 0, -0.55]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up with the long lever on it, then aside." }
-release_nut = { value = [[0, 0, 0.1], [0.25, 0.433, 0], [0, 0, -0.35]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the top of the spindle." }
-yoke_nut = { value = [[0, 0, 0.06], [0.3, 0, 0]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the rods." }
-yoke = { value = [[0, 0, 0.36], [-0.55, 0, 0], [0, 0, -0.45]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up over the spindle and the rods, then aside." }
-thrust_bearing = { value = [[0, 0, 0.42], [0, 0.65, 0], [0, 0, -0.5]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off over the spindle." }
-upper_spring_washer = { value = [[0, 0, 0.46], [0.4, -0.4, 0], [0, 0, -0.6]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the spindle, its arm along the rod." }
-spring = { value = [[0, 0, 0.9], [-0.42, -0.42, 0], [0, 0, -0.8]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the spindle, then aside." }
-lower_spring_washer = { value = [[0, 0, 0.95], [0.56, 0.32, 0], [0, 0, -0.7]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the spindle." }
-rod_nuts = { value = [[0, 0, -0.15], [0.25, 0, 0]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down off the rods." }
-yoke_rod = { value = [[0, 0, 1.4], [-0.1, 0, 0], [0, 0, -2.0]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the ears." }
+lever_pin = { value = [[-0.4, 0, 0], [0, 0, -0.35]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of its lugs, then aside." }
+short_lever = { value = [[0, -0.45, 0], [-0.5, 0.15, 0], [0, 0, -0.3]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out through the slot of the cap past the head of the long lever, then up." }
+cap_shell = { value = [[0, 0, 0.2], [0.55, 0, 0], [0, 0, -0.55]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up with the long lever on it, then aside." }
+release_nut = { value = [[0, 0, 0.1], [-0.433, 0.25, 0], [0, 0, -0.35]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the top of the spindle." }
+yoke_nut = { value = [[0, 0, 0.06], [0, 0.3, 0]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the rods." }
+yoke = { value = [[0, 0, 0.36], [0, -0.55, 0], [0, 0, -0.45]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up over the spindle and the rods, then aside." }
+thrust_bearing = { value = [[0, 0, 0.42], [-0.65, 0, 0], [0, 0, -0.5]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off over the spindle." }
+upper_spring_washer = { value = [[0, 0, 0.46], [0.4, 0.4, 0], [0, 0, -0.6]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the spindle, its arm along the rod." }
+spring = { value = [[0, 0, 0.9], [0.42, -0.42, 0], [0, 0, -0.8]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the spindle, then aside." }
+lower_spring_washer = { value = [[0, 0, 0.95], [-0.32, 0.56, 0], [0, 0, -0.7]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the spindle." }
+rod_nuts = { value = [[0, 0, -0.15], [0, 0.25, 0]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down off the rods." }
+yoke_rod = { value = [[0, 0, 1.4], [0, -0.1, 0], [0, 0, -2]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the ears." }

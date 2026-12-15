@@ -6,6 +6,7 @@
 top = { value = 1737, unit = "mm", fact = "height", class = "document", tier = "critical", evidence = "[2] p. 20: 68 3/8 inch at most, inlet face to the top of the cap. The boiler valve with the same seat and lift." }
 outlet = { value = [419, 267], unit = "mm", fact = ["outlet-height", "outlet-reach"], class = "document", tier = "critical", evidence = "[2] p. 20: middle of the outlet 16 1/2 inch above the inlet face, its face 10 1/2 inch from the middle. The seat stands at the same height ([3] p. 28)." }
 platform = { value = 700, unit = "mm", range = 300, fact = "platform-to-inlet", class = "assumed", basis = "convention", tier = "critical", evidence = "Decided for this valve (the shared component): the eye of the lever 1.47 m and the cap 2.44 m above the platform." }
+turn = { value = 90, unit = "deg", class = "invented", tier = "cosmetic", evidence = "Own: the valve is drawn turned a quarter round, its outlet towards +y and its rods at -x and +x, so that a cut across y runs through both rods and the yoke; the parts are drawn as if the outlet pointed along x." }
 
 [body]
 inlet_flange = { value = [394, 83], unit = "mm", range = 10, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Outside and thickness of a 6 inch flange of class 1500, from memory of the flange standard, not read." }
@@ -93,10 +94,10 @@ proud = { value = 0.7, unit = "mm", class = "invented", tier = "cosmetic", evide
 # How each part comes out: straight moves [x, y, z] one after the other, metres. The first moves are its way out, which tools/ways.ts checks
 # against everything else; the last ones only lay it down where it can be seen.
 [ways]
-cover_plate = { value = [[0, 0, 1.06], [0.62, 0, 0], [0, 0, -2.27]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up over the spindle, then aside." }
-spindle = { value = [[0, 0, 0.34], [0.4, 0, 0], [0, 0, -0.88]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up out of the guide with disc and holder, then aside." }
+cover_plate = { value = [[0, 0, 1.06], [0, 0.62, 0], [0, 0, -2.27]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up over the spindle, then aside." }
+spindle = { value = [[0, 0, 0.34], [0, 0.4, 0], [0, 0, -0.88]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up out of the guide with disc and holder, then aside." }
 disc = { value = [[0, 0, -0.3]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the ball end of the spindle laid aside." }
 disc_holder = { value = [[0, 0, -0.16]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the spindle the same way." }
-guide = { value = [[0, 0, 0.3], [-0.6, 0, 0], [0, 0, -1.15]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up off the lip, then aside." }
-lower_ring = { value = [[0, 0, 0.34], [-0.33, 0, 0], [0, 0, -0.94]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Turned up off the nozzle, then aside." }
+guide = { value = [[0, 0, 0.3], [0, -0.6, 0], [0, 0, -1.15]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up off the lip, then aside." }
+lower_ring = { value = [[0, 0, 0.34], [0, -0.33, 0], [0, 0, -0.94]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Turned up off the nozzle, then aside." }
 body = { value = [[0, 0, 0.35]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off the inlet studs with the nozzle in it, then aside; the usual way to the shop ([1] p. 22)." }
