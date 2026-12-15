@@ -22,7 +22,8 @@ forged_steel   = { color = "#8d9398", metallic = 0.65, roughness = 0.45 }   # ma
 seal_steel     = { color = "#b9c2c9", metallic = 0.75, roughness = 0.35 }   # seal housings
 seal_face      = { color = "#33363a", metallic = 0.0, roughness = 0.35 }    # carbon and ceramic faces, pump bearing
 paint_stand    = { color = "#6f8794", metallic = 0.0, roughness = 0.50 }    # motor stand, supports: painted steel
-paint_motor    = { color = "#7a8b92", metallic = 0.0, roughness = 0.48 }    # motor frame, oil pots: painted steel
+paint_motor    = { color = "#7a8b92", metallic = 0.0, roughness = 0.48 }    # motor frame, lower oil pot: painted steel
+paint_pot      = { color = "#767571", metallic = 0.35, roughness = 0.50 }   # upper oil pot: bare metal, so that the openings of the frame round it read as openings
 paint_cooler   = { color = "#a6abaa", metallic = 0.0, roughness = 0.55 }    # air coolers and oil cooler: light grey
 paint_box      = { color = "#667178", metallic = 0.0, roughness = 0.50 }    # terminal box, junction box, water boxes: dark grey
 paint_cover    = { color = "#5f7986", metallic = 0.0, roughness = 0.42 }    # what is unbolted to look inside: flywheel cover, inspection covers, lids
@@ -226,7 +227,7 @@ rpy = ["0", "pi / 2", "0"]
 [nodes.D_power]
 parent = "C_terminal_box"
 label = "Power cables"
-pos = ["(motor.duct[3] + motor.terminal_face - motor.terminal_box[4]) / 2", "0", "motor.terminal_box[1] - motor.terminal_box[3] - motor.glands[1] - motor.glands[3]"]
+pos = ["(motor.duct[3] + motor.terminal_face - motor.terminal_box[4]) / 2", "0", "motor.terminal_box[1] - motor.gland_plate[2]"]
 rpy = ["pi", "0", "0"]
 [nodes.D_seal_injection]
 parent = "C_seal_water_pipes"

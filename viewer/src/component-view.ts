@@ -42,8 +42,16 @@ export const sideAt = (azimuth: number, elevation: number): Side => { const a = 
 /** Where a standing person is: somebody of so much height, wherever the arms are. */
 const standing = (x: number, y: number, z: number, height: number) => new THREE.Box3(new THREE.Vector3(x - .32, y, z - .32), new THREE.Vector3(x + .32, y + height + .06, z + .32));
 const ACCENT = new THREE.Color(0x1d8f77), MARKS = { 1: new THREE.Color(0xe2a21c), 2: new THREE.Color(0xcf3b22) } as const, LID = 0xe0912f, CHOSEN = 0x80;
-/** What was cut, in one family of warm tones: the parts take them in turn, so that neighbours can be told apart. */
-const CUT_FACES = [0xdcc3a0, 0xc9a27c, 0xe6d6bd, 0xb98f6a, 0xd2b08c].map((c) => new THREE.Color(c));
+/** What a cut through a material shows, as a cutaway drawing shows it: flat and unlit, its material's own colour mixed with one warm section
+ *  tone (SECTION, the same share for all), so that what is cut is plain at a glance and which material it is too: copper stays copper,
+ *  steel a warm light grey. Paint stays paint, since a model does not say what is under it. None for a clear material: one looks through
+ *  it. The dark line drawn round each face keeps neighbours of one material apart. */
+const SECTION = new THREE.Color(0xdcc3a0).convertLinearToSRGB(), SHARE = .5;
+export function cutColour(m: THREE.Material): THREE.Color | undefined {
+  if (m.transparent || !(m as THREE.MeshBasicMaterial).color) return undefined;
+  const own = m as THREE.MeshStandardMaterial;
+  return ((own.userData.plain ?? own.color) as THREE.Color).clone().multiplyScalar(own.map ? Number(own.userData.texture_gain ?? 1) : 1).convertLinearToSRGB().lerp(SECTION, SHARE).convertSRGBToLinear();
+}
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** What is faded: only its outline shows, so that many layers over each other stay clear; never over the chosen part, which marks
@@ -452,12 +460,13 @@ export class ComponentView {
   private uncap() { for (const o of [...this.caps.children] as (THREE.Mesh | THREE.LineSegments)[]) { this.caps.remove(o); o.geometry.dispose(); if (!this.count.includes(o.material as THREE.MeshBasicMaterial)) (o.material as THREE.Material).dispose(); } }
   /** The cut faces: the line where the plane meets a closed solid's surface is worked out; triangles from one point of the plane to
    *  each piece of it, counted up or down in the stencil by the way they turn, leave a count exactly inside the solid. There a flat
-   *  face is drawn and the count cleared for the next solid; the line itself is drawn over it, so that neighbours can be told apart. */
+   *  face is drawn and the count cleared for the next solid; the line itself is drawn over it, dark, so that neighbours of one material can be told apart. */
   private cap() {
     this.uncap(); if (!this.look.cut) return;
-    let order = 10; const n = this.plane.normal, turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n.clone().negate()), members = [...new Set([...this.own.keys()].map((m) => m.userData.roomMember))];
+    let order = 10; const n = this.plane.normal, turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n.clone().negate());
     for (const [m, own] of this.own) {
-      if (!m.visible || m.material === this.fade || m.userData.whole || Array.isArray(own)) continue;
+      const cut = !Array.isArray(own) && cutColour(own);
+      if (!m.visible || m.material === this.fade || m.userData.whole || !cut) continue;
       m.geometry.boundingSphere ?? m.geometry.computeBoundingSphere();
       const s = m.geometry.boundingSphere!.clone().applyMatrix4(m.matrixWorld);
       if (Math.abs(this.plane.distanceToPoint(s.center)) > s.radius) continue;
@@ -468,10 +477,10 @@ export class ComponentView {
       for (let i = 0; i < rim.length; i++) lines[i] = rim[i]! + lift.getComponent(i % 3);
       for (const pass of this.count) { const x = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(fan, 3)), pass); x.renderOrder = order; x.frustumCulled = false; this.caps.add(x); }
       const face = new THREE.Mesh(new THREE.PlaneGeometry(s.radius * 2.1, s.radius * 2.1), new THREE.MeshBasicMaterial({
-        color: new THREE.Color(CUT_FACES[members.indexOf(m.userData.roomMember) % CUT_FACES.length]).lerp(m.userData.hue as THREE.Color, m.userData.lit as number), toneMapped: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: CHOSEN, stencilFuncMask: CHOSEN - 1,
+        color: cut.lerp(m.userData.hue as THREE.Color, m.userData.lit as number), toneMapped: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: CHOSEN, stencilFuncMask: CHOSEN - 1,
         stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.ZeroStencilOp, stencilZPass: THREE.ReplaceStencilOp }));
       face.position.copy(from); face.quaternion.copy(turn); face.renderOrder = order + 1;
-      const line = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(lines, 3)), new THREE.LineBasicMaterial({ color: 0x4a3a2c, transparent: true, opacity: .7, toneMapped: false }));
+      const line = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(lines, 3)), new THREE.LineBasicMaterial({ color: 0x2a2d30, transparent: true, opacity: .85, toneMapped: false }));
       line.renderOrder = 1e4; this.caps.add(face, line); order += 2;
     }
   }

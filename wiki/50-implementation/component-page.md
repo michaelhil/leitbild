@@ -20,6 +20,10 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
 - The list has three groups: the shared components of a power plant, the workplace, and the types of Leitbild's plant simulation, which have
   no shape. Where the library says that a component runs in an app's demo, the page links to it.
 - **Cut open** and **Take apart** work on any model that has closed solids and a `[ways]` table ([the asset contract](../40-method/asset-contract.md), section 5).
+  A cut face is flat and unlit: its part's material colour mixed half and half with one warm section tone, so that what is cut shows at a
+  glance and which material too (copper stays copper, steel turns a warm light grey, paint stays paint: the model does not say what is
+  under it); a clear material is not filled. A dark line round each face keeps neighbours of one material apart; a chosen part is tinted
+  as it is outside.
 - **Jobs** are files of steps, `jobs/<component>/<job>.toml`. They are held against the component's facts and against its model, played
   in the picture, and shown as a briefing.
 - **See and reach** says, for work done through an opening, how far below it a platform has to be for a small woman and a tall man to see
