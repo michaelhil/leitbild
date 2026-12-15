@@ -196,7 +196,7 @@ export class PlacedAsset {
       o.userData.roomMember = member?.userData.id ?? o.name;
       o.userData.roomInstance = id;
       o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone();
-      o.castShadow = true;
+      o.castShadow = ![o.material].flat().some(m => m.transparent);      // what is clear lets the light through
       o.receiveShadow = true;
       this.parts.push(o);
     });

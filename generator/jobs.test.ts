@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { loadRoomLibrary } from "../server/room-library.ts";
 import type { CardPart, ComponentCard } from "../shared/component-card.ts";
 import { after, effort, faults, type Job } from "../shared/job.ts";
-import { readJob } from "./jobs.ts";
+import type { ManifestJoint } from "../shared/manifest.ts";
+import { readJob, strangeJoints } from "./jobs.ts";
 
 const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); let cards: ComponentCard[];
 beforeAll(async () => { cards = (await loadRoomLibrary(join(tmp, "build"))).cards; }, 120_000);
@@ -17,7 +18,7 @@ test("every job is allowed by its component, and ends as it began: everything ba
   expect(jobs().length).toBeGreaterThan(0);
   for (const { card, job } of jobs()) {
     expect(faults(job, card)).toEqual([]);
-    const end = after(job, card, job.steps.length); expect([end.out, end.things]).toEqual([[], []]);
+    const end = after(job, card, job.steps.length); expect([end.out, end.things, end.pose]).toEqual([[], [], { ...job.set, ...job.leaves }]);
     expect(effort(job).clock[1]).toBeGreaterThan(0);
   }
 });
@@ -34,6 +35,10 @@ describe("a job with a mistake in it is refused", () => {
     ["a cover left on", (j) => { const s = j.steps.find((x) => x.off?.some((id) => j.things?.[id])); if (s) s.off = s.off!.filter((id) => !j.things![id]); return !!s; }],
     ["an opening left uncovered", (j) => { const s = j.steps.find((x) => x.on?.some((id) => j.things?.[id])); if (s) s.on = s.on!.filter((id) => !j.things![id]); return !!s; }],
     ["every critical point deleted", (j) => { const some = j.steps.some((s) => s.critical); for (const s of j.steps) delete s.critical; return some; }],
+    ["a joint left where a step put it", (j) => { const x = j.steps.findLast((y) => y.set); if (x) delete x.set; return !!x; }],
+    ["a joint that moves, with no word of where it stood", (j) => { const some = !!j.set; delete j.set; return some; }],
+    ["what a step needs, said nowhere", (j, card) => { const n = j.steps.flatMap((y) => y.needs ?? [])[0], x = card.facts.find((f) => f.name === n)?.value as string[] | undefined; if (x) for (const y of j.steps) { if (y.then) y.then = y.then.filter((z) => z !== x[0]); if (y.hold) y.hold.then = y.hold.then.filter((z) => z !== x[0]); } return !!x; }],
+    ["a step that needs a list its component does not have", (j) => { const x = j.steps.find((y) => y.needs); if (x) x.needs = ["no-such-list"]; return !!x; }],
     ["a part that is not there", (j) => { j.steps[0]!.show = ["no-such-part"]; return true; }],
   ];
   for (const [name, spoil] of cases) test(name, () => {
@@ -47,6 +52,15 @@ describe("a job with a mistake in it is refused", () => {
 
 test("a job file says what is wrong with it", () => {
   expect(() => readJob('job = "X"\nabout = "a"\nbasis = "b"\nnote = "c"\nstart = ["d"]\ntorque = 3\n[[step]]\nid = "one"\ndo = "One"\nsay = ""\nhours = [4, 2]', "x")).toThrow(/"torque" is not a word here[\s\S]*say: has to be a sentence[\s\S]*hours: has to be least and most/);
+});
+
+const SWING = 'job = "X"\nabout = "a"\nbasis = "b"\nnote = "c"\nstart = ["d"]\nset = { J_door = "0 deg", J_drawer = "0 mm" }\n[[step]]\nid = "open"\ndo = "Open"\nsay = "Both."\nset = { J_door = "90 deg", J_drawer = "250 mm" }';
+test("a step sets joints of the model, in degrees and millimetres; what the model cannot do is refused", () => {
+  const joint = (id: string, upper: number, more: Partial<ManifestJoint> = {}) => ({ id, type: "revolute", lower: 0, upper, unit: "rad", locked: false, ...more }) as ManifestJoint, job = readJob(SWING, "x");
+  expect(job.steps[0]!.set).toEqual({ J_door: Math.PI / 2, J_drawer: .25 }); expect(after(job, { parts: [] } as unknown as ComponentCard, 1).pose).toEqual({ J_door: Math.PI / 2, J_drawer: .25 });
+  expect(strangeJoints(job, [joint("J_door", 2), joint("J_drawer", .3)])).toEqual([]);
+  expect(strangeJoints(job, [joint("J_door", 1, {}), joint("J_drawer", .3, { locked: true })]).join()).toMatch(/open: it sets J_door to [\d.]+: it goes from 0 to 1 rad.*J_drawer to 0: nobody moves it by itself|start: it sets J_drawer/);
+  expect(strangeJoints(job, []).length).toBe(4); expect(() => readJob(SWING.replace('"90 deg"', '"a bit"'), "x")).toThrow(/set: has to be joints of the model/);
 });
 
 /** A job of three steps on another component of the library, one that has nothing in common with the first: a screen is swapped. */

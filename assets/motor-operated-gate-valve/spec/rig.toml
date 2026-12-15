@@ -1,0 +1,356 @@
+# A representative motor-operated gate valve with its electric actuator, shut. Fictional: built from published sizes, not from photographs or
+# from any one maker's drawing. Its facts (duty, masses, materials, what must be off first) are the shared components'
+# (shared/components/src/common/motor-operated-gate-valve and valve-actuator); the build does not read them; a test compares the sizes
+# that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "seat-rings" is the node C_seat_rings here, a part of the actuator "worm-gear" is
+# C_worm_gear under C_actuator, and a connection called "pipe-a" is at D_pipe_a.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is in the middle of the pipe on the axis of the stem; X points along the pipe.
+# The actuator has a frame of its own (params/actuator.toml).
+
+asset = "motor-operated-gate-valve"
+title = "Motor-operated gate valve"
+frame = "Metres, right-handed, Z up. The origin is in the middle of the pipe on the axis of the stem; X points along the pipe, the hand wheel towards -Y."
+groups = ["valve", "actuator"]
+stage = { min = [-1.1, -1.3, -0.45], max = [1.1, 1.3, 3.2] }
+
+[materials]
+cast_paint     = { color = "#858b8c", metallic = 0.1, roughness = 0.74 }   # body, bonnet, yoke: rough casting under heat-resistant paint
+cast_steel     = { color = "#6b7175", metallic = 0.55, roughness = 0.66 }    # the wedge: bare casting
+forged_steel   = { color = "#a3a8ab", metallic = 0.7, roughness = 0.42 }    # seat rings
+hard_facing    = { color = "#e0dccf", metallic = 0.85, roughness = 0.22 }   # the two faces that seal
+stainless      = { color = "#dfe2e3", metallic = 0.95, roughness = 0.16 }    # stem
+trim_steel     = { color = "#aeb4b8", metallic = 0.8, roughness = 0.3 }    # bushing, gland
+stud_steel     = { color = "#4e5357", metallic = 0.55, roughness = 0.6 }     # studs, nuts, eye bolts: blackened
+soft_steel     = { color = "#c4c6c2", metallic = 0.7, roughness = 0.45 }    # ring gasket
+graphite       = { color = "#2c2e31", metallic = 0.25, roughness = 0.55 }   # packing
+graphite_braid = { color = "#4b4c4c", metallic = 0.05, roughness = 0.9 }    # its first and last ring
+paint_actuator = { color = "#6d7d85", metallic = 0.0, roughness = 0.6 }    # castings of the actuator: machine paint
+paint_motor    = { color = "#647379", metallic = 0.0, roughness = 0.56 }    # motor: the same paint, smoother and a shade darker
+paint_wheel    = { color = "#3d4245", metallic = 0.05, roughness = 0.62 }    # hand wheel
+paint_lever    = { color = "#8a4b3f", metallic = 0.0, roughness = 0.62 }     # declutch lever and pointers
+grip           = { color = "#2b2d2f", metallic = 0.0, roughness = 0.7 }
+bolt_steel     = { color = "#a7abad", metallic = 0.75, roughness = 0.38 }   # small bolts: zinc
+bright_steel   = { color = "#cdd1d3", metallic = 0.9, roughness = 0.24 }    # shafts
+gear_steel     = { color = "#858b90", metallic = 0.8, roughness = 0.34 }    # gears, sleeve, worm
+bearing_steel  = { color = "#dcdfe1", metallic = 0.9, roughness = 0.16 }
+spring_steel   = { color = "#5f6a78", metallic = 0.75, roughness = 0.34 }   # disc springs: blued
+bronze         = { color = "#a3804f", metallic = 0.75, roughness = 0.42 }    # worm gear, stem nut
+brass          = { color = "#b39a62", metallic = 0.75, roughness = 0.42 }     # glands, contacts
+copper         = { color = "#a9603a", metallic = 0.7, roughness = 0.45 }    # windings
+aluminium      = { color = "#c3c7ca", metallic = 0.8, roughness = 0.4 }     # rings of the rotor
+laminated_iron = { color = "#565b60", metallic = 0.5, roughness = 0.6 }
+moulded        = { color = "#34373a", metallic = 0.0, roughness = 0.62 }    # plastic
+plate_metal    = { color = "#d7d9d8", metallic = 0.8, roughness = 0.35 }    # name plate, left blank; dial
+
+[nodes.C_motor_operated_gate_valve]
+label = "Motor-operated gate valve"
+assembly = true
+[nodes.D_floor]
+parent = "C_motor_operated_gate_valve"
+label = "Floor, under the middle of the valve"
+pos = ["0", "0", "-floor.below"]
+
+# ---- the valve, from the bottom up
+[nodes.C_body]
+parent = "C_motor_operated_gate_valve"
+group = "valve"
+label = "Body"
+[nodes.C_seat_rings]
+parent = "C_motor_operated_gate_valve"
+group = "valve"
+label = "Seat rings"
+[nodes.C_stem_and_wedge]
+parent = "C_motor_operated_gate_valve"
+group = "valve"
+label = "What rises: stem and wedge"
+assembly = true
+joints = ["J_stem"]
+[nodes.C_wedge]
+parent = "C_stem_and_wedge"
+group = "valve"
+label = "Wedge"
+[nodes.C_stem]
+parent = "C_stem_and_wedge"
+group = "valve"
+label = "Stem"
+[nodes.C_gasket]
+parent = "C_motor_operated_gate_valve"
+group = "valve"
+label = "Bonnet gasket"
+[nodes.C_bonnet]
+parent = "C_motor_operated_gate_valve"
+group = "valve"
+label = "Bonnet"
+[nodes.C_bonnet_studs]
+parent = "C_motor_operated_gate_valve"
+group = "valve"
+label = "Bonnet studs"
+[nodes.C_lower_nuts]
+parent = "C_motor_operated_gate_valve"
+group = "valve"
+label = "Lower nuts of the bonnet studs"
+[nodes.C_packing]
+parent = "C_motor_operated_gate_valve"
+group = "valve"
+label = "Packing"
+[nodes.C_gland]
+parent = "C_motor_operated_gate_valve"
+group = "valve"
+label = "Gland with its flange"
+rpy = ["0", "0", "yoke.turn"]
+[nodes.C_yoke]
+parent = "C_motor_operated_gate_valve"
+group = "valve"
+label = "Yoke"
+rpy = ["0", "0", "yoke.turn"]
+
+# ---- the actuator, one lift
+[nodes.C_actuator]
+parent = "C_motor_operated_gate_valve"
+group = "actuator"
+label = "Actuator"
+assembly = true
+pos = ["0", "0", "place.height"]
+rpy = ["0", "0", "place.turn"]
+[nodes.C_housing]
+parent = "C_actuator"
+group = "actuator"
+label = "Housing"
+[nodes.C_housing_cover]
+parent = "C_actuator"
+group = "actuator"
+label = "Housing cover"
+[nodes.C_stem_cover]
+parent = "C_actuator"
+group = "actuator"
+label = "Stem cover"
+[nodes.C_turning_parts]
+parent = "C_actuator"
+group = "actuator"
+label = "What turns round the stem: gear, sleeve and nut"
+assembly = true
+joints = ["J_nut"]
+[nodes.C_drive_sleeve]
+parent = "C_turning_parts"
+group = "actuator"
+label = "Drive sleeve with its two bearings"
+[nodes.C_worm_gear]
+parent = "C_turning_parts"
+group = "actuator"
+label = "Worm gear"
+[nodes.C_stem_nut]
+parent = "C_turning_parts"
+group = "actuator"
+label = "Stem nut with locknut"
+[nodes.C_worm_shaft]
+parent = "C_actuator"
+group = "actuator"
+label = "Worm shaft with worm, clutch and spring pack"
+joints = ["J_worm"]
+[nodes.C_clutch_housing]
+parent = "C_actuator"
+group = "actuator"
+label = "Clutch housing"
+[nodes.C_motor]
+parent = "C_actuator"
+group = "actuator"
+label = "Motor"
+pos = ["0", "place.motor[0]", "place.motor[1]"]
+[nodes.C_bearing_cap]
+parent = "C_actuator"
+group = "actuator"
+label = "Bearing cap, hand-wheel side"
+[nodes.C_hand_wheel]
+parent = "C_actuator"
+group = "actuator"
+label = "Hand wheel"
+joints = ["J_hand_wheel"]
+[nodes.C_hand_wheel_shaft]
+parent = "C_actuator"
+group = "actuator"
+label = "Shaft of the hand wheel with its gear"
+joints = ["J_hand_wheel_shaft"]
+[nodes.C_declutch_lever]
+parent = "C_actuator"
+group = "actuator"
+label = "Declutch lever"
+joints = ["J_lever"]
+[nodes.C_switch_cover]
+parent = "C_actuator"
+group = "actuator"
+label = "Switch cover"
+joints = ["J_switch_cover"]
+[nodes.C_limit_switch]
+parent = "C_actuator"
+group = "actuator"
+label = "Limit switch"
+[nodes.C_torque_switch]
+parent = "C_actuator"
+group = "actuator"
+label = "Torque switch"
+[nodes.C_cable_glands]
+parent = "C_actuator"
+group = "actuator"
+label = "Cable glands and plugs"
+
+# ---- connections: z points out
+[nodes.D_pipe_a]
+parent = "C_motor_operated_gate_valve"
+label = "Pipe, one side"
+pos = ["-ends.length / 2", "0", "0"]
+rpy = ["0", "-pi / 2", "0"]
+[nodes.D_pipe_b]
+parent = "C_motor_operated_gate_valve"
+label = "Pipe, the other side"
+pos = ["ends.length / 2", "0", "0"]
+rpy = ["0", "pi / 2", "0"]
+[nodes.D_power]
+parent = "C_actuator"
+label = "Power of the motor"
+pos = ["-housing.conduits[0]", "housing.conduits[1]", "housing.box[4] - glands.size[1] - glands.size[3] - 5 * fits.edge"]
+rpy = ["pi", "0", "0"]
+[nodes.D_commands]
+parent = "C_actuator"
+label = "Commands from the control room"
+pos = ["housing.conduits[0]", "housing.conduits[1]", "housing.box[4] - glands.size[1] - glands.size[3] - 5 * fits.edge"]
+rpy = ["pi", "0", "0"]
+[nodes.D_position]
+parent = "C_actuator"
+label = "Position, sent to the control room through the same gland"
+pos = ["housing.conduits[0]", "housing.conduits[1]", "housing.box[4] - glands.size[1] - glands.size[3] - 5 * fits.edge"]
+rpy = ["pi", "0", "0"]
+
+# ---- what moves
+[joints.J_stem]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "stem.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_nut]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "2 * pi * stem.travel / stem.lead"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_worm]
+type = "revolute"
+axis = [1, 0, 0]
+pos = ["0", "place.worm[0]", "place.worm[1]"]
+rpy = ["0", "0", "0"]
+lower = "-2 * pi * gear.teeth * stem.travel / stem.lead"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_hand_wheel]
+type = "revolute"
+axis = [1, 0, 0]
+pos = ["0", "place.wheel[0]", "place.wheel[1]"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "2 * pi * gear.teeth * worm.teeth[2] / worm.teeth[3] * stem.travel / stem.lead"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_hand_wheel_shaft]
+type = "revolute"
+axis = [1, 0, 0]
+pos = ["0", "place.wheel[0]", "place.wheel[1]"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "2 * pi * gear.teeth * worm.teeth[2] / worm.teeth[3] * stem.travel / stem.lead"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_lever]
+type = "revolute"
+axis = [1, 0, 0]
+pos = ["0", "lever.pivot[0]", "lever.pivot[1]"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "lever.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_switch_cover]
+type = "revolute"
+axis = [0, 0, -1]
+pos = ["switch_cover.hinge[0]", "switch_cover.flange[1] - switch_cover.hinge[1] / 2", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "switch_cover.swing"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+
+[motion]
+J_stem = ["C_stem_and_wedge", "C_wedge", "C_stem"]
+J_nut = ["C_turning_parts", "C_drive_sleeve", "C_worm_gear", "C_stem_nut"]
+J_worm = ["C_worm_shaft"]
+J_hand_wheel = ["C_hand_wheel"]
+J_hand_wheel_shaft = ["C_hand_wheel_shaft"]
+J_lever = ["C_declutch_lever"]
+J_switch_cover = ["C_switch_cover"]
+
+# ---- the order in which it is taken apart. First the actuator as one lift, which is then taken apart beside the valve; then the valve.
+[ways]
+C_actuator = { moves = "ways.actuator" }
+C_switch_cover = { moves = "ways.switch_cover" }
+C_limit_switch = { moves = "ways.limit_switch" }
+C_torque_switch = { moves = "ways.torque_switch" }
+C_stem_cover = { moves = "ways.stem_cover" }
+C_stem_nut = { moves = "ways.stem_nut" }
+C_housing_cover = { moves = "ways.housing_cover" }
+C_drive_sleeve = { moves = "ways.drive_sleeve" }
+C_worm_gear = { moves = "ways.worm_gear", with = "C_drive_sleeve" }
+C_motor = { moves = "ways.motor" }
+C_clutch_housing = { moves = "ways.clutch_housing" }
+C_hand_wheel = { moves = "ways.hand_wheel" }
+C_declutch_lever = { moves = "ways.declutch_lever" }
+C_bearing_cap = { moves = "ways.bearing_cap" }
+C_worm_shaft = { moves = "ways.worm_shaft" }
+C_hand_wheel_shaft = { moves = "ways.hand_wheel_shaft", with = "C_worm_shaft" }
+C_lower_nuts = { moves = "ways.lower_nuts" }
+C_bonnet_studs = { moves = "ways.bonnet_studs", with = "C_bonnet" }
+C_bonnet = { moves = "ways.bonnet" }
+C_gasket = { moves = "ways.gasket" }
+C_stem_and_wedge = { moves = "ways.stem_and_wedge", with = "C_bonnet" }
+C_wedge = { moves = "ways.wedge" }
+C_stem = { moves = "ways.stem" }
+C_yoke = { moves = "ways.yoke", with = "C_bonnet" }
+C_gland = { moves = "ways.gland", with = "C_bonnet" }
+C_packing = { moves = "ways.packing", with = "C_bonnet" }
+
+# ---- what people reach for, in the open, from the floor beside the pipe
+[work.hand_wheel]
+node = "C_hand_wheel"
+label = "Rim of the hand wheel"
+things = "places on the rim"
+points = [["place.wheel[0]", "-hand_wheel.plane", "place.height + place.wheel[1] + hand_wheel.diameter / 2 - hand_wheel.rim[0]"], ["place.wheel[0] + hand_wheel.diameter / 2 - hand_wheel.rim[0]", "-hand_wheel.plane", "place.height + place.wheel[1]"], ["place.wheel[0]", "-hand_wheel.plane", "place.height + place.wheel[1] - hand_wheel.diameter / 2 + hand_wheel.rim[0]"], ["place.wheel[0] - hand_wheel.diameter / 2 + hand_wheel.rim[0]", "-hand_wheel.plane", "place.height + place.wheel[1]"]]
+stand = ["place.wheel[0]", "-hand_wheel.grip[0] - 0.3", "-floor.below"]
+on = "floor"
+[work.declutch_lever]
+node = "C_declutch_lever"
+label = "Declutch lever"
+things = "places on it"
+points = [["lever.pivot[0] - lever.arm[0] * cos(lever.rise)", "-lever.hub[1] - lever.arm[1]", "place.height + lever.pivot[1] + lever.arm[0] * sin(lever.rise)"], ["lever.pivot[0] - lever.arm[0] * cos(lever.rise) * 0.6", "-lever.hub[1] - lever.arm[1] * 0.4", "place.height + lever.pivot[1] + lever.arm[0] * sin(lever.rise) * 0.6"]]
+stand = ["place.wheel[0]", "-hand_wheel.grip[0] - 0.3", "-floor.below"]
+on = "floor"

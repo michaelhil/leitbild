@@ -33,6 +33,9 @@ export const editions = [
   { asset: "sit-stand-desk", version: "2" },
   { asset: "bookcase", version: "1" },
   { asset: "reactor-coolant-pump", version: "1" },
+  { asset: "switchgear-cubicle", version: "1" },
+  { asset: "motor-operated-gate-valve", version: "1" },
+  { asset: "vital-battery", version: "1" },
   { asset: "main-steam-safety-valve", version: "1" },
 ] as const;
 

@@ -23,7 +23,7 @@ import { API } from "./room-paths.ts";
 const read = async <T>(url: string): Promise<T> => { const r = await fetch(url, { cache: "no-cache" }); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json() as Promise<T>; };
 /** Milliseconds one step of taking a model apart is shown in, and the longest putting it together again takes. */
 const STEP_MS = 340, BACK_MS = 1400;
-/** A model higher than this (metres) shows a person beside it from the start. */
+/** A model higher, longer or wider than this (metres) shows a person beside it from the start: without one its size cannot be told. */
 const TALL = 2.5, MAIN = 8;
 /** Where a model is seen from first. What a person works at or looks at shows its face to -x (the asset contract: x is the way its
  *  user looks), a seat to +x; a component of no such kind from +x. */
@@ -112,7 +112,8 @@ export async function startComponentApp() {
   const outAt = (n: number): Out => Object.fromEntries((card!.ways ?? []).map((w, i) => [w.node, clamp(n - i, 0, 1)]));
   /** In the address: the last part that is out, or all; so that it means the same when the model has got more parts. */
   const farOf = () => { const p = partAt(at.apart); return at.apart === "all" ? steps() : p && comesOut(card!, p)?.last || 0; }, farText = (n: number) => !n ? undefined : n === steps() ? "all" : card!.parts.find((p) => p.node === card!.ways![n - 1]!.node)?.id;
-  const spreadAt = (n: number): Partial<Look> => ({ out: n ? outAt(n) : undefined, lit: n ? [card!.ways![Math.ceil(n) - 1]!.node] : undefined });
+  // the part that is coming out, or the last that came, is lit; when all are out, none is: each shows its own material
+  const spreadAt = (n: number): Partial<Look> => ({ out: n ? outAt(n) : undefined, lit: n && n < steps() ? [card!.ways![Math.ceil(n) - 1]!.node] : undefined });
   const apartTo = (n: number) => {
     apart = n; draw(spreadAt(n));
     const s = tools.querySelector<HTMLInputElement>(".cp-steps"), o = tools.querySelector("output"); if (s && document.activeElement !== s) s.value = String(n); if (o) o.textContent = stepName(n);
@@ -120,10 +121,10 @@ export async function startComponentApp() {
   /** The step of the job that is open: its parts move once, then the picture stands still, and what went back on is seen closer.
    *  `moves` false: as it is when done. */
   function playStep(moves = true) {
-    const w = work!, v = view!, { about, outs, moving, settled } = lookAt(card!, w, 1), side = sideOf(release()!);
+    const w = work!, v = view!, { about, outs, poses, moving, settled } = lookAt(card!, w, 1), side = sideOf(release()!);
     const asked = covered(w, seen), cut = w.job.steps[w.at - 1]?.cut, t0 = (moves && moving) || asked ? 0 : 1;
     const stand = (t: number) => { const l = lookAt(card!, w, t).look; show(cut ? { ...l, cut: v.cutAt(undefined, about[0], side) } : l); if (t === 1 && settled && !at.view) v.fit(settled.nodes, settled.from ?? side, [settled.out]); };
-    v.halt(); stand(t0); if (cut) v.face(look.cut!, about[0], side); else if (!(t0 === 1 && settled)) v.fit(about, side, outs);
+    v.halt(); stand(t0); if (cut) v.face(look.cut!, about[0], side, poses); else if (!(t0 === 1 && settled)) v.fit(about, side, outs, poses);
     if (t0 === 0 && !asked) v.play(moving * MOVE_MS, stand);
   }
   const replay = () => { seenFrom(); playStep(); };
@@ -165,7 +166,7 @@ export async function startComponentApp() {
     if (off) row.append(press(`Show ${off} hidden`, false, () => set({ hidden: undefined })));
     refill(tools, row); lift();
   }
-  const tall = () => (release()?.height ?? 0) > TALL && !card!.root, stands = () => at.person ? at.person === "yes" : tall();
+  const tall = () => { const r = release(); return !!r && !card!.root && Math.max(r.height ?? 0, r.footprint.max[0] - r.footprint.min[0], r.footprint.max[1] - r.footprint.min[1]) > TALL; }, stands = () => at.person ? at.person === "yes" : tall();
   /** What the camera is turned to, in words: it moves when they change, and only then. */
   const frame = () => JSON.stringify([at.view, ...(through ? [through.id, at.below, at.who] : run ? ["run"] : work ? [work.job.id, work.at, work.briefing] : ["", at.rest === "shown" ? "" : part?.id, at.cut, at.apart, stands(), poseOf()])]);
   /** The picture as the address says. When the component has just been opened it stands there at once, and nothing plays. `redraw`: the tools
@@ -175,7 +176,7 @@ export async function startComponentApp() {
     const was = framed, cold = !was, moved = was !== (framed = frame()), node = part?.node, eye = at.view?.split(",").map(Number), side = eye ? sideAt(eye[0]!, eye[1]!) : sideOf(r);
     if (through) {
       apart = 0; beside = undefined; const w = through, ways = (card!.ways ?? []).map((x) => x.node); if (moved) v.halt();
-      show({ ...PLAIN, hidden: ways.slice(0, Math.max(0, ways.indexOf(w.node))), faint: w.opening ? [w.opening.node] : [] }); if (redraw) { drawTools(); reaching!.draw(); }
+      show({ ...PLAIN, hidden: w.opening ? ways.slice(0, Math.max(0, ways.indexOf(w.node))) : [], faint: w.opening ? [w.opening.node] : [] }); if (redraw) { drawTools(); reaching!.draw(); }
       const a = place(w, stood!.place).turn; if (moved) v.fit(w.opening && [w.node, w.opening.node], eye ? side : [Math.cos(a - 1.05), .34, -Math.sin(a - 1.05)]);
     } else if (run) {
       if (!moved) return; apart = 0; person(stands()); v.halt(); const cut = moving.length ? v.cutAt(undefined, undefined, side) : undefined; show({ ...PLAIN, cut, whole: moving, lit: look.lit, marks: look.marks }); run.stand(); if (redraw) drawTools(); if (cut) v.face(cut, undefined, side); else v.fit(undefined, side);
