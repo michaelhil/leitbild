@@ -13,7 +13,7 @@ const tank = { label: "Fill the tank", about: "", note: "", misses: [], needs: {
   begin(values, start) { let time = 0, level = start === "half" ? 500 : 0, settings = { tap: "open" }; return { get time() { return time; }, get settings() { return settings; }, cannot() {}, set(c) { settings = { ...settings, ...c }; }, go(s) { time += s; if (settings.tap === "open") level += s; }, read: () => ({ level }), notes: () => [{ t: 0, text: "Begun." }] }; } };
 window.open = (shown = {}, more = {}) => {
   window.run?.stop(); const moves = window.moves = []; document.body.replaceChildren();
-  const run = window.run = startRun({ simulation: { values: {}, own: [], joints: { J_float: { by: "level", times: .001, node: "C_float" } } } }, { ...tank, ...more }, shown, { row() {}, light() {}, mark() {}, note() {}, move: (joints, parts, angle) => moves.push({ ...joints, parts, angle }) });
+  const run = window.run = startRun({ simulation: { values: more.values ?? {}, own: [], joints: { J_float: { by: "level", times: .001, node: "C_float" } } } }, { ...tank, ...more }, shown, { row() {}, light() {}, mark() {}, note() {}, move: (joints, parts, angle) => moves.push({ ...joints, parts, angle }) });
   document.body.append(...run.head, ...run.body, ...run.bar);
 };
 window.press = (text) => [...document.querySelectorAll("button")].find((b) => b.textContent === text).click();`);
@@ -42,4 +42,10 @@ test("a simulation runs at the speeds it names, the first at the start, and at 1
   const slow = await pace(); expect(slow).toBeGreaterThan(40); expect(slow).toBeLessThan(80);
   await page.evaluate("press('3,600×')"); const fast = await pace(); expect(fast).toBeGreaterThan(2400); expect(fast).toBeLessThan(4800);
   await page.evaluate("run.stop()");
+});
+test("a limit that is passed downwards, as a lowest level is, speaks below it and not above; the lowest is the gravest", async () => {
+  const at = (start: string, marks: object[]) => page.evaluate(`(() => { open({ start: '${start}', 'set.tap': 'shut' }, { values: { a: 600, b: 400, c: 450 }, readings: [{ id: 'level', label: 'Level', unit: 'mm', from: 0, to: 1000, digits: 0, marks: ${JSON.stringify(marks)} }] }); const s = document.querySelector('.cp-now small'); const is = [s?.textContent, s?.className, [...document.querySelectorAll('.cp-limit')].map((x) => x.classList.contains('cp-last'))]; run.stop(); return is; })()`);
+  const low = [{ need: "a", label: "low level", low: true }, { need: "b", label: "lowest level", low: true }];
+  expect(await at("half", low)).toEqual(["below the low level", "cp-alarm", [true, false]]); expect(await at("empty", low)).toEqual(["below the lowest level", "cp-stop", [true, false]]);
+  expect(await at("half", [low[1]!])).toEqual([undefined, undefined, [true]].map((x) => x ?? null)); expect(await at("half", [{ need: "c", label: "level" }])).toEqual(["past the level", "cp-stop", [true]]);
 });
