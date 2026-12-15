@@ -12,7 +12,8 @@ import type { SceneDoc } from "../shared/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
 import { view } from "../shared/scene-view.ts";
 import { viewScene } from "../shared/scene-reader.ts";
-import { answers, toDoc, toScene, WANTED } from "./scene-form.ts";
+import { answers } from "../server/scene-answers.ts";
+import { DRAWN, toDoc, toScene } from "./scene-form.ts";
 
 const ID = "00000000-0000-4000-8000-0000000000f0";
 let catalog: RoomCatalog;
@@ -78,15 +79,15 @@ describe("Synergon's rooms as scenes", () => {
 
   test("the check is awake: an unknown thing, joint, socket or condition is a fault, and so is a joint beyond its limits", () => {
     const doc = newRoom(ID, "Room", catalog, "small").doc, app = asked(doc), { scene } = toScene(doc), codes = (x: object) => faults({ ...scene, ...x }, app).map((f) => f.code);
-    const p = [...things(scene).parts.values()].find((p) => !(WANTED as readonly string[]).includes(p.is!) && Object.values(app.settings!(p.is!)!).some((o) => o.allowed))!, [joint, { allowed }] = Object.entries(app.settings!(p.is!)!).find(([, o]) => o.allowed)!;
+    const p = [...things(scene).parts.values()].find((p) => !(DRAWN as readonly string[]).includes(p.is!) && Object.values(app.settings!(p.is!)!).some((o) => o.allowed))!, [joint, { allowed }] = Object.entries(app.settings!(p.is!)!).find(([, o]) => o.allowed)!;
     const extra = (set: object, is = p.is) => codes({ parts: { ...scene.parts, extra: { is, set } } });
     expect(extra({ [joint]: allowed![1] })).toEqual([]); expect(extra({ [joint]: allowed![1] + 1 })).toEqual(["not-allowed"]); expect(extra({ wings: 2 })).toEqual(["not-offered"]); expect(extra({ edition: "99" })).toEqual(["not-allowed"]);
     expect(extra({}, "flying-carpet")).toContain("no-such-component"); expect(codes({ conditions: { tide: 1 } })).toEqual(["bad-condition"]);
     expect(codes({ connections: { c: { a: { part: p.id, port: "cellar" }, b: { part: p.id, port: "attic" } } } })).toContain("no-port");
   });
 
-  test("what is no component yet is on the list, and nothing else", () => {
-    const drawn = new Set<string>(WANTED), doc = rigLab().doc, built = new Set(doc.lock.map((p) => p.id.replace(/@[0-9]+$/, "")));
+  test("everything in the rig lab is a component: one with a model, or one Synergon draws", () => {
+    const drawn = new Set<string>(DRAWN), doc = rigLab().doc, built = new Set(doc.lock.map((p) => p.id.replace(/@[0-9]+$/, "")));
     for (const p of things(toScene(doc).scene).parts.values()) expect(drawn.has(p.is!) || built.has(p.is!)).toBe(true);
   });
 });

@@ -24,7 +24,7 @@ const WHERE: Record<string, string[]> = { "": ["asset", "workstation", "tray", "
 // (`aims`: targets in the room), and a person's at a station (its state's: member ids of the station). Each limb's forms are
 // the one table the commands' schema is made from (shared/person-aims.ts AIM_FORMS, REVIEW-D-2 I-A), so what a command
 // writes reads back; so are the targets' shapes (AIM_TARGETS, REVIEW-D-3 m-2).
-function aimsProblem(aims: unknown, state: boolean): string | undefined {
+export function aimsProblem(aims: unknown, state: boolean): string | undefined {
   if (!plain(aims)) return "a table";
   const target = (t: unknown) => aimTarget(t, state ? "state" : "aims", text);
   for (const [k, v] of Object.entries(aims)) {

@@ -1,0 +1,15 @@
+# A door. It stands in a wall, so many metres from the wall's first corner. It has no sill.
+label = "Door"
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "What an opening is made of is decided, not a claim about a real one."
+
+[properties]
+width = { unit = "m", label = "Width" }
+height = { unit = "m", label = "Height" }
+
+[offers]
+width = { property = "width", label = "Width" }
+height = { property = "height", label = "Height" }

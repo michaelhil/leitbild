@@ -1,0 +1,13 @@
+# A wall. Where it runs is said by the room that lists it first; its doors and windows stand in it.
+label = "Wall"
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "What a wall is made of is decided, not a claim about a real one."
+
+[properties]
+thickness = { unit = "m", label = "Thickness" }
+
+[offers]
+thickness = { property = "thickness", label = "Thickness" }
