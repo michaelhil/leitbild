@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ComponentCard } from "../shared/component-card.ts";
 import { convert, quantity, type Words } from "../shared/components/src/index.ts";
-import { so, VIEWS, type Job, type JobStep, type When } from "../shared/job.ts";
+import { factOf, so, VIEWS, type Job, type JobStep, type When } from "../shared/job.ts";
 import type { ManifestJoint } from "../shared/manifest.ts";
 import type { Simulation } from "../shared/simulation.ts";
 
@@ -11,7 +11,7 @@ const TOP = { job: "text", about: "text", basis: "text", note: "text", start: "t
 const THING = { label: "text", "over?": "text" }, GEAR = { label: "text", carries: "kilograms" }, HOLD = { ask: "text", by: "text", then: "texts" };
 const STEP = { id: "text", do: "text", say: "text", "off?": "texts", "on?": "texts", "show?": "texts", "lift?": "text", "cut?": "yes", "whole?": "texts", "set?": "places", "needs?": "texts", "hold?": "table", "critical?": "text", "wrong?": "text", "then?": "texts", "ends?": "texts", "facts?": "texts", "who?": "texts", "hours?": "range" };
 /** The words of a job that is driven, which has a `begin`. */
-const DRIVEN = { job: "text", about: "text", basis: "text", note: "text", start: "texts", begin: "text", "score?": "limits", step: "steps" }, TURN = { id: "text", do: "text", say: "text", "show?": "texts", until: "limits", "wrong?": "text", "wrong-when?": "limits" };
+const DRIVEN = { job: "text", about: "text", basis: "text", note: "text", start: "texts", begin: "text", "score?": "limits", "brief?": "texts", step: "steps" }, TURN = { id: "text", do: "text", say: "text", "show?": "texts", until: "limits", "wrong?": "text", "wrong-when?": "limits" };
 type Table = Record<string, unknown>;
 /** What a joint is set to, as it is written, in metres or radians. */
 const PLACE = /^(-?\d+(?:\.\d+)?) (mm|deg)$/, place = (s: string) => { const [, n, unit] = PLACE.exec(s)!; return unit === "mm" ? Number(n) / 1000 : Number(n) * Math.PI / 180; };
@@ -51,7 +51,7 @@ export function strangeJoints(job: Job, joints: readonly ManifestJoint[]): strin
  *  stands for an amount. */
 export function drivenJob(job: Job, card: ComponentCard, sim: Simulation | undefined, words: Words): Job {
   const wrong: string[] = [], start = sim?.controls && sim.starts.find((s) => s.id === job.begin); if (!sim || !start) throw new Error(`jobs/${card.id}/${job.id}: there is no run to drive that begins at "${job.begin}"`);
-  const options: Record<string, readonly string[]> = { ...Object.fromEntries(sim.settings.map((s) => [s.id, s.options.map((o) => o.id)])), view: VIEWS }, fact = (name?: string) => { const f = card.facts.find((x) => x.name === name); return typeof f?.value === "number" ? { value: f.value, unit: f.unit ?? "1" } : undefined; };
+  const options: Record<string, readonly string[]> = { ...Object.fromEntries(sim.settings.map((s) => [s.id, s.options.map((o) => o.id)])), view: VIEWS }, fact = (name?: string) => { const f = factOf(card, name); return typeof f?.value === "number" ? { value: f.value, unit: f.unit ?? "1" } : undefined; };
   const limits = (raw: object | undefined, at: string): When | undefined => raw && { for: 0, is: Object.fromEntries(Object.entries(raw as Record<string, string>).filter(([k]) => k !== "for").map(([k, text]) => {
     const say = (what: string) => { wrong.push(`${at}${k}: ${what}`); return [k, {}]; }, r = sim.readings.find((x) => x.id === k); if (options[k]) return options[k].includes(text) ? [k, text] : say(`"${text}" is not one of ${options[k].join(", ")}`); if (!r) return say("the run has no such reading or setting");
     const [, one, only, from, to] = /^(?:at (least|most) (.+)|(.+) to (.+))$/.exec(text) ?? []; if (!one && !to) return say(`"${text}" is no limit ("at least 5 km/h", "at most 1 m", "2 to 5 km/h")`);
@@ -63,7 +63,7 @@ export function drivenJob(job: Job, card: ComponentCard, sim: Simulation | undef
     const at = `${s.id}: `, until = limits(s.until, at)!, slip = limits(s["wrong-when"], at); for (const n of s.show ?? []) if (!names.has(n)) wrong.push(`${at}the run has no lever or switch "${n}"`); if (slip && !s.wrong) wrong.push(`${at}it says when something is wrong, and not what`);
     for (const [text, l] of [[s.do, until], [s.say, until], [s.wrong, slip]] as const) for (const [, n] of text?.matchAll(/\{([^}]*)\}/g) ?? []) if (typeof l?.is[n!] !== "object" && !fact(n)) wrong.push(`${at}"{${n}}" is neither a limit of this step nor a fact of the component that is one number`);
     if (!i && !wrong.length && [until, slip].some((w) => w && so(w, run.read(), set))) wrong.push(`${at}it is done, or done wrong, before anybody has begun`); return { ...s, until, ...(slip ? { "wrong-when": slip } : {}) };
-  }), score = limits(job.score, "score: ")?.is;
+  }), score = limits(job.score, "score: ")?.is; for (const n of job.brief ?? []) if (!factOf(card, n)) wrong.push(`brief: there is no fact "${n}"`);
   if (wrong.length) throw new Error(`jobs/${card.id}/${job.id} does not fit the run:\n  ${wrong.join("\n  ")}`); return { ...job, steps, ...(score ? { score } : {}) };
 }
 /** The jobs of a folder, by component. */

@@ -38,6 +38,8 @@ const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** A cut in the address: which side is taken away and how far along the model, "y,0.42" or "-x"; without a number, through the middle. */
 const CUT = /^(-?)([xyz])(?:,(0(?:\.\d+)?|1))?$/, cutText = (c: NonNullable<Look["cut"]>, at = true) => (c.away < 0 ? "-" : "") + c.axis + (at ? "," + Number(c.at.toFixed(3)) : "");
 /** What a name in the address stands for, where that is another word. */
+/** What a driven job is called where it is read and not driven. */
+const BRIEF = "Pre-job brief";
 const GONE: Record<string, string> = { tab: "view", reach: "piece of work", apart: "part", hidden: "part" };
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 
@@ -167,6 +169,7 @@ export async function startComponentApp() {
     const press = (label: string, on: boolean, run: () => void, title?: string) => { const b = button(label, run, "cp-tool"); b.setAttribute("aria-pressed", String(on)); if (title) b.title = title; return b; };
     // a part chosen among all the rest is framed with it; nearer than that is somebody's own view
     const closer = () => { v.fit(part!.node); seenFrom(here(true)); }, fit = button("", () => part?.node && at.rest === "shown" ? closer() : say({ view: work ? undefined : facing() }), "cp-tool cp-square"); fit.append(icon("fit")); fit.title = work ? "Show what the step is about" : part ? "Show the part closer" : "Show all of it"; fit.setAttribute("aria-label", fit.title);
+    if (work?.job.begin) { const a = h("a", "cp-tool cp-main", "Drive it"); a.href = next({ briefing: undefined }); refill(tools, h("div", "cp-bar", a, fit)); lift(); return; }
     if (work) {
       const all = stepsOf(work), go = (label: string, by: number, main = false) => { const b = press(label, false, () => { const there = walk(by); if (there) location.hash = there; }); b.removeAttribute("aria-pressed"); if (!walk(by)) b.setAttribute("aria-disabled", "true"); if (main) b.classList.add("cp-main"); return b; };
       const again = press("Again", false, replay, "Show the movement of this step again"); again.removeAttribute("aria-pressed"); again.disabled = !lookAt(card!, work, 1).moving || covered(work, seen);
@@ -290,7 +293,7 @@ export async function startComponentApp() {
   function body(tab: string): Node[] {
     const c = card!, item = (href: string, label: string, small: string) => { const a = h("a", "cp-item", h("span", null, h("strong", null, label), h("small", null, small))); a.href = href; return a; };
     if (tab === "parts") return [tree()];
-    if (tab === "jobs") return [h("div", "cp-joblist", ...(c.jobs ?? []).map((j) => item(hrefOf({ id: c.id, job: j.id }), j.label, summary(j))), ...(c.work ? [h("h2", "cp-head2", "Can people see and reach it?"), ...c.work.map((w) => item(hrefOf({ id: c.id, reach: w.id }), w.label, brief(w)))] : []))];
+    if (tab === "jobs") return [h("div", "cp-joblist", ...(c.jobs ?? []).flatMap((j) => [item(hrefOf({ id: c.id, job: j.id }), j.label, summary(j)), ...(j.brief ? [item(hrefOf({ id: c.id, job: j.id, briefing: "yes" }), BRIEF, "One page for whoever knows the work")] : [])]), ...(c.work ? [h("h2", "cp-head2", "Can people see and reach it?"), ...c.work.map((w) => item(hrefOf({ id: c.id, reach: w.id }), w.label, brief(w)))] : []))];
     if (tab === "connections") return [h("div", "cp-ports", ...c.ports.map((p) => h("section", null, h("h3", null, p.label), h("p", "cp-fine", { in: "Into the component", out: "Out of the component", both: "Both ways" }[p.dir] ?? p.dir),
       h("div", "cp-facts", ...p.facts.flatMap((n) => c.facts.filter((f) => f.name === n)).map(factRow)))))];
     if (part) { const facts = factList(part.facts); return facts.length ? facts : [h("p", "cp-none", "Nothing is stated about this part yet.")]; }
@@ -353,14 +356,14 @@ export async function startComponentApp() {
   function real(): At {
     const c = card!, one = <T,>(name: string, found: T | undefined): T | undefined => { if (at[name] && !found) gone ||= GONE[name] ?? name; return found; }, named = <T extends { id: string }>(name: string, all: readonly T[] = []) => one(name, all.find((x) => x.id === at[name]));
     const job = named("job", c.jobs), reach = named("reach", c.work); let id = at.part; while (id && !partAt(id)) id = id.split("/").slice(0, -1).join("/"); if (id !== at.part) gone ||= "part"; part = job || reach ? undefined : partAt(id);
-    const step = named("step", job?.steps), tabs = tabsOf().map(([x]) => ({ id: x })), tab = job || reach ? undefined : at.job || at.reach ? tabs.find((x) => x.id === "jobs") : named("tab", tabs), cut = CUT.test(at.cut ?? ""), turned = at.view?.split(",").map(Number) ?? [];
+    const step = named("step", job?.begin ? [] : job?.steps), tabs = tabsOf().map(([x]) => ({ id: x })), tab = job || reach ? undefined : at.job || at.reach ? tabs.find((x) => x.id === "jobs") : named("tab", tabs), cut = CUT.test(at.cut ?? ""), turned = at.view?.split(",").map(Number) ?? [];
     // what is set on the furniture; a simulation looks after its own
     const all = joints(), held = Object.keys(at).filter((k) => k.startsWith("set.") && tab?.id !== "run").map((k) => { const j = all.find((x) => "set." + x.id === k), n = Number(at[k]); return [k, j && Number.isFinite(n) ? String(clamp(n, j.lower, j.upper)) : undefined]; });
     return { ...at, ...Object.fromEntries(held),
       part: part?.id,
       tab: tab?.id === "facts" ? undefined : tab?.id,
       fact: one("fact", opened().join(",") || undefined),
-      job: job?.id, step: step?.id, briefing: job && at.briefing, reach: reach?.id,
+      job: job?.id, step: step?.id, briefing: (!job?.begin || job.brief) && job && at.briefing, reach: reach?.id,
       rest: part && ["shown", "hidden"].includes(at.rest ?? "") ? at.rest : undefined,
       hidden: one("hidden", hidden().join(",") || undefined) && (at.rest === "hidden" ? without(part?.id) : hidden().join(",")),      // alone, and hidden: nothing would be left
       cut: cut ? at.cut : undefined,
@@ -380,7 +383,7 @@ export async function startComponentApp() {
     at = real(); if (gone) write(); else if (hrefOf(at) !== location.hash) put({});
     const job = work?.job; work = workAt(card, at); through = card.work?.find((w) => w.id === at.reach); if (job !== work?.job) seen = new Set();
     const driven = work?.job.begin ? work.job : undefined, sim = at.tab === "run" || driven ? (await SIMULATIONS[card.id]!.load()).simulation : undefined; if (mine !== turn) return;
-    if (through) openReach(through); else if (sim) openRun(sim, driven); else if (work) drawJob(); else drawCard();
+    if (through) openReach(through); else if (sim && driven && work!.briefing) tell([driven.id, "brief"], BRIEF, home("jobs"), [h("p", "cp-about", driven.about)], new Lesson(driven, card, sim, "").brief(factOf), { cls: "cp-jobscroll", foot: driven.note }); else if (sim) openRun(sim, driven); else if (work) drawJob(); else drawCard();
     const yard = (run as Running | undefined)?.ready; if (yard) {      // a machine that is steered: it stands in a yard of its own, and the model alone is put away
       view?.hide(); ready = beside = undefined; framed = ""; canvas.hidden = move.hidden = true; stage.dataset.state = "loading"; tools.replaceChildren(); note.replaceChildren(h("p", null, "Loading the model."));
       try { await yard; } catch (e) { if (mine === turn) { note.replaceChildren(h("p", null, "The yard did not open. " + (e instanceof Error ? e.message : ""))); stage.dataset.state = "failed"; } return; }

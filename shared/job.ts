@@ -10,6 +10,8 @@ export interface Hold { ask: string; by: string; then: string[] }
  *  at one of its options; `view`: where the driver looks from. */
 export interface When { for: number; is: Readonly<Record<string, { least?: number; most?: number } | string>> }
 export const VIEWS = ["cab", "outside", "rear"] as const;
+/** A fact a driven job may name: the component's, or what its run adds to them. */
+export const factOf = (card: ComponentCard, name?: string) => [...card.facts, ...card.simulation?.own ?? []].find((f) => f.name === name);
 /** Whether all of it is so now. */
 export const so = (w: When, is: Read, set: Settings) => Object.entries(w.is).every(([k, x]) => { if (typeof x === "string") return set[k] === x; const v = [is[k]!].flat() as number[]; return v[0]! >= (x.least ?? -Infinity) && v.at(-1)! <= (x.most ?? Infinity); });
 export interface JobStep {
@@ -49,6 +51,8 @@ export interface Job {
   gear?: Record<string, { label: string; carries: number }>;
   /** It is driven: where in the component's run it begins; and the readings that tell at its end how well it went, with what they should be. */
   begin?: string; score?: When["is"];
+  /** It also has a page for whoever knows the work, to read before it: with these facts of the component, or of its run. */
+  brief?: string[];
   steps: JobStep[];
 }
 /** The most one person lifts by hand, in kilograms (ISO 11228-1, reference mass). */
