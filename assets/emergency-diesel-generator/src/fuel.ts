@@ -130,7 +130,8 @@ const pipesOf = (c: C, s: number, which: (i: number) => boolean, hollow: boolean
   return [k.part("pipe_steel", k.merge(ys.flatMap((y, i) => (which(i) ? [s === LEFT ? k.translate(one, [0, y, 0]) : mirrorX(k.translate(one, [0, y, 0]))] : []))))];
 };
 
-const changed = (name: string) => (c: C): Part => c.kit.part(MATERIAL[name]!, into(c, injectorParts(c)[name]!, cylinders(c)[opened(c)]!, LEFT));
+/** A part of the injector to be changed, in the injector's own frame: its node (C_injector in spec/rig.toml) leans, not its meshes. */
+const changed = (name: string) => (c: C): Part => c.kit.part(MATERIAL[name]!, injectorParts(c)[name]!);
 const MATERIAL: Record<string, string> = {
   C_body: "machined", C_nozzle_body: "machined", C_nozzle_tip: "forged", C_cap_nut: "machined", C_spring: "spring_steel", C_push_rod: "machined",
   C_spring_plate: "machined", C_adjusting_screw: "fitting", C_closing_nut: "fitting", C_slot_filter: "fitting", C_sealing_ring: "rubber", C_copper_washers: "copper",
