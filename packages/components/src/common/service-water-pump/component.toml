@@ -166,7 +166,7 @@ mass = { value = "1245 kg", range = 250, class = "document", evidence = "[4] p. 
 density = { value = "7850 kg/m3" }
 removable = true
 off-first = ["stuffing-box"]
-before-lifting = { value = ["Outlet valve locked shut, head empty", "Pump stands on the beams"] }
+before-lifting = { value = ["Outlet valve locked shut, head empty", "Pump stands on the beams", "Head guided clear of the shaft"] }
 leaves-open = true
 
 [types.top-column]
