@@ -305,7 +305,7 @@ rpy = ["pi / 2", "0", "0"]
 [work.injector]
 node = "C_injector"
 label = "Injector of the opened cylinder"
-things = "nuts"
+things = "places"
 points = [
   ["(injector.studs[1] / 2) * cos(place.bank) + ((engine.stroke / 2 + engine.rod + piston.crown + piston.clearance) + (injector.flange[3] + injector.flange[2] + injector.stud_nut[1]) * cos(injector.tilt)) * sin(place.bank)", "-(injector.flange[3] + injector.flange[2] + injector.stud_nut[1]) * sin(injector.tilt)", "place.crank - (injector.studs[1] / 2) * sin(place.bank) + ((engine.stroke / 2 + engine.rod + piston.crown + piston.clearance) + (injector.flange[3] + injector.flange[2] + injector.stud_nut[1]) * cos(injector.tilt)) * cos(place.bank)"],
   ["(-injector.studs[1] / 2) * cos(place.bank) + ((engine.stroke / 2 + engine.rod + piston.crown + piston.clearance) + (injector.flange[3] + injector.flange[2] + injector.stud_nut[1]) * cos(injector.tilt)) * sin(place.bank)", "-(injector.flange[3] + injector.flange[2] + injector.stud_nut[1]) * sin(injector.tilt)", "place.crank - (-injector.studs[1] / 2) * sin(place.bank) + ((engine.stroke / 2 + engine.rod + piston.crown + piston.clearance) + (injector.flange[3] + injector.flange[2] + injector.stud_nut[1]) * cos(injector.tilt)) * cos(place.bank)"],

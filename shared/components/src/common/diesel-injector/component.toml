@@ -14,8 +14,8 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Holds the fuel back until the pressure lifts a needle, then sprays it as mist into the cylinder.", label = "What it does" }
-length = { value = "330 mm", range = 50, unit = "mm", label = "Length", evidence = "Not published; drawn size assumed." }
+function = { value = "Holds the fuel back until the pressure lifts a needle, then sprays it as mist into the cylinder. Its values here are those of railway engines of this family, rated lower than the set it sits in; ours may be set otherwise.", label = "What it does" }
+length = { value = "344 mm", range = 50, unit = "mm", label = "Length", evidence = "Not published; the drawn size, assumed." }
 diameter = { value = "60 mm", range = 10, unit = "mm", label = "Thickness of the body", evidence = "Not published; drawn size assumed." }
 mass = { value = "6 kg", range = 1.5, unit = "kg", label = "Mass as it is lifted out", class = "computed", evidence = "Not published; computed from the drawn size, which is assumed." }
 opening-pressure = { value = [31.4, 31.9], unit = "MPa", label = "Pressure that lifts the needle, lowest and highest", class = "document", evidence = "[1] p. 5, section 1.2: 320 to 325 kgf/cm²; the same in [2] section 8.2.12.2." }
@@ -29,7 +29,7 @@ hole-diameter = { value = "0.4 mm", unit = "mm", label = "Diameter of a spray ho
 tilt = { value = 30, unit = "deg", label = "Tilt against the cylinder", class = "document", evidence = "[3] p. 1, degrees." }
 flange-torque = { value = "98 N.m", range = 19.5, unit = "N.m", label = "Torque at the two nuts that hold it", class = "document", evidence = "[3] p. 1: 78.5 to 117 N·m." }
 life = { value = "12500 h", range = 2500, unit = "h", label = "Running hours for which the wear of its holes stays within the limit", class = "document", evidence = "[3] p. 1: 10,000 to 15,000 h." }
-before-running = { value = ["New ring on", "Sprays as mist, with a clear chatter", "No drop in 15 seconds"], label = "Before it goes into the engine, in this order" }
+before-running = { value = ["Sprays as mist, with a clear chatter", "No drop in 15 seconds", "New ring on"], label = "Before it goes into the engine, in this order; the ring after the bench, whose clamp can nick it" }
 off-first = { label = "Must be off first" }
 before-lifting = { label = "Before it is lifted" }
 before-refitting = { label = "Before it goes back" }
