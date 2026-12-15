@@ -6,6 +6,7 @@ import { OUTSIDE, viewsOf, type View } from "../../shared/manifest.ts";
 import { inside } from "../../shared/ground.ts";
 import type { Field, Place, Run, World } from "../../shared/simulation.ts";
 import { moveParts } from "./component-view.ts";
+import { BLURS, blur, type Blur } from "./drive-blur.ts";
 import { chance, DARK, Ground, surroundings, thing, type Around } from "./drive-look.ts";
 import type { PlacedAsset } from "./room-assets-renderer.ts";
 
@@ -97,11 +98,16 @@ export class Yard {
   private readonly head = { aside: 0, up: 0 }; private readonly ground = new Ground(); private readonly machine = new THREE.Group(); private readonly falling = new Falling();
   private fields: Loose[] = []; private readonly things = new Map<string, { o: THREE.Object3D; size: THREE.Vector3; middle: THREE.Vector3 }>(); private tool?: THREE.Object3D; private corners: THREE.Vector3[] = []; private heading = 0; private around?: Around; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
   /** The machine's longest side, m, and how much smaller or larger that is than usual. */ private readonly long: number; private readonly scale: number; /** The ground itself, the largest field; how high the machine is above it, m. */ private earth!: World["fields"][number]; private air = 0;
-  constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run) {
+  /** What turns on and on, in groups that turn alike: how far round each is, and the discs of those that have blades. */ private readonly turns: { nodes: readonly string[]; angle: number; blurs: Blur[] }[]; private readonly calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run, turning: readonly (readonly string[])[] = []) {
     this.views = viewsOf(model.asset.manifest.datums); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     // the model is placed by a point of its floor; here its own origin stands where the run says
     const [x, y, z] = model.release.anchor, own = new THREE.Group(); own.position.set(x, z, -y); own.add(model.holder); this.machine.add(own); this.scene.add(this.machine, this.falling.mesh); for (const l of model.screenLights) l.removeFromParent();
     this.machine.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(model.holder); box.getSize(this.size); box.getCenter(this.middle);
+    const { joints } = model.asset.manifest; this.turns = turning.map((nodes) => ({ nodes, angle: 0, blurs: nodes.flatMap((n) => {
+      const part = model.objects.get(n), j = joints.findLast((j) => j.child === n && j.type === "revolute"), on = j && model.objects.get(j.id); if (!part) return [];
+      return blur(part, (on ?? part).getWorldPosition(new THREE.Vector3()), on ? new THREE.Vector3().fromArray(j!.axis!).transformDirection(on.matrixWorld) : new THREE.Vector3(0, 1, 0)) ?? [];
+    }) }));
     const [least, most] = FITS; this.long = Math.max(...this.size.toArray()); this.scale = this.long < least ? this.long / least : Math.max(1, this.long / most); this.round.away = Math.max(NEAR, AWAY * this.scale); this.begin(run);
   }
   /** How near and how far the outside camera can be, m; and how low: what flies can be looked up at. */
@@ -137,9 +143,10 @@ export class Yard {
     for (const id of gone) { this.clear(this.things.get(id)!.o); this.things.delete(id); } for (const s of over.size.slice(n + 1)) s.set(0, 0, 0, 1);
   }
   private clear(o: THREE.Object3D) { o.removeFromParent(); o.traverse((m) => { if (m instanceof THREE.Mesh) { m.geometry.dispose(); if (m instanceof THREE.InstancedMesh) m.dispose(); for (const x of [m.material].flat()) x.dispose(); } }); }
-  /** The machine and its yard as the run is now. `seconds` of the run since the last time; `joints` and `turning` as a component's view poses a model. */
-  follow(joints: Readonly<Record<string, number>>, turning: readonly string[], angle: number, seconds: number) {
-    const at = this.run.place!(), world = this.run.world!(), { over } = this.ground; moveParts(this.model, joints, turning, angle); stand(this.machine, at); this.machine.updateMatrixWorld(true);
+  /** The machine and its yard as the run is now. `seconds` of the run since the last time; `joints` as a component's view poses a model; `rates`: how many times a second each group turns. */
+  follow(joints: Readonly<Record<string, number>>, rates: readonly number[], seconds: number) {
+    const angles: Record<string, number> = {}; for (const [i, t] of this.turns.entries()) { const rate = rates[i] ?? 0; if (!this.calm) t.angle = (t.angle + Math.min(rate, BLURS) * 2 * Math.PI * seconds) % (2 * Math.PI); for (const b of t.blurs) b.show(rate > BLURS); for (const n of t.nodes) angles[n] = t.angle; }
+    const at = this.run.place!(), world = this.run.world!(), { over } = this.ground; moveParts(this.model, joints, Object.keys(angles), angles); stand(this.machine, at); this.machine.updateMatrixWorld(true);
     for (const f of this.fields) f.follow(); this.put(world.things); this.falling.follow(world.falling, seconds);
     const c = this.middle.clone().applyEuler(new THREE.Euler(0, at.yaw, 0)); over.at[0]!.set(at.x + c.x, -at.y + c.z, Math.cos(at.yaw), Math.sin(at.yaw));
     // the higher it is, the less sky it keeps off the ground and the softer the edge of that; half a metre is how much the ground under a machine on wheels can be uneven
@@ -182,7 +189,7 @@ export class Yard {
   }
   /** Whether the head or the outside camera is still on its way. */
   get turning() { return this.head.aside !== this.look.aside || this.head.up !== this.look.up || this.eye === OUTSIDE && (!!this.look.aside || Math.abs(this.left) > 1e-6); }
-  dispose() { for (const f of this.fields) f.dispose(); this.put([]); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.model.dispose(); }
+  dispose() { for (const t of this.turns) for (const b of t.blurs) b.dispose(); for (const f of this.fields) f.dispose(); this.put([]); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.model.dispose(); }
 }
 /** The corners of the box round a part, in its own axes. */
 function corners(o: THREE.Object3D) {

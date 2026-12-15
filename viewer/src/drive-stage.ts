@@ -71,8 +71,8 @@ export interface Drive {
   /** The run goes on, or waits; another has begun; a setting has changed. */ begun(on: boolean): void; begin(): void; changed(): void;
   stop(): void;
 }
-/** What it needs of the page. `lesson`: what is learned here; the line above tells its steps. `bar`, `again`: the page's own buttons, which stand in the overlay: to go on and wait, to start again. `joints`: which reading moves which joint, as the component's card says. */
-export interface Asks { stage: HTMLElement; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; /** from where it began, once more */ anew(): void; run(): Run; angle(): number; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: string | undefined): void }
+/** What it needs of the page. `lesson`: what is learned here; the line above tells its steps. `bar`, `again`: the page's own buttons, which stand in the overlay: to go on and wait, to start again. `joints`: which reading moves which joint, as the component's card says; `turns`: which reading, in revolutions a minute, turns which nodes of the model. */
+export interface Asks { stage: HTMLElement; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; turns: readonly { by: string; nodes: readonly string[] }[]; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; /** from where it began, once more */ anew(): void; run(): Run; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: string | undefined): void }
 
 export async function openDrive(o: Asks): Promise<Drive> {
   // a lesson teaches the real levers: there the simple way is not there at all, unless the lesson is driven by it
@@ -81,7 +81,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
   const shell = o.stage.parentElement!, panel = shell.querySelector<HTMLElement>(".cp-panel"), inert = !!panel?.inert, ask = (on: boolean) => { shell.classList.toggle("cp-asked", on); if (panel) panel.inert = !on; about.setAttribute("aria-expanded", String(on)); };
   const about = button(o.release.label, () => ask(!shell.classList.contains("cp-asked")), "dr-about"); about.prepend(icon("layers")); about.title = "Settings, curves and what to bear in mind";
   const style = h("style", null, css), canvas = h("canvas"), reads = h("div", "dr-reads"), warn = h("strong"), place = h("b"), line = h("span"), next = fixed("KeyC", "button8"), says = h("div", "dr-says", warn, place, line, next), root = h("div", "dr", style, canvas, says, about); shell.classList.add("cp-driven"); ask(false); canvas.tabIndex = 0; canvas.setAttribute("aria-label", "The machine in its yard. Drag to look round.");
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }), model = new PlacedAsset(asset, o.release, "driven"), yard = new Yard(renderer, model, o.run()); let fresh = true, wide = 0, high = 0, passed = 0;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }), model = new PlacedAsset(asset, o.release, "driven"), yard = new Yard(renderer, model, o.run(), o.turns.map((t) => t.nodes)); let fresh = true, wide = 0, high = 0, passed = 0;
   const switches = table.filter((s) => s.options.some((x) => x.by?.length));
   const choose = (id: string, among: readonly string[]) => o.choose(id, among[(among.indexOf(o.run().settings[id]!) + 1) % among.length]!);
   const { views } = yard, look = (eye: string) => { yard.eye = eye; canvas.classList.toggle("dr-mirror", !!yard.view.mirror); for (const b of eyes) b.setAttribute("aria-pressed", String(b.dataset.key === eye)); o.seen(eye === views[0]!.id ? undefined : eye); fresh = true; };
@@ -145,7 +145,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
     begun(on) { fresh = true; if (on) hud.classList.add("dr-begun"); hud.classList.toggle("dr-waits", !on); if (on ? !asked : root.dataset.hand === "pad" && !asked) open(!on, false); },
     show(real, playing) {
       if (!playing && !fresh && !yard.turning) return; const run = o.run(), is = run.read(); fresh = false; sound?.hear(playing ? is : undefined);
-      const now = stands(is); yard.follow({ ...Object.fromEntries(Object.entries(o.joints).map(([id, { by, times }]) => [id, most(is[by]!) * times])), ...lead(now) }, sim.turns?.parts ?? [], o.angle(), passed); passed = 0; yard.draw(wide, high, real);
+      const now = stands(is); yard.follow({ ...Object.fromEntries(Object.entries(o.joints).map(([id, { by, times }]) => [id, most(is[by]!) * times])), ...lead(now) }, o.turns.map((t) => most(is[t.by]!) / 60), passed); passed = 0; yard.draw(wide, high, real);
       can(); for (const l of levers) l.show(now); for (const { r, value } of numbers) { const t = told(r, is[r.id]!); if (value.textContent !== t) value.textContent = t; }
       if (lesson && playing) { const { at } = lesson; lesson.go(run, yard.eye); if (at !== lesson.at) { light(); rises = !lesson.step && yard.eye === OUTSIDE; } }
       if (rises) { yard.round.up += real * RISE; rises = yard.round.up < OVER; }

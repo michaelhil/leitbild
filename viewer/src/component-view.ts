@@ -105,13 +105,13 @@ export function closedSolid(g: THREE.BufferGeometry): boolean {
 }
 
 /** Puts joints of a model where they stand now (metres or radians, no further than they go), every other as it was built, and turns parts by an
- *  angle from how they were built: about the axis of the joint that a part hangs on, or else about the upright one through where it stands. */
-export function moveParts(p: PlacedAsset, joints: Readonly<Record<string, number>>, turning: readonly string[], angle: number) {
-  const all = p.asset.manifest.joints, hung = new Map(turning.map((n) => [n, all.findLast((j) => j.child === n && j.type === "revolute")])), pose: Record<string, JointValue> = {};
+ *  angle from how they were built, all by the same or each by its own: about the axis of the joint that a part hangs on, or else about the upright one of the model (which may lean) through where it stands. */
+export function moveParts(p: PlacedAsset, joints: Readonly<Record<string, number>>, turning: readonly string[], angle: number | Readonly<Record<string, number>>) {
+  const by = (n: string) => typeof angle === "number" ? angle : angle[n]!, all = p.asset.manifest.joints, hung = new Map(turning.map((n) => [n, all.findLast((j) => j.child === n && j.type === "revolute")])), pose: Record<string, JointValue> = {};
   for (const j of all) if (joints[j.id] !== undefined) pose[j.id] = clamp(joints[j.id]!, j.lower, j.upper);
-  for (const j of hung.values()) if (j) pose[j.id] = (j.neutral as number) + angle;
+  for (const [n, j] of hung) if (j) pose[j.id] = (j.neutral as number) + by(n);
   p.apply({ x: 0, y: 0, yaw: 0, pose } as Parameters<PlacedAsset["apply"]>[0], false);
-  for (const [n, j] of hung) { const o = p.objects.get(n); if (!o || j) continue; const still = (o.userData.still ??= o.quaternion.clone()) as THREE.Quaternion, up = new THREE.Vector3(0, 1, 0).applyQuaternion(o.parent!.getWorldQuaternion(new THREE.Quaternion()).invert()); o.quaternion.setFromAxisAngle(up, angle).multiply(still); }
+  for (const [n, j] of hung) { const o = p.objects.get(n); if (!o || j) continue; const still = (o.userData.still ??= o.quaternion.clone()) as THREE.Quaternion, up = new THREE.Vector3(0, 1, 0).applyQuaternion(p.holder.getWorldQuaternion(new THREE.Quaternion())).applyQuaternion(o.parent!.getWorldQuaternion(new THREE.Quaternion()).invert()); o.quaternion.setFromAxisAngle(up, by(n)).multiply(still); }
   p.holder.updateMatrixWorld(true);
 }
 
