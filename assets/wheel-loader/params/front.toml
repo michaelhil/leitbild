@@ -31,7 +31,7 @@ foot = { value = 0.1, unit = "m", class = "assumed", basis = "by_eye", tier = "c
 lug = { value = [0.04, 0.07, 0.09], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two plates round an eye, from and to above its middle, and their radius." }
 
 [lock_bar]
-size = { value = [0.53, 0.04, 0.06], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing: the red bar is 0.55 long and 0.08 high with both its plates; its width is ours [from pin to pin, half its width, height]." }
+size = { value = [0.53, 0.022, 0.06], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing: the red bar is 0.55 long and 0.08 high with both its plates; its width is ours [from pin to pin, half its width, height]." }
 place = { value = [0.33, 0.435, 0.785], unit = "m", range = 0.04, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing: low on the front frame, left, 1.05 to 1.60 behind the front axle and 0.78 to 0.86 up. That it turns about its rear end, and how far aside it lies, is ours; turned half round it reaches across the joint." }
 lug = { value = [0.05, 0.75, 0.78], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lug on the front frame that carries its pin [radius, from, to height]." }
 
