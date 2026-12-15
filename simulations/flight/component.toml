@@ -11,6 +11,7 @@ evidence = "Own engineering judgement; read from no source."
 air-density = { value = "1.225 kg/m3", label = "Air at the sea", class = "document", evidence = "The standard atmosphere, 15 °C. Higher up it thins as that standard says." }
 rotor-loss = { value = 1.15, range = 0.05, label = "Power to push the air down, as a share of the least that physics allows", evidence = "A usual figure in textbooks on helicopters: the air does not go down evenly." }
 motor-share = { value = 0.8, range = 0.05, label = "Share of the battery's power that motors and their drives pass on to the rotors", evidence = "Own estimate. It changes little: the time in the air is stated, and what the blades lose is set so that it comes out." }
+rotor-drag = { value = 0.02, range = 0.007, label = "A rotor drags, as a share of its pull for each m/s of air that comes from the side", evidence = "A pilot's judgement who read the first version: let go, such a machine loses 0.15 to 0.3 of its speed a second, and that is 0.015 to 0.03 of its weight for each m/s. Taken out of the drag of the body, so that the top speed stays; what flying costs is left as it was. The same share of pull goes when the air comes from above." }
 thrust-number = { value = 0.1, range = 0.03, label = "How hard a rotor pulls for its size and speed, as a bare number", evidence = "Usual for rotors of small machines. Only the speed at which they are seen to turn follows from it." }
 load-drag = { value = 1.0, range = 0.2, label = "Drag number of a load, for its width times its height", evidence = "Own estimate: a blunt box. This rule came in after the first one, drag from the top speed with a load, had failed on paper for the first-person drone. So that line is no independent proof." }
 # how it answers
@@ -21,6 +22,9 @@ landing-from = { value = "3 m", label = "Height above the ground from which it c
 take-off-height = { value = "5 m", label = "Rises to this height by itself", class = "decided", evidence = "Our choice: above people and loads." }
 landing-slope = { value = "12 deg", range = 4, label = "Steepest ground it can stand on", evidence = "Own estimate. The mildest side of our bank has 15 degrees." }
 hover-pace = { value = "8 m/s", range = 2, label = "Speed over the ground that a full lever asks of a winged machine on its rotors", class = "decided", evidence = "Our choice: such a hover is for the last hundred metres." }
+hover-kept = { value = "20 %", unit = "%", label = "Kept in its lift battery, beyond the stated time of hover", class = "computed", evidence = "The fact sheet of the vertical take-off aircraft: its 200 s leave a fifth, and take 7.2 kW." }
+side-area = { value = "0.8 m2", range = 0.3, label = "What the wind from the side meets of a winged machine on its rotors, with its drag number", evidence = "A pilot's judgement for body, booms and tail of one of 40 kg: some 70 N in 12 m/s." }
+change-height = { value = "60 m", range = 15, label = "Comes to this height on its wing before its rotors take over and bring it down", class = "decided", evidence = "The sum for the time of hover in the fact sheet of the vertical take-off aircraft: back and down from 60 m takes about 55 s of 200." }
 hover-low = { value = "25 %", unit = "%", label = "Its lift battery is low at", class = "decided", evidence = "Our choice: 50 seconds for one that has 200; coming down from 60 m takes about 55." }
 # the wing
 slowest = { value = 1.2, label = "Slowest it accepts on its wing, times the stall speed", class = "decided", evidence = "The usual margin, and the one in the fact sheets of both winged machines. In a bank more, for the wing then has to carry more." }
@@ -36,6 +40,7 @@ propeller-large = { value = "2300 rpm", range = 300, label = "The large propelle
 # wind and fence
 gust-share = { value = 0.3, range = 0.1, label = "How far gusts go above and below the wind, at most", evidence = "Own estimate for open country by day." }
 gust-periods = { value = [5, 13, 31], unit = "s", label = "The gusts are three waves in time, as long as this", class = "decided", evidence = "Our choice: they hardly ever come together, and every run has the same." }
+wind-low = { value = 0.14, range = 0.04, label = "The wind grows with height up to 10 m, as this power of it", class = "document", evidence = "The usual seventh root for open country. At 1 m some 70 % are left. Above 10 m it stays the same here; really it goes on growing." }
 wind-builds = { value = "1 m/s2", label = "The wind goes to its new strength by", class = "decided", evidence = "Our choice: somebody changes it while the machine flies." }
 fence-near = { value = [500, 120], unit = "m", label = "Fence of the small ones: how far from home to each of its four sides, and how high above home", class = "decided", evidence = "Our practice place. 120 m above the ground is the usual limit in Europe." }
 fence-far = { value = [10000, 8000], unit = "m", label = "The same for the winged ones", class = "decided", evidence = "Our practice place: a circle of 4 km fits in, and their own highest height comes first." }
