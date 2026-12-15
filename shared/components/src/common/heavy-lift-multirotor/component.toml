@@ -124,6 +124,7 @@ label = "Nose"
 function = { value = "The front of the body, low and blunt. Behind one dark window across its whole width sit two pairs of small cameras and the radar that see what is in the way." }
 material = "Moulded plastic, dark window"
 mass = { value = "2.6 kg", range = 0.8 }
+density = { value = "1290 kg/m3", class = "computed", evidence = "2.6 kg over the 2.0 l its closed shape holds as drawn." }
 removable = false
 
 [types.lid]
@@ -133,6 +134,7 @@ label = "Lid over the batteries"
 function = { value = "Keeps rain off the batteries. Two latches at the rear, hinged in front: it stands open by itself while the batteries are changed." }
 material = "Moulded plastic"
 mass = { value = "1.2 kg", range = 0.4 }
+density = { value = "520 kg/m3", class = "computed", evidence = "1.2 kg over the 2.3 l its closed shape holds as drawn; really it is hollow." }
 removable = false
 
 [types.centre-frame]
@@ -142,6 +144,7 @@ label = "Centre frame with the load rail"
 function = { value = "Carries everything. Under it run two short rails with four keyholes: every load has four studs that go up into them and forward, then a lever on each side is turned across behind the studs. Sensors in the rails weigh the load. Flight computer and cables lie inside." }
 material = "Aluminium and carbon plate"
 mass = { value = "8.5 kg", range = 2 }
+density = { value = "1230 kg/m3", class = "computed", evidence = "8.5 kg over the 6.9 l its closed shape holds as drawn." }
 removable = false
 
 [types.arm]
@@ -152,6 +155,7 @@ function = { value = "Holds a pair of motors out. Folds back beside the body for
 material = "Carbon tube, aluminium hinge"
 count = "4 count"
 mass = { value = "1.5 kg", range = 0.4, evidence = "With hinge and lock." }
+density = { value = "660 kg/m3", class = "computed", evidence = "1.5 kg over the 2.3 l its closed shape holds as drawn." }
 removable = false
 
 [types.motor-pod]
@@ -162,6 +166,7 @@ function = { value = "Two motors back to back at the end of an arm, with what dr
 material = "Aluminium, copper and steel"
 count = "4 count"
 mass = { value = "4.6 kg", range = 1, evidence = "What the other parts leave of 42.5 kg, shared by four." }
+density = { value = "1150 kg/m3", class = "computed", evidence = "4.6 kg over the 4.0 l its closed shape holds as drawn." }
 removable = false
 
 [types.blade]
@@ -172,6 +177,7 @@ function = { value = "Two to a rotor, each on a bolt of its own, so that it fold
 material = { value = "Carbon fibre and plastic", class = "document", evidence = "[1] [2]" }
 count = "16 count"
 mass = { value = "0.16 kg", range = 0.06 }
+density = { value = "250 kg/m3", class = "computed", evidence = "0.16 kg over the 0.64 l its closed shape holds as drawn; really it is hollow." }
 removable = false
 
 [types.battery]
@@ -182,6 +188,7 @@ function = { value = "Two side by side, pushed in from above until they click. B
 material = "Lithium cells in a ribbed plastic case"
 count = "2 count"
 mass = { value = "11.3 kg", range = 0.2, class = "document", evidence = "[1]" }
+density = { value = "850 kg/m3", class = "computed", evidence = "11.3 kg over the 13.4 l its closed shape holds as drawn." }
 removable = true
 before-lifting = { value = ["Motors still, machine switched off", "Lid open"], evidence = "The first after [3] p. 42." }
 
@@ -192,6 +199,7 @@ label = "Skids"
 function = { value = "Two straight runners on four legs that stand out wider than the body, so that it does not tip and a load passes between them from the side." }
 material = "Aluminium tube, rubber shoes"
 mass = { value = "2.9 kg", range = 0.8, evidence = "Both, with their legs." }
+density = { value = "790 kg/m3", class = "computed", evidence = "2.9 kg over the 3.7 l its closed shape holds as drawn." }
 removable = false
 
 [types.pilot-camera]
@@ -201,6 +209,7 @@ label = "Pilot's camera"
 function = { value = "What the pilot sees. It only tilts: ahead on the way, straight down for setting a load on its mark." }
 material = "Aluminium, glass"
 mass = { value = "0.3 kg", range = 0.1 }
+density = { value = "1290 kg/m3", class = "computed", evidence = "0.3 kg over the 0.23 l its closed shape holds as drawn." }
 removable = false
 
 [types.satellite-aerial]
@@ -210,6 +219,7 @@ label = "Satellite aerial"
 function = { value = "A flat plate on the lid, only with the dark dress. Carries the link over a satellite when the place lies behind a hill." }
 material = "Plastic and aluminium"
 mass = { value = "1.1 kg", range = 0.2, class = "decided", evidence = "A small one on the market, 299 x 259 x 39 mm, weighs 1.1 kg [10]; seen in a search extract only." }
+density = { value = "470 kg/m3", class = "computed", evidence = "1.1 kg over the 2.3 l its closed shape holds as drawn; really it is hollow." }
 removable = false
 
 # ---- what hangs on the rail, one at a time
@@ -220,6 +230,7 @@ label = "Spray tank"
 function = { value = "A broad, low tank that fills the space between the skids. Two pumps under it press the liquid to a spinning disc at the end of each rod, under the rear rotors. Filled through the neck on its left side while it hangs on the machine." }
 material = { value = "Milky polyethylene", class = "document", evidence = "[2] The sprayer's: HDPE. That it looks milky is from pictures." }
 mass = { value = "8 kg", range = 2, evidence = "Empty, with plate 1.0, tank 3.5, two pumps 2.0 and two rods 1.5." }
+density = { value = "207 kg/m3", class = "computed", evidence = "8 kg over the 38.7 l its closed shape holds as drawn; really it is hollow." }
 removable = true
 before-lifting = { value = ["Tank empty and rinsed, gloves on", "Both rods folded, plug out", "Both load levers open"], evidence = "Hose and plug come off first on the sprayer too [3] p. 69." }
 
@@ -230,6 +241,7 @@ label = "Cargo box"
 function = { value = "A foam box in an aluminium frame for parcels, tools, medicine or food. Its left side is a flap, so it can be emptied while it hangs on the machine." }
 material = { value = "Hard foam, aluminium frame", class = "document", evidence = "[1]" }
 mass = { value = "4.5 kg", range = 1, class = "decided", evidence = "Empty, with its plate. The real one 3 kg [1]. That leaves 25.5 kg for the goods." }
+density = { value = "38 kg/m3", class = "computed", evidence = "4.5 kg over the 117.5 l its closed shape holds as drawn; really it is hollow." }
 removable = true
 before-lifting = { value = ["Rotors still, box steadied by two people", "Both levers of the box open"] }
 
@@ -240,6 +252,7 @@ label = "Cargo sack"
 function = { value = "A cloth sack in four straps under the same plate, for rope, hose, feed or blankets. It takes the shape of what is in it." }
 material = "Coated cloth, straps, aluminium plate"
 mass = { value = "1.5 kg", range = 0.5, evidence = "Empty. Up to 28.5 kg go in." }
+density = { value = "24 kg/m3", class = "computed", evidence = "1.5 kg over the 62.7 l its closed shape holds as drawn; really it is hollow." }
 removable = true
 before-lifting = { value = ["Rotors still, sack steadied by two people", "Both levers of the sack open"] }
 
@@ -250,6 +263,7 @@ label = "Supply canister"
 function = { value = "A long round container, closed against water, for medicine, blood, batteries or spare parts. A lid with a clamp ring at each end, two carrying handles. Opened by hand on the ground." }
 material = "Dark plastic, aluminium clamp rings"
 mass = { value = "5 kg", range = 1.5, evidence = "Empty, with its plate and two cradles. With the satellite aerial on board 23.9 kg go in." }
+density = { value = "99 kg/m3", class = "computed", evidence = "5 kg over the 50.3 l its closed shape holds as drawn; really it is hollow." }
 removable = true
 before-lifting = { value = ["Rotors still, canister steadied by two people", "Both levers of the canister open"] }
 

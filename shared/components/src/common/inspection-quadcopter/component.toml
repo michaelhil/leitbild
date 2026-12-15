@@ -106,6 +106,7 @@ label = "Hull"
 function = { value = "Carries everything: the roots of the arms at its corners, the electronics inside, the batteries in its tail. Wide at the shoulders, narrow behind." }
 material = "Moulded plastic with glass fibre, the lower tray near-black"
 mass = { value = "1.31 kg", range = 0.4, class = "computed", evidence = "What the other parts leave of 3.8 kg, with its electronics." }
+density = { value = "690 kg/m3", class = "computed", evidence = "1.31 kg over the 1.9 l its closed shape holds as drawn." }
 removable = false
 
 [types.lid]
@@ -115,6 +116,7 @@ label = "Lid with handle"
 function = { value = "Closes the hull against rain and lets its warmth out through slots. The handle on it carries the machine, folded or open, with motors stopped." }
 material = "Moulded plastic, light grey; the grip orange rubber"
 mass = { value = "0.22 kg", range = 0.08 }
+density = { value = "610 kg/m3", class = "computed", evidence = "0.22 kg over the 0.36 l its closed shape holds as drawn." }
 removable = false
 
 [types.arm]
@@ -124,6 +126,7 @@ label = "Arm"
 function = { value = "Holds a motor out from the hull. It turns about an upright pin at its root and folds along the hull; a collar with an orange lever locks it." }
 material = "Carbon fibre tube, plastic root and collar"
 mass = { value = "0.25 kg", range = 0.08 }
+density = { value = "910 kg/m3", class = "computed", evidence = "0.25 kg over the 0.28 l its closed shape holds as drawn." }
 count = "4 count"
 removable = false
 daily-check = "Collar tight, white marks in line, no play at the root. A loose collar: do not start."
@@ -135,6 +138,7 @@ label = "Leg"
 function = { value = "Stands under the root of an arm and keeps the camera off the ground. It is pulled out for the case." }
 material = "Carbon fibre tube with a rubber foot"
 mass = { value = "0.07 kg", range = 0.03 }
+density = { value = "710 kg/m3", class = "computed", evidence = "0.07 kg over the 0.10 l its closed shape holds as drawn." }
 count = "4 count"
 removable = true
 
@@ -153,6 +157,7 @@ label = "Satellite aerial"
 function = { value = "Two low caps on the rear deck. They tell the machine where it is and, because there are two, which way it points." }
 material = "Plastic cap over a ceramic aerial"
 mass = { value = "0.025 kg", range = 0.01 }
+density = { value = "650 kg/m3", class = "computed", evidence = "0.025 kg over the 0.04 l its closed shape holds as drawn." }
 count = "2 count"
 removable = false
 
@@ -164,6 +169,7 @@ label = "Motor"
 function = { value = "Turns one propeller. The outer bell turns with it, the windings stand still inside. The front ones stand on their arms, the rear ones hang below." }
 material = "Black aluminium bell, copper windings, steel shaft"
 mass = { value = "0.16 kg", range = 0.05 }
+density = { value = "2210 kg/m3", class = "computed", evidence = "0.16 kg over the 0.07 l its closed shape holds as drawn." }
 count = "4 count"
 removable = false
 
@@ -174,6 +180,7 @@ label = "Propeller"
 function = { value = "Two blades on hinges: turning throws them straight, at rest they fold together along the arm. Two propellers turn each way. Nobody reaches under or between them while a battery is in." }
 material = "Nylon with carbon fibre, yellow tips"
 mass = { value = "0.045 kg", range = 0.015 }
+density = { value = "950 kg/m3", class = "computed", evidence = "0.045 kg over the 0.05 l its closed shape holds as drawn." }
 count = "4 count"
 removable = false
 daily-check = "Cracks, nicks, loose hinge. Damaged: change the pair."
@@ -199,6 +206,7 @@ label = "Camera mount"
 function = { value = "Hangs the camera head under the nose on four rubber balls, which keep the shaking of the rotors out of the picture. A ring with a button lets the head go." }
 material = "Aluminium frame, rubber"
 mass = { value = "0.12 kg", range = 0.04 }
+density = { value = "1850 kg/m3", class = "computed", evidence = "0.12 kg over the 0.06 l its closed shape holds as drawn." }
 removable = false
 
 [types.camera-head]

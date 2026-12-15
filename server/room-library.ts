@@ -46,6 +46,7 @@ export const editions = [
   { asset: "emergency-ambulance", version: "1" },
   { asset: "wheel-loader", version: "1" },
   { asset: "heavy-lift-multirotor", version: "1" },
+  { asset: "inspection-quadcopter", version: "1" },
 ] as const;
 /** The one asset a part check is about (tools/check.ts --asset names it for its own tools), and the editions a run builds: that asset's,
  *  and without one all of them. */
