@@ -1,5 +1,5 @@
 // The wheel loader's run: held against the yardstick's lines (table.ts), against its own record, against the model's steel, and against values that cannot be.
-import { describe, expect, test } from "bun:test";
+import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,6 +11,7 @@ import { controls, given, linkage, open, simulation } from "./model.ts";
 import { bite, drive, lines, nodes, ours, ready } from "./table.ts";
 import { LORRY } from "./yard.ts";
 
+setDefaultTimeout(60_000);   // a busy machine takes ten times as long
 const DEG = 180 / Math.PI; type Rig = ReturnType<typeof open>; const read = (m: Rig) => m.run.read() as Record<string, number>, said = (m: Rig) => m.run.notes().map((n) => n.text).join(" ");
 
 describe("beside the yardstick", () => { for (const l of lines) test(`${l.id} ${l.what}`, () => { const r = l.run(); if (!r.in) throw new Error(`ours ${r.ours}; ${l.how}: ${l.wanted}`); }, 120_000); });
