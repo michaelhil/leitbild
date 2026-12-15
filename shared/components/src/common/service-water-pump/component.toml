@@ -110,7 +110,6 @@ material = "Punched steel sheet"
 count = "2 count"
 mass = { value = "4 kg", range = 2, evidence = "Own estimate: a door of 350 x 530, 4 mm sheet with square holes in a plain border." }
 removable = true
-before-lifting = { value = ["Motor locked off"] }
 
 [types.coupling-motor-half]
 is = "machine-part"
@@ -168,7 +167,6 @@ density = { value = "7850 kg/m3" }
 removable = true
 off-first = ["stuffing-box"]
 before-lifting = { value = ["Outlet valve locked shut, head empty", "Pump stands on the beams"] }
-before-refitting = { value = ["Pump stands on the beams"] }
 leaves-open = true
 
 [types.top-column]
@@ -182,7 +180,7 @@ density = { value = "7750 kg/m3" }
 removable = true
 off-first = ["discharge-head"]
 before-lifting = { value = ["Pump stands on the beams"] }
-before-refitting = { value = ["Pump stands on the beams", "Nothing left in the pipe"] }
+before-refitting = { value = ["Nothing left in the pipe"] }
 
 [types.top-shaft]
 is = "machine-part"
@@ -202,7 +200,7 @@ label = "Column section 1"
 [types.column-1.properties]
 off-first = { value = ["top-shaft"] }
 before-lifting = { value = ["Pump stands on the beams"] }
-before-refitting = { value = ["Pump stands on the beams", "Nothing left in the pipe"] }
+before-refitting = { value = ["Nothing left in the pipe"] }
 
 [types.column-2]
 is = "service-water-pump-column"
@@ -210,7 +208,7 @@ label = "Column section 2"
 [types.column-2.properties]
 off-first = { value = ["column-1"] }
 before-lifting = { value = ["Pump stands on the beams"] }
-before-refitting = { value = ["Pump stands on the beams", "Nothing left in the pipe"] }
+before-refitting = { value = ["Nothing left in the pipe"] }
 
 [types.column-3]
 is = "service-water-pump-column"
@@ -218,7 +216,7 @@ label = "Column section 3"
 [types.column-3.properties]
 off-first = { value = ["column-2"] }
 before-lifting = { value = ["Pump stands on the beams"] }
-before-refitting = { value = ["Pump stands on the beams", "Nothing left in the pipe"] }
+before-refitting = { value = ["Nothing left in the pipe"] }
 
 [types.column-4]
 is = "service-water-pump-column"
@@ -226,7 +224,7 @@ label = "Column section 4"
 [types.column-4.properties]
 off-first = { value = ["column-3"] }
 before-lifting = { value = ["Pump stands on the beams"] }
-before-refitting = { value = ["Pump stands on the beams", "Nothing left in the pipe"] }
+before-refitting = { value = ["Nothing left in the pipe"] }
 
 [types.bowls]
 is = "service-water-pump-bowls"
