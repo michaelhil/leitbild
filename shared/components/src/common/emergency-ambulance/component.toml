@@ -9,7 +9,7 @@ evidence = "Own judgement, read from no source. A density is the mean of a thing
 
 [properties]
 function = { value = "Brings a crew of two with their equipment to somebody ill or injured, and takes that person to hospital lying down, with one of the crew beside them. An intensive care vehicle has a ventilator and syringe pumps as well.", label = "What it does" }
-layout = { value = "Our own layout from published parts. Tighter than published ones: beside the side seat 0.13 m is free, the seat does not fold up, and the oxygen cupboard is open to the room.", label = "The inside", class = "decided", evidence = "No inside of a finished Norwegian ambulance is published. An English specification asks for 0.62 m beside the stretcher with the seats folded [7] p. 55, and a closed oxygen cupboard with windows for the gauges and air straight to the outside [7] p. 74." }
+layout = { value = "Our own layout from published parts. Tighter than published ones: beside the side seat 0.13 m is free, the seat does not fold up, and the oxygen cupboard is open to the room. Belted in the head seat nobody reaches the head of a patient sitting up; with the seat slid forward and the stretcher's back down a tall man does, a small woman only with her belt off.", label = "The inside", class = "decided", evidence = "No inside of a finished Norwegian ambulance is published. An English specification asks for 0.62 m beside the stretcher with the seats folded [7] p. 55, and a closed oxygen cupboard with windows for the gauges and air straight to the outside [7] p. 74." }
 not-drawn = { value = ["The word AMBULANSE and the sign with 113, in front, on both sides and at the back", "A sign for oxidising gas on the rear door", "Carrying sheet, short spinal board, warm infusion, blankets, helmets, belt cutter, warning triangles, torch, a portable radio each, intercom", "A suction unit fixed in the vehicle; the one drawn is the portable one"], label = "Asked for, and not drawn", class = "document", evidence = "[8] section 7.1.2 for the markings; for the rest tables 1, 2, 3, 6, 8, 9, 10 and 11. Our models carry no words or signs; the green and white stripe is allowed, not asked for, section 7.1.3." }
 # what people look up first
 length = { value = "5.932 m", range = 0.18, label = "Length, doors shut", class = "document", evidence = "[1] p. 5: without a rear step; the sheet says ± 3 % under its drawing. A second van of this class is 5.986 m long [3] p. 2." }
@@ -428,7 +428,7 @@ removable = true
 is = "machine-part"
 label = "Waste and sharps boxes"
 [types.waste-and-sharps.properties]
-function = { value = "A rigid box for used needles that cannot be opened again, and a bin with a bag beside it." }
+function = { value = "A rigid box for used needles that cannot be opened again, and a bin with a bag beside it. From the side seat it is across the patient: a needle goes into it from the head seat or standing." }
 material = "Plastic"
 removable = false
 

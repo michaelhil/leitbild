@@ -372,7 +372,7 @@ export class ComponentView {
     const at = (out: number, v: number, z: number) => new THREE.Vector3(p.x + out * c - v * s, z, -(p.y + out * s + v * c));
     // a floor under the model is the picture's own; on anything higher somebody stands as on a platform
     if (!o && foot < this.box.min.y + .01) this.floor.position.y = Math.min(ground, foot);
-    else { const q = Math.PI / 2, square = o ? turn : Math.round(turn / q) * q, deck = new THREE.Mesh(new THREE.BoxGeometry(.7, .04, 1.1), new THREE.MeshStandardMaterial({ color: 0x9aa39f, roughness: .8 })); deck.position.set(p.x + .37 * Math.cos(square), w.feet - .02, -(p.y + .37 * Math.sin(square))); deck.rotation.y = square; deck.receiveShadow = deck.castShadow = true; this.sight.add(deck); }
+    else { const q = Math.PI / 2, square = o ? turn : Math.round(turn / q) * q, high = Math.max(.04, w.feet - (ground - this.sight.position.y)), deck = new THREE.Mesh(new THREE.BoxGeometry(.7, high, 1.1), new THREE.MeshStandardMaterial({ color: 0x9aa39f, roughness: .8 })); deck.position.set(p.x + .37 * Math.cos(square), w.feet - high / 2, -(p.y + .37 * Math.sin(square))); deck.rotation.y = square; deck.receiveShadow = deck.castShadow = true; this.sight.add(deck); }
     if (o) this.edge(o, at, w); for (const q of w.points) this.dot(new THREE.Vector3(q.at[0], q.at[2], -q.at[1]), q.seen);
     const here = this.someone?.object(); if (here?.visible) this.people.position.y = foot; this.draw();
   }
