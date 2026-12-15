@@ -46,3 +46,7 @@ test("copper beside steel keeps its own colour: they are told apart already", ()
   const of = shades([face("body", 1, STEEL, square(0, 0, 1, 1)), face("bar", .5, COPPER, square(1, 0, 1, .5))]);
   expect(apart(of.get("bar")!, cutColour(material(COPPER))!)).toBeLessThan(.001);
 });
+test("a part drawn in pieces, a spring that can be pressed, gets one shade, and it differs from what the part touches", () => {
+  const of = shades([face("plate", 1, STEEL, square(0, 0, 1, 1)), face("spring", .3, STEEL, square(1, 0, .3, .3)), face("spring", .4, STEEL, square(1.3, 0, .4, .3)), face("spring", .3, STEEL, square(1.7, 0, .3, .3))]);
+  expect(of.size).toBe(2); expect(apart(of.get("spring")!, of.get("plate")!)).toBeGreaterThan(.12);
+});

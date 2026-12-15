@@ -545,12 +545,12 @@ export class ComponentView {
    *  and an address gives the same picture whichever way it was reached. */
   private shades(): Map<THREE.Mesh, THREE.Color> {
     const at = [...this.plane.normal.toArray(), this.plane.constant].map((x) => x.toFixed(5)).join(); if (this.shaded?.at === at) return this.shaded.colours;
-    const faces: Face<THREE.Mesh>[] = [];
+    const faces: Face[] = [], keys = new Map<THREE.Mesh, string>();
     for (const [m, own] of this.own) {
       const colour = !Array.isArray(own) && cutColour(own), box = this.built.get(m)!, stood = this.stood.get(m)!; if (!colour || !this.plane.intersectsBox(box) || !closedSolid(m.geometry)) continue;
-      const rim = this.rim(m, stood); if (rim.length) faces.push({ key: m, size: box.getSize(new THREE.Vector3()).length(), colour, rim });
+      const rim = this.rim(m, stood); const node = String(m.userData.roomMember), key = `${this.partOf(node) ?? node} ${(own as THREE.Material).name}`; if (rim.length) { keys.set(m, key); faces.push({ key, size: box.getSize(new THREE.Vector3()).length(), colour, rim }); }
     }
-    this.shaded = { at, colours: shades(faces) }; return this.shaded.colours;
+    const colours = shades(faces); this.shaded = { at, colours: new Map([...keys].map(([m, key]) => [m, colours.get(key)!])) }; return this.shaded.colours;
   }
   /** Where the plane meets a solid's surface, in pieces of two points, each turning the way its triangle does. */
   private rim(m: THREE.Mesh, placed = m.matrixWorld): Float32Array {
