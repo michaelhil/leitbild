@@ -1,5 +1,11 @@
-import { describe, test, expect, afterEach } from 'bun:test'
+import { describe, test, expect, afterAll, afterEach, beforeAll, spyOn } from 'bun:test'
+import dns from 'node:dns/promises'
 import { createWebTools, webFetchTool, webExtractJsonTool } from './web-tools.ts'
+
+// No test asks a real name server: every name is a public address.
+let lookup: ReturnType<typeof spyOn>
+beforeAll(() => { lookup = spyOn(dns, 'lookup').mockImplementation((async () => [{ address: '93.184.215.14', family: 4 }]) as never) })
+afterAll(() => { lookup.mockRestore() })
 
 // === Mock fetch helpers ===
 

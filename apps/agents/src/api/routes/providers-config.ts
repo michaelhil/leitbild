@@ -21,6 +21,7 @@ export const providersConfigRoutes: RouteEntry[] = [
   {
     method: 'PUT',
     pattern: /^\/providers\/order$/,
+    changesForEverybody: true,
     handler: async (req, _match, { system, broadcastAllWorkspaces }) => {
       const body = await parseBody(req)
       const incoming = body.order
@@ -51,6 +52,7 @@ export const providersConfigRoutes: RouteEntry[] = [
   {
     method: 'PUT',
     pattern: /^\/providers\/(?!fallback$)([^/]+)$/,
+    changesForEverybody: true,
     handler: async (req, match, { system, broadcastAllWorkspaces }) => {
       const name = decodeURIComponent(match[1] ?? '')
       if (!name) return errorResponse('Provider name required')
@@ -212,6 +214,7 @@ export const providersConfigRoutes: RouteEntry[] = [
   {
     method: 'PUT',
     pattern: /^\/providers\/fallback$/,
+    changesForEverybody: true,
     handler: async (req, _match, { system, broadcastAllWorkspaces }) => {
       const body = await parseBody(req)
       const raw = body.chain

@@ -20,6 +20,7 @@ export const loggingRoutes: RouteEntry[] = [
   {
     method: 'PUT',
     pattern: /^\/logging$/,
+    changesForEverybody: true,
     handler: async (req, _match, { system }) => {
       const body = await parseBody(req)
       const partial: Partial<LogConfig> = {

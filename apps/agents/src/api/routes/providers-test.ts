@@ -94,6 +94,7 @@ export const providersTestRoutes: RouteEntry[] = [
   {
     method: 'POST',
     pattern: /^\/providers\/([^/]+)\/test-model$/,
+    changesForEverybody: true,
     handler: async (req, match, { system }) => {
       const name = decodeURIComponent(match[1] ?? '')
       const body = await parseBody(req).catch(() => ({} as Record<string, unknown>))
@@ -179,6 +180,7 @@ export const providersTestRoutes: RouteEntry[] = [
   {
     method: 'POST',
     pattern: /^\/providers\/([^/]+)\/test$/,
+    changesForEverybody: true,
     handler: async (req, match, { system, broadcastAllWorkspaces }) => {
       const name = decodeURIComponent(match[1] ?? '')
 

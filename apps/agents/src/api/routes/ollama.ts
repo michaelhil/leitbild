@@ -44,6 +44,7 @@ export const ollamaRoutes: RouteEntry[] = [
   {
     method: 'POST',
     pattern: /^\/ollama\/models\/([^/]+)\/load$/,
+    changesForEverybody: true,
     handler: async (_req, match, { system }) => {
       const gw = requireOllama(system); if (gw instanceof Response) return gw
       const name = decodeURIComponent(match[1] ?? '')
@@ -59,6 +60,7 @@ export const ollamaRoutes: RouteEntry[] = [
   {
     method: 'POST',
     pattern: /^\/ollama\/models\/([^/]+)\/unload$/,
+    changesForEverybody: true,
     handler: async (_req, match, { system }) => {
       const gw = requireOllama(system); if (gw instanceof Response) return gw
       const name = decodeURIComponent(match[1] ?? '')
@@ -74,6 +76,7 @@ export const ollamaRoutes: RouteEntry[] = [
   {
     method: 'POST',
     pattern: /^\/ollama\/reset-circuit$/,
+    changesForEverybody: true,
     handler: (_req, _match, { system }) => {
       const gw = requireOllama(system); if (gw instanceof Response) return gw
       gw.resetCircuitBreaker()
@@ -91,6 +94,7 @@ export const ollamaRoutes: RouteEntry[] = [
   {
     method: 'PUT',
     pattern: /^\/ollama\/config$/,
+    changesForEverybody: true,
     handler: async (req, _match, { system }) => {
       const gw = requireOllama(system); if (gw instanceof Response) return gw
       gw.updateConfig(parseOllamaConfigPatch(await parseBody(req)))

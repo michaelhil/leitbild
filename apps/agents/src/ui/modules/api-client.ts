@@ -29,7 +29,17 @@ export const apiFetch = (
   init?: RequestInit,
 ): Promise<Response> => {
   if (typeof input !== 'string') return fetch(input, init)
-  return fetch(input.startsWith('/') ? apiPath(input) : input, init)
+  return fetch(input.startsWith('/') ? apiPath(input) : input, init).then(noticeSharedChangesClosed)
+}
+
+/** Settings that are one for everybody are closed on a shared site: every
+ *  page that tries says so in the same words, whatever it does with the answer. */
+export const SHARED_CHANGES_CLOSED_EVENT = 'leitbild:shared-changes-closed'
+const noticeSharedChangesClosed = async (response: Response): Promise<Response> => {
+  if (response.status !== 403 || typeof window === 'undefined') return response
+  const body = await response.clone().json().catch(() => null) as { code?: unknown; error?: unknown } | null
+  if (body?.code === 'shared_changes_closed' && typeof body.error === 'string') window.dispatchEvent(new CustomEvent(SHARED_CHANGES_CLOSED_EVENT, { detail: body.error }))
+  return response
 }
 
 export const workspaceRealtimeUrl = (sessionToken: string): string => {

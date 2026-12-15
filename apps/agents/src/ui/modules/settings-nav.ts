@@ -1,8 +1,13 @@
 import { showToast } from './toast.ts'
+import { SHARED_CHANGES_CLOSED_EVENT } from './api-client.ts'
 import { wireBootstrapFooter } from './ui-bootstrap-footer.ts'
 import { listExtensionPanels, onExtensionPanelsChanged, type PanelSpec } from './extensions/registry.ts'
 
 type SettingsRow = 'prompt' | 'providers' | 'tools' | 'skills' | 'scripts' | 'packs' | 'geodata' | 'logging' | 'bug'
+
+window.addEventListener(SHARED_CHANGES_CLOSED_EVENT, event => {
+  showToast(document.body, (event as CustomEvent<string>).detail, { type: 'error', position: 'fixed' })
+})
 
 const openers: Record<SettingsRow, () => Promise<void> | void> = {
   prompt: async () => {

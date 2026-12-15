@@ -5,7 +5,6 @@ import { join } from 'node:path'
 import { createSkillAuthoring } from './authoring.ts'
 import { createSkillStore, loadSkills } from './loader.ts'
 import { createToolRegistry } from '../core/tool-registry.ts'
-import { createWriteSkillTool, createWriteToolTool } from '../tools/built-in/codegen-tools.ts'
 import { skillRoutes } from '../api/routes/skills.ts'
 import { createToolExecutor } from '../agents/spawn.ts'
 import { createExecutionStore } from '../core/executions/store.ts'
@@ -25,9 +24,8 @@ const setup = async () => {
   return { directory, root, store, registry, authoring, request }
 }
 
-test('human and agent skill creation reject path/frontmatter/type attacks before filesystem mutation', async () => {
+test('skill creation rejects path/frontmatter/type attacks before filesystem mutation', async () => {
   const env = await setup()
-  const tool = createWriteSkillTool(env.store, env.root)
   for (const input of [
     { name: '../escaped', description: 'Example', body: 'Example' },
     { name: 'injected', description: 'Example\n---\nname: replacement', body: 'Example' },
@@ -35,7 +33,6 @@ test('human and agent skill creation reject path/frontmatter/type attacks before
     { name: 'unknown-field', description: 'Example', body: 'Example', path: '../elsewhere' },
   ]) {
     expect((await env.request('POST', '/skills', input)).status).toBe(400)
-    expect((await tool.execute(input, { callerId: 'agent', callerName: 'Agent' })).success).toBe(false)
   }
   expect(env.store.list()).toEqual([])
   expect(await Bun.file(join(env.directory, 'escaped', 'SKILL.md')).exists()).toBe(false)
@@ -112,23 +109,4 @@ test('concurrent authored creation never overwrites an existing or retired direc
   await env.request('DELETE', '/skills/same')
   expect((await env.request('POST', '/skills', { name: 'same', description: 'Example', body: 'Replacement' })).status).toBe(400)
   expect(await readFile(join(env.root, 'same', 'SKILL.md'), 'utf8')).toContain(body)
-})
-
-test('tool authoring honors the skill owner, exact name and existing source on rejected replacement', async () => {
-  const env = await setup()
-  await env.authoring.create({ name: 'personal', description: 'Example', body: 'Example' })
-  const tool = createWriteToolTool(env.registry, env.store, async () => {}, env.root)
-  const context = { callerId: 'agent', callerName: 'Agent' }
-  const code = "export default {name:'example',description:'Example',parameters:{},execute:async()=>({success:true,data:'original'})}"
-  expect((await tool.execute({ skill: 'personal', name: 'example', code }, context)).success).toBe(true)
-  expect((await tool.execute({ skill: 'personal', name: 'example', code: 'export default {}' }, context)).success).toBe(false)
-  expect(await readFile(join(env.root, 'personal', 'tools', 'example.ts'), 'utf8')).toBe(code)
-  expect((await env.registry.get('example')!.execute({}, context)).data).toBe('original')
-  env.store.register({ ...env.store.get('personal')!, name: 'pack/raw', pack: 'pack', displayName: 'raw' })
-  expect((await tool.execute({ skill: 'pack/raw', name: 'other', code: code.replace("'example'", "'other'") }, context)).success).toBe(false)
-  const tools = join(env.root, 'personal', 'tools')
-  await rm(tools, { recursive: true })
-  const outside = join(env.directory, 'outside'); await mkdir(outside); await symlink(outside, tools)
-  expect((await tool.execute({ skill: 'personal', name: 'other', code: code.replace("'example'", "'other'") }, context)).success).toBe(false)
-  expect(await Bun.file(join(outside, 'other.ts')).exists()).toBe(false)
 })

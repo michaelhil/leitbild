@@ -58,12 +58,6 @@ export const createAuthoredSkill = (store: SkillStore, root: string, raw: unknow
   return skill
 })
 
-export const withAuthoredSkill = <T>(store: SkillStore, root: string, name: string, work: (skill: Skill, directory: string) => Promise<T>): Promise<T> => chainFor(store).run(async () => {
-  const skill = store.get(name)
-  if (!skill) return refused('skill_not_found', `Skill "${name}" not found`)
-  return work(skill, await editablePath(root, skill))
-})
-
 export const createSkillAuthoring = (deps: { store: SkillStore; root: string; registry: ToolRegistry; refresh: () => Promise<void> }) => ({
   create: (input: unknown) => createAuthoredSkill(deps.store, deps.root, input),
   editable: (skill: Skill): boolean => {
