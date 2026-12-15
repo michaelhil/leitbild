@@ -60,7 +60,7 @@ label = "Frame with stator"
 [types.stator.properties]
 function = { value = "Makes the turning field. Cooling ribs run up its outside; the two eye bolts for the lift are screwed into it, below its middle." }
 material = { value = "Cast iron frame, laminated iron, copper", class = "document", evidence = "[1] p. 2: frame of grey cast iron; the rest is usual." }
-mass = { value = "2830 kg", range = 450, class = "computed", evidence = "What is left of 4,700 kg after the other parts." }
+mass = { value = "2852 kg", range = 450, class = "computed", evidence = "What is left of 4,700 kg after the other parts." }
 removable = false
 
 [types.motor-rotor]
@@ -90,7 +90,7 @@ label = "Bearings"
 function = { value = "Carry the motor's own rotor, not the pump: that hangs on the thrust bearing in the head." }
 material = "Bearing steel, grease"
 count = "2 count"
-mass = { value = "25 kg", range = 10 }
+mass = { value = "14 kg", range = 4, class = "computed", evidence = "Own arithmetic: two races and a row of balls in 140 x 260 x 70 mm; the whole ring of that size in solid steel would weigh 21 kg." }
 removable = false
 
 [types.fan-cowl]
