@@ -21,8 +21,8 @@ function engine(c: Ctx): Part[] {
 function pusher(c: Ctx): Part[] {
   const k = c.kit, bolt = c.p("propeller.bolt"), reach = c.p("propeller.radius") - bolt, list = (key: string) => c.arr("propeller." + key) as number[], [chord, thick, behind] = ["chord", "thick", "behind"].map(list) as [number[], number[], number[]];
   const { blades, tips } = propeller(k, { stations: list("out").map((s, i): Station => [s * reach, chord[i]!, thick[i]!, behind[i]!]), pitch: list("pitch"), bolt, off: list("off"), hang: 0, tip: c.p("propeller.tip"), way: 1, points: c.p("propeller.points") });
-  const [r, ahead, rear] = list("hub") as Vec3, end = c.p("layout.length") - c.p("propeller.back"), n = 8, cone = Array.from({ length: n + 1 }, (_, i): Vec2 => { const a = (Math.PI * i) / (2 * n); return [i ? r * Math.sin(a) : 0, -rear - (end - rear) * Math.cos(a)]; }), rest = (m: Mesh) => k.rotate(m, [0, 0, 1], c.p("propeller.rest"));
-  return [k.part("rotor_black", ...blades.map(rest), turned(k, [...cone, [r, ahead], [0, ahead]], c.p("propeller.corners"))), k.part("blade_yellow", ...tips.map(rest))];
+  const [r, ahead, rear] = list("hub") as Vec3, [neck, long] = list("collar") as Vec2, end = c.p("layout.length") - c.p("propeller.back"), n = 8, cone = Array.from({ length: n + 1 }, (_, i): Vec2 => { const a = (Math.PI * i) / (2 * n); return [i ? r * Math.sin(a) : 0, -rear - (end - rear) * Math.cos(a)]; }), rest = (m: Mesh) => k.rotate(m, [0, 0, 1], c.p("propeller.rest"));
+  return [k.part("rotor_black", ...blades.map(rest), turned(k, [...cone, [r, ahead], [neck, ahead], [neck, ahead + long], [0, ahead + long]], c.p("propeller.corners"))), k.part("blade_yellow", ...tips.map(rest))];
 }
 
 export const components: GroupModule["components"] = { C_engine: engine, C_propeller: pusher };

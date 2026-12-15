@@ -51,7 +51,8 @@ function engine(c: Ctx): Part[] {
   const outline: Vec2[] = [[0, 0], [thin, 0], ...Array.from({ length: n }, (_, i): Vec2[] => { const at = mix(first, last, i / (n - 1)); return [[thin, at], [wide, at], [wide, at + thick], [thin, at + thick]]; }).flat(), [thin, out], [0, out]];
   const barrel = k.translate(k.rotate(turned(k, outline, segments), [1, 0, 0], -Math.PI / 2), [x(c, back), 0, z]);
   const [ca, cb, left, high, cr] = c.arr("engine.can") as [number, number, number, number, number], can = k.translate(k.rotate(k.rotate(k.translate(k.cylinder(cr, cb - ca, { segments, bevel: 2 * bevel }), [0, 0, (ca - cb) / 2]), [0, 1, 0], Math.PI / 2), [0, 0, 1], c.p("engine.can_turned")), [x(c, (ca + cb) / 2), left, high]);
-  return [k.part("bare_alu", laid(c, k.cylinder(r, to - from, { segments, bevel }), from, 0, z), laid(c, k.cylinder(shaft, end - to + bevel, { segments }), to - bevel, 0, z), ...pair(k, barrel)), k.part("can_brown", can)];
+  const [sl, sr, sa, sb] = c.arr("engine.stub") as [number, number, number, number];
+  return [k.part("bare_alu", laid(c, k.cylinder(r, to - from, { segments, bevel }), from, 0, z), laid(c, k.cylinder(shaft, end - to + bevel, { segments }), to - bevel, 0, z), ...pair(k, barrel)), k.part("can_brown", can, k.translate(k.cylinder(sr, sb - sa, { segments }), [x(c, back), sl, sa]))];
 }
 /** Drawn lying, its air going down; its joint sets it upright. The hub ends in a round cone behind. */
 function pusher(c: Ctx): Part[] {

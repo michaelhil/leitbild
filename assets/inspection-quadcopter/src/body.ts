@@ -13,7 +13,7 @@ const outline = (c: Ctx) => c.arr("hull.outline") as Vec2[], fine = (c: Ctx) => 
 function hull(c: Ctx): Part {
   const k = c.kit, whole = both(outline(c)), tail = whole[0]![0], [low, floor, top] = c.arr("hull.tray") as Vec3, [deep, half] = c.arr("hull.bay") as Vec2, { edge } = fine(c);
   const walls: Vec2[] = [...whole, [tail, -half], [deep, -half], [deep, half], [tail, half]];
-  return k.part(BLACK, k.extrude(whole, floor - low, { bevelBottom: edge }), k.translate(k.extrude(walls, top - floor, { bevelTop: edge }), [0, 0, floor]), ...pair(k, ...root(c, 0), ...root(c, 1)));
+  return k.part(BLACK, k.translate(k.extrude(whole, floor - low, { bevelBottom: edge }), [0, 0, low]), k.translate(k.extrude(walls, top - floor, { bevelTop: edge }), [0, 0, floor]), ...pair(k, ...root(c, 0), ...root(c, 1)));
 }
 /** Where an arm is hinged, in front (0) or behind (1): an ear over and one under its eye, the web between them, and a tongue that goes into the tray under the lid's edge. */
 function root(c: Ctx, f: 0 | 1): Mesh[] {

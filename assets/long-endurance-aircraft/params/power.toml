@@ -27,5 +27,6 @@ points = { value = 7, unit = "count", class = "assumed", basis = "convention", t
 tip = { value = 0.12, unit = "m", range = 0.02, class = "invented", basis = "convention", tier = "layout", evidence = "Own colour sheet: a yellow band on each tip." }
 rest = { value = 20, unit = "deg", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: so far round it has stopped; never one blade straight down." }
 hub = { value = [0.15, 0.085, 0.05], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The cone, 0.30 across [radius, ahead of the disc, behind the disc; from there it is round to the end of the machine]." }
+collar = { value = [0.065, 0.012], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the round neck between the cone and the closed tail, a few millimetres short of it [radius, length]." }
 corners = { value = 32, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
 turn = { value = 180, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: it turns on and on; the joint takes half a turn each way." }

@@ -37,6 +37,7 @@ fins = { value = [0.056, 0.126, 0.004], unit = "m", range = 0.01, class = "assum
 fin_count = { value = 7, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
 can = { value = [0.275, 0.500, 0.072, 0.298, 0.028], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the silencer below left [from, to, to the left, height, radius]." }
 can_turned = { value = 3, unit = "deg", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: it sits a little crooked." }
+stub = { value = [0.050, 0.009, 0.306, 0.358], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the short pipe from the left cylinder down into the silencer, which hung in the air before [to the left, radius, from, to]." }
 corners = { value = 26, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
 edge = { value = 0.004, unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
 
