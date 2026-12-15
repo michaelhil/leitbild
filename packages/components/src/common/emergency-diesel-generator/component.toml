@@ -7,10 +7,10 @@
 # [1], [4], [6] and [7] are one web page each, written p. 1; [1] allows quoting in part with a link to the maker's site. [2] is read in its web edition of 26 pages. [3] has sections, not pages.
 # [2], [3], [4], [6] and [7] were read through a translating page reader that was asked for the original words. [5]: pages of the file.
 # [2] describes the engine with 12 cylinders of this family. The weights in [3] are those of the railway engine with 16 cylinders and 2,250 kW. [5] is another maker's catalogue. Ours may differ in all of it.
-# Drawn: the whole set from outside, and one opened cylinder of the left row with its injector. How this set is started is not in [1]; compressed air is our assumption.
+# Drawn: the whole set from outside, and one opened cylinder of the left row with its injector. How this set is started is not in [1]; compressed air is our assumption, and the starting system (receivers, valves) is not drawn.
 #
 # Does the value set fit together? (own arithmetic)
-#   engine      3,200 kW at 96.0 % is 3,333 kW at the shaft; from 16 x 13.8 l at 1,000 rpm that is 18.1 bar mean pressure: usual for such an engine. Mean piston speed 8.7 m/s.
+#   engine      3,200 kW at 96.0 % is 3,333 kW at the shaft; from 16 x 13.8 l at 1,000 rpm that is 18.1 bar mean pressure: the top rating of this family; its 12-cylinder sets on [1], of the same bore, stroke and speed, run at 12.1 and 15.1 bar. Mean piston speed 8.7 m/s.
 #   injection   683 kg/h through 480,000 injections an hour: 1.4 g each. The pump test in [3] 8.2.13 gives 1.1 g for the weaker railway version.
 #   engine mass the parts below come to 19.3 t. A railway set with one turbocharger weighs 28.3 t with its smaller generator and light frame ([3] annex 7): 9 t for those two, plausible.
 #   frame       52,450 less engine 19,270, generator 18,700 and coupling 600 leaves 13,880 kg: 80 m2 of plate 20 mm thick and 1.5 t of oil, what the maker's picture shows.
@@ -45,22 +45,22 @@ generator-efficiency = { value = "96 %", unit = "%", label = "Efficiency of the 
 power-factor = { value = "0.8", label = "Power factor", class = "assumed", evidence = "From the same generator of another maker ([5] p. 137)." }
 current = { value = "367 A", range = 10, unit = "A", label = "Current at full power", class = "computed", evidence = "3,200 kW at 6.3 kV and a power factor of 0.8." }
 shaft-power = { value = "3333 kW", unit = "kW", range = 20, label = "Power of the engine", class = "computed", evidence = "Power over efficiency." }
-mean-pressure = { value = "1.81 MPa", unit = "MPa", range = 0.05, label = "Mean pressure on the pistons", class = "computed", evidence = "From power, speed and 220.9 l of cylinders." }
+mean-pressure = { value = "1.81 MPa", unit = "MPa", range = 0.05, label = "Mean pressure on the pistons", class = "computed", evidence = "From power, speed and 220.9 l of cylinders. The top rating of this family: its 12-cylinder sets on [1] run at 1.21 and 1.51 MPa." }
 fuel-flow = { value = "0.8 m3/h", unit = "m3/h", range = 0.06, label = "Diesel oil at full power", class = "computed", evidence = "About 205 g for a kilowatt-hour, usual for this size and not read, at 850 kg/m³." }
 air-flow = { value = "6 kg/s", range = 1, unit = "kg/s", label = "Air the engine takes in at full power", class = "computed", evidence = "Own estimate, usual for such an engine." }
 heat-to-water = { value = "2.4 MW", range = 0.4, unit = "MW", label = "Heat that the cooling water carries away", class = "computed", evidence = "Own estimate: 30 % of the fuel's heat." }
 cooling-water-flow = { value = "170 m3/h", range = 40, unit = "m3/h", label = "Cooling water", class = "computed", evidence = "Own estimate: that heat at 12 degrees of warming; 1.4 m/s in two pipes of 150 mm." }
 start-time = { value = "15 s", unit = "s", label = "Longest time from the start signal to taking load", evidence = "A sister set of 4,000 kW for the same use; seen in a search extract of the maker's older page only." }
 # limits
-overspeed-trip = { value = "1135 rpm", range = 20, unit = "rpm", label = "Speed at which it stops itself", class = "document", evidence = "[2] p. 5: 1,115 to 1,155 rpm, the engine with 12 cylinders of the same family and speed." }
+overspeed-trip = { value = "1135 rpm", range = 20, unit = "rpm", label = "Speed at which it stops itself, as on a sister engine", class = "document", evidence = "[2] p. 5: 1,115 to 1,155 rpm, the engine with 12 cylinders of the same family and speed." }
 work-temperature = { value = "323 K", label = "Warmest that water and oil may be when work starts", class = "document", evidence = "[3] section 1.4 (no page numbers): 40 to 50 °C." }
 wait-before-doors = { value = "15 min", unit = "min", label = "Wait after a stop before a crankcase door is opened", class = "document", evidence = "[2] p. 3: at least 10 to 15 minutes; oil mist can explode." }
 # for the people who work at it
 injector-height = { value = "2.47 m", range = 0.1, label = "Height of the injector's outer end, left row", class = "computed", evidence = "From the engine's drawn geometry; the injector leans 30 degrees ([6] p. 1)." }
-injector-reach = { value = "0.71 m", range = 0.1, label = "Reach to the injector, over the exhaust pipe", class = "computed", evidence = "From the edge of a platform beside the exhaust pipe, 1.1 m from the middle of the engine." }
+injector-reach = { value = "0.71 m", range = 0.1, label = "Reach to the injector across from the platform's edge, over the exhaust pipe", class = "computed", evidence = "From the edge of a platform beside the exhaust pipe, 1.1 m from the middle of the engine. From where the fitter stands, 450 mm toward the free end, it is 0.76 m to the injector's end and 0.83 m to the far nut, 0.92 to 0.98 m above the deck." }
 pipe-tightening-force = { value = "250 N", range = 75, unit = "N", label = "Pull at the spanner for the injection pipe", class = "computed", evidence = "One hand at 350 mm ([4] p. 1); about what one arm gives, so 90 N·m." }
-before-running = { value = ["Injector and pipe tight", "Turned over with open cocks, nothing came out", "Test run without a drop at the pipe"], label = "Before it is ready to start again, in this order" }
-over-before-running = { value = ["Fuel shut off and drained", "Starting locked out", "Indicator cocks open", "Set out of readiness, started only by hand"], label = "Must be over before it is ready to start again" }
+before-running = { value = ["Injector and pipe tight", "Leak-off pipe on, new washers", "Turned over with open cocks, nothing came out", "Test run without a drop at the pipe", "Line-up checked by a second person, set declared operable"], label = "Before it is ready to start again, in this order" }
+over-before-running = { value = ["Fuel shut off and locked", "Starting locked out", "Generator earthed, its breaker locked open", "Indicator cocks open", "Fuel racks locked at zero", "Set out of readiness, started only by hand"], label = "Must be over before it is ready to start again" }
 # asked for, and not public
 starting-air-pressure = { unit = "MPa", label = "Pressure of the starting air" }
 injector-interval = { unit = "y", label = "How often the injectors are taken out and tested" }
@@ -95,8 +95,8 @@ is = "diesel-injector"
 label = "Injector to be changed"
 [types.injector.properties]
 off-first = { value = ["injection-pipe"] }
-before-lifting = { value = ["Starting locked out", "Fuel shut off and drained", "Indicator cocks open", "Pipe ends capped"] }
-before-refitting = { value = ["Seat in the cylinder head clean, no old ring left in it", "New injector tested on the bench"] }
+before-lifting = { value = ["Starting locked out", "Fuel shut off and locked", "Indicator cocks open", "Pipe ends capped"] }
+before-refitting = { value = ["Seat in the cylinder head clean, no old ring left in it"] }
 
 [types.injection-pipe]
 is = "machine-part"
@@ -106,7 +106,7 @@ function = { value = "Carries a shot of fuel of more than 30 MPa from the pump t
 material = "Steel, thick-walled"
 mass = { value = "0.4 kg", range = 0.1, class = "computed", evidence = "570 mm long, 8 mm outside, 2.6 mm inside ([4] p. 1), with two nuts." }
 removable = true
-before-lifting = { value = ["Starting locked out", "Fuel shut off and drained"] }
+before-lifting = { value = ["Starting locked out", "Fuel shut off and locked"] }
 before-refitting = { value = ["Cones and pipe without marks"] }
 
 [types.other-injectors]
@@ -153,7 +153,7 @@ removable = true
 is = "machine-part"
 label = "Cylinder heads"
 [types.cylinder-heads.properties]
-function = { value = "Close the cylinders. Each has two inlet valves, two exhaust valves, the injector and a cock for looking into the cylinder." }
+function = { value = "Close the cylinders. Each has two inlet valves, two exhaust valves, the injector and an indicator cock, for measuring the pressure in the cylinder and blowing it out." }
 material = { value = "Cast iron, high strength", class = "document", evidence = "[2] p. 5, section 1.2." }
 count = "16 count"
 mass = { value = "117 kg", class = "document", evidence = "[3] annex 7 (no page numbers)." }
@@ -193,9 +193,9 @@ removable = false
 
 [types.rest-of-engine]
 is = "machine-part"
-label = "Rest of the engine: tray with camshaft, gear drives, bearing caps"
+label = "Rest of the engine: tray with camshaft and charge air receiver, gear drives, bearing caps"
 [types.rest-of-engine.properties]
-function = { value = "The tray between the two rows holds the camshaft, which moves the valves and the injection pumps. Gears drive it at the generator end, and the oil and water pumps at the free end. Nine caps hold the crankshaft up in the block." }
+function = { value = "The tray between the two rows holds the camshaft, which moves the valves and the injection pumps. Its hollow foot in the V is the receiver of the charge air ([2] p. 5: the receiver for the charge air is in the V of the block); each head takes its air from it through a short branch. Gears drive it at the generator end, and the oil and water pumps at the free end. Nine caps hold the crankshaft up in the block." }
 mass = { value = "1906 kg", range = 200, class = "computed", evidence = "Tray with camshaft 424, its drive 680, drive of the pumps 460, nine caps of 38: all from [3] annex 7, the railway engine of 16 cylinders." }
 removable = false
 
@@ -222,7 +222,7 @@ removable = true
 is = "machine-part"
 label = "Exhaust pipes along the engine"
 [types.exhaust-pipes.properties]
-function = { value = "One along each row, outside and below the heads, just where a person leans over. Cooled by the engine's water: hot as the water, not as the gas." }
+function = { value = "One along each row, outside and below the heads, just where a person leans over. Cooled by the engine's water ([2] p. 5: water-cooled, with three walls): hot as the water, not as the gas. The bends up to the turbochargers and the turbines' inlets are not cooled." }
 count = { value = "2 count", class = "document", evidence = "[1] p. 1, picture; one for each row." }
 mass = { value = "374 kg", range = 100, class = "computed", evidence = "Half of 748 kg ([3] annex 7), if that weight stands for both." }
 removable = true
@@ -249,7 +249,7 @@ removable = true
 is = "machine-part"
 label = "Charge air cooler and its bracket"
 [types.charge-air-coolers.properties]
-function = { value = "Cools the air from the turbochargers, so that more of it fits into a cylinder. Carries the turbochargers." }
+function = { value = "Cools the air from the turbochargers, so that more of it fits into a cylinder, and sends it through a short duct into the receiver in the V. Carries the turbochargers." }
 mass = { value = "1200 kg", range = 300 }
 density = { value = "1110 kg/m3", class = "computed", evidence = "Mean over its box, as it is drawn closed: 1,200 kg in 0.9 x 1.5 x 0.8 m." }
 removable = true
