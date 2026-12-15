@@ -47,10 +47,10 @@ export const components: GroupModule["components"] = {
     sides(); rear(); roof(); breakerRoom(); front(); cableRoom();
     return [made("galvanised", ...steel), made("bolt_steel", ...bolts), made("rubber", ...rubber), made("plastic_grey", ...plastic)];
 
-    /** The two side walls: a skin with the opening for the bus bars, strips on it with their rows of holes, the sheets folded in at their edges. */
+    /** The two side walls: a skin with the opening for the bus bars, strips on it with their rows of holes (beside the rubber edge of the front, not half over it: that looks like a sunk bolt), the sheets folded in at their edges. */
     function sides() {
       const [o0, o1, o2, o3, or] = a("bus_opening") as [number, number, number, number, number], [hr, hp, h0] = f.a("holes") as [number, number, number], posts = f.l("posts"), rails = f.l("rails"), [depths, heights] = f.l("side_bolts") as [number[], number[]];
-      const [foot, ...level] = rails as [number[], ...number[][]], base = foot[1]!, skin: Vec2[] = [[df, 0], [D, 0], [D, top], [cd, top], [cd, cz], [df, cz]], tall = (d: number[]) => (d[1]! <= cd ? cz : top), strips: [Vec2[], Vec2[][]][] = posts.map((d) => [rect(d, [base, tall(d)]), along(base + h0, tall(d) - h0, hp).map((z, i) => round(d[0]! + ((d[1]! - d[0]!) * (i % 2 ? 2 : 1)) / 3, z, hr, 6))]);
+      const [foot, ...level] = rails as [number[], ...number[][]], base = foot[1]!, skin: Vec2[] = [[df, 0], [D, 0], [D, top], [cd, top], [cd, cz], [df, cz]], tall = (d: number[]) => (d[1]! <= cd ? cz : top), strips: [Vec2[], Vec2[][]][] = posts.map((d) => [rect(d, [base, tall(d)]), along(base + h0, tall(d) - h0, hp).map((z, i) => { const d0 = Math.max(d[0]!, df + 2 * lip), w = d[1]! - d0; return round(d0 + w * (w > 6 * hr ? (i % 2 ? 2 : 1) / 3 : 1 / 2), z, hr, 6); })]);
       const plinth: [Vec2[], Vec2[][]] = [rect([df, D], [0, base]), along(df + 2 * h0, D - 2 * h0, 2 * hp).map((d) => round(d, base / 2, 2 * hr, 10))];
       for (const z of level) for (const [d0, d1] of [[posts[0]![1]!, posts[1]![0]!], [posts[1]![1]!, posts[2]![0]!]] as const) {
         const from = z[1]! > cz + t ? Math.max(d0, cd) : d0, w = z[1]! - z[0]!; if (z[0]! < cz + t && z[1]! > cz - t && d0 > cd) continue;

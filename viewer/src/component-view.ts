@@ -9,6 +9,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import type { ManifestWay, ManifestWork } from "../../shared/manifest.ts";
 import { place } from "../../shared/reach.ts";
 import type { JointValue } from "../../shared/pose.ts";
+import { cutColour, shades, type Face } from "./component-cut.ts";
 import type { RoomPerson, RoomRelease } from "../../shared/room.ts";
 import { disposeRoomAsset, loadRoomAsset, PlacedAsset, type RoomAsset } from "./room-assets-renderer.ts";
 import { LIGHTING } from "./room-lighting-params.ts";
@@ -47,16 +48,6 @@ export const sideAt = (azimuth: number, elevation: number): Side => { const a = 
 /** Where a standing person is: somebody of so much height, wherever the arms are. */
 const standing = (x: number, y: number, z: number, height: number) => new THREE.Box3(new THREE.Vector3(x - .32, y, z - .32), new THREE.Vector3(x + .32, y + height + .06, z + .32));
 const ACCENT = new THREE.Color(0x1d8f77), MARKS = { 1: new THREE.Color(0xe2a21c), 2: new THREE.Color(0xcf3b22) } as const, LID = 0xe0912f, CHOSEN = 0x80;
-/** What a cut through a material shows, as a cutaway drawing shows it: flat and unlit, its material's own colour mixed with one warm section
- *  tone (SECTION, the same share for all), so that what is cut is plain at a glance and which material it is too: copper stays copper,
- *  steel a warm light grey. Paint stays paint, since a model does not say what is under it. None for a clear material: one looks through
- *  it. The dark line drawn round each face keeps neighbours of one material apart. */
-const SECTION = new THREE.Color(0xdcc3a0).convertLinearToSRGB(), SHARE = .5;
-export function cutColour(m: THREE.Material): THREE.Color | undefined {
-  if (m.transparent || !(m as THREE.MeshBasicMaterial).color) return undefined;
-  const own = m as THREE.MeshStandardMaterial;
-  return ((own.userData.plain ?? own.color) as THREE.Color).clone().multiplyScalar(own.map ? Number(own.userData.texture_gain ?? 1) : 1).convertLinearToSRGB().lerp(SECTION, SHARE).convertSRGBToLinear();
-}
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** What is faded: only its outline shows, and of many layers over each other the nearest alone (render lays down its depth first), so that a
@@ -136,6 +127,8 @@ export class ComponentView {
   private asset?: RoomAsset; placed?: PlacedAsset;
   private readonly own = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   private readonly built = new Map<THREE.Mesh, THREE.Box3>();        // where each stood before anything moved
+  private readonly stood = new Map<THREE.Mesh, THREE.Matrix4>();
+  private shaded?: { at: string; colours: Map<THREE.Mesh, THREE.Color> };   // the cut faces' colours, for one place of the plane
   private readonly box = new THREE.Box3(); private room?: THREE.Box3;        // as it was built; and with the room its joints can need, if it has any
   private look: Look = PLAIN; private over?: string;
   /** How the model is taken apart, and where each of its moving parts is drawn at rest. */
@@ -239,7 +232,7 @@ export class ComponentView {
     this.scene.add(p.holder); p.holder.updateMatrixWorld(true);
     const kept = new Set<THREE.Object3D>(); if (root) p.objects.get(root)?.traverse((o) => { kept.add(o); });
     for (const m of p.parts) { if (root && !kept.has(m)) { m.visible = false; continue; } this.own.set(m, m.material); for (const x of [m.material].flat()) { x.clippingPlanes = this.planes; x.clipShadows = true; } }
-    this.box.makeEmpty(); for (const m of this.own.keys()) { const b = new THREE.Box3().expandByObject(m); this.built.set(m, b); this.box.union(b); }
+    this.box.makeEmpty(); for (const m of this.own.keys()) { const b = new THREE.Box3().expandByObject(m); this.built.set(m, b); this.stood.set(m, m.matrixWorld.clone()); this.box.union(b); }
     // each joint from end to end (and on its way as often as it turns by an eighth, once round at most) with the others as drawn, then all at either end together, then as drawn again
     const joints = root ? [] : release.joints.filter((j) => !j.locked && typeof j.neutral === "number"); this.room = joints.length ? this.box.clone() : undefined;
     const poses = joints.flatMap((j) => { const way = j.type === "revolute" ? Math.min(j.upper - j.lower, 2 * Math.PI) : j.upper - j.lower, n = j.type === "revolute" ? Math.ceil(way / (Math.PI / 4)) : 1; return Array.from({ length: n + 1 }, (_, i) => ({ [j.id]: j.lower + way * i / n })); });
@@ -259,7 +252,7 @@ export class ComponentView {
   }
   private clear() {
     if (this.placed) this.scene.remove(this.placed.holder);
-    this.uncap(); this.own.clear(); this.built.clear(); this.rest.clear(); this.ways = []; this.run = this.move = this.seen = this.framed = this.kept = this.space = undefined; this.settled(); this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.atWork(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
+    this.uncap(); this.own.clear(); this.built.clear(); this.stood.clear(); this.shaded = undefined; this.rest.clear(); this.ways = []; this.run = this.move = this.seen = this.framed = this.kept = this.space = undefined; this.settled(); this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.atWork(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
     if (this.asset) disposeRoomAsset(this.asset); this.asset = undefined; this.draw();
   }
   hide() { this.clear(); }
@@ -525,9 +518,9 @@ export class ComponentView {
    *  face is drawn and the count cleared for the next solid; the line itself is drawn over it, dark, so that neighbours of one material can be told apart. */
   private cap() {
     this.uncap(); if (!this.look.cut) return;
-    let order = 10; const n = this.plane.normal, turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n.clone().negate());
+    const colours = this.shades(); let order = 10; const n = this.plane.normal, turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n.clone().negate());
     for (const [m, own] of this.own) {
-      const cut = !Array.isArray(own) && cutColour(own);
+      const cut = !Array.isArray(own) && (colours.get(m)?.clone() ?? cutColour(own));
       // a clear solid gets no cut face: its far side is drawn, so that what it holds stays seen where the plane opens it
       if (!Array.isArray(own) && own.transparent && m.visible) own.side = THREE.DoubleSide;
       if (!m.visible || m.material === this.fade || m.userData.whole || !cut) continue;
@@ -548,9 +541,26 @@ export class ComponentView {
       line.renderOrder = 1e4; this.caps.add(face, line); order += 2;
     }
   }
+  /** The colour of each solid this plane cuts: always those of the model as it was built, so that no face changes colour while a part moves
+   *  and an address gives the same picture whichever way it was reached. */
+  private shades(): Map<THREE.Mesh, THREE.Color> {
+    const at = [...this.plane.normal.toArray(), this.plane.constant].map((x) => x.toFixed(5)).join(); if (this.shaded?.at === at) return this.shaded.colours;
+    const faces: Face[] = [], keys = new Map<THREE.Mesh, string>();
+    for (const [m, own] of this.own) {
+      const colour = !Array.isArray(own) && cutColour(own), box = this.built.get(m)!, stood = this.stood.get(m)!; if (!colour || !this.plane.intersectsBox(box) || !closedSolid(m.geometry)) continue;
+      const rim = this.rim(m, stood); const key = this.oneThing(m); if (rim.length) { keys.set(m, key); faces.push({ key, size: box.getSize(new THREE.Vector3()).length(), colour, rim }); }
+    }
+    const colours = shades(faces); this.shaded = { at, colours: new Map([...keys].map(([m, key]) => [m, colours.get(key)!])) }; return this.shaded.colours;
+  }
+  /** What a cut shows as one thing: a solid of one material, with the rest of its group where all of that group is of this material: a spring drawn in
+   *  pieces, so that it can be pressed. Never the whole model: that its parts are all of one steel does not make them one. */
+  private oneThing(m: THREE.Mesh): string {
+    const name = (x: THREE.Mesh) => [this.own.get(x)].flat().map((s) => s?.name).join(), alike = (o: THREE.Object3D) => { let same = true; o.traverse((x) => { if (x instanceof THREE.Mesh && this.own.has(x) && name(x) !== name(m)) same = false; }); return same; };
+    let o: THREE.Object3D = m; while (o.parent?.parent?.userData.kind === "component" && alike(o.parent)) o = o.parent; return `${o.uuid} ${name(m)}`;
+  }
   /** Where the plane meets a solid's surface, in pieces of two points, each turning the way its triangle does. */
-  private rim(m: THREE.Mesh): Float32Array {
-    const g = m.geometry, p = g.attributes.position!, index = g.index, e = m.matrixWorld.elements, { normal: n, constant } = this.plane, d = new Float64Array(p.count), w = new Float64Array(p.count * 3), out: number[] = [];
+  private rim(m: THREE.Mesh, placed = m.matrixWorld): Float32Array {
+    const g = m.geometry, p = g.attributes.position!, index = g.index, e = placed.elements, { normal: n, constant } = this.plane, d = new Float64Array(p.count), w = new Float64Array(p.count * 3), out: number[] = [];
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = e[0]! * x + e[4]! * y + e[8]! * z + e[12]!, b = e[1]! * x + e[5]! * y + e[9]! * z + e[13]!, c = e[2]! * x + e[6]! * y + e[10]! * z + e[14]!;
       w[i * 3] = a; w[i * 3 + 1] = b; w[i * 3 + 2] = c; d[i] = a * n.x + b * n.y + c * n.z + constant;
