@@ -146,6 +146,7 @@ label = "Body"
 function = { value = "A short egg-shaped body under the middle of the wing. It holds tank, computer, radio and power box. A cap in front and a hatch on top come off with latches; the orange filler cap sits behind the hatch." }
 material = "Glass and carbon fibre, painted"
 mass = { value = "7.3 kg", range = 1.5, evidence = "Shell 3.5, cap and hatch 0.6, tank 0.6, computer and radio 1.6, wiring 1." }
+density = { value = "117 kg/m3", class = "computed", evidence = "7.3 kg over the 62.3 l its closed shape holds as drawn; really it is hollow." }
 removable = false
 
 [types.centre-wing]
@@ -155,6 +156,7 @@ label = "Middle of the wing"
 function = { value = "1.5 m wide. It carries the body in its middle and a boom at each end." }
 material = "Carbon fibre, painted"
 mass = { value = "2.3 kg", range = 0.5 }
+density = { value = "132 kg/m3", class = "computed", evidence = "2.3 kg over the 17.4 l its closed shape holds as drawn; really it is hollow." }
 removable = false
 
 [types.outer-wing]
@@ -164,6 +166,7 @@ label = "Outer wing"
 function = { value = "Gives most of the lift. Its aileron rolls the aircraft. It slides onto a tube and is held by one bolt with an orange knob; at the end a tip that is raked back, with a lamp." }
 material = "Carbon fibre over foam, painted"
 mass = { value = "1.4 kg", range = 0.3 }
+density = { value = "149 kg/m3", class = "computed", evidence = "1.4 kg over the 9.4 l its closed shape holds as drawn; really it is hollow." }
 count = "2 count"
 removable = true
 
@@ -174,6 +177,7 @@ label = "Boom"
 function = { value = "A straight tube under the wing. It carries two lift motors, one lift battery, the tail's foot and a pair of legs. For the road it comes off whole, with all that." }
 material = "Carbon tube, 60 mm"
 mass = { value = "1.2 kg", range = 0.3, evidence = "With the two controllers of its motors." }
+density = { value = "207 kg/m3", class = "computed", evidence = "1.2 kg over the 5.8 l its closed shape holds as drawn; really it is hollow." }
 count = "2 count"
 removable = true
 off-first = ["tail", "outer-wing", "lift-battery"]
@@ -185,6 +189,7 @@ label = "Lift motor"
 function = { value = "Turns a lift rotor for the minute and a half of a start and a landing, and stands still for the hours between." }
 material = "Aluminium, copper and steel"
 mass = { value = "0.55 kg", range = 0.15 }
+density = { value = "5100 kg/m3", class = "computed", evidence = "0.55 kg over the 0.11 l its closed shape holds as drawn." }
 count = "4 count"
 removable = false
 
@@ -195,6 +200,7 @@ label = "Lift rotor"
 function = { value = "Two blades. In cruise it stops in line with the boom, where it costs least. Its tips are yellow. Stand clear by 30 m when it starts." }
 material = "Carbon fibre"
 mass = { value = "0.08 kg", range = 0.02 }
+density = { value = "281 kg/m3", class = "computed", evidence = "0.08 kg over the 0.28 l its closed shape holds as drawn; really it is hollow." }
 count = "4 count"
 removable = true
 daily-check = "Nicks, cracks, loose screws. A damaged blade is changed, never filed."
@@ -206,6 +212,7 @@ label = "Lift battery"
 function = { value = "Power for the rotors, one in each boom. Changed before every flight in under two minutes." }
 material = "Lithium cells in a plastic case"
 mass = { value = "1.5 kg", range = 0.3, evidence = "The time is published [8], the weight is ours." }
+density = { value = "1870 kg/m3", class = "computed", evidence = "1.5 kg over the 0.80 l its closed shape holds as drawn." }
 count = "2 count"
 removable = true
 
@@ -216,6 +223,7 @@ label = "Tail"
 function = { value = "Two panels that meet in a ridge, like a roof over the booms' ends. Their flaps work as rudder and elevator at once. On the ridge sits the white flash." }
 material = "Carbon fibre over foam, painted"
 mass = { value = "1.2 kg", range = 0.3, evidence = "Both panels, joined." }
+density = { value = "190 kg/m3", class = "computed", evidence = "1.2 kg over the 6.3 l its closed shape holds as drawn; really it is hollow." }
 removable = true
 
 [types.engine]
@@ -225,6 +233,7 @@ label = "Engine"
 function = { value = "One small petrol engine behind the body, bare in the wind that cools it. On its shaft sits the generator, beside it the silencer. Its drone is heard for about a kilometre." }
 material = "Aluminium, steel"
 mass = { value = "4.4 kg", range = 2.5, evidence = "One engine of this size weighs 3.0 kg without generator and propeller [19]; generator 0.8, silencer 0.5, mount 0.1 are our view. Another maker gives 7.8 kg for the whole set with propeller [18]." }
+density = { value = "1640 kg/m3", class = "computed", evidence = "4.4 kg over the 2.7 l its closed shape holds as drawn." }
 removable = false
 daily-check = "Screws, hoses, soot where none should be."
 
@@ -235,6 +244,7 @@ label = "Propeller"
 function = { value = "Two blades behind the engine push the aircraft in cruise. It turns on the ground too while the engine runs: nobody behind the wing." }
 material = "Wood, yellow tips"
 mass = { value = "0.2 kg", range = 0.05, evidence = "With its spinner." }
+density = { value = "670 kg/m3", class = "computed", evidence = "0.2 kg over the 0.30 l its closed shape holds as drawn." }
 removable = true
 
 [types.legs]
@@ -244,6 +254,7 @@ label = "Legs"
 function = { value = "Two slim legs and a skid tube under each boom; the body hangs free. They give a little." }
 material = "Carbon and spring steel"
 mass = { value = "0.5 kg", range = 0.15, evidence = "One side." }
+density = { value = "1040 kg/m3", class = "computed", evidence = "0.5 kg over the 0.48 l its closed shape holds as drawn." }
 count = "2 count"
 removable = false
 
@@ -254,6 +265,7 @@ label = "Camera ball"
 function = { value = "Day camera, thermal camera and distance meter in one ball that stays still while the aircraft moves. It looks all round; behind, the aircraft's own legs come into the picture." }
 material = "Aluminium, dark glass"
 mass = { value = "5 kg", range = 0.6, class = "decided", evidence = "Balls of this size weigh 4.3 to 5.4 kg [14]. It is the load, not part of the empty weight." }
+density = { value = "1180 kg/m3", class = "computed", evidence = "5 kg over the 4.2 l its closed shape holds as drawn." }
 removable = true
 daily-check = "Glass clean and whole, turns freely."
 
@@ -264,6 +276,7 @@ label = "Aerials, lamps and air speed tube"
 function = { value = "Two whips under the wing for the link, two flat discs on top for the place. The thin tube on the nose measures air speed: its cover must be off before the start." }
 material = "Plastic and steel"
 mass = { value = "0.4 kg", range = 0.15, evidence = "All together." }
+density = { value = "6810 kg/m3", class = "computed", evidence = "0.4 kg over the 0.06 l its closed shape holds as drawn." }
 removable = false
 daily-check = "Cover of the air speed tube off, its hole open."
 
