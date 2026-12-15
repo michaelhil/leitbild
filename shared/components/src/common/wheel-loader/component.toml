@@ -13,13 +13,14 @@
 #   steering    6.8 l from stop to stop; at 202 l/min two seconds, the shortest there can be.
 #   linkage     boom 3.24 m on a pivot 2.335 m up: its end comes to 4.64 m at 45.4 degrees and to 0.41 m at 36.5 below level, both as stated. Digging depth alone comes out 4 % short.
 #   load        5.2 m3, 105 % full, at 1.6 t/m3: 8.7 t. Half the tipping load at full turn is 10.4 t: at 1.9 t/m3 a full bucket is at the limit.
-#   weight      the parts below come to 29.4 t; fluids, operator and what is no part here make up the stated 31,550 kg. Only the sum is published.
+#   weight      the parts below come to 29.8 t; fluids, operator and what is no part here make up the stated 31,550 kg. Only the sum is published.
+#   tipping     with each part where it is drawn, all three stated tipping loads stand 0.26 to 0.28 m ahead of the bucket's pins; the middle of a full load in the drawn bucket lies 0.3 m ahead.
 label = "Wheel loader"
 
 [origin]
 made = "agent"
 class = "assumed"
-evidence = "Own judgement. The weight of a part is published for no machine of this make: it is scaled from the weight tables of two other makers' loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight."
+evidence = "Own judgement. The weight of a part is published for no machine of this make: it is worked out from the part as drawn, held against the weight tables of two other loaders, one of 23 t [6] and a bigger one [7], and set so that all together give the stated weight and the stated tipping loads."
 
 [properties]
 function = { value = "Digs into a heap, carries the load low and tips it into a truck, some 25 to 35 seconds a round. It bends in the middle to steer: arms and bucket swing with the front half, the cab sits on the rear half.", label = "What it does" }
@@ -103,11 +104,12 @@ level-drift-forward = { value = "3.4 deg", range = 1.5, label = "A level bucket 
 tipping-load-straight = { value = "23770 kg", label = "Tipping load, machine straight", class = "document", evidence = "[1] p. 10." }
 tipping-load-35 = { value = "21150 kg", label = "Tipping load, bent by 35 degrees", class = "document", evidence = "[1] p. 10." }
 breakout-force = { value = "241 kN", label = "Force at the bucket's edge when it breaks loose", class = "document", evidence = "[1] p. 10." }
-rear-axle-load = { value = "17200 kg", range = 1200, label = "Of the weight, on the rear axle, empty", class = "computed", evidence = "Not published. From the tipping load of 23,770 kg, taken to stand 0.4 m ahead of the bucket's pins with the boom level, so 2.68 m ahead of the front axle; the 0.4 m are our assumption. 2.5 m would give 16,100 kg, 2.9 m 18,600. The weights of the parts below give 16,700." }
+rear-axle-load = { value = "16800 kg", range = 1000, label = "Of the weight, on the rear axle, empty", class = "computed", evidence = "Not published. With the bucket down. From the tipping load of 23,770 kg, taken to stand 0.3 m ahead of the bucket's pins with the boom level, where a full load has its middle in the bucket as drawn; 0.2 m would give 16,300 kg, 0.5 m 18,200. The weights of the parts below, each where it is drawn, give 16,700." }
+front-axle-load = { value = "14750 kg", range = 1000, label = "Of the weight, on the front axle, empty", class = "computed", evidence = "Not published. The rest of the stated weight." }
 gravel-density = { value = "1600 kg/m3", label = "A cubic metre of sand or gravel", class = "document", evidence = "[1] p. 11, the example. Moist gravel is heavier, about 1,900 kg/m³ in another maker's table [14]." }
 bucket-fill = { value = "105 %", unit = "%", label = "How full sand or gravel makes the bucket", class = "document", evidence = "[1] p. 11, about. Earth and clay 110, broken stone 100." }
 bucket-load = { value = "8700 kg", range = 450, label = "Load in the bucket with sand or gravel", class = "computed", evidence = "5.2 m³, 105 % full, 1.6 t for a cubic metre. A bucket 5 % more or less full is 0.4 t." }
-carry-height = { value = "0.35 m", range = 0.05, label = "Bucket's lowest edge above the ground when driving loaded", class = "document", evidence = "[15] printed p. 73: 30 to 40 cm, in the manual of a much smaller loader of another make. An army manual has 25 to 36 cm [16] chapter 5." }
+carry-height = { value = "0.35 m", range = 0.05, label = "Bucket's lowest edge above the ground when driving loaded", class = "document", evidence = "[15] printed p. 73: 30 to 40 cm, in the manual of a much smaller loader of another make. An army manual has 25 to 36 cm [16] pp. 5-5 and 5-6." }
 # engine and gears
 displacement = { value = "12.8 l", label = "Engine, size of its six cylinders together", class = "document", evidence = "[1] p. 6." }
 power-speed = { value = [1300, 1400], unit = "rpm", label = "Engine speed of full power", class = "document", evidence = "[1] p. 6." }
@@ -152,7 +154,7 @@ coolant = { value = "55 l", label = "Coolant", class = "document", evidence = "[
 hydraulic-oil = { value = "226 l", label = "Hydraulic oil in the tank", class = "document", evidence = "[1] p. 7." }
 transmission-oil = { value = "48 l", label = "Transmission oil", class = "document", evidence = "[1] p. 7." }
 axle-oil = { value = [77, 71], unit = "l", label = "Axle oil, front and rear", class = "document", evidence = "[1] p. 7." }
-mass-beside-parts = { value = [915, 75, 1160], unit = "kg", label = "Weight that is no part here: fluids, operator, valves with hoses and everything small", class = "computed", evidence = "Fluids from the amounts above, with about 100 l in cylinders and hoses. The operator by the usual 75 kg. The last closes the sum to 31,550 kg, and two batteries are in it." }
+mass-beside-parts = { value = [915, 75, 710], unit = "kg", label = "Weight that is no part here: fluids, operator, valves with hoses and everything small", class = "computed", evidence = "Fluids from the amounts above, with about 100 l in cylinders and hoses. The operator by the usual 75 kg. The last closes the sum to 31,550 kg; the main valve and two batteries are in it, 90 and 53 kg each on a bigger loader [7]." }
 voltage = { value = "24 V", label = "Voltage", class = "document", evidence = "[1] p. 6." }
 battery-charge = { value = "170 A.h", label = "Charge of each of the two batteries", class = "document", evidence = "[1] p. 6: two of 12 V, one after the other." }
 noise = { value = "70 dB(A)", unit = "dB(A)", label = "Noise at the operator's ear", class = "document", evidence = "[1] p. 6: by ISO 6396. Outside, its sound power is 109 dB(A)." }
@@ -170,7 +172,7 @@ cool-down-time = { value = "3 min", label = "Idle before the engine is stopped",
 before-running = { value = ["Nothing drips under the machine", "Bucket, boom, links and cylinders whole, pins in place", "Four tyres whole and full, all nuts in place", "Joint in the middle whole, hoses dry", "Steps, windows, mirrors, lamps and camera whole and clean", "Oil, coolant and fuel between their marks", "Nobody near, nothing behind or under it", "Belt on", "Engine runs, no warning on the screen", "Bucket and steering tried over their whole way", "Parking brake holds, brake pedals firm", "Horn, lamps and reverse alarm work", "Looked all round again, horn sounded"], label = "Before it drives off, in this order", evidence = "After the daily checks and the start of another maker's loader, [9] pp. 0012 00-1 ff. and 0005 00-4, shortened." }
 over-before-running = { value = ["Frame lock bar across the joint", "Engine off, key with whoever works on it", "Loader lever locked", "Parking brake on"], label = "Must be over before it drives off" }
 before-leaving = { value = ["Level, firm ground, out of the way", "Neutral, brake set", "Bucket flat on the ground", "Engine idled, then off", "Lever moved both ways to let the pressure out, then locked", "Down the ladder facing the machine, three points of contact", "Battery switch off, door locked"], label = "Before it is left alone, in this order", evidence = "After [9] p. 0005 00-7, another maker's loader; the last two from the same manual's end of work, shortened." }
-before-remote = { value = ["Walk-round done at the machine", "Zone closed, one person there with a stop and a radio", "Remote switched on at the machine, its light shows it", "The machine has answered with lamp or horn: it is the right one", "Every camera live and clean, none frozen", "Delay of the picture read and within its limit", "Every stop tried, and the loss of the link", "All controls at rest, then reset"], label = "Before it is driven from a distance, in this order", evidence = "From a Canadian guide [17] and the free pages of ISO 15817 [18] pp. 1 to 5; order and wording are our own. The machine is not sold with remote driving in [1]." }
+before-remote = { value = ["Walk-round done at the machine", "Zone closed, one person there with a stop and a radio", "Remote switched on at the machine, its light shows it", "The machine has answered with lamp or horn: it is the right one", "Every camera live and clean, none frozen", "Delay of the picture read and within its limit", "Every stop tried, and the loss of the link", "All controls at rest, then reset"], label = "Before it is driven from a distance, in this order", evidence = "From a Canadian guide, [17] p. 8 (switched on at the machine, a light shows it), p. 11 (looked at and tried out in every shift) and p. 25 (people kept out), and from ISO 15817, [18] p. 3 (the right machine answers, a lost link stops it, a reset by intent), p. 4 (levers at rest) and p. 5 (stops). The person there, the cameras and the delay of the picture are in neither: they are ours, as are order and wording. The machine is not sold with remote driving in [1]." }
 # asked for, and not public
 idle-speed = { unit = "rpm", label = "Engine speed at idle" }
 highest-engine-speed = { unit = "rpm", label = "Highest engine speed" }
@@ -185,7 +187,7 @@ sources = { value = [
   "[5] Dealer's page of another make of this tyre, https://bigtyre.com.au/store/products/P3813/295r25-bridgestone-vlt-ms-tubeless-tyre, read",
   "[6] Shop manual of another maker's loader of 23 t, with its weight table, https://www.slideshare.net/slideshow/komatsu-wa470-3-wheel-loader-service-repair-manual-wa4703-serial-wa470-h20051-and-up/238006471, read",
   "[7] Shop manual of a bigger loader of the same maker, with its weight table, https://www.slideshare.net/jkmdmdyksejkdmm/komatsu-wa5001-wheel-loader-service-repair-manual-sn10001-and-up-81211073, read",
-  "[8] Page of an industrial engine of the same family and size, https://pubs.volvopenta.com/publications//47711513, extract",
+  "[8] Range sheet of industrial engines of the same family, 2020, https://www.volvopenta.com/-/media/volvopenta/local/us/industrial/resources-downloads/vpi_engine_range_200113.pdf, read",
   "[9] Army operator's manual of another maker's loader of 24 t, TM 5-3805-291-10, public domain, https://constructionloader.tpub.com/TM-5-3805-291-10/TM-5-3805-291-1000071.html, read",
   "[10] Maker's page on guaranteed fuel use, https://www.volvoce.com/united-states/en-us/volvo-services/fuel-efficiency-guarantee/, read",
   "[11] Maker's page on good habits of operators, 2018, https://www.volvoce.com/united-states/en-us/resources/blog/2018/3-practices-that-separate-expert-wheel-loader-operators-from-novices/, read",
@@ -219,7 +221,7 @@ label = "Bucket"
 [types.bucket.properties]
 function = { value = "Digs, carries and tips. A little wider than the tyres, so that they run where it has cleared. The guard along its top keeps stones off the cab." }
 material = "Wear-resistant steel plate"
-mass = { value = "2500 kg", range = 500, evidence = "Without its edge. 1,967 kg with edge on a loader of 23 t [6], 2,351 with teeth on a bigger one [7]." }
+mass = { value = "2500 kg", range = 350, evidence = "Without its edge. The drawn solid comes to 2,710 kg, in which steel counts twice where plates overlap; the stated tipping loads leave room for about 2,500. 1,967 kg with edge on a loader of 23 t [6], 2,351 with teeth on a bigger one [7]." }
 removable = true
 off-first = ["cutting-edge"]
 daily-check = "Cracks, worn plate, pins loose or dry. A crack: do not start."
@@ -243,7 +245,7 @@ label = "Boom"
 [types.boom.properties]
 function = { value = "Two arms of thick plate, joined by a cross tube. It turns in the tower of the front frame and carries bucket, crank and links. An operator says arms or boom." }
 material = "Welded steel plate"
-mass = { value = "2200 kg", range = 450, evidence = "1,440 kg on a loader of 23 t [6], 1,996 on a bigger one [7]." }
+mass = { value = "2300 kg", range = 300, class = "computed", evidence = "Worked out from the drawn solid, 2,480 kg, less what overlaps and what the stated tipping loads leave no room for. 1,440 kg on a loader of 23 t [6], 1,996 on a bigger one [7]." }
 removable = true
 off-first = ["bucket", "front-link", "guide-lever", "long-link", "bell-crank", "lift-cylinder-left", "lift-cylinder-right"]
 daily-check = "Cracks, pins in place and greased."
@@ -255,7 +257,7 @@ label = "Bell crank"
 [types.bell-crank.properties]
 function = { value = "The upright lever in the middle of the boom. The tilt cylinder pushes its lower end, its upper end pulls the links. Seen from the seat it stands between the arms when the bucket is down." }
 material = "Cast steel"
-mass = { value = "340 kg", range = 120, evidence = "415 and 457 kg on two other loaders, whose linkage is another one [6] [7]." }
+mass = { value = "400 kg", range = 80, class = "computed", evidence = "Worked out from the drawn solid: 450 kg, less what overlaps. 415 and 457 kg on two other loaders, whose linkage is another one [6] [7]." }
 removable = true
 off-first = ["long-link"]
 daily-check = "Cracks, pins in place and greased."
@@ -267,7 +269,7 @@ label = "Long link"
 [types.long-link.properties]
 function = { value = "Carries the pull of the bell crank forward to the short link." }
 material = "Cast steel"
-mass = { value = "120 kg", range = 50, evidence = "89 and 94 kg for the one link of two other loaders [6] [7]." }
+mass = { value = "150 kg", range = 30, class = "computed", evidence = "Worked out from the drawn solid: 160 kg, less what overlaps. 89 and 94 kg for the one link of two other loaders [6] [7]." }
 removable = true
 off-first = ["front-link"]
 daily-check = "Pins in place and greased."
@@ -278,7 +280,7 @@ label = "Short front link"
 [types.front-link.properties]
 function = { value = "Turns the bucket about its lower pins: pulled, it rolls back; let forward, it tips. Three pins go through it: long link, guide lever, bucket." }
 material = "Cast steel"
-mass = { value = "90 kg", range = 40 }
+mass = { value = "90 kg", range = 25, class = "computed", evidence = "Worked out from the drawn solid: 95 kg, less what overlaps." }
 removable = true
 off-first = ["bucket"]
 daily-check = "Pins in place and greased."
@@ -289,7 +291,7 @@ label = "Guide lever"
 [types.guide-lever.properties]
 function = { value = "Holds the short link to the boom and guides it. With it the bucket stays nearly level while the boom goes up, and the tilt force stays high from bottom to top." }
 material = "Cast steel"
-mass = { value = "70 kg", range = 30 }
+mass = { value = "90 kg", range = 25, class = "computed", evidence = "Worked out from the drawn solid." }
 removable = true
 off-first = ["bucket", "front-link"]
 daily-check = "Pins in place and greased."
@@ -324,7 +326,7 @@ label = "Tilt cylinder"
 [types.tilt-cylinder.properties]
 function = { value = "One big cylinder in the middle of the machine, between the plates of the tower. Pushing out, it rolls the bucket back with its full piston; drawing in, it tips the bucket." }
 material = "Steel, the rod chromed"
-mass = { value = "290 kg", range = 60, evidence = "222 and 283 kg on two other loaders [6] [7]." }
+mass = { value = "270 kg", range = 50, class = "computed", evidence = "Worked out from the drawn solid, 260 kg with its rod. 222 and 283 kg on two other loaders [6] [7]." }
 removable = true
 off-first = ["bell-crank"]
 holds-pressure = true
@@ -338,7 +340,7 @@ label = "Front frame"
 [types.front-frame.properties]
 function = { value = "Carries the front axle below and, in its tower, the boom and the cylinders. The main valve sits in it. Front mudguards and headlamps are fixed to it and turn with it." }
 material = "Welded steel plate"
-mass = { value = "2900 kg", range = 600, evidence = "Frame 2,700 and mudguards with lamps 200. 1,816 and 2,486 kg on two other loaders [6] [7]." }
+mass = { value = "2900 kg", range = 450, evidence = "With mudguards and lamps. The drawn solid comes to 3,170 kg if all of it were steel, to about 2,750 with rubber and plastic taken as such. 1,816 and 2,486 kg on two other loaders [6] [7]." }
 removable = false
 daily-check = "Cracks. Lamps whole and clean."
 
@@ -357,7 +359,7 @@ label = "Frame lock bar"
 [types.frame-lock-bar.properties]
 function = { value = "A red bar that is pinned across the joint before anybody works there or the machine is lifted, so that it cannot bend. For driving it is stowed on the frame: left on, the machine does not steer." }
 material = "Painted steel"
-mass = { value = "12 kg", range = 5 }
+mass = { value = "9 kg", range = 3, class = "computed", evidence = "Worked out from the drawn solid." }
 removable = true
 off-first = ["steering-cylinder-left", "steering-cylinder-right", "drive-shafts"]
 
@@ -367,7 +369,7 @@ label = "Steering cylinder, left"
 [types.steering-cylinder-left.properties]
 function = { value = "Bends the machine: one of the two pushes while the other pulls. The second pump serves them before anything else, so steering never waits for the bucket." }
 material = "Steel, the rod chromed"
-mass = { value = "45 kg", range = 12, evidence = "38 and 47 kg on two other loaders [6] [7]." }
+mass = { value = "50 kg", range = 10, class = "computed", evidence = "Worked out from the drawn solid, 54 kg with its rod. 38 and 47 kg on two other loaders [6] [7]." }
 removable = true
 holds-pressure = true
 daily-check = "Oil on the rod, pins secure."
@@ -379,7 +381,7 @@ label = "Steering cylinder, right"
 [types.steering-cylinder-right.properties]
 function = { value = "Pulls when the left one pushes, and the other way round." }
 material = "Steel, the rod chromed"
-mass = { value = "45 kg", range = 12, evidence = "As the left one." }
+mass = { value = "50 kg", range = 10, class = "computed", evidence = "As the left one." }
 removable = true
 holds-pressure = true
 daily-check = "Oil on the rod, pins secure."
@@ -392,7 +394,7 @@ label = "Rear frame"
 [types.rear-frame.properties]
 function = { value = "Carries cab, engine, transmission, tanks and counterweight, and the rear axle in a bearing that lets it swing." }
 material = "Welded steel plate"
-mass = { value = "2800 kg", range = 700, evidence = "1,435 and 2,012 kg on two other loaders [6] [7]; ours is set so that the weights add up." }
+mass = { value = "2800 kg", range = 500, evidence = "The drawn solid comes to 2,940 kg, in which steel counts twice where plates overlap. 1,435 and 2,012 kg on two other loaders [6] [7]." }
 removable = false
 daily-check = "Cracks, anything that hangs loose under it."
 
@@ -402,7 +404,7 @@ label = "Counterweight"
 [types.counterweight.properties]
 function = { value = "Balances the load in the bucket. It goes round both rear corners; the tail lamps are sunk into it and the towing pin sits in its middle." }
 material = { value = "Welded steel", class = "document", evidence = "[1] p. 13: fabricated. Whether it is filled is not said." }
-mass = { value = "2800 kg", range = 900, evidence = "What the other parts leave of the stated weight. 1,309 and 880 kg on two other loaders [6] [7]." }
+mass = { value = "3600 kg", range = 700, class = "computed", evidence = "Not published. What the stated weight and the three stated tipping loads [1] p. 10 ask for, every other part weighed where it is drawn: with 2,800 kg the machine would tip some 5 % before the stated loads. Drawn with walls of 40 mm it comes to 3,590 kg; solid it would be 8,250, so more than half of it is hollow. 880 kg on a bigger loader [7]." }
 removable = true
 daily-check = "Tail lamps whole and clean."
 before-lifting = { value = ["Counterweight in slings before its bolts are out"] }
@@ -424,7 +426,7 @@ label = "Ladders, decks and rear mudguards"
 [types.ladders-and-decks.properties]
 function = { value = "The way up to the cab, on both sides, with rails to hold on to. The decks lie on the rear mudguards. Climb facing the machine, always with three points of contact." }
 material = "Steel gratings, plastic mudguards"
-mass = { value = "700 kg", range = 220 }
+mass = { value = "600 kg", range = 200, evidence = "The drawn solid comes to 690 kg if all of it were steel, to about 510 with the mudguards as plastic." }
 removable = true
 daily-check = "Steps free of mud and ice, rails firm."
 
@@ -482,6 +484,7 @@ label = "Cab"
 function = { value = "A frame that holds when the machine rolls over, with glass on all sides. It stands on rubber mounts on the rear frame, just behind the joint, and looks along the rear half: in a bend the bucket swings out of its middle. The way out when the door is blocked is a window and a hammer." }
 material = "Steel frame, glass"
 mass = { value = "1000 kg", range = 300, evidence = "Without what is listed apart." }
+density = { value = "1270 kg/m3", class = "computed", evidence = "1,000 kg over the 790 l its closed shapes hold, linings and air in the posts with them." }
 removable = true
 daily-check = "Windows clean, wipers whole, bolts of the roll-over frame in place. Belt and horn work."
 before-lifting = { value = ["Cab in slings before its mounts are open"] }
@@ -492,7 +495,8 @@ label = "Operator's seat"
 [types.operator-seat.properties]
 function = { value = "Rides on air and can be set to the operator's weight and size. Belt on before the engine starts: who jumps from a tipping machine is crushed by it. The right armrest carries the loader lever, the left one the steering lever." }
 material = "Steel, foam, cloth"
-mass = { value = "60 kg", range = 20, evidence = "40 kg on another loader [7], a simpler seat." }
+mass = { value = "65 kg", range = 20, evidence = "With both armrests and the consoles on them. 40 kg on a bigger loader [7], a simpler seat." }
+density = { value = "570 kg/m3", class = "computed", evidence = "65 kg over the 114 l its closed shapes hold." }
 removable = false
 daily-check = "Belt whole, its lock holds."
 
@@ -503,6 +507,7 @@ label = "Steering wheel"
 function = { value = "Turned, it bends the machine; let go, the machine stays bent until it is turned back. It steers at a standstill too. Gears, horn and lamps are on the stalks at its column." }
 material = "Plastic and steel"
 mass = { value = "10 kg", range = 4, evidence = "With its column." }
+density = { value = "3000 kg/m3", class = "computed", evidence = "10 kg over the 3.3 l its closed shapes hold." }
 removable = false
 
 [types.loader-lever]
@@ -511,7 +516,7 @@ label = "Loader lever"
 [types.loader-lever.properties]
 function = { value = "At the right hand, works boom and bucket. Back raises, forward lowers, left rolls the bucket back, right dumps; both at once is allowed. How far it is pushed sets how fast. Let go, it springs to the middle and everything holds. Floating, when the bucket only lies on the ground with its own weight, is switched on apart: never with a load in the air, or the boom drops." }
 material = "Plastic and steel"
-mass = { value = "3 kg", range = 2, evidence = "With its console." }
+mass = { value = "0.4 kg", range = 0.2, class = "computed", evidence = "Worked out from the drawn solid. The lever alone; its console belongs to the seat." }
 removable = false
 daily-check = "Springs back to the middle. Its lock makes it dead."
 
@@ -521,7 +526,7 @@ label = "Steering lever"
 [types.steering-lever.properties]
 function = { value = "At the left hand, steers instead of the wheel while loading. Left bends left, right bends right, and how far it is pushed sets how fast. Let go, the machine stays bent. For slow work on site, not for the road." }
 material = "Plastic and steel"
-mass = { value = "3 kg", range = 2, evidence = "With its fold-down armrest." }
+mass = { value = "0.1 kg", range = 0.05, class = "computed", evidence = "Worked out from the drawn solid. The lever alone; its armrest belongs to the seat." }
 removable = false
 
 [types.direction-switch]
@@ -541,7 +546,7 @@ label = "Pedals"
 function = { value = "Right: the accelerator, for wheels and pumps alike: more engine speed also lifts faster. Left of the steering column and right of it: a brake pedal each. The left one can be set to let go of the drive while it brakes, so that the engine is free to lift.", evidence = "Two brake pedals [1] p. 13, the drive let go when braking p. 6; that it is the left one is from another maker's loader of 24 t [9], section 0004 00." }
 material = "Steel and rubber"
 count = "3 count"
-mass = { value = "2 kg", range = 1 }
+mass = { value = "3 kg", range = 1, class = "computed", evidence = "Worked out from the drawn solid, with the plates that carry them." }
 removable = false
 daily-check = "Firm under the foot, nothing lies under them."
 
@@ -553,6 +558,7 @@ function = { value = "The upright one at the right front post shows the rear cam
 material = "Glass and plastic"
 count = "2 count"
 mass = { value = "2 kg", range = 1 }
+density = { value = "1250 kg/m3", class = "computed", evidence = "4 kg for both over the 3.1 l their closed shapes hold." }
 removable = false
 daily-check = "No warning once the engine runs."
 
@@ -564,6 +570,7 @@ function = { value = "One on each side, on an arm from the roof's front corner. 
 material = "Glass, plastic, steel arm"
 count = "2 count"
 mass = { value = "8 kg", range = 4 }
+density = { value = "1550 kg/m3", class = "computed", evidence = "16 kg for both over the 10.3 l their closed shapes hold." }
 removable = false
 daily-check = "Clean, whole, set for this operator."
 
@@ -575,6 +582,7 @@ label = "Front wheel, left"
 function = { value = "Tyre on a rim of several pieces. The tyres are the machine's only springs. The front ones push best when the boom is lifted a little in the heap, which presses them down." }
 material = "Rubber with steel cord, steel rim"
 mass = { value = "950 kg", range = 110, class = "computed", evidence = "A tyre of about 600 kg: 619 in one make [4], 569 in another [5]. The rim's 350 are our estimate." }
+density = { value = "1600 kg/m3", class = "computed", evidence = "950 kg over the 595 l that tyre, air and rim fill together." }
 removable = true
 daily-check = "Pressure by eye, cuts, nuts, oil at the hub. Flat, deeply cut or two nuts missing: do not start."
 before-lifting = { value = ["Engine off, key with whoever works on it", "Axle on stands, the other wheels chocked", "Tyre empty, valve core out"], evidence = "Asked for when a tyre or rim is damaged or was driven nearly flat [19] (f)(2): such a rim can fly apart. Here always, to be on the safe side." }
@@ -587,6 +595,7 @@ label = "Front wheel, right"
 function = { value = "As the left one. When the ground is loose, a lock in the front axle makes both turn alike; it closes by itself." }
 material = "Rubber with steel cord, steel rim"
 mass = { value = "950 kg", range = 110, class = "computed", evidence = "As the left one." }
+density = { value = "1600 kg/m3", class = "computed", evidence = "950 kg over the 595 l that tyre, air and rim fill together." }
 removable = true
 daily-check = "Pressure by eye, cuts, nuts, oil at the hub. Flat, deeply cut or two nuts missing: do not start."
 before-lifting = { value = ["Engine off, key with whoever works on it", "Axle on stands, the other wheels chocked", "Tyre empty, valve core out"] }
@@ -599,6 +608,7 @@ label = "Rear wheel, left"
 function = { value = "Carries the weight of the rear half. It goes up and down with the swinging axle, so that all four stay on the ground. It gets light when the load is too heavy." }
 material = "Rubber with steel cord, steel rim"
 mass = { value = "950 kg", range = 110, class = "computed", evidence = "As the front ones: all four are alike." }
+density = { value = "1600 kg/m3", class = "computed", evidence = "950 kg over the 595 l that tyre, air and rim fill together." }
 removable = true
 daily-check = "Pressure by eye, cuts, nuts, oil at the hub. Flat, deeply cut or two nuts missing: do not start."
 before-lifting = { value = ["Engine off, key with whoever works on it", "Axle on stands, the other wheels chocked", "Tyre empty, valve core out"] }
@@ -611,6 +621,7 @@ label = "Rear wheel, right"
 function = { value = "As the left one." }
 material = "Rubber with steel cord, steel rim"
 mass = { value = "950 kg", range = 110, class = "computed", evidence = "As the front ones: all four are alike." }
+density = { value = "1600 kg/m3", class = "computed", evidence = "950 kg over the 595 l that tyre, air and rim fill together." }
 removable = true
 daily-check = "Pressure by eye, cuts, nuts, oil at the hub. Flat, deeply cut or two nuts missing: do not start."
 before-lifting = { value = ["Engine off, key with whoever works on it", "Axle on stands, the other wheels chocked", "Tyre empty, valve core out"] }
@@ -622,7 +633,7 @@ label = "Front axle"
 [types.front-axle.properties]
 function = { value = "Drives and brakes the front wheels, and carries most of the weight once the bucket is full. Bolted to the front frame. The last gears and the brakes, which run in oil, are out at the wheels." }
 material = "Cast iron housing, steel"
-mass = { value = "2400 kg", range = 450, evidence = "1,455 and 2,028 kg on two other loaders [6] [7]." }
+mass = { value = "2200 kg", range = 350, class = "computed", evidence = "Worked out from the drawn solid, 2,170 kg. 1,455 and 2,028 kg on two other loaders [6] [7]." }
 removable = true
 off-first = ["wheel-front-left", "wheel-front-right", "drive-shafts"]
 daily-check = "Oil at the hubs."
@@ -634,7 +645,7 @@ label = "Rear axle"
 [types.rear-axle.properties]
 function = { value = "Drives and brakes the rear wheels. It swings about the machine's length, so that all wheels keep to uneven ground. The cab tilts with the front half, not with this axle." }
 material = "Cast iron housing, steel"
-mass = { value = "2100 kg", range = 400, evidence = "1,466 and 1,776 kg on two other loaders [6] [7]." }
+mass = { value = "2000 kg", range = 300, class = "computed", evidence = "Worked out from the drawn solid, 2,040 kg. 1,466 and 1,776 kg on two other loaders [6] [7]." }
 removable = true
 off-first = ["wheel-rear-left", "wheel-rear-right", "drive-shafts"]
 daily-check = "Oil at the hubs."
@@ -646,7 +657,7 @@ label = "Drive shafts"
 [types.drive-shafts.properties]
 function = { value = "Take the power from the transmission to both axles. The front one passes through the joint in the middle and bends with it." }
 material = "Steel"
-mass = { value = "120 kg", range = 50 }
+mass = { value = "100 kg", range = 30, class = "computed", evidence = "Worked out from the drawn solid. 95 and 119 kg for three shafts of two other loaders [6] [7]." }
 removable = true
 daily-check = "Greased, bolts in place."
 before-lifting = { value = ["Frame lock bar across the joint", "Engine off, key with whoever works on it", "Wheels chocked front and rear"] }
@@ -657,7 +668,7 @@ label = "Transmission"
 [types.transmission.properties]
 function = { value = "Four gears each way, changed by itself. In front of the gears sits the converter, which pushes hardest when the machine stands still in the heap and locks up when it rolls. The parking brake holds it, put on by springs.", evidence = "Gears, converter, lock-up and parking brake: [1] p. 6; that the parking brake sits here is our assumption." }
 material = "Cast iron housing, steel"
-mass = { value = "1200 kg", range = 250, evidence = "With its converter. 1,000 and 1,173 kg on two other loaders [6] [7]." }
+mass = { value = "1100 kg", range = 200, evidence = "With its converter. Between the drawn solid, 1,010 kg, and the 1,000 and 1,173 kg on two other loaders [6] [7]." }
 removable = true
 off-first = ["cab", "drive-shafts", "hydraulic-pumps"]
 daily-check = "Oil in the glass."
@@ -670,7 +681,7 @@ label = "Hydraulic pumps"
 function = { value = "Three pumps, driven by the engine. They give only as much oil as is asked for, and all of it only while the engine turns fast: foot off the pedal, and the boom rises slowly." }
 material = "Cast iron and steel"
 count = { value = "3 count", class = "document", evidence = "[1] p. 13." }
-mass = { value = "50 kg", range = 20, evidence = "The mean of three of different size." }
+mass = { value = "40 kg", range = 15, class = "computed", evidence = "Worked out from the drawn solid: the mean of three of different size." }
 removable = true
 off-first = ["cab"]
 daily-check = "Dry all round."
@@ -682,7 +693,7 @@ label = "Engine"
 [types.engine.properties]
 function = { value = "Diesel with six cylinders in a row and a turbocharger, behind the cab. It drives wheels and pumps at once: in the heap, what the boom takes the wheels do not get. Its exhaust cleaning sits beside it and needs a fluid of its own." }
 material = "Cast iron"
-mass = { value = "1415 kg", range = 250, class = "computed", evidence = "1,215 kg dry for a sister engine [8], seen in a search extract only; 200 for the exhaust cleaning with its pipes, our estimate." }
+mass = { value = "1415 kg", range = 250, class = "computed", evidence = "1,215 kg dry for the sister engines of the same 12.8 l and the same exhaust rules [8] pp. 7 and 8; 200 for the exhaust cleaning with its pipes, our estimate." }
 removable = true
 off-first = ["hood"]
 daily-check = "Oil between the marks, belts, leaks. Water or fuel in the oil: do not start."

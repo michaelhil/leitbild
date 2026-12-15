@@ -26,6 +26,9 @@ test('the parts, the fluids, the operator and the rest are the whole weight', ()
   expect(Math.abs(sum(parts.map(([, t]) => mass(t))) + sum(list('mass-beside-parts')) - value('mass'))).toBeLessThan(5)
   expect(parts.filter(([, t]) => at(t, 'removable').value === true && at(t, 'mass').value === undefined).map(([id]) => id)).toEqual([])
 })
+test('both axles together carry the whole weight, the rear one more than the front one while the bucket is empty', () => {
+  expect(value('front-axle-load') + value('rear-axle-load')).toBe(value('mass')); expect(value('rear-axle-load')).toBeGreaterThan(value('front-axle-load'))
+})
 test('the loads: half the tipping load may be carried, a bucket of gravel stays below it, and bending costs load', () => {
   expect(value('payload')).toBe(value('tipping-load') / 2)
   expect(Math.abs(value('bucket-volume') * value('bucket-fill') / 100 * value('gravel-density') - value('bucket-load'))).toBeLessThan(50)
@@ -35,7 +38,7 @@ test('the loads: half the tipping load may be carried, a bucket of gravel stays 
   expect(off(lost('tipping-load-35') / turned(35), lost('tipping-load') / turned(value('steering-angle')))).toBeLessThan(0.02)
   // the load that lifts the rear wheels stands a little ahead of the bucket's pins, boom level
   const arm = value('rear-axle-load') * value('wheelbase') / value('tipping-load-straight'), pins = value('boom-length') - value('boom-pivot-behind-axle')
-  expect(arm - pins).toBeGreaterThan(0.3); expect(arm - pins).toBeLessThan(0.5)
+  expect(arm - pins).toBeGreaterThan(0.2); expect(arm - pins).toBeLessThan(0.4)
 })
 test('boom and pivot bring the pins of the bucket to the stated heights and the stated length', () => {
   const rad = (name: string) => value(name) * Math.PI / 180, up = (angle: number) => value('boom-pivot-height') + value('boom-length') * Math.sin(angle)
