@@ -2,11 +2,13 @@
 // in the units it wants. A value that is missing, unusable or impossible stops the build: nothing is filled in.
 import { COMMON, convert, read, type Words } from "../shared/components/src/index.ts";
 import type { ComponentCard, Fact } from "../shared/component-card.ts";
+import { nodesFromGlb, worldFrames, type KNode } from "../shared/kinematics.ts";
 import type { ManifestJoint } from "../shared/manifest.ts";
 import type { Need, Simulation, Values } from "../shared/simulation.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
 import { facts, type BuiltEdition } from "./component-cards.ts";
 import { ROOT } from "../tools/timeline.ts";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** A fact as the simulation wants it, or the reason there is none. */
@@ -42,14 +44,26 @@ export function movedJoints(sim: Simulation, values: Values, joints: readonly Ma
   if (wrong.length) throw new Error(`the simulation "${sim.label}" does not fit the model:\n  ${wrong.join("\n  ")}`); return out;
 }
 
+/** What the run reads off the model (Simulation.traces), every other joint as built, to a tenth of a millimetre or a milliradian. */
+export function traced(sim: Simulation, nodes: KNode[]): Values {
+  return Object.fromEntries(Object.entries(sim.traces ?? {}).map(([k, { node, of, gives }]) => {
+    const poses = of.reduce<Record<string, number>[]>((all, [id, steps]) => {
+      const j = nodes.find((n) => n.name === id)?.joint; if (!j || !nodes.some((n) => n.name === node)) throw new Error(`the simulation "${sim.label}" reads ${k} off ${node} and ${id}: the model has not both`);
+      return all.flatMap((p) => Array.from({ length: steps + 1 }, (_, i) => ({ ...p, [id]: j.lower + (j.upper - j.lower) * i / steps })));
+    }, [{}]);
+    return [k, poses.map((p) => { const { t, q } = worldFrames(nodes, p)[node]!; return Math.round((gives === "ahead" ? t[0] : gives === "up" ? t[2] : -2 * Math.atan2(q[1], q[3])) * 1e4) / 1e4; })];
+  }));
+}
+
 /** Gives every simulated component its values, and the joints of its model that the run moves; or `only` one (componentCards). */
 export async function addSimulations(cards: ComponentCard[], editions: readonly BuiltEdition[], only?: string): Promise<void> {
   const lib = read([join(ROOT, "simulations"), COMMON]), fault = lib.findings.find((f) => f.level === "error"); if (fault) throw new Error(`simulations: ${fault.where}: ${fault.text}`);
   for (const [id, { name, load }] of Object.entries(SIMULATIONS)) {
     if (only && id !== only) continue;
     const card = cards.find((c) => c.id === id); if (!card) throw new Error(`simulations/${name}: there is no component "${id}"`);
-    const { simulation } = await load(), own = facts(lib, lib.comps.get(name)!), values = simulationValues(simulation, card, own, lib.words);
-    const joints = movedJoints(simulation, values, card.root ? [] : editions.find((e) => e.release === card.release)?.manifest.joints ?? [], lib.words);
+    const { simulation } = await load(), own = facts(lib, lib.comps.get(name)!), made = card.root ? undefined : editions.find((e) => e.release === card.release);
+    const values = { ...simulationValues(simulation, card, own, lib.words), ...(simulation.traces && made ? traced(simulation, nodesFromGlb(readFileSync(join(made.lifted, "..", made.asset + ".glb")))) : {}) };
+    const joints = movedJoints(simulation, values, made?.manifest.joints ?? [], lib.words);
     card.simulation = { label: simulation.label, values, own, ...(Object.keys(joints).length ? { joints } : {}) };
   }
 }

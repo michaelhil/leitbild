@@ -61,6 +61,9 @@ export interface Simulation {
   /** What it is for and not for, in one line; and what it leaves out or may get wrong. */
   note: string; misses: readonly string[];
   needs: Readonly<Record<string, Need>>; settings: readonly Setting[]; readings: readonly Reading[];
+  /** What the run reads off the model itself, worked out when it is built, each a list in its values: where a node stands for each place of one or two joints,
+   *  from end to end in so many equal steps, the last named running first. How far ahead or up from the model's origin, m, or turned nose up, rad. */
+  traces?: Readonly<Record<string, { node: string; of: readonly (readonly [string, number])[]; gives: "ahead" | "up" | "turned" }>>;
   /** How many times faster than life it can run, the first at the start; without them 1, 10 and 60. Its curves show a minute at each. */
   speeds?: readonly number[];
   /** Where a run can begin. */

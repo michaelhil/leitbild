@@ -16,13 +16,23 @@ export type Point = readonly [number, number, number];
  *  a loader goes back and forth in a V, some seven metres each way. */
 export const WALL = 20, LORRY: Place = { x: 9.6, y: 9.1, z: 0, yaw: Math.PI * 5 / 6, pitch: 0, roll: 0 }, GROUND: Place = { x: WALL - SIDE * CELL, y: -SIDE * CELL / 2, z: 0, yaw: 0, pitch: 0, roll: 0 };
 
+/** A box that stands upright: its middle, how it is turned, half its length and half its width, and from how high to how high it goes; metres. */
+export interface Box { x: number; y: number; yaw: number; a: number; b: number; lo: number; hi: number }
+/** How far one box would have to move to be out of the other, m: the shortest way, along a side of either or up; 0 where they do not meet. */
+export function overlap(p: Box, q: Box) {
+  const dx = q.x - p.x, dy = q.y - p.y; let least = Math.min(p.hi - q.lo, q.hi - p.lo); if (least <= 0 || Math.hypot(dx, dy) >= Math.hypot(p.a, p.b) + Math.hypot(q.a, q.b)) return 0;
+  for (const t of [p.yaw, p.yaw + Math.PI / 2, q.yaw, q.yaw + Math.PI / 2]) least = Math.min(least, [p, q].reduce((s, o) => s + o.a * Math.abs(Math.cos(o.yaw - t)) + o.b * Math.abs(Math.sin(o.yaw - t)), 0) - Math.abs(dx * Math.cos(t) + dy * Math.sin(t)));
+  return Math.max(0, least);
+}
+
 export class Yard {
-  readonly ground: Ground; readonly load: Ground; readonly state: YardState; readonly body: Place; private readonly solid: World["things"];
+  /** The lorry and the wall: what steel and tyres cannot go into. */ readonly solid: readonly Box[];
+  readonly ground: Ground; readonly load: Ground; readonly state: YardState; readonly body: Place;
   constructor(readonly made: Made, state?: YardState) {
     this.ground = new Ground(SIDE, SIDE, CELL, made.repose, made.more, state?.ground); this.load = new Ground(Math.round(made.bodyLong / CELL), Math.round(made.bodyWide / CELL), CELL, made.repose, made.more, state?.load);
     const c = Math.cos(LORRY.yaw), s = Math.sin(LORRY.yaw), a = -made.bodyLong / 2, b = -made.bodyWide / 2; this.body = { ...LORRY, x: LORRY.x + a * c - b * s, y: LORRY.y + a * s + b * c, z: made.bodyFloor };
     const slope = Math.tan(made.repose * Math.PI / 180); if (!state) this.ground.lay((x, y) => made.heap - Math.hypot(SIDE * CELL - x, Math.max(0, Math.abs(y - SIDE * CELL / 2) - made.heapWidth / 2)) * slope);
-    this.solid = this.things(); this.state = state ?? { slides: 0, ground: this.ground.state, load: this.load.state, air: [] };
+    this.solid = this.things().flatMap(({ at: o, boxes }) => boxes.map(({ at: [x, y, z], size: [l, w, h] }) => ({ x: o.x + x * Math.cos(o.yaw) - y * Math.sin(o.yaw), y: o.y + x * Math.sin(o.yaw) + y * Math.cos(o.yaw), yaw: o.yaw, a: l / 2, b: w / 2, lo: z - h / 2, hi: z + h / 2 }))); this.state = state ?? { slides: 0, ground: this.ground.state, load: this.load.state, air: [] };
   }
   /** How high the loose ground lies at a point of the yard, m. */
   high(x: number, y: number) { return this.ground.high(x - GROUND.x, y - GROUND.y); }
@@ -41,8 +51,6 @@ export class Yard {
     const { long, wide } = this.load, high = this.made.bodySide - this.made.bodyFloor, c = Math.cos(this.body.yaw), q = Math.sin(this.body.yaw);
     for (let y = 0; y < wide; y++) for (let x = 0; x < long; x += y === 0 || y === wide - 1 ? 1 : long - 1) { const v = this.load.take(y * long + x, high); if (v) { const u = (x ? x === long - 1 ? x + 4 : x : -4) * CELL, w = (y ? y === wide - 1 ? y + 4 : y : -4) * CELL; this.land(this.body.x + u * c - w * q, this.body.y + u * q + w * c, v); } }
   }
-  /** How deep a point is inside what can be touched, m; 0 outside. */
-  deep(p: Point) { let most = 0; for (const { at, boxes } of this.solid) { const [x, y] = inside(at, p[0], p[1]); for (const b of boxes) most = Math.max(most, Math.min(b.size[0] / 2 - Math.abs(x - b.at[0]), b.size[1] / 2 - Math.abs(y - b.at[1]), b.size[2] / 2 - Math.abs(p[2] - b.at[2]))); } return most; }
   /** All the gravel there is here, in units: on the ground, on the lorry and in the air. */
   total() { return this.ground.total() + this.load.total() + this.state.air.reduce((a, p) => a + p.units, 0); }
   fields(): World["fields"] { return [{ id: "ground", field: this.ground, at: GROUND }, { id: "lorry-load", field: this.load, at: this.body }]; }

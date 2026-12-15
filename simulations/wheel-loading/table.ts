@@ -1,14 +1,21 @@
 // How the machine behaves beside what is published of it or wanted of it, line by line as the yardstick numbers them (D1 to D21): bun simulations/wheel-loading/table.ts
 // Each line says what it knows: "fitted", a number of the model was set by it; "held back", it was not, and the model has to meet it.
 import { card, facts } from "../../generator/component-cards.ts";
-import { simulationValues } from "../../generator/simulations.ts";
+import { simulationValues, traced } from "../../generator/simulations.ts";
+import { buildEdition, editions } from "../../server/room-library.ts";
 import { COMMON, read } from "../../shared/components/src/index.ts";
+import { nodesFromGlb } from "../../shared/kinematics.ts";
 import type { Values } from "../../shared/simulation.ts";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { first, open, simulation } from "./model.ts";
 import { GROUND, LORRY } from "./yard.ts";
 
 const lib = read([import.meta.dir + "/..", COMMON]), loader = card(lib, "wheel-loader", "");
-export const ours: Values = simulationValues(simulation, loader, facts(lib, lib.comps.get("wheel-loading")!), lib.words);
+/** The model as it is built now: the run reads its linkage. */
+export const nodes = await (async () => { const dir = mkdtempSync(join(tmpdir(), "wheel-loading-")), e = editions.find((e) => e.asset === loader.id)!; try { await buildEdition(e, dir); return nodesFromGlb(readFileSync(join(dir, e.asset + ".glb"))); } finally { rmSync(dir, { recursive: true, force: true }); } })();
+export const ours: Values = { ...simulationValues(simulation, loader, facts(lib, lib.comps.get("wheel-loading")!), lib.words), ...traced(simulation, nodes) };
 const fact = (name: string) => loader.facts.find((f) => f.name === name)!.value as number, T = 1.6e-7, DEG = 180 / Math.PI, RATED = 10425;
 
 type Rig = ReturnType<typeof open>; type Hands = Record<string, number>;
@@ -16,10 +23,10 @@ const now = (m: Rig) => m.run.read() as Record<string, number>;
 /** Hands that look every tenth of a second, until there is nothing more to do. */
 export function drive(m: Rig, hands: (q: Record<string, number>, t: number) => Hands | undefined, most = 60, every = .1) { let t = 0; for (; t < most - 1e-9; t += every) { const h = hands(now(m), t); if (!h) break; m.run.steer!(h); m.run.go(every); } return t; }
 export const ready = (start: string, values: Values = ours, direction = "neutral") => { const m = open(values, start); m.run.set({ "parking-brake": "off", direction }); return m; };
-const loaded = (m: Rig, kg: number) => { m.state.bucket = Math.round(kg / 1600 / 1e-7); return m; }, /** Alone on hard ground, far from heap, lorry and wall. */
+const loaded = (m: Rig, kg: number) => { m.state.bucket = Math.round(kg / m.v.density / 1e-7); return m; }, /** Alone on hard ground, far from heap, lorry and wall. */
   flat = (m: Rig) => { m.state.x = -500; return m; }, total = (m: Rig) => m.yard.total() + m.state.bucket, stop = (m: Rig) => drive(m, (q) => Math.abs(q.speed!) < .05 ? undefined : { brake: 1 }, 15);
-/** A full load that no tilt spills, for what is measured with the standard's load. */
-const WEIGHT = { ...ours, bucket: 40 };
+/** Heavier stuff, so that the standard's loads fit in the bucket. */
+const DENSE = 3e3, WEIGHT = { ...ours, "density": DENSE };
 
 /** Into the heap from where it stands, by one of the ways people do it; until a good operator would back out. */
 export function bite(m: Rig, way: "good" | "curl" | "push", patience = 4) {
@@ -88,7 +95,7 @@ export const lines: readonly Line[] = [
     return { ours: `${all.map((c) => round(c.t)).join(" ")}; ${round(all[0]!.fill)}; ${all.map((c) => round(c.on)).join(" ")}; ${round(Math.max(...all.map((c) => c.spilt / c.on)) * 100)}; ${all.reduce((a, c) => a + c.touches, 0)}`, in: all.every((c) => c.t >= 22 && c.t <= 45 && c.on > 7.5 && c.spilt < c.on * .01 && !c.touches) }; } },
   { id: "D19", what: "Load that lifts the rear wheels, arms level: straight, bent 35, bent 37 degrees, t", wanted: "23.77, 21.15, 20.85, within 7 %", how: "fitted", run() {
     // what is left on the rear wheels falls evenly with the load: two loads say where it ends
-    const at = [0, 35, 37].map((bend) => { const m = flat(ready("yard", { ...WEIGHT, damp: .9 })); Object.assign(m.state, { lift: .405, tilt: .258, bend: bend / DEG }); const [a, b] = [1e4, 18e3].map((kg) => { for (let k = 1; k <= 20; k++) { loaded(m, Math.max(m.state.bucket * T * 1000, kg * k / 20)); m.run.go(.3); } m.run.go(4); return now(m).rear!; }); return 18 + 8 * b! / (a! - b!); }); return { ours: at.map((x) => round(x, 2)).join(", "), in: at.every((x, i) => near(x, [23.77, 21.15, 20.85][i]!, .07)) }; } },
+    const at = [0, 35, 37].map((bend) => { const m = flat(ready("yard", { ...WEIGHT, damp: .9 })); Object.assign(m.state, { lift: .405, tilt: .455, bend: bend / DEG }); const [a, b] = [1e4, 18e3].map((kg) => { for (let k = 1; k <= 20; k++) { loaded(m, Math.max(now(m).load! * 1000, kg * k / 20)); m.run.go(.3); } m.run.go(4); return now(m).rear!; }); return 18 + 8 * b! / (a! - b!); }); return { ours: at.map((x) => round(x, 2)).join(", "), in: at.every((x, i) => near(x, [23.77, 21.15, 20.85][i]!, .07)) }; } },
   { id: "D20", what: "Full bucket: least weight on the rear tyres, braking hard, t: high, then carried low", wanted: "high much less than low", how: "wanted", run() { const at = [.768, .068].map((lift) => { const m = loaded(flat(ready("yard", ours, "forward")), 8700); Object.assign(m.state, { lift, tilt: .45 }); m.run.go(1); drive(m, (q) => q.speed! > 12 ? undefined : { throttle: .7 }, 12); let least = 9e9; drive(m, (q, t) => { least = Math.min(least, now(m).rear!); return Math.abs(q.speed!) < .05 && t > .5 ? undefined : { brake: 1 }; }, 6, .02); if (lift > .5) drive(m, (q, t): Hands | undefined => { least = Math.min(least, now(m).rear!); return t > 2 ? undefined : { lift: t < 1.2 ? -1 : 0 }; }, 3, .02); return least; }); return { ours: at.map((x) => round(x)).join(", "), in: at[0]! < at[1]! * .6 }; } },
   { id: "D21", what: "Service brake, loaded, from 20 and 30 km/h, m", wanted: "2.6 to 10.3, under 20.7 (likely 3 to 6 from 20)", how: "held back", run() { const d = [20, 30].map((v) => { const m = loaded(flat(ready("yard", ours, "forward")), 8700); drive(m, (q) => q.speed! >= v ? undefined : { throttle: 1 }, 40); const x = m.state.x; stop(m); return m.state.x - x; }); return { ours: d.map((x) => round(x)).join(", "), in: d[0]! > 2.6 && d[0]! < 10.3 && d[1]! < 20.7 }; } },
 ];
