@@ -22,7 +22,7 @@ import type { Drawing, RoomViewCallbacks } from "./room-plan-renderer.ts";
 import { roomDirectGrab } from "./room-direct-grab.ts";
 import { CablingMeshes } from "./room-cabling-3d.ts";
 import { CABLING, shownRelease } from "./room-cabling.ts";
-import type { PadInput } from "./gamepad.ts";
+import type { PadInput } from "./room-view.ts";
 import { LOCAL } from "./local.ts";
 import { wear } from "./room-assets-renderer.ts";
 import { ROOM_OBJECT, roomMarkAt } from "../../shared/room-design-names.ts";

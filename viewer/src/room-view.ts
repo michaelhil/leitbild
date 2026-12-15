@@ -19,11 +19,12 @@ import type { ChairAround } from "./person/chair-binding.ts";
 import { CABLING, cablingLegend, type CablingList } from "./room-cabling.ts";
 import type { AssessShown } from "./assess-room.ts";
 import type { AssessLayer } from "./room-assess-3d.ts";
-import type { PadInput } from "./gamepad.ts";
 import { DESIGN } from "../../shared/room-design-names.ts";
 
 export type { RoomMeasurement, RoomPlacement, RoomViewCallbacks } from "./room-plan-renderer.ts";
 export type RoomViewMode = "plan" | "3d";
+/** What a game controller asks of a view in one frame, each -1 to 1: move and turn (right, down), zoom (in), rise (up); boost: faster. */
+export interface PadInput { move: [number, number]; turn: [number, number]; zoom: number; rise: number; boost: boolean }
 export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, options: { api?: string } = {}) {
   const stage = document.createElement("div"); stage.className="rv-stage rv-no-labels";
   const orbitHost=document.createElement("div"); orbitHost.className="rv-orbit"; orbitHost.hidden=true;

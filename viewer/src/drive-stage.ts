@@ -1,33 +1,44 @@
 // The driven machine: its picture fills the window, the page's panel included, and over it lies one small see-through overlay with the levers, which
 // stand where the run says they stand, whoever moves them, and the readings. It is moved by its ground, made larger or smaller at its corner, and
-// opens to show every key and switch. What a lever is comes from the run's own table: a control on one axis of a controller's stick is drawn along
-// that axis, two on the same stick are one stick, one that goes only one way is a pedal; a setting that has a key or a button is a switch here.
+// opens to show every switch. What a lever is comes from the run's own table: a control on one axis of a controller's stick is drawn along that axis,
+// two on the same stick are one stick, one that goes only one way is a pedal; a setting that has a key or a button is a switch here. It shows what the
+// hand in use can reach, with that hand's signs: the controller, the keys, or the simple way (arrows and digits, until a real lever is used).
 import * as THREE from "three";
-import { standing, type Control, type Read, type Run, type Setting, type Simulation } from "../../shared/simulation.ts";
+import { standing, STANDS, type Control, type Read, type Run, type Setting, type Settings, type Simulation } from "../../shared/simulation.ts";
 import type { ManifestJoint } from "../../shared/manifest.ts";
 import type { RoomRelease } from "../../shared/room.ts";
 import { EYES, Yard, type Eye } from "./component-drive.ts";
 import type { Lesson } from "./component-lesson.ts";
 import { keyCap, told } from "./component-run.ts";
 import { button, h } from "./dom.ts";
-import { DriveInput, type Wishes } from "./drive-input.ts";
+import { DriveInput, EASY, simply, type Wishes } from "./drive-input.ts";
 import css from "./drive.css" with { type: "text" };
+import { PAD_STRANGE, padSign } from "./gamepad.ts";
 import { disposeRoomAsset, loadRoomAsset, PlacedAsset } from "./room-assets-renderer.ts";
 import { icon, store, stored } from "./room-controls.ts";
 
 /** At most so many readings in the overlay (the first four while it is small), and so many points in a picture: a screen with fine pixels gets no more. */
 const READINGS = 6, POINTS = 2.4e6;
-/** The overlay's size beside the usual one: least, most; and where its place and size are kept. */
-const LEAST = .75, MOST = 2.4, KEPT = "synergon.driveOverlay";
+/** The overlay: its letters, px, and how much larger they are for a guest; its size beside the usual one, least and most; where its place and size are kept. */
+const LETTERS = 13, GUEST = (wide: number) => Math.min(1.5, Math.max(1.15, wide / 960)), LEAST = .75, MOST = 2.4, KEPT = "synergon.driveOverlay";
 const most = (v: Read[string]) => typeof v === "number" ? v : v[1];
 const short = (label: string) => label.split(",")[0]!;
 /** What a foot works: a controller's trigger, or a pedal of a station. The first number in it is its place from the left. */
 const foot = (c: Control) => c.by[1].map((k) => /pedal_(\d)/.exec(k)?.[1]).find(Boolean) ?? (c.by[1].some((k) => /^button[67]$/.test(k)) ? "9" : undefined);
-const caps = (by?: readonly string[]) => { const k = keyCap(by); return k ? h("kbd", null, k) : null; };
+/** The hands that can be at work, and what each finds on its device under a name of the table. The line holds the signs of all; the style shows those of the hand in use. */
+const HANDS = ["pad", "keys", "easy"] as const, GLYPH: Record<string, string> = { ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→", Space: "␣" };
+const sign = (hand: typeof HANDS[number], k: string) => hand === "pad" ? padSign(k) : EASY.test(k) === (hand === "easy") ? GLYPH[k] ?? keyCap([k]) : undefined;
+const signs = (by: readonly string[] = [], but?: string) => HANDS.flatMap((hand) => { const s = by.map((k) => sign(hand, k)).find(Boolean); return s && s !== but ? [h("kbd", "dr-" + hand, s)] : []; });
+/** What every machine has: a key, which the simple way shows too, and a button. */
+const fixed = (key: string, pad: string) => h("span", "dr-fixed", h("kbd", "dr-pad", padSign(pad)), h("kbd", "dr-keys dr-easy", keyCap([key])));
+/** Marks what a hand cannot reach. */
+const reach = <E extends HTMLElement>(e: E, names: readonly string[]) => { for (const hand of HANDS) if (!names.some((k) => sign(hand, k))) e.classList.add("dr-no-" + hand); return e; };
 
 /** One lever as it is drawn: the controls it carries, and where its knob stands for their values (right and down, -1 to 1). */
 interface Lever { at: HTMLElement; show(values: Readonly<Record<string, number>>): void; free(): void }
-const axisOf = (c: Control) => { const name = [...c.by[1], ...c.by[0]].find((k) => /^-?axis\d$/.test(k)), n = name && Number(name.at(-1)); return n === undefined || n === "" ? undefined : { n, way: c.by[1].some((k) => k === "axis" + n) ? 1 : -1 }; };
+/** The axis it lies on, even across and odd down, and which way its last end is on the screen. The arrow keys are a stick of their own. */
+const ARROWS: Record<string, readonly [number, number]> = { ArrowRight: [4, 1], ArrowLeft: [4, -1], ArrowDown: [5, 1], ArrowUp: [5, -1] };
+const axisOf = (c: Control) => { for (const end of [1, 0] as const) for (const k of c.by[end]) { const [n, way] = ARROWS[k] ?? (/^-?axis\d$/.test(k) ? [Number(k.at(-1)), k.startsWith("-") ? -1 : 1] : []); if (n !== undefined) return { n, way: end ? way! : -way! }; } return undefined; };
 
 function drawn(all: readonly Control[], input: DriveInput): Lever {
   const kind = (e: PointerEvent) => e.pointerType === "mouse" ? "Mouse" as const : "Touch" as const, well = h("div", "dr-well"), hold = (pull: (e: PointerEvent) => void, free: () => void) => {
@@ -35,20 +46,22 @@ function drawn(all: readonly Control[], input: DriveInput): Lever {
   };
   const along = all.map((c) => ({ c, ...(axisOf(c) ?? { n: 1, way: -1 }) })), [first] = along;
   if (first!.c.from === 0 && !foot(first!.c)) {      // held as long as it is pressed, like a horn
-    const { c } = first!, b = button(short(c.label), () => {}, "dr-press"), k = caps(c.by[1]), up = () => input.pull(c.signal, undefined, "Mouse"); if (k) b.append(k); b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); input.pull(c.signal, 1, kind(e)); }; b.onlostpointercapture = up; return { at: b, show(v) { b.classList.toggle("dr-on", (v[c.signal] ?? 0) > .5); }, free: up };
+    const { c } = first!, b = button(short(c.label), () => {}, "dr-press"); b.append(...signs(c.by[1])); b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); input.pull(c.signal, 1, kind(e)); }; b.onlostpointercapture = () => input.pull(c.signal, undefined, "Mouse"); return { at: b, show(v) { b.classList.toggle("dr-on", (v[c.signal] ?? 0) > .5); }, free() {} };
   }
   if (all.length === 1 && first!.c.from === 0) {
     // a pedal: pressed as far as the finger is up it. For the mouse, which has no second hand, it can be held where it is
-    const { c } = first!, fill = h("i"); let kept = false; well.classList.add("dr-pedal"); well.append(fill); well.title = c.label; const key = caps(c.by[1])?.textContent ?? ""; well.dataset.key = key.length > 1 ? "␣" : key; const keep = button("Hold", () => { kept = !kept; keep.setAttribute("aria-pressed", String(kept)); if (!kept) input.pull(c.signal, undefined, "Mouse"); }, "dr-hold"); keep.title = "For the mouse: the pedal stays where you put it"; keep.setAttribute("aria-label", `Hold: ${short(c.label)}`); keep.setAttribute("aria-pressed", "false");
+    const { c } = first!, fill = h("i"); let kept = false; well.classList.add("dr-pedal"); well.append(fill, h("span", "dr-end dr-down", ...signs(c.by[1]))); well.title = c.label; const keep = button("Hold", () => { kept = !kept; keep.setAttribute("aria-pressed", String(kept)); if (!kept) input.pull(c.signal, undefined, "Mouse"); }, "dr-hold"); keep.title = "For the mouse: the pedal stays where you put it"; keep.setAttribute("aria-label", `Hold: ${short(c.label)}`); keep.setAttribute("aria-pressed", "false");
     hold((e) => { const b = well.getBoundingClientRect(); input.pull(c.signal, Math.min(1, Math.max(0, (b.bottom - e.clientY) / b.height * 1.1)), kind(e)); }, () => { if (!kept) input.pull(c.signal, undefined, "Mouse"); });
-    return { at: h("div", "dr-foot", well, h("div", null, h("span", null, short(c.label)), h("div", null, caps(c.by[1]), keep))), show(v) { fill.style.height = (v[c.signal] ?? 0) * 100 + "%"; }, free() { if (kept) keep.click(); } };
+    return { at: h("div", "dr-foot", well, h("div", null, h("span", null, short(c.label)), keep)), show(v) { fill.style.height = (v[c.signal] ?? 0) * 100 + "%"; }, free() { if (kept) keep.click(); } };
   }
-  const knob = h("div", "dr-knob"), x = along.find((a) => a.n % 2 === 0), y = along.find((a) => a.n % 2 === 1), word = (a: NonNullable<typeof first>, end: -1 | 1, arrow = "") => { const i = a.way === end ? 1 : 0, w = h("span", null, arrow ? h("i", null, arrow) : null, a.c.ends[i]); const k = caps(a.c.by[i]); if (k) w.append(k); return w; };
-  well.classList.add(x && y ? "dr-both" : x ? "dr-across" : "dr-upright"); well.append(knob);
+  const axis = [...first!.c.by[1], ...first!.c.by[0]].find((k) => /axis/.test(k)), knob = h("div", "dr-knob", axis ? h("kbd", "dr-pad", padSign(axis)) : null), x = along.find((a) => a.n % 2 === 0), y = along.find((a) => a.n % 2 === 1), word = (a: NonNullable<typeof first>, end: -1 | 1, arrow = "") => { const i = a.way === end ? 1 : 0; return h("span", null, arrow ? h("i", null, arrow) : null, a.c.ends[i]); };
+  // each end carries the sign that moves it there, and is lit while the lever is there
+  const ends = along.flatMap((a) => ([-1, 1] as const).map((end) => { const side = a.n % 2 ? end < 0 ? "up" : "down" : end < 0 ? "left" : "right"; return { signal: a.c.signal, to: a.way * end, at: h("span", `dr-end dr-${side}`, ...signs(a.c.by[a.way === end ? 1 : 0].filter((k) => !/axis/.test(k)))) }; }));
+  well.classList.add(x && y ? "dr-both" : x ? "dr-across" : "dr-upright"); if (first!.n > 3) well.classList.add("dr-cross"); well.append(...ends.map((e) => { e.at.dataset.signal = e.signal; return e.at; }), knob);
   const room = () => [Math.max(0, (well.clientWidth - knob.clientWidth) / 2 - 2), Math.max(0, (well.clientHeight - knob.clientHeight) / 2 - 2)] as const, part = (d: number, r: number) => Math.min(1, Math.max(-1, d / r));
   hold((e) => { const b = well.getBoundingClientRect(), [w, d] = room(), by = kind(e); if (x) input.pull(x.c.signal, part(e.clientX - b.left - b.width / 2, w) * x.way, by); if (y) input.pull(y.c.signal, part(e.clientY - b.top - b.height / 2, d) * y.way, by); }, () => { for (const { c } of along) input.pull(c.signal, undefined, "Mouse"); });
   well.title = along.map((a) => a.c.label).join("; "); const at = x && y ? h("div", "dr-lever", well, h("div", "dr-ends", word(y, -1, "↑"), word(x, -1, "←"), word(y, 1, "↓"), word(x, 1, "→"))) : x ? h("div", "dr-slot", well, h("div", "dr-words", word(x, -1), word(x, 1))) : h("div", "dr-lever", well, h("div", "dr-ends dr-one", word(y!, -1, "↑"), word(y!, 1, "↓")));
-  return { at, show(v) { const [w, d] = room(); knob.style.transform = `translate(${(x ? (v[x.c.signal] ?? 0) * x.way * w : 0).toFixed(1)}px, ${(y ? (v[y.c.signal] ?? 0) * y.way * d : 0).toFixed(1)}px)`; }, free() {} };
+  return { at, show(v) { const [w, d] = room(); knob.style.transform = `translate(${(x ? (v[x.c.signal] ?? 0) * x.way * w : 0).toFixed(1)}px, ${(y ? (v[y.c.signal] ?? 0) * y.way * d : 0).toFixed(1)}px)`; for (const e of ends) e.at.classList.toggle("dr-on", (v[e.signal] ?? 0) * e.to > .05); }, free() {} };
 }
 
 export interface Drive {
@@ -58,34 +71,38 @@ export interface Drive {
   stop(): void;
 }
 /** What it needs of the page. `lesson`: what is learned here; the line above tells its steps. `bar`, `again`: the page's own buttons, which stand in the overlay: to go on and wait, to start again. `joints`: which reading moves which joint, as the component's card says. */
-export interface Asks { stage: HTMLElement; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; eye?: string; lesson?: Lesson; run(): Run; angle(): number; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: Eye | undefined): void }
+export interface Asks { stage: HTMLElement; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; run(): Run; angle(): number; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: Eye | undefined): void }
 
 export async function openDrive(o: Asks): Promise<Drive> {
-  const { sim } = o, controls = sim.controls ?? [], asset = await loadRoomAsset(o.release), joints = asset.manifest.joints as readonly ManifestJoint[];
+  // a lesson teaches the real levers: there the simple way is not there at all, unless the lesson is driven by it
+  const { sim, lesson } = o, guided = !!lesson && simply(lesson.job.steps, sim.controls ?? []), plain = (by: readonly string[] = []) => by.filter((k) => !lesson || guided || !EASY.test(k)), controls = (sim.controls ?? []).map((c): Control => ({ ...c, by: [plain(c.by[0]), plain(c.by[1])] })).filter((c) => c.by.flat().length), table = sim.settings.map((s): Setting => ({ ...s, options: s.options.map((x) => ({ ...x, by: plain(x.by) })) })), simple = controls.some((c) => c.by.flat().some((k) => k in ARROWS));
+  const asset = await loadRoomAsset(o.release), joints = asset.manifest.joints as readonly ManifestJoint[];
   const shell = o.stage.parentElement!, panel = shell.querySelector<HTMLElement>(".cp-panel"), inert = !!panel?.inert, ask = (on: boolean) => { shell.classList.toggle("cp-asked", on); if (panel) panel.inert = !on; about.setAttribute("aria-expanded", String(on)); };
   const about = button(o.release.label, () => ask(!shell.classList.contains("cp-asked")), "dr-about"); about.prepend(icon("layers")); about.title = "Settings, curves and what to bear in mind";
-  const style = h("style", null, css), canvas = h("canvas"), reads = h("div", "dr-reads"), warn = h("strong"), place = h("b"), line = h("span"), says = h("div", "dr-says", warn, place, line), root = h("div", "dr", style, canvas, says, about); shell.classList.add("cp-driven"); ask(false); canvas.tabIndex = 0; canvas.setAttribute("aria-label", "The machine in its yard. Drag to look round.");
+  const style = h("style", null, css), canvas = h("canvas"), reads = h("div", "dr-reads"), warn = h("strong"), place = h("b"), line = h("span"), next = fixed("KeyC", "button8"), says = h("div", "dr-says", warn, place, line, next), root = h("div", "dr", style, canvas, says, about); shell.classList.add("cp-driven"); ask(false); canvas.tabIndex = 0; canvas.setAttribute("aria-label", "The machine in its yard. Drag to look round.");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }), model = new PlacedAsset(asset, o.release, "driven"), yard = new Yard(renderer, model, o.run()); let fresh = true, wide = 0, high = 0, passed = 0;
-  const switches = sim.settings.filter((s) => s.options.some((x) => x.by?.length));
+  const switches = table.filter((s) => s.options.some((x) => x.by?.length));
   const choose = (id: string, among: readonly string[]) => o.choose(id, among[(among.indexOf(o.run().settings[id]!) + 1) % among.length]!);
   const look = (eye: Eye) => { yard.eye = eye; canvas.classList.toggle("dr-mirror", eye === "rear"); for (const b of eyes) b.setAttribute("aria-pressed", String(b.dataset.key === eye)); o.seen(eye === EYES[0][0] ? undefined : eye); fresh = true; };
-  const eyes = EYES.map(([id, label]) => { const b = button(label, () => yard.eye === id ? wishes.view() : look(id)); b.dataset.key = id; b.title = "Where you look from (C)"; return b; });
+  const eyes = EYES.map(([id, label]) => { const b = button(label, () => yard.eye === id ? wishes.view() : look(id)); b.dataset.key = id; b.title = "Where you look from"; return b; });
   const wishes: Wishes = { choose, play: (on) => o.play(on), view: () => look(EYES[(EYES.findIndex(([e]) => e === yard.eye) + 1) % EYES.length]![0]), look(aside, up) { yard.look.aside = aside; yard.look.up = up; } };
-  const input = new DriveInput(controls, sim.settings, wishes);
+  const input = new DriveInput(controls, table, wishes);
 
   // ---- the overlay: go and wait, the directions, what steers, the pedals from the left, the stick, the readings, the view; opened, also all words, keys and switches
-  const sticks = [0, 2].flatMap((n) => { const on = controls.filter((c) => [n, n + 1].includes(axisOf(c)?.n ?? -1)); return on.length ? [on] : []; }), rest = controls.filter((c) => !sticks.flat().includes(c)).sort((a, b) => (foot(a) ?? "") < (foot(b) ?? "") ? -1 : 1), levers = [...sticks, ...rest.map((c) => [c])].map((all) => ({ all, ...drawn(all, input) }));
-  const some = (is: (c: Control) => boolean) => levers.filter(({ all }) => is(all[0]!)).map((l) => l.at), hand = (right: boolean) => some((c) => { const a = axisOf(c); return !!a && a.n > 1 === right; }), feet = some((c) => !axisOf(c) && !!foot(c)), presses = some((c) => !axisOf(c) && !foot(c));
+  const sticks = [4, 0, 2].flatMap((n) => { const on = controls.filter((c) => [n, n + 1].includes(axisOf(c)?.n ?? -1)); return on.length ? [on] : []; }), rest = controls.filter((c) => !sticks.flat().includes(c)).sort((a, b) => (foot(a) ?? "") < (foot(b) ?? "") ? -1 : 1), levers = [...sticks, ...rest.map((c) => [c])].map((all) => { const l = drawn(all, input); reach(l.at, all.flatMap((c) => c.by.flat())); return { all, ...l }; });
+  const some = (is: (c: Control) => boolean) => levers.filter(({ all }) => is(all[0]!)).map((l) => l.at), stick = (n: number) => some((c) => Math.floor((axisOf(c)?.n ?? -2) / 2) === n), feet = some((c) => !axisOf(c) && !!foot(c)), presses = some((c) => !axisOf(c) && !foot(c));
   // a setting of two positions is one button, named for the position it has a key for; pressed, it goes there, or back
-  const mark = (s: Setting, x: Setting["options"][number], text: string, among: readonly string[]) => { const b = button(text, () => choose(s.id, among)), k = caps(x.by); b.dataset.set = s.id; b.dataset.to = x.id; b.setAttribute("aria-label", `${s.label}: ${x.label}`); if (k) b.append(k); return b; };
-  const many = switches.filter((s) => s.options.length > 2).map((s) => h("div", "dr-switch", ...s.options.map((x) => { const b = mark(s, x, "", [x.id]); b.prepend(h("b", null, x.label[0]!), h("span", null, x.label.slice(1))); return b; }))), two = switches.filter((s) => s.options.length === 2).map((s) => { const x = s.options.find((x) => x.by?.length)!, other = s.options.find((y) => y !== x)!; return mark(s, x, /^(On|Off)$/.test(x.label) ? s.label : x.label, [x.id, other.id]); }), marks = [...many.flatMap((p) => [...p.children] as HTMLElement[]), ...two];
-  const more = button("", () => open(!hud.classList.contains("dr-open")), "dr-more"), size = h("div", "dr-size"), hud = h("section", "dr-hud", h("div", "dr-go", ...o.bar, ...many), h("div", "dr-hands", ...hand(false), ...feet, ...hand(true)), reads, h("div", "dr-eyes", ...eyes),
+  const mark = (s: Setting, x: Setting["options"][number], among: readonly string[], ...text: (Node | string)[]) => { const b = button("", () => choose(s.id, among)), k = signs(x.by, x.label[0]), easy = x.by?.find((n) => EASY.test(n)); b.append(...k.filter((e) => e.className === "dr-easy"), ...text, ...k.filter((e) => e.className !== "dr-easy")); b.dataset.set = s.id; b.dataset.to = x.id; if (easy) b.style.setProperty("--easy", easy.at(-1)!); b.setAttribute("aria-label", `${s.label}: ${x.label}`); return b; };
+  const many = switches.filter((s) => s.options.length > 2).map((s) => reach(h("div", "dr-switch", ...s.options.map((x) => mark(s, x, [x.id], h("b", null, x.label[0]!), h("span", null, x.label.slice(1))))), s.options.flatMap((x) => x.by ?? []))), two = switches.filter((s) => s.options.length === 2).map((s) => { const x = s.options.find((x) => x.by?.length)!, other = s.options.find((y) => y !== x)!; return reach(mark(s, x, [x.id, other.id], h("span", "dr-long", /^(On|Off)$/.test(x.label) ? s.label : x.label), h("span", "dr-short", s.short ?? s.label)), s.options.flatMap((x) => x.by ?? [])); }), marks = [...many.flatMap((p) => [...p.children] as HTMLElement[]), ...two];
+  const odd = h("div", "dr-odd"), more = button("", () => open(!hud.classList.contains("dr-open")), "dr-more"), size = h("div", "dr-size"), hud = h("section", "dr-hud", h("div", "dr-go", ...o.bar, fixed("Enter", "button9"), ...many), h("div", "dr-hands", ...stick(2), ...stick(0), ...feet, ...stick(1)), reads, odd, h("div", "dr-eyes", ...eyes, fixed("KeyC", "button8")),
     h("div", "dr-marks", ...two, ...presses), h("div", "dr-again", h("small", null, "Start again"), ...o.again), more, size); more.append(icon("chevron")); hud.setAttribute("aria-label", "Levers and readings"); root.append(hud); hud.addEventListener("pointermove", (e) => e.stopPropagation());
-  let asked = false; const open = (on: boolean, by = true) => { asked ||= by; hud.classList.toggle("dr-open", on); more.title = on ? "Smaller" : "All keys and switches"; more.setAttribute("aria-label", more.title); more.setAttribute("aria-expanded", String(on)); lie(); };
+  let asked = false; const open = (on: boolean, by = true) => { asked = by && on; hud.classList.toggle("dr-open", on); more.title = on ? "Smaller" : "All levers and switches"; more.setAttribute("aria-label", more.title); more.setAttribute("aria-expanded", String(on)); dress(); lie(); };
+  // the hand in use: what moved a lever last; the simple one until somebody uses a real lever or opens the line
+  let worn = ""; const dress = () => { const hand = input.device === "Game controller" ? "pad" : simple && (guided || !input.real) && !hud.classList.contains("dr-open") ? "easy" : "keys", now = [hand, input.device, input.pad].join(); if (now === worn) return; worn = now; fresh = true; if (root.dataset.hand !== hand) { root.dataset.hand = hand; lie(); } };
   // where it lies (its middle across, its foot up from the bottom, as parts of the picture) and how large it is; kept for the next time
   const usual = () => ({ x: .5, y: .018, k: Math.min(1.7, Math.max(matchMedia("(pointer: coarse)").matches ? 1.25 : .95, wide / 1350)) }); let at: { x: number; y: number; k?: number } = { x: .5, y: .018 };
   try { const was = JSON.parse(stored(KEPT) ?? "") as typeof at; if ([was.x, was.y].every(Number.isFinite)) at = was; } catch { /* as usual */ }
-  const lie = () => { hud.style.fontSize = 11 * (at.k ?? usual().k) + "px"; const w = hud.offsetWidth / 2 + 6, t = hud.offsetHeight + 6; hud.style.left = Math.min(Math.max(wide - w, wide / 2), Math.max(Math.min(w, wide / 2), at.x * wide)) + "px"; hud.style.bottom = Math.max(6, Math.min(high - t, at.y * high)) + "px"; };
+  const lie = () => { hud.classList.toggle("dr-sized", !!at.k); hud.style.fontSize = LETTERS * (root.dataset.hand === "easy" ? GUEST(wide) : 1) * (at.k ?? usual().k) + "px"; const w = hud.offsetWidth / 2 + 6, t = hud.offsetHeight + 6; hud.style.left = Math.min(Math.max(wide - w, wide / 2), Math.max(Math.min(w, wide / 2), at.x * wide)) + "px"; hud.style.bottom = Math.max(6, Math.min(high - t, at.y * high)) + "px"; };
   const drag = (on: HTMLElement, pull: (e: PointerEvent, from: PointerEvent, was: Required<typeof at>) => void) => { let from: PointerEvent | undefined, was = usual();
     on.addEventListener("pointerdown", (e) => { if (e.button || on === hud && e.target !== hud && (e.target as Element).closest("button, .dr-well, .dr-size")) return; e.preventDefault(); from = e; was = { ...usual(), ...at }; on.setPointerCapture(e.pointerId); });
     on.addEventListener("pointermove", (e) => { if (from && on.hasPointerCapture(e.pointerId)) { pull(e, from, was); lie(); } }); on.addEventListener("lostpointercapture", () => { if (!from) return; from = undefined; store(KEPT, JSON.stringify(at)); }); };
@@ -99,12 +116,15 @@ export async function openDrive(o: Asks): Promise<Drive> {
     const s = sim.settings.find((x) => x.id === j.signal), at = s?.options.find((x) => x.id === o.run().settings[s.id])?.label, v = s ? at === j.says?.[1] ? 1 : at === j.says?.[0] ? -1 : 0 : now[j.signal!] ?? 0, rest = j.neutral as number;
     return [j.id, rest + v * (v < 0 ? rest - j.lower : j.upper - rest)];
   }));
+  /** When what it works with left the cab's picture for the first time: that is told once. */ let above: number | undefined; const tool = asset.manifest.components.find((c) => c.id === yard.holds)?.label.toLowerCase() ?? "load";
   const numbers = sim.readings.filter((r) => !r.unseen).slice(0, READINGS).map((r) => { const value = h("b"); reads.append(h("span", null, value, h("small", null, r.short ?? r.label))); value.title = r.label; return { r, value }; });
-  const changed = () => { const { settings } = o.run(); for (const b of marks) { const { set: s = "", to = "" } = b.dataset; b.setAttribute("aria-pressed", String(settings[s] === to)); b.setAttribute("aria-disabled", String(!!o.run().cannot(s, to))); } fresh = true; };
+  const changed = () => { const { settings } = o.run(); for (const b of marks) { const { set: s = "", to = "" } = b.dataset; b.setAttribute("aria-pressed", String(settings[s] === to)); b.setAttribute("aria-disabled", String(!!o.run().cannot(s, to))); } fresh = true;
+    // what has no key here and is set otherwise than usual: a delay
+    odd.textContent = sim.settings.filter((s) => !s.options.some((x) => x.by?.length) && settings[s.id] !== o.usual()[s.id]).map((s) => `${short(s.label)} ${s.options.find((x) => x.id === settings[s.id])!.label}`).join(", "); odd.hidden = !odd.textContent; };
 
   // ---- a lesson: what its step uses is lit, and its line has the way out, and at its end the way on
-  const { lesson } = o, light = () => { if (!lesson) return; for (const { all, at } of levers) at.classList.toggle("dr-lit", all.some((c) => lesson.uses(c.signal))); for (const b of marks) b.classList.toggle("dr-lit", lesson.uses(b.dataset.set!, (two as HTMLElement[]).includes(b) ? undefined : b.dataset.to)); for (const b of eyes) b.classList.toggle("dr-lit", lesson.uses("view", b.dataset.key)); says.classList.toggle("dr-done", !lesson.step); };
-  if (lesson) { const way = (label: string, href: string, cls?: string) => { const a = h("a", cls, label); a.href = href; return a; }, leave = way("", lesson.leave, "dr-leave"); leave.append(icon("close")); leave.title = "Leave the lesson"; leave.setAttribute("aria-label", leave.title); says.append(h("nav", null, button("Again", () => (o.again[0] as HTMLElement).click()), lesson.next ? way("Next lesson", lesson.next) : null), leave); light(); }
+  const light = () => { if (!lesson) return; for (const { all, at } of levers) { at.classList.toggle("dr-lit", all.some((c) => lesson.uses(c.signal))); for (const e of at.querySelectorAll<HTMLElement>("[data-signal]")) e.classList.toggle("dr-lit", lesson.uses(e.dataset.signal!)); } for (const b of marks) b.classList.toggle("dr-lit", lesson.uses(b.dataset.set!, (two as HTMLElement[]).includes(b) ? undefined : b.dataset.to)); for (const b of eyes) b.classList.toggle("dr-lit", lesson.uses("view", b.dataset.key)); says.classList.toggle("dr-done", !lesson.step); };
+  if (lesson) { const way = (label: string, href: string, cls?: string) => { const a = h("a", cls, label); a.href = href; return a; }, leave = way("", lesson.leave, "dr-leave"); leave.append(icon("close")); leave.title = "Leave the lesson"; leave.setAttribute("aria-label", leave.title); says.append(h("nav", null, button("Again", () => (o.again[0] as HTMLElement).click()), lesson.next && !guided ? way("Next lesson", lesson.next) : null), leave); light(); }
 
   // ---- looking round: from outside a hand turns the picture and goes nearer, inside it turns the head, which comes back
   let from: [number, number] | undefined;
@@ -113,22 +133,23 @@ export async function openDrive(o: Asks): Promise<Drive> {
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (yard.eye === "outside") { yard.round.away = Math.min(60, Math.max(7, yard.round.away * Math.exp(e.deltaY * .0012))); fresh = true; } }, { passive: false });
 
   const watch = new ResizeObserver(() => { const { width, height } = o.stage.getBoundingClientRect(); wide = Math.max(1, Math.round(width)); high = Math.max(1, Math.round(height)); renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(POINTS / (wide * high)))); renderer.setSize(wide, high, false); lie(); fresh = true; }); o.stage.prepend(root); watch.observe(o.stage);
-  const { width, height } = o.stage.getBoundingClientRect(); wide = width; high = height; look(EYES.find(([e]) => e === o.eye)?.[0] ?? EYES[0][0]); changed(); open(true, false);
-  (window as unknown as { __drive: unknown }).__drive = { yard, renderer, get run() { return o.run(); }, again() { fresh = true; } };      // for tools that look at it
+  const { width, height } = o.stage.getBoundingClientRect(); wide = width; high = height; look(EYES.find(([e]) => e === o.eye)?.[0] ?? EYES[0][0]); changed(); hud.classList.add("dr-waits"); open(!simple, false);
+  (window as unknown as { __drive: unknown }).__drive = { yard, renderer, input, get run() { return o.run(); }, again() { fresh = true; } };      // for tools that look at it
   return {
-    steer(real, playing) { const now = input.step(real); if (playing) { o.run().steer?.(now); passed += real; } },
-    begun(on) { input.rest(true); fresh = true; if (on && !asked) open(false, false); },
+    steer(real, playing) { const was = input.device, now = input.step(real, playing); if (input.device !== was && input.device !== "Mouse") for (const l of levers) l.free(); dress(); if (playing) { o.run().steer?.(now); passed += real; } },
+    begun(on) { fresh = true; hud.classList.toggle("dr-waits", !on); if (on ? !asked : root.dataset.hand === "pad" && !asked) open(!on, false); },
     show(real, playing) {
       if (!playing && !fresh && !yard.turning) return; const run = o.run(), is = run.read(); fresh = false;
       const now = stands(is); yard.follow({ ...Object.fromEntries(Object.entries(o.joints).map(([id, { by, times }]) => [id, most(is[by]!) * times])), ...lead(now) }, sim.turns?.parts ?? [], o.angle(), passed); passed = 0; yard.draw(wide, high, real);
       for (const l of levers) l.show(now); for (const { r, value } of numbers) { const t = told(r, is[r.id]!); if (value.textContent !== t) value.textContent = t; }
       if (lesson && playing) { const { at } = lesson; lesson.go(run, yard.eye); if (at !== lesson.at) light(); }
       // what asks for attention stands above: a lever that is held, a mistake of the lesson, or what the run warns of; under it the step, or else what has just happened
-      const step = lesson?.step, notes = run.notes(), note = standing(lesson ? notes.filter((n) => n.grave) : notes, run.time), held = input.held.length ? `Let go of: ${input.held.join(", ")}` : "", waits = playing ? "" : run.time > 0 ? "It waits. Press Go on or Enter" : lesson ? `${lesson.job.about} Press Start or Enter.` : "Press Start or Enter, then drive with the keys shown below";
-      const warns = waits || lesson && !step ? "" : held || lesson?.mistake(run.time) || (note?.grave ? note.text : ""), text = lesson && !(step && waits) ? lesson.says() : waits || (note && !note.grave ? note.text : "") || (input.device && input.device !== "Keyboard" ? `${input.device} drives` : ""), at = step && !waits ? `${lesson!.at + 1} of ${lesson!.job.steps.length}` : "";
-      for (const [e, t] of [[warn, warns], [place, at], [line, text]] as const) { if (e.textContent !== t) e.textContent = t; e.hidden = !t; } says.hidden = !warns && !text;
+      const step = lesson?.step, notes = run.notes(), note = standing(lesson ? notes.filter((n) => n.grave) : notes, run.time), held = input.held.length ? `Let go of: ${input.held.join(", ")}` : "", pad = { none: input.device === "Game controller" ? "The controller is gone." : run.time > 0 ? "" : "To drive with a controller, press a button on it.", away: "Click the picture, then the controller drives.", strange: PAD_STRANGE, ready: "" }[input.pad];
+      const waits = playing ? "" : [run.time > 0 ? "It waits." : lesson ? lesson.job.about : "Press Start, then drive.", pad].filter(Boolean).join(" "); if (yard.away) above ??= run.time; const lost = !waits && !lesson && yard.away && run.time - above! < STANDS ? `Most of the ${tool} is above the picture.` : "";
+      const warns = waits || lesson && !step ? "" : held || lesson?.mistake(run.time) || (note?.grave ? note.text : ""), text = lesson && !(step && waits) ? lesson.says() : waits || lost || (note && !note.grave ? note.text : ""), at = step && !waits ? `${lesson!.at + 1} of ${lesson!.job.steps.length}` : "";
+      for (const [e, t] of [[warn, warns], [place, at], [line, text]] as const) { if (e.textContent !== t) e.textContent = t; e.hidden = !t; } next.hidden = !lost; says.hidden = !warns && !text;
     },
-    begin() { lesson?.begin(); light(); input.rest(); for (const l of levers) l.free(); yard.begin(o.run()); changed(); }, changed,
+    begin() { lesson?.begin(); light(); input.begin(); above = undefined; for (const l of levers) l.free(); yard.begin(o.run()); changed(); hud.classList.add("dr-waits"); open(!simple, false); }, changed,
     stop() { watch.disconnect(); input.dispose(); yard.dispose(); disposeRoomAsset(asset); renderer.dispose(); renderer.forceContextLoss(); root.remove(); shell.classList.remove("cp-driven", "cp-asked"); if (panel) panel.inert = inert; },
   };
 }

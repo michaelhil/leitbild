@@ -4,10 +4,10 @@ import { copyText, field, paths, select } from "./room-controls.ts";
 import { readLayersLink, readRoomViewLink, type CameraPreset } from "./room-camera-state.ts";
 import { CABLING, type CablingList } from "./room-cabling.ts";
 import { DESIGN } from "../../shared/room-design-names.ts";
-import type { mountRoomView, RoomViewMode } from "./room-view.ts";
+import type { mountRoomView, PadInput, RoomViewMode } from "./room-view.ts";
 import { firstSeated, seatedAt, type RoomPoint } from "../../shared/room.ts";
 import type { SceneView } from "../../shared/scene-view.ts";
-import { watchGamepads, type PadButton } from "./gamepad.ts";
+import { PAD_STRANGE, watchPad, type Pad } from "./gamepad.ts";
 import { isPhone } from "./room-content.ts";
 import { clothingCredit } from "./room-credits.ts";
 
@@ -535,13 +535,13 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
         .catch(report);
   });
   // A game controller (gamepad.ts): the sticks, triggers and D-pad steer the view shown; the buttons do what the view
-  // controls do. A short note in the view says what a button did. Nothing while a dialog asks a question.
+  // controls do. A short note in the view says what a button did. Nothing while a dialog asks a question or the window is not in front.
   const flash = h("div", "rw-pad-flash");
   flash.setAttribute("role", "status");
   flash.hidden = true;
   o.cameraHost.append(flash);
   let flashTimer: ReturnType<typeof setTimeout> | undefined,
-    padsSeen = 0,
+    padState: Pad["state"] = "none",
     toldOther = false;
   function say(text: string, ms = 1600) {
     flash.textContent = text;
@@ -549,11 +549,9 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
     clearTimeout(flashTimer);
     flashTimer = setTimeout(() => (flash.hidden = true), ms);
   }
-  const asking = () => !!document.querySelector("dialog[open]");
-  function padPress(button: PadButton) {
-    if (asking()) return;
+  function padPress(button: string) {
     const eyeOn = !!view.cameraState().eye;
-    if (button === "y") {
+    if (button === "button3") {
       if (eyeOn) {
         view.restoreLook({ yaw: 0, pitch: 0, fov: 62 });
         say("Looking straight ahead");
@@ -563,27 +561,27 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
       view.fit();
       if (view.getView() === "3d") lastPreset = "overview";
       say(view.getView() === "plan" ? "Whole plan" : view.focusedAsset() ? "Whole asset" : "Whole room");
-    } else if (button === "x" || (button === "b" && eyeOn)) {
+    } else if (button === "button2" || (button === "button1" && eyeOn)) {
       close();
-      const on = button === "x" && !eyeOn;
+      const on = button === "button2" && !eyeOn;
       void operator(on)
         .then(() => say(view.cameraState().eye ? "Operator’s eye" : "Operator’s eye off"))
         .catch(report);
-    } else if (button === "b") close();
-    else if (button === "lb" || button === "rb") {
+    } else if (button === "button1") close();
+    else if (button === "button4" || button === "button5") {
       const at = Math.max(0, VIEWS.findIndex(([key]) => key === lastPreset)),
-        [key, label] = VIEWS[(at + (button === "rb" ? 1 : -1) + VIEWS.length) % VIEWS.length];
+        [key, label] = VIEWS[(at + (button === "button5" ? 1 : -1) + VIEWS.length) % VIEWS.length];
       void showPreset(key)
         .then(() => say(label))
         .catch(report);
-    } else if (button === "view") {
+    } else if (button === "button8") {
       close();
       const next = view.getView() === "3d" ? "plan" : "3d";
       void o
         .setMode(next)
         .then(() => say(next === "plan" ? "Floor plan" : "3D view"))
         .catch(report);
-    } else if (button === "menu") {
+    } else if (button === "button9") {
       if (panel === "Settings") {
         close();
         return;
@@ -598,22 +596,26 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
       }
     }
   }
-  watchGamepads({
-    steer: (input, dt) => {
-      if (!asking()) view.steer(input, dt);
-    },
-    press: padPress,
-    connected: (standard, other) => {
-      if (standard > padsSeen) say("Controller connected · the Menu button shows its controls", 3600);
-      else if (!standard && !other && padsSeen) say("Controller disconnected");
-      padsSeen = standard;
-      if (other && !standard && !toldOther) {
+  watchPad((pad, dt) => {
+    if (pad.state !== padState && pad.state !== "away") {
+      if (pad.state === "ready") say("Controller connected · the Menu button shows its controls", 3600);
+      else if (pad.state === "none" && padState === "ready") say("Controller disconnected");
+      else if (pad.state === "strange" && !toldOther) {
         toldOther = true;
-        o.notify(
-          "A game controller is connected, but this browser does not report its standard button layout, so Synergon cannot read it. Chrome and Edge read Xbox controllers on Windows and macOS.",
-        );
+        o.notify(PAD_STRANGE);
       }
-    },
+      padState = pad.state;
+    }
+    for (const b of pad.pressed) padPress(b);
+    const way = (plus: string, minus: string) => pad.at(plus) - pad.at(minus),
+      input: PadInput = {
+        move: [way("axis0", "-axis0"), way("axis1", "-axis1")],
+        turn: [way("axis2", "-axis2"), way("axis3", "-axis3")],
+        zoom: pad.at("button7") ** 2 - pad.at("button6") ** 2,
+        rise: way("button12", "button13"),
+        boost: !!pad.at("button10"),
+      };
+    if (dt && [...input.move, ...input.turn, input.zoom, input.rise].some(Boolean)) view.steer(input, dt);
   });
   refresh();
   return { refresh, restoreLink, showCabling };

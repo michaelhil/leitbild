@@ -1,38 +1,46 @@
 // What hands ask of a machine (viewer/src/drive-input.ts): keys, a game controller and a hand on a drawn lever, against a table made up here.
-import { afterEach, beforeEach, expect, test } from "bun:test";
-import type { Control, Setting } from "../shared/simulation.ts";
-import { DriveInput, reads } from "../viewer/src/drive-input.ts";
+import { afterAll, beforeEach, expect, test } from "bun:test";
+import { join } from "node:path";
+import { readJobs } from "../generator/jobs.ts";
+import type { Setting } from "../shared/simulation.ts";
+import { SIMULATIONS } from "../simulations/index.ts";
+import { DriveInput, EASY, FIXED, simply } from "../viewer/src/drive-input.ts";
+import { padSign, PadReader } from "../viewer/src/gamepad.ts";
 
-const controls: Control[] = [
-  { signal: "turn", label: "Turn", ends: ["Right", "Left"], from: -1, by: [["KeyD", "axis0"], ["KeyA", "-axis0"]] },
-  { signal: "go", label: "Go", ends: ["Up", "Down"], from: 0, by: [[], ["KeyW", "button7"]] },
-];
-const settings: Setting[] = [
-  { id: "way", label: "Way", options: [{ id: "on", label: "Forward", by: ["KeyE", "button5"] }, { id: "back", label: "Back", by: ["KeyQ", "button4"] }, { id: "none", label: "None" }] },
-  { id: "park", label: "Parked", options: [{ id: "on", label: "On", by: ["KeyP"] }, { id: "off", label: "Off", by: ["KeyP"] }] },
-];
-let pads: unknown[] = [], said: string[] = [], input: DriveInput; const real = { window: globalThis.window, document: globalThis.document, pads: navigator.getGamepads };
-const pad = (axes: number[], down: Record<number, number> = {}) => ({ connected: true, mapping: "standard", axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: (down[i] ?? 0) > .1, value: down[i] ?? 0 })) }) as unknown as Gamepad;
-const key = (code: string, down: boolean, shiftKey = false) => window.dispatchEvent(Object.assign(new Event(down ? "keydown" : "keyup"), { code, shiftKey })), steps = (seconds: number) => { let v: Readonly<Record<string, number>> = {}; for (let t = 0; t < seconds - 1e-9; t += .01) v = input.step(.01); return { ...v }; };
-beforeEach(() => {
-  Object.assign(globalThis, { window: new EventTarget(), document: new EventTarget() }); Object.defineProperty(navigator, "getGamepads", { value: () => pads, configurable: true, writable: true }); pads = []; said = [];
-  input = new DriveInput(controls, settings, { choose: (s, o) => said.push(`${s} ${o.join("/")}`), play: (on) => said.push(`play ${on}`), view: () => said.push("view"), look: (a, u) => { if (a || u) said.push(`look ${a} ${u}`); } });
-});
-afterEach(() => { input.dispose(); Object.assign(globalThis, { window: real.window, document: real.document }); Object.defineProperty(navigator, "getGamepads", { value: real.pads, configurable: true, writable: true }); });
+const page = { window: globalThis.window, document: globalThis.document }; afterAll(() => { Object.assign(globalThis, page); });
+const controls: any = [{ signal: "steer", label: "Steer", ends: ["Right", "Left"], from: -1, by: [["KeyD", "axis0"], ["KeyA", "-axis0"]] }, { signal: "lift", label: "Lift", ends: ["Lower", "Raise"], from: -1, by: [["KeyI", "-axis3"], ["KeyK", "axis3"]] }, { signal: "go", label: "Go", ends: ["Up", "Down"], from: 0, by: [[], ["KeyW", "button7"]] }, { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, by: [[], ["Space", "button6"]] }];
+controls.push({ signal: "ahead", label: "Ahead", ends: ["Back", "Forward"], from: -1, by: [["ArrowDown"], ["ArrowUp"]] }); const settings: any = [{ id: "carry", label: "Carry", options: [{ id: "on", label: "On", by: ["Digit2"] }, { id: "off", label: "Off" }] }, { id: "way", label: "Way", options: [{ id: "on", label: "F", by: ["KeyF", "button5"] }, { id: "back", label: "R", by: ["KeyR", "button4"] }] }, { id: "gear", label: "First gear", options: [{ id: "on", label: "On", by: ["KeyG", "button0"] }, { id: "off", label: "Off" }] }, { id: "park", label: "Parked", options: [{ id: "on", label: "On", by: ["KeyP", "button2"] }, { id: "off", label: "Off", by: ["KeyP", "button2"] }] }, { id: "engine", label: "Engine", options: [{ id: "on", label: "Runs", by: ["Escape"] }, { id: "off", label: "Stop", by: ["Escape"] }] }];
+let list: any[] = [], here = true, said: string[] = [], looks: string[] = [], on = true, i: DriveInput;
+const pad = (axes = [0, 0, 0, 0], down: Record<number, number> = {}, more = {}) => ({ connected: true, mapping: "standard", index: 0, axes, buttons: Array.from({ length: 17 }, (_, n) => ({ pressed: (down[n] ?? 0) > .11, value: down[n] ?? 0 })), ...more }) as any;
+const key = (code: string, down = true, shiftKey = false) => window.dispatchEvent(Object.assign(new Event(down ? "keydown" : "keyup"), { code, shiftKey })), go = (s = .1) => { let v: any; for (let t = 0; t < s - 1e-9; t += .01) v = i.step(.01, on); return { ...v }; }, set = (...p: any[]) => { list = p; return go(.05); };
+beforeEach(() => { Object.assign(globalThis, { window: new EventTarget(), document: new EventTarget() }); list = []; here = true; on = true; said = []; looks = []; i = new DriveInput(controls, settings, { choose: (a, o) => said.push(`${a}:${o.join("/")}`), play: (x) => { on = x ?? !on; said.push(`play ${on}`); }, view: () => said.push("view"), look: (a, u) => looks.push(`${a},${u}`) }, new PadReader(() => list, () => here)); go(); });
+test("a stick or a trigger drives without a button first", () => { set(pad()); expect(i.device).toBe("Game controller"); expect(set(pad([1, 0, 0, 0])).steer).toBe(-1); });
+test("the pull that wakes it has to be let go, and it says so", () => { expect(set(pad(undefined, { 7: 1 })).go).toBe(0); expect(i.held).toEqual(["Go"]); set(pad()); expect(set(pad(undefined, { 7: 1 })).go).toBe(1); expect(i.held).toEqual([]); });
+test("Space brakes while the trigger is down, and the trigger counts again only after it was let go", () => { set(pad()); expect(set(pad(undefined, { 7: 1 })).go).toBe(1); key("Space"); const v = go(.5); expect([v.go, v.brake, i.device]).toEqual([0, 1, "Keyboard"]); key("Space", false); expect(go(.3).go).toBe(0); set(pad()); expect(set(pad(undefined, { 7: 1 })).go).toBe(1); });
+test("a key under way gives way to the stick", () => { key("KeyW"); go(.5); set(pad()); expect(set(pad([0, 0, 0, 1]))).toEqual({ steer: 0, lift: 1, go: 0, brake: 0, ahead: 0 }); });
+test("a stick that rests at .3 locks nobody out, and takes nothing", () => { set(pad([.3, 0, 0, 0])); key("KeyW"); expect(go(.5)).toEqual({ steer: 0, lift: 0, go: 1, brake: 0, ahead: 0 }); expect(i.held).toEqual([]); });
+test("a switch from any device takes no lever away, and the signs stay", () => { set(pad()); set(pad(undefined, { 7: 1 })); key("KeyP"); key("Escape"); expect(go().go).toBe(1); expect(said).toEqual(["park:on/off", "engine:on/off"]); expect(i.device).toBe("Game controller"); key("KeyP", false); set(pad()); key("KeyP"); expect(i.device).toBe("Keyboard"); });
+test("while it waits only to go on, the view and the look; then what is held waits too", () => { on = false; set(pad()); set(pad([0, 0, 0, 1], { 7: 1, 5: 1, 2: 1, 14: 1, 8: 1 })); key("KeyF"); key("KeyP"); expect(said).toEqual(["view"]); expect(looks).toEqual(["1,0"]); expect(go().lift).toBe(0); said = []; set(pad([0, 0, 0, 1], { 0: 1 })); expect(said).toEqual(["play true"]); expect(go().lift).toBe(0); expect(i.held).toEqual(["Lift"]); set(pad()); expect(set(pad([0, 0, 0, 1])).lift).toBe(1); });
+test("A is first gear while it goes; Menu and Enter wait and go on", () => { set(pad()); set(pad(undefined, { 0: 1 })); set(pad()); set(pad(undefined, { 9: 1 })); key("Enter"); expect(said).toEqual(["gear:on", "play false", "play true"]); });
+test("the one pressed last is read; the idle one may lie on its trigger or go to sleep; the one in hand may not", () => { const two = pad([1, 0, 0, 0], { 7: 1 }, { index: 1 }); set(pad(), two); { const v = set(pad(undefined, { 7: .56 }), two); expect(v.steer).toBe(0); expect(v.go).toBeCloseTo(.5, 9); } set(pad(undefined, { 7: .56 }), null); expect(said).toEqual([]); set(null, two); expect(said).toEqual(["play false"]); expect(go().go).toBe(0); });
+test("not in front: nothing; and the window that is left waits", () => { set(pad()); set(pad(undefined, { 7: 1 })); here = false; window.dispatchEvent(new Event("blur")); expect(go().go).toBe(0); expect(said[0]).toBe("play false"); expect(i.pad).toBe("away"); here = true; on = true; go(.02); set(pad(undefined, { 9: 1, 7: 1 })); expect(go().go).toBe(0); });
+test("when the controller goes it waits once; who goes on without it can drive, and the signs are no longer the controller's", () => { set(pad()); set(pad(undefined, { 7: 1 })); set(null); expect([said, i.device, i.pad]).toEqual([["play false"], "Game controller", "none"]); on = true; go(); expect([said, i.device]).toEqual([["play false"], undefined]); key("KeyW"); expect(go(.5).go).toBe(1); });
+test("a hand on a drawn lever", () => { key("KeyW"); go(.5); i.pull("steer", .6, "Mouse"); expect(go()).toEqual({ steer: .6, lift: 0, go: 0, brake: 0, ahead: 0 }); expect(i.device).toBe("Mouse"); });
+test("keys ramp, with Shift half way", () => { key("KeyD", true, true); expect(go(.5).steer).toBe(-.5); key("KeyD", false); expect(go(.2).steer).toBe(0); });
+test("the simple way stands until a real lever or switch is used, and again after a new start", () => { key("ArrowUp"); key("Digit2"); expect(go(.5).ahead).toBe(1); expect([i.real, said]).toEqual([false, ["carry:on"]]); key("KeyK"); const v = go(.5); expect([v.ahead, v.lift, i.real]).toEqual([1, 1, true]); i.begin(); expect(i.real).toBe(false); i.pull("ahead", .5, "Touch"); go(); expect(i.real).toBe(false); });
+test("a lesson is driven the simple way if one of its steps shows or waits for a lever on the arrow keys", () => { const step = (show: string[] | undefined, is: object): any => ({ id: "a", do: "", say: "", show, until: { for: 0, is } });
+  expect(simply([step(["lift"], {}), step(["ahead", "carry"], { speed: { least: 1 } })], controls)).toBe(true); expect(simply([step(undefined, { ahead: { least: .5 } })], controls)).toBe(true); expect(simply([step(["lift", "carry"], { steer: { least: .5 }, carry: "on" })], controls)).toBe(false); });
 
-test("a key goes to its end in about a third of a second and back quicker; with Shift, half way", () => {
-  key("KeyW", true); const part = steps(.1).go!; expect(part).toBeGreaterThan(.2); expect(part).toBeLessThan(.4); expect(steps(.4).go).toBe(1); key("KeyW", false); expect(steps(.2).go).toBe(0);
-  key("KeyD", true, true); expect(steps(.5).turn).toBe(-.5); key("KeyD", false); key("KeyA", true); expect(steps(.8).turn).toBe(1); expect(input.device).toBe("Keyboard");
+// Every machine that is steered, whatever it is: what its table promises is there for each hand.
+const steered = (await Promise.all(Object.entries(SIMULATIONS).map(async ([id, s]) => ({ id, sim: (await s.load()).simulation })))).filter((m) => m.sim.controls), names = (s: Setting) => s.options.flatMap((o) => o.by ?? []);
+test("no name in a table is there twice, but for the positions of one switch, and none is one that every machine has", () => {
+  for (const { id, sim } of steered) { const all = [...sim.controls!.map((c) => [...c.by.flat()]), ...sim.settings.map((s) => [...new Set(names(s))])].flat(); expect([id, all.filter((k, i) => all.indexOf(k) < i || FIXED.includes(k))]).toEqual([id, []]); }
 });
-test("a key that stands at one position asks for that, one that stands at two for the next", () => { key("KeyQ", true); key("KeyP", true); expect(said).toEqual(["way back", "park on/off"]); });
-test("a controller: a small lean is nothing, the end of the way is the end", () => { expect(reads(pad([.1, .05, 0, 0]), "axis0")).toBe(0); expect(reads(pad([1, 0, 0, 0]), "axis0")).toBeCloseTo(1, 5); expect(reads(pad([-1, 0, 0, 0]), "axis0")).toBe(0); expect(reads(pad([-1, 0, 0, 0]), "-axis0")).toBeCloseTo(1, 5); expect(reads(pad([0, 0, 0, 0], { 7: 1 }), "button7")).toBe(1); });
-test("a controller takes over with its first button, which does nothing else, and what is not at rest then waits until it was", () => {
-  pads = [pad([0, 0, 0, 0], { 7: 1 })]; expect(steps(.1).go).toBe(0); expect(input.device).toBe("Game controller"); expect(input.held).toEqual(["Go"]); expect(said).toEqual([]);
-  pads = [pad([0, 0, 0, 0])]; steps(.05); pads = [pad([-1, 0, 0, 0], { 7: 1, 5: 1 })]; expect(steps(.1)).toEqual({ turn: 1, go: 1 }); expect(input.held).toEqual([]); expect(said).toEqual(["way on"]);
+test("every lever and switch a lesson waits for can be reached with a controller and with the keys, or, where it is driven the simple way, with the arrows and digits", () => {
+  const jobs = readJobs(join(import.meta.dir, "../jobs")), out: string[] = []; let lessons = 0;
+  for (const { id, sim } of steered) for (const job of jobs.get(id) ?? []) if (job.begin) { lessons++; const hands: [string, (k: string) => boolean][] = simply(job.steps.map((s) => ({ ...s, until: { for: 0, is: s.until as any ?? {} } })), sim.controls!) ? [["the arrows and digits", (k) => EASY.test(k)]] : [["a controller", (k) => !!padSign(k)], ["the keys", (k) => /^(Key|Space|Escape)/.test(k)]]; for (const step of job.steps) for (const [name, to] of Object.entries((step.until ?? {}) as unknown as Record<string, string>)) {
+    const c = sim.controls!.find((x) => x.signal === name), s = sim.settings.find((x) => x.id === name), ways = c ? c.by.filter((by, end) => end || c.from < 0) : s ? s.options.filter((o) => o.id === to).map((o) => o.by ?? []) : [];
+    if (c || s) for (const [hand, has] of hands) if (!ways.length || !ways.every((by) => by.some(has))) out.push(`${id}, ${job.id}, ${step.id}: ${name} ${to} has no name on ${hand}`);
+  } }
+  expect(out).toEqual([]); expect(lessons > 0 || !steered.length).toBe(true);
 });
-test("one device drives: another gets nothing until all is at rest", () => {
-  key("KeyW", true); steps(.5); input.pull("turn", 1, "Mouse"); expect(steps(.1).turn).toBe(0); pads = [pad([0, 0, 0, 0], { 0: 1 })]; steps(.05); expect(input.device).toBe("Keyboard");
-  key("KeyW", false); steps(.3); input.pull("turn", .6, "Mouse"); expect(steps(.05).turn).toBe(.6); expect(input.device).toBe("Mouse"); input.pull("turn", undefined, "Mouse"); expect(steps(.05).turn).toBe(0);
-});
-test("a window that is left: the run waits and every lever is at rest, whatever is still held", () => { key("KeyW", true); steps(.5); window.dispatchEvent(new Event("blur")); expect(said).toEqual(["play false"]); expect(steps(.1).go).toBe(0); expect(input.device).toBeUndefined(); });
-test("a page that forbids controllers can still be driven by keys", () => { Object.defineProperty(navigator, "getGamepads", { value: () => { throw new Error("not here"); }, configurable: true, writable: true }); key("KeyW", true); expect(steps(.5).go).toBe(1); });

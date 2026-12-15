@@ -1,49 +1,21 @@
-import { describe, expect, test } from "bun:test";
-import { readPads, still, stick, trigger } from "./gamepad.ts";
+// The reader of game controllers (gamepad.ts): its curves, its signs, which controller it reads and when it reads none.
+import { expect, test } from "bun:test";
+import { PadReader, padSign, stick, trigger } from "./gamepad.ts";
 
-const pad = (o: { axes?: number[]; pressed?: number[]; lt?: number; rt?: number; mapping?: string } = {}) => {
-  const buttons = Array.from({ length: 17 }, (_, i) => {
-    const value = i === 6 ? o.lt ?? 0 : i === 7 ? o.rt ?? 0 : o.pressed?.includes(i) ? 1 : 0;
-    return { pressed: value > 0.5, touched: value > 0, value };
-  });
-  return { axes: o.axes ?? [0, 0, 0, 0], buttons, mapping: o.mapping ?? "standard", connected: true, id: "test", index: 0, timestamp: 0 } as unknown as Gamepad;
-};
-
-describe("game controller input", () => {
-  test("a stick at rest or drifting inside the dead zone asks for nothing", () => {
-    expect(stick(0, 0)).toEqual([0, 0]);
-    expect(stick(0.12, -0.1)).toEqual([0, 0]);
-  });
-  test("full deflection gives 1, the response is gentle near the centre, the direction is kept", () => {
-    const [x, y] = stick(1, 0);
-    expect(x).toBeCloseTo(1, 6); expect(y).toBe(0);
-    const [hx] = stick(0.59, 0);                 // half way between the dead zone and the edge
-    expect(hx).toBeCloseTo(0.25, 2);
-    const [dx, dy] = stick(-0.6, 0.8);           // a diagonal at full deflection
-    expect(Math.hypot(dx, dy)).toBeCloseTo(1, 6); expect(dx / dy).toBeCloseTo(-0.75, 6);
-  });
-  test("triggers: dead zone, then 0 … 1", () => {
-    expect(trigger(0.03)).toBe(0); expect(trigger(1)).toBeCloseTo(1, 6); expect(trigger(0.5)).toBeGreaterThan(0);
-  });
-  test("one pad: sticks, triggers and buttons read in the standard layout", () => {
-    const { input, pressed, standard, other } = readPads([pad({ axes: [1, 0, 0, -1], rt: 1, pressed: [3, 5, 12] })]);
-    expect(standard).toBe(1); expect(other).toBe(0);
-    expect(input.move[0]).toBeCloseTo(1, 6); expect(input.turn[1]).toBeCloseTo(-1, 6);
-    expect(input.zoom).toBeCloseTo(1, 6); expect(input.rise).toBe(1);
-    expect([...pressed].sort()).toEqual(["rb", "up", "y"]);
-  });
-  test("the left trigger zooms out, both together cancel", () => {
-    expect(readPads([pad({ lt: 1 })]).input.zoom).toBeCloseTo(-1, 6);
-    expect(readPads([pad({ lt: 1, rt: 1 })]).input.zoom).toBeCloseTo(0, 6);
-  });
-  test("a controller listed twice (Safari) reads once; the strongest value of two pads wins", () => {
-    const twice = readPads([pad({ axes: [0.9, 0, 0, 0], pressed: [0] }), pad({ axes: [0.9, 0, 0, 0], pressed: [0] })]);
-    expect(twice.input.move[0]).toBeCloseTo(stick(0.9, 0)[0], 6); expect([...twice.pressed]).toEqual(["a"]);
-    const two = readPads([pad({ axes: [0.3, 0, 0, 0] }), pad({ axes: [-0.8, 0, 0, 0] })]);
-    expect(two.input.move[0]).toBeLessThan(-0.5);
-  });
-  test("a pad outside the standard layout is counted, not read; empty slots are skipped", () => {
-    const r = readPads([null, pad({ axes: [1, 1, 1, 1], pressed: [0], mapping: "" })]);
-    expect(r.standard).toBe(0); expect(r.other).toBe(1); expect(r.pressed.size).toBe(0); expect(still(r.input)).toBe(true);
-  });
+const pad = (axes = [0, 0, 0, 0], down: Record<number, number> = {}, more = {}) => ({ connected: true, mapping: "standard", index: 0, axes, buttons: Array.from({ length: 17 }, (_, n) => ({ pressed: (down[n] ?? 0) > .11, value: down[n] ?? 0 })), ...more }) as unknown as Gamepad;
+test("straight is straight", () => { const push = (m: number, d: number) => stick(m * Math.sin(d * Math.PI / 180), m * Math.cos(d * Math.PI / 180)); expect(push(1, 10)[0]).toBe(0); expect(push(.5, 14)[0]).toBe(0); expect(push(1, 80)[1]).toBe(0); expect(push(1, 45)[0]).toBeCloseTo(.61, 2); expect(push(1.3, 0)).toEqual([0, 1]); expect(push(.24, 0)).toEqual([0, 0]); for (const x of [NaN, Infinity, undefined as any]) expect(stick(x, 0)).toEqual([0, 0]); expect(trigger(1)).toBe(1); expect(trigger(NaN)).toBe(0); });
+test("signs", () => expect(["button0", "button7", "axis3", "-axis3", "KeyW", "station:joy_L.x"].map(padSign)).toEqual(["A", "RT", "R", "R", undefined, undefined]));
+test("nothing there, one in no order, the window not in front, one that can be used", () => {
+  let list: (Gamepad | null)[] = [], here = true; const r = new PadReader(() => list, () => here), state = () => r.read().state;
+  expect(state()).toBe("none"); list = [null, pad([1, 1, 1, 1], { 0: 1 }, { mapping: "" })]; { const p = r.read(); expect([p.state, p.pressed, p.at("axis0"), p.at("button0")]).toEqual(["strange", [], 0, 0]); }
+  list = [pad([1, 0, 0, 0])]; expect(state()).toBe("ready"); expect(r.read().at("axis0")).toBe(1); expect(r.read().at("-axis0")).toBe(0); for (const other of ["KeyA", "Digit1", "station:pedal_0", "axis", "axis9"]) expect(r.read().at(other)).toBe(0); here = false; expect(state()).toBe("away"); expect(r.read().at("axis0")).toBe(0);
 });
+test("what is down when it is first read, or when the window comes back, is no press", () => {
+  let here = true, list = [pad(undefined, { 2: 1 })]; const r = new PadReader(() => list, () => here); expect(r.read().pressed).toEqual([]); list = [pad()]; r.read(); list = [pad(undefined, { 2: 1 })]; expect(r.read().pressed).toEqual(["button2"]); expect(r.read().pressed).toEqual([]);
+  here = false; r.read(); here = true; expect(r.read().pressed).toEqual([]);
+});
+test("one is read, the one pressed last, and they do not add up; when it goes one reading says so, then the other is there", () => {
+  let list: (Gamepad | null)[] = [pad([.9, 0, 0, 0]), pad([0, 0, 0, 0], {}, { index: 1 })]; const r = new PadReader(() => list, () => true); expect(r.read().at("axis0")).toBeGreaterThan(.5); list = [list[0]!, pad([-1, 0, 0, 0], { 0: 1 }, { index: 1 })]; { const p = r.read(); expect([p.at("axis0"), p.at("-axis0"), p.pressed]).toEqual([0, 1, ["button0"]]); }
+  list = [list[0]!, null]; expect(r.read().state).toBe("none"); expect(r.read().state).toBe("ready");
+});
+test("a page that may not ask for controllers has none", () => { const was = navigator.getGamepads; Object.defineProperty(navigator, "getGamepads", { value: () => { throw new Error("not here"); }, configurable: true, writable: true }); expect(new PadReader(undefined, () => true).read().state).toBe("none"); Object.defineProperty(navigator, "getGamepads", { value: was, configurable: true, writable: true }); });

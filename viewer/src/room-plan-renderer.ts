@@ -6,7 +6,7 @@ import type { PlanCamera } from "./room-camera-state.ts";
 import type { PlacedAsset } from "./room-assets-renderer.ts";
 import type { JointValue } from "../../shared/pose.ts";
 import { CABLING, planCabling, shownRelease, type CablingList } from "./room-cabling.ts";
-import type { PadInput } from "./gamepad.ts";
+import type { PadInput } from "./room-view.ts";
 import { ROOM_OBJECT, roomMarkAt } from "../../shared/room-design-names.ts";
 import { ALT_KEY, metresText } from "./room-controls.ts";
 import type { DesignLook, DesignStatus, WallGap } from "../../shared/room-design.ts";
