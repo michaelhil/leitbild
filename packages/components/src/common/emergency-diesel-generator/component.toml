@@ -60,7 +60,7 @@ injector-height = { value = "2.47 m", range = 0.1, label = "Height of the inject
 injector-reach = { value = "0.71 m", range = 0.1, label = "Reach to the injector, over the exhaust pipe", class = "computed", evidence = "From the edge of a platform beside the exhaust pipe, 1.1 m from the middle of the engine." }
 pipe-tightening-force = { value = "250 N", range = 75, unit = "N", label = "Pull at the spanner for the injection pipe", class = "computed", evidence = "One hand at 350 mm ([4] p. 1); about what one arm gives, so 90 N·m." }
 before-running = { value = ["Injector and pipe tight", "Turned over with open cocks, nothing came out", "Test run without a drop at the pipe"], label = "Before it is ready to start again, in this order" }
-over-before-running = { value = ["Starting locked out", "Fuel shut off and drained", "Indicator cocks open"], label = "Must be over before it is ready to start again" }
+over-before-running = { value = ["Fuel shut off and drained", "Starting locked out", "Indicator cocks open"], label = "Must be over before it is ready to start again" }
 # asked for, and not public
 starting-air-pressure = { unit = "MPa", label = "Pressure of the starting air" }
 injector-interval = { unit = "y", label = "How often the injectors are taken out and tested" }
@@ -96,7 +96,7 @@ label = "Injector to be changed"
 [types.injector.properties]
 off-first = { value = ["injection-pipe"] }
 before-lifting = { value = ["Starting locked out", "Fuel shut off and drained", "Indicator cocks open", "Pipe ends capped"] }
-before-refitting = { value = ["New injector tested on the bench", "Seat in the cylinder head clean, no old ring left in it"] }
+before-refitting = { value = ["Seat in the cylinder head clean, no old ring left in it", "New injector tested on the bench"] }
 
 [types.injection-pipe]
 is = "machine-part"
