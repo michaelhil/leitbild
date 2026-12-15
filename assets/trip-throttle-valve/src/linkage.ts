@@ -75,7 +75,8 @@ export const components: GroupModule["components"] = {
   C_overspeed_switch(c) {
     const k = c.kit, e = c.p("fits.edge"), gap = c.p("fits.gap"), [x0, x1, y0, y1, z0, z1] = c.arr("switch.body"), [rd, rx, rz, rw] = c.arr("switch.roller");
     const body = k.translate(k.roundedBox(x1 - x0, y1 - y0, z1 - z0, e * 4, { bevel: e * 2 }), [(x0 + x1) / 2, (y0 + y1) / 2, z0]);
-    const arm = k.translate(k.roundedBox(x0 - rx + e, (y0 + y1) / 2 - rw / 2 - gap, (rd * 2) / 3, rd / 3, { bevel: e / 2 }), [(x0 + rx + e) / 2, (rw / 2 + gap + (y0 + y1) / 2) / 2, rz - rd / 3]);
+    // the arm that carries the roller, from inside the body, down into its side, up to the roller's axle
+    const arm = k.translate(k.roundedBox(x0 - rx + e * 3, (y0 + y1) / 2 - rw / 2 - gap, rz - z1 + rd * 3 / 2, rd / 4, { bevel: e / 2 }), [(x0 + rx + e * 3) / 2, (rw / 2 + gap + (y0 + y1) / 2) / 2, z1 - rd]);
     const roller = bar(k, [rx, -rw / 2, rz], [rx, rw / 2, rz], rd / 2, HAND, e / 2), axle = bar(k, [rx, -rw / 2 - e, rz], [rx, rw / 2 + gap + e * 2, rz], rd / 5, PIN, e / 4);
     return [k.part("alu_cast", body, arm), k.part("machined", roller, axle)];
   },
