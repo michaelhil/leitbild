@@ -15,15 +15,16 @@ middle_block = { value = [[-0.213, -0.038, 0.030], [-0.094, -0.149, 0.034], [0.0
 shoulder_block = { value = [[0.188, -0.081, 0.036], [0.274, -0.166, 0.0], [0.335, -0.163, 0.0], [0.335, -0.034, 0.0], [0.268, -0.003, 0.0]], unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "Outline of a block at the shoulder, for the S that stands in front of it. At the outer edge 10 longer than in the drawing, after the photographs." }
 
 [tyre]
-side = { value = [[0.805, 0.373], [0.800, 0.363], [0.725, 0.375], [0.632, 0.366], [0.622, 0.352], [0.520, 0.349], [0.425, 0.338], [0.400, 0.3165], [0.3185, 0.3165]], unit = "m", range = 0.015, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Side wall from the shoulder to the bead [radius, aside]. Widest 750: 3,150 over the tyres less 2,400 between their middles (the guide), while the tyre's own sheet says 765. Two low rings, at 0.80 and 0.62, after the photographs; the bead sits on a 25-inch rim between flanges 25 inches apart (rim 25.00/3.5 in the sheet)." }
-fine_rings = { value = 5, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how many of these rings have all the corners of the tread." }
+side = { value = [[0.805, 0.373], [0.800, 0.363], [0.725, 0.375], [0.632, 0.366], [0.622, 0.352], [0.520, 0.349], [0.412, 0.3365], [0.3185, 0.3165]], unit = "m", range = 0.015, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Side wall from the shoulder to the bead [radius, aside]. Widest 750: 3,150 over the tyres less 2,400 between their middles (the guide), while the tyre's own sheet says 765. Two low rings, at 0.80 and 0.62, after the photographs; the bead sits on a 25-inch rim between flanges 25 inches apart (rim 25.00/3.5 in the sheet)." }
+side_corners = { value = [0, 0, 0, 0, 26, 26, 16], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners of each ring of the side wall after the first, 0 for those of the tread; the last also of the hollow, which is seen only when the machine is cut open." }
 inside = { value = [[0.3185, 0.262], [0.700, 0.330], [0.825, 0.245]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hollow inside, from the bead to the tread [radius, aside]; walls of 40 to 60, so that the rubber with its cord weighs about the 600 kg of the dealers' sheets." }
 crease = { value = 42, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: edges sharper than this stay sharp." }
 
 # The rim, seen from outside a bowl. Aside counts from the middle of the tyre to the outside.
 [rim]
-faces = { value = [36, 20, 6], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: faces round the rim, round the hub, round a bolt." }
-profile = { value = [[0.298, -0.335], [0.4065, -0.348], [0.3175, -0.3165], [0.3175, 0.3165], [0.386, 0.3175], [0.4065, 0.337], [0.399, 0.349], [0.376, 0.336], [0.342, 0.331], [0.340, 0.325], [0.306, 0.320], [0.304, 0.312], [0.275, 0.307], [0.275, 0.140], [0.190, 0.140], [0.190, 0.112], [0.298, 0.112]], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Section [radius, aside]. 0.813 over the lips and 0.635 at the bead: a 25-inch rim with 3.5-inch flanges (rim size in the tyre's sheet); 0.80 in the drawing, 0.82 in a photograph. The band with the edges of its loose rings, the bowl of 0.55 and its floor 0.19 to 0.20 behind the lip: the photograph, 0.04 either way. The back is ours." }
+faces = { value = [6, 4], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: faces round a bolt, and along one piece of the ring round the front cap." }
+profile = { value = [[0.298, -0.335], [0.4065, -0.348], [0.3175, -0.3165], [0.3175, 0.3165], [0.4065, 0.337], [0.399, 0.349], [0.376, 0.336], [0.342, 0.331], [0.340, 0.325], [0.306, 0.320], [0.304, 0.312], [0.275, 0.307], [0.275, 0.140], [0.190, 0.140], [0.190, 0.112], [0.298, 0.112]], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Section [radius, aside]. 0.813 over the lips and 0.635 at the bead: a 25-inch rim with 3.5-inch flanges (rim size in the tyre's sheet); 0.80 in the drawing, 0.82 in a photograph. The band with the edges of its loose rings, the bowl of 0.55 and its floor 0.19 to 0.20 behind the lip: the photograph, 0.04 either way. The back is ours." }
+corners = { value = [14, 28, 14, 16, 56, 56, 56, 56, 56, 56, 56, 56, 28, 12, 8, 14], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners of each ring of the section, many at the lip and the bowl's edge, few at the back." }
 bolt = { value = [0.2495, 0.139, 0.0165, 0.018, 0.0135], unit = "m", range = 0.004, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Circle 0.50 across in drawing and photograph; heads of 33 [radius of the circle, where they stand, radius, height of the edge, radius of the flat on the round end]." }
 bolt_count = { value = 32, unit = "count", range = 2, class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Counted over 127 degrees in a photograph; the drawing shows 24." }
 valve = { value = [[0.262, 0.0, 0.225], [0.268, 0.0, 0.322], [0.350, 0.0, 0.343]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The valve's stem from the bowl over the band [outward, along, aside]: seen in three photographs, its sizes are ours." }
@@ -34,36 +35,133 @@ crease = { value = 85, unit = "deg", class = "assumed", basis = "convention", ti
 
 [hub_rear]
 profile = { value = [[0.0, 0.110], [0.213, 0.110], [0.213, 0.146], [0.190, 0.158], [0.118, 0.176], [0.101, 0.178], [0.101, 0.207], [0.093, 0.215], [0.0, 0.215]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The hub reduction's cover of a rear wheel [radius, aside]: a shallow dome 0.43 across, its cap 0.20 across and 0.13 behind the lip, from a photograph." }
+corners = { value = [1, 10, 40, 40, 40, 40, 40, 40, 1], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners of each ring of the section." }
 bosses = { value = [0.117, 0.170, 0.011, 0.014, 0.009], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Six small bosses round the cap in the drawing [circle, where they stand, radius, height, radius of the flat on top]." }
 boss_count = { value = 6, unit = "count", class = "document", tier = "cosmetic", evidence = "The guide's drawing, p. 8." }
 
 [hub_front]
-profile = { value = [[0.0, 0.110], [0.213, 0.110], [0.213, 0.150], [0.196, 0.170], [0.150, 0.205], [0.122, 0.208], [0.106, 0.210], [0.106, 0.247], [0.098, 0.255], [0.0, 0.255]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "That of a front wheel, which carries larger brakes: it comes farther out, its cap 0.21 across and 0.09 behind the lip, from a photograph." }
+profile = { value = [[0.0, 0.110], [0.213, 0.110], [0.213, 0.150], [0.196, 0.170], [0.150, 0.205], [0.106, 0.210], [0.106, 0.247], [0.098, 0.255], [0.0, 0.255]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "That of a front wheel, which carries larger brakes: it comes farther out, its cap 0.21 across and 0.09 behind the lip, from a photograph." }
+corners = { value = [1, 10, 40, 40, 40, 40, 40, 40, 1], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners of each ring of the section." }
 claws = { value = [0.120, 0.146, 0.200, 0.232], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "The raised ring round its cap, in three pieces [inner and outer radius, from, to], from a photograph." }
 claw_turn = { value = [88, 32], unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far each piece reaches round, and the gap between two." }
 
 [axle]
 swing = { value = 15, unit = "deg", class = "document", fact = "rear-axle-swing", tier = "critical", evidence = "The guide, p. 6: 15 degrees each way." }
-tube = { value = [0.15, 0.80], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the axle's arms, and how far they reach." }
-middle = { value = [0.185, 0.22], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius and half length of the housing in the middle, seen across the machine." }
-nose = { value = [0.11, 0.36], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the drive shaft comes in, radius and how far it stands from the axle." }
+# The casting as sections across the machine, both sides alike: [aside, half its length along the machine, up, down], from the axle's middle.
+housing = { value = [[0.0, 0.265, 0.160, 0.300], [0.15, 0.255, 0.158, 0.285], [0.28, 0.200, 0.145, 0.210], [0.42, 0.140, 0.130, 0.145], [0.73, 0.140, 0.130, 0.142]], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "A thick cast housing with soft edges, the big bowl in the middle hanging below the arms: a photograph from below shows it about 0.8 across, 0.2 either way; its sizes here are ours. Flat on top, where the frame stands close." }
+square = { value = 0.72, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how square the sections are; 1 is an ellipse." }
+drum_front = { value = [[0.205, 0.775], [0.250, 0.810], [0.250, 1.270]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Brakes in oil and the last gears, out at the wheel and inside its rim [radius, aside]; a photograph from below shows them as wide drums. Two brake discs a wheel in front (the guide, p. 6). Sizes ours: 40 clear of the rim." }
+drum_rear = { value = [[0.190, 0.775], [0.228, 0.810], [0.228, 1.270]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "As in front, a little smaller: one brake disc a wheel (the guide, p. 6)." }
+faces = { value = [14, 12], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: faces round the casting, round its noses." }
+nose_front = { value = [[0.0, 0.150], [0.180, 0.150], [0.180, 0.285], [0.105, 0.335], [0.105, 0.370], [0.0, 0.370]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the drive shaft comes in [radius, distance from the axle's middle]. Not seen in any source." }
+nose_rear = { value = [[0.0, 0.150], [0.180, 0.150], [0.180, 0.285], [0.120, 0.320], [0.120, 0.425], [0.0, 0.425]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: as in front, its end is also the front pin on which the axle swings. Not seen in any source." }
+tail = { value = [[0.0, 0.150], [0.180, 0.150], [0.180, 0.285], [0.120, 0.330], [0.120, 0.580], [0.0, 0.580]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the rear pin on which the rear axle swings, as far back as the frame's cross plate. Not seen in any source." }
+hollow = { value = [[0.140, 0.200], [0.085, 0.400], [0.180, 1.230]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: what is hollow in the casting [radius, aside], both sides alike; gears and brake discs are not drawn. With it the axles come near their 2,400 and 2,100 kg." }
+pad = { value = [0.395, 0.690, 0.185, 0.130, 0.170], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The pads on the front axle's arms, under the front frame [aside from, to, half length, low, high above the axle's middle]; seen from below in a photograph." }
+pad_ribs = { value = [4, 0.018, 0.75], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Three pockets between four ribs a side, as in the photograph [how many, thickness, how far they draw in at the foot]." }
+pad_bolt = { value = [0.046, 0.032, 0.163], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Bolt heads in the pockets [across the flats, height, distance from the middle]: seen, sizes ours." }
 
+# Shafts. Heights above the ground; along the machine from the joint between the frames.
 [shaft]
-level = { value = [1.00, 0.86], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height in the joint and at the axles." }
-front = { value = [0.06, 1.47], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from and to, ahead of the joint." }
-middle = { value = [-0.69, -0.06], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
-rear = { value = [-1.48, -1.28], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
-radius = { value = [0.045, 0.075], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: shaft and flanges." }
+level = { value = [0.90, 0.86], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Height in the joint, where the drawing shows it, and at the axles." }
+front = { value = 1.338, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle of the joint at the front axle, ahead of the joint between the frames." }
+middle = { value = [-0.723, 0.085], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the shaft leaves the parking brake, and the radius of its flange there." }
+rear = { value = [-1.416, -1.169], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the rear axle's nose to the gearbox." }
+radius = { value = [0.050, 0.060], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The sleeve in the joint is 0.12 thick in the drawing; the tube is ours." }
+slip = { value = 0.40, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length of the sleeves beside the joint, in which the shafts can slide." }
+wall = { value = 0.010, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the shafts are tubes." }
+faces = { value = 10, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: faces round a shaft." }
+# A universal joint: two yokes and the cross between them. The one between the frames bends about the upright arm of its cross, with the frames.
+[joint]
+yoke = { value = [0.115, 0.022, 0.050, 0.078, 0.032, 0.085], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, for a joint of 0.17 across [flange from the middle, its thickness, arms from and to aside, half their width, the flange's radius]; with 37 degrees of bend nothing touches." }
+foot = { value = 1.45, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how much wider an arm is at its flange." }
+cross = { value = [0.021, 0.081], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cross's arms, radius and half length." }
+cross_short = { value = 0.049, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half length of the cross that bends with the frames: it ends at the inside of the arms, round caps on the arms go on from there." }
+play = { value = 0.001, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: between the cross and its arms." }
+small = { value = 2.0, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: size of the double joint at the rear axle, for each metre it has to bridge." }
 
+# The gearbox. Along the machine as the drawing counts, from the front axle; heights above the ground. Nothing of it is seen in any source but that the parking
+# brake is a dry disc outside it (the guide, p. 4 and 6).
 [gearbox]
-room = { value = [-3.12, -2.55, 0.36, 0.74, 1.62], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own room under the cab [from, to, half width, low, high]. Not published." }
-converter = { value = [0.26, 0.12, 1.36], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, depth and height of the converter's housing toward the engine." }
-corner = { value = 0.06, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+outline = { value = [[-0.02, 1.340, 0.275], [0.14, 1.130, 0.200], [0.0, 0.950, 0.195]], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: seen from in front, round three shafts [aside, height, radius]." }
+length = { value = [-3.01, -2.62], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the casing from and to, under the cab." }
+wall = { value = 0.046, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thick enough that casing, gears and converter come near the 1,200 kg." }
+corner_faces = { value = 10, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+bevel = { value = 0.014, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+seam = { value = [0.20, 0.030, 0.016], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the flange where the casing's halves meet [from its rear end, thickness, how far it stands out]." }
+gears = { value = [[-0.02, 1.360, 0.036, 0.120, 0.060, 0.090], [0.13, 1.140, 0.036, 0.145, 0.160, 0.080], [0.0, 0.900, 0.040, 0.125, 0.060, 0.090]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: three shafts with a gear on each: seen only when the machine is cut open [aside, height, shaft's radius, gear's radius, where the gear begins, its width]." }
+converter = { value = [[0.0, 0.0], [0.245, 0.0], [0.245, 0.030], [0.200, 0.120], [0.080, 0.165], [0.0, 0.165]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the converter's bell toward the engine, with the flange that the engine's shaft drives [radius, distance from the casing]." }
+converter_at = { value = [-0.02, 1.360], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: aside and height of its middle." }
+faces = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+brake_disc = { value = [0.165, 0.016, 0.037], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the parking brake's disc on the shaft to the front [radius, thickness, distance from the casing]." }
+brake_caliper = { value = [0.060, 0.105, 0.205, 0.860, 0.980], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what grips the disc and is held by springs [depth, aside from, to, low, high]." }
+filters = { value = [[-2.74, -0.270, 1.260, 0.048, 0.140]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the oil filter at its right [ahead, aside, height, radius, length]." }
+mount = { value = [-2.86, -2.76, 0.215, 0.430, 1.400, 1.450], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the feet toward the rear frame's plates [from, to, aside from, to, low, high]." }
 [pumps]
-size = { value = [0.26, 0.085], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length and radius of each of the three." }
-aside = { value = [-0.22, 0.0, 0.22], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: side by side on the gearbox's front." }
-level = { value = 1.45, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+aside = { value = [-0.22, 0.0, 0.22], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: three side by side on the gearbox's front. The guide says three (p. 7), not where." }
+level = { value = 1.45, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: over the rear frame's cross plate." }
+seat = { value = 0.098, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the housing round each pump's drive." }
+drive = { value = [-2.63, -2.56], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the housing on the gearbox that carries them [from, to]." }
+profile = { value = [[0.0, 0.0], [0.084, 0.0], [0.084, 0.030], [0.070, 0.034], [0.078, 0.240], [0.0, 0.240]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a pump with swash plate, 50 kg each in the mean [radius, distance from its seat]." }
+controller = { value = [0.060, 0.215, 0.032, 0.098], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what sets the pump's flow, on top [from, to, half width, height]." }
+
+# The engine: six in line, 12.8 litres (the guide, p. 6). No drawing or picture of this engine was read but one photograph of its compartment, which shows the two
+# drums, the row of filters on the machine's right and a long dark cover. The rest is drawn plain, as such engines are, in the room there is.
+# Outlines as seen from in front [aside, height], the left half; along the machine as the drawing counts.
 [engine]
-block = { value = [-4.92, -3.56, 0.30, 1.28, 2.16], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own room for a six in line of 12.8 l [from, to, half width, low, high]. No drawing read." }
-head = { value = [-4.86, -3.62, 0.17, 2.16, 2.40], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
-cleaner = { value = [-3.90, -0.50, 2.52, 0.20, 0.80], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the exhaust cleaning over the engine [rear end, to the right, height, radius, length]." }
+block = { value = [[0.240, 1.450], [0.240, 1.640], [0.205, 1.720], [0.205, 2.050]], unit = "m", range = 0.08, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own room: the block with the crankcase." }
+block_length = { value = [-4.90, -3.64], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+block_wall = { value = [0.010, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: walls [thickness, bevel]: with all that is bolted on it comes near the 1,415 kg." }
+head = { value = [[0.190, 2.050], [0.190, 2.200]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+head_length = { value = [-4.87, -3.67], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+head_wall = { value = [0.010, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+sump = { value = [[0.170, 1.265], [0.205, 1.310], [0.220, 1.450]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: shallow, so that the rear axle can swing below it." }
+sump_length = { value = [-4.84, -3.70], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+sump_wall = { value = [0.007, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+cover = { value = [[0.160, 2.200], [0.152, 2.320], [0.100, 2.370]], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The long dark cover over the valves: seen in a photograph, its sizes ours. It stays smooth: the real one bears a name." }
+cover_length = { value = [-4.83, -3.71], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+cover_wall = { value = [0.005, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+ribs = { value = [-4.720, 0.220, 0.030, 0.200, 0.232, 1.730, 2.040], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs on the block between the cylinders [first, from one to the next, width, aside from, to, low, high]." }
+rib_count = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+flywheel = { value = [[0.0, 0.0], [0.262, 0.0], [0.262, 0.070], [0.120, 0.105], [0.0, 0.105]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the flywheel's housing at the front, toward the gearbox [radius, distance]." }
+flywheel_at = { value = [-3.64, 1.540], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where it begins, height of the crankshaft." }
+flywheel_faces = { value = 18, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+gear_case = { value = [-4.932, -4.90, 0.200, 1.440, 2.080, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the cover over the gears at the rear end [from, to, half width, low, high, bevel]." }
+mount = { value = [-4.74, -3.86, 0.110, 0.232, 0.436, 1.385, 1.440], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: four feet toward the rear frame's plates [rear, front, length, aside from, to, low, high]." }
+manifold = { value = [-4.78, -3.76, 0.275, 2.130, 0.040], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the exhaust manifold on the left [from, to, aside, height, radius]." }
+manifold_stubs = { value = [-4.74, 0.188, 0.185, 0.030, 0.080, 0.038], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from each cylinder into it [first, from one to the next, aside, radius], and from it down to the turbocharger [ahead of its middle, radius]." }
+turbo_at = { value = [-4.240, 0.335, 1.960], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the turbocharger's middle, under the manifold." }
+turbo_faces = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+turbine = { value = [[0.0, 0.030], [0.062, 0.030], [0.116, 0.062], [0.112, 0.108], [0.058, 0.132], [0.0, 0.132]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the turbine's housing in front [radius, distance from the middle]." }
+compressor = { value = [[0.0, -0.150], [0.058, -0.150], [0.114, -0.116], [0.122, -0.070], [0.045, -0.030], [0.040, 0.032], [0.0, 0.032]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the compressor's housing behind, with the shaft's bearing between." }
+exhaust = { value = [[-4.110, 0.335, 1.960], [-3.730, 0.335, 1.960], [-3.350, 0.440, 2.490], [-3.350, 0.270, 2.490]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the turbine into the exhaust cleaner." }
+exhaust_radius = { value = [0.050, 0.085, 8], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own [pipe, bend, faces]." }
+intake = { value = [[-4.120, -0.150, 2.580], [-4.120, 0.335, 2.580], [-4.560, 0.335, 2.300], [-4.560, 0.335, 1.960], [-4.385, 0.335, 1.960]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the air cleaner over the engine to the compressor." }
+intake_radius = { value = [0.046, 0.085, 8], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own [pipe, bend, faces]." }
+charge = { value = [[-4.325, 0.335, 1.870], [-4.325, 0.335, 1.700], [-5.130, 0.335, 1.760]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the compressor back to the cooler." }
+charge_radius = { value = [0.042, 0.080, 8], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own [pipe, bend, faces]." }
+stack_pipe = { value = [[-3.470, -0.200, 2.660], [-3.800, -0.200, 2.700], [-3.810, -0.200, 2.815]], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "From the exhaust cleaner up to the stack's foot: a bright pipe in the photograph, its way ours." }
+stack_pipe_radius = { value = [0.056, 0.070, 8], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own [pipe, bend, faces]." }
+coolant_top = { value = [[-4.800, -0.180, 2.140], [-4.800, -0.365, 2.140], [-5.138, -0.365, 2.140]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: hose to the cooler." }
+coolant_top_radius = { value = [0.030, 0.060, 6], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own [hose, bend, faces]." }
+coolant_low = { value = [[-4.925, 0.175, 1.680], [-5.138, 0.175, 1.680]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: hose from the cooler." }
+coolant_low_radius = { value = [0.028, 0.0, 6], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own [hose, bend, faces]." }
+exhaust_cleaner = { value = [[0.0, 0.0], [0.255, 0.020], [0.280, 0.050], [0.280, 0.885], [0.255, 0.915], [0.0, 0.935]], unit = "m", range = 0.08, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The drum across behind the cab: bare steel, about 0.6 thick, 0.08 either way, from the photograph; its length is ours [radius, distance from its right end]." }
+exhaust_cleaner_at = { value = [-3.350, -0.650, 2.490], unit = "m", range = 0.1, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Its right end [ahead, aside, height]: in the room between cab and engine, under the hood." }
+exhaust_cleaner_hollow = { value = [0.030, 0.875, 0.270], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hollow in it [from its end, length, radius]: sheet steel." }
+air_cleaner = { value = [[0.0, 0.0], [0.172, 0.006], [0.180, 0.090], [0.168, 0.095], [0.160, 0.480], [0.0, 0.500]], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The black drum behind it, 0.35 thick, its lid to the right, from the photograph; its length is ours [radius, distance from the lid]." }
+air_cleaner_at = { value = [-4.120, -0.640, 2.580], unit = "m", range = 0.1, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Its lid's middle." }
+air_cleaner_hollow = { value = [0.008, 0.472, 0.153], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the hollow in it [from its end, length, radius]: sheet steel." }
+cleaner_clip = { value = [0.170, 0.190, 0.012, 0.030, 0.110], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Four clips round the lid, seen in the photograph, sizes ours [out from, to, half width, along from, to]." }
+drum_faces = { value = 22, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+pulleys = { value = [[0.0, 1.540, 0.125], [0.030, 1.900, 0.085], [-0.290, 1.900, 0.045]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: crankshaft, coolant pump, alternator at the rear end [aside, height, radius with the belt]." }
+belt = { value = [-5.005, 0.030, 0.008, 0.092], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the belt runs, its width and thickness, how long the pulleys are. The fan is no part of it: the guide says it is driven by oil (p. 5), and it stands with the coolers." }
+alternator = { value = [-4.985, -4.760, -0.290, 1.900, 0.078, 0.046], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: [from, to, aside, height, radius, length of the pulleys' shafts]." }
+small = { value = 0.076, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what is thinner gets fewer faces." }
+filters = { value = [-4.560, 0.140, -0.330, 1.690, 0.215, 0.054, 4], unit = "m", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "A row of filter cans on the right, 0.11 thick, from the photograph; where they hang is ours [first, from one to the next, aside, low, length, radius, how many]." }
+filter_rail = { value = [-4.640, -4.060, -0.385, -0.230, 1.905, 1.960], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what they hang from." }
+starter = { value = [-4.000, -3.655, -0.300, 1.570, 0.058], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: [from, to, aside, height, radius]." }
+pipe_faces = { value = 8, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+bend_steps = { value = 2, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+drive_shaft = { value = [[-3.535, 0.0, 1.540], [-3.182, -0.020, 1.360]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the short shaft from the flywheel to the converter." }
+drive_shaft_size = { value = [0.040, 0.075, 0.024], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, radius and thickness of its flanges." }
