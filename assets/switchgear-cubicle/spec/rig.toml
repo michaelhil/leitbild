@@ -465,20 +465,20 @@ C_shutter_lower = { moves = "ways.shutter_lower" }
 node = "C_breaker_door"
 label = "Hole for the crank"
 things = "hole"
-points = [["0", "0", "door.crank_hole[0]"]]
+points = [["4 * door.crank_hole[3]", "0", "door.crank_hole[0]"]]          # where the crank goes in, before the slide
 stand = ["0.5", "-0.12", "0"]        # an arm before the door, beside the hole: our own judgement
 on = "floor"
 [work.position_sign]
 node = "C_position_pointer"
 label = "Sign that shows where the breaker stands"
 things = "sign"
-points = [["0", "(door.sign[0] + door.sign[1]) / 2", "(door.sign[2] + door.sign[3]) / 2"]]
+points = [["2 * door.sign[5]", "(door.sign[0] + door.sign[1]) / 2", "(door.sign[2] + door.sign[3]) / 2"]]
 stand = ["0.5", "-0.12", "0"]        # an arm before the door, beside the hole: our own judgement
 on = "floor"
 [work.earthing_lever]
 node = "C_earthing_shaft"
 label = "Shaft for the earthing lever"
 things = "shaft end"
-points = [["-earthing.drive[3]", "earthing.drive[1]", "earthing.drive[2]"]]
+points = [["-frame.fascia[2] / 2", "earthing.drive[1]", "earthing.drive[2]"]]   # where the lever goes in, before the slide
 stand = ["0.5", "0.24", "0"]         # the same before the lever
 on = "floor"

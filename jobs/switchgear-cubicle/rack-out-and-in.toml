@@ -13,7 +13,6 @@ do = "Name the cubicle, and see its three lamps alight"
 say = "Both people read the name on the door and on the order aloud, and point at it: the cubicles beside it look the same and stay live. Then look at the three lamps of the cable. They must be alight now, or their going out later says nothing."
 show = ["control_door"]
 wrong = "The right work at the wrong cubicle. It is the mistake that nothing here can stop."
-then = ["Lamps seen alight before switching off"]
 who = ["2 electricians"]
 hours = [0.05, 0.1]
 
@@ -21,6 +20,7 @@ hours = [0.05, 0.1]
 id = "switch-off"
 do = "Have the breaker switched off"
 say = "The control room switches it off, blocks its control switch and hangs a tag there. In the three bottles the contacts part by 10 mm, and the current stops. The control supply stays on: without it a magnet locks the truck, and the crank will not turn."
+hold = { ask = "Which cubicle is it, read back from the order? Were its three lamps alight just now?", by = "the control room, before it switches", then = ["Lamps seen alight before switching off"] }
 set = { J_contacts = "0 mm" }
 cut = true
 show = ["breaker/pole"]
@@ -105,7 +105,9 @@ hours = [0.05, 0.1]
 id = "open-cable-door"
 do = "Open the door of the cable room"
 say = "The lower door only. The door of the breaker stays shut: behind the upper shutter the bus bars are live."
+hold = { ask = "Does the sign on the door say test position, and is the crank hole locked? Are the three lamps still out? Does the earthing switch say earthed, and is it locked?", by = "the second person, who reads each sign and tries each lock", then = ["Three lamps out"] }
 needs = ["before-opening"]
+critical = "Behind this door were 6.6 kV ten minutes ago, and nothing but the steps before this one took them away."
 set = { J_cable_door = "155 deg" }
 show = ["cable-door", "cables"]
 then = ["Cable door open"]
@@ -120,7 +122,7 @@ say = "Try the tester on something live, test the three ends one after the other
 cut = true
 show = ["cables"]
 wrong = "A tester that does not work finds every cable dead."
-then = ["Tester tried on something live", "Cable ends found dead, all three"]
+then = ["Tester tried on something live"]
 facts = ["cable-height"]
 who = ["2 electricians"]
 hours = [0.1, 0.2]
@@ -129,10 +131,12 @@ hours = [0.1, 0.2]
 id = "hand-over"
 do = "Hand the dead circuit over to those who work on it"
 say = "From now on a hand may go to the cable ends and to the motor. What is done there is their job, not this one. The locks stay until each has taken off their own."
+hold = { ask = "Who tested the three ends, and what did the tester show at each? Did it work before and after?", by = "the one who leads the work on the motor", then = ["Cable ends found dead, all three"] }
 needs = ["before-touching"]
+critical = "From here on people touch copper with their hands, because somebody told them that it is dead."
 cut = true
 show = ["cables", "earthing_blades"]
-who = ["2 electricians"]
+who = ["2 electricians", "1 leader of the work"]
 hours = [0.1, 0.2]
 
 [[step]]
@@ -200,6 +204,7 @@ hours = [0.05, 0.1]
 id = "hand-back"
 do = "Hand it back to the control room"
 say = "The tag comes off the control switch. Both people go away from the doors before anything is switched."
+hold = { ask = "Is the crank off and the hole shut? Are both doors shut, and is everybody away from them?", by = "the control room, before it lifts the block", then = ["Door shut"] }
 show = ["control_door"]
 ends = ["Breaker switched off from the control room, its control switch blocked and tagged, its control supply left on"]
 who = ["2 electricians", "1 control room operator"]

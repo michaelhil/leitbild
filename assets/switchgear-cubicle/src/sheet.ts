@@ -34,8 +34,10 @@ export function bent(line: Corner[], t: number, step = 2 / 5): Vec2[] {
 }
 /** The same surface looking inward: merged with a solid round it, it is a hollow in that solid. */
 export const hollow = (m: Mesh): Mesh => ({ ...m, normals: m.normals.map((v) => -v), indices: m.indices.flatMap((_, i, all) => (i % 3 ? [] : [all[i]!, all[i + 2]!, all[i + 1]!])) });
-/** A flat plate with openings. Their corners are moved by a hundredth of a millimetre: holes in an exact row leave no triangles between them. */
-export const plate = (outline: Vec2[], openings: Vec2[][], t: number, bevel = 0) => { const h = t / 99; return pierced(k, outline, openings.map((o, i) => o.map(([x, y], j): Vec2 => [x + h * Math.sin(7 * j + 3 * i), y + h * Math.cos(5 * j + i)])), t, bevel); };
+/** No size: about six thousandths of a millimetre, by which the corners of openings are moved, for the cutter leaves no triangles between holes in an exact row. */
+const HAIR = Math.cbrt(Number.EPSILON);
+/** A flat plate with openings, their corners moved by a hair. */
+export const plate = (outline: Vec2[], openings: Vec2[][], t: number, bevel = 0) => { const h = HAIR; return pierced(k, outline, openings.map((o, i) => o.map(([x, y], j): Vec2 => [x + h * Math.sin(7 * j + 3 * i), y + h * Math.cos(5 * j + i)])), t, bevel); };
 /** Bent sheet or bar whose line runs in [depth, height], from one place across to another. */
 export const bentAcross = (line: Corner[], t: number, x: number[]) => across(k.extrude(bent(line, t), x[1]! - x[0]!), x[0]);
 /** Bent sheet whose line runs in [across, depth], standing from one height to another. */
