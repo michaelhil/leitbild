@@ -15,25 +15,22 @@ stage = { min = [-4.4, -2.2, -0.1], max = [5.4, 2.2, 6.6] }
 budget = { equal_once = true }
 
 [materials]
-# the body's yellow and the arms' dark grey are the drawing's, a little duller
-body_yellow   = { color = "#dfa923", metallic = 0.0, roughness = 0.45 }   # frames, hood, roof, counterweight, rims, ladders
-arm_dark      = { color = "#4a4b4a", metallic = 0.1, roughness = 0.55 }   # boom, crank, links, cylinders' barrels
-bucket_steel  = { color = "#57585a", metallic = 0.3, roughness = 0.60 }   # bucket
-edge_steel    = { color = "#8d9092", metallic = 0.7, roughness = 0.45 }   # the bolted-on edge, worn bright
-rod_bright    = { color = "#c9cdd0", metallic = 0.9, roughness = 0.20 }   # chromed rods
-trim_black    = { color = "#2a2c2e", metallic = 0.0, roughness = 0.70 }   # mudguards, grille, dark hood top, trim
-tyre_black    = { color = "#222325", metallic = 0.0, roughness = 0.90 }
-rail_orange   = { color = "#d4692c", metallic = 0.0, roughness = 0.55 }   # rails, first steps, beacon
-signal_red    = { color = "#b5262b", metallic = 0.0, roughness = 0.50 }   # the lock bar
-lamp_red      = { color = "#a81d22", metallic = 0.0, roughness = 0.25 }
-lamp_clear    = { color = "#e4e9ec", metallic = 0.2, roughness = 0.15 }
-cab_dark      = { color = "#404346", metallic = 0.0, roughness = 0.65 }   # cab walls and posts
-glass_clear   = { color = "#1f2c2e", metallic = 0.0, roughness = 0.08, opacity = 0.22 }   # seen through from the start
-seat_grey     = { color = "#3d4248", metallic = 0.0, roughness = 0.80 }
-screen_dark   = { color = "#10161b", metallic = 0.0, roughness = 0.25 }
-mirror_glass  = { color = "#aab4ba", metallic = 0.9, roughness = 0.08 }
-engine_grey   = { color = "#7d8488", metallic = 0.2, roughness = 0.60 }   # engine, gearbox, coolers
-steel_dark    = { color = "#54585c", metallic = 0.4, roughness = 0.60 }   # axles, shafts, pumps, pins
+# The drawing's and the photographs' colours, a little duller. A material more in a node is a draw more: the budget is counted out per node.
+body_yellow = { color = "#dfa923", metallic = 0.0, roughness = 0.45 }   # frames, hood, roof, counterweight, rims, ladders, axles, the bucket's two painted corners
+arm_dark    = { color = "#434340", metallic = 0.1, roughness = 0.48 }   # satin charcoal: boom, crank, links, cylinders' barrels, the bucket's outside
+panel_grey  = { color = "#595c5e", metallic = 0.0, roughness = 0.50 }   # satin, lighter: the hood's dark top, stack, mudguards' lips, lamps' housings
+cab_dark    = { color = "#404346", metallic = 0.0, roughness = 0.65 }   # cab walls and posts, seat, levers, steering wheel, mirrors' housings
+tyre_black  = { color = "#35373a", metallic = 0.0, roughness = 0.90 }   # matt deep grey, rubber and mesh only: tyres, flaps, hoses, pedals, grilles
+edge_steel  = { color = "#8d9092", metallic = 0.6, roughness = 0.50 }   # scraped bare: the bucket's inside, the edge
+steel_dark  = { color = "#54585c", metallic = 0.4, roughness = 0.60 }   # shafts, pumps, the joint's pins, drums over the engine
+rod_bright  = { color = "#c9cdd0", metallic = 0.9, roughness = 0.15 }   # chromed rods, mirrors
+engine_green = { color = "#5d6f5f", metallic = 0.1, roughness = 0.60 }  # the engine's block, dull
+engine_grey = { color = "#7d8488", metallic = 0.2, roughness = 0.60 }   # gearbox, coolers
+rail_orange = { color = "#d4692c", metallic = 0.0, roughness = 0.55 }   # rails, first steps, beacon
+signal_red  = { color = "#b0222a", metallic = 0.0, roughness = 0.40 }   # the lock bar, the red strip, tail lamps
+lamp_clear  = { color = "#e4e9ec", metallic = 0.2, roughness = 0.15 }
+glass_clear = { color = "#1f2c2e", metallic = 0.0, roughness = 0.08, opacity = 0.22 }   # seen through from the start
+screen_dark = { color = "#10161b", metallic = 0.0, roughness = 0.25 }
 
 [nodes.C_wheel_loader]
 label = "Wheel loader"
@@ -50,11 +47,6 @@ label = "Rear frame"
 parent = "C_rear_frame"
 group = "front"
 label = "Joint in the middle"
-[nodes.C_frame_lock_bar]
-parent = "C_rear_frame"
-group = "front"
-label = "Frame lock bar"
-joints = ["J_lock_bar"]
 [nodes.C_steering_cylinder_left]
 parent = "C_rear_frame"
 group = "front"
@@ -253,6 +245,11 @@ parent = "C_wheel_loader"
 group = "front"
 label = "Front frame"
 joints = ["J_steer"]
+[nodes.C_frame_lock_bar]
+parent = "C_front_frame"
+group = "front"
+label = "Frame lock bar"
+joints = ["J_lock_bar"]
 [nodes.D_steer_ear_left]
 parent = "C_front_frame"
 label = "Ear of the steering cylinder, left"
@@ -433,8 +430,8 @@ locked = false
 says = ["Left side down", "Left side up"]
 [joints.J_door]
 type = "revolute"
-axis = [0, 0, 1]
-pos = ["door.span[1] + layout.drawn[0]", "cab.waist[6][1]", "0"]
+axis = [0, 0, -1]
+pos = ["door.span[0] + layout.drawn[0]", "cab.waist[6][1]", "0"]
 lower = "0"
 upper = "door.open"
 neutral = "0"
@@ -444,7 +441,7 @@ locked = false
 says = ["Shut", "Open"]
 [joints.J_lock_bar]
 type = "revolute"
-axis = [0, 0, -1]
+axis = [0, 0, 1]
 pos = ["lock_bar.place[0]", "lock_bar.place[1]", "lock_bar.place[2]"]
 lower = "0"
 upper = "pi"
@@ -733,7 +730,7 @@ moves = ["J_steer_barrel_left", "J_steer_rod_left", "J_steer_barrel_right", "J_s
 pins = [["D_steer_rod_eye_left", "D_steer_ear_left"], ["D_steer_rod_eye_right", "D_steer_ear_right"]]
 
 [motion]
-J_steer = ["C_front_frame", "D_steer_ear_left", "D_steer_ear_right", "C_front_axle", "C_wheel_front_left", "C_wheel_front_right", "C_lift_cylinder_left", "C_lift_cylinder_left_rod", "D_lift_eye_left", "C_lift_cylinder_right", "C_lift_cylinder_right_rod", "D_lift_eye_right", "C_tilt_cylinder", "C_tilt_cylinder_rod", "D_tilt_eye", "C_boom", "D_boom_lift_left", "D_boom_lift_right", "C_bell_crank", "D_crank_low", "C_long_link", "C_front_link", "D_front_link_middle", "D_front_link_end", "C_guide_lever", "D_guide_end", "C_bucket", "D_hinge_pin", "D_bucket_link", "C_cutting_edge", "D_cutting_edge"]
+J_steer = ["C_front_frame", "C_frame_lock_bar", "D_steer_ear_left", "D_steer_ear_right", "C_front_axle", "C_wheel_front_left", "C_wheel_front_right", "C_lift_cylinder_left", "C_lift_cylinder_left_rod", "D_lift_eye_left", "C_lift_cylinder_right", "C_lift_cylinder_right_rod", "D_lift_eye_right", "C_tilt_cylinder", "C_tilt_cylinder_rod", "D_tilt_eye", "C_boom", "D_boom_lift_left", "D_boom_lift_right", "C_bell_crank", "D_crank_low", "C_long_link", "C_front_link", "D_front_link_middle", "D_front_link_end", "C_guide_lever", "D_guide_end", "C_bucket", "D_hinge_pin", "D_bucket_link", "C_cutting_edge", "D_cutting_edge"]
 J_lift = ["C_lift_cylinder_left_rod", "D_lift_eye_left"]
 J_tilt = ["C_tilt_cylinder_rod", "D_tilt_eye"]
 J_axle = ["C_rear_axle", "C_wheel_rear_left", "C_wheel_rear_right"]

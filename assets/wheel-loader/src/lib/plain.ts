@@ -27,10 +27,11 @@ export function round(circles: [number, number, number][], steps = 24): Vec2[] {
   const half = (list: Vec2[]) => { const h: Vec2[] = []; for (const p of list) { while (h.length > 1 && (h.at(-1)![0] - h.at(-2)![0]) * (p[1] - h.at(-2)![1]) - (h.at(-1)![1] - h.at(-2)![1]) * (p[0] - h.at(-2)![0]) <= 1e-9) h.pop(); h.push(p); } return h.slice(0, -1); };
   return [...half(all), ...half(all.reverse())];
 }
-/** An outline turned and stretched so that two of its points come to lie on two others. */
-export function fitted(o: Vec2[], [a, b]: [Vec2, Vec2], [p, q]: [Vec2, Vec2]): Vec2[] {
-  const u = [b[0] - a[0], b[1] - a[1]], v = [q[0] - p[0], q[1] - p[1]], n = u[0]! ** 2 + u[1]! ** 2, s = (u[0]! * v[0]! + u[1]! * v[1]!) / n, t = (u[0]! * v[1]! - u[1]! * v[0]!) / n;
-  return o.map(([x, z]) => [p[0] + (x - a[0]) * s - (z - a[1]) * t, p[1] + (x - a[0]) * t + (z - a[1]) * s]);
+/** An outline laid on to other pins: turned so that the way from the first pin to the last agrees, and between one pin and the next stretched along that way. Its thickness stays. */
+export function laid(o: Vec2[], pins: Vec2[], onto: Vec2[]): Vec2[] {
+  const way = (p: Vec2[]) => { const a = p[0]!, b = p.at(-1)!, l = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] as Vec2 }; }, was = way(pins), is = way(onto);
+  const along = (p: Vec2, w: typeof was) => (p[0] - w.a[0]) * w.u[0] + (p[1] - w.a[1]) * w.u[1], from = pins.map((p) => along(p, was)), to = onto.map((p) => along(p, is));
+  return o.map((p) => { const s = along(p, was), v = (p[1] - was.a[1]) * was.u[0] - (p[0] - was.a[0]) * was.u[1], i = Math.max(0, Math.min(from.length - 2, from.findIndex((x) => x > s) - 1 + (s >= from.at(-1)! ? from.length : 0))), S = to[i]! + (s - from[i]!) * (to[i + 1]! - to[i]!) / (from[i + 1]! - from[i]!); return [is.a[0] + S * is.u[0] - v * is.u[1], is.a[1] + S * is.u[1] + v * is.u[0]]; });
 }
 /** A sheet of one thickness along a line of points, to the left of the way. */
 export function strip(line: Vec2[], thick: number): Vec2[] {
