@@ -72,11 +72,13 @@ export const components: GroupModule["components"] = {
     const [hr, hi] = c.arr("bowls.hub") as Vec2, [inside, out1, out2] = c.arr("bowls.passage") as Vec3, lift = c.p("impeller.lift"), Himp = (c.arr("impeller.hub") as Vec2)[1], zx = Himp - lift + wall / 2;
     // the wall: two flanges, a neck above and below each for the nuts, the belly between; inside, round the impeller and up to the eye
     const shell: Vec2[] = rounded([[inside, 0], [R, 0, wall / 4], [R, ft, wall / 4], [neck, ft], [neck, ft + nh, wall], [belly, H / 2, H / 3], [neck, H - ft - nh, wall], [neck, H - ft], [R, H - ft, wall / 4], [R, H], [seat(c, eyeIn), H], [seat(c, eyeIn), H - seat(c, eyeH)], [out2, H * .78, wall * 2], [out1, zx + wall, wall * 3], [out1 - wall / 2, zx - wall * 2, wall * 3]]);
-    // the hub that holds the rubber bearing, and the fixed blades between it and the wall
-    const zb = zx + wall / 2, hub: Vec2[] = rounded([[seat(c, hi), zb], [out1 - wall * 2, zb + wall / 2, wall / 2], [cone, H * .72, wall * 2], [hr, H - eyeH], [hr, H - lift], [seat(c, hi), H - lift]]);
-    const v = vanes(c.p("bowls.vane_count"), vt, zb + wall * 2, H - eyeH - wall, hr, out1, c.p("bowls.vane_turn"));
-    const under = spun([[hr, zb - wall], [out1 - wall * 3, zb - wall], [cone - wall, H * .72 - wall / 2], [hr, H - eyeH - wall]]);
-    const one = cast(c, [shell, hub], [v], [boltHoles(c, -ft, ft * 2), boltHoles(c, H - ft * 2, H + ft), under], H);
+    // the hub that holds the rubber bearing, solid underneath, its wall going on from the impeller's hub where the water leaves it; and the
+    // fixed blades between it and the wall, kept inside the wall
+    const zb = zx + wall / 2, from = line(c, "impeller.hub_line", c.p("impeller.diameter") / 2, Himp).at(-1)![0];
+    const hub: Vec2[] = rounded([[seat(c, hi), zb], [from, zb + wall / 2, wall / 2], [cone, H * .72, wall * 2], [hr, H - eyeH], [hr, H - lift], [seat(c, hi), H - lift]]);
+    const room = spun([[0, zb], [out1 + wall / 2, zb], [out1 + wall / 2, zx + wall], [out2 + wall / 2, H * .78], [seat(c, eyeIn) + wall / 2, H - seat(c, eyeH)], [0, H - seat(c, eyeH)]]);
+    const v = within(0, vanes(c.p("bowls.vane_count"), vt, zb + wall * 2, H - eyeH - wall, hr, out1, c.p("bowls.vane_turn")), room);
+    const one = cast(c, [shell, hub], [v], [boltHoles(c, -ft, ft * 2), boltHoles(c, H - ft * 2, H + ft)], H);
     return k.part("cast_bowl", k.merge(joints(c).slice(0, -1).map((z) => k.translate(one, [0, 0, z]))));
   },
 

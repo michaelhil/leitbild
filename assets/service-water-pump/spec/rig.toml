@@ -16,24 +16,25 @@ frame = "Metres, right-handed, Z up. The origin is on the shaft axis in the top 
 groups = ["pump", "column", "bowls", "motor"]
 
 [materials]
-paint_head     = { color = "#6f8794", metallic = 0.0, roughness = 0.50 }    # head, column pipes, bearing housing: painted steel
+paint_head     = { color = "#6f8794", metallic = 0.0, roughness = 0.50 }    # head, bearing housing: painted steel, blue-grey
 paint_base     = { color = "#5c6469", metallic = 0.2, roughness = 0.60 }    # floor plate, grouted in
-paint_motor    = { color = "#86959b", metallic = 0.0, roughness = 0.45 }    # motor frame, shields, cowl: lighter than the head
-paint_box      = { color = "#667178", metallic = 0.0, roughness = 0.50 }    # terminal box
+paint_motor    = { color = "#8a8f8a", metallic = 0.08, roughness = 0.45 }   # motor frame, shields, cowl: the motor maker's own stone grey
+paint_box      = { color = "#7a7f7b", metallic = 0.06, roughness = 0.48 }   # terminal box: the motor's grey, a shade darker
 paint_guard    = { color = "#c9a23a", metallic = 0.0, roughness = 0.55 }    # coupling guards: safety yellow, a little dulled
-cast_bowl      = { color = "#5d7280", metallic = 0.1, roughness = 0.65 }    # bowls, suction and discharge casing: coated cast iron, darker than the pipe
+cast_bowl      = { color = "#5d7280", metallic = 0.1, roughness = 0.65 }    # bowls, suction and discharge casing: coated cast iron
 cast_iron      = { color = "#5a5f63", metallic = 0.3, roughness = 0.65 }    # bearing stars, stuffing box: bare cast iron
-cast_steel     = { color = "#8d9398", metallic = 0.6, roughness = 0.45 }    # coupling halves
+cast_steel     = { color = "#a9aeb1", metallic = 0.8, roughness = 0.34 }    # coupling halves: bare, machined steel
 bronze         = { color = "#a07a4a", metallic = 0.7, roughness = 0.45 }    # impellers
 bronze_bush    = { color = "#b8935c", metallic = 0.7, roughness = 0.40 }    # bushes and wear rings
 stainless      = { color = "#b9c2c9", metallic = 0.75, roughness = 0.35 }   # shaft sleeves, strainer
-machined_steel = { color = "#c6cacd", metallic = 0.85, roughness = 0.30 }   # shafts, nut, bearing rings
-stud_steel     = { color = "#8a9096", metallic = 0.65, roughness = 0.45 }   # studs, nuts, bolts
+machined_steel = { color = "#dde0e2", metallic = 0.92, roughness = 0.20 }   # shafts, nut, bearing rings and balls: ground, the lightest steel
+stud_steel     = { color = "#b4b8ba", metallic = 0.75, roughness = 0.36 }   # studs, nuts, bolts: bright zinc
 pipe_steel     = { color = "#b3babf", metallic = 0.7, roughness = 0.38 }    # the small pipe and its valve
 laminated_iron = { color = "#565b60", metallic = 0.5, roughness = 0.60 }    # stator and rotor iron
 copper         = { color = "#b06a3f", metallic = 0.7, roughness = 0.42 }    # windings, rotor rings
 dark_fitting   = { color = "#3d4348", metallic = 0.3, roughness = 0.55 }    # fan, cable glands
 packing        = { color = "#3b3833", metallic = 0.0, roughness = 0.80 }    # braided packing
+paint_column   = { color = "#454c52", metallic = 0.1, roughness = 0.70 }    # column pipes under the floor: a dark epoxy coat
 
 [nodes.C_service_water_pump]
 label = "Service water pump"
@@ -125,6 +126,11 @@ parent = "C_service_water_pump"
 group = "column"
 label = "Top piece of the column"
 pos = ["0", "0", "-stack.top_piece"]
+[nodes.C_top_star]
+parent = "C_service_water_pump"
+group = "column"
+label = "Bearing star under the head"
+pos = ["0", "0", "-star.ring[1] / 2"]
 [nodes.C_top_shaft]
 parent = "C_service_water_pump"
 group = "column"
@@ -349,8 +355,9 @@ C_coupling_pump_half = { moves = "ways.coupling_pump_half" }
 C_thrust_bearing = { moves = "ways.thrust_bearing" }
 C_stuffing_box = { moves = "ways.stuffing_box" }
 C_discharge_head = { moves = "ways.discharge_head" }
-C_top_column = { moves = "ways.top_column" }
+C_top_star = { moves = "ways.top_star" }
 C_top_shaft = { moves = "ways.top_shaft" }
+C_top_column = { moves = "ways.top_column" }
 C_column_1_bearing_star = { moves = "ways.star_1" }
 C_column_1_joint_bolts = { moves = "ways.joint_bolts_1", with = "C_column_1_pipe" }
 C_column_1_pipe = { moves = "ways.pipe_1" }
@@ -396,6 +403,16 @@ points = [
   ["coupling.pump_half[0] / 2 * cos(pi / 3)", "coupling.pump_half[0] / 2 * sin(pi / 3)", "stack.coupling_pump[1] - coupling.web[0] / 2"],
   ["0", "coupling.pump_half[0] / 2", "stack.coupling_pump[1] - coupling.web[0] / 2"],
   ["-coupling.pump_half[0] / 2 * cos(pi / 3)", "coupling.pump_half[0] / 2 * sin(pi / 3)", "stack.coupling_pump[1] - coupling.web[0] / 2"],
+]
+stand = ["0", "head.foot[0] / 2", "0"]
+on = "floor"
+[work.gland]
+node = "C_stuffing_box"
+label = "Nuts of the gland, under the guard, through the window"
+things = "gland nuts"
+points = [
+  ["box.gland[0] / 2 - box.gland[3] * 2", "0", "stack.box[1] - box.gland[5] / 2"],
+  ["-(box.gland[0] / 2 - box.gland[3] * 2)", "0", "stack.box[1] - box.gland[5] / 2"],
 ]
 stand = ["0", "head.foot[0] / 2", "0"]
 on = "floor"

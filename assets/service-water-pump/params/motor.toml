@@ -10,7 +10,7 @@ shaft_end = { value = [120, 210], unit = "mm", class = "document", tier = "criti
 body = { value = [920, 150, 830], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "From the drawing: across the ribs, from 150 above the flange; the frame between the ribs own." }
 ribs = { value = 12, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: thickness of the cooling ribs." }
 rib_count = { value = 40, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: forty ribs round the frame." }
-cap = { value = [940, 400, 12], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "From the drawing: the fan cowl, the last 400 of the height, 940 across; the round of its top edge own." }
+cap = { value = [940, 400, 45], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "From the drawing: the fan cowl, the last 400 of the height, 940 across; the round of its top edge own." }
 grille = { value = [22, 14], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the air inlet in the cowl's top, bars and gaps." }
 fan = { value = [780, 140, 6], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the fan under the cowl, across, high, blade thick." }
 fan_blades = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
