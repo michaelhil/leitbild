@@ -4,14 +4,14 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Vec3 } from "../../../shared/math.ts";
 import { both } from "./lib/plain.ts";
 import { DARK, GLASS, PALE, shell } from "./lib/cab-shell.ts";
-import { beacon, dark, floor, glass, lamps, lining, post, rails, roof, stalk, wiper } from "./lib/cab-body.ts";
+import { beacon, dark, floor, glass, lamps, lining, post, rails, roof, seams, stalk, wiper } from "./lib/cab-body.ts";
 import { belt, consoles, dash, lever, seat, switches } from "./lib/cab-inside.ts";
 import { arm, door, knuckles, mirror, pedal, pedalFoot, screen, wheel } from "./lib/cab-fittings.ts";
 
 export const components: GroupModule["components"] = {
   C_cab(c) {
     const k = c.kit, s = shell(c), board = dash(c, s), panel = switches(c, s), side = consoles(c), lamp = lamps(c);
-    return [k.part(DARK, ...dark(c, s), ...floor(c, s), ...knuckles(c, s), ...lamp.box, stalk(c), ...wiper(c, s), ...board.black, ...panel.black, ...side.black), k.part("body_yellow", ...roof(c)), k.part("rail_orange", ...rails(c, s), beacon(c), ...belt(c)),
+    return [k.part(DARK, ...dark(c, s), ...floor(c, s), ...seams(c, s), ...knuckles(c, s), ...lamp.box, stalk(c), ...wiper(c, s), ...board.black, ...panel.black, ...side.black), k.part("body_yellow", ...roof(c)), k.part("rail_orange", ...rails(c, s), beacon(c), ...belt(c)),
       k.part(PALE, ...lining(c, s), ...board.shell, ...panel.grey, ...side.pale, ...lamp.dots)];
   },
   C_cab_glass: (c) => c.kit.part(GLASS, ...glass(c, shell(c))),

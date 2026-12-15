@@ -8,7 +8,7 @@ import { pierced } from "../../../../generator/skin.ts";
 import { ahead, bar, both, slab } from "./plain.ts";
 import { level, sheet, upTo, type Shell } from "./cab-shell.ts";
 
-const LEFT = 7, REAR = 9, WINDOW = 13, POST = 6;   // places on the plan, as params/cab.toml names them
+const LEFT = 7, REAR = 9, WINDOW = 13, POST = 6, SEAM = 3;   // places on the plan, as params/cab.toml names them
 const between = (line: Vec2[], x: number) => { const i = Math.max(1, line.findIndex((p) => p[0] <= x)), a = line[i - 1]!, b = line[i]!; return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]); };
 
 /** All round with half the facets, for what lies flat or behind something. */
@@ -65,21 +65,25 @@ export function floor(c: Ctx, s: Shell): Mesh[] {
     ...Array.from({ length: (across + 1) * (along + 1) }, (_, i) => c.kit.translate(hex([r!, h!]), [ahead(c, x0! + step! * (i % (along + 1))), -y1! + step! * Math.floor(i / (along + 1)), level(c, z1!)]))];
 }
 
+/** A place on the plan and the one this far on along it, half way up the glass. */
+const along = (c: Ctx, s: Shell) => { const z = ((c.arr("cab.levels") as number[])[3]! + s.sill(SEAM)) / 2; return (u: number, by: number) => { const p = s.at(u, z, 0), q = s.at(u + 1 / 20, z, 0); return u + by / (20 * Math.hypot(q[0] - p[0], q[1] - p[1])); }; };
+const pane = (c: Ctx, s: Shell, a: number, b: number, d0?: number, d1?: number) => { const [, g0, g1] = c.arr("cab.layers") as number[], z3 = (c.arr("cab.levels") as number[])[3]!, bite = c.p("cab.bite"); return sheet(s, s.places(a, b), (u) => upTo(c, s.sill(u) - bite, z3 + bite), d0 ?? g1!, d1 ?? g0!); };
+
 export function glass(c: Ctx, s: Shell): Mesh[] {
-  const [, g0, g1] = c.arr("cab.layers") as number[], z3 = (c.arr("cab.levels") as number[])[3]!, bite = c.p("cab.bite"), [w0, w1] = c.arr("cab.rear_window") as Vec2, [gap, wide, back] = c.arr("cab.seam") as Vec3, z = (z3 + s.sill(3)) / 2;
-  const on = (u: number, by: number) => { const p = s.at(u, z, 0), q = s.at(u + 1 / 20, z, 0); return u + by / (20 * Math.hypot(q[0] - p[0], q[1] - p[1])); };
-  const pane = (a: number, b: number, d0 = g1!, d1 = g0!, by = bite) => sheet(s, s.places(a, b), (u) => upTo(c, s.sill(u) - by, z3 + by), d0, d1), seam = (m: 1 | -1) => pane(on(3 * m, -wide / 2), on(3 * m, wide / 2), back, g1!, -gap / 4);
-  return [pane(on(-3, gap / 2), on(3, -gap / 2)), pane(on(3, gap / 2), on(POST, bite)), pane(on(-POST, -bite), on(-3, -gap / 2)), seam(1), seam(-1), pane(on(-REAR, -bite), on(-LEFT, bite)),
+  const [, g0, g1] = c.arr("cab.layers") as number[], bite = c.p("cab.bite"), [w0, w1] = c.arr("cab.rear_window") as Vec2, gap = (c.arr("cab.seam") as Vec3)[0] / 2, on = along(c, s);
+  return [pane(c, s, on(-SEAM, gap), on(SEAM, -gap)), pane(c, s, on(SEAM, gap), on(POST, bite)), pane(c, s, on(-POST, -bite), on(-SEAM, -gap)), pane(c, s, on(-REAR, -bite), on(-LEFT, bite)),
     sheet(s, s.places(WINDOW - bite * 9, 2 * s.last - WINDOW + bite * 9), () => [w0 - bite, w1 + bite], g1!, g0!)];
 }
+/** The dark glue where windscreen and side panes meet. */
+export const seams = (c: Ctx, s: Shell): Mesh[] => { const [, wide, from, to] = c.arr("cab.seam") as [number, number, number, number], on = along(c, s); return [SEAM, -SEAM].map((u) => pane(c, s, on(u, -wide / 2), on(u, wide / 2), to, from)); };
 
 /** The yellow lid: its outline from above, its under and upper side as they run along its length. */
 export function roof(c: Ctx): Mesh[] {
   const half = (c.arr("cab.roof") as Vec2[]).map((p): Vec2 => [ahead(c, p[0]), p[1]]), [soft, step] = c.arr("cab.roof_edge") as Vec2, line = (c.arr("cab.roof_side") as Vec3[]).map((p): Vec3 => [ahead(c, p[0]), level(c, p[1]), level(c, p[2])]);
-  const along = (x: number, k: 1 | 2) => between(line.map((p): Vec2 => [p[0], p[k]]), Math.max(line.at(-1)![0], Math.min(line[0]![0], x))), [a, b, w, r, h] = c.arr("cab.roof_panel") as number[], [sr, sh] = c.arr("cab.roof_screw") as Vec2;
-  const lid = (x: number, y: number, d: number): Vec3 => [x, y, Math.max(along(x, 2) - d, along(x, 1))], whole = [...half, ...half.slice(1, -1).reverse().map((p): Vec2 => [p[0], -p[1]])];
+  const high = (x: number, k: 1 | 2) => between(line.map((p): Vec2 => [p[0], p[k]]), Math.max(line.at(-1)![0], Math.min(line[0]![0], x))), [a, b, w, r, h] = c.arr("cab.roof_panel") as number[], [sr, sh] = c.arr("cab.roof_screw") as Vec2;
+  const lid = (x: number, y: number, d: number): Vec3 => [x, y, Math.max(high(x, 2) - d, high(x, 1))], whole = [...half, ...half.slice(1, -1).reverse().map((p): Vec2 => [p[0], -p[1]])];
   return [panel(dense(whole, step), lid, 1, 0, { rings: 2, bevel: soft }), panel(dense(softRect(ahead(c, a!), -w!, ahead(c, b!), w!, r!), w! / 2), lid, h! / 2, -h!, { rings: 2, bevel: h! * 0.8 }),
-    ...(c.arr("cab.roof_screws") as Vec2[]).flatMap(([x, y]) => both(c, c.kit.translate(c.kit.cylinder(sr, 2 * sh, { segments: 10 }), [ahead(c, x), y, along(ahead(c, x), 2) - sh])))];
+    ...(c.arr("cab.roof_screws") as Vec2[]).flatMap(([x, y]) => both(c, c.kit.translate(c.kit.cylinder(sr, 2 * sh, { segments: 10 }), [ahead(c, x), y, high(ahead(c, x), 2) - sh])))];
 }
 /** Lamps under its corners: the black boxes, and the bright plate that shows through the four holes in their faces. */
 export function lamps(c: Ctx): { box: Mesh[]; dots: Mesh[] } {
