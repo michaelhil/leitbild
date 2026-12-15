@@ -1,0 +1,195 @@
+# Lift the cover of the representative service water strainer, clean the screen, and put it all back. Written for understanding and
+# planning. Checked against the strainer's facts and its 3-D model (shared/job.ts, generator/jobs.ts).
+job = "Lift the cover and clean the screen"
+about = "When the pressure lost across the strainer keeps rising although the arm rinses, the screen has to be cleaned by hand. The other train's strainer carries the flow meanwhile. The cover comes off with the drive, the arm and the screen hanging from it; on the floor the dome is lifted off the screen, and the screen is brushed and hosed where it stands."
+basis = "The order is that of the maker's manual for this strainer ([2] of its sources: stopping on page 4, the cover off on page 6, the screen on page 7, cleaning on page 5, starting on page 3). Our own: the drive is locked off before it is drained (the manual switches the motor off last), the platform, the trestles, the sheet over the open body, the last look before the cover goes back, new locking nuts every time, the people and the hours. The weight of the second lift, the dome with drive and arm, is worked out from the parts and is not published. No time for the whole job is published either: the hours are ours."
+note = "Fictional strainer. Nobody who does this for a living has read this job yet. For understanding and planning, not for carrying out work."
+start = ["The other train's strainer carries the flow", "Two trestles that carry the cover by its ring, a second low trestle, a sheet, a hose, a new rubber ring and four new locking nuts on site", "A platform 0.6 m high at the front and the back of the strainer"]
+
+[gear.crane]
+label = "Crane or hoist with three slings of equal length"
+carries = "1000 kg"
+
+[things.body-sheet]
+label = "Sheet over the open body"
+over = "cover"
+
+[[step]]
+id = "rinse"
+do = "Rinse the screen one last time"
+say = "Start a rinse by hand and let it run for at least 6 minutes, so that the loose dirt leaves with the rinsing water before the strainer stands still."
+facts = ["rinse-before-stop"]
+wrong = "Skipped, the dirt dries on the screen and has to be scraped off."
+who = ["1 operator"]
+hours = [0.1, 0.25]
+
+[[step]]
+id = "lock-drive"
+do = "Switch off and lock the drive; unplug its cable"
+say = "Switch the controller from automatic to off, lock and tag its switch, and try to start the motor: it must stay still. Unplug the motor's cable at the box on the cover, or see that it is long enough to follow the cover. The drive is locked before the strainer is drained, so that the arm never turns in an empty strainer: the water is the only thing that lubricates its lower bush."
+show = ["cover/drive"]
+then = ["Drive locked off", "Cable unplugged or long enough"]
+wrong = "Left on automatic, the arm starts while somebody is at the cover. A cable that is forgotten tears out when the cover is lifted."
+who = ["1 electrician", "1 fitter"]
+hours = [0.5, 1]
+
+[[step]]
+id = "drain"
+do = "Shut off, drain and vent"
+say = "Close and lock the inlet, the outlet and the rinsing valve. From the platform open the vent on the dome. Open the drain at the bottom, and the drain of the clean side beside the outlet: the slanting wall holds back the water above it, and only that drain lets it out. Open both taps of the gauge, one on each side."
+show = ["cover/vent-valve"]
+wrong = "The clean side forgotten: its water stands above the joint and comes out when the cover is loosened. A valve that does not close fills the strainer again, and the water comes out at chest height."
+who = ["1 operator"]
+hours = [0.25, 0.75]
+
+
+[[step]]
+id = "bolts-out"
+do = "Loosen the nuts and swing the bolts out"
+say = "The nuts are at 1.83 m: from the platform at chest height, from the floor above the shoulders. Loosen every nut a little first, crosswise round the cover: if water comes, stop and tighten again. Then run them all back, and swing each bolt out of its slot to hang down from its pin."
+off = ["swing-bolts"]
+hold = { ask = "Is the vent open and silent, does the gauge read zero, and does nothing come from either tap, on the inlet side and on the outlet side?", by = "the operator, to the fitters", then = ["Shut off and drained"] }
+critical = "The first nut that is loosened is the first place where water under pressure can come out, at the height of somebody's chest."
+facts = ["nut-height", "nut-torque"]
+wrong = "A bolt left in its slot catches the cover as it rises, and the cover tilts on its slings."
+who = ["2 fitters"]
+hours = [0.5, 1]
+
+[[step]]
+id = "cover-off"
+do = "Lift the cover off and set it down on trestles"
+say = "Hang three slings of equal length on the lugs of the dome. Lift the cover straight up, by 76 mm and a little more, until the end of the shaft and the ring are clear of the body; only then move it aside, over the pipe. It weighs about 671 kg with the drive, the arm and the screen. Lower it onto two trestles that carry it by the ring under the screen, high enough that the end of the shaft stays clear of the floor."
+off = ["cover"]
+lift = "crane"
+hold = { ask = "Do all 24 bolts hang clear of their slots, is the hook straight above the cover, and is nobody under it and no hand between the edges?", by = "the rigger", then = ["All swing bolts hang clear"] }
+critical = "The cover hangs above the open body and above people's hands."
+facts = ["removal-height", "hook-height"]
+wrong = "Slings of unequal length tilt the cover: the arm's end and the screen knock against the body. Moved aside too soon, the shaft bends on the edge of the body. Set down on the end of the shaft, the arm bends."
+who = ["2 fitters", "1 rigger"]
+hours = [0.75, 1.5]
+
+[[step]]
+id = "body-look"
+do = "Rinse out the body, take out the old ring, and cover the body"
+say = "Look into the body with a lamp and rinse it out from above, down to the drain; nobody climbs in, inside it is a closed space with rules of its own. Lift the old rubber ring out of its groove, it is not used again, and clean the joint face and the groove. Then lay the sheet over the open body."
+off = ["cover-ring"]
+on = ["body-sheet"]
+wrong = "Shells and stones left below the slanting wall come straight back to the screen. Left uncovered, the body catches whatever falls in."
+who = ["1 fitter"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "dome-off"
+do = "Lift the dome, with drive and arm, off the screen"
+say = "Take out the four bolts of the ring from below. Lift the dome straight up by 0.9 m, until the end of the shaft is above the screen, then aside and down onto the low trestle. With the drive and the arm it weighs about 576 kg: worked out from the parts, not published. The screen stays on its ring."
+off = ["cover/ring-bolts", "cover/dome"]
+lift = "crane"
+hold = { ask = "Does the cover stand firm on its trestles, and is the hook straight above the shaft?", by = "the rigger", then = ["Cover stands on trestles under the ring"] }
+critical = "The arm's edge passes close along the wires: lifted crooked or moved aside too soon, it bends the screen or the shaft. Nobody cleans under the hanging dome."
+wrong = "Somebody reaches for the screen before the dome is down and the hook slack."
+who = ["2 fitters", "1 rigger"]
+hours = [0.5, 1]
+
+[[step]]
+id = "clean"
+do = "Brush and hose the screen, inside and out"
+say = "Brush along the wires with a soft brush, and hose the screen from the inside out, against the way the water passes it. Steam what stays. The screen stands on its ring from 0.6 to 1.3 m: the far inside wall is a long reach over the edge."
+show = ["cover/screen"]
+facts = ["screen-opening"]
+wrong = "A wire brush or a scraper bends the slots wider, and then the dirt passes."
+who = ["2 fitters"]
+hours = [0.5, 2]
+
+[[step]]
+id = "inspect"
+do = "Look at screen, ring, bush and arm"
+say = "Look at every wire, the ring the screen stands on, the lower bush and the arm's edge. Take the screen off its ring only to replace it."
+show = ["cover/screen", "cover/arm-bush", "cover/backwash-arm"]
+hold = { ask = "Are the wires whole and the slots clear all round, and are the bush and the arm's edge unworn?", by = "the engineer", then = ["Screen clean and undamaged"] }
+who = ["1 engineer", "1 fitter"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "dome-on"
+do = "Set the dome back over the screen and turn the arm by hand"
+say = "Lower the dome straight down over the screen, the arm inside it, and fit the four bolts of the ring with new locking nuts. Pull the split pin and the pin between drive and shaft, and turn the arm once round with a wrench on the flats of the shaft: it must not touch the screen anywhere."
+on = ["cover/dome", "cover/ring-bolts"]
+lift = "crane"
+then = ["Arm goes round without touching the screen"]
+wrong = "Lowered crooked, the arm's edge catches the top of the screen."
+who = ["2 fitters", "1 rigger"]
+hours = [0.5, 1]
+
+[[step]]
+id = "ring-in"
+do = "Put a new rubber ring into the groove"
+say = "Fold back the edge of the sheet and press a new rubber ring into the clean groove, without twisting it."
+on = ["cover-ring"]
+then = ["New rubber ring in its groove"]
+wrong = "A nicked or twisted ring leaks at the first filling."
+who = ["1 fitter"]
+hours = [0.1, 0.25]
+
+[[step]]
+id = "cover-on"
+do = "Take the sheet away and set the cover back"
+say = "Take the sheet away, look once more into the body, and lower the cover straight down onto the new ring, the end of the shaft into its cup."
+off = ["body-sheet"]
+on = ["cover"]
+lift = "crane"
+hold = { ask = "Is the body still empty under the sheet, are the joint face and the new ring clean, and is every tool and cloth accounted for?", by = "a second person and the rigger", then = ["Nothing left in the body"] }
+critical = "The body is open until the cover sits, and the cover hangs above people's hands."
+ends = ["Cover stands on trestles under the ring"]
+wrong = "A cloth left in the body blocks the cup or the rinsing pipe."
+who = ["2 fitters", "1 rigger"]
+hours = [0.5, 1]
+
+[[step]]
+id = "bolts-in"
+do = "Swing the bolts in and tighten them"
+say = "Swing each bolt up into its slot and run its nut down by hand. Tighten them crosswise, in three rounds, to the torque the maker gives."
+on = ["swing-bolts"]
+ends = ["All swing bolts hang clear"]
+facts = ["nut-torque"]
+wrong = "Tightened one after the other round the cover, the joint closes crooked and leaks."
+who = ["2 fitters"]
+hours = [0.5, 1]
+
+[[step]]
+id = "turn-arm"
+do = "Turn the arm once by hand, and join drive and shaft again"
+say = "With the drive still locked off, turn the arm once round with the wrench on the flats of the shaft. Take the wrench off. Put the pin between drive and shaft back, and its split pin."
+show = ["cover/backwash-arm", "cover/drive"]
+then = ["Arm turned once by hand"]
+wrong = "A wrench left on the shaft flies round when the motor starts."
+who = ["1 fitter"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "fill"
+do = "Fill it slowly and let the air out"
+say = "Close both drains and both taps. With the vent open, let water in slowly by the inlet valve until water comes out of the vent; close the vent, then open inlet and outlet."
+show = ["cover/vent-valve"]
+then = ["Filled and vented"]
+ends = ["Shut off and drained"]
+wrong = "Filled fast, the air in the cover pushes the screen in."
+who = ["1 operator"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "plug-in"
+do = "Plug the drive in and take off the locks"
+say = "See that the pin between drive and shaft is in, the wrench is off and everybody is clear of the cover. Plug the cable in, take off lock and tag, and set the controller to rinse by hand."
+ends = ["Cable unplugged or long enough", "Drive locked off"]
+wrong = "The pin forgotten: the motor runs and the arm stands still, and nobody sees it from outside."
+who = ["1 electrician", "1 fitter"]
+hours = [0.1, 0.25]
+
+[[step]]
+id = "rinse-back"
+do = "Rinse until the water is clear, then hand it back"
+say = "Rinse without a break until the rinsing water runs clear, then set the controller to automatic. Read the pressure lost across the strainer and write it down: it is the clean value the next ones are compared with."
+facts = ["curve-pressure-drop", "pressure-drop-alarm"]
+wrong = "A high reading right after cleaning means the screen is damaged or blocked where nobody looked."
+who = ["1 operator"]
+hours = [0.25, 0.5]
