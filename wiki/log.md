@@ -3282,3 +3282,15 @@ Also on their word: gravel is heard when it is dug or poured; the button says *C
 **21:59** — The wheel loader's large screen in the cab is alive: the load in the bucket and what is on the lorry, and while it backs, its rear camera, mirrored as such screens are. The mirrors outside have a glass of their own that shows sky and ground. Seen when the driver looks to the right-hand post; the second picture is drawn only then. Still 87 draws: the small screen became part of the same node.
 
 **22:36** — The wheel loader helps a guest on to the lorry, on the owner's word ("Yes, help steer"): with a load up and the lorry ahead, the driver of the simple way steers to its middle and stops there; who steers has the machine. [Why and how well](77-wheel-loader/driving-and-lessons.md#the-simple-way). The real levers, the controller and lessons 1 to 6 are as they were.
+
+## 2026-12-15 · Finishing round on looks: four of the ten components, and every cut
+
+- **Cuts, every component:** parts that touch in a cut now differ in shade, each in its own colour (`viewer/src/component-cut.ts`). Before, steel on steel ran into one beige face. The shade
+  depends on the model as built and on the plane alone, so one address always gives one picture.
+- **Cooling water heat exchanger:** the ends of its four pipes with their flanges, studs and nuts, the two waters in two paints. The front was a blank plate with holes.
+- **Trip-and-throttle valve:** a cast pedestal with windows for a plain box, coupling halves on both ends of the shaft, open grating on platform and steps, the lagging one solid round the bend.
+- **Main steam safety valve:** the steam line it stands on is lagged, with bands; it was a bare stump.
+- A fresh designer, shown only pictures: trip valve and safety valve level with the coolant pump, the heat exchanger still cheaper (large bare plates, a blank nameplate). From that list: one
+  shade for a spring drawn in pieces, the platform's corner closed, truer rims on the valve body, and the switchgear's holes beside the rubber edge of its front (half over it they looked like sunk bolts).
+- Left: the diesel injector's own page cuts it slantwise, for its lean is drawn into its shapes.
+- All of it is our own drawing, and the parameters say so. Nothing changed in the facts, the jobs or how a part comes out.

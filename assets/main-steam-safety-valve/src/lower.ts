@@ -30,9 +30,13 @@ export const components: GroupModule["components"] = {
     const [fd, ft] = c.arr("body.inlet_flange") as Vec2, [bc, hole, sd] = c.arr("body.inlet_bolting") as Vec3, n = c.p("body.inlet_bolts"), [flats, nh, out] = c.arr("line.nut") as Vec3, { e, s, fine, rim } = look(c), ri = od / 2 - wall, [si, sw, sh] = c.arr("line.sleeve") as Vec3;
     const top = -gt, under = top - thick, flange = turned(k, [[ri, floor], [od / 2, floor], [od / 2, under - neck], [hub / 2, under - e * 4], [hub / 2 + e * 8, under], [fd / 2 - rim, under], [fd / 2, under + rim], [fd / 2, top - rim], [fd / 2 - rim, top], [ri, top]], n * 8, { holes: { count: n, pitch: bc / 2, radius: hole / 2, sides: SMALL } });
     const sleeve = lathe(k, [[si / 2, floor], [si / 2 + sw + e, floor], [si / 2 + sw + e, floor + e], [si / 2 + sw, floor + e], [si / 2 + sw, floor + sh, s], [si / 2, floor + sh, s]], BIG);
+    // the line is insulated up to below its weld, so that the studs can be drawn: a sheet round it, held by bands
+    const [lag, stop, band, sheet] = c.arr("line.lagging") as [number, number, number, number], zl = under - neck - stop, bands = c.p("line.bands"), b = lag / 2 + sheet;
+    const around = Array.from({ length: bands }, (_, i) => floor + ((zl - floor - band) * (i + 1)) / bands).flatMap((z): [number, number, number?][] => [[lag / 2, z], [b, z, sheet / 2], [b, z + band, sheet / 2], ...(z + band < zl - e ? [[lag / 2, z + band] as [number, number]] : [])]);
+    const lagging = lathe(k, [[od / 2 + e, floor], [lag / 2, floor], ...around, [od / 2 + e, zl]], BIG);
     const gasket = lathe(k, [[od / 2, top, s], [gd / 2, top, s], [gd / 2, 0, s], [od / 2, 0, s]], BIG), heads = circle(n, bc / 2, 0, Math.PI / n);
     const studs = at(k, stud(k, sd / 2, under - nh - out, ft + nh + out, rim), heads), nuts = at(k, nut(k, flats, nh, sd, fine), heads.map(([x, y]) => [x, y, under - nh] as Vec3));
-    return [k.part("pipe_steel", k.rotate(flange, [0, 0, 1], Math.PI / n)), k.part("gasket", gasket), k.part("fastener", studs, nuts), k.part("platform_steel", sleeve)];
+    return [k.part("pipe_steel", k.rotate(flange, [0, 0, 1], Math.PI / n)), k.part("gasket", gasket), k.part("fastener", studs, nuts), k.part("lagging", lagging), k.part("platform_steel", sleeve)];
   },
 
   C_body(c) {

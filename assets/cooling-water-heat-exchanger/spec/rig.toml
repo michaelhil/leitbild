@@ -15,7 +15,7 @@ asset = "cooling-water-heat-exchanger"
 title = "Cooling water heat exchanger"
 frame = "Metres, right-handed, Z up. The origin is on the floor under the axis of the two cooling water connections, in the plane of the fixed cover's front face; X points out of that face along the connections, Y towards the service water connections."
 groups = ["frame", "pack"]
-stage = { min = [-2.6, -1.0, 0], max = [0.4, 1.7, 4.5] }
+stage = { min = [-2.6, -1.0, 0], max = [0.7, 1.7, 4.5] }
 
 [materials]
 paint_frame   = { color = "#5f7a8a", metallic = 0.0, roughness = 0.52 }   # covers, column, carrying bar, guide bar: painted steel, a mid blue-grey
@@ -28,6 +28,8 @@ washer        = { color = "#b3b6b5", metallic = 0.80, roughness = 0.36 }  # hard
 stainless     = { color = "#cfd3d4", metallic = 0.85, roughness = 0.22 }  # the strips the plates hang on and are guided by
 aluminium     = { color = "#a3a7a7", metallic = 0.60, roughness = 0.40 }  # splash guards: satin sheet
 stud          = { color = "#4b4f53", metallic = 0.60, roughness = 0.45 }  # the studs round the connections: dark zinc
+pipe_closed   = { color = "#75877b", metallic = 0.0, roughness = 0.5 }    # the pipes of the plant's closed cooling circuit: a grey green
+pipe_open     = { color = "#4d6a86", metallic = 0.0, roughness = 0.5 }    # the pipes of the service water from outside: a dull blue
 wheel_steel   = { color = "#3f4347", metallic = 0.55, roughness = 0.50 }  # wheels of the hangers
 
 [nodes.C_cooling_water_heat_exchanger]
@@ -42,6 +44,14 @@ label = "Floor, under the axis of the cooling water connections, at the fixed co
 parent = "C_cooling_water_heat_exchanger"
 group = "frame"
 label = "Fixed cover"
+[nodes.C_cooling_water_pipes]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Ends of the cooling water pipes"
+[nodes.C_service_water_pipes]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Ends of the service water pipes"
 [nodes.C_carrying_bar]
 parent = "C_cooling_water_heat_exchanger"
 group = "frame"
