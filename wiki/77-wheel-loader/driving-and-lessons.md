@@ -37,7 +37,7 @@ PICTURE: the cab view while digging, with the closed line at the foot.
 | Float: the arms follow the ground | B | none |
 | Horn; engine off and on | H; Esc | B; none |
 | Next view; sound on and off | C; M | View; none |
-| Start, wait, go on | Enter | Menu |
+| Start, wait, go on | Enter, or simply drive: any of its keys starts it | Menu |
 
 - **Return to dig and float are refused with a load in the bucket,** and the line says why. Before that rule, one slip of a finger spilt 3.5 t.
 - **The small line at the foot** shows load, edge height, bucket angle, pedals, levers, and whatever is switched on. It moves, grows at its corner and opens for everything else: lever lock, added delay, all switches.
