@@ -6,14 +6,14 @@ import { PLACE, ROOM } from "../practice-place.ts";
 import { sight, type Point } from "../unmanned.ts";
 import { flight, G, given, open, thin, type State } from "./model.ts";
 import { ROWS } from "./rows.ts";
-import { blow, both, CAGED, cards, corner, cost, flat, flights, HIGH, LIFTER, lines, now, ours, outAndHome, QUAD, rig, said, until, VIEWED, VTOL, type Rig } from "./table.ts";
+import { blow, both, CAGED, cards, corner, cost, flat, flights, HIGH, LIFTER, lines, moves, now, ours, outAndHome, QUAD, rig, said, until, VIEWED, VTOL, type Rig } from "./table.ts";
 
 setDefaultTimeout(60_000);   // a busy machine takes ten times as long
 const IDS = Object.keys(ROWS), ROTORS = IDS.filter((id) => ROWS[id]!.rotors), PLACED = IDS.filter((id) => ROWS[id]!.hands === "place"), WINGS = IDS.filter((id) => ROWS[id]!.hands === "wing"), who = (m: Rig) => m.state.set.flying;
 /** The same numbers by chance in every run. */ const dice = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 describe("beside what is known", () => {
-  test("the page of five flights can be told, without a hole in it", () => { const page = [...flights()].join("\n"); if (process.env.PAGE) console.log(page); expect(page).not.toMatch(/undefined|NaN|Infinity|GOES OUTSIDE|does NOT/); expect(page).toContain("Lifter, the same in still air: stands"); expect(page).toContain("Vertical take-off, the same in still air: stands"); });
+  test("the page of five flights can be told, without a hole in it", () => { const page = [...flights(), ...moves()].join("\n"); if (process.env.PAGE) console.log(page); expect(page).not.toMatch(/undefined|NaN|Infinity|GOES OUTSIDE|does NOT/); expect(page).toContain("Lifter, the same in still air: stands"); expect(page).toContain("Vertical take-off, the same in still air: stands"); });
   for (const l of lines) test(`${l.id} ${l.what}`, () => { const r = l.run(); if (!r.in) throw new Error(`ours ${r.ours}; ${l.how}: ${l.wanted}`); });
 });
 
@@ -95,6 +95,34 @@ describe("on its wing and on its rotors", () => {
     m.run.set({ flying: "home" }); until(m, () => s.set.lift === "rotors", 300); low = 99; for (let i = 0; i < 100; i++) { m.run.go(.1); low = Math.min(low, s.z); } expect(low).toBeGreaterThan(22); until(m, () => who(m) === "ground", 200); expect(who(m)).toBe("ground"); expect(Math.hypot(s.x, s.y)).toBeLessThan(1.5); expect(now(m).hover).toBeGreaterThan(60); });
   test("the slowest it accepts lies above its stall, also in a turn and in gusts", () => { for (const id of WINGS) { const m = blow(rig(id, "air", {}, { fence: [1e5, 9000] }), 15); m.run.steer!({ ahead: -1, turn: 1 }); const z = m.state.z; let low = 99; for (let i = 0; i < 1800; i++) { m.run.go(.1); if (i > 300) low = Math.min(low, now(m).speed!); } expect(low).toBeGreaterThan(m.v.stall); expect(Math.abs(m.state.z - z)).toBeLessThan(10); } });
   test("the lift battery empty in the air: it falls; long before that it is told", () => { const m = rig(VTOL, "pad"); m.run.set({ flying: "rise" }); until(m, () => who(m) === "down", 400); expect(m.run.time).toBeWithin(230, 260); /* 200 s as stated, and the fifth that is kept */ expect(said(m)).toContain("The lift battery is low"); });
+});
+
+describe("home on its wing, down on its rotors", () => {
+  const home = (x: number, y: number, z: number, wind: number) => { const a = Math.atan2(-y, -x), m = blow(rig(VTOL, "air", { x, y, z, yaw: a, vx: 25 * Math.cos(a) + wind, vy: 25 * Math.sin(a) }, {}, PLACE), wind), s = m.state; m.run.set({ flying: "home" }); let least = 999, changes = 0, was = s.set.lift, at = 0; until(m, () => { least = Math.min(least, now(m).hover!); if (s.set.lift !== was) { changes++; was = s.set.lift; at = s.z; } return ["ground", "down"].includes(who(m)!); }, 1800); return { m, least, changes, at }; };
+  for (const z of [20, 300, 1000]) test(`from ${z} m it stands on its pad, over ridge and masts, and what is kept of its lift battery stays there`, () => { for (const [x, y] of [[-600, 0], [0, 600], [300, 45], [60, 130], [-40, -200], [2500, 100]] as const) for (const wind of [0, 10]) { const { m, least, changes, at } = home(x, y, z, wind), what = `from ${x}, ${y} in ${wind} m/s`; expect(who(m), what).toBe("ground"); expect(Math.hypot(m.state.x, m.state.y), what).toBeLessThan(1); expect(m.state.hits, what).toBe(0); expect(least, what).toBeGreaterThan(60); /* once over, not to and fro */ expect(changes, what).toBe(1); expect(at, what).toBeWithin(55, 80); } });
+  test("told to land from high up it comes down on its wing first, also with its tank empty", () => { for (const more of [{}, { used: 7.49 }]) { const m = rig(VTOL, "air", { z: 900, ...more }), s = m.state; if (!("used" in more)) m.run.set({ flying: "land" }); let over = 0; until(m, () => { if (!over && s.set.lift === "rotors") over = s.z; return ["ground", "down"].includes(who(m)!); }, 900); expect(who(m)).toBe("ground"); expect(over).toBeWithin(50, 70); expect(now(m).hover).toBeGreaterThan(100); } });
+  test("by hand on its rotors too high up, that is told; lower down it is not", () => { for (const [z, so] of [[500, true], [150, false]] as const) { const m = rig(VTOL, "air", { z }); m.run.set({ lift: "rotors" }); m.run.go(5); expect(said(m).includes("cannot bring it down from here")).toBe(so); } });
+});
+
+describe("on its rotors in the wind", () => {
+  const stands = (wind: number) => { const m = rig(VTOL, "pad", { yaw: Math.PI / 2 }), s = m.state; m.run.set({ flying: "rise" }); until(m, () => who(m) === "hold", 60); m.run.go(5); blow(m, wind); return { m, s, far: () => Math.hypot(s.x, s.y) }; }, off = (yaw: number) => Math.abs(Math.PI - Math.abs(yaw)) * 180 / Math.PI;
+  test("12 m/s from the side: hands off it gives way by some metres, turns its nose into the wind and comes back to its place", () => { const { m, s, far } = stands(12); let most = 0; for (let i = 0; i < 100; i++) { m.run.go(.1); most = Math.max(most, far()); } expect(off(s.yaw)).toBeLessThan(5); expect(most).toBeWithin(2, 10); m.run.go(30); expect(far()).toBeLessThan(.5); expect(off(s.yaw)).toBeLessThan(5); expect(now(m).lean).toBeLessThan(13); });
+  test("a hand that keeps its side to the wind loses its place", () => { const { m, s, far } = stands(12); for (let i = 0; i < 100; i++) { m.run.steer!({ turn: Math.max(-1, Math.min(1, 4 * (Math.PI / 2 - s.yaw))) || .02 }); m.run.go(.1); } expect(off(s.yaw)).toBeGreaterThan(70); expect(far()).toBeGreaterThan(10); });
+});
+
+describe("the one whose lever is push", () => {
+  const up = (held = false) => { const m = rig(VIEWED, "air", { z: 60 }); if (held) m.run.set({ height: "held" }); return m; };
+  test("in the middle it just carries the weight, with and without its parcel", () => { for (const start of ["air", "loaded"]) { const m = rig(VIEWED, start, { z: 60 }); m.run.go(20); expect(m.state.z).toBeWithin(59.9, 60.1); } });
+  test("leaning without more push it sinks, and held it does not", () => { const [m, h] = [up(), up(true)]; for (const q of [m, h]) { q.run.steer!({ ahead: .5 }); q.run.go(4); } expect(m.state.z).toBeLessThan(57); expect(m.state.vz).toBeLessThan(-1); expect(h.state.z).toBeWithin(59.9, 60.1); });
+  test("upwards only its pull limits it; held, its stated climb", () => { const m = up(); m.run.steer!({ up: 1 }); m.run.go(.2); expect(m.state.vz / .2).toBeWithin(.7 * (m.v.thrust / m.v.mass - G), m.v.thrust / m.v.mass - G); const h = up(true); h.run.steer!({ up: 1 }); h.run.go(8); expect(h.state.vz).toBeWithin(.9 * h.v.climb, 1.01 * h.v.climb); });
+});
+
+describe("what it can know and what it has left", () => {
+  test("without its position no speed over the ground; the one without a receiver never has one, the one on its wing has its air speed", () => { const range = (m: Rig) => Array.isArray(m.run.read().speed), m = rig(LIFTER, "air"); expect(range(m)).toBe(false); m.run.set({ position: "lost" }); m.run.go(1); expect(range(m)).toBe(true); expect(range(rig(VIEWED, "air"))).toBe(true); const w = rig(VTOL, "air"); w.run.set({ position: "lost" }); w.run.go(1); expect(range(w)).toBe(false); for (const id of IDS) for (const x of flight(ROWS[id]!).readings.filter((q) => ["speed", "distance-home", "turn-back"].includes(q.id))) expect(!!x.unseen, `${id} ${x.id}`).toBe(id === VIEWED); });
+  test("what falls when it is empty is warned at 5 % and flies until nothing is left", () => { const m = rig(VIEWED, "air"), s = m.state; s.used = .955 * m.v.store; m.run.go(5); expect(said(m)).toContain("end it now, or it falls"); expect(who(m)).not.toBe("fall"); until(m, () => who(m) === "fall" || who(m) === "down", 300); expect(now(m).battery).toBeLessThan(.1); });
+  test("its lift battery gives the power of its sheet, and nothing on its wing when it is empty", () => { const m = rig(VTOL, "pad"), s = m.state; m.run.set({ flying: "rise" }); until(m, () => who(m) === "hold", 60); m.run.go(5); const was = s.spent; m.run.go(10); expect((s.spent - was) / 10).toBeWithin(6500, 7300); const w = rig(VTOL, "air", { spent: 1.8e6 }); w.state.vx = 14; let most = 0; for (let i = 0; i < 50; i++) { w.run.go(.1); most = Math.max(most, w.state.thrust); } expect(most).toBe(0); });
+  test("no wind under a roof, and less of it near the ground", () => { const w = (m: Rig) => { m.run.go(.02); return now(m).wind!; }, inside = w(blow(rig(CAGED, "air", { x: ROOM.x, y: ROOM.y, z: 1.5 }, {}, PLACE), 10)), low = w(blow(rig(CAGED, "air", { x: 0, y: -20, z: 1 }, {}, PLACE), 10)), high = w(blow(rig(CAGED, "air", { x: 0, y: -20, z: 30 }, {}, PLACE), 10)); expect(inside).toBe(0); expect(low / high).toBeWithin(.6, .85); });
+  test("with a load it leans more slowly", () => { const after = (start: string) => { const m = rig(VIEWED, start); m.run.steer!({ ahead: 1 }); m.run.go(.1); return now(m).lean!; }; expect(after("loaded")).toBeLessThan(.7 * after("air")); });
 });
 
 describe("what it meets", () => {

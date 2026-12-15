@@ -140,7 +140,7 @@ export function aircraft(r: Flyer, v: V, s: State, where: Where, table: Pick<Sim
     const by = Math.abs(f) + Math.abs(l) > .02, hold = () => { const [x, y] = place(); return { x, y, up, turn }; };
     if (at === "home") {
       const dx = s.home[0] - s.x, dy = s.home[1] - s.y, d = Math.hypot(dx, dy), low = s.home[2] + v.back - 1; if (d > 1.5 && s.z < low) { s.level = null; return { ...hold(), up: climb, turn: 0 }; }
-      if (wing && (d > 1.2 * stops(v.cruise / Math.sqrt(thin(s.z)) + Math.abs(s.wind) * (1 + v.gust)) || needs() > has() && s.z - high() > v.change + 10)) { put("lift", "wing"); s.goal = null; } if (d < 1 && Math.hypot(s.vx, s.vy) < .5) m.turn("land", s.by); const [x, y] = toward(s.home[0], s.home[1], cruise()); return { x, y, up: holds(), turn: 0 };
+      if (wing && (d > 1.2 * stops(v.cruise / Math.sqrt(thin(s.z)) + Math.abs(s.wind) * (1 + v.gust)) || needs() > has() && s.z - high() > v.change + 10)) { put("lift", "wing"); s.goal = null; } if (d < 1 && Math.hypot(s.vx, s.vy) < .5) { m.turn("land", s.by); s.goal = [s.home[0], s.home[1], s.z]; } const [x, y] = toward(s.home[0], s.home[1], cruise()); return { x, y, up: holds(), turn: 0 };
     }
     if (at === "own-track") { const to = m.back(); if (!to) { if (!m.lost()) m.turn("hold"); s.goal ??= [s.x, s.y, s.z]; return hold(); } s.level = null; s.goal = null; const [x, y] = toward(to[0], to[1], v.cruise); return { x, y, up: climbs(to[2]), turn }; }
     if (at === "point" && s.goal) { s.level = s.goal[2]; const [x, y] = toward(s.goal[0], s.goal[1], Math.min(s.pace, topNow())); return { x, y, up: climbs(s.goal[2]), turn: 0 }; }
@@ -155,6 +155,8 @@ export function aircraft(r: Flyer, v: V, s: State, where: Where, table: Pick<Sim
     w.x = clamp(w.x, -west, east); w.y = clamp(w.y, -south, north); w.first = [s.vx > .8 * east || s.vx < -.8 * west, s.vy > .8 * north || s.vy < -.8 * south]; return w;
   }
   /** The way its rotors pull. */ const axis = (): Point => { const [cy, sy, cp, sp, cr, sr] = [Math.cos(s.yaw), Math.sin(s.yaw), Math.cos(s.pitch), Math.sin(s.pitch), Math.cos(s.roll), Math.sin(s.roll)]; return [sp * cr * cy + sr * sy, sp * cr * sy - sr * cy, cp * cr]; };
+  /** The way its wing carries: square to the air that comes, leaning with the bank. */
+  const carries = (ux: number, uy: number, U: number): Point => { const hor = Math.hypot(ux, uy), hx = hor > .1 ? ux / hor : Math.cos(s.yaw), hy = hor > .1 ? uy / hor : Math.sin(s.yaw), sin = U > 2 ? s.vz / U : 0, cos = U > 2 ? hor / U : 1, sr = Math.sin(s.roll), cr = Math.cos(s.roll); return [-hx * sin * cr + hy * sr, -hy * sin * cr - hx * sr, cos * cr]; };
   /** What the air does against it, N: to its body or wing; to its rotors, which drag in their own plane as hard as they pull; to a broad side on its rotors. And how fast the air comes along the way they pull. */
   function resist(T: number, [a, b, c]: Point, ux: number, uy: number, dense: number, U: number) {
     const q = .5 * v.air * dense, D = wing ? p.drag(q * U * U, s.lift) / Math.max(.1, U) : q * (p.area + dragged()) * U, k = T * v.rub, n = ux * a + uy * b + s.vz * c, cy = Math.cos(s.yaw), sy = Math.sin(s.yaw), l = uy * cy - ux * sy, S = wing && !onWing() ? q * v.side * Math.abs(l) * l : 0;
@@ -162,11 +164,11 @@ export function aircraft(r: Flyer, v: V, s: State, where: Where, table: Pick<Sim
   }
   /** Leans and pulls so that it comes to what is asked. Its height goes first when it cannot do all: the lean stays. */
   function byRotors(at: Does, kg: number, dense: number, ux: number, uy: number, U: number) {
-    const w = kept(wishes(at), kg, dense), cy = Math.cos(s.yaw), sy = Math.sin(s.yaw), ahead = Math.max(0, ux * cy + uy * sy), [rx, ry, rz, along] = resist(s.thrust, axis(), ux, uy, dense, U);
+    const w = kept(wishes(at), kg, dense), cy = Math.cos(s.yaw), sy = Math.sin(s.yaw), ahead = Math.max(0, ux * cy + uy * sy), [rx, ry, rz, along] = resist(s.thrust, axis(), ux, uy, dense, U), [lx, ly, lz] = carries(ux, uy, U);
     /* hands off, what has a wing turns its nose into the air that comes: from the side it would be carried off */ if (wing && (at !== "hand" || !m.moved()) && !m.hand("turn") && Math.hypot(ux, uy) > 3) w.turn = clamp(wrap(Math.atan2(uy, ux) - s.yaw) * 2, -v.turns * TURN / 60, v.turns * TURN / 60);
-    const all = kg * (G + Math.max(-2, (w.up - s.vz) / slow)) + rz, least = .3 * kg * G; s.lift = wing ? clamp(all - least, 0, p.own * G * (ahead * Math.sqrt(dense) / (v.help * v.stall)) ** 2) : 0; s.push = 0; const Fz = Math.max(least, all - s.lift); let pitch: number, roll: number;
+    const all = kg * (G + Math.max(-2, (w.up - s.vz) / slow)) + rz, least = .3 * kg * G; s.lift = wing ? clamp(all - least, 0, p.own * G * (ahead * Math.sqrt(dense) / (v.help * v.stall)) ** 2) : 0; s.push = 0; const Fz = Math.max(least, all - s.lift * lz); let pitch: number, roll: number;
     if (w.lean) [pitch, roll] = w.lean; else {
-      let Fx = kg * (w.x - s.vx) / slow + rx, Fy = kg * (w.y - s.vy) / slow + ry; const most = Fz * Math.tan(v.lean);
+      let Fx = kg * (w.x - s.vx) / slow + rx - s.lift * lx, Fy = kg * (w.y - s.vy) / slow + ry - s.lift * ly; const most = Fz * Math.tan(v.lean);
       /* what it wants ahead beyond its lean its propeller gives, as many real ones do: so it holds its place in wind */ if (wing && s.used < v.fuel) { const a = clamp(Fx * cy + Fy * sy - .8 * most, 0, Math.min(kg * v.runUp, (p.engine(dense) - v.standby / v.generator) * v.propeller / Math.max(1, U))); s.push = a; Fx -= a * cy; Fy -= a * sy; } const h = Math.hypot(Fx, Fy); if (h > most) { const [a, b] = w.first ?? [], rest = (F: number) => Math.sqrt(most ** 2 - F ** 2); if (a === b) { Fx *= most / h; Fy *= most / h; } else if (a) { Fx = clamp(Fx, -most, most); Fy = clamp(Fy, -rest(Fx), rest(Fx)); } else { Fy = clamp(Fy, -most, most); Fx = clamp(Fx, -rest(Fy), rest(Fy)); } }
       const f = Fx * cy + Fy * sy, l = Fy * cy - Fx * sy; pitch = Math.atan2(f, Fz); roll = -Math.asin(l / Math.hypot(f, l, Fz));
     }
@@ -240,9 +242,8 @@ export function aircraft(r: Flyer, v: V, s: State, where: Where, table: Pick<Sim
   // ---- a step
   function fly(at: Does) {
     const kg = mass(), dense = thin(s.z), wx = blows(), ux = s.vx - wx, uy = s.vy, U = Math.hypot(ux, uy, s.vz); if (at === "fall") s.thrust = s.push = s.lift = 0; else if (onWing()) byWing(at, kg, dense, ux, uy, U); else byRotors(at, kg, dense, ux, uy, U);
-    const cy = Math.cos(s.yaw), sy = Math.sin(s.yaw), sr = Math.sin(s.roll), cr = Math.cos(s.roll), T = s.thrust, hor = Math.hypot(ux, uy), hx = hor > .1 ? ux / hor : cy, hy = hor > .1 ? uy / hor : sy, sin = U > 2 ? s.vz / U : 0, cos = U > 2 ? hor / U : 1;
-    // the way the rotors pull, and the way the wing does: square to the air that comes, leaning with the bank. On its wing the rotors help in that direction.
-    const wings = [-hx * sin * cr + hy * sr, -hy * sin * cr - hx * sr, cos * cr] as const, pulls = onWing() ? wings : axis(), [rx, ry, rz, along] = resist(T, pulls, ux, uy, dense, U);
+    const cy = Math.cos(s.yaw), sy = Math.sin(s.yaw), T = s.thrust, sin = U > 2 ? s.vz / U : 0, cos = Math.sqrt(1 - sin * sin);
+    /* on its wing the rotors help the way that carries */ const wings = carries(ux, uy, U), pulls = onWing() ? wings : axis(), [rx, ry, rz, along] = resist(T, pulls, ux, uy, dense, U);
     const ax = (T * pulls[0] + s.lift * wings[0] + s.push * cy * cos - rx) / kg, ay = (T * pulls[1] + s.lift * wings[1] + s.push * sy * cos - ry) / kg, az = (T * pulls[2] + s.lift * wings[2] + s.push * sin - rz) / kg - G;
     const across = Math.max(0, U * U - along * along), takes = law ? law.power(T, T ? along - v.rub * across + .5 * v.air * dense * p.rest * U ** 3 / T : 0, Math.sqrt(across), dense, kg * G) : 0, rate = wing ? at === "fall" || at === "glide" ? 0 : p.burns * p.shaft(s.push, U) : takes;
     if (wing) s.spent = Math.min(v.store ?? 0, s.spent + takes * STEP); s.used = Math.min(p.full, s.used + rate * STEP); s.rate += (rate - s.rate) * (s.rate ? STEP / 5 : 1);
