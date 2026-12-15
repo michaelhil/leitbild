@@ -29,8 +29,8 @@ test('the parts, the fluids, the operator and the rest are the whole weight', ()
 test('both axles together carry the whole weight, the rear one more than the front one while the bucket is empty', () => {
   expect(value('front-axle-load') + value('rear-axle-load')).toBe(value('mass')); expect(value('rear-axle-load')).toBeGreaterThan(value('front-axle-load'))
 })
-test('the loads: half the tipping load may be carried, a bucket of gravel stays below it, and bending costs load', () => {
-  expect(value('payload')).toBe(value('tipping-load') / 2)
+test('the loads: the maker allows less than the rule of half the tipping load, a bucket of gravel stays below it, and bending costs load', () => {
+  expect(value('payload')).toBeLessThan(value('tipping-load') / 2)
   expect(Math.abs(value('bucket-volume') * value('bucket-fill') / 100 * value('gravel-density') - value('bucket-load'))).toBeLessThan(50)
   expect(value('bucket-load')).toBeLessThan(value('payload'))
   // what it carries less when bent follows the cosine: the rear half swings round, the front half does not

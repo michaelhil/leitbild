@@ -3266,3 +3266,15 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 - "the sound is super-annoying, needs to be much more subtle and low-rpm like a diesel engine": an octave lower, muffled, some 16 dB quieter to the ear, no pump. With so little sound the upper bound made earlier that evening is not needed and is gone.
 - "the mountain of gravel gets in the way": gravel sinks out of the line of sight, the wall goes, the lorry is seen through.
 - "swtich between 1st person and 3rd person view": cab and outside stand side by side in the simple line.
+
+**21:08** — The owner's second drive, on the trial copy: "smoother and the sound is better for sure, but occasioanlly the wheels stop turning even thou the digger is still moving". The wheels did stand for half of every turn, also in the released version; mended and tested ([what went wrong](77-wheel-loader/how-it-was-done.md#what-went-wrong-and-how-it-was-put-right)).
+Also on their word: gravel is heard when it is dug or poured; the button says *Continue* instead of *Go on*, and pulses while the run waits.
+
+**21:15** — The owner's third look at the trial copy: "the gravel sounds like gurgling water. also when i use the buttons at the bottom (dig , carry etc), it often goes to pause. something funcamentally wrong there. fix and might it right for a novice user".
+
+- The page waits when its window is left. It listened in a way that also heard every button lose the keyboard to the next one: so each second click paused the run and let go of the keys. The check had clicked by script, which moves no keyboard; it now clicks with a real mouse, all buttons twice, with an arrow held ([what went wrong](77-wheel-loader/how-it-was-done.md#what-went-wrong-and-how-it-was-put-right)).
+- For a novice: any button or drawn lever starts a run that waits; a second press on Carry no longer stops it half way; Dig says when the bucket is down already; "Paused" says how to go on.
+- A stone was a short tone that fades, which is what a bubble is. It is now a crack of noise: the strongest frequency stands 13 dB above the middle one instead of 45.
+- Released: e85603c, on the owner's word, after a full check without a failure. Tried on the public site with a real mouse and real keys: sixteen clicks and presses on the buttons, none of which paused the run by mistake; the guest's round (7.2 t on the lorry in 30 s); the wheels turn in every picture; no page error. Not tried by anybody yet: a real controller, a phone, the round by a person who has not seen it.
+
+**21:53** — The second reader's corrections are in: 134 of 153 facts of the wheel loader held against their sources, 12 put right, worst the load in the bucket (9.0 t by the maker's chart, not 10.4 by the rule of the trade). Changed in Leitbild first (fa7920019, not released yet), copied here. [What was wrong](77-wheel-loader/measurements-and-accuracy.md)

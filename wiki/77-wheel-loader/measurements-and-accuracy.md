@@ -27,17 +27,24 @@ Every number of the model stands in `assets/wheel-loader/params/*.toml` with its
 | photo | 84 | worked out from the maker's photographs |
 | assumed | 401 | ours: a form no source shows, a thickness, a radius, how finely something round is drawn, which way a part comes off |
 
-The facts about the machine (weights, speeds, pressures, what to check before driving) stand apart, in the shared library, with 24 numbered sources. The component page shows
+The facts about the machine (weights, speeds, pressures, what to check before driving) stand apart, in the shared library, with 25 numbered sources. The component page shows
 them at each value. The numbers in brackets here are those of that list:
 
 - [1] the maker's data sheet of this machine, 2026 edition, 16 pages. Sizes and the scale drawing: page 8. Engine and speeds: page 6. Oil and cylinders: page 7. Weights and buckets: page 10.
 - [2] the data sheet of the generation before it, 2018: the cross-check.
-- [4], [5] two dealers' sheets of the tyre. [6], [7] weight tables of two other makers' loaders, from which the weights of parts are scaled.
+- [4], [5] two dealers' sheets of the tyre. [6], [7] weight tables of two loaders of another maker, from which the weights of parts are scaled.
 - [9] the [army manual of a loader of 24 t](https://constructionloader.tpub.com/TM-5-3805-291-10/TM-5-3805-291-1000071.html), in the public domain; [20] the manual of a smaller, older loader of the same maker. The manual of this machine is not public.
 - [18] [ISO 15817:2012](https://cdn.standards.iteh.ai/samples/46237/c73245c6e77147ffa61744404e14e70b/ISO-15817-2012.pdf), remote control, free pages;
   [22] [a thesis on loading without a driver](https://www.diva-portal.org/smash/get/diva2:1261019/FULLTEXT01.pdf); [23] [a study of 18 operators](https://www.diva-portal.org/smash/get/diva2:658140/FULLTEXT01.pdf).
 
-A second reader has begun to read the sources again, with two results: the weight of a counterweight was nowhere in [6] and has been taken out, and [8], which did not open, was replaced. [17] is read in part; the rest is still owed.
+A second reader held 134 of the 153 facts that name a source against it; the other 19 rest on sources the first reading had settled. All sizes, forces, speeds and oil amounts agree. What was wrong and is put right:
+
+- **Load in the bucket, at most: 9.0 t, not 10.4.** We had taken half the tipping load, the rule of the trade. The maker's own chart of buckets ([1] p. 11) ends lower for this one. Ordinary gravel stays inside it (8.7 t), a full bucket of wet gravel does not.
+- A speed limit for the steering lever came from the manual of an older, smaller loader. For this machine the maker names none; the number is gone.
+- The fuel of an hour is an average over months that the maker guarantees, not the most it can burn.
+- Lengths "with teeth" were those of a bigger bucket; the order before leaving the machine put the brake before the bucket; a battery switch was asked for that the manual wants only for a machine that stands for a month.
+
+Not read by anybody: the manual of the generation before, open on a website for manuals, 318 pages as pictures, in Spanish. Idle and highest engine speed and the tyre pressure, which are empty in our list, may stand in it.
 
 ## Ours beside the published numbers
 
