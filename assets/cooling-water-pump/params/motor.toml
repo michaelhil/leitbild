@@ -1,0 +1,33 @@
+# The motor: every size. Millimetres unless the unit says otherwise; x along the shaft from the middle of the pump towards the motor,
+# heights from the shaft. Sources as in the shared component (cooling-water-pump-motor): [5] the motor maker's catalogue, p. 20 and 34.
+# "The drawing": its dimension drawing [5] p. 34, read by eye. "Own" means engineering judgement with no source behind it.
+
+[motor]
+shaft_height = { value = 400, unit = "mm", class = "document", tier = "critical", evidence = "shaft-height of the motor, [5] p. 34: shaft above the underside of its feet." }
+shaft_end = { value = [110, 210], unit = "mm", class = "document", tier = "critical", evidence = "shaft-end-diameter of the motor and its length, [5] p. 34." }
+start = { value = 735.5, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Computed: the end of the motor's shaft, flush with its coupling half, 5.5 beyond the pump's shaft end (the coupling's gap, [6])." }
+length = { value = 2003, unit = "mm", class = "document", tier = "critical", evidence = "length of the motor with its shaft end, [5] p. 34." }
+feet = { value = [710, 900, 224], unit = "mm", class = "document", tier = "critical", evidence = "[5] p. 34: holes of the feet 710 across and 900 along, the first 224 from the shoulder of the shaft." }
+foot = { value = [860, 198, 1235, 40, 26], unit = "mm", range = 5, class = "document", tier = "layout", evidence = "[5] p. 34: 860 over the feet, each 198 wide and 1,235 long; own: 40 thick, holes of 26." }
+body = { value = [800, 650, 15, 680], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The drawing: 800 over the ribs; the stator's iron 650 outside (the facts); own: the frame's wall 15, its outside 680 across between the ribs." }
+fins = { value = 36, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: places for a rib round the frame, one every 10 degrees; those over the feet are left out." }
+fin = { value = 10, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a rib's thickness." }
+fin_free = { value = 35, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: no ribs within this angle of the bottom, where the feet are." }
+ends = { value = [100, 100, 350], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The drawing: the end shields 100 long each; the fan cowl the last 350 of the length ([5] p. 34)." }
+shield = { value = [720, 25, 240, 110, 60], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: an end shield 720 across at its rim, its wall 25, the bearing's hub 240 across and 110 long, the rim 60 long." }
+core = { value = [400, 1.5, 650, 120], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "The rotor 400 across and 650 long (the facts give 400 and about 700); the gap to the stator 1.5; the windings stand out 120 at each end." }
+motor_shaft = { value = [130, 120], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the shaft 130 across in the rotor's iron and 120 in the bearings." }
+bearing = { value = [120, 215, 40], unit = "mm", range = 5, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: the usual bearing for this shaft, 120 x 215 x 40." }
+ring = { value = [60, 40], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the rotor's end rings 60 deep and 40 long." }
+fan = { value = [700, 90, 12], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a fan 700 across, its blades 90 wide and 12 thick, on the shaft inside the cowl." }
+fan_blades = { value = 10, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: ten blades." }
+spider = { value = [240, 30], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the rotor's iron is a ring 240 inside, on arms 30 thick welded to the shaft (usual at this size; it brings the rotor near the 650 kg the facts give)." }
+spider_arms = { value = 6, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: six arms." }
+cowl = { value = [780, 5, 12, 24], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The drawing: the cowl 780 across ([5] p. 34); own: sheet 5, holes of the grille 12 across, 24 apart." }
+terminal_box = { value = [398, 264, 520, 28, 12], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[5] p. 20: 398 along, 264 deep; 520 high from its pad on the ribs, computed from the 1,275 to its top and the 546 to its outside (the 624 the catalogue gives would reach into the frame); its angle as computed below; the lid stands 28 proud; walls 12, steel plate welded." }
+terminal_lean = { value = 27.8, unit = "deg", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Computed from the 1,275 to the top and the 546 to the outside with the box 264 deep; the drawing shows about 25 degrees towards the discharge side." }
+terminal_reach = { value = 920, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Computed: the box's outer end from the shaft along its own axis, so that its top is 875 above the shaft (1,275 - 400, [5] p. 34) and its outside 546 from the middle (width of the motor in the facts)." }
+glands = { value = [50, 32], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the cable glands under the box, 50 across, standing 32 out." }
+gland_count = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: three glands, one for each cable." }
+eyes = { value = [1300, 2000, 40, 16], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The drawing: two lifting eyes on top at about 1,300 and 2,000 from the pump's middle; own: the ring 40 inside, of 16 bar." }
+facets = { value = [96, 48, 24], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: flat faces round the large round parts, round the smaller ones, and round bolts and bars." }

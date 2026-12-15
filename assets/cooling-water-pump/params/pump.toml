@@ -1,0 +1,132 @@
+# The pump, its frame, coupling and guard: every size. Millimetres unless the unit says otherwise; x along the shaft from the middle of the
+# impeller towards the motor, heights from the shaft axis unless said. Sources as in the shared component (cooling-water-pump):
+# [1] the type series booklet of the same kind and size of pump, [3] another maker's manual, [6] the coupling's data sheet.
+# "Scaled": measured on the cut-away drawing [1] p. 13 (drawn for the whole family) and fitted to the published outside sizes; good to about
+# 10 %. "Own" means engineering judgement with no source behind it. Lists name their numbers in the evidence, in order.
+
+[layout]
+shaft_height = { value = 830, unit = "mm", fact = "shaft-height", class = "document", tier = "critical", evidence = "[1] p. 30: shaft and joint of the casing above the underside of the frame." }
+pipe_height = { value = 480, unit = "mm", fact = "pipe-height", class = "document", tier = "critical", evidence = "[1] p. 30: middle of both pipes above the underside of the frame." }
+grout = { value = 50, unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: grout under the frame; the floor is this much below its underside." }
+faces = { value = [650, 550], unit = "mm", class = "document", tier = "critical", evidence = "[1] p. 18: shaft line to the suction flange and to the discharge flange." }
+ends = { value = [515, 730], unit = "mm", class = "document", tier = "critical", evidence = "[1] p. 18: middle of the pump to the cap of the free bearing, and to the end of the shaft." }
+
+[fits]
+edge = { value = 3, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edges of machined parts." }
+slide = { value = 0.5, unit = "mm", range = 0.4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: gap drawn between parts that fit closely." }
+facets = { value = [96, 48, 24], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: flat faces round the large turned parts, round the hand-sized ones, and round bolts and pins." }
+hole = { value = 2, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: clearance of a bolt in its hole." }
+
+[frame]
+box = { value = [-310, 2140, 620, 200], unit = "mm", class = "document", tier = "critical", evidence = "[1] p. 30, frame 16: from 310 beyond the pump's middle at the free end to 2,140 at the motor, 620 wide, 200 high." }
+channel = { value = [75, 8.5, 11.5], unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Own: the sides are channels of 200, flange 75, web 8.5, flange 11.5, the usual section for this height." }
+cross = { value = [-120, 300, 560, 920, 1169, 1619, 2069], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middles of the cross members inside the box: under the pump, beside the guard's feet, under the motor's beams." }
+cross_section = { value = [160, 65, 7.5, 10.5], unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: cross members are channels of 160 (flange 65, web 7.5, flange 10.5), level with the top." }
+end_plate = { value = 15, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: plates that close the box at both ends." }
+floor_bolts = { value = [700, 100, 750, 20, 320], unit = "mm", class = "document", tier = "layout", evidence = "[1] p. 30: eight bolts in rows 700 apart, 100 from the ends and 750 apart, M20 x 320." }
+lugs = { value = [760, 110, 25, 70], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Width over the lugs of the floor bolts, [1] p. 30; own: their length along the frame, thickness and height of the gusset." }
+shelves = { value = [620, 100, 20], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own design: the shelf under each foot of the pump, 620 along the frame, 100 out from the box, 20 thick, its top level with the box. The feet stand at 300 to 400 from the shaft and would hang beside the 620 wide box." }
+shelf_ribs = { value = [100, 300, 12], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the four ribs under each shelf stand 100 and 300 each way from the middle, 12 thick." }
+beams = { value = [120, 60, 5, 900], unit = "mm", range = 10, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Own design: two hollow sections 120 wide, 60 high, wall 5, 900 long across the box under the motor's feet; the motor's holes are 710 apart, the box only 620 wide." }
+stools = { value = [100, 8, 200, 140, 20], unit = "mm", range = 5, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Own design: four stools of hollow section 100 x 100 x 8 with end plates 200 across and 140 along the frame, 20 thick. Their height follows: shaft 830, less frame 200, beam 60 and the motor's 400." }
+
+[casing]
+flange = { value = [900, 640, 70, 610], unit = "mm", range = 40, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Scaled from [1] p. 7, 13 and 18: the joint flange 900 across and 640 along the shaft, 70 thick on each half; its corners cut where x and y add up to 610." }
+volute = { value = [300, 385, 75, 22], unit = "mm", range = 15, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: radius of the circle the channel starts from, the channel's top inside at the crown, its width inside there, and its wall." }
+volute_end = { value = [455, 115, 60], unit = "mm", range = 20, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: at its end, below the shaft, the channel reaches 455 from the shaft and is 115 wide inside; at its start (the tongue) 60 wide." }
+tongue = { value = 250, unit = "deg", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: the tongue, where the channel begins, a little to the discharge side of the bottom (0 = towards the suction, 90 = up); the water goes round the other way and leaves at the bottom towards the discharge." }
+splitter_start = { value = 180, unit = "deg", range = 20, class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Scaled from [1] p. 13: the wall that divides the channel in two over its last half starts half a turn after the tongue." }
+splitter_wall = { value = 12, unit = "mm", range = 4, class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Scaled: that wall is 12 thick." }
+chambers = { value = [70, 270, 190, 290, 200, 120, 18], unit = "mm", range = 15, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: the two inlet chambers inside, from 70 to 270 each side of the middle, 190 above and 290 below the shaft, 200 each side of it, corners rounded 120; wall 18." }
+side_wall = { value = [6, 16], unit = "mm", range = 3, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: gap between the impeller's walls and the casing beside them, and that wall's thickness." }
+suction_box = { value = [255, 440, 480, 170, 90], unit = "mm", range = 20, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: the room the suction nozzle opens into below the shaft, inside: 255 each side of the middle, out to 440 from the shaft line, from 480 to 170 below the shaft, corners 90." }
+nozzle_wall = { value = 20, unit = "mm", range = 4, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: wall of both nozzles and of the suction room." }
+suction = { value = [300, 51, 485, 430, 31], unit = "mm", class = "document", tier = "critical", evidence = "[1] p. 18 and 31: DN 300, flange 51 thick, 485 across (PN 25 standard), holes of 31 on a circle of 430." }
+suction_holes = { value = 16, unit = "count", class = "document", tier = "layout", evidence = "[1] p. 31: 16 holes in the suction flange (PN 25 standard)." }
+discharge = { value = [250, 48, 425, 370, 31], unit = "mm", class = "document", tier = "critical", evidence = "[1] p. 18 and 31: DN 250, flange 48 thick, 425 across (PN 25 standard), holes of 31 on a circle of 370." }
+discharge_holes = { value = 12, unit = "count", class = "document", tier = "layout", evidence = "[1] p. 31: 12 holes in the discharge flange (PN 25 standard)." }
+necks = { value = [70, 3, 12], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the straight piece of each nozzle behind its flange, the raised face, and the fillet where it meets the flange." }
+feet = { value = [600, 100, 26, 350, 520, 22], unit = "mm", class = "document", tier = "critical", evidence = "[1] p. 18: two feet each 600 along the shaft and 100 wide, 26 thick, their middles 350 each side of the shaft, holes of 22 at 520 apart." }
+pedestal = { value = [22, 18, 200], unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the web that carries a foot, its ribs, and how far each side of the middle the outer ribs stand, clear of the bolts." }
+brackets = { value = [500, 150, 220, 200, 18], unit = "mm", range = 15, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] p. 12 and 13: the bearing brackets of the lower half reach 500 from the middle; their top, on which a housing stands, 150 below the shaft, their underside 220; 200 wide, walls 18." }
+seal_seat = { value = [135, 250, 295], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: radius of the bore that takes a seal housing, and where the boss round it begins and ends along the shaft." }
+lugs = { value = [270, 12.5, 64, 58, 26], unit = "mm", range = 8, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Two lugs on the shoulders: 270 apart (scaled from [1] p. 18), holes of 12.5 ([1] p. 18, a fact of the upper casing); own: width, height and thickness." }
+fillet = { value = [14, 6], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: fillets where cast walls meet, outside and inside." }
+vent = { value = [0, 18], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Vent G 1/2 on the crown, [1] p. 18; own: where along the shaft, and how high its boss stands." }
+drain = { value = [0, 20, -470], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Drain G 1/2 at the lowest point of the channel, [1] p. 18; own: where it is." }
+plugs = { value = [22, 16, 12], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: plugs of G 1/2 and G 3/4, across flats and height, and the boss they sit on." }
+bolts = { value = [[135, 315], [155, 252], [205, 355], [295, 240]], unit = "mm", range = 15, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Scaled from the plan view [1] p. 7: four holes at each corner of the joint flange, between the channel and the cut, along the shaft and across it. At two opposite corners the third is a pin; which is our own choice." }
+bolt = { value = [24, 180, 36, 19, 4, 44], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "layout", evidence = "Own guess: M24 x 180, nut 36 across flats and 19 high, washer 4 thick and 44 across. Number and size are not published; [3] p. 26 gives the torque for 24 mm nuts." }
+pins = { value = [[205, 355], [-205, -355]], unit = "mm", range = 15, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: two of the holes at opposite corners take taper pins, not bolts (the facts: 16 holes, 14 bolts)." }
+pin = { value = [20, 110, 12], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: taper pins of 20, 110 long, standing 12 out of the upper flange." }
+pry_slots = { value = [40, 12, 15], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Slots for a pry bar at two opposite corners as in [3] p. 22; own: their width, height and depth." }
+
+[rotor]
+shaft = { value = [80, 75, 45], unit = "mm", class = "document", tier = "critical", evidence = "[1] p. 10 and 18: 80 at the bearings and in the middle, 75 at the coupling; at the free end stepped down to 45 inside the bearing (scaled from p. 13)." }
+shaft_ends = { value = [480, 160], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Free end of the shaft 480 from the middle (scaled), length of the coupling end 160 ([1] p. 18)." }
+impeller = { value = 570, unit = "mm", fact = "impeller-diameter", range = 15, class = "assumed", basis = "convention", tier = "critical", evidence = "The shared component's diameter, cut down from the published 622 for this duty." }
+rim = { value = [45, 7, 5], unit = "mm", range = 3, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: width over both walls at the rim; the walls are 7 thick further in and 5 at the rim (the facts: 5 to 7, thinner at the rim)." }
+collars = { value = [239.6, 222, 124, 90], unit = "mm", range = 2, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: inlet collars 239.6 outside and 222 inside, reaching 124 each side of the middle; the wall turns into the collar at 90." }
+hub = { value = [120, 190, 250, 14], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: hub 120 outside and 190 long; the web between the two inlets is 14 thick 250 across and thins to the rim." }
+shroud = { value = [[120, 88], [165, 70], [235, 38], [285, 22.5]], unit = "mm", range = 8, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: the outer face of each wall of the impeller, from the collar to the rim: radius and distance from the middle; a smooth curve through these." }
+blades = { value = 7, unit = "count", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: seven blades, as assumed in the facts." }
+blade_thickness = { value = 8, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: blade thickness." }
+blade_angle = { value = 23, unit = "deg", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: blade angle to the circle, the same from inlet to outlet (22 to 24 is usual)." }
+wear_rings = { value = [240, 265, 92, 127], unit = "mm", range = 5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: bore 240, outside 265, from 92 to 127 each side of the middle, round the impeller's collars." }
+sleeves = { value = [90, 80, 95, 425], unit = "mm", range = 5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "90 outside ([1] p. 10, the diameter under the seals), 80 inside; from the hub, 95 from the middle, to the bearing, 425 (scaled)." }
+seal_housing = { value = [270, 122, 195, 295, 150, 230, 255, 8], unit = "mm", range = 8, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Bore 122 ([1] p. 10); scaled: 270 outside where it sits in the casing, body from 195 to 295 from the middle, its nose reaching in to 150, 230 outside inside the chamber, the seat in the casing from 255, wall of the nose 8." }
+housing_ribs = { value = [14, 95], unit = "mm", range = 5, class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Scaled: upright ribs on the housing's inner face reaching into the water, 14 thick, out to 95 from the shaft." }
+housing_rib_count = { value = 2, unit = "count", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Scaled from [1] p. 13: two ribs, one up and one down." }
+seal = { value = [90, 118, 75, 217], unit = "mm", range = 4, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "90 inside ([1] p. 10); worked out from the space: 118 outside, 75 long, from 217 to 292 from the middle." }
+seal_parts = { value = [6, 4], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far each ring of the seal stands from the next (the faces, the seat) and the spring's wire." }
+seal_turns = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: turns of the seal's one large spring." }
+seal_cover = { value = [240, 92, 295, 328, 16], unit = "mm", range = 6, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] p. 15: 240 outside, bore 92, from 295 to 328 from the middle; bolts M16 into the seal housing." }
+seal_cover_bolts = { value = 4, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: four bolts hold each seal cover." }
+bearing = { value = [80, 170, 39, 28, 425], unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Own: the usual ball bearing for this shaft, 80 x 170 x 39 with balls of 28, the inner end 425 from the middle (against the sleeve)." }
+bearing_balls = { value = 8, unit = "count", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: balls in that bearing." }
+bearing_housing = { value = [260, 405, 515, 12], unit = "mm", range = 8, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] p. 12 and 13: 260 outside, from 405 to 515 from the middle, covers 12 thick." }
+housing_foot = { value = [420, 500, 130, 150, 200, 16, 80], unit = "mm", range = 8, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] p. 12 and 13: the housing stands on a pad from 420 to 500 along the shaft, 130 to 150 below it, 200 wide, held by two bolts M16 80 each side of the shaft." }
+cover_bolts = { value = [12, 26], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: bolts M12 hold each bearing housing's cover, heads standing 26 out of the drive end." }
+cover_bolt_count = { value = 4, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: four bolts on each cover." }
+nut = { value = [45, 70, 12, 2], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: nut M45 on the free end, 70 across, 12 high, its lock washer 2 thick; [1] p. 13 shows a nut there." }
+snap_ring = { value = [2.5, 6], unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the snap ring at the drive end, 2.5 thick, 6 deep." }
+coupling = { value = [280, 180, 172, 110, 5.5, 42, 73], unit = "mm", class = "document", tier = "layout", evidence = "[6] p. 7 and 10: 280 outside, hubs 180 (pump) and 172 (motor), each half 110 long, gap 5.5; the ring of claws 42 wide moves back 73." }
+coupling_shape = { value = [36, 8, 12], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the claws 36 deep and 8 short of the other half; screws of the claw ring M12." }
+coupling_claws = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: eight claws and eight rubber blocks." }
+
+[guard]
+size = { value = [340, 420, 520, 200, 3], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Form as in [1] p. 30; size own: 340 wide, 420 long from 520 from the middle, 200 above the shaft, sheet 3." }
+holes = { value = [22, 70], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: openings in the hood each 22 wide, as long as fits; a solid band of 70 at the foot." }
+slots = { value = [10, 6], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ten openings along the hood and six up each side." }
+feet = { value = [40, 6, 12], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the hood's foot flange, wide and thick, and the screws that hold it." }
+
+[pipes]
+flush = { value = [20, 12, 70, 60, 26], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Form [1] p. 12; own: braided hose of half an inch, 20 outside, its bore 12, the cross on the crown 70 high, the bend radius, the fittings' size." }
+
+# How each part comes out: straight moves [x, y, z] one after the other, metres in the model's frame. The order, and what takes what
+# along, are in spec/rig.toml [ways]. The first moves are the way out; the last ones lay the part down where it can be seen: the upper
+# casing on wood beside the pump, the rotor on a stand above the frame, its parts along the shaft line outside its ends.
+[ways]
+guard = { value = [[0, 0, 0.9], [0, -0.95, 0], [0, 0, -1.15]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up, as published, and down on the floor beside the pump." }
+flush_pipes = { value = [[0, 0, 0.5], [-0.9, -1, 0], [0, 0, -1.509]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off their fittings, and down on the floor beyond the free end." }
+joint_bolts = { value = [[0, 0, 0.5], [0, -2.1, 0], [0, 0, -1.45]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Unscrewed upwards and set down out of the way of the upper half." }
+casing_upper = { value = [[0, 0, 0.9], [0, -1.2, 0], [0, 0, -1.78]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up past the impeller on the crane, and down on wood beside the pump (wood not drawn)." }
+rotor = { value = [[0, 0, 0.75], [0, 1.15, 0], [0, 0, -1.345]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up on two slings, then down on the suction side, resting on its impeller (on wood, not drawn)." }
+coupling_half = { value = [[0.18, 0, 0], [0, 0.5, -0.145]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Pulled off the shaft end, then laid in a row beside the rotor." }
+drive_bearing_housing = { value = [[0.585, 0, 0], [0, 0.5, -0.103]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off over the shaft end, then laid in the row." }
+free_bearing_housing = { value = [[-0.196, 0, 0], [0, 0.5, -0.103]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off over the shaft end, then laid in the row." }
+drive_bearing = { value = [[0.765, 0, 0], [0, 0.5, -0.2]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Pulled off, then laid in the row." }
+free_bearing = { value = [[-0.381, 0, 0], [0, 0.5, -0.2]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Pulled off with its nut and bush, then laid in the row." }
+drive_seal_cover = { value = [[1.047, 0, 0], [0, 0.5, -0.165]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off over the shaft end, then laid in the row." }
+free_seal_cover = { value = [[-0.662, 0, 0], [0, 0.5, -0.165]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off over the shaft end, then laid in the row." }
+drive_seal_housing = { value = [[1.321, 0, 0], [0, 0.5, -0.15]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off over the seal and the shaft end, then laid in the row." }
+free_seal_housing = { value = [[-0.931, 0, 0], [0, 0.5, -0.15]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off over the seal and the shaft end, then laid in the row." }
+drive_seal = { value = [[1.483, 0, 0], [0, 0.5, -0.226]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Its turning half off the sleeve, then laid in the row." }
+free_seal = { value = [[-1.098, 0, 0], [0, 0.5, -0.226]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Its turning half off the sleeve, then laid in the row." }
+free_sleeve = { value = [[-1.375, 0, 0], [0, 0.5, -0.24]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Only if scratched, or to free the impeller; laid in the row." }
+free_wear_ring = { value = [[-1.803, 0, 0], [0, 0.5, -0.153]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the impeller's collar over the free end, laid in the row." }
+drive_wear_ring = { value = [[1.768, 0, 0], [0, 0.5, -0.153]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off over the drive end, laid in the row." }
+impeller = { value = [[-0.676, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Only if worn: off the free end on the hoist, 75 kg, and set down where it comes off." }
+drive_sleeve = { value = [[1.885, 0, 0], [0, 0.5, -0.24]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the drive end, laid in the row." }
+terminal_box = { value = [[0, -0.16, 0.31], [0, -0.9, 0], [0, 0, -1.483]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off its adapter with the cables undone, and down on the floor; not part of the seal job." }
+fan_cowl = { value = [[0.45, 0, 0], [0, 0, -0.49]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the back of the motor and down on the floor; not part of the seal job." }
