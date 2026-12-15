@@ -118,9 +118,11 @@ export async function openDrive(o: Asks): Promise<Drive> {
   }));
   /** When what it works with left the cab's picture for the first time: that is told once. */ let above: number | undefined; const tool = asset.manifest.components.find((c) => c.id === yard.holds)?.label.toLowerCase() ?? "load";
   const numbers = sim.readings.filter((r) => !r.unseen).slice(0, READINGS).map((r) => { const value = h("b"); reads.append(h("span", null, value, h("small", null, r.short ?? r.label))); value.title = r.label; return { r, value }; });
-  const changed = () => { const { settings } = o.run(); for (const b of marks) { const { set: s = "", to = "" } = b.dataset; b.setAttribute("aria-pressed", String(settings[s] === to)); b.setAttribute("aria-disabled", String(!!o.run().cannot(s, to))); } fresh = true;
+  /** What cannot be switched now is grey: that comes and goes with a load or a height, with nobody at a switch. */
+  const can = () => { for (const b of marks) { const no = String(!!o.run().cannot(b.dataset.set!, b.dataset.to!)); if (b.getAttribute("aria-disabled") !== no) b.setAttribute("aria-disabled", no); } };
+  const changed = () => { const { settings } = o.run(); for (const b of marks) b.setAttribute("aria-pressed", String(settings[b.dataset.set!] === b.dataset.to)); can(); fresh = true;
     // what has no key here and is set otherwise than usual: a delay
-    odd.textContent = sim.settings.filter((s) => !s.options.some((x) => x.by?.length) && settings[s.id] !== o.usual()[s.id]).map((s) => `${short(s.label)} ${s.options.find((x) => x.id === settings[s.id])!.label}`).join(", "); odd.hidden = !odd.textContent; };
+    odd.textContent = sim.settings.filter((s) => !s.options.some((x) => x.by?.length) && settings[s.id] !== o.usual()[s.id]).map((s) => `${s.short ?? short(s.label)} ${s.options.find((x) => x.id === settings[s.id])!.label.replaceAll(" ", "\u00a0")}`).join(", "); odd.hidden = !odd.textContent; };
 
   // ---- a lesson: what its step uses is lit, and its line has the way out, and at its end the way on
   const light = () => { if (!lesson) return; for (const { all, at } of levers) { at.classList.toggle("dr-lit", all.some((c) => lesson.uses(c.signal))); for (const e of at.querySelectorAll<HTMLElement>("[data-signal]")) e.classList.toggle("dr-lit", lesson.uses(e.dataset.signal!)); } for (const b of marks) b.classList.toggle("dr-lit", lesson.uses(b.dataset.set!, (two as HTMLElement[]).includes(b) ? undefined : b.dataset.to)); for (const b of eyes) b.classList.toggle("dr-lit", lesson.uses("view", b.dataset.key)); says.classList.toggle("dr-done", !lesson.step); };
@@ -141,7 +143,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
     show(real, playing) {
       if (!playing && !fresh && !yard.turning) return; const run = o.run(), is = run.read(); fresh = false;
       const now = stands(is); yard.follow({ ...Object.fromEntries(Object.entries(o.joints).map(([id, { by, times }]) => [id, most(is[by]!) * times])), ...lead(now) }, sim.turns?.parts ?? [], o.angle(), passed); passed = 0; yard.draw(wide, high, real);
-      for (const l of levers) l.show(now); for (const { r, value } of numbers) { const t = told(r, is[r.id]!); if (value.textContent !== t) value.textContent = t; }
+      can(); for (const l of levers) l.show(now); for (const { r, value } of numbers) { const t = told(r, is[r.id]!); if (value.textContent !== t) value.textContent = t; }
       if (lesson && playing) { const { at } = lesson; lesson.go(run, yard.eye); if (at !== lesson.at) light(); }
       // what asks for attention stands above: a lever that is held, a mistake of the lesson, or what the run warns of; under it the step, or else what has just happened
       const step = lesson?.step, notes = run.notes(), note = standing(lesson ? notes.filter((n) => n.grave) : notes, run.time), held = input.held.length ? `Let go of: ${input.held.join(", ")}` : "", pad = { none: input.device === "Game controller" ? "The controller is gone." : run.time > 0 ? "" : "To drive with a controller, press a button on it.", away: "Click the picture, then the controller drives.", strange: PAD_STRANGE, ready: "" }[input.pad];
