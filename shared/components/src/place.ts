@@ -1,7 +1,7 @@
 // Placement: a document's parts, each placed in its parent's frame, and the ends of its connections. A document is the
 // app's (Synergon's scene); the package reads only is, kind, label, at and parts of each part, and a, b of a connection.
 // Pure: no file, clock or runtime, and no library either. What a type offers comes from the app, through offerOf.
-import { has, isObj, num, str, type Finding } from './model.ts'
+import { earth, has, isObj, num, str, type Earth, type Finding } from './model.ts'
 import { PART, type End } from './parts.ts'
 
 type Vec3 = readonly [number, number, number]
@@ -20,6 +20,9 @@ export type Placed = {
   /** The pose, in the root, of the frame the part is placed by (`at.frame`, its origin when none): for an asset placed by
    *  D_floor, where its D_floor is, not where its origin is. Undefined when the part, or one above it, has no `at`. */
   pose?: Pose
+  /** Its own place on the earth; poses are then in the frame of the part `ground` names. */
+  earth?: Earth
+  ground?: string
   part: Record<string, unknown>
 }
 export type Tree = { parts: Map<string, Placed>; findings: Finding[] }
@@ -67,7 +70,7 @@ const AT = ['pos', 'turn', 'frame']
  *  pose, and the document's faults. */
 export function tree(parts: unknown, offerOf?: OfferOf): Tree {
   const out: Tree = { parts: new Map(), findings: [] }
-  const walk = (table: unknown, above: string[], pose: Pose | undefined) => {
+  const walk = (table: unknown, above: string[], pose: Pose | undefined, ground?: string) => {
     if (table === undefined) return
     const where = above.join('/') || 'parts'
     if (!isObj(table)) return void out.findings.push({ level: 'error', code: 'bad-shape', where, text: `${where}: parts holds named tables` })
@@ -81,8 +84,10 @@ export function tree(parts: unknown, offerOf?: OfferOf): Tree {
       for (const k of ['is', 'kind', 'label'] as const) if (x[k] !== undefined) str(x[k]) && x[k] ? p[k] = x[k] : fault('bad-shape', `${k} is a text`)
       if (p.is !== undefined && p.kind !== undefined) fault('is-and-kind', 'a part is a type (is) or an untyped part of the app (kind), never both')
       else if (x.is === undefined && x.kind === undefined) fault('no-kind', 'a part is a type (is = "<type>") or an untyped part of the app (kind = "<word>")')
-      let mine: Pose | undefined
-      if (x.at !== undefined) {
+      let mine: Pose | undefined, stands = ground
+      if (isObj(x.at) && (x.at.lon !== undefined || x.at.lat !== undefined)) {
+        if (earth(x.at)) { p.earth = { ...x.at }; mine = IDENTITY; stands = id } else fault('bad-at', 'on the earth, at is { lon, lat, up, turn }; up and turn may be left out')
+      } else if (x.at !== undefined) {
         const a = x.at, pos = isObj(a) && Array.isArray(a.pos) && a.pos.length === 3 && a.pos.every(num)
         if (!isObj(a) || !pos || (a.turn !== undefined && !num(a.turn)) || (a.frame !== undefined && !(str(a.frame) && a.frame)) || Object.keys(a).some(k => !AT.includes(k)))
           fault('bad-at', 'at is { pos = [x, y, z], turn = <degrees>, frame = "<frame>" }; turn and frame may be left out')
@@ -98,8 +103,9 @@ export function tree(parts: unknown, offerOf?: OfferOf): Tree {
         }
       }
       if (mine) p.pose = mine
+      if (stands !== undefined) p.ground = stands
       out.parts.set(id, p)
-      walk(x.parts, path, mine)
+      walk(x.parts, path, mine, stands)
     }
   }
   walk(parts, [], IDENTITY)

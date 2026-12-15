@@ -1,0 +1,69 @@
+// The proof of the one form of a scene for Synergon: its rooms go into it without faults and come out the same.
+import { beforeAll, describe, expect, test } from "bun:test";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { loadRoomLibrary } from "../server/room-library.ts";
+import { newRoom, roomCommand, type RoomRecord } from "../server/room-model.ts";
+import { faults, things, type Scene } from "../shared/components/src/index.ts";
+import type { RoomCatalog } from "../shared/room.ts";
+import type { SceneDoc } from "../shared/scene.ts";
+import { formProblems } from "../shared/scene-rules.ts";
+import { toDoc, toScene, WANTED } from "./scene-form.ts";
+
+const ID = "00000000-0000-4000-8000-0000000000f0";
+let catalog: RoomCatalog;
+beforeAll(async () => { catalog = (await loadRoomLibrary(join(mkdtempSync(join(tmpdir(), "scene-form-")), "build"))).catalog; }, 300_000);
+
+/** TOML has no null; the script writes the word, as `bun run rig script` reads it. */
+const nulls = (x: any): any => x === "null" ? null : Array.isArray(x) ? x.map(nulls) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, nulls(v)])) : x;
+/** The photographed lab, built step by step from its script as the owner's own scene is. */
+function rigLab(): RoomRecord {
+  let record = newRoom(ID, "Rig lab", catalog);
+  for (const { id, args = {} } of (Bun.TOML.parse(readFileSync(join(import.meta.dir, "../scenes/rig-lab.toml"), "utf8")) as any).step) record = roomCommand(record, catalog, { id, args: nulls(args) }).record;
+  return record;
+}
+const check = (doc: SceneDoc) => {
+  const { scene, beside } = toScene(doc), written = JSON.parse(JSON.stringify(scene)) as Scene;
+  expect(faults(written, { condition: (c) => c === "light", rules: () => false })).toEqual([]);
+  const back = toDoc(written, beside, doc.lock);
+  expect(back).toEqual(JSON.parse(JSON.stringify(doc)));
+  expect(formProblems(back)).toEqual([]);
+  // The order of the parts is told too: the first seat is the first one added.
+  expect(Object.keys(back.parts)).toEqual(Object.keys(doc.parts));
+  return written;
+};
+
+describe("Synergon's rooms as scenes", () => {
+  for (const template of ["empty", "small", "demo"] as const) test("the template " + template, () => { check(newRoom(ID, "Room", catalog, template).doc); });
+  test("the rig lab, where one desk of three has a dark top", () => {
+    const s = check(rigLab().doc), desks = [...things(s).parts.values()].filter((p) => p.is === "sit-stand-desk").map((p) => (p.part as any).set?.edition);
+    expect(Object.keys(s.parts).length).toBeGreaterThan(10); expect(desks).toEqual([undefined, "2", undefined]);
+  });
+
+  test("with a simulation and a page on its screens, a lamp of its own and a decision on record", () => {
+    const doc = structuredClone(newRoom(ID, "Room", catalog, "small").doc) as SceneDoc & Record<string, any>, part = Object.keys(doc.parts).find((k) => "is" in doc.parts[k]!)!;
+    doc.content = { sources: { plant: { kind: "app", app: "leitbild", item: "blackout", label: "Blackout", run: { key: "abcdefghij" } }, news: { kind: "page", url: "https://example.org/", label: "Page" } }, shows: { [part]: { S_one: { source: "plant", view: "alarms" }, S_two: { source: "news" } } } };
+    doc.lighting = { ceiling: { on: true, countX: 2, countY: 2, height: null, intensity: 1, spread: 0.5, cct: 4000, colour: null }, screens: { on: true, intensity: 1 }, lamps: { on: false, intensity: 1, colour: null }, parts: { [part]: { on: true } } };
+    doc.design = { [part]: { state: "confirmed" } };
+    const s = check(doc);
+    expect(s.parts["shown.plant"]).toEqual({ is: "another-scene", label: "Blackout", set: { app: "leitbild", item: "blackout", run: { key: "abcdefghij" } } });
+    expect(s.conditions).toEqual({ light: { screens: { on: true, intensity: 1 }, lamps: { on: false, intensity: 1, colour: null } } });
+  });
+
+  test("two of them side by side are one scene: a floor", () => {
+    const a = toScene(newRoom(ID, "A", catalog, "small").doc).scene, b = toScene(newRoom(ID, "B", catalog, "small").doc).scene;
+    // Names are one for the whole scene, so what comes from the second room gets that room's name in front.
+    const named = (parts: Scene["parts"]): Scene["parts"] => Object.fromEntries(Object.entries(parts).map(([id, t]) => ["b." + id, { ...t, ...(t.parts && { parts: named(t.parts) }) }]));
+    const floor: Scene = { format: "scene/1", id: "floor", label: "Floor", conditions: {}, parts: { ...a.parts, "room-b": { is: "group", at: { pos: [20, 0, 0], turn: 90 }, parts: named(b.parts) } } };
+    expect(faults(floor)).toEqual([]);
+    const all = [...things(floor).parts.values()];
+    expect(all.filter((p) => p.is === "room")).toHaveLength(2);
+    expect(all.find((p) => p.id === "b.room")!.pose).toEqual({ pos: [20, 0, 0], turn: 90 });
+  });
+
+  test("what is no component yet is on the list, and nothing else", () => {
+    const drawn = new Set<string>(WANTED), doc = rigLab().doc, built = new Set(doc.lock.map((p) => p.id.replace(/@[0-9]+$/, "")));
+    for (const p of things(toScene(doc).scene).parts.values()) expect(drawn.has(p.is!) || built.has(p.is!)).toBe(true);
+  });
+});
