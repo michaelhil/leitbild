@@ -11,7 +11,7 @@ const parts = Object.fromEntries(Object.entries(assembly(lib, find(lib, hx)!).pa
 
 test('the plates are counted once', () => {
   const c = find(lib, hx)!
-  expect(resolve(lib, typeOf(lib, c, assembly(lib, c).parts.plates)!, 'count').value).toBe(value('plate-count'))
+  expect(resolve(lib, typeOf(lib, c, assembly(lib, c).parts.plates!)!, 'count').value).toBe(value('plate-count'))
 })
 test('the weights add up: the frame as published, and the frame with plates and guards', () => {
   const frame = ['fixed-cover', 'movable-cover', 'short-bolts', 'long-bolts', 'carrying-bar', 'guide-bar', 'column'].reduce((s, p) => s + parts[p]!, 0)

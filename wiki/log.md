@@ -3165,6 +3165,54 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   check passed, 75 results; upload and switch 12.8 s). Seen on the public site: the ambulance's page and its job open in about a second, and the
   coolant pump's page and seal job as before; the catalogue lists both.
 
+## 2026-12-15 · Ten plant components in one batch, shared with Leitbild
+
+- The owner, on a plan for ten components after the coolant pump: "do everything on one batch". Each was built in a lane of its own by one
+  agent, read by an engineer and a designer it did not know, mended, checked and merged; the skill `making-components` was the only brief.
+  Leitbild holds the facts and their sources, Synergon the models, jobs and pictures.
+- **The ten, and the job each carries** (written for understanding and planning; nobody from the trades has read them, and each says so):
+  motor-operated gate valve with its actuator (opened by hand when power is lost, 9 steps; a run of the motor at 100 to 60 % voltage); vital battery (replace
+  one cell, 22); switchgear cubicle (make a motor's circuit dead, and live again, 18); service water strainer (lift the cover, clean the
+  screen, 17); cooling water heat exchanger, plate type (open, clean and test the plates, 21); main steam safety valve (overhaul, 28);
+  cooling water pump (replace the mechanical seals, 25); trip-and-throttle valve (reset by hand after an overspeed trip, 12); emergency
+  diesel generator with its injector (change one injector, 17); vertical service water pump (lift out the column, 37).
+- **Where they depart from the plan:** the exchanger is a plate type; the diesel is a set of about 3.2 MW; the safety valve is drawn to a
+  maker's boiler valve of the same seat and lift; the trip valve has no run. Lift weights marked `computed` are our own sums from the drawn parts.
+- **Kit, for every component:** castings as distance fields (`generator/field.ts`); a step may turn joints (`set`, `leaves`) and keep parts
+  whole in its cut (`whole`, on a component too); a lift weighs the part with what rides on it; work on a part that came off is shown
+  where it was put; a model that reaches below its own floor stands on that floor; cards name a repeated component's part by its path.
+- **The ambulance's stricter job rules, merged in,** found ten faults in five of the ten jobs; all are mended. The strainer gained a fact:
+  its slings hold the dome before the bolts of its ring come out. Four mistakes the check could not see (one person alone) are seen now.
+- **What is faded is drawn by its nearest surface alone.** All layers through each other made a tangle of the diesel; the look of every
+  component's chosen part changes with it, the coolant pump's too.
+- **All 235 job steps were photographed and looked at** (`bun tools/component-sheet.ts <id> --jobs`), after two steps of the diesel showed the
+  exhaust pipe instead of the injector and neither reviewer had met them. It found more of the kind, and four general rules mended them:
+  the camera takes in where a part was and where it is put, no longer the whole width of the machine; under a cover the later steps look
+  at their own part, from above; a cover lies on the highest places under its edge (the cooling water pump's cut through the casing);
+  and what holds the lit part is not left out (the safety valve's disc came off a spindle nobody saw).
+- **Faster:** a cast body builds two to three times faster with the same result (the cooling water pump 40 s instead of 118, all 28 editions
+  147 s instead of 284). 27 of 28 models came out identical to the byte; in the safety valve 35 of 130,280 triangles moved by 0.03 mm at most.
+- The one server test that failed asked a free place for the diesel (8.9 × 3.2 m) in an empty room of 8 × 6 m; it now gets an empty room
+  made for its own size. The app was right to refuse it and to say "enlarge the room".
+- A second test fault, in the live screen check: it read a saved picture as soon as its name was there, before the file was whole (12 of 12
+  tries). It waits for the end of the picture now.
+- **A check on a busy Mac** (other sessions at work, load 10 to 20) failed three tests that had passed an hour before, and each had a reason of its own: the links
+  check read the panel while the page was still on its way to the next address (the page now says so, `__components.going`; reproduced with a
+  browser slowed six times, then six runs clean); the test that builds every model afresh had two minutes for 28 models (now 20 s a model); a reading
+  time of 50 ms by the clock is now 500 ms, in Leitbild too. The owner: "take that into account for your testing and priortize deployment to prod. we
+  can do load-related tests later when it is quieter". So the release's check ran with `CI=1`: longer waits, no frame rate and no count of what a
+  second visit builds again; both had passed in the first full check of the day.
+- **Released** on the owner's word of the same day. Synergon `f90bbad` (release `20261215T124659Z-f90bbad`; check with `CI=1`, 85 results, none failed; upload and
+  switch 22 s). Seen on the public site in headless, muted Chrome: the ten pages, the coolant pump's and the ambulance's, each at one step of its job too, ready in
+  0.4 to 3.0 s without a console error. Leitbild `7a9b6509a` (release `20261215T162248Z-7a9b6509a8`): its library holds the facts of all ten, the same files as
+  here; its front page opens without a console error. No plant item in Leitbild names one of the ten yet, so its screens look as before: only the
+  coolant pump's panel links to a component page.
+- **Leitbild took four deploys**, three of them stopped by a test that depends on the clock, none by the app or the components: a sync held for 12 s is answered
+  early when the warm-up ends, 30 s after the process starts; two tests had a limit of 30 s of their own; a run nobody holds is closed after 30 s while a test
+  still works on it. The first and third were reproduced and mended; 179 hang limits of 15 to 60 s became two minutes. The fourth ran on a quiet Mac: 35 minutes
+  instead of more than an hour.
+- Owed on a quiet machine: the frame rate and the second-visit count on the released commit.
+
 ## 2026-12-15 · Wheel loader: the frozen block-out, and a clearance check that looks between the limits
 
 - The wheel loader stands as a block-out: 107 nodes on their real pins, one plain body a part. Arms, bucket, bend, rear axle, door, levers and
@@ -3178,3 +3226,29 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   [asset contract](40-method/asset-contract.md). The renderer takes followers along as well, and a check says so ([checks](40-method/checks.md)).
 - Open: form and masses of the solid stand-ins (hood, tanks, cab, counterweight, engine) are the modellers' next work, so the part's check is
   not green yet.
+
+## 2026-12-15 · Wheel loader: a machine that can be driven, and its case on the wiki
+
+- The owner: a model of one particular wheel loader, faithful in form and behaviour, without the maker's name or signs, under a fictional make; fully
+  functional, for training operators and for a pre-job brief; controls better than sliders; by keys and by game controller; a simple way for guests;
+  and "make sure that the modeling … is fully documented as a case on the wiki".
+- `wheel-loader`, Grovberg HAL-220: 31.6 t, bucket 5.2 m³, 42 parts. It is looked at, cut, taken apart, moved and driven. Outside sizes, speeds,
+  tipping loads and reach meet the published numbers; digging depth with the bucket fully tipped is 66 mm short. The pins are worked out by us, and
+  gearbox, pumps, most of the engine and all that no picture shows are our own design, and say so.
+- **Driving** (`simulations/wheel-loading`, `shared/ground.ts`): gravel that keeps its amount, wheels that spin, an engine that is held down, a machine that
+  can tip over. Honest on flat ground and to about 5 % slope; across a slope it never tips. Cab, outside and rear view; sound made in the browser.
+- **Controls for every driven machine:** one see-through line over the picture, after the owner's first trial ("the view is too small and not usable");
+  keys, mouse and game controller by one rule, the newest hand has the levers; four arrows and four digits for guests.
+- **Lessons:** a job may be driven, and the run says when a step is done and when a mistake is being made. One guided round for guests, six lessons, a
+  one-page brief. Scripts have driven them; no person has.
+- **How it was made:** yardstick, plain model that drives (one hour), one sweep of all movements, freeze (three and a half hours), five modellers at once
+  with a picture critic's lists. The case: [overview](77-wheel-loader/overview.md), [how](77-wheel-loader/how-it-was-done.md),
+  [accuracy](77-wheel-loader/measurements-and-accuracy.md), [driving](77-wheel-loader/driving-and-lessons.md), [reviews](77-wheel-loader/review-and-lessons.md).
+  Eight lessons: [L-60 to L-67](60-lessons/lessons-learned.md#l-60).
+- **Joined:** 134,766 triangles, 80 draws, 3.5 MB. One sweep of 210 positions found one touch, 3 mm, mended. Every part weighs what its estimate allows; together with
+  what is not drawn 31,550 kg, as published. Thirteen parts come off, with nothing in the way (`tools/ways.ts`).
+- **The last review:** "an operator would accept this machine as the original's twin in form and movement", fit for a public site after two repairs (gravel
+  past the lorry's tail was told as "spilt 0"; gaps in the wiki). Both made, with a test for the first. Nobody has tried a real controller or listened to the sound yet.
+- Any key of a driven machine starts a run that waits; at the end of a round the outside view rises, to show what lies on the lorry.
+- Not released when this was written.
+- Open: nobody from the trade has seen it; a rig does not drive it yet; no lesson on the remote station and none on the walk round the machine.

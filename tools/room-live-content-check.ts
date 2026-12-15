@@ -490,7 +490,9 @@ try {
   await press(B, `document.querySelector('[aria-label="Save picture"]')`);
   const saved = await until<string>(B, `(() => { const t = document.querySelector('.rm-notice')?.innerText || ''; return /Room picture saved/.test(t) ? t : null; })()`, 15_000);
   let png: string | undefined;
-  for (let n = 0; n < 50 * SLOW && !png; n++) { png = readdirSync(temp).find(f => f.endsWith(".png") && !["desk.png", "oblique.png", "resting.png"].includes(f)); if (!png) await sleep(100); }
+  // the name is there before the picture is: it is whole once it ends with the last chunk of a PNG
+  const whole = (f: string) => readFileSync(join(temp, f)).subarray(-8, -4).toString("latin1") === "IEND";
+  for (let n = 0; n < 50 * SLOW && !png; n++) { png = readdirSync(temp).find(f => f.endsWith(".png") && !["desk.png", "oblique.png", "resting.png"].includes(f) && whole(f)); if (!png) await sleep(100); }
   let pixel: number[] | null = null;
   if (png && wallPoint) {
     const b64 = readFileSync(join(temp, png)).toString("base64");

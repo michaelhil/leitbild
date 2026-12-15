@@ -46,7 +46,7 @@ beforeAll(async () => {
     const spec = loadSpec(specDir), lib = read([join(ROOT, "assets"), join(out, at, "lifted")]);
     built.push({ at, asset: e.asset, version: e.version, m: r.manifest as Manifest, glb: r.glbPath, spec, params: loadParams(paramsDir, spec.groups), lib, b: body(lib, e.asset), c: find(lib, e.asset)! });
   }
-}, 400_000);   // all 28 editions took 124 and 141 s beside other lanes: a safety net, not a speed limit
+}, 20_000 * toBuild.length);   // a cast pump takes 40 s on a quiet machine, the furniture under one
 afterAll(() => rmSync(out, { recursive: true, force: true }));
 
 test("every lifted view says what its build says", () => {
