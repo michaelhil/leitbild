@@ -17,8 +17,8 @@
 #   materials   those of p. 6-37 belong to the parts list of a smaller size of the family, size 8.
 #   speed       3.8 m/s in the pipe.
 #   depth       900 + 4 x 1,525 + 2,280 + 730 = 10,010 mm below the head.
-#   weight      4,700 + 90 + 90 + 10 + 1,245 + 200 + 40 + 200 + 98 + 4 x 312 + 1,610 + 480 = 10,011 kg, with the plate in the floor.
-#   on the hook after motor, bearing, stuffing box and coupling are off: 1,245 + 200 + 98 + 1,248 + 1,610 = 4,401 kg.
+#   weight      4,700 + 90 + 90 + 10 + 1,245 + 200 + 40 + 173 + 27 + 101 + 4 x 312 + 1,610 + 480 = 10,014 kg, with the plate in the floor.
+#   on the hook after motor, bearing, stuffing box and coupling are off: 1,245 + 173 + 27 + 101 + 1,248 + 1,610 = 4,404 kg.
 label = "Service water pump"
 
 [origin]
@@ -29,14 +29,14 @@ evidence = "Own engineering judgement; read from no source."
 [properties]
 function = { value = "Lifts cooling water from the basin under the floor and presses it through the heat exchangers. Two run, one waits.", label = "What it does" }
 # how big it is
-height = { value = "13955 mm", range = 200, unit = "mm", label = "Height, strainer to top of motor", class = "computed", evidence = "10,010 mm below the floor, 1,900 of the head, 2,044 of the motor." }
+height = { value = "14055 mm", range = 200, unit = "mm", label = "Height, strainer to top of motor", class = "computed", evidence = "10,010 mm below the floor, 2,000 of the head, 2,044 of the motor." }
 depth = { value = "10010 mm", unit = "mm", label = "Depth below the floor plate", class = "computed", evidence = "Four column sections of 1,525 ([1] p. 2-12), a top piece of 900, the bowls and the strainer ([1] PDF p. 18). How many sections: own choice." }
-height-above-floor = { value = "3945 mm", range = 180, unit = "mm", label = "Height above the floor plate", class = "computed", evidence = "Head 1,900 mm (own), motor 2,254 less its shaft end of 210 ([2] p. 35)." }
-head-height = { value = "1900 mm", range = 150, unit = "mm", label = "Height of the motor's flange", evidence = "Own layout: outlet, stuffing box, bearing and coupling one above the other." }
+height-above-floor = { value = "4045 mm", range = 180, unit = "mm", label = "Height above the floor plate", class = "computed", evidence = "Head 2,000 mm (own), motor 2,254 less its shaft end of 210 ([2] p. 35)." }
+head-height = { value = "2000 mm", range = 150, unit = "mm", label = "Height of the motor's flange", evidence = "Own layout: outlet, stuffing box, a stool of 200 mm that lifts the thrust bearing clear of the gland, the bearing and the coupling one above the other." }
 base-width = { value = "1270 mm", unit = "mm", label = "Width of the square foot of the head", class = "document", evidence = "[4] p. 5: 50 in, for a head with a 16 in outlet." }
 bowl-diameter = { value = "600 mm", unit = "mm", label = "Widest part that passes through the floor", class = "document", evidence = "[1] PDF p. 18, size 24." }
-mass = { value = "10011 kg", range = 700, unit = "kg", label = "Mass with motor and floor plate, dry", class = "computed", evidence = "All parts added up. Motor, bowls, column sections and head, nine tenths of it, are published." }
-mass-on-hook = { value = "4401 kg", range = 350, unit = "kg", label = "Mass on the hook when the pump is first raised", class = "computed", evidence = "Head, pipe, shaft and bowls; motor, coupling, bearing and stuffing box are off by then." }
+mass = { value = "10014 kg", range = 700, unit = "kg", label = "Mass with motor and floor plate, dry", class = "computed", evidence = "All parts added up. Motor, bowls, column sections and head, nine tenths of it, are published." }
+mass-on-hook = { value = "4404 kg", range = 350, unit = "kg", label = "Mass on the hook when the pump is first raised", class = "computed", evidence = "Head, pipe, shaft and bowls; motor, coupling, bearing and stuffing box are off by then." }
 water-content = { value = "126 kg", unit = "kg", label = "Water in one metre of the pipe while it runs", class = "document", evidence = "[1] p. 2-14: 126 dm³. It drains back into the basin when the pump stops; if it cannot, the hook carries it too ([5] p. 10)." }
 # what it gives
 rated-flow = { value = "1620 m3/h", range = 80, unit = "m3/h", label = "Rated flow", class = "decided", evidence = "450 kg/s, the service water pump of the reference plant; inside the published field of this size, 760 to 1,900 m³/h ([1] p. 1-8)." }
@@ -59,13 +59,13 @@ flow-range = { value = [0.65, 1.35], label = "Flow it may run at, as a share of 
 shaft-power-limit = { value = "632 kW", unit = "kW", label = "Most the long shaft may carry", class = "computed", evidence = "0.291 x 2.18 kW per rpm ([1] PDF p. 21), for fewer than two starts a day and without the maker's reserve of 1.3 (p. 3-13). With 2 to 10 starts a day only 506 kW (p. 3-10), less than the 560 needed." }
 thrust-bearing-type = { value = "Pair of angular contact ball bearings, greased", label = "Kind of the thrust bearing", class = "document", evidence = "[1] p. 3-4 to 3-7. Its size is not known: the largest pair listed carries 51 kN at 1,450 rpm, about 58 at 996 (own), less than our 70." }
 bearing-limit = { value = "343 K", label = "Highest temperature of the thrust bearing's housing", class = "document", evidence = "[1] p. 3-6: 70 °C, measured outside, in a room of 20 °C." }
-packing-leak = { value = "0.006 m3/h", unit = "m3/h", label = "Least leak at the packing, 6 litres an hour; without it the packing burns", class = "document", evidence = "[1] p. 3-9: a thin steady trickle, about 30 drops a second." }
+packing-leak = { value = "0.006 m3/h", unit = "m3/h", label = "Least leak at the packing, 6 litres an hour; without it the packing burns", class = "document", evidence = "[1] p. 3-9: at least 6 dm³/h. Own words: a thin steady trickle, about 30 drops a second." }
 grease-interval = { value = "800 h", unit = "h", label = "Running time between greasings of the thrust bearing", class = "document", evidence = "[1] p. 3-7." }
 # for the people who work at it
-hook-height = { value = "5.2 m", range = 0.3, label = "Height of the hook above the floor", class = "computed", evidence = "The motor decides: 3.95 m, 0.35 m up to clear the coupling, spreader beam and sling of 0.9 m. Section by section as in [3] p. 12 and 13; in one piece it would need about 13 m." }
-coupling-height = { value = "1.7 m", range = 0.1, label = "Height of the coupling behind its windows", evidence = "Own layout." }
+hook-height = { value = "5.3 m", range = 0.3, label = "Height of the hook above the floor", class = "computed", evidence = "The motor decides: 4.05 m, 0.35 m up to clear the coupling, spreader beam and sling of 0.9 m. The top shaft is hoisted out through the top piece before that is lifted, which needs about 4.8 m; the top piece lifted over the standing top shaft would need about 6.3 m, the pump in one piece about 13 m. Own arithmetic, no source." }
+coupling-height = { value = "1.8 m", range = 0.1, label = "Height of the coupling behind its windows", evidence = "Own layout." }
 opening = { value = "700 mm", unit = "mm", label = "Hole in the floor plate, open once the pump is out", evidence = "Own choice: the bowls of 600 mm must pass." }
-before-running = { value = ["Motor seen to turn the right way, uncoupled", "Impellers raised off their seats", "Coupling joined, guards on", "Rubber bearings wetted"], label = "Before it runs again, in this order" }
+before-running = { value = ["Drain and vent of the head shut", "Motor seen to turn the right way, uncoupled", "Impellers raised off their seats", "Coupling joined, guards on", "Rubber bearings wetted"], label = "Before it runs again, in this order" }
 over-before-running = { value = ["Motor locked off", "Outlet valve locked shut, head empty"], label = "Must be over before it runs, in this order" }
 # asked for, and not public
 impeller-lift = { unit = "mm", label = "How far the impellers are raised off their seats" }
@@ -148,7 +148,7 @@ before-lifting = { value = ["Shaft let down onto its lower seats"] }
 is = "machine-part"
 label = "Stuffing box"
 [types.stuffing-box.properties]
-function = { value = "Seals the shaft where it leaves the water, with rings of packing. It must drip." }
+function = { value = "Seals the shaft where it leaves the water, with rings of packing. It must drip: a cup round the gland catches the leak, and a pipe takes it down through the bearing plate and out through the head's wall." }
 material = { value = "Grey cast iron, braided packing", class = "document", evidence = "[1] p. 6-37, parts 452 and 461." }
 mass = { value = "40 kg", range = 15 }
 density = { value = "6500 kg/m3" }
@@ -160,7 +160,7 @@ before-lifting = { value = ["Outlet valve locked shut, head empty"] }
 is = "machine-part"
 label = "Discharge head"
 [types.discharge-head.properties]
-function = { value = "Turns the water from the pipe below to the outlet at the side. The whole pump hangs on it and the motor stands on it. Two lugs near its top carry the pump." }
+function = { value = "Turns the water from the pipe below to the outlet at the side. The whole pump hangs on it and the motor stands on it. Two lugs near its top carry the pump. Inside, a stool lifts the thrust bearing 200 mm clear of the gland, so that the gland is reached through a window; the water that wets the rubber bearings is let into the pipe through its wall." }
 material = { value = "Steel, welded", class = "document", evidence = "[4] p. 4." }
 mass = { value = "1245 kg", range = 250, class = "document", evidence = "[4] p. 5: 2,745 lb, outlet 16 in. That head is for a pump in a can: it has the inlet in it too, and flanges for 300 lb. Ours would be somewhat lighter." }
 density = { value = "7850 kg/m3" }
@@ -173,14 +173,26 @@ leaves-open = true
 is = "machine-part"
 label = "Top piece of the column"
 [types.top-column.properties]
-function = { value = "The short first length of pipe under the head, with the bearing in its upper flange. Its length fits the pump to the basin." }
+function = { value = "The short first length of pipe under the head; the bearing star sits in its upper flange. Its length fits the pump to the basin." }
 material = { value = "Steel pipe; bearing star of cast iron", class = "document", evidence = "[1] p. 6-37, parts 711 and 383." }
-mass = { value = "200 kg", range = 30, class = "computed", evidence = "900 mm of the same pipe as the sections, with its bearing star and bolts." }
+mass = { value = "173 kg", range = 30, class = "computed", evidence = "900 mm of the same pipe as the sections, with its flanges and bolts; its bearing star is a part of its own." }
 density = { value = "7750 kg/m3" }
+removable = true
+off-first = ["top-shaft"]
+before-lifting = { value = ["Pump stands on the beams"] }
+before-refitting = { value = ["Nothing left in the pipe"] }
+
+[types.top-star]
+is = "machine-part"
+label = "Bearing star under the head"
+[types.top-star.properties]
+function = { value = "Guides the top shaft in a rubber bush: a ring clamped in the top piece's upper flange under the head's foot, three arms and a hub. Once the head is off it lies loose and comes off over the shaft's end." }
+material = { value = "Grey cast iron, rubber bush", class = "document", evidence = "[1] p. 6-37, parts 383 and 545." }
+mass = { value = "27 kg", range = 6, class = "computed", evidence = "As the star of a column section." }
+density = { value = "7000 kg/m3" }
 removable = true
 off-first = ["discharge-head"]
 before-lifting = { value = ["Pump stands on the beams"] }
-before-refitting = { value = ["Nothing left in the pipe"] }
 
 [types.top-shaft]
 is = "machine-part"
@@ -188,17 +200,17 @@ label = "Top shaft"
 [types.top-shaft.properties]
 function = { value = "The last length of the long shaft, through the head up to the coupling." }
 material = { value = "Stainless chromium steel 1.4021", class = "document", evidence = "[1] p. 6-37, part 213." }
-mass = { value = "98 kg", range = 15, class = "computed", evidence = "2.35 m of 70 mm, with sleeve and joint." }
+mass = { value = "101 kg", range = 15, class = "computed", evidence = "2.45 m of 70 mm, with its sleeve and the joint on its lower end." }
 density = { value = "7700 kg/m3" }
 removable = true
-off-first = ["top-column"]
+off-first = ["top-star"]
 before-lifting = { value = ["Pump stands on the beams"] }
 
 [types.column-1]
 is = "service-water-pump-column"
 label = "Column section 1"
 [types.column-1.properties]
-off-first = { value = ["top-shaft"] }
+off-first = { value = ["top-column"] }
 before-lifting = { value = ["Pump stands on the beams"] }
 before-refitting = { value = ["Nothing left in the pipe"] }
 
@@ -252,6 +264,7 @@ coupling-pump-half = { is = "./coupling-pump-half" }
 thrust-bearing = { is = "./thrust-bearing" }
 stuffing-box = { is = "./stuffing-box" }
 discharge-head = { is = "./discharge-head" }
+top-star = { is = "./top-star" }
 top-column = { is = "./top-column" }
 top-shaft = { is = "./top-shaft" }
 column-1 = { is = "./column-1" }

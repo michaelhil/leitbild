@@ -24,7 +24,7 @@ test('the parts of each weigh what the whole does', () => {
 })
 
 test('what hangs on the hook once motor, coupling, bearing and stuffing box are off', () => {
-  near(part(id, 'discharge-head') + part(id, 'top-column') + part(id, 'top-shaft') + 4 * value('mass', column) + value('mass', bowls), value('mass-on-hook'), 0.005)
+  near(part(id, 'discharge-head') + part(id, 'top-column') + part(id, 'top-star') + part(id, 'top-shaft') + 4 * value('mass', column) + value('mass', bowls), value('mass-on-hook'), 0.005)
   near(value('mass-bowls', bowls) + part(bowls, 'strainer'), value('mass', bowls), 0.005)
 })
 
