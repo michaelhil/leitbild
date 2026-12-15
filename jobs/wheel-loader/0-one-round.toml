@@ -16,7 +16,7 @@ do = "Drive into the heap until it stops."
 say = "The bucket lies flat on the ground and slides in under the gravel."
 show = ["go"]
 until = { load = "at least 1 t", speed = "at most 0.6 km/h" }
-wrong = "The bucket is up: Dig first."
+wrong = "The bucket is up: press Dig first."
 wrong-when = { edge = "at least 0.3 m", load = "at most 1 t" }
 
 [[step]]

@@ -37,12 +37,16 @@ export class DriveInput {
     const levers = new Set(controls.flatMap((c) => c.by.flat())), on = <E extends Event>(at: EventTarget, name: string, run: (e: E) => void) => { at.addEventListener(name, run as EventListener, true); this.ends.push(() => at.removeEventListener(name, run as EventListener, true)); };
     on<KeyboardEvent>(window, "keydown", (e) => {
       const at = e.target as Element, k = e.code; if (e.metaKey || e.ctrlKey || e.altKey || at.closest?.("input, select, textarea, .cp-read, .cp-notes") || k === "Enter" && at.closest?.("button, a, summary")) return; this.gentle = e.shiftKey;
-      if (!this.playing && !e.repeat && k !== "Escape" && (levers.has(k) || this.pressing.has(k))) wishes.play(this.playing = true);
+      if (!this.playing && !e.repeat && k !== "Escape" && (levers.has(k) || this.pressing.has(k))) this.wake();
       if (levers.has(k)) { e.preventDefault(); this.down.add(k); } else if (!e.repeat && this.press(k, "Keyboard")) e.preventDefault();
     });
     on<KeyboardEvent>(window, "keyup", (e) => { this.gentle = e.shiftKey; this.down.delete(e.code); });
-    const left = () => { this.down.clear(); for (const s in this.hand) this.hand[s] = 0; wishes.play(false); }; on(window, "blur", left); on(document, "visibilitychange", () => { if (document.hidden) left(); }); this.begin();
+    const left = () => { this.down.clear(); for (const s in this.hand) this.hand[s] = 0; wishes.play(false); };
+    // the window itself is left: what is listened to here also hears every button that another one takes the keyboard from
+    on(window, "blur", (e) => { if (e.target === window) left(); }); on(document, "visibilitychange", () => { if (document.hidden) left(); }); this.begin();
   }
+  /** Whatever drives or moves something, pressed while the run waits, starts it: a key, a drawn lever or a button. */
+  wake() { if (!this.playing) this.wishes.play(this.playing = true); }
   /** Another run: what is held has to be let go first. */
   begin() { this.real = false; this.rested.clear(); this.acts.clear(); for (const c of this.controls) this.values[c.signal] = 0; }
   /** A key or button that went down: what it is for, from any device at any time; while the run waits only to go on and the view. */
@@ -51,7 +55,7 @@ export class DriveInput {
     if (PLAY.includes(k) || k === GO && !this.playing) this.wishes.play(); else if (VIEW.includes(k)) this.wishes.view(); else if (s) { if (this.playing) { this.wishes.choose(...s); this.real ||= !EASY.test(k); } } else if (k === "Escape") this.wishes.play(false); else return false; return true;
   }
   /** A hand on a drawn lever, or (nothing) no longer. */
-  pull(signal: string, value: number | undefined, by: "Mouse" | "Touch") { this.by = by; this.hand[signal] = value ?? 0; }
+  pull(signal: string, value: number | undefined, by: "Mouse" | "Touch") { if (value !== undefined) this.wake(); this.by = by; this.hand[signal] = value ?? 0; }
   /** On by so many seconds: what every lever asks for now. Nothing while the run waits. */
   step(seconds: number, playing: boolean): Readonly<Record<string, number>> {
     const pad = this.from.read(), was = this.pad, far = (k: string) => k.startsWith("hand ") ? Math.abs(this.hand[k.slice(5)] ?? 0) : this.down.has(k) ? 1 : pad.at(k); this.playing = playing; this.pad = pad.state; if (was !== pad.state) this.rested.clear();

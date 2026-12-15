@@ -25,6 +25,7 @@ const AWAY = 19, CLOSEST = 7, FARTHEST = 60, NEAR = 2.5, FAR = 25;
 /** The yard is what it is as long as the machine is no higher than this above the ground, metres; from there on sky, haze and shadow go with the height. */
 const LOW = 2;
 /** Things that keep the sky's light off the ground: half their length and width as shares of the whole, and how much and how softly (drive-look.ts, `Over`). */
+/** What is narrower than this both ways keeps nothing out of sight, m. */ const BULKY = .5;
 const SHADES: Readonly<Record<string, readonly [number, number, number, number]>> = { lorry: [.46, .44, DARK, 1], room: [.5, .5, .97, .15] };
 /** Under a roof: how much of the sky's light is gone, how quickly the eye gets used to it (a share of what is left, a second), and how far from a wall the outside camera stays, m; the lamp that a machine has for it:
  *  candela, how far it shines, m, and half its cone, rad. */
@@ -49,7 +50,7 @@ class Loose {
   readonly holder = new THREE.Group(); readonly net = new THREE.Group(); private readonly data: Float32Array<ArrayBuffer>; private readonly high: THREE.DataTexture; private readonly was: Int32Array; private seen = -1; private flat: { mesh: THREE.BufferGeometry; net: THREE.BufferAttribute; x: number; y: number; w: number; d: number }[] = [];
   constructor(private readonly field: Field, ground: Ground, private readonly heap: boolean) {
     const { long, wide, cell } = field; this.data = new Float32Array(long * wide * 2); this.was = field.heights.slice(); this.high = new THREE.DataTexture(this.data, long, wide, THREE.RGFormat, THREE.FloatType);
-    const look = ground.material({ heights: this.high, cell, heap }), shade = ground.depth(this.high, cell); if (heap) look.side = THREE.DoubleSide;
+    const look = ground.material({ heights: this.high, cell, heap }), shade = ground.depth(this.high, cell, heap); if (heap) look.side = THREE.DoubleSide;
     for (let y = 0; y < wide - 1; y += TILE) for (let x = 0; x < long - 1; x += TILE) {
       const w = Math.min(TILE, long - 1 - x), d = Math.min(TILE, wide - 1 - y), at = new Float32Array((w + 1) * (d + 1) * 3), faces: number[] = [];
       for (let b = 0, k = 0; b <= d; b++) for (let a = 0; a <= w; a++, k += 3) { at[k] = x + a; at[k + 2] = y + b; if (a < w && b < d) { const i = b * (w + 1) + a; faces.push(i, i + 1, i + w + 1, i + 1, i + w + 2, i + w + 1); } }
@@ -98,7 +99,7 @@ class Falling {
 }
 
 /** A thing as it stands in the picture, with its size and its middle in its own axes. */
-interface Standing { o: THREE.Object3D; size: THREE.Vector3; middle: THREE.Vector3 }
+interface Standing { o: THREE.Object3D; size: THREE.Vector3; middle: THREE.Vector3; box: THREE.Box3; /** It can keep the machine out of sight: wires and poles cannot. */ bulky: boolean; /** Something is put into it: it has to stay in sight. */ takes: boolean }
 const within = ({ o, size, middle }: Standing, p: THREE.Vector3) => { const q = o.worldToLocal(p.clone()).sub(middle); return Math.abs(q.x) < size.x / 2 && Math.abs(q.y) < size.y / 2 && Math.abs(q.z) < size.z / 2; };
 
 export class Yard {
@@ -152,7 +153,7 @@ export class Yard {
   private put(all: World["things"]) {
     const { over } = this.ground, gone = new Set(this.things.keys()); let n = 0; this.rooms = []; for (const t of all) {
       gone.delete(t.id); let x = this.things.get(t.id);
-      if (!x) { const o = new THREE.Group(), own = this.loads.get(t.id.replace(LOADS.thing, LOADS.node)), made = own ? new THREE.Group().add(own.o) : thing(t.is, t.boxes); if (own) { own.o.position.copy(own.under).negate(); own.o.quaternion.identity(); } made.rotation.x = -Math.PI / 2; o.add(made); const b = new THREE.Box3().setFromObject(made); x = { o, size: b.getSize(new THREE.Vector3()), middle: b.getCenter(new THREE.Vector3()) }; this.things.set(t.id, x); this.scene.add(o); }
+      if (!x) { const o = new THREE.Group(), own = this.loads.get(t.id.replace(LOADS.thing, LOADS.node)), made = own ? new THREE.Group().add(own.o) : thing(t.is, t.boxes); if (own) { own.o.position.copy(own.under).negate(); own.o.quaternion.identity(); } made.rotation.x = -Math.PI / 2; o.add(made); const b = new THREE.Box3().setFromObject(made); x = { o, size: b.getSize(new THREE.Vector3()), middle: b.getCenter(new THREE.Vector3()), box: b, bulky: t.boxes.some(({ size }) => [...size].sort((p, q) => q - p)[1]! >= BULKY), takes: t.is === "lorry" }; this.things.set(t.id, x); this.scene.add(o); }
       stand(x.o, t.at); if (t.is === "room") this.rooms.push(x); const shade = SHADES[t.is]; if (!shade || n + 1 >= over.size.length) continue;
       const c = x.middle.clone().applyEuler(new THREE.Euler(0, t.at.yaw, 0)), [along, across, much, soft] = shade; over.at[++n]!.set(x.o.position.x + c.x, x.o.position.z + c.z, Math.cos(t.at.yaw), Math.sin(t.at.yaw)); over.size[n]!.set(x.size.x * along, x.size.z * across, much, soft);
     }
@@ -191,7 +192,7 @@ export class Yard {
       c.position.set(at.x + Math.cos(a) * Math.cos(e) * d, at.y + Math.sin(e) * d, at.z - Math.sin(a) * Math.cos(e) * d); const ground = this.below(c.position.x, c.position.z), floor = this.scale < 1 ? ground : Math.min(m.y, ground); c.position.y = Math.max(floor + Math.max(.12, .4 * Math.min(1, this.scale)), c.position.y);
       // in a room one looks at it from in there, as far back as the first wall
       if (room) { room.o.updateMatrixWorld(true); const way = c.position.clone().sub(at), far = way.length(), wall = new THREE.Raycaster(at, way.normalize(), 0, far).intersectObject(room.o, true)[0]; if (wall) c.position.copy(at).addScaledVector(way, Math.max(OFF, wall.distance - OFF)); }
-      near = Math.max(.02, Math.min(.3, .75 * (c.position.y - floor), .3 * (c.position.distanceTo(at) - this.long / 2), room ? OFF / 3 : 1)); c.up.set(0, 1, 0); c.lookAt(at);
+      near = Math.max(.02, Math.min(.3, .75 * (c.position.y - floor), .3 * (c.position.distanceTo(at) - this.long / 2), room ? OFF / 3 : 1)); c.up.set(0, 1, 0); c.lookAt(at); this.ground.clear.eye.value.copy(c.position); this.ground.clear.at.value.set(m.x, m.y, m.z, this.size.x / 2);
     } else {
       // an eye looks along its x with its z up
       on.getWorldPosition(c.position); on.getWorldQuaternion(c.quaternion);
@@ -202,6 +203,11 @@ export class Yard {
       }
       if (view.head || view.look) { turn += degToRad(head.aside * ASIDE); down -= head.up * UP; } down = degToRad(down);
       c.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, down, turn, "ZYX"))).multiply(AHEAD);
+    }
+    // as a room's walls go when one looks in from outside: whatever stands between the eye and the machine is not drawn, a lorry is seen through, and gravel sinks out of the line (drive-look.ts)
+    const see = new THREE.Ray(), hit = new THREE.Vector3(), low = m.y + this.size.y * .2, whole = [m, ...(this.tool ? [this.tool.getWorldPosition(new THREE.Vector3())] : [])].map((p) => new THREE.Vector3(p.x, low, p.z)); if (on) this.ground.clear.at.value.w = 0;
+    for (const { o, box, bulky, takes } of this.things.values()) {
+      const a = o.worldToLocal(c.position.clone()), hides = !on && bulky && whole.some((p) => { const b = o.worldToLocal(p.clone()); see.set(a, b.clone().sub(a).normalize()); return !!see.intersectBox(box, hit) && hit.distanceTo(a) < b.distanceTo(a); }); if (!takes) o.visible = !hides; else if (!!o.userData.through !== hides) { o.userData.through = hides; o.traverse((x) => { if (x instanceof THREE.Mesh) Object.assign(x.material, { transparent: hides, opacity: hides ? .3 : 1, depthWrite: !hides, needsUpdate: true }); }); }
     }
     if (this.rooms.length) {
       this.inside = Number(this.rooms.some((x) => within(x, c.position))); this.dark += (this.inside - this.dark) * (1 - Math.exp(-real * USED)); if (Math.abs(this.inside - this.dark) < .005) this.dark = this.inside;

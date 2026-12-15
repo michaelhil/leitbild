@@ -38,7 +38,7 @@ tags: [wheel-loader, driving, simulation, training, remote-operation]
 | Float: the arms follow the ground | B | none |
 | Horn; engine off and on | H; Esc | B; none |
 | Next view; sound on and off | C; M | View; none |
-| Start, wait, go on | Enter, or simply drive: any of its keys starts it | Menu |
+| Start, pause, continue (the button pulses while it waits) | Enter, or simply drive: any of its keys starts it | Menu |
 
 - **Return to dig and float are refused with a load in the bucket,** and the line says why. Before that rule, one slip of a finger spilt 3.5 t.
 - **The small line at the foot** shows load, edge height, bucket angle, pedals, levers, and whatever is switched on. It moves, grows at its corner and opens for everything else: lever lock, added delay, all switches.
@@ -52,8 +52,10 @@ Until now only a made-up controller, worked by a script, has driven the loader. 
 
 ## The simple way
 
-Arrows go and turn. `1` Dig, `2` Carry, `3` Up, `4` Tip. The driver in the run keeps to 8 km/h with the arms down and 4 km/h with them up, and stops when told nothing.
-It gives way as soon as somebody takes a real lever, pedal, direction or parking brake. A scripted guest put 6.9 t on the lorry in 30 s from before the heap.
+Arrows go and turn. `1` Dig, `2` Carry, `3` Up, `4` Tip. The driver in the run goes 12 km/h straight on, 8 in the tightest bend and 4 with the arms right up.
+Told nothing more, he lets it roll and brakes more and more, within four metres; with the arms up at once. He stays in gear until it stands, so that short presses add up. He gives accelerator while he steers.
+The first driver kept to 8 km/h, braked at every letting go and changed gear at every press: "as if it has the handbrake on" (the owner, on the first evening). With a key held, a beginner's machine stood nearly still a third of the time.
+It gives way as soon as somebody takes a real lever, pedal, direction or parking brake. A scripted guest put 7.3 t on the lorry in 31 s from before the heap.
 At the end the view rises, so that the guest sees what lies on the lorry.
 Lessons 1 to 6 and the controller do not have this way.
 
@@ -63,7 +65,9 @@ Lessons 1 to 6 and the controller do not have this way.
 ## Three views
 
 - **Cab:** from the driver's eye, 75° across. The head turns by half the bend and goes up with the raised bucket. With the bucket flat, **the cutting edge cannot be seen**, as in the real machine: its own back hides it.
-- **Outside:** turns with the machine. The best one for seeing the gap to the lorry.
+- **Outside:** turns with the machine. The best one for seeing the gap to the lorry. What stands between the eye and the machine gets out of the way, as walls do in the rooms:
+  the wall is not drawn, the lorry is seen through, and gravel sinks to the line of sight. In the run nothing of it moves.
+- The simple way has the first two, side by side in the line; `C` goes from one to the other.
 - **Rear:** mirrored like a screen in a cab, from the skyline down to the machine's own tail.
 
 ## How the digging is worked out
@@ -127,7 +131,8 @@ A walk round the machine before starting; a lesson on the remote station (delay,
 - **Distance.** A picture has no depth; everybody stops too early or too late at first. The bucket's shadow on the lorry helps most.
 - **Their own levers.** Most machines of this kind have two levers and a steering wheel; this one has the single lever and the steering lever, both extras. With two levers, tipping is *forward* and not to the right.
 - **Ground.** No mud, ruts, slope or wet gravel, and no big stone that stops the bucket.
-- **Sound.** Engine, pumps, wheels, blows, horn and reversing signal are there; digging and pouring gravel are not. It runs on the finished page, but nobody has listened to it yet.
+- **Sound.** Engine, wheels, blows, horn and reversing signal are there, and gravel that is dug or poured, as loud as there is much of it; the pumps are not. The first sound was "super-annoying" (the owner). The engine is now heard an octave below its real beat,
+  twice muffled, and all of it some 15 dB quieter to the ear: "better for sure" (the owner).
 - **People.** Nobody walks in this yard. In a real one that is the first danger.
 
 It is practice for the order of the work and not a qualification. In a published trial with three experienced operators, loading by remote control took 70 % longer a round and moved 42 % less ([study, 2018](https://www.ijeetc.com/uploadfile/2018/0720/20180720114614171.pdf)).

@@ -3255,4 +3255,23 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 - An address in a list of sources reads "link" on the component pages and no longer the site's name.
 - The last full check failed once, on the sound: with the stones as chance has them, 2 of 60 runs passed what a loudspeaker can. The sum of the voices now has an
   upper bound that nothing passes, and the test tries it with every stone as large as it can be.
+- Released: f3062db, after a full check without a failure. Tried on the public site: all 29 steps of taking apart, and the guest's round driven with real keys
+  (6.9 t on the lorry in 30 s), no page error. Not tried by anybody yet: the sound by ear, a real controller, the guest's round by a person who has not seen it.
 - Open: nobody from the trade has seen it; a rig does not drive it yet; no lesson on the remote station and none on the walk round the machine.
+
+**The same evening** — The owner drove the released loader and named five things; all five are changed ([driving and lessons](77-wheel-loader/driving-and-lessons.md)).
+
+- "it moves a bit and then seems to be dragging, as if it has the handbrake on", "cant steer and drive at the same time": the page kept time and read both keys; the driver of the simple way was too careful.
+  He now rolls on, stays in gear between presses, turns round in half the time, goes 12 km/h instead of 8, and gives accelerator while he steers (a full bend from cruising in 1.3 s, before 2.3 s).
+- "the sound is super-annoying, needs to be much more subtle and low-rpm like a diesel engine": an octave lower, muffled, some 16 dB quieter to the ear, no pump. With so little sound the upper bound made earlier that evening is not needed and is gone.
+- "the mountain of gravel gets in the way": gravel sinks out of the line of sight, the wall goes, the lorry is seen through.
+- "swtich between 1st person and 3rd person view": cab and outside stand side by side in the simple line.
+
+**21:08** — The owner's second drive, on the trial copy: "smoother and the sound is better for sure, but occasioanlly the wheels stop turning even thou the digger is still moving". The wheels did stand for half of every turn, also in the released version; mended and tested ([what went wrong](77-wheel-loader/how-it-was-done.md#what-went-wrong-and-how-it-was-put-right)).
+Also on their word: gravel is heard when it is dug or poured; the button says *Continue* instead of *Go on*, and pulses while the run waits.
+
+**21:15** — The owner's third look at the trial copy: "the gravel sounds like gurgling water. also when i use the buttons at the bottom (dig , carry etc), it often goes to pause. something funcamentally wrong there. fix and might it right for a novice user".
+
+- The page waits when its window is left. It listened in a way that also heard every button lose the keyboard to the next one: so each second click paused the run and let go of the keys. The check had clicked by script, which moves no keyboard; it now clicks with a real mouse, all buttons twice, with an arrow held ([what went wrong](77-wheel-loader/how-it-was-done.md#what-went-wrong-and-how-it-was-put-right)).
+- For a novice: any button or drawn lever starts a run that waits; a second press on Carry no longer stops it half way; Dig says when the bucket is down already; "Paused" says how to go on.
+- A stone was a short tone that fades, which is what a bubble is. It is now a crack of noise: the strongest frequency stands 13 dB above the middle one instead of 45.
