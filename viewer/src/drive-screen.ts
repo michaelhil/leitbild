@@ -21,8 +21,8 @@ export class Dash {
   show(lines: readonly (readonly [string, string])[], back: boolean) {
     this.look.map = back ? this.seen.texture : this.figures; const now = lines.flat().join("|"); if (now === this.was) return; this.was = now;
     const { width: w, height: h } = this.paint, g = this.paint.getContext("2d")!, row = h / lines.length; g.fillStyle = "#0b0f12"; g.fillRect(0, 0, w, h); g.textAlign = "center"; g.textBaseline = "middle";
-    lines.forEach(([word, figure], i) => {
-      const at = row * i; if (i) { g.fillStyle = "#39434a"; g.fillRect(w * .12, at - 1, w * .76, 2); }
+    lines.forEach(([name, figure], i) => {
+      const at = row * i, word = name[0]!.toUpperCase() + name.slice(1); if (i) { g.fillStyle = "#39434a"; g.fillRect(w * .12, at - 1, w * .76, 2); }
       const fit = (text: string, size: number, weight: number) => { g.font = `${weight} ${size}px system-ui, sans-serif`; const wide = g.measureText(text).width; if (wide > w * .86) g.font = `${weight} ${size * w * .86 / wide}px system-ui, sans-serif`; };
       g.fillStyle = "#aab4b9"; fit(word, h * .075, 500); g.fillText(word, w / 2, at + row * .24); g.fillStyle = i ? "#f1f3f2" : "#ffc94d"; fit(figure, h * .19, 650); g.fillText(figure, w / 2, at + row * .6);
     });
