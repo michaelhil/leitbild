@@ -7,6 +7,7 @@ import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { type Field, block, both, cut, join, limb, rod, slab, solidOf } from "../../../generator/field.ts";
 import { hex, pierced, turned } from "../../../generator/skin.ts";
 import { type C, LEFT, RIGHT, ROWS, blockEnds, mirrorX, cylinders, deckOf, flywheelAt, freeEnd, inBank, onRow, opened, pumpAxis, range, rowPoint } from "./lib/engine-bank.ts";
+import { pipeWay } from "./fuel.ts";
 import { aimAt, alongY, barY, below, bowl, circle, coil, hull, nut, piercedY, plateX, rect, repeatY, turnedY } from "./lib/engine-shapes.ts";
 
 const GAP = (c: C) => c.p("fits.gap");
@@ -90,8 +91,8 @@ function rods(c: C, i: number) {
 function piston(c: C, open: boolean): Mesh[] {
   const k = c.kit, R = c.p("engine.bore") / 2 - GAP(c) / 2, top = c.p("piston.crown"), skirt = c.p("piston.skirt"), [bw, bd] = c.arr("piston.bowl") as number[], [wall, crown] = c.arr("piston.wall") as number[];
   const [pitch, gh, gd] = c.arr("piston.grooves") as number[], [pd, pl] = c.arr("piston.pin") as number[], prof: Vec2[] = [];
-  // the bowl in the crown: a smooth trough round a low cone in the middle, as deep as `bd`, out to `bw`, then a rounded lip
-  for (const [r, f] of [[0, 0.5], [0.15, 0.62], [0.3, 0.85], [0.45, 1], [0.6, 0.97], [0.75, 0.8], [0.88, 0.55], [1, 0.3]] as const) prof.push([bw * r, top - bd * f]);
+  // the bowl in the crown: a smooth trough round a low middle, as deep as `bd` halfway out to `bw`, half as deep in the middle and at its edge
+  for (let q = 0; q <= 6; q++) { const t = q / 6; prof.push([bw * t, top - bd * (1 - 2 * (t - 0.5) ** 2)]); }
   prof.push([bw + gd, top]);
   if (!open) return [turned(k, [[0, top], [R, top], [R, -skirt], [0, -skirt]], 16)];
   prof.push([R - gd, top], [R, top - gd]);
@@ -222,7 +223,17 @@ function cover(c: C): Mesh {
   const [bf, bh] = c.arr("cover.bolts") as number[], n = c.p("cover.bolt_count"), bolts = range(n).map((q) => k.translate(hex(k, bf, bh), [((q - (n - 1) / 2) * cw) / n, mid - ch * lean, hz + ch]));
   return k.merge(bowl(k, outer, inner, [0, mid - ch * lean, hz + ch], [0, mid - (ch - wall) * lean, hz + ch - wall]), ...bolts);
 }
-const covers = (c: C, s: number): Part[] => [c.kit.part("cover_grey", cylinders(c).map((y) => headToRow(c, cover(c), y, s)))];
+/** The pedestal cast on a cover's top that the injection pipe's clamp sits on, in the model's frame for the cylinder at y = 0 of the left row:
+ *  from the cover up to a gap under the pipe, where the pipe is lowest over it (the bent pipe runs under the corner of its way). */
+function pedestal(c: C): Mesh {
+  const k = c.kit, { way, clamp: [cb, ct] } = pipeWay(c), od = c.arr("pipe.size")[0] as number, [cw, cd] = c.arr("pipe.clamp") as number[];
+  const up: Vec3 = [ct[0] - cb[0], ct[1] - cb[1], ct[2] - cb[2]], l = Math.hypot(...up), n: Vec3 = [up[0] / l, up[1] / l, up[2] / l], foot = Math.hypot(cw, cd) / 2 + c.p("pipe.bend") / 4;
+  const over = way.map((p) => { const v: Vec3 = [p[0] - cb[0], p[1] - cb[1], p[2] - cb[2]], t = v[0] * n[0] + v[1] * n[1] + v[2] * n[2]; return { t, off: Math.hypot(v[0] - t * n[0], v[1] - t * n[1], v[2] - t * n[2]) }; });
+  const h = Math.min(...over.filter((o) => o.off <= foot).map((o) => o.t)) - od / 2 - GAP(c);
+  // it stands on the cover's top, two gaps under the foot of the clamp's way
+  return aimAt(k, k.translate(k.roundedBox(cw, cd, h + 2 * GAP(c), cw / 4, { segments: 1 }), [0, 0, -2 * GAP(c)]), cb, up, [0, 1, 0]);
+}
+const covers = (c: C, s: number): Part[] => { const p = pedestal(c); return [c.kit.part("cover_grey", cylinders(c).flatMap((y) => [headToRow(c, cover(c), y, s), s === LEFT ? c.kit.translate(p, [0, y, 0]) : mirrorX(c.kit.translate(p, [0, y, 0]))]))]; };
 
 // ---- doors of the crankcase
 function door(c: C): Mesh {

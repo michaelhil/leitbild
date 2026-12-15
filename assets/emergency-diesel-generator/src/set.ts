@@ -129,8 +129,9 @@ function cooler(c: C): Part[] {
   const legs = [-1, 1].flatMap((s) => [y0 + legW, back].map((y) => box(c, [s * (cw / 2 - legW), y - legW / 2, c.p("frame.top")], [s * cw / 2, y + legW / 2, top - ch + lid])));
   // the cooled air goes on through a short square duct into the receiver in the V, the tray's hollow foot; a flange where it is bolted on
   const [fw, f0, f1] = c.arr("tray.foot") as number[], tw = c.p("tray.wall"), ty = y0 + c.arr("tray.span")[0]!, rim = c.p("cooler.flange");
-  const ring = (o: number) => [[-fw / 2 - o, f0 - o], [fw / 2 + o, f0 - o], [fw / 2 + o, f1 + o], [-fw / 2 - o, f1 + o]] as Vec2[], inner = rect(k, 0, (f0 + f1) / 2, fw - 2 * tw, f1 - f0 - 2 * tw, tw);
-  const duct = [piercedY(k, ring(0), [inner], y0 + cl - lid, ty - g), piercedY(k, ring(rim), [inner], ty - g - tw, ty - g, g)];
+  // (it enters the block's slot under the tray a gap off the slot's floor; its flange is at the cooler, in front of the block)
+  const ring = (o: number) => [[-fw / 2 - o, f0 + g - o], [fw / 2 + o, f0 + g - o], [fw / 2 + o, f1 + o], [-fw / 2 - o, f1 + o]] as Vec2[], inner = rect(k, 0, (f0 + f1) / 2, fw - 2 * tw, f1 - f0 - 2 * tw, tw);
+  const duct = [piercedY(k, ring(0), [inner], y0 + cl - lid, ty - g), piercedY(k, ring(rim), [inner], y0 + cl, y0 + cl + tw, g)];
   return [k.part("aux_paint", body, ...boxes, ...ducts, ...legs, ...duct)];
 }
 
@@ -142,19 +143,21 @@ function exhaust(c: C, s: number): Part[] {
   // tighter than the pipe allows, none running into the next. The pipe along the row ends at the generator's end in a dished end.
   const rt = c.arr("turbo.back")[0] / 2 + g, wide = tx + rt + c.p("exhaust.bend") + d / 2, r = c.p("exhaust.bend"), q = c.p("exhaust.segments");
   const end = ys.at(-1)! + pitch / 2, half = (ys[0]! + end) / 2, rise = bends([[x, half, z], [x, turbine, z], [wide, turbine, z + wide - x], [wide, turbine, tz], [tx + rt + wall, turbine, tz]], r, q / 3);
-  const dish: Vec2[] = range(q / 4 + 1).map((i): Vec2 => { const a = (i / (q / 4)) * (Math.PI / 2); return [(d / 2) * Math.cos(a), wall * 2 + (d / 4) * Math.sin(a)]; });
-  const parts = [pipe(k, [[x, end, z], [x, half, z]], d / 2, d / 2 - wall, q), k.tubePath(rise, d / 2, { segments: q }), turnedY(k, [[0, 0], [d / 2, 0], ...dish, [0, wall * 2 + d / 4]], [x, end - g, z], q)];
+  // the dished end a shell as thick as the pipe's wall: out over the outer dish, back under the inner one
+  const dishOf = (r: number, h: number): Vec2[] => range(q / 4 + 1).map((i): Vec2 => { const a = (i / (q / 4)) * (Math.PI / 2); return [r * Math.cos(a), wall * 2 + h * Math.sin(a)]; });
+  const dish: Vec2[] = [[d / 2 - wall, 0], [d / 2, 0], ...dishOf(d / 2, d / 4), ...dishOf(d / 2 - wall, d / 4 - wall).reverse()];
+  const parts = [pipe(k, [[x, end, z], [x, half, z]], d / 2, d / 2 - wall, q), pipe(k, rise, d / 2, d / 2 - wall, q), turnedY(k, dish, [x, end - g, z], q)];
   const [bf, bh] = c.arr("exhaust.bolts") as number[], nb = c.p("exhaust.bolt_count"), ring = (y: number, face: number) => range(nb).map((i) => { const a = ((i + 0.5) / nb) * 2 * Math.PI; return k.translate(k.rotate(nut(k, bf, bh), [1, 0, 0], -face * Math.PI / 2), [x + (d / 2 + (wall * 3) / 2) * Math.cos(a), y, z + (d / 2 + (wall * 3) / 2) * Math.sin(a)]); });
-  const alongX = (m: Mesh, p: Vec3) => k.translate(k.rotate(m, [0, 1, 0], Math.PI / 2), p), fr = d / 2 + wall * 3;
-  const atTurbine = [alongX(turned(k, [[0, 0], [fr, 0], [fr, wall * 2], [0, wall * 2]], q), [tx + rt, turbine, tz]),
-    ...range(nb).map((i) => { const a = ((i + 0.5) / nb) * 2 * Math.PI; return alongX(nut(k, bf, bh), [tx + rt + wall * 2, turbine + (d / 2 + wall * 1.5) * Math.cos(a), tz + (d / 2 + wall * 1.5) * Math.sin(a)]); })];
-  const flanges = [barY(k, fr, half - wall, half + wall, x, z, q, g), ...ring(half + wall, 1), ...ring(half - wall, -1), ...atTurbine];
+  const fr = d / 2 + wall * 3, zj = (z + wide - x + tz) / 2;
+  const upright = [k.translate(turned(k, [[0, -wall], [fr, -wall], [fr, wall], [0, wall]], q), [wide, turbine, zj]),
+    ...range(nb).map((i) => { const a = ((i + 0.5) / nb) * 2 * Math.PI; return k.translate(nut(k, bf, bh), [wide + (d / 2 + (wall * 3) / 2) * Math.cos(a), turbine + (d / 2 + (wall * 3) / 2) * Math.sin(a), zj + wall]); })];
+  const flanges = [barY(k, fr, half - wall, half + wall, x, z, q, g), ...ring(half + wall, 1), ...ring(half - wall, -1), ...upright];
   // branches: from the head's outlet, square to its face, into the pipe's side
   const b = c.p("place.bank"), n: Vec3 = [Math.cos(b), 0, -Math.sin(b)], deck = deckOf(c), zc = c.p("place.crank");
   const face: Vec3 = [(hx / 2 + ft) * Math.cos(b) + (deck + fz) * Math.sin(b), 0, zc - (hx / 2 + ft) * Math.sin(b) + (deck + fz) * Math.cos(b)];
   const reach = (x - d / 2 + wall - face[0]) / n[0], bd = c.p("exhaust.branch");
   // each branch with a bolted joint halfway, so that it reads as a pipe of its own between head and exhaust pipe
-  const joint = turned(k, [[0, reach / 2 - wall * 2], [bd / 2 + wall * 2, reach / 2 - wall * 2], [bd / 2 + wall * 2, reach / 2 - g / 2], [bd / 2 + wall, reach / 2 - g / 2], [bd / 2 + wall, reach / 2 + g / 2], [bd / 2 + wall * 2, reach / 2 + g / 2], [bd / 2 + wall * 2, reach / 2 + wall * 2], [0, reach / 2 + wall * 2]], (q * 2) / 3);
+  const joint = turned(k, [[0, reach / 2 - wall * 2], [bd / 2 + wall * 2, reach / 2 - wall * 2], [bd / 2 + wall * 2, reach / 2 + wall * 2], [0, reach / 2 + wall * 2]], (q * 2) / 3);
   for (const y of ys) {
     parts.push(k.translate(k.rotate(k.rotate(pierced(k, k.roundedRectOutline(fh, fw, bd / 4, 3), [], ft, g), [0, 0, 1], 0), [0, 1, 0], Math.PI / 2 + b), [face[0], y, face[2]]));
     parts.push(k.translate(k.rotate(k.merge(k.cylinder(bd / 2, reach, { segments: (q * 2) / 3 }), joint), [0, 1, 0], Math.PI / 2 + b), [face[0], y, face[2]]));
@@ -194,7 +197,7 @@ function pipesAndFilters(c: C): Part[] {
     const bottom = c.arr("frame.plates")[2] as number, up = (p: Vec3) => k.translate(k.tube(wd / 2 + fl, wd / 2 - wall, fl / 2, { segments: 24 }), p);
     const inWay = bends([[s * px, fe + wd * 2, 0], [s * px, fe + wd * 2, pz], [s * px, pumpY - g, pz]], wd, 6);
     const outWay: Vec3[] = [[s * xo, fe + cl / 3, bottom + g], [s * xo, fe + cl / 3, cool - g]];
-    steel.push(k.tubePath(inWay, wd / 2, { segments: 16 }), k.tubePath(outWay, wd / 2, { segments: 16 }), up([s * px, fe + wd * 2, zi]), up([s * xo, fe + cl / 3, bottom + g + fl]));
+    steel.push(k.tubePath(inWay, wd / 2, { segments: 16 }), k.tubePath(outWay, wd / 2, { segments: 16 }), up([s * px, fe + wd * 2, zi]));
   }
   // filters: oil at the generator's end of the right row, fuel at the free end, where the fuel comes in
   const [od, oh, ox, oy] = c.arr("pipes.oil_filter") as number[], [fd, fh, fy] = c.arr("pipes.fuel_filter") as number[], [fx, fiy, fiz] = c.arr("pipes.fuel_in") as number[], top = c.p("frame.top");
@@ -208,8 +211,8 @@ function pipesAndFilters(c: C): Part[] {
   for (const dy of [-pw / 3, pw / 3]) paint.push(box(c, [px0 - pt, pyy + dy - pt / 4, top], [px0 - pt / 2, pyy + dy + pt / 4, pzz - ph / 2]));
   for (let i = 0; i < 9; i++) {
     const p: Vec3 = [px0, pyy + ((i % 3) - 1) * pw / 3, pzz + (1 - Math.floor(i / 3)) * ph / 3];
-    const a = -Math.PI / 4 + (i % 4) * (Math.PI / 6), nl = gd * 0.36;
-    dark.push(k.translate(k.rotate(k.tube(gd / 2, gd / 2 - g * 3, pt / 2 + g * 2, { segments: 16 }), [0, 1, 0], Math.PI / 2), p), k.translate(k.rotate(k.box(g, nl, g * 2), [1, 0, 0], a), [p[0] + pt / 2 + g * 1.5, p[1] + (nl / 2) * Math.cos(a), p[2] + (nl / 2) * Math.sin(a)]));
+    const a = -Math.PI / 4 + (i % 4) * (Math.PI / 6), nl = (gd * 3) / 8;
+    dark.push(k.translate(k.rotate(k.tube(gd / 2, gd / 2 - g * 3, pt / 2 + g * 2, { segments: 16 }), [0, 1, 0], Math.PI / 2), p), k.translate(k.rotate(k.box(g, nl, g * 2), [1, 0, 0], a), [p[0] + pt / 2 + (g * 3) / 2, p[1] + (nl / 2) * Math.cos(a), p[2] + (nl / 2) * Math.sin(a)]));
     faces.push(k.translate(k.rotate(k.cylinder(gd / 2 - g * 2, pt / 2 + g, { segments: 16 }), [0, 1, 0], Math.PI / 2), p));
   }
   // the governor on the drive's gear case
@@ -229,7 +232,7 @@ function platform(c: C): Part[] {
   const n = Math.max(2, Math.ceil((y1 - y0) / step)), posts = range(n + 1).map((i) => y0 + post / 2 + ((y1 - y0 - post) * i) / n);
   const tube = (a: Vec3, b: Vec3) => k.tubePath([a, b], post / 2, { segments: 10 });
   // every rail ends on a post's axis, inside it; where a top rail meets a post or turns a corner, a ball covers the joint
-  const ball = (x: number, y: number) => k.translate(k.sphere(post * 0.62, { segments: 8 }), [x, y, deck + rail]);
+  const ball = (x: number, y: number) => k.translate(k.sphere((post * 5) / 8, { segments: 8 }), [x, y, deck + rail]);
   for (const y of posts) yellow.push(tube([out - post / 2, y, deck + toe], [out - post / 2, y, deck + rail]));
   for (const h of [rail, rail / 2]) yellow.push(tube([out - post / 2, y0 + post / 2, deck + h], [out - post / 2, y1 - post / 2, deck + h]));
   const [lw, rung, off] = c.arr("platform.ladder") as number[], lx0 = (edge + out) / 2 - lw / 2, lx1 = lx0 + lw, ly = y0 - off;

@@ -96,14 +96,14 @@ function smooth(points: Vec3[], r: number, steps: number): Vec3[] {
   const len = (i: number) => Math.hypot(...([0, 1, 2].map((a) => points[i + 1]![a]! - points[i]![a]!)) as [number, number, number]), out: Vec3[] = [points[0]!];
   for (let i = 1; i + 1 < points.length; i++) {
     const a = norm(points[i - 1]!.map((v, j) => v - points[i]![j]!) as Vec3), b = norm(points[i + 1]!.map((v, j) => v - points[i]![j]!) as Vec3), half = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))) / 2;
-    const room = Math.min(len(i - 1) * (i === 1 ? 0.9 : 0.5), len(i) * (i + 2 === points.length ? 0.9 : 0.5));
+    const room = Math.min(len(i - 1) * (i === 1 ? 1 : 0.5), len(i) * (i + 2 === points.length ? 1 : 0.5));
     out.push(...bends([points[i - 1]!, points[i]!, points[i + 1]!], Math.min(r, room * Math.tan(half)), steps).slice(1, -1));
   }
   return [...out, points.at(-1)!];
 }
 /** The way of the left row's pipe of the cylinder at y = 0, in the model's frame: out of the pump, over the cover, up the gap and into the
  *  injector's arm; as high over the cover as its length leaves; and where its clamp stands on the cover, from the cover up to the pipe. */
-function pipeWay(c: C): { way: Vec3[]; clamp: [Vec3, Vec3] } {
+export function pipeWay(c: C): { way: Vec3[]; clamp: [Vec3, Vec3] } {
   const [od, , length] = c.arr("pipe.size") as number[], air = c.p("pipe.air"), [nf, nh] = c.arr("pipe.nut") as number[], cover = c.arr("cover.size") as number[], head = c.arr("head.size")[2] as number;
   const { end, u } = pumpAxis(c), dir = (p: Vec3): Vec3 => { const o = injectorPoint(c, [0, 0, 0]), q = injectorPoint(c, p); return [q[0] - o[0], q[1] - o[1], q[2] - o[2]]; };
   const a = dir(ARM(c)), d = dir([0, 0, 1]), q0 = injectorPoint(c, along([0, 0, c.p("injector.arm_at")], ARM(c), armEnds(c).end)), q1 = along(q0, a, nh + nf);
@@ -118,20 +118,16 @@ function pipeWay(c: C): { way: Vec3[]; clamp: [Vec3, Vec3] } {
   return { way: way(lo), clamp: [at2(-air - od / 2 + c.p("fits.gap") * 2), at2(lo)] };
 }
 const norm = (v: Vec3): Vec3 => { const l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; };
-/** A pipe, and apart from it the clamp that holds it to the cover: a block from the cover up round the pipe. */
-function onePipe(c: C, hollow: boolean): [Mesh, Mesh] {
-  const k = c.kit, g = GAP(c), [od, id] = c.arr("pipe.size") as number[], [nf, nh] = c.arr("pipe.nut") as number[], spg = c.arr("injector.filter")[4] as number, { way, clamp: [cb, ct] } = pipeWay(c);
+function onePipe(c: C, hollow: boolean): Mesh {
+  const k = c.kit, g = GAP(c), [od, id] = c.arr("pipe.size") as number[], [nf, nh] = c.arr("pipe.nut") as number[], spg = c.arr("injector.filter")[4] as number, { way } = pipeWay(c);
   const body = hollow ? pipe(k, way, od / 2, id / 2, 12) : k.tubePath(way, od / 2, { segments: 8 }), { u, end } = pumpAxis(c), e = armEnds(c);
-  const up: Vec3 = [ct[0] - cb[0], ct[1] - cb[1], ct[2] - cb[2]], cl = Math.hypot(...up), [cw, cd] = c.arr("pipe.clamp") as number[];
-  const clamp = aimAt(k, k.translate(k.roundedBox(cw, cd, cl + od, cw / 4, { segments: 2 }), [0, 0, (cl + od) / 2]), cb, up, [0, 1, 0]);
   const nut = (p: Vec3, q: Vec3) => aimAt(k, pierced(k, hexOutline(nf), [k.circleOutline(spg / 2 + g / 2, hollow ? 12 : 6)], nh, hollow ? g : 0), p, q);
   const arm = (t: number) => injectorPoint(c, along([0, 0, c.p("injector.arm_at")], ARM(c), t)), aw = arm(e.nut), ad = arm(e.nut + 1);
-  return [k.merge(body, nut(end, u), nut(aw, [ad[0] - aw[0], ad[1] - aw[1], ad[2] - aw[2]])), clamp];
+  return k.merge(body, nut(end, u), nut(aw, [ad[0] - aw[0], ad[1] - aw[1], ad[2] - aw[2]]));
 }
 const pipesOf = (c: C, s: number, which: (i: number) => boolean, hollow: boolean): Part[] => {
-  const k = c.kit, ones = onePipe(c, hollow), ys = cylinders(c);
-  const each = (one: Mesh) => k.merge(ys.flatMap((y, i) => (which(i) ? [s === LEFT ? k.translate(one, [0, y, 0]) : mirrorX(k.translate(one, [0, y, 0]))] : [])));
-  return [k.part("pipe_steel", each(ones[0])), k.part("fitting", each(ones[1]))];
+  const k = c.kit, one = onePipe(c, hollow), ys = cylinders(c);
+  return [k.part("pipe_steel", k.merge(ys.flatMap((y, i) => (which(i) ? [s === LEFT ? k.translate(one, [0, y, 0]) : mirrorX(k.translate(one, [0, y, 0]))] : []))))];
 };
 
 const changed = (name: string) => (c: C): Part => c.kit.part(MATERIAL[name]!, into(c, injectorParts(c)[name]!, cylinders(c)[opened(c)]!, LEFT));
