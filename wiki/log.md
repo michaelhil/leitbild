@@ -3264,4 +3264,7 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 - **Cooling water heat exchanger:** the ends of its four pipes with their flanges, studs and nuts, the two waters in two paints. The front was a blank plate with holes.
 - **Trip-and-throttle valve:** a cast pedestal with windows for a plain box, coupling halves on both ends of the shaft, open grating on platform and steps, the lagging one solid round the bend.
 - **Main steam safety valve:** the steam line it stands on is lagged, with bands; it was a bare stump.
+- A fresh designer, shown only pictures: trip valve and safety valve level with the coolant pump, the heat exchanger still cheaper (large bare plates, a blank nameplate). From that list: one
+  shade for a spring drawn in pieces, the platform's corner closed, truer rims on the valve body.
+- Left: the diesel injector's own page cuts it slantwise, for its lean is drawn into its shapes; rows of six-sided holes on the switchgear read as sunk bolts.
 - All of it is our own drawing, and the parameters say so. Nothing changed in the facts, the jobs or how a part comes out.

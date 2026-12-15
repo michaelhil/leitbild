@@ -26,7 +26,7 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
   under it); a clear material is not filled, and its far side is drawn, so that what it holds (acid in a jar) stays seen. Two parts
   that touch in the cut get different shades of their own colours, as a section drawing hatches neighbours differently: the larger keeps its
   colour, the smaller takes the first of four lighter or darker ones that stands off (`viewer/src/component-cut.ts`). So a shade tells parts
-  apart, not materials. The shades come from the model as built and the place of the plane alone: nothing changes colour while a part moves, and an
+  apart, not materials. A group that is all of one material is one thing and gets one shade: a spring drawn in pieces, so that it can be pressed. The shades come from the model as built and the place of the plane alone: nothing changes colour while a part moves, and an
   address always gives the same picture. A chosen part is tinted as it is outside. Taken apart, the part that is coming out, or
   came out last, is tinted; once all are out none is, and each shows its own material.
   Taken apart, the model is seen from the side its parts come out on, where the usual side hardly shows them, and nobody stands beside it; on a part
