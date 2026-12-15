@@ -20,7 +20,7 @@ export const inlet = (c: Ctx) => c.p("pipes.inlet");
 /** The swing bolts' angles. */
 export const boltAngles = (c: Ctx) => Array.from({ length: c.p("bolts.count") }, (_, i) => inlet(c) + c.p("bolts.start") + (i / c.p("bolts.count")) * TAU);
 /** Points of an arc round (x, y), from angle a0 to a1, n steps. */
-export const arc = (x: number, y: number, r: number, a0: number, a1: number, n: number): Corner[] => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / n; return [x + r * Math.cos(a), y + r * Math.sin(a)]; });
+export const arc = (x: number, y: number, r: number, a0: number, a1: number, n: number): [number, number][] => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / n; return [x + r * Math.cos(a), y + r * Math.sin(a)]; });
 /** A plate in the x-z plane, `t` thick across y and centred on it, from a mesh made in x-y and pushed up along z. */
 const upright = (k: Kit, m: Mesh, t: number): Mesh => k.translate(k.rotate(m, [1, 0, 0], Math.PI / 2), [0, t / 2, 0]);
 /** A fillet weld of leg `leg` along the line from `p` to `q`, in the corner between two faces whose outward directions are `u` and `v`. */
@@ -48,7 +48,7 @@ export function fork(c: Ctx, k: Kit): Mesh {
 export function pin(c: Ctx, k: Kit): Mesh {
   const [pd, pl] = c.arr("bolts.pin_size") as Vec2, [hd, ht, wt] = c.arr("bolts.pin_ends") as Vec3, side = c.p("blocks.slot") / 2 + c.p("blocks.cheek") + c.p("dome.gap") / 4;
   const across = (m: Mesh, y: number) => k.translate(k.rotate(m, [1, 0, 0], -Math.PI / 2), [c.p("bolts.circle") / 2, y, c.p("bolts.pin")]);
-  return k.merge(across(k.cylinder(pd / 2, pl, { segments: 16, bevel: pd / 10 }), -side - ht), across(k.cylinder(hd / 2, ht, { segments: 24, bevel: ht / 3 }), -side - ht), across(k.tube(hd / 2, pd / 2, wt, { segments: 24, bevel: wt / 4 }), side));
+  return k.merge(across(k.cylinder(pd / 2, pl, { segments: 16, bevel: pd / 10 }), -side - ht), across(k.cylinder(hd / 2, ht, { segments: 16, bevel: ht / 3 }), -side - ht), across(k.tube(hd / 2, pd / 2, wt, { segments: 16, bevel: wt / 4 }), side));
 }
 
 /** The ear on the cover's ring that a swing bolt swings into, in the bolt's frame: two cast cheeks standing on the ring and leaning out

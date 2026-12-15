@@ -24,7 +24,7 @@ function dome(c: Ctx): { steel: Mesh[]; lining: Mesh; inside: Mesh[] } {
   const dish = (a: number, f: (r: number) => number): Vec2[] => Array.from({ length: ELL }, (_, i) => { const r = a * Math.cos(((i + 1) / ELL) * Math.acos(hole / a)); return [r, f(r)]; });
   // the shell: flange, wall, dished top with the shaft's hole, in one turned solid
   const profile: Vec2[] = [[Ri + e, zJ], [R + fo - e, zJ], [R + fo, zJ + e], [R + fo, zJ + fh - e], [R + fo - e, zJ + fh], [R + w, zJ + fh], [R, zJ + fh + w], [R, zKd], ...dish(R, out), ...dish(Ri + L, steel).reverse(), [Ri + L, zKd], [Ri + L, zJ + e]];
-  const body = turned(k, profile, SEG), lining = turned(k, [[Ri + L, zJ + e], [Ri + L, zKd], ...dish(Ri + L, steel), ...dish(Ri, inn).reverse(), [Ri, zKd], [Ri, zJ + e]], SEG);
+  const body = turned(k, profile, SEG), lining = turned(k, [[Ri + L, zJ + e], [Ri + L, zKd], ...dish(Ri + L, steel), ...dish(Ri, inn).reverse(), [Ri, zKd], [Ri, zJ + e]], SEG / 2);   // smooth-shaded inside: half the points round
   const [bd] = c.arr("dome.boss") as Vec2, bossM = turned(k, [[hole, out(bd / 2) - e], [bd / 2, out(bd / 2) - e], [bd / 2, boss - e], [bd / 2 - e, boss], [hole, boss]], SEG / 2);
   // the slotted ears on the ring that the swing bolts' nuts bear on
   const one = ear(c, k), ears = boltAngles(c).map((a) => k.rotate(one, [0, 0, 1], a)), turn = inlet(c);
@@ -153,7 +153,7 @@ export const components: GroupModule["components"] = {
   C_vent_valve(c) {
     // the vent pipe from its coupling at the top up, out over the dome and down its side, between two swing bolts, to the valve
     const k = c.kit, [vr, vd, vh] = c.arr("small.vent") as Vec3, [vw, rp, zv] = c.arr("small.vent_pipe") as Vec3, va = inlet(c) + c.p("small.vent_angle"), { zKd } = shell(c), z0 = dished(c, zKd, 1)(vr) + vh, L = c.arr("small.valve")[0]! * vd;
-    const run = z0 + 1.5 * vd, line = pipe(k, bends([polar(vr, va, z0), polar(vr, va, run), polar(rp, va, run), polar(rp, va, zv + L / 2)], vd), vd / 2, vd / 2 - vw, 16);
+    const run = z0 + vd + vd / 2, line = pipe(k, bends([polar(vr, va, z0), polar(vr, va, run), polar(rp, va, run), polar(rp, va, zv + L / 2)], vd), vd / 2, vd / 2 - vw, 16);
     const v = ballValve(c, k, polar(rp, va, zv), [0, 0, -1], [-Math.sin(va), Math.cos(va), 0], vd);
     return [k.part("paint_body", line), k.part("dark_fitting", v.body, v.handle)];
   },

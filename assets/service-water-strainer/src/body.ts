@@ -22,7 +22,7 @@ function nozzles(c: Ctx) {
 
 function body(c: Ctx) {
   const k = c.kit, s = shell(c), { R, Ri, t, D, zB, zK, zJ, e, w } = s, [fh, fo] = s.flange, [gw, gd, gi] = c.arr("shell.groove") as Vec3, [bo, bi] = c.arr("pipes.blend") as Vec2;
-  const [dd, dw] = c.arr("small.drain") as number[], hole = dd! / 2 - dw!, step = TAU / SEG;
+  const [dd, dw] = c.arr("small.drain") as number[], hole = dd! / 2 - dw!;
   // rows of the straight wall, evenly from under the flange's weld down to the knuckle; then the dished end down to the drain's hole
   const zTop = zJ - fh - w, n = Math.max(2, Math.round((zTop - zK) / c.p("mesh.row"))), wall = Array.from({ length: n + 1 }, (_, i) => zTop - ((zTop - zK) * i) / n);
   const ell = (a: number, b: number): Vec2[] => Array.from({ length: ELL }, (_, i) => { const th = ((i + 1) / ELL) * Math.acos(hole / a); return [a * Math.cos(th), zK - b * Math.sin(th)]; });
@@ -30,11 +30,12 @@ function body(c: Ctx) {
   // the inside is lined: the steel ends shell.lining short of the inner radius, and the lining is a solid of its own
   const L = c.p("shell.lining"), within = (r: number, b: number): Vec2[] => [[r, zJ - e], [r, zJ - fh], ...wall.map((z): Vec2 => [r, z]), ...ell(r, b)], inner = within(Ri + L, D - t + L), lined = within(Ri, D - t);
   const rows = (line: Vec2[], z: number, span: number): [number, number] => [line.findLastIndex((p) => p[1] >= z + span), line.findIndex((p) => p[1] <= z - span)];
-  const half = (r: number, span: number) => Math.ceil(Math.asin(Math.min(1, span / r)) / step);
+  const half = (r: number, span: number, seg = SEG) => Math.ceil(Math.asin(Math.min(1, span / r)) / (TAU / seg));
   const N = nozzles(c), sk = new Skin();
   const out = cast(sk, outer, SEG, N.map((q) => { const span = q.ro + 2 * bo; return roundBranch(q.az, q.z, () => q.ro, [[R + 2 * bo, q.ro], [q.end, q.ro]], { half: half(R, span), rows: rows(outer, q.z, span), blend: bo, between: 4 }); }));
-  const surface = (s: Skin, line: Vec2[], r: number, off: number) => cast(s, line, SEG, N.map((q) => { const bore = q.bore + off, span = bore + 3 * bi; return roundBranch(q.az, q.z, () => bore, [[r + 2 * bi, bore], [q.end, bore]], { half: half(r, span), rows: rows(line, q.z, span), blend: bi, between: 3 }); }));
-  const close = (s: Skin, a: ReturnType<typeof cast>, b: ReturnType<typeof cast>) => { s.strip(a.first, b.first); s.strip(a.last, b.last); N.forEach((q, i) => s.zip(a.ends[i]!, b.ends[i]!, (p) => Math.atan2(p[2] - q.z, -p[0] * Math.sin(q.az) + p[1] * Math.cos(q.az)))); };
+  // inside, the lining and the steel behind it have half as many points round: the steel's inner face is never seen, and the lining is smooth-shaded
+  const IN = SEG / 2, surface = (s: Skin, line: Vec2[], r: number, off: number) => cast(s, line, IN, N.map((q) => { const bore = q.bore + off, span = bore + 3 * bi; return roundBranch(q.az, q.z, () => bore, [[r + 2 * bi, bore], [q.end, bore]], { half: half(r, span, IN), rows: rows(line, q.z, span), blend: bi, between: 3 }); }));
+  const close = (s: Skin, a: ReturnType<typeof cast>, b: ReturnType<typeof cast>) => { s.zip(a.first, b.first); s.zip(a.last, b.last); N.forEach((q, i) => s.zip(a.ends[i]!, b.ends[i]!, (p) => Math.atan2(p[2] - q.z, -p[0] * Math.sin(q.az) + p[1] * Math.cos(q.az)))); };
   close(sk, out, surface(sk, inner, Ri + L, L));
   const lk = new Skin(); close(lk, surface(lk, inner, Ri + L, L), surface(lk, lined, Ri, 0));
   const flanges = N.map((q) => flange(k, polar(q.end, q.az, q.z), [Math.cos(q.az), Math.sin(q.az), 0], q.bore, q.hub, q.ring, { count: q.holes[0]!, pitch: q.holes[1]! / 2, radius: q.holes[2]! / 2 }, e, q.seg));
@@ -100,8 +101,8 @@ function swingBolt(c: Ctx): Mesh {
   const k = c.kit, [pd] = c.arr("bolts.pin_size") as Vec2, [ed, et, neck] = c.arr("bolts.eye") as Vec3, [nf, nh] = c.arr("bolts.nut_size") as Vec2, [wd, wt] = c.arr("bolts.washer") as Vec2, b = c.p("bolts.size"), z0 = c.p("bolts.pin");
   const seat = c.p("bolts.nut") - nh / 2 - z0, re = ed / 2, np = pd / 2 + c.p("dome.gap"), mouth = Math.asin(np / re), e = c.p("shell.edge"), side = Math.acos((b / 2 + 2 * e) / re);
   // round the eye from the mouth's upper side over the neck and back to its lower side, then in along the mouth and round the pin
-  const outline: Vec2[] = [...arc(0, 0, re, Math.PI - mouth, Math.PI - side, 4), [-b / 2, neck], [b / 2, neck], ...arc(0, 0, re, side, -Math.PI + mouth, 20), [0, -np], ...arc(0, 0, np, -Math.PI / 2 + 0.3, Math.PI / 2 - 0.3, 8), [0, np]];
-  const eye = k.translate(k.rotate(k.extrude(outline, et, { bevel: e / 2 }), [1, 0, 0], Math.PI / 2), [0, et / 2, 0]);   // a larger bevel closes the mouth
+  const outline: Vec2[] = [...arc(0, 0, re, Math.PI - mouth, Math.PI - side, 4), [-b / 2, neck], [b / 2, neck], ...arc(0, 0, re, side, -Math.PI + mouth, 20), ...arc(0, 0, np, -Math.PI / 2, Math.PI / 2, 8)];
+  const eye = k.translate(k.rotate(k.extrude(outline, et, { bevel: e / 4 }), [1, 0, 0], Math.PI / 2), [0, et / 2, 0]);   // a larger bevel turns faces over at the mouth
   const bolt = k.translate(k.cylinder(b / 2, seat + nh + c.p("bolts.thread") - neck + e, { segments: 18, bevel: b / 10 }), [0, 0, neck - e]), washer = k.translate(k.tube(wd / 2, b / 2, wt, { segments: 24, bevel: wt / 4 }), [0, 0, seat - wt]);
   return k.merge(eye, bolt, washer, k.translate(hex(k, nf, nh), [0, 0, seat]));
 }
