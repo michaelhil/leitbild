@@ -1,0 +1,122 @@
+# A carrier for supplies: a steel tub on six soft tyres, a flat deck longer than half the machine, one upright head across the front with a mast that lies down
+# sideways into it. Nobody sits on it. Its facts are the shared component's (shared/components/src/common/supply-ground-vehicle); a size that is drawn too names
+# its fact (`fact` in params/).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle wheels; X points forward, Y to the left.
+# Names: the component's part "battery-pack" is the node C_battery_pack. Of boards and wheels there are several, each with a joint of its own: one assembly for the
+# kind (C_side_boards, C_wheel) and a node a place under it. Packs, motors, scanners and stop buttons are one node for all of a kind.
+# The three wheels of a side are coupled: the middle one leads (J_wheel_left, J_wheel_right, moved by simulations/ground), the two others follow.
+# Each load is a node C_load_<id>, the id as in simulations/ground/rows.ts, tagged "load"; its origin, the middle of its underside, is the point that meets D_load.
+# Here all three stand beside the machine ("surroundings"), so that the empty deck is seen first.
+#
+# This is the plain form: right size, places and outline, all joints, no fine detail, no marks. What is left out: work/drones/looks/supply-ground-vehicle.md.
+
+asset = "supply-ground-vehicle"
+title = "Supply ground vehicle"
+frame = "Metres, right-handed, Z up. The origin is on the ground under the middle wheels; X points forward, Y to the left."
+groups = ["body", "head", "drive", "load"]
+stage = { min = [-3.2, -2.7, -0.1], max = [1.8, 1.2, 2.0] }
+budget = { equal_once = true, primitives = 50 }
+
+[materials]
+# Warm light sheet above, near-black below, bare metal where the load lies; orange is what a hand moves.
+shell_paint = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62 }   # warm light grey, matt: head, deck's edge, boards, camera
+hull_black  = { color = "#292b2d", metallic = 0.0, roughness = 0.58 }   # folded plate: hull, hatch, mast, rims
+tyre_rubber = { color = "#3a3a39", metallic = 0.0, roughness = 0.92 }   # dull, a little dusty: tyres, bumper
+gloss_black = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # windows, scanner drums, low cameras
+heat_window = { color = "#4a4038", metallic = 0.6, roughness = 0.22 }   # dark bronze, never like clear glass
+hand_orange = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # latches, bolts, shackle pins, pack grips
+bare_alu    = { color = "#a9acad", metallic = 0.8, roughness = 0.48 }   # deck plate, packs
+steel_dull  = { color = "#83868a", metallic = 0.7, roughness = 0.50 }   # winch with its rope and hook
+pallet_wood = { color = "#a98f68", metallic = 0.0, roughness = 0.88 }
+box_grey    = { color = "#75808a", metallic = 0.0, roughness = 0.66 }
+tank_milky  = { color = "#d6d8ce", metallic = 0.0, roughness = 0.50 }
+strap_grey  = { color = "#4d5154", metallic = 0.0, roughness = 0.90 }
+lamp_white  = { color = "#e8e6df", metallic = 0.0, roughness = 0.25, emissive = "#fff3df" }   # in front
+lamp_red    = { color = "#8e1512", metallic = 0.0, roughness = 0.25, emissive = "#ff2a1a" }   # behind
+lamp_amber  = { color = "#c97a12", metallic = 0.0, roughness = 0.25, emissive = "#ff9d1e" }   # on top of the mast
+
+[nodes]
+C_supply_ground_vehicle = { label = "Supply ground vehicle", assembly = true }
+D_floor = { parent = "C_supply_ground_vehicle", label = "Ground under the middle wheels" }
+# ---- hull and deck
+C_hull = { parent = "C_supply_ground_vehicle", group = "body", label = "Hull", from = [30, 5] }
+C_hatch = { parent = "C_hull", group = "body", label = "Battery hatch", joints = ["J_hatch"], from = [205, 20] }
+C_battery_pack = { parent = "C_supply_ground_vehicle", group = "body", label = "Battery packs", joints = ["J_battery_pack"], from = [205, 20] }
+C_drive_motor = { parent = "C_supply_ground_vehicle", group = "body", label = "Drive motors" }
+C_bumper = { parent = "C_supply_ground_vehicle", group = "body", label = "Bumper", joints = ["J_bumper"], from = [25, 12] }
+C_winch = { parent = "C_supply_ground_vehicle", group = "body", label = "Winch", from = [15, 10] }
+C_deck = { parent = "C_supply_ground_vehicle", group = "body", label = "Deck", from = [140, 35] }
+D_load = { parent = "C_deck", label = "Where a load stands: middle of its underside", pos = ["deck.load", "0", "whole.deck"] }
+D_lamp_rear_left = { parent = "C_deck", label = "Red lamp behind, left; x the way it shines", pos = ["lamp_rear.at[0] - lamp_rear.size[0] / 2", "lamp_rear.at[1]", "lamp_rear.at[2]"], rpy = ["0", "0", "pi"] }
+D_lamp_rear_right = { parent = "C_deck", label = "Red lamp behind, right; x the way it shines", pos = ["lamp_rear.at[0] - lamp_rear.size[0] / 2", "-lamp_rear.at[1]", "lamp_rear.at[2]"], rpy = ["0", "0", "pi"] }
+C_side_boards = { parent = "C_supply_ground_vehicle", group = "body", label = "Boards", assembly = true }
+C_board_left = { parent = "C_side_boards", group = "body", label = "Board, left", joints = ["J_board_left"] }
+C_board_right = { parent = "C_side_boards", group = "body", label = "Board, right", joints = ["J_board_right"] }
+C_board_rear = { parent = "C_side_boards", group = "body", label = "Board, behind", joints = ["J_board_rear"] }
+C_stop_button = { parent = "C_supply_ground_vehicle", group = "body", label = "Stop buttons" }
+# ---- head, mast and camera
+C_head = { parent = "C_supply_ground_vehicle", group = "head", label = "Head", from = [30, 15] }
+D_charge_socket = { parent = "C_head", label = "Charging socket; z points out of it", pos = ["head.socket[0]", "head.width / 2 + head.socket[3]", "head.socket[1]"], rpy = ["-pi / 2", "0", "0"] }
+D_lamp_front_left = { parent = "C_head", label = "White lamp in front, left; x the way it shines", pos = ["head.depth[1] - ((slots.height[0] + slots.height[1]) / 2 - whole.deck) * tan(head.lean) - slots.deep + slots.back + slots.lamp[2]", "slots.lamp[0]", "(slots.height[0] + slots.height[1]) / 2"] }
+D_lamp_front_right = { parent = "C_head", label = "White lamp in front, right; x the way it shines", pos = ["head.depth[1] - ((slots.height[0] + slots.height[1]) / 2 - whole.deck) * tan(head.lean) - slots.deep + slots.back + slots.lamp[2]", "-slots.lamp[0]", "(slots.height[0] + slots.height[1]) / 2"] }
+C_mast = { parent = "C_supply_ground_vehicle", group = "head", label = "Mast", joints = ["J_mast_fold"], from = [40, 15] }
+C_camera_yoke = { parent = "C_mast", group = "head", label = "Camera head, the part that turns aside", joints = ["J_camera_pan"] }
+D_lamp_amber = { parent = "C_camera_yoke", label = "Amber lamp on top", pos = ["0", "0", "whole.height_up - camera.height"] }
+C_camera = { parent = "C_camera_yoke", group = "head", label = "Driving camera", joints = ["J_camera_tilt"], from = [20, 5] }
+C_laser_scanner = { parent = "C_supply_ground_vehicle", group = "head", label = "Laser scanners", from = [30, 10] }
+# ---- wheels: three of a side turn together
+C_wheel = { parent = "C_supply_ground_vehicle", group = "drive", label = "Wheels", assembly = true }
+C_wheel_front_left = { parent = "C_wheel", group = "drive", label = "Wheel, front left", joints = ["J_wheel_front_left"] }
+C_wheel_middle_left = { parent = "C_wheel", group = "drive", label = "Wheel, middle left", joints = ["J_wheel_left"] }
+C_wheel_rear_left = { parent = "C_wheel", group = "drive", label = "Wheel, rear left", joints = ["J_wheel_rear_left"] }
+C_wheel_front_right = { parent = "C_wheel", group = "drive", label = "Wheel, front right", joints = ["J_wheel_front_right"], rpy = ["0", "0", "pi"] }
+C_wheel_middle_right = { parent = "C_wheel", group = "drive", label = "Wheel, middle right", joints = ["J_wheel_right"], rpy = ["0", "0", "pi"] }
+C_wheel_rear_right = { parent = "C_wheel", group = "drive", label = "Wheel, rear right", joints = ["J_wheel_rear_right"], rpy = ["0", "0", "pi"] }
+# ---- places to look from; the first is the one a drive opens with
+D_camera = { parent = "C_camera", label = "What the driving camera looks from; x the way it looks, z up", pos = ["camera.size[0] / 2 + camera.day[2]", "camera.day[0]", "0"], view = { label = "Camera", across = "camera.across" } }
+D_camera_ahead = { parent = "C_deck", label = "Low camera in front; x the way it looks, z up", pos = ["low_cameras.at[0][0] + low_cameras.lens[1]", "low_cameras.at[0][1]", "low_cameras.at[0][2]"], rpy = ["0", "low_cameras.down", "low_cameras.turn[0]"], view = { label = "Ahead, low", across = "low_cameras.across" } }
+D_camera_behind = { parent = "C_deck", label = "Low camera behind; x the way it looks, z up", pos = ["low_cameras.at[1][0] - low_cameras.lens[1]", "low_cameras.at[1][1]", "low_cameras.at[1][2]"], rpy = ["0", "low_cameras.down", "low_cameras.turn[1]"], view = { label = "Behind, low", across = "low_cameras.across" } }
+D_camera_left = { parent = "C_deck", label = "Low camera on the left; x the way it looks, z up", pos = ["low_cameras.at[2][0]", "low_cameras.at[2][1] + low_cameras.lens[1]", "low_cameras.at[2][2]"], rpy = ["0", "low_cameras.down", "low_cameras.turn[2]"], view = { label = "Left, low", across = "low_cameras.across" } }
+D_camera_right = { parent = "C_deck", label = "Low camera on the right; x the way it looks, z up", pos = ["low_cameras.at[3][0]", "low_cameras.at[3][1] - low_cameras.lens[1]", "low_cameras.at[3][2]"], rpy = ["0", "low_cameras.down", "low_cameras.turn[3]"], view = { label = "Right, low", across = "low_cameras.across" } }
+# ---- what it carries, beside it
+C_load_pallet = { parent = "C_supply_ground_vehicle", group = "load", label = "Pallet with eight boxes", tags = ["load", "surroundings"], pos = ["load.pallet[0]", "load.pallet[1]", "0"] }
+C_load_rough = { parent = "C_supply_ground_vehicle", group = "load", label = "Two water tanks", tags = ["load", "surroundings"], pos = ["load.rough[0]", "load.rough[1]", "0"] }
+C_load_full = { parent = "C_supply_ground_vehicle", group = "load", label = "Two pallets, as much as it carries", tags = ["load", "surroundings"], pos = ["load.full[0]", "load.full[1]", "0"] }
+
+[joints]
+# what a hand moves
+J_hatch = { type = "revolute", axis = [0, -1, 0], pos = ["hull.belly[0] - (hatch.edge[0] - whole.clearance) * (hull.belly[0] - hull.stern[1][0]) / (hull.stern[1][1] - whole.clearance)", "0", "hatch.edge[0]"], lower = "0", upper = "hatch.open", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Shut", "Open"] }
+J_battery_pack = { type = "prismatic", axis = [-1, 0, 0], pos = ["pack.at[0]", "0", "pack.at[1]"], lower = "0", upper = "pack.out", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["In", "Out"] }
+J_bumper = { type = "prismatic", axis = [-1, 0, 0], pos = ["whole.length / 2", "0", "bumper.middle"], lower = "0", upper = "bumper.gives", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Free", "Pushed in"] }
+J_board_left = { type = "revolute", axis = [-1, 0, 0], pos = ["boards.side[1]", "whole.width / 2", "whole.deck"], lower = "0", upper = "boards.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+J_board_right = { type = "revolute", axis = [-1, 0, 0], pos = ["boards.side[1]", "-whole.width / 2", "whole.deck"], rpy = ["0", "0", "pi"], lower = "0", upper = "boards.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+J_board_rear = { type = "revolute", axis = [-1, 0, 0], pos = ["deck.ends[1]", "0", "whole.deck"], rpy = ["0", "0", "pi / 2"], lower = "0", upper = "boards.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+J_mast_fold = { type = "revolute", axis = [-1, 0, 0], pos = ["mast.foot[0]", "0", "mast.foot[1]"], lower = "0", upper = "mast.fold", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Up", "Laid down"] }
+# what a run moves: the camera, nought straight ahead and level; left and up are more
+J_camera_pan = { type = "revolute", axis = [0, 0, 1], pos = ["0", "0", "camera.height - mast.foot[1]"], lower = "camera.pan[0]", upper = "camera.pan[1]", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Right", "Left"] }
+J_camera_tilt = { type = "revolute", axis = [0, -1, 0], lower = "camera.tilt[0]", upper = "camera.tilt[1]", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"] }
+# and the wheels, rolling forward is more
+J_wheel_left = { type = "revolute", axis = [0, 1, 0], pos = ["0", "wheels.track / 2", "wheels.height"], lower = "-wheels.turn", upper = "wheels.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_wheel_front_left = { type = "revolute", axis = [0, 1, 0], pos = ["wheels.base / 2", "wheels.track / 2", "wheels.height"], lower = "-wheels.turn", upper = "wheels.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_wheel_left", points = [["-wheels.turn", "-wheels.turn"], ["wheels.turn", "wheels.turn"]] } }
+J_wheel_rear_left = { type = "revolute", axis = [0, 1, 0], pos = ["-wheels.base / 2", "wheels.track / 2", "wheels.height"], lower = "-wheels.turn", upper = "wheels.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_wheel_left", points = [["-wheels.turn", "-wheels.turn"], ["wheels.turn", "wheels.turn"]] } }
+J_wheel_right = { type = "revolute", axis = [0, 1, 0], pos = ["0", "-wheels.track / 2", "wheels.height"], lower = "-wheels.turn", upper = "wheels.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_wheel_front_right = { type = "revolute", axis = [0, 1, 0], pos = ["wheels.base / 2", "-wheels.track / 2", "wheels.height"], lower = "-wheels.turn", upper = "wheels.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_wheel_right", points = [["-wheels.turn", "-wheels.turn"], ["wheels.turn", "wheels.turn"]] } }
+J_wheel_rear_right = { type = "revolute", axis = [0, 1, 0], pos = ["-wheels.base / 2", "-wheels.track / 2", "wheels.height"], lower = "-wheels.turn", upper = "wheels.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_wheel_right", points = [["-wheels.turn", "-wheels.turn"], ["wheels.turn", "wheels.turn"]] } }
+
+[motion]
+J_hatch = ["C_hatch"]
+J_battery_pack = ["C_battery_pack"]
+J_bumper = ["C_bumper"]
+J_board_left = ["C_board_left"]
+J_board_right = ["C_board_right"]
+J_board_rear = ["C_board_rear"]
+J_mast_fold = ["C_mast", "C_camera_yoke", "D_lamp_amber", "C_camera", "D_camera"]
+J_camera_pan = ["C_camera_yoke", "D_lamp_amber", "C_camera", "D_camera"]
+J_camera_tilt = ["C_camera", "D_camera"]
+J_wheel_left = ["C_wheel_middle_left"]
+J_wheel_front_left = ["C_wheel_front_left"]
+J_wheel_rear_left = ["C_wheel_rear_left"]
+J_wheel_right = ["C_wheel_middle_right"]
+J_wheel_front_right = ["C_wheel_front_right"]
+J_wheel_rear_right = ["C_wheel_rear_right"]

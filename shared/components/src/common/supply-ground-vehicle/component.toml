@@ -132,6 +132,7 @@ label = "Hull"
 function = { value = "A closed steel tub, its bow and stern sloped like a boat's. It carries everything; axles and chains run inside, dry. Four lugs with shackles at its corners, for towing and for a crane." }
 material = "Welded steel plate, 3 to 6 mm"
 mass = { value = "486 kg", range = 100, evidence = "Plate 330, axle stubs, bearings and chains 95, cables, fans and hoses 49, lugs 8, rear lamps and low cameras 4." }
+density = { value = "6450 kg/m3", class = "computed", evidence = "486 kg over the 75.4 l its closed shape holds as drawn." }
 removable = false
 
 [types.deck]
@@ -141,6 +142,7 @@ label = "Deck"
 function = { value = "Flat, rough underfoot, longer than half the machine. Eight rings fold up for straps; a slotted edge takes hooks. People stand and kneel on it." }
 material = "Aluminium plate"
 mass = { value = "95 kg", range = 20 }
+density = { value = "1250 kg/m3", class = "computed", evidence = "95 kg over the 75.9 l its closed shape holds as drawn." }
 removable = false
 
 [types.side-boards]
@@ -150,6 +152,7 @@ label = "Side boards and tailboard"
 function = { value = "Up, they keep boxes on and guide a pallet or a stretcher. Let down, they hang beside the deck, and it is open on three sides." }
 material = "Folded aluminium sheet"
 mass = { value = "20 kg", range = 5, evidence = "All three: 8, 8 and 4." }
+density = { value = "6090 kg/m3", class = "computed", evidence = "20 kg over the 3.3 l its closed shape holds as drawn." }
 removable = false
 
 [types.head]
@@ -159,6 +162,7 @@ label = "Head"
 function = { value = "The upright box across the front: computers, radio, lamps and aerials, with a wall that stops the load from sliding forward. On its left end the main switch, the charging socket, the outlets and the battery gauge, each under a cap." }
 material = "Aluminium sheet, powder coated"
 mass = { value = "77 kg", range = 20, evidence = "Box 45, computers 24, panel 3, aerials and lamps 5." }
+density = { value = "490 kg/m3", class = "computed", evidence = "77 kg over the 157.0 l its closed shape holds as drawn; really it is hollow." }
 removable = false
 
 [types.mast]
@@ -168,6 +172,7 @@ label = "Mast with the driving camera"
 function = { value = "Holds the camera above the load. The camera head turns and tilts. Under low branches the mast is laid down sideways, by hand, into a trough in the head. The amber lamp sits on top." }
 material = "Aluminium tube"
 mass = { value = "12 kg", range = 4 }
+density = { value = "2570 kg/m3", class = "computed", evidence = "12 kg over the 4.7 l its closed shape holds as drawn." }
 removable = false
 
 [types.laser-scanner]
@@ -178,6 +183,7 @@ function = { value = "Finds people, walls and edges all round, and the way by a 
 material = "Dark window, aluminium cap"
 count = "2 count"
 mass = { value = "1.5 kg", range = 0.5 }
+density = { value = "2550 kg/m3", class = "computed", evidence = "1.5 kg over the 0.59 l its closed shape holds as drawn." }
 removable = false
 
 [types.bumper]
@@ -187,6 +193,7 @@ label = "Bumper"
 function = { value = "Stops the motors when something pushes it in." }
 material = "Rubber on a steel bar"
 mass = { value = "8 kg", range = 3 }
+density = { value = "630 kg/m3", class = "computed", evidence = "8 kg over the 12.6 l its closed shape holds as drawn." }
 removable = false
 
 [types.winch]
@@ -196,6 +203,7 @@ label = "Winch"
 function = { value = "Pulls the carrier out when it is stuck, on a tree or another vehicle: 20 m of rope, 1,500 kg. Nobody stands in line with a tight rope." }
 material = "Steel drum, plastic rope"
 mass = { value = "25 kg", range = 6 }
+density = { value = "8730 kg/m3", class = "computed", evidence = "25 kg over the 2.9 l its closed shape holds as drawn." }
 removable = false
 
 [types.stop-button]
@@ -206,6 +214,7 @@ function = { value = "One at each corner. Pressed, the power is off and the brak
 material = "Plastic"
 count = "4 count"
 mass = { value = "0.25 kg", range = 0.1 }
+density = { value = "6090 kg/m3", class = "computed", evidence = "0.25 kg over the 0.04 l its closed shape holds as drawn." }
 removable = false
 
 # ---- drive
@@ -217,6 +226,7 @@ function = { value = "Three of 10 kWh side by side in the stern. A hatch folds d
 material = "Lithium cells in an aluminium box"
 count = "3 count"
 mass = { value = "65 kg", range = 8, class = "computed", evidence = "10 kWh at 6.5 kg for each; real ones 6.2 [6] and 6.8 kg [2]." }
+density = { value = "1380 kg/m3", class = "computed", evidence = "65 kg over the 47.0 l its closed shape holds as drawn." }
 removable = true
 before-lifting = { value = ["Main switch off", "Rear hatch down, plug out, two people at the pack"] }
 
@@ -228,6 +238,7 @@ function = { value = "One for the left wheels, one for the right, each with gear
 material = "Cast aluminium, copper and steel"
 count = "2 count"
 mass = { value = "75 kg", range = 15 }
+density = { value = "1850 kg/m3", class = "computed", evidence = "75 kg over the 40.6 l its closed shape holds as drawn." }
 removable = false
 
 [types.wheel]
@@ -238,6 +249,7 @@ function = { value = "Six alike. The three of a side are coupled and always turn
 material = "Rubber tyre, steel rim"
 count = "6 count"
 mass = { value = "38 kg", range = 6 }
+density = { value = "440 kg/m3", class = "computed", evidence = "38 kg over the 86.9 l its closed shape holds as drawn; really it is hollow." }
 removable = false
 
 # ---- load
@@ -248,6 +260,7 @@ label = "Pallet with boxes"
 function = { value = "One of two that fit on the deck: eight boxes in two layers under two straps. Set on by fork-lift from the side or the rear." }
 material = "Wood and plastic"
 mass = { value = "225 kg", range = 60, evidence = "A pallet of 25 kg [12] and eight boxes of 25." }
+density = { value = "440 kg/m3", class = "computed", evidence = "225 kg over the 513.7 l its closed shape holds as drawn; really it is hollow." }
 removable = true
 before-lifting = { value = ["Carrier braked, nobody on the deck", "Side board down, straps off"] }
 

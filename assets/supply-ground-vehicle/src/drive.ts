@@ -1,0 +1,14 @@
+// The six wheels: one wheel, drawn once, its outer face to the left; the right ones stand turned round.
+import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
+import type { Mesh, Part } from "../../../generator/kit.ts";
+import type { Vec2, Vec3 } from "../../../generator/math.ts";
+import { rim, tyre } from "../../../generator/wheel.ts";
+
+function wheel(c: Ctx): Part[] {
+  const k = c.kit, out = (m: Mesh) => k.rotate(m, [1, 0, 0], -Math.PI / 2), two = (key: string) => c.arr(key) as Vec2, three = (key: string) => c.arr(key) as Vec3, bead = two("tyre.bead"), [round, corners] = two("rim.corners"), [high, foot, top, past, down, fade] = c.arr("tyre.bar") as [number, number, number, number, number, number];
+  const rubber = tyre(k, { radius: c.p("wheels.radius"), width: c.p("tyre.width"), bead, side: two("tyre.side"), tread: two("tyre.tread"), bars: { count: c.p("tyre.bars"), high, foot, top, past, down, fade, lean: c.p("tyre.lean") }, corners: round });
+  const steel = rim(k, { lip: two("rim.lip"), bead, dish: two("rim.dish"), well: two("rim.well"), hub: three("rim.hub"), nuts: three("rim.nuts"), count: c.p("rim.count"), axle: two("rim.axle"), corners });
+  return [k.part("tyre_rubber", out(rubber)), k.part("hull_black", ...steel.map(out))];
+}
+
+export const components: GroupModule["components"] = Object.fromEntries(["front", "middle", "rear"].flatMap((at) => ["left", "right"].map((side) => [`C_wheel_${at}_${side}`, wheel])));
