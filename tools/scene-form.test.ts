@@ -13,7 +13,7 @@ import { formProblems } from "../shared/scene-rules.ts";
 import { view } from "../shared/scene-view.ts";
 import { viewScene } from "../shared/scene-reader.ts";
 import { answers } from "../server/scene-answers.ts";
-import { DRAWN, toDoc, toScene } from "./scene-form.ts";
+import { DRAWN, toDoc, toScene } from "../shared/scene-form.ts";
 
 const ID = "00000000-0000-4000-8000-0000000000f0";
 let catalog: RoomCatalog;

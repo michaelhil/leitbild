@@ -8,17 +8,16 @@ import type { JointValue } from "./pose.ts";
 import type { PersonState } from "./person-state.ts";
 import type { RoomPerson } from "./room.ts";
 import type { SceneContent } from "./room-content.ts";
-import { clean, roomShape, type ShapeOpening, type ShapeWall, type XY } from "./room-shape.ts";
+import { clean, outlineProblem, roomShape, type ShapeOpening, type ShapeWall, type XY } from "./room-shape.ts";
 import { wallId, type OpeningPart, type RoomPart, type SceneConnection, type TrayPart, type WallPart } from "./scene.ts";
 import type { SceneView, ViewAsset } from "./scene-view.ts";
 
 type Raw = Record<string, any>;
-/** What is said about a scene, kept beside it (tools/scene-form.ts writes it from today's document). */
+/** What is said about a scene, kept beside it (shared/scene-form.ts writes it from today's document). */
 export interface Told { readonly version: number; readonly design?: Record<string, unknown>; readonly runs?: Readonly<Record<string, unknown>> }
 /** One room of a scene. Its walls and openings are in its own frame, which stands at "pose" in the scene. A wall two rooms
  *  share is in both, under its one id, and so are the doors in it, each seen from its own side. */
 export interface RoomView { id: string; label?: string; pose: Pose; room: RoomPart; walls: ShapeWall[]; openings: ShapeOpening[] }
-export interface RoomsView extends SceneView { rooms: RoomView[]; /** What is wrong between rooms: a shared wall whose two sides do not meet. */ problems: string[] }
 
 /** How a source of content is named among the things. */
 export const SHOWN = "shown.";
@@ -33,7 +32,8 @@ function roomOf(p: Placed, all: ReadonlyMap<string, Placed>): { view: RoomView; 
   const opening = (id: string, t: Thing): [string, OpeningPart] => [id, { kind: t.is, ...(t.label !== undefined && { label: t.label }), at: t.at, ...t.set } as unknown as OpeningPart];
   const wall = (name: string): WallPart => { const t = all.get(name)?.part as unknown as Thing | undefined; return { kind: "wall", ...t?.set, ...(t?.parts && { parts: Object.fromEntries(Object.entries(t.parts).map(([id, o]) => opening(id, o))) }) } as WallPart; };
   const room = { kind: "room", ...(label(p) !== undefined && { label: label(p) }), ...x, parts: Object.fromEntries(names.map((n, k) => [wallId(k), wall(n)])) } as RoomPart;
-  const shape = roomShape(room);
+  // A malformed outline gives no walls: whoever checks the scene says why.
+  const shape = room.outline !== undefined && outlineProblem(room.outline, room.width, room.depth) ? { walls: [], openings: [] } : roomShape(room);
   for (const w of shape.walls) w.id = names[w.index] ?? w.id;
   return { names, view: { id: p.id, ...(label(p) !== undefined && { label: label(p)! }), pose: p.pose!, room, walls: shape.walls, openings: shape.openings } };
 }
@@ -68,7 +68,7 @@ function roomsOf(all: ReadonlyMap<string, Placed>): { rooms: RoomView[]; problem
 
 /** The view of a scene. "build": the build a component's edition stands for here ("desk@2"); a scene follows the library, so
  *  there is one. */
-export function viewScene(scene: Scene, told: Told, build: (edition: string) => string | undefined): RoomsView {
+export function viewScene(scene: Scene, told: Told, build: (edition: string) => string | undefined): SceneView {
   const t = things(scene), { rooms, problems } = roomsOf(t.parts);
   const release = (is: string, edition = FIRST) => build(is + "@" + edition) ?? is + "@" + edition;
   const assets: ViewAsset[] = [], seated: RoomPerson[] = [], standing: RoomPerson[] = [], trays: Record<string, TrayPart> = {}, sources: Raw = {}, shows: Raw = {}, lamps: Raw = {};

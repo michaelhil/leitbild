@@ -7,7 +7,7 @@ import { clean, insideRoom, nullWithoutRule, openingLabel, resizeRoom, roomShape
 import { FLOOR, isAsset, isPerson, lockOrder, PART_ID, plain, PART_ID_MAX, partKind, reserved, room as roomOf, ROOM, SCENE_FORMAT, sceneTree, wallId, type AssetPart, type RoomPart, type SceneDoc, type SceneConnection, type ScenePart, type TrayPart, type WorkstationPart } from "../shared/scene.ts";
 import { ends, IDENTITY, relative } from "../shared/components/src/place.ts";
 import type { Pin } from "../shared/components/src/release.ts";
-import { lockBuild, lockOffers, sceneProblems } from "./scene-lock.ts";
+import { componentOffers, lockBuild, sceneProblems } from "./scene-lock.ts";
 import { view, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
 import { byFoldedId, cablingClash, cablingIn, trayClash, cablingPrior, foldedIds, held, idOfKey, insertAt, isCablingPrior, keyOf, lockChanged, lockChangeOf, priorOf, relock, removePart, restoreCabling, spotOf, tableOf, treePriors,
   writePerson, type CablingPrior, type LockChange, type TreePrior } from "./scene-edit.ts";
@@ -449,7 +449,7 @@ function getAsset(scene: SceneView, catalog: RoomCatalog, name: string) {
 }
 /** A workstation named by its id or its label, with the assets it holds (desk and seat), or undefined. */
 function workstationIn(scene: SceneView, name: string) {
-  const q = fold(name), x = [...scene.tree.parts.values()].find(p => p.kind === "workstation" && (p.id === name || fold(p.id) === q || fold(p.label ?? "") === q));
+  const q = fold(name), x = [...scene.tree.parts.values()].find(p => p.is === "workstation" && (p.id === name || fold(p.id) === q || fold(p.label ?? "") === q));
   return x && { id: x.id, label: x.label ?? x.id, pose: x.pose, assets: scene.assets.filter(i => i.parent === x.id) };
 }
 const floor = { id: "floor", label: "Floor anchor", kind: "datum" as const };
@@ -866,7 +866,7 @@ export function cablingWorld(assets: readonly AssetPlace[], catalog: RoomCatalog
  *  its locked release (DESIGN-v6 section 3). */
 function cablingWaits(v: SceneView, editions: RoomEditions): Map<string, CablingWait> {
   const out = new Map<string, CablingWait>();
-  for (const f of ends(v.tree, v.connections, lockOffers(v, editions))) {
+  for (const f of ends(v.tree, v.connections, componentOffers(v, editions))) {
     const m = /^connections\.([^:]+): (a|b): (.*)$/.exec(f.text);
     if (m && !out.has(m[1]!)) out.set(m[1]!, { side: m[2] as "a" | "b", code: f.code, text: m[3]! });
   }

@@ -25,6 +25,11 @@ export function lockOffers(scene: Pick<SceneDoc, "lock">, editions: RoomEditions
     return o;
   };
 }
+/** The same by a component's name ("desk"), as a scene says it: its editions have the same frames and ports. */
+export function componentOffers(scene: Pick<SceneDoc, "lock">, editions: RoomEditions) {
+  const of = lockOffers(scene, editions);
+  return (is: string): Offer | undefined => { const pin = scene.lock.find(p => p.id.split("@")[0] === is); return pin && of(pin.id); };
+}
 /** The build a lock entry stands for on this installation. An entry that does not open here (a release this installation
  *  does not have, or one that does not verify) stands for its edition's current build, so that the scene opens, and only
  *  read-only: the store says why (ProjectStore.notice, pinNotice over the lock), exactly as for a stored pin that does not

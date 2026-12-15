@@ -1,9 +1,9 @@
 // Today's room document (shared/scene.ts) as a scene in the one form of every program (shared/components/src/scene.ts),
 // and back. A proof that the form holds every room, and the tool that rewrites them once; it goes when the server reads
 // scenes itself. What is neither the scene's nor beside it is in DROPPED, with the reason.
-import type { Link, Scene, type Settings, type Thing } from "../shared/components/src/index.ts";
-import type { Pin } from "../shared/components/src/release.ts";
-import { ROOM, SCENE_FORMAT, type SceneDoc } from "../shared/scene.ts";
+import type { Link, Scene, type Settings, type Thing } from "./components/src/index.ts";
+import type { Pin } from "./components/src/release.ts";
+import { ROOM, SCENE_FORMAT, type SceneDoc } from "./scene.ts";
 
 type Raw = Record<string, any>;
 /** What is said about a room, kept beside it: its design decisions, how often it was edited, and which run of another scene

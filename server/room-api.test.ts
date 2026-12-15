@@ -18,7 +18,7 @@ const station: RoomRelease = {
 const display: RoomRelease = { ...station, id: "display@1#bbb", label: "Display", version: "1", digest: "bbb", kind: "display", asset: "floor-display",
   roles: ["display", "freestanding"], variant: "freestanding", seat: false, people: false, joints: [], members: [{ id: "screen", label: "Monitor centre" }] };
 const wide = { ...display, id: "display@2#ccc", version: "2", digest: "ccc", footprint: { min: [-.8, -.25], max: [.8, .25] } } satisfies RoomRelease;
-const wall: RoomRelease = { ...display, id: "wall@1#ddd", asset: "wall-display", roles: ["display", "wall-mounted"], variant: "wall" };
+const wall: RoomRelease = { ...display, id: "wall-display@1#ddd", asset: "wall-display", roles: ["display", "wall-mounted"], variant: "wall" };
 const catalog: RoomCatalog = { editions: NO_EDITIONS,
   releases: [station, display, wide, wall],
   point: i => [1, 2, .6 + Number(i.pose.J_slide ?? 0)], eye: () => [0, 0, 1.6],
