@@ -4,7 +4,7 @@
 # Decided for the model: it comes apart as far as the latch, the linkage, the bonnet and the stem with its disc and pilot; their weights are worked out from our own sizes, since no open
 # source has a weight. One job: reset the trip by hand. See and reach in the open, from the floor and from a platform. The states (open, tripped, turned shut, latched) are joints that
 # move; a joint can follow another. No run: nobody publishes how fast it shuts. Of the turbine only a plain stub of its shaft is drawn, of the pump nothing; the page says so.
-# Sizes, joints and states: trip-throttle-valve.shape.md. The job: trip-throttle-valve.job-notes.md.
+# Sizes, joints and states, and the job, come from notes on its shape and on the job that are kept outside the library.
 #
 # Size from one maker ([1]), inside from a training drawing of another ([2] p. 16), forces from a third ([3]): no real valve has all these values.
 # The bulletin's table ends at 6.2 MPa; ours stands at up to 7.8.
