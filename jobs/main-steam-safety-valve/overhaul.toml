@@ -2,7 +2,7 @@
 # Checked against the valve's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
 job = "Take it apart for overhaul"
 about = "The valve is taken apart down to its nozzle, on its line, every part is looked at, and it is put back together to the numbers written down on the way. The dangerous moment comes early: until its spring is made slack, two nuts at head height hold a push of twelve tonnes."
-basis = "The order of taking apart is that of the maker's manual for the boiler valve of the same type, seat and lift ([3] in the sources of the valve, pages 23 to 25); putting together goes the same way back (pages 34 to 40). Ours, and marked so in the steps: making the spring slack before the nuts of the yoke are touched (the manual says only that both nuts come off, evenly; we take the order it gives for putting together, page 40, and that of [1] page 46, backwards), the platforms and the hoist, lifting the spring in a sling, and the cover over the nozzle. People and hours are our own estimates; we found no published time for this job to compare them with. They leave out the overhaul itself, waiting and the test on steam."
+basis = "The order of taking apart is that of the maker's manual for the boiler valve of the same type, seat and lift ([3] in the sources of the valve, pages 23 to 25); putting together goes the same way back (pages 34 to 40). Ours, and marked so in the steps: making the spring slack before the nuts of the yoke are touched (the manual says only that both nuts come off, evenly; we take the order it gives for putting together, page 40, and that of [1] page 46, backwards), the platforms and the hoist, lifting the spring in a sling, and the plug in the nozzle. People and hours are our own estimates; we found no published time for this job to compare them with. They leave out the overhaul itself, waiting and the test on steam."
 note = "Fictional valve: its sizes and weights are those of the maker's boiler valve with the same seat and lift, and a nuclear valve of this size may weigh about twice as much. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
 start = ["Line shut off, drained, vented, locked and tagged", "No pressure left, shown at an open drain, and cold enough to touch", "New gaskets, split pins and seals on site"]
 
@@ -10,9 +10,9 @@ start = ["Line shut off, drained, vented, locked and tagged", "No pressure left,
 label = "Chain hoist on the beam over the valve"
 carries = "500 kg"
 
-[things.nozzle-cover]
-label = "Cover over the nozzle"
-over = "lower-ring"
+[things.nozzle-plug]
+label = "Plug in the nozzle"
+over = "disc"
 
 [[step]]
 id = "set-up"
@@ -146,10 +146,10 @@ hours = [0.5, 1]
 
 [[step]]
 id = "lower-ring-out"
-do = "Take off the lower ring and cover the nozzle"
-say = "Unscrew the ring off the nozzle. Put the cover over the nozzle at once (ours). The nozzle and the rods stay in, if nothing is wrong with them ([3] page 25). Keep the parts of this valve together: they fit no other."
+do = "Take off the lower ring and plug the nozzle"
+say = "Unscrew the ring off the nozzle. Put a plug into the nozzle at once, tied to a line that hangs out of it (ours). The nozzle and the rods stay in, if nothing is wrong with them ([3] page 25). Keep the parts of this valve together: they fit no other."
 off = ["lower-ring"]
-on = ["nozzle-cover"]
+on = ["nozzle-plug"]
 cut = true
 hold = { ask = "Has a straight edge been laid across the seat, the ring turned up to it and its notches counted and written down, and is the pin of the lower ring out?", by = "the valve engineer", then = ["Notches up to the seat counted and written down", "Pin of the lower ring out"] }
 wrong = "Without the count the ring cannot be set back where it was."
@@ -169,13 +169,9 @@ hours = [4, 16]
 [[step]]
 id = "lower-ring-in"
 do = "Put the lower ring back"
-say = "Take the cover off the nozzle, screw the ring on up to the seat, then back by the notches counted, and put its pin in ([3] page 35)."
-off = ["nozzle-cover"]
+say = "With the plug still in, screw the ring on up to the seat, then back by the notches counted, and put its pin in ([3] page 35)."
 on = ["lower-ring"]
 cut = true
-hold = { ask = "Is everything above the valve tied on or taken away, and has a second person looked into the nozzle with a lamp and seen nothing in it?", by = "a second person", then = ["Nothing in the nozzle: seen with a lamp by a second person"] }
-critical = "With the cover off, the nozzle is open to the steam line until the disc sits on it again. What falls in now is blown against the seat at the first pop."
-wrong = "A nut left in the nozzle cuts the seat at the first pop: the valve leaks steam from then on."
 who = ["1 mechanic", "1 valve engineer"]
 hours = [0.5, 1]
 
@@ -189,21 +185,17 @@ who = ["2 mechanics", "1 valve engineer"]
 hours = [0.5, 1]
 
 [[step]]
-id = "disc-on"
-do = "Put the holder and the disc on the spindle"
-say = "Holder on the spindle, disc screwed on. The disc has to rock a little on the ball end of the spindle: then it sits flat on the seat ([3] page 36)."
-on = ["disc", "disc-holder"]
-who = ["1 mechanic"]
-hours = [0.25, 0.5]
-
-[[step]]
 id = "spindle-in"
-do = "Lower the spindle with the disc into the guide"
-say = "Two people lower it straight down until the disc sits on the seat; the face of the disc never touches anything on the way ([3] page 37)."
-on = ["spindle"]
+do = "Put the disc on the spindle and lower it into the guide"
+say = "On the bench: holder on the spindle, disc screwed on. The disc has to rock a little on the ball end of the spindle: then it sits flat on the seat ([3] page 36). Then pull the plug out of the nozzle by its line, and two people lower the spindle straight down until the disc sits on the seat; the face of the disc touches nothing on the way ([3] page 37)."
+off = ["nozzle-plug"]
+on = ["disc", "disc-holder", "spindle"]
 cut = true
-who = ["2 mechanics"]
-hours = [0.25, 0.5]
+hold = { ask = "Is everything above the valve tied on or taken away, and has a second person looked into the nozzle with a lamp and seen nothing in it?", by = "a second person", then = ["Nothing in the nozzle: seen with a lamp by a second person"] }
+critical = "Between the plug coming out and the disc sitting on its seat, the nozzle is open to the steam line. What falls in now is blown against the seat at the first pop."
+wrong = "A nut left in the nozzle cuts the seat at the first pop: the valve leaks steam from then on."
+who = ["2 mechanics", "1 valve engineer"]
+hours = [0.5, 1]
 
 [[step]]
 id = "cover-on"
