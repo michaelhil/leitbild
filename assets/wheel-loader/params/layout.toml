@@ -33,7 +33,6 @@ steer_height = { value = 1.27, unit = "m", range = 0.1, class = "assumed", basis
 [lanes]
 middle = { value = 0.07, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half the width of what runs in the very middle: long link, guide lever, the tilt cylinder's eyes, the bucket's ear." }
 pair = { value = [0.09, 0.13], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: plates that stand on both sides of it: bell crank, front link, ears on frame and boom." }
-bracket = { value = [0.165, 0.205], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the boom's brackets that carry the bell crank, outside the tilt cylinder." }
 lift = { value = 0.545, unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "The guide, p. 8, plan view: middle of the lift cylinder, right under the arm's plate." }
 lift_eye = { value = [0.49, 0.60], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width of the eye at a lift cylinder's foot." }
 tower = { value = [0.355, 0.385, 0.70, 0.73], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "The guide, p. 8, plan view: two plates a side, 0.36 to 0.39 and 0.70 to 0.73 from the middle; the arm and the lift cylinder run between them." }
