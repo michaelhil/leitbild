@@ -86,7 +86,7 @@ export function card(lib: Library, id: string, from: string, edition?: BuiltEdit
   });
   // where it runs, as an app's own section of the library says it: [carried.<app>] demo = "<key>", label = "..."
   const runs = b.carried.flatMap(({ owner, data }) => { const app = apps.apps.find((a) => a.id === owner), d = data as { demo?: unknown; label?: unknown }; return app && typeof d.demo === "string" ? [{ label: String(d.label ?? app.label), href: `${app.origin}/workspaces?demos=${encodeURIComponent(d.demo)}` }] : []; });
-  const box = m?.totals.bbox, own = told(all.filter((f) => !used.has(f.name)));
+  const box = m?.totals.bbox, own = told(all.filter((f) => !used.has(f.name) && !m?.parameters[f.name]?.fact));      // a size that repeats a fact stands in the list once, as the fact
   // two parts of one short name keep their whole ones
   for (const p of parts) { const short = named(p.label); if (!p.about && short.about && parts.filter((q) => named(q.label).label === short.label).length === 1) Object.assign(p, short); }
   return {

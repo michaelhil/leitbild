@@ -2,5 +2,7 @@
 import type { Simulation } from "../shared/simulation.ts";
 
 export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promise<{ simulation: Simulation }> }>> = {
+  "motor-operated-gate-valve": { name: "valve-stroke", load: () => import("./valve-stroke/model.ts") },
   "reactor-coolant-pump": { name: "coolant-pump", load: () => import("./coolant-pump/model.ts") },
+  "vital-battery": { name: "blackout", load: () => import("./blackout/model.ts") },
 };

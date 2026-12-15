@@ -22,8 +22,9 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
 - **Cut open** and **Take apart** work on any model that has closed solids and a `[ways]` table ([the asset contract](../40-method/asset-contract.md), section 5).
   A cut face is flat and unlit: its part's material colour mixed half and half with one warm section tone, so that what is cut shows at a
   glance and which material too (copper stays copper, steel turns a warm light grey, paint stays paint: the model does not say what is
-  under it); a clear material is not filled. A dark line round each face keeps neighbours of one material apart; a chosen part is tinted
-  as it is outside.
+  under it); a clear material is not filled, and its far side is drawn, so that what it holds (acid in a jar) stays seen. A dark line round
+  each face keeps neighbours of one material apart; a chosen part is tinted as it is outside. Taken apart, the part that is coming out, or
+  came out last, is tinted; once all are out none is, and each shows its own material.
 - **Jobs** are files of steps, `jobs/<component>/<job>.toml`. They are held against the component's facts and against its model, played
   in the picture, and shown as a briefing.
 - **See and reach** says, for work done through an opening, how far below it a platform has to be for a small woman and a tall man to see
@@ -46,7 +47,7 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
 | See and reach | `?reach=first-seal-bolts`, `&below=1.10` (metres), `&who=tall-man` |
 | The simulation | `?tab=run`, `&start=standing`, `&set.supply=none` |
 | Furniture, adjusted | `?set.<joint>=<value>` |
-| With or without a person beside it | `?person=yes`, `?person=no` |
+| With or without a person beside it | `?person=yes`, `?person=no`; without either, a model higher, longer or wider than 2.5 m has one |
 | From a certain side | `view=…`, written once somebody has turned the model by hand |
 
 Rules:
@@ -105,7 +106,7 @@ go and what is so from then on (`hold`), why it is critical (`critical`), what c
 
 Where nothing comes off but something is turned, pushed or opened, a step sets joints of the model: `set = { J_breaker = "200 mm" }`, or
 `"85 deg"`; the picture moves them one after the other, and frames what is shown as it stands at both ends. The job itself says with the same word where each of them stands before the first
-step. What must be so before such a step is a list among the component's facts (`before-racking`), and the step names it:
+step, and with `leaves` where the work is meant to leave one (a valve it opens); every other joint ends where it stood. What must be so before such a step is a list among the component's facts (`before-racking`), and the step names it:
 `needs = ["before-racking"]`. The page shows that list under the step.
 
 The check refuses a job in which
@@ -113,10 +114,10 @@ The check refuses a job in which
 - a part comes off while what must be off first is still on, or goes back in an order that leaves another part out;
 - something the component asks for before a part is lifted, before it goes back or before it runs again is not so, is said out of the order
   in which it has to come true, is said when nobody can know it yet, or ends too early;
-- a step is critical and nobody is asked before it;
+- a step is critical and nobody is asked before it, or the lock that keeps it from running goes on or comes off and nobody is asked;
 - a part heavier than 25 kg (ISO 11228-1, one person) moves without lifting gear, with gear that carries less than it can weigh, or with
   fewer than two people there;
-- an opening is left uncovered, a cover is left on, a part is left off, a joint does not end where it stood before the work;
+- an opening is left uncovered, a cover is left on, a part is left off, a joint does not end where it stood before the work or where the job says it leaves it;
 - a step needs a list of sentences, and one of them is not so, has ended since, or came true out of the order of the list; or the step is not
   called critical;
 - a joint is set that the model does not have, that only follows another, or past its end (this one stops the build of the library);
@@ -153,7 +154,8 @@ test measures them again.
 the person stands. The rule is the same without the wall: an opening with no sides and no top, whose lower edge is the part that is reached
 over, if there is one. The build measures that part: how high it comes, and how far from the body it ends; once it is taken out
 before the part that is worked on (`[ways]`) there is nothing to reach over. There is one floor, so there is no slider: for each of the two
-people the page says seen or hidden, and within reach or not and by how many centimetres.
+people the page says seen or hidden, and within reach or not and by how many centimetres. Nothing has to come off for work in the open, so
+the picture shows the whole component; through an opening, what comes out before the part worked on is gone.
 
 What it says of the pump: both see all the nuts of the first seal from 0.96 to 1.10 m below the openings, and nobody reaches them by
 hand: the job has them loosened and tightened with a stud tensioner on a long arm. The bolts of the second and third seal are in sight from 0.94 to 1.28 m; whether they can be reached is too close to call.
@@ -186,7 +188,12 @@ turns: { by: "speed", parts: ["motor-shaft"] },      // a reading in rpm
   where the part stands. It is shown 60 times slower than it turns.
 - **`speeds`** names how many times faster than life it can run, the first at the start: `speeds: [60, 600, 3600]` for a battery that lasts
   for hours. Without it 1, 10 and 60. At each speed the curves show one minute of the reader's own time, so at 3,600 times two and a half days.
-- What moves is left whole when the model is cut open, as a drawing leaves a shaft.
+- A limit in **`marks`** is passed upwards, as a hottest temperature is. `low: true` makes it one that is passed downwards: a lowest voltage, level
+  or pressure. Of several the last passed is the gravest.
+- **`unseen: true`** is for a reading that only moves its joint and has no curve: a worm that turns with the nut, a lever that springs back. Such a
+  reading may start again at each full turn, so that it never leaves what its joint can do.
+- What moves is left whole when the model is cut open, as a drawing leaves a shaft, unless it lies wholly in the half the cut takes away
+  (the valve's hand wheel): then it goes with that half, and does not stand in front of the cut.
 - Leave the joint of something that travels unlocked: the picture then keeps room for its travel, and the first tab offers it under
   Adjustments. Lock a joint that only gives a turning part its axis.
 
@@ -210,6 +217,25 @@ values are facts of the shared pump; the test loop and the table of water are it
 
 Before it starts it also checks that the values fit together: a pump that would not run at its own rated speed and flow, or that would
 stand above an alarm in normal running, is refused with the reason.
+
+## The simulation of the vital battery
+
+A blackout of hours, at 3,600, 600 or 60 times the speed of life. One cell stands for all sixty. Its acid is followed in three places: in the
+pores of the plates, beside the plates, and over and under them. The plates take acid from their pores; how fast more arrives decides how long
+the battery lasts. A person sets one thing, the loads: all, only the needed ones, or none. Three numbers were fitted, to the maker's curve for 1
+to 8 hours and to nothing else (`simulations/blackout/component.toml`).
+
+| Held against | Result |
+|---|---|
+| The maker's curve, 1 to 8 hours, to which it was fitted | within 6 %, 2.5 % on average |
+| Measured runs of 12, 26, 37 and 48 hours at constant current | within 3 % |
+| The longest measured run, 68 hours | 9 % too long |
+| Four measured blackouts with changing loads, 22 to 48 hours | 3 to 6 % too long |
+| The voltage all through the 48-hour run | within 0.017 V a cell, until the last bend |
+| The acid's density after six runs, as if well mixed | within 0.017 kg/l, always too low; beside the plates alone it would be 0.06 too low after a fast run |
+
+The measurements are a laboratory's, on the same type of cell (NUREG/CR-7188). At the lowest voltage the loads go off, as they did there: nothing
+was measured below it.
 
 **Limits.** 21 of its 44 values are estimates; the panel lists them all. The worst is how much water stands below the first seal, and so
 how fast the seals heat up. Twelve amounts between the least and the most are followed side by side, and the curve is the band they
