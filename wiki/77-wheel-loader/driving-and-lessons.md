@@ -96,7 +96,7 @@ How well this fits what is published: [Measurements and accuracy](measurements-a
 Two known weaknesses:
 
 - Pedal, lift and roll-back all held at once fill the bucket as quickly as the good way: 8.5 t in 3.5 s. About a hundred settings were tried without a cure that kept the good way good.
-- Driving fast into the heap with the bucket rolled back at once fills it too: 5.2 t at 4 km/h, 6.9 t at 8, 9.0 t at 12. The good way gives 9.1 t. Lesson 4 says that such a bucket slides out half empty, which is true only at walking pace.
+- Driving fast into the heap with the bucket rolled back at once fills it too: 5.2 t at 4 km/h, 6.9 t at 8, 9.0 t at 12. The good way gives 9.1 t, which is just what the maker allows (9.0 t). Lesson 4 says that such a bucket slides out half empty, which is true only at walking pace.
 
 ## Lessons and brief
 
