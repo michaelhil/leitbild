@@ -2,7 +2,7 @@
 title: How this wiki works
 tldr: Conventions for reading and extending the wiki. Every page has front matter with a TL;DR; the index and the HTML site are generated from the pages; the log is append-only.
 status: stable
-updated: 2026-11-27
+updated: 2026-12-15
 tags: [meta]
 ---
 
@@ -26,6 +26,7 @@ commit message or an agent's memory, the wiki wins; if the wiki is wrong, fix th
 | `70-results/` | The asset's model card, gallery, critique, goal assessment | What is the result and how good is it? |
 | `75-operator-desk/` | A second object, a control-room desk built from photos: steps, accuracy, reviews, photo guide, questions for the site | Does the method work on another object, and which photos does it need? |
 | `76-rig-lab/` | A whole room built from photos: a lab with four rig stations, measured on its ceiling grid and built as a script of scene commands: steps, accuracy, review, lessons, questions for the site | Does the method work for a room, and what does the platform still lack? |
+| `77-wheel-loader/` | A machine that is driven, built from published documents and photographs: a wheel loader that digs, with lessons: steps, accuracy, driving, reviews and lessons | Does the method work for a machine that moves and works, and how far can it be believed? |
 | `80-reference/` | Skills and agents, tools, standards, research sources | Where is the detail? |
 | `90-next/` | Next steps and open questions | What now? |
 | `img/` | Images, by topic | — |

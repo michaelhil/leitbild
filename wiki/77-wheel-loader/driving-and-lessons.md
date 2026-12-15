@@ -1,0 +1,136 @@
+---
+title: "Wheel loader: driving and lessons"
+tldr: The loader is driven with two levers, pedals and switches, by keys, mouse or game controller, or the simple way with four arrows and four digits. It digs, carries, tips and can fall over on a flat yard. Six lessons and a one-page brief use the same run. No person has tried the lessons yet.
+status: draft
+updated: 2026-12-15
+order: 4
+tags: [wheel-loader, driving, simulation, training, remote-operation]
+---
+
+# Wheel loader: driving and lessons
+
+## TL;DR
+
+- **The levers go as in the machine:** back raises, forward lowers, left rolls the bucket back, right tips it. The steering lever sets how fast the machine bends; let go, it *stays* bent.
+- **For guests there is a simple way:** four arrows and four digits. A careful driver in the run moves the real levers.
+- **Digging is worked out, not played back:** the gravel keeps its amount, the wheels can spin, the engine can be held down, the machine can tip over.
+- **Honest on flat ground and up to about 5 % slope.** Across a slope the model never tips, however steep. Do not use it to judge slopes.
+- **Tried by scripts.** The owner drove an early version; nobody else has, and no operator.
+
+PICTURE: the cab view while digging, with the closed line at the foot.
+
+## Levers and keys
+
+| What | Key | Controller |
+|---|---|---|
+| Bend left, right (stays bent when let go) | A, D | left stick |
+| Raise, lower the arms | K, I | right stick back, forward |
+| Roll the bucket back, tip it | J, L | right stick left, right |
+| Accelerator; also speeds up the pumps, so the arms | W | right trigger |
+| Left brake, lets go of the drive first | S | left trigger |
+| Brake | Space | none |
+| Forward, neutral, reverse | F, N, R | RB, Y, LB |
+| Parking brake on, off | P | X |
+| First gear for digging | G | A |
+| Return to dig: the bucket goes back to digging height by itself | O | D-pad down |
+| Raise to height | U | D-pad up |
+| Float: the arms follow the ground | B | none |
+| Horn; engine off and on | H; Esc | B; none |
+| Next view; sound on and off | C; M | View; none |
+| Start, wait, go on | Enter | Menu |
+
+- **Return to dig and float are refused with a load in the bucket,** and the line says why. Before that rule, one slip of a finger spilt 3.5 t.
+- **The small line at the foot** shows load, edge height, bucket angle, pedals, levers, and whatever is switched on. It moves, grows at its corner and opens for everything else: lever lock, added delay, all switches.
+  Closed it takes 5.8 % of a window 740 pixels wide, 3 % at 1440 (measured).
+- **A drawn lever can be taken with the mouse.** The mouse alone cannot do a whole round, because digging needs pedal and lever at once.
+- **Leaving the window** puts all levers to rest, and the run waits.
+
+**The controller.** Whichever hand moved last has the levers. The press that wakes a controller does nothing else. Only the window in front listens. A push within 15° of straight counts as straight. The signs in the line change to those of the hand in use.
+
+PICTURE: the closed line with the controller's signs.
+
+TO FILL: the owner's trial with a real controller. Until now only a made-up one, worked by a script, has driven it.
+
+TO FILL: the sound and its key on the finished page (when this was written it had passed its own tests but had not been run on the page).
+
+## The simple way
+
+Arrows go and turn. `1` Dig, `2` Carry, `3` Up, `4` Tip. The driver in the run keeps to 8 km/h with the arms down and 4 km/h with them up, and stops when told nothing.
+It gives way as soon as somebody takes a real lever, pedal, direction or parking brake. A scripted guest put 6 t on the lorry in 43 s from before the heap.
+Lessons 1 to 6 and the controller do not have this way.
+
+PICTURE: the guest's round, outside view, the word to press ringed.
+
+## Three views
+
+- **Cab:** from the driver's eye, 75° across. The head turns by half the bend and goes up with the raised bucket. With the bucket flat, **the cutting edge cannot be seen**, as in the real machine: its own back hides it.
+- **Outside:** turns with the machine. The best one for seeing the gap to the lorry.
+- **Rear:** mirrored like a screen in a cab, from the skyline down to the machine's own tail.
+
+PICTURE: the three views at one moment, side by side.
+
+## How the digging is worked out
+
+1. **The ground is a map of heights,** in squares of 10 cm on a yard 51 m wide. Heights are whole numbers, so no gravel appears or is lost.
+2. **The edge cuts what it meets.** Cutting takes 35 J a kilogram, worked out from a study that measured digging, and more the higher the gravel stands above the edge.
+3. **The pile pushes back** on machine and arms. Lifting puts weight on the front wheels: that is why a little lift stops them spinning.
+4. **The bucket holds what its own outline holds.** What is too much, or rolls over the rim at a bump or a hard brake, falls and is counted.
+5. **Gravel left steeper than 36° slides** until it rests.
+6. **One engine feeds everything:** wheels through converter and four gears; steering, lift and tilt through shared pumps. Raise and push together and the engine is held down.
+7. **120 small steps a second.** The same inputs always give the same result.
+
+PICTURE: the heap after three bites, outside view.
+
+How well this fits what is published: [Measurements and accuracy](measurements-and-accuracy.md#ours-beside-the-published-numbers).
+
+### Within what limits it is honest
+
+| | |
+|---|---|
+| Flat, hard, dry ground | what it was made and tested for |
+| Slope up to about 5 % | fair |
+| Straight up or down to about 10 % | pull, brakes and speed are right; how the weight moves between the axles is not |
+| Across a slope | **wrong: it never tips sideways.** By the builder's own rough estimate a real one, bucket full and high, fully bent, would at about 16° |
+| Fast in a bend | it tips over, with a warning at least 2 s before in the test. The speed (about 20 km/h empty, fully bent) is a guess, because the tyres never slide sideways |
+| Push, grip, digging force | estimates; no open source gives them for this machine |
+
+Known weakness: pedal, lift and roll-back all held at once fills the bucket as quickly as the good way. About a hundred settings were tried without a cure that kept the good way good.
+
+## Lessons and brief
+
+| | What is learned | Begins |
+|---|---|---|
+| Try it: one round | nothing; a guest fills, drives and tips once | before the heap |
+| 1 Drive and stop | directions, brakes, looking back | in the yard |
+| 2 Steer | it stays bent; straightening; reversing | in the yard |
+| 3 Move the bucket | heights, angles, carrying height, return to dig | standing |
+| 4 Fill the bucket | drive in, lift a little, roll back in short pulls | before the heap |
+| 5 Over the lorry and tip | height first, then slowly in; straight back out | before the lorry, bucket full |
+| 6 Load the lorry | two whole rounds, then park | before the heap |
+
+A step is done when the machine shows that it is done, not when somebody clicks. The levers it needs are ringed; a mistake is told while it is being made.
+At the end there are at most three numbers (load, spilt, touched) and no time, because a clock would teach a beginner to hurry. Only the guest is told the time.
+
+**The brief** is for somebody who knows the work: one page, about 440 words, put together from lesson 6, the machine's facts and the run. It shows what must be so first,
+load, payload, height of the lorry's side, dumping and carrying height, which way the levers go, what goes wrong, and what is not as in a real cab.
+
+PICTURE: a lesson step with its levers ringed, and the brief.
+
+**Checked so far:** a script took lessons 1 to 6 to "Done." on the real page, before the latest driving view; the guest's round in its present form.
+
+TO FILL: lessons 1 to 6 driven again on the final page; whether a person has tried them, who, and what they said.
+
+### What was planned and is not there
+
+A walk round the machine before starting; a lesson on the remote station (delay, frozen picture, handing over). The plan had eight lessons of 45 minutes; what is built is the practice part of six.
+
+## What a trained driver would miss
+
+- **The feel.** No seat that nods, no lever that pushes back. A driver feels the pile through both.
+- **Distance.** A picture has no depth; everybody stops too early or too late at first. The bucket's shadow on the lorry helps most.
+- **Their own levers.** Most machines of this kind have two levers and a steering wheel; this one has the single lever and the steering lever, both extras. With two levers, tipping is *forward* and not to the right.
+- **Ground.** No mud, ruts, slope or wet gravel, and no big stone that stops the bucket.
+- **Sound.** Engine, pumps, wheels, blows, horn and reversing signal are there; digging and pouring gravel are not. It was judged by numbers only; whether it sounds like a loader nobody has said.
+- **People.** Nobody walks in this yard. In a real one that is the first danger.
+
+It is practice for the order of the work and not a qualification. In a published trial with three experienced operators, loading by remote control took 70 % longer a round and moved 42 % less ([study, 2018](https://www.ijeetc.com/uploadfile/2018/0720/20180720114614171.pdf)).

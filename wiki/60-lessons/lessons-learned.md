@@ -1,8 +1,8 @@
 ---
 title: Lessons learned
-tldr: Fifty-nine numbered lessons (L-01 to L-59) from building a 3D asset from photos with a team of AI agents, each one sentence with its evidence and how it is now applied, grouped by topic, with a top ten and a map to the failures and patterns behind them.
+tldr: Sixty-seven numbered lessons (L-01 to L-67) from building a 3D asset from photos with a team of AI agents, each one sentence with its evidence and how it is now applied, grouped by topic, with a top ten and a map to the failures and patterns behind them.
 status: living
-updated: 2026-12-03
+updated: 2026-12-15
 tags: [lessons, measurement, modelling, review, agents, viewer, planning]
 ---
 
@@ -117,6 +117,12 @@ tags: [lessons, measurement, modelling, review, agents, viewer, planning]
 - The deck's black-and-white boundary was followed with 70–440 points per edge to 0.06–0.35 px. The deck's length-to-width ratio then held at 0.938–0.943 across the variants of the solve that were tried. Hand-picked points produced wrong correspondences (two shelf nuts 22 px off; a stitch line matched to the wrong seam).
 - Now: edge tracing is the default for gauge features; every pick is checked on a zoomed tile.
 
+<a id="l-62"></a>
+**L-62. A number that was fitted proves nothing: hold some published numbers back, and write down which before fitting.**
+
+- The wheel loader's pins were fitted to the published table, so that table cannot test them; a tipping load, the turning tracks and the braking were not used, and those came out right.
+- Now: each line of the machine's table says *fitted* or *held back* ([measurements](../77-wheel-loader/measurements-and-accuracy.md#ours-beside-the-published-numbers)).
+
 ## Filling gaps honestly
 
 <a id="l-09"></a>
@@ -211,6 +217,24 @@ tags: [lessons, measurement, modelling, review, agents, viewer, planning]
 - Whites at 244–249 of 255 erased the form the modellers had built (F-20). After the correction lit white sits at a median of 221 and shaded white at 164.
 - Now: the acceptance script measures white and black levels per material.
 
+<a id="l-60"></a>
+**L-60. A machine that moves is first a plain model that works, in the owner's hands, before anything is drawn in detail.**
+
+- The wheel loader drove, dug and tipped after an hour; the owner's first trial threw out the controls that reviews on paper had let pass.
+- Now: detail starts when the plain model has been used ([how it was done](../77-wheel-loader/how-it-was-done.md)).
+
+<a id="l-61"></a>
+**L-61. Sweep every joint between its limits on plain bodies, then freeze pins, names and joints.**
+
+- The first sweep of the loader named 24 places that touched; on plain bodies each repair was quick. A sweep sees only what movement makes worse: mudguards that stood in the cab at rest needed a second look.
+- Now: `tools/clearance.ts` before the freeze, and once for all groups together after the detail.
+
+<a id="l-64"></a>
+**L-64. Let a critic read the photographs before anybody draws: what must be there, what is usually drawn wrong, what must not be there, and what no picture shows.**
+
+- Each of the loader's five modellers drew from such a list. The last of the four lists says what has to be marked as our own.
+- Now: one section a group, with sizes, beside the modeller's brief.
+
 ## Checking and review
 
 <a id="l-24"></a>
@@ -260,6 +284,18 @@ tags: [lessons, measurement, modelling, review, agents, viewer, planning]
 
 - A 50 % blend of render and photo is nearly useless where dark parts lie on dark parts; coloured outlines with a legend were readable at once (*judgment* of two builders and the reviewer).
 - Now: the photo-matched render set includes an outline mode ([P-12](patterns.md#p-12)).
+
+<a id="l-63"></a>
+**L-63. The yardstick is written before the thing is built, by somebody who does not build it.**
+
+- The loader's auditor wrote 24 driving tests with numbers first; two reviews and the machine's own table then used the same lines.
+- Now: lines that a builder wants changed are changed by the auditor.
+
+<a id="l-65"></a>
+**L-65. Try it badly on purpose: good scripted hands find none of the traps.**
+
+- Digging like a beginner filled the loader's bucket as well as digging right; a clumsy script stood before the lorry with an empty bucket and no way on. The tests had passed. And a script still cannot say what a person would.
+- Now: the likely mistakes are lines of the table and cases of the lessons' test.
 
 ## Agent process and briefing
 
@@ -350,6 +386,12 @@ tags: [lessons, measurement, modelling, review, agents, viewer, planning]
 
 - The 3D canvas knew which screen was in front; the browser's frames under it did not (F-36). Every live-content check had looked at one screen at a time, or at screens side by side, so all 31 steps passed with the fault in place.
 - Now: the frames are stacked from the 3D view's own depth on every render, and the check reads the final picture, the only place where both systems show.
+
+<a id="l-66"></a>
+**L-66. A letter on a button is read as its key, and one slip must not cost the work.**
+
+- F stood for forward on the line and was the key for float; a key beside the lever's keys spilt 3.5 t of 8.6.
+- Now: each control shows the sign of its real key or button, and a function that would spill is refused with a load, with the reason said.
 
 ## Planning and documentation
 
@@ -445,3 +487,9 @@ tags: [lessons, measurement, modelling, review, agents, viewer, planning]
   Playwright attaches DevTools to every page, and that keeps what the pages receive.
 - Now: memory over time is taken in plain Chrome (the scripts in `work/memory-growth-2026-12-06/`); a figure from a
   Playwright visit says how long the visit lasted, and a growth seen only under a test tool is checked without it first.
+
+<a id="l-67"></a>
+**L-67. Several agents in one checkout share its staging area: commit by explicit path, and queue only what draws.**
+
+- One agent's commit took another's open lines with it. Two sweeps that draw nothing held both places in the drawing queue.
+- Now: both rules stand in the modellers' brief.

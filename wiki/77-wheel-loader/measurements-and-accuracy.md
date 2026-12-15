@@ -1,0 +1,116 @@
+---
+title: "Wheel loader: measurements and accuracy"
+tldr: Outside sizes, weights, speeds and forces are published and met, most within 10 mm. Forms are read off a scale drawing and photographs. The pins of the arms are worked out so that the published table comes out. Gearbox, pumps, most of the engine and everything no picture shows are our own design, and each such number says so.
+status: draft
+updated: 2026-12-15
+order: 3
+tags: [wheel-loader, measurement, accuracy, sources]
+---
+
+# Wheel loader: measurements and accuracy
+
+## TL;DR
+
+- **Solid:** everything the maker publishes: sizes, angles, speeds, oil flows, cylinders, tipping loads. The model meets them within 10 mm and 0.2°, with one exception.
+- **The exception:** with the bucket fully tipped the edge digs 1.33 m deep where 1.40 m is published.
+- **Worked out:** the pins of arms, crank, links and cylinders. They were *fitted* to the published table, so that the table comes out proves nothing about the pins.
+- **Our own:** gearbox, pumps, most of the engine, undersides, and all that no picture shows. The [list](#what-is-our-own-design) is below.
+- **Never measured:** no one has held a tape against a real machine, and nobody from the trade has looked.
+
+## How each number is known
+
+Every number of the model stands in `assets/wheel-loader/params/*.toml` with its class, its range where one can be given, and its evidence. Counted on 2026-12-15, before the join:
+
+| Class | Records | Means here |
+|---|---|---|
+| document | 186 | stated in the data sheet, or read off its scale drawing |
+| photo | 84 | worked out from the maker's photographs |
+| assumed | 368 | ours: a form no source shows, a thickness, a radius, how finely something round is drawn |
+
+TO FILL: the same count after the join.
+
+The facts about the machine (weights, speeds, pressures, what to check before driving) stand apart, in the shared library, with 24 numbered sources. The component page shows
+them at each value. The numbers in brackets here are those of that list:
+
+- [1] the maker's data sheet of this machine, 2026 edition, 16 pages. Sizes and the scale drawing: page 8. Engine and speeds: page 6. Oil and cylinders: page 7. Weights and buckets: page 10.
+- [2] the data sheet of the generation before it, 2018: the cross-check.
+- [4], [5] two dealers' sheets of the tyre. [6], [7] weight tables of two other makers' loaders, from which the weights of parts are scaled.
+- [9] the [army manual of a loader of 24 t](https://constructionloader.tpub.com/TM-5-3805-291-10/TM-5-3805-291-1000071.html), in the public domain; [20] the manual of a smaller, older loader of the same maker. The manual of this machine is not public.
+- [18] [ISO 15817:2012](https://cdn.standards.iteh.ai/samples/46237/c73245c6e77147ffa61744404e14e70b/ISO-15817-2012.pdf), remote control, free pages;
+  [22] [a thesis on loading without a driver](https://www.diva-portal.org/smash/get/diva2:1261019/FULLTEXT01.pdf); [23] [a study of 18 operators](https://www.diva-portal.org/smash/get/diva2:658140/FULLTEXT01.pdf).
+
+TO FILL: sources [6], [7], [8], [16], [17] and [18] were still to be read by a second reader.
+
+## Ours beside the published numbers
+
+Measured in the built file of the frozen plain model. The pins were fitted to most of these.
+
+| | Published | Ours |
+|---|---|---|
+| Bucket's pin at the top | 4.64 m | 4.640 m |
+| Height and reach when it tips 45° | 3.22 m, 1.34 m | 3.220 m, 1.339 m |
+| Rolled back on the ground, carried, at the top | 43°, 47°, 56° | 43.0°, 46.9°, 56.0° |
+| Tipped at the top | 48° | 48.0° |
+| Turning radius, outside and inside of the tyres | 7.10, 3.96 m | 7.104, 3.954 m |
+| Length, bucket on the ground | 9.18 m | 9.184 m |
+| Digging depth, bucket level | 0.125 m | 0.125 m |
+| **Digging depth, bucket fully tipped** | **1.40 m** | **1.334 m** |
+| Highest place of the raised bucket | 6.37 m | 6.376 m, while it tilts; 6.08 m with the bucket level. That the published height means this is our reading |
+
+PICTURE: our side view laid over the outline of the plain drawing we made from the points read (not the maker's drawing itself).
+
+**How the machine behaves** was held against 20 lines of the yardstick; all are inside their limits (`bun simulations/wheel-loading/table.ts` prints them, each marked *fitted* or *held back*).
+Held back, so a real test: tyre tracks, the good bucket, spinning wheels and their two cures, what spills, braking, the short round.
+Fitted: time to raise the arms, speeds in the gears, the tipping loads straight and at full bend. The published tipping load at 35° was not used and comes out right, 21.15 t.
+One line, a bent machine at the heap (D13), was not made.
+
+## What is read off drawing and photographs
+
+Outlines of frames, arms, crank, links, cab, hood and mudguards; places of lamps, rails, ladders, hinges and holes; the wheel's bowl and bolts; the tread; the tail in its four layers;
+the inside of the cab as far as the photographs from the open door show it. By our own ranges good to about 20 mm where the drawing shows it and 30 mm from photographs, at worst some 40 and 70 mm.
+
+TO FILL: small things left over from the modellers' reports, if they stay: a kink at the nose of the front mudguard; each lamp is one housing where the original has two; the steering wheel's hub hides the lower half of the small screen.
+
+## What is our own design
+
+No open source shows these. They are drawn so that they are believable, fit and weigh about right, and their evidence says "Own".
+
+| Where | What |
+|---|---|
+| Arms | all pins as a set (fitted); the brackets that carry the crank on the cross tube, and those of the guide lever; how arms and crank go on where the drawing hides them; thickness of most plates |
+| Bucket | everything under the hinges and the whole underside; the inside as scraped steel; plate thickness |
+| Joint in the middle | which half the bearing drum belongs to, gussets, inner end of the upper pin; hoses, each drawn in two halves that meet on the joint's axis, where one real hose bends |
+| Steering cylinders | their form and place. The drawing hints at a place higher and farther out; ours was kept because the pins were frozen |
+| Drive | the gearbox with converter and its gears; where the three pumps sit; the shafts and their joints; the noses, bearings and hollow of the axles |
+| Engine | drums, filters and colours from photographs; the rest of the block, and how it sits |
+| Rear | inside of the counterweight; cross plates and axle bearings of the rear frame; tank tops; where the fuel is filled in |
+| Cab | pedals, foot of the seat, rear wall, rear window; order and number of the switches |
+| Weights | of every part but tyres and engine: estimates that add up to the published total |
+
+The counterweight shows how soft the weights are: we state 2.8 t because that closes the sum; solid steel of the published outline would weigh 11.8 t.
+
+TO FILL: weights as drawn against stated, and the counterweight worked out from the axle loads (both in work when this was written).
+
+## Different from the original on purpose
+
+| What | Why |
+|---|---|
+| Upright screen stands between the driver and the right post; the photographs have it beyond the post | there it hides the bucket's right end in the sharpest right bend; now it covers only the post, and the bucket stays in view in every bend (by the modeller's lines of sight) |
+| Lower edge of the windscreen kept 0.13 m below the drawing's | the view down to the front frame |
+| A plain plate in the tail and a plain hub on the steering wheel, for a badge of our own | the original's signs are the maker's |
+| No lettering, labels, name plates or slanted bar; colours a little duller | the same |
+| One lever for lift and tilt, and a small steering lever | both are sold for the machine as extras; they are what a rig's two sticks can be. The usual machine has two levers and a wheel |
+| Tyres drawn round, with the lowest 70 mm in the ground | a loaded tyre is flat below; a drawn one turns |
+| Fire extinguisher, round air cleaner, radar, quick coupler left out | extras |
+| Bucket holds about 5 % less than published (4.94 m³ to the rim, published 5.2 m³) | not on purpose: the result of the form read off the drawing. Left, and said here |
+
+TO FILL: the bucket's volume in the simulation still rests on the plain model's bucket (5.5 m³ heaped); whether the finished bucket's section has replaced it.
+
+## Open questions
+
+1. Digging depth, 66 mm short. An edge 70 mm farther out would mend it and spoil the height when tipping by about 50 mm.
+2. The steering cylinders' place, see above.
+3. Push at the wheels, grip and digging force: one measured value of any would replace a guess.
+4. Does the parking brake take the drive off the wheels? Assumed.
+5. Can a driver fill the bucket by holding pedal, lift and roll-back all at once? In ours that is as quick as the good way. One of our sources describes almost that. An operator should say.
+6. Where the driver's eye is: 3.25 m up, 0.15 m either way, by our own estimate. What the bucket hides depends on it.
