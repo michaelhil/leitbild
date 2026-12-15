@@ -116,7 +116,7 @@ function = { value = "The two waters run on either side of each plate. The press
 material = { value = "Titanium, rubber gasket", class = "decided", evidence = "Titanium stands sea water; offered for this type ([1] p. 2)." }
 count = "185 count"
 mass = { value = "12.1 kg", range = 0.6, class = "document", evidence = "[1] p. 2, with gasket; in stainless steel 20.4." }
-density = { value = "4510 kg/m3" }
+density = { value = "4130 kg/m3", class = "computed", evidence = "Mean of the titanium and the rubber gasket over the volume drawn: the two masses of [1] p. 2 (above) give 10.7 kg of titanium and 1.4 kg of gasket. The gasket is drawn thinner than it is, without the groove it lies in." }
 removable = true
 off-first = ["movable-cover"]
 before-lifting = { value = ["Both sides shut off, vented and drained", "Cover rolled back and wedged", "Plates numbered"] }
