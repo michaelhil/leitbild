@@ -64,18 +64,19 @@ export interface State {
   lift: number; tilt: number; steers: number; lifts: number; tilts: number; oil: number;
   /** Nodding on the tyres: height, pitch (nose down is more) and roll (left side up is more), and how fast each changes. */
   z: number; pitch: number; roll: number; dz: number; dpitch: number; droll: number; load: number;
-  /** Gravel in the bucket, in units of the ground; how hard the pile holds the edge, N; the heap as it was when the edge went in. */
-  bucket: number; holds: number; before: Int32Array | null; pours: number;
+  /** Gravel in the bucket, in units of the ground; how hard the pile holds the edge, N; the heap as it was when the edge went in; where the edge was
+   *  last, and what it has cut free since it went in that has not come over it yet. */
+  bucket: number; holds: number; before: Int32Array | null; lip: readonly [number, number]; free: number; pours: number;
   push: number; spins: number; spilt: number; touches: number; high: number;
 }
 /** What is worked out once from the values. */
 function plan(v: V) {
   const heap = new Heap(v.sectionX.map((x, i) => [x, v.sectionZ[i]!] as const), v.wide, v.repose); let level = 0; for (let i = 0; i <= 100; i++) level = Math.max(level, arms(v.liftStroke * i / 100, 0).x);
-  let up = 0; while (arms(up, 0).z < v.carry) up += .002; const full = v.bucket * v.fill, ahead = level - v.half + v.ahead;
+  const rise = (to: number) => { let up = 0; while (arms(up, 0).z < to) up += .001; return up; }, up = rise(v.carry); const full = v.bucket * v.fill, ahead = level - v.half + v.ahead;
   // the two stated tipping loads say where the halves have their weight: the rear one behind the joint, the front one beside its axle
   const rearMass = v.mass - v.front, behind = (v.straight - v.bent) * ahead / (1 - Math.cos(v.bend)) / rearMass, frameMass = v.front - v.arms, reach = (a: Arms) => a.x - .25 * 3.24 * Math.cos(a.boom), flat = arms(0, 0);
   const frame = (v.mass * v.half - v.straight * ahead + rearMass * behind - v.arms * (level - .25 * 3.24)) / frameMass;
-  return { heap, full, scale: full / heap.holds(arms(up, 9).tilt), carry: up, rearMass, behind, frameMass, frame, reach, flat,
+  return { heap, full, scale: full / heap.holds(arms(up, 9).tilt), carry: up, dig: rise(v.flat), rearMass, behind, frameMass, frame, reach, flat,
     radius: v.round / TURN, lift: 2 * circle(v.liftBore), back: circle(v.tiltBore), dump: circle(v.tiltBore) - circle(v.tiltRod), steer: (2 * circle(v.steerBore) - circle(v.steerRod)) * v.steerStroke / (2 * v.bend), damping: 2 * v.damp * Math.sqrt(4 * v.tyre * v.mass) / 4 };
 }
 type Plan = ReturnType<typeof plan>;
@@ -98,12 +99,12 @@ export function given(values: Values): V {
 
 const WAY: Record<string, number> = { forward: 1, neutral: 0, reverse: -1 }, PLACES: Record<string, { x: number; y: number; yaw: number }> = { yard: { x: -6, y: 0, yaw: 0 }, pile: { x: 6, y: 0, yaw: 0 }, lorry: { x: 3.6, y: 1.5, yaw: Math.PI / 2 } };
 export function first(v: V, start: string): State {
-  const p = PLACES[start] ?? PLACES.yard!, q = plan(v), loaded = start === "lorry", low = start === "pile", lift = low ? 0 : q.carry, a = arms(lift, 9);
+  const p = PLACES[start] ?? PLACES.yard!, q = plan(v), loaded = start === "lorry", low = start === "pile", lift = low ? q.dig : q.carry, a = arms(lift, 9);
   let tilt = a.most; if (low) { tilt = a.least; while (arms(lift, tilt).tilt < 0) tilt += .001; }
   return {
     steps: 0, due: 0, set: { engine: "on", direction: "neutral", "parking-brake": start === "yard" ? "on" : "off", "lever-lock": "off", "kick-down": "off", "raise-to-height": "off", "return-to-dig": "off", float: "off", delay: "0" }, levers: [...REST], past: [], notes: [{ t: 0, text: start === "yard" ? "The engine runs, the parking brake is on, the bucket is rolled back and low." : low ? "Before the heap, the bucket flat on the ground." : "Before the lorry with a full bucket." }], open: {},
     ...p, bend: 0, turned: [0, 0, 0, 0], v: 0, tyres: 0, engine: v.idle, gear: 1, way: 0, shift: 0, locked: false, first: false, lift, tilt, steers: 0, lifts: 0, tilts: 0, oil: 0,
-    z: 0, pitch: 0, roll: 0, dz: 0, dpitch: 0, droll: 0, load: 0, bucket: loaded ? Math.round(q.full * .98 / UNIT) : 0, holds: 0, before: null, pours: 0, push: 0, spins: 0, spilt: 0, touches: 0, high: 0,
+    z: 0, pitch: 0, roll: 0, dz: 0, dpitch: 0, droll: 0, load: 0, bucket: loaded ? Math.round(q.full * .98 / UNIT) : 0, holds: 0, before: null, lip: [0, 0], free: 0, pours: 0, push: 0, spins: 0, spilt: 0, touches: 0, high: 0,
   };
 }
 
@@ -163,9 +164,12 @@ export function machine(v: V, yard: Yard, s: State): Run {
     if (!seen || ahead / seen < .02) { if (s.before && s.v <= 0) s.before = null; } else if (!s.before) s.before = g.heights.slice();
     if (s.before) { let m = 0; const b = s.before; g.strip(L, [L[0] + ux * .15, L[1] + uy * .15], v.wide, (i) => { m++; old += Math.max(0, b[i]! * g.step - low); }); old /= m || 1; }
     const above = Math.max(old, seen ? ahead / seen : 0); s.holds += ((a.tilt > -1.2 ? v.cut * v.density * v.wide * above : 0) - s.holds) * .3;
-    const can = Math.round(shelf.holds(a.tilt - s.pitch) * p.scale / UNIT); let room = a.tilt > -.5 ? Math.max(0, can - s.bucket) : 0;
-    if (hz < 4 && Math.hypot(L[0] - H[0], L[1] - H[1]) > .2) g.strip(H, L, v.wide, (i, along, across) => {
-      const u = g.take(i, heel[2] + (lip[2] - heel[2]) * along, 8000); if (!u) return; const k = Math.min(room, u); s.bucket += k; room -= k;
+    // what the edge cuts free is the way it goes times what stood above it; the rest of a slide stays in front of it
+    const went = (L[0] - s.lip[0]) * ux + (L[1] - s.lip[1]) * uy; s.free = above && went > -.002 ? s.free + Math.max(0, went) * above * v.wide / UNIT : 0; s.lip = L;
+    const can = Math.round(shelf.holds(a.tilt - s.pitch) * p.scale / UNIT); let room = Math.min(s.free, Math.max(0, can - s.bucket));
+    // it comes in over the lip and nowhere else; a bucket that points down takes nothing
+    if (a.tilt > -.7) g.strip([L[0] - ux * .25, L[1] - uy * .25], L, v.wide, (i, along, across) => {
+      const u = g.take(i, lip[2] - Math.tan(a.tilt) * .25 * (1 - along), 12000); if (!u) return; const k = Math.min(Math.floor(room), u); s.bucket += k; s.free -= k; room -= k;
       if (u > k) { const d = .15 + (i % 3) * .1, j = g.at(L[0] + ux * d - uy * across, L[1] + uy * d + ux * across); g.add(j < 0 ? i : j, u - k); }
     });
     const over = s.bucket - can; s.pours = over > 0 && !(above > .3 && a.tilt > 0) ? Math.min(over, Math.round(v.pour * STEP * SLIDE / UNIT)) : 0; if (!s.pours) return;
