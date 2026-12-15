@@ -25,14 +25,14 @@ export function steps(c: Ctx): Mesh[] {
   const [deep, t, inset] = c.arr("steps.bracket") as Vec3;
   return ["steps.upper", "steps.lower"].flatMap((key) => { const [x0, x1, y0, y1, z] = shifted(c, key), rim = c.arr("tread.size")[1]!; return [...tread(c, [x0, x1, y0, y1, z]), ...[x0 + inset, x1 - inset].map((x) => across(c, [[y0, z - rim / 2], [y1 - rim, z - rim / 2], [y0, z - deep]], x - t / 2, x + t / 2))]; });
 }
-/** The loop to hold on to above them, with the two flat bars that fix it to the tower. */
+/** The loop to hold on to above them: it stands on the upper step, and two flat bars fix it to the tower. */
 export function hold(c: Ctx): Mesh[] {
   const [r, bend, faces] = c.arr("steps.loop_tube") as Vec3, at = placed(c, c.arr("steps.loop") as Vec3[]), y = (c.arr("lanes.tower") as number[])[3]!, [half, t] = c.arr("steps.loop_bar") as Vec2;
   return [loop(c, at, r, bend, faces), ...placed(c, c.arr("steps.loop_feet") as Vec3[]).map((p) => block(c, p[0] - half, p[0] + half, y, p[1], p[2] - t / 2, p[2] + t / 2))];
 }
 /** The hoses that arch over the towers' pivots, left bundle; and at each end a steel fitting. */
 export function arches(c: Ctx): { black: Mesh[]; steel: Mesh[] } {
-  const r = c.p("hoses.over_radius"), fine = c.arr("hoses.fine") as Vec2, lines = (c.arr("hoses.over") as unknown as Vec3[][]).map((l) => placed(c, l)); return { black: lines.map((l) => hose(c, l, r, fine)), steel: lines.map((l) => fitting(c, l[0]!, l[1]!, r)) };
+  const r = c.p("hoses.over_radius"), fine = c.arr("hoses.over_fine") as Vec2, lines = (c.arr("hoses.over") as unknown as Vec3[][]).map((l) => placed(c, l)); return { black: lines.map((l) => hose(c, l, r, fine)), steel: lines.map((l) => fitting(c, l[0]!, l[1]!, r)) };
 }
 const fitting = (c: Ctx, at: Vec3, to: Vec3, r: number): Mesh => { const [more, long] = c.arr("hoses.fitting") as Vec2; return stud(c, at, [to[0] - at[0], to[1] - at[1], to[2] - at[2]], r * more, long, 8); };
 /** The half-round loops beside the cave, between the two plates of a tower, left side. */
@@ -45,5 +45,5 @@ export function crossing(c: Ctx): { black: Mesh[]; steel: Mesh[] } {
 /** The rear frame's half: steel pipes from its cross wall to the same swivels, and the swivels. */
 export function pipes(c: Ctx): Mesh[] {
   const r = c.p("hoses.pipe_radius"), fine = c.arr("hoses.fine") as Vec2, [sr, half] = c.arr("hoses.swivel") as Vec2, faces = fine[1] * 2 / 3, up = c.arr("hoses.cross_height") as number[], foot = c.arr("hoses.pipe_foot") as number[], line = c.arr("hoses.pipe") as Vec3[];
-  return up.flatMap((z, i) => [...[1, -1].flatMap((m) => { const l = line.map((p): Vec3 => [p[0], m * p[1] * (1 + i / 3), z + (foot[i]! - z) * p[2]]); return [hose(c, l, r, [fine[0], faces]), fitting(c, l.at(-1)!, l.at(-2)!, r)]; }), c.kit.translate(c.kit.cylinder(sr, 2 * half, { segments: 2 * faces }), [0, 0, z - half])]);
+  return up.flatMap((z, i) => [...[1, -1].flatMap((m) => { const l = line.map((p): Vec3 => [p[0], m * p[1] * (1 + i / 3), z + (foot[i]! - z) * p[2]]); return hose(c, l, r, [fine[0], faces]); }), c.kit.translate(c.kit.cylinder(sr, 2 * half, { segments: 2 * faces }), [0, 0, z - half])]);
 }

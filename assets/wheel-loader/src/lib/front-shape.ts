@@ -34,13 +34,13 @@ export const stud = (c: Ctx, at: Vec3, way: Vec3, r: number, h: number, faces: n
 export const head = (c: Ctx, at: Vec3, way: Vec3, flats: number, h: number): Mesh => stud(c, at, way, flats / Math.sqrt(3), h, 6);
 /** A plate that lies on a face to the left: only the edge that is seen is broken. */
 export const cover = (c: Ctx, side: Vec2[], from: number, to: number, bevel: number): Mesh => c.kit.translate(c.kit.rotate(c.kit.extrude(side, to - from, { bevelBottom: bevel }), [1, 0, 0], Math.PI / 2), [0, to, 0]);
-/** A closed loop of tube through corners that are bent with one radius. */
-export const loop = (c: Ctx, corners: Vec3[], r: number, bend: number, faces: number): Mesh => { const a = corners[0]!, b = corners.at(-1)!, mid = a.map((v, i) => (v + b[i]!) / 2) as Vec3; return c.kit.tubePath(bends([mid, ...corners, mid], bend, 5), r, { segments: faces }); };
+/** A tube through corners that are bent with one radius. */
+export const loop = (c: Ctx, corners: Vec3[], r: number, bend: number, faces: number): Mesh => c.kit.tubePath(bends(corners, bend), r, { segments: faces });
 /** A tread: a thin plate with round holes in rows, and along both long edges a rim standing on edge whose upper side is toothed. */
 export function tread(c: Ctx, [x0, x1, y0, y1, z]: [number, number, number, number, number]): Mesh[] {
   const [t, rim, tooth] = c.arr("tread.size") as Vec3, [teeth, cols, rows] = c.arr("tread.count") as Vec3, r = c.p("tread.hole"), k = c.kit, turned = y1 - y0 > x1 - x0, l = Math.max(x1 - x0, y1 - y0), w = Math.min(x1 - x0, y1 - y0), step = l / teeth;
   const holes = Array.from({ length: cols * rows }, (_, i) => ringed(l * (((i % cols) + 1 / 2) / cols - 1 / 2), w * ((Math.floor(i / cols) + 1 / 2) / rows - 1 / 2), r, 8));
-  const comb: Vec2[] = [[-l / 2, -rim], [l / 2, -rim], ...Array.from({ length: teeth }, (_, i): Vec2[] => [[l / 2 - step * i, 0], [l / 2 - step * (i + 1 / 3), tooth], [l / 2 - step * (i + 2 / 3), tooth]]).flat(), [-l / 2, 0]];
+  const comb: Vec2[] = [[-l / 2, -rim], [l / 2, -rim], ...Array.from({ length: teeth }, (_, i): Vec2[] => [[l / 2 - step * i, 0], [l / 2 - step * (i + 1 / 2), tooth]]).flat(), [-l / 2, 0]];
   return [k.translate(pierced(k, k.rectOutline(l, w), holes, t), [0, 0, -t]), plate(c, comb, -w / 2, t - w / 2), plate(c, comb, w / 2 - t, w / 2)].map((m) => k.translate(turned ? k.rotate(m, [0, 0, 1], Math.PI / 2) : m, [(x0 + x1) / 2, (y0 + y1) / 2, z]));
 }
 export { lattice };

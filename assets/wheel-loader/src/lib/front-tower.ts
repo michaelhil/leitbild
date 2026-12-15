@@ -9,12 +9,11 @@ import { bent, cover, head, holed, ringed, shaped, stud, tread } from "./front-s
 /** The two plates round a steering cylinder's eye, with an arm back to the frame. */
 export const lugs = (c: Ctx, at: Vec2, from: Vec2[]): Mesh[] => { const [a, b, r] = c.arr("steer.lug") as Vec3, z = c.p("pins.steer_height"), o = round([[at[0], at[1], r], ...from.map((p): Vec3 => [p[0], p[1], r / 2])], 20); return both(c, slab(c, o, z + a, z + b), slab(c, o, z - b, z - a)); };
 
-/** Both towers: an outer and an inner plate with the window through them, the hubs round the pins, and the wall that closes them behind and sweeps down to the joint. */
+/** Both towers: an outer and an inner plate with the window through them, the inner ends of the arms' pins, and the wall that closes them behind and sweeps down to the joint. */
 export function towers(c: Ctx): Mesh[] {
   const [y0, y1, y2, y3] = c.arr("lanes.tower") as [number, number, number, number], w = drawn(c, "tower.window")[0]!, hole = [ringed(...w, (c.arr("tower.window") as number[][])[0]![2]!, 24)], bevel = c.p("tower.bevel"), t = c.p("tower.wall_thick");
-  const foot = pin(c, "lift_foot"), hub = ringed(...foot, c.p("lift.eye"), 12), eyes = c.arr("lanes.lift_eye") as Vec2, gap = (eyes[0] - y1) / 20, [half, r] = c.arr("tower.inner_pins") as Vec2;
-  return both(c, holed(c, shaped(c, "tower.inner"), hole, y0, y1, bevel), holed(c, shaped(c, "tower.outline"), hole, y2, y3, bevel), plate(c, hub, y1, eyes[0] - gap), plate(c, hub, eyes[1] + gap, y2), bent(c, "tower.back", t, y1, y2),
-    ...["boom_pivot", "lift_foot"].map((p) => { const q = pin(c, p); return stud(c, [q[0], y0, q[1]], [0, -1, 0], r, half, 20); }));
+  const [half, r] = c.arr("tower.inner_pins") as Vec2, q = pin(c, "boom_pivot");
+  return both(c, holed(c, shaped(c, "tower.inner"), hole, y0, y1, bevel), holed(c, shaped(c, "tower.outline"), hole, y2, y3, bevel), bent(c, "tower.back", t, y1, y2), stud(c, [q[0], y0, q[1]], [0, -1, 0], r, half, 12));
 }
 /** What lies between the two towers: the wall behind the tilt cylinder, the cave under it, the deck down to the axle, the tilt cylinder's ears and a tread across the top. */
 export function middle(c: Ctx): Mesh[] {
@@ -28,7 +27,7 @@ export function seat(c: Ctx): Mesh[] {
   const [y0, y1, y2] = c.arr("lanes.tower") as [number, number, number], [a, b, low, high] = c.arr("tower.axle_wing") as [number, number, number, number], [bx, ya, yb, flats, h] = c.arr("tower.axle_bolts") as [number, number, number, number, number], axle = c.p("layout.half_wheelbase");
   const [x0, z0, z1, bay, deep] = c.arr("eyes.plate") as [number, number, number, number, number], [ex, ey, er, hole] = c.arr("eyes.at") as [number, number, number, number], n = 9, arc = (m: number) => Array.from({ length: n }, (_, i): Vec2 => { const f = (i / (n - 1)) * Math.PI; return [ex + er * Math.sin(f), m * ey + er * Math.cos(f)]; });
   const plan: Vec2[] = [[x0, y0], [x0, -y0], [ex - er, -y0], ...arc(-1).reverse(), [deep, -bay], [deep, bay], ...arc(1).reverse(), [ex - er, y0]];
-  return [...both(c, block(c, a, b, y1, y2, low, high), ...[-1, 1].flatMap((i) => [ya, yb].map((y) => head(c, [axle + i * bx, y, high], [0, 0, 1], flats, h)))), c.kit.translate(pierced(c.kit, plan, [ringed(ex, ey, hole, 24), ringed(ex, -ey, hole, 24)], z1 - z0, c.p("tower.bevel")), [0, 0, z0])];
+  return [...both(c, block(c, a, b, y1, y2, low, high), ...[-1, 1].flatMap((i) => [ya, yb].map((y) => head(c, [axle + i * bx, y, high], [0, 0, 1], flats, h)))), c.kit.translate(pierced(c.kit, plan, [ringed(ex, ey, hole, 16), ringed(ex, -ey, hole, 16)], z1 - z0, c.p("tower.bevel")), [0, 0, z0])];
 }
 /** The frame's side of the joint: a plate for the upper pin that reaches from tower to tower, a drum with ring grooves for the lower one, a belly that slants down to it. */
 export function joint(c: Ctx): Mesh[] {
@@ -36,8 +35,8 @@ export function joint(c: Ctx): Mesh[] {
   const ear = (key: string) => { const half = c.arr(key) as Vec2[]; return [...half, ...half.slice().reverse().map((p): Vec2 => [p[0], -p[1]])]; }, window = (m: number) => k.roundedRectOutline(2 * wr, 2 * wr, wr / 2, 3).map((p): Vec2 => [p[0] + wx, p[1] + m * wy]);
   const [half, leg, deep, thick] = c.arr("belly.size") as [number, number, number, number], a = drawn(c, "belly.ends"), l = Math.hypot(a[1]![0] - a[0]![0], a[1]![1] - a[0]![1]), turn = Math.atan2(a[0]![1] - a[1]![1], a[0]![0] - a[1]![0]);
   const u: Vec2[] = [[0, -half], [l, -half], [l, leg - half], [deep, leg - half + deep / 4], [deep, half - leg - deep / 4], [l, half - leg], [l, half], [0, half]];
-  return [k.translate(pierced(k, ear("hitch.upper_ear"), [window(1), window(-1)], upper![1] - upper![0], bevel), [0, 0, upper![0]]), k.translate(k.cylinder(hub, upper![1] - upper![0] + 2 * above, { segments: 32, bevel }), [0, 0, upper![0] - above]),
-    slab(c, ear("hitch.lower_ear"), lower![0], lower![1], bevel), k.revolve(c.arr("hitch.drum") as Vec2[], { segments: 32 }), ...ribs.flatMap((p, i) => both(c, plate(c, p, at[i]! - t, at[i]! + t))),
+  return [k.translate(pierced(k, ear("hitch.upper_ear"), [window(1), window(-1)], upper![1] - upper![0], bevel), [0, 0, upper![0]]), k.translate(k.cylinder(hub, upper![1] - upper![0] + 2 * above, { segments: 28 }), [0, 0, upper![0] - above]),
+    slab(c, ear("hitch.lower_ear"), lower![0], lower![1], bevel), k.revolve(c.arr("hitch.drum") as Vec2[], { segments: 28 }), ...ribs.flatMap((p, i) => both(c, plate(c, p, at[i]! - t, at[i]! + t))),
     k.translate(k.rotate(k.extrude(u, thick, { bevel }), [0, 1, 0], -turn), [a[1]![0], 0, a[1]![1]])];
 }
 /** The lugs the lock bar lies on: one with its pin, one under its other end. */
@@ -46,5 +45,5 @@ export function barSeat(c: Ctx): Mesh[] { const [x, y, r] = [...(c.arr("lock_bar
 export function drops(c: Ctx): { plates: Mesh[]; bolts: Mesh[] } {
   const y = (c.arr("lanes.tower") as number[])[3]!, [r, tail, t] = c.arr("tower.drop") as Vec3, [pinR, out, flats, h] = c.arr("tower.drop_pin") as [number, number, number, number];
   const at = (["boom_pivot", "lift_foot"] as const).map((p, i): [Vec2, Vec2] => { const q = pin(c, p), e = (c.arr("tower.drop_tail") as Vec2[])[i]!; return [q, [q[0] + e[0], q[1] + e[1]]]; });
-  return { plates: at.flatMap(([q, e]) => [cover(c, round([[...q, r], [...e, tail]], 40), y, y + t, t / 5), stud(c, [q[0], y + t, q[1]], [0, 1, 0], pinR, out, 32)]), bolts: at.map(([, e]) => head(c, [e[0], y + t, e[1]], [0, 1, 0], flats, h)) };
+  return { plates: at.flatMap(([q, e]) => [cover(c, round([[...q, r], [...e, tail]], 32), y, y + t, t / 5), stud(c, [q[0], y + t, q[1]], [0, 1, 0], pinR, out, 28)]), bolts: at.map(([, e]) => head(c, [e[0], y + t, e[1]], [0, 1, 0], flats, h)) };
 }
