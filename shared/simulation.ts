@@ -39,13 +39,15 @@ export interface World {
 }
 /** A number, or the least and most it can be where nobody knows it better. */
 export type Read = Readonly<Record<string, number | readonly [number, number]>>;
-/** What happened at `t` seconds, or came to be so and why. `grave`: 1 asks for attention, 2 for action. `over`: when it stopped being so. */
+/** What happened at `t` seconds, or came to be so and why. `grave`: 1 asks for attention, 2 for action. `over`: when it stopped being so, which is `t` for what only happened. */
 export interface Note { t: number; text: string; grave?: 1 | 2; over?: number }
+/** Seconds a note stands at least, so that it can be read; and the one that stands at `now`: the last of those that are not over or were told just now. */
+export const STANDS = 4, standing = (notes: readonly Note[], now: number) => notes.findLast((n) => n.over === undefined || now - n.t < STANDS);
 export interface Run {
   readonly time: number; readonly settings: Settings;
   /** Why a setting cannot have this option now, in a word or two. */
   cannot(setting: string, option: string): string | undefined;
-  /** Changes what can be changed. */
+  /** Changes what can be changed, at once or when it arrives there; what cannot be is left, and where there are `controls` a note says why. */
   set(change: Settings): void;
   /** On by so much; short calls add up to the same as one long one. */
   go(seconds: number): void;
