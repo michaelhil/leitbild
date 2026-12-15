@@ -48,7 +48,7 @@ label = "Dome"
 [types.dome.properties]
 function = { value = "The pressure shell of the cover. A plate fixed under it closes the screen from above. Drive, shaft seal and arm stay on it when it is lifted off the screen." }
 material = { value = "Carbon steel, welded, painted", class = "document", evidence = "[1] p. 1." }
-mass = { value = "451 kg", range = 40, class = "computed", evidence = "What is left of 671 kg ([1] p. 2) after the other parts, with the plate under it; our own sum from the plates gives 479." }
+mass = { value = "450 kg", range = 40, class = "computed", evidence = "What is left of 671 kg ([1] p. 2) after the other parts, with the plate under it; our own sum from the plates gives 479." }
 removable = true
 off-first = ["ring-bolts"]
 before-lifting = { value = ["Cover stands on trestles under the ring"] }
@@ -126,6 +126,17 @@ density = { value = "1400 kg/m3" }
 removable = true
 off-first = ["dome"]
 
+[types.vent-valve]
+is = "machine-part"
+label = "Vent valve"
+[types.vent-valve.properties]
+function = { value = "Lets the air out while it fills, and shows that no pressure is left before anybody opens it. Sits on the dome." }
+material = "Bronze or stainless steel"
+mass = { value = "1.5 kg", range = 0.8 }
+density = { value = "8500 kg/m3" }
+removable = true
+before-lifting = { value = ["Shut off and drained"] }
+
 [parts]
 dome = { is = "./dome" }
 drive = { is = "./drive" }
@@ -135,3 +146,4 @@ screen = { is = "./screen" }
 support-ring = { is = "./support-ring" }
 ring-bolts = { is = "./ring-bolts" }
 arm-bush = { is = "./arm-bush" }
+vent-valve = { is = "./vent-valve" }

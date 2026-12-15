@@ -200,11 +200,6 @@ rpy = ["0", "0", "bolts.start + 2 * pi * 23 / bolts.count"]
 parent = "C_service_water_strainer"
 group = "body"
 label = "Rubber ring of the cover"
-[nodes.C_vent_valve]
-parent = "C_service_water_strainer"
-group = "body"
-label = "Vent valve"
-
 # ---- the cover, one lift: dome, drive, seal, arm, screen and the ring under it
 [nodes.C_cover]
 parent = "C_service_water_strainer"
@@ -215,6 +210,10 @@ assembly = true
 parent = "C_cover"
 group = "cover"
 label = "Dome"
+[nodes.C_vent_valve]
+parent = "C_cover"
+group = "cover"
+label = "Vent valve"
 [nodes.C_drive]
 parent = "C_cover"
 group = "cover"
@@ -280,8 +279,8 @@ label = "Motor cable"
 pos = ["-drive.gear[3] / 2 - drive.flange[1] - drive.motor[1] / 2", "drive.motor[2]", "stack.top"]
 
 # ---- taking it apart, in this order: the bolts swing out (here straight out of their slots and down, as they hang when swung); the cover
-# is lifted 76 mm and more, moved aside and set down on trestles, with the vent valve on it; on the trestles the dome comes off the
-# screen, the drive and the seal off the dome, and the arm out of the dome, downwards.
+# is lifted 76 mm and more, moved aside and set down on trestles; on the trestles the dome comes off the
+# screen, the drive, the seal and the vent valve off the dome, and the arm out of the dome, downwards.
 [ways]
 C_swing_bolt_1 = { moves = "ways.bolt_1" }
 C_swing_bolt_2 = { moves = "ways.bolt_2" }
@@ -308,15 +307,59 @@ C_swing_bolt_22 = { moves = "ways.bolt_22" }
 C_swing_bolt_23 = { moves = "ways.bolt_23" }
 C_swing_bolt_24 = { moves = "ways.bolt_24" }
 C_cover = { moves = "ways.cover" }
-C_vent_valve = { moves = "ways.vent_valve", with = "C_cover" }
 C_cover_ring = { moves = "ways.cover_ring" }
 C_ring_bolts = { moves = "ways.ring_bolts" }
 C_dome = { moves = "ways.dome" }
 C_drive = { moves = "ways.drive", with = "C_dome" }
 C_shaft_seal = { moves = "ways.shaft_seal", with = "C_dome" }
+C_vent_valve = { moves = "ways.vent_valve", with = "C_dome" }
 C_screen = { moves = "ways.screen" }
 C_arm_bush = { moves = "ways.arm_bush" }
 C_backwash_arm = { moves = "ways.backwash_arm", with = "C_dome" }
 
 [joints]
 [motion]
+
+# ---- see and reach, in the open at the free side (+Y): the six nuts facing it, from the floor and from the job's platform; and the
+# groove of the rubber ring, the mouth of the open body. Inside the body nothing can be pointed at: the body has no way out, so the cover
+# can only be gone for work on a part that comes out after it, and the rubber ring is the only one.
+[work.swing_bolt_nuts]
+node = "C_swing_bolts"
+label = "Nuts of the swing bolts, from the floor"
+things = "nuts"
+points = [
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(bolts.start + 3 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(bolts.start + 3 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(bolts.start + 4 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(bolts.start + 4 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(bolts.start + 5 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(bolts.start + 5 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(bolts.start + 6 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(bolts.start + 6 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(bolts.start + 7 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(bolts.start + 7 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(bolts.start + 8 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(bolts.start + 8 * 2 * pi / bolts.count)", "bolts.nut"],
+]
+stand = ["(blocks.reach + standing.toes) * cos(standing.side)", "(blocks.reach + standing.toes) * sin(standing.side)", "0"]
+on = "floor"
+[work.swing_bolt_nuts_platform]
+node = "C_swing_bolts"
+label = "Nuts of the swing bolts, from the platform"
+things = "nuts"
+points = [
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(bolts.start + 3 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(bolts.start + 3 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(bolts.start + 4 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(bolts.start + 4 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(bolts.start + 5 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(bolts.start + 5 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(bolts.start + 6 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(bolts.start + 6 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(bolts.start + 7 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(bolts.start + 7 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(bolts.start + 8 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(bolts.start + 8 * 2 * pi / bolts.count)", "bolts.nut"],
+]
+stand = ["(blocks.reach + standing.toes) * cos(standing.side)", "(blocks.reach + standing.toes) * sin(standing.side)", "standing.platform"]
+on = "platform"
+[work.ring_groove]
+node = "C_cover_ring"
+label = "Groove of the rubber ring, with the cover off"
+things = "places"
+points = [
+  ["0", "shell.diameter / 2 - shell.wall + shell.groove[2] + shell.groove[0] / 2", "stack.joint"],
+  ["shell.diameter / 2 - shell.wall + shell.groove[2] + shell.groove[0] / 2", "0", "stack.joint"],
+  ["-(shell.diameter / 2 - shell.wall + shell.groove[2] + shell.groove[0] / 2)", "0", "stack.joint"],
+  ["0", "-(shell.diameter / 2 - shell.wall + shell.groove[2] + shell.groove[0] / 2)", "stack.joint"],
+]
+stand = ["(blocks.reach + standing.toes) * cos(standing.side)", "(blocks.reach + standing.toes) * sin(standing.side)", "standing.platform"]
+on = "platform"

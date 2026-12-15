@@ -122,6 +122,11 @@ bolt_21 = { value = [[0.073, -0.095, 0], [0, 0, -0.3]], unit = "m", range = 0.05
 bolt_22 = { value = [[0.095, -0.073, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
 bolt_23 = { value = [[0.111, -0.046, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
 bolt_24 = { value = [[0.119, -0.016, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
-vent_valve = { value = [[0, 0, 0.1], [0.6, 0, 0]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Unscrewed upwards and laid aside, once the cover stands on its trestles; it goes with the cover." }
 cover = { value = [[0, 0, 0.09], [1.9, 0, 0], [0, 0, -1.03]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "[1] p. 2: the cover rises 76 mm (dimensions D and E) and then goes sideways; here a little more, and onto trestles that carry it by the ring, about 0.7 m high (own)." }
 cover_ring = { value = [[0, 0, 0.3]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of its groove." }
+
+# Where people stand for the work the page shows ([work] in spec/rig.toml): on the floor, or on the job's platform, at the free side.
+[standing]
+platform = { value = 600, unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the platform of the job (jobs/service-water-strainer), which puts the nuts at chest height." }
+toes = { value = 100, unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far beyond the lugs of the swing bolts the toes are." }
+side = { value = 90, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the side that neither pipe, nor the rinsing pipe, nor a drain is on." }

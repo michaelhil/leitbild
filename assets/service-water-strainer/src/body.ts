@@ -103,11 +103,6 @@ export const components: GroupModule["components"] = {
     const section: Vec2[] = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * TAU; return [rg + r * Math.cos(a), zJ - gd + r + r * Math.sin(a)]; });
     return c.kit.part("rubber", turned(c.kit, section, SEG));
   },
-  C_vent_valve(c) {
-    const k = c.kit, [vr, vd, vh] = c.arr("small.vent") as Vec3, va = c.p("small.vent_angle"), { zKd } = shell(c), z = dished(c, zKd, 1)(vr) + vh, L = c.arr("small.valve")[0]! * vd;
-    const v = ballValve(c, k, polar(vr, va, z + L / 2), [0, 0, 1], [-Math.sin(va), Math.cos(va), 0], vd);
-    return [k.part("bronze", v.body), k.part("dark_fitting", v.handle)];
-  },
 };
 // every swing bolt the spec names under C_swing_bolts is drawn the same in its own frame; the spec places and turns each
 const spec = Bun.TOML.parse(readFileSync(new URL("../spec/rig.toml", import.meta.url), "utf8")) as { nodes: Record<string, { parent?: string }> };

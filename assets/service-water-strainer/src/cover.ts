@@ -6,7 +6,7 @@ import type { Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { TAU, aim, eyePlate, hex, polar, rounded, turned } from "../../../generator/skin.ts";
 import { casing, lattice, web } from "../../../generator/lattice.ts";
-import { boltAngles, boltBlock, dished, seams, shell } from "./lib/body-shapes.ts";
+import { ballValve, boltAngles, boltBlock, dished, seams, shell } from "./lib/body-shapes.ts";
 
 const SEG = 96, ELL = 16, ROWS = 24;   // points round the dome, rows over a dished end, rows along the wing
 
@@ -140,6 +140,11 @@ function ringBolts(c: Ctx): Mesh {
 
 export const components: GroupModule["components"] = {
   C_dome: (c) => c.kit.part("paint_body", dome(c)),
+  C_vent_valve(c) {
+    const k = c.kit, [vr, vd, vh] = c.arr("small.vent") as Vec3, va = c.p("small.vent_angle"), { zKd } = shell(c), z = dished(c, zKd, 1)(vr) + vh, L = c.arr("small.valve")[0]! * vd;
+    const v = ballValve(c, k, polar(vr, va, z + L / 2), [0, 0, 1], [-Math.sin(va), Math.cos(va), 0], vd);
+    return [k.part("bronze", v.body), k.part("dark_fitting", v.handle)];
+  },
   C_drive(c) { const d = drive(c); return [c.kit.part("gear_cast", d.gear), c.kit.part("paint_motor", d.motor), c.kit.part("dark_fitting", d.gland)]; },
   C_shaft_seal: (c) => c.kit.part("bronze", seal(c)),
   C_backwash_arm(c) { const a = arm(c); return [c.kit.part("machined", a.shaft), c.kit.part("stainless", a.wing)]; },

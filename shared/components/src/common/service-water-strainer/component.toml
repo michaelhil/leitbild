@@ -99,7 +99,7 @@ label = "Body"
 [types.body.properties]
 function = { value = "Stays on the pipes. A slanting wall inside sends the dirty water up into the screen and gathers the clean water round it." }
 material = { value = "Carbon steel, welded, painted", class = "document", evidence = "[1] p. 1." }
-mass = { value = "952 kg", range = 90, class = "computed", evidence = "1,678 less 671 kg ([1] p. 2) and less bolts, rubber ring and vent valve; our own sum from the plates gives 950." }
+mass = { value = "954 kg", range = 90, class = "computed", evidence = "1,678 less 671 kg ([1] p. 2) and less bolts and rubber ring; our own sum from the plates gives 950." }
 removable = false
 
 [types.swing-bolts]
@@ -124,20 +124,8 @@ density = { value = "1300 kg/m3" }
 removable = true
 off-first = ["cover"]
 
-[types.vent-valve]
-is = "machine-part"
-label = "Vent valve"
-[types.vent-valve.properties]
-function = { value = "Lets the air out while it fills, and shows that no pressure is left before anybody opens it. Sits on the dome." }
-material = "Bronze or stainless steel"
-mass = { value = "1.5 kg", range = 0.8 }
-density = { value = "8500 kg/m3" }
-removable = true
-before-lifting = { value = ["Shut off and drained"] }
-
 [parts]
 body = { is = "./body" }
 cover = { is = "./cover" }
 swing-bolts = { is = "./swing-bolts" }
 cover-ring = { is = "./cover-ring" }
-vent-valve = { is = "./vent-valve" }
