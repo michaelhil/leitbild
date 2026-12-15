@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { type Vec3, type Quat, type Mat4, identity, matMul, translation, matFromQuat, quatFromRpy, quatMul, rotationRpy, xformDir, xformPoint, norm } from "../shared/math.ts";
 import { followed, jointTransform, trsFromPose, type Follows, type JointValue } from "../shared/pose.ts";
+import { closeLoops, loopProblems, type LoopSpec } from "./loops.ts";
 import type { ManifestComponent, ManifestJoint, ManifestDatum, ManifestWay, ManifestWork, Box, ParamClass } from "../shared/manifest.ts";
 import { kit, type Kit, type Lamp, type Part, type Mesh, assertMesh, mergeParts, triangleCount } from "./kit.ts";
 import { evalExpr } from "./expr.ts";
@@ -51,6 +52,7 @@ export interface SurfaceSpec { of: string; step: string; band: string; edge: str
 export interface ProfileSpec { of: string; span: string; step: string; hold?: string; bins?: string }
 export interface JointSpec {
   type: "revolute" | "prismatic" | "ball"; axis?: number[]; pos?: (string | number)[]; rpy?: (string | number)[];
+  /** A joint that a [loops] entry moves states them only where it has stops, and as neutral roughly where it stands. */
   lower: string | number; upper: string | number; neutral: string | number | (string | number)[];
   kind: "adjustment" | "control"; evidence: "seen" | "inferred" | "assumed"; locked: boolean; signal?: string;
   /** Another joint moves it: [that joint's value, its own] pairs, expressions, the first rising (shared/pose.ts Follows). */
@@ -71,7 +73,8 @@ export interface JointSpec {
 export interface OpeningSpec { node: string; label: string; count: string; outer: string; inner: string; width: string; low: string; high: string }
 type Place = (string | number)[];
 export interface WorkSpec { node: string; label: string; things: string; through?: string; stand?: Place; on?: string; over?: string; points?: Place[]; count?: string; radius?: string; height?: string }
-export interface Spec { whole?: string[]; ways?: Record<string, { moves: string; with?: string }>; openings?: Record<string, OpeningSpec>; work?: Record<string, WorkSpec>; asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
+/** `loops`: linkages, pins that stay together while one or two joints lead (generator/loops.ts). */
+export interface Spec { loops?: Record<string, LoopSpec>; whole?: string[]; ways?: Record<string, { moves: string; with?: string }>; openings?: Record<string, OpeningSpec>; work?: Record<string, WorkSpec>; asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
   materials?: Record<string, { color: string; metallic?: number; roughness?: number; note?: string; texture?: string; tile?: number; gain?: number; emissive?: string; screen?: string; opacity?: number }>; stage?: Box; budget?: { triangles?: number; primitives?: number; bytes?: number; equal_once?: boolean }; clearance?: { min: number; watch?: [string, string][] } }
 
 /** The shared palette plus the spec's own materials (a spec may not redefine a shared one). */
@@ -144,7 +147,7 @@ export function loadSpec(dir: string): Spec {
     if (typeof j.locked !== "boolean") errs.push(`joint '${id}': locked must be true or false`);
     if (j.follows) {
       const lead = spec.joints[j.follows.joint], say = (text: string) => errs.push(`joint '${id}': ${text}`);
-      if (!lead) say(`it follows '${j.follows.joint}', which is not a joint`); else if (lead.follows) say(`'${j.follows.joint}' follows another joint itself: name the one that leads`);
+      if (!lead) say(`it follows '${j.follows.joint}', which is not a joint`);
       if (j.type === "ball" || lead?.type === "ball") say("a ball joint has no one value to follow or to lead by");
       if (!j.locked) say("another joint moves it, so it is locked");
       if (!Array.isArray(j.follows.points) || j.follows.points.length < 2 || j.follows.points.some((p) => !Array.isArray(p) || p.length !== 2)) say("follows needs two or more [value of the other, own value] pairs");
@@ -153,6 +156,7 @@ export function loadSpec(dir: string): Spec {
     if (j.kind === "control" && !j.signal) errs.push(`joint '${id}': control joints need a signal name`);
     if (!spec.motion[id]) errs.push(`joint '${id}': no entry in the [motion] table`);
   }
+  errs.push(...loopProblems(spec));
   if (spec.whole !== undefined && !Array.isArray(spec.whole)) errs.push("whole: it must be a list of components");
   for (const id of Array.isArray(spec.whole) ? spec.whole : []) if (typeof id !== "string" || !id.startsWith("C_") || !spec.nodes[id]) errs.push(`whole: '${id}' is not a component`);
   for (const [id, w] of Object.entries(spec.ways ?? {})) {
@@ -241,6 +245,9 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
   // the component that "owns" a node for parameter bookkeeping: a surface counts toward its parent component
   const ownerOf = (id: string) => (id.startsWith("S_") ? spec.nodes[id].parent! : id);
 
+  // linkages first: where the joints stand that they move
+  const linked = closeLoops(spec, (e) => ev(e, "", "loops")), neutralOf = (jid: string) => linked[jid]?.neutral ?? r6(ev(spec.joints[jid].neutral as string | number, "", `joint ${jid} neutral`));
+
   for (const [id, n] of Object.entries(spec.nodes)) {
     try {
       const reader = ownerOf(id);
@@ -250,20 +257,20 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
       for (const jid of n.joints ?? []) {
         const j = spec.joints[jid];
         const pos = ev3(j.pos, reader, `joint ${jid} pos`), rpy = ev3(j.rpy, reader, `joint ${jid} rpy`);
-        const lower = ev(j.lower, reader, `joint ${jid} lower`), upper = ev(j.upper, reader, `joint ${jid} upper`);
+        const link = linked[jid], own = [ev(j.lower, reader, `joint ${jid} lower`), ev(j.upper, reader, `joint ${jid} upper`)], [lower, upper] = link ? [link.lower, link.upper] : own;
         const axis = j.type === "ball" ? null : norm(j.axis as Vec3);
         let neutral: JointValue;
         if (j.type === "ball") neutral = (Array.isArray(j.neutral) ? j.neutral : [0, 0, 0]).map((e) => r6(ev(e, reader, `joint ${jid} neutral`)));
         else {
-          neutral = r6(ev(j.neutral as string | number, reader, `joint ${jid} neutral`));
+          neutral = link?.neutral ?? r6(ev(j.neutral as string | number, reader, `joint ${jid} neutral`));
           if (neutral < lower - 1e-9 || neutral > upper + 1e-9) throw new Error(`joint ${jid}: neutral ${neutral} is outside [${lower}, ${upper}]`);
         }
         // the one shared definition: node transform = mount · motion(value), stored at value = neutral
         const { t, q } = jointTransform(trsFromPose(pos, rpy), { type: j.type, axis }, neutral);
         if (!(lower <= upper)) throw new Error(`joint ${jid}: lower ${lower} > upper ${upper}`);
-        let follows: Follows | undefined;
+        let follows: Follows | undefined = link?.follows;
         if (j.follows) {
-          const points = j.follows.points.map((p) => p.map((e) => r6(ev(e, reader, `joint ${jid} follows`))) as [number, number]), lead = spec.joints[j.follows.joint], at = ev(lead.neutral as string | number, reader, `joint ${j.follows.joint} neutral`);
+          const points = j.follows.points.map((p) => p.map((e) => r6(ev(e, reader, `joint ${jid} follows`))) as [number, number]), at = neutralOf(j.follows.joint);
           if (points.some((p, i) => i > 0 && !(p[0] > points[i - 1][0]))) throw new Error(`joint ${jid}: the values it follows must rise from pair to pair`);
           if (points.some((p) => p[1] < lower - 1e-6 || p[1] > upper + 1e-6)) throw new Error(`joint ${jid}: a pair is outside [${lower}, ${upper}]`);
           if (Math.abs(followed(points, at) - (neutral as number)) > 2e-6) throw new Error(`joint ${jid}: neutral ${neutral}, but where ${j.follows.joint} is neutral it stands at ${followed(points, at)}`);
