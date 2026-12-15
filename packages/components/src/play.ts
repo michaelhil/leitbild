@@ -4,7 +4,7 @@
 // scene's. What a calculation moves or works out is its plugin's state, and is never written into the scene.
 import { canonical } from './digest.ts'
 import { has, isObj } from './model.ts'
-import { refs, things, type Act, type Answers, type Edit, type Happening, type Link, type Scene, type Section, type Settings, type Thing, type Things, type Value } from './scene.ts'
+import { refs, things, type Act, type Alteration, type Answers, type Edit, type Happening, type Link, type Scene, type Section, type Settings, type Thing, type Things, type Value } from './scene.ts'
 
 /** What a plugin's calculation remembers: of each thing, by its address, and of the rest. Read only by that plugin. */
 export interface State { readonly things?: Readonly<Record<string, Value>>; readonly rest?: Value }
@@ -83,6 +83,30 @@ export function difference(a: Scene, b: Scene): Difference {
   for (const k of SECTIONS) hold(new Map(Object.entries(table(a, k)).map(([n, v]) => [k + '.' + n, v])), new Map(Object.entries(table(b, k)).map(([n, v]) => [k + '.' + n, v])))
   for (const k of ['label', 'about', 'place', 'opens'] as const) if (canonical(a[k] ?? null) !== canonical(b[k] ?? null)) other.push(k)
   return { came, gone, other }
+}
+
+/** The changes that make b of a: what one person did, for everybody else who has the scene open; and from b to a, the way
+ *  back. A thing that stands in another now, or is another component, or has lost its place or its label, goes and comes.
+ *  What comes back comes last; the order of things says nothing. A scene's name and place are no change of this kind. */
+export function edits(a: Scene, b: Scene): Edit[] {
+  const out: Edit[] = [], there = own(b), same = (x: unknown, y: unknown) => canonical(x ?? null) === canonical(y ?? null)
+  let s = a
+  const go = (e: Edit) => { s = apply(s, e); out.push(e) }
+  const gone = new Set([...own(a)].filter(([id, p]) => { const q = there.get(id); return !q || q.parent !== p.parent || q.is !== p.is || (p.part.label !== undefined && q.part.label === undefined) || (p.part.at && !q.part.at) }).map(([id]) => id))
+  const tops = [...own(a).values()].filter(p => gone.has(p.id) && !p.path.some(id => id !== p.id && gone.has(id))).map(p => p.id)
+  if (tops.length) go({ remove: tops })
+  for (const [id, p] of there) if (!own(s).has(id)) go({ add: { [id]: p.part as unknown as Thing }, ...(p.parent !== undefined && { in: p.parent }) })
+  const alter: Record<string, Alteration> = {}
+  for (const [id, p] of own(s)) {
+    const x = p.part as unknown as Thing, y = there.get(id)!.part as unknown as Thing, before = x.set ?? {}, after = y.set ?? {}
+    const set = Object.fromEntries([...new Set([...Object.keys(before), ...Object.keys(after)])].filter(k => !same(before[k], after[k])).map(k => [k, after[k] ?? null]))
+    const one: Alteration = { ...(x.label !== y.label && { label: y.label! }), ...(!same(x.at, y.at) && { at: y.at! }), ...(Object.keys(set).length > 0 && { set }) }
+    if (Object.keys(one).length) alter[id] = one
+  }
+  if (Object.keys(alter).length) go({ alter })
+  const write = Object.fromEntries(SECTIONS.flatMap(k => { const x = table(s, k), y = table(b, k), d = [...new Set([...Object.keys(x), ...Object.keys(y)])].filter(n => !same(x[n], y[n])); return d.length ? [[k, Object.fromEntries(d.map(n => [n, y[n] ?? null]))]] : [] }))
+  if (Object.keys(write).length) go({ write } as Edit)
+  return out
 }
 
 /** The scenes that stand in a scene, by address. */

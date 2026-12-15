@@ -1,6 +1,6 @@
 // What happens to a scene: arranging, playing, Reset, and a new scene from this one.
 import { expect, test } from 'bun:test'
-import { another, apply, change, changed, difference, faults, play, playing, reset, type Edit, type Scene, type Stand, type Things } from '../src/index.ts'
+import { another, apply, change, changed, difference, edits, faults, play, playing, reset, type Edit, type Scene, type Stand, type Things } from '../src/index.ts'
 import { app, halden, quarry } from './scene-example.ts'
 
 const start: Stand = { arranged: halden }, lookup = app.scene, crew = (n: number): Edit => ({ alter: { 'ambulance-1': { set: { crew: n } } } })
@@ -80,4 +80,17 @@ test('a new scene from the middle begins there, and returns there', () => {
   expect(change(b, { remove: ['unit-2'] }).begins!.states).toEqual({ plant: { things: {}, rest: 7 } }); expect(change(begun, { remove: ['unit-2'] }).now!.states).toEqual({ plant: { things: {}, rest: 7 } })
   // From one that has not played: as arranged, and it begins at the beginning.
   expect(another(start, 'copy', 'Copy')).toEqual({ arranged: { ...halden, id: 'copy', label: 'Copy', from: { scene: 'halden' } } })
+})
+
+test('from one scene to another and back, in the changes there are', () => {
+  const done = (s: Scene, e: readonly Edit[]) => e.reduce(apply, s), { grid: _, ...rest } = halden.parts, unit = halden.parts['unit-2']!
+  const others: Scene[] = [
+    halden, apply(halden, { remove: ['unit-2'] }), apply(halden, { remove: ['quarry', 'ambulance-1'] }), apply(halden, crew(1)), apply(halden, { alter: { 'ambulance-1': { set: { crew: null } } } }),
+    apply(halden, { write: { conditions: { weather: null }, connections: { line: null }, roles: { one: null } } }),
+    // The building stands by itself now, the desk is another thing, and the grid has gone while everything else stayed.
+    { ...halden, parts: { ...halden.parts, 'unit-2': { is: unit.is, at: unit.at!, parts: {} }, building: { is: 'building', at: { lon: 11.4, lat: 59 }, parts: { desk: { is: 'board' } } } } }, { ...halden, parts: rest, connections: {} },
+  ]
+  for (const a of others) for (const b of others) { const e = edits(a, b); expect(difference(done(a, e), b)).toEqual(nothing); if (a === b) expect(e).toEqual([]) }
+  // One change, one word.
+  expect(edits(halden, others[3]!)).toEqual([crew(1)]); expect(edits(halden, others[1]!)).toEqual([{ remove: ['unit-2'] }])
 })
