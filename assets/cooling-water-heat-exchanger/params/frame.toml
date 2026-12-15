@@ -71,8 +71,8 @@ hooks = { value = [30, 5, 300, 800], unit = "mm", range = 50, class = "assumed",
 # How each part comes out: straight moves [x, y, z] one after the other, metres in the model's frame (x out of the fixed cover's front, y towards
 # the service water connections). The order is in spec/rig.toml [ways]; tools/ways.ts checks each move against everything that is still there.
 [ways]
-splash_guard_1 = { value = [[0, -0.9, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Lifted off its hooks and away to the side." }
-splash_guard_2 = { value = [[0, 0.9, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same on the other side." }
+splash_guard_1 = { value = [[0, -0.9, 0], [-1.4, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off its hooks to the side, and set down beside the column, out of the way." }
+splash_guard_2 = { value = [[0, 0.9, 0], [-1.4, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same on the other side." }
 short_bolts_1 = { value = [[0, -0.4, 0]], unit = "m", range = 0.2, class = "document", tier = "cosmetic", evidence = "[1] p. 1: out sideways through the open ends of their slots, once their nuts are off." }
 short_bolts_2 = { value = [[0, 0.4, 0]], unit = "m", range = 0.2, class = "document", tier = "cosmetic", evidence = "[1] p. 1: the same." }
 long_bolts_1 = { value = [[0, -0.6, 0]], unit = "m", range = 0.2, class = "document", tier = "cosmetic", evidence = "[1] p. 1: the same, last." }
