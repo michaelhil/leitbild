@@ -33,9 +33,16 @@ test('the loads: half the tipping load may be carried, a bucket of gravel stays 
   // what it carries less when bent follows the cosine: the rear half swings round, the front half does not
   const turned = (deg: number) => 1 - Math.cos(deg * Math.PI / 180), lost = (name: string) => value('tipping-load-straight') - value(name)
   expect(off(lost('tipping-load-35') / turned(35), lost('tipping-load') / turned(value('steering-angle')))).toBeLessThan(0.02)
-  // the load that lifts the rear wheels stands 2.5 to 2.9 m ahead of the front axle
-  const arm = value('rear-axle-load') * value('wheelbase') / value('tipping-load-straight')
-  expect(arm).toBeGreaterThan(2.5); expect(arm).toBeLessThan(2.9)
+  // the load that lifts the rear wheels stands a little ahead of the bucket's pins, boom level
+  const arm = value('rear-axle-load') * value('wheelbase') / value('tipping-load-straight'), pins = value('boom-length') - value('boom-pivot-behind-axle')
+  expect(arm - pins).toBeGreaterThan(0.3); expect(arm - pins).toBeLessThan(0.5)
+})
+test('boom and pivot bring the pins of the bucket to the stated heights and the stated length', () => {
+  const rad = (name: string) => value(name) * Math.PI / 180, up = (angle: number) => value('boom-pivot-height') + value('boom-length') * Math.sin(angle)
+  expect(Math.abs(up(rad('boom-angle-highest')) - value('hinge-height'))).toBeLessThan(0.01)
+  expect(Math.abs(up(-rad('boom-angle-lowest')) - (value('hinge-height-ground') - value('digging-depth')))).toBeLessThan(0.01)
+  const ahead = value('boom-length') * Math.cos(rad('boom-angle-lowest')) - value('boom-pivot-behind-axle')
+  expect(Math.abs(value('rear-overhang') + value('wheelbase') + ahead - value('length-without-bucket'))).toBeLessThan(0.01)
 })
 test('the torque curve has the stated top and gives the stated power', () => {
   const speeds = list('curve-speed'), torques = list('curve-torque'); expect(torques.length).toBe(speeds.length)
@@ -48,11 +55,21 @@ test('the gears: one speed for each, rising, the last is the top speed', () => {
   for (const name of ['speeds-forward', 'speeds-reverse']) { const s = list(name); expect(s.length).toBe(value('gears')); expect([...s].sort((a, b) => a - b)).toEqual(s) }
   expect(list('speeds-forward').at(-1)).toBe(value('top-speed'))
 })
+test('the ratios give the top speeds at one engine speed, and the push is torque through converter and first gear', () => {
+  const ratios = list('gear-ratios'); expect(ratios.length).toBe(value('gears'))
+  for (const [i, v] of list('speeds-forward').entries()) expect(off(v / 3.6 * 60 / (value('tyre-circumference') / 1000) * ratios[i]!, 1900)).toBeLessThan(0.01)
+  // below the greatest torque times stall ratio and gear, with the losses between
+  const all = value('torque') * value('stall-ratio') * ratios[0]! / value('axle-height') / 1000
+  expect(value('push')).toBeLessThan(all); expect(value('push')).toBeGreaterThan(all / 2)
+})
 test('the pumps can fill the cylinders in the stated times', () => {
   const perMinute = (m3: number, s: number) => m3 * 1000 / s * 60
   const lift = perMinute(2 * piston('lift-cylinder') * stroke('lift-cylinder'), value('lift-time')), working = value('pump-1-flow') + value('pump-2-flow')
   expect(lift).toBeLessThan(working); expect(lift).toBeGreaterThan(working / 2)
   expect(off((piston('steering-cylinder') + ring('steering-cylinder')) * stroke('steering-cylinder') * 1000 / value('pump-2-flow') * 60, value('steering-time'))).toBeLessThan(0.02)
+  // dumping the raised bucket takes the same flow as lifting
+  expect(off(perMinute(ring('tilt-cylinder') * value('tilt-dump-travel') / 1000, value('dump-time')), lift)).toBeLessThan(0.04)
+  expect(value('tilt-dump-travel')).toBeLessThan(value('tilt-cylinder-stroke'))
   expect(value('lift-time') + value('dump-time') + value('lower-time')).toBeCloseTo(value('hydraulic-time'), 6)
 })
 test('the tyre: one turn rolls less than its free round and more than its pressed one', () => {

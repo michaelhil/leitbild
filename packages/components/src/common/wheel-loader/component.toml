@@ -4,13 +4,14 @@
 # One version of it, the one the data sheet draws and measures: standard boom, bucket of 5.2 m3 with a straight bolted-on edge and no teeth, tyres 29.5 R25 L3.
 # Read: [1], page text. The generation before it [2] is the cross-check; its sheet measures a bucket with teeth, so reach and dump height differ there.
 # "The drawing" is the side and top view in [1] p. 8, scaled by the wheelbase: within 15 mm on the body, 30 mm in height above the ground.
-# The pins of boom and links are not stated here yet: nobody publishes them, and they are being worked out.
+# Where the pins of boom, links and cylinders sit is published nowhere. They are worked out by us so that the published table comes out; here stand the lengths a person asks for, the whole set is in the parameters of the model.
 #
 # Does the value set fit together? (own arithmetic)
 #   turning     the joint is midway: 1.85 m / tan(37/2 degrees) = 5.53 m to the middle of each axle; half of 3.15 m more and less gives 7.10 and 3.95 m, stated 7.10 and 3.96.
 #   engine      the curve read off the picture has its top at 2,218 N.m and 273 kW, the numbers of the generation before. Times 1.021 both become the stated 2,265 and 279.
 #   lifting     both cylinders take 43.5 l; in 6.8 s that is 384 l/min of the 454 that the two working pumps give at 1,900 rpm.
 #   steering    6.8 l from stop to stop; at 202 l/min two seconds, the shortest there can be.
+#   linkage     boom 3.24 m on a pivot 2.335 m up: its end comes to 4.64 m at 45.4 degrees and to 0.41 m at 36.5 below level, both as stated. Digging depth alone comes out 4 % short.
 #   load        5.2 m3, 105 % full, at 1.6 t/m3: 8.7 t. Half the tipping load at full turn is 10.4 t: at 1.9 t/m3 a full bucket is at the limit.
 #   weight      the parts below come to 29.4 t; fluids, operator and what is no part here make up the stated 31,550 kg. Only the sum is published.
 label = "Wheel loader"
@@ -22,8 +23,8 @@ evidence = "Own judgement. The weight of a part is published for no machine of t
 
 [properties]
 function = { value = "Digs into a heap, carries the load low and tips it into a truck, some 25 to 35 seconds a round. It bends in the middle to steer: arms and bucket swing with the front half, the cab sits on the rear half.", label = "What it does" }
-make = { value = "Tungmark", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real one." }
-model = { value = "TL-440", label = "Model", class = "decided", evidence = "A fictional make and model that stands in for the real one." }
+make = { value = "Grovberg", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real one." }
+model = { value = "HAL-220", label = "Model", class = "decided", evidence = "HAL stands for Heavy Autonomous Loader. That is a name only: a person drives this machine, in the cab or from afar, and it never drives itself. A fictional make and model that stands in for the real one." }
 # what people look up first
 mass = { value = "31550 kg", label = "Weight ready to work", class = "document", evidence = "[1] p. 10: operating weight without load, with this bucket and these tyres. Other buckets and tyres make it up to 33,850 kg. That full tanks and an operator of 75 kg are in it is our reading." }
 bucket-volume = { value = "5.2 m3", label = "Bucket", class = "document", evidence = "[1] p. 10: heaped. The same machine is sold with buckets of 5.0 to 8.2 m³." }
@@ -46,7 +47,7 @@ axle-to-joint = { value = "1.85 m", range = 0.01, label = "From each axle to the
 track = { value = "2.4 m", label = "Between the wheels of an axle, middle to middle", class = "document", evidence = "[1] p. 8." }
 width-over-tyres = { value = "3.15 m", label = "Width over the tyres", class = "document", evidence = "[1] p. 8." }
 ground-clearance = { value = "0.52 m", label = "Free height under the machine", class = "document", evidence = "[1] p. 8. The 600 mm in the table on p. 6 are for the rear axle swung by 15 degrees." }
-axle-height = { value = "0.87 m", range = 0.02, label = "Middle of the wheels above the ground, empty", class = "computed", evidence = "From the drawing [1] p. 8: its tyres are drawn unloaded, and the roof stands at its stated height only if the axles are 0.87 m up." }
+axle-height = { value = "0.86 m", range = 0.02, label = "Middle of the wheels above the ground, empty", class = "computed", evidence = "Scaled from the drawing [1] p. 8, whose tyres are drawn unloaded; another reading of it gave 0.87 m." }
 hood-height = { value = "3.06 m", range = 0.06, label = "Highest place of the hood", class = "computed", evidence = "Scaled from the drawing [1] p. 8. It falls to about 2.4 m at the rear." }
 stack-height = { value = "3.58 m", range = 0.03, label = "Top of the exhaust stack", class = "computed", evidence = "Scaled from the drawing [1] p. 8." }
 cab-width = { value = "1.8 m", range = 0.03, label = "Width of the cab", class = "computed", evidence = "Scaled from the view from above [1] p. 8." }
@@ -59,8 +60,8 @@ turning-radius-inner = { value = "3.96 m", label = "Turning radius, inside of th
 rear-axle-swing = { value = "15 deg", label = "Rear axle swings to each side by", class = "document", evidence = "[1] p. 6. The front axle is bolted to its frame." }
 speeds-forward = { value = [6.7, 11.6, 21.7, 36.5], unit = "km/h", label = "Top speed in each gear, forward", class = "document", evidence = "[1] p. 6: first to fourth gear." }
 speeds-reverse = { value = [6.6, 11.4, 21.4, 36.1], unit = "km/h", label = "Top speed in each gear, reverse", class = "document", evidence = "[1] p. 6: first to fourth gear." }
-stopping-distance = { value = "10.3 m", label = "Longest stopping distance allowed from 20 km/h", class = "document", evidence = "[12] p. 8: the limit of ISO 3450 in its edition of 1996, for machines under 32 t; 20.7 m from 30 km/h. The maker says the brakes comply with the standard [1] p. 6; how short they are is not published." }
-steering-time = { value = "2 s", range = 0.2, label = "From full left to full right, at the quickest", class = "computed", evidence = "6.8 l in the two cylinders at the stated 202 l/min. Not published; another maker's bigger loader takes 3.4 s, seen in a search extract only." }
+stopping-distance = { value = "10.3 m", label = "Longest stopping distance allowed from 20 km/h", class = "document", evidence = "[12] p. 8: the limit of ISO 3450 in its edition of 1996, for machines under 32 t; 20.7 m from 30 km/h. The maker says the brakes comply with the standard [1] p. 6; how short they are is not published. Our own estimate for a good brake, 3.5 m/s² after 0.3 s, is 6 m." }
+steering-time = { value = "2 s", range = 0.2, label = "From full left to full right, at the quickest", class = "computed", evidence = "6.8 l in the two cylinders at the stated 202 l/min and 1,900 rpm; 3.2 s at 1,200 rpm, 4.8 s at 800. Not published; another maker's bigger loader takes 3.4 s, seen in a search extract only." }
 # bucket and boom
 hinge-height = { value = "4.64 m", label = "Pins of the bucket above the ground, boom up", class = "document", evidence = "[1] p. 8. 4.66 m in the generation before [2] p. 19." }
 hinge-height-carry = { value = "0.59 m", label = "Pins of the bucket above the ground when it carries", class = "document", evidence = "[1] p. 8: the carry position of the standard the sheet uses." }
@@ -76,15 +77,33 @@ rollback-carry = { value = "47 deg", label = "Bucket rolls back when carrying by
 rollback-raised = { value = "56 deg", label = "Bucket rolls back with the boom up by", class = "document", evidence = "[1] p. 8." }
 dump-angle = { value = "48 deg", label = "Bucket tips forward with the boom up by", class = "document", evidence = "[1] p. 8." }
 digging-angle = { value = "65 deg", label = "Bucket tips forward at the ground by", class = "document", evidence = "[1] p. 8." }
-lift-time = { value = "6.8 s", label = "Boom from the ground to the top", class = "document", evidence = "[1] p. 7. With which load and engine speed is not printed there." }
-dump-time = { value = "1.6 s", label = "Bucket tips out in", class = "document", evidence = "[1] p. 7, where the line is called tilt; that it means dumping is our reading." }
-lower-time = { value = "3.2 s", label = "Boom down again, bucket empty", class = "document", evidence = "[1] p. 7." }
+lift-time = { value = "6.8 s", label = "Boom from the ground to the top", class = "document", evidence = "[1] p. 7. With which load is not printed there; an older sheet of the same maker says with load, by ISO 14397 [21] p. 15. Our reading: the pumps set it, with 384 of their 454 l/min at 1,900 rpm, so a slower engine lifts slower, in 10.8 s at 1,200 rpm. The pins of the bucket then rise at 0.5 m/s near the ground and 0.8 near the top." }
+dump-time = { value = "1.6 s", label = "Bucket tips out in", class = "document", evidence = "[1] p. 7, where the line is called tilt; that it means dumping is our reading. With the boom up and the same 384 l/min as for lifting it comes out at 1.6 s." }
+lower-time = { value = "3.2 s", label = "Boom down again, bucket empty", class = "document", evidence = "[1] p. 7. Our reading: the same at any engine speed, for 816 l/min leave the cylinders, more than the pumps give; weight and the valve set it." }
 hydraulic-time = { value = "11.6 s", label = "Lifting, dumping and lowering together", class = "document", evidence = "[1] p. 7." }
+lever-delay = { value = "0.4 s", range = 0.1, label = "Boom starts to move after the lever by", class = "document", evidence = "[22] printed p. 15: 0.3 to 0.5 s, on a smaller loader of this maker." }
+# arms and links: worked out, not published
+boom-length = { value = "3.24 m", range = 0.05, label = "Boom, from its pivot to the pins of the bucket", class = "computed", evidence = "Fitted, so that heights, reaches and lengths of the table [1] pp. 8 and 10 come out. The drawing there shows 3.15 to 3.18 m, but its front end is about 0.1 m short of its own table." }
+boom-pivot-height = { value = "2.335 m", range = 0.03, label = "Pivot of the boom above the ground", class = "computed", evidence = "Fitted to the table [1] pp. 8 and 10. The drawing there has it at 2.35 m." }
+boom-pivot-behind-axle = { value = "0.96 m", range = 0.05, label = "Pivot of the boom behind the front axle", class = "computed", evidence = "Fitted to the table [1] pp. 8 and 10, with the reaches counted from the loaded tyre; that is our reading. The drawing there gives 0.99 m; a photograph of the next size down gave 0.96 too." }
+boom-angle-highest = { value = "45.4 deg", range = 1, label = "Boom points up at the top by", class = "computed", evidence = "From its length, its pivot and the stated 4.64 m." }
+boom-angle-lowest = { value = "39.3 deg", range = 1, label = "Boom points down at its lowest by", class = "computed", evidence = "From its length, its pivot and the digging depth [1] p. 8: the pins are then 0.285 m above the ground. With the bucket flat on the ground it is 36.5." }
+lift-cylinder-shortest = { value = "1403 mm", range = 30, label = "Lift cylinder drawn in, from pin to pin", class = "computed", evidence = "Fitted to the table [1] pp. 7 and 8. With its stated stroke of 768 mm it is 2,171 mm long when out; the boom uses the whole stroke." }
+tilt-cylinder-shortest = { value = "969 mm", range = 100, label = "Tilt cylinder drawn in, from pin to pin", class = "computed", evidence = "Fitted to the table [1] pp. 7 and 8. With its stated stroke of 455 mm it is 1,424 mm long when out. Longer rolls the bucket back. Its rear pin is the least sure of all." }
+tilt-dump-travel = { value = "276 mm", range = 15, label = "Tilt cylinder draws in to dump, boom up, by", class = "computed", evidence = "From fully rolled back to dumped, 56 to 48 degrees, with our pins." }
+crank-upper = { value = "888 mm", range = 30, label = "Crank, from its pivot up to the long link", class = "computed", evidence = "Fitted to the angles of the bucket [1] p. 8, its shape taken from the drawing there." }
+crank-lower = { value = "439 mm", range = 30, label = "Crank, from its pivot down to the tilt cylinder", class = "computed", evidence = "Fitted to the angles of the bucket [1] p. 8, its shape taken from the drawing there." }
+long-link-length = { value = "1406 mm", range = 30, label = "Long link, from pin to pin", class = "computed", evidence = "Fitted to the angles of the bucket [1] p. 8, its shape taken from the drawing there." }
+front-link-length = { value = "750 mm", range = 30, label = "Short link at the bucket, from end pin to end pin", class = "computed", evidence = "Fitted to the angles of the bucket [1] p. 8. The guide lever holds it 401 mm from its upper end." }
+guide-lever-length = { value = "630 mm", range = 30, label = "Guide lever, from the boom to the short link", class = "computed", evidence = "Fitted to the angles of the bucket [1] p. 8, its shape taken from the drawing there." }
+bucket-pins-apart = { value = "498 mm", range = 30, label = "On the bucket, from the boom's pins to the link's pin", class = "computed", evidence = "Fitted to the angles of the bucket and the breakout force [1] pp. 8 and 10." }
+level-drift-back = { value = "4.8 deg", range = 1.5, label = "A level bucket rolls back on its way up by, at most", class = "computed", evidence = "With the boom level and the bucket's lever not touched, from our pins. The maker calls it parallel and gives no figure [1] p. 7. A bucket rolled fully back on the ground stays between 41 and 47 degrees, so it never tips forward." }
+level-drift-forward = { value = "3.4 deg", range = 1.5, label = "A level bucket has tipped forward at the top by", class = "computed", evidence = "As the line before. It passes level with its pins at about 4.1 m." }
 # loads
 tipping-load-straight = { value = "23770 kg", label = "Tipping load, machine straight", class = "document", evidence = "[1] p. 10." }
 tipping-load-35 = { value = "21150 kg", label = "Tipping load, bent by 35 degrees", class = "document", evidence = "[1] p. 10." }
 breakout-force = { value = "241 kN", label = "Force at the bucket's edge when it breaks loose", class = "document", evidence = "[1] p. 10." }
-rear-axle-load = { value = "17300 kg", range = 1200, label = "Of the weight, on the rear axle, empty", class = "computed", evidence = "Not published. From the tipping load of 23,770 kg and the distance of the load ahead of the front axle, which the sheet does not give: 2.5 m gives 16,100 kg, 2.9 m 18,600. The weights of the parts below give 16,700." }
+rear-axle-load = { value = "17200 kg", range = 1200, label = "Of the weight, on the rear axle, empty", class = "computed", evidence = "Not published. From the tipping load of 23,770 kg, taken to stand 0.4 m ahead of the bucket's pins with the boom level, so 2.68 m ahead of the front axle; the 0.4 m are our assumption. 2.5 m would give 16,100 kg, 2.9 m 18,600. The weights of the parts below give 16,700." }
 gravel-density = { value = "1600 kg/m3", label = "A cubic metre of sand or gravel", class = "document", evidence = "[1] p. 11, the example. Moist gravel is heavier, about 1,900 kg/m³ in another maker's table [14]." }
 bucket-fill = { value = "105 %", unit = "%", label = "How full sand or gravel makes the bucket", class = "document", evidence = "[1] p. 11, about. Earth and clay 110, broken stone 100." }
 bucket-load = { value = "8700 kg", range = 450, label = "Load in the bucket with sand or gravel", class = "computed", evidence = "5.2 m³, 105 % full, 1.6 t for a cubic metre. A bucket 5 % more or less full is 0.4 t." }
@@ -99,6 +118,8 @@ curve-speed = { value = [800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 170
 curve-torque = { value = [1700, 1950, 2140, 2265, 2200, 2050, 1900, 1740, 1580, 1450, 1330, 1260], unit = "N.m", range = 30, label = "Torque at these speeds", class = "computed", evidence = "Read off the picture in [1] p. 6, which still shows the engine of the generation before, with 2,218 N·m at the top; times 1.021, so that top and power are the stated ones." }
 gears = { value = "4 count", label = "Gears, forward and in reverse", class = "document", evidence = "[1] p. 6. They change by themselves: all four forward, the second to the fourth in reverse." }
 stall-ratio = { value = 2.02, label = "The converter multiplies the engine's torque at standstill by", class = "document", evidence = "[1] p. 6. It can lock up from first gear on [1] p. 12." }
+gear-ratios = { value = [94.6, 54.6, 29.2, 17.4], label = "Turns of the engine for one turn of a wheel, first to fourth gear", class = "computed", evidence = "Not published. From the stated top speeds, taken at 1,900 rpm with the converter locked, and the way a tyre rolls in one turn; each within 2 %." }
+push = { value = "296 kN", range = 40, label = "Push at the wheels in first gear, engine at full power, standing", class = "computed", evidence = "Not published. From torque, converter and the ratio of first gear, with 12 % lost on the way. On gravel the tyres let go before that, at about 186 kN. With 100 kW going into lift and tilt at the same time a quarter less is left." }
 axle-lock-speeds = { value = [12, 25], unit = "km/h", label = "The lock of the front axle closes by itself up to, by hand up to", class = "document", evidence = "[3] A web page. It makes both front wheels turn alike on loose ground." }
 # oil under pressure
 lift-cylinder-bore = { value = "190 mm", label = "Lift cylinder, bore", class = "document", evidence = "[1] p. 7. There are two." }
@@ -140,6 +161,8 @@ lever-pattern = { value = ["Back: raise", "Forward: lower", "Left: roll back", "
 steering-pattern = { value = "Wheel or lever set how fast it bends, not how far. Let go, it stays bent: nothing springs straight.", label = "How it steers", class = "decided", evidence = "The manual of the maker's smaller loader says it of the lever: how far it is moved sets how fast the steering reacts [20] printed p. 77. That the bend stays when it is let go follows from that, and is not written there." }
 lever-steering-limit = { value = "20 km/h", unit = "km/h", label = "Above this speed, steer with the wheel and not with the lever", class = "document", evidence = "[20] printed p. 77: the maker's smaller loader. Steering with the lever is not allowed on public roads at all." }
 kick-down-speed = { value = "10 km/h", unit = "km/h", label = "Kick-down to first gear works below", class = "document", evidence = "[20] printed p. 76: the maker's smaller loader. Pressed above it, it waits eight seconds for the speed to fall; pressed again, or after a change of direction, it ends in second gear." }
+round-time = { value = [25, 35], unit = "s", label = "One round, from the heap to the truck and back", class = "document", evidence = "[23] p. 2: loaders in general, by place and operator. Filling the bucket is a quarter of that time and 35 to 40 % of the fuel." }
+round-time-remote = { value = "70 %", unit = "%", label = "Driven from a distance, a round takes longer by", class = "document", evidence = "[24] p. 3: measured on the next size down of this maker with three experienced operators after two hours of training; the picture came 150 to 250 ms late. They moved 42 % less in the same time." }
 options-fitted = { value = ["One lever for lifting and tilting", "Steering lever at the left armrest", "Boom suspension", "Audible reverse alarm", "Emergency stop", "Beacon", "Lowest ladder step hung in rubber"], label = "Extras of the maker that ours has", class = "decided", evidence = "The maker sells them as options, [1] pp. 14 and 15. Frame lock bar, rear camera, lever lock, boom kick-out and bucket positioner are standard, p. 13." }
 cranking-time = { value = "30 s", label = "Longest turn of the starter; then two minutes' rest", class = "document", evidence = "[9] p. 0005 00-4: another maker's loader." }
 oil-pressure-time = { value = "10 s", label = "Oil warning must be gone after", class = "document", evidence = "[9] p. 0005 00-4: another maker's loader. If it is not, stop the engine." }
@@ -151,7 +174,6 @@ before-remote = { value = ["Walk-round done at the machine", "Zone closed, one p
 # asked for, and not public
 idle-speed = { unit = "rpm", label = "Engine speed at idle" }
 highest-engine-speed = { unit = "rpm", label = "Highest engine speed" }
-push = { unit = "kN", label = "Push at the wheels in first gear" }
 tyre-pressure = { unit = "bar(g)", label = "Pressure in the tyres" }
 lever-force = { unit = "N", label = "Force to move the loader lever" }
 hidden-ground = { unit = "m", label = "Ground ahead that the bucket hides from the operator" }
@@ -176,6 +198,10 @@ sources = { value = [
   "[18] ISO 15817:2012 on remote control of earth-moving machines, free pages, https://cdn.standards.iteh.ai/samples/46237/c73245c6e77147ffa61744404e14e70b/ISO-15817-2012.pdf, read",
   "[19] United States regulation on servicing large wheels, 29 CFR 1910.177, https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.177, read",
   "[20] Operator's manual of a smaller, older loader of the same maker, 205 pages, https://www.manualslib.com/manual/2309459/Volvo-L90e.html?page=78, read",
+  "[21] Maker's data sheet of an older type of this size, 2005, https://www.volvoce.com/-/media/volvoce/global-site/products-and-services/past-products/documents/03-wheel-loaders/09-volvo-f-series/v-l220e/v-l220e-22a1001566-0502.pdf, read",
+  "[22] Doctoral thesis on making wheel loaders work by themselves, Luleå 2018, https://www.diva-portal.org/smash/get/diva2:1261019/FULLTEXT01.pdf, read",
+  "[23] Study of the workload of 18 loader operators, 2013, https://www.diva-portal.org/smash/get/diva2:658140/FULLTEXT01.pdf, read",
+  "[24] Experiment with a loader driven from a distance, 2018, https://www.ijeetc.com/uploadfile/2018/0720/20180720114614171.pdf, read",
 ], label = "Sources" }
 
 [carried.synergon]   # the heading it stands under
