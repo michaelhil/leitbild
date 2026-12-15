@@ -1,0 +1,61 @@
+# To the right, where the yard is empty: on the left stands the lorry.
+job = "Lesson 2: steer"
+about = "Bend the machine, let go, straighten it, and do the same backwards."
+basis = "How it steers is a fact of the component. The angles and speeds are our own choice."
+note = "Only the real machine teaches how it leans in a bend, and how near its tail comes to others."
+begin = "yard"
+start = ["Nobody is near the machine", "The bucket is low and rolled back"]
+score = { touches = "at most 0 count" }
+
+[[step]]
+id = "off"
+do = "Let the parking brake off, choose forward and drive {speed}."
+say = "Slowly: you can steer at any speed, but a bend taken fast tips the machine over."
+show = ["throttle"]
+until = { parking-brake = "off", direction = "forward", speed = "at least 3 km/h" }
+
+[[step]]
+id = "bend"
+do = "Steer right until the bucket points well to the right."
+say = "It does not turn its wheels, it bends in the middle: bucket and arms swing with the front half."
+show = ["steer", "throttle"]
+until = { bend = "at most -20 deg" }
+
+[[step]]
+id = "let-go"
+do = "Let go of the steering and drive on. It stays bent."
+say = "The steering sets how fast it bends, not how far. Nothing springs straight by itself, as it does in a car."
+show = ["throttle"]
+until = { steer = "-0.1 1 to 0.1 1", bend = "at most -15 deg", speed = "at least 1 km/h", for = "3 s" }
+
+[[step]]
+id = "straight"
+do = "Steer left in short pushes until the bucket is straight ahead."
+say = "Push, let go, look, push again. Whoever waits until it is straight has gone too far."
+show = ["steer"]
+until = { bend = "-4 deg to 4 deg", for = "1 s" }
+wrong = "Too far: now it is bent to the left. Steer back a little."
+wrong-when = { bend = "at least 10 deg" }
+
+[[step]]
+id = "stop"
+do = "Brake, choose neutral and look back."
+say = "The rear view is like a mirror: what is on your left stays on the left."
+show = ["brake"]
+until = { speed = "at most 0.2 km/h", direction = "neutral", view = "rear" }
+
+[[step]]
+id = "back"
+do = "Choose reverse, drive back slowly and steer right."
+say = "The tail goes to the side you steer to, as in a car."
+show = ["steer", "throttle"]
+until = { view = "rear", direction = "reverse", bend = "at most -15 deg", speed = "at least 1 km/h", for = "2 s" }
+wrong = "You were moving without looking back. Stop, look, then drive."
+wrong-when = { view = "cab", direction = "reverse", speed = "at least 1 km/h" }
+
+[[step]]
+id = "end"
+do = "Steer left until it is straight, then brake and choose neutral."
+say = "Straight is how you go into the heap and up to the lorry."
+show = ["steer", "brake"]
+until = { bend = "-4 deg to 4 deg", speed = "at most 0.2 km/h", direction = "neutral" }
