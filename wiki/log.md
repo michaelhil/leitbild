@@ -3164,3 +3164,36 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 - Released: Leitbild 9ee770e58 (release 20261215T054925Z, its deploy's first use of one SSH login: went through) and Synergon as 539f9be (full
   check passed, 75 results; upload and switch 12.8 s). Seen on the public site: the ambulance's page and its job open in about a second, and the
   coolant pump's page and seal job as before; the catalogue lists both.
+
+## 2026-12-15 · Ten plant components in one batch, shared with Leitbild
+
+- The owner, on a plan for ten components after the coolant pump: "do everything on one batch". Each was built in a lane of its own by one
+  agent, read by an engineer and a designer it did not know, mended, checked and merged; the skill `making-components` was the only brief.
+  Leitbild holds the facts and their sources, Synergon the models, jobs and pictures.
+- **The ten, and the job each carries** (written for understanding and planning; nobody from the trades has read them, and each says so):
+  motor-operated gate valve with its actuator (opened by hand when power is lost, 9 steps; a run of the motor at 100 to 60 % voltage); vital battery (replace
+  one cell, 22); switchgear cubicle (make a motor's circuit dead, and live again, 18); service water strainer (lift the cover, clean the
+  screen, 17); cooling water heat exchanger, plate type (open, clean and test the plates, 21); main steam safety valve (overhaul, 28);
+  cooling water pump (replace the mechanical seals, 25); trip-and-throttle valve (reset by hand after an overspeed trip, 12); emergency
+  diesel generator with its injector (change one injector, 17); vertical service water pump (lift out the column, 37).
+- **Where they depart from the plan:** the exchanger is a plate type; the diesel is a set of about 3.2 MW; the safety valve is drawn to a
+  maker's boiler valve of the same seat and lift; the trip valve has no run. Lift weights marked `computed` are our own sums from the drawn parts.
+- **Kit, for every component:** castings as distance fields (`generator/field.ts`); a step may turn joints (`set`, `leaves`) and keep parts
+  whole in its cut (`whole`, on a component too); a lift weighs the part with what rides on it; work on a part that came off is shown
+  where it was put; a model that reaches below its own floor stands on that floor; cards name a repeated component's part by its path.
+- **The ambulance's stricter job rules, merged in,** found ten faults in five of the ten jobs; all are mended. The strainer gained a fact:
+  its slings hold the dome before the bolts of its ring come out. Four mistakes the check could not see (one person alone) are seen now.
+- **What is faded is drawn by its nearest surface alone.** All layers through each other made a tangle of the diesel; the look of every
+  component's chosen part changes with it, the coolant pump's too.
+- **All 235 job steps were photographed and looked at** (`bun tools/component-sheet.ts <id> --jobs`), after two steps of the diesel showed the
+  exhaust pipe instead of the injector and neither reviewer had met them. It found more of the kind, and four general rules mended them:
+  the camera takes in where a part was and where it is put, no longer the whole width of the machine; under a cover the later steps look
+  at their own part, from above; a cover lies on the highest places under its edge (the cooling water pump's cut through the casing);
+  and what holds the lit part is not left out (the safety valve's disc came off a spindle nobody saw).
+- **Faster:** a cast body builds two to three times faster with the same result (the cooling water pump 40 s instead of 118, all 28 editions
+  147 s instead of 284). 27 of 28 models came out identical to the byte; in the safety valve 35 of 130,280 triangles moved by 0.03 mm at most.
+- The one server test that failed asked a free place for the diesel (8.9 × 3.2 m) in an empty room of 8 × 6 m; it now gets an empty room
+  made for its own size. The app was right to refuse it and to say "enlarge the room".
+- A second test fault, in the live screen check: it read a saved picture as soon as its name was there, before the file was whole (12 of 12
+  tries). It waits for the end of the picture now.
+- Not released.
