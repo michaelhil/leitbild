@@ -29,6 +29,15 @@ who = ["1 operator", "1 electrician"]
 hours = [0.5, 1]
 
 [[step]]
+id = "guard-off"
+do = "Take off the coupling guard"
+say = "Undo the bolts that hold the guard to the frame. It can weigh more than one person should lift: take it on the hoist and guide it clear of the coupling."
+off = ["coupling-guard"]
+lift = "hoist"
+who = ["2 fitters"]
+hours = [0.2, 0.4]
+
+[[step]]
 id = "drain"
 do = "Drain it, and prove the valves tight"
 say = "Open the vent on the crown, the drain of the pump and the drain of the suction pipe: the inlet chambers do not empty through the channel. Besides the water in the pump, about 71 litres come for each metre of suction pipe up to its valve, and 49 for each metre of discharge pipe. It is treated water: into a tank, not into the floor drain. Then shut the drains and watch the gauge for ten minutes. Open the drains again and leave them open. Proving the valves tight is our own step."
@@ -46,15 +55,6 @@ say = "Stand beside the pump. Undo the unions of the flush pipes on both seal gl
 off = ["flush-pipes"]
 wrong = "An end left open lets dirt in, and the dirt goes straight to the new seals' faces."
 who = ["1 fitter"]
-hours = [0.2, 0.4]
-
-[[step]]
-id = "guard-off"
-do = "Take off the coupling guard"
-say = "Undo the bolts that hold the guard to the frame. It can weigh more than one person should lift: take it on the hoist and guide it clear of the coupling."
-off = ["coupling-guard"]
-lift = "hoist"
-who = ["2 fitters"]
 hours = [0.2, 0.4]
 
 [[step]]
@@ -234,8 +234,9 @@ hours = [0.2, 0.4]
 [[step]]
 id = "line-up"
 do = "Line up the motor to the pump"
-say = "With dial gauges across the coupling, line up the motor to the pump, and write the readings down. Push the claw ring forward and screw it tight."
+say = "With dial gauges across the coupling, line up the motor to the pump; the engineer writes the readings down and signs them. Push the claw ring forward and screw it tight."
 show = ["coupling-motor-half", "rotor/coupling-half"]
+then = ["Shafts run true"]
 ends = ["Coupling claws pulled back"]
 wrong = "Out of line, the coupling wears and the bearings run hot."
 facts = ["alignment-limit"]
@@ -248,7 +249,6 @@ do = "Put back the coupling guard"
 say = "On the hoist, set the guard over the coupling and bolt it to the frame."
 on = ["coupling-guard"]
 lift = "hoist"
-hold = { ask = "Are the shafts in line within the limit, and are the readings written down?", by = "the engineer", then = ["Shafts run true"] }
 then = ["Coupling guard on"]
 who = ["2 fitters"]
 hours = [0.2, 0.4]

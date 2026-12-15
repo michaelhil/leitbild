@@ -93,8 +93,8 @@ function casing(c: Ctx) {
     bolting(faceS - sFl - e, faceS + e, sPitch, sN, sHole), bolting(-faceD - e, -faceD + dFl + e, dPitch, dN, dHole), ventBore, drainBore, lugHoles);
   return { metal, ledge, reach: { x: Math.max(bEnd, hx) + e * 4, y: [-faceD - e * 4, faceS + e * 4] as Vec2, top: lugMid + lugW, bottom: zf - e * 4, half: hy + e * 4 } };
 }
-let cached: { key: string; value: ReturnType<typeof casing> } | undefined;
-const casingOf = (c: Ctx) => { const key = ["casing.flange", "casing.volute", "casing.chambers", "rotor.wear_rings"].map((k) => String(c.arr(k))).join(); if (cached?.key !== key) cached = { key, value: casing(c) }; return cached.value; };
+// built afresh for each half, so that each reads its own parameters (a cache would hide them from the second, and from a second build)
+const casingOf = (c: Ctx) => casing(c);
 const castCell = (c: Ctx) => c.p("casing.splitter_wall") / 2;
 
 // ---------------------------------------------------------------- the impeller

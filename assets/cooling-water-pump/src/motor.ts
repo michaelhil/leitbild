@@ -111,7 +111,7 @@ export const components: GroupModule["components"] = {
     const k = c.kit, a = along(c), [, mid, small] = faces(c), [L, D, H, lid, wall] = c.arr("motor.terminal_box") as number[], base = c.arr("motor.body")[0]! / 2, top = c.p("motor.terminal_reach"), e = c.p("fits.edge");
     // built standing up on +Z, its long side along X, then leant over
     const x0 = a.holes[0] - L / 2, x1 = a.holes[0] + L / 2, z1 = top - lid, f = cut(block([x0, -D / 2, base], [x1, D / 2, z1], wall), 0, block([x0 + wall, -D / 2 + wall, base + wall], [x1 - wall, D / 2 - wall, z1 + wall], wall / 2));
-    const body = solidOf(k, f, { min: [x0 - e, -D / 2 - e, base - e], max: [x1 + e, D / 2 + e, z1 + e], cell: wall / 2.5, fine: e / 3 });
+    const body = solidOf(k, f, { min: [x0 - e, -D / 2 - e, base - e], max: [x1 + e, D / 2 + e, z1 + e], cell: wall * 2 / 5, fine: e / 3 });
     const cover = k.translate(k.roundedBox(L + wall, D + wall, lid, wall, { bevel: e, segments: 4 }), [a.holes[0], 0, z1]);
     const [gD, gOut] = c.arr("motor.glands") as number[], nGland = c.p("motor.gland_count"), glands = Array.from({ length: nGland }, (_, i) => {
       const x = a.holes[0] + ((i - (nGland - 1) / 2) * L) / (nGland + 1), z = base + gD;

@@ -37,7 +37,7 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the upper half put on without the new gasket", (j) => { delete s(j, "casing-on").hold; }, /casing-on: .*"Joint faces clean, new gasket on"/],
   ["the sheet left in the casing", (j) => { s(j, "casing-on").off = []; }, /casing-on: the .+ goes back, and "Clean sheet over the open casing, tied down" is still there/],
   ["the guard forgotten", (j) => drop(j, "guard-on"), /at the end: still off: .*guard/],
-  ["the shafts never lined up", (j) => { s(j, "guard-on").hold!.then = ["Coupling guard on"]; }, /nobody has said yet: "Shafts run true"/],
+  ["the shafts never lined up", (j) => drop(j, "line-up"), /nobody has said yet: "Shafts run true"/],
   ["unlocked before it is filled", (j) => move(j, "start", "fill"), /"Motor locked off" ends before "Pump shut off and drained", which has to end first/],
   ["unlocked with nobody asked", (j) => { delete s(j, "start").hold; }, /start: "Motor locked off" begins or ends here, and nobody is asked before it/],
 ];
