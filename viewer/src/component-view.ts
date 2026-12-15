@@ -114,6 +114,8 @@ export class ComponentView {
   private readonly controls: OrbitControls;
   private readonly key = new THREE.DirectionalLight(0xffffff, LIGHTING.daylight.key);
   private readonly floor = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.ShadowMaterial({ opacity: .2 }));
+  /** Where the floor is: under the model, or at its own floor (D_floor, the holder's origin) where it reaches below that, as a pump into its pit. */
+  private ground = 0;
   private readonly plane = new THREE.Plane();
   private readonly planes: THREE.Plane[] = [];
   private readonly fade = faded(this.planes);
@@ -221,7 +223,8 @@ export class ComponentView {
     k.target.position.copy(s.center); k.position.copy(s.center).add(new THREE.Vector3(-.55, 1.5, .9).normalize().multiplyScalar(s.radius * 3));
     Object.assign(cam, { left: -s.radius * 1.5, right: s.radius * 1.5, top: s.radius * 1.5, bottom: -s.radius * 1.5, near: s.radius, far: s.radius * 6 }); cam.updateProjectionMatrix();
     k.shadow.normalBias = s.radius * .004; k.shadow.bias = -.0004;
-    this.floor.position.set(s.center.x, this.box.min.y - s.radius * .0005, s.center.z); this.floor.scale.setScalar(s.radius * 6);
+    this.ground = (root ? this.box.min.y : Math.max(this.box.min.y, 0)) - s.radius * .0005;
+    this.floor.position.set(s.center.x, this.ground, s.center.z); this.floor.scale.setScalar(s.radius * 6);
     this.first = side; this.fit(undefined, side);
     return true;
   }
@@ -359,13 +362,13 @@ export class ComponentView {
    *  a green dot in sight, a red ring hidden, drawn over everything, for most are inside. */
   private atWork(w?: AtWork) {
     this.sight.traverse((o) => { if (o instanceof THREE.Sprite) o.material.map?.dispose(); else if (!(o instanceof THREE.Mesh)) return; if (o instanceof THREE.Mesh) o.geometry.dispose(); (o.material as THREE.Material).dispose(); }); this.sight.clear();
-    const ground = this.box.min.y - this.radius * .0005; if (!this.box.isEmpty()) this.floor.position.y = ground;
+    const ground = this.ground; if (!this.box.isEmpty()) this.floor.position.y = ground;
     this.scene.add(this.sight); if (!w || !this.placed) return; this.sight.position.copy(this.placed.modelFrame.position);
     const o = w.work.opening, p = place(w.work, w.k), turn = p.turn, c = Math.cos(turn), s = Math.sin(turn), foot = this.sight.position.y + w.feet;
     // `out` from the front of the body, `v` beside the middle of it
     const at = (out: number, v: number, z: number) => new THREE.Vector3(p.x + out * c - v * s, z, -(p.y + out * s + v * c));
     // a floor under the model is the picture's own; on anything higher somebody stands as on a platform
-    if (!o && foot < this.box.min.y + .01) this.floor.position.y = Math.min(ground, foot);
+    if (!o && foot < ground + .01) this.floor.position.y = Math.min(ground, foot);
     else { const deck = new THREE.Mesh(new THREE.BoxGeometry(.7, .04, 1.1), new THREE.MeshStandardMaterial({ color: 0x9aa39f, roughness: .8 })); deck.position.copy(at(.37, 0, w.feet - .02)); deck.rotation.y = turn; deck.receiveShadow = deck.castShadow = true; this.sight.add(deck); }
     if (o) this.edge(o, at, w); for (const q of w.points) this.dot(new THREE.Vector3(q.at[0], q.at[2], -q.at[1]), q.seen);
     const here = this.someone?.object(); if (here?.visible) this.people.position.y = foot; this.draw();
