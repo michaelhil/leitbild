@@ -3,9 +3,10 @@
 // component by name. What the yard looks like is in drive-look.ts.
 import * as THREE from "three";
 import { OUTSIDE, viewsOf, type View } from "../../shared/manifest.ts";
+import { inside } from "../../shared/ground.ts";
 import type { Field, Place, Run, World } from "../../shared/simulation.ts";
 import { moveParts } from "./component-view.ts";
-import { chance, Ground, REACH, sunward, surroundings, thing } from "./drive-look.ts";
+import { chance, DARK, Ground, surroundings, thing, type Around } from "./drive-look.ts";
 import type { PlacedAsset } from "./room-assets-renderer.ts";
 
 const { degToRad, radToDeg } = THREE.MathUtils, TILE = 64;
@@ -15,6 +16,13 @@ const OUTER: Pick<View, "across" | "high"> = { across: degToRad(50), high: [degT
 const ROOF = 24, EDGE = 36, SHARE = .5;
 /** How far a look key turns the head, degrees, and how quickly it gets there and back (a share of what is left, a second). */
 const ASIDE = 75, UP = 22, QUICK = 7;
+/** The lengths of a machine that the yard's own distances fit, metres; one that is smaller or larger is looked at from as much nearer or farther. */
+const FITS = [9, 12] as const;
+/** The outside camera's distance: at first, at least and at most, metres, for a machine of such a length. What is small is not looked at from nearer than `NEAR` at first, and can be looked at from as far as `FAR`:
+ *  it needs its surroundings more than its size in the picture. */
+const AWAY = 19, CLOSEST = 7, FARTHEST = 60, NEAR = 2.5, FAR = 25;
+/** The yard is what it is as long as the machine is no higher than this above the ground, metres; from there on sky, haze and shadow go with the height. */
+const LOW = 2;
 /** How quickly a look to the side takes the outside camera round the machine, degrees a second. */
 const ROUND = 60;
 /** Where the outside camera starts: degrees round to the left from straight ahead, so behind it and to its right; what stands to its left is in the picture too. */
@@ -83,26 +91,36 @@ class Falling {
 export class Yard {
   readonly scene = new THREE.Scene(); readonly camera = new THREE.PerspectiveCamera(50, 1, .1, 3000); /** Where it can be seen from, and where it is. */ readonly views: readonly View[]; eye = OUTSIDE;
   /** Where the head is turned to by hand, -1 to 1 to the left and up; it comes back by itself. And the outside camera: degrees round (from the way the machine heads) and up, metres away. */
-  readonly look = { aside: 0, up: 0 }; /** The part it works with, by its name in the model. */ holds = ""; readonly round = { turn: BEHIND, up: ABOVE, away: 19 };
+  readonly look = { aside: 0, up: 0 }; /** The part it works with, by its name in the model. */ holds = ""; readonly round = { turn: BEHIND, up: ABOVE, away: AWAY };
   /** Whether what it works with is above the picture that a head sees, its middle and so most of it. */
   away = false;
   private readonly head = { aside: 0, up: 0 }; private readonly ground = new Ground(); private readonly machine = new THREE.Group(); private readonly falling = new Falling();
-  private fields: Loose[] = []; private readonly things = new Map<string, { o: THREE.Object3D; size: THREE.Vector3; middle: THREE.Vector3 }>(); private tool?: THREE.Object3D; private corners: THREE.Vector3[] = []; private heading = 0; private around?: ReturnType<typeof surroundings>; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
+  private fields: Loose[] = []; private readonly things = new Map<string, { o: THREE.Object3D; size: THREE.Vector3; middle: THREE.Vector3 }>(); private tool?: THREE.Object3D; private corners: THREE.Vector3[] = []; private heading = 0; private around?: Around; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
+  /** The machine's longest side, m, and how much smaller or larger that is than usual. */ private readonly long: number; private readonly scale: number; /** The ground itself, the largest field; how high the machine is above it, m. */ private earth!: World["fields"][number]; private air = 0;
   constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run) {
     this.views = viewsOf(model.asset.manifest.datums); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     // the model is placed by a point of its floor; here its own origin stands where the run says
     const [x, y, z] = model.release.anchor, own = new THREE.Group(); own.position.set(x, z, -y); own.add(model.holder); this.machine.add(own); this.scene.add(this.machine, this.falling.mesh); for (const l of model.screenLights) l.removeFromParent();
-    this.machine.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(model.holder); box.getSize(this.size); box.getCenter(this.middle); this.begin(run);
+    this.machine.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(model.holder); box.getSize(this.size); box.getCenter(this.middle);
+    const [least, most] = FITS; this.long = Math.max(...this.size.toArray()); this.scale = this.long < least ? this.long / least : Math.max(1, this.long / most); this.round.away = Math.max(NEAR, AWAY * this.scale); this.begin(run);
+  }
+  /** How near and how far the outside camera can be, m; and how low: what flies can be looked up at. */
+  get range(): readonly [number, number] { return [CLOSEST * this.scale, Math.max(FAR, FARTHEST * this.scale)]; }
+  get lowest() { return this.air > LOW ? -85 : 2; }
+  /** How high the ground lies under a point of the picture: straight between the middles of its squares, as it is drawn. */
+  private below(x: number, z: number) {
+    const { field: { long, wide, cell, step, heights }, at } = this.earth, [a, b] = inside(at, x, -z), u = a / cell - .5, v = b / cell - .5, i = Math.floor(u), j = Math.floor(v), s = u - i, t = v - j, k = j * long + i; if (i < 0 || j < 0 || i >= long - 1 || j >= wide - 1) return at.z;
+    return at.z + step * ((heights[k]! * (1 - s) + heights[k + 1]! * s) * (1 - t) + (heights[k + long]! * (1 - s) + heights[k + long + 1]! * s) * t);
   }
   /** Another run in the same yard. */
   begin(run: Run) {
     this.run = run; for (const f of this.fields) f.dispose(); this.put([]); const world = run.world!();
-    const area = ({ field: f }: typeof world.fields[number]) => f.long * f.wide * f.cell * f.cell, most = Math.max(...world.fields.map(area));
+    const area = ({ field: f }: typeof world.fields[number]) => f.long * f.wide * f.cell * f.cell, most = Math.max(...world.fields.map(area)); this.earth = world.fields.find((f) => area(f) === most)!;
     this.fields = world.fields.map((f) => {
       const loose = new Loose(f.field, this.ground, area(f) < most), { holder, net } = loose, node = f.on ? this.model.objects.get(f.on) : undefined;
       // a node of the model has its z up, the picture its y
       if (node) { if (!this.tool) { this.tool = node; this.holds = f.on!; this.corners = corners(node); } holder.position.set(f.at.x, f.at.y, f.at.z); holder.quaternion.setFromEuler(new THREE.Euler(f.at.roll, f.at.pitch, f.at.yaw, "ZYX")); net.rotation.x = Math.PI / 2; node.add(holder); } else { stand(holder, f.at); this.scene.add(holder); holder.updateMatrixWorld(); }
-      if (area(f) === most && !this.around) { const { long, wide, cell } = f.field; this.around = surroundings(this.scene, this.renderer, this.ground, Math.max(long, wide) * cell, holder.localToWorld(new THREE.Vector3(long * cell / 2, 0, -wide * cell / 2))); }
+      if (area(f) === most && !this.around) { const { long, wide, cell } = f.field; this.around = surroundings(this.scene, this.renderer, this.ground, Math.max(long, wide) * cell, holder.localToWorld(new THREE.Vector3(long * cell / 2, 0, -wide * cell / 2)), this.scale); }
       return loose;
     });
     this.put(world.things); Object.assign(this.round, { turn: BEHIND, up: ABOVE }); this.heading = run.place!().yaw;
@@ -114,16 +132,18 @@ export class Yard {
       gone.delete(t.id); let x = this.things.get(t.id);
       if (!x) { const o = new THREE.Group(), made = thing(t.is, t.boxes); made.rotation.x = -Math.PI / 2; o.add(made); const b = new THREE.Box3().setFromObject(made); x = { o, size: b.getSize(new THREE.Vector3()), middle: b.getCenter(new THREE.Vector3()) }; this.things.set(t.id, x); this.scene.add(o); }
       stand(x.o, t.at); if (t.is !== "lorry" || n + 1 >= over.size.length) continue;
-      const c = x.middle.clone().applyEuler(new THREE.Euler(0, t.at.yaw, 0)); over.at[++n]!.set(x.o.position.x + c.x, x.o.position.z + c.z, Math.cos(t.at.yaw), Math.sin(t.at.yaw)); over.size[n]!.set(x.size.x * .46, x.size.z * .44);
+      const c = x.middle.clone().applyEuler(new THREE.Euler(0, t.at.yaw, 0)); over.at[++n]!.set(x.o.position.x + c.x, x.o.position.z + c.z, Math.cos(t.at.yaw), Math.sin(t.at.yaw)); over.size[n]!.set(x.size.x * .46, x.size.z * .44, DARK, 1);
     }
-    for (const id of gone) { this.clear(this.things.get(id)!.o); this.things.delete(id); } for (const s of over.size.slice(n + 1)) s.set(0, 0);
+    for (const id of gone) { this.clear(this.things.get(id)!.o); this.things.delete(id); } for (const s of over.size.slice(n + 1)) s.set(0, 0, 0, 1);
   }
   private clear(o: THREE.Object3D) { o.removeFromParent(); o.traverse((m) => { if (m instanceof THREE.Mesh) { m.geometry.dispose(); if (m instanceof THREE.InstancedMesh) m.dispose(); for (const x of [m.material].flat()) x.dispose(); } }); }
   /** The machine and its yard as the run is now. `seconds` of the run since the last time; `joints` and `turning` as a component's view poses a model. */
   follow(joints: Readonly<Record<string, number>>, turning: readonly string[], angle: number, seconds: number) {
     const at = this.run.place!(), world = this.run.world!(), { over } = this.ground; moveParts(this.model, joints, turning, angle); stand(this.machine, at); this.machine.updateMatrixWorld(true);
     for (const f of this.fields) f.follow(); this.put(world.things); this.falling.follow(world.falling, seconds);
-    const c = this.middle.clone().applyEuler(new THREE.Euler(0, at.yaw, 0)); over.at[0]!.set(at.x + c.x, -at.y + c.z, Math.cos(at.yaw), Math.sin(at.yaw)); over.size[0]!.set(this.size.x * .42, this.size.z * .36);
+    const c = this.middle.clone().applyEuler(new THREE.Euler(0, at.yaw, 0)); over.at[0]!.set(at.x + c.x, -at.y + c.z, Math.cos(at.yaw), Math.sin(at.yaw));
+    // the higher it is, the less sky it keeps off the ground and the softer the edge of that; half a metre is how much the ground under a machine on wheels can be uneven
+    this.air = at.z - this.below(at.x, -at.y); const up = Math.max(0, this.air - .5); over.size[0]!.set(this.size.x * .42, this.size.z * .36, DARK * Math.exp(-2 * up / this.long), Math.max(.15, Math.min(1, this.scale)) + .3 * up);
   }
   /** The way it heads: one that bends, midway between its own way and its tool's. Bent on the spot both halves turn, each against the other, and this stays. */
   private get way() {
@@ -139,10 +159,12 @@ export class Yard {
     for (const way of ["aside", "up"] as const) { head[way] += (look[way] - head[way]) * k; if (Math.abs(look[way] - head[way]) < .002) head[way] = look[way]; }
     const left = this.left; this.heading += Math.abs(left) < .002 ? left : left * k;
     const { across, high: [least, most] = [0, HIGHEST] } = on ? view : OUTER, nearer = view.zoom ? Math.max(1, ...[this.run.read()[view.zoom] ?? 1].flat()) : 1; c.aspect = wide / high;
-    c.fov = radToDeg(2 * Math.atan(Math.tan(Math.max(least, Math.min(most, across ? 2 * Math.atan(Math.tan(across / 2) / c.aspect) : least)) / 2) / nearer)); c.near = on ? .08 : .3; c.updateProjectionMatrix();
+    c.fov = radToDeg(2 * Math.atan(Math.tan(Math.max(least, Math.min(most, across ? 2 * Math.atan(Math.tan(across / 2) / c.aspect) : least)) / 2) / nearer)); let near = .08;
     if (!on) {
       this.round.turn += look.aside * ROUND * real; const a = this.heading + degToRad(this.round.turn), e = degToRad(this.round.up), d = this.round.away, at = new THREE.Vector3(m.x, m.y + this.size.y * .4, m.z);
-      c.position.set(at.x + Math.cos(a) * Math.cos(e) * d, Math.max(m.y + .4, at.y + Math.sin(e) * d), at.z - Math.sin(a) * Math.cos(e) * d); c.up.set(0, 1, 0); c.lookAt(at);
+      // never under the ground: a small machine is seen from so near that the slope behind it can be in the way; what stands before a large one, a heap, it looks through. What is nearer than the machine can be is not drawn
+      c.position.set(at.x + Math.cos(a) * Math.cos(e) * d, at.y + Math.sin(e) * d, at.z - Math.sin(a) * Math.cos(e) * d); const ground = this.below(c.position.x, c.position.z), floor = this.scale < 1 ? ground : Math.min(m.y, ground); c.position.y = Math.max(floor + Math.max(.12, .4 * Math.min(1, this.scale)), c.position.y);
+      near = Math.max(.02, Math.min(.3, .75 * (c.position.y - floor), .3 * (c.position.distanceTo(at) - this.long / 2))); c.up.set(0, 1, 0); c.lookAt(at);
     } else {
       // an eye looks along its x with its z up
       on.getWorldPosition(c.position); on.getWorldQuaternion(c.quaternion);
@@ -154,10 +176,8 @@ export class Yard {
       if (view.head || view.look) { turn += degToRad(head.aside * ASIDE); down -= head.up * UP; } down = degToRad(down);
       c.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, down, turn, "ZYX"))).multiply(AHEAD);
     }
+    const up = Math.max(0, this.air - LOW), f = new THREE.Vector3(1, 0, 0).applyQuaternion(machine.quaternion); c.near = near; c.far = around?.rise(up, c.position) ?? c.far; around?.shine(new THREE.Vector3(m.x + f.x * 5, m.y, m.z + f.z * 5), up); c.updateProjectionMatrix();
     c.updateMatrixWorld(); const middle = on && view.head && this.tool ? this.corners[0]!.clone().lerp(this.corners[7]!, .5).applyMatrix4(this.tool.matrixWorld).applyMatrix4(c.matrixWorldInverse) : undefined; this.away = !!middle && middle.z < 0 && middle.applyMatrix4(c.projectionMatrix).y > 1;
-    if (around) {      // the shadow's square goes along with the machine, in whole points of its map, so that its edges do not swim
-      const { sun } = around, way = sunward(new THREE.Vector3()), grid = REACH * 2 / sun.shadow.mapSize.x * 8, f = new THREE.Vector3(1, 0, 0).applyQuaternion(machine.quaternion); sun.target.position.set(Math.round((m.x + f.x * 5) / grid) * grid, 0, Math.round((m.z + f.z * 5) / grid) * grid); sun.position.copy(sun.target.position).addScaledVector(way, 70); sun.target.updateMatrixWorld();
-    }
     renderer.setRenderTarget(into); renderer.render(this.scene, c); renderer.setRenderTarget(null);
   }
   /** Whether the head or the outside camera is still on its way. */

@@ -29,8 +29,9 @@ const read = async <T>(url: string): Promise<T> => { const r = await fetch(url, 
 const STEP_MS = 340, BACK_MS = 1400;
 /** The same for a joint that goes from end to end. */
 const GO_MS = 600;
-/** A model higher, longer or wider than this (metres) shows a person beside it from the start: without one its size cannot be told. */
-const TALL = 2.5, MAIN = 8;
+/** A model higher, longer or wider than this (metres) shows a person beside it from the start: without one its size cannot be told. So does equipment that is smaller than `SMALL`
+ *  in every way and is not laid in a room, as furniture and sockets are, whose size everybody knows. */
+const TALL = 2.5, SMALL = 1.4, MAIN = 8;
 /** Where a model is seen from first. What a person works at or looks at shows its face to -x (the asset contract: x is the way its
  *  user looks), a seat to +x; a component of no such kind from +x. */
 const sideOf = (r: RoomRelease): Side => r.layer || r.kind === "display" || r.kind === "desk" ? [-.86, .3, 1] : [.86, .3, 1];
@@ -198,7 +199,7 @@ export async function startComponentApp() {
     if (off) row.append(press(`Show ${off} hidden`, false, () => set({ hidden: undefined })));
     refill(tools, row); lift(); drawMove();
   }
-  const tall = () => { const r = release(); return !!r && !card!.root && Math.max(r.height ?? 0, r.footprint.max[0] - r.footprint.min[0], r.footprint.max[1] - r.footprint.min[1]) > TALL; }, stands = () => at.person ? at.person === "yes" : tall();
+  const tall = () => { const r = release(); if (!r || card!.root) return false; const most = Math.max(r.height ?? 0, r.footprint.max[0] - r.footprint.min[0], r.footprint.max[1] - r.footprint.min[1]); return most > TALL || most < SMALL && r.kind === "equipment" && !r.layer; }, stands = () => at.person ? at.person === "yes" : tall();
   /** What the camera is turned to, in words: it moves when they change, and only then. */
   const frame = () => JSON.stringify([at.view, ...(through ? [through.id, at.below, at.who] : run ? ["run"] : work ? [work.job.id, work.at, work.briefing] : ["", at.rest === "shown" ? "" : part?.id, at.cut, at.apart, stands(), poseOf()])]);
   /** The picture as the address says. When the component has just been opened it stands there at once, and nothing plays. `redraw`: the tools
