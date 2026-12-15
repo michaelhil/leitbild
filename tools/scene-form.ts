@@ -32,7 +32,7 @@ export function toScene(doc: SceneDoc): { scene: Scene; beside: Beside } {
     const { is, kind, label, at, parts, ...x } = p, inner = some("parts", parts && table(parts));
     const out = (type: string, set: Raw, place = at) => ({ is: type, ...(label !== undefined && { label }), ...(place && { at: place }), ...some("set", set), ...inner }) as Thing;
     if (is !== undefined) { const { pose, ...rest } = x; if (Object.keys(rest).length) throw new Error(id + ": no place for " + Object.keys(rest).join(", ")); const [type, edition] = split(is); return out(type, { ...edition, ...pose, ...ofThing(id) }); }
-    if (kind === "person") { const { state, drawn_by, aims } = x; return out("person", { ...state, ...(drawn_by && { drawn_by: split(drawn_by)[0] }), ...(aims && { reaches: aims }) }); }
+    if (kind === "person") { const { state: { preset, ...state }, drawn_by, aims } = x; return out("person", { ...state, ...(preset !== null && { preset }), ...(drawn_by && { drawn_by: split(drawn_by)[0] }), ...(aims && { reaches: aims }) }); }
     // Its walls are things of the floor, named for life; the room lists them, one for each edge, and another room may list one too.
     if (kind === ROOM) return { is: ROOM, ...(label !== undefined && { label }), at: { pos: [0, 0, 0] }, set: { ...x, walls: Object.keys(parts).map((to) => ({ to })), ...(ceiling && { ceiling }) } } as Thing;
     return out(kind === "tray" ? "cable-way" : kind, x);
@@ -51,7 +51,7 @@ export function toDoc(scene: Scene, beside: Beside, lock: readonly Pin[]): Scene
   let ceiling: Raw | undefined;
   const part = (id: string, t: Thing): Raw => {
     const x = { ...t.set } as Raw, label = t.label === undefined ? {} : { label: t.label }, at = t.at ? { at: t.at } : {}, inner = t.parts ? { parts: table(t.parts) } : {};
-    if (t.is === "person") { const { drawn_by, reaches, ...state } = x; return { kind: "person", ...label, state, ...(drawn_by && { drawn_by: release(drawn_by) }), ...(reaches && { aims: reaches }), ...at }; }
+    if (t.is === "person") { const { drawn_by, reaches, ...state } = x; return { kind: "person", ...label, state: { ...state, preset: state.preset ?? null }, ...(drawn_by && { drawn_by: release(drawn_by) }), ...(reaches && { aims: reaches }), ...at }; }
     if (t.is === ROOM) {
       const { ceiling: lights, walls, ...room } = x;
       ceiling = lights;

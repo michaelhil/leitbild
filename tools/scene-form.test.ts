@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { loadRoomLibrary } from "../server/room-library.ts";
 import { lockOffers } from "../server/scene-lock.ts";
 import { newRoom, roomCommand, type RoomRecord } from "../server/room-model.ts";
-import { faults, things, type Answers, type Scene } from "../shared/components/src/index.ts";
+import { apply, difference, edits, faults, things, type Answers, type Scene } from "../shared/components/src/index.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import type { SceneDoc } from "../shared/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
@@ -22,9 +22,9 @@ beforeAll(async () => { catalog = (await loadRoomLibrary(join(mkdtempSync(join(t
 /** TOML has no null; the script writes the word, as `bun run rig script` reads it. */
 const nulls = (x: any): any => x === "null" ? null : Array.isArray(x) ? x.map(nulls) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, nulls(v)])) : x;
 /** The photographed lab, built step by step from its script as the owner's own scene is. */
-function rigLab(): RoomRecord {
+function rigLab(step: (before: SceneDoc, after: SceneDoc, id: string) => void = () => {}): RoomRecord {
   let record = newRoom(ID, "Rig lab", catalog);
-  for (const { id, args = {} } of (Bun.TOML.parse(readFileSync(join(import.meta.dir, "../scenes/rig-lab.toml"), "utf8")) as any).step) record = roomCommand(record, catalog, { id, args: nulls(args) }).record;
+  for (const { id, args = {} } of (Bun.TOML.parse(readFileSync(join(import.meta.dir, "../scenes/rig-lab.toml"), "utf8")) as any).step) { const before = record; record = roomCommand(record, catalog, { id, args: nulls(args) }).record; step(before.doc, record.doc, id); }
   return record;
 }
 /** What the library says, for a room of these builds. */
@@ -48,6 +48,16 @@ describe("Synergon's rooms as scenes", () => {
   test("the rig lab, where one desk of three has a dark top", () => {
     const s = check(rigLab().doc), desks = [...things(s).parts.values()].filter((p) => p.is === "sit-stand-desk").map((p) => (p.part as any).set?.edition);
     expect(Object.keys(s.parts).length).toBeGreaterThan(10); expect(desks).toEqual([undefined, "2", undefined]);
+  });
+
+  test("every command it is built with is one of the changes a scene knows, and so is its undoing", () => {
+    const used = new Set<string>();
+    rigLab((x, y, id) => {
+      const a = toScene(x).scene, b = toScene(y).scene, there = edits(a, b), back = edits(b, a), same = { came: [], gone: [], other: [] };
+      expect([id, difference(there.reduce(apply, a), b)]).toEqual([id, same]); expect([id, difference(back.reduce(apply, b), a)]).toEqual([id, same]);
+      if (there.length) used.add(id);
+    });
+    expect(used.size).toBeGreaterThan(5);
   });
 
   test("with a simulation and a page on its screens, a lamp of its own and a decision on record", () => {
