@@ -64,16 +64,17 @@ rod-travel = { value = "25 mm", unit = "mm", range = 5, label = "How far the tri
 opening-force = { value = "19.3 kN", unit = "kN", allowed = [14.1, 31.6], label = "Pull on the stem to open it against full steam pressure", class = "document", evidence = "[3] p. 29: 4,350 lbf, for the pressure difference alone; with the steam shut off before it, next to nothing. 5,316 were found in a test (23.6 kN), 7,106 are the most allowed." }
 wheel-torque = { value = "113 N.m", range = 35, label = "Torque on the wheel to open it, against full steam pressure", class = "computed", evidence = "Thread 72, washer at the coupling 41; friction 0.15, own screw. With the pull found in a test and dry grease 177." }
 wheel-force = { value = "741 N", unit = "N", range = 210, label = "Force at the rim to open it, against full steam pressure", class = "computed", evidence = "113 N.m on a wheel of 305 mm, for both hands together. With the pull found in a test and dry grease 1,160." }
-wheel-turns = { value = 7, range = 3, label = "Turns to latch it, and again to open it", class = "computed", evidence = "45 mm on a pitch of 6.35 mm, both ours." }
-valve-temperature = { value = "422 K", allowed = [386, 422], label = "Hottest place a hand comes near, after a run", class = "document", evidence = "[3] p. 22: coupling near 300 °F after a run. At rest 272 °F there and 235 °F at the nut, on a valve that always has steam before it; ours waits with the steam shut off and is cooler." }
+wheel-turns = { value = 7, range = 3, label = "Turns to latch it after a trip from fully open, and again to open it", class = "computed", evidence = "45 mm on a pitch of 6.35 mm, both ours." }
+valve-temperature = { value = "422 K", allowed = [386, 422], label = "Coupling in the column, the hottest place a hand holds, after a run", class = "document", evidence = "[3] p. 22: coupling near 300 °F after a run. At rest 272 °F there and 235 °F at the nut, on a valve that always has steam before it; ours waits with the steam shut off and is cooler." }
+casing-temperature = { value = "568 K", range = 2, label = "Body, flanges and cover nuts, with steam before it", class = "computed", evidence = "The saturation temperature at 7.83 MPa gauge, 7.93 MPa absolute (steam tables, IAPWS-IF97): 567.6 K. They carry the steam itself, bare: that hot after a run, and all the time while steam stands before the valve." }
 # looking after it
 grease-interval = { value = "1.5 y", allowed = [1.5, 2], label = "Time between greasings", class = "document", evidence = "[3] p. 17: 18 to 24 months. One was left for about 20 and stuck (p. 29)." }
 valve-life = { value = "6 y", label = "Time after which it is changed", class = "document", evidence = "[3] p. 18: at least every 6 years; leaks at the seat grow with age." }
 reset-time = { value = "15 min", label = "Time for the whole task in an examination, walked through and not really done", class = "document", evidence = "[5] p. 130. In 1983 a pump ran again about 11 minutes after it had failed to start ([6] p. 8)." }
-before-touching = { value = ["Control room asked whether a start signal is still there", "Steam valves before it shut and seen shut, or the control room has decided who goes in with steam at the valve", "Breaker of the valve's motor opened, locked and tagged", "Control room: nobody presses trip until the job is done", "Trip valve seen shut, shaft seen standing still", "Gloves and long sleeves on: up to 149 °C"], label = "Before a hand goes into the linkage, in this order" }
+before-touching = { value = ["Control room asked whether a start signal is still there", "Steam valves before it shut and seen shut, or the control room has decided who goes in with steam at the valve", "Breaker of the valve's motor opened, locked and tagged", "Control room: nobody presses trip until the job is done", "Trip valve seen shut, shaft seen standing still", "Gloves and long sleeves on; no knee or arm against body, flanges or cover nuts"], label = "Before a hand goes into the linkage, in this order" }
 before-opening = { value = ["Why it tripped is known", "Governor ready, no fault on it", "Linkage in the reset position, tappet down", "Lever up and lying on the hook, seen", "Steam line drained and warm, water at the pump, guards on", "One person at the trip knob, nobody at the shaft or the exhaust"], label = "Before the wheel is turned open, in this order" }
 before-running = { value = ["Lever lies on the hook, stem is up: seen at the valve", "Trip rod free, nothing lies in the linkage", "Drive changed back to its motor, lock and tag off its breaker", "Control room sees it open, trip lamp out"], label = "Before it is left ready to start, in this order", was = ["before-leaving"] }
-over-before-running = { value = ["Breaker of the valve's motor opened, locked and tagged", "Control room: nobody presses trip until the job is done"], label = "Over before it is left ready to start, in this order" }
+over-before-running = { value = ["Control room: nobody presses trip until the job is done", "Breaker of the valve's motor opened, locked and tagged"], label = "Over before it is left ready to start, in this order" }
 trip-lever-bumped = { value = "Somebody working above bumped the trip lever at the linkage, and nobody noticed for half a day.", label = "What went wrong once at the trip lever", class = "document", evidence = "[6] p. 5, 9, 10." }
 # asked for, and found in no open source
 mass = { unit = "kg", label = "Mass of the valve with its drive" }
@@ -109,7 +110,7 @@ material = "Cast steel"
 is = "machine-part"
 label = "Main disc"
 [types.main-disc.properties]
-function = { value = "Shuts downwards onto the seat. Steam helps it to shut and holds it shut. It slides like a piston in a sleeve, and the steam above it, in the balancing chamber, presses it down.", class = "document", evidence = "[6] p. 9: made to shut with the steam; [1] p. 1, 2: the balancing chamber and the main disc." }
+function = { value = "Shuts downwards onto the seat. Steam helps it to shut and holds it shut. It slides like a piston in a sleeve, and the steam above it, in the balancing chamber, presses it down. The chamber empties through the pilot; the way to it is drawn as a scheme, where real discs have balance holes.", class = "document", evidence = "[6] p. 9: made to shut with the steam; [1] p. 1, 2: the balancing chamber and the main disc." }
 material = "Stainless steel, hard-faced at the seat"
 mass = { value = "1.3 kg", range = 0.45, class = "computed", evidence = "From the sizes drawn." }
 
@@ -137,7 +138,7 @@ off-first = ["connecting-rod", "stem-coupling"]
 is = "machine-part"
 label = "Split coupling"
 [types.stem-coupling.properties]
-function = { value = "Joins screw and stem: the screw turns in it on a washer, the stem does not turn. It moves the position switches." }
+function = { value = "Joins screw and stem: the screw turns in it on a washer, the stem does not turn." }
 material = "Steel"
 mass = { value = "0.33 kg", range = 0.11, class = "computed", evidence = "From the sizes drawn, one half with its bolts." }
 count = { value = "2 count", evidence = "Two halves, bolted together round the ends of screw and stem." }
@@ -198,7 +199,7 @@ off-first = ["trip-hook"]
 is = "machine-part"
 label = "Drive with its motor"
 [types.valve-drive.properties]
-function = { value = "Gear with a small motor. It latches and opens the valve from the control room; it never trips it. A lever changes it over to the hand wheel." }
+function = { value = "Gear with a small motor. It latches and opens the valve from the control room; it never trips it. A lever changes it over to the hand wheel. Its position switches sit inside it." }
 material = "Cast iron and steel"
 
 [types.hand-wheel]
@@ -226,7 +227,7 @@ material = "Steel"
 is = "machine-part"
 label = "Position switch"
 [types.position-switches.properties]
-function = { value = "Tells the control room open or shut. It does not see whether the lever lies on the hook." }
+function = { value = "Tell the control room open or shut. They count the drive's turns, by hand wheel or motor: after a trip they still say open. They see neither the stem nor the latch." }
 count = "2 count"
 
 # ---- the linkage and the overspeed trip
@@ -322,7 +323,7 @@ count = "2 count"
 is = "machine-part"
 label = "Platform"
 [types.platform.properties]
-function = { value = "Stands for the plant's own platform beside the valve, from which the wheel is turned: 0.8 m high, with a rail on its far side and steps at one end. Ours." }
+function = { value = "Stands for the plant's own platform beside the valve, from which the wheel is turned: 0.8 m high, a grating on steel, with a rail on its far side, a toe board along its open edge towards the valve and steps at one end. Ours." }
 material = "Galvanised steel"
 
 [parts]
