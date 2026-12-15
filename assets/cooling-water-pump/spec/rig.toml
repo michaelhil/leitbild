@@ -230,20 +230,13 @@ things = "unions"
 points = [["-(rotor.seal_cover[2] + rotor.seal_cover[3]) / 2", "-pipes.flush[4] / 2", "rotor.seal_cover[0] / 2 + pipes.flush[4] * 5 / 6"]]
 stand = ["-0.5", "-casing.flange[0] / 2 - 0.05", "-layout.shaft_height"]
 on = "floor"
-# the lifts: shackles into the lugs of the upper half, slings round the rotor's sleeves, reached over the frame
+# the lift of the upper half: shackles into its lugs, reached over the frame. The slings round the rotor's sleeves are left out: the page shows
+# work in the open with every part in place, and they lie inside the closed casing.
 [work.lugs]
 node = "C_casing_upper"
 label = "Lugs of the upper half, for the shackles"
 things = "holes"
 points = [["casing.lugs[4] / 2", "-casing.lugs[0] / 2", "sqrt((casing.volute[1] + casing.volute[3] / 2) * (casing.volute[1] + casing.volute[3] / 2) - casing.lugs[0] * casing.lugs[0] / 4) + casing.lugs[3] - casing.lugs[2] / 2"], ["casing.lugs[4] / 2", "casing.lugs[0] / 2", "sqrt((casing.volute[1] + casing.volute[3] / 2) * (casing.volute[1] + casing.volute[3] / 2) - casing.lugs[0] * casing.lugs[0] / 4) + casing.lugs[3] - casing.lugs[2] / 2"]]
-stand = ["0.5", "-casing.flange[0] / 2 - 0.05", "-layout.shaft_height"]
-on = "floor"
-over = "C_base_frame"
-[work.slings]
-node = "C_rotor"
-label = "Places of the two slings on the rotor's sleeves"
-things = "places"
-points = [["(rotor.wear_rings[3] + rotor.seal_housing[4]) / 2", "0", "rotor.sleeves[0] / 2"], ["-(rotor.wear_rings[3] + rotor.seal_housing[4]) / 2", "0", "rotor.sleeves[0] / 2"]]
 stand = ["0.5", "-casing.flange[0] / 2 - 0.05", "-layout.shaft_height"]
 on = "floor"
 over = "C_base_frame"
