@@ -32,6 +32,8 @@ describe("in the heap", () => {
   test("a tail that comes up: lower the load where it can be lowered, lift less where it is low already", () => {
     for (const [lift, text, not] of [[.068, "The tail is light. Lift less", "Lower the load"], [.4, "The rear wheels have left the ground. Lower the load.", "The tail is light"]] as const) { const m = ready("yard", { ...ours, density: 3e3 }); Object.assign(m.state, { x: -500, lift, tilt: .45, bucket: Math.round(17e3 / 3e3 / 1e-7) }); m.run.go(1); expect(said(m)).toContain(text); expect(said(m)).not.toContain(not); }
   });
+  test("a bucket a little nose down, as return to dig leaves it, keeps what the heap holds in it", () => { const [flat, down] = [0, -.5].map((nose) => { const m = ready("pile"); m.state.tilt += nose * .0045; bite(m, "push", 2); return m.state.bucket; }); expect(down! / flat!).toBeGreaterThan(.9); });
+  test("a bent machine that presses its bucket on the ground stands on the whole width of it, and does not fall over", () => { const m = ready("yard"); Object.assign(m.state, { x: -500, bend: .6 }); let up = 0; drive(m, (_, t) => { up = Math.max(up, Math.abs(m.state.pitch)); return t > 15 ? undefined : { tilt: -1, lift: t > 5 ? -1 : 0, throttle: 1 }; }); expect(up * DEG).toBeGreaterThan(4); expect(m.state.over).toBe(0); });
   test("first gear comes by itself, and goes again behind the machine", () => { const m = ready("pile"); bite(m, "push", 2); expect(read(m).gear).toBe(1); m.run.set({ direction: "reverse" }); drive(m, (_, t) => t > 4 ? undefined : { throttle: 1 }); expect(read(m).gear).toBeLessThan(-1); });
   test("the tail comes up by a hand's breadth at most, and the machine does not climb the heap", () => {
     for (const hands of [{ throttle: 1, lift: 1 }, { throttle: 1, lift: 1, tilt: 1 }]) { const m = ready("pile"); m.run.set({ direction: "forward" }); let nose = 0, up = 0; drive(m, () => { nose = Math.max(nose, m.state.pitch); up = Math.max(up, -m.state.pitch); return hands as Record<string, number>; }, 15); expect(nose * DEG).toBeLessThan(3.2); expect(up * DEG).toBeLessThan(6); }
@@ -120,6 +122,51 @@ describe("the hands", () => {
   });
   test("every lever is read back under its own name, and no two keys clash", () => {
     const ids = new Set(simulation.readings.map((r) => r.id)), by = [...controls.flatMap((c) => c.by.flat()), ...simulation.settings.flatMap((s) => [...new Set(s.options.flatMap((o) => o.by ?? []))])]; for (const c of controls) expect(ids.has(c.signal)).toBe(true); expect(new Set(by).size).toBe(by.length);
+  });
+});
+
+/** A guest who knows four arrows and four digits, and looks five times a second: the whole round, from driving up to the bucket flat on the ground again. */
+function guest(m: Rig) {
+  const { state: s, run } = m, on = (id: string) => run.settings[id] === "on", hold = (is: () => boolean, go: number, turn = () => 0, most = 40) => { const t = run.time; while (!is() && run.time - t < most) { run.steer!({ go, turn: turn() }); run.go(.2); } }, press = (id: string, go = 0) => { run.set({ [id]: "on" }); hold(() => !on(id), go); }, stop = () => hold(() => Math.abs(s.v) < .05, 0);
+  const far = (x: number, y: number) => Math.hypot(s.x - x, s.y - y), across = () => (LORRY.x - s.x) * Math.sin(LORRY.yaw) - (LORRY.y - s.y) * Math.cos(LORRY.yaw), aim = () => { const e = Math.atan2(LORRY.y - s.y, LORRY.x - s.x) - s.yaw - s.bend / 2, a = Math.atan2(Math.sin(e), Math.cos(e)); return Math.abs(a) < .08 ? 0 : Math.sign(a); };
+  press("return-to-dig"); let still = 0; hold(() => (still = s.holds > 5e3 && Math.abs(s.v) < .12 ? still + 1 : 0) > 3, 1); press("carry", 1); const { x, y } = s; hold(() => far(x, y) > 8.5, -1, () => far(x, y) > 1.5 ? -1 : 0); stop();
+  press("raise-to-height"); hold(() => across() < 5.4, 1, aim); stop(); press("tip"); hold(() => across() > 8, -1); stop(); press("return-to-dig");
+}
+const PLACES = ["return-to-dig", "carry", "raise-to-height", "tip"];
+describe("the simple way", () => {
+  test("a guest's whole round with four arrows and four digits, from the first start and from before the heap: under 90 s, 5 t on the lorry, nothing touched, nothing to complain of", () => {
+    for (const start of ["yard", "pile"]) { const m = open(ours, start); guest(m); const q = read(m); expect(q["on-lorry"]).toBeGreaterThan(5); expect(m.run.time).toBeLessThan(90); expect(q.touches).toBe(0); expect(q.edge).toBeLessThan(.02); expect(m.run.settings.direction).toBe("neutral"); expect(m.run.notes().slice(1)).toEqual([]); }
+  });
+  test("hundreds of presses of the eight keys, whichever come: it never tips over, never leaves its speed, and never loses its numbers", () => {
+    for (let n = 0; n < 12; n++) {
+      let seed = 11 + n, go = 0, turn = 0; const any = () => (seed = Math.imul(seed, 1103515245) + 12345 & 0x7fffffff) / 0x7fffffff, m = open(ours, simulation.starts[n % 3]!.id);
+      for (let i = 0; i < 60; i++) { const k = Math.floor(any() * 8); if (k < 4) m.run.set({ [PLACES[k]!]: "on" }); else if (k < 6) go = any() < .25 ? 0 : k === 4 ? 1 : -1; else turn = any() < .3 ? 0 : k === 6 ? 1 : -1; m.run.steer!({ go, turn }); for (let j = Math.ceil(any() * 20); j--;) { m.run.go(.1); expect(Math.abs(m.state.roll)).toBeLessThan(.3); expect(Math.abs(m.state.v)).toBeLessThan((ours["pace"] as number) + .2); } }
+      expect(m.state.over).toBe(0); for (const [id, x] of Object.entries(read(m))) if (!Number.isFinite(x)) throw new Error(id + " is no number");
+    }
+  }, 120_000);
+  test("the driver moves the real levers and switches: parking brake, direction, accelerator; let go, he brakes within three metres, loses nothing, and puts it in neutral", () => {
+    const m = open(ours, "yard"); m.run.steer!({ go: 1 }); m.run.go(.1); expect(m.run.settings).toMatchObject({ "parking-brake": "off", direction: "forward" }); expect(read(m).throttle).toBeGreaterThan(.3); m.run.go(4); expect(read(m).speed).toBeWithin(6.5, 8.5);
+    for (const [lift, most, way] of [[.07, 3, 1], [.07, 3, -1], [.768, 1, 1]] as const) { const l = open(ours, "lorry"); Object.assign(l.state, { x: -500, lift }); l.run.steer!({ go: way }); l.run.go(5); const top = read(l).speed!, kg = l.state.bucket, x = l.state.x, y = l.state.y; if (lift > .7) expect(top).toBeLessThan(5); l.run.steer!({}); l.run.go(.2); expect(read(l)["brake-left"]).toBeGreaterThan(.5); l.run.go(4); expect(read(l).speed).toBe(0); expect(Math.hypot(l.state.x - x, l.state.y - y)).toBeLessThan(most); expect(l.run.settings.direction).toBe("neutral"); expect(l.state.bucket / kg).toBeGreaterThan(.99); }
+  });
+  test("told to go the other way he brakes until it stands, and only then changes", () => { const m = open(ours, "yard"); m.run.steer!({ go: 1 }); m.run.go(4); m.run.steer!({ go: -1 }); let v = 9; for (let i = 0; i < 400 && m.run.settings.direction === "forward"; i++) { v = m.state.v; expect(read(m).throttle).toBeLessThan(i ? .01 : 1); m.run.go(1 / 120); } expect(m.run.settings.direction).toBe("reverse"); expect(v).toBeLessThan(.1); m.run.go(3); expect(m.state.v).toBeLessThan(-1); });
+  test("turn is a place: the bend goes all the way there, and back to straight only while it rolls", () => {
+    const m = open(ours, "yard"); m.run.steer!({ go: 1, turn: 1 }); m.run.go(4); expect(read(m).bend).toBeGreaterThan(33); m.run.steer!({ go: 1 }); m.run.go(3); expect(Math.abs(read(m).bend!)).toBeLessThan(2); m.run.steer!({}); m.run.go(3); m.run.steer!({ turn: -1 }); m.run.go(3); const bend = read(m).bend!; expect(bend).toBeLessThan(-30); m.run.steer!({}); m.run.go(4); expect(read(m).bend).toBeCloseTo(bend, 0);
+  });
+  test("a real steering lever, pedal, direction or parking brake takes over at once, and the bucket's lever does not", () => {
+    for (const real of [{ throttle: .3 }, { steer: .5 }, { brake: .5 }, { "brake-left": .5 }] as Record<string, number>[]) { const m = open(ours, "yard"); m.run.steer!({ go: 1 }); m.run.go(3); m.run.steer!({ go: 1, ...real }); m.run.go(.1); expect(m.state.driver).toBe(false); const q = read(m); for (const id of ["throttle", "steer", "brake", "brake-left"]) expect(q[id]).toBe(real[id] ?? 0); m.run.steer!({}); m.run.go(1); expect(m.run.settings.direction).toBe("forward"); expect(read(m)["brake-left"]).toBe(0); }
+    for (const change of [{ direction: "neutral" }, { "parking-brake": "on" }] as Record<string, string>[]) { const m = open(ours, "yard"); m.run.steer!({ go: 1 }); m.run.go(3); m.run.steer!({}); m.run.set(change); m.run.go(.1); expect(m.state.driver).toBe(false); }
+    const m = open(ours, "yard"); m.run.steer!({ go: 1 }); m.run.go(2); m.run.steer!({ go: 1, lift: 1 }); m.run.go(2); expect(m.state.driver).toBe(true); expect(read(m).speed).toBeGreaterThan(4); expect(read(m).height).toBeGreaterThan(.9);
+  });
+  test("an added delay holds him back as long as it holds back a lever", () => { const starts = ["0", "0.5"].map((delay) => { const m = open(ours, "yard"); m.run.set({ delay }); m.run.steer!({ go: 1 }); let t = 0; while (!read(m).throttle && t < 2) { m.run.go(1 / 120); t += 1 / 120; } return t; }); expect(starts[1]! - starts[0]!).toBeWithin(.48, .52); });
+  test("carry in the heap fills the bucket by more than 60 %, whether the key is held or let go, and the wheels do not spin however long it is held", () => {
+    for (const start of ["yard", "pile"]) for (const held of [true, false]) {
+      const m = open(ours, start); if (start === "yard") { m.run.set({ "return-to-dig": "on" }); m.run.go(3); } m.run.steer!({ go: 1 }); drive(m, () => m.state.holds > 5e3 ? undefined : { go: 1 }); m.run.go(1.5); if (!held) { m.run.steer!({}); m.run.go(.4); } m.run.set({ carry: "on" }); m.run.go(8); expect(m.run.settings.carry).toBe("off"); m.run.steer!({ go: -1 }); m.run.go(4);
+      expect(read(m).load! * 1000 / (ours.bucket as number) / (ours.fill as number) / (ours.density as number)).toBeGreaterThan(held ? .9 : .6); expect(read(m).spin).toBeLessThan(.1); expect(m.run.notes().length).toBe(1);
+    }
+  });
+  test("tip with the bucket low lifts the arms, not the machine; what is asked for over the lorry waits until it has backed off", () => {
+    for (const start of ["yard", "pile", "lorry"]) { const m = open(ours, start); m.state.x = -500; m.run.set({ tip: "on" }); let nose = 0; for (let i = 0; i < 80; i++) { m.run.go(.1); nose = Math.max(nose, Math.abs(m.state.pitch)); } expect(m.run.settings.tip).toBe("off"); expect(m.state.bucket).toBe(0); expect(nose * DEG).toBeLessThan(2); }
+    const m = open(ours, "lorry"); m.run.set({ "raise-to-height": "on" }); m.run.go(8); m.run.steer!({ go: 1 }); drive(m, () => read(m)["over-lorry"]! > 1 ? undefined : { go: 1 }); m.run.steer!({}); m.run.set({ tip: "on" }); m.run.go(4); const h = read(m).height!; m.run.set({ "return-to-dig": "on" }); m.run.go(6); expect(read(m).height).toBeCloseTo(h, 1); expect(m.run.settings["return-to-dig"]).toBe("on"); m.run.steer!({ go: -1 }); m.run.go(8); expect(read(m).edge).toBeLessThan(.02); expect(read(m).touches).toBe(0);
   });
 });
 
