@@ -147,7 +147,7 @@ const authoring = (packs: ReadonlyArray<WorldPack>, extraDefinitions: ReadonlyAr
 })
 
 export const createRoleRunRegistry = async (extraDefinitions: ReadonlyArray<unknown> = []): Promise<SimulationRunRegistry> =>
-  createSimulationRunRegistry({
+  createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir: await mkdtemp(join(tmpdir(), 'leitbild-role-runs-')),
     workspaceId: newWorkspaceId(),
     ...authoring(roleRunPacks, extraDefinitions),
@@ -162,6 +162,6 @@ export const createRoleRunWorkspaces = async (
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-role-workspaces-'))
   return {
     dataDir,
-    workspaces: createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }), ...authoring(packs, extraDefinitions, runtimeAdapters) }),
+    workspaces: createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }), ...authoring(packs, extraDefinitions, runtimeAdapters) }),
   }
 }

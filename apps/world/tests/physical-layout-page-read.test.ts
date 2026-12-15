@@ -36,7 +36,7 @@ const layoutsOf = (objects: ReadonlyArray<OperationalObject>) => objects.filter(
 const wire = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-layout-page-read-'))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [scenarioDefinitionSchema.parse(normalOperation)], compileScenarioDefinition: value => compileScenarioDefinition(value, packs, { routing: createDirectRoutingAdapter() }),
+  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [scenarioDefinitionSchema.parse(normalOperation)], compileScenarioDefinition: value => compileScenarioDefinition(value, packs, { routing: createDirectRoutingAdapter() }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
     runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()] })
   try { const run = await registry.create({ scenarioId: 'halden-normal-operation' }); await run.setClock({ paused: true }); await work(registry, run) }

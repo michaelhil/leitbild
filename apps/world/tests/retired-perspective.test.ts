@@ -19,7 +19,7 @@ import border from '../src/scenarios/halden-border-human-red.scenario.json'
 const fixture = async () => {
   const directory = await mkdtemp(join(tmpdir(), 'world-retired-perspective-')), workspaceId = newWorkspaceId()
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
-  const workspaces = createWorldWorkspaceRuntimeRegistry({
+  const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir: directory, moduleState: createWorldModuleState({ dataDir: directory }),
     runtimeAdapters: assembly.runtimeAdapters, workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), scenarioDefinitions: [],

@@ -33,7 +33,7 @@ const workspaceId: WorkspaceId = newWorkspaceId()
 
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'einsatz-ai-broker-'))
-  workspaces = createWorldWorkspaceRuntimeRegistry({
+  workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, moduleState: createWorldModuleState({ dataDir }), runtimeAdapters: assembly.runtimeAdapters,
     workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), scenarioDefinitions: definitions,

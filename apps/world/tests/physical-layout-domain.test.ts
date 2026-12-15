@@ -172,7 +172,7 @@ describe('Physical layout admission and retained scene', () => {
   test('real Run restore and newer Scenario publication retain exact admitted source and binding', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-physical-layout-'))
     const workspaceId = newWorkspaceId(), definition = source()
-    const config = { dataDir, workspaceId, scenarioDefinitions: [definition], compileScenarioDefinition: compile, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
+    const config = { idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, scenarioDefinitions: [definition], compileScenarioDefinition: compile, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
     const registry = createSimulationRunRegistry(config)
     try {
       const run = await registry.create({ scenarioId: definition.id })
@@ -215,7 +215,7 @@ describe('Physical layout admission and retained scene', () => {
     const { validateRetainedObjects: _currentAdmission, ...historicalPack } = physicalLayoutPack
     const oldPacks = [historicalPack, processPlantPack]
     const config = { dataDir, workspaceId, scenarioDefinitions: [definition], runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
-    const historicalRegistry = createSimulationRunRegistry({ ...config, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(oldPacks),
+    const historicalRegistry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, ...config, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(oldPacks),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: oldPacks }), compileScenarioDefinition: async value => {
         const compiled = await compile(value)
         return { ...compiled, initialObjects: compiled.initialObjects.map(object => {
@@ -225,7 +225,7 @@ describe('Physical layout admission and retained scene', () => {
         }) }
       },
     })
-    const registry = createSimulationRunRegistry({ ...config, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),
+    const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, ...config, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), compileScenarioDefinition: compile,
     })
     try {

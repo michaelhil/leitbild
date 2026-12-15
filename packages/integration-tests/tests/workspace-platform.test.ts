@@ -81,7 +81,7 @@ describe('Workspace Host with real Modules', () => {
     // straight-line routing instead of OSRM.
     const routing = createDirectRoutingAdapter()
     const worldAssembly = createWorldApplicationAssembly({ routing })
-    const worldRegistry = createWorldWorkspaceRuntimeRegistry({
+    const worldRegistry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       moduleState: createWorldModuleState({ dataDir }),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldAssembly.packs }),
@@ -530,7 +530,7 @@ describe('Workspace Host with real Modules', () => {
 
     const routing = createDirectRoutingAdapter()
     const worldAssembly = createWorldApplicationAssembly({ routing })
-    const worldRegistry = createWorldWorkspaceRuntimeRegistry({
+    const worldRegistry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       moduleState: createWorldModuleState({ dataDir }),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldAssembly.packs }),
@@ -649,7 +649,7 @@ describe('Workspace Host with real Modules', () => {
 
     const routing = createDirectRoutingAdapter()
     const worldAssembly = createWorldApplicationAssembly({ routing })
-    const worldRegistry = createWorldWorkspaceRuntimeRegistry({
+    const worldRegistry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       moduleState: createWorldModuleState({ dataDir }),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldAssembly.packs }),

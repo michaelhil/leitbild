@@ -32,7 +32,7 @@ const viewer: Actor = { id: 'actor:human:restore-viewer' as ActorId, label: 'Res
 const cleanups: Array<() => Promise<void>> = []
 afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
-const registryFor = (dataDir: string, workspaceId: WorkspaceId): SimulationRunRegistry => createSimulationRunRegistry({
+const registryFor = (dataDir: string, workspaceId: WorkspaceId): SimulationRunRegistry => createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir,
     workspaceId,
     scenarioDefinitions: builtinScenarioDefinitions,

@@ -34,7 +34,7 @@ afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await
 describe('T12: observation coverage on the four-unit Halden', () => {
   for (const [scenarioId, packs] of [['halden-power-complex', ['process-plant', 'electric-grid', 'weather']], ['halden-offsite-power-restoration', ['process-plant', 'electric-grid']], [integrated.id, ['process-plant', 'electric-grid', 'weather']]] as const) test(`${scenarioId}: core quantities and codes, unique labels, one electric power`, async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-coverage-'))
-    const registry = createSimulationRunRegistry({
+    const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [...builtinScenarioDefinitions, integrated],
       compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,

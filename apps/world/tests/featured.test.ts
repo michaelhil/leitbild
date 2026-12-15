@@ -247,7 +247,7 @@ describe('World featured Scenarios', () => {
   test('every featured, listed and live-screen revision is one a fresh Workspace stores, with the installed Packs', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'world-featured-'))
     const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
-    const registry = createWorldWorkspaceRuntimeRegistry({
+    const registry = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       moduleState: createWorldModuleState({ dataDir }),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),

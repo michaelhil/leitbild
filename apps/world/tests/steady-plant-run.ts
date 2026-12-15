@@ -46,7 +46,7 @@ export const createSteadyPlantRun = async (options: { readonly idleRuntimeCloseT
   const registry = createSimulationRunRegistry({
     dataDir, workspaceId: newWorkspaceId(), ...authoring, scenarioDefinitions: [...authoring.scenarioDefinitions, steadyPlantScenario],
     runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
-    ...(options.idleRuntimeCloseTimer === undefined ? {} : { idleRuntimeCloseTimer: options.idleRuntimeCloseTimer }),
+    ...(options.idleRuntimeCloseTimer === undefined ? {} : { idleRuntimeCloseTimer: options.idleRuntimeCloseTimer, idleRuntimeCloseDelayMs: 30_000 }),
   })
   // The fixture borrows the runtime for runTo, unit and invoke, not just one
   // maximum-pace job. Own that lifetime through the same registry API lease as
