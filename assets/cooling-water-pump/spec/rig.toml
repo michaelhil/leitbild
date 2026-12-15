@@ -1,0 +1,281 @@
+# A representative horizontal cooling water pump: one double-suction impeller in a casing split along the shaft, with its motor, on one
+# welded base frame. Fictional: built from published sizes, not from photographs or from any one maker's drawing. Its facts (duty,
+# masses, materials, what must be off first) are the shared component's (shared/components/src/common/cooling-water-pump, with
+# cooling-water-pump-rotor and cooling-water-pump-motor); the build does not read them; a test compares the sizes that are drawn too
+# (`fact` in params/).
+#
+# Names: a part of the shared component called "casing-upper" is the node C_casing_upper here, a part of the rotor called "free-seal" is
+# C_free_seal under C_rotor, a part of the motor called "terminal-box" is C_terminal_box under C_motor, and a connection called "suction"
+# is at D_suction.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the shaft axis in the middle of the impeller; X points along the shaft
+# towards the motor, +Y towards the suction nozzle. Every node stands at the origin; its mesh is drawn where it is.
+
+asset = "cooling-water-pump"
+title = "Cooling water pump"
+frame = "Metres, right-handed, Z up. The origin is on the shaft axis in the middle of the impeller; X points along the shaft towards the motor, +Y towards the suction nozzle."
+groups = ["pump", "motor"]
+stage = { min = [-0.8, -1.0, -0.9], max = [2.9, 1.0, 1.0] }
+
+[materials]
+cast_paint     = { color = "#4c606c", metallic = 0.1, roughness = 0.74 }    # pump castings outside: dark blue-grey paint on a rough casting
+cast_bare      = { color = "#7d8286", metallic = 0.5, roughness = 0.66 }   # cast iron where it was machined or never painted: joint faces, bores, seal housings
+frame_paint    = { color = "#3f4a52", metallic = 0.05, roughness = 0.55 }  # base frame, stools, beams: dark grey
+motor_paint    = { color = "#8a8f8a", metallic = 0.08, roughness = 0.45 }  # motor frame and cowl: the motor maker's own stone grey, smoother than the castings
+box_paint      = { color = "#7a7f7b", metallic = 0.06, roughness = 0.48 }  # terminal box and end shields: the motor's grey, a shade darker
+guard_paint    = { color = "#d3a32a", metallic = 0.05, roughness = 0.55 }  # coupling guard: safety yellow
+bronze         = { color = "#a27d55", metallic = 0.75, roughness = 0.42 }   # impeller, wear rings
+bright_steel   = { color = "#dde0e2", metallic = 0.92, roughness = 0.2 }   # shaft: ground, the lightest steel
+sleeve_steel   = { color = "#98a2aa", metallic = 0.85, roughness = 0.28 }  # shaft sleeves: hard-faced, a darker, bluer steel than the shaft
+seal_steel     = { color = "#b9b4a6", metallic = 0.7, roughness = 0.36 }   # the seals' collars, springs and carriers: stainless, warmer
+machined_steel = { color = "#a9aeb1", metallic = 0.8, roughness = 0.34 }   # coupling, nuts of the bearings
+bearing_steel  = { color = "#eceef0", metallic = 0.95, roughness = 0.12 }  # bearing rings and balls: polished
+seal_face      = { color = "#3a3d41", metallic = 0.2, roughness = 0.25 }   # the seal's faces: silicon carbide and carbon
+bolt_steel     = { color = "#45494d", metallic = 0.6, roughness = 0.5 }    # joint bolts, nuts, pins: blackened
+zinc           = { color = "#a7abad", metallic = 0.75, roughness = 0.38 }  # small bolts, fittings, plugs
+braid          = { color = "#c3c7c9", metallic = 0.85, roughness = 0.45 }  # braided hoses of the seals
+rubber         = { color = "#26282a", metallic = 0.0, roughness = 0.7 }    # coupling blocks, cable sheaths
+laminated_iron = { color = "#565b60", metallic = 0.5, roughness = 0.6 }    # stator and rotor iron
+copper         = { color = "#9b6a4e", metallic = 0.65, roughness = 0.48 }   # windings
+dark_fitting   = { color = "#3d4348", metallic = 0.3, roughness = 0.55 }   # gland plate, cable glands, grilles
+
+[nodes.C_cooling_water_pump]
+label = "Cooling water pump"
+assembly = true
+[nodes.D_floor]
+parent = "C_cooling_water_pump"
+label = "Floor, below the shaft axis in the middle of the pump: the top of the grout the frame stands on (the grout is not drawn)"
+pos = ["0", "0", "-layout.shaft_height"]
+
+# ---- what stands: frame and lower casing
+[nodes.C_base_frame]
+parent = "C_cooling_water_pump"
+group = "pump"
+label = "Base frame"
+[nodes.C_casing_lower]
+parent = "C_cooling_water_pump"
+group = "pump"
+label = "Lower casing"
+[nodes.C_casing_upper]
+parent = "C_cooling_water_pump"
+group = "pump"
+label = "Upper casing"
+[nodes.C_joint_bolts]
+parent = "C_cooling_water_pump"
+group = "pump"
+label = "Joint bolts"
+[nodes.C_flush_pipes]
+parent = "C_cooling_water_pump"
+group = "pump"
+label = "Flush pipes of the seals"
+[nodes.C_coupling_guard]
+parent = "C_cooling_water_pump"
+group = "pump"
+label = "Coupling guard"
+[nodes.C_coupling_motor_half]
+parent = "C_cooling_water_pump"
+group = "pump"
+label = "Coupling half on the motor"
+
+# ---- the rotor, lifted out as one piece
+[nodes.C_rotor]
+parent = "C_cooling_water_pump"
+group = "pump"
+label = "Rotor"
+assembly = true
+[nodes.C_shaft]
+parent = "C_rotor"
+group = "pump"
+label = "Shaft"
+[nodes.C_impeller]
+parent = "C_rotor"
+group = "pump"
+label = "Impeller"
+[nodes.C_free_wear_ring]
+parent = "C_rotor"
+group = "pump"
+label = "Wear ring, free end"
+[nodes.C_drive_wear_ring]
+parent = "C_rotor"
+group = "pump"
+label = "Wear ring, drive end"
+[nodes.C_free_sleeve]
+parent = "C_rotor"
+group = "pump"
+label = "Shaft sleeve, free end"
+[nodes.C_drive_sleeve]
+parent = "C_rotor"
+group = "pump"
+label = "Shaft sleeve, drive end"
+[nodes.C_free_seal_housing]
+parent = "C_rotor"
+group = "pump"
+label = "Seal housing, free end"
+[nodes.C_drive_seal_housing]
+parent = "C_rotor"
+group = "pump"
+label = "Seal housing, drive end"
+[nodes.C_free_seal]
+parent = "C_rotor"
+group = "pump"
+label = "Shaft seal, free end"
+[nodes.C_drive_seal]
+parent = "C_rotor"
+group = "pump"
+label = "Shaft seal, drive end"
+[nodes.C_free_seal_cover]
+parent = "C_rotor"
+group = "pump"
+label = "Seal cover, free end"
+[nodes.C_drive_seal_cover]
+parent = "C_rotor"
+group = "pump"
+label = "Seal cover, drive end"
+[nodes.C_free_bearing]
+parent = "C_rotor"
+group = "pump"
+label = "Ball bearing, free end"
+[nodes.C_drive_bearing]
+parent = "C_rotor"
+group = "pump"
+label = "Ball bearing, drive end"
+[nodes.C_free_bearing_housing]
+parent = "C_rotor"
+group = "pump"
+label = "Bearing housing, free end"
+[nodes.C_drive_bearing_housing]
+parent = "C_rotor"
+group = "pump"
+label = "Bearing housing, drive end"
+[nodes.C_coupling_half]
+parent = "C_rotor"
+group = "pump"
+label = "Coupling half on the pump"
+
+# ---- the motor
+[nodes.C_motor]
+parent = "C_cooling_water_pump"
+group = "motor"
+label = "Motor"
+assembly = true
+[nodes.C_stator]
+parent = "C_motor"
+group = "motor"
+label = "Frame with stator"
+[nodes.C_motor_rotor]
+parent = "C_motor"
+group = "motor"
+label = "Motor rotor and shaft"
+[nodes.C_end_shields]
+parent = "C_motor"
+group = "motor"
+label = "End shields"
+[nodes.C_bearings]
+parent = "C_motor"
+group = "motor"
+label = "Bearings"
+[nodes.C_fan_cowl]
+parent = "C_motor"
+group = "motor"
+label = "Fan cowl"
+[nodes.C_terminal_box]
+parent = "C_motor"
+group = "motor"
+label = "Terminal box"
+
+# ---- where its connections are; z points out of the pump
+[nodes.D_suction]
+parent = "C_casing_lower"
+label = "Suction flange"
+pos = ["0", "layout.faces[0]", "layout.pipe_height - layout.shaft_height"]
+rpy = ["-pi / 2", "0", "0"]
+[nodes.D_discharge]
+parent = "C_casing_lower"
+label = "Discharge flange"
+pos = ["0", "-layout.faces[1]", "layout.pipe_height - layout.shaft_height"]
+rpy = ["pi / 2", "0", "0"]
+[nodes.D_vent]
+parent = "C_casing_upper"
+label = "Vent on the crown"
+pos = ["casing.vent[0]", "0", "casing.volute[1] + casing.volute[3] + casing.vent[1]"]
+[nodes.D_drain]
+parent = "C_casing_lower"
+label = "Drain at the lowest point of the channel"
+pos = ["casing.drain[0]", "casing.drain[1]", "-casing.suction_box[2] - casing.nozzle_wall - casing.vent[1] - casing.plugs[1]"]
+rpy = ["pi", "0", "0"]
+[nodes.D_power]
+parent = "C_terminal_box"
+label = "Power cables, into the middle gland under the terminal box"
+pos = ["motor.start + motor.shaft_end[1] + motor.feet[2]", "-(motor.terminal_box[1] / 2 + motor.glands[1]) * cos(motor.terminal_lean) - (motor.body[0] / 2 + motor.glands[0]) * sin(motor.terminal_lean)", "-(motor.terminal_box[1] / 2 + motor.glands[0]) * sin(motor.terminal_lean) + (motor.body[0] / 2 + motor.glands[0]) * cos(motor.terminal_lean)"]
+rpy = ["pi / 2 + motor.terminal_lean", "0", "0"]
+
+# ---- see and reach: in the open, a person on the floor beside the pump. Where the front of the body stands is our own judgement: at the
+# edge of the joint flange, 5 cm from it, between the discharge pipe and the motor (or the free end), where the pipe's flange is not in the way.
+[work.joint_bolts]
+node = "C_joint_bolts"
+label = "Joint bolts at one corner"
+things = "bolts"
+points = [["casing.bolts[0][0]", "-casing.bolts[0][1]", "casing.flange[2] + casing.bolt[4] + casing.bolt[3] + casing.bolt[0] / 2"], ["casing.bolts[1][0]", "-casing.bolts[1][1]", "casing.flange[2] + casing.bolt[4] + casing.bolt[3] + casing.bolt[0] / 2"], ["casing.bolts[2][0]", "-casing.bolts[2][1]", "casing.flange[2] + casing.bolt[4] + casing.bolt[3] + casing.bolt[0] / 2"], ["casing.bolts[3][0]", "-casing.bolts[3][1]", "casing.flange[2] + casing.bolt[4] + casing.bolt[3] + casing.bolt[0] / 2"]]
+stand = ["0.5", "-casing.flange[0] / 2 - 0.05", "-layout.shaft_height"]
+on = "floor"
+[work.drive_gland]
+node = "C_flush_pipes"
+label = "Seal gland at the drive end: the union of its flush pipe"
+things = "unions"
+points = [["(rotor.seal_cover[2] + rotor.seal_cover[3]) / 2", "-pipes.flush[4] / 2", "rotor.seal_cover[0] / 2 + pipes.flush[4] * 5 / 6"]]
+stand = ["0.5", "-casing.flange[0] / 2 - 0.05", "-layout.shaft_height"]
+on = "floor"
+[work.free_gland]
+node = "C_flush_pipes"
+label = "Seal gland at the free end: the union of its flush pipe"
+things = "unions"
+points = [["-(rotor.seal_cover[2] + rotor.seal_cover[3]) / 2", "-pipes.flush[4] / 2", "rotor.seal_cover[0] / 2 + pipes.flush[4] * 5 / 6"]]
+stand = ["-0.5", "-casing.flange[0] / 2 - 0.05", "-layout.shaft_height"]
+on = "floor"
+# the lift of the upper half: shackles into its lugs, reached over the frame. The slings round the rotor's sleeves are left out: the page shows
+# work in the open with every part in place, and they lie inside the closed casing.
+[work.near_lug]
+node = "C_casing_upper"
+label = "Lug on the discharge side, for its shackle"
+things = "holes"
+points = [["casing.lugs[4] / 2", "-casing.lugs[0] / 2", "sqrt((casing.volute[1] + casing.volute[3] / 2) * (casing.volute[1] + casing.volute[3] / 2) - casing.lugs[0] * casing.lugs[0] / 4) + casing.lugs[3] - casing.lugs[2] / 2"]]
+stand = ["0.5", "-casing.flange[0] / 2 - 0.05", "-layout.shaft_height"]
+on = "floor"
+over = "C_base_frame"
+[work.far_lug]
+node = "C_casing_upper"
+label = "Lug on the suction side, for its shackle"
+things = "holes"
+points = [["-casing.lugs[4] / 2", "casing.lugs[0] / 2", "sqrt((casing.volute[1] + casing.volute[3] / 2) * (casing.volute[1] + casing.volute[3] / 2) - casing.lugs[0] * casing.lugs[0] / 4) + casing.lugs[3] - casing.lugs[2] / 2"]]
+stand = ["-0.45", "casing.flange[0] / 2 + 0.05", "-layout.shaft_height"]
+on = "floor"
+
+# ---- taking it apart, in this order (the job's): guard, pipes, bolts, upper casing; the rotor; then on its stand, both ends at once.
+# The motor stays, but for its cowl and its terminal box, which come off for other work.
+[ways]
+C_coupling_guard = { moves = "ways.guard" }
+C_flush_pipes = { moves = "ways.flush_pipes" }
+C_joint_bolts = { moves = "ways.joint_bolts" }
+C_casing_upper = { moves = "ways.casing_upper" }
+C_rotor = { moves = "ways.rotor" }
+C_coupling_half = { moves = "ways.coupling_half" }
+C_drive_bearing_housing = { moves = "ways.drive_bearing_housing" }
+C_free_bearing_housing = { moves = "ways.free_bearing_housing" }
+C_drive_bearing = { moves = "ways.drive_bearing" }
+C_free_bearing = { moves = "ways.free_bearing" }
+C_drive_seal_cover = { moves = "ways.drive_seal_cover" }
+C_free_seal_cover = { moves = "ways.free_seal_cover" }
+C_drive_seal_housing = { moves = "ways.drive_seal_housing" }
+C_free_seal_housing = { moves = "ways.free_seal_housing" }
+C_drive_seal = { moves = "ways.drive_seal" }
+C_free_seal = { moves = "ways.free_seal" }
+C_free_sleeve = { moves = "ways.free_sleeve" }
+C_free_wear_ring = { moves = "ways.free_wear_ring" }
+C_drive_wear_ring = { moves = "ways.drive_wear_ring" }
+C_impeller = { moves = "ways.impeller" }
+C_drive_sleeve = { moves = "ways.drive_sleeve" }
+C_terminal_box = { moves = "ways.terminal_box" }
+C_fan_cowl = { moves = "ways.fan_cowl" }
+
+[joints]
+[motion]
