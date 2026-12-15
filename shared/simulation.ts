@@ -6,7 +6,8 @@
  *  the lowest and highest the fact allows instead of its value. */
 export interface Need { fact: string; unit: string; least: number; most: number; own?: true; as?: "list" | "limits" }
 export type Values = Readonly<Record<string, number | readonly number[]>>;
-/** One thing a person sets: one of a few named positions. `by`: the keys and buttons that choose it while the machine is steered, named as in `Control`. */
+/** One thing a person sets: one of a few named positions. `by`: the keys and buttons that choose it while the machine is steered, named as in `Control`;
+ *  one that stands at several options goes on to the next of them. */
 export interface Setting { id: string; label: string; options: readonly { id: string; label: string; by?: readonly string[] }[] }
 export type Settings = Readonly<Record<string, string>>;
 /** One thing a person reads, drawn over time from `from` to `to` (in `unit`), or as far as it goes: at most to `end`, beyond which the
@@ -18,9 +19,11 @@ export interface Reading { id: string; label: string; unit: string; from: number
 /** One lever or pedal that a person holds while the simulation runs. `signal`: the name the model's own lever carries. Its value is 1 at the end named
  *  last in `ends`, and -1 at the first, or 0 where it only goes one way (`from`). `by`: what moves it towards each end: a key by its place on
  *  the keyboard ("KeyW"), a button or an axis of a game controller in the browser's standard order ("button7", "axis3", "-axis3" for its negative
- *  half), a lever of a station by its signal ("station:joy_R.y", with "-" before the signal for the half below nought). */
+ *  half), a lever of a station by its signal ("station:joy_R.y", with "-" before the signal for the half below nought). The run gives back, as readings named
+ *  like the signals, where each lever stands as the machine has it: after any delay. */
 export interface Control { signal: string; label: string; ends: readonly [string, string]; from: -1 | 0; by: readonly [readonly string[], readonly string[]] }
-/** Where a thing stands: metres, radians; x forward, y left, z up; turned by yaw, then pitch, then roll. */
+/** Where a thing stands: metres, radians; x forward, y left, z up; turned by yaw, then pitch, then roll, each the right-handed way: to the left, nose
+ *  down, left side up. */
 export interface Place { x: number; y: number; z: number; yaw: number; pitch: number; roll: number }
 /** Loose ground: how high it lies, in whole steps of `step` metres, on `long` by `wide` squares of `cell` metres, row by row along x from the corner
  *  at its place. `changed` counts up whenever a height has changed. */

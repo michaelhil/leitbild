@@ -1,0 +1,48 @@
+# What the run of a wheel loader needs beside the loader: how its engine, converter, oil and tyres answer, and the gravel it digs in.
+label = "Drive, oil, tyres and gravel for one wheel loader"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+# engine and gears
+idle-speed = { value = "750 rpm", range = 100, label = "Engine speed at idle", evidence = "Usual for an engine of this size. Not published." }
+highest-speed = { value = "1980 rpm", range = 60, label = "Engine speed without load, pedal down", evidence = "A little above the 1,900 at which the pumps are stated. Not published." }
+engine-inertia = { value = "4.5 kg.m2", range = 1.5, label = "Engine with flywheel and the converter's first wheel: how hard it is to speed up", evidence = "Own estimate from the size of the engine." }
+standing-load = { value = "60 N.m", range = 30, label = "Torque that fan, alternator and idling pumps take", evidence = "Own estimate." }
+converter-size = { value = "586 N.m", allowed = [500, 750], label = "Torque the converter takes at 1,000 rpm, standing", class = "computed", evidence = "Set so that the engine stands at 1,600 rpm when the wheels are held, as is usual." }
+converter-coupled = { value = 0.86, range = 0.04, label = "Share of the engine's speed at which the converter no longer multiplies", class = "computed", evidence = "Fitted to what two machines of the class lose in top speed without their lock-up." }
+gear-efficiency = { value = 0.88, range = 0.03, label = "Share of the work that gears and axles pass on", evidence = "Own estimate; 0.9 for the gearbox alone in a study of loading." }
+lock-up-speed = { value = "1400 rpm", range = 150, label = "Speed behind the converter from which it locks up", evidence = "Own estimate. In the pile it never locks." }
+shift-time = { value = "0.4 s", range = 0.2, label = "Time of a change of gear", evidence = "Own estimate." }
+brake = { value = "3.7 m/s2", allowed = [2.6, 4.5], label = "What the brakes take off the speed of the empty machine, each second", class = "computed", evidence = "Set so that from 20 km/h it stands within the stricter line of the old braking standard (5.9 m)." }
+# tyres
+rolling = { value = 0.02, allowed = [0.02, 0.05], label = "Rolling resistance, as a share of the weight", class = "document", evidence = "2 % is what one maker uses for its speed tables; 3 % in a study of loading." }
+grip = { value = 0.6, allowed = [0.45, 0.8], label = "Grip of the tyres on gravel, as a share of the weight on them", evidence = "Own estimate." }
+tyre-stiffness = { value = "1.6 kN/mm", allowed = [1.0, 2.2], label = "Weight on one tyre that presses it down by a millimetre", class = "computed", evidence = "From the dealer's tyre: 0.93 m not loaded and 0.82 m under full load. Gives a nod of about 1.7 Hz." }
+tyre-damping = { value = 0.12, range = 0.05, label = "How fast a nod dies away, as a share of not swinging at all", evidence = "Own estimate." }
+# oil
+flow-share = { value = 0.85, allowed = [0.85, 0.96], label = "Share of the pumps' oil that reaches the cylinders", class = "computed", evidence = "The only number fitted to the stated 6.8 s of lifting. Two other machines come out with 0.95, so it belongs to this one." }
+oil-efficiency = { value = 0.88, range = 0.05, label = "Share of the engine's work that the pumps pass on", evidence = "Own estimate." }
+# weights
+load-ahead = { value = "0.4 m", range = 0.1, label = "Middle of the load ahead of the bucket's pins, bucket level", evidence = "Own estimate from the shape of the bucket." }
+front-mass = { value = "13550 kg", range = 1000, label = "Front half with arms and bucket", evidence = "Own split of the stated weight. The sum and two of the three stated tipping loads are met with it." }
+arms-mass = { value = "5620 kg", range = 900, label = "Boom, crank, links and bucket", class = "computed", evidence = "The parts' weights added up." }
+middle-height = { value = "1.35 m", range = 0.15, label = "Middle of the weight above the ground", evidence = "Own estimate." }
+# bucket and gravel
+section-x = { unit = "m", label = "Inside of the bucket seen from the side, from its lip round to the top of its back: ahead of the pins", evidence = "Own drawing, until the model has the bucket.", value = [1.6, 0.35, 0.05, -0.1, 0.1] }
+section-z = { unit = "m", label = "The same points: above the pins", evidence = "As the line before.", value = [-0.41, -0.41, -0.25, 0.2, 1.0] }
+repose = { value = "36 deg", allowed = [30, 40], label = "Slope at which gravel comes to rest", class = "document", evidence = "Tables give 30 for crushed stone to 40 for gravel; 32 in a study of loading." }
+repose-more = { value = "4 deg", range = 2, label = "How much steeper gravel stands before it lets go", evidence = "Own estimate." }
+cutting-work = { value = "35 J/kg", allowed = [25, 45], label = "Work to drive the edge through a kilogram of gravel", class = "computed", evidence = "From a study that measured 47 to 60 kJ for each tonne, about 15 of them for lifting it." }
+lifting-share = { value = 1.2, range = 0.4, label = "Force to lift a flat bucket through the pile, as a share of the push it takes there", evidence = "Own estimate: arms that went in deep and flat stand still, and rolling back frees them, as operators describe it." }
+pouring = { value = "4 m3/s", range = 1, label = "How fast gravel runs over the lip at most", evidence = "Own estimate: a full bucket is empty in the stated 1.6 s or a little more." }
+# the yard
+heap-height = { value = "5 m", range = 1, label = "Height of the heap, where it leans on the wall", class = "decided", evidence = "Our yard: enough for a hundred buckets, higher than the pins of a raised bucket." }
+heap-width = { value = "16 m", range = 4, label = "Width of the heap", class = "decided", evidence = "Our yard." }
+body-length = { value = "5.8 m", range = 0.5, label = "Lorry's body, inside: long", class = "decided", evidence = "Our lorry: three to four buckets fill it." }
+body-width = { value = "2.6 m", range = 0.3, label = "Lorry's body, inside: wide", class = "decided", evidence = "Our lorry." }
+body-floor = { value = "1.45 m", range = 0.1, label = "Lorry's body: floor above the ground", class = "decided", evidence = "Our lorry." }
+body-side = { value = "2.95 m", range = 0.05, label = "Lorry's body: top of its sides above the ground", class = "decided", evidence = "Our lorry: a usual height, which the raised edge clears by about 0.3 m." }
