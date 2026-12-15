@@ -18,7 +18,7 @@ tags: [wheel-loader, component, simulation, driving, training]
 - **Where it stands:** on 2026-12-15, the day it was begun, the model was finished, judged for the last time and repaired. Scripts have driven every lesson; the owner tried an early, plain version.
 - **Not for:** a licence, a maintenance job or a site decision. Nobody from the trade has tried it yet.
 
-The model has 134,766 triangles in 80 draws, all that an asset may have, and its file is 3.5 MB. When it was checked and released stands in the [log](../log.md).
+The model has 136,478 triangles in 87 draws, and its file is 3.6 MB. An asset may have 80 draws; the owner raised the limit for this one, so that its pins are parts of their own and bucket and arms come off. When it was checked and released stands in the [log](../log.md).
 
 ![The finished loader from the front left, yellow with a dark bucket and orange rails](../img/wheel-loader/finished.jpg)
 *The finished machine, bucket on the ground. Make and badge are our own.*
@@ -32,7 +32,7 @@ The model has 134,766 triangles in 80 draws, all that an asset may have, and its
 |---|---|---|
 | Look | 42 parts, each with its job, weight and source; the model from any side | `/components/#wheel-loader` |
 | Cut | the machine cut open along any axis | *Cut open*, or `?cut=-y` |
-| Take apart | 13 of the 42 parts come off, one after the other, in an order in which nothing is in the way | *Take apart*, or `?apart=all` |
+| Take apart | 22 of the 42 parts come off, and the pins that hold them, in 29 steps in which nothing is in the way | *Take apart*, or `?apart=all` |
 | Move | arms, bucket, bend, rear axle, door, frame lock bar: dragged in the picture or set by a value, also with the left panel closed | *Move*, or `?move=yes` |
 | Drive | a yard with a heap of gravel and a lorry; cab, outside and rear view; keys, mouse or game controller | `?tab=run` |
 | Learn | six lessons, from "drive and stop" to "load the lorry" | `?tab=jobs` |
@@ -43,10 +43,11 @@ How these addresses work: [the component page](../50-implementation/component-pa
 
 A check opens every one of these addresses, and 42 in all, without a fault.
 
-![The loader taken apart: hood, cab and engine lifted, counterweight, cooler, wheels and tanks moved away](../img/wheel-loader/apart.jpg)
-*All thirteen parts off: Take apart, pulled to its end.*
+![The loader taken apart: bucket, arms, crank, links and cylinders in front, hood, cab and engine lifted, counterweight, cooler, wheels and tanks moved away](../img/wheel-loader/apart.jpg)
+*Everything off that comes off: Take apart, pulled to its end.*
 
-Bucket, arms, cylinders, axles and gearbox stay where they are when it is taken apart. In a real machine they come off too, once their pins and shafts are out; here those pins are drawn as part of the arms.
+The pins come out first, then what they held. The arms come off before the lift cylinders, which stay on the front frame until the end. Steering cylinders, axles, shafts and gearbox stay where they are;
+in a real machine they come out too, with a crane and the frame on stands.
 
 ## The machine in numbers
 

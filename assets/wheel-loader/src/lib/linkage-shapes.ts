@@ -31,6 +31,10 @@ export const turnedAlong = (c: Ctx, line: Vec2[], segments: number): Mesh => { c
 export function headed(c: Ctx, at: Vec2, half: number, key: string, segments = c.p("links.sides")): Mesh {
   const [r, out, edge, dimple, deep] = c.arr(key) as [number, number, number, number, number], H = half + out, end: Vec2[] = [[0, H - deep], [dimple, H - deep], [dimple + deep, H], [r - edge, H], [r, H - edge]]; return turnedAcross(c, at, [...end.map(([q, y]): Vec2 => [q, -y]), ...end.slice().reverse()], segments);
 }
+/** The left half of such a pin: it comes out to its own side, where the whole one would meet the arm. */
+export function halfHeaded(c: Ctx, at: Vec2, half: number, key: string, segments = c.p("links.sides")): Mesh {
+  const [r, out, edge, dimple, deep] = c.arr(key) as [number, number, number, number, number], H = half + out, start = c.p("links.play") / 2; return turnedAcross(c, at, [[0, start], [r, start], [r, H - edge], [r - edge, H], [dimple + deep, H], [dimple, H - deep], [0, H - deep]], segments);
+}
 /** An eye across the machine: a ring with broken edges. */
 export const ring = (c: Ctx, at: Vec2, r: number, bore: number, half: number, edge: number, segments: number): Mesh => turnedAcross(c, at, [[bore, -half], [r - edge, -half], [r, edge - half], [r, half - edge], [r - edge, half], [bore, half], [bore, -half]], segments);
 /** A ring that lies on a plate: from one distance aside to another, its outer edge there broken. */

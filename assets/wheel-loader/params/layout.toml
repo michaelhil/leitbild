@@ -48,11 +48,27 @@ raised = { value = [0.4, 0.55, 1.0], unit = "1", class = "assumed", basis = "con
 # How the loader is taken apart, part by part: straight moves [ahead, to the left, up] in metres from where the part sits. The order is in spec/rig.toml
 # [ways]; tools/ways.ts checks each move against all that is still there. How far is ours, so that every part is seen; no shop does it in the air.
 [ways]
-cutting_edge = { value = [[1, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off its bolts and forward." }
+cutting_edge = { value = [[2.9, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off its bolts and forward." }
 wheel_front_left = { value = [[0, 1.6, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off its bolts, to the side." }
 wheel_front_right = { value = [[0, -1.6, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same on the right." }
 wheel_rear_left = { value = [[0, 1.6, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same at the rear." }
 wheel_rear_right = { value = [[0, -1.6, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same at the rear, right." }
+bucket_pins_left = { value = [[0, 0.5, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. To the side, with their keepers: hinge pin and half of the link's." }
+bucket_pins_right = { value = [[0, -0.5, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same on the right." }
+bucket = { value = [[1.9, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Forward, once its pins are out." }
+long_link_pin = { value = [[0, 0.45, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. To the left: where the arms are lower there is room." }
+guide_lever_pin = { value = [[0, 0.45, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same." }
+front_link = { value = [[0.5, 0, 0.5], [0.7, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up and forward, off the two bars between its cheeks." }
+arm_pins_left = { value = [[0, 0.28, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. To the side, as far as there is room between bracket and arm." }
+arm_pins_right = { value = [[0, -0.28, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same on the right." }
+guide_lever = { value = [[0.9, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Forward." }
+bell_crank_pins = { value = [[0, 0.26, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. To the left, out of the bar and the rod; they stay in the crank's left plate." }
+long_link = { value = [[0, 0, 0.9], [1.5, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the crank, then forward." }
+bell_crank = { value = [[0, 0, 1.4], [0.8, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up between its brackets." }
+tilt_cylinder = { value = [[0.5, 0, 0.5], [0, 0, 2]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Forward and up, out of its ears." }
+boom = { value = [[1.1, 0, 0], [0, 0, 0.35]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Forward out of the tower; the lift cylinders stay on the frame." }
+lift_cylinder_left = { value = [[1, 0, 0], [0, 0.7, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Forward out of the tower, and to the side." }
+lift_cylinder_right = { value = [[1, 0, 0], [0, -0.7, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same on the right." }
 counterweight = { value = [[-2.8, 0, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Backwards off the frame." }
 fuel_tank = { value = [[0, 0, -1.4], [0, 1.8, 0], [0, 0, 1.4]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down, for the ladder stands before it, and out under it." }
 hydraulic_tank = { value = [[0, 0, -1.4], [0, -1.8, 0], [0, 0, 1.4]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same on the right." }

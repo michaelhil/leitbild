@@ -12,7 +12,7 @@ title = "Wheel loader"
 frame = "Metres, right-handed, Z up. The origin is on the ground under the joint between the frames; X points forward, Y to the operator's left."
 groups = ["layout", "linkage", "front", "rear", "cab", "drive"]
 stage = { min = [-4.4, -2.2, -0.1], max = [5.4, 2.2, 6.6] }
-budget = { equal_once = true }
+budget = { equal_once = true, primitives = 87 }   # seven more than an asset's 80: its pins are parts of their own, so that bucket and arms come off (the owner, 2026-12-15)
 
 [materials]
 # The drawing's and the photographs' colours, a little duller. A material more in a node is a draw more: the budget is counted out per node.
@@ -322,6 +322,14 @@ parent = "C_front_frame"
 group = "linkage"
 label = "Boom"
 joints = ["J_boom"]
+[nodes.C_arm_pins_left]
+parent = "C_boom"
+group = "linkage"
+label = "Pins in the arms, left"
+[nodes.C_arm_pins_right]
+parent = "C_boom"
+group = "linkage"
+label = "Pins in the arms, right"
 [nodes.D_boom_lift_left]
 parent = "C_boom"
 label = "Pin of the lift cylinder on the boom, left"
@@ -335,6 +343,10 @@ parent = "C_boom"
 group = "linkage"
 label = "Bell crank"
 joints = ["J_crank"]
+[nodes.C_bell_crank_pins]
+parent = "C_bell_crank"
+group = "linkage"
+label = "Pins of the bell crank"
 [nodes.D_crank_low]
 parent = "C_bell_crank"
 label = "Lower pin of the bell crank"
@@ -344,6 +356,10 @@ parent = "C_bell_crank"
 group = "linkage"
 label = "Long link"
 joints = ["J_long_link"]
+[nodes.C_long_link_pin]
+parent = "C_long_link"
+group = "linkage"
+label = "Pin between long link and short link"
 [nodes.C_front_link]
 parent = "C_long_link"
 group = "linkage"
@@ -362,6 +378,10 @@ parent = "C_boom"
 group = "linkage"
 label = "Guide lever"
 joints = ["J_guide"]
+[nodes.C_guide_lever_pin]
+parent = "C_guide_lever"
+group = "linkage"
+label = "Pin between guide lever and short link"
 [nodes.D_guide_end]
 parent = "C_guide_lever"
 label = "Upper pin of the guide lever"
@@ -371,6 +391,14 @@ parent = "C_boom"
 group = "linkage"
 label = "Bucket"
 joints = ["J_bucket"]
+[nodes.C_bucket_pins_left]
+parent = "C_bucket"
+group = "linkage"
+label = "Pins of the bucket, left"
+[nodes.C_bucket_pins_right]
+parent = "C_bucket"
+group = "linkage"
+label = "Pins of the bucket, right"
 [nodes.D_hinge_pin]
 parent = "C_bucket"
 label = "The bucket's hinge pin; x along the bucket's floor, z up from it"
@@ -732,7 +760,7 @@ moves = ["J_steer_barrel_left", "J_steer_rod_left", "J_steer_barrel_right", "J_s
 pins = [["D_steer_rod_eye_left", "D_steer_ear_left"], ["D_steer_rod_eye_right", "D_steer_ear_right"]]
 
 [motion]
-J_steer = ["C_front_frame", "C_frame_lock_bar", "D_steer_ear_left", "D_steer_ear_right", "C_front_axle", "C_wheel_front_left", "C_wheel_front_right", "C_lift_cylinder_left", "C_lift_cylinder_left_rod", "D_lift_eye_left", "C_lift_cylinder_right", "C_lift_cylinder_right_rod", "D_lift_eye_right", "C_tilt_cylinder", "C_tilt_cylinder_rod", "D_tilt_eye", "C_boom", "D_boom_lift_left", "D_boom_lift_right", "C_bell_crank", "D_crank_low", "C_long_link", "C_front_link", "D_front_link_middle", "D_front_link_end", "C_guide_lever", "D_guide_end", "C_bucket", "D_hinge_pin", "D_bucket_link", "C_cutting_edge", "D_cutting_edge"]
+J_steer = ["C_front_frame", "C_frame_lock_bar", "D_steer_ear_left", "D_steer_ear_right", "C_front_axle", "C_wheel_front_left", "C_wheel_front_right", "C_lift_cylinder_left", "C_lift_cylinder_left_rod", "D_lift_eye_left", "C_lift_cylinder_right", "C_lift_cylinder_right_rod", "D_lift_eye_right", "C_tilt_cylinder", "C_tilt_cylinder_rod", "D_tilt_eye", "C_boom", "C_arm_pins_left", "C_arm_pins_right", "D_boom_lift_left", "D_boom_lift_right", "C_bell_crank", "C_bell_crank_pins", "D_crank_low", "C_long_link", "C_long_link_pin", "C_front_link", "D_front_link_middle", "D_front_link_end", "C_guide_lever", "C_guide_lever_pin", "D_guide_end", "C_bucket", "C_bucket_pins_left", "C_bucket_pins_right", "D_hinge_pin", "D_bucket_link", "C_cutting_edge", "D_cutting_edge"]
 J_lift = ["C_lift_cylinder_left_rod", "D_lift_eye_left"]
 J_tilt = ["C_tilt_cylinder_rod", "D_tilt_eye"]
 J_axle = ["C_rear_axle", "C_wheel_rear_left", "C_wheel_rear_right"]
@@ -751,15 +779,15 @@ J_wheel_rear_left = ["C_wheel_rear_left"]
 J_wheel_rear_right = ["C_wheel_rear_right"]
 J_shaft_front = ["C_drive_shaft_front"]
 J_lift_right = ["C_lift_cylinder_right_rod", "D_lift_eye_right"]
-J_boom = ["C_boom", "D_boom_lift_left", "D_boom_lift_right", "C_bell_crank", "D_crank_low", "C_long_link", "C_front_link", "D_front_link_middle", "D_front_link_end", "C_guide_lever", "D_guide_end", "C_bucket", "D_hinge_pin", "D_bucket_link", "C_cutting_edge", "D_cutting_edge"]
+J_boom = ["C_boom", "C_arm_pins_left", "C_arm_pins_right", "D_boom_lift_left", "D_boom_lift_right", "C_bell_crank", "C_bell_crank_pins", "D_crank_low", "C_long_link", "C_long_link_pin", "C_front_link", "D_front_link_middle", "D_front_link_end", "C_guide_lever", "C_guide_lever_pin", "D_guide_end", "C_bucket", "C_bucket_pins_left", "C_bucket_pins_right", "D_hinge_pin", "D_bucket_link", "C_cutting_edge", "D_cutting_edge"]
 J_lift_barrel_left = ["C_lift_cylinder_left", "C_lift_cylinder_left_rod", "D_lift_eye_left"]
 J_lift_barrel_right = ["C_lift_cylinder_right", "C_lift_cylinder_right_rod", "D_lift_eye_right"]
 J_tilt_barrel = ["C_tilt_cylinder", "C_tilt_cylinder_rod", "D_tilt_eye"]
-J_crank = ["C_bell_crank", "D_crank_low", "C_long_link", "C_front_link", "D_front_link_middle", "D_front_link_end"]
-J_long_link = ["C_long_link", "C_front_link", "D_front_link_middle", "D_front_link_end"]
+J_crank = ["C_bell_crank", "C_bell_crank_pins", "D_crank_low", "C_long_link", "C_long_link_pin", "C_front_link", "D_front_link_middle", "D_front_link_end"]
+J_long_link = ["C_long_link", "C_long_link_pin", "C_front_link", "D_front_link_middle", "D_front_link_end"]
 J_front_link = ["C_front_link", "D_front_link_middle", "D_front_link_end"]
-J_guide = ["C_guide_lever", "D_guide_end"]
-J_bucket = ["C_bucket", "D_hinge_pin", "D_bucket_link", "C_cutting_edge", "D_cutting_edge"]
+J_guide = ["C_guide_lever", "C_guide_lever_pin", "D_guide_end"]
+J_bucket = ["C_bucket", "C_bucket_pins_left", "C_bucket_pins_right", "D_hinge_pin", "D_bucket_link", "C_cutting_edge", "D_cutting_edge"]
 J_steer_barrel_left = ["C_steering_cylinder_left", "C_steering_cylinder_left_rod", "D_steer_rod_eye_left"]
 J_steer_rod_left = ["C_steering_cylinder_left_rod", "D_steer_rod_eye_left"]
 J_steer_barrel_right = ["C_steering_cylinder_right", "C_steering_cylinder_right_rod", "D_steer_rod_eye_right"]
@@ -772,6 +800,22 @@ C_wheel_front_left = { moves = "ways.wheel_front_left" }
 C_wheel_front_right = { moves = "ways.wheel_front_right" }
 C_wheel_rear_left = { moves = "ways.wheel_rear_left" }
 C_wheel_rear_right = { moves = "ways.wheel_rear_right" }
+C_bucket_pins_left = { moves = "ways.bucket_pins_left" }
+C_bucket_pins_right = { moves = "ways.bucket_pins_right" }
+C_bucket = { moves = "ways.bucket" }
+C_long_link_pin = { moves = "ways.long_link_pin" }
+C_guide_lever_pin = { moves = "ways.guide_lever_pin" }
+C_front_link = { moves = "ways.front_link" }
+C_arm_pins_left = { moves = "ways.arm_pins_left" }
+C_arm_pins_right = { moves = "ways.arm_pins_right" }
+C_guide_lever = { moves = "ways.guide_lever" }
+C_bell_crank_pins = { moves = "ways.bell_crank_pins" }
+C_long_link = { moves = "ways.long_link" }
+C_bell_crank = { moves = "ways.bell_crank" }
+C_tilt_cylinder = { moves = "ways.tilt_cylinder" }
+C_boom = { moves = "ways.boom" }
+C_lift_cylinder_left = { moves = "ways.lift_cylinder_left" }
+C_lift_cylinder_right = { moves = "ways.lift_cylinder_right" }
 C_counterweight = { moves = "ways.counterweight" }
 C_fuel_tank = { moves = "ways.fuel_tank" }
 C_hydraulic_tank = { moves = "ways.hydraulic_tank" }

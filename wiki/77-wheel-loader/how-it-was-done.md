@@ -67,9 +67,10 @@ What came of steps 9 to 11:
 - **The sweep** went through 210 positions and found one touch: the forks of the lift cylinders' rods ran 3 mm into the arms. Mended the same hour. It also showed the loader lever's
   rubber boot within 1 mm of its console; that took two repairs, because the first one was believed and not measured.
 - **The weights:** every part lies inside the range of its estimate. The drawn parts come to 29,850 kg; with oil, fuel, operator and what is not drawn, 31,550 kg as published.
-- **The join** took minutes, since every group had kept to its limit: 79 draws, and the badge made 80.
+- **The join** took minutes, since every group had kept to its limit: 79 draws, and the badge made 80, the limit at that time.
 - **The badge** is a drawn face of stones with two yellow eyes: on the grille at the tail, and in relief on the steering wheel's hub.
-- **Taking apart** had been designed and then forgotten: the button did nothing. It was found while this page was being written. Thirteen parts come off now, and a check tests every move.
+- **Taking apart** had been designed and then forgotten: the button did nothing. It was found while this page was being written. The same evening thirteen parts came off, and after
+  the owner's word bucket, arms, links and their cylinders too: their pins became parts of their own, seven more draws. A check tests every move.
 
 ![The badge on the grille: a face of slate stones with two yellow eyes](../img/wheel-loader/badge.jpg)
 *The badge, drawn by us.*
@@ -110,6 +111,7 @@ What came of steps 9 to 11:
 | 17:17 | a script has driven all seven lessons on the finished page |
 | about 17:30 | the last review |
 | 17:50 | its repairs are made, and the machine comes apart |
+| 19:05 | bucket and arms come off too |
 
 Six hours from the request to a finished machine, the pause included. The full check of the whole project came after that and is not counted.
 
@@ -124,7 +126,7 @@ By comparison, the [emergency ambulance](../log.md) took 2 h 22 min from scope t
 | With a raised bucket the loader drove through the lorry | the coordinator, driving it | 17 boxes on the machine, each tested against the lorry; it stops at the side |
 | A bucket rolled back at once filled as well as a good one, in half the time | the auditor, by digging badly on purpose | half mended: at walking pace that bucket now comes out little more than half full; at 10 km/h and more it still fills |
 | Gravel tipped past the lorry's tail was told as "spilt 0" | the auditor, by tipping 2.5 m off | what comes down within 2 m of the lorry is spilt, on every side; a test tips past both ends |
-| *Take apart* did nothing | the coordinator, when a sentence about it was to be written | 13 parts come off, and a check tests every move |
+| *Take apart* did nothing | the coordinator, when a sentence about it was to be written | 22 parts and their pins come off, and a check tests every move |
 | In lesson 6 somebody who spilt on the way stood before the lorry with an empty bucket and no way on | a clumsy scripted driver, not the test | the step takes a poor bucket; the score says what was wanted |
 | The upright screen hid the bucket's corner in a right bend | the auditor, then the coordinator | moved between driver and post, on purpose not where the original has it |
 | Two sweeps held both places in the queue for drawing, though they draw nothing | the coordinator | sweeps run beside the queue; the queue is for what draws |

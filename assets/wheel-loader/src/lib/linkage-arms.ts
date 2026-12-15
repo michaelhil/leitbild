@@ -4,7 +4,7 @@ import type { Mesh } from "../../../../generator/kit.ts";
 import { bends } from "../../../../generator/skin.ts";
 import type { Vec2, Vec3 } from "../../../../shared/math.ts";
 import { both, laid, pin, round as hull, strip } from "./plain.ts";
-import { circle, collar, headed, panel, ring, roundedBar, shape, toward, turnedAcross } from "./linkage-shapes.ts";
+import { circle, collar, halfHeaded, headed, panel, ring, roundedBar, shape, toward, turnedAcross } from "./linkage-shapes.ts";
 
 const O: Vec2 = [0, 0];
 export const bore = (c: Ctx, key = "links.pin") => c.arr(key)[0]! + c.p("links.play");
@@ -30,26 +30,36 @@ export function boom(c: Ctx): Mesh[] {
   };
   const [w0, w1, z0, z1] = c.arr("boom.guide_web") as [number, number, number, number], side = c.arr("boom.guide_bracket")[0]!;
   return [...both(c, arm, knob(h0, y0), knob(y1, h1)), tube, { ...inside, normals: inside.normals.map((v) => -v), indices: inside.indices.map((_, i) => inside.indices[i % 3 === 1 ? i + 1 : i % 3 === 2 ? i - 1 : i]!) },
-    ...bracket(crank, "boom.crank_bracket"), ...bracket(guide, "boom.guide_bracket"), headed(c, crank, c.arr("boom.crank_bracket")[1]!, "links.pin"), headed(c, guide, c.arr("boom.guide_bracket")[1]!, "links.pin"), panel(c, [[w0, z0], [w1, z0], [w1, z1], [w0, z1]].map(on), [], -side, side, edge)];
+    ...bracket(crank, "boom.crank_bracket"), ...bracket(guide, "boom.guide_bracket"), panel(c, [[w0, z0], [w1, z0], [w1, z1], [w0, z1]].map(on), [], -side, side, edge)];
+}
+
+/** What comes out of the arms on the left: the lift cylinder's pin, and the left halves of the crank's and the guide lever's. */
+export function armPins(c: Ctx): Mesh[] {
+  const at = (name: string) => pin(c, name, "boom_pivot"), [gap, cheek] = c.arr("lift.fork") as Vec2;
+  return [halfHeaded(c, at("crank_pivot"), c.arr("boom.crank_bracket")[1]!, "links.pin"), halfHeaded(c, at("guide_on_boom"), c.arr("boom.guide_bracket")[1]!, "links.pin"), c.kit.translate(headed(c, at("lift_on_boom"), gap + cheek, "links.pin"), [0, c.p("lanes.lift"), 0])];
 }
 
 /** Two plates on either side of the middle, each a web with a raised rim outside, with rings round their pins. */
 export function bellCrank(c: Ctx): Mesh[] {
   const top = pin(c, "crank_top", "crank_pivot"), low = pin(c, "crank_low", "crank_pivot"), lay = (o: Vec2[]) => laid(o, c.arr("crank.outline_pins") as Vec2[], [O, top]), o = lay(shape(c, c.arr("crank.outline"))), [y0, y1] = c.arr("crank.plates") as Vec2, [deep, edge] = c.arr("crank.pocket_deep") as Vec2, [r, out, inner] = c.arr("crank.boss") as Vec3;
-  const face = y1 + out, floor = y1 - deep, few = c.p("links.sides_hidden"), disc = (p: Vec2, q: number) => turnedAcross(c, p, [[0, inner], [q, inner], [q, y0], [0, y0]], few), pockets = ["upper", "lower"].map((w) => lay(shape(c, c.arr(`crank.pocket_${w}`))));
+  const face = y1 + out, floor = y1 - deep, few = c.p("links.sides_hidden"), disc = (p: Vec2, q: number, hole: number) => collar(c, p, q, hole, inner, y0, 0, few), holes = [circle(O, bore(c), few), circle(top, bore(c), few), circle(low, bore(c, "crank.low_pin"), few)], pockets = ["upper", "lower"].map((w) => lay(shape(c, c.arr(`crank.pocket_${w}`))));
   // the rim is let into the web by its broken edge, so that their outer faces are one
-  return [...both(c, panel(c, o, [circle(O, bore(c), few)], y0, floor, 0), panel(c, o, [...pockets, circle(O, bore(c), few)], floor - edge, y1, edge), collar(c, top, r, bore(c), y1, face, edge / 2, c.p("links.sides")), disc(top, r), disc(low, c.p("crank.hub"))),
-    collar(c, O, c.p("crank.hub"), bore(c), -y0, y0, 0, few), headed(c, top, face, "links.pin"), headed(c, low, y1, "crank.low_pin", few)];
+  return [...both(c, panel(c, o, holes, y0, floor, 0), panel(c, o, [...pockets, ...holes], floor - edge, y1, edge), collar(c, top, r, bore(c), y1, face, edge / 2, c.p("links.sides")), disc(top, r, bore(c)), disc(low, c.p("crank.hub"), bore(c, "crank.low_pin"))),
+    collar(c, O, c.p("crank.hub"), bore(c), -y0, y0, 0, few)];
+}
+/** The crank's two pins: the long link's at its top, the tilt cylinder's below. */
+export function crankPins(c: Ctx): Mesh[] {
+  const y1 = c.arr("crank.plates")[1]!; return [headed(c, pin(c, "crank_top", "crank_pivot"), y1 + c.arr("crank.boss")[1]!, "links.pin"), headed(c, pin(c, "crank_low", "crank_pivot"), y1, "crank.low_pin", c.p("links.sides_hidden"))];
 }
 
 export function longLink(c: Ctx): Mesh[] {
   const to = pin(c, "link_joint", "crank_top"), l = Math.hypot(...to), [r, edge] = c.arr("long_link.eye") as Vec2, m = c.p("lanes.middle"), n = c.p("links.sides"), at = (c.arr("long_link.bar") as number[][]).map(([x, ...e]) => [x! < 0 ? l + x! : x!, ...e]), mid = at[at.length / 2]!;
   const [places, [wide, thick]] = c.arr("long_link.clamps") as unknown as [number[], Vec2], bands = places.flatMap((x) => roundedBar(c, [x - wide / 2, x + wide / 2].map((q) => [q, mid[1]! + thick, mid[2]! + thick, mid[3]! + thick])));
   const [t, aside, sides] = c.arr("long_link.line") as Vec3, z = mid[1]! + t, way = bends([[at[1]![0]!, -aside, at[1]![1]! - t], [at[2]![0]!, -aside, at[1]![1]! + t], [at[3]![0]!, -aside, z], [l - at[3]![0]!, -aside, z], [l - at[2]![0]!, -aside, at[1]![1]! + t], [l - at[1]![0]!, -aside, at[1]![1]! - t]], 3 * t, 3);
-  return [...toward(c, to, ring(c, O, r, bore(c), m, edge, n), ring(c, [l, 0], r, bore(c), m, edge, n), ...roundedBar(c, at, c.p("long_link.wall")), ...bands, c.kit.tubePath(way, t, { segments: sides })), headed(c, to, linkFace(c), "links.pin")];
+  return [...toward(c, to, ring(c, O, r, bore(c), m, edge, n), ring(c, [l, 0], r, bore(c), m, edge, n), ...roundedBar(c, at, c.p("long_link.wall")), ...bands, c.kit.tubePath(way, t, { segments: sides }))];
 }
 
-/** How far aside the short link's bosses reach: the pins of the two bars that go into it are headed there. */
+/** How far aside the short link's bosses reach: its pins are headed there. */
 const linkFace = (c: Ctx) => c.arr("front_link.cheeks")[1]! + c.arr("front_link.boss")[2]!;
 /** The short link between long link, guide lever and bucket: two cheeks with a roof and a cross wall, a ring round each pin and a hub at the bucket's. */
 export function frontLink(c: Ctx): Mesh[] {
@@ -60,7 +70,10 @@ export function frontLink(c: Ctx): Mesh[] {
     collar(c, end, small + t, small, -y0, y0, 0, few), between(strip(roof, -t)), between([[w0, low], [w1, low], [w1, high], [w0, high]])];
 }
 
+/** The pin at the front end of the long link or the guide lever, through the short link's cheeks; its third pin is the bucket's. */
+export const linkPin = (c: Ctx, name: string, from: string): Mesh => headed(c, pin(c, name, from), linkFace(c), "links.pin");
+
 export function guideLever(c: Ctx): Mesh[] {
   const to = pin(c, "guide_joint", "guide_on_boom"), l = Math.hypot(...to), [r, edge] = c.arr("guide_lever.eye") as Vec2, m = c.p("lanes.middle"), n = c.p("links.sides_hidden");      // both eyes lie between cheeks
-  return [...toward(c, to, ring(c, O, r, bore(c), m, edge, n), ring(c, [l, 0], r, bore(c), m, edge, n), ...roundedBar(c, (c.arr("guide_lever.bar") as number[][]).map(([x, ...e]) => [x! < 0 ? l + x! : x!, ...e]))), headed(c, to, linkFace(c), "links.pin")];
+  return [...toward(c, to, ring(c, O, r, bore(c), m, edge, n), ring(c, [l, 0], r, bore(c), m, edge, n), ...roundedBar(c, (c.arr("guide_lever.bar") as number[][]).map(([x, ...e]) => [x! < 0 ? l + x! : x!, ...e])))];
 }

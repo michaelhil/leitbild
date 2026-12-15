@@ -3245,10 +3245,12 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   with a picture critic's lists. The case: [overview](77-wheel-loader/overview.md), [how](77-wheel-loader/how-it-was-done.md),
   [accuracy](77-wheel-loader/measurements-and-accuracy.md), [driving](77-wheel-loader/driving-and-lessons.md), [reviews](77-wheel-loader/review-and-lessons.md).
   Eight lessons: [L-60 to L-67](60-lessons/lessons-learned.md#l-60).
-- **Joined:** 134,766 triangles, 80 draws, 3.5 MB. One sweep of 210 positions found one touch, 3 mm, mended. Every part weighs what its estimate allows; together with
-  what is not drawn 31,550 kg, as published. Thirteen parts come off, with nothing in the way (`tools/ways.ts`).
+- **Joined:** 136,478 triangles, 87 draws, 3.6 MB. One sweep of 210 positions found one touch, 3 mm, mended. Every part weighs what its estimate allows; together with
+  what is not drawn 31,550 kg, as published.
 - **The last review:** "an operator would accept this machine as the original's twin in form and movement", fit for a public site after two repairs (gravel
   past the lorry's tail was told as "spilt 0"; gaps in the wiki). Both made, with a test for the first. Nobody has tried a real controller or listened to the sound yet.
 - Any key of a driven machine starts a run that waits; at the end of a round the outside view rises, to show what lies on the lorry.
-- Not released when this was written.
+- The owner, trying the component page: "raise limit, make bucket and arms come-apartable, then push and deploy". The limit of draws is 87 for this asset; its pins are
+  parts of their own, and 22 of its parts come off in 29 steps with nothing in the way (`tools/ways.ts`).
+- An address in a list of sources reads "link" on the component pages and no longer the site's name.
 - Open: nobody from the trade has seen it; a rig does not drive it yet; no lesson on the remote station and none on the walk round the machine.

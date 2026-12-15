@@ -15,7 +15,7 @@ import { hrefOf, readAt, type At } from "../viewer/src/component-address.ts";
 import { card, cardFiles, cardList, taken } from "./component-cards.ts";
 
 const tmp = mkdtempSync(join(tmpdir(), "synergon-cards-")); let cards: ComponentCard[], library: Awaited<ReturnType<typeof loadRoomLibrary>>;
-beforeAll(async () => { library = await loadRoomLibrary(join(tmp, "build")); cards = library.cards; }, 120_000);
+beforeAll(async () => { library = await loadRoomLibrary(join(tmp, "build")); cards = library.cards; }, 400_000);   // builds the whole library: a safety net, not a speed limit
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 const some = (n: number, least = 1) => { if (!PART) expect(n).toBeGreaterThanOrEqual(least); };

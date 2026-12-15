@@ -6,7 +6,7 @@ import { bends } from "../../../../generator/skin.ts";
 import type { Vec2, Vec3 } from "../../../../shared/math.ts";
 import { along, block, round as hull } from "./plain.ts";
 import { bore } from "./linkage-arms.ts";
-import { casting, headed, ring, sideways, turnedAlong } from "./linkage-shapes.ts";
+import { casting, ring, sideways, turnedAlong } from "./linkage-shapes.ts";
 
 const DARK = "arm_dark", ROD = "rod_bright", O: Vec2 = [0, 0];
 const wall = (c: Ctx, what: string) => c.arr(`${what}.barrel`)[0]! - c.p(`${what}.bore`) / 2;
@@ -25,10 +25,10 @@ export function tiltRod(c: Ctx): Part[] {
   const end = c.p("tilt.closed"), hole = bore(c, "crank.low_pin"), r = c.p("tilt.rod"), eye = c.p("tilt.eye"), m = c.p("lanes.middle");
   return [c.kit.part(ROD, along(c, c.p("tilt.foot") + 2 * wall(c, "tilt"), end - Math.max(hole, r) - c.p("links.play"), r, c.p("links.sides")), ring(c, [end, 0], eye, hole, m, eye / 20, c.p("links.sides")))];
 }
-/** A rod that ends in a dark casting with a cheek on each side of the arm's plate, and the pin through them. */
+/** A rod that ends in a dark casting with a cheek on each side of the arm's plate. */
 export function liftRod(c: Ctx): Part[] {
   const end = c.p("lift.closed"), [gap, cheek, back, front, high] = c.arr("lift.fork") as [number, number, number, number, number], [r, edge] = c.arr("lift.fork_eye") as Vec2, corner = cheek / 2, half = gap + cheek, rod = c.p("lift.rod");
   const o = hull([[end, 0, r], [end - back + corner, high - corner, corner], [end - back + corner, corner - high, corner]], c.p("links.sides")), body = cut(sideways(o, -half, half, edge), edge, sideways([[end - front, -1], [end + 1, -1], [end + 1, 1], [end - front, 1]], -gap, gap));
   return [c.kit.part(ROD, along(c, c.p("lift.foot") + 2 * wall(c, "lift"), end - back + edge, rod, c.p("links.sides"))),
-    c.kit.part(DARK, casting(c, cut(join(edge, body, round([end - back - corner, 0, 0], [end - back + corner, 0, 0], rod + corner, edge)), 0, round([end, -1, 0], [end, 1, 0], bore(c))), o, half, "links.cast"), headed(c, [end, 0], half, "links.pin"))];
+    c.kit.part(DARK, casting(c, cut(join(edge, body, round([end - back - corner, 0, 0], [end - back + corner, 0, 0], rod + corner, edge)), 0, round([end, -1, 0], [end, 1, 0], bore(c))), o, half, "links.cast"))];
 }

@@ -25,7 +25,7 @@ Every number of the model stands in `assets/wheel-loader/params/*.toml` with its
 |---|---|---|
 | document | 186 | stated in the data sheet, or read off its scale drawing |
 | photo | 84 | worked out from the maker's photographs |
-| assumed | 385 | ours: a form no source shows, a thickness, a radius, how finely something round is drawn, which way a part comes off |
+| assumed | 401 | ours: a form no source shows, a thickness, a radius, how finely something round is drawn, which way a part comes off |
 
 The facts about the machine (weights, speeds, pressures, what to check before driving) stand apart, in the shared library, with 24 numbered sources. The component page shows
 them at each value. The numbers in brackets here are those of that list:
