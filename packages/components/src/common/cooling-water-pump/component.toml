@@ -107,6 +107,7 @@ label = "Rotor"
 off-first = { value = ["coupling-guard", "casing-upper"] }
 before-lifting = { value = ["Motor locked off", "Pump shut off and drained", "Coupling claws pulled back", "Bearing housings unbolted", "Rotor hangs level on two slings"] }
 before-refitting = { value = ["Rotor put together and turning freely", "Nothing left in the casing"] }
+leaves-open = true
 
 [types.casing-lower]
 is = "machine-part"
@@ -130,7 +131,6 @@ removable = true
 off-first = ["flush-pipes", "joint-bolts"]
 before-lifting = { value = ["Motor locked off", "Pump shut off and drained", "Joint broken loose all round"] }
 before-refitting = { value = ["Rotor seated on its pins and turning freely", "Joint faces clean, new gasket on"] }
-leaves-open = true
 
 [types.joint-bolts]
 is = "machine-part"
