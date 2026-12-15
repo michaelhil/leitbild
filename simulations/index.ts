@@ -11,4 +11,5 @@ export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promis
   "supply-ground-vehicle": { name: "ground", load: async () => ({ simulation: (await import("./ground/rows.ts")).carrier.simulation }) },
   "vtol-surveillance-aircraft": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).vtol) }) },
   "caged-inspection-drone": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).caged) }) },
+  "first-person-view-drone": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).viewed) }) },
 };

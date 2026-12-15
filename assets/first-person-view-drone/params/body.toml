@@ -1,0 +1,64 @@
+# The body of plates with what is on and between them: battery with its straps, lead, boards, camera, picture sender and aerial; and the parcel.
+# "Pictures" in all files of this machine: true-to-scale pictures of a 10-inch machine and photographs of a 7-inch one, looked at, none kept. The shape is our own and no
+# maker's. Places: x ahead, y to the left, z up, from the ground under the crossing of the arms. Where a record holds several numbers, its evidence names them.
+
+[fine]
+edge = { value = 0.3, unit = "mm", range = 0.2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the edge broken on cut plates and small parts." }
+corners = { value = [4, 20], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: facets to a quarter turn of a rounded corner, corners round a turned part." }
+
+[plates]
+size = { value = [-0.129, 0.104, 0.036, 0.006], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: upper and lower plate seen from above, a narrow stick [tail, front, width, rounding of its corners]." }
+low = { value = 0.009, unit = "m", label = "Underside of the body above the ground", range = 0.002, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures. A load meets it here." }
+thick = { value = 0.003, unit = "m", label = "Thickness of a body plate", range = 0.0005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: all three." }
+middle = { value = 0.090, unit = "m", label = "Length of the middle plate", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: it lies on the arms, only over their crossing." }
+top = { value = 0.041, unit = "m", label = "Underside of the top plate above the ground", range = 0.002, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: the plates alone are 35 mm high. One looks through under it." }
+slot = { value = [0.046, 0.016], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own sign: long round-ended slots in the top plate [length, width]." }
+slots = { value = [[0.056, 0.0001], [-0.004, 0], [-0.064, -0.0001]], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middles of the three slots in a row [ahead, aside]. A tenth of a millimetre off one line, as the cut of a plate with holes needs it." }
+posts = { value = [0.085, 0.046, -0.0365, -0.120], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the eight posts stand, two at each place, clear of straps and boards." }
+post = { value = [0.0025, 0.014], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [radius, how far to each side]." }
+mat = { value = [0.120, 0.036, 0.002], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the soft mat under the battery [length, width, thickness]." }
+cheek = { value = [0.082, 0.122, 0.0105, 0.0025, 0.006], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the printed cheek on each side of the camera [from, to, inner side from the middle, thickness, rounding of its corners]. They stand 9 mm ahead of the lens." }
+
+[battery]
+size = { value = [0.145, 0.064, 0.043, 0.004], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures and sellers' sizes [length, width, height, rounding of its edges]. It clears the propellers by 12 mm: do not make it longer." }
+
+[strap]
+at = { value = [0.030, -0.050], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two straps round battery and top plate." }
+size = { value = [0.020, 0.001, 0.0002], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [width, thickness, gap to what it holds]." }
+tab = { value = [0.005, 0.030, 0.0012], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the tab on top that a hand pulls [from, to, thickness]." }
+
+# the lead runs from the battery's rear end in a loop to the left of the tail, through the plug, and in between the plates
+[lead]
+wire = { value = [0.0025, 0.005], unit = "m", range = 0.0005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [radius, radius of a bend]." }
+red = { value = [[-0.0725, 0.006, 0.072], [-0.0925, 0.006, 0.072], [-0.0925, 0.0255, 0.072], [-0.0925, 0.0255, 0.061]], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: corners of the red wire from the battery to the plug, clear of the propeller by 6 mm." }
+black = { value = [[-0.0725, 0.0145, 0.072], [-0.0845, 0.0145, 0.072], [-0.0845, 0.0255, 0.072], [-0.0845, 0.0255, 0.061]], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the same for the black one." }
+plug = { value = [-0.0885, 0.0255, 0.042, 0.016, 0.008, 0.020], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the plug [ahead, aside, its lower end, length, width, height]." }
+inward = { value = [[0, 0.0255, 0.043], [0, 0.0255, 0.031], [0, 0.010, 0.031]], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: corners of each wire from the plug in between the plates." }
+
+[boards]
+size = { value = [0.036, 0.040, 0.0016], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: each of the two boards [length, width, thickness]. Their edges stand out 2 mm left and right." }
+at = { value = [0.005, 0.0245, 0.0325], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [middle ahead, underside of the lower one, of the upper one]." }
+ring = { value = [0.002, 0.014], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rubber feet they stand on [radius, from the middle each way]." }
+can = { value = [0.0545, 0.022, 0.005], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, after pictures: the can that smooths the current, lying on the lower plate [rear end, length, radius]." }
+
+[camera]
+at = { value = [0.098, 0.0275], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: its middle [ahead, height], so low that it fits tilted under the top plate." }
+up = { value = 25, unit = "deg", label = "Camera looks up by", range = 10, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts (camera-tilt): fixed in flight; it flies nose down and then looks ahead." }
+across = { value = 120, unit = "deg", label = "Camera sees from side to side", range = 15, fact = "view-widest", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts." }
+size = { value = 0.019, unit = "m", label = "Camera, each side of its cube", range = 0.001, class = "assumed", basis = "convention", tier = "layout", evidence = "The usual small size of such cameras." }
+lens = { value = [0.0065, 0.007, 0.001, 0.0035, 0.004, 0.0015], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [radius, how far it stands out, width of the rim, depth of the steps, radius of the glass, its dome]." }
+steps = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: steps down to the glass." }
+
+[aerial]
+top = { value = 0.19, unit = "m", label = "Top of the aerial above the ground", range = 0.02, fact = "height", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: the highest point of the machine." }
+lean = { value = 30, unit = "deg", label = "Aerial leans back by", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: so that it stands upright when the machine flies nose down. Steeper than first written, for at 45 degrees it would have to be 18 cm long to reach its stated height." }
+holder = { value = [-0.129, 0.030, 0.034, 0.022, 0.003], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the printed block on the tail [rear end, length, width, height, rounding]." }
+rod = { value = [-0.116, 0.002], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [where it leaves the holder, radius]." }
+head = { value = [0.007, 0.025], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the round-ended head [radius, length]." }
+sender = { value = [-0.112, 0.030, 0.022, 0.014], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the sender on the lower plate [rear end, length, width, height]." }
+
+[load]
+at = { value = 0, unit = "m", label = "Load hangs ahead of the middle", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: right under the middle, so that all four propellers carry alike." }
+parcel = { value = [0.200, 0.120, 0.100], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Length, width, height: the component's fact parcel-size, a plain box of our own." }
+strap = { value = [0.025, 0.0015], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the strap round it [width, thickness]." }
+beside = { value = [0.0, 0.42], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where it stands on the page, left of the machine." }

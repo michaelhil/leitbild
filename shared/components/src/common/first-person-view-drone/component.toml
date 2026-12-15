@@ -100,6 +100,7 @@ label = "Body of plates"
 function = { value = "Three thin plates on eight metal posts: the two lower ones clamp the arms, the top one carries the battery. In front two cheeks guard the camera." }
 material = "Woven carbon fibre plate, aluminium posts"
 mass = { value = "0.163 kg", range = 0.03, class = "computed", evidence = "343 g for the whole frame [2] less four arms." }
+density = { value = "2260 kg/m3", class = "computed", evidence = "0.163 kg over the 0.07 l its closed shape holds as drawn." }
 removable = false
 daily-check = "Cracks, layers coming apart at an edge, loose screws."
 
@@ -110,6 +111,7 @@ label = "Arm"
 function = { value = "A flat bar that carries one motor. It is the part that breaks: two to four screws let it go on the bench. It does not fold." }
 material = "Woven carbon fibre plate, 7 mm thick"
 mass = { value = "0.045 kg", range = 0.01 }
+density = { value = "1680 kg/m3", class = "computed", evidence = "0.045 kg over the 0.03 l its closed shape holds as drawn." }
 count = "4 count"
 removable = false
 
@@ -120,6 +122,7 @@ label = "Pad under the motor"
 function = { value = "The foot it stands on, and what meets the ground first in a fall." }
 material = "Printed soft plastic, light grey"
 mass = { value = "0.006 kg", range = 0.002 }
+density = { value = "530 kg/m3", class = "computed", evidence = "0.006 kg over the 0.01 l its closed shape holds as drawn; really it is hollow." }
 count = "4 count"
 removable = false
 
@@ -141,6 +144,7 @@ label = "Propeller"
 function = { value = "Three blades, strongly twisted. By our reading of the motor's table [6] some 4,500 turns a minute standing still, nearly 7,000 with the parcel, 10,000 at full push. One nut holds it. Two turn each way: in the wrong place the machine turns over at the start." }
 material = "Nylon with glass fibre, yellow tips"
 mass = { value = "0.024 kg", range = 0.002, evidence = "23.8 g in a dealer's list, seen in a search extract only." }
+density = { value = "2030 kg/m3", class = "computed", evidence = "0.024 kg over the 0.01 l its closed shape holds as drawn." }
 count = "4 count"
 removable = true
 daily-check = "Nicks, bends, loose nut: change it."
@@ -153,6 +157,7 @@ label = "Battery"
 function = { value = "The biggest thing on it, under two straps on a soft mat. There is no switch: plugged in, it is on." }
 material = "Twelve lithium cells in shrink film, six pairs in a row"
 mass = { value = "0.86 kg", range = 0.04, evidence = "840 g on a maker's page [13]; up to 904 in dealers' lists, seen in search extracts only." }
+density = { value = "2180 kg/m3", class = "computed", evidence = "0.86 kg over the 0.40 l its closed shape holds as drawn." }
 removable = true
 off-first = ["battery-strap"]
 daily-check = "Swollen, dented or warm: do not use it."
@@ -165,6 +170,7 @@ label = "Battery strap"
 function = { value = "Holds the battery down. An orange tab at its end is where the hand pulls." }
 material = "Woven webbing, steel buckle"
 mass = { value = "0.011 kg", range = 0.003 }
+density = { value = "2190 kg/m3", class = "computed", evidence = "0.011 kg over the 0.01 l its closed shape holds as drawn." }
 count = "2 count"
 removable = true
 
@@ -175,6 +181,7 @@ label = "Lead with plug"
 function = { value = "Red and black wire from the battery to the body, in a free loop, with the one plug that switches everything on and off." }
 material = "Copper in silicone, orange plug"
 mass = { value = "0.02 kg", range = 0.01 }
+density = { value = "4140 kg/m3", class = "computed", evidence = "0.02 kg over the 0.00 l its closed shape holds as drawn." }
 removable = false
 
 # ---- what steers and looks
@@ -185,6 +192,7 @@ label = "Boards"
 function = { value = "One board works out how to keep it level, the one below feeds the motors. They lie open between the plates on rubber rings; a can beside them smooths the current." }
 material = "Circuit boards"
 mass = { value = "0.045 kg", range = 0.015 }
+density = { value = "6730 kg/m3", class = "computed", evidence = "0.045 kg over the 0.01 l its closed shape holds as drawn." }
 removable = false
 
 [types.video-aerial]
@@ -194,6 +202,7 @@ label = "Picture sender and its aerial"
 function = { value = "Sends the picture to the goggles. The aerial leans back from the tail, so that it stands upright when the machine flies nose down. In a hard turn it points away and the picture breaks up." }
 material = "Black aluminium with fins, plastic rod, light grey printed holder"
 mass = { value = "0.052 kg", range = 0.015 }
+density = { value = "1450 kg/m3", class = "computed", evidence = "0.052 kg over the 0.04 l its closed shape holds as drawn." }
 removable = false
 
 [types.camera]
@@ -203,6 +212,7 @@ label = "Pilot's camera"
 function = { value = "The pilot's only eye. It sits between the cheeks at the very front and moves with the whole machine: to look down, the machine leans." }
 material = "Plastic, glass lens"
 mass = { value = "0.012 kg", range = 0.008 }
+density = { value = "1600 kg/m3", class = "computed", evidence = "0.012 kg over the 0.01 l its closed shape holds as drawn." }
 removable = false
 daily-check = "Lens clean, its tilt as wanted, screw tight."
 

@@ -1,0 +1,47 @@
+// Arms, pads, motors, propellers and the lamps under the arms. What stands at all four places is drawn once, along x from the crossing, and turned to each.
+import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
+import type { Mesh, Part } from "../../../generator/kit.ts";
+import type { Vec2, Vec3 } from "../../../generator/math.ts";
+import { motor, propeller, type Station } from "../../../generator/rotor.ts";
+import { hex, rounded, turned } from "../../../generator/skin.ts";
+
+const BLACK = "rotor_black", EIGHTH = Math.PI / 4;
+const far = (c: Ctx) => c.p("arms.spacing") / 2, under = (c: Ctx) => c.p("plates.low") + c.p("plates.thick"), over = (c: Ctx) => under(c) + c.p("arms.thick");
+/** To one corner of the cross: 0 left front, 1 left rear, 2 right rear, 3 right front. */
+const corner = (c: Ctx, m: Mesh, i: number): Mesh => c.kit.rotate(m, [0, 0, 1], (2 * i + 1) * EIGHTH), cross = (c: Ctx, m: Mesh): Mesh[] => [0, 1, 2, 3].map((i) => corner(c, m, i));
+/** Round a point on x, from one angle below x through straight ahead to the same above. */
+const arc = (x: number, r: number, half: number, n: number): Vec2[] => Array.from({ length: n + 1 }, (_, i) => { const a = half * ((2 * i) / n - 1); return [x + r * Math.cos(a), r * Math.sin(a)]; });
+
+function arms(c: Ctx): Part {
+  const k = c.kit, w = c.p("arms.width") / 2, r = c.p("arms.end"), from = c.p("arms.from"), outline: Vec2[] = [[from, -w], ...arc(far(c), r, Math.PI - Math.asin(w / r), c.p("arms.corners")), [from, w]];
+  return k.part("carbon_black", ...cross(c, k.translate(k.extrude(outline, c.p("arms.thick"), { bevel: c.p("fine.edge") }), [0, 0, under(c)])));
+}
+/** Drops, their points toward the body. The machine stands on them. */
+function pads(c: Ctx): Part {
+  const k = c.kit, [r, point] = c.arr("pad.size") as Vec2, at = far(c);
+  return k.part("shell_paint", ...cross(c, k.extrude([...arc(at, r, Math.PI - Math.acos(r / point), c.p("arms.corners")), [at - point, 0]], under(c), { bevel: 2 * c.p("fine.edge") })));
+}
+/** Their bells are round and plain, so they stand still; once they have spokes they have to turn. */
+function motors(c: Ctx): Part {
+  const k = c.kit, [radius, high, fr, fh, gap, round, hollow] = c.arr("motor.size") as [number, number, number, number, number, number, number], m = motor(k, { radius, high, foot: [fr, fh], gap, corner: round, hollow, corners: (3 * c.p("arms.corners")) / 2 });
+  return k.part(BLACK, ...cross(c, k.translate(k.merge(m.foot, m.bell), [far(c), 0, over(c)])));
+}
+
+/** Three blades on a moulded hub that stands on the motor, a nut on top; the disc at nought. */
+function rotor(c: Ctx): Part[] {
+  const k = c.kit, list = (key: string) => c.arr("rotor." + key) as number[], bolt = c.p("rotor.root"), reach = c.p("rotor.diameter") / 2 - bolt, [chord, thick, behind] = ["chord", "thick", "behind"].map(list) as [number[], number[], number[]];
+  const way = c.id.endsWith("left") === c.id.includes("front") ? 1 : -1, stations = list("out").map((s, i): Station => [s * reach, chord[i]!, thick[i]!, behind[i]!]);
+  const { blades, tips } = propeller(k, { stations, pitch: list("pitch"), bolt, off: list("off"), hang: 0, tip: c.p("rotor.tip"), way, points: c.p("rotor.points") });
+  const [r, top, round] = c.arr("rotor.hub") as Vec3, low = over(c) + (c.arr("motor.size") as number[])[1]! - c.p("rotor.plane"), [flats, high] = c.arr("rotor.nut") as Vec2;
+  return [k.part(BLACK, ...blades, turned(k, rounded([[0, low], [r, low, round], [r, top, round], [0, top]], false, 0), c.p("arms.corners")), k.translate(hex(k, flats, high), [0, 0, top])), k.part("blade_yellow", ...tips)];
+}
+
+/** A strip under each arm, red at the left front, green at the right, white behind, and one white flash on the aerial's holder. */
+function lamps(c: Ctx): Part[] {
+  const k = c.kit, [at, long, wide, thick] = c.arr("lamps.strip") as [number, number, number, number], [x, r, high] = c.arr("lamps.flash") as Vec3, edge = c.p("fine.edge"), strip = k.translate(k.box(long, wide, thick, { bevel: edge }), [at, 0, under(c) - thick]);
+  const flash = k.translate(k.cylinder(r, high, { segments: c.p("arms.corners"), bevel: 2 * edge }), [x, 0, c.p("plates.top") + c.p("plates.thick") + (c.arr("aerial.holder") as number[])[3]!]);
+  return [k.part("lamp_red", corner(c, strip, 0)), k.part("lamp_green", corner(c, strip, 3)), k.part("lamp_white", corner(c, strip, 1), corner(c, strip, 2), flash)];
+}
+
+const four = ["front_left", "front_right", "rear_left", "rear_right"];
+export const components: GroupModule["components"] = { C_arm: arms, C_pad: pads, C_motor: motors, C_lamps: lamps, ...Object.fromEntries(four.map((at) => ["C_rotor_" + at, rotor])) };
