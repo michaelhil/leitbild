@@ -207,6 +207,47 @@ label = "Power cables, into the middle gland under the terminal box"
 pos = ["motor.start + motor.shaft_end[1] + motor.feet[2]", "-(motor.terminal_box[1] / 2 + motor.glands[1]) * cos(motor.terminal_lean) - (motor.body[0] / 2 + motor.glands[0]) * sin(motor.terminal_lean)", "-(motor.terminal_box[1] / 2 + motor.glands[0]) * sin(motor.terminal_lean) + (motor.body[0] / 2 + motor.glands[0]) * cos(motor.terminal_lean)"]
 rpy = ["pi / 2 + motor.terminal_lean", "0", "0"]
 
+# ---- see and reach: in the open, a person on the floor beside the pump. Where the front of the body stands is our own judgement: at the
+# edge of the joint flange, 5 cm from it, between the discharge pipe and the motor (or the free end), where the pipe's flange is not in the way.
+[work.joint_bolts]
+node = "C_joint_bolts"
+label = "Joint bolts at one corner"
+things = "bolts"
+points = [["casing.bolts[0][0]", "-casing.bolts[0][1]", "casing.flange[2] + casing.bolt[4] + casing.bolt[3] + casing.bolt[0] / 2"], ["casing.bolts[1][0]", "-casing.bolts[1][1]", "casing.flange[2] + casing.bolt[4] + casing.bolt[3] + casing.bolt[0] / 2"], ["casing.bolts[2][0]", "-casing.bolts[2][1]", "casing.flange[2] + casing.bolt[4] + casing.bolt[3] + casing.bolt[0] / 2"], ["casing.bolts[3][0]", "-casing.bolts[3][1]", "casing.flange[2] + casing.bolt[4] + casing.bolt[3] + casing.bolt[0] / 2"]]
+stand = ["0.5", "-casing.flange[0] / 2 - 0.05", "-layout.shaft_height"]
+on = "floor"
+[work.drive_gland]
+node = "C_flush_pipes"
+label = "Seal gland at the drive end: the union of its flush pipe"
+things = "unions"
+points = [["(rotor.seal_cover[2] + rotor.seal_cover[3]) / 2", "-pipes.flush[4] / 2", "rotor.seal_cover[0] / 2 + pipes.flush[4] * 5 / 6"]]
+stand = ["0.5", "-casing.flange[0] / 2 - 0.05", "-layout.shaft_height"]
+on = "floor"
+[work.free_gland]
+node = "C_flush_pipes"
+label = "Seal gland at the free end: the union of its flush pipe"
+things = "unions"
+points = [["-(rotor.seal_cover[2] + rotor.seal_cover[3]) / 2", "-pipes.flush[4] / 2", "rotor.seal_cover[0] / 2 + pipes.flush[4] * 5 / 6"]]
+stand = ["-0.5", "-casing.flange[0] / 2 - 0.05", "-layout.shaft_height"]
+on = "floor"
+# the lifts: shackles into the lugs of the upper half, slings round the rotor's sleeves, reached over the frame
+[work.lugs]
+node = "C_casing_upper"
+label = "Lugs of the upper half, for the shackles"
+things = "holes"
+points = [["casing.lugs[4] / 2", "-casing.lugs[0] / 2", "sqrt((casing.volute[1] + casing.volute[3] / 2) * (casing.volute[1] + casing.volute[3] / 2) - casing.lugs[0] * casing.lugs[0] / 4) + casing.lugs[3] - casing.lugs[2] / 2"], ["casing.lugs[4] / 2", "casing.lugs[0] / 2", "sqrt((casing.volute[1] + casing.volute[3] / 2) * (casing.volute[1] + casing.volute[3] / 2) - casing.lugs[0] * casing.lugs[0] / 4) + casing.lugs[3] - casing.lugs[2] / 2"]]
+stand = ["0.5", "-casing.flange[0] / 2 - 0.05", "-layout.shaft_height"]
+on = "floor"
+over = "C_base_frame"
+[work.slings]
+node = "C_rotor"
+label = "Places of the two slings on the rotor's sleeves"
+things = "places"
+points = [["(rotor.wear_rings[3] + rotor.seal_housing[4]) / 2", "0", "rotor.sleeves[0] / 2"], ["-(rotor.wear_rings[3] + rotor.seal_housing[4]) / 2", "0", "rotor.sleeves[0] / 2"]]
+stand = ["0.5", "-casing.flange[0] / 2 - 0.05", "-layout.shaft_height"]
+on = "floor"
+over = "C_base_frame"
+
 # ---- taking it apart, in this order (the job's): guard, pipes, bolts, upper casing; the rotor; then on its stand, both ends at once.
 # The motor stays, but for its cowl and its terminal box, which come off for other work.
 [ways]

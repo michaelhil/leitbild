@@ -1,0 +1,284 @@
+# Replace both mechanical seals of the representative cooling water pump: upper half of the casing off, rotor out, seals changed on a stand,
+# everything back and the pump started. Written for understanding and planning. Checked against the pump's facts (shared/job.ts) and its
+# 3-D model (tools/ways.ts).
+job = "Replace the mechanical seals"
+about = "Both seals are changed, because the same work reaches both. The upper half of the casing comes off, the rotor comes out whole and is taken apart on a stand beside the pump. The motor stays where it is. The pump is one of three: the other two carry the load meanwhile."
+basis = "The order is that of another maker's published manual for the same kind of pump, a casing split along the shaft with two ball bearings and two seal chambers (number 3 among the pump's sources: pages 21 to 26 for taking apart and putting together, 15 and 16 for stopping and starting, 9 for lining up). Taken from drawings of this pump: the seal covers, the snap ring at the drive end and the lugs. Our own, and said so in the step: pulling back the coupling's claw ring, unbolting the bearing housings from their brackets, draining the suction pipe and proving the valves tight, breaking the joint with the nuts still on, the sheet over the open casing, and every hold. The people and the hours are our own estimate; no open document gives a total time for this job to compare it with."
+note = "Fictional pump. Nobody who maintains pumps has read this job yet. For understanding and planning, not for carrying out work."
+start = ["Another pump running in this one's place", "Two new seals, two new bearings, a joint gasket and a set of rubber rings on site, checked against the pump's record"]
+
+[gear.hoist]
+label = "Chain hoist on the beam over the pump"
+carries = "500 kg"
+[gear.stand-hoist]
+label = "Small hoist over the rotor's stand"
+carries = "100 kg"
+
+[things.sheet]
+label = "Clean sheet over the open casing, tied down"
+over = "casing-upper"
+
+[[step]]
+id = "lock-off"
+do = "Stop the pump and lock it off"
+say = "Close the discharge valve, stop the pump, then close the suction valve, in this order. Lock both valves shut and tag them. Open the breaker of the motor, lock and tag it, and prove at the motor's terminals that it is dead."
+show = ["motor"]
+hold = { ask = "Is this the pump on the work order, are both its valves shut, locked and tagged, and is its motor's breaker locked open and proven dead?", by = "the control room", then = ["Motor locked off"] }
+wrong = "A valve left open: the running pumps push water back through this one and turn it backwards."
+who = ["1 operator", "1 electrician"]
+hours = [0.5, 1]
+
+[[step]]
+id = "drain"
+do = "Drain it, and prove the valves tight"
+say = "Open the vent on the crown, the drain of the pump and the drain of the suction pipe: the inlet chambers do not empty through the channel. Besides the water in the pump, about 71 litres come for each metre of suction pipe up to its valve, and 49 for each metre of discharge pipe. It is treated water: into a tank, not into the floor drain. Then shut the drains and watch the gauge for ten minutes. Open the drains again and leave them open. Proving the valves tight is our own step."
+show = ["casing-lower"]
+hold = { ask = "Did the gauge stay at zero for ten minutes with the drains shut, and are the drains open again?", by = "the engineer", then = ["Pump shut off and drained"] }
+wrong = "A valve that leaks fills the casing again, and the first bolt loosened sprays water."
+facts = ["water-content"]
+who = ["1 operator", "1 fitter"]
+hours = [0.5, 1.5]
+
+[[step]]
+id = "pipes-off"
+do = "Take off the flush pipes"
+say = "Stand beside the pump. Undo the unions of the flush pipes on both seal glands and at the vent on the crown with an open spanner, and lift the pipes off. Cap every open end at once."
+off = ["flush-pipes"]
+wrong = "An end left open lets dirt in, and the dirt goes straight to the new seals' faces."
+who = ["1 fitter"]
+hours = [0.2, 0.4]
+
+[[step]]
+id = "guard-off"
+do = "Take off the coupling guard"
+say = "Undo the bolts that hold the guard to the frame. It can weigh more than one person should lift: take it on the hoist and guide it clear of the coupling."
+off = ["coupling-guard"]
+lift = "hoist"
+who = ["2 fitters"]
+hours = [0.2, 0.4]
+
+[[step]]
+id = "claws-back"
+do = "Pull back the coupling's claw ring"
+say = "Unscrew the claw ring and push it back along the motor's hub, 73 mm, until the claws of the two halves are apart. Our own step: the manual's pump has a coupling with a spacer instead."
+show = ["coupling-motor-half", "rotor/coupling-half"]
+then = ["Coupling claws pulled back"]
+wrong = "Lifted with the claws still in, the rotor bends at the end of its shaft."
+who = ["1 fitter"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "joint-loose"
+do = "Break the joint loose, the nuts still on"
+say = "Stand on the floor at the edge of the joint flange, between the discharge pipe and the motor, then between it and the free end; the far side from beside the suction pipe. With a ring spanner loosen every nut of the joint bolts one turn, and drive out the two taper pins. Set a pry bar in the slots of the joint and open it all round, with the nuts still on. Our own step: in the manual the nuts come off first."
+show = ["joint-bolts", "casing-upper"]
+wrong = "With the nuts off first, water left inside lifts the half and sprays out. Fingers in the joint: the half weighs as much as three people."
+facts = ["reach-joint-bolts"]
+who = ["2 fitters"]
+hours = [0.3, 0.6]
+
+[[step]]
+id = "bolts-out"
+do = "Take out the joint bolts"
+say = "Only when no water has come out of the open joint for a minute, run the nuts off and take out the washers and bolts, from the same places. Count them into a box."
+off = ["joint-bolts"]
+wrong = "A bolt left in: the hoist pulls the whole pump off its feet."
+who = ["2 fitters"]
+hours = [0.2, 0.4]
+
+[[step]]
+id = "casing-off"
+do = "Lift off the upper half"
+say = "Put shackles with pins of at most 12 mm into the two lugs, and take the weight on the hoist. Nobody publishes what the upper half weighs: the weight shown here is our own reckoning. Lift it as if it were the most it can be, and read the hoist's scale as it comes free. Lift it straight up until its lower edge is above the impeller, only then sideways, and set it down on timber. Lay the sheet over the open casing round the rotor and tie it down."
+off = ["casing-upper"]
+on = ["sheet"]
+lift = "hoist"
+hold = { ask = "Is the joint open all round, without water, are the pins out, does the half hang level, and is nobody's hand or head under it?", by = "the lead fitter and the rigger", then = ["Joint broken loose all round"] }
+critical = "The pump is open: what falls in now lies in the impeller or goes into the pipes."
+wrong = "Tilted, it jams on the impeller and chips the wear rings."
+facts = ["headroom", "hook-height"]
+who = ["2 fitters", "1 rigger"]
+hours = [0.5, 1]
+
+[[step]]
+id = "unbolt-housings"
+do = "Unbolt the bearing housings from their brackets"
+say = "Undo the bolts under each bearing housing, where it sits on its bracket of the lower half: their heads face outwards, under the housing. Our own step: in the manual the housings sit on the seal chambers."
+show = ["rotor/drive-bearing-housing", "rotor/free-bearing-housing"]
+then = ["Bearing housings unbolted"]
+wrong = "One bolt forgotten: the hoist pulls at the lower half instead of the rotor."
+who = ["2 fitters"]
+hours = [0.2, 0.4]
+
+[[step]]
+id = "sling"
+do = "Lay two slings round the rotor"
+say = "Fold back the sheet at the two places. Lay a soft sling, at most 40 mm wide, round each sleeve right beside the impeller's hub, between its wear ring and the seal housing: never where a seal runs, never on a seal housing and never on the end of the shaft. Hook both to the hoist and take up the slack."
+show = ["rotor/free-sleeve", "rotor/drive-sleeve"]
+wrong = "A sling on a seal housing or on the sleeve where the seal runs: the rotor tips, or the new seal's sleeve is marked."
+who = ["2 fitters", "1 rigger"]
+hours = [0.2, 0.4]
+
+[[step]]
+id = "rotor-out"
+do = "Lift the rotor out"
+say = "Take the sheet off. Tap the seal housings loose with a soft hammer and lift the rotor out level and slowly, its wear rings and seal housings with it. Nobody publishes what the rotor weighs: the weight shown here is our own reckoning. Lift it as if it were the most it can be, and read the hoist's scale as it comes free. Lay it on its stand of two V-blocks and wedge it so that it cannot roll. Lay the sheet back over the whole open casing."
+off = ["sheet", "rotor"]
+on = ["sheet"]
+lift = "hoist"
+hold = { ask = "Does the rotor hang level on its two slings, in their places?", by = "the rigger", then = ["Rotor hangs level on two slings"] }
+critical = "The casing is open and empty: a nut that falls in goes into the suction pipe."
+wrong = "Lifted crooked, a wear ring catches on its pin and the rotor swings."
+who = ["2 fitters", "1 rigger"]
+hours = [0.5, 1]
+
+[[step]]
+id = "ends-off"
+do = "Take off the coupling half and the bearings"
+say = "On the stand: pull off the coupling half with a puller. Lift each bearing housing off over its end of the shaft with the small hoist. At the free end bend back the lock washer and run off the nut; at the drive end take out the snap ring with pliers. Pull both bearings off with the puller; they are scrapped."
+off = ["rotor/coupling-half", "rotor/drive-bearing-housing", "rotor/free-bearing-housing", "rotor/drive-bearing", "rotor/free-bearing"]
+lift = "stand-hoist"
+wrong = "A bearing housing carried off over the shaft end by one person: it is too heavy for that, and it slips."
+who = ["2 fitters"]
+hours = [1, 1.5]
+
+[[step]]
+id = "seals-off"
+do = "Take off the old seals"
+say = "At each end: take off the seal cover, the still ring of the seal in it; pull off the seal housing on the small hoist; loosen the small screws of the turning half of the seal and slide it off the sleeve. Draw the cover off straight."
+off = ["rotor/drive-seal-cover", "rotor/free-seal-cover", "rotor/drive-seal-housing", "rotor/free-seal-housing", "rotor/drive-seal", "rotor/free-seal"]
+lift = "stand-hoist"
+wrong = "A cover drawn off crooked scratches the sleeve, and the new seal leaks along the scratch."
+who = ["2 fitters"]
+hours = [0.5, 1]
+
+[[step]]
+id = "clean"
+do = "Clean and look"
+say = "Clean the sleeves, the shaft, the impeller, the wear rings, the pins and both joint faces, and look at them in good light. The engineer measures the sleeves where the seals run, the wear rings and the shaft. Take the impeller off only if it is worn: then mark which way its blades point first."
+show = ["rotor/free-sleeve", "rotor/drive-sleeve", "rotor/impeller", "casing-lower"]
+wrong = "A scratch left on a sleeve: the new seal leaks along it from the first start."
+who = ["1 fitter", "1 engineer"]
+hours = [0.5, 1]
+
+[[step]]
+id = "seals-on"
+do = "Put on the new seals"
+say = "At each end: slide the turning half of the new seal onto the sleeve and tighten its small screws to the seal maker's torque; push on the seal housing with a new rubber ring, on the small hoist; press the still ring into the cover and bolt the cover on. Unwrap each seal face only when it goes on, and touch it with nothing."
+on = ["rotor/drive-seal-cover", "rotor/free-seal-cover", "rotor/drive-seal-housing", "rotor/free-seal-housing", "rotor/drive-seal", "rotor/free-seal"]
+lift = "stand-hoist"
+hold = { ask = "Are both sleeves smooth and within their size, and does a second person see the new faces clean and dry as they go on?", by = "the engineer", then = ["Sleeve smooth, without scratches", "Seal faces unwrapped last, clean and dry"] }
+wrong = "A fingerprint or a grain on a face leaks at the first start, and the whole job begins again."
+who = ["2 fitters", "1 engineer"]
+hours = [1, 1.5]
+
+[[step]]
+id = "ends-on"
+do = "Put on the new bearings and the coupling half"
+say = "Heat each new bearing to 100 °C on an induction heater and push it on to its shoulder. Free end: lock washer and nut, tight, and bend the washer over; drive end: the snap ring into its groove. Let them cool, then put on both bearing housings with the small hoist, then the coupling half. Turn the shaft by hand."
+on = ["rotor/coupling-half", "rotor/drive-bearing-housing", "rotor/free-bearing-housing", "rotor/drive-bearing", "rotor/free-bearing"]
+lift = "stand-hoist"
+then = ["Bearing nut locked, snap ring in", "Rotor put together and turning freely"]
+wrong = "Above 120 °C the bearing is spoilt, and bare hands burn on it: heat-proof gloves."
+who = ["2 fitters"]
+hours = [1, 1.5]
+
+[[step]]
+id = "rotor-in"
+do = "Lower the rotor in"
+say = "Take the sheet off and look into the casing. Lower the rotor level on its two slings, guiding the wear rings and the seal housings onto their pins. Bolt the bearing housings to their brackets, take off the slings and turn the shaft by hand. Lay the sheet back."
+off = ["sheet"]
+on = ["rotor", "sheet"]
+lift = "hoist"
+hold = { ask = "Is the casing empty and clean, and is everything that was used near it counted out?", by = "the lead fitter", then = ["Nothing left in the casing"] }
+critical = "Until the upper half is on, the pump is open."
+then = ["Rotor seated on its pins and turning freely"]
+ends = ["Bearing housings unbolted", "Rotor hangs level on two slings"]
+wrong = "A wear ring that sits on its pin instead of over it: the casing will not close."
+who = ["2 fitters", "1 rigger"]
+hours = [0.5, 1]
+
+[[step]]
+id = "casing-on"
+do = "Put the upper half back"
+say = "Take the sheet away. Lower the upper half on the same shackles, straight down over the rotor onto the gasket, until it sits on the lower half all round."
+off = ["sheet"]
+on = ["casing-upper"]
+lift = "hoist"
+hold = { ask = "Are both joint faces clean, and is the new gasket on the lower one, cut flush at the seal housings?", by = "the engineer", then = ["Joint faces clean, new gasket on"] }
+critical = "The pump is open until the half sits."
+wrong = "Let down at an angle, it pinches the gasket at the seal housings, and the joint leaks there."
+who = ["2 fitters", "1 rigger"]
+hours = [0.3, 0.6]
+
+[[step]]
+id = "bolts-in"
+do = "Pin and bolt the joint"
+say = "From the same places as before: drive in the two taper pins, put in the bolts, washers and nuts, and tighten them crosswise in three rounds with a torque wrench, to the torque. Turn the shaft by hand: it must turn as freely as before."
+on = ["joint-bolts"]
+ends = ["Joint broken loose all round"]
+wrong = "Tightened in one round, or not crosswise, the half sits crooked and the joint leaks."
+facts = ["joint-bolt-torque"]
+who = ["2 fitters"]
+hours = [0.5, 1]
+
+[[step]]
+id = "pipes-on"
+do = "Put back the flush pipes"
+say = "Take each cap off just before its pipe is connected, and count the caps. Tighten the unions on both seal glands and at the vent."
+on = ["flush-pipes"]
+wrong = "A cap forgotten in a pipe starves a new seal of its water."
+who = ["1 fitter"]
+hours = [0.2, 0.4]
+
+[[step]]
+id = "line-up"
+do = "Line up the motor to the pump"
+say = "With dial gauges across the coupling, line up the motor to the pump, and write the readings down. Push the claw ring forward and screw it tight."
+show = ["coupling-motor-half", "rotor/coupling-half"]
+ends = ["Coupling claws pulled back"]
+wrong = "Out of line, the coupling wears and the bearings run hot."
+facts = ["alignment-limit"]
+who = ["1 fitter", "1 engineer"]
+hours = [1, 2]
+
+[[step]]
+id = "guard-on"
+do = "Put back the coupling guard"
+say = "On the hoist, set the guard over the coupling and bolt it to the frame."
+on = ["coupling-guard"]
+lift = "hoist"
+hold = { ask = "Are the shafts in line within the limit, and are the readings written down?", by = "the engineer", then = ["Shafts run true"] }
+then = ["Coupling guard on"]
+who = ["2 fitters"]
+hours = [0.2, 0.4]
+
+[[step]]
+id = "fill"
+do = "Fill and vent it"
+say = "Close both drains, open the suction valve fully, and let the air out at the vent on the crown and at both seal glands until water comes without air. Everybody stays clear of the joints while the water comes in."
+show = ["casing-upper", "flush-pipes"]
+ends = ["Pump shut off and drained"]
+wrong = "The drain of the suction pipe forgotten open. Started dry, the new seals are gone in seconds."
+who = ["1 operator", "1 fitter"]
+hours = [0.3, 0.6]
+
+[[step]]
+id = "start"
+do = "Unlock it and start it"
+say = "Take the locks and tags off the breaker and the valves. Start the pump with the discharge valve a little open, and open it slowly."
+show = ["motor"]
+hold = { ask = "Is the pump full, with no air left at the vents, is everybody clear of it, and are all tools and parts counted?", by = "the control room and the lead fitter", then = ["Pump filled and vented"] }
+ends = ["Motor locked off"]
+wrong = "Never let it run with both valves shut: the water in it boils."
+who = ["1 operator", "1 fitter"]
+hours = [0.2, 0.3]
+
+[[step]]
+id = "watch"
+do = "Watch it run"
+say = "Watch the seals, the bearings and the sound for the first hour: the seals tight, the bearings below the temperature at which it is stopped, no new noise. Check the alignment again at its next stop, while it is warm."
+show = ["rotor/drive-bearing-housing", "rotor/free-bearing-housing"]
+facts = ["bearing-stop"]
+who = ["1 fitter"]
+hours = [1, 2]
