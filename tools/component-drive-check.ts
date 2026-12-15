@@ -1,5 +1,5 @@
 // bun tools/component-drive-check.ts [component] — every machine that is steered can be driven by keys alone, in headless Chrome; none is named
-// here. On its Run tab it stands still until Start; then W drives it, D turns it and K raises something of it, seen on the model as it is drawn and
+// here. On its Run tab it stands still until Start; then F and W drive it, D turns it and K raises something of it, seen on the model as it is drawn and
 // not in the run's own numbers; the drawn pedal goes down and comes back; a window that is left stops the run with every lever at rest. The overlay
 // with the levers hides nothing and leaves no window, opened and closed, at three sizes; closed it stays small; it moves and grows by the mouse and
 // is found there again after the page is loaded anew.
@@ -36,7 +36,7 @@ try {
     const hud = () => p.evaluate(HUD) as Promise<Hud>, sizes = [[740, 727], [390, 780], [1440, 900]] as const, lies = async (what: string) => { for (const [w, h] of sizes) { await p.viewport(w, h); await sleep(250); for (const x of await p.evaluate(OVER) as string[]) say(false, `${what}, ${w} x ${h}: ${x}`); const { share } = await hud(); if (what === "closed" && w === 740) say(share <= .07, `closed, the overlay takes ${(share * 100).toFixed(1)} % of a picture of ${w} x ${h}`); } };
     const drag = async ([x, y]: readonly [number, number], dx: number, dy: number) => { const mouse = (type: string, k: number, more: object) => p.call("Input.dispatchMouseEvent", { type, x: x + dx * k, y: y + dy * k, button: "left", clickCount: 1, ...more }); await mouse("mousePressed", 0, { buttons: 1 }); for (const k of [.3, .7, 1]) await mouse("mouseMoved", k, { buttons: 1 }); await mouse("mouseReleased", 1, { buttons: 0 }); await sleep(80); };
     say((await hud()).open, "the overlay is not open before the first start"); await lies("open");
-    await p.evaluate("document.querySelector('.dr-hud .cp-main').click()"); if (await p.evaluate("__drive.run.settings['parking-brake'] === 'on'")) await tap("KeyP"); await tap("KeyE");
+    await p.evaluate("document.querySelector('.dr-hud .cp-main').click()"); if (await p.evaluate("__drive.run.settings['parking-brake'] === 'on'")) await tap("KeyP"); await tap("KeyF");
     const drive = await hold("KeyW", "W does not drive it", (a, b) => gone(a, b) > 1), pedals = "Math.max(...[...document.querySelectorAll('.dr-pedal i')].map((e) => parseFloat(e.style.height) || 0))"; say(await p.evaluate(pedals) as number > 90, "W is down and no drawn pedal is");
     const turn = await hold("KeyD", "D does not turn it to the right", (a, b) => { const d = Math.atan2(Math.sin(a.way - b.way), Math.cos(a.way - b.way)); return d < -.05; }); await turn.release(); await drive.release();
     const raise = await hold("KeyK", "K raises nothing of it", (a, b) => Object.keys(a.high).some((k) => a.high[k]! - b.high[k]! > .3)); await raise.release(); await sleep(400); say(await p.evaluate(pedals) as number < 1, "a drawn pedal stays down when the key is let go");
