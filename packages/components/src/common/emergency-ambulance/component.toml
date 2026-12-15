@@ -10,7 +10,7 @@ evidence = "Own judgement, read from no source. A density is the mean of a thing
 [properties]
 function = { value = "Brings a crew of two with their equipment to somebody ill or injured, and takes that person to hospital lying down, with one of the crew beside them. An intensive care vehicle has a ventilator and syringe pumps as well.", label = "What it does" }
 layout = { value = "Our own layout from published parts. Tighter than published ones: beside the side seat 0.13 m is free, the seat does not fold up, and the oxygen cupboard is open to the room.", label = "The inside", class = "decided", evidence = "No inside of a finished Norwegian ambulance is published. An English specification asks for 0.62 m beside the stretcher with the seats folded [7] p. 55, and a closed oxygen cupboard with windows for the gauges and air straight to the outside [7] p. 74." }
-not-drawn = { value = ["The word AMBULANSE and the sign with 113, in front, on both sides and at the back", "A sign for oxidising gas on the rear door", "Carrying sheet, short spinal board, warm infusion, blankets, helmets, belt cutter, warning triangles, torch, a portable radio each, intercom", "A second, portable suction unit"], label = "Asked for, and not drawn", class = "document", evidence = "[8] section 7.1.2 for the markings, table 3 for the rest. Our models carry no words or signs; the green and white stripe is allowed, not asked for, section 7.1.3." }
+not-drawn = { value = ["The word AMBULANSE and the sign with 113, in front, on both sides and at the back", "A sign for oxidising gas on the rear door", "Carrying sheet, short spinal board, warm infusion, blankets, helmets, belt cutter, warning triangles, torch, a portable radio each, intercom", "A suction unit fixed in the vehicle; the one drawn is the portable one"], label = "Asked for, and not drawn", class = "document", evidence = "[8] section 7.1.2 for the markings; for the rest tables 1, 2, 3, 6, 8, 9, 10 and 11. Our models carry no words or signs; the green and white stripe is allowed, not asked for, section 7.1.3." }
 # what people look up first
 length = { value = "5.932 m", range = 0.18, label = "Length, doors shut", class = "document", evidence = "[1] p. 5: without a rear step; the sheet says ± 3 % under its drawing. A second van of this class is 5.986 m long [3] p. 2." }
 width = { value = "2.02 m", range = 0.06, label = "Width without mirrors", class = "document", evidence = "[1] p. 5, ± 3 %; the second van has 2.04 m [3] p. 2." }
@@ -327,7 +327,7 @@ before-refitting = { value = ["New cylinder strapped in", "Sealing ring whole, n
 is = "machine-part"
 label = "Main oxygen cylinder"
 [types.oxygen-cylinder.properties]
-function = { value = "Holds 10 litres of oxygen at 200 bar, 2,000 litres when let out. It is the one nearer the middle; the second one beside it goes on feeding the outlets while this one is changed, through the rear doors." }
+function = { value = "Holds 10 litres of oxygen at 200 bar, 2,000 litres when let out. It is the one nearer the middle; the second one beside it goes on feeding the outlets while this one is changed, through the rear doors. The outer one cannot pass the opening while this one stands beside it: it comes out only after this one." }
 material = "Steel, brass valve"
 mass = { value = "17 kg", range = 1, class = "document", evidence = "[18] Full, with its valve; about 14 kg empty." }
 density = { value = "1290 kg/m3", class = "computed", evidence = "17 kg over the 13.2 l its closed shape holds." }
