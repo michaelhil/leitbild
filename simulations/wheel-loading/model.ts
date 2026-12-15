@@ -69,7 +69,7 @@ export interface State {
    *  last, and what it has cut free since it went in that has not come over it yet. */
   bucket: number; holds: number; before: Int32Array | null; lip: readonly [number, number]; free: number; pours: number;
   push: number; spins: number; spilt: number; touches: number; touched: number; /** The pedal is down and the machine has been told why it stays. */ asked: boolean; high: number;
-  /** What the load feels besides its weight, as a share of it: forward, and up; weight on the rear tyres, N. */ surge: number; bounce: number; rear: number;
+  /** What the load feels besides its weight, as a share of it: forward, and up; weight on the rear tyres, N. */ surge: number; bounce: number; rear: number; /** The push the tyres can take, N. */ grip: number; /** It lies, or is falling, on its left side (-1) or its right (1). */ over: number;
 }
 /** The bucket's pins ahead of the joint in the middle and above the ground, m; the tilt rod at the bucket's two stops, m; the bucket's angle, rolled back is more. */
 interface Arms { x: number; z: number; least: number; most: number; tilt: number }
@@ -125,7 +125,7 @@ export function first(v: V, start: string): State {
   return {
     steps: 0, due: 0, set: { engine: "on", direction: "neutral", "parking-brake": start === "yard" ? "on" : "off", "lever-lock": "off", "kick-down": "off", "raise-to-height": "off", "return-to-dig": "off", float: "off", delay: "0" }, levers: [...REST], past: [], notes: [{ t: 0, text: start === "yard" ? "The engine runs, the parking brake is on, the bucket is rolled back and low." : low ? "Before the heap, the bucket flat on the ground." : "Before the lorry with a full bucket." }], open: {},
     ...p, bend: 0, turned: [0, 0, 0, 0], v: 0, tyres: 0, engine: v.idle, gear: 1, way: 0, shift: 0, locked: false, first: false, lift, tilt, steers: 0, lifts: 0, tilts: 0, oil: 0,
-    z: 0, pitch: 0, roll: 0, dz: 0, dpitch: 0, droll: 0, load: 0, bucket: loaded ? Math.round(q.full * .98 / UNIT) : 0, holds: 0, before: null, lip: [0, 0], free: 0, pours: 0, push: 0, spins: 0, spilt: 0, touches: 0, touched: -999, asked: false, high: 0, surge: 0, bounce: 0, rear: 0,
+    z: 0, pitch: 0, roll: 0, dz: 0, dpitch: 0, droll: 0, load: 0, bucket: loaded ? Math.round(q.full * .98 / UNIT) : 0, holds: 0, before: null, lip: [0, 0], free: 0, pours: 0, push: 0, spins: 0, spilt: 0, touches: 0, touched: -999, asked: false, high: 0, surge: 0, bounce: 0, rear: 0, grip: v.mass * G * v.grip, over: 0,
   };
 }
 
@@ -157,7 +157,7 @@ export function machine(v: V, yard: Yard, s: State): Run {
     const under = s.lifts < 0 ? clamp(1 - s.load / (G * (.45 * v.arms + kg)), float ? -1 : 0, 1) : 1, dLift = qLift / p.lift + Math.min(0, s.lifts) * v.liftStroke / v.lower * under;
     const was = s.tilt; s.lift = clamp(s.lift + dLift * STEP, 0, v.liftStroke); const b = arms(s.lift, s.tilt); s.tilt = clamp(s.tilt + Math.sign(s.tilts) * qTilt / (s.tilts > 0 ? p.back : p.dump) * STEP, b.least, b.most);
     const steers = Math.abs(s.steers) * v.both * turn, moved = Math.abs(s.tilt - was) > 1e-6; s.bend = clamp(s.bend + Math.sign(s.steers) * steers / p.steer * STEP, -v.bend, v.bend);
-    s.oil = (qLift * press + (moved ? qTilt * (4e6 + 14e6 * clamp(s.holds / 1e5, 0, 1)) : 0) + steers * 1e7) / v.oil; tell("stall", raise > .3 && can < .1 && s.holds > 1e4, "The arms stand still: the pile holds them. Roll the bucket back a little.", 1);
+    s.oil = (qLift * press + (moved ? qTilt * (4e6 + 14e6 * clamp(s.holds / 1e5, 0, 1)) : 0) + steers * 1e7) / v.oil; tell("stall", s.lifts > .3 && can < .1 && s.holds > 1e4, "The arms stand still: the pile holds them. Roll the bucket back a little.", 1);
     return { through: tail * (can < 1 ? Math.min(through, Math.max(0, v.pressure * p.lift / rise - G * (kg + .8 * v.arms))) : through) };
   }
 
@@ -198,7 +198,14 @@ export function machine(v: V, yard: Yard, s: State): Run {
       if (u > k) { const d = .15 + (i % 3) * .1, j = g.at(L[0] + ux * d - uy * across, L[1] + uy * d + ux * across); g.add(j < 0 ? i : j, u - k); }
     });
     const over = s.bucket - can; s.pours = over > 0 && !(above > .3 && a.tilt > 0) ? Math.min(over, Math.round(v.pour * STEP * SLIDE / UNIT)) : 0; if (!s.pours) return;
-    s.bucket -= s.pours; const l = at3(lx + .05, lz, half * .94), r = at3(lx + .05, lz, -half * .94); s.spilt += yard.pour(l, r, s.pours) * UNIT * v.density;
+    run(s.pours, a);
+  }
+  /** Lets so much run out over the lip. */
+  function run(units: number, a: Arms) { s.bucket -= units; const [x, z] = edge(a, lipX + .05, lipZ); s.spilt += yard.pour(at3(x, z, v.wide * .47), at3(x, z, -v.wide * .47), units) * UNIT * v.density; }
+  /** On its side: nothing of it works any more, and it comes to lie. */
+  function fall() {
+    const far = Math.abs(s.roll); s.droll = far < 1.45 ? s.droll + s.over * 6 * Math.sin(far) * STEP : 0; s.roll = clamp(s.roll + s.droll * STEP, -1.45, 1.45); s.z = v.track * .65 * Math.sin(Math.abs(s.roll)); s.v = s.tyres = towards(s.v, 0, 6 * STEP); s.x += s.v * Math.cos(s.yaw) * STEP; s.y += s.v * Math.sin(s.yaw) * STEP; s.engine = towards(s.engine, 0, 600 * STEP); s.push = 0;
+    if (++s.steps % SLIDE === 0) { if (s.bucket) run(Math.min(s.bucket, Math.round(v.pour * STEP * SLIDE / UNIT)), arms(s.lift, s.tilt)); yard.step(); }
   }
 
   /** The machine on its tyres: four springs, the rear two on one swinging axle, and the bucket where it stands on the ground. */
@@ -206,16 +213,16 @@ export function machine(v: V, yard: Yard, s: State): Run {
     const kg = s.bucket * UNIT * v.density, c = Math.cos(s.bend), q = Math.sin(s.bend), [gx, gz] = edge(a, v.loadX, v.loadZ), [lx, lz] = edge(a, lipX, lipZ), [hx, hz] = edge(a, heelX, heelZ), ax = p.reach(a), az = a.z * .75 + .5;
     const parts = [[p.rearMass, -p.behind, 0, v.middle], [p.frameMass, p.frame * c, p.frame * q, v.middle], [v.arms, ax * c, ax * q, az], [kg, gx * c, gx * q, gz]] as const, m = v.mass + kg; let cx = 0, cy = 0, h = 0; for (const [w, x, y, z] of parts) { cx += w * x / m; cy += w * y / m; h += w * z / m; }
     let ix = 3e4, iy = 4e4; for (const [w, x, y, z] of parts) { ix += w * ((y - cy) ** 2 + (z - h) ** 2); iy += w * ((x - cx) ** 2 + (z - h) ** 2); }
-    const w = v.track / 2, on = [[v.half * c - w * q, v.half * q + w * c, 1], [v.half * c + w * q, v.half * q - w * c, 1], [-v.half, 0, 2]] as const, low = [lx, lz, hx, hz]; let up = 0, nod = 0, sway = 0, grip = 0; s.load = 0;
-    for (const [x, y, k] of on) { const [X, Y] = out(x, y, 0), g = k === 1 ? yard.high(X, Y) : (wheelAt(-v.half, w) + wheelAt(-v.half, -w)) / 2, give = (k === 1 ? sag.front : sag.rear) + g - (s.z - s.pitch * x + s.roll * y), N = Math.max(0, k * (v.tyre * give - p.damping * (s.dz - s.dpitch * x + s.droll * y))); grip += N; up += N; if (k === 2) s.rear = N; nod -= N * (x - cx); sway += N * (y - cy); }
+    const w = v.track / 2, on = [[v.half * c - w * q, v.half * q + w * c, 1], [v.half * c + w * q, v.half * q - w * c, 1], [-v.half, 0, 2]] as const, low = [lx, lz, hx, hz]; let up = 0, nod = 0, sway = 0, grip = 0, light = false; s.load = 0;
+    for (const [x, y, k] of on) { const [X, Y] = out(x, y, 0), g = k === 1 ? yard.high(X, Y) : (wheelAt(-v.half, w) + wheelAt(-v.half, -w)) / 2, give = (k === 1 ? sag.front : sag.rear) + g - (s.z - s.pitch * x + s.roll * y), N = Math.max(0, k * (v.tyre * give - p.damping * (s.dz - s.dpitch * x + s.droll * y))); grip += N; up += N; if (k === 2) s.rear = N; else if (!N) light = true; nod -= N * (x - cx); sway += N * (y - cy); }
     for (let k = 0; k < 4; k += 2) { const x = low[k]! * c, y = low[k]! * q, z = at3(low[k]!, low[k + 1]!)[2]; if (z < 0) { const N = Math.max(0, -z * 1.5e6 - 6e4 * (s.dz - s.dpitch * x)); s.load += N; up += N; nod -= N * (x - cx); sway += N * (y - cy); } }
+    tell("light", light && Math.abs(s.roll) > .1, "A front wheel has left the ground. Slow down and lower the bucket.", 2); tell("tail", !s.rear && !through && s.pitch > .05, "The rear wheels have left the ground. Lower the load.", 2);
     up -= through; nod += through * (lx * c - cx); const ground = m * pull + s.holds * Math.sign(pull > 0 || s.v > 0 ? 1 : 0); nod += -h * ground + (h - lz) * (ground - m * pull); sway += h * m * s.v * spin;
     const dd = nod / iy, rr = sway / ix, acc = up / m - G + dd * cx - rr * cy; s.bounce += ((acc - dd * gx) / G - s.bounce) * STEP / (STEP + .05); s.surge += ((pull + dd * (gz - h)) / G - s.surge) * STEP / (STEP + .05); s.dpitch += dd * STEP; s.droll += rr * STEP; s.dz += acc * STEP; s.z += s.dz * STEP; s.pitch += s.dpitch * STEP; s.roll += s.droll * STEP; return grip;
   }
   const wheelAt = (x: number, y: number) => { const [X, Y] = out(x, y, 0); return yard.high(X, Y); };
   /** How far the tyres give under the empty machine with its arms low: there the model stands level. */
   const sag = (() => { const a = arms(p.carry, 9), x = (p.rearMass * -p.behind + p.frameMass * p.frame + v.arms * p.reach(a)) / v.mass, share = (x + v.half) / (2 * v.half), w = v.mass * G / (2 * v.tyre); return { front: w * share, rear: w * (1 - share) }; })();
-  let grip = v.mass * G * v.grip;
 
   /** The machine as upright boxes: what its halves are made of, the boom in four pieces and the bucket in slices from its back to its lip. */
   function boxes(): Box[] {
@@ -231,10 +238,16 @@ export function machine(v: V, yard: Yard, s: State): Run {
   /** On by a step. Steel does not go into steel: no box of the machine may come deeper into any of the lorry or the wall than it stood. What would press it in is
    *  undone: the nodding, then the hands' part too, then the wheels' instead, then all; so the way out is always open, and only that. */
   function tick() {
+    if (s.over) return fall(); if (Math.abs(s.roll) > .45 && s.roll * s.droll > 0) { s.over = Math.sign(s.roll); set({ engine: "off", direction: "neutral" }); happened("It has tipped over. Slow down before you bend, and carry the bucket low. Begin again.", 2); return; }
     const { x, y, yaw, bend, lift, tilt, z, pitch, roll } = s, free = () => { const now = meets(); if (now.some((d, i) => d > deep[i]! + 1e-9)) return false; deep = now; return true; }; move(); if (free()) return;
     const went = { x: s.x, y: s.y, yaw: s.yaw, v: s.v, tyres: s.tyres, bend: s.bend, lift: s.lift, tilt: s.tilt }, nod = { z, pitch, roll, dz: 0, dpitch: 0, droll: 0 }, rods = { bend, lift, tilt }, way = { x, y, yaw, v: 0, tyres: 0 };
-    for (const undo of [nod, { ...nod, ...rods }, { ...nod, ...way }, { ...nod, ...rods, ...way }]) { Object.assign(s, went, undo); if (free()) break; }
+    for (const undo of [nod, { ...nod, ...rods, x, y, yaw }, { ...nod, ...way }, { ...nod, ...rods, ...way }]) { Object.assign(s, went, undo); if ("bend" in undo && !("v" in undo)) goOn(0); if (free()) break; }
     if (s.steps - s.touched > 1 / STEP) { s.touches++; happened("Steel has touched something that is not gravel. Back off a little.", 2); } s.touched = s.steps;
+  }
+  /** A machine that bends in the middle: no axle goes sideways, so its speed and its bend say how it turns. */
+  function goOn(dBend: number) {
+    const half = Math.tan(s.bend / 2), rear = s.v + v.half * dBend * half / 2, turn = (rear * Math.sin(s.bend) - v.half * dBend) / (v.half * (1 + Math.cos(s.bend))), ahead = rear * STEP, side = v.half * turn * STEP, c = Math.cos(s.yaw), q = Math.sin(s.yaw);
+    s.x += ahead * c - side * q; s.y += ahead * q + side * c; s.yaw += turn * STEP; return { half, rear, turn };
   }
   function move() {
     const delay = Number(s.set.delay); s.past[s.steps % KEPT] = [...s.levers]; const h = hand(delay), slow = hand(delay + v.late * .75); h.lift = slow.lift; h.tilt = slow.tilt;
@@ -244,20 +257,18 @@ export function machine(v: V, yard: Yard, s: State): Run {
       /** A tyre that meets loose gravel steeper than some 15 degrees digs itself in; it does not climb. */ roll = (v.rolling + 2 * clamp((steep - .27) / .2, 0, 1)) * kg * G, dug = s.v > -.01 ? s.holds : 0, from = s.v;
     /** A speed after pushes that act and brakes that only hold. */ const next = (u: number, acts: number, holds: number, m: number) => { const x = u + acts / m * STEP, b = holds / m * STEP; return Math.abs(x) <= b ? 0 : x - Math.sign(x) * b; };
     const together = next(s.v, force + hill, brake + roll + (s.v + (force + hill) > 0 ? dug : 0), kg + turns), braked = s.tyres ? brake * Math.sign(s.tyres) : clamp(force, -brake, brake), needs = force - braked - turns * (together - s.v) / STEP;
-    if (Math.abs(s.tyres - s.v) < 1e-6 && Math.abs(needs) <= grip) { s.v = s.tyres = together; s.push = needs; }
+    if (Math.abs(s.tyres - s.v) < 1e-6 && Math.abs(needs) <= s.grip) { s.v = s.tyres = together; s.push = needs; }
     else {
-      const slips = Math.abs(s.tyres - s.v) < 1e-6 ? Math.sign(needs) : Math.sign(s.tyres - s.v), f = slips * grip * .9, tyres = next(s.tyres, force - f, brake, turns), body = next(s.v, f + hill, roll + (f + hill > 0 || s.v > 0 ? dug : 0), kg); s.push = f;
+      const slips = Math.abs(s.tyres - s.v) < 1e-6 ? Math.sign(needs) : Math.sign(s.tyres - s.v), f = slips * s.grip * .9, tyres = next(s.tyres, force - f, brake, turns), body = next(s.v, f + hill, roll + (f + hill > 0 || s.v > 0 ? dug : 0), kg); s.push = f;
       if ((tyres - body) * slips <= 0) s.v = s.tyres = (tyres * turns + body * kg) / (turns + kg); else { s.tyres = tyres; s.v = body; }
     }
     const spinning = Math.abs(s.tyres - s.v) > .3; if (spinning) s.spins += STEP; tell("spin", spinning && s.tyres > s.v, "The wheels spin. Raise the bucket a little, or ease the pedal.");
-    // a machine that bends in the middle: no axle goes sideways, so its speed and its bend say how it turns
-    const half = Math.tan(s.bend / 2), rear = s.v + v.half * dBend * half / 2, turn = (rear * Math.sin(s.bend) - v.half * dBend) / (v.half * (1 + Math.cos(s.bend))), ahead = rear * STEP, side = v.half * turn * STEP, c = Math.cos(s.yaw), q = Math.sin(s.yaw);
-    s.x += ahead * c - side * q; s.y += ahead * q + side * c; s.yaw += turn * STEP; const slip = s.tyres - s.v, w = v.track / 2, f = rear - v.half * dBend * half;
+    const { half, rear, turn } = goOn(dBend), slip = s.tyres - s.v, w = v.track / 2, f = rear - v.half * dBend * half;
     for (const [i, u] of [f + slip - (turn + dBend) * w, f + slip + (turn + dBend) * w, rear + slip - turn * w, rear + slip + turn * w].entries()) s.turned[i] = (s.turned[i]! + u * STEP / v.round) % 1;
-    grip = v.grip * stand(a, through, (s.v - from) / STEP, turn); s.steps++; if (s.steps % SLIDE === 0) { dig(a); yard.step(); }
+    s.grip = v.grip * stand(a, through, (s.v - from) / STEP, turn); s.steps++; if (s.steps % SLIDE === 0) { dig(a); yard.step(); }
     if (s.bucket > 1e6 && a.z > 1.5 && Math.abs(s.v) > 1.4) s.high += STEP;
   }
-  const cannot = (setting: string, option: string) => setting === "float" && option === "on" ? s.bucket * UNIT > .3 ? "the bucket is loaded" : arms(s.lift, s.tilt).z > 1.5 ? "the arms are high" : undefined
+  const cannot = (setting: string, option: string) => s.over ? "it has tipped over" : setting === "float" && option === "on" ? s.bucket * UNIT > .3 ? "the bucket is loaded" : arms(s.lift, s.tilt).z > 1.5 ? "the arms are high" : undefined
     : setting === "engine" && option === "on" ? s.set.direction !== "neutral" ? "put it in neutral" : s.levers.some((x) => Math.abs(x) > .05) ? "let go of the levers" : undefined : setting !== "delay" && setting !== "parking-brake" && setting !== "lever-lock" && s.set.engine !== "on" && option !== "off" && option !== "neutral" ? "start the engine" : undefined;
   return {
     get time() { return now(); }, get settings() { return s.set; }, notes: () => s.notes, cannot,

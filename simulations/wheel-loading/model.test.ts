@@ -1,0 +1,112 @@
+// The wheel loader's run: held against the yardstick's lines (table.ts), against its own record, against the model's steel, and against values that cannot be.
+import { describe, expect, test } from "bun:test";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { buildEdition, editions } from "../../server/room-library.ts";
+import { worldFrames } from "../../shared/kinematics.ts";
+import { controls, given, linkage, open, simulation } from "./model.ts";
+import { bite, drive, lines, nodes, ours, ready } from "./table.ts";
+import { LORRY } from "./yard.ts";
+
+const DEG = 180 / Math.PI; type Rig = ReturnType<typeof open>; const read = (m: Rig) => m.run.read() as Record<string, number>, said = (m: Rig) => m.run.notes().map((n) => n.text).join(" ");
+
+describe("beside the yardstick", () => { for (const l of lines) test(`${l.id} ${l.what}`, () => { const r = l.run(); if (!r.in) throw new Error(`ours ${r.ours}; ${l.how}: ${l.wanted}`); }, 120_000); });
+
+describe("in the heap", () => {
+  test("raising puts weight on the front tyres, and they push harder", () => {
+    const [still, raised] = [0, .6].map((lift) => { const m = ready("pile"); bite(m, "push", 3); let most = 0; drive(m, (q, t) => { most = Math.max(most, q.push!); return t > 1.5 ? undefined : { throttle: 1, lift }; }); return most; });
+    expect(raised! / still!).toBeGreaterThan(1.15);
+  });
+  test("arms that went in deep and flat stand still, and rolling the bucket back frees them", () => {
+    const m = ready("pile"); bite(m, "push", 3); drive(m, (_, t) => t > 3 ? undefined : { throttle: 1, lift: 1 }); const h = read(m).height!; drive(m, (_, t) => t > 2 ? undefined : { throttle: 1, lift: 1 }); expect(read(m).height! - h).toBeLessThan(.03); expect(said(m)).toContain("the pile holds them");
+    drive(m, (_, t) => t > 3 ? undefined : { throttle: 1, lift: 1, tilt: 1 }); expect(read(m).height! - h).toBeGreaterThan(.3);
+  });
+  test("first gear comes by itself, and goes again behind the machine", () => { const m = ready("pile"); bite(m, "push", 2); expect(read(m).gear).toBe(1); m.run.set({ direction: "reverse" }); drive(m, (_, t) => t > 4 ? undefined : { throttle: 1 }); expect(read(m).gear).toBeLessThan(-1); });
+  test("the tail comes up by a hand's breadth at most, and the machine does not climb the heap", () => {
+    for (const hands of [{ throttle: 1, lift: 1 }, { throttle: 1, lift: 1, tilt: 1 }]) { const m = ready("pile"); m.run.set({ direction: "forward" }); let nose = 0, up = 0; drive(m, () => { nose = Math.max(nose, m.state.pitch); up = Math.max(up, -m.state.pitch); return hands as Record<string, number>; }, 15); expect(nose * DEG).toBeLessThan(3.2); expect(up * DEG).toBeLessThan(6); }
+  });
+});
+
+describe("the hands", () => {
+  test("the arms answer a little after the lever, the added delay comes on top, and the readings show it", () => {
+    const starts = ["0", "0.5"].map((delay) => { const m = ready("yard"); m.run.set({ delay }); const h = read(m).lifted!; return drive(m, (q) => q.lifted! > h + .002 ? undefined : { lift: 1, throttle: 1 }, 3, 1 / 120); }); expect(starts[0]).toBeWithin(.2, .6); expect(starts[1]! - starts[0]!).toBeWithin(.45, .55);
+    const m = ready("yard"); m.run.set({ delay: "0.5" }); m.run.steer!({ steer: 1 }); m.run.go(.4); expect(read(m).steer).toBe(0); m.run.go(.2); expect(read(m).steer).toBe(1);
+  });
+  test("what is let go stays: the bend, the arms and the bucket", () => { const m = ready("yard"); drive(m, (_, t) => t > 1 ? undefined : { steer: 1, lift: 1, tilt: -1, throttle: 1 }); m.run.steer!({}); m.run.go(2); const a = read(m); m.run.go(5); const b = read(m); for (const k of ["bend", "lifted", "tilted"]) expect(b[k]).toBeCloseTo(a[k]!, 2); });
+  test("float is refused with a load and with the arms high, the levers are dead when locked, and stop holds the machine", () => {
+    const m = ready("yard"); expect(m.run.cannot("float", "on")).toBeUndefined(); m.state.lift = .7; expect(m.run.cannot("float", "on")).toBe("the arms are high"); expect(ready("lorry").run.cannot("float", "on")).toBe("the bucket is loaded");
+    const l = ready("yard"); l.run.set({ "lever-lock": "on" }); const h = read(l).lifted!; drive(l, (_, t) => t > 2 ? undefined : { lift: 1, throttle: 1 }); expect(read(l).lifted).toBeCloseTo(h, 4);
+    const s = ready("yard", ours, "forward"); s.state.x = -500; drive(s, (q) => q.speed! > 15 ? undefined : { throttle: 1 }); s.run.set({ engine: "off" }); s.run.steer!({ throttle: 1 }); s.run.go(5); expect(read(s).speed).toBe(0); expect(s.run.cannot("direction", "forward")).toBe("start the engine");
+  });
+  test("raise to height and return to dig go there by themselves and put themselves back", () => {
+    const m = ready("yard"); m.run.set({ "raise-to-height": "on" }); m.run.steer!({ throttle: 1 }); m.run.go(12); expect(m.run.settings["raise-to-height"]).toBe("off"); expect(read(m).height).toBeGreaterThan(3.4);
+    m.run.set({ "return-to-dig": "on" }); m.run.go(12); expect(m.run.settings["return-to-dig"]).toBe("off"); expect(read(m).height).toBeLessThan(.5); expect(Math.abs(read(m).angle!)).toBeLessThan(3);
+  });
+  test("the pedal in neutral is answered once", () => { const m = ready("yard"); m.run.steer!({ throttle: 1 }); m.run.go(5); expect(m.run.notes().filter((n) => n.text.includes("It is in neutral")).length).toBe(1); });
+  test("every lever is read back under its own name, and no two keys clash", () => {
+    const ids = new Set(simulation.readings.map((r) => r.id)), by = [...controls.flatMap((c) => c.by.flat()), ...simulation.settings.flatMap((s) => [...new Set(s.options.flatMap((o) => o.by ?? []))])]; for (const c of controls) expect(ids.has(c.signal)).toBe(true); expect(new Set(by).size).toBe(by.length);
+  });
+});
+
+describe("on the way", () => {
+  test("a fast bend tips it over; then it lies, and only a new start helps", () => {
+    const m = ready("yard", ours, "forward"); m.state.x = -500; drive(m, (q) => q.speed! > 28 ? undefined : { throttle: 1 }, 40); drive(m, (_, t) => t > 6 ? undefined : { throttle: 1, steer: 1 }); expect(m.state.over).toBe(1); expect(said(m)).toContain("tipped over"); expect(read(m).speed).toBe(0); expect(m.run.cannot("engine", "on")).toBe("it has tipped over"); expect(m.run.place!().roll * DEG).toBeGreaterThan(70);
+    const slow = ready("yard", ours, "forward"); slow.state.x = -500; drive(slow, (q, t) => t > 25 ? undefined : { throttle: q.speed! < 10 ? .5 : 0, steer: 1 }); expect(slow.state.over).toBe(0);
+  });
+  test("a record taken in the middle of a bite goes on the same", () => {
+    const m = ready("pile"), on = (a: Rig) => { a.run.steer!({ throttle: 1, lift: .4, tilt: .5 }); a.run.go(3); a.run.set({ direction: "reverse" }); a.run.steer!({ throttle: 1, steer: -.6 }); a.run.go(4); return a; };
+    m.run.set({ direction: "forward" }); m.run.steer!({ throttle: 1 }); m.run.go(3.5); expect(m.state.bucket).toBeGreaterThan(1e6); const kept = structuredClone(m.kept), one = on(m), two = on(open(ours, "yard", kept)); expect(two.kept).toEqual(one.kept); expect(two.run.read()).toEqual(one.run.read());
+  });
+  test("short steps and long ones come to the same", () => { const [a, b] = [1 / 60, .5].map((step) => { const m = ready("pile"); m.run.set({ direction: "forward" }); m.run.steer!({ throttle: 1, lift: .2 }); for (let t = 0; t < 5 - 1e-9; t += step) m.run.go(step); return m; }); expect(b!.state).toEqual({ ...a!.state, due: b!.state.due }); });
+});
+
+describe("with the model", async () => {
+  const steel = await corners(), v = given(ours), arms = linkage(v);
+  test("the pins stand where the model has them within 2 mm, between the points of the grid too, and the bucket turns with it", () => {
+    let pins = 0, turns = 0; for (let i = 0; i <= 37; i++) for (let j = 0; j <= 41; j++) { const l = v.liftStroke * i / 37, k = v.tiltStroke * j / 41, a = arms(l, k), { t, q } = worldFrames(nodes, { J_lift: l, J_tilt: k }).C_bucket!; pins = Math.max(pins, Math.hypot(a.x - t[0], a.z - t[2])); if (k > a.least + .012 && k < a.most - .012) turns = Math.max(turns, Math.abs(a.tilt + 2 * Math.atan2(q[1], q[3]))); }
+    expect(pins).toBeLessThan(.002); expect(turns * DEG).toBeLessThan(.25);
+  });
+  test("full throttle into the lorry and the wall for 10 s: none of its steel comes deeper than 5 cm, and it gets out again", () => {
+    const t = LORRY.yaw + .15, ways = [[12.5, -4, Math.PI / 2], ...[1, 2, 3].map((k) => [LORRY.x - Math.cos(t + k * Math.PI / 2) * (k % 2 ? 11 : 13.5), LORRY.y - Math.sin(t + k * Math.PI / 2) * (k % 2 ? 11 : 13.5), t + k * Math.PI / 2]), [8, -12, 0]] as [number, number, number][];
+    for (const [x, y, yaw] of ways) for (const way of ["forward", "reverse"]) for (const high of [false, true]) {
+      const from = ready("yard", ours, way); from.yard.ground.lay(() => 0); Object.assign(from.state, { x, y, yaw: way === "forward" ? yaw : yaw + Math.PI, ...(high ? { lift: .768, tilt: .3 } : {}) }); const m = open(ours, "yard", from.kept); let most = 0;
+      m.run.steer!({ throttle: 1 }); for (let i = 0; i < 20; i++) { m.run.go(.5); most = Math.max(most, steel(m)); } expect(most).toBeLessThan(.05); expect(m.state.touches).toBeGreaterThan(0); expect(read(m).speed).toBe(0);
+      const s = [m.state.x, m.state.y]; m.run.set({ direction: way === "forward" ? "reverse" : "forward" }); m.run.steer!({ throttle: 1, steer: .5 }); m.run.go(3); expect(Math.hypot(m.state.x - s[0]!, m.state.y - s[1]!)).toBeGreaterThan(2);
+    }
+  }, 180_000);
+  test("small pushes with the bucket over the lorry, and hands that do anything: the same", () => {
+    const m = ready("lorry"); m.run.steer!({ throttle: 1, lift: 1 }); m.run.go(7.2); m.run.set({ direction: "forward" }); for (let i = 0; i < 20; i++) { m.run.steer!({ throttle: 1 }); m.run.go(.25); m.run.steer!({}); m.run.go(.15); } expect(steel(m)).toBeLessThan(.05);
+    let seed = 7; const any = () => (seed = seed * 1103515245 + 12345 & 0x7fffffff) / 0x7fffffff; for (let n = 0; n < 4; n++) { const r = ready("lorry"); for (let i = 0; i < 60; i++) { if (i % 6 === 0) r.run.set({ direction: any() < .5 ? "forward" : "reverse" }); r.run.steer!({ throttle: any(), steer: any() * 2 - 1, lift: any() * 2 - 1, tilt: any() * 2 - 1 }); r.run.go(.5); if (!r.state.over) expect(steel(r)).toBeLessThan(.05); } }
+  }, 120_000);
+});
+
+describe("what it is made of", () => {
+  test("machine, yard and ground know nothing but each other and the form of a simulation", () => {
+    const may: Record<string, string[]> = { "shared/ground.ts": ["./simulation.ts"], "simulations/wheel-loading/yard.ts": ["../../shared/ground.ts", "../../shared/simulation.ts"], "simulations/wheel-loading/model.ts": ["../../shared/ground.ts", "../../shared/simulation.ts", "./yard.ts"] };
+    for (const [file, known] of Object.entries(may)) for (const [, from] of readFileSync(join(import.meta.dir, "../..", file), "utf8").matchAll(/(?:from|import)\s*\(?\s*"([^"]+)"/g)) expect([file, known.includes(from!) ? "known" : from!]).toEqual([file, "known"]);
+  });
+  test("a value that is missing or cannot be is refused, all at once and by name", () => {
+    const wrong = () => given({ ...ours, mass: undefined as never, ratios: [20, 30], bent: 3e4, pinUp: [1] }), say = (() => { try { wrong(); return ""; } catch (e) { return String(e); } })(); expect(say).toContain("mass (kg) is not stated");
+    expect(() => given({ ...ours, ratios: [20, 30], bent: 3e4, pinUp: [1] })).toThrow(/fall from gear to gear[\s\S]*tips earlier[\s\S]*pinUp is not read off the model/); expect(() => given({ ...ours, grip: 7 })).toThrow("grip: 7 1 is impossible");
+  });
+});
+
+/** How deep the model's own steel stands in the lorry or the wall, m: every corner of its parts, posed as the page poses them. */
+async function corners() {
+  const e = editions.find((x) => x.asset === "wheel-loader")!, dir = mkdtempSync(join(tmpdir(), "wheel-steel-")); await buildEdition(e, dir); const g = readFileSync(join(dir, e.asset + ".glb")); rmSync(dir, { recursive: true, force: true });
+  const { scene } = await new GLTFLoader().parseAsync(g.buffer.slice(g.byteOffset, g.byteOffset + g.byteLength) as ArrayBuffer, ""), rest = worldFrames(nodes, {}), parts = new Map<string, Map<string, THREE.Vector3>>(); scene.updateMatrixWorld(true);
+  const matrix = (t: readonly number[], q: readonly number[]) => new THREE.Matrix4().compose(new THREE.Vector3(...t), new THREE.Quaternion(...q), new THREE.Vector3(1, 1, 1));
+  scene.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return; let part: THREE.Object3D = o; while (!rest[part.name]) part = part.parent!; const f = rest[part.name]!, back = matrix(f.t, f.q).invert(), to = parts.get(part.name) ?? new Map(), a = o.geometry.attributes.position!; parts.set(part.name, to);
+    for (let i = 0; i < a.count; i++) { const p = new THREE.Vector3().fromBufferAttribute(a as THREE.BufferAttribute, i).applyMatrix4(o.matrixWorld); p.set(p.x, -p.z, p.y).applyMatrix4(back); to.set(p.toArray().map((x) => x.toFixed(2)).join(), p); }
+  });
+  const moved = simulation.readings.filter((r) => r.joint), unit: Record<string, number> = { deg: 1 / DEG, turn: 2 * Math.PI, m: 1 };
+  return (m: Rig) => {
+    const q = read(m), w = worldFrames(nodes, Object.fromEntries(moved.map((r) => [r.joint!, q[r.id]! * unit[r.unit]!]))), { x, y, z, yaw, pitch, roll } = m.run.place!(), root = matrix([x, y, z], new THREE.Quaternion().setFromEuler(new THREE.Euler(roll, pitch, yaw, "ZYX")).toArray()), p = new THREE.Vector3(); let most = 0;
+    for (const [name, all] of parts) { const at = root.clone().multiply(matrix(w[name]!.t, w[name]!.q)); for (const c of all.values()) { p.copy(c).applyMatrix4(at); for (const b of m.yard.solid) { const dx = p.x - b.x, dy = p.y - b.y, cos = Math.cos(b.yaw), sin = Math.sin(b.yaw); most = Math.max(most, Math.min(b.a - Math.abs(dx * cos + dy * sin), b.b - Math.abs(dy * cos - dx * sin), b.hi - p.z, p.z - b.lo)); } } }
+    return most;
+  };
+}
