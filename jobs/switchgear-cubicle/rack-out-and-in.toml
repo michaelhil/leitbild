@@ -1,8 +1,8 @@
 # Rack the breaker of the representative 6.6 kV cubicle out, earth the circuit, and rack it in again, with the door of the breaker shut all the
 # time. Written for understanding and planning. Checked against the cubicle's facts and its 3-D model (shared/job.ts, generator/jobs.ts).
 job = "Make the motor's circuit dead, and live again"
-about = "The breaker is switched off, wound 200 mm back behind its shut door, and the cable is earthed. Then people can work on the cable or the motor. Afterwards everything goes back the same way. The door of the breaker stays shut from the first step to the last: behind it, 6.6 kV is pulled apart half a metre from somebody's face."
-basis = "The order from the crank to the earthing switch, and back, is published by a maker for a similar, smaller cubicle: instruction manual, pages 30, 31 and 33, https://library.e.abb.com/public/63d6242b0145d8e9c1257b1300572e0f/UniSwitch%20manual.pdf. Turns, torque and direction are also in the instructions for a breaker of this cubicle, pages 40 and 41, https://library.e.abb.com/public/f3cdc60850084896ba5426626ff55f40/Ma_VM1_1VCD600182-V8773(EN)H.pdf. Ours: naming the cubicle, the lamps looked at twice, tags and padlocks at the control switch and the crank hole, clothing, the second person, the test at the cable ends, the count of tools, who says go, and all the hours; no published time was found. What is done on the motor is not in this job and not in its hours."
+about = "The breaker is switched off, wound 200 mm back behind its shut door, and the cable is earthed. Then people can work on the cable or the motor. Afterwards everything goes back the same way. The door of the breaker stays shut from the first step to the last: behind it, 6.6 kV is pulled apart about a metre from somebody's face."
+basis = "The order from the crank to the earthing switch, and back, is published by a maker for a similar, smaller cubicle: instruction manual, pages 30, 31 and 33, its locks on page 43, https://library.e.abb.com/public/63d6242b0145d8e9c1257b1300572e0f/UniSwitch%20manual.pdf. Turns, torque, direction and how to stand are also in the instructions for a sister breaker of this cubicle, pages 40 and 41, https://library.e.abb.com/public/f3cdc60850084896ba5426626ff55f40/Ma_VM1_1VCD600182-V8773%28EN%29H.pdf. Ours: naming the cubicle, the lamps looked at twice, tags and padlocks at the control switch and the crank hole, clothing, the second person, the test at the cable ends, the count of tools, who says go, and all the hours; no published time was found. What is done on the motor is not in this job and not in its hours."
 note = "Fictional cubicle. Nobody who does this for a living has read this job yet. For understanding and planning, not for carrying out work. The model shows the control plug parked on the breaker; during this job it is plugged in."
 start = ["The plant can do without this motor", "Two people there who are trained on this switchgear, with a written order", "Breaker in the service position", "Breaker on its rail, hooked in"]
 set = { J_breaker = "0 mm", J_contacts = "10 mm", J_earthing = "0 deg", J_crank_slide = "0 deg", J_cable_door = "0 deg" }
@@ -19,7 +19,7 @@ hours = [0.05, 0.1]
 [[step]]
 id = "switch-off"
 do = "Have the breaker switched off"
-say = "The control room switches it off, blocks its control switch and hangs a tag there. In the three bottles the contacts part by 10 mm, and the current stops. The control supply stays on: without it a magnet locks the truck, and the crank will not turn."
+say = "The control room switches it off, blocks its control switch and hangs a tag there. In the three bottles the contacts part by about 10 mm, and the current stops. The control supply stays on: without it a magnet locks the truck, and the crank will not turn."
 hold = { ask = "Which cubicle is it, read back from the order? Were its three lamps alight just now?", by = "the control room, before it switches", then = ["Lamps seen alight before switching off"] }
 set = { J_contacts = "0 mm" }
 cut = true
@@ -52,7 +52,7 @@ hours = [0.05, 0.1]
 [[step]]
 id = "rack-out"
 do = "Wind the breaker back, behind the shut door"
-say = "Stand beside the hole, not before it, the arm stretched, one knee down: the crank is at knee to hip height. Turn anticlockwise, steadily, about 20 turns, until it stops. The fingers leave their contacts, then the two shutters slide over the sleeves."
+say = "Stand in front of the door, a little to the side of the hole, both hands on the crank, as in the maker's photograph; bend, or go down on one knee if the crank is below your hands. Turn anticlockwise, steadily, about 20 turns, until it stops. The fingers leave their contacts, then the two shutters slide over the sleeves."
 hold = { ask = "Is the door shut, with all its locks? Is the cable door shut? Does the sign on the breaker say open, and spring wound? Is the control plug in, and the earthing switch open? Are both dressed against an arc, and does the second one stand well back?", by = "the second person, before the first one touches the crank", then = ["Control plug in, spring wound", "Door shut", "Control plug in", "Earthing switch open", "Cable door shut"] }
 needs = ["before-racking"]
 critical = "Contacts at 6.6 kV are pulled apart close to a person. If the breaker were still closed, they would draw an arc; a lock stops the crank after half a turn, and the shut door is what is left if the lock fails."
@@ -118,11 +118,11 @@ hours = [0.05, 0.1]
 [[step]]
 id = "test-dead"
 do = "Test all three cable ends"
-say = "Try the tester on something live, test the three ends one after the other, and try it on something live again. Kneel beside the opening, not in it."
+say = "Check the tester on its proving unit, test the three ends one after the other, and check it on the proving unit again. The ends are already tied to earth: this shows that each blade has made. That the cable was dead, the lamps showed before earthing. Kneel beside the opening, not in it."
 cut = true
 show = ["cables"]
 wrong = "A tester that does not work finds every cable dead."
-then = ["Tester tried on something live"]
+then = ["Tester checked on its proving unit, before and after"]
 facts = ["cable-height"]
 who = ["2 electricians"]
 hours = [0.1, 0.2]
@@ -130,7 +130,7 @@ hours = [0.1, 0.2]
 [[step]]
 id = "hand-over"
 do = "Hand the dead circuit over to those who work on it"
-say = "From now on a hand may go to the cable ends and to the motor. What is done there is their job, not this one. The locks stay until each has taken off their own."
+say = "From now on a hand may go to the cable ends in this cubicle. At the motor, those who work there test for voltage and put on their own earths where they work, and switch off the motor's heater supply, before a hand goes there. That is their job, not this one. The locks stay until each has taken off their own."
 hold = { ask = "Who tested the three ends, and what did the tester show at each? Did it work before and after?", by = "the one who leads the work on the motor", then = ["Cable ends found dead, all three"] }
 needs = ["before-touching"]
 critical = "From here on people touch copper with their hands, because somebody told them that it is dead."
@@ -148,7 +148,7 @@ critical = "What is forgotten in there makes a short circuit when the breaker is
 set = { J_cable_door = "0 deg" }
 show = ["cable-door"]
 then = ["Cable door shut"]
-ends = ["Cable door open", "Tester tried on something live", "Cable ends found dead, all three"]
+ends = ["Cable door open", "Tester checked on its proving unit, before and after", "Cable ends found dead, all three"]
 who = ["2 electricians", "1 leader of the work"]
 hours = [0.1, 0.3]
 

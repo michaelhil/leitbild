@@ -28,7 +28,7 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["nobody asked before the earthing switch is closed", (j) => { delete s(j, "earth").hold; }, /earth: this step is critical, and nobody is asked before it/],
   ["the cable room opened before the cable is earthed", (j) => move(j, "open-cable-door", "earth"), /open-cable-door: it needs "Earthing switch closed, locked and tagged"/],
   ["the crank hole not locked while people work", (j) => { delete s(j, "lock-crank").then; }, /open-cable-door: it needs "Breaker in the test position, its crank hole locked and tagged"/],
-  ["the cable ends handed over without a test", (j) => drop(j, "test-dead"), /hand-over: it needs "Tester tried on something live"/],
+  ["the cable ends handed over without a test", (j) => drop(j, "test-dead"), /hand-over: it needs "Tester checked on its proving unit, before and after"/],
   ["nobody asks what the tester said", (j) => { delete s(j, "hand-over").hold; }, /hand-over: this step is critical, and nobody is asked[\s\S]*Cable ends found dead/],
   ["opening the cable room no longer called critical", (j) => { delete s(j, "open-cable-door").critical; }, /open-cable-door: it may only be done when a whole list is so/],
   ["the earthing switch forgotten on the way back", (j) => drop(j, "unearth"), /rack-in: it needs "Earthing switch open"/],
@@ -46,7 +46,7 @@ const MISSED: [string, (j: Job) => void][] = [
   ["the lever turned the wrong way", (j) => { s(j, "earth").say = "Turn the lever anticlockwise."; }],
   ["one person alone", (j) => { for (const x of j.steps) x.who = ["1 electrician"]; }],
   ["who turns the crank also says go", (j) => { for (const x of j.steps) if (x.hold) x.hold.by = "The one at the crank"; }],
-  ["a tester that was never tried on something live", (j) => { s(j, "test-dead").say = "Test the three ends."; }],
+  ["a tester never checked on its proving unit", (j) => { s(j, "test-dead").say = "Test the three ends."; }],
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };
 test("the job itself has no fault", () => expect(faults(job, card)).toEqual([]));
