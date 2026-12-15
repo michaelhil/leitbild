@@ -91,5 +91,5 @@ function mudguard(c: Ctx): Part[] {
 }
 
 export function hood(c: Ctx): Part[] {
-  const [a, b] = c.arr("hood.inner_lane") as Vec2; return c.kit.mergeParts([...flank(c), ...lid(c), ...tail(c), ...stack(c), ...mudguard(c), c.kit.part(BODY, ...pair(c, side(c, c.arr("hood.inner") as Vec2[], a, b)))]);
+  return c.kit.mergeParts([...flank(c), ...lid(c), ...tail(c), ...stack(c), ...mudguard(c)]);
 }

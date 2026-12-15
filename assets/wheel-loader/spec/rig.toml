@@ -764,3 +764,19 @@ J_steer_barrel_left = ["C_steering_cylinder_left", "C_steering_cylinder_left_rod
 J_steer_rod_left = ["C_steering_cylinder_left_rod", "D_steer_rod_eye_left"]
 J_steer_barrel_right = ["C_steering_cylinder_right", "C_steering_cylinder_right_rod", "D_steer_rod_eye_right"]
 J_steer_rod_right = ["C_steering_cylinder_right_rod", "D_steer_rod_eye_right"]
+
+# ---- taken apart: the order in which the parts come off (params/layout.toml says which way)
+[ways]
+C_cutting_edge = { moves = "ways.cutting_edge" }
+C_wheel_front_left = { moves = "ways.wheel_front_left" }
+C_wheel_front_right = { moves = "ways.wheel_front_right" }
+C_wheel_rear_left = { moves = "ways.wheel_rear_left" }
+C_wheel_rear_right = { moves = "ways.wheel_rear_right" }
+C_counterweight = { moves = "ways.counterweight" }
+C_fuel_tank = { moves = "ways.fuel_tank" }
+C_hydraulic_tank = { moves = "ways.hydraulic_tank" }
+C_ladders_and_decks = { moves = "ways.ladders_and_decks" }
+C_hood = { moves = "ways.hood" }
+C_cooler = { moves = "ways.cooler" }
+C_cab = { moves = "ways.cab" }
+C_engine = { moves = "ways.engine" }
