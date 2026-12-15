@@ -46,6 +46,9 @@ describe("what it reads", () => {
     // leaning to one side it is the lower end that counts
     const y = ready("yard"), was = edge(y); y.state.roll = .05; expect(was - edge(y)).toBeWithin(.07, .09);
   });
+  test("every reading it declares has a value, from every start, before the first step and after it", () => {
+    for (const { id } of simulation.starts) { const m = open(ours, id); for (let i = 0; i < 2; i++) { const q = read(m); expect(simulation.readings.filter((r) => !Number.isFinite(q[r.id])).map((r) => r.id)).toEqual([]); m.run.go(1 / 120); } }
+  });
   test("over the lorry means over its body: in by the nearest of the near side and the two ends", () => {
     const m = ready("lorry"), over = () => read(m)["over-lorry"]!, s = m.state, { x, y } = s, c = Math.cos(s.yaw), q = Math.sin(s.yaw), long = ours.bodyLong as number, to = (ahead: number, left: number) => Object.assign(s, { x: x + ahead * c - left * q, y: y + ahead * q + left * c }), near = -over();
     to(near + 1, 0); expect(over()).toBeCloseTo(1, 6); const past = long / 2 + 1; for (const left of [past, -past]) { to(near + 1.5, left); expect(over()).toBeCloseTo(-1, 1); } to(near + 1.5, long / 2 - .5); expect(over()).toBeCloseTo(.5, 1);
