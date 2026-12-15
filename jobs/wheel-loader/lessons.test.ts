@@ -7,7 +7,9 @@ import { drivenJob, readJobs } from "../../generator/jobs.ts";
 import { COMMON, read } from "../../shared/components/src/index.ts";
 import { open, simulation } from "../../simulations/wheel-loading/model.ts";
 import { cycle, ours } from "../../simulations/wheel-loading/table.ts";
+import { LORRY } from "../../simulations/wheel-loading/yard.ts";
 import { Lesson } from "../../viewer/src/component-lesson.ts";
+import { simply } from "../../viewer/src/drive-input.ts";
 
 setDefaultTimeout(60_000);   // a busy machine takes ten times as long
 const lib = read([join(import.meta.dir, "../../simulations"), COMMON]), loader = card(lib, "wheel-loader", ""); loader.simulation = { label: "", values: ours, own: facts(lib, lib.comps.get("wheel-loading")!) };
@@ -19,7 +21,7 @@ interface Hands { levers?: Record<string, number>; set?: Record<string, string>;
 function play(id: string, hands: Record<string, (q: Now, t: number) => Hands>, most = 60) {
   const l = new Lesson(lessons.get(id)!, loader, simulation, "#"), { run } = open(ours, l.job.begin!), levers: Record<string, number> = {}, told: string[] = []; let view = "cab";
   while (l.step && run.time < most) {
-    const h = hands[l.step.id]?.(run.read() as Now, run.time) ?? {}; if (h.set) run.set(h.set); view = h.view ?? view;
+    const h = hands[l.step.id]?.({ ...run.read(), ...run.place!() } as Now, run.time) ?? {}; if (h.set) run.set(h.set); view = h.view ?? view;
     for (const { signal } of simulation.controls!) { const to = h.levers?.[signal] ?? 0, was = levers[signal] ?? 0, by = 1 / 30 / (Math.abs(to) < Math.abs(was) ? .15 : .35); levers[signal] = Math.abs(to - was) <= by ? to : was + Math.sign(to - was) * by; }
     run.steer!(levers); run.go(1 / 30); l.go(run, view); const say = l.mistake(run.time) ? "! " + l.mistake(run.time) : l.says(); if (say !== told.at(-1)) told.push(say);
   }
@@ -47,7 +49,10 @@ const TIP: Parameters<typeof play>[1] = {
   raise: () => ({ levers: { lift: 1, throttle: 1 } }), in: (q) => q["over-lorry"]! < .9 ? { set: { direction: "forward" }, levers: pedal(q, 2.5) } : { levers: { brake: 1 } }, tip: () => ({ set: { direction: "neutral" }, levers: { tilt: -1 } }),
   out: (q) => q.angle! < 10 && q["over-lorry"]! > 0 ? { levers: { tilt: 1 } } : { view: "rear", set: { direction: "reverse" }, levers: pedal(q, 4) }, down: (q) => stand(q, { "return-to-dig": "on" }),
 };
-const HANDS: Record<string, typeof DRIVE> = { "1-drive-and-stop": DRIVE, "2-steer": STEER, "3-move-the-bucket": BUCKET, "4-fill-the-bucket": FILL, "5-tip-on-the-lorry": TIP };
+/** A guest, who knows the arrows and four switches. He steers at the lorry's middle, left or right or not at all. */
+const aim = (q: Now) => { const e = Math.atan2(LORRY.y - q.y!, LORRY.x - q.x!) - q.yaw! - q.bend! * Math.PI / 360, a = Math.atan2(Math.sin(e), Math.cos(e)); return Math.abs(a) < .08 ? 0 : Math.sign(a); }, on = (id: string, levers: Record<string, number> = {}): Hands => ({ set: { [id]: "on" }, levers });
+const GUEST: Parameters<typeof play>[1] = { in: () => ({ levers: { go: 1 } }), carry: (q) => q.angle! < 5 ? on("carry", { go: 1 }) : { levers: { go: 1 } }, back: () => ({ levers: { go: -1, turn: -1 } }), up: (q) => q.speed! > .2 || q.edge! > 2 ? {} : on("raise-to-height"), to: (q) => ({ levers: { go: 1, turn: aim(q) } }), tip: (q) => q.speed! > .2 || q.angle! < 0 ? {} : on("tip") };
+const HANDS: Record<string, typeof DRIVE> = { "0-one-round": GUEST, "1-drive-and-stop": DRIVE, "2-steer": STEER, "3-move-the-bucket": BUCKET, "4-fill-the-bucket": FILL, "5-tip-on-the-lorry": TIP };
 
 test("every lesson can be done, and done well", () => {
   expect([...lessons.keys()]).toEqual([...Object.keys(HANDS), "6-load-the-lorry"]);
@@ -59,10 +64,23 @@ test("the whole round: the trained person of the yardstick drives it twice, park
   run.go = (s) => { go(s); l.go(run, "cab"); const say = l.mistake(run.time) ? "! " + l.mistake(run.time) : l.says(); if (say !== told.at(-1)) told.push(say); };
   cycle(m, 0); Object.assign(m.state, { x: 6, y: -1, yaw: 0, bend: 0, v: 0, tyres: 0 }); cycle(m, -1); run.steer!({ brake: 1 }); run.go(2); run.set({ direction: "neutral", "parking-brake": "on", "return-to-dig": "on" }); run.go(4); expect([l.step?.id, told.filter((x) => x.startsWith("!")), told.at(-1)]).toEqual([undefined, [], expect.not.stringContaining("✗")]);
 });
+test("a guest's round: seconds and tonnes at the end; Up taken for Carry, or turned the wrong way, he is told and still gets there; who tips too soon is told to start again", () => {
+  const after = (s: number, first: Hands, then: (typeof GUEST)[string]) => { let from = 0; return (q: Now, t: number) => t - (from ||= t) < s ? first : then(q, t); }, end = /^[\d.]+ t load on the lorry in \d\d s\.$/;
+  const well = play("0-one-round", GUEST), up = play("0-one-round", { ...GUEST, carry: after(4, on("raise-to-height"), () => on("carry")) }), left = play("0-one-round", { ...GUEST, back: after(3, { levers: { go: -1, turn: 1 } }, GUEST.back!) }), soon = play("0-one-round", { ...GUEST, to: after(1, on("tip"), () => ({})) }, 30);
+  for (const { told } of [well, up, left]) expect(told.at(-1)).toMatch(end); expect([parseFloat(well.told.at(-1)!) > 5, well.told.filter((x) => x.startsWith("!"))]).toEqual([true, []]);
+  expect(up.told.filter((x) => x === "Press Carry and keep driving.").length).toBe(1); expect(left.told).toContain("! The other way: turn right."); expect([soon.l.step?.id, soon.told.at(-1)]).toEqual(["to", "! The bucket is empty: start again."]);
+});
 test("nothing is done by waiting", () => { for (const id of lessons.keys()) expect(play(id, {}, 12).l.at).toBe(0); });
 test("a mistake is told while it is made, and the lesson goes on from there", () => {
   const wrong = (id: string, hands: typeof DRIVE) => play(id, { ...HANDS[id]!, ...hands }, 25).told;
   expect(wrong("1-drive-and-stop", { stop: () => ({ set: { direction: "reverse" } }) })).toContain("! It was still rolling. Stand still first, then change direction.");
   expect(wrong("4-fill-the-bucket", { raise: () => ({ levers: { throttle: 1, tilt: 1 } }) })).toContain("! You rolled back too early. Raise first, or the bucket slides out half empty.");
   expect(wrong("4-fill-the-bucket", { in: () => ({ levers: { throttle: 1 } }) })).toContain("! Too fast. Walking pace is enough: the engine does the work, not the run-up.");
+});
+test("every lesson can be finished with the controller alone: each lever and switch that a step waits for has a button or an axis there; and a lesson driven the simple way waits for none", () => {
+  const pad = (by: readonly string[] = []) => by.some((x) => /^-?(button|axis)\d/.test(x)), lacks: string[] = []; expect([...lessons].filter(([, j]) => simply(j.steps, simulation.controls!)).map(([id]) => id)).toEqual(["0-one-round"]);
+  for (const [id, { steps }] of lessons) for (const { until } of steps) for (const [k, x] of Object.entries(until!.is)) {
+    const lever = simulation.controls!.find((c) => c.signal === k), option = simulation.settings.find((c) => c.id === k)?.options.find((o) => o.id === x); if (lever ? !lever.by.every((b, i) => pad(b) || !i && !lever.from) : option && !pad(option.by)) lacks.push(`${id}: ${k}`);
+  }
+  expect(lacks).toEqual([]);
 });

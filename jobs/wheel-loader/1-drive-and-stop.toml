@@ -30,7 +30,7 @@ until = { speed = "at least 5 km/h" }
 id = "stop"
 do = "Foot off, brake until it stands still, then choose neutral."
 say = "Do this well before the heap. Without the brake it creeps on, as long as forward or reverse is chosen."
-show = ["brake"]
+show = ["brake", "brake-left"]
 until = { speed = "at most 0.2 km/h", direction = "neutral" }
 wrong = "It was still rolling. Stand still first, then change direction."
 wrong-when = { direction = "reverse", speed = "at least 1 km/h" }
@@ -54,5 +54,5 @@ until = { direction = "reverse", speed = "at least 3 km/h", for = "2 s" }
 id = "park"
 do = "Brake, choose neutral and set the parking brake."
 say = "In this order. Nobody leaves the cab before the bucket lies on the ground as well."
-show = ["brake"]
+show = ["brake", "brake-left"]
 until = { speed = "at most 0.2 km/h", direction = "neutral", parking-brake = "on" }

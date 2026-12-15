@@ -18,7 +18,7 @@ until = { edge = "at least 5.3 m" }
 id = "in"
 do = "Choose forward, drive in slowly, and brake with the edge over the middle of the lorry."
 say = "Look from outside: from the seat nobody sees the gap. Go straight in. With the bucket up, a bend or hard braking can tip the machine over."
-show = ["throttle", "brake"]
+show = ["throttle", "brake", "brake-left"]
 until = { over-lorry = "0.6 to 1.5 m", speed = "at most 0.2 km/h" }
 wrong = "Too fast for this near. Go at a walking pace, the foot on the brake."
 wrong-when = { speed = "at least 6 km/h" }
@@ -45,5 +45,5 @@ wrong-when = { view = "cab", direction = "reverse", speed = "at least 1 km/h" }
 id = "down"
 do = "Brake, choose neutral and switch on Return to dig."
 say = "Arms down before you drive on. The bucket is then flat and ready for the heap."
-show = ["brake", "return-to-dig"]
+show = ["brake", "brake-left", "return-to-dig"]
 until = { speed = "at most 0.2 km/h", direction = "neutral", edge = "at most 0.1 m" }

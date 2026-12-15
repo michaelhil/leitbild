@@ -6,10 +6,11 @@ import { STANDS, type Read, type Run, type Simulation } from "../../shared/simul
 import { quantity } from "./component-facts.ts";
 import { told } from "./component-run.ts";
 import { h } from "./dom.ts";
+import { simply } from "./drive-input.ts";
 
 export class Lesson {
   /** How many steps are done. */ at = 0;
-  private since?: number; private slip?: number; private end?: Read; private wrong?: { t: number; text: string };
+  private since?: number; private slip?: number; private end?: Read; private took = 0; private wrong?: { t: number; text: string };
   /** `leave`, `next`: the addresses of the list it was chosen from and of the lesson after it. */
   constructor(readonly job: Job, private readonly card: ComponentCard, private readonly sim: Simulation, readonly leave: string, readonly next?: string) {}
   get step() { return this.job.steps[this.at]; }
@@ -18,7 +19,7 @@ export class Lesson {
   go(run: Run, view: string) {
     const step = this.step; if (!step) return; const t = run.time, is = run.read(), set = { ...run.settings, view }, since = (w: When | undefined, was?: number) => w && so(w, is, set) ? was ?? t : undefined, long = (w: When | undefined, from?: number) => from !== undefined && t - from >= w!.for;
     this.slip = since(step["wrong-when"], this.slip); if (long(step["wrong-when"], this.slip)) this.wrong = { t, text: this.fill(step.wrong!, step["wrong-when"]) };
-    this.since = since(step.until, this.since); if (long(step.until, this.since)) { this.at++; this.since = this.slip = undefined; if (!this.step) this.end = is; }
+    this.since = since(step.until, this.since); if (long(step.until, this.since)) { this.at++; this.since = this.slip = undefined; if (!this.step) { this.end = is; this.took = t; } }
   }
   /** Whether the step uses this lever or switch, or this position of it. */
   uses(name: string, option?: string) { const x = this.step?.until!.is[name]; return typeof x === "string" ? !option || x === option : !!x || !!this.step?.show?.includes(name); }
@@ -30,6 +31,8 @@ export class Lesson {
   /** The line: what to do now, or what came out. */
   says() {
     const { score = {} } = this.job, s = this.step; if (s) return this.fill(s.do, s.until);
+    // whoever only tries it is not marked, and is the only one who is told the time: a clock would teach a learner to hurry
+    if (simply(this.job.steps, this.sim.controls ?? [])) return Object.keys(score).map((id) => { const r = this.sim.readings.find((y) => y.id === id)!; return `${told(r, this.end![id]!)} ${r.short ?? r.label.toLowerCase()}`; }).join(", ") + ` in ${Math.round(this.took)} s.`;
     return ["Done.", ...Object.entries(score).map(([id, x]) => { const good = so({ for: 0, is: { [id]: x } }, this.end!, {}), r = this.sim.readings.find((y) => y.id === id)!; return `${good ? "✓" : "✗"} ${r.label}: ${told(r, this.end![id]!)}${good ? "" : `, wanted ${this.limit(id, x as object)}`}`; })].join("\n");
   }
   /** For whoever knows the work: what must be so, the numbers of the day, what is not as in a real cab, what goes wrong. All of it said elsewhere already. */

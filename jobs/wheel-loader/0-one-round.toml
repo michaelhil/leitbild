@@ -1,0 +1,63 @@
+# For a guest who knows nothing: driven the simple way, with the levers that only say where to. Every sentence fits on one line of a projector.
+# Every step waits for what the machine does, never for a switch: so the round can be driven with a controller too, which has no such levers.
+# A step that was left out is asked for again. Only whoever tips before the lorry cannot go on, and is told so.
+job = "Try it: one round"
+about = "Fill the bucket, drive to the lorry, tip."
+basis = "The round as loaders drive it everywhere. A careful driver in the run moves the real levers; you say where to."
+note = "The real machine has no such driver: there you do all of it by hand, as in the lessons that follow."
+begin = "pile"
+view = "outside"
+start = ["Nobody is near the machine"]
+score = { on-lorry = "at least 1 t" }
+
+[[step]]
+id = "in"
+do = "Drive into the heap until it stops."
+say = "The bucket lies flat on the ground and slides in under the gravel."
+show = ["go"]
+until = { load = "at least 1 t", speed = "at most 0.6 km/h" }
+wrong = "The bucket is up: Dig first."
+wrong-when = { edge = "at least 0.3 m", load = "at most 1 t" }
+
+[[step]]
+id = "carry"
+do = "Press Carry and keep driving."
+say = "The bucket rolls back, fills, and rises a little. It stops by itself."
+show = ["go", "carry"]
+# whatever is in it goes along: with gravel in the bucket the run does not go back to Dig, so "in again" could not be done
+until = { angle = "at least 40 deg" }
+
+[[step]]
+id = "back"
+do = "Back off, turning right, until you see the lorry ahead."
+say = "So the front comes round to the lorry."
+show = ["go", "turn"]
+until = { bend = "at most -15 deg", speed = "at least 1 km/h", for = "3 s" }
+wrong = "The other way: turn right."
+wrong-when = { bend = "at least 10 deg" }
+
+[[step]]
+id = "up"
+do = "Let go. Press Up and wait."
+say = "The bucket goes high enough to clear the lorry's side, {body-side}."
+show = ["raise-to-height"]
+until = { edge = "at least 5.3 m" }
+
+[[step]]
+id = "to"
+do = "Drive to the lorry until the bucket is over it."
+say = "Come straight at its side: from a slant a corner of the bucket stays outside."
+show = ["go", "turn"]
+until = { over-lorry = "at least 0.5 m" }
+wrong = "The bucket is empty: start again."
+wrong-when = { load = "at most 1 t" }
+
+[[step]]
+id = "tip"
+do = "Let go. Press Tip."
+say = "It is done when the bucket is empty."
+show = ["tip"]
+# two seconds more, until the last of it has come down
+until = { angle = "at most -30 deg", load = "at most 0.1 t", for = "2 s" }
+wrong = "Some falls beside: come straighter next time."
+wrong-when = { spill = "at least 300 kg" }

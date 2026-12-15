@@ -50,7 +50,7 @@ export interface Job {
   /** What heavy parts are lifted with, and how much it carries, in kilograms. */
   gear?: Record<string, { label: string; carries: number }>;
   /** It is driven: where in the component's run it begins; and the readings that tell at its end how well it went, with what they should be. */
-  begin?: string; score?: When["is"];
+  begin?: string; score?: When["is"]; /** From where one looks first, one of VIEWS; the seat, if it does not say. */ view?: string;
   /** It also has a page for whoever knows the work, to read before it: with these facts of the component, or of its run. */
   brief?: string[];
   steps: JobStep[];

@@ -61,5 +61,5 @@ wrong-when = { view = "cab", direction = "reverse", speed = "at least 1 km/h" }
 id = "carry"
 do = "Brake, choose neutral, and bring the edge to {edge}."
 say = "That is carrying height: rolled back, the edge stands high, but the lowest part of the bucket is only about {carry-height} above the ground. So you see over it, and the machine stands firmly."
-show = ["brake", "lift"]
+show = ["brake", "brake-left", "lift"]
 until = { speed = "at most 0.2 km/h", direction = "neutral", edge = "1.3 to 1.6 m" }

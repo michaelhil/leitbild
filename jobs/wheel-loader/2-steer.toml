@@ -41,7 +41,7 @@ wrong-when = { bend = "at least 10 deg" }
 id = "stop"
 do = "Brake, choose neutral and look back."
 say = "The rear view is like a mirror: what is on your left stays on the left."
-show = ["brake"]
+show = ["brake", "brake-left"]
 until = { speed = "at most 0.2 km/h", direction = "neutral", view = "rear" }
 
 [[step]]
@@ -57,5 +57,5 @@ wrong-when = { view = "cab", direction = "reverse", speed = "at least 1 km/h" }
 id = "end"
 do = "Steer left until it is straight, then brake and choose neutral."
 say = "Straight is how you go into the heap and up to the lorry."
-show = ["steer", "brake"]
+show = ["steer", "brake", "brake-left"]
 until = { bend = "-4 deg to 4 deg", speed = "at most 0.2 km/h", direction = "neutral" }
