@@ -3303,3 +3303,13 @@ Also on their word: gravel is heard when it is dug or poured; the button says *C
 - The 29 types of the plant simulation, the only ones without a model, are out of it. Their own addresses still open, and the list as data still has them.
 - The pictures are photographed on the component page itself (`bun tools/component-pictures.ts`), each component alone and equally large, 0.6 MB in all, loaded as they come into sight.
   Each is named after the model it shows, and a test fails while one is missing or shows an earlier model: who changes a model makes its picture again.
+
+## 2026-12-16 · The wheel loader's help on to the lorry and the finishing round on looks are live
+
+2b71449, released at 00:05 on the owner's word for both, after one full check without a failure. The check of the looks alone had failed one timed
+part on a busy Mac (a returning visitor saw the first look); on a quiet one, with everything in, it passed. Tried on the public site with real keys:
+no steering on the way to the lorry, 7.8 of 7.8 t on it in 31 s, no page errors; heat exchanger, trip valve, safety valve and switchgear looked at.
+
+- Lesson: three releases waited for each other behind a check that had already failed. Who waits for another's check reads its log, and two
+  finished branches that contain each other go through one check together.
+- Left: in the loader's side cut a few grey specks stand where the exhaust pipe is cut away.
