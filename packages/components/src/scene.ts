@@ -68,6 +68,9 @@ export interface Scene {
 export interface Answers {
   /** What a component offers in places and sockets; undefined when there is none of that name. */
   readonly offer?: OfferOf
+  /** Whether a socket takes one connection only, as a generator's does. An outlet takes two: the fixed cable behind it and
+   *  the cord in front. */
+  readonly once?: (is: string, port: string) => boolean
   /** The settings of a component: its own and those its plugin adds (offers.ts, joined). */
   readonly settings?: (is: string) => Readonly<Record<string, Offered>> | undefined
   /** The scene of that name, as it stands at the address: in a played scene the one that plays there. */
@@ -188,7 +191,7 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
   const taken = new Map<string, string>()
   named('connections', (id, k, where) => {
     words(k, ['a', 'b', 'by', 'via'], where)
-    for (const e of [k.a, k.b]) if (isObj(e)) { const s = e.part + ' ' + e.port, o = taken.get(s); if (o !== undefined) add('socket-taken', where, e.part + "'s " + e.port + ' is joined by ' + o + ' already'); taken.set(s, id) }
+    for (const e of [k.a, k.b]) if (isObj(e) && str(e.port) && app.once?.(there.get(e.part) ?? '', e.port.split('#')[0]!)) { const s = e.part + ' ' + e.port, o = taken.get(s); if (o !== undefined) add('socket-taken', where, e.part + "'s " + e.port + ' is joined by ' + o + ' already'); taken.set(s, id) }
     if (k.via !== undefined) Array.isArray(k.via) ? k.via.forEach((v: unknown) => { if (!str(v) || !t.parts.has(v)) add('no-part', where, 'via: "' + v + '" is not a thing of the scene') }) : add('bad-shape', where, 'via is a list of things')
   })
   named('types', (id, k, where) => {

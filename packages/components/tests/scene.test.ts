@@ -72,6 +72,9 @@ test('what nobody offers or knows is a fault, never dropped', () => {
   const line = halden.connections!.line!
   expect(top({ connections: { c: { ...line, b: { part: 'gird', port: 'in' } } } })).toEqual(['no-part connections.c'])
   expect(top({ connections: { line, again: { a: { part: 'desk', port: 'power#1' }, b: { part: 'grid', port: 'in' } } } })).toEqual(['socket-taken connections.again'])
+  // An outlet has a cable behind it and a cord in front.
+  const box = { part: 'x', port: 'feed#1' }
+  expect(codes({ ...halden, parts: { ...halden.parts, x: { is: 'board' } }, connections: { line, behind: { a: { part: 'desk', port: 'power#1' }, b: box }, front: { a: box, b: { part: 'desk', port: 'power#2' } } } })).toEqual([])
 })
 
 test('an event speaks of what is there at its time, and of what can be told', () => {

@@ -11,7 +11,7 @@ export const quarry: Scene = {
   events: { shift: { at: 40, do: [{ tell: 'dig', to: 'loader-a' }] }, late: { at: 900, do: [{ remove: ['heap'] }] } },
 }
 export const app: Answers = {
-  offer: is => LIBRARY[is], settings: is => SETTINGS[is], tells: who => TOLD[who] ?? [], scene: is => is === 'quarry' ? quarry : undefined, role: id => id === 'group:ems',
+  offer: is => LIBRARY[is], once: is => is !== 'board', settings: is => SETTINGS[is], tells: who => TOLD[who] ?? [], scene: is => is === 'quarry' ? quarry : undefined, role: id => id === 'group:ems',
   condition: (name, v) => name === 'light' || (name === 'weather' && typeof v === 'object') ? undefined : 'no plugin here knows this condition', rules: p => p === 'fieldwork' ? undefined : 'no plugin here has this name',
 }
 export const halden: Scene = {

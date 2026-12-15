@@ -174,6 +174,7 @@ export const answers = (vehicles: readonly string[], calls: Record<string, Offer
   const known = (is: string) => vehicles.includes(is) || (WANTED as readonly string[]).includes(is)
   return {
     offer: (is: string) => known(is) ? { frames: {}, ports: Object.fromEntries((PORTS[is] ?? []).map(p => [p, { count: 1 }])) } : undefined,
+    once: () => true,
     settings: (is: string) => is === CALL ? calls : SETTINGS[is] ?? (known(is) ? VEHICLE : undefined),
     tells: (who: string) => TOLD[who] ?? (known(who) ? ['unit.adjust'] : undefined),
     condition: (name: string, value: Value) => name === 'weather' ? checks('weather', value) : 'no plugin here knows this condition',
