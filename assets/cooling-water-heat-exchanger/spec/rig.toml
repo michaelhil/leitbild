@@ -1,0 +1,155 @@
+# A plate heat exchanger between the plant's closed cooling circuit and the water from outside. Fictional: built from one maker's
+# published frame drawing and data sheet, not from photographs. Its facts (duty, masses, what must be off first) are the shared
+# component's (shared/components/src/common/cooling-water-heat-exchanger); a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: the part "movable-cover" is the node C_movable_cover; the connection "cooling-water-in" is at D_cooling_water_in.
+# The 185 plates are one part: 184 of them are one node (C_plate_pack), the last one before the movable cover is drawn whole and
+# comes out (C_plate), with its gasket (C_plate_gasket).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the floor under the axis of the two cooling water connections, in the
+# plane of the fixed cover's front face; X points out of that face along the connections, Y towards the service water connections.
+# params/ are in millimetres in the trade's terms: "back" from the front face of the fixed cover (x = -back), "across" from the
+# axis of the cooling water connections (y), height above the floor (z).
+
+asset = "cooling-water-heat-exchanger"
+title = "Cooling water heat exchanger"
+frame = "Metres, right-handed, Z up. The origin is on the floor under the axis of the two cooling water connections, in the plane of the fixed cover's front face; X points out of that face along the connections, Y towards the service water connections."
+groups = ["frame", "pack"]
+stage = { min = [-2.6, -1.0, 0], max = [0.4, 1.7, 4.5] }
+
+[materials]
+paint_frame   = { color = "#5f7a8a", metallic = 0.0, roughness = 0.52 }   # covers, column, carrying bar, guide bar: painted steel, a mid blue-grey
+paint_edge    = { color = "#4f6573", metallic = 0.0, roughness = 0.55 }   # the hangers of the movable cover, the column's foot: the same paint, darker
+titanium      = { color = "#a19f97", metallic = 0.62, roughness = 0.40 }  # the plates: dull titanium, a little warm
+gasket        = { color = "#232426", metallic = 0.0, roughness = 0.78 }   # rubber: gaskets, the linings of the connections
+bolt_steel    = { color = "#8e9396", metallic = 0.70, roughness = 0.46 }  # tightening bolts: plated, dull
+thread        = { color = "#c3c6c4", metallic = 0.85, roughness = 0.30 }  # the greased threads where they stand out, nuts' faces
+washer        = { color = "#b3b6b5", metallic = 0.80, roughness = 0.36 }  # hardened washers, studs
+stainless     = { color = "#cfd3d4", metallic = 0.85, roughness = 0.22 }  # the strips the plates hang on and are guided by
+aluminium     = { color = "#b9bcba", metallic = 0.45, roughness = 0.58 }  # splash guards: plain sheet
+wheel_steel   = { color = "#3f4347", metallic = 0.55, roughness = 0.50 }  # wheels of the hangers
+
+[nodes.C_cooling_water_heat_exchanger]
+label = "Cooling water heat exchanger"
+assembly = true
+[nodes.D_floor]
+parent = "C_cooling_water_heat_exchanger"
+label = "Floor, under the axis of the cooling water connections, at the fixed cover's front face"
+
+# ---- the frame: what stays
+[nodes.C_fixed_cover]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Fixed cover"
+[nodes.C_carrying_bar]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Carrying bar"
+[nodes.C_guide_bar]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Lower guide bar"
+[nodes.C_column]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Rear column"
+[nodes.C_movable_cover]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Movable cover"
+
+# ---- what comes off, side 1 is the side of the cooling water connections, side 2 that of the service water ones
+[nodes.C_splash_guards]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Splash guards"
+assembly = true
+[nodes.C_splash_guard_1]
+parent = "C_splash_guards"
+group = "frame"
+label = "Splash guard on the cooling water side"
+[nodes.C_splash_guard_2]
+parent = "C_splash_guards"
+group = "frame"
+label = "Splash guard on the service water side"
+[nodes.C_short_bolts]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Short tightening bolts"
+assembly = true
+[nodes.C_short_bolts_1]
+parent = "C_short_bolts"
+group = "frame"
+label = "Short bolts on the cooling water side"
+[nodes.C_short_bolts_2]
+parent = "C_short_bolts"
+group = "frame"
+label = "Short bolts on the service water side"
+[nodes.C_long_bolts]
+parent = "C_cooling_water_heat_exchanger"
+group = "frame"
+label = "Long tightening bolts"
+assembly = true
+[nodes.C_long_bolts_1]
+parent = "C_long_bolts"
+group = "frame"
+label = "Long bolts on the cooling water side"
+[nodes.C_long_bolts_2]
+parent = "C_long_bolts"
+group = "frame"
+label = "Long bolts on the service water side"
+
+# ---- the plates
+[nodes.C_plates]
+parent = "C_cooling_water_heat_exchanger"
+group = "pack"
+label = "Plates with gaskets"
+assembly = true
+[nodes.C_plate_pack]
+parent = "C_plates"
+group = "pack"
+label = "The pack of 184 plates"
+[nodes.C_plate]
+parent = "C_plates"
+group = "pack"
+label = "The last plate, drawn whole"
+[nodes.C_plate_gasket]
+parent = "C_plate"
+group = "pack"
+label = "Its gasket"
+
+# ---- where its connections are; z points out of the fixed cover
+[nodes.D_cooling_water_in]
+parent = "C_fixed_cover"
+label = "Cooling water in, upper left seen from the front"
+pos = ["connections.lining[2]", "0", "connections.heights[1]"]
+rpy = ["0", "pi / 2", "0"]
+[nodes.D_cooling_water_out]
+parent = "C_fixed_cover"
+label = "Cooling water out, lower left"
+pos = ["connections.lining[2]", "0", "connections.heights[0]"]
+rpy = ["0", "pi / 2", "0"]
+[nodes.D_service_water_in]
+parent = "C_fixed_cover"
+label = "Service water in, lower right"
+pos = ["connections.lining[2]", "connections.apart", "connections.heights[0]"]
+rpy = ["0", "pi / 2", "0"]
+[nodes.D_service_water_out]
+parent = "C_fixed_cover"
+label = "Service water out, upper right"
+pos = ["connections.lining[2]", "connections.apart", "connections.heights[1]"]
+rpy = ["0", "pi / 2", "0"]
+
+# ---- taking it apart, in this order: guards, bolts, the cover rolled back on the bar, the last plate slid back on the bars into the
+# room the cover left, its gasket off its face. A plate leaves the bars only by being tilted, which straight moves cannot show.
+[ways]
+C_splash_guard_1 = { moves = "ways.splash_guard_1" }
+C_splash_guard_2 = { moves = "ways.splash_guard_2" }
+C_short_bolts_1 = { moves = "ways.short_bolts_1" }
+C_short_bolts_2 = { moves = "ways.short_bolts_2" }
+C_long_bolts_1 = { moves = "ways.long_bolts_1" }
+C_long_bolts_2 = { moves = "ways.long_bolts_2" }
+C_movable_cover = { moves = "ways.movable_cover" }
+C_plate = { moves = "ways.plate" }
+C_plate_gasket = { moves = "ways.plate_gasket" }
+

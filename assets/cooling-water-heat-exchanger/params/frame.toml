@@ -1,0 +1,81 @@
+# The frame of the cooling water heat exchanger: covers, bars, column, bolts, guards. Millimetres; "back" from the front face of the fixed
+# cover, "across" from the axis of the two cooling water connections towards the service water ones, height above the floor (spec/rig.toml).
+# [1], [2], [3] are the sources of the shared component's facts: [1] the frame drawing and data sheet of a maker, [2] a maker's manual for
+# the same kind of exchanger, [3] a maker's brochure. "The drawing" is [1] p. 1, to scale in height and fitted to its printed sizes.
+
+[frame]
+size = { value = [2430, 1540, 4392], unit = "mm", fact = ["length", "width", "height"], range = 10, class = "document", tier = "critical", evidence = "[1] p. 1 and 2: length of the frame, width of the covers, height to the top of the movable cover's wheels." }
+
+[covers]
+thickness = { value = 130, unit = "mm", fact = "cover-thickness", range = 2, class = "document", tier = "critical", evidence = "[1] p. 2: each cover." }
+top = { value = 4320, unit = "mm", range = 20, class = "document", tier = "critical", evidence = "[1] p. 1, the drawing: top of the fixed cover, of the carrying bar and of the column." }
+narrow = { value = [1380, 700, 3420], unit = "mm", range = 20, class = "document", tier = "layout", evidence = "[1] p. 1: 1,380 wide between the two wider ends, which end at 700 and begin at 3,420 high (the drawing); the corners between are cut at 45 degrees." }
+neck = { value = [4160, 805, 730], unit = "mm", range = 20, class = "document", tier = "layout", evidence = "[1] p. 1, the drawing: above 4,160 only the fixed cover goes on up, 805 wide there and 730 at its top." }
+feet = { value = [950, 75], unit = "mm", range = 10, class = "document", tier = "layout", evidence = "[1] p. 1, the drawing: the notch between the feet of the fixed cover, wide and high." }
+movable = { value = [90, 4160], unit = "mm", range = 20, class = "document", tier = "layout", evidence = "[1] p. 1, the drawing: lower and upper edge of the movable cover." }
+top_notch = { value = [130, 150, 60, 50], unit = "mm", range = 10, class = "document", tier = "layout", evidence = "[1] p. 1, the drawing, for the depth; widths own, with play round the beam and the strip: wide and deep for the beam, then wide and deeper for the strip." }
+bottom_notch = { value = [80, 240], unit = "mm", range = 10, class = "document", tier = "layout", evidence = "[1] p. 1, the drawing: the notch over the lower guide bar, wide, and how high it goes." }
+slot = { value = 42, unit = "mm", range = 2, class = "document", tier = "critical", evidence = "[1] p. 1: the bolts lie in slots open to the side, in both covers; width own, 3 more than the bolt." }
+edge = { value = 5, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the edges of the cut steel slabs broken." }
+lugs = { value = [600, 60, 160, 120, 35], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two lifting eyes on the shoulders of the fixed cover: across from its middle, thick, wide, high, radius of the hole." }
+plate = { value = [260, 150, 3, 2350], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a name plate on the fixed cover between the connections, left blank: wide, high, thick, height of its middle." }
+foot = { value = [80, 10, 24], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: angles before and behind each foot of the fixed cover, bolted to the floor: leg, thickness, size of the anchor nuts." }
+anchors = { value = 2, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: anchor bolts through each of those angles." }
+
+[bolts]
+heights = { value = [225, 605, 930, 1265, 1600, 1930, 2265, 2600, 2935, 3270, 3595, 3975], unit = "mm", range = 20, class = "document", tier = "critical", evidence = "[1] p. 1, measured on the drawing." }
+apart = { value = [1297, 1460], unit = "mm", range = 10, class = "document", tier = "critical", evidence = "[1] p. 1, the drawing: across from bolt to bolt in the middle eight rows, and in the two rows at each end." }
+wide_rows = { value = 2, unit = "count", class = "document", tier = "layout", evidence = "[1] p. 1, the drawing: rows at each end that stand wider apart." }
+long = { value = [1, 10], unit = "count", class = "document", tier = "critical", evidence = "[1] p. 2: four long bolts, second from the bottom and from the top on each side; rows counted from below, the lowest 0." }
+diameter = { value = [39, 36.2], unit = "mm", range = 1, class = "document", tier = "layout", evidence = "[1] p. 2: 39 thick, 8.1 kg a metre; the shank drawn as thick as gives that weight, the threads that stand out at 39." }
+length = { value = [1390, 1650], unit = "mm", range = 30, class = "document", tier = "layout", evidence = "[1] p. 2: the long ones 1,650; the short ones own, so long that their nuts come off when the pack has opened to about 1,050 (the job notes)." }
+front = { value = 65, unit = "mm", range = 5, class = "document", tier = "layout", evidence = "[1] p. 1: the nuts stand out 65 before the fixed cover, with the end of the thread." }
+nut = { value = [60, 31], unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Usual for M39: across the flats, high." }
+washer = { value = [100, 15], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Usual for a tightening bolt of this size: across, thick." }
+chamfer = { value = 3, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: chamfer at the ends of the threads and on the nuts." }
+
+[bar]
+beam = { value = [300, 120, 8, 5], unit = "mm", range = 3, class = "document", tier = "layout", evidence = "[1] p. 1, the drawing, for the height, from 4,020 to the top; width and the thickness of flanges and web own, so that with the strip it weighs the 46 kg a metre of [1] p. 2." }
+strip = { value = [40, 45], unit = "mm", range = 5, class = "document", tier = "layout", evidence = "[1] p. 1, the drawing, for the height of the strip of stainless steel under the beam; its width own." }
+ends = { value = [180, 10, 36, 15], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: plates on the column's end of both bars, bolted to its web: wide, thick; the heads of the bolts across the flats, and high." }
+cleats = { value = [70, 10, 4065, 4300], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: two angles on the web at the fixed cover's end, bolted through the cover above the plates: leg, thickness, from and to what height." }
+
+[guide]
+section = { value = [60, 90, 4], unit = "mm", range = 5, class = "document", tier = "layout", evidence = "[1] p. 1, the drawing, for the height; the width own; a hollow section, its wall own, so that it weighs the 25 kg of the facts." }
+bracket = { value = [50, 8], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the angle under its end at the fixed cover, inside the slots of the plates: leg and thickness." }
+bottom = { value = 140, unit = "mm", range = 10, class = "document", tier = "layout", evidence = "[1] p. 1, the drawing." }
+
+[column]
+channel = { value = [300, 100, 10, 16], unit = "mm", range = 2, class = "document", tier = "layout", evidence = "[1] p. 1: a channel 300 x 100; web and flanges as a standard channel of that size." }
+base = { value = [380, 140, 15, 24], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: its foot plate, wide, deep, thick, and the size of the anchor nuts." }
+
+[hangers]
+size = { value = [80, 4054, 4382, 267, 20, 15], unit = "mm", range = 10, class = "document", tier = "layout", evidence = "[1] p. 1, the drawing: one before and one behind the movable cover, each standing out 80, from 4,054 to 4,382, 267 wide over all; the thickness of their cheeks and foot plates own." }
+wheels = { value = [19, 80, 20], unit = "mm", range = 5, class = "document", tier = "layout", evidence = "[1] p. 1, the drawing: two wheels on each hanger, 19 wide and 80 apart; their diameter is what is left from the top of the beam to the height of the frame. The axle own." }
+
+[connections]
+heights = { value = [450, 3760], unit = "mm", range = 10, class = "document", tier = "critical", evidence = "[1] p. 1." }
+apart = { value = 700, unit = "mm", range = 5, class = "document", tier = "critical", evidence = "[1] p. 1: across from the cooling water connections to the service water ones." }
+hole = { value = 463, unit = "mm", range = 3, class = "document", tier = "critical", evidence = "[1] p. 1: the holes in the fixed cover and in the plates." }
+lining = { value = [5, 556, 6], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the hole lined with rubber, turned over onto the front face where the pipe's flange lies: wall, outer diameter and thickness of that lip." }
+studs = { value = [585, 27, 60], unit = "mm", range = 3, class = "document", tier = "layout", evidence = "[1] p. 1: threaded holes M27 on a circle of 585 round each connection; studs in them, how far they stand out own." }
+stud_count = { value = 20, unit = "count", class = "document", tier = "layout", evidence = "[1] p. 1: the threaded holes round each connection." }
+
+[guards]
+gap = { value = 2, unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the guards lie on the edges of both covers, outside the bolts (the shape notes: 692 and 772 from the middle)." }
+sheet = { value = [1100, 1.2, 50], unit = "mm", range = 50, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own (the facts' mass): long, thick, and where they begin back from the fixed cover's front face." }
+hem = { value = 4, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the sheet rolled over at both ends, the radius of the roll." }
+hooks = { value = [30, 5, 300, 800], unit = "mm", range = 50, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two flat hooks at the top of each guard, lying on the top bolt: wide, thick, and how far back from the guard's front end." }
+
+# How each part comes out: straight moves [x, y, z] one after the other, metres in the model's frame (x out of the fixed cover's front, y towards
+# the service water connections). The order is in spec/rig.toml [ways]; tools/ways.ts checks each move against everything that is still there.
+[ways]
+splash_guard_1 = { value = [[0, -0.9, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Lifted off its hooks and away to the side." }
+splash_guard_2 = { value = [[0, 0.9, 0]], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same on the other side." }
+short_bolts_1 = { value = [[0, -0.4, 0]], unit = "m", range = 0.2, class = "document", tier = "cosmetic", evidence = "[1] p. 1: out sideways through the open ends of their slots, once their nuts are off." }
+short_bolts_2 = { value = [[0, 0.4, 0]], unit = "m", range = 0.2, class = "document", tier = "cosmetic", evidence = "[1] p. 1: the same." }
+long_bolts_1 = { value = [[0, -0.6, 0]], unit = "m", range = 0.2, class = "document", tier = "cosmetic", evidence = "[1] p. 1: the same, last." }
+long_bolts_2 = { value = [[0, 0.6, 0]], unit = "m", range = 0.2, class = "document", tier = "cosmetic", evidence = "[1] p. 1: the same." }
+movable_cover = { value = [[-1.0, 0, 0]], unit = "m", range = 0.045, class = "document", tier = "layout", evidence = "[1] p. 1: rolled back on the carrying bar towards the column, 1,045 at most; about 1.0 m in the job." }
+plate = { value = [[-0.45, 0, 0]], unit = "m", range = 0.2, class = "document", tier = "cosmetic", evidence = "[2] p. 20: the last plate pushed back along the bars into the room the cover left. Off the bars it comes only tilted, which straight moves cannot show." }
+plate_gasket = { value = [[0.2, 0, 0]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Its gasket out of its groove, off the face of the plate." }

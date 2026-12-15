@@ -1,0 +1,23 @@
+# The 185 plates with their gaskets. Millimetres. On a plate: "across" from its middle line, which is the middle between the two columns of
+# connections, height above the floor. "Back" as in params/frame.toml. [1] and [2] as there.
+# The plates are drawn flat with their pattern in two places only: whole on the last two plates, and in a narrow window of every plate where
+# the model is cut through the cooling water connections, so that the cut shows it. Elsewhere the 183 others are flat: the budget of the model.
+
+[plates]
+count = { value = 185, unit = "count", fact = "plate-count", class = "document", tier = "critical", evidence = "[1] p. 2: the most this frame takes." }
+thickness = { value = 0.6, unit = "mm", fact = "plate-thickness", range = 0.1, class = "document", tier = "layout", evidence = "[1] p. 2, titanium." }
+pitch = { value = 5.1, unit = "mm", range = 0.1, class = "document", tier = "critical", evidence = "[1] p. 2: one plate every 5.1 in the pressed pack." }
+pack = { value = 944, unit = "mm", fact = "pack-length", range = 28, class = "document", tier = "critical", evidence = "[1] p. 2: the measure to which the pack is closed; it puts the movable cover's front face 1,074 back." }
+size = { value = [1215, 3870, 170], unit = "mm", range = 20, class = "document", tier = "critical", evidence = "[1] p. 1, the drawing, for the height and where it begins; the width from the weight of a plate." }
+corner = { value = 20, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the corners cut off." }
+notch = { value = [130, 25, 70, 45], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the same slot in the upper and the lower edge, so that a plate turned over hangs as well: wide and deep, then narrower and deeper. Above round the beam and the strip, below over the guide bar." }
+pattern = { value = [4.3, 14], unit = "mm", range = 0.3, class = "document", tier = "layout", evidence = "Shape notes: ridges 4.5 high (5.1 less 0.6), here 0.2 less, so that the drawn plates do not run into each other where they touch; 14 apart, own." }
+angle = { value = 30, unit = "deg", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Shape notes: the ridges at 30 degrees to the upright, own; at 60 the water would lose four times as much pressure." }
+field = { value = [30, 760, 3450], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pressed field: how far in from the edges, and from what height to what height, between the connections." }
+window = { value = [10, 760, 872], unit = "mm", range = 30, class = "invented", tier = "cosmetic", evidence = "Drawing only: on each of the 183 plates drawn flat, the pattern is drawn this far to each side of the cut through the cooling water connections, between these heights." }
+smooth = { value = 100, unit = "deg", class = "invented", tier = "cosmetic", evidence = "Drawing only: a plate or gasket is shaded smooth over edges up to this angle, so its faces and its thin edge share their corners: half the points, the budget of the pack." }
+sides = { value = [12, 8, 32], unit = "count", class = "invented", tier = "cosmetic", evidence = "Drawing only: corners of a hole and of the ring round it, on the plates drawn flat at the cooling water connections (where the model is cut) and at the service water ones, and on the two drawn whole." }
+
+[gaskets]
+cord = { value = [9, 15], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "layout", evidence = "Usual: the rubber cord 9 wide, 15 in from the edge; it fills the 4.5 between two plates." }
+ring = { value = 4, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far from the edge of a hole the ring round it lies." }
