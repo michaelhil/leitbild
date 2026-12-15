@@ -9,8 +9,8 @@ export interface JobStep {
   id: string; do: string; say: string;
   /** Parts, or things of the job, that come off and go on; parts to look at. `lift`: with which of the job's gear. */
   off?: string[]; on?: string[]; show?: string[]; lift?: string;
-  /** What it shows is inside: the model is cut open. */
-  cut?: boolean;
+  /** What it shows is inside: the model is cut open. `whole`: parts the cut goes round, as a drawing leaves a lever whole. */
+  cut?: boolean; whole?: string[];
   /** Where joints of the model go in this step, one after the other, in metres and radians. A step moves joints or parts, not both. */
   set?: Record<string, number>;
   /** Lists of sentences among the component's facts, by name: all of it has to be so before this step, and to have come true in that order. */
@@ -51,6 +51,10 @@ export function pieces(card: ComponentCard, p: CardPart): CardPart[] {
 }
 /** A part and what it belongs to, as far up as that does not come out in one: what is asked of a whole is asked of each of its pieces. */
 function wholes(card: ComponentCard, p: CardPart): CardPart[] { const up = card.parts.find((q) => q.id === p.parent); return up && !hasWay(card, up) ? [p, ...wholes(card, up)] : [p]; }
+/** What rides with a part on its way (the `with` of their ways, and what rides with those) and is not out yet: it is lifted with the part. */
+export function riders(card: ComponentCard, p: CardPart, out: readonly CardPart[] = []): CardPart[] {
+  return card.parts.filter((q) => q.node && !out.includes(q) && card.ways?.some((w) => w.node === q.node && w.with === p.node)).flatMap((q) => [q, ...riders(card, q, out)]);
+}
 /** The most a part can weigh, in kilograms: as stated, or all it is made of, or at worst all of what it belongs to. */
 function most(card: ComponentCard, p: CardPart): number | undefined {
   const own = (q: CardPart) => { const f = q.facts.find((x) => x.name === "mass"); return typeof f?.value === "number" ? (f.value + (f.range ?? 0)) * (f.unit === "t" ? 1000 : 1) : undefined; };
@@ -102,6 +106,7 @@ export function faults(job: Job, card: ComponentCard): string[] {
     if (ids.has(step.id)) say("two steps have this id"); ids.add(step.id);
     for (const n of step.facts ?? []) if (!known.has(n)) say(`the component has no fact "${n}"`);
     for (const id of step.show ?? []) if (!part(id)) say(`there is no part "${id}"`);
+    for (const id of step.whole ?? []) if (!part(id)) say(`there is no part "${id}"`); if (step.whole && !step.cut) say("it keeps parts whole in a cut, and is not cut open");
     if (step.set && (step.off || step.on)) say("it moves joints and parts; make two steps of it");
     for (const [id, to] of Object.entries(step.set ?? {})) { if (pose[id] === undefined) say(`it moves ${id}, and the job does not say where that stands before the first step`); else if (pose[id] === to) say(`${id} stands there already`); pose[id] = to; }
     const now = (x: string) => { if (!so.has(x)) so.set(x, i); };
@@ -118,7 +123,9 @@ export function faults(job: Job, card: ComponentCard): string[] {
     if (gear && crew < 2) say("something is lifted with gear, and the step does not name at least two people");
     /** What is named together is lifted together. */
     const lifted = (p: CardPart) => {
-      const kg = most(card, p); if (kg === undefined) return say(`nobody states the weight of: ${named(p)}`);
+      const on = riders(card, p, after(job, card, i).out), all = [p, ...on].map((q) => most(card, q)), at = all.findIndex((x) => x === undefined);
+      if (at >= 0) return say(`nobody states the weight of: ${named([p, ...on][at]!)}`);
+      const kg = all.reduce((a, b) => a! + b!, 0)!;
       if (kg > BY_HAND && !gear) say(`the ${named(p)} can weigh ${Math.round(kg)} kg, and the step does not say what lifts it`);
       else if (gear && kg > gear.carries) say(`the ${named(p)} can weigh ${Math.round(kg)} kg, more than the ${gear.carries} kg that "${gear.label}" carries`);
     };

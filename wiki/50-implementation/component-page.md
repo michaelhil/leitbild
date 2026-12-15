@@ -102,12 +102,18 @@ Nothing lists the names. Who shows something new reads `at.<name>` and says `set
 A job names parts of the component and the component's own sentences; it holds no shapes and no weights. A step says what is done (`do`,
 `say`) and, where it applies: what comes off and goes on (`off`, `on`), what to look at (`show`), what lifts it (`lift`), who has to say
 go and what is so from then on (`hold`), why it is critical (`critical`), what can go wrong (`wrong`), what it makes so or ends (`then`,
-`ends`), who and how long (`who`, `hours`), and whether the model is cut open to show it (`cut`). A hold always comes before its step.
+`ends`), who and how long (`who`, `hours`), and whether the model is cut open to show it (`cut`), with the parts the cut goes round (`whole`). A hold always comes before its step.
 
 Where nothing comes off but something is turned, pushed or opened, a step sets joints of the model: `set = { J_breaker = "200 mm" }`, or
 `"85 deg"`; the picture moves them one after the other, and frames what is shown as it stands at both ends. The job itself says with the same word where each of them stands before the first
 step, and with `leaves` where the work is meant to leave one (a valve it opens); every other joint ends where it stood. What must be so before such a step is a list among the component's facts (`before-racking`), and the step names it:
 `needs = ["before-racking"]`. The page shows that list under the step.
+
+In the picture of a step, what came off before is not seen, nor what rides on it, unless the step moves or shows something in it or on it
+(a screen cleaned on a cover that was lifted off): then that stands where it was put, and the camera goes there.
+
+What a part weighs is shown under its step. Where other parts ride with it (the `with` of their ways) and are still on it, they are on the
+hook too: the line gives the part with them, their stated weights added up, and then the part alone. The check counts them the same way.
 
 The check refuses a job in which
 
@@ -115,7 +121,7 @@ The check refuses a job in which
 - something the component asks for before a part is lifted, before it goes back or before it runs again is not so, is said out of the order
   in which it has to come true, is said when nobody can know it yet, or ends too early;
 - a step is critical and nobody is asked before it, or the lock that keeps it from running goes on or comes off and nobody is asked;
-- a part heavier than 25 kg (ISO 11228-1, one person) moves without lifting gear, with gear that carries less than it can weigh, or with
+- a part heavier than 25 kg (ISO 11228-1, one person), with what rides on it, moves without lifting gear, with gear that carries less than it can weigh, or with
   fewer than two people there;
 - an opening is left uncovered, a cover is left on, a part is left off, a joint does not end where it stood before the work or where the job says it leaves it;
 - a step needs a list of sentences, and one of them is not so, has ended since, or came true out of the order of the list; or the step is not

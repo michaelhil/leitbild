@@ -1,0 +1,731 @@
+# A representative trip-and-throttle valve of a turbine-driven feed pump, latched and shut, with its trip rod and the overspeed trip at a
+# stub of the turbine's shaft. Fictional: size from one maker's bulletin, inside from a training drawing of another, forces from a third. Its
+# facts (what each part does, what must be so before which step) are the shared component's (shared/components/src/common/
+# trip-throttle-valve); the build does not read them; a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Every node is drawn in the model's frame: a node under a turning joint is set back by the joint's pivot.
+#
+# Names: the part "trip-latch" is the node C_trip_latch, the connection "steam-in" is at D_steam_in. Pins, nuts and the two halves of the
+# coupling are nodes of their own only so that they come out by themselves; they belong to the part above them.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is in the middle of the pipe on the stem's axis; X points along the pipe towards
+# the turbine, the way the steam goes. The front, seen first, is -Y; the platform stands at +Y. The linkage works in the plane Y = 0.
+
+asset = "trip-throttle-valve"
+title = "Trip-and-throttle valve"
+frame = "Metres, right-handed, Z up. The origin is in the middle of the pipe on the stem's axis; X points along the pipe towards the turbine, the platform stands towards +Y."
+groups = ["valve", "linkage"]
+stage = { min = [-0.95, -0.35, -1.15], max = [1.5, 1.05, 1.1] }
+
+[materials]
+cast_body      = { color = "#5f6467", metallic = 0.3, roughness = 0.78 }    # the valve's body: cast steel under heat-resistant grey, dulled by heat
+cast_paint     = { color = "#6f7f88", metallic = 0.1, roughness = 0.66 }    # column, cover, arch: machine paint over a casting
+drive_paint    = { color = "#66757d", metallic = 0.05, roughness = 0.58 }   # the drive's housing: the same paint, smoother
+motor_paint    = { color = "#56646b", metallic = 0.05, roughness = 0.52 }   # its motor, a shade darker
+stand_paint    = { color = "#74848c", metallic = 0.05, roughness = 0.7 }    # the plain stand and the bearing blocks
+machined       = { color = "#c3c8ca", metallic = 0.85, roughness = 0.3 }    # bright steel: pins, screw, rod, tappet
+hardened       = { color = "#8e969b", metallic = 0.8, roughness = 0.36 }    # latch lever, hook, head and trip levers: hardened, darker
+stainless      = { color = "#d6d9da", metallic = 0.9, roughness = 0.2 }     # stem, disc, sleeve
+hard_facing    = { color = "#e2ddcf", metallic = 0.85, roughness = 0.22 }   # the faces that seal: seat ring, disc's cone, pilot
+bronze         = { color = "#9a7a4e", metallic = 0.75, roughness = 0.42 }   # the travelling nut, the thrust washer, the worm wheel
+spring_steel   = { color = "#4f5963", metallic = 0.7, roughness = 0.38 }    # springs: phosphated
+stud_steel     = { color = "#4b5054", metallic = 0.55, roughness = 0.58 }   # studs and nuts: blackened
+wheel_paint    = { color = "#3e4447", metallic = 0.05, roughness = 0.6 }    # the hand wheel: cast iron, painted dark
+solenoid_paint = { color = "#697068", metallic = 0.05, roughness = 0.6 }    # the solenoid's can
+alu_cast       = { color = "#a9aeb0", metallic = 0.55, roughness = 0.55 }   # boxes of the switches
+knob_red       = { color = "#86493f", metallic = 0.0, roughness = 0.55 }    # the trip knob: a dull red, the one marker
+gasket         = { color = "#34373a", metallic = 0.35, roughness = 0.55 }   # spiral wound gaskets
+pipe_steel     = { color = "#585d60", metallic = 0.4, roughness = 0.7 }     # the pipe's flanges and the pipe where it is bare
+lagging        = { color = "#b4b8b9", metallic = 0.6, roughness = 0.46 }    # the insulation's aluminium sheet
+galvanised     = { color = "#8c8f88", metallic = 0.35, roughness = 0.78 }   # the platform's frame, legs, stringers and toe boards: dull, a shade warm
+rail_paint     = { color = "#a38d4f", metallic = 0.05, roughness = 0.66 }    # the platform's rail: a muted safety yellow, as plants paint them
+grating        = { color = "#5d6264", metallic = 0.4, roughness = 0.82 }    # deck and treads: open grating, darker for the holes in it
+concrete_grey  = { color = "#8a8a86", metallic = 0.0, roughness = 0.9 }     # the floor's sleeves
+
+[nodes.C_trip_throttle_valve]
+label = "Trip-and-throttle valve"
+assembly = true
+[nodes.D_floor]
+parent = "C_trip_throttle_valve"
+label = "Floor, under the middle of the valve"
+pos = ["0", "0", "-place.floor"]
+
+# ---- the valve
+[nodes.C_valve_body]
+parent = "C_trip_throttle_valve"
+group = "valve"
+label = "Body"
+[nodes.C_valve_stem]
+parent = "C_trip_throttle_valve"
+group = "valve"
+label = "Stem with its pilot"
+joints = ["J_stem"]
+[nodes.C_main_disc]
+parent = "C_valve_stem"
+group = "valve"
+label = "Main disc"
+joints = ["J_disc"]
+[nodes.C_cover_nuts]
+parent = "C_trip_throttle_valve"
+group = "valve"
+label = "Nuts of the cover"
+[nodes.C_yoke]
+parent = "C_trip_throttle_valve"
+group = "valve"
+label = "Column with the cover"
+[nodes.C_valve_drive]
+parent = "C_yoke"
+group = "valve"
+label = "Drive with its motor"
+[nodes.C_hand_wheel]
+parent = "C_yoke"
+group = "valve"
+label = "Hand wheel"
+[nodes.C_position_switches]
+parent = "C_yoke"
+group = "valve"
+label = "Position switches"
+[nodes.C_screw]
+parent = "C_yoke"
+group = "valve"
+label = "Screw spindle"
+joints = ["J_screw"]
+[nodes.C_stem_coupling]
+parent = "C_screw"
+group = "valve"
+label = "Split coupling"
+assembly = true
+[nodes.C_coupling_front]
+parent = "C_stem_coupling"
+group = "valve"
+label = "Front half of the coupling, with its bolts"
+[nodes.C_coupling_back]
+parent = "C_stem_coupling"
+group = "valve"
+label = "Back half of the coupling"
+[nodes.C_travelling_nut]
+parent = "C_yoke"
+group = "valve"
+label = "Travelling nut"
+joints = ["J_nut"]
+[nodes.C_nut_pin_front]
+parent = "C_travelling_nut"
+group = "valve"
+label = "Front pin of the nut"
+[nodes.C_nut_pin_back]
+parent = "C_travelling_nut"
+group = "valve"
+label = "Back pin of the nut"
+[nodes.C_closing_spring]
+parent = "C_yoke"
+group = "valve"
+label = "Closing spring"
+assembly = true
+[nodes.C_trip_latch]
+parent = "C_yoke"
+group = "valve"
+label = "Latch lever"
+joints = ["J_latch"]
+pos = ["-latch.pivot[0]", "0", "-latch.pivot[1]"]
+[nodes.C_latch_pin]
+parent = "C_yoke"
+group = "valve"
+label = "Pivot pin of the latch lever"
+[nodes.C_trip_hook]
+parent = "C_yoke"
+group = "valve"
+label = "Trip hook"
+joints = ["J_hook"]
+pos = ["-hook.pivot[0]", "0", "-hook.pivot[1]"]
+[nodes.C_hook_pin]
+parent = "C_yoke"
+group = "valve"
+label = "Pivot pin of the hook"
+[nodes.C_hook_spring]
+parent = "C_yoke"
+group = "valve"
+label = "Spring of the hook, in its plunger"
+[nodes.C_hook_plunger]
+parent = "C_hook_spring"
+group = "valve"
+label = "Plunger that presses on the hook"
+joints = ["J_hook_plunger"]
+[nodes.C_trip_solenoid]
+parent = "C_yoke"
+group = "valve"
+label = "Trip solenoid with its holder"
+[nodes.C_solenoid_plunger]
+parent = "C_trip_solenoid"
+group = "valve"
+label = "Plunger of the solenoid"
+joints = ["J_plunger"]
+[nodes.C_hand_trip]
+parent = "C_solenoid_plunger"
+group = "valve"
+label = "Trip knob"
+
+# ---- the linkage and the overspeed trip
+[nodes.C_connecting_rod]
+parent = "C_trip_throttle_valve"
+group = "linkage"
+label = "Trip rod"
+joints = ["J_rod"]
+rpy = ["0", "atan2(rod.lift, rod.pull)", "0"]
+[nodes.C_rod_spring]
+parent = "C_trip_throttle_valve"
+group = "linkage"
+label = "Spring of the trip rod"
+assembly = true
+[nodes.C_head_lever]
+parent = "C_trip_throttle_valve"
+group = "linkage"
+label = "Head lever"
+joints = ["J_head_lever"]
+pos = ["-head_lever.pivot[0]", "0", "-head_lever.pivot[1]"]
+[nodes.C_head_lever_pin]
+parent = "C_trip_throttle_valve"
+group = "linkage"
+label = "Pivot pin of the head lever"
+[nodes.C_tappet]
+parent = "C_trip_throttle_valve"
+group = "linkage"
+label = "Tappet with its nut"
+joints = ["J_tappet"]
+[nodes.C_trip_lever]
+parent = "C_trip_throttle_valve"
+group = "linkage"
+label = "Trip lever"
+joints = ["J_trip_lever"]
+pos = ["-trip_lever.pivot[0]", "0", "-trip_lever.pivot[1]"]
+[nodes.C_trip_lever_pin]
+parent = "C_trip_throttle_valve"
+group = "linkage"
+label = "Pivot pin of the trip lever"
+[nodes.C_trip_bracket]
+parent = "C_trip_throttle_valve"
+group = "linkage"
+label = "Bracket of the overspeed trip"
+[nodes.C_overspeed_switch]
+parent = "C_trip_throttle_valve"
+group = "linkage"
+label = "Overspeed switch"
+[nodes.C_shaft_stub]
+parent = "C_trip_throttle_valve"
+group = "linkage"
+label = "Stub of the turbine shaft, in a plain stand"
+[nodes.C_overspeed_weight]
+parent = "C_trip_throttle_valve"
+group = "linkage"
+label = "Overspeed weight"
+[nodes.C_pipe_end]
+parent = "C_trip_throttle_valve"
+group = "linkage"
+label = "Ends of the steam pipe"
+[nodes.C_platform]
+parent = "C_trip_throttle_valve"
+group = "linkage"
+label = "Platform"
+
+# ---- connections: z points out
+[nodes.D_steam_in]
+parent = "C_trip_throttle_valve"
+label = "Steam in, the inlet flange's face"
+pos = ["-body.length / 2", "0", "0"]
+rpy = ["0", "-pi / 2", "0"]
+[nodes.D_steam_out]
+parent = "C_trip_throttle_valve"
+label = "Steam out, to the governor valve, the outlet flange's face"
+pos = ["body.length / 2", "0", "0"]
+rpy = ["0", "pi / 2", "0"]
+[nodes.D_valve_motor]
+parent = "C_valve_drive"
+label = "Power of the valve's motor, at its terminal box"
+pos = ["(drive.motor[1] + drive.motor[2]) / 2", "0", "drive.motor[3] - drive.motor[0] / 2 - drive.box[4] * 3"]
+rpy = ["pi", "0", "0"]
+[nodes.D_trip_signal]
+parent = "C_trip_solenoid"
+label = "Trip signal, at the solenoid's box"
+pos = ["solenoid.body[0]", "solenoid.body[1] + solenoid.body[2] / 2 + solenoid.box[1] / 2", "(solenoid.body[3] + solenoid.body[4]) / 2 - solenoid.box[2] / 2"]
+rpy = ["pi", "0", "0"]
+[nodes.D_position]
+parent = "C_position_switches"
+label = "Open and shut, to the control room, at the gland under the switches in the drive"
+pos = ["-drive.box[0] / 2 - switches.cover[1] / 2", "0", "switches.cover[2] - switches.cover[0] / 2 - switches.cover[3]"]
+rpy = ["pi", "0", "0"]
+
+# ---- what moves. Leading: screw, nut, hook, rod, tappet, plunger; the rest follows one of them.
+[joints.J_screw]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "0"
+upper = "stem.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_stem]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "0"
+upper = "stem.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_screw", points = [["0", "0"], ["stem.travel", "stem.travel"]] }
+[joints.J_disc]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "-stem.lift"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_screw", points = [["0", "0"], ["stem.lift", "-stem.lift"], ["stem.travel", "-stem.lift"]] }
+[joints.J_nut]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "-stem.travel"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_latch]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["latch.pivot[0]", "0", "latch.pivot[1]"]
+lower = "atan2(nut.pins[1] - stem.travel - latch.pivot[1], -latch.pivot[0]) - atan2(nut.pins[1] - latch.pivot[1], -latch.pivot[0])"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_nut", points = [["-stem.travel", "atan2(nut.pins[1] - stem.travel - latch.pivot[1], -latch.pivot[0]) - atan2(nut.pins[1] - latch.pivot[1], -latch.pivot[0])"], ["-stem.travel * 3 / 4", "atan2(nut.pins[1] - stem.travel * 3 / 4 - latch.pivot[1], -latch.pivot[0]) - atan2(nut.pins[1] - latch.pivot[1], -latch.pivot[0])"], ["-stem.travel / 2", "atan2(nut.pins[1] - stem.travel / 2 - latch.pivot[1], -latch.pivot[0]) - atan2(nut.pins[1] - latch.pivot[1], -latch.pivot[0])"], ["-stem.travel / 4", "atan2(nut.pins[1] - stem.travel / 4 - latch.pivot[1], -latch.pivot[0]) - atan2(nut.pins[1] - latch.pivot[1], -latch.pivot[0])"], ["0", "0"]] }
+[joints.J_hook]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["hook.pivot[0]", "0", "hook.pivot[1]"]
+lower = "0"
+upper = "hook.swing"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_hook_plunger]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "0"
+upper = "(hook.spring[0] - hook.pivot[0]) * tan(hook.swing) + (hook.outline[3][1] - hook.pivot[1]) * (1 / cos(hook.swing) - 1)"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_hook", points = [["0", "0"], ["hook.swing / 4", "(hook.spring[0] - hook.pivot[0]) * tan(hook.swing / 4) + (hook.outline[3][1] - hook.pivot[1]) * (1 / cos(hook.swing / 4) - 1)"], ["hook.swing / 2", "(hook.spring[0] - hook.pivot[0]) * tan(hook.swing / 2) + (hook.outline[3][1] - hook.pivot[1]) * (1 / cos(hook.swing / 2) - 1)"], ["hook.swing * 3 / 4", "(hook.spring[0] - hook.pivot[0]) * tan(hook.swing * 3 / 4) + (hook.outline[3][1] - hook.pivot[1]) * (1 / cos(hook.swing * 3 / 4) - 1)"], ["hook.swing", "(hook.spring[0] - hook.pivot[0]) * tan(hook.swing) + (hook.outline[3][1] - hook.pivot[1]) * (1 / cos(hook.swing) - 1)"]] }
+[joints.J_plunger]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "0"
+upper = "solenoid.travel"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_rod]
+type = "prismatic"
+axis = [1, 0, 0]
+rpy = ["0", "-atan2(rod.lift, rod.pull)", "0"]
+lower = "0"
+upper = "sqrt(rod.pull * rod.pull + rod.lift * rod.lift)"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_head_lever]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["head_lever.pivot[0]", "0", "head_lever.pivot[1]"]
+lower = "0"
+upper = "head_lever.swing"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_rod", points = [["0", "0"], ["sqrt(rod.pull * rod.pull + rod.lift * rod.lift)", "head_lever.swing"]] }
+[joints.J_tappet]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "0"
+upper = "tappet.jump[0]"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_trip_lever]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["trip_lever.pivot[0]", "0", "trip_lever.pivot[1]"]
+lower = "0"
+upper = "trip_lever.swing[1]"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_tappet", points = [["0", "0"], ["tappet.jump[1]", "trip_lever.swing[0]"], ["tappet.jump[0]", "trip_lever.swing[1]"]] }
+
+
+# ---- the springs, in pieces: no joint stretches a part, so each piece goes its share of the way
+[nodes.C_spring_1]
+parent = "C_closing_spring"
+group = "valve"
+label = "Closing spring, turn 1 from the nut"
+joints = ["J_spring_1"]
+[nodes.C_spring_2]
+parent = "C_closing_spring"
+group = "valve"
+label = "Closing spring, turn 2 from the nut"
+joints = ["J_spring_2"]
+[nodes.C_spring_3]
+parent = "C_closing_spring"
+group = "valve"
+label = "Closing spring, turn 3 from the nut"
+joints = ["J_spring_3"]
+[nodes.C_spring_4]
+parent = "C_closing_spring"
+group = "valve"
+label = "Closing spring, turn 4 from the nut"
+joints = ["J_spring_4"]
+[nodes.C_spring_5]
+parent = "C_closing_spring"
+group = "valve"
+label = "Closing spring, turn 5 from the nut"
+joints = ["J_spring_5"]
+[nodes.C_spring_6]
+parent = "C_closing_spring"
+group = "valve"
+label = "Closing spring, turn 6 from the nut"
+joints = ["J_spring_6"]
+[nodes.C_spring_7]
+parent = "C_closing_spring"
+group = "valve"
+label = "Closing spring, turn 7 from the nut"
+joints = ["J_spring_7"]
+[nodes.C_spring_8]
+parent = "C_closing_spring"
+group = "valve"
+label = "Closing spring, turn 8 from the nut"
+joints = ["J_spring_8"]
+[nodes.C_spring_9]
+parent = "C_closing_spring"
+group = "valve"
+label = "Closing spring, turn 9 from the nut"
+joints = ["J_spring_9"]
+[nodes.C_spring_10]
+parent = "C_closing_spring"
+group = "valve"
+label = "Closing spring, turn 10 from the nut"
+joints = ["J_spring_10"]
+[nodes.C_spring_11]
+parent = "C_closing_spring"
+group = "valve"
+label = "Closing spring, turn 11 from the nut"
+joints = ["J_spring_11"]
+[nodes.C_rod_spring_1]
+parent = "C_rod_spring"
+group = "linkage"
+label = "Spring of the trip rod, piece 1 from the rod"
+joints = ["J_rod_spring_1"]
+rpy = ["0", "atan2(rod.lift, rod.pull)", "0"]
+[nodes.C_rod_spring_2]
+parent = "C_rod_spring"
+group = "linkage"
+label = "Spring of the trip rod, piece 2 from the rod"
+joints = ["J_rod_spring_2"]
+rpy = ["0", "atan2(rod.lift, rod.pull)", "0"]
+[nodes.C_rod_spring_3]
+parent = "C_rod_spring"
+group = "linkage"
+label = "Spring of the trip rod, piece 3 from the rod"
+joints = ["J_rod_spring_3"]
+rpy = ["0", "atan2(rod.lift, rod.pull)", "0"]
+[nodes.C_rod_spring_4]
+parent = "C_rod_spring"
+group = "linkage"
+label = "Spring of the trip rod, piece 4 from the rod"
+joints = ["J_rod_spring_4"]
+rpy = ["0", "atan2(rod.lift, rod.pull)", "0"]
+[nodes.C_rod_spring_5]
+parent = "C_rod_spring"
+group = "linkage"
+label = "Spring of the trip rod, piece 5 from the rod"
+joints = ["J_rod_spring_5"]
+rpy = ["0", "atan2(rod.lift, rod.pull)", "0"]
+[joints.J_spring_1]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "-stem.travel * (1 - (2 * 1 - 1) / (2 * spring.turns))"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_nut", points = [["-stem.travel", "-stem.travel * (1 - (2 * 1 - 1) / (2 * spring.turns))"], ["0", "0"]] }
+[joints.J_spring_2]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "-stem.travel * (1 - (2 * 2 - 1) / (2 * spring.turns))"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_nut", points = [["-stem.travel", "-stem.travel * (1 - (2 * 2 - 1) / (2 * spring.turns))"], ["0", "0"]] }
+[joints.J_spring_3]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "-stem.travel * (1 - (2 * 3 - 1) / (2 * spring.turns))"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_nut", points = [["-stem.travel", "-stem.travel * (1 - (2 * 3 - 1) / (2 * spring.turns))"], ["0", "0"]] }
+[joints.J_spring_4]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "-stem.travel * (1 - (2 * 4 - 1) / (2 * spring.turns))"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_nut", points = [["-stem.travel", "-stem.travel * (1 - (2 * 4 - 1) / (2 * spring.turns))"], ["0", "0"]] }
+[joints.J_spring_5]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "-stem.travel * (1 - (2 * 5 - 1) / (2 * spring.turns))"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_nut", points = [["-stem.travel", "-stem.travel * (1 - (2 * 5 - 1) / (2 * spring.turns))"], ["0", "0"]] }
+[joints.J_spring_6]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "-stem.travel * (1 - (2 * 6 - 1) / (2 * spring.turns))"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_nut", points = [["-stem.travel", "-stem.travel * (1 - (2 * 6 - 1) / (2 * spring.turns))"], ["0", "0"]] }
+[joints.J_spring_7]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "-stem.travel * (1 - (2 * 7 - 1) / (2 * spring.turns))"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_nut", points = [["-stem.travel", "-stem.travel * (1 - (2 * 7 - 1) / (2 * spring.turns))"], ["0", "0"]] }
+[joints.J_spring_8]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "-stem.travel * (1 - (2 * 8 - 1) / (2 * spring.turns))"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_nut", points = [["-stem.travel", "-stem.travel * (1 - (2 * 8 - 1) / (2 * spring.turns))"], ["0", "0"]] }
+[joints.J_spring_9]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "-stem.travel * (1 - (2 * 9 - 1) / (2 * spring.turns))"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_nut", points = [["-stem.travel", "-stem.travel * (1 - (2 * 9 - 1) / (2 * spring.turns))"], ["0", "0"]] }
+[joints.J_spring_10]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "-stem.travel * (1 - (2 * 10 - 1) / (2 * spring.turns))"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_nut", points = [["-stem.travel", "-stem.travel * (1 - (2 * 10 - 1) / (2 * spring.turns))"], ["0", "0"]] }
+[joints.J_spring_11]
+type = "prismatic"
+axis = [0, 0, 1]
+lower = "-stem.travel * (1 - (2 * 11 - 1) / (2 * spring.turns))"
+upper = "0"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_nut", points = [["-stem.travel", "-stem.travel * (1 - (2 * 11 - 1) / (2 * spring.turns))"], ["0", "0"]] }
+[joints.J_rod_spring_1]
+type = "prismatic"
+axis = [1, 0, 0]
+rpy = ["0", "-atan2(rod.lift, rod.pull)", "0"]
+lower = "0"
+upper = "sqrt(rod.pull * rod.pull + rod.lift * rod.lift) * (1 - (2 * 1 - 1) / (2 * rod_spring.pieces))"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_rod", points = [["0", "0"], ["sqrt(rod.pull * rod.pull + rod.lift * rod.lift)", "sqrt(rod.pull * rod.pull + rod.lift * rod.lift) * (1 - (2 * 1 - 1) / (2 * rod_spring.pieces))"]] }
+[joints.J_rod_spring_2]
+type = "prismatic"
+axis = [1, 0, 0]
+rpy = ["0", "-atan2(rod.lift, rod.pull)", "0"]
+lower = "0"
+upper = "sqrt(rod.pull * rod.pull + rod.lift * rod.lift) * (1 - (2 * 2 - 1) / (2 * rod_spring.pieces))"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_rod", points = [["0", "0"], ["sqrt(rod.pull * rod.pull + rod.lift * rod.lift)", "sqrt(rod.pull * rod.pull + rod.lift * rod.lift) * (1 - (2 * 2 - 1) / (2 * rod_spring.pieces))"]] }
+[joints.J_rod_spring_3]
+type = "prismatic"
+axis = [1, 0, 0]
+rpy = ["0", "-atan2(rod.lift, rod.pull)", "0"]
+lower = "0"
+upper = "sqrt(rod.pull * rod.pull + rod.lift * rod.lift) * (1 - (2 * 3 - 1) / (2 * rod_spring.pieces))"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_rod", points = [["0", "0"], ["sqrt(rod.pull * rod.pull + rod.lift * rod.lift)", "sqrt(rod.pull * rod.pull + rod.lift * rod.lift) * (1 - (2 * 3 - 1) / (2 * rod_spring.pieces))"]] }
+[joints.J_rod_spring_4]
+type = "prismatic"
+axis = [1, 0, 0]
+rpy = ["0", "-atan2(rod.lift, rod.pull)", "0"]
+lower = "0"
+upper = "sqrt(rod.pull * rod.pull + rod.lift * rod.lift) * (1 - (2 * 4 - 1) / (2 * rod_spring.pieces))"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_rod", points = [["0", "0"], ["sqrt(rod.pull * rod.pull + rod.lift * rod.lift)", "sqrt(rod.pull * rod.pull + rod.lift * rod.lift) * (1 - (2 * 4 - 1) / (2 * rod_spring.pieces))"]] }
+[joints.J_rod_spring_5]
+type = "prismatic"
+axis = [1, 0, 0]
+rpy = ["0", "-atan2(rod.lift, rod.pull)", "0"]
+lower = "0"
+upper = "sqrt(rod.pull * rod.pull + rod.lift * rod.lift) * (1 - (2 * 5 - 1) / (2 * rod_spring.pieces))"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_rod", points = [["0", "0"], ["sqrt(rod.pull * rod.pull + rod.lift * rod.lift)", "sqrt(rod.pull * rod.pull + rod.lift * rod.lift) * (1 - (2 * 5 - 1) / (2 * rod_spring.pieces))"]] }
+
+[motion]
+J_screw = ["C_screw", "C_stem_coupling", "C_coupling_front", "C_coupling_back"]
+J_stem = ["C_valve_stem", "C_main_disc"]
+J_disc = ["C_main_disc"]
+J_nut = ["C_travelling_nut", "C_nut_pin_front", "C_nut_pin_back"]
+J_latch = ["C_trip_latch"]
+J_hook = ["C_trip_hook"]
+J_hook_plunger = ["C_hook_plunger"]
+J_plunger = ["C_solenoid_plunger", "C_hand_trip"]
+J_rod = ["C_connecting_rod"]
+J_head_lever = ["C_head_lever"]
+J_tappet = ["C_tappet"]
+J_trip_lever = ["C_trip_lever"]
+J_spring_1 = ["C_spring_1"]
+J_spring_2 = ["C_spring_2"]
+J_spring_3 = ["C_spring_3"]
+J_spring_4 = ["C_spring_4"]
+J_spring_5 = ["C_spring_5"]
+J_spring_6 = ["C_spring_6"]
+J_spring_7 = ["C_spring_7"]
+J_spring_8 = ["C_spring_8"]
+J_spring_9 = ["C_spring_9"]
+J_spring_10 = ["C_spring_10"]
+J_spring_11 = ["C_spring_11"]
+J_rod_spring_1 = ["C_rod_spring_1"]
+J_rod_spring_2 = ["C_rod_spring_2"]
+J_rod_spring_3 = ["C_rod_spring_3"]
+J_rod_spring_4 = ["C_rod_spring_4"]
+J_rod_spring_5 = ["C_rod_spring_5"]
+
+[ways]
+C_rod_spring = { moves = "ways.rod_spring", with = "C_connecting_rod" }
+C_connecting_rod = { moves = "ways.rod" }
+C_head_lever_pin = { moves = "ways.head_lever_pin" }
+C_head_lever = { moves = "ways.head_lever" }
+C_overspeed_switch = { moves = "ways.overspeed_switch" }
+C_trip_lever_pin = { moves = "ways.trip_lever_pin" }
+C_trip_lever = { moves = "ways.trip_lever" }
+C_tappet = { moves = "ways.tappet" }
+C_hook_pin = { moves = "ways.hook_pin" }
+C_trip_hook = { moves = "ways.hook" }
+C_hook_spring = { moves = "ways.hook_spring" }
+C_nut_pin_front = { moves = "ways.nut_pin_front" }
+C_nut_pin_back = { moves = "ways.nut_pin_back" }
+C_latch_pin = { moves = "ways.latch_pin" }
+C_trip_latch = { moves = "ways.latch" }
+C_coupling_front = { moves = "ways.coupling_front" }
+C_coupling_back = { moves = "ways.coupling_back" }
+C_cover_nuts = { moves = "ways.cover_nuts", with = "C_yoke" }
+C_yoke = { moves = "ways.yoke" }
+C_valve_stem = { moves = "ways.stem" }
+
+# ---- what people reach for, in the open: the wheel and the lever of the drive from the platform, the linkage and the trip knob from the floor
+[work.hand_wheel]
+node = "C_hand_wheel"
+label = "Rim of the hand wheel"
+things = "places on the rim"
+points = [["(wheel.size[0] - wheel.size[1]) / 2", "0", "wheel.top - wheel.size[1] / 2"], ["0", "(wheel.size[0] - wheel.size[1]) / 2", "wheel.top - wheel.size[1] / 2"], ["-(wheel.size[0] - wheel.size[1]) / 2", "0", "wheel.top - wheel.size[1] / 2"], ["0", "-(wheel.size[0] - wheel.size[1]) / 2", "wheel.top - wheel.size[1] / 2"]]
+stand = ["0", "platform.deck[2] + 0.35", "platform.deck[4]"]
+on = "platform"
+[work.change_over]
+node = "C_valve_drive"
+label = "Lever that changes the drive over to the wheel"
+things = "places on the lever"
+points = [["drive.lever[1]", "drive.box[0] / 2 + drive.box[4] * 3 / 2", "drive.lever[2]"], ["(drive.lever[0] + drive.lever[1]) / 2", "drive.box[0] / 2 + drive.box[4] * 3 / 2", "drive.lever[2]"]]
+stand = ["0", "platform.deck[2] + 0.35", "platform.deck[4]"]
+on = "platform"
+[work.trip_rod]
+node = "C_connecting_rod"
+label = "Collar of the trip rod, where it is pushed back"
+things = "places to push"
+points = [["rod.collar[2]", "rod.size[3] - rod.collar[0] / 2", "rod.collar[3]"], ["rod.collar[2] - rod.collar[1] * 4", "rod.size[3] - rod.size[0] / 2", "rod.collar[3] + rod.collar[1] * 4 * (rod.ends[1] - rod.ends[3]) / (rod.ends[2] - rod.ends[0])"]]
+stand = ["rod.collar[2]", "-0.6", "-place.floor"]
+on = "floor"
+[work.tappet]
+node = "C_tappet"
+label = "Nut of the tappet"
+things = "places to press"
+points = [["shaft.axis[0]", "0", "tappet.nut[2]"]]
+stand = ["shaft.axis[0]", "-0.65", "-place.floor"]
+on = "floor"
+[work.trip_lever]
+node = "C_trip_lever"
+label = "Outer end of the trip lever"
+things = "places to lift"
+points = [["trip_lever.end[0]", "0", "trip_lever.end[1]"]]
+stand = ["shaft.axis[0]", "-0.65", "-place.floor"]
+on = "floor"
+[work.trip_knob]
+node = "C_hand_trip"
+label = "Trip knob, pushed up from below"
+things = "places on the knob"
+points = [["solenoid.body[0]", "solenoid.body[1]", "solenoid.knob[1]"]]
+stand = ["solenoid.body[0]", "-0.45", "-place.floor"]
+on = "floor"
+[work.trip_knob_platform]
+node = "C_hand_trip"
+label = "Trip knob, pushed up from the platform"
+things = "places on the knob"
+points = [["solenoid.body[0]", "solenoid.body[1]", "solenoid.knob[1]"]]
+stand = ["platform.deck[1] - 0.4", "platform.deck[2] + 0.35", "platform.deck[4]"]
+on = "platform"

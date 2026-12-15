@@ -1,0 +1,444 @@
+# A representative spring-loaded main steam safety valve with its lifting lever, shut. Fictional: built from published sizes, not from photographs.
+# Its sizes and weight are those of the maker's boiler valve with the same seat and lift; the nuclear valve's own are not published. Its facts
+# (duty, masses, materials, what must be off first) are the shared component's (shared/components/src/common/main-steam-safety-valve); the
+# build does not read them; a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "lower-ring" is the node C_lower_ring here, its connection "cover-vent" is at D_cover_vent.
+# Nodes that are no part of the library are pieces of one that is: the cap is its shell, its levers, their pin and the release nut; the spring is
+# six pieces, so that it can be pressed by the lift; the spring washers are the lower plate, the upper plate and the thrust bearing.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is in the middle of the inlet face. Every part under the root is turned a quarter
+# round (stack.turn), so that the outlet points along +Y, the rods stand at -X and +X and the lifting lever hangs on the -Y side: a cut across Y
+# then runs through both rods and the yoke. Inside its turned frame a part is drawn as if the outlet pointed along X. Ways and work are in the
+# model's frame. Parts are drawn where they stand when the valve is shut; a part that turns has its frame on its pin.
+#
+# One joint leads: the long lever. The short lever, and what the release nut lifts (spindle, disc, holder, lower plate, the spring as far as it
+# is pressed), follow it. The lever lifts the disc a little once the play at the nut is taken up; in its last degrees the steam takes over and the
+# valve pops to its full lift (params: lever.pop).
+
+asset = "main-steam-safety-valve"
+title = "Main steam safety valve"
+frame = "Metres, right-handed, Z up. The origin is in the middle of the inlet face; Y points along the outlet, the yoke rods stand at -X and +X, the lifting lever hangs on the -Y side."
+groups = ["lower", "upper"]
+stage = { min = [-0.8, -0.8, -0.75], max = [0.8, 0.8, 1.9] }
+
+[materials]
+cast_paint     = { color = "#9a9fa1", metallic = 0.35, roughness = 0.64 }  # body and cover plate: castings in aluminium heat paint, matt
+yoke_paint     = { color = "#5f6f66", metallic = 0.1, roughness = 0.58 }   # yoke and cap: machine paint, a dark grey-green, so the top reads apart from the body
+cap_iron       = { color = "#4f5457", metallic = 0.3, roughness = 0.6 }    # levers: cast iron, painted dark
+machined       = { color = "#b4b9bc", metallic = 0.85, roughness = 0.32 }  # nozzle, rings, disc holder: machined stainless
+nickel_alloy   = { color = "#c4c2b9", metallic = 0.85, roughness = 0.28 }  # disc
+nickel_silver  = { color = "#bdb59c", metallic = 0.8, roughness = 0.36 }   # guide
+lapped         = { color = "#dfe2e3", metallic = 0.95, roughness = 0.12 }  # seat faces
+bright_rod     = { color = "#cfd3d5", metallic = 0.92, roughness = 0.2 }   # spindle, yoke rods: ground and bright
+bronze         = { color = "#9d8b68", metallic = 0.75, roughness = 0.42 }   # compression screw, aluminium bronze
+spring_paint   = { color = "#4f5a61", metallic = 0.25, roughness = 0.46 }  # spring
+plate_steel    = { color = "#a4aaae", metallic = 0.75, roughness = 0.36 }  # spring plates, machined
+ring_steel     = { color = "#9fa7ad", metallic = 0.8, roughness = 0.3 }    # the two rings, stainless, a shade off the nozzle and holder
+bearing_steel  = { color = "#d3d6d8", metallic = 0.9, roughness = 0.16 }   # thrust bearing
+fastener       = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }   # nuts, studs, pins: blackened steel
+pipe_steel     = { color = "#767c80", metallic = 0.45, roughness = 0.58 }  # the steam line it stands on
+platform_steel = { color = "#a3a69f", metallic = 0.5, roughness = 0.7 }    # the ring where the line passes the platform: galvanised
+gasket         = { color = "#303234", metallic = 0.2, roughness = 0.6 }    # spiral-wound gasket
+lead_seal      = { color = "#7b7f80", metallic = 0.5, roughness = 0.55 }   # seals of wire and lead
+
+[nodes.C_main_steam_safety_valve]
+label = "Main steam safety valve"
+assembly = true
+
+# ---- what it stands on, and the body
+[nodes.D_floor]
+parent = "C_main_steam_safety_valve"
+label = "Platform the valve is reached from, under the middle of the inlet"
+pos = ["0", "0", "-stack.platform"]
+
+[nodes.C_steam_line]
+parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
+group = "lower"
+label = "Branch of the steam line it stands on, with the inlet studs and the ring where it passes the platform (not part of the valve)"
+tags = ["surroundings"]
+[nodes.C_body]
+parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
+group = "lower"
+label = "Body"
+[nodes.D_inlet]
+parent = "C_body"
+label = "Inlet: middle of the inlet face"
+rpy = ["pi", "0", "0"]
+[nodes.D_outlet]
+parent = "C_body"
+label = "Outlet: middle of the outlet face"
+pos = ["stack.outlet[1]", "0", "stack.outlet[0]"]
+rpy = ["0", "pi / 2", "0"]
+[nodes.D_drain]
+parent = "C_body"
+label = "Drain: face of the drain boss, at the back"
+pos = ["-body.drain[2]", "0", "body.drain[0]"]
+rpy = ["0", "-pi / 2", "0"]
+[nodes.C_nozzle]
+parent = "C_body"
+group = "lower"
+label = "Nozzle with the seat"
+[nodes.C_lower_ring]
+parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
+group = "lower"
+label = "Lower ring"
+[nodes.C_guide]
+parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
+group = "lower"
+label = "Guide with the upper ring"
+[nodes.C_spindle]
+parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
+group = "lower"
+label = "Spindle"
+joints = ["J_lift"]
+[nodes.C_disc_holder]
+parent = "C_spindle"
+group = "lower"
+label = "Disc holder"
+[nodes.C_disc]
+parent = "C_spindle"
+group = "lower"
+label = "Disc"
+[nodes.C_cover_plate]
+parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
+group = "lower"
+label = "Cover plate"
+[nodes.D_cover_vent]
+parent = "C_cover_plate"
+label = "Vent of the cover: face of its boss"
+pos = ["-cover.vent[3]", "0", "cover.vent[2]"]
+rpy = ["0", "-pi / 2", "0"]
+
+# ---- the spring and what holds it
+[nodes.C_spring_washer]
+parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
+group = "upper"
+label = "Spring washers"
+assembly = true
+[nodes.C_lower_spring_washer]
+parent = "C_spring_washer"
+group = "upper"
+label = "Lower spring plate"
+joints = ["J_lower_plate"]
+[nodes.C_upper_spring_washer]
+parent = "C_spring_washer"
+group = "upper"
+label = "Upper spring plate"
+[nodes.C_thrust_bearing]
+parent = "C_spring_washer"
+group = "upper"
+label = "Thrust bearing with its adapter"
+[nodes.C_spring]
+parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
+group = "upper"
+label = "Spring"
+assembly = true
+[nodes.C_spring_1]
+parent = "C_spring"
+group = "upper"
+label = "Spring, lowest turns"
+joints = ["J_spring_1"]
+[nodes.C_spring_2]
+parent = "C_spring"
+group = "upper"
+label = "Spring, second turn"
+joints = ["J_spring_2"]
+[nodes.C_spring_3]
+parent = "C_spring"
+group = "upper"
+label = "Spring, third turn"
+joints = ["J_spring_3"]
+[nodes.C_spring_4]
+parent = "C_spring"
+group = "upper"
+label = "Spring, fourth turn"
+joints = ["J_spring_4"]
+[nodes.C_spring_5]
+parent = "C_spring"
+group = "upper"
+label = "Spring, fifth turn"
+joints = ["J_spring_5"]
+[nodes.C_spring_6]
+parent = "C_spring"
+group = "upper"
+label = "Spring, highest turns"
+[nodes.C_yoke_rod]
+parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
+group = "upper"
+label = "Yoke rods"
+[nodes.C_rod_nuts]
+parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
+group = "upper"
+label = "Nuts under the body's ears"
+[nodes.C_yoke]
+parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
+group = "upper"
+label = "Yoke with its screw"
+[nodes.C_yoke_nut]
+parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
+group = "upper"
+label = "Nuts of the yoke"
+
+# ---- the cap and the lifting gear
+[nodes.C_cap]
+parent = "C_main_steam_safety_valve"
+rpy = ["0", "0", "stack.turn"]
+group = "upper"
+label = "Cap with the lifting levers"
+assembly = true
+[nodes.C_lever_pin]
+parent = "C_cap"
+group = "upper"
+label = "Pin of the short lever"
+[nodes.C_short_lever]
+parent = "C_cap"
+group = "upper"
+label = "Short lever"
+joints = ["J_fork"]
+[nodes.C_cap_shell]
+parent = "C_cap"
+group = "upper"
+label = "Cap"
+[nodes.C_long_lever]
+parent = "C_cap_shell"
+group = "upper"
+label = "Long lifting lever"
+joints = ["J_lever"]
+[nodes.C_release_nut]
+parent = "C_cap"
+group = "upper"
+label = "Release nut"
+joints = ["J_release_nut"]
+
+# ---- the joints. B: the turn of the short lever when the long one is out all the way. Its nose lies on the head of the long lever.
+[joints.J_lever]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["-lever.pin[0]", "0", "stack.top - lever.pin[1]"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "lever.turn"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+[joints.J_fork]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["fork.pin", "0", "release.nut[1] - fork.play - fork.thick / 2"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "pi / 12"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_lever", points = [
+  ["0", "0"],
+  ["lever.turn / 2", "asin((lever.head[0] * sin(lever.turn / 2) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn / 2) - 1)) / (fork.pin + lever.pin[0] + lever.head[0]))"],
+  ["lever.turn", "asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0]))"],
+] }
+# What the release nut lifts. Points: lever turned, lift. The play is taken up first; then the short lever lifts the disc a little; in the last
+# degrees the steam under the disc holder takes over and lifts it all the way.
+[joints.J_lift]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "spindle.lift"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_lever", points = [
+  ["0", "0"],
+  ["lever.turn * asin(fork.play / fork.pin) / asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0]))", "0"],
+  ["lever.turn - lever.pop", "fork.pin * sin(asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0])) * (lever.turn - lever.pop) / lever.turn) - fork.play"],
+  ["lever.turn", "spindle.lift"],
+] }
+[joints.J_release_nut]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "spindle.lift"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_lever", points = [
+  ["0", "0"],
+  ["lever.turn * asin(fork.play / fork.pin) / asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0]))", "0"],
+  ["lever.turn - lever.pop", "fork.pin * sin(asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0])) * (lever.turn - lever.pop) / lever.turn) - fork.play"],
+  ["lever.turn", "spindle.lift"],
+] }
+[joints.J_lower_plate]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "spindle.lift"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_lever", points = [
+  ["0", "0"],
+  ["lever.turn * asin(fork.play / fork.pin) / asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0]))", "0"],
+  ["lever.turn - lever.pop", "fork.pin * sin(asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0])) * (lever.turn - lever.pop) / lever.turn) - fork.play"],
+  ["lever.turn", "spindle.lift"],
+] }
+# The spring is pressed by the lift: its lowest turns go up with the lower plate, its highest stay under the upper plate, those between go
+# part of the way, each by its share (spring.shares).
+[joints.J_spring_1]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "spindle.lift"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_lever", points = [
+  ["0", "0"],
+  ["lever.turn * asin(fork.play / fork.pin) / asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0]))", "0"],
+  ["lever.turn - lever.pop", "spring.shares[0] * (fork.pin * sin(asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0])) * (lever.turn - lever.pop) / lever.turn) - fork.play)"],
+  ["lever.turn", "spring.shares[0] * spindle.lift"],
+] }
+[joints.J_spring_2]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "spindle.lift"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_lever", points = [
+  ["0", "0"],
+  ["lever.turn * asin(fork.play / fork.pin) / asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0]))", "0"],
+  ["lever.turn - lever.pop", "spring.shares[1] * (fork.pin * sin(asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0])) * (lever.turn - lever.pop) / lever.turn) - fork.play)"],
+  ["lever.turn", "spring.shares[1] * spindle.lift"],
+] }
+[joints.J_spring_3]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "spindle.lift"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_lever", points = [
+  ["0", "0"],
+  ["lever.turn * asin(fork.play / fork.pin) / asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0]))", "0"],
+  ["lever.turn - lever.pop", "spring.shares[2] * (fork.pin * sin(asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0])) * (lever.turn - lever.pop) / lever.turn) - fork.play)"],
+  ["lever.turn", "spring.shares[2] * spindle.lift"],
+] }
+[joints.J_spring_4]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "spindle.lift"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_lever", points = [
+  ["0", "0"],
+  ["lever.turn * asin(fork.play / fork.pin) / asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0]))", "0"],
+  ["lever.turn - lever.pop", "spring.shares[3] * (fork.pin * sin(asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0])) * (lever.turn - lever.pop) / lever.turn) - fork.play)"],
+  ["lever.turn", "spring.shares[3] * spindle.lift"],
+] }
+[joints.J_spring_5]
+type = "prismatic"
+axis = [0, 0, 1]
+pos = ["0", "0", "0"]
+rpy = ["0", "0", "0"]
+lower = "0"
+upper = "spindle.lift"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_lever", points = [
+  ["0", "0"],
+  ["lever.turn * asin(fork.play / fork.pin) / asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0]))", "0"],
+  ["lever.turn - lever.pop", "spring.shares[4] * (fork.pin * sin(asin((lever.head[0] * sin(lever.turn) + (release.nut[1] - fork.play - fork.thick - lever.head[1] - stack.top + lever.pin[1]) * (cos(lever.turn) - 1)) / (fork.pin + lever.pin[0] + lever.head[0])) * (lever.turn - lever.pop) / lever.turn) - fork.play)"],
+  ["lever.turn", "spring.shares[4] * spindle.lift"],
+] }
+
+[motion]
+J_lever = ["C_long_lever"]
+J_fork = ["C_short_lever"]
+J_lift = ["C_spindle", "C_disc_holder", "C_disc"]
+J_release_nut = ["C_release_nut"]
+J_lower_plate = ["C_lower_spring_washer"]
+J_spring_1 = ["C_spring_1"]
+J_spring_2 = ["C_spring_2"]
+J_spring_3 = ["C_spring_3"]
+J_spring_4 = ["C_spring_4"]
+J_spring_5 = ["C_spring_5"]
+
+# ---- the order in which it is taken apart, as the maker publishes it ([3] p. 23 to 25); params: [ways]
+[ways]
+C_lever_pin = { moves = "ways.lever_pin" }
+C_short_lever = { moves = "ways.short_lever" }
+C_cap_shell = { moves = "ways.cap_shell" }
+C_release_nut = { moves = "ways.release_nut" }
+C_yoke_nut = { moves = "ways.yoke_nut" }
+C_yoke = { moves = "ways.yoke" }
+C_thrust_bearing = { moves = "ways.thrust_bearing" }
+C_upper_spring_washer = { moves = "ways.upper_spring_washer" }
+C_spring = { moves = "ways.spring" }
+C_lower_spring_washer = { moves = "ways.lower_spring_washer" }
+C_cover_plate = { moves = "ways.cover_plate" }
+C_spindle = { moves = "ways.spindle" }
+C_disc = { moves = "ways.disc" }
+C_disc_holder = { moves = "ways.disc_holder" }
+C_guide = { moves = "ways.guide" }
+C_lower_ring = { moves = "ways.lower_ring" }
+C_rod_nuts = { moves = "ways.rod_nuts" }
+C_yoke_rod = { moves = "ways.yoke_rod" }
+C_body = { moves = "ways.body" }
+
+# ---- what people reach for, in the open, from the platform beside the valve (stack.platform below the inlet face). The place to stand is
+# written here, not in params: 0.25 m out from the eye of the lever, and a step of 0.8 m for the nuts of the yoke (job notes).
+[work.lever_eye]
+node = "C_long_lever"
+label = "Eye of the lifting lever: reached only to hook a rope on, the line not under pressure; the lever is pulled by the rope from a safe place"
+things = "eye"
+points = [["0", "-lever.pin[0] - sqrt(lever.length * lever.length - (stack.top - lever.pin[1] - lever.eye_z) * (stack.top - lever.pin[1] - lever.eye_z)) - lever.eye[0] / 2", "lever.eye_z"]]
+stand = ["0", "-lever.pin[0] - sqrt(lever.length * lever.length - (stack.top - lever.pin[1] - lever.eye_z) * (stack.top - lever.pin[1] - lever.eye_z)) - lever.eye[0] / 2 - 0.25", "-stack.platform"]
+on = "platform"
+[work.yoke_nuts]
+node = "C_yoke_nut"
+label = "Nuts on the yoke"
+things = "nuts"
+points = [["-rods.place", "-rods.nut[0] / 2", "yoke.yoke[2] + rods.nut[1] / 2"], ["rods.place", "-rods.nut[0] / 2", "yoke.yoke[2] + rods.nut[1] / 2"]]
+stand = ["0", "-0.35", "0.8 - stack.platform"]
+on = "step"

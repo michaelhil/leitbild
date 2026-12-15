@@ -1,0 +1,3 @@
+# The 3-D shape of the shared component of the same name (shared/components/src/common): its facts are stated there, once.
+# Of the turbine it guards only a stub of the shaft is drawn, of the pump nothing.
+roles = ["equipment"]
