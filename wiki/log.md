@@ -3257,7 +3257,7 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   upper bound that nothing passes, and the test tries it with every stone as large as it can be.
 - Open: nobody from the trade has seen it; a rig does not drive it yet; no lesson on the remote station and none on the walk round the machine.
 
-## 2026-12-15 · Finishing round on looks: three of the ten components, and every cut (branch, not released)
+## 2026-12-15 · Finishing round on looks: four of the ten components, and every cut (branch, not released)
 
 - **Cuts, every component:** parts that touch in a cut now differ in shade, each in its own colour (`viewer/src/component-cut.ts`). Before, steel on steel ran into one beige face. The shade
   depends on the model as built and on the plane alone, so one address always gives one picture.
@@ -3265,6 +3265,6 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 - **Trip-and-throttle valve:** a cast pedestal with windows for a plain box, coupling halves on both ends of the shaft, open grating on platform and steps, the lagging one solid round the bend.
 - **Main steam safety valve:** the steam line it stands on is lagged, with bands; it was a bare stump.
 - A fresh designer, shown only pictures: trip valve and safety valve level with the coolant pump, the heat exchanger still cheaper (large bare plates, a blank nameplate). From that list: one
-  shade for a spring drawn in pieces, the platform's corner closed, truer rims on the valve body.
-- Left: the diesel injector's own page cuts it slantwise, for its lean is drawn into its shapes; rows of six-sided holes on the switchgear read as sunk bolts.
+  shade for a spring drawn in pieces, the platform's corner closed, truer rims on the valve body, and the switchgear's holes beside the rubber edge of its front (half over it they looked like sunk bolts).
+- Left: the diesel injector's own page cuts it slantwise, for its lean is drawn into its shapes.
 - All of it is our own drawing, and the parameters say so. Nothing changed in the facts, the jobs or how a part comes out.
