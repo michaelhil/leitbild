@@ -1,0 +1,318 @@
+# The valve that shuts off the steam of a feedwater pump's turbine when it runs too fast, with its hand wheel, the rod that trips it and the overspeed trip at the turbine shaft. Fictional: no real valve has all these values.
+# For understanding and planning, not for carrying out work. Pages are those of the PDF.
+#
+# Decided for the model: it comes apart as far as the latch, the linkage, the bonnet and the stem with its disc and pilot; their weights are worked out from our own sizes, since no open
+# source has a weight. One job: reset the trip by hand. See and reach in the open, from the floor and from a platform. The states (open, tripped, turned shut, latched) are joints that
+# move; a joint can follow another. No run: nobody publishes how fast it shuts. Of the turbine only a plain stub of its shaft is drawn, of the pump nothing; the page says so.
+# Sizes, joints and states: trip-throttle-valve.shape.md. The job: trip-throttle-valve.job-notes.md.
+#
+# Size from one maker ([1]), inside from a training drawing of another ([2] p. 16), forces from a third ([3]): no real valve has all these values.
+# The bulletin's table ends at 6.2 MPa; ours stands at up to 7.8.
+#
+# Does the value set fit together? (own arithmetic)
+#   pull      7.83 MPa on a seat of 56 mm = 19.3 kN, the published pull. The seat is chosen for that. Left out: the steam also pushes the stem of 28 out, 4.8 kN, which helps.
+#   torque    screw 38 x 6.35, friction 0.15: arm 3.74 mm, 72 N.m. The screw turns and the stem does not, so a washer between them rubs too: 14.2 mm x 0.15 x 19.3 kN = 41. Together 113 N.m, on a wheel of 305 mm 741 N.
+#   dry       the pull found in a test (23.6 kN) and friction 0.20: 177 N.m, 1,160 N.
+#   turns     45 / 6.35 = 7.1. In the published 8 s that is 53 turns a minute for the drive: plausible.
+#   by hand?  nearly everybody can give 13.7 to 24.1 N.m, average people 52 to 75 (sheet of the gate valve, [8] there): 113 is too much for most. With the steam shut off before the valve it turns lightly, and that is how a plant's own task begins ([5] p. 134).
+#   trip      125 % of 4,350 = 5,438 a minute; [9] has the rule in numbers: 4,500 on a set of 3,600.
+label = "Trip-and-throttle valve"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Shuts off the steam of a small turbine when it runs too fast or is told to stop, and stays shut until it has been latched again.", label = "What it does" }
+real-and-ours = { value = "Size from one maker, inside from a training drawing of another, forces from a third: no real valve has all these values. Stroke, screw, seat, pilot, spring, linkage, rod travel, heights, number of turns, the weights of the parts, the platform, and torque and force at the wheel are ours. Turbine and pump are not shown.", label = "What is real here and what is ours" }
+sources = { value = [
+  "[1] Maker's bulletin 8C, throttle and trip valves, 2024, https://www.s-k.com/wp-content/uploads/2024/10/8C_throttle_trip_valves_brochure.pdf, read",
+  "[2] Regulator's training manual, chapter 2.7, turbine-driven cooling system, 2011, https://www.nrc.gov/docs/ml1125/ml11258a311.pdf, read",
+  "[3] Special inspection 05000483/2009009: a trip valve that stuck, 2009, https://www.nrc.gov/docs/ML0927/ML092730656.pdf, read",
+  "[4] Special inspection 05000348/2022050: a reset that failed, 2022, https://www.nrc.gov/docs/ML2227/ML22272A557.pdf, read",
+  "[5] Operator examination of a plant, task 217000-14, reset the overspeed trip, p. 130 to 139, 2017, https://www.nrc.gov/docs/ML1721/ML17214A232.pdf, read",
+  "[6] Regulator's study AEOD/N402, five trip valves left tripped, 1984, https://www.nrc.gov/docs/ML2009/ML20093G682.pdf, read",
+  "[7] Inspection guide for a feedwater system, NUREG/CR-5898, https://www.osti.gov/servlets/purl/6899375, read",
+  "[8] Auxiliary feedwater systems described, national laboratory, https://nrcoe.inl.gov/publicdocs/SystemStudies/afw-system-description.pdf, read",
+  "[9] Information notice 90-45, overspeed of two feedwater turbines, 1990, https://www.nrc.gov/reading-rm/doc-collections/gen-comm/info-notices/1990/in90045.html, extract",
+  "[10] Updated final safety analysis report of a plant, table 10.5-1, 2016, https://www.nrc.gov/docs/ML1634/ML16342C405.pdf, read",
+], label = "Sources" }
+two-resets = { value = "Two things: the linkage at the turbine, and the latch on the valve. An electric trip undoes only the latch. On some sets either can be put back without the other, and then the valve stays shut.", label = "What has to be reset after it ran too fast", class = "document", evidence = "[7] p. 19 and 32; [6] p. 4 and 7; [2] p. 7 and 8." }
+# how big it is
+nominal-size = { value = "102 mm", unit = "mm", label = "Nominal size", class = "document", evidence = "[1] p. 4: 4 inch. [3] p. 28 names 4 inch valves of this kind." }
+length-over-flanges = { value = "432 mm", unit = "mm", label = "Length over the flanges", class = "document", evidence = "[1] p. 4: 17 inches, approximate, for up to 6.2 MPa." }
+depth-below-pipe = { value = "138 mm", unit = "mm", label = "Underside below the middle of the pipe", class = "document", evidence = "[1] p. 4: 5 7/16 inches, approximate." }
+height-without-motor = { value = "808 mm", unit = "mm", label = "Middle of the pipe to the top of the wheel, same valve without a motor", class = "document", evidence = "[1] p. 4: 31 13/16 inches, valve open, approximate." }
+height-above-pipe = { value = "1071 mm", unit = "mm", range = 150, label = "Middle of the pipe to the top of the wheel, with the motor drive", class = "assumed", evidence = "Own: proportions of the drawing in [2] p. 16, and room for a hand between wheel and motor." }
+hand-wheel-diameter = { value = "305 mm", unit = "mm", label = "Hand wheel", class = "document", evidence = "[1] p. 4: 12 inches." }
+# where a hand or an eye has to go
+wheel-height = { value = "2160 mm", unit = "mm", range = 200, label = "Hand wheel above the floor", class = "decided", evidence = "Ours: pipe at 1,100. At a real plant the valve was reached by crawling or overhead, standing on insulation ([3] p. 51, 58)." }
+latch-height = { value = "1760 mm", unit = "mm", range = 200, label = "Latch above the floor", class = "decided", evidence = "Ours, from the pipe at 1,100." }
+knob-height = { value = "1620 mm", unit = "mm", range = 200, label = "Trip knob above the floor", class = "decided", evidence = "Ours, from the pipe at 1,100." }
+linkage-height = { value = "1210 mm", unit = "mm", range = 150, label = "Overspeed trip above the floor, at the nut of the tappet", class = "decided", evidence = "Ours: shaft at 900, proportions of the drawing in [2] p. 16." }
+# what it does, in numbers
+steam-pressure = { value = "7.83 MPa", allowed = [1.03, 7.83], label = "Steam pressure before it, gauge", class = "document", evidence = "[2] p. 8: 150 to 1,135 psig, for a turbine of this kind." }
+turbine-speed = { value = "4350 rpm", label = "Speed of the turbine it guards", class = "document", evidence = "[10], the table. Others run at 3,600 ([9]) and 4,000 ([4] p. 16)." }
+electric-trip-speed = { value = "5003 rpm", allowed = [4785, 5003], label = "Speed at which the electric trip acts", class = "computed", evidence = "115 % of the speed, [8] p. 10; [2] p. 13 has 110 % for another type of plant." }
+mechanical-trip-speed = { value = "5438 rpm", label = "Speed at which the mechanical trip acts", class = "computed", evidence = "125 % of the speed, [8] p. 10 and [2] p. 13; [9] has 4,500 on a set of 3,600." }
+valve-opening-time = { value = "8 s", label = "Time its motor takes to open it", class = "document", evidence = "[4] p. 13 and 16. Too fast for the governor when steam already stands before it." }
+latch-time = { value = "10 s", label = "Time the control room holds the switch to latch it", class = "document", evidence = "[6] p. 2 and 6, one plant. Let go sooner, it looks reset and is not." }
+valve-stroke = { value = "45 mm", unit = "mm", range = 15, label = "How far the valve opens", class = "assumed", evidence = "Own, after the proportions of the drawing in [2] p. 16." }
+rod-travel = { value = "25 mm", unit = "mm", range = 5, label = "How far the trip rod goes towards the turbine when it trips", class = "assumed", evidence = "Own: enough to pull the hook clear of the latch." }
+# the hand on the wheel
+opening-force = { value = "19.3 kN", unit = "kN", allowed = [14.1, 31.6], label = "Pull on the stem to open it against full steam pressure", class = "document", evidence = "[3] p. 29: 4,350 lbf, for the pressure difference alone; with the steam shut off before it, next to nothing. 5,316 were found in a test (23.6 kN), 7,106 are the most allowed." }
+wheel-torque = { value = "113 N.m", range = 35, label = "Torque on the wheel to open it, against full steam pressure", class = "computed", evidence = "Thread 72, washer at the coupling 41; friction 0.15, own screw. With the pull found in a test and dry grease 177." }
+wheel-force = { value = "741 N", unit = "N", range = 210, label = "Force at the rim to open it, against full steam pressure", class = "computed", evidence = "113 N.m on a wheel of 305 mm, for both hands together. With the pull found in a test and dry grease 1,160." }
+wheel-turns = { value = 7, range = 3, label = "Turns to latch it, and again to open it", class = "computed", evidence = "45 mm on a pitch of 6.35 mm, both ours." }
+valve-temperature = { value = "422 K", allowed = [386, 422], label = "Hottest place a hand comes near, after a run", class = "document", evidence = "[3] p. 22: coupling near 300 °F after a run. At rest 272 °F there and 235 °F at the nut, on a valve that always has steam before it; ours waits with the steam shut off and is cooler." }
+# looking after it
+grease-interval = { value = "1.5 y", allowed = [1.5, 2], label = "Time between greasings", class = "document", evidence = "[3] p. 17: 18 to 24 months. One was left for about 20 and stuck (p. 29)." }
+valve-life = { value = "6 y", label = "Time after which it is changed", class = "document", evidence = "[3] p. 18: at least every 6 years; leaks at the seat grow with age." }
+reset-time = { value = "15 min", label = "Time for the whole task in an examination, walked through and not really done", class = "document", evidence = "[5] p. 130. In 1983 a pump ran again about 11 minutes after it had failed to start ([6] p. 8)." }
+before-touching = { value = ["Control room asked whether a start signal is still there", "Steam valves before it shut and seen shut, or the control room has decided who goes in with steam at the valve", "Breaker of the valve's motor opened, locked and tagged", "Control room: nobody presses trip until the job is done", "Trip valve seen shut, shaft seen standing still", "Gloves and long sleeves on: up to 149 °C"], label = "Before a hand goes into the linkage, in this order" }
+before-opening = { value = ["Why it tripped is known", "Governor ready, no fault on it", "Linkage in the reset position, tappet down", "Lever up and lying on the hook, seen", "Steam line drained and warm, water at the pump, guards on", "One person at the trip knob, nobody at the shaft or the exhaust"], label = "Before the wheel is turned open, in this order" }
+before-leaving = { value = ["Lever lies on the hook, stem is up: seen at the valve", "Trip rod free, nothing lies in the linkage", "Drive changed back to its motor, lock and tag off its breaker", "Control room sees it open, trip lamp out"], label = "Before it is left ready, in this order" }
+trip-lever-bumped = { value = "Somebody working above bumped the trip lever at the linkage, and nobody noticed for half a day.", label = "What went wrong once at the trip lever", class = "document", evidence = "[6] p. 5, 9, 10." }
+# asked for, and found in no open source
+mass = { unit = "kg", label = "Mass of the valve with its drive" }
+spring-force = { unit = "kN", label = "Force of the closing spring" }
+rod-force = { unit = "N", label = "Force to push the trip rod back" }
+closing-time = { unit = "s", label = "Time in which it trips shut" }
+
+[ports.steam-in]
+kind = "hydraulicThermal"
+dir = "in"
+[ports.steam-out]
+kind = "hydraulicThermal"
+dir = "out"
+[ports.valve-motor]
+kind = "electricalDc"
+dir = "in"
+[ports.trip-signal]
+kind = "logicSignal"
+dir = "in"
+[ports.position]
+kind = "logicSignal"
+dir = "out"
+
+# ---- the valve
+[types.valve-body]
+is = "machine-part"
+label = "Body"
+[types.valve-body.properties]
+function = { value = "Leads the steam over and down through a round seat and on to the governor valve." }
+material = "Cast steel"
+
+[types.main-disc]
+is = "machine-part"
+label = "Main disc"
+[types.main-disc.properties]
+function = { value = "Shuts downwards onto the seat. Steam helps it to shut and holds it shut. It slides like a piston in a sleeve, and the steam above it, in the balancing chamber, presses it down.", class = "document", evidence = "[6] p. 9: made to shut with the steam; [1] p. 1, 2: the balancing chamber and the main disc." }
+material = "Stainless steel, hard-faced at the seat"
+
+[types.valve-stem]
+is = "machine-part"
+label = "Stem with its pilot"
+[types.valve-stem.properties]
+function = { value = "Its lower end is a small pilot valve in the middle of the main disc. Lifted, it opens the pilot first, which lets the steam out of the balancing chamber to the far side, so that the main disc then comes up more easily. How much easier is not published; the forces at the wheel here take the full published pull.", class = "document", evidence = "[1] p. 1: the pilot opens first as the spindle is turned and lets the steam out of the balancing chamber; p. 2: it takes load off the main disc. The size of the pilot and its 4 mm before the disc moves are ours." }
+material = "Stainless steel, the pilot hard-faced"
+
+[types.yoke]
+is = "machine-part"
+label = "Column with the cover"
+[types.yoke.properties]
+function = { value = "Tall hollow column on the body, cast with the cover. Spring, nut and screw work inside it; a window shows the coupling on the stem. The sleeve the main disc slides in hangs from the cover." }
+material = "Cast steel"
+
+[types.stem-coupling]
+is = "machine-part"
+label = "Split coupling"
+[types.stem-coupling.properties]
+function = { value = "Joins screw and stem: the screw turns in it on a washer, the stem does not turn. It moves the position switches." }
+material = "Steel"
+
+[types.screw]
+is = "machine-part"
+label = "Screw spindle"
+[types.screw.properties]
+function = { value = "Turned shut with the plug on its seat, it draws the nut up. Turned open with the nut held, it climbs and lifts the plug. It rises and drops with the stem." }
+material = "Stainless steel"
+
+[types.travelling-nut]
+is = "machine-part"
+label = "Travelling nut"
+[types.travelling-nut.properties]
+function = { value = "Rides on the screw and hangs in the latch lever by two pins. Held up, it carries the open valve; let go, it drops with screw, stem and plug." }
+material = "Bronze"
+
+[types.closing-spring]
+is = "machine-part"
+label = "Closing spring"
+[types.closing-spring.properties]
+function = { value = "Throws nut, screw, stem and plug down when the latch lets go. Turning the wheel shut presses it again." }
+material = "Spring steel"
+
+[types.trip-latch]
+is = "machine-part"
+label = "Latch lever"
+[types.trip-latch.properties]
+function = { value = "Lever that carries the nut in its middle. One end turns on the column, the other lies on the hook. It swings down with the nut: up and on the hook is latched, hanging is not." }
+material = "Hardened steel"
+
+[types.trip-hook]
+is = "machine-part"
+label = "Trip hook"
+[types.trip-hook.properties]
+function = { value = "Holds the free end of the latch lever up. The rod, the solenoid or the knob swings it away." }
+material = "Hardened steel"
+
+[types.hook-spring]
+is = "machine-part"
+label = "Spring of the hook"
+[types.hook-spring.properties]
+function = { value = "Brings the hook back, so that the lever can catch again." }
+material = "Spring steel"
+
+[types.valve-drive]
+is = "machine-part"
+label = "Drive with its motor"
+[types.valve-drive.properties]
+function = { value = "Gear with a small motor. It latches and opens the valve from the control room; it never trips it. A lever changes it over to the hand wheel." }
+material = "Cast iron and steel"
+
+[types.hand-wheel]
+is = "machine-part"
+label = "Hand wheel"
+[types.hand-wheel.properties]
+function = { value = "Turns the screw when the motor cannot or may not. First shut, until the latch catches; then open." }
+material = "Cast iron"
+
+[types.trip-solenoid]
+is = "machine-part"
+label = "Trip solenoid"
+[types.trip-solenoid.properties]
+function = { value = "Pushes the hook away on an electric trip signal." }
+material = "Steel housing, copper coil"
+
+[types.hand-trip]
+is = "machine-part"
+label = "Trip knob"
+[types.hand-trip.properties]
+function = { value = "Trips the valve by hand." }
+material = "Steel"
+
+[types.position-switches]
+is = "machine-part"
+label = "Position switch"
+[types.position-switches.properties]
+function = { value = "Tells the control room open or shut. It does not see whether the lever lies on the hook." }
+count = "2 count"
+
+# ---- the linkage and the overspeed trip
+[types.connecting-rod]
+is = "machine-part"
+label = "Trip rod"
+[types.connecting-rod.properties]
+function = { value = "Carries the mechanical trip from the turbine to the hook. A long hole at its upper end lets the hook move without it." }
+material = "Steel"
+
+[types.rod-spring]
+is = "machine-part"
+label = "Spring of the trip rod"
+[types.rod-spring.properties]
+function = { value = "Pulls the rod towards the turbine when the head lever is let go. Who resets pushes against it." }
+material = "Spring steel"
+
+[types.head-lever]
+is = "machine-part"
+label = "Head lever"
+[types.head-lever.properties]
+function = { value = "Holds the rod back as long as its nose stands against the nut of the tappet. When the tappet jumps up, the nose slips under the nut." }
+material = "Steel"
+
+[types.tappet]
+is = "machine-part"
+label = "Tappet with its nut"
+[types.tappet.properties]
+function = { value = "Pin above the shaft. Knocked up, it frees the head lever; at the reset it must drop and its nut sit in its place on the bracket." }
+material = "Steel, with a ball at the lower end"
+
+[types.trip-lever]
+is = "machine-part"
+label = "Trip lever"
+[types.trip-lever.properties]
+function = { value = "Lifted, it pushes the tappet down. Pressed down, it trips the turbine.", class = "document", evidence = "[5] p. 136 for lifting; pressing down is read from the drawing in [2] p. 16." }
+material = "Steel"
+
+[types.trip-bracket]
+is = "machine-part"
+label = "Bracket of the overspeed trip"
+[types.trip-bracket.properties]
+function = { value = "Stands like an arch over the shaft and guides tappet, head lever and trip lever." }
+material = "Cast steel"
+
+[types.overspeed-weight]
+is = "machine-part"
+label = "Overspeed weight"
+[types.overspeed-weight.properties]
+function = { value = "Sits in a bore across a collar on the shaft. At a quarter over its speed it flies out against its spring and knocks the tappet up." }
+material = "Steel"
+
+[types.overspeed-switch]
+is = "machine-part"
+label = "Overspeed switch"
+[types.overspeed-switch.properties]
+function = { value = "Tells the control room that the mechanical trip has acted. It says nothing about the valve." }
+
+# ---- plain, only so that the rest stands somewhere
+[types.shaft-stub]
+is = "machine-part"
+label = "Stub of the turbine shaft"
+[types.shaft-stub.properties]
+function = { value = "Stands for the turbine, which is not shown: a piece of its shaft with the collar, in a plain stand." }
+material = "Steel"
+
+[types.pipe-end]
+is = "machine-part"
+label = "End of the steam pipe"
+[types.pipe-end.properties]
+function = { value = "Stands for the steam line, which is not shown." }
+material = "Steel"
+count = "2 count"
+
+[types.platform]
+is = "machine-part"
+label = "Platform"
+[types.platform.properties]
+function = { value = "Stands for the plant's own platform beside the valve, from which the wheel is turned: 0.8 m high, with a rail on its far side and steps at one end. Ours." }
+material = "Galvanised steel"
+
+[parts]
+valve-body = { is = "./valve-body" }
+main-disc = { is = "./main-disc" }
+valve-stem = { is = "./valve-stem" }
+yoke = { is = "./yoke" }
+stem-coupling = { is = "./stem-coupling" }
+screw = { is = "./screw" }
+travelling-nut = { is = "./travelling-nut" }
+closing-spring = { is = "./closing-spring" }
+trip-latch = { is = "./trip-latch" }
+trip-hook = { is = "./trip-hook" }
+hook-spring = { is = "./hook-spring" }
+valve-drive = { is = "./valve-drive" }
+hand-wheel = { is = "./hand-wheel" }
+trip-solenoid = { is = "./trip-solenoid" }
+hand-trip = { is = "./hand-trip" }
+position-switches = { is = "./position-switches" }
+connecting-rod = { is = "./connecting-rod" }
+rod-spring = { is = "./rod-spring" }
+head-lever = { is = "./head-lever" }
+tappet = { is = "./tappet" }
+trip-lever = { is = "./trip-lever" }
+trip-bracket = { is = "./trip-bracket" }
+overspeed-weight = { is = "./overspeed-weight" }
+overspeed-switch = { is = "./overspeed-switch" }
+shaft-stub = { is = "./shaft-stub" }
+pipe-end = { is = "./pipe-end" }
+platform = { is = "./platform" }
