@@ -3275,6 +3275,13 @@ Also on their word: gravel is heard when it is dug or poured; the button says *C
 - The page waits when its window is left. It listened in a way that also heard every button lose the keyboard to the next one: so each second click paused the run and let go of the keys. The check had clicked by script, which moves no keyboard; it now clicks with a real mouse, all buttons twice, with an arrow held ([what went wrong](77-wheel-loader/how-it-was-done.md#what-went-wrong-and-how-it-was-put-right)).
 - For a novice: any button or drawn lever starts a run that waits; a second press on Carry no longer stops it half way; Dig says when the bucket is down already; "Paused" says how to go on.
 - A stone was a short tone that fades, which is what a bubble is. It is now a crack of noise: the strongest frequency stands 13 dB above the middle one instead of 45.
+- Released: e85603c, on the owner's word, after a full check without a failure. Tried on the public site with a real mouse and real keys: sixteen clicks and presses on the buttons, none of which paused the run by mistake; the guest's round (7.2 t on the lorry in 30 s); the wheels turn in every picture; no page error. Not tried by anybody yet: a real controller, a phone, the round by a person who has not seen it.
+
+**21:53** — The second reader's corrections are in: 134 of 153 facts of the wheel loader held against their sources, 12 put right, worst the load in the bucket (9.0 t by the maker's chart, not 10.4 by the rule of the trade). Changed in Leitbild first (fa7920019, not released yet), copied here. [What was wrong](77-wheel-loader/measurements-and-accuracy.md)
+
+**21:59** — The wheel loader's large screen in the cab is alive: the load in the bucket and what is on the lorry, and while it backs, its rear camera, mirrored as such screens are. The mirrors outside have a glass of their own that shows sky and ground. Seen when the driver looks to the right-hand post; the second picture is drawn only then. Still 87 draws: the small screen became part of the same node.
+
+**22:36** — The wheel loader helps a guest on to the lorry, on the owner's word ("Yes, help steer"): with a load up and the lorry ahead, the driver of the simple way steers to its middle and stops there; who steers has the machine. [Why and how well](77-wheel-loader/driving-and-lessons.md#the-simple-way). The real levers, the controller and lessons 1 to 6 are as they were.
 
 ## 2026-12-15 · Finishing round on looks: four of the ten components, and every cut
 

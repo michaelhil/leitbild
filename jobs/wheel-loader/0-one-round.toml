@@ -46,10 +46,11 @@ until = { edge = "at least 5.3 m" }
 
 [[step]]
 id = "to"
-do = "Drive to the lorry until the bucket is over it."
-say = "Come straight at its side: from a slant a corner of the bucket stays outside."
+do = "Drive forward until the bucket is over the lorry."
+say = "It finds the lorry's middle and stops there by itself. Steer, and it does what you say."
 show = ["go", "turn"]
-until = { over-lorry = "at least 0.5 m" }
+# less far in, some of the load falls beside
+until = { over-lorry = "at least 0.8 m" }
 wrong = "The bucket is empty: start again."
 wrong-when = { load = "at most 1 t" }
 

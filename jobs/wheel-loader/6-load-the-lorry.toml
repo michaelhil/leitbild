@@ -12,7 +12,7 @@ brief = ["bucket-load", "payload", "body-side", "dump-height", "carry-height", "
 [[step]]
 id = "first"
 do = "Fill the bucket, {load}."
-say = "As in lesson 4: raise first, then roll back in short pulls. More than {payload} is too much for this machine, and a full bucket of wet gravel is about that."
+say = "As in lesson 4: raise first, then roll back in short pulls. More than {payload} is too much for this machine, and a full bucket of wet gravel weighs more: take less of it."
 show = ["throttle", "lift", "tilt"]
 until = { load = "at least 75 % of bucket-load" }
 wrong = "The wheels spin, the load does not grow. Ease the pedal and raise a little."

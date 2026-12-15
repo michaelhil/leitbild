@@ -55,6 +55,9 @@ Until now only a made-up controller, worked by a script, has driven the loader. 
 Arrows go and turn. `1` Dig, `2` Carry, `3` Up, `4` Tip. The driver in the run goes 12 km/h straight on, 8 in the tightest bend and 4 with the arms right up.
 Told nothing more, he lets it roll and brakes more and more, within four metres; with the arms up at once. He stays in gear until it stands, so that short presses add up. He gives accelerator while he steers.
 The first driver kept to 8 km/h, braked at every letting go and changed gear at every press: "as if it has the handbrake on" (the owner, on the first evening). With a key held, a beginner's machine stood nearly still a third of the time.
+**He finds the lorry by himself.** With a load held above its side, and the lorry within 16 m and roughly ahead, he steers to the middle of its body and stops with the edge 1 m in. The guest only holds the up arrow. Whoever steers has the machine for as long as he steers.
+Why: the owner's own round ended with 2.2 t in 180 s. In the run, digging forgives nearly everything, but 2 m beside the lorry's middle costs up to 3 t and 3 m up to 5 t. Of 18 scripted beginners who backed off too short, too far or too crooked and then held only the up arrow, 14 now tip the whole load on it, against 2 before. The other four had backed off until they faced away from it.
+
 It gives way as soon as somebody takes a real lever, pedal, direction or parking brake. A scripted guest put 7.3 t on the lorry in 31 s from before the heap.
 At the end the view rises, so that the guest sees what lies on the lorry.
 Lessons 1 to 6 and the controller do not have this way.
@@ -64,7 +67,7 @@ Lessons 1 to 6 and the controller do not have this way.
 
 ## Three views
 
-- **Cab:** from the driver's eye, 75° across. The head turns by half the bend and goes up with the raised bucket. With the bucket flat, **the cutting edge cannot be seen**, as in the real machine: its own back hides it.
+- **Cab:** from the driver's eye, 75° across. The head turns by half the bend and goes up with the raised bucket. The large screen on the right shows the load in the bucket and on the lorry, and going backwards what the rear camera sees. With the bucket flat, **the cutting edge cannot be seen**, as in the real machine: its own back hides it.
 - **Outside:** turns with the machine. The best one for seeing the gap to the lorry. What stands between the eye and the machine gets out of the way, as walls do in the rooms:
   the wall is not drawn, the lorry is seen through, and gravel sinks to the line of sight. In the run nothing of it moves.
 - The simple way has the first two, side by side in the line; `C` goes from one to the other.
@@ -96,7 +99,7 @@ How well this fits what is published: [Measurements and accuracy](measurements-a
 Two known weaknesses:
 
 - Pedal, lift and roll-back all held at once fill the bucket as quickly as the good way: 8.5 t in 3.5 s. About a hundred settings were tried without a cure that kept the good way good.
-- Driving fast into the heap with the bucket rolled back at once fills it too: 5.2 t at 4 km/h, 6.9 t at 8, 9.0 t at 12. The good way gives 9.1 t. Lesson 4 says that such a bucket slides out half empty, which is true only at walking pace.
+- Driving fast into the heap with the bucket rolled back at once fills it too: 5.2 t at 4 km/h, 6.9 t at 8, 9.0 t at 12. The good way gives 9.1 t, which is just what the maker allows (9.0 t). Lesson 4 says that such a bucket slides out half empty, which is true only at walking pace.
 
 ## Lessons and brief
 
