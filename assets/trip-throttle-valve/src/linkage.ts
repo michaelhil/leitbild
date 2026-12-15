@@ -3,7 +3,7 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { add, len, mul, norm, sub } from "../../../generator/math.ts";
-import { TAU, aim, around, bends, pipe, ringOf, rounded, turned } from "../../../generator/skin.ts";
+import { TAU, aim, around, bends, hex, pipe, ringOf, rounded, turned } from "../../../generator/skin.ts";
 import { type Field, block, both, cut, join, limb, rod, solidOf, within } from "../../../generator/field.ts";
 import { BIG, HAND, PIN, SMALL, bar, coil, link, nut, pinY, studY, plateXZ, ring2, torus } from "./valve.ts";
 
@@ -82,16 +82,23 @@ export const components: GroupModule["components"] = {
 
   C_shaft_stub(c) {
     const k = c.kit, e = c.p("fits.edge"), gap = c.p("fits.gap"), [X, Z] = c.arr("shaft.axis"), [d, L, cd, cw] = c.arr("shaft.size"), wd = c.arr("shaft.weight")[0], [by0, by1, bh, bl] = c.arr("shaft.bearings");
-    const [sx0, sx1, sy, st, tp] = c.arr("shaft.stand"), floor = c.p("place.floor"), leg = tp * 3;
+    const [sx0, sx1, sy, st, tp] = c.arr("shaft.stand"), floor = c.p("place.floor"), [inset, over, bt, rt, reach, ad] = c.arr("shaft.pedestal"), [cw2, ch2, ct] = c.arr("shaft.cover");
     const turnedF = join(e * 4, rod([X, -L / 2, Z], [X, L / 2, Z], d / 2, e * 2), rod([X, -cw / 2, Z], [X, cw / 2, Z], cd / 2, e * 2));
     const shaft = solidOf(k, cut(turnedF, e / 2, rod([X, 0, Z - cd], [X, 0, Z + cd], wd / 2 + gap)), { min: [X - cd / 2, -L / 2, Z - cd / 2], max: [X + cd / 2, L / 2, Z + cd / 2], cell: wd / 4, fine: gap / 2 });
     const cap = st + bh - Z, blocks = [-1, 1].flatMap((s) => [k.translate(k.roundedBox(bl, by1 - by0, Z - st, e * 2, { bevel: e }), [X, (s * (by0 + by1)) / 2, st]), bar(k, [X, s * by0, Z], [X, s * by1, Z], cap, HAND, e * 2)]);
     const bolts = [-1, 1].flatMap((s) => [-1, 1].map((q) => k.translate(nut(k, ((bl / 2 - cap) * 2) / 3, (bl / 2 - cap) / 3, 0, e / 3), [X + q * (bl / 2 + cap) / 2, (s * (by0 + by1)) / 2, Z])));
-    const plate = k.translate(k.roundedBox(sx1 - sx0, sy * 2, tp, e * 2, { bevel: e }), [(sx0 + sx1) / 2, 0, st - tp]);
-    const legs = [sx0 + leg / 2, sx1 - leg / 2].flatMap((x) => [-1, 1].flatMap((s) => [k.translate(k.roundedBox(leg, leg, st - tp + floor, e, { bevel: e / 2 }), [x, s * (sy - leg / 2), -floor]),
-      k.translate(k.roundedBox(leg * 2, leg * 2, tp / 2, e, { bevel: e / 2 }), [x, s * (sy - leg / 2), -floor])]));
-    const rails = [-1, 1].map((s) => k.translate(k.roundedBox(sx1 - sx0 - leg * 2, leg / 2, leg, e, { bevel: e / 2 }), [(sx0 + sx1) / 2, s * (sy - leg / 2), -floor + leg * 3]));
-    return [k.part("machined", shaft), k.part("stand_paint", ...blocks, plate, ...legs, ...rails), k.part("stud_steel", ...bolts)];
+    // a welded pedestal: top plate, a box of plate under it, a base plate held down by four anchors, ribs at the ends, a bolted cover in front
+    const mx = (sx0 + sx1) / 2, base = -floor + bt, plate = k.translate(k.roundedBox(sx1 - sx0, sy * 2, tp, e * 2, { bevel: e }), [mx, 0, st - tp]);
+    const box = k.translate(k.roundedBox(sx1 - sx0 - inset * 2, sy * 2 - inset * 2, st - tp - base, e * 2, { bevel: e }), [mx, 0, base]);
+    const foot = k.translate(k.roundedBox(sx1 - sx0 - inset * 2 + over * 2, sy * 2 - inset * 2 + over * 2, bt, e * 2, { bevel: e }), [mx, 0, -floor]);
+    const rib = (x: number, y: number, s: number) => plateXZ(k, [[x, base], [x + s * reach, base], [x, base + reach * 3]], [], y - rt / 2, y + rt / 2, e / 2);
+    const ribs = [-1, 1].flatMap((s) => [-1, 1].map((q) => rib(s < 0 ? sx0 + inset : sx1 - inset, q * (sy - inset) / 2, -s)));
+    const fx = (s: number) => mx + s * ((sx1 - sx0) / 2 - inset + over / 2), fy = (q: number) => q * (sy - inset + over / 2);
+    const anchors = [-1, 1].flatMap((s) => [-1, 1].map((q) => k.translate(k.merge(turned(k, rounded([[0, 0], [ad / 2, 0], [ad / 2, ad * 3 / 2, e], [0, ad * 3 / 2]]), SMALL), k.translate(nut(k, ad * 3 / 2, ad * 4 / 5, 0, e / 2), [0, 0, e * 2]), turned(k, [[ad / 2, 0], [ad * 5 / 4, 0], [ad * 5 / 4, e * 2], [ad / 2, e * 2]], SMALL)), [fx(s), fy(q), base])));
+    const front = -(sy - inset), zc = base + (st - tp - base) / 2, cover = k.translate(k.rotate(k.roundedBox(cw2, ch2, ct, e * 4, { bevel: e }), [1, 0, 0], Math.PI / 2), [mx, front, zc]);
+    // bolts at the cover's corners and in the middles of its sides
+    const coverBolts = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]].map(([u, v]) => aim(k, hex(k, ad * 3 / 4, ad / 3), [mx + u! * (cw2 / 2 - ad), front - ct, zc + v! * (ch2 / 2 - ad)], [0, -1, 0]));
+    return [k.part("machined", shaft), k.part("stand_paint", ...blocks, plate, box, foot, ...ribs, cover), k.part("stud_steel", ...bolts, ...anchors, ...coverBolts)];
   },
 
   C_overspeed_weight(c) {
@@ -110,7 +117,12 @@ export const components: GroupModule["components"] = {
     const studs = along(around(k, k.translate(stud, [circle / 2, 0, 0]), n, Math.PI / n));
     const line: Vec3[] = [[x1, 0, 0], [xc, 0, 0], [xc, 0, -floor]], cover: Vec3[] = [[xl, 0, 0], [xc, 0, 0], [xc, 0, -floor + sh]];
     const steel = [along(k.translate(k.rotate(flange, [0, 0, 1], Math.PI / n), [0, 0, x0])), pipe(k, bends(line, bend, 8), po / 2, pi / 2, SMALL)];
-    const sheet = [pipe(k, bends(cover, bend, 8), lag / 2, po / 2 + gap, BIG / 2), ...[[xl + band, 0, 0], [xc, 0, -floor / 2], [xc, 0, -floor + sh + band * 4]].map((p, i) => aim(k, ringOf(k, lag / 2 - e, lag / 2 + e, -band / 2, band / 2, BIG / 2), p as Vec3, i ? [0, 0, 1] : [1, 0, 0]))];
+    // the sheet round the insulation: straight pieces, the bend made of gores, a band over every seam and along the way down
+    const way = bends(cover, bend, c.p("pipe.gores")), lap = (lag / 2) * Math.tan(Math.PI / 4 / c.p("pipe.gores"));
+    const gores = way.slice(1).map((b, i) => { const a = way[i]!, d = norm(sub(b, a)), first = i === 0, last = i === way.length - 2; return pipe(k, [first ? a : sub(a, mul(d, lap)), last ? b : add(b, mul(d, lap))], lag / 2, po / 2 + gap, BIG / 2); });
+    const ring = (at: Vec3, d: Vec3) => aim(k, ringOf(k, lag / 2 - e, lag / 2 + e, -band / 2, band / 2, BIG / 2), at, d);
+    const seams = way.slice(1, -1).map((q, i) => ring(q, norm(sub(way[i + 2]!, way[i]!)))), down = Array.from({ length: c.p("pipe.bands") }, (_, i) => ring([xc, 0, way.at(-2)![2] - ((way.at(-2)![2] + floor - sh) * (i + 1)) / (c.p("pipe.bands") + 1)], [0, 0, 1]));
+    const sheet = [...gores, ring([xl + band, 0, 0], [1, 0, 0]), ...seams, ...down];
     const ground = k.translate(ringOf(k, po / 2 + gap, sleeve / 2, -floor, -floor + sh, BIG / 2, e * 2), [xc, 0, 0]);
     const side = (m: ReturnType<typeof turned>[]) => [...m, ...m.map((x) => k.rotate(x, [0, 0, 1], Math.PI))];
     return [k.part("pipe_steel", ...side(steel)), k.part("lagging", ...side(sheet)), k.part("stud_steel", ...side([studs])), k.part("gasket", ...side([along(k.translate(gasket, [0, 0, L]))])), k.part("concrete_grey", ...side([ground]))];
