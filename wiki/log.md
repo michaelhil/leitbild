@@ -3256,3 +3256,12 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 - The last full check failed once, on the sound: with the stones as chance has them, 2 of 60 runs passed what a loudspeaker can. The sum of the voices now has an
   upper bound that nothing passes, and the test tries it with every stone as large as it can be.
 - Open: nobody from the trade has seen it; a rig does not drive it yet; no lesson on the remote station and none on the walk round the machine.
+
+## 2026-12-15 · Finishing round on looks: three of the ten components, and every cut (branch, not released)
+
+- **Cuts, every component:** parts that touch in a cut now differ in shade, each in its own colour (`viewer/src/component-cut.ts`). Before, steel on steel ran into one beige face. The shade
+  depends on the model as built and on the plane alone, so one address always gives one picture.
+- **Cooling water heat exchanger:** the ends of its four pipes with their flanges, studs and nuts, the two waters in two paints. The front was a blank plate with holes.
+- **Trip-and-throttle valve:** a cast pedestal with windows for a plain box, coupling halves on both ends of the shaft, open grating on platform and steps, the lagging one solid round the bend.
+- **Main steam safety valve:** the steam line it stands on is lagged, with bands; it was a bare stump.
+- All of it is our own drawing, and the parameters say so. Nothing changed in the facts, the jobs or how a part comes out.
