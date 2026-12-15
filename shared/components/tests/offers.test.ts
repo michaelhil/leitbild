@@ -1,6 +1,6 @@
 // What a component offers a scene, and that a scene is held to it.
 import { expect, test } from 'bun:test'
-import { body, check, component, faults, offers, type Comp, type Finding, type Library, type Scene } from '../src/index.ts'
+import { body, check, component, faults, joined, offers, type Comp, type Finding, type Library, type Scene } from '../src/index.ts'
 
 const origin = { made: 'person', class: 'invented', evidence: 'a test' }
 const library = (raw: Record<string, object>): Library => {
@@ -20,7 +20,7 @@ const codes = (l: Library, id: string) => check(l, id).map(f => f.code)
 test('a joint that is not locked is offered by itself; the rest is named', () => {
   const { settings } = offers(lib, lib.comps.get('desk')!, body(lib, 'desk').frames)
   expect(settings).toEqual({
-    top: { label: 'Height of the top', property: 'height', allowed: [0.65, 1.3], unit: 'm' }, stick: { property: 'lever', allowed: [-1, 1], unit: 'm', plays: true },
+    top: { label: 'Height of the top', property: 'height', allowed: [0.65, 1.3], unit: 'm' }, stick: { property: 'lever', allowed: [-1, 1], unit: 'm' },
     finish: { label: 'Finish of the top', values: ['light', 'dark'] }, crew: expect.objectContaining({ property: 'crew', allowed: [1, 2] }),
   })
   expect(codes(lib, 'desk')).toEqual([])
@@ -41,4 +41,9 @@ test('a scene may set what is offered, and nothing else', () => {
   const scene = (set: object): Scene => ({ format: 'scene/1', id: 's', label: 'S', conditions: {}, parts: { d: { is: 'dark-desk', set: set as never } }, types: { 'dark-desk': { is: 'desk', set: { finish: 'dark' } } } })
   const said = (set: object) => faults(scene(set), { settings }).map(f => f.code)
   expect(said({ top: 1.1, crew: 1 })).toEqual([]); expect(said({ top: 1.5 })).toEqual(['not-allowed']); expect(said({ finish: 'pink' })).toEqual(['not-allowed']); expect(said({ stuck: 1 })).toEqual(['not-offered'])
+})
+
+test('one word has one owner: a lamp and a joint of the same name are a fault', () => {
+  const { settings, findings } = joined({ desk: { top: { allowed: [0, 1] }, light: { allowed: [0, 9] } }, 'the room': { light: {}, shows: {} } })
+  expect(findings.map(f => f.code + ' ' + f.where)).toEqual(['same-name the room']); expect(settings).toEqual({ top: { allowed: [0, 1] }, light: { allowed: [0, 9] }, shows: {} })
 })

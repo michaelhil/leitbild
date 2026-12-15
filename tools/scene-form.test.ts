@@ -47,16 +47,22 @@ describe("Synergon's rooms as scenes", () => {
     doc.lighting = { ceiling: { on: true, countX: 2, countY: 2, height: null, intensity: 1, spread: 0.5, cct: 4000, colour: null }, screens: { on: true, intensity: 1 }, lamps: { on: false, intensity: 1, colour: null }, parts: { [part]: { on: true } } };
     doc.design = { [part]: { state: "confirmed" } };
     const s = check(doc);
-    expect(s.parts["shown.plant"]).toEqual({ is: "another-scene", label: "Blackout", set: { app: "leitbild", item: "blackout", run: { key: "abcdefghij" } } });
+    expect(s.parts["shown.plant"]).toEqual({ is: "another-scene", label: "Blackout", set: { app: "leitbild", item: "blackout" } });
+    expect(s.parts[part]!.set!.shows).toEqual({ S_one: { to: "shown.plant", view: "alarms" }, S_two: { to: "shown.news" } });
     expect(s.conditions).toEqual({ light: { screens: { on: true, intensity: 1 }, lamps: { on: false, intensity: 1, colour: null } } });
   });
 
-  test("two of them side by side are one scene: a floor", () => {
+  test("two of them side by side are one scene, a floor, and share a wall", () => {
     const a = toScene(newRoom(ID, "A", catalog, "small").doc).scene, b = toScene(newRoom(ID, "B", catalog, "small").doc).scene;
-    // Names are one for the whole scene, so what comes from the second room gets that room's name in front.
-    const named = (parts: Scene["parts"]): Scene["parts"] => Object.fromEntries(Object.entries(parts).map(([id, t]) => ["b." + id, { ...t, ...(t.parts && { parts: named(t.parts) }) }]));
+    // Names are one for the whole scene, so what comes from the second room gets that room's name in front, also where it is pointed at.
+    const point = (x: any): any => Array.isArray(x) ? x.map(point) : x && typeof x === "object" ? typeof x.to === "string" ? { ...x, to: "b." + x.to } : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, point(v)])) : x;
+    const named = (parts: Scene["parts"]): Scene["parts"] => Object.fromEntries(Object.entries(parts).map(([id, t]) => ["b." + id, { ...t, ...(t.set && { set: point(t.set) }), ...(t.parts && { parts: named(t.parts) }) }]));
     const floor: Scene = { format: "scene/1", id: "floor", label: "Floor", conditions: {}, parts: { ...a.parts, "room-b": { is: "group", at: { pos: [20, 0, 0], turn: 90 }, parts: named(b.parts) } } };
     expect(faults(floor)).toEqual([]);
+    // The second room's west wall is the first one's east wall: one thing, listed by both.
+    const inner = { ...floor.parts["room-b"]!.parts } as Record<string, any>, walls = [...inner["b.room"].set.walls]; walls[3] = { to: "wall-1" }; delete inner["b.wall-3"];
+    const shared: Scene = { ...floor, parts: { ...floor.parts, "room-b": { ...floor.parts["room-b"]!, parts: { ...inner, "b.room": { ...inner["b.room"], set: { ...inner["b.room"].set, walls } } } } } };
+    expect(faults(shared)).toEqual([]);
     const all = [...things(floor).parts.values()];
     expect(all.filter((p) => p.is === "room")).toHaveLength(2);
     expect(all.find((p) => p.id === "b.room")!.pose).toEqual({ pos: [20, 0, 0], turn: 90 });
