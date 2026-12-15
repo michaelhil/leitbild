@@ -321,7 +321,7 @@ export async function startComponentApp() {
   const nodes = (places: readonly string[]) => places.flatMap((x) => { const [id, made] = x.split(":"), node = partAt(id)?.node; return node ? [made ? `${node}:${made}` : node] : []; }); let moving: string[] = [];
   function openRun(sim: Simulation) {
     let marked = "{}"; framed &&= "[]"; moving = [...nodes(sim.turns?.parts ?? []), ...Object.values(card!.simulation!.joints ?? {}).map((j) => j.node)]; look = PLAIN;
-    run = startRun(card!, sim, at, { row: factOf, note: put, light: (parts) => draw({ lit: nodes(parts) }), move: (joints, parts, angle) => view?.pose(joints, nodes(parts), angle),
+    run = startRun(card!, sim, at, { stage, release: release(), row: factOf, note: put, light: (parts) => draw({ lit: nodes(parts) }), move: (joints, parts, angle) => view?.pose(joints, nodes(parts), angle),
       mark: (parts) => { const now = JSON.stringify(parts); if (now === marked) return; marked = now; draw({ marks: Object.fromEntries(Object.entries(parts).flatMap(([id, grave]) => nodes([id]).map((n) => [n, grave]))) }); } });
     tell(["run"], sim.label, home(), run.head, run.body, { cls: "cp-jobscroll cp-run", foot: run.note }); if (run.aside) stage.append(run.aside);
   }
@@ -377,6 +377,11 @@ export async function startComponentApp() {
     const job = work?.job; work = workAt(card, at); through = card.work?.find((w) => w.id === at.reach); if (job !== work?.job) seen = new Set();
     const sim = at.tab === "run" ? (await SIMULATIONS[card.id]!.load()).simulation : undefined; if (mine !== turn) return;
     if (through) openReach(through); else if (work) drawJob(); else if (sim) openRun(sim); else drawCard();
+    const yard = (run as Running | undefined)?.ready; if (yard) {      // a machine that is steered: it stands in a yard of its own, and the model alone is put away
+      view?.hide(); ready = beside = undefined; framed = ""; canvas.hidden = move.hidden = true; stage.dataset.state = "loading"; tools.replaceChildren(); note.replaceChildren(h("p", null, "Loading the model."));
+      try { await yard; } catch (e) { if (mine === turn) { note.replaceChildren(h("p", null, "The yard did not open. " + (e instanceof Error ? e.message : ""))); stage.dataset.state = "failed"; } return; }
+      if (mine === turn) { note.replaceChildren(); stage.dataset.state = "ready"; } return;
+    }
     if (!await (ready ??= load(card)) || mine !== turn) return;
     picture(); stage.dataset.state = "ready";
   }
