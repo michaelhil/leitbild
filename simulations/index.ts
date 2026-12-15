@@ -6,4 +6,5 @@ export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promis
   "reactor-coolant-pump": { name: "coolant-pump", load: () => import("./coolant-pump/model.ts") },
   "vital-battery": { name: "blackout", load: () => import("./blackout/model.ts") },
   "wheel-loader": { name: "wheel-loading", load: () => import("./wheel-loading/model.ts") },
+  "heavy-lift-multirotor": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).lifter) }) },
 };
