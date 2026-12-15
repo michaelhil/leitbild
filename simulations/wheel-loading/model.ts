@@ -328,7 +328,8 @@ export function machine(v: V, yard: Yard, s: State): Run {
     : setting === "engine" && option === "on" ? s.set.direction !== "neutral" ? "put it in neutral" : s.levers.some((x) => Math.abs(x) > .05) ? "let go of the levers" : undefined : setting !== "delay" && setting !== "parking-brake" && setting !== "lever-lock" && s.set.engine !== "on" && option !== "off" && option !== "neutral" ? "start the engine" : undefined;
   /** A switch is thrown at the machine's end: what cannot be is refused, and why is told. */
   function thrown(id: string, to: string) {
-    if (s.set[id] === to) return; const why = cannot(id, to); if (why) { const text = `${simulation.settings.find((x) => x.id === id)!.label}: ${why}.`, last = s.notes.at(-1)!; if (last.text !== text || now() - last.t >= STANDS) happened(text, 1); return; }
+    if (s.set[id] === to) return; const why = cannot(id, to); if (why) { const { short, label } = simulation.settings.find((x) => x.id === id)!, text = `${short ?? label}: ${why}.`, last = s.notes.at(-1)!; if (last.text !== text || now() - last.t >= STANDS) happened(text, 1); return; }
+    if (id === "return-to-dig" && to === "on") { const a = arms(s.lift, s.tilt); if (a.z <= v.flat + .01 && Math.abs(a.tilt) < .02) happened("The bucket is down already. Drive into the heap.", 1); }
     set({ ...(to === "on" && MOVES.includes(id) ? STILL : {}), [id]: to }); if (id === "parking-brake") happened(`The parking brake is ${to}.`); if (id === "parking-brake" || id === "direction") s.driver = false; if (id !== "engine") return; if (to === "on") { s.engine = v.idle; happened("The engine runs."); } else set({ direction: "neutral", ...STILL, "kick-down": "off" });
     tell("off", to === "off", "The engine is off and the brakes hold. Start it to go on.");
   }

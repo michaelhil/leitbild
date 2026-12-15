@@ -11,7 +11,7 @@ const LOUD = { beat: .11, clatter: .025, rolls: .12, slips: .12, gravel: .16, kn
 /** The engine is heard an octave below its beat: as a large one that turns slowly, which nobody minds for long. */
 const OCTAVE = .5;
 /** So much gravel on the move is as loud as it gets, kg/s; so many stones are heard in a second of it. */
-const HEAP = 6000, STONES = 260;
+const HEAP = 6000, STONES = 420;
 /** Seconds in which a voice gets two thirds of the way to where it should be: no jump is heard; after which all is silent if nothing more is told; one sound of the signal and its pause. */
 const FOLLOW = .04, LEFT = .25, PULSE = 1;
 const KEPT = "synergon.driveSound", part = (x: number, most = 1) => Math.min(1, Math.max(0, x / most));
@@ -26,15 +26,20 @@ export function voices(ctx: BaseAudioContext, sounds: Sounds): (is?: Read) => vo
   const play = (buffer: AudioBuffer, into: AudioNode, loop = false) => { const s = ctx.createBufferSource(); s.buffer = buffer; s.loop = loop; s.connect(into); s.start(); return s; };
   // grains: mostly quiet, now and then a stone
   const grains = heap(3, () => (Math.random() * 2 - 1) ** 3), wave = (hertz: number, t: number, dies: number) => Math.sin(2 * Math.PI * hertz * t) * Math.exp(-t / dies);
-  // gravel: many small stones, one after the other, each a short click of its own pitch, over a bed of finer ones
-  const gravel = heap(4, () => (Math.random() * 2 - 1) * .035); { const d = gravel.getChannelData(0); for (let n = 4 * STONES; n--;) { const at = Math.floor((n + Math.random()) / (4 * STONES) * d.length), hertz = 420 * 5 ** Math.random(), dies = .003 + .009 * Math.random(), loud = .05 + .6 * Math.random() ** 3; for (let i = 0; i < dies * 6 * rate; i++) d[(at + i) % d.length]! += loud * Math.min(1, i / rate / .0006) * wave(hertz, i / rate, dies); } }
+  // gravel: many stones that knock and scrape, each a crack of noise of its own colour that is gone in a few thousandths of a second. A tone that fades, however short, is a bubble, and many are a brook
+  const gravel = heap(4, () => 0); { const d = gravel.getChannelData(0), many = 4 * STONES;
+    for (let n = many; n--;) {
+      const big = Math.random() ** 3, at = Math.floor((n + 5 * Math.random()) / many * d.length), long = Math.floor((.0012 + .0045 * big) * 5 * rate), dies = .0012 + .0045 * big, turn = 2 * Math.PI * (3400 - 2300 * big) * (.75 + .5 * Math.random()) / rate, keeps = Math.exp(-turn / 2.2), one = new Float32Array(long); let a = 0, b = 0, most = 1e-9;
+      for (let i = 0; i < long; i++) { const x = (Math.random() * 2 - 1) * Math.exp(-i / rate / dies) + 2 * keeps * Math.cos(turn) * a - keeps * keeps * b; b = a; a = x; one[i] = x; most = Math.max(most, Math.abs(x)); }
+      const loud = (.06 + .3 * Math.random() ** 3 + .5 * big) / most; for (let i = 0; i < long; i++) d[(at + i) % d.length]! += one[i]! * loud * Math.min(1, (long - i) / 40);
+    } }
   const blow = heap(.5, (t) => Math.min(1, t / .002) * (1 - t / .5) * (.5 * wave(75, t, .09) + .25 * wave(310, t, .06) + .15 * wave(870, t, .04) + .1 * wave(1460, t, .03)));
 
   // the engine: a row of beats, every third a little different, twice muffled, less while it works; on each beat a soft clatter
   const beats = ctx.createPeriodicWave(...[Math.cos, Math.sin].map((f) => Float32Array.from({ length: 49 }, (_, k) => !k ? 0 : (k % 3 ? .12 : 1) * (k / 3) ** -.8 * f(k * k / 9))) as [Float32Array<ArrayBuffer>, Float32Array<ArrayBuffer>]);
   const engine = gain(all), muffled = filter(filter(engine, "lowpass", 400), "lowpass", 160), clatter = gain(all), struck = gain(clatter), beat = tone(muffled, 10, beats); beat.connect(struck.gain);
   const rolls = gain(all), stones = play(grains, filter(rolls, "lowpass", 220), true), slips = gain(all), back = gain(all), horn = gain(all), reeds = filter(horn, "lowpass", 1100);
-  const digs = gain(all), heaps = play(gravel, filter(digs, "lowpass", 1900), true); play(grains, filter(slips, "bandpass", 600), true); const hiss = play(grains, filter(back, "bandpass", 800, 1.2), true); hiss.connect(filter(struck, "bandpass", 600)); for (const hertz of [400, 503]) tone(reeds, hertz);
+  const digs = gain(all), heaps = play(gravel, filter(filter(digs, "lowpass", 4200), "highpass", 350), true); play(grains, filter(slips, "bandpass", 600), true); const hiss = play(grains, filter(back, "bandpass", 800, 1.2), true); hiss.connect(filter(struck, "bandpass", 600)); for (const hertz of [400, 503]) tone(reeds, hertz);
 
   let blows: number | undefined, since: number | undefined;
   return (is) => {
