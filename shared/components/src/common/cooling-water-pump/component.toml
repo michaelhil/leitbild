@@ -105,7 +105,7 @@ is = "cooling-water-pump-rotor"
 label = "Rotor"
 [types.rotor.properties]
 off-first = { value = ["coupling-guard", "casing-upper"] }
-before-lifting = { value = ["Pump shut off and drained", "Motor locked off", "Coupling claws pulled back", "Bearing housings unbolted", "Rotor hangs level on two slings"] }
+before-lifting = { value = ["Motor locked off", "Pump shut off and drained", "Coupling claws pulled back", "Bearing housings unbolted", "Rotor hangs level on two slings"] }
 before-refitting = { value = ["Rotor put together and turning freely", "Nothing left in the casing"] }
 
 [types.casing-lower]
@@ -128,7 +128,7 @@ mass = { value = "255 kg", range = 45, class = "computed", evidence = "No open s
 density = { value = "7200 kg/m3" }
 removable = true
 off-first = ["flush-pipes", "joint-bolts"]
-before-lifting = { value = ["Pump shut off and drained", "Motor locked off", "Joint broken loose all round"] }
+before-lifting = { value = ["Motor locked off", "Pump shut off and drained", "Joint broken loose all round"] }
 before-refitting = { value = ["Rotor seated on its pins and turning freely", "Joint faces clean, new gasket on"] }
 leaves-open = true
 
@@ -141,7 +141,7 @@ material = { value = "Steel, strength class 10.9", class = "document", evidence 
 count = { value = "14 count", evidence = "Own guess: the plan view in [1] p. 7 shows 16 holes in the joint flange, two taken as pins. Number and size are not published." }
 mass = { value = "0.9 kg", range = 0.3, class = "computed", evidence = "M24 x 180 with nut; the size is assumed." }
 removable = true
-before-lifting = { value = ["Pump shut off and drained", "Motor locked off"] }
+before-lifting = { value = ["Motor locked off", "Pump shut off and drained"] }
 
 [types.flush-pipes]
 is = "machine-part"
