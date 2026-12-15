@@ -1,0 +1,230 @@
+# One main steam safety valve: spring-loaded, open yoke, with a lifting lever. Several stand side by side on each steam line. Fictional: no real valve has all these values.
+# For understanding and planning, not for carrying out work.
+# Chosen: 6 inch inlet, 10 inch outlet, opening 16 square inches. The maker's nuclear manual [1] gives the parts, the rules and the way it works, but refers to unpublished drawings for sizes.
+# The boiler valve of the same maker and type, with the same seat, opening and lift, has all sizes and its weight published ([2], [3]). So the sizes are from [2], the order of work from [3] and [1].
+#
+# Does the value set fit together? (own arithmetic)
+#   same valve?  seat 135.15 mm inside and lift 28.7 mm in [1] p. 41 and 45; 135.23 and 28.68 in [3]: yes.
+#   spring       [1] p. 50: 39,816 lbf hold 1,185 psi in the next larger valve (seat 164.4 mm; another design, with a bonnet): 1.021 times the area inside the seat. Here: 1.021 x 22.24 in2 x 1,185 psi = 26,900 lbf = 120 kN.
+#   the spring   published 521 mm long when free. With our wire of 54 and 7.5 turns (6 working): 1,875 N a millimetre, pressed by 64 mm for 120 kN, 457 long shut, 428 open, 405 when all coils touch; 83 kg.
+#   slack?       the screw sticks out 64 mm under the yoke: turned back flush, it gives the spring just the 64 mm it is pressed by.
+#   steam        [2] p. 46: 893,668 lb/h at 1,185 psig = 112.6 kg/s, which the table counts as 90 % of what flows: really about 125. Five of them on a line: 563 kg/s, more than one steam generator makes.
+#   weight       the parts below add up to the published 595 kg; only the total is published.
+#   heights      top 1,737 - 158.8 = lever pin at 1,578; eye of the lever 804 below = 774 mm above the inlet face.
+# The weight is not certain for a nuclear valve: [1] p. 21 gives 1,360 kg for the largest of its kind and "slightly less" for smaller ones (1,250 for the next smaller, which has a bonnet), while the boiler valve of that largest size weighs 970 kg ([2] p. 20).
+# Set pressure: the plant's lowest, 1,185 psig, which is 8.27 MPa with the air pressure on top. All pressures here are above the air around (gauge).
+label = "Main steam safety valve"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Opens by itself when the steam line reaches its set pressure, blows steam to the sky, and shuts again. Nothing but its own spring and the steam moves it.", label = "What it does" }
+sources = { value = [
+  "[1] Maker's maintenance manual of main steam safety valves, BHCN-3707S-IOM-32970A, 2022, https://dam.bakerhughes.com/m/589330076770e5fc/original/BHCN-3707S-IOM-32970A-0122-English.pdf, read",
+  "[2] Technical specifications of the boiler safety valve of the same type and opening, BHCN-1700-TS-31546E, 2023, https://dam.bakerhughes.com/m/576ad6b620894986/original/BHCN-1700-TS-31546E-0220-English-pdf.pdf, read",
+  "[3] Instruction manual of that boiler safety valve, BHCN-1700-IOM-19551, rev. K, 2026, https://dam.bakerhughes.com/m/460304a6a34741d3/original/BHCN-1700-IOM-19551G-0220-English-pdf.pdf, read",
+], label = "Sources" }
+# how big it is
+sizes-from = { value = "Sizes and weight are those of the maker's boiler valve with the same seat and the same lift. The nuclear valve's own are not published; it may weigh about twice as much ([1] p. 21).", label = "Whose sizes these are" }
+height = { value = "1737 mm", unit = "mm", label = "Height above the inlet face", class = "document", evidence = "[2] p. 20: 68 3/8 inch at most." }
+width = { value = "546 mm", unit = "mm", label = "Width over the two rods", class = "document", evidence = "[2] p. 20: 21 1/2 inch." }
+outlet-height = { value = "419 mm", unit = "mm", label = "Middle of the outlet above the inlet face", class = "document", evidence = "[2] p. 20: 16 1/2 inch." }
+outlet-reach = { value = "267 mm", unit = "mm", label = "Outlet face from the middle", class = "document", evidence = "[2] p. 20: 10 1/2 inch." }
+mass = { value = "595 kg", allowed = [595, 1360], label = "Mass, boiler valve of this size", class = "document", evidence = "[2] p. 20: 1,312 lb. [1] p. 21: the largest nuclear one 1,360 kg, 1,250 kg for the one with a bonnet, smaller ones slightly less." }
+dismantling-height = { value = "1978 mm", unit = "mm", label = "Height needed to take it apart", class = "document", evidence = "[2] p. 20: 77 7/8 inch above the inlet face." }
+# what it does, in numbers
+set-pressure = { value = "8.17 MPa", allowed = [0.69, 10.3], label = "Pressure at which it opens", class = "decided", evidence = "1,185 psig, the plant's lowest. [1] p. 50 has it in its table; the tables for this opening start at 100 psig ([2] p. 42), the flange is of class 1500." }
+steam-flow = { value = "112.6 kg/s", label = "Steam it is certified to let out", class = "document", evidence = "[2] p. 46: 893,668 lb/h at 1,185 psig, saturated steam, 3 % above set pressure. Really about 125 kg/s: the table counts 90 % (p. 42)." }
+bore = { value = "114.7 mm", unit = "mm", label = "Bore of the nozzle", class = "document", evidence = "[3] p. 40: 4.515 inch; 16.0 square inches." }
+lift = { value = "28.7 mm", unit = "mm", allowed = [0, 30], label = "How far it opens", class = "document", evidence = "[1] p. 45: 1.129 inch at least; the same in [3] p. 39." }
+opening-time = { value = "0.05 s", allowed = [0.04, 0.06], label = "Time to pop open to 70 %", class = "document", evidence = "[1] p. 14: 0.04 to 0.06 s." }
+shutting-pressure = { value = "7.76 MPa", allowed = [7.43, 7.92], label = "Pressure at which it shuts again", class = "computed", evidence = "5 % under set pressure; [1] p. 8 and 47: 5 % when proven, else 3 to 9 %." }
+tight-pressure = { value = "7.68 MPa", label = "Highest pressure at which it stays tight", class = "computed", evidence = "94 % of set pressure, [1] p. 13." }
+spring-force = { value = "120 kN", unit = "kN", label = "Force of its spring when shut", class = "computed", evidence = "From the table in [1] p. 50 for the next larger valve, another design with a bonnet, by the area of the seat. Twelve tonnes." }
+spring-free-length = { value = "521 mm", unit = "mm", allowed = [516, 526], label = "Length of its spring when free", class = "document", evidence = "[1] p. 36: 20.50 inch, 520.7 mm, give or take 4.8, for the nuclear valve with this seat." }
+seat-diameter = { value = "135.2 mm", unit = "mm", label = "Seat, inside", class = "document", evidence = "[1] p. 41: 5.321 inch." }
+# the lever
+lever-length = { value = "813 mm", unit = "mm", label = "Lifting lever, pin to eye", class = "document", evidence = "[2] p. 31: 32 inch." }
+lever-height = { value = "774 mm", unit = "mm", label = "Eye of the lever above the inlet face", class = "computed", evidence = "From the published height and the three lever sizes in [2] p. 31." }
+lever-lowest-pressure = { value = "6.13 MPa", label = "Lowest pressure at which the lever may be pulled", class = "document", evidence = "[1] p. 19 and 24: 75 % of set pressure. Below that the spring is too strong for it." }
+lever-force = { value = "450 N", range = 150, label = "Pull on the lever at 6.8 MPa", class = "computed", evidence = "Steam carries 83 % of the spring; the two levers gain 45 times with friction. Lever ratio judged from the drawing in [2] p. 31." }
+# taking it apart
+yoke-nut-torque = { value = "1320 N.m", allowed = [1152, 1491], label = "Torque of the two nuts that hold the spring", class = "document", evidence = "[3] p. 35: 850 to 1,100 ft-lb." }
+yoke-nut-force = { value = "1100 N", range = 150, label = "Force on a bar of 1.2 m at that torque", class = "computed", evidence = "960 to 1,240 N: too much for one person, so a torque multiplier." }
+spring-energy = { value = "3.8 kJ", label = "Energy in the pressed spring", class = "computed", evidence = "120 kN over 64 mm: 3.8 kJ, like 390 kg falling one metre. Length published, wire and turns ours." }
+yoke-nut-size = { value = "60.3 mm", unit = "mm", label = "Spanner size of those nuts", class = "document", evidence = "[3] p. 51: 2.375 inch." }
+overhaul-interval = { value = "5 y", label = "Time between overhauls", class = "document", evidence = "[1] p. 29: about every 60 months, at an outage." }
+platform-to-inlet = { value = "700 mm", unit = "mm", allowed = [300, 1200], label = "Inlet face above the platform", class = "decided", evidence = "Puts the eye of the lever at 1.47 m and the cap at 2.44 m." }
+before-lifting = { value = ["Line shut off, drained, vented, locked and tagged", "No pressure left, shown at an open drain, and cold enough to touch", "Outlet pipe, drain and vent pipes off", "Sling round the outlet neck and the yoke, never the lever or the spring", "Inlet nuts off", "Nobody under it", "It hangs upright"], label = "Before it is lifted, in this order" }
+before-opening = { value = ["Line shut off, drained, vented, locked and tagged", "Seals broken by the person who may", "How far the spindle stands above the screw measured and written down", "Hydraulic tool on, its pull taking the spring off the screw", "Lock nut loose, screw turned back until flush with the yoke", "Tool let go slowly: the spring is slack"], label = "Before the nuts of the yoke are touched, in this order", evidence = "Slackening first is ours: the order for putting together, [3] p. 40 and [1] p. 46, taken backwards. [3] p. 23 says only: both nuts off, evenly." }
+before-running = { value = ["Gags off every valve of this line, each one shown", "Vent of the cover open, nothing in it", "Set pressure tested on the steam bench, or first thing when the line is hot", "Lever free, a little play at its nut", "Cap and ring pins sealed"], label = "Before the line is heated, in this order" }
+# asked for, and found in no open source
+spring-size = { label = "Wire and coils of the spring" }
+leak-rate = { label = "Steam it may leak when shut" }
+blow-force = { unit = "kN", label = "Push back when it blows" }
+
+[ports.inlet]
+kind = "hydraulicThermal"
+dir = "in"
+[ports.outlet]
+kind = "hydraulicThermal"
+dir = "out"
+[ports.drain]
+kind = "hydraulicThermal"
+dir = "out"
+[ports.cover-vent]
+kind = "hydraulicThermal"
+dir = "out"
+
+[types.body]
+is = "machine-part"
+label = "Body"
+[types.body.properties]
+function = { value = "Carries everything, turns the steam from up to sideways, and takes the push of the blow." }
+material = { value = "Cast alloy steel, chromium and molybdenum", class = "document", evidence = "[2] p. 10, up to 399 °C." }
+mass = { value = "236.5 kg", range = 60, evidence = "What is left of the published whole." }
+removable = true
+off-first = ["yoke", "cover-plate", "guide"]
+
+[types.nozzle]
+is = "machine-part"
+label = "Nozzle with the seat"
+[types.nozzle.properties]
+function = { value = "Straight tube the steam comes up through. Its upper rim is the seat." }
+material = { value = "Stainless steel", class = "document", evidence = "[2] p. 10." }
+mass = { value = "31 kg", range = 8 }
+removable = false
+
+[types.disc]
+is = "machine-part"
+label = "Disc"
+[types.disc.properties]
+function = { value = "The lid on the seat. A thin rim warms as fast as the steam and bends tight." }
+material = { value = "Nickel alloy", class = "document", evidence = "[2] p. 10." }
+mass = { value = "2.5 kg", range = 1 }
+removable = true
+off-first = ["spindle"]
+
+[types.disc-holder]
+is = "machine-part"
+label = "Disc holder"
+[types.disc-holder.properties]
+function = { value = "Wider than the seat: once steam leaks past, it pushes on this larger face too, and the valve jumps open." }
+material = { value = "Nickel silver with lead", class = "document", evidence = "[2] p. 10, up to 399 °C." }
+mass = { value = "8 kg", range = 2 }
+removable = true
+off-first = ["spindle"]
+
+[types.guide]
+is = "machine-part"
+label = "Guide with the upper ring"
+[types.guide.properties]
+function = { value = "Keeps the disc holder straight. The ring on it turns the steam down and sets how far the pressure falls before the valve shuts." }
+material = { value = "Nickel silver with lead; ring of stainless steel", class = "document", evidence = "[2] p. 10." }
+mass = { value = "20 kg", range = 5, class = "computed", evidence = "As drawn: guide 13, ring 6." }
+removable = true
+off-first = ["spindle"]
+before-lifting = { value = ["Place of the ring measured and marked", "Pin of the upper ring out"] }
+
+[types.lower-ring]
+is = "machine-part"
+label = "Lower ring"
+[types.lower-ring.properties]
+function = { value = "Screwed on the nozzle just under the seat. It makes the valve pop cleanly, and softens its landing." }
+material = { value = "Stainless steel", class = "document", evidence = "[2] p. 10." }
+mass = { value = "3.5 kg", range = 1, class = "computed", evidence = "As drawn." }
+removable = true
+off-first = ["guide"]
+before-lifting = { value = ["Notches up to the seat counted and written down", "Pin of the lower ring out"] }
+
+[types.spindle]
+is = "machine-part"
+label = "Spindle"
+[types.spindle.properties]
+function = { value = "Carries the force of the spring down to the middle of the disc, on a ball end. It reaches up into the cap, where the lever can pull it." }
+material = { value = "Stainless steel", class = "document", evidence = "[2] p. 10." }
+mass = { value = "17 kg", range = 4, evidence = "With its three collars." }
+removable = true
+off-first = ["cover-plate"]
+
+[types.cover-plate]
+is = "machine-part"
+label = "Cover plate"
+[types.cover-plate.properties]
+function = { value = "Lid of the body and stop for the lift. Its side vent blows steam when the valve is open and must never be plugged." }
+material = { value = "Cast alloy steel", class = "document", evidence = "[2] p. 10." }
+mass = { value = "35 kg", range = 8, class = "computed", evidence = "As drawn, with the hollow for the vent." }
+removable = true
+off-first = ["spring"]
+
+[types.spring]
+is = "machine-part"
+label = "Spring"
+[types.spring.properties]
+function = { value = "Holds the valve shut with twelve tonnes. It stands in the open, so that it stays cool." }
+material = { value = "Alloy steel", class = "document", evidence = "[2] p. 10." }
+mass = { value = "83 kg", range = 20, class = "computed", evidence = "Wire 54 mm, 249 mm across, 7.5 turns, all ours; 457 long when shut." }
+removable = true
+off-first = ["yoke"]
+before-lifting = { value = ["Lower plate not stuck to it", "Nobody under the load"] }
+
+[types.spring-washer]
+is = "machine-part"
+label = "Spring washer"
+[types.spring-washer.properties]
+function = { value = "Plate at each end of the spring. The lower one sits on a cone of the spindle, so the push stays in the middle." }
+material = "Alloy steel"
+mass = { value = "11 kg", range = 3, evidence = "One of the two." }
+count = "2 count"
+removable = true
+off-first = ["yoke"]
+
+[types.yoke]
+is = "machine-part"
+label = "Yoke with its screw"
+[types.yoke.properties]
+function = { value = "Cross beam over the spring. The hollow screw in it presses on the spring: turning it sets the pressure." }
+material = { value = "Cast carbon steel; screw of aluminium bronze", class = "document", evidence = "[2] p. 10." }
+mass = { value = "70.5 kg", range = 15 }
+removable = true
+off-first = ["cap"]
+before-lifting = { value = ["How far the spindle stands above the screw measured and written down", "Spring slack: tool on, screw turned back flush with the yoke, tool let go slowly", "Both nuts turned off evenly, in turns", "Nobody under the load"] }
+
+[types.yoke-rod]
+is = "machine-part"
+label = "Yoke rod with its nuts"
+[types.yoke-rod.properties]
+function = { value = "Two long bolts from the body to the yoke. Between them they carry the whole spring." }
+material = { value = "Alloy steel", class = "document", evidence = "[2] p. 10." }
+mass = { value = "24 kg", range = 6, evidence = "One rod." }
+count = "2 count"
+removable = true
+off-first = ["yoke"]
+
+[types.cap]
+is = "machine-part"
+label = "Cap with the lifting levers"
+[types.cap.properties]
+function = { value = "Keeps hands and rain off the screw. Pulling the long lever lifts the short one, which lifts the spindle by its nut. It can open the valve, never hold it shut." }
+material = { value = "Iron or steel", class = "document", evidence = "[2] p. 10." }
+mass = { value = "18 kg", range = 5 }
+removable = true
+before-lifting = { value = ["Pin and short lever out", "Cap screw loose"] }
+
+[parts]
+body = { is = "./body" }
+nozzle = { is = "./nozzle" }
+disc = { is = "./disc" }
+disc-holder = { is = "./disc-holder" }
+guide = { is = "./guide" }
+lower-ring = { is = "./lower-ring" }
+spindle = { is = "./spindle" }
+cover-plate = { is = "./cover-plate" }
+spring = { is = "./spring" }
+spring-washer = { is = "./spring-washer" }
+yoke = { is = "./yoke" }
+yoke-rod = { is = "./yoke-rod" }
+cap = { is = "./cap" }
