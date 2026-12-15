@@ -97,6 +97,10 @@ export async function serveRoom({ port, dataDir, emptyLibrary = false, apps, lay
 }
 
 if (import.meta.main) {
+  if (process.argv.includes("--help") || process.argv.includes("-h")) {
+    console.log("bun run serve [--port 4173] [--data <folder>] [--empty-library]\n  --data: where scenes are kept (default work/synergon-data); give another folder to keep a test server's scenes apart");
+    process.exit(0);
+  }
   const flag = (key: string) => { const index = process.argv.indexOf(key); return index >= 0 ? process.argv[index+1] : undefined; };
   // the store is <data>/scene-1, as on the public site (server/store-facts.ts); the store of the releases before step 5,
   // work/room-layout, is never opened or deleted here: the owner deletes it by hand when he wants

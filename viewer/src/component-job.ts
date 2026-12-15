@@ -1,7 +1,7 @@
 // A job on a component, as the component page shows it: the panel's steps or briefing, and what the picture shows of a step. The job
 // and its meaning are shared/job.ts; component-app.ts owns the page. Nothing here knows a job or a component by name.
 import type { CardPart, ComponentCard, Fact } from "../../shared/component-card.ts";
-import { after, effort, moves, pieces, type Job, type JobStep } from "../../shared/job.ts";
+import { after, effort, moves, pieces, riders, type Job, type JobStep } from "../../shared/job.ts";
 import type { At } from "./component-address.ts";
 import { PLAIN, type Look, type Out, type Side } from "./component-view.ts";
 import { number, quantity } from "./component-facts.ts";
@@ -30,6 +30,11 @@ export const covered = ({ job, at, briefing }: Work, seen: ReadonlySet<string>) 
 
 const nodes = (card: ComponentCard, ids: readonly string[] = []) => ids.flatMap((id) => card.parts.find((p) => p.id === id)?.node ?? []);
 const outs = (parts: readonly CardPart[]): Record<string, number> => Object.fromEntries(parts.map((p) => [p.node!, 1]));
+/** What a node is in and what it rides on (the `with` of its way), all the way up. */
+const holders = (card: ComponentCard, node: string): string[] => {
+  const p = card.parts.find((q) => q.node === node), up = [p?.parent ? card.parts.find((q) => q.id === p.parent)?.node : undefined, card.ways?.find((w) => w.node === node)?.with];
+  return up.filter((n): n is string => !!n).flatMap((n) => [n, ...holders(card, n)]);
+};
 /** What the picture shows of a step when `t` of it is done, 0 to 1: its parts one after the other on their way, without what came off
  *  before, and the parts in front of the work as an outline. `about`: what the camera goes to, in each of `outs`, its places; `settled`:
  *  what it goes to when nothing moves any more, if that is somewhere else: the place of the work, an opening from high above. */
@@ -40,10 +45,12 @@ export function lookAt(card: ComponentCard, { job, at }: Work, t: number): { loo
   all.forEach(({ part, back }, i) => { const done = Math.min(1, Math.max(0, t * all.length - i)); out[part.node!] = back ? 1 - done : done; });
   const moved = all.map((m) => m.part.node!), shown = nodes(card, step.show), lit = [...moved, ...shown], things = t < 1 ? before.things.filter((x) => !step.off?.includes(x)) : end.things;
   const place = lit.length ? [...new Set([...lit, ...nodes(card, job.through)])] : [], opening = end.things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""]));
-  const faint = nodes(card, job.through).filter((n) => !lit.includes(n)), hidden = before.out.map((p) => p.node!).filter((n) => !moved.includes(n));
+  // what came off before is not seen, nor what rides on it; but where the step works on something in it or on it, it is seen where it was put
+  const held = new Set(lit.flatMap((n) => holders(card, n))), gone = before.out.map((p) => p.node!).filter((n) => !moved.includes(n)), aside = gone.filter((n) => held.has(n)), off = gone.filter((n) => !held.has(n));
+  const faint = nodes(card, job.through).filter((n) => !lit.includes(n)), hidden = [...off, ...(card.ways ?? []).map((w) => w.node).filter((n) => !off.includes(n) && !lit.includes(n) && !held.has(n) && holders(card, n).some((x) => off.includes(x)))];
   return {
-    look: { ...PLAIN, pose, out: step.cut ? {} : out, lit, faint, hidden, covers: things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""])) }, about: all.length || step.cut ? lit : opening.length ? opening : place, outs: all.length ? [outs(before.out), outs(end.out)] : [{}], ...(turned.length ? { poses: [before.pose, end.pose] } : {}), moving: all.length || turned.length,
-    ...(opening.length ? { settled: { nodes: opening, out: {}, from: ABOVE } } : all.length && all.every((m) => m.back) ? { settled: { nodes: place, out: outs(end.out) } } : {}),
+    look: { ...PLAIN, pose, out: step.cut ? {} : out, lit, faint, hidden, covers: things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""])) }, about: all.length || step.cut || aside.length ? lit : opening.length ? opening : place, outs: all.length ? [outs(before.out), outs(end.out)] : aside.length ? [outs(before.out)] : [{}], ...(turned.length ? { poses: [before.pose, end.pose] } : {}), moving: all.length || turned.length,
+    ...(opening.length && !aside.length ? { settled: { nodes: opening, out: {}, from: ABOVE } } : all.length && all.every((m) => m.back) ? { settled: { nodes: place, out: outs(end.out) } } : {}),
   };
 }
 
@@ -74,7 +81,15 @@ function told(card: ComponentCard, job: Job, step: JobStep, briefing: boolean, t
     const b = button("", () => { seen.add(key); redraw(); }, "cp-box cp-ask"); b.dataset.key = key; b.append(h("span", null, ask), h("strong", null, "Uncover")); return b;
   };
   const moved = [...new Set(moves(card, step).map((m) => m.part))], ids = [...step.off ?? [], ...step.on ?? []], gear = step.lift ? job.gear?.[step.lift] : undefined;
-  const heavy = ids.flatMap((id) => { const p = card.parts.find((q) => q.id === id), f = p?.facts.find((x) => x.name === "mass") ?? card.parts.find((q) => q.id === p?.parent)?.facts.find((x) => x.name === "mass"); return p && f && moved.some((m) => pieces(card, p).includes(m)) ? [`${p.label}: ${quantity(f)}${f.range ? `, give or take ${number(f.range)}` : ""}`] : []; });
+  // a part's weight, and what is on the hook with it: itself and what rides with it, each as stated, added up
+  const own = (q: CardPart) => q.facts.find((x) => x.name === "mass"), kg = (f: Fact | undefined) => f && typeof f.value === "number" ? [f.value, f.range ?? 0].map((x) => x * (f.unit === "t" ? 1000 : 1)) : undefined;
+  const heavy = ids.flatMap((id) => {
+    const p = card.parts.find((q) => q.id === id), f = p && (own(p) ?? card.parts.find((q) => q.id === p.parent)?.facts.find((x) => x.name === "mass")); if (!p || !f || !moved.some((m) => pieces(card, p).includes(m))) return [];
+    const alone = `${p.label}: ${quantity(f)}${f.range ? `, give or take ${number(f.range)}` : ""}`, on = riders(card, p, after(job, card, job.steps.indexOf(step)).out), all = [f, ...on.map(own)].map(kg);
+    if (!on.length || all.some((x) => !x)) return [alone];
+    const [sum, range] = all.reduce<[number, number]>((a, x) => [a[0] + x![0]!, a[1] + x![1]!], [0, 0]);
+    return [`${p.label} with ${on.map((q) => q.label.toLowerCase()).join(", ")}: ${quantity({ value: sum, unit: "kg" })}, give or take ${number(range)}`, alone];
+  });
   const line = (name: string, ...text: string[]) => text.length ? [h("dt", null, name), h("dd", null, ...text.map((x) => h("div", null, x)))] : [];
   return h("div", "cp-told",
     ...(step.hold ? [box("hold", `Stop. Wait for the go from ${step.hold.by}`, "Who has to say go, and what do they check?", step.hold.ask)] : []),

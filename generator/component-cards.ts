@@ -3,7 +3,7 @@
 // library is the model's node of the same name (seal-package is C_seal_package).
 import { assembly, body, COMMON, declOf, lineage, read, resolve, typeOf, type Comp, type Library } from "../shared/components/src/index.ts";
 import type { CardList, CardPart, CardPort, ComponentCard, Fact } from "../shared/component-card.ts";
-import type { Manifest } from "../shared/manifest.ts";
+import type { Box, Manifest } from "../shared/manifest.ts";
 import { ROOT } from "../tools/timeline.ts";
 import { readJobs, strangeJoints } from "./jobs.ts";
 import apps from "../server/live-apps.json" with { type: "json" };
@@ -87,7 +87,7 @@ export function card(lib: Library, id: string, from: string, edition?: BuiltEdit
   });
   // where it runs, as an app's own section of the library says it: [carried.<app>] demo = "<key>", label = "..."
   const runs = b.carried.flatMap(({ owner, data }) => { const app = apps.apps.find((a) => a.id === owner), d = data as { demo?: unknown; label?: unknown }; return app && typeof d.demo === "string" ? [{ label: String(d.label ?? app.label), href: `${app.origin}/workspaces?demos=${encodeURIComponent(d.demo)}` }] : []; });
-  const box = m?.totals.bbox, own = told(all.filter((f) => !used.has(f.name) && !m?.parameters[f.name]?.fact));      // a size that repeats a fact stands in the list once, as the fact
+  const box = m && sizeOf(m), own = told(all.filter((f) => !used.has(f.name) && !m?.parameters[f.name]?.fact));      // a size that repeats a fact stands in the list once, as the fact
   // two parts of one short name keep their whole ones
   for (const p of parts) { const short = named(p.label); if (!p.about && short.about && parts.filter((q) => named(q.label).label === short.label).length === 1) Object.assign(p, short); }
   return {
@@ -95,6 +95,14 @@ export function card(lib: Library, id: string, from: string, edition?: BuiltEdit
     ...(box ? { size: [0, 1, 2].map((i) => Math.round((box.max[i]! - box.min[i]!) * 1000) / 1000) as [number, number, number] } : {}),
     parts, ports, ...(m?.ways ? { ways: m.ways } : {}), ...(m?.work ? { work: m.work } : {}), ...(runs.length ? { runs } : {}),
   };
+}
+
+/** How big a thing is drawn: what it is drawn standing on, a node tagged "surroundings" and what hangs under it, is no part of its size. */
+export function sizeOf(m: Pick<Manifest, "components" | "surfaces" | "totals">): Box {
+  const nodes = [...m.components, ...m.surfaces], by = new Map(nodes.map((x) => [x.id, x]));
+  const around = (id: string | null): boolean => !!id && (!!by.get(id)?.tags.includes("surroundings") || around(by.get(id)?.parent ?? null));
+  const kept = nodes.filter((x) => x.bbox && !around(x.id)).map((x) => x.bbox!);
+  return kept.length === nodes.filter((x) => x.bbox).length || !kept.length ? m.totals.bbox : { min: [0, 1, 2].map((k) => Math.min(...kept.map((b) => b.min[k]!))), max: [0, 1, 2].map((k) => Math.max(...kept.map((b) => b.max[k]!))) };
 }
 
 /** The units the plant simulation writes at the end of a value's name ("liquidDensityKgPerM3"), as a person reads them. */

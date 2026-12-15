@@ -1,0 +1,398 @@
+# The service water strainer behind a service water pump, with its cover (a shared component of its own) lifted off as one piece.
+# Fictional: built from one maker's published data sheet, section drawing and photograph of a 20 inch strainer, not from any one strainer.
+# Its facts (sizes, masses, materials, what must be off first) are the shared component's
+# (shared/components/src/common/service-water-strainer and service-water-strainer-cover); the build does not read them; a test compares the
+# sizes that are drawn too (`fact` in params/).
+#
+# Names: the part "swing-bolts" is the node C_swing_bolts, the connection "drain-clean" is at D_drain_clean. The 24 bolts are nodes of their
+# own under C_swing_bolts, because each swings out of its slot in its own direction.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the floor under the middle of the body. Every direction round the axis is
+# stated from the inlet's, pipes.inlet (here -X, so that the page's usual cut, which keeps +Y, keeps the rinsing pipe too): the rinsing
+# flange points a quarter turn clockwise from it, seen from above (+Y), the free side is opposite (-Y), the motor lies towards the outlet.
+
+asset = "service-water-strainer"
+title = "Service water strainer"
+frame = "Metres, right-handed, Z up. The origin is on the floor under the middle of the body; X points out along the outlet, the inlet along -X, the rinsing flange along +Y."
+groups = ["body", "cover"]
+stage = { min = [-1.0, -1.0, 0], max = [1.0, 1.0, 3.1] }
+
+# Painted steel in mid tones, bare stainless and bright steel, cast iron, rubber and bronze; nothing saturated.
+[materials]
+paint_body   = { color = "#76878f", metallic = 0.0, roughness = 0.55 }   # body and dome: one grey-blue paint all over, as the photograph, in a mid tone
+lining       = { color = "#a3aaa7", metallic = 0.0, roughness = 0.75 }   # the epoxy lining inside body and dome: a light grey, so the dark walls inside stand out and no tan but the cut
+coating      = { color = "#4f5a57", metallic = 0.0, roughness = 0.7 }    # inside the body: slanting wall, inner cylinder, cup and its pipe, in a dark epoxy lining
+bolt_steel   = { color = "#8f9294", metallic = 0.75, roughness = 0.42 }  # swing bolts, nuts, pins, the ring's bolts
+stainless    = { color = "#959ca0", metallic = 0.6, roughness = 0.52 }   # stainless sheet and bar: the screen's rims, rods and bands
+machined     = { color = "#c6cacd", metallic = 0.85, roughness = 0.3 }   # the whole arm, its shaft, channel and ducts: polished stainless, lighter than the screen
+# The screen's wires: a picture of wire and slot (textures/wedge_wire.png, 256 px, grey, drawn by a few lines of code: sixteen pitches of
+# 4 mm in one tile of 64 mm, the wire 2.4 mm light, the slot 1.6 mm dark, [3] p. 4), laid on the drum's faces so that the lines run round it.
+screen_wire  = { color = "#aab0b3", metallic = 0.7, roughness = 0.4, texture = "wedge_wire.png", tile = 0.064, gain = 0.43 }
+gear_cast    = { color = "#5d6b73", metallic = 0.1, roughness = 0.62 }   # the gear's housing: cast iron, in the motor's paint a shade darker
+paint_motor  = { color = "#66757d", metallic = 0.0, roughness = 0.5 }    # the motor and its terminal box
+paint_ring   = { color = "#666f74", metallic = 0.1, roughness = 0.6 }    # the ring under the screen: painted steel, darker than the dome
+rubber       = { color = "#26272a", metallic = 0.0, roughness = 0.85 }   # the rubber ring of the cover
+bronze       = { color = "#6c5d44", metallic = 0.7, roughness = 0.42 }   # the seal's housing: dark bronze, well apart from the light tan of a cut
+dark_fitting = { color = "#3d4348", metallic = 0.3, roughness = 0.55 }   # small valves and their levers, the motor's cable gland
+plastic      = { color = "#33363a", metallic = 0.0, roughness = 0.55 }   # the lower bush, a dark polymer
+
+[nodes.C_service_water_strainer]
+label = "Service water strainer"
+assembly = true
+[nodes.D_floor]
+parent = "C_service_water_strainer"
+label = "Floor under the middle of the body"
+
+# ---- the body and what stays on it
+[nodes.C_body]
+parent = "C_service_water_strainer"
+group = "body"
+label = "Body"
+[nodes.C_swing_bolts]
+parent = "C_service_water_strainer"
+group = "body"
+label = "Swing bolts"
+assembly = true
+
+[nodes.C_swing_bolt_1]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 1"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 0 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 0 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 0 / bolts.count"]
+[nodes.C_swing_bolt_2]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 2"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 1 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 1 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 1 / bolts.count"]
+[nodes.C_swing_bolt_3]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 3"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 2 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 2 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 2 / bolts.count"]
+[nodes.C_swing_bolt_4]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 4"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 3 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 3 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 3 / bolts.count"]
+[nodes.C_swing_bolt_5]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 5"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 4 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 4 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 4 / bolts.count"]
+[nodes.C_swing_bolt_6]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 6"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 5 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 5 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 5 / bolts.count"]
+[nodes.C_swing_bolt_7]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 7"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 6 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 6 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 6 / bolts.count"]
+[nodes.C_swing_bolt_8]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 8"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 7 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 7 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 7 / bolts.count"]
+[nodes.C_swing_bolt_9]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 9"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 8 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 8 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 8 / bolts.count"]
+[nodes.C_swing_bolt_10]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 10"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 9 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 9 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 9 / bolts.count"]
+[nodes.C_swing_bolt_11]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 11"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 10 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 10 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 10 / bolts.count"]
+[nodes.C_swing_bolt_12]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 12"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 11 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 11 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 11 / bolts.count"]
+[nodes.C_swing_bolt_13]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 13"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 12 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 12 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 12 / bolts.count"]
+[nodes.C_swing_bolt_14]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 14"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 13 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 13 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 13 / bolts.count"]
+[nodes.C_swing_bolt_15]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 15"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 14 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 14 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 14 / bolts.count"]
+[nodes.C_swing_bolt_16]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 16"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 15 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 15 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 15 / bolts.count"]
+[nodes.C_swing_bolt_17]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 17"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 16 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 16 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 16 / bolts.count"]
+[nodes.C_swing_bolt_18]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 18"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 17 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 17 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 17 / bolts.count"]
+[nodes.C_swing_bolt_19]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 19"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 18 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 18 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 18 / bolts.count"]
+[nodes.C_swing_bolt_20]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 20"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 19 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 19 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 19 / bolts.count"]
+[nodes.C_swing_bolt_21]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 21"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 20 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 20 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 20 / bolts.count"]
+[nodes.C_swing_bolt_22]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 22"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 21 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 21 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 21 / bolts.count"]
+[nodes.C_swing_bolt_23]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 23"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 22 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 22 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 22 / bolts.count"]
+[nodes.C_swing_bolt_24]
+parent = "C_swing_bolts"
+group = "body"
+label = "Swing bolt 24"
+pos = ["bolts.circle / 2 * cos(pipes.inlet + bolts.start + 2 * pi * 23 / bolts.count)", "bolts.circle / 2 * sin(pipes.inlet + bolts.start + 2 * pi * 23 / bolts.count)", "bolts.pin"]
+rpy = ["0", "0", "pipes.inlet + bolts.start + 2 * pi * 23 / bolts.count"]
+[nodes.C_cover_ring]
+parent = "C_service_water_strainer"
+group = "body"
+label = "Rubber ring of the cover"
+# ---- the cover, one lift: dome, drive, seal, arm, screen and the ring under it
+[nodes.C_cover]
+parent = "C_service_water_strainer"
+group = "cover"
+label = "Cover with drive, arm and screen"
+assembly = true
+[nodes.C_dome]
+parent = "C_cover"
+group = "cover"
+label = "Dome"
+[nodes.C_vent_valve]
+parent = "C_cover"
+group = "cover"
+label = "Vent valve"
+[nodes.C_drive]
+parent = "C_cover"
+group = "cover"
+label = "Motor and gear"
+[nodes.C_shaft_seal]
+parent = "C_cover"
+group = "cover"
+label = "Shaft seal"
+[nodes.C_backwash_arm]
+parent = "C_cover"
+group = "cover"
+label = "Rinsing arm with its shaft"
+[nodes.C_screen]
+parent = "C_cover"
+group = "cover"
+label = "Screen"
+[nodes.C_support_ring]
+parent = "C_cover"
+group = "cover"
+label = "Ring under the screen"
+[nodes.C_ring_bolts]
+parent = "C_cover"
+group = "cover"
+label = "Bolts of the ring"
+[nodes.C_arm_bush]
+parent = "C_cover"
+group = "cover"
+label = "Lower bush of the arm"
+
+# ---- where its connections are; z points out of the strainer
+[nodes.D_inlet]
+parent = "C_body"
+label = "Inlet flange"
+pos = ["pipes.span / 2 * cos(pipes.inlet)", "pipes.span / 2 * sin(pipes.inlet)", "pipes.height"]
+rpy = ["0", "pi / 2", "pipes.inlet"]
+[nodes.D_outlet]
+parent = "C_body"
+label = "Outlet flange"
+pos = ["-pipes.span / 2 * cos(pipes.inlet)", "-pipes.span / 2 * sin(pipes.inlet)", "pipes.height"]
+rpy = ["0", "-pi / 2", "pipes.inlet"]
+[nodes.D_rinse]
+parent = "C_body"
+label = "Rinsing flange, to the drain"
+pos = ["rinse.face * cos(pipes.inlet + rinse.angle)", "rinse.face * sin(pipes.inlet + rinse.angle)", "rinse.height"]
+rpy = ["0", "pi / 2", "pipes.inlet + rinse.angle"]
+[nodes.D_drain]
+parent = "C_body"
+label = "Drain at the bottom"
+pos = ["-(small.drain[3] + small.drain[0] * small.valve[0]) * cos(pipes.inlet)", "-(small.drain[3] + small.drain[0] * small.valve[0]) * sin(pipes.inlet)", "stack.bottom - small.drain[2]"]
+rpy = ["0", "-pi / 2", "pipes.inlet"]
+[nodes.D_drain_clean]
+parent = "C_body"
+label = "Drain of the clean side"
+pos = ["(shell.diameter / 2 + small.clean_drain[3]) * cos(pipes.inlet + small.clean_drain_angle)", "(shell.diameter / 2 + small.clean_drain[3]) * sin(pipes.inlet + small.clean_drain_angle)", "small.clean_drain[2] - small.clean_drain[4] - small.clean_drain[0] * small.valve[0]"]
+rpy = ["pi", "0", "0"]
+[nodes.D_vent]
+parent = "C_vent_valve"
+label = "Vent"
+pos = ["small.vent_pipe[1] * cos(pipes.inlet + small.vent_angle)", "small.vent_pipe[1] * sin(pipes.inlet + small.vent_angle)", "small.vent_pipe[2] - small.vent[1] * small.valve[0] / 2"]
+rpy = ["pi", "0", "0"]
+[nodes.D_power]
+parent = "C_drive"
+label = "Motor cable"
+pos = ["(-drive.gear[3] / 2 - drive.flange[1] - drive.motor[1] / 2) * cos(pipes.inlet) - drive.motor[2] * sin(pipes.inlet)", "(-drive.gear[3] / 2 - drive.flange[1] - drive.motor[1] / 2) * sin(pipes.inlet) + drive.motor[2] * cos(pipes.inlet)", "stack.top"]
+
+# ---- taking it apart, in this order: the bolts swing out (here straight out of their slots and down, as they hang when swung); the cover
+# is lifted 76 mm and more, moved aside and set down on trestles; on the trestles the dome comes off the
+# screen, the drive, the seal and the vent valve off the dome, and the arm out of the dome, downwards.
+[ways]
+C_swing_bolt_1 = { moves = "ways.bolt_1" }
+C_swing_bolt_2 = { moves = "ways.bolt_2" }
+C_swing_bolt_3 = { moves = "ways.bolt_3" }
+C_swing_bolt_4 = { moves = "ways.bolt_4" }
+C_swing_bolt_5 = { moves = "ways.bolt_5" }
+C_swing_bolt_6 = { moves = "ways.bolt_6" }
+C_swing_bolt_7 = { moves = "ways.bolt_7" }
+C_swing_bolt_8 = { moves = "ways.bolt_8" }
+C_swing_bolt_9 = { moves = "ways.bolt_9" }
+C_swing_bolt_10 = { moves = "ways.bolt_10" }
+C_swing_bolt_11 = { moves = "ways.bolt_11" }
+C_swing_bolt_12 = { moves = "ways.bolt_12" }
+C_swing_bolt_13 = { moves = "ways.bolt_13" }
+C_swing_bolt_14 = { moves = "ways.bolt_14" }
+C_swing_bolt_15 = { moves = "ways.bolt_15" }
+C_swing_bolt_16 = { moves = "ways.bolt_16" }
+C_swing_bolt_17 = { moves = "ways.bolt_17" }
+C_swing_bolt_18 = { moves = "ways.bolt_18" }
+C_swing_bolt_19 = { moves = "ways.bolt_19" }
+C_swing_bolt_20 = { moves = "ways.bolt_20" }
+C_swing_bolt_21 = { moves = "ways.bolt_21" }
+C_swing_bolt_22 = { moves = "ways.bolt_22" }
+C_swing_bolt_23 = { moves = "ways.bolt_23" }
+C_swing_bolt_24 = { moves = "ways.bolt_24" }
+C_cover = { moves = "ways.cover" }
+C_cover_ring = { moves = "ways.cover_ring" }
+C_ring_bolts = { moves = "ways.ring_bolts" }
+C_dome = { moves = "ways.dome" }
+C_drive = { moves = "ways.drive", with = "C_dome" }
+C_shaft_seal = { moves = "ways.shaft_seal", with = "C_dome" }
+C_vent_valve = { moves = "ways.vent_valve", with = "C_dome" }
+C_screen = { moves = "ways.screen" }
+C_arm_bush = { moves = "ways.arm_bush" }
+C_backwash_arm = { moves = "ways.backwash_arm", with = "C_dome" }
+
+[joints]
+[motion]
+
+# ---- see and reach, in the open: at the free side (-Y), the six nuts facing it, from the floor and from the job's platform, and the
+# groove of the rubber ring, the mouth of the open body; beside each pipe, from the platform round the strainer, the two nuts of the free
+# side nearest to it, and beside the inlet the vent's valve. Inside the body nothing can be pointed at: the body has no way out, so the cover
+# can only be gone for work on a part that comes out after it, and the rubber ring is the only one.
+[work.swing_bolt_nuts]
+node = "C_swing_bolts"
+label = "Nuts of the swing bolts, from the floor"
+things = "nuts"
+points = [
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 3 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 3 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 4 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 4 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 5 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 5 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 6 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 6 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 7 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 7 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 8 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 8 * 2 * pi / bolts.count)", "bolts.nut"],
+]
+stand = ["(blocks.reach + standing.toes) * cos(pipes.inlet + standing.side)", "(blocks.reach + standing.toes) * sin(pipes.inlet + standing.side)", "0"]
+on = "floor"
+[work.swing_bolt_nuts_platform]
+node = "C_swing_bolts"
+label = "Nuts of the swing bolts, from the platform"
+things = "nuts"
+points = [
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 3 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 3 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 4 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 4 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 5 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 5 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 6 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 6 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 7 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 7 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 8 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 8 * 2 * pi / bolts.count)", "bolts.nut"],
+]
+stand = ["(blocks.reach + standing.toes) * cos(pipes.inlet + standing.side)", "(blocks.reach + standing.toes) * sin(pipes.inlet + standing.side)", "standing.platform"]
+on = "platform"
+[work.ring_groove]
+node = "C_cover_ring"
+label = "Groove of the rubber ring, with the cover off"
+things = "places"
+points = [
+  ["0", "shell.diameter / 2 - shell.wall + shell.groove[2] + shell.groove[0] / 2", "stack.joint"],
+  ["shell.diameter / 2 - shell.wall + shell.groove[2] + shell.groove[0] / 2", "0", "stack.joint"],
+  ["-(shell.diameter / 2 - shell.wall + shell.groove[2] + shell.groove[0] / 2)", "0", "stack.joint"],
+  ["0", "-(shell.diameter / 2 - shell.wall + shell.groove[2] + shell.groove[0] / 2)", "stack.joint"],
+]
+stand = ["(blocks.reach + standing.toes) * cos(pipes.inlet + standing.side)", "(blocks.reach + standing.toes) * sin(pipes.inlet + standing.side)", "standing.platform"]
+on = "platform"
+[work.swing_bolt_nuts_inlet]
+node = "C_swing_bolts"
+label = "Nuts beside the inlet, from the platform beside it"
+things = "nuts"
+points = [
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 0 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 0 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 1 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 1 * 2 * pi / bolts.count)", "bolts.nut"],
+]
+stand = ["(blocks.reach + standing.toes) * cos(pipes.inlet + standing.pipe_side)", "(blocks.reach + standing.toes) * sin(pipes.inlet + standing.pipe_side)", "standing.platform"]
+on = "platform"
+[work.swing_bolt_nuts_outlet]
+node = "C_swing_bolts"
+label = "Nuts beside the outlet, from the platform beside it"
+things = "nuts"
+points = [
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 10 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 10 * 2 * pi / bolts.count)", "bolts.nut"],
+  ["(bolts.circle + bolts.nut_size[0]) / 2 * cos(pipes.inlet + bolts.start + 11 * 2 * pi / bolts.count)", "(bolts.circle + bolts.nut_size[0]) / 2 * sin(pipes.inlet + bolts.start + 11 * 2 * pi / bolts.count)", "bolts.nut"],
+]
+stand = ["(blocks.reach + standing.toes) * cos(pipes.inlet + pi - standing.pipe_side)", "(blocks.reach + standing.toes) * sin(pipes.inlet + pi - standing.pipe_side)", "standing.platform"]
+on = "platform"
+[work.vent_valve]
+node = "C_vent_valve"
+label = "The vent's valve, from the platform beside the inlet"
+things = "valves"
+points = [
+  ["(small.vent_pipe[1] + small.vent[1] * small.valve[1] / 2) * cos(pipes.inlet + small.vent_angle)", "(small.vent_pipe[1] + small.vent[1] * small.valve[1] / 2) * sin(pipes.inlet + small.vent_angle)", "small.vent_pipe[2]"],
+]
+stand = ["(blocks.reach + standing.toes) * cos(pipes.inlet + standing.pipe_side)", "(blocks.reach + standing.toes) * sin(pipes.inlet + standing.pipe_side)", "standing.platform"]
+on = "platform"

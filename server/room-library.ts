@@ -36,6 +36,10 @@ export const editions = [
   { asset: "switchgear-cubicle", version: "1" },
   { asset: "motor-operated-gate-valve", version: "1" },
   { asset: "vital-battery", version: "1" },
+  { asset: "service-water-strainer", version: "1" },
+  { asset: "main-steam-safety-valve", version: "1" },
+  { asset: "cooling-water-heat-exchanger", version: "1" },
+  { asset: "cooling-water-pump", version: "1" },
   { asset: "service-water-pump", version: "1" },
 ] as const;
 
