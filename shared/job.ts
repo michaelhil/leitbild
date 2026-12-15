@@ -90,11 +90,12 @@ export function faults(job: Job, card: ComponentCard): string[] {
     const say = (text: string) => out.push(`${step.id}: ${text}`);
     if (ids.has(step.id)) say("two steps have this id"); ids.add(step.id);
     for (const n of step.facts ?? []) if (!known.has(n)) say(`the component has no fact "${n}"`);
-    for (const id of step.show ?? []) if (!part(id)) say(`there is no part "${id}"`);
+    for (const id of step.show ?? []) { const p = part(id); if (!p) say(`there is no part "${id}"`); else if (hasWay(card, p) && off.has(p)) say(`it shows the ${named(p)}, which is off`); }
     for (const x of step.hold?.then ?? []) { if (!asked.has(x)) say(`"${x}" is asked for by no part, so this hold could be dropped and nobody would notice`); so.add(x); }
     const gear = step.lift === undefined ? undefined : job.gear?.[step.lift]; if (step.lift !== undefined && !gear) say(`"${step.lift}" is none of the job's lifting gear`);
     const crew = (step.who ?? []).reduce((a, w) => a + (parseInt(w) || 1), 0);
     if (step.critical && !step.hold) say("this step is critical, and nobody is asked before it");
+    if (step.critical && crew < 2) say("this step is critical, and it does not name at least two people");
     if (gear && crew < 2) say("something is lifted with gear, and the step does not name at least two people");
     /** What is named together is lifted together. */
     const lifted = (p: CardPart) => {
@@ -105,6 +106,8 @@ export function faults(job: Job, card: ComponentCard): string[] {
     const under = (id: string) => { const t = job.things![id]!.over; return t && part(t) ? pieces(card, part(t)!) : []; }, thing = (ids: string[] = []) => ids.filter((id) => job.things?.[id]);
     for (const id of [...step.off ?? [], ...step.on ?? []]) if (!job.things?.[id]) { const p = part(id); if (!p) say(`there is no part "${id}"`); else if (!pieces(card, p).length) say(`the model has no way out for: ${named(p)}`); else lifted(p); }
     for (const id of thing(step.off)) { if (!things.delete(id)) say(`"${id}" is not there to take away`); for (const p of under(id)) if (off.has(p)) { open.add(p); if (!step.critical) say(`without "${job.things![id]!.label}" there is an opening, and the step does not call it critical`); } }
+    const now = moves(card, step).flatMap((m) => m.back ? [] : [m.part]), answers = step.hold?.then ?? [];
+    for (const q of now) for (const f of first(q)) if (pieces(card, f).some((x) => now.includes(x))) for (const x of list(q, "before-lifting")) if (answers.includes(x)) say(`"${x}" is asked before this step, when the ${named(f)} is still on`);
     for (const { part: q, back } of moves(card, step)) {
       if (!back) {
         if (off.has(q)) { say(`off already: ${named(q)}`); continue; }

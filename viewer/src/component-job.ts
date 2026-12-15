@@ -46,6 +46,9 @@ export function lookAt(card: ComponentCard, { job, at }: Work, t: number): { loo
   };
 }
 
+/** The parts of a step, the first one first: what comes off, goes on or is shown. */
+export const partsOf = (card: ComponentCard, { job, at }: Work): CardPart[] => { const s = job.steps[at - 1]; return [...s?.off ?? [], ...s?.on ?? [], ...s?.show ?? []].flatMap((id) => card.parts.find((p) => p.id === id) ?? []); };
+
 const hours = ([lo, hi]: readonly [number, number]) => lo === hi ? `${number(lo)} h` : `${number(lo)} to ${number(hi)} h`;
 export const summary = (job: Job) => { const e = effort(job); return `${job.steps.length} steps · ${hours(e.clock)}`; };
 

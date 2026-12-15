@@ -9,24 +9,26 @@ evidence = "Own judgement, read from no source. A density is the mean of a thing
 
 [properties]
 function = { value = "Brings a crew of two with their equipment to somebody ill or injured, and takes that person to hospital lying down, with one of the crew beside them. An intensive care vehicle has a ventilator and syringe pumps as well.", label = "What it does" }
+layout = { value = "Our own layout from published parts. Tighter than published ones: beside the side seat 0.13 m is free, the seat does not fold up, and the oxygen cupboard is open to the room.", label = "The inside", class = "decided", evidence = "No inside of a finished Norwegian ambulance is published. An English specification asks for 0.62 m beside the stretcher with the seats folded [7] p. 55, and a closed oxygen cupboard with windows for the gauges and air straight to the outside [7] p. 74." }
+not-drawn = { value = ["The word AMBULANSE and the sign with 113, in front, on both sides and at the back", "A sign for oxidising gas on the rear door", "Carrying sheet, short spinal board, warm infusion, blankets, helmets, belt cutter, warning triangles, torch, a portable radio each, intercom", "A second, portable suction unit"], label = "Asked for, and not drawn", class = "document", evidence = "[8] section 7.1.2 for the markings, table 3 for the rest. Our models carry no words or signs; the green and white stripe is allowed, not asked for, section 7.1.3." }
 # what people look up first
-length = { value = "5.932 m", range = 0.06, label = "Length, doors shut", class = "document", evidence = "[1] p. 5: without a rear step. A second van of this class is 5.986 m long [3] p. 2." }
-width = { value = "2.02 m", range = 0.02, label = "Width without mirrors", class = "document", evidence = "[1] p. 5; the second van has 2.04 m [3] p. 2." }
+length = { value = "5.932 m", range = 0.18, label = "Length, doors shut", class = "document", evidence = "[1] p. 5: without a rear step; the sheet says ± 3 % under its drawing. A second van of this class is 5.986 m long [3] p. 2." }
+width = { value = "2.02 m", range = 0.06, label = "Width without mirrors", class = "document", evidence = "[1] p. 5, ± 3 %; the second van has 2.04 m [3] p. 2." }
 height = { value = "2.733 m", range = 0.12, label = "Height, with blue lights", class = "computed", evidence = "The van's roof at 2.667 m [1] p. 5 and a light bar of 0.066 m [12] p. 1. With four driven wheels and empty, the same van stands at 2.785 m without lights [4]; an aerial comes on top." }
 gross-mass = { value = "4100 kg", label = "Highest weight allowed, with everybody on board", class = "decided", evidence = "A builder's panel van ambulance of this length [5] p. 4. Others are approved for 3,880 kg [1] and 4,250 kg [6] p. 4." }
 mass = { value = "3500 kg", range = 150, label = "Weight ready to go, nobody on board", class = "computed", evidence = "The sum of the next line. No published weight of a finished Norwegian ambulance was found." }
-mass-made-of = { value = [2491, 650, 360], unit = "kg", label = "Of that: the van, its conversion, the equipment", class = "computed", evidence = "Van 2,566 kg [4], less a driver of 75. Equipment 300, its fastenings 30 and radios 30, the allowance in an English specification [7] p. 114. The conversion is our estimate, 150 either way." }
+mass-made-of = { value = [2491, 650, 360], unit = "kg", label = "Of that: the van, its conversion, the equipment", class = "computed", evidence = "Van 2,566 kg [4], the one with four driven wheels, less a driver of 75. Equipment 300, its fastenings 30 and radios 30, the allowance in an English specification [7] p. 114. The conversion is our estimate, 150 either way." }
 seats = { value = "4 count", label = "Seats", class = "decided", evidence = "Two in the cab [6] p. 3 and two with the patient." }
 seats-with-patient = { value = "2 count", label = "Of these, with the patient", class = "decided", evidence = "One at the head end and one at the side, as in [6] p. 3. Others have one and two [5] p. 3, [7] pp. 51 and 69." }
 patient-places = { value = "1 count", label = "Places for patients lying down", class = "decided", evidence = "This type of ambulance may have one or two [8] p. 21." }
 power = { value = "140 kW", label = "Engine power", class = "document", evidence = "[2] p. 1: diesel, 190 hp. Others have 125 kW [1] and 137 kW [6] p. 4." }
 top-speed = { value = "160 km/h", unit = "km/h", label = "Top speed of the van", class = "document", evidence = "[4] A test of the van before it is converted; a web page without page numbers." }
-oxygen-main = { value = "4000 l", label = "Oxygen in the main cylinders", class = "computed", evidence = "Two cylinders of 10 l at 200 bar. The Norwegian list asks for at least 2,000 l [8] p. 28; that two of 10 l are usual is our assumption." }
+oxygen-main = { value = "4000 l", label = "Oxygen in the main cylinders", class = "computed", evidence = "Two cylinders of 10 l at 200 bar; the supplier's table gives 2,100 l for one [27], so this is on the safe side. The Norwegian list asks for at least 2,000 l [8] p. 28; that two of 10 l are usual is our assumption." }
 oxygen-main-time = { value = [267, 400], unit = "min", label = "The main cylinders last, at 15 and at 10 l/min", class = "computed", evidence = "4,000 l over the flow, down to an empty cylinder. Crews change before it is empty, so count on less." }
 oxygen-portable = { value = "600 l", label = "Oxygen in the portable cylinder", class = "computed", evidence = "One cylinder of 3 l at 200 bar, the size in two Norwegian lists, one of them [20] p. 4. The least asked for is 400 l [8] p. 28." }
 oxygen-portable-time = { value = [40, 60], unit = "min", label = "The portable cylinder lasts, at 15 and at 10 l/min", class = "computed", evidence = "600 l over the flow, again down to an empty cylinder: count on less." }
-floor-height = { value = "0.673 m", range = 0.05, label = "Floor of the van above the ground, at the rear doors", class = "document", evidence = "[1] p. 5: empty. Load and equipment move it by up to 0.05 m [3]; the floor covering adds about 0.03 m." }
-driving-range = { value = "715 km", unit = "km", range = 60, label = "Distance on one tank", class = "computed", evidence = "93 l at 13 l for 100 km." }
+floor-height = { value = "0.673 m", range = 0.12, label = "Floor of the van above the ground, at the rear doors", class = "document", evidence = "[1] p. 5: empty, the van with driven rear wheels, whose sizes and doors are drawn. Weight and tank are those of the van with four driven wheels [4], which stands 0.12 m higher at the roof; its floor is probably higher by as much. Load and equipment move it by up to 0.05 m [3]; the floor covering adds about 0.03 m." }
+driving-range = { value = "715 km", unit = "km", allowed = [664, 930], label = "Distance on one tank", class = "computed", evidence = "93 l at 13 l for 100 km; at 14 and at 10 l, 664 and 930 km." }
 # the vehicle
 width-with-mirrors = { value = "2.345 m", range = 0.08, label = "Width with mirrors", class = "document", evidence = "[1] p. 5; the second van has 2.427 m [3] p. 2." }
 wheelbase = { value = "3.665 m", label = "Between the axles", class = "document", evidence = "[1] p. 5." }
@@ -36,20 +38,21 @@ turning-circle = { value = "13.4 m", range = 0.5, label = "Turning circle", clas
 fuel-tank = { value = "93 l", label = "Fuel tank", class = "document", evidence = "[4] Diesel; the van with four driven wheels. With driven rear wheels only, 71 l [1] p. 2. A web page without page numbers." }
 fuel-use = { value = "13 l/100km", unit = "l/100km", allowed = [10, 14], label = "Fuel for 100 km", class = "decided", evidence = "Norwegian ambulances use 10 to 14 l, says a trade magazine [11]." }
 licence = { value = "C1", label = "Driving licence", class = "document", evidence = "[10] For 3,500 to 7,500 kg, from 18 years; a web page without page numbers." }
-crew = { value = "2 count", label = "Crew, at least", class = "document", evidence = "[9] § 11: two, both with health training. Both hold the licence, and at least one the certificate for emergency driving." }
+crew = { value = "2 count", label = "Crew, at least", class = "document", evidence = "[9] § 11: two, both with health training, and at least one of them an authorised ambulance worker or paramedic. Both hold the licence, and at least one the certificate for emergency driving." }
 people = { value = "5 count", label = "People on board at most, with the patient", class = "computed", evidence = "Four seats and one lying place." }
 person-mass = { value = "75 kg", label = "Reckoned for each person", class = "document", evidence = "[7] p. 114." }
-spare-mass = { value = "225 kg", range = 150, label = "Weight left over with five people on board", class = "computed", evidence = "4,100 less 3,500 and five times 75 kg; as uncertain as the weight ready to go." }
+spare-mass = { value = "225 kg", range = 150, label = "Weight left over with five people on board", class = "computed", evidence = "4,100 less 3,500 and five times 75 kg; as uncertain as the weight ready to go. The heaviest patient with all four seats taken is 18 kg too much: 4,100 less 3,500, 300 and 318." }
 mains-voltage = { value = "230 V", label = "Mains voltage while parked", evidence = "Norwegian mains. The source for such inlets is English, with 110 V [7] pp. 86 and 87." }
 # doors and the room inside
+rear-step = { value = [0.46, 0.17], unit = "m", range = 0.02, label = "Rear step: height above the ground, depth", class = "computed", evidence = "Scaled from the views of sheet [1] p. 5." }
 rear-door-width = { value = "1.555 m", label = "Rear doors, clear width", class = "document", evidence = "[1] p. 5." }
 rear-door-height = { value = "1.846 m", label = "Rear doors, clear height", class = "document", evidence = "[1] p. 5; a second van with four driven wheels has 1.74 m [3] p. 2." }
 side-door-width = { value = "1.26 m", label = "Side door, clear width", class = "document", evidence = "[1] p. 5." }
 side-door-height = { value = "1.818 m", label = "Side door, clear height", class = "document", evidence = "[1] p. 5; a second van with four driven wheels has 1.722 m [3] p. 2." }
 inside-length = { value = "3.23 m", range = 0.05, label = "Patient compartment, length", class = "computed", evidence = "The bare van's 3.316 m [1] p. 5, less 0.046 for the partition and 0.04 for the lining of the rear doors, both our estimates." }
 inside-width = { value = "1.73 m", range = 0.03, label = "Patient compartment, width between the walls", class = "computed", evidence = "The bare van's 1.783 m [1] p. 5, less 0.026 of lining on each side, our estimate. The cabinets stand inside this." }
-inside-height = { value = "1.89 m", label = "Patient compartment, height to stand in", class = "decided", evidence = "The least an English specification allows [7] p. 55; the bare van has 2.009 m [1] p. 5." }
-passage-width = { value = "0.26 m", label = "Free passage between the stretcher and the locker on the right", class = "decided", evidence = "Our own layout: it has the stretcher, two seats and the locker in a van of this width. Less than the 0.62 m an English specification asks for [7] p. 55." }
+inside-height = { value = "1.89 m", label = "Patient compartment, height to stand in", class = "decided", evidence = "The least an English specification allows [7] p. 55; the bare van has 2.009 m [1] p. 5. A tall man in shoes touches the ceiling, and the rail over the stretcher hangs at 1.80 m." }
+passage-width = { value = [0.26, 0.13], unit = "m", label = "Free beside the stretcher: at the locker on the right, and at the side seat", class = "decided", evidence = "Our own layout: it has the stretcher, two seats and the locker in a van of this width. Nobody passes the side seat, so the side door and the rear doors lead to two separate places. An English specification asks for 0.62 m at both, with the seats folded [7] p. 55." }
 seat-height = { value = "0.47 m", label = "Seat above the floor, at most", class = "document", evidence = "[7] pp. 51 and 70: an English specification, for all seats beside the patient." }
 # the equipment
 stretcher-length = { value = "2 m", label = "Stretcher, length", class = "document", evidence = "[13] p. 9; it shortens to 1.63 m." }
@@ -70,7 +73,7 @@ oxygen-pressure = { value = "200 bar", unit = "bar", label = "Pressure in a full
 oxygen-flow = { value = "15 l/min", unit = "l/min", label = "Flow the oxygen outlets must give, at least", class = "document", evidence = "[8] p. 28." }
 oxygen-outlet-pressure = { value = "3.9 bar", unit = "bar", label = "Pressure at the oxygen outlets", class = "document", evidence = "[21] p. 7: British, of 2001." }
 battery-times = { value = [7, 0.75, 0.75], unit = "h", label = "On battery: monitor, suction unit, chest compression device", class = "document", evidence = "[15] p. 2, 7 to 10 h; [16] p. 23, 45 min at full strength and over 3 h at the lowest; [17] p. 3, 45 min as a rule." }
-before-running = { value = ["Regulator on, all outlets closed", "No leak at the new joint", "Both gauges read"], label = "Before it goes back on duty with a new oxygen cylinder, in this order" }
+before-running = { value = ["Regulator on, all outlets closed", "No leak at the new joint", "Oxygen flows from the new cylinder", "Both gauges read"], label = "Before it goes back on duty with a new oxygen cylinder, in this order" }
 over-before-running = { value = ["Ambulance off duty, no patient in it"], label = "Must be over before it goes back on duty" }
 sources = { value = [
   "[1] Technical sheet of a van for ambulances, 125 kW, with drawings, https://autoline-sa.com/img/pdf/3/1/1744364782153720298/FICHA_SPRINTER%20417%20CDI_AMBULANCIA%20BC_ENG.pdf, read",
@@ -101,8 +104,8 @@ sources = { value = [
   "[26] Gas supplier's short instruction for changing cylinders, in Swedish, https://static.prd.echannel.linde.com/wcsstore/SE_REN_Industrial_Gas_Store/pdf/Kortinstruktion%20flaskbyte_tcm584-680845.pdf, read",
   "[27] Norwegian product summary for medical oxygen, https://no.airliquide.com/statics/2025-08/NO_GOX_SPC.pdf, read",
 ], label = "Sources" }
+oxygen-reserve = { value = "20 l", label = "Oxygen left in a cylinder when crews change it, at least", class = "computed", evidence = "About 2 bar stay in, so that no dirt gets in [27] section 6.6: 2 bar in 10 l." }
 # looked for, and not found in anything public
-oxygen-reserve = { unit = "l", label = "Oxygen left in a cylinder when crews change it" }
 stretcher-battery-time = { unit = "h", label = "How long the stretcher works on one battery" }
 warm-up-time = { unit = "min", label = "Time to warm the patient compartment in frost" }
 
@@ -149,7 +152,7 @@ removable = false
 is = "machine-part"
 label = "Wheels and underbody"
 [types.running-gear.properties]
-function = { value = "Wheels, axles and what hangs under the floor, in outline. The engine is not drawn." }
+function = { value = "Wheels, axles, engine and gearbox, and what hangs under the floor, all in outline." }
 material = "Steel and rubber"
 removable = false
 
@@ -237,7 +240,7 @@ removable = false
 is = "machine-part"
 label = "Seat at the head end"
 [types.attendant-seat-head.properties]
-function = { value = "For whoever looks after the airway: it stands behind the head of the stretcher and faces the rear." }
+function = { value = "For whoever looks after the airway: it stands behind the head of the stretcher and faces the rear. It slides on rails toward the head; it is drawn pushed back, against the partition." }
 material = "Steel frame, foam, wipe-clean cover"
 removable = false
 
@@ -245,7 +248,7 @@ removable = false
 is = "machine-part"
 label = "Seat at the side"
 [types.attendant-seat-side.properties]
-function = { value = "For whoever looks after the patient on the way: it faces the stretcher from the side and turns to the front." }
+function = { value = "For whoever looks after the patient on the way: it stands beside the stretcher and faces forward. Turned to the stretcher there is no room for the knees, so it is sat on facing forward." }
 material = "Steel frame, foam, wipe-clean cover"
 removable = false
 
@@ -292,7 +295,7 @@ removable = true
 is = "machine-part"
 label = "Chest compression device"
 [types.chest-compressor.properties]
-function = { value = "Presses on the chest in a steady rhythm, so that nobody has to stand and do it. Not every ambulance carries one. In the rack by the side door." }
+function = { value = "Presses on the chest in a steady rhythm, so that nobody has to stand and do it. Not every ambulance carries one. On the top shelf of the rack by the side door, 1.04 m over the floor: it is taken down from inside." }
 material = "Plastic housing, electric drive, battery"
 mass = { value = "8 kg", range = 1.5, class = "document", evidence = "[17] p. 3: with its battery. Norwegian lists have 7.8 kg [19] p. 3 and 10.6 kg [20] p. 4." }
 density = { value = "560 kg/m3", class = "computed", evidence = "8 kg over the 14.2 l its closed shape holds." }
@@ -302,9 +305,9 @@ removable = true
 is = "machine-part"
 label = "Main oxygen supply"
 [types.oxygen-supply.properties]
-function = { value = "What stays at the rear left when a cylinder is changed: the second cylinder with its regulator, the clamps of both, and the valve that changes over from one to the other." }
-material = "Aluminium cylinder, brass valves, steel clamps"
-mass = { value = "22 kg", class = "computed", evidence = "A full cylinder of 17 kg and a regulator of 1.5; clamps and valve 3.5, our estimate." }
+function = { value = "What stays at the rear left when a cylinder is changed: the second cylinder with its regulator, the straps of both, and the valve that changes over from one to the other." }
+material = "Steel cylinder, brass valves, steel straps"
+mass = { value = "22 kg", class = "computed", evidence = "A full cylinder of 17 kg and a regulator of 1.5; straps and valve 3.5, our estimate." }
 removable = false
 
 [types.oxygen-regulator]
@@ -317,7 +320,7 @@ mass = { value = "1.5 kg", range = 0.7 }
 density = "7000 kg/m3"
 removable = true
 holds-pressure = { value = true, evidence = "[26] p. 1 and [21] p. 16: the pressure is let off before the regulator comes off." }
-before-lifting = { value = ["Ambulance off duty, no patient in it", "Valve of the empty cylinder closed", "Pressure let off, gauge at zero"], evidence = "[26] p. 1 and [21] p. 16; the first is our own." }
+before-lifting = { value = ["Ambulance off duty, no patient in it", "Both agree which cylinder is empty", "Valve of the empty cylinder closed", "Pressure let off, gauge at zero"], evidence = "[26] p. 1 and [21] p. 16; the first is our own." }
 before-refitting = { value = ["New cylinder strapped in", "Sealing ring whole, no grease on it"], evidence = "[26] p. 1 and [21] p. 17." }
 
 [types.oxygen-cylinder]
@@ -325,7 +328,7 @@ is = "machine-part"
 label = "Main oxygen cylinder"
 [types.oxygen-cylinder.properties]
 function = { value = "Holds 10 litres of oxygen at 200 bar, 2,000 litres when let out. It is the one nearer the middle; the second one beside it goes on feeding the outlets while this one is changed, through the rear doors." }
-material = "Aluminium, brass valve"
+material = "Steel, brass valve"
 mass = { value = "17 kg", range = 1, class = "document", evidence = "[18] Full, with its valve; about 14 kg empty." }
 density = { value = "1290 kg/m3", class = "computed", evidence = "17 kg over the 13.2 l its closed shape holds." }
 removable = true
@@ -337,7 +340,7 @@ before-refitting = { value = ["Full cylinder: medical oxygen, valve closed"], ev
 is = "machine-part"
 label = "Oxygen outlets"
 [types.oxygen-panel.properties]
-function = { value = "Quick couplings on the wall near the head of the stretcher, with a gauge and a dial for the flow." }
+function = { value = "Quick couplings on the wall near the head of the stretcher, with a gauge and a dial for the flow. Reached standing; from the seats only by the tallest." }
 material = "Plastic and brass"
 removable = false
 
@@ -375,7 +378,7 @@ removable = true
 is = "machine-part"
 label = "Carrying chair"
 [types.carrying-chair.properties]
-function = { value = "Takes a sitting patient down stairs, on tracks that slide over the steps. Folded in the locker at the rear right." }
+function = { value = "Takes a sitting patient down stairs, on tracks that slide over the steps. Folded in the locker at the rear right, behind the scoop stretcher, which comes out first." }
 material = "Aluminium tube, plastic, cloth"
 mass = { value = "14.9 kg", range = 2, class = "document", evidence = "[22] p. 4." }
 density = { value = "1330 kg/m3", class = "computed", evidence = "14.9 kg over the 11.2 l its closed shape holds." }

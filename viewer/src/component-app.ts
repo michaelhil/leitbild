@@ -9,12 +9,12 @@ import type { ManifestWork } from "../../shared/manifest.ts";
 import type { JointValue } from "../../shared/pose.ts";
 import type { RoomJoint, RoomRelease } from "../../shared/room.ts";
 import { hrefOf, readAt, type At } from "./component-address.ts";
-import { PLAIN, sideAt, type Axis, type ComponentView, type Look, type Out, type Side } from "./component-view.ts";
+import { outSide, PLAIN, sideAt, type Axis, type ComponentView, type Look, type Out, type Side } from "./component-view.ts";
 import { startRun, type Running } from "./component-run.ts";
 import { brief, startReach, type Reaching, type Scene } from "./component-reach.ts";
 import { place } from "../../shared/reach.ts";
 import { SIMULATIONS } from "../../simulations/index.ts";
-import { covered, jobPanel, lookAt, MOVE_MS, stepsOf, summary, workAt, type Work } from "./component-job.ts";
+import { covered, jobPanel, lookAt, partsOf, MOVE_MS, stepsOf, summary, workAt, type Work } from "./component-job.ts";
 import { isCurve, KNOWN, quantity, sorted, spread } from "./component-facts.ts";
 import { away, button, h, link, linked, refill, relink } from "./dom.ts";
 import { brand, icon, iconAction, linkButton, wirePanel } from "./room-controls.ts";
@@ -102,6 +102,8 @@ export async function startComponentApp() {
       note.replaceChildren(); return true;
     } catch (e) { if (card === c) { note.replaceChildren(h("p", null, "The model did not load. " + (e instanceof Error ? e.message : ""))); stage.dataset.state = "failed"; } return false; }
   }
+  /** Where a part, or the whole, is seen from at first; taken apart, on the side where the parts come out. */
+  const sideOn = (p?: CardPart): Side => p?.from ? sideAt(...p.from) : sideOf(release()!);
   const person = (on: boolean) => { if (on === beside) return; beside = on; void view!.person(on, people).catch(() => {}); };
   const cutOf = (): Look["cut"] => { const m = CUT.exec(at.cut ?? ""); if (!m) return undefined; const c = view!.cutAt(m[2] as Axis, part?.node); return { axis: c.axis, away: m[1] ? -1 : 1, at: m[3] ? Number(m[3]) : c.at }; };
   const joints = () => card?.root ? [] : release()?.joints.filter((j) => !j.locked && typeof j.neutral === "number") ?? [];
@@ -120,7 +122,7 @@ export async function startComponentApp() {
   /** The step of the job that is open: its parts move once, then the picture stands still, and what went back on is seen closer.
    *  `moves` false: as it is when done. */
   function playStep(moves = true) {
-    const w = work!, v = view!, { about, outs, moving, settled } = lookAt(card!, w, 1), side = sideOf(release()!);
+    const w = work!, v = view!, { about, outs, moving, settled } = lookAt(card!, w, 1), side = sideOn(partsOf(card!, w).find((p) => p.from));
     const asked = covered(w, seen), cut = w.job.steps[w.at - 1]?.cut, t0 = (moves && moving) || asked ? 0 : 1;
     const stand = (t: number) => { const l = lookAt(card!, w, t).look; show(cut ? { ...l, cut: v.cutAt(undefined, about[0], side) } : l); if (t === 1 && settled && !at.view) v.fit(settled.nodes, settled.from ?? side, [settled.out]); };
     v.halt(); stand(t0); if (cut) v.face(look.cut!, about[0], side); else if (!(t0 === 1 && settled)) v.fit(about, side, outs);
@@ -150,7 +152,7 @@ export async function startComponentApp() {
       const way = (label: string, axis: Axis) => press(label, cut.axis === axis, () => cutAs(axis), `Cut across: ${label.toLowerCase()}`);
       row.append(slide, h("span", "cp-ways", way("Front", "x"), way("Side", "y"), way("Top", "z")));
     }
-    if (steps()) {
+    if (steps() && (!part || comesOut(card!, part))) {
       row.append(press("Take apart", !!farOf(), () => set(farOf() ? { apart: undefined, view: facing() } : { cut: undefined, apart: farText(part && comesOut(card!, part)?.last || steps()), view: facing() }), "One part after the other, in the order they come off"));
       if (farOf()) {
         const slide = h("input", "cp-steps"), out = h("output", "cp-step", stepName(apart)); slide.type = "range"; slide.min = "0"; slide.max = String(steps()); slide.step = ".02"; slide.value = String(apart); slide.setAttribute("aria-label", "How far it is taken apart");
@@ -160,7 +162,7 @@ export async function startComponentApp() {
         row.append(slide, out);
       }
     }
-    if (people) row.append(press("Person", stands(), () => set({ person: stands() ? "no" : "yes" }), "Somebody of average height beside it, for its size"));
+    if (people && !farOf()) row.append(press("Person", stands(), () => set({ person: stands() ? "no" : "yes" }), "Somebody of average height beside it, for its size"));
     row.append(fit); const off = hidden().length;
     if (off) row.append(press(`Show ${off} hidden`, false, () => set({ hidden: undefined })));
     refill(tools, row); lift();
@@ -172,18 +174,18 @@ export async function startComponentApp() {
    *  under it too. */
   function picture(redraw = true) {
     const v = view, r = release(); if (!v?.placed || !r || !ready) return;
-    const was = framed, cold = !was, moved = was !== (framed = frame()), node = part?.node, eye = at.view?.split(",").map(Number), side = eye ? sideAt(eye[0]!, eye[1]!) : sideOf(r);
+    const was = framed, cold = !was, moved = was !== (framed = frame()), node = part?.node, eye = at.view?.split(",").map(Number), side = eye ? sideAt(eye[0]!, eye[1]!) : at.apart && !at.cut && !part ? outSide(card!.ways ?? [], sideOf(r)) : sideOn(at.rest === "shown" ? undefined : part);
     if (through) {
       apart = 0; beside = undefined; const w = through, ways = (card!.ways ?? []).map((x) => x.node); if (moved) v.halt();
       show({ ...PLAIN, hidden: ways.slice(0, Math.max(0, ways.indexOf(w.node))), faint: w.opening ? [w.opening.node] : [] }); if (redraw) { drawTools(); reaching!.draw(); }
-      const a = place(w, stood!.place).turn; if (moved) v.fit(w.opening && [w.node, w.opening.node], eye ? side : [Math.cos(a - 1.05), .34, -Math.sin(a - 1.05)]);
+      const a = place(w, stood!.place).turn; if (moved) v.fit(w.opening && [w.node, w.opening.node], eye ? side : v.clearest([-1.05, 1.05, -.5, .5].map((k): Side => [Math.cos(a + k), .34, -Math.sin(a + k)]), w.points));
     } else if (run) {
       if (!moved) return; apart = 0; person(stands()); v.halt(); const cut = moving.length ? v.cutAt(undefined, undefined, side) : undefined; show({ ...PLAIN, cut, whole: moving, lit: look.lit, marks: look.marks }); run.stand(); if (redraw) drawTools(); if (cut) v.face(cut, undefined, side); else v.fit(undefined, side);
     } else if (work) {
       apart = 0; person(stands() && !work.at); if (redraw) drawTools(); if (!moved) return;
       const [, job, n] = JSON.parse(was || "[null,null,0]") as [unknown, string, number]; playStep(!cold && !eye && !(job === work.job.id && n > work.at));
     } else {
-      const cut = cutOf(), far = cut ? 0 : farOf(), subject = at.rest === "shown" ? undefined : node; if (moved) v.halt(); person(stands());
+      const cut = cutOf(), far = cut ? 0 : farOf(), subject = at.rest === "shown" ? undefined : node; if (moved) v.halt(); person(stands() && !far);      // among what has come out somebody would only stand in the way
       if (cut || cold) apart = far; show({ ...PLAIN, part: node, rest: (at.rest ?? (node ? "faded" : "shown")) as Look["rest"], hidden: hidden().map((id) => partAt(id)!.node!), cut, pose: poseOf(), ...spreadAt(apart) }); if (redraw) drawTools(); if (!moved) return;
       if (cut && !eye) v.face(cut, node, side); else v.fit(subject, side, far && subject ? [{}, outAt(far)] : [outAt(far)]);
       if (far !== apart) { const from = apart; v.play(far > from ? (far - from) * STEP_MS : Math.min(BACK_MS, (from - far) * STEP_MS), (t) => apartTo(t === 1 ? far : from + (far - from) * t)); }

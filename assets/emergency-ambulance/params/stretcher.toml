@@ -116,4 +116,4 @@ end_plate = { value = [[0.250, 0.172, 0.016], [0.236, 0.038, 0.014]], unit = "m"
 end_lean = { value = [0.045, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far its upper edge leans in, its thickness." }
 
 [ways]
-stretcher = { value = [[0, 0, 0.06], [-3.4, 0, 0]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: lifted out of the locks, then straight out to the rear until it is clear of the open doors." }
+stretcher = { value = [[0, 0, 0.06], [-4.4, 0, 0]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: lifted out of the locks, then straight out to the rear until it is clear of the open doors and of what stands behind them." }

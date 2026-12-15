@@ -1,16 +1,16 @@
 # Change one of the two main oxygen cylinders of the representative ambulance. Written for understanding and planning. Checked against
 # the ambulance's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
 job = "Change an empty oxygen cylinder"
-about = "One of the two main cylinders is empty. It comes out through the open rear doors and a full one goes in. Two things can hurt somebody: a joint opened while there is still pressure behind it, and a heavy cylinder that nobody holds."
-basis = "The order is put together from three published texts: a teaching page for ambulance crews (https://med.libretexts.org/Bookshelves/Allied_Health/EMS_Psychomotor_Skills_Lab_Manual_%28Hamper_Curtz_Edwins_and_Kennel%29/04%3A_Airway_and_Breathing_Skills/4.01%3A_Oxygen_Tank_Assembly), a gas supplier's short instruction (https://static.prd.echannel.linde.com/wcsstore/SE_REN_Industrial_Gas_Store/pdf/Kortinstruktion%20flaskbyte_tcm584-680845.pdf) and a technical memorandum on oxygen systems in ambulances (https://www.nss.nhs.scot/media/2903/shtm-2022-sup-2-v20-jun-2001-jun-2012-archived.pdf). None of them is for this vehicle, and no Norwegian procedure was found. From the first and the third (pages 16 and 17): the pressure let off and the outlet closed again. From the second: the regulator off before the straps, and the new cylinder strapped before anything is joined. From the third (page 16): cap and seal. From the first alone: blowing out the dust. Where they differ, we chose. The cap stays on until the new cylinder is strapped, to guard the valve while it is lifted; the second takes it off before any work starts. The sealing ring is looked at before the regulator goes on, as in the second and third, because afterwards nobody sees it; the first looks later. The second shuts the line to the users before the pressure is let off, and opens it again, slowly, at the very end. Here the pressure can only leave through that line, so it is shut straight after, with the changeover valve, and the new cylinder is let into it only when it is needed. Our own are: everything about the changeover valve and the hose, the order of the two straps, where people stand, two people for the lifts, the questions and who asks them, and all the hours; no source gives a time to compare them with. Some cylinders have the regulator built in and never taken off: for those this order is wrong."
+about = "One of the two main cylinders is nearly empty, and a full one takes its place. Only for the one nearer the middle: the outer one does not come straight out. Two things can hurt somebody: a joint opened under pressure, and a heavy cylinder that nobody holds."
+basis = "The order comes from four texts, none of them for this vehicle. The Norwegian product summary for medical oxygen, section 6.6 (https://no.airliquide.com/statics/2025-08/NO_GOX_SPC.pdf), has rules for exactly this work, and the job follows them: about 2 bar left in, a trolley, hands without cream, only a new ring against a leak, a defective cylinder marked and sent back. A gas supplier's instruction (https://static.prd.echannel.linde.com/wcsstore/SE_REN_Industrial_Gas_Store/pdf/Kortinstruktion%20flaskbyte_tcm584-680845.pdf) gave the order of regulator and straps; a memorandum on oxygen in ambulances (https://www.nss.nhs.scot/media/2903/shtm-2022-sup-2-v20-jun-2001-jun-2012-archived.pdf, pages 15 to 20) cap, seal and leaks; a teaching page for ambulance crews (https://med.libretexts.org/Bookshelves/Allied_Health/EMS_Psychomotor_Skills_Lab_Manual_%28Hamper_Curtz_Edwins_and_Kennel%29/04%3A_Airway_and_Breathing_Skills/4.01%3A_Oxygen_Tank_Assembly) letting the pressure off through an outlet inside. That page also blows out the valve with a jet, a safety authority says not to after two people were hurt (https://worksafe.wa.gov.au/publications/safety-alert-042019-safe-use-medical-oxygen-cylinders), and we leave it out: a lamp finds the dirt too. Some turn the open hand wheel back a little: do as the supplier says. Our own are the changeover valve, the flow test, where people stand, two people for the lifts, the questions and the hours. Some cylinders have the regulator built in: for those this order is wrong."
 note = "Fictional vehicle. Nobody from the ambulance service or the gas trade has read this job yet. For understanding and planning, not for carrying out work."
-start = ["Ambulance off duty, no patient in it", "Parked on level ground, brake on, rear doors latched open", "A full cylinder at the rear, tied so that it cannot fall"]
+start = ["Ambulance off duty, no patient in it", "Parked on level ground, brake on, rear doors latched open", "A full cylinder at the rear, strapped to its trolley"]
 through = ["rear-door-left"]
 
 [[step]]
 id = "get-ready"
 do = "Get ready, and look at the full cylinder"
-say = "No flame and no smoking near. Hands, gloves, tools and clothes are free of oil and grease, and safety glasses are on. Lay out a clean cloth, a lamp, a spare sealing ring, leak spray approved for oxygen, and a tag that says empty. No spanner: this regulator is fitted by hand. Read the label of the full cylinder now, before anything is taken apart: medical oxygen, in date, seal unbroken, valve shut."
+say = "No flame, no smoking. Wear safety glasses. Hands, tools and clothes are clean and dry: no grease, no hand cream, no wet alcohol gel. Lay out cloth, lamp, new sealing ring, leak spray approved for oxygen, and a cap and a tag for the empty cylinder. Read the full cylinder's label. Set the work platform right behind the rear step, as high as the step, about 0.30 m to the right of the line in which the joint points, and with room to step aside. From the ground a small person does not reach the hand wheel."
 show = ["oxygen-supply", "oxygen-cylinder"]
 wrong = "Oil and grease can catch fire by themselves in oxygen under pressure."
 who = ["2 crew"]
@@ -19,8 +19,9 @@ hours = [0.05, 0.1]
 [[step]]
 id = "let-off"
 do = "Close the valve and let the pressure off"
-say = "The first person stands on the rear step, to the right of the cylinder, holds on to the upright handle, and turns the hand wheel shut. From the ground a small person does not reach it. See that the changeover valve points at this cylinder. The second person, inside at the head end of the stretcher, opens an oxygen outlet and waits until the hiss has stopped and the first person reads zero on the gauge. Then close the outlet. Only then turn the changeover valve to the other cylinder: that shuts this hose off from the line."
+say = "The first person, on the work platform, turns the hand wheel shut. About 2 bar stay in the cylinder and keep dirt out. See that the changeover valve points at this cylinder. The second person, inside, opens an oxygen outlet until the hiss has stopped and the first reads zero on the gauge. Then close the outlet. Only then turn the changeover valve to the other cylinder."
 show = ["oxygen-cylinder", "oxygen-regulator", "oxygen-panel"]
+hold = { ask = "Which cylinder is the empty one? Both read both gauges, then point at it.", by = "both", then = ["Both agree which cylinder is empty"] }
 then = ["Valve of the empty cylinder closed"]
 wrong = "Turned too early, the changeover valve lets the open outlet empty the other cylinder, and this regulator stays under pressure."
 who = ["2 crew"]
@@ -29,20 +30,19 @@ hours = [0.05, 0.1]
 [[step]]
 id = "regulator-off"
 do = "Take off the regulator"
-say = "Stand on the step, to the right of the joint and never in line with it: it points to the rear. Undo the nut at the valve by hand, slowly. If it hisses, stop, step back, and let the pressure off again. Then uncouple the hose from the changeover valve, and lay regulator and hose on the clean cloth."
+say = "Stand on the work platform, to the right of the joint and never in line with it: it points to the rear. Undo the nut by hand, slowly. If it hisses, stop and step aside to the right: the valve is not shut. Turn it shut, turn the changeover valve back to this cylinder, let the pressure off through an outlet, close the outlet, and turn the changeover valve over again. If it still hisses, leave everything on, tag it and call the supplier. With the nut off, uncouple the hose from the changeover valve, lay both on the cloth, and cap the cylinder."
 off = ["oxygen-regulator"]
-hold = { ask = "Is the valve shut, has the hiss stopped, does the gauge stand at zero, are the outlets closed, and does the changeover valve point at the other cylinder?", by = "the second person, who looks at each", then = ["Pressure let off, gauge at zero"] }
-critical = "Once the nut is loose, nothing holds back what is still behind it."
-wrong = "Opened under pressure, the joint throws out the regulator and the sealing ring."
+hold = { ask = "One by one: Is the valve shut? Has the hiss stopped? Is the gauge at zero? Is the outlet closed? Is the changeover valve on the other cylinder?", by = "the second person, looking at each", then = ["Pressure let off, gauge at zero"] }
+critical = "Opened under pressure, the joint throws out the regulator and the sealing ring."
 who = ["2 crew"]
 hours = [0.03, 0.05]
 
 [[step]]
 id = "cylinder-out"
 do = "Open the straps and lift the empty cylinder out"
-say = "Both stand on the ground. One holds the cylinder with both hands and does not let go. The other opens the lower strap, then the upper one, and takes hold too. Lift it together over the lip, straight back, and down to the ground: about 14 kg. Never lift by the valve or the cap. Put the cap on, tag it empty, and tie it where it cannot fall."
+say = "Take the work platform away: both stand on the ground. One holds the cylinder with both hands. The other opens the lower strap, then the upper one, and takes hold too. Bring it over the lip to the edge first, then lift it down together, close to the body. Empty, it weighs about 14 kg; full, about 17. Never lift by the valve or the cap. Tag it empty, and tie it where it cannot fall."
 off = ["oxygen-cylinder"]
-hold = { ask = "Is the regulator off, and does somebody hold the cylinder with both hands?", by = "the one who opens the straps", then = ["Regulator off, a hand on the cylinder"] }
+hold = { ask = "Is the cap on? Does somebody hold the cylinder with both hands?", by = "the one who opens the straps", then = ["Regulator off, a hand on the cylinder"] }
 wrong = "With its straps open the cylinder falls: on feet, or on its valve."
 who = ["2 crew"]
 hours = [0.03, 0.05]
@@ -50,50 +50,50 @@ hours = [0.03, 0.05]
 [[step]]
 id = "cylinder-in"
 do = "Lift the full cylinder in and strap it at once"
-say = "About 17 kg, again two people and not by the valve or the cap. Over the lip, back against its holder, the valve's opening to the rear. One person holds it until the other has closed both straps, the upper one first."
+say = "Lift it together from the ground: onto the edge first, then over the lip and back against its holder, the valve's opening to the rear. One holds it until the other has closed both straps, the upper one first. Put the work platform back."
 on = ["oxygen-cylinder"]
-hold = { ask = "Does the label say medical oxygen, is it in date, and is the valve shut?", by = "the second person, who reads the label aloud", then = ["Full cylinder: medical oxygen, valve closed"] }
-wrong = "The wrong gas reaches a patient. Or the cylinder falls while somebody works at its valve."
+hold = { ask = "One by one: Does the label say medical oxygen? Is it in date? Is the seal unbroken? Is the valve shut?", by = "the second person, reading the label aloud", then = ["Full cylinder: medical oxygen, valve closed"] }
+wrong = "The wrong gas reaches a patient, or the cylinder falls on somebody."
 who = ["2 crew"]
 hours = [0.03, 0.05]
 
 [[step]]
-id = "blow-out"
-do = "Uncap the valve and blow out the dust"
-say = "Take off the cap and the seal. Stand on the step, to the right of the opening, and turn your face away. Open the valve for a moment and shut it again. The jet goes to the rear: nobody stands there."
+id = "uncap"
+do = "Uncap the valve and look at its outlet"
+say = "Stand on the work platform, to the right of the outlet. Take off cap and seal, and look at the outlet with the lamp: it has to be clean and dry. Never blow it out with the valve. If there is dirt in it, do not use the cylinder: cap it, tag it and send it back."
 show = ["oxygen-cylinder"]
-hold = { ask = "Are both straps closed, and does the cylinder stay still when it is pulled?", by = "the second person", then = ["New cylinder strapped in"] }
-wrong = "The jet throws grit into eyes. Dust that stays in is blown into the regulator."
-who = ["1 crew", "1 to keep the rear clear"]
+hold = { ask = "Are both straps closed? Does the cylinder stay still when it is pulled?", by = "the second person", then = ["New cylinder strapped in"] }
+wrong = "Dirt that stays in is blown into the regulator, and can start a fire there."
+who = ["2 crew"]
 hours = [0.03, 0.05]
 
 [[step]]
 id = "regulator-on"
 do = "Fit the regulator"
-say = "Set the regulator straight on the valve and turn the nut tight by hand, without force. No grease, no tape, no sealant. Couple the hose to the changeover valve."
+say = "Set the regulator straight on the valve and turn the nut tight by hand, without a spanner. One sealing ring, never two, and a new one at least every fifth time. No grease, no tape, no sealant. Couple the hose to the changeover valve."
 on = ["oxygen-regulator"]
-hold = { ask = "Is the sealing ring in its place, whole and dry, with no grease on it or on the gloves?", by = "the second person, with the lamp", then = ["Sealing ring whole, no grease on it"] }
+hold = { ask = "Is the sealing ring in its place, whole and dry, with no grease on it or on the hands?", by = "the second person, with the lamp", then = ["Sealing ring whole, no grease on it"] }
 wrong = "Grease here can burn when the valve is opened. Too much force spoils the ring, and it leaks."
 who = ["2 crew"]
 hours = [0.03, 0.05]
 
 [[step]]
 id = "open"
-do = "Open the valve slowly and look for leaks"
-say = "Stand on the step, to the right of the valve. Turn the hand wheel a little and wait until the gauge has stopped rising, then open it all the way. (Two of the sources then turn it back a quarter or half a turn, the third does not: do as the supplier says.) Spray both joints, the nut and the hose, and look for bubbles. If there are any, shut the valve, turn the changeover valve to this cylinder, let the pressure off as before, take the regulator off, look at the ring and fit it again. Never tighten a joint under pressure. Then read both gauges."
-show = ["oxygen-cylinder", "oxygen-regulator"]
-hold = { ask = "Is the nut tight, is the hose coupled, and are all outlets closed?", by = "the second person", then = ["Regulator on, all outlets closed"] }
-critical = "Opened fast, the gas heats up in the regulator so much that parts of it can catch fire."
-wrong = "A leak fills the cupboard with oxygen, and then a spark is enough for a fire."
+do = "Open the valve slowly and test"
+say = "Stand on the work platform, to the right of the valve. Turn the hand wheel a little and wait until the gauge has stopped rising, then open it all the way. Spray both joints, the nut and the hose, and look for bubbles. If there are any, shut the valve, turn the changeover valve to this cylinder, let the pressure off as before, take the regulator off and fit one new ring. Never tighten a joint under pressure. If it leaks again, the job ends: tag the cylinder and send it back. If it is tight, turn the changeover valve slowly to this cylinder. The second person, inside, opens an outlet, sees 15 l/min flow, and closes it. Then turn the changeover valve back."
+show = ["oxygen-cylinder", "oxygen-regulator", "oxygen-panel"]
+hold = { ask = "One by one: Is the nut tight? Is the hose coupled? Are all outlets closed?", by = "the second person", then = ["Regulator on, all outlets closed"] }
+critical = "Opened fast, the gas in the regulator gets so hot that parts can catch fire."
+wrong = "A leak fills the cupboard with oxygen: then a spark starts a fire."
 who = ["2 crew"]
 hours = [0.05, 0.1]
 
 [[step]]
 id = "hand-back"
 do = "Put the ambulance back on duty"
-say = "Leave the changeover valve on the cylinder that was in use. Write down both gauges and which cylinder feeds the outlets. When the new one is needed, turn the valve over slowly. Wipe off the leak spray, close the rear doors, and take the empty cylinder to the store: it does not ride along loose."
+say = "Write down both gauges, and which cylinder feeds the outlets: the one that was in use. Wipe off the leak spray, take the work platform away and close the rear doors. Take the empty cylinder to the store on the trolley, apart from the full ones."
 show = ["oxygen-supply"]
-hold = { ask = "Did both joints stay free of bubbles, and what does each gauge read? A full cylinder shows about 200 bar.", by = "the second person", then = ["No leak at the new joint", "Both gauges read"] }
+hold = { ask = "One by one: Did both joints stay free of bubbles? Did oxygen flow from the new cylinder? What does each gauge read? Full is about 200 bar.", by = "the second person, looking again", then = ["No leak at the new joint", "Oxygen flows from the new cylinder", "Both gauges read"] }
 wrong = "Somebody drives to a patient with an empty cylinder, or with a full one whose valve is shut."
 ends = ["Ambulance off duty, no patient in it"]
 who = ["2 crew"]

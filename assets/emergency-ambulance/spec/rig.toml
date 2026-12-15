@@ -18,6 +18,7 @@ paint_yellow   = { color = "#f1dd38", metallic = 0.0, roughness = 0.38 }   # bod
 marking_green  = { color = "#1f8f4e", metallic = 0.0, roughness = 0.45 }   # reflective checks
 marking_white  = { color = "#f3f4f2", metallic = 0.0, roughness = 0.45 }   # reflective checks
 glass_dark     = { color = "#14191d", metallic = 0.0, roughness = 0.12 }   # windows: tinted, not seen through
+glass_clear    = { color = "#1c2a2a", metallic = 0.0, roughness = 0.08, opacity = 0.38 }   # windows of the cab: seen through
 trim_dark      = { color = "#2a2e31", metallic = 0.0, roughness = 0.62 }   # bumpers, sills, seams, rubber strips
 tyre           = { color = "#1d1e20", metallic = 0.0, roughness = 0.85 }
 alloy          = { color = "#aab0b5", metallic = 0.8, roughness = 0.40 }   # rims, rails, aluminium profiles
@@ -99,6 +100,7 @@ joints = ["J_side_door_out", "J_side_door_back"]
 
 # ---- cab
 [nodes.C_cab]
+from = [-155, 40]
 parent = "C_emergency_ambulance"
 group = "cab"
 label = "Driver's cab"
@@ -107,6 +109,7 @@ parent = "C_emergency_ambulance"
 group = "cab"
 label = "Cab lining"
 [nodes.C_radio_terminal]
+from = [-160, 25]
 parent = "C_emergency_ambulance"
 group = "cab"
 label = "Radio and map terminal"
@@ -169,16 +172,19 @@ group = "devices"
 label = "Chest compression device"
 pos = ["layout.chest_compressor[0]", "layout.chest_compressor[1]", "layout.chest_compressor[2]"]
 [nodes.C_oxygen_supply]
+from = [-165, 20]
 parent = "C_emergency_ambulance"
 group = "devices"
 label = "Main oxygen cylinders"
 pos = ["layout.oxygen_supply[0]", "layout.oxygen_supply[1]", "layout.oxygen_supply[2]"]
 [nodes.C_oxygen_cylinder]
+from = [-165, 20]
 parent = "C_oxygen_supply"
 group = "devices"
 label = "Oxygen cylinder"
 pos = ["0", "-oxygen.apart", "0"]
 [nodes.C_oxygen_regulator]
+from = [-165, 20]
 parent = "C_oxygen_supply"
 group = "devices"
 label = "Pressure regulator"
@@ -201,6 +207,7 @@ pos = ["layout.portable_oxygen[0]", "layout.portable_oxygen[1]", "layout.portabl
 
 # ---- carried
 [nodes.C_emergency_backpack]
+from = [-150, 20]
 parent = "C_emergency_ambulance"
 group = "carried"
 label = "Emergency backpack"
@@ -259,22 +266,31 @@ C_carrying_chair = { moves = "ways.carrying_chair" }
 C_vacuum_mattress = { moves = "ways.vacuum_mattress" }
 C_splint_bag = { moves = "ways.splint_bag" }
 
-# ---- what is worked on from the rear step
+# ---- what is worked on at the rear. The platform is no part of the vehicle: it stands right behind the rear step, as high as that is, and
+# whoever is on it stands beside the line in which the joint points
 [work.oxygen_regulator]
 node = "C_oxygen_regulator"
 label = "Nut and gauge of the oxygen regulator"
 things = "points"
 points = [["layout.oxygen_supply[0] - oxygen.joint[0] - oxygen.nut[1] / 2", "layout.oxygen_supply[1] - oxygen.apart - oxygen.nut[0] / 2", "layout.oxygen_supply[2] + oxygen.joint[1]"], ["layout.oxygen_supply[0] - oxygen.joint[0] - oxygen.gauge_at[0] - oxygen.gauge[1]", "layout.oxygen_supply[1] - oxygen.apart", "layout.oxygen_supply[2] + oxygen.joint[1]"]]
-stand = ["trim.rear_step[0] + 0.062", "layout.oxygen_supply[1] - oxygen.apart - 0.185", "trim.rear_step[4]"]   # beside the line in which the joint points
-on = "step"
+stand = ["trim.rear_step[0] - 0.06", "layout.oxygen_supply[1] - oxygen.apart - 0.30", "trim.rear_step[4]"]
+on = "work platform"
 
 [work.oxygen_cylinder]
 node = "C_oxygen_cylinder"
-label = "Hand wheel and buckles of the oxygen cylinder"
+label = "Hand wheel and outlet of the oxygen cylinder"
 things = "points"
-points = [["layout.oxygen_supply[0]", "layout.oxygen_supply[1] - oxygen.apart", "layout.oxygen_supply[2] + oxygen.wheel_at[0] + oxygen.wheel[1]"], ["layout.oxygen_supply[0] - oxygen.clamp[0] - oxygen.clamp[1] - oxygen.buckle[2]", "layout.oxygen_supply[1] - oxygen.apart", "layout.oxygen_supply[2] + oxygen.clamp_at[1] + oxygen.clamp[2] / 2"], ["layout.oxygen_supply[0] - oxygen.clamp[0] - oxygen.clamp[1] - oxygen.buckle[2]", "layout.oxygen_supply[1] - oxygen.apart", "layout.oxygen_supply[2] + oxygen.clamp_at[0] + oxygen.clamp[2] / 2"]]
-stand = ["trim.rear_step[0] + 0.062", "layout.oxygen_supply[1] - oxygen.apart - 0.185", "trim.rear_step[4]"]   # beside the line in which the joint points
-on = "step"
+points = [["layout.oxygen_supply[0]", "layout.oxygen_supply[1] - oxygen.apart", "layout.oxygen_supply[2] + oxygen.wheel_at[0] + oxygen.wheel[1]"], ["layout.oxygen_supply[0] - oxygen.joint[0]", "layout.oxygen_supply[1] - oxygen.apart", "layout.oxygen_supply[2] + oxygen.joint[1]"]]
+stand = ["trim.rear_step[0] - 0.06", "layout.oxygen_supply[1] - oxygen.apart - 0.30", "trim.rear_step[4]"]
+on = "work platform"
+
+[work.oxygen_straps]
+node = "C_oxygen_cylinder"
+label = "Buckles of the two straps"
+things = "buckles"
+points = [["layout.oxygen_supply[0] - oxygen.clamp[0] - oxygen.clamp[1] - oxygen.buckle[2]", "layout.oxygen_supply[1] - oxygen.apart", "layout.oxygen_supply[2] + oxygen.clamp_at[1] + oxygen.clamp[2] / 2"], ["layout.oxygen_supply[0] - oxygen.clamp[0] - oxygen.clamp[1] - oxygen.buckle[2]", "layout.oxygen_supply[1] - oxygen.apart", "layout.oxygen_supply[2] + oxygen.clamp_at[0] + oxygen.clamp[2] / 2"]]
+stand = ["trim.rear_step[0] - 0.04", "layout.oxygen_supply[1] - oxygen.apart - 0.10", "0"]
+on = "ground"
 
 [joints]
 # the doors: 0 is shut. The side door first moves out, then back along the side

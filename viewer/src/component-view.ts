@@ -38,6 +38,11 @@ const FOV = 30, TURN_MS = 480, REST_MS = 200, START: Side = [.86, .3, 1], { clam
 /** Where the camera stands, seen from the model: east, up, south in the picture. */
 export type Side = [number, number, number];
 /** The side that the first two numbers of eye() mean: degrees round the model from its x towards its y, and degrees up. */
+/** The side that the parts come out on, where the usual one hardly shows it. */
+export function outSide(ways: readonly ManifestWay[], usual: Side): Side {
+  let x = 0, z = 0; for (const { moves } of ways) { const a = moves.reduce((s, m) => s + m[0], 0), b = moves.reduce((s, m) => s - m[1], 0), long = Math.hypot(a, b); if (long > .05) { x += a / long; z += b / long; } }
+  const all = Math.hypot(x, z), [east, , south] = usual; return all < ways.length * .4 || (x * east + z * south) / all / Math.hypot(east, south) > .25 ? usual : [x / all, .53, z / all];
+}
 export const sideAt = (azimuth: number, elevation: number): Side => { const a = degToRad(azimuth), e = degToRad(clamp(elevation, -89.99, 89.99)); return [Math.cos(e) * Math.cos(a), Math.sin(e), -Math.cos(e) * Math.sin(a)]; };
 /** Where a standing person is: somebody of so much height, wherever the arms are. */
 const standing = (x: number, y: number, z: number, height: number) => new THREE.Box3(new THREE.Vector3(x - .32, y, z - .32), new THREE.Vector3(x + .32, y + height + .06, z + .32));
@@ -46,11 +51,12 @@ const ACCENT = new THREE.Color(0x1d8f77), MARKS = { 1: new THREE.Color(0xe2a21c)
 const CUT_FACES = [0xdcc3a0, 0xc9a27c, 0xe6d6bd, 0xb98f6a, 0xd2b08c].map((c) => new THREE.Color(c));
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** What is faded: only its outline shows, so that many layers over each other stay clear; never over the chosen part, which marks
- *  its own pixels in the stencil (CHOSEN; the count of the cut faces uses the other bits). */
+/** What is faded: only its outline shows, and of many layers over each other the strongest alone (the maximum, not the sum), so that a model
+ *  of any density stays clear; never over the chosen part, which marks its own pixels in the stencil (CHOSEN; the count of the cut faces
+ *  uses the other bits). */
 const faded = (planes: THREE.Plane[]) => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, clipping: true, clippingPlanes: planes, stencilWrite: true, stencilFunc: THREE.EqualStencilFunc, stencilRef: 0, stencilFuncMask: CHOSEN,
-  uniforms: { ink: { value: new THREE.Color(0x46635b) } },
+  blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, uniforms: { ink: { value: new THREE.Color(0x46635b) } },
   vertexShader: `
 #include <clipping_planes_pars_vertex>
     varying vec3 vN, vV;
@@ -65,7 +71,7 @@ const faded = (planes: THREE.Plane[]) => new THREE.ShaderMaterial({
     void main() {
 #include <clipping_planes_fragment>
       float edge = 1. - abs(dot(normalize(vN), normalize(vV)));
-      gl_FragColor = vec4(ink, .025 + .3 * edge * edge * edge); }`,
+      gl_FragColor = vec4(ink, 1.) * (.03 + .4 * edge * edge * edge); }`,
 });
 
 /** Whether every edge of a mesh joins two triangles: only a closed solid has a cut face that can be filled. */
@@ -239,6 +245,16 @@ export class ComponentView {
     this.framed = { nodes: [node ?? []].flat(), away: new THREE.Vector3(...(from?.every(Number.isFinite) ? from : this.side())).normalize(), outs }; this.kept = undefined; this.settled();
     this.move = still() || !this.seen ? undefined : { from: this.seen, start: performance.now() }; this.aim(); this.draw();
   }
+  /** Of these sides the one from which most of the points are seen past the model through a gap of some width (as well a little to
+   *  either side), the first of equals. */
+  clearest(sides: readonly Side[], points: readonly (readonly [number, number, number])[]): Side {
+    const ray = new THREE.Raycaster(), solid = (this.placed?.parts ?? []).filter((m) => m.visible), up = new THREE.Vector3(0, 1, 0);
+    const free = sides.map((s) => points.filter(([x, y, z]) => [-.14, 0, .14].every((turn) => {
+      const way = new THREE.Vector3(...s).normalize().applyAxisAngle(up, turn), from = new THREE.Vector3(x, z, -y).add(this.placed!.modelFrame.position).addScaledVector(way, .05);
+      ray.set(from, way); return !ray.intersectObjects(solid, false).length;
+    })).length);
+    return sides[free.indexOf(Math.max(...free))]!;
+  }
   /** Puts the camera where what is framed fills the picture as it is now. */
   private aim() {
     const { nodes, away, outs = [this.look.out] } = this.framed!, open = !nodes.length && this.sight.children.length && this.space, boxes = open ? [open] : outs.flatMap((out) => { this.part(out); return nodes.length ? nodes.map((n) => this.bounds(n)) : this.room && !this.ways.length ? [this.room] : [...(this.room ? [this.room] : []), ...[...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m))]; }); this.part(this.look.out);
@@ -356,7 +372,7 @@ export class ComponentView {
     const at = (out: number, v: number, z: number) => new THREE.Vector3(p.x + out * c - v * s, z, -(p.y + out * s + v * c));
     // a floor under the model is the picture's own; on anything higher somebody stands as on a platform
     if (!o && foot < this.box.min.y + .01) this.floor.position.y = Math.min(ground, foot);
-    else { const deck = new THREE.Mesh(new THREE.BoxGeometry(.7, .04, 1.1), new THREE.MeshStandardMaterial({ color: 0x9aa39f, roughness: .8 })); deck.position.copy(at(.37, 0, w.feet - .02)); deck.rotation.y = turn; deck.receiveShadow = deck.castShadow = true; this.sight.add(deck); }
+    else { const q = Math.PI / 2, square = o ? turn : Math.round(turn / q) * q, deck = new THREE.Mesh(new THREE.BoxGeometry(.7, .04, 1.1), new THREE.MeshStandardMaterial({ color: 0x9aa39f, roughness: .8 })); deck.position.set(p.x + .37 * Math.cos(square), w.feet - .02, -(p.y + .37 * Math.sin(square))); deck.rotation.y = square; deck.receiveShadow = deck.castShadow = true; this.sight.add(deck); }
     if (o) this.edge(o, at, w); for (const q of w.points) this.dot(new THREE.Vector3(q.at[0], q.at[2], -q.at[1]), q.seen);
     const here = this.someone?.object(); if (here?.visible) this.people.position.y = foot; this.draw();
   }
@@ -424,7 +440,7 @@ export class ComponentView {
     const chosen = part ? this.under(part) : undefined, over = this.over ? this.under(this.over) : undefined, gone = new Set(hidden.flatMap((n) => [...this.under(n)]));
     for (const [m, own] of this.own) {
       const other = !!chosen && !chosen.has(m);
-      m.visible = !gone.has(m) && !(other && rest === "hidden"); m.material = (other && rest === "faded") || (outline.has(m) && !subject.has(m)) ? this.fade : own; m.castShadow = m.material !== this.fade;
+      m.visible = !gone.has(m) && !(other && rest === "hidden"); m.material = (other && rest === "faded") || (outline.has(m) && !subject.has(m)) ? this.fade : own; m.castShadow = m.material !== this.fade && ![own].flat().some((x) => x.transparent);
       for (const x of [own].flat()) Object.assign(x, chosen?.has(m) || subject.has(m) ? { stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp } : { stencilWrite: false });
       const lit = (chosen?.has(m) && rest === "shown") || subject.has(m) || marked.has(m) ? .8 : over?.has(m) ? .35 : 0, hue = subject.has(m) ? ACCENT : marked.get(m) ?? ACCENT;
       m.userData.lit = lit; m.userData.hue = hue; m.userData.whole = round.has(m);

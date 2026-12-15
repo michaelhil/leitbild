@@ -74,7 +74,7 @@ export function card(lib: Library, id: string, from?: string, edition?: BuiltEdi
       if (x.id === root) continue;
       let p = parts.find((q) => q.node === x.id);
       if (!p) { const above = parts.find((q) => q.node === x.parent), short = x.id.replace(/^[CS]_/, ""); parts.push(p = { id: parts.some((q) => q.id === short) ? x.id : short, ...(above ? { parent: above.id } : {}), node: x.id, label: x.label, facts: [] }); }
-      uses.set(p.id, x.params); for (const k of x.params) used.add(k);
+      if ("from" in x && x.from) p.from = x.from; uses.set(p.id, x.params); for (const k of x.params) used.add(k);
     }
   }
   const paths = new Set(m?.ways?.map((w) => w.param)), all = facts(lib, c, (n) => joints.has(n.split(".")[0]!) || paths.has(n)), by = new Map(all.map((f) => [f.name, f]));
