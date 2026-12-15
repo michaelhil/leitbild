@@ -5,7 +5,7 @@ import { assembly, body, COMMON, declOf, lineage, read, resolve, typeOf, type Co
 import type { CardList, CardPart, CardPort, ComponentCard, Fact } from "../shared/component-card.ts";
 import type { Manifest } from "../shared/manifest.ts";
 import { ROOT } from "../tools/timeline.ts";
-import { readJobs } from "./jobs.ts";
+import { readJobs, strangeJoints } from "./jobs.ts";
 import apps from "../server/live-apps.json" with { type: "json" };
 import { join } from "node:path";
 
@@ -139,7 +139,9 @@ export function componentCards(editions: readonly BuiltEdition[]): ComponentCard
     const inside = host.ways?.filter((y) => x.parts.some((p) => p.node === y.node)); if (inside?.length) x.ways = inside;
     break;
   }
-  for (const [id, jobs] of readJobs(join(ROOT, "jobs"))) { const x = cards.find((c) => c.id === id); if (!x) throw new Error(`jobs/${id}: there is no component of that name`); if (jobs.length) x.jobs = jobs; }
+  for (const [id, jobs] of readJobs(join(ROOT, "jobs"))) { const x = cards.find((c) => c.id === id); if (!x) throw new Error(`jobs/${id}: there is no component of that name`); if (!jobs.length) continue;
+    const joints = x.root ? [] : editions.find((e) => e.release === x.release)?.manifest.joints ?? [], wrong = jobs.flatMap((j) => strangeJoints(j, joints).map((w) => `${j.id}, ${w}`)); if (wrong.length) throw new Error(`jobs/${id} does not fit the model:\n  ${wrong.join("\n  ")}`); x.jobs = jobs;
+  }
   return cards.sort((a, b) => a.label.localeCompare(b.label));
 }
 export const cardList = (cards: readonly ComponentCard[]): CardList => cards.map(({ id, label, from, release, parts }) => ({ id, label, from, model: release !== undefined, parts: parts.length }));
