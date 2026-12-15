@@ -59,7 +59,7 @@ service-space = { value = "1500 mm", unit = "mm", label = "Free space needed on 
 bolt-heights = { value = [225, 605, 930, 1265, 1600, 1930, 2265, 2600, 2935, 3270, 3595, 3975], unit = "mm", range = 20, label = "Heights of the twelve bolts on each side", class = "computed", evidence = "Measured on the drawing in [1] p. 1 and fitted to its heights." }
 gap-when-open = { value = "0.70 m", range = 0.1, label = "Free space between the plates and the cover when it is rolled back", class = "computed", evidence = "2,200 mm of bar less the cover, 80 mm for its hanger and a loosely hanging pack of 1,295 mm: the maker reckons 7 mm a plate ([1] p. 2)." }
 bolt-torque = { value = "2150 N.m", range = 250, unit = "N.m", label = "Torque at a bolt of the closed pack", class = "computed", evidence = "16 bar on 4.6 m² of plate, shared by 24 bolts of 39 mm, friction assumed. Closed by length, never by torque ([2] p. 22)." }
-before-running = { value = ["Pack closed to its measured length", "Both sides filled and vented", "No drops at any plate"], label = "Before it is in service again, in this order" }
+before-running = { value = ["Pack closed to its measured length", "Tight between the two waters: one side under test pressure, the drain of the other dry", "Both sides filled and vented", "No drops at any plate"], label = "Before it is in service again, in this order" }
 over-before-running = { value = ["Both sides shut off, vented and drained"], label = "Must be over before it is in service again" }
 # asked for, and not public
 gasket-life = { unit = "y", label = "How long the rubber gaskets last" }
@@ -119,7 +119,7 @@ mass = { value = "12.1 kg", range = 0.6, class = "document", evidence = "[1] p. 
 density = { value = "4130 kg/m3", class = "computed", evidence = "Mean of the titanium and the rubber gasket over the volume drawn: the two masses of [1] p. 2 (above) give 10.7 kg of titanium and 1.4 kg of gasket. The gasket is drawn thinner than it is, without the groove it lies in." }
 removable = true
 off-first = ["movable-cover"]
-before-lifting = { value = ["Both sides shut off, vented and drained", "Cover rolled back and wedged", "Plates numbered"] }
+before-lifting = { value = ["Both sides shut off, vented and drained", "Plates numbered", "Cover rolled back and wedged"] }
 before-refitting = { value = ["Plate clean, gasket whole and in its groove", "Plate turned the right way round"] }
 
 [types.short-bolts]
