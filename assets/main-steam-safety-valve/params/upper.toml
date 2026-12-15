@@ -1,0 +1,87 @@
+# The valve above its cover plate: spring and plates, yoke, rods, cap and the lifting levers. Millimetres as in lower.toml; sources there.
+[spring]
+wire = { value = 54, unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own; not published. With 7.5 turns and 249 outside it gives 1,875 N a millimetre, 120 kN when pressed by 64, and the 83 kg of the facts." }
+outside = { value = 249, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own; it fits on the plates of 250." }
+turns = { value = 7.5, unit = "1", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own; six of them work, the end turns are closed and ground." }
+free = { value = 521, unit = "mm", fact = "spring-free-length", class = "document", tier = "critical", evidence = "[1] p. 36: 20.50 inch, give or take 0.19, for the nuclear valve with this seat." }
+pressed = { value = 64, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: 120 kN (the facts) over 1,875 N a millimetre of our wire and turns. Shut it is 457 long. The screw sticks out under the yoke by as much." }
+ends = { value = [56, 30], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far an end turn rises, so that the next one lies on it; how deep the end is ground into the wire." }
+shares = { value = [1, 0.8, 0.6, 0.4, 0.2], unit = "1", class = "invented", tier = "cosmetic", evidence = "How much of the lift each piece of the drawn spring goes up by, from the lowest turns: the highest stay." }
+pieces = { value = [1.75, 1, 1, 1, 1, 1.75], unit = "1", class = "invented", tier = "cosmetic", evidence = "Turns in each piece of the drawn spring, from below; they meet on the outlet side." }
+seam = { value = 0, unit = "deg", class = "invented", tier = "cosmetic", evidence = "Where the pieces meet: towards the outlet." }
+
+[plates]
+plate = { value = [250, 20], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plates at the ends of the spring, round and thick where the spring lies on them." }
+hub = { value = [100, 15], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hub of each plate away from the spring." }
+spigot = { value = [135, 15], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the spigot that keeps the spring in the middle." }
+bore = { value = [42, 46], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the holes of the lower and the upper plate." }
+cone = { value = 6, unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the lower plate sits on a cone of the spindle, so the push stays in the middle." }
+arm = { value = [80, 12, 66, 263], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the arm of the upper plate to the rod on the left looking along the outlet ([3] p. 40): wide, thick, the slot round the rod, and its end." }
+
+[bearing]
+bearing = { value = [120, 46, 47], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the thrust bearing with its adapter between the upper plate and the screw: round, hole and high ([2] p. 10)." }
+
+[screw]
+screw = { value = [90, 42, 254, 6], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hollow compression screw: thick, its bore, long, and the pitch of its thread." }
+top = { value = [70, 20], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the flats at its top for a spanner: across and high." }
+locknut = { value = [109, 35], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lock nut on the yoke: across its flats and high." }
+
+[yoke]
+yoke = { value = [546, 1370, 1500], unit = "mm", fact = ["width", "", ""], range = 5, class = "document", tier = "critical", evidence = "[2] p. 20: 21 1/2 inch over the two rods. Its lower and upper faces are own." }
+hub = { value = 200, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hub round the screw, as big as the weight of the yoke in the facts asks for. The bosses round the rods end where the published width ends." }
+arm = { value = [120, 10], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the arms between them, wide, and how far their underside stands above the hub's and their top below it." }
+fillet = { value = 16, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[rods]
+place = { value = 215, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: rods this far to each side, inside the published width over them." }
+rod = { value = [38, 60], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thick at the ends and in their middle." }
+heights = { value = [275, 590, 1370, 1550], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower end, where the thick middle begins and ends, and upper end, 50 above the yoke (job notes)." }
+nut = { value = [60.3, 38], unit = "mm", fact = ["yoke-nut-size", ""], class = "document", tier = "critical", evidence = "[3] p. 51: a spanner of 2.375 inch. How high the nut is, own." }
+thread = { value = [4, 65], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "The thread of the rod ends: pitch and how long, at each end." }
+
+[cap]
+cap = { value = [154, 8, 45], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: round, its wall, and the radius of its dome; no wider, or it meets the pin of the long lever." }
+foot = { value = [160, 20], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the foot it stands on the yoke with, round and high." }
+slots = { value = [68, 72, 1595, 1660], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the slots the short lever goes through, on the lever's side and opposite, and their lower and upper edges." }
+lugs = { value = [12, 16], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lugs that carry the long lever, thick, and how far round its pin." }
+pin = { value = [16, 80], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the pin of the long lever, thick and long." }
+screw = { value = [19, 12], unit = "mm", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "The cap screw: across its flats and high." }
+
+[lever]
+pin = { value = [92, 158.8], unit = "mm", class = "document", tier = "critical", evidence = "[2] p. 31: the pin of the long lever 92 from the middle and 158.8 below the top of the cap." }
+length = { value = 813, unit = "mm", fact = "lever-length", class = "document", tier = "critical", evidence = "[2] p. 31: 32 inch from the pin to the middle of the eye." }
+eye_z = { value = 774, unit = "mm", fact = "lever-height", class = "assumed", basis = "by_eye", tier = "critical", evidence = "Computed from the published height and the three lever sizes of [2] p. 31; the eye's outer edge then lies 235 from the middle, where [2] gives 234." }
+eye = { value = [48, 22], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the eye, round, and its hole." }
+section = { value = [28, 25], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lever, wide and thick." }
+path = { value = [[-160, 1500], [-165, 1240]], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two points it passes on its way down, bent outwards as in the drawing of [2] p. 31, so that it passes the upper spring plate." }
+bend = { value = 70, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the radius of its bends." }
+head = { value = [38, 8], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its head under the nose of the short lever, out from its pin, and how round. The two levers then gain 64 times, 45 with friction, as the facts reckon." }
+boss = { value = 14, unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: round its pin; no more, or it meets the cap." }
+turn = { value = 25, unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it is pulled out." }
+pop = { value = 2, unit = "deg", class = "invented", tier = "cosmetic", evidence = "The last degrees of the pull, in which the steam lifts the disc all the way: the levers alone lift it about 2 mm." }
+
+[fork]
+pin = { value = 75, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pin of the short lever, from the middle, opposite its nose ([2] p. 31)." }
+nose = { value = [135, 24], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its nose, out from the middle, and wide." }
+thick = { value = 23, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+prongs = { value = [22, 10], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the prongs round the spindle, half the gap between them, and wide." }
+play = { value = 3.2, unit = "mm", class = "document", tier = "critical", evidence = "[3] p. 40: 0.125 inch between the short lever and the release nut; [1] p. 47: 0.8 to 2.4 mm." }
+pin_size = { value = [12, 10, 92], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its pin, thick; the lugs it goes through, thick and out to." }
+
+[release]
+nut = { value = [70, 1628, 18], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the release nut, across its flats, its underside and high ([2] p. 10)." }
+seal = { value = [14, 4], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the seals of lead on wire at the cap and the ring pins, round and thick." }
+
+[ways]
+lever_pin = { value = [[0, 0.4, 0], [0, 0, -0.35]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of its lugs, then aside." }
+short_lever = { value = [[-0.45, 0, 0], [0.15, 0.5, 0], [0, 0, -0.3]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out through the slot of the cap past the head of the long lever, then up." }
+cap_shell = { value = [[0, 0, 0.2], [0, -0.55, 0], [0, 0, -0.55]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up with the long lever on it, then aside." }
+release_nut = { value = [[0, 0, 0.1], [0.25, 0.433, 0], [0, 0, -0.35]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the top of the spindle." }
+yoke_nuts = { value = [[0, 0, 0.06], [0.3, 0, 0]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the rods." }
+yoke = { value = [[0, 0, 0.36], [-0.55, 0, 0], [0, 0, -0.45]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up over the spindle and the rods, then aside." }
+thrust_bearing = { value = [[0, 0, 0.42], [0, 0.65, 0], [0, 0, -0.5]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off over the spindle." }
+upper_spring_washer = { value = [[0, 0, 0.46], [0.4, -0.4, 0], [0, 0, -0.6]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the spindle, its arm along the rod." }
+spring = { value = [[0, 0, 0.9], [-0.42, -0.42, 0], [0, 0, -0.8]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the spindle, then aside." }
+lower_spring_washer = { value = [[0, 0, 0.95], [0.56, 0.32, 0], [0, 0, -0.7]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up over the spindle." }
+rod_nuts = { value = [[0, 0, -0.15], [0.25, 0, 0]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down off the rods." }
+yoke_rod = { value = [[0, 0, 1.4], [-0.1, 0, 0], [0, 0, -2.0]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the ears." }
