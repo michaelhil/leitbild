@@ -1,0 +1,62 @@
+# What hangs in the cage: the frame with its four rings, electronics, battery, scanner, the camera drum with a lamp on each side, lamps and aerials behind.
+# "Pictures": photographs of caged drones for tanks and tunnels, looked at, none kept; sizes good to about 4 %. The shape is our own and no maker's.
+
+[ring]
+at = { value = [0.085, 0.100], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: middles of the four rings, and so the axes of the rotors [ahead and behind, to each side]." }
+low = { value = 0.170, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the lower edge of the rings." }
+wall = { value = [[0.0670, 0], [0.0690, 0], [0.0715, 0.034], [0.0755, 0.036], [0.0760, 0.040], [0.0745, 0.0445], [0.0725, 0.045], [0.0690, 0.045], [0.0675, 0.0425], [0.0670, 0.036]], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: a ring in section [radius, height above its lower edge]: thin below, leaning out, a fat round lip on top; 152 mm outside, 134 inside." }
+corners = { value = 48, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+bar = { value = [0.006, 0.002, 0.008, 0.068], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two crossed bars that carry a motor in its ring [width, how far above the ring's lower edge, height, how far they reach from its middle]." }
+web = { value = [0.024, 0.0325, 0.036], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: what joins a ring to the body [length, how far out from the middle of the machine, height]." }
+mounts = { value = [[0.1598, 0.1669, 0.1660], [0.1320, 0.1843, 0.2208]], unit = "m", range = 0.003, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Where two rods of the cage pass nearest to the left front ring, worked out from the cage: a rubber mount goes to each. The rear rings have the mirror image, the right ones the same turned over, as the cage is." }
+mount = { value = [0.004, 0.0020, 0.0685, 0.004], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a rubber mount [radius, how far it ends from the axis of the rod, where it begins from the middle of the ring, how far inside the ring's edges]." }
+
+[body]
+size = { value = [-0.155, 0.147, 0.023, 0.168, 0.215], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the narrow body between the rings [rear end, front end, half its width, underside, upper side]." }
+corner = { value = 6, unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+cross = { value = [0.141, 0.151, 0.0305, 0.178, 0.202], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cross-piece at its front end that holds camera and lamps [from, to, half its width, underside, upper side]." }
+cheek = { value = [0.187, 0.0027], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a plate on each side of the camera drum [how far ahead it goes, thickness]." }
+holder = { value = [[0.145, 0.028, 0.190], [0.1610, 0.0526, 0.190], [0.1743, 0.0569, 0.190]], unit = "m", range = 0.002, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: the bar that holds a lamp, from the cross-piece to the middle of the lamp's back." }
+holder_radius = { value = 4, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[deck]
+size = { value = [0.060, 0.235], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the round light cover on the body [radius, height of its upper side]." }
+fins = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cooling fins round its rim." }
+first = { value = 22.5, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where the first fin stands, from straight ahead." }
+fin = { value = [0.010, 0.003, 0.0035], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a fin [length, thickness, how far it stands out]." }
+
+[battery]
+size = { value = [0.145, 0.052, 0.043], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: length, width, height; 0.62 kg in it makes 1.9 kg to a litre, as such packs weigh." }
+rear = { value = -0.155, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its rear end, level with that of the body under which it hangs." }
+corner = { value = 5, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+lever = { value = [0.030, 0.010, 0.006, 0.018], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lever on its end, bent like an L [length across, width, thickness, how far its other leg hangs down]." }
+
+[scanner]
+neck = { value = [0.020, 0.260], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [radius, height where the scanner begins]." }
+size = { value = [0.040, 0.335, 0.002], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures [radius, height of its top, how much of its rims is cut off]: 40 mm under the top rods." }
+band = { value = [0.283, 0.312, 0.0405], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the dark glass it looks through [from, to, radius]." }
+
+[camera]
+at = { value = [0.1795, 0.190], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the axis about which the drum tilts [ahead, height], so far back that the lens ends 21 mm behind the foremost knots of the cage and 10 behind the other four round the opening." }
+tilt = { value = [-90, 0, 90], unit = "deg", range = 2, class = "document", tier = "critical", evidence = "Straight down, at rest, straight up: the component's fact camera-tilt." }
+across = { value = 114, unit = "deg", range = 5, fact = "view-widest", class = "document", tier = "critical", evidence = "The component's fact: its picture, from side to side." }
+drum = { value = [0.0275, 0.055, 0.002], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures [radius, width, how much of its rims is cut off]." }
+lens = { value = [0.011, 0.006, 0.0015, 0.0035, 0.007, 0.002], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [radius, height, width of the rim, depth of the steps, radius of the glass, its dome]." }
+lens_at = { value = [0.0235, 0.011], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where it begins ahead of the axis, and how far left of the middle." }
+small = { value = [0.0045, 0.004, 0.0007, 0.002, 0.003, 0.001], unit = "m", range = 0.0005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the warmth camera and the laser, their numbers in the same order." }
+small_at = { value = [0.0248, -0.013, 0.006], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where they begin ahead of the axis, how far to the side, how far over and under the axis." }
+steps = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: steps down to the glass of a lens." }
+
+[lamp]
+at = { value = [0.190, 0.062, 0.190], unit = "m", range = 0.002, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Own: middle of the left one; moved in from 0.075 so that it clears the front ring, and so far back that it ends 17 mm behind the foremost knots of the cage and 6 behind the other four." }
+turned = { value = 18, unit = "deg", range = 3, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: its outer end is turned back by this, inside the curve of the cage." }
+size = { value = [0.0165, 0.054, 0.004], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [radius, length, how long the cone at each end is]." }
+field = { value = [0.011, 0.006, 0.0025, 0.0175], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: one light field [along the drum, across, thickness, how far from the axis it ends]." }
+rows = { value = [-54, -18, 18, 54], unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: four rows over the front half, up from straight ahead." }
+places = { value = [-0.0135, 0, 0.0135], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: three fields in a row, from its middle." }
+
+[tail]
+bar = { value = [0.003, 0.040, 0.008, 0.190], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the white bar on the rear end of the body [how far it stands out, width, height, height of its middle]." }
+window = { value = [0.020, 0.0025, 0.010, 0.0706, 0.020], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the red and green windows in the outer walls of the rings [length, thickness, height, from the middle of the ring, height above its lower edge]." }
+fin = { value = [-0.1695, 0.090, 0.008, 0.016, 0.175, 0.060], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the two upright aerials behind the rear rings [ahead, to each side, thickness, width, height where they begin, length]." }
+foot = { value = [-0.1612, 0.204, 0.008], unit = "m", range = 0.002, class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Own: what joins one to its ring [where it meets the lip, height, thickness]." }

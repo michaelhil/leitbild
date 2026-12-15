@@ -102,6 +102,7 @@ label = "Cage"
 function = { value = "Takes every bump and rolls along a wall, and keeps the rotors away from it. Thin rods in triangles, joined by soft knots; a broken rod is cut out and a new one tied in. Rubber mounts hold it clear of the machine." }
 material = "Carbon fibre rods, moulded rubber-like knots"
 mass = { value = "0.18 kg", range = 0.05 }
+density = { value = "1380 kg/m3", class = "computed", evidence = "0.18 kg over the 0.13 l its closed shape holds as drawn." }
 removable = false
 daily-check = "Broken rods, loose knots. A hole that a ring could reach through: do not start."
 
@@ -112,6 +113,7 @@ label = "Frame with four rings"
 function = { value = "The body. Its rings guard the rotors and guide their air, its arms carry the motors, its middle holds everything else." }
 material = "Carbon fibre cloth in resin"
 mass = { value = "0.45 kg", range = 0.12 }
+density = { value = "400 kg/m3", class = "computed", evidence = "0.45 kg over the 1.1 l its closed shape holds as drawn; really it is hollow." }
 removable = false
 
 [types.electronics]
@@ -121,6 +123,7 @@ label = "Electronics under their cover"
 function = { value = "Steers the motors, works out from scanner and small cameras where it is, keeps film and map. Fins give its warmth to the air of the rotors." }
 material = "Metal with fins, light plastic cover"
 mass = { value = "0.25 kg", range = 0.08 }
+density = { value = "1090 kg/m3", class = "computed", evidence = "0.25 kg over the 0.23 l its closed shape holds as drawn." }
 removable = false
 
 [types.tail-lamp]
@@ -148,6 +151,7 @@ label = "Motor"
 function = { value = "Turns one propeller, in the middle of its ring. It can turn backwards in an instant, which rights the machine after a bump. Changed after 50 hours." }
 material = "Black aluminium, copper windings"
 mass = { value = "0.04 kg", range = 0.01 }
+density = { value = "6780 kg/m3", class = "computed", evidence = "0.04 kg over the 0.01 l its closed shape holds as drawn." }
 count = "4 count"
 removable = false
 
@@ -158,6 +162,7 @@ label = "Propeller"
 function = { value = "Small and very fast, some 18,000 turns a minute by our sum. Three blades in ours; how many the real ones have was looked for and not found. Changed after 10 hours of flying, with one nut [4]." }
 material = "Plastic"
 mass = { value = "0.007 kg", range = 0.002 }
+density = { value = "1790 kg/m3", class = "computed", evidence = "0.007 kg over the 0.00 l its closed shape holds as drawn." }
 count = "4 count"
 removable = false
 daily-check = "Scratches, dented edges: change it. Sharp: wear gloves."
@@ -182,6 +187,7 @@ label = "Camera drum"
 function = { value = "Tilts from straight down to straight up and holds three eyes: the film camera, a coarse warmth camera that shows hot spots but no cracks, and a small laser for the distance." }
 material = "Light grey plastic, coated glass"
 mass = { value = "0.11 kg", range = 0.04 }
+density = { value = "840 kg/m3", class = "computed", evidence = "0.11 kg over the 0.13 l its closed shape holds as drawn." }
 removable = false
 daily-check = "Glass clean: one thumb print spoils the whole job."
 
@@ -192,6 +198,7 @@ label = "Work lamp"
 function = { value = "A short drum set with rows of light-emitting diodes left and right of the camera. Only those rows shine that light what the camera looks at. Outside, they are the only thing seen of it in the dark." }
 material = "Light-emitting diodes under clear plastic, bare metal ends"
 mass = { value = "0.05 kg", range = 0.02 }
+density = { value = "1120 kg/m3", class = "computed", evidence = "0.05 kg over the 0.04 l its closed shape holds as drawn." }
 count = "2 count"
 removable = false
 
@@ -202,6 +209,7 @@ label = "Scanner"
 function = { value = "A laser that turns and measures the room all round. With it the machine stays where it is, finds its way back, and draws the map in which every find has its place. Four screws hold it; it is changed on a bench, with part of the cage open." }
 material = "Bare aluminium, black glass band"
 mass = { value = "0.45 kg", range = 0.02, class = "computed", evidence = "2.35 less 1.90 kg [2]." }
+density = { value = "1060 kg/m3", class = "computed", evidence = "0.45 kg over the 0.42 l its closed shape holds as drawn." }
 removable = false
 daily-check = "Band clean and dry."
 
