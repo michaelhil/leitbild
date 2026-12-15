@@ -1,0 +1,231 @@
+# The battery that keeps a nuclear power plant's instruments, controls and breakers alive when every other supply is gone.
+# Fictional: no real plant has exactly this one. For understanding and planning, not for carrying out work.
+# Chosen: 60 cells of one tested type (battery-cell) on two stepped racks of 30 that face each other across one aisle. Two racks, so that
+# the two ends of the battery do not stand close together, and so that one person sees all cells from one aisle (own choice).
+# Page numbers are those printed on the pages; in [1] the PDF page is 24 higher.
+#
+# Does the value set fit together? (own arithmetic)
+#   voltage     60 x 2.25 = 135 V kept charged; 60 x 2.05 = 123 V under load; 60 x 1.75 = 105 V empty.
+#   energy      187 A for 8 h: 1,490 A.h x 60 x 1.93 V = 173 kWh. 41 A for 48 h: 1,984 A.h x 60 x 1.945 V (mean of the measured curve) = 232 kWh.
+#   rack        15 cells x 235 mm + 14 gaps x 9.5 mm = 3.66 m of cells on rails of 3.75 m.
+#   depth       3 uprights of 64 mm + 2 x (368 mm cell + 2 x 46 mm for side rail, channel and gap) = 1.11 m.
+#   weight      60 x 137 = 8.22 t, two racks 0.78 t, the two loose rails 0.02 t, copper, cables, floor boxes and covers 0.16 t: 9.2 t.
+#   one day     the same cells, measured: 112 A for 2 h, then 38 A, lasted 47.7 h to 105 V (one string of 12 cells, scaled here by number only).
+#
+# Four more published runs of this cell type with the loads of real plants, for a simulation to be held against ([1] p. 9, 41, 44, 47, 52):
+#   run 5   332 A 1 min, 214 A 30 min, 76 A 30 min, then 55 A                          32.6 h
+#   run 8   443 A 1 min, 334 A 52 min, 328 A 15 min, then 67 A                         22.2 h
+#   run 11  160 A 90.2 min, 39 A 10.5 h, then 39 A with 1 min of 160 A five times, every 2 h   45.2 h
+#   run 14  112 A 120 min, then 38 A                                                   47.7 h
+# The battery had 95.5 % of its rated charge before these four runs and 97.2 % after them ([1] p. 40).
+label = "Vital battery"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Keeps instruments, controls and breakers alive when every other supply is gone. How long it lasts decides how long a blackout can be endured.", label = "What it does" }
+# how big it is
+length = { value = "3.75 m", range = 0.1, label = "Length of a rack", class = "computed", evidence = "15 cells of 235 mm ([2] p. 2) with 9.5 mm between them ([5] p. 4) are 3.66 m; the rails under and beside them end with the rails across the two ends." }
+depth = { value = "1.11 m", range = 0.08, label = "Depth of a rack", class = "computed", evidence = "Two rows of cells 368 mm wide ([2] p. 2) between three uprights, laid out after the drawings in [5] p. 6 and 24; no maker's drawing with sizes was found." }
+height = { value = "1.07 m", range = 0.08, label = "Height to the top of the back posts", class = "decided", evidence = "Below the usual limit of 1.2 m from the floor to the top of the upper jars ([6] p. 11)." }
+aisle = { value = "1.2 m", range = 0.2, label = "Aisle between the racks", class = "decided", evidence = "Own choice: a lifting truck must turn in it. No published least width was found." }
+mass = { value = "9.2 t", range = 0.3, unit = "t", label = "Mass, both racks with cells", class = "computed", evidence = "60 cells of 137 kg ([2] p. 2), two racks and the copper." }
+# what it gives
+cells = { value = "60 count", label = "Cells, one after the other", class = "document", evidence = "[3] p. 6: 60 cells, as typically used in nuclear power plants." }
+nominal-voltage = { value = "125 V", label = "Nominal voltage", class = "document", evidence = "[4] p. 10: a 125 V plant with 60 cells." }
+float-voltage = { value = "135 V", range = 1.5, label = "Voltage while kept charged", class = "document", evidence = "[4] p. 10: 60 cells at 2.25 V." }
+end-voltage = { value = "105 V", label = "Voltage at which it counts as empty", class = "computed", evidence = "60 times 1.75 V, where the published tests stop ([1] p. 5)." }
+rated-charge = { value = "1496 A.h", label = "Charge it gives in 8 hours", class = "document", evidence = "[2] p. 2 and [1] p. 1; measured 1,490 ([1] p. 14). In a row the charge is that of one cell." }
+rated-current = { value = "187 A", label = "Current for 8 hours", class = "document", evidence = "[2] p. 3 and [1] p. 5." }
+energy = { value = "173 kWh", range = 5, label = "Energy it gives in 8 hours", class = "computed", evidence = "1,490 A.h at a mean of 1.93 V in each of 60 cells; the mean is our own estimate for this current." }
+energy-slow = { value = "232 kWh", range = 7, label = "Energy it gives in 48 hours", class = "computed", evidence = "1,984 A.h ([1] p. 14) at the mean voltage of the measured curve ([1] p. 16). The slower, the more it gives." }
+load-current = { value = [112, 38], unit = "A", label = "Load in a blackout, before and after loads are switched off", class = "document", evidence = "[1] p. 9 and 52, run 14: the loads of one pressurised-water plant, scaled to this size of cell." }
+load-time = { value = [0, 2], unit = "h", label = "When each of these loads begins", class = "document", evidence = "[1] p. 9 and 52." }
+blackout-time = { value = "47.7 h", unit = "h", range = 1.5, label = "How long it lasts then", class = "document", evidence = "[1] p. 52, measured on a new battery at 25 °C; 42 to 45 h were expected. The plant these loads come from planned with 29 h ([1] p. 35)." }
+blackout-time-planned = { value = "29 h", unit = "h", label = "How long the plant these loads come from planned it to last", class = "document", evidence = "[1] p. 35: the plant's own sizing by IEEE 485 with these loads, ageing 1.25, 60 °F (16 °C), 1.78 V a cell." }
+blackout-time-unshed = { value = "14.9 h", unit = "h", range = 1.5, label = "How long it lasts if nothing is switched off", class = "computed", evidence = "112 A all the time, between the measured runs at 135 and 73 A ([1] p. 14)." }
+short-circuit-current = { value = "11.7 kA", unit = "kA", range = 2.5, label = "Current if a tool joins two posts", class = "computed", evidence = "From the one-minute currents of the cell ([2] p. 3 and 4)." }
+room-temperature = { value = "298 K", range = 2, label = "Temperature of the room", class = "decided", evidence = "25 °C: the ratings of [2] are for it." }
+hydrogen-highest = { value = "0.8 %", unit = "%", label = "Most hydrogen allowed in the room's air", class = "document", evidence = "[7] p. 6: a fifth of the 4 % that can explode." }
+life = { value = "20 y", label = "Expected life", class = "document", evidence = "[2] p. 2." }
+# for the people who work at it
+post-height-front = { value = "0.77 m", range = 0.05, label = "Height of the posts, front row", class = "decided", evidence = "A cell of 572 mm ([2] p. 2) on rails 0.20 m above the floor." }
+post-height-back = { value = "1.07 m", range = 0.08, label = "Height of the posts, back row", class = "decided", evidence = "A cell of 572 mm on rails 0.50 m above the floor." }
+reach-back-posts = { value = [0.73, 0.90], unit = "m", label = "Reach to the near and far posts of a back cell, from the front of the rack", class = "computed", evidence = "Sum of the rack's layout; over the front row's posts, 0.77 m above the floor." }
+voltage-between-rows = { value = [4, 62], unit = "V", label = "Voltage between a front cell and the back cell behind it, from one end of the rack to the other", class = "computed", evidence = "2 to 30 cells of 2.06 V lie between them, also when the battery is switched off." }
+pull-on-spanner = { value = "93 N", range = 20, unit = "N", label = "Pull on the torque wrench", class = "assumed", evidence = "An assumed 14 N·m on an insulated wrench of 150 mm; no source for the torque was found." }
+push-on-cell = { value = "400 N", range = 150, unit = "N", label = "Push to slide a cell on its rails", class = "computed", evidence = "1,344 N of weight, with friction of 0.3 on greased plastic, which is assumed. Pushed at the corners, where the jar is stiff." }
+before-running = { value = ["Joints tight and their resistance measured", "Whole battery measured, no cell reversed", "Voltage of the battery matches the supply's", "Charged until the current is steady, every cell's voltage read"], label = "Before it is switched on again, in this order" }
+over-before-running = { value = ["Front posts under boards", "Battery switch open and locked", "Another battery carries the loads"], label = "Must be over before it is in service again, in this order" }
+# asked for, and not public
+rack-mass-published = { unit = "kg", label = "Mass of such a rack, from its maker" }
+bolt-torque = { unit = "N.m", label = "Tightening torque of the connector bolts" }
+room-size = { label = "Size of the battery room" }
+sources = { value = [
+  "[1] Testing to evaluate extended battery operation in nuclear power plants, NUREG/CR-7188, 2015, https://www.nrc.gov/docs/ML1514/ML15148A418.pdf, read",
+  "[2] Data sheet of the tested cell type, SE1077, 2023, https://www.stryten.com/wp-content/uploads/2023/05/Stryten-E-Series-NCN-Product-Brochure.pdf, read",
+  "[3] The same tests as a conference paper, 2014, https://www.vertiv.com/48dd8b/globalassets/documents/battcon-static-assets/2014/testing-to-evaluate-extended-battery-operation-in-nuclear-power-plants.pdf, read",
+  "[4] C. Ashton, Proper single-cell/module replacement and bypass procedures, 2013, https://www.vertiv.com/48dce9/globalassets/documents/battcon-static-assets/2013/proper-singlecell-module-replacement-and-bypass-procedures.pdf, read",
+  "[5] Instructions for assembling racks for nuclear plants, US-GNRACK-IM-001, 2004, https://enersys.com/493c0d/globalassets/documents/product-documentation/powersafe/gn/amer/us_gnrack_im_001_0404.pdf, read",
+  "[6] Guide specification for flooded lead-acid storage batteries, DOE-SPEC-3018-96, https://www.energy.gov/documents/doe-spec-3018-96pdf, read",
+  "[7] Storage battery maintenance and principles, FIST 3-6, US Bureau of Reclamation, 2020, https://www.usbr.gov/power/data/fist/fist3_6/fist3-6.pdf, read",
+], label = "Sources" }
+
+# charger and loads hang on the same two plates, behind the battery switch
+[ports.positive]
+kind = "electricalDc"
+dir = "out"
+values = { load = "rated-current" }
+[ports.negative]
+kind = "electricalDc"
+dir = "in"
+[ports.ground]
+kind = "electricalEarth"
+dir = "out"
+
+# the cell the job changes: the eighth of fifteen in the back row, the hardest to get at. Drawn with its inside.
+[types.cell]
+is = "battery-cell"
+label = "Cell to be replaced"
+[types.cell.properties]
+off-first = { value = ["cell-connectors", "back-row-rails", "foam-at-cell"] }
+before-lifting = { value = ["Another battery carries the loads", "Battery switch open and locked", "Front posts under boards", "Two belts flat in their bays, cell hangs level", "Nobody in the path of the cell"] }
+before-refitting = { value = ["New cell charged and checked"] }
+
+[types.other-cells]
+is = "machine-part"
+label = "The other cells"
+[types.other-cells.properties]
+function = { value = "Stand in a row electrically: the same current goes through all 60, so one bad cell limits them all. Each comes out the same way." }
+material = "Clear plastic jar, lead plates, acid"
+count = "59 count"
+mass = { value = "137 kg", range = 3, class = "document", evidence = "[2] p. 2, one cell, filled." }
+density = { value = "4030 kg/m3", class = "computed", evidence = "A mean of lead, acid and plastic: 137 kg over the 34 l that are drawn of one of these cells, which leaves out its separators and the acid between its plates." }
+
+[types.cell-connectors]
+is = "machine-part"
+label = "Connectors of the cell"
+[types.cell-connectors.properties]
+function = { value = "Join the cell to its two neighbours: at each joint two bars, one on each face of the four posts. A poor joint gets hot under load." }
+material = { value = "Copper, plated with lead", class = "document", evidence = "[2] p. 2." }
+count = "4 count"
+mass = { value = "0.57 kg", range = 0.1, class = "computed", evidence = "A bar of 400 x 25 x 6.4 mm over four posts; its size is assumed." }
+density = { value = "8900 kg/m3" }
+removable = true
+off-first = ["cover-at-cell"]
+before-lifting = { value = ["Eye wash runs clear, hydrogen below the limit", "Plus and minus of the other battery agree with the supply's", "Another battery carries the loads", "Battery switch open and locked", "Front posts under boards", "No current in the battery, other posts capped"] }
+before-refitting = { value = ["Contact faces clean and greased", "No voltage across the open joint"] }
+
+[types.other-connectors]
+is = "machine-part"
+label = "The other connectors"
+[types.other-connectors.properties]
+function = { value = "Two bars at each of 54 joints along the rows, one on each face of the four posts. Their voltage stays when the battery is switched off." }
+material = { value = "Copper, plated with lead", class = "document", evidence = "[2] p. 2." }
+count = { value = "108 count", class = "computed", evidence = "Four rows of 15 cells have 56 joints; two of them belong to the cell to be replaced." }
+mass = { value = "0.57 kg", range = 0.1, class = "computed", evidence = "A bar of 400 x 25 x 6.4 mm over four posts; its size is assumed." }
+density = { value = "8900 kg/m3" }
+
+[types.row-cables]
+is = "machine-part"
+label = "Cables between the rows"
+[types.row-cables.properties]
+function = { value = "Join front and back row of each rack, and the two racks. Cleated to the end rails, so that a short circuit cannot throw them." }
+material = "Copper cable with lugs, in rubber; steel cleats; a rubber ramp over those that cross the aisle"
+count = { value = "3 count", class = "computed", evidence = "60 cells have 59 joints, 56 of them with bars. Each of the three is a pair of cables." }
+mass = { value = "14 kg", range = 4, class = "computed", evidence = "Each pair: 4.6 m of cable with 185 mm2 of copper, 9 kg with its rubber; its lugs, 1.3 kg; plastic cleats and sleeves, 2 kg; a third of the rubber ramp over those on the floor, 1.3 kg. All sizes are assumed." }
+density = { value = "2900 kg/m3", class = "computed", evidence = "A mean of copper, its rubber, the plastic of cleats and sleeves, and the ramp." }
+
+[types.terminal-plates]
+is = "machine-part"
+label = "Terminal plates"
+[types.terminal-plates.properties]
+function = { value = "Where the cables to the battery switch end; never on a post itself. The cables go down into a box in the floor and on to the switch." }
+material = "Copper, plated with lead, on insulators; steel angles and a steel box in the floor"
+count = "2 count"
+mass = { value = "17 kg", range = 4, class = "computed", evidence = "Each: a plate of 300 x 100 x 10 mm and the two bars to the posts, 4.3 kg of copper; two insulators; their steel angles and the box in the floor, 10.5 kg; the two cables down to the floor with their lugs and sleeves, 2.2 kg. All sizes are assumed." }
+density = { value = "6800 kg/m3", class = "computed", evidence = "A mean of copper, steel, cable and plastic." }
+
+[types.cover-at-cell]
+is = "machine-part"
+label = "Cover over the row of the cell"
+[types.cover-at-cell.properties]
+function = { value = "Keeps tools and hands off the live posts and bars of the back row. Clear, so that the joints can be looked at." }
+material = { value = "Clear plastic that does not burn on", class = "document", evidence = "[6] p. 13." }
+mass = { value = "6 kg", range = 2, class = "computed", evidence = "A sheet of 3 mm, 3.7 m long, with its two rims bent down; its sizes are assumed." }
+density = { value = "1200 kg/m3" }
+removable = true
+leaves-open = true
+before-lifting = { value = ["Gear against shock, arc flash and acid on; insulated tools laid out"] }
+
+[types.post-covers]
+is = "machine-part"
+label = "Covers over the other rows"
+[types.post-covers.properties]
+function = { value = "The same over the other three rows. They stay on while the cell is replaced: the posts under them are live." }
+material = { value = "Clear plastic that does not burn on", class = "document", evidence = "[6] p. 13." }
+count = "3 count"
+mass = { value = "6 kg", range = 2, class = "computed", evidence = "As the cover over the row of the cell." }
+density = { value = "1200 kg/m3" }
+
+[types.racks]
+is = "machine-part"
+label = "Racks"
+[types.racks.properties]
+function = { value = "Carry the cells in two steps, bolted to the floor, and hold them in an earthquake: rails all round, braces along, clamps and foam between the jars." }
+material = { value = "Painted steel; plastic channel on every rail", class = "document", evidence = "[6] p. 11 and [5] p. 3." }
+count = "2 count"
+mass = { value = "390 kg", range = 120, class = "computed", evidence = "Own build-up for one rack: five frames, six support rails, six side rails, braces, end rails. The two rails before the back row are a part of their own." }
+density = { value = "6700 kg/m3", class = "computed", evidence = "A mean of steel and the plastic clipped on the rails." }
+removable = false
+
+[types.back-row-rails]
+is = "machine-part"
+label = "Side rails before the back row"
+[types.back-row-rails.properties]
+function = { value = "Two rails, one above the other, that keep the back row from sliding forward. The clamps between the jars hang on them and come off with them. Until they are back, the row is not safe in an earthquake." }
+material = "Painted steel channel"
+count = "2 count"
+mass = { value = "12 kg", range = 3, class = "computed", evidence = "3.75 m of a channel of 41 x 41 x 2.5 mm, its plastic and two of the four clamps." }
+density = { value = "5700 kg/m3", class = "computed", evidence = "A mean of steel and the plastic clipped on it." }
+removable = true
+before-lifting = { value = ["Front posts under boards", "Crew stays until the rails are back"] }
+
+[types.foam-at-cell]
+is = "machine-part"
+label = "Foam on both sides of the cell"
+[types.foam-at-cell.properties]
+function = { value = "Comes out first: the two belts go down these two gaps and under the jar, one on each side of the middle rail." }
+material = { value = "Foam", class = "document", evidence = "[5] p. 4 and 5." }
+count = "2 count"
+mass = { value = "0.02 kg", range = 0.01, class = "computed", evidence = "A sheet of 250 x 250 x 8 mm, which is assumed." }
+density = { value = "40 kg/m3" }
+removable = true
+off-first = ["cell-connectors"]
+
+[types.foam-spacers]
+is = "machine-part"
+label = "Foam between the other jars"
+[types.foam-spacers.properties]
+function = { value = "Keeps the jars from striking each other in an earthquake." }
+material = { value = "Foam", class = "document", evidence = "[5] p. 4 and 5." }
+count = "54 count"
+mass = { value = "0.02 kg", range = 0.01, class = "computed", evidence = "A sheet of 250 x 250 x 8 mm, which is assumed." }
+density = { value = "40 kg/m3" }
+
+[parts]
+cell = { is = "./cell" }
+other-cells = { is = "./other-cells" }
+cell-connectors = { is = "./cell-connectors" }
+other-connectors = { is = "./other-connectors" }
+row-cables = { is = "./row-cables" }
+terminal-plates = { is = "./terminal-plates" }
+cover-at-cell = { is = "./cover-at-cell" }
+post-covers = { is = "./post-covers" }
+racks = { is = "./racks" }
+back-row-rails = { is = "./back-row-rails" }
+foam-at-cell = { is = "./foam-at-cell" }
+foam-spacers = { is = "./foam-spacers" }
