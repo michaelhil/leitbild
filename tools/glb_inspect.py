@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Independent GLB reader (Python standard library only; shares no code with the generator).
 
-  python3 -I tools/glb_inspect.py <file.glb> [--poses poses.json] [--tree]
+  python3 -I tools/glb_inspect.py <file.glb> [--poses poses.json] [--whole whole.json] [--tree]
 
 Prints one JSON document: nodes with parents and extras, per-node mesh statistics (triangles,
 non-finite values, zero-area triangles, non-unit normals, bounds in the node frame and in the model
@@ -12,6 +12,9 @@ Joint posing here is this file's own implementation of the convention described 
   motion: revolute = rotation about axis; prismatic = translation along axis; ball = Rz(yaw)·Ry(pitch)·Rx(roll)
 `bun run check` compares its results with the shared TypeScript implementation (shared/pose.ts).
 With --poses {"J_x": [value, ...]} the posed local matrices are included for that comparison.
+With --whole [{"J_x": value, ...}, ...] the model is posed as a whole, the joints that follow others taken along ("follows" in the
+joint: [the other's value, its own] pairs, or a grid over two others, whose second one is held at the grid's end), and every node's
+place in the model frame is given.
 """
 import json
 import math
@@ -115,6 +118,40 @@ def world_matrices(doc, override=None):
     return out
 
 
+def interpolate(xs, ys, x):
+    if x <= xs[0]:
+        return ys[0]
+    for k in range(1, len(xs)):
+        if x <= xs[k]:
+            return ys[k - 1] + (ys[k] - ys[k - 1]) * (x - xs[k - 1]) / (xs[k] - xs[k - 1])
+    return ys[-1]
+
+
+def whole_pose(doc, given):
+    """Every joint's value for what is given, followers worked out until nothing changes."""
+    joints = {n["name"]: n["extras"]["joint"] for n in doc["nodes"] if "joint" in n.get("extras", {})}
+    value = {name: given.get(name, j["neutral"]) for name, j in joints.items()}
+    for _ in range(len(joints) + 1):
+        before = dict(value)
+        for name, j in joints.items():
+            f = j.get("follows")
+            if not f:
+                continue
+            if "joint" in f:
+                value[name] = interpolate([p[0] for p in f["points"]], [p[1] for p in f["points"]], value[f["joint"]])
+                continue
+            first, second = f["joints"]
+            low = interpolate(f["at"], [e[0] for e in f["ends"]], value[first])
+            high = interpolate(f["at"], [e[1] for e in f["ends"]], value[first])
+            value[second] = min(max(value[second], low), high)
+            part = (value[second] - low) / (high - low) if high > low else 0.0
+            steps = [k / (len(f["values"][0]) - 1) for k in range(len(f["values"][0]))]
+            value[name] = interpolate(f["at"], [interpolate(steps, row, part) for row in f["values"]], value[first])
+        if value == before:
+            return value
+    raise SystemExit("joints that follow one another in a circle")
+
+
 COMPONENTS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 FORMATS = {5126: "f", 5123: "H", 5125: "I", 5121: "B"}
 
@@ -180,6 +217,7 @@ def main():
         raise SystemExit(__doc__)
     doc, blob, size = read_glb(args[0])
     poses = json.load(open(args[args.index("--poses") + 1])) if "--poses" in args else {}
+    whole = json.load(open(args[args.index("--whole") + 1])) if "--whole" in args else []
     nodes = doc["nodes"]
     parent = {}
     for i, n in enumerate(nodes):
@@ -238,8 +276,12 @@ def main():
         "root": nodes[root].get("name"), "root_rotation": nodes[root].get("rotation"),
         "counts": {"nodes": len(nodes), "meshes": len(doc.get("meshes", [])), "materials": len(doc.get("materials", [])), "textures": len(doc.get("textures", [])), "images": len(doc.get("images", []))},
         "totals": totals, "materials": [m.get("name") for m in doc.get("materials", [])],
-        "extensions_used": doc.get("extensionsUsed", []), "nodes": out_nodes, "joints": joints,
+        "extensions_used": doc.get("extensionsUsed", []), "nodes": out_nodes, "joints": joints, "whole": [],
     }
+    for given in whole:
+        value = whole_pose(doc, given)
+        posed = world_matrices(doc, {i: posed_local(n, value[n["name"]]) for i, n in enumerate(nodes) if n.get("name") in value})
+        result["whole"].append({nodes[i].get("name"): [mat_mul(to_model, m)[k][3] for k in range(3)] for i, m in posed.items()})
     if "--tree" in args:
         def show(i, depth):
             n = nodes[i]

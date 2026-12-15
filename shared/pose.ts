@@ -56,16 +56,37 @@ export function poseFromRest(rest: Trs, j: JointKinematics, value: JointValue): 
 }
 
 /** A joint that another one moves by a mechanism (a shutter by the breaker, a pointer by its shaft): [the other's value, its own] pairs, straight
- *  lines between them and the end values beyond them. */
-export interface Follows { joint: string; points: [number, number][] }
-export function followed(points: Follows["points"], at: number): number {
+ *  lines between them and the end values beyond them. Or a grid, where two others move it (a loader's crank by its lift and tilt cylinders). */
+export type Follows = { joint: string; points: [number, number][] } | Grid;
+/** `at`: values of the first of the two, rising; for each of them `ends`: from where to where the second one goes there, and `values`: where
+ *  this joint then stands, at even steps of the second between those ends. Written by generator/loops.ts. */
+export interface Grid { joints: [string, string]; at: number[]; ends: [number, number][]; values: number[][] }
+const line = (a: number, b: number, share: number) => a + (b - a) * share;
+/** The line of `at` below a value, and how far it is on to the next. */
+function between(at: number[], x: number): [number, number] { let i = 0; while (i < at.length - 2 && at[i + 1]! < x) i++; return [i, Math.max(0, Math.min(1, (x - at[i]!) / (at[i + 1]! - at[i]!)))]; }
+/** How far the second of two leaders goes where the first stands at `a`. */
+export function ends(f: Grid, a: number): [number, number] { const [i, s] = between(f.at, a); return [line(f.ends[i]![0], f.ends[i + 1]![0], s), line(f.ends[i]![1], f.ends[i + 1]![1], s)]; }
+function onGrid(f: Grid, a: number, b: number): number {
+  const [i, s] = between(f.at, a), [lo, hi] = ends(f, a), n = f.values[i]!.length - 1, u = Math.max(0, Math.min(n, hi > lo ? ((b - lo) / (hi - lo)) * n : 0)), k = Math.min(n - 1, Math.floor(u));
+  const row = (r: number[]) => line(r[k]!, r[k + 1]!, u - k); return line(row(f.values[i]!), row(f.values[i + 1]!), s);
+}
+/** The joints a following one follows. */
+export const leaders = (f: Follows): string[] => ("joint" in f ? [f.joint] : f.joints);
+export function followed(points: [number, number][], at: number): number {
   const i = points.findIndex((p) => p[0] >= at); if (i <= 0) return (i ? points.at(-1)! : points[0]!)[1];
   const [a, x] = points[i - 1]!, [b, y] = points[i]!; return x + ((y - x) * (at - a)) / (b - a);
 }
-/** The values of a pose, with those of the joints that follow others worked out; what is given for such a joint itself is not used. */
+/** The values of a pose, with those of the joints that follow others worked out (a follower may lead another); what is given for such a joint
+ *  itself is not used. A cylinder cannot push on where what it moves stands on its stop: the second leader of a grid is held at the grid's end. */
 export function withFollowers(joints: readonly { id: string; neutral: JointValue; follows?: Follows }[], values: Record<string, JointValue>): Record<string, JointValue> {
-  const out = { ...values };
-  for (const { id, follows: f } of joints) if (f) out[id] = followed(f.points, (values[f.joint] ?? joints.find((j) => j.id === f.joint)!.neutral) as number);
+  const out = { ...values }, all = new Map(joints.map((j) => [j.id, j])), done = new Set<string>();
+  const value = (id: string): number => {
+    const { neutral, follows: f } = all.get(id)!;
+    if (f && !done.has(id)) { done.add(id); out[id] = "joint" in f ? followed(f.points, value(f.joint)) : onGrid(f, value(f.joints[0]), value(f.joints[1])); }
+    return (out[id] ?? neutral) as number;
+  };
+  for (const { follows: f } of joints) if (f && "joints" in f) { const b = value(f.joints[1]), [lo, hi] = ends(f, value(f.joints[0])); if (b < lo || b > hi) out[f.joints[1]] = Math.max(lo, Math.min(hi, b)); }
+  for (const { id, follows: f } of joints) if (f) value(id);
   return out;
 }
 
