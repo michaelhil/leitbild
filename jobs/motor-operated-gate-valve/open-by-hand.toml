@@ -12,18 +12,17 @@ do = "Open and lock the breaker of the motor"
 say = "The power is gone now, but it can come back while somebody turns the wheel. Open the breaker of this valve's motor, lock it and hang the tag on it."
 show = ["actuator/motor"]
 wrong = "Power comes back, the motor starts, and the clutch lets go of the wheel while people pull at it."
-then = ["Actuator locked off"]
 who = ["1 operator"]
 hours = [0.1, 0.3]
 
 [[step]]
 id = "look"
 do = "Find the valve and see how it stands"
-say = "Compare the tag on the valve with the order. The pipe can be as hot as 177 °C: wear gloves, touch only the wheel and the lever, and keep clear of the stem and the gland. Look at the stem under the actuator: while the valve is shut, its thread reaches down to the gland."
+say = "Compare the tag on the valve with the order. Nobody touches the wheel before the control room has said that this is the valve and that its breaker is locked. The pipe can be as hot as 177 °C: wear gloves, touch only the wheel and the lever, and keep clear of the stem and the gland. Look at the stem under the actuator: while the valve is shut, its thread reaches down to the gland."
 show = ["stem", "actuator/hand-wheel"]
 hold = { ask = "Is this the right valve, and is the breaker of its motor open, locked and tagged?", by = "the control room", then = ["Breaker of the motor opened, locked and tagged"] }
-critical = "Nobody touches the wheel before the answer."
 wrong = "The valve beside it looks the same."
+then = ["Actuator locked off"]
 facts = ["water-temperature", "hand-wheel-above-floor"]
 who = ["2 operators"]
 hours = [0.1, 0.2]
@@ -87,17 +86,15 @@ do = "Tell the control room"
 say = "Say that the valve is open, at what time, and that it was opened by hand. The lamps in the control room follow the hand wheel as they follow the motor, but they may be without power too."
 show = ["actuator/limit-switch"]
 cut = true
-then = ["Control room knows that the valve is open"]
 who = ["1 operator"]
 hours = [0.02, 0.1]
 
 [[step]]
 id = "give-back"
 do = "Give the valve back to its motor"
-say = "Do this only when the power is back and the control room can let the valve move. Look it over, take the tag and the lock off, and close the breaker. The control room then moves the valve once by motor and times it: about 51 s. Nobody has to put the clutch back: the motor takes it when it starts."
+say = "Do this only when the power is back and the control room can let the valve move. Look it over, take the tag and the lock off, and close the breaker. From here on the valve can move at any moment. The control room then moves the valve once by motor and times it: about 51 s. Nobody has to put the clutch back: the motor takes it when it starts."
 show = ["actuator", "gland"]
 hold = { ask = "Is everybody away from the wheel and the tag cleared? Is the gland dry, the stem clean, greased and without a clamp, and the cover of the switches on?", by = "the control room and whoever has looked the valve over", then = ["Nobody's hand at the wheel, safety tags cleared", "Packing gland tightened evenly, no drips", "Stem threads clean and greased", "Stem clamp off", "Actuator's switches set and its cover on"] }
-critical = "From here on the valve can move at any moment."
 wrong = "Somebody still has a hand on the wheel or near the stem when the motor starts."
 then = ["Stroked once by motor and timed"]
 ends = ["Actuator locked off"]

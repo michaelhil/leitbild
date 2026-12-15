@@ -104,7 +104,7 @@ The check refuses a job in which
 - a part comes off while what must be off first is still on, or goes back in an order that leaves another part out;
 - something the component asks for before a part is lifted, before it goes back or before it runs again is not so, is said out of the order
   in which it has to come true, is said when nobody can know it yet, or ends too early;
-- a step is critical and nobody is asked before it;
+- a step is critical and nobody is asked before it, or the lock that keeps it from running goes on or comes off and nobody is asked;
 - a part heavier than 25 kg (ISO 11228-1, one person) moves without lifting gear, with gear that carries less than it can weigh, or with
   fewer than two people there;
 - an opening is left uncovered, a cover is left on, a part is left off;

@@ -121,6 +121,8 @@ export function faults(job: Job, card: ComponentCard): string[] {
       }
     }
     for (const id of thing(step.on)) { if (things.has(id)) say(`"${id}" is there already`); things.add(id); for (const p of under(id)) { if (!off.has(p)) say(`"${job.things![id]!.label}" cannot lie where the ${named(p)} still is`); open.delete(p); } }
+    // what keeps it from running is put on and taken off only where somebody is asked: the last that ends before it runs, a lock as a rule
+    for (const x of [...step.then ?? [], ...step.ends ?? []]) if (x === over.at(-1) && !step.hold) say(`"${x}" begins or ends here, and nobody is asked before it`);
     for (const x of step.then ?? []) so.add(x);
     for (const x of step.ends ?? []) {
       if (!so.delete(x)) say(`"${x}" is not so, and cannot end`);

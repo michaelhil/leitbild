@@ -21,11 +21,11 @@ const drop = (j: Job, id: string) => { j.steps.splice(at(j, id), 1); }, move = (
 const without = (j: Job, says: string) => { const h = s(j, "give-back").hold!; h.then = h.then.filter((x) => x !== says); };
 
 const SEEN: [string, (j: Job) => void, RegExp][] = [
-  ["the breaker never locked", (j) => drop(j, "breaker"), /"Actuator locked off" is not so, and cannot end/],
+  ["the question at the valve struck out", (j) => { delete s(j, "look").hold; }, /look: "Actuator locked off" begins or ends here, and nobody is asked before it/],
+  ["nobody asks at the valve whether it is the right one and locked", (j) => drop(j, "look"), /"Actuator locked off" is not so, and cannot end/],
   ["the breaker left locked at the end", (j) => { delete s(j, "give-back").ends; }, /at the end: "Actuator locked off" is still so/],
   ["the lock taken off while people still turn", (j) => { s(j, "turn").ends = ["Actuator locked off"]; delete s(j, "give-back").ends; }, /turn: "Actuator locked off" ends, and nobody has said yet: "Nobody's hand at the wheel/],
-  ["nobody asked before the wheel is touched", (j) => { delete s(j, "look").hold; }, /look: this step is critical, and nobody is asked/],
-  ["nobody asked before the motor may run again", (j) => { delete s(j, "give-back").hold; }, /give-back: this step is critical, and nobody is asked/],
+  ["nobody asked before the motor may run again", (j) => { delete s(j, "give-back").hold; }, /give-back: "Actuator locked off" ends, and nobody has said yet: "Nobody's hand at the wheel/],
   ["hands at the wheel forgotten in the last question", (j) => without(j, "Nobody's hand at the wheel, safety tags cleared"), /nobody has said yet: "Nobody's hand at the wheel/],
   ["no word of a dripping gland", (j) => without(j, "Packing gland tightened evenly, no drips"), /"Packing gland tightened evenly, no drips"/],
   ["no word of a clamp on the stem", (j) => without(j, "Stem clamp off"), /"Stem clamp off"/],
@@ -39,6 +39,7 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["nothing said of how it stands at the start", (j) => { j.start = []; }, /does not say what must be so/],
 ];
 const MISSED: [string, (j: Job) => void][] = [
+  ["the breaker never locked, while the question whether it is still stands", (j) => drop(j, "breaker")],
   ["the wheel turned before the lever is pressed", (j) => move(j, "lever", "top")], ["the wrong way round", (j) => { s(j, "loose").say = s(j, "loose").say.replace("anticlockwise", "clockwise"); }],
   ["a bar allowed on the wheel", (j) => { s(j, "loose").wrong = "Use a bar if it is stuck."; }], ["one person alone where two are needed", (j) => { s(j, "loose").who = ["1 operator"]; }],
   ["the control room never told", (j) => drop(j, "report")], ["the pressure never asked about", (j) => drop(j, "pressure")], ["the valve not compared with the order", (j) => { s(j, "look").say = "Go to the valve."; }],
