@@ -56,13 +56,14 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
 
   // ---- what a person sets
   const settings = h("div", "cp-set"), choose = (id: string, option: string) => { if (run.settings[id] === option || run.cannot(id, option)) return; run.set({ [id]: option }); changes.push(run.time); noted(); sample(); drawSettings(); draw(); drive?.changed(); };
+  const startButton = (s: Simulation["starts"][number]) => button(s.label, () => { begin(s.id); drive?.begin(); drawBar(); drawSettings(); draw(); });
   const drawSettings = () => refill(settings, ...sim.settings.map((s) => {
     const why = s.options.map((o) => run.cannot(s.id, o.id)).find((x) => x), caps = s.options.map((o) => steered ? keyCap(o.by) : undefined), same = caps[0] && caps.every((k) => k === caps[0]), cap = (k?: string) => k ? h("kbd", null, k) : null;      // a key that goes to the next position stands beside the name
     return h("div", null, h("span", null, s.label, same ? cap(caps[0]) : null, why ? h("small", null, why) : null), h("span", "cp-ways", ...s.options.map((o, i) => {
       const b = button(o.label, () => choose(s.id, o.id)); if (!same && caps[i]) b.append(cap(caps[i])!);
       b.setAttribute("aria-pressed", String(run.settings[s.id] === o.id)); b.setAttribute("aria-label", `${s.label}: ${o.label}`); if (run.cannot(s.id, o.id)) b.setAttribute("aria-disabled", "true"); return b;
     })));
-  }), h("div", "cp-again", h("span", null, "Start again"), h("span", "cp-starts", ...sim.starts.map((s) => button(s.label, () => { begin(s.id); drive?.begin(); drawBar(); drawSettings(); draw(); })))));
+  }), h("div", "cp-again", h("span", null, "Start again"), h("span", "cp-starts", ...sim.starts.map(startButton))));
 
   // ---- what happened, the latest on top: it stays, so that nobody has to catch it
   const notes = h("ol", "cp-notes"); notes.setAttribute("role", "log"); notes.setAttribute("aria-label", "What happened"); notes.tabIndex = 0;
@@ -133,7 +134,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
 
   drawSettings(); drawBar(); draw(); frame = requestAnimationFrame((t) => { last = t; tick(t); });
   // a machine that is steered stands in a yard of its own; the code for that is fetched only now
-  const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, bar: [play, time], release: page.release!, sim, joints, eye: shown.eye, run: () => run, angle: () => angle, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
+  const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, bar: [play, time], again: sim.starts.map((s) => startButton(s)), release: page.release!, sim, joints, eye: shown.eye, run: () => run, angle: () => angle, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
   return {
     head: [h("p", "cp-about", sim.about)], body: [settings, notes, rows, h("h2", "cp-head2", "What to bear in mind"), h("ul", "cp-misses", ...sim.misses.map((x) => h("li", null, x))), fold], note: sim.note,
     bar: steered ? [] : [play, paces, time], ...(ready ? { ready } : {}), ...(spins && !steered ? { aside: h("p", "cp-aside", `What turns is shown ${SLOWER} times slower`) } : {}), stand() { stand(pointed); }, stop() { gone = true; cancelAnimationFrame(frame); drive?.stop(); page.move({}, turning, 0); page.light([]); page.mark({}); },
