@@ -68,7 +68,7 @@ export function* flights(): Generator<string> {
   yield "\n2. FLAT OUT INTO A CORNER OF THE FENCE, 15 M/S BEHIND";
   for (const id of FOUR) { if (!ROWS[id]!.fence) { yield `   ${NAMES[id]}: has no fence. Nothing stops it but its pilot.`; continue; } const { m, least } = corner(id); yield `   ${NAMES[id]}: ${least >= 0 ? "stays inside" : "GOES OUTSIDE"}, ${round(least)} m at the nearest; the fence stands at ${m.v.fence[0]} m. ${m.state.set.flying === "down" ? "It is DOWN." : ""}`; }
   yield "\n3. AN HOUR ROUND A POINT, 12 M/S OF WIND";
-  for (const id of [VTOL, HIGH]) { const q = circles(id); yield `   ${NAMES[id]}: ${round(q.least, 0)} to ${round(q.most, 0)} m from it, never slower than ${round(q.low)} m/s by its instrument, ${round(q.used, 2)} kg of petrol, rotors helped for ${round(q.helped)} s.`; }
+  for (const id of [VTOL, HIGH]) { const q = circles(id); yield `   ${NAMES[id]}: ${round(q.least, 0)} to ${round(q.most, 0)} m from it, never slower than ${round(q.low)} m/s by its instrument, ${round(q.used, 2)} kg of ${ROWS[id]!.store.toLowerCase()}, rotors helped for ${round(q.helped)} s.`; }
   yield "\n4. LOAD ON AND OFF";
   const hovers = (id: string, l?: string) => {
     const m = rig(id, "pad"); if (l) m.run.set({ load: l }); m.run.steer!({ up: 1 }); until(m, () => m.state.z > 10, 60); m.run.steer!({}); m.run.go(30);

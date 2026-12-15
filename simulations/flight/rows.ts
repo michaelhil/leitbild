@@ -37,10 +37,10 @@ export const vtol: Flyer = {
   starts: [{ id: "air", label: "On its wing", text: "It flies on its wing, 150 m up.", at: [-600, 0, 150] }, pad("It stands on the pad. Take off on its rotors, then go over to the wing."), { id: "late", label: "Far out, petrol low", text: "It is 6 km from home and petrol is nearly low.", at: [5000, 3300, 300], yaw: 2.6, left: 15.3 }],
 };
 export const endurance: Flyer = {
-  label: "Watch from high up for a day", about: "Take it over in the air: fly it to a place, let it circle, look down through the zoom, and mind the petrol and the way home.", store: "Petrol",
+  label: "Watch from high up for a day", about: "Take it over in the air: fly it to a place, let it circle, look down through the zoom, and mind the fuel and the way home.", store: "Fuel",
   when: { link: "home", low: "warn", critical: "glide", position: "warn", fence: "circle" }, circles: true, hands: "wing", turbo: true, fence: "fence-far", propeller: { parts: ["C_propeller"], full: "propeller-large" }, camera: CAMERA, fitted: ["payload"], loads: [],
   misses: ["The wind is the same at all heights; high up it would really be stronger.", "It starts and lands on a runway, which is not here: taking it over in the air is where it begins.", "Ice on its wing is left out."],
-  starts: [{ id: "air", label: "In the air", text: "It flies 1,000 m up.", at: [-3000, 0, 1000] }, { id: "high", label: "At its working height", text: "It flies 5,000 m up.", at: [-3000, 0, 5000] }, { id: "late", label: "Far out, petrol low", text: "It is 9 km from home and petrol is nearly low.", at: [8000, 4000, 2000], yaw: 2.7, left: 15.5 }],
+  starts: [{ id: "air", label: "In the air", text: "It flies 1,000 m up.", at: [-3000, 0, 1000] }, { id: "high", label: "At its working height", text: "It flies 5,000 m up.", at: [-3000, 0, 5000] }, { id: "late", label: "Far out, fuel low", text: "It is 9 km from home and fuel is nearly low.", at: [8000, 4000, 2000], yaw: 2.7, left: 15.5 }],
 };
 /** Each by the id of the machine it is for. */
 export const ROWS: Readonly<Record<string, Flyer>> = { "heavy-lift-multirotor": lifter, "inspection-quadcopter": quadcopter, "caged-inspection-drone": caged, "first-person-view-drone": viewed, "vtol-surveillance-aircraft": vtol, "long-endurance-aircraft": endurance };
