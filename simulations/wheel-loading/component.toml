@@ -9,7 +9,7 @@ evidence = "Own engineering judgement; read from no source."
 [properties]
 # engine and gears
 idle-speed = { value = "750 rpm", range = 100, label = "Engine speed at idle", evidence = "Usual for an engine of this size. Not published." }
-highest-speed = { value = "1980 rpm", range = 60, label = "Engine speed without load, pedal down", evidence = "A little above the 1,900 at which the pumps are stated. Not published." }
+highest-speed = { value = "1900 rpm", range = 80, label = "Engine speed the pedal asks for when it is down", evidence = "That at which the pumps are stated and the top speeds come out; without load it runs some 40 faster. Not published." }
 engine-inertia = { value = "4.5 kg.m2", range = 1.5, label = "Engine with flywheel and the converter's first wheel: how hard it is to speed up", evidence = "Own estimate from the size of the engine." }
 standing-load = { value = "60 N.m", range = 30, label = "Torque that fan, alternator and idling pumps take", evidence = "Own estimate." }
 converter-size = { value = "586 N.m", allowed = [500, 750], label = "Torque the converter takes at 1,000 rpm, standing", class = "computed", evidence = "Set so that the engine stands at 1,600 rpm when the wheels are held, as is usual." }
