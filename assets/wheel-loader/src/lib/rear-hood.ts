@@ -4,9 +4,10 @@ import type { Ctx } from "../../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../../generator/kit.ts";
 import { pierced } from "../../../../generator/skin.ts";
 import { add, cross, mul, norm, type Vec2, type Vec3 } from "../../../../generator/math.ts";
+import { badge, faced } from "./badge.ts";
 import { at, box, field as fan, flat, hollowRib, pair, rect, rib, round, sheet, side, table, tube, type Station } from "./rear-form.ts";
 
-const BODY = "body_yellow", GREY = "panel_grey", MESH = "tyre_black", RED = "signal_red";
+const BODY = "body_yellow", GREY = "panel_grey", MESH = "tyre_black", RED = "signal_red", METAL = "edge_steel";
 const mix = (a: number, b: number, f: number) => a + (b - a) * f;
 
 /** How far aside the flank lies at a place along it and a height: over the crease it leans in to the seam, under it out to its widest. */
@@ -53,8 +54,8 @@ function tail(c: Ctx): Part[] {
   lines.push(plan.map((p, i) => on(i, p[2], turn)));
   const open = (i: number, j: number) => j === wide && Math.abs(plan[i]![1]) < hw! && Math.abs(plan[i + 1]![1]) < hw!, mid = [hw!, hw! / 2, 0, -hw! / 2, -hw!], face = (y: number) => at(half.filter((p) => p[0] < deep! * 2).map((p) => [p[1], p[0]]), Math.abs(y))[0]!, P = (y: number, z: number, back: number): Vec3 => [x0 + face(y) + (z - z0) * lean + back, y, z];
   const [pitch, bh, proud] = c.arr("hood.bars") as Vec3, bars: Mesh[] = []; for (let z = levels[wide]![0] + pitch / 2; z < levels[wide + 1]![0] - bh; z += pitch) bars.push(slat(c, [hw!, 0, -hw!].map((y) => P(y, z, deep!)), [bh * lean, 0, bh], [-proud, 0, 0]));
-  // the badge's plain plate stands on the mesh
-  const [s, st, sz] = c.arr("hood.plate") as Vec3, back = P(0, sz, deep!), plate = side(c, [[back[0] - s / 2 * lean, sz - s / 2], [back[0] + s / 2 * lean, sz + s / 2], [back[0] + s / 2 * lean - st - proud, sz + s / 2], [back[0] - s / 2 * lean - st - proud, sz - s / 2]], -s / 2, s / 2, st / 4);
+  // the badge stands on the bars of the mesh
+  const [tall, thick, middle] = c.arr("hood.badge") as Vec3, onto = faced(c, P(0, middle, deep! - proud), [-1, 0, lean]), mark = badge(c, tall, thick);
   const edge = plan.map((_, i) => on(i, levels[last]![0], t)).filter((_, i) => plan[i]![0] <= c.arr("hood.strip_end")[0]!), ledge = flat(c, edge.map((p): Vec2 => [p[0], p[1]]), levels[last]![0] - t, levels[last]![0]);
   const [fore, rim, up] = c.arr("hood.corner_panel") as Vec3, cp = half.slice(-4).map((p, i, l) => [...p, i === 0 ? fore : i === l.length - 1 ? -fore : 0]), field = [levels[0]![0] + rim, 0].map((z, j) => cp.map(([dx, y, zt, d]): Vec3 => { const h = j ? zt! - rim : z; return [x0 + dx! + d! + (h - z0) * lean, y! + up, h]; }).reverse());
   const strip = c.arr("hood.strip") as number[], se = c.arr("hood.strip_end") as Vec2, sp = [...half.filter((p) => p[1] < se[1] * beside(half, se)).map((p): Vec2 => [p[0], p[1]]), se], cols = [...sp.slice().reverse(), ...sp.slice(1).map(([x, y]): Vec2 => [x, -y])], band = (zs: number[], back: number, t: number) => sheet(zs.map((z) => cols.map(([x, y]): Vec3 => [x0 + x + (z - z0) * lean + strip[2]! + back, y, z])), t), red = band([strip[0]!, strip[1]!], 0, strip[3]!), [sb, sl, sh] = c.arr("hood.strip_back") as Vec3, behind = band([sl, sh], sb, t);
@@ -64,7 +65,7 @@ function tail(c: Ctx): Part[] {
   const vl = v.map((p) => vy.map((y) => V(p, y))), hood = sheet(vl, c.p("hood.sheet"), { open: (i, j) => j === 1 && Math.abs(vy[i]!) <= slot && Math.abs(vy[i + 1]!) <= slot, crease: 35 }), inside = vy, dark = sheet([v[0]!, v[3]!].map((p) => inside.map((y) => V(p, y, sd))), thin!), net: Mesh[] = [];
   for (let z = v[1]![1] + pitch / 2; z < v[2]![1]; z += pitch) { const x = mix(v[1]![0], v[2]![0], (z - v[1]![1]) / (v[2]![1] - v[1]![1])); net.push(slat(c, [vh[2]!, 0, -vh[2]!].map((y) => V([x, z, 0], y, sd)), [0, 0, bh], [-proud, 0, 0])); }
   const [tip, beyond] = c.arr("hood.cheek_top") as [Vec3, Vec3], posts = pair(c, slat(c, [v[1]!, v[2]!].map((p) => V(p, vh[2]!)), [0, post, 0], [sd, 0, 0])), end = (c.arr("hood.flank_rear") as unknown as Vec2[][])[0]![0]![0], y = flankAt(c), ends = c.arr("hood.cheek_end") as number[], cheek = (table(c, "hood.cheek") as unknown as Vec3[][]).map((l, i): Vec3[] => [...l, [end, y(end, ends[i]!), ends[i]!]]);
-  return [k.part(GREY, sheet(lines, t, { open, crease: 30 }), ledge, behind, plate, hood, ...posts, ...pair(c, sheet(field, 2 * up))), k.part(MESH, sheet([low!, high!].map((z) => mid.map((y) => P(y, z, deep!))), thin!), dark, ...bars, ...net, ...lamps), k.part(RED, red), k.part(BODY, ...pair(c, sheet(cheek.map((l) => l.slice().reverse()), c.p("hood.sheet"), { crease: 50 }), fan(c, tip, [beyond, ...cheek.at(-1)!], [t, -t, -t], 50)))];
+  return [k.part(GREY, sheet(lines, t, { open, crease: 30 }), ledge, behind, hood, ...posts, ...pair(c, sheet(field, 2 * up))), k.part(MESH, sheet([low!, high!].map((z) => mid.map((y) => P(y, z, deep!))), thin!), dark, ...bars, ...net, ...lamps, ...mark.enamel.map(onto)), k.part(METAL, ...[...mark.rim, ...mark.stones].map(onto)), k.part(RED, red), k.part(BODY, ...mark.eyes.map(onto), ...pair(c, sheet(cheek.map((l) => l.slice().reverse()), c.p("hood.sheet"), { crease: 50 }), fan(c, tip, [beyond, ...cheek.at(-1)!], [t, -t, -t], 50)))];
 }
 /** The part of the strip's width up to which it runs along the frame's face, before it turns into the corner. */
 const beside = (half: Vec3[], end: Vec2) => half.filter((p) => p[0] < end[0] / 5).at(-1)![1] / end[1];

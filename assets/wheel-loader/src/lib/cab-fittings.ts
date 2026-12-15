@@ -5,6 +5,7 @@ import type { Vec2, Vec3 } from "../../../../shared/math.ts";
 import { dense, frame, panel, ribbon, softRect } from "../../../../generator/panels.ts";
 import { bends } from "../../../../generator/lattice.ts";
 import { aim } from "../../../../generator/skin.ts";
+import { badge } from "./badge.ts";
 import { ahead, bar, block } from "./plain.ts";
 import { DARK, GLASS, level, type Shell } from "./cab-shell.ts";
 import { column } from "./cab-inside.ts";
@@ -28,7 +29,9 @@ export function wheel(c: Ctx): Mesh[] {
   const k = c.kit, [R, r, hub] = c.arr("wheel_column.rim") as Vec3, tilt = c.p("wheel_column.tilt"), [w0, w1, t, low, hh] = c.arr("wheel_column.spoke") as number[], way = column(c), tube = k.revolve(Array.from({ length: 17 }, (_, i): Vec2 => { const a = (i / 16) * 2 * Math.PI; return [R + r * Math.cos(a), r * Math.sin(a)]; }), { segments: 64, crease: 60 });
   const spoke = (a: number) => k.rotate(k.loft(Array.from({ length: 7 }, (_, i) => { const q = i / 6, x = hub * 0.8 + (R - r / 2 - hub * 0.8) * q, w = (w0! + (w1! - w0!) * Math.sin(q * Math.PI * 0.5)) / 2, z = -low! * Math.cos(q * Math.PI * 0.5); return ([[-w, -t! / 2], [w, -t! / 2], [w * 0.92, t! / 2], [-w * 0.92, t! / 2]] as Vec2[]).map(([y, h]): Vec3 => [x, y, z + h]); })), [0, 0, 1], Math.PI + a);
   const boss = k.translate(k.revolve([[0, -hh!], [hub * 0.8, -hh!], [hub, -hh! * 0.6], [hub, 0], [hub - t! / 2, t! / 2], [0, t! / 2]], { segments: 40 }), [0, 0, -low! + t! / 2]);
-  const turned = [tube, boss, ...(c.arr("wheel_column.spokes") as number[]).map(spoke)].map((m) => k.rotate(m, [0, 1, 0], -tilt));
+  // the badge in relief on the hub: whoever sits there reads it upright
+  const [high, proud] = c.arr("wheel_column.badge") as Vec2, mark = badge(c, high, proud), relief = [...mark.stones, ...mark.eyes].map((m) => k.translate(k.rotate(m, [0, 0, 1], -Math.PI / 2), [0, 0, t! - low!]));
+  const turned = [tube, boss, ...relief, ...(c.arr("wheel_column.spokes") as number[]).map(spoke)].map((m) => k.rotate(m, [0, 1, 0], -tilt));
   const [b0, b1, from, to, n, deep] = c.arr("wheel_column.bellows") as number[], [hr, h0, h1] = c.arr("wheel_column.head") as Vec3, up: Vec3 = way(-1), sleeve = aim(k, k.revolve(k.bellowsProfile(b0!, b1!, to! - from!, n!, deep!), { segments: 24, crease: 40 }), way(to!), up);
   const [sr, out, down, er, el, ribs, rise] = c.arr("wheel_column.stalk") as number[], o = way(down!), stalks = [1, -1].flatMap((m) => { const a: Vec3 = [o[0], 0, o[2]], b: Vec3 = [o[0] - rise! / 2, m * out!, o[2] + rise!], l = Math.hypot(b[0] - a[0], b[1], b[2] - a[2]), d: Vec3 = [(b[0] - a[0]) / l, b[1] / l, (b[2] - a[2]) / l];
     const end: Vec2[] = [[0, 0], [sr!, 0], ...Array.from({ length: ribs! }, (_, i) => { const z = (el! * (i + 0.5)) / (ribs! + 1), e = el! / (ribs! + 1); return [[er! * 0.86, z - e * 0.3], [er!, z], [er!, z + e * 0.3]] as Vec2[]; }).flat(), [er!, el! * 0.86], [er! * 0.8, el!], [0, el!]]; return [k.tubePath([a, b], sr!, { segments: 10 }), aim(k, k.revolve(end, { segments: 12 }), b, d)]; });
