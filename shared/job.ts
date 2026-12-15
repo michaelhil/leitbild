@@ -9,8 +9,8 @@ export interface JobStep {
   id: string; do: string; say: string;
   /** Parts, or things of the job, that come off and go on; parts to look at. `lift`: with which of the job's gear. */
   off?: string[]; on?: string[]; show?: string[]; lift?: string;
-  /** What it shows is inside: the model is cut open. */
-  cut?: boolean;
+  /** What it shows is inside: the model is cut open. `whole`: parts the cut goes round, as a drawing leaves a lever whole. */
+  cut?: boolean; whole?: string[];
   /** Where joints of the model go in this step, one after the other, in metres and radians. A step moves joints or parts, not both. */
   set?: Record<string, number>;
   /** Lists of sentences among the component's facts, by name: all of it has to be so before this step, and to have come true in that order. */
@@ -106,6 +106,7 @@ export function faults(job: Job, card: ComponentCard): string[] {
     if (ids.has(step.id)) say("two steps have this id"); ids.add(step.id);
     for (const n of step.facts ?? []) if (!known.has(n)) say(`the component has no fact "${n}"`);
     for (const id of step.show ?? []) if (!part(id)) say(`there is no part "${id}"`);
+    for (const id of step.whole ?? []) if (!part(id)) say(`there is no part "${id}"`); if (step.whole && !step.cut) say("it keeps parts whole in a cut, and is not cut open");
     if (step.set && (step.off || step.on)) say("it moves joints and parts; make two steps of it");
     for (const [id, to] of Object.entries(step.set ?? {})) { if (pose[id] === undefined) say(`it moves ${id}, and the job does not say where that stands before the first step`); else if (pose[id] === to) say(`${id} stands there already`); pose[id] = to; }
     const now = (x: string) => { if (!so.has(x)) so.set(x, i); };

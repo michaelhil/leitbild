@@ -49,7 +49,7 @@ export function lookAt(card: ComponentCard, { job, at }: Work, t: number): { loo
   const held = new Set(lit.flatMap((n) => holders(card, n))), gone = before.out.map((p) => p.node!).filter((n) => !moved.includes(n)), aside = gone.filter((n) => held.has(n)), off = gone.filter((n) => !held.has(n));
   const faint = nodes(card, job.through).filter((n) => !lit.includes(n)), hidden = [...off, ...(card.ways ?? []).map((w) => w.node).filter((n) => !off.includes(n) && !lit.includes(n) && !held.has(n) && holders(card, n).some((x) => off.includes(x)))];
   return {
-    look: { ...PLAIN, pose, out: step.cut ? {} : out, lit, faint, hidden, covers: things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""])) }, about: all.length || step.cut || aside.length ? lit : opening.length ? opening : place, outs: all.length ? [outs(before.out), outs(end.out)] : aside.length ? [outs(before.out)] : [{}], ...(turned.length ? { poses: [before.pose, end.pose] } : {}), moving: all.length || turned.length,
+    look: { ...PLAIN, pose, out: step.cut ? {} : out, lit, faint, hidden, ...(step.cut && step.whole ? { whole: nodes(card, step.whole) } : {}), covers: things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""])) }, about: all.length || step.cut || aside.length ? lit : opening.length ? opening : place, outs: all.length ? [outs(before.out), outs(end.out)] : aside.length ? [outs(before.out)] : [{}], ...(turned.length ? { poses: [before.pose, end.pose] } : {}), moving: all.length || turned.length,
     ...(opening.length && !aside.length ? { settled: { nodes: opening, out: {}, from: ABOVE } } : all.length && all.every((m) => m.back) ? { settled: { nodes: place, out: outs(end.out) } } : {}),
   };
 }
