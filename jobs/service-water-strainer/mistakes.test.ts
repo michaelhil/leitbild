@@ -20,7 +20,7 @@ const move = (j: Job, id: string, before: string) => { const [x] = j.steps.splic
 const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the bolts loosened with the drive not locked off", (j) => drop(j, "lock-drive"), /bolts-out: before the [^:]* is lifted: "Drive locked off"/],
   ["the bolts loosened before anybody saw that it is drained", (j) => { delete s(j, "bolts-out").hold; }, /bolts-out: this step is critical, and nobody is asked before it/],
-  ["the cable forgotten", (j) => { s(j, "lock-drive").then = ["Drive locked off"]; }, /cover-off: before the [^:]* is lifted: "Cable unplugged or long enough"/],
+  ["the cable forgotten", (j) => { delete s(j, "lock-drive").then; }, /cover-off: before the [^:]* is lifted: "Cable unplugged or long enough"/],
   ["the cover lifted with the bolts still in their slots", (j) => drop(j, "bolts-out"), /cover-off: the [^:]* cannot come off with the [^:]* still on/],
   ["the cover lifted without asking whether all bolts hang clear", (j) => { delete s(j, "cover-off").hold; }, /cover-off: before the [^:]* is lifted: "All swing bolts hang clear"/],
   ["the cover lifted without lifting gear", (j) => { delete s(j, "cover-off").lift; }, /cover-off: the [^:]* can weigh \d+ kg, and the step does not say what lifts it/],

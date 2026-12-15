@@ -108,6 +108,9 @@ Where nothing comes off but something is turned, pushed or opened, a step sets j
 step, and with `leaves` where the work is meant to leave one (a valve it opens); every other joint ends where it stood. What must be so before such a step is a list among the component's facts (`before-racking`), and the step names it:
 `needs = ["before-racking"]`. The page shows that list under the step.
 
+In the picture of a step, what came off before is not seen, nor what rides on it, unless the step moves or shows something in it or on it
+(a screen cleaned on a cover that was lifted off): then that stands where it was put, and the camera goes there.
+
 The check refuses a job in which
 
 - a part comes off while what must be off first is still on, or goes back in an order that leaves another part out;

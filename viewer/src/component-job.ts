@@ -30,6 +30,11 @@ export const covered = ({ job, at, briefing }: Work, seen: ReadonlySet<string>) 
 
 const nodes = (card: ComponentCard, ids: readonly string[] = []) => ids.flatMap((id) => card.parts.find((p) => p.id === id)?.node ?? []);
 const outs = (parts: readonly CardPart[]): Record<string, number> => Object.fromEntries(parts.map((p) => [p.node!, 1]));
+/** What a node is in and what it rides on (the `with` of its way), all the way up. */
+const holders = (card: ComponentCard, node: string): string[] => {
+  const p = card.parts.find((q) => q.node === node), up = [p?.parent ? card.parts.find((q) => q.id === p.parent)?.node : undefined, card.ways?.find((w) => w.node === node)?.with];
+  return up.filter((n): n is string => !!n).flatMap((n) => [n, ...holders(card, n)]);
+};
 /** What the picture shows of a step when `t` of it is done, 0 to 1: its parts one after the other on their way, without what came off
  *  before, and the parts in front of the work as an outline. `about`: what the camera goes to, in each of `outs`, its places; `settled`:
  *  what it goes to when nothing moves any more, if that is somewhere else: the place of the work, an opening from high above. */
@@ -40,10 +45,12 @@ export function lookAt(card: ComponentCard, { job, at }: Work, t: number): { loo
   all.forEach(({ part, back }, i) => { const done = Math.min(1, Math.max(0, t * all.length - i)); out[part.node!] = back ? 1 - done : done; });
   const moved = all.map((m) => m.part.node!), shown = nodes(card, step.show), lit = [...moved, ...shown], things = t < 1 ? before.things.filter((x) => !step.off?.includes(x)) : end.things;
   const place = lit.length ? [...new Set([...lit, ...nodes(card, job.through)])] : [], opening = end.things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""]));
-  const faint = nodes(card, job.through).filter((n) => !lit.includes(n)), hidden = before.out.map((p) => p.node!).filter((n) => !moved.includes(n));
+  // what came off before is not seen, nor what rides on it; but where the step works on something in it or on it, it is seen where it was put
+  const held = new Set(lit.flatMap((n) => holders(card, n))), gone = before.out.map((p) => p.node!).filter((n) => !moved.includes(n)), aside = gone.filter((n) => held.has(n)), off = gone.filter((n) => !held.has(n));
+  const faint = nodes(card, job.through).filter((n) => !lit.includes(n)), hidden = [...off, ...(card.ways ?? []).map((w) => w.node).filter((n) => !off.includes(n) && !lit.includes(n) && !held.has(n) && holders(card, n).some((x) => off.includes(x)))];
   return {
-    look: { ...PLAIN, pose, out: step.cut ? {} : out, lit, faint, hidden, covers: things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""])) }, about: all.length || step.cut ? lit : opening.length ? opening : place, outs: all.length ? [outs(before.out), outs(end.out)] : [{}], ...(turned.length ? { poses: [before.pose, end.pose] } : {}), moving: all.length || turned.length,
-    ...(opening.length ? { settled: { nodes: opening, out: {}, from: ABOVE } } : all.length && all.every((m) => m.back) ? { settled: { nodes: place, out: outs(end.out) } } : {}),
+    look: { ...PLAIN, pose, out: step.cut ? {} : out, lit, faint, hidden, covers: things.flatMap((x) => nodes(card, [job.things![x]!.over ?? ""])) }, about: all.length || step.cut || aside.length ? lit : opening.length ? opening : place, outs: all.length ? [outs(before.out), outs(end.out)] : aside.length ? [outs(before.out)] : [{}], ...(turned.length ? { poses: [before.pose, end.pose] } : {}), moving: all.length || turned.length,
+    ...(opening.length && !aside.length ? { settled: { nodes: opening, out: {}, from: ABOVE } } : all.length && all.every((m) => m.back) ? { settled: { nodes: place, out: outs(end.out) } } : {}),
   };
 }
 

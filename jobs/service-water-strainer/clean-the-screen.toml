@@ -25,10 +25,11 @@ hours = [0.1, 0.25]
 
 [[step]]
 id = "lock-drive"
-do = "Switch off and lock the drive; unplug its cable"
-say = "Switch the controller from automatic to off, lock and tag its switch, and try to start the motor: it must stay still. Unplug the motor's cable at the box on the cover, or see that it is long enough to follow the cover. The drive is locked before the strainer is drained, so that the arm never turns in an empty strainer: the water is the only thing that lubricates its lower bush."
+do = "Lock off the drive and unplug its cable"
+say = "The electrician switches the controller from automatic to off, locks and tags its switch, and tries to start the motor: it must stay still. Only then does the fitter unplug the motor's cable at the box on the cover, or see that it is long enough to follow the cover. The drive is locked before the strainer is drained, so that the arm never turns in an empty strainer: the water is the only thing that lubricates its lower bush."
 show = ["cover/drive"]
-then = ["Drive locked off", "Cable unplugged or long enough"]
+hold = { ask = "Is the switch of the drive off, locked and tagged, and did the motor stay still when it was tried?", by = "the electrician, to the fitter", then = ["Drive locked off"] }
+then = ["Cable unplugged or long enough"]
 wrong = "Left on automatic, the arm starts while somebody is at the cover. A cable that is forgotten tears out when the cover is lifted."
 who = ["1 electrician", "1 fitter"]
 hours = [0.5, 1]
@@ -170,7 +171,6 @@ id = "fill"
 do = "Fill it slowly and let the air out"
 say = "Close both drains and both taps. With the vent open, let water in slowly by the inlet valve until water comes out of the vent; close the vent, then open inlet and outlet."
 show = ["cover/vent-valve"]
-then = ["Filled and vented"]
 ends = ["Shut off and drained"]
 wrong = "Filled fast, the air in the cover pushes the screen in."
 who = ["1 operator"]
@@ -179,7 +179,8 @@ hours = [0.25, 0.5]
 [[step]]
 id = "plug-in"
 do = "Plug the drive in and take off the locks"
-say = "See that the pin between drive and shaft is in, the wrench is off and everybody is clear of the cover. Plug the cable in, take off lock and tag, and set the controller to rinse by hand."
+say = "Plug the cable in, take off lock and tag, and set the controller to rinse by hand."
+hold = { ask = "Is the strainer full, the air out and the vent shut? Is the pin between drive and shaft in, the wrench off, and everybody clear of the cover?", by = "the operator and the fitter, to the electrician", then = ["Filled and vented"] }
 ends = ["Cable unplugged or long enough", "Drive locked off"]
 wrong = "The pin forgotten: the motor runs and the arm stands still, and nobody sees it from outside."
 who = ["1 electrician", "1 fitter"]
