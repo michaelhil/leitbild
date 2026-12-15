@@ -15,14 +15,16 @@ tags: [wheel-loader, component, simulation, driving, training]
   Make and model, Grovberg HAL-220, are fictional. The model carries no name, sign or lettering of the real maker.
 - **New for this project:** it is the first component that a person drives. It bends in the middle, digs, tips and can fall over, in the browser, with nothing installed.
 - **From:** the maker's data sheet with its scale drawing, the maker's photographs, and manuals and studies of loaders. Nobody measured a real one.
-- **Where it stands:** on 2026-12-15, the day it was begun, the five groups were drawn in detail and being joined. Scripts have driven every lesson; the owner tried an early, plain version.
+- **Where it stands:** on 2026-12-15, the day it was begun, the model was finished, judged for the last time and repaired. Scripts have driven every lesson; the owner tried an early, plain version.
 - **Not for:** a licence, a maintenance job or a site decision. Nobody from the trade has tried it yet.
 
-TO FILL: the state after the join (triangles, draws, size of the file, the full check) and the release (date, commit, or "not released").
+The model has 134,766 triangles in 80 draws, all that an asset may have, and its file is 3.5 MB. The full check of the whole project and the release were still to come when this was written.
 
-PICTURE: the finished machine from the front left, bucket flat on the ground, with a person beside it for scale.
+![The finished loader from the front left, yellow with a dark bucket and orange rails](../img/wheel-loader/finished.jpg)
+*The finished machine, bucket on the ground. Make and badge are our own.*
 
-PICTURE: the machine in the yard, tipping a bucket on the lorry, seen from outside.
+![The end of the guest's round: the bucket is tipped and the gravel lies on the lorry](../img/wheel-loader/guest-done.jpg)
+*The end of the guest's round: 6.9 t on the lorry. The view has risen so that the load is seen.*
 
 ## What one can do with it
 
@@ -30,7 +32,7 @@ PICTURE: the machine in the yard, tipping a bucket on the lorry, seen from outsi
 |---|---|---|
 | Look | 42 parts, each with its job, weight and source; the model from any side | `/components/#wheel-loader` |
 | Cut | the machine cut open along any axis | *Cut open*, or `?cut=-y` |
-| Take apart | 30 of the 42 parts are meant to come out, in an order that makes sense | *Take apart*, or `?apart=all` |
+| Take apart | 13 of the 42 parts come off, one after the other, in an order in which nothing is in the way | *Take apart*, or `?apart=all` |
 | Move | arms, bucket, bend, rear axle, door, frame lock bar: dragged in the picture or set by a value, also with the left panel closed | *Move*, or `?move=yes` |
 | Drive | a yard with a heap of gravel and a lorry; cab, outside and rear view; keys, mouse or game controller | `?tab=run` |
 | Learn | six lessons, from "drive and stop" to "load the lorry" | `?tab=jobs` |
@@ -39,7 +41,12 @@ PICTURE: the machine in the yard, tipping a bucket on the lorry, seen from outsi
 
 How these addresses work: [the component page](../50-implementation/component-page.md#links). Levers, keys and lessons: [Driving and lessons](driving-and-lessons.md).
 
-TO FILL: whether every one of these addresses opens on the released page, and whether taking apart works for all 30 parts (the ways out were not written when this page was).
+A check opens every one of these addresses, and 42 in all, without a fault.
+
+![The loader taken apart: hood, cab and engine lifted, counterweight, cooler, wheels and tanks moved away](../img/wheel-loader/apart.jpg)
+*All thirteen parts off: Take apart, pulled to its end.*
+
+Bucket, arms, cylinders, axles and gearbox stay where they are when it is taken apart. In a real machine they come off too, once their pins and shafts are out; here those pins are drawn as part of the arms.
 
 ## The machine in numbers
 
@@ -63,7 +70,7 @@ The rest, with what is ours and what is not: [Measurements and accuracy](measure
 - **Understanding the machine:** what each part does, how the arms keep the bucket level, why it bends instead of steering its wheels.
 - **First practice:** which way the levers go, the order of the work, the usual mistakes.
 - **Research on remote operation:** views, levers, an added delay of up to 0.5 s that holds back levers, pedals and switches alike. The ergonomist who looked
-  at the plain model found it "not yet" ready for a study and asked for six changes ([Review](review-and-lessons.md#the-verdicts)). They were made the same day; nobody has judged them yet.
+  at the plain model found it "not yet" ready for a study and asked for six changes ([Review](review-and-lessons.md#the-verdicts)). They were made the same day; the ergonomist has not judged them again.
 - **Placing it in a room or a yard plan:** outside sizes are within millimetres of the published ones.
 
 **Not for:** judging whether somebody can drive a real loader, work on slopes, stability of a real load, maintenance, or the exact inside of gearbox, pumps and engine.

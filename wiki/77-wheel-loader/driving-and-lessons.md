@@ -17,7 +17,8 @@ tags: [wheel-loader, driving, simulation, training, remote-operation]
 - **Honest on flat ground and up to about 5 % slope.** Across a slope the model never tips, however steep. Do not use it to judge slopes.
 - **Tried by scripts.** The owner drove an early version; nobody else has, and no operator.
 
-PICTURE: the cab view while digging, with the closed line at the foot.
+![The view from the cab while the bucket is in the heap, the small line of controls at the foot](../img/wheel-loader/cab-digging.jpg)
+*Filling the bucket, seen from the seat. The edge is hidden, as in the real machine.*
 
 ## Levers and keys
 
@@ -47,27 +48,23 @@ PICTURE: the cab view while digging, with the closed line at the foot.
 
 **The controller.** Whichever hand moved last has the levers. The press that wakes a controller does nothing else. Only the window in front listens. A push within 15° of straight counts as straight. The signs in the line change to those of the hand in use.
 
-PICTURE: the closed line with the controller's signs.
-
-TO FILL: the owner's trial with a real controller. Until now only a made-up one, worked by a script, has driven it.
-
-TO FILL: the sound and its key on the finished page (when this was written it had passed its own tests but had not been run on the page).
+Until now only a made-up controller, worked by a script, has driven the loader. Nobody has tried it with a real one.
 
 ## The simple way
 
 Arrows go and turn. `1` Dig, `2` Carry, `3` Up, `4` Tip. The driver in the run keeps to 8 km/h with the arms down and 4 km/h with them up, and stops when told nothing.
-It gives way as soon as somebody takes a real lever, pedal, direction or parking brake. A scripted guest put 6 t on the lorry in 43 s from before the heap.
+It gives way as soon as somebody takes a real lever, pedal, direction or parking brake. A scripted guest put 6.9 t on the lorry in 30 s from before the heap.
+At the end the view rises, so that the guest sees what lies on the lorry.
 Lessons 1 to 6 and the controller do not have this way.
 
-PICTURE: the guest's round, outside view, the word to press ringed.
+![The guest's round from outside: one sentence says what to do, the key to press is ringed](../img/wheel-loader/guest-round.jpg)
+*One sentence for each step, and the key to press has a ring round it.*
 
 ## Three views
 
 - **Cab:** from the driver's eye, 75° across. The head turns by half the bend and goes up with the raised bucket. With the bucket flat, **the cutting edge cannot be seen**, as in the real machine: its own back hides it.
 - **Outside:** turns with the machine. The best one for seeing the gap to the lorry.
 - **Rear:** mirrored like a screen in a cab, from the skyline down to the machine's own tail.
-
-PICTURE: the three views at one moment, side by side.
 
 ## How the digging is worked out
 
@@ -78,8 +75,6 @@ PICTURE: the three views at one moment, side by side.
 5. **Gravel left steeper than 36° slides** until it rests.
 6. **One engine feeds everything:** wheels through converter and four gears; steering, lift and tilt through shared pumps. Raise and push together and the engine is held down.
 7. **120 small steps a second.** The same inputs always give the same result.
-
-PICTURE: the heap after three bites, outside view.
 
 How well this fits what is published: [Measurements and accuracy](measurements-and-accuracy.md#ours-beside-the-published-numbers).
 
@@ -94,7 +89,10 @@ How well this fits what is published: [Measurements and accuracy](measurements-a
 | Fast in a bend | it tips over, with a warning at least 2 s before in the test. The speed (about 20 km/h empty, fully bent) is a guess, because the tyres never slide sideways |
 | Push, grip, digging force | estimates; no open source gives them for this machine |
 
-Known weakness: pedal, lift and roll-back all held at once fills the bucket as quickly as the good way. About a hundred settings were tried without a cure that kept the good way good.
+Two known weaknesses:
+
+- Pedal, lift and roll-back all held at once fill the bucket as quickly as the good way: 8.5 t in 3.5 s. About a hundred settings were tried without a cure that kept the good way good.
+- Driving fast into the heap with the bucket rolled back at once fills it too: 5.2 t at 4 km/h, 6.9 t at 8, 9.0 t at 12. The good way gives 9.1 t. Lesson 4 says that such a bucket slides out half empty, which is true only at walking pace.
 
 ## Lessons and brief
 
@@ -114,11 +112,10 @@ At the end there are at most three numbers (load, spilt, touched) and no time, b
 **The brief** is for somebody who knows the work: one page, about 440 words, put together from lesson 6, the machine's facts and the run. It shows what must be so first,
 load, payload, height of the lorry's side, dumping and carrying height, which way the levers go, what goes wrong, and what is not as in a real cab.
 
-PICTURE: a lesson step with its levers ringed, and the brief.
+![The brief on one page, with loads, heights and the levers' directions](../img/wheel-loader/brief.jpg)
+*The brief for somebody who knows the work.*
 
-**Checked so far:** a script took lessons 1 to 6 to "Done." on the real page, before the latest driving view; the guest's round in its present form.
-
-TO FILL: lessons 1 to 6 driven again on the final page; whether a person has tried them, who, and what they said.
+**Checked so far:** on 2026-12-15 a script took the guest's round and lessons 1 to 6 to "Done." on the finished page. No person has tried them.
 
 ### What was planned and is not there
 
@@ -130,7 +127,7 @@ A walk round the machine before starting; a lesson on the remote station (delay,
 - **Distance.** A picture has no depth; everybody stops too early or too late at first. The bucket's shadow on the lorry helps most.
 - **Their own levers.** Most machines of this kind have two levers and a steering wheel; this one has the single lever and the steering lever, both extras. With two levers, tipping is *forward* and not to the right.
 - **Ground.** No mud, ruts, slope or wet gravel, and no big stone that stops the bucket.
-- **Sound.** Engine, pumps, wheels, blows, horn and reversing signal are there; digging and pouring gravel are not. It was judged by numbers only; whether it sounds like a loader nobody has said.
+- **Sound.** Engine, pumps, wheels, blows, horn and reversing signal are there; digging and pouring gravel are not. It runs on the finished page, but nobody has listened to it yet.
 - **People.** Nobody walks in this yard. In a real one that is the first danger.
 
 It is practice for the order of the work and not a qualification. In a published trial with three experienced operators, loading by remote control took 70 % longer a round and moved 42 % less ([study, 2018](https://www.ijeetc.com/uploadfile/2018/0720/20180720114614171.pdf)).

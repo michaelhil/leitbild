@@ -19,15 +19,13 @@ tags: [wheel-loader, measurement, accuracy, sources]
 
 ## How each number is known
 
-Every number of the model stands in `assets/wheel-loader/params/*.toml` with its class, its range where one can be given, and its evidence. Counted on 2026-12-15, before the join:
+Every number of the model stands in `assets/wheel-loader/params/*.toml` with its class, its range where one can be given, and its evidence. Counted on 2026-12-15, after the join:
 
 | Class | Records | Means here |
 |---|---|---|
 | document | 186 | stated in the data sheet, or read off its scale drawing |
 | photo | 84 | worked out from the maker's photographs |
-| assumed | 368 | ours: a form no source shows, a thickness, a radius, how finely something round is drawn |
-
-TO FILL: the same count after the join.
+| assumed | 385 | ours: a form no source shows, a thickness, a radius, how finely something round is drawn, which way a part comes off |
 
 The facts about the machine (weights, speeds, pressures, what to check before driving) stand apart, in the shared library, with 24 numbered sources. The component page shows
 them at each value. The numbers in brackets here are those of that list:
@@ -39,7 +37,7 @@ them at each value. The numbers in brackets here are those of that list:
 - [18] [ISO 15817:2012](https://cdn.standards.iteh.ai/samples/46237/c73245c6e77147ffa61744404e14e70b/ISO-15817-2012.pdf), remote control, free pages;
   [22] [a thesis on loading without a driver](https://www.diva-portal.org/smash/get/diva2:1261019/FULLTEXT01.pdf); [23] [a study of 18 operators](https://www.diva-portal.org/smash/get/diva2:658140/FULLTEXT01.pdf).
 
-TO FILL: sources [6], [7], [8], [16], [17] and [18] were still to be read by a second reader.
+A second reader has begun to read the sources again, with two results: the weight of a counterweight was nowhere in [6] and has been taken out, and [8], which did not open, was replaced. [17] is read in part; the rest is still owed.
 
 ## Ours beside the published numbers
 
@@ -57,19 +55,22 @@ Measured in the built file of the frozen plain model. The pins were fitted to mo
 | **Digging depth, bucket fully tipped** | **1.40 m** | **1.334 m** |
 | Highest place of the raised bucket | 6.37 m | 6.376 m, while it tilts; 6.08 m with the bucket level. That the published height means this is our reading |
 
-PICTURE: our side view laid over the outline of the plain drawing we made from the points read (not the maker's drawing itself).
-
 **How the machine behaves** was held against 20 lines of the yardstick; all are inside their limits (`bun simulations/wheel-loading/table.ts` prints them, each marked *fitted* or *held back*).
 Held back, so a real test: tyre tracks, the good bucket, spinning wheels and their two cures, what spills, braking, the short round.
 Fitted: time to raise the arms, speeds in the gears, the tipping loads straight and at full bend. The published tipping load at 35° was not used and comes out right, 21.15 t.
-One line, a bent machine at the heap (D13), was not made.
+One line, a bent machine at the heap (D13), was not made, and the line for a bucket rolled back at once (D10) always arrives at walking pace, so it does not see that a fast one fills ([known weaknesses](driving-and-lessons.md#within-what-limits-it-is-honest)).
 
 ## What is read off drawing and photographs
 
 Outlines of frames, arms, crank, links, cab, hood and mudguards; places of lamps, rails, ladders, hinges and holes; the wheel's bowl and bolts; the tread; the tail in its four layers;
 the inside of the cab as far as the photographs from the open door show it. By our own ranges good to about 20 mm where the drawing shows it and 30 mm from photographs, at worst some 40 and 70 mm.
 
-TO FILL: small things left over from the modellers' reports, if they stay: a kink at the nose of the front mudguard; each lamp is one housing where the original has two; the steering wheel's hub hides the lower half of the small screen.
+Small things that are not right, seen only from near:
+
+- a kink at the nose of the front mudguard; each lamp is one housing where the original has two; the amber lamps in the tail's sill are dark
+- the orange loop at the head of the ladder ends in the air, some 2 cm above its plate
+- from the seat's side the steering column is a smooth tube where the original has a bellows, and the wheel's hub hides the lower half of the small screen
+- mirrors are plain grey, and both screens in the cab are dark
 
 ## What is our own design
 
@@ -87,24 +88,26 @@ No open source shows these. They are drawn so that they are believable, fit and 
 | Cab | pedals, foot of the seat, rear wall, rear window; order and number of the switches |
 | Weights | of every part but tyres and engine: estimates that add up to the published total |
 
-The counterweight shows how soft the weights are: we state 2.8 t because that closes the sum; solid steel of the published outline would weigh 11.8 t.
+**Held against the drawing:** each part was weighed as drawn, its volume times its density, and every one lies inside the range of its estimate. Together they come to 29,850 kg; with oil,
+fuel, operator and what is not drawn, 31,550 kg. Some densities were chosen so that a part drawn as a closed shell weighs what it should, so this shows that the numbers agree with each other and not that they are right.
 
-TO FILL: weights as drawn against stated, and the counterweight worked out from the axle loads (both in work when this was written).
+The counterweight shows how soft the weights are. We state 3.6 t, give or take 0.7, because the published weight and tipping loads ask for it; solid steel of the published outline would weigh 11.8 t.
+From it follow the loads on the axles with an empty bucket: 14.75 t in front and 16.8 t at the rear, each give or take 1 t.
 
 ## Different from the original on purpose
 
 | What | Why |
 |---|---|
-| Upright screen stands between the driver and the right post; the photographs have it beyond the post | there it hides the bucket's right end in the sharpest right bend; now it covers only the post, and the bucket stays in view in every bend (by the modeller's lines of sight) |
+| Upright screen stands between the driver and the right post; the photographs have it beyond the post | there it hides the bucket's right end in the sharpest right bend; now it covers only the post. By the modeller's lines of sight the bucket stays in view in every bend; in the last reviewer's picture of the sharpest right bend a dark edge still covers its right corner |
 | Lower edge of the windscreen kept 0.13 m below the drawing's | the view down to the front frame |
 | A plain plate in the tail and a plain hub on the steering wheel, for a badge of our own | the original's signs are the maker's |
 | No lettering, labels, name plates or slanted bar; colours a little duller | the same |
 | One lever for lift and tilt, and a small steering lever | both are sold for the machine as extras; they are what a rig's two sticks can be. The usual machine has two levers and a wheel |
 | Tyres drawn round, with the lowest 70 mm in the ground | a loaded tyre is flat below; a drawn one turns |
 | Fire extinguisher, round air cleaner, radar, quick coupler left out | extras |
-| Bucket holds about 5 % less than published (4.94 m³ to the rim, published 5.2 m³) | not on purpose: the result of the form read off the drawing. Left, and said here |
+| The drawn bucket holds about 5 % less than published (4.9 m³ to the rim, published 5.2 m³) | not on purpose: the result of the form read off the drawing. Left, and said here |
 
-TO FILL: the bucket's volume in the simulation still rests on the plain model's bucket (5.5 m³ heaped); whether the finished bucket's section has replaced it.
+The simulation still digs with the outline of the plain model's bucket, 5.5 m³ heaped. It differs from the finished one by up to 10 cm at the floor. Both the floor and the underside have to be told apart before the finished outline can replace it.
 
 ## Open questions
 
@@ -112,5 +115,5 @@ TO FILL: the bucket's volume in the simulation still rests on the plain model's 
 2. The steering cylinders' place, see above.
 3. Push at the wheels, grip and digging force: one measured value of any would replace a guess.
 4. Does the parking brake take the drive off the wheels? Assumed.
-5. Can a driver fill the bucket by holding pedal, lift and roll-back all at once? In ours that is as quick as the good way. One of our sources describes almost that. An operator should say.
+5. Can a driver fill the bucket by holding pedal, lift and roll-back all at once? In ours that is quicker than the good way. One of our sources describes almost that. An operator should say.
 6. Where the driver's eye is: 3.25 m up, 0.15 m either way, by our own estimate. What the bucket hides depends on it.

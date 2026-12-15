@@ -37,7 +37,13 @@ tests with numbers (D1 to D24), and what a habit learned here must not get wrong
 **4. The plain model.** One builder drew every part as a plain body on its real pins. Others built at the same time, in files of their own: the machine's simulation, the yard and
 the view, the overlay of levers, the facts. After about an hour it drove, dug and tipped, and the owner tried it.
 
-PICTURE: the plain model (pictures/blockout-side.png) beside the finished machine, same view.
+![The plain model from the side](../img/wheel-loader/plain-side.jpg)
+*The plain model: the right pins, no detail. It could drive and dig.*
+
+The same view of the finished machine. Pins and outline are the same:
+
+![The finished machine from the side](../img/wheel-loader/finished-side.jpg)
+*The finished machine, seen from the same place.*
 
 **5. Linkage first, in one place.** Arms, crank, links and bucket depend on two cylinders. The build works out the whole linkage once, as tables, and stops if a pin is more than 1 mm off.
 Page, checks, lessons and simulation all read those tables, so there is one linkage and not four.
@@ -50,15 +56,25 @@ sweep found **24 places where parts met**: the door swung inward, steering cylin
 **8. Detail in five groups,** each with one file for shape and one for numbers: linkage; front frame; rear; cab; wheels and drive. Each got a limit of draws and triangles and
 the critic's notes for its group. Two rounds at most on one feature, then leave it and say so. Each modeller showed pictures at half time.
 
-PICTURE: the five groups in five colours, machine pulled slightly apart.
-
 **9. One sweep for all five groups together,** at 10 mm, from a clean copy of what is committed. (Sweeps by group had been started; they were stopped in favour of this one.)
 
 **10. Weights.** Each part is weighed as drawn and compared with its estimated weight, and the estimates are made to add up to the published total.
 
 **11. Join, badge, last review, full check.**
 
-TO FILL: steps 9 to 11: what the one sweep found, what the weights came to, the join, the badge on the plain plate of the tail and on the wheel's hub, the last review, the full check.
+What came of steps 9 to 11:
+
+- **The sweep** went through 210 positions and found one touch: the forks of the lift cylinders' rods ran 3 mm into the arms. Mended the same hour. It also showed the loader lever's
+  rubber boot within 1 mm of its console; that took two repairs, because the first one was believed and not measured.
+- **The weights:** every part lies inside the range of its estimate. The drawn parts come to 29,850 kg; with oil, fuel, operator and what is not drawn, 31,550 kg as published.
+- **The join** took minutes, since every group had kept to its limit: 79 draws, and the badge made 80.
+- **The badge** is a drawn face of stones with two yellow eyes: on the grille at the tail, and in relief on the steering wheel's hub.
+- **Taking apart** had been designed and then forgotten: the button did nothing. It was found while this page was being written. Thirteen parts come off now, and a check tests every move.
+
+![The badge on the grille: a face of slate stones with two yellow eyes](../img/wheel-loader/badge.jpg)
+*The badge, drawn by us.*
+
+- **The last review** took ten minutes and found two things to mend before anybody else sees the machine ([Review](review-and-lessons.md#fidelity-auditor-on-the-finished-machine-1730)).
 
 ## How to read the photographs
 
@@ -89,8 +105,13 @@ TO FILL: steps 9 to 11: what the one sweep found, what the weights came to, the 
 | 15:48 to 16:13 | front, rear, cab and linkage at half time |
 | 16:02 | wheels and drive are done, after 69 minutes |
 | 16:07 | a script drives a whole round on the real page by key presses, 41 s |
+| 16:54 | the sweep of all five groups is done |
+| 16:59 | joined |
+| 17:17 | a script has driven all seven lessons on the finished page |
+| about 17:30 | the last review |
+| 17:50 | its repairs are made, and the machine comes apart |
 
-TO FILL: when the join, the last review and the full check were done; the time of the whole case.
+Six hours from the request to a finished machine, the pause included. The full check of the whole project came after that and is not counted.
 
 By comparison, the [emergency ambulance](../log.md) took 2 h 22 min from scope to hand-over with eight modellers, but nobody drives it.
 
@@ -101,7 +122,9 @@ By comparison, the [emergency ambulance](../log.md) took 2 h 22 min from scope t
 | The first controls were unusable: "the view is too small and not usable" | the owner, in the first trial | one see-through line over a picture that fills the window; it moves, grows and opens |
 | The arms tipped a level bucket by 11° on the way up; the real machine keeps it level | the auditor, by running our own fit with a stricter wish | fitted again: at most 4.8° back and 3.4° forward |
 | With a raised bucket the loader drove through the lorry | the coordinator, driving it | 17 boxes on the machine, each tested against the lorry; it stops at the side |
-| A bucket rolled back at once filled as well as a good one, in half the time | the auditor, by digging badly on purpose | the heap now slows the roll-back; that bucket comes out little more than half full |
+| A bucket rolled back at once filled as well as a good one, in half the time | the auditor, by digging badly on purpose | half mended: at walking pace that bucket now comes out little more than half full; at 10 km/h and more it still fills |
+| Gravel tipped past the lorry's tail was told as "spilt 0" | the auditor, by tipping 2.5 m off | what comes down within 2 m of the lorry is spilt, on every side; a test tips past both ends |
+| *Take apart* did nothing | the coordinator, when a sentence about it was to be written | 13 parts come off, and a check tests every move |
 | In lesson 6 somebody who spilt on the way stood before the lorry with an empty bucket and no way on | a clumsy scripted driver, not the test | the step takes a poor bucket; the score says what was wanted |
 | The upright screen hid the bucket's corner in a right bend | the auditor, then the coordinator | moved between driver and post, on purpose not where the original has it |
 | Two sweeps held both places in the queue for drawing, though they draw nothing | the coordinator | sweeps run beside the queue; the queue is for what draws |
