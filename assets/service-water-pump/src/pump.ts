@@ -89,7 +89,7 @@ export const components: GroupModule["components"] = {
     const wetPipe = aim(k, turned(k, [[pipeR - wall / 3, 0], [pipeR, 0], [pipeR, wx + start], [pipeR - wall / 3, wx + start]], SMALL), [start, 0, zw], [-1, 0, 0]);
     const xv = -wx + wv, valve = k.merge(aim(k, turned(k, rounded([[0, 0], [wv * .45, 0, e], [wv * .45, wv, e], [0, wv]]), SMALL), [xv + wv / 2, 0, zw], [-1, 0, 0]), k.translate(bar(c, wv * .12, 0, wv * .7, 10), [xv, 0, zw]), k.translate(k.box(wv * 2, wv * .2, wv * .1, { bevel: e / 3 }), [xv - wv * .8, 0, zw + wv * .7]));
     const yo = Ro + dout, leak = pipe(k, bends([[0, dr, zp - dd], [0, dr, dz], [0, yo, dz], [0, yo, ft + dend]], dd, 4), dd / 2, dd / 2 - wall / 3, TINY);
-    const union = k.translate(nutOn(c, dd * 1.4, dd, dd / 2), [0, dr, zp - dd - gap]);
+    const union = k.translate(nutOn(c, c.p("head.drain_union"), dd, dd / 2), [0, dr, zp - dd - gap]);
     return [k.part("paint_head", foot, lower, upper, flange, ring, ribs, lugs, stool), k.part("stud_steel", studs, hold, stoolBolts), k.part("pipe_steel", wetPipe, valve, leak, union)];
   },
 
