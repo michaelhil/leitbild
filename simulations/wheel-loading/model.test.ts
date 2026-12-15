@@ -9,7 +9,7 @@ import { buildEdition, editions } from "../../server/room-library.ts";
 import { worldFrames } from "../../shared/kinematics.ts";
 import { STANDS, standing } from "../../shared/simulation.ts";
 import { controls, given, linkage, open, simulation } from "./model.ts";
-import { bite, cycle, drive, lines, nodes, ours, ready } from "./table.ts";
+import { bite, cycle, drive, lines, nodes, ours, out, ready } from "./table.ts";
 import { LORRY } from "./yard.ts";
 
 setDefaultTimeout(60_000);   // a busy machine takes ten times as long
@@ -25,6 +25,12 @@ describe("in the heap", () => {
   test("arms that went in deep and flat stand still, and rolling the bucket back frees them", () => {
     const m = ready("pile"); bite(m, "push", 3); drive(m, (_, t) => t > 3 ? undefined : { throttle: 1, lift: 1 }); const h = read(m).height!; drive(m, (_, t) => t > 2 ? undefined : { throttle: 1, lift: 1 }); expect(read(m).height! - h).toBeLessThan(.03); expect(said(m)).toContain("the pile holds them");
     drive(m, (_, t) => t > 3 ? undefined : { throttle: 1, lift: 1, tilt: 1 }); expect(read(m).height! - h).toBeGreaterThan(.3);
+  });
+  test("in a good dig the arms come up in the heap, the wheels do not spin, and no sentence is told", () => { const m = ready("pile"), { spun } = bite(m, "good"); expect(read(m).height).toBeGreaterThan(1); expect(m.state.holds).toBeGreaterThan(5e4); expect(spun).toBeLessThan(.3); out(m); expect(m.run.notes().slice(1)).toEqual([]); });
+  test("the heap slows the rolling back", () => { const [free, held] = ["yard", "pile"].map((start) => { const m = ready(start); if (start === "pile") bite(m, "push", 1.5); else { drive(m, (q) => Math.abs(q.angle!) < 2 ? undefined : { tilt: -.3 }, 9); m.run.steer!({}); m.run.go(1); } const a = read(m).angle!; return drive(m, (q) => q.angle! > a + 20 ? undefined : { throttle: 1, tilt: 1 }, 9, .02); }); expect(held! / free!).toBeGreaterThan(1.4); });
+  test("pulling away backwards with a full bucket: half the pedal loses nothing, all of it less than a tenth", () => { const lost = [.5, 1].map((throttle) => { const m = ready("lorry"); m.state.x = -500; m.run.go(1); const was = read(m).load!; m.run.set({ direction: "reverse" }); m.run.steer!({ throttle }); m.run.go(3); expect(read(m).speed).toBeGreaterThan(7); return 1 - read(m).load! / was; }); expect(lost[0]).toBeLessThan(.001); expect(lost[1]).toBeLessThan(.1); });
+  test("a tail that comes up: lower the load where it can be lowered, lift less where it is low already", () => {
+    for (const [lift, text, not] of [[.068, "The tail is light. Lift less", "Lower the load"], [.4, "The rear wheels have left the ground. Lower the load.", "The tail is light"]] as const) { const m = ready("yard", { ...ours, density: 3e3 }); Object.assign(m.state, { x: -500, lift, tilt: .45, bucket: Math.round(17e3 / 3e3 / 1e-7) }); m.run.go(1); expect(said(m)).toContain(text); expect(said(m)).not.toContain(not); }
   });
   test("first gear comes by itself, and goes again behind the machine", () => { const m = ready("pile"); bite(m, "push", 2); expect(read(m).gear).toBe(1); m.run.set({ direction: "reverse" }); drive(m, (_, t) => t > 4 ? undefined : { throttle: 1 }); expect(read(m).gear).toBeLessThan(-1); });
   test("the tail comes up by a hand's breadth at most, and the machine does not climb the heap", () => {

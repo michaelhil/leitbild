@@ -17,6 +17,7 @@ converter-size = { value = "586 N.m", allowed = [500, 750], label = "Torque the 
 converter-coupled = { value = 0.86, range = 0.04, label = "Share of the engine's speed at which the converter no longer multiplies", class = "computed", evidence = "Fitted to what two machines of the class lose in top speed without their lock-up." }
 gear-efficiency = { value = 0.88, range = 0.03, label = "Share of the work that gears and axles pass on", evidence = "Own estimate; 0.9 for the gearbox alone in a study of loading." }
 lock-up-speed = { value = "1400 rpm", range = 150, label = "Speed behind the converter from which it locks up", evidence = "Own estimate. In the pile it never locks." }
+push-builds = { value = "0.5 s", allowed = [0.3, 0.8], label = "Time in which the push at the wheels has built up to two thirds", evidence = "Own estimate: converter, shafts and tyres wind up first. Without it a brisk start backwards throws a tonne out of a full bucket." }
 shift-time = { value = "0.4 s", range = 0.2, label = "Time of a change of gear", evidence = "Own estimate." }
 brake = { value = "3.7 m/s2", allowed = [2.6, 4.5], label = "What the brakes take off the speed of the empty machine, each second", class = "computed", evidence = "Set so that from 20 km/h it stands within the stricter line of the old braking standard (5.9 m)." }
 # tyres
@@ -44,6 +45,8 @@ repose = { value = "36 deg", allowed = [30, 40], label = "Slope at which gravel 
 repose-more = { value = "4 deg", range = 2, label = "How much steeper gravel stands before it lets go", evidence = "Own estimate." }
 cutting-work = { value = "35 J/kg", allowed = [25, 45], label = "Work to drive the edge through a kilogram of gravel", class = "computed", evidence = "From a study that measured 47 to 60 kJ for each tonne, about 15 of them for lifting it." }
 lifting-share = { value = 1.2, range = 0.4, label = "Force to lift a flat bucket through the pile, as a share of the push it takes there", evidence = "Own estimate: arms that went in deep and flat stand still, and rolling back frees them, as operators describe it." }
+curling-share = { value = 0.4, range = 0.2, label = "Force to roll the bucket back through the pile, as a share of the push it takes there", evidence = "Own estimate: practised people need 7 to 9 s for a bucket, so the pile has to slow the rolling back." }
+shoving = { value = 5, range = 2, label = "How many times its own weight the gravel pushes back that a tilted bucket floor has run into", class = "computed", evidence = "Set so that a bucket that is rolled back at once and then pushed on comes out clearly less full than a good one, as a training body describes it. No source states the force." }
 pouring = { value = "4 m3/s", range = 1, label = "How fast gravel runs over the lip at most", evidence = "Own estimate: a full bucket is empty in the stated 1.6 s or a little more." }
 # the yard
 heap-height = { value = "5 m", range = 1, label = "Height of the heap, where it leans on the wall", class = "decided", evidence = "Our yard: enough for a hundred buckets, higher than the pins of a raised bucket." }
