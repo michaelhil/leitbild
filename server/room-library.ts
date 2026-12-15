@@ -36,6 +36,7 @@ export const editions = [
   { asset: "switchgear-cubicle", version: "1" },
   { asset: "motor-operated-gate-valve", version: "1" },
   { asset: "vital-battery", version: "1" },
+  { asset: "service-water-strainer", version: "1" },
 ] as const;
 
 /** Where an edition is built from: assets/<asset>/releases/<version>/params and /spec where those folders exist, else the
