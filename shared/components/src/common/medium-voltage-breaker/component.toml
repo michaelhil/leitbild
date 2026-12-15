@@ -7,7 +7,7 @@
 # Does the value set fit together? (own arithmetic)
 #   width      3 poles 210 mm apart + truck frame = 653 mm; the cubicle is 800 wide.
 #   length     contacts reach 589 mm behind the front bar, handles 53 mm before it: 641 mm ([1] p. 65). The cubicle sheet shows that 200 mm of travel fit.
-#   crank      20 turns for 200 mm: 10 mm a turn. 25 N.m on a crank of 100 mm: 250 N, and [4] p. 31 allows 260 N normally, 400 N at most.
+#   crank      20 turns for 200 mm: 10 mm a turn. 25 N.m on a crank of 100 mm: 250 N at the limit, and [4] p. 31 allows 260 N normally, 400 N at most, on its lever.
 #   current    a 6 MW motor at 6.6 kV draws about 600 A: half of what it may carry all the time.
 # Two small oddities in [1]: p. 22, the table for 12 kV breakers on a truck, repeats the sizes and weights of breakers WITHOUT a truck from p. 16 (no depth of 424 mm is possible with a
 # truck). So the weight is taken from p. 24, the 17.5 kV table; the drawing on p. 65 is stated to be the same for 12 and 17.5 kV,
@@ -26,10 +26,10 @@ evidence = "Own engineering judgement; read from no source."
 function = { value = "Switches the power of one big motor or of a whole row of cubicles on and off, and breaks a short circuit within three or four beats of the grid.", label = "What it does" }
 sources = { value = [
   "[1] Maker's catalogue of vacuum circuit breakers 12 to 24 kV, 1VCP000001, 2009, https://library.e.abb.com/public/050f1c7c18cd23dec125766c003835ec/TK%20521_VD4_40kA_E.pdf, read",
-  "[2] Maker's technical guide to the switchgear it stands in, 1VLM000005 rev. 4, 2005, https://library.e.abb.com/public/40813c97d07812bdc1257b13005735d2/Guide_UNIGEAR(en)_1VLM000005%20Rev4.pdf, read",
-  "[3] Maker's instructions for a sister breaker on the same truck, 1VCD600182 rev. H, 2022, https://library.e.abb.com/public/f3cdc60850084896ba5426626ff55f40/Ma_VM1_1VCD600182-V8773(EN)H.pdf, read",
+  "[2] Maker's technical guide to the switchgear it stands in, 1VLM000005 rev. 4, 2005, https://library.e.abb.com/public/40813c97d07812bdc1257b13005735d2/Guide_UNIGEAR%28en%29_1VLM000005%20Rev4.pdf, read",
+  "[3] Maker's instructions for a sister breaker on the same truck, 1VCD600182 rev. H, 2022, https://library.e.abb.com/public/f3cdc60850084896ba5426626ff55f40/Ma_VM1_1VCD600182-V8773%28EN%29H.pdf, read",
   "[4] Instruction manual of a cubicle for these breakers, https://library.e.abb.com/public/63d6242b0145d8e9c1257b1300572e0f/UniSwitch%20manual.pdf, read",
-  "[5] Maker's instruction manual of the 36 kV breakers of the same family, 1VCD601314, 2015, https://library.e.abb.com/public/e31258fd962145d2b85f0a6da6b51302/MA_VD4-36-40-5%20kV(EN)-_1VCD601314.pdf, read",
+  "[5] Maker's instruction manual of the 36 kV breakers of the same family, 1VCD601314, 2015, https://library.e.abb.com/public/e31258fd962145d2b85f0a6da6b51302/MA_VD4-36-40-5%20kV%28EN%29-_1VCD601314.pdf, read",
 ], label = "Sources" }
 # how big it is
 height = { value = "691 mm", unit = "mm", label = "Height, from the underside of the truck", class = "document", evidence = "[1] p. 24, table, and p. 65, drawing. The wheels stand 4 mm lower." }
@@ -53,7 +53,7 @@ racked-in = { value = "0 mm", unit = "mm", allowed = [0, 200], label = "How far 
 truck-travel = { value = "200 mm", unit = "mm", range = 20, label = "Travel between service and test", class = "assumed", evidence = "Ours: 20 turns of a screw that gains 10 mm a turn; the contacts then stand clear and the room behind the door is just deep enough." }
 crank-turns = { value = "20 count", label = "Turns of the crank for that", class = "document", evidence = "[3] p. 40 and [4] p. 31: about 20." }
 crank-torque-limit = { value = "25 N.m", label = "Highest torque on the crank", class = "document", evidence = "[3] p. 40 and 41: must not be exceeded. More means something is locked." }
-crank-force = { value = "250 N", allowed = [0, 250], label = "Force on the crank, at most", class = "computed", evidence = "25 N.m on a crank of 100 mm. [4] p. 31 allows 260 N, at most 400, on its own lever." }
+crank-force = { value = "250 N", allowed = [0, 250], label = "Force on a crank of 100 mm at the torque limit: stop there", class = "computed", evidence = "25 N.m on a crank of 100 mm. [4] p. 31 allows 260 N, at most 400, on its own lever. Not a force to ask of a person: one arm gives steadily some 50 to 75 N (EN 1005-3). What it normally takes is not published." }
 # care
 check-interval = { value = "4 y", label = "Time between checks", class = "document", evidence = "[4] p. 40, for a cubicle with its breaker in normal use; [5] p. 25 says the same." }
 coldest-room = { value = "268 K", label = "Coldest air", class = "document", evidence = "[1] p. 24: −5 °C." }
