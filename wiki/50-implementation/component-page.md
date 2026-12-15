@@ -215,7 +215,7 @@ to 8 hours and to nothing else (`simulations/blackout/component.toml`).
 | The longest measured run, 68 hours | 9 % too long |
 | Four measured blackouts with changing loads, 22 to 48 hours | 3 to 6 % too long |
 | The voltage all through the 48-hour run | within 0.017 V a cell, until the last bend |
-| The acid's density after six runs | within 0.017 kg/l, always too low |
+| The acid's density after six runs, as if well mixed | within 0.017 kg/l, always too low; beside the plates alone it would be 0.06 too low after a fast run |
 
 The measurements are a laboratory's, on the same type of cell (NUREG/CR-7188). At the lowest voltage the loads go off, as they did there: nothing
 was measured below it.

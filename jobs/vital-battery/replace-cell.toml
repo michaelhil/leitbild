@@ -6,6 +6,10 @@ basis = "The order is our own. Its electrical part follows a published paper on 
 note = "Fictional battery. Nobody who does this work has read this job yet. For understanding and planning, not for carrying out work."
 start = ["New cell of the same type on site, on charge", "Room aired", "Eye wash within reach"]
 
+[things.post-caps]
+label = "Insulating caps on the posts of the back row"
+over = "cover-at-cell"
+
 [gear.truck]
 label = "Lifting truck with spreader bar and belt, insulated hook"
 carries = "250 kg"
@@ -61,6 +65,10 @@ id = "cover-off"
 do = "Take the cover off the back row"
 say = "Lift it straight up off the vents and pass it out at the end of the rack. Then insulating caps on all posts of the back row but the cell's own and those it is joined to. From now on only insulated tools come near the row."
 off = ["cover-at-cell"]
+on = ["post-caps"]
+hold = { ask = "Has everybody at the row protective gear on, rings and watches off, and only insulated tools at hand?", by = "the electrician in charge", then = ["Protective gear on, insulated tools laid out"] }
+critical = "From here the posts of the back row are bare. Any two of them hold up to 62 V, and a tool across them draws thousands of amperes."
+facts = ["voltage-between-rows", "short-circuit-current"]
 who = ["2 electricians"]
 hours = [0.1, 0.25]
 
@@ -189,9 +197,11 @@ hours = [0.25, 0.5]
 id = "cover-on"
 do = "Cover on, boards off, tools counted"
 say = "Caps off the posts, and the cover back on the back row. Then the boards and their blocks off the front row. Count caps, blocks and tools against the list, and look along both rows with a lamp."
+off = ["post-caps"]
 on = ["cover-at-cell"]
 ends = ["Front posts under boards"]
 hold = { ask = "Is the voltage that of sixty cells, and not 4 V less?", by = "the engineer", then = ["Whole battery measured, no cell reversed"] }
+critical = "With the caps off the posts are bare once more, all fifteen: the cover follows at once, and no tool is put down on the row."
 wrong = "A spanner left under a cover lies there until something shakes the rack."
 who = ["2 electricians"]
 hours = [0.25, 0.5]

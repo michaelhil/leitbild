@@ -108,7 +108,7 @@ function begin(values: Values, start: string): Run {
       const was = set.loads, to = change.loads ?? was!; if (to === was || !can(to)) return; set = { loads: to };
       happened(to === "needed" ? `Only the needed loads are on. The battery lasts another ${long(left("needed"))}; with all of them on it would be ${long(left("all"))}.`
         : to === "all" ? `All loads are on. The battery lasts another ${long(left("all"))}; with the needed ones alone it would be ${long(left("needed"))}.`
-        : "No load. The voltage rises again, because acid from around the plates gets into their pores. That is no new charge.");
+        : "No load. The voltage rises: a part at once, because nothing is lost in the resistance any more, and the rest slowly, as acid from around the plates gets into their pores. No charge is added, but more of what is there can be used.");
       watch(); read = undefined;
     },
     go(seconds) { for (due += seconds; due >= STEP - 1e-6; due -= STEP) { s = step(s, amps(set.loads!), v); steps++; watch(); } },
@@ -128,8 +128,10 @@ export const simulation: Simulation = {
     "A new battery, fully charged, at 25 °C, with all cells equal. An old, cold or half charged one gives less, and the weakest cell decides.",
     "The loads draw the same current all the time. Many real ones draw more as the voltage falls, and pumps and breakers draw a lot for a moment when they start.",
     "It is right for loads that last an hour or longer. What happens within minutes at very large currents is not in it.",
-    "Held against nine runs of a laboratory with the same type of cell, of 12 to 68 hours, it lasts between 3 % too short and 9 % too long.",
+    "It is a little hopeful: held against nine measured runs of 12 to 68 hours with the same type of cell, it lasts too long in eight of them, by 1 to 9 %.",
+    "The limit is the voltage at which those tests stopped. Many plants need a higher one, and then the battery lasts less long.",
     "The acid's density is that of well mixed acid. In a real cell it is lower in the plates and higher at the bottom.",
+    "How much charge is left depends on how fast it is taken. With no load it is counted as for the needed loads.",
     "Charging is not in it: no measurement of it was found. Below the lowest voltage nothing was measured, so the loads go off there.",
   ],
   needs,
@@ -137,7 +139,7 @@ export const simulation: Simulation = {
   readings: [
     { id: "voltage", label: "Battery voltage", unit: "V", from: 100, to: 125, digits: 1, part: "terminal-plates", marks: [{ need: "empty", label: "limit", low: true }] },
     { id: "current", label: "Current", unit: "A", from: 0, to: 120, digits: 0, part: "row-cables" },
-    { id: "left", label: "Charge left, taken like this", unit: "A.h", from: 0, to: 2000, digits: 0, part: "cell/positive-plates" },
+    { id: "left", label: "Charge left at this load", unit: "A.h", from: 0, to: 2000, digits: 0, part: "cell/positive-plates" },
     { id: "density", label: "Density of the acid", unit: "kg/m3", from: 1000, to: 1240, digits: 0, part: "cell/acid" },
     { id: "all", label: "Lasts with all loads", unit: "h", from: 0, to: 16, digits: 1 },
     { id: "needed", label: "Lasts with the needed loads", unit: "h", from: 0, to: 60, digits: 1 },

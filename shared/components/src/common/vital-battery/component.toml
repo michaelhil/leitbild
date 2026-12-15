@@ -157,6 +157,8 @@ material = { value = "Clear plastic that does not burn on", class = "document", 
 mass = { value = "6 kg", range = 2, class = "computed", evidence = "A sheet of 3 mm, 3.7 m long, with its two rims bent down; its sizes are assumed." }
 density = { value = "1200 kg/m3" }
 removable = true
+leaves-open = true
+before-lifting = { value = ["Protective gear on, insulated tools laid out"] }
 
 [types.post-covers]
 is = "machine-part"

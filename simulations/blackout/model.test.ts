@@ -87,6 +87,22 @@ describe("what a person reads", () => {
   });
 });
 
+describe("what a planted mistake got past these tests before", () => {
+  const begin = (start = "blackout") => simulation.begin(ours, start), is = (r: ReturnType<typeof begin>) => r.read() as Record<string, number>, last = (r: ReturnType<typeof begin>) => r.notes().at(-1)!, after = (start: string, hours: number, loads?: string) => { const r = begin(start); r.go(hours * H); if (loads) r.set({ loads }); return r; };
+  test("energy is the voltage under load times the charge", () => { expect(step(full(v), 112, v).energy).toBeCloseTo(volts(full(v), 112, v) * 1120, 6); });
+  test("the sentences at the end carry the battery's charge and energy, from the start of the blackout", () => { expect(last(after("blackout", 20)).text).toMatch(/given 1,68\d A.h and 19\d kWh.*needed ones alone would last another 6\.\d h/); expect(last(after("shed", 60)).text).toMatch(/given 2,03\d A.h and 23\d kWh/); });
+  test("the first sentence, and the one when loads come back, give each load its own hours", () => { expect(begin().notes()[0]!.text).toContain("lasts 15.0 h"); const r = begin("shed"); expect(r.notes()[0]!.text).toContain("another 47.6 h"); r.set({ loads: "all" }); expect(last(r).text).toMatch(/another 13\.\d h; .* 47\.6 h/); });
+  test("a run begun later counts its own time from 0", () => { const n = after("shed", 60).notes(), end = n.at(-1)!, hour = n.at(-2)!; expect(end.t / H).toBeWithin(47, 48.2); expect(end.t - hour.t).toBeWithin(3300, 3700); });
+  test("what is read follows at once when loads are set, and goes on at rest", () => { const r = begin(); is(r); r.set({ loads: "needed" }); expect(is(r).current).toBe(38); const rest = after("blackout", 16), was = is(rest).voltage!; rest.go(H); expect(is(rest).voltage).toBeGreaterThan(was); });
+  test("with no load the charge left is that for the needed loads", () => { const r = after("blackout", 0, "none"); expect(is(r).needed).toBeWithin(51, 55); expect(is(r).left).toBeCloseTo(is(r).needed! * 38, 3); });
+  test("the density is that of all the acid, the voltage that under load", () => { const r = begin("shed"); expect(is(r).density).toBeWithin(1193, 1199); expect(is(r).voltage).toBeWithin(121.2, 122.2); });
+  test("the warning of the last hour is over when loads are shed", () => { const r = after("blackout", 14.5, "needed"); expect(r.notes().find((n) => n.grave === 1)!.over).toBe(r.time); });
+  test("units, scales, limits and speeds", () => {
+    expect(simulation.readings.map((r) => [r.id, r.unit, r.from, r.to])).toEqual([["voltage", "V", 100, 125], ["current", "A", 0, 120], ["left", "A.h", 0, 2000], ["density", "kg/m3", 1000, 1240], ["all", "h", 0, 16], ["needed", "h", 0, 60]]);
+    expect(simulation.readings[0]!.marks).toEqual([{ need: "empty", label: "limit", low: true }]); expect(simulation.speeds).toEqual([3600, 600, 60]);
+  });
+});
+
 describe("values that cannot be", () => {
   const why = (change: Record<string, unknown>) => { try { simulation.begin({ ...ours, ...change } as Values, "blackout"); return "ran"; } catch (e) { return (e as Error).message; } };
   test.each([
