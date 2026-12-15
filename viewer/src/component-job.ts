@@ -1,7 +1,7 @@
 // A job on a component, as the component page shows it: the panel's steps or briefing, and what the picture shows of a step. The job
 // and its meaning are shared/job.ts; component-app.ts owns the page. Nothing here knows a job or a component by name.
 import type { CardPart, ComponentCard, Fact } from "../../shared/component-card.ts";
-import { after, effort, moves, pieces, type Job, type JobStep } from "../../shared/job.ts";
+import { after, effort, moves, pieces, riders, type Job, type JobStep } from "../../shared/job.ts";
 import type { At } from "./component-address.ts";
 import { PLAIN, type Look, type Out, type Side } from "./component-view.ts";
 import { number, quantity } from "./component-facts.ts";
@@ -81,7 +81,15 @@ function told(card: ComponentCard, job: Job, step: JobStep, briefing: boolean, t
     const b = button("", () => { seen.add(key); redraw(); }, "cp-box cp-ask"); b.dataset.key = key; b.append(h("span", null, ask), h("strong", null, "Uncover")); return b;
   };
   const moved = [...new Set(moves(card, step).map((m) => m.part))], ids = [...step.off ?? [], ...step.on ?? []], gear = step.lift ? job.gear?.[step.lift] : undefined;
-  const heavy = ids.flatMap((id) => { const p = card.parts.find((q) => q.id === id), f = p?.facts.find((x) => x.name === "mass") ?? card.parts.find((q) => q.id === p?.parent)?.facts.find((x) => x.name === "mass"); return p && f && moved.some((m) => pieces(card, p).includes(m)) ? [`${p.label}: ${quantity(f)}${f.range ? `, give or take ${number(f.range)}` : ""}`] : []; });
+  // a part's weight, and what is on the hook with it: itself and what rides with it, each as stated, added up
+  const own = (q: CardPart) => q.facts.find((x) => x.name === "mass"), kg = (f: Fact | undefined) => f && typeof f.value === "number" ? [f.value, f.range ?? 0].map((x) => x * (f.unit === "t" ? 1000 : 1)) : undefined;
+  const heavy = ids.flatMap((id) => {
+    const p = card.parts.find((q) => q.id === id), f = p && (own(p) ?? card.parts.find((q) => q.id === p.parent)?.facts.find((x) => x.name === "mass")); if (!p || !f || !moved.some((m) => pieces(card, p).includes(m))) return [];
+    const alone = `${p.label}: ${quantity(f)}${f.range ? `, give or take ${number(f.range)}` : ""}`, on = riders(card, p, after(job, card, job.steps.indexOf(step)).out), all = [f, ...on.map(own)].map(kg);
+    if (!on.length || all.some((x) => !x)) return [alone];
+    const [sum, range] = all.reduce<[number, number]>((a, x) => [a[0] + x![0]!, a[1] + x![1]!], [0, 0]);
+    return [`${p.label} with ${on.map((q) => q.label.toLowerCase()).join(", ")}: ${quantity({ value: sum, unit: "kg" })}, give or take ${number(range)}`, alone];
+  });
   const line = (name: string, ...text: string[]) => text.length ? [h("dt", null, name), h("dd", null, ...text.map((x) => h("div", null, x)))] : [];
   return h("div", "cp-told",
     ...(step.hold ? [box("hold", `Stop. Wait for the go from ${step.hold.by}`, "Who has to say go, and what do they check?", step.hold.ask)] : []),
