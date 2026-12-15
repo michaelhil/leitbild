@@ -65,8 +65,9 @@ export function card(lib: Library, id: string, from: string, edition?: BuiltEdit
   const uses = new Map<string, string[]>(), used = new Set<string>();
   if (m) {
     const nodes = new Set(m.components.map((x) => x.id)), root = m.components.find((x) => !x.parent || !nodes.has(x.parent))?.id;
+    // a part of a part that is there more than once (four sections of a pipe, each with its shaft) is the node of its whole path
     for (const p of parts) {
-      const n = nodeOf("C_", p.id.split("/").at(-1)!), twin = parts.find((q) => q.node === n); if (!nodes.has(n)) continue;
+      const whole = nodeOf("C_", p.id.replaceAll("/", "_")), n = nodes.has(whole) ? whole : nodeOf("C_", p.id.split("/").at(-1)!), twin = parts.find((q) => q.node === n); if (!nodes.has(n)) continue;
       if (twin) throw new Error(`${id}: the parts "${twin.id}" and "${p.id}" would both be shown as ${n} of the model; give one of them another name`);
       p.node = n;
     }

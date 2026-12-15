@@ -70,6 +70,13 @@ test("two parts that would be one node of the model are refused, and told apart 
   expect(made("seal")).toThrow('train: the parts "pump/seal" and "motor/seal" would both be shown as C_seal of the model; give one of them another name');
   expect(made("shaft-seal")().parts.map((p) => [p.id, p.node])).toEqual([["pump", "C_pump"], ["pump/seal", "C_seal"], ["motor", "C_motor"], ["motor/shaft-seal", "C_shaft_seal"]]);
 });
+test("a part of a part that is there more than once is the node named by its whole path", () => {
+  const dir = join(tmp, "twice");
+  for (const [id, text] of [["line", `[parts.section-1]\nis = "section"\n[parts.section-2]\nis = "section"\n`], ["section", "[parts.pipe]\n"]] as const) { mkdirSync(join(dir, id), { recursive: true }); writeFileSync(join(dir, id, "component.toml"), text); }
+  const components = ["C_line", "C_section_1", "C_section_1_pipe", "C_section_2", "C_section_2_pipe"].map((id, i) => ({ id, label: id, parent: i ? "C_line" : null, params: [] })), box = { min: [0, 0, 0], max: [1, 1, 1] };
+  const c = card(read([dir]), "line", "Workplace", { asset: "line", release: "line@1", lifted: "", manifest: { components, surfaces: [], joints: [], datums: [], totals: { bbox: box } } as unknown as Manifest });
+  expect(c.parts.map((p) => [p.id, p.node])).toEqual([["section-1", "C_section_1"], ["section-1/pipe", "C_section_1_pipe"], ["section-2", "C_section_2"], ["section-2/pipe", "C_section_2_pipe"]]);
+});
 
 test("a component without a model of its own is shown in one that has it as a part", () => {
   const borrowed = cards.filter((c) => c.root); expect(borrowed.length).toBeGreaterThan(0);
