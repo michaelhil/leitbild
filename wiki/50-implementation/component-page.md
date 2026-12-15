@@ -20,6 +20,10 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
 - The list has three groups: the shared components of a power plant, the workplace, and the types of Leitbild's plant simulation, which have
   no shape. Where the library says that a component runs in an app's demo, the page links to it.
 - **Cut open** and **Take apart** work on any model that has closed solids and a `[ways]` table ([the asset contract](../40-method/asset-contract.md), section 5).
+  A cut face is flat and unlit: its part's material colour mixed half and half with one warm section tone, so that what is cut shows at a
+  glance and which material too (copper stays copper, steel turns a warm light grey, paint stays paint: the model does not say what is
+  under it); a clear material is not filled. A dark line round each face keeps neighbours of one material apart; a chosen part is tinted
+  as it is outside.
 - **Jobs** are files of steps, `jobs/<component>/<job>.toml`. They are held against the component's facts and against its model, played
   in the picture, and shown as a briefing.
 - **See and reach** says, for work done through an opening, how far below it a platform has to be for a small woman and a tall man to see
@@ -99,6 +103,11 @@ A job names parts of the component and the component's own sentences; it holds n
 go and what is so from then on (`hold`), why it is critical (`critical`), what can go wrong (`wrong`), what it makes so or ends (`then`,
 `ends`), who and how long (`who`, `hours`), and whether the model is cut open to show it (`cut`). A hold always comes before its step.
 
+Where nothing comes off but something is turned, pushed or opened, a step sets joints of the model: `set = { J_breaker = "200 mm" }`, or
+`"85 deg"`; the picture moves them one after the other, and frames what is shown as it stands at both ends. The job itself says with the same word where each of them stands before the first
+step. What must be so before such a step is a list among the component's facts (`before-racking`), and the step names it:
+`needs = ["before-racking"]`. The page shows that list under the step.
+
 The check refuses a job in which
 
 - a part comes off while what must be off first is still on, or goes back in an order that leaves another part out;
@@ -107,7 +116,10 @@ The check refuses a job in which
 - a step is critical and nobody is asked before it;
 - a part heavier than 25 kg (ISO 11228-1, one person) moves without lifting gear, with gear that carries less than it can weigh, or with
   fewer than two people there;
-- an opening is left uncovered, a cover is left on, a part is left off;
+- an opening is left uncovered, a cover is left on, a part is left off, a joint does not end where it stood before the work;
+- a step needs a list of sentences, and one of them is not so, has ended since, or came true out of the order of the list; or the step is not
+  called critical;
+- a joint is set that the model does not have, that only follows another, or past its end (this one stops the build of the library);
 - a hold gives a sentence nobody asks for, so that nobody would miss it.
 
 `bun tools/jobs.ts` runs it, with the parts moving through the 3-D model in the job's own order, out and back; `bun run check` does too. It

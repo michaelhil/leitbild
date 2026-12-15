@@ -1,6 +1,6 @@
 // The description file written next to the GLB (<asset>.manifest.json): types shared by the
 // generator (writer), the viewer and the tools (readers).
-import type { JointKinematics, JointValue } from "./pose.ts";
+import type { Follows, JointKinematics, JointValue } from "./pose.ts";
 
 export type ParamClass = "measured" | "document" | "photo" | "assumed" | "invented";
 export type ParamValue = number | ParamValue[];
@@ -31,6 +31,8 @@ export interface ManifestComponent {
 export interface ManifestJoint extends JointKinematics {
   id: string; node: string; parent: string; child: string; unit: "m" | "rad";
   kind: "adjustment" | "control"; evidence: "seen" | "inferred" | "assumed"; locked: boolean; signal: string | null;
+  /** another joint moves it (shared/pose.ts Follows): it is locked, and takes no value of its own */
+  follows?: Follows;
   /** stored node transform (at neutral): translation and quaternion x, y, z, w in the parent frame */
   rest: { t: number[]; q: number[] };
   origin: number[];

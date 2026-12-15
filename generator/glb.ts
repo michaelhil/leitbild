@@ -73,12 +73,13 @@ export function writeGlb(root: OutNode, palette: Record<string, Material>, textu
   const materials = matNames.map((name) => {
     const m = palette[name];
     const out: any = { name, pbrMetallicRoughness: { baseColorFactor: [...m.color.map((c) => r6(srgbToLinear(c))), 1], metallicFactor: m.metallic, roughnessFactor: m.roughness } };
+    if (m.opacity !== undefined) { out.pbrMetallicRoughness.baseColorFactor[3] = m.opacity; out.alphaMode = "BLEND"; }
     if (m.emissiveTexture) { out.emissiveTexture = { index: texNames.indexOf(m.emissiveTexture) }; out.emissiveFactor = [1, 1, 1]; }
     if (m.clearcoat) out.extensions = { KHR_materials_clearcoat: { clearcoatFactor: m.clearcoat, clearcoatRoughnessFactor: m.clearcoatRoughness ?? 0 } };
     if (m.emissive) out.emissiveFactor = m.emissive.map((c) => r6(srgbToLinear(c)));
     const sw = swatchOf(name);
     if (sw) {   // colour = factor x swatch; the swatch's mean is `gain`, so the factor is the flat colour divided by it
-      out.pbrMetallicRoughness.baseColorFactor = [...m.color.map((c) => r6(Math.min(1, srgbToLinear(c) / sw.gain))), 1];
+      out.pbrMetallicRoughness.baseColorFactor = [...m.color.map((c) => r6(Math.min(1, srgbToLinear(c) / sw.gain))), m.opacity ?? 1];
       out.pbrMetallicRoughness.baseColorTexture = { index: texNames.length + swatchNames.indexOf(sw.file) };
       out.extras = { optional_texture: true, texture_gain: sw.gain };
     }

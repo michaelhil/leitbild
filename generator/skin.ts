@@ -222,3 +222,46 @@ export function aim(k: Kit, mesh: Mesh, p: Vec3, d: Vec3): Mesh {
   const t = norm(d), axis = cross([0, 0, 1], t), a = Math.acos(Math.max(-1, Math.min(1, t[2])));
   return k.translate(a < 1e-9 ? mesh : k.rotate(mesh, len(axis) < 1e-9 ? [1, 0, 0] : axis, a), p);
 }
+
+/** A plate with any number of holes of any shape: the outline pushed up by `t`, its upper and lower rim broken by `bevel`. */
+export function pierced(k: Kit, outline: Vec2[], holes: Vec2[][], t: number, bevel = 0, crease?: number): Mesh {
+  const s = new Skin(), turn = (o: Vec2[], way: number) => (k.outlineArea(o) * way > 0 ? o : o.slice().reverse()), out = turn(outline, 1), ins = bevel ? k.offsetOutline(out, bevel) : out, cut = holes.map((h) => turn(h, -1));
+  const side = (a: Vec2, b: Vec2, p: Vec2) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]), same = (a: Vec2, b: Vec2) => a[0] === b[0] && a[1] === b[1];
+  const cross2 = (a: Vec2, b: Vec2, p: Vec2, q: Vec2) => !same(a, p) && !same(a, q) && !same(b, p) && !same(b, q) && side(a, b, p) * side(a, b, q) <= 0 && side(p, q, a) * side(p, q, b) <= 0;
+  // one line round it all: each hole is joined to the nearest corner it sees, there and back
+  type At = { p: Vec2; loop: number; i: number }; let line: At[] = ins.map((p, i) => ({ p, loop: 0, i })); const left = cut.map((h, n) => h.map((p, i) => ({ p, loop: n + 1, i })));
+  while (left.length) {
+    let best: { d: number; n: number; i: number; j: number } | undefined; const walls = [line, ...left];
+    for (const [n, h] of left.entries()) for (const [i, a] of h.entries()) for (const [j, b] of line.entries()) {
+      const d = Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1]); if (best && d >= best.d) continue;
+      if (!walls.some((w) => w.some((p, m) => cross2(a.p, b.p, p.p, w[(m + 1) % w.length]!.p)))) best = { d, n, i, j };
+    }
+    if (!best) throw new Error("pierced: a hole that nothing can be joined to; do two holes meet?");
+    const [h] = left.splice(best.n, 1) as [At[]]; line = [...line.slice(0, best.j + 1), ...h.slice(best.i), ...h.slice(0, best.i + 1), ...line.slice(best.j)];
+  }
+  const ears: [At, At, At][] = [], rest = line.slice();
+  while (rest.length > 3) {
+    const n = rest.length, e = rest.findIndex((b, i) => { const a = rest[(i + n - 1) % n]!, c = rest[(i + 1) % n]!; return side(a.p, b.p, c.p) > 1e-13 && !rest.some(({ p }) => !same(p, a.p) && !same(p, b.p) && !same(p, c.p) && side(a.p, b.p, p) >= -1e-13 && side(b.p, c.p, p) >= -1e-13 && side(c.p, a.p, p) >= -1e-13); });
+    if (e < 0) throw new Error("pierced: this outline with these holes cannot be divided into triangles"); ears.push([rest[(e + n - 1) % n]!, rest[e]!, rest[(e + 1) % n]!]); rest.splice(e, 1);
+  }
+  ears.push(rest as [At, At, At]);
+  const at = (o: Vec2[], z: number) => s.loop(o.map(([x, y]) => [x, y, z])), low = [at(ins, 0), ...cut.map((h) => at(h, 0))], high = [at(ins, t), ...cut.map((h) => at(h, t))];
+  for (const [a, b, c] of ears) { s.tri(...([a, b, c].map((q) => high[q.loop]![q.i]!) as [number, number, number])); s.tri(...([a, c, b].map((q) => low[q.loop]![q.i]!) as [number, number, number])); }
+  if (bevel) { const b = at(out, bevel), c = at(out, t - bevel); s.strip(low[0]!, b); s.strip(b, c); s.strip(c, high[0]!); } else s.strip(low[0]!, high[0]!);
+  cut.forEach((_, i) => s.strip(low[i + 1]!, high[i + 1]!));
+  return s.solid(k, crease);
+}
+
+/** A block from one corner to the other with other blocks taken out of it: what fills the room round square things. */
+export function carved(k: Kit, min: Vec3, max: Vec3, out: readonly (readonly [Vec3, Vec3])[]): Mesh {
+  const s = new Skin(), lines = [0, 1, 2].map((a) => [...new Set([min[a]!, max[a]!, ...out.flatMap((b) => [b[0][a]!, b[1][a]!]).filter((v) => v > min[a]! && v < max[a]!)].map((v) => Math.round(v * 1e6) / 1e6))].sort((p, q) => p - q)), [X, Y, Z] = lines as [number[], number[], number[]];
+  const full = (i: number, j: number, l: number) => { const p = [[X, i], [Y, j], [Z, l]].map(([L, n]) => { const q = L as number[], m = n as number; return m < 0 || m > q.length - 2 ? NaN : (q[m]! + q[m + 1]!) / 2; }); return !p.some(Number.isNaN) && !out.some(([a, b]) => p.every((v, n) => v > a[n]! && v < b[n]!)); };
+  const ids = new Map<string, number>(), id = (i: number, j: number, l: number) => { const q = [i, j, l].join(); if (!ids.has(q)) ids.set(q, s.add([X[i]!, Y[j]!, Z[l]!])); return ids.get(q)!; }, quad = (...c: [number, number, number][]) => s.quad(...(c.map((q) => id(...q)) as [number, number, number, number]));
+  for (let i = -1; i < X.length; i++) for (let j = -1; j < Y.length; j++) for (let l = -1; l < Z.length; l++) {
+    const here = full(i, j, l);
+    if (here !== full(i + 1, j, l)) quad([i + 1, j, l], [i + 1, j + 1, l], [i + 1, j + 1, l + 1], [i + 1, j, l + 1]);
+    if (here !== full(i, j + 1, l)) quad([i, j + 1, l], [i + 1, j + 1, l], [i + 1, j + 1, l + 1], [i, j + 1, l + 1]);
+    if (here !== full(i, j, l + 1)) quad([i, j, l + 1], [i + 1, j, l + 1], [i + 1, j + 1, l + 1], [i, j + 1, l + 1]);
+  }
+  return s.solid(k);
+}

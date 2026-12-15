@@ -2,10 +2,10 @@
 // metres, Z up) of every node. Posing goes through shared/pose.ts, the single definition. Used in Bun by the
 // server (measures, the person's solves); the viewer gets the same frames from its
 // own three.js scene.
-import { composeTrs, poseFromRest, type JointKinematics, type JointValue, type Trs } from "./pose.ts";
+import { composeTrs, poseFromRest, withFollowers, type Follows, type JointKinematics, type JointValue, type Trs } from "./pose.ts";
 import type { Quat, Vec3 } from "./math.ts";
 
-export interface KNode { name: string; parent: number; t: Vec3; q: Quat; joint?: JointKinematics & { locked: boolean } }
+export interface KNode { name: string; parent: number; t: Vec3; q: Quat; joint?: JointKinematics & { locked: boolean; follows?: Follows } }
 
 /** Node tree of a synergon GLB, parents before children. The root's own rotation (the glTF Y-up conversion) is
  *  dropped so that every frame is in the model frame, as the manifest's are. Translations and rotations are
@@ -20,7 +20,7 @@ export function nodesFromGlb(bytes: Uint8Array): KNode[] {
     const l = Math.hypot(q[0], q[1], q[2], q[3]), me = out.length;
     out.push({
       name: n.name, parent, t: (isRoot ? [0, 0, 0] : (n.translation ?? [0, 0, 0])) as Vec3, q: [q[0] / l, q[1] / l, q[2] / l, q[3] / l],
-      ...(j ? { joint: { type: j.type, axis: j.axis, lower: j.lower, upper: j.upper, neutral: j.neutral, locked: j.locked } } : {}),
+      ...(j ? { joint: { type: j.type, axis: j.axis, lower: j.lower, upper: j.upper, neutral: j.neutral, locked: j.locked, ...(j.follows ? { follows: j.follows } : {}) } } : {}),
     });
     for (const c of n.children ?? []) visit(c, me, false);
   };
@@ -31,6 +31,7 @@ export function nodesFromGlb(bytes: Uint8Array): KNode[] {
 /** World frame of every node for the given joint values (others at neutral). */
 export function worldFrames(nodes: KNode[], values: Record<string, JointValue> = {}): Record<string, Trs> {
   const world: Record<string, Trs> = {}, list: Trs[] = [];
+  values = withFollowers(nodes.flatMap((n) => n.joint ? [{ id: n.name, neutral: n.joint.neutral, follows: n.joint.follows }] : []), values);
   for (const [i, n] of nodes.entries()) {
     const rest: Trs = { t: n.t, q: n.q };
     const local = n.joint && values[n.name] !== undefined ? poseFromRest(rest, n.joint, values[n.name]) : rest;

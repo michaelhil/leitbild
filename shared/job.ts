@@ -11,6 +11,10 @@ export interface JobStep {
   off?: string[]; on?: string[]; show?: string[]; lift?: string;
   /** What it shows is inside: the model is cut open. */
   cut?: boolean;
+  /** Where joints of the model go in this step, one after the other, in metres and radians. A step moves joints or parts, not both. */
+  set?: Record<string, number>;
+  /** Lists of sentences among the component's facts, by name: all of it has to be so before this step, and to have come true in that order. */
+  needs?: string[];
   hold?: Hold; critical?: string; wrong?: string;
   /** What is so after the step, and what no longer is: the sentences the component's facts use. */
   then?: string[]; ends?: string[];
@@ -23,6 +27,8 @@ export interface Job {
   basis: string; note: string;
   /** What must be so before the first step. */
   start: string[];
+  /** Where each joint that a step moves stands before the first one. */
+  set?: Record<string, number>;
   /** Parts that stand before the work, drawn as an outline while something moves. */
   through?: string[];
   /** What is brought along and taken away again; `over`: it lies where this part was. */
@@ -55,14 +61,14 @@ export function moves(card: ComponentCard, step: JobStep): { part: CardPart; bac
   return [...of(step.off).map((part) => ({ part, back: false })), ...of(step.on).reverse().map((part) => ({ part, back: true }))];
 }
 
-/** Where the work stands after `n` steps: the parts that are out, the things in place, what is so. */
-export interface State { out: CardPart[]; things: string[]; so: string[] }
+/** Where the work stands after `n` steps: the parts that are out, the things in place, where the joints stand, what is so. */
+export interface State { out: CardPart[]; things: string[]; pose: Record<string, number>; so: string[] }
 export function after(job: Job, card: ComponentCard, n: number): State {
-  const s: State = { out: [], things: [], so: [...job.start] };
+  const s: State = { out: [], things: [], pose: { ...job.set }, so: [...job.start] };
   for (const step of job.steps.slice(0, n)) {
     for (const m of moves(card, step)) s.out = m.back ? s.out.filter((p) => p !== m.part) : [...s.out, m.part];
     s.things = [...s.things.filter((t) => !step.off?.includes(t)), ...(step.on ?? []).filter((t) => job.things?.[t])];
-    s.so = [...s.so, ...step.hold?.then ?? [], ...step.then ?? []].filter((x) => !step.ends?.includes(x));
+    Object.assign(s.pose, step.set); s.so = [...s.so, ...step.hold?.then ?? [], ...step.then ?? []].filter((x) => !step.ends?.includes(x));
   }
   return s;
 }
@@ -70,28 +76,40 @@ export function after(job: Job, card: ComponentCard, n: number): State {
 /** Everything in a job that its component does not allow, each in a sentence that names the step. Empty: none was found, which is not
  *  the same as a job that is right; a person who knows the work has to read it. */
 export function faults(job: Job, card: ComponentCard): string[] {
-  const out: string[] = [], ids = new Set<string>(), part = (id: string) => card.parts.find((p) => p.id === id), off = new Set<CardPart>(), things = new Set<string>(), so = new Set(job.start), open = new Set<CardPart>();
-  const known = new Set(card.facts.map((f) => f.name)), asked = new Set([...card.parts.flatMap((p) => [...list(p, "before-lifting"), ...list(p, "before-refitting")]), ...["before-running", "over-before-running"].flatMap((n) => list({ facts: card.facts } as CardPart, n))]);
+  const out: string[] = [], ids = new Set<string>(), part = (id: string) => card.parts.find((p) => p.id === id), off = new Set<CardPart>(), things = new Set<string>(), open = new Set<CardPart>();
+  const known = new Set(card.facts.map((f) => f.name)), asked = new Set([...card.parts.flatMap((p) => [...list(p, "before-lifting"), ...list(p, "before-refitting")]), ...["before-running", "over-before-running", ...job.steps.flatMap((s) => s.needs ?? [])].flatMap((n) => list({ facts: card.facts } as CardPart, n))]);
   const named = (p: CardPart) => p.label.toLowerCase(), beside = (p: CardPart, name: string) => card.parts.find((q) => q.parent === p.parent && q.id.split("/").at(-1) === name);
   /** The parts that must be off before a piece comes out. */
   const first = (p: CardPart) => wholes(card, p).flatMap((w) => list(w, "off-first").map((n) => beside(w, n)).filter((q) => q !== undefined));
   // every list of sentences stands in the order in which they have to come true (the library's guide)
   const whole = { facts: card.facts } as CardPart, running = list(whole, "before-running"), over = list(whole, "over-before-running"), since = new Map(job.start.map((x) => [x, -1]));
-  job.steps.forEach((s, i) => { for (const x of [...s.hold?.then ?? [], ...s.then ?? []]) if (!since.has(x)) since.set(x, i); });
+  // what ended and is said again counts from then
+  const lasting = new Set(job.start); job.steps.forEach((s, i) => { for (const x of [...s.hold?.then ?? [], ...s.then ?? []]) if (!lasting.has(x)) { lasting.add(x); since.set(x, i); } for (const x of s.ends ?? []) lasting.delete(x); });
   const orders = new Set([running, ...card.parts.flatMap((p) => [list(p, "before-lifting"), list(p, "before-refitting")])].flatMap((l) => l.slice(1).map((x, k) => JSON.stringify([l[k], x]))));
   for (const pair of orders) { const [a, b] = JSON.parse(pair) as [string, string], [i, j] = [since.get(a), since.get(b)]; if (i !== undefined && j !== undefined && j < i) out.push(`${j < 0 ? "start" : job.steps[j]!.id}: "${b}" is said before "${a}", which has to come first`); }
   // what is asked of a part that goes back, or of the whole, cannot be known while parts are still coming off
-  const lastOff = job.steps.findLastIndex((s) => moves(card, s).some((m) => !m.back)), later = new Set([...card.parts.flatMap((p) => list(p, "before-refitting")), ...running]);
-  for (const x of later) { const i = since.get(x); if (i !== undefined && i <= lastOff) out.push(`${i < 0 ? "start" : job.steps[i]!.id}: "${x}" is said before the last part has come off, when nobody can know it yet`); }
+  const lastOff = job.steps.findLastIndex((s) => moves(card, s).some((m) => !m.back)), pose: Record<string, number> = { ...job.set }, later = new Set([...card.parts.flatMap((p) => list(p, "before-refitting")), ...running]);
+  for (const x of later) { const i = since.get(x); if (i !== undefined && lastOff >= 0 && i <= lastOff) out.push(`${i < 0 ? "start" : job.steps[i]!.id}: "${x}" is said before the last part has come off, when nobody can know it yet`); }
   if (!job.start.length) out.push("start: it does not say what must be so before the first step");
   for (const id of job.through ?? []) if (!part(id)) out.push(`through: there is no part "${id}"`);
   for (const [id, t] of Object.entries(job.things ?? {})) if (t.over && !part(t.over)) out.push(`${id}: there is no part "${t.over}"`);
+  /** What is so, and since which step, without a break. */
+  const so = new Map(job.start.map((x) => [x, -1]));
   job.steps.forEach((step, i) => {
     const say = (text: string) => out.push(`${step.id}: ${text}`);
     if (ids.has(step.id)) say("two steps have this id"); ids.add(step.id);
     for (const n of step.facts ?? []) if (!known.has(n)) say(`the component has no fact "${n}"`);
     for (const id of step.show ?? []) if (!part(id)) say(`there is no part "${id}"`);
-    for (const x of step.hold?.then ?? []) { if (!asked.has(x)) say(`"${x}" is asked for by no part, so this hold could be dropped and nobody would notice`); so.add(x); }
+    if (step.set && (step.off || step.on)) say("it moves joints and parts; make two steps of it");
+    for (const [id, to] of Object.entries(step.set ?? {})) { if (pose[id] === undefined) say(`it moves ${id}, and the job does not say where that stands before the first step`); else if (pose[id] === to) say(`${id} stands there already`); pose[id] = to; }
+    const now = (x: string) => { if (!so.has(x)) so.set(x, i); };
+    for (const x of step.hold?.then ?? []) { if (!asked.has(x)) say(`"${x}" is asked for by no part, so this hold could be dropped and nobody would notice`); now(x); }
+    if (step.needs && !step.critical) say("it may only be done when a whole list is so, and the step does not call it critical");
+    for (const n of step.needs ?? []) {
+      const all = list(whole, n); if (!all.length) say(`the component has no list of sentences "${n}"`);
+      for (const x of all) if (!so.has(x)) say(`it needs "${x}" (${n}), and no step or hold before this says so`);
+      all.slice(1).forEach((x, k) => { const a = so.get(all[k]!), b = so.get(x); if (a !== undefined && b !== undefined && b < a) say(`"${x}" was said before "${all[k]}", which has to come first (${n})`); });
+    }
     const gear = step.lift === undefined ? undefined : job.gear?.[step.lift]; if (step.lift !== undefined && !gear) say(`"${step.lift}" is none of the job's lifting gear`);
     const crew = (step.who ?? []).reduce((a, w) => a + (parseInt(w) || 1), 0);
     if (step.critical && !step.hold) say("this step is critical, and nobody is asked before it");
@@ -121,11 +139,12 @@ export function faults(job: Job, card: ComponentCard): string[] {
       }
     }
     for (const id of thing(step.on)) { if (things.has(id)) say(`"${id}" is there already`); things.add(id); for (const p of under(id)) { if (!off.has(p)) say(`"${job.things![id]!.label}" cannot lie where the ${named(p)} still is`); open.delete(p); } }
-    for (const x of step.then ?? []) so.add(x);
+    for (const x of step.then ?? []) now(x);
     for (const x of step.ends ?? []) {
       if (!so.delete(x)) say(`"${x}" is not so, and cannot end`);
       for (const p of off) if (wholes(card, p).some((w) => list(w, "before-lifting").includes(x))) say(`"${x}" ends while a part is out that needs it: ${named(p)}`);
-      const k = over.indexOf(x); if (k < 0) { say(`"${x}" ends, and the component does not say that it has to`); continue; }
+      const k = over.indexOf(x); if (k < 0 && asked.has(x)) continue;   // it has to be said again before something needs it
+      if (k < 0) { say(`"${x}" ends, and the component does not say that it has to`); continue; }
       for (const y of over.slice(0, k)) if (so.has(y)) say(`"${x}" ends before "${y}", which has to end first`);
       if (k === over.length - 1) for (const y of running) if (!so.has(y)) say(`"${x}" ends, and nobody has said yet: "${y}"`);
     }
@@ -135,6 +154,7 @@ export function faults(job: Job, card: ComponentCard): string[] {
   for (const t of things) out.push(`at the end: "${job.things![t]!.label}" is still there`);
   for (const x of running) if (!so.has(x)) out.push(`at the end: "${x}", which it needs to run, and nobody has said so`);
   for (const x of over) if (so.has(x)) out.push(`at the end: "${x}" is still so`);
+  for (const [id, was] of Object.entries(job.set ?? {})) if (pose[id] !== was) out.push(`at the end: ${id} does not stand where it stood before the work`);
   return [...new Set(out)];
 }
 
