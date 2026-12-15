@@ -143,6 +143,7 @@ label = "Rubber sealing ring"
 function = { value = "Keeps oil and dirt out of the bore in the cylinder head; below it a cone seals against the gas. A new one each time." }
 material = { value = "Rubber", class = "document", evidence = "[1] p. 5; [3] p. 1: a cone below, one ring above." }
 mass = { value = "0.01 kg", range = 0.005 }
+density = { value = "1200 kg/m3", evidence = "Rubber." }
 removable = true
 
 [types.copper-washers]
@@ -153,6 +154,7 @@ function = { value = "One seals in the bore of the body, one under the adjusting
 material = { value = "Copper", class = "document", evidence = "[2] section 8.2.12.2 (no page numbers)." }
 count = "2 count"
 mass = { value = "0.015 kg", range = 0.005 }
+density = { value = "8900 kg/m3", evidence = "Copper." }
 removable = true
 
 [parts]

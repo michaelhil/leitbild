@@ -5,7 +5,7 @@ import type { GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { bends, hex, pierced, pipe, turned } from "../../../generator/skin.ts";
-import { type C, LEFT, RIGHT, cylinders, deckOf, injectorInRow, injectorPoint, mirrorX, onRow, opened } from "./lib/engine-bank.ts";
+import { type C, LEFT, RIGHT, cylinders, deckOf, injectorInRow, injectorPoint, mirrorX, onRow, opened, pumpAxis } from "./lib/engine-bank.ts";
 import { aimAt, coil, nut } from "./lib/engine-shapes.ts";
 
 const GAP = (c: C) => c.p("fits.gap");
@@ -67,13 +67,6 @@ function bodyOutside(c: C, open: boolean): Mesh {
 }
 
 // ---- injection pumps: in the valley, each standing out of the tray's side, its axis rising outward
-/** Where the outer end of a left row's pump is, in the model's frame, and its axis. */
-function pumpAxis(c: C): { from: Vec3; end: Vec3; u: Vec3 } {
-  const [r0, r1] = c.arr("pump.reach") as number[], rise = c.p("pump.rise"), top = c.p("pump.outlet"), u: Vec3 = [Math.cos(rise), 0, Math.sin(rise)], l = (r1 - r0) / Math.cos(rise);
-  // its flange stands off the tray's upright side as far as its rise tilts it
-  const r = r0 + (c.arr("pump.flange")[0]! / 2) * Math.tan(rise) + c.p("fits.gap"), m = (r1 - r) / Math.cos(rise);
-  void l; return { end: [r1, 0, top], from: [r, 0, top - m * u[2]], u };
-}
 function pump(c: C): Mesh {
   const k = c.kit, g = GAP(c), t = c.p("pump.thick"), [fs, ft] = c.arr("pump.flange") as number[], [hf, hl] = c.arr("pump.holder") as number[], [rw, rh] = c.arr("pump.rack") as number[], { from, u, end } = pumpAxis(c);
   const l = Math.hypot(end[0] - from[0], end[2] - from[2]), side: Vec3 = [0, 1, 0];
@@ -82,7 +75,10 @@ function pump(c: C): Mesh {
   const studs = [-1, 1].flatMap((a) => [-1, 1].map((b) => aimAt(k, k.translate(nut(k, c.p("pump.nut"), ft), [a * (fs / 2 - fs / 8), b * (fs / 2 - fs / 8), ft]), from, u, side)));
   const holder = aimAt(k, k.translate(nut(k, hf, hl), [0, 0, l - hl]), from, u, side);
   const rack = aimAt(k, k.translate(k.roundedBox(t, rw, rh, rw / 3, { bevel: g, segments: 2 }), [0, t / 2 + rw / 2 - g, ft + g]), from, u, side);
-  return k.merge(body, flange, ...studs, holder, rack);
+  // inside the tray: the housing of its roller tappet, down toward the cam
+  const [td, tin] = c.arr("pump.tappet") as number[], tl = (from[0] - tin) / u[0];
+  const tappet = aimAt(k, k.translate(k.cylinder(td / 2, tl + g, { segments: 10 }), [0, 0, -tl]), from, u, side);
+  return k.merge(body, flange, ...studs, holder, rack, tappet);
 }
 function pumps(c: C, s: number): Part[] {
   const k = c.kit, one = pump(c), ys = cylinders(c), rod = c.arr("pump.rod") as number[], { from, u } = pumpAxis(c), t = c.p("pump.thick");

@@ -6,8 +6,8 @@ import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { type Field, block, both, cut, join, limb, rod, slab, solidOf } from "../../../generator/field.ts";
 import { hex, pierced, turned } from "../../../generator/skin.ts";
-import { type C, LEFT, RIGHT, ROWS, blockEnds, cylinders, deckOf, flywheelAt, freeEnd, inBank, onRow, opened, range } from "./lib/engine-bank.ts";
-import { alongY, barY, below, bowl, circle, coil, hull, nut, piercedY, rect, repeatY, turnedY } from "./lib/engine-shapes.ts";
+import { type C, LEFT, RIGHT, ROWS, blockEnds, cylinders, deckOf, flywheelAt, freeEnd, inBank, onRow, opened, pumpAxis, range } from "./lib/engine-bank.ts";
+import { alongY, barY, below, bowl, circle, coil, hull, nut, piercedY, plateX, rect, repeatY, turnedY } from "./lib/engine-shapes.ts";
 
 const GAP = (c: C) => c.p("fits.gap");
 /** Where the bulkheads are along y: one between two cylinders and one at each end. */
@@ -109,7 +109,7 @@ function pistonsAndRods(c: C): Part[] {
   const k = c.kit, alloy: Mesh[] = [], steel: Mesh[] = [], [bigD, bigW] = c.arr("rods.big") as number[], [smallD] = c.arr("rods.small") as number[];
   const open = piston(c, true), shut = piston(c, false);
   cylinders(c).forEach((y, i) => {
-    const r = rods(c, i), pin = i === opened(c) ? open : shut, n = i === opened(c) ? 32 : 6;
+    const r = rods(c, i), pin = i === opened(c) ? open : shut, n = i === opened(c) ? 24 : 6;
     alloy.push(onRow(c, k.translate(pin[0]!, [0, 0, r.sL]), y, LEFT), onRow(c, k.translate(pin[0]!, [0, 0, r.sR]), y, RIGHT));
     for (const [s, at] of [[LEFT, r.sL], [RIGHT, r.sR]] as const) steel.push(...pin.slice(1).map((m) => onRow(c, k.translate(m, [0, 0, at]), y, s)));
     const shift = (p: Vec3): Vec3 => [p[0], y, p[2]];
@@ -188,7 +188,7 @@ function valveGear(c: C): Part[] {
     steel.push(k.translate(k.roundedBox(bw, bl, bh, bw / 3, { bevel: g }), [x, 0, z0]));
     // the lever from over the bridge to over the push rod, about its shaft
     const z1 = z0 + bh, lever = alongY(k, [[x - s * bw / 2, z1], [s * pX + s * pD, z1 + rh / 3], [s * pX + s * pD, z1 + rh], [x - s * bw / 2, z1 + rh / 2]] as Vec2[], -rw / 2, rw / 2, g * 2);
-    steel.push(lever, barY(k, vD / 2, -rw * 2, rw * 2, s * vX, z1 + rh / 2, 24));
+    steel.push(lever, barY(k, vD / 2, -rw * 2, rw * 2, s * vX, z1 + rh / 2, 16));
     for (const t of [-1, 1]) steel.push(k.translate(k.roundedBox(rw, rw, z1 + rh / 2 + vD - hz, rw / 4, { bevel: g }), [s * vX, t * (rw + g * 2), hz]));
     steel.push(k.translate(k.cylinder(pD / 2, z1 + rh / 3 - (hz - pD * 2), { segments: 16, bevel: g }), [s * pX, 0, hz - pD * 2]));
   }
@@ -229,8 +229,12 @@ function doors(c: C, s: number): Part[] {
 function restOfEngine(c: C): Part[] {
   const k = c.kit, g = GAP(c), fe = freeEnd(c), [s0, s1] = c.arr("tray.span") as number[], [fw, f0, f1] = c.arr("tray.foot") as number[], [bw, b0, b1] = c.arr("tray.box") as number[], w = c.p("tray.wall");
   const y0 = fe + s0, y1 = fe + s1, outline: Vec2[] = [[-fw / 2, f0], [fw / 2, f0], [fw / 2, b0], [bw / 2, b0], [bw / 2, b1], [-bw / 2, b1], [-bw / 2, b0], [-fw / 2, b0]];
-  const holes = [rect(k, 0, (b0 + b1) / 2, bw - 2 * w, b1 - b0 - 2 * w, w), rect(k, 0, (f0 + b0) / 2, fw - 2 * w, b0 - f0 - 2 * w, w)];
-  const paint: Mesh[] = [piercedY(k, outline, holes, y0 + w, y1 - w, g), alongY(k, outline, y0, y0 + w, g), alongY(k, outline, y1 - w, y1, g)];
+  // the foot, closed by the box's floor; the box's lid; its sides, with a hole where each pump's tappet goes in
+  const foot: Vec2[] = [[-fw / 2, f0], [fw / 2, f0], [fw / 2, b0], [bw / 2, b0], [bw / 2, b0 + w], [-bw / 2, b0 + w], [-bw / 2, b0], [-fw / 2, b0]];
+  const { from, u } = pumpAxis(c), rise = c.p("pump.rise"), th = c.arr("pump.tappet")[0]! / 2 / Math.cos(rise) + w * Math.tan(rise) + g * 2, zh = from[2] - (from[0] - bw / 2) * (u[2] / u[0]);
+  const side: Vec2[] = [[y0 + w, b0 + w], [y1 - w, b0 + w], [y1 - w, b1 - w], [y0 + w, b1 - w]], openings = cylinders(c).map((y) => circle(k, y, zh + (w / 2) * Math.tan(rise), th, 10));
+  const paint: Mesh[] = [piercedY(k, foot, [rect(k, 0, (f0 + b0) / 2, fw - 2 * w, b0 - f0 - 2 * w, w)], y0 + w, y1 - w, g), alongY(k, [[-bw / 2, b1 - w], [bw / 2, b1 - w], [bw / 2, b1], [-bw / 2, b1]], y0 + w, y1 - w),
+    ...[-1, 1].map((s) => plateX(k, side, openings, s * bw / 2, -s * w)), alongY(k, outline, y0, y0 + w, g), alongY(k, outline, y1 - w, y1, g)];
   // gear cases: a cover plate and its rim, open toward the block
   // the one at the free end only as high as the charge air cooler above it leaves
   const [e0, e1] = blockEnds(c), gw = c.p("gears.wall"), gr = c.p("gears.corner"), whole = caseOutline(c), cool = c.arr("turbo.place")[1] - c.arr("turbo.front")[0] / 2 - c.p("cooler.duct") - c.arr("cooler.size")[2] - g * 4;
@@ -239,10 +243,10 @@ function restOfEngine(c: C): Part[] {
   paint.push(...box(below(whole, cool), e0 - c.p("gears.free"), e0, true), ...box(whole, e1, e1 + c.p("gears.drive"), false));
   // bearing caps under the journals
   const [cw, chh] = c.arr("caps.cap") as number[], zc = c.p("place.crank"), jr = c.p("crank.journal") / 2 + g, bulk = c.p("block.bulkhead");
-  const capOutline: Vec2[] = [[-cw / 2, zc - chh], [cw / 2, zc - chh], [cw / 2, zc - g * 6], [cw / 2 - g * 6, zc], ...range(17).map((q): Vec2 => { const a = (q / 16) * Math.PI; return [jr * Math.cos(a), zc - jr * Math.sin(a)]; }), [-cw / 2 + g * 6, zc], [-cw / 2, zc - g * 6]];
+  const capOutline: Vec2[] = [[-cw / 2, zc - chh], [cw / 2, zc - chh], [cw / 2, zc - g * 6], [cw / 2 - g * 6, zc], ...range(9).map((q): Vec2 => { const a = (q / 8) * Math.PI; return [jr * Math.cos(a), zc - jr * Math.sin(a)]; }), [-cw / 2 + g * 6, zc], [-cw / 2, zc - g * 6]];
   for (const yb of bulkheads(c)) paint.push(alongY(k, capOutline, yb - bulk / 2 + g, yb + bulk / 2 - g, g));
   // camshaft with one cam for each pair of pumps
-  const [cz, cd] = c.arr("tray.camshaft") as number[], [cl, cwid] = c.arr("tray.cam") as number[], shaft: Mesh[] = [barY(k, cd / 2, y0 + w + g, y1 - w - g, 0, cz, 32)];
+  const [cz, cd] = c.arr("tray.camshaft") as number[], [cl, cwid] = c.arr("tray.cam") as number[], shaft: Mesh[] = [barY(k, cd / 2, y0 + w + g, y1 - w - g, 0, cz, 16)];
   cylinders(c).forEach((y) => { const lobe = hull([...k.circleOutline(cd / 2 + g * 4, 12), ...k.circleOutline(cd / 4, 6).map(([a, b]): Vec2 => [a, b + cl - cd / 2])]).map(([a, b]): Vec2 => [a, cz + b]); shaft.push(alongY(k, lobe, y - cwid / 2, y + cwid / 2, g)); });
   return [k.part("engine_paint", paint), k.part("forged", shaft)];
 }
@@ -258,8 +262,8 @@ export const components: GroupModule["components"] = {
   C_rest_of_engine: restOfEngine,
   C_doors_left_row: (c) => doors(c, LEFT),
   C_doors_right_row: (c) => doors(c, RIGHT),
-  C_liners_left_row: (c) => c.kit.part("machined", cylinders(c).map((y, i) => onRow(c, liner(c, i === opened(c) ? 64 : 16), y, LEFT))),
-  C_liners_right_row: (c) => c.kit.part("machined", cylinders(c).map((y, i) => onRow(c, liner(c, i === opened(c) ? 64 : 16), y, RIGHT))),
+  C_liners_left_row: (c) => c.kit.part("machined", cylinders(c).map((y, i) => onRow(c, liner(c, i === opened(c) ? 48 : 16), y, LEFT))),
+  C_liners_right_row: (c) => c.kit.part("machined", cylinders(c).map((y, i) => onRow(c, liner(c, i === opened(c) ? 48 : 16), y, RIGHT))),
   C_pistons_and_rods: pistonsAndRods,
   C_heads_left_row: (c) => heads(c, LEFT),
   C_heads_right_row: (c) => heads(c, RIGHT),

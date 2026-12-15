@@ -51,3 +51,11 @@ export function inBank(c: C, f: (x: number, y: number, z: number) => number) {
 export const flywheelAt = (c: C) => freeEnd(c) + (c.arr("coupling.span")[0] as number) - c.arr("crank.flywheel")[1]! - c.p("fits.gap");
 /** The block's two end faces along y: half a step and half a bulkhead beyond the first and the last cylinder. */
 export const blockEnds = (c: C): [number, number] => { const ys = cylinders(c), o = c.p("place.pitch") / 2 + c.p("block.bulkhead") / 2; return [ys[0]! - o, ys.at(-1)! + o]; };
+
+/** Where the outer end of a left row's pump is, in the model's frame, where its flange sits, and its axis. */
+export function pumpAxis(c: C): { from: Vec3; end: Vec3; u: Vec3 } {
+  const [r0, r1] = c.arr("pump.reach") as number[], rise = c.p("pump.rise"), top = c.p("pump.outlet"), u: Vec3 = [Math.cos(rise), 0, Math.sin(rise)];
+  // its flange stands off the tray's upright side as far as its rise tilts it
+  const r = r0 + (c.arr("pump.flange")[0]! / 2) * Math.tan(rise) + c.p("fits.gap"), m = (r1 - r) / Math.cos(rise);
+  return { end: [r1, 0, top], from: [r, 0, top - m * u[2]], u };
+}

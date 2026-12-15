@@ -146,6 +146,7 @@ function = { value = "Keep the oil of the valve levers in. The injector sits out
 material = "Light metal"
 count = "16 count"
 mass = { value = "8 kg", range = 3 }
+density = { value = "2700 kg/m3", evidence = "Light metal." }
 removable = true
 
 [types.cylinder-heads]
@@ -214,6 +215,7 @@ label = "Turbochargers"
 function = { value = "Driven by the exhaust, they press more air into the cylinders. They and the short pipes to them stay hot longest after a run." }
 count = { value = "2 count", class = "document", evidence = "[1] p. 1, picture." }
 mass = { value = "532 kg", range = 100, class = "document", evidence = "[3] annex 7 (no page numbers), the railway engine's single one with its air flap; ours may differ." }
+density = { value = "780 kg/m3", class = "computed", evidence = "Mean over the room one fills, as it is drawn closed: 532 kg in 0.69 m3, 900 thick over 900 and 600 thick over 400." }
 removable = true
 
 [types.exhaust-pipes]
@@ -240,6 +242,7 @@ label = "Oil cooler"
 [types.oil-cooler.properties]
 function = { value = "Gives the heat of the oil to the cooler water circuit." }
 mass = { value = "900 kg", range = 250 }
+density = { value = "3300 kg/m3", class = "computed", evidence = "Mean over its drum, as it is drawn closed: 900 kg in a drum 450 thick and 1,700 long." }
 removable = true
 
 [types.charge-air-coolers]
@@ -248,6 +251,7 @@ label = "Charge air cooler and its bracket"
 [types.charge-air-coolers.properties]
 function = { value = "Cools the air from the turbochargers, so that more of it fits into a cylinder. Carries the turbochargers." }
 mass = { value = "1200 kg", range = 300 }
+density = { value = "1110 kg/m3", class = "computed", evidence = "Mean over its box, as it is drawn closed: 1,200 kg in 0.9 x 1.5 x 0.8 m." }
 removable = true
 
 [types.pipes-and-filters]
@@ -256,6 +260,7 @@ label = "Pipes, filters, governor and instruments"
 [types.pipes-and-filters.properties]
 function = { value = "Everything small on the engine: oil and fuel filters, governor, starting air, gauges." }
 mass = { value = "800 kg", range = 300 }
+density = { value = "3400 kg/m3", class = "computed", evidence = "Mean over what the model draws of them, closed and fewer than there are: 800 kg in about 0.24 m3. Says nothing of the real ones." }
 removable = true
 
 [types.coupling]
@@ -272,6 +277,7 @@ label = "Generator"
 [types.generator.properties]
 function = { value = "Six poles at 1,000 rpm give 50 Hz. It cools itself with air from the room." }
 mass = { value = "18700 kg", range = 3500, class = "assumed", evidence = "From another maker's generator of 3,500 kW ([5] p. 137), with its base plate; so ours is lighter. Our set's maker does not name its weight." }
+density = { value = "935 kg/m3", class = "computed", evidence = "Mean over its box, as it is drawn closed: 18,700 kg in 3.4 x 2.1 x 2.8 m." }
 removable = false
 
 [types.base-frame]

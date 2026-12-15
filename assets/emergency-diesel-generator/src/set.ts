@@ -29,7 +29,7 @@ function frame(c: C): Part[] {
     steel.push(flat(girder - pl, W / 2, y0, split, top - ft, top), flat(gen, W / 2, split, y1, top - ft, top));
     // under the engine: the girder and its bottom flange
     steel.push(flat(girder - pl, girder, y0, split, bt, top - ft), flat(girder - bw0, girder + bw0 - pl, y0, split, 0, bt));
-    // beside the generator: the plated side with its windows, and its bottom flange
+    // beside the generator: the plated side with its windows, and its bottom flange (cross members: below)
     const n = c.p("frame.window_count"), [wh, wr, wz] = c.arr("frame.windows") as number[], span = y1 - split, step = span / n, side: Vec2[] = [[split, bt], [y1, bt], [y1, top - ft], [split, top - ft]];
     const holes = range(n).map((i) => rect(k, split + step * (i + 0.5), wz, step - c.p("frame.web"), wh, wr, 6));
     steel.push(plateX(c, side, holes, m(W / 2), -s * pl), flat(W / 2 - bw1, W / 2, split, y1, 0, bt));
@@ -42,6 +42,9 @@ function frame(c: C): Part[] {
   const sump = at(c, c.arr("cooler.size")[0]!) + g;
   steel.push(across(y0, pl, girder - pl, bt, ribLow), across(sump, pl, girder - pl, bt, top - ft), across(y1 - pl, pl, W / 2 - pl, bt, top - ft), across(split - pl, pl, W / 2 - pl, bt, top - ft), box(c, [-(girder - pl), sump, 0], [girder - pl, split - pl, bt], g));
   for (const q of [1, 2]) steel.push(across(split + ((y1 - split) * q) / 3, pl * 2, W / 2 - pl, 0, bt * 4));
+  // cross members between the girders under each of the engine's bulkheads, where its weight comes down
+  const pitch = c.p("place.pitch");
+  for (const y of [cylinders(c)[0]! - pitch / 2, ...cylinders(c).map((v) => v + pitch / 2)]) steel.push(across(y - pl / 2, pl, girder - pl, bt, top - ft));
   return [k.part("frame_paint", steel)];
 }
 
@@ -70,7 +73,7 @@ function generator(c: C): Part[] {
   const [fo, fl, fth, fweb, ff] = c.arr("generator.feet") as number[], ft0 = c.p("frame.top"), feet: Mesh[] = [], nuts: Mesh[] = [];
   for (const s of [-1, 1]) for (const y of [y0 + hood + fl, (y0 + hood + y1) / 2, y1 - fl]) {
     feet.push(box(c, [s * (gw / 2 - g), y - fl / 2, ft0], [s * (gw / 2 + fo), y + fl / 2, ft0 + fth], g), alongY(k, [[s * (gw / 2 - g), ft0 + fth], [s * (gw / 2 + fo - g * 4), ft0 + fth], [s * (gw / 2 - g), ft0 + fth + fweb]], y - fth / 4, y + fth / 4, 0));
-    for (const q of [-1, 1]) nuts.push(k.translate(nut(k, ff, ff * 0.6), [s * (gw / 2 + fo / 2 + g), y + q * fl / 3, ft0 + fth]));
+    for (const q of [-1, 1]) nuts.push(k.translate(nut(k, ff, ff / 2), [s * (gw / 2 + fo / 2 + g), y + q * fl / 3, ft0 + fth]));
   }
   return [k.part("gen_paint", body, bearing, ...eyes, ...tb, ...feet), k.part("grille", grilles, plate), k.part("fitting", nuts)];
 }
@@ -82,7 +85,7 @@ function coupling(c: C): Part[] {
   const elements = range(12).map((i) => { const a = (i / 12) * 2 * Math.PI; return barY(k, ed / 2, y0 + fl + g, y0 + fl + ed * 2, ((fd + hd) / 4) * Math.cos(a), zc + ((fd + hd) / 4) * Math.sin(a), 12, g); });
   // the guard: a sheet hood over it, down to the frame
   const [gr, gs] = c.arr("coupling.guard") as number[], top = c.p("frame.top");
-  const arch = (r: number) => [...range(13).map((i): Vec2 => { const a = (i / 12) * Math.PI; return [r * Math.cos(a), zc + r * Math.sin(a)]; }), [-r, top + g], [r, top + g]];
+  const arch = (r: number): Vec2[] => [...range(13).map((i): Vec2 => { const a = (i / 12) * Math.PI; return [r * Math.cos(a), zc + r * Math.sin(a)]; }), [-r, top + g], [r, top + g]];
   const sheet = alongY(k, [[gr, top + g], ...arch(gr).slice(0, 13), [-gr, top + g], [-gr + gs, top + g], ...arch(gr - gs).slice(0, 13).reverse(), [gr - gs, top + g]], flywheelAt(c) - g, y1 - g);
   return [k.part("forged", steel), k.part("rubber", elements), k.part("guard_yellow", sheet)];
 }
@@ -97,7 +100,7 @@ function turbos(c: C): Part[] {
   const ringBolts = (s: number) => range(12).map((i) => { const a = ((i + 0.5) / 12) * 2 * Math.PI, q = m + lip * 3; return k.translate(k.rotate(nut(k, lip, lip / 2), [1, 0, 0], Math.PI / 2), [s * x + q * Math.cos(a), y0, z + q * Math.sin(a)]); });
   // the compressor wheel in the throat, and the guard across the mouth
   const wheel = (s: number) => [turnedY(k, [[0, -hub], [hub / 6, -hub], [hub / 2, -lip], [hub / 2, 0], [0, 0]], [s * x, y0 + depth, z], 24),
-    ...range(blades).map((i) => { const a = (i / blades) * 2 * Math.PI, w = m - hub / 2 - g * 4; return k.translate(k.rotate(k.rotate(k.translate(k.box(w, lip / 3, hub * 0.6), [hub / 2 + w / 2 - g, 0, 0]), [1, 0, 0], Math.PI / 2 - Math.PI / 5), [0, 1, 0], a), [s * x, y0 + depth - g, z]); })];
+    ...range(blades).map((i) => { const a = (i / blades) * 2 * Math.PI, w = m - hub / 2 - g * 4; return k.translate(k.rotate(k.rotate(k.translate(k.box(w, lip / 3, hub / 2), [hub / 2 + w / 2 - g, 0, 0]), [1, 0, 0], Math.PI / 2 - Math.PI / 5), [0, 1, 0], a), [s * x, y0 + depth - g, z]); })];
   const guard = (s: number) => range(bars).flatMap((i) => { const q = (i - (bars - 1) / 2) * ((m * 2) / bars), h = Math.sqrt(m * m - q * q) - g; return [box(c, [s * x + q - lip / 8, y0 + lip * 3, z - h], [s * x + q + lip / 8, y0 + lip * 3 + lip / 4, z + h]), box(c, [s * x - h, y0 + lip * 3 + lip / 4, z + q - lip / 8], [s * x + h, y0 + lip * 3 + lip / 2, z + q + lip / 8])]; });
   // the turbine casing, its bolted joint, and the gas outlet on top: open, with a flange for the exhaust duct
   const od = c.p("turbo.outlet"), oh = c.p("set.height") - z, ow = c.p("exhaust.wall");
@@ -133,14 +136,14 @@ function exhaust(c: C, s: number): Part[] {
   const rt = c.arr("turbo.back")[0] / 2 + g, wide = tx + rt + c.p("exhaust.bend") + d / 2, r = c.p("exhaust.bend");
   const end = ys.at(-1)! + pitch / 2, half = (ys[0]! + end) / 2, rise = bends([[x, half, z], [x, turbine, z], [wide, turbine, z], [wide, turbine, tz], [tx + rt, turbine, tz]], r, 6);
   const parts = [pipe(k, [[x, end, z], [x, half, z]], d / 2, d / 2 - wall, 20), pipe(k, rise, d / 2, d / 2 - wall, 20), barY(k, d / 2, end, end + wall, x, z, 32, g)];
-  const [bf, bh] = c.arr("exhaust.bolts") as number[], nb = c.p("exhaust.bolt_count"), ring = (y: number, face: number) => range(nb).map((i) => { const a = ((i + 0.5) / nb) * 2 * Math.PI; return k.translate(k.rotate(nut(k, bf, bh), [1, 0, 0], -face * Math.PI / 2), [x + (d / 2 + wall * 1.5) * Math.cos(a), y, z + (d / 2 + wall * 1.5) * Math.sin(a)]); });
+  const [bf, bh] = c.arr("exhaust.bolts") as number[], nb = c.p("exhaust.bolt_count"), ring = (y: number, face: number) => range(nb).map((i) => { const a = ((i + 0.5) / nb) * 2 * Math.PI; return k.translate(k.rotate(nut(k, bf, bh), [1, 0, 0], -face * Math.PI / 2), [x + (d / 2 + (wall * 3) / 2) * Math.cos(a), y, z + (d / 2 + (wall * 3) / 2) * Math.sin(a)]); });
   const flanges = [barY(k, d / 2 + wall * 3, half - wall, half + wall, x, z, 24, g), barY(k, d / 2 + wall * 3, end - wall, end + wall, x, z, 24, g), ...ring(half + wall, 1), ...ring(half - wall, -1), ...ring(end + wall, 1)];
   // branches: from the head's outlet, square to its face, into the pipe's side
   const b = c.p("place.bank"), n: Vec3 = [Math.cos(b), 0, -Math.sin(b)], deck = deckOf(c), zc = c.p("place.crank");
   const face: Vec3 = [(hx / 2 + ft) * Math.cos(b) + (deck + fz) * Math.sin(b), 0, zc - (hx / 2 + ft) * Math.sin(b) + (deck + fz) * Math.cos(b)];
   const reach = (x - d / 2 + wall - face[0]) / n[0], bd = c.p("exhaust.branch");
   for (const y of ys) {
-    parts.push(k.translate(k.rotate(k.rotate(pierced(k, k.roundedRectOutline(fh, fw, bd / 4, 6), [], ft, g), [0, 0, 1], 0), [0, 1, 0], Math.PI / 2 + b), [face[0], y, face[2]]));
+    parts.push(k.translate(k.rotate(k.rotate(pierced(k, k.roundedRectOutline(fh, fw, bd / 4, 3), [], ft, g), [0, 0, 1], 0), [0, 1, 0], Math.PI / 2 + b), [face[0], y, face[2]]));
     parts.push(k.translate(k.rotate(k.cylinder(bd / 2, reach, { segments: 16 }), [0, 1, 0], Math.PI / 2 + b), [face[0], y, face[2]]));
   }
   const m = k.merge(parts, flanges);

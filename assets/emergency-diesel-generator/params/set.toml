@@ -58,7 +58,7 @@ parts = { value = [60, 60], unit = "mm", range = 10, class = "assumed", basis = 
 
 [exhaust]
 pipe = { value = [300, 780, 2250], unit = "mm", range = 50, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The facts, from the picture: thick, its middle 780 from the middle and 2,250 high." }
-wall = { value = 14, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: its wall, with the water jacket it has on this engine." }
+wall = { value = 10, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: its wall, with the water jacket it has on this engine." }
 bend = { value = 200, unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the radius of the bends where the pipe rises into its turbine, outside the covers and the injectors." }
 branch = { value = 110, unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the short branch from each head, thick." }
 bolts = { value = [24, 16], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the bolts of the pipe's joint and of the blind flange at its end: across the flats, high." }

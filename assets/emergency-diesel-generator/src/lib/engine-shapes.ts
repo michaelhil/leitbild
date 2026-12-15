@@ -60,6 +60,11 @@ export function coil(k: Kit, r: number, w: number, h: number, turns: number, per
 /** A round body turned about an axis along y: the profile's [radius, y] from y0 on. */
 export function turnedY(k: Kit, profile: Vec2[], at: Vec3, n: number): Mesh { return k.translate(k.rotate(turned(k, profile, n), [1, 0, 0], -Math.PI / 2), at); }
 /** Of a closed outline in the plane of x and z: the same along y, as a field-free mesh; for round bars along y. */
+/** A plate in the plane of y and z, made from an outline of [y, z] with holes, `t` thick from x on outward (or inward, t < 0). */
+export function plateX(k: Kit, outline: Vec2[], holes: Vec2[][], x: number, t: number, bevel = 0): Mesh {
+  const m = pierced(k, outline, holes, Math.abs(t), bevel);
+  return k.translate(k.rotate(k.rotate(m, [0, 0, 1], Math.PI / 2), [0, 1, 0], Math.PI / 2), [t > 0 ? x : x + t, 0, 0]);
+}
 export const barY = (k: Kit, r: number, y0: number, y1: number, x: number, z: number, n: number, bevel = 0): Mesh =>
   k.translate(k.rotate(k.cylinder(r, y1 - y0, { segments: n, bevel }), [1, 0, 0], -Math.PI / 2), [x, y0, z]);
 /** The smallest convex outline round some points. */
