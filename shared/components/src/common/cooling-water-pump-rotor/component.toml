@@ -75,20 +75,30 @@ material = { value = "Tin bronze", class = "document", evidence = "[1] p. 8: G-C
 mass = { value = "75 kg", range = 15, class = "computed", evidence = "From the published inertia of the full wheel ([1] p. 10), summed up over hub, walls and blades, cut down to 570 mm." }
 density = { value = "8700 kg/m3" }
 removable = true
-off-first = ["free-sleeve", "wear-rings"]
+off-first = ["free-sleeve", "free-wear-ring", "drive-wear-ring"]
 before-refitting = { value = ["Blades point the right way round"] }
 
-[types.wear-rings]
+[types.free-wear-ring]
 is = "machine-part"
-label = "Wear rings"
-[types.wear-rings.properties]
-function = { value = "Narrow the gap between the impeller's inlets and the casing. They wear instead of the casing, and sit in it with pins." }
+label = "Free-end wear ring"
+[types.free-wear-ring.properties]
+function = { value = "Narrows the gap between the impeller's inlet at the free end and the casing. It wears instead of the casing, sits in it with a pin, and slides off over its own end." }
 material = { value = "Bronze", class = "document", evidence = "[1] p. 8: GZ-CuSn7ZnPb." }
-count = { value = "2 count", class = "document", evidence = "[1] p. 13, one at each inlet." }
-mass = { value = "3 kg", range = 1.5, class = "computed", evidence = "Bore 240, outside 265, 35 mm wide, scaled from the drawing in [1] p. 13." }
+mass = { value = "3 kg", range = 1.5, class = "computed", evidence = "Bore 240, outside 265, 35 mm wide, scaled from the drawing in [1] p. 13; one at each inlet." }
 density = { value = "8800 kg/m3" }
 removable = true
-off-first = ["free-seal-housing", "drive-seal-housing"]
+off-first = ["free-seal-housing"]
+
+[types.drive-wear-ring]
+is = "machine-part"
+label = "Drive-end wear ring"
+[types.drive-wear-ring.properties]
+function = { value = "The same at the inlet on the drive end." }
+material = { value = "Bronze", class = "document", evidence = "[1] p. 8: GZ-CuSn7ZnPb." }
+mass = { value = "3 kg", range = 1.5, class = "computed", evidence = "As the other ring." }
+density = { value = "8800 kg/m3" }
+removable = true
+off-first = ["drive-seal-housing"]
 
 [types.free-bearing-housing]
 is = "machine-part"
@@ -223,7 +233,8 @@ off-first = ["drive-seal-cover"]
 shaft = { is = "./shaft" }
 coupling-half = { is = "./coupling-half" }
 impeller = { is = "./impeller" }
-wear-rings = { is = "./wear-rings" }
+free-wear-ring = { is = "./free-wear-ring" }
+drive-wear-ring = { is = "./drive-wear-ring" }
 free-bearing-housing = { is = "./free-bearing-housing" }
 drive-bearing-housing = { is = "./drive-bearing-housing" }
 free-bearing = { is = "./free-bearing" }
