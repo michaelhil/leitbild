@@ -55,7 +55,7 @@ const MISSED: [string, (j: Job) => void][] = [
   ["a leaking joint tightened under pressure", (j) => reword(j, "open", "Never tighten a joint under pressure.", "If it still leaks, tighten the nut.")],
   ["the changeover valve turned before the gauge stands at zero", (j) => reword(j, "let-off", "See that the changeover valve points at this cylinder.", "Turn the changeover valve to the other cylinder.")],
   ["the outlet left open, and nobody asks", (j) => { reword(j, "let-off", "Then close the outlet.", ""); reask(j, "regulator-off", "Is the outlet closed? ", ""); }],
-  ["the worker in line with the joint when it is opened", (j) => reword(j, "regulator-off", "to the right of the joint and never in line with it: it points to the rear", "right behind the joint")],
+  ["the worker in line with the joint when it is opened", (j) => reword(j, "regulator-off", "your whole body to the right of the joint's line: it points to the rear", "right behind the joint")],
   ["the cylinder lifted by its valve", (j) => reword(j, "cylinder-out", "Never lift by the valve or the cap.", "The valve makes a good handle.")],
   ["one person alone lifts it out and in: it weighs less than one person may lift", (j) => { for (const id of ["cylinder-out", "cylinder-in"]) s(j, id).who = ["1 crew"]; }],
   ["who does the work also says go", (j) => { for (const x of j.steps) if (x.hold) x.hold.by = "the one who did it"; }],
@@ -76,7 +76,7 @@ test("what it says of the work platform and of the ground is what see and reach 
   // the hand wheel, over the cylinder's axis: the line in which the joint points
   const wheel = cylinder.points.reduce((a, p) => p[2] > a[2] ? p : a);
   const aside = wheel[1] - cylinder.stand!.at[1]; expect(regulator.stand!.at).toEqual(cylinder.stand!.at); expect(s(job, "get-ready").say).toContain(`about ${aside.toFixed(2)} m to the right of the line in which the joint points`);
-  for (const id of ["regulator-off", "uncap", "open"]) expect(s(job, id).say).toMatch(/on the work platform, to the right of the/); expect(s(job, "let-off").say).toContain("on the work platform"); expect(s(job, "cylinder-out").say).toContain("both stand on the ground");
+  expect(s(job, "regulator-off").say).toContain("your whole body to the right of the joint's line"); expect(s(job, "open").say).toContain("Stand as in step 3."); for (const id of ["let-off", "regulator-off", "uncap"]) expect(s(job, id).say).toContain("on the work platform"); expect(s(job, "cylinder-out").say).toContain("both stand on the ground");
   // the hand wheel from the ground, right before it and as near as for the straps
   const ground: ManifestWork = { ...cylinder, points: [wheel], stand: { on: "ground", at: [straps.stand!.at[0], wheel[1], 0] }, sight: { ...cylinder.sight, stand: [-10] } };
   expect(BODIES.map((b) => answer(ground, b, 0).reach)).toEqual(["no", "yes"]); expect(s(job, "get-ready").say).toContain("From the ground a small person does not reach the hand wheel.");
