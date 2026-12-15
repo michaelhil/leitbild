@@ -117,7 +117,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   // ---- the clock
   const time = h("span", "cp-count"), go = (on = !playing) => { if (on === playing) return; playing = on; drive?.begun(on); drawBar(); }, play = button("", () => go(), "cp-tool cp-main"), paces = h("span", "cp-ways"); paces.title = "How many times faster than life"; time.title = "Time since the start";
   const drawBar = () => {
-    play.textContent = playing ? "Pause" : run.time ? "Go on" : "Start";
+    play.textContent = playing ? "Pause" : run.time ? "Continue" : "Start";
     refill(paces, ...speeds.map((f) => { const b = button(number(f) + "×", () => { faster = f; drawBar(); draw(); }, "cp-tool"); b.setAttribute("aria-pressed", String(f === faster)); b.setAttribute("aria-label", f === 1 ? "As fast as life" : `${number(f)} times faster than life`); return b; }));
   };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, spins = turning.length > 0 && !calm;

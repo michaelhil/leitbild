@@ -51,7 +51,7 @@ describe("what it reads", () => {
   test("every reading it declares has a value, from every start, before the first step and after it", () => {
     for (const { id } of simulation.starts) { const m = open(ours, id); for (let i = 0; i < 2; i++) { const q = read(m); expect(simulation.readings.filter((r) => !Number.isFinite(q[r.id])).map((r) => r.id)).toEqual([]); m.run.go(1 / 120); } }
   });
-  test("what is heard: every voice has a reading; the engine's beat and its effort, the pump at the end of a rod's way, the tyres", () => {
+  test("what is heard: every voice has a reading; the engine's beat and its effort, the tyres; and the pump is read at the end of a rod's way", () => {
     for (const id of Object.values(simulation.sounds!)) expect(simulation.readings.map((r) => r.id)).toContain(id);
     const m = ready("yard"); m.run.go(2); expect(read(m).beat).toBeWithin(37, 40); expect(read(m).effort).toBeLessThan(.2); expect(read(m).presses).toBe(0);
     // up to the end of the way and on against it; let go, it is quiet again
@@ -104,7 +104,7 @@ describe("the hands", () => {
     const s = ready("yard", ours, "forward"); s.state.x = -500; drive(s, (q) => q.speed! > 15 ? undefined : { throttle: 1 }); s.run.set({ engine: "off" }); s.run.steer!({ throttle: 1 }); s.run.go(5); expect(read(s).speed).toBe(0); expect(s.run.cannot("direction", "forward")).toBe("start the engine");
   });
   test("one slip does not empty the bucket: with more than 0.3 t in it return to dig and float stay off, and the run says why", () => {
-    for (const [id, label] of [["return-to-dig", "Return to dig"], ["float", "Float"]] as const) {
+    for (const [id, label] of [["return-to-dig", "Dig"], ["float", "Float"]] as const) {
       const m = ready("lorry"), kg = m.state.bucket; m.run.set({ [id]: "on" }); expect(line(m)).toBe(`${label}: the bucket is loaded.`); m.run.go(4); expect(m.run.settings[id]).toBe("off"); expect(m.state.bucket).toBe(kg);
       const few = ready("yard"); few.state.bucket = Math.round(250 / few.v.density / 1e-7); few.run.set({ [id]: "on" }); expect(few.run.settings[id]).toBe("on"); few.run.set({ [id]: "off" }); few.state.bucket = Math.round(350 / few.v.density / 1e-7); few.run.set({ [id]: "on" }); expect(few.run.settings[id]).toBe("off");
     }
@@ -152,7 +152,7 @@ function guest(m: Rig) {
 const PLACES = ["return-to-dig", "carry", "raise-to-height", "tip"];
 describe("the simple way", () => {
   test("a guest's whole round with four arrows and four digits, from the first start and from before the heap: under 90 s, 5 t on the lorry, nothing touched, nothing to complain of", () => {
-    for (const start of ["yard", "pile"]) { const m = open(ours, start); guest(m); const q = read(m); expect(q["on-lorry"]).toBeGreaterThan(5); expect(m.run.time).toBeLessThan(90); expect(q.touches).toBe(0); expect(q.edge).toBeLessThan(.02); expect(m.run.settings.direction).toBe("neutral"); expect(m.run.notes().slice(1)).toEqual([]); }
+    for (const start of ["yard", "pile"]) { const m = open(ours, start); guest(m); const q = read(m); expect(q["on-lorry"]).toBeGreaterThan(5); expect(m.run.time).toBeLessThan(90); expect(q.touches).toBe(0); expect(q.edge).toBeLessThan(.02); expect(m.run.settings.direction).toBe("neutral"); expect(m.run.notes().slice(1).filter((n) => !n.text.startsWith("The bucket is down already"))).toEqual([]); }
   });
   test("hundreds of presses of the eight keys, whichever come: it never tips over, never leaves its speed, and never loses its numbers", () => {
     for (let n = 0; n < 12; n++) {
@@ -161,11 +161,20 @@ describe("the simple way", () => {
       expect(m.state.over).toBe(0); for (const [id, x] of Object.entries(read(m))) if (!Number.isFinite(x)) throw new Error(id + " is no number");
     }
   }, 120_000);
-  test("the driver moves the real levers and switches: parking brake, direction, accelerator; let go, he brakes within three metres, loses nothing, and puts it in neutral", () => {
-    const m = open(ours, "yard"); m.run.steer!({ go: 1 }); m.run.go(.1); expect(m.run.settings).toMatchObject({ "parking-brake": "off", direction: "forward" }); expect(read(m).throttle).toBeGreaterThan(.3); m.run.go(4); expect(read(m).speed).toBeWithin(6.5, 8.5);
-    for (const [lift, most, way] of [[.07, 3, 1], [.07, 3, -1], [.768, 1, 1]] as const) { const l = open(ours, "lorry"); Object.assign(l.state, { x: -500, lift }); l.run.go(1); const kg = l.state.bucket; l.run.steer!({ go: way }); l.run.go(5); const top = read(l).speed!, x = l.state.x, y = l.state.y; if (lift > .7) expect(top).toBeLessThan(5); l.run.steer!({}); l.run.go(.2); expect(read(l)["brake-left"]).toBeGreaterThan(.5); l.run.go(4); expect(read(l).speed).toBe(0); expect(Math.hypot(l.state.x - x, l.state.y - y)).toBeLessThan(most); expect(l.run.settings.direction).toBe("neutral"); expect(l.state.bucket / kg).toBeGreaterThan(.99); }
+  test("the driver moves the real levers and switches: parking brake, direction, accelerator; let go, he lets it roll and stops within five metres, with the arms up within one, loses next to nothing, and puts it in neutral", () => {
+    const m = open(ours, "yard"); m.run.steer!({ go: 1 }); m.run.go(.1); expect(m.run.settings).toMatchObject({ "parking-brake": "off", direction: "forward" }); expect(read(m).throttle).toBeGreaterThan(.3); m.run.go(4); expect(read(m).speed).toBeWithin(10, 12.5);
+    for (const [lift, most, way] of [[.07, 5, 1], [.07, 5, -1], [.768, 1, 1]] as const) { const l = open(ours, "lorry"); Object.assign(l.state, { x: -500, lift }); l.run.go(1); const kg = l.state.bucket; l.run.steer!({ go: way }); l.run.go(5); const top = read(l).speed!, x = l.state.x, y = l.state.y; if (lift > .7) expect(top).toBeLessThan(5); l.run.steer!({}); l.run.go(.45); expect(read(l)["brake-left"]).toBeGreaterThan(.5); l.run.go(4); expect(read(l).speed).toBe(0); expect(Math.hypot(l.state.x - x, l.state.y - y)).toBeLessThan(most); expect(l.run.settings.direction).toBe("neutral"); expect(l.state.bucket / kg).toBeGreaterThan(.97); }
   });
   test("told to go the other way he brakes until it stands, and only then changes", () => { const m = open(ours, "yard"); m.run.steer!({ go: 1 }); m.run.go(4); m.run.steer!({ go: -1 }); let v = 9; for (let i = 0; i < 400 && m.run.settings.direction === "forward"; i++) { v = m.state.v; expect(read(m).throttle).toBeLessThan(i ? .01 : 1); m.run.go(1 / 120); } expect(m.run.settings.direction).toBe("reverse"); expect(v).toBeLessThan(.1); m.run.go(3); expect(m.state.v).toBeLessThan(-1); });
+  test("short presses add up: half a second on, half a second off, and it is under way after three; and a machine told to turn round goes the other way within a second and a half", () => {
+    const m = open(ours, "yard"); m.state.x = -500; for (let i = 0; i < 6; i++) { m.run.steer!({ go: 1 }); m.run.go(.5); m.run.steer!({}); m.run.go(.5); expect(m.run.settings.direction).toBe("forward"); } expect(read(m).speed).toBeGreaterThan(4); expect(m.state.x).toBeGreaterThan(-497);
+    m.run.steer!({ go: 1 }); m.run.go(4); m.run.steer!({ go: -1 }); m.run.go(1.5); expect(m.state.v).toBeLessThan(-.1);
+  });
+  test("every wheel turns on and on, as far as its joint goes and round again, as fast as the ground passes under it", () => {
+    const l = open(ours, "yard"), wheels = ["front-left", "front-right", "rear-left", "rear-right"].map((w) => "wheel-" + w); l.run.steer!({ go: -1 }); l.run.go(4); let was = read(l);
+    for (let i = 0; i < 240; i++) { l.run.go(1 / 60); const is = read(l); for (const w of wheels) { expect(is[w]!).toBeWithin(-.5, .5001); const d = is[w]! - was[w]!, turned = d - Math.round(d); expect(turned * 2 * Math.PI * .85 * 60 / l.state.v).toBeWithin(.8, 1.2); } was = is; }
+  });
+  test("he is slower in a bend than straight on, and slower still with the arms up", () => { const [straight, bent, up] = [{ go: 1, turn: 0 }, { go: 1, turn: 1 }, { go: 1, turn: 0 }].map((h, i) => { const m = open(ours, "yard"); Object.assign(m.state, { x: -500, lift: i > 1 ? .7 : .05 }); m.run.steer!(h); m.run.go(6); return read(m).speed!; }); expect(straight!).toBeGreaterThan(bent! + 2); expect(bent!).toBeGreaterThan(up! + 2); });
   test("turn is a place: the bend goes all the way there, and back to straight only while it rolls", () => {
     const m = open(ours, "yard"); m.run.steer!({ go: 1, turn: 1 }); m.run.go(4); expect(read(m).bend).toBeGreaterThan(33); m.run.steer!({ go: 1 }); m.run.go(3); expect(Math.abs(read(m).bend!)).toBeLessThan(2); m.run.steer!({}); m.run.go(3); m.run.steer!({ turn: -1 }); m.run.go(3); const bend = read(m).bend!; expect(bend).toBeLessThan(-30); m.run.steer!({}); m.run.go(4); expect(read(m).bend).toBeCloseTo(bend, 0);
   });

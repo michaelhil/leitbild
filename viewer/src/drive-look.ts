@@ -49,15 +49,16 @@ export interface Over { at: THREE.Vector4[]; size: THREE.Vector2[] }
  *  and no repeat is seen; fines fill the gaps where it is driven flat; what was just dug or pressed is darker. */
 export class Ground {
   private readonly look = gravel(); readonly over: Over = { at: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 1, 0)), size: Array.from({ length: 4 }, () => new THREE.Vector2()) };
+  /** From where it is looked at, and what must be seen from there: the middle on the ground, and how far round it. No gravel stands in that line. */ readonly clear = { eye: { value: new THREE.Vector3() }, at: { value: new THREE.Vector4() } };
   private readonly made: THREE.Material[] = [];
   /** `heights`: a field's heights and how fresh they are, a square of `cell` metres for each; `heap`: nothing is drawn where nothing lies. */
   material(field?: { heights: THREE.Texture; cell: number; heap: boolean }): THREE.MeshStandardMaterial {
     const m = new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0 }); this.made.push(m);
     m.customProgramCacheKey = () => "yard" + (field ? field.heap ? "-heap" : "-field" : "");
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { tColour: { value: this.look.colour }, tShape: { value: this.look.shape }, tHigh: { value: field?.heights ?? null }, cell: { value: field?.cell ?? 1 }, overAt: { value: this.over.at }, overSize: { value: this.over.size } });
-      s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vAt, vUp, vWorld; varying vec2 vLies;${field ? HIGH : ""}`)
-        .replace("#include <beginnormal_vertex>", field ? "ivec2 here = ivec2(position.xz); vec3 objectNormal = normalize(vec3(high(here - ivec2(1, 0)).x - high(here + ivec2(1, 0)).x, 2. * cell, high(here + ivec2(0, 1)).x - high(here - ivec2(0, 1)).x));" : "#include <beginnormal_vertex>")
+      Object.assign(s.uniforms, { tColour: { value: this.look.colour }, tShape: { value: this.look.shape }, tHigh: { value: field?.heights ?? null }, cell: { value: field?.cell ?? 1 }, overAt: { value: this.over.at }, overSize: { value: this.over.size }, clearEye: this.clear.eye, clearAt: this.clear.at });
+      s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vAt, vUp, vWorld; varying vec2 vLies;${field ? high(field.heap) : ""}`)
+        .replace("#include <beginnormal_vertex>", field ? "ivec2 here = ivec2(position.xz); vec3 objectNormal = normalize(vec3(lies(vec3(here.x - 1, 0., here.y)).y - lies(vec3(here.x + 1, 0., here.y)).y, 2. * cell, lies(vec3(here.x, 0., here.y + 1)).y - lies(vec3(here.x, 0., here.y - 1)).y));" : "#include <beginnormal_vertex>")
         .replace("#include <begin_vertex>", field ? "vec3 transformed = lies(position);" : "#include <begin_vertex>")
         .replace("#include <project_vertex>", `#include <project_vertex>\nvAt = transformed; vUp = objectNormal; vWorld = (modelMatrix * vec4(transformed, 1.)).xyz; vLies = ${field ? "high(here)" : "vec2(position.y, 0.)"};`);
       s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\n${GROUND}`)
@@ -68,17 +69,20 @@ export class Ground {
     return m;
   }
   /** The same heights for the shadow. */
-  depth(heights: THREE.Texture, cell: number): THREE.Material {
-    const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); this.made.push(m); m.customProgramCacheKey = () => "yard-depth";
-    m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { tHigh: { value: heights }, cell: { value: cell } }); s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${HIGH}`).replace("#include <begin_vertex>", "vec3 transformed = lies(position);"); };
+  depth(heights: THREE.Texture, cell: number, heap: boolean): THREE.Material {
+    const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); this.made.push(m); m.customProgramCacheKey = () => "yard-depth" + (heap ? "-heap" : "");
+    m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { tHigh: { value: heights }, cell: { value: cell }, clearEye: this.clear.eye, clearAt: this.clear.at }); s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${high(heap)}`).replace("#include <begin_vertex>", "vec3 transformed = lies(position);"); };
     return m;
   }
   dispose() { for (const m of this.made) m.dispose(); this.look.colour.dispose(); this.look.shape.dispose(); }
 }
 // a vertex of a field is its place in squares: along x, and back along y
-const HIGH = `uniform sampler2D tHigh; uniform float cell;
+const high = (heap: boolean) => `uniform sampler2D tHigh; uniform float cell; uniform vec3 clearEye; uniform vec4 clearAt;
   vec2 high(ivec2 p) { ivec2 last = textureSize(tHigh, 0) - 1; return texelFetch(tHigh, clamp(p, ivec2(0), last), 0).rg; }
-  vec3 lies(vec3 p) { return vec3((p.x + .5) * cell, high(ivec2(p.xz)).x, -(p.z + .5) * cell); }`;
+  // how high it may stand where it would hide the machine: up to the line from the eye to the ground before it, and more and more to the sides and behind
+  float most(vec2 p) { vec2 d = clearEye.xz - clearAt.xz; float l = length(d); d /= max(l, .01); p -= clearAt.xz; float along = dot(p, d), aside = abs(p.x * d.y - p.y * d.x), r = clearAt.w;
+    return clearAt.y + .3 + max(0., along - r) * (clearEye.y - clearAt.y) / max(l - r, 1.) + 30. * (smoothstep(r, r + 5., aside) + smoothstep(0., -r, along)); }
+  vec3 lies(vec3 p) { vec3 q = vec3((p.x + .5) * cell, high(ivec2(p.xz)).x, -(p.z + .5) * cell); ${heap ? "" : "if (clearAt.w > 0.) q.y = min(q.y, most((modelMatrix * vec4(q, 1.)).xz) - modelMatrix[3].y);"} return q; }`;
 const GROUND = `uniform mat3 normalMatrix; varying vec3 vAt, vUp, vWorld; varying vec2 vLies; uniform sampler2D tColour, tShape; uniform vec4 overAt[4]; uniform vec2 overSize[4];
   float dice(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 43.7); }
   float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(dice(i), dice(i + vec2(1, 0)), f.x), mix(dice(i + vec2(0, 1)), dice(i + 1.), f.x), f.y); }
