@@ -1,15 +1,17 @@
 # Open the representative motor-operated valve by hand when its motor has no power. Written for understanding and planning. Checked against the
-# valve's facts (shared/job.ts). Nothing is taken apart.
+# valve's facts (shared/job.ts). Nothing is taken apart; the stem moves.
 job = "Open it by hand when power is lost"
-about = "The motor has no power, and the control room needs the valve open. Two people do it at the hand wheel: one hard pull to bring the wedge off its seats, then 546 easy turns."
-basis = "We found no published list of steps for this. The order is our own, put together from what a course for plant staff says must be done and must not (Motor-operated valves, section 2.3.2, training centre of the US regulator, 2010, pages 2-36 to 2-49, https://www.nrc.gov/docs/ML1134/ML11346A631.pdf). That the breaker is locked first, that the pressures are made equal, and the last step are ours. Forces, turns and minutes are worked out from the facts of this valve. How many people and how long is our own judgement; a thesis on such valves speaks of 5 to 15 minutes of turning without a pause."
+about = "The motor has no power, and the control room needs the valve open. Two strong people do it at the hand wheel: one hard pull to bring the wedge off its seats, then 546 turns, easy once the pressures are equal."
+basis = "We found no published list of steps for this. The order is our own, put together from what a course for plant staff says must be done and must not (Motor-operated valves, section 2.3.2, training centre of the US regulator, 2010, pages 2-36 to 2-49, https://www.nrc.gov/docs/ML1134/ML11346A631.pdf). That the breaker is locked first, that the pipe behind is brought up to pressure, and the last step are ours. Forces, turns and minutes are worked out from the facts of this valve; what people pull at a hand wheel comes from a study of upright wheels at shoulder height (387 N on average, one woman in twenty 104 N). See and reach checks one person at a time, not two at the wheel together. How many people and how long is our own judgement; a thesis on valves in industry in general speaks of 5 to 15 minutes of turning without a pause."
 note = "Fictional valve, our own order. Nobody who operates valves has read this job yet. For understanding and planning, not for carrying out work."
 start = ["Motor of the valve without power", "Valve shut", "Order from the control room to open it"]
+set = { J_stem = "0 mm" }
+leaves = { J_stem = "274 mm" }
 
 [[step]]
 id = "breaker"
 do = "Open and lock the breaker of the motor"
-say = "The power is gone now, but it can come back while somebody turns the wheel. Open the breaker of this valve's motor, lock it and hang the tag on it."
+say = "The power is gone now, but it can come back while somebody turns the wheel. Open the breaker of this valve's motor, lock it and hang the tag on it. Take a torch: the room may be dark."
 show = ["actuator/motor"]
 wrong = "Power comes back, the motor starts, and the clutch lets go of the wheel while people pull at it."
 who = ["1 operator"]
@@ -18,7 +20,7 @@ hours = [0.1, 0.3]
 [[step]]
 id = "look"
 do = "Find the valve and see how it stands"
-say = "Compare the tag on the valve with the order. Nobody touches the wheel before the control room has said that this is the valve and that its breaker is locked. The pipe can be as hot as 177 °C: wear gloves, touch only the wheel and the lever, and keep clear of the stem and the gland. Look at the stem under the actuator: while the valve is shut, its thread reaches down to the gland."
+say = "Compare the tag on the valve with the order. Nobody touches the wheel before the control room has said that this is the valve and that its breaker is locked. The pipe can be as hot as 177 °C, and it lies at knee height in front of the feet: wear gloves, touch only the wheel and the lever, and keep clear of the stem and the gland. Look at the stem under the actuator: while the valve is shut, its thread reaches down to the gland."
 show = ["stem", "actuator/hand-wheel"]
 hold = { ask = "Is this the right valve, and is the breaker of its motor open, locked and tagged?", by = "the control room", then = ["Breaker of the motor opened, locked and tagged"] }
 wrong = "The valve beside it looks the same."
@@ -29,10 +31,11 @@ hours = [0.1, 0.2]
 
 [[step]]
 id = "pressure"
-do = "Make the pressures equal, if there is a way"
-say = "Ask the control room how much pressure stands on one side of the wedge, and whether it can be taken away first, round the valve or by stopping a pump. It presses the wedge on its seat. Ask too whether the pipe behind the valve is ready for water."
+do = "Bring the pipe behind up to pressure, if there is a way"
+say = "Ask the control room how much pressure stands on one side of the wedge, and whether the pipe behind the valve can be brought up to the pressure in front of it, through a bypass or a warm-up line. Do not lower the pressure in front of the shut wedge: water held in the bonnet then presses both discs onto their seats. Wait for the answer on the pipe behind before anybody touches the wheel."
 show = ["wedge", "seat-rings"]
 cut = true
+hold = { ask = "Is the pipe behind the valve shut, filled and vented, and is nobody working on it?", by = "the control room", then = ["Pipe behind the valve ready for water"] }
 wrong = "Water shoots into an empty pipe, or to a place where somebody works."
 facts = ["design-difference"]
 who = ["2 operators"]
@@ -50,10 +53,14 @@ hours = [0.02, 0.05]
 [[step]]
 id = "loose"
 do = "Bring the wedge off its seats"
-say = "Turn the wheel anticlockwise. The first turns are light, until the slack in the gears is gone. Then it gets hard: about 660 N at the rim against the full pressure difference, and about 680 N, with or without pressure, if the motor was the last to shut the valve. An average person gives about 470 N here. So two people pull together, with their hands only."
+say = "Both stand firm in front of the wheel, hands on the rim and not through the spokes. Turn it anticlockwise. The first turns are light, until the slack in the gears is gone. Then it gets hard: about 660 N at the rim against the full pressure difference, and about 680 N, with or without pressure, if the motor was the last to shut the valve; about 100 N·m at this wheel. An average person pulls about 390 N at this rim, one woman in twenty about 100 N. Two people at so small a wheel give at best about 770 N: it takes two strong people pulling with all they have, with their hands only. When the wedge lets go, the wheel gives at once, and water starts to flow."
 show = ["wedge", "actuator/hand-wheel"]
 cut = true
-wrong = "Nothing inside stops people who pull too hard: the switches act only on the motor. A bar on the wheel can bend the stem. If two people cannot move it, the wedge may be jammed: stop and report it."
+set = { J_stem = "5 mm" }
+needs = ["before-opening-by-hand"]
+hold = { ask = "Do you know that water starts to flow as soon as the wedge comes off its seats?", by = "the control room", then = ["Control room told that water starts to flow"] }
+critical = "Two people pull with all they have, and the wheel gives at once when the wedge lets go."
+wrong = "If two cannot move it, stop and report it: no third person on the rim, and no bar. A bar breaks the gears, which carry about 150 N·m at the wheel, or the stem's hold on the wedge; nothing inside stops people who pull too hard, the switches act only on the motor. If it was shut hot and has cooled since, or the pressure in front was lowered after it shut, it may not move at all: stop and report it."
 facts = ["hand-force-break", "hand-torque-advised"]
 who = ["2 operators"]
 hours = [0.05, 0.1]
@@ -61,9 +68,10 @@ hours = [0.05, 0.1]
 [[step]]
 id = "turn"
 do = "Open it, 546 turns"
-say = "Now at most about 50 N at the rim is enough. Take turns at the wheel: it takes 18 minutes at 30 turns a minute, longer with rests. Watch the stem. It rises half a millimetre with every turn, and smooth steel comes up out of the gland."
-show = ["stem", "actuator/stem-nut"]
+say = "If the pressures were made equal, at most about 50 N at the rim is enough. If not, the water keeps the wedge on its far seat until the valve is well open: about 600 N at first, falling to nothing at about four fifths open. That cannot be turned at 30 a minute: make the pressures equal first, or plan changes and rests. It takes so many turns because the stem rises 12.7 mm for each turn of its nut and the wheel turns 25.3 times for each turn of the nut: 274 mm of stroke is 546 turns, 18 minutes at 30 turns a minute, longer with rests. Watch the stem: smooth steel comes up out of the gland."
+show = ["stem", "actuator/stem-nut", "actuator/worm-shaft"]
 cut = true
+set = { J_stem = "274 mm" }
 wrong = "The wheel turns and the stem does not: the clutch has not changed over, or the stem nut is loose. Stop and report it."
 facts = ["hand-turns", "hand-time", "hand-force-running"]
 who = ["2 operators"]
@@ -72,7 +80,7 @@ hours = [0.3, 0.6]
 [[step]]
 id = "top"
 do = "Stop at the top, without force"
-say = "Stop as soon as the wheel gets harder to turn. The wedge is now clear of the opening, up in the bonnet."
+say = "Count the turns and watch the stem's open mark: stop about half a turn short of the end, and do not leave it pulled hard onto its back seat. The wedge is now clear of the opening, up in the bonnet."
 show = ["wedge", "bonnet"]
 cut = true
 wrong = "Driven hard against its end, the stem can jam there."
@@ -92,9 +100,9 @@ hours = [0.02, 0.1]
 [[step]]
 id = "give-back"
 do = "Give the valve back to its motor"
-say = "Do this only when the power is back and the control room can let the valve move. Look it over, take the tag and the lock off, and close the breaker. From here on the valve can move at any moment. The control room then moves the valve once by motor and times it: about 51 s. Nobody has to put the clutch back: the motor takes it when it starts."
+say = "Do this only when the power is back and the control room can let the valve move. Look it over, take the tag and the lock off, and close the breaker. From here on the valve can move at any moment. If the plant can do without the flow for two minutes, the control room moves the valve once by motor and times it: about 51 s. If not, it checks the lamps, leaves it open, and strokes it at the next chance. Nobody has to put the clutch back: the motor takes it when it starts."
 show = ["actuator", "gland"]
-hold = { ask = "Is everybody away from the wheel and the tag cleared? Is the gland dry, the stem clean, greased and without a clamp, and the cover of the switches on?", by = "the control room and whoever has looked the valve over", then = ["Nobody's hand at the wheel, safety tags cleared", "Packing gland tightened evenly, no drips", "Stem threads clean and greased", "Stem clamp off", "Actuator's switches set and its cover on"] }
+hold = { ask = "Is everybody away from the wheel and the tag cleared? Are the gland dry, the stem clean and greased and without a clamp, and the switches' cover on, as they were?", by = "the control room and whoever has looked the valve over", then = ["Nobody's hand at the wheel, safety tags cleared", "Packing gland tightened evenly, no drips", "Stem threads clean and greased", "Stem clamp off", "Actuator's switches set and its cover on"] }
 wrong = "Somebody still has a hand on the wheel or near the stem when the motor starts."
 then = ["Stroked once by motor and timed"]
 ends = ["Actuator locked off"]

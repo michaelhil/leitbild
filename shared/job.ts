@@ -29,6 +29,8 @@ export interface Job {
   start: string[];
   /** Where each joint that a step moves stands before the first one. */
   set?: Record<string, number>;
+  /** Where the work leaves a joint it is meant to move (a valve opened); every other joint ends where it stood. */
+  leaves?: Record<string, number>;
   /** Parts that stand before the work, drawn as an outline while something moves. */
   through?: string[];
   /** What is brought along and taken away again; `over`: it lies where this part was. */
@@ -156,7 +158,8 @@ export function faults(job: Job, card: ComponentCard): string[] {
   for (const t of things) out.push(`at the end: "${job.things![t]!.label}" is still there`);
   for (const x of running) if (!so.has(x)) out.push(`at the end: "${x}", which it needs to run, and nobody has said so`);
   for (const x of over) if (so.has(x)) out.push(`at the end: "${x}" is still so`);
-  for (const [id, was] of Object.entries(job.set ?? {})) if (pose[id] !== was) out.push(`at the end: ${id} does not stand where it stood before the work`);
+  for (const id of Object.keys(job.leaves ?? {})) if (job.set?.[id] === undefined) out.push(`at the end: ${id} is left somewhere, and the job does not say where it stood before`);
+  for (const [id, was] of Object.entries({ ...job.set, ...job.leaves })) if (pose[id] !== was) out.push(job.leaves?.[id] === undefined ? `at the end: ${id} does not stand where it stood before the work` : `at the end: ${id} is not where the work is meant to leave it`);
   return [...new Set(out)];
 }
 

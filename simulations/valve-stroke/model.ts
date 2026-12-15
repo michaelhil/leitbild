@@ -17,7 +17,7 @@ const needs = {
   wheelRatio: n(drive("handwheel-ratio"), "1", 1, 200), wheelEfficiency: n(drive("handwheel-efficiency"), "1", .05, .95), wheel: n(drive("handwheel-diameter"), "m", .1, 1.5),
   // what is around it
   field: n("field-speed", "rpm", 500, 3600, own), flank: n("flank-angle", "deg", 0, 30, own), lean: n("seat-lean", "deg", 1, 10, own), stiffness: n("stiffness", "N/m", 1e7, 1e10, own), break: n("break-travel", "m", .0005, .05, own), free: n("free-share", "1", .3, 1, own),
-  handSpeed: n("hand-speed", "rpm", 5, 60, own), handTorque: n("hand-torque", "N.m", 5, 200, own), lever: n("lever-travel", "deg", 5, 90, own), worm: n("worm-turns", "1", 5, 100, own),
+  handSpeed: n("hand-speed", "rpm", 5, 60, own), handForce: n("hand-force", "N", 50, 1000, own), lever: n("lever-travel", "deg", 5, 90, own), worm: n("worm-turns", "1", 5, 100, own),
 } satisfies Record<string, Need>;
 type Lists = "speeds" | "torques" | "weak" | "currents" | "greases";
 /** The same values, each number a number and each list a list. */
@@ -97,7 +97,7 @@ const way = (to: string | undefined): 1 | -1 | 0 => to === "shut" ? 1 : to === "
 const long = (t: number) => t < 100 ? `${Math.round(t)} s` : `${Math.round(t / 60)} min`, count = (x: number) => Math.round(x).toLocaleString("en"), round = (x: number) => count(Math.round(x / 10) * 10);
 
 function begin(values: Values, start: string): Run {
-  const v = given(values), one = v.handTorque * v.wheelRatio * v.wheelEfficiency, most = v.handTorque / (v.wheel / 2);      // what one person gives: at the stem nut, and at the rim
+  const v = given(values), most = v.handForce, one = most * v.wheel / 2 * v.wheelRatio * v.wheelEfficiency;      // what one person gives: at the rim, and at the stem nut
   const shut = (torque: number, difference: number): State => { const grip = torque / arm(v, v.grease); return { grip, x: seated(v, grip, { grease: v.grease, difference }) }; };
   let s = start === "open" ? { x: v.stroke, grip: 0 } : start === "shut-by-hand" ? shut(one, 0) : shut(v.trip, v.full), set: Settings = REST;
   // what is on now; `done`: there is nothing left to do; `began`, `turned`: when, and how many turns of the wheel ago
@@ -117,7 +117,8 @@ function begin(values: Values, start: string): Run {
     if (to === -1 && s.x >= v.stroke) { rest(); happened(`Open after ${t}. The limit switch has stopped the motor.`); return; }
     force = push(v, s, l, to); torque = force * a;
     if (to === 1 && torque >= v.trip) {
-      const last = force; rest(); if (!sits) { happened(`The torque switch has stopped the motor, but the valve is not shut: ${Math.ceil(s.x * 1000)} mm are missing. Too much of the torque is lost in the dry thread of the stem.`, 2); return; }
+      // the push at the moment the switch opens, not one step after
+      const last = Math.min(force, v.trip / a); rest(); if (!sits) { happened(`The torque switch has stopped the motor, but the valve is not shut: ${Math.ceil(s.x * 1000)} mm are missing. Too much of the torque is lost in the dry thread of the stem.`, 2); return; }
       happened(`Shut after ${t}. The torque switch has stopped the motor at ${count(v.trip)} N·m; the stem pushes with ${count(last / 1000)} kN.`);
       if (last > v.thrust * 1000) happened(`The actuator may push with ${count(v.thrust)} kN at most. On fresh grease the same torque pushes harder.`, 1); return;
     }
@@ -130,8 +131,8 @@ function begin(values: Values, start: string): Run {
     force = push(v, s, l, to); torque = force * a; effort = torque / gear; const hard = effort > most * people;
     if (there || (hard && to === 1 && s.x <= 0)) { rest(); happened(t < 1 ? `It is ${there ? "open" : "shut"} already.` : `${there ? "Open" : "Shut"} by hand after ${long(t)} and ${count(Math.abs(wheel - turned))} turns of the wheel.`); return; }
     tell("weak", hard, () => {
-      const all = `The wheel does not move: it asks for ${round(hardest(v, s, l, to) * a / gear)} N at its rim, and ${people > 1 ? "two average people give" : "an average person gives"} ${round(most * people)}.`, equal = hardest(v, s, { ...l, difference: 0 }, to) * a <= one * people;
-      return all + (to === 1 ? ` The valve is ${where()}.` : "") + (l.difference && equal ? " Make the pressures equal first." : people > 1 ? " Stop and report it. No bar on the wheel: it can bend the stem." : " The motor has wedged it: call a second person, and put no bar on the wheel.");
+      const all = `The wheel does not move: it asks for ${round(hardest(v, s, l, to) * a / gear)} N at its rim, and ${people > 1 ? "two people at so small a wheel give at best" : "an average person gives"} ${round(most * people)}.`, equal = hardest(v, s, { ...l, difference: 0 }, to) * a <= one * people;
+      return all + (to === 1 ? ` The valve is ${where()}.` : "") + (l.difference && equal ? " Make the pressures equal first." : people > 1 ? " If two cannot move it, stop and report it: no third person on the rim, and no bar." : " The motor has wedged it: two strong people may move it, at best. No bar on the wheel.");
     });
     if (hard) { effort = most * people; torque = effort * gear; force = torque / a; return; }
     const turns = v.handSpeed / 60 * STEP; wheel -= to * turns; travel(to, turns / v.wheelRatio);
@@ -180,6 +181,9 @@ export const simulation: Simulation = {
     "A real motor has protection that stops it when it stalls. Here somebody has to press Stop.",
     "A wedge that was shut hot and then cooled, or water locked in the bonnet, can hold it much harder than shown.",
     "People tire. Here everybody turns the wheel at the same speed for as long as it takes.",
+    "The pull at the rim is one person's, measured on a larger wheel. Nothing here checks two people at the wheel at once: at so small a wheel two give less than twice one.",
+    "Opening, the torque switch is bypassed while the wedge leaves its seats, as is usual: a jammed wedge then meets all the motor has, up to about 2,000 N·m.",
+    "The currents are those of the 460 V motor tested; a 400 V winding of the same power draws about 15 % more. A hot motor, in a warm room, gives less than these curves.",
   ],
   needs,
   settings: [

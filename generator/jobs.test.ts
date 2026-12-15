@@ -18,7 +18,7 @@ test("every job is allowed by its component, and ends as it began: everything ba
   expect(jobs().length).toBeGreaterThan(0);
   for (const { card, job } of jobs()) {
     expect(faults(job, card)).toEqual([]);
-    const end = after(job, card, job.steps.length); expect([end.out, end.things, end.pose]).toEqual([[], [], job.set ?? {}]);
+    const end = after(job, card, job.steps.length); expect([end.out, end.things, end.pose]).toEqual([[], [], { ...job.set, ...job.leaves }]);
     expect(effort(job).clock[1]).toBeGreaterThan(0);
   }
 });

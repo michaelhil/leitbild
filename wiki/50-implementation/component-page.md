@@ -105,7 +105,7 @@ go and what is so from then on (`hold`), why it is critical (`critical`), what c
 
 Where nothing comes off but something is turned, pushed or opened, a step sets joints of the model: `set = { J_breaker = "200 mm" }`, or
 `"85 deg"`; the picture moves them one after the other. The job itself says with the same word where each of them stands before the first
-step. What must be so before such a step is a list among the component's facts (`before-racking`), and the step names it:
+step, and with `leaves` where the work is meant to leave one (a valve it opens); every other joint ends where it stood. What must be so before such a step is a list among the component's facts (`before-racking`), and the step names it:
 `needs = ["before-racking"]`. The page shows that list under the step.
 
 The check refuses a job in which
@@ -116,7 +116,7 @@ The check refuses a job in which
 - a step is critical and nobody is asked before it, or the lock that keeps it from running goes on or comes off and nobody is asked;
 - a part heavier than 25 kg (ISO 11228-1, one person) moves without lifting gear, with gear that carries less than it can weigh, or with
   fewer than two people there;
-- an opening is left uncovered, a cover is left on, a part is left off, a joint does not end where it stood before the work;
+- an opening is left uncovered, a cover is left on, a part is left off, a joint does not end where it stood before the work or where the job says it leaves it;
 - a step needs a list of sentences, and one of them is not so, has ended since, or came true out of the order of the list; or the step is not
   called critical;
 - a joint is set that the model does not have, that only follows another, or past its end (this one stops the build of the library);
