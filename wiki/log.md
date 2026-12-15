@@ -3294,3 +3294,10 @@ Also on their word: gravel is heard when it is dug or poured; the button says *C
   shade for a spring drawn in pieces, the platform's corner closed, truer rims on the valve body, and the switchgear's holes beside the rubber edge of its front (half over it they looked like sunk bolts).
 - Left: the diesel injector's own page cuts it slantwise, for its lean is drawn into its shapes.
 - All of it is our own drawing, and the parameters say so. Nothing changed in the facts, the jobs or how a part comes out.
+
+## 2026-12-16 · Drones and ground robots: eight plain shapes that fly and drive
+
+- Asked for by the owner on 2026-12-15, plan approved the same day: six drones and two ground robots as shared components, unarmed tasks only. All eight stand on their pages as plain shapes and move.
+- One law of flight for six aircraft, one of driving for two vehicles, one part for what they do by themselves ([how they move](78-drones/how-they-move.md)). Range and time in the air held against four real machines.
+- The shared view learned from it: places to look from are named in the spec, things of the world come and go, a fast rotor is the disc it sweeps, and what a person asks for stands until a lever is moved anew.
+- Not released. Fine detail, two fresh reviews and the full check are still to come ([overview](78-drones/overview.md), [how it was done](78-drones/how-it-was-done.md), [lessons](78-drones/lessons.md)).
