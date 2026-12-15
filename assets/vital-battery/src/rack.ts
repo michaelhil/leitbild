@@ -2,11 +2,11 @@
 // the jars, all bolted. Made in the rack's own frame: x toward the aisle from the face of its front uprights (so the rack stands at x < 0), y along
 // it, z up. The two rails before the back row of the far rack are a part of their own. Sizes: params/rack.toml.
 import type { GroupModule } from "../../../generator/assemble.ts";
-import type { Mesh } from "../../../generator/kit.ts";
+import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { pierced } from "../../../generator/skin.ts";
 import { cylinder } from "../../../generator/lattice.ts";
-import { BACK, FAR, FRONT, NEAR, alongX, alongY, along, block, extrude, merge, place, rotate, sixSided, square, stub, toRack, type C } from "./place.ts";
+import { BACK, FAR, FRONT, NEAR, alongX, alongY, along, block, extrude, merge, place, rotate, sixSided, square, stub, toModel, toRack, type C } from "./place.ts";
 
 const range = (n: number) => [...Array(n).keys()], both = [-1, 1];
 const of = (c: C) => ({ n: (k: string) => c.p(`rack.${k}`), a: (k: string) => c.arr(`rack.${k}`) as number[] });
@@ -87,8 +87,10 @@ function rack(c: C, open: boolean): Record<string, Mesh> {
 
 /** What comes off before the cell can: the two rails before the back row of the far rack. */
 function loose(c: C) { const { a } = of(c), ups = a("uprights"), w = a("upright")[0]!, s = a("channel")[0]!; return side(c, -(ups[1]! + w / 2 + s), -1, a("shelf")[BACK]!, true); }
-export const components: GroupModule["components"] = {
+const made: GroupModule["components"] = {
   C_racks: (c) => { const far = rack(c, true), near = rack(c, false); return Object.keys(far).map((m) => c.kit.part(m, merge(toRack(c, FAR, far[m]!), toRack(c, NEAR, near[m]!)))); },
   C_rail_bolts: (c) => c.kit.part("zinc", toRack(c, FAR, loose(c).bolts)),
   C_loose_rails: (c) => { const q = loose(c); return (["rack_paint", "liner", "zinc"] as const).map((m) => c.kit.part(m, toRack(c, FAR, q[m]))); },
 };
+/** Made across and along the racks, used in the model's frame. */
+export const components: GroupModule["components"] = Object.fromEntries(Object.entries(made).map(([id, f]) => [id, (c: C) => toModel(c, f(c) as Part | Part[])]));

@@ -2,11 +2,11 @@
 // them. In a cell's own frame x points along the row toward its plus posts, y across the row, z up from the underside of its jar.
 // The pieces of the open cell are separate closed solids that only touch, so that it can be cut. Sizes: params/cell.toml.
 import type { GroupModule } from "../../../generator/assemble.ts";
-import type { Mesh } from "../../../generator/kit.ts";
+import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { carved, pierced } from "../../../generator/skin.ts";
 import { bends, copies, cylinder, pipe, turned } from "../../../generator/lattice.ts";
-import { BACK, FAR, FRONT, NEAR, along, alongX, alongY, atCells, block, cells, extrude, merge, pitch, place, post, rotate, sheet, sixSided, spot, square, strip, stub, way, type C, type Cell } from "./place.ts";
+import { BACK, FAR, FRONT, NEAR, along, alongX, alongY, atCells, block, cells, extrude, merge, pitch, place, post, rotate, sheet, sixSided, spot, square, strip, stub, toModel, way, type C, type Cell } from "./place.ts";
 
 const range = (n: number) => [...Array(n).keys()], both = [-1, 1];
 const of = (c: C) => ({ n: (k: string) => c.p(`cell.${k}`), a: (k: string) => c.arr(`cell.${k}`) as number[], l: (k: string) => c.arr(`cell.${k}`) as number[][] });
@@ -116,7 +116,7 @@ function cablePair(c: C, end: number, from: [number, number], to: [number, numbe
   return got;
 }
 
-export const components: GroupModule["components"] = {
+const made: GroupModule["components"] = {
   C_jar: (c) => {
     const { a, n } = of(c), [x, t] = a("rests") as [number, number], half = a("size")[0]! / 2 - a("wall")[0]!;
     return [c.kit.part("clear_jar", jar(c, 5)), c.kit.part("clear_rest", merge(both.map((s) => block(c, [-half, half], [s * x - t / 2, s * x + t / 2], [a("wall")[1]!, n("plate_foot")])))), c.kit.part("dark_plastic", lines(c))];
@@ -176,7 +176,10 @@ export const components: GroupModule["components"] = {
     });
     return (["plated", "insulator", "rack_paint", "zinc"] as const).map((m) => c.kit.part(m, merge(mine.map((q) => q[m]))));
   },
-};
+};/** The parts of the opened cell are made in its own frame; everything else across and along the racks, and used in the model's frame. */
+const IN_CELL = new Set(["C_jar", "C_cover", "C_flame_arrester", "C_posts", "C_positive_plates", "C_negative_plates", "C_separators", "C_acid"]);
+export const components: GroupModule["components"] = Object.fromEntries(Object.entries(made).map(([id, f]) => [id, IN_CELL.has(id) ? f : (c: C) => toModel(c, f(c) as Part | Part[])]));
+
 /** All plates of one kind with their tabs. */
 function plateSet(c: C, kind: 0 | 1): Mesh {
   const { a, n } = of(c), [w, h] = a("plate") as [number, number], t = a("plate_thick")[kind]!, [lw, top] = a("lug") as [number, number], y = a("lug_bars")[kind]!, z0 = n("plate_foot"), z1 = z0 + h;

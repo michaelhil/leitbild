@@ -41,12 +41,12 @@ basis = "convention"
 tier = "layout"
 evidence = "Who works at the back row stands with the front of the body so far before the front uprights. Own."
 
-# How each part comes out: straight moves [x, y, z] one after the other, metres in the model's frame (x across the racks, y along them). The order is
+# How each part comes out: straight moves [x, y, z] one after the other, metres in the model's frame (x along the racks, y across them). The order is
 # in spec/rig.toml [ways]. First the way out, which tools/ways.ts checks against everything else; then to where it can be seen.
 [ways]
-cover = { value = [[0, 0, 0.35], [-0.62, 0, 0], [0, 0, -0.3]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up off the vents, then away behind the rack." }
-connectors = { value = [[0, 0, 0.3], [1.25, 0, 0], [0, -0.6, 0], [0, 0, -0.2]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off the posts, then over the front row into the aisle." }
-rail_bolts = { value = [[0.4, 0, 0], [0.62, 0, 0]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out toward the aisle, above the cover of the front row." }
-rails = { value = [[0, 0, 0.35], [0.74, 0, 0], [0, 0, -0.35]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up until the clamps are clear of the jars, then over the front row into the aisle." }
-foam = { value = [[0, 0, 0.68], [1.25, 0, 0], [0, 0.55, 0], [0, 0, -0.5]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the gaps between the jars, then into the aisle." }
-cell = { value = [[0, 0, 0.52], [1.418, 0, 0]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own. Up until its underside is above the middle uprights, then over the front row to the middle of the aisle, where it hangs." }
+cover = { value = [[0, 0, 0.35], [0, 0.62, 0], [0, 0, -0.3]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up off the vents, then away behind the rack." }
+connectors = { value = [[0, 0, 0.3], [0, -1.25, 0], [-0.6, 0, 0], [0, 0, -0.2]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off the posts, then over the front row into the aisle." }
+rail_bolts = { value = [[0, -0.4, 0], [0, -0.62, 0]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out toward the aisle, above the cover of the front row." }
+rails = { value = [[0, 0, 0.35], [0, -0.74, 0], [0, 0, -0.35]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up until the clamps are clear of the jars, then over the front row into the aisle." }
+foam = { value = [[0, 0, 0.68], [0, -1.25, 0], [0.55, 0, 0], [0, 0, -0.5]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the gaps between the jars, then into the aisle." }
+cell = { value = [[0, 0, 0.52], [0, -1.418, 0]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own. Up until its underside is above the middle uprights, then over the front row to the middle of the aisle, where it hangs." }

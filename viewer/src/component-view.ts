@@ -437,13 +437,14 @@ export class ComponentView {
     this.cap(); this.draw();
   }
 
-  /** A lid over the opening a part has left: a disc as wide as the part, where its foot stood. */
+  /** A lid over the opening a part has left, where its foot stood: a disc as wide as the part, or, under a long one, a board as long and wide. */
   private cover() {
     for (const o of [...this.lids.children] as THREE.Mesh[]) { this.lids.remove(o); o.geometry.dispose(); (o.material as THREE.Material).dispose(); }
     if (!this.look.covers?.length) return;
     this.part({}); const at = this.look.covers.map((n) => this.bounds(n)); this.part(this.look.out);
     for (const b of at) {
-      const size = b.getSize(new THREE.Vector3()), r = Math.max(size.x, size.z) / 2, lid = new THREE.Mesh(new THREE.CylinderGeometry(r, r, r * .06, 48), new THREE.MeshStandardMaterial({ color: LID, roughness: .7, stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp }));
+      const size = b.getSize(new THREE.Vector3()), long = Math.max(size.x, size.z) > 1.5 * Math.min(size.x, size.z), r = (long ? Math.min(size.x, size.z) : Math.max(size.x, size.z)) / 2;
+      const lid = new THREE.Mesh(long ? new THREE.BoxGeometry(size.x, r * .06, size.z) : new THREE.CylinderGeometry(r, r, r * .06, 48), new THREE.MeshStandardMaterial({ color: LID, roughness: .7, stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp }));
       b.getCenter(lid.position).setY(b.min.y + r * .03); lid.castShadow = lid.receiveShadow = true; this.lids.add(lid);
     }
   }

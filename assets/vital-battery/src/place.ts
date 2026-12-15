@@ -1,7 +1,7 @@
 // Where the cells stand. The far rack (toward -X) holds the cell that is changed; the near one is the same, turned half round. Current runs
 // along one row of a rack and back along the other, so the cells of two neighbouring rows are turned against each other.
 import type { GroupModule } from "../../../generator/assemble.ts";
-import type { Mesh } from "../../../generator/kit.ts";
+import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { extrude, merge, place, rotate } from "../../../generator/lattice.ts";
 
@@ -10,6 +10,9 @@ export const FAR = 0, NEAR = 1, FRONT = 0, BACK = 1;
 /** One of the sixty: its rack, its row, which of the row (from 0), the middle of its underside, and its turn about the upright axis. */
 export interface Cell { rack: number; row: number; nth: number; at: Vec3; turn: number; changed: boolean }
 
+/** The racks are made with x across the aisle (the far rack toward -x) and y along them; the model has them along X, the far rack toward +Y,
+ *  and its origin under the middle of the far rack's front row, so that a cut through it goes across the plates of that row. */
+export const toModel = (c: C, parts: Part | Part[]): Part[] => [parts].flat().map((p) => ({ ...p, mesh: place(rotate(p.mesh, [0, 0, 1], -Math.PI / 2), [0, -(c.p("rack.aisle") / 2 + (c.arr("rack.rows") as number[])[0]!), 0]) }));
 /** A place given out from a rack's front, along its middle, and up. */
 export const spot = (c: C, rack: number, out: number, along: number, z: number): Vec3 => [(rack === FAR ? -1 : 1) * (c.p("rack.aisle") / 2 + out), c.p("rack.middle") + along, z];
 /** A mesh made for a rack (x toward the aisle from its front, y along it), brought to that rack. */

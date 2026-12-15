@@ -5,13 +5,14 @@
 # Names: a part of the shared component called "row-cables" is the node C_row_cables here, and its connection "positive" is at D_positive.
 # One cell is drawn open, with its plates, acid and posts as parts of their own (C_cell); the other fifty-nine are one node.
 #
-# Frame: metres, radians, right-handed, Z up. X runs across the aisle: the far rack stands at -X and looks toward +X. Y runs along the racks.
+# Frame: metres, radians, right-handed, Z up. X runs along the racks. Y runs across the aisle: the far rack stands toward +Y and looks
+# toward -Y. The sources (src/) make the racks across and along and turn them into this frame once (toModel in place.ts).
 
 asset = "vital-battery"
 title = "Vital battery"
-frame = "Metres, right-handed, Z up. The origin is on the floor, half-way between the two racks and 55 mm beside the middle of their length, so that a cut through it goes through a positive plate and its posts. X points across the aisle from the rack whose cell is changed to the other one."
+frame = "Metres, right-handed, Z up. The origin is on the floor under the middle of the front row of the rack whose cell is changed, 55 mm beside the middle of its length, so that a cut through it goes across the plates of that row. X runs along the racks; Y points from the other rack across the aisle to this one."
 groups = ["rack", "cell"]
-stage = { min = [-1.9, -2.1, 0.0], max = [1.9, 2.1, 1.2] }
+stage = { min = [-2.1, -2.8, 0.0], max = [2.1, 1.0, 1.2] }
 
 [materials]
 rack_paint    = { color = "#6b7d87", metallic = 0.0, roughness = 0.46 }    # racks: painted steel
@@ -54,8 +55,8 @@ parent = "C_vital_battery"
 group = "cell"
 label = "Cell to be replaced"
 assembly = true
-pos = ["-rack.aisle / 2 - rack.rows[1]", "rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap)", "rack.shelf[1]"]
-rpy = ["0", "0", "-pi / 2"]
+pos = ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap)", "-(-rack.aisle / 2 - rack.rows[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1]"]
+rpy = ["0", "0", "-pi / 2 - pi / 2"]
 [nodes.C_jar]
 parent = "C_cell"
 group = "cell"
@@ -162,18 +163,18 @@ label = "Foam between the other jars"
 [nodes.D_positive]
 parent = "C_terminal_plates"
 label = "Plus: charger and loads, behind the battery switch"
-pos = ["rack.aisle / 2 + rack.rows[0]", "rack.middle - cell.end_plate[3] - cell.end_plate[2]", "rack.shelf[0] + cell.bar[3] + (cell.bar[1] - cell.end_plate[1]) / 2 + 2 * cell.end_plate[4]"]
-rpy = ["pi / 2", "0", "0"]
+pos = ["rack.middle - cell.end_plate[3] - cell.end_plate[2]", "-(rack.aisle / 2 + rack.rows[0]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[0] + cell.bar[3] + (cell.bar[1] - cell.end_plate[1]) / 2 + 2 * cell.end_plate[4]"]
+rpy = ["pi / 2", "0", "-pi / 2"]
 [nodes.D_negative]
 parent = "C_terminal_plates"
 label = "Minus: charger and loads, behind the battery switch"
-pos = ["-rack.aisle / 2 - rack.rows[0]", "rack.middle - cell.end_plate[3] - cell.end_plate[2]", "rack.shelf[0] + cell.bar[3] + (cell.bar[1] - cell.end_plate[1]) / 2 + 2 * cell.end_plate[4]"]
-rpy = ["pi / 2", "0", "0"]
+pos = ["rack.middle - cell.end_plate[3] - cell.end_plate[2]", "-(-rack.aisle / 2 - rack.rows[0]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[0] + cell.bar[3] + (cell.bar[1] - cell.end_plate[1]) / 2 + 2 * cell.end_plate[4]"]
+rpy = ["pi / 2", "0", "-pi / 2"]
 [nodes.D_ground]
 parent = "C_racks"
 label = "Earth of the racks"
-pos = ["-rack.aisle / 2 - rack.uprights[2]", "rack.middle - (rack.frames[0] - 1) / 2 * rack.frames[1] - rack.upright[0] / 2 - rack.earth[2] - rack.earth[4]", "rack.earth[0]"]
-rpy = ["pi / 2", "0", "0"]
+pos = ["rack.middle - (rack.frames[0] - 1) / 2 * rack.frames[1] - rack.upright[0] / 2 - rack.earth[2] - rack.earth[4]", "-(-rack.aisle / 2 - rack.uprights[2]) - (rack.aisle / 2 + rack.rows[0])", "rack.earth[0]"]
+rpy = ["pi / 2", "0", "-pi / 2"]
 
 # ---- taking it apart, in this order: what is above and before the cell, then the cell itself
 [ways]
@@ -190,16 +191,16 @@ node = "C_cell_connectors"
 label = "Joints of the cell's connectors"
 things = "joints"
 points = [
-  ["-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle - cell.cross_bars[0] - 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
-  ["-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle - cell.cross_bars[0]", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
-  ["-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle + cell.cross_bars[0]", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
-  ["-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle + cell.cross_bars[0] + 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
-  ["-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle - cell.cross_bars[0] - 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
-  ["-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle - cell.cross_bars[0]", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
-  ["-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle + cell.cross_bars[0]", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
-  ["-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)", "rack.middle + cell.cross_bars[0] + 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["rack.middle - cell.cross_bars[0] - 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "-(-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["rack.middle - cell.cross_bars[0]", "-(-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["rack.middle + cell.cross_bars[0]", "-(-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["rack.middle + cell.cross_bars[0] + 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "-(-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["rack.middle - cell.cross_bars[0] - 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "-(-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["rack.middle - cell.cross_bars[0]", "-(-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["rack.middle + cell.cross_bars[0]", "-(-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["rack.middle + cell.cross_bars[0] + 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "-(-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
 ]
-stand = ["-rack.aisle / 2 + rack.toes", "rack.middle", "0"]
+stand = ["rack.middle", "-(-rack.aisle / 2 + rack.toes) - (rack.aisle / 2 + rack.rows[0])", "0"]
 on = "floor"
 over = "C_cover_before_cell"
 
