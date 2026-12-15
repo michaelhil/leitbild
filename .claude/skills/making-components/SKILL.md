@@ -261,6 +261,7 @@ then copy, then Synergon; say beforehand what users lose (with the pump: undo hi
 | At most 150,000 triangles, 4 MB, 80 draw primitives | check: budget |
 | One cut explains how it works; the five rules for looks; not cheaper than the pump | designer |
 | Job and run hold, and the job shows step 7's list | `bun tools/jobs.ts`; `bun test ./jobs ./simulations`; engineer |
+| It has its picture in the gallery, of the model as it is now | `bun tools/component-pictures.ts`, commit what it writes |
 | Every view opens from its link | `bun tools/component-links-check.ts <id>`, 1 minute |
 
 A red line blocks the merge; so does a finding that misleads a reader or could hurt somebody. "Could be better" does not.

@@ -3275,3 +3275,12 @@ Also on their word: gravel is heard when it is dug or poured; the button says *C
 - The page waits when its window is left. It listened in a way that also heard every button lose the keyboard to the next one: so each second click paused the run and let go of the keys. The check had clicked by script, which moves no keyboard; it now clicks with a real mouse, all buttons twice, with an arrow held ([what went wrong](77-wheel-loader/how-it-was-done.md#what-went-wrong-and-how-it-was-put-right)).
 - For a novice: any button or drawn lever starts a run that waits; a second press on Carry no longer stops it half way; Dig says when the bucket is down already; "Paused" says how to go on.
 - A stone was a short tone that fades, which is what a bubble is. It is now a crack of noise: the strongest frequency stands 13 dB above the middle one instead of 45.
+
+## 2026-12-15 · The component page opens as a gallery
+
+**22:40** — The owner: "I want to have a grid gallery that shows a picture of each component / asset, not just the name. Also take away the components at the end that dont have a model yet". Done ([the gallery](50-implementation/component-page.md#the-gallery)).
+
+- `/components/` is a page of 37 pictures under four headings, on a phone two in a row. A component that is pressed takes its place; Back ends where the gallery stood.
+- The 29 types of the plant simulation, the only ones without a model, are out of it. Their own addresses still open, and the list as data still has them.
+- The pictures are photographed on the component page itself (`bun tools/component-pictures.ts`), each component alone and equally large, 0.6 MB in all, loaded as they come into sight.
+  Each is named after the model it shows, and a test fails while one is missing or shows an earlier model: who changes a model makes its picture again.

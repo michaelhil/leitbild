@@ -58,7 +58,7 @@ export async function startComponentApp() {
   /** What is drawn at this moment: while something moves, or is being slid, ahead of the address. `apart`: how many steps it is taken apart.
    *  `framed`: what the camera was last turned to, empty before the first time. */
   let look: Look = PLAIN, apart = 0, framed = "", beside: boolean | undefined, stood: Scene | undefined, view: ComponentView | undefined, ready: Promise<boolean> | undefined;
-  let turn = 0, going = 0, find = "", moreOpen = false, seen = new Set<string>(), words: string[] = [], later = 0;
+  let turn = 0, going = 0, find = "", left = 0, moreOpen = false, seen = new Set<string>(), words: string[] = [], later = 0;
   const to = (change: At) => hrefOf({ ...at, ...change });
   /** At rest only: a browser stops listening to a page that changes its address too often. */
   const write = () => { clearTimeout(later); later = 0; if (hrefOf(at) !== (location.hash || "#")) try { history.replaceState(null, "", hrefOf(at)); } catch { later = window.setTimeout(write, 1000); } };
@@ -338,17 +338,20 @@ export async function startComponentApp() {
     reaching = startReach(card!.work!, w, at, next, (change) => { put(change); if (reaching) picture(false); }, (s) => { stood = s; if (view?.placed && ready) void view.person(true, people, { work: w, k: s.place, feet: s.feet, edge: s.edge, sex: s.body.sex, shape: s.body.shape, points: s.points }).catch(() => {}); }); stage.append(reaching.aside);
     tell(["reach", w.id], "See and reach", [...home("jobs"), ...(work ? [[work.job.label, () => ({ ...at, reach: undefined, who: undefined, below: undefined, view: undefined })] as [string, () => At]] : [])], reaching.head, reaching.body, { cls: "cp-jobscroll cp-reach", foot: reaching.note, name: w.label });
   }
+  /** The gallery: every component that has a model, by its picture. It takes the whole page, and stands where it was left when somebody comes back. */
   function drawList() {
     const search = h("input", "cp-search"); search.type = "search"; search.placeholder = "Find a component"; search.setAttribute("aria-label", "Find a component"); search.value = find;
-    const rows = h("div", "cp-list");
-    const shown = (from: string) => list.some((x) => x.from === from && x.model);       // what can be looked at comes first
-    const fill = () => {
-      const q = find.trim().toLowerCase(), hits = list.filter((x) => (x.label + " " + x.from).toLowerCase().includes(q));
-      rows.replaceChildren(...[...new Set(hits.map((x) => x.from))].sort((a, b) => Number(shown(b)) - Number(shown(a)) || a.localeCompare(b)).flatMap((from) => [h("h2", "cp-head2", from), ...hits.filter((x) => x.from === from).map((x) => {
-        const a = h("a", "cp-item", icon(x.model ? "cube" : "layers"), h("span", null, x.label), x.parts ? h("small", null, x.parts === 1 ? "1 part" : `${x.parts} parts`) : null); a.href = hrefOf({ id: x.id }); return a;
-      })]), ...(hits.length ? [] : [h("p", "cp-none", "No component has that name.")]));
+    const rows = h("div", "cp-list"), all = list.filter((x) => x.model), of = (from: string) => all.filter((x) => x.from === from).length;
+    const tile = (x: CardList[number]) => {
+      const img = h("img"); img.alt = ""; img.width = 640; img.height = 480; img.loading = "lazy"; img.decoding = "async"; if (x.picture) img.src = "/components/" + x.picture;
+      const a = h("a", "cp-tile", h("span", "cp-shot", x.picture ? img : icon("cube")), h("strong", null, x.label), x.parts ? h("small", null, x.parts === 1 ? "1 part" : `${x.parts} parts`) : null); a.href = hrefOf({ id: x.id }); return a;
     };
-    search.oninput = () => { find = search.value; fill(); }; fill(); tell(["list"], "Components", [], [search], [rows]);
+    const fill = () => {
+      const q = find.trim().toLowerCase(), hits = all.filter((x) => (x.label + " " + x.from).toLowerCase().includes(q));
+      // the largest group first; those of a single component share a row
+      rows.replaceChildren(...[...new Set(hits.map((x) => x.from))].sort((a, b) => of(b) - of(a) || a.localeCompare(b)).map((from) => h("section", "cp-group", h("h2", "cp-head2", from), ...hits.filter((x) => x.from === from).map(tile))), ...(hits.length ? [] : [h("p", "cp-none", "No component has that name.")]));
+    };
+    search.oninput = () => { find = search.value; fill(); }; fill(); const { scroll } = tell(["list"], "Components", [], [search], [rows]); scroll.scrollTop = left; scroll.onscroll = () => { left = scroll.scrollTop; };
   }
 
   /** The same address without what is not there (any more): for a part the one it was in, for a number out of range the nearest, for anything
@@ -378,8 +381,9 @@ export async function startComponentApp() {
     if (card?.id !== at.id) delete stage.dataset.state; const mine = ++turn, next = list.some((x) => x.id === at.id) ? await cardOf(at.id!) : undefined; if (mine !== turn) return;
     run?.stop(); run?.aside?.remove(); reaching?.aside.remove(); run = reaching = undefined; gone = "";
     if (card !== next || !next) { view?.halt(); card = next; look = PLAIN; apart = 0; framed = ""; beside = undefined; ready = undefined; }
+    shell.classList.toggle("cp-all", !card);
     if (!card) {
-      part = work = through = undefined; gone = at.id ? "component" : ""; if (gone) { at = {}; write(); } view?.hide(); canvas.hidden = true; delete stage.dataset.state; tools.replaceChildren(); move.hidden = true; note.replaceChildren(h("p", null, "Choose a component.")); drawList(); return;
+      part = work = through = undefined; gone = at.id ? "component" : ""; if (gone) { at = {}; write(); } view?.hide(); canvas.hidden = true; delete stage.dataset.state; tools.replaceChildren(); move.hidden = true; note.replaceChildren(); drawList(); return;
     }
     at = real(); if (gone) write(); else if (hrefOf(at) !== location.hash) put({});
     const job = work?.job; work = workAt(card, at); through = card.work?.find((w) => w.id === at.reach); if (job !== work?.job) seen = new Set();
