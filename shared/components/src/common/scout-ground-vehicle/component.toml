@@ -125,8 +125,8 @@ label = "Hull"
 [types.hull.properties]
 function = { value = "A dry, closed box between the tracks with a light shell over them. Inside, behind each other: computers, the drive of the flippers, the foot of the mast, the batteries. A stop button on each side at the rear." }
 material = "Welded aluminium, painted"
-mass = { value = "84 kg", range = 20, evidence = "Box and shell 54, computers 12, flipper drive 10, cables and seals 8." }
-density = { value = "7000 kg/m3", class = "computed", evidence = "84 kg over the 12.0 l its closed shape holds as drawn." }
+mass = { value = "88 kg", range = 20, evidence = "Box and shell 54, computers 12, flipper drive 10, cables and seals 8, brackets under the deck for rails and eyes 4." }
+density = { value = "7330 kg/m3", class = "computed", evidence = "88 kg over the 12.0 l its closed shape holds as drawn." }
 removable = false
 
 [types.rails]
@@ -135,8 +135,8 @@ label = "Rails, lamps and tow eyes"
 [types.rails.properties]
 function = { value = "Tubes along both sides of the deck to tie a load to and to lift by, two white lamps in front, two red ones behind, an eye for a rope at each end." }
 material = "Steel tube, rubber blocks"
-mass = { value = "11 kg", range = 4 }
-density = { value = "13110 kg/m3", class = "computed", evidence = "11 kg over the 0.84 l that is drawn. Steel would make 6.6 kg: the tubes are drawn too thin or our 11 kg are too many. To be settled when the machine is finished." }
+mass = { value = "7 kg", range = 2, evidence = "The tubes as drawn, solid, 6.6 kg; the lamps with their leads the rest. The brackets they are screwed to count with the hull." }
+density = { value = "8330 kg/m3", class = "computed", evidence = "7 kg over the 0.84 l that is drawn." }
 removable = false
 
 [types.battery-pack]

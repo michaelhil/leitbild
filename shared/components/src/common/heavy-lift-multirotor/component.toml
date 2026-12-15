@@ -34,7 +34,7 @@ wind-limit = { value = "12 m/s", label = "Strongest wind to fly in", class = "do
 temperature = { value = [253, 318], unit = "K", label = "Air it works in, −20 to +45 °C", class = "document", evidence = "[1] That ours does not spray below freezing is our own rule." }
 crew = { value = "2 count", label = "People at the landing place", class = "decided", evidence = "One flies, one loads and changes batteries. Two pilots at two places can hand it over to each other [9]." }
 # flight: the names every flyer shares
-rotors = { value = "8 count", label = "Rotors", class = "document", evidence = "[1]" }
+rotors = { value = "8 count", label = "Rotors", class = "document", evidence = "[1] Two on each of four arms, one above the other." }
 rotors-per-arm = { value = "2 count", label = "Rotors on each arm, one above and one below", class = "document", evidence = "[5] Four axes, eight propellers." }
 rotor-diameter = { value = "1.375 m", label = "Diameter of a rotor", class = "document", evidence = "[1] Two folding blades, 54 inches." }
 time-empty = { value = "29 min", label = "Time in the air, no load", class = "document", evidence = "[1] Hovering, both batteries, until they are empty, in still air at sea level. Count on less." }
@@ -48,7 +48,7 @@ cruise-speed = { value = "15 m/s", label = "Usual speed on the way", class = "do
 climb-speed = { value = "5 m/s", label = "Climbs at, at most", class = "document", evidence = "[1] With 30 kg." }
 sink-speed = { value = "3 m/s", label = "Comes straight down at, at most", class = "document", evidence = "[1] With 30 kg; 5 m/s while it also flies forward." }
 touch-speed = { value = "1.5 m/s", range = 0.5, label = "Hardest touch-down it stands", evidence = "Own estimate for tube skids without springs. Not published. It comes down the last three metres at 0.5 m/s." }
-greatest-lean = { value = "30 deg", label = "Leans at most", class = "document", evidence = "[1]" }
+greatest-lean = { value = "30 deg", label = "Leans at most", class = "document", evidence = "[1] As stated there." }
 turn-rate = { value = "10 rpm", range = 3, label = "Turns on the spot at, at most (10 rpm is 60 degrees a second)", evidence = "Own estimate: slower than the 100 degrees a second of small ones, for its weight sits far out. Not published." }
 greatest-thrust = { value = "1600 N", range = 150, label = "Greatest lift of all rotors together", class = "computed", evidence = "Not published for it. A bigger sprayer's motors pull 56 kg each, 1.65 times its highest weight [8]; for 95 kg that is 1,540 N. From 32 kW of motor power against 13.2 in hover, by the power 1.5, 1,680 N. The sprayer with the same motors lifts 103 kg." }
 # camera
@@ -70,9 +70,9 @@ range-loaded = { value = "16 km", unit = "km", label = "Farthest it flies, full 
 # sizes and drive
 motor-spacing = { value = [1.5, 1.65], unit = "m", label = "Between the motors, lengthwise and across", class = "decided", evidence = "A little squarer than the real one, whose outer sizes [1] leave 1.43 and 1.71 m." }
 size-folded = { value = [1.13, 0.83, 0.95], unit = "m", label = "Folded: length, width, height", class = "computed", evidence = "Four arms of 0.74 m folded beside the body; the width is that of the skids. The real one 1.12 x 0.76 x 1.03 m [1]." }
-mass-without-batteries = { value = "42.5 kg", label = "Weight without batteries", class = "document", evidence = "[1]" }
-rotor-power = { value = "4 kW", label = "Power of each of the eight motors, at most", class = "document", evidence = "[1]" }
-battery-size = { value = [316, 152, 279], unit = "mm", label = "A battery: length, width, height", class = "document", evidence = "[1]" }
+mass-without-batteries = { value = "42.5 kg", label = "Weight without batteries", class = "document", evidence = "[1] As stated there." }
+rotor-power = { value = "4 kW", label = "Power of each of the eight motors, at most", class = "document", evidence = "[1] As stated for one motor." }
+battery-size = { value = [316, 152, 279], unit = "mm", label = "A battery: length, width, height", class = "document", evidence = "[1] As stated." }
 voltage = { value = "52.2 V", label = "Voltage", class = "document", evidence = "[1] 52.22 V, 38 Ah, each battery." }
 charge-time = { value = [27, 37], unit = "min", label = "Charging from empty: one battery, both at once", class = "document", evidence = "[9] 26.5 and 36.6 min on the maker's own charger. A battery takes 5.7 kW at most [1], so less than 21 min is not possible." }
 change-time = { value = "2 min", range = 1, label = "New batteries and the next load", evidence = "Own estimate. How long it takes to change a load is not published." }
@@ -187,7 +187,7 @@ label = "Battery"
 function = { value = "Two side by side, pushed in from above until they click. Both together last 18 minutes with a full load. Below +10 °C they warm themselves first." }
 material = "Lithium cells in a ribbed plastic case"
 count = "2 count"
-mass = { value = "11.3 kg", range = 0.2, class = "document", evidence = "[1]" }
+mass = { value = "11.3 kg", range = 0.2, class = "document", evidence = "[1] As stated for one battery." }
 density = { value = "850 kg/m3", class = "computed", evidence = "11.3 kg over the 13.4 l its closed shape holds as drawn." }
 removable = true
 before-lifting = { value = ["Motors still, machine switched off", "Lid open"], evidence = "The first after [3] p. 42." }
@@ -239,7 +239,7 @@ is = "machine-part"
 label = "Cargo box"
 [types.load-box.properties]
 function = { value = "A foam box in an aluminium frame for parcels, tools, medicine or food. Its left side is a flap, so it can be emptied while it hangs on the machine." }
-material = { value = "Hard foam, aluminium frame", class = "document", evidence = "[1]" }
+material = { value = "Hard foam, aluminium frame", class = "document", evidence = "[1] As stated there." }
 mass = { value = "4.5 kg", range = 1, class = "decided", evidence = "Empty, with its plate. The real one 3 kg [1]. That leaves 25.5 kg for the goods." }
 density = { value = "38 kg/m3", class = "computed", evidence = "4.5 kg over the 117.5 l its closed shape holds as drawn; really it is hollow." }
 removable = true

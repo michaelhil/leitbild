@@ -22,10 +22,6 @@ landing-from = { value = "3 m", label = "Height above the ground from which it c
 take-off-height = { value = "5 m", label = "Rises to this height by itself", class = "decided", evidence = "Our choice: above people and loads." }
 landing-slope = { value = "12 deg", range = 4, label = "Steepest ground it can stand on", evidence = "Own estimate. The mildest side of our bank has 15 degrees." }
 hover-pace = { value = "8 m/s", range = 2, label = "Speed over the ground that a full lever asks of a winged machine on its rotors", class = "decided", evidence = "Our choice: such a hover is for the last hundred metres." }
-hover-kept = { value = "20 %", unit = "%", label = "Kept in its lift battery, beyond the stated time of hover", class = "computed", evidence = "The fact sheet of the vertical take-off aircraft: its 200 s leave a fifth, and take 7.2 kW." }
-side-area = { value = "0.8 m2", range = 0.3, label = "What the wind from the side meets of a winged machine on its rotors, with its drag number", evidence = "A pilot's judgement for body, booms and tail of one of 40 kg: some 70 N in 12 m/s." }
-change-height = { value = "60 m", range = 15, label = "Comes to this height on its wing before its rotors take over and bring it down", class = "decided", evidence = "The sum for the time of hover in the fact sheet of the vertical take-off aircraft: back and down from 60 m takes about 55 s of 200." }
-hover-low = { value = "25 %", unit = "%", label = "Its lift battery is low at", class = "decided", evidence = "Our choice: 50 seconds for one that has 200; coming down from 60 m takes about 55." }
 # the wing
 slowest = { value = 1.2, label = "Slowest it accepts on its wing, times the stall speed", class = "decided", evidence = "The usual margin, and the one in the fact sheets of both winged machines. In a bank more, for the wing then has to carry more." }
 rotors-help = { value = 1.1, range = 0.05, label = "Lift rotors help below so many times the stall speed", evidence = "Own estimate, chosen before the first run: between the stall and the slowest it accepts, so that a gust does not start them." }
