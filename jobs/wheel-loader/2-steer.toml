@@ -10,7 +10,7 @@ score = { touches = "at most 0 count" }
 [[step]]
 id = "off"
 do = "Let the parking brake off, choose forward and drive {speed}."
-say = "Slowly: you can steer at any speed, but a bend taken fast tips the machine over."
+say = "Slowly: you can steer at any speed, but a bend taken fast can tip the machine over."
 show = ["throttle"]
 until = { parking-brake = "off", direction = "forward", speed = "at least 3 km/h" }
 

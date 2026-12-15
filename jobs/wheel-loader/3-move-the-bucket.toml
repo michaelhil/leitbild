@@ -5,7 +5,6 @@ basis = "Carrying height is a fact of the component, from two manuals. The other
 note = "Only the real machine teaches the fine touch: a little lever, a slow bucket."
 begin = "yard"
 start = ["The parking brake is on", "Nobody is near or under the bucket"]
-score = { touches = "at most 0 count" }
 
 [[step]]
 id = "raise"

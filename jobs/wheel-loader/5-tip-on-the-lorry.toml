@@ -17,7 +17,7 @@ until = { edge = "at least 5.3 m" }
 [[step]]
 id = "in"
 do = "Choose forward, drive in slowly, and brake with the edge over the middle of the lorry."
-say = "Look from outside: from the seat nobody sees the gap. Go straight in. With the bucket up, a bend or hard braking tips the machine over."
+say = "Look from outside: from the seat nobody sees the gap. Go straight in. With the bucket up, a bend or hard braking can tip the machine over."
 show = ["throttle", "brake"]
 until = { over-lorry = "0.6 to 1.5 m", speed = "at most 0.2 km/h" }
 wrong = "Too fast for this near. Go at a walking pace, the foot on the brake."
@@ -34,9 +34,9 @@ wrong-when = { spill = "at least 300 kg" }
 
 [[step]]
 id = "out"
-do = "Look back, choose reverse and back straight out."
-say = "The bucket stays up until it is clear of the lorry: lowered too early, it comes down on the side."
-show = ["throttle"]
+do = "Roll the bucket back, look back, choose reverse and back straight out."
+say = "Hanging down, its edge is hardly higher than the lorry's side. The arms stay up until it is clear."
+show = ["tilt", "throttle"]
 until = { view = "rear", direction = "reverse", over-lorry = "at most -1.5 m" }
 
 [[step]]

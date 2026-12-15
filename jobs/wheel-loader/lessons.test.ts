@@ -45,7 +45,7 @@ const FILL: Parameters<typeof play>[1] = {
 };
 const TIP: Parameters<typeof play>[1] = {
   raise: () => ({ levers: { lift: 1, throttle: 1 } }), in: (q) => q["over-lorry"]! < .9 ? { set: { direction: "forward" }, levers: pedal(q, 2.5) } : { levers: { brake: 1 } }, tip: () => ({ set: { direction: "neutral" }, levers: { tilt: -1 } }),
-  out: (q) => ({ view: "rear", set: { direction: "reverse" }, levers: pedal(q, 4) }), down: (q) => stand(q, { "return-to-dig": "on" }),
+  out: (q) => q.angle! < 10 && q["over-lorry"]! > 0 ? { levers: { tilt: 1 } } : { view: "rear", set: { direction: "reverse" }, levers: pedal(q, 4) }, down: (q) => stand(q, { "return-to-dig": "on" }),
 };
 const HANDS: Record<string, typeof DRIVE> = { "1-drive-and-stop": DRIVE, "2-steer": STEER, "3-move-the-bucket": BUCKET, "4-fill-the-bucket": FILL, "5-tip-on-the-lorry": TIP };
 

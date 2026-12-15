@@ -37,9 +37,9 @@ const sideOf = (r: RoomRelease): Side => r.layer || r.kind === "display" || r.ki
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** A cut in the address: which side is taken away and how far along the model, "y,0.42" or "-x"; without a number, through the middle. */
 const CUT = /^(-?)([xyz])(?:,(0(?:\.\d+)?|1))?$/, cutText = (c: NonNullable<Look["cut"]>, at = true) => (c.away < 0 ? "-" : "") + c.axis + (at ? "," + Number(c.at.toFixed(3)) : "");
-/** What a name in the address stands for, where that is another word. */
 /** What a driven job is called where it is read and not driven. */
 const BRIEF = "Pre-job brief";
+/** What a name in the address stands for, where that is another word. */
 const GONE: Record<string, string> = { tab: "view", reach: "piece of work", apart: "part", hidden: "part" };
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 
