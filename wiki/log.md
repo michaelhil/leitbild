@@ -3202,3 +3202,13 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   time of 50 ms by the clock is now 500 ms, in Leitbild too. The owner: "take that into account for your testing and priortize deployment to prod. we
   can do load-related tests later when it is quieter". So the release's check ran with `CI=1`: longer waits, no frame rate and no count of what a
   second visit builds again; both had passed in the first full check of the day.
+- **Released** on the owner's word of the same day. Synergon `f90bbad` (release `20261215T124659Z-f90bbad`; check with `CI=1`, 85 results, none failed; upload and
+  switch 22 s). Seen on the public site in headless, muted Chrome: the ten pages, the coolant pump's and the ambulance's, each at one step of its job too, ready in
+  0.4 to 3.0 s without a console error. Leitbild `7a9b6509a` (release `20261215T162248Z-7a9b6509a8`): its library holds the facts of all ten, the same files as
+  here; its front page opens without a console error. No plant item in Leitbild names one of the ten yet, so its screens look as before: only the
+  coolant pump's panel links to a component page.
+- **Leitbild took four deploys**, three of them stopped by a test that depends on the clock, none by the app or the components: a sync held for 12 s is answered
+  early when the warm-up ends, 30 s after the process starts; two tests had a limit of 30 s of their own; a run nobody holds is closed after 30 s while a test
+  still works on it. The first and third were reproduced and mended; 179 hang limits of 15 to 60 s became two minutes. The fourth ran on a quiet Mac: 35 minutes
+  instead of more than an hour.
+- Owed on a quiet machine: the frame rate and the second-visit count on the released commit.
