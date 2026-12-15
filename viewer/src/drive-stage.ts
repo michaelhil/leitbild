@@ -40,7 +40,7 @@ function drawn(all: readonly Control[], input: DriveInput): Lever {
   }
   if (all.length === 1 && first!.c.from === 0) {
     // a pedal: pressed as far as the finger is up it. For the mouse, which has no second hand, it can be held where it is
-    const { c } = first!, fill = h("i"); let kept = false; well.classList.add("dr-pedal"); well.append(fill); const keep = button("Hold", () => { kept = !kept; keep.setAttribute("aria-pressed", String(kept)); if (!kept) input.pull(c.signal, undefined, "Mouse"); }, "dr-hold"); keep.title = "For the mouse: the pedal stays where you put it"; keep.setAttribute("aria-label", `Hold: ${short(c.label)}`); keep.setAttribute("aria-pressed", "false");
+    const { c } = first!, fill = h("i"); let kept = false; well.classList.add("dr-pedal"); well.append(fill); well.title = c.label; const key = caps(c.by[1])?.textContent ?? ""; well.dataset.key = key.length > 1 ? "␣" : key; const keep = button("Hold", () => { kept = !kept; keep.setAttribute("aria-pressed", String(kept)); if (!kept) input.pull(c.signal, undefined, "Mouse"); }, "dr-hold"); keep.title = "For the mouse: the pedal stays where you put it"; keep.setAttribute("aria-label", `Hold: ${short(c.label)}`); keep.setAttribute("aria-pressed", "false");
     hold((e) => { const b = well.getBoundingClientRect(); input.pull(c.signal, Math.min(1, Math.max(0, (b.bottom - e.clientY) / b.height * 1.1)), kind(e)); }, () => { if (!kept) input.pull(c.signal, undefined, "Mouse"); });
     return { at: h("div", "dr-foot", well, h("div", null, h("span", null, short(c.label)), h("div", null, caps(c.by[1]), keep))), show(v) { fill.style.height = (v[c.signal] ?? 0) * 100 + "%"; }, free() { if (kept) keep.click(); } };
   }
