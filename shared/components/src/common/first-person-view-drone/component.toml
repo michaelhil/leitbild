@@ -214,10 +214,10 @@ function = { value = "A short strip under each arm: red at the left front, green
 material = "Light-emitting diodes on a thin strip"
 removable = false
 
-[types.parcel]
+[types.load-parcel]
 is = "machine-part"
 label = "Parcel"
-[types.parcel.properties]
+[types.load-parcel.properties]
 function = { value = "A plain box under the belly, tied on with one strap. With it the machine is slow to turn and slow to stop, and flies a third as long." }
 material = "Grey cardboard"
 mass = { value = "2.5 kg", class = "decided", evidence = "The most it takes. Lighter ones are the rule." }
@@ -237,4 +237,4 @@ electronics = { is = "./electronics" }
 video-aerial = { is = "./video-aerial" }
 camera = { is = "./camera" }
 lamps = { is = "./lamps" }
-parcel = { is = "./parcel" }
+load-parcel = { is = "./load-parcel" }
