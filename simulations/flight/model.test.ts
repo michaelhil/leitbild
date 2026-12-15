@@ -112,9 +112,10 @@ describe("on its rotors in the wind", () => {
 });
 
 describe("the one whose lever is push", () => {
-  const up = (held = false) => { const m = rig(VIEWED, "air", { z: 60 }); if (held) m.run.set({ height: "held" }); return m; };
-  test("in the middle it just carries the weight, with and without its parcel", () => { for (const start of ["air", "loaded"]) { const m = rig(VIEWED, start, { z: 60 }); m.run.go(20); expect(m.state.z).toBeWithin(59.9, 60.1); } });
+  const up = (held = false, start = "air") => { const m = rig(VIEWED, start, { z: 60 }); expect(m.state.set.height).toBe("held"); /* a guest begins with its height held */ if (!held) m.run.set({ height: "hand" }); return m; };
+  test("in the middle it just carries the weight, with and without its parcel", () => { for (const start of ["air", "loaded"]) { const m = up(false, start); m.run.go(20); expect(m.state.z).toBeWithin(59.9, 60.1); } });
   test("leaning without more push it sinks, and held it does not", () => { const [m, h] = [up(), up(true)]; for (const q of [m, h]) { q.run.steer!({ ahead: .5 }); q.run.go(4); } expect(m.state.z).toBeLessThan(57); expect(m.state.vz).toBeLessThan(-1); expect(h.state.z).toBeWithin(59.9, 60.1); });
+  test("height held and the lever let go at full climb: no faster down than falling, and it stops within four seconds", () => { const m = up(true), s = m.state; m.run.steer!({ up: 1 }); m.run.go(2.5); const v = s.vz; expect(v).toBeGreaterThan(20); m.run.steer!({}); m.run.go(.5); expect((v - s.vz) / .5).toBeLessThan(G + 1); until(m, () => s.vz < 1, 20, .05); expect(m.run.time).toBeLessThan(6.5); });
   test("upwards only its pull limits it; held, its stated climb", () => { const m = up(); m.run.steer!({ up: 1 }); m.run.go(.2); expect(m.state.vz / .2).toBeWithin(.7 * (m.v.thrust / m.v.mass - G), m.v.thrust / m.v.mass - G); const h = up(true); h.run.steer!({ up: 1 }); h.run.go(8); expect(h.state.vz).toBeWithin(.9 * h.v.climb, 1.01 * h.v.climb); });
 });
 
