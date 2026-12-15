@@ -15,3 +15,4 @@ speed-factor = 1
 carry-capacity = "1 count"
 deliver-rule = "nearest-accepting"
 return-after-idle = "60 s"
+described-by = { value = "emergency-ambulance", class = "decided", evidence = "Which shared component (packages/components/src/common) describes the vehicle. A link only: no value here is taken from it." }

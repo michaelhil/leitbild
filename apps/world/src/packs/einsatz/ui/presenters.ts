@@ -176,6 +176,8 @@ export interface UnitCardView {
   readonly id: string
   readonly icon: string
   readonly title: string
+  /** The shared component whose page the card links to; absent when its type names none. */
+  readonly describedBy?: string | undefined
   readonly status: { readonly word: string; readonly tone: UnitTone; readonly due: string | null }
   readonly readOnly: string | null
   readonly recall: ButtonView
@@ -254,6 +256,7 @@ export const unitCard = (situation: Situation, unit: SituationUnit, options: Uni
     id: unit.id,
     icon: unit.icon,
     title: [unit.label, unit.typeLabel].join(' · '),
+    describedBy: unit.describedBy,
     status: { word: unit.status.word, tone: unit.status.tone, due: dueText(unit, elapsedS) },
     readOnly,
     recall: button(recallLabel, readOnly ?? destroyed ?? (loaded.length > 0 ? `Carrying ${joined(loaded)}: deliver first` : null)),
@@ -531,6 +534,8 @@ export interface SiteCardView {
   readonly id: string
   readonly icon: string
   readonly title: string
+  /** The shared component whose page the card links to; absent when its type names none. */
+  readonly describedBy?: string | undefined
   /** What a site that receives load shows: its accepting state, the toggle naming its effect, its slots; null for a place that receives none (a depot, an objective). */
   readonly receiving: {
     readonly accepting: string
@@ -549,6 +554,7 @@ export const siteCard = (site: SituationSite, elapsedS: number): SiteCardView =>
     id: site.id,
     icon: site.icon,
     title: `${site.label} · ${site.typeLabel}`,
+    describedBy: site.describedBy,
     receiving: accepting === null || slots === null ? null : {
       accepting: accepting ? dispatchWords.accepting : dispatchWords.notAccepting,
       toggle: accepting

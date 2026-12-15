@@ -81,6 +81,8 @@ export const unitTypeSchema = z.object({
   properties: z.array(propertySchema).max(24).default([]),
   lexicon: unitLexiconSchema.optional(),
   standingOrders: standingOrdersSchema.optional(),
+  /** The shared component (packages/components) that describes the real thing; its card links to that page, and no mechanic reads it. */
+  describedBy: configIdSchema.optional(),
   /** The library type a published unit type was expanded from (`library.ts`); a note only, read by nothing. */
   'expanded-from': configIdSchema.optional(),
 }).strict()

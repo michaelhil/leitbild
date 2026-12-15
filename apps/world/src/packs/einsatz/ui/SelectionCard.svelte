@@ -1,5 +1,6 @@
 <script lang="ts">
   import { House, X } from 'lucide-svelte'
+  import { componentPageHref } from '../../../core/external-screens.ts'
   import { einsatzColors } from '../colors.ts'
   import type { Stop, UnitOrderInput } from '../order-schema.ts'
   import { svgImageSource } from './einsatz-client.ts'
@@ -215,6 +216,7 @@
     {/if}
     {#each card.states as state, index (index)}<p class="state">{state}</p>{/each}
   {/if}
+  {#if (card.kind === 'unit' || card.kind === 'site') && card.describedBy !== undefined}<p><a class="about" href={componentPageHref(card.describedBy)} target="_blank" rel="noopener">About this component ↗</a></p>{/if}
 </article>
 
 <style>
@@ -284,5 +286,7 @@
   .unit-disclosure summary { display: list-item; padding-block: 13px; box-sizing: border-box; }
   .unit-disclosure summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   details ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: 12px; }
+  .about { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 12px; }
+  .about:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .num { font-variant-numeric: tabular-nums; }
 </style>

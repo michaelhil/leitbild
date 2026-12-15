@@ -33,3 +33,4 @@ deliver-rule          = { label = "Where it takes its loads" }
 return-after-idle     = { unit = "s", label = "Idle time before it returns to base" }
 rules-of-engagement   = { label = "Rules of engagement" }
 withdraw-when-damaged = { label = "Withdraws when damaged" }
+described-by          = { label = "Shared component that describes the real thing" }

@@ -13,3 +13,4 @@ off-first = { label = "Must be off first" }
 before-lifting = { label = "Before it is lifted" }
 before-refitting = { label = "Before it goes back" }
 leaves-open = { label = "Leaves an opening when it is out" }
+holds-pressure = { label = "Holds back pressure until that is let off" }
