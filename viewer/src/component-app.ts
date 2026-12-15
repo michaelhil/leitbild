@@ -388,7 +388,7 @@ export async function startComponentApp() {
     if (through) openReach(through); else if (sim && driven && work!.briefing) tell([driven.id, "brief"], BRIEF, home("jobs"), [h("p", "cp-about", driven.about)], new Lesson(driven, card, sim, "").brief(factOf), { cls: "cp-jobscroll", foot: driven.note }); else if (sim) openRun(sim, driven); else if (work) drawJob(); else drawCard();
     const yard = (run as Running | undefined)?.ready; if (yard) {      // a machine that is steered: it stands in a yard of its own, and the model alone is put away
       view?.hide(); ready = beside = undefined; framed = ""; canvas.hidden = move.hidden = true; stage.dataset.state = "loading"; tools.replaceChildren(); note.replaceChildren(h("p", null, "Loading the model."));
-      try { await yard; } catch (e) { if (mine === turn) { note.replaceChildren(h("p", null, "The yard did not open. " + (e instanceof Error ? e.message : ""))); stage.dataset.state = "failed"; } return; }
+      try { await yard; } catch (e) { if (mine === turn) { note.replaceChildren(h("p", null, "The place it moves in did not open. " + (e instanceof Error ? e.message : ""))); stage.dataset.state = "failed"; } return; }
       if (mine === turn) { note.replaceChildren(); stage.dataset.state = "ready"; } return;
     }
     if (!await (ready ??= load(card)) || mine !== turn) return;

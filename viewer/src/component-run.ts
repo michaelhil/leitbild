@@ -26,7 +26,7 @@ export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, has: Record<string, string | number>) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(has)) e.setAttribute(k, String(v)); return e; };
 const place = (r: Reading) => r.part && (r.made ? `${r.part}:${r.made}` : r.part);
-const clock = (t: number) => { const s = Math.floor(t), two = (x: number) => String(x).padStart(2, "0"); return (s >= 3600 ? Math.floor(s / 3600) + ":" + two(Math.floor(s / 60) % 60) : String(Math.floor(s / 60))) + ":" + two(s % 60); };
+export const clock = (t: number) => { const s = Math.floor(t), two = (x: number) => String(x).padStart(2, "0"); return (s >= 3600 ? Math.floor(s / 3600) + ":" + two(Math.floor(s / 60) % 60) : String(Math.floor(s / 60))) + ":" + two(s % 60); };
 const ends = (v: Read[string]): readonly [number, number] => typeof v === "number" ? [v, v] : v;
 const plain = (r: Pick<Reading, "unit" | "digits">, x: number) => number(Number(sign(r.unit).of(x).toFixed(r.digits)));
 /** "288 °C", "55 to 288 °C", "over 150 °C". */
@@ -34,6 +34,8 @@ export const told = (r: Pick<Reading, "unit" | "digits" | "end">, v: Read[string
   const s = sign(r.unit).sign, [lo, hi] = ends(v), end = r.end, text = end !== undefined && hi > end ? (lo > end ? "" : plain(r, lo) + " to ") + "over " + plain(r, end) : plain(r, lo) === plain(r, hi) ? plain(r, lo) : `${plain(r, lo)} to ${plain(r, hi)}`;
   return text + (s ? " " + s : "");
 };
+/** The same, or "unknown" for what can be anything on its whole scale: nobody is told a number that says nothing. */
+export const known = (r: Pick<Reading, "unit" | "digits" | "end" | "from" | "to">, v: Read[string]) => { const [lo, hi] = ends(v); return lo < hi && lo <= r.from && hi >= r.to ? "unknown" : told(r, v); };
 /** The top of a curve's scale: where it stands at first, or higher in quarters of that, as high as the curve goes. */
 export const scaleTop = (r: Pick<Reading, "from" | "to" | "end">, highest: number) => { const part = (r.to - r.from) / 4; return Math.min(r.end ?? Infinity, Math.max(r.to, r.from + Math.ceil((highest - r.from) / part - 1e-6) * part)); };
 
@@ -107,7 +109,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
       for (const m of p.marks) { m.line.setAttribute("y1", y(m.at)); m.line.setAttribute("y2", y(m.at)); }
       const over = (s: Sample) => { const [lo, hi] = ends(s.is[r.id]!), m = p.marks.find((m) => m.low && lo <= m.at) ?? p.marks.findLast((m) => !m.low && hi >= m.at); return m && { label: m.label, low: m.low, grave: m.last ? 2 as const : 1 as const }; }, then = over(at), now = over(samples.at(-1)!);
       const where = place(r); if (now && where) past[where] = Math.max(now.grave, past[where] ?? 0) as 1 | 2;
-      p.value.replaceChildren(h("span", null, told(r, at.is[r.id]!)), ...(then ? [h("small", then.grave > 1 ? "cp-stop" : "cp-alarm", then.grave > 1 && then.label === "stop" ? "past stop limit" : `${then.low ? "below" : "past"} the ${then.label}`)] : []));
+      p.value.replaceChildren(h("span", null, known(r, at.is[r.id]!)), ...(then ? [h("small", then.grave > 1 ? "cp-stop" : "cp-alarm", then.grave > 1 && then.label === "stop" ? "past stop limit" : `${then.low ? "below" : "past"} the ${then.label}`)] : []));
       p.cross.style.display = look === undefined ? "none" : ""; p.cross.setAttribute("x1", x(at.t).toFixed(1)); p.cross.setAttribute("x2", x(at.t).toFixed(1));
     }
     from0.textContent = clock(from); to0.textContent = clock(to); at0.textContent = look === undefined ? "" : clock(at.t); at0.style.left = x(at.t) / WIDE * 100 + "%";
