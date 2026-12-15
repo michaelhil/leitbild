@@ -1,8 +1,9 @@
 # The valve that shuts off the steam of a feedwater pump's turbine when it runs too fast, with its hand wheel, the rod that trips it and the overspeed trip at the turbine shaft. Fictional: no real valve has all these values.
 # For understanding and planning, not for carrying out work. Pages are those of the PDF.
 #
-# FOR THE BUILDER, decided: no take-apart view and no weights (nothing is lifted in this job, and no open source has the weight). One job: reset the trip by hand. See and reach in the open, no opening to reach through.
-# The states (open, tripped, turned shut, latched) are joints that move; a joint can follow another. No run. Of the turbine only a plain stub of its shaft is drawn, of the pump nothing; say so on the page.
+# Decided for the model: it comes apart as far as the latch, the linkage, the bonnet and the stem with its disc and pilot; their weights are worked out from our own sizes, since no open
+# source has a weight. One job: reset the trip by hand. See and reach in the open, from the floor and from a platform. The states (open, tripped, turned shut, latched) are joints that
+# move; a joint can follow another. No run: nobody publishes how fast it shuts. Of the turbine only a plain stub of its shaft is drawn, of the pump nothing; the page says so.
 # Sizes, joints and states: trip-throttle-valve.shape.md. The job: trip-throttle-valve.job-notes.md.
 #
 # Size from one maker ([1]), inside from a training drawing of another ([2] p. 16), forces from a third ([3]): no real valve has all these values.
@@ -24,7 +25,7 @@ evidence = "Own engineering judgement; read from no source."
 
 [properties]
 function = { value = "Shuts off the steam of a small turbine when it runs too fast or is told to stop, and stays shut until it has been latched again.", label = "What it does" }
-real-and-ours = { value = "Size from one maker, inside from a training drawing of another, forces from a third: no real valve has all these values. Stroke, screw, seat, spring, linkage, rod travel, heights, number of turns, and torque and force at the wheel are ours. Turbine and pump are not shown.", label = "What is real here and what is ours" }
+real-and-ours = { value = "Size from one maker, inside from a training drawing of another, forces from a third: no real valve has all these values. Stroke, screw, seat, pilot, spring, linkage, rod travel, heights, number of turns, the weights of the parts, the platform, and torque and force at the wheel are ours. Turbine and pump are not shown.", label = "What is real here and what is ours" }
 sources = { value = [
   "[1] Maker's bulletin 8C, throttle and trip valves, 2024, https://www.s-k.com/wp-content/uploads/2024/10/8C_throttle_trip_valves_brochure.pdf, read",
   "[2] Regulator's training manual, chapter 2.7, turbine-driven cooling system, 2011, https://www.nrc.gov/docs/ml1125/ml11258a311.pdf, read",
@@ -69,11 +70,12 @@ valve-temperature = { value = "422 K", allowed = [386, 422], label = "Hottest pl
 grease-interval = { value = "1.5 y", allowed = [1.5, 2], label = "Time between greasings", class = "document", evidence = "[3] p. 17: 18 to 24 months. One was left for about 20 and stuck (p. 29)." }
 valve-life = { value = "6 y", label = "Time after which it is changed", class = "document", evidence = "[3] p. 18: at least every 6 years; leaks at the seat grow with age." }
 reset-time = { value = "15 min", label = "Time for the whole task in an examination, walked through and not really done", class = "document", evidence = "[5] p. 130. In 1983 a pump ran again about 11 minutes after it had failed to start ([6] p. 8)." }
-before-touching = { value = ["Control room: is a start signal still there?", "No signal: steam valves before it shut, seen", "Signal there: steam stands at the valve, and the control room decides whether anybody goes in", "Breaker of the valve's motor opened, locked and tagged", "Control room: nobody presses trip until the job is done", "Trip valve seen shut, shaft seen standing still", "Gloves and long sleeves: up to 149 °C"], label = "Before a hand goes into the linkage, in this order" }
+before-touching = { value = ["Control room asked whether a start signal is still there", "Steam valves before it shut and seen shut, or the control room has decided who goes in with steam at the valve", "Breaker of the valve's motor opened, locked and tagged", "Control room: nobody presses trip until the job is done", "Trip valve seen shut, shaft seen standing still", "Gloves and long sleeves on: up to 149 °C"], label = "Before a hand goes into the linkage, in this order" }
 before-opening = { value = ["Why it tripped is known", "Governor ready, no fault on it", "Linkage in the reset position, tappet down", "Lever up and lying on the hook, seen", "Steam line drained and warm, water at the pump, guards on", "One person at the trip knob, nobody at the shaft or the exhaust"], label = "Before the wheel is turned open, in this order" }
-before-leaving = { value = ["Lever lies on the hook, stem is up: seen at the valve", "Trip rod free, nothing lies in the linkage", "Drive back to motor, lock and tag off its breaker", "Control room sees it open, trip lamp out"], label = "Before it is left ready, in this order" }
+before-leaving = { value = ["Lever lies on the hook, stem is up: seen at the valve", "Trip rod free, nothing lies in the linkage", "Drive changed back to its motor, lock and tag off its breaker", "Control room sees it open, trip lamp out"], label = "Before it is left ready, in this order" }
 trip-lever-bumped = { value = "Somebody working above bumped the trip lever at the linkage, and nobody noticed for half a day.", label = "What went wrong once at the trip lever", class = "document", evidence = "[6] p. 5, 9, 10." }
 # asked for, and found in no open source
+mass = { unit = "kg", label = "Mass of the valve with its drive" }
 spring-force = { unit = "kN", label = "Force of the closing spring" }
 rod-force = { unit = "N", label = "Force to push the trip rod back" }
 closing-time = { unit = "s", label = "Time in which it trips shut" }
@@ -102,18 +104,25 @@ label = "Body"
 function = { value = "Leads the steam over and down through a round seat and on to the governor valve." }
 material = "Cast steel"
 
-[types.valve-plug]
+[types.main-disc]
 is = "machine-part"
-label = "Plug and stem"
-[types.valve-plug.properties]
-function = { value = "Shuts downwards onto the seat. Steam helps it to shut and holds it shut.", class = "document", evidence = "[6] p. 9: made to shut with the steam; [1] p. 1." }
+label = "Main disc"
+[types.main-disc.properties]
+function = { value = "Shuts downwards onto the seat. Steam helps it to shut and holds it shut. It slides like a piston in a sleeve, and the steam above it, in the balancing chamber, presses it down.", class = "document", evidence = "[6] p. 9: made to shut with the steam; [1] p. 1, 2: the balancing chamber and the main disc." }
 material = "Stainless steel, hard-faced at the seat"
+
+[types.valve-stem]
+is = "machine-part"
+label = "Stem with its pilot"
+[types.valve-stem.properties]
+function = { value = "Its lower end is a small pilot valve in the middle of the main disc. Lifted, it opens the pilot first, which lets the steam out of the balancing chamber to the far side, so that the main disc then comes up more easily. How much easier is not published; the forces at the wheel here take the full published pull.", class = "document", evidence = "[1] p. 1: the pilot opens first as the spindle is turned and lets the steam out of the balancing chamber; p. 2: it takes load off the main disc. The size of the pilot and its 4 mm before the disc moves are ours." }
+material = "Stainless steel, the pilot hard-faced"
 
 [types.yoke]
 is = "machine-part"
 label = "Column with the cover"
 [types.yoke.properties]
-function = { value = "Tall hollow column on the body. Spring, nut and screw work inside it; a window shows the coupling on the stem." }
+function = { value = "Tall hollow column on the body, cast with the cover. Spring, nut and screw work inside it; a window shows the coupling on the stem. The sleeve the main disc slides in hangs from the cover." }
 material = "Cast steel"
 
 [types.stem-coupling]
@@ -272,9 +281,17 @@ function = { value = "Stands for the steam line, which is not shown." }
 material = "Steel"
 count = "2 count"
 
+[types.platform]
+is = "machine-part"
+label = "Platform"
+[types.platform.properties]
+function = { value = "Stands for the plant's own platform beside the valve, from which the wheel is turned: 0.8 m high, with a rail on its far side and steps at one end. Ours." }
+material = "Galvanised steel"
+
 [parts]
 valve-body = { is = "./valve-body" }
-valve-plug = { is = "./valve-plug" }
+main-disc = { is = "./main-disc" }
+valve-stem = { is = "./valve-stem" }
 yoke = { is = "./yoke" }
 stem-coupling = { is = "./stem-coupling" }
 screw = { is = "./screw" }
@@ -298,3 +315,4 @@ overspeed-weight = { is = "./overspeed-weight" }
 overspeed-switch = { is = "./overspeed-switch" }
 shaft-stub = { is = "./shaft-stub" }
 pipe-end = { is = "./pipe-end" }
+platform = { is = "./platform" }
