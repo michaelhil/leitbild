@@ -118,10 +118,10 @@ removable = false
 is = "machine-part"
 label = "Posts and straps"
 [types.posts.properties]
-function = { value = "Each strap joins all plates of one kind and carries their current up through the cover to two posts. A cell is never lifted by its posts: the seal round them breaks." }
+function = { value = "Each strap joins all plates of one kind and carries their current up through the cover to two posts. Small + and - marks on the cover say which posts are which. A cell is never lifted by its posts: the seal round them breaks." }
 material = { value = "Lead", class = "assumed" }
-count = { value = "4 count", class = "document", evidence = "[2] p. 2: four posts of 25.4 mm square, two to each strap." }
-mass = { value = "2.1 kg", range = 0.6, class = "computed", evidence = "One post with its half of the lug bar, cross bar and risers of its kind, from assumed sizes; 8.4 kg together." }
+count = { value = "4 count", class = "document", evidence = "[2] p. 2: four posts of 25.4 mm square, two to each strap. That the straps run along the cell, the + posts on one side of the cover and the - posts on the other, is our reading of the sizes there; no drawing of the maker's was found." }
+mass = { value = "2.1 kg", range = 0.6, class = "computed", evidence = "One post with half of the strap of its kind, from assumed sizes; 8.4 kg together." }
 density = { value = "11300 kg/m3" }
 removable = false
 

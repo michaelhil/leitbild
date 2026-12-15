@@ -7,7 +7,7 @@
 # Does the value set fit together? (own arithmetic)
 #   voltage     60 x 2.25 = 135 V kept charged; 60 x 2.05 = 123 V under load; 60 x 1.75 = 105 V empty.
 #   energy      187 A for 8 h: 1,490 A.h x 60 x 1.93 V = 173 kWh. 41 A for 48 h: 1,984 A.h x 60 x 1.945 V (mean of the measured curve) = 232 kWh.
-#   rack        15 cells x 235 mm + 14 gaps x 9.5 mm = 3.66 m of cells on rails of 3.9 m.
+#   rack        15 cells x 235 mm + 14 gaps x 9.5 mm = 3.66 m of cells on rails of 3.75 m.
 #   depth       3 uprights of 64 mm + 2 x (368 mm cell + 2 x 46 mm for side rail, channel and gap) = 1.11 m.
 #   weight      60 x 137 = 8.22 t, two racks 0.78 t, the two loose rails 0.02 t, copper, cables and covers 0.09 t: 9.1 t.
 #   one day     the same cells, measured: 112 A for 2 h, then 38 A, lasted 47.7 h to 105 V (one string of 12 cells, scaled here by number only).
@@ -28,7 +28,7 @@ evidence = "Own engineering judgement; read from no source."
 [properties]
 function = { value = "Keeps instruments, controls and breakers alive when every other supply is gone. How long it lasts decides how long a blackout can be endured.", label = "What it does" }
 # how big it is
-length = { value = "3.9 m", range = 0.1, label = "Length of a rack", class = "computed", evidence = "15 cells of 235 mm ([2] p. 2) with 9.5 mm between them ([5] p. 4), and the rails standing out at both ends." }
+length = { value = "3.75 m", range = 0.1, label = "Length of a rack", class = "computed", evidence = "15 cells of 235 mm ([2] p. 2) with 9.5 mm between them ([5] p. 4) are 3.66 m; the rails under and beside them end with the rails across the two ends." }
 depth = { value = "1.11 m", range = 0.08, label = "Depth of a rack", class = "computed", evidence = "Two rows of cells 368 mm wide ([2] p. 2) between three uprights, laid out after the drawings in [5] p. 6 and 24; no maker's drawing with sizes was found." }
 height = { value = "1.07 m", range = 0.08, label = "Height to the top of the back posts", class = "decided", evidence = "Below the usual limit of 1.2 m from the floor to the top of the upper jars ([6] p. 11)." }
 aisle = { value = "1.2 m", range = 0.2, label = "Aisle between the racks", class = "decided", evidence = "Own choice: a lifting truck must turn in it. No published least width was found." }
@@ -44,7 +44,8 @@ energy = { value = "173 kWh", range = 5, label = "Energy it gives in 8 hours", c
 energy-slow = { value = "232 kWh", range = 7, label = "Energy it gives in 48 hours", class = "computed", evidence = "1,984 A.h ([1] p. 14) at the mean voltage of the measured curve ([1] p. 16). The slower, the more it gives." }
 load-current = { value = [112, 38], unit = "A", label = "Load in a blackout, before and after loads are switched off", class = "document", evidence = "[1] p. 9 and 52, run 14: the loads of one pressurised-water plant, scaled to this size of cell." }
 load-time = { value = [0, 2], unit = "h", label = "When each of these loads begins", class = "document", evidence = "[1] p. 9 and 52." }
-blackout-time = { value = "47.7 h", unit = "h", range = 1.5, label = "How long it lasts then", class = "document", evidence = "[1] p. 52, measured; 42 to 45 h were expected." }
+blackout-time = { value = "47.7 h", unit = "h", range = 1.5, label = "How long it lasts then", class = "document", evidence = "[1] p. 52, measured on a new battery at 25 °C; 42 to 45 h were expected. The plant these loads come from planned with 29 h ([1] p. 35)." }
+blackout-time-planned = { value = "29 h", unit = "h", label = "How long the plant these loads come from planned it to last", class = "document", evidence = "[1] p. 35: the plant's own sizing by IEEE 485 with these loads, ageing 1.25, 60 °F (16 °C), 1.78 V a cell." }
 blackout-time-unshed = { value = "14.9 h", unit = "h", range = 1.5, label = "How long it lasts if nothing is switched off", class = "computed", evidence = "112 A all the time, between the measured runs at 135 and 73 A ([1] p. 14)." }
 short-circuit-current = { value = "11.7 kA", unit = "kA", range = 2.5, label = "Current if a tool joins two posts", class = "computed", evidence = "From the one-minute currents of the cell ([2] p. 3 and 4)." }
 room-temperature = { value = "298 K", range = 2, label = "Temperature of the room", class = "decided", evidence = "25 °C: the ratings of [2] are for it." }
@@ -91,7 +92,7 @@ is = "battery-cell"
 label = "Cell to be replaced"
 [types.cell.properties]
 off-first = { value = ["cell-connectors", "back-row-rails", "foam-at-cell"] }
-before-lifting = { value = ["Another battery carries the loads", "Battery switch open and locked", "Front posts under boards", "Belt under the jar, cell hangs level", "Nobody in the path of the cell"] }
+before-lifting = { value = ["Another battery carries the loads", "Battery switch open and locked", "Front posts under boards", "Two belts flat in their bays, cell hangs level", "Nobody in the path of the cell"] }
 before-refitting = { value = ["New cell charged and checked"] }
 
 [types.other-cells]
@@ -108,10 +109,10 @@ density = { value = "4030 kg/m3", class = "computed", evidence = "A mean of lead
 is = "machine-part"
 label = "Connectors of the cell"
 [types.cell-connectors.properties]
-function = { value = "Join the cell to its two neighbours, two bars on each side. A poor joint gets hot under load." }
+function = { value = "Join the cell to its two neighbours: at each joint two bars, one on each face of the four posts. A poor joint gets hot under load." }
 material = { value = "Copper, plated with lead", class = "document", evidence = "[2] p. 2." }
 count = "4 count"
-mass = { value = "0.21 kg", range = 0.1, class = "computed", evidence = "A bar of 150 x 25 x 6.4 mm; its size is assumed." }
+mass = { value = "0.57 kg", range = 0.1, class = "computed", evidence = "A bar of 400 x 25 x 6.4 mm over four posts; its size is assumed." }
 density = { value = "8900 kg/m3" }
 removable = true
 off-first = ["cover-at-cell"]
@@ -122,18 +123,18 @@ before-refitting = { value = ["Contact faces clean and greased", "No voltage acr
 is = "machine-part"
 label = "The other connectors"
 [types.other-connectors.properties]
-function = { value = "Two bars at each of 54 joints along the rows. Their voltage stays when the battery is switched off." }
+function = { value = "Two bars at each of 54 joints along the rows, one on each face of the four posts. Their voltage stays when the battery is switched off." }
 material = { value = "Copper, plated with lead", class = "document", evidence = "[2] p. 2." }
 count = { value = "108 count", class = "computed", evidence = "Four rows of 15 cells have 56 joints; two of them belong to the cell to be replaced." }
-mass = { value = "0.21 kg", range = 0.1, class = "computed", evidence = "A bar of 150 x 25 x 6.4 mm; its size is assumed." }
+mass = { value = "0.57 kg", range = 0.1, class = "computed", evidence = "A bar of 400 x 25 x 6.4 mm over four posts; its size is assumed." }
 density = { value = "8900 kg/m3" }
 
 [types.row-cables]
 is = "machine-part"
 label = "Cables between the rows"
 [types.row-cables.properties]
-function = { value = "Join front and back row of each rack, and the two racks." }
-material = "Copper cable with lugs, insulated; a rubber ramp over those that cross the aisle"
+function = { value = "Join front and back row of each rack, and the two racks. Cleated to the end rails, so that a short circuit cannot throw them." }
+material = "Copper cable with lugs, in rubber; steel cleats; a rubber ramp over those that cross the aisle"
 count = { value = "3 count", class = "computed", evidence = "60 cells have 59 joints, 56 of them with bars. Each of the three is a pair of cables." }
 mass = { value = "10 kg", range = 3, class = "computed", evidence = "About 4.7 m of cable with 185 mm2 of copper in each pair, its lugs, and a third of the rubber ramp over those on the floor; all sizes are assumed." }
 density = { value = "4050 kg/m3", class = "computed", evidence = "A mean of copper, its insulation and rubber." }
@@ -142,10 +143,10 @@ density = { value = "4050 kg/m3", class = "computed", evidence = "A mean of copp
 is = "machine-part"
 label = "Terminal plates"
 [types.terminal-plates.properties]
-function = { value = "Where the cables to the battery switch end; never on a post itself." }
+function = { value = "Where the cables to the battery switch end; never on a post itself. The cables go down into a box in the floor and on to the switch." }
 material = "Copper, plated with lead"
 count = "2 count"
-mass = { value = "4.5 kg", range = 1, class = "computed", evidence = "A plate of 300 x 100 x 10 mm, the two bars to the posts, two insulators and their steel angles; all sizes are assumed." }
+mass = { value = "4.5 kg", range = 1, class = "computed", evidence = "A plate of 300 x 100 x 10 mm, the two bars to the posts, two insulators and their steel angles, the cable lugs and their sleeves; all sizes are assumed." }
 density = { value = "7000 kg/m3", class = "computed", evidence = "A mean of copper, steel and plastic." }
 
 [types.cover-at-cell]
@@ -158,7 +159,7 @@ mass = { value = "6 kg", range = 2, class = "computed", evidence = "A sheet of 3
 density = { value = "1200 kg/m3" }
 removable = true
 leaves-open = true
-before-lifting = { value = ["Protective gear on, insulated tools laid out"] }
+before-lifting = { value = ["Gear against shock, arc flash and acid on; insulated tools laid out"] }
 
 [types.post-covers]
 is = "machine-part"
@@ -197,7 +198,7 @@ before-lifting = { value = ["Front posts under boards", "Crew stays until the ra
 is = "machine-part"
 label = "Foam on both sides of the cell"
 [types.foam-at-cell.properties]
-function = { value = "Comes out first: the belt goes down these two gaps and under the jar." }
+function = { value = "Comes out first: the two belts go down these two gaps and under the jar, one on each side of the middle rail." }
 material = { value = "Foam", class = "document", evidence = "[5] p. 4 and 5." }
 count = "2 count"
 mass = { value = "0.02 kg", range = 0.01, class = "computed", evidence = "A sheet of 250 x 250 x 8 mm, which is assumed." }
