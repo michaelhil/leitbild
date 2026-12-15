@@ -9,6 +9,7 @@ mass = { unit = "kg", label = "Mass" }
 count = { unit = "count", label = "How many there are" }
 density = { unit = "kg/m3", label = "Density of what it is made of" }
 removable = { label = "Can be taken out on site" }
+daily-check = { label = "Looked at every day" }
 off-first = { label = "Must be off first" }
 before-lifting = { label = "Before it is lifted" }
 before-refitting = { label = "Before it goes back" }

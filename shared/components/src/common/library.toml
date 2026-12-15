@@ -9,3 +9,5 @@
 km = { of = "length", factor = 1000 }
 "km/h" = { of = "speed", factor = 0.2777777777777778 }
 "l/100km" = { of = "fuel use", factor = 1 }
+"l/h" = { of = "volume flow", factor = 2.7777777777777776e-7 }
+"dB(A)" = { of = "sound level", factor = 1 }
