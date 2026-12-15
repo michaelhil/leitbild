@@ -71,7 +71,7 @@ export const components: GroupModule["components"] = {
     const holes = both(turnedBy(ringed(rod([circle / 2, 0, back - wall], [circle / 2, 0, L + wall], hole / 2), n, Math.PI / n), 1, Math.PI / 2), 0);
     const studs = ringed(rod([sc / 2, 0, neckTop - depth], [sc / 2, 0, neckTop + wall], sd / 2), sn, Math.PI / sn);
     const f = cut(cut(outer, fi, ...flow), e / 2, rod([0, 0, -ringH], [0, 0, gap], ringD / 2), rod([0, 0, cz], [0, 0, 0], seat), holes, studs);
-    const cast = solidOf(k, f, { min: [-L, -fd / 2, -under], max: [L, fd / 2, neckTop], cell: wall / 3, fine: gap / 2 });
+    const cast = solidOf(k, f, { min: [-L, -fd / 2, -under], max: [L, fd / 2, neckTop], cell: wall / 3, fine: gap / 4 });
     const ringM = turned(k, [[seat + bevel, 0], [seat, -bevel], [seat, -ringH], [ringD / 2, -ringH], [ringD / 2, 0]], HAND);
     const top = neckTop + gt + cfT + nh + sd / 3, stud = barZ(k, sd / 2, top - neckTop + depth, PIN, e);
     const studM = around(k, k.translate(stud, [sc / 2, 0, neckTop - depth]), sn, Math.PI / sn);

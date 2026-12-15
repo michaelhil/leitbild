@@ -146,7 +146,8 @@ export const components: GroupModule["components"] = {
     const [p, q] = [x0 + leg / 2, x1 - leg / 2], back = y1 - leg / 2, front = y0 + leg / 2;
     const rail = pipe(k, bends([[p, back, top], [p, back, top + rh], [q, back, top + rh], [q, front, top + rh], [q, front, top]], rd * 2, 6), rd / 2, rd / 2 - e * 2, PIN);
     const knee = pipe(k, bends([[p, back, top + kh], [q, back, top + kh], [q, front, top + kh]], rd * 2, 6), rd / 2, rd / 2 - e * 2, PIN), post = bar(k, [cx, back, top], [cx, back, top + rh], rd / 2, PIN, 0);
-    const boards = [box(x1 - x0, e * 2, toe, [cx, y1 + e, top]), box(e * 2, y1 - y0, toe, [x1 + e, cy, top]), box(x1 - x0, e * 2, toe, [cx, y0 - e, top])];
+    // the end board closes the corners: the post stands right behind them
+    const boards = [box(x1 - x0, e * 2, toe, [cx, y1 + e, top]), box(e * 2, y1 - y0 + e * 4, toe, [x1 + e, cy, top]), box(x1 - x0, e * 2, toe, [cx, y0 - e, top])];
     const rise = top + floor, slope = Math.atan2(rise, run), deep = ch * 5 / 2, width = Math.min(sw, y1 - y0);
     const stringer = (y: number) => plateXZ(k, [[x0 - run, -floor], [x0, top], [x0, top - deep / Math.cos(slope)], [x0 - run + deep / Math.sin(slope), -floor]], [], y, y + e * 6, e / 2);
     // grating: flat bars on edge the long way of their span, a rod across them now and then, a flat bar round it all
