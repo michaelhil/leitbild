@@ -1,0 +1,27 @@
+# The motor standing on the head: 620 kW, six poles, shaft height 450 mm, in its upright form. Heights in millimetres above the face of
+# its flange, which lies on the head. "[2]": the motor catalogue, source [1] of the shared component service-water-pump-motor and [2] of
+# the pump, its own page numbers; "the drawing": its outline of the upright form on p. 35.
+[motor]
+height = { value = 2044, unit = "mm", range = 25, class = "document", tier = "critical", evidence = "[2] p. 35: 2,254 mm with the shaft end of 210, which hangs below the flange." }
+flange = { value = [1150, 32], unit = "mm", range = 2, class = "document", tier = "critical", evidence = "[2] p. 35: flange outside; its thickness from the drawing." }
+rim = { value = [1000, 6], unit = "mm", class = "document", tier = "layout", evidence = "[2] p. 35: the spigot that centres the motor in the head." }
+bolts = { value = [1080, 41, 22, 27], unit = "mm", class = "document", tier = "layout", evidence = "[2] p. 35: eight bolts on 1,080 mm. Here studs in the head with nuts (M27) on the flange; across flats and high own." }
+shaft_end = { value = [120, 210], unit = "mm", class = "document", tier = "critical", evidence = "[2] p. 35: 120 mm across, 210 long below the flange." }
+body = { value = [920, 150, 830], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "From the drawing: across the ribs, from 150 above the flange; the frame between the ribs own." }
+ribs = { value = 12, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: thickness of the cooling ribs." }
+rib_count = { value = 40, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: forty ribs round the frame." }
+cap = { value = [940, 400, 12], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "From the drawing: the fan cowl, the last 400 of the height, 940 across; the round of its top edge own." }
+grille = { value = [22, 14], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the air inlet in the cowl's top, bars and gaps." }
+fan = { value = [780, 140, 6], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the fan under the cowl, across, high, blade thick." }
+fan_blades = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+shield = { value = [22, 300, 180], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the end shields' wall, the bearing hub outside, high." }
+core = { value = [790, 566, 560, 600, 560], unit = "mm", range = 30, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The rotor, 560 across, as the facts take it for its inertia; the stator's iron outside and bore with an air gap of 3; the iron's length and its lower end own, so that stator and rotor weigh what the facts make of 4,700 kg." }
+vents = { value = [400, 76], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: axial cooling holes through the rotor's iron, the circle they lie on and how wide; the rotor of [1] weighs less than a solid cylinder." }
+vent_count = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+windings = { value = [290, 360, 170], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the coil ends above and below the stator's iron, inside and outside radius, high." }
+shaft = { value = [140, 1930], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the rotor's shaft above the shaft end, across and up to the fan." }
+bearings = { value = [140, 260, 70, 90, 1590], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: inside, outside and wide; the height of the lower and the upper one." }
+terminal_box = { value = [600, 450, 450, 315, 912], unit = "mm", range = 15, class = "document", tier = "layout", evidence = "[2] p. 35: middle to outside of the box 912. Wide, deep, high and the height of its middle scaled from the drawing." }
+terminal_side = { value = -70, unit = "deg", range = 30, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the box looks out a little to the outlet's side of the side seen first, where cables come up through the floor." }
+box_details = { value = [15, 25, 60, 80], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the box's wall, the lid's rim, the cable glands across and long." }
+eye_bolts = { value = [880, 70, 20, 60], unit = "mm", range = 20, class = "document", tier = "layout", evidence = "[2] p. 35 draws one eye bolt 880 above the flange; the second, opposite, is own. Ring across, its section and the boss own." }

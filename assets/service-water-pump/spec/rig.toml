@@ -1,0 +1,344 @@
+# A representative service water pump: upright, the motor on a discharge head above the floor, ten metres of column below it with the long
+# shaft inside, and the bowl assembly with four impellers at the foot. Fictional: built from published sizes, not from photographs or from
+# any one maker's drawing. Its facts are the shared components' (shared/components/src/common/service-water-pump, -motor, -column and
+# -bowls); the build does not read them; a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the pump called "discharge-head" is the node C_discharge_head here; a part of the motor, "stator", is C_stator under
+# C_motor; a part of a part that is there four times, the pipe of column section 2, is C_column_2_pipe. A connection called
+# "discharge" is at D_discharge.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the shaft axis in the top face of the floor plate, the floor of the pump
+# house; X points out along the outlet. What hangs in the basin has negative heights.
+
+asset = "service-water-pump"
+title = "Service water pump"
+frame = "Metres, right-handed, Z up. The origin is on the shaft axis in the top face of the floor plate, the floor of the pump house; X points out along the outlet, and the pump hangs ten metres down into the basin below."
+groups = ["pump", "column", "bowls", "motor"]
+
+[materials]
+paint_head     = { color = "#6f8794", metallic = 0.0, roughness = 0.50 }    # head, column pipes, bearing housing: painted steel
+paint_base     = { color = "#5c6469", metallic = 0.2, roughness = 0.60 }    # floor plate, grouted in
+paint_motor    = { color = "#86959b", metallic = 0.0, roughness = 0.45 }    # motor frame, shields, cowl: lighter than the head
+paint_box      = { color = "#667178", metallic = 0.0, roughness = 0.50 }    # terminal box
+paint_guard    = { color = "#c9a23a", metallic = 0.0, roughness = 0.55 }    # coupling guards: safety yellow, a little dulled
+cast_bowl      = { color = "#5d7280", metallic = 0.1, roughness = 0.65 }    # bowls, suction and discharge casing: coated cast iron, darker than the pipe
+cast_iron      = { color = "#5a5f63", metallic = 0.3, roughness = 0.65 }    # bearing stars, stuffing box: bare cast iron
+cast_steel     = { color = "#8d9398", metallic = 0.6, roughness = 0.45 }    # coupling halves
+bronze         = { color = "#a07a4a", metallic = 0.7, roughness = 0.45 }    # impellers
+bronze_bush    = { color = "#b8935c", metallic = 0.7, roughness = 0.40 }    # bushes and wear rings
+stainless      = { color = "#b9c2c9", metallic = 0.75, roughness = 0.35 }   # shaft sleeves, strainer
+machined_steel = { color = "#c6cacd", metallic = 0.85, roughness = 0.30 }   # shafts, nut, bearing rings
+stud_steel     = { color = "#8a9096", metallic = 0.65, roughness = 0.45 }   # studs, nuts, bolts
+pipe_steel     = { color = "#b3babf", metallic = 0.7, roughness = 0.38 }    # the small pipe and its valve
+laminated_iron = { color = "#565b60", metallic = 0.5, roughness = 0.60 }    # stator and rotor iron
+copper         = { color = "#b06a3f", metallic = 0.7, roughness = 0.42 }    # windings, rotor rings
+dark_fitting   = { color = "#3d4348", metallic = 0.3, roughness = 0.55 }    # fan, cable glands
+packing        = { color = "#3b3833", metallic = 0.0, roughness = 0.80 }    # braided packing
+
+[nodes.C_service_water_pump]
+label = "Service water pump"
+assembly = true
+[nodes.D_floor]
+parent = "C_service_water_pump"
+label = "Floor of the pump house: the top of the floor plate, on the shaft axis"
+
+# ---- above the floor
+[nodes.C_sole_plate]
+parent = "C_service_water_pump"
+group = "pump"
+label = "Floor plate"
+[nodes.C_discharge_head]
+parent = "C_service_water_pump"
+group = "pump"
+label = "Discharge head"
+[nodes.C_stuffing_box]
+parent = "C_service_water_pump"
+group = "pump"
+label = "Stuffing box"
+pos = ["0", "0", "stack.box[0]"]
+[nodes.C_thrust_bearing]
+parent = "C_service_water_pump"
+group = "pump"
+label = "Thrust bearing with the nut that sets the impellers' height"
+pos = ["0", "0", "stack.bearing[0]"]
+[nodes.C_coupling_pump_half]
+parent = "C_service_water_pump"
+group = "pump"
+label = "Coupling half on the pump"
+pos = ["0", "0", "stack.coupling_pump[0]"]
+[nodes.C_coupling_guard]
+parent = "C_service_water_pump"
+group = "pump"
+label = "Coupling guards"
+assembly = true
+[nodes.C_guard_left]
+parent = "C_coupling_guard"
+group = "pump"
+label = "Guard in the left window"
+[nodes.C_guard_right]
+parent = "C_coupling_guard"
+group = "pump"
+label = "Guard in the right window"
+
+# ---- the motor, one lift
+[nodes.C_motor]
+parent = "C_service_water_pump"
+group = "motor"
+label = "Motor"
+assembly = true
+pos = ["0", "0", "head.height"]
+[nodes.C_stator]
+parent = "C_motor"
+group = "motor"
+label = "Frame with stator"
+[nodes.C_motor_rotor]
+parent = "C_motor"
+group = "motor"
+label = "Motor rotor and shaft"
+[nodes.C_end_shields]
+parent = "C_motor"
+group = "motor"
+label = "End shields"
+[nodes.C_bearings]
+parent = "C_motor"
+group = "motor"
+label = "Bearings"
+[nodes.C_fan_cowl]
+parent = "C_motor"
+group = "motor"
+label = "Fan cowl with fan"
+[nodes.C_terminal_box]
+parent = "C_motor"
+group = "motor"
+label = "Terminal box"
+pos = ["(motor.terminal_box[4] - motor.terminal_box[1] / 2) * cos(motor.terminal_side)", "(motor.terminal_box[4] - motor.terminal_box[1] / 2) * sin(motor.terminal_side)", "motor.terminal_box[3] - motor.terminal_box[2] / 2"]
+rpy = ["0", "0", "motor.terminal_side"]
+[nodes.C_coupling_motor_half]
+parent = "C_motor"
+group = "motor"
+label = "Coupling half on the motor"
+pos = ["0", "0", "stack.coupling_motor[0] - head.height"]
+
+# ---- below the floor: the top piece, the top shaft, four sections
+[nodes.C_top_column]
+parent = "C_service_water_pump"
+group = "column"
+label = "Top piece of the column"
+pos = ["0", "0", "-stack.top_piece"]
+[nodes.C_top_shaft]
+parent = "C_service_water_pump"
+group = "column"
+label = "Top shaft"
+pos = ["0", "0", "shaft.above - stack.top_piece"]
+[nodes.C_column_1]
+parent = "C_service_water_pump"
+group = "column"
+label = "Column section 1"
+assembly = true
+pos = ["0", "0", "-stack.top_piece - 1 * column.length"]
+[nodes.C_column_1_pipe]
+parent = "C_column_1"
+group = "column"
+label = "Pipe with flanges"
+[nodes.C_column_1_bearing_star]
+parent = "C_column_1"
+group = "column"
+label = "Bearing star with rubber bearing"
+pos = ["0", "0", "column.length"]
+[nodes.C_column_1_joint_bolts]
+parent = "C_column_1"
+group = "column"
+label = "Joint studs"
+[nodes.C_column_1_shaft]
+parent = "C_column_1"
+group = "column"
+label = "Shaft"
+pos = ["0", "0", "shaft.above"]
+[nodes.C_column_1_shaft_sleeve]
+parent = "C_column_1_shaft"
+group = "column"
+label = "Shaft sleeve"
+pos = ["0", "0", "column.length - shaft.above"]
+[nodes.C_column_1_shaft_joint]
+parent = "C_column_1"
+group = "column"
+label = "Shaft joint"
+pos = ["0", "0", "shaft.above"]
+[nodes.C_column_2]
+parent = "C_service_water_pump"
+group = "column"
+label = "Column section 2"
+assembly = true
+pos = ["0", "0", "-stack.top_piece - 2 * column.length"]
+[nodes.C_column_2_pipe]
+parent = "C_column_2"
+group = "column"
+label = "Pipe with flanges"
+[nodes.C_column_2_bearing_star]
+parent = "C_column_2"
+group = "column"
+label = "Bearing star with rubber bearing"
+pos = ["0", "0", "column.length"]
+[nodes.C_column_2_joint_bolts]
+parent = "C_column_2"
+group = "column"
+label = "Joint studs"
+[nodes.C_column_2_shaft]
+parent = "C_column_2"
+group = "column"
+label = "Shaft"
+pos = ["0", "0", "shaft.above"]
+[nodes.C_column_2_shaft_sleeve]
+parent = "C_column_2_shaft"
+group = "column"
+label = "Shaft sleeve"
+pos = ["0", "0", "column.length - shaft.above"]
+[nodes.C_column_2_shaft_joint]
+parent = "C_column_2"
+group = "column"
+label = "Shaft joint"
+pos = ["0", "0", "shaft.above"]
+[nodes.C_column_3]
+parent = "C_service_water_pump"
+group = "column"
+label = "Column section 3"
+assembly = true
+pos = ["0", "0", "-stack.top_piece - 3 * column.length"]
+[nodes.C_column_3_pipe]
+parent = "C_column_3"
+group = "column"
+label = "Pipe with flanges"
+[nodes.C_column_3_bearing_star]
+parent = "C_column_3"
+group = "column"
+label = "Bearing star with rubber bearing"
+pos = ["0", "0", "column.length"]
+[nodes.C_column_3_joint_bolts]
+parent = "C_column_3"
+group = "column"
+label = "Joint studs"
+[nodes.C_column_3_shaft]
+parent = "C_column_3"
+group = "column"
+label = "Shaft"
+pos = ["0", "0", "shaft.above"]
+[nodes.C_column_3_shaft_sleeve]
+parent = "C_column_3_shaft"
+group = "column"
+label = "Shaft sleeve"
+pos = ["0", "0", "column.length - shaft.above"]
+[nodes.C_column_3_shaft_joint]
+parent = "C_column_3"
+group = "column"
+label = "Shaft joint"
+pos = ["0", "0", "shaft.above"]
+[nodes.C_column_4]
+parent = "C_service_water_pump"
+group = "column"
+label = "Column section 4"
+assembly = true
+pos = ["0", "0", "-stack.top_piece - 4 * column.length"]
+[nodes.C_column_4_pipe]
+parent = "C_column_4"
+group = "column"
+label = "Pipe with flanges"
+[nodes.C_column_4_bearing_star]
+parent = "C_column_4"
+group = "column"
+label = "Bearing star with rubber bearing"
+pos = ["0", "0", "column.length"]
+[nodes.C_column_4_joint_bolts]
+parent = "C_column_4"
+group = "column"
+label = "Joint studs"
+[nodes.C_column_4_shaft]
+parent = "C_column_4"
+group = "column"
+label = "Shaft"
+pos = ["0", "0", "shaft.above"]
+[nodes.C_column_4_shaft_sleeve]
+parent = "C_column_4_shaft"
+group = "column"
+label = "Shaft sleeve"
+pos = ["0", "0", "column.length - shaft.above"]
+[nodes.C_column_4_shaft_joint]
+parent = "C_column_4"
+group = "column"
+label = "Shaft joint"
+pos = ["0", "0", "shaft.above"]
+
+# ---- the bowl assembly, its frame on the axis at the lower edge of the suction casing
+[nodes.C_bowls]
+parent = "C_service_water_pump"
+group = "bowls"
+label = "Bowl assembly"
+assembly = true
+pos = ["0", "0", "-stack.top_piece - stack.sections * column.length - bowls.length"]
+[nodes.C_strainer]
+parent = "C_bowls"
+group = "bowls"
+label = "Strainer"
+[nodes.C_suction_casing]
+parent = "C_bowls"
+group = "bowls"
+label = "Suction casing"
+[nodes.C_bowls_bowls]
+parent = "C_bowls"
+group = "bowls"
+label = "Pump bowls"
+[nodes.C_discharge_casing]
+parent = "C_bowls"
+group = "bowls"
+label = "Discharge casing"
+[nodes.C_casing_bolts]
+parent = "C_bowls"
+group = "bowls"
+label = "Casing bolts"
+[nodes.C_wear_rings]
+parent = "C_bowls"
+group = "bowls"
+label = "Wear rings"
+[nodes.C_impellers]
+parent = "C_bowls"
+group = "bowls"
+label = "Impellers"
+[nodes.C_pump_shaft]
+parent = "C_bowls"
+group = "bowls"
+label = "Pump shaft"
+[nodes.C_stage_sleeves]
+parent = "C_bowls"
+group = "bowls"
+label = "Stage sleeves"
+[nodes.C_bowl_bearings]
+parent = "C_bowls"
+group = "bowls"
+label = "Rubber bearings"
+[nodes.C_end_bushes]
+parent = "C_bowls"
+group = "bowls"
+label = "Bronze bushes"
+
+# ---- where its connections are; z points out of the pump
+[nodes.D_suction]
+parent = "C_strainer"
+label = "Suction: the slots of the strainer, at their middle"
+pos = ["0", "0", "-strainer.length / 2"]
+rpy = ["pi", "0", "0"]
+[nodes.D_discharge]
+parent = "C_discharge_head"
+label = "Outlet flange"
+pos = ["head.outlet[2]", "0", "head.outlet[1]"]
+rpy = ["0", "pi / 2", "0"]
+[nodes.D_power]
+parent = "C_terminal_box"
+label = "Power cables, into the terminal box from below"
+rpy = ["pi", "0", "0"]
+[nodes.D_wetting_water]
+parent = "C_discharge_head"
+label = "Water to wet the rubber bearings before a start"
+pos = ["-head.wetting[0]", "0", "head.wetting[1]"]
+rpy = ["0", "-pi / 2", "0"]
+
+[joints]
+[motion]
