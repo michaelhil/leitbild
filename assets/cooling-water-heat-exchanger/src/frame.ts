@@ -1,7 +1,7 @@
 // The frame: the two covers, the carrying bar with its strip, the lower guide bar, the rear column, the tightening bolts and the splash
 // guards. Sizes: params/frame.toml. Every mesh is a closed solid, so that the model can be cut.
 import type { GroupModule } from "../../../generator/assemble.ts";
-import { SIDES, alongX, alongY, alongZ, bent, beside, block, disc, hex, k, plate, polygon, reader, rect, rodX, rounded, turnedX, turnedY, type C, type Mesh, type Vec2 } from "./draw.ts";
+import { alongX, alongY, alongZ, bent, beside, block, disc, hex, k, plate, polygon, reader, rodX, rounded, turnedX, turnedY, type C, type Corner, type Mesh, type Vec2 } from "./draw.ts";
 
 const F = reader("frame"), CV = reader("covers"), B = reader("bolts"), BAR = reader("bar"), G = reader("guide"), COL = reader("column"), H = reader("hangers"), CN = reader("connections"), GD = reader("guards");
 
@@ -42,12 +42,12 @@ export const components: GroupModule["components"] = {
     const right = edge(c, f, 0, neck), bottom: Vec2[] = [[-f.hw, 0], [-fw / 2, 0], [-fw / 2, fh], [fw / 2, fh], [fw / 2, 0]], top: Vec2[] = [[n0 / 2, neck], [n1 / 2, f.top], [-n1 / 2, f.top], [-n0 / 2, neck]];
     const [wall, lipD, lip] = cn.a("lining") as [number, number, number], r = cn.p("hole") / 2, heights = cn.a("heights"), ports = [0, 2 * f.mid].flatMap((y) => heights.map((z) => [y, z] as Vec2));
     const holes = ports.map(([y, z]) => polygon(y, z, r, 24));
-    const paint: Mesh[] = [slab(c, outline(f, right, bottom, top), holes, -f.t, f.t)], rubber: Mesh[] = [], bright: Mesh[] = [], plateMetal: Mesh[] = [];
+    const paint: Mesh[] = [slab(c, outline(f, right, bottom, top), holes, -f.t, f.t)], rubber: Mesh[] = [], bright: Mesh[] = [], studs: Mesh[] = [], plateMetal: Mesh[] = [];
     // each connection lined with rubber, turned over onto the front face; studs round it for the pipe's flange
     const e = lip / 3, n = cn.p("stud_count"), [circle, size, out] = cn.a("studs") as [number, number, number];
     for (const [y, z] of ports) {
       rubber.push(turnedX([[r - wall, -f.t], [r, -f.t], [r, 0], [lipD / 2 - e, 0], [lipD / 2, e], [lipD / 2, lip - e], [lipD / 2 - e, lip], [r - wall, lip], [r - wall, -f.t]], 48, [0, y, z]));
-      for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * 2 * Math.PI; bright.push(rodX(size / 2, 0, out, y + (circle / 2) * Math.cos(a), z + (circle / 2) * Math.sin(a), 8)); }
+      for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * 2 * Math.PI, ch = B(c).p("chamfer"); studs.push(turnedX([[0, 0], [size / 2, 0], [size / 2, out - ch], [size / 2 - ch, out], [0, out]], 8, [0, y + (circle / 2) * Math.cos(a), z + (circle / 2) * Math.sin(a)])); }
     }
     // lifting eyes on the shoulders
     const [lu, lt, lw, lh, lr] = cv.a("lugs") as [number, number, number, number, number];
@@ -66,7 +66,7 @@ export const components: GroupModule["components"] = {
       paint.push(alongY(k.extrude(way > 0 ? L : L.slice().reverse(), footW, { bevel: lt2 / 5 }), [x0, yc - footW / 2, 0]));
       for (let j = 0; j < per; j++) bright.push(alongZ(hex(nut, (3 * nut) / 4, nut / 12), [x0 + way * (leg + lt2) / 2, yc + (j - (per - 1) / 2) * (footW / 2), lt2]));
     }
-    return [k.part("paint_frame", ...paint), k.part("gasket", ...rubber), k.part("washer", ...bright), k.part("stainless", ...plateMetal)];
+    return [k.part("paint_frame", ...paint), k.part("gasket", ...rubber), k.part("washer", ...bright), k.part("stud", ...studs), k.part("stainless", ...plateMetal)];
   },
 
   C_movable_cover(c) {
@@ -97,9 +97,9 @@ export const components: GroupModule["components"] = {
   },
 
   C_carrying_bar(c) {
-    const f = frame(c), [bh, bw, tf, tw] = BAR(c).a("beam") as [number, number, number, number], [sw, sh] = BAR(c).a("strip") as [number, number], [ew, et, af, ah] = BAR(c).a("ends") as [number, number, number, number];
+    const f = frame(c), [bh, bw, tf, tw] = BAR(c).a("beam") as [number, number, number, number], [sw, sh, fw, fh] = BAR(c).a("strip") as [number, number, number, number], [ew, et, af, ah] = BAR(c).a("ends") as [number, number, number, number];
     const x0 = f.column + et, x1 = -f.t, z0 = f.top - bh, rf = tf, I = rounded([[-bw / 2, z0], [bw / 2, z0], [bw / 2, z0 + tf], [tw / 2, z0 + tf, rf], [tw / 2, f.top - tf, rf], [bw / 2, f.top - tf], [bw / 2, f.top], [-bw / 2, f.top], [-bw / 2, f.top - tf], [-tw / 2, f.top - tf, rf], [-tw / 2, z0 + tf, rf], [-bw / 2, z0 + tf]]).map(([u, z]): Vec2 => [f.mid + u, z]);
-    const paint: Mesh[] = [alongX(k.extrude(I, x1 - x0, { bevel: tf / 6 }), [x0, 0, 0])], strip: Mesh[] = [block([x0, x1], [f.mid - sw / 2, f.mid + sw / 2], [z0 - sh, z0], sw / 20)], heads: Mesh[] = [];
+    const paint: Mesh[] = [alongX(k.extrude(I, x1 - x0, { bevel: Math.min(CV(c).p("edge"), tf / 3) }), [x0, 0, 0])], T = ([[-fw / 2, z0 - sh], [fw / 2, z0 - sh], [fw / 2, z0 - sh + fh], [sw / 2, z0 - sh + fh], [sw / 2, z0], [-sw / 2, z0], [-sw / 2, z0 - sh + fh], [-fw / 2, z0 - sh + fh]] as Vec2[]).map(([u, z]): Vec2 => [f.mid + u, z]), strip: Mesh[] = [alongX(k.extrude(T, x1 - x0), [x0, 0, 0])], heads: Mesh[] = [];
     // at the column a plate on the end of the beam, bolted through the web; at the fixed cover two angles on the web, above the plates
     paint.push(block([x0 - et, x0], [f.mid - ew / 2, f.mid + ew / 2], [z0, f.top], et / 6));
     for (const s of [-1, 1]) for (const z of [z0 + bh / 6, f.top - bh / 6]) heads.push(alongX(hex(af, ah, af / 12, Math.PI / 6), [x0, f.mid + (s * ew) / 3, z]), alongX(hex(af, ah, af / 12, Math.PI / 6), [x0 - et - COL(c).a("channel")[2]! - ah, f.mid + (s * ew) / 3, z]));
@@ -128,7 +128,7 @@ export const components: GroupModule["components"] = {
   C_column(c) {
     const f = frame(c), [cw, cd, tw, tf] = COL(c).a("channel") as [number, number, number, number], [bw, bd, bt, nut] = COL(c).a("base") as [number, number, number, number];
     const x0 = -f.L, x1 = f.column, U = rounded([[x1, -cw / 2], [x1, cw / 2], [x0, cw / 2], [x0, cw / 2 - tf], [x1 - tw, cw / 2 - tf, tf], [x1 - tw, -cw / 2 + tf, tf], [x0, -cw / 2 + tf], [x0, -cw / 2]]).map(([x, u]): Vec2 => [x, f.mid + u]);
-    const paint: Mesh[] = [alongZ(k.extrude(U, f.top - bt, { bevel: tw / 5 }), [0, 0, bt])], dark: Mesh[] = [block([x0, x0 + bd], [f.mid - bw / 2, f.mid + bw / 2], [0, bt], bt / 5)], bright: Mesh[] = [];
+    const paint: Mesh[] = [alongZ(k.extrude(U, f.top - bt, { bevel: Math.min(CV(c).p("edge"), tw / 3) }), [0, 0, bt])], dark: Mesh[] = [block([x0, x0 + bd], [f.mid - bw / 2, f.mid + bw / 2], [0, bt], bt / 5)], bright: Mesh[] = [];
     for (const s of [-1, 1]) for (const x of [x1 - tw - (cd - tw) / 2, x1 + (bd - cd) / 2]) bright.push(alongZ(hex(nut, (3 * nut) / 4, nut / 12), [x, f.mid + (s * cw) / 3, bt]));
     return [k.part("paint_frame", ...paint), k.part("paint_edge", ...dark), k.part("washer", ...bright)];
   },
@@ -141,22 +141,24 @@ export const components: GroupModule["components"] = {
   C_long_bolts_2: (c) => bolts(c, 1, true),
 };
 
-/** A splash guard: aluminium sheet bent along the edges of both covers, outside the bolts, rolled over at both ends; two flat hooks lie on the top bolt. */
+/** A splash guard: sheet bent along the edges of both covers, outside the bolts, folded outwards at both ends and along its lower edge; it ends
+ *  at the top bolt, and two flat hooks riveted on its outer face go over that bolt and hang it there. */
 function guard(c: C, s: number) {
-  const f = frame(c), g = GD(c), gap = g.p("gap"), [len, t, from] = g.a("sheet") as [number, number, number], hem = g.p("hem"), [hw, ht, h0, h1] = g.a("hooks") as [number, number, number, number], [z0, z1] = CV(c).a("movable") as [number, number];
+  const f = frame(c), g = GD(c), gap = g.p("gap"), [len, t, from] = g.a("sheet") as [number, number, number], lip = g.p("lip"), [hw, ht, h0, h1, down] = g.a("hooks") as [number, number, number, number, number], [z0] = CV(c).a("movable") as [number, number];
+  const n = f.rows.length - 1, bu = f.across(n), zb = f.rows[n]!, top = zb + B(c).a("diameter")[1]! / 2;
   // beads pressed along the narrow middle of the sheet, evenly over it, to stiffen it
   const off = gap + t / 2, [apart, deep, wide] = g.a("beads") as [number, number, number], m0 = f.za + f.step, m1 = f.zb - f.step, nb = Math.max(1, Math.round((m1 - m0) / apart) - 1);
   const beads = Array.from({ length: nb }, (_, i) => m0 + ((i + 1) * (m1 - m0)) / (nb + 1)).flatMap((zc): [number, number][] => [[f.hn + off, zc - wide / 2], [f.hn + off + deep, zc - wide / 4], [f.hn + off + deep, zc + wide / 4], [f.hn + off, zc + wide / 2]]);
-  const line: [number, number][] = [[f.hw + off, z0], [f.hw + off, f.za], [f.hn + off, m0], ...beads, [f.hn + off, m1], [f.hw + off, f.zb], [f.hw + off, z1]];
-  const x1 = -from, x0 = x1 - len, sheet = bent(line.map(([u, z]) => [f.mid + s * u, z]), t);
-  const meshes: Mesh[] = [alongX(k.extrude(sheet, len - 2 * hem), [x0 + hem, 0, 0])];
-  const roll = beside(line.map(([u, z]): Vec2 => [f.mid + s * u, z]), -s * (hem - t / 2));
-  for (const x of [x0 + hem, x1 - hem]) meshes.push(k.tubePath(roll.map(([y, z]) => [x, y, z] as [number, number, number]), hem, { segments: 8 }));
-  // the hooks: from the sheet inward over the top bolt, lying on its shank
-  const n = f.rows.length - 1, bu = f.across(n), top = f.rows[n]! + B(c).a("diameter")[1]! / 2, inner = f.hw + gap;
+  const side: [number, number][] = [[f.hw + off, f.za], [f.hn + off, m0], ...beads, [f.hn + off, m1], [f.hw + off, f.zb], [f.hw + off, zb]], at = ([u, z]: [number, number]): Vec2 => [f.mid + s * u, z];
+  const x1 = -from, x0 = x1 - len, sheet = bent(([[f.hw + off + lip, z0], [f.hw + off, z0], ...side] as [number, number][]).map(at), t);
+  const meshes: Mesh[] = [alongX(k.extrude(sheet, len), [x0, 0, 0])];
+  // the folds at both ends: the sheet turned outwards, above the fold along its lower edge
+  const edgeLine = [[f.hw + off, z0 + t / 2] as [number, number], ...side].map(at), folded = [...beside(edgeLine, -s * (t / 2)), ...beside(edgeLine, -s * (t / 2 + lip)).reverse()];
+  for (const x of [x0, x1 - t]) meshes.push(alongX(k.extrude(folded, t), [x, 0, 0]));
+  // the hooks: up its outer face, over the top bolt, lying on its shank
   for (const back of [h0, h1]) {
-    const L: Vec2[] = [[bu - 2 * ht, top], [inner, top], [inner, top + 4 * ht], [inner - ht, top + 4 * ht], [inner - ht, top + ht], [bu - 2 * ht, top + ht]].map(([u, z]): Vec2 => [f.mid + s * u, z]);
-    meshes.push(alongX(k.extrude(s > 0 ? L : L.slice().reverse(), hw, { bevel: ht / 5 }), [x1 - back - hw / 2, 0, 0]));
+    const hook = bent([[f.hw + gap + t + ht / 2, zb - down], [f.hw + gap + t + ht / 2, top + ht / 2, 2 * ht], [bu - B(c).a("diameter")[1]! / 2, top + ht / 2]].map(([u, z, r]): Corner => r === undefined ? [f.mid + s * u, z] : [f.mid + s * u, z, r]), ht);
+    meshes.push(alongX(k.extrude(hook, hw, { bevel: ht / 5 }), [x1 - back - hw / 2, 0, 0]));
   }
   return k.part("aluminium", ...meshes);
 }
