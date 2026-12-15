@@ -9,7 +9,7 @@
 # Does the value set fit together? (own arithmetic)
 #   speed      1,620 m3/h through a 20 inch pipe: 2.4 m/s. Screen 835 x 680 mm, half of it open: 0.5 m/s through the slots.
 #   pressure   the chart ([1] p. 2) gives 5.4 kPa at that flow, the other maker's chart ([3] p. 7) 4.4 for the same size. At 103 kPa the maker warns that the screen may be damaged.
-#   weight     1,067 mm outside and 12.7 mm thick: body 1,003 kg with nozzles, feet and the 24 bolts, cover 699 kg with drive, arm and screen; published 1,007 and 671.
+#   weight     1,067 mm outside and 12.7 mm thick: body 951 kg with nozzles, feet, forks and the 24 bolts, cover 700 kg with drive, arm and screen; published 1,007 and 671.
 #   bolts      10.3 bar push the cover up with 926 kN, 39 kN on each of 24 bolts; drawn tight with 70 kN they hold that and a pressure test.
 #   water      the same body holds 1.9 m3. The data sheet's weight when full (10,000 lb) would need 2.9 m3, which does not go into the sizes beside it.
 #              So the weight when full is our own sum here, and a floor should be checked for the larger one.
@@ -50,7 +50,7 @@ oil-interval = { value = "2500 h", unit = "h", label = "Running time between oil
 removal-height = { value = "3124 mm", unit = "mm", label = "Height the machine needs while the cover comes off", class = "document", evidence = "[1] p. 2, dimension E: 123 in. The cover rises only 76 mm and then goes sideways." }
 hook-height = { value = "4.2 m", range = 0.1, label = "Height of the hook for the lift", class = "computed", evidence = "Holes of the lugs on the dome at about 2.6 m, 76 to 90 mm of lift, three sling legs of 1.5 m (1.46 m upright) and 0.1 m of shackle and hook; shorter legs would press on the gear." }
 nut-height = { value = "1830 mm", range = 80, unit = "mm", label = "Height of the nuts of the swing bolts", class = "computed", evidence = "Scaled from the drawing in [1] p. 2: above the shoulder of most people, so a platform of about 0.6 m is needed." }
-before-running = { value = ["Arm turned once by hand", "Swing bolts tightened, nobody at the joint", "Filled and vented"], label = "Before it runs again, in this order" }
+before-running = { value = ["Swing bolts tightened in three rounds", "Arm turned once by hand", "Filled and vented"], label = "Before it runs again, in this order" }
 over-before-running = { value = ["Shut off and drained", "Drive isolated, locked and proved dead"], label = "Must be over before it runs, in this order" }
 # asked for, and not public
 nut-torque = { unit = "N.m", label = "Tightening torque of the swing bolts" }
@@ -97,9 +97,9 @@ before-refitting = { value = ["Screen clean and undamaged", "New rubber ring in 
 is = "machine-part"
 label = "Body"
 [types.body.properties]
-function = { value = "Stays on the pipes. A slanting wall inside sends the dirty water up into the screen and gathers the clean water round it." }
+function = { value = "Stays on the pipes. A slanting wall inside sends the dirty water up into the screen and gathers the clean water round it. In the middle a cup takes the lower end of the arm's hollow shaft, closed round it by a bearing housing, and leads the rinsing water out to its flange." }
 material = { value = "Carbon steel, welded, painted", class = "document", evidence = "[1] p. 1." }
-mass = { value = "954 kg", range = 90, class = "computed", evidence = "1,678 less 671 kg ([1] p. 2) and less bolts and rubber ring; our own sum from the plates gives 950." }
+mass = { value = "966 kg", range = 90, class = "computed", evidence = "1,678 less 671 kg ([1] p. 2) and less bolts and rubber ring; our own sum from the plates, with the forks and their pins, gives 911." }
 removable = false
 
 [types.swing-bolts]
@@ -109,7 +109,7 @@ label = "Swing bolts"
 function = { value = "Hold the cover down. Each hangs on a pin: loosen the nut and the bolt swings out of its slot, so nothing can fall or get lost." }
 material = "Steel"
 count = { value = "24 count", class = "computed", evidence = "Counted in the photograph of this size, [1] p. 1: 11 on the half that can be seen. The number is not stated anywhere for this size." }
-mass = { value = "2.2 kg", range = 0.6, class = "computed", evidence = "M24 bolt of 330 mm with eye, nut, washer and pin; the size is assumed." }
+mass = { value = "1.7 kg", range = 0.4, class = "computed", evidence = "M24 bolt of 330 mm with its forged eye, nut and washer; the size is assumed. The pin it hangs on stays in the body's fork." }
 removable = true
 before-lifting = { value = ["Drive isolated, locked and proved dead", "Shut off and drained"] }
 
