@@ -1,0 +1,51 @@
+# The bowl assembly at the foot of the column: suction casing, four bowls, the discharge casing on top, the strainer below; inside, the
+# pump shaft with four impellers. Heights in millimetres above the lower edge of the suction casing. "[1]": the booklet, source [1] of the
+# shared component service-water-pump-bowls, its own page numbers. "Scaled": measured on its section drawing of this family of sizes,
+# PDF p. 61, and fitted to the published sizes; good to about 10 %.
+[bowls]
+length = { value = 2280, unit = "mm", class = "document", tier = "critical", evidence = "[1] PDF p. 18: 1,050 mm for one stage and 410 for each further one." }
+diameter = { value = 600, unit = "mm", fact = "bowl-diameter", class = "document", tier = "critical", evidence = "[1] PDF p. 18, size 24." }
+suction = { value = 330, unit = "mm", range = 30, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: the suction casing's share of the length." }
+stage = { value = 410, unit = "mm", class = "document", tier = "critical", evidence = "[1] PDF p. 18: each further stage adds 410 mm." }
+stages = { value = 4, unit = "count", class = "document", tier = "critical", evidence = "[1] p. 2-11: four stages, as the facts state." }
+flange = { value = [28, 283], unit = "mm", range = 3, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: flanges 28 thick. Radius of the circle of the bolts in each joint own." }
+bolt_count = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "As the facts state: twelve bolts in each of five joints." }
+shell = { value = [262, 298, 45, 22], unit = "mm", range = 8, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: radius of the neck beside each flange, where the nuts must have room, and of the belly (596 across, the shape notes); how high the neck is; the wall." }
+passage = { value = [238, 272, 228], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] PDF p. 61: radius inside a bowl at its foot, round the impeller's outlet, and where the passage closes in towards the eye of the next stage; the wall about as thick all round." }
+vanes = { value = 10, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts state: fixed blades 10 thick, from the rim back to the hub." }
+cone = { value = 120, unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] PDF p. 61: how far out the cone round the hub is, three quarters up a bowl." }
+vane_count = { value = 8, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts state: eight fixed blades in each bowl." }
+vane_turn = { value = 40, unit = "deg", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far a fixed blade turns round the shaft from its lower to its upper edge." }
+hub = { value = [88, 68], unit = "mm", range = 5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: radius outside and inside of each bowl's hub, which holds the rubber bearing." }
+eye = { value = [180.5, 40], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "The seat of the wear ring in the top of each part below an impeller: radius as the ring's outside (361), and as deep as the ring is high." }
+
+[impeller]
+diameter = { value = 450, unit = "mm", range = 25, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "As the facts compute it from 26 m a stage at 996 rpm; not published." }
+neck = { value = [330, 60], unit = "mm", range = 5, class = "document", tier = "critical", evidence = "[1] p. 2-7: the neck is 330 mm across. How high it is own." }
+hub = { value = [125, 190], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: hub outside and the impeller's height." }
+blades = { value = [7, 6], unit = "mm", range = 2, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: blades and shrouds of the impeller, thick." }
+blade_count = { value = 7, unit = "count", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: seven blades." }
+angles = { value = [[37, 30], [18, 24]], unit = "deg", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: blade angle from the circumference at the leading and trailing edge, at the hub and at the outer shroud. At the hub the same inflow meets a slower circle, so the blade starts steeper there: the tangent of the angle grows as the radius falls." }
+hub_line = { value = [[0.30, 0.32], [0.36, 0.56], [0.58, 0.84], [0.82, 1.0]], unit = "ratio", range = 0.05, class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Scaled from [1] PDF p. 61: the hub's line from the blades' leading to their trailing edge, [radius, height] in parts of the impeller's radius and height." }
+shroud_line = { value = [[0.69, 0.32], [0.78, 0.48], [0.93, 0.76], [1.0, 1.0]], unit = "ratio", range = 0.05, class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Scaled from [1] PDF p. 61: the outer shroud's line the same way; it starts at the neck's inside." }
+lift = { value = 25, unit = "mm", range = 5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: the impeller's neck reaches this far down into the wear ring in the top of the part below it." }
+
+[parts]
+shaft = { value = [100, 250], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "As the facts compute it from weight and strength: about 100 across; its free end stands 250 above the top flange (scaled), narrowed to the long shaft's 70." }
+sleeves = { value = [112, 190], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: stage sleeves, outside and long, as the facts weigh them." }
+bearings = { value = [136, 190], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: rubber bearings in their steel shell, outside and long, as the facts weigh them." }
+bushes = { value = [126, 100], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the two bronze bushes, outside and long, as the facts weigh them." }
+wear_rings = { value = [331, 361, 40], unit = "mm", range = 1, class = "document", tier = "critical", evidence = "[1] p. 2-7: the neck runs 0.3 mm inside it; outside and high own." }
+bolts = { value = [30, 13, 16, 20], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "M20 x 70 as the facts state: across flats, head high, nut high, thread." }
+hubs = { value = [0.25, 0.3], unit = "ratio", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: where the hubs of the two bronze bushes begin, in parts of the height of the suction casing and of the discharge casing." }
+rib_count = { value = 4, unit = "count", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: four ribs at each end." }
+rib_thick = { value = 20, unit = "mm", range = 5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled: ribs that hold the end bushes in the middle of the stream." }
+
+[strainer]
+length = { value = 730, unit = "mm", range = 20, class = "document", tier = "critical", evidence = "[1] PDF p. 18: the bowl assembly with strainer is 730 longer than without." }
+pipe = { value = [406, 8], unit = "mm", range = 2, class = "document", tier = "layout", evidence = "[1] PDF p. 18: 406 mm across; the wall, 8, as the facts weigh it." }
+slots = { value = [25, 90, 78], unit = "mm", range = 5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] PDF p. 61: slots 25 x 90, upright; how far the rows keep from the ends own (the facts say the slots fill the middle 450; staggered rows of 90 need bars between them, so ours fill 550)." }
+slot_grid = { value = [24, 5], unit = "count", class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Scaled from [1] PDF p. 61: 24 slots round, five rows, staggered." }
+flange = { value = [500, 25, 12], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the strainer's flange to the suction casing, outside and thick; the bottom plate." }
+bolts = { value = [16, 225, 24, 13], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: studs M16 screwed into the suction casing's foot, their circle's radius, nuts across flats and high." }
+bolt_count = { value = 8, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }

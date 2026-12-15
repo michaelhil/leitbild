@@ -10,6 +10,8 @@ export interface Drum {
   /** The rim round an opening: its width, and the radii it reaches outside and inside. */
   rim: { width: number; out: number; into: number };
   weld: number; edge: number; holes: Holes; seg: number;
+  /** Upright lines between two openings (3 if not said): few openings far apart need more to look round. */
+  between?: number;
 }
 
 export function drum(k: Kit, d: Drum): Mesh {
@@ -26,7 +28,7 @@ export function drum(k: Kit, d: Drum): Mesh {
   };
   const ring = (g: number, r: number, q: number) => s.loop(outline(g).map(([a, z]) => polar(r, a + (q / o.count) * TAU, z)));
   const grown = outline(d.rim.width + w), angles = [...new Set(grown.map((p) => Math.round(p[0] * 1e7) / 1e7))].sort((a, b) => a - b), end = angles.at(-1)!, quarter = TAU / o.count;
-  const lines = [...angles, ...[1, 2, 3].map((i) => end + (i / 4) * (quarter - 2 * end))];   // upright lines of the drum, one opening's share
+  const more = d.between ?? 3, lines = [...angles, ...Array.from({ length: more }, (_, i) => end + ((i + 1) / (more + 1)) * (quarter - 2 * end))];   // upright lines of the drum, one opening's share
   const N = lines.length * o.count, all = (r: number, z: number): Loop => s.loop(Array.from({ length: N }, (_, i) => polar(r, lines[i % lines.length] + Math.floor(i / lines.length) * quarter, z)));
   // the two points of the opening's outline on each upright line that crosses it, the lower one first
   const pair = angles.map((a) => grown.map((p, i) => ({ p, i })).filter(({ p }) => Math.abs(p[0] - a) < 1e-6).sort((x, y) => x.p[1] - y.p[1]).map(({ i }) => i));
