@@ -232,12 +232,20 @@ stand = ["-0.5", "-casing.flange[0] / 2 - 0.05", "-layout.shaft_height"]
 on = "floor"
 # the lift of the upper half: shackles into its lugs, reached over the frame. The slings round the rotor's sleeves are left out: the page shows
 # work in the open with every part in place, and they lie inside the closed casing.
-[work.lugs]
+[work.near_lug]
 node = "C_casing_upper"
-label = "Lugs of the upper half, for the shackles"
+label = "Lug on the discharge side, for its shackle"
 things = "holes"
-points = [["casing.lugs[4] / 2", "-casing.lugs[0] / 2", "sqrt((casing.volute[1] + casing.volute[3] / 2) * (casing.volute[1] + casing.volute[3] / 2) - casing.lugs[0] * casing.lugs[0] / 4) + casing.lugs[3] - casing.lugs[2] / 2"], ["casing.lugs[4] / 2", "casing.lugs[0] / 2", "sqrt((casing.volute[1] + casing.volute[3] / 2) * (casing.volute[1] + casing.volute[3] / 2) - casing.lugs[0] * casing.lugs[0] / 4) + casing.lugs[3] - casing.lugs[2] / 2"]]
+points = [["casing.lugs[4] / 2", "-casing.lugs[0] / 2", "sqrt((casing.volute[1] + casing.volute[3] / 2) * (casing.volute[1] + casing.volute[3] / 2) - casing.lugs[0] * casing.lugs[0] / 4) + casing.lugs[3] - casing.lugs[2] / 2"]]
 stand = ["0.5", "-casing.flange[0] / 2 - 0.05", "-layout.shaft_height"]
+on = "floor"
+over = "C_base_frame"
+[work.far_lug]
+node = "C_casing_upper"
+label = "Lug on the suction side, for its shackle"
+things = "holes"
+points = [["casing.lugs[4] / 2", "casing.lugs[0] / 2", "sqrt((casing.volute[1] + casing.volute[3] / 2) * (casing.volute[1] + casing.volute[3] / 2) - casing.lugs[0] * casing.lugs[0] / 4) + casing.lugs[3] - casing.lugs[2] / 2"]]
+stand = ["0.5", "casing.flange[0] / 2 + 0.05", "-layout.shaft_height"]
 on = "floor"
 over = "C_base_frame"
 

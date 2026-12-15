@@ -36,6 +36,7 @@ before-running = { value = ["Bearing nut locked, snap ring in", "Rotor put toget
 off-first = { label = "Must be off first" }
 before-lifting = { label = "Before it is lifted" }
 before-refitting = { label = "Before it goes back" }
+leaves-open = { label = "Leaves an opening when it is out" }
 # asked for, and not known from an open document
 seal-screw-torque = { unit = "N.m", label = "Tightening torque of the small screws that hold the seal on its sleeve" }
 bearing-change-time = { unit = "h", label = "Time to change the bearings" }

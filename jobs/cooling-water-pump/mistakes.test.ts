@@ -21,11 +21,11 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the motor never locked off", (j) => drop(j, "lock-off"), /"Motor locked off", and no step or hold before this says so/],
   ["the pump never drained", (j) => drop(j, "drain"), /"Pump shut off and drained", and no step or hold before this says so/],
   ["drained before the motor is locked off", (j) => move(j, "drain", "lock-off"), /"Pump shut off and drained" is said before "Motor locked off", which has to come first/],
-  ["the upper half lifted with its bolts still in", (j) => move(j, "bolts-out", "unbolt-housings"), /casing-off: the .+ cannot come off with the .+ still on/],
+  ["the upper half lifted with its bolts still in", (j) => move(j, "bolts-out", "rotor-out"), /casing-off: the .+ cannot come off with the .+ still on/],
   ["the rotor lifted with the coupling's claws still in", (j) => drop(j, "claws-back"), /rotor-out: .*"Coupling claws pulled back", and no step or hold before this says so/],
   ["the bearing housings left bolted to their brackets", (j) => drop(j, "unbolt-housings"), /rotor-out: .*"Bearing housings unbolted", and no step or hold before this says so/],
   ["nobody looks at the slings before the rotor comes up", (j) => { delete s(j, "rotor-out").hold; }, /rotor-out: this step is critical, and nobody is asked before it/],
-  ["the open casing left without its sheet", (j) => { s(j, "casing-off").on = []; }, /casing-off: the opening under the .+ is left uncovered/],
+  ["the empty casing left without its sheet", (j) => { s(j, "rotor-out").on = []; }, /rotor-out: the opening under the .+ is left uncovered/],
   ["the rotor lifted by hand", (j) => { delete s(j, "rotor-out").lift; }, /rotor-out: the .+ can weigh \d+ kg, and the step does not say what lifts it/],
   ["a hoist too small for the rotor", (j) => { j.gear!.hoist!.carries = 300; }, /rotor-out: the .+ can weigh \d+ kg, more than the 300 kg/],
   ["one person at the hoist", (j) => { s(j, "rotor-out").who = ["1 fitter"]; }, /rotor-out: something is lifted with gear, and the step does not name at least two people/],
@@ -35,7 +35,7 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the rotor lowered in before it is put together", (j) => move(j, "rotor-in", "ends-on"), /rotor-in: before the .+ goes back: "Rotor put together and turning freely"/],
   ["nobody looks into the casing before the rotor goes in", (j) => { s(j, "rotor-in").hold!.then = []; }, /rotor-in: before the .+ goes back: "Nothing left in the casing"/],
   ["the upper half put on without the new gasket", (j) => { delete s(j, "casing-on").hold; }, /casing-on: .*"Joint faces clean, new gasket on"/],
-  ["the sheet left in the casing", (j) => { s(j, "casing-on").off = []; }, /casing-on: the .+ goes back, and "Clean sheet over the open casing, tied down" is still there/],
+  ["the sheet left in the casing", (j) => { s(j, "rotor-in").off = []; }, /rotor-in: the .+ goes back, and "Clean sheet over the empty lower half, tied down" is still there/],
   ["the guard forgotten", (j) => drop(j, "guard-on"), /at the end: still off: .*guard/],
   ["the shafts never lined up", (j) => drop(j, "line-up"), /nobody has said yet: "Shafts run true"/],
   ["unlocked before it is filled", (j) => move(j, "start", "fill"), /"Motor locked off" ends before "Pump shut off and drained", which has to end first/],
@@ -54,10 +54,11 @@ const MISSED: [string, (j: Job) => void][] = [
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };
 
 test("the job itself has no fault", () => expect(faults(job, card)).toEqual([]));
-test("where the upper half and the rotor are lifted, it says that their weight is our own reckoning, and the facts say so too", () => {
-  const lifts = job.steps.filter((x) => moves(card, x).some((m) => !m.back && ["casing-upper", "rotor"].includes(m.part.id)));
-  expect(lifts.map((x) => x.id)).toEqual(["casing-off", "rotor-out"]);
+test("wherever the upper half and the rotor are lifted, out or back, it says that their weight is our own reckoning, and the facts say so too", () => {
+  const lifts = job.steps.filter((x) => moves(card, x).some((m) => ["casing-upper", "rotor"].includes(m.part.id)));
+  expect(lifts.map((x) => x.id)).toEqual(["casing-off", "rotor-out", "rotor-in", "casing-on"]);
   for (const x of lifts) expect(x.say).toContain("Nobody publishes what");
+  for (const x of lifts.slice(2)) expect(x.say).toMatch(/the load cell read .+ or for \d+ kg/);
   for (const id of ["casing-upper", "rotor"]) expect(card.parts.find((p) => p.id === id)!.facts.find((f) => f.name === "mass")!.known).toBe("computed");
 });
 describe("the check sees it", () => { test.each(SEEN)("%s", (_, spoil, says) => expect(spoilt(spoil).join("\n")).toMatch(says)); });
