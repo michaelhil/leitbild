@@ -16,7 +16,8 @@ function pillar(c: Ctx, side: Surface, key: string): Mesh[] { const [x0, x1, z0,
 /** Floor, rubber mats, the sloping board under the feet, the pedals. */
 function footwell(c: Ctx, r: CabRoom): Part[] {
   const k = c.kit, edge = c.p("cab.edge"), F = c.p("layout.cab_floor"), [, wall] = c.arr("layout.partition") as Vec2, [, seatY] = c.arr("layout.cab_seat") as Vec2, [thick, narrowX, narrowY, toeX] = c.arr("cab.floor") as number[], [doorT] = c.arr("cab.door_panel") as Vec2;
-  const Y = r.half(narrowX, F) - doorT - edge, x0 = wall + edge, floor = k.translate(k.extrude([[x0, -Y], [narrowX, -Y], [narrowX, -narrowY], [toeX, -narrowY], [toeX, narrowY], [narrowX, narrowY], [narrowX, Y], [x0, Y]], thick, { bevelTop: edge / 2 }), [0, 0, F - thick]);
+  // the floor reaches under the linings of doors and sides, so that no sheet shows between them
+  const Y = (x: number) => r.half(x, F) - doorT / 2, x0 = wall + edge, floor = k.translate(k.extrude([[x0, -Y(x0)], [narrowX, -Y(narrowX)], [narrowX, -narrowY], [toeX, -narrowY], [toeX, narrowY], [narrowX, narrowY], [narrowX, Y(narrowX)], [x0, Y(x0)]], thick, { bevelTop: edge / 2 }), [0, 0, F - thick]);
   const toe = across((c.arr("cab.toe_board") as Vec2[]).map(([x, z]) => [x, F + z]), -narrowY, narrowY), level = (x: number, y: number, d: number): Vec3 => [x, y, F + d];
   const mat = soften(c.arr("cab.mat"), 1);
   const mats = [1, -1].map((s) => panel(mat.map(([x, y]): Vec2 => [x, s * y]), level, 0, 2 * edge, { bevel: edge / 2 }));

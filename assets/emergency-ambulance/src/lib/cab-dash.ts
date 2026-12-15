@@ -3,7 +3,7 @@
 import type { Ctx } from "../../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../../generator/math.ts";
-import { drawnIn, frame, panel, ribbon, softRect } from "../../../../generator/panels.ts";
+import { drawnIn, frame, panel, ribbon, softRect, type Surface } from "../../../../generator/panels.ts";
 import { plane, rect, soften, type CabRoom } from "./cab-room.ts";
 
 const ball = (r: number, n: number, a = 0, b = 0): Vec2[] => Array.from({ length: n }, (_, i) => [a + r * Math.cos((2 * Math.PI * i) / n), b + r * Math.sin((2 * Math.PI * i) / n)]);
@@ -20,11 +20,14 @@ function body(c: Ctx, r: CabRoom): Mesh {
 
 export function dashboard(c: Ctx, r: CabRoom): Part[] {
   const k = c.kit, edge = c.p("cab.edge"), soft = c.p("cab.soft_crease"), [wx, wy, wz] = c.arr("layout.steering_wheel") as Vec3, main: Mesh[] = [body(c, r)], dark: Mesh[] = [];
-  // air vents: a rim, a dark bottom, slanting blades
-  const [rim, out, blades, thick, wide] = c.arr("cab.vent") as number[];
+  // air vents: a rim, a dark bottom, slats that slope down to the crew. All lie on the flat face through the vent's two ends, which the
+  // bowed dashboard follows to a millimetre or two there; rim and bottom reach into the dashboard, the slats stay inside the rim
+  const [rim, out, blades, thick, wide] = c.arr("cab.vent") as number[], fall = Math.tan(c.p("cab.vent_tilt"));
   for (const v of c.arr("cab.vents") as number[][]) {
-    const [y, z, w, h] = v, a = rect(v, 1), step = (h - 2 * rim) / blades; main.push(frame(a, drawnIn(a, rim), r.front, 0, out)); dark.push(panel(drawnIn(a, rim / 2), r.front, 0, out / 4));
-    for (let i = 0; i < blades; i++) main.push(plane(r.front(y, z - h / 2 + rim + (i + 0.5) * step, 0), c.p("cab.vent_tilt")).mesh(k.box(w - 2 * rim, thick, wide)));
+    const [y, z, w, h] = v, a = rect(v, 2), step = (h - 2 * rim) / blades, front = out - edge / 2;
+    const flat: Surface = (b, e, d) => { const p = r.front(y - w / 2, e, d), q = r.front(y + w / 2, e, d); return [p[0] + ((q[0] - p[0]) * (b - y + w / 2)) / w, b, e]; };
+    main.push(frame(a, drawnIn(a, rim), flat, -2 * edge, out)); dark.push(panel(drawnIn(a, rim / 2), flat, -2 * edge, edge / 2));
+    for (let i = 0; i < blades; i++) main.push(panel(rect([y, z - h / 2 + rim + (i + 0.5) * step, w - 2 * rim, thick, 0]), (b, e, d) => flat(b, e + (front - d) * fall, d), front - wide, front));
   }
   // instruments at the bottom of a hood with a long upper edge
   const [hx, hz, hw, hh, hr, wall] = c.arr("cab.hood") as number[], [deep, sunk, brow] = c.arr("cab.hood_depth") as Vec3, I = plane([hx, wy, hz], c.p("cab.hood_tilt")), ring = rect([0, 0, hw, hh, hr], 4), hole = drawnIn(ring, wall), lip = (o: Vec2[], back: number) => o.map(([a, b]) => I.at(a, b, brow * (b / hh + 0.5) ** 2 - back));

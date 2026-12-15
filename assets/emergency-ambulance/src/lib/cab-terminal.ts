@@ -2,7 +2,7 @@
 // under it, handset in its cradle beside it, curled cord. Drawn in the vehicle's frame.
 import type { Ctx } from "../../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../../generator/kit.ts";
-import type { Vec3 } from "../../../../generator/math.ts";
+import type { Vec2, Vec3 } from "../../../../generator/math.ts";
 import { bends } from "../../../../generator/lattice.ts";
 import { panel, softRect } from "../../../../generator/panels.ts";
 import { plane, type CabRoom } from "./cab-room.ts";
@@ -34,7 +34,8 @@ export function terminal(c: Ctx, r: CabRoom): Part[] {
   for (const s of [1, -1]) dark.push(panel(softRect(-pw / 2, (s * ph) / 3 - edge, pw / 2, (s * ph) / 3 + edge, 0), H.at, -pd - edge / 2, -pd / 2));
   // the handset: rows along it [along, half width, back, front]; the ends hold microphone and earpiece and stand forward to the cradle
   dark.push(k.loft(rows.map(([b, half, d0, d1]) => softRect(-half, d0, half, d1, Math.min(half, (d1 - d0) / 2) * 0.5, 2).map(([a, d]) => H.at(a, b, d))), { crease: c.p("cab.soft_crease") }));
-  const [coil, wire, sag] = c.arr("radio_terminal.cord") as Vec3, turns = c.p("radio_terminal.cord_turns"), from = H.at(0, rows[0][0], 0), to = S.at(cw / 2, cb, -ct / 2), n = turns * 5;
-  dark.push(k.tubePath(Array.from({ length: n + 1 }, (_, i): Vec3 => { const s = i / n, a = (i * 2 * Math.PI) / 5, e = coil * Math.min(1, 2 * turns * Math.min(s, 1 - s)), m = from.map((v, j) => v + (to[j] - v) * s); return [m[0] + e * Math.cos(a), m[1], m[2] + e * Math.sin(a) - sag * 4 * s * (1 - s)]; }), wire, { segments: 4, crease: 90 }));
+  // the curled cord seen as what it is from a seat: a soft dark tube as thick as its coils, sagging a little
+  const [thick, sag] = c.arr("radio_terminal.cord") as Vec2, n = c.p("radio_terminal.cord_pieces"), from = H.at(0, rows[0][0], 0), to = S.at(cw / 2, cb, -ct / 2);
+  dark.push(k.tubePath(Array.from({ length: n + 1 }, (_, i): Vec3 => { const s = i / n, m = from.map((v, j) => v + (to[j] - v) * s); return [m[0], m[1], m[2] - sag * 4 * s * (1 - s)]; }), thick, { segments: 6 }));
   return [k.part("plastic_black", ...dark), k.part("screen_map", picture)];
 }

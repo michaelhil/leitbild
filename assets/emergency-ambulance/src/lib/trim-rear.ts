@@ -1,6 +1,7 @@
 // The rear: bumper round the corners, step, number plate, tail lamps. Drawn round the tail (trim-fit.ts).
 import type { Ctx } from "../../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../../generator/kit.ts";
+import type { Surface } from "../../../../generator/panels.ts";
 import { smooth } from "../../../../generator/skin.ts";
 import { archEnd, block, both, of, range, skirt, steps, tile, type Level } from "./trim-fit.ts";
 
@@ -14,10 +15,11 @@ export function stern(c: Ctx, back: Level): Part[] {
   dark.push(k.place(k.roundedBox(x1 - x0, 2 * half, z1 - z0, r, { bevel: b, segments: 3 }), [(x0 + x1) / 2, 0, z0]), ...range(ribs).map((i) => { const x = x0 + ((x1 - x0) * (i + 1)) / (ribs + 1); return block(k, [x - rw / 2, x + rw / 2], [-half + r, half - r], [z1 - rh, z1 + rh]); }), both(k, block(k, [x0 + r, bx], [by - bw, by + bw], [bz, z0 + b / 2]), block(k, [bx - 2 * bw, bx], [by - bw, by + bw], [bz, top])));
   const [ph, p0, p1, pt] = a("rear_plate") as [number, number, number, number], px = at(0, p0, out)[0]; clear.push(block(k, [px - pt, px + pt], [-ph, ph], [p0, p1]));
   red.push(both(k, ...l("reflectors").map(([s0, q0, s1, q1]) => tile(at, [s0!, s1!], [q0!, q1!], out / 2, out + pt / 2))));
-  // tail lamps: one dark housing round the corner, in it three fields, red above and below, clear between
-  const [s0, q0, s1, q1] = a("tail_lamp") as [number, number, number, number], [foot, lens, line, bevel] = a("tail_lamp_out") as [number, number, number, number], split = a("tail_lamp_at"), bend = a("tail_lamp_bends"), round = [...steps(s0, c1, pieces), s1], inner = round.map((s, i) => i ? (i < round.length - 1 ? s : s - line) : s + line);
-  dark.push(both(k, tile(at, round, [q0, ...split, ...bend, q1], lift, foot)));
-  const fields = [[q0 + line, split[0]! - line / 2], [split[0]! + line / 2, split[1]! - line / 2], [split[1]! + line / 2, ...bend, q1 - line]];
-  fields.forEach((z, i) => (i === 1 ? clear : red).push(both(k, tile(at, inner, z, foot / 2, lens, bevel))));
+  // tail lamps: a dark housing round the corner; on it three chambers, red above and below, clear between, their lenses 5 mm proud;
+  // dark ribs between them and down the clear one. Along the side all of it stands out less, as the bumper does.
+  const [s0, q0, s1, q1] = a("tail_lamp") as [number, number, number, number], [foot, from, lens, line, bevel, rib, ribOut] = a("tail_lamp_out") as [number, number, number, number, number, number, number], split = a("tail_lamp_at"), bend = a("tail_lamp_bends");
+  const on: Surface = (p, q, d) => at(p, q, lift + (d - lift) * (1 - (1 - n("side_share")) * smooth(c0, c1, Math.abs(p)))), round = [...steps(s0, c1, pieces), s1], inner = round.map((s, i) => i ? (i < round.length - 1 ? s : s - line) : s + line), mid = (s0 + s1) / 2;
+  dark.push(both(k, tile(on, round, [q0, ...split, ...bend, q1], lift, foot), ...split.map((z) => tile(on, inner, [z - rib / 2, z + rib / 2], from, ribOut)), tile(on, [mid - rib / 2, mid + rib / 2], split, from, ribOut)));
+  [[q0 + line, split[0]!], split, [split[1]!, ...bend, q1 - line]].forEach((z, i) => (i === 1 ? clear : red).push(both(k, tile(on, inner, z, from, lens, bevel))));
   return [k.part("trim_dark", ...dark), k.part("lamp_clear", ...clear), k.part("lamp_red", ...red)];
 }

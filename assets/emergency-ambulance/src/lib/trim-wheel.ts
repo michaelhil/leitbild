@@ -24,7 +24,7 @@ export function wheel(c: Ctx, hub: number): Part[] {
   const drum = k.cylinder(a("brake")[0]!, a("brake")[1]!, { segments: seg / 4 });
   return [
     k.part("tyre", tyre(c, hub)),
-    k.part("alloy", rim, around(k, k.translate(bar(flats / Math.sqrt(3), high, 6), [pitch, 0, face]), bolts), k.translate(k.cylinder(a("cap")[0]!, a("cap")[1]!, { segments: n("cap_faces"), bevel: a("cap")[2] }), [0, 0, a("cap")[3]!])),
+    k.part("alloy", rim, around(k, k.translate(bar(flats / Math.sqrt(3), high, 6), [pitch, 0, face]), bolts), k.translate(k.cylinder(a("cap")[0]!, a("cap")[1]!, { segments: n("cap_faces"), radiusTop: a("cap")[0]! - a("cap")[2]! }), [0, 0, a("cap")[3]!])),
     k.part("tyre", k.translate(drum, [0, 0, a("brake")[2]!])),
   ];
 }

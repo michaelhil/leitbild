@@ -1,12 +1,12 @@
-// Under the floor and in front of the cab: wheel houses, bulkhead, floor pan and frame, axles, springs, drive train, tank, exhaust.
+// Under the floor and in front of the cab: wheel houses, bulkhead, floor pan and frame, axles, springs, propeller shaft, tank, exhaust.
 import type { Ctx } from "../../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../../generator/kit.ts";
 import { bends, lattice, web } from "../../../../generator/lattice.ts";
 import type { Vec2, Vec3 } from "../../../../generator/math.ts";
-import { frame } from "../../../../generator/panels.ts";
 import { aim, rounded, type Corner } from "../../../../generator/skin.ts";
 import type { BodySkin } from "./body-skin.ts";
-import { block, both, of, soft, steps } from "./trim-fit.ts";
+import { driveTrain } from "./trim-engine.ts";
+import { block, both, of, steps } from "./trim-fit.ts";
 
 type V = [number, number];
 /** The left wheel house: sheet bent round the wheel from the body's side in to `inner`, closed there by a wall; `gap` is its room to the body's inside. Its line is x and z, from the rear foot over the top. */
@@ -34,8 +34,8 @@ export function underside(c: Ctx, skin: BodySkin): Part[] {
   const [bx, bt, bz0, bz1] = a("bulkhead") as [number, number, number, number], over = fz + Math.sqrt(R * R - (bx - axle) ** 2), wall: Vec2[] = [[fy, bz0], [fy, over], ...steps(over, bz1, n("bulkhead_steps")).map((z): Vec2 => [skin.half(bx, z) - gap, z])];
   dark.push(k.place(k.extrude([...wall, ...wall.map(([y, z]): Vec2 => [-y, z]).reverse()], bt), [bx, 0, 0], [Math.PI / 2, 0, Math.PI / 2]));
   // rear axle, springs and dampers
-  const [hub, ar, ball, ballZ, reach] = a("rear_axle") as [number, number, number, number, number], [sy, sw, st, high, rise] = a("spring") as [number, number, number, number, number];
-  dark.push(k.place(k.cylinder(ar, 2 * reach, { segments: n("tube_faces") }), [0, reach, hub], [Math.PI / 2, 0, 0]), k.translate(k.sphere(ball, { segments: n("ball_faces") }), [0, 0, ballZ]));
+  const [hub, ar, , , reach] = a("rear_axle") as [number, number, number, number, number], [sy, sw, st, high, rise] = a("spring") as [number, number, number, number, number];
+  dark.push(k.place(k.cylinder(ar, 2 * reach, { segments: n("tube_faces") }), [0, reach, hub], [Math.PI / 2, 0, 0]));
   const leaf = (half: number, down: number) => lattice(n("leaf_steps"), 1, (i, j, s): Vec3 => { const x = -half + (2 * half * i) / n("leaf_steps"); return [x, sy - sw / 2 + sw * j, high - down + rise * (x / a("leaves")[0]!) ** 2 + (s ? st : 0)]; });
   const ends = high + rise, [sh, hang] = a("shackle") as V;
   dark.push(both(k, ...a("leaves").map((half, i) => leaf(half, i * st)), ...[-1, 1].map((q) => block(k, [q * a("leaves")[0]! - sh, q * a("leaves")[0]! + sh], [sy - sw / 2 - hang, sy + sw / 2 + hang], [ends - hang, rz0 + b])), block(k, [-sw, sw], [sy - sw / 2 - hang, sy + sw / 2 + hang], [hub - ar, high])));
@@ -43,11 +43,8 @@ export function underside(c: Ctx, skin: BodySkin): Part[] {
   // front: subframe, lower arms, struts, drive shafts
   const [fx, f0, f1, fh, fw] = a("subframe") as [number, number, number, number, number], [strutR, strut0, strut1, strutY] = a("strut") as [number, number, number, number], [shaft, shaftY] = a("drive_shaft") as V;
   dark.push(block(k, [fx - fw, fx + fw], [-fh, fh], [f0, f1]), both(k, k.prism(...([1, 0] as const).map((q) => (l("arm") as [V, V, V, V]).map(([x, y]): Vec3 => [axle + x, y, f0 + b + q * (f1 - f0 - b)])) as [Vec3[], Vec3[]], {}), k.translate(k.cylinder(strutR, strut1 - strut0, { segments: n("tube_faces") }), [axle, strutY, strut0]), k.place(k.cylinder(shaft, shaftY, { segments: n("tube_faces") }), [axle, shaftY, hub], [Math.PI / 2, 0, 0])));
-  // engine, gearbox, radiator: plain blocks, so that the nose is not hollow when it is cut open
-  for (const [ex0, ex1, ew, ez0, ez1] of l("engine") as [number, number, number, number, number][]) bright.push(block(k, [ex0, ex1], [-ew, ew], [ez0, ez1]));
-  const [gx0, gx1] = a("gearbox_at") as V, gear = l("gearbox") as [number, number, number][]; dark.push(k.loft(gear.map(([t, w, h]) => k.ring(soft([[-w, -h, w / 2], [w, -h, w / 2], [w, h, w / 2], [-w, h, w / 2]], step), [gx0 + (gx1 - gx0) * t, 0, a("gearbox_at")[2]!], { rpy: [Math.PI / 2, 0, Math.PI / 2] }))));
-  const [rx, rt, rHalf, rBottom, rTop, rim] = a("radiator") as [number, number, number, number, number, number], rad = (by: number) => [[-rHalf + by, rBottom + by], [rHalf - by, rBottom + by], [rHalf - by, rTop - by], [-rHalf + by, rTop - by]] as Vec2[];
-  dark.push(frame(rad(0), rad(rim), (y, z, d) => [rx + d, y, z], -rt, rt)); bright.push(block(k, [rx - rt / 2, rx + rt / 2], [-rHalf + rim, rHalf - rim], [rBottom + rim, rTop - rim]));
+  // engine, gearbox, axle drive, radiator: trim-engine.ts
+  const drive = driveTrain(c); dark.push(...drive.dark); bright.push(...drive.bright);
   dark.push(tube(l("propeller_shaft") as Vec3[], n("propeller_radius"), b));
   // tank and exhaust
   const [tx0, tx1, ty0, ty1, tz0, tz1, tr] = a("tank") as [number, number, number, number, number, number, number];

@@ -49,42 +49,39 @@ frame_grid = { value = [10, 5], unit = "count", class = "invented", tier = "cosm
 side_frame = { value = [0.01, 0.055, 0.003, 0.002, 0.01, 0.005], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the stop reaches into the hole, how deep it lies, wall of the frame, gap to the lining, depth of the frame's front edge in the sheet and its width; the stop leaves the published clear opening of 1,260 x 1,818 mm." }
 side_frame_steps = { value = [4, 0.2], unit = "1", class = "invented", tier = "cosmetic", evidence = "Fineness of the drawing: facets of a corner, metres between points up the sides." }
 
-# ---- glass. Outlines on the side in x and height, with a corner radius each
+# ---- glass. Outlines on the side in x and height, with a corner radius each; the cab windows' corners top rear, bottom rear, bottom front, top front
 windscreen = { value = [2.19, 0.03, 0.79, 0.87, 0.06], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Height of its upper edge in the middle, distance of the lower edge from the bonnet's corner, half widths there, corner: front and side view of the same sheet, p. 5." }
-screen_rim = { value = 0.03, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: black rim printed round the glass." }
+screen_rim = { value = [0.02, 0.075], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: black printed on the windscreen's edge, how far past the glass and how far in from its edge; in as far as the sheet's hole lies under the glass (55 to 67 mm), as such bands are wide." }
 cowl = { value = [0.01, 0.075, 0.86, 0.84, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: black strip for the wipers between glass and bonnet, from and to along the profile, half widths, corner." }
 cab_glass = { value = [[[2.411, 2.163, 0.07], [2.469, 1.581, 0.07], [2.984, 1.458, 0.07], [2.921, 2.083, 0.07]], [[2.976, 2.025, 0.03], [3.019, 1.438, 0.04], [3.219, 1.438, 0.05], [3.242, 1.739, 0.06]]], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Door window and the small one before it, from the side view of the same sheet, p. 5." }
-cab_rim = { value = [[2.383, 2.192, 0.09], [2.443, 1.558, 0.09], [2.995, 1.412, 0.09], [3.245, 1.412, 0.07], [3.270, 1.750, 0.08], [2.940, 2.108, 0.10]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: black frame round both windows." }
+cab_seal = { value = [0.028, 0.014, 0.041, 0.02], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rubber seal round the cab windows: how wide outside the glass, how far out from the glass the sheet's hole ends under it, how deep it reaches in from the skin (2 mm short of the cab's lining, 43 mm in), radius of its outer corners." }
 glass_depth = { value = [-0.004, 0.0012, 0.0032], unit = "m", class = "invented", tier = "cosmetic", evidence = "How deep glass and rim start under the skin, how far the rim and the glass stand out." }
-glass_inside = { value = [0.03, 0.8, 0.2, 0.0105], unit = "1", class = "invented", tier = "cosmetic", evidence = "The cab windows seen from inside: how much larger than the glass, so that no sheet shows beside the lining's opening; fineness; how far it stands in from the sheet, whose inside is coarse." }
+window_rows = { value = [1, 3], unit = "count", class = "invented", tier = "cosmetic", evidence = "Rows of the shell's grid above the shoulder at which the hole behind the cab windows begins and ends." }
 glass_grid = { value = [12, 0.09, 3, 0.12, 0.015], unit = "1", class = "invented", tier = "cosmetic", evidence = "Fineness of the drawing: cells across and metres between rows, windscreen and side windows; metres between rows of the strip under the windscreen." }
 
 # ---- shut lines
-seam = { value = [0.006, -0.004, 0.0014, 0.15, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width, depth from and to, and how close the points lie, on the side and on the bonnet." }
+seam = { value = [0.003, -0.004, 0.002, 0.15, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width (a gap of a few millimetres), depth from and to (a millimetre over the stripe's foil), and how close the points lie, on the side and on the bonnet." }
 cab_door = { value = [[2.305, 2.235, 0.08], [2.345, 1.17, 0.5], [2.454, 0.424, 0.08], [3.148, 0.424, 0.04]], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Rear and lower edge of the cab door in the side view of the same sheet, p. 5." }
 cab_door_arch = { value = [0.515, 178, 120, 8], unit = "1", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "The door's edge along the wheel arch in the same view: metres from the arch's middle, from and to in degrees, steps." }
 cab_door_front = { value = [[3.414, 1.40, 0.15], [3.285, 1.775, 0.30], [3.010, 2.070, 0.40], [2.930, 2.140, 0.20]], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "The door's front edge and its frame along the windscreen pillar in the same view." }
 bonnet = { value = [0.085, 0.80, 0.76, 1.215, 0.10], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from behind the black strip forward, half widths behind and in front, height of the front edge, corner; it ends over the lamps of the same sheet's front view." }
-left_door = { value = [0.732, 2.215, 0.427, 2.535, 0.11], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Left side door, drawn shut: outline of the sliding door in the side view of the same sheet, p. 5, its upper edge lowered to where the roof's corner starts." }
-fuel_flap = { value = [2.262, 0.80, 0.075, 0.09, 0.025], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: middle, half length, half height, corner; on the left between the side door and the cab door." }
+fuel_flap = { value = [2.262, 0.80, 0.075, 0.09, 0.025], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: middle, half length, half height, corner; on the left behind the cab door." }
 
 nose_line = { value = [0.82, 0.525, 3.945, 0.06], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: joint between front wings and bumper moulding: height, from beside the grille to the lip of the wheel arch (x), how close the points lie." }
 
 # ---- fitted to the skin
-fields = { value = [[-0.88, 0.655], [0.815, 2.135]], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Fields pressed into the left wall and door, from and to: one field from x -907 to 2,145 in the side view of the same sheet, p. 5, divided at the door's joint." }
+fields = { value = [[-0.88, 0.655], [0.815, 2.135]], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Fields pressed into the left wall, from and to: one field from x -907 to 2,145 in the side view of the same sheet, p. 5, divided by a pillar, as the walls of such vans are (own)." }
 field = { value = [1.53, 2.192, 0.06, 0.008, 0.012], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Their upper edge and corner from the same view, the lower edge set over the rail; height of the pressing and width of its slope own." }
 cab_handle = { value = [2.532, 1.309, 0.125, 0.034], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Middle and half length from the side view of the same sheet, p. 5; half height ours." }
 cab_grip = { value = [0.105, 0.014, 0.006, 0.030, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half length, half height, from and to above the skin, broken edge." }
-side_handle = { value = [2.12, 1.318], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Handle of the shut left side door: the same view, moved with the door's edge." }
-rail = { value = [-0.66, 0.86, 1.43, 1.48], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Rail for the side door's middle arm, from, to, lower and upper edge: side view of the same sheet, p. 5." }
-rail_left = { value = [-0.66, 0.70, 1.43, 1.48], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same rail for the left door, up to its joint." }
+rail = { value = [-0.66, 0.86, 1.43, 1.48], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Rail for the right side door's middle arm, from, to, lower and upper edge: side view of the same sheet, p. 5." }
 rail_depth = { value = [-0.004, 0.018, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from and to above the skin, broken edge." }
 ribs = { value = [-0.55, 1.46, 0.045, 0.007, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: beads pressed into the roof: from, to, half width, height, slope." }
 rib_places = { value = [-0.48, -0.24, 0.0, 0.24, 0.48], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: distance of the beads from the middle." }
 
 # ---- the stripe: stretches of x on the right and on the left side, thickness
 stripe_right = { value = [[-0.90, 0.875], [2.165, 3.90]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from the rear lamps forward to the lamp on the wing, not over the side door's hole." }
-stripe_left = { value = [[-0.90, 3.90]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: as on the right, but the left side door is drawn shut." }
+stripe_left = { value = [[-0.90, 3.90]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: as on the right, but the left side has no door." }
 stripe_depth = { value = [-0.004, 0.001], unit = "m", class = "invented", tier = "cosmetic", evidence = "Drawn thickness of the foil; the side door's squares have the same." }
 
 [rear_doors]
