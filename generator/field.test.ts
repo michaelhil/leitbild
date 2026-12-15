@@ -1,6 +1,6 @@
 // Cast bodies from distances (field.ts): the skin must be closed, weigh what the shape weighs, and keep flat faces flat and edges sharp.
 import { expect, test } from "bun:test";
-import { block, cut, join, ringed, rod, solidOf, spun, turnedBy, type Field } from "./field.ts";
+import { block, cut, ellipsoid, join, ringed, rod, solidOf, spun, turnedBy, type Field } from "./field.ts";
 import { kit as k } from "./kit.ts";
 
 /** Open or doubled edges, the volume and the number of triangles of what `f` draws. */
@@ -16,6 +16,10 @@ function drawn(f: Field, half: [number, number, number], cell: number, fine = ce
   return { open, volume, triangles: m.indices.length / 3, at: (w: number) => Array.from({ length: m.positions.length / 3 }, (_, i) => P(i)[w]!) };
 }
 
+test("an egg is closed and weighs what an egg weighs", () => {
+  const d = drawn(ellipsoid([0, 0, 0], [.3, .2, .1]), [.32, .22, .12], .01, .0002);
+  expect(d.open).toBe(0); expect(d.volume).toBeCloseTo(4 / 3 * Math.PI * .3 * .2 * .1, 3); expect(ellipsoid([0, 0, 0], [.3, .2, .1])(.4, 0, 0)).toBeCloseTo(.1, 6);
+});
 test("a block keeps its twelve triangles and its size", () => {
   const d = drawn(block([-.05, -.06, -.05], [.05, .06, .05]), [.07, .08, .07], .006);
   expect(d.open).toBe(0); expect(d.triangles).toBe(12); expect(d.volume).toBeCloseTo(.0012, 5); expect(Math.max(...d.at(0))).toBeCloseTo(.05, 4);

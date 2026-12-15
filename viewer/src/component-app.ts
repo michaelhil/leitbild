@@ -120,10 +120,10 @@ export async function startComponentApp() {
   /** The step of the job that is open: its parts move once, then the picture stands still, and what went back on is seen closer.
    *  `moves` false: as it is when done. */
   function playStep(moves = true) {
-    const w = work!, v = view!, { about, outs, moving, settled } = lookAt(card!, w, 1), side = sideOf(release()!);
+    const w = work!, v = view!, { about, outs, poses, moving, settled } = lookAt(card!, w, 1), side = sideOf(release()!);
     const asked = covered(w, seen), cut = w.job.steps[w.at - 1]?.cut, t0 = (moves && moving) || asked ? 0 : 1;
     const stand = (t: number) => { const l = lookAt(card!, w, t).look; show(cut ? { ...l, cut: v.cutAt(undefined, about[0], side) } : l); if (t === 1 && settled && !at.view) v.fit(settled.nodes, settled.from ?? side, [settled.out]); };
-    v.halt(); stand(t0); if (cut) v.face(look.cut!, about[0], side); else if (!(t0 === 1 && settled)) v.fit(about, side, outs);
+    v.halt(); stand(t0); if (cut) v.face(look.cut!, about[0], side, poses); else if (!(t0 === 1 && settled)) v.fit(about, side, outs, poses);
     if (t0 === 0 && !asked) v.play(moving * MOVE_MS, stand);
   }
   const replay = () => { seenFrom(); playStep(); };
@@ -175,7 +175,7 @@ export async function startComponentApp() {
     const was = framed, cold = !was, moved = was !== (framed = frame()), node = part?.node, eye = at.view?.split(",").map(Number), side = eye ? sideAt(eye[0]!, eye[1]!) : sideOf(r);
     if (through) {
       apart = 0; beside = undefined; const w = through, ways = (card!.ways ?? []).map((x) => x.node); if (moved) v.halt();
-      show({ ...PLAIN, hidden: ways.slice(0, Math.max(0, ways.indexOf(w.node))), faint: w.opening ? [w.opening.node] : [] }); if (redraw) { drawTools(); reaching!.draw(); }
+      show({ ...PLAIN, hidden: w.opening ? ways.slice(0, Math.max(0, ways.indexOf(w.node))) : [], faint: w.opening ? [w.opening.node] : [] }); if (redraw) { drawTools(); reaching!.draw(); }
       const a = place(w, stood!.place).turn; if (moved) v.fit(w.opening && [w.node, w.opening.node], eye ? side : [Math.cos(a - 1.05), .34, -Math.sin(a - 1.05)]);
     } else if (run) {
       if (!moved) return; apart = 0; person(stands()); v.halt(); const cut = moving.length ? v.cutAt(undefined, undefined, side) : undefined; show({ ...PLAIN, cut, whole: moving, lit: look.lit, marks: look.marks }); run.stand(); if (redraw) drawTools(); if (cut) v.face(cut, undefined, side); else v.fit(undefined, side);

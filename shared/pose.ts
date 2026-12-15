@@ -55,6 +55,20 @@ export function poseFromRest(rest: Trs, j: JointKinematics, value: JointValue): 
   return composeTrs(composeTrs(rest, invertTrs(jointMotion(j, j.neutral))), jointMotion(j, value));
 }
 
+/** A joint that another one moves by a mechanism (a shutter by the breaker, a pointer by its shaft): [the other's value, its own] pairs, straight
+ *  lines between them and the end values beyond them. */
+export interface Follows { joint: string; points: [number, number][] }
+export function followed(points: Follows["points"], at: number): number {
+  const i = points.findIndex((p) => p[0] >= at); if (i <= 0) return (i ? points.at(-1)! : points[0]!)[1];
+  const [a, x] = points[i - 1]!, [b, y] = points[i]!; return x + ((y - x) * (at - a)) / (b - a);
+}
+/** The values of a pose, with those of the joints that follow others worked out; what is given for such a joint itself is not used. */
+export function withFollowers(joints: readonly { id: string; neutral: JointValue; follows?: Follows }[], values: Record<string, JointValue>): Record<string, JointValue> {
+  const out = { ...values };
+  for (const { id, follows: f } of joints) if (f) out[id] = followed(f.points, (values[f.joint] ?? joints.find((j) => j.id === f.joint)!.neutral) as number);
+  return out;
+}
+
 /** null when the value is inside the limits, otherwise a message. The description file writes limits
  *  rounded to 6 decimals (15° = 0.2617994 rad is written 0.261799), so a value exactly at a stated limit
  *  may lie up to 5e-7 beyond the written one; the tolerance of 1e-6 (rad or m) accepts it. */

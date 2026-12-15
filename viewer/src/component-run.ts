@@ -68,7 +68,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   };
 
   // ---- what a person reads
-  const plots: Plot[] = sim.readings.map((reading) => {
+  const plots: Plot[] = sim.readings.filter((r) => !r.unseen).map((reading) => {
     const marks = (reading.marks ?? []).map((m) => ({ at: values[m.need] as number, label: m.label })).sort((a, b) => a.at - b.at).map((m, i, all) => ({ ...m, line: svg("line", { class: "cp-limit" + (i === all.length - 1 ? " cp-last" : ""), x1: 0, x2: WIDE }) }));
     return { reading, marks, value: h("span", "cp-now"), line: svg("path", { class: "cp-line" }), band: svg("path", { class: "cp-band" }), when: svg("path", { class: "cp-when" }), cross: svg("line", { class: "cp-cross", y1: 0, y2: HIGH }) };
   });

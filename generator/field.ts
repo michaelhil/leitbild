@@ -21,6 +21,11 @@ export const rod = (a: Vec3, b: Vec3, radius: number, r = 0): Field => {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d), e = d.map((v) => v / l);
   return (x, y, z) => { const p = x - a[0], q = y - a[1], s = z - a[2], t = p * e[0]! + q * e[1]! + s * e[2]!, u = Math.sqrt(Math.max(0, p * p + q * q + s * s - t * t)) - radius + r, v = Math.abs(t - l / 2) - l / 2 + r, o = Math.max(u, v); return o <= 0 ? o - r : far(Math.max(u, 0), Math.max(v, 0), 0) - r; };
 };
+/** An egg about `c` with the half axes `r`: not the true distance off its surface, but near it and smooth, so that a casting's bulge lights evenly. */
+export const ellipsoid = (c: Vec3, r: Vec3): Field => (x, y, z) => {
+  const p = [(x - c[0]) / r[0], (y - c[1]) / r[1], (z - c[2]) / r[2]], k0 = far(p[0]!, p[1]!, p[2]!), k1 = far(p[0]! / r[0], p[1]! / r[1], p[2]! / r[2]);
+  return k1 ? k0 * (k0 - 1) / k1 : -Math.min(...r);
+};
 /** A bar with round ends, thinning from `ra` at `a` to `rb` at `b`. */
 export const limb = (a: Vec3, b: Vec3, ra: number, rb = ra): Field => {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ll = d[0]! ** 2 + d[1]! ** 2 + d[2]! ** 2;

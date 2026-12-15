@@ -5,7 +5,7 @@ import { assembly, body, COMMON, declOf, lineage, read, resolve, typeOf, type Co
 import type { CardList, CardPart, CardPort, ComponentCard, Fact } from "../shared/component-card.ts";
 import type { Manifest } from "../shared/manifest.ts";
 import { ROOT } from "../tools/timeline.ts";
-import { readJobs } from "./jobs.ts";
+import { readJobs, strangeJoints } from "./jobs.ts";
 import apps from "../server/live-apps.json" with { type: "json" };
 import { join } from "node:path";
 
@@ -86,7 +86,7 @@ export function card(lib: Library, id: string, from: string, edition?: BuiltEdit
   });
   // where it runs, as an app's own section of the library says it: [carried.<app>] demo = "<key>", label = "..."
   const runs = b.carried.flatMap(({ owner, data }) => { const app = apps.apps.find((a) => a.id === owner), d = data as { demo?: unknown; label?: unknown }; return app && typeof d.demo === "string" ? [{ label: String(d.label ?? app.label), href: `${app.origin}/workspaces?demos=${encodeURIComponent(d.demo)}` }] : []; });
-  const box = m?.totals.bbox, own = told(all.filter((f) => !used.has(f.name)));
+  const box = m?.totals.bbox, own = told(all.filter((f) => !used.has(f.name) && !m?.parameters[f.name]?.fact));      // a size that repeats a fact stands in the list once, as the fact
   // two parts of one short name keep their whole ones
   for (const p of parts) { const short = named(p.label); if (!p.about && short.about && parts.filter((q) => named(q.label).label === short.label).length === 1) Object.assign(p, short); }
   return {
@@ -139,7 +139,9 @@ export function componentCards(editions: readonly BuiltEdition[]): ComponentCard
     const inside = host.ways?.filter((y) => x.parts.some((p) => p.node === y.node)); if (inside?.length) x.ways = inside;
     break;
   }
-  for (const [id, jobs] of readJobs(join(ROOT, "jobs"))) { const x = cards.find((c) => c.id === id); if (!x) throw new Error(`jobs/${id}: there is no component of that name`); if (jobs.length) x.jobs = jobs; }
+  for (const [id, jobs] of readJobs(join(ROOT, "jobs"))) { const x = cards.find((c) => c.id === id); if (!x) throw new Error(`jobs/${id}: there is no component of that name`); if (!jobs.length) continue;
+    const joints = x.root ? [] : editions.find((e) => e.release === x.release)?.manifest.joints ?? [], wrong = jobs.flatMap((j) => strangeJoints(j, joints).map((w) => `${j.id}, ${w}`)); if (wrong.length) throw new Error(`jobs/${id} does not fit the model:\n  ${wrong.join("\n  ")}`); x.jobs = jobs;
+  }
   return cards.sort((a, b) => a.label.localeCompare(b.label));
 }
 export const cardList = (cards: readonly ComponentCard[]): CardList => cards.map(({ id, label, from, release, parts }) => ({ id, label, from, model: release !== undefined, parts: parts.length }));
