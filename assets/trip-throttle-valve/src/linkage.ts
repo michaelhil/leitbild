@@ -4,7 +4,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { add, len, mul, norm, sub } from "../../../generator/math.ts";
 import { TAU, aim, around, bends, hex, pierced, pipe, ringOf, rounded, turned } from "../../../generator/skin.ts";
-import { type Field, block, both, cut, join, limb, rod, solidOf, within } from "../../../generator/field.ts";
+import { type Field, block, both, cut, join, limb, rod, slab, solidOf, within } from "../../../generator/field.ts";
 import { BIG, HAND, PIN, SMALL, bar, coil, link, nut, pinY, studY, plateXZ, ring2, torus } from "./valve.ts";
 
 /** A slot through anything across the plane: round-ended about the line from `a` to `b` in (x, z), `r` wide to each side. */
@@ -90,7 +90,8 @@ export const components: GroupModule["components"] = {
     const bolts = [-1, 1].flatMap((s) => [-1, 1].map((q) => k.translate(nut(k, ((bl / 2 - cap) * 2) / 3, (bl / 2 - cap) / 3, 0, e / 3), [X + q * (bl / 2 + cap) / 2, (s * (by0 + by1)) / 2, Z])));
     // a cast pedestal: hollow, a window in each side with a raised rim round it, run out into its top plate and its foot; four anchors
     const [mx, hx, hy] = [(sx0 + sx1) / 2, (sx1 - sx0) / 2 - inset, sy - inset], base = -floor + bt, wall = c.p("shaft.wall"), [margin, high, round, rim, proud] = c.arr("shaft.windows"), fillet = c.p("shaft.fillet");
-    const body = block([mx - hx, -hy, -floor], [mx + hx, hy, st], round / 2), hollow = block([mx - hx + wall, -hy + wall, base + wall], [mx + hx - wall, hy - wall, st - tp - wall], round / 3);
+    // the body ends at its plates, not in their outer faces: two faces in one plane would raise a ridge where they run into each other
+    const body = slab(k.roundedRectOutline(hx * 2, hy * 2, round / 2).map(([x, y]): Vec2 => [x + mx, y]), 2, base, st - tp), hollow = block([mx - hx + wall, -hy + wall, base + wall], [mx + hx - wall, hy - wall, st - tp - wall], round / 3);
     const [z0, z1] = [base + high, st - tp - high], open = (over: number, out: number): Field[] => [
       block([mx - hx + margin - over, -hy - out, z0 - over], [mx + hx - margin + over, hy + out, z1 + over], round + over), block([mx - hx - out, -hy + margin - over, z0 - over], [mx + hx + out, hy - margin + over, z1 + over], round + over)];
     const plates = [block([sx0, -sy, st - tp], [sx1, sy, st], tp / 3), block([mx - hx - over, -hy - over, -floor], [mx + hx + over, hy + over, base], tp / 3)];
