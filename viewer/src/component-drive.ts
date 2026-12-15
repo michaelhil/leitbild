@@ -11,8 +11,8 @@ import type { PlacedAsset } from "./room-assets-renderer.ts";
 export const EYES = [["cab", "Cab"], ["outside", "Outside"], ["rear", "Rear"]] as const;
 export type Eye = typeof EYES[number][0];
 const EYE = "D_eye_seated", REAR = "D_camera_rear";
-/** How wide the picture is, degrees across; how far down a driver looks, and how much above the level they see at least; how high the picture is at least; the share of the way to the tool that the head turns by itself. */
-const ACROSS = { cab: 75, outside: 50, rear: 105 } as const, DOWN = 13, SKY = 15, LEAST = 52, SHARE = .5;
+/** How wide the picture is, degrees across; how far above the level a driver sees at most (then the roof begins) and below it at least (there a tool on the ground has its edge); how high the picture is, at least and at most; the share of the way to the tool that the head turns by itself. */
+const ACROSS = { cab: 75, outside: 50, rear: 105 } as const, ROOF = 24, EDGE = 36, LEAST = 52, MOST = 66, SHARE = .5;
 /** How far a look key turns the head, degrees, and how quickly it gets there and back (a share of what is left, a second). */
 const ASIDE = 75, UP = 22, QUICK = 7;
 const { degToRad } = THREE.MathUtils, TILE = 64;
@@ -22,11 +22,12 @@ function stand(o: THREE.Object3D, p: Place) {
   const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(p.roll, p.pitch, p.yaw, "ZYX")); o.position.set(p.x, p.z, -p.y); o.quaternion.set(q.x, q.z, -q.y, q.w);
 }
 
-/** One field of loose ground, as a net with a point for every square; the chip reads the heights, so that only they are sent when they change. */
+/** One field of loose ground, as a net with a point for every square; the chip reads the heights, so that only they are sent when they change.
+ *  It is cut in tiles; one on which nothing lies is two triangles, until something does. */
 class Loose {
   /** Stands where the field lies; in it the net, its heights upwards. */
-  readonly holder = new THREE.Group(); readonly net = new THREE.Group(); private readonly data: Float32Array<ArrayBuffer>; private readonly high: THREE.DataTexture; private readonly was: Int32Array; private seen = -1;
-  constructor(private readonly field: Field, ground: Ground, heap: boolean) {
+  readonly holder = new THREE.Group(); readonly net = new THREE.Group(); private readonly data: Float32Array<ArrayBuffer>; private readonly high: THREE.DataTexture; private readonly was: Int32Array; private seen = -1; private flat: { mesh: THREE.BufferGeometry; net: THREE.BufferAttribute; x: number; y: number; w: number; d: number }[] = [];
+  constructor(private readonly field: Field, ground: Ground, private readonly heap: boolean) {
     const { long, wide, cell } = field; this.data = new Float32Array(long * wide * 2); this.was = field.heights.slice(); this.high = new THREE.DataTexture(this.data, long, wide, THREE.RGFormat, THREE.FloatType);
     const look = ground.material({ heights: this.high, cell, heap }), shade = ground.depth(this.high, cell); if (heap) look.side = THREE.DoubleSide;
     for (let y = 0; y < wide - 1; y += TILE) for (let x = 0; x < long - 1; x += TILE) {
@@ -34,22 +35,27 @@ class Loose {
       for (let b = 0, k = 0; b <= d; b++) for (let a = 0; a <= w; a++, k += 3) { at[k] = x + a; at[k + 2] = y + b; if (a < w && b < d) { const i = b * (w + 1) + a; faces.push(i, i + 1, i + w + 1, i + 1, i + w + 2, i + w + 1); } }
       const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(at, 3)).setIndex(faces); g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x + w / 2 + .5) * cell, 1.5, -(y + d / 2 + .5) * cell), Math.hypot(w, d) / 2 * cell + 4);
       const m = new THREE.Mesh(g, look); m.customDepthMaterial = shade; m.castShadow = m.receiveShadow = true; this.net.add(m);
+      if (!heap && !this.lies(x, y, w, d)) { this.flat.push({ mesh: g, net: g.index!, x, y, w, d }); const e = d * (w + 1); g.setIndex([0, w, e, w, e + w, e]); }
     }
     this.holder.add(this.net); this.follow();
   }
-  /** What has sunk or risen since the last picture is fresh, and stays so. */
+  /** Whether anything lies on these squares or next to them: a slope beside a tile would show in its light. */
+  private lies(x: number, y: number, w: number, d: number) { const { long, wide, heights } = this.field; for (let b = Math.max(0, y - 1); b <= Math.min(wide - 1, y + d + 1); b++) for (let a = Math.max(0, x - 1); a <= Math.min(long - 1, x + w + 1); a++) if (heights[b * long + a]) return true; return false; }
+  /** What has sunk or risen since the last picture is fresh, and stays so; a load that is carried is neither. */
   follow() {
-    const { heights, step, changed } = this.field; if (changed === this.seen) return; this.seen = changed; const { data, was } = this;
-    for (let i = 0, n = heights.length; i < n; i++) { const h = heights[i]!, d = h - was[i]!; data[i * 2] = h * step; if (d) { data[i * 2 + 1] = Math.min(1, data[i * 2 + 1]! + Math.abs(d) * step * 9); was[i] = h; } }
+    const { heights, step, changed, long } = this.field; let left = long, right = 0, first = -1, last = 0; if (changed === this.seen) return; this.seen = changed; const { data, was } = this;
+    for (let i = 0, n = heights.length; i < n; i++) { const h = heights[i]!, d = h - was[i]!; data[i * 2] = h * step; if (d) { if (!this.heap) data[i * 2 + 1] = Math.min(1, data[i * 2 + 1]! + Math.abs(d) * step * 9); was[i] = h; const x = i % long; if (x < left) left = x; if (x > right) right = x; if (first < 0) first = i; last = i; } }
+    if (first >= 0) this.flat = this.flat.filter((t) => { if (right < t.x - 1 || left > t.x + t.w + 1 || last < (t.y - 1) * long || first > (t.y + t.d + 2) * long || !this.lies(t.x, t.y, t.w, t.d)) return true; t.mesh.setIndex(t.net); return false; });
     this.high.needsUpdate = true;
   }
   dispose() { this.holder.removeFromParent(); for (const m of this.net.children as THREE.Mesh[]) m.geometry.dispose(); this.high.dispose(); }
 }
 
-/** Stones on their way down: so many a second as the load that falls asks for, each from a point of the line it leaves down to where it lands. */
+/** Stones on their way down, each as heavy as it looks, from a point of the line the load leaves down to where it lands. A load slides in jerks; what
+ *  has left is therefore let go over a moment (`EVEN`, seconds) and reads as one stream. */
 class Falling {
-  private static readonly MOST = 2400; private static readonly EACH = 1.8;
-  readonly mesh: THREE.InstancedMesh; private readonly at = new Float32Array(Falling.MOST * 9); private next = 0; private due = 0; private readonly rnd = chance(3); private live = false;
+  private static readonly MOST = 5000; private static readonly EACH = 1; private static readonly EVEN = .12;
+  readonly mesh: THREE.InstancedMesh; private readonly at = new Float32Array(Falling.MOST * 9); private next = 0; private due = 0; private held = 0; private from?: NonNullable<ReturnType<NonNullable<Run["world"]>>>["falling"][number]; private readonly rnd = chance(3); private live = false;
   constructor() {
     const g = new THREE.IcosahedronGeometry(1, 0), p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i), p.getY(i) * .7, p.getZ(i) * .85); g.computeVertexNormals();
     this.mesh = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .95 }), Falling.MOST); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.count = 0; const c = new THREE.Color();
@@ -57,14 +63,16 @@ class Falling {
   }
   follow(all: NonNullable<ReturnType<NonNullable<Run["world"]>>>["falling"], seconds: number) {
     const { at, rnd } = this, o = new THREE.Object3D(); if (!all.length && !this.live) return;
-    for (const f of all) for (this.due += f.rate * seconds / Falling.EACH; this.due >= 1; this.due--) {
-      const i = this.next++ % Falling.MOST * 9, k = rnd(), size = .02 + .065 * rnd() ** 3; at.set([f.from[0] + (f.to[0] - f.from[0]) * k + (rnd() - .5) * .25, f.from[1] + (f.to[1] - f.from[1]) * k + (rnd() - .5) * .25, f.from[2] + (f.to[2] - f.from[2]) * k + (rnd() - .5) * .2, (rnd() - .5) * .9, (rnd() - .5) * .9, -1.2 * rnd(), size, f.floor, rnd() * 6], i);
+    for (const x of all) { this.held += x.rate * seconds / Falling.EACH; this.from = x; }
+    const go = this.held * Math.min(1, seconds / Falling.EVEN), f = this.from; this.held -= go; this.due += go;
+    if (f) for (; this.due >= 1; this.due--) {
+      const i = this.next++ % Falling.MOST * 9, k = rnd(), size = .03 + .07 * rnd() ** 2; at.set([f.from[0] + (f.to[0] - f.from[0]) * k + (rnd() - .5) * .25, f.from[1] + (f.to[1] - f.from[1]) * k + (rnd() - .5) * .25, f.from[2] + (f.to[2] - f.from[2]) * k + (rnd() - .5) * .2, (rnd() - .5) * .3, (rnd() - .5) * .3, -1.2 * rnd(), size, f.floor, rnd() * 6], i);
     }
     let n = 0; for (let i = 0; i < at.length; i += 9) if (at[i + 6]) {
       at[i + 5]! -= 9.81 * seconds; for (let k = 0; k < 3; k++) at[i + k]! += at[i + 3 + k]! * seconds; if (at[i + 2]! < at[i + 7]!) { at[i + 6] = 0; continue; }
       o.position.set(at[i]!, at[i + 2]!, -at[i + 1]!); const spin = at[i + 8]! + at[i + 2]! * 3; o.rotation.set(spin, spin * .7, 0); o.scale.setScalar(at[i + 6]!); o.updateMatrix(); this.mesh.setMatrixAt(n++, o.matrix);
     }
-    this.mesh.count = n; this.live = n > 0; this.mesh.instanceMatrix.needsUpdate = true;
+    this.mesh.count = n; this.live = n > 0 || this.held > 1; this.mesh.instanceMatrix.needsUpdate = true;
   }
   dispose() { this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.mesh.dispose(); }
 }
@@ -106,14 +114,14 @@ export class Yard {
   draw(wide: number, high: number, real: number, into: THREE.WebGLRenderTarget | null = null) {
     const { camera: c, head, look, machine, renderer, around } = this, on = this.model.objects.get(this.eye === "rear" ? REAR : EYE), k = 1 - Math.exp(-real * QUICK), m = machine.position;
     for (const way of ["aside", "up"] as const) { head[way] += (look[way] - head[way]) * k; if (Math.abs(look[way] - head[way]) < .002) head[way] = look[way]; }
-    const across = Math.tan(degToRad(ACROSS[this.eye]) / 2); c.aspect = wide / high; c.fov = Math.max(LEAST - (this.eye === "outside" ? 18 : 0), 2 * Math.atan(Math.min(across / c.aspect, 1.2)) * 180 / Math.PI); c.near = this.eye === "outside" ? .3 : .08; c.updateProjectionMatrix();
+    const across = Math.tan(degToRad(ACROSS[this.eye]) / 2); c.aspect = wide / high; c.fov = Math.max(LEAST - (this.eye === "outside" ? 18 : 0), Math.min(MOST, 2 * Math.atan(across / c.aspect) * 180 / Math.PI)); c.near = this.eye === "outside" ? .3 : .08; c.updateProjectionMatrix();
     if (this.eye === "outside") {
       const a = degToRad(this.round.turn), e = degToRad(this.round.up), d = this.round.away, at = new THREE.Vector3(m.x, m.y + this.size.y * .4, m.z);
       c.position.set(at.x + Math.cos(a) * Math.cos(e) * d, Math.max(m.y + .4, at.y + Math.sin(e) * d), at.z - Math.sin(a) * Math.cos(e) * d); c.up.set(0, 1, 0); c.lookAt(at);
     } else {
       // an eye looks along its x with its z up; without one, from the top of the model along the model
       if (on) { on.getWorldPosition(c.position); on.getWorldQuaternion(c.quaternion); } else { c.position.copy(m).add(new THREE.Vector3(0, this.size.y * (this.eye === "rear" ? .6 : .9), 0)); c.quaternion.copy(machine.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2)); if (this.eye === "rear") c.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI)); }
-      const tool = this.eye === "cab" && this.tool?.getWorldPosition(new THREE.Vector3()).sub(c.position).applyQuaternion(c.quaternion.clone().invert()), turn = (tool ? Math.atan2(tool.y, tool.x) * SHARE : 0) + degToRad(head.aside * ASIDE), down = degToRad(Math.min(DOWN, c.fov / 2 - SKY) - head.up * UP);
+      const tool = this.eye === "cab" && this.tool?.getWorldPosition(new THREE.Vector3()).sub(c.position).applyQuaternion(c.quaternion.clone().invert()), turn = (tool ? Math.atan2(tool.y, tool.x) * SHARE : 0) + degToRad(head.aside * ASIDE), down = degToRad(Math.max(c.fov / 2 - ROOF, EDGE - c.fov / 2) - head.up * UP);
       c.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, down, turn, "ZYX"))).multiply(AHEAD);
     }
     if (around) {      // the shadow's square goes along with the machine, in whole points of its map, so that its edges do not swim
