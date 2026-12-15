@@ -140,7 +140,7 @@ export function toScenario(scene: Scene, beside: Beside, drawings: Readonly<Reco
   }
   for (const [id, r] of Object.entries(beside.records ?? {})) pack(id).recording = r
   const chosen = (f: (r: Role) => boolean) => Object.fromEntries(Object.entries(scene.roles ?? {}).filter(([, r]) => f(r)))
-  const list = (x: object | undefined) => Object.entries(x ?? {}).map(([id, v]) => ({ id, ...v as Raw }))
+  const list = (x: object | undefined): Raw[] => Object.entries(x ?? {}).map(([id, v]) => ({ id, ...v as Raw }))
   return {
     id: scene.id, title: scene.label, ...(scene.about && { description: scene.about }), objectives: beside.objectives ?? [],
     ...some('roles', list(chosen(r => r.plays === undefined))), ...some('rolePresets', list(chosen(r => r.plays !== undefined)).map(({ plays, ...r }) => ({ ...r, roles: plays }))), ...(scene.sides && { sides: list(scene.sides) }),
