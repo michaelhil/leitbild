@@ -1,18 +1,18 @@
 # Front frame with mudguards and lamps, the joint between the frames, the steering cylinders and the lock bar. Outlines as read off the drawing.
 
 [tower]
-outline = { value = [[-0.59, 2.26], [-0.83, 2.45], [-0.97, 2.50], [-1.17, 2.49], [-1.17, 2.00], [-1.22, 1.89], [-1.30, 1.81], [-1.28, 1.66], [-1.17, 1.45], [-1.30, 1.10], [-1.30, 0.77], [-0.42, 0.77], [-0.34, 0.97], [0.26, 1.06], [0.26, 1.16], [-0.30, 1.22], [-0.50, 1.50]], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing. The foot over the axle is hidden behind the tyre there and is ours." }
+outline = { value = [[-0.59, 2.26], [-0.83, 2.45], [-0.97, 2.50], [-1.17, 2.49], [-1.17, 2.00], [-1.22, 1.89], [-1.30, 1.81], [-1.28, 1.66], [-1.17, 1.45], [-1.225, 1.23], [-1.30, 1.10], [-1.30, 0.77], [-0.42, 0.77], [-0.34, 0.97], [0.20, 1.05], [0.20, 1.15], [-0.30, 1.22], [-0.50, 1.50]], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing. The foot over the axle is hidden behind the tyre there and is ours." }
 gusset = { value = [[-1.21, 1.16], [-1.40, 0.72], [-1.40, 0.63], [-1.17, 0.63], [-1.17, 1.16]], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The slope down to the lower ear is in the side drawing (the guide, p. 8); how it is built is ours." }
 gusset_lane = { value = [0.34, 0.38], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from and to, aside." }
 window = { value = [-0.814, 2.136, 0.0785], unit = "m", range = 0.02, class = "document", tier = "cosmetic", evidence = "The round window in the plate, 157 mm, where the same drawing shows it." }
-web = { value = [0.80, 0.84, 1.96, 2.27], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cross plate behind the tilt cylinder's foot [from, to, low, high]." }
-belly = { value = [0.56, 0.64, 1.12, 1.70], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cross plate over the drive shaft." }
-axle_seat = { value = [1.58, 2.10, 1.05, 1.15], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plate on the front axle." }
+web = { value = [0.76, 0.80, 1.96, 2.27], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cross plate behind the tilt cylinder's foot [from, to, low, high]." }
+belly = { value = [0.62, 0.70, 1.12, 1.70], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cross plate over the drive shaft." }
+axle_seat = { value = [1.58, 2.04, 1.05, 1.15], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plate on the front axle." }
 boss = { value = [0.13, 0.02], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cap on the boom's pivot, radius and height." }
 
 [hitch]
 front_ear = { value = [[0.66, 0.449], [0.66, -0.449], [0.46, -0.40], [0.07, -0.13], [-0.07, -0.13], [-0.14, -0.05], [-0.14, 0.05], [-0.07, 0.13], [0.07, 0.13], [0.46, 0.40]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own plan of the ear [forward, to the left]. Its end goes round the pin." }
-rear_ear = { value = [[-0.62, 0.40], [-0.40, 0.36], [-0.07, 0.15], [0.07, 0.15], [0.15, 0.05], [0.15, -0.05], [0.07, -0.15], [-0.07, -0.15], [-0.40, -0.36], [-0.62, -0.40]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own plan of the ear on the rear frame." }
+rear_ear = { value = [[-0.62, 0.44], [-0.40, 0.36], [-0.07, 0.15], [0.07, 0.15], [0.15, 0.05], [0.15, -0.05], [0.07, -0.15], [-0.07, -0.15], [-0.40, -0.36], [-0.62, -0.44]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own plan of the ear on the rear frame." }
 front_levels = { value = [[1.70, 1.78], [0.62, 0.70]], unit = "m", range = 0.04, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The drawing shows the upper ear near 1.8 and the lower at 0.55 to 0.65; moved down a little to stand clear of the cab's floor." }
 rear_levels = { value = [[1.62, 1.69], [1.79, 1.86], [0.545, 0.61], [0.71, 0.78]], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two ears of the rear frame round each ear of the front one. The lowest keeps the published clearance of 520." }
 pin = { value = [0.075, 0.10], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: caps of the two upright pins, radius of pin and cap." }
@@ -25,14 +25,16 @@ closed = { value = 785, unit = "mm", range = 40, class = "assumed", basis = "by_
 barrel = { value = [0.062, 0.68], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Outer radius round the published bore of 100, and length from the foot pin to the gland." }
 rod = { value = 0.03, unit = "m", class = "document", tier = "layout", evidence = "The guide, p. 7: rod 60 mm." }
 eye = { value = [0.06, 0.035], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and half height of the eyes." }
+foot = { value = 0.1, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far from the foot pin the barrel begins, clear of the plates that hold the pin; a neck joins it to the eye." }
 lug = { value = [0.04, 0.07, 0.09], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two plates round an eye, from and to above its middle, and their radius." }
 
 [lock_bar]
-size = { value = [0.62, 0.04, 0.025], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length, width and thickness." }
-place = { value = [-0.30, 0.46, 1.50], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its pin on the rear frame, left; stowed it lies back along the frame, turned half round it reaches across the joint." }
+size = { value = [0.53, 0.04, 0.025], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length, width and thickness." }
+place = { value = [-0.26, 0.46, 1.70], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its pin on the rear frame, left; stowed it lies back along the frame; on its way round, outside, it passes over the fuel tank and inside the ladder; turned half round it reaches across the joint." }
 
 [mudguard_front]
-outline = { value = [[0.05, 1.92], [-0.06, 1.98], [-0.58, 1.98], [-0.68, 1.95], [-1.12, 1.19], [-1.12, 1.00], [-0.99, 1.17], [-0.59, 1.84], [-0.03, 1.88]], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing: the black bar over the front tyre." }
+outline = { value = [[0.05, 1.92], [-0.06, 1.98], [-0.58, 1.98], [-0.68, 1.95], [-1.12, 1.19], [-1.12, 1.00], [-0.99, 1.17], [-0.59, 1.84], [-0.03, 1.88]], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing: the black bar over the front tyre, its outer lip. The first six points are its upper side." }
+shell = { value = [6, 0.02, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, as at the rear: how many of those points make the upper side (a number), thickness of the shell, width of the lip." }
 width = { value = [0.68, 1.58], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "The guide, p. 8, plan view: 0.71 to 1.60 from the middle." }
 top = { value = [-0.57, -0.07, 1.972, 0.012], unit = "m", class = "document", tier = "cosmetic", evidence = "The yellow plate on it, from the drawing [from, to, height, thickness]." }
 [lamps]

@@ -1,11 +1,11 @@
 # Boom, crank, links, bucket and their cylinders. Outlines as read off the drawing (see layout.toml).
 
 [boom]
-outline = { value = [[-0.85, 2.46], [-0.56, 2.25], [-0.28, 1.77], [0.37, 1.14], [0.60, 0.70], [0.98, 0.44], [1.06, 0.33], [1.36, 0.20], [1.50, 0.22], [1.58, 0.32], [1.56, 0.42], [1.45, 0.48], [1.10, 0.83], [0.62, 1.77], [0.47, 1.89], [-0.53, 2.32]], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing, boom lowered; its nose is hidden behind the bucket's ear and drawn round the pin here." }
+outline = { value = [[-0.85, 2.46], [-0.56, 2.25], [-0.28, 1.77], [0.37, 1.14], [0.60, 0.70], [0.98, 0.44], [1.07, 0.365], [1.40, 0.207], [1.50, 0.22], [1.58, 0.32], [1.56, 0.42], [1.45, 0.48], [1.10, 0.83], [0.62, 1.77], [0.47, 1.89], [-0.53, 2.32]], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing, boom lowered; its nose is hidden behind the bucket's ear and drawn round the pin here." }
 outline_rear = { value = [[-1.02, 2.50], [-1.10, 2.45], [-1.13, 2.36], [-1.10, 2.27], [-1.02, 2.22]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The round rear end of the arm is hidden between the tower plates." }
 outline_pins = { value = [[-0.99, 2.36], [1.45, 0.33]], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "Where the same drawing shows the boom's two end pins; the outline is turned and stretched by 2 % on to the fitted ones." }
 tube = { value = [2.05, 0.0, 0.15], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cross tube between the arms [along the boom from its pivot, off the line of its pins, radius]. It lies ahead of what the bell crank's lower end sweeps." }
-front_tube = { value = [2.66, -0.02, 0.08], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the tube that carries the guide lever's ears." }
+front_tube = { value = [2.63, -0.02, 0.08], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the tube that carries the guide lever's ears." }
 tube_wall = { value = 0.025, unit = "m", range = 0.008, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of both tubes' walls." }
 lug = { value = 0.12, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the lug that carries a lift cylinder's rod." }
 
@@ -29,6 +29,7 @@ at_rest = { value = 28.02, unit = "mm", class = "assumed", basis = "cross_instan
 barrel = { value = [0.115, 1.22], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Outer radius round the published bore of 190, and length from the foot pin to the gland." }
 rod = { value = 0.045, unit = "m", class = "document", tier = "layout", evidence = "The guide, p. 7: rod 90 mm." }
 eye = { value = 0.10, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the eyes." }
+foot = { value = 0.115, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far from the foot pin the barrel begins, clear of the plates that hold the pin; a neck joins it to the eye." }
 [tilt]
 bore = { value = 250, unit = "mm", fact = "tilt-cylinder-bore", class = "document", tier = "layout", evidence = "The guide, p. 7." }
 stroke = { value = 455, unit = "mm", fact = "tilt-cylinder-stroke", class = "document", tier = "critical", evidence = "The guide, p. 7." }
@@ -37,6 +38,7 @@ at_rest = { value = 258.04, unit = "mm", class = "assumed", basis = "cross_insta
 barrel = { value = [0.15, 0.79], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Outer radius round the published bore of 250, and length from the foot pin to the gland." }
 rod = { value = 0.06, unit = "m", class = "document", tier = "layout", evidence = "The guide, p. 7: rod 120 mm." }
 eye = { value = 0.105, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the eyes." }
+foot = { value = 0.12, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far from the foot pin the barrel begins, clear of the plates that hold the pin; a neck joins it to the eye." }
 
 # The bucket, its floor level: [ahead of the hinge pin, above it]
 [bucket]
@@ -46,6 +48,6 @@ sheet = { value = [[1.40, -0.41], [0.56, -0.41], [0.37, -0.375], [0.25, -0.28], 
 side = { value = [[1.40, -0.41], [1.53, -0.24], [0.97, 1.19], [0.69, 1.17], [0.55, 0.95], [0.41, 0.68], [0.30, 0.40], [0.225, 0.12], [0.205, -0.12], [0.25, -0.28], [0.37, -0.375], [0.56, -0.41]], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing, front edge of the side plate; behind it follows the sheet." }
 thickness = { value = [0.022, 0.03], unit = "m", range = 0.006, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: sheet and side plates, so that the bucket weighs about its estimate." }
 ear = { value = [[0.24, -0.27], [0.05, -0.16], [-0.12, -0.07], [-0.14, 0.04], [-0.08, 0.13], [0.10, 0.30], [0.29, 0.36], [0.23, 0.12], [0.21, -0.12]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The ears round the hinge pins, after the drawing." }
-link_ear = { value = [[0.30, 0.38], [0.15, 0.37], [0.11, 0.47], [0.17, 0.55], [0.39, 0.62]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The ear round the front link's pin, after the drawing." }
+link_ear = { value = [[0.30, 0.38], [0.16, 0.37], [0.125, 0.47], [0.18, 0.55], [0.39, 0.62]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The ear round the front link's pin, after the drawing." }
 [cutting_edge]
 size = { value = [1.402, 1.598, 0.055], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From, to (ahead of the hinge pin) and thickness. Its tip is worked out from the published dump clearance: (4,640 - 3,220) x 1.414 - 410 = 1,598 mm." }

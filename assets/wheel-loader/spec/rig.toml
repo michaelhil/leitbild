@@ -433,7 +433,7 @@ locked = false
 says = ["Left side down", "Left side up"]
 [joints.J_door]
 type = "revolute"
-axis = [0, 0, -1]
+axis = [0, 0, 1]
 pos = ["door.span[1] + layout.drawn[0]", "cab.waist[6][1]", "0"]
 lower = "0"
 upper = "door.open"
@@ -492,7 +492,7 @@ says = ["Right", "Left"]
 [joints.J_direction]
 type = "revolute"
 axis = [0, 1, 0]
-pos = ["switch.place[0]", "-seat.armrest[4] + switch.place[1]", "seat.armrest[3] + switch.size[2]"]
+pos = ["switch.place[0]", "-seat.armrest[4] + switch.place[1]", "seat.armrest[3] + switch.place[2]"]
 lower = "-switch.throw"
 upper = "switch.throw"
 neutral = "0"

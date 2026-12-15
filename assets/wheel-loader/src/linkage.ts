@@ -13,12 +13,12 @@ const single = (c: Ctx, what: string, pins: Vec2[]): Mesh[] => {
 /** A link between pins as a pair of plates round the one in the middle. */
 const twin = (c: Ctx, pins: Vec2[], radii: number[]): Mesh[] => both(c, plate(c, round(pins.map((p, i) => [p[0], p[1], radii[i]!])), ...(c.arr("lanes.pair") as Vec2)));
 const cylinder = (c: Ctx, what: string, half: number): Part[] => {
-  const [outer, length] = c.arr(`${what}.barrel`) as Vec2, r = c.p(`${what}.eye`); return [c.kit.part(DARK, ...barrel(c, length, outer, c.p(`${what}.bore`) / 2, c.p(`${what}.rod`), eye(c, 0, r, half), r * 0.5))];
+  const [outer, length] = c.arr(`${what}.barrel`) as Vec2, r = c.p(`${what}.eye`); return [c.kit.part(DARK, ...barrel(c, length, outer, c.p(`${what}.bore`) / 2, c.p(`${what}.rod`), eye(c, 0, r, half), c.p(`${what}.foot`), half))];
 };
-/** A rod in its barrel's frame: its eye where the pins are apart by the closed length, its piston end deep inside. */
+/** A rod in its barrel's frame: its eye where the pins are apart by the closed length, its piston end deep inside, clear of its floor. */
 const rod = (c: Ctx, what: string, half: number): Part[] => {
   const r = c.p(`${what}.eye`), end = c.p(`${what}.closed`), wall = c.arr(`${what}.barrel`)[0] - c.p(`${what}.bore`) / 2;
-  return [c.kit.part(ROD, along(c, r * 0.5 + 2 * wall, end - r * 0.5, c.p(`${what}.rod`)), eye(c, end, r, half))];
+  return [c.kit.part(ROD, along(c, c.p(`${what}.foot`) + 2 * wall, end - r * 0.5, c.p(`${what}.rod`)), eye(c, end, r, half))];
 };
 const halfEye = (c: Ctx) => { const [a, b] = c.arr("lanes.lift_eye") as Vec2; return (b - a) / 2; };
 

@@ -1,7 +1,7 @@
 // Rear frame, counterweight, hood with stack and grille, ladders with decks and mudguards, tanks, coolers, camera.
 import type { GroupModule } from "../../../generator/assemble.ts";
 import type { Vec2, Vec3 } from "../../../shared/math.ts";
-import { ahead, along, bar, block, both, drawn, plate, slab, strip } from "./lib/plain.ts";
+import { ahead, along, bar, block, both, drawn, guard, plate, slab, strip } from "./lib/plain.ts";
 import { lugs } from "./front.ts";
 
 const BODY = "body_yellow", TRIM = "trim_black";
@@ -18,7 +18,8 @@ export const components: GroupModule["components"] = {
   },
   C_hood(c) {
     const k = c.kit, [dark, flank, t] = c.arr("hood.half_width") as Vec3, g = c.arr("hood.grille") as number[], gx = ahead(c, g[0]!), [s, st, sz] = c.arr("hood.plate") as Vec3, [s0, s1] = c.arr("hood.stack_lane") as Vec2, side = drawn(c, "hood.flank");
-    const roof = side.slice(1, -1), top = drawn(c, "hood.top");
+    // the roof follows the upper side, back to where the outline turns down at the tail
+    const roof = side.slice(1, side.findIndex((p, i) => i > 1 && p[0] >= side[i - 1]![0])), top = drawn(c, "hood.top");
     return [k.part(BODY, ...both(c, plate(c, side, flank - t, flank)), plate(c, strip(roof, t), t - flank, flank - t)), k.part(TRIM, plate(c, strip(top, t), -dark, dark), block(c, gx, ahead(c, g[1]!), -g[4]!, g[4]!, g[2]!, g[3]!), plate(c, drawn(c, "hood.stack"), s0, s1, t / 2), ...both(c, plate(c, drawn(c, "hood.door"), flank, flank + t / 2)), block(c, gx - st, gx, -s / 2, s / 2, sz - s / 2, sz + s / 2, st / 3))];
   },
   C_rear_camera(c) { const [x, y, z] = c.arr("rear_camera.size") as Vec3; return c.kit.part(TRIM, block(c, -x, 0, -y / 2, y / 2, -z / 2, z / 2, x / 10)); },
@@ -26,7 +27,7 @@ export const components: GroupModule["components"] = {
     const k = c.kit, mud = c.arr("mudguard_rear.width") as Vec2, deck = c.arr("deck.plate") as number[], r = c.p("deck.tube"), [x0, x1, mid, top, y] = c.arr("deck.rail") as number[], X = (x: number) => ahead(c, x), foot = deck[3]!;
     const [a, b, y0, y1] = c.arr("ladder.place") as number[], t = c.p("ladder.thickness"), treads = c.arr("ladder.treads") as number[], [st, sd] = c.arr("ladder.stringer") as Vec2, [d0, d1, dy0, dy1] = c.arr("ladder.door_deck") as number[], floor = treads.at(-1)!;
     const steps = treads.slice(0, -1).map((z) => block(c, X(a!), X(b!), y0!, y1!, z - t, z)), sides = [X(a!) - st, X(b!)].map((x) => block(c, x, x + st, y1! - 2 * sd, y1! - sd, treads[0]! - t, floor - t));
-    return [k.part(TRIM, ...both(c, plate(c, drawn(c, "mudguard_rear.outline"), ...mud))), k.part(BODY, ...both(c, block(c, X(deck[0]!), X(deck[1]!), mud[0], mud[1], deck[2]!, foot), ...steps.slice(1), ...sides, block(c, X(d0!), X(d1!), dy0!, dy1!, floor - t, floor))),
+    return [k.part(TRIM, ...both(c, ...guard(c, "mudguard_rear", ...mud))), k.part(BODY, ...both(c, block(c, X(deck[0]!), X(deck[1]!), mud[0], mud[1], deck[2]!, foot), ...steps.slice(1), ...sides, block(c, X(d0!), X(d1!), dy0!, dy1!, floor - t, floor))),
       k.part("rail_orange", ...both(c, steps[0]!, bar(c, [X(x0!), y!, foot], [X(x0!), y!, top! - r], r, 12), bar(c, [X(x1!), y!, foot], [X(x1!), y!, top! - r], r, 12), bar(c, [X(x0!) - r, y!, top!], [X(x1!) + r, y!, top!], r, 12), bar(c, [X(x0!) + r, y!, mid!], [X(x1!) - r, y!, mid!], r, 12)))];
   },
   C_fuel_tank(c) { const k = c.kit, [x0, x1, y0, y1, z0, z1] = c.arr("fuel_tank.room") as number[], [fx, fy, r, h] = c.arr("fuel_tank.filler") as number[]; return [k.part(BODY, block(c, ahead(c, x0!), ahead(c, x1!), y0!, y1!, z0!, z1!, c.p("fuel_tank.corner"))), k.part(TRIM, k.translate(k.cylinder(r!, h!, { segments: 24 }), [ahead(c, fx!), fy!, z1!]))]; },

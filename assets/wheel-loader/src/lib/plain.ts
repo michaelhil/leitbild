@@ -38,6 +38,10 @@ export function strip(line: Vec2[], thick: number): Vec2[] {
   const off = line.map((p, i): Vec2 => { const a = side(Math.max(0, i - 1)), b = side(Math.min(n - 2, i)), m = [a[0]! + b[0]!, a[1]! + b[1]!], k = 2 * thick / (m[0]! ** 2 + m[1]! ** 2); return [p[0] + m[0]! * k, p[1] + m[1]! * k]; });
   return [...line, ...off.reverse()];
 }
+/** A mudguard: a thin shell under the upper side of its outline (the first points of it), with the whole outline as a lip at the outer edge. */
+export function guard(c: Ctx, key: string, from: number, to: number): Mesh[] {
+  const o = drawn(c, `${key}.outline`), [n, t, lip] = c.arr(`${key}.shell`) as Vec3; return [plate(c, strip(o.slice(0, n), t), from, to - lip), plate(c, o, to - lip, to)];
+}
 /** A round bar from one point to another. */
 export const bar = (c: Ctx, a: Vec3, b: Vec3, r: number, segments = 24): Mesh => c.kit.tubePath([a, b], r, { segments });
 /** A round body along x: from, to, radius; hollow with an inner radius. */
@@ -45,8 +49,8 @@ export const along = (c: Ctx, x0: number, x1: number, r: number, segments = 32):
 /** The eye of a cylinder about a pin across the machine, at x. */
 export const eye = (c: Ctx, x: number, r: number, half: number, segments = 32): Mesh => c.kit.translate(c.kit.rotate(c.kit.cylinder(r, 2 * half, { segments }), [1, 0, 0], Math.PI / 2), [x, half, 0]);
 export const moved = (c: Ctx, by: Vec3, ...parts: Part[]): Part[] => c.kit.mapParts(parts, (m) => c.kit.translate(m, by));
-/** A cylinder's barrel along x: its foot's eye round the origin, closed at the foot, at the other end a gland close round the rod. */
-export function barrel(c: Ctx, length: number, outer: number, inner: number, rod: number, foot: Mesh, start: number, segments = 40): Mesh[] {
+/** A cylinder's barrel along x: its foot's eye round the origin, a neck of a given radius from there to where the barrel starts, closed at the foot, at the other end a gland close round the rod. */
+export function barrel(c: Ctx, length: number, outer: number, inner: number, rod: number, foot: Mesh, start: number, neck: number, segments = 40): Mesh[] {
   const k = c.kit, floor = outer - inner, l = length - start, gland = l - 2 * floor, close = rod * 1.02;
-  return [foot, k.translate(k.rotate(k.revolve([[0, 0], [outer, 0], [outer, l], [close, l], [close, gland], [inner, gland], [inner, floor], [0, floor]], { segments }), [0, 1, 0], Math.PI / 2), [start, 0, 0])];
+  return [foot, along(c, 0, start, neck, 24), k.translate(k.rotate(k.revolve([[0, 0], [outer, 0], [outer, l], [close, l], [close, gland], [inner, gland], [inner, floor], [0, floor]], { segments }), [0, 1, 0], Math.PI / 2), [start, 0, 0])];
 }
