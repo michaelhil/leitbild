@@ -41,7 +41,7 @@ bore = { value = 38, unit = "mm", range = 6, class = "assumed", basis = "convent
 flats = { value = [50, 2660, 35], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "[2] p. 6 turns the arm by hand with a wrench on the flats of the shaft: across flats, height of their lower end, length: between the seal and the gear, seen through the stool. The sizes are own." }
 
 [arm]
-angle = { value = 0, unit = "deg", class = "invented", tier = "cosmetic", evidence = "Where the arm stands as drawn: towards the inlet, so that the cut through both pipes goes through it too." }
+angle = { value = 0, unit = "deg", class = "invented", tier = "cosmetic", evidence = "Where the arm stands as drawn: towards the inlet, so that a cut through both pipes goes through the wing and the shaft, and shows the way the dirt goes." }
 edge = { value = [400, 1735, 2405], unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The shape sheet's scaled drawing: the edge of the wing, 5 mm short of the wires, and its lower and upper end, as high as the screen." }
 root = { value = [1960, 2180], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower and upper end of the wing where it meets the shaft; its edges curve out from here to the screen's height." }
 widths = { value = [30, 60, 15], unit = "mm", range = 5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "[3] p. 2, a cut through another maker's arm, scaled: width of the wing at the shaft and at the screen, and the slot along its edge." }

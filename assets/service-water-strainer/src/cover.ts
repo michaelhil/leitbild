@@ -87,7 +87,7 @@ function seal(c: Ctx): Mesh {
 }
 
 /** The arm: hollow shaft with a thicker piece where the wing sits, a window into its bore; solid above, with flats; the hollow wing. */
-function arm(c: Ctx): Mesh[] {
+function arm(c: Ctx): { shaft: Mesh[]; wing: Mesh } {
   const k = c.kit, { stool } = tops(c), [sD, s0] = c.arr("shaft.size") as Vec2, sr = sD / 2, bore = c.p("shaft.bore") / 2, [hd, hx] = c.arr("arm.hub") as Vec2, hr = hd / 2, e = c.p("shell.edge");
   const [ex, ez0, ez1] = c.arr("arm.edge") as Vec3, [rz0, rz1] = c.arr("arm.root") as Vec2, [w0, w1, slot] = c.arr("arm.widths") as Vec3, p = c.p("arm.plate"), az = c.p("arm.angle");
   const zh0 = rz0 - hx, zh1 = rz1 + hx, [fa, fz, fl] = c.arr("shaft.flats") as Vec3, zTop = stool - c.arr("drive.hub")[1]! + c.p("shaft.reach");
@@ -105,7 +105,7 @@ function arm(c: Ctx): Mesh[] {
     const [t, z] = ([[a, lo + cz], [a, hi - cz], [a - cz, hi], [-a + cz, hi], [-a, hi - cz], [-a, lo + cz], [-a + cz, lo], [a - cz, lo]] as Vec2[])[i]!;
     return [g.r * Math.cos(az) - t * Math.sin(az), g.r * Math.sin(az) + t * Math.cos(az), z];
   }, { wrap: true });
-  return [shaft, rod, flats, end, wing];
+  return { shaft: [shaft, rod, flats, end], wing };
 }
 
 /** The screen: plain lower rim, the drum of wire, rods outside it, bands round the rods, the end ring at the top. */
@@ -142,7 +142,7 @@ export const components: GroupModule["components"] = {
   C_dome: (c) => c.kit.part("paint_body", dome(c)),
   C_drive(c) { const d = drive(c); return [c.kit.part("gear_cast", d.gear), c.kit.part("paint_motor", d.motor), c.kit.part("dark_fitting", d.gland)]; },
   C_shaft_seal: (c) => c.kit.part("bronze", seal(c)),
-  C_backwash_arm: (c) => c.kit.part("stainless", arm(c)),
+  C_backwash_arm(c) { const a = arm(c); return [c.kit.part("machined", a.shaft), c.kit.part("stainless", a.wing)]; },
   C_screen(c) { const s = screen(c); return [c.kit.part("screen_wire", s.wire), c.kit.part("stainless", s.steel)]; },
   C_support_ring: (c) => c.kit.part("paint_ring", supportRing(c)),
   C_ring_bolts: (c) => c.kit.part("bolt_steel", ringBolts(c)),

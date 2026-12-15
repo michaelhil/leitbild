@@ -18,16 +18,17 @@ stage = { min = [-1.0, -1.0, 0], max = [1.0, 1.0, 3.1] }
 
 # Painted steel in mid tones, bare stainless and bright steel, cast iron, rubber and bronze; nothing saturated.
 [materials]
-paint_body   = { color = "#8e9ca2", metallic = 0.0, roughness = 0.52 }   # body and dome: one light grey-blue paint all over, as the photograph
+paint_body   = { color = "#76878f", metallic = 0.0, roughness = 0.55 }   # body and dome: one grey-blue paint all over, as the photograph, in a mid tone
 coating      = { color = "#6b7377", metallic = 0.0, roughness = 0.66 }   # inside the body: slanting wall, inner cylinder, cup and its pipe
 bolt_steel   = { color = "#8f9294", metallic = 0.75, roughness = 0.42 }  # swing bolts, nuts, pins, the ring's bolts
-stainless    = { color = "#bcc1c3", metallic = 0.8, roughness = 0.3 }    # the arm and its shaft, the screen's rings and rods
+stainless    = { color = "#959ca0", metallic = 0.6, roughness = 0.52 }   # stainless sheet and bar: the arm's wing, the screen's rims, rods and bands
+machined     = { color = "#c6cacd", metallic = 0.85, roughness = 0.3 }   # turned stainless: the arm's shaft, lighter and smoother than sheet
 # The screen's wires: a picture of wire and slot (textures/wedge_wire.png, 256 px, grey, drawn by a few lines of code: sixteen pitches of
 # 4 mm in one tile of 64 mm, the wire 2.4 mm light, the slot 1.6 mm dark, [3] p. 4), laid on the drum's faces so that the lines run round it.
 screen_wire  = { color = "#aab0b3", metallic = 0.7, roughness = 0.4, texture = "wedge_wire.png", tile = 0.064, gain = 0.43 }
 gear_cast    = { color = "#596166", metallic = 0.2, roughness = 0.72 }   # the gear's housing: cast iron, painted dark
 paint_motor  = { color = "#66757d", metallic = 0.0, roughness = 0.5 }    # the motor and its terminal box
-paint_ring   = { color = "#7d8589", metallic = 0.1, roughness = 0.6 }    # the ring under the screen: painted steel, darker than the dome
+paint_ring   = { color = "#666f74", metallic = 0.1, roughness = 0.6 }    # the ring under the screen: painted steel, darker than the dome
 rubber       = { color = "#26272a", metallic = 0.0, roughness = 0.85 }   # the rubber ring of the cover
 bronze       = { color = "#8a7758", metallic = 0.55, roughness = 0.5 }   # the vent valve and the seal's housing
 dark_fitting = { color = "#3d4348", metallic = 0.3, roughness = 0.55 }   # small valves and their levers, the motor's cable gland
