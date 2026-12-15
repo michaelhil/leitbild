@@ -373,6 +373,8 @@ C_column_4_shaft_joint = { moves = "ways.shaft_joint_4", with = "C_column_4_shaf
 C_column_4_shaft = { moves = "ways.shaft_4" }
 C_bowls = { moves = "ways.bowls" }
 C_strainer = { moves = "ways.strainer" }
+C_terminal_box = { moves = "ways.terminal_box" }
+C_fan_cowl = { moves = "ways.fan_cowl" }
 
 # ---- work at the head in the open, through its window once the guard is off: who sees and reaches it from the floor (shared/reach.ts)
 [work.adjusting_nut]
