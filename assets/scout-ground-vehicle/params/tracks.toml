@@ -1,0 +1,47 @@
+# Both tracks with their frames and drives, and the two flippers. A track's line is the line round its wheels; nothing turns in it but the drive wheel.
+
+[track]
+middle = { value = 0.48, unit = "m", range = 0.01, fact = "track", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact: from the middle of one belt to the middle of the other." }
+front = { value = [0.425, 0.15, 0.118], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the front wheel [ahead, height, radius inside the belt]. With the lugs it reaches the front end of the whole, 0.575." }
+drive = { value = [-0.423, 0.24], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the raised drive wheel behind [ahead, height]. With the lugs it reaches the rear end of the whole." }
+drive_radius = { value = 0.12, unit = "m", range = 0.01, fact = "wheel-radius", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: to the belt." }
+roads = { value = [-0.35, -0.15, 0.05, 0.25], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the four road wheels; the last one lies where the track leaves the ground." }
+road = { value = [0.097, 0.065], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own [height of their middle, radius]: the belt with its lugs stands on the ground." }
+rollers = { value = [-0.17, 0.13], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two rollers under the upper run." }
+roller = { value = 0.03, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: their radius." }
+play = { value = 1, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: between a wheel and the belt, so that no corner of one reaches into the other." }
+step = { value = 6, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from one point of a belt to the next, round a wheel." }
+
+[belt]
+size = { value = [0.14, 0.012], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own [width, thickness]." }
+lug = { value = [0.062, 0.030, 0.020, 0.02], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures [across the belt, along it at the foot, along it on top, height]: two rows, one half a pitch behind the other." }
+pitch = { value = 0.06, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: from lug to lug; the belt takes the nearest whole number." }
+
+# places across the machine count from the middle of a track
+[frame]
+plate = { value = 0.016, unit = "m", range = 0.004, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: one thick plate in the middle of the loop." }
+corners = { value = [[-0.22, 0.10, 0.035], [0.425, 0.15, 0.06], [0.13, 0.27, 0.03], [-0.17, 0.295, 0.03]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its rounded corners, counter-clockwise [ahead, height, radius]. It keeps clear of the drive wheel." }
+arm = { value = 0.02, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half the height of the arm to the last road wheel." }
+disc = { value = [0.030, 0.030], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: each wheel is two discs, the drive wheel runs between them [from the middle, thickness]." }
+dish = { value = [0.80, 0.68, 0.45, 0.30], unit = "ratio", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, shares of a disc: where its hollow begins and ends, how deep it is, how wide the hub." }
+hub = { value = [0.006, 0.012], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a hub stands out, and the axle's radius." }
+brackets = { value = [[0.25, 0.21], [-0.10, 0.23]], unit = "m", range = 0.03, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: two blocks between hull and plate [ahead, height]." }
+bracket = { value = [0.06, 0.05], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own [long, high]." }
+
+[drive]
+wheel = { value = [0.025, 0.03, 0.01], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [half its width, radius of its hub, how far that stands out]." }
+holes = { value = [0.075, 0.018], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: six holes, so that one sees it turn [their circle, their radius]." }
+count = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+unit = { value = [0.09, 0.062], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: motor, gears and brake in a flat drum on the hull, behind the wheel [radius, how far it stands out]." }
+turn = { value = 360, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a wheel turns on and on; the joint takes one turn each way." }
+
+# drawn lying level ahead, from the axis it swings on, which is the front wheel's
+[flipper]
+root = { value = 0.12, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: radius inside its belt; 0.30 high over the lugs." }
+tip = { value = [0.42, 0.06], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own [how far ahead, radius inside the belt]. Level it reaches 0.36 past the track, as the component's length with flippers out." }
+across = { value = [0.312, 0.39], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Own: outside the track, from and to; the component's width over both." }
+belt = { value = [0.01, 0.02], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of its belt, height of the lugs." }
+plate = { value = [0.036, 0.004], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plate inside [thickness, gap to the belt]." }
+hole = { value = [0.25, 0.20, 0.05], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: one long round-ended hole [its middle ahead, length, height]." }
+pin = { value = [0.045, 0.006, 0.014, 0.013], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the hub, and the orange pin in it [radius and height of each]; the pin ends inside the belt's width." }
+swing = { value = [-60, 180], unit = "deg", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact flipper-range: pressed down, and laid back along the track." }

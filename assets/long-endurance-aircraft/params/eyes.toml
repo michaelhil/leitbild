@@ -1,0 +1,34 @@
+# The camera ball under the chin, the pilot's cameras in the nose, aerials, air speed tube, lamps and the skid. Lengths along the machine count back from the tip of
+# the nose; heights count from the ground.
+
+[camera]
+at = { value = [0.95, 1.12], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: middle of the ball [from the nose, height]: it hangs 0.30 below the chin." }
+radius = { value = 0.20, unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "0.40 across, as real balls of 45 kg." }
+corners = { value = 44, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+mount = { value = [0.11, 0.2045, 0.217], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the disc over the ball that turns it round, hidden in the opening [radius, from, to, above the ball's middle]." }
+toward = { value = [[18, 5], [-24, 10], [-20, -18]], unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: which way from the middle of the ball each window lies [to the left, up]." }
+window = { value = [[0.058, 0.1908, 0.0155, 0.0055, 0.049, 0.0030], [0.034, 0.1965, 0.0095, 0.0045, 0.027, 0.0024], [0.018, 0.1987, 0.0060, 0.0035, 0.013, 0.0015]], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: one large, one middle, one small [radius, where it stands from the middle of the ball, height, depth of its glass, radius of its glass, how far that is domed]. The glass lies just outside the ball, the rim stays clear of the collar." }
+rim = { value = 0.005, unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of a window's rim, at most a quarter of its radius." }
+window_corners = { value = 30, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+eye = { value = 0.208, unit = "m", range = 0.005, label = "The camera looks from here, from the middle of its ball", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from where the picture is taken, just ahead of the large window." }
+across = { value = 30, unit = "deg", range = 5, fact = "view-widest", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact: the widest view of the ball." }
+tilt = { value = [-120, 0, 10], unit = "deg", range = 10, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Down, at rest, up." }
+pan = { value = 180, unit = "deg", class = "assumed", basis = "convention", tier = "critical", evidence = "It turns round without end; the joint takes half a turn each way." }
+
+[pilot]
+lens = { value = [[1.535, 0.015], [1.575, 0.011]], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two small lenses one over the other in the tip of the nose [height, radius]." }
+high = { value = 0.012, unit = "m", range = 0.004, label = "The pilot's camera looks from here, ahead of the tip of the nose", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far they stand out." }
+across = { value = 30, unit = "deg", range = 5, fact = "nose-view", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact: view of the pilot's camera in the nose." }
+corners = { value = 20, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+
+[fittings]
+tube = { value = [0.06, 0.50, 0.011, 0.060], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The tube that measures air speed, on the hood [where it begins, length, radius, how far above the skin]." }
+blade = { value = [3.90, 0.20, 0.10, 0.012, 0.16], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "On the back: a flat aerial with a cross bar [from the nose, height, length, thickness, width of the bar]." }
+ball = { value = [4.60, 0.030, 0.10, 0.008], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "And a ball on a stalk [from the nose, radius, how high its middle is, radius of the stalk]." }
+flash = { value = [5.40, 0.030, 0.030], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the white flash on the back [from the nose, radius, height]." }
+behind = { value = [7.75, 0.022, 0.030, 0.045], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the white lamp that shines back [from the nose, radius, length, how high]." }
+under = { value = [[6.40, 6.80], [0.14, 0.09]], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Two flat aerials under the engine bay [where each stands; height and length of both]." }
+skid = { value = [7.40, 7.90, 0.66, 0.022], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, our sign: a slim strut swept back in place of a fin under the tail [from, to, its lowest point, radius]. It touches at 10.5 degrees nose up, the propeller only at 11." }
+pad = { value = [0.16, 0.06, 0.03], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its rubber foot [length, width, thickness]." }
+gap = { value = 0.0008, unit = "m", range = 0.0005, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: to the skin." }
+corners = { value = 18, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }

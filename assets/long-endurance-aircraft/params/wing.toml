@@ -1,0 +1,48 @@
+# The two halves of the wing with flap and aileron, and the V of the tail with its rudders. Lengths along the machine count back from the tip of the nose
+# (layout.nose says where that stands); heights count from the ground.
+
+[layout]
+nose = { value = 4.1, unit = "m", range = 0.05, class = "invented", basis = "convention", tier = "critical", evidence = "Own: how far the tip of the nose stands ahead of the origin, which lies on the ground just ahead of the main wheels." }
+span = { value = 16.5, unit = "m", range = 0.5, fact = "span", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact, over the lamps in the tips. Real ones 12 to 26 m." }
+length = { value = 8.6, unit = "m", range = 0.2, fact = "length", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact: from the tip of the nose to the end of the propeller's cone." }
+height = { value = 2.8, unit = "m", range = 0.1, fact = "height", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact: ground to the tips of the tail. It says how long the tail's panels are." }
+
+[wing]
+line = { value = 1.65, unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Height of the chord line at the root, in the middle of the body's side. Counted in pictures of real ones." }
+camber = { value = 0.03, unit = "ratio", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the section's middle line is bent up, as a share of its depth. No maker's section." }
+points = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: points along each side of a section." }
+out = { value = [0.3108, 3.70, 7.90, 8.10], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Five places from the body's side to the end, from the middle of the machine; the fifth is the end, which the span gives, less the lamp on it." }
+back = { value = [3.782, 3.81, 3.95, 4.065, 4.24], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The front edge there. Nearly straight; the last 0.35 raked back by 40 degrees, our own sign." }
+chord = { value = [1.11, 1.00, 0.605, 0.50, 0.345], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Depth there: 1.12 in the middle of the machine, 1.00 at 3.70, with a soft bend in the rear edge, 0.57 near the tip." }
+up = { value = [0.0, 0.118, 0.265, 0.272, 0.277], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: it rises by 2 degrees. The bend in flight, 0.15 at the tips, is not drawn." }
+thick = { value = [160, 135, 74, 60, 38], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: 0.16 at the root, 0.07 near the tip." }
+twist = { value = [0, 0, 0, -0.5, -1], unit = "deg", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: nose up is plus. Only the tip is twisted." }
+yellow_from = { value = 6.75, unit = "m", range = 0.1, class = "invented", basis = "convention", tier = "layout", evidence = "Own colour sheet: the outer 1.5 of each wing is yellow." }
+lamp = { value = [0.018, 0.018], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the coloured lamp at the end of each tip [radius, how far it stands out]." }
+lamp_at = { value = 0.30, unit = "ratio", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where it sits on the tip, as a share of the depth." }
+lamp_corners = { value = 18, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+
+[flap]
+span = { value = [0.42, 3.69], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: from where to where the flap runs, inside the bend of the rear edge." }
+cut = { value = [0.75, 0.758], unit = "ratio", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: where the fixed wing ends and where the flap begins, as shares of the depth." }
+axis = { value = 0.792, unit = "ratio", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where it turns, in the middle of its round nose." }
+down = { value = 30, unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: as far down as it goes." }
+gap = { value = 0.006, unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: between the ends of flaps, ailerons and rudders and what they hang on." }
+
+[aileron]
+span = { value = [4.60, 7.89], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: from where to where the aileron runs." }
+axis = { value = 0.789, unit = "ratio", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where it turns, in the middle of its round nose. It is cut as the flap is." }
+most = { value = 20, unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: each way." }
+
+[tail]
+root = { value = [6.55, 0.3112, 1.9502], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Front edge of a panel where it leaves the body's shoulder [from the nose, from the middle, height]. The place on the shoulder is worked out from the body's section, so that the panel stands square on it." }
+rise = { value = 35, unit = "deg", range = 2, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Above level: a V." }
+swept = { value = 20, unit = "deg", range = 3, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Its front edge." }
+chord = { value = [0.95, 0.60], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Depth at the root and at the tip." }
+thick = { value = [0.095, 0.052], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+points = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+yellow = { value = 0.26, unit = "m", range = 0.1, class = "invented", basis = "convention", tier = "layout", evidence = "Own colour sheet: yellow tips [how much of the panel's length]." }
+rudder = { value = [0.12, 1.18], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from where to where along a panel its rudder runs." }
+cut = { value = [0.70, 0.708], unit = "ratio", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Where the fixed panel ends and where the rudder begins, as shares of the depth: 30 percent move." }
+axis = { value = 0.738, unit = "ratio", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where it turns." }
+most = { value = 25, unit = "deg", range = 5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Each way." }

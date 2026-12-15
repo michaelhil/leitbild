@@ -1,0 +1,41 @@
+# The body from the nose to the engine, its hood with what lies under it, and the trough of the radar. Lengths along the machine count back from the tip of the
+# nose; heights count from the ground.
+
+[body]
+rows = { value = [[0.0, 0.030, 1.510, 1.590], [0.05, 0.100, 1.455, 1.645], [0.20, 0.205, 1.385, 1.765], [0.45, 0.310, 1.310, 1.900], [0.80, 0.400, 1.235, 2.030], [1.15, 0.455, 1.185, 2.115], [1.50, 0.475, 1.160, 2.150], [1.90, 0.465, 1.170, 2.140], [2.30, 0.425, 1.210, 2.105], [2.60, 0.385, 1.250, 2.075], [2.90, 0.350, 1.300, 2.050], [3.40, 0.310, 1.300, 2.050], [5.00, 0.310, 1.300, 2.050], [5.60, 0.330, 1.390, 2.050], [6.20, 0.350, 1.500, 2.050], [7.80, 0.350, 1.500, 2.050], [8.02, 0.300, 1.530, 2.025], [8.16, 0.220, 1.590, 1.970], [8.25, 0.168, 1.612, 1.948]], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Counted in pictures of real ones, good to a tenth [from the nose, half the width, underside, top]: a bulge without a window in front, 0.62 wide at the wing, 0.70 at the engine." }
+square = { value = 2.8, unit = "ratio", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how square a section is: a box with round corners; 2 is an ellipse." }
+step = { value = 0.12, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: length of a strip of the skin." }
+corners = { value = 40, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+joint = { value = 1.56, unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height of the soft edge round the nose, two fifths of its height: there the hood lies on the body." }
+hood_to = { value = 2.60, unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the hood ends." }
+bay_from = { value = 6.20, unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Where the closed engine bay begins." }
+skin = { value = 0.012, unit = "m", range = 0.004, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of hood and engine cover." }
+seam = { value = 0.002, unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width, and the depth, of the line along the belly where the two halves of the shell meet." }
+end = { value = [0.15, 0.04], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate that closes the rear end [radius, thickness]." }
+pocket = { value = [0.226, 1.338], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the round opening under the chin into which the ball is sunk [radius, its ceiling]." }
+pocket_steps = { value = 14, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+collar = { value = [0.2175, 0.232, 1.165, 1.32], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the dark ring round the ball, 0.46 across [inner radius, outer radius, its underside, where it ends inside]." }
+collar_corners = { value = 44, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+cuff = { value = [0.15, 0.065, 0.118], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the block on the body's side from which a main leg comes out [along the machine, across, how far it reaches from the leg's pin]." }
+nose_cuff = { value = [0.055, 1.135], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the round foot on the belly from which the nose leg comes out [radius, its underside]." }
+
+[dish]
+at = { value = [1.28, 1.80], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle of the dish under the hood [from the nose, height]." }
+size = { value = [0.375, 0.09, 0.008], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's text: 0.75 m wide [radius, depth, thickness]." }
+tilt = { value = 22, unit = "deg", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: it looks up, and this far forward." }
+mount = { value = [0.16, 0.05, 0.045], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ring on which it turns and the post [radius of the ring, its height, radius of the post]." }
+corners = { value = 40, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+
+[boxes]
+rear = { value = [1.92, 2.48, 0.58, 0.19], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: grey boxes behind the dish [from, to, width, height]." }
+front = { value = [0.46, 0.80, 0.36, 0.12], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: and before it." }
+bevel = { value = 0.012, unit = "m", range = 0.004, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+gap = { value = 0.0004, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: over what they stand on." }
+
+[pod]
+at = { value = [2.95, 4.25], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the smooth trough of the sea radar under the belly [from, to]." }
+size = { value = [0.28, 0.98], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: half its width, and its lowest point." }
+round = { value = [2.6, 3], unit = "ratio", range = 0.5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how square it is from below, and from the side." }
+gap = { value = 0.0018, unit = "m", range = 0.0005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: to the belly." }
+steps = { value = 18, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+corners = { value = 44, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }

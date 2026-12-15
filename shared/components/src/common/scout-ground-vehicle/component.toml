@@ -126,6 +126,7 @@ label = "Hull"
 function = { value = "A dry, closed box between the tracks with a light shell over them. Inside, behind each other: computers, the drive of the flippers, the foot of the mast, the batteries. A stop button on each side at the rear." }
 material = "Welded aluminium, painted"
 mass = { value = "84 kg", range = 20, evidence = "Box and shell 54, computers 12, flipper drive 10, cables and seals 8." }
+density = { value = "7000 kg/m3", class = "computed", evidence = "84 kg over the 12.0 l its closed shape holds as drawn." }
 removable = false
 
 [types.rails]
@@ -135,6 +136,7 @@ label = "Rails, lamps and tow eyes"
 function = { value = "Tubes along both sides of the deck to tie a load to and to lift by, two white lamps in front, two red ones behind, an eye for a rope at each end." }
 material = "Steel tube, rubber blocks"
 mass = { value = "11 kg", range = 4 }
+density = { value = "13110 kg/m3", class = "computed", evidence = "11 kg over the 0.84 l that is drawn. Steel would make 6.6 kg: the tubes are drawn too thin or our 11 kg are too many. To be settled when the machine is finished." }
 removable = false
 
 [types.battery-pack]
@@ -145,6 +147,7 @@ function = { value = "Two side by side behind the rear door. Each slides out to 
 material = "Lithium cells in a plastic case"
 count = "2 count"
 mass = { value = "20 kg", range = 3 }
+density = { value = "2330 kg/m3", class = "computed", evidence = "20 kg over the 8.6 l its closed shape holds as drawn." }
 removable = true
 before-lifting = { value = ["Mast down, main switch off", "Rear door open"] }
 
@@ -157,6 +160,7 @@ function = { value = "One for each track: motor, gears and a brake that closes b
 material = "Aluminium and steel"
 count = "2 count"
 mass = { value = "21 kg", range = 5 }
+density = { value = "5950 kg/m3", class = "computed", evidence = "21 kg over the 3.5 l its closed shape holds as drawn." }
 removable = false
 
 [types.track-belt]
@@ -167,6 +171,7 @@ function = { value = "A rubber belt with lugs outside and teeth inside. When one
 material = "Rubber with steel cord"
 count = "2 count"
 mass = { value = "14 kg", range = 3 }
+density = { value = "1950 kg/m3", class = "computed", evidence = "14 kg over the 7.2 l its closed shape holds as drawn." }
 removable = false
 
 [types.side-frame]
@@ -177,6 +182,7 @@ function = { value = "Holds the belt: a front wheel that also tightens it, four 
 material = "Aluminium plate, rubber-tyred wheels"
 count = "2 count"
 mass = { value = "15 kg", range = 4 }
+density = { value = "1850 kg/m3", class = "computed", evidence = "15 kg over the 8.1 l its closed shape holds as drawn." }
 removable = false
 
 [types.flipper]
@@ -187,6 +193,7 @@ function = { value = "A short track on a swinging arm. Forward and up it reaches
 material = "Aluminium plate, rubber belt"
 count = "2 count"
 mass = { value = "11 kg", range = 3 }
+density = { value = "1910 kg/m3", class = "computed", evidence = "11 kg over the 5.8 l its closed shape holds as drawn." }
 removable = true
 before-lifting = { value = ["Scout switched off on level ground, flippers level", "Pin of the flipper pulled"] }
 
@@ -198,6 +205,7 @@ label = "Mast"
 function = { value = "Four tubes that slide out of each other, driven by a motor, and stay up without power. The outermost stands in the hull down to its floor. Up, it makes the scout slow and careful." }
 material = "Aluminium tube"
 mass = { value = "33 kg", range = 8, evidence = "With its drive and collar." }
+density = { value = "6390 kg/m3", class = "computed", evidence = "33 kg over the 5.2 l its closed shape holds as drawn." }
 removable = false
 
 [types.camera-head]
@@ -207,6 +215,7 @@ label = "Camera head"
 function = { value = "Day camera and range finder in the left pod, heat camera in the right one, a spot lamp below. It turns without end and tilts. At full zoom a tenth of a degree of sway moves the picture by 4 %: stop, wait, then zoom." }
 material = "Cast aluminium, glass"
 mass = { value = "14 kg", range = 3, class = "decided", evidence = "As a head on the market [12], seen in a search extract only." }
+density = { value = "980 kg/m3", class = "computed", evidence = "14 kg over the 14.2 l its closed shape holds as drawn." }
 removable = false
 
 [types.laser-scanner]
@@ -216,6 +225,7 @@ label = "Laser scanner"
 function = { value = "Draws walls, cars and people all round, and finds the way where there are no satellites. A hoop keeps branches off it." }
 material = "Dark window, steel hoop"
 mass = { value = "3 kg", range = 1, evidence = "With its hoop." }
+density = { value = "2910 kg/m3", class = "computed", evidence = "3 kg over the 1.0 l its closed shape holds as drawn." }
 removable = false
 
 [types.driving-camera]
@@ -226,6 +236,7 @@ function = { value = "In front, behind, left and right, low down. The front one 
 material = "Aluminium, glass"
 count = "4 count"
 mass = { value = "0.5 kg", range = 0.2 }
+density = { value = "20170 kg/m3", class = "computed", evidence = "0.5 kg over the 0.02 l that is drawn. No metal weighs that much: only its window stands out, the camera behind it sits in the hull and is not drawn." }
 removable = false
 
 [types.aerials]
@@ -235,6 +246,7 @@ label = "Radio and aerials"
 function = { value = "Three rubber rods at the rear corners carry the link, a flat puck finds the place by satellite." }
 material = "Rubber and plastic"
 mass = { value = "5 kg", range = 1.5, evidence = "All together, with the radio." }
+density = { value = "27810 kg/m3", class = "computed", evidence = "5 kg over the 0.18 l that is drawn. No metal weighs that much: the radio, nearly all of the weight, sits in the hull and is not drawn." }
 removable = false
 
 [types.loudspeaker]
@@ -244,6 +256,7 @@ label = "Loudspeaker and microphone"
 function = { value = "Speaks with people it finds, and lets the operator hear." }
 material = "Plastic"
 mass = { value = "2 kg", range = 0.6 }
+density = { value = "1450 kg/m3", class = "computed", evidence = "2 kg over the 1.4 l its closed shape holds as drawn." }
 removable = false
 
 [types.cassette]
@@ -253,6 +266,7 @@ label = "Cassette"
 function = { value = "A box that slides in from the right and is held by one lever. The one drawn measures gas. Changed in a minute, without tools." }
 material = "Plastic, grille in front"
 mass = { value = "4 kg", range = 1.5 }
+density = { value = "1230 kg/m3", class = "computed", evidence = "4 kg over the 3.3 l its closed shape holds as drawn." }
 removable = true
 before-lifting = { value = ["Lever of the cassette open"] }
 

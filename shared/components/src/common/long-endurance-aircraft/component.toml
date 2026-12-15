@@ -133,6 +133,7 @@ label = "Body"
 function = { value = "A slim body, deep in front and narrow behind. In it wiring and the fuel system; underneath the bays into which the wheels fold." }
 material = "Carbon fibre, painted"
 mass = { value = "180 kg", range = 40, evidence = "The shell about 120; fuel system, wiring and paint the rest." }
+density = { value = "86 kg/m3", class = "computed", evidence = "180 kg over the 2085.6 l its closed shape holds as drawn; really it is hollow." }
 removable = false
 
 [types.nose-hood]
@@ -142,6 +143,7 @@ label = "Nose hood"
 function = { value = "The bulge in front, without a window. It is there because the satellite dish turns under it, and it lets radio through. Some 40 screws hold it." }
 material = "Glass fibre, painted"
 mass = { value = "12 kg", range = 4 }
+density = { value = "255 kg/m3", class = "computed", evidence = "12 kg over the 47.0 l its closed shape holds as drawn; really it is hollow." }
 removable = true
 
 [types.satellite-dish]
@@ -151,6 +153,7 @@ label = "Satellite dish"
 function = { value = "0.75 m wide, on a mount that always points it at the satellite. Seen only with the hood off." }
 material = "Aluminium, painted white"
 mass = { value = "35 kg", range = 10, evidence = "With its mount." }
+density = { value = "3900 kg/m3", class = "computed", evidence = "35 kg over the 9.0 l its closed shape holds as drawn." }
 removable = false
 
 [types.electronics]
@@ -160,6 +163,7 @@ label = "Computers and radios"
 function = { value = "Boxes in the open tub under the hood: three flight computers that vote, radios, power, and the receivers for ships' identity signals." }
 material = "Aluminium boxes"
 mass = { value = "95 kg", range = 25, evidence = "Without the receivers, 15 kg, which count as load. Three autopilots side by side are published for one [7]; that ours vote is our view." }
+density = { value = "1250 kg/m3", class = "computed", evidence = "95 kg over the 75.8 l its closed shape holds as drawn." }
 removable = false
 
 [types.wing]
@@ -169,6 +173,7 @@ label = "Wing"
 function = { value = "Long and thin: that is where the hours come from. The fuel is in it. Outside the aileron, inside the flap, at the end a tip that is raked back, with a lamp. Nothing hangs under it." }
 material = "Carbon fibre, painted"
 mass = { value = "100 kg", range = 25, evidence = "One side, 7.5 m²." }
+density = { value = "161 kg/m3", class = "computed", evidence = "100 kg over the 620.0 l its closed shape holds as drawn; really it is hollow." }
 count = "2 count"
 removable = false
 
@@ -179,6 +184,7 @@ label = "Tail panel"
 function = { value = "Two panels in a V. Their rudders work together, for up and down, and against each other, for left and right." }
 material = "Carbon fibre, painted"
 mass = { value = "17 kg", range = 5 }
+density = { value = "293 kg/m3", class = "computed", evidence = "17 kg over the 58.0 l its closed shape holds as drawn; really it is hollow." }
 count = "2 count"
 removable = false
 
@@ -189,6 +195,7 @@ label = "Engine"
 function = { value = "Four cylinders and a turbo, in the closed rear of the body. It breathes through two inlets low on its cheeks; the exhaust leaves on the right. When it stops there is half an hour to find a field." }
 material = "Aluminium and steel"
 mass = { value = "205 kg", range = 20, evidence = "186 kg dry for the published diesel [15]; coolers, inlets and exhaust 19, our view." }
+density = { value = "1750 kg/m3", class = "computed", evidence = "205 kg over the 117.2 l its closed shape holds as drawn." }
 removable = false
 
 [types.propeller]
@@ -198,6 +205,7 @@ label = "Propeller"
 function = { value = "Three blades of 2.0 m across push at the very end of the body. Their angle changes with speed. Nobody walks behind the wing while it can turn." }
 material = "Carbon fibre, yellow tips"
 mass = { value = "22 kg", range = 6, evidence = "With its spinner." }
+density = { value = "890 kg/m3", class = "computed", evidence = "22 kg over the 24.7 l its closed shape holds as drawn." }
 removable = false
 
 [types.main-leg]
@@ -207,6 +215,7 @@ label = "Main leg"
 function = { value = "One each side, spread wide, with wheel and brake. It folds back and in, in about eight seconds." }
 material = "Spring steel, rubber tyre of 0.40 m"
 mass = { value = "25 kg", range = 7, evidence = "With wheel, brake and door." }
+density = { value = "1640 kg/m3", class = "computed", evidence = "25 kg over the 15.2 l its closed shape holds as drawn." }
 count = "2 count"
 removable = false
 daily-check = "Tyre, brake, hoses, no oil."
@@ -218,6 +227,7 @@ label = "Nose leg"
 function = { value = "Steers by 30 degrees to each side and folds back. It is the one that breaks when the aircraft is pushed down too fast and bounces." }
 material = "Steel, rubber tyre of 0.35 m"
 mass = { value = "20 kg", range = 6, evidence = "With its door and a landing lamp." }
+density = { value = "1800 kg/m3", class = "computed", evidence = "20 kg over the 11.1 l its closed shape holds as drawn." }
 removable = false
 daily-check = "Tyre, folding links, no oil."
 
@@ -228,6 +238,7 @@ label = "Camera ball"
 function = { value = "Day, low light and thermal cameras and a distance meter under the chin. It stays still while the aircraft moves, and follows a point or a thing by itself." }
 material = "Aluminium, dark glass"
 mass = { value = "45 kg", class = "decided", range = 8, evidence = "0.40 m across. At most 45 kg on one data sheet [18], 54 on another [16], both seen in search results only. It is load, not part of the empty weight." }
+density = { value = "1330 kg/m3", class = "computed", evidence = "45 kg over the 33.9 l its closed shape holds as drawn." }
 removable = true
 daily-check = "Glass clean and whole, turns freely."
 
@@ -238,6 +249,7 @@ label = "Sea radar"
 function = { value = "Turns all round under a smooth cover on the belly and shows every ship, by night and through cloud. The ball then looks at the one that matters." }
 material = "Glass fibre cover, aluminium"
 mass = { value = "75 kg", range = 25, evidence = "Two radars for such work weigh under 32 and 37 kg, another under 80, seen in search results only [19]; mount and cover are our view. It is load, not part of the empty weight." }
+density = { value = "470 kg/m3", class = "computed", evidence = "75 kg over the 158.9 l its closed shape holds as drawn; really it is hollow." }
 removable = true
 
 [types.fittings]
@@ -247,6 +259,7 @@ label = "Aerials, lamps and small things"
 function = { value = "Aerials on the back, striped air speed tube on the nose, two small cameras in the nose tip for the pilot, lamps, and the skid that guards the propeller. The cover of the tube must be off before the start." }
 material = "Plastic, steel and glass"
 mass = { value = "12 kg", range = 4, evidence = "All together." }
+density = { value = "4420 kg/m3", class = "computed", evidence = "12 kg over the 2.7 l its closed shape holds as drawn." }
 removable = false
 daily-check = "Cover of the air speed tube off, its hole open."
 
