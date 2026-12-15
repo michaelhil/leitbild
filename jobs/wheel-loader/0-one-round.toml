@@ -33,8 +33,9 @@ do = "Back off, turning right, until you see the lorry ahead."
 say = "So the front comes round to the lorry."
 show = ["go", "turn"]
 until = { bend = "at most -15 deg", speed = "at least 1 km/h", for = "3 s" }
-wrong = "The other way: turn right."
-wrong-when = { bend = "at least 10 deg" }
+# straight back, or turned the other way: either leads past the lorry
+wrong = "Turn right as you back off."
+wrong-when = { bend = "at least -5 deg", speed = "at least 1 km/h", for = "2 s" }
 
 [[step]]
 id = "up"

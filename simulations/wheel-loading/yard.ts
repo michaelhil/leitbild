@@ -5,6 +5,8 @@ import type { Place, World } from "../../shared/simulation.ts";
 
 /** The size of a square, m, and the squares along each side; how many slides fit in a second. */
 const CELL = .1, SIDE = 512, SLIDES = 60;
+/** What comes down so near the lorry was meant for it, m: it counts as beside, even where the heap's foot begins. */
+const NEAR = 2;
 /** What the yard is made of: the gravel's slope and how much steeper it holds, degrees; its heap; the lorry's body inside, its floor and its sides. */
 export interface Made { repose: number; more: number; heap: number; heapWidth: number; bodyLong: number; bodyWide: number; bodyFloor: number; bodySide: number }
 /** Gravel on its way: the slide at which it lands, where, and how much, in units of the ground. */
@@ -38,7 +40,7 @@ export class Yard {
   high(x: number, y: number) { return this.ground.high(x - GROUND.x, y - GROUND.y); }
   /** Pours along a line between two points; it lands after the time it takes to fall. Units of the ground; gives back how many fall on neither lorry nor heap. */
   pour(a: Point, b: Point, units: number) {
-    const n = 16, foot = WALL - this.made.heap / Math.tan(this.made.repose * Math.PI / 180) - 2; let beside = 0; for (let k = 0; k < n; k++) { const f = (k + .5) / n, part = Math.floor(units / n) + (k < units % n ? 1 : 0), x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f, z = a[2] + (b[2] - a[2]) * f, fall = Math.max(0, z - this.under(x, y)); this.state.air.push({ due: this.state.slides + Math.ceil(Math.sqrt(2 * fall / 9.81) * SLIDES), x, y, units: part }); if (x < foot && this.load.at(...inside(this.body, x, y)) < 0) beside += part; } return beside;
+    const n = 16, foot = WALL - this.made.heap / Math.tan(this.made.repose * Math.PI / 180) - 2; let beside = 0; for (let k = 0; k < n; k++) { const f = (k + .5) / n, part = Math.floor(units / n) + (k < units % n ? 1 : 0), x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f, z = a[2] + (b[2] - a[2]) * f, fall = Math.max(0, z - this.under(x, y)); this.state.air.push({ due: this.state.slides + Math.ceil(Math.sqrt(2 * fall / 9.81) * SLIDES), x, y, units: part }); const [u, w] = inside(this.body, x, y), out = Math.max(-u, u - this.made.bodyLong, -w, w - this.made.bodyWide); if (out > 0 && (x < foot || out < NEAR)) beside += part; } return beside;
   }
   /** What lies under a point: the lorry's load, or the ground. */
   under(x: number, y: number) { const [u, w] = inside(this.body, x, y), i = this.load.at(u, w); return i < 0 ? this.high(x, y) : this.made.bodyFloor + this.load.high(u, w); }

@@ -67,6 +67,13 @@ describe("what it reads", () => {
     // digging in the heap, beyond the lorry's end
     const h = ready("pile"); Object.assign(h.state, { x: 11.2 - 3.5, y: 3.4, yaw: 0 }); expect(read(h)["over-lorry"]!).toBeLessThan(0);
   });
+  test("what is tipped past either end of the lorry is told as spilt, also where the heap begins", () => {
+    for (const aside of [0, 2.5, -2.5]) {
+      const m = ready("lorry"), s = m.state, ahead = 1.2 - read(m)["over-lorry"]!, c = Math.cos(s.yaw), q = Math.sin(s.yaw); drive(m, (q) => q.height! > 4.62 ? undefined : { lift: 1, throttle: 1, brake: 1 }, 12); const kg = read(m).load!;
+      Object.assign(s, { x: s.x + ahead * c - aside * q, y: s.y + ahead * q + aside * c }); drive(m, (q) => q.load! < .05 ? undefined : { tilt: -1, throttle: 1, brake: 1 }, 12); m.run.steer!({ brake: 1 }); m.run.go(4);
+      const is = read(m), beside = kg - is["on-lorry"]! - is.load!; if (aside) expect(beside).toBeGreaterThan(1); else expect(beside).toBeLessThan(.05); expect(Math.abs(is.spill! / 1e3 - beside)).toBeLessThan(.1);
+    }
+  });
   test("how much lies on the lorry, and how far the edge is in over its near side", () => {
     for (const { id } of simulation.starts) expect(read(open(ours, id))["on-lorry"]).toBe(0);
     const m = ready("lorry"), over = () => read(m)["over-lorry"]!, wide = ours.bodyWide as number, was = over(); expect(was).toBeWithin(-5, -2);

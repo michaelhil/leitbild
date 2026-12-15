@@ -66,9 +66,9 @@ test("the whole round: the trained person of the yardstick drives it twice, park
 });
 test("a guest's round: seconds and tonnes at the end; Up taken for Carry, or turned the wrong way, he is told and still gets there; who tips too soon is told to start again", () => {
   const after = (s: number, first: Hands, then: (typeof GUEST)[string]) => { let from = 0; return (q: Now, t: number) => t - (from ||= t) < s ? first : then(q, t); }, end = /^[\d.]+ t on the lorry in \d\d s\.$/;
-  const well = play("0-one-round", GUEST), up = play("0-one-round", { ...GUEST, carry: after(4, on("raise-to-height"), () => on("carry")) }), left = play("0-one-round", { ...GUEST, back: after(3, { levers: { go: -1, turn: 1 } }, GUEST.back!) }), soon = play("0-one-round", { ...GUEST, to: after(1, on("tip"), () => ({})) }, 30);
+  const well = play("0-one-round", GUEST), up = play("0-one-round", { ...GUEST, carry: after(4, on("raise-to-height"), () => on("carry")) }), left = play("0-one-round", { ...GUEST, back: after(3, { levers: { go: -1, turn: 1 } }, GUEST.back!) }), straight = play("0-one-round", { ...GUEST, back: after(4, { levers: { go: -1 } }, GUEST.back!) }), soon = play("0-one-round", { ...GUEST, to: after(1, on("tip"), () => ({})) }, 30);
   for (const { told } of [well, up, left]) expect(told.at(-1)).toMatch(end); expect([parseFloat(well.told.at(-1)!) > 5, well.told.filter((x) => x.startsWith("!"))]).toEqual([true, []]);
-  expect(up.told.filter((x) => x === "Press Carry and keep driving.").length).toBe(1); expect(left.told).toContain("! The other way: turn right."); expect([soon.l.step?.id, soon.told.at(-1)]).toEqual(["to", "! The bucket is empty: start again."]);
+  expect(up.told.filter((x) => x === "Press Carry and keep driving.").length).toBe(1); for (const { told } of [left, straight]) expect(told).toContain("! Turn right as you back off."); expect([soon.l.step?.id, soon.told.at(-1)]).toEqual(["to", "! The bucket is empty: start again."]);
 });
 test("nothing is done by waiting", () => { for (const id of lessons.keys()) expect(play(id, {}, 12).l.at).toBe(0); });
 test("a mistake is told while it is made, and the lesson goes on from there", () => {
