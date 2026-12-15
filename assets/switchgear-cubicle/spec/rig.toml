@@ -476,9 +476,9 @@ points = [["2 * door.sign[5]", "(door.sign[0] + door.sign[1]) / 2", "(door.sign[
 stand = ["0.5", "-0.12", "0"]        # an arm before the door, beside the hole: our own judgement
 on = "floor"
 [work.earthing_lever]
-node = "C_earthing_shaft"
-label = "Shaft for the earthing lever"
-things = "shaft end"
-points = [["-frame.fascia[2] / 2", "earthing.drive[1]", "earthing.drive[2]"]]   # where the lever goes in, before the slide
+node = "C_earthing_slide"
+label = "Slide over the shaft for the earthing lever"
+things = "slide"
+points = [["-frame.fascia[2] + earthing.slide[2]", "earthing.drive[1]", "earthing.drive[2]"]]   # its face, where the thumb presses it down
 stand = ["0.5", "0.24", "0"]         # the same before the lever
 on = "floor"
