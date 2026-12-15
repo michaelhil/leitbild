@@ -25,7 +25,7 @@ function = { value = "Digs into a heap, carries the load low and tips it into a 
 make = { value = "Tungmark", label = "Make", class = "decided", evidence = "A fictional make and model that stands in for the real one." }
 model = { value = "TL-440", label = "Model", class = "decided", evidence = "A fictional make and model that stands in for the real one." }
 # what people look up first
-mass = { value = "31550 kg", label = "Weight ready to work", class = "document", evidence = "[1] p. 10: without load, with this bucket and these tyres. Other buckets and tyres make it up to 33,850 kg. The sheet says ready for work; that full tanks and an operator of 75 kg are in it is our reading." }
+mass = { value = "31550 kg", label = "Weight ready to work", class = "document", evidence = "[1] p. 10: operating weight without load, with this bucket and these tyres. Other buckets and tyres make it up to 33,850 kg. That full tanks and an operator of 75 kg are in it is our reading." }
 bucket-volume = { value = "5.2 m3", label = "Bucket", class = "document", evidence = "[1] p. 10: heaped. The same machine is sold with buckets of 5.0 to 8.2 m³." }
 payload = { value = "10425 kg", label = "Load in the bucket, at most", class = "computed", evidence = "Half the tipping load at full turn, the rule of the trade for buckets, in the words of two other makers [13] [14]. The standard behind it was not read." }
 top-speed = { value = "36.5 km/h", unit = "km/h", label = "Top speed", class = "document", evidence = "[1] p. 6: forward in fourth gear; 36.1 in reverse." }
@@ -99,6 +99,7 @@ curve-speed = { value = [800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 170
 curve-torque = { value = [1700, 1950, 2140, 2265, 2200, 2050, 1900, 1740, 1580, 1450, 1330, 1260], unit = "N.m", range = 30, label = "Torque at these speeds", class = "computed", evidence = "Read off the picture in [1] p. 6, which still shows the engine of the generation before, with 2,218 N·m at the top; times 1.021, so that top and power are the stated ones." }
 gears = { value = "4 count", label = "Gears, forward and in reverse", class = "document", evidence = "[1] p. 6. They change by themselves: all four forward, the second to the fourth in reverse." }
 stall-ratio = { value = 2.02, label = "The converter multiplies the engine's torque at standstill by", class = "document", evidence = "[1] p. 6. It can lock up from first gear on [1] p. 12." }
+axle-lock-speeds = { value = [12, 25], unit = "km/h", label = "The lock of the front axle closes by itself up to, by hand up to", class = "document", evidence = "[3] A web page. It makes both front wheels turn alike on loose ground." }
 # oil under pressure
 lift-cylinder-bore = { value = "190 mm", label = "Lift cylinder, bore", class = "document", evidence = "[1] p. 7. There are two." }
 lift-cylinder-rod = { value = "90 mm", label = "Lift cylinder, rod", class = "document", evidence = "[1] p. 7." }
@@ -130,14 +131,16 @@ coolant = { value = "55 l", label = "Coolant", class = "document", evidence = "[
 hydraulic-oil = { value = "226 l", label = "Hydraulic oil in the tank", class = "document", evidence = "[1] p. 7." }
 transmission-oil = { value = "48 l", label = "Transmission oil", class = "document", evidence = "[1] p. 7." }
 axle-oil = { value = [77, 71], unit = "l", label = "Axle oil, front and rear", class = "document", evidence = "[1] p. 7." }
-mass-beside-parts = { value = [915, 75, 1163], unit = "kg", label = "Weight that is no part here: fluids, operator, valves with hoses and everything small", class = "computed", evidence = "Fluids from the amounts above, with about 100 l in cylinders and hoses. The operator by the usual 75 kg. The last closes the sum to 31,550 kg, and two batteries are in it." }
+mass-beside-parts = { value = [915, 75, 1160], unit = "kg", label = "Weight that is no part here: fluids, operator, valves with hoses and everything small", class = "computed", evidence = "Fluids from the amounts above, with about 100 l in cylinders and hoses. The operator by the usual 75 kg. The last closes the sum to 31,550 kg, and two batteries are in it." }
 voltage = { value = "24 V", label = "Voltage", class = "document", evidence = "[1] p. 6." }
 battery-charge = { value = "170 A.h", label = "Charge of each of the two batteries", class = "document", evidence = "[1] p. 6: two of 12 V, one after the other." }
 noise = { value = "70 dB(A)", unit = "dB(A)", label = "Noise at the operator's ear", class = "document", evidence = "[1] p. 6: by ISO 6396. Outside, its sound power is 109 dB(A)." }
 # how it is worked
-lever-pattern = { value = ["Back: raise", "Forward: lower, and further forward float", "Left: roll back", "Right: dump"], label = "Which way the loader lever goes", class = "decided", evidence = "From another maker's loader of 24 t [9] pp. 0004 00-21 and 22. Likely the same here; this maker's manual is not public. Ours has the one lever for both, which [1] p. 14 sells as an option; as a rule there is one for each." }
-steering-pattern = { value = "The wheel sets how fast it bends. Let go, it stays bent; nothing springs straight.", label = "How it steers", class = "decided", evidence = "So with steering by oil alone, which [1] p. 7 states. A small lever at the left armrest is an option and is not fitted here; whether that sets the speed of bending or its angle is not known." }
-options-fitted = { value = ["One lever for lifting and tilting", "Boom suspension", "Audible reverse alarm", "Emergency stop", "Beacon", "Lowest ladder step hung in rubber"], label = "Extras of the maker that ours has", class = "decided", evidence = "The maker sells them as options, [1] pp. 14 and 15. Frame lock bar, rear camera, lever lock, boom kick-out and bucket positioner are standard, p. 13." }
+lever-pattern = { value = ["Back: raise", "Forward: lower", "Left: roll back", "Right: dump"], label = "Which way the loader lever goes", class = "decided", evidence = "From another maker's loader of 24 t [9] pp. 0004 00-21 and 22. Likely the same here: the manual of this machine is not public. Ours has the one lever for both, which [1] p. 14 sells as an option. As a rule there are two, side by side: then back raises and rolls back, forward lowers and dumps, as on the maker's smaller loader [20] printed p. 55." }
+steering-pattern = { value = "Wheel or lever set how fast it bends, not how far. Let go, it stays bent: nothing springs straight.", label = "How it steers", class = "decided", evidence = "The manual of the maker's smaller loader says it of the lever: how far it is moved sets how fast the steering reacts [20] printed p. 77. That the bend stays when it is let go follows from that, and is not written there." }
+lever-steering-limit = { value = "20 km/h", unit = "km/h", label = "Above this speed, steer with the wheel and not with the lever", class = "document", evidence = "[20] printed p. 77: the maker's smaller loader. Steering with the lever is not allowed on public roads at all." }
+kick-down-speed = { value = "10 km/h", unit = "km/h", label = "Kick-down to first gear works below", class = "document", evidence = "[20] printed p. 76: the maker's smaller loader. Pressed above it, it waits eight seconds for the speed to fall; pressed again, or after a change of direction, it ends in second gear." }
+options-fitted = { value = ["One lever for lifting and tilting", "Steering lever at the left armrest", "Boom suspension", "Audible reverse alarm", "Emergency stop", "Beacon", "Lowest ladder step hung in rubber"], label = "Extras of the maker that ours has", class = "decided", evidence = "The maker sells them as options, [1] pp. 14 and 15. Frame lock bar, rear camera, lever lock, boom kick-out and bucket positioner are standard, p. 13." }
 cranking-time = { value = "30 s", label = "Longest turn of the starter; then two minutes' rest", class = "document", evidence = "[9] p. 0005 00-4: another maker's loader." }
 oil-pressure-time = { value = "10 s", label = "Oil warning must be gone after", class = "document", evidence = "[9] p. 0005 00-4: another maker's loader. If it is not, stop the engine." }
 cool-down-time = { value = "3 min", label = "Idle before the engine is stopped", class = "document", evidence = "[11] A web page: 2 to 3 minutes, for the turbocharger. Another maker asks for 5 [9] p. 0005 00-7." }
@@ -172,6 +175,7 @@ sources = { value = [
   "[17] Canadian guide to remote-controlled equipment in mines, 2012, https://www.workplacesafetynorth.ca/sites/default/files/resources/Safe-Operation-of-Remote-Controlled-Equipment.pdf, read",
   "[18] ISO 15817:2012 on remote control of earth-moving machines, free pages, https://cdn.standards.iteh.ai/samples/46237/c73245c6e77147ffa61744404e14e70b/ISO-15817-2012.pdf, read",
   "[19] United States regulation on servicing large wheels, 29 CFR 1910.177, https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.177, read",
+  "[20] Operator's manual of a smaller, older loader of the same maker, 205 pages, https://www.manualslib.com/manual/2309459/Volvo-L90e.html?page=78, read",
 ], label = "Sources" }
 
 [carried.synergon]   # the heading it stands under
@@ -460,7 +464,7 @@ before-lifting = { value = ["Cab in slings before its mounts are open"] }
 is = "machine-part"
 label = "Operator's seat"
 [types.operator-seat.properties]
-function = { value = "Rides on air and can be set to the operator's weight and size. Belt on before the engine starts: who jumps from a tipping machine is crushed by it. The right armrest carries the loader lever." }
+function = { value = "Rides on air and can be set to the operator's weight and size. Belt on before the engine starts: who jumps from a tipping machine is crushed by it. The right armrest carries the loader lever, the left one the steering lever." }
 material = "Steel, foam, cloth"
 mass = { value = "60 kg", range = 20, evidence = "40 kg on another loader [7], a simpler seat." }
 removable = false
@@ -479,11 +483,20 @@ removable = false
 is = "machine-part"
 label = "Loader lever"
 [types.loader-lever.properties]
-function = { value = "At the right hand, works boom and bucket. Back raises, forward lowers, left rolls the bucket back, right dumps; both at once is allowed. How far it is pushed sets how fast. Let go, it springs to the middle and everything holds. Pushed fully forward it floats: never with a load in the air." }
+function = { value = "At the right hand, works boom and bucket. Back raises, forward lowers, left rolls the bucket back, right dumps; both at once is allowed. How far it is pushed sets how fast. Let go, it springs to the middle and everything holds. Floating, when the bucket only lies on the ground with its own weight, is switched on apart: never with a load in the air, or the boom drops." }
 material = "Plastic and steel"
 mass = { value = "3 kg", range = 2, evidence = "With its console." }
 removable = false
 daily-check = "Springs back to the middle. Its lock makes it dead."
+
+[types.steering-lever]
+is = "machine-part"
+label = "Steering lever"
+[types.steering-lever.properties]
+function = { value = "At the left hand, steers instead of the wheel while loading. Left bends left, right bends right, and how far it is pushed sets how fast. Let go, the machine stays bent. For slow work on site, not for the road." }
+material = "Plastic and steel"
+mass = { value = "3 kg", range = 2, evidence = "With its fold-down armrest." }
+removable = false
 
 [types.direction-switch]
 is = "machine-part"
@@ -677,6 +690,7 @@ cab = { is = "./cab" }
 operator-seat = { is = "./operator-seat" }
 steering-wheel = { is = "./steering-wheel" }
 loader-lever = { is = "./loader-lever" }
+steering-lever = { is = "./steering-lever" }
 direction-switch = { is = "./direction-switch" }
 pedals = { is = "./pedals" }
 screens = { is = "./screens" }
