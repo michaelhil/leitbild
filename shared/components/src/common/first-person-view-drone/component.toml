@@ -38,7 +38,8 @@ time-loaded-mass = { value = "4.4 kg", label = "Weight for that time", class = "
 time-loaded-speed = { value = "0 m/s", label = "Speed for that time", class = "decided", evidence = "Standing still, as the time without a load." }
 # how it moves
 top-speed = { value = "38.9 m/s", label = "Top speed", class = "document", evidence = "[1] 140 km/h, the maker's claim, without a load. Others of this kind 120 to 150." }
-top-speed-loaded = { value = "25 m/s", range = 5, label = "Top speed with a parcel of 2.5 kg", evidence = "Own estimate. Looked for and not found." }
+top-speed-loaded = { value = "25 m/s", range = 5, label = "Flown at most with a parcel of 2.5 kg", evidence = "Own choice of a limit, not of what the air allows. Looked for and not found." }
+parcel-size = { value = [0.2, 0.12, 0.1], unit = "m", label = "Parcel: length, width, height", class = "decided", evidence = "Our own plain box, hung lengthwise under the belly." }
 cruise-speed = { value = "18.6 m/s", label = "Speed on the way", class = "decided", evidence = "67 km/h with its load stands in a news report [5]; 50 to 70 were seen. Our choice until somebody has read that page a second time: it now refuses." }
 climb-speed = { value = "25 m/s", range = 5, label = "Climbs at most", evidence = "Own rough sum for a push of 100 N and 1.9 kg, so without a load; with the parcel much less. Looked for and not found." }
 sink-speed = { value = "8 m/s", range = 3, label = "Sinks at most", evidence = "Own estimate: faster, it falls into its own air and shakes. Looked for and not found." }
