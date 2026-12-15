@@ -53,7 +53,7 @@ jacket = { value = [344, 480, 740], unit = "mm", range = 20, class = "assumed", 
 door = { value = [240, 360, 40], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the opening behind each crankcase door: wide, high, the radius of its corners." }
 rib = { value = [40, 30], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The picture: ribs on the crankcase's sides where the bearings are: wide, and how far they stand out." }
 fillet = { value = 10, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: roundings of the casting." }
-cell = { value = 20, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the size of the cells the casting is found with; no wall or gap is thinner than two of them." }
+cell = { value = 10, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the size of the cells the casting is found with; no wall or gap is thinner than two of them." }
 fine = { value = 3.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far a flat triangle of the casting may stand off its true surface; the holes for the liners are 4 wider than they, so that they still come out." }
 
 [liner]
