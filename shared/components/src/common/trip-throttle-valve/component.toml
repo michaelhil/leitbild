@@ -53,7 +53,7 @@ knob-height = { value = "1620 mm", unit = "mm", range = 200, label = "Trip knob 
 linkage-height = { value = "1210 mm", unit = "mm", range = 150, label = "Overspeed trip above the floor, at the nut of the tappet", class = "decided", evidence = "Ours: shaft at 900, proportions of the drawing in [2] p. 16." }
 # what it does, in numbers
 steam-pressure = { value = "7.83 MPa", allowed = [1.03, 7.83], label = "Steam pressure before it, gauge", class = "document", evidence = "[2] p. 8: 150 to 1,135 psig, for a turbine of this kind." }
-turbine-speed = { value = "4350 rpm", label = "Speed of the turbine it guards", class = "document", evidence = "[10], the table. Others run at 3,600 ([9]) and 4,000 ([4] p. 16)." }
+turbine-speed = { value = "4350 rpm", label = "Speed of the turbine it guards", class = "document", evidence = "[10] table 10.5-1. Others run at 3,600 ([9]) and 4,000 ([4] p. 16)." }
 electric-trip-speed = { value = "5003 rpm", allowed = [4785, 5003], label = "Speed at which the electric trip acts", class = "computed", evidence = "115 % of the speed, [8] p. 10; [2] p. 13 has 110 % for another type of plant." }
 mechanical-trip-speed = { value = "5438 rpm", label = "Speed at which the mechanical trip acts", class = "computed", evidence = "125 % of the speed, [8] p. 10 and [2] p. 13; [9] has 4,500 on a set of 3,600." }
 valve-opening-time = { value = "8 s", label = "Time its motor takes to open it", class = "document", evidence = "[4] p. 13 and 16. Too fast for the governor when steam already stands before it." }
@@ -110,6 +110,7 @@ label = "Main disc"
 [types.main-disc.properties]
 function = { value = "Shuts downwards onto the seat. Steam helps it to shut and holds it shut. It slides like a piston in a sleeve, and the steam above it, in the balancing chamber, presses it down.", class = "document", evidence = "[6] p. 9: made to shut with the steam; [1] p. 1, 2: the balancing chamber and the main disc." }
 material = "Stainless steel, hard-faced at the seat"
+mass = { value = "1.3 kg", range = 0.45, class = "computed", evidence = "From the sizes drawn." }
 
 [types.valve-stem]
 is = "machine-part"
@@ -117,6 +118,9 @@ label = "Stem with its pilot"
 [types.valve-stem.properties]
 function = { value = "Its lower end is a small pilot valve in the middle of the main disc. Lifted, it opens the pilot first, which lets the steam out of the balancing chamber to the far side, so that the main disc then comes up more easily. How much easier is not published; the forces at the wheel here take the full published pull.", class = "document", evidence = "[1] p. 1: the pilot opens first as the spindle is turned and lets the steam out of the balancing chamber; p. 2: it takes load off the main disc. The size of the pilot and its 4 mm before the disc moves are ours." }
 material = "Stainless steel, the pilot hard-faced"
+mass = { value = "2 kg", range = 0.7, class = "computed", evidence = "From the sizes drawn, with its pilot." }
+removable = true
+off-first = ["yoke"]
 
 [types.yoke]
 is = "machine-part"
@@ -124,6 +128,9 @@ label = "Column with the cover"
 [types.yoke.properties]
 function = { value = "Tall hollow column on the body, cast with the cover. Spring, nut and screw work inside it; a window shows the coupling on the stem. The sleeve the main disc slides in hangs from the cover." }
 material = "Cast steel"
+mass = { value = "48 kg", range = 16, class = "computed", evidence = "From the sizes drawn; with the drive, wheel, screw, nut, spring, latch, hook and solenoid it carries about 95." }
+removable = true
+off-first = ["connecting-rod", "stem-coupling"]
 
 [types.stem-coupling]
 is = "machine-part"
@@ -131,6 +138,9 @@ label = "Split coupling"
 [types.stem-coupling.properties]
 function = { value = "Joins screw and stem: the screw turns in it on a washer, the stem does not turn. It moves the position switches." }
 material = "Steel"
+mass = { value = "0.33 kg", range = 0.11, class = "computed", evidence = "From the sizes drawn, one half with its bolts." }
+count = { value = "2 count", evidence = "Two halves, bolted together round the ends of screw and stem." }
+removable = true
 
 [types.screw]
 is = "machine-part"
@@ -159,6 +169,9 @@ label = "Latch lever"
 [types.trip-latch.properties]
 function = { value = "Lever that carries the nut in its middle. One end turns on the column, the other lies on the hook. It swings down with the nut: up and on the hook is latched, hanging is not." }
 material = "Hardened steel"
+mass = { value = "0.8 kg", range = 0.3, class = "computed", evidence = "From the sizes drawn, both plates and the bar." }
+removable = true
+off-first = ["trip-hook"]
 
 [types.trip-hook]
 is = "machine-part"
@@ -166,6 +179,9 @@ label = "Trip hook"
 [types.trip-hook.properties]
 function = { value = "Holds the free end of the latch lever up. The rod, the solenoid or the knob swings it away." }
 material = "Hardened steel"
+mass = { value = "0.85 kg", range = 0.3, class = "computed", evidence = "From the sizes drawn, with its stud and cross pin." }
+removable = true
+off-first = ["connecting-rod"]
 
 [types.hook-spring]
 is = "machine-part"
@@ -173,6 +189,9 @@ label = "Spring of the hook"
 [types.hook-spring.properties]
 function = { value = "Brings the hook back, so that the lever can catch again." }
 material = "Spring steel"
+mass = { value = "0.1 kg", range = 0.05, class = "computed", evidence = "From the sizes drawn, with its housing, lock nut and plunger." }
+removable = true
+off-first = ["trip-hook"]
 
 [types.valve-drive]
 is = "machine-part"
@@ -216,6 +235,9 @@ label = "Trip rod"
 [types.connecting-rod.properties]
 function = { value = "Carries the mechanical trip from the turbine to the hook. A long hole at its upper end lets the hook move without it." }
 material = "Steel"
+mass = { value = "2.1 kg", range = 0.7, class = "computed", evidence = "From the sizes drawn, with its eyes, sleeve and collar." }
+removable = true
+off-first = ["rod-spring"]
 
 [types.rod-spring]
 is = "machine-part"
@@ -223,6 +245,8 @@ label = "Spring of the trip rod"
 [types.rod-spring.properties]
 function = { value = "Pulls the rod towards the turbine when the head lever is let go. Who resets pushes against it." }
 material = "Spring steel"
+mass = { value = "0.4 kg", range = 0.15, class = "computed", evidence = "From the sizes drawn." }
+removable = true
 
 [types.head-lever]
 is = "machine-part"
@@ -230,6 +254,9 @@ label = "Head lever"
 [types.head-lever.properties]
 function = { value = "Holds the rod back as long as its nose stands against the nut of the tappet. When the tappet jumps up, the nose slips under the nut." }
 material = "Steel"
+mass = { value = "1.4 kg", range = 0.5, class = "computed", evidence = "From the sizes drawn, with its stud." }
+removable = true
+off-first = ["connecting-rod"]
 
 [types.tappet]
 is = "machine-part"
@@ -237,6 +264,9 @@ label = "Tappet with its nut"
 [types.tappet.properties]
 function = { value = "Pin above the shaft. Knocked up, it frees the head lever; at the reset it must drop and its nut sit in its place on the bracket." }
 material = "Steel, with a ball at the lower end"
+mass = { value = "0.65 kg", range = 0.22, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["trip-lever", "overspeed-switch"]
 
 [types.trip-lever]
 is = "machine-part"
@@ -244,6 +274,8 @@ label = "Trip lever"
 [types.trip-lever.properties]
 function = { value = "Lifted, it pushes the tappet down. Pressed down, it trips the turbine.", class = "document", evidence = "[5] p. 136 for lifting; pressing down is read from the drawing in [2] p. 16." }
 material = "Steel"
+mass = { value = "0.85 kg", range = 0.3, class = "computed", evidence = "From the sizes drawn." }
+removable = true
 
 [types.trip-bracket]
 is = "machine-part"
@@ -264,6 +296,10 @@ is = "machine-part"
 label = "Overspeed switch"
 [types.overspeed-switch.properties]
 function = { value = "Tells the control room that the mechanical trip has acted. It says nothing about the valve." }
+material = "Cast aluminium housing, steel roller"
+density = { value = "2700 kg/m3", evidence = "Aluminium; the small steel roller is left out." }
+mass = { value = "0.7 kg", range = 0.25, class = "computed", evidence = "From the sizes drawn." }
+removable = true
 
 # ---- plain, only so that the rest stands somewhere
 [types.shaft-stub]
