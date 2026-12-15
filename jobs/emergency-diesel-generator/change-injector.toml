@@ -20,7 +20,7 @@ id = "lock-out"
 do = "Take the set out of readiness and lock it"
 say = "Ask the control room first: another set must be ready, for this one will not start when the grid fails. Then set the start selector to off, shut and vent the starting air, switch off the battery, open the generator breaker and earth it, switch off the excitation, the water heater and the oil priming pump; lock each and hang a tag on it."
 show = ["generator", "pipes-and-filters"]
-hold = { ask = "Is another set ready to start, and may this one be taken out of readiness now?", by = "the control room", then = ["Starting locked out"] }
+hold = { ask = "Is another set ready to start, and may this one be taken out of readiness now?", by = "the control room", then = ["Set out of readiness, started only by hand", "Starting locked out"] }
 critical = "Until it is locked, the set starts by itself, without warning, when the grid fails; and the grid can turn the generator."
 wrong = "One of them forgotten: the set starts, or the generator is turned from the grid, with somebody's hands in the engine."
 who = ["1 operator", "1 electrician"]
@@ -172,11 +172,10 @@ hours = [0.5, 1]
 [[step]]
 id = "test-run"
 do = "Shut the cocks and run it under load"
-say = "Shut all cocks. Close the breaker and switch the excitation on, start, warm up, and load the set. Look at the new pipe and injector with a lamp and a piece of cardboard held near them, never with the hand."
+say = "Shut all cocks. Close the breaker and switch the excitation on; start the set by hand from its local panel (the start selector stays off automatic), warm it up and load it. Look at the new pipe and injector with a lamp and a piece of cardboard held near them, never with the hand."
 show = ["injector", "injection-pipe"]
 hold = { ask = "Did the shaft turn freely, with nothing out of any cock? Are all cocks shut now, everybody clear of the engine, and may the set be started and loaded?", by = "the fitter in charge and the control room", then = ["Turned over with open cocks, nothing came out"] }
 critical = "The set runs, at full pressure in the pipes, with people beside it."
-then = ["Test run without a drop at the pipe"]
 ends = ["Indicator cocks open"]
 wrong = "A fine leak is invisible, and it cuts. Hearing protection on."
 who = ["1 operator", "1 fitter"]
@@ -187,6 +186,10 @@ id = "ready"
 do = "Put the set back into readiness"
 say = "Switch the water heater and the oil priming pump back on, set the start selector to automatic, and tell the control room that the set is ready again."
 show = ["generator"]
+needs = ["before-running"]
+hold = { ask = "Did the set run under load without a drop at the new pipe or the injector, and may it be left ready to start by itself?", by = "the fitter in charge and the control room", then = ["Test run without a drop at the pipe"] }
+ends = ["Set out of readiness, started only by hand"]
+critical = "From here on the set starts by itself, without warning, when the grid fails."
 wrong = "The selector forgotten: the set does not start when it is needed."
 who = ["1 operator"]
 hours = [0.2, 0.3]
