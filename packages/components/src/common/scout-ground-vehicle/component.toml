@@ -136,7 +136,7 @@ label = "Rails, lamps and tow eyes"
 function = { value = "Tubes along both sides of the deck to tie a load to and to lift by, two white lamps in front, two red ones behind, an eye for a rope at each end." }
 material = "Steel tube, rubber blocks"
 mass = { value = "11 kg", range = 4 }
-density = { value = "13110 kg/m3", class = "computed", evidence = "11 kg over the 0.84 l its closed shape holds as drawn." }
+density = { value = "13110 kg/m3", class = "computed", evidence = "11 kg over the 0.84 l that is drawn. Steel would make 6.6 kg: the tubes are drawn too thin or our 11 kg are too many. To be settled when the machine is finished." }
 removable = false
 
 [types.battery-pack]
@@ -236,7 +236,7 @@ function = { value = "In front, behind, left and right, low down. The front one 
 material = "Aluminium, glass"
 count = "4 count"
 mass = { value = "0.5 kg", range = 0.2 }
-density = { value = "20170 kg/m3", class = "computed", evidence = "0.5 kg over the 0.02 l its closed shape holds as drawn." }
+density = { value = "20170 kg/m3", class = "computed", evidence = "0.5 kg over the 0.02 l that is drawn. No metal weighs that much: only its window stands out, the camera behind it sits in the hull and is not drawn." }
 removable = false
 
 [types.aerials]
@@ -246,7 +246,7 @@ label = "Radio and aerials"
 function = { value = "Three rubber rods at the rear corners carry the link, a flat puck finds the place by satellite." }
 material = "Rubber and plastic"
 mass = { value = "5 kg", range = 1.5, evidence = "All together, with the radio." }
-density = { value = "27810 kg/m3", class = "computed", evidence = "5 kg over the 0.18 l its closed shape holds as drawn." }
+density = { value = "27810 kg/m3", class = "computed", evidence = "5 kg over the 0.18 l that is drawn. No metal weighs that much: the radio, nearly all of the weight, sits in the hull and is not drawn." }
 removable = false
 
 [types.loudspeaker]
