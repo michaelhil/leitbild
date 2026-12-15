@@ -105,7 +105,8 @@ export class Heap {
     const key = `${Math.round(tilt * 200)} ${Math.round(volume * 200)}`, { at, field: f } = this.field; if (key === this.shown) return this.field; this.shown = key; f.changed++;
     let lo = 0, hi = 4; for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2; if (this.area(this.cut(tilt, m)) * this.width > volume) lo = m; else hi = m; }
     const c = Math.cos(tilt), s = Math.sin(tilt), g = Math.tan(this.repose * RAD), turned = ([x, z]: readonly [number, number]) => [x * c - z * s, x * s + z * c] as const, lip = this.outline[0]!, back = this.outline.at(-1)!, [lx, lz] = turned(lip), [bx, bz] = turned(back);
-    for (let x = 0; x < f.long; x++) { const X = at.x + (x + .5) * f.cell, side = lip[1] + (back[1] - lip[1]) * (lip[0] - X) / (lip[0] - back[0]), top = volume < .01 ? at.z : Math.min((lz - hi + (lx - X * c) * g - X * s) / Math.max(.05, c - s * g), (bz - hi + (X * c - bx) * g - X * s) / Math.max(.05, c + s * g));
+    /** A back that leans forward stands over what lies there. */ const last = this.outline.reduce((a, q, i) => q[0] <= this.outline[a]![0] ? i : a, 0), roof = (X: number) => { for (let i = last; i < this.outline.length - 1; i++) { const [x0, z0] = this.outline[i]!, [x1, z1] = this.outline[i + 1]!; if (X >= x0 && X < x1) return z0 + (z1 - z0) * (X - x0) / (x1 - x0); } return 9; };
+    for (let x = 0; x < f.long; x++) { const X = at.x + (x + .5) * f.cell, side = lip[1] + (back[1] - lip[1]) * (lip[0] - X) / (lip[0] - back[0]), top = volume < .01 ? at.z : Math.min((lz - hi + (lx - X * c) * g - X * s) / Math.max(.05, c - s * g), (bz - hi + (X * c - bx) * g - X * s) / Math.max(.05, c + s * g), roof(X));
       for (let y = 0; y < f.wide; y++) f.heights[y * f.long + x] = Math.round(Math.max(0, Math.min(top, side + (Math.min(y, f.wide - 1 - y) + .5) * f.cell * g) - at.z) / UNIT); }
     return this.field;
   }

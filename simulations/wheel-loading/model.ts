@@ -129,14 +129,16 @@ export function machine(v: V, yard: Yard, s: State): Run {
     const float = free && s.set.float === "on"; if (float) up = -1;
     const follow = STEP / (STEP + v.late / 4); s.steers += ((on ? h.steer : 0) - s.steers) * STEP / (STEP + .08); s.lifts += (up - s.lifts) * follow; s.tilts += (back - s.tilts) * follow;
     const e = .002, rise = (arms(s.lift + e, s.tilt).z - arms(s.lift - e, s.tilt).z) / (Math.min(v.liftStroke, s.lift + e) - Math.max(0, s.lift - e)), kg = s.bucket * UNIT * v.density;
-    const through = s.lifts > .05 ? v.through * s.holds * clamp(1 - a.tilt / .75, 0, 1) : 0, force = Math.max(0, G * (kg + .8 * v.arms) + through - s.load) * rise, press = force / p.lift, can = clamp((v.pressure - press) / 2e6, 0, 1);
+    const through = s.lifts > .05 ? v.through * s.holds * clamp(1 - a.tilt / .75, 0, 1) : 0, force = Math.max(0, G * (kg + .8 * v.arms) + through - s.load) * rise, press = force / p.lift;
+    // a pile that holds the bucket down lifts the tail instead: with the tail a hand's breadth up the arms go no further, and what holds is what the tail weighs
+    const tail = through ? clamp((.05 - s.pitch) / .02, 0, 1) : 1, can = clamp((v.pressure - press) / 2e6, 0, 1) * tail;
     const rest = turn * (v.work + v.both * (1 - Math.abs(s.steers))), raise = Math.max(0, s.lifts) * can, ask = Math.max(1, raise + Math.abs(s.tilts)), qLift = rest * raise / ask, qTilt = rest * Math.abs(s.tilts) / ask;
     // what rests on the ground no longer presses on the oil: a lowered or floating bucket lies on it with its own weight
     const under = s.lifts < 0 ? clamp(1 - s.load / (G * (.45 * v.arms + kg)), float ? -1 : 0, 1) : 1, dLift = qLift / p.lift + Math.min(0, s.lifts) * v.liftStroke / v.lower * under;
     const was = s.tilt; s.lift = clamp(s.lift + dLift * STEP, 0, v.liftStroke); const b = arms(s.lift, s.tilt); s.tilt = clamp(s.tilt + Math.sign(s.tilts) * qTilt / (s.tilts > 0 ? p.back : p.dump) * STEP, b.least, b.most);
     const steers = Math.abs(s.steers) * v.both * turn, moved = Math.abs(s.tilt - was) > 1e-6; s.bend = clamp(s.bend + Math.sign(s.steers) * steers / p.steer * STEP, -v.bend, v.bend);
     s.oil = (qLift * press + (moved ? qTilt * (4e6 + 14e6 * clamp(s.holds / 1e5, 0, 1)) : 0) + steers * 1e7) / v.oil; tell("stall", raise > .3 && can < .1 && s.holds > 1e4, "The arms stand still: the pile holds them. Roll the bucket back a little.", 1);
-    return { through: can < 1 ? Math.min(through, Math.max(0, v.pressure * p.lift / rise - G * (kg + .8 * v.arms))) : through };
+    return { through: tail * (can < 1 ? Math.min(through, Math.max(0, v.pressure * p.lift / rise - G * (kg + .8 * v.arms))) : through) };
   }
 
   /** Engine, converter and gears: the push at the tyres' edge, N, and the mass that turns with them. */
@@ -212,7 +214,8 @@ export function machine(v: V, yard: Yard, s: State): Run {
     const delay = Number(s.set.delay); s.past[s.steps % KEPT] = [...s.levers]; const h = hand(delay), slow = hand(delay + v.late * .75); h.lift = slow.lift; h.tilt = slow.tilt;
     const was = arms(s.lift, s.tilt), bent = s.bend, { through } = oil(h, was), a = arms(s.lift, s.tilt), dBend = (s.bend - bent) / STEP, { force, brake, turns } = drive(h);
     // along the way: the body and the tyres go as one while the grip holds them together, each by itself when it does not
-    const kg = v.mass + s.bucket * UNIT * v.density, [fx, fy] = [v.half * Math.cos(s.bend), v.half * Math.sin(s.bend)], slope = (wheelAt(fx, fy) - wheelAt(-v.half, 0)) / (2 * v.half), hill = -kg * G * slope / Math.hypot(1, slope), roll = v.rolling * kg * G, dug = s.v > -.01 ? s.holds : 0, from = s.v;
+    const kg = v.mass + s.bucket * UNIT * v.density, [fx, fy] = [v.half * Math.cos(s.bend), v.half * Math.sin(s.bend)], slope = (wheelAt(fx, fy) - wheelAt(-v.half, 0)) / (2 * v.half), hill = -kg * G * slope / Math.hypot(1, slope), goes = Math.abs(s.v) > .01 ? Math.sign(s.v) : Math.sign(force), [wx, wy] = goes > 0 ? [fx, fy] : [-v.half, 0], steep = (wheelAt(wx + goes * .5 * Math.cos(goes > 0 ? s.bend : 0), wy + (goes > 0 ? .5 * Math.sin(s.bend) : 0)) - wheelAt(wx, wy)) / .5,
+      /** A tyre that meets loose gravel steeper than some 15 degrees digs itself in; it does not climb. */ roll = (v.rolling + 2 * clamp((steep - .27) / .2, 0, 1)) * kg * G, dug = s.v > -.01 ? s.holds : 0, from = s.v;
     /** A speed after pushes that act and brakes that only hold. */ const next = (u: number, acts: number, holds: number, m: number) => { const x = u + acts / m * STEP, b = holds / m * STEP; return Math.abs(x) <= b ? 0 : x - Math.sign(x) * b; };
     const together = next(s.v, force + hill, brake + roll + (s.v + (force + hill) > 0 ? dug : 0), kg + turns), braked = s.tyres ? brake * Math.sign(s.tyres) : clamp(force, -brake, brake), needs = force - braked - turns * (together - s.v) / STEP;
     if (Math.abs(s.tyres - s.v) < 1e-6 && Math.abs(needs) <= grip) { s.v = s.tyres = together; s.push = needs; }
