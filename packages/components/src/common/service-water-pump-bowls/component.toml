@@ -1,0 +1,173 @@
+# The pump itself of a service water pump: four stages one above the other, hanging in the water, with the strainer under them.
+# Fictional: no real plant has exactly this one. For understanding and planning, not for carrying out work.
+# Chosen: one published size (size 24, four stages), because its maker gives length, width, weight by number of stages and the weight of the turning part.
+# Taken apart in a workshop, not over the pit: on site it is lifted out whole, and only the strainer comes off.
+# Page numbers are those printed on the pages. The strainer's material comes from the parts list of a smaller size of the family ([1] p. 6-37, size 8).
+#
+# Does the value set fit together? (own arithmetic)
+#   length      1,050 mm for one stage and 410 for each further one ([1] PDF p. 18): 2,280 mm; with the strainer 3,010.
+#   weight      640 kg for one stage, 300 for each further one ([1] p. 2-11): 1,540 kg. Turning part 94 + 3 x 63 = 283 kg ([1] p. 2-13).
+#               Parts: turning 131 + 4 x 35 + 4 x 3 = 283; standing 4 x 225 + 4 x 5 + 4 x 3 + 60 x 0.35 + 148 + 150 + 2 x 3 = 1,257; together 1,540; strainer 70: 1,610 kg.
+#   shaft       must carry 560 kW at 996 rpm = 5.4 kN.m; [1] PDF p. 21 allows 1.853 kW per rpm, three times that.
+#   head        26 m a stage at 996 rpm: about 24 m/s at the rim, so about 450 mm of impeller.
+label = "Service water pump bowl assembly"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Four impellers on one shaft, each in its own bowl, push the water up. Every stage adds a quarter of the pressure.", label = "What it does" }
+length = { value = "3010 mm", range = 20, unit = "mm", label = "Length with strainer", class = "computed", evidence = "2,280 mm ([1] PDF p. 18: 1,050 and 3 x 410) and the strainer of 730." }
+length-bowls = { value = "2280 mm", unit = "mm", label = "Length without strainer", class = "computed", evidence = "[1] PDF p. 18: 1,050 mm for one stage, 410 for each further one." }
+diameter = { value = "600 mm", unit = "mm", label = "Diameter", class = "document", evidence = "[1] PDF p. 18, size 24." }
+mass = { value = "1610 kg", range = 90, unit = "kg", label = "Mass as it is lifted, with strainer", class = "computed", evidence = "1,540 kg ([1] p. 2-11) and a strainer of about 70." }
+mass-bowls = { value = "1540 kg", range = 80, unit = "kg", label = "Mass without strainer", class = "document", evidence = "[1] p. 2-11, size 24, four stages." }
+mass-rotor = { value = "283 kg", range = 15, unit = "kg", label = "Mass of the turning part", class = "document", evidence = "[1] p. 2-13: 94 kg for the first stage, 63 for each further one." }
+inertia = { value = "4.6 kg.m2", range = 0.4, label = "Moment of inertia with the water in it", class = "document", evidence = "[1] p. 2-9: GD² 18.3 kg·m², a quarter of which is the moment of inertia." }
+impeller-diameter = { value = "450 mm", range = 25, unit = "mm", label = "Diameter of the impellers", class = "computed", evidence = "From 26 m a stage at 996 rpm; not published." }
+inlet-diameter = { value = "330 mm", unit = "mm", label = "Diameter of the impeller's neck", class = "document", evidence = "[1] p. 2-7." }
+inlet-area = { value = "0.0536 m2", unit = "m2", label = "Free area at the impeller's inlet", class = "document", evidence = "[1] p. 3-2: 536 cm²." }
+wear-ring-gap = { value = "0.3 mm", unit = "mm", label = "Gap at the wear rings that the maker's charts assume", class = "document", evidence = "[1] p. 2-7." }
+bearing-play = { value = [0.336, 0.571], unit = "mm", label = "Play of the shaft in the rubber bearings, new", class = "document", evidence = "[1] p. 3-6, sizes 22 and 24." }
+lowest-cover = { value = "500 mm", unit = "mm", label = "Water needed above the suction casing's lower edge at the start", class = "document", evidence = "[1] p. 2-10." }
+dirt-limit = { value = 0.000025, label = "Sand in the water, as a share of its weight, up to which the standard bearings serve", class = "document", evidence = "[1] p. 2-6: 25 ppm, slight." }
+off-first = { label = "Must be off first" }
+before-lifting = { label = "Before it is lifted" }
+before-refitting = { label = "Before it goes back" }
+# asked for, and not public
+shaft-diameter = { unit = "mm", label = "Diameter of the pump shaft" }
+overhaul-interval = { unit = "h", label = "Running time between overhauls" }
+sources = { value = [
+  "[1] Type series booklet of vertical turbine pumps, revision 02, 2015, 71 pages, https://www.motralec.com/public/fichiers/docs/Ksb-B-PUMP-English.pdf, read",
+], label = "Sources" }
+
+[types.discharge-casing]
+is = "machine-part"
+label = "Discharge casing"
+[types.discharge-casing.properties]
+function = { value = "Joins the bowls to the pipe above. The eye bolts for the lift go into its flange." }
+material = { value = "Grey cast iron", class = "document", evidence = "[1] PDF p. 16, table 2, part 107." }
+mass = { value = "150 kg", range = 30, class = "computed", evidence = "Half of what the first stage weighs more than a further one." }
+density = { value = "7200 kg/m3" }
+removable = false
+
+[types.bowls]
+is = "machine-part"
+label = "Pump bowls"
+[types.bowls.properties]
+function = { value = "Each takes the whirling water from its impeller and leads it, straightened, to the next one." }
+material = { value = "Grey cast iron", class = "document", evidence = "[1] PDF p. 16, table 2, part 112." }
+count = "4 count"
+mass = { value = "225 kg", range = 15, class = "computed", evidence = "300 kg a stage ([1] p. 2-11) less the turning part of 63 ([1] p. 2-13), ring, bearing and bolts." }
+density = { value = "7200 kg/m3" }
+removable = false
+off-first = ["discharge-casing"]
+
+[types.impellers]
+is = "machine-part"
+label = "Impellers"
+[types.impellers.properties]
+function = { value = "Take the water in from below and throw it upwards and outwards. Held by a key, a sleeve and a nut." }
+material = { value = "Tin bronze", class = "document", evidence = "[1] PDF p. 16, table 2, part 230: G-CuSn10." }
+count = "4 count"
+mass = { value = "35 kg", range = 6, class = "computed", evidence = "63 kg a stage ([1] p. 2-13) less its length of shaft and sleeve." }
+density = { value = "8700 kg/m3" }
+removable = false
+
+[types.pump-shaft]
+is = "machine-part"
+label = "Pump shaft"
+[types.pump-shaft.properties]
+function = { value = "Carries the four impellers. Its upper end stands out of the top flange and takes the joint of the long shaft." }
+material = { value = "Stainless chromium steel 1.4021", class = "document", evidence = "[1] PDF p. 16, table 2, part 211." }
+mass = { value = "131 kg", range = 15, class = "computed", evidence = "283 kg less impellers and sleeves." }
+density = { value = "7700 kg/m3" }
+removable = false
+
+[types.stage-sleeves]
+is = "machine-part"
+label = "Stage sleeves"
+[types.stage-sleeves.properties]
+function = { value = "Keep the impellers at their distance and run in the rubber bearings in place of the shaft." }
+material = "Stainless steel"
+count = "4 count"
+mass = { value = "3 kg", range = 1 }
+removable = false
+
+[types.bowl-bearings]
+is = "machine-part"
+label = "Rubber bearings"
+[types.bowl-bearings.properties]
+function = { value = "One in each bowl, grooved, wetted by the water that is pumped." }
+material = { value = "Rubber in a steel shell", class = "document", evidence = "[1] PDF p. 16, table 2, part 545.2." }
+count = "4 count"
+mass = { value = "3 kg", range = 1 }
+density = { value = "3500 kg/m3" }
+removable = false
+
+[types.end-bushes]
+is = "machine-part"
+label = "Bronze bushes"
+[types.end-bushes.properties]
+function = { value = "Guide the shaft at both ends, one in the suction casing, one in the discharge casing." }
+material = { value = "Lead tin bronze", class = "document", evidence = "[1] PDF p. 16, table 2, parts 545.1 and 545.3." }
+count = "2 count"
+mass = { value = "3 kg", range = 1 }
+density = { value = "9000 kg/m3" }
+removable = false
+
+[types.wear-rings]
+is = "machine-part"
+label = "Wear rings"
+[types.wear-rings.properties]
+function = { value = "Narrow the gap round each impeller's neck so that little water slips back. Made softer than the impeller, so they wear first." }
+material = { value = "Grey cast iron", class = "document", evidence = "[1] PDF p. 16, table 2, part 502; softer: p. 3-1." }
+count = "4 count"
+mass = { value = "5 kg", range = 1.5, class = "computed", evidence = "Ring of 330 mm inside, 15 thick, 40 high." }
+density = { value = "7200 kg/m3" }
+removable = false
+
+[types.suction-casing]
+is = "machine-part"
+label = "Suction casing"
+[types.suction-casing.properties]
+function = { value = "Leads the water into the first impeller and holds the lowest bearing." }
+material = { value = "Grey cast iron", class = "document", evidence = "[1] PDF p. 16, table 2, part 106." }
+mass = { value = "148 kg", range = 30, class = "computed", evidence = "The other half of what the first stage weighs more." }
+density = { value = "7200 kg/m3" }
+removable = false
+
+[types.casing-bolts]
+is = "machine-part"
+label = "Casing bolts"
+[types.casing-bolts.properties]
+function = { value = "Hold bowls and end casings together, flange on flange." }
+material = { value = "Stainless steel A4", class = "document", evidence = "[1] PDF p. 16, table 2." }
+count = { value = "60 count", evidence = "Own choice: twelve in each of five joints." }
+mass = { value = "0.35 kg", range = 0.1, class = "computed", evidence = "M20 x 70 with nut." }
+removable = false
+
+[types.strainer]
+is = "machine-part"
+label = "Strainer"
+[types.strainer.properties]
+function = { value = "A pipe with long slots that keeps stones and wood out of the pump." }
+material = { value = "Stainless steel 1.4301", class = "document", evidence = "[1] p. 6-37, part 13-17." }
+mass = { value = "70 kg", range = 20, class = "computed", evidence = "Pipe of 406 mm, 730 long, 8 thick, three tenths of it slots, and its flange of 30 kg." }
+density = { value = "7900 kg/m3" }
+removable = true
+
+[parts]
+discharge-casing = { is = "./discharge-casing" }
+bowls = { is = "./bowls" }
+impellers = { is = "./impellers" }
+pump-shaft = { is = "./pump-shaft" }
+stage-sleeves = { is = "./stage-sleeves" }
+bowl-bearings = { is = "./bowl-bearings" }
+end-bushes = { is = "./end-bushes" }
+wear-rings = { is = "./wear-rings" }
+suction-casing = { is = "./suction-casing" }
+casing-bolts = { is = "./casing-bolts" }
+strainer = { is = "./strainer" }
