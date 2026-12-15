@@ -20,6 +20,7 @@ body_yellow = { color = "#dfa923", metallic = 0.0, roughness = 0.45 }   # frames
 arm_dark    = { color = "#434340", metallic = 0.1, roughness = 0.48 }   # satin charcoal: boom, crank, links, cylinders' barrels, the bucket's outside
 panel_grey  = { color = "#595c5e", metallic = 0.0, roughness = 0.50 }   # satin, lighter: the hood's dark top, stack, mudguards' lips, lamps' housings
 cab_dark    = { color = "#404346", metallic = 0.0, roughness = 0.65 }   # cab walls and posts, seat, levers, steering wheel, mirrors' housings
+cab_light   = { color = "#bfbab0", metallic = 0.0, roughness = 0.60 }   # pale warm grey, the cab's inside: posts, walls, ceiling, dashboard, consoles; the dots of the roof's lamps
 tyre_black  = { color = "#35373a", metallic = 0.0, roughness = 0.90 }   # matt deep grey, rubber and mesh only: tyres, flaps, hoses, pedals, grilles
 edge_steel  = { color = "#8d9092", metallic = 0.6, roughness = 0.50 }   # scraped bare: the bucket's inside, the edge
 steel_dark  = { color = "#54585c", metallic = 0.4, roughness = 0.60 }   # shafts, pumps, the joint's pins, drums over the engine
@@ -199,6 +200,7 @@ parent = "C_cab"
 group = "cab"
 label = "Screen behind the steering wheel"
 pos = ["screen.small[0] + layout.drawn[0]", "screen.small[1]", "screen.small[2] + layout.drawn[1]"]
+rpy = ["0", "screen.small_lean", "0"]
 [nodes.C_mirrors]
 parent = "C_cab"
 group = "cab"
@@ -431,7 +433,7 @@ says = ["Left side down", "Left side up"]
 [joints.J_door]
 type = "revolute"
 axis = [0, 0, -1]
-pos = ["door.span[0] + layout.drawn[0]", "cab.waist[6][1]", "0"]
+pos = ["door.axis[0] + layout.drawn[0]", "door.axis[1]", "0"]
 lower = "0"
 upper = "door.open"
 neutral = "0"
