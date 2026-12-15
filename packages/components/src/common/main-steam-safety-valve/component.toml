@@ -139,6 +139,7 @@ mass = { value = "3.5 kg", range = 1, class = "computed", evidence = "As drawn."
 removable = true
 off-first = ["guide"]
 before-lifting = { value = ["Notches up to the seat counted and written down", "Pin of the lower ring out"] }
+before-refitting = { value = ["Nothing in the nozzle: seen with a lamp by a second person"] }
 
 [types.spindle]
 is = "machine-part"
