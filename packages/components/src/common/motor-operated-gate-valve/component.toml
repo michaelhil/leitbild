@@ -1,7 +1,7 @@
 # One gate valve of 250 mm with an electric actuator, as it sits in a water line of a power plant. Fictional: no real valve has all these values.
 # For understanding and planning, not for carrying out work.
 # Chosen: nominal size 10 inch, class 600, cast steel, bolted bonnet, rising stem with the thread outside, welded into the pipe. Outside sizes, weight and
-# stroke are published for exactly this valve ([1]); the stem and its gear ratio for exactly this actuator and motor ([3]).
+# the open height are published for exactly this valve ([1]), the stroke is ours; the stem and its gear ratio for exactly this actuator and motor ([3]).
 #
 # Does the value set fit together? (own arithmetic)
 #   push        seats 260 mm across, 0.0530 m². 5.0 MPa on it = 265 kN; half of that rubs (friction 0.5 on seats that lean 5 degrees: factor 0.525) = 139 kN.
@@ -9,7 +9,8 @@
 #   torque      stem 54 mm, pitch 6.35, lead 12.7 mm, thread friction 0.15: 6.03 mm of arm. 160 kN x 6.03 mm = 968 N.m. The actuator's gears may carry 1,152 with this motor and ratio.
 #   stroke      274 mm / 12.7 = 21.6 turns of the stem nut. by motor 25.4 rpm: 51 s. by hand x 25.3 = 546 turns of the wheel: 18 min at 30 turns a minute.
 #   opening     the wedge rubs less when it is pulled (factor 0.481) and the water helps: 127.5 + 10 - 11.5 = 126 kN = 761 N.m at the nut, 100 N.m at the wheel, about 658 N at its
-#               rim. after that only the packing: at most 52 N, less with pressure, because the water pushes the stem out.
+#               rim. after that, once the pressures are equal, only the packing: at most 52 N. against the full difference the water keeps the wedge
+#               on its far seat until the valve is well open: about 580 N at first.
 #   weight      523 kg of valve without its own hand wheel, 261 kg of actuator, 6 kg for the longer stem: 790 kg. The drawn parts add up to the same: 529 = 523 + 6.
 # Page numbers are those printed on the pages; where a file counts differently the PDF page is added.
 # [1] holds on p. 5 a small drawing of a name plate that is marked proprietary; nothing here comes from that drawing or that page.
@@ -73,6 +74,7 @@ stud-torque = { value = "1071 N.m", allowed = [712, 1424], label = "Torque for t
 # the whole
 before-running = { value = ["Nobody's hand at the wheel, safety tags cleared", "Packing gland tightened evenly, no drips", "Stem threads clean and greased", "Stem clamp off", "Actuator's switches set and its cover on", "Stroked once by motor and timed"], label = "Before it runs again, in this order" }
 over-before-running = { value = ["Pipe section shut off, drained and vented", "Stem clamped", "Actuator locked off"], label = "Must be over before it runs again, in this order" }
+before-opening-by-hand = { value = ["Breaker of the motor opened, locked and tagged", "Pipe behind the valve ready for water", "Control room told that water starts to flow"], label = "Before people pull it off its seats by hand, in this order" }
 # asked for, and found in no open source
 nozzle-loads = { label = "Forces the pipe may put on it" }
 seat-leakage = { label = "Leak allowed past the shut wedge" }
