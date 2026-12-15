@@ -31,7 +31,22 @@ describe("in the heap", () => {
   });
 });
 
+describe("what it reads", () => {
+  test("the edge stands at 0.00 m where it lies on the ground, rises in the heap with the bucket, and tells whether it clears the lorry's side", () => {
+    const m = ready("pile"), edge = (q = m) => read(q).edge!; m.run.go(1); expect(edge()).toBeLessThan(.005); m.run.steer!({ lift: -1 }); m.run.go(2); expect(edge()).toBe(0);
+    const d = ready("pile"); bite(d, "push", 2); const flat = edge(d); expect(flat).toBeLessThan(.02); drive(d, (_, t) => t > 2 ? undefined : { throttle: .5, tilt: 1 }); expect(edge(d)).toBeGreaterThan(.5);
+    const l = ready("lorry"); drive(l, (q) => q.height! > 4.5 ? undefined : { lift: 1, throttle: 1 }, 12); drive(l, (q) => q.angle! < -40 ? undefined : { tilt: -1, throttle: 1 }, 9); l.run.steer!({}); l.run.go(2); const q = read(l), a = q.angle! / DEG; expect(q.edge!).toBeWithin(q.height! + 1.6 * Math.sin(a) - .41 * Math.cos(a) - .1, q.height! + 1.6 * Math.sin(a) - .41 * Math.cos(a) + .1);
+    // leaning to one side it is the lower end that counts
+    const y = ready("yard"), was = edge(y); y.state.roll = .05; expect(was - edge(y)).toBeWithin(.07, .09);
+  });
+  test("what stands in the line above the picture has a short word where its own is long", () => { const seen = simulation.readings.filter((r) => !r.unseen); expect(seen.map((r) => r.short ?? r.label)).toEqual(["Speed", "Load", "Edge", "Angle", "Engine", "Push"]); });
+});
+
 describe("the hands", () => {
+  test("forward, neutral and reverse are the letters they begin with, and the sentence names them", () => {
+    const { options } = simulation.settings.find((s) => s.id === "direction")!; for (const o of options) expect(o.by![0]).toBe("Key" + o.label[0]);
+    const m = ready("yard"); m.run.steer!({ throttle: 1 }); m.run.go(.5); expect(said(m)).toContain("Press F for forward, R for reverse.");
+  });
   test("the arms answer a little after the lever, the added delay comes on top, and the readings show it", () => {
     const starts = ["0", "0.5"].map((delay) => { const m = ready("yard"); m.run.set({ delay }); const h = read(m).lifted!; return drive(m, (q) => q.lifted! > h + .002 ? undefined : { lift: 1, throttle: 1 }, 3, 1 / 120); }); expect(starts[0]).toBeWithin(.2, .6); expect(starts[1]! - starts[0]!).toBeWithin(.45, .55);
     const m = ready("yard"); m.run.set({ delay: "0.5" }); m.run.steer!({ steer: 1 }); m.run.go(.4); expect(read(m).steer).toBe(0); m.run.go(.2); expect(read(m).steer).toBe(1);

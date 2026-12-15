@@ -90,7 +90,7 @@ function plan(v: V) {
   const heap = new Heap(v.sectionX.map((x, i) => [x, v.sectionZ[i]!] as const), v.wide, v.repose); const arms = linkage(v), level = Math.max(...v.pinAhead), low = v.pinUp[0]!, from = v.pinAhead[0]!;
   // the boom lies level where its pins are furthest ahead: so much says how long it is
   const high = v.pinUp[v.pinAhead.indexOf(level)]!, boom = ((level - from) ** 2 + (high - low) ** 2) / (2 * (level - from)), foot = high;
-  const rise = (to: number) => { let up = 0; while (arms(up, 0).z < to) up += .001; return up; }, up = rise(v.carry); const full = v.bucket * v.fill;
+  const rise = (to: number) => { let up = 0; while (arms(up, 0).z < to) up += 2e-4; return up; }, up = rise(v.carry); const full = v.bucket * v.fill;
   // tipping loads are stated with the boom level and the bucket rolled back
   const back = arms(v.liftStroke * v.pinAhead.indexOf(level) / (v.pinAhead.length - 1), 9).tilt, ahead = level - v.half + v.loadX * Math.cos(back) - v.loadZ * Math.sin(back);
   // the two stated tipping loads say where the halves have their weight: the rear one behind the joint, the front one beside its axle
@@ -121,7 +121,7 @@ export function given(values: Values): V {
 const WAY: Record<string, number> = { forward: 1, neutral: 0, reverse: -1 }, PLACES: Record<string, { x: number; y: number; yaw: number }> = { yard: { x: -6, y: 0, yaw: 0 }, pile: { x: 6, y: 0, yaw: 0 }, lorry: { x: LORRY.x - 9.1 * Math.sin(LORRY.yaw), y: LORRY.y + 9.1 * Math.cos(LORRY.yaw), yaw: LORRY.yaw - Math.PI / 2 } };
 export function first(v: V, start: string): State {
   const p = PLACES[start] ?? PLACES.yard!, q = plan(v), { arms } = q, loaded = start === "lorry", low = start === "pile", lift = low ? q.dig : q.carry, a = arms(lift, 9);
-  let tilt = a.most; if (low) { tilt = a.least; while (arms(lift, tilt).tilt < 0) tilt += .001; }
+  let tilt = a.most; if (low) { tilt = a.least; while (arms(lift, tilt).tilt < 0) tilt += 2e-4; }
   return {
     steps: 0, due: 0, set: { engine: "on", direction: "neutral", "parking-brake": start === "yard" ? "on" : "off", "lever-lock": "off", "kick-down": "off", "raise-to-height": "off", "return-to-dig": "off", float: "off", delay: "0" }, levers: [...REST], past: [], notes: [{ t: 0, text: start === "yard" ? "The engine runs, the parking brake is on, the bucket is rolled back and low." : low ? "Before the heap, the bucket flat on the ground." : "Before the lorry with a full bucket." }], open: {},
     ...p, bend: 0, turned: [0, 0, 0, 0], v: 0, tyres: 0, engine: v.idle, gear: 1, way: 0, shift: 0, locked: false, first: false, lift, tilt, steers: 0, lifts: 0, tilts: 0, oil: 0,
@@ -165,7 +165,7 @@ export function machine(v: V, yard: Yard, s: State): Run {
   function drive(h: Levers) {
     const on = s.set.engine === "on", parked = s.set["parking-brake"] === "on" || !on, /** The parking brake also takes the drive off the gears. */ want = parked ? 0 : WAY[s.set.direction!]!, rolls = Math.abs(s.tyres), against = want !== 0 && s.tyres * want < -.3, cut = clamp(h.left * 3, 0, 1);
     if (want !== s.way && !against) { s.way = want; s.gear = 1; s.first = false; s.shift = v.shift; set({ "kick-down": "off" }); }
-    if (h.throttle < .1) s.asked = false; else if (!s.asked && Math.abs(s.v) < .05) { s.asked = true; const why = !on ? "The engine is off. Start it." : s.set.direction === "neutral" ? "It is in neutral. Press E for forward, Q for reverse." : parked ? "The parking brake is on. Press P to let it go." : ""; if (why && Math.max(Math.abs(h.lift), Math.abs(h.tilt), Math.abs(h.steer)) < .1) happened(why, 1); }
+    if (h.throttle < .1) s.asked = false; else if (!s.asked && Math.abs(s.v) < .05) { s.asked = true; const why = !on ? "The engine is off. Start it." : s.set.direction === "neutral" ? "It is in neutral. Press F for forward, R for reverse." : parked ? "The parking brake is on. Press P to let it go." : ""; if (why && Math.max(Math.abs(h.lift), Math.abs(h.tilt), Math.abs(h.steer)) < .1) happened(why, 1); }
     const aim = on ? v.idle + (against ? 0 : h.throttle) * (v.top - v.idle) : 0, behind = (q: number) => rolls / p.radius * v.ratios[q]! * RPM, full = Math.max(1300, .9 * aim);
     if (s.set["kick-down"] === "on" && rolls < v.kick) s.first = true; if (s.way > 0 && s.holds > 3e4 && rolls < 1.5) s.first = true; if (s.first && (s.way < 0 || rolls > v.kick)) { s.first = false; set({ "kick-down": "off" }); }
     if (s.shift > 0) s.shift -= STEP; else if (s.way) { const to = s.first && s.gear > 0 ? 0 : !s.first && s.gear === 0 ? 1 : behind(s.gear) > full && s.gear < v.ratios.length - 1 && !s.first ? s.gear + 1 : s.gear > 1 && behind(s.gear - 1) < .8 * full ? s.gear - 1 : s.gear; if (to !== s.gear) { s.gear = to; s.shift = v.shift; s.locked = false; } }
@@ -279,8 +279,8 @@ export function machine(v: V, yard: Yard, s: State): Run {
     steer(levers) { s.levers = controls.map((c) => clamp(Number.isFinite(levers[c.signal]) ? levers[c.signal]! : 0, c.from, 1)); },
     go(seconds) { s.due += seconds; for (; s.due >= STEP - 1e-9; s.due -= STEP) tick(); if (!Number.isFinite(s.x + s.v + s.z + s.pitch + s.engine + s.lift + s.bucket)) throw new Error("the simulation lost its numbers"); },
     read() {
-      const a = arms(s.lift, s.tilt), w = v.track / 2, swing = Math.atan((wheelAt(-v.half, w) - wheelAt(-v.half, -w)) / v.track) - s.roll, got = hand(Number(s.set.delay) + STEP);
-      return { speed: Math.abs(s.v) * 3.6, engine: s.engine, load: s.bucket * UNIT * v.density / 1000, height: a.z, angle: a.tilt * 360 / TURN, push: Math.abs(s.push) / 1000, gear: s.way * (s.gear + 1), lifted: s.lift, tilted: s.tilt, bend: s.bend * 360 / TURN, axle: clamp(swing, -v.swing, v.swing) * 360 / TURN,
+      const a = arms(s.lift, s.tilt), [ex, ez] = edge(a, lipX, lipZ), w = v.track / 2, swing = Math.atan((wheelAt(-v.half, w) - wheelAt(-v.half, -w)) / v.track) - s.roll, got = hand(Number(s.set.delay) + STEP);
+      return { speed: Math.abs(s.v) * 3.6, engine: s.engine, load: s.bucket * UNIT * v.density / 1000, /** Its lower end, above the hard ground: what it rests on or has over it of gravel does not count. */ edge: Math.max(0, Math.min(at3(ex, ez, v.wide / 2)[2], at3(ex, ez, -v.wide / 2)[2])), height: a.z, angle: a.tilt * 360 / TURN, push: Math.abs(s.push) / 1000, gear: s.way * (s.gear + 1), lifted: s.lift, tilted: s.tilt, bend: s.bend * 360 / TURN, axle: clamp(swing, -v.swing, v.swing) * 360 / TURN,
         "wheel-front-left": s.turned[0]!, "wheel-front-right": s.turned[1]!, "wheel-rear-left": s.turned[2]!, "wheel-rear-right": s.turned[3]!, spin: s.spins, spill: s.spilt, touches: s.touches, "carried-high": s.high, rear: s.rear / G / 1000,
         steer: got.steer, lift: got.lift, tilt: got.tilt, throttle: got.throttle, brake: got.brake, "brake-left": got.left, horn: got.horn };
     },
@@ -312,20 +312,20 @@ export const simulation: Simulation = {
   ],
   needs, controls, traces,
   settings: [
-    choice("direction", "Direction", ["forward", "Forward", ["KeyE", "button5"]], ["neutral", "Neutral", ["KeyX", "button2"]], ["reverse", "Reverse", ["KeyQ", "button4"]]),
+    choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN", "button2"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
     choice("parking-brake", "Parking brake", ["on", "On", ["KeyP"]], ["off", "Off", ["KeyP"]]),
     choice("kick-down", "First gear", ["on", "Kick down", ["KeyG", "button0"]], ["off", "By itself"]),
     choice("raise-to-height", "Raise to height", ["on", "On", ["KeyU", "button12"]], ["off", "Off"]),
     choice("return-to-dig", "Return to dig", ["on", "On", ["KeyO", "button3"]], ["off", "Off"]),
-    choice("float", "Float", ["on", "On", ["KeyF", "button13"]], ["off", "Off", ["KeyF", "button13"]]),
+    choice("float", "Float", ["on", "On", ["KeyB", "button13"]], ["off", "Off", ["KeyB", "button13"]]),
     choice("lever-lock", "Lever lock", ["on", "Locked"], ["off", "Free"]),
     choice("engine", "Engine", ["on", "Runs"], ["off", "Stop", ["Escape", "button9"]]),
     choice("delay", "Added delay", ["0", "None"], ["0.1", "0.1 s"], ["0.2", "0.2 s"], ["0.3", "0.3 s"], ["0.5", "0.5 s"]),
   ],
   readings: [
-    sees("speed", "Speed", "km/h", 0, 40, 1, { part: "transmission" }), sees("load", "Load in the bucket", "t", 0, 10, 1, { part: "bucket" }),
-    sees("height", "Bucket height", "m", 0, 5, 2, { part: "boom" }), sees("angle", "Bucket angle", "deg", -65, 60, 0, { part: "bucket" }), sees("engine", "Engine speed", "rpm", 0, 2000, 0, { part: "engine" }), sees("push", "Push at the wheels", "kN", 0, 300, 0, { part: "front-axle" }),
-    moves("gear", "Gear, below nought in reverse", "1", -4, 4), moves("lifted", "Lift cylinders, out", "m", 0, .768, "J_lift"), moves("tilted", "Tilt cylinder, out", "m", 0, .455, "J_tilt"), moves("bend", "Bent to the left", "deg", -37, 37, "J_steer"), moves("axle", "Rear axle, left side up", "deg", -15, 15, "J_axle"),
+    sees("speed", "Speed", "km/h", 0, 40, 1, { part: "transmission" }), sees("load", "Load in the bucket", "t", 0, 10, 1, { short: "Load", part: "bucket" }),
+    sees("edge", "Cutting edge above the ground", "m", 0, 6, 2, { short: "Edge", part: "bucket" }), sees("angle", "Bucket angle", "deg", -65, 60, 0, { short: "Angle", part: "bucket" }), sees("engine", "Engine speed", "rpm", 0, 2000, 0, { short: "Engine", part: "engine" }), sees("push", "Push at the wheels", "kN", 0, 300, 0, { short: "Push", part: "front-axle" }),
+    moves("height", "Bucket's pins above the ground", "m", 0, 5), moves("gear", "Gear, below nought in reverse", "1", -4, 4), moves("lifted", "Lift cylinders, out", "m", 0, .768, "J_lift"), moves("tilted", "Tilt cylinder, out", "m", 0, .455, "J_tilt"), moves("bend", "Bent to the left", "deg", -37, 37, "J_steer"), moves("axle", "Rear axle, left side up", "deg", -15, 15, "J_axle"),
     moves("wheel-front-left", "Front wheel, left", "turn", -1, 1, "J_wheel_front_left"), moves("wheel-front-right", "Front wheel, right", "turn", -1, 1, "J_wheel_front_right"), moves("wheel-rear-left", "Rear wheel, left", "turn", -1, 1, "J_wheel_rear_left"), moves("wheel-rear-right", "Rear wheel, right", "turn", -1, 1, "J_wheel_rear_right"),
     moves("spin", "Time the wheels have spun", "s", 0, 60), moves("spill", "Gravel spilt on the way", "kg", 0, 5e3), moves("touches", "Touched the lorry or the wall", "count", 0, 20), moves("carried-high", "Time driven with a high bucket", "s", 0, 60), moves("rear", "Weight on the rear wheels", "t", 0, 25),
     ...controls.map((c) => moves(c.signal, c.label, "1", c.from, 1)),

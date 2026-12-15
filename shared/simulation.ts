@@ -14,8 +14,9 @@ export type Settings = Readonly<Record<string, string>>;
  *  simulation means nothing. `part`: where on the component it is, `made`: only what is of this material there. `marks`: needs that are limits, the last the gravest; `low`: it is
  *  passed downwards, as a tank's lowest level is, and the lowest is the gravest.
  *  `joint`: a joint of the model that stands where this reading says: a length for one that slides, an angle for one that turns.
+ *  `short`: the word for it where there is room for no more than one.
  *  `unseen`: it only moves its joint, and has no curve: what turns with something else, or means nothing as a number. */
-export interface Reading { id: string; label: string; unit: string; from: number; to: number; end?: number; digits: number; part?: string; made?: string; joint?: string; unseen?: true; marks?: readonly { need: string; label: string; low?: true }[] }
+export interface Reading { id: string; label: string; short?: string; unit: string; from: number; to: number; end?: number; digits: number; part?: string; made?: string; joint?: string; unseen?: true; marks?: readonly { need: string; label: string; low?: true }[] }
 /** One lever or pedal that a person holds while the simulation runs. `signal`: the name the model's own lever carries. Its value is 1 at the end named
  *  last in `ends`, and -1 at the first, or 0 where it only goes one way (`from`). `by`: what moves it towards each end: a key by its place on
  *  the keyboard ("KeyW"), a button or an axis of a game controller in the browser's standard order ("button7", "axis3", "-axis3" for its negative
