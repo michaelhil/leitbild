@@ -340,5 +340,63 @@ label = "Water to wet the rubber bearings before a start"
 pos = ["-head.wetting[0]", "0", "head.wetting[1]"]
 rpy = ["0", "-pi / 2", "0"]
 
+# ---- the ways out, in the order the pump comes apart: from the top, then out of the pit piece by piece (tools/ways.ts)
+[ways]
+C_guard_left = { moves = "ways.guard_left" }
+C_guard_right = { moves = "ways.guard_right" }
+C_motor = { moves = "ways.motor" }
+C_coupling_pump_half = { moves = "ways.coupling_pump_half" }
+C_thrust_bearing = { moves = "ways.thrust_bearing" }
+C_stuffing_box = { moves = "ways.stuffing_box" }
+C_discharge_head = { moves = "ways.discharge_head" }
+C_top_column = { moves = "ways.top_column" }
+C_top_shaft = { moves = "ways.top_shaft" }
+C_column_1_bearing_star = { moves = "ways.star_1" }
+C_column_1_joint_bolts = { moves = "ways.joint_bolts_1", with = "C_column_1_pipe" }
+C_column_1_pipe = { moves = "ways.pipe_1" }
+C_column_1_shaft_joint = { moves = "ways.shaft_joint_1", with = "C_column_1_shaft" }
+C_column_1_shaft = { moves = "ways.shaft_1" }
+C_column_2_bearing_star = { moves = "ways.star_2" }
+C_column_2_joint_bolts = { moves = "ways.joint_bolts_2", with = "C_column_2_pipe" }
+C_column_2_pipe = { moves = "ways.pipe_2" }
+C_column_2_shaft_joint = { moves = "ways.shaft_joint_2", with = "C_column_2_shaft" }
+C_column_2_shaft = { moves = "ways.shaft_2" }
+C_column_3_bearing_star = { moves = "ways.star_3" }
+C_column_3_joint_bolts = { moves = "ways.joint_bolts_3", with = "C_column_3_pipe" }
+C_column_3_pipe = { moves = "ways.pipe_3" }
+C_column_3_shaft_joint = { moves = "ways.shaft_joint_3", with = "C_column_3_shaft" }
+C_column_3_shaft = { moves = "ways.shaft_3" }
+C_column_4_bearing_star = { moves = "ways.star_4" }
+C_column_4_joint_bolts = { moves = "ways.joint_bolts_4", with = "C_column_4_pipe" }
+C_column_4_pipe = { moves = "ways.pipe_4" }
+C_column_4_shaft_joint = { moves = "ways.shaft_joint_4", with = "C_column_4_shaft" }
+C_column_4_shaft = { moves = "ways.shaft_4" }
+C_bowls = { moves = "ways.bowls" }
+C_strainer = { moves = "ways.strainer" }
+
+# ---- work at the head in the open, through its window once the guard is off: who sees and reaches it from the floor (shared/reach.ts)
+[work.adjusting_nut]
+node = "C_thrust_bearing"
+label = "Adjusting nut on top of the thrust bearing"
+things = "flats of the nut"
+points = [
+  ["bearing.nut[0] / 2 * cos(pi / 6)", "bearing.nut[0] / 2 * sin(pi / 6)", "(stack.nut[0] + stack.nut[1]) / 2"],
+  ["0", "bearing.nut[0] / 2", "(stack.nut[0] + stack.nut[1]) / 2"],
+  ["-bearing.nut[0] / 2 * cos(pi / 6)", "bearing.nut[0] / 2 * sin(pi / 6)", "(stack.nut[0] + stack.nut[1]) / 2"],
+]
+stand = ["0", "head.foot[0] / 2", "0"]
+on = "floor"
+[work.coupling]
+node = "C_coupling_pump_half"
+label = "Rim of the coupling, where the two halves meet"
+things = "points on the rim"
+points = [
+  ["coupling.pump_half[0] / 2 * cos(pi / 3)", "coupling.pump_half[0] / 2 * sin(pi / 3)", "stack.coupling_pump[1] - coupling.web[0] / 2"],
+  ["0", "coupling.pump_half[0] / 2", "stack.coupling_pump[1] - coupling.web[0] / 2"],
+  ["-coupling.pump_half[0] / 2 * cos(pi / 3)", "coupling.pump_half[0] / 2 * sin(pi / 3)", "stack.coupling_pump[1] - coupling.web[0] / 2"],
+]
+stand = ["0", "head.foot[0] / 2", "0"]
+on = "floor"
+
 [joints]
 [motion]

@@ -43,7 +43,7 @@ export const components: GroupModule["components"] = {
 
     // the foot: a square plate with the bore of the bend, the four holes of the bolts that hold it down and the sixteen tapped holes of the screws from below
     const corners: Vec2[] = [[1, 1], [-1, 1], [-1, -1], [1, -1]], tapped = Array.from({ length: nScrews }, (_, i): Vec2 => [pitch * Math.cos((i / nScrews) * TAU), pitch * Math.sin((i / nScrews) * TAU)]);
-    const foot = pierced(k, k.roundedRectOutline(fs, fs, e * 8), [k.circleOutline(ri, BIG), ...corners.map(([sx, sy]) => moved(k.circleOutline(anchor / 2, HAND / 2), [(sx * square) / 2, (sy * square) / 2])), ...tapped.map((p) => moved(k.circleOutline(screw[0]! / 2 + gap / 2, 10), p))], ft, e);
+    const foot = pierced(k, k.roundedRectOutline(fs, fs, e * 8), [k.circleOutline(ri, BIG), ...corners.map(([sx, sy]) => moved(k.circleOutline(anchor / 2, HAND / 2), [(sx * square) / 2, (sy * square) / 2])), ...tapped.map((p) => moved(k.circleOutline(screw[0]! / 2 / Math.cos(Math.PI / 10) + gap / 2, 10), p))], ft, e);
 
     // below the bearing plate: the drum, and inside it the bend from the column up and out to the outlet, welded through the drum: one field
     const [sockR, zw] = [(c.arr("head.wetting") as number[])[2]! / 2 + wall / 2, (c.arr("head.wetting") as number[])[1]!];
