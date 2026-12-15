@@ -3,7 +3,7 @@ import type { OperatorOptions,OperatorPatch } from "./room-person.ts";
 // Placement uses the release's declared floor anchor. Joint settings use metres/radians.
 import type { ProjectTransfer } from "./project.ts";
 import type { PersonState } from "./person-state.ts";
-import type { JointValue, JointType } from "./pose.ts";
+import type { Follows, JointValue, JointType } from "./pose.ts";
 import type { SurfaceInfo } from "./room-content.ts";
 import type { ChairAround } from "../viewer/src/person/chair-binding.ts";
 import type { ChairSeat, StandReport, StationReport } from "./person-report.ts";
@@ -132,6 +132,8 @@ export interface RoomJoint {
   control?: boolean;
   /** Signed unit axis in the joint mount frame. Ball joints use three angles. */
   axis?: number[] | null;
+  /** As in the description file (shared/manifest.ts): what moves it, and the words for its two ends. */
+  follows?: Follows; says?: [string, string];
 }
 /** A connection point of a release (a D_ datum with a port, shared/manifest.ts ManifestPort); its position is the datum's. */
 export interface RoomPort { id: string; label: string; class: string; dir: "in" | "out" | "both"; wiring: "cord" | "fixed" | "both";

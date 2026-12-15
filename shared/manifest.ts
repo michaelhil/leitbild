@@ -35,6 +35,8 @@ export interface ManifestJoint extends JointKinematics {
   kind: "adjustment" | "control"; evidence: "seen" | "inferred" | "assumed"; locked: boolean; signal: string | null;
   /** another joint moves it (shared/pose.ts Follows): it is locked, and takes no value of its own */
   follows?: Follows;
+  /** what people call its lower and its upper end ("Shut", "Open"), where the spec says so */
+  says?: [string, string];
   /** stored node transform (at neutral): translation and quaternion x, y, z, w in the parent frame */
   rest: { t: number[]; q: number[] };
   origin: number[];

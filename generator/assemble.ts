@@ -55,6 +55,8 @@ export interface JointSpec {
   kind: "adjustment" | "control"; evidence: "seen" | "inferred" | "assumed"; locked: boolean; signal?: string;
   /** Another joint moves it: [that joint's value, its own] pairs, expressions, the first rising (shared/pose.ts Follows). */
   follows?: { joint: string; points: [string | number, string | number][] };
+  /** What people call its two ends, the lower first: ["Shut", "Open"]. */
+  says?: [string, string];
 }
 /** `layer`: the information layer the product belongs to ("cabling"), copied to the manifest. `materials`: materials of this asset only, added to the shared palette (colour as "#rrggbb"; `screen` names a built-in picture of generator/textures.ts and makes the material a lit screen). `stage`: the fixed frame of the
  *  orthographic views. `budget`: limits for this asset where they differ from the toolkit's defaults. `clearance`: run the clearance sweep at the joint
@@ -147,6 +149,7 @@ export function loadSpec(dir: string): Spec {
       if (!j.locked) say("another joint moves it, so it is locked");
       if (!Array.isArray(j.follows.points) || j.follows.points.length < 2 || j.follows.points.some((p) => !Array.isArray(p) || p.length !== 2)) say("follows needs two or more [value of the other, own value] pairs");
     }
+    if (j.says !== undefined && (j.type === "ball" || !Array.isArray(j.says) || j.says.length !== 2 || j.says.some((w) => typeof w !== "string" || !w.trim()))) errs.push(`joint '${id}': says is a word for its lower end and one for its upper end (a ball joint has none)`);
     if (j.kind === "control" && !j.signal) errs.push(`joint '${id}': control joints need a signal name`);
     if (!spec.motion[id]) errs.push(`joint '${id}': no entry in the [motion] table`);
   }
@@ -272,7 +275,7 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
         };
         (parentOut ? parentOut.children : []).push(node);
         parentWorld = matMul(parentWorld, matMul(translation(t), matFromQuat(q)));
-        joints.push({ id: jid, node: jid, parent: chainParent, child: id, type: j.type, axis: axis ? axis.map(r6) : null, lower: r6(lower), upper: r6(upper), neutral, unit: j.type === "prismatic" ? "m" : "rad", kind: j.kind, evidence: j.evidence, locked: j.locked, signal: j.signal ?? null, ...(follows ? { follows } : {}), rest: { t: t.map(r6), q: q.map(r7) }, origin: originOf(parentWorld) });
+        joints.push({ id: jid, node: jid, parent: chainParent, child: id, type: j.type, axis: axis ? axis.map(r6) : null, lower: r6(lower), upper: r6(upper), neutral, unit: j.type === "prismatic" ? "m" : "rad", kind: j.kind, evidence: j.evidence, locked: j.locked, signal: j.signal ?? null, ...(follows ? { follows } : {}), ...(j.says ? { says: j.says } : {}), rest: { t: t.map(r6), q: q.map(r7) }, origin: originOf(parentWorld) });
         parentOut = node; chainParent = jid;
       }
       const pos = ev3(n.pos, reader, "pos"), rpy = ev3(n.rpy, reader, "rpy");

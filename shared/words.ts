@@ -107,20 +107,20 @@ const ADJ_RULES: Rule[] = [
 const LEFT_IS_POSITIVE = new Set(['right|left']);
 export const adjKey = (joint: string, comp: number | null) => (comp === null ? joint : `${joint}:${comp}`);
 
-/** The adjustments one joint offers, in plain words (three for a three-angle mount). */
-export function adjWords(j: Pick<ManifestJoint, 'id' | 'type'>): AdjWord[] {
+/** The adjustments one joint offers, in plain words (three for a three-angle mount); the words the model gives for its ends come first. */
+export function adjWords(j: Pick<ManifestJoint, 'id' | 'type' | 'says'>): AdjWord[] {
   const comps: (number | null)[] = j.type === 'ball' ? [0, 1, 2] : [null], out: AdjWord[] = [];
   for (const comp of comps) {
-    const key = adjKey(j.id, comp);
+    const key = adjKey(j.id, comp), [least, most] = j.says ?? [];
     const hit = ADJ_RULES.find(([re, c]) => c === comp && re.test(j.id));
     if (!hit) {
       const name = tidyLabel(j.id.replace(/^J_/, '').replaceAll('_', ' ')) + (comp === null ? '' : ` ${['lean', 'tilt', 'turn'][comp]}`);
-      out.push({ key, joint: j.id, comp, label: name, lo: 'less', hi: 'more', flip: false, section: 'Other', order: 900 + (comp ?? 0) });
+      out.push({ key, joint: j.id, comp, label: name, lo: least ?? 'less', hi: most ?? 'more', flip: false, section: 'Other', order: 900 + (comp ?? 0) });
       continue;
     }
     const m = j.id.match(hit[0])!, S = m[1] === 'L' || m[1] === 'R' ? m[1] : '', s = S === 'L' ? 'Left' : S === 'R' ? 'Right' : '';
     const sub = (t: string) => t.replace('$s', s).replace('$S', S).trim().replace(/^[a-z]/, (c) => c.toUpperCase());
-    const w = hit[2], flip = LEFT_IS_POSITIVE.has(`${w.lo}|${w.hi}`);
+    const w = { ...hit[2], ...(least && most ? { lo: least, hi: most } : {}) }, flip = LEFT_IS_POSITIVE.has(`${w.lo}|${w.hi}`.toLowerCase());
     out.push({
       key, joint: j.id, comp, label: w.label, lo: flip ? w.hi : w.lo, hi: flip ? w.lo : w.hi, flip, section: sub(w.section), order: w.order,
       ...(w.pad ? { pad: [sub(w.pad[0]), sub(w.pad[1])] as [string, string], padLabel: w.padLabel } : {}), ...(w.fine ? { fine: true } : {}),
