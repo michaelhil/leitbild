@@ -39,7 +39,7 @@ export const components: GroupModule["components"] = {
     const k = c.kit, e = c.p("fits.edge"), rnd = c.p("fits.round"), gap = c.p("fits.gap"), H = c.p("head.height"), [fs, ft] = c.arr("head.foot") as Vec2, [D, wall] = c.arr("head.drum") as Vec2, Ro = D / 2, Ri = Ro - wall;
     const [tf, tt, tin, , rd] = c.arr("head.top_flange") as number[], [pc, mh] = c.arr("head.motor_bolts") as Vec2, nb = c.p("head.motor_bolt_count"), [md, mlong] = c.arr("head.motor_studs") as Vec2;
     const [, zo, face, od, tw] = c.arr("head.outlet") as number[], ro = od / 2, ri = ro - tw, [ofd, oft, opc, oh] = c.arr("head.outlet_flange") as number[], noh = c.p("head.outlet_holes");
-    const [fillet, hubOut, hubLong, bead, bendR] = c.arr("head.bend") as number[], [seatT, seatHole, boss] = c.arr("head.seat") as Vec3, zp = span(c, "plate")[0], zb = span(c, "box")[0];
+    const [fillet, hubOut, hubLong, bead, bendR] = c.arr("head.bend") as number[], [seatHole, boss] = c.arr("head.seat") as Vec2, [zp, zpt] = span(c, "plate"), seatT = zpt - zp, zb = span(c, "box")[0];
     const [square, anchor] = c.arr("plate.anchors") as Vec2, screw = c.arr("top.screws") as number[], pitch = (c.arr("column.flange") as number[])[2]! / 2, nScrews = c.p("column.stud_count");
 
     // the foot: a square plate with the bore of the bend, the four holes of the bolts that hold it down and the sixteen tapped holes of the screws from below
