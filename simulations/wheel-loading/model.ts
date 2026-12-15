@@ -67,7 +67,8 @@ export interface State {
   /** Gravel in the bucket, in units of the ground; how hard the pile holds the edge, N; the heap as it was when the edge went in; where the edge was
    *  last, and what it has cut free since it went in that has not come over it yet. */
   bucket: number; holds: number; before: Int32Array | null; lip: readonly [number, number]; free: number; pours: number;
-  push: number; spins: number; spilt: number; touches: number; high: number;
+  push: number; spins: number; spilt: number; touches: number; touched: number; high: number;
+  /** What the load feels besides its weight, as a share of it: forward. */ surge: number;
 }
 /** What is worked out once from the values. */
 function plan(v: V) {
@@ -104,7 +105,7 @@ export function first(v: V, start: string): State {
   return {
     steps: 0, due: 0, set: { engine: "on", direction: "neutral", "parking-brake": start === "yard" ? "on" : "off", "lever-lock": "off", "kick-down": "off", "raise-to-height": "off", "return-to-dig": "off", float: "off", delay: "0" }, levers: [...REST], past: [], notes: [{ t: 0, text: start === "yard" ? "The engine runs, the parking brake is on, the bucket is rolled back and low." : low ? "Before the heap, the bucket flat on the ground." : "Before the lorry with a full bucket." }], open: {},
     ...p, bend: 0, turned: [0, 0, 0, 0], v: 0, tyres: 0, engine: v.idle, gear: 1, way: 0, shift: 0, locked: false, first: false, lift, tilt, steers: 0, lifts: 0, tilts: 0, oil: 0,
-    z: 0, pitch: 0, roll: 0, dz: 0, dpitch: 0, droll: 0, load: 0, bucket: loaded ? Math.round(q.full * .98 / UNIT) : 0, holds: 0, before: null, lip: [0, 0], free: 0, pours: 0, push: 0, spins: 0, spilt: 0, touches: 0, high: 0,
+    z: 0, pitch: 0, roll: 0, dz: 0, dpitch: 0, droll: 0, load: 0, bucket: loaded ? Math.round(q.full * .98 / UNIT) : 0, holds: 0, before: null, lip: [0, 0], free: 0, pours: 0, push: 0, spins: 0, spilt: 0, touches: 0, touched: -999, high: 0, surge: 0,
   };
 }
 
@@ -166,14 +167,14 @@ export function machine(v: V, yard: Yard, s: State): Run {
     const above = Math.max(old, seen ? ahead / seen : 0); s.holds += ((a.tilt > -1.2 ? v.cut * v.density * v.wide * above : 0) - s.holds) * .3;
     // what the edge cuts free is the way it goes times what stood above it; the rest of a slide stays in front of it
     const went = (L[0] - s.lip[0]) * ux + (L[1] - s.lip[1]) * uy; s.free = above && went > -.002 ? s.free + Math.max(0, went) * above * v.wide / UNIT : 0; s.lip = L;
-    const can = Math.round(shelf.holds(a.tilt - s.pitch) * p.scale / UNIT); let room = Math.min(s.free, Math.max(0, can - s.bucket));
+    const can = Math.round(shelf.holds(a.tilt - s.pitch + Math.atan(s.surge)) * p.scale / UNIT); let room = Math.min(s.free, Math.max(0, can - s.bucket));
     // it comes in over the lip and nowhere else; a bucket that points down takes nothing
     if (a.tilt > -.7) g.strip([L[0] - ux * .25, L[1] - uy * .25], L, v.wide, (i, along, across) => {
       const u = g.take(i, lip[2] - Math.tan(a.tilt) * .25 * (1 - along), 12000); if (!u) return; const k = Math.min(Math.floor(room), u); s.bucket += k; s.free -= k; room -= k;
       if (u > k) { const d = .15 + (i % 3) * .1, j = g.at(L[0] + ux * d - uy * across, L[1] + uy * d + ux * across); g.add(j < 0 ? i : j, u - k); }
     });
     const over = s.bucket - can; s.pours = over > 0 && !(above > .3 && a.tilt > 0) ? Math.min(over, Math.round(v.pour * STEP * SLIDE / UNIT)) : 0; if (!s.pours) return;
-    s.bucket -= s.pours; const l = at3(lx + .05, lz, half * .94), r = at3(lx + .05, lz, -half * .94); yard.pour(l, r, s.pours); if (a.tilt > 0) s.spilt += s.pours * UNIT * v.density;
+    s.bucket -= s.pours; const l = at3(lx + .05, lz, half * .94), r = at3(lx + .05, lz, -half * .94); s.spilt += yard.pour(l, r, s.pours) * UNIT * v.density;
   }
 
   /** The machine on its tyres: four springs, the rear two on one swinging axle, and the bucket where it stands on the ground. */
@@ -192,7 +193,17 @@ export function machine(v: V, yard: Yard, s: State): Run {
   const sag = (() => { const a = arms(p.carry, 9), x = (p.rearMass * -p.behind + p.frameMass * p.frame + v.arms * p.reach(a)) / v.mass, share = (x + v.half) / (2 * v.half), w = v.mass * G / (2 * v.tyre); return { front: w * share, rear: w * (1 - share) }; })();
   let grip = v.mass * G * v.grip;
 
+  /** How deep the machine stands in the lorry or the wall: its edge, the top of the bucket, arms, tyres and tail. */
+  function touching() {
+    const a = arms(s.lift, s.tilt), [lx, lz] = edge(a, lipX, lipZ), [bx, bz] = edge(a, v.sectionX.at(-1)!, v.sectionZ.at(-1)!), half = v.wide / 2, w = v.track / 2 + .38, r = p.radius + .04; let deep = 0;
+    for (let k = -4; k <= 4; k++) deep = Math.max(deep, yard.deep(at3(lx, lz, half * k / 4)), yard.deep(at3(bx, bz, half * k / 4))); for (const side of [-1, 1]) deep = Math.max(deep, yard.deep(at3(v.half + r, r, side * w)), yard.deep(at3(v.half * .4 + a.x * .6, a.z * .6 + .7, side * .7)), yard.deep(out(-v.half - r, side * w, r)), yard.deep(out(-v.half - 2.2, side * 1.2, 1.3)));
+    return deep;
+  }
   function tick() {
+    const { x, y, yaw, bend, lift, tilt } = s, deep = touching(); move();
+    if (touching() > deep + 1e-5) { Object.assign(s, { x, y, yaw, bend, lift, tilt, v: 0, tyres: 0 }); if (s.steps - s.touched > 1 / STEP) { s.touches++; happened("Steel has touched something that is not gravel.", 2); } s.touched = s.steps; }
+  }
+  function move() {
     const delay = Number(s.set.delay); s.past[s.steps % KEPT] = [...s.levers]; const h = hand(delay), slow = hand(delay + v.late * .75); h.lift = slow.lift; h.tilt = slow.tilt;
     const was = arms(s.lift, s.tilt), bent = s.bend, { through } = oil(h, was), a = arms(s.lift, s.tilt), dBend = (s.bend - bent) / STEP, { force, brake, turns } = drive(h);
     // along the way: the body and the tyres go as one while the grip holds them together, each by itself when it does not
@@ -209,7 +220,7 @@ export function machine(v: V, yard: Yard, s: State): Run {
     const half = Math.tan(s.bend / 2), rear = s.v + v.half * dBend * half / 2, turn = (rear * Math.sin(s.bend) - v.half * dBend) / (v.half * (1 + Math.cos(s.bend))), ahead = rear * STEP, side = v.half * turn * STEP, c = Math.cos(s.yaw), q = Math.sin(s.yaw);
     s.x += ahead * c - side * q; s.y += ahead * q + side * c; s.yaw += turn * STEP; const slip = s.tyres - s.v, w = v.track / 2, f = rear - v.half * dBend * half;
     for (const [i, u] of [f + slip - (turn + dBend) * w, f + slip + (turn + dBend) * w, rear + slip - turn * w, rear + slip + turn * w].entries()) s.turned[i] = (s.turned[i]! + u * STEP / v.round) % 1;
-    grip = v.grip * stand(a, through, (s.v - from) / STEP, turn); s.steps++; if (s.steps % SLIDE === 0) { dig(a); yard.step(); }
+    s.surge += ((s.v - from) / STEP / G - s.surge) * STEP / (STEP + .1); grip = v.grip * stand(a, through, (s.v - from) / STEP, turn); s.steps++; if (s.steps % SLIDE === 0) { dig(a); yard.step(); }
     if (s.bucket > 1e6 && a.z > 1.5 && Math.abs(s.v) > 1.4) s.high += STEP;
   }
   const cannot = (setting: string, option: string) => setting === "float" && option === "on" ? s.bucket * UNIT > .3 ? "the bucket is loaded" : arms(s.lift, s.tilt).z > 1.5 ? "the arms are high" : undefined
@@ -231,7 +242,7 @@ export function machine(v: V, yard: Yard, s: State): Run {
     place: () => ({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, pitch: s.pitch, roll: s.roll }),
     world() {
       const a = arms(s.lift, s.tilt), [lx, lz] = edge(a, lipX, lipZ), l = at3(lx, lz, v.wide * .45), r = at3(lx, lz, -v.wide * .45);
-      return { fields: yard.fields(), things: yard.things(), falling: s.pours ? [{ from: l, to: r, floor: yard.under((l[0] + r[0]) / 2, (l[1] + r[1]) / 2), rate: s.pours * UNIT * v.density / STEP / SLIDE }] : [] };
+      const { field, at } = shelf.lie(a.tilt - s.pitch, s.bucket * UNIT / p.scale); return { fields: [...yard.fields(), { id: "bucket-load", field, at, on: "C_bucket" }], things: yard.things(), falling: s.pours ? [{ from: l, to: r, floor: yard.under((l[0] + r[0]) / 2, (l[1] + r[1]) / 2), rate: s.pours * UNIT * v.density / STEP / SLIDE }] : [] };
     },
   };
 }

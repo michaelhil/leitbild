@@ -32,8 +32,8 @@ front-mass = { value = "13550 kg", range = 1000, label = "Front half with arms a
 arms-mass = { value = "5620 kg", range = 900, label = "Boom, crank, links and bucket", class = "computed", evidence = "The parts' weights added up." }
 middle-height = { value = "1.35 m", range = 0.15, label = "Middle of the weight above the ground", evidence = "Own estimate." }
 # bucket and gravel
-section-x = { unit = "m", label = "Inside of the bucket seen from the side, from its lip round to the top of its back: ahead of the pins", evidence = "Own drawing, until the model has the bucket.", value = [1.6, 0.35, 0.05, -0.1, 0.1] }
-section-z = { unit = "m", label = "The same points: above the pins", evidence = "As the line before.", value = [-0.41, -0.41, -0.25, 0.2, 1.0] }
+section-x = { unit = "m", label = "Inside of the bucket seen from the side, from its lip round to the top of its back: ahead of the pins", evidence = "Own drawing, until the model has the bucket.", value = [1.6, 0.3, 0.0, -0.08, 0.05] }
+section-z = { unit = "m", label = "The same points: above the pins", evidence = "As the line before.", value = [-0.41, -0.41, -0.2, 0.2, 0.8] }
 repose = { value = "36 deg", allowed = [30, 40], label = "Slope at which gravel comes to rest", class = "document", evidence = "Tables give 30 for crushed stone to 40 for gravel; 32 in a study of loading." }
 repose-more = { value = "4 deg", range = 2, label = "How much steeper gravel stands before it lets go", evidence = "Own estimate." }
 cutting-work = { value = "35 J/kg", allowed = [25, 45], label = "Work to drive the edge through a kilogram of gravel", class = "computed", evidence = "From a study that measured 47 to 60 kJ for each tonne, about 15 of them for lifting it." }

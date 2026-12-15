@@ -78,10 +78,16 @@ export class Ground implements Field {
   }
 }
 
-/** A heap in a box that tips, seen from the side and as wide as the box: its outline from the lip round to the top of its back, in metres. */
+/** The load of a box that tips, seen from the side and as wide as the box: its outline from the lip round to the top of its back, in metres. */
 export class Heap {
-  private readonly most: number[] = [];
-  constructor(private readonly outline: readonly (readonly [number, number])[], readonly width: number, private readonly repose: number) { for (let deg = -90; deg <= 90; deg++) this.most.push(this.area(this.cut(deg * RAD, 0)) * width); }
+  private readonly most: number[] = []; private shown = "";
+  /** The load as a field in the box, for the picture: where its corner is in the box's own metres. */
+  private readonly field: { at: Place; field: Field & { changed: number } };
+  constructor(private readonly outline: readonly (readonly [number, number])[], readonly width: number, private readonly repose: number) {
+    const x = outline.map((q) => q[0]), cell = .1, from = Math.min(...x), long = Math.ceil((Math.max(...x) - from) / cell), wide = Math.round(width / cell);
+    this.field = { at: { x: from, y: -wide * cell / 2, z: Math.min(...outline.map((q) => q[1])) - .02, yaw: 0, pitch: 0, roll: 0 }, field: { long, wide, cell, step: UNIT, heights: new Int32Array(long * wide), changed: 0 } };
+    for (let deg = -90; deg <= 90; deg++) this.most.push(Math.max(this.most.at(-1) ?? 0, this.area(this.cut(deg * RAD, 0)) * width));   // over its back nothing is lost: a guard stands there
+  }
   /** The load lying as steep as it can at a tilt (rolled back is more), `less` metres lower than that: the part of the section it fills. */
   private cut(tilt: number, less: number): [number, number][] {
     const c = Math.cos(tilt), s = Math.sin(tilt), slope = Math.tan(this.repose * RAD), all = this.outline.map(([x, z]): [number, number] => [x * c - z * s, x * s + z * c]), lip = all[0]!, back = all.at(-1)!;
@@ -94,4 +100,13 @@ export class Heap {
   private area(p: readonly [number, number][]) { let a = 0; for (const [i, q] of p.entries()) { const r = p[(i + 1) % p.length]!; a += q[0] * r[1] - r[0] * q[1]; } return Math.abs(a) / 2; }
   /** Cubic metres it holds at most at this tilt, radians. */
   holds(tilt: number) { const d = Math.max(0, Math.min(179.999, tilt / RAD + 90)), i = Math.floor(d); return this.most[i]! + (this.most[i + 1]! - this.most[i]!) * (d - i); }
+  /** How so many cubic metres lie in it at a tilt, as a field. */
+  lie(tilt: number, volume: number) {
+    const key = `${Math.round(tilt * 200)} ${Math.round(volume * 200)}`, { at, field: f } = this.field; if (key === this.shown) return this.field; this.shown = key; f.changed++;
+    let lo = 0, hi = 4; for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2; if (this.area(this.cut(tilt, m)) * this.width > volume) lo = m; else hi = m; }
+    const c = Math.cos(tilt), s = Math.sin(tilt), g = Math.tan(this.repose * RAD), turned = ([x, z]: readonly [number, number]) => [x * c - z * s, x * s + z * c] as const, lip = this.outline[0]!, back = this.outline.at(-1)!, [lx, lz] = turned(lip), [bx, bz] = turned(back);
+    for (let x = 0; x < f.long; x++) { const X = at.x + (x + .5) * f.cell, side = lip[1] + (back[1] - lip[1]) * (lip[0] - X) / (lip[0] - back[0]), top = volume < .01 ? at.z : Math.min((lz - hi + (lx - X * c) * g - X * s) / Math.max(.05, c - s * g), (bz - hi + (X * c - bx) * g - X * s) / Math.max(.05, c + s * g));
+      for (let y = 0; y < f.wide; y++) f.heights[y * f.long + x] = Math.round(Math.max(0, Math.min(top, side + (Math.min(y, f.wide - 1 - y) + .5) * f.cell * g) - at.z) / UNIT); }
+    return this.field;
+  }
 }

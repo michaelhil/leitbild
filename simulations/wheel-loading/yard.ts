@@ -16,18 +16,18 @@ export type Point = readonly [number, number, number];
 export const WALL = 20, LORRY: Place = { x: 3.6, y: 10.6, z: 0, yaw: Math.PI, pitch: 0, roll: 0 }, GROUND: Place = { x: WALL - SIDE * CELL, y: -SIDE * CELL / 2, z: 0, yaw: 0, pitch: 0, roll: 0 };
 
 export class Yard {
-  readonly ground: Ground; readonly load: Ground; readonly state: YardState; readonly body: Place;
+  readonly ground: Ground; readonly load: Ground; readonly state: YardState; readonly body: Place; private readonly solid: World["things"];
   constructor(readonly made: Made, state?: YardState) {
     this.ground = new Ground(SIDE, SIDE, CELL, made.repose, made.more, state?.ground); this.load = new Ground(Math.round(made.bodyLong / CELL), Math.round(made.bodyWide / CELL), CELL, made.repose, made.more, state?.load);
     const c = Math.cos(LORRY.yaw), s = Math.sin(LORRY.yaw), a = -made.bodyLong / 2, b = -made.bodyWide / 2; this.body = { ...LORRY, x: LORRY.x + a * c - b * s, y: LORRY.y + a * s + b * c, z: made.bodyFloor };
     const slope = Math.tan(made.repose * Math.PI / 180); if (!state) this.ground.lay((x, y) => made.heap - Math.hypot(SIDE * CELL - x, Math.max(0, Math.abs(y - SIDE * CELL / 2) - made.heapWidth / 2)) * slope);
-    this.state = state ?? { slides: 0, ground: this.ground.state, load: this.load.state, air: [] };
+    this.solid = this.things(); this.state = state ?? { slides: 0, ground: this.ground.state, load: this.load.state, air: [] };
   }
   /** How high the loose ground lies at a point of the yard, m. */
   high(x: number, y: number) { return this.ground.high(x - GROUND.x, y - GROUND.y); }
-  /** Pours along a line between two points; it lands after the time it takes to fall. Units of the ground. */
+  /** Pours along a line between two points; it lands after the time it takes to fall. Units of the ground; gives back how many fall on neither lorry nor heap. */
   pour(a: Point, b: Point, units: number) {
-    const n = 16; for (let k = 0; k < n; k++) { const f = (k + .5) / n, x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f, z = a[2] + (b[2] - a[2]) * f, fall = Math.max(0, z - this.under(x, y)); this.state.air.push({ due: this.state.slides + Math.ceil(Math.sqrt(2 * fall / 9.81) * SLIDES), x, y, units: Math.floor(units / n) + (k < units % n ? 1 : 0) }); }
+    const n = 16, foot = WALL - this.made.heap / Math.tan(this.made.repose * Math.PI / 180) - 2; let beside = 0; for (let k = 0; k < n; k++) { const f = (k + .5) / n, part = Math.floor(units / n) + (k < units % n ? 1 : 0), x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f, z = a[2] + (b[2] - a[2]) * f, fall = Math.max(0, z - this.under(x, y)); this.state.air.push({ due: this.state.slides + Math.ceil(Math.sqrt(2 * fall / 9.81) * SLIDES), x, y, units: part }); if (x < foot && this.load.at(...inside(this.body, x, y)) < 0) beside += part; } return beside;
   }
   /** What lies under a point: the lorry's load, or the ground. */
   under(x: number, y: number) { const [u, w] = inside(this.body, x, y), i = this.load.at(u, w); return i < 0 ? this.high(x, y) : this.made.bodyFloor + this.load.high(u, w); }
@@ -40,6 +40,8 @@ export class Yard {
     const { long, wide } = this.load, high = this.made.bodySide - this.made.bodyFloor, c = Math.cos(this.body.yaw), q = Math.sin(this.body.yaw);
     for (let y = 0; y < wide; y++) for (let x = 0; x < long; x += y === 0 || y === wide - 1 ? 1 : long - 1) { const v = this.load.take(y * long + x, high); if (v) { const u = (x ? x === long - 1 ? x + 4 : x : -4) * CELL, w = (y ? y === wide - 1 ? y + 4 : y : -4) * CELL; this.land(this.body.x + u * c - w * q, this.body.y + u * q + w * c, v); } }
   }
+  /** How deep a point is inside what can be touched, m; 0 outside. */
+  deep(p: Point) { let most = 0; for (const { at, boxes } of this.solid) { const [x, y] = inside(at, p[0], p[1]); for (const b of boxes) most = Math.max(most, Math.min(b.size[0] / 2 - Math.abs(x - b.at[0]), b.size[1] / 2 - Math.abs(y - b.at[1]), b.size[2] / 2 - Math.abs(p[2] - b.at[2]))); } return most; }
   /** All the gravel there is here, in units: on the ground, on the lorry and in the air. */
   total() { return this.ground.total() + this.load.total() + this.state.air.reduce((a, p) => a + p.units, 0); }
   fields(): World["fields"] { return [{ id: "ground", field: this.ground, at: GROUND }, { id: "lorry-load", field: this.load, at: this.body }]; }
