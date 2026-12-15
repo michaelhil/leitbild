@@ -4,7 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdir
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
-import { cardFiles } from "../generator/component-cards.ts";
+import { cardFiles, PICTURES, pictures } from "../generator/component-cards.ts";
 import { loadChecks } from "../server/assess.ts";
 import { assetRoles, loadRoomLibrary } from "../server/room-library.ts";
 import { releaseLibrary } from "../server/room-public-library.ts";
@@ -80,10 +80,11 @@ export async function buildRoomRelease(out: string, revision?: string) {
     // so a release ships only its own editions (scenes pinned to earlier ones resolve from the server's own archive);
     // with tmp itself as buildDir that archive was the system temp folder, shared by every checkout on the machine
     const { catalog, files, onDisk, shipped, cards } = await loadRoomLibrary(join(tmp, "build"));
-    // the component page (the proxy serves a folder's index.html), and its cards
+    // the component page (the proxy serves a folder's index.html), its cards and its pictures
     mkdirSync(join(out, "components"), { recursive: true });
     writeFileSync(join(out, "components", "index.html"), componentsPage(readFileSync(join(out, "index.html"), "utf8")));
     for (const [name, text] of cardFiles(cards)) writeFileSync(join(out, "components", name), text);
+    for (const f of pictures()) copyFileSync(join(PICTURES, f), join(out, "components", f));
     const pins = catalog.releases.map(({ id, digest }) => ({ id, digest }));
     if (!catalog.releases.some(r => r.kind === "station")) throw new Error("No built-in station edition for the public release");
     for (const { id } of pins) if (!catalog.transfer?.describe(id).redistributable)
