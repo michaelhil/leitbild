@@ -25,7 +25,7 @@ let seed: Awaited<ReturnType<SimulationRunRegistry['currentScenario']>> & {}
 beforeAll(async () => {
   const routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
-  registry = createSimulationRunRegistry({
+  registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, workspaceId,
     scenarioDefinitions: builtinScenarioDefinitions,
     compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),

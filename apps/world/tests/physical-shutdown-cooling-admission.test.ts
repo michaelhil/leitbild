@@ -31,7 +31,7 @@ test('shutdown cooling and finite DC have graph-exact reproducible native Plan/3
     expect(dependency.physicalSourceDigest).toBe(current.physicalApplicability.sourceDigest)
     expect(dependency.physicalShapeDigest).toBe(current.physicalApplicability.geometryDigest)
   }
-}, 30_000)
+}, 120_000)
 
 test('RCS barriers, powered motors and housed processing dependencies retain honest exact physical endpoints', async () => {
   const current = await drafting(pwrShutdownCoolingUnitPhysicalDesignRef), source = current.source

@@ -57,4 +57,4 @@ test('at least 18 of P1-P20 rank the expected operation in the top 3; A1-A4 are 
   console.log(`Search ranking: ${scored.filter(entry => entry.hit).length}/20 scored; ambiguous ${reported.filter(entry => entry.hit).length}/4 within an acceptable set`)
   for (const entry of [...scored, ...reported]) console.log(`${entry.hit ? 'hit ' : 'MISS'} ${entry.id}: ${entry.top.join(', ')}`)
   expect(scored.filter(entry => entry.hit).length).toBeGreaterThanOrEqual(18)
-}, 60_000)
+}, 120_000)

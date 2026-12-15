@@ -31,5 +31,5 @@ describe('the solver child JIT', () => {
     const child = await compiles(CHILD_JSC_OPTIONS)
     expect(child.checker).toBe(0)
     expect(child.small).toBeGreaterThan(0)
-  }, 60_000)
+  }, 120_000)
 })

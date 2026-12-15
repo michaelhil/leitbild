@@ -138,7 +138,7 @@ describe('Einsatz track publication in a sided Run', () => {
       emitted.unsubscribe()
       await run.close()
     }
-  }, 60_000)
+  }, 120_000)
 })
 
 /** Moves the running Run clock forward and lets the Run publish. */

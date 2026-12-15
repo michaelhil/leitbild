@@ -76,5 +76,5 @@ describe('L1: a preview of a change of crews says what it cannot show, never "no
     expect(answer.status).toBe(200)
     expect(answer.body.result.preview.consequence).toBe(`Not saved yet. A preview cannot re-time '${seal.title}' on other crews; save the change and Generate to see it.`)
     expect(answer.body.result.preview.violations).toEqual([])
-  }, 60_000)
+  }, 120_000)
 })

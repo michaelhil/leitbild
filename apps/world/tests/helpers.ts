@@ -20,6 +20,9 @@ export const createTestScenarioRuntimeResolver = (): ScenarioRuntimeResolver => 
 })
 
 export const testScenarioAuthoring = () => ({
+  // A test uses its Run without a lease. The app closes such a Run after 30 s, which a test passes on a busy machine; a test of
+  // that closing sets its own delay after these fields.
+  idleRuntimeCloseDelayMs: -1,
   scenarioDefinitions: testScenarioDefinitions,
   compileScenarioDefinition: (source: unknown) => compileScenarioDefinition(source, testPacks, { routing: createDirectRoutingAdapter() }),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(testPacks),

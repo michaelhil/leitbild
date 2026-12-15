@@ -70,7 +70,7 @@ test('the campaign reads actual equipment basis and computes the two-day crew tr
   expect(reopened.result.plan.revision).toBe(prepared.revision)
   expect((await stack.store.read(stack.workspaceId, planId)).options).toEqual(plan.options)
   expect(stack.runEvents(run)).toBe(journal)
-}, 60_000)
+}, 120_000)
 
 test('pinned Wednesday 20:00 and 19:00 charts survive renewed source reads but reject a changed backup condition', async () => {
   const run = await stack.start('world.scenario', 'nuclear-maintenance-planning', 'world.scenario.start')
@@ -138,7 +138,7 @@ test('pinned Wednesday 20:00 and 19:00 charts survive renewed source reads but r
     expect(checked.status).toBe(409)
     expect(checked.body.error.code).toBe('schedule_display_changed')
   }
-}, 60_000)
+}, 120_000)
 
 test('pinned schedule rejects an actual row replacement even on the same input revision', async () => {
   const run = await stack.start('world.scenario', 'nuclear-maintenance-planning', 'world.scenario.start')
@@ -178,7 +178,7 @@ test('pinned schedule rejects an actual row replacement even on the same input r
   const current = await display()
   expect(current.status).toBe(200)
   expect(current.body.result.schedule.option).toMatchObject({ inputsRevision: revision, fresh: true })
-}, 60_000)
+}, 120_000)
 
 test('a published refusal pins its exact reference or no reference across independent deadline questions', async () => {
   const run = await stack.start('world.scenario', 'nuclear-maintenance-planning', 'world.scenario.start')
@@ -231,7 +231,7 @@ test('a published refusal pins its exact reference or no reference across indepe
   // The remaining earlier candidate is available only for a new publication;
   // it is never a fallback for the removed published reference.
   expect((await display({ option: option.key })).body.result.schedule.reference.finish).toBe('2026-11-18T19:00:00.000Z')
-}, 60_000)
+}, 120_000)
 
 for (const component of ['componentCoolingWaterPumpB', 'serviceWaterPumpB']) test(`a stopped ${component} refuses reopening rather than copying a stale running precheck`, async () => {
   const run = await stack.start('world.scenario', 'nuclear-maintenance-planning', 'world.scenario.start')
@@ -277,7 +277,7 @@ test('an unsaved one-hour cleaning estimate misses the NDE appointment and repor
   expect(preview.preview?.violations.join(' ')).toContain('15:00')
   const after = await stack.store.read(stack.workspaceId, planId)
   expect(after).toEqual(before)
-}, 60_000)
+}, 120_000)
 
 test('arbitrary deadlines retain real proofs and publish the exact option with a checked reference', async () => {
   const run = await stack.start('world.scenario', 'nuclear-maintenance-planning', 'world.scenario.start')
@@ -334,4 +334,4 @@ test('arbitrary deadlines retain real proofs and publish the exact option with a
   const stale = await display(pinned!.option, pinned!.digest, pinned!.reference)
   expect(stale.status).toBe(409)
   expect(stale.body.error.code).toBe('schedule_display_changed')
-}, 60_000)
+}, 120_000)

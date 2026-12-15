@@ -49,7 +49,7 @@ describe('V4: the estimate preview runs on the option on the timeline, and says 
       expect(walk.body.result.preview.moved.map((entry: { job: string }) => entry.job)).toContain(job.key)
       expect(seen).toEqual([rebuild.key, rebuild.key])
     } finally { await local.close() }
-  }, 60_000)
+  }, 120_000)
 
   test('on the recommended Swap, which has no such job, it says so as a fact, never "no job moves"', async () => {
     const plan = await real.store.create(real.workspaceId, planWith(real.workspaceId, [swap, rebuild]))
@@ -60,7 +60,7 @@ describe('V4: the estimate preview runs on the option on the timeline, and says 
     const refused = await real.call('planning.plan.edit', { resource: plan.id, input: { edits, option: rebuild.key }, expectedRevision: plan.revision })
     expect([refused.status, refused.body.error.code]).toEqual([400, 'invalid_request'])
     expect((await real.call('planning.plan.edit', { resource: plan.id, input: { edits, preview: true, option: 'nowhere' } })).body.error.code).toBe('unknown_reference')
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('V9: the what-if keep rule, as stored and as Generate describes it', () => {

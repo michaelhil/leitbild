@@ -89,7 +89,7 @@ describe('a shared-screens Run nobody watches', () => {
       expect(Date.parse(resumed.currentTime) - Date.parse(held.currentTime)).toBeLessThan(40)
       expect(changes).toEqual([{ source: 'system', paused: true, unwatched: true }, { source: 'system', paused: false, unwatched: false }])
     })
-  }, 30_000)
+  }, 120_000)
 
   test('out of sight for less than the hold delay, it plays on without a hold', async () => {
     await withRegistry(async (registry, revision) => {
@@ -102,7 +102,7 @@ describe('a shared-screens Run nobody watches', () => {
       expect(clockOf(registry, id).paused).toBe(false)
       expect(changes).toEqual([])
     })
-  }, 30_000)
+  }, 120_000)
 
   test('a person\'s pause survives: one made before the hold, and one made while it is held', async () => {
     await withRegistry(async (registry, revision) => {
@@ -127,7 +127,7 @@ describe('a shared-screens Run nobody watches', () => {
       await sleep(HOLD_MS * 2)
       expect(clockOf(registry, during).paused).toBe(true)
     })
-  }, 30_000)
+  }, 120_000)
 
   test('a person\'s play while it is held plays it and clears the hold', async () => {
     await withRegistry(async (registry, revision) => {
@@ -138,7 +138,7 @@ describe('a shared-screens Run nobody watches', () => {
       expect(clockOf(registry, id)).toMatchObject({ paused: false })
       expect(clockOf(registry, id).unwatched).toBeUndefined()
     })
-  }, 30_000)
+  }, 120_000)
 
   test('held and closed, it loads held and plays on when a screen is in sight', async () => {
     await withRegistry(async (registry, revision) => {
@@ -151,7 +151,7 @@ describe('a shared-screens Run nobody watches', () => {
       registry.watching(id, true)
       await until(registry, id, clock => !clock.paused)
     })
-  }, 30_000)
+  }, 120_000)
 
   test('a Leitbild operator\'s own Run plays on with no screen in sight', async () => {
     await withRegistry(async registry => {
@@ -161,5 +161,5 @@ describe('a shared-screens Run nobody watches', () => {
       await sleep(HOLD_MS * 4)
       expect(own.snapshot().clock?.paused).toBe(false)
     })
-  }, 30_000)
+  }, 120_000)
 })

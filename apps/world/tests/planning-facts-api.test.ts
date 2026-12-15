@@ -22,7 +22,7 @@ const { guide: _guide, ...supplyRunWithoutGuide } = supplyRun
 test('planning facts are one published Run query: lazy, read-only, paged within 4 KB, with honest refusals', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'planning-facts-api-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
-  const workspaces = createWorldWorkspaceRuntimeRegistry({
+  const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, moduleState: createWorldModuleState({ dataDir }),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
     scenarioDefinitions: [...builtinScenarioDefinitions, { ...supplyRunWithoutGuide, id: 'planning-facts-roles', roles: [{ id: 'control', label: 'Controller', class: 'controller' as const }] }],

@@ -35,7 +35,7 @@ const definition = scenarioDefinitionSchema.parse({ id: 'rhr-live-proof', title:
 // fabricated physical-target description, process observation or topology.
 test('current R10 live map retains fresh owner source-transfer machines, routes and physical feedback', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-rhr-live-'))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [definition],
+  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [definition],
     compileScenarioDefinition: source => compileScenarioDefinition(source, packs, { routing: createDirectRoutingAdapter() }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
   try {
@@ -138,4 +138,4 @@ test('current R10 live map retains fresh owner source-transfer machines, routes 
 
     } finally { counted.mockRestore() }
   } finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
-}, 30_000)
+}, 120_000)

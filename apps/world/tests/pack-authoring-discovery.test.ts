@@ -47,7 +47,7 @@ test('owned pre-run model and exact Design capabilities work through the publish
   const dataDir = await mkdtemp(join(tmpdir(), 'world-cold-authoring-')), workspaceId = newWorkspaceId(), routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
   let connections = 0
-  const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
+  const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
     runtimeAdapters: assembly.runtimeAdapters.map(adapter => ({ ...adapter, connect: async config => { connections++; return adapter.connect(config) } })),
     workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), scenarioDefinitions: [],

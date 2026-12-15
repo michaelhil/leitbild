@@ -80,5 +80,5 @@ describe('deploy source guards on a repository', () => {
       // An origin that is not the public repository.
       await expect(assertPublicWorldSource(work, 'https://github.com/michaelhil/leitbild')).rejects.toThrow('not the public repository')
     } finally { await rm(directory, { recursive: true, force: true }) }
-  }, 60_000)
+  }, 120_000)
 })

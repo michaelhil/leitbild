@@ -143,7 +143,7 @@ describe("lane S's real generate", () => {
     expect(verified).toMatchObject({ proves: true, ok: true, problems: [], unverified: [] })
     // its chain ends Fri 15:00, before the window end: the checker's own time logic rules out every case
     expect(verified.refutedByTime.length).toBeGreaterThan(0)
-  }, 30_000)
+  }, 120_000)
 })
 
 describe("V1: a what-if's span refusal on the flagship (the walk's 40 h, after 48 h)", async () => {

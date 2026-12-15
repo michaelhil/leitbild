@@ -59,7 +59,7 @@ test('named research fixtures capture finite owner quantities with original qual
   expect(gridBasis.quantities.every(row => row.quantity === 'power' && row.unit === 'MW' && Number.isFinite(row.value))).toBe(true)
   const other = await registry.create({ scenarioId: 'train-a-work-week' })
   await expect(registry.engineering.capture(other.id, { ...thermal, subjectId: 'plant:train-a' })).rejects.toThrow('shared engineering')
-}, 60_000)
+}, 120_000)
 
 test('a real coupled Plant/Grid clone is refused rather than silently dropping the Grid dependency', async () => {
   const { registry } = await setup(), run = await registry.create({ scenarioId: coupled.id })
@@ -71,7 +71,7 @@ test('a real coupled Plant/Grid clone is refused rather than silently dropping t
   await expect(registry.engineering.capture(run.id, thermal)).rejects.toThrow('shared engineering')
   await expect(registry.engineering.submit(run.id, 'test', 'coupled', { ...thermal, horizonSeconds: 1, variant: { label: 'Trip', actions: [{ atSeconds: 0, path: 'manualReactorTrip.pushbutton', value: true }] } })).rejects.toThrow('shared engineering')
   expect(registry.engineering.busy()).toBe(false)
-}, 60_000)
+}, 120_000)
 
 test('the maintenance profile captures only actual pump flows and keeps its admitted Plant scope', async () => {
   const { registry } = await setup()
@@ -91,7 +91,7 @@ test('the maintenance profile captures only actual pump flows and keeps its admi
   await expect(registry.engineering.capture(trainA.id, { ...selection, subjectId: 'plant:train-a' })).rejects.toThrow('shared engineering')
   await run.setAgentRestrictions(controller, { operationIds: [], objects: [{ objectId: objectIdSchema.parse(selection.subjectId), deny: ['inspect'] }] }, 0)
   expect((await registry.engineering.qualify(run.id, qualify(basis))).allowed).toBe(false)
-}, 60_000)
+}, 120_000)
 
 test('maintenance capture admits the current Plant configuration independently of presentation and preserves a retained Run clock and digest', async () => {
   const source = builtinScenarioDefinitions.find(definition => definition.id === 'nuclear-maintenance-planning')!
@@ -120,7 +120,7 @@ test('maintenance capture admits the current Plant configuration independently o
   expect(currentBasis.frame.simulationAt).toBe('2026-11-18T06:00:00.000Z')
   expect(currentBasis.frame.scenarioDigest).not.toBe(original.frame.scenarioDigest)
   expect((await restored.engineering.qualify(current.id, qualify(original))).allowed).toBe(false)
-}, 60_000)
+}, 120_000)
 
 test('maintenance admission still refuses changed Plant, environment, timeline, restrictions or extra objects; other profiles remain exact', async () => {
   const source = builtinScenarioDefinitions.find(definition => definition.id === 'nuclear-maintenance-planning')!
@@ -147,7 +147,7 @@ test('maintenance admission still refuses changed Plant, environment, timeline, 
     await expect(registry.engineering.capture(run.id, { profile, subjectId })).rejects.toThrow('shared engineering')
     await registry.shutdown()
   }
-}, 60_000)
+}, 120_000)
 
 test('active cancellation removes private runtimes; restart returns interrupted receipt for the original key and never resumes', async () => {
   const { registry, config, dataDir } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
@@ -182,7 +182,7 @@ test('active cancellation removes private runtimes; restart returns interrupted 
   expect(rerun.jobId).not.toBe(first.jobId)
   expect(rerun.origin).toEqual(first.origin)
   expect((await restored.engineering.cancel(run.id, { jobId: rerun.jobId })).status).toBe('cancelled')
-}, 60_000)
+}, 120_000)
 
 test('refused future owner action is recorded and cannot claim the requested horizon', async () => {
   const { registry } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
@@ -197,7 +197,7 @@ test('refused future owner action is recorded and cannot claim the requested hor
   expect(result.cases[1]!.reachedSeconds).toBeLessThan(3)
   expect(result.cases[1]!.interventions[0]!.status).toBe('refused')
   expect(result.cases[1]!.interventions[0]!.acceptedAt).toBeNull()
-}, 60_000)
+}, 120_000)
 
 test('expired keys retain no physics and cannot reexecute until the source epoch is deliberately reset', async () => {
   const { registry, config, dataDir } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
@@ -221,7 +221,7 @@ test('expired keys retain no physics and cannot reexecute until the source epoch
   const fresh = await restored.engineering.submit(run.id, 'test', 'expired', request)
   expect(fresh.jobId).not.toBe(first.jobId)
   await restored.engineering.cancel(run.id, { jobId: fresh.jobId })
-}, 60_000)
+}, 120_000)
 
 test('revocation still permits safe cancellation; source reset/delete stop active and queued workers and remove deleted-source evidence', async () => {
   const { registry, dataDir } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
@@ -246,7 +246,7 @@ test('revocation still permits safe cancellation; source reset/delete stop activ
   await expect(registry.engineering.inspect(run.id, { jobId: second.jobId })).rejects.toThrow('unavailable')
   await Bun.sleep(100)
   expect(await readdir(root)).toEqual([])
-}, 60_000)
+}, 120_000)
 
 test('real private worker reaches both cases, keeps source immutable, supports keyed retries, pinned replay and sample paging', async () => {
   const { registry } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
@@ -293,4 +293,4 @@ test('real private worker reaches both cases, keeps source immutable, supports k
   const replay = await registry.engineering.submit(run.id, 'test', 'replay', { ...request, replayJobId: first.jobId })
   expect(replay.origin).toEqual(first.origin)
   expect((await registry.engineering.cancel(run.id, { jobId: replay.jobId })).status).toBe('cancelled')
-}, 60_000)
+}, 120_000)

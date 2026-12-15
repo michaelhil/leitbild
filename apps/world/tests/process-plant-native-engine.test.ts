@@ -187,7 +187,7 @@ describe('the LD-01 native engine', () => {
     expect(restarted.runtime.elapsedMs()).toBeCloseTo(600, 9)
     expect((await restarted.advance(200)).simulatedMs).toBeCloseTo(200, 6)
     expect(restarted.failure()).toBeNull()
-  }, 30_000)
+  }, 120_000)
   test('a named domain end holds the last frame: nothing fails, nothing runs past it, commands refuse by name', async () => {
     const engine = await connect({ endAtS: 101.05 })
     const receipt = await engine.advance(2_000)

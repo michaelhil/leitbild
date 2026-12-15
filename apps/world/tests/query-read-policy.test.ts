@@ -42,7 +42,7 @@ const withWorld = async (body: (context: {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-read-policy-'))
   const workspaceId = newWorkspaceId(), routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
-  const workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
+  const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
     runtimeAdapters: wrap ? assembly.runtimeAdapters.map(wrap) : assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), scenarioDefinitions: [],
     compileScenarioDefinition: source => compileScenarioDefinition(source, worldPacks, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),

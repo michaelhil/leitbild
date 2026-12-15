@@ -45,7 +45,7 @@ const definition = async () => {
 
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'world-hidden-faults-'))
-  workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }), idleRuntimeCloseDelayMs: 600_000,
+  workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
     scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
   await workspaces.provision(workspaceId)
   // A person scripts the same fault an hour in, so the Run's timeline holds a scripted fault.

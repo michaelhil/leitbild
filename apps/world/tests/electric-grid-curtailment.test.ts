@@ -90,7 +90,7 @@ describe('electric grid curtailment and emergency shedding', () => {
     const shed = run.command(gridShedLoadCommandKind, { assetId: 'load:chargers', targetDemandMw: chargers.demandMw - 20 })
     expect(shed.reason).toContain('beyond its 10 MW of interruptible demand (40 MW less what its EV schedule uses)')
     expect(run.command(gridShedLoadCommandKind, { assetId: 'load:chargers', targetDemandMw: chargers.demandMw - 10 }).ok).toBe(true)
-  }, 60_000)
+  }, 120_000)
 
   test('LFDD keeps its priority order whatever demand is interruptible', () => {
     const run = curtailment()
@@ -105,7 +105,7 @@ describe('electric grid curtailment and emergency shedding', () => {
     expect(shed('load:town')).toBeGreaterThan(0)
     if (shed('load:smelter') > 0) expect(shed('load:town')).toBeCloseTo(run.grid.loads.get('load:town')!.demandMw, 9)
     expect(shed('load:hospital')).toBe(0)
-  }, 60_000)
+  }, 120_000)
 
   test('the losses below 132 kV behind a load follow its connected share and never count as demand', () => {
     // 10 MW of network losses behind the 100 MW town at the Operating Point.

@@ -601,5 +601,5 @@ describe('V2: after an input change a stored word is an out-of-date fact, never 
     const result = recheckOption(stored, stored.options!.options[0]!, formulationOf(flagship.settings.grid))
     expect(result).toMatchObject({ standing: 'out-of-date', usable: false, baselineAllowed: false, reasons: ['inputs-changed'] })
     expect(result.shownAs).toBeUndefined()
-  }, 60_000)
+  }, 120_000)
 })

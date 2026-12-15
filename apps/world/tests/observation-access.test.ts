@@ -131,7 +131,7 @@ describe('T06: the port reads only what its caller may', () => {
     expect((await aware.observations(red).declarations([redUnit]))[0]).toMatchObject({ objectId: redUnit })
     // The same Run on a Pack that never accepted the role obligations: refused before it reaches the Pack.
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-observation-side-'))
-    const registry = createSimulationRunRegistry({
+    const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir, workspaceId: newWorkspaceId(),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: [fixturePack] }),
       scenarioDefinitions: [sidedRunDefinition(nonce)].map(definition => scenarioDefinitionSchema.parse(definition)),

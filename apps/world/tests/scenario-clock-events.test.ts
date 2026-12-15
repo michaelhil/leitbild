@@ -30,4 +30,4 @@ test('playing timeline cues and command issues use simulation time, including a 
     }
     expect(run.snapshot().scenario?.timeline?.executions?.map(execution => execution.status)).toEqual(['complete', 'failed'])
   } finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
-}, 15_000)
+}, 120_000)

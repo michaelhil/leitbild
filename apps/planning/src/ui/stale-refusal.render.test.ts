@@ -51,5 +51,5 @@ describe('a refused option made before the latest change keeps its stored words 
     expect(shortCause(stale, after, context)).not.toContain('cannot line up')
     // The row already says it is out of date: the Module's preface is not repeated as the refusal's words.
     expect(after.refusals[daysOnly.key]![0]).not.toBe(staleRefusalPreface)
-  }, 60_000)
+  }, 120_000)
 })

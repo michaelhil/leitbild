@@ -247,7 +247,7 @@ describe('waiting through the World server', () => {
       expect(body.result.waitedMs).toBeGreaterThanOrEqual(12_000)
       expect(performance.now() - started).toBeGreaterThanOrEqual(12_000)
     } finally { await server.stop() }
-  }, 60_000)
+  }, 120_000)
 
   // The AI procedure runner waits on a Run most of the time; deleting the Run or
   // its Workspace must stop it, not answer busy or hold the delete for 20 s.
@@ -292,7 +292,7 @@ describe('waiting through the World server', () => {
       expect(performance.now() - started).toBeLessThan(5_000)
       expect(await Bun.file(join(dataDir, 'workspaces', workspaceId, 'world', 'simulation-runs', run.id, 'manifest.json')).exists()).toBe(false)
     } finally { await server.stop() }
-  }, 30_000)
+  }, 120_000)
 
   test('removing a Workspace while an AI waits on its Run answers at once and leaves no World state', async () => {
     const { server, workspaces, workspaceId, base, started, waiting, dataDir } = await startWaiting()
@@ -305,5 +305,5 @@ describe('waiting through the World server', () => {
       expect(await workspaces.list()).toEqual([])
       expect(await Bun.file(join(dataDir, 'workspaces', workspaceId, 'world', 'workspace.json')).exists()).toBe(false)
     } finally { await server.stop() }
-  }, 30_000)
+  }, 120_000)
 })

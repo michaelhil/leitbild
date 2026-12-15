@@ -331,7 +331,7 @@ describe('side views on World-direct routes', () => {
     // Compilation admits the role-aware fixture Pack, but this Run resolves it
     // without the opt-in: the invariant compile enforces has failed here.
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-role-unaware-'))
-    const registry = createSimulationRunRegistry({
+    const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir,
       workspaceId: newWorkspaceId(),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: [fixturePack] }),

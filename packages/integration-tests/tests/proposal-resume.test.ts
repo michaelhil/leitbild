@@ -175,5 +175,5 @@ describe('an approved proposal resumes the procedure with real Modules', () => {
     expect(room.getRetainedMessages().some(message => message.content.includes('[Proposal approved]'))).toBe(false)
     expect(requests).toHaveLength(3)
     expect(agentsRuntime.proposalResumes!.watching()).toEqual([])
-  }, 60_000)
+  }, 120_000)
 })

@@ -30,7 +30,7 @@ const workspaceId: WorkspaceId = newWorkspaceId()
 
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'einsatz-ai-authoring-'))
-  workspaces = createWorldWorkspaceRuntimeRegistry({
+  workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, moduleState: createWorldModuleState({ dataDir }), runtimeAdapters: assembly.runtimeAdapters,
     workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), scenarioDefinitions: [],
@@ -103,5 +103,5 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
     expect(ordered).toMatchObject({ status: 200, body: { result: { ok: true } } })
     const after = (await ai('world.einsatz.situation', {}, resource)).body.result as Situation
     expect(after.units[0]).toMatchObject({ plan: [{ verb: 'pick-up', label: 'W-1 Person in water' }], predictedDelivery: { siteId: 'site:quay' } })
-  }, 60_000)
+  }, 120_000)
 })

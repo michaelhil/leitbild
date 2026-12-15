@@ -26,7 +26,7 @@ const authored = (id: string, unitTypes: ReadonlyArray<Record<string, unknown>>)
 test('a Definition is stored published when it is seeded, created, previewed and updated: every library type written out and noted', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'scenario-publish-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
-  const registry = createSimulationRunRegistry({
+  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [supply], runtimeAdapters: assembly.runtimeAdapters,
     compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),

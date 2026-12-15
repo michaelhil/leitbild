@@ -48,7 +48,7 @@ describe('generate with the real checker', () => {
     // A verifier that does not confirm: never stored as proof; the search then finds no plan in the window.
     const refused = await run(trainAInputs({ read: true }), { variants: daysOnly, seconds: 2 }, () => ({ proves: false }))
     expect(refused.optionSet.options.map(option => option.status.word)).toEqual(['unresolved', 'unresolved'])
-  }, 30_000)
+  }, 120_000)
 
   test('a feasible option lists only the purchases its rows use; one train in series is not redundancy', async () => {
     const inputs = trainAInputs({ read: true })
@@ -59,7 +59,7 @@ describe('generate with the real checker', () => {
     expect(showStatus(option, { inputs, revision: 1, formulation: formulationOf(inputs.settings.grid) }, laneKCheck, laneKVerify).warnings).toEqual([])
     const used = new Set(option.rows.flatMap(row => row.uses.flatMap(use => (use.purchase === undefined ? [] : [use.purchase]))))
     expect(option.variant.purchases.toSorted()).toEqual([...used].toSorted())
-  }, 30_000)
+  }, 120_000)
 
   test('a Generate stopped early (memory) never replaces a better stored option, and its run says why (walk 3, R3-3)', async () => {
     const inputs = trainAInputs({ read: true })

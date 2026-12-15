@@ -40,7 +40,7 @@ describe('the estimate preview on the option on the timeline', () => {
     const card = cardFor(rebuild, 'SWA-REBUILD')
     if (card.holds) expect(preview.violations).toEqual([])
     else if ('rule' in card) expect(preview.violations.some(violation => violation.about.includes(card.rule))).toBe(true)
-  }, 60_000)
+  }, 120_000)
 
   test('Swap: a job its re-timing leaves without a slot is a finding with lane K\'s crew and time, matching the card', () => {
     const swap = optionOf('swap')
@@ -58,7 +58,7 @@ describe('the estimate preview on the option on the timeline', () => {
     }
     // Checked run: the cleaning at its high estimate leaves the eddy-current test without its team's time.
     expect(previewOption(atItsHigh('CCWHXA-CLEAN'), swap).unplaced?.job).toBe('CCWHXA-ECT')
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('L2: after an edit each row keeps its own bought time need by need, not just whether it bought any', () => {

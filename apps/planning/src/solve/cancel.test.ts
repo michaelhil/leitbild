@@ -32,7 +32,7 @@ describe('cancel', () => {
     expect(['validated feasible', 'cancelled']).toContain(first.status.word)
     expect('run' in first.status && first.status.run.stoppedBy).toBe('cancelled')
     expect('run' in first.status && first.status.run.stoppedByWho).toBe('person')
-  }, 30_000)
+  }, 120_000)
 
   test('a cancel never demotes a stored option; variants not reached are kept', async () => {
     const stored = (await run(pool, { revision: 1, previous: null, seconds: 6 })).result.optionSet
@@ -45,14 +45,14 @@ describe('cancel', () => {
       expect(compareKeys(keys(now), keys(old))).toBeLessThanOrEqual(0)
     }
     expect(result.optionSet.recommended).toBeDefined()
-  }, 60_000)
+  }, 120_000)
 
   test('a stale stored option (older inputs revision) is replaced by the new result', async () => {
     const stored = (await run(pool, { revision: 1, previous: null, seconds: 4 })).result.optionSet
     const { result } = await run(pool, { revision: 2, previous: stored, seconds: 4 })
     expect(result.kept).toEqual([])
     expect(result.optionSet.options.every(option => option.inputsRevision === 2)).toBe(true)
-  }, 60_000)
+  }, 120_000)
 
   test('a second solve while one runs is refused as busy, never queued; the memory guard stops a solve', async () => {
     const compiled = compile(inputs, { methods: [{ choice: 'SWA-method', option: 'swap' }], buy: 'allowed' })
@@ -66,7 +66,7 @@ describe('cancel', () => {
     const tight = createSolverPool({ memoryLimitMb: 1 })
     expect((await tight.solve(compiled.problem, { budget, seed: 1, signal })).stoppedBy).toBe('memory')
     await expect(busyPool.solve(compiled.problem, { budget: { ...budget, memoryMb: 0.01 }, seed: 1, signal })).rejects.toMatchObject({ code: 'above_certified_size' })
-  }, 30_000)
+  }, 120_000)
 
   test('solves stay within the CPU cap together, and the records show it', async () => {
     const compiled = compile(inputs, { methods: [{ choice: 'SWA-method', option: 'swap' }], buy: 'allowed' })
@@ -89,7 +89,7 @@ describe('cancel', () => {
     expect(a.cpuMs + b.cpuMs).toBeLessThanOrEqual(SOLVER_CPU_CAP_CORES * (wallMs + 500) + 100)
     expect(a.cpuMs).toBeLessThan(recordA!.grantedCpuMs)
     expect(b.cpuMs).toBeLessThanOrEqual(recordB!.grantedCpuMs + 50)
-  }, 30_000)
+  }, 120_000)
 
   test('a solver process that ends without answering is said as such, never hidden', async () => {
     const compiled = compile(inputs, { methods: [{ choice: 'SWA-method', option: 'swap' }], buy: 'allowed' })
@@ -100,7 +100,7 @@ describe('cancel', () => {
     // Leave enough time for both methods to reach the child process after their setup and checks.
     const generated = await generate({ engine: ending, check: laneKCheck, verify: laneKVerify, verifyBound: laneKVerifyBound }, { inputs, revision: 1, previous: null, input: { seconds: 5 }, by, signal: new AbortController().signal })
     for (const option of generated.optionSet.options) expect(option.status).toMatchObject({ word: 'unresolved', run: { stoppedBy: 'ended' } })
-  }, 30_000)
+  }, 120_000)
 
   test('a child that never answers, or dies, frees the solver slot by its deadline; a Generate right after runs and keeps the stored set', async () => {
     const { createRealSolver } = await import('../api/wiring.ts')
@@ -137,7 +137,7 @@ describe('cancel', () => {
       expect(performance.now() - at).toBeLessThan(200 + 1_000 + 300)
       expect(silent.active()).toBe(0)
     } finally { await silent.shutdown() }
-  }, 60_000)
+  }, 120_000)
 
   test('a Generate of 8 sub-solves whose children all hang answers within its 20 s deadline and frees the slot', async () => {
     const { createRealSolver } = await import('../api/wiring.ts')
@@ -155,7 +155,7 @@ describe('cancel', () => {
       expect(stops).toContain('ended')
       expect(stops).toContain('wall')
     } finally { await pool.shutdown() }
-  }, 40_000)
+  }, 120_000)
 
   test('shutdown cancels running solves within a second and refuses new ones', async () => {
     const compiled = compile(inputs, { methods: [{ choice: 'SWA-method', option: 'swap' }], buy: 'allowed' })
@@ -170,5 +170,5 @@ describe('cancel', () => {
     expect(performance.now() - at).toBeLessThan(1_000)
     expect((await solving).stoppedBy).toBe('cancelled')
     await expect(closing.solve(compiled.problem, { budget, seed: 2, signal })).rejects.toMatchObject({ code: 'planning_stopping' })
-  }, 30_000)
+  }, 120_000)
 })

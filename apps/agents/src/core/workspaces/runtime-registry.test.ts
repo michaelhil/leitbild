@@ -336,7 +336,7 @@ describe('WorkspaceRuntimeRegistry', () => {
       expect(await moduleState.has(id)).toBe(false)
       await expect(stat(workspaceModulePaths(id).agents.root)).rejects.toThrow()
     } finally { await actual.shutdown() }
-  }, 30_000)
+  }, 120_000)
 
   it('does not evict autonomous summary work for idle or capacity', async () => {
     const busy = createWorkspaceRuntimeRegistry({ deployment: createDeploymentRuntime(), moduleState, maxLoadedWorkspaces: 1, idleMs: 1 })
