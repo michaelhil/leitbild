@@ -113,7 +113,8 @@ The check refuses a job in which
 - a part heavier than 25 kg (ISO 11228-1, one person) moves without lifting gear, with gear that carries less than it can weigh, or with
   fewer than two people there;
 - an opening is left uncovered, a cover is left on, a part is left off, a joint does not end where it stood before the work;
-- a step needs a list of sentences, and one of them is not so, has ended since, or came true out of the order of the list;
+- a step needs a list of sentences, and one of them is not so, has ended since, or came true out of the order of the list; or the step is not
+  called critical;
 - a joint is set that the model does not have, that only follows another, or past its end (this one stops the build of the library);
 - a hold gives a sentence nobody asks for, so that nobody would miss it.
 

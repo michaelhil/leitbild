@@ -104,6 +104,7 @@ export function faults(job: Job, card: ComponentCard): string[] {
     for (const [id, to] of Object.entries(step.set ?? {})) { if (pose[id] === undefined) say(`it moves ${id}, and the job does not say where that stands before the first step`); else if (pose[id] === to) say(`${id} stands there already`); pose[id] = to; }
     const now = (x: string) => { if (!so.has(x)) so.set(x, i); };
     for (const x of step.hold?.then ?? []) { if (!asked.has(x)) say(`"${x}" is asked for by no part, so this hold could be dropped and nobody would notice`); now(x); }
+    if (step.needs && !step.critical) say("it may only be done when a whole list is so, and the step does not call it critical");
     for (const n of step.needs ?? []) {
       const all = list(whole, n); if (!all.length) say(`the component has no list of sentences "${n}"`);
       for (const x of all) if (!so.has(x)) say(`it needs "${x}" (${n}), and no step or hold before this says so`);
