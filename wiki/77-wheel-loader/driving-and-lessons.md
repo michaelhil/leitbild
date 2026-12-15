@@ -38,7 +38,7 @@ tags: [wheel-loader, driving, simulation, training, remote-operation]
 | Float: the arms follow the ground | B | none |
 | Horn; engine off and on | H; Esc | B; none |
 | Next view; sound on and off | C; M | View; none |
-| Start, wait, go on | Enter, or simply drive: any of its keys starts it | Menu |
+| Start, pause, continue (the button pulses while it waits) | Enter, or simply drive: any of its keys starts it | Menu |
 
 - **Return to dig and float are refused with a load in the bucket,** and the line says why. Before that rule, one slip of a finger spilt 3.5 t.
 - **The small line at the foot** shows load, edge height, bucket angle, pedals, levers, and whatever is switched on. It moves, grows at its corner and opens for everything else: lever lock, added delay, all switches.
@@ -131,8 +131,8 @@ A walk round the machine before starting; a lesson on the remote station (delay,
 - **Distance.** A picture has no depth; everybody stops too early or too late at first. The bucket's shadow on the lorry helps most.
 - **Their own levers.** Most machines of this kind have two levers and a steering wheel; this one has the single lever and the steering lever, both extras. With two levers, tipping is *forward* and not to the right.
 - **Ground.** No mud, ruts, slope or wet gravel, and no big stone that stops the bucket.
-- **Sound.** Engine, wheels, blows, horn and reversing signal are there; digging, pouring gravel and the pumps are not. The first sound was "super-annoying" (the owner). The engine is now heard an octave below its real beat,
-  twice muffled, and all of it some 16 dB quieter to the ear. The owner has not heard that one yet.
+- **Sound.** Engine, wheels, blows, horn and reversing signal are there, and gravel that is dug or poured, as loud as there is much of it; the pumps are not. The first sound was "super-annoying" (the owner). The engine is now heard an octave below its real beat,
+  twice muffled, and all of it some 15 dB quieter to the ear: "better for sure" (the owner).
 - **People.** Nobody walks in this yard. In a real one that is the first danger.
 
 It is practice for the order of the work and not a qualification. In a published trial with three experienced operators, loading by remote control took 70 % longer a round and moved 42 % less ([study, 2018](https://www.ijeetc.com/uploadfile/2018/0720/20180720114614171.pdf)).

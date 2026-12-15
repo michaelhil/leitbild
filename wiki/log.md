@@ -3266,3 +3266,6 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 - "the sound is super-annoying, needs to be much more subtle and low-rpm like a diesel engine": an octave lower, muffled, some 16 dB quieter to the ear, no pump. With so little sound the upper bound made earlier that evening is not needed and is gone.
 - "the mountain of gravel gets in the way": gravel sinks out of the line of sight, the wall goes, the lorry is seen through.
 - "swtich between 1st person and 3rd person view": cab and outside stand side by side in the simple line.
+
+**21:08** — The owner's second drive, on the trial copy: "smoother and the sound is better for sure, but occasioanlly the wheels stop turning even thou the digger is still moving". The wheels did stand for half of every turn, also in the released version; mended and tested ([what went wrong](77-wheel-loader/how-it-was-done.md#what-went-wrong-and-how-it-was-put-right)).
+Also on their word: gravel is heard when it is dug or poured; the button says *Continue* instead of *Go on*, and pulses while the run waits.

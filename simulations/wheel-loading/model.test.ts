@@ -170,6 +170,10 @@ describe("the simple way", () => {
     const m = open(ours, "yard"); m.state.x = -500; for (let i = 0; i < 6; i++) { m.run.steer!({ go: 1 }); m.run.go(.5); m.run.steer!({}); m.run.go(.5); expect(m.run.settings.direction).toBe("forward"); } expect(read(m).speed).toBeGreaterThan(4); expect(m.state.x).toBeGreaterThan(-497);
     m.run.steer!({ go: 1 }); m.run.go(4); m.run.steer!({ go: -1 }); m.run.go(1.5); expect(m.state.v).toBeLessThan(-.1);
   });
+  test("every wheel turns on and on, as far as its joint goes and round again, as fast as the ground passes under it", () => {
+    const l = open(ours, "yard"), wheels = ["front-left", "front-right", "rear-left", "rear-right"].map((w) => "wheel-" + w); l.run.steer!({ go: -1 }); l.run.go(4); let was = read(l);
+    for (let i = 0; i < 240; i++) { l.run.go(1 / 60); const is = read(l); for (const w of wheels) { expect(is[w]!).toBeWithin(-.5, .5001); const d = is[w]! - was[w]!, turned = d - Math.round(d); expect(turned * 2 * Math.PI * .85 * 60 / l.state.v).toBeWithin(.8, 1.2); } was = is; }
+  });
   test("he is slower in a bend than straight on, and slower still with the arms up", () => { const [straight, bent, up] = [{ go: 1, turn: 0 }, { go: 1, turn: 1 }, { go: 1, turn: 0 }].map((h, i) => { const m = open(ours, "yard"); Object.assign(m.state, { x: -500, lift: i > 1 ? .7 : .05 }); m.run.steer!(h); m.run.go(6); return read(m).speed!; }); expect(straight!).toBeGreaterThan(bent! + 2); expect(bent!).toBeGreaterThan(up! + 2); });
   test("turn is a place: the bend goes all the way there, and back to straight only while it rolls", () => {
     const m = open(ours, "yard"); m.run.steer!({ go: 1, turn: 1 }); m.run.go(4); expect(read(m).bend).toBeGreaterThan(33); m.run.steer!({ go: 1 }); m.run.go(3); expect(Math.abs(read(m).bend!)).toBeLessThan(2); m.run.steer!({}); m.run.go(3); m.run.steer!({ turn: -1 }); m.run.go(3); const bend = read(m).bend!; expect(bend).toBeLessThan(-30); m.run.steer!({}); m.run.go(4); expect(read(m).bend).toBeCloseTo(bend, 0);
