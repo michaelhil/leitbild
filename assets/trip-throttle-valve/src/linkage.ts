@@ -126,13 +126,12 @@ export const components: GroupModule["components"] = {
     const footStud = k.merge(barStud(c, zj - g1 - ft - nh - sd / 3, zj + ft + nh + sd / 3), k.translate(nut(k, af, nh, sd / 2 + gap / 2, e / 2), [0, 0, zj + ft]), k.translate(nut(k, af, nh, sd / 2 + gap / 2, e / 2), [0, 0, zj - g1 - ft - nh]));
     const foot = { steel: [aim(k, flat, [xc, 0, zj], [0, 0, 1]), aim(k, flat, [xc, 0, zj - g1], [0, 0, -1]), pipe(k, [[xc, 0, zj - g1 - ft - neck], [xc, 0, -floor]], po / 2, pi / 2, SMALL)],
       studs: k.translate(around(k, k.translate(footStud, [circle / 2, 0, 0]), n, Math.PI / n), [xc, 0, 0]), gasket: k.translate(gasket, [xc, 0, zj - g1]) };
-    const steel = [along(k.translate(flat, [0, 0, x0])), pipe(k, bends(line, bend, 8), po / 2, pi / 2, SMALL), ...foot.steel];
-    // the sheet round the insulation: straight pieces, the bend made of gores, a band over every seam and along the way down
-    const way = bends(cover, bend, c.p("pipe.gores")), lap = (lag / 2) * Math.tan(Math.PI / 4 / c.p("pipe.gores"));
-    const gores = way.slice(1).map((b, i) => { const a = way[i]!, d = norm(sub(b, a)), first = i === 0, last = i === way.length - 2; return pipe(k, [first ? a : sub(a, mul(d, lap)), last ? b : add(b, mul(d, lap))], lag / 2, po / 2 + gap, BIG / 2); });
+    const steel = [along(k.translate(flat, [0, 0, x0])), pipe(k, bends(line, bend, c.p("pipe.gores") * 2), po / 2, pi / 2, SMALL), ...foot.steel];
+    // the sheet round the insulation, one solid so that a cut shows no seams in it; a band where the bend's pieces meet and along the way down
+    const pieces = c.p("pipe.gores"), way = bends(cover, bend, pieces), jacket = pipe(k, bends(cover, bend, pieces * 2), lag / 2, po / 2 + gap, BIG / 2);
     const ring = (at: Vec3, d: Vec3) => aim(k, ringOf(k, lag / 2 - e, lag / 2 + e, -band / 2, band / 2, BIG / 2), at, d);
     const seams = way.slice(1, -1).map((q, i) => ring(q, norm(sub(way[i + 2]!, way[i]!)))), down = Array.from({ length: c.p("pipe.bands") }, (_, i) => ring([xc, 0, way.at(-2)![2] - ((way.at(-2)![2] - zl) * (i + 1)) / (c.p("pipe.bands") + 1)], [0, 0, 1]));
-    const sheet = [...gores, ring([xl + band, 0, 0], [1, 0, 0]), ...seams, ...down, ring([xc, 0, zl + band], [0, 0, 1])];
+    const sheet = [jacket, ring([xl + band, 0, 0], [1, 0, 0]), ...seams, ...down, ring([xc, 0, zl + band], [0, 0, 1])];
     const ground = k.translate(ringOf(k, po / 2 + gap, sleeve / 2, -floor, -floor + sh, BIG / 2, e * 2), [xc, 0, 0]);
     const side = (m: ReturnType<typeof turned>[]) => [...m, ...m.map((x) => k.rotate(x, [0, 0, 1], Math.PI))];
     return [k.part("pipe_steel", ...side(steel)), k.part("lagging", ...side(sheet)), k.part("stud_steel", ...side([studs, foot.studs])), k.part("gasket", ...side([along(k.translate(gasket, [0, 0, L])), foot.gasket])), k.part("concrete_grey", ...side([ground]))];
