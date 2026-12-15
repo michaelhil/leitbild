@@ -1,10 +1,12 @@
 // A simulation of a component, as the component page runs it: what a person sets, what happened, what they read over time, and the clock.
 // What is simulated, and how, is the simulation's own (simulations/); component-app.ts owns the page. Nothing here knows a component by name.
 import type { ComponentCard, Fact } from "../../shared/component-card.ts";
+import type { RoomRelease } from "../../shared/room.ts";
 import type { Note, Read, Reading, Run, Settings, Simulation } from "../../shared/simulation.ts";
 import type { At } from "./component-address.ts";
 import { KNOWN, number, sign } from "./component-facts.ts";
 import { button, h, refill } from "./dom.ts";
+import type { Drive } from "./drive-stage.ts";
 
 /** How many times faster than life it can run where it says nothing of its own, and how many seconds its curves show at life speed: the curves move equally fast at each. */
 const FASTER = [1, 10, 60], WINDOW = 60;
@@ -13,10 +15,13 @@ const SLOWER = 60;
 /** The curves: their own units across and down, milliseconds between two drawings. */
 const WIDE = 300, HIGH = 36, EVERY = 60;
 
-export interface Running { head: Node[]; body: Node[]; note: string; bar: Node[]; aside?: HTMLElement; /** puts the model as the run is now, once it is there */ stand(): void; stop(): void }
+/** What a key of a run's table is called, by the letter at its place on an English keyboard; nothing for what is no key. */
+export const keyCap = (by: readonly string[] = []) => by.find((k) => !/^-?(axis|button|station:)/.test(k))?.replace(/^(Key|Digit|Arrow)/, "").replace(/(Left|Right|ape)$/, "");
+
+export interface Running { head: Node[]; body: Node[]; note: string; bar: Node[]; aside?: HTMLElement; /** It draws a picture of its own over the model's (a machine that is steered): when that is there */ ready?: Promise<void>; /** puts the model as the run is now, once it is there */ stand(): void; stop(): void }
 /** What the page does for it: shows a fact, lights places of the model (a part, or "part:material"), marks those past a limit, puts joints
  *  where they stand now and turns parts by an angle. */
-export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; move(joints: Readonly<Record<string, number>>, parts: readonly string[], angle: number): void; /** says in the address how it began and what is set */ note(change: At): void }
+export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; move(joints: Readonly<Record<string, number>>, parts: readonly string[], angle: number): void; /** says in the address how it began and what is set */ note(change: At): void; /** where a machine that is steered is drawn, and its model */ stage?: HTMLElement; release?: RoomRelease }
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, has: Record<string, string | number>) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(has)) e.setAttribute(k, String(v)); return e; };
 const place = (r: Reading) => r.part && (r.made ? `${r.part}:${r.made}` : r.part);
@@ -37,27 +42,27 @@ interface Plot { reading: Reading; marks: { at: number; label: string; low: bool
 /** `shown`: what the address says: where it `start`s and what is `set.<setting>` otherwise than usual then. Such a run waits at 0:00, so that
  *  nobody misses what follows. */
 export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: Page): Running {
-  const { values, joints = {} } = card.simulation!, turning = sim.turns?.parts ?? [], moved = Object.entries(joints), speeds = sim.speeds ?? FASTER;
-  let run!: Run, start = "", usual: Settings = {}, playing = true, faster = speeds[0]!, samples: Sample[] = [], changes: number[] = [], look: number | undefined, pointed: Read, angle = 0, frame = 0, last = performance.now(), drawn = 0;
+  const { values, joints = {} } = card.simulation!, turning = sim.turns?.parts ?? [], moved = Object.entries(joints), speeds = sim.speeds ?? FASTER, steered = !!sim.controls && !!page.stage && !!page.release;
+  let run!: Run, start = "", usual: Settings = {}, playing = true, faster = speeds[0]!, samples: Sample[] = [], changes: number[] = [], look: number | undefined, pointed: Read, angle = 0, frame = 0, last = performance.now(), drawn = 0, drive: Drive | undefined, gone = false, stood = "";
   const noted = () => page.note({ ...Object.fromEntries(Object.keys(shown).filter((k) => k.startsWith("set.")).map((k) => [k, undefined])), start: start === sim.starts[0]!.id ? undefined : start, ...Object.fromEntries(sim.settings.map((s) => ["set." + s.id, run.settings[s.id] === usual[s.id] ? undefined : run.settings[s.id]])) });
   function begin(from: string, at: At = {}) {
     run = sim.begin(values, from); start = from; usual = run.settings;
     const other = sim.settings.flatMap((s) => { const o = s.options.find((x) => x.id === at["set." + s.id]); return o && o.id !== usual[s.id] && !run.cannot(s.id, o.id) ? [[s.id, o.id]] : []; });
-    if (other.length) run.set(Object.fromEntries(other)); playing = !other.length; samples = [{ t: 0, is: run.read() }]; changes = []; look = undefined; noted();
+    if (other.length) run.set(Object.fromEntries(other)); playing = !other.length && !steered; samples = [{ t: 0, is: run.read() }]; changes = []; look = undefined; noted();
   }
   /** The model as these readings say. */
   const stand = (is: Read) => page.move(Object.fromEntries(moved.map(([id, { by, times }]) => [id, ends(is[by]!)[1] * times])), turning, angle);
   begin((sim.starts.find((s) => s.id === shown.start) ?? sim.starts[0]!).id, shown);
 
   // ---- what a person sets
-  const settings = h("div", "cp-set");
+  const settings = h("div", "cp-set"), choose = (id: string, option: string) => { if (run.settings[id] === option || run.cannot(id, option)) return; run.set({ [id]: option }); changes.push(run.time); noted(); sample(); drawSettings(); draw(); drive?.changed(); };
   const drawSettings = () => refill(settings, ...sim.settings.map((s) => {
-    const why = s.options.map((o) => run.cannot(s.id, o.id)).find((x) => x);
-    return h("div", null, h("span", null, s.label, why ? h("small", null, why) : null), h("span", "cp-ways", ...s.options.map((o) => {
-      const b = button(o.label, () => { if (run.settings[s.id] === o.id || run.cannot(s.id, o.id)) return; run.set({ [s.id]: o.id }); changes.push(run.time); noted(); sample(); drawSettings(); draw(); });
+    const why = s.options.map((o) => run.cannot(s.id, o.id)).find((x) => x), caps = s.options.map((o) => steered ? keyCap(o.by) : undefined), same = caps[0] && caps.every((k) => k === caps[0]), cap = (k?: string) => k ? h("kbd", null, k) : null;      // a key that goes to the next position stands beside the name
+    return h("div", null, h("span", null, s.label, same ? cap(caps[0]) : null, why ? h("small", null, why) : null), h("span", "cp-ways", ...s.options.map((o, i) => {
+      const b = button(o.label, () => choose(s.id, o.id)); if (!same && caps[i]) b.append(cap(caps[i])!);
       b.setAttribute("aria-pressed", String(run.settings[s.id] === o.id)); b.setAttribute("aria-label", `${s.label}: ${o.label}`); if (run.cannot(s.id, o.id)) b.setAttribute("aria-disabled", "true"); return b;
     })));
-  }), h("div", "cp-again", h("span", null, "Start again"), h("span", "cp-starts", ...sim.starts.map((s) => button(s.label, () => { begin(s.id); drawBar(); drawSettings(); draw(); })))));
+  }), h("div", "cp-again", h("span", null, "Start again"), h("span", "cp-starts", ...sim.starts.map((s) => button(s.label, () => { begin(s.id); drive?.begin(); drawBar(); drawSettings(); draw(); })))));
 
   // ---- what happened, the latest on top: it stays, so that nobody has to catch it
   const notes = h("ol", "cp-notes"); notes.setAttribute("role", "log"); notes.setAttribute("aria-label", "What happened"); notes.tabIndex = 0;
@@ -104,21 +109,21 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
       p.cross.style.display = look === undefined ? "none" : ""; p.cross.setAttribute("x1", x(at.t).toFixed(1)); p.cross.setAttribute("x2", x(at.t).toFixed(1));
     }
     from0.textContent = clock(from); to0.textContent = clock(to); at0.textContent = look === undefined ? "" : clock(at.t); at0.style.left = x(at.t) / WIDE * 100 + "%";
-    pointed = at.is; time.textContent = clock(run.time); page.mark(past); drawNotes(run.notes()); if (moved.length) stand(pointed);
+    pointed = at.is; time.textContent = clock(run.time); page.mark(past); drawNotes(run.notes()); if (moved.length && !steered) stand(pointed);
   }
 
   // ---- the clock
-  const time = h("span", "cp-count"), play = button("", () => { playing = !playing; drawBar(); }, "cp-tool cp-main"), paces = h("span", "cp-ways"); paces.title = "How many times faster than life"; time.title = "Time since the start";
+  const time = h("span", "cp-count"), go = (on = !playing) => { if (on === playing) return; playing = on; drive?.begun(on); drawBar(); }, play = button("", () => go(), "cp-tool cp-main"), paces = h("span", "cp-ways"); paces.title = "How many times faster than life"; time.title = "Time since the start";
   const drawBar = () => {
     play.textContent = playing ? "Pause" : run.time ? "Go on" : "Start";
     refill(paces, ...speeds.map((f) => { const b = button(number(f) + "×", () => { faster = f; drawBar(); draw(); }, "cp-tool"); b.setAttribute("aria-pressed", String(f === faster)); b.setAttribute("aria-label", f === 1 ? "As fast as life" : `${number(f)} times faster than life`); return b; }));
   };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, spins = turning.length > 0 && !calm;
   function tick(now: number) {
-    const real = Math.min(1, (now - last) / 1000); last = now; frame = requestAnimationFrame(tick); if (!playing) return;
-    run.go(real * faster);
+    const real = Math.min(steered ? .1 : 1, (now - last) / 1000); last = now; frame = requestAnimationFrame(tick); drive?.steer(real, playing); if (!playing) { drive?.show(real, false); return; }
+    run.go(real * faster); const set = Object.values(run.settings).join(); if (set !== stood) { stood = set; drawSettings(); drive?.changed(); }
     const is = run.read(); if (spins) angle = (angle + ends(is[sim.turns!.by]!)[1] * 2 * Math.PI / 60 * real / SLOWER) % (2 * Math.PI);
-    if (spins || moved.length) stand(look === undefined ? is : pointed);
+    if (drive) drive.show(real, true); else if (spins || moved.length) stand(look === undefined ? is : pointed);
     if (now - drawn > EVERY) { drawn = now; sample(); draw(); }
   }
 
@@ -127,8 +132,10 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   const weak = facts.filter((f) => KNOWN[f.known ?? ""]?.tone === "weak").length, fold = h("details", "cp-fold", h("summary", null, `The ${facts.length} values it runs on, ${weak} of them estimates`)); fold.ontoggle = () => { if (fold.open && fold.children.length < 2) fold.append(h("div", "cp-facts", ...facts.map(page.row))); };
 
   drawSettings(); drawBar(); draw(); frame = requestAnimationFrame((t) => { last = t; tick(t); });
+  // a machine that is steered stands in a yard of its own; the code for that is fetched only now
+  const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, bar: [play, time], release: page.release!, sim, joints, eye: shown.eye, run: () => run, angle: () => angle, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
   return {
     head: [h("p", "cp-about", sim.about)], body: [settings, notes, rows, h("h2", "cp-head2", "What to bear in mind"), h("ul", "cp-misses", ...sim.misses.map((x) => h("li", null, x))), fold], note: sim.note,
-    bar: [play, paces, time], ...(spins ? { aside: h("p", "cp-aside", `What turns is shown ${SLOWER} times slower`) } : {}), stand() { stand(pointed); }, stop() { cancelAnimationFrame(frame); page.move({}, turning, 0); page.light([]); page.mark({}); },
+    bar: steered ? [] : [play, paces, time], ...(ready ? { ready } : {}), ...(spins && !steered ? { aside: h("p", "cp-aside", `What turns is shown ${SLOWER} times slower`) } : {}), stand() { stand(pointed); }, stop() { gone = true; cancelAnimationFrame(frame); drive?.stop(); page.move({}, turning, 0); page.light([]); page.mark({}); },
   };
 }

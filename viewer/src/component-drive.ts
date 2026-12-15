@@ -1,0 +1,129 @@
+// A machine that a person drives, in its yard: the ground it digs, what lies in a bucket or on a lorry, what falls, the things around, and three
+// places to look from. It takes a run that has a place and a world (shared/simulation.ts), the model and a renderer; it knows no page and no
+// component by name. What the yard looks like is in drive-look.ts.
+import * as THREE from "three";
+import type { Field, Place, Run } from "../../shared/simulation.ts";
+import { moveParts } from "./component-view.ts";
+import { chance, Ground, REACH, sunward, surroundings, thing } from "./drive-look.ts";
+import type { PlacedAsset } from "./room-assets-renderer.ts";
+
+/** Where it is seen from. The model says where a seated person's eye and a rear camera are (datums, x the way they look). */
+export const EYES = [["cab", "Cab"], ["outside", "Outside"], ["rear", "Rear"]] as const;
+export type Eye = typeof EYES[number][0];
+const EYE = "D_eye_seated", REAR = "D_camera_rear";
+/** How wide the picture is, degrees across; how far down a driver looks, and how much above the level they see at least; how high the picture is at least; the share of the way to the tool that the head turns by itself. */
+const ACROSS = { cab: 75, outside: 50, rear: 105 } as const, DOWN = 13, SKY = 15, LEAST = 52, SHARE = .5;
+/** How far a look key turns the head, degrees, and how quickly it gets there and back (a share of what is left, a second). */
+const ASIDE = 75, UP = 22, QUICK = 7;
+const { degToRad } = THREE.MathUtils, TILE = 64;
+
+/** The picture's x, y, z are the yard's x, z, -y. */
+function stand(o: THREE.Object3D, p: Place) {
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(p.roll, p.pitch, p.yaw, "ZYX")); o.position.set(p.x, p.z, -p.y); o.quaternion.set(q.x, q.z, -q.y, q.w);
+}
+
+/** One field of loose ground, as a net with a point for every square; the chip reads the heights, so that only they are sent when they change. */
+class Loose {
+  /** Stands where the field lies; in it the net, its heights upwards. */
+  readonly holder = new THREE.Group(); readonly net = new THREE.Group(); private readonly data: Float32Array<ArrayBuffer>; private readonly high: THREE.DataTexture; private readonly was: Int32Array; private seen = -1;
+  constructor(private readonly field: Field, ground: Ground, heap: boolean) {
+    const { long, wide, cell } = field; this.data = new Float32Array(long * wide * 2); this.was = field.heights.slice(); this.high = new THREE.DataTexture(this.data, long, wide, THREE.RGFormat, THREE.FloatType);
+    const look = ground.material({ heights: this.high, cell, heap }), shade = ground.depth(this.high, cell); if (heap) look.side = THREE.DoubleSide;
+    for (let y = 0; y < wide - 1; y += TILE) for (let x = 0; x < long - 1; x += TILE) {
+      const w = Math.min(TILE, long - 1 - x), d = Math.min(TILE, wide - 1 - y), at = new Float32Array((w + 1) * (d + 1) * 3), faces: number[] = [];
+      for (let b = 0, k = 0; b <= d; b++) for (let a = 0; a <= w; a++, k += 3) { at[k] = x + a; at[k + 2] = y + b; if (a < w && b < d) { const i = b * (w + 1) + a; faces.push(i, i + 1, i + w + 1, i + 1, i + w + 2, i + w + 1); } }
+      const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(at, 3)).setIndex(faces); g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x + w / 2 + .5) * cell, 1.5, -(y + d / 2 + .5) * cell), Math.hypot(w, d) / 2 * cell + 4);
+      const m = new THREE.Mesh(g, look); m.customDepthMaterial = shade; m.castShadow = m.receiveShadow = true; this.net.add(m);
+    }
+    this.holder.add(this.net); this.follow();
+  }
+  /** What has sunk or risen since the last picture is fresh, and stays so. */
+  follow() {
+    const { heights, step, changed } = this.field; if (changed === this.seen) return; this.seen = changed; const { data, was } = this;
+    for (let i = 0, n = heights.length; i < n; i++) { const h = heights[i]!, d = h - was[i]!; data[i * 2] = h * step; if (d) { data[i * 2 + 1] = Math.min(1, data[i * 2 + 1]! + Math.abs(d) * step * 9); was[i] = h; } }
+    this.high.needsUpdate = true;
+  }
+  dispose() { this.holder.removeFromParent(); for (const m of this.net.children as THREE.Mesh[]) m.geometry.dispose(); this.high.dispose(); }
+}
+
+/** Stones on their way down: so many a second as the load that falls asks for, each from a point of the line it leaves down to where it lands. */
+class Falling {
+  private static readonly MOST = 2400; private static readonly EACH = 1.8;
+  readonly mesh: THREE.InstancedMesh; private readonly at = new Float32Array(Falling.MOST * 9); private next = 0; private due = 0; private readonly rnd = chance(3); private live = false;
+  constructor() {
+    const g = new THREE.IcosahedronGeometry(1, 0), p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i), p.getY(i) * .7, p.getZ(i) * .85); g.computeVertexNormals();
+    this.mesh = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .95 }), Falling.MOST); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.mesh.count = 0; const c = new THREE.Color();
+    for (let i = 0; i < Falling.MOST; i++) { const k = .09 + .13 * this.rnd(); this.mesh.setColorAt(i, c.setRGB(k * 1.06, k * .98, k * .86)); }
+  }
+  follow(all: NonNullable<ReturnType<NonNullable<Run["world"]>>>["falling"], seconds: number) {
+    const { at, rnd } = this, o = new THREE.Object3D(); if (!all.length && !this.live) return;
+    for (const f of all) for (this.due += f.rate * seconds / Falling.EACH; this.due >= 1; this.due--) {
+      const i = this.next++ % Falling.MOST * 9, k = rnd(), size = .02 + .065 * rnd() ** 3; at.set([f.from[0] + (f.to[0] - f.from[0]) * k + (rnd() - .5) * .25, f.from[1] + (f.to[1] - f.from[1]) * k + (rnd() - .5) * .25, f.from[2] + (f.to[2] - f.from[2]) * k + (rnd() - .5) * .2, (rnd() - .5) * .9, (rnd() - .5) * .9, -1.2 * rnd(), size, f.floor, rnd() * 6], i);
+    }
+    let n = 0; for (let i = 0; i < at.length; i += 9) if (at[i + 6]) {
+      at[i + 5]! -= 9.81 * seconds; for (let k = 0; k < 3; k++) at[i + k]! += at[i + 3 + k]! * seconds; if (at[i + 2]! < at[i + 7]!) { at[i + 6] = 0; continue; }
+      o.position.set(at[i]!, at[i + 2]!, -at[i + 1]!); const spin = at[i + 8]! + at[i + 2]! * 3; o.rotation.set(spin, spin * .7, 0); o.scale.setScalar(at[i + 6]!); o.updateMatrix(); this.mesh.setMatrixAt(n++, o.matrix);
+    }
+    this.mesh.count = n; this.live = n > 0; this.mesh.instanceMatrix.needsUpdate = true;
+  }
+  dispose() { this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.mesh.dispose(); }
+}
+
+export class Yard {
+  readonly scene = new THREE.Scene(); readonly camera = new THREE.PerspectiveCamera(50, 1, .1, 3000); eye: Eye = "outside";
+  /** Where the head is turned to by hand, -1 to 1 to the left and up; it comes back by itself. And the outside camera: degrees round and up, metres away. */
+  readonly look = { aside: 0, up: 0 }; readonly round = { turn: 0, up: 13, away: 17 };
+  private readonly head = { aside: 0, up: 0 }; private readonly ground = new Ground(); private readonly machine = new THREE.Group(); private readonly falling = new Falling();
+  private fields: Loose[] = []; private things: THREE.Object3D[] = []; private tool?: THREE.Object3D; private around?: ReturnType<typeof surroundings>; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
+  constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run) {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+    // the model is placed by a point of its floor; here its own origin stands where the run says
+    const [x, y, z] = model.release.anchor, own = new THREE.Group(); own.position.set(x, z, -y); own.add(model.holder); this.machine.add(own); this.scene.add(this.machine, this.falling.mesh); for (const l of model.screenLights) l.removeFromParent();
+    this.machine.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(model.holder); box.getSize(this.size); box.getCenter(this.middle); this.begin(run);
+  }
+  /** Another run in the same yard. */
+  begin(run: Run) {
+    this.run = run; for (const f of this.fields) f.dispose(); for (const t of this.things) this.clear(t); const world = run.world!(), { over } = this.ground; for (const s of over.size) s.set(0, 0);
+    const area = ({ field: f }: typeof world.fields[number]) => f.long * f.wide * f.cell * f.cell, most = Math.max(...world.fields.map(area));
+    this.fields = world.fields.map((f) => {
+      const loose = new Loose(f.field, this.ground, area(f) < most), { holder, net } = loose, node = f.on ? this.model.objects.get(f.on) : undefined;
+      // a node of the model has its z up, the picture its y
+      if (node) { this.tool ??= node; holder.position.set(f.at.x, f.at.y, f.at.z); holder.quaternion.setFromEuler(new THREE.Euler(f.at.roll, f.at.pitch, f.at.yaw, "ZYX")); net.rotation.x = Math.PI / 2; node.add(holder); } else { stand(holder, f.at); this.scene.add(holder); holder.updateMatrixWorld(); }
+      if (area(f) === most && !this.around) { const { long, wide, cell } = f.field; this.around = surroundings(this.scene, this.renderer, this.ground, Math.max(long, wide) * cell, holder.localToWorld(new THREE.Vector3(long * cell / 2, 0, -wide * cell / 2))); }
+      return loose;
+    });
+    this.things = world.things.map((t, i) => { const o = new THREE.Group(), made = thing(t.is, t.boxes); made.rotation.x = -Math.PI / 2; o.add(made); stand(o, t.at); this.scene.add(o); const b = new THREE.Box3().setFromObject(made), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()).applyEuler(new THREE.Euler(0, t.at.yaw, 0)); if (t.is === "lorry") over.at[i + 1]?.set(o.position.x + c.x, o.position.z + c.z, Math.cos(t.at.yaw), Math.sin(t.at.yaw)); if (t.is === "lorry") over.size[i + 1]?.set(s.x * .46, s.z * .44); return o; });
+    this.round.turn = THREE.MathUtils.radToDeg(run.place!().yaw) + 148;
+  }
+  private clear(o: THREE.Object3D) { o.removeFromParent(); o.traverse((m) => { if (m instanceof THREE.Mesh) { m.geometry.dispose(); if (m instanceof THREE.InstancedMesh) m.dispose(); for (const x of [m.material].flat()) x.dispose(); } }); }
+  /** The machine and its yard as the run is now. `seconds` of the run since the last time; `joints` and `turning` as a component's view poses a model. */
+  follow(joints: Readonly<Record<string, number>>, turning: readonly string[], angle: number, seconds: number) {
+    const at = this.run.place!(), { over } = this.ground; moveParts(this.model, joints, turning, angle); stand(this.machine, at); this.machine.updateMatrixWorld(true);
+    for (const f of this.fields) f.follow(); this.falling.follow(this.run.world!().falling, seconds);
+    const c = this.middle.clone().applyEuler(new THREE.Euler(0, at.yaw, 0)); over.at[0]!.set(at.x + c.x, -at.y + c.z, Math.cos(at.yaw), Math.sin(at.yaw)); over.size[0]!.set(this.size.x * .42, this.size.z * .36);
+  }
+  /** Puts the camera where it belongs and draws, into the renderer's own picture or into a texture. `real`: seconds since the last picture. */
+  draw(wide: number, high: number, real: number, into: THREE.WebGLRenderTarget | null = null) {
+    const { camera: c, head, look, machine, renderer, around } = this, on = this.model.objects.get(this.eye === "rear" ? REAR : EYE), k = 1 - Math.exp(-real * QUICK), m = machine.position;
+    for (const way of ["aside", "up"] as const) { head[way] += (look[way] - head[way]) * k; if (Math.abs(look[way] - head[way]) < .002) head[way] = look[way]; }
+    const across = Math.tan(degToRad(ACROSS[this.eye]) / 2); c.aspect = wide / high; c.fov = Math.max(LEAST - (this.eye === "outside" ? 18 : 0), 2 * Math.atan(Math.min(across / c.aspect, 1.2)) * 180 / Math.PI); c.near = this.eye === "outside" ? .3 : .08; c.updateProjectionMatrix();
+    if (this.eye === "outside") {
+      const a = degToRad(this.round.turn), e = degToRad(this.round.up), d = this.round.away, at = new THREE.Vector3(m.x, m.y + this.size.y * .4, m.z);
+      c.position.set(at.x + Math.cos(a) * Math.cos(e) * d, Math.max(m.y + .4, at.y + Math.sin(e) * d), at.z - Math.sin(a) * Math.cos(e) * d); c.up.set(0, 1, 0); c.lookAt(at);
+    } else {
+      // an eye looks along its x with its z up; without one, from the top of the model along the model
+      if (on) { on.getWorldPosition(c.position); on.getWorldQuaternion(c.quaternion); } else { c.position.copy(m).add(new THREE.Vector3(0, this.size.y * (this.eye === "rear" ? .6 : .9), 0)); c.quaternion.copy(machine.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2)); if (this.eye === "rear") c.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI)); }
+      const tool = this.eye === "cab" && this.tool?.getWorldPosition(new THREE.Vector3()).sub(c.position).applyQuaternion(c.quaternion.clone().invert()), turn = (tool ? Math.atan2(tool.y, tool.x) * SHARE : 0) + degToRad(head.aside * ASIDE), down = degToRad(Math.min(DOWN, c.fov / 2 - SKY) - head.up * UP);
+      c.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, down, turn, "ZYX"))).multiply(AHEAD);
+    }
+    if (around) {      // the shadow's square goes along with the machine, in whole points of its map, so that its edges do not swim
+      const { sun } = around, way = sunward(new THREE.Vector3()), grid = REACH * 2 / sun.shadow.mapSize.x * 8, f = new THREE.Vector3(1, 0, 0).applyQuaternion(machine.quaternion); sun.target.position.set(Math.round((m.x + f.x * 5) / grid) * grid, 0, Math.round((m.z + f.z * 5) / grid) * grid); sun.position.copy(sun.target.position).addScaledVector(way, 70); sun.target.updateMatrixWorld();
+    }
+    renderer.setRenderTarget(into); renderer.render(this.scene, c); renderer.setRenderTarget(null);
+  }
+  /** Whether the head is still on its way. */
+  get turning() { return this.head.aside !== this.look.aside || this.head.up !== this.look.up; }
+  dispose() { for (const f of this.fields) f.dispose(); for (const t of this.things) this.clear(t); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.model.dispose(); }
+}
+/** From a camera that looks along -z with its y up to an eye that looks along x with its z up. */
+const AHEAD = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0)));
