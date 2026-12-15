@@ -4,7 +4,7 @@
 import { Heap, inside } from "../../shared/ground.ts";
 import { refused, type Control, type Need, type Note, type Place, type Run, type Settings, type Simulation, type Values } from "../../shared/simulation.ts";
 import { arms, type Arms } from "./linkage.ts";
-import { GROUND, WALL, Yard, type Point, type YardState } from "./yard.ts";
+import { GROUND, LORRY, Yard, type Point, type YardState } from "./yard.ts";
 
 const n = (fact: string, unit: string, least: number, most: number, more: Pick<Need, "own" | "as"> = {}): Need => ({ fact, unit, least, most, ...more });
 const list = { as: "list" } as const, own = { own: true } as const;
@@ -98,7 +98,7 @@ export function given(values: Values): V {
   return v;
 }
 
-const WAY: Record<string, number> = { forward: 1, neutral: 0, reverse: -1 }, PLACES: Record<string, { x: number; y: number; yaw: number }> = { yard: { x: -6, y: 0, yaw: 0 }, pile: { x: 6, y: 0, yaw: 0 }, lorry: { x: 3.6, y: 1.5, yaw: Math.PI / 2 } };
+const WAY: Record<string, number> = { forward: 1, neutral: 0, reverse: -1 }, PLACES: Record<string, { x: number; y: number; yaw: number }> = { yard: { x: -6, y: 0, yaw: 0 }, pile: { x: 6, y: 0, yaw: 0 }, lorry: { x: LORRY.x - 9.1 * Math.sin(LORRY.yaw), y: LORRY.y + 9.1 * Math.cos(LORRY.yaw), yaw: LORRY.yaw - Math.PI / 2 } };
 export function first(v: V, start: string): State {
   const p = PLACES[start] ?? PLACES.yard!, q = plan(v), loaded = start === "lorry", low = start === "pile", lift = low ? q.dig : q.carry, a = arms(lift, 9);
   let tilt = a.most; if (low) { tilt = a.least; while (arms(lift, tilt).tilt < 0) tilt += .001; }
@@ -203,7 +203,10 @@ export function machine(v: V, yard: Yard, s: State): Run {
   }
   function tick() {
     const { x, y, yaw, bend, lift, tilt } = s, deep = touching(); move();
-    if (touching() > deep + 1e-5) { Object.assign(s, { x, y, yaw, bend, lift, tilt, v: 0, tyres: 0 }); if (s.steps - s.touched > 1 / STEP) { s.touches++; happened("Steel has touched something that is not gravel.", 2); } s.touched = s.steps; }
+    if (touching() <= deep + 1e-5) return;
+    // steel does not go into steel: what presses it in is undone, the hands' part first, then the wheels', then both; so a way out is always open
+    const went = { ...s }, rods = { bend, lift, tilt }, way = { x, y, yaw, v: 0, tyres: 0 }; for (const undo of [rods, way, { ...rods, ...way }]) { Object.assign(s, { x: went.x, y: went.y, yaw: went.yaw, v: went.v, tyres: went.tyres, bend: went.bend, lift: went.lift, tilt: went.tilt }, undo); if (touching() <= deep + 1e-5) break; }
+    if (s.steps - s.touched > 1 / STEP) { s.touches++; happened("Steel has touched something that is not gravel. Back off a little.", 2); } s.touched = s.steps;
   }
   function move() {
     const delay = Number(s.set.delay); s.past[s.steps % KEPT] = [...s.levers]; const h = hand(delay), slow = hand(delay + v.late * .75); h.lift = slow.lift; h.tilt = slow.tilt;

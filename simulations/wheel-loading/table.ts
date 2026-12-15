@@ -4,8 +4,8 @@ import { card, facts } from "../../generator/component-cards.ts";
 import { simulationValues } from "../../generator/simulations.ts";
 import { COMMON, read } from "../../shared/components/src/index.ts";
 import type { Values } from "../../shared/simulation.ts";
-import { open, simulation } from "./model.ts";
-import { GROUND } from "./yard.ts";
+import { first, open, simulation } from "./model.ts";
+import { GROUND, LORRY } from "./yard.ts";
 
 const lib = read([import.meta.dir + "/..", COMMON]), loader = card(lib, "wheel-loader", "");
 export const ours: Values = simulationValues(simulation, loader, facts(lib, lib.comps.get("wheel-loading")!), lib.words);
@@ -35,6 +35,17 @@ export function bite(m: Rig, way: "good" | "curl" | "push", patience = 4) {
 /** Back, level off and stand: what is in the bucket then, kg. */
 export function out(m: Rig, far = 5) { const x = m.state.x, y = m.state.y; m.run.steer!({ brake: 1, tilt: 1 }); m.run.go(.4); m.run.set({ direction: "reverse" }); drive(m, (q) => Math.hypot(m.state.x - x, m.state.y - y) > far ? undefined : { throttle: q.speed! > -8 ? .6 : 0, tilt: q.angle! < 46 ? 1 : 0, lift: q.height! < .55 ? .3 : 0 }, 20); stop(m); m.run.set({ direction: "neutral" }); return m.state.bucket * T * 1000; }
 
+/** One short cycle as a trained person drives it: fill, back with a bend, to the lorry while the arms go up, tip, back, and before the heap again. Seconds of each part. */
+export function cycle(m: Rig, place: number) {
+  const s = m.state, began = [m.run.time], far = (x: number, y: number) => Math.hypot(s.x - x, s.y - y), to = (x: number, y: number) => { const e = Math.atan2(y - s.y, x - s.x) - s.yaw - s.bend; return Math.max(-1, Math.min(1, Math.atan2(Math.sin(e), Math.cos(e)) * 3)); }, part = () => began.push(m.run.time), go = (direction: string) => m.run.set({ direction });
+  bite(m, "good"); part(); m.run.steer!({ "brake-left": 1, tilt: 1 }); m.run.go(.3); go("reverse"); const { x, y } = s;
+  drive(m, (q) => far(x, y) > 8.5 ? undefined : { throttle: q.speed! > -9 ? .9 : 0, tilt: q.angle! < 45 ? 1 : 0, lift: far(x, y) > 2 ? 1 : 0, steer: far(x, y) > 1.5 && q.bend! > -33 ? -1 : 0 }, 20); part(); go("forward");
+  drive(m, (q) => { const room = across(m) - 5.2, near = room < 2.5 && q.height! < 4.4; return room <= 0 ? undefined : { throttle: near ? 1 : q.speed! < Math.max(3, room * 2) ? 1 : 0, lift: q.height! < 4.62 ? 1 : 0, steer: to(LORRY.x, LORRY.y), "brake-left": near || q.speed! > Math.max(4, room * 3) ? .8 : 0 }; }, 30); part();
+  drive(m, (q) => q.load! < .15 ? undefined : { tilt: -1, throttle: 1, "brake-left": 1 }, 6); part(); go("reverse"); const at = { x: s.x, y: s.y }; drive(m, (q) => far(at.x, at.y) > 7.5 ? undefined : { throttle: q.speed! > -9 ? .9 : 0, tilt: q.angle! < 0 ? 1 : 0, lift: across(m) > 7.4 ? -1 : 0, steer: across(m) > 6.4 && q.bend! < 33 ? 1 : 0 }, 20); part();
+  m.run.set({ direction: "forward", "return-to-dig": "on" }); drive(m, (q) => s.x > 5.5 && (q.height! < .45 || s.x > 8) ? undefined : { throttle: q.speed! < 8 && (s.x < 4.5 || q.height! < 1) ? .9 : 0, lift: q.height! > .42 ? -1 : 0, steer: to(s.x + 5, place) }, 20); part(); return began.slice(1).map((b, i) => b - began[i]!);
+}
+/** How far the middle of the machine is from the middle of the lorry, straight across it, m. */
+const across = (m: Rig) => (LORRY.x - m.state.x) * Math.sin(LORRY.yaw) - (LORRY.y - m.state.y) * Math.cos(LORRY.yaw);
 const round = (x: number, d = 1) => x.toFixed(d), near = (x: number, to: number, share: number) => Math.abs(x / to - 1) <= share;
 export interface Line { id: string; what: string; wanted: string; how: "fitted" | "held back" | "wanted"; run(): { ours: string; in: boolean } }
 export const lines: readonly Line[] = [
@@ -60,7 +71,7 @@ export const lines: readonly Line[] = [
   ...(["curl", "push"] as const).map((way): Line => ({ id: way === "curl" ? "D10" : "D11", what: way === "curl" ? "Wrong: curl at once. Part of the good bucket, %" : "Wrong: push only. Part of the good bucket, %; wheels spin after, s", wanted: way === "curl" ? "at most 75" : "at most 70; within 3", how: "held back", run() {
     const m = ready("pile"), g = ready("pile"); bite(g, "good"); const good = out(g); let spin = 99; if (way === "push") { const n = ready("pile"); let met = -1; n.run.set({ direction: "forward" }); drive(n, (q, t): Hands | undefined => { if (met < 0 && n.state.holds > 5e3) met = t; if (q.spin! > .1) { spin = t - met; return; } return { throttle: met < 0 && q.speed! >= 4 ? 0 : met < 0 ? .5 : 1 }; }, 12); }
     bite(m, way); const part = out(m) / good * 100; return { ours: way === "curl" ? round(part, 0) : `${round(part, 0)}; ${round(spin)}`, in: part <= (way === "curl" ? 75 : 70) && (way === "curl" || spin <= 3) }; } })),
-  { id: "D12", what: "Out of D11: the spin stops after raising a little, or easing the pedal, s", wanted: "within 1, the answer of the arms aside", how: "held back", run() { const t = [{ throttle: 1, lift: .6 }, { throttle: .3 }].map((h: Hands) => { const m = ready("pile"); bite(m, "push", 3); let last = now(m).spin!; return drive(m, (q, t): Hands | undefined => { const on = q.spin! > last; last = q.spin!; return t && !on ? undefined : h; }, 6); }); return { ours: t.map((x) => round(x)).join(" and "), in: t[0]! <= 1 + fact("lever-delay") && t[1]! <= 1 }; } },
+  { id: "D12", what: "Out of D11: the spin stops after raising a little, or easing the pedal, s", wanted: "within 1, the answer of the arms aside", how: "held back", run() { const t = ([{ throttle: 1, lift: .6 }, { throttle: .3 }] as Hands[]).map((h) => { const m = ready("pile"); bite(m, "push", 3); let last = now(m).spin!; return drive(m, (q, t): Hands | undefined => { const on = q.spin! > last; last = q.spin!; return t && !on ? undefined : h; }, 6); }); return { ours: t.map((x) => round(x)).join(" and "), in: t[0]! <= 1 + fact("lever-delay") && t[1]! <= 1 }; } },
   { id: "D14", what: "Ten buckets, dug and tipped beside: gravel lost, units; the heap's face comes to rest at, degrees", wanted: "under 2 %; 35 to 40", how: "held back", run() {
     const m = ready("pile"), all = total(m); for (let k = 0; k < 10; k++) { Object.assign(m.state, { x: 4, y: (k % 5 - 2) * 2.5, yaw: 0, bend: 0, v: 0, tyres: 0 }); drive(m, (q) => q.height! < .42 && Math.abs(q.angle!) < 1 ? undefined : { tilt: Math.max(-1, Math.min(1, -q.angle! / 10)), lift: q.height! > .42 ? -.5 : 0 }, 12); bite(m, "good"); out(m, 4); m.run.steer!({ tilt: -1, throttle: 1 }); m.run.go(5); } m.run.steer!({}); m.run.go(10);
     const g = m.yard.ground; let steep = 0; for (const y of [0, 2.5, -2.5, 4]) { const h = (x: number) => g.high(x - GROUND.x, y - GROUND.y); for (let x = 12; x < 18; x += .5) if (h(x) > .4) steep = Math.max(steep, Math.atan((h(x + 1) - h(x)) * 1) * DEG); } return { ours: `${total(m) - all}; ${round(steep)}`, in: total(m) === all && steep > 33 && steep < 41 }; } },
@@ -70,8 +81,11 @@ export const lines: readonly Line[] = [
     const a = go(10, 0, 47), b = go(20, .06, 47), c = go(10, 0, 10); return { ours: [a, b, c].map((x) => round(x)).join("; "), in: a <= 1 && b >= 1 && b <= 10 && c > 10 }; } },
   { id: "D17", what: "Tip on the lorry: edge clears its side by, m; time to empty, s; buckets to fill it", wanted: "0.2 or more; about 1.6; 3 or 4", how: "held back", run() {
     const m = ready("lorry"), room = (ours.bodyLong as number) * (ours.bodyWide as number) * ((ours.bodySide as number) - (ours.bodyFloor as number)); let clear = 0, took = 0, n = 0;
-    for (; n < 8 && m.yard.load.total() * 1e-7 < room * .75; n++) { Object.assign(m.state, { y: 1.5, v: 0, tyres: 0, way: 0 }); loaded(m, 8700); tip(m, (c, t) => { clear = c; took = t; }); m.run.set({ direction: "reverse" }); drive(m, () => m.state.y < 1.6 ? undefined : { throttle: .4, tilt: 1 }, 12); stop(m); m.run.set({ direction: "neutral" }); }
+    for (; n < 8 && m.yard.load.total() * 1e-7 < room * .75; n++) { const was = first(m.v, "lorry"); Object.assign(m.state, { x: was.x, y: was.y, v: 0, tyres: 0, way: 0 }); loaded(m, 8700); tip(m, (c, t) => { clear = c; took = t; }); m.run.set({ direction: "reverse" }); drive(m, () => across(m) > 9 ? undefined : { throttle: .4, tilt: 1 }, 12); stop(m); m.run.set({ direction: "neutral" }); }
     return { ours: `${round(clear, 2)}; ${round(took)}; ${n}`, in: clear >= .2 && took < 2.6 && (n === 3 || n === 4) && !now(m).touches }; } },
+  { id: "D18", what: "Short cycle, heap to lorry and back, from three places, s; of which filling; on the lorry, t; spilt, %; touched", wanted: "22 to 45; about 10; a bucket each; at most 1; never", how: "held back", run() {
+    const all = [0, 1, -1].map((y) => { const m = ready("pile"); m.state.y = y; const c = cycle(m, y); return { t: c.reduce((a, b) => a + b, 0), fill: c[0]!, on: m.yard.load.total() * T, spilt: now(m).spill! / 1000, touches: m.state.touches }; });
+    return { ours: `${all.map((c) => round(c.t)).join(" ")}; ${round(all[0]!.fill)}; ${all.map((c) => round(c.on)).join(" ")}; ${round(Math.max(...all.map((c) => c.spilt / c.on)) * 100)}; ${all.reduce((a, c) => a + c.touches, 0)}`, in: all.every((c) => c.t >= 22 && c.t <= 45 && c.on > 7.5 && c.spilt < c.on * .01 && !c.touches) }; } },
   { id: "D19", what: "Load that lifts the rear wheels, arms level: straight, bent 35, bent 37 degrees, t", wanted: "23.77, 21.15, 20.85, within 7 %", how: "fitted", run() {
     // what is left on the rear wheels falls evenly with the load: two loads say where it ends
     const at = [0, 35, 37].map((bend) => { const m = flat(ready("yard", { ...WEIGHT, damp: .9 })); Object.assign(m.state, { lift: .405, tilt: .258, bend: bend / DEG }); const [a, b] = [1e4, 18e3].map((kg) => { for (let k = 1; k <= 20; k++) { loaded(m, Math.max(m.state.bucket * T * 1000, kg * k / 20)); m.run.go(.3); } m.run.go(4); return now(m).rear!; }); return 18 + 8 * b! / (a! - b!); }); return { ours: at.map((x) => round(x, 2)).join(", "), in: at.every((x, i) => near(x, [23.77, 21.15, 20.85][i]!, .07)) }; } },
@@ -80,7 +94,7 @@ export const lines: readonly Line[] = [
 ];
 /** Raise, close up to the lorry, tip. */
 function tip(m: Rig, say: (clear: number, took: number) => void) {
-  drive(m, (q) => q.height! > 4.62 ? undefined : { lift: 1, throttle: 1 }, 12); m.run.set({ direction: "forward" }); drive(m, (q) => m.state.y > 5.45 ? undefined : { throttle: q.speed! < 3 ? .3 : 0 }, 15); stop(m); m.run.set({ direction: "neutral" });
+  drive(m, (q) => q.height! > 4.62 ? undefined : { lift: 1, throttle: 1 }, 12); m.run.set({ direction: "forward" }); drive(m, (q) => across(m) < 5.15 ? undefined : { throttle: q.speed! < 3 ? .3 : 0 }, 15); stop(m); m.run.set({ direction: "neutral" });
   let low = 9, t0 = -1; const t = drive(m, (q, t) => { if (t0 < 0 && m.state.pours) t0 = t; const a = q.angle! / DEG; low = Math.min(low, q.height! + 1.6 * Math.sin(a) - .41 * Math.cos(a)); return q.load! < .05 ? undefined : { tilt: -1, throttle: 1, brake: 1 }; }, 8); say(low - (ours.bodySide as number), t - t0); m.run.steer!({}); m.run.go(1.5);
 }
 

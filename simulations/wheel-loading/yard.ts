@@ -12,8 +12,9 @@ interface Parcel { due: number; x: number; y: number; units: number }
 export interface YardState { slides: number; ground: GroundState; load: GroundState; air: Parcel[] }
 export type Point = readonly [number, number, number];
 
-/** The wall stands at the far end of the ground; the lorry stands across to the left of the way in, its cab turned away from the heap. */
-export const WALL = 20, LORRY: Place = { x: 3.6, y: 10.6, z: 0, yaw: Math.PI, pitch: 0, roll: 0 }, GROUND: Place = { x: WALL - SIDE * CELL, y: -SIDE * CELL / 2, z: 0, yaw: 0, pitch: 0, roll: 0 };
+/** The wall stands at the far end of the ground. The lorry stands to the left of the way in, at 60 degrees to it and its cab turned away from the heap, so that
+ *  a loader goes back and forth in a V, some seven metres each way. */
+export const WALL = 20, LORRY: Place = { x: 9.6, y: 9.1, z: 0, yaw: Math.PI * 5 / 6, pitch: 0, roll: 0 }, GROUND: Place = { x: WALL - SIDE * CELL, y: -SIDE * CELL / 2, z: 0, yaw: 0, pitch: 0, roll: 0 };
 
 export class Yard {
   readonly ground: Ground; readonly load: Ground; readonly state: YardState; readonly body: Place; private readonly solid: World["things"];
