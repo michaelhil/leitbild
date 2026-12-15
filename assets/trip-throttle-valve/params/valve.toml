@@ -45,7 +45,7 @@ window = { value = [118, 98, 372, 515, 70], unit = "mm", class = "assumed", basi
 slit = { value = [30, 390, 512], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: the slit for the arms of the switches on the far side from the turbine, its width, from and to." }
 pin_slot = { value = [14, 597.5, 657.5], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: the slots for the nut's pins, their width and from where to where." }
 lug = { value = [106, 18], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lug the latch lever turns on, as wide across as between the lever's plates, and the radius round its pin." }
-ears = { value = [13, 23, 17], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: two ears for the hook's pivot, either side of it; own, from and to how far out, and the radius round the pin." }
+ears = { value = [15, 25, 17], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: two ears for the hook's pivot, either side of it; own, from and to how far out, and the radius round the pin." }
 arm = { value = [772, 800, 240, -14, 172], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: an arm from the column above the hook, from 772 to 800 high; own, how far it reaches towards the turbine, and across from where to where, so that the solenoid hangs on it too." }
 top = { value = [845, 871, 124, 40], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the spring bears under the column's top, the top of its flange, the flange's width, and the hole for the screw." }
 
@@ -120,3 +120,32 @@ lever = { value = [62, 170, 902, 14], unit = "mm", class = "assumed", basis = "b
 size = { value = [305, 22, 60], unit = "mm", fact = ["hand-wheel-diameter", "", ""], class = "document", tier = "critical", evidence = "The bulletin p. 4: a wheel of 12 inches. Own: its rim 22 thick and its hub 60 round." }
 top = { value = 1071, unit = "mm", fact = "height-above-pipe", range = 150, class = "assumed", basis = "by_eye", tier = "critical", evidence = "As the facts state: from the middle of the pipe to the top of the wheel, with room for a hand above the motor." }
 spokes = { value = 5, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: five spokes." }
+
+
+
+
+
+# How it comes apart, in the order of spec/rig.toml [ways]: the trip rod and its spring, the levers of the head with their pins, then the
+# hook and the latch, the coupling, the column with the cover, and the stem with its disc. The first move of each is its way out, which
+# tools/ways.ts checks against everything else; a later one only lays the part down where it can be seen.
+[ways]
+rod_spring = { value = [[0, 200, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Its loops slid off both studs, towards the platform." }
+rod = { value = [[0, 45, 0], [0, 0, -100], [60, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Its eyes slid off the studs of the hook and of the head lever, then lowered and moved clear of the cover." }
+head_lever_pin = { value = [[0, -150, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the ears of the arch, towards its head." }
+head_lever = { value = [[0, 0, 200]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the ears." }
+overspeed_switch = { value = [[0, 0, 60], [0, -250, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off its post, then aside." }
+trip_lever_pin = { value = [[0, -150, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the ears, towards its head." }
+trip_lever = { value = [[150, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the ears, away from the valve." }
+tappet = { value = [[0, 0, 300]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up through the bush of the arch: its bore lets the ball through." }
+hook_pin = { value = [[0, -150, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the ears, towards its head." }
+hook = { value = [[150, 0, 0], [0, -250, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the ears, away from the column, then aside." }
+hook_spring = { value = [[0, 0, -200]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Unscrewed downwards out of the arm, once the hook is out." }
+nut_pin_front = { value = [[0, -150, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the nut, through the front slot." }
+nut_pin_back = { value = [[0, 150, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the nut, through the back slot." }
+latch_pin = { value = [[0, -150, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the lug, towards its head." }
+latch = { value = [[250, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the column, forwards under the arm." }
+coupling_front = { value = [[0, -200, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Once its bolts are out, out through the front window." }
+coupling_back = { value = [[0, 200, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out through the back window." }
+cover_nuts = { value = [[0, 0, 150]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the studs; laid on the cover, they go with it." }
+yoke = { value = [[0, 0, 650], [0, -900, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up by crane, with drive, wheel and spring in it, until the stem has left it; then beside the valve." }
+stem = { value = [[0, 0, 600], [0, -500, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the body with the disc on it, then aside." }

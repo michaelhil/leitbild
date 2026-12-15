@@ -628,7 +628,7 @@ follows = { joint = "J_rod", points = [["0", "0"], ["sqrt(rod.pull * rod.pull + 
 
 [motion]
 J_screw = ["C_screw", "C_stem_coupling", "C_coupling_front", "C_coupling_back"]
-J_stem = ["C_valve_stem"]
+J_stem = ["C_valve_stem", "C_main_disc"]
 J_disc = ["C_main_disc"]
 J_nut = ["C_travelling_nut", "C_nut_pin_front", "C_nut_pin_back"]
 J_latch = ["C_trip_latch"]
@@ -655,3 +655,25 @@ J_rod_spring_2 = ["C_rod_spring_2"]
 J_rod_spring_3 = ["C_rod_spring_3"]
 J_rod_spring_4 = ["C_rod_spring_4"]
 J_rod_spring_5 = ["C_rod_spring_5"]
+
+[ways]
+C_rod_spring = { moves = "ways.rod_spring" }
+C_connecting_rod = { moves = "ways.rod" }
+C_head_lever_pin = { moves = "ways.head_lever_pin" }
+C_head_lever = { moves = "ways.head_lever" }
+C_overspeed_switch = { moves = "ways.overspeed_switch" }
+C_trip_lever_pin = { moves = "ways.trip_lever_pin" }
+C_trip_lever = { moves = "ways.trip_lever" }
+C_tappet = { moves = "ways.tappet" }
+C_hook_pin = { moves = "ways.hook_pin" }
+C_trip_hook = { moves = "ways.hook" }
+C_hook_spring = { moves = "ways.hook_spring" }
+C_nut_pin_front = { moves = "ways.nut_pin_front" }
+C_nut_pin_back = { moves = "ways.nut_pin_back" }
+C_latch_pin = { moves = "ways.latch_pin" }
+C_trip_latch = { moves = "ways.latch" }
+C_coupling_front = { moves = "ways.coupling_front" }
+C_coupling_back = { moves = "ways.coupling_back" }
+C_cover_nuts = { moves = "ways.cover_nuts", with = "C_yoke" }
+C_yoke = { moves = "ways.yoke" }
+C_valve_stem = { moves = "ways.stem" }

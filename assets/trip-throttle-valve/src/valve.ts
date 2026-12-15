@@ -19,6 +19,10 @@ export function pinY(k: Kit, x: number, z: number, y0: number, y1: number, r: nu
   const l = Math.abs(y1 - y0);
   return aim(k, turned(k, rounded([[0, 0], [hr, 0, e], [hr, hl, e / 2], [r, hl], [r, l, e], [0, l]]), PIN), [x, y0, z], [0, Math.sign(y1 - y0), 0]);
 }
+/** A plain stud along y from y0 (its free end, chamfered) to y1, without a head: what hangs on it slides off its end. */
+export function studY(k: Kit, x: number, z: number, y0: number, y1: number, r: number, e: number): Mesh {
+  return aim(k, turned(k, rounded([[0, 0], [r, 0, e], [r, Math.abs(y1 - y0), e], [0, Math.abs(y1 - y0)]]), PIN), [x, y0, z], [0, Math.sign(y1 - y0), 0]);
+}
 /** A hexagon nut standing on z = 0 with a hole whose flats are `hole` from its middle, both faces chamfered. */
 export function nut(k: Kit, flats: number, h: number, hole: number, e: number): Mesh {
   const r = flats / Math.sqrt(3), q = (hole * 2) / Math.sqrt(3);
@@ -107,7 +111,8 @@ export const components: GroupModule["components"] = {
     const shape = join(fi, column, lug, ears, block([0, ay0, az0], [ax1, ay1, az1], fi), block([-tw / 2, -tw / 2, t0 - fi], [tw / 2, tw / 2, t1], fi));
     const away = [rod([0, 0, z1], [0, 0, t0], colI / 2), rod([0, 0, w0], [0, 0, w1], winI / 2, (winI - colI) / 2), block([-ww / 2, -wide, w0], [ww / 2, wide, w1], ww / 4), block([-wide, -sw / 2, s0], [0, sw / 2, s1], sw / 3),
       block([-ps / 2, -wide, p0], [ps / 2, wide, p1], ps * .45), rod([0, 0, z0 - spH - e], [0, 0, z1 + e], bush / 2), ringed(rod([sc / 2, 0, z0 - e], [sc / 2, 0, z1 + e], sd / 2 + gap), sn, Math.PI / sn),
-      rod([lx, -wide, lz], [lx, wide, lz], lpin / 2 + gap), rod([hx, -wide, hz], [hx, wide, hz], hpin / 2 + gap), rod([0, 0, t0 - fi], [0, 0, t1 + e], th / 2), rod([sx, 0, az0 - e], [sx, 0, az1 + e], sD / 2)];
+      rod([lx, -wide, lz], [lx, wide, lz], lpin / 2 + gap), rod([hx, -wide, hz], [hx, wide, hz], hpin / 2 + gap), rod([0, 0, t0 - fi], [0, 0, t1 + e], th / 2), rod([sx, 0, az0 - e], [sx, 0, az1 + e], sD / 2 + gap / 2),
+      block([colO / 2 + e, -ey0, hz - er - fi], [hx + er + e, ey0, hz + er + fi], 0)];
     const f = join(0, cut(shape, e, ...away), rod([0, 0, z0 - spH], [0, 0, z0 + e], spD / 2, e));
     const cast = solidOf(k, cut(f, e / 2, rod([0, 0, z0 - spH - e], [0, 0, z1 + e], bush / 2)), { min: [-cfD / 2, -cfD / 2, z0 - spH], max: [ax1, Math.max(cfD / 2, ay1), t1], cell: (winO - winI) / 5, fine: gap / 2 });
     const sleeve = ringOf(k, slI / 2, slO / 2, slLow, z0 - spH, HAND, e / 2), gasket = ringOf(k, up + gap, sc / 2 - sd / 2 - gap, neckTop, z0, BIG);
@@ -179,7 +184,7 @@ export const components: GroupModule["components"] = {
     const k = c.kit, e = c.p("fits.edge"), gap = c.p("fits.gap"), outline = c.arr("hook.outline") as Vec2[], [t, round] = c.arr("hook.plate"), [hx, hz, pin] = c.arr("hook.pivot");
     const [sx, sz, sd] = c.arr("hook.stud"), [cx, cz, cd, cy] = c.arr("hook.cross_pin"), [, et, , oy] = c.arr("rod.size");
     const plate = plateXZ(k, rounded(outline.map(([x, z]): [number, number, number] => [x, z, round])), [ring2([hx, hz], pin / 2 + gap / 2, PIN)], -t / 2, t / 2, e / 2);
-    const stud = pinY(k, sx, sz, oy + et / 2 + gap + sd / 2, t / 2 - sd / 2, sd / 2, sd * 7 / 8, sd / 2, e / 3);
+    const stud = studY(k, sx, sz, oy + et / 2 + gap + sd / 2, t / 2 - sd / 2, sd / 2, e / 3);
     return k.part("hardened", plate, stud, bar(k, [cx, t / 2 - sd / 2, cz], [cx, cy, cz], cd / 2, PIN, e / 2));
   },
 
@@ -189,9 +194,9 @@ export const components: GroupModule["components"] = {
   },
 
   C_hook_spring(c) {
-    const k = c.kit, e = c.p("fits.edge"), [sx, sd, s0, s1, , af] = c.arr("hook.spring"), az1 = c.arr("cover.arm")[1];
+    const k = c.kit, e = c.p("fits.edge"), [sx, sd, s0, s1, , af] = c.arr("hook.spring"), az0 = c.arr("cover.arm")[0];
     const [, , , , pd] = c.arr("hook.spring"), gap = c.p("fits.gap"), body = k.translate(turned(k, rounded([[pd / 2 + gap / 2, s0], [sd / 2, s0, e], [sd / 2, s1, e], [0, s1], [0, s0 + pd * 2], [pd / 2 + gap / 2, s0 + pd * 2]]), PIN), [sx, 0, 0]);
-    return k.part("stud_steel", body, k.translate(nut(k, af, af / 3, sd / 2 + gap / 2, e / 2), [sx, 0, az1]));
+    return k.part("stud_steel", body, k.translate(nut(k, af, af / 3, sd / 2 + gap / 2, e / 2), [sx, 0, az0 - af / 3]));
   },
 
   C_hook_plunger(c) {

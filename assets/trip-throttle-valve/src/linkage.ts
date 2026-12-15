@@ -5,7 +5,7 @@ import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { add, len, mul, norm, sub } from "../../../generator/math.ts";
 import { TAU, aim, around, bends, pipe, ringOf, rounded, turned } from "../../../generator/skin.ts";
 import { type Field, block, both, cut, join, limb, rod, solidOf, within } from "../../../generator/field.ts";
-import { BIG, HAND, PIN, SMALL, bar, coil, link, nut, pinY, plateXZ, ring2, torus } from "./valve.ts";
+import { BIG, HAND, PIN, SMALL, bar, coil, link, nut, pinY, studY, plateXZ, ring2, torus } from "./valve.ts";
 
 /** A slot through anything across the plane: round-ended about the line from `a` to `b` in (x, z), `r` wide to each side. */
 const slotXZ = (a: Vec2, b: Vec2, r: number): Field => (x, _y, z) => {
@@ -27,7 +27,7 @@ export const components: GroupModule["components"] = {
     const lower = plateXZ(k, ring2([bx, bz], er, HAND), [ring2([bx, bz], sd / 2 + gap / 2, PIN)], y - et / 2, y + et / 2, e / 2);
     const body = bar(k, sub(P, mul(dir, d)), sub(B, mul(dir, er * 3 / 4)), d / 2, PIN, e / 2);
     const sleeve = aim(k, nut(k, hd, hl, d / 2 + gap / 2, e / 2), sub(B, mul(dir, hat + hl / 2)), dir), collar = aim(k, ringOf(k, d / 2 - gap, cd / 2, -cl / 2, cl / 2, HAND, e), [cx, y, cz], dir);
-    const stud = pinY(k, cx, cz, ys + wire / 2 + gap + sd2 / 3, y + cd / 2 - e * 2, sd2 / 2, sd2 / 2 + wire / 2, sd2 / 3, e / 3);
+    const stud = studY(k, cx, cz, ys + wire / 2 + gap + sd2 / 3, y + cd / 2 - e * 2, sd2 / 2, e / 3);
     return k.part("machined", upper, lower, body, sleeve, collar, stud);
   },
 
@@ -38,7 +38,7 @@ export const components: GroupModule["components"] = {
     const outline = rounded([[hx - r, hz - r, r], [hx + r, hz - r, r], [hx + r, n0 - (nx - hx - r)], [nx, n0, e], [nx, n1, e], [hx + r, n1 + (nx - hx - r)], [hx + r, top, r / 2], [sx - r, top, r], [sx - r, sz - r, r], [hx - r, sz - r - (hx - sx) / 2, r]]);
     const plate = plateXZ(k, outline, [ring2([hx, hz], pin / 2 + gap / 2, PIN)], -t / 2, t / 2, e / 2);
     const hub = aim(k, turned(k, rounded([[pin / 2 + gap / 2, 0], [r, 0, e], [r, hubW, e], [pin / 2 + gap / 2, hubW]]), HAND), [hx, -hubW / 2, hz], [0, 1, 0]);
-    return k.part("hardened", plate, hub, pinY(k, sx, sz, studEnd(c), t / 2 - sd / 2, sd / 2, sd * 7 / 8, sd / 2, e / 3));
+    return k.part("hardened", plate, hub, studY(k, sx, sz, studEnd(c), t / 2 - sd / 2, sd / 2, e / 3));
   },
 
   C_head_lever_pin(c) { return leverPin(c, "head_lever"); },
@@ -66,9 +66,9 @@ export const components: GroupModule["components"] = {
     const feet = [a0, a1 - lw].map((x) => block([x - lw / 2, -aw / 2 - lw / 2, st], [x + lw * 3 / 2, aw / 2 + lw / 2, st + lw / 3], e));
     const ears = both(join(0, rod([hx, ey0, hz], [hx, ey1, hz], er, e), rod([tx, ey0, tz], [tx, ey1, tz], er, e), block([hx - er, ey0, b1 - fi], [tx + er, ey1, (hz + tz) / 2], e)), 1);
     const shape = join(fi, frame, ...feet, rod([X, 0, low], [X, 0, (b0 + b1) / 2], bushD / 2, e * 2), rod([X, 0, b1 - fi], [X, 0, bossTop], bossD / 2, e), ears, rod([px, aw / 2 - fi, pz], [px, (aw / 2 + ys) / 2, pz], sd * 6 / 5, e), block([q0, qy0, b1 - fi], [q1, qy1, qTop], e));
-    const f = cut(shape, e, rod([X, 0, low - e], [X, 0, bossTop + e], bore / 2), rod([hx, -aw, hz], [hx, aw, hz], hp / 2 + gap), rod([tx, -aw, tz], [tx, aw, tz], tp / 2 + gap));
+    const f = cut(shape, e, rod([X, 0, low - e], [X, 0, bossTop + e], bore / 2 + gap / 2), rod([hx, -aw, hz], [hx, aw, hz], hp / 2 + gap), rod([tx, -aw, tz], [tx, aw, tz], tp / 2 + gap));
     const cast = solidOf(k, f, { min: [a0 - lw / 2, -aw / 2 - lw / 2, st], max: [a1 + lw / 2, Math.max((aw / 2 + ys) / 2, aw / 2 + lw / 2), Math.max(qTop, hz + er, tz + er)], cell: (ey1 - ey0) / 3, fine: gap / 2 });
-    const stud = pinY(k, px, pz, ys + wire / 2 + gap + sd / 3, (aw / 2 + ys) / 2 - e, sd / 2, sd / 2 + wire / 2, sd / 3, e / 3);
+    const stud = studY(k, px, pz, ys + wire / 2 + gap + sd / 3, (aw / 2 + ys) / 2 - e, sd / 2, e / 3);
     return k.part("cast_paint", cast, stud);
   },
 
