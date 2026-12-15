@@ -2,18 +2,18 @@
 # understanding and planning. Checked against the exchanger's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
 job = "Open it, clean and test the plates"
 about = "The exchanger is shut off and drained, the movable cover rolled back to the column, and every plate brushed clean and held against a light. Cracked plates and hard gaskets are changed. It is closed again to the length it had, never by torque, and tested twice for a leak between the two waters: once before it is opened, to know where to look, and once before it runs again."
-basis = "The order, with the search for a leak between the two waters, is that of a plate exchanger maker's manual: opening pages 18 and 19, plates out and in page 20, closing pages 21 and 22, cleaning pages 23 and 24, filling page 16, a leak between the two waters page 31, https://prod.xylem.com/siteassets/brand/standard-xchange/resources/manual/buffalo_ht_104-70-revb-plateflow-1_iom-1.pdf. That manual takes the corner bolts out last on frames without long bolts; ours has long bolts, and we keep its rule for the short ones. Ours: locking the valves, the platforms, the wedges, the guards on during both tests, the second test, the people and all the hours. No published time was found; ours come to about three working days for three people."
-note = "Fictional exchanger. Nobody who does this for a living has read this job yet. For understanding and planning, not for carrying out work. The model takes out one plate and its gasket; in the job every plate is pushed back and looked at, and only those cracked or with a hard gasket come out."
-start = ["The other heat exchanger can carry the load", "Platforms on both long sides, at 1.2 and 2.4 m, the upper one with a rail", "A hydraulic wrench, a lever hoist of 2 t, wedges, and spare plates with their gaskets at hand"]
+basis = "The order, with the search for a leak between the two waters, is that of a plate exchanger maker's manual: opening pages 18 and 19, plates out and in page 20, closing pages 21 and 22, cleaning pages 23 and 24, filling page 16, a leak between the two waters page 31, https://prod.xylem.com/siteassets/brand/standard-xchange/resources/manual/buffalo_ht_104-70-revb-plateflow-1_iom-1.pdf. That manual takes the corner bolts out first and puts them in last; we do the same with the short ones. Ours: locking the valves and proving them shut, the samples, the platforms and the stand, the chain, the guards on during both tests, the second test, the people and all the hours. No published time was found; ours come to about three working days for three people."
+note = "Fictional exchanger. Nobody who does this for a living has read this job yet. For understanding and planning, not for carrying out work. The model takes out the plate before the end plate, and its gasket; in the job every plate is pushed back and looked at, and only those cracked or with a hard gasket come out."
+start = ["The other heat exchanger can carry the load", "Platforms on both long sides, at 1.2 and 2.4 m, with rails and toe boards; a stand of 2.7 m for beside the gap the cover leaves", "A hydraulic wrench, a lever hoist of 2 t, a chain, a test pump, and spare plates with their gaskets at hand"]
 
 [gear.bar]
-label = "The carrying bar the cover hangs on, which in service carries the cover and all the plates; a lever hoist of 2 t pulls the cover along it"
-carries = "8000 kg"
+label = "The carrying bar the cover hangs on: the same bar is built for the cover and 208 plates (the frame's data sheet); a lever hoist of 2 t holds the cover as it rolls"
+carries = "8370 kg"
 
 [[step]]
 id = "agree"
 do = "Agree with the control room, and put the load on the other exchanger"
-say = "The control room starts the cooling through the other exchanger and says when this one may be shut off. Both waters stay as they are until then."
+say = "The control room starts the cooling through the other exchanger and says when this one may be shut off. Both waters stay as they are until then. Where it belongs to a safety train, its time out starts the time the plant's technical specifications allow: the job must fit in it."
 who = ["1 operator", "1 control room operator"]
 hours = [0.25, 0.5]
 
@@ -29,26 +29,27 @@ hours = [0.3, 0.5]
 [[step]]
 id = "first-test"
 do = "First test: find out whether one water leaks into the other"
-say = "The splash guards stay on and nobody stands beside the pack. Drain the side of the water from outside only. Keep the closed circuit under pressure, up to the difference that the name plate allows and no more. Look with a lamp through the inspection opening in the pipe of the water from outside, close to its lower connection, and note how far in the water comes out: that is where to look for the hole."
-wrong = "Some 3.5 tonnes of water are in it, half of it dirty: it needs a drain, not the floor."
+say = "The splash guards stay on and nobody stands beside the pack. Drain the side of the water from outside only, and watch its drain run dry: where it does not, a valve passes, and a second valve is closed or a blind set behind it before the pipe is opened. Keep the closed circuit under pressure with a test pump on its vent, its relief valve set below the difference that the name plate allows. Take the spool piece off the lower connection of the water from outside, and look in with a lamp from the side, in a face shield: how far in the water comes out is where to look for the hole."
+wrong = "Some 3.5 tonnes of water are in it: each water goes to its own drain, never the floor."
 facts = ["side-difference", "water-content"]
 who = ["1 operator", "1 engineer"]
 hours = [1, 2]
 
 [[step]]
 id = "drain"
-do = "Vent and drain the closed circuit as well, and let it cool"
-say = "Open the vents at the top of both sides and the drains at the bottom, until both gauges read zero. Wait until it is no warmer than 38 °C."
+do = "Sample the closed circuit, then vent and drain it as well, and let it cool"
+say = "Chemistry and radiation protection take a sample of the closed circuit before it is drained, and name the drain it goes to; the water from outside goes to its own drain. Open the vents at the top of both sides and the drains at the bottom, and tag the drains open: they stay open until the second test. A valve that passes gets a second valve or a blind behind it before the guards come off. Wait until it is no warmer than 38 °C."
+wrong = "The closed circuit cools a heat exchanger that carries reactor water, and holds a chemical against rust: drained without a sample, it may carry both onto the floor and onto hands."
 facts = ["opening-temperature"]
-who = ["1 operator"]
+who = ["1 operator", "1 chemistry technician", "1 radiation protection technician"]
 hours = [1, 2]
 
 [[step]]
 id = "guards-off"
 do = "Take the splash guards off"
-say = "Lift each guard off its two hooks on the top bolt, and lay it aside."
+say = "Each guard hangs by two hooks on the top bolt: slide it off sideways, and lay it aside."
 off = ["splash-guards"]
-hold = { ask = "Do both gauges read zero, are both vents open, and is it no warmer than 38 °C?", by = "the operator, before the guards come off", then = ["Both sides shut off, vented and drained"] }
+hold = { ask = "Have both drains been open and dry for ten minutes, do both gauges read zero, has every valve that passed a second valve or a blind behind it, and is it no warmer than 38 °C?", by = "the operator, before the guards come off", then = ["Both sides shut off and drained, the drains open and dry"] }
 who = ["2 fitters"]
 hours = [0.25, 0.25]
 
@@ -66,7 +67,7 @@ hours = [0.5, 0.5]
 [[step]]
 id = "measure"
 do = "Measure the length of the pack"
-say = "Measure from cover to cover at four places at least, beside the corner bolts, and write the four lengths down. It is the length the pack is closed to again."
+say = "Measure from cover to cover at four places at least, beside the corner bolts, and write the four lengths down. It is the length the pack is closed to again. Compare it with the length on the name plate: outside it, ask before going on."
 show = ["plates"]
 facts = ["pack-length", "pack-evenness"]
 who = ["1 fitter", "1 engineer"]
@@ -83,7 +84,7 @@ hours = [0.5, 0.5]
 [[step]]
 id = "short-bolts-out"
 do = "Loosen the short bolts evenly, and take them out"
-say = "Turn the nuts at the movable cover: before the fixed one stand the pipes. A hydraulic wrench: about 2,150 newton metres hold each nut. The four corner bolts first; then the others, always two opposite each other, a little each, round and round, so that the cover comes back straight. The lowest four are turned from the floor, the bottom one on one knee; the next three from the lower platform; the top three from the upper one, the topmost at the limit of reach. When the pack is about 1,050 mm long the nuts come off, and each bolt comes out sideways from its slots."
+say = "Turn the nuts at the movable cover: before the fixed one stand the pipes. The hydraulic wrench is good for half as much again as the 2,150 newton metres worked out for the closed pack at its highest pressure: a seized nut can need more. Take the four corner bolts out first, before the cover moves. Then let out the other sixteen short bolts and the four long ones together, two opposite each other at a time, at most two turns each time, measuring at the corners that the cover stays straight. The lowest four are turned from the floor, the bottom one on one knee; the next three from the lower platform; the top three from the upper one, the topmost at the limit of reach; nobody works below the upper platform while it is in use. At about 1,050 mm the short nuts come off, and each bolt comes out sideways from its slots."
 off = ["short-bolts"]
 hold = { ask = "Are the four lengths of the pack written down?", by = "the engineer, before the first nut turns", then = ["Pack length measured and written down"] }
 wrong = "Cover more than 9.5 mm askew from side to side, or 25 mm from top to bottom: the plates bend and the bolts jam."
@@ -94,7 +95,7 @@ hours = [2, 3]
 [[step]]
 id = "long-bolts-out"
 do = "Let the cover back on the long bolts, and take them out"
-say = "The four long bolts do the last 250 mm, two turns at a time on each, some 60 turns each. Then they come out sideways."
+say = "The short bolts are out. The four long bolts let the pack out the last 250 mm, until it hangs loose: two turns at a time on each, some 60 turns each. Then they come out sideways."
 off = ["long-bolts"]
 wrong = "Nobody stands behind the cover or in line with a bolt."
 who = ["2 fitters"]
@@ -103,10 +104,10 @@ hours = [1, 1]
 [[step]]
 id = "cover-back"
 do = "Roll the cover back to the column, and wedge it"
-say = "Hook the lever hoist to the column and to the cover's hanger, and pull the cover back along the carrying bar until it stands at the column, 1,045 mm at most. Drive a wedge under its wheels on both sides."
+say = "Hook the lever hoist to the column and to the cover's hanger, and pull the cover back along the carrying bar until it stands at the column, 1,045 mm at most. Chain it to the column at hand height. Radiation protection surveys the open pack, and the air in it is tested for gas, before anybody reaches in."
 off = ["movable-cover"]
 lift = "bar"
-then = ["Cover rolled back and wedged"]
+then = ["Cover rolled back and chained to the column"]
 wrong = "5.9 tonnes on wheels do not stop by hand."
 facts = ["gap-when-open"]
 who = ["2 fitters"]
@@ -115,7 +116,7 @@ hours = [0.5, 0.5]
 [[step]]
 id = "clean"
 do = "Clean the plates one by one"
-say = "Push the plates apart one at a time along the bars. Wash both faces with water and a soft brush, a high-pressure hose where the dirt is hard, with the plate held from behind. Work in cut-proof gloves and goggles."
+say = "Push the plates apart one at a time along the bars. Wash both faces with water and a soft brush; where the dirt is hard, a high-pressure hose: the plate hangs free on the bars or lies on a stand, nobody is on its far side within reach of the jet, and the nozzle is kept off the gasket. Work in cut-proof gloves, a face shield and waterproof clothing. No acid in this job: a plate the water does not clean is changed."
 show = ["plates"]
 wrong = "A steel brush scratches the titanium and leaves rust behind. The edge of a plate cuts like a knife; fingers get caught between plates."
 who = ["3 fitters"]
@@ -124,11 +125,11 @@ hours = [8, 12]
 [[step]]
 id = "test-plates"
 do = "Test each plate against a light, and take out the bad ones"
-say = "Hold a strong lamp behind each plate and look over it with a magnifying glass; where in doubt, wet it with dye. Look at its gasket and at the leak slots beside the connections, which must be open. A cracked plate, or one whose gasket is hard, comes out: two people, one on the upper platform at the bar, where its top edge is at the limit of reach, and one below, tilt it and bring it out sideways."
+say = "Hold a strong lamp behind each plate and look over it, closest with a magnifying glass where the first test found the hole; where in doubt, wet it with dye, on the plate only, with a remover that the gasket stands, in fresh air. Look at its gasket and at the leak slots beside the connections, which must be open. A cracked plate, or one whose gasket is hard, comes out: push the end plate back to the cover, and that plate to the end of the pack. Two people: one on the stand of 2.7 m beside the gap, where the plate's top edge is at about shoulder height, holds it near its top; the other holds its foot. Nobody else under the plate; both in cut-resistant sleeves as well as gloves. They tilt it off the bar and bring it out sideways."
 off = ["plates"]
 wrong = "It weighs only 12 kg, but it is 3.9 m tall: it swings and folds."
 who = ["2 fitters", "1 engineer"]
-hours = [2, 4]
+hours = [3, 5]
 
 [[step]]
 id = "plates-in"
@@ -141,11 +142,11 @@ hours = [1, 2]
 
 [[step]]
 id = "cover-forward"
-do = "Take the wedges out, and bring the cover forward"
-say = "Count everybody out of the gap between the cover and the plates. Take the wedges out and let the hoist bring the cover forward along the bar until it touches the pack."
+do = "Take the chain off, and bring the cover forward"
+say = "Count everybody out of the gap between the cover and the plates. Take the chain off, and push the cover forward along the bar while the hoist at the column pays out, until it touches the pack."
 on = ["movable-cover"]
 lift = "bar"
-ends = ["Cover rolled back and wedged"]
+ends = ["Cover rolled back and chained to the column"]
 wrong = "Somebody still between the cover and the plates."
 who = ["2 fitters"]
 hours = [0.5, 1]
@@ -153,7 +154,7 @@ hours = [0.5, 1]
 [[step]]
 id = "long-bolts-in"
 do = "Draw the pack together on the long bolts"
-say = "Put the four long bolts in and draw the cover in evenly, two turns at a time on each, checking that it stays straight."
+say = "Put the four long bolts in and draw the cover in evenly, two turns at a time on each, checking that it stays straight, to about 1,040 mm, where the short nuts can be started."
 on = ["long-bolts"]
 wrong = "As when opening: a cover askew bends the plates and jams the bolts."
 facts = ["out-of-parallel-sideways", "out-of-parallel-upright"]
@@ -171,9 +172,9 @@ hours = [2, 3]
 [[step]]
 id = "close-to-length"
 do = "Close the pack to its measured length"
-say = "Tighten until the pack has the length written down, measured at the same four places; from one bolt to the next it may differ by 1 %. Torque is no guide here, the length is."
-wrong = "Pressed further, the plates are flattened and the gaskets crushed."
-facts = ["pack-length", "pack-evenness"]
+say = "Tighten until the pack has the length written down, measured at the same four places: at bolts next to each other the lengths differ by at most 2 mm, and over all bolts by at most 1 % (9 mm). Torque is no guide here, the length is."
+wrong = "Pressed further, the plates are flattened and the gaskets crushed; never shorter than the least length on the name plate."
+facts = ["pack-length", "pack-evenness", "neighbour-evenness"]
 who = ["1 fitter", "1 engineer"]
 hours = [0.5, 0.5]
 
@@ -189,7 +190,7 @@ hours = [0.25, 0.25]
 [[step]]
 id = "second-test"
 do = "Second test: the closed circuit under pressure, the other side open"
-say = "Nobody beside the pack. Fill and vent the closed circuit only, up to the difference that the name plate allows. The side of the water from outside stays empty with its lowest drain open. Wait an hour and watch that drain."
+say = "Nobody beside the pack. Close the drains of the closed circuit, and fill and vent it only, up to the difference that the name plate allows. The side of the water from outside stays empty with its lowest drain open. Wait an hour and watch that drain."
 wrong = "Drops at the open drain: a plate has a hole, and it is opened again. Drops outside the pack: a gasket."
 facts = ["side-difference"]
 who = ["1 operator", "1 engineer"]
@@ -198,10 +199,10 @@ hours = [1.5, 1.5]
 [[step]]
 id = "fill"
 do = "Fill the other side, and hand it back"
-say = "Close the drain, then fill and vent the side of the water from outside slowly. Bring both sides up to working pressure together and look at every plate's edge for drops. Unlock the valves and give the load back to the control room."
+say = "Close the drain, then fill and vent the side of the water from outside slowly. Bring both sides up to working pressure together; once the pressure is steady, look at every plate's edge for drops, from below and from the ends. Unlock the valves and give the load back to the control room."
 hold = { ask = "After an hour, is the open drain still dry?", by = "the engineer, before the other side is filled", then = ["Tight between the two waters: one side under test pressure, the drain of the other dry"] }
 then = ["Both sides filled and vented", "No drops at any plate"]
-ends = ["Both sides shut off, vented and drained"]
+ends = ["Both sides shut off and drained, the drains open and dry"]
 wrong = "Cold water let in suddenly on a warm pack makes it leak."
 who = ["1 operator", "1 control room operator"]
 hours = [1, 1]
