@@ -15,14 +15,17 @@ const sum = (name: string) => Object.values(parts(name)).reduce((s, t) => s + kg
 
 test('the parts weigh what the whole is stated to weigh', () => {
   expect(Math.abs(sum(strainer) - kg(strainer))).toBeLessThan(1)
-  expect(Math.abs(sum(cover) - kg(cover))).toBeLessThan(1)
+  // the cover's parts are our own sums; they agree with the published weight within its range
+  expect(Math.abs(sum(cover) - kg(cover))).toBeLessThanOrEqual(at(cover, 'mass').range as number)
   // the cover as a part of the strainer is the cover component
   expect(kg(parts(strainer).cover)).toBe(kg(cover))
 })
 
-test('the second lift is the cover without screen and ring', () => {
-  const p = parts(cover)
-  expect(Math.abs(kg(cover) - kg(p.screen) - kg(p['support-ring']) - value(cover, 'mass-without-screen'))).toBeLessThan(1)
+test('the second lift is the dome with what is lifted with it, and the published cover less screen and ring is not far below', () => {
+  const p = parts(cover), lift = ['dome', 'drive', 'shaft-seal', 'vent-valve', 'backwash-arm'].reduce((s, n) => s + kg(p[n]!), 0)
+  const second = value(cover, 'mass-without-screen'), range = at(cover, 'mass-without-screen').range as number
+  expect(Math.abs(lift - second)).toBeLessThanOrEqual(range)
+  expect(Math.abs(kg(cover) - kg(p.screen) - kg(p['support-ring']) - second)).toBeLessThanOrEqual(2 * range)
 })
 
 test('full of water is empty plus the water', () => {

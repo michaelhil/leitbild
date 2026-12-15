@@ -3,8 +3,9 @@
 # A component of its own because it is lifted off as one piece, and the screen comes out of it only on the floor, in an order of its own.
 #
 # Does the value set fit together? (own arithmetic, steel 7,850 kg/m3)
-#   dome       head 123 + wall of 660 mm 218 + edge and 24 slotted blocks 82 + stool, bearing housing and lugs 30 + plate under the dome 26 = 479 kg
-#   the rest   drive 60 + arm with shaft 60 + screen 50 + ring 45 + small parts 5 = 220 kg; together 699, published 671: 4 % too much. The dome takes the difference.
+#   dome       head 123 + wall of 660 mm 218 + edge and 24 slotted lugs 82 + stool, bearing housing and lugs 30 + plate under the dome 26 = 479 kg
+#   the rest   drive 70 + arm with its hollow shaft 40 + screen 50 + ring 45 + vent with its pipe 3.5 + small parts 5 = 214 kg; together 693, published 671: 3 % more, within its range.
+#   second lift dome, drive, seal, vent and arm: 470 + 70 + 3 + 3.5 + 40 = 587 kg by these values, 599 as drawn; the published 671 less screen and ring gives 576.
 label = "Cover of the service water strainer"
 
 [origin]
@@ -13,12 +14,12 @@ class = "assumed"
 evidence = "Own engineering judgement; read from no source."
 
 [properties]
-function = { value = "Closes the strainer and carries all its works. One lift brings motor, gear, arm and screen out together.", label = "What it does" }
+function = { value = "Closes the strainer and carries all its works. One lift brings motor, gear, arm and screen out together. That the published weight includes screen and ring is our reading.", label = "What it does" }
 diameter = { value = "1250 mm", range = 40, unit = "mm", label = "Diameter over the blocks for the bolts", class = "computed", evidence = "Scaled from the drawing in [1] p. 2." }
 height = { value = "1418 mm", range = 80, unit = "mm", label = "Height from the ring under the screen to the top of the drive", class = "computed", evidence = "3,048 mm in all ([1] p. 2) less 1,650 to the joint, and the ring that hangs 20 mm below it. The end of the shaft hangs 40 mm lower still." }
 mass = { value = "671 kg", range = 35, unit = "kg", label = "Mass as it is lifted", class = "document", evidence = "[1] p. 2: 1,480 lb; p. 1 says that motor, gear and works lift off with the cover." }
 lifting-points = { value = "3 count", label = "Lugs for the slings", class = "document", evidence = "[1] p. 2, drawing." }
-mass-without-screen = { value = "576 kg", range = 40, unit = "kg", label = "Mass of the second lift, off the screen", class = "computed", evidence = "671 kg less screen and ring, both our own sums. No open source gives the weight of this lift." }
+mass-without-screen = { value = "590 kg", range = 10, unit = "kg", label = "Mass of the second lift, off the screen", class = "computed", evidence = "Worked out, not published: the dome with what is lifted with it (drive, shaft seal, vent valve, arm) as drawn, about 600 kg; the published 671 kg less our screen and ring, 576. Plan the rigging for 600." }
 screen-diameter = { value = "835 mm", range = 40, unit = "mm", label = "Diameter of the screen", class = "computed", evidence = "Scaled from the drawing in [1] p. 2." }
 screen-height = { value = "680 mm", range = 50, unit = "mm", label = "Height of the screen", class = "computed", evidence = "Scaled from the drawing in [1] p. 2." }
 screen-area = { value = "1.78 m2", range = 0.2, label = "Area of the screen", class = "computed", evidence = "From diameter and height; nine times the pipe, half of it open." }
@@ -48,7 +49,7 @@ label = "Dome"
 [types.dome.properties]
 function = { value = "The pressure shell of the cover. A plate fixed under it closes the screen from above. Drive, shaft seal and arm stay on it when it is lifted off the screen." }
 material = { value = "Carbon steel, welded, painted", class = "document", evidence = "[1] p. 1." }
-mass = { value = "450 kg", range = 40, class = "computed", evidence = "What is left of 671 kg ([1] p. 2) after the other parts, with the plate under it; our own sum from the plates gives 479." }
+mass = { value = "470 kg", range = 20, class = "computed", evidence = "Our own sum from the plates, with the plate under it: 479 by hand, 469 as drawn." }
 removable = true
 off-first = ["ring-bolts"]
 before-lifting = { value = ["Cover stands on trestles under the ring"] }
@@ -60,10 +61,10 @@ label = "Motor and gear"
 [types.drive.properties]
 function = { value = "Turns the arm, slowly. A pin joins gear and shaft: pull it, and the arm can be turned by hand with a wrench." }
 material = "Cast iron housing, steel gears, oil"
-mass = { value = "60 kg", range = 25 }
+mass = { value = "70 kg", range = 15, class = "computed", evidence = "Our own: the drawn gear motor at the density above." }
 density = { value = "5000 kg/m3" }
 removable = true
-before-lifting = { value = ["Drive locked off"] }
+before-lifting = { value = ["Drive isolated, locked and proved dead"] }
 
 [types.shaft-seal]
 is = "machine-part"
@@ -79,9 +80,9 @@ off-first = ["drive"]
 is = "machine-part"
 label = "Rinsing arm with its shaft"
 [types.backwash-arm.properties]
-function = { value = "A hollow wing as high as the screen, open at the edge that passes along it. Opened to the drain, it sucks the dirt off a strip at a time." }
+function = { value = "A hollow suction arm as high as the screen, a few millimetres off the wires, with a slot along its edge. Its shaft is hollow below the arm, about as wide inside as the rinsing pipe, and its lower end turns in a housing that closes the cup the rinsing pipe starts from. Opened to the drain, it sucks the dirt off a strip of the screen at a time." }
 material = { value = "Stainless steel", class = "document", evidence = "[3] p. 8, for another maker's." }
-mass = { value = "60 kg", range = 20, class = "computed", evidence = "Shaft of 60 mm and a wing of 4 mm plate, 390 x 680 mm." }
+mass = { value = "40 kg", range = 10, class = "computed", evidence = "Shaft of 60 mm above the arm and 100 mm outside, 78 inside below it, a slotted channel of 4 mm plate 670 mm high and two ducts into the shaft: 35 kg as drawn." }
 removable = true
 off-first = ["dome"]
 
@@ -89,7 +90,7 @@ off-first = ["dome"]
 is = "machine-part"
 label = "Screen"
 [types.screen.properties]
-function = { value = "A drum of wedge-shaped wire, open at both ends and smooth inside, where the dirt stops. Brushed or hosed down; it must not dry out dirty." }
+function = { value = "A drum of wedge-shaped wire, open at both ends and smooth inside, where the dirt stops. It seats on a seal at each end, on the ring below and under the plate above, so that no water passes it outside the slots. Hosed from the outside in; it must not dry out dirty." }
 material = { value = "Stainless steel", class = "document", evidence = "[3] p. 4." }
 mass = { value = "50 kg", range = 15, class = "computed", evidence = "1.78 m² of wire 2.4 mm wide with slots of 1.6, rods and two end rings." }
 removable = true
@@ -99,7 +100,7 @@ off-first = ["dome"]
 is = "machine-part"
 label = "Ring under the screen"
 [types.support-ring.properties]
-function = { value = "Carries the screen and the lower bush of the shaft. The clean water runs down between it and the body. The whole cover stands on it on the trestles." }
+function = { value = "Carries the screen, which seats on a seal on it, and the lower bush of the shaft. The clean water runs down between it and the body. The whole cover stands on it on the trestles." }
 material = "Steel"
 mass = { value = "45 kg", range = 12, class = "computed", evidence = "A ring of 900 outside, 790 inside and 20 mm thick, with four lugs for the bolts, three spokes and a hub." }
 removable = false
@@ -130,10 +131,9 @@ off-first = ["dome"]
 is = "machine-part"
 label = "Vent valve"
 [types.vent-valve.properties]
-function = { value = "Lets the air out while it fills, and shows that no pressure is left before anybody opens it. Sits on the dome." }
-material = "Bronze or stainless steel"
-mass = { value = "1.5 kg", range = 0.8 }
-density = { value = "8500 kg/m3" }
+function = { value = "Lets the air out while it fills, and shows that no pressure is left before anybody opens it. Its pipe starts at the top of the dome and comes down its side, between two swing bolts, to a valve that can be reached from the platform." }
+material = "A steel pipe and a small bronze or stainless valve"
+mass = { value = "3.5 kg", range = 1 }
 removable = true
 before-lifting = { value = ["Shut off and drained"] }
 
