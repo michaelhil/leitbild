@@ -34,15 +34,14 @@ function blockField(c: C): Field {
   const lo = c.p("liner.bottom"), outer = c.p("liner.outer") / 2, [collar, ch] = c.arr("liner.collar") as number[], [jd, j0, j1] = c.arr("block.jacket") as number[];
   const [dw, dh, dr] = c.arr("block.door") as number[], dz = c.p("door.middle"), [ribW, ribOut] = c.arr("block.rib") as number[], [capW] = c.arr("caps.cap") as number[];
   const body = slab(blockOutline(c).map(([x, z]): Vec2 => [z, x]), 1, y0, y1, k);
-  // what each cylinder has in its row, in the row's frame, about its own middle
-  const bore = inBank(c, (X, y, Z) => Math.min(
-    rod([0, 0, lo - g], [0, 0, deck + g], outer + g * 2)(X, y, Z), rod([0, 0, deck - ch - g * 3], [0, 0, deck + g], collar / 2 + g * 2)(X, y, Z),
-    rod([0, 0, j0], [0, 0, j1], jd / 2)(X, y, Z), rod([0, 0, -rw / 4], [0, 0, lo + g], c.p("block.rodroom"))(X, y, Z)));
-  const throws = (x: number, y: number, z: number) => Math.min(
-    block([-rw / 2, -(pitch - bulk) / 2, zb - rh], [rw / 2, (pitch - bulk) / 2, zc + rh], k * 4)(x, y, z),
-    block([sw / 2 - rw / 4, -dw / 2, dz - dh / 2], [sw / 2 + rw / 4, dw / 2, dz + dh / 2], dr)(x, y, z));
-  const caps = (x: number, y: number, z: number) => block([-capW / 2 - g * 2, -bulk, zb - rh], [capW / 2 + g * 2, bulk, zc + g * 6], 0)(x, y, z);
-  const ribs = (x: number, y: number, z: number) => block([sw / 2 - ribOut, -ribW / 2, zb + c.arr("block.foot")[1]], [sw / 2 + ribOut, ribW / 2, sz - ribOut], k)(x, y, z);
+  // what each cylinder has in its row, in the row's frame, about its own middle (each shape made once, not at every point it is asked at)
+  const liner = rod([0, 0, lo - g], [0, 0, deck + g], outer + g * 2), seat = rod([0, 0, deck - ch - g * 3], [0, 0, deck + g], collar / 2 + g * 2);
+  const jacket = rod([0, 0, j0], [0, 0, j1], jd / 2), rodRoom = rod([0, 0, -rw / 4], [0, 0, lo + g], c.p("block.rodroom"));
+  const bore = inBank(c, (X, y, Z) => Math.min(liner(X, y, Z), seat(X, y, Z), jacket(X, y, Z), rodRoom(X, y, Z)));
+  const room = block([-rw / 2, -(pitch - bulk) / 2, zb - rh], [rw / 2, (pitch - bulk) / 2, zc + rh], k * 4), doorway = block([sw / 2 - rw / 4, -dw / 2, dz - dh / 2], [sw / 2 + rw / 4, dw / 2, dz + dh / 2], dr);
+  const throws = (x: number, y: number, z: number) => Math.min(room(x, y, z), doorway(x, y, z));
+  const caps = block([-capW / 2 - g * 2, -bulk, zb - rh], [capW / 2 + g * 2, bulk, zc + g * 6], 0);
+  const ribs = block([sw / 2 - ribOut, -ribW / 2, zb + c.arr("block.foot")[1]], [sw / 2 + ribOut, ribW / 2, sz - ribOut], k);
   const bearings = rod([0, y0 - pitch, zc], [0, y1 + pitch, zc], c.p("crank.journal") / 2 + g * 2);
   // the holes are machined: cut sharp, so that no fillet of the casting grows into a bore
   return cut(join(k, body, both(repeatY(ribs, ys[0]! - pitch / 2, pitch, n + 1), 0)), 0,
@@ -155,7 +154,8 @@ function headField(c: C, open: boolean): Field {
   const [fw, fh, ft, fz] = c.arr("head.flange") as number[], d = axis(c), [low, lowD] = c.arr("injector.lower") as number[], up = c.p("injector.upper");
   const rr = (w: number, l: number, r: number): Vec2[] => c.kit.roundedRectOutline(w, l, r, 6);
   const outer = join(edge, slab(rr(hx, hy, corner), 2, 0, hz, edge), block([hx / 2 - edge, -fw / 2, fz - fh / 2], [hx / 2 + ft, fw / 2, fz + fh / 2], edge), block([-hx / 2 - ft, -fw / 2, fz - fh / 2], [-hx / 2 + edge, fw / 2, fz + fh / 2], edge));
-  const bore = (x: number, y: number, z: number) => Math.min(rod(on(d, -lowD), on(d, low - g * 8), lowD / 2 + g * 2)(x, y, z), rod(on(d, low - g * 8), on(d, hz * 2), up / 2 + g * 2)(x, y, z));
+  const lower = rod(on(d, -lowD), on(d, low - g * 8), lowD / 2 + g * 2), upper = rod(on(d, low - g * 8), on(d, hz * 2), up / 2 + g * 2);
+  const bore = (x: number, y: number, z: number) => Math.min(lower(x, y, z), upper(x, y, z));
   const pocket = block([-pw / 2, -hy, hz - pd], [pw / 2, -hy / 2 + pr, hz + pd], g * 2);
   if (!open) return cut(outer, g * 2, pocket, bore);
   const so = c.arr("head.studs")[0] as number, [vd, sd, vo] = c.arr("valve.valve") as number[], vt = c.p("valve.plate"), [pR, pZ] = c.arr("head.port") as number[], [pX, pD] = c.arr("rockers.push") as number[];
