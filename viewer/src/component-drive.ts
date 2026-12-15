@@ -1,18 +1,16 @@
-// A machine that a person drives, in its yard: the ground it digs, what lies in a bucket or on a lorry, what falls, the things around, and three
-// places to look from. It takes a run that has a place and a world (shared/simulation.ts), the model and a renderer; it knows no page and no
+// A machine that a person drives, in its yard: the ground it digs, what lies in a bucket or on a lorry, what falls, the things around, and the
+// places to look from: one outside, and those of the model. It takes a run that has a place and a world (shared/simulation.ts), the model and a renderer; it knows no page and no
 // component by name. What the yard looks like is in drive-look.ts.
 import * as THREE from "three";
+import { OUTSIDE, viewsOf, type View } from "../../shared/manifest.ts";
 import type { Field, Place, Run } from "../../shared/simulation.ts";
 import { moveParts } from "./component-view.ts";
 import { chance, Ground, REACH, sunward, surroundings, thing } from "./drive-look.ts";
 import type { PlacedAsset } from "./room-assets-renderer.ts";
 
-/** Where it is seen from. The model says where a seated person's eye and a rear camera are (datums, x the way they look). */
-export const EYES = [["cab", "Cab"], ["outside", "Outside"], ["rear", "Rear"]] as const;
-export type Eye = typeof EYES[number][0];
-const EYE = "D_eye_seated", REAR = "D_camera_rear";
-/** The picture: degrees across, and its height at least and at most; the rear one always has the same height, so that it holds the skyline and the machine's own tail. */
-const PICTURE = { cab: [75, 52, 66], outside: [50, 34, 66], rear: [0, 92, 92] } as const;
+const { degToRad, radToDeg } = THREE.MathUtils, TILE = 64;
+/** The picture from outside: how wide, and its height at least and at most. Every view of the model says its own; one that gives no height is never higher than this. */
+const OUTER: Pick<View, "across" | "high"> = { across: degToRad(50), high: [degToRad(34), degToRad(66)] }, HIGHEST = degToRad(100);
 /** How far above the level a driver sees at most (then the roof begins) and below it at least (there a tool on the ground has its edge); the share of the way to the tool that the head turns by itself. */
 const ROOF = 24, EDGE = 36, SHARE = .5;
 /** How far a look key turns the head, degrees, and how quickly it gets there and back (a share of what is left, a second). */
@@ -21,7 +19,6 @@ const ASIDE = 75, UP = 22, QUICK = 7;
 const ROUND = 60;
 /** Where the outside camera starts: degrees round to the left from straight ahead, so behind it and to its right; what stands to its left is in the picture too. */
 const BEHIND = 212, ABOVE = 13;
-const { degToRad } = THREE.MathUtils, TILE = 64;
 
 /** The picture's x, y, z are the yard's x, z, -y. */
 function stand(o: THREE.Object3D, p: Place) {
@@ -84,15 +81,15 @@ class Falling {
 }
 
 export class Yard {
-  readonly scene = new THREE.Scene(); readonly camera = new THREE.PerspectiveCamera(50, 1, .1, 3000); eye: Eye = "outside";
+  readonly scene = new THREE.Scene(); readonly camera = new THREE.PerspectiveCamera(50, 1, .1, 3000); /** Where it can be seen from, and where it is. */ readonly views: readonly View[]; eye = OUTSIDE;
   /** Where the head is turned to by hand, -1 to 1 to the left and up; it comes back by itself. And the outside camera: degrees round (from the way the machine heads) and up, metres away. */
   readonly look = { aside: 0, up: 0 }; /** The part it works with, by its name in the model. */ holds = ""; readonly round = { turn: BEHIND, up: ABOVE, away: 19 };
-  /** Whether what it works with is above the cab's picture, its middle and so most of it. */
+  /** Whether what it works with is above the picture that a head sees, its middle and so most of it. */
   away = false;
   private readonly head = { aside: 0, up: 0 }; private readonly ground = new Ground(); private readonly machine = new THREE.Group(); private readonly falling = new Falling();
   private fields: Loose[] = []; private things: THREE.Object3D[] = []; private tool?: THREE.Object3D; private corners: THREE.Vector3[] = []; private heading = 0; private around?: ReturnType<typeof surroundings>; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
   constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run) {
-    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.views = viewsOf(model.asset.manifest.datums); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     // the model is placed by a point of its floor; here its own origin stands where the run says
     const [x, y, z] = model.release.anchor, own = new THREE.Group(); own.position.set(x, z, -y); own.add(model.holder); this.machine.add(own); this.scene.add(this.machine, this.falling.mesh); for (const l of model.screenLights) l.removeFromParent();
     this.machine.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(model.holder); box.getSize(this.size); box.getCenter(this.middle); this.begin(run);
@@ -123,36 +120,38 @@ export class Yard {
     const v = this.tool && new THREE.Vector3(0, 1, 0).applyQuaternion(this.tool.getWorldQuaternion(new THREE.Quaternion())).applyQuaternion(this.machine.quaternion.clone().invert());      // the tool's left, whatever its tilt
     return this.run.place!().yaw + (v ? Math.atan2(-v.x, -v.z) / 2 : 0);
   }
+  get view() { return this.views.find((v) => v.id === this.eye)!; }
   /** How far the outside camera still has to turn. */
   private get left() { const d = this.way - this.heading; return Math.atan2(Math.sin(d), Math.cos(d)); }
   /** Puts the camera where it belongs and draws, into the renderer's own picture or into a texture. `real`: seconds since the last picture. */
   draw(wide: number, high: number, real: number, into: THREE.WebGLRenderTarget | null = null) {
-    const { camera: c, head, look, machine, renderer, around } = this, on = this.model.objects.get(this.eye === "rear" ? REAR : EYE), k = 1 - Math.exp(-real * QUICK), m = machine.position;
+    const { camera: c, head, look, machine, renderer, around, view } = this, on = view.node ? this.model.objects.get(view.node) : undefined, k = 1 - Math.exp(-real * QUICK), m = machine.position;
     for (const way of ["aside", "up"] as const) { head[way] += (look[way] - head[way]) * k; if (Math.abs(look[way] - head[way]) < .002) head[way] = look[way]; }
     const left = this.left; this.heading += Math.abs(left) < .002 ? left : left * k;
-    const [across, least, most] = PICTURE[this.eye]; c.aspect = wide / high; c.fov = Math.max(least, Math.min(most, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(degToRad(across) / 2) / c.aspect)))); c.near = this.eye === "outside" ? .3 : .08; c.updateProjectionMatrix();
-    if (this.eye === "outside") {
+    const { across, high: [least, most] = [0, HIGHEST] } = on ? view : OUTER, nearer = view.zoom ? Math.max(1, ...[this.run.read()[view.zoom] ?? 1].flat()) : 1; c.aspect = wide / high;
+    c.fov = radToDeg(2 * Math.atan(Math.tan(Math.max(least, Math.min(most, across ? 2 * Math.atan(Math.tan(across / 2) / c.aspect) : least)) / 2) / nearer)); c.near = on ? .08 : .3; c.updateProjectionMatrix();
+    if (!on) {
       this.round.turn += look.aside * ROUND * real; const a = this.heading + degToRad(this.round.turn), e = degToRad(this.round.up), d = this.round.away, at = new THREE.Vector3(m.x, m.y + this.size.y * .4, m.z);
       c.position.set(at.x + Math.cos(a) * Math.cos(e) * d, Math.max(m.y + .4, at.y + Math.sin(e) * d), at.z - Math.sin(a) * Math.cos(e) * d); c.up.set(0, 1, 0); c.lookAt(at);
     } else {
-      // an eye looks along its x with its z up; without one, from the top of the model along the model
-      if (on) { on.getWorldPosition(c.position); on.getWorldQuaternion(c.quaternion); } else { c.position.copy(m).add(new THREE.Vector3(0, this.size.y * (this.eye === "rear" ? .6 : .9), 0)); c.quaternion.copy(machine.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2)); if (this.eye === "rear") c.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI)); }
+      // an eye looks along its x with its z up
+      on.getWorldPosition(c.position); on.getWorldQuaternion(c.quaternion);
       let turn = 0, down = 0;
-      if (this.eye === "cab") {      // the head turns to the tool by itself, and goes up with it until the roof begins
+      if (view.head) {      // the head turns to the tool by itself, and goes up with it until the roof begins
         const back = c.quaternion.clone().invert(), see = (p: THREE.Vector3) => p.sub(c.position).applyQuaternion(back), to = this.tool && see(this.tool.getWorldPosition(new THREE.Vector3())); if (to) turn = Math.atan2(to.y, to.x) * SHARE;
-        const top = Math.max(-90, ...this.corners.map((p) => { const v = see(p.clone().applyMatrix4(this.tool!.matrixWorld)); return THREE.MathUtils.radToDeg(Math.atan2(v.z, v.x * Math.cos(turn) + v.y * Math.sin(turn))); })), roof = c.fov / 2 - ROOF; down = Math.max(roof, Math.min(c.fov / 2 - top, Math.max(roof, EDGE - c.fov / 2)));
+        const top = Math.max(-90, ...this.corners.map((p) => { const v = see(p.clone().applyMatrix4(this.tool!.matrixWorld)); return radToDeg(Math.atan2(v.z, v.x * Math.cos(turn) + v.y * Math.sin(turn))); })), roof = c.fov / 2 - ROOF; down = Math.max(roof, Math.min(c.fov / 2 - top, Math.max(roof, EDGE - c.fov / 2)));
       }
-      turn += degToRad(head.aside * ASIDE); down = degToRad(down - head.up * UP);
+      if (view.head || view.look) { turn += degToRad(head.aside * ASIDE); down -= head.up * UP; } down = degToRad(down);
       c.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, down, turn, "ZYX"))).multiply(AHEAD);
     }
-    c.updateMatrixWorld(); const middle = this.eye === "cab" && this.tool ? this.corners[0]!.clone().lerp(this.corners[7]!, .5).applyMatrix4(this.tool.matrixWorld).applyMatrix4(c.matrixWorldInverse) : undefined; this.away = !!middle && middle.z < 0 && middle.applyMatrix4(c.projectionMatrix).y > 1;
+    c.updateMatrixWorld(); const middle = on && view.head && this.tool ? this.corners[0]!.clone().lerp(this.corners[7]!, .5).applyMatrix4(this.tool.matrixWorld).applyMatrix4(c.matrixWorldInverse) : undefined; this.away = !!middle && middle.z < 0 && middle.applyMatrix4(c.projectionMatrix).y > 1;
     if (around) {      // the shadow's square goes along with the machine, in whole points of its map, so that its edges do not swim
       const { sun } = around, way = sunward(new THREE.Vector3()), grid = REACH * 2 / sun.shadow.mapSize.x * 8, f = new THREE.Vector3(1, 0, 0).applyQuaternion(machine.quaternion); sun.target.position.set(Math.round((m.x + f.x * 5) / grid) * grid, 0, Math.round((m.z + f.z * 5) / grid) * grid); sun.position.copy(sun.target.position).addScaledVector(way, 70); sun.target.updateMatrixWorld();
     }
     renderer.setRenderTarget(into); renderer.render(this.scene, c); renderer.setRenderTarget(null);
   }
   /** Whether the head or the outside camera is still on its way. */
-  get turning() { return this.head.aside !== this.look.aside || this.head.up !== this.look.up || this.eye === "outside" && (!!this.look.aside || Math.abs(this.left) > 1e-6); }
+  get turning() { return this.head.aside !== this.look.aside || this.head.up !== this.look.up || this.eye === OUTSIDE && (!!this.look.aside || Math.abs(this.left) > 1e-6); }
   dispose() { for (const f of this.fields) f.dispose(); for (const t of this.things) this.clear(t); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.model.dispose(); }
 }
 /** The corners of the box round a part, in its own axes. */

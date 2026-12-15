@@ -58,6 +58,21 @@ export interface ManifestDatum {
   edge?: number;
   /** a connection point of the product (spec `port`): what it connects, which way, which cables it takes (layer data) */
   port?: ManifestPort;
+  view?: ManifestView;
+}
+/** A place to look from while the machine is driven, along the datum's x with its z up (the spec's `view`). `across`: how wide the picture is, `high`: its height at
+ *  least and at most, whatever the shape of the window (both angles, radians; without `across` it is `high`[0] high). `zoom`: the reading of the run by which it is
+ *  drawn nearer. `mirror`: shown the other way round, as a mirror shows what is behind. `head`: the eye of somebody inside, whose head turns to the tool and stays
+ *  under the roof; it comes first. `look`: a hand can turn it for a moment, as it can a head. */
+export interface ManifestView { label: string; across?: number; high?: [number, number]; zoom?: string; mirror?: true; head?: true; look?: true }
+/** The name of a view in an address and in a lesson. */
+export const viewId = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+/** Where a model can be seen from while it is driven, in the order they are offered: its first view, from outside, which every model has, and then its others. */
+export interface View extends ManifestView { id: string; /** the datum; from outside there is none */ node?: string }
+export const OUTSIDE = "outside";
+export function viewsOf(datums: readonly Pick<ManifestDatum, "id" | "view">[]): View[] {
+  const own = datums.flatMap((d) => d.view ? [{ ...d.view, id: viewId(d.view.label), node: d.id }] : []).sort((a, b) => Number(!!b.head) - Number(!!a.head));
+  return [...own.slice(0, 1), { id: OUTSIDE, label: "Outside" }, ...own.slice(1)];
 }
 /** A port: `class` is <system>.<connector> (power.c14, data.rj45, video.hdmi; an open vocabulary), `dir` in | out | both
  *  (IFC SINK | SOURCE | SOURCEANDSINK), `wiring` the cables it takes (cord: equipment cords; fixed: installed cable; both:

@@ -13,7 +13,7 @@ import { simply } from "../../viewer/src/drive-input.ts";
 
 setDefaultTimeout(60_000);   // a busy machine takes ten times as long
 const lib = read([join(import.meta.dir, "../../simulations"), COMMON]), loader = card(lib, "wheel-loader", ""); loader.simulation = { label: "", values: ours, own: facts(lib, lib.comps.get("wheel-loading")!) };
-const lessons = new Map(readJobs(join(import.meta.dir, "..")).get("wheel-loader")!.filter((j) => j.begin).map((j) => [j.id, drivenJob(j, loader, simulation, lib.words)]));
+const lessons = new Map(readJobs(join(import.meta.dir, "..")).get("wheel-loader")!.filter((j) => j.begin).map((j) => [j.id, drivenJob(j, loader, simulation, lib.words, ["cab", "outside", "rear"])]));
 type Now = Record<string, number>;
 /** What the hands do in a step: levers from -1 to 1, switches, and where they look. */
 interface Hands { levers?: Record<string, number>; set?: Record<string, string>; view?: string }

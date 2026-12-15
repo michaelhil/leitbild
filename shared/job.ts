@@ -7,9 +7,8 @@ import type { Read, Settings } from "./simulation.ts";
 /** Comes before its step: nobody goes on until `by` has answered. `then`: what is so from there on. */
 export interface Hold { ask: string; by: string; then: string[] }
 /** What has to be so in the run a job is driven in, all of it for so many seconds on end: a reading at least and at most so much, in its own unit; a setting
- *  at one of its options; `view`: where the driver looks from. */
+ *  at one of its options; `view`: where the driver looks from, one of the model's views (shared/manifest.ts viewsOf). */
 export interface When { for: number; is: Readonly<Record<string, { least?: number; most?: number } | string>> }
-export const VIEWS = ["cab", "outside", "rear"] as const;
 /** A fact a driven job may name: the component's, or what its run adds to them. */
 export const factOf = (card: ComponentCard, name?: string) => [...card.facts, ...card.simulation?.own ?? []].find((f) => f.name === name);
 /** Whether all of it is so now. */
@@ -50,7 +49,7 @@ export interface Job {
   /** What heavy parts are lifted with, and how much it carries, in kilograms. */
   gear?: Record<string, { label: string; carries: number }>;
   /** It is driven: where in the component's run it begins; and the readings that tell at its end how well it went, with what they should be. */
-  begin?: string; score?: When["is"]; /** From where one looks first, one of VIEWS; the seat, if it does not say. */ view?: string;
+  begin?: string; score?: When["is"]; /** From where one looks first, one of the model's views; the first of them, if it does not say. */ view?: string;
   /** It also has a page for whoever knows the work, to read before it: with these facts of the component, or of its run. */
   brief?: string[];
   steps: JobStep[];

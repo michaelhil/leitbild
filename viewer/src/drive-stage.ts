@@ -5,9 +5,9 @@
 // hand in use can reach, with that hand's signs: the controller, the keys, or the simple way (arrows and digits, until a real lever is used).
 import * as THREE from "three";
 import { standing, STANDS, type Control, type Read, type Run, type Setting, type Settings, type Simulation } from "../../shared/simulation.ts";
-import type { ManifestJoint } from "../../shared/manifest.ts";
+import { OUTSIDE, type ManifestJoint } from "../../shared/manifest.ts";
 import type { RoomRelease } from "../../shared/room.ts";
-import { EYES, Yard, type Eye } from "./component-drive.ts";
+import { Yard } from "./component-drive.ts";
 import type { Lesson } from "./component-lesson.ts";
 import { keyCap, told } from "./component-run.ts";
 import { button, h } from "./dom.ts";
@@ -72,7 +72,7 @@ export interface Drive {
   stop(): void;
 }
 /** What it needs of the page. `lesson`: what is learned here; the line above tells its steps. `bar`, `again`: the page's own buttons, which stand in the overlay: to go on and wait, to start again. `joints`: which reading moves which joint, as the component's card says. */
-export interface Asks { stage: HTMLElement; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; /** from where it began, once more */ anew(): void; run(): Run; angle(): number; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: Eye | undefined): void }
+export interface Asks { stage: HTMLElement; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; /** from where it began, once more */ anew(): void; run(): Run; angle(): number; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: string | undefined): void }
 
 export async function openDrive(o: Asks): Promise<Drive> {
   // a lesson teaches the real levers: there the simple way is not there at all, unless the lesson is driven by it
@@ -84,9 +84,9 @@ export async function openDrive(o: Asks): Promise<Drive> {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }), model = new PlacedAsset(asset, o.release, "driven"), yard = new Yard(renderer, model, o.run()); let fresh = true, wide = 0, high = 0, passed = 0;
   const switches = table.filter((s) => s.options.some((x) => x.by?.length));
   const choose = (id: string, among: readonly string[]) => o.choose(id, among[(among.indexOf(o.run().settings[id]!) + 1) % among.length]!);
-  const look = (eye: Eye) => { yard.eye = eye; canvas.classList.toggle("dr-mirror", eye === "rear"); for (const b of eyes) b.setAttribute("aria-pressed", String(b.dataset.key === eye)); o.seen(eye === EYES[0][0] ? undefined : eye); fresh = true; };
-  const eyes = EYES.map(([id, label]) => { const b = button(label, () => yard.eye === id ? wishes.view() : look(id)); b.dataset.key = id; b.title = "Where you look from"; return b; });
-  const wishes: Wishes = { choose, play: (on) => o.play(on), view: () => look(EYES[(EYES.findIndex(([e]) => e === yard.eye) + 1) % EYES.length]![0]), look(aside, up) { yard.look.aside = aside; yard.look.up = up; } };
+  const { views } = yard, look = (eye: string) => { yard.eye = eye; canvas.classList.toggle("dr-mirror", !!yard.view.mirror); for (const b of eyes) b.setAttribute("aria-pressed", String(b.dataset.key === eye)); o.seen(eye === views[0]!.id ? undefined : eye); fresh = true; };
+  const eyes = views.map(({ id, label }) => { const b = button(label, () => yard.eye === id ? wishes.view() : look(id)); b.dataset.key = id; b.title = "Where you look from"; return b; });
+  const wishes: Wishes = { choose, play: (on) => o.play(on), view: () => look(views[(views.indexOf(yard.view) + 1) % views.length]!.id), look(aside, up) { yard.look.aside = aside; yard.look.up = up; } };
   const input = new DriveInput(controls, table, wishes); const sound = sim.sounds && driveSound(sim.sounds);
 
   // ---- the overlay: go and wait, the directions, what steers, the pedals from the left, the stick, the readings, the view; opened, also all words, keys and switches
@@ -133,12 +133,12 @@ export async function openDrive(o: Asks): Promise<Drive> {
 
   // ---- looking round: from outside a hand turns the picture and goes nearer, inside it turns the head, which comes back
   let from: [number, number] | undefined, rises = false;      // at the end of a round the view from outside goes up, to see what has been done
-  canvas.onpointerdown = (e) => { rises = false; from = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); }; canvas.onlostpointercapture = () => { from = undefined; if (yard.eye !== "outside") wishes.look(0, 0); };
-  canvas.onpointermove = (e) => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; fresh = true; if (yard.eye === "outside") { from = [e.clientX, e.clientY]; yard.round.turn -= dx * .3; yard.round.up = Math.min(80, Math.max(2, yard.round.up + dy * .25)); } else wishes.look(Math.max(-1.6, Math.min(1.6, dx / 300)), Math.max(-1, Math.min(1, dy / 250))); };
-  canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (yard.eye === "outside") { yard.round.away = Math.min(60, Math.max(7, yard.round.away * Math.exp(e.deltaY * .0012))); fresh = true; } }, { passive: false });
+  canvas.onpointerdown = (e) => { rises = false; from = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); }; canvas.onlostpointercapture = () => { from = undefined; if (yard.eye !== OUTSIDE) wishes.look(0, 0); };
+  canvas.onpointermove = (e) => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; fresh = true; if (yard.eye === OUTSIDE) { from = [e.clientX, e.clientY]; yard.round.turn -= dx * .3; yard.round.up = Math.min(80, Math.max(2, yard.round.up + dy * .25)); } else wishes.look(Math.max(-1.6, Math.min(1.6, dx / 300)), Math.max(-1, Math.min(1, dy / 250))); };
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (yard.eye === OUTSIDE) { yard.round.away = Math.min(60, Math.max(7, yard.round.away * Math.exp(e.deltaY * .0012))); fresh = true; } }, { passive: false });
 
   const watch = new ResizeObserver(() => { const { width, height } = o.stage.getBoundingClientRect(); wide = Math.max(1, Math.round(width)); high = Math.max(1, Math.round(height)); renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(POINTS / (wide * high)))); renderer.setSize(wide, high, false); lie(); fresh = true; }); o.stage.prepend(root); watch.observe(o.stage);
-  const { width, height } = o.stage.getBoundingClientRect(); wide = width; high = height; look(EYES.find(([e]) => e === o.eye)?.[0] ?? EYES[0][0]); changed(); hud.classList.add("dr-waits"); open(!simple, false);
+  const { width, height } = o.stage.getBoundingClientRect(); wide = width; high = height; look((views.find((v) => v.id === o.eye) ?? views[0]!).id); changed(); hud.classList.add("dr-waits"); open(!simple, false);
   (window as unknown as { __drive: unknown }).__drive = { yard, renderer, input, get run() { return o.run(); }, again() { fresh = true; } };      // for tools that look at it
   return {
     steer(real, playing) { const was = input.device, now = input.step(real, playing); if (input.device !== was && input.device !== "Mouse") for (const l of levers) l.free(); dress(); if (playing) { o.run().steer?.(now); passed += real; } },
@@ -147,7 +147,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
       if (!playing && !fresh && !yard.turning) return; const run = o.run(), is = run.read(); fresh = false; sound?.hear(playing ? is : undefined);
       const now = stands(is); yard.follow({ ...Object.fromEntries(Object.entries(o.joints).map(([id, { by, times }]) => [id, most(is[by]!) * times])), ...lead(now) }, sim.turns?.parts ?? [], o.angle(), passed); passed = 0; yard.draw(wide, high, real);
       can(); for (const l of levers) l.show(now); for (const { r, value } of numbers) { const t = told(r, is[r.id]!); if (value.textContent !== t) value.textContent = t; }
-      if (lesson && playing) { const { at } = lesson; lesson.go(run, yard.eye); if (at !== lesson.at) { light(); rises = !lesson.step && yard.eye === "outside"; } }
+      if (lesson && playing) { const { at } = lesson; lesson.go(run, yard.eye); if (at !== lesson.at) { light(); rises = !lesson.step && yard.eye === OUTSIDE; } }
       if (rises) { yard.round.up += real * RISE; rises = yard.round.up < OVER; }
       // what asks for attention stands above: a lever that is held, a mistake of the lesson, or what the run warns of; under it the step, or else what has just happened
       const step = lesson?.step, notes = run.notes(), note = standing(lesson ? notes.filter((n) => n.grave) : notes, run.time), held = input.held.length ? `Let go of: ${input.held.join(", ")}` : "", pad = { none: input.device === "Game controller" ? "The controller is gone." : run.time > 0 ? "" : "To drive with a controller, press a button on it.", away: "Click the picture, then the controller drives.", strange: PAD_STRANGE, ready: "" }[input.pad];

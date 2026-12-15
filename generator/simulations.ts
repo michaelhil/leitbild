@@ -3,7 +3,7 @@
 import { COMMON, convert, read, type Words } from "../shared/components/src/index.ts";
 import type { ComponentCard, Fact } from "../shared/component-card.ts";
 import { nodesFromGlb, worldFrames, type KNode } from "../shared/kinematics.ts";
-import type { ManifestJoint } from "../shared/manifest.ts";
+import { viewsOf, type ManifestJoint } from "../shared/manifest.ts";
 import type { Need, Simulation, Values } from "../shared/simulation.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
 import { facts, type BuiltEdition } from "./component-cards.ts";
@@ -59,13 +59,15 @@ export function traced(sim: Simulation, nodes: KNode[]): Values {
 /** Gives every simulated component its values, and the joints of its model that the run moves, and holds its driven jobs against the run; or `only` one (componentCards). */
 export async function addSimulations(cards: ComponentCard[], editions: readonly BuiltEdition[], only?: string): Promise<void> {
   const lib = read([join(ROOT, "simulations"), COMMON]), fault = lib.findings.find((f) => f.level === "error"); if (fault) throw new Error(`simulations: ${fault.where}: ${fault.text}`);
+  const built = (c: ComponentCard) => c.root ? undefined : editions.find((e) => e.release === c.release);
   for (const [id, { name, load }] of Object.entries(SIMULATIONS)) {
     if (only && id !== only) continue;
     const card = cards.find((c) => c.id === id); if (!card) throw new Error(`simulations/${name}: there is no component "${id}"`);
-    const { simulation } = await load(), own = facts(lib, lib.comps.get(name)!), made = card.root ? undefined : editions.find((e) => e.release === card.release);
+    const { simulation } = await load(), own = facts(lib, lib.comps.get(name)!), made = built(card);
     const values = { ...simulationValues(simulation, card, own, lib.words), ...(simulation.traces && made ? traced(simulation, nodesFromGlb(readFileSync(join(made.lifted, "..", made.asset + ".glb")))) : {}) };
+    for (const { zoom } of viewsOf(made?.manifest.datums ?? [])) if (zoom && !simulation.readings.some((r) => r.id === zoom)) throw new Error(`${id}: a view of the model draws nearer by "${zoom}", and the simulation "${simulation.label}" has no such reading`);
     const joints = movedJoints(simulation, values, made?.manifest.joints ?? [], lib.words);
     card.simulation = { label: simulation.label, values, own, ...(Object.keys(joints).length ? { joints } : {}) };
   }
-  for (const c of cards) if (c.jobs?.some((j) => j.begin)) { const sim = (await SIMULATIONS[c.id]?.load())?.simulation; c.jobs = c.jobs.map((j) => j.begin ? drivenJob(j, c, sim, lib.words) : j); }
+  for (const c of cards) if (c.jobs?.some((j) => j.begin)) { const sim = (await SIMULATIONS[c.id]?.load())?.simulation; c.jobs = c.jobs.map((j) => j.begin ? drivenJob(j, c, sim, lib.words, viewsOf(built(c)?.manifest.datums ?? []).map((v) => v.id)) : j); }
 }
