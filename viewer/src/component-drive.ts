@@ -116,8 +116,8 @@ export class Yard {
     // the model is placed by a point of its floor; here its own origin stands where the run says
     const [x, y, z] = model.release.anchor, own = new THREE.Group(); own.position.set(x, z, -y); own.add(model.holder); this.machine.add(own); this.scene.add(this.machine, this.falling.mesh); for (const l of model.screenLights) l.removeFromParent();
     this.machine.updateMatrixWorld(true); for (const c of model.asset.manifest.components) { const o = c.tags.includes(LOADS.tag) && c.id.startsWith(LOADS.node) && model.objects.get(c.id); if (o) { const all = corners(o), [a, b] = [all[0]!, all[7]!]; this.loads.set(c.id, { o, under: new THREE.Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, a.z) }); } }
-    // on the card they stand around; here each is nowhere until the run says where, and none is part of the machine's size
-    for (const { o } of this.loads.values()) o.removeFromParent(); const box = new THREE.Box3().setFromObject(model.holder); box.getSize(this.size); box.getCenter(this.middle);
+    // on the card they stand around; here each is nowhere until the run says where, and none is part of the machine's size. Nor is what else the card shows around it: that stays behind
+    for (const { o } of this.loads.values()) o.removeFromParent(); const { components, surfaces } = model.asset.manifest; for (const c of [...components, ...surfaces]) if (c.tags.includes("surroundings") && !this.loads.has(c.id)) model.objects.get(c.id)?.removeFromParent(); const box = new THREE.Box3().setFromObject(model.holder); box.getSize(this.size); box.getCenter(this.middle);
     const { joints } = model.asset.manifest; this.turns = turning.map((parts) => parts.flatMap((n) => turned(model, n))).map((nodes) => ({ nodes, angle: 0, blurs: nodes.flatMap((n) => {
       const part = model.objects.get(n), j = joints.findLast((j) => j.child === n && j.type === "revolute"), on = j && model.objects.get(j.id); if (!part) return [];
       return blur(part, (on ?? part).getWorldPosition(new THREE.Vector3()), on ? new THREE.Vector3().fromArray(j!.axis!).transformDirection(on.matrixWorld) : new THREE.Vector3(0, 1, 0)) ?? [];
