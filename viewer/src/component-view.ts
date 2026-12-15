@@ -115,6 +115,9 @@ export function moveParts(p: PlacedAsset, joints: Readonly<Record<string, number
   p.holder.updateMatrixWorld(true);
 }
 
+/** What a hand has taken hold of in the picture (component-move.ts): it follows the hand, from where it was pressed (dx, dy) and on the canvas (x, y). */
+export interface Grab { move(dx: number, dy: number, x: number, y: number): void; end(keep: boolean): void }
+
 export class ComponentView {
   private readonly renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true, preserveDrawingBuffer: true });
   private readonly scene = new THREE.Scene();
@@ -170,16 +173,33 @@ export class ComponentView {
     this.pointer(c);
   }
 
+  /** What a press on the model takes hold of, while the page lets its chosen part be dragged; anything else turns the view. */
+  grab?: (hit: THREE.Intersection<THREE.Mesh>, camera: THREE.Camera, wide: number, high: number) => Grab | undefined;
+  private drag?: { id: number; from: PointerEvent; last: PointerEvent; moved: boolean; by: Grab };
+  private drop(keep: boolean) { const d = this.drag; this.drag = undefined; this.controls.enabled = true; this.renderer.domElement.style.cursor = ""; if (d?.moved) d.by.end(keep); }
+
   private pointer(c: HTMLCanvasElement) {
     let down: [number, number] | undefined, next: PointerEvent | undefined, back = () => {};
+    // before anything turns the view (capture). A second finger ends the drag: told of the first one too, the view zooms with both
+    c.addEventListener("pointerdown", (e) => {
+      if (this.drag) { const first = this.drag.last; this.drop(true); c.dispatchEvent(new PointerEvent("pointerdown", first)); return; }
+      const hit = this.grab && e.isTrusted && e.isPrimary && e.button === 0 && !(e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) ? this.struck(e) : undefined, by = hit && this.grab!(hit, this.camera, c.clientWidth, c.clientHeight); if (!by) return;
+      this.drag = { id: e.pointerId, from: e, last: e, moved: false, by }; this.controls.enabled = false; c.setPointerCapture(e.pointerId);
+    }, true);
+    c.addEventListener("pointermove", (e) => {
+      const d = this.drag; if (d?.id !== e.pointerId) return; d!.last = e; const dx = e.clientX - d!.from.clientX, dy = e.clientY - d!.from.clientY; if (!d!.moved && Math.hypot(dx, dy) < 4) return;
+      const r = c.getBoundingClientRect(); d!.moved = true; down = undefined; c.style.cursor = "grabbing"; d!.by.move(dx, dy, e.clientX - r.left, e.clientY - r.top);
+    });
+    for (const end of ["pointerup", "pointercancel", "lostpointercapture"] as const) c.addEventListener(end, (e) => { if (this.drag?.id === e.pointerId) this.drop(end === "pointerup"); }, true);
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && this.drag?.moved) { e.stopImmediatePropagation(); this.drop(false); } }, true);
     c.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; this.hover(); const { framed, kept, turning } = this, at = this.goal(); back = () => { if (!turning && this.turning) { this.settled(); this.stand(...at); Object.assign(this, { framed, kept }); } }; });
     c.addEventListener("pointerup", (e) => {
       // a hand that shakes while it clicks has turned nothing
       if (down && e.button === 0 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) { const node = this.hit(e); back(); this.on.pick(node); } down = undefined;
     });
     c.addEventListener("pointermove", (e) => {
-      if (down || e.pointerType === "touch") return;
-      if (!next) requestAnimationFrame(() => { const at = next!; next = undefined; if (!down) this.hover(this.hit(at), at); });
+      if (down || this.drag || e.pointerType === "touch") return;
+      if (!next) requestAnimationFrame(() => { const at = next!; next = undefined; if (!down && !this.drag) this.hover(this.hit(at), at); });
       next = e;
     });
     c.addEventListener("pointerleave", () => this.hover());
@@ -192,19 +212,20 @@ export class ComponentView {
   }
   private hover(node?: string, at?: PointerEvent) {
     if (node !== this.over) { this.over = node; this.paint(); }
-    this.renderer.domElement.style.cursor = node ? "pointer" : ""; this.on.hover(node, at?.clientX ?? 0, at?.clientY ?? 0);
+    this.renderer.domElement.style.cursor = !node ? "" : this.grab && node === this.look.part ? "grab" : "pointer"; this.on.hover(node, at?.clientX ?? 0, at?.clientY ?? 0);
   }
   /** The part under the pointer: through what is hidden, faded or cut away. Where the plane cuts a solid open, the first face behind
    *  it is that solid's inside, so the cut face picks its own part. */
-  private hit(e: PointerEvent): string | undefined {
+  private hit(e: PointerEvent): string | undefined { const first = this.struck(e); return first && this.partOf(String(first.object.userData.roomMember)); }
+  private struck(e: PointerEvent): THREE.Intersection<THREE.Mesh> | undefined {
     const r = this.renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), this.camera);
     const solid = (this.placed?.parts ?? []).filter((m) => m.visible && m.material !== this.fade);
     const sides = solid.map((m) => [m.material].flat().map((x) => x.side));
     if (this.look.cut) for (const m of solid) for (const x of [m.material].flat()) x.side = THREE.DoubleSide;
-    const first = ray.intersectObjects(solid, false).find((h) => !this.look.cut || h.object.userData.whole || this.plane.distanceToPoint(h.point) >= 0);
+    const first = ray.intersectObjects<THREE.Mesh>(solid, false).find((h) => !this.look.cut || h.object.userData.whole || this.plane.distanceToPoint(h.point) >= 0);
     solid.forEach((m, i) => [m.material].flat().forEach((x, j) => { x.side = sides[i]![j]!; }));
-    return first && this.partOf(String(first.object.userData.roomMember));
+    return first;
   }
 
   /** `root`: only this node of the model and what is under it. `side`: where it is seen from first. */
@@ -266,13 +287,21 @@ export class ComponentView {
   }
   /** Of these sides the one from which most of the points are seen past the model through a gap of some width (as well a little to
    *  either side), the first of equals. */
-  clearest(sides: readonly Side[], points: readonly (readonly [number, number, number])[]): Side {
-    const ray = new THREE.Raycaster(); ray.layers.enableAll(); const solid = (this.placed?.parts ?? []).filter((m) => m.visible), up = new THREE.Vector3(0, 1, 0);
-    const free = sides.map((s) => points.filter(([x, y, z]) => [-.14, 0, .14].every((turn) => {
+  clearest(sides: readonly Side[], points: readonly (readonly [number, number, number])[]): Side { const free = this.free(sides, points); return sides[free.indexOf(Math.max(...free))]!; }
+  /** How a hand that is to move a part sees it best: turned to where it is not hidden (nothing where it is not now), and whether it is large
+   *  and clear enough there to stand among the rest. */
+  handy(node: string): { turn?: string; among: boolean } {
+    const b = this.bounds(node), mid = b.getCenter(new THREE.Vector3()).sub(this.placed!.modelFrame.position), size = b.getSize(new THREE.Vector3()), from = new THREE.Vector3(...this.side()), up = new THREE.Vector3(0, 1, 0);
+    const points = [[0, 0, 0], [1, 1, 1], [-1, -1, 1], [1, -1, -1], [-1, 1, -1]].map(([x, y, z]) => { const p = new THREE.Vector3(x, y, z).multiplyScalar(.35).multiply(size).add(mid); return [p.x, -p.z, p.y] as const; });
+    const sides = [0, 1, -1, 2, -2, 3, -3, 4].map((n) => from.clone().applyAxisAngle(up, n * Math.PI / 4).toArray() as Side), free = this.free(sides, points, this.under(node)), most = Math.max(...free), [x, y, z] = sides[free.indexOf(most)]!;
+    return { ...(free[0]! < most ? { turn: [Math.atan2(-z, x), Math.asin(clamp(y, -1, 1))].map((a) => radToDeg(a).toFixed(1)).join(",") } : {}), among: most > 2 && size.length() > this.box.getSize(new THREE.Vector3()).length() / 5 };
+  }
+  private free(sides: readonly Side[], points: readonly (readonly [number, number, number])[], but?: ReadonlySet<THREE.Mesh>): number[] {
+    const ray = new THREE.Raycaster(); ray.layers.enableAll(); const solid = (this.placed?.parts ?? []).filter((m) => m.visible && !but?.has(m)), up = new THREE.Vector3(0, 1, 0);
+    return sides.map((s) => points.filter(([x, y, z]) => [-.14, 0, .14].every((turn) => {
       const way = new THREE.Vector3(...s).normalize().applyAxisAngle(up, turn), from = new THREE.Vector3(x, z, -y).add(this.placed!.modelFrame.position).addScaledVector(way, .05);
       ray.set(from, way); return !ray.intersectObjects(solid, false).length;
     })).length);
-    return sides[free.indexOf(Math.max(...free))]!;
   }
   /** Puts the camera where what is framed fills the picture as it is now. */
   private aim() {
@@ -426,7 +455,8 @@ export class ComponentView {
     const b = new THREE.Box3(); if (node) for (const m of this.under(node)) b.union(this.built.get(m)!);
     const [lo, hi] = this.ends(a), [first, last] = this.ends(a, b.isEmpty() ? this.box : b), zero = -first / (last - first), at = a !== "z" && zero > .2 && zero < .8 ? 0 : (first + last) / 2; return { axis: a, away, at: (at - lo) / (hi - lo) };
   }
-  private posed(pose: Look["pose"]) { this.placed!.apply({ x: 0, y: 0, yaw: 0, pose } as Parameters<PlacedAsset["apply"]>[0], false); this.placed!.holder.updateMatrixWorld(true); }
+  /** Its joints somewhere else at once; nothing is drawn. */
+  posed(pose: Look["pose"]) { this.placed!.apply({ x: 0, y: 0, yaw: 0, pose } as Parameters<PlacedAsset["apply"]>[0], false); this.placed!.holder.updateMatrixWorld(true); }
   /** The camera square to a cut; a level one from steeply above (or below), on the side of `from` or of where it stands now. */
   face(cut: NonNullable<Look["cut"]>, node?: string, from?: Side, poses?: readonly Look["pose"][]) {
     const [east, , south] = from ?? this.side(), flat = .45 / (Math.hypot(east, south) || 1), k = cut.away;

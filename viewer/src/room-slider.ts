@@ -1,5 +1,5 @@
 import { h } from "./dom.ts";
-import { fieldNumber, readNumber } from "./room-controls.ts";
+import { displayNumber, fieldNumber, readNumber } from "./room-controls.ts";
 
 export interface Drag {
   update(): void;
@@ -18,6 +18,8 @@ export interface SliderSpec {
   high: number;
   min?: number;
   max?: number;
+  /** Decimals of the value as it is written, where the unit does not decide them. */
+  digits?: number;
 }
 
 export type BeginSlider = (read: () => number, reset: () => void) => Drag;
@@ -56,7 +58,7 @@ export function sliderRow(
   const valueLabel = h("label", tight ? "rm-adjust-value rm-unit-tight" : "rm-adjust-value", exact, h("span", null, spec.unit));
   const row = h("div", "rm-adjust-row", label, range, valueLabel);
   let saved = spec.value;
-  const text = (n: number) => fieldNumber(n, spec.unit, spec.step);
+  const text = (n: number) => spec.digits === undefined ? fieldNumber(n, spec.unit, spec.step) : displayNumber(n, spec.digits);
   /** The typed value, or null (and the field says why) when it is no number or out of the field's range. */
   function typed(): number | null {
     const n = readNumber(exact.value), low = spec.min, high = spec.max;
@@ -118,7 +120,7 @@ export function sliderRow(
   };
   range.onchange = () => { if (!drag.handlesChange()) void commit(range.valueAsNumber); };
   show(saved);
-  return { row, range, exact };
+  return { row, range, exact, set: (value: number) => void commit(value) };
 }
 
 // Native ranges supply input events. A pad supplies its position from pointer events.
