@@ -38,6 +38,8 @@ do = "Roll the bucket back, look back, choose reverse and back straight out."
 say = "Hanging down, its edge is hardly higher than the lorry's side. The arms stay up until it is clear."
 show = ["tilt", "throttle"]
 until = { view = "rear", direction = "reverse", over-lorry = "at most -1.5 m" }
+wrong = "You were moving without looking back. Stop, look, then drive."
+wrong-when = { view = "cab", direction = "reverse", speed = "at least 1 km/h" }
 
 [[step]]
 id = "down"

@@ -54,6 +54,8 @@ do = "Look back, choose reverse and back out of the heap."
 say = "Straight back, until the bucket is clear of the heap. Turn only then."
 show = ["throttle"]
 until = { view = "rear", direction = "reverse", speed = "at least 3 km/h", for = "2 s" }
+wrong = "You were moving without looking back. Stop, look, then drive."
+wrong-when = { view = "cab", direction = "reverse", speed = "at least 1 km/h" }
 
 [[step]]
 id = "carry"
