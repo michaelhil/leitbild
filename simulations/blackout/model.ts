@@ -7,7 +7,7 @@ const n = (fact: string, unit: string, least: number, most: number, more: Pick<N
 const list = { as: "list" } as const, own = { own: true } as const;
 const needs = {
   cells: n("cells", "count", 1, 400), empty: n("end-voltage", "V", 1, 800), charge: n("rated-charge", "A.h", 1, 3e4), current: n("rated-current", "A", 0.1, 5e3), warmth: n("room-temperature", "K", 293, 303),
-  loads: n("load-current", "A", 0.1, 5e3, list), since: n("load-time", "s", 0, 4e5, list), measured: n("blackout-time", "s", 3600, 1e6),
+  loads: n("load-current", "A", 0.1, 5e3, list), since: n("load-time", "s", 0, 4e5, list), measured: n("blackout-time", "s", 3600, 1e6), planned: n("blackout-time-planned", "s", 3600, 1e6),
   acid: n("cell/acid-volume", "m3", 1e-4, 1), full: n("cell/acid-density", "kg/m3", 1100, 1300), loss: n("cell/voltage-loss", "V", 1e-4, 1),
   open: n("voltage-by-strength", "V", -5, 5, { ...own, ...list }), share: n("mass-fraction", "1", 0, 0.6, { ...own, ...list }), dense: n("density", "kg/m3", 990, 1500, { ...own, ...list }),
   pores: n("share-in-plates", "1", 0.05, 0.6, own), around: n("share-around", "1", 0.05, 0.8, own), toPlates: n("exchange-plates", "kg/s", 1e-5, 1, own), toBeside: n("exchange-around", "kg/s", 1e-6, 1, own), thin: n("acid-share-of-loss", "1", 0, 1, own),
@@ -89,13 +89,16 @@ function begin(values: Values, start: string): Run {
   const before = start === "shed" ? v.since[1]! : 0; let s = full(v), steps = 0, due = 0; for (let t = 0; t < before; t += STEP) s = step(s, v.loads[0]!, v);
   let set: Settings = { loads: start === "shed" ? "needed" : "all" }; const now = () => steps * STEP, notes: Note[] = []; let hour: Note | undefined;
   const happened = (text: string, grave?: 1 | 2) => { notes.push({ t: now(), text, ...(grave ? { grave } : {}) }); }, left = (loads: string) => lasts(s, amps(loads), v), can = (loads: string) => !amps(loads) || volts(s, amps(loads), v) > v.empty / v.cells;
-  happened(start === "shed" ? `The blackout began ${long(before)} ago, with all loads on. Now only the needed ones are. The battery lasts another ${long(left("needed"))}; a measured one lasted ${long(v.measured - before)}.`
-    : `Every other supply is gone, and the battery carries all loads. Like this it lasts ${long(left("all"))}. Loads can be switched off.`);
+  // the model's hours beside those measured and those the plant planned with, the same loads in all three
+  const others = `a new battery with these loads, the needed ones from ${long(v.since[1]!)} on, measured ${long(v.measured)}, and the plant they come from planned with ${long(v.planned)}`;
+  const compared = () => ` With the needed loads that is ${long(before + now() + left("needed"))} in all by this model; ${others}.`;
+  happened(start === "shed" ? `The blackout began ${long(before)} ago, with all loads on. Now only the needed ones are. The battery lasts another ${long(left("needed"))}; a measured one lasted ${long(v.measured - before)}.${compared()}`
+    : `Every other supply is gone, and the battery carries all loads. Like this it lasts ${long(left("all"))}. Loads can be switched off. In all, ${others}.`);
   function watch() {
     const a = amps(set.loads!);
     if (a && volts(s, a, v) <= v.empty / v.cells) {
       const other = set.loads === "all" ? left("needed") : 0; set = { loads: "none" };
-      happened(`The lowest voltage, ${whole(v.empty)} V, is reached ${long(before + now())} after the blackout began. The battery has given ${whole(s.given / 3600)} A.h and ${whole(s.energy * v.cells / 3.6e6)} kWh. The loads are switched off here, as in the tests.${other > 600 ? ` The needed ones alone would last another ${long(other)}.` : ""}`, 2);
+      happened(`The lowest voltage, ${whole(v.empty)} V, is reached ${long(before + now())} after the blackout began. The battery has given ${whole(s.given / 3600)} A.h and ${whole(s.energy * v.cells / 3.6e6)} kWh. The loads are switched off here, as in the tests.${other > 600 ? ` The needed ones alone would last another ${long(other)} by this model, though no test went on below this limit.` : ""}`, 2);
     }
     // looked at once a minute, and no further than the hour
     if (steps % 6 === 0 || set.loads === "none") { const short = set.loads !== "none" && lasts(s, amps(set.loads!), v, AHEAD, 3600) < 3600; if (short && !hour) notes.push(hour = { t: now(), text: "Less than an hour left with these loads.", grave: 1 }); else if (!short && hour) { hour.over = now(); hour = undefined; } }
@@ -106,9 +109,9 @@ function begin(values: Values, start: string): Run {
     cannot: (setting, option) => setting === "loads" && !can(option) ? "too empty for that" : undefined,
     set(change) {
       const was = set.loads, to = change.loads ?? was!; if (to === was || !can(to)) return; set = { loads: to };
-      happened(to === "needed" ? `Only the needed loads are on. The battery lasts another ${long(left("needed"))}; with all of them on it would be ${long(left("all"))}.`
-        : to === "all" ? `All loads are on. The battery lasts another ${long(left("all"))}; with the needed ones alone it would be ${long(left("needed"))}.`
-        : "No load. The voltage rises: a part at once, because nothing is lost in the resistance any more, and the rest slowly, as acid from around the plates gets into their pores. No charge is added, but more of what is there can be used.");
+      happened(to === "needed" ? `Only the needed loads are on. The battery lasts another ${long(left("needed"))}; with all of them on it would be ${long(left("all"))}.${compared()}`
+        : to === "all" ? `All loads are on. The battery lasts another ${long(left("all"))}; with the needed ones alone it would be ${long(left("needed"))}.${compared()}`
+        : "No load: the instruments, controls and breakers it feeds are dead. The voltage rises: a part at once, because nothing is lost in the resistance any more, and the rest slowly, as acid from around the plates gets into their pores. No charge is added, but more of what is there can be used.");
       watch(); read = undefined;
     },
     go(seconds) { for (due += seconds; due >= STEP - 1e-6; due -= STEP) { s = step(s, amps(set.loads!), v); steps++; watch(); } },
