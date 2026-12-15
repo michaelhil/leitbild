@@ -112,7 +112,8 @@ export async function startComponentApp() {
   const outAt = (n: number): Out => Object.fromEntries((card!.ways ?? []).map((w, i) => [w.node, clamp(n - i, 0, 1)]));
   /** In the address: the last part that is out, or all; so that it means the same when the model has got more parts. */
   const farOf = () => { const p = partAt(at.apart); return at.apart === "all" ? steps() : p && comesOut(card!, p)?.last || 0; }, farText = (n: number) => !n ? undefined : n === steps() ? "all" : card!.parts.find((p) => p.node === card!.ways![n - 1]!.node)?.id;
-  const spreadAt = (n: number): Partial<Look> => ({ out: n ? outAt(n) : undefined, lit: n ? [card!.ways![Math.ceil(n) - 1]!.node] : undefined });
+  // the part that is coming out, or the last that came, is lit; when all are out, none is: each shows its own material
+  const spreadAt = (n: number): Partial<Look> => ({ out: n ? outAt(n) : undefined, lit: n && n < steps() ? [card!.ways![Math.ceil(n) - 1]!.node] : undefined });
   const apartTo = (n: number) => {
     apart = n; draw(spreadAt(n));
     const s = tools.querySelector<HTMLInputElement>(".cp-steps"), o = tools.querySelector("output"); if (s && document.activeElement !== s) s.value = String(n); if (o) o.textContent = stepName(n);

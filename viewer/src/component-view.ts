@@ -466,6 +466,8 @@ export class ComponentView {
     let order = 10; const n = this.plane.normal, turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n.clone().negate());
     for (const [m, own] of this.own) {
       const cut = !Array.isArray(own) && cutColour(own);
+      // a clear solid gets no cut face: its far side is drawn, so that what it holds stays seen where the plane opens it
+      if (!Array.isArray(own) && own.transparent && m.visible) own.side = THREE.DoubleSide;
       if (!m.visible || m.material === this.fade || m.userData.whole || !cut) continue;
       m.geometry.boundingSphere ?? m.geometry.computeBoundingSphere();
       const s = m.geometry.boundingSphere!.clone().applyMatrix4(m.matrixWorld);
