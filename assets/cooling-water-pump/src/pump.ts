@@ -6,7 +6,7 @@ import type { Kit, Mesh } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { type Field, block, cut, join, rod, slab, solidOf, within } from "../../../generator/field.ts";
 import { TAU, bends, cellPlate, hex, pipe, turned } from "../../../generator/skin.ts";
-import { above, below, curve, discharge, roundX, roundedSection, turnX, volute } from "./lib/pump-fields.ts";
+import { above, below, curve, discharge, roundCorners, roundX, roundedSection, turnX, volute } from "./lib/pump-fields.ts";
 
 const alongX = (k: Kit, m: Mesh) => k.rotate(m, [0, 1, 0], Math.PI / 2);
 /** A closed profile [radius, x] turned about the shaft. */
@@ -53,8 +53,10 @@ function casing(c: Ctx) {
   const suction = (g: number) => rod([0, sbY - nw, zp], [0, faceS + (g > 0 ? 0 : nw), zp], sBore / 2 + g);
   const way = discharge({ y0: 0, y1: -faceD, startHalf: [we / 2, (re - r3) / 2 + gap], startZ: -(r3 + re) / 2, bore: dBore / 2, z: zp, straight: neck, beyond: nw });
   // the joint flange, its corners cut, with the bolt holes (blind in the lower half) and two slots for a pry bar
-  const hx = fx / 2, hy = fy / 2, plan: Vec2[] = [[hx, fcut - hx], [fcut - hy, hy], [hy - fcut, hy], [-hx, fcut - hx], [-hx, hx - fcut], [hy - fcut, -hy], [fcut - hy, -hy], [hx, hx - fcut]];
+  const hx = fx / 2, hy = fy / 2, plan = roundCorners([[hx, fcut - hx], [fcut - hy, hy], [hy - fcut, hy], [-hx, fcut - hx], [-hx, hx - fcut], [hy - fcut, -hy], [fcut - hy, -hy], [hx, hx - fcut]], c.p("casing.flange_corner"), 6);
   const notch = turnX([[0, seat1], [seatR + nw * 3 / 2, seat1], [seatR + nw * 3 / 2, hx + e], [0, hx + e]]), joint = cut(slab(plan, 2, -ft, ft, e), e, (x, y, z) => notch(Math.abs(x), y, z));
+  // the upper half's flange a little smaller than the lower's, so that the joint shows as a ledge all round
+  const outline = slab(plan, 2, -ft, ft, e), ledge: Field = (x, y, z) => Math.max(-outline(x, y, 0) - e, z - ft - e, -z);
   const [boltD] = P("casing.bolt"), spots = (c.arr("casing.bolts") as Vec2[]).flatMap(([bx, by]) => [[bx, by], [-bx, by], [bx, -by], [-bx, -by]] as Vec2[]);
   const boltHoles: Field = (x, y, z) => { let d = Infinity; for (const [bx, by] of spots) d = Math.min(d, Math.hypot(x - bx, y - by)); return Math.max(d - boltD / 2 - hole, z - ft - e, -z - ft + boltD); };
   const [slotW, slotH, slotD] = P("casing.pry_slots"), mid: Vec2 = [(hx + fcut - hy) / 2, (fcut - hx + hy) / 2], n0 = Math.SQRT1_2, face0 = (mid[0] + mid[1]) * n0;
@@ -89,7 +91,7 @@ function casing(c: Ctx) {
   // the drilled holes cut sharp: a rounded rim lets the mesh lose the hole's roundness
   const metal = cut(cut(walls, inner / 2, cut(v.channel(0), 0, v.splitter), impeller, way(0), seatBores, wearBores, slots), 0, boltHoles, footBores, bracketHoles(1), bracketHoles(-1),
     bolting(faceS - sFl - e, faceS + e, sPitch, sN, sHole), bolting(-faceD - e, -faceD + dFl + e, dPitch, dN, dHole), ventBore, drainBore, lugHoles);
-  return { metal, reach: { x: Math.max(bEnd, hx) + e * 4, y: [-faceD - e * 4, faceS + e * 4] as Vec2, top: lugMid + lugW, bottom: zf - e * 4, half: hy + e * 4 } };
+  return { metal, ledge, reach: { x: Math.max(bEnd, hx) + e * 4, y: [-faceD - e * 4, faceS + e * 4] as Vec2, top: lugMid + lugW, bottom: zf - e * 4, half: hy + e * 4 } };
 }
 let cached: { key: string; value: ReturnType<typeof casing> } | undefined;
 const casingOf = (c: Ctx) => { const key = ["casing.flange", "casing.volute", "casing.chambers", "rotor.wear_rings"].map((k) => String(c.arr(k))).join(); if (cached?.key !== key) cached = { key, value: casing(c) }; return cached.value; };
@@ -116,8 +118,8 @@ function impeller(c: Ctx): Field {
 
 export const components: GroupModule["components"] = {
   C_casing_upper(c) {
-    const k = c.kit, { metal, reach } = casingOf(c), e = c.p("fits.edge");
-    return k.part("cast_paint", solidOf(k, within(0, metal, above(0)), { min: [-reach.x, -reach.half, 0], max: [reach.x, reach.half, reach.top], cell: castCell(c), fine: e / 3 }));
+    const k = c.kit, { metal, ledge, reach } = casingOf(c), e = c.p("fits.edge");
+    return k.part("cast_paint", solidOf(k, within(0, cut(metal, 0, ledge), above(0)), { min: [-reach.x, -reach.half, 0], max: [reach.x, reach.half, reach.top], cell: castCell(c), fine: e / 3 }));
   },
   C_casing_lower(c) {
     const k = c.kit, { metal, reach } = casingOf(c), e = c.p("fits.edge"), [plugF, plugH] = c.arr("casing.plugs") as number[], drain = c.arr("casing.drain") as number[], [, , sbZ0] = c.arr("casing.suction_box") as number[];
@@ -237,19 +239,21 @@ function bearing(c: Ctx, s: number) {
 
 function bearingHousing(c: Ctx, s: number) {
   const k = c.kit, [od, x0, x1, cover] = c.arr("rotor.bearing_housing") as number[], [, bOD, w, , bx] = c.arr("rotor.bearing") as number[], [f0, f1, fTop, fBot, fW, fb, fy] = c.arr("rotor.housing_foot") as number[], e = c.p("fits.edge"), slide = c.p("fits.slide");
-  const shaft = c.arr("rotor.shaft")[0]! / 2 + c.arr("rotor.snap_ring")[1]!, run = c.p("fits.hole"), pocket = c.arr("rotor.shaft_ends")[0]! + e * 2, [bs, head] = c.arr("rotor.cover_bolts") as number[], nb = c.p("rotor.cover_bolt_count"), pitch = (bOD / 2 + od / 2) / 2 + bs / 2, rb = bOD / 2 + c.p("fits.hole"), back = bx + w + c.p("fits.hole"), [, , small] = faces(c);
+  const shaft = c.arr("rotor.shaft")[0]! / 2 + c.arr("rotor.snap_ring")[1]!, run = c.p("fits.hole"), pocket = c.arr("rotor.shaft_ends")[0]! + e * 2, [bs, head] = c.arr("rotor.cover_bolts") as number[], nb = c.p("rotor.cover_bolt_count"), pitch = (bOD / 2 + od / 2) / 2, rb = bOD / 2 + c.p("fits.hole"), back = bx + w + c.p("fits.hole"), [, , small] = faces(c);
   // open towards the pump, so that it comes off over the bearing; at the drive end the shaft goes through, at the free end a cap
+  // the cover: a step down from the body, its face where the bolts sit (at the free end a cap stands out of it)
+  const face = s > 0 ? x1 : x1 - e * 6, seam = [[od / 2, face - cover - e], [od / 2 - e * 3, face - cover], [od / 2 - e * 3, face - e], [od / 2 - e * 4, face]] as Vec2[];
   const ring = s > 0
-    ? turnX([[rb, x0], [od / 2 - e * 3, x0], [od / 2, x0 + e * 3], [od / 2, x1 - cover - e], [od / 2 - e * 3, x1 - cover], [od / 2 - e * 3, x1 - e], [od / 2 - e * 5, x1], [shaft + run, x1], [shaft + run, back], [rb, back]])
-    : turnX([[rb, x0], [od / 2 - e * 3, x0], [od / 2, x0 + e * 3], [od / 2, x1 - cover - e], [od / 2 - e * 3, x1 - cover], [od / 2 - e * 3, x1 - e * 6], [od / 4, x1], [0, x1], [0, pocket], [rb * 2 / 3, pocket], [rb * 2 / 3, back], [rb, back]]);
+    ? turnX([[rb, x0], [od / 2 - e * 3, x0], [od / 2, x0 + e * 3], ...seam, [shaft + run, x1], [shaft + run, back], [rb, back]])
+    : turnX([[rb, x0], [od / 2 - e * 3, x0], [od / 2, x0 + e * 3], ...seam, [pitch - bs * 3 / 2, face], [od / 4, x1], [0, x1], [0, pocket], [rb * 2 / 3, pocket], [rb * 2 / 3, back], [rb, back]]);
   const foot = join(e * 3, block([f0, -fW / 2, -fBot], [f1, fW / 2, -fTop], e), block([f0, -fW / 4, -fTop - e], [f1, fW / 4, -(od / 2 + rb) / 2], e));
   const footHoles = [1, -1].map((q) => rod([(f0 + f1) / 2, q * fy, -fBot - e], [(f0 + f1) / 2, q * fy, -fTop + e], fb / 2 + c.p("fits.hole")));
-  const holes = roundX((x, y, z) => Math.max(Math.hypot(y - pitch, z) - bs / 2 - slide, x1 - cover * 2 - x), nb, Math.PI / 4);
+  const holes = roundX((x, y, z) => Math.max(Math.hypot(y - pitch, z) - bs / 2 - slide, face - cover * 2 - x), nb, Math.PI / 4);
   const nipple = rod([(x0 + x1) / 2, 0, od / 2 - e * 2], [(x0 + x1) / 2, 0, od / 2 + bs / 2], bs);
   const m = solidOf(k, cut(join(c.arr("casing.fillet")[1]!, ring, foot, nipple), 0, ...footHoles, holes), { min: [x0 - e, -od / 2 - e, -fBot - e], max: [x1 + e, od / 2 + e, od / 2 + bs], cell: cover / 3, fine: e / 3 });
   // the bolts of the cover, the two bolts of the foot, the grease nipple
   const coverBolt = k.merge(alongX(k, k.cylinder(bs / 2, cover * 2, { segments: 10 })), k.translate(alongX(k, hex(k, bs * 3 / 2, head / 3)), [cover * 2, 0, 0]));
-  const coverBolts = Array.from({ length: nb }, (_, i) => k.rotate(k.translate(coverBolt, [x1 - cover * 2, pitch, 0]), [1, 0, 0], Math.PI / 4 + (i * TAU) / nb));
+  const coverBolts = Array.from({ length: nb }, (_, i) => k.rotate(k.translate(coverBolt, [face - cover * 2, pitch, 0]), [1, 0, 0], Math.PI / 4 + (i * TAU) / nb));
   const footBolt = k.merge(k.translate(k.cylinder(fb / 2, fBot - fTop + fb * 2, { segments: small }), [0, 0, -fBot - fb * 2]), k.translate(hex(k, fb * 3 / 2, fb * 5 / 8), [0, 0, -fTop]));
   const footBolts = [1, -1].map((q) => k.translate(footBolt, [(f0 + f1) / 2, q * fy, 0]));
   const grease = k.translate(k.merge(k.cylinder(bs / 2, bs, { segments: 8 }), k.translate(k.sphere(bs / 2, { segments: 10 }), [0, 0, bs * 5 / 4])), [(x0 + x1) / 2, 0, od / 2 + bs / 2]);
@@ -320,7 +324,7 @@ function frame(c: Ctx) {
   for (const x of [xa, xb - tEnd]) steel.push(k.translate(k.box(tEnd, 2 * inside, H, { bevel: e }), [x + tEnd / 2, 0, zb]));
   for (const x of c.arr("frame.cross") as number[]) steel.push(plateAlong(k, [[x - cf / 2, top - ch], [x + cf / 2, top - ch], [x + cf / 2, top - ch + cft], [x - cf / 2 + cw, top - ch + cft], [x - cf / 2 + cw, top - cft], [x + cf / 2, top - cft], [x + cf / 2, top], [x - cf / 2, top]], -inside, inside, e));
   // lugs of the floor bolts, each with two gussets, and the bolts, set in the floor, with their nuts
-  const [rows, fromEnd, apart, bd] = c.arr("frame.floor_bolts") as number[], [over, lugL, lugT, gus] = c.arr("frame.lugs") as number[], floor = zb - c.p("layout.grout");
+  const [rows, fromEnd, apart, bd] = c.arr("frame.floor_bolts") as number[], [over, lugL, lugT, gus] = c.arr("frame.lugs") as number[], floor = zb;
   for (let x = xa + fromEnd; x <= xb - fromEnd + e; x += apart) {
     const lug = k.translate(k.box(lugL, over / 2 - W / 2, lugT, { bevel: e }), [x, (W / 2 + over / 2) / 2, zb]);
     const gussets = [1, -1].map((q) => plateAcross(k, [[W / 2, zb + lugT], [over / 2 - lugT, zb + lugT], [W / 2, zb + lugT + gus]], x + q * (lugL / 2 - lugT / 2) - lugT / 4, x + q * (lugL / 2 - lugT / 2) + lugT / 4, e));

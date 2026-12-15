@@ -72,3 +72,15 @@ export function discharge(o: { y0: number; y1: number; startHalf: Vec2; startZ: 
     return Math.max(d, y - o.y0 - g, o.y1 - y - (g > 0 ? 0 : o.beyond));
   };
 }
+
+/** A convex outline with each corner rounded to the radius `r` (in `steps` pieces). */
+export function roundCorners(p: Vec2[], r: number, steps: number): Vec2[] {
+  return p.flatMap((v, i) => {
+    const a = p[(i + p.length - 1) % p.length]!, b = p[(i + 1) % p.length]!, ua = unit2([a[0] - v[0], a[1] - v[1]]), ub = unit2([b[0] - v[0], b[1] - v[1]]);
+    const half = Math.acos(Math.max(-1, Math.min(1, ua[0] * ub[0] + ua[1] * ub[1]))) / 2, t = r / Math.tan(half), m = unit2([ua[0] + ub[0], ua[1] + ub[1]]), d = r / Math.sin(half);
+    const c: Vec2 = [v[0] + m[0] * d, v[1] + m[1] * d], s: Vec2 = [v[0] + ua[0] * t - c[0], v[1] + ua[1] * t - c[1]], e: Vec2 = [v[0] + ub[0] * t - c[0], v[1] + ub[1] * t - c[1]];
+    const a0 = Math.atan2(s[1], s[0]), sweep = Math.atan2(s[0] * e[1] - s[1] * e[0], s[0] * e[0] + s[1] * e[1]);
+    return Array.from({ length: steps + 1 }, (_, j): Vec2 => [c[0] + r * Math.cos(a0 + (sweep * j) / steps), c[1] + r * Math.sin(a0 + (sweep * j) / steps)]);
+  });
+}
+const unit2 = ([x, y]: Vec2): Vec2 => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };

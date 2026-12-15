@@ -18,12 +18,12 @@ groups = ["pump", "motor"]
 stage = { min = [-0.8, -1.0, -0.9], max = [2.9, 1.0, 1.0] }
 
 [materials]
-cast_paint     = { color = "#5d7f95", metallic = 0.1, roughness = 0.6 }    # pump castings outside: blue-grey machine paint on a rough casting
+cast_paint     = { color = "#5b7584", metallic = 0.1, roughness = 0.6 }    # pump castings outside: blue-grey machine paint on a rough casting
 cast_bare      = { color = "#8e9396", metallic = 0.55, roughness = 0.6 }   # cast iron where it was machined or never painted: joint faces, bores
 frame_paint    = { color = "#3f4a52", metallic = 0.05, roughness = 0.55 }  # base frame, stools, beams: dark grey
-motor_paint    = { color = "#6a8ea4", metallic = 0.08, roughness = 0.46 }  # motor frame and cowl: the same blue, smoother and lighter
-box_paint      = { color = "#4f6f84", metallic = 0.05, roughness = 0.5 }   # terminal box and end shields: a shade darker
-guard_paint    = { color = "#a08c52", metallic = 0.05, roughness = 0.6 }   # coupling guard: a dull ochre, as safety paint looks after years
+motor_paint    = { color = "#6f8794", metallic = 0.08, roughness = 0.46 }  # motor frame and cowl: the same blue, smoother and lighter
+box_paint      = { color = "#566d7a", metallic = 0.05, roughness = 0.5 }   # terminal box and end shields: a shade darker
+guard_paint    = { color = "#8f8766", metallic = 0.05, roughness = 0.6 }   # coupling guard: a dull ochre, as safety paint looks after years
 bronze         = { color = "#a27d55", metallic = 0.75, roughness = 0.42 }   # impeller, wear rings
 bright_steel   = { color = "#cdd1d3", metallic = 0.9, roughness = 0.24 }   # shaft, sleeves
 machined_steel = { color = "#a9aeb1", metallic = 0.8, roughness = 0.34 }   # coupling, nuts of the bearings
@@ -42,8 +42,8 @@ label = "Cooling water pump"
 assembly = true
 [nodes.D_floor]
 parent = "C_cooling_water_pump"
-label = "Floor under the grout, below the shaft axis in the middle of the pump"
-pos = ["0", "0", "-layout.shaft_height - layout.grout"]
+label = "Floor, below the shaft axis in the middle of the pump: the top of the grout the frame stands on (the grout is not drawn)"
+pos = ["0", "0", "-layout.shaft_height"]
 
 # ---- what stands: frame and lower casing
 [nodes.C_base_frame]
