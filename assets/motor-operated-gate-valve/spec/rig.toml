@@ -16,32 +16,32 @@ groups = ["valve", "actuator"]
 stage = { min = [-1.1, -1.3, -0.45], max = [1.1, 1.3, 3.2] }
 
 [materials]
-cast_paint     = { color = "#9aa0a0", metallic = 0.15, roughness = 0.62 }   # body, bonnet, yoke: rough casting under heat-resistant paint
-cast_steel     = { color = "#8c9092", metallic = 0.6, roughness = 0.58 }    # the wedge: bare casting
+cast_paint     = { color = "#858b8c", metallic = 0.1, roughness = 0.74 }   # body, bonnet, yoke: rough casting under heat-resistant paint
+cast_steel     = { color = "#6b7175", metallic = 0.55, roughness = 0.66 }    # the wedge: bare casting
 forged_steel   = { color = "#a3a8ab", metallic = 0.7, roughness = 0.42 }    # seat rings
 hard_facing    = { color = "#e0dccf", metallic = 0.85, roughness = 0.22 }   # the two faces that seal
-stainless      = { color = "#d2d6d8", metallic = 0.9, roughness = 0.22 }    # stem
-trim_steel     = { color = "#b4b9bc", metallic = 0.8, roughness = 0.34 }    # bushing, gland
-stud_steel     = { color = "#4a4e52", metallic = 0.6, roughness = 0.5 }     # studs, nuts, eye bolts: blackened
+stainless      = { color = "#dfe2e3", metallic = 0.95, roughness = 0.16 }    # stem
+trim_steel     = { color = "#aeb4b8", metallic = 0.8, roughness = 0.3 }    # bushing, gland
+stud_steel     = { color = "#4e5357", metallic = 0.55, roughness = 0.6 }     # studs, nuts, eye bolts: blackened
 soft_steel     = { color = "#c4c6c2", metallic = 0.7, roughness = 0.45 }    # ring gasket
 graphite       = { color = "#2c2e31", metallic = 0.25, roughness = 0.55 }   # packing
 graphite_braid = { color = "#4b4c4c", metallic = 0.05, roughness = 0.9 }    # its first and last ring
-paint_actuator = { color = "#4f7283", metallic = 0.0, roughness = 0.46 }    # castings of the actuator: machine paint
-paint_motor    = { color = "#43606f", metallic = 0.0, roughness = 0.42 }    # motor: the same paint, smoother and a shade darker
-paint_wheel    = { color = "#2e3336", metallic = 0.1, roughness = 0.42 }    # hand wheel
-paint_lever    = { color = "#b8402c", metallic = 0.0, roughness = 0.5 }     # declutch lever and pointers
-grip           = { color = "#1e2022", metallic = 0.0, roughness = 0.38 }
+paint_actuator = { color = "#6d7d85", metallic = 0.0, roughness = 0.6 }    # castings of the actuator: machine paint
+paint_motor    = { color = "#647379", metallic = 0.0, roughness = 0.56 }    # motor: the same paint, smoother and a shade darker
+paint_wheel    = { color = "#3d4245", metallic = 0.05, roughness = 0.62 }    # hand wheel
+paint_lever    = { color = "#8a4b3f", metallic = 0.0, roughness = 0.62 }     # declutch lever and pointers
+grip           = { color = "#2b2d2f", metallic = 0.0, roughness = 0.7 }
 bolt_steel     = { color = "#a7abad", metallic = 0.75, roughness = 0.38 }   # small bolts: zinc
 bright_steel   = { color = "#cdd1d3", metallic = 0.9, roughness = 0.24 }    # shafts
 gear_steel     = { color = "#858b90", metallic = 0.8, roughness = 0.34 }    # gears, sleeve, worm
 bearing_steel  = { color = "#dcdfe1", metallic = 0.9, roughness = 0.16 }
 spring_steel   = { color = "#5f6a78", metallic = 0.75, roughness = 0.34 }   # disc springs: blued
-bronze         = { color = "#b98a4a", metallic = 0.8, roughness = 0.36 }    # worm gear, stem nut
-brass          = { color = "#cfae62", metallic = 0.8, roughness = 0.3 }     # glands, contacts
+bronze         = { color = "#a3804f", metallic = 0.75, roughness = 0.42 }    # worm gear, stem nut
+brass          = { color = "#b39a62", metallic = 0.75, roughness = 0.42 }     # glands, contacts
 copper         = { color = "#a9603a", metallic = 0.7, roughness = 0.45 }    # windings
 aluminium      = { color = "#c3c7ca", metallic = 0.8, roughness = 0.4 }     # rings of the rotor
 laminated_iron = { color = "#565b60", metallic = 0.5, roughness = 0.6 }
-moulded        = { color = "#26292c", metallic = 0.0, roughness = 0.55 }    # plastic
+moulded        = { color = "#34373a", metallic = 0.0, roughness = 0.62 }    # plastic
 plate_metal    = { color = "#d7d9d8", metallic = 0.8, roughness = 0.35 }    # name plate, left blank; dial
 
 [nodes.C_motor_operated_gate_valve]
@@ -99,10 +99,12 @@ label = "Packing"
 parent = "C_motor_operated_gate_valve"
 group = "valve"
 label = "Gland with its flange"
+rpy = ["0", "0", "yoke.turn"]
 [nodes.C_yoke]
 parent = "C_motor_operated_gate_valve"
 group = "valve"
 label = "Yoke"
+rpy = ["0", "0", "yoke.turn"]
 
 # ---- the actuator, one lift
 [nodes.C_actuator]

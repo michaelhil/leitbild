@@ -4,7 +4,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh } from "../../../generator/kit.ts";
 import { type Vec2, type Vec3, mul } from "../../../generator/math.ts";
 import { Skin, TAU, aim, around, hex, polar, ringOf, rounded, turned } from "../../../generator/skin.ts";
-import { type Field, behind, block, both, cut, join, moved, ringed, rod, solidOf, spun, turnedBy, within } from "../../../generator/field.ts";
+import { type Field, behind, block, both, cut, ellipsoid, join, moved, ringed, rod, solidOf, spun, turnedBy, within } from "../../../generator/field.ts";
 
 const BIG = 80, HAND = 40, SMALL = 24, DOWN: Vec3 = [1, 0, 0];      // points round a ring
 /** An upright bar, longer across the pipe than along it: `r` is half its width along the pipe, `more` how much further it reaches across. */
@@ -35,7 +35,7 @@ export const components: GroupModule["components"] = {
     const [so, , sd] = c.arr("seats.ring") as Vec3, lean = c.p("seats.lean"), [, thick] = c.arr("wedge.disc") as Vec2, [circle] = c.arr("joint.studs") as Vec2, hole = c.p("joint.hole") / 2, [ring, gw, gh] = c.arr("joint.ring") as Vec3, joint = (z1 + c.arr("bonnet.flange")[0]) / 2;
     const along = (f: Field) => turnedBy(f, 1, Math.PI / 2), land = thin * .62;
     const tube = both(along(spun([[0, -t0], [run / 2, -t0], [run / 2, t0], [pipe / 2, t1], [pipe / 2, half - (thin - land) * slope], [bore + land, half], [0, half]])), 0);
-    const belly = rod([-bx, 0, -more / 2], [bx, 0, -more / 2], pr + wall + more / 2, f0 / 2), neck = oblong(nx / 2 + wall, (ny - nx) / 2, 0, z0 + edge);
+    const belly = ellipsoid([0, 0, -more / 2], [bx, pr + wall + more / 2, pr + wall + more / 2]), neck = oblong(nx / 2 + wall, (ny - nx) / 2, -more / 2, z0 + edge);      // down to the belly's middle, so that its lower edge stays out of the fillets
     const out = join(f1, join(f0, tube, belly, neck), rod([0, 0, z0], [0, 0, z1], wide / 2, edge));
     const pocket = join(0, rod([-px, 0, 0], [px, 0, 0], pr, pe / 3), block([-px, -pr, 0], [px, pr, nz + pe], pe / 3)), above = oblong(nx / 2, (ny - nx) / 2, nz, z1 * 2);
     const seat = both(rod([0, 0, 0], [Math.cos(lean) * (thick / 2 + sd + gap * 2), 0, -Math.sin(lean) * (thick / 2 + sd + gap * 2)], so / 2 + gap), 0);
@@ -81,13 +81,13 @@ export const components: GroupModule["components"] = {
     const [circle] = c.arr("joint.studs") as Vec2, hole = c.p("joint.hole") / 2, [ring, gw, gh] = c.arr("joint.ring") as Vec3, joint = (z0 + c.arr("body.flange")[1]) / 2, dome = through(c.arr("bonnet.dome") as Vec2[]), hollow = through(c.arr("bonnet.hollow") as Vec2[]), count = c.p("joint.count"), r = c.p("stem.diameter") / 2;
     const [fx, fy] = c.arr("yoke.foot_bolts") as Vec2, shoulder = both(both(within(e * 2, block([-sx / 2, 0, z1], [sx / 2, s1, sh], e * 3), behind([0, s1, sl], [0, 1, -1])), 1), 0);
     const cheeks = both(both(join(0, rod([lx, lg, lz], [lx, lg + lt, lz], lr, e), within(e, block([ro - fil, lg, lz - lr * 2], [lx, lg + lt, lz + lr], e), behind([lx, 0, lz - lr], [1, 0, -1]))), 1), 0);
-    const casting = join(fil / 2, join(fil, spun([[0, z0], [wide / 2 - edge, z0], [wide / 2, z0 + edge], [wide / 2, z1 - edge], [wide / 2 - edge, z1], [0, z1]]), heap(dome, z0, top), shoulder), cheeks);
+    const turn = c.p("yoke.turn"), casting = join(fil / 2, join(fil, spun([[0, z0], [wide / 2 - edge, z0], [wide / 2, z0 + edge], [wide / 2, z1 - edge], [wide / 2 - edge, z1], [0, z1]]), heap(dome, z0, top), turnedBy(shoulder, 2, turn)), turnedBy(cheeks, 2, turn));      // shoulders and lugs turn with the yoke and the gland
     const room = heap(hollow, z0 - wide, hollow.at(-1)![1]), groove = groovedAt(ring / 2, gw / 2 + gap, joint, gh / 2 + gap);
     const tapped = both(both(rod([fx, fy, sh - sl + z1], [fx, fy, sh * 2], c.arr("yoke.foot_bolts")[2] / 3), 1), 0);
-    const f = cut(casting, 0, room, rod([0, 0, z0], [0, 0, top * 2], ri), rod([0, 0, z0], [0, 0, b0 + (b1 - b0) / 5], bw / 2 + gap), groove, ringed(rod([circle / 2, 0, 0], [circle / 2, 0, z1 * 2], hole), count, Math.PI / count), tapped);
+    const f = cut(casting, 0, room, rod([0, 0, z0], [0, 0, top * 2], ri), rod([0, 0, z0], [0, 0, b0 + (b1 - b0) / 5], bw / 2 + gap), groove, ringed(rod([circle / 2, 0, 0], [circle / 2, 0, z1 * 2], hole), count, Math.PI / count), turnedBy(tapped, 2, turn));
     const bush = turned(k, rounded([[r + gap * 2, b0 + e * 2, 0], [cone(c) + e, b0, 0], [bw / 2, b0, e], [bw / 2, b0 + (b1 - b0) / 5 - gap, 0], [ri - gap, b0 + (b1 - b0) / 5 - gap, 0], [ri - gap, b1, e], [r + gap * 2, b1, e]]), HAND);
     const pin = around(k, aim(k, k.merge(...[1, -1].map((s) => k.translate(k.cylinder(lr / 2, lt / 3, { segments: 14 }), [0, 0, s * (lg + lt + gap) - (s < 0 ? lt / 3 : 0)]))), [lx, 0, lz], [0, 1, 0]), 2);
-    return [k.part("cast_paint", solidOf(k, f, { min: [-wide / 2, -wide / 2, z0], max: [wide / 2, wide / 2, top], cell: wide / 88, fine: gap * .8 })), k.part("trim_steel", bush), k.part("stud_steel", pin)];
+    return [k.part("cast_paint", solidOf(k, f, { min: [-wide / 2, -wide / 2, z0], max: [wide / 2, wide / 2, top], cell: wide / 88, fine: gap * .8 })), k.part("trim_steel", bush), k.part("stud_steel", k.rotate(pin, [0, 0, 1], turn))];
   },
 
   C_bonnet_studs(c) {
@@ -96,7 +96,7 @@ export const components: GroupModule["components"] = {
   },
   C_lower_nuts(c) {
     const k = c.kit, [circle, d] = c.arr("joint.studs") as Vec2, [flats, high] = c.arr("joint.nut") as Vec2, under = c.arr("body.flange")[0] - c.p("fits.gap"), n = c.p("joint.count"), s = new Skin(), e = c.p("fits.edge");
-    const at = (f: number, z: number) => s.loop(Array.from({ length: 6 }, (_, i) => polar(f / Math.sqrt(3), (i / 6) * TAU, z))), hole = [under, under - high].map((z) => s.circle(d / 2 + c.p("fits.gap"), z, 12)), L = [at(flats, under), at(flats, under - high + e * 1.5), at(flats - e * 4, under - high)];
+    const at = (f: number, z: number) => s.loop(Array.from({ length: 6 }, (_, i) => polar(f / Math.sqrt(3), (i / 6) * TAU, z))), hole = [under, under - high].map((z) => s.circle(d / 2 + c.p("fits.gap"), z, 12)), L = [at(flats, under), at(flats, under - high + c.p("joint.chamfer")), at(flats - e * 4, under - high)];
     s.zip(hole[0]!, L[0]!); s.strip(L[0]!, L[1]!); s.strip(L[1]!, L[2]!); s.zip(hole[1]!, L[2]!); s.strip(hole[0]!, hole[1]!);
     return k.part("stud_steel", around(k, k.translate(s.solid(k), [circle / 2, 0, 0]), n, Math.PI / n));
   },
@@ -114,7 +114,7 @@ export const components: GroupModule["components"] = {
     const slots = both(join(0, rod([lx, 0, 0], [lx, 0, f1 * 2], slot / 2), block([lx, -slot / 2, 0], [fl, slot / 2, f1 * 2])), 0);
     const plate = solidOf(k, cut(within(0, plan, block([-fl, -fl, f0], [fl, fl, f1])), e, rod([0, 0, 0], [0, 0, f1 * 2], fh / 2), slots), { min: [-fl / 2, -fw / 2, f0], max: [fl / 2, fw / 2, f1], cell: (f1 - f0) / 8, fine: gap });
     const one = (): Mesh => { const shank = bolt(c, bd / 2, lz + eye * .8, top, flats, high, f1 + gap * 4), washer = ringOf(k, bd / 2 + gap, flats * .62, f1 + gap, f1 + gap * 4, SMALL), ring = aim(k, turned(k, rounded([[0, -lg + gap * 2], [eye, -lg + gap * 2, e], [eye, lg - gap * 2, e], [0, lg - gap * 2]]), SMALL), [0, 0, lz], [0, 1, 0]); return k.merge(shank, washer, ring); };
-    return [k.part("trim_steel", tube), k.part("cast_paint", plate), k.part("stud_steel", around(k, k.translate(one(), [lx, 0, 0]), 2))];
+    return [k.part("trim_steel", tube), k.part("forged_steel", plate), k.part("stud_steel", around(k, k.translate(one(), [lx, 0, 0]), 2))];
   },
 
   C_yoke(c) {
@@ -126,7 +126,7 @@ export const components: GroupModule["components"] = {
     const f = cut(body, 0, rod([0, 0, p0 / 2], [0, 0, p1 * 2], ph / 2), spun([[0, p1 - deep], [rd / 2, p1 - deep], [rd / 2, p1 - e * 2], [rd / 2 + e * 2, p1], [rd / 2 + e * 2, p1 * 2], [0, p1 * 2]]), foot, spot, bolted, under);
     const bolts = k.merge(...[1, -1].flatMap((s) => [1, -1].map((t) => k.translate(k.merge(k.translate(hex(k, flats, high), [0, 0, f1 - e / 2 + gap]), k.translate(k.cylinder(flats / 3 - gap, f1 - f0, { segments: 14 }), [0, 0, f0 + gap - e / 2])), [s * bx, t * by, 0]))));
     const plate = around(k, k.translate(k.merge(k.translate(k.rotate(hex(k, bf, bh), DOWN, Math.PI), [0, 0, p0 - gap]), k.translate(k.cylinder(bd / 2, p1 - p0 - e, { segments: 12 }), [0, 0, p0 - gap])), [circle / 2, 0, 0]), n, Math.PI / n);
-    return [k.part("cast_paint", solidOf(k, f, { min: [-pd / 2, -s1 - e, f0], max: [pd / 2, s1 + e, p1], cell: web / 4.7, fine: gap * .7 })), k.part("stud_steel", bolts, plate)];
+    return [k.part("cast_paint", solidOf(k, f, { min: [-pd / 2, -s1 - e, f0], max: [pd / 2, s1 + e, p1], cell: c.p("yoke.cell"), fine: gap * .7 })), k.part("stud_steel", bolts, plate)];
   },
 };
 
@@ -134,7 +134,7 @@ const cone = (c: Ctx) => c.arr("stem.head")[2] / 2;
 /** A threaded bar with one nut on it, sitting on the height `seat`. */
 function bolt(c: Ctx, r: number, z0: number, z1: number, flats: number, high: number, seat: number): Mesh {
   const s = new Skin(), n = 14, e = c.p("fits.edge"), at = (f: number, z: number) => s.loop(Array.from({ length: 6 }, (_, i) => polar(f / Math.sqrt(3), (i / 6) * TAU, z)));
-  const low = s.lathe([[r - e, z0], [r, z0 + e], [r, seat]], n), up = s.lathe([[r, seat + high], [r, z1 - e], [r - e, z1]], n), L = [at(flats, seat), at(flats, seat + high - e * 1.5), at(flats - e * 4, seat + high)];
+  const low = s.lathe([[r - e, z0], [r, z0 + e], [r, seat]], n), up = s.lathe([[r, seat + high], [r, z1 - e], [r - e, z1]], n), L = [at(flats, seat), at(flats, seat + high - c.p("joint.chamfer")), at(flats - e * 4, seat + high)];
   s.fan(low[0], [0, 0, z0]); s.zip(low[1], L[0]!); s.strip(L[0]!, L[1]!); s.strip(L[1]!, L[2]!); s.zip(L[2]!, up[0]); s.fan(up[1], [0, 0, z1]);
   return s.solid(c.kit);
 }

@@ -12,8 +12,8 @@ run = { value = [305, 265, 333], unit = "mm", range = 15, class = "assumed", bas
 wall = { value = 28.7, unit = "mm", fact = "wall-thickness", range = 4, class = "assumed", basis = "convention", tier = "critical", evidence = "Own judgement for a cast body of this size and class." }
 pocket = { value = [56, 150, 30], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "After both sections: the hollow the wedge drops into. Half its width along the pipe, its radius round the pipe's axis, and the rounding of its edges." }
 neck = { value = [240, 300, 164], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "After both sections: inside of the neck along and across the pipe, longer across because the wedge is wide there; and the height from where it has that width." }
-belly = { value = [104, 12], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "After both sections: half the belly's length along the pipe, and how much thicker its lowest wall is." }
-fillets = { value = [45, 14, 30], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: roundings of a casting: between belly, run and neck; under the flange; inside." }
+belly = { value = [300, 12], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "After both sections: the belly is an egg, round across the pipe; half its length along the pipe, so that it stands out of the run where the neck stands on it, and how much thicker its lowest wall is." }
+fillets = { value = [80, 14, 30], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: roundings of a casting: between belly, run and neck; under the flange; inside." }
 flange = { value = [300, 358, 500, 5], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "critical", evidence = "From the proportions of the section: lower and upper face of the body's flange, its diameter, its broken edge." }
 rails = { value = [9, 24, -90, 345], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: two rails in the body that run in the slot of the wedge and keep it straight. Thickness, depth, from and to which height." }
 
@@ -37,6 +37,7 @@ heights = { value = [137, 157, 186, 200, 212, 625, 1118], unit = "mm", range = 1
 head = { value = [52, 34, 70], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: diameter of the head, of the neck above it and of the cone." }
 
 [joint]
+chamfer = { value = 2.25, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how high the chamfer of a nut is." }
 studs = { value = [430, 31.75, 250, 470], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: circle, thickness (1.25 inches, the size the facts give a torque for), lower and upper end of a stud." }
 count = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: what presses the gasket tight at this pressure with bolts of this size." }
 hole = { value = 35, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The usual 3 mm more than the stud." }
@@ -63,6 +64,8 @@ flange = { value = [236, 90, 648, 673, 62], unit = "mm", range = 12, class = "as
 bolts = { value = [20, 23, 15, 725, 30, 18], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after the section: thickness of the eye bolts, the slot they swing out of, radius of the eye, top, and the nut across its flats and high." }
 
 [yoke]
+cell = { value = 4.26, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely the yoke is found (generator/field.ts): less than a quarter of its webs' thickness." }
+turn = { value = 90, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the arms stand along the pipe, so that a cut seen from the hand wheel's side runs through both and shows them carrying the actuator. The gland, its eye bolts and the bonnet's lugs and shoulders turn with them: the eye bolts lie across the pipe, between the arms, to the hand wheel's side. The numbers of the yoke and the gland are given as before the turn." }
 arms = { value = [100, 140, 64, 20], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "After the section: from and to across the pipe, wide along it, and the thickness of the web between its edges." }
 feet = { value = [520.5, 548, 144], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the two feet, lower and upper face and their width along the pipe." }
 foot_bolts = { value = [52, 120, 24, 15], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: four bolts: distance from the middle along and across the pipe, heads across the flats and high." }
