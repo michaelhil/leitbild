@@ -12,7 +12,7 @@ leaves = { J_nut = "0 mm", J_screw = "45 mm", J_hook = "0 deg", J_rod = "0 mm", 
 [[step]]
 id = "talk"
 do = "Talk to the control room first"
-say = "Before anybody goes to the pump, the person who goes and the control room talk it through. Why did it trip? Is a start signal still there? A start signal keeps the steam valves before the trip valve open and can run this valve's motor by itself, first shut, then open. No start signal: the steam valves before it are shut, and somebody sees them shut. Start signal still there: steam stands at the trip valve, and the control room decides whether anybody goes in at all; if so, hands go to the linkage only to reset it. Take a torch: it is dark beside the column."
+say = "Before anybody goes to the pump, the person who goes and the control room talk it through. Why did it trip? Is a start signal still there? A start signal keeps the steam valves before the trip valve open and can run this valve's motor by itself, first shut, then open. No start signal: the steam valves before it are shut, and somebody sees them shut. Start signal still there: steam stands at the trip valve, and the control room decides whether anybody goes in at all; if so, the valve is opened later as with steam standing before it. Take a torch: it is dark beside the column."
 show = ["trip-solenoid", "valve-drive"]
 hold = { ask = "Why did it trip, is a start signal still there, and are the steam valves before the trip valve shut and seen shut?", by = "the control room", then = ["Why it tripped is known", "Control room asked whether a start signal is still there", "Steam valves before it shut and seen shut, or the control room has decided who goes in with steam at the valve"] }
 wrong = "Reset by the sheet on the wall while a start signal kept the steam valves open: full pressure waited at the trip valve, the motor opened it in 8 s, and the pump tripped again at once."
@@ -23,7 +23,7 @@ hours = [0.03, 0.1]
 [[step]]
 id = "governor"
 do = "Look at the governor"
-say = "At the turbine, look at the governor: no fault shown, its linkage free, ready to control. The governor keeps the speed when steam comes; the trip only acts again at 125 % of the turbine's speed."
+say = "At the turbine, look at the governor: no fault shown, its linkage free. Standing still, its valve stands open until oil pressure builds, so ready means no more than that: in the first seconds only how slowly the steam comes limits the speed. The trip only acts again at 125 % of the turbine's speed."
 show = ["shaft-stub"]
 then = ["Governor ready, no fault on it"]
 wrong = "A fault held the governor open, and the turbine ran away again as soon as steam came."
@@ -34,29 +34,29 @@ hours = [0.03, 0.08]
 [[step]]
 id = "breaker"
 do = "Open, lock and tag the breaker of the valve's motor"
-say = "In the motor control centre, open the breaker of this valve's motor, lock it and hang the tag on it. A tag on the control switch is not enough: a start signal can run the motor while a hand is at the wheel. Then tell the control room, and agree that nobody presses trip, or the stop that trips it, until you say the job is done."
+say = "In the motor control centre, open the breaker of this valve's motor, lock it and hang the tag on it. A tag on the control switch is not enough: a start signal can run the motor while a hand is at the wheel. Then tell the control room, and agree that nobody presses trip, or the stop that trips it, while hands are in the linkage: until you say the latch is seen."
 show = ["valve-drive"]
-hold = { ask = "The breaker is locked: will nobody press trip until I say the job is done?", by = "the control room", then = ["Control room: nobody presses trip until the job is done"] }
+hold = { ask = "The breaker is locked: will nobody press trip while hands are in the linkage, until I say the latch is seen?", by = "the control room", then = ["Control room: nobody presses trip while hands are in the linkage"] }
 then = ["Breaker of the valve's motor opened, locked and tagged"]
-wrong = "Trip pressed in the control room instead of stop: the lever drops while a hand is in the linkage, and the pump stays dead until somebody resets it."
+wrong = "Published: trip pressed instead of stop left a pump dead for 8 days. Ours: pressed now, the lever drops while a hand is in the linkage."
 who = ["1 operator"]
 hours = [0.05, 0.15]
 
 [[step]]
 id = "look"
 do = "See the valve shut and the shaft still, and put on gloves"
-say = "At the valve the latch lever hangs and the stem is down: the valve is shut. At the shaft: it stands still. The coupling reached 149 °C after a run: gloves and long sleeves on. Stand on the floor in front of the linkage, beside it and not over it; never on the insulation of the pipe, and never with a foot near the trip lever."
+say = "At the valve the latch lever hangs and the stem is down: the valve is shut. At the shaft: it stands still. Body, flanges and cover nuts are as hot as the steam, up to 295 °C: no knee, thigh or arm against them. The gloves and long sleeves are for the column, whose coupling reached 149 °C after a run, not for the body. Stand on the floor in front of the linkage, beside it and not over it; never on the insulation of the pipe, and never with a foot near the trip lever."
 show = ["trip-latch", "valve-stem", "shaft-stub"]
-then = ["Trip valve seen shut, shaft seen standing still", "Gloves and long sleeves on: up to 149 °C"]
+then = ["Trip valve seen shut, shaft seen standing still", "Gloves and long sleeves on; no knee or arm against body, flanges or cover nuts"]
 wrong = "Somebody stands on the insulation with a foot next to the linkage and bumps the trip lever."
-facts = ["valve-temperature", "latch-height"]
+facts = ["casing-temperature", "valve-temperature", "latch-height"]
 who = ["1 operator"]
 hours = [0.02, 0.04]
 
 [[step]]
 id = "rod"
 do = "Push the trip rod back towards the valve, and hold it"
-say = "Stand on the floor in front of the linkage. Push the rod at its collar, about 1.4 m above the floor, towards the valve, against its spring: the head lever swings clear of the tappet's nut, and up at the valve the hook swings back under its own spring. Hold the rod there. How hard it pushes is published nowhere; one person does it by hand. A small person reaches the collar only leaning forward."
+say = "Stand on the floor in front of the linkage. Push the rod at its collar, about 1.4 m above the floor, towards the valve, against its spring: the head lever swings clear of the tappet's nut, and up at the valve the hook swings back under its own spring. Hold the rod there, hands on the collar and never on the rod's spring: its coils close if the rod snaps back. With steam at the valve the casing drains are open, as a leaking seat can turn the shaft. How hard it pushes is published nowhere; one person does it by hand. A small person reaches the collar only leaning forward."
 show = ["connecting-rod", "rod-spring", "head-lever", "trip-hook"]
 set = { J_rod = "0 mm", J_hook = "0 deg" }
 needs = ["before-touching"]
@@ -70,7 +70,7 @@ hours = [0.01, 0.03]
 [[step]]
 id = "tappet"
 do = "Let the tappet drop, then let the rod go slowly"
-say = "Still holding the rod, watch the tappet: it drops by itself into its reset place, its nut on the head lever's nose. If it does not, press its nut down or lift the outer end of the trip lever. Then let the rod go slowly: it stays, under the pull of its spring. The linkage comes first: as long as the rod is not back, it holds the hook away, and nothing can catch at the valve."
+say = "Still holding the rod, watch the tappet: it drops until its collar sits on the bracket's boss and its nut stands beside the head lever's nose, not on it. If it does not, press its nut down, or lift the outer end of the trip lever by feel: from the floor nobody sees it. Then let the rod go slowly: it stays, under the pull of its spring. The linkage comes first: as long as the rod is not back, it holds the hook away, and nothing can catch at the valve."
 show = ["tappet", "trip-lever", "head-lever"]
 set = { J_tappet = "0 mm" }
 then = ["Linkage in the reset position, tappet down"]
@@ -82,11 +82,12 @@ hours = [0.01, 0.03]
 [[step]]
 id = "latch"
 do = "Change over to the wheel and turn it shut, about 7 turns"
-say = "Climb onto the platform. Put the drive's lever over to the hand wheel. Then turn the wheel shut, clockwise, although the valve is shut already: the stem cannot go down, so the nut climbs the screw and takes the latch lever up with it, pressing the closing spring. The wheel goes round freely at first, then against the spring, until the lever lies on the hook. Stand close to the valve: whether a small person reaches the far side of the rim is too close to call. If it stops early, do not force it: the nut may be stuck on dry grease. From now on only hook and lever hold the spring: fingers out of the column's window, off lever, hook and rod."
-show = ["hand-wheel", "valve-drive", "travelling-nut", "trip-latch", "closing-spring"]
+say = "Climb onto the platform. The control room has reset the electric trip as well, and its plunger is seen down: otherwise it holds the hook away and nothing catches. Put the drive's lever over to the hand wheel. Then turn the wheel shut, clockwise, although the valve is shut already: the stem cannot go down, so the nut climbs the screw and takes the latch lever up with it, pressing the closing spring. The wheel goes against the spring all the way, hardest at the end, until the lever lies on the hook; how hard is published nowhere. Stand close to the valve: whether a small person reaches the far side of the rim is too close to call. If it stops early, do not force it: the nut may be stuck on dry grease. From now on only hook and lever hold the spring: fingers out of the column's window, off lever, hook and rod."
+show = ["trip-latch", "travelling-nut", "trip-hook", "closing-spring", "hand-wheel", "valve-drive"]
 cut = true
+whole = ["trip-latch"]
 set = { J_nut = "0 mm" }
-wrong = "People take it for stuck, because it has to be turned shut to be opened; or they force it with a bar when the grease is dry, and break the nut."
+wrong = "Published: a nut stuck at 70 % on dry grease, and the drive's torque switch stopped it. Ours: taken for stuck, because it has to be turned shut to be opened, or forced with a bar, which breaks the nut."
 facts = ["wheel-turns", "wheel-height", "grease-interval"]
 who = ["1 operator"]
 hours = [0.03, 0.08]
@@ -94,9 +95,10 @@ hours = [0.03, 0.08]
 [[step]]
 id = "look-latch"
 do = "Look: does the lever lie on the hook?"
-say = "Look at the valve, not at the lamp: the lamp shows open or shut, never latched. The lever's bar lies on the hook's nose, 1.76 m above the floor, in the shade of the column: light it with the torch."
+say = "Look at the valve, not at the lamp: the lamp counts the drive's turns, says open or shut and never latched, and said open all the time the valve stood tripped. The lever's bar lies on the hook's nose, 1.76 m above the floor, in the shade of the column: light it with the torch. Then hands out of the linkage, and tell the control room: from now on it trips at once if it has to."
 show = ["trip-latch", "trip-hook"]
 then = ["Lever up and lying on the hook, seen"]
+ends = ["Control room: nobody presses trip while hands are in the linkage"]
 wrong = "Nobody looked: five pumps stood tripped, up to 8 days, before anybody noticed."
 facts = ["latch-height"]
 who = ["1 operator"]
@@ -105,15 +107,15 @@ hours = [0.01, 0.02]
 [[step]]
 id = "open"
 do = "Turn the wheel open"
-say = "A second person stands on the floor in front of the valve, a hand under the trip knob, ready to push it up if the speed runs away. With the steam shut off before it, turn the wheel open, anticlockwise, all the way: it goes lightly, about 7 turns, and the control room lets the steam in slowly when the pump is wanted. With steam standing before it, open it a little at a time, listening to the speed: at the first crack about 740 N at the rim against full pressure, more with dry grease, which is too much for most people; never a bar on the wheel. The motor would open it in 8 s, too fast for the governor when steam stands before it."
-show = ["hand-wheel", "valve-stem", "main-disc", "hand-trip"]
+say = "A second person stands on the platform beside the one at the wheel, a hand under the trip knob, ready to push it up if the speed runs away. From there the small woman and the tall man both reach the knob, with 32 and 37 cm to spare, but neither sees it: it is found by feel under the solenoid. So the control room's trip is the first means, the knob the second. With the steam shut off before it, turn the wheel open, anticlockwise, all the way: it goes lightly, about 7 turns, and the control room lets the steam in slowly when the pump is wanted. With steam standing before it, open it a little at a time, while the control room calls out the speed: the pilot opens first and lightly; to lift the main disc, if its chamber has not emptied through the pilot, up to about 740 N at the rim against full pressure, more with dry grease, which is too much for most people; never a bar on the wheel. The motor would open it in 8 s, too fast for the governor when steam stands before it."
+show = ["main-disc", "valve-stem", "hand-trip", "hand-wheel"]
 cut = true
 set = { J_screw = "45 mm" }
 needs = ["before-opening"]
-hold = { ask = "Is the steam line drained and warm, water at the pump, guards on; is somebody at the trip knob and nobody at the shaft or the exhaust?", by = "the control room and the person at the trip knob", then = ["Steam line drained and warm, water at the pump, guards on", "One person at the trip knob, nobody at the shaft or the exhaust"] }
+hold = { ask = "Is the steam line drained, water at the pump, guards on; is somebody at the trip knob and nobody at the shaft or the exhaust; and does the control room watch the speed, call it out, and trip at once if it goes past 4,350 rpm?", by = "the control room and the person at the trip knob", then = ["Steam line drained, water at the pump, guards on", "One person at the trip knob, nobody at the shaft or the exhaust"] }
 critical = "Steam may reach the turbine: if the governor does not hold it, it runs too fast again."
 wrong = "Water left standing in the steam line slows the turbine, the governor opens wide, and then it runs too fast."
-facts = ["wheel-force", "wheel-torque", "valve-opening-time", "knob-height", "steam-pressure"]
+facts = ["turbine-speed", "wheel-force", "wheel-torque", "valve-opening-time", "knob-height", "steam-pressure"]
 who = ["2 operators"]
 hours = [0.03, 0.1]
 
@@ -131,8 +133,10 @@ hours = [0.01, 0.03]
 [[step]]
 id = "motor"
 do = "Change back to the motor, and take lock and tag off its breaker"
-say = "Put the drive's lever back to the motor. Tell the control room, then take the tag and the lock off the breaker and close it when the control room expects it: from then on the motor can move the valve at any moment."
-show = ["valve-drive"]
+say = "Put the drive's lever back to the motor. Ask the control room whether the trip lamp is out; then take the tag and the lock off the breaker and close it when the control room expects it: from then on the motor can move the valve at any moment."
+show = ["valve-drive", "position-switches"]
+hold = { ask = "The valve is open and the lever lies on the hook, seen at the valve: is the trip lamp out, and may lock and tag come off the breaker?", by = "the control room", then = ["Control room sees the trip lamp out"] }
+critical = "From here on the motor can move the valve, and the pump can start at any moment."
 then = ["Drive changed back to its motor, lock and tag off its breaker"]
 ends = ["Breaker of the valve's motor opened, locked and tagged"]
 wrong = "Left on the hand wheel, the motor cannot open or shut the valve when the control room needs it."
@@ -142,12 +146,8 @@ hours = [0.03, 0.08]
 [[step]]
 id = "report"
 do = "Tell the control room, and have it looked at again"
-say = "Say that the valve is reset and open, at what time, and by hand. Somebody else looks at the lever and the linkage at the next round."
-show = ["position-switches", "trip-latch"]
-needs = ["before-running"]
-hold = { ask = "Do you see the valve open and the trip lamp out?", by = "the control room", then = ["Control room sees it open, trip lamp out"] }
-critical = "From here on the pump can start at any moment."
-ends = ["Control room: nobody presses trip until the job is done"]
+say = "Say that the valve is reset and open, at what time, and by hand. With the breaker closed the lamp says open again; it would have said so tripped as well, so it proves nothing about the latch. Somebody else looks at the lever and the linkage at the next round."
+show = ["trip-latch", "position-switches"]
 wrong = "The lamp says open and nobody looks at the latch: a valve left unlatched stays shut when the pump is wanted."
 facts = ["reset-time", "latch-time"]
 who = ["1 operator"]

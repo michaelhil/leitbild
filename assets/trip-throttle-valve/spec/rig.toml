@@ -721,3 +721,10 @@ things = "places on the knob"
 points = [["solenoid.body[0]", "solenoid.body[1]", "solenoid.knob[1]"]]
 stand = ["solenoid.body[0]", "-0.45", "-place.floor"]
 on = "floor"
+[work.trip_knob_platform]
+node = "C_hand_trip"
+label = "Trip knob, pushed up from the platform"
+things = "places on the knob"
+points = [["solenoid.body[0]", "solenoid.body[1]", "solenoid.knob[1]"]]
+stand = ["platform.deck[1] - 0.4", "platform.deck[2] + 0.35", "platform.deck[4]"]
+on = "platform"

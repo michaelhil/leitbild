@@ -67,7 +67,7 @@ bands = { value = 3, unit = "count", class = "assumed", basis = "convention", ti
 sleeve = { value = [180, 60], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where the pipe goes into the floor, a sleeve round and high." }
 
 [platform]
-deck = { value = [-450, 350, 250, 1000, -300], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: a platform 0.8 m high beside the valve, 0.7 m deep; own, from where to where, on the side away from the front, and deep enough that somebody stands on it between the valve and the rail." }
+deck = { value = [-450, 750, 250, 1000, -300], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: a platform 0.8 m high beside the valve, 0.7 m deep; own, 1.2 m long so that two people stand side by side at the wheel and the trip knob; from where to where, on the side away from the front, and deep enough that somebody stands on it between the valve and the rail." }
 rail = { value = [1000, 500, 42, 100], unit = "mm", class = "assumed", basis = "standard_default", tier = "critical", evidence = "The shape notes: a rail 1,000 high on its far side; the usual knee rail half way, round tube and toe board." }
 frame = { value = [60, 30, 50], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the frame's channel, the grating's depth, and the legs." }
 steps = { value = [450, 400], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: steep steps at the end away from the turbine: how far they reach out, and how wide." }
