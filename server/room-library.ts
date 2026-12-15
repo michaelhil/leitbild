@@ -41,6 +41,7 @@ export const editions = [
   { asset: "cooling-water-heat-exchanger", version: "1" },
   { asset: "cooling-water-pump", version: "1" },
   { asset: "trip-throttle-valve", version: "1" },
+  { asset: "emergency-diesel-generator", version: "1" },
 ] as const;
 
 /** Where an edition is built from: assets/<asset>/releases/<version>/params and /spec where those folders exist, else the

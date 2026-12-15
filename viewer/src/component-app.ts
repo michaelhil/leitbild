@@ -185,7 +185,7 @@ export async function startComponentApp() {
       const [, job, n] = JSON.parse(was || "[null,null,0]") as [unknown, string, number]; playStep(!cold && !eye && !(job === work.job.id && n > work.at));
     } else {
       const cut = cutOf(), far = cut ? 0 : farOf(), subject = at.rest === "shown" ? undefined : node; if (moved) v.halt(); person(stands());
-      if (cut || cold) apart = far; show({ ...PLAIN, part: node, rest: (at.rest ?? (node ? "faded" : "shown")) as Look["rest"], hidden: hidden().map((id) => partAt(id)!.node!), cut, pose: poseOf(), ...spreadAt(apart) }); if (redraw) drawTools(); if (!moved) return;
+      if (cut || cold) apart = far; show({ ...PLAIN, part: node, rest: (at.rest ?? (node ? "faded" : "shown")) as Look["rest"], hidden: hidden().map((id) => partAt(id)!.node!), cut, whole: cut ? card?.whole : undefined, pose: poseOf(), ...spreadAt(apart) }); if (redraw) drawTools(); if (!moved) return;
       if (cut && !eye) v.face(cut, node, side); else v.fit(subject, side, far && subject ? [{}, outAt(far)] : [outAt(far)]);
       if (far !== apart) { const from = apart; v.play(far > from ? (far - from) * STEP_MS : Math.min(BACK_MS, (from - far) * STEP_MS), (t) => apartTo(t === 1 ? far : from + (far - from) * t)); }
     }

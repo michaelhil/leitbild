@@ -57,6 +57,8 @@ export interface JointSpec {
 /** `layer`: the information layer the product belongs to ("cabling"), copied to the manifest. `materials`: materials of this asset only, added to the shared palette (colour as "#rrggbb"; `screen` names a built-in picture of generator/textures.ts and makes the material a lit screen). `stage`: the fixed frame of the
  *  orthographic views. `budget`: limits for this asset where they differ from the toolkit's defaults. `clearance`: run the clearance sweep at the joint
  *  limits as part of the check, with this smallest gap (tools/clearance.ts). All are optional. */
+/** `whole`: parts the page's cut goes round, left whole as a drawing leaves a shaft, so that one that leans out of the plane is still seen in it
+ *  (shared/manifest.ts). */
 /** `ways`: how the product is taken apart, one entry a part in the order they come off: `moves` names a parameter, a list of straight moves
  *  [x, y, z] in the model's frame; `with` the part that takes it along (shared/manifest.ts ManifestWay). tools/ways.ts checks that nothing is in the way. */
 /** `openings`: openings of a part, evenly round the upright axis, the first toward +x; `work`: points that people see and reach `through` one of
@@ -65,7 +67,7 @@ export interface JointSpec {
 export interface OpeningSpec { node: string; label: string; count: string; outer: string; inner: string; width: string; low: string; high: string }
 type Place = (string | number)[];
 export interface WorkSpec { node: string; label: string; things: string; through?: string; stand?: Place; on?: string; over?: string; points?: Place[]; count?: string; radius?: string; height?: string }
-export interface Spec { ways?: Record<string, { moves: string; with?: string }>; openings?: Record<string, OpeningSpec>; work?: Record<string, WorkSpec>; asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
+export interface Spec { whole?: string[]; ways?: Record<string, { moves: string; with?: string }>; openings?: Record<string, OpeningSpec>; work?: Record<string, WorkSpec>; asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
   materials?: Record<string, { color: string; metallic?: number; roughness?: number; note?: string; texture?: string; tile?: number; gain?: number; emissive?: string; screen?: string; opacity?: number }>; stage?: Box; budget?: { triangles?: number; primitives?: number; bytes?: number }; clearance?: { min: number; watch?: [string, string][] } }
 
 /** The shared palette plus the spec's own materials (a spec may not redefine a shared one). */
@@ -146,6 +148,8 @@ export function loadSpec(dir: string): Spec {
     if (j.kind === "control" && !j.signal) errs.push(`joint '${id}': control joints need a signal name`);
     if (!spec.motion[id]) errs.push(`joint '${id}': no entry in the [motion] table`);
   }
+  if (spec.whole !== undefined && !Array.isArray(spec.whole)) errs.push("whole: it must be a list of components");
+  for (const id of Array.isArray(spec.whole) ? spec.whole : []) if (typeof id !== "string" || !id.startsWith("C_") || !spec.nodes[id]) errs.push(`whole: '${id}' is not a component`);
   for (const [id, w] of Object.entries(spec.ways ?? {})) {
     if (!id.startsWith("C_") || !spec.nodes[id]) errs.push(`[ways] '${id}' is not a component`);
     if (typeof w.moves !== "string") errs.push(`[ways] '${id}': moves must name a parameter`);
