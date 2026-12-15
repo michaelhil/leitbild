@@ -154,15 +154,23 @@ C_plate = { moves = "ways.plate" }
 C_plate_gasket = { moves = "ways.plate_gasket" }
 
 
+
 # ---- work in the open: who sees and reaches it (shared/reach.ts). The bolts are turned at the movable cover, as the pipes stand before the
 # fixed one: the ends of the short bolts behind it, where the wrench goes on, from beside the cover's back face (our own), the lowest from the
-# floor, the next from the lower platform, the top ones from the upper platform of the job. And the top of the last plate, where it hangs.
+# floor, the next from the lower platform, the top ones from the upper platform of the job. And the last plate near its top, where the one on
+# the upper platform holds it, from beside the gap that the cover left.
+[work.nut_bottom]
+node = "C_short_bolts_2"
+label = "Bottom nut at the movable cover, from the floor"
+things = "nuts"
+points = [["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[1] / 2", "bolts.heights[0]"]]
+stand = ["bolts.front - bolts.length[0] - 0.1", "connections.apart / 2 + frame.size[1] / 2 + 0.1", "0"]
+on = "floor"
 [work.nuts_floor]
 node = "C_short_bolts_2"
-label = "Lowest four nuts at the movable cover, from the floor"
+label = "Next three nuts, from the floor"
 things = "nuts"
-points = [["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[1] / 2", "bolts.heights[0]"],
-          ["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[0] / 2", "bolts.heights[2]"],
+points = [["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[0] / 2", "bolts.heights[2]"],
           ["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[0] / 2", "bolts.heights[3]"],
           ["bolts.front - bolts.length[0]", "connections.apart / 2 + bolts.apart[0] / 2", "bolts.heights[4]"]]
 stand = ["bolts.front - bolts.length[0] - 0.1", "connections.apart / 2 + frame.size[1] / 2 + 0.1", "0"]
@@ -187,9 +195,9 @@ stand = ["bolts.front - bolts.length[0] - 0.1", "connections.apart / 2 + frame.s
 on = "platform"
 [work.plate_top]
 node = "C_plate"
-label = "Top edge of the last plate, beside where it hangs on the bar"
-things = "places on its edge"
-points = [["-covers.thickness - (plates.count - 0.5) * plates.pitch", "connections.apart / 2 + 0.1", "plates.size[2] + plates.size[1]"],
-          ["-covers.thickness - (plates.count - 0.5) * plates.pitch", "connections.apart / 2 + 0.55", "plates.size[2] + plates.size[1]"]]
-stand = ["-covers.thickness - (plates.count - 0.5) * plates.pitch", "connections.apart / 2 + frame.size[1] / 2 + 0.1", "people.decks[1]"]   # on the upper platform beside it
+label = "Last plate near its top, where it is held to come off the bar"
+things = "places on its face"
+points = [["-covers.thickness - (plates.count - 0.5) * plates.pitch - plates.thickness / 2", "connections.apart / 2 + 0.1", "plates.size[2] + plates.size[1] - 0.1"],
+          ["-covers.thickness - (plates.count - 0.5) * plates.pitch - plates.thickness / 2", "connections.apart / 2 + 0.5", "plates.size[2] + plates.size[1] - 0.1"]]
+stand = ["-covers.thickness - plates.pack - 0.35", "connections.apart / 2 + frame.size[1] / 2 + 0.1", "people.decks[1]"]   # on the upper platform beside the open gap
 on = "platform"
