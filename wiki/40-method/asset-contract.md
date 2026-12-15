@@ -231,7 +231,7 @@ C_rotor = { moves = "ways.rotor", with = "C_cover" }   # hangs on the cover, whi
 | `[materials]` | this asset's own materials: `name = { color = "#rrggbb", metallic, roughness, note, emissive, texture, tile, gain, screen, opacity }`, all but the colour optional; `opacity`, above 0 and below 1, makes it clear; a name of the shared palette is refused (section 7) |
 | `[stage]` | `min` and `max`, the fixed frame of the orthographic pictures, so that pictures of two builds can be laid over one another |
 | `[budget]` | `triangles`, `primitives`, `bytes`, where the limits differ from section 12; a new asset keeps the defaults. `equal_once = true` stores equal meshes once (section 8): for a new asset, or with the next change of shape of a released one, whose file it changes, so that saved scenes follow to the new build and lose their undo history |
-| `[clearance]` | `min`, the smallest gap in metres, and `watch`, pairs of parts: the check sweeps the joints' limits, alone and together (`tools/clearance.ts`). A screen, not a proof: its report says what it cannot see |
+| `[clearance]` | `min`, the smallest gap in metres, and `watch`, pairs of parts: the check sweeps each joint from limit to limit in steps, joints at their limits together, and two joints that lead a linkage at every combination of their steps (`tools/clearance.ts`). A screen, not a proof: its report says what it cannot see |
 
 **Joints.** `evidence` says whether the motion exists at all, apart from its range: `seen` (a fastener, an axle, two positions; for a published
 machine its document), `inferred` (from what carries what), `assumed` (things of this sort move so). `locked` marks a motion the asset does not vouch
@@ -239,6 +239,15 @@ for: a script needs `force`, a viewer offers it labelled "assumed range" with a 
 motion it makes: drive the visible links from the same joint, or lock it; no child may leave its carrier. A part that another one moves through a
 mechanism (a shutter that a truck pushes up, a shaft that turns twice as far as its blades) has a joint of its own with `follows`: it is locked, takes no
 value of its own, and stands wherever the joint it names takes it, in every picture and every distance (`shared/pose.ts` `withFollowers`).
+A follower may lead another; a circle is refused.
+
+`says = ["Shut", "Open"]`: what a joint's lower and upper end are called on the page; without it a few words are guessed from the joint's name.
+
+**Linkages: `[loops.<name>]`.** Where rods and levers close a ring (a loader's boom, crank and bucket), nobody can write the followers' tables by hand. The spec
+says `leaders` (one or two joints somebody sets), `moves` (the joints that give way, each `locked` and without `follows`; its `neutral` is only where the search
+starts) and `pins` (pairs of datums that stay together). The build solves it and writes the followers' tables (`generator/loops.ts`); it stops when a pin is more than
+1 mm off anywhere. A moved joint that states `lower` and `upper` has stops: with one leader the build names the limits the leader must state, with two the second leader
+is held where the moved part stands on its stop.
 
 **Reference frames** (`D_`) are children of the body they are fixed to and are placed by expressions, never by eye. The label says in words what
 the frame is; one that stands in for a standard's reference point without the standard's procedure says "estimated". Where a carrier adjusts, give a
