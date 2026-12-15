@@ -1,0 +1,339 @@
+# An emergency diesel generator set of 3.2 MW: a V-engine of sixteen cylinders and its generator on one welded frame. Fictional: built from
+# published sizes and a maker's picture, not from photographs or from any one maker's drawing. Its facts are the shared component's
+# (shared/components/src/common/emergency-diesel-generator, and diesel-injector for the injector); the build does not read them; a test compares
+# the sizes that are drawn too (`fact` in params/).
+#
+# Names: a part of the shared component called "head-covers" is the node C_head_covers here, and its connection "power-out" is at D_power_out.
+# Parts counted in the facts (sixteen heads, fifteen other injectors) are one node each; where the two rows come out in two directions, the
+# node holds one node for each row. The fourth cylinder of the left row is drawn open: its head with ports and valves, its valve gear, its
+# liner, piston and rod; its injector is the one changed, drawn part by part.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the floor under the crankshaft, in the plane square to it through the axis of the
+# opened cylinder. Y runs along the crankshaft toward the generator; X points to the left row (left as seen from the generator, as the textbook
+# names it). Every mesh is made in this frame (the nodes stand at the origin); the two rows lean 21 degrees apart (src/lib/engine-bank.ts).
+
+asset = "emergency-diesel-generator"
+title = "Emergency diesel generator"
+frame = "Metres, right-handed, Z up. The origin is on the floor under the crankshaft, in the plane through the axis of the opened cylinder, the fourth of the left row; Y runs along the crankshaft toward the generator, X points to the left row."
+groups = ["set", "engine", "fuel"]
+stage = { min = [-1.9, -2.4, 0.0], max = [1.9, 6.6, 3.7] }
+
+[materials]
+engine_paint   = { color = "#a2a8aa", metallic = 0.0, roughness = 0.62 }   # block, tray, gear case, pumps of the engine: light grey, matt, as the maker paints it
+head_paint     = { color = "#8f9698", metallic = 0.0, roughness = 0.58 }   # cylinder heads: the same grey a little darker, so that each head reads as a casting of its own
+frame_paint    = { color = "#6b7376", metallic = 0.0, roughness = 0.55 }   # base frame: darker grey steel plate
+gen_paint      = { color = "#9aa3a6", metallic = 0.0, roughness = 0.5 }    # generator housing
+cover_black    = { color = "#2c2f31", metallic = 0.0, roughness = 0.46 }   # covers over the valves: black, as in the maker's picture
+machined       = { color = "#c3c7c9", metallic = 0.85, roughness = 0.3 }   # liners, pins, valve stems, the injector: bright machined steel
+forged         = { color = "#868d92", metallic = 0.65, roughness = 0.44 }  # crankshaft, rods: forged steel, darker
+piston_alloy   = { color = "#b7b2a6", metallic = 0.6, roughness = 0.42 }   # pistons: light alloy, warmer than steel
+cast_iron      = { color = "#5f6467", metallic = 0.35, roughness = 0.7 }   # turbine casings and gear wheels: bare cast iron, dark and rough
+pipe_steel     = { color = "#b0b6b9", metallic = 0.7, roughness = 0.36 }   # injection pipes and small pipes: bright drawn steel
+fitting        = { color = "#3f4549", metallic = 0.3, roughness = 0.55 }   # nuts, clamps, valves, gauges' cases
+exhaust_paint  = { color = "#8c8984", metallic = 0.25, roughness = 0.66 }  # water-cooled exhaust pipes: heat-proof paint, warm grey
+spring_steel   = { color = "#4f5559", metallic = 0.6, roughness = 0.5 }    # springs: dark oiled steel
+grille         = { color = "#454b4f", metallic = 0.2, roughness = 0.6 }    # air grilles and dark covers
+guard_yellow   = { color = "#c39a35", metallic = 0.0, roughness = 0.56 }   # coupling guard and the platform's railing: muted safety yellow
+grating        = { color = "#8e9394", metallic = 0.55, roughness = 0.6 }   # the platform's galvanised steel
+copper         = { color = "#a56c4a", metallic = 0.7, roughness = 0.42 }   # copper washers and the generator's bars
+rubber         = { color = "#26292b", metallic = 0.0, roughness = 0.7 }    # sealing ring, hoses
+dial           = { color = "#d4d1c7", metallic = 0.0, roughness = 0.5 }    # faces of the gauges, without marks
+
+# ---- the root, the floor
+[nodes.C_emergency_diesel_generator]
+label = "Emergency diesel generator"
+assembly = true
+[nodes.D_floor]
+parent = "C_emergency_diesel_generator"
+label = "Floor under the crankshaft, in the plane of the opened cylinder"
+
+# ---- the set: frame, generator, coupling, what hangs on the engine's ends and sides
+[nodes.C_base_frame]
+parent = "C_emergency_diesel_generator"
+group = "set"
+label = "Base frame with oil"
+[nodes.C_generator]
+parent = "C_emergency_diesel_generator"
+group = "set"
+label = "Generator"
+[nodes.C_coupling]
+parent = "C_emergency_diesel_generator"
+group = "set"
+label = "Coupling with its guard"
+[nodes.C_turbochargers]
+parent = "C_emergency_diesel_generator"
+group = "set"
+label = "Turbochargers"
+[nodes.C_charge_air_coolers]
+parent = "C_emergency_diesel_generator"
+group = "set"
+label = "Charge air cooler and its bracket"
+[nodes.C_exhaust_pipes]
+parent = "C_emergency_diesel_generator"
+group = "set"
+label = "Exhaust pipes along the engine"
+assembly = true
+[nodes.C_exhaust_left_row]
+parent = "C_exhaust_pipes"
+group = "set"
+label = "Exhaust pipe of the left row"
+[nodes.C_exhaust_right_row]
+parent = "C_exhaust_pipes"
+group = "set"
+label = "Exhaust pipe of the right row"
+[nodes.C_oil_cooler]
+parent = "C_emergency_diesel_generator"
+group = "set"
+label = "Oil cooler"
+[nodes.C_water_pumps]
+parent = "C_emergency_diesel_generator"
+group = "set"
+label = "Water pumps"
+[nodes.C_pipes_and_filters]
+parent = "C_emergency_diesel_generator"
+group = "set"
+label = "Pipes, filters, governor and instruments"
+[nodes.C_platform]
+parent = "C_emergency_diesel_generator"
+group = "set"
+label = "Work platform along the left row (the plant's, not the set's; its height our own)"
+
+# ---- the engine
+[nodes.C_engine_block]
+parent = "C_emergency_diesel_generator"
+group = "engine"
+label = "Engine block"
+[nodes.C_crankshaft]
+parent = "C_emergency_diesel_generator"
+group = "engine"
+label = "Crankshaft"
+[nodes.C_rest_of_engine]
+parent = "C_emergency_diesel_generator"
+group = "engine"
+label = "Rest of the engine: tray with camshaft, gear drives, bearing caps"
+[nodes.C_crankcase_doors]
+parent = "C_emergency_diesel_generator"
+group = "engine"
+label = "Crankcase doors"
+assembly = true
+[nodes.C_doors_left_row]
+parent = "C_crankcase_doors"
+group = "engine"
+label = "Doors of the left side"
+[nodes.C_doors_right_row]
+parent = "C_crankcase_doors"
+group = "engine"
+label = "Doors of the right side"
+[nodes.C_cylinder_sets]
+parent = "C_emergency_diesel_generator"
+group = "engine"
+label = "Cylinder liners with piston and rod"
+assembly = true
+[nodes.C_liners_left_row]
+parent = "C_cylinder_sets"
+group = "engine"
+label = "Liners of the left row"
+[nodes.C_liners_right_row]
+parent = "C_cylinder_sets"
+group = "engine"
+label = "Liners of the right row"
+[nodes.C_pistons_and_rods]
+parent = "C_cylinder_sets"
+group = "engine"
+label = "Pistons and rods (drawn in place: they come out only once their pins are pressed out, which straight moves cannot show)"
+[nodes.C_cylinder_heads]
+parent = "C_emergency_diesel_generator"
+group = "engine"
+label = "Cylinder heads"
+assembly = true
+[nodes.C_heads_left_row]
+parent = "C_cylinder_heads"
+group = "engine"
+label = "Heads of the left row"
+[nodes.C_valves]
+parent = "C_heads_left_row"
+group = "engine"
+label = "Valves of the opened cylinder"
+[nodes.C_valve_gear]
+parent = "C_heads_left_row"
+group = "engine"
+label = "Valve springs and levers of the opened cylinder"
+[nodes.C_heads_right_row]
+parent = "C_cylinder_heads"
+group = "engine"
+label = "Heads of the right row"
+[nodes.C_head_covers]
+parent = "C_emergency_diesel_generator"
+group = "engine"
+label = "Covers over the valves"
+assembly = true
+[nodes.C_covers_left_row]
+parent = "C_head_covers"
+group = "engine"
+label = "Covers of the left row"
+[nodes.C_covers_right_row]
+parent = "C_head_covers"
+group = "engine"
+label = "Covers of the right row"
+
+# ---- fuel
+[nodes.C_injection_pumps]
+parent = "C_emergency_diesel_generator"
+group = "fuel"
+label = "Injection pumps"
+assembly = true
+[nodes.C_pumps_left_row]
+parent = "C_injection_pumps"
+group = "fuel"
+label = "Pumps of the left row"
+[nodes.C_pumps_right_row]
+parent = "C_injection_pumps"
+group = "fuel"
+label = "Pumps of the right row"
+[nodes.C_injection_pipe]
+parent = "C_emergency_diesel_generator"
+group = "fuel"
+label = "Injection pipe to be taken off"
+[nodes.C_other_injection_pipes]
+parent = "C_emergency_diesel_generator"
+group = "fuel"
+label = "Other injection pipes"
+assembly = true
+[nodes.C_pipes_left_row]
+parent = "C_other_injection_pipes"
+group = "fuel"
+label = "Injection pipes of the left row"
+[nodes.C_pipes_right_row]
+parent = "C_other_injection_pipes"
+group = "fuel"
+label = "Injection pipes of the right row, each wound into a loop"
+[nodes.C_other_injectors]
+parent = "C_emergency_diesel_generator"
+group = "fuel"
+label = "Other injectors"
+assembly = true
+[nodes.C_injectors_left_row]
+parent = "C_other_injectors"
+group = "fuel"
+label = "Injectors of the left row"
+[nodes.C_injectors_right_row]
+parent = "C_other_injectors"
+group = "fuel"
+label = "Injectors of the right row"
+[nodes.C_injector]
+parent = "C_emergency_diesel_generator"
+group = "fuel"
+label = "Injector to be changed"
+assembly = true
+[nodes.C_body]
+parent = "C_injector"
+group = "fuel"
+label = "Body with flange"
+[nodes.C_nozzle_body]
+parent = "C_injector"
+group = "fuel"
+label = "Nozzle body with needle"
+[nodes.C_nozzle_tip]
+parent = "C_injector"
+group = "fuel"
+label = "Nozzle tip"
+[nodes.C_cap_nut]
+parent = "C_injector"
+group = "fuel"
+label = "Cap nut"
+[nodes.C_spring]
+parent = "C_injector"
+group = "fuel"
+label = "Spring"
+[nodes.C_push_rod]
+parent = "C_injector"
+group = "fuel"
+label = "Push rod"
+[nodes.C_spring_plate]
+parent = "C_injector"
+group = "fuel"
+label = "Spring plate"
+[nodes.C_adjusting_screw]
+parent = "C_injector"
+group = "fuel"
+label = "Adjusting screw with lock nut"
+[nodes.C_closing_nut]
+parent = "C_injector"
+group = "fuel"
+label = "Closing nut"
+[nodes.C_slot_filter]
+parent = "C_injector"
+group = "fuel"
+label = "Slot filter"
+[nodes.C_sealing_ring]
+parent = "C_injector"
+group = "fuel"
+label = "Rubber sealing ring"
+[nodes.C_copper_washers]
+parent = "C_injector"
+group = "fuel"
+label = "Copper washers"
+
+# ---- where its connections are; z points out of the set. FREE is where the free end is: the opened cylinder stands at y = 0.
+[nodes.D_power_out]
+parent = "C_generator"
+label = "Power cables, into the terminal box from below"
+pos = ["generator.terminal_box[0]", "-(place.first + (place.opened - 1) * place.pitch) + coupling.span[1] + generator.length + generator.terminal_box[4] / 2", "generator.terminal_box[1]"]
+rpy = ["pi", "0", "0"]
+[nodes.D_fuel_in]
+parent = "C_pipes_and_filters"
+label = "Diesel oil from the day tank, on the right side"
+pos = ["-pipes.fuel_in[0]", "-(place.first + (place.opened - 1) * place.pitch) + pipes.fuel_in[1]", "pipes.fuel_in[2]"]
+rpy = ["0", "-pi / 2", "0"]
+[nodes.D_cooling_water_in]
+parent = "C_pipes_and_filters"
+label = "Cooling water in, low at the free end (one of two)"
+pos = ["-water.pumps[2]", "-(place.first + (place.opened - 1) * place.pitch)", "pipes.water[1]"]
+rpy = ["pi / 2", "0", "0"]
+[nodes.D_cooling_water_out]
+parent = "C_pipes_and_filters"
+label = "Cooling water out, higher at the free end (one of two)"
+pos = ["-pipes.water[0]", "-(place.first + (place.opened - 1) * place.pitch)", "pipes.water[2]"]
+rpy = ["pi / 2", "0", "0"]
+
+[joints]
+[motion]
+
+# ---- how it comes apart, as far as the job reaches: what is on and over the opened cylinder, the injector part by part, and what has to
+# make room for them. The pistons and rods stay: their big ends are opened first, which straight moves cannot show.
+[ways]
+C_turbochargers = { moves = "ways.turbochargers" }
+C_charge_air_coolers = { moves = "ways.coolers" }
+C_injection_pipe = { moves = "ways.pipe" }
+C_pipes_left_row = { moves = "ways.pipes_left" }
+C_pipes_right_row = { moves = "ways.pipes_right" }
+C_injector = { moves = "ways.injector" }
+C_closing_nut = { moves = "ways.closing_nut" }
+C_slot_filter = { moves = "ways.slot_filter" }
+C_adjusting_screw = { moves = "ways.adjusting_screw" }
+C_spring_plate = { moves = "ways.spring_plate" }
+C_spring = { moves = "ways.spring" }
+C_push_rod = { moves = "ways.push_rod" }
+C_sealing_ring = { moves = "ways.sealing_ring" }
+C_cap_nut = { moves = "ways.cap_nut" }
+C_nozzle_tip = { moves = "ways.nozzle_tip" }
+C_nozzle_body = { moves = "ways.nozzle_body" }
+C_copper_washers = { moves = "ways.copper_washers" }
+C_injectors_left_row = { moves = "ways.injectors_left" }
+C_injectors_right_row = { moves = "ways.injectors_right" }
+C_covers_left_row = { moves = "ways.covers_left" }
+C_covers_right_row = { moves = "ways.covers_right" }
+C_pumps_left_row = { moves = "ways.pumps_left" }
+C_pumps_right_row = { moves = "ways.pumps_right" }
+C_exhaust_left_row = { moves = "ways.exhaust_left" }
+C_exhaust_right_row = { moves = "ways.exhaust_right" }
+C_heads_left_row = { moves = "ways.heads_left" }
+C_heads_right_row = { moves = "ways.heads_right" }
+C_liners_left_row = { moves = "ways.liners_left" }
+C_liners_right_row = { moves = "ways.liners_right" }
+C_water_pumps = { moves = "ways.water_pumps" }
+C_pipes_and_filters = { moves = "ways.pipes_and_filters" }
+C_coupling = { moves = "ways.coupling" }
+C_doors_left_row = { moves = "ways.doors_left" }
+C_doors_right_row = { moves = "ways.doors_right" }
+C_oil_cooler = { moves = "ways.oil_cooler" }

@@ -1,0 +1,119 @@
+# The engine: sizes in millimetres. "The facts" are the shared component's (shared/components/src/common/emergency-diesel-generator), whose
+# sources [1] to [7] are named there; "the picture" is the maker's picture of this set, [1], against its published height. Along a cylinder
+# means from the crankshaft's axis outward along the cylinder's line; across a row means square to it, outward positive.
+[fits]
+gap = { value = 2, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: air left between parts that sit against each other, so that no two drawn bodies run into each other." }
+
+[place]
+first = { value = 1100, unit = "mm", range = 100, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The facts, from the picture: the first cylinder's line from the free end." }
+pitch = { value = 400, unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "critical", evidence = "The facts, from the picture: from one cylinder to the next." }
+opened = { value = 4, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "The facts: the fourth cylinder of the left row is the one opened; own choice." }
+crank = { value = 1450, unit = "mm", range = 50, class = "assumed", basis = "by_eye", tier = "critical", evidence = "The facts: the crankshaft's axis above the floor, from the picture and the bore; the generator's shaft at the same height." }
+bank = { value = 21, unit = "deg", range = 1, class = "assumed", basis = "convention", tier = "critical", evidence = "The facts: each row leans 21 degrees from upright, as engines of this family are built; read in no document." }
+
+[engine]
+per_row = { value = 8, unit = "count", class = "document", tier = "critical", evidence = "[1] p. 1: sixteen cylinders, in two rows." }
+bore = { value = 260, unit = "mm", fact = "bore", class = "document", tier = "critical", evidence = "[1] p. 1." }
+stroke = { value = 260, unit = "mm", fact = "stroke", class = "document", tier = "critical", evidence = "[1] p. 1." }
+rod = { value = 520, unit = "mm", range = 40, class = "assumed", basis = "convention", tier = "critical", evidence = "The facts: the main rod twice the travel, from middle to middle, as is usual." }
+
+[piston]
+crown = { value = 155, unit = "mm", range = 15, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: from the pin to the top of the piston; with the air above it the head's underside comes 810 from the crankshaft, as the facts compute it." }
+clearance = { value = 5, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: air between the piston and the head at the top of its travel." }
+skirt = { value = 120, unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from the pin down to the end of the skirt." }
+bowl = { value = [70, 25], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the hollow in its top, its radius and depth." }
+wall = { value = [12, 20], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the skirt's wall, and the crown below the hollow." }
+grooves = { value = [12, 5, 4], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: four ring grooves: from one to the next, how high and how deep." }
+pin = { value = [90, 190], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the piston's pin, thick and long." }
+
+[rods]
+link = { value = 190, unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far from the crank pin the right row's rod is hinged to the main rod; the facts: one rod is hinged to the other ([2] p. 5)." }
+big = { value = [300, 110], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the main rod's big end, outside and wide." }
+small = { value = [140, 60], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: an eye round a pin, outside and wide." }
+shank = { value = [80, 55, 45], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a rod's shank, wide at the big end and at the small end, and thick." }
+
+[crank]
+journal = { value = 220, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The facts: own, from the picture and the bore." }
+pin = { value = 200, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The facts: own, from the picture and the bore." }
+pin_length = { value = 140, unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: room on the pin for the main rod's big end." }
+web = { value = [170, 150, 250], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a web's outline round the journal and round the pin, and the radius of its counterweight, which passes under the pistons' skirts at the bottom of their travel." }
+web_span = { value = 140, unit = "deg", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how wide the counterweight reaches round." }
+throws = { value = [240, 330, 150, 60, 60, 150, 330, 240], unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the throws a quarter turn apart and mirrored about the middle, as on a shaft of eight throws; turned so that the opened cylinder's piston stands near the top. From upright, toward the left row." }
+flywheel = { value = [1100, 250], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a flywheel between the gear case and the coupling, where the facts leave room." }
+
+[block]
+foot = { value = [1600, 60], unit = "mm", range = 50, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The picture: the flange the block stands on, wide and thick." }
+side = { value = [1240, 2000], unit = "mm", range = 60, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The picture: the crankcase's width, and how high its side goes before the rows lean away." }
+bank = { value = 440, unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: width of a row's top face, a little more than a head." }
+bulkhead = { value = 70, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the walls that carry the nine bearings the facts name." }
+room = { value = [1100, 290], unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the room for the crank inside: how wide, and how far it reaches above the crankshaft's axis and below the block; the counterweights turn in it." }
+rodroom = { value = 170, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of the room under each cylinder through which the rod swings." }
+jacket = { value = [344, 480, 740], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the water round each liner: its diameter, and from and to along the cylinder." }
+door = { value = [240, 360, 40], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the opening behind each crankcase door: wide, high, the radius of its corners." }
+rib = { value = [40, 30], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The picture: ribs on the crankcase's sides where the bearings are: wide, and how far they stand out." }
+fillet = { value = 10, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: roundings of the casting." }
+cell = { value = 20, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the size of the cells the casting is found with; no wall or gap is thinner than two of them." }
+fine = { value = 3, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far a flat triangle of the casting may stand off its true surface; the holes for the liners are 4 wider than they, so that they still come out." }
+
+[liner]
+outer = { value = 300, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a liner's outside, a wall of 20 round the bore." }
+collar = { value = [330, 25], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the collar at its top that sits in the block: diameter and height." }
+bottom = { value = 410, unit = "mm", range = 30, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: where its lower end is along the cylinder: high enough that the liners of the two rows stay apart in the V; the piston's skirt leaves it at the bottom of its travel." }
+
+[tray]
+foot = { value = [190, 2280, 2510], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "The facts, own: the tray's foot in the valley: wide, from and to above the floor." }
+box = { value = [300, 2510, 2820], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "The facts, own: the tray's box: wide, from and to above the floor." }
+span = { value = [900, 4100], unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "layout", evidence = "The facts, own: from and to along the engine, from the free end." }
+wall = { value = 15, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the tray's walls." }
+camshaft = { value = [2700, 100], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "The facts, own: the camshaft's height; its diameter own." }
+cam = { value = [100, 50], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: one cam for the two pumps of a pair: its height from the shaft's axis to its tip, and its width." }
+
+[gears]
+free = { value = 100, unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the gear case at the free end, how deep; it is as high as the charge air cooler above it leaves." }
+drive = { value = 300, unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the gear case at the generator's end, with the drive of the pumps, how deep." }
+wall = { value = 30, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: wall of the gear cases." }
+corner = { value = 40, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how much the edge of a gear case's cover is broken." }
+
+[caps]
+cap = { value = [320, 200], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a bearing cap under the crankshaft: wide and high." }
+
+[head]
+size = { value = [380, 380, 240], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "critical", evidence = "The facts: a head across, along and high; own, its weight is the document." }
+corner = { value = 30, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of its upright edges." }
+edge = { value = 8, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: roundings of its other edges." }
+pocket = { value = [160, 40, 100], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "The facts: the pocket at the top of the head that takes the injector's flange, open toward the free end: wide, deep; how far it reaches in, own." }
+flange = { value = [130, 110, 25, 110], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the boss on each side face where the ports end: along the engine, high, how far it stands out, and its middle above the underside." }
+studs = { value = [150, 46, 36], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the four nuts that hold a head down: off its middle along and across, across their flats, high." }
+port = { value = [30, 100], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the ports in the opened head: their radius, and the height of their outlets above the underside." }
+cell = { value = [8, 5], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the cells the heads are found with, closed ones and the opened one." }
+fine = { value = 1.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far a flat triangle of a head may stand off its true surface." }
+
+[valve]
+valve = { value = [84, 16, 60], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "layout", evidence = "The facts: plates 84, stems 16 thick, 60 from the cylinder's line along and across; two inlet and two exhaust valves ([2] p. 5); the sizes own." }
+plate = { value = 12, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how thick a valve's plate is." }
+spring = { value = [50, 70, 6], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The facts: springs 50 thick on top of the head; how high and the wire own." }
+retainer = { value = [44, 12], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the cap on each spring." }
+
+[rockers]
+bridge = { value = [150, 24, 18], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the bridge over two valves of a kind: long, wide, high." }
+rocker = { value = [36, 22], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a lever, wide and high." }
+pivot = { value = [120, 30], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a lever's shaft, how far across from the cylinder's line, and its diameter." }
+push = { value = [160, 24], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the push rods: how far across from the cylinder's line, and their diameter." }
+
+[cover]
+size = { value = [320, 400, 170], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "critical", evidence = "The facts: a cover is 320 along the engine, 400 across and 170 high, looked at in the picture; the sizes own." }
+from = { value = 99, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "critical", evidence = "The facts: on top of the head a cover reaches 99 toward the free end from the cylinder's line; its two ends lean as the injector does." }
+wall = { value = 7, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a cover's wall of cast light metal." }
+corner = { value = 25, unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The picture: how round its edges are." }
+bolts = { value = [24, 12], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The picture: the bolts on its top, across their flats and high." }
+bolt_count = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The facts: three visible bolts." }
+
+[door]
+size = { value = [280, 400], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The facts: eight doors on each side, 280 along the engine and 400 high, from the picture." }
+middle = { value = 1750, unit = "mm", range = 50, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The facts: their middle above the floor, from the picture." }
+plate = { value = 5, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the door's plate." }
+corner = { value = 60, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The picture: its corners, round like a ship's hatch." }
+rim = { value = [18, 8], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a raised rim round its edge: wide and high." }
+boss = { value = [140, 40], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the round cap in its middle: across and high." }
+bolts = { value = [19, 10], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the bolts round it, across their flats and high." }
+bolt_count = { value = 8, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }

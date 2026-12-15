@@ -1,0 +1,43 @@
+# Fuel: sizes in millimetres. An injector's are along its own axis from its tip. "The facts" are the diesel's and the injector's shared
+# components (shared/components/src/common); the injector's sizes are published nowhere, and its weight is computed from what is drawn here.
+[injector]
+tilt = { value = 30, unit = "deg", class = "document", tier = "critical", evidence = "[6] p. 1 of the diesel's facts: 30 degrees from the cylinder's line; toward the free end, from the picture." }
+lower = { value = [130, 38], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "The facts, not published: from the tip 130 of 38 thick." }
+upper = { value = 60, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "The facts, not published: then 60 thick." }
+top = { value = 319, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: where the body ends. With the closing nut on it the injector is 344 long, 14 more than the facts' 330, so that the arm finds room between the flange's nuts and the closing nut." }
+flange = { value = [140, 60, 25, 252], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "The facts, not published: the flange 140 across the engine, 60 the other way, 25 thick, its underside 252 from the tip." }
+studs = { value = [16, 100], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "The facts, not published: two studs M16, 100 apart." }
+stud_nut = { value = [24, 13], unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Nuts for M16: 24 across their flats, 13 high." }
+arm = { value = 45, unit = "deg", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "The facts, own: the arm for the pipe leaves 45 degrees from the injector's line, toward the platform." }
+arm_at = { value = 275, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: where the arm's axis leaves the injector's, just clear of the flange's nuts." }
+arm_size = { value = [28, 60], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the arm, thick and long from the injector's axis; where it begins inside the body it narrows to a point, so that it stays out of the spring's chamber." }
+filter = { value = [22, 50, 27, 12, 10, 12], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the slot filter's sleeve beyond the arm, thick and long; its fitting across the flats and high; the spigot the pipe's nut goes on, thick and long." }
+tip = { value = [16, 26, 4, 16, 30], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the nozzle tip, thick, its shoulder thick, how far it stands out below the roof, and where its shoulder begins and ends." }
+nozzle = { value = [28, 100], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the nozzle body, thick, and where its top is, with a washer on it." }
+cap = { value = [22, 8, 18], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the cap nut's cone at its lower end: thick there, from and to." }
+chamber = { value = [32, 150, 300], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the spring's chamber in the body: wide, from and to." }
+push = { value = [15, 150, 26, 10], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the push rod, thick, up to its collar, the collar thick and high; the collar, the spring and its plate pass the adjusting screw's hole, so that they come out at the top." }
+spring = { value = [20, 6.5, 290], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the spring wound to 20 across its middle of wire 6.5 thick, up to 290." }
+turns = { value = 12, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: its turns." }
+plate = { value = 10, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the spring plate, thick." }
+screw = { value = [24, 334], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the adjusting screw, thick, up to." }
+lock_nut = { value = [30, 10], unit = "mm", range = 3, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: its lock nut, across the flats and high." }
+closing = { value = [41, 25, 36, 7], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the closing nut across its flats, high, the room inside it for the screw's nut, and its solid top." }
+washers = { value = [36, 28, 32, 16, 3], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the copper washer under the lock nut, outside and inside (as wide as the screw's hole, so that the spring passes it); the body's spigot into the cap nut, thick, and the inside of the washer under it, which is as wide as the nozzle body; both washers as thick." }
+ring = { value = [50, 8, 116], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the rubber ring round the cap nut, outside and high, and where it sits: at the top of the head's bore." }
+
+[pump]
+reach = { value = [150, 260], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "critical", evidence = "The facts, own: the pumps stand out of the tray from 150 to 260 from the middle, so that cover, head and piston can come out beside them." }
+rise = { value = 10.5, unit = "deg", class = "document", tier = "layout", evidence = "[7] p. 1 of the diesel's facts: the pumps rise outward 10.5 degrees." }
+outlet = { value = 2750, unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "The facts, own: the outlet's height above the floor." }
+thick = { value = 100, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "The facts, own: a pump is 100 thick." }
+flange = { value = [130, 16], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: its flange on the tray: square and thick; four studs ([7] p. 1)." }
+nut = { value = 17, unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: nuts of its four studs, across their flats." }
+holder = { value = [27, 30], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the holder of its delivery valve, the outlet: across the flats and long." }
+rack = { value = [30, 40], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the housing of its rack on top: high and long." }
+rod = { value = [20, 60], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the common rod that moves all racks of a row: thick, and how far out along the pumps." }
+
+[pipe]
+size = { value = [8, 2.6, 570], unit = "mm", class = "document", tier = "critical", evidence = "[4] p. 1 of the diesel's facts: 8 outside, 2.6 inside, 570 long, every one." }
+air = { value = 60, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The facts: the pipe arches over the cover with 60 of air at least; higher if its length leaves more." }
+nut = { value = [19, 22], unit = "mm", range = 3, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: a pipe's nut, across the flats and high." }
