@@ -1,14 +1,15 @@
 // Wheels, axles, shafts, gearbox with converter, pumps, engine.
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
-import type { Part } from "../../../generator/kit.ts";
+import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../shared/math.ts";
+import { rim, tyre } from "./lib/drive-wheel.ts";
 import { ahead, along, block, eye } from "./lib/plain.ts";
 
 const GREY = "engine_grey", CAST = "steel_dark";
-/** A wheel round its hub, its outside to the left (a wheel on the right is turned over). */
+/** A wheel round its hub, its outside to the left (a rim on the right is turned over). The tyre looks the same either way round and stays as it is, so that its data lies in the file once. */
 const wheel = (c: Ctx): Part[] => {
-  const k = c.kit, side = c.id.endsWith("right") ? 1 : -1, up = (key: string, segments: number) => k.rotate(k.revolve((c.arr(key) as Vec2[]).map((p): Vec2 => [p[0], p[1]]), { segments }), [1, 0, 0], side * Math.PI / 2);
-  return [k.part("tyre_black", k.rotate(k.revolve([...(c.arr("wheel.tyre") as Vec2[]), (c.arr("wheel.tyre") as Vec2[])[0]!], { segments: 56 }), [1, 0, 0], side * Math.PI / 2)), k.part("body_yellow", up("wheel.rim", 48))];
+  const k = c.kit, way = c.id.endsWith("right") ? 1 : -1, lay = (m: Mesh, side: number) => k.rotate(m, [1, 0, 0], side * Math.PI / 2);
+  return [k.part("tyre_black", lay(tyre(c), -1)), k.part("body_yellow", ...rim(c, c.id.includes("front"), way).map((m) => lay(m, way)))];
 };
 const axle = (c: Ctx): Part[] => {
   const [r, reach] = c.arr("axle.tube") as Vec2, [mr, mh] = c.arr("axle.middle") as Vec2, [nr, nl] = c.arr("axle.nose") as Vec2, way = c.id.includes("front") ? -1 : 1;

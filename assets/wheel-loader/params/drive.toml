@@ -2,9 +2,45 @@
 
 [wheel]
 half_track = { value = 1.20, unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "Half of 2,400 (the guide, p. 8)." }
-tyre = { value = [[0.36, -0.30], [0.60, -0.365], [0.78, -0.375], [0.885, -0.34], [0.9305, -0.27], [0.9305, 0.27], [0.885, 0.34], [0.78, 0.375], [0.60, 0.365], [0.36, 0.30]], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Its section [radius, aside], after the drawing. Half the free diameter of 1,861 (a tyre dealer's data sheet); 750 wide, from the 3,150 over the tyres and 2,400 between their middles in the guide, while the tyre's own sheet says 765. Drawn round with the axle 0.86 up, so its lowest 70 mm lie in the ground, where a loaded tyre is pressed flat: meant so." }
-rim = { value = [[0.0, -0.06], [0.22, -0.06], [0.28, -0.20], [0.359, -0.28], [0.359, 0.28], [0.30, 0.24], [0.26, 0.10], [0.14, 0.10], [0.12, 0.16], [0.0, 0.16]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Disc 0.72 and hub 0.45 and 0.20 to 0.28 across in the drawing; the depth is ours. Aside counts to the outside." }
 turn = { value = 180, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a wheel turns on and on; the joint takes half a turn each way." }
+
+# The tread as laid flat: [aside from the middle, along the tyre, rounding of the corner]. Read from the guide's drawing from above (p. 8), whose front wheels show
+# it, with the tyre's curve taken out; the two front wheels and three rows of blocks agree within 8 mm. A photograph of the machine from the front shows the same.
+[tread]
+blocks = { value = 26, unit = "count", range = 2, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Blocks round the tyre: 26 in the drawing from above and in two photographs (26, 26); the drawing from the side has 28." }
+crown = { value = [[0.0, 0.9305], [0.10, 0.930], [0.21, 0.926], [0.335, 0.905]], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Top of the blocks [aside, radius]. Half the free diameter of 1,861 (a tyre dealer's data sheet); the fall to the shoulder is ours. Drawn round with the axle 0.86 up, so its lowest 70 mm lie in the ground, where a loaded tyre is pressed flat: meant so." }
+floor = { value = [[0.0, 0.8855], [0.20, 0.881], [0.27, 0.868], [0.345, 0.840]], unit = "m", range = 0.008, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Bottom of the grooves [aside, radius]: 45 deep, dealers state 42 and 48. How it falls at the shoulder is ours." }
+draft = { value = 0.006, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how much wider a block is at its foot." }
+middle_block = { value = [[-0.213, -0.038, 0.030], [-0.094, -0.149, 0.034], [0.090, 0.002, 0.0], [0.149, -0.044, 0.024]], unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "Half the outline of the S in the middle; the other half is the same, turned by half a turn. 3 larger all round than in the drawing: the photographs show grooves of 50 to 60." }
+shoulder_block = { value = [[0.188, -0.081, 0.036], [0.274, -0.166, 0.0], [0.335, -0.163, 0.0], [0.335, -0.034, 0.0], [0.268, -0.003, 0.0]], unit = "m", range = 0.01, class = "document", tier = "layout", evidence = "Outline of a block at the shoulder, for the S that stands in front of it. At the outer edge 10 longer than in the drawing, after the photographs." }
+
+[tyre]
+side = { value = [[0.805, 0.373], [0.800, 0.363], [0.725, 0.375], [0.632, 0.366], [0.622, 0.352], [0.520, 0.349], [0.425, 0.338], [0.400, 0.3165], [0.3185, 0.3165]], unit = "m", range = 0.015, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Side wall from the shoulder to the bead [radius, aside]. Widest 750: 3,150 over the tyres less 2,400 between their middles (the guide), while the tyre's own sheet says 765. Two low rings, at 0.80 and 0.62, after the photographs; the bead sits on a 25-inch rim between flanges 25 inches apart (rim 25.00/3.5 in the sheet)." }
+fine_rings = { value = 5, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how many of these rings have all the corners of the tread." }
+inside = { value = [[0.3185, 0.262], [0.700, 0.330], [0.825, 0.245]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hollow inside, from the bead to the tread [radius, aside]; walls of 40 to 60, so that the rubber with its cord weighs about the 600 kg of the dealers' sheets." }
+crease = { value = 42, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: edges sharper than this stay sharp." }
+
+# The rim, seen from outside a bowl. Aside counts from the middle of the tyre to the outside.
+[rim]
+faces = { value = [36, 20, 6], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: faces round the rim, round the hub, round a bolt." }
+profile = { value = [[0.298, -0.335], [0.4065, -0.348], [0.3175, -0.3165], [0.3175, 0.3165], [0.386, 0.3175], [0.4065, 0.337], [0.399, 0.349], [0.376, 0.336], [0.342, 0.331], [0.340, 0.325], [0.306, 0.320], [0.304, 0.312], [0.275, 0.307], [0.275, 0.140], [0.190, 0.140], [0.190, 0.112], [0.298, 0.112]], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Section [radius, aside]. 0.813 over the lips and 0.635 at the bead: a 25-inch rim with 3.5-inch flanges (rim size in the tyre's sheet); 0.80 in the drawing, 0.82 in a photograph. The band with the edges of its loose rings, the bowl of 0.55 and its floor 0.19 to 0.20 behind the lip: the photograph, 0.04 either way. The back is ours." }
+bolt = { value = [0.2495, 0.139, 0.0165, 0.018, 0.0135], unit = "m", range = 0.004, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Circle 0.50 across in drawing and photograph; heads of 33 [radius of the circle, where they stand, radius, height of the edge, radius of the flat on the round end]." }
+bolt_count = { value = 32, unit = "count", range = 2, class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Counted over 127 degrees in a photograph; the drawing shows 24." }
+valve = { value = [[0.262, 0.0, 0.225], [0.268, 0.0, 0.322], [0.350, 0.0, 0.343]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The valve's stem from the bowl over the band [outward, along, aside]: seen in three photographs, its sizes are ours." }
+valve_size = { value = [0.0075, 0.045], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of a stem, and how far apart the two are." }
+valve_at = { value = 110, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: low on the wheel, as in the photographs; a wheel stands as it stopped." }
+edge = { value = 30, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: edges of the rim sharper than this stay sharp: the bowl's edge and the steps of its loose rings." }
+crease = { value = 85, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a bolt's head shades as if it were round." }
+
+[hub_rear]
+profile = { value = [[0.0, 0.110], [0.213, 0.110], [0.213, 0.146], [0.190, 0.158], [0.118, 0.176], [0.101, 0.178], [0.101, 0.207], [0.093, 0.215], [0.0, 0.215]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The hub reduction's cover of a rear wheel [radius, aside]: a shallow dome 0.43 across, its cap 0.20 across and 0.13 behind the lip, from a photograph." }
+bosses = { value = [0.117, 0.170, 0.011, 0.014, 0.009], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Six small bosses round the cap in the drawing [circle, where they stand, radius, height, radius of the flat on top]." }
+boss_count = { value = 6, unit = "count", class = "document", tier = "cosmetic", evidence = "The guide's drawing, p. 8." }
+
+[hub_front]
+profile = { value = [[0.0, 0.110], [0.213, 0.110], [0.213, 0.150], [0.196, 0.170], [0.150, 0.205], [0.122, 0.208], [0.106, 0.210], [0.106, 0.247], [0.098, 0.255], [0.0, 0.255]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "That of a front wheel, which carries larger brakes: it comes farther out, its cap 0.21 across and 0.09 behind the lip, from a photograph." }
+claws = { value = [0.120, 0.146, 0.200, 0.232], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "The raised ring round its cap, in three pieces [inner and outer radius, from, to], from a photograph." }
+claw_turn = { value = [88, 32], unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far each piece reaches round, and the gap between two." }
 
 [axle]
 swing = { value = 15, unit = "deg", class = "document", fact = "rear-axle-swing", tier = "critical", evidence = "The guide, p. 6: 15 degrees each way." }
