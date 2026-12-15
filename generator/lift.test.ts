@@ -1,4 +1,4 @@
-// The lifted view against its own build, field by field, for every edition the room library serves:
+// The lifted view against its own build, field by field, for every edition the room library serves (in a part check, its asset's):
 //   each statement of every parameter file (value, unit, range, class, evidence, replaces, carried tier and basis), and the
 //   statement in force (the build's record, from the same file); each joint (type, axis, use, locked, neutral, limits, class
 //   as the weakest of the records it reads); each port (kind, direction, count, frame, load and rating, carried wiring); the
@@ -13,7 +13,7 @@ import { check, body, convert, declOf, find, read, resolve, type Body, type Comp
 import { matFromQuat, matMul, quatConj, quatFromAxisAngle, quatMul, translation, type Quat, type Vec3 } from "../shared/math.ts";
 import type { Manifest } from "../shared/manifest.ts";
 import { poseFromRest } from "../shared/pose.ts";
-import { editions, editionSources } from "../server/room-library.ts";
+import { editionSources, PART, toBuild } from "../server/room-library.ts";
 import { GLTF_UP, loadSpec, type Spec } from "./assemble.ts";
 import { build } from "./build.ts";
 import { evalExpr } from "./expr.ts";
@@ -39,7 +39,7 @@ function nodes(glb: string): Map<string, Node & { parent?: string }> {
 
 const out = mkdtempSync(join(tmpdir(), "synergon-lift-")), built: Built[] = [];
 beforeAll(async () => {
-  for (const e of editions) {
+  for (const e of toBuild) {
     const dir = join(ROOT, "assets", e.asset), at = `${e.asset}@${e.version}`, { specDir, paramsDir } = editionSources(e);
     const r = await build({ asset: e.asset, paramsDir, specDir, outDir: join(out, at), quiet: true });
     if (!r.ok) throw new Error(`${at}: the build failed`);
@@ -155,6 +155,6 @@ test("a ball joint moved off neutral by the written convention lands where Syner
     const same = near(written, pose.q, 1e-6) || near(written, pose.q.map((x) => -x), 1e-6);
     if (!same || !near(f.pos, pose.t, 1e-6)) problems.push(`${at} ${j.id} at ${v.map((x) => x.toFixed(3))}: written rule ${written.map((x) => x.toFixed(6))}, Synergon ${pose.q.map((x) => x.toFixed(6))}`);
   }
-  expect(balls).toBeGreaterThan(0);
+  if (!PART) expect(balls).toBeGreaterThan(0);
   expect(problems).toEqual([]);
 });

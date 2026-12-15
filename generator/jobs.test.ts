@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadRoomLibrary } from "../server/room-library.ts";
+import { loadRoomLibrary, PART } from "../server/room-library.ts";
 import type { CardPart, ComponentCard } from "../shared/component-card.ts";
 import { after, effort, faults, type Job } from "../shared/job.ts";
 import type { ManifestJoint } from "../shared/manifest.ts";
@@ -12,10 +12,12 @@ import { readJob, strangeJoints } from "./jobs.ts";
 const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); let cards: ComponentCard[];
 beforeAll(async () => { cards = (await loadRoomLibrary(join(tmp, "build"))).cards; }, 120_000);
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+/** The whole library has some of it; the one asset of a part check may have none. */
+const some = (n: number) => { if (!PART) expect(n).toBeGreaterThan(0); };
 const jobs = () => cards.flatMap((card) => (card.jobs ?? []).map((job) => ({ card, job })));
 
 test("every job is allowed by its component, and ends as it began: everything back on", () => {
-  expect(jobs().length).toBeGreaterThan(0);
+  some(jobs().length);
   for (const { card, job } of jobs()) {
     expect(faults(job, card)).toEqual([]);
     const end = after(job, card, job.steps.length); expect([end.out, end.things, end.pose]).toEqual([[], [], { ...job.set, ...job.leaves }]);
@@ -43,7 +45,7 @@ describe("a job with a mistake in it is refused", () => {
   ];
   for (const [name, spoil] of cases) test(name, () => {
     let made = 0; for (const { card, job } of jobs()) { const j = structuredClone(job); if (spoil(j, card)) { made++; expect(faults(j, card)).not.toEqual([]); } }
-    expect(made).toBeGreaterThan(0);
+    some(made);
   });
   test("any step left out that changes something", () => {
     for (const { card, job } of jobs()) for (const [i, s] of job.steps.entries()) if (s.off || s.on || s.then || s.ends || s.hold) { const j = structuredClone(job); j.steps.splice(i, 1); expect([s.id, faults(j, card).length > 0]).toEqual([s.id, true]); }
@@ -64,7 +66,7 @@ test("a step sets joints of the model, in degrees and millimetres; what the mode
 });
 
 /** A job of three steps on another component of the library, one that has nothing in common with the first: a screen is swapped. */
-test("a three-step job on a wall display", () => {
+test.skipIf(!!PART)("a three-step job on a wall display", () => {
   const { card, job } = screenSwap(cards);
   expect(faults(job, card)).toEqual([]);
   expect(after(job, card, 1).out.map((p) => p.label)).toEqual([card.parts.find((p) => p.id === "panel")!.label]);

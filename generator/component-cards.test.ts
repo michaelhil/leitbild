@@ -1,10 +1,11 @@
 // The component page's cards (generator/component-cards.ts), made from the library as it is built here, and the 3-D models held
-// against the facts the library states. No component is named: what holds, holds for all of them.
+// against the facts the library states. No component is named: what holds, holds for all of them. `some`: how many at least the whole library
+// has of a thing; a part check builds one asset, which may have none of it.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadRoomLibrary } from "../server/room-library.ts";
+import { loadRoomLibrary, PART } from "../server/room-library.ts";
 import { COMMON, read } from "../shared/components/src/index.ts";
 import { comesOut, type CardPart, type ComponentCard } from "../shared/component-card.ts";
 import type { Manifest } from "../shared/manifest.ts";
@@ -17,6 +18,7 @@ const tmp = mkdtempSync(join(tmpdir(), "synergon-cards-")); let cards: Component
 beforeAll(async () => { library = await loadRoomLibrary(join(tmp, "build")); cards = library.cards; }, 120_000);
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
+const some = (n: number, least = 1) => { if (!PART) expect(n).toBeGreaterThanOrEqual(least); };
 const every = () => cards.flatMap((c) => [...c.facts.map((f) => [c.id, f] as const), ...c.parts.flatMap((p) => p.facts.map((f) => [c.id + "/" + p.id, f] as const))]);
 
 test("every asset has one card, each id is there once, and the list and the files are the cards", () => {
@@ -86,7 +88,7 @@ test("a part of a part that is there more than once is the node named by its who
 });
 
 test("a component without a model of its own is shown in one that has it as a part", () => {
-  const borrowed = cards.filter((c) => c.root); expect(borrowed.length).toBeGreaterThan(0);
+  const borrowed = cards.filter((c) => c.root); some(borrowed.length);
   for (const c of borrowed) expect(c.within!.some((w) => cards.find((x) => x.id === w.id)!.release === c.release)).toBe(true);
 });
 
@@ -101,7 +103,7 @@ test("a model comes apart in an order its own facts allow, and what can be taken
       if (!before || before.last >= out!.first) wrong.push(`${c.id}/${p.id} comes out before ${name}`);
     }
   }
-  expect(checked).toBeGreaterThan(10); expect(wrong).toEqual([]);
+  some(checked, 11); expect(wrong).toEqual([]);
 });
 
 test("whatever the page can show of a component reads back from its address, and no name in it needs a disguise", async () => {
@@ -137,12 +139,12 @@ test("a size the model is drawn with and the component states is one number", ()
       if (drawn !== stated) off.push(`${c.id}: ${r.key} (${r.source}) is ${drawn}, ${name} is ${f ? stated : "not stated"}`);
     }
   }
-  expect(checked).toBeGreaterThan(3); expect(off).toEqual([]);
+  some(checked, 4); expect(off).toEqual([]);
 });
 // the shared components that have a model of their own
 const machines = () => cards.filter((c) => c.release && !c.root && c.shared);
 test("every connection of a shared component that has a model has its place in it", () => {
-  expect(machines().length).toBeGreaterThan(0);
+  some(machines().length);
   expect(machines().flatMap((c) => c.ports.filter((p) => !p.node).map((p) => `${c.id}: ${p.id} has no D_${p.id.replaceAll("-", "_")}`))).toEqual([]);
 });
 test("what can be taken out of a shared component has a mass: a hoist has to carry it", () => {
@@ -181,5 +183,5 @@ test("a part that states its mass is drawn with about as much metal, or as much 
     const drawn = [p, ...within].flatMap((q) => q.node ? nodes(q.node) : []).reduce((sum, id) => sum + (of.get(id) ?? 0), 0), kg = drawn * density / count * (mass.unit === "t" ? .001 : 1); checked++;
     if (Math.abs(kg - mass.value) > mass.range) off.push(`${c.id}/${p.id}: drawn ${kg.toFixed(0)}, stated ${mass.value} ± ${mass.range}`);
   }
-  expect(checked).toBeGreaterThan(10); expect(off).toEqual([]);
+  some(checked, 11); expect(off).toEqual([]);
 });

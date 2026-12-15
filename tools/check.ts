@@ -93,13 +93,15 @@ const glob = (pattern: string) => new RegExp("^" + pattern.replace(/[.+?^${}()|[
 // ---- 0b. every edition of the room library, built once from source into a fresh folder of this run. loadRoomLibrary copies from there
 // (server/room-library.ts), in the tests, the browser checks and dist alike, instead of building all of them some fifty times. What
 // must be built afresh does not read it: the asset's own build, its second build (determinism) and generator/lift.test.ts.
+// With --asset only that asset's editions, here and in the kit tests (SYNERGON_ASSET, read by server/room-library.ts); never without.
 if (!nested) {
-  const { editions, buildEdition } = await import("../server/room-library.ts");
+  if (own) process.env.SYNERGON_ASSET = asset; else delete process.env.SYNERGON_ASSET;
+  const { toBuild, buildEdition } = await import("../server/room-library.ts");
   editionsDir = mkdtempSync(join(tmpdir(), "synergon-editions-"));
-  try { for (const e of editions) await buildEdition(e, join(editionsDir, e.asset + "@" + e.version), ""); }
+  try { for (const e of toBuild) await buildEdition(e, join(editionsDir, e.asset + "@" + e.version), ""); }
   catch (e: any) { report(false, "editions", String(e.message).split("\n")[0]!, String(e.message).split("\n").slice(1)); finish("aborted"); }
   process.env.SYNERGON_EDITIONS = editionsDir;
-  report(true, "editions", `${editions.length} built from source, for this run`);
+  report(true, "editions", `${toBuild.length} built from source, for this run`);
 }
 
 // ---- 1. type check ---------------------------------------------------------------------------------
@@ -110,7 +112,7 @@ if (!nested) {
 
 if (!nested) {
   const r = await bunTest(join(ROOT, "generator")), out = lines(r);
-  report(r.ok, "kit tests", r.ok ? (out.find((l) => /^\s*\d+ pass\b/.test(l)) ?? "").trim() + " (known-answer tests of the geometry kit, expressions and pose function; every edition's lifted view against its build)" : "bun test generator failed", r.ok ? [] : why(r, out.filter((l) => /fail|error|expect/i.test(l))));
+  report(r.ok, "kit tests", r.ok ? (out.find((l) => /^\s*\d+ pass\b/.test(l)) ?? "").trim() + " (known-answer tests of the geometry kit, expressions and pose function; every edition's lifted view against its build" + (own ? `; of the library only ${asset})` : ")") : "bun test generator failed", r.ok ? [] : why(r, out.filter((l) => /fail|error|expect/i.test(l))));
 }
 
 // the server must never show error pages with code to visitors (R3b F4; security review S10)

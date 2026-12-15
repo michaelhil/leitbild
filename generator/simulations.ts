@@ -42,10 +42,11 @@ export function movedJoints(sim: Simulation, values: Values, joints: readonly Ma
   if (wrong.length) throw new Error(`the simulation "${sim.label}" does not fit the model:\n  ${wrong.join("\n  ")}`); return out;
 }
 
-/** Gives every simulated component its values, and the joints of its model that the run moves. */
-export async function addSimulations(cards: ComponentCard[], editions: readonly BuiltEdition[]): Promise<void> {
+/** Gives every simulated component its values, and the joints of its model that the run moves; or `only` one (componentCards). */
+export async function addSimulations(cards: ComponentCard[], editions: readonly BuiltEdition[], only?: string): Promise<void> {
   const lib = read([join(ROOT, "simulations"), COMMON]), fault = lib.findings.find((f) => f.level === "error"); if (fault) throw new Error(`simulations: ${fault.where}: ${fault.text}`);
   for (const [id, { name, load }] of Object.entries(SIMULATIONS)) {
+    if (only && id !== only) continue;
     const card = cards.find((c) => c.id === id); if (!card) throw new Error(`simulations/${name}: there is no component "${id}"`);
     const { simulation } = await load(), own = facts(lib, lib.comps.get(name)!), values = simulationValues(simulation, card, own, lib.words);
     const joints = movedJoints(simulation, values, card.root ? [] : editions.find((e) => e.release === card.release)?.manifest.joints ?? [], lib.words);

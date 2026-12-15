@@ -2,7 +2,7 @@
 title: Checks
 tldr: Every automatic check of the asset and the platform, C-01 to C-129, with what each verifies, the real failure it exists to catch and its result. 
 status: living
-updated: 2026-12-14
+updated: 2026-12-15
 tags: [checks, quality, method, viewer]
 ---
 
@@ -26,7 +26,9 @@ platform's checks (C-75 to C-83) are as of 2026-11-24.
 
 ## How a check run behaves
 
-- It first builds every edition of the room library once, and its tests and browser checks copy that (C-129).
+- It first builds every edition of the room library once, and its tests and browser checks copy that (C-129). With `--asset <id>` the library
+  is that asset alone, there and in the kit tests (`SYNERGON_ASSET`, since 2026-12-15); what the kit tests count over the whole library, and
+  the other assets' jobs and runs, are then left to the whole run, which always builds and tests all of them.
 - It always does a **full** build first (never `--only`), into the default build folder or, with
   `--build <name>`, into that build folder.
 - A failure in the type check or tests is reported and the run continues; a failure while loading
@@ -257,7 +259,7 @@ both run in the default run, after the unit tests. C-122 came with step 2 and ru
 | C-122 | lifted view | The build's lifted view (`build/lifted/<asset>/`, [asset contract](asset-contract.md#1-files-of-an-asset)) read with the asset's `component.toml`: no error from the package; every node of the manifest is a frame; an edition in `server/room-library.ts` is built from the asset's own params and spec. Runs in every asset's part of the gate, after the build. The field-by-field comparison is a kit test, `generator/lift.test.ts`, over every edition: each statement of every parameter file (value, unit, range, class, evidence, `replaces`, carried tier and basis) and the statement in force; each joint (type, axis, use, locked, neutral, limits, class as the weakest of the records it reads); each port (kind, direction, count, frame, load and rating, carried wiring); the shape (the GLB's name and checksum); each frame (parent, label, position and turn against the GLB's node; placed from the root, within a micrometre of the manifest); every ball joint posed off neutral by the written convention and by `poseFromRest` | an adapter that drops, misplaces or misnames what the build made. The kit test fails under each of 14 alterations (2026-12-09): a reversed `replaces`, a wrong frame turn, a flipped axis, widened limits, a changed port kind, degrees written as radians, every joint's class set to measured, a zeroed checksum, a wrong GLB name, roll, pitch and yaw reordered, tier dropped, wiring dropped, evidence replaced, labels dropped; a parameter file the library cannot read; an asset nothing shows |
 | C-123 | ways, jobs | Every part of a product with `[ways]` comes out in the stated order with nothing in its way (`tools/ways.ts`), and the parts of each of its jobs move in the job's own order, out and back (`tools/jobs.ts`); each job is allowed by the component's facts (`shared/job.ts`). Runs in the asset's part | a seal that hit the shaft and could not come out; a job that took the coupling off with the guard still on |
 | C-128 | solids | In a product with `[ways]`: every mesh of one material is closed, and no part reaches more than 0.5 mm into another, turned parts where they stand (`tools/solids.ts`: every edge of one part followed through the other). Runs in the asset's part; `bun tools/solids.ts --asset <id>` asks it of any asset. The kit test `generator/solids.test.ts` holds it to five small models | the cut fills what it opens only in closed solids; its first run found two overlaps of 1 mm that stood in the pump (2026-12-14) |
-| C-129 | editions | Every edition of the room library, built from source before anything else. The rest of the run copies from there instead of building all of them again (`SYNERGON_EDITIONS`, `buildEdition` in `server/room-library.ts`); the folder is the run's own and goes with it. The asset's own build, its second build and `generator/lift.test.ts` still build from source | an edition that does not build, named at once and not by the first server test that needs it |
+| C-129 | editions | Every edition of the room library (with `--asset <id>` that asset's only), built from source before anything else. The rest of the run copies from there instead of building all of them again (`SYNERGON_EDITIONS`, `buildEdition` in `server/room-library.ts`); the folder is the run's own and goes with it. The asset's own build, its second build and `generator/lift.test.ts` still build from source | an edition that does not build, named at once and not by the first server test that needs it |
 | C-124 | jobs | `bun test ./jobs`: 23 mistakes planted by a maintenance planner are refused, each for the right reason; 6 that the check cannot see are listed and held to that | before the planner's review the check let 23 of 31 planted mistakes through |
 | C-125 | simulations | `bun test ./simulations`: each simulation against what was measured, its own energy account, shorter steps, and values that cannot be | a clock that stood still on a fast screen, because steps shorter than 0.05 s were rounded away |
 | C-130 | what a run moves | `generator/simulations.test.ts`: on a sluice made in the test, a joint stands where a reading says and a part turns about its joint's own axis or the upright one, worked out by hand; a joint or a unit that does not fit is refused. `tools/component-run.test.ts` (headless Chromium, full run): the run panel with a simulation made in the test moves its joint, while it runs, while it waits and at an earlier moment, and offers the speeds that the simulation names | a stem that stands elsewhere than its curve says |
