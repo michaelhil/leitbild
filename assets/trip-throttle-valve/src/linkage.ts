@@ -89,17 +89,17 @@ export const components: GroupModule["components"] = {
     const cap = st + bh - Z, blocks = [-1, 1].flatMap((s) => [k.translate(k.roundedBox(bl, by1 - by0, Z - st, e * 2, { bevel: e }), [X, (s * (by0 + by1)) / 2, st]), bar(k, [X, s * by0, Z], [X, s * by1, Z], cap, HAND, e * 2)]);
     const bolts = [-1, 1].flatMap((s) => [-1, 1].map((q) => k.translate(nut(k, ((bl / 2 - cap) * 2) / 3, (bl / 2 - cap) / 3, 0, e / 3), [X + q * (bl / 2 + cap) / 2, (s * (by0 + by1)) / 2, Z])));
     // a welded pedestal: top plate, a box of plate under it, a base plate held down by four anchors, ribs at the ends, a bolted cover in front
-    const mx = (sx0 + sx1) / 2, base = -floor + bt, plate = k.translate(k.roundedBox(sx1 - sx0, sy * 2, tp, e * 2, { bevel: e }), [mx, 0, st - tp]);
-    const [bx, by] = [sx1 - sx0 - inset * 2, sy * 2 - inset * 2], wall = c.p("shaft.wall"), box = k.translate(pierced(k, k.roundedRectOutline(bx, by, e * 2), [k.roundedRectOutline(bx - wall * 2, by - wall * 2, e)], st - tp - base, e / 2), [mx, 0, base]);
-    const foot = k.translate(k.roundedBox(sx1 - sx0 - inset * 2 + over * 2, sy * 2 - inset * 2 + over * 2, bt, e * 2, { bevel: e }), [mx, 0, -floor]);
+    const mx = (sx0 + sx1) / 2, base = -floor + bt, plate = k.translate(k.roundedBox(sx1 - sx0, sy * 2, tp, tp / 2, { bevel: tp / 4 }), [mx, 0, st - tp]);
+    const [bx, by] = [sx1 - sx0 - inset * 2, sy * 2 - inset * 2], wall = c.p("shaft.wall"), box = k.translate(pierced(k, k.roundedRectOutline(bx, by, wall), [k.roundedRectOutline(bx - wall * 2, by - wall * 2, wall / 2)], st - tp - base, wall / 4), [mx, 0, base]);
+    const foot = k.translate(k.roundedBox(sx1 - sx0 - inset * 2 + over * 2, sy * 2 - inset * 2 + over * 2, bt, bt / 2, { bevel: bt / 4 }), [mx, 0, -floor]);
     const rib = (x: number, y: number, s: number) => plateXZ(k, [[x, base], [x + s * reach, base], [x, base + reach * 3]], [], y - rt / 2, y + rt / 2, e / 2);
     const ribs = [-1, 1].flatMap((s) => [-1, 1].map((q) => rib(s < 0 ? sx0 + inset : sx1 - inset, q * (sy - inset) / 2, -s)));
     const fx = (s: number) => mx + s * ((sx1 - sx0) / 2 - inset + over / 2), fy = (q: number) => q * (sy - inset + over / 2);
     const anchors = [-1, 1].flatMap((s) => [-1, 1].map((q) => k.translate(k.merge(turned(k, rounded([[0, 0], [ad / 2, 0], [ad / 2, ad * 3 / 2, e], [0, ad * 3 / 2]]), SMALL), k.translate(nut(k, ad * 3 / 2, ad * 4 / 5, 0, e / 2), [0, 0, e * 2]), turned(k, [[ad / 2, 0], [ad * 5 / 4, 0], [ad * 5 / 4, e * 2], [ad / 2, e * 2]], SMALL)), [fx(s), fy(q), base])));
-    const front = -(sy - inset), zc = base + (st - tp - base) / 2, cover = k.translate(k.rotate(k.roundedBox(cw2, ch2, ct, e * 4, { bevel: e }), [1, 0, 0], Math.PI / 2), [mx, front, zc]);
+    const front = -(sy - inset), zc = base + (st - tp - base) / 2, cover = k.translate(k.rotate(k.roundedBox(cw2, ch2, ct, ct * 2, { bevel: ct / 3 }), [1, 0, 0], Math.PI / 2), [mx, front, zc]);
     // bolts at the cover's corners and in the middles of its sides
-    const coverBolts = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]].map(([u, v]) => aim(k, hex(k, ad * 3 / 4, ad / 3), [mx + u! * (cw2 / 2 - ad), front - ct, zc + v! * (ch2 / 2 - ad)], [0, -1, 0]));
-    return [k.part("machined", shaft), k.part("stand_paint", ...blocks, plate, box, foot, ...ribs, cover), k.part("stud_steel", ...bolts, ...anchors, ...coverBolts)];
+    const coverBolts = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]].map(([u, v]) => aim(k, hex(k, ad, ad * .45), [mx + u! * (cw2 / 2 - ad), front - ct, zc + v! * (ch2 / 2 - ad)], [0, -1, 0]));
+    return [k.part("machined", shaft), k.part("motor_paint", ...blocks), k.part("stand_paint", plate, box, foot, ...ribs, cover), k.part("stud_steel", ...bolts, ...anchors, ...coverBolts)];
   },
 
   C_overspeed_weight(c) {
@@ -116,17 +116,22 @@ export const components: GroupModule["components"] = {
     const stud = k.merge(barStud(c, L - ft - nh - sd / 3, back + nh + sd / 3), k.translate(nut(k, af, nh, sd / 2 + gap / 2, e / 2), [0, 0, L - ft - nh]), k.translate(nut(k, af, nh, sd / 2 + gap / 2, e / 2), [0, 0, back]));
     const along = (m: ReturnType<typeof turned>) => aim(k, m, [0, 0, 0], [1, 0, 0]);
     const studs = along(around(k, k.translate(stud, [circle / 2, 0, 0]), n, Math.PI / n));
-    const line: Vec3[] = [[x1, 0, 0], [xc, 0, 0], [xc, 0, -floor]], cover: Vec3[] = [[xl, 0, 0], [xc, 0, 0], [xc, 0, -floor + sh]];
-    const steel = [along(k.translate(k.rotate(flange, [0, 0, 1], Math.PI / n), [0, 0, x0])), pipe(k, bends(line, bend, 8), po / 2, pi / 2, SMALL)];
+    // at the foot of each leg a flanged joint, as at the valve; below it the pipe goes on into the floor through its sleeve
+    const zj = -floor + c.p("pipe.joint"), zl = zj + ft + nh + stop, flat = k.rotate(flange, [0, 0, 1], Math.PI / n);
+    const line: Vec3[] = [[x1, 0, 0], [xc, 0, 0], [xc, 0, zj + ft + neck]], cover: Vec3[] = [[xl, 0, 0], [xc, 0, 0], [xc, 0, zl]];
+    const footStud = k.merge(barStud(c, zj - g1 - ft - nh - sd / 3, zj + ft + nh + sd / 3), k.translate(nut(k, af, nh, sd / 2 + gap / 2, e / 2), [0, 0, zj + ft]), k.translate(nut(k, af, nh, sd / 2 + gap / 2, e / 2), [0, 0, zj - g1 - ft - nh]));
+    const foot = { steel: [aim(k, flat, [xc, 0, zj], [0, 0, 1]), aim(k, flat, [xc, 0, zj - g1], [0, 0, -1]), pipe(k, [[xc, 0, zj - g1 - ft - neck], [xc, 0, -floor]], po / 2, pi / 2, SMALL)],
+      studs: k.translate(around(k, k.translate(footStud, [circle / 2, 0, 0]), n, Math.PI / n), [xc, 0, 0]), gasket: k.translate(gasket, [xc, 0, zj - g1]) };
+    const steel = [along(k.translate(flat, [0, 0, x0])), pipe(k, bends(line, bend, 8), po / 2, pi / 2, SMALL), ...foot.steel];
     // the sheet round the insulation: straight pieces, the bend made of gores, a band over every seam and along the way down
     const way = bends(cover, bend, c.p("pipe.gores")), lap = (lag / 2) * Math.tan(Math.PI / 4 / c.p("pipe.gores"));
     const gores = way.slice(1).map((b, i) => { const a = way[i]!, d = norm(sub(b, a)), first = i === 0, last = i === way.length - 2; return pipe(k, [first ? a : sub(a, mul(d, lap)), last ? b : add(b, mul(d, lap))], lag / 2, po / 2 + gap, BIG / 2); });
     const ring = (at: Vec3, d: Vec3) => aim(k, ringOf(k, lag / 2 - e, lag / 2 + e, -band / 2, band / 2, BIG / 2), at, d);
-    const seams = way.slice(1, -1).map((q, i) => ring(q, norm(sub(way[i + 2]!, way[i]!)))), down = Array.from({ length: c.p("pipe.bands") }, (_, i) => ring([xc, 0, way.at(-2)![2] - ((way.at(-2)![2] + floor - sh) * (i + 1)) / (c.p("pipe.bands") + 1)], [0, 0, 1]));
-    const sheet = [...gores, ring([xl + band, 0, 0], [1, 0, 0]), ...seams, ...down];
+    const seams = way.slice(1, -1).map((q, i) => ring(q, norm(sub(way[i + 2]!, way[i]!)))), down = Array.from({ length: c.p("pipe.bands") }, (_, i) => ring([xc, 0, way.at(-2)![2] - ((way.at(-2)![2] - zl) * (i + 1)) / (c.p("pipe.bands") + 1)], [0, 0, 1]));
+    const sheet = [...gores, ring([xl + band, 0, 0], [1, 0, 0]), ...seams, ...down, ring([xc, 0, zl + band], [0, 0, 1])];
     const ground = k.translate(ringOf(k, po / 2 + gap, sleeve / 2, -floor, -floor + sh, BIG / 2, e * 2), [xc, 0, 0]);
     const side = (m: ReturnType<typeof turned>[]) => [...m, ...m.map((x) => k.rotate(x, [0, 0, 1], Math.PI))];
-    return [k.part("pipe_steel", ...side(steel)), k.part("lagging", ...side(sheet)), k.part("stud_steel", ...side([studs])), k.part("gasket", ...side([along(k.translate(gasket, [0, 0, L]))])), k.part("concrete_grey", ...side([ground]))];
+    return [k.part("pipe_steel", ...side(steel)), k.part("lagging", ...side(sheet)), k.part("stud_steel", ...side([studs, foot.studs])), k.part("gasket", ...side([along(k.translate(gasket, [0, 0, L])), foot.gasket])), k.part("concrete_grey", ...side([ground]))];
   },
 
   C_platform(c) {
@@ -138,12 +143,12 @@ export const components: GroupModule["components"] = {
     const [p, q] = [x0 + leg / 2, x1 - leg / 2], back = y1 - leg / 2, front = y0 + leg / 2;
     const rail = pipe(k, bends([[p, back, top], [p, back, top + rh], [q, back, top + rh], [q, front, top + rh], [q, front, top]], rd * 2, 6), rd / 2, rd / 2 - e * 2, PIN);
     const knee = pipe(k, bends([[p, back, top + kh], [q, back, top + kh], [q, front, top + kh]], rd * 2, 6), rd / 2, rd / 2 - e * 2, PIN), post = bar(k, [cx, back, top], [cx, back, top + rh], rd / 2, PIN, 0);
-    const boards = [box(x1 - x0, e * 2, toe, [cx, y1 + e, top]), box(e * 2, y1 - y0, toe, [x1 + e, cy, top])];
+    const boards = [box(x1 - x0, e * 2, toe, [cx, y1 + e, top]), box(e * 2, y1 - y0, toe, [x1 + e, cy, top]), box(x1 - x0, e * 2, toe, [cx, y0 - e, top])];
     const rise = top + floor, slope = Math.atan2(rise, run), deep = ch * 5 / 2, width = Math.min(sw, y1 - y0);
     const stringer = (y: number) => plateXZ(k, [[x0 - run, -floor], [x0, top], [x0, top - deep / Math.cos(slope)], [x0 - run + deep / Math.sin(slope), -floor]], [], y, y + e * 6, e / 2);
-    const treads = Array.from({ length: steps - 1 }, (_, i) => { const z = -floor + ((i + 1) * rise) / steps, x = x0 - run + ((i + 1) * run) / steps; return box(run / steps + leg / 2, width - e * 12, gt, [x - run / steps / 2 + leg / 4, cy, z - gt], e); });
+    const treads = Array.from({ length: steps - 1 }, (_, i) => { const z = -floor + ((i + 1) * rise) / steps, x = x0 - run + ((i + 1) * run) / steps; return box(run / steps, width - e * 12, gt, [x + run / steps / 2, cy, z - gt], e); });
     const grating = box(x1 - x0 - leg * 2, y1 - y0 - leg * 2, gt, [cx, cy, top - gt], e);
-    return [k.part("galvanised", ...frame, ...legs, rail, knee, post, ...boards, stringer(cy - width / 2), stringer(cy + width / 2 - e * 6)), k.part("grating", grating, ...treads)];
+    return [k.part("galvanised", ...frame, ...legs, ...boards, stringer(cy - width / 2), stringer(cy + width / 2 - e * 6)), k.part("rail_paint", rail, knee, post), k.part("grating", grating, ...treads)];
   },
 };
 
@@ -162,7 +167,7 @@ function barStud(c: Ctx, z0: number, z1: number) {
 /** Piece `j` (0 from the rod) of the trip rod's spring, with its loop at that end; drawn stretched, as when the trip is reset. */
 function rodSpring(c: Ctx, j: number) {
   const k = c.kit, gap = c.p("fits.gap"), [od, wire, sd, ys] = c.arr("rod_spring.size"), [px, pz] = c.arr("rod_spring.post"), [, , cx, cz] = c.arr("rod.collar"), n = c.p("rod_spring.pieces"), pitch = c.p("rod_spring.pitch");
-  const w = wire / 2, R = od / 2 - w, rl = sd / 2 + gap / 2 + w, A: Vec3 = [cx, ys, cz], B: Vec3 = [px, ys, pz], d = norm(sub(B, A)), s0 = add(A, mul(d, rl * 2)), Lc = len(sub(B, A)) - rl * 4, turns = Lc / pitch;
+  const w = wire / 2, R = od / 2 - w, rl = sd / 2 + gap / 2 + w, A: Vec3 = [cx, ys, cz], B: Vec3 = [px, ys, pz], d = norm(sub(B, A)), s0 = add(A, mul(d, rl * 3)), Lc = len(sub(B, A)) - rl * 6, turns = Lc / pitch;
   const xw: Vec3 = [d[2], 0, -d[0]], at = (a: number): Vec3 => add(add(s0, mul(d, (a / TAU) * pitch)), add(mul(xw, R * Math.cos(a)), [0, R * Math.sin(a), 0]));
   const parts = [aim(k, coil(k, R, w, 0, pitch, (j / n) * turns * TAU, ((j + 1) / n) * turns * TAU, 12, 6), s0, d)];
   const loop = (p: Vec3) => k.translate(k.rotate(torus(k, rl, w, 0, SMALL), [1, 0, 0], Math.PI / 2), p);

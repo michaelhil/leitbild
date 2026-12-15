@@ -101,7 +101,7 @@ export const components: GroupModule["components"] = {
   C_yoke(c) {
     const k = c.kit, gap = c.p("fits.gap"), e = c.p("fits.edge"), [fo, fi] = c.arr("body.fillets"), [, neckTop] = c.arr("body.neck"), [gt] = c.arr("body.gasket"), up = c.arr("body.neck")[0] / 2 - c.p("body.wall");
     const [cfD, cfT] = c.arr("cover.flange"), [sd, , , , sc] = c.arr("cover.studs"), sn = c.p("cover.stud_count"), [spD, spH] = c.arr("cover.spigot"), [slO, slI, slLow] = c.arr("cover.sleeve"), bush = c.p("cover.bush");
-    const [colO, colI] = c.arr("cover.column"), [winO, winI, w0, w1, ww] = c.arr("cover.window"), [sw, s0, s1] = c.arr("cover.slit"), [ps, p0, p1] = c.arr("cover.pin_slot");
+    const [colO, colI] = c.arr("cover.column"), [winO, winI, w0, w1, ww] = c.arr("cover.window"), [ps, p0, p1] = c.arr("cover.pin_slot");
     const [lugW, lugR] = c.arr("cover.lug"), [ey0, ey1, er] = c.arr("cover.ears"), [az0, az1, ax1, ay0, ay1] = c.arr("cover.arm"), [t0, t1, tw, th] = c.arr("cover.top");
     const [lx, lz, lpin] = c.arr("latch.pivot"), [hx, hz, hpin] = c.arr("hook.pivot"), [sx, sD] = c.arr("hook.spring");
     const z0 = neckTop + gt, z1 = z0 + cfT, wide = cfD;
@@ -109,12 +109,13 @@ export const components: GroupModule["components"] = {
     const lug = join(0, rod([lx, -lugW / 2, lz], [lx, lugW / 2, lz], lugR, e * 2), block([lx, -lugW / 2, lz - lugR], [-colO / 4, lugW / 2, lz + lugR], e * 2));
     const ears = both(join(0, rod([hx, ey0, hz], [hx, ey1, hz], er, e), block([0, ey0, hz - er], [hx, ey1, hz + er], e)), 1);
     const shape = join(fi, column, lug, ears, block([0, ay0, az0], [ax1, ay1, az1], fi), block([-tw / 2, -tw / 2, t0 - fi], [tw / 2, tw / 2, t1], fi));
-    const away = [rod([0, 0, z1], [0, 0, t0], colI / 2), rod([0, 0, w0], [0, 0, w1], winI / 2, (winI - colI) / 2), block([-ww / 2, -wide, w0], [ww / 2, wide, w1], ww / 4), block([-wide, -sw / 2, s0], [0, sw / 2, s1], sw / 3),
-      block([-ps / 2, -wide, p0], [ps / 2, wide, p1], ps * .45), rod([0, 0, z0 - spH - e], [0, 0, z1 + e], bush / 2), ringed(rod([sc / 2, 0, z0 - e], [sc / 2, 0, z1 + e], sd / 2 + gap), sn, Math.PI / sn),
+    // the window through both walls, its edges rounded as a casting's; then the bores and holes, their edges broken
+    const window = [rod([0, 0, w0], [0, 0, w1], winI / 2, (winI - colI) / 2), block([-ww / 2, -wide, w0], [ww / 2, wide, w1], ww / 4)];
+    const away = [rod([0, 0, z1], [0, 0, t0], colI / 2), block([-ps / 2, -wide, p0], [ps / 2, wide, p1], ps * .45), rod([0, 0, z0 - spH - e], [0, 0, z1 + e], bush / 2), ringed(rod([sc / 2, 0, z0 - e], [sc / 2, 0, z1 + e], sd / 2 + gap), sn, Math.PI / sn),
       rod([lx, -wide, lz], [lx, wide, lz], lpin / 2 + gap), rod([hx, -wide, hz], [hx, wide, hz], hpin / 2 + gap), rod([0, 0, t0 - fi], [0, 0, t1 + e], th / 2), rod([sx, 0, az0 - e], [sx, 0, az1 + e], sD / 2 + gap / 2),
       block([colO / 2 + e, -ey0, hz - er - fi], [hx + er + e, ey0, hz + er + fi], 0)];
-    const f = join(0, cut(shape, e, ...away), rod([0, 0, z0 - spH], [0, 0, z0 + e], spD / 2, e));
-    const cast = solidOf(k, cut(f, e / 2, rod([0, 0, z0 - spH - e], [0, 0, z1 + e], bush / 2)), { min: [-cfD / 2, -cfD / 2, z0 - spH], max: [ax1, Math.max(cfD / 2, ay1), t1], cell: (winO - winI) / 5, fine: gap / 2 });
+    const f = join(0, cut(cut(shape, (winO - winI) / 4, ...window), e, ...away), rod([0, 0, z0 - spH], [0, 0, z0 + e], spD / 2, e));
+    const cast = solidOf(k, cut(f, e / 2, rod([0, 0, z0 - spH - e], [0, 0, z1 + e], bush / 2)), { min: [-cfD / 2, -cfD / 2, z0 - spH], max: [ax1, Math.max(cfD / 2, ay1), t1], cell: (winO - winI) / 8, fine: gap / 4 });
     const sleeve = ringOf(k, slI / 2, slO / 2, slLow, z0 - spH, HAND, e / 2), gasket = ringOf(k, up + gap, sc / 2 - sd / 2 - gap, neckTop, z0, BIG);
     return [k.part("cast_paint", cast), k.part("stainless", sleeve), k.part("gasket", gasket)];
   },
@@ -139,11 +140,11 @@ export const components: GroupModule["components"] = {
   },
 
   C_position_switches(c) {
-    const k = c.kit, e = c.p("fits.edge"), [x0, x1, half, z0, z1] = c.arr("switches.box"), [aw, ah, tip, a0, a1] = c.arr("switches.arms");
-    const box = k.translate(k.roundedBox(x1 - x0, half * 2, z1 - z0, aw, { bevel: e * 2 }), [(x0 + x1) / 2, 0, z0]);
-    const gland = bar(k, [(x0 + x1) / 2, 0, z0 - aw * 2], [(x0 + x1) / 2, 0, z0 + e], aw * 3 / 4, PIN, e / 2);
-    const arm = (z: number) => k.translate(k.roundedBox(tip - x1 + aw, aw, ah, aw / 2, { bevel: e / 2 }), [(tip + x1 - aw) / 2, 0, z]);
-    return [k.part("alu_cast", box, gland), k.part("machined", arm(a0), arm(a1))];
+    // inside the drive, geared to its turns: drawn is their round compartment on the drive's side away from the turbine, its cover and the cable's gland
+    const k = c.kit, e = c.p("fits.edge"), [d, out, z, gd] = c.arr("switches.cover"), side = -c.arr("drive.box")[0] / 2, r = d / 2, lip = out / 6;
+    const housing = aim(k, turned(k, rounded([[0, 0], [r + lip, 0, e], [r + lip, lip, e], [r, lip * 2], [r, out - lip * 2, e], [r + lip / 2, out - lip * 2, e], [r + lip / 2, out - lip, e], [r - lip, out, lip], [0, out]]), HAND), [side, 0, z], [-1, 0, 0]);
+    const gland = [bar(k, [side - out / 2, 0, z - r - gd], [side - out / 2, 0, z - r + e], gd / 2, PIN, e / 2), k.translate(nut(k, gd * 1.3, gd / 2, gd / 2 - e, e / 2), [side - out / 2, 0, z - r - gd / 2])];
+    return [k.part("drive_paint", housing), k.part("machined", ...gland)];
   },
 
   C_screw(c) {

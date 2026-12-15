@@ -42,7 +42,6 @@ sleeve = { value = [92, 72.4, 22], unit = "mm", range = 6, class = "assumed", ba
 bush = { value = 28.6, unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the bore through the cover for the stem." }
 column = { value = [100, 78, 860], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: the column 100 outside, drawn; its bore 78, own; up to 860." }
 window = { value = [118, 98, 372, 515, 70], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: at the window the column is 118 outside and 98 inside; the window from 372 to 515, drawn, front and back, 70 wide." }
-slit = { value = [30, 390, 512], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: the slit for the arms of the switches on the far side from the turbine, its width, from and to." }
 pin_slot = { value = [14, 597.5, 657.5], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: the slots for the nut's pins, their width and from where to where." }
 lug = { value = [106, 18], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lug the latch lever turns on, as wide across as between the lever's plates, and the radius round its pin." }
 ears = { value = [15, 25, 17], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: two ears for the hook's pivot, either side of it; own, from and to how far out, and the radius round the pin." }
@@ -108,8 +107,7 @@ holder = { value = [669, 677, 115, 125], unit = "mm", class = "assumed", basis =
 box = { value = [60, 48, 70], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the box where its cable comes in, wide, deep and high." }
 
 [switches]
-box = { value = [-122, -62, 34, 385, 516], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: one box on the far side from the turbine, from -120 to the column, from 385 to 516; own, 68 wide." }
-arms = { value = [10, 12, -17, 396, 493], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: two arms 10 wide and 12 high reaching to -17, the lower from 396, the upper from 493, so that the coupling touches neither until it is at an end." }
+cover = { value = [76, 44, 920, 12], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the switches sit inside the drive and count its turns, as in the drives of such valves; drawn is their compartment on the drive's side away from the turbine, 76 round, standing out 44, its axis 920 up, and a cable gland 12 round under it." }
 
 [drive]
 box = { value = [124, 871, 970, 42, 8], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: the drive 124 square from 871 to 970, its bore 42, drawn; own, its wall." }
@@ -130,7 +128,7 @@ spokes = { value = 5, unit = "count", class = "assumed", basis = "convention", t
 # hook and the latch, the coupling, the column with the cover, and the stem with its disc. The first move of each is its way out, which
 # tools/ways.ts checks against everything else; a later one only lays the part down where it can be seen.
 [ways]
-rod_spring = { value = [[0, 200, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Its loops slid off both studs, towards the platform." }
+rod_spring = { value = [[0, 200, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Its loops slid off both studs, towards the platform; then it goes where the rod goes." }
 rod = { value = [[0, 45, 0], [0, 0, -100], [60, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Its eyes slid off the studs of the hook and of the head lever, then lowered and moved clear of the cover." }
 head_lever_pin = { value = [[0, -150, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the ears of the arch, towards its head." }
 head_lever = { value = [[0, 0, 200]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the ears." }

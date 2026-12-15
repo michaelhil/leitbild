@@ -37,8 +37,9 @@ knob_red       = { color = "#86493f", metallic = 0.0, roughness = 0.55 }    # th
 gasket         = { color = "#34373a", metallic = 0.35, roughness = 0.55 }   # spiral wound gaskets
 pipe_steel     = { color = "#585d60", metallic = 0.4, roughness = 0.7 }     # the pipe's flanges and the pipe where it is bare
 lagging        = { color = "#b4b8b9", metallic = 0.6, roughness = 0.46 }    # the insulation's aluminium sheet
-galvanised     = { color = "#9a9fa0", metallic = 0.45, roughness = 0.62 }   # the platform
-grating        = { color = "#7d8384", metallic = 0.45, roughness = 0.66 }
+galvanised     = { color = "#8c8f88", metallic = 0.35, roughness = 0.78 }   # the platform's frame, legs, stringers and toe boards: dull, a shade warm
+rail_paint     = { color = "#a38d4f", metallic = 0.05, roughness = 0.66 }    # the platform's rail: a muted safety yellow, as plants paint them
+grating        = { color = "#5d6264", metallic = 0.4, roughness = 0.82 }    # deck and treads: open grating, darker for the holes in it
 concrete_grey  = { color = "#8a8a86", metallic = 0.0, roughness = 0.9 }     # the floor's sleeves
 
 [nodes.C_trip_throttle_valve]
@@ -248,8 +249,8 @@ pos = ["solenoid.body[0]", "solenoid.body[1] + solenoid.body[2] / 2 + solenoid.b
 rpy = ["pi", "0", "0"]
 [nodes.D_position]
 parent = "C_position_switches"
-label = "Open and shut, to the control room, at the switches' box"
-pos = ["(switches.box[0] + switches.box[1]) / 2", "0", "switches.box[3]"]
+label = "Open and shut, to the control room, at the gland under the switches in the drive"
+pos = ["-drive.box[0] / 2 - switches.cover[1] / 2", "0", "switches.cover[2] - switches.cover[0] / 2 - switches.cover[3]"]
 rpy = ["pi", "0", "0"]
 
 # ---- what moves. Leading: screw, nut, hook, rod, tappet, plunger; the rest follows one of them.
@@ -657,7 +658,7 @@ J_rod_spring_4 = ["C_rod_spring_4"]
 J_rod_spring_5 = ["C_rod_spring_5"]
 
 [ways]
-C_rod_spring = { moves = "ways.rod_spring" }
+C_rod_spring = { moves = "ways.rod_spring", with = "C_connecting_rod" }
 C_connecting_rod = { moves = "ways.rod" }
 C_head_lever_pin = { moves = "ways.head_lever_pin" }
 C_head_lever = { moves = "ways.head_lever" }

@@ -10,7 +10,7 @@ slot = { value = [11, 27, 11], unit = "mm", class = "assumed", basis = "by_eye",
 pull = { value = 25, unit = "mm", fact = "rod-travel", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts state: enough to pull the hook clear of the latch." }
 lift = { value = 10, unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: while it goes 25 towards the turbine it rises 10, as both its ends swing." }
 sleeve = { value = [26, 70, 140], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The shape notes: an adjusting sleeve above its lower end; own, round, long, and how far from the lower pin." }
-collar = { value = [32, 16, 807, 317], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: the collar the spring hangs on, at 807, 317; own, round and long." }
+collar = { value = [32, 16, 900, 277], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: the collar the spring hangs on, at 807, 317; ours on the rod further down, at 900, 277, so that it stands clear of the platform's rail; own, round and long." }
 
 [rod_spring]
 size = { value = [30, 4, 10, 60], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "The shape notes: 30 outside; own, the wire, the studs its loops hang on, and how far behind the plane it runs, clear of the rod." }
@@ -64,10 +64,11 @@ run = { value = [340, 152], unit = "mm", class = "assumed", basis = "convention"
 lagging = { value = [214, 40, 20], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the insulation's sheet, outside; how far behind the flange's nuts it stops; and the bands that hold it, wide." }
 gores = { value = 4, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the sheet round a bend is made of straight gores, as a sheet-metal worker makes it." }
 bands = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: bands that hold the sheet on the way down, at equal steps." }
+joint = { value = 320, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: each leg ends in a flanged joint like those at the valve, its face this high above the floor; below it the pipe goes on into the floor." }
 sleeve = { value = [180, 60], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where the pipe goes into the floor, a sleeve round and high." }
 
 [platform]
-deck = { value = [-450, 750, 250, 1000, -300], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: a platform 0.8 m high beside the valve, 0.7 m deep; own, 1.2 m long so that two people stand side by side at the wheel and the trip knob; from where to where, on the side away from the front, and deep enough that somebody stands on it between the valve and the rail." }
+deck = { value = [-450, 650, 250, 1000, -300], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: a platform 0.8 m high beside the valve, 0.7 m deep; own, 1.1 m long so that two people stand side by side at the wheel and the trip knob; from where to where, on the side away from the front, and deep enough that somebody stands on it between the valve and the rail." }
 rail = { value = [1000, 500, 42, 100], unit = "mm", class = "assumed", basis = "standard_default", tier = "critical", evidence = "The shape notes: a rail 1,000 high on its far side; the usual knee rail half way, round tube and toe board." }
 frame = { value = [60, 30, 50], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the frame's channel, the grating's depth, and the legs." }
 steps = { value = [450, 400], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: steep steps at the end away from the turbine: how far they reach out, and how wide." }
