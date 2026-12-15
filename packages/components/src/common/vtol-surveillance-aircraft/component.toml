@@ -80,6 +80,10 @@ greatest-lean = { value = "15 deg", range = 5, label = "Greatest lean on its rot
 turn-rate = { value = "5 rpm", range = 2, label = "Turns on its rotors by", evidence = "30 degrees a second. Long booms turn slowly." }
 battery-energy = { value = "0.5 kWh", label = "Lift batteries, both together", class = "computed", evidence = "12 cells, 3 kg at about 170 Wh a kilogram. The generator fills them again in some hours of flight." }
 hover-time = { value = "200 s", range = 40, label = "Hover its lift batteries give in all", class = "computed", evidence = "Sum above, at full weight, real power taken as twice the ideal, a fifth of the battery kept. Rising to 40 m and away takes about 30 s of it, coming back and down from 60 m about 55: a second try at landing fits, a third does not." }
+hover-kept = { value = "20 %", unit = "%", label = "Kept in its lift batteries, beyond the stated time of hover", class = "computed", evidence = "The sum above: 200 s at 7.2 kW take 0.4 of 0.5 kWh." }
+hover-low = { value = "25 %", unit = "%", label = "Lift batteries are low at, of the stated time of hover", class = "decided", evidence = "Our choice: 50 s of hover are left; coming down from 60 m takes about 55." }
+return-height = { value = "60 m", range = 15, label = "Comes to this height on its wing, before its rotors take over and bring it down", class = "decided", evidence = "The sum for the time of hover: back and down from 60 m takes about 55 s of it. From higher up its lift batteries would not last, from lower down it may sink into what stands there." }
+side-area = { value = "0.8 m2", range = 0.3, label = "What the wind from the side meets while it hangs on its rotors, with its drag number", evidence = "A pilot's judgement for body, booms and tail of one of 40 kg: some 70 N in 12 m/s." }
 hover-at-once = { value = "90 s", label = "Longest hover at one time", class = "document", evidence = "[9] A smaller one: after 90 s it lands by itself." }
 hover-climb-speed = { value = "3 m/s", label = "Rises on its rotors by", evidence = "Costs 1.2 kW on top of the hover's 7.2." }
 hover-sink-speed = { value = "2 m/s", label = "Comes down on its rotors by", evidence = "The last 5 m at 0.5 m/s." }
@@ -125,7 +129,7 @@ sources = { value = [
   "[14] Maker's table of camera balls, https://www.trilliumeng.com/gimbals/all-gimbals, read",
   "[15] Study of one operator with several aircraft, 2016, https://pmc.ncbi.nlm.nih.gov/articles/PMC4878290, read",
   "[16] Encyclopedia on a runway aircraft of 550 kg, https://en.wikipedia.org/wiki/Elbit_Hermes_450, read",
-  "[17] Trade magazine on the engine of a 3.3 m aircraft, http://www.ust-media.com/ust-magazine/UST001/25/, read",
+  "[17] Trade magazine on the engine of a 3.3 m aircraft, https://www.ust-media.com/ust-magazine/UST001/25/, read",
   "[18] Maker's page of an engine of 75 cm³, https://orbitaluav.com/products-75hfe, read",
   "[19] Maker's page of an engine of 70 cm³, https://rcvengines.com/?p=459, read",
   "[20] Forum of an open autopilot, on cruise speed, https://discuss.ardupilot.org/t/maximise-range-for-available-battery-mass-selection-of-vtol-cruise-speed/80260, read",

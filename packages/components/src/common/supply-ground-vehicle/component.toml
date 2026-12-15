@@ -203,7 +203,7 @@ label = "Winch"
 function = { value = "Pulls the carrier out when it is stuck, on a tree or another vehicle: 20 m of rope, 1,500 kg. Nobody stands in line with a tight rope." }
 material = "Steel drum, plastic rope"
 mass = { value = "25 kg", range = 6 }
-density = { value = "7850 kg/m3", class = "document", evidence = "Steel. The 2.9 l that are drawn weigh 22 kg so, within what is stated." }
+density = { value = "7850 kg/m3", evidence = "Steel. The 2.9 l that are drawn weigh 22 kg so, within what is stated." }
 removable = false
 
 [types.stop-button]
