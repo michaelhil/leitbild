@@ -43,7 +43,8 @@ function blockField(c: C): Field {
   const caps = (x: number, y: number, z: number) => block([-capW / 2 - g * 2, -bulk, zb - rh], [capW / 2 + g * 2, bulk, zc + g * 6], 0)(x, y, z);
   const ribs = (x: number, y: number, z: number) => block([sw / 2 - ribOut, -ribW / 2, zb + c.arr("block.foot")[1]], [sw / 2 + ribOut, ribW / 2, sz - ribOut], k)(x, y, z);
   const bearings = rod([0, y0 - pitch, zc], [0, y1 + pitch, zc], c.p("crank.journal") / 2 + g * 2);
-  return cut(join(k, body, both(repeatY(ribs, ys[0]! - pitch / 2, pitch, n + 1), 0)), k,
+  // the holes are machined: cut sharp, so that no fillet of the casting grows into a bore
+  return cut(join(k, body, both(repeatY(ribs, ys[0]! - pitch / 2, pitch, n + 1), 0)), 0,
     both(repeatY(bore, ys[0]!, pitch, n), 0), both(repeatY(throws, ys[0]!, pitch, n), 0), repeatY(caps, ys[0]! - pitch / 2, pitch, n + 1), bearings);
 }
 
