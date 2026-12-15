@@ -1,0 +1,127 @@
+# The service water strainer below its cover: the welded body on its legs, the swing bolts, the rubber ring and the vent valve.
+# Heights in millimetres above the floor; radii and angles about the body's upright axis, 0 degrees along +X (the inlet).
+# "[1]" is the data sheet of this strainer, "[3]" another maker's catalogue (the sources of shared/components/.../service-water-strainer).
+# "The drawing" is [1] p. 2: one section and plan for the whole family, scaled to the published sizes of the 20 inch strainer.
+# "Own" means engineering judgement with no source behind it. Lists name their numbers in the evidence, in order.
+
+[stack]
+bottom = { value = 203, unit = "mm", range = 10, class = "document", tier = "layout", evidence = "[1] p. 2: the lowest point of the body, 8 inches nominal above the floor." }
+joint = { value = 1650, unit = "mm", fact = "joint-height", range = 80, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The drawing, scaled to the published heights of this size: the joint between body and cover." }
+top = { value = 3048, unit = "mm", fact = "height", range = 50, class = "document", tier = "critical", evidence = "[1] p. 2, dimension D: 120 in to the top of the drive." }
+
+[shell]
+diameter = { value = 1067, unit = "mm", fact = "body-diameter", range = 25, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "42 in: the photograph of this size and the drawing ([1] p. 1 and 2); with it the drawn plates weigh what [1] p. 2 gives." }
+wall = { value = 12.7, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: half-inch plate for 10.3 bar in a shell of 1,067 mm, the thickness with which body and cover weigh what is published." }
+dish = { value = 0.5, unit = "ratio", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "The drawing: dished ends half as deep as their radius (2:1 ellipsoidal heads)." }
+flange = { value = [40, 40], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the ring welded round the top of the body, as high, and as far out from the shell. The cover's ring is the same. The shape sheet has 50 by 50; with that the cover weighs 30 kg more than is published." }
+seam = { value = [38, 12, 2.5], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the welds that join shell and dished ends, and the one along each shell: how far above the dished end's tangent line the round seam lies (the end's straight flange), and the bead's width and height." }
+seam_angle = { value = 300, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where the welds along body and dome lie, away from every nozzle." }
+groove = { value = [11, 10, 13], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the groove in the body's ring for a round rubber ring of 10 mm: width, depth, and how far its inner side lies from the bore." }
+edge = { value = 3, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edges of plates and rings." }
+weld = { value = 8, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: fillet welds where rings, blocks and nozzles meet the shell." }
+
+[pipes]
+span = { value = 1372, unit = "mm", fact = "width", range = 15, class = "document", tier = "critical", evidence = "[1] p. 2, dimension B: 54 in from the face of one pipe flange to the other." }
+height = { value = 940, unit = "mm", fact = "pipe-height", range = 10, class = "document", tier = "critical", evidence = "[1] p. 2, dimension C: 37 in to the middle of both pipes." }
+size = { value = 508, unit = "mm", fact = "pipe-size", class = "document", tier = "critical", evidence = "[1] p. 2: 20 in pipes." }
+wall = { value = 9.53, unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Standard wall of a 20 inch pipe, 0.375 in (ASME B36.10)." }
+flange = { value = [699, 43, 584, 2], unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "layout", evidence = "20 inch flange, class 150 (ASME B16.5): outside diameter, thickness, diameter and height of the raised face." }
+hub = { value = [559, 19], unit = "mm", range = 5, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Hub of a 20 inch slip-on flange, class 150: its diameter, and how far it stands out behind the flange." }
+holes = { value = [635, 32], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "20 inch, class 150: the circle the bolt holes lie on, their diameter (count.pipe_holes)." }
+blend = { value = [22, 10], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the weld where a nozzle leaves the shell, outside; the rounded edge of its hole inside." }
+
+[rinse]
+size = { value = [88.9, 5.49], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "layout", evidence = "3 inch pipe, schedule 40: outside diameter and wall. [1] p. 2 gives 3 in for the rinsing connection of this size." }
+face = { value = 635, unit = "mm", range = 10, class = "document", tier = "critical", evidence = "[1] p. 2, dimension H: 25 in from the middle of the body to the face of the rinsing flange." }
+height = { value = 1270, unit = "mm", range = 10, class = "document", tier = "critical", evidence = "[1] p. 2, dimension F: 50 in above the floor." }
+angle = { value = -90, unit = "deg", class = "document", tier = "layout", evidence = "[1] p. 2, plan: with the inlet on the right, the rinsing flange points at the viewer." }
+flange = { value = [190, 24, 127, 2], unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "3 inch flange, class 150 (ASME B16.5): outside, thickness, raised face and its height." }
+hub = { value = [104, 8], unit = "mm", range = 4, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Hub of a 3 inch slip-on flange: diameter (the standard's 108 less 4, so that the face round each of the four holes can be drawn), and how far it stands out behind the flange." }
+holes = { value = [152.4, 19], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "3 inch, class 150: the circle the holes lie on, their diameter (count.rinse_holes)." }
+
+[inside]
+slant = { value = [620, 1350, 10], unit = "mm", range = 40, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The drawing, scaled, then fitted to this size's pipes: height of the slanting wall where it meets the shell on the outlet side and on the inlet side, and its thickness. The dirty water comes in below it, the clean water leaves above it." }
+inner = { value = [810, 6, 1628], unit = "mm", range = 20, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The drawing, scaled, then made wide enough to stand under the ring of the screen: outside diameter, wall, and the height of its top. It leads the dirty water from the slanting wall up into the screen." }
+cup = { value = [130, 6, 1610, 1225], unit = "mm", range = 20, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The drawing, scaled: outside diameter, wall, top and bottom of the cup the rinsing arm's shaft ends in. Its top lies 20 mm below the hub of the ring; it reaches down to the rinsing pipe, which is higher for this size than drawn." }
+stays = { value = [50, 8, 1420], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: flat bars (count.stays) that hold the cup to the inner cylinder, with the rinsing pipe three ways round: height, thickness, the height of their middle." }
+
+[feet]
+count = { value = 4, unit = "count", class = "document", tier = "layout", evidence = "[1] p. 2, plan: four feet." }
+circle = { value = 968, unit = "mm", range = 5, class = "document", tier = "layout", evidence = "[1] p. 2, dimension K: the circle the anchor holes lie on." }
+hole = { value = 22, unit = "mm", range = 2, class = "document", tier = "cosmetic", evidence = "[1] p. 2, dimension L: the anchor holes." }
+angle = { value = 45, unit = "deg", class = "document", tier = "layout", evidence = "[1] p. 2, plan: the feet stand at 45 degrees to the pipes." }
+plate = { value = [150, 12], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The photograph [1] p. 1: square foot plates, their side and thickness." }
+leg = { value = [100, 10, 420], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The photograph [1] p. 1: the legs are angles, here 100 x 100 x 10 mm; the radius of their inner corner. The angle opens outwards, round the anchor hole, so that its nut can be reached." }
+
+[bolts]
+count = { value = 24, unit = "count", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Counted in the photograph of this size, [1] p. 1: 11 on the half that can be seen. Not stated anywhere for this size." }
+start = { value = 7.5, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the first bolt half a step from the pipes' line, so that the plane through both pipes passes between two bolts." }
+circle = { value = 1200, unit = "mm", range = 30, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The drawing, scaled: the circle the bolts stand on, just outside both rings." }
+pin = { value = 1500, unit = "mm", range = 40, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The drawing, scaled: height of the pins the bolts hang on." }
+nut = { value = 1830, unit = "mm", fact = "nut-height", range = 80, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The drawing, scaled: height of the nuts, above the shoulder of most people." }
+size = { value = 24, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: M24, which holds 39 kN of pressure on each bolt with a preload of 70 kN." }
+nut_size = { value = [36, 19], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "M24 nut: across flats and height (ISO 4032)." }
+washer = { value = [44, 4], unit = "mm", range = 1, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "M24 washer: outside and thickness (ISO 7089)." }
+eye = { value = [56, 24], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the eye at the foot of a swing bolt, its diameter and thickness." }
+pin_size = { value = [20, 62], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: diameter and length of the pin through the eye and both cheeks of the fork." }
+thread = { value = 12, unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the thread that stands above the nut." }
+
+[blocks]
+reach = { value = 625, unit = "mm", range = 20, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The cover's diameter over the blocks, 1,250 mm, scaled from the drawing: the blocks reach out to half of it." }
+cheek = { value = 16, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: thickness of the plates of a fork on the body and of a pair of lugs on the cover." }
+slot = { value = 26, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the slot a bolt swings into, 2 mm wider than the bolt." }
+lower = { value = 80, unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "The drawing, scaled: height of the lower blocks, the forks with the pins." }
+upper = { value = 60, unit = "mm", range = 10, class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "The drawing, scaled: height of the pairs of lugs on the cover; the bolt swings in between them and its nut bears on their tops." }
+web = { value = 30, unit = "mm", range = 8, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the part of a fork that joins its cheeks, against the shell." }
+
+[small]
+taps = { value = [21.3, 2.8, 940, 70], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "[1] p. 2 shows two half-inch taps beside the pipes for the gauge of the pressure loss: pipe outside and wall (ASME B36.10), height, and how far the stub stands out from the shell. Where, is own." }
+taps_angle = { value = 40, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far round from each pipe the tap sits, clear of the pipe and its weld." }
+drain = { value = [60.3, 3.91, 60, 150], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "[1] p. 2: a 2 inch drain at the lowest point; pipe outside and wall, how far it goes down, and how far it then runs out to its valve. The run is own." }
+clean_drain = { value = [33.4, 3.38, 660, 45, 230], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own (the drawing shows none): 1 inch drain of the clean side beside the outlet, just above the slanting wall: pipe outside and wall, height, how far out from the shell it turns down, and how far down it then runs." }
+clean_drain_angle = { value = 195, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: beside the outlet, clear of its flange." }
+valve = { value = [2.2, 1.5, 3.5], unit = "ratio", range = 0.4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a small ball valve drawn by the size of its pipe: length, body diameter and lever length, each over the pipe's outside diameter." }
+valve_shape = { value = [1.25, 0.35, 0.3, 0.3, 0.1], unit = "ratio", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the same valve's ends (diameter, length), stem, and the lever's width and thickness, each over the pipe's outside diameter." }
+vent = { value = [250, 33.4, 50], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The drawing: the vent sits on the dome towards the inlet: radius; a one-inch valve, which weighs what the facts give it (1.5 kg in bronze); how high its socket stands." }
+vent_angle = { value = 0, unit = "deg", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The drawing: towards the inlet." }
+ring = { value = 10, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the cross-section of the round rubber ring between body and cover." }
+
+[mesh]
+row = { value = 24, unit = "mm", class = "invented", tier = "cosmetic", evidence = "Distance between two rows of points up the shell, where pipes leave it." }
+
+# Numbers of things; a count has its own record, as a list converts every value with one unit.
+[count]
+stays = { value = 2, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: flat bars holding the cup, besides the rinsing pipe." }
+pipe_holes = { value = 20, unit = "count", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "20 inch flange, class 150: bolt holes." }
+rinse_holes = { value = 4, unit = "count", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "3 inch flange, class 150: bolt holes." }
+
+# How each part comes out: straight moves [x, y, z] one after the other, metres in the model's frame. The order, and what takes what along,
+# are in spec/rig.toml [ways]. The first moves are the way out, which tools/ways.ts checks against everything else.
+[ways]
+bolt_1 = { value = [[0.119, 0.016, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_2 = { value = [[0.111, 0.046, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_3 = { value = [[0.095, 0.073, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_4 = { value = [[0.073, 0.095, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_5 = { value = [[0.046, 0.111, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_6 = { value = [[0.016, 0.119, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_7 = { value = [[-0.016, 0.119, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_8 = { value = [[-0.046, 0.111, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_9 = { value = [[-0.073, 0.095, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_10 = { value = [[-0.095, 0.073, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_11 = { value = [[-0.111, 0.046, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_12 = { value = [[-0.119, 0.016, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_13 = { value = [[-0.119, -0.016, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_14 = { value = [[-0.111, -0.046, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_15 = { value = [[-0.095, -0.073, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_16 = { value = [[-0.073, -0.095, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_17 = { value = [[-0.046, -0.111, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_18 = { value = [[-0.016, -0.119, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_19 = { value = [[0.016, -0.119, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_20 = { value = [[0.046, -0.111, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_21 = { value = [[0.073, -0.095, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_22 = { value = [[0.095, -0.073, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_23 = { value = [[0.111, -0.046, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+bolt_24 = { value = [[0.119, -0.016, 0], [0, 0, -0.3]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of its slots and down: in truth it swings out on its pin and hangs." }
+vent_valve = { value = [[0, 0, 0.1], [0.6, 0, 0]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Unscrewed upwards and laid aside, once the cover stands on its trestles; it goes with the cover." }
+cover = { value = [[0, 0, 0.09], [1.9, 0, 0], [0, 0, -1.03]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "[1] p. 2: the cover rises 76 mm (dimensions D and E) and then goes sideways; here a little more, and onto trestles that carry it by the ring, about 0.7 m high (own)." }
+cover_ring = { value = [[0, 0, 0.3]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of its groove." }
