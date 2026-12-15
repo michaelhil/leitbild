@@ -2,7 +2,7 @@
 title: The component page
 tldr: The page /components/ shows every component of the library on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work, and runs its simulation. Its address says all that is shown, so any view can be sent as a link.
 status: living
-updated: 2026-12-14
+updated: 2026-12-15
 tags: [components, viewer, links, jobs, briefing, reach, simulation]
 ---
 
@@ -21,6 +21,8 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
   component the one it names itself: `[carried.synergon] group = "…"` in its `component.toml` in Leitbild, "Power plant" where it says nothing.
   Its card says `shared`, and the tests for shared components go by that, not by the heading. Where the library says that a component runs in an app's demo, the page links to it.
 - **Cut open** and **Take apart** work on any model that has closed solids and a `[ways]` table ([the asset contract](../40-method/asset-contract.md), section 5).
+  Taken apart, the model is seen from the side its parts come out on, where the usual side hardly shows them, and nobody stands beside it; on a part
+  the button is there only where that part comes out. A part, or the first step of a job about it, is seen from the side its spec names (`from`), if it names one.
 - **Jobs** are files of steps, `jobs/<component>/<job>.toml`. They are held against the component's facts and against its model, played
   in the picture, and shown as a briefing.
 - **See and reach** says, for work done through an opening, how far below it a platform has to be for a small woman and a tall man to see
@@ -110,7 +112,10 @@ The check refuses a job in which
   fewer than two people there;
 - a part that held back pressure (`holds-pressure`) comes off, or an opening is left, in a step that is not called critical;
 - an opening is left uncovered, a cover is left on, a part is left off;
-- a hold gives a sentence nobody asks for, so that nobody would miss it.
+- a hold gives a sentence nobody asks for, so that nobody would miss it;
+- a step shows a part that is already off;
+- a critical step does not name at least two people;
+- a hold answers what is asked before a part is lifted while what has to come off before that part is still on.
 
 `bun tools/jobs.ts` runs it, with the parts moving through the 3-D model in the job's own order, out and back; `bun run check` does too. It
 cannot see a step nobody thought of, a tool nobody named, a wrong limit, or that the one who does the work also says go (`jobs/*/mistakes.test.ts` lists what it
@@ -143,7 +148,8 @@ test measures them again.
 the person stands. The rule is the same without the wall: an opening with no sides and no top, whose lower edge is the part that is reached
 over, if there is one. The build measures that part: how high it comes, and how far from the body it ends; once it is taken out
 before the part that is worked on (`[ways]`) there is nothing to reach over. There is one floor, so there is no slider: for each of the two
-people the page says seen or hidden, and within reach or not and by how many centimetres.
+people the page says seen or hidden, and within reach or not and by how many centimetres: upright where that is enough, else leaning as far as the back allows.
+A deck or work platform is drawn as a block from its floor down to the ground. The picture looks at the work from the side, of four round the person, from which most points are seen through a gap.
 
 What it says of the pump: both see all the nuts of the first seal from 0.96 to 1.10 m below the openings, and nobody reaches them by
 hand: the job has them loosened and tightened with a stud tensioner on a long arm. The bolts of the second and third seal are in sight from 0.94 to 1.28 m; whether they can be reached is too close to call.

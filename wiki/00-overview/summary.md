@@ -2,13 +2,13 @@
 title: Summary
 tldr: Synergon supports work environment layout, design and evaluation, organised as Workspace → Project → Scene, in scenes that people and AI agents edit together, and shows a library of components, each with its facts, its model and the work done on it. Its first example is a photo-estimated remote operator’s station with an adjustable rig and a seated person.
 status: living
-updated: 2026-12-14
+updated: 2026-12-15
 tags: [overview, summary, results]
 ---
 
 # Summary
 
-**The component library** (live since 2026-12-13): `/components/` shows every component on a page of its own, with its facts and how each is known. The first machine, a reactor coolant pump shared with Leitbild, can be cut open and taken apart, has a maintenance job with a briefing, says who can see and reach the work, and runs in a small simulation; every view has a link. To make another, use the Skill `making-components`. [The component page](../50-implementation/component-page.md), [D-84](../20-decisions/decision-log.md#d-84)
+**The component library** (live since 2026-12-13): `/components/` shows every component on a page of its own, with its facts and how each is known. The first machine, a reactor coolant pump shared with Leitbild, can be cut open and taken apart, has a maintenance job with a briefing, says who can see and reach the work, and runs in a small simulation; every view has a link. The second, a Norwegian emergency ambulance shared with Leitbild (live since 2026-12-15), carries its equipment as parts and has the job of changing an oxygen cylinder. To make another, use the Skill `making-components`. [The component page](../50-implementation/component-page.md), [D-84](../20-decisions/decision-log.md#d-84)
 
 **The rig lab** (live since 2026-12-11): a whole room with four rig stations, modelled from photographs and built by a script of scene commands. [The rig lab](../76-rig-lab/overview.md)
 

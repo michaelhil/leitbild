@@ -3136,3 +3136,24 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   without being told which was which called the old one "not good enough" and the new one good enough.
 - **How to make one:** the skill `making-components`, one file with nine steps, the standard and the lessons of the pump. One set of asset rules
   (`40-method/asset-contract.md`). `bun tools/component-sheet.ts <id> …` photographs any components whole, cut, apart and close up.
+
+## 2026-12-15 · An emergency ambulance, shared with Leitbild
+
+- The owner: "make a shared Leitbild / synergy component of a representative Norwegian ambulance including relevant interior equipment", with
+  specialised agent teams and "a demanding visual credibility critic agent … not over-engineered, but not comically simplistic".
+- `emergency-ambulance`: a long panel van with a high roof built as an EN 1789 type B ambulance, as Norwegian services run them. Its equipment
+  is in the model as parts: stretcher and loading table, monitor, suction unit, chest compression device, fixed and portable oxygen, bags,
+  carrying chair, scoop, extinguisher, sharps box, seats. Leitbild holds the facts and their sources; its dispatch pack links an ambulance unit
+  to the page. No published inside of a finished Norwegian ambulance was found: the layout is our own, and the page says where it is tighter
+  than published ones and what the rules ask for that is not drawn (the word AMBULANSE and the 113 sign: models carry no text).
+- One job: changing an empty oxygen cylinder at the rear doors, from a work platform 0.46 m high, in nine steps; see and reach answer for the
+  small woman and the tall man. Nobody from the ambulance service or the gas trade has read it yet, and the job says so.
+- Two review rounds (engineer, ergonomist, designer, fresh each round) and a visual critic: all four said fit to publish, or good enough to
+  show, in the second. Left: the reach margins are at the best lean; the extinguisher is reached only from inside; two page faults of the designer's.
+- The model: 137,638 triangles, 80 of 80 draw primitives, 3.92 of 4 MB. Taken apart, every part ends on the ground.
+- **Kit**, for every component: clear materials (`opacity`, from the battery lane); a part's first view in its spec (`from`); taken apart, the
+  page looks from where the parts come out and shows nobody beside it; a work platform drawn standing on the ground; the reach picture from the
+  side with the clearest view; `generator/panels.ts` for curved sheet and soft things; three job rules (nothing shown that is off, two people at
+  a critical step, no answer before what is above the part is off).
+- Released on the owner's word ("merge and release", then "release now, batch work too"), together with the batch work it was built on: the repairs
+  of 2026-12-14 above, up to the coolant pump's finished seal job. The rest of the batch follows in its own release.
