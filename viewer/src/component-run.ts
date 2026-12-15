@@ -57,7 +57,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
 
   // ---- what a person sets
   const settings = h("div", "cp-set"), choose = (id: string, option: string) => { const no = run.cannot(id, option); if (run.settings[id] === option || no && !steered) return; run.set({ [id]: option }); /* what is steered says itself why not */ if (no) { draw(); drive?.changed(); return; } changes.push(run.time); noted(); sample(); drawSettings(); draw(); drive?.changed(); };
-  const startButton = (s: Simulation["starts"][number]) => button(s.label, () => { begin(s.id); drive?.begin(); drawBar(); drawSettings(); draw(); });
+  const anew = (from = start) => { begin(from); drive?.begin(); drawBar(); drawSettings(); draw(); }, startButton = (s: Simulation["starts"][number]) => button(s.label, () => anew(s.id));
   const drawSettings = () => refill(settings, ...sim.settings.map((s) => {
     const why = s.options.map((o) => run.cannot(s.id, o.id)).find((x) => x), caps = s.options.map((o) => steered ? keyCap(o.by) : undefined), same = caps[0] && caps.every((k) => k === caps[0]), cap = (k?: string) => k ? h("kbd", null, k) : null;      // a key that goes to the next position stands beside the name
     return h("div", null, h("span", null, s.label, same ? cap(caps[0]) : null, why ? h("small", null, why) : null), h("span", "cp-ways", ...s.options.map((o, i) => {
@@ -135,7 +135,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
 
   drawSettings(); drawBar(); draw(); frame = requestAnimationFrame((t) => { last = t; tick(t); });
   // a machine that is steered stands in a yard of its own; the code for that is fetched only now
-  const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, bar: [play, time], again: sim.starts.filter((s) => !page.lesson || s.id === page.lesson.job.begin).map((s) => startButton(s)), lesson: page.lesson, release: page.release!, sim, joints, eye: shown.eye, usual: () => usual, run: () => run, angle: () => angle, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
+  const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, bar: [play, time], again: sim.starts.filter((s) => !page.lesson || s.id === page.lesson.job.begin).map((s) => startButton(s)), lesson: page.lesson, release: page.release!, sim, joints, eye: shown.eye, usual: () => usual, anew: () => anew(), run: () => run, angle: () => angle, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
   return {
     head: [h("p", "cp-about", sim.about)], body: [settings, notes, rows, h("h2", "cp-head2", "What to bear in mind"), h("ul", "cp-misses", ...sim.misses.map((x) => h("li", null, x))), fold], note: sim.note,
     bar: steered ? [] : [play, paces, time], ...(ready ? { ready } : {}), ...(spins && !steered ? { aside: h("p", "cp-aside", `What turns is shown ${SLOWER} times slower`) } : {}), stand() { stand(pointed); }, stop() { gone = true; cancelAnimationFrame(frame); drive?.stop(); page.move({}, turning, 0); page.light([]); page.mark({}); },

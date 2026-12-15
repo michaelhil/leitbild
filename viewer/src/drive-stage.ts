@@ -71,7 +71,7 @@ export interface Drive {
   stop(): void;
 }
 /** What it needs of the page. `lesson`: what is learned here; the line above tells its steps. `bar`, `again`: the page's own buttons, which stand in the overlay: to go on and wait, to start again. `joints`: which reading moves which joint, as the component's card says. */
-export interface Asks { stage: HTMLElement; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; run(): Run; angle(): number; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: Eye | undefined): void }
+export interface Asks { stage: HTMLElement; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; /** from where it began, once more */ anew(): void; run(): Run; angle(): number; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: Eye | undefined): void }
 
 export async function openDrive(o: Asks): Promise<Drive> {
   // a lesson teaches the real levers: there the simple way is not there at all, unless the lesson is driven by it
@@ -94,8 +94,10 @@ export async function openDrive(o: Asks): Promise<Drive> {
   // a setting of two positions is one button, named for the position it has a key for; pressed, it goes there, or back
   const mark = (s: Setting, x: Setting["options"][number], among: readonly string[], ...text: (Node | string)[]) => { const b = button("", () => choose(s.id, among)), k = signs(x.by, x.label[0]), easy = x.by?.find((n) => EASY.test(n)); b.append(...k.filter((e) => e.className === "dr-easy"), ...text, ...k.filter((e) => e.className !== "dr-easy")); b.dataset.set = s.id; b.dataset.to = x.id; if (easy) b.style.setProperty("--easy", easy.at(-1)!); b.setAttribute("aria-label", `${s.label}: ${x.label}`); return b; };
   const many = switches.filter((s) => s.options.length > 2).map((s) => reach(h("div", "dr-switch", ...s.options.map((x) => mark(s, x, [x.id], h("b", null, x.label[0]!), h("span", null, x.label.slice(1))))), s.options.flatMap((x) => x.by ?? []))), two = switches.filter((s) => s.options.length === 2).map((s) => { const x = s.options.find((x) => x.by?.length)!, other = s.options.find((y) => y !== x)!; return reach(mark(s, x, [x.id, other.id], h("span", "dr-long", /^(On|Off)$/.test(x.label) ? s.label : x.label), h("span", "dr-short", s.short ?? s.label)), s.options.flatMap((x) => x.by ?? [])); }), marks = [...many.flatMap((p) => [...p.children] as HTMLElement[]), ...two];
+  // whoever drives the simple way may have nothing left to do, or walk away: the same start again is one press, away from the four words
+  const anew = button("", () => o.anew(), "dr-anew"); anew.append(icon("turn"), h("span", null, "Start again")); anew.title = "Start again"; anew.setAttribute("aria-label", anew.title);
   const odd = h("div", "dr-odd"), more = button("", () => open(!hud.classList.contains("dr-open")), "dr-more"), size = h("div", "dr-size"), hud = h("section", "dr-hud", h("div", "dr-go", ...o.bar, fixed("Enter", "button9"), ...many), h("div", "dr-hands", ...stick(2), ...stick(0), ...feet, ...stick(1)), reads, odd, h("div", "dr-eyes", ...eyes, fixed("KeyC", "button8")),
-    h("div", "dr-marks", ...two, ...presses), h("div", "dr-again", h("small", null, "Start again"), ...o.again), more, size); more.append(icon("chevron")); hud.setAttribute("aria-label", "Levers and readings"); root.append(hud); hud.addEventListener("pointermove", (e) => e.stopPropagation());
+    h("div", "dr-marks", ...two, ...presses), h("div", "dr-again", h("small", null, "Start again"), ...o.again), anew, more, size); more.append(icon("chevron")); hud.setAttribute("aria-label", "Levers and readings"); root.append(hud); hud.addEventListener("pointermove", (e) => e.stopPropagation());
   let asked = false; const open = (on: boolean, by = true) => { asked = by && on; hud.classList.toggle("dr-open", on); more.title = on ? "Smaller" : "All levers and switches"; more.setAttribute("aria-label", more.title); more.setAttribute("aria-expanded", String(on)); dress(); lie(); };
   // the hand in use: what moved a lever last; the simple one until somebody uses a real lever or opens the line
   let worn = ""; const dress = () => { const hand = input.device === "Game controller" ? "pad" : simple && (guided || !input.real) && !hud.classList.contains("dr-open") ? "easy" : "keys", now = [hand, input.device, input.pad].join(); if (now === worn) return; worn = now; fresh = true; if (root.dataset.hand !== hand) { root.dataset.hand = hand; lie(); } };
@@ -139,7 +141,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
   (window as unknown as { __drive: unknown }).__drive = { yard, renderer, input, get run() { return o.run(); }, again() { fresh = true; } };      // for tools that look at it
   return {
     steer(real, playing) { const was = input.device, now = input.step(real, playing); if (input.device !== was && input.device !== "Mouse") for (const l of levers) l.free(); dress(); if (playing) { o.run().steer?.(now); passed += real; } },
-    begun(on) { fresh = true; hud.classList.toggle("dr-waits", !on); if (on ? !asked : root.dataset.hand === "pad" && !asked) open(!on, false); },
+    begun(on) { fresh = true; if (on) hud.classList.add("dr-begun"); hud.classList.toggle("dr-waits", !on); if (on ? !asked : root.dataset.hand === "pad" && !asked) open(!on, false); },
     show(real, playing) {
       if (!playing && !fresh && !yard.turning) return; const run = o.run(), is = run.read(); fresh = false;
       const now = stands(is); yard.follow({ ...Object.fromEntries(Object.entries(o.joints).map(([id, { by, times }]) => [id, most(is[by]!) * times])), ...lead(now) }, sim.turns?.parts ?? [], o.angle(), passed); passed = 0; yard.draw(wide, high, real);
@@ -151,7 +153,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
       const warns = waits || lesson && !step ? "" : held || lesson?.mistake(run.time) || (note?.grave ? note.text : ""), text = lesson && !(step && waits) ? lesson.says() : waits || lost || (note && !note.grave ? note.text : ""), at = step && !waits ? `${lesson!.at + 1} of ${lesson!.job.steps.length}` : "";
       for (const [e, t] of [[warn, warns], [place, at], [line, text]] as const) { if (e.textContent !== t) e.textContent = t; e.hidden = !t; } next.hidden = !lost; says.hidden = !warns && !text;
     },
-    begin() { lesson?.begin(); light(); input.begin(); above = undefined; for (const l of levers) l.free(); yard.begin(o.run()); changed(); hud.classList.add("dr-waits"); open(!simple, false); }, changed,
+    begin() { lesson?.begin(); light(); input.begin(); above = undefined; for (const l of levers) l.free(); yard.begin(o.run()); changed(); hud.classList.add("dr-waits"); hud.classList.remove("dr-begun"); open(!simple, false); }, changed,
     stop() { watch.disconnect(); input.dispose(); yard.dispose(); disposeRoomAsset(asset); renderer.dispose(); renderer.forceContextLoss(); root.remove(); shell.classList.remove("cp-driven", "cp-asked"); if (panel) panel.inert = inert; },
   };
 }
