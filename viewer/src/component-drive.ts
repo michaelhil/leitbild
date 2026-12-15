@@ -3,7 +3,7 @@
 // component by name. What the yard looks like is in drive-look.ts.
 import * as THREE from "three";
 import { OUTSIDE, viewsOf, type View } from "../../shared/manifest.ts";
-import type { Field, Place, Run } from "../../shared/simulation.ts";
+import type { Field, Place, Run, World } from "../../shared/simulation.ts";
 import { moveParts } from "./component-view.ts";
 import { chance, Ground, REACH, sunward, surroundings, thing } from "./drive-look.ts";
 import type { PlacedAsset } from "./room-assets-renderer.ts";
@@ -87,7 +87,7 @@ export class Yard {
   /** Whether what it works with is above the picture that a head sees, its middle and so most of it. */
   away = false;
   private readonly head = { aside: 0, up: 0 }; private readonly ground = new Ground(); private readonly machine = new THREE.Group(); private readonly falling = new Falling();
-  private fields: Loose[] = []; private things: THREE.Object3D[] = []; private tool?: THREE.Object3D; private corners: THREE.Vector3[] = []; private heading = 0; private around?: ReturnType<typeof surroundings>; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
+  private fields: Loose[] = []; private readonly things = new Map<string, { o: THREE.Object3D; size: THREE.Vector3; middle: THREE.Vector3 }>(); private tool?: THREE.Object3D; private corners: THREE.Vector3[] = []; private heading = 0; private around?: ReturnType<typeof surroundings>; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
   constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run) {
     this.views = viewsOf(model.asset.manifest.datums); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     // the model is placed by a point of its floor; here its own origin stands where the run says
@@ -96,7 +96,7 @@ export class Yard {
   }
   /** Another run in the same yard. */
   begin(run: Run) {
-    this.run = run; for (const f of this.fields) f.dispose(); for (const t of this.things) this.clear(t); const world = run.world!(), { over } = this.ground; for (const s of over.size) s.set(0, 0);
+    this.run = run; for (const f of this.fields) f.dispose(); this.put([]); const world = run.world!();
     const area = ({ field: f }: typeof world.fields[number]) => f.long * f.wide * f.cell * f.cell, most = Math.max(...world.fields.map(area));
     this.fields = world.fields.map((f) => {
       const loose = new Loose(f.field, this.ground, area(f) < most), { holder, net } = loose, node = f.on ? this.model.objects.get(f.on) : undefined;
@@ -105,14 +105,24 @@ export class Yard {
       if (area(f) === most && !this.around) { const { long, wide, cell } = f.field; this.around = surroundings(this.scene, this.renderer, this.ground, Math.max(long, wide) * cell, holder.localToWorld(new THREE.Vector3(long * cell / 2, 0, -wide * cell / 2))); }
       return loose;
     });
-    this.things = world.things.map((t, i) => { const o = new THREE.Group(), made = thing(t.is, t.boxes); made.rotation.x = -Math.PI / 2; o.add(made); stand(o, t.at); this.scene.add(o); const b = new THREE.Box3().setFromObject(made), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()).applyEuler(new THREE.Euler(0, t.at.yaw, 0)); if (t.is === "lorry") over.at[i + 1]?.set(o.position.x + c.x, o.position.z + c.z, Math.cos(t.at.yaw), Math.sin(t.at.yaw)); if (t.is === "lorry") over.size[i + 1]?.set(s.x * .46, s.z * .44); return o; });
-    Object.assign(this.round, { turn: BEHIND, up: ABOVE }); this.heading = run.place!().yaw;
+    this.put(world.things); Object.assign(this.round, { turn: BEHIND, up: ABOVE }); this.heading = run.place!().yaw;
+  }
+  /** Every thing where it stands now: what is new is made, what is no longer there is taken away. A thing has the shape it was first told with for as long as it keeps its
+   *  name. The first three lorries keep the sky's light off the ground (the machine itself is the first of the four that can). */
+  private put(all: World["things"]) {
+    const { over } = this.ground, gone = new Set(this.things.keys()); let n = 0; for (const t of all) {
+      gone.delete(t.id); let x = this.things.get(t.id);
+      if (!x) { const o = new THREE.Group(), made = thing(t.is, t.boxes); made.rotation.x = -Math.PI / 2; o.add(made); const b = new THREE.Box3().setFromObject(made); x = { o, size: b.getSize(new THREE.Vector3()), middle: b.getCenter(new THREE.Vector3()) }; this.things.set(t.id, x); this.scene.add(o); }
+      stand(x.o, t.at); if (t.is !== "lorry" || n + 1 >= over.size.length) continue;
+      const c = x.middle.clone().applyEuler(new THREE.Euler(0, t.at.yaw, 0)); over.at[++n]!.set(x.o.position.x + c.x, x.o.position.z + c.z, Math.cos(t.at.yaw), Math.sin(t.at.yaw)); over.size[n]!.set(x.size.x * .46, x.size.z * .44);
+    }
+    for (const id of gone) { this.clear(this.things.get(id)!.o); this.things.delete(id); } for (const s of over.size.slice(n + 1)) s.set(0, 0);
   }
   private clear(o: THREE.Object3D) { o.removeFromParent(); o.traverse((m) => { if (m instanceof THREE.Mesh) { m.geometry.dispose(); if (m instanceof THREE.InstancedMesh) m.dispose(); for (const x of [m.material].flat()) x.dispose(); } }); }
   /** The machine and its yard as the run is now. `seconds` of the run since the last time; `joints` and `turning` as a component's view poses a model. */
   follow(joints: Readonly<Record<string, number>>, turning: readonly string[], angle: number, seconds: number) {
-    const at = this.run.place!(), { over } = this.ground; moveParts(this.model, joints, turning, angle); stand(this.machine, at); this.machine.updateMatrixWorld(true);
-    for (const f of this.fields) f.follow(); this.falling.follow(this.run.world!().falling, seconds);
+    const at = this.run.place!(), world = this.run.world!(), { over } = this.ground; moveParts(this.model, joints, turning, angle); stand(this.machine, at); this.machine.updateMatrixWorld(true);
+    for (const f of this.fields) f.follow(); this.put(world.things); this.falling.follow(world.falling, seconds);
     const c = this.middle.clone().applyEuler(new THREE.Euler(0, at.yaw, 0)); over.at[0]!.set(at.x + c.x, -at.y + c.z, Math.cos(at.yaw), Math.sin(at.yaw)); over.size[0]!.set(this.size.x * .42, this.size.z * .36);
   }
   /** The way it heads: one that bends, midway between its own way and its tool's. Bent on the spot both halves turn, each against the other, and this stays. */
@@ -152,7 +162,7 @@ export class Yard {
   }
   /** Whether the head or the outside camera is still on its way. */
   get turning() { return this.head.aside !== this.look.aside || this.head.up !== this.look.up || this.eye === OUTSIDE && (!!this.look.aside || Math.abs(this.left) > 1e-6); }
-  dispose() { for (const f of this.fields) f.dispose(); for (const t of this.things) this.clear(t); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.model.dispose(); }
+  dispose() { for (const f of this.fields) f.dispose(); this.put([]); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.model.dispose(); }
 }
 /** The corners of the box round a part, in its own axes. */
 function corners(o: THREE.Object3D) {
