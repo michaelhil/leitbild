@@ -78,7 +78,7 @@ place = { value = [-2.25, 3.25], unit = "m", range = 0.08, class = "assumed", fa
 box = { value = [0.0, 0.195, 0.07, 2.635, 0.03, 0.012], unit = "m", range = 0.05, class = "photo", tier = "critical", evidence = "Photographs: a pale console at the right armrest with lever and switch; sizes ours [from, to against the seat's middle, half width, underside above the ground, corner, broken edge]. Its top is the armrest's." }
 post = { value = [[0.02, 2.64], [0.15, 2.64], [0.105, 2.50], [0.06, 2.42], [0.06, 1.962], [-0.03, 1.962], [-0.03, 2.45]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, not seen: what carries the console, from the side [against the seat's middle, height]." }
 post_width = { value = 0.05, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
-collar = { value = [0.031, 0.007], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the black ring the lever's boot stands in: radius and height." }
+collar = { value = [0.031, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the black plate under the lever's boot: radius and height. As flat as the boot needs to pass over it at full throw both ways at once." }
 shelf = { value = [[-2.02, 1.962], [-2.02, 2.19], [-2.18, 2.20], [-2.36, 2.36], [-2.52, 2.515], [-2.80, 2.525], [-2.80, 1.962]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a pale console along the right wall under the window, from the side; it keeps below the window's edge." }
 shelf_width = { value = [0.56, 0.838, 0.015], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far aside, from and to; its broken edge." }
 
@@ -117,11 +117,11 @@ stalk = { value = [0.0095, 0.175, 0.060, 0.014, 0.045, 4, 0.030], unit = "m", ra
 
 [lever]
 place = { value = [0.12, 0.0], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: ahead of the armrest's middle, and aside from it." }
-size = { value = [0.0065, 0.062, 0.0185, 0.023, 0.034, 0.015, 3], unit = "m", range = 0.02, class = "photo", tier = "layout", evidence = "Photographs: black levers no longer than a finger, a rubber boot, a round head [stick's radius, height of the head's middle, the head's radius, the boot's radius below, its top, its foot above the armrest, its folds]. The photographs have three in a row; one for lift and tilt together is an option of this machine." }
+size = { value = [0.0065, 0.062, 0.0185, 0.019, 0.034, 0.015, 3], unit = "m", range = 0.02, class = "photo", tier = "layout", evidence = "Photographs: black levers no longer than a finger, a rubber boot, a round head [stick's radius, height of the head's middle, the head's radius, the boot's radius below, its top, its foot above the armrest, its folds]. The photographs have three in a row; one for lift and tilt together is an option of this machine." }
 throw = { value = 20, unit = "deg", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own; not published." }
 small = { value = [0.0055, 0.040, 0.0125, 0.017, 0.022, 0.009, 2], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the steering lever on the left armrest, as above, smaller." }
 [switch]
-place = { value = [0.11, 0.035, 0.021], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the right armrest, ahead of its middle and to the inside, its middle above the armrest." }
+place = { value = [0.11, 0.040, 0.021], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the right armrest, ahead of its middle and to the inside, its middle above the armrest." }
 size = { value = [0.035, 0.018, 0.016], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
 throw = { value = 14, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
 socket = { value = [0.042, 0.022, 0.007], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the black foot it rocks on: length, width, height." }

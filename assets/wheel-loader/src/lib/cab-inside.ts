@@ -56,7 +56,7 @@ export function consoles(c: Ctx): { pale: Mesh[]; black: Mesh[] } {
   const k = c.kit, x = ahead(c, (c.arr("seat.place") as Vec2)[0]), [, , , top, y] = c.arr("seat.armrest") as number[], [a, b, w, z0, r, soft] = c.arr("console.box") as number[], [lx, ly] = c.arr("lever.place") as Vec2, [cr, ch] = c.arr("console.collar") as Vec2, half = c.p("console.post_width") / 2, [y0, y1, e] = c.arr("console.shelf_width") as Vec3;
   const [sx, sy] = c.arr("switch.place") as Vec2, [sl, sw, sh] = c.arr("switch.socket") as Vec3;
   return { pale: [k.translate(k.extrude(softRect(a!, -w!, b!, w!, r!, 6), top! - z0!, { bevel: soft! }), [x, -y!, z0!]), plate(c, (c.arr("console.post") as Vec2[]).map((p): Vec2 => [x + p[0], level(c, p[1])]), -y! - half, -y! + half, half / 5), plate(c, side(c, "console.shelf"), -y1, -y0, e)],
-    black: [k.translate(k.revolve([[cr * 0.8, -ch], [cr, -ch], [cr, ch * 0.6], [cr - ch * 0.4, ch], [cr * 0.8, ch], [cr * 0.8, -ch]], { segments: 28 }), [x + lx, -y! - ly, top!]), k.translate(k.box(sl, sw, sh * 2, { bevel: sh / 3 }), [x + sx, -y! + sy, top! - sh])] };
+    black: [k.translate(k.revolve([[0, -ch], [cr, -ch], [cr, ch * 0.6], [cr - ch * 0.4, ch], [0, ch]], { segments: 28 }), [x + lx, -y! - ly, top!]), k.translate(k.box(sl, sw, sh * 2, { bevel: sh / 3 }), [x + sx, -y! + sy, top! - sh])] };
 }
 /** The belt's strap from its reel on the rear wall, in its colour. */
 export function belt(c: Ctx): Mesh[] {
