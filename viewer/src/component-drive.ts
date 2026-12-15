@@ -17,8 +17,10 @@ const PICTURE = { cab: [75, 52, 66], outside: [50, 34, 66], rear: [0, 92, 92] } 
 const ROOF = 24, EDGE = 36, SHARE = .5;
 /** How far a look key turns the head, degrees, and how quickly it gets there and back (a share of what is left, a second). */
 const ASIDE = 75, UP = 22, QUICK = 7;
-/** Where the outside camera starts: degrees round to the left from straight ahead, so behind it and beside. */
-const BEHIND = 148;
+/** How quickly a look to the side takes the outside camera round the machine, degrees a second. */
+const ROUND = 60;
+/** Where the outside camera starts: degrees round to the left from straight ahead, so behind it and to its right; what stands to its left is in the picture too. */
+const BEHIND = 212;
 const { degToRad } = THREE.MathUtils, TILE = 64;
 
 /** The picture's x, y, z are the yard's x, z, -y. */
@@ -84,7 +86,7 @@ class Falling {
 export class Yard {
   readonly scene = new THREE.Scene(); readonly camera = new THREE.PerspectiveCamera(50, 1, .1, 3000); eye: Eye = "outside";
   /** Where the head is turned to by hand, -1 to 1 to the left and up; it comes back by itself. And the outside camera: degrees round (from the way the machine heads) and up, metres away. */
-  readonly look = { aside: 0, up: 0 }; readonly round = { turn: BEHIND, up: 13, away: 17 };
+  readonly look = { aside: 0, up: 0 }; /** The part it works with, by its name in the model. */ holds = ""; readonly round = { turn: BEHIND, up: 13, away: 19 };
   /** Whether what it works with is above the cab's picture, its middle and so most of it. */
   away = false;
   private readonly head = { aside: 0, up: 0 }; private readonly ground = new Ground(); private readonly machine = new THREE.Group(); private readonly falling = new Falling();
@@ -102,7 +104,7 @@ export class Yard {
     this.fields = world.fields.map((f) => {
       const loose = new Loose(f.field, this.ground, area(f) < most), { holder, net } = loose, node = f.on ? this.model.objects.get(f.on) : undefined;
       // a node of the model has its z up, the picture its y
-      if (node) { if (!this.tool) { this.tool = node; this.corners = corners(node); } holder.position.set(f.at.x, f.at.y, f.at.z); holder.quaternion.setFromEuler(new THREE.Euler(f.at.roll, f.at.pitch, f.at.yaw, "ZYX")); net.rotation.x = Math.PI / 2; node.add(holder); } else { stand(holder, f.at); this.scene.add(holder); holder.updateMatrixWorld(); }
+      if (node) { if (!this.tool) { this.tool = node; this.holds = f.on!; this.corners = corners(node); } holder.position.set(f.at.x, f.at.y, f.at.z); holder.quaternion.setFromEuler(new THREE.Euler(f.at.roll, f.at.pitch, f.at.yaw, "ZYX")); net.rotation.x = Math.PI / 2; node.add(holder); } else { stand(holder, f.at); this.scene.add(holder); holder.updateMatrixWorld(); }
       if (area(f) === most && !this.around) { const { long, wide, cell } = f.field; this.around = surroundings(this.scene, this.renderer, this.ground, Math.max(long, wide) * cell, holder.localToWorld(new THREE.Vector3(long * cell / 2, 0, -wide * cell / 2))); }
       return loose;
     });
@@ -130,7 +132,7 @@ export class Yard {
     const left = this.left; this.heading += Math.abs(left) < .002 ? left : left * k;
     const [across, least, most] = PICTURE[this.eye]; c.aspect = wide / high; c.fov = Math.max(least, Math.min(most, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(degToRad(across) / 2) / c.aspect)))); c.near = this.eye === "outside" ? .3 : .08; c.updateProjectionMatrix();
     if (this.eye === "outside") {
-      const a = this.heading + degToRad(this.round.turn), e = degToRad(this.round.up), d = this.round.away, at = new THREE.Vector3(m.x, m.y + this.size.y * .4, m.z);
+      this.round.turn += look.aside * ROUND * real; const a = this.heading + degToRad(this.round.turn), e = degToRad(this.round.up), d = this.round.away, at = new THREE.Vector3(m.x, m.y + this.size.y * .4, m.z);
       c.position.set(at.x + Math.cos(a) * Math.cos(e) * d, Math.max(m.y + .4, at.y + Math.sin(e) * d), at.z - Math.sin(a) * Math.cos(e) * d); c.up.set(0, 1, 0); c.lookAt(at);
     } else {
       // an eye looks along its x with its z up; without one, from the top of the model along the model
@@ -150,7 +152,7 @@ export class Yard {
     renderer.setRenderTarget(into); renderer.render(this.scene, c); renderer.setRenderTarget(null);
   }
   /** Whether the head or the outside camera is still on its way. */
-  get turning() { return this.head.aside !== this.look.aside || this.head.up !== this.look.up || this.eye === "outside" && Math.abs(this.left) > 1e-6; }
+  get turning() { return this.head.aside !== this.look.aside || this.head.up !== this.look.up || this.eye === "outside" && (!!this.look.aside || Math.abs(this.left) > 1e-6); }
   dispose() { for (const f of this.fields) f.dispose(); for (const t of this.things) this.clear(t); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.model.dispose(); }
 }
 /** The corners of the box round a part, in its own axes. */
