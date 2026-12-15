@@ -3,7 +3,7 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { add, len, mul, norm, sub } from "../../../generator/math.ts";
-import { TAU, aim, around, bends, hex, pipe, ringOf, rounded, turned } from "../../../generator/skin.ts";
+import { TAU, aim, around, bends, hex, pierced, pipe, ringOf, rounded, turned } from "../../../generator/skin.ts";
 import { type Field, block, both, cut, join, limb, rod, solidOf, within } from "../../../generator/field.ts";
 import { BIG, HAND, PIN, SMALL, bar, coil, link, nut, pinY, studY, plateXZ, ring2, torus } from "./valve.ts";
 
@@ -89,7 +89,7 @@ export const components: GroupModule["components"] = {
     const bolts = [-1, 1].flatMap((s) => [-1, 1].map((q) => k.translate(nut(k, ((bl / 2 - cap) * 2) / 3, (bl / 2 - cap) / 3, 0, e / 3), [X + q * (bl / 2 + cap) / 2, (s * (by0 + by1)) / 2, Z])));
     // a welded pedestal: top plate, a box of plate under it, a base plate held down by four anchors, ribs at the ends, a bolted cover in front
     const mx = (sx0 + sx1) / 2, base = -floor + bt, plate = k.translate(k.roundedBox(sx1 - sx0, sy * 2, tp, e * 2, { bevel: e }), [mx, 0, st - tp]);
-    const box = k.translate(k.roundedBox(sx1 - sx0 - inset * 2, sy * 2 - inset * 2, st - tp - base, e * 2, { bevel: e }), [mx, 0, base]);
+    const [bx, by] = [sx1 - sx0 - inset * 2, sy * 2 - inset * 2], wall = c.p("shaft.wall"), box = k.translate(pierced(k, k.roundedRectOutline(bx, by, e * 2), [k.roundedRectOutline(bx - wall * 2, by - wall * 2, e)], st - tp - base, e / 2), [mx, 0, base]);
     const foot = k.translate(k.roundedBox(sx1 - sx0 - inset * 2 + over * 2, sy * 2 - inset * 2 + over * 2, bt, e * 2, { bevel: e }), [mx, 0, -floor]);
     const rib = (x: number, y: number, s: number) => plateXZ(k, [[x, base], [x + s * reach, base], [x, base + reach * 3]], [], y - rt / 2, y + rt / 2, e / 2);
     const ribs = [-1, 1].flatMap((s) => [-1, 1].map((q) => rib(s < 0 ? sx0 + inset : sx1 - inset, q * (sy - inset) / 2, -s)));

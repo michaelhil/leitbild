@@ -56,6 +56,7 @@ weight = { value = [20, 108], unit = "mm", class = "assumed", basis = "by_eye", 
 bearings = { value = [200, 260, 175, 180], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: two plain bearing blocks, from and to each side, high from the stand, and long along the pipe." }
 stand = { value = [950, 1450, 280, -310, 20], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "The shape notes: a plain stand, its top at -310; own, from and to along the pipe, each side, and its plate." }
 pedestal = { value = [60, 70, 25, 16, 90, 24], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the stand as a welded pedestal of plate: how far its box stands in from the top plate, how far the base plate stands out round the box, how thick, the ribs at its ends thick and how far they reach out, and the anchors' diameter." }
+wall = { value = 12, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the pedestal's walls of plate, hollow inside." }
 cover = { value = [260, 360, 8], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a cover on the pedestal's front, wide, high and thick, with a bolt at each corner and in the middle of each side." }
 
 [pipe]

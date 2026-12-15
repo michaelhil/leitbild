@@ -125,6 +125,7 @@ spokes = { value = 5, unit = "count", class = "assumed", basis = "convention", t
 
 
 
+
 # How it comes apart, in the order of spec/rig.toml [ways]: the trip rod and its spring, the levers of the head with their pins, then the
 # hook and the latch, the coupling, the column with the cover, and the stem with its disc. The first move of each is its way out, which
 # tools/ways.ts checks against everything else; a later one only lays the part down where it can be seen.
@@ -147,5 +148,5 @@ latch = { value = [[250, 0, 0]], unit = "mm", range = 300, class = "assumed", ba
 coupling_front = { value = [[0, -200, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Once its bolts are out, out through the front window." }
 coupling_back = { value = [[0, 200, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out through the back window." }
 cover_nuts = { value = [[0, 0, 150]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the studs; laid on the cover, they go with it." }
-yoke = { value = [[0, 0, 650], [0, -900, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up by crane, with drive, wheel and spring in it, until the stem has left it; then beside the valve." }
-stem = { value = [[0, 0, 600], [0, -500, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the body with the disc on it, then aside." }
+yoke = { value = [[0, 0, 650], [0, -900, 0], [0, 0, -1850]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up by crane, with drive, wheel and spring in it, until the stem has left it; then down onto blocks on the floor beside the valve." }
+stem = { value = [[0, 0, 600], [0, -500, 0], [0, 0, -1600]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the body with the disc on it, then down to the floor beside the valve." }
