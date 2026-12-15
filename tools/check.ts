@@ -163,7 +163,7 @@ try {
 // have (the first automatic deploy with them failed for that reason, 2026-11-24).
 if (!own) for (const [name, dir, what] of [
   ["shared", "shared", "a person's look, body and postures, argument schemas, posed frames against an independent computation, the cabling layer's routes, lengths and fill; the component library's corpus; the scene form's rules and its view"],
-  ["tools", `tools/gate.test.ts tools/serve-port.test.ts tools/live-apps.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; one server per port; the contract probe against stand-in answers${fast ? "" : "; no Chrome outlives its tool"}`],
+  ["tools", `tools/gate.test.ts tools/serve-port.test.ts tools/live-apps.test.ts tools/banned.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; one server per port; the contract probe against stand-in answers; a maker's name only inside a link${fast ? "" : "; no Chrome outlives its tool"}`],
   ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed"],
   ["simulations", "./simulations", "a pump against two measured trips of a plant, its energy account, its step size, values that cannot be"],
   ["server", "server", "scenes and projects over HTTP and MCP, undo, people and their reports, live content, cabling, the viewing check, packages, housekeeping, a scene's lock and the floor datum of every shipped release; the public server's limits and guards, streams, release switch"],
@@ -395,7 +395,7 @@ if (complete) {
 if (!nested) {
   // The words are stored encoded so that this file does not contain them. More can be added, one per
   // line, in private/banned-words.txt.
-  const { NEVER: anywhere, VENDORS: vendors, ALLOWED, extraWords } = await import("./banned.ts");   // rig maker, customer: never; device makers: only in parameter evidence
+  const { NEVER: anywhere, VENDORS: vendors, ALLOWED, extraWords, outsideLink } = await import("./banned.ts");   // rig maker, customer: never; device makers: only in parameter evidence
   const extra = extraWords(ROOT);
   const skip = new Set(["private", "work", "node_modules", ".git", ".venv", ".claude"]);
   // .claude/ holds committed agents and Skills, and also a person's own settings and worktrees: only what git would commit is scanned
@@ -414,6 +414,7 @@ if (!nested) {
       const scan = (text: string, where: string, isBinary = false) => {
         const low = text.toLowerCase().split(allowed).join("");
         for (const w of [...anywhere, ...extra]) if (low.includes(w)) hits.push(`${where}: contains banned word #${[...anywhere, ...extra].indexOf(w) + 1}`);
+        for (const w of outsideLink(low, isBinary)) hits.push(`${where}: a modelled machine's real ${/\d/.test(w) ? "model number" : "maker"} outside a source's link`);
         if (isBinary) return;
         const evidenceOk = /^assets\/[^/]+\/params\/.*\.toml$/.test(rel) || rel.endsWith(".manifest.json");
         if (!evidenceOk) for (const w of vendors) if (new RegExp(`\\b${w}\\b`).test(low)) hits.push(`${where}: device maker name #${vendors.indexOf(w) + 1} outside a parameter evidence field`);

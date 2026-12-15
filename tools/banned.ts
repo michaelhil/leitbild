@@ -10,6 +10,15 @@ const dec = (s: string) => Buffer.from(s, "base64").toString("utf8");
 export const NEVER = ["aGl2ZQ==", "ZmVpcmluZw==", "cmlndHdpbg=="].map(dec);   // the third: the project's retired name (renamed 2026-11-25)
 /** device makers: only in parameter evidence */
 export const VENDORS = ["ZmFuYXRlYw==", "c2Ftc3VuZw==", "bG9naXRlY2g=", "ZWxv"].map(dec);
+/** a maker of a machine modelled from open documents, and the machine's model number: only inside a source's link in a text file */
+export const MAKERS = ["dm9sdm8="].map(dec), MODELS = ["bDIyMA=="].map(dec);
+/** Those of them that a lower-cased text has outside its links (a link ends at a blank, a quote, a bracket, a bar or a backslash). A model number
+ *  counts where a word begins, so a made-up one may end alike. A binary file has no links, and is read for the makers only: four signs turn up
+ *  in it by chance. */
+export function outsideLink(low: string, binary = false): string[] {
+  const text = binary ? low : low.replace(/https:\/\/[^\s"'`<>()[\]{}|\\]+/g, "");
+  return [...MAKERS.filter((w) => text.includes(w)), ...MODELS.filter((w) => !binary && new RegExp(`(?<![a-z0-9])${w}`).test(text))];
+}
 /** a word that contains a NEVER word harmlessly */
 export const ALLOWED = dec("YXJjaGl2ZQ==");
 export function extraWords(root: string): string[] {
@@ -19,5 +28,5 @@ export function extraWords(root: string): string[] {
 /** the banned words found in a text (lower-cased; the allowed word removed first) */
 export function bannedIn(text: string, root: string): string[] {
   const low = text.toLowerCase().split(ALLOWED).join("");
-  return [...NEVER, ...extraWords(root), ...VENDORS].filter((w) => (VENDORS.includes(w) ? new RegExp(`\\b${w}\\b`).test(low.replaceAll("-", " ")) : low.includes(w)));
+  return [...[...NEVER, ...extraWords(root), ...VENDORS].filter((w) => (VENDORS.includes(w) ? new RegExp(`\\b${w}\\b`).test(low.replaceAll("-", " ")) : low.includes(w))), ...outsideLink(low)];
 }
