@@ -222,6 +222,7 @@ label = "Bucket"
 function = { value = "Digs, carries and tips. A little wider than the tyres, so that they run where it has cleared. The guard along its top keeps stones off the cab." }
 material = "Wear-resistant steel plate"
 mass = { value = "2500 kg", range = 350, evidence = "Without its edge. The drawn solid comes to 2,710 kg, in which steel counts twice where plates overlap; the stated tipping loads leave room for about 2,500. 1,967 kg with edge on a loader of 23 t [6], 2,351 with teeth on a bigger one [7]." }
+removable = true
 off-first = ["cutting-edge"]
 daily-check = "Cracks, worn plate, pins loose or dry. A crack: do not start."
 before-lifting = { value = ["Bucket flat on the ground, tied so that it cannot roll", "Engine off, key with whoever works on it", "Oil pressure let off, lever moved both ways"] }
@@ -245,7 +246,8 @@ label = "Boom"
 function = { value = "Two arms of thick plate, joined by a cross tube. It turns in the tower of the front frame and carries bucket, crank and links. An operator says arms or boom." }
 material = "Welded steel plate"
 mass = { value = "2300 kg", range = 300, class = "computed", evidence = "Worked out from the drawn solid, 2,480 kg, less what overlaps and what the stated tipping loads leave no room for. 1,440 kg on a loader of 23 t [6], 1,996 on a bigger one [7]." }
-off-first = ["bucket", "front-link", "guide-lever", "long-link", "bell-crank", "lift-cylinder-left", "lift-cylinder-right"]
+removable = true
+off-first = ["bucket", "front-link", "guide-lever", "long-link", "bell-crank"]
 daily-check = "Cracks, pins in place and greased."
 before-lifting = { value = ["Boom in slings before its last pin is out"] }
 
@@ -256,6 +258,7 @@ label = "Bell crank"
 function = { value = "The upright lever in the middle of the boom. The tilt cylinder pushes its lower end, its upper end pulls the links. Seen from the seat it stands between the arms when the bucket is down." }
 material = "Cast steel"
 mass = { value = "400 kg", range = 80, class = "computed", evidence = "Worked out from the drawn solid: 450 kg, less what overlaps. 415 and 457 kg on two other loaders, whose linkage is another one [6] [7]." }
+removable = true
 off-first = ["long-link"]
 daily-check = "Cracks, pins in place and greased."
 before-lifting = { value = ["Bell crank in slings before its pin is out"] }
@@ -267,6 +270,7 @@ label = "Long link"
 function = { value = "Carries the pull of the bell crank forward to the short link." }
 material = "Cast steel"
 mass = { value = "150 kg", range = 30, class = "computed", evidence = "Worked out from the drawn solid: 160 kg, less what overlaps. 89 and 94 kg for the one link of two other loaders [6] [7]." }
+removable = true
 off-first = ["front-link"]
 daily-check = "Pins in place and greased."
 
@@ -277,6 +281,7 @@ label = "Short front link"
 function = { value = "Turns the bucket about its lower pins: pulled, it rolls back; let forward, it tips. Three pins go through it: long link, guide lever, bucket." }
 material = "Cast steel"
 mass = { value = "90 kg", range = 25, class = "computed", evidence = "Worked out from the drawn solid: 95 kg, less what overlaps." }
+removable = true
 off-first = ["bucket"]
 daily-check = "Pins in place and greased."
 
@@ -287,6 +292,7 @@ label = "Guide lever"
 function = { value = "Holds the short link to the boom and guides it. With it the bucket stays nearly level while the boom goes up, and the tilt force stays high from bottom to top." }
 material = "Cast steel"
 mass = { value = "90 kg", range = 25, class = "computed", evidence = "Worked out from the drawn solid." }
+removable = true
 off-first = ["bucket", "front-link"]
 daily-check = "Pins in place and greased."
 
@@ -297,6 +303,7 @@ label = "Lift cylinder, left"
 function = { value = "Raises the boom together with the right one. Its foot is pinned to the front frame, its rod to the boom. It holds the boom up with shut-in oil: nobody goes under a raised boom that is not propped." }
 material = "Steel, the rod chromed"
 mass = { value = "250 kg", range = 50, evidence = "192 and 279 kg on two other loaders [6] [7]." }
+removable = true
 holds-pressure = true
 daily-check = "Oil on the rod, scratches, hoses. Oil that drips: do not start."
 before-lifting = { value = ["Boom on the ground or propped", "Engine off, key with whoever works on it", "Oil pressure let off, lever moved both ways", "Left lift cylinder in slings"] }
@@ -308,6 +315,7 @@ label = "Lift cylinder, right"
 function = { value = "Raises the boom together with the left one. Both get their oil from one valve, so they always go alike." }
 material = "Steel, the rod chromed"
 mass = { value = "250 kg", range = 50, evidence = "As the left one." }
+removable = true
 holds-pressure = true
 daily-check = "Oil on the rod, scratches, hoses. Oil that drips: do not start."
 before-lifting = { value = ["Boom on the ground or propped", "Engine off, key with whoever works on it", "Oil pressure let off, lever moved both ways", "Right lift cylinder in slings"] }
@@ -319,6 +327,7 @@ label = "Tilt cylinder"
 function = { value = "One big cylinder in the middle of the machine, between the plates of the tower. Pushing out, it rolls the bucket back with its full piston; drawing in, it tips the bucket." }
 material = "Steel, the rod chromed"
 mass = { value = "270 kg", range = 50, class = "computed", evidence = "Worked out from the drawn solid, 260 kg with its rod. 222 and 283 kg on two other loaders [6] [7]." }
+removable = true
 off-first = ["bell-crank"]
 holds-pressure = true
 daily-check = "Oil on the rod, scratches, hoses. Oil that drips: do not start."
