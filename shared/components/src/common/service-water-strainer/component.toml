@@ -90,7 +90,7 @@ is = "service-water-strainer-cover"
 label = "Cover with drive, arm and screen"
 [types.cover.properties]
 off-first = { value = ["swing-bolts"] }
-before-lifting = { value = ["Shut off and drained", "Drive locked off", "Cable unplugged or long enough", "All swing bolts hang clear"] }
+before-lifting = { value = ["Drive locked off", "Cable unplugged or long enough", "Shut off and drained", "All swing bolts hang clear"] }
 before-refitting = { value = ["Screen clean and undamaged", "New rubber ring in its groove", "Nothing left in the body"] }
 
 [types.body]
@@ -111,7 +111,7 @@ material = "Steel"
 count = { value = "24 count", class = "computed", evidence = "Counted in the photograph of this size, [1] p. 1: 11 on the half that can be seen. The number is not stated anywhere for this size." }
 mass = { value = "2.2 kg", range = 0.6, class = "computed", evidence = "M24 bolt of 330 mm with eye, nut, washer and pin; the size is assumed." }
 removable = true
-before-lifting = { value = ["Shut off and drained", "Drive locked off"] }
+before-lifting = { value = ["Drive locked off", "Shut off and drained"] }
 
 [types.cover-ring]
 is = "machine-part"
