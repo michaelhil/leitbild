@@ -29,6 +29,9 @@ const SHADES: Readonly<Record<string, readonly [number, number, number, number]>
 /** Under a roof: how much of the sky's light is gone, how quickly the eye gets used to it (a share of what is left, a second), and how far from a wall the outside camera stays, m; the lamp that a machine has for it:
  *  candela, how far it shines, m, and half its cone, rad. */
 const GLOOM = .94, USED = 4, OFF = .15, LAMP = [14, 25, .55] as const;
+/** How model and run name the loads that are put on and taken off: where one hangs or stands on the machine; a load's own node (tagged `tag`), whose origin meets that place; the same load as a thing of the world,
+ *  while nobody carries it; the setting that says which one is carried. A model without such nodes has none of this. */
+const LOADS = { at: "D_load", tag: "load", node: "C_load_", thing: "load-", setting: "load" } as const;
 /** How quickly a look to the side takes the outside camera round the machine, degrees a second. */
 const ROUND = 60;
 /** Where the outside camera starts: degrees round to the left from straight ahead, so behind it and to its right; what stands to its left is in the picture too. */
@@ -105,14 +108,16 @@ export class Yard {
   /** Whether what it works with is above the picture that a head sees, its middle and so most of it. */
   away = false;
   private readonly head = { aside: 0, up: 0 }; private readonly ground = new Ground(); private readonly machine = new THREE.Group(); private readonly falling = new Falling();
-  private fields: Loose[] = []; private readonly things = new Map<string, Standing>(); /** Those one can be in; whether the eye is, how much it has got used to that, and the lamp. */ private rooms: Standing[] = []; private inside = 0; private dark = 0; private lamp?: THREE.SpotLight; private tool?: THREE.Object3D; private corners: THREE.Vector3[] = []; private heading = 0; private around?: Around; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
+  private fields: Loose[] = []; private readonly things = new Map<string, Standing>(); /** Those one can be in; whether the eye is, how much it has got used to that, and the lamp. */ private rooms: Standing[] = []; private inside = 0; private dark = 0; private lamp?: THREE.SpotLight; /** The loads of the model by their nodes' names, each with the middle of its underside in its own axes. */ private readonly loads = new Map<string, { o: THREE.Object3D; under: THREE.Vector3 }>(); private tool?: THREE.Object3D; private corners: THREE.Vector3[] = []; private heading = 0; private around?: Around; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
   /** The machine's longest side, m, and how much smaller or larger that is than usual. */ private readonly long: number; private readonly scale: number; /** The ground itself, the largest field; how high the machine is above it, m. */ private earth!: World["fields"][number]; private air = 0;
   /** What turns on and on, in groups that turn alike: how far round each is, and the discs of those that have blades. */ private readonly turns: { nodes: readonly string[]; angle: number; blurs: Blur[] }[]; private readonly calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run, turning: readonly (readonly string[])[] = []) {
     this.views = viewsOf(model.asset.manifest.datums); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     // the model is placed by a point of its floor; here its own origin stands where the run says
     const [x, y, z] = model.release.anchor, own = new THREE.Group(); own.position.set(x, z, -y); own.add(model.holder); this.machine.add(own); this.scene.add(this.machine, this.falling.mesh); for (const l of model.screenLights) l.removeFromParent();
-    this.machine.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(model.holder); box.getSize(this.size); box.getCenter(this.middle);
+    this.machine.updateMatrixWorld(true); for (const c of model.asset.manifest.components) { const o = c.tags.includes(LOADS.tag) && c.id.startsWith(LOADS.node) && model.objects.get(c.id); if (o) { const all = corners(o), [a, b] = [all[0]!, all[7]!]; this.loads.set(c.id, { o, under: new THREE.Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, a.z) }); } }
+    // on the card they stand around; here each is nowhere until the run says where, and none is part of the machine's size
+    for (const { o } of this.loads.values()) o.removeFromParent(); const box = new THREE.Box3().setFromObject(model.holder); box.getSize(this.size); box.getCenter(this.middle);
     const { joints } = model.asset.manifest; this.turns = turning.map((nodes) => ({ nodes, angle: 0, blurs: nodes.flatMap((n) => {
       const part = model.objects.get(n), j = joints.findLast((j) => j.child === n && j.type === "revolute"), on = j && model.objects.get(j.id); if (!part) return [];
       return blur(part, (on ?? part).getWorldPosition(new THREE.Vector3()), on ? new THREE.Vector3().fromArray(j!.axis!).transformDirection(on.matrixWorld) : new THREE.Vector3(0, 1, 0)) ?? [];
@@ -147,10 +152,12 @@ export class Yard {
   private put(all: World["things"]) {
     const { over } = this.ground, gone = new Set(this.things.keys()); let n = 0; this.rooms = []; for (const t of all) {
       gone.delete(t.id); let x = this.things.get(t.id);
-      if (!x) { const o = new THREE.Group(), made = thing(t.is, t.boxes); made.rotation.x = -Math.PI / 2; o.add(made); const b = new THREE.Box3().setFromObject(made); x = { o, size: b.getSize(new THREE.Vector3()), middle: b.getCenter(new THREE.Vector3()) }; this.things.set(t.id, x); this.scene.add(o); }
+      if (!x) { const o = new THREE.Group(), own = this.loads.get(t.id.replace(LOADS.thing, LOADS.node)), made = own ? new THREE.Group().add(own.o) : thing(t.is, t.boxes); if (own) { own.o.position.copy(own.under).negate(); own.o.quaternion.identity(); } made.rotation.x = -Math.PI / 2; o.add(made); const b = new THREE.Box3().setFromObject(made); x = { o, size: b.getSize(new THREE.Vector3()), middle: b.getCenter(new THREE.Vector3()) }; this.things.set(t.id, x); this.scene.add(o); }
       stand(x.o, t.at); if (t.is === "room") this.rooms.push(x); const shade = SHADES[t.is]; if (!shade || n + 1 >= over.size.length) continue;
       const c = x.middle.clone().applyEuler(new THREE.Euler(0, t.at.yaw, 0)), [along, across, much, soft] = shade; over.at[++n]!.set(x.o.position.x + c.x, x.o.position.z + c.z, Math.cos(t.at.yaw), Math.sin(t.at.yaw)); over.size[n]!.set(x.size.x * along, x.size.z * across, much, soft);
     }
+    // a load of the model is taken out before its stand is thrown away, and hangs on the machine if the run says so
+    const hold = this.model.objects.get(LOADS.at), carried = LOADS.node + this.run.settings[LOADS.setting]; for (const [id, { o }] of this.loads) { if (gone.has(id.replace(LOADS.node, LOADS.thing)) || o.parent === hold && id !== carried) o.removeFromParent(); if (id === carried && hold && !o.parent) { hold.add(o); o.position.set(0, 0, 0); o.quaternion.identity(); } }
     for (const id of gone) { this.clear(this.things.get(id)!.o); this.things.delete(id); } for (const s of over.size.slice(n + 1)) s.set(0, 0, 0, 1);
   }
   private clear(o: THREE.Object3D) { o.removeFromParent(); o.traverse((m) => { if (m instanceof THREE.Mesh) { m.geometry.dispose(); if (m instanceof THREE.InstancedMesh) m.dispose(); for (const x of [m.material].flat()) x.dispose(); } }); }
