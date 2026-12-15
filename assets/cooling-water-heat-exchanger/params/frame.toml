@@ -83,4 +83,4 @@ plate_gasket = { value = [[0.2, 0, 0]], unit = "m", range = 0.1, class = "assume
 
 # Where people stand to work at it (spec [work]).
 [people]
-decks = { value = [1200, 2400], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "layout", evidence = "Job notes: platforms on both long sides at about these heights, the upper one with a rail or a harness; our own." }
+decks = { value = [1200, 2400], unit = "mm", label = "Heights of the two platforms", range = 200, class = "assumed", basis = "convention", tier = "layout", evidence = "Job notes: platforms on both long sides at about these heights, the upper one with a rail or a harness; our own." }
