@@ -298,7 +298,7 @@ label = "Chest compression device"
 function = { value = "Presses on the chest in a steady rhythm, so that nobody has to stand and do it. Not every ambulance carries one. On the top shelf of the rack by the side door, 1.04 m over the floor: it is taken down from inside." }
 material = "Plastic housing, electric drive, battery"
 mass = { value = "8 kg", range = 1.5, class = "document", evidence = "[17] p. 3: with its battery. Norwegian lists have 7.8 kg [19] p. 3 and 10.6 kg [20] p. 4." }
-density = { value = "560 kg/m3", class = "computed", evidence = "8 kg over the 14.2 l its closed shape holds." }
+density = { value = "860 kg/m3", class = "computed", evidence = "8 kg over the 9.3 l its closed shape holds." }
 removable = true
 
 [types.oxygen-supply]
