@@ -139,6 +139,7 @@ mass = { value = "3.5 kg", range = 1, class = "computed", evidence = "As drawn."
 removable = true
 off-first = ["guide"]
 before-lifting = { value = ["Notches up to the seat counted and written down", "Pin of the lower ring out"] }
+before-refitting = { value = ["Nothing in the nozzle: seen with a lamp by a second person"] }
 
 [types.spindle]
 is = "machine-part"
@@ -169,7 +170,7 @@ material = { value = "Alloy steel", class = "document", evidence = "[2] p. 10." 
 mass = { value = "83 kg", range = 20, class = "computed", evidence = "Wire 54 mm, 249 mm across, 7.5 turns, all ours; 457 long when shut." }
 removable = true
 off-first = ["yoke"]
-before-lifting = { value = ["Lower plate not stuck to it", "Nobody under the load"] }
+before-lifting = { value = ["Lower plate not stuck to it", "Nobody under the spring"] }
 
 [types.spring-washer]
 is = "machine-part"
@@ -190,16 +191,27 @@ function = { value = "Cross beam over the spring. The hollow screw in it presses
 material = { value = "Cast carbon steel; screw of aluminium bronze", class = "document", evidence = "[2] p. 10." }
 mass = { value = "70.5 kg", range = 15 }
 removable = true
-off-first = ["cap"]
-before-lifting = { value = ["How far the spindle stands above the screw measured and written down", "Spring slack: tool on, screw turned back flush with the yoke, tool let go slowly", "Both nuts turned off evenly, in turns", "Nobody under the load"] }
+off-first = ["cap", "yoke-nut"]
+before-lifting = { value = ["Nobody under the load"] }
+
+[types.yoke-nut]
+is = "machine-part"
+label = "Nut of the yoke"
+[types.yoke-nut.properties]
+function = { value = "Holds the yoke down on its rod. While the spring is pressed, the two nuts hold its whole push: so it is made slack before they are touched." }
+material = "Alloy steel"
+mass = { value = "0.6 kg", range = 0.15, class = "computed", evidence = "One nut: 2.375 inch across flats ([3] p. 51), as high as the rod is thick (ours)." }
+count = "2 count"
+removable = true
+before-lifting = { value = ["How far the spindle stands above the screw measured and written down", "Spring slack: tool on, screw turned back flush with the yoke, tool let go slowly"] }
 
 [types.yoke-rod]
 is = "machine-part"
-label = "Yoke rod with its nuts"
+label = "Yoke rod with the nut under the body"
 [types.yoke-rod.properties]
 function = { value = "Two long bolts from the body to the yoke. Between them they carry the whole spring." }
 material = { value = "Alloy steel", class = "document", evidence = "[2] p. 10." }
-mass = { value = "24 kg", range = 6, evidence = "One rod." }
+mass = { value = "23.4 kg", range = 6, evidence = "One rod with its lower nut; the nut on the yoke, 0.6 kg, is a part of its own." }
 count = "2 count"
 removable = true
 off-first = ["yoke"]
@@ -212,7 +224,7 @@ function = { value = "Keeps hands and rain off the screw. Pulling the long lever
 material = { value = "Iron or steel", class = "document", evidence = "[2] p. 10." }
 mass = { value = "18 kg", range = 5 }
 removable = true
-before-lifting = { value = ["Pin and short lever out", "Cap screw loose"] }
+before-lifting = { value = ["Cap screw loose"] }
 
 [parts]
 body = { is = "./body" }
@@ -227,4 +239,5 @@ spring = { is = "./spring" }
 spring-washer = { is = "./spring-washer" }
 yoke = { is = "./yoke" }
 yoke-rod = { is = "./yoke-rod" }
+yoke-nut = { is = "./yoke-nut" }
 cap = { is = "./cap" }

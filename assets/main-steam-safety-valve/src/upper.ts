@@ -95,7 +95,7 @@ export const components: GroupModule["components"] = {
     const lock = k.translate(nut(k, lf, lh, sd, fine), [0, 0, y1]);
     return [k.part("cast_paint", cast), k.part("bronze", threaded, head), k.part("fastener", lock)];
   },
-  C_yoke_nuts(c) {
+  C_yoke_nut(c) {
     const k = c.kit, place = c.p("rods.place"), [flats, h] = c.arr("rods.nut") as Vec2, thin = c.arr("rods.rod")[0]!, { y1 } = stack(c);
     return k.part("fastener", at(k, nut(k, flats, h, thin + look(c).s, c.p("look.fine")), [[0, place, y1], [0, -place, y1]], Math.PI / 6));
   },

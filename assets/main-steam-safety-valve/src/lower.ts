@@ -72,7 +72,7 @@ export const components: GroupModule["components"] = {
   },
 
   C_lower_ring(c) {
-    const [d, di, z0, z1] = c.arr("lower_ring.ring") as number[] as [number, number, number, number], [w, deep] = c.arr("lower_ring.notches") as Vec2, { e } = look(c), ro = d / 2, ri = di / 2;
+    const [d, di, z0, z1] = c.arr("lower_ring.ring") as number[] as [number, number, number, number], [w, deep] = c.arr("lower_ring.notches") as Vec2, { e } = look(c), ro = d / 2, ri = di / 2 + c.p("look.proud");
     const profile = spun([[ri, z0], [ro - e, z0], [ro, z0 + e], [ro, z1 - e], [ro - e, z1], [ri + e * 4, z1], [ri, z1 - e * 4]]);
     return c.kit.part("ring_steel", notched(c, ro, z0, z1, w, deep, c.p("lower_ring.notch_count"), profile));
   },
@@ -108,7 +108,7 @@ export const components: GroupModule["components"] = {
   },
 
   C_cover_plate(c) {
-    const k = c.kit, { small: cell, fine, e } = look(c), [fil] = c.arr("body.fillet") as Vec2, b1 = c.arr("body.belly")[3]!, [cd, ctop] = c.arr("cover.cover") as Vec2, [hd, hdeep] = c.arr("cover.hollow") as Vec2, hole = c.p("cover.hole");
+    const k = c.kit, { small: cell, fine, e, s } = look(c), [fil] = c.arr("body.fillet") as Vec2, b1 = c.arr("body.belly")[3]!, [cd, ctop] = c.arr("cover.cover") as Vec2, [hd, hdeep] = c.arr("cover.hollow") as Vec2, hole = c.p("cover.hole");
     const [bd, bh] = c.arr("cover.boss") as Vec2, [vd, vb, vz, vx, vfrom] = c.arr("cover.vent") as number[] as [number, number, number, number, number], [studD, studC] = c.arr("body.studs") as number[] as [number, number], n = c.p("body.stud_count"), [nf, nh] = c.arr("cover.nut") as Vec2;
     const foot = coverFoot(c), gap = c.p("look.proud"), [bo, bi] = c.arr("body.belly") as Vec2;
     const plate = join(fil / 2, rod([0, 0, foot], [0, 0, ctop], cd / 2, e * 2), rod([0, 0, ctop - e], [0, 0, ctop + bh], bd / 2, e * 2));
@@ -117,6 +117,6 @@ export const components: GroupModule["components"] = {
       ringed(rod([studC / 2, 0, foot - e], [studC / 2, 0, ctop + e], studD / 2 + e / 2), n, Math.PI / n));
     const cast = solidOf(k, f, { min: [-vx - e, -cd / 2 - e, Math.min(b1, vz - vd / 2)], max: [cd / 2 + e, cd / 2 + e, ctop + bh], cell, fine, crease: 40 });
     const gasket = k.rotate(turned(k, [[bi / 2 + e, b1 + gap], [bo / 2 - e, b1 + gap], [bo / 2 - e, foot], [bi / 2 + e, foot]], n * 8, { holes: { count: n, pitch: studC / 2, radius: studD / 2 + e / 2, sides: SMALL } }), [0, 0, 1], Math.PI / n);
-    return [k.part("cast_paint", cast), k.part("fastener", at(k, nut(k, nf, nh, studD, fine), circle(n, studC / 2, ctop, Math.PI / n))), k.part("gasket", gasket)];
+    return [k.part("cast_paint", cast), k.part("fastener", at(k, nut(k, nf, nh, studD + s, fine), circle(n, studC / 2, ctop, Math.PI / n))), k.part("gasket", gasket)];
   },
 };

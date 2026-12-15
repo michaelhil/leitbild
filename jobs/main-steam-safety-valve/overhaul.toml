@@ -1,0 +1,287 @@
+# Take the safety valve apart for its overhaul and put it back together, the body left on its line. Written for understanding and planning.
+# Checked against the valve's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
+job = "Take it apart for overhaul"
+about = "The valve is taken apart down to its nozzle, on its line, every part is looked at, and it is put back together to the numbers written down on the way. The dangerous moment comes early: until its spring is made slack, two nuts at head height hold a push of twelve tonnes."
+basis = "The order of taking apart is that of the maker's manual for the boiler valve of the same type, seat and lift ([3] in the sources of the valve, pages 23 to 25); putting together goes the same way back (pages 34 to 40). Ours, and marked so in the steps: making the spring slack before the nuts of the yoke are touched (the manual says only that both nuts come off, evenly; we take the order it gives for putting together, page 40, and that of [1] page 46, backwards), the platforms and the hoist, lifting the spring in a sling, and the cover over the nozzle. People and hours are our own estimates; we found no published time for this job to compare them with. They leave out the overhaul itself, waiting and the test on steam."
+note = "Fictional valve: its sizes and weights are those of the maker's boiler valve with the same seat and lift, and a nuclear valve of this size may weigh about twice as much. No maintenance planner has read this job yet. For understanding and planning, not for carrying out work."
+start = ["Line shut off, drained, vented, locked and tagged", "No pressure left, shown at an open drain, and cold enough to touch", "New gaskets, split pins and seals on site"]
+
+[gear.chain-hoist]
+label = "Chain hoist on the beam over the valve"
+carries = "500 kg"
+
+[things.nozzle-cover]
+label = "Cover over the nozzle"
+over = "lower-ring"
+
+[[step]]
+id = "set-up"
+do = "Set up platforms and the hoist"
+say = "The lever is no proof that the line is empty: at low pressure it does not lift the disc ([1] page 24). Put a step platform on each side of the valve (ours): the top of the cap stands 2.44 m above the platform, the nuts of the yoke 2.2 m. Hang a chain hoist on the beam over the valve, its hook about 3.5 m above the platform, so that the spring can be lifted clear of the spindle (ours, from the spindle's height as drawn). Rope off the space before the outlet of this valve and of the valves beside it."
+show = ["cap", "yoke"]
+wrong = "Somebody works at head height from a box, or the hook hangs too low and the spring is wrestled off the spindle by hand."
+who = ["2 mechanics"]
+hours = [1, 2]
+
+[[step]]
+id = "cap-off"
+do = "Take off the levers and the cap"
+say = "Pull the pin of the short lever and take the lever out. Then lift off the cap with the long lever on it, 18 kg at head height ([3] page 23)."
+off = ["lever_pin", "short_lever", "cap_shell"]
+hold = { ask = "Have the seals of the cap and of the ring pins been broken by the person who may, and is the cap screw loose?", by = "the valve engineer", then = ["Cap screw loose"] }
+wrong = "The cap slips off the step platform onto somebody below."
+who = ["1 mechanic", "1 valve engineer"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "release-nut-off"
+do = "Take off the release nut and measure the spindle"
+say = "Pull the split pin and run the release nut off the spindle ([3] page 23). Then measure how far the top of the spindle stands above the screw, and write it down: this number brings the set pressure back."
+off = ["release_nut"]
+show = ["spindle"]
+wrong = "Without the number the valve has to be set again on steam, by trial."
+who = ["1 mechanic", "1 valve engineer"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "slacken"
+do = "Make the spring slack (ours)"
+say = "Set the hydraulic tool on the top of the spindle ([1] page 28, figure 12) and let it pull until the spring comes off the screw. Loosen the lock nut, turn the screw back until it is flush with the yoke, and let the tool go slowly. Now the spring no longer pushes on the screw, and the nuts of the yoke hold nothing. Ours: the manual of the boiler valve says only that both nuts come off, evenly ([3] page 23)."
+show = ["yoke", "spring"]
+hold = { ask = "Is it written down how far the spindle stands above the screw, does the tool pull more than the spring pushes, and is nobody's head over the yoke?", by = "the valve engineer", then = ["How far the spindle stands above the screw measured and written down"] }
+critical = "Until the spring is slack, the two nuts hold its whole push, 120 kN. The rods end 50 mm above the yoke: nuts simply undone would leave the last turns of their thread holding about 26 kN at head height (calculated with our spring)."
+wrong = "The tool is let go at once: the screw takes the push back with a jolt."
+then = ["Spring slack: tool on, screw turned back flush with the yoke, tool let go slowly"]
+facts = ["spring-force", "spring-energy"]
+who = ["2 mechanics", "1 valve engineer"]
+hours = [0.5, 1]
+
+[[step]]
+id = "nuts-off"
+do = "Undo the two nuts of the yoke"
+say = "From a step of 0.8 m on the platform: from there a small and a tall person both see the two nuts; whether a small person reaches them is too close to call. They were done up to 1,152 to 1,491 N.m ([3] page 35), more than one person gives on a 1.2 m bar: use a torque multiplier. Undo them evenly, in turns ([3] page 23)."
+off = ["yoke-nut"]
+wrong = "One nut run off before the other: the yoke tilts and jams on its rods."
+facts = ["yoke-nut-size", "yoke-nut-torque", "yoke-nut-force"]
+who = ["2 mechanics"]
+hours = [0.5, 1]
+
+[[step]]
+id = "yoke-off"
+do = "Lift off the yoke"
+say = "Sling round the yoke, not round its screw. Lift it straight up over the spindle, 70 kg, and set it down on wood ([3] page 24)."
+off = ["yoke"]
+lift = "chain-hoist"
+hold = { ask = "Is the sling round the yoke, and is everybody out from under it?", by = "the mechanic who gives the signals", then = ["Nobody under the load"] }
+wrong = "The yoke swings on the hook against the head of somebody on the step."
+who = ["2 mechanics"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "plates-off"
+do = "Take off the thrust bearing and the upper spring plate"
+say = "Lift them off the top of the spring by hand ([3] page 24)."
+off = ["thrust_bearing", "upper_spring_washer"]
+who = ["1 mechanic"]
+hours = [0.1, 0.25]
+
+[[step]]
+id = "spring-off"
+do = "Lift off the spring"
+say = "Mark its top. Put the sling through the spring, never just its coils on a hook (ours: [3] page 11 forbids lifting the valve by its spring). Lift it straight up until it is clear of the spindle, 83 kg: its bottom has to rise to 2.17 m above the inlet face, more than the 1.98 m the maker gives as the height needed to take it apart, because the spindle still stands. The spindle's top is drawn by us: look, do not trust the number."
+off = ["spring"]
+lift = "chain-hoist"
+hold = { ask = "Does the lower plate stay on the spindle when the spring is lifted a little, and is nobody under the spring?", by = "the mechanic who gives the signals", then = ["Lower plate not stuck to it", "Nobody under the spring"] }
+wrong = "The lower plate sticks to the spring and falls off it later, from above head height."
+facts = ["spring-free-length", "dismantling-height"]
+who = ["2 mechanics"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "lower-plate-off"
+do = "Take off the lower spring plate"
+say = "Lift it off the spindle by hand ([3] page 24)."
+off = ["lower_spring_washer"]
+who = ["1 mechanic"]
+hours = [0.1, 0.25]
+
+[[step]]
+id = "cover-off"
+do = "Take off the cover"
+say = "Count the notches of the overlap collar on the spindle and write them down; mark the cover against the body. Run off its ten nuts, lift the cover up over the spindle, 35 kg, and set it down on its side ([3] page 24). From here the body is open: tie on every tool that is used above it."
+off = ["cover-plate"]
+lift = "chain-hoist"
+wrong = "A tool or a nut falls into the open body."
+who = ["2 mechanics"]
+hours = [0.5, 1]
+
+[[step]]
+id = "spindle-out"
+do = "Lift out the spindle with the disc"
+say = "Two people lift the spindle with the disc and its holder straight up out of the guide, 28 kg in all, and lay it down so that the face of the disc never touches the ground ([3] page 24)."
+off = ["spindle"]
+cut = true
+wrong = "The disc's face is scratched on the floor: the valve leaks when it is back."
+who = ["2 mechanics"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "disc-off"
+do = "Take the disc and its holder off the spindle"
+say = "Hold the spindle in a vice with soft jaws, unscrew the disc and take off the holder ([3] page 24)."
+off = ["disc", "disc-holder"]
+who = ["1 mechanic"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "guide-out"
+do = "Lift out the guide"
+say = "Lift the guide with its ring straight up out of the body, 20 kg ([3] page 25)."
+off = ["guide"]
+cut = true
+hold = { ask = "Are the two depths written down, from the guide to the seat and to its ring, and is the pin of the upper ring out?", by = "the valve engineer", then = ["Place of the ring measured and marked", "Pin of the upper ring out"] }
+wrong = "Without the depths the ring cannot be set back where it was: the valve pops and shuts at other pressures."
+who = ["2 mechanics", "1 valve engineer"]
+hours = [0.5, 1]
+
+[[step]]
+id = "lower-ring-out"
+do = "Take off the lower ring and cover the nozzle"
+say = "Unscrew the ring off the nozzle. Put the cover over the nozzle at once (ours). The nozzle and the rods stay in, if nothing is wrong with them ([3] page 25). Keep the parts of this valve together: they fit no other."
+off = ["lower-ring"]
+on = ["nozzle-cover"]
+cut = true
+hold = { ask = "Has a straight edge been laid across the seat, the ring turned up to it and its notches counted and written down, and is the pin of the lower ring out?", by = "the valve engineer", then = ["Notches up to the seat counted and written down", "Pin of the lower ring out"] }
+wrong = "Without the count the ring cannot be set back where it was."
+who = ["1 mechanic", "1 valve engineer"]
+hours = [0.5, 1]
+
+[[step]]
+id = "inspect"
+do = "Clean and look at every part"
+say = "Clean every part and look at it. Measure the spring when it stands free: 516 to 526 mm ([1] page 36). What is worn is lapped or renewed to the maker's measures; this job does not go into that."
+show = ["nozzle", "disc", "spindle", "spring"]
+cut = true
+facts = ["spring-free-length"]
+who = ["2 mechanics", "1 valve engineer"]
+hours = [4, 16]
+
+[[step]]
+id = "lower-ring-in"
+do = "Put the lower ring back"
+say = "Take the cover off the nozzle, screw the ring on up to the seat, then back by the notches counted, and put its pin in ([3] page 35)."
+off = ["nozzle-cover"]
+on = ["lower-ring"]
+cut = true
+hold = { ask = "Is everything above the valve tied on or taken away, and has a second person looked into the nozzle with a lamp and seen nothing in it?", by = "a second person", then = ["Nothing in the nozzle: seen with a lamp by a second person"] }
+critical = "With the cover off, the nozzle is open to the steam line until the disc sits on it again. What falls in now is blown against the seat at the first pop."
+wrong = "A nut left in the nozzle cuts the seat at the first pop: the valve leaks steam from then on."
+who = ["1 mechanic", "1 valve engineer"]
+hours = [0.5, 1]
+
+[[step]]
+id = "guide-in"
+do = "Put the guide back"
+say = "Lower the guide with its ring into the body, set the ring to the two depths written down, and put its pin in ([3] page 36)."
+on = ["guide"]
+cut = true
+who = ["2 mechanics", "1 valve engineer"]
+hours = [0.5, 1]
+
+[[step]]
+id = "disc-on"
+do = "Put the holder and the disc on the spindle"
+say = "Holder on the spindle, disc screwed on. The disc has to rock a little on the ball end of the spindle: then it sits flat on the seat ([3] page 36)."
+on = ["disc", "disc-holder"]
+who = ["1 mechanic"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "spindle-in"
+do = "Lower the spindle with the disc into the guide"
+say = "Two people lower it straight down until the disc sits on the seat; the face of the disc never touches anything on the way ([3] page 37)."
+on = ["spindle"]
+cut = true
+who = ["2 mechanics"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "cover-on"
+do = "Put the cover back"
+say = "New gasket, the overlap collar at its counted notch, the marks lined up. Ten nuts, crosswise, to 136 N.m for 3/4 inch ([3] page 38). Then measure the lift: 28.7 mm and at most 1.3 mm more ([1] page 45)."
+on = ["cover-plate"]
+lift = "chain-hoist"
+facts = ["lift"]
+wrong = "A lift too short and the valve lets out less steam than it is certified for."
+who = ["2 mechanics", "1 valve engineer"]
+hours = [0.5, 1]
+
+[[step]]
+id = "lower-plate-on"
+do = "Put the lower spring plate back"
+say = "Set it on the cone of the spindle ([3] page 39)."
+on = ["lower_spring_washer"]
+who = ["1 mechanic"]
+hours = [0.1, 0.25]
+
+[[step]]
+id = "spring-on"
+do = "Lower the spring onto its plate"
+say = "Its marked end up, in the sling, straight down over the spindle onto the lower plate ([3] page 39)."
+on = ["spring"]
+lift = "chain-hoist"
+who = ["2 mechanics"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "plates-on"
+do = "Put the upper spring plate and the thrust bearing back"
+say = "By hand, on top of the spring ([3] page 39)."
+on = ["upper_spring_washer", "thrust_bearing"]
+who = ["1 mechanic"]
+hours = [0.1, 0.25]
+
+[[step]]
+id = "yoke-on"
+do = "Lower the yoke over the rods"
+say = "With its screw still turned back, straight down over the spindle and the rods onto the thrust bearing ([3] page 40)."
+on = ["yoke"]
+lift = "chain-hoist"
+who = ["2 mechanics"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "nuts-on"
+do = "Do up the nuts of the yoke"
+say = "From the step, with the torque multiplier: evenly, in turns, to 1,152 to 1,491 N.m ([3] page 35), while the screw is still turned back ([3] page 40)."
+on = ["yoke-nut"]
+facts = ["yoke-nut-torque"]
+who = ["2 mechanics"]
+hours = [0.5, 1]
+
+[[step]]
+id = "spring-set"
+do = "Press the spring back to its number"
+say = "Hydraulic tool on the top of the spindle, the spring pulled up, the screw turned in until the spindle stands above it by the number written down, the tool let go slowly, the lock nut tight ([1] page 46)."
+show = ["spring", "yoke"]
+wrong = "Set by feel, not by the number: the valve opens at another pressure."
+who = ["2 mechanics", "1 valve engineer"]
+hours = [0.5, 1]
+
+[[step]]
+id = "cap-on"
+do = "Put the release nut, the cap and the levers back"
+say = "Release nut on the spindle with a new split pin, a little play left under the fork of the short lever. Cap on, its screw tight; short lever and its pin in ([3] page 40)."
+on = ["release_nut", "cap_shell", "short_lever", "lever_pin"]
+who = ["1 mechanic", "1 valve engineer"]
+hours = [0.25, 0.5]
+
+[[step]]
+id = "hand-back"
+do = "Hand the valve back"
+say = "Count tools and parts, take the hoist and the platforms away, and hand the line back to the control room. On steam, three pops ten minutes apart that do not drift prove the setting ([1] page 23)."
+hold = { ask = "Are the gags off every valve of this line, each one shown; is the vent of the cover open; is the set pressure to be tested on the bench or first thing when the line is hot; is the lever free with a little play at its nut; are cap and ring pins sealed?", by = "the valve engineer", then = ["Gags off every valve of this line, each one shown", "Vent of the cover open, nothing in it", "Set pressure tested on the steam bench, or first thing when the line is hot", "Lever free, a little play at its nut", "Cap and ring pins sealed"] }
+critical = "A gag left on, or a vent plugged, and the line has one safety valve fewer than it needs."
+wrong = "The line is heated with this valve still gagged: it cannot open."
+who = ["1 mechanic", "1 valve engineer"]
+hours = [0.5, 1]

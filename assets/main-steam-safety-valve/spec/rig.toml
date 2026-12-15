@@ -171,10 +171,10 @@ label = "Nuts under the body's ears"
 parent = "C_main_steam_safety_valve"
 group = "upper"
 label = "Yoke with its screw"
-[nodes.C_yoke_nuts]
-parent = "C_yoke"
+[nodes.C_yoke_nut]
+parent = "C_main_steam_safety_valve"
 group = "upper"
-label = "Nuts on the yoke"
+label = "Nuts of the yoke"
 
 # ---- the cap and the lifting gear
 [nodes.C_cap]
@@ -393,7 +393,7 @@ C_lever_pin = { moves = "ways.lever_pin" }
 C_short_lever = { moves = "ways.short_lever" }
 C_cap_shell = { moves = "ways.cap_shell" }
 C_release_nut = { moves = "ways.release_nut" }
-C_yoke_nuts = { moves = "ways.yoke_nuts" }
+C_yoke_nut = { moves = "ways.yoke_nut" }
 C_yoke = { moves = "ways.yoke" }
 C_thrust_bearing = { moves = "ways.thrust_bearing" }
 C_upper_spring_washer = { moves = "ways.upper_spring_washer" }
@@ -419,7 +419,7 @@ points = [["-lever.pin[0] - sqrt(lever.length * lever.length - (stack.top - leve
 stand = ["-lever.pin[0] - sqrt(lever.length * lever.length - (stack.top - lever.pin[1] - lever.eye_z) * (stack.top - lever.pin[1] - lever.eye_z)) - lever.eye[0] / 2 - 0.25", "0", "-stack.platform"]
 on = "platform"
 [work.yoke_nuts]
-node = "C_yoke_nuts"
+node = "C_yoke_nut"
 label = "Nuts on the yoke"
 things = "nuts"
 points = [["-rods.nut[0] / 2", "rods.place", "yoke.yoke[2] + rods.nut[1] / 2"], ["-rods.nut[0] / 2", "-rods.place", "yoke.yoke[2] + rods.nut[1] / 2"]]
