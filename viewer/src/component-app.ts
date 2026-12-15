@@ -50,14 +50,14 @@ export async function startComponentApp() {
   /** What is drawn at this moment: while something moves, or is being slid, ahead of the address. `apart`: how many steps it is taken apart.
    *  `framed`: what the camera was last turned to, empty before the first time. */
   let look: Look = PLAIN, apart = 0, framed = "", beside: boolean | undefined, stood: Scene | undefined, view: ComponentView | undefined, ready: Promise<boolean> | undefined;
-  let turn = 0, find = "", moreOpen = false, seen = new Set<string>(), words: string[] = [], later = 0;
+  let turn = 0, going = 0, find = "", moreOpen = false, seen = new Set<string>(), words: string[] = [], later = 0;
   const to = (change: At) => hrefOf({ ...at, ...change });
   /** At rest only: a browser stops listening to a page that changes its address too often. */
   const write = () => { clearTimeout(later); later = 0; if (hrefOf(at) !== (location.hash || "#")) try { history.replaceState(null, "", hrefOf(at)); } catch { later = window.setTimeout(write, 1000); } };
   const put = (change: At) => { at = { ...at, ...change }; relink(inside); clearTimeout(later); later = window.setTimeout(write, 250); };
   const say = (change: At) => { put(change); entitle(); picture(false); }, set = (change: At) => { put(change); void go(); };
   const copy = linkButton(() => { write(); return location.href; });
-  (window as unknown as { __components: unknown }).__components = { get view() { return view; }, look: () => look, at: () => at };
+  (window as unknown as { __components: unknown }).__components = { get view() { return view; }, look: () => look, at: () => at, get going() { return going > 0; } };
   const cards = new Map<string, Promise<ComponentCard>>();
   const cardOf = (id: string) => { let c = cards.get(id); if (!c) cards.set(id, c = read<ComponentCard>(`/components/${encodeURIComponent(id)}.json`)); return c; };
   const release = () => releases.find((r) => r.id === card?.release), people = releases.find((r) => r.peopleUrl && !r.retained);
@@ -348,8 +348,9 @@ export async function startComponentApp() {
       person: at.person === (tall() ? "no" : "yes") ? at.person : undefined,
       view: [2, 6].includes(turned.length) && turned.every(Number.isFinite) ? at.view : undefined };
   }
-  /** Shows what the address says. */
-  async function go() {
+  /** Shows what the address says. `going`: on its way there; the panel may still be that of the address before. */
+  async function go() { going++; try { await follow(); } finally { going--; } }
+  async function follow() {
     if (card?.id !== at.id) delete stage.dataset.state; const mine = ++turn, next = list.some((x) => x.id === at.id) ? await cardOf(at.id!) : undefined; if (mine !== turn) return;
     run?.stop(); run?.aside?.remove(); reaching?.aside.remove(); run = reaching = undefined; gone = "";
     if (card !== next || !next) { view?.halt(); card = next; look = PLAIN; apart = 0; framed = ""; beside = undefined; ready = undefined; }

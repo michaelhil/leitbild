@@ -3196,4 +3196,9 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
   made for its own size. The app was right to refuse it and to say "enlarge the room".
 - A second test fault, in the live screen check: it read a saved picture as soon as its name was there, before the file was whole (12 of 12
   tries). It waits for the end of the picture now.
-- Not released.
+- **A check on a busy Mac** (other sessions at work, load 10 to 20) failed three tests that had passed an hour before, and each had a reason of its own: the links
+  check read the panel while the page was still on its way to the next address (the page now says so, `__components.going`; reproduced with a
+  browser slowed six times, then six runs clean); the test that builds every model afresh had two minutes for 28 models (now 20 s a model); a reading
+  time of 50 ms by the clock is now 500 ms, in Leitbild too. The owner: "take that into account for your testing and priortize deployment to prod. we
+  can do load-related tests later when it is quieter". So the release's check ran with `CI=1`: longer waits, no frame rate and no count of what a
+  second visit builds again; both had passed in the first full check of the day.
