@@ -153,7 +153,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
   canvas.onpointermove = (e) => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; fresh = true; if (yard.eye === OUTSIDE) { from = [e.clientX, e.clientY]; yard.round.turn -= dx * .3; yard.round.up = Math.min(80, Math.max(yard.lowest, yard.round.up + dy * .25)); } else wishes.look(Math.max(-1.6, Math.min(1.6, dx / 300)), Math.max(-1, Math.min(1, dy / 250))); };
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (yard.eye === OUTSIDE) { const [least, most] = yard.range; yard.round.away = Math.min(most, Math.max(least, yard.round.away * Math.exp(e.deltaY * .0012))); fresh = true; } }, { passive: false });
 
-  const watch = new ResizeObserver(() => { const { width, height } = o.stage.getBoundingClientRect(); wide = Math.max(1, Math.round(width)); high = Math.max(1, Math.round(height)); renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(POINTS / (wide * high)))); renderer.setSize(wide, high, false); lie(); fresh = true; }); o.stage.prepend(root); watch.observe(o.stage);
+  const watch = new ResizeObserver(() => { const { width, height } = o.stage.getBoundingClientRect(); wide = Math.max(1, Math.round(width)); high = Math.max(1, Math.round(height)); renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(POINTS / (wide * high)))); renderer.setSize(wide, high, false); lie(); fresh = true; }); o.stage.prepend(root); watch.observe(o.stage); /* its words change after it is laid: it is laid again at its new size */ const laid = new ResizeObserver(() => lie()); laid.observe(hud);
   const { width, height } = o.stage.getBoundingClientRect(); wide = width; high = height; look((views.find((v) => v.id === o.eye) ?? views[0]!).id); changed(); hud.classList.add("dr-waits"); open(!simple, false);
   (window as unknown as { __drive: unknown }).__drive = { yard, renderer, input, get run() { return o.run(); }, again() { fresh = true; } };      // for tools that look at it
   return {
@@ -177,6 +177,6 @@ export async function openDrive(o: Asks): Promise<Drive> {
       } next.hidden = !lost; says.hidden = !warns && !text;
     },
     begin() { rises = false; lesson?.begin(); light(); input.begin(); above = heard = undefined; for (const l of levers) l.free(); yard.begin(o.run()); changed(); hud.classList.add("dr-waits"); hud.classList.remove("dr-begun"); open(!simple, false); }, changed,
-    stop() { sound?.stop(); watch.disconnect(); input.dispose(); yard.dispose(); disposeRoomAsset(asset); renderer.dispose(); renderer.forceContextLoss(); root.remove(); shell.classList.remove("cp-driven", "cp-asked"); if (panel) panel.inert = inert; },
+    stop() { sound?.stop(); watch.disconnect(); laid.disconnect(); input.dispose(); yard.dispose(); disposeRoomAsset(asset); renderer.dispose(); renderer.forceContextLoss(); root.remove(); shell.classList.remove("cp-driven", "cp-asked"); if (panel) panel.inert = inert; },
   };
 }
