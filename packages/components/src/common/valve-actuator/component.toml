@@ -1,0 +1,270 @@
+# One electric actuator with a hand wheel, as it sits on a gate valve of 250 mm. Fictional: no real actuator has all these values.
+# For understanding and planning, not for carrying out work.
+# Chosen: a middle size with a 12 inch hand wheel and the 60 ft-lb four-pole motor that a public laboratory has measured at 100 to 60 %
+# of its voltage ([1]). Outside sizes, weight, ratings and hand-wheel ratios are all published for this one size.
+#
+# Does the value set fit together? (own arithmetic)
+#   gears       motor 1,440 rpm / 56.64 = 25.4 rpm at the stem nut; the maker allows 10 to 250.
+#   motor       81.3 N.m x 56.64 x 0.40 (pull-out efficiency) = 1,842 N.m at full voltage, more than the gears may carry (1,152 N.m for this motor and ratio; the brochure's 1,491 is the size's most, by speed): the torque
+#               switch has to stop it, at 1,100.
+#               at 80 %: 48.0 x 56.64 x 0.40 = 1,087 N.m. at 70 %: 35.7 x 56.64 x 0.40 = 809 N.m. The valve needs 968 N.m to shut at full difference of pressure and 761 to open:
+#               it shuts at 80 %, stalls at 70 %, and still opens at 70 %, with 6 % to spare.
+#   hand        25.3 turns of the wheel for one turn of the stem nut; 968 / (25.3 x 0.30) = 128 N.m at the wheel = 836 N at its rim (radius 0.1525 m).
+#   length      719 + 333 + 102 = 1,154 mm from the end of the motor to the end of the grip.
+# Page numbers are those printed on the pages; where a file counts differently the PDF page is added.
+label = "Valve actuator"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Opens and shuts a valve by motor, and by hand when there is no power. It stops by itself when the valve has arrived or pushes too hard.", label = "What it does" }
+sources = { value = [
+  "[1] Motor-operated valve actuator motor and gearbox testing, NUREG/CR-6478, a public laboratory for the US regulator, 1997, https://www.osti.gov/servlets/purl/515583, read",
+  "[2] Maker's sales brochure with dimension tables, about 2000, https://acrodyne.com.au/wp-content/uploads/smb_sales_brochure.pdf, read",
+  "[3] Maker's brochure LMENBR1400, 2018, https://www.fergusonindustrial.com/wp-content/uploads/2022/09/LMENBR1400_EN_SMB.pdf, read",
+  "[4] Design calculation of a plant with the maker's sheet SEL-11, Standard hand-wheel ratios, 1991, https://www.nrc.gov/docs/ML1715/ML17157A873.pdf, read",
+  "[5] Motor-operated valves course manual, section 2.3.2, training centre of the US regulator, 2010, https://www.nrc.gov/docs/ML1134/ML11346A631.pdf, read",
+  "[6] The same course, procedures for taking apart, https://www.nrc.gov/docs/ML1134/ML11346A630.pdf, read",
+  "[7] Gate valve and motor-operator research findings, NUREG/CR-6100, 1995, https://www.osti.gov/servlets/purl/106407, read",
+], label = "Sources" }
+# how big it is
+length = { value = "1154 mm", unit = "mm", range = 10, label = "Length, motor to grip of the hand wheel", class = "computed", evidence = "719 + 333 + 102 mm, [2] p. 18." }
+width = { value = "576 mm", unit = "mm", range = 10, label = "Width, back of the housing to the switch cover", class = "computed", evidence = "427 mm from the stem to the cover ([2] p. 18) and half the mounting base, 145 mm, and 4 mm for the round housing behind." }
+height = { value = "282 mm", unit = "mm", range = 5, label = "Height of the housing above its base", class = "document", evidence = "[2] p. 18, table, letter V. The hand wheel reaches from 16 to 320 mm, the motor from 2 mm below the base to 303 mm." }
+mass = { value = "261 kg", allowed = [209, 270], label = "Mass, complete", class = "document", evidence = "[3] p. 9: 575 lb with the largest motor, standard hand wheel, four-train switch and iron cover. The older brochure [2] p. 12 says 460 lb, 209 kg." }
+# what it can do
+highest-torque = { value = "1152 N.m", label = "Highest torque it may give", class = "document", evidence = "[7] p. 4-7, table 4-1: 850 ft-lb for this size with this motor and ratio. [3] p. 9 gives 1,100 ft-lb (1,491 N.m) as the size's commercial maximum, depending on speed." }
+highest-thrust = { value = "200 kN", unit = "kN", label = "Highest push or pull on the stem", class = "document", evidence = "[3] p. 9: 45,000 lb." }
+output-speed = { value = "25.4 rpm", allowed = [10, 250], label = "Speed of the stem nut", class = "computed", evidence = "1,440 rpm over the gear ratio; [3] p. 9 allows 10 to 250." }
+gear-ratio = { value = 56.64, label = "Motor turns for one turn of the stem nut", class = "document", evidence = "[7] p. 4-7, PDF p. 76: this size with this motor on a stem of 2.125 inches. The unit measured in [1] had 42.50." }
+gear-efficiency-running = { value = 0.50, label = "Efficiency of the gears, running", class = "document", evidence = "[1] p. 5, PDF p. 19, maker's value; measured on this size 0.41 at low load and up to 0.51, p. 31." }
+gear-efficiency-pullout = { value = 0.40, label = "Efficiency of the gears, starting and near stall", class = "document", evidence = "[1] p. 5, PDF p. 19, maker's value; the measured value fell below it close to stall, p. 31." }
+torque-switch-setting = { value = "1100 N.m", allowed = [970, 1150], label = "Torque at which it stops", class = "decided", evidence = "Above the 968 N.m this valve needs, below what the gears may carry; with a stem greased as assumed it pushes with 182 kN. Right for a thread friction of 0.13 to 0.18; below, it pushes harder than 200 kN; above, it stops before the valve is shut. The valve's facts give 0.10 to 0.20, and the thread's friction rises under load: it shuts against the full difference only while the thread stays between 0.13 and 0.18. 4.5 % below what the gears may carry." }
+# the motor, as measured
+motor-start-torque = { value = "81.3 N.m", label = "Motor, rated starting torque", class = "document", evidence = "[1] p. 5, PDF p. 19: 60 ft-lb at 460 V, 60 Hz." }
+motor-run-torque = { value = "16.3 N.m", label = "Motor, rated running torque", class = "computed", evidence = "20 % of the starting torque, [3] p. 6." }
+motor-speed = { value = "1440 rpm", allowed = [1400, 1480], label = "Motor, speed at light load", class = "decided", evidence = "Four poles on a 50 Hz grid. The measured motor ran at about 1,750 rpm on 60 Hz, 97 % of the field's speed, with almost no load." }
+motor-voltage = { value = "400 V", allowed = [380, 415], label = "Motor, voltage", class = "decided", evidence = "[3] p. 6 offers 380 and 415 V at 50 Hz; the measured motor was wound for 460 V at 60 Hz." }
+motor-duty = { value = "15 min", label = "Motor, longest run before it must cool", class = "document", evidence = "[3] p. 6 and 8." }
+motor-curve-speed = { value = [0, 200, 400, 600, 800, 1000, 1200, 1400, 1600, 1800], unit = "rpm", label = "Motor speed, points of the curves below", class = "document", evidence = "[1] p. 15, figure 11, PDF p. 29. The motor's field turns at 1,800 rpm there (60 Hz)." }
+motor-curve-100 = { value = [88.3, 88.1, 87.6, 86.0, 86.2, 81.3, 76.6, 63.7, 41.4, 0], unit = "N.m", label = "Measured torque at full voltage", class = "document", evidence = "[1] p. 15, figure 11, measured, read off the scanned picture to about 1 N.m; the text gives 60 ft-lb at 1,000 rpm, p. 13. The first value was read at 50 rpm; the last is nothing by nature: at the field's own speed a motor gives no torque." }
+motor-curve-90 = { value = [70.9, 69.6, 68.2, 67.8, 66.0, 63.7, 59.0, 50.8, 31.7, 0], unit = "N.m", label = "Measured torque at 90 % voltage", class = "document", evidence = "[1] p. 15, figure 11, read off the same way; the text gives 47 ft-lb at 1,000 rpm, p. 13." }
+motor-curve-80 = { value = [54.2, 53.0, 51.5, 49.9, 49.5, 48.0, 45.4, 39.0, 24.4, 0], unit = "N.m", label = "Measured torque at 80 % voltage", class = "document", evidence = "[1] p. 15, figure 11, read off the same way; the text gives 35.4 ft-lb at 1,000 rpm, p. 13." }
+motor-curve-70 = { value = [39.7, 39.5, 39.0, 38.2, 36.7, 35.7, 34.2, 29.6, 19.5, 0], unit = "N.m", label = "Measured torque at 70 % voltage", class = "document", evidence = "[1] p. 15, figure 11, read off the same way." }
+motor-curve-60 = { value = [29.7, 28.7, 27.1, 27.3, 26.2, 25.9, 24.5, 21.4, 13.4, 0], unit = "N.m", label = "Measured torque at 60 % voltage", class = "document", evidence = "[1] p. 15, figure 11, read off the same way." }
+motor-curve-current = { value = [50, 49, 46, 43.5, 39.5, 34.5, 30.5, 22, 13.5, 4.3], unit = "A", label = "Measured current at full voltage", class = "document", evidence = "[1] p. 12, figure 7, PDF p. 26, at 460 V, read off to about 1 A where speed and current belong to the same torque; the last value, without load, from figure 17 on p. 20. A second test of the same motor, p. 24, gives 33.3 A where this one gives 34.5." }
+motor-current-80 = { value = "25.7 A", label = "Measured current at 80 % voltage and 1,000 rpm", class = "document", evidence = "[1] p. 24, figure 23, PDF p. 38, at 27 °C. The same test gives 33.3 A at full voltage." }
+output-torque-voltage = { value = [60, 70, 80, 90, 100], unit = "%", label = "Voltage, points of the torque below", class = "document", evidence = "[1] p. 33, figure 34, PDF p. 47." }
+output-torque-measured = { value = [556, 747, 961, 1242, 1527], unit = "N.m", label = "Measured: highest torque at the stem nut before the motor stood still", class = "document", evidence = "[1] p. 33, figure 34, read off the scanned picture to about 15 N.m (410, 551, 709, 916 and 1,126 ft-lb). This size with this motor, but a gear ratio of 42.50: with 56.64 the same motor gives a third more." }
+motor-voltage-exponent = { value = 2.3, range = 0.1, label = "Torque falls with voltage to this power", class = "computed", evidence = "From the five curves, 2.2 to 2.4; [1] p. 17 offers 2.5 as a safe bound. The run uses the curves, not this number." }
+# by hand
+handwheel-diameter = { value = "305 mm", unit = "mm", label = "Hand wheel, diameter", class = "document", evidence = "[2] p. 18, note 1: 12 inches." }
+handwheel-ratio = { value = 25.3, label = "Turns of the hand wheel for one turn of the stem nut", class = "document", evidence = "[4] PDF p. 49: this size with a gear ratio of 27.2 to 88.4." }
+handwheel-efficiency = { value = 0.30, label = "Efficiency of the gears, by hand", class = "document", evidence = "[4] PDF p. 49, the same line." }
+handwheel-torque-at-limit = { value = "152 N.m", label = "Torque at the wheel that reaches the limit of the gears", class = "computed", evidence = "1,152 / (25.3 × 0.30); 995 N at the rim. Nothing inside stops a person from pushing harder ([5] p. 2-36)." }
+# surroundings
+warmest-room = { value = "339 K", label = "Warmest surroundings, standard make", class = "document", evidence = "[3] p. 6: −29 to 66 °C. The make for use inside the containment is tested for far more." }
+grease = { value = "6.6 kg", range = 0.5, label = "Grease inside", class = "document", evidence = "[6] p. II-64: 14.5 lb for this size." }
+room-for-motor = { value = "102 mm", unit = "mm", label = "Free space behind the motor to take it off", class = "document", evidence = "[2] p. 18, letter C." }
+before-running = { value = ["Grease checked, worm in grease", "Limit and torque switches set", "Switch cover on, with its gasket", "Moved off its end by hand, then started by motor and stopped half way"], label = "Before it runs again, in this order" }
+off-first = { label = "Must be off first" }
+before-lifting = { label = "Before it is lifted" }
+# asked for, and found in no open source
+motor-power = { unit = "kW", label = "Motor, rated power" }
+spring-pack-stiffness = { label = "Stiffness of the spring pack" }
+earthquake-loads = { label = "Shaking it is tested for" }
+
+[ports.power]
+kind = "electricalAc"
+dir = "in"
+values = { voltage = "motor-voltage" }
+[ports.commands]
+kind = "logicSignal"
+dir = "in"
+[ports.position]
+kind = "logicSignal"
+dir = "out"
+
+[types.housing]
+is = "machine-part"
+label = "Housing"
+[types.housing.properties]
+function = { value = "Holds the gears in grease and sits on the yoke of the valve with eight bolts." }
+material = { value = "Cast iron or ductile iron", class = "document", evidence = "[3] p. 6." }
+mass = { value = "88 kg", range = 30, class = "computed", evidence = "The published whole less all other parts, which are judged; the grease is in it. The sizes drawn give 66." }
+removable = false
+
+[types.motor]
+is = "machine-part"
+label = "Motor"
+[types.motor.properties]
+function = { value = "Starts against full load, then runs almost idle. A plain part here: the shared motor is a large one." }
+material = "Squirrel-cage motor in a steel shell, cast end shields"
+mass = { value = "90 kg", range = 25, evidence = "Not published; judged from its envelope, 305 mm across and 440 long. The published weight of the whole is with the largest motor." }
+removable = true
+off-first = ["switch-cover"]
+before-lifting = { value = ["Actuator locked off and checked dead", "Motor leads marked and off", "Tray under the joint, grease can run out"] }
+
+[types.clutch-housing]
+is = "machine-part"
+label = "Clutch housing"
+[types.clutch-housing.properties]
+function = { value = "Joins the motor to the housing and covers the pair of helical gears and the two trippers that let go of the clutch when the motor starts." }
+material = "Cast iron"
+mass = { value = "14 kg", range = 5, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["motor"]
+
+[types.worm-shaft]
+is = "machine-part"
+label = "Worm shaft with worm, clutch and spring pack"
+[types.worm-shaft.properties]
+function = { value = "Takes the turn from the motor or from the hand wheel, never from both. The worm slides against the springs when the load rises, and that movement is the measure of torque." }
+material = { value = "Worm of alloy steel, disc springs of spring steel", class = "document", evidence = "[3] p. 6 for the worm." }
+mass = { value = "8 kg", range = 3, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["clutch-housing", "bearing-cap"]
+
+[types.worm-gear]
+is = "machine-part"
+label = "Worm gear"
+[types.worm-gear.properties]
+function = { value = "Turns the drive sleeve through two lugs. The lugs first travel part of a turn before they meet, so that the motor is at speed when it hits: the hammer blow." }
+material = { value = "Alloy bronze", class = "document", evidence = "[3] p. 6." }
+mass = { value = "3 kg", range = 1, class = "computed", evidence = "From the sizes drawn: the published distance of the shafts leaves it 140 mm across." }
+density = { value = "8500 kg/m3", evidence = "Bronze, with a steel spacer." }
+removable = true
+off-first = ["housing-cover"]
+
+[types.drive-sleeve]
+is = "machine-part"
+label = "Drive sleeve with its two bearings"
+[types.drive-sleeve.properties]
+function = { value = "Carries the stem nut and passes the whole push of the stem into the housing." }
+material = "Alloy steel"
+mass = { value = "8 kg", range = 2.5, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["housing-cover", "stem-nut"]
+
+[types.stem-nut]
+is = "machine-part"
+label = "Stem nut with locknut"
+[types.stem-nut.properties]
+function = { value = "Turns on the spot and so screws the stem up or down. The part that wears by design." }
+material = "Bronze"
+mass = { value = "2.5 kg", range = 1, class = "computed", evidence = "From the sizes drawn." }
+density = { value = "8500 kg/m3", evidence = "Bronze, with a steel locknut." }
+removable = true
+off-first = ["stem-cover"]
+before-lifting = { value = ["Actuator locked off and tagged", "Pipe section shut off, drained, vented and tagged", "Stem clamped so that it cannot move"] }
+
+[types.housing-cover]
+is = "machine-part"
+label = "Housing cover"
+[types.housing-cover.properties]
+function = { value = "Closes the housing on top and holds the upper bearing down. Two of its holes take the lifting eyes." }
+material = "Cast iron"
+mass = { value = "11 kg", range = 4 }
+removable = true
+off-first = ["stem-cover"]
+
+[types.stem-cover]
+is = "machine-part"
+label = "Stem cover"
+[types.stem-cover.properties]
+function = { value = "A pipe with a cap over the rising stem, against dust, water and hands." }
+material = "Steel pipe, painted"
+mass = { value = "4.5 kg", range = 2 }
+removable = true
+
+[types.bearing-cap]
+is = "machine-part"
+label = "Bearing cap, hand-wheel side"
+[types.bearing-cap.properties]
+function = { value = "Closes the housing beside the hand wheel and holds the spring pack and the shaft of the wheel." }
+material = "Cast iron"
+mass = { value = "6 kg", range = 2, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["hand-wheel"]
+
+[types.hand-wheel]
+is = "machine-part"
+label = "Hand wheel"
+[types.hand-wheel.properties]
+function = { value = "Moves the valve by hand. It stands still when the motor runs. Clockwise shuts." }
+material = "Cast iron"
+mass = { value = "4 kg", range = 1.5, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+
+[types.hand-wheel-shaft]
+is = "machine-part"
+label = "Shaft of the hand wheel"
+[types.hand-wheel-shaft.properties]
+function = { value = "Its gear is always in the gear on the worm shaft, but drives it only while the clutch is on the side of the hand wheel." }
+material = "Steel"
+mass = { value = "2.5 kg", range = 1, class = "computed", evidence = "From the sizes drawn." }
+removable = true
+off-first = ["hand-wheel", "bearing-cap"]
+
+[types.declutch-lever]
+is = "machine-part"
+label = "Declutch lever"
+[types.declutch-lever.properties]
+function = { value = "Pressed down once, it moves the clutch from the motor to the hand wheel. It springs back; the clutch stays until the motor starts." }
+material = "Steel; its shaft is soft and twists when the lever is forced"
+mass = { value = "1 kg", range = 0.5 }
+removable = true
+
+[types.limit-switch]
+is = "machine-part"
+label = "Limit switch"
+[types.limit-switch.properties]
+function = { value = "Counts the turns of the worm shaft, by motor or by hand. Stops the motor at open and sends open and shut to the control room." }
+material = { value = "Gear frame with four drums and 16 contacts", class = "document", evidence = "[3] p. 6." }
+mass = { value = "3 kg", range = 1 }
+density = { value = "4500 kg/m3", evidence = "Own judgement for gears and contacts in moulded plastic, taken together." }
+removable = true
+off-first = ["switch-cover"]
+before-lifting = { value = ["Actuator locked off and checked dead", "Wires marked and off"] }
+
+[types.torque-switch]
+is = "machine-part"
+label = "Torque switch"
+[types.torque-switch.properties]
+function = { value = "Stops the motor when the worm has moved far enough against its springs. It does not act when the wheel is turned by hand." }
+material = "Contacts on moulded plastic, dial with two pointers"
+mass = { value = "1 kg", range = 0.5 }
+density = { value = "1900 kg/m3", evidence = "Moulded plastic with contacts of brass." }
+removable = true
+off-first = ["switch-cover"]
+before-lifting = { value = ["Actuator locked off and checked dead", "Wires marked and off"] }
+
+[types.switch-cover]
+is = "machine-part"
+label = "Switch cover"
+[types.switch-cover.properties]
+function = { value = "Closes the compartment with the switches and terminals. Hinged; it needs 394 mm of free space to swing." }
+material = { value = "Cast iron", class = "document", evidence = "[3] p. 9, note to the weights." }
+mass = { value = "14 kg", range = 5 }
+removable = true
+
+[parts]
+housing = { is = "./housing" }
+housing-cover = { is = "./housing-cover" }
+stem-cover = { is = "./stem-cover" }
+drive-sleeve = { is = "./drive-sleeve" }
+worm-gear = { is = "./worm-gear" }
+stem-nut = { is = "./stem-nut" }
+worm-shaft = { is = "./worm-shaft" }
+clutch-housing = { is = "./clutch-housing" }
+motor = { is = "./motor" }
+bearing-cap = { is = "./bearing-cap" }
+hand-wheel = { is = "./hand-wheel" }
+hand-wheel-shaft = { is = "./hand-wheel-shaft" }
+declutch-lever = { is = "./declutch-lever" }
+switch-cover = { is = "./switch-cover" }
+limit-switch = { is = "./limit-switch" }
+torque-switch = { is = "./torque-switch" }
