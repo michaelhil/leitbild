@@ -40,12 +40,9 @@ export const editions = [
   { asset: "main-steam-safety-valve", version: "1" },
   { asset: "cooling-water-heat-exchanger", version: "1" },
   { asset: "cooling-water-pump", version: "1" },
-<<<<<<< HEAD
   { asset: "trip-throttle-valve", version: "1" },
   { asset: "emergency-diesel-generator", version: "1" },
-=======
   { asset: "service-water-pump", version: "1" },
->>>>>>> nc-swpump
 ] as const;
 
 /** Where an edition is built from: assets/<asset>/releases/<version>/params and /spec where those folders exist, else the
