@@ -47,7 +47,7 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
 | See and reach | `?reach=first-seal-bolts`, `&below=1.10` (metres), `&who=tall-man` |
 | The simulation | `?tab=run`, `&start=standing`, `&set.supply=none` |
 | Furniture, adjusted | `?set.<joint>=<value>` |
-| With or without a person beside it | `?person=yes`, `?person=no` |
+| With or without a person beside it | `?person=yes`, `?person=no`; without either, a model higher, longer or wider than 2.5 m has one |
 | From a certain side | `view=…`, written once somebody has turned the model by hand |
 
 Rules:
