@@ -1,0 +1,13 @@
+# A web page that a screen can show.
+label = "Web page"
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "Which page is shown is decided by whoever arranges the scene."
+
+[properties]
+function = { value = "Is shown on a screen.", label = "What it does" }
+
+[offers]
+url = { holds = "text", label = "Address" }

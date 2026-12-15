@@ -199,6 +199,23 @@ app's (src/place.ts). Nothing here enters a release or a digest.
 Leitbild's documents do not use it yet; adopting it converts Leitbild's yaw from radians and nests its hosts, a store
 conversion of its own.
 
+## What a component offers a scene
+
+A **scene** (`src/scene.ts`) holds **things**: each is a component by name, with a place and settings. It may set what the
+component offers and nothing else; anything else is a fault. A joint that is not locked is offered by itself, under its
+frame's name and within its property's limits. The rest is named in `[offers]`:
+
+```toml
+[offers]
+height = { property = "height", label = "Height" }            # a property, within its limits; allowed may narrow them
+finish = { values = ["light", "dark"], label = "Finish" }     # one of these
+outline = { count = 2, list = true, label = "Corners" }       # a list of pairs of numbers
+walls = { holds = "thing", list = true, label = "Its walls" } # things of the scene, each { to = "wall-1" }
+```
+
+`holds` is one of number, text, truth, thing and table. A table is read and checked by the plugin whose word it is; use one
+only when the plain kinds do not do. A plugin may add words of its own to a component (a side, a lamp); one word has one owner.
+
 ## Shared components
 
 `src/common` is a root of its own: the components both apps use, each described once (`read([COMMON, ...])`). Leitbild holds

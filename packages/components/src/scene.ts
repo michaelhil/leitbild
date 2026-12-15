@@ -73,6 +73,8 @@ export interface Answers {
   readonly once?: (is: string, port: string) => boolean
   /** The settings of a component: its own and those its plugin adds (offers.ts, joined). */
   readonly settings?: (is: string) => Readonly<Record<string, Offered>> | undefined
+  /** What a component's plugin finds wrong with all the settings of a thing taken together, once each is right by itself. */
+  readonly whole?: (is: string, set: Settings) => string | undefined
   /** The scene of that name, as it stands at the address: in a played scene the one that plays there. */
   readonly scene?: (is: string, address: string) => Scene | undefined
   /** What a component, or a plugin, can be told. */
@@ -87,6 +89,19 @@ export interface Answers {
 const isRef = (x: unknown): x is Ref => isObj(x) && str(x.to) && Object.keys(x).every(k => k === 'to' || (k === 'view' && str(x.view)))
 /** Every thing a setting points at. */
 export const refs = (v: unknown): Ref[] => isRef(v) ? [v] : Array.isArray(v) ? v.flatMap(refs) : isObj(v) ? Object.values(v).flatMap(refs) : []
+
+/** Why a value is not what a setting takes; undefined when it is. */
+function misfit(o: Offered, v: unknown): string | undefined {
+  if (o.list) { const { list: _, ...one } = o, why = Array.isArray(v) ? v.map(x => misfit(one, x)).find(x => x) : ''; return why === undefined ? undefined : 'is a list' + (why && ', of which each ' + why) }
+  if (o.values) return o.values.some(x => same(x, v)) ? undefined : 'is one of ' + o.values.map(x => JSON.stringify(x)).join(', ')
+  if (o.count !== undefined) return Array.isArray(v) && v.length === o.count && v.every(num) ? undefined : 'is ' + o.count + ' numbers'
+  if (o.allowed) return num(v) && v >= o.allowed[0] && v <= o.allowed[1] ? undefined : 'is a number from ' + o.allowed[0] + ' to ' + o.allowed[1]
+  if (o.unit !== undefined || o.holds === 'number') return num(v) ? undefined : 'is a number'
+  if (o.holds === 'text') return str(v) ? undefined : 'is a text'
+  if (o.holds === 'truth') return typeof v === 'boolean' ? undefined : 'is true or false'
+  if (o.holds === 'thing') return isRef(v) ? undefined : 'is a thing, written { to: "its name" }'
+  return o.holds === 'table' && !isObj(v) ? 'is a table' : undefined
+}
 
 type Kinds = Pick<Scene, 'types'>
 /** The component behind a thing: its kept setting followed, and everything set on the way, the nearest last. */
@@ -167,9 +182,7 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
       const o = has(offered, k) ? offered[k]! : undefined, at = where + '.set.' + k
       if (!o) add('not-offered', at, component(is) + ' offers ' + (Object.keys(offered).join(', ') || 'no settings'))
       else if (v === null && altered) continue
-      else if (o.values && !o.values.some(x => same(x, v))) add('not-allowed', at, 'is one of ' + o.values.map(x => JSON.stringify(x)).join(', '))
-      else if (o.count !== undefined && !(Array.isArray(v) && v.length === o.count && v.every(num))) add('not-allowed', at, 'is ' + o.count + ' numbers')
-      else if (o.allowed && !(num(v) && v >= o.allowed[0] && v <= o.allowed[1])) add('not-allowed', at, 'is a number from ' + o.allowed[0] + ' to ' + o.allowed[1])
+      else { const why = misfit(o, v); if (why) add('not-allowed', at, why) }
     }
   }
   const stand = (table: unknown, where: string) => {
@@ -177,7 +190,10 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
     for (const [id, x] of Object.entries(table)) {
       if (!isObj(x)) continue // said by the tree
       words(x, THING, where + '.' + id)
-      if (str(x.is)) { exists(x.is, where + '.' + id, id); settings(x.is, x.set, where + '.' + id) }
+      if (str(x.is)) {
+        const before = out.length; exists(x.is, where + '.' + id, id); settings(x.is, x.set, where + '.' + id)
+        const all = behind(scene, x as unknown as Thing), why = out.length === before ? app.whole?.(all.is, all.set) : undefined; if (why) add('not-allowed', where + '.' + id, why)
+      }
       stand(x.parts, where + '.' + id + '.parts')
     }
   }

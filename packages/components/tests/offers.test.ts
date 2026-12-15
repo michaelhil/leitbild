@@ -47,3 +47,12 @@ test('one word has one owner: a lamp and a joint of the same name are a fault', 
   const { settings, findings } = joined({ desk: { top: { allowed: [0, 1] }, light: { allowed: [0, 9] } }, 'the room': { light: {}, shows: {} } })
   expect(findings.map(f => f.code + ' ' + f.where)).toEqual(['same-name the room']); expect(settings).toEqual({ top: { allowed: [0, 1] }, light: { allowed: [0, 9] }, shows: {} })
 })
+
+test('a setting may be a list, a pair, a text, a truth, a thing or a table', () => {
+  const room = { corners: { count: 2, list: true }, walls: { holds: 'thing', list: true }, tone: { holds: 'text' }, on: { holds: 'truth' }, body: { holds: 'table' }, wide: { unit: 'm' } } as const
+  const said = (set: object, whole?: string) => faults({ format: 'scene/1', id: 's', label: 'S', conditions: {}, parts: { w: { is: 'wall' }, r: { is: 'room', set } } }, { settings: is => is === 'room' ? room : {}, ...(whole && { whole: (is: string) => is === 'room' ? whole : undefined }) }).map(f => f.text.replace(/^[^:]*: /, ''))
+  const right = { corners: [[0, 0], [1, 0], [1, 1]], walls: [{ to: 'w' }], tone: 'a', on: false, body: { mass: 1 }, wide: 3 }
+  expect(said(right)).toEqual([]); expect(said(right, 'its corners cross')).toEqual(['its corners cross'])
+  expect(said({ corners: [[0, 0], [1]] })).toEqual(['is a list, of which each is 2 numbers']); expect(said({ corners: 'round' })).toEqual(['is a list']); expect(said({ walls: ['w'] })).toEqual(['is a list, of which each is a thing, written { to: "its name" }'])
+  for (const wrong of [{ tone: 1 }, { on: 'yes' }, { body: 'small' }, { wide: 'very' }]) expect(said(wrong, 'never asked')).toHaveLength(1)
+})

@@ -5,12 +5,13 @@ import { check as checkParts } from './parts.ts'
 import { body } from './sections.ts'
 
 type Plain = string | number | boolean
+const KINDS = ['number', 'text', 'truth', 'thing', 'table'] as const
 /** One setting. `values`: the only ones there are. `allowed`: the limits of a number, in `unit`. `count`: it is so many
- *  numbers. */
-export type Offered = { label?: string; property?: string; values?: readonly Plain[]; allowed?: readonly [number, number]; unit?: string; count?: number }
+ *  numbers. `holds`: what else it is; a thing is `{ to = "wall-1" }`, a table is for its plugin to read. `list`: several. */
+export type Offered = { label?: string; property?: string; values?: readonly Plain[]; allowed?: readonly [number, number]; unit?: string; count?: number; holds?: typeof KINDS[number]; list?: true }
 type Frames = Record<string, { label?: string; joint?: { use?: string; locked?: boolean; position: string | string[] } }>
 
-const NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/, WORDS = ['property', 'values', 'allowed', 'label']
+const NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/, WORDS = ['property', 'values', 'allowed', 'label', 'count', 'holds', 'list']
 const limits = (lib: Library, c: Comp, property: string) => { const d = declOf(lib, c, property); return { ...(d?.allowed && { allowed: d.allowed }), ...(d?.unit && { unit: d.unit }) } }
 
 /** The settings of a component, its base's among them, and the faults of its own [offers]. */
@@ -27,7 +28,7 @@ export function offers(lib: Library, c: Comp, frames: Frames = {}): { settings: 
     for (const [n, t] of Object.entries(m.offers)) {
       const at = `offers.${n}: `, o: Offered = {}
       if (!NAME.test(n)) { fault('bad-name', `${at}name it with a letter or digit, then letters, digits, hyphens or underscores`); continue }
-      if (!isObj(t)) { fault('bad-shape', `${at}write it as a table { property, values, allowed, label }`); continue }
+      if (!isObj(t)) { fault('bad-shape', `${at}write it as a table { property, values, allowed, count, holds, list, label }`); continue }
       // The nearest has the last word, so what is there already is kept; on the component itself it is a fault.
       if (has(settings, n)) { fault('stated-twice', `${at}offered already; a joint is offered by itself`); continue }
       for (const k of Object.keys(t)) if (!WORDS.includes(k)) fault('unknown-key', `${at}"${k}" is not a word here; the words are ${WORDS.join(', ')}`)
@@ -43,7 +44,10 @@ export function offers(lib: Library, c: Comp, frames: Frames = {}): { settings: 
         else if (o.allowed && (a[0] < o.allowed[0] || a[1] > o.allowed[1])) fault('out-of-limits', `${at}allowed goes beyond the property's own limits, ${o.allowed[0]} to ${o.allowed[1]}`)
         else o.allowed = a
       }
-      if (t.property === undefined && t.values === undefined && t.allowed === undefined) fault('bad-shape', `${at}says nothing; name a property, its values or its limits`)
+      if (t.count !== undefined) Number.isInteger(t.count) && t.count > 1 ? o.count = t.count : fault('bad-shape', `${at}count is how many numbers it is, two or more`)
+      if (t.holds !== undefined) KINDS.includes(t.holds) ? o.holds = t.holds : fault('bad-shape', `${at}holds is one of ${KINDS.join(', ')}`)
+      if (t.list !== undefined) t.list === true ? o.list = true : fault('bad-shape', `${at}list is true, or left out`)
+      if (['property', 'values', 'allowed', 'count', 'holds'].every(k => t[k] === undefined)) fault('bad-shape', `${at}says nothing; name a property, its values, its limits or what it holds`)
       settings[n] = o
     }
   }
