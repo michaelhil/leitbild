@@ -47,7 +47,7 @@ export const components: GroupModule["components"] = {
     const e = lip / 3, n = cn.p("stud_count"), [circle, size, out] = cn.a("studs") as [number, number, number];
     for (const [y, z] of ports) {
       rubber.push(turnedX([[r - wall, -f.t], [r, -f.t], [r, 0], [lipD / 2 - e, 0], [lipD / 2, e], [lipD / 2, lip - e], [lipD / 2 - e, lip], [r - wall, lip], [r - wall, -f.t]], 48, [0, y, z]));
-      for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * 2 * Math.PI, ch = B(c).p("chamfer"); studs.push(turnedX([[0, 0], [size / 2, 0], [size / 2, out - ch], [size / 2 - ch, out], [0, out]], 8, [0, y + (circle / 2) * Math.cos(a), z + (circle / 2) * Math.sin(a)])); }
+      for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * 2 * Math.PI, ch = B(c).p("chamfer"); studs.push(turnedX([[0, 0], [size / 2, 0], [size / 2, out - ch], [size / 2 - ch, out], [0, out]], 6, [0, y + (circle / 2) * Math.cos(a), z + (circle / 2) * Math.sin(a)])); }
     }
     // lifting eyes on the shoulders
     const [lu, lt, lw, lh, lr] = cv.a("lugs") as [number, number, number, number, number];
@@ -68,6 +68,9 @@ export const components: GroupModule["components"] = {
     }
     return [k.part("paint_frame", ...paint), k.part("gasket", ...rubber), k.part("washer", ...bright), k.part("stud", ...studs), k.part("stainless", ...plateMetal)];
   },
+
+  C_cooling_water_pipes: (c) => pipes(c, 0, "pipe_closed"),
+  C_service_water_pipes: (c) => pipes(c, 1, "pipe_open"),
 
   C_movable_cover(c) {
     const f = frame(c), cv = CV(c), h = H(c), [z0, z1] = cv.a("movable") as [number, number], [w1, d1, w2, d2] = cv.a("top_notch") as [number, number, number, number], [bw, bh] = cv.a("bottom_notch") as [number, number];
@@ -143,6 +146,21 @@ export const components: GroupModule["components"] = {
 
 /** A splash guard: sheet bent along the edges of both covers, outside the bolts, folded outwards at both ends and along its lower edge; it ends
  *  at the top bolt, and two flat hooks riveted on its outer face go over that bolt and hang it there. */
+/** The ends of a circuit's two pipes: a flange on the studs of the cover with a nut on each, and where the drawn piece ends a second flange,
+ *  open, with its bolt holes. `side`: 0 the cooling water, 1 the service water. */
+function pipes(c: C, side: number, paint: string) {
+  const f = frame(c), cn = CN(c), lip = cn.a("lining")[2]!, n = cn.p("stud_count"), [circle, size] = cn.a("studs") as [number, number], [od, bore, wide, thick, hub, neck] = cn.a("pipe") as [number, number, number, number, number, number];
+  const long = cn.p("pipe_length"), e = cn.p("pipe_edge"), [flats, high] = cn.a("pipe_nut") as [number, number], ch = B(c).p("chamfer"), end = long - thick, ROUND = 40;
+  const wall: Vec2[] = [[bore / 2, 0], [wide / 2 - e, 0], [wide / 2, e], [wide / 2, thick - e], [wide / 2 - e, thick], [hub / 2, thick], [od / 2, thick + neck], [od / 2, end - neck], [hub / 2, end], [hub / 2, long], [bore / 2, long], [bore / 2, 0]];
+  const paintwork: Mesh[] = [], nuts: Mesh[] = [];
+  for (const z of cn.a("heights")) {
+    const y = side * 2 * f.mid, round = Array.from({ length: n }, (_, i): Vec2 => { const a = ((i + 0.5) / n) * 2 * Math.PI; return [(circle / 2) * Math.cos(a), (circle / 2) * Math.sin(a)]; });
+    paintwork.push(turnedX(wall, ROUND, [lip, y, z]), alongX(plate(polygon(0, 0, wide / 2, ROUND), [polygon(0, 0, hub / 2, ROUND), ...round.map(([u, v]) => polygon(u, v, size / 2 + ch / 2, 8))], thick), [lip + end, y, z]));
+    for (const [u, v] of round) nuts.push(alongX(hex(flats, high, ch), [lip + thick, y + u, z + v]));
+  }
+  return [k.part(paint, ...paintwork), k.part("stud", ...nuts)];
+}
+
 function guard(c: C, s: number) {
   const f = frame(c), g = GD(c), gap = g.p("gap"), [len, t, from] = g.a("sheet") as [number, number, number], lip = g.p("lip"), [hw, ht, h0, h1, down] = g.a("hooks") as [number, number, number, number, number], [z0] = CV(c).a("movable") as [number, number];
   const n = f.rows.length - 1, bu = f.across(n), zb = f.rows[n]!, top = zb + B(c).a("diameter")[1]! / 2;

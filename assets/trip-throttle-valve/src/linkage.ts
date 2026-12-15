@@ -1,5 +1,5 @@
 // The trip rod and its spring, the overspeed trip at the turbine's shaft (head lever, tappet, trip lever, bracket, switch, weight), and what
-// only stands for the rest of the plant: the shaft's stub in a plain stand, the ends of the steam pipe, the platform. Frame as in valve.ts.
+// only stands for the rest of the plant: the shaft's stub on a cast pedestal, the ends of the steam pipe, the platform. Frame as in valve.ts.
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { add, len, mul, norm, sub } from "../../../generator/math.ts";
@@ -83,23 +83,26 @@ export const components: GroupModule["components"] = {
 
   C_shaft_stub(c) {
     const k = c.kit, e = c.p("fits.edge"), gap = c.p("fits.gap"), [X, Z] = c.arr("shaft.axis"), [d, L, cd, cw] = c.arr("shaft.size"), wd = c.arr("shaft.weight")[0], [by0, by1, bh, bl] = c.arr("shaft.bearings");
-    const [sx0, sx1, sy, st, tp] = c.arr("shaft.stand"), floor = c.p("place.floor"), [inset, over, bt, rt, reach, ad] = c.arr("shaft.pedestal"), [cw2, ch2, ct] = c.arr("shaft.cover");
+    const [sx0, sx1, sy, st, tp] = c.arr("shaft.stand"), floor = c.p("place.floor"), [inset, over, bt, ad] = c.arr("shaft.pedestal");
     const turnedF = join(e * 4, rod([X, -L / 2, Z], [X, L / 2, Z], d / 2, e * 2), rod([X, -cw / 2, Z], [X, cw / 2, Z], cd / 2, e * 2));
     const shaft = solidOf(k, cut(turnedF, e / 2, rod([X, 0, Z - cd], [X, 0, Z + cd], wd / 2 + gap)), { min: [X - cd / 2, -L / 2, Z - cd / 2], max: [X + cd / 2, L / 2, Z + cd / 2], cell: wd / 4, fine: gap / 2 });
     const cap = st + bh - Z, blocks = [-1, 1].flatMap((s) => [k.translate(k.roundedBox(bl, by1 - by0, Z - st, e * 2, { bevel: e }), [X, (s * (by0 + by1)) / 2, st]), bar(k, [X, s * by0, Z], [X, s * by1, Z], cap, HAND, e * 2)]);
     const bolts = [-1, 1].flatMap((s) => [-1, 1].map((q) => k.translate(nut(k, ((bl / 2 - cap) * 2) / 3, (bl / 2 - cap) / 3, 0, e / 3), [X + q * (bl / 2 + cap) / 2, (s * (by0 + by1)) / 2, Z])));
-    // a welded pedestal: top plate, a box of plate under it, a base plate held down by four anchors, ribs at the ends, a bolted cover in front
-    const mx = (sx0 + sx1) / 2, base = -floor + bt, plate = k.translate(k.roundedBox(sx1 - sx0, sy * 2, tp, tp / 2, { bevel: tp / 4 }), [mx, 0, st - tp]);
-    const [bx, by] = [sx1 - sx0 - inset * 2, sy * 2 - inset * 2], wall = c.p("shaft.wall"), box = k.translate(pierced(k, k.roundedRectOutline(bx, by, wall), [k.roundedRectOutline(bx - wall * 2, by - wall * 2, wall / 2)], st - tp - base, wall / 4), [mx, 0, base]);
-    const foot = k.translate(k.roundedBox(sx1 - sx0 - inset * 2 + over * 2, sy * 2 - inset * 2 + over * 2, bt, bt / 2, { bevel: bt / 4 }), [mx, 0, -floor]);
-    const rib = (x: number, y: number, s: number) => plateXZ(k, [[x, base], [x + s * reach, base], [x, base + reach * 3]], [], y - rt / 2, y + rt / 2, e / 2);
-    const ribs = [-1, 1].flatMap((s) => [-1, 1].map((q) => rib(s < 0 ? sx0 + inset : sx1 - inset, q * (sy - inset) / 2, -s)));
+    // a cast pedestal: hollow, a window in each side with a raised rim round it, run out into its top plate and its foot; four anchors
+    const [mx, hx, hy] = [(sx0 + sx1) / 2, (sx1 - sx0) / 2 - inset, sy - inset], base = -floor + bt, wall = c.p("shaft.wall"), [margin, high, round, rim, proud] = c.arr("shaft.windows"), fillet = c.p("shaft.fillet");
+    const body = block([mx - hx, -hy, -floor], [mx + hx, hy, st], round / 2), hollow = block([mx - hx + wall, -hy + wall, base + wall], [mx + hx - wall, hy - wall, st - tp - wall], round / 3);
+    const [z0, z1] = [base + high, st - tp - high], open = (over: number, out: number): Field[] => [
+      block([mx - hx + margin - over, -hy - out, z0 - over], [mx + hx - margin + over, hy + out, z1 + over], round + over), block([mx - hx - out, -hy + margin - over, z0 - over], [mx + hx + out, hy - margin + over, z1 + over], round + over)];
+    const plates = [block([sx0, -sy, st - tp], [sx1, sy, st], tp / 3), block([mx - hx - over, -hy - over, -floor], [mx + hx + over, hy + over, base], tp / 3)];
+    const cast = solidOf(k, cut(join(fillet, body, ...open(rim, proud).map((g) => within(0, g, block([mx - hx - proud, -hy - proud, -floor], [mx + hx + proud, hy + proud, st], round / 2))), ...plates), proud / 2, hollow, ...open(0, over * 2).map((g) => within(0, g, block([mx - hx - over, -hy - over, z0 - rim], [mx + hx + over, hy + over, z1 + rim])))),
+      { min: [Math.min(sx0, mx - hx - over), -Math.max(sy, hy + over), -floor], max: [Math.max(sx1, mx + hx + over), Math.max(sy, hy + over), st], cell: wall / 2, fine: gap });
     const fx = (s: number) => mx + s * ((sx1 - sx0) / 2 - inset + over / 2), fy = (q: number) => q * (sy - inset + over / 2);
     const anchors = [-1, 1].flatMap((s) => [-1, 1].map((q) => k.translate(k.merge(turned(k, rounded([[0, 0], [ad / 2, 0], [ad / 2, ad * 3 / 2, e], [0, ad * 3 / 2]]), SMALL), k.translate(nut(k, ad * 3 / 2, ad * 4 / 5, 0, e / 2), [0, 0, e * 2]), turned(k, [[ad / 2, 0], [ad * 5 / 4, 0], [ad * 5 / 4, e * 2], [ad / 2, e * 2]], SMALL)), [fx(s), fy(q), base])));
-    const front = -(sy - inset), zc = base + (st - tp - base) / 2, cover = k.translate(k.rotate(k.roundedBox(cw2, ch2, ct, ct * 2, { bevel: ct / 3 }), [1, 0, 0], Math.PI / 2), [mx, front, zc]);
-    // bolts at the cover's corners and in the middles of its sides
-    const coverBolts = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]].map(([u, v]) => aim(k, hex(k, ad, ad * .45), [mx + u! * (cw2 / 2 - ad), front - ct, zc + v! * (ch2 / 2 - ad)], [0, -1, 0]));
-    return [k.part("machined", shaft), k.part("motor_paint", ...blocks), k.part("stand_paint", plate, box, foot, ...ribs, cover), k.part("stud_steel", ...bolts, ...anchors, ...coverBolts)];
+    // at each end half a coupling: to the turbine on one side, to its pump on the other
+    const [hub, boss, cf, ft, circle, bolt] = c.arr("shaft.coupling"), n = c.p("shaft.coupling_bolts"), half = turned(k, rounded([[d / 2 + gap / 4, 0], [hub / 2, 0, e * 2], [hub / 2, boss, e * 3], [cf / 2, boss, e * 2], [cf / 2, boss + ft, e * 2], [d / 2 + gap / 4, boss + ft]]), BIG);
+    const through = k.merge(around(k, k.translate(hex(k, bolt * 3 / 2, bolt * 2 / 3), [circle / 2, 0, boss - bolt * 2 / 3]), n), around(k, k.translate(turned(k, rounded([[0, 0], [bolt / 2, 0], [bolt / 2, bolt, e], [0, bolt]]), PIN), [circle / 2, 0, boss + ft]), n));
+    const ends = (m: typeof half) => [-1, 1].map((s) => aim(k, m, [X, s * (L / 2 - boss - ft), Z], [0, s, 0]));
+    return [k.part("machined", shaft), k.part("motor_paint", ...blocks), k.part("stand_paint", cast), k.part("hardened", ...ends(half)), k.part("stud_steel", ...bolts, ...anchors, ...ends(through))];
   },
 
   C_overspeed_weight(c) {
@@ -146,8 +149,12 @@ export const components: GroupModule["components"] = {
     const boards = [box(x1 - x0, e * 2, toe, [cx, y1 + e, top]), box(e * 2, y1 - y0, toe, [x1 + e, cy, top]), box(x1 - x0, e * 2, toe, [cx, y0 - e, top])];
     const rise = top + floor, slope = Math.atan2(rise, run), deep = ch * 5 / 2, width = Math.min(sw, y1 - y0);
     const stringer = (y: number) => plateXZ(k, [[x0 - run, -floor], [x0, top], [x0, top - deep / Math.cos(slope)], [x0 - run + deep / Math.sin(slope), -floor]], [], y, y + e * 6, e / 2);
-    const treads = Array.from({ length: steps - 1 }, (_, i) => { const z = -floor + ((i + 1) * rise) / steps, x = x0 - run + ((i + 1) * run) / steps; return box(run / steps, width - e * 12, gt, [x + run / steps / 2, cy, z - gt], e); });
-    const grating = box(x1 - x0 - leg * 2, y1 - y0 - leg * 2, gt, [cx, cy, top - gt], e);
+    // grating: flat bars on edge the long way of their span, a rod across them now and then, a flat bar round it all
+    const [pitch, thick, cross] = c.arr("platform.grating"), bars = (a: number, b: number, step: number) => { const n = Math.max(1, Math.round((b - a) / step)); return Array.from({ length: n - 1 }, (_, i) => a + (b - a) * (i + 1) / n); };
+    const grid = (gx0: number, gx1: number, gy0: number, gy1: number, z: number) => k.merge(
+      ...[gx0 + thick / 2, ...bars(gx0, gx1, pitch), gx1 - thick / 2].map((x) => k.translate(k.box(thick, gy1 - gy0, gt), [x, (gy0 + gy1) / 2, z - gt])), ...[gy0 + thick / 2, ...bars(gy0, gy1, cross), gy1 - thick / 2].map((y) => k.translate(k.box(gx1 - gx0, thick, gt / 3), [(gx0 + gx1) / 2, y, z - gt / 3])));
+    const treads = Array.from({ length: steps - 1 }, (_, i) => { const z = -floor + ((i + 1) * rise) / steps, x = x0 - run + ((i + 1) * run) / steps; return grid(x, x + run / steps, cy - width / 2 + e * 6, cy + width / 2 - e * 6, z); });
+    const grating = grid(x0 + leg, x1 - leg, y0 + leg, y1 - leg, top);
     return [k.part("galvanised", ...frame, ...legs, ...boards, stringer(cy - width / 2), stringer(cy + width / 2 - e * 6)), k.part("rail_paint", rail, knee, post), k.part("grating", grating, ...treads)];
   },
 };

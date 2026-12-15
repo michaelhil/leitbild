@@ -23,8 +23,11 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
 - **Cut open** and **Take apart** work on any model that has closed solids and a `[ways]` table ([the asset contract](../40-method/asset-contract.md), section 5).
   A cut face is flat and unlit: its part's material colour mixed half and half with one warm section tone, so that what is cut shows at a
   glance and which material too (copper stays copper, steel turns a warm light grey, paint stays paint: the model does not say what is
-  under it); a clear material is not filled, and its far side is drawn, so that what it holds (acid in a jar) stays seen. A dark line round
-  each face keeps neighbours of one material apart; a chosen part is tinted as it is outside. Taken apart, the part that is coming out, or
+  under it); a clear material is not filled, and its far side is drawn, so that what it holds (acid in a jar) stays seen. Two parts
+  that touch in the cut get different shades of their own colours, as a section drawing hatches neighbours differently: the larger keeps its
+  colour, the smaller takes the first of four lighter or darker ones that stands off (`viewer/src/component-cut.ts`). So a shade tells parts
+  apart, not materials. The shades come from the model as built and the place of the plane alone: nothing changes colour while a part moves, and an
+  address always gives the same picture. A chosen part is tinted as it is outside. Taken apart, the part that is coming out, or
   came out last, is tinted; once all are out none is, and each shows its own material.
   Taken apart, the model is seen from the side its parts come out on, where the usual side hardly shows them, and nobody stands beside it; on a part
   the button is there only where that part comes out. A part, or the first step of a job about it, is seen from the side its spec names (`from`), if it names one.

@@ -51,13 +51,16 @@ roller = { value = [20, 1208, 205, 10], unit = "mm", class = "assumed", basis = 
 
 [shaft]
 axis = { value = [1200, -200], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: the shaft lies across the plane, 1,200 along the pipe from the valve and 200 below the pipe." }
-size = { value = [85, 580, 160, 60], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: 85 round with a collar 160 round and 60 wide, drawn; own, 580 long, ending in its bearings." }
+size = { value = [85, 680, 160, 60], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: 85 round with a collar 160 round and 60 wide, drawn; own, 680 long, ending in the faces of its coupling halves." }
 weight = { value = [20, 108], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes, drawn: a pin 20 round and 108 long in a bore across the collar, its end flush." }
 bearings = { value = [200, 260, 175, 180], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: two plain bearing blocks, from and to each side, high from the stand, and long along the pipe." }
 stand = { value = [950, 1450, 280, -310, 20], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "The shape notes: a plain stand, its top at -310; own, from and to along the pipe, each side, and its plate." }
-pedestal = { value = [60, 70, 25, 16, 90, 24], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the stand as a welded pedestal of plate: how far its box stands in from the top plate, how far the base plate stands out round the box, how thick, the ribs at its ends thick and how far they reach out, and the anchors' diameter." }
-wall = { value = 12, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the pedestal's walls of plate, hollow inside." }
-cover = { value = [260, 360, 8], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a cover on the pedestal's front, wide, high and thick, with a bolt at each corner and in the middle of each side." }
+pedestal = { value = [60, 70, 25, 24], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the stand as a cast pedestal: how far its body stands in from the top plate, how far its foot stands out round the body, how thick the foot is, and the anchors' diameter." }
+wall = { value = 22, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the pedestal's cast walls, hollow inside." }
+windows = { value = [75, 110, 45, 22, 8], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a window in each side of the pedestal: from the body's edge, from its top and foot, its corners' radius, and the rim round it, wide and proud." }
+fillet = { value = 18, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how softly the pedestal's body runs into its top plate, its foot and its rims." }
+coupling = { value = [125, 34, 178, 26, 150, 14], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: half a flange coupling on each end of the shaft, to the turbine and to its pump: hub round and long, flange round and thick, the bolts' circle and diameter." }
+coupling_bolts = { value = 6, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: bolts through each coupling flange." }
 
 [pipe]
 run = { value = [340, 152], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: each end of the steam line runs to 340 from the valve's middle and turns down to the floor in a bend of 1.5 times its size." }
@@ -71,5 +74,6 @@ sleeve = { value = [180, 60], unit = "mm", class = "assumed", basis = "conventio
 deck = { value = [-450, 650, 250, 1000, -300], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: a platform 0.8 m high beside the valve, 0.7 m deep; own, 1.1 m long so that two people stand side by side at the wheel and the trip knob; from where to where, on the side away from the front, and deep enough that somebody stands on it between the valve and the rail." }
 rail = { value = [1000, 500, 42, 100], unit = "mm", class = "assumed", basis = "standard_default", tier = "critical", evidence = "The shape notes: a rail 1,000 high on its far side; the usual knee rail half way, round tube and toe board." }
 frame = { value = [60, 30, 50], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the frame's channel, the grating's depth, and the legs." }
+grating = { value = [34, 4, 100], unit = "mm", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Usual open grating: its bars 34 apart and 4 thick, the rods across them 100 apart." }
 steps = { value = [450, 400], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: steep steps at the end away from the turbine: how far they reach out, and how wide." }
 step_count = { value = 4, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: four steps of 200 up to the deck." }
