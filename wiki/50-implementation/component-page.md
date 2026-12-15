@@ -74,7 +74,7 @@ Nothing lists the names. Who shows something new reads `at.<name>` and says `set
 | `tools/copy-library.ts` | Copies the component package and the plant simulation's types from Leitbild, the master |
 | `viewer/src/component-address.ts` | Reads and writes the address |
 | `viewer/src/component-app.ts` | The page: `go` reads what the address says and tells it in the panel, `picture` shows it; list, card, tools under the picture |
-| `viewer/src/component-view.ts` | The picture: one record, `Look`, says all that is seen (chosen part, what is faded or hidden, the cut, how far each part is out), and the camera: what it is framed on, or where a hand has put it |
+| `viewer/src/component-view.ts` | The picture: one record, `Look`, says all that is seen (chosen part, what is faded or hidden, the cut, how far each part is out; of what is faded only the nearest surface is drawn, so that a dense model stays clear), and the camera: what it is framed on, or where a hand has put it |
 | `tools/component-links-check.ts` | Opens every kind of view of every component by its address, and compares it with the same view reached by clicking |
 | `viewer/src/component-facts.ts` | How values and units are written |
 | `viewer/src/component-job.ts` | The steps and the briefing, and the `Look` of a step |
@@ -114,6 +114,8 @@ step, and with `leaves` where the work is meant to leave one (a valve it opens);
 
 In the picture of a step, what came off before is not seen, nor what rides on it, unless the step moves or shows something in it or on it
 (a screen cleaned on a cover that was lifted off): then that stands where it was put, and the camera goes there.
+Where a part moves, the camera takes in where it was and where it is put, and no more. A step that leaves an opening covered ends with a
+look at the cover from above; as long as a cover lies, the later steps are seen from above too.
 
 What a part weighs is shown under its step. Where other parts ride with it (the `with` of their ways) and are still on it, they are on the
 hook too: the line gives the part with them, their stated weights added up, and then the part alone. The check counts them the same way.

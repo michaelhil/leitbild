@@ -123,7 +123,7 @@ export async function startComponentApp() {
   /** The step of the job that is open: its parts move once, then the picture stands still, and what went back on is seen closer.
    *  `moves` false: as it is when done. */
   function playStep(moves = true) {
-    const w = work!, v = view!, { about, outs, poses, moving, settled } = lookAt(card!, w, 1), side = sideOn(partsOf(card!, w).find((p) => p.from));
+    const w = work!, v = view!, { about, outs, poses, moving, from, settled } = lookAt(card!, w, 1), own = partsOf(card!, w).find((p) => p.from), side = own || !from ? sideOn(own) : from;
     const asked = covered(w, seen), cut = w.job.steps[w.at - 1]?.cut, t0 = (moves && moving) || asked ? 0 : 1;
     const stand = (t: number) => { const l = lookAt(card!, w, t).look; show(cut ? { ...l, cut: v.cutAt(undefined, about[0], side) } : l); if (t === 1 && settled && !at.view) v.fit(settled.nodes, settled.from ?? side, [settled.out]); };
     v.halt(); stand(t0); if (cut) v.face(look.cut!, about[0], side, poses); else if (!(t0 === 1 && settled)) v.fit(about, side, outs, poses);

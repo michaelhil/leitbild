@@ -1,7 +1,8 @@
-// bun tools/component-sheet.ts <component>[/<part>] … [--out <dir>]
+// bun tools/component-sheet.ts <component>[/<part>] … [--jobs] [--out <dir>]
 // What a reader sees of components, side by side: each whole, cut open, taken apart and close up, photographed on the component page
 // itself, in its own light, from its own addresses. One sheet a component, and one of them all (default work/renders/components/).
-// The close view is of the part named after the component, with the rest faded, or else of its middle.
+// The close view is of the part named after the component, with the rest faded, or else of its middle. With --jobs also a sheet a job, every
+// step in order: a step whose part stands behind another is seen at once there (the part's `from` in the spec turns the camera).
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
@@ -12,7 +13,7 @@ import { Browser } from "./render.ts";
 import { serveRoom } from "./room-serve.ts";
 import { ROOT } from "./timeline.ts";
 
-const args = process.argv.slice(2), o = args.indexOf("--out"), out = resolve(o >= 0 ? args.splice(o, 2)[1]! : join(ROOT, "work", "renders", "components"));
+const args = process.argv.slice(2), jobs = args.includes("--jobs") && !!args.splice(args.indexOf("--jobs"), 1), o = args.indexOf("--out"), out = resolve(o >= 0 ? args.splice(o, 2)[1]! : join(ROOT, "work", "renders", "components"));
 const temp = mkdtempSync(join(tmpdir(), "synergon-sheet-")), service = await serveRoom({ port: 0, dataDir: temp }), site = service.url.origin + "/components/", browser = await Browser.launch();
 type Tile = { src: string; label: string };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -43,6 +44,10 @@ try {
     if (card.ways) await take("taken apart", { apart: "all" });
     await take("close up", part ? { part } : { view: [round!.toFixed(1), up!.toFixed(1), .5, .5, .5, (wide! / 3).toFixed(4)].join() });
     await sheet(join(out, own + ".png"), card.label, 600, tiles);
+    if (jobs) for (const job of card.jobs ?? []) {
+      const steps: Tile[] = []; for (const [i, s] of job.steps.entries()) { const file = join(out, "tiles", `${id}-${job.id}-${s.id}.png`); await picture({ id, job: job.id, step: s.id }, file); steps.push({ src: String(pathToFileURL(file)), label: `${i + 1}. ${s.do}` }); }
+      await sheet(join(out, `${id}-${job.id}.png`), `${card.label}: ${job.label}`, 450, steps);
+    }
     all.push(...tiles.map((t) => ({ ...t, label: `${card.label}, ${t.label}` })), ...Array.from({ length: 4 - tiles.length }, () => ({ src: "", label: "" })));
   }
   if (args.length > 1) await sheet(join(out, "all.png"), "", 450, all);

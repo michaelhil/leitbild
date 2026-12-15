@@ -133,14 +133,17 @@ bun tools/ways.ts --asset <id>                 # what is in the way of what
 bun tools/clearance.ts --asset <id> --gap "<ids>:<ids>" --pose J_x:val   # one gap at one pose; the full sweep is slow
 bun run check --asset <id>                     # the part check: this one alone
 bun tools/component-sheet.ts <id> <id>/<part>  # the picture sheet, work/renders/components/<id>.png; <part> is the close-up
+bun tools/component-sheet.ts <id> --jobs       # also every step of its jobs, one sheet a job
 bun run serve --port <free> --data work/<id>/data   # the page; start it again after a change
 ```
 
 Tests load the whole library and take minutes on a loaded machine: run one that timed out alone, with a longer limit, before you call it
 a fault. Every view has an address (`wiki/50-implementation/component-page.md`, "Links"): `#<id>/<part>`, `?cut=-y,0.3`, `?apart=all`,
 `?job=<job>&step=<step>`, `?reach=<work>`, `?tab=run`, `?person=yes` (a model over 2.5 m has one anyway). Open no browser window:
-photograph an address as `picture()` in `tools/component-sheet.ts` does. Look at every tab while you build, not only at the end: tests
-do not see a view that hides the part it is about.
+photograph an address as `picture()` in `tools/component-sheet.ts` does. Look at every tab and every step while you build, not only at the
+end: tests do not see a view that hides the part it is about. Where something stands before a part, give the part's node in the spec a
+side to be seen from (`from = [degrees round, degrees up]`); its job steps take it too. A part laid down far away is lost in its step's picture, which shows
+both places: lay a small part near where it was.
 
 ### 6. Shape, outside first, then inside
 
@@ -182,7 +185,8 @@ and what the check refuses). Write `jobs/<id>/<job>.toml`.
 - A hold comes before its step, and its `then` gives only sentences the facts ask for (step 3); a check nothing asks for goes into
   `say`. The lock begins and ends only at a step with a hold.
 - A part with `leaves-open` comes out at a `critical` step with a hold, and a thing covers the opening: `[things.cover]` with
-  `over = "<that part>"`. It covers only that part's opening, drawn at its lowest point as big as its outline.
+  `over = "<that part>"`. It covers only that part's opening, as big as its outline, and lies on the
+  highest places under its edge.
 - Where nothing comes off, a step `set`s joints (`set = { J_stem = "274 mm" }`); the job's own `set` says where they stand first, and
   `leaves` where the work is meant to leave one. A step that may only be done when a whole list is true `needs` it and is `critical`.
   `show` names first what the step is about; `cut = true` with `whole = ["<part>"]` keeps a lever whole in the cut.
@@ -238,7 +242,7 @@ Before the last round's pictures, merge the branch yours will be merged into.
    sheet beside the pump's (`all.png`). Which looks cheaper? If yours, fix it first.
 2. The five rules for looks (step 6), view by view.
 3. The job against step 7's list.
-4. Every line of the table below, and every tab looked at, wide and narrow.
+4. Every line of the table below, every tab looked at, wide and narrow, and every step of a job (`--jobs`).
 
 Then hand over the commits, the picture sheet, what is not known, both verdicts and two lines for `wiki/log.md`; a component has no
 wiki page. Who merges writes the log and runs the wiki and full checks (`CLAUDE.md`). A release, when the owner asks for one: Leitbild,

@@ -59,12 +59,12 @@ export function cutColour(m: THREE.Material): THREE.Color | undefined {
 }
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** What is faded: only its outline shows, and of many layers over each other the strongest alone (the maximum, not the sum), so that a model
- *  of any density stays clear; never over the chosen part, which marks its own pixels in the stencil (CHOSEN; the count of the cut faces
+/** What is faded: only its outline shows, and of many layers over each other the nearest alone (render lays down its depth first), so that a
+ *  model of any density stays clear; never over the chosen part, which marks its own pixels in the stencil (CHOSEN; the count of the cut faces
  *  uses the other bits). */
 const faded = (planes: THREE.Plane[]) => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, clipping: true, clippingPlanes: planes, stencilWrite: true, stencilFunc: THREE.EqualStencilFunc, stencilRef: 0, stencilFuncMask: CHOSEN,
-  blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, uniforms: { ink: { value: new THREE.Color(0x46635b) } },
+  blending: THREE.NormalBlending, premultipliedAlpha: true, uniforms: { ink: { value: new THREE.Color(0x46635b) } },
   vertexShader: `
 #include <clipping_planes_pars_vertex>
     varying vec3 vN, vV;
@@ -79,8 +79,11 @@ const faded = (planes: THREE.Plane[]) => new THREE.ShaderMaterial({
     void main() {
 #include <clipping_planes_fragment>
       float edge = 1. - abs(dot(normalize(vN), normalize(vV)));
-      gl_FragColor = vec4(ink, 1.) * (.03 + .4 * edge * edge * edge); }`,
+      gl_FragColor = vec4(ink, 1.) * (.04 + .55 * edge * edge * edge); }`,
 });
+
+/** The layer of what is faded: drawn after all else, over what stands behind it and never in front of the chosen part. */
+const FADED = 1;
 
 /** Whether every edge of a mesh joins two triangles: only a closed solid has a cut face that can be filled. */
 const CLOSED = new WeakMap<THREE.BufferGeometry, boolean>();
@@ -123,7 +126,7 @@ export class ComponentView {
   private ground = 0;
   private readonly plane = new THREE.Plane();
   private readonly planes: THREE.Plane[] = [];
-  private readonly fade = faded(this.planes);
+  private readonly fade = faded(this.planes); private readonly depth = new THREE.MeshBasicMaterial({ colorWrite: false, clippingPlanes: this.planes });
   private readonly caps = new THREE.Group();
   private readonly people = new THREE.Group(); private readonly lids = new THREE.Group();
   private readonly environment: THREE.WebGLRenderTarget;
@@ -244,6 +247,10 @@ export class ComponentView {
   private under(node: string): Set<THREE.Mesh> {
     const out = new Set<THREE.Mesh>(), [name, made] = node.split(":"); this.placed?.objects.get(name!)?.traverse((o) => { if (o instanceof THREE.Mesh && this.own.has(o) && (!made || [this.own.get(o)!].flat().some((m) => m.name === made))) out.add(o); }); return out;
   }
+  /** What is left out of the picture: the hidden parts with all they hold, but for one that holds what is lit. */
+  private gone() {
+    const lit = (this.look.lit ?? []).flatMap((n) => [...this.under(n)]); return new Set(this.look.hidden.map((n) => this.under(n)).filter((held) => !lit.some((m) => held.has(m))).flatMap((held) => [...held]));
+  }
   /** Where a node is, as it is drawn now; the whole model without one. */
   private bounds(node?: string) {
     const b = new THREE.Box3(); for (const m of node ? this.under(node) : this.own.keys()) b.expandByObject(m); return b.isEmpty() ? this.box.clone() : b;
@@ -260,7 +267,7 @@ export class ComponentView {
   /** Of these sides the one from which most of the points are seen past the model through a gap of some width (as well a little to
    *  either side), the first of equals. */
   clearest(sides: readonly Side[], points: readonly (readonly [number, number, number])[]): Side {
-    const ray = new THREE.Raycaster(), solid = (this.placed?.parts ?? []).filter((m) => m.visible), up = new THREE.Vector3(0, 1, 0);
+    const ray = new THREE.Raycaster(); ray.layers.enableAll(); const solid = (this.placed?.parts ?? []).filter((m) => m.visible), up = new THREE.Vector3(0, 1, 0);
     const free = sides.map((s) => points.filter(([x, y, z]) => [-.14, 0, .14].every((turn) => {
       const way = new THREE.Vector3(...s).normalize().applyAxisAngle(up, turn), from = new THREE.Vector3(x, z, -y).add(this.placed!.modelFrame.position).addScaledVector(way, .05);
       ray.set(from, way); return !ray.intersectObjects(solid, false).length;
@@ -270,8 +277,6 @@ export class ComponentView {
   /** Puts the camera where what is framed fills the picture as it is now. */
   private aim() {
     const { nodes, away, outs = [this.look.out], poses = [undefined] } = this.framed!, open = !nodes.length && this.sight.children.length && this.space, boxes = open ? [open] : poses.flatMap((pose) => { if (pose) this.posed(pose); return outs.flatMap((out) => { this.part(out); return nodes.length ? nodes.map((n) => this.bounds(n)) : this.room && !this.ways.length ? [this.room] : [...(this.room ? [this.room] : []), ...[...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m))]; }); }); this.part(this.look.out); if (poses[0]) this.posed(this.look.pose);
-    // what a part leaves stays in the picture, across the whole width of the model
-    if (nodes.length && outs.length > 1) boxes.push(new THREE.Box3(new THREE.Vector3(this.box.min.x, boxes[0]!.min.y, this.box.min.z), new THREE.Vector3(this.box.max.x, boxes[0]!.max.y, this.box.max.z)));
     const b = boxes.reduce((all, x) => all.union(x), new THREE.Box3()), mid = new THREE.Vector3(), cut = this.look.cut;
     if (cut) {      // what is cut away needs no room
       const [lo, hi] = this.ends(cut.axis), at = lo + (hi - lo) * cut.at, up = cut.axis === "y" ? -at : at, k = PICTURE[cut.axis], here = clamp(up, b.min[k], b.max[k]);
@@ -449,11 +454,11 @@ export class ComponentView {
 
   /** Every mesh in its place in the look: its own material, the fade, or not drawn; the chosen part and the one pointed at lit. */
   private paint() {
-    const { part, rest, hidden, lit: about = [], faint = [], whole = [], marks = {} } = this.look, all = (ids: readonly string[]) => new Set(ids.flatMap((n) => [...this.under(n)])), subject = all(about), outline = all(faint), round = all(whole), marked = new Map(Object.entries(marks).flatMap(([n, grave]) => [...this.under(n)].map((m) => [m, MARKS[grave]] as const)));
-    const chosen = part ? this.under(part) : undefined, over = this.over ? this.under(this.over) : undefined, gone = new Set(hidden.flatMap((n) => [...this.under(n)]));
+    const { part, rest, lit: about = [], faint = [], whole = [], marks = {} } = this.look, all = (ids: readonly string[]) => new Set(ids.flatMap((n) => [...this.under(n)])), subject = all(about), outline = all(faint), round = all(whole), marked = new Map(Object.entries(marks).flatMap(([n, grave]) => [...this.under(n)].map((m) => [m, MARKS[grave]] as const)));
+    const chosen = part ? this.under(part) : undefined, over = this.over ? this.under(this.over) : undefined, gone = this.gone();
     for (const [m, own] of this.own) {
       const other = !!chosen && !chosen.has(m);
-      m.visible = !gone.has(m) && !(other && rest === "hidden"); m.material = (other && rest === "faded") || (outline.has(m) && !subject.has(m)) ? this.fade : own; m.castShadow = m.material !== this.fade && ![own].flat().some((x) => x.transparent);
+      m.visible = !gone.has(m) && !(other && rest === "hidden"); m.material = (other && rest === "faded") || (outline.has(m) && !subject.has(m)) ? this.fade : own; m.layers.set(m.material === this.fade ? FADED : 0); m.castShadow = m.material !== this.fade && ![own].flat().some((x) => x.transparent);
       for (const x of [own].flat()) Object.assign(x, chosen?.has(m) || subject.has(m) ? { stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp } : { stencilWrite: false });
       const lit = (chosen?.has(m) && rest === "shown") || subject.has(m) || marked.has(m) ? .8 : over?.has(m) ? .35 : 0, hue = subject.has(m) ? ACCENT : marked.get(m) ?? ACCENT;
       // what moves stays whole, unless it lies wholly in what the cut takes away: then it goes too, and does not stand in front of the cut
@@ -467,15 +472,20 @@ export class ComponentView {
     this.cap(); this.draw();
   }
 
-  /** A lid over the opening a part has left, where its foot stood: a disc as wide as the part, or, under a long one, a board as long and wide. */
+  /** A lid over the opening a part has left: a disc as wide as the part, or, for a long one, a board as long and wide. It lies on the
+   *  three highest places under its edge, or, where there are none, at the part's foot. */
   private cover() {
     for (const o of [...this.lids.children] as THREE.Mesh[]) { this.lids.remove(o); o.geometry.dispose(); (o.material as THREE.Material).dispose(); }
     if (!this.look.covers?.length) return;
     this.part({}); const at = this.look.covers.map((n) => this.bounds(n)); this.part(this.look.out);
+    const gone = this.gone(), solid = [...this.own.keys()].filter((m) => !gone.has(m)), ray = new THREE.Raycaster(); ray.layers.enableAll(); this.placed!.holder.updateMatrixWorld(true);
     for (const b of at) {
       const size = b.getSize(new THREE.Vector3()), long = Math.max(size.x, size.z) > 1.5 * Math.min(size.x, size.z), r = (long ? Math.min(size.x, size.z) : Math.max(size.x, size.z)) / 2;
       const lid = new THREE.Mesh(long ? new THREE.BoxGeometry(size.x, r * .06, size.z) : new THREE.CylinderGeometry(r, r, r * .06, 48), new THREE.MeshStandardMaterial({ color: LID, roughness: .7, stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp }));
-      b.getCenter(lid.position).setY(b.min.y + r * .03); lid.castShadow = lid.receiveShadow = true; this.lids.add(lid);
+      b.getCenter(lid.position); ray.far = size.y;
+      const edge = Array.from({ length: 32 }, (_, i) => { const a = i * Math.PI / 16, [c, s] = [Math.cos(a), Math.sin(a)], k = .96 * (long ? 1 / Math.max(Math.abs(c), Math.abs(s)) : r * 2 / Math.max(size.x, size.z)); return new THREE.Vector3(lid.position.x + c * k * size.x / 2, b.max.y, lid.position.z + s * k * size.z / 2); });
+      const rests = edge.flatMap((p) => { ray.set(p, new THREE.Vector3(0, -1, 0)); return ray.intersectObjects(solid, false)[0]?.point.y ?? []; }).sort((x, y) => x - y);
+      lid.position.y = (rests.at(-3) ?? b.min.y) + r * .03; lid.castShadow = lid.receiveShadow = true; this.lids.add(lid);
     }
   }
 
@@ -542,8 +552,15 @@ export class ComponentView {
   private render(now = performance.now()) {
     const [target, position] = this.goal(), c = this.camera, way = c.quaternion.clone(), t = this.move ? clamp((now - this.move.start) / TURN_MS, 0, 1) : 1, k = 1 - (1 - t) ** 3; if (t === 1) this.move = undefined;
     const at: [THREE.Vector3, THREE.Vector3] = this.move ? [this.move.from[0].clone().lerp(target, k), this.move.from[1].clone().lerp(position, k)] : [target, position];
-    if (this.move) { c.position.copy(at[1]); c.lookAt(at[0]); } this.renderer.render(this.scene, c); c.position.copy(position); c.quaternion.copy(way); if (this.placed) this.seen = at;
+    if (this.move) { c.position.copy(at[1]); c.lookAt(at[0]); } this.picture(); c.position.copy(position); c.quaternion.copy(way); if (this.placed) this.seen = at;
     this.host.dataset.drawn = String(Number(this.host.dataset.drawn ?? 0) + 1);
+  }
+  /** Everything, then the nearest surface of what is faded: first how far away it is, then its look. */
+  private picture() {
+    const { renderer: r, scene: s, camera: c } = this; r.render(s, c); if (![...this.own.keys()].some((m) => m.visible && m.material === this.fade)) return;
+    r.autoClear = r.shadowMap.autoUpdate = false; c.layers.set(FADED);
+    for (const over of [this.depth, null]) { s.overrideMaterial = over; r.render(s, c); }
+    c.layers.set(0); r.autoClear = r.shadowMap.autoUpdate = true;
   }
   draw() { this.frame ||= requestAnimationFrame((now) => {
     this.frame = 0;

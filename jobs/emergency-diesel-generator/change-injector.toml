@@ -50,7 +50,7 @@ hours = [0.1, 0.2]
 id = "cocks-open"
 do = "Open the indicator cocks of all cylinders"
 say = "Open the cock on every cylinder's head, so that no cylinder holds pressure when the shaft is turned later, and so that fuel or water in a cylinder can come out."
-show = ["cylinder-heads"]
+show = ["cylinder-heads", "head-covers"]
 hold = { ask = "Is everybody told that the cocks are open, and that nobody turns the engine?", by = "the fitter in charge", then = ["Indicator cocks open"] }
 wrong = "One cock shut: a later turn of the shaft meets pressure, or water locks a cylinder."
 who = ["1 fitter"]
@@ -153,6 +153,7 @@ id = "turn-over"
 do = "Turn the engine over with the cocks open, the racks at zero"
 say = "Everybody away from the cocks and in sight. Turn the shaft two turns by hand with the turning gear; meanwhile the fitter holds this cylinder's rack open a little and cracks the new pipe's nut at the injector under a rag, until fuel comes without air, then tightens it. Then lock all racks at zero (the stop lever held in stop), take the turning gear out and lock it out. Only then give back the starting air and the battery, and give one short blow of air of two or three seconds from the local panel. Watch the cocks from the side."
 show = ["crankshaft", "cylinder-heads"]
+cut = true
 hold = { ask = "Are the injector's nuts and both of the pipe's nuts tight, is the leak-off pipe on with new washers, are the racks locked at zero, is everybody warned and in sight, away from the cocks, and is the turning gear out?", by = "the fitter in charge and the control room", then = ["Injector and pipe tight", "Leak-off pipe on, new washers", "Fuel racks locked at zero"] }
 critical = "A jet of water or fuel comes out of a cock, on the side where somebody stood; with the racks free the engine can fire and throw flame out of them."
 ends = ["Starting locked out"]

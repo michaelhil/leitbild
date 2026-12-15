@@ -194,6 +194,7 @@ parent = "C_injection_pumps"
 group = "fuel"
 label = "Pumps of the right row"
 [nodes.C_injection_pipe]
+from = [-12, 58]      # from above the row: the exhaust pipe stands before it on the model's own side
 parent = "C_emergency_diesel_generator"
 group = "fuel"
 label = "Injection pipe to be taken off"
@@ -224,6 +225,7 @@ parent = "C_other_injectors"
 group = "fuel"
 label = "Injectors of the right row"
 [nodes.C_injector]
+from = [-12, 58]      # from above the row: the exhaust pipe stands before it on the model's own side
 parent = "C_emergency_diesel_generator"
 group = "fuel"
 label = "Injector to be changed"
