@@ -8,7 +8,7 @@
 #
 # Does the value set fit together? (own arithmetic)
 #   speed      1,620 m3/h through a 20 inch pipe: 2.4 m/s. Screen 835 x 680 mm, half of it open: 0.5 m/s through the slots.
-#   pressure   the chart ([1] p. 2) gives 5.4 kPa at that flow, the other maker's chart ([3] p. 7) 4.4 for the same size. At 103 kPa it must be stopped.
+#   pressure   the chart ([1] p. 2) gives 5.4 kPa at that flow, the other maker's chart ([3] p. 7) 4.4 for the same size. At 103 kPa the maker warns that the screen may be damaged.
 #   weight     1,067 mm outside and 12.7 mm thick: body 1,003 kg with nozzles, feet and the 24 bolts, cover 699 kg with drive, arm and screen; published 1,007 and 671.
 #   bolts      10.3 bar push the cover up with 926 kN, 39 kN on each of 24 bolts; drawn tight with 70 kN they hold that and a pressure test.
 #   water      the same body holds 1.9 m3. The data sheet's weight when full (10,000 lb) would need 2.9 m3, which does not go into the sizes beside it.
@@ -42,16 +42,16 @@ rinse-flow = { value = "64 m3/h", allowed = [57, 70], unit = "m3/h", label = "Wa
 arm-speed = { value = "2 rpm", label = "Highest speed of the arm", class = "document", evidence = "[3] p. 8." }
 # limits
 highest-pressure = { value = "10.3 bar(g)", unit = "bar(g)", label = "Highest working pressure", class = "decided", evidence = "150 psi, the usual rating for this kind of strainer ([3] p. 8). This maker builds to the customer's figure." }
-pressure-drop-alarm = { value = "103 kPa", unit = "kPa", label = "Pressure loss at which it must be stopped", class = "document", evidence = "[2] p. 4: above 15 psi the screen may be damaged for good." }
+pressure-drop-alarm = { value = "103 kPa", unit = "kPa", label = "Pressure loss at which the maker warns", class = "document", evidence = "[2] p. 4: 15 psi is a warning to be looked into; above it the screen may be damaged for good. Stopping it there is our own rule." }
 blow-off-interval = { value = "168 h", unit = "h", label = "Time between two flushings of the bottom", class = "document", evidence = "[2] p. 4: about once a week, for 2 to 3 minutes." }
 rinse-before-stop = { value = "6 min", unit = "min", label = "Time to rinse before it is stopped", class = "document", evidence = "[2] p. 4, at least." }
 oil-interval = { value = "2500 h", unit = "h", label = "Running time between oil changes in the gear", class = "document", evidence = "[2] p. 5, or six months; the first one after 250 hours." }
 # for the people who work at it
 removal-height = { value = "3124 mm", unit = "mm", label = "Height the machine needs while the cover comes off", class = "document", evidence = "[1] p. 2, dimension E: 123 in. The cover rises only 76 mm and then goes sideways." }
-hook-height = { value = "4.0 m", range = 0.2, label = "Height of the hook for the lift", class = "computed", evidence = "Lugs on the dome at 2.45 m, 76 mm of lift and three sling legs of 1.5 m; shorter ones would press on the gear." }
+hook-height = { value = "4.2 m", range = 0.1, label = "Height of the hook for the lift", class = "computed", evidence = "Holes of the lugs on the dome at about 2.6 m, 76 to 90 mm of lift, three sling legs of 1.5 m (1.46 m upright) and 0.1 m of shackle and hook; shorter legs would press on the gear." }
 nut-height = { value = "1830 mm", range = 80, unit = "mm", label = "Height of the nuts of the swing bolts", class = "computed", evidence = "Scaled from the drawing in [1] p. 2: above the shoulder of most people, so a platform of about 0.6 m is needed." }
-before-running = { value = ["Arm turned once by hand", "Filled and vented"], label = "Before it runs again, in this order" }
-over-before-running = { value = ["Shut off and drained", "Drive locked off"], label = "Must be over before it runs, in this order" }
+before-running = { value = ["Arm turned once by hand", "Swing bolts tightened, nobody at the joint", "Filled and vented"], label = "Before it runs again, in this order" }
+over-before-running = { value = ["Shut off and drained", "Drive isolated, locked and proved dead"], label = "Must be over before it runs, in this order" }
 # asked for, and not public
 nut-torque = { unit = "N.m", label = "Tightening torque of the swing bolts" }
 overhaul-time = { unit = "h", label = "Time to open and clean it" }
@@ -90,7 +90,7 @@ is = "service-water-strainer-cover"
 label = "Cover with drive, arm and screen"
 [types.cover.properties]
 off-first = { value = ["swing-bolts"] }
-before-lifting = { value = ["Drive locked off", "Cable unplugged or long enough", "Shut off and drained", "All swing bolts hang clear"] }
+before-lifting = { value = ["Drive isolated, locked and proved dead", "Motor cable disconnected", "Shut off and drained", "All swing bolts hang clear"] }
 before-refitting = { value = ["Screen clean and undamaged", "New rubber ring in its groove", "Nothing left in the body"] }
 
 [types.body]
@@ -111,7 +111,7 @@ material = "Steel"
 count = { value = "24 count", class = "computed", evidence = "Counted in the photograph of this size, [1] p. 1: 11 on the half that can be seen. The number is not stated anywhere for this size." }
 mass = { value = "2.2 kg", range = 0.6, class = "computed", evidence = "M24 bolt of 330 mm with eye, nut, washer and pin; the size is assumed." }
 removable = true
-before-lifting = { value = ["Drive locked off", "Shut off and drained"] }
+before-lifting = { value = ["Drive isolated, locked and proved dead", "Shut off and drained"] }
 
 [types.cover-ring]
 is = "machine-part"
