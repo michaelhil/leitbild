@@ -87,7 +87,11 @@ async function check(id: string, card: ComponentCard, release: RoomRelease, join
     const own = joints.find((j) => j.child === follower.node)!.id, s = await go(p, hrefOf({ id, part: follower.id, move: "yes" })); count.followers++; if (!s.rows.length || (s.rows.length === 1) !== !!s.by?.startsWith("Moved by: ")) say(`${follower.id} follows ${own}, and its card says "${s.by}" with ${s.rows.length} rows`);
     const at = await p.evaluate("(() => { const e = document.querySelector('.cp-move .rm-number'); e?.focus(); return e && (e.max - e.value > e.value - e.min ? e.max : e.min); })()"); await p.call("Input.insertText", { text: String(at) }); await key(p, "Enter"); if (together((await look(p, "a follower")).stand[own]!, s.stand[own]!)) say(`${follower.id}: what leads it moved, and it did not go along`);
   }
-  for (const at of [card.jobs?.[0] && { job: card.jobs[0].id }, card.simulation && { tab: "run" }]) if (at) { const s = await go(p, hrefOf({ id, ...at, move: "yes" })); if (s.title || s.at.move) say(`a ${Object.keys(at)[0]} has the card`); }
+  for (const at of [card.jobs?.[0] && { job: card.jobs[0].id }, card.simulation && { tab: "run" }]) if (at) {
+    // (a run may draw a picture of its own, without the model)
+    const [what] = Object.keys(at); await p.evaluate(`void (location.hash = ${JSON.stringify(hrefOf({ id, ...at, move: "yes" }))})`);
+    await p.waitFor(`document.querySelector('.cp-stage').dataset.state === 'ready' && window.__components.at().${what} && !window.__components.at().move && document.querySelector('.cp-move').hidden`, what!, 15_000).catch(() => say(`a ${what} has the card`));
+  }
   if (p.errors.length) say("console: " + p.errors[0]!.slice(0, 200)); await p.close();
 }
 /** One finger on the part moves it; with a second one the camera comes nearer and the part stays. */
