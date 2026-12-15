@@ -13,7 +13,7 @@ const parts = (of: string) => {
     .reduce((sum, t) => sum + (at(t, 'mass').value as number) * ((at(t, 'count').value as number) ?? 1), 0)
 }
 /** The mass of one part of a component. */
-const part = (of: string, name: string) => { const c = find(lib, of)!; return at(typeOf(lib, c, assembly(lib, c).parts[name])!, 'mass').value as number }
+const part = (of: string, name: string) => { const c = find(lib, of)!; return at(typeOf(lib, c, assembly(lib, c).parts[name]!)!, 'mass').value as number }
 const strainer = 730   // mm, the length of the strainer below the bowls ([1] PDF p. 18), stated nowhere as a value of its own
 
 test('the parts of each weigh what the whole does', () => {

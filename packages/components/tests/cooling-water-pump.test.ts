@@ -21,7 +21,7 @@ test('the rotor weighs what its pieces weigh', () => {
 test('the bare pump, and the set with motor and frame, weigh what their pieces weigh', () => {
   const p = parts(pump), outside = ['motor', 'base-frame', 'coupling-guard', 'coupling-motor-half']
   // the published bare pump has no coupling: the rotor's half is taken off it
-  const bare = sum(Object.entries(p).filter(([n]) => !outside.includes(n)).map(([, kg]) => kg)) - parts(rotor)['coupling-half']
+  const bare = sum(Object.entries(p).filter(([n]) => !outside.includes(n)).map(([, kg]) => kg)) - parts(rotor)['coupling-half']!
   expect(Math.abs(bare - value(pump, 'mass'))).toBeLessThan(2)
   expect(Math.abs(sum(Object.values(p)) - value(pump, 'mass-set'))).toBeLessThan(5)
 })

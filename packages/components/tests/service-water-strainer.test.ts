@@ -18,14 +18,14 @@ test('the parts weigh what the whole is stated to weigh', () => {
   // the cover's parts are our own sums; they agree with the published weight within its range
   expect(Math.abs(sum(cover) - kg(cover))).toBeLessThanOrEqual(at(cover, 'mass').range as number)
   // the cover as a part of the strainer is the cover component
-  expect(kg(parts(strainer).cover)).toBe(kg(cover))
+  expect(kg(parts(strainer).cover!)).toBe(kg(cover))
 })
 
 test('the second lift is the dome with what is lifted with it, and the published cover less screen and ring is not far below', () => {
   const p = parts(cover), lift = ['dome', 'drive', 'shaft-seal', 'vent-valve', 'backwash-arm'].reduce((s, n) => s + kg(p[n]!), 0)
   const second = value(cover, 'mass-without-screen'), range = at(cover, 'mass-without-screen').range as number
   expect(Math.abs(lift - second)).toBeLessThanOrEqual(range)
-  expect(Math.abs(kg(cover) - kg(p.screen) - kg(p['support-ring']) - second)).toBeLessThanOrEqual(2 * range)
+  expect(Math.abs(kg(cover) - kg(p.screen!) - kg(p['support-ring']!) - second)).toBeLessThanOrEqual(2 * range)
 })
 
 test('full of water is empty plus the water', () => {
@@ -42,5 +42,5 @@ test('sizes agree', () => {
   // the pressure loss at the rated flow lies between the points of the curve
   const flow = at(strainer, 'curve-flow').value as number[], drop = at(strainer, 'curve-pressure-drop').value as number[]
   expect(flow.length).toBe(drop.length)
-  expect(flow.every((f, i) => i === 0 || f - flow[i - 1] === flow[1] - flow[0])).toBe(true)
+  expect(flow.every((f, i) => i === 0 || f - flow[i - 1]! === flow[1]! - flow[0]!)).toBe(true)
 })
