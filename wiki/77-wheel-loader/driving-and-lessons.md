@@ -64,7 +64,7 @@ Lessons 1 to 6 and the controller do not have this way.
 
 ## Three views
 
-- **Cab:** from the driver's eye, 75° across. The head turns by half the bend and goes up with the raised bucket. With the bucket flat, **the cutting edge cannot be seen**, as in the real machine: its own back hides it.
+- **Cab:** from the driver's eye, 75° across. The head turns by half the bend and goes up with the raised bucket. The large screen on the right shows the load in the bucket and on the lorry, and going backwards what the rear camera sees. With the bucket flat, **the cutting edge cannot be seen**, as in the real machine: its own back hides it.
 - **Outside:** turns with the machine. The best one for seeing the gap to the lorry. What stands between the eye and the machine gets out of the way, as walls do in the rooms:
   the wall is not drawn, the lorry is seen through, and gravel sinks to the line of sight. In the run nothing of it moves.
 - The simple way has the first two, side by side in the line; `C` goes from one to the other.

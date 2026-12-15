@@ -398,5 +398,6 @@ export const simulation: Simulation = {
   starts: [{ id: "yard", label: "In the yard" }, { id: "pile", label: "Before the heap" }, { id: "lorry", label: "At the lorry, loaded" }],
   speeds: [1],
   sounds: { beat: "beat", effort: "effort", rolls: "speed", slips: "slip", knock: "touches", horn: "horn", back: "gear" },
+  dash: { on: "S_main_screen", reads: ["load", "on-lorry"], back: "gear" },
   begin: (values, start) => open(values, start).run,
 };

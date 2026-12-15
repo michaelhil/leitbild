@@ -70,7 +70,7 @@ Small things that are not right, seen only from near:
 - a kink at the nose of the front mudguard; each lamp is one housing where the original has two; the amber lamps in the tail's sill are dark
 - the orange loop at the head of the ladder ends in the air, some 2 cm above its plate
 - from the seat's side the steering column is a smooth tube where the original has a bellows, and the wheel's hub hides the lower half of the small screen
-- mirrors are plain grey, and both screens in the cab are dark
+- the mirrors show sky and ground only as a blur, and not what is behind; the small screen is dark, the large one lit only while one drives: the load, and going backwards the rear camera. What it shows is our own layout
 
 ## What is our own design
 

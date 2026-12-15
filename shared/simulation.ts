@@ -82,6 +82,8 @@ export interface Simulation {
   turns?: { by: string; parts: readonly string[] };
   /** The reading of each voice, for one that a person steers. The page makes the sounds; whatever they tell has to be seen too. */
   sounds?: Readonly<Partial<Record<Voice, string>>>;
+  /** What the machine's own screen shows, the node `on` of its model: one or two readings, and while the reading `back` is below nought what its rear camera sees. */
+  dash?: { on: string; reads: readonly string[]; back: string };
   begin(values: Values, start: string): Run;
 }
 

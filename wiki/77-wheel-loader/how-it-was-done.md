@@ -130,4 +130,5 @@ By comparison, the [emergency ambulance](../log.md) took 2 h 22 min from scope t
 | In lesson 6 somebody who spilt on the way stood before the lorry with an empty bucket and no way on | a clumsy scripted driver, not the test | the step takes a poor bucket; the score says what was wanted |
 | The upright screen hid the bucket's corner in a right bend | the auditor, then the coordinator | moved between driver and post, on purpose not where the original has it |
 | Two sweeps held both places in the queue for drawing, though they draw nothing | the coordinator | sweeps run beside the queue; the queue is for what draws |
+| On the public site it felt "as if it has the handbrake on", though every scripted round had passed | the owner, in the first minutes | the script held its keys for seconds; a person taps, turns round and presses two at once. The driver of the simple way was written again, and is now tested with taps, quick turns and two keys |
 | One agent's commit took another's open lines with it | the agent itself | commit by explicit path only; the five modellers share one checkout |

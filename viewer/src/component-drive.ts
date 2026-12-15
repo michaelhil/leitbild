@@ -2,9 +2,10 @@
 // places to look from. It takes a run that has a place and a world (shared/simulation.ts), the model and a renderer; it knows no page and no
 // component by name. What the yard looks like is in drive-look.ts.
 import * as THREE from "three";
-import type { Field, Place, Run } from "../../shared/simulation.ts";
+import type { Field, Place, Run, Simulation } from "../../shared/simulation.ts";
 import { moveParts } from "./component-view.ts";
 import { chance, Ground, REACH, sunward, surroundings, thing } from "./drive-look.ts";
+import { Dash } from "./drive-screen.ts";
 import type { PlacedAsset } from "./room-assets-renderer.ts";
 
 /** Where it is seen from. The model says where a seated person's eye and a rear camera are (datums, x the way they look). */
@@ -91,7 +92,9 @@ export class Yard {
   away = false;
   private readonly head = { aside: 0, up: 0 }; private readonly ground = new Ground(); private readonly machine = new THREE.Group(); private readonly falling = new Falling();
   private fields: Loose[] = []; private things: { o: THREE.Object3D; box: THREE.Box3; /** Something is put into it: it has to stay in sight. */ takes: boolean }[] = []; private tool?: THREE.Object3D; private corners: THREE.Vector3[] = []; private heading = 0; private around?: ReturnType<typeof surroundings>; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
-  constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run) {
+  /** The machine's own screen. */ readonly dash?: Dash; private readonly behind = new THREE.PerspectiveCamera(PICTURE.rear[1], 1, .08, 3000);
+  constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run, dash?: Simulation["dash"]) {
+    const screen = dash && model.objects.get(dash.on); if (screen) { this.dash = new Dash(screen); this.behind.aspect = this.dash.shape; this.behind.updateProjectionMatrix(); }
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     // the model is placed by a point of its floor; here its own origin stands where the run says
     const [x, y, z] = model.release.anchor, own = new THREE.Group(); own.position.set(x, z, -y); own.add(model.holder); this.machine.add(own); this.scene.add(this.machine, this.falling.mesh); for (const l of model.screenLights) l.removeFromParent();
@@ -154,11 +157,12 @@ export class Yard {
     if (around) {      // the shadow's square goes along with the machine, in whole points of its map, so that its edges do not swim
       const { sun } = around, way = sunward(new THREE.Vector3()), grid = REACH * 2 / sun.shadow.mapSize.x * 8, f = new THREE.Vector3(1, 0, 0).applyQuaternion(machine.quaternion); sun.target.position.set(Math.round((m.x + f.x * 5) / grid) * grid, 0, Math.round((m.z + f.z * 5) / grid) * grid); sun.position.copy(sun.target.position).addScaledVector(way, 70); sun.target.updateMatrixWorld();
     }
+    const rear = this.eye === "cab" && this.dash && this.model.objects.get(REAR); if (rear) { rear.getWorldPosition(this.behind.position); rear.getWorldQuaternion(this.behind.quaternion).multiply(AHEAD); this.dash!.lookBack(renderer, this.scene, this.behind, c); }
     renderer.setRenderTarget(into); renderer.render(this.scene, c); renderer.setRenderTarget(null);
   }
   /** Whether the head or the outside camera is still on its way. */
   get turning() { return this.head.aside !== this.look.aside || this.head.up !== this.look.up || this.eye === "outside" && (!!this.look.aside || Math.abs(this.left) > 1e-6); }
-  dispose() { for (const f of this.fields) f.dispose(); for (const t of this.things) this.clear(t.o); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.model.dispose(); }
+  dispose() { for (const f of this.fields) f.dispose(); for (const t of this.things) this.clear(t.o); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.dash?.dispose(); this.model.dispose(); }
 }
 /** The corners of the box round a part, in its own axes. */
 function corners(o: THREE.Object3D) {

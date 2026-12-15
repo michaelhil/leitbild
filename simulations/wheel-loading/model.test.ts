@@ -52,7 +52,7 @@ describe("what it reads", () => {
     for (const { id } of simulation.starts) { const m = open(ours, id); for (let i = 0; i < 2; i++) { const q = read(m); expect(simulation.readings.filter((r) => !Number.isFinite(q[r.id])).map((r) => r.id)).toEqual([]); m.run.go(1 / 120); } }
   });
   test("what is heard: every voice has a reading; the engine's beat and its effort, the tyres; and the pump is read at the end of a rod's way", () => {
-    for (const id of Object.values(simulation.sounds!)) expect(simulation.readings.map((r) => r.id)).toContain(id);
+    for (const id of [...Object.values(simulation.sounds!), ...simulation.dash!.reads, simulation.dash!.back]) expect(simulation.readings.map((r) => r.id)).toContain(id);
     const m = ready("yard"); m.run.go(2); expect(read(m).beat).toBeWithin(37, 40); expect(read(m).effort).toBeLessThan(.2); expect(read(m).presses).toBe(0);
     // up to the end of the way and on against it; let go, it is quiet again
     m.run.steer!({ lift: 1, throttle: 1 }); m.run.go(3); const way = read(m).presses!; expect(way).toBeWithin(.1, .5); m.run.go(6); expect(read(m).presses).toBe(1); m.run.steer!({}); m.run.go(1); expect(read(m).presses).toBe(0);
