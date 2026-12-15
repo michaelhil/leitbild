@@ -79,5 +79,5 @@ test("what it says of reaching the wheel, the rod and the knob is what see and r
   expect(wheel).toMatch(/whether the small woman reaches them all, leaning forward, is too close to call/); expect(s(job, "latch").say).toContain("whether a small person reaches the far side of the rim is too close to call");
   expect(rod).toMatch(/small woman reaches all \d+, leaning forward/); expect(s(job, "rod").say).toContain("A small person reaches the collar only leaning forward");
   const knob = card.work!.find((x) => x.id === "trip-knob-platform")!, [seen, reach] = verdict(knob, scan(knob)), spare = /the small woman reaches all 1, leaning forward, with (\d+) cm to spare; the tall man reaches all 1, leaning forward, with (\d+) cm to spare/.exec(reach);
-  expect(seen).toMatch(/both see none/); expect(s(job, "open").say).toContain("but neither sees it"); expect(spare).not.toBeNull(); expect(s(job, "open").say).toContain(`with ${spare![1]} and ${spare![2]} cm to spare`);
+  expect(seen).toMatch(/both see none/); expect(s(job, "open").say).toContain("but neither sees the face they push"); expect(spare).not.toBeNull(); expect(s(job, "open").say).toContain(`with ${spare![1]} and ${spare![2]} cm to spare`);
 });

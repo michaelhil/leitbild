@@ -698,7 +698,7 @@ on = "platform"
 node = "C_connecting_rod"
 label = "Collar of the trip rod, where it is pushed back"
 things = "places to push"
-points = [["rod.collar[2]", "rod.size[3]", "rod.collar[3]"], ["rod.collar[2] + rod.collar[1] * 4", "rod.size[3]", "rod.collar[3] - rod.collar[1] * 4 * rod.lift / rod.pull"]]
+points = [["rod.collar[2]", "rod.size[3] - rod.collar[0] / 2", "rod.collar[3]"], ["rod.collar[2] - rod.collar[1] * 4", "rod.size[3] - rod.size[0] / 2", "rod.collar[3] + rod.collar[1] * 4 * (rod.ends[1] - rod.ends[3]) / (rod.ends[2] - rod.ends[0])"]]
 stand = ["rod.collar[2]", "-0.6", "-place.floor"]
 on = "floor"
 [work.tappet]
