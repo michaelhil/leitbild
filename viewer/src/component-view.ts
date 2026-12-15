@@ -437,8 +437,10 @@ export class ComponentView {
       m.visible = !gone.has(m) && !(other && rest === "hidden"); m.material = (other && rest === "faded") || (outline.has(m) && !subject.has(m)) ? this.fade : own; m.castShadow = m.material !== this.fade && ![own].flat().some((x) => x.transparent);
       for (const x of [own].flat()) Object.assign(x, chosen?.has(m) || subject.has(m) ? { stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp } : { stencilWrite: false });
       const lit = (chosen?.has(m) && rest === "shown") || subject.has(m) || marked.has(m) ? .8 : over?.has(m) ? .35 : 0, hue = subject.has(m) ? ACCENT : marked.get(m) ?? ACCENT;
-      m.userData.lit = lit; m.userData.hue = hue; m.userData.whole = round.has(m);
-      for (const x of [own].flat()) { x.clippingPlanes = round.has(m) ? null : this.planes; x.side = (x.userData.side ??= x.side) as THREE.Side; }      // a cut may turn it (cap)
+      // what moves stays whole, unless it lies wholly in what the cut takes away: then it goes too, and does not stand in front of the cut
+      const kept = round.has(m) && this.planes.every((p) => { const b = this.built.get(m), n = p.normal; return !b || p.distanceToPoint(new THREE.Vector3(n.x > 0 ? b.max.x : b.min.x, n.y > 0 ? b.max.y : b.min.y, n.z > 0 ? b.max.z : b.min.z)) > 0; });
+      m.userData.lit = lit; m.userData.hue = hue; m.userData.whole = kept;
+      for (const x of [own].flat()) { x.clippingPlanes = kept ? null : this.planes; x.side = (x.userData.side ??= x.side) as THREE.Side; }      // a cut may turn it (cap)
       for (const x of [own].flat()) if (x instanceof THREE.MeshStandardMaterial) {
         x.userData.plain ??= x.color.clone(); x.color.copy(x.userData.plain as THREE.Color).lerp(hue, lit);
       }

@@ -105,7 +105,7 @@ go and what is so from then on (`hold`), why it is critical (`critical`), what c
 
 Where nothing comes off but something is turned, pushed or opened, a step sets joints of the model: `set = { J_breaker = "200 mm" }`, or
 `"85 deg"`; the picture moves them one after the other, and frames what is shown as it stands at both ends. The job itself says with the same word where each of them stands before the first
-step. What must be so before such a step is a list among the component's facts (`before-racking`), and the step names it:
+step, and with `leaves` where the work is meant to leave one (a valve it opens); every other joint ends where it stood. What must be so before such a step is a list among the component's facts (`before-racking`), and the step names it:
 `needs = ["before-racking"]`. The page shows that list under the step.
 
 The check refuses a job in which
@@ -113,10 +113,10 @@ The check refuses a job in which
 - a part comes off while what must be off first is still on, or goes back in an order that leaves another part out;
 - something the component asks for before a part is lifted, before it goes back or before it runs again is not so, is said out of the order
   in which it has to come true, is said when nobody can know it yet, or ends too early;
-- a step is critical and nobody is asked before it;
+- a step is critical and nobody is asked before it, or the lock that keeps it from running goes on or comes off and nobody is asked;
 - a part heavier than 25 kg (ISO 11228-1, one person) moves without lifting gear, with gear that carries less than it can weigh, or with
   fewer than two people there;
-- an opening is left uncovered, a cover is left on, a part is left off, a joint does not end where it stood before the work;
+- an opening is left uncovered, a cover is left on, a part is left off, a joint does not end where it stood before the work or where the job says it leaves it;
 - a step needs a list of sentences, and one of them is not so, has ended since, or came true out of the order of the list; or the step is not
   called critical;
 - a joint is set that the model does not have, that only follows another, or past its end (this one stops the build of the library);
@@ -153,7 +153,8 @@ test measures them again.
 the person stands. The rule is the same without the wall: an opening with no sides and no top, whose lower edge is the part that is reached
 over, if there is one. The build measures that part: how high it comes, and how far from the body it ends; once it is taken out
 before the part that is worked on (`[ways]`) there is nothing to reach over. There is one floor, so there is no slider: for each of the two
-people the page says seen or hidden, and within reach or not and by how many centimetres.
+people the page says seen or hidden, and within reach or not and by how many centimetres. Nothing has to come off for work in the open, so
+the picture shows the whole component; through an opening, what comes out before the part worked on is gone.
 
 What it says of the pump: both see all the nuts of the first seal from 0.96 to 1.10 m below the openings, and nobody reaches them by
 hand: the job has them loosened and tightened with a stud tensioner on a long arm. The bolts of the second and third seal are in sight from 0.94 to 1.28 m; whether they can be reached is too close to call.
@@ -186,7 +187,10 @@ turns: { by: "speed", parts: ["motor-shaft"] },      // a reading in rpm
   where the part stands. It is shown 60 times slower than it turns.
 - **`speeds`** names how many times faster than life it can run, the first at the start: `speeds: [60, 600, 3600]` for a battery that lasts
   for hours. Without it 1, 10 and 60. At each speed the curves show one minute of the reader's own time, so at 3,600 times two and a half days.
-- What moves is left whole when the model is cut open, as a drawing leaves a shaft.
+- **`unseen: true`** is for a reading that only moves its joint and has no curve: a worm that turns with the nut, a lever that springs back. Such a
+  reading may start again at each full turn, so that it never leaves what its joint can do.
+- What moves is left whole when the model is cut open, as a drawing leaves a shaft, unless it lies wholly in the half the cut takes away
+  (the valve's hand wheel): then it goes with that half, and does not stand in front of the cut.
 - Leave the joint of something that travels unlocked: the picture then keeps room for its travel, and the first tab offers it under
   Adjustments. Lock a joint that only gives a turning part its axis.
 

@@ -11,8 +11,9 @@ export interface Setting { id: string; label: string; options: readonly { id: st
 export type Settings = Readonly<Record<string, string>>;
 /** One thing a person reads, drawn over time from `from` to `to` (in `unit`), or as far as it goes: at most to `end`, beyond which the
  *  simulation means nothing. `part`: where on the component it is, `made`: only what is of this material there. `marks`: needs that are limits, the last the gravest.
- *  `joint`: a joint of the model that stands where this reading says: a length for one that slides, an angle for one that turns. */
-export interface Reading { id: string; label: string; unit: string; from: number; to: number; end?: number; digits: number; part?: string; made?: string; joint?: string; marks?: readonly { need: string; label: string }[] }
+ *  `joint`: a joint of the model that stands where this reading says: a length for one that slides, an angle for one that turns.
+ *  `unseen`: it only moves its joint, and has no curve: what turns with something else, or means nothing as a number. */
+export interface Reading { id: string; label: string; unit: string; from: number; to: number; end?: number; digits: number; part?: string; made?: string; joint?: string; unseen?: true; marks?: readonly { need: string; label: string }[] }
 /** A number, or the least and most it can be where nobody knows it better. */
 export type Read = Readonly<Record<string, number | readonly [number, number]>>;
 /** What happened at `t` seconds, or came to be so and why. `grave`: 1 asks for attention, 2 for action. `over`: when it stopped being so. */
