@@ -346,11 +346,12 @@ if (spec.clearance) {
   const { clearance, CANNOT_SEE } = await import("./clearance.ts");
   const r = clearance(join(glbPath, ".."), asset, { min: spec.clearance.min, watch: spec.clearance.watch }), mm = (x: number) => `${Math.round(x * 1000)} mm`;
   const how = (depth: number, gap: number) => (depth > 1e-3 ? `overlap by ${mm(depth)}` : `are ${mm(gap)} apart`), was = (depth: number, gap: number) => (depth > 1e-3 ? `overlap ${mm(depth)}` : `${mm(gap)} or more`);
-  const one = r.findings.map((f) => ({ locked: f.locked, text: `${f.joint} at its ${f.end} limit: ${f.a} and ${f.b} ${how(f.depth, f.gap)} (at rest: ${was(f.rest_depth, f.rest_gap)})` }));
+  // `min` is the room wanted where a joint stops; on its way between the limits it must not touch, and what comes nearer than that is told
+  const one = r.findings.map((f) => ({ locked: f.locked || (f.end === "between" && f.depth <= 1e-3 && f.gap > 1e-3), text: `${f.joint} ${f.end === "between" ? "between its limits" : `at its ${f.end} limit`}: ${f.a} and ${f.b} ${how(f.depth, f.gap)} (at rest: ${was(f.rest_depth, f.rest_gap)})` }));
   const many = r.corners.map((f) => ({ locked: f.locked, text: `${Object.keys(f.pose).join(" + ")} at limits: ${f.a} and ${f.b} ${how(f.depth, f.gap)} (at rest: ${was(f.rest_depth, f.rest_gap)})` }));
   const hard = [...one, ...many].filter((f) => !f.locked), soft = [...one, ...many].filter((f) => f.locked);
   report(!hard.length, "clearance", hard.length ? `${hard.length} pair(s) brought together by unlocked joints at their limits` : `unlocked joints at both limits, alone and in all ${r.cornerPoses} corner poses: no part nearer than ${mm(r.min)} to another unless it was so at rest. Sampled (tools/clearance.ts); cannot see: ${CANNOT_SEE}. Limits set from the solver cannot fail here`, hard.map((f) => f.text));
-  if (soft.length) report("warn", "clearance", `${soft.length} pair(s) at limits that involve a locked joint (reported, not failed)`, soft.map((f) => f.text));
+  if (soft.length) report("warn", "clearance", `${soft.length} pair(s) at limits that involve a locked joint, or nearer than ${mm(r.min)} between the limits without touching (reported, not failed)`, soft.map((f) => f.text));
   for (const w of r.watch) if (w.gap < r.min) report("warn", "clearance", `watched gap ${w.sets[0]} against ${w.sets[1]}: ${w.gap < 0 ? `OVERLAP ${mm(-w.gap)}` : mm(w.gap)} at ${w.pose}`);
 }
 

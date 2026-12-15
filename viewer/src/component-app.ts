@@ -122,7 +122,7 @@ export async function startComponentApp() {
   const moveTo: Change = (values, how) => {
     if (how === "live") { draw({ pose: { ...look.pose, ...values } }); return; }
     const from = standing(), all = new Map(joints().map((j) => [j.id, j])), ids = Object.keys(values), far = Math.max(...ids.map((id) => Math.abs(values[id]! - from[id]!) / (all.get(id)!.upper - all.get(id)!.lower)));
-    say({ ...Object.fromEntries(ids.map((id) => ["set." + id, Math.abs(values[id]! - Number(all.get(id)!.neutral)) < 1e-4 ? undefined : String(Number(values[id]!.toFixed(4)))])), view: here() }); drawMove();
+    say({ ...Object.fromEntries(ids.map((id) => ["set." + id, Math.abs(values[id]! - Number(all.get(id)!.neutral)) < 1e-4 ? undefined : String(clamp(Number(values[id]!.toFixed(4)), all.get(id)!.lower, all.get(id)!.upper))])), view: here() }); drawMove();
     const there = standing(); if (how === "go") view?.play(GO_MS * far, (t) => draw({ pose: t === 1 ? poseOf() : { ...look.pose, ...Object.fromEntries(ids.map((id) => [id, from[id]! + (there[id]! - from[id]!) * t * t * (3 - 2 * t)])) } }));
   };
   /** The card over the picture: the joints that move the chosen part, its own or those of what leads them; with none chosen, or one that stands still, the parts that move. */

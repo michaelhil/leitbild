@@ -18,7 +18,7 @@ tags: [wheel-loader, component, simulation, driving, training]
 - **Where it stands:** on 2026-12-15, the day it was begun, the model was finished, judged for the last time and repaired. Scripts have driven every lesson; the owner tried an early, plain version.
 - **Not for:** a licence, a maintenance job or a site decision. Nobody from the trade has tried it yet.
 
-The model has 134,766 triangles in 80 draws, all that an asset may have, and its file is 3.5 MB. The full check of the whole project and the release were still to come when this was written.
+The model has 134,766 triangles in 80 draws, all that an asset may have, and its file is 3.5 MB. When it was checked and released stands in the [log](../log.md).
 
 ![The finished loader from the front left, yellow with a dark bucket and orange rails](../img/wheel-loader/finished.jpg)
 *The finished machine, bucket on the ground. Make and badge are our own.*
