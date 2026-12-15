@@ -1,6 +1,7 @@
 // What a person's hands and feet ask of a machine: keys by their place on the keyboard, a game controller (gamepad.ts), a finger or the mouse on the
 // drawn levers, all read through the run's own table (Control.by, Setting options' by) into one value for each lever. One rule for all of them: a lever
 // acts from the moment it leaves its rest until it is back there, or until another device moves one. Then all of the first device has to be let go.
+// A key of the machine also starts a run that waits, and acts at once: nobody has to find Start first. Escape stops, so it starts nothing.
 import type { JobStep } from "../../shared/job.ts";
 import type { Control, Setting } from "../../shared/simulation.ts";
 import { PadReader } from "./gamepad.ts";
@@ -36,6 +37,7 @@ export class DriveInput {
     const levers = new Set(controls.flatMap((c) => c.by.flat())), on = <E extends Event>(at: EventTarget, name: string, run: (e: E) => void) => { at.addEventListener(name, run as EventListener, true); this.ends.push(() => at.removeEventListener(name, run as EventListener, true)); };
     on<KeyboardEvent>(window, "keydown", (e) => {
       const at = e.target as Element, k = e.code; if (e.metaKey || e.ctrlKey || e.altKey || at.closest?.("input, select, textarea, .cp-read, .cp-notes") || k === "Enter" && at.closest?.("button, a, summary")) return; this.gentle = e.shiftKey;
+      if (!this.playing && !e.repeat && k !== "Escape" && (levers.has(k) || this.pressing.has(k))) wishes.play(this.playing = true);
       if (levers.has(k)) { e.preventDefault(); this.down.add(k); } else if (!e.repeat && this.press(k, "Keyboard")) e.preventDefault();
     });
     on<KeyboardEvent>(window, "keyup", (e) => { this.gentle = e.shiftKey; this.down.delete(e.code); });
