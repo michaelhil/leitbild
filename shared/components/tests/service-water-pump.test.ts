@@ -4,7 +4,7 @@ import { expect, test } from 'bun:test'
 import { assembly, COMMON, find, read, resolve, typeOf, type Comp } from '../src/index.ts'
 
 const lib = read([COMMON]), id = 'service-water-pump', bowls = `${id}-bowls`, column = `${id}-column`, motor = `${id}-motor`
-const at = (ref: string | Comp, name: string) => resolve(lib, ref, name), value = (name: string, of = id) => at(of, name).value as number
+const at = (ref: string | Comp, name: string) => resolve(lib, ref, name), value = (name: string, of = id) => at(of, name).value as number, list = (name: string, of = id) => at(of, name).value as number[]
 const near = (a: number, b: number, share = 0.01) => expect(Math.abs(a / b - 1)).toBeLessThan(share)
 /** What the parts of a component weigh together, each part's mass times its count. */
 const parts = (of: string) => {
@@ -39,12 +39,12 @@ test('lengths and heights', () => {
 })
 
 test('power, torque and speed', () => {
-  const flow = value('rated-flow') / 3600, water = flow * 1000 * 9.81 * value('curve-head')[2] / 1000   // kW
+  const flow = value('rated-flow') / 3600, water = flow * 1000 * 9.81 * list('curve-head')[2]! / 1000   // kW
   near(water / value('efficiency'), value('shaft-power'), 0.03)
   expect(value('shaft-power')).toBeLessThan(value('rated-power', motor))
   expect(value('shaft-power')).toBeLessThan(value('shaft-power-limit'))
   near(value('rated-power', motor) * 1000 / (value('rated-speed', motor) * 2 * Math.PI / 60), value('rated-torque', motor), 0.002)
   expect(value('rated-speed')).toBe(value('rated-speed', motor))
   near(value('shaft-power') / value('efficiency', motor) * (1 - value('efficiency', motor)), value('heat-to-room', motor), 0.05)
-  expect(value('curve-flow')[2]).toBe(value('rated-flow'))
+  expect(list('curve-flow')[2]).toBe(value('rated-flow'))
 })

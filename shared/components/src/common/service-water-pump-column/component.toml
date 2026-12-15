@@ -6,7 +6,8 @@
 #
 # Does the value set fit together? (own arithmetic)
 #   weight      312 kg for 1,525 mm and 454 for 3,050 ([1] p. 2-13): 93 kg a metre. The shaft is 30 of it, so the pipe is 63 kg a metre: 406.4 mm outside, 6.3 mm wall.
-#               The rest, 170 kg, is flanges, bearing star, joint and bolts: 62 + 67 + 4 + 23 + 14 = 170. Parts: 158 + 67 + 46 + 4 + 23 + 14 = 312.
+#               The rest, 170 kg, is flanges, bearing star, sleeve, joint and studs. Flanges as wide as the bowls (600) and 48 thick weigh about 54 kg each,
+#               a cast star of this size about 27: 108 + 27 + 4 + 23 + 8 = 170. Parts: 204 + 27 + 46 + 4 + 23 + 16 x 0.52 = 312.
 #   passage     393.8 mm inside less the shaft: 0.118 m2, 3.8 m/s at 1,620 m3/h.
 label = "Service water pump column section"
 
@@ -22,7 +23,7 @@ nominal-diameter = { value = "400 mm", unit = "mm", label = "Nominal diameter of
 wall-thickness = { value = "6.3 mm", range = 0.5, unit = "mm", label = "Wall of the pipe", class = "computed", evidence = "From the published weights of two lengths ([1] p. 2-13)." }
 shaft-diameter = { value = "70 mm", unit = "mm", label = "Diameter of the shaft", class = "document", evidence = "[1] p. 2-13; the thickest for this pump size (p. 3-2)." }
 mass = { value = "312 kg", range = 15, unit = "kg", label = "Mass of the whole section", class = "document", evidence = "[1] p. 2-13: 312.46 kg with pipe, bearing star, shaft, joint and bolts." }
-mass-pipe = { value = "158 kg", range = 15, unit = "kg", label = "Mass of the pipe, the heaviest piece of it", class = "computed", evidence = "1.525 m of 63 kg a metre and two flanges of 31 kg." }
+mass-pipe = { value = "204 kg", range = 15, unit = "kg", label = "Mass of the pipe, the heaviest piece of it", class = "computed", evidence = "1.525 m of 63 kg a metre and two flanges of about 54 kg (600 across, 48 thick)." }
 bearing-clearance = { value = [0.35, 0.74], unit = "mm", label = "Play of the shaft in its rubber bearing, new", class = "document", evidence = "[1] p. 3-6, shaft of 70 mm." }
 highest-speed = { value = "1800 rpm", label = "Highest speed for this length and shaft", class = "document", evidence = "[1] p. 2-2." }
 straightness = { value = "0.06 mm", unit = "mm", label = "How far the shaft may run out, over its length", class = "computed", evidence = "[2] p. 13: 0.0005 in a foot." }
@@ -39,12 +40,12 @@ sources = { value = [
 
 [types.joint-bolts]
 is = "machine-part"
-label = "Joint bolts"
+label = "Joint studs"
 [types.joint-bolts.properties]
-function = { value = "Hold the lower flange to the section below. Tightened a little at a time, always two opposite ones." }
+function = { value = "Hold the lower flange to the section below: screwed into its top flange, a nut and a washer on top. Tightened a little at a time, always two opposite ones. They come out upwards." }
 material = { value = "Stainless steel", class = "document", evidence = "[1] p. 6-37, parts 902 and 920: A2-70." }
 count = { value = "16 count", evidence = "Own choice, M24, as usual for a flange of this size." }
-mass = { value = "0.875 kg", range = 0.2, class = "computed", evidence = "M24 x 130 with nut and washers." }
+mass = { value = "0.52 kg", range = 0.12, class = "computed", evidence = "Stud M24 x 100 with nut and washer." }
 density = { value = "7900 kg/m3" }
 removable = true
 
@@ -54,7 +55,7 @@ label = "Pipe with flanges"
 [types.pipe.properties]
 function = { value = "Carries the water and everything that hangs below. It is drawn up over the standing shaft." }
 material = { value = "Steel", class = "document", evidence = "[1] p. 6-37, part 711: ASTM A53." }
-mass = { value = "158 kg", range = 15, class = "computed", evidence = "1.525 m of 63 kg a metre and two flanges of 31 kg." }
+mass = { value = "204 kg", range = 15, class = "computed", evidence = "1.525 m of 63 kg a metre and two flanges of about 54 kg (600 across, 48 thick)." }
 density = { value = "7850 kg/m3" }
 removable = true
 off-first = ["bearing-star", "joint-bolts"]
@@ -65,7 +66,7 @@ label = "Bearing star with rubber bearing"
 [types.bearing-star.properties]
 function = { value = "A ring clamped in the joint on top of this section, three arms and a hub with a grooved rubber bearing. The water it stands in is its only lubricant: dry, it is ruined in moments." }
 material = { value = "Grey cast iron, rubber in a steel shell", class = "document", evidence = "[1] p. 6-37, parts 383 and 545." }
-mass = { value = "67 kg", range = 15, class = "computed", evidence = "What is left of the published weight after the other parts." }
+mass = { value = "27 kg", range = 6, class = "computed", evidence = "Ring 440 x 26, three arms, hub 150 x 200 ([1] PDF p. 63 shows its shape), cast iron." }
 density = { value = "7000 kg/m3" }
 removable = true
 
