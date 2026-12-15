@@ -187,21 +187,21 @@ C_loose_rails = { moves = "ways.rails" }
 C_foam_at_cell = { moves = "ways.foam" }
 C_cell = { moves = "ways.cell" }
 
-# ---- work on the cell's connectors, over the front row (shared/reach.ts): the bolts through the posts, on the aisle's side (the cell and the one
+# ---- work on the cell's connectors, over the front row (shared/reach.ts): the bolts through the posts, where they come out of the bars' faces toward the aisle; on the aisle's side (the cell and the one
 # before it, toward -X), then on the wall's side (the cell and the one after it)
 [work.connector_joints]
 node = "C_cell_connectors"
 label = "Joints of the cell's connectors"
 things = "joints"
 points = [
-  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) - (cell.size[0] + cell.gap) - cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] + cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
-  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) - (cell.size[0] + cell.gap) + cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] + cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
-  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) - cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] + cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
-  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) + cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] + cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
-  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) - cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] - cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
-  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) + cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] - cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
-  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) + (cell.size[0] + cell.gap) - cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] - cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
-  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) + (cell.size[0] + cell.gap) + cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] - cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) - (cell.size[0] + cell.gap) - cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] + cell.posts[1]) - (rack.aisle / 2 + rack.rows[0]) - cell.posts[2] / 2 - cell.bar[2]", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) - (cell.size[0] + cell.gap) + cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] + cell.posts[1]) - (rack.aisle / 2 + rack.rows[0]) - cell.posts[2] / 2 - cell.bar[2]", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) - cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] + cell.posts[1]) - (rack.aisle / 2 + rack.rows[0]) - cell.posts[2] / 2 - cell.bar[2]", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) + cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] + cell.posts[1]) - (rack.aisle / 2 + rack.rows[0]) - cell.posts[2] / 2 - cell.bar[2]", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) - cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] - cell.posts[1]) - (rack.aisle / 2 + rack.rows[0]) - cell.posts[2] / 2 - cell.bar[2]", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) + cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] - cell.posts[1]) - (rack.aisle / 2 + rack.rows[0]) - cell.posts[2] / 2 - cell.bar[2]", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) + (cell.size[0] + cell.gap) - cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] - cell.posts[1]) - (rack.aisle / 2 + rack.rows[0]) - cell.posts[2] / 2 - cell.bar[2]", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) + (cell.size[0] + cell.gap) + cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] - cell.posts[1]) - (rack.aisle / 2 + rack.rows[0]) - cell.posts[2] / 2 - cell.bar[2]", "rack.shelf[1] + cell.bar[3]"],
 ]
 stand = ["rack.middle", "-(-rack.aisle / 2 + rack.toes) - (rack.aisle / 2 + rack.rows[0])", "0"]
 on = "floor"
