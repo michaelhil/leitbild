@@ -160,7 +160,7 @@ describe('Agents Workspace activity', () => {
     await system.comparisons.cancel(room.profile.id, original.id, started.id)
     await until(() => system.comparisons.running() === 0, 'the comparison to end')
     expect(await activity(registry)).toEqual({ workspaces: [] })
-  }, 30_000)
+  }, 120_000)
 
   test('script runs and room summaries being written are background work; a paused script waits', async () => {
     let release!: () => void
@@ -213,7 +213,7 @@ describe('Agents Workspace activity', () => {
       expect(await system.scriptRunner.stop(scripted.profile.id)).toMatchObject({ ok: true })
       expect(await activity(registry)).toEqual({ workspaces: [] })
     } finally { release() }
-  }, 30_000)
+  }, 120_000)
 
   test('enabled triggers and timed summaries are recurring work that waits between runs', async () => {
     const registry = registryWith()

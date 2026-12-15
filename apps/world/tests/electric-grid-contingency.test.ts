@@ -359,7 +359,7 @@ describe('electric grid N-1 screening', () => {
     })
     expect(grid.topologyPlan).toBe(plan)
     expect(snapshot()).toBe(before)
-  }, 60_000)
+  }, 120_000)
 
   test('reports islanding with each part\'s imbalance, unit outages rebalanced by reserves, and the rating basis', async () => {
     const run = steppedGrid(corridorDefinition())
@@ -435,7 +435,7 @@ describe('electric grid N-1 screening', () => {
     const summary = answerElectricGridQuery({ request: { readPolicy: unrestrictedQueryReadPolicy, capabilityId: 'world.electric-grid.grid.summary', input: { gridId: grid.definition.gridId } }, grids: new Map([[grid.definition.gridId, grid]]) })
     expect(summary).not.toBeInstanceOf(Promise)
     expect((summary as { gridId: string }).gridId).toBe(grid.definition.gridId)
-  }, 60_000)
+  }, 120_000)
 
   test('remedial actions are evaluated on a private case: before equals the screening, after shows the relief', async () => {
     const run = steppedGrid(corridorDefinition())

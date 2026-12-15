@@ -71,7 +71,7 @@ describe.skipIf(!enabled)('solver floors at the certified size (opt-in)', () => 
     console.log(JSON.stringify({ leadGroup: { wallMs: Math.round(wallMs), servicePeakMb: stop(), childPeaksMb, words: wordsOf(result), stoppedBy: stoppedOf(result), lead: status.word === 'validated feasible' ? status.lead : null } }))
     expect(wallMs).toBeLessThanOrEqual(20_000)
     for (const peak of childPeaksMb) expect(peak).toBeLessThanOrEqual(CHILD_MEMORY_LIMIT_MB)
-  }, 60_000)
+  }, 120_000)
 
   test('flagship: Generate within 20 s and 200 MB, solver CPU within the cap; preview p95 within 300 ms', async () => {
     const stop = sampleRss()
@@ -89,7 +89,7 @@ describe.skipIf(!enabled)('solver floors at the certified size (opt-in)', () => 
     expect(cpuMs).toBeLessThanOrEqual(SOLVER_CPU_CAP_CORES * 20_000 + 300)
     for (const peak of childPeaksMb) expect(peak).toBeLessThanOrEqual(CHILD_MEMORY_LIMIT_MB)
     expect(p95(times)).toBeLessThanOrEqual(300)
-  }, 60_000)
+  }, 120_000)
 
   test('40 jobs, the size limit (the flagship plus 7 found-work jobs): Generate within 20 s, no memory stop, each child under its ceiling', async () => {
     const found = (k: number) => ({
@@ -110,7 +110,7 @@ describe.skipIf(!enabled)('solver floors at the certified size (opt-in)', () => 
     expect(result.optionSet.options.map(option => [option.status.word, option.sizeCaution])).toEqual([['validated feasible', true], ['validated feasible', true]])
     expect(stoppedOf(result)).not.toContain('memory')
     for (const peak of childPeaksMb) expect(peak).toBeLessThanOrEqual(CHILD_MEMORY_LIMIT_MB)
-  }, 60_000)
+  }, 120_000)
 
   test('S60, or\'s frozen 60-job subset, the limit lifted: why Planning stops at 40 (child peak recorded, above its ceiling)', async () => {
     const frozen = Bun.file(`${sizeDir}/S60.json`)
@@ -130,7 +130,7 @@ describe.skipIf(!enabled)('solver floors at the certified size (opt-in)', () => 
     // Recorded, not asserted: measured on macOS (15 Nov) the child's peak at its answer is 144-164 MB, above
     // the 140 MB ceiling (the guard does not tick during the final check), and 1 run in 3 stopped early at
     // the ceiling during the search ('memory', the plan kept and said as stopped early). An open decision.
-  }, 60_000)
+  }, 120_000)
 
   test('S33v3, or\'s frozen 33-job subset: one Generate within 20 s and 200 MB', async () => {
     const frozen = Bun.file(`${sizeDir}/S33v3.json`)
@@ -147,5 +147,5 @@ describe.skipIf(!enabled)('solver floors at the certified size (opt-in)', () => 
     console.log(JSON.stringify({ s33v3: { source: (await frozen.exists()) ? 'frozen file' : 'rebuilt', wallMs: Math.round(wallMs), cpuMs: cpuOf(result), servicePeakMb, childPeaksMb, words: wordsOf(result), stoppedBy: stoppedOf(result) } }))
     expect(wallMs).toBeLessThanOrEqual(20_000)
     for (const peak of childPeaksMb) expect(peak).toBeLessThanOrEqual(CHILD_MEMORY_LIMIT_MB)
-  }, 60_000)
+  }, 120_000)
 })

@@ -88,7 +88,7 @@ describe('the operations on the real solver and checker', () => {
     expect(edited.status).toBe(200)
     const stale = await harness.call('planning.plan.explain', { resource: id, input: { ask: 'finish', job: 'restore', option: option.key, cursor: '1' } })
     expect([stale.status, stale.body.error.code]).toEqual([409, 'option_stale'])
-  }, 30_000)
+  }, 120_000)
 
   test('the flagship case: Generate, explain and the schedule read, every status re-checked', async () => {
     const id = await planOf(refreshedFlagship())

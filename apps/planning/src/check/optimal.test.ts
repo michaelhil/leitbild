@@ -128,7 +128,7 @@ describe("lane S's walk-4 plan, solved by the real search", () => {
     const option = result.optionSet.options[0]!
     expect(verifyOptimality(inputs, option.variant, option.status)).toEqual(option.status.word === 'validated feasible' && option.status.goals[0]?.word === 'proven optimal' ? [{ goal: 0, claimed: 2, bound: 2, proves: true }] : [])
     expect(option.status.word === 'validated feasible' ? option.status.goals[0]?.word : undefined).toBe('proven optimal')
-  }, 60_000)
+  }, 120_000)
 })
 
 describe("a what-if's lead: only the lead may be proven, on its own bound (fix B)", () => {

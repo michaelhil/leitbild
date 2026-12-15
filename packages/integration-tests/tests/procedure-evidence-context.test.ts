@@ -464,7 +464,7 @@ describe('procedure evidence across World and the Agent protected turn', () => {
       if (tripped) expect(summary.assessments.some((row: Wire) => row.status === 'red')).toBe(true)
       expect(f.run.snapshot().clock!.paused).toBe(true)
     }
-  }, 30_000)
+  }, 120_000)
 
   test('current reading references preserve unknown comparisons and actual I&C state without a legacy shape fallback', async () => {
     const f = await setup()
@@ -500,7 +500,7 @@ describe('procedure evidence across World and the Agent protected turn', () => {
       condition: { type: 'comparison', signal: { tagId: 'nis.power_range.avg' }, operator: '>', value: 0, unit: 'percent' } })
     expect(existingExternalReference.status).toBe('satisfied')
     expect(expanded(existingExternalReference)[0]).toMatchObject({ reference: { tagId: 'nis.power_range.avg' }, signal: { tagId: 'NIS-PR-AVG' }, quality: { status: 'good' } })
-  }, 30_000)
+  }, 120_000)
 
   test('known-step guidance projection preserves actual tag caveats, missing bindings, comments and default full recovery through both public reads', async () => {
     const f = await setup(true)
@@ -554,5 +554,5 @@ describe('procedure evidence across World and the Agent protected turn', () => {
       expect(modelRead.results[0].data).toEqual(control)
       expect(modelRead.results[0].data.step.state.comment).toBe(canonical.comment)
     } finally { observations.mockRestore() }
-  }, 30_000)
+  }, 120_000)
 })

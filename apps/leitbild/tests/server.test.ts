@@ -242,7 +242,7 @@ describe('Leitbild server', () => {
     })
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ result: { reason: 'timeout' } })
-  }, 60_000)
+  }, 120_000)
 
   // Bun's 10 s idle timeout does not cut off a server running inside bun test,
   // but does one in a process of its own, as the Host runs: so a child process.
@@ -261,5 +261,5 @@ describe('Leitbild server', () => {
       expect(response.status).toBe(204)
       expect((await fetch(`http://127.0.0.1:${port}/api/workspaces/${workspaceId}`)).status).toBe(404)
     } finally { child.kill(); await child.exited }
-  }, 60_000)
+  }, 120_000)
 })

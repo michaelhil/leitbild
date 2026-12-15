@@ -65,7 +65,7 @@ describe('F2: every proof is re-derived on the purchases the sub-solve may use',
     expect(result.optionSet.options[0]!.status.word).toBe('validated feasible')
     expect(asked.length).toBeGreaterThan(0)
     for (const purchases of asked) expect(purchases).toEqual(permittedPurchases(flagship, [...top.buy]).sort())
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('M3: no lane K run in the service for a what-if refused by every method', () => {

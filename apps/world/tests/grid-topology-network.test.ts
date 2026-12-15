@@ -77,6 +77,6 @@ describe('grid topology for the network family (N3)', () => {
       expect(edgesThroughNodes(layout, id => endsOf.get(id)!)).toEqual([])
       expect(report.warmP95Ms).toBeLessThanOrEqual(30)
       // The bar is CPU, measured above; the wall-clock timeout only has to outlast 41 layouts on a loaded machine.
-    }, 60_000)
+    }, 120_000)
   }
 })

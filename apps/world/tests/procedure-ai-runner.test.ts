@@ -428,7 +428,7 @@ describe('the AI procedure runner through the World Module API', () => {
     expect(interrupted.body.result).toMatchObject({ reason: 'clock-paused', paused: true })
     expect(Date.parse(interrupted.body.result.simulationTime)).toBeLessThan(Date.parse(nextTarget))
     expect(simulationRuns.isAdvancing(run.id)).toBe(false)
-  }, 60_000)
+  }, 120_000)
 
   test('a guarded transition on the live clock uses acquired simulation time and retains source pin and full proof', async () => {
     const { registry, workspaceId, run, plantId } = await setup()

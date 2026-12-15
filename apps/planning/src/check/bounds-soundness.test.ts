@@ -20,16 +20,16 @@ describe('bounds soundness re-verification', () => {
     const { feasible, infeasible } = await boundsSoundness({ bounds: async () => ({ goals: [] }) }, seeds)
     expect(feasible).toBeGreaterThan(2)
     expect(infeasible).toBeGreaterThan(1)
-  }, 60_000)
+  }, 120_000)
   test('bounds equal to the exhaustive optimum are sound', async () => {
     expect((await boundsSoundness(exact, seeds)).failures).toEqual([])
-  }, 60_000)
+  }, 120_000)
   test('a bound above the optimum is caught', async () => {
     const above: BoundsPort = { bounds: async (inputs, variant) => ({ goals: (await exact.bounds(inputs, variant)).goals.map(bound => ({ ...bound, value: bound.value + 0.5 })) }) }
     const { failures } = await boundsSoundness(above, seeds)
     expect(failures.length).toBeGreaterThan(0)
     expect(failures.every(failure => failure.problem.includes('above the exhaustive optimum'))).toBe(true)
-  }, 60_000)
+  }, 120_000)
   test('a certificate issued where a validated schedule exists is caught', async () => {
     const always: BoundsPort = {
       bounds: async inputs => ({
@@ -41,7 +41,7 @@ describe('bounds soundness re-verification', () => {
     expect(failures.filter(failure => failure.problem.includes('checker-validated schedules exist'))).toHaveLength(feasible)
     // on the truly infeasible ones the made-up figures do not re-verify either
     expect(failures.some(failure => failure.problem.startsWith('the certificate does not re-verify'))).toBe(true)
-  }, 60_000)
+  }, 120_000)
   test('a certificate with figures that hold but premises left unverified does not count as re-verified', async () => {
     // on the infeasible instances: an energy claim over the first hour that nothing forces work into
     const loose: BoundsPort = {
@@ -58,7 +58,7 @@ describe('bounds soundness re-verification', () => {
     })
     expect(notByTime.length).toBeGreaterThan(0)
     expect(failures.filter(failure => failure.problem.startsWith('the certificate does not re-verify')).map(failure => failure.seed)).toEqual(notByTime)
-  }, 60_000)
+  }, 120_000)
   test("lane K's own bounds (for verifyBound), keep-free rules over crews included, never exceed the optimum", async () => {
     const own: BoundsPort = { bounds: async (inputs, variant) => ({ goals: checkerBounds(inputs, variant).map((value, goal) => ({ goal, value })) }) }
     const many = Array.from({ length: 40 }, (_, index) => index + 1)

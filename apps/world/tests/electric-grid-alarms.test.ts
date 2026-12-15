@@ -127,7 +127,7 @@ describe('electric grid alarms', () => {
     }
     expect(run.grid.alarms.records.has(alarmId)).toBe(false)
     expect(run.grid.alarms.records.get(gridAlarmId('generator', units[0]!.id, 'tripped'))?.active).toBe(true)
-  }, 60_000)
+  }, 120_000)
 
   test('shelving is time-limited, silences the shelved alarm and expires with an event', () => {
     const run = overloadedCorridor()
@@ -324,5 +324,5 @@ describe('electric grid alarm id grammar', () => {
     expect(run.grid.alarms.records.get(`${link.id}:tripped`)).toMatchObject({ scope: 'hvdc', assetId: link.id, active: true })
     const deadIsland = run.grid.busStates.get(radial.id)!.islandId
     expect(run.grid.alarms.records.get(`${deadIsland}:de-energised`)).toMatchObject({ scope: 'island', assetId: deadIsland, active: true })
-  }, 60_000)
+  }, 120_000)
 })

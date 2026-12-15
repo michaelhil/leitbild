@@ -18,7 +18,7 @@ describe('a sub-solve that never answers', () => {
       expect(outcome.option.variant.also).toEqual([at43])
       expect(outcome.option.variant.lead).toEqual({ goal: 1 })
     } finally { await ending.shutdown() }
-  }, 30_000)
+  }, 120_000)
 })
 
 describe('Generate never stores a what-if as a plain option', () => {

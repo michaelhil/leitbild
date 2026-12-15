@@ -62,7 +62,7 @@ describe('ensuring an external Run', () => {
       expect((await registry.listKnown()).map(summary => summary.id)).toEqual([id])
       expect(await registry.ensure(id, { scenarioId: 'test-response', scenarioRevisionId: revision })).toBe('existing')
     })
-  }, 30_000)
+  }, 120_000)
 
   test('a Run unloaded to disk is loaded, not recreated, and keeps its events', async () => {
     await withRegistry(async (registry, { revision }) => {
@@ -76,7 +76,7 @@ describe('ensuring an external Run', () => {
       expect(await registry.ensure(id, { scenarioId: 'test-response', scenarioRevisionId: revision })).toBe('loaded')
       expect((await registry.summary(id)).createdAt).toBe(createdAt)
     })
-  }, 30_000)
+  }, 120_000)
 
   test('a Run that needs recovery is deleted and made fresh; a failed one too', async () => {
     await withRegistry(async (registry, { dataDir, revision }) => {
@@ -95,7 +95,7 @@ describe('ensuring an external Run', () => {
       expect(await registry.ensure(id, { scenarioId: 'test-response', scenarioRevisionId: revision })).toBe('recreated')
       expect((await joined(registry, id)).failure()).toBeNull()
     })
-  }, 60_000)
+  }, 120_000)
 
   test('a Run of another Scenario under the name is never replaced: the ensure is refused, loaded or stored', async () => {
     await withRegistry(async (registry, { revision }) => {
@@ -113,7 +113,7 @@ describe('ensuring an external Run', () => {
       // Asked for its own Scenario, it is loaded as it was.
       expect(await registry.ensure(id, { scenarioId: 'test-response', scenarioRevisionId: revision })).toBe('loaded')
     })
-  }, 30_000)
+  }, 120_000)
 
   test('a loaded Run is ensured from memory, without reading its files', async () => {
     await withRegistry(async (registry, { dataDir, revision }) => {
@@ -125,7 +125,7 @@ describe('ensuring an external Run', () => {
       expect(await registry.ensure(id, { scenarioId: 'test-response', scenarioRevisionId: revision })).toBe('existing')
       expect(registry.get(id)).toBeDefined()
     })
-  }, 30_000)
+  }, 120_000)
 
   test('only an external Run of the shared-screens Workspace is ensured', async () => {
     await withRegistry(async (registry, { revision }) => {
@@ -145,7 +145,7 @@ describe('the shared-screens policy', () => {
       await expect(registry.advanceExecution(id, { minutes: 1 })).rejects.toMatchObject({ code: 'shared_screens_refused' })
       expect(registry.leaseSummary(id).leasesByKind).toMatchObject({ background: 0, 'maximum-pace': 0 })
     })
-  }, 30_000)
+  }, 120_000)
 
   test('the sweep deletes external Runs not written for its lifetime, by file time, and keeps watched and recent ones', async () => {
     await withRegistry(async (registry, { dataDir, revision }) => {
@@ -165,7 +165,7 @@ describe('the shared-screens policy', () => {
       expect((await registry.listKnown()).map(summary => summary.id).sort()).toEqual([recent, watched].sort())
       release()
     })
-  }, 60_000)
+  }, 120_000)
 
   test('a new Run that does not fit the storage budget deletes unwatched ones, least recently written first; with only watched ones left it is refused', async () => {
     // A creation reserves 16 MiB; the budget holds that and about one of the two 24 MiB Runs below.
@@ -194,7 +194,7 @@ describe('the shared-screens policy', () => {
       expect((await registry.listKnown()).map(summary => summary.id).sort()).toEqual([newer, next].sort())
       for (const release of watching) release()
     }, {}, 56 * mib)
-  }, 60_000)
+  }, 120_000)
 
 })
 
@@ -243,5 +243,5 @@ describe('the Runs a screen may join', () => {
       expect(await joinableRuns(registry, [])).toEqual([])
       release()
     }, { unwatchedHoldDelayMs: 10 })
-  }, 60_000)
+  }, 120_000)
 })

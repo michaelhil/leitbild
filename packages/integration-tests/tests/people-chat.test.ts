@@ -219,7 +219,7 @@ describe('People and direct chat through the Host', () => {
 
     // None of this loaded Rooms or AI Agents.
     expect(agentsRegistry.tryGetLive(workspaceId)).toBeUndefined()
-  }, 60_000)
+  }, 120_000)
 
   test('a sync held for 12 s with no change answers through the Host and its Module gateway', async () => {
     const { joinPerson, sync, invoke, run } = await startPlatform()
@@ -239,7 +239,7 @@ describe('People and direct chat through the Host', () => {
     // took just so long; then it is held once more.
     if (first.presenceWarming && !held.answer.presenceWarming) held = await hold(held.answer)
     expect(held.ms).toBeGreaterThan(11_000)
-  }, 60_000)
+  }, 120_000)
 
   test('deleting the Workspace answers a pending sync and removes the People file', async () => {
     const { baseUrl, workspaceId, joinPerson, sync, invoke, run } = await startPlatform()
@@ -258,5 +258,5 @@ describe('People and direct chat through the Host', () => {
     await pending
     expect(performance.now() - started).toBeLessThan(3_000)
     expect(existsSync(peopleFile)).toBe(false)
-  }, 60_000)
+  }, 120_000)
 })

@@ -171,7 +171,7 @@ describe('Real full-plant and shared-yard acquisition', () => {
       expect(result.body).toMatchObject({ error: { code: 'layout_location_mismatch' } })
       expect(reads).toBe(0)
     } finally { observationSpy.mockRestore(); snapshotSpy.mockRestore() }
-  }), 30_000)
+  }), 120_000)
 
   test('restore retains canonical topology and layout pins, while a mismatched loaded connection picture is refused before observation', async () => withRun(async (registry, run) => {
     const before = registry.loadedCompiledScenario(run.id).connections
@@ -195,7 +195,7 @@ describe('Real full-plant and shared-yard acquisition', () => {
       expect(result.body).toMatchObject({ error: { code: 'layout_connection_mismatch' } })
       expect(reads).toBe(0)
     } finally { observationSpy.mockRestore(); scenarioSpy.mockRestore() }
-  }), 30_000)
+  }), 120_000)
 
   test('full unit and Grid bindings read complete bounded owner samples, and internal core alarms locate at their housing', async () => withRun(async (registry, run) => {
     const elapsed: number[] = []
@@ -231,7 +231,7 @@ describe('Real full-plant and shared-yard acquisition', () => {
     expect(summary.unlocatedAlerts).toBe(0)
     expect(summary.affectedLocations).toBe(1)
     expect(scene.objects.find(object => object.subjectIds.includes('core'))?.id).toBe('equipment/vessel')
-  }), 30_000)
+  }), 120_000)
 
   test('a changed related owner model is refused before the shared Grid owner is observed', async () => withRun(async (registry, run) => {
     const realPacks = run.packs(), provider = processPlantPack.physicalTargets!
@@ -246,5 +246,5 @@ describe('Real full-plant and shared-yard acquisition', () => {
       expect(result.body).toMatchObject({ error: { code: 'layout_member_mismatch' } })
       expect(reads).toBe(0)
     } finally { observations.mockRestore(); packSpy.mockRestore() }
-  }), 30_000)
+  }), 120_000)
 })

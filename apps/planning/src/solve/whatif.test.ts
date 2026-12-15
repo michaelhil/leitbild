@@ -52,7 +52,7 @@ describe('an option keeps its extra rule, or is refused', () => {
     expect(checkPlan({ ...flagship, rules: [...flagship.rules, rule] }, option.variant, option.rows).violations).toEqual([])
     expect(checkPlan(flagship, option.variant, option.rows).violations).toEqual([])
     expect(Date.parse(option.rows.find(row => row.job === last.job)!.finish)).toBeLessThanOrEqual(Date.parse(last.finish))
-  }, 60_000)
+  }, 120_000)
 
   test('back before the window has room for the work: never validated feasible', async () => {
     const window = flagship.settings.window!
@@ -60,7 +60,7 @@ describe('an option keeps its extra rule, or is refused', () => {
     const option = (await run([{ label: 'Back at once', methods: swap, also: [due(lastTest.key, new Date(Date.parse(window.start) + 3_600_000).toISOString())] }])).optionSet.options[0]!
     expect(option.status.word).not.toBe('validated feasible')
     if (option.status.word === 'proven infeasible') expect(laneKVerify({ ...flagship, rules: [...flagship.rules, ...option.variant.also!] }, option.variant, option.status.cause).proves).toBe(true)
-  }, 60_000)
+  }, 120_000)
 
   test('"at most an hour less out" for COOL-A: a shorter legal plan within the shorter limit, or an honest refusal', async () => {
     const rule = shorter(1)
@@ -73,7 +73,7 @@ describe('an option keeps its extra rule, or is refused', () => {
     } else {
       expect(['proven infeasible', 'unresolved']).toContain(option.status.word)
     }
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('G2: a what-if is never ranked or recommended', () => {

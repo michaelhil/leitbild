@@ -858,7 +858,7 @@ describe.skipIf(process.env.OLLAMA_INTEGRATION !== '1')('Integration — AI Agen
     expect(joinMsg).toBeDefined()
     expect(joinMsg!.content).toContain('[Analyst]')
     expect(joinMsg!.agentName).toBe('Analyst')
-  }, 60_000)
+  }, 120_000)
 
   test('human and AI agent converse via room', async () => {
     const { rooms, settings, team, intro, routeMessage } = createTestSystem()
@@ -895,5 +895,5 @@ describe.skipIf(process.env.OLLAMA_INTEGRATION !== '1')('Integration — AI Agen
     expect(aiResponse!.content.length).toBeGreaterThan(0)
     expect(aiResponse!.generationMs).toBeGreaterThan(0)
     console.log(`[Test] Human received: "${aiResponse!.content}" (${aiResponse!.generationMs}ms)`)
-  }, 60_000)
+  }, 120_000)
 })

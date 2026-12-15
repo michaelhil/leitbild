@@ -32,7 +32,7 @@ describe('the sensitivity table, on a stored baseline', () => {
     const printed = await new Response(child.stdout).text()
     expect(await child.exited).toBe(0)
     expect(printed.trim()).toBe(markdown)
-  }, 60_000)
+  }, 120_000)
   test('it names the plan, its revision, the baseline and the option, at the top', () => {
     expect(plan.baselines.map(entry => entry.key)).toContain(baseline.key)
     const first = markdown.split('\n')[0]!

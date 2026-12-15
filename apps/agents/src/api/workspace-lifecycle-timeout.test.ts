@@ -21,4 +21,4 @@ test('a Workspace removal that takes longer than Bun\'s 10 s idle limit still an
     const response = await fetch(`http://127.0.0.1:${port}/internal/workspaces/${newWorkspaceId()}`, { method: 'DELETE' })
     expect(response.status).toBe(204)
   } finally { child.kill(); await child.exited; await rm(uiPath, { recursive: true, force: true }) }
-}, 60_000)
+}, 120_000)

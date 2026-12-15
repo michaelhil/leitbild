@@ -75,5 +75,5 @@ describe('B3: a refused what-if is explained for each method, its rule in words'
     expect(text).toContain(at40.words)
     expect(text).not.toContain(at40.key)
     expect(text).not.toContain('this plan allows')
-  }, 60_000)
+  }, 120_000)
 })

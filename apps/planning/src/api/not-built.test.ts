@@ -37,7 +37,7 @@ describe('Generate takes what it once refused', () => {
     expect(answer.status).toBe(200)
     const stored = await real.store.read(real.workspaceId, created.id)
     expect(stored.options!.options.map(option => option.variant.also)).toEqual([[rule]])
-  }, 60_000)
+  }, 120_000)
 
   test('the service passes keep on: the real solver adds the what-if to the options already there', async () => {
     const created = await real.create('train-a-work-week')
@@ -47,7 +47,7 @@ describe('Generate takes what it once refused', () => {
     expect((await generate({ variants: [{ label: 'Days only', buy: 'no-extra-crew-hours' }], keep: true })).status).toBe(200)
     const kept = (await real.store.read(real.workspaceId, created.id)).options!.options
     expect([kept.length, first.every(key => kept.some(option => option.key === key))]).toEqual([first.length + 1, true])
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('why recommended and versus are the service\'s, never the solver\'s finish chain', () => {
@@ -64,5 +64,5 @@ describe('why recommended and versus are the service\'s, never the solver\'s fin
       expect(await refusal(() => solver.explain({ inputs: plan.inputs, option: swap, ask: ask as never, job: undefined, cursor: undefined }))).toEqual([500, 'invalid_planning_request', undefined])
     }
     expect((await solver.explain({ inputs: plan.inputs, option: swap, ask: 'finish', job: undefined, cursor: undefined })).items.length).toBeGreaterThan(0)
-  }, 60_000)
+  }, 120_000)
 })

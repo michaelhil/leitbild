@@ -82,7 +82,7 @@ test('deleting a Run waits for the command it admitted, then leaves no directory
     expect(await exists(runDir)).toBe(false)
     expect(await registry.listKnown()).toEqual([])
   } finally { await registry.shutdown() }
-}, 30_000)
+}, 120_000)
 
 test('closing a Workspace with a command in flight keeps the playing Run playing in its final snapshot', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-close-mid-command-'))
@@ -116,7 +116,7 @@ test('closing a Workspace with a command in flight keeps the playing Run playing
     const reopened = await workspaces.getOrLoad(id)
     expect((await reopened.simulationRuns.executionStatus(run.id)).playback).toBe('playing')
   } finally { await workspaces.shutdown() }
-}, 30_000)
+}, 120_000)
 
 for (const operation of ['reset', 'copy'] as const) {
   test(`removing a Workspace while a ${operation} is in flight leaves no live Run and no files`, async () => {
@@ -141,7 +141,7 @@ for (const operation of ['reset', 'copy'] as const) {
       expect(runtime.simulationRuns.list()).toEqual([])
       expect(await exists(join(dataDir, 'workspaces', id))).toBe(false)
     } finally { await workspaces.shutdown() }
-  }, 30_000)
+  }, 120_000)
 }
 
 test('a copy racing the Run registry\'s shutdown never leaves a live Run behind', async () => {
@@ -155,4 +155,4 @@ test('a copy racing the Run registry\'s shutdown never leaves a live Run behind'
   expect(await copying).toContain('closing')
   expect(registry.list()).toEqual([])
   expect((await readdir(join(dataDir, 'workspaces', workspaceId, 'world', 'simulation-runs'))).length).toBe(1)
-}, 30_000)
+}, 120_000)

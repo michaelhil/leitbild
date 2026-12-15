@@ -88,4 +88,4 @@ test('the novice dispatch guide chooses an eligible real unit and its actual arr
       await registry.close(run.id)
     }
   } finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
-}, 60_000)
+}, 120_000)

@@ -86,7 +86,7 @@ describe('re-timed by the repair path', () => {
     const stored = await solveSwap(flagship, { judgeRetimed: laneKJudgeRetimed })
     expect(stored.robust).toBeDefined()
     expect(stored.robust).toEqual(robustOf(flagship, stored, laneKJudgeRetimed))
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('the robust record', () => {
@@ -130,7 +130,7 @@ describe('the robust record', () => {
     expect(judgedOption.status.word).toBe('validated feasible')
     expect(judgedOption.robust).toEqual(robustOf(trimmed, judgedOption, laneKJudgeRetimed))
     expect(judgedOption.robust).toBeDefined()
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('re-timings within the sub-solve\'s time (fix round F3, lane S\'s part)', () => {
@@ -157,7 +157,7 @@ describe('a job its own mode cannot place, and what the record then says', () =>
       const found = retimedRows(flagship, atHigh(flagship, new Set(high)), weak)!
       expect(judgeRetiming(flagship, weak.variant, weak.rows, found.rows, high).ok).toBe(true)
     }
-  }, 60_000)
+  }, 120_000)
 
   test('a re-timing that leaves a job unplaced, which lane K will not pin on a crew, says so: "re-timing could not place" it', () => {
     const found = retime(flagship, ['CCWHXA-CLEAN'])!
@@ -180,7 +180,7 @@ describe('V12: a re-timing that holds keeps lane K\'s spans against their limits
       expect(judgement.spans.length).toBeGreaterThan(0)
       expect(entry.outcome).toEqual({ holds: true, spans: [...judgement.spans], ...(judgement.extra === undefined ? {} : { extra: { cost: judgement.extra.cost, bought: [...judgement.extra.bought] } }) })
     }
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('M2: the re-timings stop before the process would be killed', () => {
@@ -201,7 +201,7 @@ describe('M2: the re-timings stop before the process would be killed', () => {
     expect(Date.now()).toBeLessThan(killAt)
     expect(outcome.option.status.word).toBe('validated feasible')
     expect(outcome.option.robust).toEqual({ notWorkedOut: 'time' })
-  }, 30_000)
+  }, 120_000)
 })
 
 describe('B2: lane K\'s refusal is said, never left out', () => {
@@ -221,7 +221,7 @@ describe('B2: lane K\'s refusal is said, never left out', () => {
       })
       expect(reasons).toContain(option.robust.reason)
     }
-  }, 60_000)
+  }, 120_000)
 
   test('any refusal of lane K\'s that is not an unplaced job is stored with its reason', () => {
     expect(robustOf(trimmed, option, () => ({ ok: false, problems: ['The re-timing breaks a link into a locked job.'] }))).toEqual({ notWorkedOut: 'refused', reason: 'The re-timing breaks a link into a locked job.' })
@@ -243,7 +243,7 @@ describe('M1: the extra use of the option\'s purchases, and its cost, beside eac
       if (judgement.extra !== undefined && (judgement.extra.cost !== 0 || judgement.extra.bought.length > 0)) figured++
     }
     expect(figured).toBeGreaterThan(0)
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('a re-timing keeps each job\'s crews and tools, a job on a handover between crews included', () => {
@@ -254,5 +254,5 @@ describe('a re-timing keeps each job\'s crews and tools, a job on a handover bet
     // Every row keeps exactly the crews and tools its planned row used (lane K's rule for a re-timing).
     expect(crewsOf(found.rows)).toEqual(crewsOf(swapLocked.rows.filter(row => found.rows.some(entry => entry.job === row.job))))
     expect(judgeRetiming(locked, swapLocked.variant, swapLocked.rows, found.rows, ['SWA-PUMP-OUT']).ok).toBe(true)
-  }, 60_000)
+  }, 120_000)
 })

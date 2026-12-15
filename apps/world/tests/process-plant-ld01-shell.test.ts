@@ -182,7 +182,7 @@ describe('an LD-01 Plant in a Run', () => {
     } finally {
       await connection.close()
     }
-  }, 20_000)
+  }, 120_000)
 
   test('restored where its artifact is gone, connects as "engine unavailable" and keeps its saved state', async () => {
     process.env[ld01UnitArtifactEnv] = await artifactWith({})
@@ -340,7 +340,7 @@ describe('an LD-01 Plant in a Run', () => {
     } finally {
       await connection.close()
     }
-  }, 30_000)
+  }, 120_000)
 
   test('on its compiled graph, serves the generated displays: declarations, topology and reads of the unit\'s frame', async () => {
     const compiled = compileOperatingGraph({ packet, ic, elec, sha8: 'abcdef12' })

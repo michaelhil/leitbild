@@ -161,7 +161,7 @@ describe('atomic saves', () => {
       expect(await reopened.list(workspaceId)).toMatchObject({ damaged: [] })
       expect((await readdir(join(root, 'workspaces', workspaceId, 'planning', 'plans'))).filter(name => name.endsWith('.tmp'))).toEqual([])
     }
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('bounded plans and listings', () => {

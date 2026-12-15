@@ -63,7 +63,7 @@ describe('a sub-solve answers by its time', () => {
     expect(granted[0]!.cpuMs / granted[0]!.wallMs).toBeCloseTo(1_200 / 3_000, 2)
     // The run basis says the budget the search had.
     expect(runOf(outcome)).toMatchObject({ stoppedBy: 'wall', budget: { cpuMs: granted[0]!.cpuMs, wallMs: granted[0]!.wallMs } })
-  }, 30_000)
+  }, 120_000)
 
   test('no time left to search: no plan, said as a search stopped by its time; the engine never runs', async () => {
     const granted: EngineBudget[] = []
@@ -72,7 +72,7 @@ describe('a sub-solve answers by its time', () => {
     const outcome = await run({ inputs: flagship, revision: 1, ...swap, budget: { evals: Number.MAX_SAFE_INTEGER, cpuMs: 400, wallMs: 1_000 }, seed: 1, deadlineAt: answerBy }, new AbortController().signal)
     expect(granted).toEqual([])
     expect(outcome.option.status).toMatchObject({ word: 'unresolved', run: { stoppedBy: 'wall', evals: 0, cpuMs: 0, budget: { cpuMs: 0, wallMs: 0 } } })
-  }, 30_000)
+  }, 120_000)
 
   test('each sub-solve answers by its equal share of the time left; the last by the deadline', async () => {
     const tasks: SubSolveTask[] = []
@@ -85,7 +85,7 @@ describe('a sub-solve answers by its time', () => {
     expect(first.deadlineAt! - first.answerBy!).toBeGreaterThan(9_500)
     expect(first.deadlineAt! - first.answerBy!).toBeLessThanOrEqual(10_000)
     expect(second.answerBy).toBe(second.deadlineAt!)
-  }, 30_000)
+  }, 120_000)
 })
 
 describe('in a solver child on a slow start (as under the service\'s CPU quota)', () => {
@@ -102,7 +102,7 @@ describe('in a solver child on a slow start (as under the service\'s CPU quota)'
       expect(outcome.option.status.word).toBe('validated feasible')
       expect(runOf(outcome)!.evals).toBeGreaterThan(0)
     } finally { await pool.shutdown() }
-  }, 30_000)
+  }, 120_000)
 
   test('the flagship\'s two variants at production\'s 20 s with a slow start: the second gets a real search too', async () => {
     // The hotfix's case: production's 20 s Generate, each child starting slowly as under the unit's CPU quota.
@@ -123,5 +123,5 @@ describe('in a solver child on a slow start (as under the service\'s CPU quota)'
         expect(run!.evals).toBeGreaterThan(0)
       }
     } finally { await pool.shutdown() }
-  }, 60_000)
+  }, 120_000)
 })

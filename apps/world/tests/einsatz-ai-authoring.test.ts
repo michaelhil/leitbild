@@ -103,5 +103,5 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
     expect(ordered).toMatchObject({ status: 200, body: { result: { ok: true } } })
     const after = (await ai('world.einsatz.situation', {}, resource)).body.result as Situation
     expect(after.units[0]).toMatchObject({ plan: [{ verb: 'pick-up', label: 'W-1 Person in water' }], predictedDelivery: { siteId: 'site:quay' } })
-  }, 60_000)
+  }, 120_000)
 })

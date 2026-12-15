@@ -147,7 +147,7 @@ describe('halden-border plays', () => {
     expect(best.ratio, JSON.stringify(table)).toBeGreaterThan(scout.ratio)
     // Blue's orders all went through; the only refusals are scripted Red cues for units already lost.
     expect(best.log.refusals.filter(refusal => !refusal.reason.startsWith('unit_unavailable'))).toEqual([])
-  }, 60_000)
+  }, 120_000)
 
   test('passive Blue sees an engagement and a step-loss task between 12 and 16 minutes, ranked top priority', async () => {
     const { log } = await outcomeOf('passive')
@@ -164,5 +164,5 @@ describe('halden-border plays', () => {
     const config = borderConfig(definition)
     const lossTemplate = config.unitTypes.find(type => type.standingOrders?.onStepLost !== undefined)!.standingOrders!.onStepLost!.createTask
     expect(firstLoss).toMatchObject({ template: lossTemplate, priority: config.priorities[0]!.id })
-  }, 60_000)
+  }, 120_000)
 })

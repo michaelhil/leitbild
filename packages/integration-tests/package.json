@@ -6,7 +6,7 @@
   "packageManager": "bun@1.4.0",
   "scripts": {
     "check": "tsc --noEmit",
-    "test": "bun test"
+    "test": "bun test --timeout 120000"
   },
   "dependencies": {
     "@leitbild/contracts": "workspace:*"

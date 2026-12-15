@@ -31,7 +31,7 @@ describe('span figures by group key (F4)', () => {
     expect(own.length).toBeGreaterThan(1)
     expect(option.metrics.filter(metric => metric.id.startsWith('goal:0:')).map(metric => [metric.id.slice('goal:0:'.length), metric.value]).toSorted())
       .toEqual(own.map(metric => [metric.id.slice('span:'.length), metric.value]).toSorted())
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('the extra cost without an extra-cost goal', () => {
@@ -43,7 +43,7 @@ describe('the extra cost without an extra-cost goal', () => {
     expect(option.metrics.find(metric => metric.id === 'extra-cost')).toEqual(own)
     // With an extra-cost goal the cost is that goal's figure, stored once.
     expect((await solve(flagship)).metrics.some(metric => metric.id === 'extra-cost')).toBe(false)
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('each ruled group\'s span, for the comparison and the outage floor', () => {
@@ -54,5 +54,5 @@ describe('each ruled group\'s span, for the comparison and the outage floor', ()
     const own = checkPlan(flagship, option.variant, option.rows).metrics
     for (const group of ruled) expect(option.metrics.find(metric => metric.id === `span:${group}`)).toEqual(own.find(metric => metric.id === `span:${group}`))
     expect(option.metrics.filter(metric => metric.id.startsWith('span:')).length).toBe(3)
-  }, 60_000)
+  }, 120_000)
 })

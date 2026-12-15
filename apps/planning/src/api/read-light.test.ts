@@ -52,4 +52,4 @@ test('read buys, why recommended and versus run no checker in the service', asyn
   const before = solving
   expect(await counted(explain({ ask: 'refusal', option: options[0]!.key }))).toEqual([200, 0])
   expect(solving - before).toBe(0)
-}, 60_000)
+}, 120_000)

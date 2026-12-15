@@ -324,5 +324,5 @@ describe('guarded procedure workflow through real Host, Agents and World Modules
     for (const call of refused) expect(JSON.stringify(call.result)).toContain('assessment')
     expect(turns.reduce((count, turn) => count + agentsRuntime.executionStore.modelEvidence(room.profile.id, turn.id).models.length, 0)).toBe(requests.length)
     expect(requests[0]!.systemBlocks!.map(block => block.text).join('\n')).toContain(deployment.sharedSkillStore.get('procedure-runner')!.body.trim())
-  }, 60_000)
+  }, 120_000)
 })

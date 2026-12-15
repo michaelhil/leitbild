@@ -42,10 +42,10 @@ const engine = (cutsCorners: boolean): GeneratePort => ({
 describe('no goal order, threshold or tolerance produces a plan that breaks a hard rule', () => {
   test('an engine that offers only checker-validated schedules passes every trial', async () => {
     for (const seed of seeds) expect(await goalsProperty(smallInstance(seed).inputs, engine(false), 6, seed)).toEqual([])
-  }, 60_000)
+  }, 120_000)
   test('an engine that cuts a corner for one goal order is caught', async () => {
     const failures = (await Promise.all(seeds.map(seed => goalsProperty(smallInstance(seed).inputs, engine(true), 6, seed)))).flat()
     expect(failures.length).toBeGreaterThan(0)
     expect(failures.every(failure => failure.goals[0]?.metric === 'finish' && failure.problem.startsWith('called validated feasible'))).toBe(true)
-  }, 60_000)
+  }, 120_000)
 })

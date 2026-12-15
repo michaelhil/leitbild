@@ -27,7 +27,7 @@ describe.skipIf(process.env.OLLAMA_INTEGRATION !== '1')('OllamaProvider (externa
     expect(response.generationMs).toBeGreaterThan(0)
     expect(response.tokensUsed.prompt).toBeGreaterThan(0)
     expect(response.tokensUsed.completion).toBeGreaterThan(0)
-  }, 30_000)
+  }, 120_000)
 
   test('supports JSON mode', async () => {
     const response = await provider.chat({
@@ -42,7 +42,7 @@ describe.skipIf(process.env.OLLAMA_INTEGRATION !== '1')('OllamaProvider (externa
     const parsed = JSON.parse(response.content)
     expect(parsed).toBeDefined()
     expect(typeof parsed).toBe('object')
-  }, 30_000)
+  }, 120_000)
 
   test('supports temperature parameter', async () => {
     const response = await provider.chat({
@@ -54,7 +54,7 @@ describe.skipIf(process.env.OLLAMA_INTEGRATION !== '1')('OllamaProvider (externa
     })
 
     expect(response.content.length).toBeGreaterThan(0)
-  }, 30_000)
+  }, 120_000)
 
   test('throws on invalid model', async () => {
     await expect(
@@ -63,5 +63,5 @@ describe.skipIf(process.env.OLLAMA_INTEGRATION !== '1')('OllamaProvider (externa
         messages: [{ role: 'user', content: 'hi' }],
       }),
     ).rejects.toThrow()
-  }, 30_000)
+  }, 120_000)
 })

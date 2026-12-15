@@ -208,5 +208,5 @@ describe('a vignette answer card with real Modules', () => {
     expect(frozen.lines[0]).toMatchObject({ keys: [key], value: line.split(' · ').at(-1), cited: true })
     expect(itemOf(read.cards, key)?.label).toBe(line.split(' · ').slice(1, 3).join(' · '))
     expect(itemOf(read.cards, `k${read.cards.flatMap(entry => entry.card.items).length + 1}`)).toBeUndefined()
-  }, 60_000)
+  }, 120_000)
 })

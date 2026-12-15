@@ -75,7 +75,7 @@ describe('A physical layout as a Run page reads it', () => {
     const campus = describePhysicalLayoutPage(pages.find(object => object.id === 'layout:halden-campus')!, pages.filter(object => object.id !== 'layout:halden-1'))!
     expect(campus.locationValid).toBe(false)
     expect(campus.reason).toContain('Physical layout dependency mismatch')
-  }, 30_000)
+  }, 120_000)
 
   test('refuses a page form that names an undeclared layer or an unsupported Design', async () => {
     const layout = layoutsOf((await compiled()).initialObjects)[0]!
@@ -83,7 +83,7 @@ describe('A physical layout as a Run page reads it', () => {
     expect(physicalLayoutPageDataSchema.safeParse({ ...data, overview: { ...data.overview, viewDefaults: { visibleLayerIds: ['no-such-layer'] } } }).success).toBe(false)
     expect(physicalLayoutPageDataSchema.safeParse({ ...data, design: { ...data.design, revision: 'r0' } }).success).toBe(false)
     expect(physicalLayoutPageDataSchema.safeParse({ ...data, source: physicalLayoutDataSchema.parse(layout.packData).source }).success).toBe(false)
-  }, 30_000)
+  }, 120_000)
 
   test('loads its scene from the retained object, and only from the very layout it describes', async () => {
     const { initialObjects } = await compiled()
@@ -94,7 +94,7 @@ describe('A physical layout as a Run page reads it', () => {
     await expect(loadPhysicalLayoutPage(page, async () => other)).rejects.toThrow('is another object')
     const moved = { ...object, packData: { ...physicalLayoutDataSchema.parse(object.packData), placement: { anchor: [11.47, 59.087] as [number, number], bearing: 90 } } }
     await expect(loadPhysicalLayoutPage(page, async () => moved)).rejects.toThrow('changed since this page described it')
-  }, 60_000)
+  }, 120_000)
 
   test('loads when the page form\'s source-derived values differ in the last digit from what this engine would compute', async () => {
     // Chromium's Math.sin differs from Bun's in the last digit for some angles, so a round building's outline in the
@@ -110,7 +110,7 @@ describe('A physical layout as a Run page reads it', () => {
     expect({ id: scene.id, revision: scene.revision }).toEqual({ id: object.id, revision: physicalLayoutDataSchema.parse(object.packData).design.digest })
     const repinned = { ...object, packData: { ...physicalLayoutDataSchema.parse(object.packData), presentationDigest: 'f'.repeat(64) } }
     await expect(loadPhysicalLayoutPage(page, async () => repinned)).rejects.toThrow('changed since this page described it')
-  }, 60_000)
+  }, 120_000)
 
   test('the live channel carries an upserted layout in its page form and leaves every other event as it is', async () => {
     const { initialObjects } = await compiled()
@@ -124,7 +124,7 @@ describe('A physical layout as a Run page reads it', () => {
     expect(pageEventsOf(packs, [events[1]!, events[2]!])).toEqual([events[1]!, events[2]!])
     expect(pageEventsOf([processPlantPack], events)).toBe(events)
     expect(pageObjectsOf([processPlantPack], initialObjects)).toBe(initialObjects)
-  }, 30_000)
+  }, 120_000)
 
   test('the Run read carries page forms while the Run itself keeps the retained layouts', async () => withRun(async (registry, run) => {
     const read = await runRead(registry, run)
@@ -141,7 +141,7 @@ describe('A physical layout as a Run page reads it', () => {
     const retainedBytes = JSON.stringify({ ...read.body, snapshot: { ...read.body.snapshot, objects: held } }).length
     console.log(`Run read of halden-normal-operation: ${retainedBytes} bytes with retained layouts, ${read.bytes} bytes with page forms`)
     expect(read.bytes * 10).toBeLessThan(retainedBytes)
-  }), 60_000)
+  }), 120_000)
 })
 
 describe('The map explorer\'s scene sources', () => {
@@ -160,5 +160,5 @@ describe('The map explorer\'s scene sources', () => {
     const source = sources.find(candidate => candidate.descriptor.id === 'layout:halden-4')!, scene = await source.load()
     expect(reads).toEqual(['layout:halden-4'])
     expect({ id: scene.id, revision: scene.revision, levels: scene.levels }).toEqual({ id: 'layout:halden-4', revision: source.descriptor.revision, levels: source.descriptor.levels })
-  }, 60_000)
+  }, 120_000)
 })

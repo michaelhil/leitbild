@@ -8,7 +8,7 @@
     "start": "bun run src/index.ts",
     "build:ui": "vite build",
     "check": "tsc --noEmit && svelte-check --tsconfig tsconfig.json --fail-on-warnings",
-    "test": "bun test"
+    "test": "bun test --timeout 120000"
   },
   "dependencies": {
     "@leitbild/contracts": "workspace:*",

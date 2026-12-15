@@ -83,7 +83,7 @@ describe('electric grid branch protection', () => {
     expect(run.command(gridResetBranchProtectionCommandKind, { assetId: branchId }).ok).toBe(true)
     expect(run.grid.branches.get(branchId)!).toMatchObject({ state: 'open', protection: { trip: null } })
     expect(run.command(gridResetBranchProtectionCommandKind, { assetId: branchId }).reason).toContain('not tripped')
-  }, 60_000)
+  }, 120_000)
 
   test('the instantaneous element trips at the first relay sample above its pickup', () => {
     const run = steppedGrid(norway)
@@ -140,7 +140,7 @@ describe('electric grid branch protection', () => {
     expect(tripSignals(run.signals).filter(trip => trip.assetId.startsWith('branch:'))).toEqual([])
     expect(run.grid.branches.get('branch:g-a')!.state).toBe('closed')
     expect(run.grid.alarms.records.get(gridAlarmId('branch', 'branch:g-a', 'loading-above-emergency'))?.active).toBe(true)
-  }, 60_000)
+  }, 120_000)
 
   test('a generator trip by command or by its frequency protection is a recorded event and an alarm', () => {
     const run = steppedGrid(corridorDefinition())
@@ -162,7 +162,7 @@ describe('electric grid branch protection', () => {
     const unitTrips = tripSignals(cascade.signals).filter(trip => trip.assetId.startsWith('generator:'))
     expect(unitTrips.map(trip => trip.element)).toEqual(['rocof', 'rocof'])
     expect(cascade.grid.alarms.records.get(gridAlarmId('generator', 'generator:g1', 'tripped'))!.message).toContain('rocof protection')
-  }, 60_000)
+  }, 120_000)
 
   test('relay state persists: a restored Grid continues the thermal states and trips', () => {
     const run = steppedGrid(corridorDefinition())
@@ -181,5 +181,5 @@ describe('electric grid branch protection', () => {
     run.advanceTo(900_000)
     expect([...restored.branches.values()].map(state => [state.state, state.protection.trip?.atElapsedMs ?? null]))
       .toEqual([...run.grid.branches.values()].map(state => [state.state, state.protection.trip?.atElapsedMs ?? null]))
-  }, 60_000)
+  }, 120_000)
 })

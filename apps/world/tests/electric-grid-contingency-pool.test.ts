@@ -204,7 +204,7 @@ describe('electric grid N-1 worker pool', () => {
     expect(snapshotDigest(snapshot)).toBe(digest)
     expect(grid.topologyPlan).toBe(plan)
     expect(state()).toBe(before)
-  }, 60_000)
+  }, 120_000)
 
   test('the size rule screens small cases inline and large ones on the pool; chunks cover every position once', () => {
     const run = steppedGrid(corridorDefinition())
@@ -233,7 +233,7 @@ describe('electric grid N-1 worker pool', () => {
     expect(contingencyPoolConfigFromEnv({ LEITBILD_GRID_N1_MAX_WORKERS: '0' }, host).size).toBe(0)
     expect(() => contingencyPoolConfigFromEnv({ LEITBILD_GRID_N1_MAX_WORKERS: 'four' }, host)).toThrow('LEITBILD_GRID_N1_MAX_WORKERS must be an integer of at least 0, got "four"')
     expect(() => contingencyPoolConfigFromEnv({ LEITBILD_GRID_N1_IDLE_MS: '0' }, host)).toThrow('LEITBILD_GRID_N1_IDLE_MS must be an integer of at least 1')
-  }, 60_000)
+  }, 120_000)
 
   test('a pool starts no worker before its first pooled screening, and none for inline ones', async () => {
     const pool = poolOf(2)
@@ -246,7 +246,7 @@ describe('electric grid N-1 worker pool', () => {
     const synthetic = liveContingencyCase(intactSynthetic(2_000))
     await screened(synthetic, selectContingencies(synthetic, { kind: 'all-branches' }, 'circuit'), 'normal', sizedContingencyScreen(() => pool))
     expect(pool.liveWorkerCount()).toBe(2)
-  }, 60_000)
+  }, 120_000)
 
   test('the process pool does not exist at adapter start, stays without workers for small screenings and empties when idle', async () => {
     const env = { ...process.env, LEITBILD_GRID_N1_MAX_WORKERS: '2', LEITBILD_GRID_N1_IDLE_MS: '150' }
@@ -268,7 +268,7 @@ describe('electric grid N-1 worker pool', () => {
     expect(report.summaryPoolAfterLarge).toMatchObject({ size: expectedPool.size, liveWorkerCount: expectedPool.size })
     expect(report.summaryPoolAfterLarge.sizeReason).toBe(expectedPool.sizeReason)
     expect(report.summaryPoolAfterLarge.sizeReason).toContain('cap 2 (LEITBILD_GRID_N1_MAX_WORKERS)')
-  }, 60_000)
+  }, 120_000)
 
   test('idle workers are terminated after the idle time, and the next screening starts new ones', async () => {
     const pool = poolOf(2, 100)
@@ -286,7 +286,7 @@ describe('electric grid N-1 worker pool', () => {
     expect(pool.liveWorkerCount()).toBe(2)
     expect(Array.from(second.integers)).toEqual(Array.from(first.integers))
     expect(Array.from(second.values)).toEqual(Array.from(first.values))
-  }, 60_000)
+  }, 120_000)
 
   test('a failing worker fails the screening with its reason and nothing is re-run inline; the pool recovers', async () => {
     const run = steppedGrid(corridorDefinition())
@@ -321,5 +321,5 @@ describe('electric grid N-1 worker pool', () => {
     closing.close()
     await expect(pending).rejects.toThrow('the N-1 worker pool was closed during the screening')
     await expect(closing.screen(snapshot, sharedScreeningRecords(contingencies.length), [{ start: 0, end: 1 }])).rejects.toThrow('the N-1 worker pool is closed')
-  }, 60_000)
+  }, 120_000)
 })

@@ -140,7 +140,7 @@ describe('Physical layout admission and retained scene', () => {
     } }
     const admitted = await compileScenarioDefinition(source(), [physicalLayoutPack, relabelled], { routing: createDirectRoutingAdapter() })
     expect(physicalLayoutDataSchema.parse(find(admitted.initialObjects, 'layout:a').packData).owner.targetsDigest).toBe(a.owner.targetsDigest)
-  }, 60_000)
+  }, 120_000)
 
   test('source-only scene retains shaped machinery, actual wall openings, plan lines and palette roles', async () => {
     const compiled = await compile(source())

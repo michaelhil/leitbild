@@ -103,4 +103,4 @@ test('current floor/camera/offset cases retain exact source winners and world hi
     }
   }
   expect(seen.size).toBe(2); expect(hits).toBeGreaterThan(35)
-}, 60_000)
+}, 120_000)

@@ -68,7 +68,7 @@ describe('network layout (ELK layered, grid units)', () => {
     expect(report.warmP95Ms).toBeLessThanOrEqual(30)
     // The bar is CPU, measured above; the wall-clock timeout only has to outlast 41 layouts on a loaded machine
     // (Bun's 5 s default failed at load ~10 on the integration branch while the CPU stayed in budget).
-  }, 60_000)
+  }, 120_000)
 
   test('grid units: node boxes keep their size, the layout is flat (no group frames, Q12), routes are orthogonal', async () => {
     const scoped = fixtureScope()

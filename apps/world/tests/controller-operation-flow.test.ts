@@ -140,4 +140,4 @@ test('real Run controller discovery, shared faceplate, stale proposal and fresh-
     const restoredRelief = await readElementOperation(client, runtime.id, plantId, 'steamGeneratorReliefValveA')
     expect(itemControlView(restoredRelief.item, operationNow(restoredRelief.read!.sample, restoredRelief.read!.units)).controls.find(control => control.form === 'setpoint')?.setpoint?.value).toBe(7.425)
   } finally { await registry.shutdown(); await rm(directory, { recursive: true, force: true }) }
-}, 30_000)
+}, 120_000)

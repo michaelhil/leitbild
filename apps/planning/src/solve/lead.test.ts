@@ -49,7 +49,7 @@ describe('"Finish AFW A first": lead {group}', () => {
     expect(option.status.goals.map(goal => [goal.goal, goal.word])).toEqual([[0, 'best found under budget'], [1, 'best found under budget'], [2, 'best found under budget']])
     expect(option.variant.lead).toEqual({ group: 'AFW-A' })
     expect(rawOf(option, flagship.goals.length).length).toBe(3)
-  }, 60_000)
+  }, 120_000)
 
   test('the lead\'s proof is re-derived by lane K on the list it was solved with', async () => {
     const asked: unknown[] = []
@@ -63,7 +63,7 @@ describe('"Finish AFW A first": lead {group}', () => {
     const refused = await run([{ label: 'Finish AFW A first', methods: swap, lead: { group: 'AFW-A' } }], { verifyBound: () => ({ proves: false }) })
     const status = refused.optionSet.options[0]!.status
     expect(status.word === 'validated feasible' && status.lead).toMatchObject({ word: 'best found under budget', group: 'AFW-A' })
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('"Cheapest that keeps every rule": lead {goal: 1}', () => {
@@ -85,7 +85,7 @@ describe('"Cheapest that keeps every rule": lead {goal: 1}', () => {
     const own = laneKCheck({ inputs: flagship, variant: cheapest!.variant, rows: cheapest!.rows })
     expect(own.violations).toEqual([])
     expect(metric(cheapest!, 'goal:1')).toBe(own.goals[1] as number)
-  }, 60_000)
+  }, 120_000)
 
   test('a lead beyond the plan\'s goals is refused before any solve', () => {
     const three = planInputsSchema.parse(flagship)

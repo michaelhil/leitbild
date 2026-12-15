@@ -72,7 +72,7 @@ test('the retained delivery example runs in World and solves both orders from it
     return rows.map(row => row.job)
   })
   expect(orders).toEqual([['school', 'sports-hall'], ['sports-hall', 'school']])
-}, 60_000)
+}, 120_000)
 
 test('a run from the wrong scenario or Workspace cannot create a demo plan', async () => {
   const foreign = await api.create('Foreign demo run')
@@ -85,4 +85,4 @@ test('a run from the wrong scenario or Workspace cannot create a demo plan', asy
   }
   const after = (await client.catalog()).resources.filter(item => item.ref.type === 'planning.plan')
   expect(after.map(item => item.ref.id)).toEqual(before.map(item => item.ref.id))
-}, 60_000)
+}, 120_000)

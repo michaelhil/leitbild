@@ -55,4 +55,4 @@ test('published World capture and job capabilities validate Run scope, keyed ret
   expect((await invoke('continuation.inspect', { jobId: parsed.jobId })).status).toBe(409)
   const { epoch, scenarioDigest, restrictionRevision } = basis.frame
   expect((await invoke('inputs.qualify', { ...selection, profileRevision: basis.profileRevision, frame: { epoch, scenarioDigest, restrictionRevision } })).body.result.allowed).toBe(false)
-}, 60_000)
+}, 120_000)

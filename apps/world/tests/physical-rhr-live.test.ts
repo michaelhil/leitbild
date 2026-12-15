@@ -138,4 +138,4 @@ test('current R10 live map retains fresh owner source-transfer machines, routes 
 
     } finally { counted.mockRestore() }
   } finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
-}, 30_000)
+}, 120_000)

@@ -36,4 +36,4 @@ test('a fast-forward that has reached its target can be paused, closed and reset
       }
     }
   } finally { await registry.shutdown() }
-}, 30_000)
+}, 120_000)

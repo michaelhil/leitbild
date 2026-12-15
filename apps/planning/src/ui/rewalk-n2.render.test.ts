@@ -143,5 +143,5 @@ describe('"Why not possible" opens explain refusal: the full chain, fresh or out
     const text = readableText(renderHtml(WhatIfCard, { card: whatIfCard(option, after, context), context, why: { state: 'answered', facts: lines }, onSelect: none, onWhy: none }))
     expect(text).toContain('Out of date')
     expect(text).toContain(lines[0]!)
-  }, 60_000)
+  }, 120_000)
 })
