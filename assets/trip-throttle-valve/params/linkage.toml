@@ -1,0 +1,69 @@
+# The trip rod, the overspeed trip at the turbine's shaft, and what only stands for the rest of the plant: the shaft's stub in a plain stand,
+# the ends of the steam pipe, the platform. Millimetres in the model's frame, as in valve.toml; the linkage works in the plane y = 0, the rod
+# just behind it. "The shape notes" are the fact gatherers' (trip-throttle-valve.shape.md), drawn after the training drawing the facts
+# call [2] p. 16, the rest own.
+
+[rod]
+ends = { value = [94, 624, 1103, 190], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: from the pin in the hook to the pin in the head lever, drawn." }
+size = { value = [16, 12, 14, 19], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "The shape notes: 16 thick; own, its eyes 12 thick and 14 round their pins, and how far behind the plane it runs, so that the cut keeps it." }
+slot = { value = [11, 27, 11], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: the long hole at its upper end, 11 wide, from the pin 27 towards the turbine and rising 11: the way the hook's pin goes when the hook swings alone." }
+pull = { value = 25, unit = "mm", fact = "rod-travel", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts state: enough to pull the hook clear of the latch." }
+lift = { value = 10, unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: while it goes 25 towards the turbine it rises 10, as both its ends swing." }
+sleeve = { value = [26, 70, 140], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The shape notes: an adjusting sleeve above its lower end; own, round, long, and how far from the lower pin." }
+collar = { value = [32, 16, 807, 317], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: the collar the spring hangs on, at 807, 317; own, round and long." }
+
+[rod_spring]
+size = { value = [30, 4, 10, 60], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "The shape notes: 30 outside; own, the wire, the studs its loops hang on, and how far behind the plane it runs, clear of the rod." }
+pitch = { value = 6, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: from one turn to the next, stretched as it is when the trip is reset." }
+post = { value = [1060, 25], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: it hangs on the left shoulder of the arch." }
+pieces = { value = 5, unit = "count", class = "invented", tier = "cosmetic", evidence = "A device of the model: the spring is drawn in five pieces, each going its share of the rod's way, since no piece may stretch." }
+
+[bracket]
+arch = { value = [970, 1430, 90], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: an arch 460 across and 90 wide over the shaft, standing on the stand." }
+beam = { value = [-15, 23, 40, 35], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: its top plate to 23; own, the beam from -15, the legs 40 wide, and the rounding where they meet." }
+bush = { value = [56, 27, -90], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: a bush 56 round down to -90 that guides the tappet; own, its bore, wide enough for the ball to come out upwards." }
+boss = { value = [44, 78], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: a boss 44 round up to 78, the tappet's collar resting on it." }
+ears = { value = [23, 33, 16], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: ears from 23 each side for both pivots; own, 10 thick and the radius round the pins." }
+post = { value = [1240, 1262, 33, 45, 145], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the post the overspeed switch stands on, from and to along the pipe and across, and its top." }
+
+[head_lever]
+pivot = { value = [1159, 79, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: the head lever turns at 1159, 79, on a pin 12 thick." }
+shape = { value = [20, 44, 218, 15], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: a plate 20 thick, straight up to 218; own, its hub 44 wide between the ears and its half width." }
+nose = { value = [1179.5, 106, 114], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: its nose reaches to 1179.5, from 106 to 114, 0.5 from the nut of the tappet." }
+swing = { value = 12.3, unit = "deg", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: when the rod has gone its way, the head lever has turned 12.3 degrees, its top towards the turbine." }
+
+[tappet]
+pin = { value = [14, 133], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: a pin 14 thick up to 133." }
+nut = { value = [40, 105, 127], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: its nut 40 round from 105 to 127." }
+collar = { value = [40, 78.5, 88], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: its collar 40 round from 78.5 to 88." }
+ball = { value = [26, -114, 26, -82], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: a ball 26 round, its underside at -114, 6 above the collar of the shaft; own, a guide 26 round up to -82." }
+jump = { value = [10, 6], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: knocked up 10, it settles at 6, its nut on the head lever's nose." }
+
+[trip_lever]
+pivot = { value = [1245, 114, 12], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: the trip lever turns at 1245, 114, on a pin 12 thick." }
+tips = { value = [1214, 96.5, 6.5, 9, 15], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: a fork with round ends of 13 between the tappet's collar and nut, its plates from 9 to 15 each side; own, how far the ends reach, so that the lever turns as the notes say." }
+end = { value = [1328, 100, 15], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: its outer end at 1328, 100, away from the valve; own, its half width." }
+swing = { value = [11.3, 18.3], unit = "deg", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: the tappet 6 up turns it 11.3 degrees, 10 up 18.3, its outer end down." }
+
+[switch]
+body = { value = [1226, 1330, 16, 60, 145, 199], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: the overspeed switch behind the plane, drawn, set back own." }
+roller = { value = [20, 1208, 205, 10], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: a roller 20 round at 1208, 205, which the tripped head lever just reaches; own, 10 wide." }
+
+[shaft]
+axis = { value = [1200, -200], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes: the shaft lies across the plane, 1,200 along the pipe from the valve and 200 below the pipe." }
+size = { value = [85, 580, 160, 60], unit = "mm", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The shape notes: 85 round with a collar 160 round and 60 wide, drawn; own, 580 long, ending in its bearings." }
+weight = { value = [20, 108], unit = "mm", class = "assumed", basis = "by_eye", tier = "critical", evidence = "The shape notes, drawn: a pin 20 round and 108 long in a bore across the collar, its end flush." }
+bearings = { value = [200, 260, 175, 180], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: two plain bearing blocks, from and to each side, high from the stand, and long along the pipe." }
+stand = { value = [950, 1450, 280, -310, 20], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "The shape notes: a plain stand, its top at -310; own, from and to along the pipe, each side, and its plate." }
+
+[pipe]
+run = { value = [340, 152], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: each end of the steam line runs to 340 from the valve's middle and turns down to the floor in a bend of 1.5 times its size." }
+lagging = { value = [214, 40, 20], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the insulation's sheet, outside; how far behind the flange's nuts it stops; and the bands that hold it, wide." }
+sleeve = { value = [180, 60], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where the pipe goes into the floor, a sleeve round and high." }
+
+[platform]
+deck = { value = [-450, 350, 250, 650, -300], unit = "mm", class = "assumed", basis = "convention", tier = "critical", evidence = "The shape notes: a platform 0.8 m high beside the valve; own, from where to where and on the side away from the front." }
+rail = { value = [1000, 500, 42, 100], unit = "mm", class = "assumed", basis = "standard_default", tier = "critical", evidence = "The shape notes: a rail 1,000 high on its far side; the usual knee rail half way, round tube and toe board." }
+frame = { value = [60, 30, 50], unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the frame's channel, the grating's depth, and the legs." }
+steps = { value = [450, 400], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: steep steps at the end away from the turbine: how far they reach out, and how wide." }
+step_count = { value = 4, unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: four steps of 200 up to the deck." }
