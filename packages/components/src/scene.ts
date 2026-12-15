@@ -4,6 +4,7 @@
 // What a type offers and what a plugin allows comes from the app; a word nobody answers for is a fault, never dropped.
 import { has, isObj, num, str, type Earth, type Finding } from './model.ts'
 import { canonical } from './digest.ts'
+import { type Offered } from './offers.ts'
 import { PART, type End } from './parts.ts'
 import { ends, tree, type At, type OfferOf, type Tree } from './place.ts'
 
@@ -55,8 +56,6 @@ export interface Scene {
   readonly opens?: { readonly lon: number; readonly lat: number; readonly zoom: number }
 }
 
-/** A setting a type offers: its values, or its limits, when it has some. */
-export type Offered = { readonly values?: readonly Value[]; readonly allowed?: readonly [number, number] }
 export interface Answers {
   /** What a type offers in places and sockets (place.ts); undefined when the app does not know it. */
   readonly offer?: OfferOf
@@ -105,6 +104,7 @@ export function faults(raw: unknown, app: Answers = {}): Finding[] {
       const o = has(offered, k) ? offered[k]! : undefined
       if (!o) add('not-offered', `${where}.set.${k}`, `${component(is)} offers ${Object.keys(offered).join(', ') || 'no settings'}`)
       else if (o.values && !o.values.some(x => JSON.stringify(x) === JSON.stringify(v))) add('not-allowed', `${where}.set.${k}`, `is one of ${o.values.map(x => JSON.stringify(x)).join(', ')}`)
+      else if (o.count !== undefined && !(Array.isArray(v) && v.length === o.count && v.every(num))) add('not-allowed', `${where}.set.${k}`, `is ${o.count} numbers`)
       else if (o.allowed && !(num(v) && v >= o.allowed[0] && v <= o.allowed[1])) add('not-allowed', `${where}.set.${k}`, `is a number from ${o.allowed[0]} to ${o.allowed[1]}`)
     }
   }
