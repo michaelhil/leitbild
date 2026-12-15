@@ -213,40 +213,40 @@ mass = { value = "1.1 kg", range = 0.2, class = "decided", evidence = "A small o
 removable = false
 
 # ---- what hangs on the rail, one at a time
-[types.spray-tank]
+[types.load-tank]
 is = "machine-part"
 label = "Spray tank"
-[types.spray-tank.properties]
+[types.load-tank.properties]
 function = { value = "A broad, low tank that fills the space between the skids. Two pumps under it press the liquid to a spinning disc at the end of each rod, under the rear rotors. Filled through the neck on its left side while it hangs on the machine." }
 material = { value = "Milky polyethylene", class = "document", evidence = "[2] The sprayer's: HDPE. That it looks milky is from pictures." }
 mass = { value = "8 kg", range = 2, evidence = "Empty, with plate 1.0, tank 3.5, two pumps 2.0 and two rods 1.5." }
 removable = true
 before-lifting = { value = ["Tank empty and rinsed, gloves on", "Both rods folded, plug out", "Both load levers open"], evidence = "Hose and plug come off first on the sprayer too [3] p. 69." }
 
-[types.cargo-box]
+[types.load-box]
 is = "machine-part"
 label = "Cargo box"
-[types.cargo-box.properties]
+[types.load-box.properties]
 function = { value = "A foam box in an aluminium frame for parcels, tools, medicine or food. Its left side is a flap, so it can be emptied while it hangs on the machine." }
 material = { value = "Hard foam, aluminium frame", class = "document", evidence = "[1]" }
 mass = { value = "4.5 kg", range = 1, class = "decided", evidence = "Empty, with its plate. The real one 3 kg [1]. That leaves 25.5 kg for the goods." }
 removable = true
 before-lifting = { value = ["Rotors still, box steadied by two people", "Both levers of the box open"] }
 
-[types.cargo-sack]
+[types.load-sack]
 is = "machine-part"
 label = "Cargo sack"
-[types.cargo-sack.properties]
+[types.load-sack.properties]
 function = { value = "A cloth sack in four straps under the same plate, for rope, hose, feed or blankets. It takes the shape of what is in it." }
 material = "Coated cloth, straps, aluminium plate"
 mass = { value = "1.5 kg", range = 0.5, evidence = "Empty. Up to 28.5 kg go in." }
 removable = true
 before-lifting = { value = ["Rotors still, sack steadied by two people", "Both levers of the sack open"] }
 
-[types.supply-canister]
+[types.load-canister]
 is = "machine-part"
 label = "Supply canister"
-[types.supply-canister.properties]
+[types.load-canister.properties]
 function = { value = "A long round container, closed against water, for medicine, blood, batteries or spare parts. A lid with a clamp ring at each end, two carrying handles. Opened by hand on the ground." }
 material = "Dark plastic, aluminium clamp rings"
 mass = { value = "5 kg", range = 1.5, evidence = "Empty, with its plate and two cradles. With the satellite aerial on board 23.9 kg go in." }
@@ -264,7 +264,7 @@ battery = { is = "./battery" }
 skids = { is = "./skids" }
 pilot-camera = { is = "./pilot-camera" }
 satellite-aerial = { is = "./satellite-aerial" }
-spray-tank = { is = "./spray-tank" }
-cargo-box = { is = "./cargo-box" }
-cargo-sack = { is = "./cargo-sack" }
-supply-canister = { is = "./supply-canister" }
+load-tank = { is = "./load-tank" }
+load-box = { is = "./load-box" }
+load-sack = { is = "./load-sack" }
+load-canister = { is = "./load-canister" }
