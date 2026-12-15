@@ -114,7 +114,7 @@ material = "Steel"
 count = { value = "4 count", class = "document", evidence = "[2] p. 7." }
 mass = { value = "0.3 kg", range = 0.15 }
 removable = true
-before-lifting = { value = ["Cover stands on trestles under the ring"] }
+before-lifting = { value = ["Cover stands on trestles under the ring", "Slings on the dome, slack taken"] }
 
 [types.arm-bush]
 is = "machine-part"
