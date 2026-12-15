@@ -18,14 +18,14 @@ stage = { min = [-2.1, -2.8, 0.0], max = [2.1, 1.0, 1.2] }
 rack_paint    = { color = "#6b7d87", metallic = 0.0, roughness = 0.46 }    # racks: painted steel
 liner         = { color = "#23282c", metallic = 0.0, roughness = 0.62 }    # plastic clipped on the rails, caps of the tubes
 zinc          = { color = "#c3c8ca", metallic = 0.8, roughness = 0.36 }    # bolts, anchors, clamps' bolts
-clear_jar     = { color = "#e2e9e4", metallic = 0.0, roughness = 0.08, opacity = 0.3 }     # clear plastic of the jars
+clear_jar     = { color = "#cad4d1", metallic = 0.0, roughness = 0.08, opacity = 0.14 }     # clear plastic of the jars
 clear_rest    = { color = "#d9e8ea", metallic = 0.0, roughness = 0.2, opacity = 0.35 }     # the two ribs the plates stand on
-clear_cover   = { color = "#e6eef0", metallic = 0.0, roughness = 0.1, opacity = 0.3 }      # covers over the posts
+clear_cover   = { color = "#dbe4e6", metallic = 0.0, roughness = 0.1, opacity = 0.18 }      # covers over the posts
 lid           = { color = "#33393d", metallic = 0.0, roughness = 0.42 }    # covers of the cells: black plastic
 dark_plastic  = { color = "#2b3034", metallic = 0.0, roughness = 0.55 }    # caps, the lines on the jars, sleeves
-acid          = { color = "#7fb3cf", metallic = 0.0, roughness = 0.06, opacity = 0.5 }     # sulphuric acid in water: clear; its tint is ours, so that its level is seen
-plate_plus    = { color = "#4f3224", metallic = 0.0, roughness = 0.85 }    # lead dioxide: dark brown
-plate_minus   = { color = "#545b60", metallic = 0.2, roughness = 0.72 }    # spongy lead: grey
+acid          = { color = "#5b9cc2", metallic = 0.0, roughness = 0.06, opacity = 0.24 }     # sulphuric acid in water: clear; its tint is ours, so that its level is seen
+plate_plus    = { color = "#2e1408", metallic = 0.0, roughness = 0.85 }    # lead dioxide: dark brown
+plate_minus   = { color = "#55687a", metallic = 0.2, roughness = 0.72 }    # spongy lead: grey
 separator     = { color = "#d8d4c4", metallic = 0.0, roughness = 0.85 }    # thin porous sheets between the plates
 lead          = { color = "#6f767b", metallic = 0.45, roughness = 0.55 }   # straps and tabs inside: cast lead
 post          = { color = "#858b8f", metallic = 0.5, roughness = 0.52 }    # posts: lead, dull
