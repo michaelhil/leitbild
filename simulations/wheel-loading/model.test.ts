@@ -45,6 +45,11 @@ describe("the hands", () => {
     const m = ready("yard"); m.run.set({ "raise-to-height": "on" }); m.run.steer!({ throttle: 1 }); m.run.go(12); expect(m.run.settings["raise-to-height"]).toBe("off"); expect(read(m).height).toBeGreaterThan(3.4);
     m.run.set({ "return-to-dig": "on" }); m.run.go(12); expect(m.run.settings["return-to-dig"]).toBe("off"); expect(read(m).height).toBeLessThan(.5); expect(Math.abs(read(m).angle!)).toBeLessThan(3);
   });
+  test("the parking brake holds it against the pedal in any gear, says so once, and lets it go again", () => {
+    for (const direction of ["forward", "reverse"]) { const m = ready("yard", ours, direction); m.run.set({ "parking-brake": "on" }); const x = m.state.x; m.run.steer!({ throttle: 1 }); m.run.go(6); expect(Math.abs(m.state.x - x)).toBeLessThan(.01); expect(read(m).speed).toBe(0); expect(read(m).spin).toBe(0); expect(m.run.notes().filter((n) => n.text.includes("Press P to let it go")).length).toBe(1); m.run.set({ "parking-brake": "off" }); m.run.go(3); expect(read(m).speed).toBeGreaterThan(5); }
+    const on = ready("yard", ours, "forward"); on.state.x = -500; drive(on, (q) => q.speed! > 15 ? undefined : { throttle: 1 }); on.run.set({ "parking-brake": "on" }); on.run.go(3); expect(read(on).speed).toBe(0);
+  });
+  test("a floating bucket lies on the ground with its own weight", () => { const m = ready("pile", ours, "reverse"); m.state.x = -500; m.run.set({ float: "on" }); let most = 0; drive(m, (_, t) => { if (t > 2) most = Math.max(most, m.state.load); return t > 8 ? undefined : { throttle: .4 }; }); expect(m.run.settings.float).toBe("on"); expect(m.state.load).toBeGreaterThan(1e4); expect(most).toBeLessThan(4e4); });
   test("the pedal in neutral is answered once", () => { const m = ready("yard"); m.run.steer!({ throttle: 1 }); m.run.go(5); expect(m.run.notes().filter((n) => n.text.includes("It is in neutral")).length).toBe(1); });
   test("every lever is read back under its own name, and no two keys clash", () => {
     const ids = new Set(simulation.readings.map((r) => r.id)), by = [...controls.flatMap((c) => c.by.flat()), ...simulation.settings.flatMap((s) => [...new Set(s.options.flatMap((o) => o.by ?? []))])]; for (const c of controls) expect(ids.has(c.signal)).toBe(true); expect(new Set(by).size).toBe(by.length);

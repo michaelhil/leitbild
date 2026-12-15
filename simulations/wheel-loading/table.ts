@@ -19,7 +19,8 @@ export const ours: Values = { ...simulationValues(simulation, loader, facts(lib,
 const fact = (name: string) => loader.facts.find((f) => f.name === name)!.value as number, T = 1.6e-7, DEG = 180 / Math.PI, RATED = 10425;
 
 type Rig = ReturnType<typeof open>; type Hands = Record<string, number>;
-const now = (m: Rig) => m.run.read() as Record<string, number>;
+/** The readings, the speed below nought in reverse. */
+const now = (m: Rig) => ({ ...m.run.read(), speed: m.state.v * 3.6 }) as Record<string, number>;
 /** Hands that look every tenth of a second, until there is nothing more to do. */
 export function drive(m: Rig, hands: (q: Record<string, number>, t: number) => Hands | undefined, most = 60, every = .1) { let t = 0; for (; t < most - 1e-9; t += every) { const h = hands(now(m), t); if (!h) break; m.run.steer!(h); m.run.go(every); } return t; }
 export const ready = (start: string, values: Values = ours, direction = "neutral") => { const m = open(values, start); m.run.set({ "parking-brake": "off", direction }); return m; };
