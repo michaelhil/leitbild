@@ -60,7 +60,7 @@ export function lookAt(card: ComponentCard, { job, at }: Work, t: number): { loo
 export const partsOf = (card: ComponentCard, { job, at }: Work): CardPart[] => { const s = job.steps[at - 1]; return [...s?.off ?? [], ...s?.on ?? [], ...s?.show ?? []].flatMap((id) => card.parts.find((p) => p.id === id) ?? []); };
 
 const hours = ([lo, hi]: readonly [number, number]) => lo === hi ? `${number(lo)} h` : `${number(lo)} to ${number(hi)} h`;
-export const summary = (job: Job) => { const e = effort(job); return `${job.steps.length} steps · ${hours(e.clock)}`; };
+export const summary = (job: Job) => { const e = effort(job); return `${job.steps.length} steps · ${job.begin ? "you drive" : hours(e.clock)}`; };
 
 /** The panel under the page's heading: the steps, the open one told in full. `seen`: what a briefing has uncovered. `to`: the address of
  *  what is shown with something changed. */

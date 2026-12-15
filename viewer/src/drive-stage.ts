@@ -3,10 +3,11 @@
 // opens to show every key and switch. What a lever is comes from the run's own table: a control on one axis of a controller's stick is drawn along
 // that axis, two on the same stick are one stick, one that goes only one way is a pedal; a setting that has a key or a button is a switch here.
 import * as THREE from "three";
-import type { Control, Read, Run, Setting, Simulation } from "../../shared/simulation.ts";
+import { standing, type Control, type Read, type Run, type Setting, type Simulation } from "../../shared/simulation.ts";
 import type { ManifestJoint } from "../../shared/manifest.ts";
 import type { RoomRelease } from "../../shared/room.ts";
 import { EYES, Yard, type Eye } from "./component-drive.ts";
+import type { Lesson } from "./component-lesson.ts";
 import { keyCap, told } from "./component-run.ts";
 import { button, h } from "./dom.ts";
 import { DriveInput, type Wishes } from "./drive-input.ts";
@@ -18,8 +19,6 @@ import { icon, store, stored } from "./room-controls.ts";
 const READINGS = 6, POINTS = 2.4e6;
 /** The overlay's size beside the usual one: least, most; and where its place and size are kept. */
 const LEAST = .75, MOST = 2.4, KEPT = "synergon.driveOverlay";
-/** Seconds of the run for which the line tells what has just happened. */
-const TELL = 4;
 const most = (v: Read[string]) => typeof v === "number" ? v : v[1];
 const short = (label: string) => label.split(",")[0]!;
 /** What a foot works: a controller's trigger, or a pedal of a station. The first number in it is its place from the left. */
@@ -58,14 +57,14 @@ export interface Drive {
   /** The run goes on, or waits; another has begun; a setting has changed. */ begun(on: boolean): void; begin(): void; changed(): void;
   stop(): void;
 }
-/** What it needs of the page. `bar`, `again`: the page's own buttons, which stand in the overlay: to go on and wait, to start again. `joints`: which reading moves which joint, as the component's card says. */
-export interface Asks { stage: HTMLElement; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; eye?: string; run(): Run; angle(): number; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: Eye | undefined): void }
+/** What it needs of the page. `lesson`: what is learned here; the line above tells its steps. `bar`, `again`: the page's own buttons, which stand in the overlay: to go on and wait, to start again. `joints`: which reading moves which joint, as the component's card says. */
+export interface Asks { stage: HTMLElement; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; eye?: string; lesson?: Lesson; run(): Run; angle(): number; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: Eye | undefined): void }
 
 export async function openDrive(o: Asks): Promise<Drive> {
   const { sim } = o, controls = sim.controls ?? [], asset = await loadRoomAsset(o.release), joints = asset.manifest.joints as readonly ManifestJoint[];
   const shell = o.stage.parentElement!, panel = shell.querySelector<HTMLElement>(".cp-panel"), inert = !!panel?.inert, ask = (on: boolean) => { shell.classList.toggle("cp-asked", on); if (panel) panel.inert = !on; about.setAttribute("aria-expanded", String(on)); };
   const about = button(o.release.label, () => ask(!shell.classList.contains("cp-asked")), "dr-about"); about.prepend(icon("layers")); about.title = "Settings, curves and what to bear in mind";
-  const style = h("style", null, css), canvas = h("canvas"), reads = h("div", "dr-reads"), says = h("p", "dr-says"), root = h("div", "dr", style, canvas, says, about); shell.classList.add("cp-driven"); ask(false); canvas.tabIndex = 0; canvas.setAttribute("aria-label", "The machine in its yard. Drag to look round.");
+  const style = h("style", null, css), canvas = h("canvas"), reads = h("div", "dr-reads"), warn = h("strong"), place = h("b"), line = h("span"), says = h("div", "dr-says", warn, place, line), root = h("div", "dr", style, canvas, says, about); shell.classList.add("cp-driven"); ask(false); canvas.tabIndex = 0; canvas.setAttribute("aria-label", "The machine in its yard. Drag to look round.");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }), model = new PlacedAsset(asset, o.release, "driven"), yard = new Yard(renderer, model, o.run()); let fresh = true, wide = 0, high = 0, passed = 0;
   const switches = sim.settings.filter((s) => s.options.some((x) => x.by?.length));
   const choose = (id: string, among: readonly string[]) => o.choose(id, among[(among.indexOf(o.run().settings[id]!) + 1) % among.length]!);
@@ -100,8 +99,12 @@ export async function openDrive(o: Asks): Promise<Drive> {
     const s = sim.settings.find((x) => x.id === j.signal), at = s?.options.find((x) => x.id === o.run().settings[s.id])?.label, v = s ? at === j.says?.[1] ? 1 : at === j.says?.[0] ? -1 : 0 : now[j.signal!] ?? 0, rest = j.neutral as number;
     return [j.id, rest + v * (v < 0 ? rest - j.lower : j.upper - rest)];
   }));
-  const line = sim.readings.filter((r) => !r.unseen).slice(0, READINGS).map((r) => { const value = h("b"); reads.append(h("span", null, value, h("small", null, r.label))); value.title = r.label; return { r, value }; });
+  const numbers = sim.readings.filter((r) => !r.unseen).slice(0, READINGS).map((r) => { const value = h("b"); reads.append(h("span", null, value, h("small", null, r.short ?? r.label))); value.title = r.label; return { r, value }; });
   const changed = () => { const { settings } = o.run(); for (const b of marks) { const { set: s = "", to = "" } = b.dataset; b.setAttribute("aria-pressed", String(settings[s] === to)); b.setAttribute("aria-disabled", String(!!o.run().cannot(s, to))); } fresh = true; };
+
+  // ---- a lesson: what its step uses is lit, and its line has the way out, and at its end the way on
+  const { lesson } = o, light = () => { if (!lesson) return; for (const { all, at } of levers) at.classList.toggle("dr-lit", all.some((c) => lesson.uses(c.signal))); for (const b of marks) b.classList.toggle("dr-lit", lesson.uses(b.dataset.set!, (two as HTMLElement[]).includes(b) ? undefined : b.dataset.to)); for (const b of eyes) b.classList.toggle("dr-lit", lesson.uses("view", b.dataset.key)); says.classList.toggle("dr-done", !lesson.step); };
+  if (lesson) { const way = (label: string, href: string, cls?: string) => { const a = h("a", cls, label); a.href = href; return a; }, leave = way("", lesson.leave, "dr-leave"); leave.append(icon("close")); leave.title = "Leave the lesson"; leave.setAttribute("aria-label", leave.title); says.append(h("nav", null, button("Again", () => (o.again[0] as HTMLElement).click()), lesson.next ? way("Next lesson", lesson.next) : null), leave); light(); }
 
   // ---- looking round: from outside a hand turns the picture and goes nearer, inside it turns the head, which comes back
   let from: [number, number] | undefined;
@@ -118,10 +121,14 @@ export async function openDrive(o: Asks): Promise<Drive> {
     show(real, playing) {
       if (!playing && !fresh && !yard.turning) return; const run = o.run(), is = run.read(); fresh = false;
       const now = stands(is); yard.follow({ ...Object.fromEntries(Object.entries(o.joints).map(([id, { by, times }]) => [id, most(is[by]!) * times])), ...lead(now) }, sim.turns?.parts ?? [], o.angle(), passed); passed = 0; yard.draw(wide, high, real);
-      for (const l of levers) l.show(now); for (const { r, value } of line) { const t = told(r, is[r.id]!); if (value.textContent !== t) value.textContent = t; }
-      const last = run.notes().at(-1), text = !playing ? run.time > 0 ? "It waits. Press Go on or Enter" : "Press Start or Enter, then drive with the keys shown below" : input.held.length ? `Let go of: ${input.held.join(", ")}` : last && last.t > 0 && run.time - last.t < TELL ? last.text : input.device && input.device !== "Keyboard" ? `${input.device} drives` : ""; if (says.textContent !== text) { says.textContent = text; says.hidden = !text; says.classList.toggle("dr-warn", playing && input.held.length > 0); }
+      for (const l of levers) l.show(now); for (const { r, value } of numbers) { const t = told(r, is[r.id]!); if (value.textContent !== t) value.textContent = t; }
+      if (lesson && playing) { const { at } = lesson; lesson.go(run, yard.eye); if (at !== lesson.at) light(); }
+      // what asks for attention stands above: a lever that is held, a mistake of the lesson, or what the run warns of; under it the step, or else what has just happened
+      const step = lesson?.step, notes = run.notes(), note = standing(lesson ? notes.filter((n) => n.grave) : notes, run.time), held = input.held.length ? `Let go of: ${input.held.join(", ")}` : "", waits = playing ? "" : run.time > 0 ? "It waits. Press Go on or Enter" : lesson ? `${lesson.job.about} Press Start or Enter.` : "Press Start or Enter, then drive with the keys shown below";
+      const warns = waits || lesson && !step ? "" : held || lesson?.mistake(run.time) || (note?.grave ? note.text : ""), text = lesson && !(step && waits) ? lesson.says() : waits || (note && !note.grave ? note.text : "") || (input.device && input.device !== "Keyboard" ? `${input.device} drives` : ""), at = step && !waits ? `${lesson!.at + 1} of ${lesson!.job.steps.length}` : "";
+      for (const [e, t] of [[warn, warns], [place, at], [line, text]] as const) { if (e.textContent !== t) e.textContent = t; e.hidden = !t; } says.hidden = !warns && !text;
     },
-    begin() { input.rest(); for (const l of levers) l.free(); yard.begin(o.run()); changed(); }, changed,
+    begin() { lesson?.begin(); light(); input.rest(); for (const l of levers) l.free(); yard.begin(o.run()); changed(); }, changed,
     stop() { watch.disconnect(); input.dispose(); yard.dispose(); disposeRoomAsset(asset); renderer.dispose(); renderer.forceContextLoss(); root.remove(); shell.classList.remove("cp-driven", "cp-asked"); if (panel) panel.inert = inert; },
   };
 }

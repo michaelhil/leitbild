@@ -4,6 +4,7 @@
 // One address, one picture: the address says all that is shown (component-address.ts), and what it leaves out is as the component first
 // opens. A link goes to another address. What is set on the page is said in it: by `set`, which tells the panel again, or by `say`.
 import { comesOut, type CardList, type CardPart, type ComponentCard, type Fact } from "../../shared/component-card.ts";
+import type { Job } from "../../shared/job.ts";
 import type { Simulation } from "../../shared/simulation.ts";
 import type { ManifestWork } from "../../shared/manifest.ts";
 import { withFollowers, type JointValue } from "../../shared/pose.ts";
@@ -12,6 +13,7 @@ import { adjWords } from "../../shared/words.ts";
 import { hrefOf, readAt, type At } from "./component-address.ts";
 import { outSide, PLAIN, sideAt, type Axis, type ComponentView, type Look, type Out, type Side } from "./component-view.ts";
 import { holdPart, leaders, moveCard, moveRow, type Change, type Values } from "./component-move.ts";
+import { Lesson } from "./component-lesson.ts";
 import { startRun, type Running } from "./component-run.ts";
 import { brief, startReach, type Reaching, type Scene } from "./component-reach.ts";
 import { place } from "../../shared/reach.ts";
@@ -319,10 +321,12 @@ export async function startComponentApp() {
   }
   /** The simulation: the model cut open, what moves left whole inside it; what a reading is about is lit, what is past a limit marked. */
   const nodes = (places: readonly string[]) => places.flatMap((x) => { const [id, made] = x.split(":"), node = partAt(id)?.node; return node ? [made ? `${node}:${made}` : node] : []; }); let moving: string[] = [];
-  function openRun(sim: Simulation) {
+  function openRun(sim: Simulation, job?: Job) {
+    const driven = card!.jobs?.filter((j) => j.begin) ?? [], after = job && driven[driven.indexOf(job) + 1], lesson = job && new Lesson(job, card!, sim, hrefOf({ id: at.id, tab: "jobs" }), after && hrefOf({ id: at.id, job: after.id }));
     let marked = "{}"; framed &&= "[]"; moving = [...nodes(sim.turns?.parts ?? []), ...Object.values(card!.simulation!.joints ?? {}).map((j) => j.node)]; look = PLAIN;
-    run = startRun(card!, sim, at, { stage, release: release(), row: factOf, note: put, light: (parts) => draw({ lit: nodes(parts) }), move: (joints, parts, angle) => view?.pose(joints, nodes(parts), angle),
+    run = startRun(card!, sim, job ? { start: job.begin, eye: at.eye } : at, { stage, release: release(), lesson, row: factOf, note: job ? (c) => { if ("eye" in c) put({ eye: c.eye }); } : put, light: (parts) => draw({ lit: nodes(parts) }), move: (joints, parts, angle) => view?.pose(joints, nodes(parts), angle),
       mark: (parts) => { const now = JSON.stringify(parts); if (now === marked) return; marked = now; draw({ marks: Object.fromEntries(Object.entries(parts).flatMap(([id, grave]) => nodes([id]).map((n) => [n, grave]))) }); } });
+    if (lesson) { tell([job.id, "drive"], job.label, home("jobs"), [h("p", "cp-about", job.about)], [lesson.panel()], { cls: "cp-jobscroll", foot: `${job.note} ${run.note}` }); return; }
     tell(["run"], sim.label, home(), run.head, run.body, { cls: "cp-jobscroll cp-run", foot: run.note }); if (run.aside) stage.append(run.aside);
   }
   /** Who can see and reach a piece of work, through an opening or in the open: a person stands there, what comes out before it is gone, and the
@@ -375,8 +379,8 @@ export async function startComponentApp() {
     }
     at = real(); if (gone) write(); else if (hrefOf(at) !== location.hash) put({});
     const job = work?.job; work = workAt(card, at); through = card.work?.find((w) => w.id === at.reach); if (job !== work?.job) seen = new Set();
-    const sim = at.tab === "run" ? (await SIMULATIONS[card.id]!.load()).simulation : undefined; if (mine !== turn) return;
-    if (through) openReach(through); else if (work) drawJob(); else if (sim) openRun(sim); else drawCard();
+    const driven = work?.job.begin ? work.job : undefined, sim = at.tab === "run" || driven ? (await SIMULATIONS[card.id]!.load()).simulation : undefined; if (mine !== turn) return;
+    if (through) openReach(through); else if (sim) openRun(sim, driven); else if (work) drawJob(); else drawCard();
     const yard = (run as Running | undefined)?.ready; if (yard) {      // a machine that is steered: it stands in a yard of its own, and the model alone is put away
       view?.hide(); ready = beside = undefined; framed = ""; canvas.hidden = move.hidden = true; stage.dataset.state = "loading"; tools.replaceChildren(); note.replaceChildren(h("p", null, "Loading the model."));
       try { await yard; } catch (e) { if (mine === turn) { note.replaceChildren(h("p", null, "The yard did not open. " + (e instanceof Error ? e.message : ""))); stage.dataset.state = "failed"; } return; }

@@ -2,9 +2,16 @@
 // jobs/<component>/<job>.toml (generator/jobs.ts reads them) and name parts of the component only. What must be off first, what must be
 // so before a part is lifted or goes back, and what it weighs are the component's facts: `faults` holds the job against them.
 import { comesOut, type CardPart, type ComponentCard } from "./component-card.ts";
+import type { Read, Settings } from "./simulation.ts";
 
 /** Comes before its step: nobody goes on until `by` has answered. `then`: what is so from there on. */
 export interface Hold { ask: string; by: string; then: string[] }
+/** What has to be so in the run a job is driven in, all of it for so many seconds on end: a reading at least and at most so much, in its own unit; a setting
+ *  at one of its options; `view`: where the driver looks from. */
+export interface When { for: number; is: Readonly<Record<string, { least?: number; most?: number } | string>> }
+export const VIEWS = ["cab", "outside", "rear"] as const;
+/** Whether all of it is so now. */
+export const so = (w: When, is: Read, set: Settings) => Object.entries(w.is).every(([k, x]) => { if (typeof x === "string") return set[k] === x; const v = [is[k]!].flat() as number[]; return v[0]! >= (x.least ?? -Infinity) && v.at(-1)! <= (x.most ?? Infinity); });
 export interface JobStep {
   id: string; do: string; say: string;
   /** Parts, or things of the job, that come off and go on; parts to look at. `lift`: with which of the job's gear. */
@@ -16,6 +23,9 @@ export interface JobStep {
   /** Lists of sentences among the component's facts, by name: all of it has to be so before this step, and to have come true in that order. */
   needs?: string[];
   hold?: Hold; critical?: string; wrong?: string;
+  /** In a job that is driven: when the step is done, and when what is `wrong` is being done. Its `show` names levers and switches, not parts. A name in
+   *  braces in a text stands for that limit of its step, or for that fact of the component. */
+  until?: When; "wrong-when"?: When;
   /** What is so after the step, and what no longer is: the sentences the component's facts use. */
   then?: string[]; ends?: string[];
   /** Facts of the component that a person needs here, by name. */
@@ -37,6 +47,8 @@ export interface Job {
   things?: Record<string, { label: string; over?: string }>;
   /** What heavy parts are lifted with, and how much it carries, in kilograms. */
   gear?: Record<string, { label: string; carries: number }>;
+  /** It is driven: where in the component's run it begins; and the readings that tell at its end how well it went, with what they should be. */
+  begin?: string; score?: When["is"];
   steps: JobStep[];
 }
 /** The most one person lifts by hand, in kilograms (ISO 11228-1, reference mass). */
@@ -82,6 +94,7 @@ export function after(job: Job, card: ComponentCard, n: number): State {
 /** Everything in a job that its component does not allow, each in a sentence that names the step. Empty: none was found, which is not
  *  the same as a job that is right; a person who knows the work has to read it. */
 export function faults(job: Job, card: ComponentCard): string[] {
+  if (job.begin) return [];      // nothing comes off; it is held against its run instead, when the cards are built (generator/jobs.ts, drivenJob)
   const out: string[] = [], ids = new Set<string>(), part = (id: string) => card.parts.find((p) => p.id === id), off = new Set<CardPart>(), things = new Set<string>(), open = new Set<CardPart>();
   const known = new Set(card.facts.map((f) => f.name)), asked = new Set([...card.parts.flatMap((p) => [...list(p, "before-lifting"), ...list(p, "before-refitting")]), ...["before-running", "over-before-running", ...job.steps.flatMap((s) => s.needs ?? [])].flatMap((n) => list({ facts: card.facts } as CardPart, n))]);
   const named = (p: CardPart) => p.label.toLowerCase(), beside = (p: CardPart, name: string) => card.parts.find((q) => q.parent === p.parent && q.id.split("/").at(-1) === name);

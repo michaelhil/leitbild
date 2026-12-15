@@ -7,14 +7,18 @@ import { loadRoomLibrary, PART } from "../server/room-library.ts";
 import type { CardPart, ComponentCard } from "../shared/component-card.ts";
 import { after, effort, faults, type Job } from "../shared/job.ts";
 import type { ManifestJoint } from "../shared/manifest.ts";
-import { readJob, strangeJoints } from "./jobs.ts";
+import { drivenJob, readJob, strangeJoints } from "./jobs.ts";
+import { COMMON, read } from "../shared/components/src/index.ts";
+import type { Run, Simulation } from "../shared/simulation.ts";
+import { Lesson } from "../viewer/src/component-lesson.ts";
 
 const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")); let cards: ComponentCard[];
-beforeAll(async () => { cards = (await loadRoomLibrary(join(tmp, "build"))).cards; }, 120_000);
+beforeAll(async () => { cards = (await loadRoomLibrary(join(tmp, "build"))).cards; }, 400_000);   // as in server/room-library.test.ts: it builds every edition, 284 s beside other work
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 /** The whole library has some of it; the one asset of a part check may have none. */
 const some = (n: number) => { if (!PART) expect(n).toBeGreaterThan(0); };
-const jobs = () => cards.flatMap((card) => (card.jobs ?? []).map((job) => ({ card, job })));
+/** Those that take something apart; one that is driven is held against its run (below), and has been, or there would be no cards. */
+const jobs = () => cards.flatMap((card) => (card.jobs ?? []).filter((job) => !job.begin).map((job) => ({ card, job })));
 
 test("every job is allowed by its component, and ends as it began: everything back on", () => {
   some(jobs().length);
@@ -63,6 +67,27 @@ test("a step sets joints of the model, in degrees and millimetres; what the mode
   expect(strangeJoints(job, [joint("J_door", 2), joint("J_drawer", .3)])).toEqual([]);
   expect(strangeJoints(job, [joint("J_door", 1, {}), joint("J_drawer", .3, { locked: true })]).join()).toMatch(/open: it sets J_door to [\d.]+: it goes from 0 to 1 rad.*J_drawer to 0: nobody moves it by itself|start: it sets J_drawer/);
   expect(strangeJoints(job, []).length).toBe(4); expect(() => readJob(SWING.replace('"90 deg"', '"a bit"'), "x")).toThrow(/set: has to be joints of the model/);
+});
+
+/** A machine that is steered, made up here: a boat with a throttle, an anchor and a depth it counts. */
+const BOAT = `job = "First trip"\nabout = "Out and stop."\nbasis = "b"\nnote = "c"\nstart = ["d"]\nbegin = "quay"\nscore = { bumps = "at most 0 count" }
+[[step]]\nid = "up"\ndo = "Anchor up."\nsay = "It weighs {mass}."\nuntil = { anchor = "up" }
+[[step]]\nid = "go"\ndo = "Go {speed}."\nsay = "Gently."\nshow = ["throttle"]\nuntil = { speed = "20 % of top-speed to 10 km/h", for = "2 s" }\nwrong = "Over {speed}: too fast."\nwrong-when = { speed = "at least 4 m/s" }`;
+const { words } = read([COMMON]), boat = { id: "boat", parts: [], ports: [], facts: [{ name: "mass", label: "Mass", value: 900, unit: "kg" }, { name: "top-speed", label: "Top speed", value: 5, unit: "m/s" }], simulation: { values: {} } } as unknown as ComponentCard;
+function sail() {
+  const is = { speed: 0, bumps: 0 }, r = { time: 0, settings: { anchor: "down" } as Record<string, string> }, run = { get time() { return r.time; }, get settings() { return r.settings; }, read: () => is, notes: () => [] } as unknown as Run, seen = (id: string, unit: string) => ({ id, label: id, unit, from: 0, to: 9, digits: 1 });
+  return { is, r, run, sim: { starts: [{ id: "quay", label: "Quay" }], controls: [{ signal: "throttle" }], settings: [{ id: "anchor", label: "Anchor", options: [{ id: "up", label: "Up" }, { id: "down", label: "Down" }] }], readings: [seen("speed", "km/h"), seen("bumps", "count")], begin: () => run } as unknown as Simulation };
+}
+test("a driven job goes on when the run says so, and tells a mistake while it is made", () => {
+  const { is, r, run, sim } = sail(), job = drivenJob(readJob(BOAT, "x"), boat, sim, words), l = new Lesson(job, boat, sim, "#"), on = (s: number) => { r.time += s; l.go(run, "cab"); }; expect(job.steps[1]!.until).toEqual({ for: 2, is: { speed: { least: 3.6, most: 10 } } });
+  on(1); expect([l.at, l.says(), l.uses("anchor", "up"), l.uses("throttle")]).toEqual([0, "Anchor up.", true, false]); r.settings.anchor = "up"; on(1); expect([l.at, l.says(), l.uses("throttle"), l.mistake(r.time)]).toEqual([1, "Go 3.6 to 10 km/h.", true, ""]);
+  is.speed = 5; on(1); is.speed = 15; on(1); expect([l.at, l.mistake(r.time)]).toEqual([1, "Over at least 14.4 km/h: too fast."]); is.speed = 5; on(1); on(1.5); expect(l.at).toBe(1); on(3); expect([l.at, l.says()]).toEqual([2, "Done.\n✓ bumps: 0"]);
+  l.begin(); is.bumps = 2; on(1); on(1); on(2); expect(l.says()).toBe("Done.\n✗ bumps: 2, wanted at most 0");
+});
+test("a driven job that its run cannot answer is refused, with every reason", () => {
+  const refused = (from: string, to: string) => { if (!BOAT.includes(from)) throw new Error(from); return () => drivenJob(readJob(BOAT.replace(from, to), "x"), boat, sail().sim, words); };
+  for (const [from, to, why] of [['begin = "quay"', 'begin = "sea"', /no run to drive that begins at "sea"/], ['anchor = "up"', 'anchor = "half"', /"half" is not one of up, down/], ['anchor = "up"', 'anchor = "down"', /before anybody has begun/], ['anchor = "up"', 'depth = "at least 1 m"', /no such reading or setting/], ['"at least 4 m/s"', '"at least 4 kg"', /"kg" is a mass, not a speed/],
+    ['"at least 4 m/s"', '"4 m/s"', /is no limit/], ["20 % of top-speed", "20 % of depth", /no fact of the component/], ['"throttle"', '"rudder"', /no lever or switch "rudder"/], ["{mass}", "{weight}", /neither a limit of this step nor a fact/], ['"2 s"', '"2 m"', /no time in seconds/], ["to 10 km/h", "to 1 km/h", /ends before it begins/], ['\nwrong = "Over {speed}: too fast."', "", /and not what/], ['say = "Gently."', 'say = "Gently."\noff = ["keel"]', /"off" is not a word here/]] as const) expect(refused(from, to)).toThrow(why);
 });
 
 /** A job of three steps on another component of the library, one that has nothing in common with the first: a screen is swapped. */

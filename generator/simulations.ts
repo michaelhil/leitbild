@@ -7,6 +7,7 @@ import type { ManifestJoint } from "../shared/manifest.ts";
 import type { Need, Simulation, Values } from "../shared/simulation.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
 import { facts, type BuiltEdition } from "./component-cards.ts";
+import { drivenJob } from "./jobs.ts";
 import { ROOT } from "../tools/timeline.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -55,7 +56,7 @@ export function traced(sim: Simulation, nodes: KNode[]): Values {
   }));
 }
 
-/** Gives every simulated component its values, and the joints of its model that the run moves; or `only` one (componentCards). */
+/** Gives every simulated component its values, and the joints of its model that the run moves, and holds its driven jobs against the run; or `only` one (componentCards). */
 export async function addSimulations(cards: ComponentCard[], editions: readonly BuiltEdition[], only?: string): Promise<void> {
   const lib = read([join(ROOT, "simulations"), COMMON]), fault = lib.findings.find((f) => f.level === "error"); if (fault) throw new Error(`simulations: ${fault.where}: ${fault.text}`);
   for (const [id, { name, load }] of Object.entries(SIMULATIONS)) {
@@ -66,4 +67,5 @@ export async function addSimulations(cards: ComponentCard[], editions: readonly 
     const joints = movedJoints(simulation, values, made?.manifest.joints ?? [], lib.words);
     card.simulation = { label: simulation.label, values, own, ...(Object.keys(joints).length ? { joints } : {}) };
   }
+  for (const c of cards) if (c.jobs?.some((j) => j.begin)) { const sim = (await SIMULATIONS[c.id]?.load())?.simulation; c.jobs = c.jobs.map((j) => j.begin ? drivenJob(j, c, sim, lib.words) : j); }
 }
