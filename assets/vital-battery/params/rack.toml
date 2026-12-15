@@ -3,7 +3,7 @@
 # the component), read for how such a rack is put together; it gives no sizes but the gap between the jars, so the sizes are own.
 [rack]
 aisle = { value = 1.2, unit = "m", fact = "aisle", range = 0.2, class = "assumed", basis = "convention", tier = "critical", evidence = "Own choice: a lifting truck has to turn in it." }
-length = { value = 3.9, unit = "m", fact = "length", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "Fifteen cells with the gaps between them are 3.66 m; the rails under them stand out at both ends." }
+length = { value = 3.75, unit = "m", fact = "length", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "Fifteen cells with the gaps between them are 3.66 m; the rails under them and beside them end with the rails across the two ends." }
 middle = { value = 0.055, unit = "m", class = "invented", tier = "layout", evidence = "How far the middle of the racks is from the origin, along the rows: a device of the model, so that a cut through the origin goes through a positive plate and its posts and not between two plates." }
 rows = { value = [0.294, 0.818], unit = "m", range = 0.03, class = "assumed", basis = "convention", tier = "critical", evidence = "Out to the middle of the front and of the back row: uprights of 64 mm, then 46 mm for rail, plastic channel and gap on each side of a cell 368 mm wide. After the rack drawings." }
 shelf = { value = [0.2, 0.5], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "critical", evidence = "Height of the underside of the cells, front and back row. Own: the top of the upper jars then stays below the usual 1.2 m (source [6] of the component, page 11)." }
@@ -20,7 +20,6 @@ channel = { value = [0.041, 0.0025, 0.0095, 0.002, 0.0067], unit = "m", range = 
 liner = { value = [0.003, 0.009], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Plastic channel clipped on every rail (the rack drawings have it): thickness, and how far it grips round the edges." }
 carriers = { value = [-0.124, 0, 0.124], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The three rails under a row, from its middle. Three as in the rack drawings; places own." }
 side_up = { value = [0.33, 0.41], unit = "m", range = 0.03, class = "assumed", basis = "convention", tier = "critical", evidence = "Middle of the two side rails above the underside of the cells. Own: above the middle of the jars, below the two lines for the acid, and before the back row high enough that its bolts are above the front row's cover." }
-side_length = { value = 3.75, unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: as long as the cells and the rails across their ends." }
 tab = { value = [0.05, 0.006, 0.07], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Plate welded beside an upright, to which a side rail is bolted: width, thickness, height. Own." }
 bolt = { value = [0.017, 0.007, 0.005, 0.014, 0.0055], unit = "m", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Rail bolts, about M10: across the flats, height of the head, radius and length of the shank that is drawn, radius of its hole." }
 end_gap = { value = 0.003, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Between the last jar of a row and the rail across its end." }
@@ -42,11 +41,12 @@ tier = "layout"
 evidence = "Who works at the back row stands with the front of the body so far before the front uprights. Own."
 
 # How each part comes out: straight moves [x, y, z] one after the other, metres in the model's frame (x along the racks, y across them). The order is
-# in spec/rig.toml [ways]. First the way out, which tools/ways.ts checks against everything else; then to where it can be seen.
+# in spec/rig.toml [ways]. First the way out, which tools/ways.ts checks against everything else; then to where it can be seen. Taken apart, each
+# waits above or beside the place it came from, high enough for those after it to pass under it; the cell hangs in the aisle, as on the truck.
 [ways]
-cover = { value = [[0, 0, 0.35], [0, 0.62, 0], [0, 0, -0.3]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up off the vents, then away behind the rack." }
-connectors = { value = [[0, 0, 0.3], [0, -1.25, 0], [-0.6, 0, 0], [0, 0, -0.2]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off the posts, then over the front row into the aisle." }
-rail_bolts = { value = [[0, -0.4, 0], [0, -0.62, 0]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out toward the aisle, above the cover of the front row." }
-rails = { value = [[0, 0, 0.35], [0, -0.74, 0], [0, 0, -0.35]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up until the clamps are clear of the jars, then over the front row into the aisle." }
-foam = { value = [[0, 0, 0.68], [0, -1.25, 0], [0.55, 0, 0], [0, 0, -0.5]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the gaps between the jars, then into the aisle." }
-cell = { value = [[0, 0, 0.52], [0, -1.418, 0]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own. Up until its underside is above the middle uprights, then over the front row to the middle of the aisle, where it hangs." }
+cover = { value = [[0, 0, 0.75]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up off the vents, above all that follows." }
+connectors = { value = [[0, 0, 0.6]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up off the posts, high enough for the cell to come up under them." }
+rail_bolts = { value = [[0, -0.07, 0]], unit = "m", range = 0.03, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight out of their holes toward the aisle, and left there." }
+rails = { value = [[0, 0, 0.8]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up until the clamps are clear of the jars, and the cell can pass under them." }
+foam = { value = [[0, 0, 0.3]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up, half out of the gaps beside the cell." }
+cell = { value = [[0, 0, 0.52], [0, -1.418, 0]], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own. Up until its underside is above the middle uprights, then over the front row to the middle of the aisle, where it hangs on the truck." }

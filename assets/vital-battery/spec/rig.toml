@@ -18,29 +18,30 @@ stage = { min = [-2.1, -2.8, 0.0], max = [2.1, 1.0, 1.2] }
 rack_paint    = { color = "#6b7d87", metallic = 0.0, roughness = 0.46 }    # racks: painted steel
 liner         = { color = "#23282c", metallic = 0.0, roughness = 0.62 }    # plastic clipped on the rails, caps of the tubes
 zinc          = { color = "#c3c8ca", metallic = 0.8, roughness = 0.36 }    # bolts, anchors, clamps' bolts
-clear_jar     = { color = "#d9e8ea", metallic = 0.0, roughness = 0.08, opacity = 0.24 }    # clear plastic of the jars
+clear_jar     = { color = "#e2e9e4", metallic = 0.0, roughness = 0.08, opacity = 0.3 }     # clear plastic of the jars
 clear_rest    = { color = "#d9e8ea", metallic = 0.0, roughness = 0.2, opacity = 0.35 }     # the two ribs the plates stand on
-clear_cover   = { color = "#e6eef0", metallic = 0.0, roughness = 0.1, opacity = 0.22 }     # covers over the posts
+clear_cover   = { color = "#e6eef0", metallic = 0.0, roughness = 0.1, opacity = 0.3 }      # covers over the posts
 lid           = { color = "#33393d", metallic = 0.0, roughness = 0.42 }    # covers of the cells: black plastic
 dark_plastic  = { color = "#2b3034", metallic = 0.0, roughness = 0.55 }    # caps, the lines on the jars, sleeves
-acid          = { color = "#a9cfe0", metallic = 0.0, roughness = 0.06, opacity = 0.36 }     # sulphuric acid in water: clear; its tint is ours, so that its level is seen
-plate_plus    = { color = "#573727", metallic = 0.0, roughness = 0.82 }    # lead dioxide: dark brown
-plate_minus   = { color = "#8a9196", metallic = 0.15, roughness = 0.7 }    # spongy lead: grey
-separator     = { color = "#b9b6a8", metallic = 0.0, roughness = 0.85 }    # porous sheets between the plates
-lead          = { color = "#7b8287", metallic = 0.55, roughness = 0.48 }   # bars and tabs inside
-post          = { color = "#b3b9bd", metallic = 0.75, roughness = 0.36 }   # posts, cleaned bright
-plated        = { color = "#c5c2b8", metallic = 0.75, roughness = 0.34 }   # copper with a coat of lead
-seal_plus     = { color = "#b5352b", metallic = 0.0, roughness = 0.42 }    # nuts round the plus posts
-seal_minus    = { color = "#2b5c9e", metallic = 0.0, roughness = 0.42 }    # nuts round the minus posts
-sign          = { color = "#e8eaea", metallic = 0.0, roughness = 0.6 }     # plus and minus on the covers
+acid          = { color = "#7fb3cf", metallic = 0.0, roughness = 0.06, opacity = 0.5 }     # sulphuric acid in water: clear; its tint is ours, so that its level is seen
+plate_plus    = { color = "#4f3224", metallic = 0.0, roughness = 0.85 }    # lead dioxide: dark brown
+plate_minus   = { color = "#545b60", metallic = 0.2, roughness = 0.72 }    # spongy lead: grey
+separator     = { color = "#d8d4c4", metallic = 0.0, roughness = 0.85 }    # thin porous sheets between the plates
+lead          = { color = "#6f767b", metallic = 0.45, roughness = 0.55 }   # straps and tabs inside: cast lead
+post          = { color = "#858b8f", metallic = 0.5, roughness = 0.52 }    # posts: lead, dull
+plated        = { color = "#a8a194", metallic = 0.7, roughness = 0.36 }   # copper with a coat of lead: warm grey, lighter and brighter than the posts
+seal          = { color = "#2b3034", metallic = 0.0, roughness = 0.5 }     # nuts that seal the posts: dark plastic
+ring_plus     = { color = "#8a3329", metallic = 0.0, roughness = 0.5 }     # narrow ring on the nut of a plus post: dull red
+ring_minus    = { color = "#25324a", metallic = 0.0, roughness = 0.5 }     # and of a minus post: dark blue
+sign          = { color = "#a3a7a7", metallic = 0.0, roughness = 0.7 }     # plus and minus moulded on the covers
 ramp          = { color = "#3a4044", metallic = 0.0, roughness = 0.8 }     # rubber ramp over the cables in the aisle
 vent_foot     = { color = "#1d2124", metallic = 0.0, roughness = 0.5 }
-vent_stone    = { color = "#b9b7ae", metallic = 0.0, roughness = 0.95 }    # porous ceramic: grey
-plug          = { color = "#a9b0b3", metallic = 0.0, roughness = 0.55 }    # caps of the tubes for samples of the acid
-vent_cap      = { color = "#3f8a5a", metallic = 0.0, roughness = 0.45 }
+vent_stone    = { color = "#9d9b93", metallic = 0.0, roughness = 0.95 }    # porous ceramic: grey
+plug          = { color = "#8e9396", metallic = 0.0, roughness = 0.6 }     # caps of the tubes for samples of the acid
+vent_cap      = { color = "#7d7b76", metallic = 0.0, roughness = 0.6 }     # grey plastic
 foam          = { color = "#d3d4d0", metallic = 0.0, roughness = 0.95 }
 cable         = { color = "#1f2326", metallic = 0.0, roughness = 0.5 }
-insulator     = { color = "#a2402c", metallic = 0.0, roughness = 0.4 }
+insulator     = { color = "#8c877c", metallic = 0.0, roughness = 0.45 }    # grey cast resin
 
 [nodes.C_vital_battery]
 label = "Vital battery"
@@ -49,14 +50,15 @@ assembly = true
 parent = "C_vital_battery"
 label = "Floor, in the middle of the aisle"
 
-# ---- the cell that is changed, open: x of its own frame points along the row toward its plus posts
+# ---- the cell that is changed, open: x of its own frame runs along the row, y from its plus posts to its minus posts. Each cell is turned half
+# round against the one before it (src/place.ts); this one, the eighth from the end where the current enters its row, stands as the model does.
 [nodes.C_cell]
 parent = "C_vital_battery"
 group = "cell"
 label = "Cell to be replaced"
 assembly = true
 pos = ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap)", "-(-rack.aisle / 2 - rack.rows[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1]"]
-rpy = ["0", "0", "-pi / 2 - pi / 2"]
+rpy = ["0", "0", "-pi + pi * (1 - cos(pi * (cell.in_row - cell.changed))) / 2"]
 [nodes.C_jar]
 parent = "C_cell"
 group = "cell"
@@ -185,20 +187,21 @@ C_loose_rails = { moves = "ways.rails" }
 C_foam_at_cell = { moves = "ways.foam" }
 C_cell = { moves = "ways.cell" }
 
-# ---- work on the cell's connectors, over the front row (shared/reach.ts): where the near bars are bolted to the posts, then the far ones
+# ---- work on the cell's connectors, over the front row (shared/reach.ts): the bolts through the posts, on the aisle's side (the cell and the one
+# before it, toward -X), then on the wall's side (the cell and the one after it)
 [work.connector_joints]
 node = "C_cell_connectors"
 label = "Joints of the cell's connectors"
 things = "joints"
 points = [
-  ["rack.middle - cell.cross_bars[0] - 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "-(-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
-  ["rack.middle - cell.cross_bars[0]", "-(-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
-  ["rack.middle + cell.cross_bars[0]", "-(-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
-  ["rack.middle + cell.cross_bars[0] + 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "-(-rack.aisle / 2 - rack.rows[1] + (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
-  ["rack.middle - cell.cross_bars[0] - 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "-(-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
-  ["rack.middle - cell.cross_bars[0]", "-(-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
-  ["rack.middle + cell.cross_bars[0]", "-(-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
-  ["rack.middle + cell.cross_bars[0] + 2 * ((cell.size[0] + cell.gap) / 2 - cell.cross_bars[0])", "-(-rack.aisle / 2 - rack.rows[1] - (cell.posts[0] + cell.posts[1] / 2 + cell.bar[2] / 2)) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3] + cell.bar[1] / 2"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) - (cell.size[0] + cell.gap) - cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] + cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) - (cell.size[0] + cell.gap) + cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] + cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) - cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] + cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) + cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] + cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) - cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] - cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) + cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] - cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) + (cell.size[0] + cell.gap) - cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] - cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
+  ["rack.middle + (cell.changed - (cell.in_row + 1) / 2) * (cell.size[0] + cell.gap) + (cell.size[0] + cell.gap) + cell.posts[0]", "-(-rack.aisle / 2 - rack.rows[1] - cell.posts[1]) - (rack.aisle / 2 + rack.rows[0])", "rack.shelf[1] + cell.bar[3]"],
 ]
 stand = ["rack.middle", "-(-rack.aisle / 2 + rack.toes) - (rack.aisle / 2 + rack.rows[0])", "0"]
 on = "floor"

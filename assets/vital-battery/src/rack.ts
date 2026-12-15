@@ -27,7 +27,7 @@ function rail(c: C, long: number, way: number): [Mesh, Mesh] {
 const bolt = (c: C, way: number, shank = false): Mesh => { const [flats, head, r, long] = of(c).a("bolt") as [number, number, number, number], m = stub(sixSided(flats), head); return rotate(shank ? merge(m, place(cylinder(r, long, { segments: 10 }), [0, 0, -long])) : m, [0, 1, 0], (way * Math.PI) / 2); };
 /** Both rails on one side of a row with their clamps; `x`: their back (toward the jars), `way`: which way that looks, `z`: underside of the cells; `loose`: its bolts come out. */
 function side(c: C, x: number, way: number, z: number, loose = false): Record<"rack_paint" | "liner" | "zinc" | "tabs" | "bolts", Mesh> {
-  const { n, a } = of(c), long = n("side_length"), ups = a("side_up").map((v) => z + v), [s] = a("channel") as [number], [lt] = a("liner") as [number], [frames, apart] = a("frames") as [number, number], up = a("upright")[0]!;
+  const { n, a } = of(c), long = n("length"), ups = a("side_up").map((v) => z + v), [s] = a("channel") as [number], [lt] = a("liner") as [number], [frames, apart] = a("frames") as [number, number], up = a("upright")[0]!;
   const [cw, ch, ct, tongue, th, past] = a("clamp") as [number, number, number, number, number, number], [tw, tt, tall] = a("tab") as [number, number, number], back = x - way * s, gaps = a("clamp_after").map((i) => along(c, i - 0.5)), mid = (ups[0]! + ups[1]!) / 2, [steel, plastic] = rail(c, long, way);
   const span = (p: number, q: number) => [Math.min(p, q), Math.max(p, q)], plate = span(back, back - way * ct), feet = range(frames).map((i) => (i - (frames - 1) / 2) * apart), hole = c.kit.circleOutline(a("bolt")[4]!, 10);
   // a welded tab beside each upright, inward at the last ones

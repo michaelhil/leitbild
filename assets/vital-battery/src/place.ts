@@ -1,5 +1,6 @@
 // Where the cells stand. The far rack (toward -X) holds the cell that is changed; the near one is the same, turned half round. Current runs
-// along one row of a rack and back along the other, so the cells of two neighbouring rows are turned against each other.
+// along one row of a rack and back along the other. A cell has its plus posts on one side and its minus posts on the other, so each is turned
+// half round against the one before it, and the bars of a joint lie on one side of the row, by turns on the one and the other.
 import type { GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
@@ -7,7 +8,7 @@ import { extrude, merge, place, rotate } from "../../../generator/lattice.ts";
 
 export type C = Parameters<GroupModule["components"][string]>[0];
 export const FAR = 0, NEAR = 1, FRONT = 0, BACK = 1;
-/** One of the sixty: its rack, its row, which of the row (from 0), the middle of its underside, and its turn about the upright axis. */
+/** One of the sixty: its rack, its row, which of the row (from 0, along y), the middle of its underside, and its turn about the upright axis. */
 export interface Cell { rack: number; row: number; nth: number; at: Vec3; turn: number; changed: boolean }
 
 /** The racks are made with x across the aisle (the far rack toward -x) and y along them; the model has them along X, the far rack toward +Y,
@@ -20,12 +21,26 @@ export const toRack = (c: C, rack: number, m: Mesh): Mesh => place(rack === FAR 
 export const pitch = (c: C) => (c.arr("cell.size") as number[])[0]! + c.p("cell.gap");
 /** Along a row: the middle of cell `nth`, or of the gap after it with half a step more. */
 export const along = (c: C, nth: number) => (nth - (c.p("cell.in_row") - 1) / 2) * pitch(c);
-/** Which way the plus posts of a row point along it. */
+/** Which way the current runs along a row: from its first cell to its last. */
 export const way = (rack: number, row: number) => (row === (rack === FAR ? FRONT : BACK) ? 1 : -1);
+/** Where a cell of a row comes in the current's order, from 0. */
+const order = (c: C, rack: number, row: number, nth: number) => (way(rack, row) > 0 ? nth : c.p("cell.in_row") - 1 - nth);
 export function cells(c: C): Cell[] {
   const rows = c.arr("rack.rows") as number[], shelf = c.arr("rack.shelf") as number[], n = c.p("cell.in_row");
   return [FAR, NEAR].flatMap((rack) => [FRONT, BACK].flatMap((row) => Array.from({ length: n }, (_, nth) => ({
-    rack, row, nth, at: spot(c, rack, rows[row]!, along(c, nth), shelf[row]!), turn: (way(rack, row) * Math.PI) / 2, changed: rack === FAR && row === BACK && nth === c.p("cell.changed") - 1 }))));
+    rack, row, nth, at: spot(c, rack, rows[row]!, along(c, nth), shelf[row]!), turn: (way(rack, row) * Math.PI) / 2 + (order(c, rack, row, nth) % 2) * Math.PI, changed: rack === FAR && row === BACK && nth === c.p("cell.changed") - 1 }))));
+}
+/** Which way across the racks (x, 1 or -1) the plus posts of a cell look: they are at -y of its own frame. */
+export const plusSide = (q: Cell) => Math.sign(Math.round(Math.sin(q.turn)));
+/** The side of the bars between cell `nth` of a row and the next one along it: where the plus posts of the one the current reaches first are. */
+export function jointSide(c: C, rack: number, row: number, nth: number): number {
+  const first = way(rack, row) > 0 ? nth : nth + 1;
+  return Math.sign(Math.round(Math.sin((way(rack, row) * Math.PI) / 2 + (order(c, rack, row, first) % 2) * Math.PI)));
+}
+/** The cell at one end of a row (`end` -1 or 1 along it), and the side of its two posts that no bar joins to a neighbour. */
+export function free(c: C, rack: number, row: number, end: number): { cell: Cell; side: number } {
+  const n = c.p("cell.in_row"), nth = end > 0 ? n - 1 : 0, cell = cells(c).find((q) => q.rack === rack && q.row === row && q.nth === nth)!;
+  return { cell, side: -jointSide(c, rack, row, end > 0 ? n - 2 : 0) };
 }
 /** A mesh made for one cell, at each of these. */
 export const atCells = (m: Mesh, list: readonly Cell[]): Mesh => merge(list.map((q) => place(rotate(m, [0, 0, 1], q.turn), q.at)));
