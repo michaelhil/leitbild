@@ -7,8 +7,8 @@ import type { Vec2, Vec3 } from "../../../../shared/math.ts";
 
 const DEG = Math.PI / 180;
 /** An outline told by few numbers: [x, z] a point · [x, z, r] a corner rounded by r · [x, z, r, from, to] an arc about a middle, in degrees. Arcs get as many points as `links.smooth` asks. */
-export function shape(c: Ctx, list: number[][]): Vec2[] {
-  const sag = c.p("links.smooth"), steps = (r: number, turn: number) => Math.max(1, Math.ceil(Math.abs(turn) / (2 * Math.acos(1 - sag / Math.max(r, 2 * sag)))));
+export function shape(c: Ctx, list: number[][], sag = c.p("links.smooth")): Vec2[] {
+  const steps = (r: number, turn: number) => Math.max(1, Math.ceil(Math.abs(turn) / (2 * Math.acos(1 - sag / Math.max(r, 2 * sag)))));
   const flat = list.flatMap((e): number[][] => { if (e.length < 5) return [e]; const [x, z, r, a, b] = e as [number, number, number, number, number], n = steps(r, (b - a) * DEG); return Array.from({ length: n + 1 }, (_, i) => { const t = (a + (b - a) * i / n) * DEG; return [x + r * Math.cos(t), z + r * Math.sin(t)]; }); });
   return flat.flatMap((p, i): Vec2[] => {
     const [x, z, r] = p as [number, number, number?]; if (!r) return [[x, z]];
@@ -19,9 +19,9 @@ export function shape(c: Ctx, list: number[][]): Vec2[] {
   });
 }
 export const circle = (at: Vec2, r: number, n: number): Vec2[] => Array.from({ length: n }, (_, i) => [at[0] + r * Math.cos(i / n * 2 * Math.PI), at[1] + r * Math.sin(i / n * 2 * Math.PI)]);
-/** A plate seen from the side, with holes, from one distance aside to another; its rims broken by `bevel`. */
-export function panel(c: Ctx, side: Vec2[], holes: Vec2[][], from: number, to: number, bevel = 0): Mesh {
-  const k = c.kit; return k.translate(k.rotate(holes.length ? pierced(k, side, holes, to - from, bevel) : k.extrude(side, to - from, { bevel }), [1, 0, 0], Math.PI / 2), [0, to, 0]);
+/** A plate seen from the side, with holes, from one distance aside to another; its rims broken by `bevel`, or without holes only the one at `to`, when it lies on something. */
+export function panel(c: Ctx, side: Vec2[], holes: Vec2[][], from: number, to: number, bevel = 0, lies = false): Mesh {
+  const k = c.kit, crease = c.p("links.crease") / DEG; return k.translate(k.rotate(holes.length ? pierced(k, side, holes, to - from, bevel, crease) : k.extrude(side, to - from, { bevelBottom: bevel, bevelTop: lies ? 0 : bevel, crease }), [1, 0, 0], Math.PI / 2), [0, to, 0]);
 }
 /** What is turned, lying across the machine: a line of [radius, aside] about a place seen from the side. */
 export const turnedAcross = (c: Ctx, at: Vec2, line: Vec2[], segments: number): Mesh => { const k = c.kit; return k.translate(k.rotate(k.revolve(line.map(([r, y]): Vec2 => [r, -y]).reverse(), { segments }), [1, 0, 0], Math.PI / 2), [at[0], 0, at[1]]); };

@@ -15,7 +15,7 @@ export const halfEye = (c: Ctx) => { const [a, b] = c.arr("lanes.lift_eye") as V
 
 export function barrel(c: Ctx, what: string, half: number): Part {
   const body = c.arr(`${what}.body`) as Vec2[], length = body.at(-1)![0], foot = c.p(`${what}.foot`), r = c.p(`${what}.eye`), rod = c.p(`${what}.rod`), hole = c.p(`${what}.bore`) / 2, t = wall(c, what), play = c.p("links.play");
-  const m: Mesh[] = [turnedAlong(c, [[body[0]![0], 0], ...body, [length, rod + play], [length - 2 * t, rod + play], [length - 2 * t, hole], [foot + t, hole], [foot + t, 0]], c.p("links.sides")), ring(c, O, r, 0, half, r / 20, c.p("links.sides_hidden")), along(c, r / 2, body[0]![0], Math.min(half, body[0]![1]), c.p("links.sides_hidden"))];
+  const m: Mesh[] = [turnedAlong(c, [[body[0]![0], 0], ...body, [length, rod + play], [length - 2 * t, rod + play], [length - 2 * t, hole], [foot + t, hole], [foot + t, 0]], c.p("links.sides_barrel")), ring(c, O, r, 0, half, r / 20, c.p("links.sides_hidden")), along(c, r / 2, body[0]![0], Math.min(half, body[0]![1]), c.p("links.sides_hidden"))];
   if (what !== "tilt") return c.kit.part(DARK, ...m);
   const [way, [pr, bend, sides], [fr, fh], [at, wide, over]] = c.arr("tilt.pipe") as unknown as [Vec2[], Vec3, Vec2, Vec3], z = way[1]![1];
   const flange = (x: number) => c.kit.translate(c.kit.cylinder(fr, fh, { segments: c.p("links.sides_hidden") }), [x, 0, body[1]![1] - play]);
