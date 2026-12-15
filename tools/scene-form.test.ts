@@ -10,6 +10,8 @@ import { faults, things, type Answers, type Scene } from "../shared/components/s
 import type { RoomCatalog } from "../shared/room.ts";
 import type { SceneDoc } from "../shared/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
+import { view } from "../shared/scene-view.ts";
+import { viewScene } from "../shared/scene-reader.ts";
 import { answers, toDoc, toScene, WANTED } from "./scene-form.ts";
 
 const ID = "00000000-0000-4000-8000-0000000000f0";
@@ -32,6 +34,9 @@ const check = (doc: SceneDoc) => {
   const back = toDoc(written, beside, doc.lock);
   expect(back).toEqual(JSON.parse(JSON.stringify(doc)));
   expect(formProblems(back)).toEqual([]);
+  // Every reader gets the view it has today; only the tree it walks and the lock are the new form's.
+  const builds = new Map(doc.lock.map((p) => [p.id, "#" + p.digest.slice(0, 8)])), plain = ({ tree: _, lock: __, rooms: ___, problems: ____, ...v }: Record<string, unknown>) => v;
+  expect(plain({ ...viewScene(written, beside, (e) => builds.has(e) ? e + builds.get(e) : undefined) })).toEqual(plain({ ...view(doc, (p) => p.id + builds.get(p.id)) }));
   // The order of the parts is told too: the first seat is the first one added.
   expect(Object.keys(back.parts)).toEqual(Object.keys(doc.parts));
   return written;

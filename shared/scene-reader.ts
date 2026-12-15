@@ -1,0 +1,103 @@
+// What readers take of a scene in the one form of every program (shared/components/src/scene.ts): the view that
+// shared/scene-view.ts makes of today's room document, and beside it every room of the scene. A scene may hold none, one or
+// several; "room", "walls" and "openings" are the first one's, for readers that know of one only. It takes the place of
+// scene-view.ts when the server stores scenes itself.
+import { behind, things, type Link, type Scene, type Settings, type Thing } from "./components/src/index.ts";
+import { compose, relative, type Placed, type Pose } from "./components/src/place.ts";
+import type { JointValue } from "./pose.ts";
+import type { PersonState } from "./person-state.ts";
+import type { RoomPerson } from "./room.ts";
+import type { SceneContent } from "./room-content.ts";
+import { clean, roomShape, type ShapeOpening, type ShapeWall, type XY } from "./room-shape.ts";
+import { wallId, type OpeningPart, type RoomPart, type SceneConnection, type TrayPart, type WallPart } from "./scene.ts";
+import type { SceneView, ViewAsset } from "./scene-view.ts";
+
+type Raw = Record<string, any>;
+/** What is said about a scene, kept beside it (tools/scene-form.ts writes it from today's document). */
+export interface Told { readonly version: number; readonly design?: Record<string, unknown>; readonly runs?: Readonly<Record<string, unknown>> }
+/** One room of a scene. Its walls and openings are in its own frame, which stands at "pose" in the scene. A wall two rooms
+ *  share is in both, under its one id, and so are the doors in it, each seen from its own side. */
+export interface RoomView { id: string; label?: string; pose: Pose; room: RoomPart; walls: ShapeWall[]; openings: ShapeOpening[] }
+export interface RoomsView extends SceneView { rooms: RoomView[]; /** What is wrong between rooms: a shared wall whose two sides do not meet. */ problems: string[] }
+
+/** How a source of content is named among the things. */
+export const SHOWN = "shown.";
+const FIRST = "1", NOT_ASSETS = new Set(["room", "wall", "door", "window", "workstation", "person", "cable-way", "another-scene", "web-page"]);
+const set = (p: Placed) => ((p.part as unknown as Thing).set ?? {}) as Raw, label = (p: Placed) => (p.part as unknown as Thing).label;
+/** How far apart the two faces of a shared wall may lie, and how much its ends may miss each other, metres. */
+const APART = 1, MEETS = 0.01;
+
+/** A room with its walls, read as today's room part is, so that one rule gives every room its shape. */
+function roomOf(p: Placed, all: ReadonlyMap<string, Placed>): { view: RoomView; names: string[] } {
+  const { walls = [], ceiling: _, ...x } = set(p), names = (walls as { to: string }[]).map((w) => w.to);
+  const opening = (id: string, t: Thing): [string, OpeningPart] => [id, { kind: t.is, ...(t.label !== undefined && { label: t.label }), at: t.at, ...t.set } as unknown as OpeningPart];
+  const wall = (name: string): WallPart => { const t = all.get(name)?.part as unknown as Thing | undefined; return { kind: "wall", ...t?.set, ...(t?.parts && { parts: Object.fromEntries(Object.entries(t.parts).map(([id, o]) => opening(id, o))) }) } as WallPart; };
+  const room = { kind: "room", ...(label(p) !== undefined && { label: label(p) }), ...x, parts: Object.fromEntries(names.map((n, k) => [wallId(k), wall(n)])) } as RoomPart;
+  const shape = roomShape(room);
+  for (const w of shape.walls) w.id = names[w.index] ?? w.id;
+  return { names, view: { id: p.id, ...(label(p) !== undefined && { label: label(p)! }), pose: p.pose!, room, walls: shape.walls, openings: shape.openings } };
+}
+/** An opening of a shared wall as the second room sees it: its two ends brought into that room's frame and along its wall. */
+function fromBehind(o: ShapeOpening, owner: RoomView, other: RoomView, wall: ShapeWall): ShapeOpening {
+  const here = (p: XY): XY => { const q = relative(other.pose, compose(owner.pose, { pos: [p[0], p[1], 0], turn: 0 })).pos; return [q[0], q[1]]; };
+  const along = (p: XY) => clean((p[0] - wall.a[0]) * wall.along[0] + (p[1] - wall.a[1]) * wall.along[1]), ends = [along(here(o.a)), along(here(o.b))].sort((m, n) => m - n) as [number, number];
+  const at = (s: number): XY => [wall.a[0] + wall.along[0] * s, wall.a[1] + wall.along[1] * s];
+  return { ...o, wall, from: ends[0], to: ends[1], a: at(ends[0]), b: at(ends[1]) };
+}
+/** Whether two rooms' sides of one wall face each other: turned half round, close together, and over one stretch. */
+function meets(a: RoomView, wa: ShapeWall, b: RoomView, wb: ShapeWall): boolean {
+  const here = (p: XY) => relative(b.pose, compose(a.pose, { pos: [p[0], p[1], 0], turn: 0 })).pos, p = here(wa.a), q = here(wa.b);
+  const along = (x: readonly number[]) => (x[0]! - wb.a[0]) * wb.along[0] + (x[1]! - wb.a[1]) * wb.along[1], off = (x: readonly number[]) => (x[0]! - wb.a[0]) * wb.inward[0] + (x[1]! - wb.a[1]) * wb.inward[1];
+  return along(p) > along(q) && Math.abs(off(p) - off(q)) <= MEETS && off(p) <= MEETS && off(p) >= -APART && Math.min(along(p), wb.length) - Math.max(along(q), 0) > MEETS;
+}
+function roomsOf(all: ReadonlyMap<string, Placed>): { rooms: RoomView[]; problems: string[] } {
+  const rooms: RoomView[] = [], problems: string[] = [], owner = new Map<string, { room: RoomView; wall: ShapeWall }>();
+  for (const p of all.values()) if (p.is === "room" && p.pose) {
+    const { view, names } = roomOf(p, all);
+    names.forEach((name, k) => {
+      const wall = view.walls[k], first = owner.get(name);
+      if (!wall) return;
+      if (!first) { owner.set(name, { room: view, wall }); return; }
+      view.openings = view.openings.map((o) => o.wall === wall ? fromBehind(first.room.openings.find((x) => x.id === o.id)!, first.room, view, wall) : o);
+      if (!meets(first.room, first.wall, view, wall)) problems.push(name + " is a wall of " + first.room.id + " and of " + view.id + ", but their two sides do not meet");
+    });
+    rooms.push(view);
+  }
+  return { rooms, problems };
+}
+
+/** The view of a scene. "build": the build a component's edition stands for here ("desk@2"); a scene follows the library, so
+ *  there is one. */
+export function viewScene(scene: Scene, told: Told, build: (edition: string) => string | undefined): RoomsView {
+  const t = things(scene), { rooms, problems } = roomsOf(t.parts);
+  const release = (is: string, edition = FIRST) => build(is + "@" + edition) ?? is + "@" + edition;
+  const assets: ViewAsset[] = [], seated: RoomPerson[] = [], standing: RoomPerson[] = [], trays: Record<string, TrayPart> = {}, sources: Raw = {}, shows: Raw = {}, lamps: Raw = {};
+  for (const [id, p] of t.parts) {
+    if (p.is === undefined) continue;
+    // A kept setting ("dark desk") is read as the component it sets.
+    const { is, set: x } = behind(scene, p.part as unknown as Thing) as { is: string; set: Raw };
+    if (is === "person") {
+      const { drawn_by, reaches, ...state } = x, drawn = drawn_by === undefined ? undefined : release(drawn_by), aims = reaches && { aims: reaches };
+      if (p.parent !== undefined) seated.push({ id, label: label(p), seat: p.parent, ...(drawn !== undefined && { sit: { release: drawn, ...aims } }), state: state as PersonState } as RoomPerson);
+      else if (p.pose) standing.push({ id, label: label(p), stand: { x: p.pose.pos[0], y: p.pose.pos[1], heading: p.pose.turn, release: drawn ?? "", ...aims }, state: state as PersonState } as RoomPerson);
+    } else if (is === "cable-way") trays[id] = { kind: "tray", ...(label(p) !== undefined && { label: label(p) }), ...x } as unknown as TrayPart;
+    else if (is === "another-scene" || is === "web-page") {
+      const name = id.startsWith(SHOWN) ? id.slice(SHOWN.length) : id, run = told.runs?.[name];
+      sources[name] = { kind: is === "web-page" ? "page" : "app", label: label(p), ...x, ...(run !== undefined && { run }) };
+    } else if (!NOT_ASSETS.has(is) && p.pose) {
+      const { edition, light, shows: on, ...pose } = x;
+      if (light) lamps[id] = light;
+      if (on) shows[id] = Object.fromEntries(Object.entries(on as Raw).map(([k, { to, view }]) => [k, { source: to.startsWith(SHOWN) ? to.slice(SHOWN.length) : to, ...(view !== undefined && { view }) }]));
+      assets.push({ id, label: label(p) ?? id, release: release(is, edition), x: p.pose.pos[0], y: p.pose.pos[1], yaw: p.pose.turn, pose: pose as Record<string, JointValue>, path: p.path, ...(p.parent !== undefined && { parent: p.parent }) });
+    }
+  }
+  const first = rooms[0], ceiling = first && set(t.parts.get(first.id)!).ceiling, light = scene.conditions.light as Settings | undefined;
+  const lighting = { ...(ceiling && { ceiling }), ...light, ...(Object.keys(lamps).length && { parts: lamps }) };
+  const connections = Object.fromEntries(Object.entries(scene.connections ?? {}).map(([id, { by, ...k }]: [string, Link]) => [id, { ...k, carrier: by } as unknown as SceneConnection]));
+  return {
+    id: scene.id, name: scene.label, version: told.version, lock: [], rooms, problems, room: first?.room as RoomPart, walls: first?.walls ?? [], openings: first?.openings ?? [],
+    assets, people: [...seated, ...standing], trays, connections,
+    ...(Object.keys(lighting).length > 0 && { lighting: lighting as unknown as NonNullable<SceneView["lighting"]> }), ...(Object.keys(sources).length + Object.keys(shows).length > 0 && { content: { sources, shows } as unknown as SceneContent }), ...(told.design && { design: told.design as Record<string, unknown> }),
+    byId: new Map(assets.map((a) => [a.id, a])), tree: t,
+  };
+}
