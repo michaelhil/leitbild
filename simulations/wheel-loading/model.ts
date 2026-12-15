@@ -169,7 +169,7 @@ export function machine(v: V, yard: Yard, s: State): Run {
     // what the edge cuts free is the way it goes times what stood above it; the rest of a slide stays in front of it
     const went = (L[0] - s.lip[0]) * ux + (L[1] - s.lip[1]) * uy; s.free = above && went > -.002 ? s.free + Math.max(0, went) * above * v.wide / UNIT : 0; s.lip = L;
     // a load that weighs nothing for a moment loses its top
-    const can = Math.round(shelf.holds(a.tilt - s.pitch + Math.atan(s.surge)) * p.scale * clamp(.9 + .2 * (1 + s.bounce), .7, 1) / UNIT); let room = Math.min(s.free, Math.max(0, can - s.bucket));
+    const can = Math.round(shelf.holds(a.tilt - s.pitch + Math.atan(s.surge)) * p.scale * clamp(.85 + .3 * (1 + s.bounce), .7, 1) / UNIT); let room = Math.min(s.free, Math.max(0, can - s.bucket));
     // it comes in over the lip and nowhere else; a bucket that points down takes nothing
     if (a.tilt > -.7) g.strip([L[0] - ux * .25, L[1] - uy * .25], L, v.wide, (i, along, across) => {
       const u = g.take(i, lip[2] - Math.tan(a.tilt) * .25 * (1 - along), 12000); if (!u) return; const k = Math.min(Math.floor(room), u); s.bucket += k; s.free -= k; room -= k;
