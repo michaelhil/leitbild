@@ -50,22 +50,26 @@ export const components: GroupModule["components"] = {
     /** The two side walls: a skin with the opening for the bus bars, strips on it with their rows of holes, the sheets folded in at their edges. */
     function sides() {
       const [o0, o1, o2, o3, or] = a("bus_opening") as [number, number, number, number, number], [hr, hp, h0] = f.a("holes") as [number, number, number], posts = f.l("posts"), rails = f.l("rails"), [depths, heights] = f.l("side_bolts") as [number[], number[]];
-      const skin: Vec2[] = [[df, 0], [D, 0], [D, top], [cd, top], [cd, cz], [df, cz]], tall = (d: number[]) => (d[1]! <= cd ? cz : top), strips: [Vec2[], Vec2[][]][] = posts.map((d) => [rect(d, [0, tall(d)]), along(h0, tall(d) - h0, hp).map((z, i) => round(d[0]! + ((d[1]! - d[0]!) * (i % 2 ? 2 : 1)) / 3, z, hr, 6))]);
-      for (const z of rails) for (const [d0, d1] of [[posts[0]![1]!, posts[1]![0]!], [posts[1]![1]!, posts[2]![0]!]] as const) {
+      const [foot, ...level] = rails as [number[], ...number[][]], base = foot[1]!, skin: Vec2[] = [[df, 0], [D, 0], [D, top], [cd, top], [cd, cz], [df, cz]], tall = (d: number[]) => (d[1]! <= cd ? cz : top), strips: [Vec2[], Vec2[][]][] = posts.map((d) => [rect(d, [base, tall(d)]), along(base + h0, tall(d) - h0, hp).map((z, i) => round(d[0]! + ((d[1]! - d[0]!) * (i % 2 ? 2 : 1)) / 3, z, hr, 6))]);
+      const plinth: [Vec2[], Vec2[][]] = [rect([df, D], [0, base]), along(df + 2 * h0, D - 2 * h0, 2 * hp).map((d) => round(d, base / 2, 2 * hr, 10))];
+      for (const z of level) for (const [d0, d1] of [[posts[0]![1]!, posts[1]![0]!], [posts[1]![1]!, posts[2]![0]!]] as const) {
         const from = z[1]! > cz + t ? Math.max(d0, cd) : d0, w = z[1]! - z[0]!; if (z[0]! < cz + t && z[1]! > cz - t && d0 > cd) continue;
         strips.push([rect([from + t, d1 - t], z), along(from + 2 * h0, d1 - 2 * h0, 2 * hp).map((d) => round(d, z[0]! + w / 2, w > 12 * hr ? 2 * hr : hr, w > 12 * hr ? 10 : 6))]);
       }
       for (const s of SIDES) {
-        steel.push(across(plate(skin, [rect([o0, o1], [o2, o3], or)], t), s > 0 ? X - 2 * t : -X + t), ...strips.map(([o, h]) => across(plate(o, h, t), s > 0 ? X - t : -X)));
-        const fold = (line: Corner[], z: number[]) => steel.push(bentUp(mirror(line, s), t, z)), x = X - (5 * t) / 2;
-        fold([[X - t, df + 2 * lip], [X - (3 * t) / 2, df + t / 2, t], [X - t - lip, df + t / 2]], [0, cz]); fold([[x, D - 3 * lipB], [x, D - (5 * t) / 2, t], [X - 2 * t - lipB, D - (5 * t) / 2]], [0, top - 2 * t]); fold([[x, cd + 3 * lip], [x, cd + (5 * t) / 2, t], [X - 2 * t - lip, cd + (5 * t) / 2]], [cz, top - 2 * t]);
+        steel.push(across(plate(skin, [rect([o0, o1], [o2, o3], or)], t, t / 3), s > 0 ? X - 2 * t : -X + t), ...strips.map(([o, h]) => across(plate(o, h, t, t / 3), s > 0 ? X - t : -X)));
+        rubber.push(across(plate(plinth[0], plinth[1], t, t / 3), s > 0 ? X - t : -X));
+        const fold = (line: Corner[], z: number[], to = steel) => to.push(bentUp(mirror(line, s), t, z)), x = X - (5 * t) / 2;
+        fold([[X - t, df + 2 * lip], [X - (3 * t) / 2, df + t / 2, t], [X - t - lip, df + t / 2]], [0, cz], rubber); fold([[x, D - 3 * lipB], [x, D - (5 * t) / 2, t], [X - 2 * t - lipB, D - (5 * t) / 2]], [0, top - 2 * t]); fold([[x, cd + 3 * lip], [x, cd + (5 * t) / 2, t], [X - 2 * t - lip, cd + (5 * t) / 2]], [cz, top - 2 * t]);
         for (const d of depths) for (const z of heights) bolts.push(k.translate(k.rotate(head, [0, 1, 0], (s * Math.PI) / 2), [s * X, d, z]));
       }
     }
-    /** The back wall in two sheets with their bolts. */
+    /** The back wall in two sheets that meet, with their bolts; its foot black. */
     function rear() {
-      for (const [z0, z1] of [[t, bh - t], [bh + t, top - 2 * t]] as const) {
-        steel.push(facingBack(plate(rect([-inner + t, inner - t], [z0, z1]), [], t, t / 3), D - t));
+      const base = (f.l("rails")[0] as number[])[1]!;
+      rubber.push(facingBack(plate(rect([-inner + t, inner - t], [t, base]), [], t, t / 3), D - t));
+      for (const [z0, z1] of [[t, bh], [bh, top - 2 * t]] as const) {
+        steel.push(facingBack(plate(rect([-inner + t, inner - t], [z0 === t ? base : z0, z1]), [], t, t / 3), D - t));
         const x = inner - lipS, spots: Vec2[] = [...along(z0 + lipS, z1 - lipS, (3 * pitch) / 2).flatMap((z) => SIDES.map((s): Vec2 => [s * x, z])), ...along(-x + pitch, x - pitch, pitch).flatMap((u) => [z0 + lipS, z1 - lipS].map((z): Vec2 => [u, z]))];
         bolts.push(...spots.map(([u, z]) => facingBack(at(head, u, z, 0), D)));
       }
@@ -73,7 +77,7 @@ export const components: GroupModule["components"] = {
     /** The roof with its three flaps, each held by plastic screws at one edge, so that it swings up. */
     function roof() {
       const flaps = f.l("flaps"), [fw, lap, ft, hh] = f.a("flap_shape") as [number, number, number, number], beads = f.p("flap_beads");
-      steel.push(k.translate(plate(rect([-inner, inner], [cd + t, D - t]), flaps.map((d) => rect([-fw + lap, fw - lap], [d[0]! + lap, d[1]! - lap], hh, 2)), t), [0, 0, top - t]));
+      steel.push(k.translate(plate(rect([-inner, inner], [cd + t, D - t]), flaps.map((d) => rect([-fw + lap, fw - lap], [d[0]! + lap, d[1]! - lap], hh, 2)), t, t / 3), [0, 0, top - t]));
       for (const [d0, d1] of flaps as [number, number][]) {
         steel.push(k.translate(k.roundedBox(2 * fw, d1 - d0, ft, hh, { segments: 2, bevel: ft / 4 }), [0, (d0 + d1) / 2, top]), ...range(beads - 1).map((q) => k.translate(k.roundedBox((5 * fw) / 3, (4 * hh) / 3, ft, hh / 2, { segments: 2, bevel: ft / 2 }), [0, d0 + ((d1 - d0) * (q + 1)) / beads, top + ft])));
         for (const x of along(-fw + lap / 2, fw - lap / 2, (3 * pitch) / 2)) { plastic.push(at(head, x, d0 + lap / 2, top + ft)); bolts.push(at(head, x, d1 - lap / 2, top + ft)); }
@@ -86,7 +90,7 @@ export const components: GroupModule["components"] = {
       bolts.push(...places.flatMap(([x, z]) => SIDES.flatMap((s) => SIDES.map((q) => facingBack(at(head, x + s * fb, z + q * fb, 0), wall + t + ft)))));
       const [sl, sw, s0, s1, gap, run] = f.a("room_floor") as [number, number, number, number, number, number], slots = [s0, s1].flatMap((d) => along(-run, run, sl + gap).flatMap((x) => [-1, 0, 1].map((q) => rect([x - sl / 2, x + sl / 2], [d + q * 2 * sw - sw / 2, d + q * 2 * sw + sw / 2], sw / 2, 2))));
       steel.push(k.translate(plate(rect([-inner, inner], [df + t, wall]), slots, t), [0, 0, fz - t]), block([-inner, inner], [df + t, df + 2 * t], [fz - 3 * lipS, fz - t]), block([-inner, inner], [wall - t, wall], [fz - 3 * lipS, fz - lip]));
-      steel.push(block([-inner, inner], [df + t, cd + t], [cz - t, cz]), block([-inner + lip, inner - lip], [df, df + t], [cz - lip, cz]), block([-inner, inner], [cd, cd + t], [cz, top - t]));
+      steel.push(block([-inner, inner], [df + t, cd + t], [cz - t, cz]), block([-inner, inner], [cd, cd + t], [cz, top - t])); rubber.push(block([-inner + lip, inner - lip], [df, df + t], [cz - lip, cz]));
       const [r0, r1, rz, rd0, rd1] = f.a("rail") as [number, number, number, number, number], [gx0, gTop, g0, g1, g2, g3] = f.a("rail_guard") as [number, number, number, number, number, number];
       for (const s of SIDES) {
         steel.push(block([s * r0, s * r1].sort((u, v) => u - v), [rd0, rd1], [fz, rz], t / 2), across(plate([[rd0, rz], [rd1, rz], [rd1 - lip, gTop], [rd0 + 4 * t, gTop]], [rect([g0, g1], [g2, g3], t, 2)], t), s > 0 ? gx0 : -gx0 - t));
@@ -102,7 +106,7 @@ export const components: GroupModule["components"] = {
       const [z0, z1, fd, xa, xb, xc] = f.a("fascia") as [number, number, number, number, number, number], [ex, ez, er] = f.a("earthing_hole") as [number, number, number], left = door(c).a("left")[0]!, [l0, l1, lh, lw, lo, lt] = f.a("louvres") as [number, number, number, number, number, number], n = f.p("louvre_count"), [sill, sillD] = f.a("sill") as [number, number];
       const slits = range(n).map((i) => l0 + ((l1 - l0) * i) / (n - 1)), zm = (z0 + z1) / 2, z = [zm - lh / 2, zm + lh / 2];
       steel.push(...slits.map((x) => bentUp([[x - lw / 2, fd - lt / 2], [x, fd - lt / 2, lt], [x + lw, fd - lo]], lt, z)), facing(plate(rect([left, xa], [z0, z1]), slits.map((x) => rect([x, x + lw], z)), t, t / 3), fd + t), facing(plate(rect([xb, xc], [z0, z1], 2 * t), [round(ex, ez, er, 20)], t, t / 3), fd + t));
-      steel.push(block([left, xc], [fd + t, df], [z0, z0 + t]), block([left, xc], [fd + t, df], [z1 - t, z1]), block([-inner, inner], [df + t, df + sillD], [t, sill]));
+      rubber.push(block([left, xc], [fd + t, df], [z0, z0 + t]), block([left, xc], [fd + t, df], [z1 - t, z1]), block([-inner, inner], [df + t, df + sillD], [t, sill]));
     }
     /** Floor with the holes for the cables, rubber rings in them, two rails with the clamps that hold the cables, the duct for the small wiring. */
     function cableRoom() {
@@ -126,7 +130,7 @@ export const components: GroupModule["components"] = {
     const [lw, lh, lz, lt] = a("label") as [number, number, number, number], lx = p("label_at"), w = warning((9 * lh) / 10, (4 * lh) / 5, lt / 2), [s0, s1, sz0, sz1, go, sd] = a("sign") as [number, number, number, number, number, number], sx = (s0 + s1) / 2, sm = (sz0 + sz1) / 2, u = sd / 3, up = sm + 9 * u;
     const lines = l("label_lines").map(([x0, x1, z, h]) => facing(at(k.box(x1! - x0!, h!, lt / 2), lx + (x0! + x1!) / 2, lz + z!, lt), 0)), card = plate(rect([s0, s1], [sz0, sz1], 3 * u, 2), [rect([sx - go / 2 - 5 * u, sx + go / 2 + 5 * u], [sm - 4 * u, sm + 4 * u], 2 * u, 2)], sd, u / 2);
     const mark = (x: number, gap: number) => SIDES.flatMap((s) => [facing(at(k.box((19 * u) / 2 - gap, 2 * u, u / 2), x + (s * ((19 * u) / 2 + gap)) / 2, up, sd), 0), facing(at(k.extrude(([[0, 0], [-5 * u, (7 * u) / 2], [-4 * u, 0], [-5 * u, (-7 * u) / 2]] as Vec2[]).map(([q, v]): Vec2 => [q + (s < 0 ? -gap : gap + 5 * u), v]), u / 2), x, up, sd + u / 4), 0)]);
-    return [made("paint_light", hung(c, ...sheet)), made("plastic_dark", hung(c, ...fit.black, facing(rim, 0), facing(rim, 2 * t + glass + st), facing(at(w.dark, lx - lw / 2 + (5 * lh) / 9, lz - lh / 3, lt), 0), ...lines, ...mark(sx - go / 2, u / 2), ...mark(sx + go / 2, 4 * u))), made("bolt_steel", hung(c, ...fit.bright, bezel(br + t, bR, ch, 0, 0, bz), bezel(cr, co, ch, 0, 0, cz, 28))), made("window_glass", hung(c, pane)),
+    return [made("paint_door", hung(c, ...sheet)), made("plastic_dark", hung(c, ...fit.black, facing(rim, 0), facing(rim, 2 * t + glass + st), facing(at(w.dark, lx - lw / 2 + (5 * lh) / 9, lz - lh / 3, lt), 0), ...lines, ...mark(sx - go / 2, u / 2), ...mark(sx + go / 2, 4 * u))), made("bolt_steel", hung(c, ...fit.bright, bezel(br + t, bR, ch, 0, 0, bz), bezel(cr, co, ch, 0, 0, cz, 28))), made("window_glass", hung(c, pane)),
       made("sign_yellow", hung(c, facing(k.extrude(rect([lx - lw / 2, lx + lw / 2], [lz - lh / 2, lz + lh / 2], 2 * t, 3), lt), 0))), made("sign_white", hung(c, facing(card, 0))), made("button_red", hung(c, button))];
   },
   // turned aside to put the crank on; its node stands at its pin
@@ -141,7 +145,7 @@ export const components: GroupModule["components"] = {
   },
   C_cable_door(c) {
     const { a } = door(c), [z0, z1] = a("cable") as [number, number], hinges = a("hinges_cable"), fit = fittings(c, hinges, hinges, a("handle_at")[1]), [wide, high, z] = a("warning") as [number, number, number], w = warning(wide, high, a("label")[3]!);
-    return [made("paint_light", hung(c, ...leaf(c, z0, z1, [], a("channels_cable")), ...fit.bright)), made("plastic_dark", hung(c, ...fit.black, facing(at(w.dark, 0, z, 0), 0))), made("sign_yellow", hung(c, facing(at(w.yellow, 0, z, 0), 0)))];
+    return [made("paint_door", hung(c, ...leaf(c, z0, z1, [], a("channels_cable")), ...fit.bright)), made("plastic_dark", hung(c, ...fit.black, facing(at(w.dark, 0, z, 0), 0))), made("sign_yellow", hung(c, facing(at(w.yellow, 0, z, 0), 0)))];
   },
 
   C_shutter_lower: (c) => shade(c, 0),
@@ -175,7 +179,7 @@ export const components: GroupModule["components"] = {
     const push = q.l("push").map(([x, z]) => ({ cap: turnedFront([[0, 3 * pt], [sr / 2, 3 * pt], [(3 * sr) / 5, 2 * pt], [(3 * sr) / 5, 0], [0, 0]], x!, 0, z!), ring: bezel((3 * sr) / 5, (6 * sr) / 7, 2 * pt, x!, 0, z!) }));
     // plates for the name and for what each switch does: blank, their writing drawn as a line
     const plates = q.l("plates").map(([x, z, w, h]) => ({ card: on(at(k.roundedBox(w!, h!, thin, thin, { segments: 1 }), x!, z!, 0)), ink: on(at(k.box((3 * w!) / 5, h! / 4, thin / 2), x!, z!, thin)) }));
-    return [made("paint_light", hung(c, ...sheet)), made("plastic_dark", hung(c, ...fit.black, face, body, ...knobs, ...mimic, ...plates.map((v) => v.ink))), made("bolt_steel", hung(c, ...fit.bright, ...rings, ...push.map((v) => v.ring))), made("display_green", hung(c, screen, leds[0]!, leds[1]!)), made("sign_white", hung(c, board, ...keys, ...leds.slice(2), ...lens, ...plates.map((v) => v.card))), made("button_red", hung(c, push[0]!.cap)), made("button_green", hung(c, push[1]!.cap))];
+    return [made("paint_door", hung(c, ...sheet)), made("plastic_dark", hung(c, ...fit.black, face, body, ...knobs, ...mimic, ...plates.map((v) => v.ink))), made("bolt_steel", hung(c, ...fit.bright, ...rings, ...push.map((v) => v.ring))), made("display_green", hung(c, screen, leds[0]!, leds[1]!)), made("sign_white", hung(c, board, ...keys, ...leds.slice(2), ...lens, ...plates.map((v) => v.card))), made("button_red", hung(c, push[0]!.cap)), made("button_green", hung(c, push[1]!.cap))];
   },
 };
 

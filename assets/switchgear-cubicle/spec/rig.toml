@@ -19,12 +19,13 @@ groups = ["room", "power", "breaker"]
 stage = { min = [-1.4, -0.5, 0], max = [0.1, 0.5, 2.25] }
 
 [materials]
-galvanised    = { color = "#b4babd", metallic = 0.45, roughness = 0.50 }   # bare coated sheet: frame, partitions, shutters
+galvanised    = { color = "#a3aaae", metallic = 0.55, roughness = 0.46 }   # bare sheet coated with aluminium and zinc: frame, partitions, shutters
 bolt_steel    = { color = "#c9cdd0", metallic = 0.80, roughness = 0.32 }   # bolts, shafts, handles, rings
-paint_light   = { color = "#cbd0cc", metallic = 0.0, roughness = 0.45 }    # doors, the breaker's box: light grey
+paint_door    = { color = "#7f8a90", metallic = 0.0, roughness = 0.52 }    # doors: painted, a mid grey a little blue
+paint_mech    = { color = "#8d9497", metallic = 0.0, roughness = 0.55 }    # the breaker's box and its moulded front: grey
 shield_steel  = { color = "#5a6066", metallic = 0.0, roughness = 0.50 }   # shield over the breaker's box, darker field of its cover
-zinc_yellow   = { color = "#d6bd7c", metallic = 0.35, roughness = 0.42 }   # truck, carrier, levers: zinc passivated yellow
-copper        = { color = "#c27a4a", metallic = 0.75, roughness = 0.36 }   # bars, stems, discs
+truck_steel   = { color = "#9b9f9d", metallic = 0.6, roughness = 0.5 }    # truck, carrier, levers: plated steel, dull
+copper        = { color = "#b2643a", metallic = 0.7, roughness = 0.4 }     # bars, stems, discs
 contact_silver = { color = "#d9d8d2", metallic = 0.85, roughness = 0.28 }  # silver-plated contacts and lugs
 resin_red     = { color = "#74302a", metallic = 0.0, roughness = 0.42 }    # cast resin: poles, sleeves, transformers, posts
 resin_wrap    = { color = "#a5392b", metallic = 0.0, roughness = 0.55 }    # shrunk-on plastic over the upper branches
@@ -32,17 +33,14 @@ ceramic       = { color = "#ece9e0", metallic = 0.0, roughness = 0.35 }    # vac
 insulation    = { color = "#d8c79a", metallic = 0.0, roughness = 0.55 }    # insulating rods
 plastic_grey  = { color = "#9aa0a3", metallic = 0.0, roughness = 0.60 }    # wiring ducts, terminals, cable clamps
 plastic_dark  = { color = "#25282b", metallic = 0.0, roughness = 0.50 }    # hinges, locks, handles, seals
-plug_white    = { color = "#dcdcd4", metallic = 0.0, roughness = 0.50 }    # control plug
-hose_grey     = { color = "#7c8285", metallic = 0.0, roughness = 0.55 }    # corrugated hose
-rubber        = { color = "#1d1e1f", metallic = 0.0, roughness = 0.70 }    # rings in the floor
+rubber        = { color = "#1d1e1f", metallic = 0.0, roughness = 0.70 }    # rings in the floor, seals round the doors, the hose of the control plug; the foot of the frame, painted black
 cable_grey    = { color = "#54595d", metallic = 0.0, roughness = 0.65 }    # sheath of the power cables
-earth_green   = { color = "#6f9a2f", metallic = 0.0, roughness = 0.55 }    # earth leads
 sign_yellow   = { color = "#f0c419", metallic = 0.0, roughness = 0.50 }
 sign_white    = { color = "#eef0ee", metallic = 0.0, roughness = 0.50 }
 button_red    = { color = "#c5221f", metallic = 0.0, roughness = 0.40 }
 button_green  = { color = "#1f8a4c", metallic = 0.0, roughness = 0.40 }
 display_green = { color = "#93ad6c", metallic = 0.0, roughness = 0.35, emissive = "#33461c" }
-window_glass  = { color = "#a9c9bf", metallic = 0.0, roughness = 0.12, opacity = 0.28 }
+window_glass  = { color = "#b4cdc8", metallic = 0.0, roughness = 0.06, opacity = 0.36 }
 
 [nodes.C_switchgear_cubicle]
 label = "Switchgear cubicle"

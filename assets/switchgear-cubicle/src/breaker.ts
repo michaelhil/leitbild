@@ -21,13 +21,13 @@ export const components: GroupModule["components"] = {
     for (const s of SIDES) yellow.push(facingU([[X! - t! / 2, lip!], [X! - t! / 2, t! / 2, t!], [X! - beam!, t! / 2]], s, t!, d0! + t!, d1! - t!), facingU([[X! - t! / 2, h! - lip!], [X! - t! / 2, h! - t! / 2, t!], [X! - beam!, h! - t! / 2]], s, t!, d0! + t!, d1! - t!), block([s * X! - (s > 0 ? t! : 0), s * X! + (s > 0 ? 0 : t!)], [d0! + t!, d1! - t!], [lip!, h! - lip!]), block([s * canal! / 2 - (s > 0 ? 0 : t!), s * canal! / 2 + (s > 0 ? t! : 0)], [d0! + t!, c1! - beam!], [t!, h! - t!]));
     yellow.push(facing(plate(rect([-X!, X!], [0, h!]), [round(0, gz!, sr * (6 / 5), 20)], t!, t! / 4), d0! + t!), facing(plate(rect([-X!, X!], [0, h!]), [], t!), d1!), k.translate(plate(rect([-X! + beam!, X! - beam!], [d0! + t!, d1! - t!]), SIDES.flatMap((s) => along(op!, d1! - op!, op!).map((d) => rect([s * ox! - ohx!, s * ox! + ohx!], [d - ohd!, d + ohd!], or!, 2))), t!), [0, 0, 0]));
     bright.push(facing(plate(rect([-nw! / 2, nw! / 2], [gz! - nw! / 2 + t! / 2, gz! + nw! / 2 - t!]), [round(0, gz!, sr + play, 16)], n1! - n0!, t! / 3), n1!));
-    for (const s of SIDES) { bright.push(turnedBack(k.revolve([[0, 0], [gr!, 0], [gr!, g1! - g0! - gr! * (3 / 5)], [gr! * 0.5, g1! - g0!], [0, g1! - g0!]], { segments: 14 }), s * gx!, g0!, gz!)); for (const d of q.a("wheel_depths")) bright.push(spindle(wr!, [w0!, w1!].map((x) => s * x).sort((a, b) => a - b), d, wz!, 20, t! / 3), spindle(wa!, [X!, w1! + t!].map((x) => s * x).sort((a, b) => a - b), d, wz!, 12)); }
+    for (const s of SIDES) { bright.push(turnedBack(k.revolve([[0, 0], [gr!, 0], [gr!, g1! - g0! - gr! * (3 / 5)], [gr! * 0.5, g1! - g0!], [0, g1! - g0!]], { segments: 14 }), s * gx!, g0!, gz!)); for (const d of q.a("wheel_depths")) bright.push(spindle(wr!, [w0!, w1!].map((x) => s * x).sort((a, b) => a - b), d, wz!, 24, wr! / 5), spindle(wa!, [X!, w1! + t!].map((x) => s * x).sort((a, b) => a - b), d, wz!, 12)); }
     // the carrier under the poles
     const xs = phases(c), d = pole(c).a("column")[0]!, top = plate(rect([-cx!, cx!], [c0!, c1!]), xs.map((x) => round(x, d, hole!, 22)), ct!);
     yellow.push(k.translate(top, [0, 0, z1! - ct!]), facing(plate(rect([-cx!, cx!], [z0!, z1! - ct!]), xs.map((x) => rect([x - ow! / 2, x + ow! / 2], [(z0! + z1!) / 2 - oh!, (z0! + z1!) / 2 + oh!], 2 * ct!, 2)), ct!), c0! + ct!), facing(plate(rect([-cx!, cx!], [z0!, z1! - ct!]), [-(3 / 2), -0.5, 0.5, 3 / 2].map((i) => rect([i * cp! - cw!, i * cp! + cw!], [z0! + cm!, z1! - cm! - ct!], crr!, 2)), ct!, ct! / 4), c1!));
     for (const s of SIDES) yellow.push(across(plate([[c0! + ct!, z0!], [c1! - ct!, z0!], [c1! - ct!, z1! - ct!], [c0! + ct!, z1! - ct!]], [round((c0! + c1!) / 2, (z0! + z1!) / 2, cm!, 18)], ct!), s > 0 ? cx! - ct! : -cx!));
     for (const x of xs) for (const s of SIDES) bright.push(facingBack(at(head(c, 4 / 5), -(x + s * bx!), z0! + bz!, 0), c1!));
-    return [made("zinc_yellow", ...yellow), made("bolt_steel", ...bright)];
+    return [made("truck_steel", ...yellow), made("bolt_steel", ...bright)];
   },
 
   C_front_bar(c) {
@@ -35,7 +35,7 @@ export const components: GroupModule["components"] = {
     const slots = SIDES.map((s) => rect([s * s0!, s * s1!].sort((a, b) => a - b), [sz0!, sz1!], (sz1! - sz0!) / 2, 5));
     const body = [facing(plate(rect([-X, X], [0, h!]), [round(0, z, ri!, 18), ...slots], t!, t! / 4), d0! + t!), block([-X, X], [d0! + t!, d1!], [0, t!]), block([-X, X], [d0! + t!, d1!], [h! - t!, h!], t! / 5), facing(plate(rect([-X, X], [t!, h! - t!]), [round(0, z, ri!, 18)], t!), d1!), ...SIDES.map((s) => across(plate(rect([d0! + t!, d1! - t!], [t!, h! - t!]), [rect([k0! - play, k1! + play], [kz0! - play, kz1! + play])], t!), s > 0 ? X - t! : -X))];
     const collar = turnedBack(k.revolve([[ri!, 0], [ro! * (9 / 10), 0], [ro!, ro! / 10], [ro!, c1! - c0!], [ri!, c1! - c0!], [ri!, 0]], { segments: 24 }), 0, c0!, z);
-    return made("zinc_yellow", ...body, collar);
+    return made("truck_steel", ...body, collar);
   },
   C_left_handle: (c) => latch(c, -1),
   C_right_handle: (c) => latch(c, 1),
@@ -74,7 +74,8 @@ export const components: GroupModule["components"] = {
     const [dr, dx0, dx1, dd, dz] = q.a("spring_drum"), [mr, mx0, mx1, md, mz] = q.a("motor"), steel: Mesh[] = [], black: Mesh[] = [];
     const turned = (profile: Vec2[], x: number, d: number, z: number, n = 32) => k.translate(k.rotate(k.revolve(profile, { segments: n }), [0, 1, 0], Math.PI / 2), [x, d, z]);
     steel.push(turned(hollowed(dr! * (15 / 16), dr!, 0, dx1! - dx0!), dx0!, dd!, dz!), turned([[0, 0], [dr! * (15 / 16), 0], [dr! * (15 / 16), 2 * t!], [0, 2 * t!]], dx1! - 2 * t!, dd!, dz!), turned([[0, 0], [dr! / 7, 0], [dr! / 7, dx1! - dx0! + 8 * t!], [0, dx1! - dx0! + 8 * t!]], dx0! - 8 * t!, dd!, dz!, 18));
-    const wind = range(5 * 18 + 1).map((i): Vec2 => { const a = (i / 18) * 2 * Math.PI, r = dr! * (1 / 5 + (2 * i) / (3 * 5 * 18)); return [r * Math.cos(a), r * Math.sin(a)]; }), band = wind.map(([x, y]): Vec2 => { const r = Math.hypot(x, y); return [x * (1 + dr! / (28 * r)), y * (1 + dr! / (28 * r))]; });
+    // the spiral spring of the drive, wound: a thin band of spring steel in eight turns close round the arbour, its outer end hooked to the drum
+    const turns = 8, per = 16, wind = range(turns * per + 1).map((i): Vec2 => { const a = (i / per) * 2 * Math.PI, r = dr! * (1 / 4 + (16 * i) / (25 * turns * per)); return [r * Math.cos(a), r * Math.sin(a)]; }), band = wind.map(([x, y]): Vec2 => { const r = Math.hypot(x, y); return [x * (1 + dr! / (36 * r)), y * (1 + dr! / (36 * r))]; });
     black.push(k.translate(k.rotate(k.extrude([...wind, ...band.reverse()], (dx1! - dx0!) * (3 / 4)), [0, 1, 0], Math.PI / 2), [dx0! + 2 * t!, dd!, dz!]));
     const gear = (r: number, n: number): Vec2[] => range(n * 2).map((i) => { const a = (i / (2 * n)) * 2 * Math.PI, q = i % 2 ? r : r * (13 / 14); return [q * Math.cos(a), q * Math.sin(a)]; });
     steel.push(k.translate(k.rotate(k.extrude(gear(dr! , 30), 5 * t!, { crease: 20 }), [0, 1, 0], Math.PI / 2), [dx1! + 3 * t!, dd!, dz!]), k.translate(k.rotate(k.extrude(gear(mr! * (5 / 8), 12), 5 * t!, { crease: 20 }), [0, 1, 0], Math.PI / 2), [dx1! + 3 * t!, md!, mz!]));
@@ -83,7 +84,7 @@ export const components: GroupModule["components"] = {
     const creamy: Mesh[] = []; for (const b of q.l("blocks").slice(0, 2)) { const n = 7; for (const i of range(n)) creamy.push(block([b[0]! + ((b[1]! - b[0]!) * i) / n + t! / 5, b[0]! + ((b[1]! - b[0]!) * (i + 1)) / n - t! / 5], [b[2]!, b[3]!], [b[4]!, b[5]!])); steel.push(...range(7).flatMap((i) => [b[4]! + 5 * t!, b[5]! - 5 * t!].map((z) => facing(at(k.cylinder((7 / 5) * t!, t!, { segments: 8 }), b[0]! + ((b[1]! - b[0]!) * (i + 0.5)) / n, z, 0), b[2]!)))); }
     // bearings of the shaft at both sides
     const [shr, , shd, shz] = q.a("shaft"); for (const s of SIDES) steel.push(across(plate(rect([shd! - 3 * shr!, shd! + 3 * shr!], [shz! - 3 * shr!, shz! + 3 * shr!], shr!), [round(shd!, shz!, shr! + play, 18)], 2 * t!), s > 0 ? X! - 3 * t! : -X! + t!));
-    return [made("paint_light", ...light), made("plastic_dark", ...dark, ...black), made("bolt_steel", ...bolts, ...steel), made("shield_steel", ...zinc, ...grey), made("button_red", button(bs[0]!)), made("button_green", button(bs[1]!)), made("sign_white", facing(k.extrude(rect([pl[0]!, pl[1]!], [pl[2]!, pl[3]!], t!, 2), pl[4]!), cd!), tag(bs[1]!, [g0!, g1!]), ...creamy, ...digits)];
+    return [made("paint_mech", ...light), made("plastic_dark", ...dark, ...black), made("bolt_steel", ...bolts, ...steel), made("shield_steel", ...zinc, ...grey), made("button_red", button(bs[0]!)), made("button_green", button(bs[1]!)), made("sign_white", facing(k.extrude(rect([pl[0]!, pl[1]!], [pl[2]!, pl[3]!], t!, 2), pl[4]!), cd!), tag(bs[1]!, [g0!, g1!]), ...creamy, ...digits)];
   },
   // the sign for open and closed behind its window: it goes with the contacts
   C_state_sign(c) {
@@ -96,7 +97,7 @@ export const components: GroupModule["components"] = {
     const [r, half, d, z] = drive(c).a("shaft"), [ld, lz, w, t, rr] = drive(c).a("shaft_lever"), dd = ld! - d!, dz = lz! - z!, a = Math.atan2(dz, dd), n: Vec2 = [-Math.sin(a), Math.cos(a)];
     const o: Vec2[] = [[n[0] * w! * (4 / 5) - Math.cos(a) * w! * 0.5, n[1] * w! * (4 / 5) - Math.sin(a) * w! * 0.5], [-n[0] * w! * (4 / 5) - Math.cos(a) * w! * 0.5, -n[1] * w! * (4 / 5) - Math.sin(a) * w! * 0.5], [dd * (3 / 4) - n[0] * rr!, dz - rr! * (3 / 10)], [dd + rr! * (7 / 10), dz - rr! * (3 / 5)], [dd + rr! * (7 / 10), dz + rr! * (3 / 5)], [dd * (3 / 4) + n[0] * rr!, dz + rr! * (3 / 5)]];
     const lever = k.merge(...SIDES.map((s) => across(k.extrude(o, t! * (3 / 5), { bevel: t! / 10 }), s * t! - t! * (3 / 10))), spindle(rr! * (3 / 4), [-t! * (9 / 14), t! * (9 / 14)], dd, dz, 18));
-    return made("zinc_yellow", ...phases(c).map((x) => at(lever, x, 0, 0)), spindle(r!, [-half!, half!], 0, 0, 22, r! / 8));
+    return made("truck_steel", ...phases(c).map((x) => at(lever, x, 0, 0)), spindle(r!, [-half!, half!], 0, 0, 22, r! / 8));
   },
 
   // the resin columns with their hollow necks
@@ -148,7 +149,7 @@ export const components: GroupModule["components"] = {
     const gland = [spindle(ho! * (5 / 4), [x0! - (11 / 5) * r!, x0! + r!], hd!, zm, 20, r! / 3), at(k.cylinder(ho! * (13 / 10), hz! - top - ho! * (3 / 5), { segments: 20, bevel: r! / 4 }), hs!, hd!, top), k.translate(k.sphere(ho! * (13 / 10), { segments: 18 }), [hs!, hd!, hz!])];
     const line = bends([[hs!, hd!, hz!], [hx!, hd!, hz!], [hx!, hd!, zm], [x0! - r!, hd!, zm]], (zm - hz!) / 2, 14), path: Vec3[] = [], rad: number[] = [];
     let left = 0; for (let i = 0; i + 1 < line.length; i++) { const a = line[i]!, b = line[i + 1]!, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); let s = left; for (; s < l; s += pitch! / 2) { const u = s / l; path.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]); rad.push(path.length % 2 ? ho! : hi!); } left = s - l; }
-    return [made("plug_white", ...body), made("hose_grey", ...gland, k.tubePath(path, rad, { segments: 9, crease: 80 }))];
+    return [made("plastic_grey", ...body), made("rubber", ...gland, k.tubePath(path, rad, { segments: 8, crease: 80 }))];
   },
 };
 

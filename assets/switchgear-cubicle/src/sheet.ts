@@ -52,6 +52,8 @@ export const rod = (r: number, d: number[], x: number, z: number, n = 14, bevel 
 export const spindle = (r: number, x: number[], d: number, z: number, n = 14, bevel = 0) => k.translate(k.rotate(k.cylinder(r, x[1]! - x[0]!, { segments: n, bevel }), [0, 1, 0], Math.PI / 2), [x[0]!, d, z]);
 /** A turned part whose axis runs along the depth: its profile is [radius, depth]. */
 export const turnedBack = (m: Mesh, x: number, d: number, z: number) => k.translate(k.rotate(m, [1, 0, 0], -Math.PI / 2), [x, d, z]);
+/** A shed round a turned body, in [radius, along]: from the body at `r0` out to a rounded edge at `r1`, `half` to each side of `at`. */
+export const shed = (r0: number, r1: number, at: number, half: number): Vec2[] => { const q = (3 * half) / 5, s = Math.SQRT1_2; return [[r0, at - half], [r1 - q, at - q], [r1 - q + q * s, at - q * s], [r1, at], [r1 - q + q * s, at + q * s], [r1 - q, at + q], [r0, at + half]]; };
 /** Evenly from one end to the other, about `pitch` apart. */
 export const along = (from: number, to: number, pitch: number) => { const n = Math.max(1, Math.round((to - from) / pitch)); return range(n + 1).map((i) => from + ((to - from) * i) / n); };
 export type { Corner, Mesh, Vec2, Vec3 };

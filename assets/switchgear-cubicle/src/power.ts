@@ -1,7 +1,7 @@
 // What carries the current in the cubicle and what holds it. Drawn in [across, depth, height] (sheet.ts); sizes: params/power.toml.
 import type { GroupModule } from "../../../generator/assemble.ts";
 import { bends } from "../../../generator/skin.ts";
-import { SIDES, across, at, bent, block, facing, facingBack, hexTo, hollow, k, made, plate, range, reader, rect, rod, round, spindle, turnedBack, type C, type Corner, type Mesh, type Vec2, type Vec3 } from "./sheet.ts";
+import { SIDES, across, at, bent, bentAcross, block, facing, facingBack, hexTo, hollow, k, made, plate, range, reader, rect, rod, round, shed, spindle, turnedBack, type C, type Corner, type Mesh, type Vec2, type Vec3 } from "./sheet.ts";
 
 const power = reader("power"), bars = reader("bars"), sleeve = reader("sleeve"), post = reader("post"), ct = reader("transformer"), earthing = reader("earthing"), cables = reader("cables");
 const phases = (c: C) => power(c).a("phases");
@@ -35,15 +35,16 @@ export const components: GroupModule["components"] = {
       metal.push(block([x - ct2! / 2, x + ct2! / 2], [cd! - cw! / 2, cd! + cw! / 2], [cLow!, zl! - t! / 2], e));
       bolts.push(...[th[0]!, th[1]!].flatMap((z) => [facing(at(k.merge(k.cylinder(b.a("bolt")[0]! * (5 / 8), b.a("bolt")[3]!, { segments: 10 }), k.translate(hexTo(b.a("bolt")[0]!, b.a("bolt")[1]!), [0, 0, b.a("bolt")[3]!])), x, z, 0), onCt! - t! / 2)]));
     });
+    const [fw, ft, fl] = b.a("earth_feet"), floor = c.arr("room.sheet")[0]!;
     metal.push(block([-ehalf!, ehalf!], [ed! - et! / 2, ed! + et! / 2], [ez!, ez! + eh!], e! / 2));
-    for (const s of SIDES) bolts.push(bolted(c, s * (ehalf! - eh!), ez! + eh! / 2, ed! - et! / 2, ed! + et! / 2, 3 / 5));
+    for (const s of SIDES) { const x = s * (ehalf! - eh!); bolts.push(bolted(c, x, ez! + eh! / 2, ed! - et! / 2, ed! + et! / 2 + ft!, 3 / 5), bentAcross([[ed! + et! / 2 + ft! / 2, ez! + eh!], [ed! + et! / 2 + ft! / 2, floor + ft! / 2, ft!], [ed! + et! / 2 + fl!, floor + ft! / 2]], ft!, [x - fw! / 2, x + fw! / 2]), ...[ed! + et! / 2 + (2 * fl!) / 3].map((d) => at(k.merge(k.cylinder(fw! / 4, ft!, { segments: 10 }), k.translate(hexTo(fw! / 3, ft! * (5 / 3)), [0, 0, ft!])), x, d, floor + ft!))); }
     return [made("copper", ...metal), made("bolt_steel", ...bolts), made("resin_wrap", ...plastic)];
   },
   // sleeves closed at the back, each with its contact inside
   C_fixed_contacts(c) {
     const s = sleeve(c), wall = c.arr("room.breaker_room")[1], [ro, ri, long, end] = s.a("outer"), [fw, ft, fr] = s.a("flange"), [rr, rt, rp] = s.a("ribs"), [, , , core, e] = s.a("contact"), t = c.arr("room.sheet")[0];
-    const ribs = [1, 2, 3].map((i) => t + ft! + i * rp! * (8 / 7)), outside = ribs.flatMap((d): Vec2[] => [[ro!, d - rt!], [rr!, d], [ro!, d + rt!]]);
-    const tube = k.revolve(([[ri! + 2 * e! / 4, 0], [ro! - e! / 2, 0], [ro!, e! / 2], ...outside, [ro!, long! - 2 * e!], [ro! - 2 * e!, long!], [core!, long!], [core!, long! - end!], [ri! - e!, long! - end!], [ri!, long! - end! - e!], [ri!, e! / 2], [ri! + 2 * e! / 4, 0]] as Vec2[]), { segments: 28 });
+    const ribs = [1, 2, 3].map((i) => t + ft! + i * rp! * (8 / 7)), outside = ribs.flatMap((d) => shed(ro!, rr!, d, rt!));
+    const tube = k.revolve(([[ri! + 2 * e! / 4, 0], [ro! - e! / 2, 0], [ro!, e! / 2], ...outside, [ro!, long! - 2 * e!], [ro! - 2 * e!, long!], [core!, long!], [core!, long! - end!], [ri! - e!, long! - end!], [ri!, long! - end! - e!], [ri!, e! / 2], [ri! + 2 * e! / 4, 0]] as Vec2[]), { segments: 24 });
     const flange = facingBack(plate(rect([-fw! / 2, fw! / 2], [-fw! / 2, fw! / 2], fr!), [round(0, 0, ro!, 30)], ft!, e! / 2), t), places = phases(c).flatMap((x) => power(c).a("sleeve_heights").map((z): Vec3 => [x, wall, z]));
     return made("resin_red", ...places.map((p) => k.translate(k.merge(turnedBack(tube, 0, 0, 0), flange), p)));
   },
@@ -68,9 +69,9 @@ export const components: GroupModule["components"] = {
     const one: Mesh = k.merge(facing(at(k.roundedBox(w!, h!, deep! - far! - base!, e!, { segments: 3, bevel: e! * (3 / 5) }), 0, z0! + h! / 2, 0), back! - base!), ...[lo!, hi!].map((z) => facing(at(plate(rect([-tw! * (5 / 7), tw! * (5 / 7)], [-tw! / 2, tw! / 2], e! * (4 / 5)), [rect([-lw! / 2, lw! / 2], [-lt! / 2, lt! / 2])], far!, e! / 4), 0, z, 0), face)),
       ...[-1, 0, 1].map((i) => facing(at(k.extrude(rect([-w! * (4 / 9), w! * (4 / 9)], [-gh! / 6, gh! / 6], gh! / 7, 2), gd! + e! * (3 / 5), { bevelTop: gd! * (3 / 10) }), 0, (lo! + hi!) / 2 + i * gh! * (5 / 8), 0), face + e! * (3 / 5))));
     const { ring, loop } = inner(c), steel = k.merge(facing(at(k.extrude(rect([-w! / 2 + e! / 2, w! / 2 - e! / 2], [-h! / 2 + e! / 2, h! / 2 - e! / 2], e! / 2), base!), 0, z0! + h! / 2, 0), back!));
-    const cover = facing(at(k.roundedBox(bw!, bh!, bo!, e! / 3, { bevel: e! / 6 }), bx!, z0! + bh! * (7 / 10), 0), face), screws = SIDES.map((s) => facing(at(hexTo(e! * (7 / 10), e! / 4), bx! + s * bw! / 4, z0! + bh! * (7 / 10), 0), face - bo!)), name = facing(at(k.roundedBox(pw!, pHigh!, b[2]! / 2, b[2]!), 0, pz!, 0), face);
+    const top = z0! + h!, cover = at(k.roundedBox(bw!, bh!, bo!, e! / 3, { bevel: e! / 6 }), 0, back! - bx!, top), screws = SIDES.map((s) => at(hexTo(e! * (7 / 10), e! / 4), 0, back! - bx! + (s * bh!) / 4, top + bo!)), name = facing(at(k.roundedBox(pw!, pHigh!, b[2]! / 2, b[2]!), 0, pz!, 0), face);
     const all = (m: Mesh) => phases(c).map((x) => at(m, x, 0, 0));
-    return [made("resin_red", ...all(k.merge(one, hollow(loop(0)), ...ring.map((m) => hollow(m(0)))))), made("galvanised", ...all(k.merge(steel, cover, name, ...screws)))];
+    return [made("resin_red", ...all(k.merge(one, cover, hollow(loop(0)), ...ring.map((m) => hollow(m(0)))))), made("galvanised", ...all(k.merge(steel, name, ...screws)))];
   },
   // what is cast into them: the bar the current takes, from terminal to terminal, and two iron rings round it with their windings
   C_transformer_cores(c) {
@@ -101,19 +102,17 @@ export const components: GroupModule["components"] = {
   // the slide over the hole for the lever, with the sign for earth on it
   C_earthing_slide(c) {
     const [w, h, t] = earthing(c).a("slide"), s = t! * (3 / 5), bar = (x: number, z: number) => rect([-x, x], [z - s, z + s]), sign: Vec2[] = [[-s, 11 / 5 * s], [-s, w! * (2 / 5)], [s, w! * (2 / 5)], [s, 11 / 5 * s], [w! * (5 / 9), 11 / 5 * s], [w! * (5 / 9), 0], [-w! * (5 / 9), 0], [-w! * (5 / 9), 11 / 5 * s]];
-    return made("sign_yellow", facing(plate(rect([-w!, w!], [-h! / 2, h! / 2], 2 * t!, 4), [sign, bar(w! / 3, -(13 / 5) * s), bar(w! * (2 / 13), -(31 / 5) * s)], t!, t! / 4), 0), block([-w! * (7 / 10), w! * (7 / 10)], [-4 * t!, -t! * (9 / 10)], [h! / 2 - (12 / 5) * t!, h! / 2 - t! * (11 / 10)], t! / 3));
+    return made("bolt_steel", facing(plate(rect([-w!, w!], [-h! / 2, h! / 2], 2 * t!, 4), [sign, bar(w! / 3, -(13 / 5) * s), bar(w! * (2 / 13), -(31 / 5) * s)], t!, t! / 4), 0), block([-w! * (7 / 10), w! * (7 / 10)], [-4 * t!, -t! * (9 / 10)], [h! / 2 - (12 / 5) * t!, h! / 2 - t! * (11 / 10)], t! / 3));
   },
 
   C_cables(c) {
     const q = cables(c), r = power(c).p("cable_radius"), off = power(c).p("cable_offset"), [z0, z1, rr, taper] = q.a("ends"), [pw, pt, br, top] = q.a("lug"), [sr, sz, sb] = q.a("screen"), core = q.p("core"), [, tt, , hole] = bars(c).a("tab"), [eh, et, , ed, ez] = bars(c).a("earth");
-    const grey: Mesh[] = [], red: Mesh[] = [], green: Mesh[] = [];
+    const grey: Mesh[] = [], red: Mesh[] = [];
     for (const x of phases(c)) for (const [i, d] of power(c).a("cable_depths").entries()) {
       const y = d - off; grey.push(at(k.tube(r - c.p("breaker.play"), core, z0! + taper!, { segments: 18 }), x, y, 0));
       red.push(at(k.revolve([[core, 0], [r + br! / 10, 0], [rr!, taper!], [rr!, z1! - z0! - 2 * taper!], [br! + br! / 6, z1! - z0!], [core, z1! - z0!], [core, 0]], { segments: 18 }), x, y, z0!));
-      const side = i ? x + (21 / 10) * rr! : x - (21 / 10) * rr!, before = y - c.arr("frame.clamp")[1]! - 3 * sr!, low = ez! + eh! * (8 / 5), line: Vec3[] = [[x, y - r * (3 / 5), sz!], [x + (side - x) * (3 / 10), before, sz!], [side, before, sz! - sb!], [side, before, low], [side, ed! + sb!, low], [side, ed! + et! / 2 + 2 * sr!, ez! + eh! * 0.5 + 2 * sr!]];
-      green.push(k.tubePath(bends(line, sb! * (5 / 11), 3), sr!, { segments: 6, crease: 80 }));
     }
-    return [made("cable_grey", ...grey), made("resin_red", ...red), made("earth_green", ...green)];
+    return [made("cable_grey", ...grey), made("resin_red", ...red)];
   },
   // their copper, from the floor up through the insulation to the lug on its tab; the lugs of the earth leads
   C_cable_cores(c) {
@@ -122,7 +121,8 @@ export const components: GroupModule["components"] = {
       const y = d - off; metal.push(at(k.cylinder(core, z1, { segments: 14 }), x, y, 0));
       metal.push(at(k.cylinder(br!, hole! - z1 - pw! * (5 / 11), { segments: 14, bevel: br! / 6 }), x, y, z1), facing(k.translate(k.extrude(rect([-pw! / 2, pw! / 2], [hole! - pw! * (3 / 4), top!], pw! * (3 / 10)), pt!, { bevel: pt! / 6 }), [x, 0, 0]), d - tt! / 2));
       metal.push(bolted(c, x, hole!, d - tt! / 2 - pt!, d + tt! / 2));
-      const side = i ? x + (21 * rr) / 10 : x - (21 * rr) / 10;
+      const side = i ? x + (21 * rr) / 10 : x - (21 * rr) / 10, r = power(c).p("cable_radius"), [, sz, sb] = q.a("screen"), before = y - c.arr("frame.clamp")[1]! - 3 * sr!, low = ez! + eh! * (8 / 5), line: Vec3[] = [[x, y - r - sr! / 2, sz!], [x + (side - x) * (3 / 10), before, sz!], [side, before, sz! - sb!], [side, before, low], [side, ed! + sb!, low], [side, ed! + et! / 2 + 2 * sr!, ez! + eh! * 0.5 + 2 * sr!]];
+      metal.push(k.tubePath(bends(line, sb! * (5 / 11), 3), sr!, { segments: 6, crease: 80 }));
       metal.push(facing(at(k.extrude(rect([-2 * sr!, 2 * sr!], [-2 * sr!, 3 * sr!], sr!), sr! * (3 / 5)), side, ez! + eh! * 0.5, 0), ed! + et! / 2 + sr! * (3 / 5)), bolted(c, side, ez! + eh! * 0.5, ed! - et! / 2, ed! + et! / 2 + sr! * (3 / 5), 3 / 5));
     }
     return made("contact_silver", ...metal);

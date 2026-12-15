@@ -16,8 +16,8 @@ bus_opening = { value = [770, 950, 1490, 2010, 20], unit = "mm", range = 20, cla
 
 [frame]
 posts = { value = [[40, 100], [690, 750], [1280, 1340]], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, after the picture of the opened cubicle, Guide p. 1/2: upright strips at the front, in the middle and at the back of each side." }
-rails = { value = [[0, 80], [688, 734], [1435, 1495], [2040, 2100]], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, after the same picture: level strips at the foot, under the breaker room and at both roofs." }
-holes = { value = [6, 80, 30], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, after the same picture: radius of the holes in the strips, their distance, the first one's distance from the end." }
+rails = { value = [[0, 80], [688, 734], [1435, 1495], [2040, 2100]], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, after the same picture: level strips at the foot, under the breaker room and at both roofs. The one at the foot runs all round, painted black: a plinth." }
+holes = { value = [6, 100, 30], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, after the same picture: radius of the holes in the strips, their distance, the first one's distance from the end." }
 side_bolts = { value = [[630, 810], [250, 800, 1350]], unit = "mm", range = 50, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bolts of the partitions in the side walls: their depths, their heights." }
 lips = { value = [20, 30, 15], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the sheets are folded inward at the front, at the back and at an edge." }
 bolt = { value = [13, 5, 150], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Convention: hexagon bolts M8, 13 over the flats, about one every 150." }
@@ -76,7 +76,7 @@ sign = { value = [84, 148, 725, 757, 30, 3], unit = "mm", range = 15, class = "a
 plate = { value = [360, 160, 716, 718, 6], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half its width, height, depth from and to, its stiffening edge." }
 shut = { value = [920, 1230], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: lower edge of the lower and of the upper one when shut, each before its three sleeves." }
 travel = { value = 150, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: what uncovers the sleeves." }
-open_after = { value = 20, unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the truck has gone in so far, two turns of the crank, when both are fully open. That the truck moves them is published." }
+open_after = { value = 10, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the truck has gone in so far, one turn of the crank, when both are fully open; until then the fingers stand clear of the plane of the shutters. That the truck moves them is published." }
 guides = { value = [366, 376, 712, 40, 14], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two upright guides on the wall: across from and to, depth of their lip, how far they go beyond the stroke, width of the lip that holds the plate." }
 sign = { value = [60, 52, 1], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Convention: a yellow warning triangle on the plate that keeps hands from live copper." }
 
