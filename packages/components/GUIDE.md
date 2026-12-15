@@ -214,7 +214,7 @@ need. The component never lists its uses, so a new fact for one of them changes 
   (`[types.spool-piece] is = "machine-part"`), named under `[parts]`. `off-first` lists the parts beside it that must be off
   before it can come out; a part that is a component of its own (a motor, its seals) gets it the same way, from the
   machine it stands in. `mass` is the mass of one piece and `count` how many there are; what they weigh together is worked out by whoever needs it.
-  `density` is stated where the part is not of steel. `before-lifting` and `before-refitting` list what must be so first, each a short sentence, in the order in
+  `density` is stated where the part is not of steel. `daily-check` says in a sentence or two what is looked at on it every day, and when not to start. `before-lifting` and `before-refitting` list what must be so first, each a short sentence, in the order in
   which they have to come true; `before-running` and `over-before-running` do the same for the whole machine. A job that does the
   work (Synergon's `jobs/`) uses the same sentences, word for word, and is checked against them and their order.
 - `sources` lists what was read, each entry `"[1] <title>, <link>, read"`, or `extract` when only a search engine's extract was seen. The evidence of a
