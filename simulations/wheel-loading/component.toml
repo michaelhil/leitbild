@@ -8,6 +8,7 @@ evidence = "Own engineering judgement; read from no source."
 
 [properties]
 # engine and gears
+cylinders = { value = 6, label = "Cylinders of the engine", class = "document", evidence = "The data sheet gives the size of its six cylinders. That each fires once in two turns, as in every diesel of this kind, is ours. Only what is heard uses it." }
 idle-speed = { value = "750 rpm", range = 100, label = "Engine speed at idle", evidence = "Usual for an engine of this size. Not published." }
 highest-speed = { value = "1900 rpm", range = 80, label = "Engine speed the pedal asks for when it is down", evidence = "That at which the pumps are stated and the top speeds come out; without load it runs some 40 faster. Not published." }
 engine-inertia = { value = "4.5 kg.m2", range = 1.5, label = "Engine with flywheel and the converter's first wheel: how hard it is to speed up", evidence = "Own estimate from the size of the engine." }

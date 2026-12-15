@@ -23,6 +23,10 @@ export interface Reading { id: string; label: string; short?: string; unit: stri
  *  half), a lever of a station by its signal ("station:joy_R.y", with "-" before the signal for the half below nought). The run gives back, as readings named
  *  like the signals, where each lever stands as the machine has it: after any delay. */
 export interface Control { signal: string; label: string; ends: readonly [string, string]; from: -1 | 0; by: readonly [readonly string[], readonly string[]] }
+/** What is heard of a machine that is steered. Each voice follows one reading: `beat`: how often a cylinder fires, Hz; `effort`: how hard the engine works and `oil`: how hard
+ *  the pump presses, 0 to 1; `rolls`: speed over loose ground, km/h; `slips`: how fast the tyres rub on it, m/s; `knock`: blows so far; `horn`: above nought while it sounds;
+ *  `back`: below nought while it goes backwards. */
+export type Voice = "beat" | "effort" | "oil" | "rolls" | "slips" | "knock" | "horn" | "back";
 /** Where a thing stands: metres, radians; x forward, y left, z up; turned by yaw, then pitch, then roll, each the right-handed way: to the left, nose
  *  down, left side up. */
 export interface Place { x: number; y: number; z: number; yaw: number; pitch: number; roll: number }
@@ -76,6 +80,8 @@ export interface Simulation {
   /** The parts that turn on and on with a reading in revolutions a minute, each about the axis of the joint it hangs on, or about its own
    *  upright one where it hangs on none. */
   turns?: { by: string; parts: readonly string[] };
+  /** The reading of each voice, for one that a person steers. The page makes the sounds; whatever they tell has to be seen too. */
+  sounds?: Readonly<Partial<Record<Voice, string>>>;
   begin(values: Values, start: string): Run;
 }
 

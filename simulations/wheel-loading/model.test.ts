@@ -51,6 +51,16 @@ describe("what it reads", () => {
   test("every reading it declares has a value, from every start, before the first step and after it", () => {
     for (const { id } of simulation.starts) { const m = open(ours, id); for (let i = 0; i < 2; i++) { const q = read(m); expect(simulation.readings.filter((r) => !Number.isFinite(q[r.id])).map((r) => r.id)).toEqual([]); m.run.go(1 / 120); } }
   });
+  test("what is heard: every voice has a reading; the engine's beat and its effort, the pump at the end of a rod's way, the tyres", () => {
+    for (const id of Object.values(simulation.sounds!)) expect(simulation.readings.map((r) => r.id)).toContain(id);
+    const m = ready("yard"); m.run.go(2); expect(read(m).beat).toBeWithin(37, 40); expect(read(m).effort).toBeLessThan(.2); expect(read(m).presses).toBe(0);
+    // up to the end of the way and on against it; let go, it is quiet again
+    m.run.steer!({ lift: 1, throttle: 1 }); m.run.go(3); const way = read(m).presses!; expect(way).toBeWithin(.1, .5); m.run.go(6); expect(read(m).presses).toBe(1); m.run.steer!({}); m.run.go(1); expect(read(m).presses).toBe(0);
+    const d = ready("pile"); let low = 99, hard = 0; bite(d, "push", 3); drive(d, (q, t) => { if (t > 1) { low = Math.min(low, q.beat!); hard = Math.max(hard, q.effort!); } return t > 3 ? undefined : { throttle: 1, lift: 1 }; }); expect(low).toBeWithin(60, 80); expect(hard).toBe(1);
+    // on free ground the tyres roll; pressed into the heap with all of the pedal they rub
+    const rubs = ["yard", "pile"].map((start) => { const r = ready(start); let most = 0; r.run.set({ "parking-brake": "off", direction: "forward" }); drive(r, (q, t) => { most = Math.max(most, q.slip!); return t > (start === "yard" ? 2 : 6) ? undefined : { throttle: start === "yard" ? .5 : 1 }; }); return most; }); expect(rubs[0]).toBeLessThan(.2); expect(rubs[1]).toBeGreaterThan(.5);
+    const over = ready("yard"); over.state.roll = .6; over.state.droll = .5; over.run.go(3); const q = read(over); expect([q.effort, q.presses, q.slip, q.gear! < 0, q.beat]).toEqual([0, 0, 0, false, 0]);
+  });
   test("over the lorry means over its body: in by the nearest of the near side and the two ends", () => {
     const m = ready("lorry"), over = () => read(m)["over-lorry"]!, s = m.state, { x, y } = s, c = Math.cos(s.yaw), q = Math.sin(s.yaw), long = ours.bodyLong as number, to = (ahead: number, left: number) => Object.assign(s, { x: x + ahead * c - left * q, y: y + ahead * q + left * c }), near = -over();
     to(near + 1, 0); expect(over()).toBeCloseTo(1, 6); const past = long / 2 + 1; for (const left of [past, -past]) { to(near + 1.5, left); expect(over()).toBeCloseTo(-1, 1); } to(near + 1.5, long / 2 - .5); expect(over()).toBeCloseTo(.5, 1);
