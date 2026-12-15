@@ -6,8 +6,8 @@
  *  the lowest and highest the fact allows instead of its value. */
 export interface Need { fact: string; unit: string; least: number; most: number; own?: true; as?: "list" | "limits" }
 export type Values = Readonly<Record<string, number | readonly number[]>>;
-/** One thing a person sets: one of a few named positions. */
-export interface Setting { id: string; label: string; options: readonly { id: string; label: string }[] }
+/** One thing a person sets: one of a few named positions. `by`: the keys and buttons that choose it while the machine is steered, named as in `Control`. */
+export interface Setting { id: string; label: string; options: readonly { id: string; label: string; by?: readonly string[] }[] }
 export type Settings = Readonly<Record<string, string>>;
 /** One thing a person reads, drawn over time from `from` to `to` (in `unit`), or as far as it goes: at most to `end`, beyond which the
  *  simulation means nothing. `part`: where on the component it is, `made`: only what is of this material there. `marks`: needs that are limits, the last the gravest; `low`: it is
@@ -15,6 +15,24 @@ export type Settings = Readonly<Record<string, string>>;
  *  `joint`: a joint of the model that stands where this reading says: a length for one that slides, an angle for one that turns.
  *  `unseen`: it only moves its joint, and has no curve: what turns with something else, or means nothing as a number. */
 export interface Reading { id: string; label: string; unit: string; from: number; to: number; end?: number; digits: number; part?: string; made?: string; joint?: string; unseen?: true; marks?: readonly { need: string; label: string; low?: true }[] }
+/** One lever or pedal that a person holds while the simulation runs. `signal`: the name the model's own lever carries. Its value is 1 at the end named
+ *  last in `ends`, and -1 at the first, or 0 where it only goes one way (`from`). `by`: what moves it towards each end: a key by its place on
+ *  the keyboard ("KeyW"), a button or an axis of a game controller in the browser's standard order ("button7", "axis3", "-axis3" for its negative
+ *  half), a lever of a station by its signal ("station:joy_R.y", with "-" before the signal for the half below nought). */
+export interface Control { signal: string; label: string; ends: readonly [string, string]; from: -1 | 0; by: readonly [readonly string[], readonly string[]] }
+/** Where a thing stands: metres, radians; x forward, y left, z up; turned by yaw, then pitch, then roll. */
+export interface Place { x: number; y: number; z: number; yaw: number; pitch: number; roll: number }
+/** Loose ground: how high it lies, in whole steps of `step` metres, on `long` by `wide` squares of `cell` metres, row by row along x from the corner
+ *  at its place. `changed` counts up whenever a height has changed. */
+export interface Field { readonly long: number; readonly wide: number; readonly cell: number; readonly step: number; readonly heights: Int32Array; readonly changed: number }
+/** What is around a machine that moves about. A field or a thing lies in the yard, or moves with a node of the model (`on`): the heap in a bucket, the
+ *  load of a lorry. A thing is drawn by what it `is`; `boxes` (middle and size, in metres) are what can be touched. `falling`: loose material on its way
+ *  from a line between two points down to a height, in kilograms a second. */
+export interface World {
+  fields: readonly { id: string; field: Field; at: Place; on?: string }[];
+  things: readonly { id: string; is: string; at: Place; boxes: readonly { at: readonly [number, number, number]; size: readonly [number, number, number] }[] }[];
+  falling: readonly { from: readonly [number, number, number]; to: readonly [number, number, number]; floor: number; rate: number }[];
+}
 /** A number, or the least and most it can be where nobody knows it better. */
 export type Read = Readonly<Record<string, number | readonly [number, number]>>;
 /** What happened at `t` seconds, or came to be so and why. `grave`: 1 asks for attention, 2 for action. `over`: when it stopped being so. */
@@ -30,6 +48,10 @@ export interface Run {
   read(): Read;
   /** All that has happened, the earliest first. */
   notes(): readonly Note[];
+  /** The levers as they are held now, by signal; they stay so until the next call. Only where the simulation has `controls`. */
+  steer?(levers: Readonly<Record<string, number>>): void;
+  /** Where the model stands, and what is around it. Only where it moves about. */
+  place?(): Place; world?(): World;
 }
 export interface Simulation {
   label: string; about: string;
@@ -40,6 +62,8 @@ export interface Simulation {
   speeds?: readonly number[];
   /** Where a run can begin. */
   starts: readonly { id: string; label: string }[];
+  /** The levers and pedals, for one that a person steers while it runs. */
+  controls?: readonly Control[];
   /** The parts that turn on and on with a reading in revolutions a minute, each about the axis of the joint it hangs on, or about its own
    *  upright one where it hangs on none. */
   turns?: { by: string; parts: readonly string[] };
