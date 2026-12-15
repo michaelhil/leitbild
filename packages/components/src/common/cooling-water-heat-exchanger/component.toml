@@ -105,7 +105,8 @@ function = { value = "Presses the plates together. Hangs from the bar by two han
 material = { value = "Carbon steel, painted", class = "document", evidence = "[2] p. 7, typically; paint: [3] p. 4." }
 mass = { value = "5853 kg", range = 300, class = "computed", evidence = "130 mm thick, without holes, with its hangers and wheels; what is left of the published 11,963 kg." }
 density = { value = "7850 kg/m3" }
-removable = false
+removable = { value = true, evidence = "Rolled back on the carrying bar to the column, as far as 1,045 mm; never lifted off in this job." }
+off-first = ["long-bolts"]
 
 [types.plates]
 is = "machine-part"
@@ -117,7 +118,7 @@ count = "185 count"
 mass = { value = "12.1 kg", range = 0.6, class = "document", evidence = "[1] p. 2, with gasket; in stainless steel 20.4." }
 density = { value = "4510 kg/m3" }
 removable = true
-off-first = ["long-bolts"]
+off-first = ["movable-cover"]
 before-lifting = { value = ["Both sides shut off, vented and drained", "Cover rolled back and wedged", "Plates numbered"] }
 before-refitting = { value = ["Plate clean, gasket whole and in its groove", "Plate turned the right way round"] }
 
