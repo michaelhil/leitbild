@@ -12,6 +12,7 @@ import type { Lesson } from "./component-lesson.ts";
 import { keyCap, told } from "./component-run.ts";
 import { button, h } from "./dom.ts";
 import { DriveInput, EASY, simply, type Wishes } from "./drive-input.ts";
+import { driveSound } from "./drive-sound.ts";
 import css from "./drive.css" with { type: "text" };
 import { PAD_STRANGE, padSign } from "./gamepad.ts";
 import { disposeRoomAsset, loadRoomAsset, PlacedAsset } from "./room-assets-renderer.ts";
@@ -86,7 +87,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
   const look = (eye: Eye) => { yard.eye = eye; canvas.classList.toggle("dr-mirror", eye === "rear"); for (const b of eyes) b.setAttribute("aria-pressed", String(b.dataset.key === eye)); o.seen(eye === EYES[0][0] ? undefined : eye); fresh = true; };
   const eyes = EYES.map(([id, label]) => { const b = button(label, () => yard.eye === id ? wishes.view() : look(id)); b.dataset.key = id; b.title = "Where you look from"; return b; });
   const wishes: Wishes = { choose, play: (on) => o.play(on), view: () => look(EYES[(EYES.findIndex(([e]) => e === yard.eye) + 1) % EYES.length]![0]), look(aside, up) { yard.look.aside = aside; yard.look.up = up; } };
-  const input = new DriveInput(controls, table, wishes);
+  const input = new DriveInput(controls, table, wishes); const sound = sim.sounds && driveSound(sim.sounds);
 
   // ---- the overlay: go and wait, the directions, what steers, the pedals from the left, the stick, the readings, the view; opened, also all words, keys and switches
   const sticks = [4, 0, 2].flatMap((n) => { const on = controls.filter((c) => [n, n + 1].includes(axisOf(c)?.n ?? -1)); return on.length ? [on] : []; }), rest = controls.filter((c) => !sticks.flat().includes(c)).sort((a, b) => (foot(a) ?? "") < (foot(b) ?? "") ? -1 : 1), levers = [...sticks, ...rest.map((c) => [c])].map((all) => { const l = drawn(all, input); reach(l.at, all.flatMap((c) => c.by.flat())); return { all, ...l }; });
@@ -97,7 +98,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
   // whoever drives the simple way may have nothing left to do, or walk away: the same start again is one press, away from the four words
   const anew = button("", () => o.anew(), "dr-anew"); anew.append(icon("turn"), h("span", null, "Start again")); anew.title = "Start again"; anew.setAttribute("aria-label", anew.title);
   const odd = h("div", "dr-odd"), more = button("", () => open(!hud.classList.contains("dr-open")), "dr-more"), size = h("div", "dr-size"), hud = h("section", "dr-hud", h("div", "dr-go", ...o.bar, fixed("Enter", "button9"), ...many), h("div", "dr-hands", ...stick(2), ...stick(0), ...feet, ...stick(1)), reads, odd, h("div", "dr-eyes", ...eyes, fixed("KeyC", "button8")),
-    h("div", "dr-marks", ...two, ...presses), h("div", "dr-again", h("small", null, "Start again"), ...o.again), anew, more, size); more.append(icon("chevron")); hud.setAttribute("aria-label", "Levers and readings"); root.append(hud); hud.addEventListener("pointermove", (e) => e.stopPropagation());
+    h("div", "dr-marks", ...two, ...presses, sound?.at), h("div", "dr-again", h("small", null, "Start again"), ...o.again), anew, more, size); more.append(icon("chevron")); hud.setAttribute("aria-label", "Levers and readings"); root.append(hud); hud.addEventListener("pointermove", (e) => e.stopPropagation());
   let asked = false; const open = (on: boolean, by = true) => { asked = by && on; hud.classList.toggle("dr-open", on); more.title = on ? "Smaller" : "All levers and switches"; more.setAttribute("aria-label", more.title); more.setAttribute("aria-expanded", String(on)); dress(); lie(); };
   // the hand in use: what moved a lever last; the simple one until somebody uses a real lever or opens the line
   let worn = ""; const dress = () => { const hand = input.device === "Game controller" ? "pad" : simple && (guided || !input.real) && !hud.classList.contains("dr-open") ? "easy" : "keys", now = [hand, input.device, input.pad].join(); if (now === worn) return; worn = now; fresh = true; if (root.dataset.hand !== hand) { root.dataset.hand = hand; lie(); } };
@@ -143,7 +144,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
     steer(real, playing) { const was = input.device, now = input.step(real, playing); if (input.device !== was && input.device !== "Mouse") for (const l of levers) l.free(); dress(); if (playing) { o.run().steer?.(now); passed += real; } },
     begun(on) { fresh = true; if (on) hud.classList.add("dr-begun"); hud.classList.toggle("dr-waits", !on); if (on ? !asked : root.dataset.hand === "pad" && !asked) open(!on, false); },
     show(real, playing) {
-      if (!playing && !fresh && !yard.turning) return; const run = o.run(), is = run.read(); fresh = false;
+      if (!playing && !fresh && !yard.turning) return; const run = o.run(), is = run.read(); fresh = false; sound?.hear(playing ? is : undefined);
       const now = stands(is); yard.follow({ ...Object.fromEntries(Object.entries(o.joints).map(([id, { by, times }]) => [id, most(is[by]!) * times])), ...lead(now) }, sim.turns?.parts ?? [], o.angle(), passed); passed = 0; yard.draw(wide, high, real);
       can(); for (const l of levers) l.show(now); for (const { r, value } of numbers) { const t = told(r, is[r.id]!); if (value.textContent !== t) value.textContent = t; }
       if (lesson && playing) { const { at } = lesson; lesson.go(run, yard.eye); if (at !== lesson.at) light(); }
@@ -154,6 +155,6 @@ export async function openDrive(o: Asks): Promise<Drive> {
       for (const [e, t] of [[warn, warns], [place, at], [line, text]] as const) { if (e.textContent !== t) e.textContent = t; e.hidden = !t; } next.hidden = !lost; says.hidden = !warns && !text;
     },
     begin() { lesson?.begin(); light(); input.begin(); above = undefined; for (const l of levers) l.free(); yard.begin(o.run()); changed(); hud.classList.add("dr-waits"); hud.classList.remove("dr-begun"); open(!simple, false); }, changed,
-    stop() { watch.disconnect(); input.dispose(); yard.dispose(); disposeRoomAsset(asset); renderer.dispose(); renderer.forceContextLoss(); root.remove(); shell.classList.remove("cp-driven", "cp-asked"); if (panel) panel.inert = inert; },
+    stop() { sound?.stop(); watch.disconnect(); input.dispose(); yard.dispose(); disposeRoomAsset(asset); renderer.dispose(); renderer.forceContextLoss(); root.remove(); shell.classList.remove("cp-driven", "cp-asked"); if (panel) panel.inert = inert; },
   };
 }
