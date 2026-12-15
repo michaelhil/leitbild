@@ -1,0 +1,192 @@
+# Change the injector of one cylinder of the representative emergency diesel generator: the fourth of the left row. Written for understanding
+# and planning. Checked against the set's facts (shared/job.ts) and its 3-D model (tools/ways.ts).
+job = "Change one injector"
+about = "One cylinder runs badly: its injector drips or sprays in a jet. The set is the plant's reserve for a loss of power, so while it is open another set must be ready, and nothing may start it by itself. The injector sits high on the left row, in a narrow gap between two covers, and is changed from the plant's platform, leaning over a hot exhaust pipe."
+basis = "No open document gives the whole job for this engine in one list; it is put together from published pieces. Finding the bad injector by lifting one pump's rack after the other, and the warning against a hand on a running pipe: a university textbook on this family of engines (2002, page 22, https://studfile.net/preview/7069136/page:22/). Cooling to 40 to 50 °C, battery switch off, no accidental start: a railway ministry's maintenance rules for this engine (1997, section 1.4). Nobody in front of the open cocks, warning everybody before the engine is turned, clean parts, tools off the engine: the same textbook, page 3. The bench test: the same rules, section 8.2.12.2. The pipe's nuts by hand first, the injector's before the pump's, then one hand on a 350 mm spanner: a web book on this family, page on the fuel pipes. The injector's lean, its two studs and the torque of their nuts: a railway workers' site, page on this injector. Our own: comparing the exhaust temperatures, locking out the starting air, control and generator breaker, the first turns by hand, the platform, the caps, how the injector is pulled, copper, seat and ring, the trial run, people and hours. That the set starts by compressed air is our assumption; its maker does not say how it starts. No published time for the whole job was found; ours comes to about one shift with the cooling."
+note = "Fictional set, our own order. Nobody who maintains these engines has read this job yet. For understanding and planning, not for carrying out work."
+start = ["The plant's other diesel sets ready to start", "Spare injector in its box beside the engine"]
+
+[[step]]
+id = "find"
+do = "Find the cylinder with the bad injector"
+say = "Run the set at low load. On the panel, compare the exhaust temperatures of the cylinders: the bad one is often colder or hotter than the rest. Then cut out one pump after the other by lifting its rack: the cylinder whose cutting out changes nothing has the bad injector. Never feel a running fuel pipe with the hand: a crack throws a jet of fuel that goes through skin."
+show = ["injection-pumps", "exhaust-pipes"]
+wrong = "A hand on a running pipe: a fine jet at about 30 MPa goes through skin and gloves. It does not have to hurt to be a surgeon's case."
+who = ["1 operator", "1 fitter"]
+hours = [0.3, 0.7]
+
+[[step]]
+id = "lock-out"
+do = "Take the set out of readiness and lock it"
+say = "Ask the control room first: another set must be ready, for this one will not start when the grid fails. Then set the start selector to off, shut and vent the starting air, switch off the battery, open the generator breaker and earth it, switch off the excitation, the water heater and the oil priming pump; lock each and hang a tag on it."
+show = ["generator", "pipes-and-filters"]
+hold = { ask = "Is another set ready to start, and may this one be taken out of readiness now?", by = "the control room", then = ["Starting locked out"] }
+critical = "Until it is locked, the set starts by itself, without warning, when the grid fails; and the grid can turn the generator."
+wrong = "One of them forgotten: the set starts, or the generator is turned from the grid, with somebody's hands in the engine."
+who = ["1 operator", "1 electrician"]
+hours = [1, 2]
+
+[[step]]
+id = "cool"
+do = "Let water and oil cool to 40 to 50 °C"
+say = "Wait until water and oil are no warmer than 40 to 50 °C. The turbochargers and the short pipes to them, at the free end, stay hot longest. The long exhaust pipe that you lean over is as hot as the engine's water: put a mat over it before you lean on it."
+show = ["turbochargers", "exhaust-pipes"]
+facts = ["work-temperature"]
+wrong = "A burn on the exhaust pipe or a turbocharger; hot fuel and oil on the hands."
+who = ["1 operator"]
+hours = [2, 4]
+
+[[step]]
+id = "fuel-off"
+do = "Shut off the fuel and drain the low-pressure pipe"
+say = "Shut the fuel valve to the engine, lock it, and drain the low-pressure pipe into a can, so that no fuel runs out when the high-pressure pipe comes off."
+show = ["pipes-and-filters"]
+then = ["Fuel shut off and drained"]
+wrong = "Fuel runs over the hot exhaust pipe."
+who = ["1 operator"]
+hours = [0.2, 0.3]
+
+[[step]]
+id = "cocks-open"
+do = "Open the indicator cocks of all cylinders"
+say = "Open the cock on every cylinder's head, so that no cylinder holds pressure when the shaft is turned later, and so that fuel or water in a cylinder can come out."
+show = ["cylinder-heads"]
+hold = { ask = "Is everybody told that the cocks are open, and that nobody turns the engine?", by = "the fitter in charge", then = ["Indicator cocks open"] }
+wrong = "One cock shut: a later turn of the shaft meets pressure, or water locks a cylinder."
+who = ["1 fitter"]
+hours = [0.2, 0.3]
+
+[[step]]
+id = "clean"
+do = "Climb onto the platform and clean around the injector"
+say = "Climb the ladder onto the plant's platform beside the left row. Lay a mat over the exhaust pipe. Wipe and blow clean the gap between the covers around the injector, its pipe and its nuts, from the top down. Put on eye protection."
+show = ["injector", "head-covers", "exhaust-pipes"]
+wrong = "Grit falls into the bore once the injector is out and ends up in the cylinder."
+who = ["2 fitters"]
+hours = [0.4, 0.6]
+
+[[step]]
+id = "pipe-off"
+do = "Take the injection pipe off"
+say = "Take the clamp of the pipe off the cover. Loosen the nut at the injector, then the one at the pump, and lift the pipe away in one piece. At the injector the gap is too narrow to swing a spanner: use a cranked one, its head about 150 mm down in the gap, its handle above the covers. Lay the pipe where nobody steps on it."
+show = ["injection-pipe"]
+off = ["injection-pipe"]
+wrong = "A bent pipe cracks later, at full pressure."
+who = ["1 fitter"]
+hours = [0.2, 0.3]
+
+[[step]]
+id = "caps"
+do = "Cap the pipe's ends, the pump and the injector"
+say = "Put caps on the outlet of the pump, on the injector's arm and on both ends of the pipe at once. Take the leak-off pipe off the injector's top."
+show = ["injection-pumps", "injector"]
+then = ["Pipe ends capped"]
+wrong = "One grain of dirt ruins a new injector."
+who = ["1 fitter"]
+hours = [0.1, 0.1]
+
+[[step]]
+id = "injector-out"
+do = "Take the two flange nuts off and pull the injector out"
+say = "From the platform's edge, about half a metre toward the free end of the cylinder, the eyes look down the slanting gap between two covers: a tall man sees the injector's end and its nearer flange nut, a small woman only the end; the far nut lies behind the injector's body and is found by feel. Leaning forward, a tall man reaches all three with about 20 cm to spare; for a small woman it is too close to call. That reckoning does not count the exhaust pipe between them: leaning over it, the reach is shorter. Take both nuts off a little each in turn, with a socket on an extension of about 250 mm. Then pull the injector straight out along its own axis, upward and toward the free end, with both hands, the body leaning over the exhaust pipe. It weighs about 6 kg: computed from its drawn size, not published. If it sticks, use a puller."
+show = ["injector"]
+off = ["injector"]
+wrong = "Never lever at the pipe's thread on the arm. A stuck one: oil on it and wait, or the sleeve in the head comes out with it."
+who = ["1 fitter"]
+hours = [0.3, 0.7]
+
+[[step]]
+id = "seat"
+do = "Plug the bore, then look at the seat"
+say = "Put a plug into the bore at once. Then, with a lamp, look at the cone at the bottom: clean it, and find the old sealing ring; it must come out with the injector or be taken out now."
+show = ["cylinder-heads"]
+cut = true
+hold = { ask = "Is the seat clean, and is the old ring out of the bore?", by = "the fitter in charge", then = ["Seat in the cylinder head clean, no old ring left in it"] }
+wrong = "What falls into the bore lies on the piston: then the head has to come off, 117 kg."
+who = ["1 fitter"]
+hours = [0.3, 0.7]
+
+[[step]]
+id = "bench"
+do = "Test the new injector on the bench"
+say = "On the test bench: the needle must lift between 31.4 and 31.9 MPa, the fuel must come out as a fine mist with a clear chatter, and at 29.4 MPa no drop may form within 15 seconds. Keep hands out of the spray."
+show = ["injector/nozzle-tip", "injector/adjusting-screw"]
+hold = { ask = "Did the new injector open at 31.4 to 31.9 MPa, spray as mist, and hold 29.4 MPa for 15 s without a drop?", by = "the fitter in charge", then = ["New injector tested on the bench"] }
+wrong = "A hand in the spray: fuel goes through skin. Always a surgeon's case, even if it does not hurt."
+who = ["1 fitter"]
+hours = [0.3, 0.7]
+
+[[step]]
+id = "injector-in"
+do = "Put the new injector in"
+say = "Put a new sealing ring on it and oil it a little. Take the plug out of the bore, slide the injector in straight along its axis, and press it home by hand."
+show = ["injector", "injector/sealing-ring"]
+on = ["injector"]
+wrong = "Pushed in askew, the ring is cut, and gas blows past the cone."
+who = ["1 fitter"]
+hours = [0.2, 0.3]
+
+[[step]]
+id = "flange-nuts"
+do = "Tighten the two flange nuts evenly"
+say = "Put both nuts on by hand, then tighten them in turn in small steps to 98 N·m (78 to 117), with the socket on its extension down in the gap and a torque wrench of about 400 mm above the covers: about 245 N at its end."
+show = ["injector"]
+wrong = "One side first: the injector sits askew, and gas blows past the cone."
+who = ["1 fitter"]
+hours = [0.2, 0.3]
+
+[[step]]
+id = "pipe-on"
+do = "Put the injection pipe back"
+say = "Take the caps off. Put both nuts on by hand, the injector's first, then the pump's; put the clamp back on the cover; then tighten both with a 350 mm spanner and one hand: about 250 N at its end, about 90 N·m. At the injector use the cranked spanner again."
+show = ["injection-pipe"]
+on = ["injection-pipe"]
+facts = ["pipe-tightening-force"]
+hold = { ask = "Are both cones and the pipe free of marks, and does the pipe fit without force?", by = "the fitter in charge", then = ["Cones and pipe without marks"] }
+wrong = "Forced to fit, the pipe cracks in service."
+who = ["1 fitter"]
+hours = [0.3, 0.7]
+
+[[step]]
+id = "fuel-on"
+do = "Open the fuel again and vent it"
+say = "Open the fuel valve, vent the low-pressure pipe and the filters until fuel comes without air. Count the tools: none may stay on the engine."
+show = ["pipes-and-filters"]
+ends = ["Fuel shut off and drained"]
+wrong = "A tool left on the engine; air in the fuel, so that the set starts slowly when it is needed."
+who = ["1 operator", "1 fitter"]
+hours = [0.2, 0.3]
+
+[[step]]
+id = "turn-over"
+do = "Turn the engine over with the cocks open"
+say = "Everybody away from the cocks and in sight. Turn the shaft two turns by hand with the turning gear, then take the turning gear out. Only then give back the starting air and the battery, for one slow turn without fuel. Watch the cocks from the side."
+show = ["crankshaft", "cylinder-heads"]
+hold = { ask = "Are the injector's nuts and both of the pipe's nuts tight, is everybody warned and in sight, away from the cocks, and is the turning gear out?", by = "the fitter in charge and the control room", then = ["Injector and pipe tight"] }
+critical = "A jet of water or fuel comes out of a cock, on the side where somebody stood."
+ends = ["Starting locked out"]
+wrong = "It sticks, or water or fuel comes out of a cock: stop and find out why."
+who = ["1 operator", "1 fitter"]
+hours = [0.5, 1]
+
+[[step]]
+id = "test-run"
+do = "Shut the cocks and run it under load"
+say = "Shut all cocks. Close the breaker and switch the excitation on, start, warm up, and load the set. Look at the new pipe and injector with a lamp and a piece of cardboard held near them, never with the hand."
+show = ["injector", "injection-pipe"]
+hold = { ask = "Did the shaft turn freely, with nothing out of any cock? Are all cocks shut now, everybody clear of the engine, and may the set be started and loaded?", by = "the fitter in charge and the control room", then = ["Turned over with open cocks, nothing came out"] }
+critical = "The set runs, at full pressure in the pipes, with people beside it."
+then = ["Test run without a drop at the pipe"]
+ends = ["Indicator cocks open"]
+wrong = "A fine leak is invisible, and it cuts. Hearing protection on."
+who = ["1 operator", "1 fitter"]
+hours = [1, 2]
+
+[[step]]
+id = "ready"
+do = "Put the set back into readiness"
+say = "Switch the water heater and the oil priming pump back on, set the start selector to automatic, and tell the control room that the set is ready again."
+show = ["generator"]
+wrong = "The selector forgotten: the set does not start when it is needed."
+who = ["1 operator"]
+hours = [0.2, 0.3]

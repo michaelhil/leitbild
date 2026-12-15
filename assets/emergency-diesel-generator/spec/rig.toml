@@ -301,6 +301,21 @@ rpy = ["pi / 2", "0", "0"]
 
 # ---- how it comes apart, as far as the job reaches: what is on and over the opened cylinder, the injector part by part, and what has to
 # make room for them. The pistons and rods stay: their big ends are opened first, which straight moves cannot show.
+# ---- see and reach: the injector of the opened cylinder, from the plant platform beside the left row, looking down the gap between two covers
+[work.injector]
+node = "C_injector"
+label = "Injector of the opened cylinder"
+things = "nuts"
+points = [
+  ["(injector.studs[1] / 2) * cos(place.bank) + ((engine.stroke / 2 + engine.rod + piston.crown + piston.clearance) + (injector.flange[3] + injector.flange[2] + injector.stud_nut[1]) * cos(injector.tilt)) * sin(place.bank)", "-(injector.flange[3] + injector.flange[2] + injector.stud_nut[1]) * sin(injector.tilt)", "place.crank - (injector.studs[1] / 2) * sin(place.bank) + ((engine.stroke / 2 + engine.rod + piston.crown + piston.clearance) + (injector.flange[3] + injector.flange[2] + injector.stud_nut[1]) * cos(injector.tilt)) * cos(place.bank)"],
+  ["(-injector.studs[1] / 2) * cos(place.bank) + ((engine.stroke / 2 + engine.rod + piston.crown + piston.clearance) + (injector.flange[3] + injector.flange[2] + injector.stud_nut[1]) * cos(injector.tilt)) * sin(place.bank)", "-(injector.flange[3] + injector.flange[2] + injector.stud_nut[1]) * sin(injector.tilt)", "place.crank - (-injector.studs[1] / 2) * sin(place.bank) + ((engine.stroke / 2 + engine.rod + piston.crown + piston.clearance) + (injector.flange[3] + injector.flange[2] + injector.stud_nut[1]) * cos(injector.tilt)) * cos(place.bank)"],
+  ["((engine.stroke / 2 + engine.rod + piston.crown + piston.clearance) + (injector.top + injector.closing[1]) * cos(injector.tilt)) * sin(place.bank)", "-(injector.top + injector.closing[1]) * sin(injector.tilt)", "place.crank + ((engine.stroke / 2 + engine.rod + piston.crown + piston.clearance) + (injector.top + injector.closing[1]) * cos(injector.tilt)) * cos(place.bank)"],
+]
+stand = ["platform.deck[1]", "-platform.stand", "platform.deck[0]"]
+on = "platform"
+# not over = "C_exhaust_left_row": that part rises to the turbocharger and reaches the heads with its branches, so a box round it hides
+# the points; the pipe that is leant over is in the job's words instead
+
 [ways]
 C_turbochargers = { moves = "ways.turbochargers" }
 C_charge_air_coolers = { moves = "ways.coolers" }
