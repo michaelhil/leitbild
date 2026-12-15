@@ -20,7 +20,7 @@ const ASIDE = 75, UP = 22, QUICK = 7;
 /** How quickly a look to the side takes the outside camera round the machine, degrees a second. */
 const ROUND = 60;
 /** Where the outside camera starts: degrees round to the left from straight ahead, so behind it and to its right; what stands to its left is in the picture too. */
-const BEHIND = 212;
+const BEHIND = 212, ABOVE = 13;
 const { degToRad } = THREE.MathUtils, TILE = 64;
 
 /** The picture's x, y, z are the yard's x, z, -y. */
@@ -86,7 +86,7 @@ class Falling {
 export class Yard {
   readonly scene = new THREE.Scene(); readonly camera = new THREE.PerspectiveCamera(50, 1, .1, 3000); eye: Eye = "outside";
   /** Where the head is turned to by hand, -1 to 1 to the left and up; it comes back by itself. And the outside camera: degrees round (from the way the machine heads) and up, metres away. */
-  readonly look = { aside: 0, up: 0 }; /** The part it works with, by its name in the model. */ holds = ""; readonly round = { turn: BEHIND, up: 13, away: 19 };
+  readonly look = { aside: 0, up: 0 }; /** The part it works with, by its name in the model. */ holds = ""; readonly round = { turn: BEHIND, up: ABOVE, away: 19 };
   /** Whether what it works with is above the cab's picture, its middle and so most of it. */
   away = false;
   private readonly head = { aside: 0, up: 0 }; private readonly ground = new Ground(); private readonly machine = new THREE.Group(); private readonly falling = new Falling();
@@ -109,7 +109,7 @@ export class Yard {
       return loose;
     });
     this.things = world.things.map((t, i) => { const o = new THREE.Group(), made = thing(t.is, t.boxes); made.rotation.x = -Math.PI / 2; o.add(made); stand(o, t.at); this.scene.add(o); const b = new THREE.Box3().setFromObject(made), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()).applyEuler(new THREE.Euler(0, t.at.yaw, 0)); if (t.is === "lorry") over.at[i + 1]?.set(o.position.x + c.x, o.position.z + c.z, Math.cos(t.at.yaw), Math.sin(t.at.yaw)); if (t.is === "lorry") over.size[i + 1]?.set(s.x * .46, s.z * .44); return o; });
-    this.round.turn = BEHIND; this.heading = run.place!().yaw;
+    Object.assign(this.round, { turn: BEHIND, up: ABOVE }); this.heading = run.place!().yaw;
   }
   private clear(o: THREE.Object3D) { o.removeFromParent(); o.traverse((m) => { if (m instanceof THREE.Mesh) { m.geometry.dispose(); if (m instanceof THREE.InstancedMesh) m.dispose(); for (const x of [m.material].flat()) x.dispose(); } }); }
   /** The machine and its yard as the run is now. `seconds` of the run since the last time; `joints` and `turning` as a component's view poses a model. */

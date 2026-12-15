@@ -19,7 +19,7 @@ import { disposeRoomAsset, loadRoomAsset, PlacedAsset } from "./room-assets-rend
 import { icon, store, stored } from "./room-controls.ts";
 
 /** At most so many readings in the overlay (the first four while it is small), and so many points in a picture: a screen with fine pixels gets no more. */
-const READINGS = 6, POINTS = 2.4e6;
+const READINGS = 6, POINTS = 2.4e6, RISE = 14, OVER = 42;
 /** The overlay: its letters, px, and how much larger they are for a guest; its size beside the usual one, least and most; where its place and size are kept. */
 const LETTERS = 13, GUEST = (wide: number) => Math.min(1.5, Math.max(1.15, wide / 960)), LEAST = .75, MOST = 2.4, KEPT = "synergon.driveOverlay";
 const most = (v: Read[string]) => typeof v === "number" ? v : v[1];
@@ -132,8 +132,8 @@ export async function openDrive(o: Asks): Promise<Drive> {
   if (lesson) { const way = (label: string, href: string, cls?: string) => { const a = h("a", cls, label); a.href = href; return a; }, leave = way("Leave", lesson.leave, "dr-leave"); leave.title = "Leave the lesson"; says.append(h("nav", null, button("Again", () => (o.again[0] as HTMLElement).click()), lesson.next && !guided ? way("Next lesson", lesson.next) : null), leave); light(); }
 
   // ---- looking round: from outside a hand turns the picture and goes nearer, inside it turns the head, which comes back
-  let from: [number, number] | undefined;
-  canvas.onpointerdown = (e) => { from = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); }; canvas.onlostpointercapture = () => { from = undefined; if (yard.eye !== "outside") wishes.look(0, 0); };
+  let from: [number, number] | undefined, rises = false;      // at the end of a round the view from outside goes up, to see what has been done
+  canvas.onpointerdown = (e) => { rises = false; from = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); }; canvas.onlostpointercapture = () => { from = undefined; if (yard.eye !== "outside") wishes.look(0, 0); };
   canvas.onpointermove = (e) => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; fresh = true; if (yard.eye === "outside") { from = [e.clientX, e.clientY]; yard.round.turn -= dx * .3; yard.round.up = Math.min(80, Math.max(2, yard.round.up + dy * .25)); } else wishes.look(Math.max(-1.6, Math.min(1.6, dx / 300)), Math.max(-1, Math.min(1, dy / 250))); };
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (yard.eye === "outside") { yard.round.away = Math.min(60, Math.max(7, yard.round.away * Math.exp(e.deltaY * .0012))); fresh = true; } }, { passive: false });
 
@@ -147,14 +147,15 @@ export async function openDrive(o: Asks): Promise<Drive> {
       if (!playing && !fresh && !yard.turning) return; const run = o.run(), is = run.read(); fresh = false; sound?.hear(playing ? is : undefined);
       const now = stands(is); yard.follow({ ...Object.fromEntries(Object.entries(o.joints).map(([id, { by, times }]) => [id, most(is[by]!) * times])), ...lead(now) }, sim.turns?.parts ?? [], o.angle(), passed); passed = 0; yard.draw(wide, high, real);
       can(); for (const l of levers) l.show(now); for (const { r, value } of numbers) { const t = told(r, is[r.id]!); if (value.textContent !== t) value.textContent = t; }
-      if (lesson && playing) { const { at } = lesson; lesson.go(run, yard.eye); if (at !== lesson.at) light(); }
+      if (lesson && playing) { const { at } = lesson; lesson.go(run, yard.eye); if (at !== lesson.at) { light(); rises = !lesson.step && yard.eye === "outside"; } }
+      if (rises) { yard.round.up += real * RISE; rises = yard.round.up < OVER; }
       // what asks for attention stands above: a lever that is held, a mistake of the lesson, or what the run warns of; under it the step, or else what has just happened
       const step = lesson?.step, notes = run.notes(), note = standing(lesson ? notes.filter((n) => n.grave) : notes, run.time), held = input.held.length ? `Let go of: ${input.held.join(", ")}` : "", pad = { none: input.device === "Game controller" ? "The controller is gone." : run.time > 0 ? "" : "To drive with a controller, press a button on it.", away: "Click the picture, then the controller drives.", strange: PAD_STRANGE, ready: "" }[input.pad];
       const waits = playing ? "" : [run.time > 0 ? "It waits." : lesson ? lesson.job.about : "Press Start, or just drive.", pad].filter(Boolean).join(" "); if (yard.away) above ??= run.time; const lost = !waits && !lesson && yard.away && run.time - above! < STANDS ? `Most of the ${tool} is above the picture.` : "";
       const warns = waits || lesson && !step ? "" : held || lesson?.mistake(run.time) || (note?.grave ? note.text : ""), text = lesson && !(step && waits) ? lesson.says() : waits || lost || (note && !note.grave ? note.text : ""), at = step && !waits ? `${lesson!.at + 1} of ${lesson!.job.steps.length}` : "";
       for (const [e, t] of [[warn, warns], [place, at], [line, text]] as const) { if (e.textContent !== t) e.textContent = t; e.hidden = !t; } next.hidden = !lost; says.hidden = !warns && !text;
     },
-    begin() { lesson?.begin(); light(); input.begin(); above = undefined; for (const l of levers) l.free(); yard.begin(o.run()); changed(); hud.classList.add("dr-waits"); hud.classList.remove("dr-begun"); open(!simple, false); }, changed,
+    begin() { rises = false; lesson?.begin(); light(); input.begin(); above = undefined; for (const l of levers) l.free(); yard.begin(o.run()); changed(); hud.classList.add("dr-waits"); hud.classList.remove("dr-begun"); open(!simple, false); }, changed,
     stop() { sound?.stop(); watch.disconnect(); input.dispose(); yard.dispose(); disposeRoomAsset(asset); renderer.dispose(); renderer.forceContextLoss(); root.remove(); shell.classList.remove("cp-driven", "cp-asked"); if (panel) panel.inert = inert; },
   };
 }
