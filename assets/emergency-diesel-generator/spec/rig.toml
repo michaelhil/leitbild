@@ -17,19 +17,22 @@ title = "Emergency diesel generator"
 frame = "Metres, right-handed, Z up. The origin is on the floor under the crankshaft, in the plane through the axis of the opened cylinder, the fourth of the left row; Y runs along the crankshaft toward the generator, X points to the left row."
 groups = ["set", "engine", "fuel"]
 stage = { min = [-1.9, -2.4, 0.0], max = [1.9, 6.6, 3.7] }
+# the cut through the opened cylinder goes round its injector, which leans out of that plane toward the free end
+whole = ["C_injector"]
 
 [materials]
-engine_paint   = { color = "#a2a8aa", metallic = 0.0, roughness = 0.62 }   # block, tray, gear case, pumps of the engine: light grey, matt, as the maker paints it
-head_paint     = { color = "#8f9698", metallic = 0.0, roughness = 0.58 }   # cylinder heads: the same grey a little darker, so that each head reads as a casting of its own
+engine_paint   = { color = "#7c8487", metallic = 0.0, roughness = 0.6 }    # block, tray, gear cases, doors, injection pumps: a mid engine grey, matt
+aux_paint      = { color = "#b4b9b9", metallic = 0.0, roughness = 0.62 }   # what is hung on the engine (air silencers, charge air cooler, oil cooler, water pumps, filters): lighter than the block, as the maker paints it
+head_paint     = { color = "#929a9c", metallic = 0.0, roughness = 0.58 }   # cylinder heads: the block's grey a little lighter, so that each head reads as a casting of its own
 frame_paint    = { color = "#6b7376", metallic = 0.0, roughness = 0.55 }   # base frame: darker grey steel plate
-gen_paint      = { color = "#9aa3a6", metallic = 0.0, roughness = 0.5 }    # generator housing
-cover_black    = { color = "#2c2f31", metallic = 0.0, roughness = 0.46 }   # covers over the valves: black, as in the maker's picture
+gen_paint      = { color = "#6c8591", metallic = 0.0, roughness = 0.5 }    # generator housing: blue-grey, a machine of its own beside the engine
+cover_grey     = { color = "#7a8286", metallic = 0.1, roughness = 0.52 }    # covers over the valves: a dark cast grey (the maker's picture shows them nearly black)
 machined       = { color = "#c3c7c9", metallic = 0.85, roughness = 0.3 }   # liners, pins, valve stems, the injector: bright machined steel
-forged         = { color = "#868d92", metallic = 0.65, roughness = 0.44 }  # crankshaft, rods: forged steel, darker
-piston_alloy   = { color = "#b7b2a6", metallic = 0.6, roughness = 0.42 }   # pistons: light alloy, warmer than steel
+forged         = { color = "#44536a", metallic = 0.6, roughness = 0.42 }   # crankshaft, rods, camshaft: forged steel, dark and bluish, so that what moves stands apart from the block in a cut
+piston_alloy   = { color = "#a99f8b", metallic = 0.55, roughness = 0.42 }  # pistons: light alloy, warmer than the liners' steel
 cast_iron      = { color = "#5f6467", metallic = 0.35, roughness = 0.7 }   # turbine casings and gear wheels: bare cast iron, dark and rough
 pipe_steel     = { color = "#b0b6b9", metallic = 0.7, roughness = 0.36 }   # injection pipes and small pipes: bright drawn steel
-fitting        = { color = "#3f4549", metallic = 0.3, roughness = 0.55 }   # nuts, clamps, valves, gauges' cases
+fitting        = { color = "#646c71", metallic = 0.6, roughness = 0.42 }   # nuts, clamps, valves, gauges' cases: dark oiled steel
 exhaust_paint  = { color = "#8c8984", metallic = 0.25, roughness = 0.66 }  # water-cooled exhaust pipes: heat-proof paint, warm grey
 spring_steel   = { color = "#4f5559", metallic = 0.6, roughness = 0.5 }    # springs: dark oiled steel
 grille         = { color = "#454b4f", metallic = 0.2, roughness = 0.6 }    # air grilles and dark covers
@@ -37,7 +40,7 @@ guard_yellow   = { color = "#c39a35", metallic = 0.0, roughness = 0.56 }   # cou
 grating        = { color = "#8e9394", metallic = 0.55, roughness = 0.6 }   # the platform's galvanised steel
 copper         = { color = "#a56c4a", metallic = 0.7, roughness = 0.42 }   # copper washers and the generator's bars
 rubber         = { color = "#26292b", metallic = 0.0, roughness = 0.7 }    # sealing ring, hoses
-dial           = { color = "#d4d1c7", metallic = 0.0, roughness = 0.5 }    # faces of the gauges, without marks
+dial           = { color = "#ecebe4", metallic = 0.0, roughness = 0.45 }   # faces of the gauges: white, a dark needle on each
 
 # ---- the root, the floor
 [nodes.C_emergency_diesel_generator]

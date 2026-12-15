@@ -42,3 +42,5 @@ rod = { value = [20, 60], unit = "mm", range = 5, class = "assumed", basis = "co
 size = { value = [8, 2.6, 570], unit = "mm", class = "document", tier = "critical", evidence = "[4] p. 1 of the diesel's facts: 8 outside, 2.6 inside, 570 long, every one." }
 air = { value = 60, unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The facts: the pipe arches over the cover with 60 of air at least; higher if its length leaves more." }
 nut = { value = [22, 22], unit = "mm", range = 3, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: a pipe's nut, across the flats and high; with them a pipe weighs about what the facts compute." }
+bend = { value = 40, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the radius its bends are made to, five times its outside, where the lines on either side leave room." }
+clamp = { value = [24, 30], unit = "mm", range = 6, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the block that holds it to the cover: across and along the pipe." }

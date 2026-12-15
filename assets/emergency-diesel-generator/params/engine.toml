@@ -54,7 +54,7 @@ door = { value = [240, 360, 40], unit = "mm", range = 20, class = "assumed", bas
 rib = { value = [40, 30], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The picture: ribs on the crankcase's sides where the bearings are: wide, and how far they stand out." }
 fillet = { value = 10, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: roundings of the casting." }
 cell = { value = 10, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the size of the cells the casting is found with; no wall or gap is thinner than two of them." }
-fine = { value = 1.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far a flat triangle of the casting may stand off its true surface; less than the room left round the liners and the crankshaft, so that they still come out and nothing runs into the block." }
+fine = { value = 2.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far a flat triangle of the casting may stand off its true surface; less than the room left round the liners and the crankshaft, so that they still come out and nothing runs into the block." }
 
 [liner]
 outer = { value = 300, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a liner's outside, a wall of 20 round the bore." }
@@ -62,10 +62,11 @@ collar = { value = [330, 25], unit = "mm", range = 5, class = "assumed", basis =
 bottom = { value = 410, unit = "mm", range = 30, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: where its lower end is along the cylinder: high enough that the liners of the two rows stay apart in the V; the piston's skirt leaves it at the bottom of its travel." }
 
 [tray]
-foot = { value = [190, 2280, 2510], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "The facts, own: the tray's foot in the valley: wide, from and to above the floor." }
+foot = { value = [190, 2280, 2510], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "The facts, own: the tray's foot in the valley, hollow: the receiver of the charge air, which the facts' source [2] p. 5 puts in the V. Its size: wide, from and to above the floor." }
 box = { value = [300, 2510, 2820], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "The facts, own: the tray's box: wide, from and to above the floor." }
 span = { value = [900, 4100], unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "layout", evidence = "The facts, own: from and to along the engine, from the free end." }
 wall = { value = 15, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the tray's walls." }
+collar = { value = 10, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the wall of the short collar round each inlet port of the receiver, out to the head's flange." }
 camshaft = { value = [2700, 100], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "The facts, own: the camshaft's height; its diameter own." }
 cam = { value = [100, 50], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: one cam for the two pumps of a pair: its height from the shaft's axis to its tip, and its width." }
 

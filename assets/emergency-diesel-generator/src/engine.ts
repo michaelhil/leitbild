@@ -6,8 +6,8 @@ import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { type Field, block, both, cut, join, limb, rod, slab, solidOf } from "../../../generator/field.ts";
 import { hex, pierced, turned } from "../../../generator/skin.ts";
-import { type C, LEFT, RIGHT, ROWS, blockEnds, cylinders, deckOf, flywheelAt, freeEnd, inBank, onRow, opened, pumpAxis, range } from "./lib/engine-bank.ts";
-import { alongY, barY, below, bowl, circle, coil, hull, nut, piercedY, plateX, rect, repeatY, turnedY } from "./lib/engine-shapes.ts";
+import { type C, LEFT, RIGHT, ROWS, blockEnds, mirrorX, cylinders, deckOf, flywheelAt, freeEnd, inBank, onRow, opened, pumpAxis, range, rowPoint } from "./lib/engine-bank.ts";
+import { aimAt, alongY, barY, below, bowl, circle, coil, hull, nut, piercedY, plateX, rect, repeatY, turnedY } from "./lib/engine-shapes.ts";
 
 const GAP = (c: C) => c.p("fits.gap");
 /** Where the bulkheads are along y: one between two cylinders and one at each end. */
@@ -89,7 +89,10 @@ function rods(c: C, i: number) {
 /** A piston about its pin, its axis along z, the pin along y; hollow under its crown. Not `open`: the pistons no cut shows, their outside only. */
 function piston(c: C, open: boolean): Mesh[] {
   const k = c.kit, R = c.p("engine.bore") / 2 - GAP(c) / 2, top = c.p("piston.crown"), skirt = c.p("piston.skirt"), [bw, bd] = c.arr("piston.bowl") as number[], [wall, crown] = c.arr("piston.wall") as number[];
-  const [pitch, gh, gd] = c.arr("piston.grooves") as number[], [pd, pl] = c.arr("piston.pin") as number[], prof: Vec2[] = [[0, top - bd / 2], [bw / 2, top - bd], [bw, top - bd / 3], [bw + gd, top]];
+  const [pitch, gh, gd] = c.arr("piston.grooves") as number[], [pd, pl] = c.arr("piston.pin") as number[], prof: Vec2[] = [];
+  // the bowl in the crown: a smooth trough round a low cone in the middle, as deep as `bd`, out to `bw`, then a rounded lip
+  for (const [r, f] of [[0, 0.5], [0.15, 0.62], [0.3, 0.85], [0.45, 1], [0.6, 0.97], [0.75, 0.8], [0.88, 0.55], [1, 0.3]] as const) prof.push([bw * r, top - bd * f]);
+  prof.push([bw + gd, top]);
   if (!open) return [turned(k, [[0, top], [R, top], [R, -skirt], [0, -skirt]], 16)];
   prof.push([R - gd, top], [R, top - gd]);
   for (let q = 0; q < 4; q++) { const z = top - pitch * (q + 1); prof.push([R, z + gh], [R - gd, z + gh], [R - gd, z], [R, z]); }
@@ -97,14 +100,26 @@ function piston(c: C, open: boolean): Mesh[] {
   const eye = c.arr("rods.small")[1] / 2 + GAP(c) * 4, body = turned(k, prof, 40), reach = Math.sqrt((R - wall) ** 2 - (pd / 2 + wall) ** 2) - GAP(c), boss = [-1, 1].map((s) => barY(k, pd / 2 + wall, s < 0 ? -reach : eye, s < 0 ? -eye : reach, 0, 0, 24));
   return [body, ...boss, barY(k, pd / 2, -pl / 2, pl / 2, 0, 0, 24)];
 }
-/** A rod from `a` (its big end) to `b`, both in the plane of x and z, as wide as `w` along y about `y`. */
-function rodBody(c: C, a: Vec3, b: Vec3, big: number, small: number, w: number, y: number, inner: number, seg: number): Mesh[] {
+/** A rod from `a` (its big end) to `b`, both in the plane of x and z, as wide as `w` along y about `y`. `knuckle`: the main rod, whose big end is
+ *  a fork round the hinged rod's eye there: two lugs out to the knuckle's pin, and between them a band kept clear of the eye. */
+function rodBody(c: C, a: Vec3, b: Vec3, big: number, small: number, w: number, y: number, inner: number, seg: number, knuckle?: Vec3): Mesh[] {
   const k = c.kit, [sw0, sw1, st] = c.arr("rods.shank") as number[], d: Vec2 = [b[0] - a[0], b[2] - a[2]], l = Math.hypot(...d), u: Vec2 = [d[0] / l, d[1] / l], n: Vec2 = [-u[1], u[0]];
   const at = (t: number, s: number): Vec2 => [a[0] + u[0] * t + n[0] * s, a[2] + u[1] * t + n[1] * s];
   const shank = alongY(k, [at(big * 0.5, -sw0 / 2), at(l - small / 2, -sw1 / 2), at(l - small / 2, sw1 / 2), at(big * 0.5, sw0 / 2)], y - st / 2, y + st / 2, GAP(c) * 2);
   // (the hole's flats stand off the pin even when it is drawn with few sides)
   const ring = (p: Vec3, ro: number, ri: number, width: number) => turnedY(k, [[ri / Math.cos(Math.PI / seg), 0], [ro, 0], [ro, width], [ri / Math.cos(Math.PI / seg), width]], [p[0], y - width / 2, p[2]], seg);
-  return [shank, ring(a, big / 2, inner + GAP(c) / 2, w), ring(b, small / 2, c.arr("piston.pin")[0] / 2 + GAP(c) / 2, c.arr("rods.small")[1])];
+  const smallEnd = ring(b, small / 2, c.arr("piston.pin")[0] / 2 + GAP(c) / 2, c.arr("rods.small")[1]);
+  if (!knuckle) return [shank, ring(a, big / 2, inner + GAP(c) / 2, w), smallEnd];
+  const g = GAP(c), [eD, eye] = c.arr("rods.small") as number[], pinR = c.arr("piston.pin")[0] / 2, kx = knuckle[0] - a[0], kz = knuckle[2] - a[2], m2 = Math.max(seg, 12);
+  // the band between the lugs: round, but no nearer the knuckle's pin than the eye and a gap
+  const band: Vec2[] = range(m2).map((q) => {
+    const t = (q / m2) * 2 * Math.PI, ux = Math.sin(t), uz = Math.cos(t), d = ux * kx + uz * kz, e = d * d - (kx * kx + kz * kz) + (eD / 2 + g) ** 2;
+    const hit = e > 0 && d - Math.sqrt(e) > 0 ? d - Math.sqrt(e) : Infinity; return [a[0] + ux * Math.min(big / 2, hit), a[2] + uz * Math.min(big / 2, hit)];
+  });
+  const hole = (p: Vec3, r: number, m: number) => circle(k, p[0], p[2], r / Math.cos(Math.PI / m), m);
+  const lug = hull([...circle(k, a[0], a[2], big / 2, m2), ...circle(k, knuckle[0], knuckle[2], eD / 2, seg)]), side = (w - eye) / 2 - g;
+  return [shank, smallEnd, piercedY(k, band, [hole(a, inner + g / 2, m2)], y - eye / 2 - g, y + eye / 2 + g),
+    ...[-1, 1].map((s) => piercedY(k, lug, [hole(a, inner + g / 2, m2), hole(knuckle, pinR + g / 2, seg)], s < 0 ? y - w / 2 : y + eye / 2 + g, s < 0 ? y - w / 2 + side : y + w / 2, seg < 12 ? 0 : g))];
 }
 function pistonsAndRods(c: C): Part[] {
   const k = c.kit, alloy: Mesh[] = [], steel: Mesh[] = [], [bigD, bigW] = c.arr("rods.big") as number[], [smallD] = c.arr("rods.small") as number[];
@@ -115,10 +130,9 @@ function pistonsAndRods(c: C): Part[] {
     for (const [s, at] of [[LEFT, r.sL], [RIGHT, r.sR]] as const) steel.push(...pin.slice(1).map((m) => onRow(c, k.translate(m, [0, 0, at]), y, s)));
     const shift = (p: Vec3): Vec3 => [p[0], y, p[2]];
     const eye = c.arr("rods.small")[1] as number, knuckle = c.arr("piston.pin")[0] / 2 as number;
-    steel.push(...rodBody(c, shift(r.C), shift(r.PL), bigD, smallD, bigW, y, c.p("crank.pin") / 2, n), ...rodBody(c, shift(r.K), shift(r.PR), smallD, smallD, eye, y, knuckle, n));
-    // the knuckle: two cheeks of the main rod, one each side of the hinged rod's eye, and the pin through them
-    for (const s of [-1, 1]) steel.push(turnedY(k, [[0, 0], [smallD / 2, 0], [smallD / 2, bigW / 2 - eye / 2 - GAP(c)], [0, bigW / 2 - eye / 2 - GAP(c)]], [r.K[0], s < 0 ? y - bigW / 2 : y + eye / 2 + GAP(c), r.K[2]], n));
-    steel.push(barY(k, knuckle, y - bigW / 2, y + bigW / 2, r.K[0], r.K[2], n / 2));
+    // the main rod's big end is a fork: its two lugs hold the knuckle's pin, the hinged rod's eye swings on it between them
+    steel.push(...rodBody(c, shift(r.C), shift(r.PL), bigD, smallD, bigW, y, c.p("crank.pin") / 2, n, shift(r.K)), ...rodBody(c, shift(r.K), shift(r.PR), smallD, smallD, eye, y, knuckle, n));
+    steel.push(barY(k, knuckle, y - bigW / 2, y + bigW / 2, r.K[0], r.K[2], n));
   });
   return [k.part("piston_alloy", alloy), k.part("forged", steel)];
 }
@@ -147,10 +161,12 @@ function headField(c: C, open: boolean): Field {
   const water = cut(block([-hx / 2 + pR, -hy / 2 + pR, pR], [hx / 2 - pR, hy / 2 - pR, hz - pR], g * 8), g * 4,
     both(both(rod([vo, vo, 0], [vo, vo, hz], sd / 2 + pR / 2), 0), 1), rod(on(d, 0), on(d, hz * 2), up / 2 + pR / 2), both(both(rod([so, so, 0], [so, so, hz], pR), 0), 1),
     both(both(limb([vo, vo, pR], [hx / 2, 0, pZ], (pR * 3) / 2), 0), 1), both(rod([pX, 0, 0], [pX, 0, hz], pD), 0));
-  const ports = both(both(limb([vo, vo, vt], [hx, 0, pZ], pR), 0), 1), seats = both(both(rod([vo, vo, -g], [vo, vo, vt + g], vd / 2 + g * 2), 0), 1);
+  // each pair of ports curves from its two valves to one point inside the flange, and goes on from there straight out through it, square to the
+  // flange's face: in the inlet flange it meets the receiver's collar, in the exhaust flange the branch to the exhaust pipe
+  const ports = both(both(limb([vo, vo, vt], [hx / 2 - pR, 0, pZ], pR), 0), 1), exits = both(rod([hx / 2 - pR * 2, 0, pZ], [hx, 0, pZ], pR), 0), seats = both(both(rod([vo, vo, -g], [vo, vo, vt + g], vd / 2 + g * 2), 0), 1);
   const throats = both(both(rod([vo, vo, 0], [vo, vo, vt * 4 + g], vd / 2 - vt / 4 + g * 2), 0), 1), guides = both(both(rod([vo, vo, 0], [vo, vo, hz * 2], sd / 2 + g * 2), 0), 1);
   const pushes = both(rod([pX, 0, hz - pR * 2], [pX, 0, hz * 2], pD / 2 + g * 2), 0);
-  return cut(outer, g * 2, pocket, bore, water, ports, seats, throats, guides, pushes);
+  return cut(outer, g * 2, pocket, bore, water, ports, exits, seats, throats, guides, pushes);
 }
 const headSolid = (c: C, open: boolean, cell: number) => {
   const [hx, hy, hz] = c.arr("head.size") as number[], ft = c.arr("head.flange")[2] as number;
@@ -206,7 +222,7 @@ function cover(c: C): Mesh {
   const [bf, bh] = c.arr("cover.bolts") as number[], n = c.p("cover.bolt_count"), bolts = range(n).map((q) => k.translate(hex(k, bf, bh), [((q - (n - 1) / 2) * cw) / n, mid - ch * lean, hz + ch]));
   return k.merge(bowl(k, outer, inner, [0, mid - ch * lean, hz + ch], [0, mid - (ch - wall) * lean, hz + ch - wall]), ...bolts);
 }
-const covers = (c: C, s: number): Part[] => [c.kit.part("cover_black", cylinders(c).map((y) => headToRow(c, cover(c), y, s)))];
+const covers = (c: C, s: number): Part[] => [c.kit.part("cover_grey", cylinders(c).map((y) => headToRow(c, cover(c), y, s)))];
 
 // ---- doors of the crankcase
 function door(c: C): Mesh {
@@ -230,12 +246,21 @@ function doors(c: C, s: number): Part[] {
 function restOfEngine(c: C): Part[] {
   const k = c.kit, g = GAP(c), fe = freeEnd(c), [s0, s1] = c.arr("tray.span") as number[], [fw, f0, f1] = c.arr("tray.foot") as number[], [bw, b0, b1] = c.arr("tray.box") as number[], w = c.p("tray.wall");
   const y0 = fe + s0, y1 = fe + s1, outline: Vec2[] = [[-fw / 2, f0], [fw / 2, f0], [fw / 2, b0], [bw / 2, b0], [bw / 2, b1], [-bw / 2, b1], [-bw / 2, b0], [-fw / 2, b0]];
-  // the foot, closed by the box's floor; the box's lid; its sides, with a hole where each pump's tappet goes in
-  const foot: Vec2[] = [[-fw / 2, f0], [fw / 2, f0], [fw / 2, b0], [bw / 2, b0], [bw / 2, b0 + w], [-bw / 2, b0 + w], [-bw / 2, b0], [-fw / 2, b0]];
+  // the foot is the receiver of the charge air: a hollow beam, its floor, its top (the box's floor) and its sides apart, each side with a
+  // hole where a head's inlet port comes, and a collar round it out to the head's flange; open at the free end, where the cooler's duct comes in
+  const top: Vec2[] = [[-fw / 2, b0 - w], [fw / 2, b0 - w], [fw / 2, b0], [bw / 2, b0], [bw / 2, b0 + w], [-bw / 2, b0 + w], [-bw / 2, b0], [-fw / 2, b0]];
+  const [hx] = c.arr("head.size") as number[], ft = c.arr("head.flange")[2] as number, [pR, pZ] = c.arr("head.port") as number[], b = c.p("place.bank"), rim = c.p("tray.collar");
+  const mouth = rowPoint(c, [-hx / 2 - ft, 0, deckOf(c) + g + pZ]), inward: Vec3 = [-Math.cos(b), 0, Math.sin(b)];
+  // the collar starts inside the side, deep enough that its slanting end stays in it, and stops a gap short of the flange, square to it
+  const zHole = mouth[2] + (mouth[0] - fw / 2) * Math.tan(b), t0 = (mouth[0] - fw / 2 + (pR + rim) * Math.sin(b) + g) / Math.cos(b);
+  const collar = (y: number, s: number) => { const m = aimAt(k, turned(k, [[pR + g / 2, 0], [pR + rim, 0], [pR + rim, t0 - g], [pR + g / 2, t0 - g]], 20), [mouth[0] + inward[0] * t0, y, mouth[2] + inward[2] * t0], [-inward[0], 0, -inward[2]], [0, 1, 0]); return s === LEFT ? m : mirrorX(m); };
+  const wallSide: Vec2[] = [[y0 + w, f0 + w], [y1 - w, f0 + w], [y1 - w, b0 - w], [y0 + w, b0 - w]], ports = cylinders(c).map((y) => circle(k, y, zHole, pR + g, 16));
   const { from, u } = pumpAxis(c), rise = c.p("pump.rise"), th = c.arr("pump.tappet")[0]! / 2 / Math.cos(rise) + w * Math.tan(rise) + g * 2, zh = from[2] - (from[0] - bw / 2) * (u[2] / u[0]);
   const side: Vec2[] = [[y0 + w, b0 + w], [y1 - w, b0 + w], [y1 - w, b1 - w], [y0 + w, b1 - w]], openings = cylinders(c).map((y) => circle(k, y, zh + (w / 2) * Math.tan(rise), th, 10));
-  const paint: Mesh[] = [piercedY(k, foot, [rect(k, 0, (f0 + b0) / 2, fw - 2 * w, b0 - f0 - 2 * w, w)], y0 + w, y1 - w, g), alongY(k, [[-bw / 2, b1 - w], [bw / 2, b1 - w], [bw / 2, b1], [-bw / 2, b1]], y0 + w, y1 - w),
-    ...[-1, 1].map((s) => plateX(k, side, openings, s * bw / 2, -s * w)), alongY(k, outline, y0, y0 + w, g), alongY(k, outline, y1 - w, y1, g)];
+  const hollow = rect(k, 0, (f0 + b0) / 2, fw - 2 * w, b0 - f0 - 2 * w, w);
+  const paint: Mesh[] = [alongY(k, [[-fw / 2, f0], [fw / 2, f0], [fw / 2, f0 + w], [-fw / 2, f0 + w]], y0 + w, y1 - w), alongY(k, top, y0 + w, y1 - w), alongY(k, [[-bw / 2, b1 - w], [bw / 2, b1 - w], [bw / 2, b1], [-bw / 2, b1]], y0 + w, y1 - w),
+    ...[-1, 1].map((s) => plateX(k, wallSide, ports, s * fw / 2, -s * w)), ...cylinders(c).flatMap((y) => [collar(y, LEFT), collar(y, RIGHT)]),
+    ...[-1, 1].map((s) => plateX(k, side, openings, s * bw / 2, -s * w)), piercedY(k, outline, [hollow], y0, y0 + w, g), alongY(k, outline, y1 - w, y1, g)];
   // gear cases: a cover plate and its rim, open toward the block
   // the one at the free end only as high as the charge air cooler above it leaves
   const [e0, e1] = blockEnds(c), gw = c.p("gears.wall"), gr = c.p("gears.corner"), whole = caseOutline(c), cool = c.arr("turbo.place")[1] - c.arr("turbo.front")[0] / 2 - c.p("cooler.duct") - c.arr("cooler.size")[2] - g * 4;
