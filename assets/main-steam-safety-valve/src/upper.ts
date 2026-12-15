@@ -60,7 +60,7 @@ export const components: GroupModule["components"] = {
   C_upper_spring_washer(c) {
     const k = c.kit, { springTop } = stack(c), bore = c.arr("plates.bore")[1]!, [aw, at_, slot, reach] = c.arr("plates.arm") as number[] as [number, number, number, number], place = c.p("rods.place"), [, pt] = c.arr("plates.plate") as Vec2;
     const { small, fine, e } = look(c), outline = rounded(plate(c, springTop, -1, bore)), top = springTop + pt;
-    const arm = block([-aw / 2, c.arr("plates.hub")[0]! / 2, springTop + e], [aw / 2, reach, springTop + e + at_], e), gap = join(0, rod([0, place, top - at_ * 2], [0, place, top + at_], slot / 2), block([-slot / 2, place, top - at_ * 2], [slot / 2, reach * 2, top + at_]));
+    const arm = join(0, block([-aw / 2, c.arr("plates.hub")[0]! / 2, springTop + e], [aw / 2, place, springTop + e + at_], e), rod([0, place, springTop + e], [0, place, springTop + e + at_], aw / 2, e)), gap = join(0, rod([0, place, top - at_ * 2], [0, place, top + at_], slot / 2), block([-slot / 2, place, top - at_ * 2], [slot / 2, reach * 2, top + at_]));
     const f = cut(join(e, spun(outline), arm), e / 2, gap), lo = Math.min(...outline.map((p) => p[1]!)), hi = Math.max(...outline.map((p) => p[1]!)), r = c.arr("plates.plate")[0]! / 2;
     return k.part("plate_steel", solidOf(k, f, { min: [-r, -r, lo], max: [r, reach, hi], cell: small / 2, fine, crease: 40 }));
   },
@@ -93,7 +93,7 @@ export const components: GroupModule["components"] = {
     const cast = solidOf(k, f, { min: [-hub / 2, -width / 2, y0], max: [hub / 2, width / 2, y1], cell: cell / 2, fine, crease: 40 });
     const top = s0 + length, threaded = thread(k, sd / 2, pitch / 2, pitch, s0, top - th, HAND, bore / 2), head = k.translate(nut(k, tf, th, bore, fine), [0, 0, top - th]);
     const lock = k.translate(nut(k, lf, lh, sd, fine), [0, 0, y1]);
-    return [k.part("cast_paint", cast), k.part("bronze", threaded, head), k.part("fastener", lock)];
+    return [k.part("yoke_paint", cast), k.part("bronze", threaded, head), k.part("fastener", lock)];
   },
   C_yoke_nut(c) {
     const k = c.kit, place = c.p("rods.place"), [flats, h] = c.arr("rods.nut") as Vec2, thin = c.arr("rods.rod")[0]!, { y1 } = stack(c);
@@ -115,7 +115,7 @@ export const components: GroupModule["components"] = {
     const longPin = k.translate(k.rotate(k.merge(stud(k, pd / 2, -pl / 2, pl / 2, e / 2), k.translate(k.cylinder(pd * 3 / 4, e * 2, { segments: SMALL }), [0, 0, pl / 2 - e])), [1, 0, 0], -Math.PI / 2), [pin[0], 0, pin[1]]);
     const sz = z0 + fh * 2, screwHead = k.translate(k.rotate(nut(k, sf, sh, 0, fine), [1, 0, 0], -Math.PI / 2), [0, ro - e, sz]);
     const seal = k.translate(k.rotate(k.cylinder(sealD / 2, sealT, { segments: SMALL }), [1, 0, 0], Math.PI / 2), [0, ro + sh / 2 + sealT / 2, sz - sf / 2 - sealD / 2]);
-    return [k.part("cap_iron", cast), k.part("fastener", longPin, screwHead), k.part("lead_seal", seal)];
+    return [k.part("yoke_paint", cast), k.part("fastener", longPin, screwHead), k.part("lead_seal", seal)];
   },
 
   C_long_lever(c) {

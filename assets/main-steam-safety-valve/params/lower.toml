@@ -21,6 +21,8 @@ rib = { value = 24, unit = "mm", range = 6, class = "assumed", basis = "by_eye",
 outlet_neck = { value = [290, 250, 237], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside and inside of the outlet neck, and where its flange begins." }
 outlet_flange = { value = [406, 30], unit = "mm", range = 10, class = "assumed", basis = "standard_default", tier = "layout", evidence = "A 10 inch flange of class 150, from memory, not read." }
 outlet_bolting = { value = [362, 25], unit = "mm", range = 3, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Bolt circle and holes of that flange, for studs of 7/8 inch ([1] p. 20)." }
+outlet_hub = { value = [40, 12, 1.6, 324], unit = "mm", range = 3, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Own: the hub of the outlet flange, long and how far it stands out of the neck; its raised face, high and round, as on a 10 inch flange of class 150, from memory." }
+outlet_bowl = { value = [340, 60], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the outlet swells out of the belly, this far across where it starts, this far out from the spindle, and narrows to its neck." }
 outlet_bolts = { value = 12, unit = "count", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Twelve, as on a 10 inch flange of class 150." }
 inlet_bore = { value = 161, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the nozzle (160.4) fits in it." }
 pins = { value = [16, 175, 395, 455], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two ring pins at the back, thick, out to, and the heights of the lower and the upper ring's pin ([2] p. 10 and 19)." }
@@ -84,6 +86,7 @@ vent = { value = [80, 50, 636, 179, 158], unit = "mm", range = 5, class = "docum
 [line]
 pipe = { value = [168.3, 18.3], unit = "mm", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "A 6 inch pipe of schedule 160, from memory: outside and wall." }
 flange = { value = [83, 206, 88], unit = "mm", range = 10, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Its welding-neck flange of class 1500: thick, hub and length of the hub, from memory." }
+sleeve = { value = [300, 6, 100], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the ring round the pipe where it passes the platform's grating, so that nothing rolls into the gap: inside, sheet and high." }
 gasket = { value = [3, 230], unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "A spiral-wound gasket between the flanges: thick and round." }
 nut = { value = [55.6, 35, 10], unit = "mm", range = 2, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Nuts of the 1 3/8 inch studs: 2 3/16 inch across and as high as the stud is thick; the studs stand 10 out of them." }
 
@@ -91,6 +94,7 @@ nut = { value = [55.6, 35, 10], unit = "mm", range = 2, class = "assumed", basis
 cell = { value = [4, 3, 2], unit = "mm", class = "invented", tier = "cosmetic", evidence = "Size of the cells a cast surface is found in: body, smaller castings, levers." }
 fine = { value = 0.25, unit = "mm", class = "invented", tier = "cosmetic", evidence = "How far a flat triangle of a casting may stand off the true surface." }
 edge = { value = [2, 1], unit = "mm", class = "invented", tier = "cosmetic", evidence = "Broken edges of machined parts, large and small." }
+rim = { value = 5, unit = "mm", class = "invented", tier = "cosmetic", evidence = "Own: the chamfer of a flange's rim and of a stud's end, big enough to be seen from a step back." }
 proud = { value = 0.7, unit = "mm", class = "invented", tier = "cosmetic", evidence = "How far a drawn face of a casting may stand out of where it should be, near its edges; what sits on a casting is drawn that far off it." }
 
 # How each part comes out: straight moves [x, y, z] one after the other, metres. The first moves are its way out, which tools/ways.ts checks

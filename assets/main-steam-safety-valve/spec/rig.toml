@@ -23,8 +23,9 @@ groups = ["lower", "upper"]
 stage = { min = [-0.8, -0.8, -0.75], max = [0.8, 0.8, 1.9] }
 
 [materials]
-cast_paint     = { color = "#8f9597", metallic = 0.35, roughness = 0.66 }  # body, cover plate, yoke: castings in aluminium heat paint, matt
-cap_iron       = { color = "#5e6468", metallic = 0.3, roughness = 0.62 }   # cap and levers: cast iron, painted dark
+cast_paint     = { color = "#9a9fa1", metallic = 0.35, roughness = 0.64 }  # body and cover plate: castings in aluminium heat paint, matt
+yoke_paint     = { color = "#5f6f66", metallic = 0.1, roughness = 0.58 }   # yoke and cap: machine paint, a dark grey-green, so the top reads apart from the body
+cap_iron       = { color = "#4f5457", metallic = 0.3, roughness = 0.6 }    # levers: cast iron, painted dark
 machined       = { color = "#b4b9bc", metallic = 0.85, roughness = 0.32 }  # nozzle, rings, disc holder: machined stainless
 nickel_alloy   = { color = "#c4c2b9", metallic = 0.85, roughness = 0.28 }  # disc
 nickel_silver  = { color = "#bdb59c", metallic = 0.8, roughness = 0.36 }   # guide
@@ -37,6 +38,7 @@ ring_steel     = { color = "#9fa7ad", metallic = 0.8, roughness = 0.3 }    # the
 bearing_steel  = { color = "#d3d6d8", metallic = 0.9, roughness = 0.16 }   # thrust bearing
 fastener       = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }   # nuts, studs, pins: blackened steel
 pipe_steel     = { color = "#767c80", metallic = 0.45, roughness = 0.58 }  # the steam line it stands on
+platform_steel = { color = "#a3a69f", metallic = 0.5, roughness = 0.7 }    # the ring where the line passes the platform: galvanised
 gasket         = { color = "#303234", metallic = 0.2, roughness = 0.6 }    # spiral-wound gasket
 lead_seal      = { color = "#7b7f80", metallic = 0.5, roughness = 0.55 }   # seals of wire and lead
 
@@ -54,7 +56,7 @@ pos = ["0", "0", "-stack.platform"]
 parent = "C_main_steam_safety_valve"
 rpy = ["0", "0", "stack.turn"]
 group = "lower"
-label = "Branch of the steam line it stands on, with the inlet studs (not part of the valve)"
+label = "Branch of the steam line it stands on, with the inlet studs and the ring where it passes the platform (not part of the valve)"
 tags = ["surroundings"]
 [nodes.C_body]
 parent = "C_main_steam_safety_valve"

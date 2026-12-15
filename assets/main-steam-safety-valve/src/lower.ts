@@ -4,12 +4,19 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { hex, turned } from "../../../generator/skin.ts";
-import { type Field, behind, block, both, cut, join, moved, ringed, rod, solidOf, spun, turnedBy, within } from "../../../generator/field.ts";
+import { type Field, behind, block, both, cut, join, limb, ringed, rod, solidOf, spun, within } from "../../../generator/field.ts";
 import { BIG, HAND, SMALL, at, circle, lathe, nut, stud, thread } from "./lib/shapes.ts";
 
 /** Where the cover plate stands: on its gasket, which lies on the belly. */
 const coverFoot = (c: Ctx) => c.arr("body.belly")[3]! + c.p("look.proud") + c.p("cover.gasket");
-const look = (c: Ctx) => { const [body, small, lever] = c.arr("look.cell") as Vec3, [e, s] = c.arr("look.edge") as Vec2; return { body, small, lever, fine: c.p("look.fine"), e, s }; };
+const look = (c: Ctx) => { const [body, small, lever] = c.arr("look.cell") as Vec3, [e, s] = c.arr("look.edge") as Vec2; return { body, small, lever, fine: c.p("look.fine"), e, s, rim: c.p("look.rim") }; };
+/** The threaded mouth of a hole that points to -x, its face at x = -face, machined round where a cast hole and its boss would show their
+ *  facets: the thread's crests a little inside the hole, its mouth chamfered, and a spot face out to `spot`, a hair proud of the boss. */
+const mouth = (c: Ctx, r: number, spot: number, face: number, z: number) => {
+  const k = c.kit, { e, s } = look(c), deep = r * .9, crest = r - Math.max(e, r / 8), p = c.p("look.proud");
+  const ring = lathe(k, [[crest, -deep], [r + e / 2, -deep], [r + e / 2, -e], [spot - s, -e], [spot, -e + s], [spot, p * 2 - s, s], [crest + e * 1.5, p * 2], [crest, p * 2 - e * 1.5]], BIG);
+  return k.translate(k.rotate(ring, [0, 1, 0], -Math.PI / 2), [-face, 0, z]);
+};
 /** A ring with notches all round its outside, from its foot to its top, one of them at the back where its pin goes in: the rings that set how
  *  the valve pops and shuts. */
 function notched(c: Ctx, ro: number, z0: number, z1: number, wide: number, deep: number, count: number, profile: Field) {
@@ -20,15 +27,16 @@ function notched(c: Ctx, ro: number, z0: number, z1: number, wide: number, deep:
 export const components: GroupModule["components"] = {
   C_steam_line(c) {
     const k = c.kit, floor = -c.p("stack.platform"), [od, wall] = c.arr("line.pipe") as Vec2, [thick, hub, neck] = c.arr("line.flange") as Vec3, [gt, gd] = c.arr("line.gasket") as Vec2;
-    const [fd, ft] = c.arr("body.inlet_flange") as Vec2, [bc, hole, sd] = c.arr("body.inlet_bolting") as Vec3, n = c.p("body.inlet_bolts"), [flats, nh, out] = c.arr("line.nut") as Vec3, { e, s, fine } = look(c), ri = od / 2 - wall;
-    const top = -gt, under = top - thick, flange = turned(k, [[ri, floor], [od / 2, floor], [od / 2, under - neck], [hub / 2, under - e * 4], [hub / 2 + e * 8, under], [fd / 2 - e, under], [fd / 2, under + e], [fd / 2, top - e], [fd / 2 - e, top], [ri, top]], n * 8, { holes: { count: n, pitch: bc / 2, radius: hole / 2, sides: SMALL } });
+    const [fd, ft] = c.arr("body.inlet_flange") as Vec2, [bc, hole, sd] = c.arr("body.inlet_bolting") as Vec3, n = c.p("body.inlet_bolts"), [flats, nh, out] = c.arr("line.nut") as Vec3, { e, s, fine, rim } = look(c), ri = od / 2 - wall, [si, sw, sh] = c.arr("line.sleeve") as Vec3;
+    const top = -gt, under = top - thick, flange = turned(k, [[ri, floor], [od / 2, floor], [od / 2, under - neck], [hub / 2, under - e * 4], [hub / 2 + e * 8, under], [fd / 2 - rim, under], [fd / 2, under + rim], [fd / 2, top - rim], [fd / 2 - rim, top], [ri, top]], n * 8, { holes: { count: n, pitch: bc / 2, radius: hole / 2, sides: SMALL } });
+    const sleeve = lathe(k, [[si / 2, floor], [si / 2 + sw + e, floor], [si / 2 + sw + e, floor + e], [si / 2 + sw, floor + e], [si / 2 + sw, floor + sh, s], [si / 2, floor + sh, s]], BIG);
     const gasket = lathe(k, [[od / 2, top, s], [gd / 2, top, s], [gd / 2, 0, s], [od / 2, 0, s]], BIG), heads = circle(n, bc / 2, 0, Math.PI / n);
-    const studs = at(k, stud(k, sd / 2, under - nh - out, ft + nh + out, e), heads), nuts = at(k, nut(k, flats, nh, sd, fine), heads.map(([x, y]) => [x, y, under - nh] as Vec3));
-    return [k.part("pipe_steel", k.rotate(flange, [0, 0, 1], Math.PI / n)), k.part("gasket", gasket), k.part("fastener", studs, nuts)];
+    const studs = at(k, stud(k, sd / 2, under - nh - out, ft + nh + out, rim), heads), nuts = at(k, nut(k, flats, nh, sd, fine), heads.map(([x, y]) => [x, y, under - nh] as Vec3));
+    return [k.part("pipe_steel", k.rotate(flange, [0, 0, 1], Math.PI / n)), k.part("gasket", gasket), k.part("fastener", studs, nuts), k.part("platform_steel", sleeve)];
   },
 
   C_body(c) {
-    const k = c.kit, { body: cell, fine, e } = look(c), [fil] = c.arr("body.fillet") as Vec2, [fd, ft] = c.arr("body.inlet_flange") as Vec2, [bc, hole, sd] = c.arr("body.inlet_bolting") as Vec3, nIn = c.p("body.inlet_bolts");
+    const k = c.kit, { body: cell, fine, e, s, rim } = look(c), [fil] = c.arr("body.fillet") as Vec2, [fd, ft] = c.arr("body.inlet_flange") as Vec2, [bc, hole, sd] = c.arr("body.inlet_bolting") as Vec3, nIn = c.p("body.inlet_bolts");
     const [neck, b0] = c.arr("body.neck") as Vec2, [bo, bi, , b1, floor] = c.arr("body.belly") as number[] as [number, number, number, number, number], [ld, l0, l1] = c.arr("body.lip") as Vec3;
     const [eb, ew, ey0, et] = c.arr("body.ears") as number[] as [number, number, number, number], [h0, h1] = c.arr("body.ear_heights") as Vec2, rib = c.p("body.rib"), place = c.p("rods.place"), thin = c.arr("rods.rod")[0]!;
     const [ono, oni, ofx] = c.arr("body.outlet_neck") as Vec3, [ofd, oft] = c.arr("body.outlet_flange") as Vec2, [obc, ohole] = c.arr("body.outlet_bolting") as Vec2, nOut = c.p("body.outlet_bolts"), [oz, ox] = c.arr("stack.outlet") as Vec2;
@@ -39,27 +47,32 @@ export const components: GroupModule["components"] = {
     // between the two arms behind the rod), the bosses of the ring pins, drain and plugs
     const p = c.p("look.proud"), ear = (z: number) => join(fil / 2, rod([0, place, z + p], [0, place, z + et - p], eb / 2, e * 3), block([-ew / 2, ey0, z + e * 2], [ew / 2, place, z + et - e * 2], e * 3));
     const web = block([-rib / 2, ey0, h0 + et / 2], [rib / 2, place - thin / 2 - e * 2, h1 + et / 2], e * 2);
-    const ears = both(join(fil, ear(h0), ear(h1), web), 1);
-    const shell = join(fil * 2, join(fil * 3, rod([0, 0, ft / 2], [0, 0, b0 + fil], neck / 2), rod([0, 0, b0], [0, 0, b1], bo / 2, fil)), along(0, ofx + e, oz, ono / 2));
+    const ears = both(join(fil, ear(h0), ear(h1), web), 1), [hubL, hubOut, rfH, rfD] = c.arr("body.outlet_hub") as number[] as [number, number, number, number], [bowl, bowlAt] = c.arr("body.outlet_bowl") as Vec2;
+    const belly = join(0, rod([0, 0, b0], [0, 0, b1], bo / 2, fil), rod([0, 0, b1 - fil * 2], [0, 0, b1], bo / 2, e));
+    const outlet = join(fil, within(0, limb([bowlAt, 0, oz], [ofx - hubL, 0, oz], bowl / 2, ono / 2), behind([ofx - hubL, 0, 0], [1, 0, 0])), along(bowlAt, ofx + e, oz, ono / 2));
+    const shell = join(fil * 3, join(fil * 3, rod([0, 0, ft / 2], [0, 0, b0 + fil], neck / 2), belly), outlet);
     const plugBosses = both(join(0, rod([-gx, 0, oz], [-gx, gyb, oz], gd / 2, e * 2), rod([gx, 0, oz], [gx, gyf, oz], gd / 2, e * 2)), 1);
     const bosses = join(0, along(-bi / 2, -pout, pz0, boss / 2, e * 2), along(-bi / 2, -pout, pz1, boss / 2, e * 2), along(-bi / 2, -dout, dz, dd / 2 + boss / 4, e * 2), plugBosses);
-    const outside = join(fil / 2, join(e * 2, rod([0, 0, 0], [0, 0, ft], fd / 2, e * 2), shell), ears, bosses, along(ofx, ox, oz, ofd / 2, e * 2));
+    const outside = join(fil, join(e * 2, rod([0, 0, 0], [0, 0, ft], fd / 2, rim), shell), ears, bosses);
     // inside: the chamber with the lip the guide hangs on, the bore the nozzle is screwed into, the outlet, the holes
     const chamber = spun([[0, b0 + floor], [bi / 2 - fil, b0 + floor], [bi / 2, b0 + floor + fil], [bi / 2, l0], [ld / 2, l0 + e], [ld / 2, l1], [bi / 2, l1], [bi / 2, b1 + fil], [0, b1 + fil]]);
-    const outletHoles = moved(turnedBy(ringed(rod([obc / 2, 0, -oft], [obc / 2, 0, oft], ohole / 2), nOut, Math.PI / nOut), 1, Math.PI / 2), [ofx, 0, oz]);
-    const holes = join(0, ringed(rod([bc / 2, 0, -ft], [bc / 2, 0, ft * 2], hole / 2), nIn, Math.PI / nIn), outletHoles,
+    const holes = join(0, ringed(rod([bc / 2, 0, -ft], [bc / 2, 0, ft * 2], hole / 2), nIn, Math.PI / nIn),
       ringed(rod([studC / 2, 0, b1 - studDeep], [studC / 2, 0, b1 + fil], studD / 2), nStud, Math.PI / nStud), both(rod([0, place, h0 - et], [0, place, h1 + et * 2], thin / 2 + e / 4), 1),
       along(-pout - fil, -bi / 2 + fil, pz0, pd / 2), along(-pout - fil, -bi / 2 + fil, pz1, pd / 2), along(-dout - fil, -bi / 2 + fil, dz, dd / 2));
-    const inside = join(fil / 2, chamber, rod([0, 0, -fil], [0, 0, b0 + floor + fil], c.p("body.inlet_bore") / 2), along(0, ox + fil, oz, oni / 2));
-    const cast = solidOf(k, cut(outside, e * 2, inside, holes), { min: [-Math.max(pout, fd / 2) - e, -place - eb / 2 - e, 0], max: [ox + e, place + eb / 2 + e, Math.max(b1, oz + ofd / 2)], cell, fine, crease: 40 });
+    const inside = join(fil * 2, chamber, rod([0, 0, -fil], [0, 0, b0 + floor + fil], c.p("body.inlet_bore") / 2), along(0, ox + fil, oz, oni / 2));
+    const cast = solidOf(k, cut(outside, e * 2, inside, holes), { min: [-Math.max(pout, fd / 2) - e, -place - eb / 2 - e, 0], max: [ofx + e * 2, place + eb / 2 + e, Math.max(b1, oz + bowl / 2)], cell, fine, crease: 40 });
+    // the outlet flange, turned, from its hub that grows out of the neck to its raised face; its bolt holes drilled through
+    const flange = turned(k, [[oni / 2 + p, -hubL], [ono / 2 - p, -hubL], [ono / 2 + hubOut, -e * 2], [ono / 2 + hubOut + e * 2, 0], [ofd / 2 - rim, 0], [ofd / 2, rim], [ofd / 2, oft - rim], [ofd / 2 - rim, oft], [rfD / 2, oft], [oni / 2 + p, oft]], nOut * 8, { holes: { count: nOut, pitch: obc / 2, radius: ohole / 2, sides: SMALL } });
+    const face = lathe(k, [[oni / 2 + p, oft - e], [rfD / 2, oft - e], [rfD / 2, oft + rfH, s], [oni / 2 + p, oft + rfH, s]], BIG);
+    const outletFlange = k.translate(k.rotate(k.rotate(flange, [0, 0, 1], Math.PI / nOut), [0, 1, 0], Math.PI / 2), [ofx, 0, oz]), outletFace = k.translate(k.rotate(face, [0, 1, 0], Math.PI / 2), [ofx, 0, oz]);
     // what is screwed into it: studs of the cover plate, the ring pins with their seals, service plugs; the nuts on the inlet studs
-    const coverStuds = at(k, stud(k, studD / 2, b1 - studDeep, ctop + cnh + studOut, e / 2), circle(nStud, studC / 2, 0, Math.PI / nStud));
+    const coverStuds = at(k, stud(k, studD / 2, b1 - studDeep, ctop + cnh + studOut, e), circle(nStud, studC / 2, 0, Math.PI / nStud));
     const lro = c.arr("lower_ring.ring")[0]! / 2, lrd = c.arr("lower_ring.notches")[1]!, uro = c.arr("guide.upper_ring")[0]! / 2, urd = c.arr("guide.notches")[1]!;
     const pin = (z: number, tip: number) => k.translate(k.rotate(k.merge(stud(k, pd / 2, 0, pout - tip - fil, e / 2), stud(k, pd / 5, pout - tip - fil - e, pout - tip, e / 4), k.translate(hex(k, pd * 3 / 2, pd / 2), [0, 0, -pd / 2])), [0, 1, 0], Math.PI / 2), [-pout, 0, z]);
     const plug = (x: number, y: number) => k.translate(k.rotate(hex(k, gd * 2 / 3, gd / 4), [1, 0, 0], -Math.PI / 2), [x, y, oz]), plugs = k.merge(plug(-gx, gyb), plug(gx, gyf));
     const [sealD, sealT] = c.arr("release.seal") as Vec2, seal = (z: number) => k.translate(k.rotate(k.cylinder(sealD / 2, sealT, { segments: SMALL }), [1, 0, 0], Math.PI / 2), [-pout - pd / 4, sealT / 2, z - pd * 3 / 4 - sealD / 2]);
     const inletNuts = at(k, nut(k, ...(c.arr("line.nut").slice(0, 2) as Vec2), sd, fine), circle(nIn, bc / 2, ft, Math.PI / nIn));
-    return [k.part("cast_paint", cast), k.part("fastener", coverStuds, pin(pz0, lro - lrd + p * 2), pin(pz1, uro - urd + p * 2), plugs, k.mirrorY(plugs), inletNuts), k.part("lead_seal", seal(pz0), seal(pz1))];
+    return [k.part("cast_paint", cast, outletFlange), k.part("machined", outletFace, mouth(c, dd / 2, dd / 2 + boss / 4 - e * 2, dout, dz)), k.part("fastener", coverStuds, pin(pz0, lro - lrd + p * 2), pin(pz1, uro - urd + p * 2), plugs, k.mirrorY(plugs), inletNuts), k.part("lead_seal", seal(pz0), seal(pz1))];
   },
 
   C_nozzle(c) {
@@ -111,12 +124,12 @@ export const components: GroupModule["components"] = {
     const k = c.kit, { small: cell, fine, e, s } = look(c), [fil] = c.arr("body.fillet") as Vec2, b1 = c.arr("body.belly")[3]!, [cd, ctop] = c.arr("cover.cover") as Vec2, [hd, hdeep] = c.arr("cover.hollow") as Vec2, hole = c.p("cover.hole");
     const [bd, bh] = c.arr("cover.boss") as Vec2, [vd, vb, vz, vx, vfrom] = c.arr("cover.vent") as number[] as [number, number, number, number, number], [studD, studC] = c.arr("body.studs") as number[] as [number, number], n = c.p("body.stud_count"), [nf, nh] = c.arr("cover.nut") as Vec2;
     const foot = coverFoot(c), gap = c.p("look.proud"), [bo, bi] = c.arr("body.belly") as Vec2;
-    const plate = join(fil / 2, rod([0, 0, foot], [0, 0, ctop], cd / 2, e * 2), rod([0, 0, ctop - e], [0, 0, ctop + bh], bd / 2, e * 2));
+    const plate = join(fil / 2, rod([0, 0, b1 + gap], [0, 0, ctop], cd / 2, e), rod([0, 0, ctop - e], [0, 0, ctop + bh], bd / 2, e * 2));
     const ventBar = rod([-cd / 4, 0, vz], [-vx, 0, vz], vd / 2, e * 2), vent = within(0, ventBar, behind([-vfrom, 0, 0], [1, 0, 0]));
-    const f = cut(join(e, plate, vent), e, rod([0, 0, foot - e], [0, 0, foot + hdeep], hd / 2, e), rod([0, 0, foot - e], [0, 0, ctop + bh * 2], hole / 2), rod([-hd / 4, 0, vz], [-vx - e, 0, vz], vb / 2),
-      ringed(rod([studC / 2, 0, foot - e], [studC / 2, 0, ctop + e], studD / 2 + e / 2), n, Math.PI / n));
+    const f = cut(join(e, plate, vent), e, rod([0, 0, foot - e], [0, 0, foot + hdeep], hd / 2, e), rod([0, 0, b1], [0, 0, foot], bo / 2 - e + gap), rod([0, 0, foot - e], [0, 0, ctop + bh * 2], hole / 2), rod([-vx + vb / 2, 0, vz], [-vx - e, 0, vz], vb / 2), rod([-hd / 4, 0, vz], [-vx, 0, vz], vb / 4),
+      ringed(rod([studC / 2, 0, b1 - e], [studC / 2, 0, ctop + e], studD / 2 + e / 2), n, Math.PI / n));
     const cast = solidOf(k, f, { min: [-vx - e, -cd / 2 - e, Math.min(b1, vz - vd / 2)], max: [cd / 2 + e, cd / 2 + e, ctop + bh], cell, fine, crease: 40 });
     const gasket = k.rotate(turned(k, [[bi / 2 + e, b1 + gap], [bo / 2 - e, b1 + gap], [bo / 2 - e, foot], [bi / 2 + e, foot]], n * 8, { holes: { count: n, pitch: studC / 2, radius: studD / 2 + e / 2, sides: SMALL } }), [0, 0, 1], Math.PI / n);
-    return [k.part("cast_paint", cast), k.part("fastener", at(k, nut(k, nf, nh, studD + s, fine), circle(n, studC / 2, ctop, Math.PI / n))), k.part("gasket", gasket)];
+    return [k.part("cast_paint", cast), k.part("fastener", at(k, nut(k, nf, nh, studD + s, fine), circle(n, studC / 2, ctop, Math.PI / n))), k.part("gasket", gasket), k.part("machined", mouth(c, vb / 2, vd / 2 - e * 2, vx, vz))];
   },
 };
