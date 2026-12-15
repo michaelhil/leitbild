@@ -122,7 +122,7 @@ removable = false
 is = "machine-part"
 label = "Upper casing"
 [types.casing-upper.properties]
-function = { value = "Closes the pump from above. Two lugs on its crown take the shackles; their holes are only 12.5 mm wide, so a pin may have 12 at most." }
+function = { value = "Closes the pump from above. Two lugs on its crown take the shackles. Their holes are 12.5 mm wide ([1] p. 18), so only a small bow shackle goes in; the lugs are drawn thin enough for one (our own)." }
 material = { value = "Grey cast iron", class = "document", evidence = "[1] p. 8." }
 mass = { value = "255 kg", range = 45, class = "computed", evidence = "No open source gives it for this pump. It is 18 to 24 % of the whole in eight sizes of another maker ([2] p. 104), middle 21 %. Plan the lift for 300 kg." }
 density = { value = "7200 kg/m3" }

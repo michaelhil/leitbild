@@ -105,7 +105,7 @@ removable = true
 is = "machine-part"
 label = "Terminal box"
 [types.terminal-box.properties]
-function = { value = "Where the three cables end. Seen from the shaft end it leans to the right, and the cables come in from below; it opens for checking that nothing is live." }
+function = { value = "Where the three cables end. Seen from the shaft end it leans to the right, and the cables come in from below. It stays shut for mechanical work: proving the motor dead is done at its switchboard." }
 material = { value = "Steel, welded", class = "document", evidence = "[1] p. 20." }
 mass = { value = "130 kg", range = 50 }
 removable = true
