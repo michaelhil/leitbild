@@ -64,7 +64,7 @@ rod-travel = { value = "25 mm", unit = "mm", range = 5, label = "How far the tri
 opening-force = { value = "19.3 kN", unit = "kN", allowed = [14.1, 31.6], label = "Pull on the stem to open it against full steam pressure", class = "document", evidence = "[3] p. 29: 4,350 lbf, for the pressure difference alone; with the steam shut off before it, next to nothing. 5,316 were found in a test (23.6 kN), 7,106 are the most allowed." }
 wheel-torque = { value = "113 N.m", range = 35, label = "Torque on the wheel to open it, against full steam pressure", class = "computed", evidence = "Thread 72, washer at the coupling 41; friction 0.15, own screw. With the pull found in a test and dry grease 177." }
 wheel-force = { value = "741 N", unit = "N", range = 210, label = "Force at the rim to open it, against full steam pressure", class = "computed", evidence = "113 N.m on a wheel of 305 mm, for both hands together. With the pull found in a test and dry grease 1,160." }
-wheel-turns = { value = 7, range = 3, label = "Turns to latch it, and again to open it", class = "computed", evidence = "45 mm on a pitch of 6.35 mm, both ours." }
+wheel-turns = { value = 7, range = 3, label = "Turns to latch it after a trip from fully open, and again to open it", class = "computed", evidence = "45 mm on a pitch of 6.35 mm, both ours." }
 valve-temperature = { value = "422 K", allowed = [386, 422], label = "Coupling in the column, the hottest place a hand holds, after a run", class = "document", evidence = "[3] p. 22: coupling near 300 °F after a run. At rest 272 °F there and 235 °F at the nut, on a valve that always has steam before it; ours waits with the steam shut off and is cooler." }
 casing-temperature = { value = "568 K", range = 2, label = "Body, flanges and cover nuts, with steam before it", class = "computed", evidence = "The saturation temperature at 7.83 MPa gauge, 7.93 MPa absolute (steam tables, IAPWS-IF97): 567.6 K. They carry the steam itself, bare: that hot after a run, and all the time while steam stands before the valve." }
 # looking after it
@@ -110,7 +110,7 @@ material = "Cast steel"
 is = "machine-part"
 label = "Main disc"
 [types.main-disc.properties]
-function = { value = "Shuts downwards onto the seat. Steam helps it to shut and holds it shut. It slides like a piston in a sleeve, and the steam above it, in the balancing chamber, presses it down.", class = "document", evidence = "[6] p. 9: made to shut with the steam; [1] p. 1, 2: the balancing chamber and the main disc." }
+function = { value = "Shuts downwards onto the seat. Steam helps it to shut and holds it shut. It slides like a piston in a sleeve, and the steam above it, in the balancing chamber, presses it down. The chamber empties through the pilot; the way to it is drawn as a scheme, where real discs have balance holes.", class = "document", evidence = "[6] p. 9: made to shut with the steam; [1] p. 1, 2: the balancing chamber and the main disc." }
 material = "Stainless steel, hard-faced at the seat"
 mass = { value = "1.3 kg", range = 0.45, class = "computed", evidence = "From the sizes drawn." }
 
@@ -323,7 +323,7 @@ count = "2 count"
 is = "machine-part"
 label = "Platform"
 [types.platform.properties]
-function = { value = "Stands for the plant's own platform beside the valve, from which the wheel is turned: 0.8 m high, with a rail on its far side and steps at one end. Ours." }
+function = { value = "Stands for the plant's own platform beside the valve, from which the wheel is turned: 0.8 m high, a grating on steel, with a rail on its far side, a toe board along its open edge towards the valve and steps at one end. Ours." }
 material = "Galvanised steel"
 
 [parts]
