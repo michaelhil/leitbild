@@ -21,8 +21,8 @@ export const box = (c: Ctx, [x0, x1, y0, y1, z0, z1]: number[], bevel = 0): Mesh
 export function side(c: Ctx, o: Vec2[], y0: number, y1: number, bevel = 0, holes: Vec2[][] = []): Mesh {
   const k = c.kit, t = y1 - y0; return k.translate(k.rotate(holes.length ? pierced(k, o, holes, t, bevel) : k.extrude(o, t, { bevel }), [1, 0, 0], Math.PI / 2), [0, y1, 0]);
 }
-/** A plate seen from behind [y, z], between two places along the machine. */
-export const across = (c: Ctx, o: Vec2[], x0: number, x1: number, bevel = 0): Mesh => { const k = c.kit, m = k.extrude(o, x1 - x0, { bevel }), P = m.positions, N = m.normals; for (const a of [P, N]) for (let i = 0; i < a.length; i += 3) [a[i], a[i + 1], a[i + 2]] = [a[i + 2]!, a[i]!, a[i + 1]!]; return k.translate(m, [x0, 0, 0]); };
+/** A plate seen from behind [y, z], between two places along the machine, with holes in it. */
+export const across = (c: Ctx, o: Vec2[], x0: number, x1: number, bevel = 0, holes: Vec2[][] = []): Mesh => { const k = c.kit, m = holes.length ? pierced(k, o, holes, x1 - x0, bevel) : k.extrude(o, x1 - x0, { bevel }), P = m.positions, N = m.normals; for (const a of [P, N]) for (let i = 0; i < a.length; i += 3) [a[i], a[i + 1], a[i + 2]] = [a[i + 2]!, a[i]!, a[i + 1]!]; return k.translate(m, [x0, 0, 0]); };
 /** A plate seen from above [x, y], with holes in it. */
 export const flat = (c: Ctx, o: Vec2[], z0: number, z1: number, bevel = 0, holes: Vec2[][] = []): Mesh => { const k = c.kit; return k.translate(holes.length ? pierced(k, o, holes, z1 - z0, bevel) : k.extrude(o, z1 - z0, { bevel }), [0, 0, z0]); };
 export const rect = (x0: number, x1: number, y0: number, y1: number): Vec2[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
