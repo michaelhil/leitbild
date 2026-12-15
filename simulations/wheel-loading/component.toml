@@ -33,7 +33,7 @@ oil-efficiency = { value = 0.88, range = 0.05, label = "Share of the engine's wo
 load-ahead = { value = "0.87 m", range = 0.1, class = "computed", label = "Middle of a full load: along the bucket's floor from its pins", evidence = "Worked out from the inside of the bucket, rolled back, 5.5 m³ in it. That is 0.3 m ahead of the pins with the boom level." }
 load-above = { value = "0.34 m", range = 0.1, class = "computed", label = "Middle of a full load: square to the floor from the pins", evidence = "As the line before." }
 front-mass = { value = "13550 kg", range = 1000, label = "Front half with arms and bucket", evidence = "Own split of the stated weight. The sum and two of the three stated tipping loads are met with it." }
-arms-mass = { value = "5620 kg", range = 900, label = "Boom, crank, links and bucket", class = "computed", evidence = "The parts' weights added up." }
+arms-mass = { value = "5830 kg", range = 900, label = "Boom, crank, links and bucket", class = "computed", evidence = "The parts' weights added up." }
 middle-height = { value = "1.35 m", range = 0.15, label = "Middle of the weight above the ground", evidence = "Own estimate." }
 # what can touch the lorry or the wall: boxes along the machine, five numbers each: from and to ahead of the joint between the halves, half its width, from and to above the ground
 hull-rear = { unit = "m", class = "computed", label = "Rear half: counterweight, hood, decks and tanks, tyres, cab, mirrors", evidence = "The outer sizes of the model's own parts.", value = [-4.09, -3.32, 1.4, 0.8, 1.7, -3.89, -1.31, 0.78, 0.55, 3.57, -2.96, -0.05, 1.59, 0.52, 3.28, -2.78, -0.92, 1.57, 0, 1.79, -1.13, 0.68, 0.94, 1.89, 3.89, 0.39, 0.6, 1.5, 3.1, 3.59] }
