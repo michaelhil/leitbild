@@ -96,7 +96,7 @@ joints = ["J_rear_door_right"]
 parent = "C_emergency_ambulance"
 group = "doors"
 label = "Side door"
-joints = ["J_side_door_out", "J_side_door_back"]
+joints = ["J_side_door_out", "J_side_door"]
 
 # ---- cab
 [nodes.C_cab]
@@ -293,7 +293,7 @@ stand = ["trim.rear_step[0] - 0.04", "layout.oxygen_supply[1] - oxygen.apart - 0
 on = "ground"
 
 [joints]
-# the doors: 0 is shut. The side door first moves out, then back along the side
+# the doors: 0 is shut. The side door goes out as fast as it goes back until it is clear of the side, then back along it
 [joints.J_rear_door_left]
 type = "revolute"
 axis = [0, 0, -1]
@@ -304,6 +304,7 @@ neutral = "rear_door.open[0]"
 kind = "adjustment"
 evidence = "inferred"
 locked = false
+says = ["Shut", "Open"]
 [joints.J_rear_door_right]
 type = "revolute"
 axis = [0, 0, 1]
@@ -314,6 +315,7 @@ neutral = "rear_door.open[0]"
 kind = "adjustment"
 evidence = "inferred"
 locked = false
+says = ["Shut", "Open"]
 [joints.J_side_door_out]
 type = "prismatic"
 axis = [0, -1, 0]
@@ -322,8 +324,9 @@ upper = "side_door.travel[0]"
 neutral = "side_door.travel[0]"
 kind = "adjustment"
 evidence = "inferred"
-locked = false
-[joints.J_side_door_back]
+locked = true
+follows = { joint = "J_side_door", points = [["0", "0"], ["side_door.travel[0]", "side_door.travel[0]"], ["side_door.travel[1]", "side_door.travel[0]"]] }
+[joints.J_side_door]
 type = "prismatic"
 axis = [-1, 0, 0]
 lower = "0"
@@ -332,9 +335,10 @@ neutral = "side_door.travel[1]"
 kind = "adjustment"
 evidence = "inferred"
 locked = false
+says = ["Shut", "Open"]
 
 [motion]
 J_rear_door_left = ["C_rear_door_left"]
 J_rear_door_right = ["C_rear_door_right"]
 J_side_door_out = ["C_side_door"]
-J_side_door_back = ["C_side_door"]
+J_side_door = ["C_side_door"]

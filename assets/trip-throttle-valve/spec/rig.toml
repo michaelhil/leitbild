@@ -263,6 +263,7 @@ neutral = "0"
 kind = "adjustment"
 evidence = "seen"
 locked = false
+says = ["Shut", "Open"]
 [joints.J_stem]
 type = "prismatic"
 axis = [0, 0, 1]
@@ -292,6 +293,7 @@ neutral = "0"
 kind = "adjustment"
 evidence = "seen"
 locked = false
+says = ["Tripped", "Latched"]
 [joints.J_latch]
 type = "revolute"
 axis = [0, -1, 0]
@@ -313,6 +315,7 @@ neutral = "0"
 kind = "adjustment"
 evidence = "seen"
 locked = false
+says = ["Holds", "Lets go"]
 [joints.J_hook_plunger]
 type = "prismatic"
 axis = [0, 0, 1]
@@ -332,6 +335,7 @@ neutral = "0"
 kind = "adjustment"
 evidence = "seen"
 locked = false
+says = ["Down", "Up"]
 [joints.J_rod]
 type = "prismatic"
 axis = [1, 0, 0]
@@ -342,6 +346,7 @@ neutral = "0"
 kind = "adjustment"
 evidence = "seen"
 locked = false
+says = ["Reset", "Tripped"]
 [joints.J_head_lever]
 type = "revolute"
 axis = [0, 1, 0]
@@ -362,6 +367,7 @@ neutral = "0"
 kind = "adjustment"
 evidence = "seen"
 locked = false
+says = ["Down", "Up"]
 [joints.J_trip_lever]
 type = "revolute"
 axis = [0, 1, 0]

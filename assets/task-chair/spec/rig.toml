@@ -209,6 +209,7 @@ neutral = "0"
 kind = "adjustment"
 evidence = "assumed"
 locked = false
+says = ["Upright", "Back"]
 
 # ------------------------------------------------------------------------------------------------ expected motion
 [motion]
