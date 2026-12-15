@@ -6,8 +6,10 @@ import { button, h } from "./dom.ts";
 import { store, stored } from "./room-controls.ts";
 
 type Sounds = NonNullable<Simulation["sounds"]>;
-/** How loud each voice is at its loudest, as a share of what a loudspeaker can: all at once stay below 1, so that nothing is ever cut off. */
+/** How loud each voice is at its loudest, as a share of what a loudspeaker can: all at once seldom pass 1, for the stones fall as chance has it. */
 const LOUD = { beat: .21, clatter: .15, oil: .06, rolls: .6, slips: .5, knock: .38, horn: .145, back: .5 };
+/** Up to here the sum of them is heard as it is; what is louder is pressed into the room above it, and never gets past both together: so nothing is ever cut off. */
+const PLAIN = .75, ROOM = .18, LIMIT = Float32Array.from({ length: 2049 }, (_, i) => { const x = i / 1024 - 1, over = Math.abs(x) - PLAIN; return over <= 0 ? x : Math.sign(x) * (PLAIN + ROOM * (1 - Math.exp(-over / ROOM))); });
 /** Seconds in which a voice gets two thirds of the way to where it should be: no jump is heard; after which all is silent if nothing more is told; one sound of the signal and its pause. */
 const FOLLOW = .04, LEFT = .25, PULSE = 1;
 const KEPT = "synergon.driveSound", part = (x: number, most = 1) => Math.min(1, Math.max(0, x / most));
@@ -15,7 +17,7 @@ const KEPT = "synergon.driveSound", part = (x: number, most = 1) => Math.min(1, 
 /** The voices in an audio context. What it gives back is told how the run stands, many times a second, or nothing: then it is silent at once. */
 export function voices(ctx: BaseAudioContext, sounds: Sounds): (is?: Read) => void {
   const to = (p: AudioParam, value: number, follow = FOLLOW, at = ctx.currentTime) => p.setTargetAtTime(value, at, follow), rate = ctx.sampleRate;
-  const gain = (into: AudioNode, value = 0) => { const g = ctx.createGain(); g.gain.value = value; g.connect(into); return g; }, all = gain(ctx.destination);
+  const gain = (into: AudioNode, value = 0) => { const g = ctx.createGain(); g.gain.value = value; g.connect(into); return g; }, limit = ctx.createWaveShaper(), all = gain(limit); limit.curve = LIMIT; limit.connect(ctx.destination);
   const filter = (into: AudioNode, type: BiquadFilterType, hertz: number, q = .7) => { const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = hertz; f.Q.value = q; f.connect(into); return f; };
   const tone = (into: AudioNode, hertz: number, shape?: PeriodicWave) => { const o = ctx.createOscillator(); if (shape) o.setPeriodicWave(shape); else o.type = "sawtooth"; o.frequency.value = hertz; o.connect(into); o.start(); return o; };
   const heap = (seconds: number, of: (t: number) => number) => { const b = ctx.createBuffer(1, seconds * rate, rate), all = b.getChannelData(0); for (let i = 0; i < all.length; i++) all[i] = of(i / rate); return b; };

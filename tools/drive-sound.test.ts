@@ -42,7 +42,10 @@ test("under load it is louder, and so is the pump the harder it presses; without
 test("nothing clicks: where a voice begins or ends no step between two samples is larger than in the sound itself; all at once stay below what a loudspeaker can", async () => {
   for (const is of ["{ beat: 80, effort: 1 }", "{ beat: 80, oil: 1 }", "{ horn: 1 }", "{ rolls: 25 }", "{ slips: 2 }"]) { const [begins, ends, inside] = await heard(4, `t >= 1 && t < 3 ? ${is} : {}`, "jump(d, .9, 1.2), jump(d, 2.95, 3.3), jump(d, 1.3, 2.9)"); expect(Math.max(begins!, ends!) / inside!).toBeLessThan(1.25); }
   const [waits, inside] = await heard(3, "t < 2 ? { beat: 80, effort: 1, horn: 1 } : undefined", "jump(d, 1.95, 2.3), jump(d, 1, 1.9)"); expect(waits! / inside!).toBeLessThan(1.25);
-  expect((await heard(1.5, "{ knock: t > .5 ? 1 : 0 }", "jump(d, 0, 1.5)"))[0]).toBeLessThan(.06); expect((await heard(8, "{ beat: 95, effort: 1, oil: 1, rolls: 30, slips: 5, knock: Math.floor(t), horn: 1, back: -1 }", "peak(d)"))[0]).toBeLessThan(.95);
+  expect((await heard(1.5, "{ knock: t > .5 ? 1 : 0 }", "jump(d, 0, 1.5)"))[0]).toBeLessThan(.06);
+  // all at once, with the stones as chance has them, and with every stone as large as it can be
+  const most = async () => (await heard(8, "{ beat: 95, effort: 1, oil: 1, rolls: 30, slips: 5, knock: Math.floor(t), horn: 1, back: -1 }", "peak(d)"))[0]; expect(await most()).toBeWithin(.6, .95);
+  await page.evaluate("window.chance = Math.random; Math.random = () => chance() < .5 ? 0 : 1; 0"); expect(await most()).toBeWithin(.8, .95); await page.evaluate("Math.random = chance; 0");
 }, 60_000);
 test("told nothing more it is silent by itself within half a second, and at once when the run waits; told again it goes on", async () => {
   const is = "{ beat: 80, effort: 1 }", [, left, again] = await heard(4, `t < 1 || t >= 3 ? ${is} : null`, "0, level(d, 1.5, 3), level(d, 3.3, 4)"); expect(left).toBeLessThan(-70); expect(again).toBeGreaterThan(-24);

@@ -3253,4 +3253,6 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 - The owner, trying the component page: "raise limit, make bucket and arms come-apartable, then push and deploy". The limit of draws is 87 for this asset; its pins are
   parts of their own, and 22 of its parts come off in 29 steps with nothing in the way (`tools/ways.ts`).
 - An address in a list of sources reads "link" on the component pages and no longer the site's name.
+- The last full check failed once, on the sound: with the stones as chance has them, 2 of 60 runs passed what a loudspeaker can. The sum of the voices now has an
+  upper bound that nothing passes, and the test tries it with every stone as large as it can be.
 - Open: nobody from the trade has seen it; a rig does not drive it yet; no lesson on the remote station and none on the walk round the machine.
