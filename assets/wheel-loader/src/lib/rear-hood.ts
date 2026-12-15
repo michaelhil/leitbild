@@ -4,7 +4,7 @@ import type { Ctx } from "../../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../../generator/kit.ts";
 import { pierced } from "../../../../generator/skin.ts";
 import { add, cross, mul, norm, type Vec2, type Vec3 } from "../../../../generator/math.ts";
-import { at, box, flat, hollowRib, pair, rect, rib, round, sheet, side, table, tube, type Station } from "./rear-form.ts";
+import { at, box, field as fan, flat, hollowRib, pair, rect, rib, round, sheet, side, table, tube, type Station } from "./rear-form.ts";
 
 const BODY = "body_yellow", GREY = "panel_grey", MESH = "tyre_black", RED = "signal_red";
 const mix = (a: number, b: number, f: number) => a + (b - a) * f;
@@ -40,9 +40,10 @@ function lid(c: Ctx): Part[] {
   const k = c.kit, sec = table(c, "hood.section"), t = table(c, "hood.lid"), beside = c.p("hood.lid_band"), [a, b, d, e, ha, hb] = c.arr("hood.lid_mesh") as number[], xs = [...t.map((r) => r[0]!), a!, b!, d!, e!].sort((p, q) => p - q), [deep, thick, pitch, under] = c.arr("hood.lid_mesh_in") as number[], [step, high, proud] = c.arr("hood.bars") as Vec3;
   const half = xs.map((x): Vec2[] => { const [crest, foot, z, band] = at(t, x) as [number, number, number, number], s = at(sec, x), m = x === a || x === e ? ha! : x >= b! && x <= d! ? hb! : crest * beside; return [[s[0]!, s[1]!], [foot, s[1]! + band], [crest, z], [m, z]]; });
   const lines = [...[0, 1, 2, 3].map((j) => half.map((h, i): Vec3 => [xs[i]!, -h[j]![0], h[j]![1]])), ...[3, 2, 1, 0].map((j) => half.map((h, i): Vec3 => [xs[i]!, h[j]![0], h[j]![1]]))], i0 = xs.indexOf(a!), i1 = xs.indexOf(e!), z = (x: number) => at(t, x)[2]! - deep!;
+  const rim: Vec2[] = [[a!, ha!], [b!, hb!], [d!, hb!], [e!, ha!], [e!, -ha!], [d!, -hb!], [b!, -hb!], [a!, -ha!]], wall = sheet([0, deep!].map((s) => rim.map(([x, y]): Vec3 => [x, y, at(t, x)[2]! - s])), thick!, { wrap: true });
   const net = [a! - under!, ...xs.slice(i0, i1 + 1), e! + under!], bars: Mesh[] = []; for (let x = a! + step; x < e! - high; x += step) { const h = hb! - Math.max(0, b! - x, x - d!); bars.push(slat(c, [[x, -h, z(x)], [x, h, z(x)]], [high, 0, z(x + high) - z(x)], [0, 0, proud])); }
   const long: Mesh[] = []; for (let y = -pitch! * 2; y < hb!; y += pitch!) long.push(slat(c, [a!, ...t.map((r) => r[0]!).filter((x) => x > a! && x < e!), e!].map((x): Vec3 => [x, y, z(x)]), [0, high, 0], [0, 0, proud]));
-  return [k.part(GREY, sheet(lines, c.p("hood.sheet"), { open: (i, j) => j === 3 && i >= i0 && i < i1, crease: 28 })), k.part(MESH, sheet([-hb! - under!, hb! + under!].map((y) => net.map((x): Vec3 => [x, y, z(x)])), thick!), ...bars, ...long)];
+  return [k.part(GREY, sheet(lines, c.p("hood.sheet"), { open: (i, j) => j === 3 && i >= i0 && i < i1, crease: 28 }), wall), k.part(MESH, sheet([-hb! - under!, hb! + under!].map((y) => net.map((x): Vec3 => [x, y, z(x)])), thick!), ...bars, ...long)];
 }
 
 function tail(c: Ctx): Part[] {
@@ -62,8 +63,8 @@ function tail(c: Ctx): Part[] {
   const v = c.arr("hood.visor") as Vec3[], vh = c.arr("hood.visor_half") as number[], bow = c.p("hood.visor_bow"), vy = [...vh.slice().reverse(), ...vh.slice(1).map((y) => -y)], V = (p: Vec3, y: number, d = 0): Vec3 => [p[0] + bow * (y / vh.at(-1)!) ** 2 + d, y, p[2] || p[1]], [sd, post] = c.arr("hood.slot_in") as Vec2, slot = vh.at(-2)!;
   const vl = v.map((p) => vy.map((y) => V(p, y))), hood = sheet(vl, c.p("hood.sheet"), { open: (i, j) => j === 1 && Math.abs(vy[i]!) <= slot && Math.abs(vy[i + 1]!) <= slot, crease: 35 }), inside = vy, dark = sheet([v[0]!, v[3]!].map((p) => inside.map((y) => V(p, y, sd))), thin!), net: Mesh[] = [];
   for (let z = v[1]![1] + pitch / 2; z < v[2]![1]; z += pitch) { const x = mix(v[1]![0], v[2]![0], (z - v[1]![1]) / (v[2]![1] - v[1]![1])); net.push(slat(c, [vh[2]!, 0, -vh[2]!].map((y) => V([x, z, 0], y, sd)), [0, 0, bh], [-proud, 0, 0])); }
-  const posts = pair(c, slat(c, [v[1]!, v[2]!].map((p) => V(p, vh[2]!)), [0, post, 0], [sd, 0, 0])), end = (c.arr("hood.flank_rear") as unknown as Vec2[][])[0]![0]![0], y = flankAt(c), ends = c.arr("hood.cheek_end") as number[], cheek = (table(c, "hood.cheek") as unknown as Vec3[][]).map((l, i): Vec3[] => [...l, [end, y(end, ends[i]!), ends[i]!]]);
-  return [k.part(GREY, sheet(lines, t, { open, crease: 30 }), ledge, behind, plate, hood, ...posts, ...pair(c, sheet(field, 2 * up))), k.part(MESH, sheet([low!, high!].map((z) => mid.map((y) => P(y, z, deep!))), thin!), dark, ...bars, ...net, ...lamps), k.part(RED, red), k.part(BODY, ...pair(c, sheet(cheek.map((l) => l.slice().reverse()), c.p("hood.sheet"), { crease: 50 })))];
+  const [tip, beyond] = c.arr("hood.cheek_top") as [Vec3, Vec3], posts = pair(c, slat(c, [v[1]!, v[2]!].map((p) => V(p, vh[2]!)), [0, post, 0], [sd, 0, 0])), end = (c.arr("hood.flank_rear") as unknown as Vec2[][])[0]![0]![0], y = flankAt(c), ends = c.arr("hood.cheek_end") as number[], cheek = (table(c, "hood.cheek") as unknown as Vec3[][]).map((l, i): Vec3[] => [...l, [end, y(end, ends[i]!), ends[i]!]]);
+  return [k.part(GREY, sheet(lines, t, { open, crease: 30 }), ledge, behind, plate, hood, ...posts, ...pair(c, sheet(field, 2 * up))), k.part(MESH, sheet([low!, high!].map((z) => mid.map((y) => P(y, z, deep!))), thin!), dark, ...bars, ...net, ...lamps), k.part(RED, red), k.part(BODY, ...pair(c, sheet(cheek.map((l) => l.slice().reverse()), c.p("hood.sheet"), { crease: 50 }), fan(c, tip, [beyond, ...cheek.at(-1)!], [t, -t, -t], 50)))];
 }
 /** The part of the strip's width up to which it runs along the frame's face, before it turns into the corner. */
 const beside = (half: Vec3[], end: Vec2) => half.filter((p) => p[0] < end[0] / 5).at(-1)![1] / end[1];
@@ -78,7 +79,7 @@ function stack(c: Ctx): Part[] {
 }
 
 export const stations = (c: Ctx, key: string): Station[] => { const low = c.arr(`${key}_low`) as number[]; return table(c, key).map(([x, z, lz, from, to], i) => ({ up: [x!, z!], low: [low[i]!, lz!], from: from!, to: to! })); };
-export const lip = (c: Ctx, key: string): Mesh[] => hollowRib(c, stations(c, key), c.arr("mudguard_rear.lip_outline") as Vec2[], c.arr("mudguard_rear.lip_inside") as Vec2[], c.p("mudguard_rear.lip_ends"));
+export const lip = (c: Ctx, key: string): Mesh[] => hollowRib(c, stations(c, key), c.arr("mudguard_rear.lip_outline") as Vec2[], c.arr("mudguard_rear.lip_inside") as Vec2[], c.arr("mudguard_rear.lip_ends") as Vec2);
 
 function mudguard(c: Ctx): Part[] {
   const k = c.kit, y = flankAt(c), t = c.p("hood.sheet"), inner = (c.arr("hood.shoulder_inner") as Vec2[]).slice().reverse(), outer = (c.arr("hood.shoulder_outer") as Vec3[]).slice().reverse(), shape = c.arr("hood.shoulder_across") as Vec2[];

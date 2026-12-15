@@ -43,10 +43,11 @@ export function grating(c: Ctx, [x0, x1, y0, y1]: number[], top: number, thick: 
  *  The outline's points are parts of these lengths: [aside 0 to 1, down 0 to 1]. */
 export interface Station { up: Vec2; low: Vec2; from: number; to: number }
 export const rib = (c: Ctx, stations: Station[], outline: Vec2[], crease?: number): Mesh => c.kit.loft(stations.map((s) => outline.map(([a, d]): Vec3 => [s.up[0] + (s.low[0] - s.up[0]) * d, s.from + (s.to - s.from) * a, s.up[1] + (s.low[1] - s.up[1]) * d])), { crease });
-/** The same, hollow: an outline inside the outline, its ends kept back from the ends of the rib by a share of the first and last piece. */
-export function hollowRib(c: Ctx, s: Station[], outer: Vec2[], inner: Vec2[], back: number): Mesh[] {
+/** The same, hollow: an outline inside the outline, its ends kept back from its ends by a share of the first and last piece; where the rib is thinner than a share of its greatest depth it stays solid. */
+export function hollowRib(c: Ctx, s: Station[], outer: Vec2[], inner: Vec2[], [back, share]: Vec2): Mesh[] {
   const mix = (a: Station, b: Station): Station => { const m = (p: number, q: number) => p + (q - p) * back; return { up: [m(a.up[0], b.up[0]), m(a.up[1], b.up[1])], low: [m(a.low[0], b.low[0]), m(a.low[1], b.low[1])], from: m(a.from, b.from), to: m(a.to, b.to) }; };
-  return [rib(c, s, outer), hollow(rib(c, [mix(s[0]!, s[1]!), ...s.slice(1, -1), mix(s.at(-1)!, s.at(-2)!)], inner))];
+  const deep = (a: Station) => Math.hypot(a.low[0] - a.up[0], a.low[1] - a.up[1]), most = Math.max(...s.map(deep)), room = s.filter((a) => deep(a) > most * share);
+  return [rib(c, s, outer), hollow(rib(c, [mix(room[0]!, room[1]!), ...room.slice(1, -1), mix(room.at(-1)!, room.at(-2)!)], inner))];
 }
 
 /** A sheet of one thickness over a grid of places: `lines` run along it, each with the same number of points; it grows inward, away from `out`, with openings where `open` says. */
@@ -55,6 +56,14 @@ export function sheet(lines: Vec3[][], thick: number, o: { open?: (i: number, j:
   const step = (i: number, j: number, di: number, dj: number): Vec3 => { const w = (v: number, d: number, l: number) => (o.wrap && l === n ? (v + d + l) % l : Math.max(0, Math.min(l - 1, v + d))); return sub(P(w(i, di, n), w(j, dj, m)), P(w(i, -di, n), w(j, -dj, m))); };
   const normal = (i: number, j: number) => norm(cross(step(i, j, 1, 0), step(i, j, 0, 1)));
   return lattice(o.wrap ? n : n - 1, m - 1, (i, j, s) => (s ? P(i, j) : add(P(i, j), mul(normal(i, j), -thick))), o);
+}
+
+/** One field of a sheet: corners round a tip, seen from outside, thickened by `into`. */
+export function field(c: Ctx, tip: Vec3, edge: Vec3[], into: Vec3, crease: number): Mesh {
+  const n = edge.length, ring = [tip, ...edge], P = [...ring, ...ring.map((p) => add(p, into))], m = n + 1, t: number[] = [];
+  for (let i = 1; i < n; i++) t.push(0, i, i + 1, m, m + i + 1, m + i);
+  for (let i = 0; i < m; i++) { const j = (i + 1) % m; t.push(i, i + m, j + m, i, j + m, j); }
+  return c.kit.shade(P, t, { orient: true, crease });
 }
 
 /** A faceted body, told by its corners, in which pockets are sunk into faces of four corners. */
