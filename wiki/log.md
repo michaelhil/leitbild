@@ -3258,3 +3258,11 @@ the public site in workspace Michael, project RemoteRig; the default demo room i
 - Released: f3062db, after a full check without a failure. Tried on the public site: all 29 steps of taking apart, and the guest's round driven with real keys
   (6.9 t on the lorry in 30 s), no page error. Not tried by anybody yet: the sound by ear, a real controller, the guest's round by a person who has not seen it.
 - Open: nobody from the trade has seen it; a rig does not drive it yet; no lesson on the remote station and none on the walk round the machine.
+
+**The same evening** — The owner drove the released loader and named five things; all five are changed ([driving and lessons](77-wheel-loader/driving-and-lessons.md)).
+
+- "it moves a bit and then seems to be dragging, as if it has the handbrake on", "cant steer and drive at the same time": the page kept time and read both keys; the driver of the simple way was too careful.
+  He now rolls on, stays in gear between presses, turns round in half the time, goes 12 km/h instead of 8, and gives accelerator while he steers (a full bend from cruising in 1.3 s, before 2.3 s).
+- "the sound is super-annoying, needs to be much more subtle and low-rpm like a diesel engine": an octave lower, muffled, some 16 dB quieter to the ear, no pump. With so little sound the upper bound made earlier that evening is not needed and is gone.
+- "the mountain of gravel gets in the way": gravel sinks out of the line of sight, the wall goes, the lorry is seen through.
+- "swtich between 1st person and 3rd person view": cab and outside stand side by side in the simple line.

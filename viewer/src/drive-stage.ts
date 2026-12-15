@@ -86,7 +86,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
   const choose = (id: string, among: readonly string[]) => o.choose(id, among[(among.indexOf(o.run().settings[id]!) + 1) % among.length]!);
   const look = (eye: Eye) => { yard.eye = eye; canvas.classList.toggle("dr-mirror", eye === "rear"); for (const b of eyes) b.setAttribute("aria-pressed", String(b.dataset.key === eye)); o.seen(eye === EYES[0][0] ? undefined : eye); fresh = true; };
   const eyes = EYES.map(([id, label]) => { const b = button(label, () => yard.eye === id ? wishes.view() : look(id)); b.dataset.key = id; b.title = "Where you look from"; return b; });
-  const wishes: Wishes = { choose, play: (on) => o.play(on), view: () => look(EYES[(EYES.findIndex(([e]) => e === yard.eye) + 1) % EYES.length]![0]), look(aside, up) { yard.look.aside = aside; yard.look.up = up; } };
+  const wishes: Wishes = { choose, play: (on) => o.play(on), view: () => { const among = root.dataset.hand === "easy" ? EYES.slice(0, 2) : EYES; look(among[(among.findIndex(([e]) => e === yard.eye) + 1) % among.length]![0]); }, look(aside, up) { yard.look.aside = aside; yard.look.up = up; } };
   const input = new DriveInput(controls, table, wishes); const sound = sim.sounds && driveSound(sim.sounds);
 
   // ---- the overlay: go and wait, the directions, what steers, the pedals from the left, the stick, the readings, the view; opened, also all words, keys and switches

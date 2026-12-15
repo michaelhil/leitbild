@@ -35,7 +35,7 @@ class Loose {
   readonly holder = new THREE.Group(); readonly net = new THREE.Group(); private readonly data: Float32Array<ArrayBuffer>; private readonly high: THREE.DataTexture; private readonly was: Int32Array; private seen = -1; private flat: { mesh: THREE.BufferGeometry; net: THREE.BufferAttribute; x: number; y: number; w: number; d: number }[] = [];
   constructor(private readonly field: Field, ground: Ground, private readonly heap: boolean) {
     const { long, wide, cell } = field; this.data = new Float32Array(long * wide * 2); this.was = field.heights.slice(); this.high = new THREE.DataTexture(this.data, long, wide, THREE.RGFormat, THREE.FloatType);
-    const look = ground.material({ heights: this.high, cell, heap }), shade = ground.depth(this.high, cell); if (heap) look.side = THREE.DoubleSide;
+    const look = ground.material({ heights: this.high, cell, heap }), shade = ground.depth(this.high, cell, heap); if (heap) look.side = THREE.DoubleSide;
     for (let y = 0; y < wide - 1; y += TILE) for (let x = 0; x < long - 1; x += TILE) {
       const w = Math.min(TILE, long - 1 - x), d = Math.min(TILE, wide - 1 - y), at = new Float32Array((w + 1) * (d + 1) * 3), faces: number[] = [];
       for (let b = 0, k = 0; b <= d; b++) for (let a = 0; a <= w; a++, k += 3) { at[k] = x + a; at[k + 2] = y + b; if (a < w && b < d) { const i = b * (w + 1) + a; faces.push(i, i + 1, i + w + 1, i + 1, i + w + 2, i + w + 1); } }
@@ -90,7 +90,7 @@ export class Yard {
   /** Whether what it works with is above the cab's picture, its middle and so most of it. */
   away = false;
   private readonly head = { aside: 0, up: 0 }; private readonly ground = new Ground(); private readonly machine = new THREE.Group(); private readonly falling = new Falling();
-  private fields: Loose[] = []; private things: THREE.Object3D[] = []; private tool?: THREE.Object3D; private corners: THREE.Vector3[] = []; private heading = 0; private around?: ReturnType<typeof surroundings>; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
+  private fields: Loose[] = []; private things: { o: THREE.Object3D; box: THREE.Box3; /** Something is put into it: it has to stay in sight. */ takes: boolean }[] = []; private tool?: THREE.Object3D; private corners: THREE.Vector3[] = []; private heading = 0; private around?: ReturnType<typeof surroundings>; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
   constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     // the model is placed by a point of its floor; here its own origin stands where the run says
@@ -99,7 +99,7 @@ export class Yard {
   }
   /** Another run in the same yard. */
   begin(run: Run) {
-    this.run = run; for (const f of this.fields) f.dispose(); for (const t of this.things) this.clear(t); const world = run.world!(), { over } = this.ground; for (const s of over.size) s.set(0, 0);
+    this.run = run; for (const f of this.fields) f.dispose(); for (const t of this.things) this.clear(t.o); const world = run.world!(), { over } = this.ground; for (const s of over.size) s.set(0, 0);
     const area = ({ field: f }: typeof world.fields[number]) => f.long * f.wide * f.cell * f.cell, most = Math.max(...world.fields.map(area));
     this.fields = world.fields.map((f) => {
       const loose = new Loose(f.field, this.ground, area(f) < most), { holder, net } = loose, node = f.on ? this.model.objects.get(f.on) : undefined;
@@ -108,7 +108,7 @@ export class Yard {
       if (area(f) === most && !this.around) { const { long, wide, cell } = f.field; this.around = surroundings(this.scene, this.renderer, this.ground, Math.max(long, wide) * cell, holder.localToWorld(new THREE.Vector3(long * cell / 2, 0, -wide * cell / 2))); }
       return loose;
     });
-    this.things = world.things.map((t, i) => { const o = new THREE.Group(), made = thing(t.is, t.boxes); made.rotation.x = -Math.PI / 2; o.add(made); stand(o, t.at); this.scene.add(o); const b = new THREE.Box3().setFromObject(made), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()).applyEuler(new THREE.Euler(0, t.at.yaw, 0)); if (t.is === "lorry") over.at[i + 1]?.set(o.position.x + c.x, o.position.z + c.z, Math.cos(t.at.yaw), Math.sin(t.at.yaw)); if (t.is === "lorry") over.size[i + 1]?.set(s.x * .46, s.z * .44); return o; });
+    this.things = world.things.map((t, i) => { const o = new THREE.Group(), made = thing(t.is, t.boxes); made.rotation.x = -Math.PI / 2; o.add(made); stand(o, t.at); this.scene.add(o); const b = new THREE.Box3().setFromObject(made), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()).applyEuler(new THREE.Euler(0, t.at.yaw, 0)); if (t.is === "lorry") over.at[i + 1]?.set(o.position.x + c.x, o.position.z + c.z, Math.cos(t.at.yaw), Math.sin(t.at.yaw)); if (t.is === "lorry") over.size[i + 1]?.set(s.x * .46, s.z * .44); return { o, box: b, takes: t.is === "lorry" }; });
     Object.assign(this.round, { turn: BEHIND, up: ABOVE }); this.heading = run.place!().yaw;
   }
   private clear(o: THREE.Object3D) { o.removeFromParent(); o.traverse((m) => { if (m instanceof THREE.Mesh) { m.geometry.dispose(); if (m instanceof THREE.InstancedMesh) m.dispose(); for (const x of [m.material].flat()) x.dispose(); } }); }
@@ -133,7 +133,7 @@ export class Yard {
     const [across, least, most] = PICTURE[this.eye]; c.aspect = wide / high; c.fov = Math.max(least, Math.min(most, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(degToRad(across) / 2) / c.aspect)))); c.near = this.eye === "outside" ? .3 : .08; c.updateProjectionMatrix();
     if (this.eye === "outside") {
       this.round.turn += look.aside * ROUND * real; const a = this.heading + degToRad(this.round.turn), e = degToRad(this.round.up), d = this.round.away, at = new THREE.Vector3(m.x, m.y + this.size.y * .4, m.z);
-      c.position.set(at.x + Math.cos(a) * Math.cos(e) * d, Math.max(m.y + .4, at.y + Math.sin(e) * d), at.z - Math.sin(a) * Math.cos(e) * d); c.up.set(0, 1, 0); c.lookAt(at);
+      c.position.set(at.x + Math.cos(a) * Math.cos(e) * d, Math.max(m.y + .4, at.y + Math.sin(e) * d), at.z - Math.sin(a) * Math.cos(e) * d); c.up.set(0, 1, 0); c.lookAt(at); this.ground.clear.eye.value.copy(c.position); this.ground.clear.at.value.set(m.x, m.y, m.z, this.size.x / 2);
     } else {
       // an eye looks along its x with its z up; without one, from the top of the model along the model
       if (on) { on.getWorldPosition(c.position); on.getWorldQuaternion(c.quaternion); } else { c.position.copy(m).add(new THREE.Vector3(0, this.size.y * (this.eye === "rear" ? .6 : .9), 0)); c.quaternion.copy(machine.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2)); if (this.eye === "rear") c.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI)); }
@@ -145,6 +145,11 @@ export class Yard {
       turn += degToRad(head.aside * ASIDE); down = degToRad(down - head.up * UP);
       c.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, down, turn, "ZYX"))).multiply(AHEAD);
     }
+    // as a room's walls go when one looks in from outside: whatever stands between the eye and the machine is not drawn, a lorry is seen through, and gravel sinks out of the line (drive-look.ts)
+    const out = this.eye === "outside", see = new THREE.Ray(), hit = new THREE.Vector3(), low = m.y + this.size.y * .2, whole = [m, ...(this.tool ? [this.tool.getWorldPosition(new THREE.Vector3())] : [])].map((p) => new THREE.Vector3(p.x, low, p.z)); if (!out) this.ground.clear.at.value.w = 0;
+    for (const { o, box, takes } of this.things) {
+      const a = o.worldToLocal(c.position.clone()), hides = out && whole.some((p) => { const b = o.worldToLocal(p.clone()); see.set(a, b.clone().sub(a).normalize()); return !!see.intersectBox(box, hit) && hit.distanceTo(a) < b.distanceTo(a); }); if (!takes) o.visible = !hides; else if (!!o.userData.through !== hides) { o.userData.through = hides; o.traverse((x) => { if (x instanceof THREE.Mesh) Object.assign(x.material, { transparent: hides, opacity: hides ? .3 : 1, depthWrite: !hides, needsUpdate: true }); }); }
+    }
     c.updateMatrixWorld(); const middle = this.eye === "cab" && this.tool ? this.corners[0]!.clone().lerp(this.corners[7]!, .5).applyMatrix4(this.tool.matrixWorld).applyMatrix4(c.matrixWorldInverse) : undefined; this.away = !!middle && middle.z < 0 && middle.applyMatrix4(c.projectionMatrix).y > 1;
     if (around) {      // the shadow's square goes along with the machine, in whole points of its map, so that its edges do not swim
       const { sun } = around, way = sunward(new THREE.Vector3()), grid = REACH * 2 / sun.shadow.mapSize.x * 8, f = new THREE.Vector3(1, 0, 0).applyQuaternion(machine.quaternion); sun.target.position.set(Math.round((m.x + f.x * 5) / grid) * grid, 0, Math.round((m.z + f.z * 5) / grid) * grid); sun.position.copy(sun.target.position).addScaledVector(way, 70); sun.target.updateMatrixWorld();
@@ -153,7 +158,7 @@ export class Yard {
   }
   /** Whether the head or the outside camera is still on its way. */
   get turning() { return this.head.aside !== this.look.aside || this.head.up !== this.look.up || this.eye === "outside" && (!!this.look.aside || Math.abs(this.left) > 1e-6); }
-  dispose() { for (const f of this.fields) f.dispose(); for (const t of this.things) this.clear(t); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.model.dispose(); }
+  dispose() { for (const f of this.fields) f.dispose(); for (const t of this.things) this.clear(t.o); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.model.dispose(); }
 }
 /** The corners of the box round a part, in its own axes. */
 function corners(o: THREE.Object3D) {

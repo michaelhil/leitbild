@@ -24,7 +24,7 @@ const needs = {
   rolling: n("rolling", "1", 0, .2, own), grip: n("grip", "1", .1, 1.2, own), tyre: n("tyre-stiffness", "N/m", 1e5, 1e7, own), damp: n("tyre-damping", "1", .01, 1, own), loadX: n("load-ahead", "m", 0, 3, own), loadZ: n("load-above", "m", -1, 2, own), front: n("front-mass", "kg", 1e3, 1e5, own), arms: n("arms-mass", "kg", 100, 5e4, own), middle: n("middle-height", "m", .3, 3, own),
   sectionX: n("section-x", "m", -2, 4, { ...list, ...own }), sectionZ: n("section-z", "m", -2, 4, { ...list, ...own }), hullRear: n("hull-rear", "m", -10, 10, { ...list, ...own }), hullFront: n("hull-front", "m", -10, 10, { ...list, ...own }), boomHalf: n("boom-half", "m", .05, 1, own),
   // the driver of the simple way
-  pace: n("driver-speed", "m/s", .3, 5, own), paceHigh: n("driver-speed-high", "m/s", .3, 5, own), foot: n("driver-foot", "1", .35, 1, own),
+  pace: n("driver-speed", "m/s", .3, 5, own), paceBent: n("driver-speed-bent", "m/s", .3, 5, own), paceHigh: n("driver-speed-high", "m/s", .3, 5, own), ease: n("driver-ease", "s", .1, 3, own), foot: n("driver-foot", "1", .35, 1, own),
   // gravel and yard
   repose: n("repose", "deg", 10, 60, own), more: n("repose-more", "deg", 0, 20, own), cut: n("cutting-work", "J/kg", 1, 300, own), through: n("lifting-share", "1", 0, 5, own), curls: n("curling-share", "1", 0, 2, own), shoves: n("shoving", "1", 0, 50, own), pour: n("pouring", "m3/s", .5, 30, own),
   heap: n("heap-height", "m", 1, 15, own), heapWidth: n("heap-width", "m", 1, 40, own), bodyLong: n("body-length", "m", 2, 15, own), bodyWide: n("body-width", "m", 1, 6, own), bodyFloor: n("body-floor", "m", .3, 3, own), bodySide: n("body-side", "m", .8, 5, own),
@@ -65,7 +65,7 @@ const KEPT = Math.ceil(1.5 / STEP);
 /** All that decides how it goes on. */
 export interface State {
   /** `asks`: switches on their way, each with the step at which it was thrown; `told`: the latest note of each kind of trouble. */
-  steps: number; due: number; set: Settings; asks: [number, string, string][]; /** The driver of the simple way has the levers: nobody else has taken them since the start, or since he was last told where to. */ driver: boolean; levers: number[]; past: number[][]; notes: Note[]; told: Record<string, number>;
+  steps: number; due: number; set: Settings; asks: [number, string, string][]; /** The driver of the simple way has the levers: nobody else has taken them since the start, or since he was last told where to. */ driver: boolean; /** How far his foot has come down on the brake since he was told nothing more, 0 to 1. */ foot: number; levers: number[]; past: number[][]; notes: Note[]; told: Record<string, number>;
   x: number; y: number; yaw: number; bend: number; turned: number[];
   /** How fast the machine goes, and how fast its tyres run, m/s. */
   v: number; tyres: number; engine: number; gear: number; way: number; shift: number; locked: boolean; first: boolean;
@@ -131,7 +131,7 @@ export function first(v: V, start: string): State {
   const p = PLACES[start] ?? PLACES.yard!, q = plan(v), { arms } = q, loaded = start === "lorry", low = start === "pile", lift = low ? q.dig : q.carry, a = arms(lift, 9);
   let tilt = a.most; if (low) { tilt = a.least; while (arms(lift, tilt).tilt < 0) tilt += 2e-4; }
   return {
-    steps: 0, due: 0, set: { engine: "on", direction: "neutral", "parking-brake": start === "yard" ? "on" : "off", "lever-lock": "off", "kick-down": "off", ...STILL, delay: "0" }, asks: [], driver: true, levers: [...REST], past: [], notes: [{ t: 0, over: 0, text: start === "yard" ? "The engine runs, the parking brake is on, the bucket is rolled back and low." : low ? "Before the heap, the bucket flat on the ground." : "Before the lorry with a full bucket." }], told: {},
+    steps: 0, due: 0, set: { engine: "on", direction: "neutral", "parking-brake": start === "yard" ? "on" : "off", "lever-lock": "off", "kick-down": "off", ...STILL, delay: "0" }, asks: [], driver: true, foot: 1, levers: [...REST], past: [], notes: [{ t: 0, over: 0, text: start === "yard" ? "The engine runs, the parking brake is on, the bucket is rolled back and low." : low ? "Before the heap, the bucket flat on the ground." : "Before the lorry with a full bucket." }], told: {},
     ...p, bend: 0, turned: [0, 0, 0, 0], v: 0, tyres: 0, engine: v.idle, gear: 1, way: 0, shift: 0, locked: false, first: false, lift, tilt, steers: 0, lifts: 0, tilts: 0, oil: 0, effort: 0, presses: 0,
     z: 0, pitch: 0, roll: 0, dz: 0, dpitch: 0, droll: 0, load: 0, bucket: loaded ? Math.round(q.full * .98 / UNIT) : 0, holds: 0, shoves: 0, before: null, lip: [0, 0], free: 0, pours: 0, pull: 0, push: 0, spins: 0, spilt: 0, touches: 0, touching: false, asked: false, high: 0, surge: 0, bounce: 0, rear: 0, grip: v.mass * G * v.grip, over: 0,
   };
@@ -154,10 +154,15 @@ export function machine(v: V, yard: Yard, s: State): Run {
     const turns = Math.abs(h.turn) > .1; if (Math.max(Math.abs(h.steer), h.throttle, h.brake, h.left) > .1) s.driver = false; else if (Math.abs(h.go) > .1 || turns) s.driver = true; if (!s.driver || s.set.engine !== "on") return;
     // a bucket that is rolled back in the heap he fills: he pushes on until it is back, whether or not he is still told to go on
     if (Math.abs(h.go) < .1 && s.set.carry === "on" && s.tilts > .1 && s.holds > 5e3) h.go = 1; const goes = Math.abs(h.go) > .1;
-    const fast = Math.abs(s.v), rolls = fast > .05, pulls = goes && !(rolls && s.v * h.go < 0), to = pulls ? h.go > 0 ? "forward" : "reverse" : rolls || goes ? s.set.direction : "neutral"; if (s.set.direction !== to || pulls && s.set["parking-brake"] === "on") set({ direction: to!, ...(pulls ? { "parking-brake": "off" } : {}) });
+    const fast = Math.abs(s.v), rolls = fast > .05, pulls = goes && !(rolls && s.v * h.go < 0); s.foot = goes ? 0 : Math.min(1, s.foot + STEP / Math.max(STEP, v.ease * (1 - s.lift / v.liftStroke)));
+    // told nothing more he lets it roll on and brakes more and more, with the arms up at once; it stays in gear until it stands and his foot is down, so that short presses follow each other without a change of gear
+    // told to turn round he brakes as hard as it can, but not ahead with a load, which would fly out over the edge
+    const to = pulls ? h.go > 0 ? "forward" : "reverse" : rolls || goes || s.foot < 1 ? s.set.direction : "neutral"; if (s.set.direction !== to || pulls && s.set["parking-brake"] === "on") set({ direction: to!, ...(pulls ? { "parking-brake": "off" } : {}) });
+    h.steer = turns || rolls ? clamp((h.turn * v.bend - s.bend) * 6, -1, 1) : 0;
     // what moves the bucket needs oil: he gives it full accelerator while the left brake holds the machine
-    const more = Math.abs(h.go) * (v.pace + (v.paceHigh - v.pace) * s.lift / v.liftStroke) - fast, oil = MOVES.some((id) => s.set[id] === "on") && Math.abs(s.lifts) + Math.abs(s.tilts) > .1;
-    h.throttle = pulls ? clamp(more * 4, 0, h.go < 0 || s.holds < 5e3 ? .5 : s.pull < .8 * s.grip ? 1 : 0) : oil ? 1 : 0; h.left = pulls ? clamp(-more * 4, 0, 1) * v.foot : rolls || oil ? v.foot : 0; h.steer = turns || rolls ? clamp((h.turn * v.bend - s.bend) * 6, -1, 1) : 0;
+    const full = s.bucket * UNIT * v.density > LOADED, low = v.pace + (v.paceBent - v.pace) * Math.abs(s.bend) / v.bend, more = Math.abs(h.go) * (low + (v.paceHigh - low) * s.lift / v.liftStroke) - fast, oil = MOVES.some((id) => s.set[id] === "on") && Math.abs(s.lifts) + Math.abs(s.tilts) > .1 || !rolls && Math.abs(h.steer) > .9;
+    /* steering needs oil as well: while the bend is far from where it should be he gives accelerator, and the left pedal lets go of the drive, unless it still has to gain speed */ const bends = Math.abs(h.steer) > .9, coasts = pulls && bends && more < .6;
+    h.throttle = coasts ? 1 : pulls ? clamp(more * 4, 0, h.go < 0 || s.holds < 5e3 ? /* half the pedal to pull off, so that nothing falls out of the bucket; more once it rolls */ Math.min(full ? .6 : 1, .5 + fast / 4) : s.pull < .8 * s.grip ? 1 : 0) : oil ? 1 : 0; h.left = coasts ? .33 : pulls ? clamp(-more, 0, 1) * v.foot : goes ? full && s.v > 0 ? v.foot : 1 : oil ? v.foot : s.foot * v.foot * Number(to !== "neutral");
     const i = s.steps - Math.round(delay / STEP), was = s.past[i % KEPT]; if (i >= 0 && was) [was[0], was[3], was[5]] = [h.steer, h.throttle, h.left];
   }
 
@@ -392,6 +397,6 @@ export const simulation: Simulation = {
   ],
   starts: [{ id: "yard", label: "In the yard" }, { id: "pile", label: "Before the heap" }, { id: "lorry", label: "At the lorry, loaded" }],
   speeds: [1],
-  sounds: { beat: "beat", effort: "effort", oil: "presses", rolls: "speed", slips: "slip", knock: "touches", horn: "horn", back: "gear" },
+  sounds: { beat: "beat", effort: "effort", rolls: "speed", slips: "slip", knock: "touches", horn: "horn", back: "gear" },
   begin: (values, start) => open(values, start).run,
 };

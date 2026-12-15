@@ -50,9 +50,11 @@ curling-share = { value = 0.4, range = 0.2, label = "Force to roll the bucket ba
 shoving = { value = 5, range = 2, label = "How many times its own weight the gravel pushes back that a tilted bucket floor has run into", class = "computed", evidence = "Set so that a bucket that is rolled back at once and then pushed on comes out clearly less full than a good one, as a training body describes it. No source states the force." }
 pouring = { value = "4 m3/s", range = 1, label = "How fast gravel runs over the lip at most", evidence = "Own estimate: a full bucket is empty in the stated 1.6 s or a little more." }
 # the simple way: what the careful driver does who moves the levers when somebody only says where to
-driver-speed = { value = "8 km/h", allowed = [4, 10], label = "Speed the driver aims at, arms down", class = "decided", evidence = "Our choice: a round goes well with it, and it is far from tipping over in the tightest bend." }
+driver-speed = { value = "12 km/h", allowed = [8, 15], label = "Speed the driver aims at, straight on with the arms down", class = "decided", evidence = "Our choice. At 8 km/h, the first one, it felt as if a brake were on (the owner, 2026-12-15)." }
+driver-speed-bent = { value = "8 km/h", allowed = [4, 10], label = "Speed the driver aims at in the tightest bend, arms down", class = "decided", evidence = "Our choice: far from tipping over." }
+driver-ease = { value = "0.6 s", allowed = [0.3, 2], label = "Time in which the driver's foot comes down on the brake once he is told nothing more, arms down; with the arms up it is down at once", class = "decided", evidence = "Our choice: short presses add up instead of each ending in a stop." }
 driver-speed-high = { value = "4 km/h", allowed = [2, 6], label = "Speed the driver aims at, arms right up", class = "decided", evidence = "Our choice: it stands within a metre of where the key is let go." }
-driver-foot = { value = 0.6, range = 0.15, label = "How far the driver presses the left brake", class = "decided", evidence = "Our choice: some 1.5 m/s² off the speed, which a full bucket stands without losing gravel." }
+driver-foot = { value = 0.7, range = 0.15, label = "How far the driver presses the left brake", class = "decided", evidence = "Our choice: some 2 m/s² off the speed; of a bucket filled to the brim a few hundredths fall out." }
 # the yard
 heap-height = { value = "5 m", range = 1, label = "Height of the heap, where it leans on the wall", class = "decided", evidence = "Our yard: enough for a hundred buckets, higher than the pins of a raised bucket." }
 heap-width = { value = "16 m", range = 4, label = "Width of the heap", class = "decided", evidence = "Our yard." }

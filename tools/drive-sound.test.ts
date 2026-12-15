@@ -8,7 +8,7 @@ import { Browser, type Page } from "./render.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "synergon-sound-")), entry = join(dir, "entry.ts"); let browser: Browser, page: Page;
 writeFileSync(entry, `import { driveSound, voices } from ${JSON.stringify(join(import.meta.dir, "../viewer/src/drive-sound.ts"))};
-const RATE = 48000, NAMES = ["beat", "effort", "oil", "rolls", "slips", "knock", "horn", "back"], ALL = Object.fromEntries(NAMES.map((n) => [n, "its " + n])), cut = (d, a, b) => d.subarray(Math.round(a * RATE), Math.round(b * RATE));
+const RATE = 48000, NAMES = ["beat", "effort", "rolls", "slips", "knock", "horn", "back"], ALL = Object.fromEntries(NAMES.map((n) => [n, "its " + n])), cut = (d, a, b) => d.subarray(Math.round(a * RATE), Math.round(b * RATE));
 /** So many seconds of sound, told 60 times a second how the run stands; nothing: it waits. */
 window.sound = async (seconds, at, sounds = ALL) => {
   const ctx = new OfflineAudioContext(1, seconds * RATE, RATE), tell = voices(ctx, sounds), say = (t) => { const is = at(t); if (is !== null) tell(is && Object.fromEntries(NAMES.map((n) => ["its " + n, is[n] ?? 0]))); }; say(0);
@@ -29,26 +29,25 @@ afterAll(async () => { await browser?.close(); rmSync(dir, { recursive: true, fo
 /** Seconds of sound of these readings, and what is measured on it (`d`). */
 const heard = (seconds: number, at: string, what: string) => page.evaluate(`sound(${seconds}, (t) => (${at})).then((d) => [${what}])`) as Promise<number[]>;
 
-test("the engine beats as often as its cylinders fire, from idle to its highest speed, and nothing near it is as strong", async () => {
-  for (const hertz of [37.5, 80, 95]) { const [beat, ...beside] = await heard(3, `{ beat: ${hertz}, effort: .5 }`, [1, .8, .9, 1.1, 1.2, 4 / 3, 2].map((k) => `tone(d, ${hertz * k}, 1, 3)`).join()); for (const x of beside) expect(beat! - x).toBeGreaterThan(3); }
+test("the engine beats half as often as its cylinders fire, an octave lower, from idle to its highest speed, and nothing near it is as strong", async () => {
+  for (const hertz of [37.5, 80, 95]) { const [beat, ...beside] = await heard(3, `{ beat: ${hertz}, effort: .5 }`, [1, .8, .9, 1.1, 1.2, 4 / 3, 2].map((k) => `tone(d, ${hertz / 2 * k}, 1, 3)`).join()); for (const x of beside) expect(beat! - x).toBeGreaterThan(3); }
 }, 60_000);
-test("under load it is louder, and so is the pump the harder it presses; without a reading there is no voice", async () => {
+test("under load it is louder, and all of it stays in the background; without a reading there is no voice", async () => {
   const of = async (is: string) => (await heard(2, is, "level(d, 1, 2)"))[0]!, light = await of("{ beat: 80, effort: .1 }"), half = await of("{ beat: 80, effort: .5 }"), full = await of("{ beat: 80, effort: 1 }");
-  expect(half - light).toBeGreaterThan(2); expect(full - half).toBeGreaterThan(2); expect(full).toBeWithin(-24, -16);
-  const pump = await Promise.all([0, .5, 1].map(async (oil) => (await heard(2, `{ beat: 40, effort: .1, oil: ${oil} }`, "tone(d, 40 * 7.3, 1, 2)"))[0]!)); expect(pump[1]! - pump[0]!).toBeGreaterThan(6); expect(pump[2]! - pump[1]!).toBeGreaterThan(6);
-  expect(await of("{ slips: .8 }")).toBeGreaterThan(-28); for (const is of ["{ rolls: 10 }", "{ slips: 2 }", "{ horn: 1 }", "{ back: -1 }", "{ knock: t > .9 ? 1 : 0 }"]) expect(await of(is)).toBeGreaterThan(-45); for (const is of ["{}", "{ back: 2 }", "{ slips: .2 }", "{ knock: 3 }"]) expect(await of(is)).toBeLessThan(-100);
+  expect(half - light).toBeGreaterThan(2); expect(full - half).toBeGreaterThan(2); expect(full).toBeWithin(-32, -22);
+  for (const is of ["{ rolls: 30 }", "{ slips: 2 }", "{ horn: 1 }", "{ back: -1 }", "{ knock: t > .9 ? 1 : 0 }"]) expect(await of(is)).toBeWithin(-62, -26); for (const is of ["{}", "{ back: 2 }", "{ slips: .2 }", "{ knock: 3 }"]) expect(await of(is)).toBeLessThan(-100);
   expect(await page.evaluate("sound(1, () => ({ beat: 80, effort: 1, horn: 1 }), { rolls: 'its rolls' }).then((d) => peak(d))")).toBe(0);
 }, 60_000);
 test("nothing clicks: where a voice begins or ends no step between two samples is larger than in the sound itself; all at once stay below what a loudspeaker can", async () => {
-  for (const is of ["{ beat: 80, effort: 1 }", "{ beat: 80, oil: 1 }", "{ horn: 1 }", "{ rolls: 25 }", "{ slips: 2 }"]) { const [begins, ends, inside] = await heard(4, `t >= 1 && t < 3 ? ${is} : {}`, "jump(d, .9, 1.2), jump(d, 2.95, 3.3), jump(d, 1.3, 2.9)"); expect(Math.max(begins!, ends!) / inside!).toBeLessThan(1.25); }
+  for (const is of ["{ beat: 80, effort: 1 }", "{ beat: 40, effort: .1 }", "{ horn: 1 }", "{ rolls: 25 }", "{ slips: 2 }"]) { const [begins, ends, inside] = await heard(4, `t >= 1 && t < 3 ? ${is} : {}`, "jump(d, .9, 1.2), jump(d, 2.95, 3.3), jump(d, 1.3, 2.9)"); expect(Math.max(begins!, ends!) / inside!).toBeLessThan(1.25); }
   const [waits, inside] = await heard(3, "t < 2 ? { beat: 80, effort: 1, horn: 1 } : undefined", "jump(d, 1.95, 2.3), jump(d, 1, 1.9)"); expect(waits! / inside!).toBeLessThan(1.25);
   expect((await heard(1.5, "{ knock: t > .5 ? 1 : 0 }", "jump(d, 0, 1.5)"))[0]).toBeLessThan(.06);
   // all at once, with the stones as chance has them, and with every stone as large as it can be
-  const most = async () => (await heard(8, "{ beat: 95, effort: 1, oil: 1, rolls: 30, slips: 5, knock: Math.floor(t), horn: 1, back: -1 }", "peak(d)"))[0]; expect(await most()).toBeWithin(.6, .95);
-  await page.evaluate("window.chance = Math.random; Math.random = () => chance() < .5 ? 0 : 1; 0"); expect(await most()).toBeWithin(.8, .95); await page.evaluate("Math.random = chance; 0");
+  const most = async () => (await heard(8, "{ beat: 95, effort: 1, rolls: 30, slips: 5, knock: Math.floor(t), horn: 1, back: -1 }", "peak(d)"))[0]; expect(await most()).toBeWithin(.1, .6);
+  await page.evaluate("window.chance = Math.random; Math.random = () => chance() < .5 ? 0 : 1; 0"); expect(await most()).toBeLessThan(.9); await page.evaluate("Math.random = chance; 0");
 }, 60_000);
 test("told nothing more it is silent by itself within half a second, and at once when the run waits; told again it goes on", async () => {
-  const is = "{ beat: 80, effort: 1 }", [, left, again] = await heard(4, `t < 1 || t >= 3 ? ${is} : null`, "0, level(d, 1.5, 3), level(d, 3.3, 4)"); expect(left).toBeLessThan(-70); expect(again).toBeGreaterThan(-24);
+  const is = "{ beat: 80, effort: 1 }", [, left, again] = await heard(4, `t < 1 || t >= 3 ? ${is} : null`, "0, level(d, 1.5, 3), level(d, 3.3, 4)"); expect(left).toBeLessThan(-70); expect(again).toBeGreaterThan(-30);
   expect((await heard(2, `t < 1 ? ${is} : undefined`, "level(d, 1.15, 2)"))[0]).toBeLessThan(-70);
 }, 60_000);
 test("the sound signal of going back comes and goes", async () => { const [on, off, next] = await heard(2, "{ back: -1 }", "level(d, .1, .45), level(d, .6, .95), level(d, 1.1, 1.45)"); expect(on! - off!).toBeGreaterThan(20); expect(next! - off!).toBeGreaterThan(20); }, 60_000);
