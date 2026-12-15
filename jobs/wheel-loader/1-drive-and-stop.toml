@@ -1,0 +1,58 @@
+# The first drive. Every step is done when the machine shows it, not when a button is pressed (generator/jobs.ts, drivenJob).
+job = "Lesson 1: drive and stop"
+about = "Drive off, stop, look back, reverse and park. Always stand still before you change direction."
+basis = "Looking before you reverse is marked in a British practical test for loading shovels. The order and the speeds are our own choice."
+note = "Only the real machine teaches how the seat nods when it stops and how far it goes before it stands."
+begin = "yard"
+start = ["The walk-round is done, and nobody is near the machine", "The engine runs, the bucket is low and rolled back"]
+score = { touches = "at most 0 count", spin = "at most 1 s" }
+
+[[step]]
+id = "brake-off"
+do = "Let the parking brake off."
+say = "It is a switch. Until it is off, the machine does not drive."
+until = { parking-brake = "off" }
+
+[[step]]
+id = "forward"
+do = "Choose forward."
+say = "Forward, neutral and reverse are one switch. In neutral the engine runs and nothing drives."
+until = { direction = "forward" }
+
+[[step]]
+id = "go"
+do = "Press the accelerator until it goes {speed}."
+say = "It starts slowly: the machine weighs {mass}. It changes gear by itself. Steer only if you have to."
+show = ["throttle", "steer"]
+until = { speed = "at least 5 km/h" }
+
+[[step]]
+id = "stop"
+do = "Foot off, brake until it stands still, then choose neutral."
+say = "Do this well before the heap. Without the brake it creeps on, as long as forward or reverse is chosen."
+show = ["brake"]
+until = { speed = "at most 0.2 km/h", direction = "neutral" }
+wrong = "It was still rolling. Stand still first, then change direction."
+wrong-when = { direction = "reverse", speed = "at least 1 km/h" }
+
+[[step]]
+id = "look-back"
+do = "Look back before you reverse."
+say = "The camera at the back shows what you cannot see from the seat. Somebody may stand there."
+until = { view = "rear" }
+wrong = "You were moving without looking back. Stop, look, then drive."
+wrong-when = { direction = "reverse", speed = "at least 1 km/h" }
+
+[[step]]
+id = "back"
+do = "Choose reverse and drive back, {speed}."
+say = "Keep your eyes on the rear view. Steer gently: the machine bends in the middle."
+show = ["throttle"]
+until = { direction = "reverse", speed = "at least 3 km/h", for = "2 s" }
+
+[[step]]
+id = "park"
+do = "Brake, choose neutral and set the parking brake."
+say = "In this order. Nobody leaves the cab before the bucket lies on the ground as well."
+show = ["brake"]
+until = { speed = "at most 0.2 km/h", direction = "neutral", parking-brake = "on" }

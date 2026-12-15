@@ -1,0 +1,63 @@
+# The heart of the work: a full bucket without spinning wheels.
+job = "Lesson 4: fill the bucket"
+about = "Drive into the heap and fill the bucket. Raise first, then roll back in short pulls."
+basis = "After what experienced operators told in a published study of bucket loading, and what one maker teaches. The amounts are our own choice."
+note = "Only the real machine teaches the feel of the pile: here nothing pushes back in your seat or your hands."
+begin = "pile"
+start = ["The floor before the heap is flat and clean", "No overhang and no cracks in the face of the heap", "Nobody near"]
+score = { load = "at least 75 % of bucket-load", spin = "at most 2 s", spill = "at most 100 kg" }
+
+[[step]]
+id = "forward"
+do = "Choose forward."
+say = "The bucket lies flat on the ground, the machine stands straight before the heap."
+until = { direction = "forward" }
+
+[[step]]
+id = "in"
+do = "Drive straight into the heap at walking pace."
+say = "Not faster than {kick-down-speed}. In the heap it changes into first gear by itself."
+show = ["throttle"]
+until = { load = "at least 0.3 t" }
+wrong = "Too fast. Walking pace is enough: the engine does the work, not the run-up."
+wrong-when = { speed = "at least 9 km/h" }
+
+[[step]]
+id = "raise"
+do = "Stay on the accelerator and raise the bucket a little."
+say = "Raising puts weight on the front wheels, so that they do not spin."
+show = ["lift", "throttle"]
+# the pins and not the edge: pushed into the heap the machine dips at the front, and the edge stays low however far the arms come
+until = { height = "at least 0.5 m", load = "at least 1 t" }
+wrong = "You rolled back too early. Raise first, or the bucket slides out half empty."
+wrong-when = { angle = "at least 25 deg" }
+
+[[step]]
+id = "fill"
+do = "Roll back in short pulls and raise in between, until it holds {load}."
+say = "Short pulls let the gravel slide in. A full bucket holds about {bucket-load}."
+show = ["tilt", "lift", "throttle"]
+until = { load = "at least 75 % of bucket-load" }
+wrong = "Rolled back, and not full. Next time raise more before you roll back."
+wrong-when = { angle = "at least 42 deg", load = "at most 60 % of bucket-load" }
+
+[[step]]
+id = "roll-back"
+do = "Roll the bucket all the way back, then foot off."
+say = "Rolled back it keeps the load in. Now stop pushing."
+show = ["tilt"]
+until = { angle = "at least 42 deg" }
+
+[[step]]
+id = "out"
+do = "Look back, choose reverse and back out of the heap."
+say = "Straight back, until the bucket is clear of the heap. Turn only then."
+show = ["throttle"]
+until = { view = "rear", direction = "reverse", speed = "at least 3 km/h", for = "2 s" }
+
+[[step]]
+id = "carry"
+do = "Brake, choose neutral, and bring the edge to {edge}."
+say = "That is carrying height: rolled back, the edge stands high, but the lowest part of the bucket is only about {carry-height} above the ground. So you see over it, and the machine stands firmly."
+show = ["brake", "lift"]
+until = { speed = "at most 0.2 km/h", direction = "neutral", edge = "1.3 to 1.6 m" }
