@@ -5,7 +5,7 @@
 #
 # Does the value set fit together? (own arithmetic)
 #   gears       motor 1,440 rpm / 56.64 = 25.4 rpm at the stem nut; the maker allows 10 to 250.
-#   motor       81.3 N.m x 56.64 x 0.40 (pull-out efficiency) = 1,842 N.m at full voltage, more than the gears may carry (1,491 N.m by the maker's brochure, 1,152 for this motor and ratio): the torque
+#   motor       81.3 N.m x 56.64 x 0.40 (pull-out efficiency) = 1,842 N.m at full voltage, more than the gears may carry (1,152 N.m for this motor and ratio; the brochure's 1,491 is the size's most, by speed): the torque
 #               switch has to stop it, at 1,100.
 #               at 80 %: 48.0 x 56.64 x 0.40 = 1,087 N.m. at 70 %: 35.7 x 56.64 x 0.40 = 809 N.m. The valve needs 968 N.m to shut at full difference of pressure and 761 to open:
 #               it shuts at 80 %, stalls at 70 %, and still opens at 70 %, with 6 % to spare.
@@ -36,13 +36,13 @@ width = { value = "576 mm", unit = "mm", range = 10, label = "Width, back of the
 height = { value = "282 mm", unit = "mm", range = 5, label = "Height of the housing above its base", class = "document", evidence = "[2] p. 18, table, letter V. The hand wheel reaches from 16 to 320 mm, the motor from 2 mm below the base to 303 mm." }
 mass = { value = "261 kg", allowed = [209, 270], label = "Mass, complete", class = "document", evidence = "[3] p. 9: 575 lb with the largest motor, standard hand wheel, four-train switch and iron cover. The older brochure [2] p. 12 says 460 lb, 209 kg." }
 # what it can do
-highest-torque = { value = "1491 N.m", label = "Highest torque it may give", class = "document", evidence = "[3] p. 9: 1,100 ft-lb, depending on speed. 1,152 N.m (850 ft-lb) for this motor and ratio, [7] p. 4-7." }
+highest-torque = { value = "1152 N.m", label = "Highest torque it may give", class = "document", evidence = "[7] p. 4-7, table 4-1: 850 ft-lb for this size with this motor and ratio. [3] p. 9 gives 1,100 ft-lb (1,491 N.m) as the size's commercial maximum, depending on speed." }
 highest-thrust = { value = "200 kN", unit = "kN", label = "Highest push or pull on the stem", class = "document", evidence = "[3] p. 9: 45,000 lb." }
 output-speed = { value = "25.4 rpm", allowed = [10, 250], label = "Speed of the stem nut", class = "computed", evidence = "1,440 rpm over the gear ratio; [3] p. 9 allows 10 to 250." }
 gear-ratio = { value = 56.64, label = "Motor turns for one turn of the stem nut", class = "document", evidence = "[7] p. 4-7, PDF p. 76: this size with this motor on a stem of 2.125 inches. The unit measured in [1] had 42.50." }
 gear-efficiency-running = { value = 0.50, label = "Efficiency of the gears, running", class = "document", evidence = "[1] p. 5, PDF p. 19, maker's value; measured on this size 0.41 at low load and up to 0.51, p. 31." }
 gear-efficiency-pullout = { value = 0.40, label = "Efficiency of the gears, starting and near stall", class = "document", evidence = "[1] p. 5, PDF p. 19, maker's value; the measured value fell below it close to stall, p. 31." }
-torque-switch-setting = { value = "1100 N.m", allowed = [970, 1150], label = "Torque at which it stops", class = "decided", evidence = "Above the 968 N.m this valve needs, below what the gears may carry; with a stem greased as assumed it pushes with 182 kN. Right for a thread friction of 0.13 to 0.18; below, it pushes harder than 200 kN; above, it stops before the valve is shut." }
+torque-switch-setting = { value = "1100 N.m", allowed = [970, 1150], label = "Torque at which it stops", class = "decided", evidence = "Above the 968 N.m this valve needs, below what the gears may carry; with a stem greased as assumed it pushes with 182 kN. Right for a thread friction of 0.13 to 0.18; below, it pushes harder than 200 kN; above, it stops before the valve is shut. The valve's facts give 0.10 to 0.20, and the thread's friction rises under load: it shuts against the full difference only while the thread stays between 0.13 and 0.18. 4.5 % below what the gears may carry." }
 # the motor, as measured
 motor-start-torque = { value = "81.3 N.m", label = "Motor, rated starting torque", class = "document", evidence = "[1] p. 5, PDF p. 19: 60 ft-lb at 460 V, 60 Hz." }
 motor-run-torque = { value = "16.3 N.m", label = "Motor, rated running torque", class = "computed", evidence = "20 % of the starting torque, [3] p. 6." }
