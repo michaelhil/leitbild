@@ -141,7 +141,8 @@ test measures them again.
 the person stands. The rule is the same without the wall: an opening with no sides and no top, whose lower edge is the part that is reached
 over, if there is one. The build measures that part: how high it comes, and how far from the body it ends; once it is taken out
 before the part that is worked on (`[ways]`) there is nothing to reach over. There is one floor, so there is no slider: for each of the two
-people the page says seen or hidden, and within reach or not and by how many centimetres.
+people the page says seen or hidden, and within reach or not and by how many centimetres. Nothing has to come off for work in the open, so
+the picture shows the whole component; through an opening, what comes out before the part worked on is gone.
 
 What it says of the pump: both see all the nuts of the first seal from 0.96 to 1.10 m below the openings, and nobody reaches them by
 hand: the job has them loosened and tightened with a stud tensioner on a long arm. The bolts of the second and third seal are in sight from 0.94 to 1.28 m; whether they can be reached is too close to call.
@@ -176,7 +177,8 @@ turns: { by: "speed", parts: ["motor-shaft"] },      // a reading in rpm
   for hours. Without it 1, 10 and 60. At each speed the curves show one minute of the reader's own time, so at 3,600 times two and a half days.
 - **`unseen: true`** is for a reading that only moves its joint and has no curve: a worm that turns with the nut, a lever that springs back. Such a
   reading may start again at each full turn, so that it never leaves what its joint can do.
-- What moves is left whole when the model is cut open, as a drawing leaves a shaft.
+- What moves is left whole when the model is cut open, as a drawing leaves a shaft, unless it lies wholly in the half the cut takes away
+  (the valve's hand wheel): then it goes with that half, and does not stand in front of the cut.
 - Leave the joint of something that travels unlocked: the picture then keeps room for its travel, and the first tab offers it under
   Adjustments. Lock a joint that only gives a turning part its axis.
 
