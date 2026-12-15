@@ -2,6 +2,8 @@
 
 [tower]
 outline = { value = [[-0.59, 2.26], [-0.83, 2.45], [-0.97, 2.50], [-1.17, 2.49], [-1.17, 2.00], [-1.22, 1.89], [-1.30, 1.81], [-1.28, 1.66], [-1.17, 1.45], [-1.30, 1.10], [-1.30, 0.77], [-0.42, 0.77], [-0.34, 0.97], [0.26, 1.06], [0.26, 1.16], [-0.30, 1.22], [-0.50, 1.50]], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing. The foot over the axle is hidden behind the tyre there and is ours." }
+gusset = { value = [[-1.21, 1.16], [-1.40, 0.72], [-1.40, 0.63], [-1.17, 0.63], [-1.17, 1.16]], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The slope down to the lower ear is in the side drawing (the guide, p. 8); how it is built is ours." }
+gusset_lane = { value = [0.34, 0.38], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from and to, aside." }
 window = { value = [-0.814, 2.136, 0.0785], unit = "m", range = 0.02, class = "document", tier = "cosmetic", evidence = "The round window in the plate, 157 mm, where the same drawing shows it." }
 web = { value = [0.80, 0.84, 1.96, 2.27], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cross plate behind the tilt cylinder's foot [from, to, low, high]." }
 belly = { value = [0.56, 0.64, 1.12, 1.70], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cross plate over the drive shaft." }
@@ -12,7 +14,7 @@ boss = { value = [0.13, 0.02], unit = "m", class = "assumed", basis = "by_eye", 
 front_ear = { value = [[0.66, 0.449], [0.66, -0.449], [0.46, -0.40], [0.07, -0.13], [-0.07, -0.13], [-0.14, -0.05], [-0.14, 0.05], [-0.07, 0.13], [0.07, 0.13], [0.46, 0.40]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own plan of the ear [forward, to the left]. Its end goes round the pin." }
 rear_ear = { value = [[-0.62, 0.40], [-0.40, 0.36], [-0.07, 0.15], [0.07, 0.15], [0.15, 0.05], [0.15, -0.05], [0.07, -0.15], [-0.07, -0.15], [-0.40, -0.36], [-0.62, -0.40]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own plan of the ear on the rear frame." }
 front_levels = { value = [[1.70, 1.78], [0.62, 0.70]], unit = "m", range = 0.04, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The drawing shows the upper ear near 1.8 and the lower at 0.55 to 0.65; moved down a little to stand clear of the cab's floor." }
-rear_levels = { value = [[1.62, 1.69], [1.79, 1.86], [0.53, 0.61], [0.71, 0.78]], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two ears of the rear frame round each ear of the front one. The lowest keeps the published clearance of 520." }
+rear_levels = { value = [[1.62, 1.69], [1.79, 1.86], [0.545, 0.61], [0.71, 0.78]], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two ears of the rear frame round each ear of the front one. The lowest keeps the published clearance of 520." }
 pin = { value = [0.075, 0.10], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: caps of the two upright pins, radius of pin and cap." }
 
 [steer]
@@ -26,7 +28,7 @@ eye = { value = [0.06, 0.035], unit = "m", class = "assumed", basis = "by_eye", 
 lug = { value = [0.04, 0.07, 0.09], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the two plates round an eye, from and to above its middle, and their radius." }
 
 [lock_bar]
-size = { value = [0.62, 0.05, 0.04], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length, width and thickness." }
+size = { value = [0.62, 0.04, 0.025], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length, width and thickness." }
 place = { value = [-0.30, 0.46, 1.50], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its pin on the rear frame, left; stowed it lies back along the frame, turned half round it reaches across the joint." }
 
 [mudguard_front]

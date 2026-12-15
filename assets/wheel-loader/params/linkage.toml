@@ -6,18 +6,21 @@ outline_rear = { value = [[-1.02, 2.50], [-1.10, 2.45], [-1.13, 2.36], [-1.10, 2
 outline_pins = { value = [[-0.99, 2.36], [1.45, 0.33]], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "Where the same drawing shows the boom's two end pins; the outline is turned and stretched by 2 % on to the fitted ones." }
 tube = { value = [2.05, 0.0, 0.15], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cross tube between the arms [along the boom from its pivot, off the line of its pins, radius]. It lies ahead of what the bell crank's lower end sweeps." }
 front_tube = { value = [2.66, -0.02, 0.08], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the tube that carries the guide lever's ears." }
+tube_wall = { value = 0.025, unit = "m", range = 0.008, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of both tubes' walls." }
 lug = { value = 0.12, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the lug that carries a lift cylinder's rod." }
 
 [crank]
 round = { value = [0.105, 0.17, 0.125], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Radii round the lower pin, the pivot and the upper pin. The drawing shows the head 137 mm round the pin and the body 0.38 to 0.58 wide." }
 [long_link]
 round = { value = [0.11, 0.118], unit = "m", range = 0.015, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Bosses: 236 mm at the lower end in the drawing." }
+half = { value = 0.0215, unit = "m", range = 0.008, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: half its thickness between the bosses, so that it weighs about its estimate." }
 [front_link]
 round = { value = [0.118, 0.10, 0.085], unit = "m", range = 0.015, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Bosses 236 and 169 mm in the drawing." }
 [guide_lever]
 round = { value = [0.085, 0.085], unit = "m", range = 0.015, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "As the boss of 169 mm in the drawing." }
 
 # Cylinders. What the rods and bores measure is published; barrels are drawn 20 to 25 mm thick round the bore.
+half = { value = 0.030, unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: half its thickness between the bosses, so that it weighs about its estimate." }
 [lift]
 bore = { value = 190, unit = "mm", fact = "lift-cylinder-bore", class = "document", tier = "layout", evidence = "The guide, p. 7." }
 stroke = { value = 768, unit = "mm", fact = "lift-cylinder-stroke", class = "document", tier = "critical", evidence = "The guide, p. 7." }
@@ -45,4 +48,4 @@ thickness = { value = [0.022, 0.03], unit = "m", range = 0.006, class = "assumed
 ear = { value = [[0.24, -0.27], [0.05, -0.16], [-0.12, -0.07], [-0.14, 0.04], [-0.08, 0.13], [0.10, 0.30], [0.29, 0.36], [0.23, 0.12], [0.21, -0.12]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The ears round the hinge pins, after the drawing." }
 link_ear = { value = [[0.30, 0.38], [0.15, 0.37], [0.11, 0.47], [0.17, 0.55], [0.39, 0.62]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "The ear round the front link's pin, after the drawing." }
 [cutting_edge]
-size = { value = [1.402, 1.598, 0.04], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From, to (ahead of the hinge pin) and thickness. Its tip is worked out from the published dump clearance: (4,640 - 3,220) x 1.414 - 410 = 1,598 mm." }
+size = { value = [1.402, 1.598, 0.055], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From, to (ahead of the hinge pin) and thickness. Its tip is worked out from the published dump clearance: (4,640 - 3,220) x 1.414 - 410 = 1,598 mm." }

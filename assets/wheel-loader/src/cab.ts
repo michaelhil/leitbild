@@ -16,7 +16,7 @@ const plan = (c: Ctx, key: string): Vec2[] => (c.arr(key) as Vec2[]).map((p) => 
 const level = (c: Ctx, z: number) => z + (c.arr("layout.drawn") as Vec2)[1];
 const stick = (c: Ctx, key: string): Part => { const k = c.kit, [r, h, kr, kh] = c.arr(key) as number[]; return k.part(TRIM, k.cylinder(r!, h!, { segments: 12 }), k.translate(k.cylinder(kr!, kh!, { segments: 24, bevel: kr! / 4 }), [0, 0, h!])); };
 const pedal = (c: Ctx): Part => { const k = c.kit, [l, w, t] = c.arr("pedal.size") as Vec3; return k.part(TRIM, k.rotate(block(c, 0, l, -w / 2, w / 2, 0, t, t / 4), [0, 1, 0], -c.p("pedal.slope"))); };
-const screen = (c: Ctx, key: string): Part[] => { const k = c.kit, [, , , h, w, t] = c.arr(key) as number[]; return [k.part(TRIM, block(c, 0, t!, -w! / 2, w! / 2, -h! / 2, h! / 2, t! / 6)), k.part("screen_dark", block(c, -t! / 20, 0, -w! * 0.46, w! * 0.46, -h! * 0.46, h! * 0.46))]; };
+const screen = (c: Ctx, key: string): Part[] => { const k = c.kit, [, , , h, w, t] = c.arr(key) as number[]; return [k.part("screen_dark", block(c, 0, t!, -w! / 2, w! / 2, -h! / 2, h! / 2, t! / 6), block(c, -t! / 20, 0, -w! * 0.46, w! * 0.46, -h! * 0.46, h! * 0.46))]; };
 
 export const components: GroupModule["components"] = {
   // floor, walls up to the glass, posts, rear wall, roof with its beacon
@@ -24,7 +24,7 @@ export const components: GroupModule["components"] = {
     const k = c.kit, [z0, z1, z2, z3] = (c.arr("cab.levels") as number[]).map((z) => level(c, z)), [t] = c.arr("cab.wall") as Vec2, foot = whole(plan(c, "cab.foot")), waist = whole(plan(c, "cab.waist")), head = whole(plan(c, "cab.head")), n = waist.length, r = c.p("cab.post");
     const lid = (o: Vec2[]) => [...o, ...o.map((p): Vec2 => [p[0], -p[1]]).reverse()], [r0, r1] = (c.arr("cab.roof_levels") as Vec2).map((z) => level(c, z)), [bx, by, br, bh] = c.arr("cab.beacon") as number[];
     const inside = (p: Vec2): Vec2 => [p[0] - Math.sign(p[0] - waist[n - 1]![0] / 2) * r, p[1] - Math.sign(p[1]) * r], posts = [1, 4].flatMap((i) => [i - 1, n - i]).map((i) => bar(c, [...inside(waist[i]!), z2!], [...inside(head[i]!), z3!], r, 16));
-    return [k.part(DARK, slab(c, foot, z0!, z1!), wall(c, foot, waist, z1!, z2!, t), block(c, foot[0]![0], foot[0]![0] + t, foot[0]![1], foot[n - 1]![1], z1!, z2!), ...posts, slab(c, head, z3!, r0!)), k.part("body_yellow", slab(c, lid(plan(c, "cab.roof").slice(0)), r0!, r1!, t)),
+    return [k.part(DARK, slab(c, foot, z0!, z1!), wall(c, foot, waist, z1!, z2!, t), wall(c, [foot[n - 1]!, foot[0]!], [waist[n - 1]!, waist[0]!], z1!, z2!, t), ...posts, slab(c, head, z3!, r0!)), k.part("body_yellow", slab(c, lid(plan(c, "cab.roof").slice(0)), r0!, r1!, t)),
       k.part("rail_orange", k.translate(k.cylinder(br!, bh!, { segments: 24, bevel: br! / 4 }), [ahead(c, bx!), by!, r1!]))];
   },
   C_cab_glass(c) {

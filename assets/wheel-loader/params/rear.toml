@@ -15,7 +15,7 @@ tail_lamp = { value = [-5.72, 1.10, 1.605, 0.06, 0.30, 0.09], unit = "m", class 
 
 [hood]
 top = { value = [[-3.16, 2.82], [-3.37, 3.01], [-3.63, 3.06], [-3.95, 3.06], [-5.20, 2.61], [-5.45, 2.46], [-5.68, 2.40]], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing: the dark top." }
-flank = { value = [[-3.16, 1.62], [-3.16, 2.78], [-3.39, 2.97], [-3.64, 3.02], [-3.94, 3.02], [-5.19, 2.57], [-5.44, 2.42], [-5.60, 2.38], [-5.60, 1.62]], unit = "m", range = 0.04, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "After the same drawing, just under the dark top." }
+flank = { value = [[-3.16, 1.62], [-3.16, 2.795], [-3.39, 2.985], [-3.64, 3.035], [-3.94, 3.035], [-5.19, 2.585], [-5.44, 2.435], [-5.60, 2.395], [-5.60, 1.62]], unit = "m", range = 0.04, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "After the same drawing, just under the dark top." }
 half_width = { value = [0.60, 0.77, 0.025], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "The guide, p. 8, plan view: dark top 0.60, flanks 0.77 from the middle; thickness ours." }
 door = { value = [[-4.67, 1.99], [-4.72, 2.40], [-4.96, 2.39], [-5.10, 2.33], [-5.14, 2.16], [-5.17, 1.64], [-4.90, 1.64]], unit = "m", range = 0.03, class = "document", tier = "cosmetic", evidence = "The guide, p. 8: the dark door with mesh in the flank." }
 grille = { value = [-5.70, -5.61, 1.62, 2.36, 0.77], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8: the dark grille at the tail [from, to, low, high, half width]." }
@@ -24,8 +24,8 @@ stack = { value = [[-3.70, 3.04], [-3.93, 3.04], [-3.95, 3.58], [-3.78, 3.50]], 
 stack_lane = { value = [0.08, 0.30], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "A little off the middle in the plan view; how much is ours." }
 [rear_camera]
 size = { value = [0.06, 0.09, 0.07], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
-place = { value = [-5.72, 0.0, 2.41], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Under the hood's end, as photographs show it." }
-down = { value = 25, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it looks down." }
+place = { value = [-5.68, 0.0, 2.37], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Under the hood's end, as photographs show it." }
+down = { value = 25, unit = "deg", label = "Rear camera: how far it looks down", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it looks down." }
 
 [mudguard_rear]
 outline = { value = [[-2.49, 1.27], [-2.49, 1.48], [-2.93, 2.23], [-3.01, 2.26], [-3.72, 2.26], [-4.08, 2.20], [-4.49, 1.94], [-4.80, 1.42], [-4.81, 1.28], [-4.77, 1.27], [-4.39, 1.88], [-4.01, 2.10], [-3.74, 2.14], [-3.07, 2.14]], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing." }
@@ -37,7 +37,7 @@ tube = { value = 0.021, unit = "m", class = "assumed", basis = "convention", tie
 [ladder]
 treads = { value = [0.55, 0.87, 1.20, 1.54, 1.86], unit = "m", range = 0.02, class = "document", tier = "critical", evidence = "The guide, p. 8: heights of the treads; the last is the deck before the door, set down from 2.21 to stand under the sill." }
 place = { value = [-2.45, -2.06, 1.14, 1.56], unit = "m", range = 0.04, class = "document", tier = "layout", evidence = "The guide, p. 8: from, to; how far aside is ours." }
-thickness = { value = 0.04, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+thickness = { value = 0.03, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own; the lowest step then hangs 520 above the ground." }
 stringer = { value = [0.02, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness and depth of the side plates." }
 door_deck = { value = [-2.46, -1.90, 0.92, 1.56], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the deck before the door [from, to, inner, outer]." }
 

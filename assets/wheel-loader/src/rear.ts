@@ -4,7 +4,7 @@ import type { Vec2, Vec3 } from "../../../shared/math.ts";
 import { ahead, along, bar, block, both, drawn, plate, slab, strip } from "./lib/plain.ts";
 import { lugs } from "./front.ts";
 
-const BODY = "body_yellow", DARK = "arm_dark", TRIM = "trim_black";
+const BODY = "body_yellow", TRIM = "trim_black";
 export const components: GroupModule["components"] = {
   C_rear_frame(c) {
     const [y0, y1] = c.arr("rear_frame.plates") as Vec2, web = c.arr("rear_frame.front_web") as number[], pads = c.arr("rear_frame.axle_pads") as Vec2[], [z0, z1] = c.arr("rear_frame.axle_pad_levels") as Vec2, ear = c.arr("hitch.rear_ear") as Vec2[];
@@ -19,8 +19,7 @@ export const components: GroupModule["components"] = {
   C_hood(c) {
     const k = c.kit, [dark, flank, t] = c.arr("hood.half_width") as Vec3, g = c.arr("hood.grille") as number[], gx = ahead(c, g[0]!), [s, st, sz] = c.arr("hood.plate") as Vec3, [s0, s1] = c.arr("hood.stack_lane") as Vec2, side = drawn(c, "hood.flank");
     const roof = side.slice(1, -1), top = drawn(c, "hood.top");
-    return [k.part(BODY, ...both(c, plate(c, side, flank - t, flank)), plate(c, strip(roof, t), t - flank, flank - t)), k.part(TRIM, plate(c, strip(top, -t), -dark, dark), block(c, gx, ahead(c, g[1]!), -g[4]!, g[4]!, g[2]!, g[3]!), plate(c, drawn(c, "hood.stack"), s0, s1, t / 2), ...both(c, plate(c, drawn(c, "hood.door"), flank, flank + t / 2))),
-      k.part("steel_dark", block(c, gx - st, gx, -s / 2, s / 2, sz - s / 2, sz + s / 2, st / 3))];
+    return [k.part(BODY, ...both(c, plate(c, side, flank - t, flank)), plate(c, strip(roof, t), t - flank, flank - t)), k.part(TRIM, plate(c, strip(top, t), -dark, dark), block(c, gx, ahead(c, g[1]!), -g[4]!, g[4]!, g[2]!, g[3]!), plate(c, drawn(c, "hood.stack"), s0, s1, t / 2), ...both(c, plate(c, drawn(c, "hood.door"), flank, flank + t / 2)), block(c, gx - st, gx, -s / 2, s / 2, sz - s / 2, sz + s / 2, st / 3))];
   },
   C_rear_camera(c) { const [x, y, z] = c.arr("rear_camera.size") as Vec3; return c.kit.part(TRIM, block(c, -x, 0, -y / 2, y / 2, -z / 2, z / 2, x / 10)); },
   C_ladders_and_decks(c) {
@@ -34,6 +33,6 @@ export const components: GroupModule["components"] = {
   C_hydraulic_tank(c) { const [x0, x1, y0, y1, z0, z1] = c.arr("hydraulic_tank.room") as number[]; return c.kit.part(BODY, block(c, ahead(c, x0!), ahead(c, x1!), -y1!, -y0!, z0!, z1!, c.p("fuel_tank.corner"))); },
   C_cooler(c) {
     const k = c.kit, [x0, x1, y, z0, z1] = c.arr("cooler.room") as number[], [r, d, hub] = c.arr("cooler.fan") as Vec3, at: Vec3 = [ahead(c, x1!), 0, (z0! + z1!) / 2];
-    return [k.part("engine_grey", block(c, ahead(c, x0!), at[0], -y!, y!, z0!, z1!, hub / 5)), k.part(DARK, k.translate(k.rotate(k.tube(r, r * 0.9, d, { segments: 40 }), [0, 1, 0], Math.PI / 2), at), k.translate(along(c, 0, d, hub, 24), at))];
+    return [k.part("engine_grey", block(c, ahead(c, x0!), at[0], -y!, y!, z0!, z1!, hub / 5), k.translate(k.rotate(k.tube(r, r * 0.9, d, { segments: 40 }), [0, 1, 0], Math.PI / 2), at), k.translate(along(c, 0, d, hub, 24), at))];
   },
 };

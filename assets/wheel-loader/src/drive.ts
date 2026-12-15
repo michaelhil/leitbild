@@ -18,7 +18,7 @@ export const components: GroupModule["components"] = {
   C_wheel_front_left: wheel, C_wheel_front_right: wheel, C_wheel_rear_left: wheel, C_wheel_rear_right: wheel, C_front_axle: axle, C_rear_axle: axle,
   C_drive_shafts(c) {
     const k = c.kit, [high, low] = c.arr("shaft.level") as Vec2, [r, f] = c.arr("shaft.radius") as Vec2, [a, b] = c.arr("shaft.middle") as Vec2, [d, e] = c.arr("shaft.rear") as Vec2, at = (x0: number, x1: number, z: number) => [along(c, x0, x1, r, 24), along(c, x0, x0 + r / 2, f, 24), along(c, x1 - r / 2, x1, f, 24)].map((m) => k.translate(m, [0, 0, z]));
-    return k.part(CAST, ...at(a, b, high), ...at(d, e, low));
+    return k.part(CAST, ...at(a, b, high), ...at(d, e, low), k.translate(k.sphere(f * 0.75, { segments: 16 }), [0, 0, high]));   // the ball: the joint in the shaft, where the frames bend
   },
   C_drive_shaft_front(c) {
     const k = c.kit, [a, b] = c.arr("shaft.front") as Vec2, [high, low] = c.arr("shaft.level") as Vec2, [r, f] = c.arr("shaft.radius") as Vec2, fall = Math.atan2(high - low, b - a), l = Math.hypot(high - low, b - a);
@@ -28,6 +28,6 @@ export const components: GroupModule["components"] = {
   C_hydraulic_pumps(c) { const [l, r] = c.arr("pumps.size") as Vec2, x = ahead(c, (c.arr("gearbox.room") as number[])[1]!), z = c.p("pumps.level"); return c.kit.part(CAST, ...(c.arr("pumps.aside") as number[]).map((y) => c.kit.translate(along(c, 0, l, r, 24), [x, y, z]))); },
   C_engine(c) {
     const k = c.kit, [x0, x1, y, z0, z1] = c.arr("engine.block") as number[], h = c.arr("engine.head") as number[], [cx, cy, cz, cr, cl] = c.arr("engine.cleaner") as number[];
-    return [k.part(GREY, block(c, ahead(c, x0!), ahead(c, x1!), -y!, y!, z0!, z1!, c.p("gearbox.corner") / 2), block(c, ahead(c, h[0]!), ahead(c, h[1]!), -h[2]!, h[2]!, h[3]!, h[4]!, c.p("gearbox.corner") / 2)), k.part(CAST, k.translate(along(c, 0, cl!, cr!), [ahead(c, cx!), cy!, cz!]))];
+    return [k.part(GREY, block(c, ahead(c, x0!), ahead(c, x1!), -y!, y!, z0!, z1!, c.p("gearbox.corner") / 2), block(c, ahead(c, h[0]!), ahead(c, h[1]!), -h[2]!, h[2]!, h[3]!, h[4]!, c.p("gearbox.corner") / 2), k.translate(along(c, 0, cl!, cr!), [ahead(c, cx!), cy!, cz!]))];
   },
 };
