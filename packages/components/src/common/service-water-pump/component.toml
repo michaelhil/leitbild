@@ -106,10 +106,9 @@ is = "machine-part"
 label = "Coupling guards"
 [types.coupling-guard.properties]
 function = { value = "Two mesh doors in the windows of the head. They keep hands away from the turning coupling." }
-material = "Steel mesh"
+material = "Punched steel sheet"
 count = "2 count"
-mass = { value = "5 kg", range = 2 }
-density = { value = "2000 kg/m3" }
+mass = { value = "4 kg", range = 2, evidence = "Own estimate: a door of 350 x 530, 4 mm sheet with square holes in a plain border." }
 removable = true
 before-lifting = { value = ["Motor locked off"] }
 
