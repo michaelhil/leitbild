@@ -18,6 +18,8 @@
 // UNLOCKED joints at every combination of their limits. A limit found this way is an output of this tool on the model's
 // geometry: the check can then never fail on it, and it is not evidence of the object's real range.
 //
+// `stages` in place of the three passes: named lists of poses in the order wanted, each told to `done` as soon as it is through.
+//
 // WHAT IT CANNOT SEE (printed with every report): a touch between two steps; two joints between their limits at once, unless they lead a
 // linkage together; features thinner than the 30 mm sample step;
 // overlap of a part whose mesh is open or made of several solids that overlap one another (ray parity); a pair that already
@@ -29,7 +31,7 @@ import { ROOT } from "./timeline.ts";
 import { leaders, poseFromRest, withFollowers, type Trs } from "../shared/pose.ts";
 import { quatRotate, type Vec3, type Quat } from "../shared/math.ts";
 
-const STEPS = 12, SAME = 1e-6, STEP = 0.03, REACH = 0.12, EPS = 1e-4, TOL = 0.003;   // TOL: a change under 3 mm is sampling noise, not a finding
+const STEPS = 12, SAME = 1e-6, STEP = 0.03, REACH = 0.12, EPS = 1e-4, CELL = 0.04, KEEP = 2, TOL = 0.003;   // TOL: a change under 3 mm is sampling noise, not a finding
 type Tri = [Vec3, Vec3, Vec3];
 interface Part { id: string; tris: Tri[]; box: Float64Array; pts: Vec3[]; min: Vec3; max: Vec3; closed: boolean; seen?: Seen }
 export interface PairResult { a: string; b: string; depth: number; gap: number }
@@ -112,29 +114,37 @@ function samples(tris: Tri[]): Vec3[] {
   }
   return out;
 }
+/** Each place once: triangles that meet share their corners and the points on their edges. */
+const once = (pts: Vec3[]): Vec3[] => [...new Map(pts.map((p) => [p.map((x) => Math.round(x * 1e6)).join(), p])).values()];
 /** A part where a pose puts it. Its triangles and points are worked out when it is first measured: most are not. */
 interface Placed { id: string; readonly part: Part; key: string; above: string[]; at: Trs }
-function part(id: string, tris: Tri[], closed?: boolean): Part {
+export function part(id: string, tris: Tri[], closed?: boolean, pts = once(samples(tris))): Part {
   const min: Vec3 = [Infinity, Infinity, Infinity], max: Vec3 = [-Infinity, -Infinity, -Infinity];
   for (const t of tris) for (const p of t) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p[k]); max[k] = Math.max(max[k], p[k]); }
   const box = new Float64Array(tris.length * 6);
   tris.forEach((t, i) => { for (let k = 0; k < 3; k++) { box[6 * i + k] = Math.min(t[0][k], t[1][k], t[2][k]); box[6 * i + 3 + k] = Math.max(t[0][k], t[1][k], t[2][k]); } });
   // closed = every edge is used an even number of times (a screen sheet is open: nothing can be "inside" it)
-  if (closed !== undefined) return { id, tris, box, pts: samples(tris), min, max, closed };
+  if (closed !== undefined) return { id, tris, box, pts, min, max, closed };
   const edges = new Map<string, number>(), key = (p: Vec3) => p.map((x) => Math.round(x * 1e5)).join(",");
   for (const t of tris) for (let k = 0; k < 3; k++) { const a = key(t[k]), b = key(t[(k + 1) % 3]), e = a < b ? a + "|" + b : b + "|" + a; edges.set(e, (edges.get(e) ?? 0) + 1); }
-  return { id, tris, box, pts: samples(tris), min, max, closed: [...edges.values()].every((n) => n % 2 === 0) };
+  return { id, tris, box, pts, min, max, closed: [...edges.values()].every((n) => n % 2 === 0) };
 }
 /** Overlap depth and gap of one pair (both directions). Gap is `reach` when the parts are farther apart than that. */
-function pair(a: Part, b: Part, reach = REACH): PairResult {
+export function pair(a: Part, b: Part, reach = REACH): PairResult {
   let depth = 0, gap2 = reach * reach;
   for (let k = 0; k < 3; k++) if (a.min[k] > b.max[k] + reach || b.min[k] > a.max[k] + reach) return { a: a.id, b: b.id, depth: 0, gap: reach };
   for (const [x, y] of [[a, b], [b, a]] as [Part, Part][]) {
     const close: number[] = [], wide = Math.max(reach, REACH); for (let i = 0; i < y.tris.length; i++) { const o = 6 * i, bx = y.box; if (bx[o] <= x.max[0] + wide && bx[o + 3] >= x.min[0] - wide && bx[o + 1] <= x.max[1] + wide && bx[o + 4] >= x.min[1] - wide && bx[o + 2] <= x.max[2] + wide && bx[o + 5] >= x.min[2] - wide) close.push(i); }
+    // what lies within reach of each small cube of space, found when a first point falls in it: the next points there look at those triangles only
+    const cells = new Map<number, number[]>(), room = Math.max(reach, 2 * EPS), about = (p: Vec3): number[] => {
+      const c = [0, 1, 2].map((k) => Math.floor((p[k] - y.min[k]) / CELL)), key = ((c[0] + 512) * 4096 + c[1] + 512) * 4096 + c[2] + 512; let l = cells.get(key); if (l) return l;
+      const lo = c.map((v, k) => y.min[k] + v * CELL - room - 1e-9), hi = lo.map((v) => v + CELL + 2 * room + 2e-9), bx = y.box;
+      cells.set(key, (l = close.filter((i) => { const o = 6 * i; return bx[o] <= hi[0] && bx[o + 3] >= lo[0] && bx[o + 1] <= hi[1] && bx[o + 4] >= lo[1] && bx[o + 2] <= hi[2] && bx[o + 5] >= lo[2]; }))); return l;
+    };
     /** Squared distance from a point to the nearest triangle of y, no farther than `far`. */
     const nearest = (p: Vec3, far: number) => {
       let d2 = far * far, r = far; const bx = y.box;
-      for (const i of close) { const o = 6 * i; if (p[0] < bx[o] - r || p[0] > bx[o + 3] + r || p[1] < bx[o + 1] - r || p[1] > bx[o + 4] + r || p[2] < bx[o + 2] - r || p[2] > bx[o + 5] + r) continue; const d = dist2(p, y.tris[i]); if (d < d2) { d2 = d; r = Math.sqrt(d); } }
+      for (const i of far <= room ? about(p) : close) { const o = 6 * i; if (p[0] < bx[o] - r || p[0] > bx[o + 3] + r || p[1] < bx[o + 1] - r || p[1] > bx[o + 4] + r || p[2] < bx[o + 2] - r || p[2] > bx[o + 5] + r) continue; const d = dist2(p, y.tris[i]); if (d < d2) { d2 = d; r = Math.sqrt(d); } }
       return d2;
     };
     // every 16th point first: the gap is soon nearly right, and a point farther from the other part's box than the gap found so far changes nothing
@@ -149,6 +159,7 @@ function pair(a: Part, b: Part, reach = REACH): PairResult {
 
 export const CANNOT_SEE = "a touch between two steps; two joints between their limits at once, unless they lead a linkage together; features thinner than the 30 mm sample step; overlap of open or multi-solid meshes; pairs already overlapping at rest unless 3 mm deeper; three-angle joints; anything outside the asset (floor, room, a person)";
 export interface CornerFinding { pose: Record<string, number>; a: string; b: string; depth: number; gap: number; rest_depth: number; rest_gap: number; locked: boolean }
+export interface Stage { name: string; poses: Record<string, number>[] }
 export interface WatchRow { sets: [string, string]; pose: string; gap: number; a: string; b: string }
 const glob = (pattern: string) => new RegExp("^(" + pattern.split(",").map((x) => x.trim().replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")).join("|") + ")$");
 
@@ -165,7 +176,7 @@ export function scene(buildDir: string, asset: string) {
     local.set(i, tris);
   }
   const root = json.scenes[json.scene ?? 0].nodes[0] as number, all = (manifest.joints as any[]).filter((j) => typeof j.neutral === "number"), joints = all.filter((j) => !j.follows);   // the others go where these take them
-  const jointOf = new Map<string, any>(all.map((j) => [j.node, j])), shut = new Map<string, boolean>(), still = withFollowers(all, {}) as Record<string, number>, cache = new Map<string, Part>(), pairs = new Map<string, PairResult>();
+  const jointOf = new Map<string, any>(all.map((j) => [j.node, j])), shut = new Map<string, boolean>(), still = withFollowers(all, {}) as Record<string, number>, cache = new Map<string, Part>(), dots = new Map<string, Vec3[]>(), pairs = new Map<string, PairResult>();
   const qmul = (a: Quat, b: Quat): Quat => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
   /** part id -> { part, key: the displaced joints above it with their values } for a pose (joint id -> value); parts are cached by key */
   const world = (given: Record<string, number>) => {
@@ -180,7 +191,9 @@ export function scene(buildDir: string, asset: string) {
       const tris = local.get(i);
       if (tris) {
         const key = n.name + "@" + up.map((id) => `${id}=${pose[id]}`).join(",");
-        const make = () => { const made = part(n.name, tris.map((t) => t.map((p) => { const q = quatRotate(W.q, p); return [W.t[0] + q[0], W.t[1] + q[1], W.t[2] + q[2]] as Vec3; }) as Tri), shut.get(n.name)); shut.set(n.name, made.closed); cache.set(key, made); return made; };
+        const put = (p: Vec3): Vec3 => { const q = quatRotate(W.q, p); return [W.t[0] + q[0], W.t[1] + q[1], W.t[2] + q[2]]; };
+        // parts of earlier poses are let go, the oldest first: all of them together fill the memory of a small computer
+        const make = () => { const own = dots.get(n.name) ?? once(samples(tris)), made = part(n.name, tris.map((t) => t.map(put) as Tri), shut.get(n.name), own.map(put)); dots.set(n.name, own); shut.set(n.name, made.closed); if (up.length) for (const k of cache.keys()) { if (cache.size <= KEEP * local.size) break; if (!k.endsWith("@")) cache.delete(k); } cache.set(key, made); return made; };
         out.set(n.name, { id: n.name, get part() { return cache.get(key) ?? make(); }, key, above: up, at: W });
       }
       for (const c of n.children ?? []) walk(c, W, up);
@@ -199,13 +212,16 @@ export function scene(buildDir: string, asset: string) {
 }
 
 /** The sweep. `limit` overrides a joint's limit at the end `end` (used by the solver); `only` restricts pass 1 to one joint. */
-export function clearance(buildDir: string, asset: string, opts: { min?: number; limit?: Record<string, number>; only?: string; end?: "lower" | "upper"; steps?: number; corners?: string[] | false; watch?: [string, string][] } = {}) {
+export function clearance(buildDir: string, asset: string, opts: { min?: number; limit?: Record<string, number>; only?: string; end?: "lower" | "upper"; steps?: number; corners?: string[] | false; watch?: [string, string][]; stages?: Stage[]; done?: (stage: Stage, found: CornerFinding[]) => void } = {}) {
   const sc = scene(buildDir, asset), { manifest, joints, world, rest, measure, lead, bends, together } = sc, min = opts.min ?? 0.02, steps = opts.steps ?? STEPS, ids = [...rest.keys()];
   const lim = (j: any, end: "lower" | "upper") => (opts.end === end && opts.limit?.[j.id] !== undefined ? opts.limit[j.id] : j[end]) as number;
   const between = (j: any) => Array.from({ length: steps - 1 }, (_, i) => lim(j, "lower") + ((lim(j, "upper") - lim(j, "lower")) * (i + 1)) / steps);
   /** A pair in a pose, when it is nearer than wanted: looked at close by first, which is quick, and in full only then. */
-  const near = (A: Placed, B: Placed) => { const n = measure(A, B, min + 2 * TOL); return n.depth > 1e-3 || n.gap < min ? measure(A, B) : null; };
+  const near = (A: Placed, B: Placed) => { if (apart(A, B, min + 2 * TOL)) return null; const n = measure(A, B, min + 2 * TOL); return n.depth > 1e-3 || n.gap < min ? measure(A, B) : null; };
   const looked = new Map<string, Vec3[][]>(), boxes = new Map([...rest].map(([id, x]) => { const r = x.at, q: Quat = [-r.q[0], -r.q[1], -r.q[2], r.q[3]], { min: a, max: b } = x.part; return [id, [0, 1, 2, 3, 4, 5, 6, 7].map((k) => quatRotate(q, sub([k & 1 ? b[0] : a[0], k & 2 ? b[1] : a[1], k & 4 ? b[2] : a[2]], r.t)))]; }));
+  /** Whether even the boxes round two parts, turned with them, are farther apart than that: then neither has to be put in its place. */
+  const around = (x: Placed) => { const p = boxes.get(x.id)!.map((c) => { const q = quatRotate(x.at.q, c); return [q[0] + x.at.t[0], q[1] + x.at.t[1], q[2] + x.at.t[2]]; }); return [0, 1, 2].map((k) => [Math.min(...p.map((c) => c[k])), Math.max(...p.map((c) => c[k]))]); };
+  const apart = (A: Placed, B: Placed, by: number) => { const a = around(A), b = around(B); return a.some(([lo, hi], k) => lo > b[k][1] + by || b[k][0] > hi + by); };
   /** Whether two parts stand to one another as in no pose looked at so far; then this one counts as looked at. */
   const fresh = (A: Placed, B: Placed, by: number) => {
     const q: Quat = [-A.at.q[0], -A.at.q[1], -A.at.q[2], A.at.q[3]], k = A.id + "|" + B.id, list = looked.get(k) ?? [];
@@ -217,7 +233,7 @@ export function clearance(buildDir: string, asset: string, opts: { min?: number;
   const worse = (now: PairResult, was: PairResult) => now.depth > Math.max(was.depth, 1e-3) + TOL || (now.depth <= 1e-3 && now.gap < min && now.gap < was.gap - TOL);
   const findings: Finding[] = [], atRest = new Map<string, PairResult>();
   // pass 1: one joint at a time
-  for (const j of joints) {
+  for (const j of opts.stages ? [] : joints) {
     if (opts.only && opts.only !== j.id) continue;
     for (const [end, value] of [["lower", lim(j, "lower")], ["upper", lim(j, "upper")], ...[...bends(j.id), ...between(j)].filter((v) => v > j.lower + 1e-6 && v < j.upper - 1e-6).map((v) => ["between", v] as const)] as const) {
       if (opts.end && opts.end !== end || Math.abs(value - j.neutral) < 1e-9) continue;
@@ -234,26 +250,28 @@ export function clearance(buildDir: string, asset: string, opts: { min?: number;
     }
   }
   // pass 2: corners (every listed joint at one of its limits)
-  const cornerJoints = opts.corners === false ? [] : joints.filter((j) => (opts.corners ? opts.corners.includes(j.id) : true)), corners: CornerFinding[] = [], worst = new Map<string, CornerFinding>();
+  const cornerJoints = opts.corners === false || opts.stages ? [] : joints.filter((j) => (opts.corners ? opts.corners.includes(j.id) : true)), corners: CornerFinding[] = [];
   const poses: Record<string, number>[] = [], ENDS = ["lower", "upper"] as const;
   if (cornerJoints.length > 8) cornerJoints.forEach((a, i) => cornerJoints.slice(i + 1).forEach((b) => ENDS.forEach((x) => ENDS.forEach((y) => poses.push({ [a.id]: lim(a, x), [b.id]: lim(b, y) })))));
   else if (cornerJoints.length >= 2) for (let m = 0; m < 1 << cornerJoints.length; m++) poses.push(Object.fromEntries(cornerJoints.map((j, k) => [j.id, lim(j, m & (1 << k) ? "upper" : "lower")])));
   // pass 3: the joints that lead a linkage together, at every combination of their steps
-  const pairsOfSteps = opts.corners === false || opts.only ? [] : together.flatMap(([a, b]) => { const [A, B] = [a, b].map((id) => joints.find((j) => j.id === id)); const on = (j: any) => [lim(j, "lower"), ...between(j), lim(j, "upper")]; return on(A).flatMap((x) => on(B).map((y) => ({ [a]: x, [b]: y }))); });
-  for (const [n, pose] of [...poses, ...pairsOfSteps].entries()) {
+  const pairsOfSteps = opts.corners === false || opts.only || opts.stages ? [] : together.flatMap(([a, b]) => { const [A, B] = [a, b].map((id) => joints.find((j) => j.id === id)); const on = (j: any) => [lim(j, "lower"), ...between(j), lim(j, "upper")]; return on(A).flatMap((x) => on(B).map((y) => ({ [a]: x, [b]: y }))); });
+  /** Every pair that at least `joined` of a pose's joints move against one another, in each of these poses; told once, at its worst. */
+  const look = (list: Record<string, number>[], by: number, joined: number, worst = new Map<string, CornerFinding>()) => { for (const pose of list) {
     const posed = world(pose);
     for (let x = 0; x < ids.length; x++) for (let y = x + 1; y < ids.length; y++) {
       const A = posed.get(ids[x])!, B = posed.get(ids[y])!, moved = [...new Set([...A.above, ...B.above].flatMap(lead))].filter((id) => pose[id] !== undefined);
-      if (moved.length < 2 || A.above.join() === B.above.join()) continue;   // one joint: pass 1; same carrier: rigid to one another
-      if (!fresh(A, B, n < poses.length ? SAME : STEP)) continue;
+      if (moved.length < joined || A.above.join() === B.above.join()) continue;   // one joint: pass 1; same carrier: rigid to one another
+      if (!fresh(A, B, by)) continue;
       const now = near(A, B); if (!now) continue;
       const was = measure(rest.get(ids[x])!, rest.get(ids[y])!); if (!worse(now, was)) continue;
       const f: CornerFinding = { pose: Object.fromEntries(moved.map((id) => [id, pose[id]])), a: ids[x], b: ids[y], depth: now.depth, gap: now.gap, rest_depth: was.depth, rest_gap: was.gap, locked: moved.some((id) => joints.find((j) => j.id === id)!.locked) };
       const k = f.a + "|" + f.b + "|" + (f.locked ? "L" : "U"), old = worst.get(k);
       if (!old || f.depth > old.depth || (f.depth <= 1e-3 && old.depth <= 1e-3 && f.gap < old.gap)) worst.set(k, f);
     }
-  }
-  corners.push(...worst.values());
+  } return worst; };
+  corners.push(...look(pairsOfSteps, STEP, 2, look(poses, SAME, 2)).values());
+  for (const s of opts.stages ?? []) { const found = [...look(s.poses, SAME, 1).values()]; corners.push(...found); opts.done?.(s, found); }
   // watched pairs: smallest gap at rest, at each single limit and at the worst corner
   const watch: WatchRow[] = [], show = (pose: Record<string, number>) => Object.entries(pose).map(([id, v]) => { const j = joints.find((q) => q.id === id)!; return `${id} ${j.type === "revolute" ? ((v * 180) / Math.PI).toFixed(1) + " deg" : v.toFixed(3) + " m"}`; }).join(", ") || "neutral";
   for (const sets of opts.watch ?? []) {
