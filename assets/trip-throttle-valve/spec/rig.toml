@@ -677,3 +677,47 @@ C_coupling_back = { moves = "ways.coupling_back" }
 C_cover_nuts = { moves = "ways.cover_nuts", with = "C_yoke" }
 C_yoke = { moves = "ways.yoke" }
 C_valve_stem = { moves = "ways.stem" }
+
+# ---- what people reach for, in the open: the wheel and the lever of the drive from the platform, the linkage and the trip knob from the floor
+[work.hand_wheel]
+node = "C_hand_wheel"
+label = "Rim of the hand wheel"
+things = "places on the rim"
+points = [["(wheel.size[0] - wheel.size[1]) / 2", "0", "wheel.top - wheel.size[1] / 2"], ["0", "(wheel.size[0] - wheel.size[1]) / 2", "wheel.top - wheel.size[1] / 2"], ["-(wheel.size[0] - wheel.size[1]) / 2", "0", "wheel.top - wheel.size[1] / 2"], ["0", "-(wheel.size[0] - wheel.size[1]) / 2", "wheel.top - wheel.size[1] / 2"]]
+stand = ["0", "platform.deck[2] + 0.35", "platform.deck[4]"]
+on = "platform"
+[work.change_over]
+node = "C_valve_drive"
+label = "Lever that changes the drive over to the wheel"
+things = "places on the lever"
+points = [["drive.lever[1]", "drive.box[0] / 2 + drive.box[4] * 3 / 2", "drive.lever[2]"], ["(drive.lever[0] + drive.lever[1]) / 2", "drive.box[0] / 2 + drive.box[4] * 3 / 2", "drive.lever[2]"]]
+stand = ["0", "platform.deck[2] + 0.35", "platform.deck[4]"]
+on = "platform"
+[work.trip_rod]
+node = "C_connecting_rod"
+label = "Collar of the trip rod, where it is pushed back"
+things = "places to push"
+points = [["rod.collar[2]", "rod.size[3]", "rod.collar[3]"], ["rod.collar[2] + rod.collar[1] * 4", "rod.size[3]", "rod.collar[3] - rod.collar[1] * 4 * rod.lift / rod.pull"]]
+stand = ["rod.collar[2]", "-0.6", "-place.floor"]
+on = "floor"
+[work.tappet]
+node = "C_tappet"
+label = "Nut of the tappet"
+things = "places to press"
+points = [["shaft.axis[0]", "0", "tappet.nut[2]"]]
+stand = ["shaft.axis[0]", "-0.65", "-place.floor"]
+on = "floor"
+[work.trip_lever]
+node = "C_trip_lever"
+label = "Outer end of the trip lever"
+things = "places to lift"
+points = [["trip_lever.end[0]", "0", "trip_lever.end[1]"]]
+stand = ["shaft.axis[0]", "-0.65", "-place.floor"]
+on = "floor"
+[work.trip_knob]
+node = "C_hand_trip"
+label = "Trip knob, pushed up from below"
+things = "places on the knob"
+points = [["solenoid.body[0]", "solenoid.body[1]", "solenoid.knob[1]"]]
+stand = ["solenoid.body[0]", "-0.45", "-place.floor"]
+on = "floor"
