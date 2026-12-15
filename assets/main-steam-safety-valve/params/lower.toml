@@ -40,13 +40,14 @@ inlet = { value = [140, 200], unit = "mm", range = 10, class = "assumed", basis 
 shoulder = { value = [185, 20], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the collar that sits on the floor of the belly, with flats for screwing it in." }
 
 [lower_ring]
-ring = { value = [200, 160.5, 378, 418], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside and inside, bottom and top. Just under the seat ([3] p. 35)." }
-notches = { value = [8, 5], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the notches round it that are counted when it is set, wide and deep." }
+ring = { value = [175, 160.5, 378, 418], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside and inside, bottom and top. Just under the seat ([3] p. 35); small enough that at full lift the steam passes it, between it and the lip of the upper ring, through more than the bore's 10,330 mm2 ([1] p. 13: the nozzle controls the flow)." }
+notches = { value = [8, 3], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the notches round it that are counted when it is set, wide and deep; shallow, for the ring is thin over the nozzle's thread." }
 notch_count = { value = 30, unit = "count", class = "invented", tier = "cosmetic", evidence = "Own." }
 
 [disc]
 disc = { value = [152, 442], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the disc, round and its top; it lies on the seat." }
 lip = { value = [3, 8, 16], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the thin lip that seals: 3 thick, with a groove 8 high and 16 deep behind it, so that it warms as fast as the steam ([2] p. 10)." }
+nose = { value = [128, 100, 16], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the nose of the disc that stands into the bore ([2] p. 10; [1] p. 30 speaks of the cone of the disc): across at the seat, across at its tip, how deep below the seat; clear of the nozzle's throat." }
 pocket = { value = [60, 15], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pocket in its top that the ball end of the spindle bears in." }
 step = { value = [100, 6], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the raised middle of its top, on which the holder rests." }
 
@@ -55,9 +56,10 @@ holder = { value = [180, 8, 422, 552], unit = "mm", range = 5, class = "assumed"
 floor = { value = [442, 462, 62], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its floor, bottom and top, and the hole for the spindle." }
 
 [guide]
-guide = { value = [205, 181, 426], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside, inside and lower end of the guide; it hangs on the lip of the belly." }
+guide = { value = [205, 181, 437], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside, inside and lower end of the guide; it hangs on the lip of the belly. Its end 19 mm over the lower ring, so that the steam leaving the seat at full lift is not throttled under it." }
 flange = { value = [248, 12], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its flange on the lip, round and thick." }
 upper_ring = { value = [236, 205, 422, 492], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside, inside, bottom and top of the upper ring; its lower edge at the lower edge of the holder, so that it passes the lip when lifted." }
+ring_lip = { value = [220, 15], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lip of the upper ring that hangs below the guide and turns the jet down ([1] p. 14): wider inside than its thread, 220 against the lower ring's 175, so that 13,960 mm2 are open between them; and how high." }
 notches = { value = [8, 6], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the notches round it, wide and deep." }
 notch_count = { value = 24, unit = "count", class = "invented", tier = "cosmetic", evidence = "Own." }
 

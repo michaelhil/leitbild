@@ -1,7 +1,8 @@
 // Mistakes a planner planted in the overhaul of the safety valve to see whether the check (shared/job.ts) notices. They were planted by a
 // fresh agent that read the job and the valve's facts, not the check. Those in MISSED it cannot see: only somebody who knows the work can.
-// Four of them were moved with the job when its cover over the nozzle became a plug, taken out only as the disc goes back. The list is here
-// so that nobody takes the check for more than it is.
+// Four of them were moved with the job when its cover over the nozzle became a plug, taken out only as the disc goes back. Since the spring is
+// proved slack by hand in a hold of its own before the nuts, the check sees the first three by the spindle height that nobody wrote down; the
+// fourth after them, ours, leaves out that proof. The list is here so that nobody takes the check for more than it is.
 import { beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -19,12 +20,13 @@ beforeAll(async () => { const tmp = mkdtempSync(join(tmpdir(), "synergon-jobs-")
 const s = (j: Job, id: string): JobStep => { const x = j.steps.find((y) => y.id === id); if (!x) throw new Error(`the job has no step "${id}" any more`); return x; }, at = (j: Job, id: string) => j.steps.indexOf(s(j, id));
 const drop = (j: Job, id: string) => { j.steps.splice(at(j, id), 1); };
 const move = (j: Job, id: string, before: string) => { const [x] = j.steps.splice(at(j, id), 1); j.steps.splice(at(j, before), 0, x!); };
-const SLACK = /before the nut of the yoke is lifted: "Spring slack/;
+const SLACK = /before the nut of the yoke is lifted: "How far the spindle stands above the screw/;
 
 const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the nuts of the yoke undone before the spring is made slack", (j) => move(j, "nuts-off", "slacken"), SLACK],
   ["the spring never made slack: the step is left out", (j) => drop(j, "slacken"), SLACK],
   ["the spring made slack only after the nuts are off and the yoke is lifted", (j) => move(j, "slacken", "plates-off"), SLACK],
+  ["nobody proves the spring slack by lifting its plate before the nuts come off", (j) => { delete s(j, "nuts-off").hold; }, /before the nut of the yoke is lifted: "Spring slack/],
   ["nobody asked whether the spindle height is written down before the slackening", (j) => { delete s(j, "slacken").hold; }, /slacken: this step is critical, and nobody is asked before it/],
   ["the spring lifted by hand, no hoist", (j) => { delete s(j, "spring-off").lift; }, /the spring can weigh 103 kg, and the step does not say what lifts it/],
   ["one mechanic alone to lift the yoke", (j) => { s(j, "yoke-off").who = ["1 mechanic"]; }, /yoke-off: something is lifted with gear, and the step does not name at least two people/],

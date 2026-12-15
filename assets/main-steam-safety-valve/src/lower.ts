@@ -59,7 +59,7 @@ export const components: GroupModule["components"] = {
     const plug = (x: number, y: number) => k.translate(k.rotate(hex(k, gd * 2 / 3, gd / 4), [1, 0, 0], -Math.PI / 2), [x, y, oz]), plugs = k.merge(plug(-gx, gyb), plug(gx, gyf));
     const [sealD, sealT] = c.arr("release.seal") as Vec2, seal = (z: number) => k.translate(k.rotate(k.cylinder(sealD / 2, sealT, { segments: SMALL }), [1, 0, 0], Math.PI / 2), [-pout - pd / 4, sealT / 2, z - pd * 3 / 4 - sealD / 2]);
     const inletNuts = at(k, nut(k, ...(c.arr("line.nut").slice(0, 2) as Vec2), sd, fine), circle(nIn, bc / 2, ft, Math.PI / nIn));
-    return [k.part("cast_paint", cast), k.part("fastener", coverStuds, pin(pz0, lro - lrd), pin(pz1, uro - urd), plugs, k.mirrorY(plugs), inletNuts), k.part("lead_seal", seal(pz0), seal(pz1))];
+    return [k.part("cast_paint", cast), k.part("fastener", coverStuds, pin(pz0, lro - lrd + p * 2), pin(pz1, uro - urd + p * 2), plugs, k.mirrorY(plugs), inletNuts), k.part("lead_seal", seal(pz0), seal(pz1))];
   },
 
   C_nozzle(c) {
@@ -73,7 +73,7 @@ export const components: GroupModule["components"] = {
 
   C_lower_ring(c) {
     const [d, di, z0, z1] = c.arr("lower_ring.ring") as number[] as [number, number, number, number], [w, deep] = c.arr("lower_ring.notches") as Vec2, { e } = look(c), ro = d / 2, ri = di / 2 + c.p("look.proud");
-    const profile = spun([[ri, z0], [ro - e, z0], [ro, z0 + e], [ro, z1 - e], [ro - e, z1], [ri + e * 4, z1], [ri, z1 - e * 4]]);
+    const profile = spun([[ri + e, z0], [ro - e, z0], [ro, z0 + e], [ro, z1 - e], [ro - e, z1], [ri + e * 4, z1], [ri, z1 - e * 4], [ri, z0 + e]]);
     return c.kit.part("ring_steel", notched(c, ro, z0, z1, w, deep, c.p("lower_ring.notch_count"), profile));
   },
 
@@ -81,13 +81,13 @@ export const components: GroupModule["components"] = {
     const k = c.kit, [go, gi, g0] = c.arr("guide.guide") as Vec3, [fd, ft] = c.arr("guide.flange") as Vec2, lip = c.arr("body.lip")[2]!, [uo, ui, u0, u1] = c.arr("guide.upper_ring") as number[] as [number, number, number, number];
     const [w, deep] = c.arr("guide.notches") as Vec2, { e, s } = look(c);
     const guide = lathe(k, [[gi / 2, g0, s], [go / 2, g0, s], [go / 2, lip, e], [fd / 2, lip, s], [fd / 2, lip + ft, s], [gi / 2, lip + ft, s]], BIG);
-    const ring = spun([[ui / 2, u0 + e * 2], [ui / 2 + e * 2, u0], [uo / 2 - e, u0], [uo / 2, u0 + e], [uo / 2, u1 - e], [uo / 2 - e, u1], [ui / 2, u1]]);
+    const [li, lh] = c.arr("guide.ring_lip") as Vec2, ring = spun([[li / 2, u0 + e], [li / 2 + e, u0], [uo / 2 - e, u0], [uo / 2, u0 + e], [uo / 2, u1 - e], [uo / 2 - e, u1], [ui / 2, u1], [ui / 2, u0 + lh], [li / 2, u0 + lh - (li - ui) / 2]]);
     return [k.part("nickel_silver", guide), k.part("ring_steel", notched(c, uo / 2, u0, u1, w, deep, c.p("guide.notch_count"), ring))];
   },
 
   C_disc(c) {
-    const k = c.kit, seat = c.arr("stack.outlet")[0]!, [d, top] = c.arr("disc.disc") as Vec2, [lip, gh, gd] = c.arr("disc.lip") as Vec3, [pd, pdeep] = c.arr("disc.pocket") as Vec2, [sd, sh] = c.arr("disc.step") as Vec2, { e, s } = look(c), r = d / 2;
-    return k.part("nickel_alloy", lathe(k, [[0, seat], [r - s, seat, 0], [r, seat + s], [r, seat + lip, 0], [r - gd, seat + lip, s], [r - gd, seat + lip + gh, s], [r, seat + lip + gh],
+    const k = c.kit, seat = c.arr("stack.outlet")[0]!, [d, top] = c.arr("disc.disc") as Vec2, [lip, gh, gd] = c.arr("disc.lip") as Vec3, [pd, pdeep] = c.arr("disc.pocket") as Vec2, [sd, sh] = c.arr("disc.step") as Vec2, [n0, n1, nd] = c.arr("disc.nose") as Vec3, { e, s } = look(c), r = d / 2;
+    return k.part("nickel_alloy", lathe(k, [[0, seat - nd], [n1 / 2, seat - nd, e * 2], [n0 / 2, seat, e], [r - s, seat, 0], [r, seat + s], [r, seat + lip, 0], [r - gd, seat + lip, s], [r - gd, seat + lip + gh, s], [r, seat + lip + gh],
       [r, top - sh, s], [sd / 2, top - sh, s], [sd / 2, top, s], [pd / 2, top, s], [pd / 2, top - pdeep, s], [0, top - pdeep]], BIG));
   },
 

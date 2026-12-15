@@ -55,6 +55,7 @@ parent = "C_main_steam_safety_valve"
 rpy = ["0", "0", "stack.turn"]
 group = "lower"
 label = "Branch of the steam line it stands on, with the inlet studs (not part of the valve)"
+tags = ["surroundings"]
 [nodes.C_body]
 parent = "C_main_steam_safety_valve"
 rpy = ["0", "0", "stack.turn"]
@@ -427,7 +428,7 @@ C_body = { moves = "ways.body" }
 # written here, not in params: 0.25 m out from the eye of the lever, and a step of 0.8 m for the nuts of the yoke (job notes).
 [work.lever_eye]
 node = "C_long_lever"
-label = "Eye of the lifting lever"
+label = "Eye of the lifting lever: reached only to hook a rope on, the line not under pressure; the lever is pulled by the rope from a safe place"
 things = "eye"
 points = [["0", "-lever.pin[0] - sqrt(lever.length * lever.length - (stack.top - lever.pin[1] - lever.eye_z) * (stack.top - lever.pin[1] - lever.eye_z)) - lever.eye[0] / 2", "lever.eye_z"]]
 stand = ["0", "-lever.pin[0] - sqrt(lever.length * lever.length - (stack.top - lever.pin[1] - lever.eye_z) * (stack.top - lever.pin[1] - lever.eye_z)) - lever.eye[0] / 2 - 0.25", "-stack.platform"]
