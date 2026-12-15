@@ -21,7 +21,8 @@ import { COPIES, digested } from "./copy-library.ts";
 import { ROOT, timeline } from "./timeline.ts";
 import { build } from "../generator/build.ts";
 import { loadSpec, NAME_PATTERN } from "../generator/assemble.ts";
-import { poseFromRest, type JointValue, type Trs } from "../shared/pose.ts";
+import { nodesFromGlb, worldFrames } from "../shared/kinematics.ts";
+import { leaders, poseFromRest, withFollowers, type JointValue, type Trs } from "../shared/pose.ts";
 import { matFromQuat } from "../shared/math.ts";
 import type { Manifest } from "../shared/manifest.ts";
 import { distDigest, endTools, holdLock, powerSource, runTool, sleepsSince, stayAwake, versions, workingTree, writeReceipt, type CheckReceipt, type Ran } from "./gate.ts";
@@ -163,7 +164,7 @@ try {
 // have (the first automatic deploy with them failed for that reason, 2026-11-24).
 if (!own) for (const [name, dir, what] of [
   ["shared", "shared", "a person's look, body and postures, argument schemas, posed frames against an independent computation, the cabling layer's routes, lengths and fill; the component library's corpus; the scene form's rules and its view"],
-  ["tools", `tools/gate.test.ts tools/serve-port.test.ts tools/live-apps.test.ts tools/banned.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; one server per port; the contract probe against stand-in answers; a maker's name only inside a link${fast ? "" : "; no Chrome outlives its tool"}`],
+  ["tools", `tools/gate.test.ts tools/serve-port.test.ts tools/live-apps.test.ts tools/banned.test.ts tools/drive-input.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; one server per port; the contract probe against stand-in answers; a maker's name only inside a link; what hands ask of a driven machine, one device at a time${fast ? "" : "; no Chrome outlives its tool"}`],
   ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed"],
   ["simulations", "./simulations", "a pump against two measured trips of a plant, its energy account, its step size, values that cannot be"],
   ["server", "server", "scenes and projects over HTTP and MCP, undo, people and their reports, live content, cabling, the viewing check, packages, housekeeping, a scene's lock and the floor datum of every shipped release; the public server's limits and guards, streams, release switch"],
@@ -214,10 +215,14 @@ for (const j of manifest.joints) {
     ? [j.neutral, (j.neutral as number[]).map((n, i) => n + [j.upper, j.lower, j.upper * 0.5][i]), (j.neutral as number[]).map((n, i) => n + [j.lower * 0.3, j.upper * 0.7, j.lower][i])]
     : [j.lower, j.upper, j.neutral, mid(j.lower, j.upper, 0.37), mid(j.lower, j.upper, 0.81)];
 }
-const posesFile = join(tmpdir(), `synergon-poses-${process.pid}.json`);
+const posesFile = join(tmpdir(), `synergon-poses-${process.pid}.json`), wholeFile = join(tmpdir(), `synergon-whole-${process.pid}.json`);
 writeFileSync(posesFile, JSON.stringify(testPoses));
-const py = spawnSync("python3", ["-I", join(ROOT, "tools", "glb_inspect.py"), glbPath, "--poses", posesFile], { encoding: "utf8", maxBuffer: 1 << 28 });
-rmSync(posesFile, { force: true });
+// whole poses, for what follows other joints: those that others follow, each alone and all together, some way between their limits
+const led = manifest.joints.filter((j) => !j.follows && manifest.joints.some((k) => k.follows && leaders(k.follows).includes(j.id))), part = (j: (typeof led)[number], s: number) => ({ [j.id]: j.lower + (j.upper - j.lower) * s });
+const wholePoses: Record<string, number>[] = [...led.flatMap((j) => [0, 0.37, 1].map((s) => part(j, s))), ...(led.length ? [0, 0.29, 0.81, 1].map((s) => Object.assign({}, ...led.map((j) => part(j, s)))) : [])];
+writeFileSync(wholeFile, JSON.stringify(wholePoses));
+const py = spawnSync("python3", ["-I", join(ROOT, "tools", "glb_inspect.py"), glbPath, "--poses", posesFile, "--whole", wholeFile], { encoding: "utf8", maxBuffer: 1 << 28 });
+rmSync(posesFile, { force: true }); rmSync(wholeFile, { force: true });
 if (py.status !== 0) { report(false, "independent reader", "tools/glb_inspect.py could not read the GLB", [py.stderr.trim()]); finish("aborted"); }
 const glb = JSON.parse(py.stdout) as { bytes: number; root: string; root_rotation: number[]; totals: Record<string, number>; counts: Record<string, number>; nodes: { name: string; parent: string | null; extras: any; origin: number[]; mesh?: any }[]; joints: { name: string; joint: any; moved: string[]; rest: number[][]; posed?: { value: JointValue; matrix: number[][] }[] }[] };
 const node = new Map(glb.nodes.map((n) => [n.name, n]));
@@ -331,6 +336,8 @@ report(true, "independent reader", `${glb.counts.nodes} nodes, ${glb.counts.mesh
       if (d > 2e-6) problems.push(`${j.name} at ${JSON.stringify(p.value)}: transforms differ by ${d.toExponential(2)}`);
     }
   }
+  const nodes = nodesFromGlb(readFileSync(glbPath)), away = (a: number[], b: ArrayLike<number>) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  wholePoses.forEach((pose, i) => { const mine = worldFrames(nodes, pose), off = Object.entries((glb as unknown as { whole: Record<string, number[]>[] }).whole[i]).filter(([id, p]) => mine[id] && away(p, mine[id].t) > 1e-5); n++; if (off.length) problems.push(`with ${JSON.stringify(pose)} and all that follows: ${off.length} node(s) stand elsewhere, ${off[0][0]} by ${(away(off[0][1], mine[off[0][0]].t) * 1000).toFixed(2)} mm`); });
   report(!problems.length && (n > 0 || !glb.joints.length), "pose conformance", problems.length ? `${problems.length} of ${n} test poses disagree` : `${n} test poses: shared/pose.ts (generator + viewer) and tools/glb_inspect.py agree (max difference ${worst.toExponential(1)})`, problems);
 }
 
@@ -465,6 +472,14 @@ if (!fast) {
     const v = await openViewer({ buildFolder, asset });
     const st = await v.page.evaluate("viewer.selfTest()");
     report(st.pass, "projection self-test", `${st.checked} known points over ${st.cameras.length} camera(s): worst ${Number(st.worst_px).toFixed(3)} px (tolerance ${st.tolerance_px} px)`, st.pass ? [] : st.results.filter((r: any) => r.error || r.error_px > 1).map((r: any) => JSON.stringify(r)));
+    if (wholePoses.length) {   // the pictures too: what follows a joint goes along in the renderer
+      const wrong: string[] = [];
+      for (const pose of wholePoses) {
+        const told = Object.entries(pose).map(([id, x]) => `${id}:${manifest.joints.find((j) => j.id === id)!.type === "revolute" ? (x * 180) / Math.PI : x}`).join(","), shown = (await v.page.evaluate(`viewer.apply({ ui: '0', pose: ${JSON.stringify(told)} })`)).joints as Record<string, number>;
+        for (const [id, x] of Object.entries(withFollowers(manifest.joints, pose))) if (Math.abs((x as number) - shown[id]) > 1e-6) wrong.push(`${told}: ${id} is drawn at ${shown[id]}, not at ${x}`);
+      }
+      report(!wrong.length, "renderer takes followers along", wrong.length ? `${wrong.length} joint(s) drawn elsewhere` : `${wholePoses.length} whole poses drawn as shared/pose.ts has them`, wrong.slice(0, 8));
+    }
     await v.page.viewport(1600, 1000);
     await v.page.evaluate("viewer.apply({ ui: '0', view: 'three_quarter' })");
     // On a CI runner WebGL runs in software (no GPU): 90 frames took two minutes at 1 fps and say nothing
@@ -511,6 +526,8 @@ if (!fast) {
     ["release of the page", "room-release-check.ts"],
     ["homepage", "room-home-check.ts"],
     ["component links", "component-links-check.ts"],
+    ["component move", "component-move-check.ts"],
+    ["component drive", "component-drive-check.ts"],
   ]) {
     // each takes 10 to 90 s alone on an M2; on a CI runner the live content check spends minutes waiting out shader builds in
     // software WebGL (F-33): 8 to 15 min in a local reproduction of the runner

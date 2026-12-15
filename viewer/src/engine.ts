@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { poseFromRest, limitViolation, type JointValue, type Trs } from '../../shared/pose.ts';
+import { poseFromRest, limitViolation, withFollowers, type JointValue, type Trs } from '../../shared/pose.ts';
 import type { Manifest, ManifestComponent, ManifestJoint, PhotoCamera, Box } from '../../shared/manifest.ts';
 import { UNITS } from '../../shared/words.ts';
 
@@ -276,15 +276,17 @@ function hide(list: string[]) { for (const id of expand(list)) S.hidden.add(id);
 function showOnly(list: string[]) { const keep = new Set(expand(list)); S.hidden = new Set(S.items.filter((i) => i.triangles > 0 && !keep.has(i.id)).map((i) => i.id)); applyMaterials(); }
 
 // --------------------------------------------------------------------------------------------- joints
-/** Pose one joint. Values are SI (radians, metres); ball joints take [roll, pitch, yaw]. Uses shared/pose.ts. */
-function setJoint(id: string, value: JointValue, opts: { force?: boolean } = {}) {
-  const j = S.joints.get(id);
-  if (!j) throw new Error(`unknown joint '${id}'`);
-  if (j.def.locked && !opts.force) throw new Error(`joint '${id}' is locked (assumed; fixed at neutral)`);
-  const bad = limitViolation(j.def, value);
-  if (bad) throw new Error(`joint '${id}': ${bad}`);
-  const { t, q } = poseFromRest(j.rest, j.def, value);
-  j.obj.position.fromArray(t); j.obj.quaternion.fromArray(q); j.value = value;
+/** Pose the asset as a whole, from neutral: the joints named, and with them those that follow (shared/pose.ts). Values are SI (radians, metres); ball joints take [roll, pitch, yaw]. */
+function setPose(given: Record<string, JointValue>) {
+  for (const [id, value] of Object.entries(given)) {
+    const j = S.joints.get(id); if (!j) throw new Error(`unknown joint '${id}'`);
+    if (j.def.follows) throw new Error(`joint '${id}' follows another: pose that one`);
+    const bad = limitViolation(j.def, value); if (bad) throw new Error(`joint '${id}': ${bad}`);
+  }
+  for (const [id, value] of Object.entries(withFollowers([...S.joints].map(([id, j]) => ({ ...j.def, id })), given))) {
+    const j = S.joints.get(id)!, { t, q } = poseFromRest(j.rest, j.def, value);
+    j.obj.position.fromArray(t); j.obj.quaternion.fromArray(q); j.value = value;
+  }
   S.shadowDirty = true; S.outlineDirty = true; followEye();
   invalidate(); emit('joints');
 }
@@ -603,10 +605,7 @@ export async function apply(o: Opts = {}) {
   if (o.cam) await setPhotoCamera(String(o.cam), String(o.overlay ?? 'none'));
   else if (o.camera) setExplicitCamera(list(o.camera).map(Number));
   else setView(String(o.view ?? 'three_quarter'), { ortho: o.proj === 'ortho', fit: o.fit ? list(o.fit) : null, eye: o.eye !== undefined && Number.isFinite(Number(o.eye)) ? Number(o.eye) : null });
-  if (o.pose) for (const [id, v] of Object.entries(parsePose(o.pose))) {
-    const d = S.joints.get(id)?.def; if (!d) throw new Error(`unknown joint '${id}'`);
-    setJoint(id, Array.isArray(v) ? v.map((x) => x * DEG) : d.type === 'prismatic' ? v : v * DEG, { force: true });
-  }
+  if (o.pose) setPose(Object.fromEntries(Object.entries(parsePose(o.pose)).map(([id, v]) => [id, Array.isArray(v) ? v.map((x) => x * DEG) : S.joints.get(id)?.def.type === 'prismatic' ? v : v * DEG])));
   if (o.only) showOnly(list(o.only));
   if (o.hide) hide(list(o.hide));
   setFrames(o.frames === true || o.frames === '1');
