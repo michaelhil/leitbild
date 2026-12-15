@@ -1,0 +1,114 @@
+# The valve below its actuator: sizes in millimetres, heights above the middle of the pipe. "The data sheet": the maker's data sheet of cast steel
+# valves the facts call [1] (its table and the section drawn on p. 9); "the second section": the catalogue they call [2], p. 18. What says
+# "own" was chosen so that it fits together, can be taken apart and adds up to the published weight.
+[ends]
+length = { value = 787, unit = "mm", fact = "length", class = "document", tier = "critical", evidence = "The data sheet, table: 31 inches, end to end, for welded and for flanged ends." }
+bore = { value = 247.7, unit = "mm", fact = "bore", range = 5, class = "document", tier = "critical", evidence = "Inside of a 10 inch pipe: 273.1 less two walls of 12.7." }
+pipe = { value = [273, 12.7], unit = "mm", class = "assumed", basis = "convention", tier = "layout", evidence = "The pipe it is welded to: 10 inches outside, as published; its wall is own." }
+bevel = { value = 37.5, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The usual slope of an edge made ready for welding." }
+run = { value = [305, 265, 333], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside of the pipe run beside the belly, from the opening and the wall; from where to where, measured from the middle, it thins to the pipe." }
+
+[body]
+wall = { value = 28.7, unit = "mm", fact = "wall-thickness", range = 4, class = "assumed", basis = "convention", tier = "critical", evidence = "Own judgement for a cast body of this size and class." }
+pocket = { value = [56, 150, 30], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "After both sections: the hollow the wedge drops into. Half its width along the pipe, its radius round the pipe's axis, and the rounding of its edges." }
+neck = { value = [240, 300, 164], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "After both sections: inside of the neck along and across the pipe, longer across because the wedge is wide there; and the height from where it has that width." }
+belly = { value = [300, 12], unit = "mm", range = 30, class = "assumed", basis = "by_eye", tier = "layout", evidence = "After both sections: the belly is an egg, round across the pipe; half its length along the pipe, so that it stands out of the run where the neck stands on it, and how much thicker its lowest wall is." }
+fillets = { value = [80, 14, 30], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: roundings of a casting: between belly, run and neck; under the flange; inside." }
+flange = { value = [300, 358, 500, 5], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "critical", evidence = "From the proportions of the section: lower and upper face of the body's flange, its diameter, its broken edge." }
+rails = { value = [9, 24, -90, 345], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: two rails in the body that run in the slot of the wedge and keep it straight. Thickness, depth, from and to which height." }
+
+[seats]
+ring = { value = [285, 250, 35], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after the sections: outside, inside and depth of a seat ring." }
+facing = { value = [13, 2.5], unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: width and thickness of the hard metal the wedge touches, the 12 mm wide seat of the facts and its edge." }
+lean = { value = 5, unit = "deg", range = 2, class = "assumed", basis = "convention", tier = "critical", evidence = "The usual slope of the two seats towards each other; read in neither source." }
+
+[wedge]
+disc = { value = [275, 80, 12, 70], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "critical", evidence = "After the section: diameter of the two discs, thickness in the middle, the slot between them, and the hub that joins them." }
+face = { value = [15, 2], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: width and height of the raised ring that touches the seat." }
+boss = { value = [94, 96, 92, 182], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "After the section: the block on top that holds the head of the stem. Along and across the pipe, lower and upper end." }
+slot = { value = [56, 38, 135, 159], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the T-shaped slot across the pipe: width below and above, floor, and where it narrows." }
+
+[stem]
+diameter = { value = 54, unit = "mm", fact = "stem-diameter", class = "document", tier = "critical", evidence = "A published test report, the facts' [3], p. 4-7: 2.125 inches with this size of actuator." }
+pitch = { value = 6.35, unit = "mm", fact = "stem-pitch", class = "document", tier = "critical", evidence = "The same table: 0.250 inch from thread to thread." }
+lead = { value = 12.7, unit = "mm", fact = "stem-lead", class = "document", tier = "critical", evidence = "The same table: 0.500 inch a turn, two threads side by side. Left hand, because the actuator is made for clockwise to shut." }
+travel = { value = 274, unit = "mm", fact = "stroke", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "As the facts state: the opening and 26 mm more." }
+heights = { value = [137, 157, 186, 200, 212, 625, 1118], unit = "mm", range = 15, class = "assumed", basis = "convention", tier = "critical", evidence = "Own, shut: lower end, top of the head, end of the thin neck, the cone that seals at the very top of the stroke from and to, beginning of the thread, upper end. The nut reaches down to 904 mm: less the travel the thread has to begin below 630." }
+head = { value = [52, 34, 70], unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: diameter of the head, of the neck above it and of the cone." }
+
+[joint]
+chamfer = { value = 2.25, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how high the chamfer of a nut is." }
+studs = { value = [430, 31.75, 250, 470], unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: circle, thickness (1.25 inches, the size the facts give a torque for), lower and upper end of a stud." }
+count = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "critical", evidence = "Own: what presses the gasket tight at this pressure with bolts of this size." }
+hole = { value = 35, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "The usual 3 mm more than the stud." }
+nut = { value = [50.8, 31.5], unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Heavy hexagon nut for 1.25 inches: across the flats and high." }
+ring = { value = [340, 12, 18], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: middle of the ring gasket, and its oval section, wide and high." }
+
+[bonnet]
+flange = { value = [362, 422], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "critical", evidence = "From the proportions of the section: lower and upper face. The ring keeps the two flanges 4 mm apart." }
+dome = { value = [[168, 418], [160, 452], [112, 494], [76, 532]], unit = "mm", range = 15, class = "assumed", basis = "by_eye", tier = "layout", evidence = "After the section: the curve outside, radius and height, from the flange to the throat." }
+hollow = { value = [[138, 360], [136, 404], [112, 452], [52, 476]], unit = "mm", range = 12, class = "assumed", basis = "by_eye", tier = "layout", evidence = "After the section: the same inside: the room the wedge needs when it is up." }
+throat = { value = [150, 80, 620], unit = "mm", range = 8, class = "assumed", basis = "by_eye", tier = "critical", evidence = "After the section: outside, inside and top of the part that holds the packing." }
+bushing = { value = [486, 531, 100], unit = "mm", range = 8, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the bushing below the packing from and to; its lower edge, as wide as the last number, is what the cone of the stem meets when the valve is fully open." }
+shoulders = { value = [148, 96, 146, 488, 520], unit = "mm", range = 12, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: two flat shoulders for the feet of the yoke: their width along the pipe, from and to across it, lower and upper face." }
+lugs = { value = [94, 560, 13, 12, 18], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "After the section: where the eye bolts hang: distance from the stem and height; half the gap between the two cheeks, their thickness and their radius." }
+fillet = { value = 14, unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: roundings of a casting." }
+
+[packing]
+rings = { value = [5, 1], unit = "count", class = "assumed", basis = "convention", tier = "layout", evidence = "Own choice, as the facts say: five rings, the first and the last of them braided." }
+size = { value = [12.7, 532], unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: height of one ring, and where the first one lies." }
+
+[gland]
+tube = { value = [597, 640, 100, 648], unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "layout", evidence = "After the section: from the packing to under its collar; the collar's width and top." }
+flange = { value = [236, 90, 648, 673, 62], unit = "mm", range = 12, class = "assumed", basis = "by_eye", tier = "layout", evidence = "After the section: the oval flange along and across the pipe, its lower and upper face, its hole. Along the pipe, because it would not fit between the arms of the yoke." }
+bolts = { value = [20, 23, 15, 725, 30, 18], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after the section: thickness of the eye bolts, the slot they swing out of, radius of the eye, top, and the nut across its flats and high." }
+
+[yoke]
+cell = { value = 4.26, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how finely the yoke is found (generator/field.ts): less than a quarter of its webs' thickness." }
+turn = { value = 90, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the arms stand along the pipe, so that a cut seen from the hand wheel's side runs through both and shows them carrying the actuator. The gland, its eye bolts and the bonnet's lugs and shoulders turn with them: the eye bolts lie across the pipe, between the arms, to the hand wheel's side. The numbers of the yoke and the gland are given as before the turn." }
+arms = { value = [100, 140, 64, 20], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "critical", evidence = "After the section: from and to across the pipe, wide along it, and the thickness of the web between its edges." }
+feet = { value = [520.5, 548, 144], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the two feet, lower and upper face and their width along the pipe." }
+foot_bolts = { value = [52, 120, 24, 15], unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: four bolts: distance from the middle along and across the pipe, heads across the flats and high." }
+plate = { value = [850, 880, 290, 96], unit = "mm", range = 8, class = "document", tier = "critical", evidence = "Own: the plate the actuator stands on, lower and upper face and hole; as wide as the actuator's base, 290, which is published. Its height is taken from the outline in the data sheet." }
+recess = { value = [154, 6], unit = "mm", range = 0.5, class = "document", tier = "layout", evidence = "For the spigot of the actuator, 152 wide and 5 deep (the actuator's facts [2], p. 18), with a little play." }
+plate_bolts = { value = [254, 16, 24, 10.5], unit = "mm", range = 1, class = "document", tier = "critical", evidence = "The same table, note 2: eight bolts of 5/8 inch on a circle of 10 inches. Their heads across the flats and high: own." }
+plate_bolt_count = { value = 8, unit = "count", class = "document", tier = "critical", evidence = "The same note; they straddle the middle lines." }
+
+[fits]
+gap = { value = 0.3, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: what is left between two parts that touch in truth, so that a cut shows them as two." }
+slide = { value = 1, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: play of what slides." }
+edge = { value = 1.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: broken edge of a machined part." }
+
+[floor]
+below = { value = 360, unit = "mm", fact = "axis-above-floor", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "As the facts state: a chosen height, which brings the hand wheel to where people turn it hardest. The range is how exactly a pipe is hung, not how else one could choose." }
+
+# How each part comes out: straight moves [x, y, z] one after the other, in the model's frame. The order, and what takes what along, are in
+# spec/rig.toml [ways]. The first moves are the way out, which tools/ways.ts checks against everything else; the last ones only lay the part down where
+# it can be seen: the actuator to the left of the valve, the bonnet with what hangs on it to the right.
+[ways]
+actuator = { value = [[0, 0, 420], [0, -1750, 0], [0, 0, -850]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight up by crane until the stem has left it, then beside the valve. In truth its nut is first turned off the thread of the stem, by its hand wheel." }
+switch_cover = { value = [[-480, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Straight off its studs; in use it swings on its hinge." }
+limit_switch = { value = [[-200, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the open box." }
+torque_switch = { value = [[-200, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out of the open box." }
+stem_cover = { value = [[0, 0, 960]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Screwed out, up." }
+stem_nut = { value = [[0, 0, 930]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Screwed up and out through the hole of the cover, as the course shows it." }
+housing_cover = { value = [[0, 0, 600]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, with the race of the upper bearing in it." }
+drive_sleeve = { value = [[0, 0, 470]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the housing, with the gear and both bearings on it." }
+worm_gear = { value = [[0, 0, -130]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down off the sleeve." }
+motor = { value = [[0, 420, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Away from the housing: it needs 102 free behind it." }
+clutch_housing = { value = [[0, 190, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. The same way." }
+hand_wheel = { value = [[0, -570, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off its shaft." }
+hand_wheel_shaft = { value = [[0, 0, 110]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. It comes out together with the worm shaft, their gears in one another, and is then laid above it." }
+declutch_lever = { value = [[0, -55, 0], [-300, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out with its shaft." }
+bearing_cap = { value = [[0, -150, 0], [320, 0, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off its bolts." }
+worm_shaft = { value = [[0, -490, 0], [0, 0, -130]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Out on the side of the hand wheel, after the worm gear." }
+lower_nuts = { value = [[0, 0, -45]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down off the studs." }
+bonnet_studs = { value = [[0, 0, 240]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, with the upper nuts on them." }
+bonnet = { value = [[0, 0, 560], [0, 760, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up by crane with everything that hangs on it until the wedge has left the body, then beside it." }
+gasket = { value = [[0, 0, 90]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of its groove." }
+stem_and_wedge = { value = [[0, 0, -40]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Let down a little through the loosened packing, so that the wedge hangs free under the bonnet." }
+wedge = { value = [[0, -330, 0]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Off the head of the stem, sideways along its slot." }
+stem = { value = [[0, 0, -750]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Down out of the bonnet, as published: the cone on it does not go through the packing." }
+yoke = { value = [[0, 0, 560]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up off the bonnet." }
+gland = { value = [[0, 0, 300]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up, with its two eye bolts. In truth they swing aside on their pins and stay." }
+packing = { value = [[0, 0, 140]], unit = "mm", range = 300, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Up out of the throat, ring by ring." }
