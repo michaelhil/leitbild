@@ -2,7 +2,7 @@
 // as a distance field. All closed solids. No sizes here: every one is handed in.
 import type { Kit, Mesh } from "../../../../generator/kit.ts";
 import { type Vec2, type Vec3, add, cross, mul, norm, sub, dot } from "../../../../generator/math.ts";
-import { Skin, hex, pierced, turned } from "../../../../generator/skin.ts";
+import { Skin, pierced, turned } from "../../../../generator/skin.ts";
 
 /** An outline in the plane of x and z pushed along y from y0 to y1, its rims broken by `bevel`. */
 export function alongY(k: Kit, outline: Vec2[], y0: number, y1: number, bevel = 0): Mesh {
@@ -36,8 +36,6 @@ export function rings(k: Kit, loops: Vec3[][], crease?: number): Mesh {
   s.fan(L[0]!, mid(loops[0]!)); s.fan(L.at(-1)!, mid(loops.at(-1)!));
   return s.solid(k, crease);
 }
-/** A hexagon nut standing on `p`, its axis along `d`, its top edge broken. */
-export function nut(k: Kit, p: Vec3, d: Vec3, flats: number, h: number): Mesh { return aimAt(k, hex(k, flats, h), p, d); }
 /** Stands a mesh built along z at `p`, its z along `d`, its x as near to `side` as can be. */
 export function aimAt(k: Kit, m: Mesh, p: Vec3, d: Vec3, side: Vec3 = [1, 0, 0]): Mesh {
   const z = norm(d); let x = sub(side, mul(z, dot(side, z))); if (Math.hypot(...x) < 1e-6) x = Math.abs(z[2]) < 0.9 ? cross([0, 0, 1], z) : cross([0, 1, 0], z); x = norm(x);
@@ -84,3 +82,6 @@ export function below(outline: Vec2[], h: number): Vec2[] {
   });
   return out;
 }
+
+/** A nut or bolt head without chamfers, standing on z = 0: for the many seen from afar. */
+export const nut = (k: Kit, flats: number, h: number): Mesh => k.extrude(Array.from({ length: 6 }, (_, i): Vec2 => { const a = (i / 6) * 2 * Math.PI, r = flats / Math.sqrt(3); return [r * Math.cos(a), r * Math.sin(a)]; }), h);

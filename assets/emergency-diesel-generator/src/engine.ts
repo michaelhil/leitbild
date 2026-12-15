@@ -7,7 +7,7 @@ import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { type Field, block, both, cut, join, limb, rod, slab, solidOf } from "../../../generator/field.ts";
 import { hex, pierced, turned } from "../../../generator/skin.ts";
 import { type C, LEFT, RIGHT, ROWS, blockEnds, cylinders, deckOf, flywheelAt, freeEnd, inBank, onRow, opened, range } from "./lib/engine-bank.ts";
-import { alongY, barY, below, bowl, circle, coil, hull, piercedY, rect, repeatY, turnedY } from "./lib/engine-shapes.ts";
+import { alongY, barY, below, bowl, circle, coil, hull, nut, piercedY, rect, repeatY, turnedY } from "./lib/engine-shapes.ts";
 
 const GAP = (c: C) => c.p("fits.gap");
 /** Where the bulkheads are along y: one between two cylinders and one at each end. */
@@ -55,17 +55,18 @@ function crankshaft(c: C): Part[] {
   const k = c.kit, g = GAP(c), ys = cylinders(c), pitch = c.p("place.pitch"), bulk = c.p("block.bulkhead"), zc = c.p("place.crank"), [y0, y1] = blockEnds(c);
   const jr = c.p("crank.journal") / 2, pr = c.p("crank.pin") / 2, pl = c.p("crank.pin_length"), [wj, wp, wc] = c.arr("crank.web") as number[], span = c.p("crank.web_span"), out: Mesh[] = [];
   ys.forEach((y, i) => {
-    const [px, pz] = pinAt(c, i), a = throwAt(c, i), pts: Vec2[] = [];
-    for (let q = 0; q < 24; q++) { const t = (q / 24) * 2 * Math.PI; pts.push([Math.sin(t) * wj, zc + Math.cos(t) * wj], [px + Math.sin(t) * wp, pz + Math.cos(t) * wp]); }
-    for (let q = 0; q <= 12; q++) { const t = a + Math.PI - span / 2 + (q / 12) * span; pts.push([Math.sin(t) * wc, zc + Math.cos(t) * wc]); }
+    // the webs the cut shows are rounder than those inside the closed crankcase
+    const [px, pz] = pinAt(c, i), a = throwAt(c, i), pts: Vec2[] = [], q0 = i === opened(c) ? 24 : 12;
+    for (let q = 0; q < q0; q++) { const t = (q / q0) * 2 * Math.PI; pts.push([Math.sin(t) * wj, zc + Math.cos(t) * wj], [px + Math.sin(t) * wp, pz + Math.cos(t) * wp]); }
+    for (let q = 0; q <= q0 / 2; q++) { const t = a + Math.PI - span / 2 + (q / (q0 / 2)) * span; pts.push([Math.sin(t) * wc, zc + Math.cos(t) * wc]); }
     const web = hull(pts);
-    for (const s of [-1, 1]) { const [w0, w1] = s < 0 ? [y - (pitch - bulk) / 2 + g * 3, y - pl / 2] : [y + pl / 2, y + (pitch - bulk) / 2 - g * 3]; out.push(alongY(k, web, w0, w1, g * 4)); }
-    out.push(barY(k, pr, y - pl / 2, y + pl / 2, px, pz, 32));
+    for (const s of [-1, 1]) { const [w0, w1] = s < 0 ? [y - (pitch - bulk) / 2 + g * 3, y - pl / 2] : [y + pl / 2, y + (pitch - bulk) / 2 - g * 3]; out.push(alongY(k, web, w0, w1, i === opened(c) ? g * 4 : 0)); }
+    out.push(barY(k, pr, y - pl / 2, y + pl / 2, px, pz, 16));
   });
-  for (const yb of bulkheads(c)) out.push(barY(k, jr, Math.max(y0, yb - bulk / 2), Math.min(yb + bulk / 2, y1 + c.p("gears.drive")), 0, zc, 32));
+  for (const yb of bulkheads(c)) out.push(barY(k, jr, Math.max(y0, yb - bulk / 2), Math.min(yb + bulk / 2, y1 + c.p("gears.drive")), 0, zc, 24));
   // through the gear case at the generator's end to the flywheel, which sits against the coupling
   const [fd, ft] = c.arr("crank.flywheel") as number[], f0 = flywheelAt(c);
-  out.push(barY(k, jr, bulkheads(c).at(-1)! + bulk / 2, f0, 0, zc, 32));
+  out.push(barY(k, jr, bulkheads(c).at(-1)! + bulk / 2, f0, 0, zc, 24));
   out.push(turnedY(k, [[0, 0], [fd / 2 - g * 4, 0], [fd / 2, g * 4], [fd / 2, ft - g * 4], [fd / 2 - g * 4, ft], [0, ft]], [0, f0 + g, zc], 64));
   return [k.part("forged", out)];
 }
@@ -88,11 +89,11 @@ function rods(c: C, i: number) {
 function piston(c: C, open: boolean): Mesh[] {
   const k = c.kit, R = c.p("engine.bore") / 2 - GAP(c) / 2, top = c.p("piston.crown"), skirt = c.p("piston.skirt"), [bw, bd] = c.arr("piston.bowl") as number[], [wall, crown] = c.arr("piston.wall") as number[];
   const [pitch, gh, gd] = c.arr("piston.grooves") as number[], [pd, pl] = c.arr("piston.pin") as number[], prof: Vec2[] = [[0, top - bd / 2], [bw / 2, top - bd], [bw, top - bd / 3], [bw + gd, top]];
-  if (!open) return [turned(k, [[0, top], [R - gd, top], [R, top - gd], [R, -skirt + gd], [R - gd, -skirt], [0, -skirt]], 32)];
+  if (!open) return [turned(k, [[0, top], [R, top], [R, -skirt], [0, -skirt]], 16)];
   prof.push([R - gd, top], [R, top - gd]);
   for (let q = 0; q < 4; q++) { const z = top - pitch * (q + 1); prof.push([R, z + gh], [R - gd, z + gh], [R - gd, z], [R, z]); }
   prof.push([R, -skirt + gd], [R - gd, -skirt], [R - wall, -skirt], [R - wall, top - bd - crown - gd], [R - wall - gd, top - bd - crown], [0, top - bd - crown]);
-  const eye = c.arr("rods.small")[1] / 2 + GAP(c) * 4, body = turned(k, prof, 48), reach = Math.sqrt((R - wall) ** 2 - (pd / 2 + wall) ** 2) - GAP(c), boss = [-1, 1].map((s) => barY(k, pd / 2 + wall, s < 0 ? -reach : eye, s < 0 ? -eye : reach, 0, 0, 24));
+  const eye = c.arr("rods.small")[1] / 2 + GAP(c) * 4, body = turned(k, prof, 40), reach = Math.sqrt((R - wall) ** 2 - (pd / 2 + wall) ** 2) - GAP(c), boss = [-1, 1].map((s) => barY(k, pd / 2 + wall, s < 0 ? -reach : eye, s < 0 ? -eye : reach, 0, 0, 24));
   return [body, ...boss, barY(k, pd / 2, -pl / 2, pl / 2, 0, 0, 24)];
 }
 /** A rod from `a` (its big end) to `b`, both in the plane of x and z, as wide as `w` along y about `y`. */
@@ -108,7 +109,7 @@ function pistonsAndRods(c: C): Part[] {
   const k = c.kit, alloy: Mesh[] = [], steel: Mesh[] = [], [bigD, bigW] = c.arr("rods.big") as number[], [smallD] = c.arr("rods.small") as number[];
   const open = piston(c, true), shut = piston(c, false);
   cylinders(c).forEach((y, i) => {
-    const r = rods(c, i), pin = i === opened(c) ? open : shut, n = i === opened(c) ? 32 : 12;
+    const r = rods(c, i), pin = i === opened(c) ? open : shut, n = i === opened(c) ? 32 : 6;
     alloy.push(onRow(c, k.translate(pin[0]!, [0, 0, r.sL]), y, LEFT), onRow(c, k.translate(pin[0]!, [0, 0, r.sR]), y, RIGHT));
     for (const [s, at] of [[LEFT, r.sL], [RIGHT, r.sR]] as const) steel.push(...pin.slice(1).map((m) => onRow(c, k.translate(m, [0, 0, at]), y, s)));
     const shift = (p: Vec3): Vec3 => [p[0], y, p[2]];
@@ -124,6 +125,7 @@ function pistonsAndRods(c: C): Part[] {
 // ---- liners
 function liner(c: C, n: number): Mesh {
   const deck = deckOf(c), r = c.p("engine.bore") / 2, o = c.p("liner.outer") / 2, [cd, ch] = c.arr("liner.collar") as number[], lo = c.p("liner.bottom"), e = GAP(c);
+  if (n < 32) return turned(c.kit, [[r, lo], [o - e, lo], [o - e, deck - ch], [cd / 2 - e * 8, deck - ch], [cd / 2 - e, deck - ch + e * 7], [cd / 2 - e, deck], [r, deck]], n);
   return turned(c.kit, [[r, lo], [o - e, lo], [o, lo + e], [o, deck - ch], [cd / 2 - e * 8, deck - ch], [cd / 2, deck - ch + e * 8], [cd / 2, deck - e], [cd / 2 - e, deck], [r, deck]], n);
 }
 
@@ -156,7 +158,7 @@ const headSolid = (c: C, open: boolean, cell: number) => {
 /** The nuts of the head's four studs, on its top. */
 function headNuts(c: C): Mesh {
   const k = c.kit, [off, flats, h] = c.arr("head.studs") as number[], hz = c.arr("head.size")[2] as number;
-  return k.merge([-1, 1].flatMap((sx) => [-1, 1].map((sy) => k.translate(hex(k, flats, h), [sx * off, sy * off, hz]))));
+  return k.merge([-1, 1].flatMap((sx) => [-1, 1].map((sy) => k.translate(nut(k, flats, h), [sx * off, sy * off, hz]))));
 }
 function heads(c: C, s: number): Part[] {
   const k = c.kit, cells = c.arr("head.cell") as number[], plain = k.merge(headSolid(c, false, cells[0]!), headNuts(c)), ys = cylinders(c);
@@ -178,7 +180,7 @@ function valveGear(c: C): Part[] {
   const [bl, bw, bh] = c.arr("rockers.bridge") as number[], [rw, rh] = c.arr("rockers.rocker") as number[], [vX, vD] = c.arr("rockers.pivot") as number[], [pX, pD] = c.arr("rockers.push") as number[], g = GAP(c);
   const springs: Mesh[] = [], steel: Mesh[] = [], top = valveTop(c);
   for (const x of [-vo, vo]) for (const y of [-vo, vo]) {
-    springs.push(k.translate(coil(k, sD / 2 - sW / 2, sW / 2, sH, 6, 12, 6), [x, y, hz]));
+    springs.push(k.translate(coil(k, sD / 2 - sW / 2, sW / 2, sH, 6, 8, 5), [x, y, hz]));
     steel.push(k.translate(k.tube(rD / 2, c.arr("valve.valve")[1] / 2 + g, rH, { segments: 24 }), [x, y, hz + sH]));
   }
   for (const s of [-1, 1]) {
@@ -197,7 +199,7 @@ function valveGear(c: C): Part[] {
 // ---- covers: hollow, open below, their two ends leaning as the injector does
 function cover(c: C): Mesh {
   const k = c.kit, [cl, cw, ch] = c.arr("cover.size") as number[], from = c.p("cover.from"), wall = c.p("cover.wall"), r = c.p("cover.corner"), hz = c.arr("head.size")[2] as number;
-  const lean = Math.tan(c.p("injector.tilt")), mid = cl / 2 - from, ring = (h: number, inset: number): Vec3[] => k.roundedRectOutline(cw - 2 * inset, cl - 2 * inset, Math.max(r - inset, wall), 8).map(([x, y]): Vec3 => [x, mid + y - h * lean, hz + h]);
+  const lean = Math.tan(c.p("injector.tilt")), mid = cl / 2 - from, ring = (h: number, inset: number): Vec3[] => k.roundedRectOutline(cw - 2 * inset, cl - 2 * inset, Math.max(r - inset, wall), 4).map(([x, y]): Vec3 => [x, mid + y - h * lean, hz + h]);
   const steps = [0, 1, 2, 3].map((q) => (q / 3) * Math.PI / 2), outer = [ring(0, 0), ...steps.map((a) => ring(ch - r + Math.sin(a) * r, r - Math.cos(a) * r))];
   const ri = r - wall, inner = [ring(0, wall), ...steps.map((a) => ring(ch - wall - ri + Math.sin(a) * ri, wall + ri - Math.cos(a) * ri))];
   const [bf, bh] = c.arr("cover.bolts") as number[], n = c.p("cover.bolt_count"), bolts = range(n).map((q) => k.translate(hex(k, bf, bh), [((q - (n - 1) / 2) * cw) / n, mid - ch * lean, hz + ch]));
@@ -209,13 +211,13 @@ const covers = (c: C, s: number): Part[] => [c.kit.part("cover_black", cylinders
 function door(c: C): Mesh {
   const k = c.kit, [dw, dh] = c.arr("door.size") as number[], t = c.p("door.plate"), r = c.p("door.corner"), [rimW, rimH] = c.arr("door.rim") as number[], [bd, bh] = c.arr("door.boss") as number[], [bf, bt] = c.arr("door.bolts") as number[], n = c.p("door.bolt_count");
   // made lying on its back: x along the engine, y up, z outward
-  const plate = k.extrude(k.roundedRectOutline(dw, dh, r, 5), t, { bevel: t / 3 }), rim = k.translate(piercedOutline(k, dw, dh, r, rimW, rimH), [0, 0, t]);
-  const boss = k.translate(k.revolve([[0, 0], [bd / 2, 0], [bd / 2, bh * 0.5], [bd / 2 - bh / 4, bh], [0, bh]], { segments: 24 }), [0, 0, t]);
-  const bolts = range(n).map((q) => { const a = (q / n) * 2 * Math.PI, p = [Math.cos(a) * (dw / 2 - rimW / 2), Math.sin(a) * (dh / 2 - rimW / 2)]; return k.translate(hex(k, bf, bt), [p[0]!, p[1]!, t + rimH]); });
+  const plate = k.extrude(k.roundedRectOutline(dw, dh, r, 3), t, { bevel: t / 3 }), rim = k.translate(piercedOutline(k, dw, dh, r, rimW, rimH), [0, 0, t]);
+  const boss = k.translate(k.revolve([[0, 0], [bd / 2, 0], [bd / 2, bh * 0.5], [bd / 2 - bh / 4, bh], [0, bh]], { segments: 12 }), [0, 0, t]);
+  const bolts = range(n).map((q) => { const a = (q / n) * 2 * Math.PI, p = [Math.cos(a) * (dw / 2 - rimW / 2), Math.sin(a) * (dh / 2 - rimW / 2)]; return k.translate(nut(k, bf, bt), [p[0]!, p[1]!, t + rimH]); });
   return k.merge(plate, rim, boss, ...bolts);
 }
 function piercedOutline(k: C["kit"], w: number, h: number, r: number, band: number, t: number): Mesh {
-  return pierced(k, k.roundedRectOutline(w, h, r, 5), [k.roundedRectOutline(w - 2 * band, h - 2 * band, r - band, 5)], t);
+  return pierced(k, k.roundedRectOutline(w, h, r, 3), [k.roundedRectOutline(w - 2 * band, h - 2 * band, r - band, 3)], t);
 }
 function doors(c: C, s: number): Part[] {
   const k = c.kit, x = c.arr("block.side")[0] / 2 as number, z = c.p("door.middle");
@@ -241,21 +243,23 @@ function restOfEngine(c: C): Part[] {
   for (const yb of bulkheads(c)) paint.push(alongY(k, capOutline, yb - bulk / 2 + g, yb + bulk / 2 - g, g));
   // camshaft with one cam for each pair of pumps
   const [cz, cd] = c.arr("tray.camshaft") as number[], [cl, cwid] = c.arr("tray.cam") as number[], shaft: Mesh[] = [barY(k, cd / 2, y0 + w + g, y1 - w - g, 0, cz, 32)];
-  cylinders(c).forEach((y) => { const lobe = hull([...k.circleOutline(cd / 2 + g * 4, 24), ...k.circleOutline(cd / 4, 12).map(([a, b]): Vec2 => [a, b + cl - cd / 2])]).map(([a, b]): Vec2 => [a, cz + b]); shaft.push(alongY(k, lobe, y - cwid / 2, y + cwid / 2, g)); });
+  cylinders(c).forEach((y) => { const lobe = hull([...k.circleOutline(cd / 2 + g * 4, 12), ...k.circleOutline(cd / 4, 6).map(([a, b]): Vec2 => [a, b + cl - cd / 2])]).map(([a, b]): Vec2 => [a, cz + b]); shaft.push(alongY(k, lobe, y - cwid / 2, y + cwid / 2, g)); });
   return [k.part("engine_paint", paint), k.part("forged", shaft)];
 }
 
 export const components: GroupModule["components"] = {
   C_engine_block: (c) => {
     const [y0, y1] = blockEnds(c), [fw] = c.arr("block.foot") as number[], zb = c.p("frame.top"), top = c.arr("tray.foot")[1] + c.p("block.cell");
-    return c.kit.part("engine_paint", solidOf(c.kit, blockField(c), { min: [-fw / 2, y0, zb], max: [fw / 2, y1, top], cell: c.p("block.cell"), fine: c.p("block.fine") }));
+    const [hf, hh, hin] = c.arr("block.hold") as number[], ft = c.arr("block.foot")[1] as number, pitch = c.p("place.pitch"), ys = [cylinders(c)[0]! - pitch / 2, ...cylinders(c).map((y) => y + pitch / 2)];
+    const nuts = [-1, 1].flatMap((s) => ys.map((y) => c.kit.translate(nut(c.kit, hf, hh), [s * (fw / 2 - hin), y, zb + ft])));
+    return [c.kit.part("engine_paint", solidOf(c.kit, blockField(c), { min: [-fw / 2, y0, zb], max: [fw / 2, y1, top], cell: c.p("block.cell"), fine: c.p("block.fine") })), c.kit.part("fitting", nuts)];
   },
   C_crankshaft: crankshaft,
   C_rest_of_engine: restOfEngine,
   C_doors_left_row: (c) => doors(c, LEFT),
   C_doors_right_row: (c) => doors(c, RIGHT),
-  C_liners_left_row: (c) => c.kit.part("machined", cylinders(c).map((y, i) => onRow(c, liner(c, i === opened(c) ? 64 : 24), y, LEFT))),
-  C_liners_right_row: (c) => c.kit.part("machined", cylinders(c).map((y, i) => onRow(c, liner(c, i === opened(c) ? 64 : 24), y, RIGHT))),
+  C_liners_left_row: (c) => c.kit.part("machined", cylinders(c).map((y, i) => onRow(c, liner(c, i === opened(c) ? 64 : 16), y, LEFT))),
+  C_liners_right_row: (c) => c.kit.part("machined", cylinders(c).map((y, i) => onRow(c, liner(c, i === opened(c) ? 64 : 16), y, RIGHT))),
   C_pistons_and_rods: pistonsAndRods,
   C_heads_left_row: (c) => heads(c, LEFT),
   C_heads_right_row: (c) => heads(c, RIGHT),

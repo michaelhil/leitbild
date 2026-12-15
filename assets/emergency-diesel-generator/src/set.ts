@@ -4,9 +4,9 @@
 import type { GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { bends, hex, pierced, pipe } from "../../../generator/skin.ts";
+import { bends, hex, pierced, pipe, turned } from "../../../generator/skin.ts";
 import { type C, LEFT, blockEnds, cylinders, deckOf, flywheelAt, freeEnd, mirrorX, range } from "./lib/engine-bank.ts";
-import { alongY, barY, piercedY, rect, turnedY } from "./lib/engine-shapes.ts";
+import { alongY, barY, nut, piercedY, rect, turnedY } from "./lib/engine-shapes.ts";
 
 const GAP = (c: C) => c.p("fits.gap");
 /** Where along y the parts of the set begin: from the free end, as the facts measure. */
@@ -53,13 +53,13 @@ function generator(c: C): Part[] {
   const grilles: Mesh[] = [], [gwid, ghig, gz, slat] = c.arr("generator.grilles") as number[], n = Math.round(ghig / slat / 2);
   for (const s of [-1, 1]) for (const yc of [y0 + gl / 3, y0 + (gl * 2) / 3]) {
     grilles.push(box(c, [s * (gw / 2 - g), yc - gwid / 2, gz - ghig / 2], [s * (gw / 2 + g * 2), yc + gwid / 2, gz + ghig / 2]));
-    for (let i = 0; i < n; i++) grilles.push(box(c, [s * (gw / 2 + g * 2), yc - gwid / 2 + slat, gz - ghig / 2 + slat * (2 * i + 1)], [s * (gw / 2 + g * 2 + slat), yc + gwid / 2 - slat, gz - ghig / 2 + slat * (2 * i + 1) + slat / 2], g / 2));
+    for (let i = 0; i < n; i++) grilles.push(box(c, [s * (gw / 2 + g * 2), yc - gwid / 2 + slat, gz - ghig / 2 + slat * (2 * i + 1)], [s * (gw / 2 + g * 2 + slat), yc + gwid / 2 - slat, gz - ghig / 2 + slat * (2 * i + 1) + slat / 2]));
   }
   // terminal box on the far end, cables in from below
   const [tx, tz, tw, th, td] = c.arr("generator.terminal_box") as number[], tb: Mesh[] = [box(c, [tx - tw / 2, y1, tz], [tx + tw / 2, y1 + td, tz + th], g * 4)];
   const [lidRim, boltF] = c.arr("generator.lid") as number[], bolts = 6;
   tb.push(box(c, [tx - tw / 2 - lidRim, y1 + td, tz - lidRim], [tx + tw / 2 + lidRim, y1 + td + lidRim, tz + th + lidRim], g * 2));
-  for (let i = 0; i < bolts; i++) for (const zz of [tz - lidRim / 2, tz + th + lidRim / 2]) tb.push(k.translate(k.rotate(hex(k, boltF, boltF / 2), [1, 0, 0], -Math.PI / 2), [tx - tw / 2 + (tw * (i + 0.5)) / bolts, y1 + td + lidRim, zz]));
+  for (let i = 0; i < bolts; i++) for (const zz of [tz - lidRim / 2, tz + th + lidRim / 2]) tb.push(k.translate(k.rotate(nut(k, boltF, boltF / 2), [1, 0, 0], -Math.PI / 2), [tx - tw / 2 + (tw * (i + 0.5)) / bolts, y1 + td + lidRim, zz]));
   const [glD, glL] = c.arr("generator.glands") as number[];
   for (const q of [-1, 0, 1]) tb.push(k.translate(k.rotate(k.cylinder(glD / 2, glL, { segments: 20, bevel: g }), [1, 0, 0], Math.PI), [tx + q * tw / 4, y1 + td / 2, tz]));
   // bearing at the far end, shaft at the crankshaft's height
@@ -67,7 +67,12 @@ function generator(c: C): Part[] {
   const bearing = turnedY(k, [[0, 0], [bd / 2, 0], [bd / 2, bl - g * 4], [bd / 2 - g * 4, bl], [0, bl]], [0, y1, zc], 48);
   const eyes = [-1, 1].flatMap((s) => [y0 + hood + gl / 8, y1 - gl / 8].map((y) => k.translate(k.rotate(k.tube(c.p("generator.eye"), c.p("generator.eye") / 2, c.p("generator.eye") / 2, { segments: 16 }), [0, 1, 0], Math.PI / 2), [s * gw / 3 - c.p("generator.eye") / 4, y, gt - c.p("generator.eye") / 4])));
   const plate = box(c, [gw / 2, y0 + gl / 2 - c.p("generator.eye") * 2, gz + ghig / 2 + c.p("generator.eye")], [gw / 2 + g * 2, y0 + gl / 2 + c.p("generator.eye") * 2, gz + ghig / 2 + c.p("generator.eye") * 3]);
-  return [k.part("gen_paint", body, bearing, ...eyes, ...tb), k.part("grille", grilles, plate)];
+  const [fo, fl, fth, fweb, ff] = c.arr("generator.feet") as number[], ft0 = c.p("frame.top"), feet: Mesh[] = [], nuts: Mesh[] = [];
+  for (const s of [-1, 1]) for (const y of [y0 + hood + fl, (y0 + hood + y1) / 2, y1 - fl]) {
+    feet.push(box(c, [s * (gw / 2 - g), y - fl / 2, ft0], [s * (gw / 2 + fo), y + fl / 2, ft0 + fth], g), alongY(k, [[s * (gw / 2 - g), ft0 + fth], [s * (gw / 2 + fo - g * 4), ft0 + fth], [s * (gw / 2 - g), ft0 + fth + fweb]], y - fth / 4, y + fth / 4, 0));
+    for (const q of [-1, 1]) nuts.push(k.translate(nut(k, ff, ff * 0.6), [s * (gw / 2 + fo / 2 + g), y + q * fl / 3, ft0 + fth]));
+  }
+  return [k.part("gen_paint", body, bearing, ...eyes, ...tb, ...feet), k.part("grille", grilles, plate), k.part("fitting", nuts)];
 }
 
 // ---- coupling: a flexible coupling on the flywheel, under a guard
@@ -85,14 +90,26 @@ function coupling(c: C): Part[] {
 // ---- turbochargers: round open mouths toward the free end, the turbine behind; the gas leaves on top
 function turbos(c: C): Part[] {
   const k = c.kit, g = GAP(c), [x, z] = c.arr("turbo.place") as number[], [d1, l1] = c.arr("turbo.front") as number[], [d2, l2] = c.arr("turbo.back") as number[], mouth = c.p("turbo.inlet"), [lip, depth, hub] = c.arr("turbo.mouth") as number[];
-  const y0 = freeEnd(c), R = d1 / 2, r = d2 / 2, m = mouth / 2; void g;
-  const prof: Vec2[] = [[0, depth - hub], [hub / 2, depth], [m - lip, depth], [m, depth - lip], [m, lip], [m + lip, 0], [m + lip * 2, 0], [R - lip * 2, lip * 2], [R, lip * 4], [R, l1 - lip * 4], [R - lip * 2, l1 - lip], [0, l1 - lip]];
-  const [od, oh] = c.arr("turbo.outlet") as number[], outlet = (s: number) => k.translate(k.revolve([[0, 0], [od / 2, 0], [od / 2, oh - lip], [od / 2 + lip, oh - lip], [od / 2 + lip, oh], [0, oh]], { segments: 32 }), [s * x, y0 + l1 + l2 / 2, z]);
-  const bolts = (s: number) => range(16).map((i) => { const a = (i / 16) * 2 * Math.PI; return k.translate(k.rotate(hex(k, lip, lip / 2), [1, 0, 0], -Math.PI / 2), [s * x + (r + lip / 2) * Math.cos(a), y0 + l1 + lip, z + (r + lip / 2) * Math.sin(a)]); });
+  const y0 = freeEnd(c), R = d1 / 2, r = d2 / 2, m = mouth / 2, [bandW, bandT] = c.arr("turbo.bands") as number[], blades = c.p("turbo.blades"), bars = c.p("turbo.bars");
+  // the compressor's housing: a bell mouth with a bolted ring, the drum, two clamp bands
+  const prof: Vec2[] = [[0, depth], [m, depth], [m, lip * 2], [m + lip * 2, 0], [R - lip, 0], [R, lip], [R, l1 - lip], [R - lip, l1 - lip / 2], [0, l1 - lip / 2]];
+  const bands = (s: number) => [bandW * 2, l1 - bandW * 3].map((y) => turnedY(k, [[R - g, 0], [R + bandT, 0], [R + bandT, bandW], [R - g, bandW]], [s * x, y0 + y, z], 32));
+  const ringBolts = (s: number) => range(12).map((i) => { const a = ((i + 0.5) / 12) * 2 * Math.PI, q = m + lip * 3; return k.translate(k.rotate(nut(k, lip, lip / 2), [1, 0, 0], Math.PI / 2), [s * x + q * Math.cos(a), y0, z + q * Math.sin(a)]); });
+  // the compressor wheel in the throat, and the guard across the mouth
+  const wheel = (s: number) => [turnedY(k, [[0, -hub], [hub / 6, -hub], [hub / 2, -lip], [hub / 2, 0], [0, 0]], [s * x, y0 + depth, z], 24),
+    ...range(blades).map((i) => { const a = (i / blades) * 2 * Math.PI, w = m - hub / 2 - g * 4; return k.translate(k.rotate(k.rotate(k.translate(k.box(w, lip / 3, hub * 0.6), [hub / 2 + w / 2 - g, 0, 0]), [1, 0, 0], Math.PI / 2 - Math.PI / 5), [0, 1, 0], a), [s * x, y0 + depth - g, z]); })];
+  const guard = (s: number) => range(bars).flatMap((i) => { const q = (i - (bars - 1) / 2) * ((m * 2) / bars), h = Math.sqrt(m * m - q * q) - g; return [box(c, [s * x + q - lip / 8, y0 + lip * 3, z - h], [s * x + q + lip / 8, y0 + lip * 3 + lip / 4, z + h]), box(c, [s * x - h, y0 + lip * 3 + lip / 4, z + q - lip / 8], [s * x + h, y0 + lip * 3 + lip / 2, z + q + lip / 8])]; });
+  // the turbine casing, its bolted joint, and the gas outlet on top: open, with a flange for the exhaust duct
+  const od = c.p("turbo.outlet"), oh = c.p("set.height") - z, ow = c.p("exhaust.wall");
+  const outlet = (s: number) => k.translate(turned(k, [[0, 0], [od / 2, 0], [od / 2, oh - lip * 2], [od / 2 + lip * 2, oh - lip * 2], [od / 2 + lip * 2, oh], [od / 2 - ow, oh], [od / 2 - ow, oh / 2], [0, oh / 2]], 32), [s * x, y0 + l1 + l2 / 2, z]);
+  const outletBolts = (s: number) => range(12).map((i) => { const a = ((i + 0.5) / 12) * 2 * Math.PI; return k.translate(nut(k, lip, lip / 2), [s * x + (od / 2 + lip) * Math.cos(a), y0 + l1 + l2 / 2 + (od / 2 + lip) * Math.sin(a), z + oh]); });
+  const bolts = (s: number) => range(16).map((i) => { const a = (i / 16) * 2 * Math.PI; return k.translate(k.rotate(nut(k, lip, lip / 2), [1, 0, 0], -Math.PI / 2), [s * x + (r + lip / 2) * Math.cos(a), y0 + l1 + lip, z + (r + lip / 2) * Math.sin(a)]); });
   const back: Vec2[] = [[0, 0], [r + lip, 0], [r + lip, lip * 2], [r, lip * 2], [r, l2 - lip], [r - lip * 2, l2 + lip], [0, l2 + lip]];
   return [
-    k.part("engine_paint", [-1, 1].map((s) => turnedY(k, prof, [s * x, y0, z], 64))),
-    k.part("cast_iron", [-1, 1].flatMap((s) => [turnedY(k, back, [s * x, y0 + l1 - lip, z], 48), outlet(s), ...bolts(s)])),
+    k.part("engine_paint", [-1, 1].flatMap((s) => [turnedY(k, prof, [s * x, y0, z], 48), ...bands(s)])),
+    k.part("cast_iron", [-1, 1].flatMap((s) => [turnedY(k, back, [s * x, y0 + l1 - lip, z], 48), outlet(s), ...bolts(s), ...outletBolts(s)])),
+    k.part("machined", [-1, 1].flatMap((s) => wheel(s))),
+    k.part("fitting", [-1, 1].flatMap((s) => [...guard(s), ...ringBolts(s)])),
   ];
 }
 
@@ -114,16 +131,17 @@ function exhaust(c: C, s: number): Part[] {
   const turbine = freeEnd(c) + c.arr("turbo.front")[1] + c.arr("turbo.back")[1] / 2, [hx] = c.arr("head.size") as number[], [fw, fh, ft, fz] = c.arr("head.flange") as number[];
   // the rise: out beside the covers, up, and in at the turbine's outer side, square to it
   const rt = c.arr("turbo.back")[0] / 2 + g, wide = tx + rt + c.p("exhaust.bend") + d / 2, r = c.p("exhaust.bend");
-  const end = ys.at(-1)! + pitch / 2, half = (ys[0]! + end) / 2, rise = bends([[x, half, z], [x, turbine, z], [wide, turbine, z], [wide, turbine, tz], [tx + rt, turbine, tz]], r, 8);
-  const parts = [pipe(k, [[x, end, z], [x, half, z]], d / 2, d / 2 - wall, 32), pipe(k, rise, d / 2, d / 2 - wall, 32), barY(k, d / 2, end, end + wall, x, z, 32, g)];
-  const flanges = [barY(k, d / 2 + wall * 3, half - wall, half + wall, x, z, 32, g)];
+  const end = ys.at(-1)! + pitch / 2, half = (ys[0]! + end) / 2, rise = bends([[x, half, z], [x, turbine, z], [wide, turbine, z], [wide, turbine, tz], [tx + rt, turbine, tz]], r, 6);
+  const parts = [pipe(k, [[x, end, z], [x, half, z]], d / 2, d / 2 - wall, 20), pipe(k, rise, d / 2, d / 2 - wall, 20), barY(k, d / 2, end, end + wall, x, z, 32, g)];
+  const [bf, bh] = c.arr("exhaust.bolts") as number[], nb = c.p("exhaust.bolt_count"), ring = (y: number, face: number) => range(nb).map((i) => { const a = ((i + 0.5) / nb) * 2 * Math.PI; return k.translate(k.rotate(nut(k, bf, bh), [1, 0, 0], -face * Math.PI / 2), [x + (d / 2 + wall * 1.5) * Math.cos(a), y, z + (d / 2 + wall * 1.5) * Math.sin(a)]); });
+  const flanges = [barY(k, d / 2 + wall * 3, half - wall, half + wall, x, z, 24, g), barY(k, d / 2 + wall * 3, end - wall, end + wall, x, z, 24, g), ...ring(half + wall, 1), ...ring(half - wall, -1), ...ring(end + wall, 1)];
   // branches: from the head's outlet, square to its face, into the pipe's side
   const b = c.p("place.bank"), n: Vec3 = [Math.cos(b), 0, -Math.sin(b)], deck = deckOf(c), zc = c.p("place.crank");
   const face: Vec3 = [(hx / 2 + ft) * Math.cos(b) + (deck + fz) * Math.sin(b), 0, zc - (hx / 2 + ft) * Math.sin(b) + (deck + fz) * Math.cos(b)];
   const reach = (x - d / 2 + wall - face[0]) / n[0], bd = c.p("exhaust.branch");
   for (const y of ys) {
     parts.push(k.translate(k.rotate(k.rotate(pierced(k, k.roundedRectOutline(fh, fw, bd / 4, 6), [], ft, g), [0, 0, 1], 0), [0, 1, 0], Math.PI / 2 + b), [face[0], y, face[2]]));
-    parts.push(k.translate(k.rotate(k.cylinder(bd / 2, reach, { segments: 24 }), [0, 1, 0], Math.PI / 2 + b), [face[0], y, face[2]]));
+    parts.push(k.translate(k.rotate(k.cylinder(bd / 2, reach, { segments: 16 }), [0, 1, 0], Math.PI / 2 + b), [face[0], y, face[2]]));
   }
   const m = k.merge(parts, flanges);
   return [k.part("exhaust_paint", s === LEFT ? m : mirrorX(m))];
@@ -157,11 +175,11 @@ function pipesAndFilters(c: C): Part[] {
     // in: low at the free end, up and straight into the pump's eye; out: higher, from the free end up into the cooler's water box
     const inWay = bends([[s * px, fe, zi], [s * px, fe + wd * 2, zi], [s * px, fe + wd * 2, pz], [s * px, pumpY - g, pz]], wd, 6);
     const outWay = bends([[s * xo, fe, zo], [s * xo, fe + cl / 3, zo], [s * xo, fe + cl / 3, cool - g]], wd, 6);
-    steel.push(pipe(k, inWay, wd / 2, wd / 2 - wall, 24), pipe(k, outWay, wd / 2, wd / 2 - wall, 24), flange([s * px, fe, zi]), flange([s * xo, fe, zo]));
+    steel.push(k.tubePath(inWay, wd / 2, { segments: 16 }), k.tubePath(outWay, wd / 2, { segments: 16 }), flange([s * px, fe, zi]), flange([s * xo, fe, zo]));
   }
   // filters: oil at the generator's end of the right row, fuel at the free end, where the fuel comes in
   const [od, oh, ox, oy] = c.arr("pipes.oil_filter") as number[], [fd, fh, fy] = c.arr("pipes.fuel_filter") as number[], [fx, fiy, fiz] = c.arr("pipes.fuel_in") as number[], top = c.p("frame.top");
-  for (const dy of [-od / 2 - g * 4, od / 2 + g * 4]) paint.push(k.translate(k.cylinder(od / 2, oh, { segments: 32, bevel: g * 4 }), [-ox, at(c, oy) + dy, top]));
+  for (const dy of [-od / 2 - g * 4, od / 2 + g * 4]) paint.push(k.translate(k.cylinder(od / 2, oh, { segments: 24, bevel: g * 4 }), [-ox, at(c, oy) + dy, top]));
   paint.push(box(c, [-ox - od / 3, at(c, oy) - od - g * 4, top + oh], [-ox + od / 3, at(c, oy) + od + g * 4, top + oh + od / 3], g * 2));
   for (const dy of [-fd / 2 - g * 2, fd / 2 + g * 2]) paint.push(k.translate(k.cylinder(fd / 2, fh, { segments: 24, bevel: g * 2 }), [-fx + fd, at(c, fy) + dy, top]));
   steel.push(pipe(k, bends([[-fx, at(c, fiy), fiz], [-fx + fd, at(c, fiy), fiz], [-fx + fd, at(c, fy) - fd - g * 4, fiz], [-fx + fd, at(c, fy) - fd - g * 4, top + fh / 2]], fd / 2, 4), c.p("pipes.fuel_pipe") / 2, c.p("pipes.fuel_pipe") / 3, 12));
@@ -171,12 +189,12 @@ function pipesAndFilters(c: C): Part[] {
   for (const dy of [-pw / 3, pw / 3]) paint.push(box(c, [px0 - pt, pyy + dy - pt / 4, top], [px0 - pt / 2, pyy + dy + pt / 4, pzz - ph / 2]));
   for (let i = 0; i < 9; i++) {
     const p: Vec3 = [px0, pyy + ((i % 3) - 1) * pw / 3, pzz + (1 - Math.floor(i / 3)) * ph / 3];
-    dark.push(k.translate(k.rotate(k.cylinder(gd / 2, pt / 2, { segments: 32, bevel: g }), [0, 1, 0], Math.PI / 2), p));
-    faces.push(k.translate(k.rotate(k.cylinder(gd / 2 - g * 2, g, { segments: 32 }), [0, 1, 0], Math.PI / 2), [p[0] + pt / 2, p[1], p[2]]));
+    dark.push(k.translate(k.rotate(k.cylinder(gd / 2, pt / 2, { segments: 16, bevel: g }), [0, 1, 0], Math.PI / 2), p));
+    faces.push(k.translate(k.rotate(k.cylinder(gd / 2 - g * 2, g, { segments: 16 }), [0, 1, 0], Math.PI / 2), [p[0] + pt / 2, p[1], p[2]]));
   }
   // the governor on the drive's gear case
   const [gvw, gvh] = c.arr("pipes.governor") as number[], gy = blockEnds(c)[1] + c.p("gears.drive") / 2, gvz = c.arr("tray.foot")[1] + g;
-  paint.push(box(c, [-gvw / 2, gy - gvw / 2, gvz], [gvw / 2, gy + gvw / 2, gvz + gvh], g * 4), k.translate(k.sphere(gvw / 3, { segments: 24 }), [0, gy, gvz + gvh]));
+  paint.push(box(c, [-gvw / 2, gy - gvw / 2, gvz], [gvw / 2, gy + gvw / 2, gvz + gvh], g * 4), k.translate(k.sphere(gvw / 3, { segments: 12 }), [0, gy, gvz + gvh]));
   void cw;
   return [k.part("pipe_steel", steel), k.part("engine_paint", paint), k.part("fitting", dark), k.part("dial", faces)];
 }
@@ -184,16 +202,26 @@ function pipesAndFilters(c: C): Part[] {
 // ---- the plant's platform along the left row
 function platform(c: C): Part[] {
   const k = c.kit, g = GAP(c), [deck, edge, width, thick] = c.arr("platform.deck") as number[], [y0, y1] = (c.arr("platform.span") as number[]).map((v) => at(c, v)) as [number, number];
-  const [rail, post, step, toe] = c.arr("platform.rail") as number[], out = edge + width, grating = [box(c, [edge, y0, deck - thick], [out, y1, deck], g)];
-  const yellow: Mesh[] = [box(c, [out - post, y0, deck], [out, y1, deck + toe], g), box(c, [edge, y0, deck], [out, y0 + post, deck + toe], g), box(c, [edge, y1 - post, deck], [out, y1, deck + toe], g)];
+  const [rail, post, step, toe] = c.arr("platform.rail") as number[], out = edge + width, grating = [box(c, [edge, y0, deck - thick], [out, y1, deck], g)], lw0 = c.arr("platform.ladder")[0] as number;
+  // the toe board across the end, broken where the ladder comes up
+  const toeEnd = [box(c, [edge, y0, deck], [(edge + out) / 2 - lw0 / 2 - post, y0 + post, deck + toe], g), box(c, [(edge + out) / 2 + lw0 / 2 + post, y0, deck], [out - post, y0 + post, deck + toe], g)];
+  const yellow: Mesh[] = [box(c, [out - post, y0, deck], [out, y1, deck + toe], g), box(c, [edge, y1 - post, deck], [out, y1, deck + toe], g)];
   const n = Math.max(2, Math.ceil((y1 - y0) / step)), posts = range(n + 1).map((i) => y0 + post / 2 + ((y1 - y0 - post) * i) / n);
   const tube = (a: Vec3, b: Vec3) => k.tubePath([a, b], post / 2, { segments: 10 });
   for (const y of posts) yellow.push(tube([out - post / 2, y, deck + toe], [out - post / 2, y, deck + rail]));
   for (const h of [rail, rail / 2]) yellow.push(tube([out - post / 2, y0 + post / 2, deck + h], [out - post / 2, y1 - post / 2, deck + h]));
-  for (const y of [y0 + post / 2, y1 - post / 2]) for (const h of [rail, rail / 2]) yellow.push(tube([edge + post, y, deck + h], [out - post / 2, y, deck + h]), tube([edge + post, y, deck + toe], [edge + post, y, deck + rail]));
+  const [lw, rung, off] = c.arr("platform.ladder") as number[], lx0 = (edge + out) / 2 - lw / 2, lx1 = lx0 + lw, ly = y0 - off;
+  for (const y of [y0 + post / 2, y1 - post / 2]) for (const h of [rail, rail / 2]) {
+    if (y < y0 + post) yellow.push(tube([edge + post, y, deck + h], [lx0 - post, y, deck + h]), tube([lx1 + post, y, deck + h], [out - post / 2, y, deck + h]));
+    else yellow.push(tube([edge + post, y, deck + h], [out - post / 2, y, deck + h]));
+    yellow.push(tube([edge + post, y, deck + toe], [edge + post, y, deck + rail]));
+  }
+  for (const xx of [lx0 - post / 2, lx1 + post / 2]) yellow.push(tube([xx, y0 + post / 2, deck + toe], [xx, y0 + post / 2, deck + rail]));
+  for (const xx of [lx0, lx1]) yellow.push(tube([xx, ly, 0], [xx, ly, deck + rail]), tube([xx, ly, deck + rail], [xx, y0 + post / 2, deck + rail]));
+  for (let h = rung; h < deck; h += rung) yellow.push(tube([lx0 + post / 2, ly, h], [lx1 - post / 2, ly, h]));
   // legs at the two ends only, so that what lies under the deck can come out
   for (const y of [y0 + post, y1 - post]) for (const x of [Math.max(edge + post * 2, c.p("set.width") / 2 + post + g), out - post * 2]) grating.push(box(c, [x - post, y - post, 0], [x + post, y + post, deck - thick], g));
-  return [k.part("grating", grating), k.part("guard_yellow", yellow)];
+  return [k.part("grating", grating), k.part("guard_yellow", yellow, toeEnd)];
 }
 
 export const components: GroupModule["components"] = {

@@ -6,7 +6,7 @@ import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { bends, hex, pierced, pipe, turned } from "../../../generator/skin.ts";
 import { type C, LEFT, RIGHT, cylinders, deckOf, injectorInRow, injectorPoint, mirrorX, onRow, opened } from "./lib/engine-bank.ts";
-import { aimAt, coil } from "./lib/engine-shapes.ts";
+import { aimAt, coil, nut } from "./lib/engine-shapes.ts";
 
 const GAP = (c: C) => c.p("fits.gap");
 const into = (c: C, m: Mesh, y: number, s: number) => onRow(c, injectorInRow(c, m), y, s);
@@ -35,7 +35,7 @@ function injectorParts(c: C): Record<string, Mesh> {
   const p0: Vec3 = [0, 0, aAt];
   const filter = aimAt(k, k.merge(turned(k, [[0, aL], [fD / 2 - g, aL], [fD / 2, aL + g], [fD / 2, aL + fL - g], [fD / 2 - g, aL + fL], [0, aL + fL]], 32), k.translate(hex(k, ff, fh), [0, 0, aL + fL]), k.translate(k.cylinder(spgD / 2, spgL, { segments: 16, bevel: g }), [0, 0, aL + fL + fh])), p0, a);
   const push = lathe(c, [[0, noz1], [prD / 2, noz1], [prD / 2, prTop], [colD / 2, prTop], [colD / 2, prTop + colH], [0, prTop + colH]], 24);
-  const spring = k.translate(coil(k, spD / 2, spW / 2, sp1 - prTop - colH, c.p("injector.turns"), 18, 8), [0, 0, prTop + colH]);
+  const spring = k.translate(coil(k, spD / 2, spW / 2, sp1 - prTop - colH, c.p("injector.turns"), 14, 6), [0, 0, prTop + colH]);
   const plate = lathe(c, [[0, sp1], [colD / 2, sp1], [colD / 2, sp1 + plateH], [0, sp1 + plateH]]);
   const screw = k.merge(lathe(c, [[0, sp1 + plateH], [scD / 2, sp1 + plateH], [scD / 2, scTop - g], [scD / 2 - g, scTop], [0, scTop]], 24), k.translate(hex(k, lnF, lnH), [0, 0, top + wt]));
   const washer1 = lathe(c, [[w1i / 2, top], [w1o / 2, top], [w1o / 2, top + wt], [w1i / 2, top + wt]]);
@@ -52,16 +52,17 @@ const hexOutline = (flats: number): Vec2[] => Array.from({ length: 6 }, (_, i): 
 function plainInjector(c: C): Mesh {
   const k = c.kit, g = GAP(c), [low, lowD] = c.arr("injector.lower") as number[], [, , , sh0] = c.arr("injector.tip") as number[], up = c.p("injector.upper"), top = c.p("injector.top");
   const [, , ft, f0] = c.arr("injector.flange") as number[], [cnF, cnH] = c.arr("injector.closing") as number[], [fD, fL, ff, fh, spgD, spgL] = c.arr("injector.filter") as number[], aL = c.arr("injector.arm_size")[1] as number;
-  const shell = [turned(k, [[0, sh0], [lowD / 2, sh0], [lowD / 2, low], [up / 2, low], [up / 2, f0], [0, f0]], 12), turned(k, [[0, f0 + ft], [up / 2, f0 + ft], [up / 2, top - g * 2], [up / 2 - g * 2, top], [0, top]], 24)];
+  const shell = [turned(k, [[0, sh0], [lowD / 2, sh0], [lowD / 2, low], [up / 2, low], [up / 2, f0], [0, f0]], 10), turned(k, [[0, f0 + ft], [up / 2, f0 + ft], [up / 2, top - g * 2], [up / 2 - g * 2, top], [0, top]], 12)];
   const filter = aimAt(k, k.merge(turned(k, [[0, aL], [fD / 2, aL], [fD / 2, aL + fL], [0, aL + fL]], 12), k.translate(hex(k, ff, fh), [0, 0, aL + fL]), k.translate(k.cylinder(spgD / 2, spgL, { segments: 8 }), [0, 0, aL + fL + fh])), [0, 0, c.p("injector.arm_at")], ARM(c));
   return k.merge(...shell, filter, k.translate(hex(k, cnF, cnH), [0, 0, top]), bodyOutside(c, false));
 }
-/** The flange, arm and nuts of the body, without its turned core; `open`: with the spring's chamber through the flange. */
+/** The flange, arm and nuts of the body, without its turned core; `open`: with the spring's chamber through the flange, and rounder. */
 function bodyOutside(c: C, open: boolean): Mesh {
+  const n = open ? 32 : 12;
   const k = c.kit, g = GAP(c), up = c.p("injector.upper"), [fl, fw, ft, f0] = c.arr("injector.flange") as number[], [sd, sa] = c.arr("injector.studs") as number[], [nf, nh] = c.arr("injector.stud_nut") as number[];
-  const [aD, aL] = c.arr("injector.arm_size") as number[], from = (c.arr("injector.chamber")[0]! / 2 + g) / Math.sin(c.p("injector.arm")), hole = (x: number): Vec2[] => k.circleOutline(sd / 2 + g, 12).map(([p, q]): Vec2 => [p + x, q]);
-  return k.merge(k.translate(pierced(k, k.obroundOutline(fl, fw, 12), [...(open ? [k.circleOutline(c.arr("injector.chamber")[0]! / 2, 32)] : []), hole(-sa / 2), hole(sa / 2)], ft, g), [0, 0, f0]),
-    aimAt(k, turned(k, [[0, from], [aD / 2, from + aD / 2 / Math.tan(c.p("injector.arm"))], [aD / 2, aL - g], [aD / 2 - g, aL], [0, aL]], 32), [0, 0, c.p("injector.arm_at")], ARM(c)),
+  const [aD, aL] = c.arr("injector.arm_size") as number[], from = (c.arr("injector.chamber")[0]! / 2 + g) / Math.sin(c.p("injector.arm")), hole = (x: number): Vec2[] => k.circleOutline(sd / 2 + g, n / 2 + 2).map(([p, q]): Vec2 => [p + x, q]);
+  return k.merge(k.translate(pierced(k, k.obroundOutline(fl, fw, n / 2 + 2), [...(open ? [k.circleOutline(c.arr("injector.chamber")[0]! / 2, 32)] : []), hole(-sa / 2), hole(sa / 2)], ft, g), [0, 0, f0]),
+    aimAt(k, turned(k, [[0, from], [aD / 2, from + aD / 2 / Math.tan(c.p("injector.arm"))], [aD / 2, aL - g], [aD / 2 - g, aL], [0, aL]], n), [0, 0, c.p("injector.arm_at")], ARM(c)),
     ...[-1, 1].map((s) => aimAt(k, hex(k, nf, nh), [s * sa / 2, 0, f0 + ft], [0, 0, 1])));
 }
 
@@ -76,11 +77,11 @@ function pumpAxis(c: C): { from: Vec3; end: Vec3; u: Vec3 } {
 function pump(c: C): Mesh {
   const k = c.kit, g = GAP(c), t = c.p("pump.thick"), [fs, ft] = c.arr("pump.flange") as number[], [hf, hl] = c.arr("pump.holder") as number[], [rw, rh] = c.arr("pump.rack") as number[], { from, u, end } = pumpAxis(c);
   const l = Math.hypot(end[0] - from[0], end[2] - from[2]), side: Vec3 = [0, 1, 0];
-  const body = aimAt(k, k.translate(k.roundedBox(t, t, l - ft - hl, t / 6, { bevel: g * 2 }), [0, 0, ft]), from, u, side);
-  const flange = aimAt(k, k.roundedBox(fs, fs, ft, fs / 8, { bevel: g }), from, u, side);
-  const studs = [-1, 1].flatMap((a) => [-1, 1].map((b) => aimAt(k, k.translate(hex(k, c.p("pump.nut"), ft), [a * (fs / 2 - fs / 8), b * (fs / 2 - fs / 8), ft]), from, u, side)));
-  const holder = aimAt(k, k.translate(hex(k, hf, hl), [0, 0, l - hl]), from, u, side);
-  const rack = aimAt(k, k.translate(k.roundedBox(t, rw, rh, rw / 3, { bevel: g }), [0, t / 2 + rw / 2 - g, ft + g]), from, u, side);
+  const body = aimAt(k, k.translate(k.roundedBox(t, t, l - ft - hl, t / 6, { bevel: g * 2, segments: 3 }), [0, 0, ft]), from, u, side);
+  const flange = aimAt(k, k.roundedBox(fs, fs, ft, fs / 8, { bevel: g, segments: 2 }), from, u, side);
+  const studs = [-1, 1].flatMap((a) => [-1, 1].map((b) => aimAt(k, k.translate(nut(k, c.p("pump.nut"), ft), [a * (fs / 2 - fs / 8), b * (fs / 2 - fs / 8), ft]), from, u, side)));
+  const holder = aimAt(k, k.translate(nut(k, hf, hl), [0, 0, l - hl]), from, u, side);
+  const rack = aimAt(k, k.translate(k.roundedBox(t, rw, rh, rw / 3, { bevel: g, segments: 2 }), [0, t / 2 + rw / 2 - g, ft + g]), from, u, side);
   return k.merge(body, flange, ...studs, holder, rack);
 }
 function pumps(c: C, s: number): Part[] {
@@ -103,10 +104,10 @@ function pipeWay(c: C, loop: boolean): Vec3[] {
   const p1 = along(end, u, nh + nf);
   const way = (h: number) => {
     const q2 = along(q1, d, (top + h - Z(q1)) / (d[0] * Math.sin(b) + d[2] * Math.cos(b))), p2 = over(-cover[1] / 4, -cover[0] / 8, h);
-    if (!loop) return bends([end, p1, p2, q2, q1, q0], nf, 6);
+    if (!loop) return bends([end, p1, p2, q2, q1, q0], nf, 4);
     const m: Vec3 = [(p2[0] + q2[0]) / 2, (p2[1] + q2[1]) / 2, (p2[2] + q2[2]) / 2], t = norm([q2[0] - p2[0], q2[1] - p2[1], q2[2] - p2[2]]), r = nf * 2;
-    const ring = Array.from({ length: 17 }, (_, i): Vec3 => { const w = (i / 16) * 2 * Math.PI; return [m[0] + t[0] * r * Math.sin(w), m[1] + t[1] * r * Math.sin(w) + r * Math.sin(w) / 8, m[2] + t[2] * r * Math.sin(w) + r * (1 - Math.cos(w))]; });
-    return [...bends([end, p1, p2, ring[0]!], nf, 6).slice(0, -1), ...ring, ...bends([ring.at(-1)!, q2, q1, q0], nf, 6).slice(1)];
+    const ring = Array.from({ length: 13 }, (_, i): Vec3 => { const w = (i / 12) * 2 * Math.PI; return [m[0] + t[0] * r * Math.sin(w), m[1] + t[1] * r * Math.sin(w) + r * Math.sin(w) / 8, m[2] + t[2] * r * Math.sin(w) + r * (1 - Math.cos(w))]; });
+    return [...bends([end, p1, p2, ring[0]!], nf, 4).slice(0, -1), ...ring, ...bends([ring.at(-1)!, q2, q1, q0], nf, 4).slice(1)];
   };
   const len = (p: Vec3[]) => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i]![0], q[1] - p[i]![1], q[2] - p[i]![2]), 0);
   let lo = 0, hi = cover[2];
@@ -116,8 +117,8 @@ function pipeWay(c: C, loop: boolean): Vec3[] {
 const norm = (v: Vec3): Vec3 => { const l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; };
 function onePipe(c: C, loop: boolean, hollow: boolean): Mesh {
   const k = c.kit, g = GAP(c), [od, id] = c.arr("pipe.size") as number[], [nf, nh] = c.arr("pipe.nut") as number[], spg = c.arr("injector.filter")[4] as number, way = pipeWay(c, loop);
-  const body = hollow ? pipe(k, way, od / 2, id / 2, 12) : k.tubePath(way, od / 2, { segments: 10 }), { u, end } = pumpAxis(c), e = armEnds(c);
-  const nut = (p: Vec3, q: Vec3) => aimAt(k, pierced(k, hexOutline(nf), [k.circleOutline(spg / 2 + g / 2, 12)], nh, g), p, q);
+  const body = hollow ? pipe(k, way, od / 2, id / 2, 12) : k.tubePath(way, od / 2, { segments: 6 }), { u, end } = pumpAxis(c), e = armEnds(c);
+  const nut = (p: Vec3, q: Vec3) => aimAt(k, pierced(k, hexOutline(nf), [k.circleOutline(spg / 2 + g / 2, hollow ? 12 : 6)], nh, hollow ? g : 0), p, q);
   const arm = (t: number) => injectorPoint(c, along([0, 0, c.p("injector.arm_at")], ARM(c), t)), aw = arm(e.nut), ad = arm(e.nut + 1);
   return k.merge(body, nut(end, u), nut(aw, [ad[0] - aw[0], ad[1] - aw[1], ad[2] - aw[2]]));
 }

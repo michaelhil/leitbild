@@ -43,6 +43,7 @@ flywheel = { value = [1100, 250], unit = "mm", range = 100, class = "assumed", b
 
 [block]
 foot = { value = [1600, 60], unit = "mm", range = 50, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The picture: the flange the block stands on, wide and thick." }
+hold = { value = [46, 30, 50], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the nuts that hold the block's foot down on the frame, one at each end and between each two cylinders: across the flats, high, in from the foot's edge." }
 side = { value = [1240, 2000], unit = "mm", range = 60, class = "assumed", basis = "by_eye", tier = "layout", evidence = "The picture: the crankcase's width, and how high its side goes before the rows lean away." }
 bank = { value = 440, unit = "mm", range = 20, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: width of a row's top face, a little more than a head." }
 bulkhead = { value = 70, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the walls that carry the nine bearings the facts name." }
@@ -53,7 +54,7 @@ door = { value = [240, 360, 40], unit = "mm", range = 20, class = "assumed", bas
 rib = { value = [40, 30], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The picture: ribs on the crankcase's sides where the bearings are: wide, and how far they stand out." }
 fillet = { value = 10, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: roundings of the casting." }
 cell = { value = 20, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the size of the cells the casting is found with; no wall or gap is thinner than two of them." }
-fine = { value = 3, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far a flat triangle of the casting may stand off its true surface; the holes for the liners are 4 wider than they, so that they still come out." }
+fine = { value = 3.5, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how far a flat triangle of the casting may stand off its true surface; the holes for the liners are 4 wider than they, so that they still come out." }
 
 [liner]
 outer = { value = 300, unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a liner's outside, a wall of 20 round the bore." }
