@@ -52,6 +52,13 @@ export const follow = (at: Surface, line: Vec2[], sag: number): Vec2[] => line.f
   const split = (a: Vec2, b: Vec2, deep: number): Vec2[] => { const m: Vec2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], [u, v, w] = [a, m, b].map((x) => at(x[0], x[1], 0)); return deep && Math.hypot(...v!.map((x, k) => x - (u![k]! + w![k]!) / 2)) > sag ? [...split(a, m, deep - 1), ...split(m, b, deep - 1)] : [b]; };
   return [p, ...split(p, line[(i + 1) % line.length]!, 4).slice(0, -1)];
 });
+/** The surface with its metres out taken level and square to its curve at that height (over a chord of 2 `w`), not along its normal: what
+ *  stands on it keeps an even depth, where the facets of the body would tip the normal up and down. */
+export const levelOut = (at: Surface, w: number): Surface => (s, h, d) => {
+  const p = at(s, h, 0); if (!d) return p;
+  const t = sub(at(s + w, h, 0), at(s - w, h, 0)), o = sub(at(s, h, 1), p), q = norm([t[1], -t[0], 0]), f = (q[0] * o[0] + q[1] * o[1] < 0 ? -1 : 1) * d;
+  return [p[0] + q[0] * f, p[1] + q[1] * f, h];
+};
 /** A strip along a surface, from `from` metres out: places along it, and its section as height and metres out. */
 export const strip = (at: Surface, along: number[], section: number[][], from: number): Mesh => lattice(along.length - 1, section.length - 1, (i, j, s) => at(along[i]!, section[j]![0]!, s ? section[j]![1]! : from));
 /** A bumper's skirt round nose or tail: places along the body, section as height and metres out. Beyond `hold` the places are spread so
@@ -78,10 +85,20 @@ export function tile(at: Surface, a: number[], z: number[], from: number, d: num
   const last = z.length - 1, rows = b ? [[z[0]!, d - b], [z[0]! + b, d], ...z.slice(1, -1).map((v) => [v, d]), [z[last]! - b, d], [z[last]!, d - b]] : z.map((v) => [v, d]);
   return lattice(a.length - 1, rows.length - 1, (i, j, s) => at(a[i]!, rows[j]![0]!, s ? rows[j]![1]! : from));
 }
+/** A ring on a surface: its section as loops of [radius, metres out], each joined to the next and the last to the first. */
+export function ringOn(at: Surface, a: number, b: number, loops: number[][], n: number, crease = 60): Mesh {
+  const pts = loops.flatMap(([r, d]) => circle(a, b, r!, n).map(([x, y]) => at(x, y, d!))), tris: number[] = [];
+  for (let k = 0; k < loops.length; k++) for (let i = 0; i < n; i++) { const p = k * n, q = ((k + 1) % loops.length) * n, j = (i + 1) % n; tris.push(p + i, p + j, q + j, p + i, q + j, q + i); }
+  return shade(pts, tris, { orient: true, crease });
+}
 /** A round thing on a surface: rings of [radius, metres out] from the back to the front; a ring of radius 0 is a point. The first and the last must be points. */
 export function roundOn(at: Surface, a: number, b: number, rows: number[][], n: number, crease = 60): Mesh {
-  const pts = rows.flatMap(([r, d]) => circle(a, b, r!, n).map(([x, y]) => at(x, y, d!))), tris: number[] = [];
-  for (let k = 1; k < rows.length; k++) for (let i = 0; i < n; i++) { const p = (k - 1) * n, q = k * n, j = (i + 1) % n; tris.push(p + i, p + j, q + j, p + i, q + j, q + i); }
+  const pts: Vec3[] = [], first: number[] = [], tris: number[] = [];
+  for (const [r, d] of rows) { first.push(pts.length); pts.push(...(r ? circle(a, b, r, n) : [[a, b] as Vec2]).map(([x, y]) => at(x, y, d!))); }
+  for (let k = 1; k < rows.length; k++) for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, P = (m: number) => first[k - 1]! + (rows[k - 1]![0] ? m : 0), Q = (m: number) => first[k]! + (rows[k]![0] ? m : 0);
+    if (rows[k - 1]![0]) tris.push(P(i), P(j), Q(j)); if (rows[k]![0]) tris.push(P(i), Q(j), Q(i));
+  }
   return shade(pts, tris, { orient: true, crease });
 }
 /** Puts a mesh that stands on z = 0 on a surface, its x along the drawing's first direction. */

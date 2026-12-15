@@ -3,6 +3,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import { lattice } from "../../../generator/lattice.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { frame, softRect } from "../../../generator/panels.ts";
+import { Skin } from "../../../generator/skin.ts";
 import { cabinets } from "./lib/saloon-cabinets.ts";
 import { block, board, bothSides, tube, type Span } from "./lib/saloon-joinery.ts";
 import { room } from "./lib/saloon-room.ts";
@@ -46,8 +47,14 @@ export const components: GroupModule["components"] = {
     const [w, h, wy, wz] = c.arr("partition.window") as [number, number, number, number], [fw, fh, step, bar] = c.arr("partition.edge") as [number, number, number, number], hole = (g: number, y0 = wy - w / 2, y1 = wy + w / 2) => softRect(y0 - g, wz - h / 2 - g, y1 + g, wz + h / 2 + g, fw, 3), both = (out: number): Span => [x[0] - out, x[1] + out];
     // a small window whose one pane slides behind the other; the same on the side of the cab
     const joint = frame(hole(fw + step), hole(fw), (y, z, d) => [d, y, z], ...both(step)), rail = both(fh + step).map((e, i) => board("x", softRect(wy - w / 2, wz - h / 2 - bar / 2, wy + w / 2, wz - h / 2, 0), i ? [x[1], e] : [e, x[0]]));
-    const ring = frame(hole(fw), hole(0), (y, z, d) => [d, y, z], ...both(fh)), panes = [board("x", hole(0, wy - w / 2, wy), both(step)), board("x", hole(0, wy, wy + w / 2), both(2 * step))], post = board("x", softRect(wy - bar / 2, wz - h / 2, wy + bar / 2, wz + h / 2, 0), both(3 * step)), pull = board("x", softRect(wy - w / 2 + bar, wz - h / 6, wy - w / 2 + 2 * bar, wz + h / 6, bar / 3, 2), both(fh));
-    return [k.part("lining_white", board("x", outline, x), ring, post, pull, ...rail), k.part("glass_dark", joint, ...panes)];
+    const ring = frame(hole(fw), hole(0), (y, z, d) => [d, y, z], ...both(fh)), post = board("x", softRect(wy - bar / 2, wz - h / 2, wy + bar / 2, wz + h / 2, 0), both(3 * step)), pull = board("x", softRect(wy - w / 2 + bar, wz - h / 6, wy - w / 2 + 2 * bar, wz + h / 6, bar / 3, 2), both(fh));
+    // two clear panes in the middle of the wall, a pane's thickness apart; their edges run into the frame, and they overlap behind the bar
+    const mid = (x[0] + x[1]) / 2, pane = (y0: number, y1: number, d: number) => board("x", softRect(y0, wz - h / 2 - fw / 2, y1, wz + h / 2 + fw / 2, fw / 2, 3), [mid + d - step / 2, mid + d + step / 2]);
+    const panes = [pane(wy - w / 2 - fw / 2, wy + bar, -step), pane(wy - bar, wy + w / 2 + fw / 2, step)];
+    // the wall itself with the opening cut through it, its edge hidden in the frame
+    const s = new Skin(), at = (o: Vec2[], d: number) => s.loop(o.map(([y, z]): Vec3 => [d, y, z])), turn = (p: Vec3) => Math.atan2(p[2] - wz, p[1] - wy), [y0, z0, y1, z1] = [wy - w / 2 - fw / 2, wz - h / 2 - fw / 2, wy + w / 2 + fw / 2, wz + h / 2 + fw / 2];
+    const cut: Vec2[] = [[y0, z0], [y1, z0], [y1, z1], [y0, z1]], o0 = at(outline, x[0]), o1 = at(outline, x[1]), h0 = at(cut, x[0]), h1 = at(cut, x[1]); s.strip(o0, o1); s.zip(h0, o0, turn); s.zip(h1, o1, turn); s.strip(h0, h1);
+    return [k.part("lining_white", s.solid(k), ring, post, pull, ...rail), k.part("glass_dark", joint), k.part("glass_clear", ...panes)];
   },
   C_cabinets: cabinets,
   C_attendant_seat_head(c) { const k = c.kit, s = seat(c, 0), turn = (m: typeof s.pads[number]) => k.rotate(m, [0, 0, 1], Math.PI); return [k.part("seat_blue", ...s.pads.map(turn)), k.part("trim_dark", ...s.frame.map(turn))]; },

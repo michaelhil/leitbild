@@ -1,4 +1,4 @@
-// On the sides, the windscreen and the roof: wheel arch lips, side steps, mirrors, mains inlet, wipers, aerials, white work lights.
+// On the sides, the windscreen and the roof: wheel arch lips, the side step, mirrors, mains inlet, wipers, aerials, white work lights.
 import type { Ctx } from "../../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../../generator/kit.ts";
 import { lattice } from "../../../../generator/lattice.ts";
@@ -15,9 +15,10 @@ export function flanks(c: Ctx, skin: BodySkin): Part[] {
   (c.arr("body.arch") as [number, number][]).forEach(([R, z], i) => {
     const x = i ? 0 : skin.axle, low = Math.asin((c.p("body.sill") - z) / R); pair.push(k.loft(steps(low, Math.PI - low, n("arch_steps")).map((q) => l("arch_lip").map(([dr, d]) => left(x + (R + dr!) * Math.cos(q), z + (R + dr!) * Math.sin(q), d!)))));
   });
-  // side steps: a bar under each sill with ribs on the part that stands out, where people tread, on brackets from the frame
+  // side step: a bar under the sill with ribs on the part that stands out, where people tread, on brackets from the frame; only under the
+  // side door (on the right, -y): the driver's side has no door for it to serve. Drawn on the left and turned over.
   const [x0, x1, y0, y1, z0, z1] = a("side_step") as [number, number, number, number, number, number], [t0, t1, ribs, rw, rh, r0, r1] = a("side_tread") as [number, number, number, number, number, number, number], [ba, bw, bt] = a("side_step_brackets") as [number, number, number];
-  pair.push(k.place(k.roundedBox(x1 - x0, y1 - y0, z1 - z0, (y1 - y0) / 4, { bevel: b, segments: 2 }), [(x0 + x1) / 2, (y0 + y1) / 2, z0]), ...steps(r0, r1, ribs - 1).map((y) => block(k, [t0, t1], [y - rw / 2, y + rw / 2], [z1 - rh, z1 + rh])), ...a("side_step_brackets_at").map((x) => block(k, [x - bw / 2, x + bw / 2], [ba, y0 + b], [z0 + b, bt])));
+  dark.push(k.mirrorY(k.merge(k.place(k.roundedBox(x1 - x0, y1 - y0, z1 - z0, (y1 - y0) / 4, { bevel: b, segments: 2 }), [(x0 + x1) / 2, (y0 + y1) / 2, z0]), ...steps(r0, r1, ribs - 1).map((y) => block(k, [t0, t1], [y - rw / 2, y + rw / 2], [z1 - rh, z1 + rh])), ...a("side_step_brackets_at").map((x) => block(k, [x - bw / 2, x + bw / 2], [ba, y0 + b], [z0 + b, bt])))));
   // mirrors: a shell that narrows to the front, a pane and a wide-angle pane looking back (bright: the part has no glass), a short arm on a foot
   const [my0, my1, mz0, mz1, mr] = a("mirror") as [number, number, number, number, number], outline = k.roundedRectOutline(my1 - my0, mz1 - mz0, mr, n("mirror_round")), at: Vec3 = [0, (my0 + my1) / 2, (mz0 + mz1) / 2], rpy: Vec3 = [Math.PI / 2, 0, Math.PI / 2];
   pair.push(k.loft(l("mirror_shell").map(([x, s, in_]) => k.ring(outline, [x!, at[1] - in_!, at[2]], { scale: s!, rpy })), { crease: n("mirror_crease") }));

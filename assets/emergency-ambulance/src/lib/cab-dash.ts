@@ -54,7 +54,9 @@ export function dashboard(c: Ctx, r: CabRoom): Part[] {
   // steering wheel: rim, hub and spokes lie in one leaning plane
   const W = plane([wx, wy, wz], Math.PI / 2 - c.p("cab.wheel_lean")), [R, q, dip] = c.arr("cab.wheel") as Vec3, hub = soften(c.arr("cab.wheel_hub"), 3), dome: typeof W.at = (a, b, d) => W.at(a, b, d * (1 - ((a * a + b * b) / R / R)) - dip);
   dark.push(W.mesh(k.revolve([...ball(q, 8), [q, 0] as Vec2].map(([a, d]): Vec2 => [R + a, d]), { segments: 28, crease: 90 })), panel(hub, dome, -dip, dip / 2, { bevel: edge }));
-  const [sw, st] = c.arr("cab.wheel_spoke") as Vec2, slope: typeof W.at = (a, b, d) => W.at(a, b, d - dip * (1 - Math.hypot(a, b) / R)); for (const line of c.arr("cab.wheel_spokes") as Vec2[][]) main.push(ribbon(line, sw, slope, -st, st));
+  const [sw, st] = c.arr("cab.wheel_spoke") as Vec2, slope: typeof W.at = (a, b, d) => W.at(a, b, d - dip * (1 - Math.hypot(a, b) / R)); // each spoke an oval bar from the hub into the rim, its ends hidden in both
+  for (const line of c.arr("cab.wheel_spokes") as Vec2[][]) { const [p, e] = line as [Vec2, Vec2], l = Math.hypot(e[0] - p[0], e[1] - p[1]), s: Vec2 = [((p[1] - e[1]) / l) * (sw / 2), ((e[0] - p[0]) / l) * (sw / 2)];
+    main.push(k.loft([p, e].map(([a, b]) => ball(1, 8).map(([u, v]): Vec3 => slope(a + s[0] * u, b + s[1] * u, st * v))), { crease: 60 })); }
   main.push(k.loft((c.arr("cab.column") as number[][]).map(([d, w, h, b]) => rect([0, b, w, h, w / 4]).map(([a, e]) => W.at(a, e, -d))), { crease: soft }));
   for (const line of c.arr("cab.stalks") as number[][][]) dark.push(k.tubePath(line.map(([a, b, d]) => W.at(a, b, -d)), line.map((p) => p[3]), { segments: 8 }));
   return [k.part("cab_dark", ...main), k.part("plastic_black", ...dark)];
