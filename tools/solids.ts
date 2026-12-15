@@ -5,13 +5,15 @@
 // Two surfaces that cross have an edge of one going through the other, so every edge is followed through the other part and what lies
 // inside it is measured: at the corners and in the middle of each stretch. Parts that touch or have a gap are free. It does not look at
 // solids of one part that run into each other (a web sunk into its plate), nor at joints away from neutral (tools/clearance.ts).
-import { existsSync } from "node:fs";
+// On the command line it also tells of pieces that hang in the air: their boxes touch no other piece of the product. Told, not refused: a lamp on a
+// cable that is not drawn is no fault. Boxes are coarse, so a piece can still be loose inside the box of another.
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./timeline.ts";
 import { dist2, readGlb, scene } from "./clearance.ts";
 import type { Vec3 } from "../shared/math.ts";
 
-const REACH = 0.0005, CELL = 0.05;
+const REACH = 0.0005, CELL = 0.05, AIR = 0.003;
 type Tri = [Vec3, Vec3, Vec3];
 interface Solid { id: string; tris: Tri[]; min: Vec3; max: Vec3; cells: Map<string, Tri[]> }
 export interface Overlap { part: string; other: string; depth: number; at: Vec3 }
@@ -75,6 +77,20 @@ export function overlaps(buildDir: string, asset: string): Overlap[] {
     return most ? [most] : [];
   })).sort((x, y) => y.depth - x.depth);
 }
+/** Pieces that hang in the air: each closed piece by its box, AIR larger all round; loose is what no chain of touching boxes joins to the largest. Surroundings, such as a load beside the machine, are left out. */
+export function loose(buildDir: string, asset: string): { part: string; min: Vec3; max: Vec3 }[] {
+  const beside = new Set<string>((JSON.parse(readFileSync(join(buildDir, `${asset}.manifest.json`), "utf8")).components ?? []).filter((c: { tags?: string[] }) => c.tags?.includes("surroundings")).map((c: { id: string }) => c.id));
+  const pieces = [...scene(buildDir, asset).rest].filter(([id]) => id.startsWith("C_") && !beside.has(id)).flatMap(([id, { part }]) => {
+    const up: number[] = [], at = new Map<string, number>(), top = (i: number): number => up[i] === i ? i : (up[i] = top(up[i]!)), of = (p: Vec3) => { const k = p.map((x) => Math.round(x * 1e5)).join(); if (!at.has(k)) at.set(k, up.push(up.length) - 1); return at.get(k)!; };
+    for (const [a, b, c] of part.tris) { const i = top(of(a)); up[top(of(b))] = i; up[top(of(c))] = i; }
+    const boxes = new Map<number, { part: string; min: Vec3; max: Vec3 }>();
+    for (const tri of part.tris) { const i = top(of(tri[0])), box = boxes.get(i) ?? { part: id, min: [Infinity, Infinity, Infinity] as Vec3, max: [-Infinity, -Infinity, -Infinity] as Vec3 }; boxes.set(i, box); for (const p of tri) for (const k of [0, 1, 2] as const) { box.min[k] = Math.min(box.min[k], p[k]); box.max[k] = Math.max(box.max[k], p[k]); } }
+    return [...boxes.values()];
+  });
+  const size = (p: typeof pieces[number]) => Math.hypot(...p.max.map((x, k) => x - p.min[k]!)), left = new Set(pieces), todo = [...pieces].sort((a, b) => size(b) - size(a)).slice(0, 1); left.delete(todo[0]!);
+  for (let a = todo.pop(); a; a = todo.pop()) for (const b of left) if ([0, 1, 2].every((k) => a!.min[k]! - AIR <= b.max[k]! && b.min[k]! - AIR <= a!.max[k]!)) { left.delete(b); todo.push(b); }
+  return [...left];
+}
 /** What is wrong with an asset's solids, in words; nothing when all are closed and separate. */
 export const solids = (buildDir: string, asset: string): string[] => [
   ...open(buildDir, asset).map((o) => `${o.part} (${o.material}) is not closed: ${o.edges} open edge(s), one at ${o.at.map((v) => v.toFixed(3)).join(" ")} in its own frame`),
@@ -87,5 +103,6 @@ if (import.meta.main) {
   if (!existsSync(join(dir, `${asset}.glb`))) { console.error(`${asset} is not built: bun run build --asset ${asset}`); process.exit(1); }
   const wrong = solids(dir, asset);
   console.log(`${asset}: ${wrong.length ? `${wrong.length} thing(s) wrong` : "every solid is closed, and no part runs into another"}`); for (const w of wrong) console.log("  " + w);
+  const air = loose(dir, asset), say = (p: Vec3) => p.map((v) => v.toFixed(3)).join(" "); if (air.length) console.log(`${air.length} piece(s) that touch nothing, the first ones:`); for (const p of air.slice(0, 8)) console.log(`  ${p.part}, from ${say(p.min)} to ${say(p.max)}`);
   process.exit(wrong.length ? 1 : 0);
 }

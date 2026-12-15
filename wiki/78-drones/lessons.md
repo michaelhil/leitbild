@@ -26,7 +26,7 @@ tags: [drones, lessons, process]
 ## Do differently
 
 1. **Run the master's own tests with the first copy of a sheet.** Leitbild's tests for components take a third of a second. They ran for the first time after eight hours, and found three faults.
-2. **Look for parts that touch nothing** as soon as a shape is built. The closed-solids check does not see a part that hangs in the air; a picture does, and so does `loose.ts`, which should become one of the repository's tools.
+2. **Look for parts that touch nothing** as soon as a shape is built. The closed-solids check does not see a part that hangs in the air; a picture does, and so does `bun tools/solids.ts --asset <id>` since 2026-12-16.
 3. **Do not work density out from the drawn volume and then call the weight tested.** The test passes by construction. It is worth something only as a question: a density of 13,000 for a steel tube showed that four kilograms stood in the wrong part.
 4. **No bare number in a law of motion.** A limit of 2 m/s² was hidden in the code; with the levers let go at full climb, the first-person drone rose another 112 m. It is 37 m now.
 5. **Let a beginner's machine hold its height.** A first-person drone flown by hand from the start sinks to the ground before a guest has read the screen.
