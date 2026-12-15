@@ -24,6 +24,11 @@ const FITS = [9, 12] as const;
 const AWAY = 19, CLOSEST = 7, FARTHEST = 60, NEAR = 2.5, FAR = 25;
 /** The yard is what it is as long as the machine is no higher than this above the ground, metres; from there on sky, haze and shadow go with the height. */
 const LOW = 2;
+/** Things that keep the sky's light off the ground: half their length and width as shares of the whole, and how much and how softly (drive-look.ts, `Over`). */
+const SHADES: Readonly<Record<string, readonly [number, number, number, number]>> = { lorry: [.46, .44, DARK, 1], room: [.5, .5, .97, .15] };
+/** Under a roof: how much of the sky's light is gone, how quickly the eye gets used to it (a share of what is left, a second), and how far from a wall the outside camera stays, m; the lamp that a machine has for it:
+ *  candela, how far it shines, m, and half its cone, rad. */
+const GLOOM = .94, USED = 4, OFF = .15, LAMP = [14, 25, .55] as const;
 /** How quickly a look to the side takes the outside camera round the machine, degrees a second. */
 const ROUND = 60;
 /** Where the outside camera starts: degrees round to the left from straight ahead, so behind it and to its right; what stands to its left is in the picture too. */
@@ -89,6 +94,10 @@ class Falling {
   dispose() { this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); this.mesh.dispose(); }
 }
 
+/** A thing as it stands in the picture, with its size and its middle in its own axes. */
+interface Standing { o: THREE.Object3D; size: THREE.Vector3; middle: THREE.Vector3 }
+const within = ({ o, size, middle }: Standing, p: THREE.Vector3) => { const q = o.worldToLocal(p.clone()).sub(middle); return Math.abs(q.x) < size.x / 2 && Math.abs(q.y) < size.y / 2 && Math.abs(q.z) < size.z / 2; };
+
 export class Yard {
   readonly scene = new THREE.Scene(); readonly camera = new THREE.PerspectiveCamera(50, 1, .1, 3000); /** Where it can be seen from, and where it is. */ readonly views: readonly View[]; eye = OUTSIDE;
   /** Where the head is turned to by hand, -1 to 1 to the left and up; it comes back by itself. And the outside camera: degrees round (from the way the machine heads) and up, metres away. */
@@ -96,7 +105,7 @@ export class Yard {
   /** Whether what it works with is above the picture that a head sees, its middle and so most of it. */
   away = false;
   private readonly head = { aside: 0, up: 0 }; private readonly ground = new Ground(); private readonly machine = new THREE.Group(); private readonly falling = new Falling();
-  private fields: Loose[] = []; private readonly things = new Map<string, { o: THREE.Object3D; size: THREE.Vector3; middle: THREE.Vector3 }>(); private tool?: THREE.Object3D; private corners: THREE.Vector3[] = []; private heading = 0; private around?: Around; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
+  private fields: Loose[] = []; private readonly things = new Map<string, Standing>(); /** Those one can be in; whether the eye is, how much it has got used to that, and the lamp. */ private rooms: Standing[] = []; private inside = 0; private dark = 0; private lamp?: THREE.SpotLight; private tool?: THREE.Object3D; private corners: THREE.Vector3[] = []; private heading = 0; private around?: Around; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
   /** The machine's longest side, m, and how much smaller or larger that is than usual. */ private readonly long: number; private readonly scale: number; /** The ground itself, the largest field; how high the machine is above it, m. */ private earth!: World["fields"][number]; private air = 0;
   /** What turns on and on, in groups that turn alike: how far round each is, and the discs of those that have blades. */ private readonly turns: { nodes: readonly string[]; angle: number; blurs: Blur[] }[]; private readonly calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run, turning: readonly (readonly string[])[] = []) {
@@ -130,15 +139,17 @@ export class Yard {
       return loose;
     });
     this.put(world.things); Object.assign(this.round, { turn: BEHIND, up: ABOVE }); this.heading = run.place!().yaw;
+    // where there is a dark room the machine has a lamp, beside the first of its own eyes
+    const eye = this.rooms.length && !this.lamp ? this.model.objects.get(this.views.find((v) => v.node)?.node ?? "") : undefined; if (eye) { const [, far, half] = LAMP, l = this.lamp = new THREE.SpotLight(0xfff1dc, 0, far, half, .6, 2); l.target.position.set(1, 0, 0); eye.add(l, l.target); }
   }
   /** Every thing where it stands now: what is new is made, what is no longer there is taken away. A thing has the shape it was first told with for as long as it keeps its
-   *  name. The first three lorries keep the sky's light off the ground (the machine itself is the first of the four that can). */
+   *  name. The first three that can keep the sky's light off the ground do so (the machine itself is the first of the four). */
   private put(all: World["things"]) {
-    const { over } = this.ground, gone = new Set(this.things.keys()); let n = 0; for (const t of all) {
+    const { over } = this.ground, gone = new Set(this.things.keys()); let n = 0; this.rooms = []; for (const t of all) {
       gone.delete(t.id); let x = this.things.get(t.id);
       if (!x) { const o = new THREE.Group(), made = thing(t.is, t.boxes); made.rotation.x = -Math.PI / 2; o.add(made); const b = new THREE.Box3().setFromObject(made); x = { o, size: b.getSize(new THREE.Vector3()), middle: b.getCenter(new THREE.Vector3()) }; this.things.set(t.id, x); this.scene.add(o); }
-      stand(x.o, t.at); if (t.is !== "lorry" || n + 1 >= over.size.length) continue;
-      const c = x.middle.clone().applyEuler(new THREE.Euler(0, t.at.yaw, 0)); over.at[++n]!.set(x.o.position.x + c.x, x.o.position.z + c.z, Math.cos(t.at.yaw), Math.sin(t.at.yaw)); over.size[n]!.set(x.size.x * .46, x.size.z * .44, DARK, 1);
+      stand(x.o, t.at); if (t.is === "room") this.rooms.push(x); const shade = SHADES[t.is]; if (!shade || n + 1 >= over.size.length) continue;
+      const c = x.middle.clone().applyEuler(new THREE.Euler(0, t.at.yaw, 0)), [along, across, much, soft] = shade; over.at[++n]!.set(x.o.position.x + c.x, x.o.position.z + c.z, Math.cos(t.at.yaw), Math.sin(t.at.yaw)); over.size[n]!.set(x.size.x * along, x.size.z * across, much, soft);
     }
     for (const id of gone) { this.clear(this.things.get(id)!.o); this.things.delete(id); } for (const s of over.size.slice(n + 1)) s.set(0, 0, 0, 1);
   }
@@ -162,7 +173,7 @@ export class Yard {
   private get left() { const d = this.way - this.heading; return Math.atan2(Math.sin(d), Math.cos(d)); }
   /** Puts the camera where it belongs and draws, into the renderer's own picture or into a texture. `real`: seconds since the last picture. */
   draw(wide: number, high: number, real: number, into: THREE.WebGLRenderTarget | null = null) {
-    const { camera: c, head, look, machine, renderer, around, view } = this, on = view.node ? this.model.objects.get(view.node) : undefined, k = 1 - Math.exp(-real * QUICK), m = machine.position;
+    const { camera: c, head, look, machine, renderer, around, view } = this, on = view.node ? this.model.objects.get(view.node) : undefined, k = 1 - Math.exp(-real * QUICK), m = machine.position, own = new THREE.Vector3(m.x, m.y + this.size.y / 2, m.z), room = this.rooms.find((x) => within(x, own));
     for (const way of ["aside", "up"] as const) { head[way] += (look[way] - head[way]) * k; if (Math.abs(look[way] - head[way]) < .002) head[way] = look[way]; }
     const left = this.left; this.heading += Math.abs(left) < .002 ? left : left * k;
     const { across, high: [least, most] = [0, HIGHEST] } = on ? view : OUTER, nearer = view.zoom ? Math.max(1, ...[this.run.read()[view.zoom] ?? 1].flat()) : 1; c.aspect = wide / high;
@@ -171,7 +182,9 @@ export class Yard {
       this.round.turn += look.aside * ROUND * real; const a = this.heading + degToRad(this.round.turn), e = degToRad(this.round.up), d = this.round.away, at = new THREE.Vector3(m.x, m.y + this.size.y * .4, m.z);
       // never under the ground: a small machine is seen from so near that the slope behind it can be in the way; what stands before a large one, a heap, it looks through. What is nearer than the machine can be is not drawn
       c.position.set(at.x + Math.cos(a) * Math.cos(e) * d, at.y + Math.sin(e) * d, at.z - Math.sin(a) * Math.cos(e) * d); const ground = this.below(c.position.x, c.position.z), floor = this.scale < 1 ? ground : Math.min(m.y, ground); c.position.y = Math.max(floor + Math.max(.12, .4 * Math.min(1, this.scale)), c.position.y);
-      near = Math.max(.02, Math.min(.3, .75 * (c.position.y - floor), .3 * (c.position.distanceTo(at) - this.long / 2))); c.up.set(0, 1, 0); c.lookAt(at);
+      // in a room one looks at it from in there, as far back as the first wall
+      if (room) { room.o.updateMatrixWorld(true); const way = c.position.clone().sub(at), far = way.length(), wall = new THREE.Raycaster(at, way.normalize(), 0, far).intersectObject(room.o, true)[0]; if (wall) c.position.copy(at).addScaledVector(way, Math.max(OFF, wall.distance - OFF)); }
+      near = Math.max(.02, Math.min(.3, .75 * (c.position.y - floor), .3 * (c.position.distanceTo(at) - this.long / 2), room ? OFF / 3 : 1)); c.up.set(0, 1, 0); c.lookAt(at);
     } else {
       // an eye looks along its x with its z up
       on.getWorldPosition(c.position); on.getWorldQuaternion(c.quaternion);
@@ -183,13 +196,17 @@ export class Yard {
       if (view.head || view.look) { turn += degToRad(head.aside * ASIDE); down -= head.up * UP; } down = degToRad(down);
       c.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, down, turn, "ZYX"))).multiply(AHEAD);
     }
+    if (this.rooms.length) {
+      this.inside = Number(this.rooms.some((x) => within(x, c.position))); this.dark += (this.inside - this.dark) * (1 - Math.exp(-real * USED)); if (Math.abs(this.inside - this.dark) < .005) this.dark = this.inside;
+      around?.dim(this.dark * GLOOM); if (this.lamp) this.lamp.intensity = room ? LAMP[0] : 0;
+    }
     const up = Math.max(0, this.air - LOW), f = new THREE.Vector3(1, 0, 0).applyQuaternion(machine.quaternion); c.near = near; c.far = around?.rise(up, c.position) ?? c.far; around?.shine(new THREE.Vector3(m.x + f.x * 5, m.y, m.z + f.z * 5), up); c.updateProjectionMatrix();
     c.updateMatrixWorld(); const middle = on && view.head && this.tool ? this.corners[0]!.clone().lerp(this.corners[7]!, .5).applyMatrix4(this.tool.matrixWorld).applyMatrix4(c.matrixWorldInverse) : undefined; this.away = !!middle && middle.z < 0 && middle.applyMatrix4(c.projectionMatrix).y > 1;
     renderer.setRenderTarget(into); renderer.render(this.scene, c); renderer.setRenderTarget(null);
   }
-  /** Whether the head or the outside camera is still on its way. */
-  get turning() { return this.head.aside !== this.look.aside || this.head.up !== this.look.up || this.eye === OUTSIDE && (!!this.look.aside || Math.abs(this.left) > 1e-6); }
-  dispose() { for (const t of this.turns) for (const b of t.blurs) b.dispose(); for (const f of this.fields) f.dispose(); this.put([]); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.model.dispose(); }
+  /** Whether the head or the outside camera is still on its way, or the eye not yet used to the dark. */
+  get turning() { return this.dark !== this.inside || this.head.aside !== this.look.aside || this.head.up !== this.look.up || this.eye === OUTSIDE && (!!this.look.aside || Math.abs(this.left) > 1e-6); }
+  dispose() { this.lamp?.target.removeFromParent(); this.lamp?.removeFromParent(); this.lamp?.dispose(); for (const t of this.turns) for (const b of t.blurs) b.dispose(); for (const f of this.fields) f.dispose(); this.put([]); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.model.dispose(); }
 }
 /** The corners of the box round a part, in its own axes. */
 function corners(o: THREE.Object3D) {
