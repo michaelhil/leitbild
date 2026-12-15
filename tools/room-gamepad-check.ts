@@ -51,8 +51,15 @@ try {
   await wait(page, `(async()=>{const a=window.__synergonView.counts().renders;await new Promise(r=>setTimeout(r,700));return window.__synergonView.counts().renders===a && !document.querySelector('.rv-progress:not([hidden])') && document.querySelector('.rv-stage').dataset.look === 'full';})()`, "a still 3D view");
 
   // connecting: the note in the view; at rest the controller moves nothing and draws nothing
-  await page.evaluate(PAD);
+  // a browser shows a controller at the press of a button: that press only wakes it
+  const asleep = (await link(page)).orbit;
+  await page.evaluate(PAD.replace("window.dispatchEvent", "window.__set({pressed:[" + B.rb + "]});window.dispatchEvent"));
   await wait(page, "document.querySelector('.rw-pad-flash')?.textContent.startsWith('Controller connected')", "the connect note");
+  await Bun.sleep(300);
+  await set(page, {});
+  await Bun.sleep(150);
+  assert.deepEqual((await link(page)).orbit, asleep, "the press that woke the controller did something");
+  assert((await flash(page)).startsWith("Controller connected"), "the press that woke the controller was taken for more");
   const rest = await quiet(page, 600);
   assert.equal(rest.renders, 0, "a controller at rest made the 3D view draw");
   assert(rest.frames >= 10, "the controller is not read every frame while connected (" + rest.frames + " frames)");
@@ -150,6 +157,16 @@ try {
   assert.deepEqual((await link(page)).orbit, a, "the controller moved the view behind a dialog");
   await page.evaluate("document.querySelector('dialog[open]').close()");
 
+  // nor while another window is in front; what is held when this one comes back has to be let go first
+  await page.evaluate("window.__front=document.hasFocus;document.hasFocus=()=>false");
+  await hold(page, { axes: [1, 1, 1, 1], rt: 1 });
+  await set(page, { pressed: [B.y] });
+  await Bun.sleep(90);
+  await page.evaluate("document.hasFocus=window.__front");
+  await Bun.sleep(150);
+  await set(page, {});
+  assert.deepEqual((await link(page)).orbit, a, "the controller moved the view while another window was in front");
+
   // a pad outside the standard layout is named, not misread; with no pad the page asks for no frames
   await page.evaluate("window.__pads=[];window.dispatchEvent(new Event('gamepaddisconnected'))");
   await wait(page, "document.querySelector('.rw-pad-flash')?.textContent==='Controller disconnected'", "the disconnect note");
@@ -161,7 +178,7 @@ try {
   await Bun.sleep(300);
   const gone = await quiet(page, 600);
   assert(gone.frames <= 2, "the page kept reading after the controller was gone (" + gone.frames + " frames)");
-  console.log("Passed the game controller: read only while connected and drawing nothing at rest; turn, tilt, move over the floor, zoom and raise in 3D; fit, the named views, the operator's eye (look, narrow, ahead, leave), the floor plan (move, zoom) and back, the controls under Menu; nothing behind a dialog; a pad outside the standard layout named.");
+  console.log("Passed the game controller: read only while connected and drawing nothing at rest; turn, tilt, move over the floor, zoom and raise in 3D; fit, the named views, the operator's eye (look, narrow, ahead, leave), the floor plan (move, zoom) and back, the controls under Menu; nothing by the press that wakes it, behind a dialog or behind another window; a pad outside the standard layout named.");
 } finally {
   await browser.close();
   service.close();
