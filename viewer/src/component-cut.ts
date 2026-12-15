@@ -17,7 +17,7 @@ const SHADES = [[0, 0], [0, .18], [1, .32], [0, .34], [1, .55]] as const;
 const APART = .12;
 const srgb = (c: THREE.Color) => c.clone().convertLinearToSRGB(), far = (a: THREE.Color, b: THREE.Color) => Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b);
 
-export interface Face { /** pieces with one key are one part in one material, drawn in pieces so that it can bend or be pressed: they get one shade */ key: string; /** of the piece, in metres: the larger one keeps its colour */ size: number; colour: THREE.Color; /** where the plane meets its surface: pieces of two points in space */ rim: Float32Array }
+export interface Face { /** pieces with one key are one thing, drawn in pieces so that it can bend or be pressed: they get one shade */ key: string; /** of the piece, in metres: the larger one keeps its colour */ size: number; colour: THREE.Color; /** where the plane meets its surface: pieces of two points in space */ rim: Float32Array }
 /** Parts that touch in the cut get different shades of their own colours, as a section drawing hatches neighbours differently: the largest
  *  keeps its colour, each smaller one takes the first shade that stands off from all its neighbours', or the one that does so best. */
 export function shades(pieces: readonly Face[]): Map<string, THREE.Color> {

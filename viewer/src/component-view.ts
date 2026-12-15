@@ -548,9 +548,15 @@ export class ComponentView {
     const faces: Face[] = [], keys = new Map<THREE.Mesh, string>();
     for (const [m, own] of this.own) {
       const colour = !Array.isArray(own) && cutColour(own), box = this.built.get(m)!, stood = this.stood.get(m)!; if (!colour || !this.plane.intersectsBox(box) || !closedSolid(m.geometry)) continue;
-      const rim = this.rim(m, stood); const node = String(m.userData.roomMember), key = `${this.partOf(node) ?? node} ${(own as THREE.Material).name}`; if (rim.length) { keys.set(m, key); faces.push({ key, size: box.getSize(new THREE.Vector3()).length(), colour, rim }); }
+      const rim = this.rim(m, stood); const key = this.oneThing(m); if (rim.length) { keys.set(m, key); faces.push({ key, size: box.getSize(new THREE.Vector3()).length(), colour, rim }); }
     }
     const colours = shades(faces); this.shaded = { at, colours: new Map([...keys].map(([m, key]) => [m, colours.get(key)!])) }; return this.shaded.colours;
+  }
+  /** What a cut shows as one thing: a solid of one material, with the rest of its group where all of that group is of this material: a spring drawn in
+   *  pieces, so that it can be pressed. Never the whole model: that its parts are all of one steel does not make them one. */
+  private oneThing(m: THREE.Mesh): string {
+    const name = (x: THREE.Mesh) => [this.own.get(x)].flat().map((s) => s?.name).join(), alike = (o: THREE.Object3D) => { let same = true; o.traverse((x) => { if (x instanceof THREE.Mesh && this.own.has(x) && name(x) !== name(m)) same = false; }); return same; };
+    let o: THREE.Object3D = m; while (o.parent?.parent?.userData.kind === "component" && alike(o.parent)) o = o.parent; return `${o.uuid} ${name(m)}`;
   }
   /** Where the plane meets a solid's surface, in pieces of two points, each turning the way its triangle does. */
   private rim(m: THREE.Mesh, placed = m.matrixWorld): Float32Array {
