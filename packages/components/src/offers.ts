@@ -6,11 +6,11 @@ import { body } from './sections.ts'
 
 type Plain = string | number | boolean
 /** One setting. `values`: the only ones there are. `allowed`: the limits of a number, in `unit`. `count`: it is so many
- *  numbers. `plays`: what is done to it while a scene plays passes at Reset, as a lever's place does. */
-export type Offered = { label?: string; property?: string; values?: Plain[]; allowed?: [number, number]; unit?: string; count?: number; plays?: true }
+ *  numbers. */
+export type Offered = { label?: string; property?: string; values?: readonly Plain[]; allowed?: readonly [number, number]; unit?: string; count?: number }
 type Frames = Record<string, { label?: string; joint?: { use?: string; locked?: boolean; position: string | string[] } }>
 
-const NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/, WORDS = ['property', 'values', 'allowed', 'label', 'plays']
+const NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/, WORDS = ['property', 'values', 'allowed', 'label']
 const limits = (lib: Library, c: Comp, property: string) => { const d = declOf(lib, c, property); return { ...(d?.allowed && { allowed: d.allowed }), ...(d?.unit && { unit: d.unit }) } }
 
 /** The settings of a component, its base's among them, and the faults of its own [offers]. */
@@ -18,7 +18,7 @@ export function offers(lib: Library, c: Comp, frames: Frames = {}): { settings: 
   const settings: Record<string, Offered> = {}, findings: Finding[] = []
   for (const [n, f] of Object.entries(frames)) if (f.joint && !f.joint.locked) {
     const p = f.joint.position, ball = Array.isArray(p)
-    settings[n] = { ...(f.label && { label: f.label }), ...(ball ? { count: p.length } : { property: p, ...limits(lib, c, p) }), ...(f.joint.use === 'control' && { plays: true as const }) }
+    settings[n] = { ...(f.label && { label: f.label }), ...(ball ? { count: p.length } : { property: p, ...limits(lib, c, p) }) }
   }
   for (const from of lineage(lib, c)) for (const m of from.more) {
     if (m.offers === undefined) continue
@@ -27,12 +27,11 @@ export function offers(lib: Library, c: Comp, frames: Frames = {}): { settings: 
     for (const [n, t] of Object.entries(m.offers)) {
       const at = `offers.${n}: `, o: Offered = {}
       if (!NAME.test(n)) { fault('bad-name', `${at}name it with a letter or digit, then letters, digits, hyphens or underscores`); continue }
-      if (!isObj(t)) { fault('bad-shape', `${at}write it as a table { property, values, allowed, label, plays }`); continue }
+      if (!isObj(t)) { fault('bad-shape', `${at}write it as a table { property, values, allowed, label }`); continue }
       // The nearest has the last word, so what is there already is kept; on the component itself it is a fault.
       if (has(settings, n)) { fault('stated-twice', `${at}offered already; a joint is offered by itself`); continue }
       for (const k of Object.keys(t)) if (!WORDS.includes(k)) fault('unknown-key', `${at}"${k}" is not a word here; the words are ${WORDS.join(', ')}`)
       if (t.label !== undefined) str(t.label) ? o.label = t.label : fault('bad-shape', `${at}label is a text`)
-      if (t.plays !== undefined) t.plays === true ? o.plays = true : fault('bad-shape', `${at}plays is true, or left out`)
       if (t.property !== undefined) {
         if (str(t.property) && declOf(lib, c, t.property)) Object.assign(o, { property: t.property }, limits(lib, c, t.property))
         else fault('undeclared', `${at}names "${t.property}", which is not a property; declare it under [properties]`)
@@ -47,6 +46,17 @@ export function offers(lib: Library, c: Comp, frames: Frames = {}): { settings: 
       if (t.property === undefined && t.values === undefined && t.allowed === undefined) fault('bad-shape', `${at}says nothing; name a property, its values or its limits`)
       settings[n] = o
     }
+  }
+  return { settings, findings }
+}
+
+/** The settings of a thing in an app: the component's own, and the words plugins add to it (a side, a lamp, what a screen
+ *  shows). One word has one owner: two that say the same word are a fault here, and neither is dropped silently. */
+export function joined(tables: Readonly<Record<string, Readonly<Record<string, Offered>>>>): { settings: Record<string, Offered>; findings: Finding[] } {
+  const settings: Record<string, Offered> = {}, owner = new Map<string, string>(), findings: Finding[] = []
+  for (const [from, t] of Object.entries(tables)) for (const [n, o] of Object.entries(t)) {
+    if (owner.has(n)) findings.push({ level: 'error', code: 'same-name', where: from, text: `${from}: "${n}" is a word of ${owner.get(n)} already` })
+    else { owner.set(n, from); settings[n] = o }
   }
   return { settings, findings }
 }

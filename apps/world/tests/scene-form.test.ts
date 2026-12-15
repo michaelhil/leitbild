@@ -9,7 +9,7 @@ import { scenarioDefinitionSchema, type ScenarioDefinition } from '../src/core/s
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { pwrShutdownCoolingCampusPhysicalDesignRef as campus, pwrShutdownCoolingUnitPhysicalDesignRef as unit } from '../src/packs/physical-layout/design.ts'
-import { toScenario, toScene, WANTED } from '../scripts/scene-form/convert.ts'
+import { answers, toScenario, toScene } from '../scripts/scene-form/convert.ts'
 
 type Raw = Record<string, any>
 const folder = join(import.meta.dir, '../src/scenarios')
@@ -28,24 +28,35 @@ const told = (s: ScenarioDefinition): Raw => {
 }
 const back = (raw: Raw) => { const { scene, beside } = toScene(raw); return scenarioDefinitionSchema.parse(toScenario(scene, beside, drawings)) }
 
+const routing = createDirectRoutingAdapter(), { packs } = createWorldApplicationAssembly({ routing })
+const vehicles = readdirSync(join(import.meta.dir, '../src/packs/einsatz/library'))
+/** A plugin's own check of its words. The dispatch plugin checks its rules only together with a scene's types: when it compiles. */
+const checks = (plugin: string, value: unknown) => { const p = packs.find(q => q.descriptor.id === plugin); return !p ? 'no plugin here has this name' : plugin === 'einsatz' ? undefined : p.scenarioConfigSchema.safeParse(value).error?.issues[0]?.message }
+const app = answers(vehicles, Object.fromEntries(['icon', 'priority', 'requires', 'side', 'loads', 'description', 'onComplete', 'steps'].map(k => [k, {}])), checks)
+
 describe('every scenario as a scene', () => {
   test('there are nineteen', () => expect(files).toHaveLength(19))
   for (const f of files) {
     test(`${f}: a scene without faults, and nothing lost`, () => {
-      const raw = read(f), { scene } = toScene(raw), known = new Set<string>(WANTED)
-      const app = { condition: (c: string) => c === 'weather', rules: (p: string) => ['einsatz', 'weather', 'situation-monitor'].includes(p) }
+      const raw = read(f), { scene } = toScene(raw)
       expect(faults(JSON.parse(JSON.stringify(scene)), app)).toEqual([])
       // Everything in it is placed on the earth, stands in something that is, or joins such things.
       for (const p of things(scene as Scene).parts.values()) expect(p.ground !== undefined || p.is === 'pwr-campus').toBe(true)
-      // What is no kept setting and no component wanted is a vehicle or a place of the library.
-      for (const p of things(scene as Scene).parts.values()) if (!known.has(p.is!) && !scene.types?.[p.is!]) expect(readdirSync(join(import.meta.dir, '../src/packs/einsatz/library'))).toContain(p.is!)
       expect(told(back(raw))).toEqual(told(scenarioDefinitionSchema.parse(raw)))
     })
   }
 })
 
+test('the check is awake: an unknown thing, port, setting, order or weather is a fault', () => {
+  const { scene } = toScene(read('halden-power-complex.scenario.json')), codes = (x: object) => [...new Set(faults({ ...scene, ...x }, app).map(f => f.code))], [id, plant] = Object.entries(scene.parts).find(([, t]) => t.is === 'pwr-4-loop')!
+  const other = (t: object) => codes({ parts: { ...scene.parts, [id]: { ...plant, ...t } } })
+  expect(other({ is: 'flying-carpet' })).toContain('no-such-component'); expect(other({ set: { start: 'pwr.full-power', wings: 2 } })).toEqual(['not-offered']); expect(other({ set: { start: 'asleep' } })).toEqual(['not-allowed'])
+  expect(codes({ conditions: { ...scene.conditions, weather: 'banana' } })).toEqual(['bad-condition'])
+  expect(codes({ connections: Object.fromEntries(Object.entries(scene.connections!).map(([k, c]) => [k, { ...c, b: { ...c.b, port: 'cellar' } }])) })).toContain('no-port')
+  expect(codes({ events: { e: { at: 1, do: [{ tell: 'fly', to: id }] } } })).toEqual(['cannot-be-told'])
+})
+
 describe('the same beginning', () => {
-  const routing = createDirectRoutingAdapter(), { packs } = createWorldApplicationAssembly({ routing })
   // As a scenario is published: vehicles are filled in from the library first. A drawing's heading, dropped from the
   // scene, is a word World still asks for.
   const compile = (s: Raw) => {
