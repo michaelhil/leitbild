@@ -1,11 +1,12 @@
 export * from './model.ts'
-// check here is the model's check, the sections' faults and the faults of parts and connections together
+// check here is the model's check and the faults of sections, parts, connections and offers together
 export { body, carried, type Body, type Carried, type Frame, type Joint, type Port, type Shape } from './sections.ts'
-export { assembly, check, PART, typeOf, type Assembly, type Connection, type End, type Part } from './parts.ts'
+export { assembly, PART, typeOf, type Assembly, type Connection, type End, type Part } from './parts.ts'
 export { COMMON, read } from './reader.ts'
 export { digest, digestInput, canonical } from './digest.ts'
 export { show } from './show.ts'
 export { KINDS, names, renamed, type Kind, type Names } from './names.ts'
 export { FORMAT, FORMATS, HEX, follow, open, release, releaseDigest, type Followed, type Held, type Pin, type Release } from './release.ts'
 export { compose, ends, IDENTITY, offer, relative, socket, tree, type At, type Offer, type OfferOf, type Placed, type Pose, type Tree } from './place.ts'
-export { another, behind, change, changed, faults, play, reset, SCENE, things, type Act, type Answers, type Happening, type Kept, type Link, type Offered, type Played, type Role, type Scene, type Settings, type Side, type Stand, type Thing, type Things, type Value } from './scene.ts'
+export { another, behind, change, changed, faults, play, reset, SCENE, things, type Act, type Answers, type Happening, type Kept, type Link, type Played, type Role, type Scene, type Settings, type Side, type Stand, type Thing, type Things, type Value } from './scene.ts'
+export { check, offers, type Offered } from './offers.ts'
