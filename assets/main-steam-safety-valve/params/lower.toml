@@ -14,9 +14,9 @@ inlet_bolts = { value = 12, unit = "count", class = "assumed", basis = "standard
 neck = { value = [240, 270], unit = "mm", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: neck of the body, outside, and where it meets the belly; proportions of [2] p. 19." }
 belly = { value = [315, 250, 270, 611, 28], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside and inside, bottom and top of the round belly, and its floor. The top is the seat plus 192 ([3] p. 29, table 4); narrower than the reach of the vent, as drawn in [2] p. 19." }
 lip = { value = [238, 587, 599], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lip inside the belly that the guide hangs on ([1] p. 28)." }
-ears = { value = [90, 150, 245, 50], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: each ear of the belly along the outlet, from and to across it, and thick; two on each side ([2] p. 19)." }
+ears = { value = [72, 44, 140, 50], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lugs of the belly that hold the rods, two on each side ([2] p. 19): round the rod, the arm to the belly wide along the outlet, where the arm starts inside the belly, and thick." }
 ear_heights = { value = [330, 540], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower faces of the lower and the upper ears." }
-rib = { value = 24, unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the web that ties the two ears of a side together." }
+rib = { value = 24, unit = "mm", range = 6, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the web that ties the two lugs of a side together, behind the rod." }
 outlet_neck = { value = [290, 250, 237], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: outside and inside of the outlet neck, and where its flange begins." }
 outlet_flange = { value = [406, 30], unit = "mm", range = 10, class = "assumed", basis = "standard_default", tier = "layout", evidence = "A 10 inch flange of class 150, from memory, not read." }
 outlet_bolting = { value = [362, 25], unit = "mm", range = 3, class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Bolt circle and holes of that flange, for studs of 7/8 inch ([1] p. 20)." }
@@ -46,8 +46,7 @@ notch_count = { value = 30, unit = "count", class = "invented", tier = "cosmetic
 [disc]
 disc = { value = [152, 442], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the disc, round and its top; it lies on the seat." }
 lip = { value = [3, 8, 16], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the thin lip that seals: 3 thick, with a groove 8 high and 16 deep behind it, so that it warms as fast as the steam ([2] p. 10)." }
-cone = { value = [90, 60, 380], unit = "mm", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the blunt cone under its middle, round above and below, and its lowest point." }
-pocket = { value = [60, 45], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pocket the ball end of the spindle pushes in, below the seat line so that the disc cannot tip." }
+pocket = { value = [60, 15], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the pocket in its top that the ball end of the spindle bears in." }
 step = { value = [100, 6], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the raised middle of its top, on which the holder rests." }
 
 [holder]
@@ -62,7 +61,7 @@ notches = { value = [8, 6], unit = "mm", range = 2, class = "assumed", basis = "
 notch_count = { value = 24, unit = "count", class = "invented", tier = "cosmetic", evidence = "Own." }
 
 [spindle]
-spindle = { value = [57, 40, 397, 732, 1650], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thick below and above the step the lower spring plate sits on; its ball end, the step and its top ([2] p. 10)." }
+spindle = { value = [57, 40, 427, 732, 1650], unit = "mm", range = 5, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thick below and above the step the lower spring plate sits on; its ball end, the step and its top ([2] p. 10)." }
 lift = { value = 28.7, unit = "mm", fact = "lift", class = "document", tier = "critical", evidence = "[1] p. 45: 1.129 inch at least; the same in [3] p. 39." }
 collar = { value = [80, 462, 487], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the collar that presses the disc holder down, round, bottom and top ([1] p. 28)." }
 stop = { value = [100, 30], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the stop for the lift, round and high. Its top stands one lift under the ceiling of the hollow in the cover." }

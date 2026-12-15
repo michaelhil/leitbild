@@ -60,8 +60,8 @@ export const components: GroupModule["components"] = {
   C_upper_spring_washer(c) {
     const k = c.kit, { springTop } = stack(c), bore = c.arr("plates.bore")[1]!, [aw, at_, slot, reach] = c.arr("plates.arm") as number[] as [number, number, number, number], place = c.p("rods.place"), [, pt] = c.arr("plates.plate") as Vec2;
     const { small, fine, e } = look(c), outline = rounded(plate(c, springTop, -1, bore)), top = springTop + pt;
-    const arm = block([-aw / 2, c.arr("plates.hub")[0]! / 2, top - at_], [aw / 2, reach, top - e], e), gap = join(0, rod([0, place, top - at_ * 2], [0, place, top + at_], slot / 2), block([-slot / 2, place, top - at_ * 2], [slot / 2, reach * 2, top + at_]));
-    const f = cut(join(e * 4, spun(outline), arm), e / 2, gap), lo = Math.min(...outline.map((p) => p[1]!)), hi = Math.max(...outline.map((p) => p[1]!)), r = c.arr("plates.plate")[0]! / 2;
+    const arm = block([-aw / 2, c.arr("plates.hub")[0]! / 2, springTop + e], [aw / 2, reach, springTop + e + at_], e), gap = join(0, rod([0, place, top - at_ * 2], [0, place, top + at_], slot / 2), block([-slot / 2, place, top - at_ * 2], [slot / 2, reach * 2, top + at_]));
+    const f = cut(join(e, spun(outline), arm), e / 2, gap), lo = Math.min(...outline.map((p) => p[1]!)), hi = Math.max(...outline.map((p) => p[1]!)), r = c.arr("plates.plate")[0]! / 2;
     return k.part("plate_steel", solidOf(k, f, { min: [-r, -r, lo], max: [r, reach, hi], cell: small / 2, fine, crease: 40 }));
   },
 
@@ -119,11 +119,11 @@ export const components: GroupModule["components"] = {
   },
 
   C_long_lever(c) {
-    const k = c.kit, { pin } = stack(c), L = c.p("lever.length"), ez = c.p("lever.eye_z"), [eo, eh] = c.arr("lever.eye") as Vec2, [sw, st] = c.arr("lever.section") as Vec2, path = c.arr("lever.path") as Vec2[];
+    const k = c.kit, { pin } = stack(c), L = c.p("lever.length"), ez = c.p("lever.eye_z"), [eo, eh] = c.arr("lever.eye") as Vec2, [sw, st, tip] = c.arr("lever.section") as Vec3, path = c.arr("lever.path") as Vec2[];
     const [hx, hr] = c.arr("lever.head") as Vec2, boss = c.p("lever.boss"), pd = c.arr("cap.pin")[0]!, { lever: cell, fine, e } = look(c), nut = c.arr("release.nut") as Vec3;
     const ex = pin[0] - Math.sqrt(L * L - (pin[1] - ez) ** 2), head: Vec2 = [pin[0] - hx, nut[1] - c.p("fork.play") - c.p("fork.thick") - hr];
     const line = bends([[pin[0], 0, pin[1]], ...path.map(([x, z]) => [x, 0, z] as Vec3), [ex, 0, ez]], c.p("lever.bend")).map((p) => [p[0], p[2]] as Vec2);
-    const arm = band(line, st / 2), up = band([pin, head], st / 2, hr);
+    const arm = band(line, st / 2, tip / 2), up = band([pin, head], st / 2, hr);
     const plane = (u: number, v: number) => Math.max(Math.min(arm(u, v), up(u, v), Math.hypot(u - pin[0], v - pin[1]) - boss, Math.hypot(u - ex, v - ez) - eo / 2), -(Math.hypot(u - pin[0], v - pin[1]) - pd / 2 - e / 4), -(Math.hypot(u - ex, v - ez) - eh / 2));
     const f = acrossY(plane, -sw / 2, sw / 2, e);
     const lever = solidOf(k, f, { min: [ex - eo / 2, -sw / 2, ez - eo / 2], max: [pin[0] + boss, sw / 2, head[1] + hr], cell, fine, crease: 40 });

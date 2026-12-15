@@ -29,9 +29,10 @@ nickel_alloy   = { color = "#c4c2b9", metallic = 0.85, roughness = 0.28 }  # dis
 nickel_silver  = { color = "#bdb59c", metallic = 0.8, roughness = 0.36 }   # guide
 lapped         = { color = "#dfe2e3", metallic = 0.95, roughness = 0.12 }  # seat faces
 bright_rod     = { color = "#cfd3d5", metallic = 0.92, roughness = 0.2 }   # spindle, yoke rods: ground and bright
-bronze         = { color = "#a98a55", metallic = 0.8, roughness = 0.38 }   # compression screw, aluminium bronze
+bronze         = { color = "#9d8b68", metallic = 0.75, roughness = 0.42 }   # compression screw, aluminium bronze
 spring_paint   = { color = "#4f5a61", metallic = 0.25, roughness = 0.46 }  # spring
-plate_steel    = { color = "#878e93", metallic = 0.7, roughness = 0.42 }   # spring plates
+plate_steel    = { color = "#a4aaae", metallic = 0.75, roughness = 0.36 }  # spring plates, machined
+ring_steel     = { color = "#9fa7ad", metallic = 0.8, roughness = 0.3 }    # the two rings, stainless, a shade off the nozzle and holder
 bearing_steel  = { color = "#d3d6d8", metallic = 0.9, roughness = 0.16 }   # thrust bearing
 fastener       = { color = "#4c5054", metallic = 0.6, roughness = 0.48 }   # nuts, studs, pins: blackened steel
 pipe_steel     = { color = "#767c80", metallic = 0.45, roughness = 0.58 }  # the steam line it stands on
