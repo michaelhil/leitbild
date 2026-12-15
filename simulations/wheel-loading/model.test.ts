@@ -104,7 +104,7 @@ describe("the hands", () => {
     const s = ready("yard", ours, "forward"); s.state.x = -500; drive(s, (q) => q.speed! > 15 ? undefined : { throttle: 1 }); s.run.set({ engine: "off" }); s.run.steer!({ throttle: 1 }); s.run.go(5); expect(read(s).speed).toBe(0); expect(s.run.cannot("direction", "forward")).toBe("start the engine");
   });
   test("one slip does not empty the bucket: with more than 0.3 t in it return to dig and float stay off, and the run says why", () => {
-    for (const [id, label] of [["return-to-dig", "Return to dig"], ["float", "Float"]] as const) {
+    for (const [id, label] of [["return-to-dig", "Dig"], ["float", "Float"]] as const) {
       const m = ready("lorry"), kg = m.state.bucket; m.run.set({ [id]: "on" }); expect(line(m)).toBe(`${label}: the bucket is loaded.`); m.run.go(4); expect(m.run.settings[id]).toBe("off"); expect(m.state.bucket).toBe(kg);
       const few = ready("yard"); few.state.bucket = Math.round(250 / few.v.density / 1e-7); few.run.set({ [id]: "on" }); expect(few.run.settings[id]).toBe("on"); few.run.set({ [id]: "off" }); few.state.bucket = Math.round(350 / few.v.density / 1e-7); few.run.set({ [id]: "on" }); expect(few.run.settings[id]).toBe("off");
     }
