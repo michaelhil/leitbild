@@ -93,6 +93,8 @@ export interface Manifest {
   motion: Record<string, string[]>;
   /** How it is taken apart, in this order (the spec's [ways]). */
   ways?: ManifestWay[];
+  /** Parts the page's cut goes round, left whole (the spec's whole). */
+  whole?: string[];
   /** What is done on it that people have to see and reach. */
   work?: ManifestWork[];
   omitted: { id: string; reason: string }[];

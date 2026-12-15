@@ -178,6 +178,7 @@ title = "Rig B"
 # frame = "Metres, right-handed, Z up. The origin is …"    # expected of every asset but Rig B, whose frame is the default sentence
 groups = ["platform", "seat", "pods", "stand", "pedals"]
 # layer = "cabling"     # optional: an information layer's equipment (shown only while that layer is on; its kind is its first role)
+# whole = ["C_injector"]  # optional: parts the component page's cut goes round, left whole, as a drawing leaves a shaft (one leaning out of the plane is still seen)
 
 [nodes.C_stand_shelf]
 parent = "C_stand"                       # exactly one node has no parent: the root
@@ -423,6 +424,7 @@ the model frame at the neutral pose.
 | `joints` | object[] | every joint (20); see below |
 | `datums` | object[] | every `D_` node (23 since 2026-11-25): `id`, `parent`, `label`, `origin`, `x_axis`, `z_axis`; where the spec gives a `port`, also `port` (`class`, `dir`, `wiring`, `count`, `load`, `rating`; [cabling layer](../50-implementation/cabling-layer.md)); where the spec gives a `profile`, also `profile` ([t, radius] pairs: the named component's mesh cut across the datum's z axis, t from its origin; the grip handles') and `hold` (a parameter list copied beside it), and with `bins` also `section` (at each height of `profile` the radius in that many directions evenly round the axis, from the datum's x axis counter-clockwise about z; since 2026-12-03, the grip handles'); where it gives a `surface`, also `surface` ([x, height, y from, y to]: how far the named component stands out along the datum's z at each x within `band` along y, the y range where it stands within `edge` of that height; the pods' inner sides), `band` and `edge` |
 | `motion` | object | the spec's expected-motion table, unchanged |
+| `whole` | list | the spec's `whole`: parts the page's cut goes round; absent without it |
 | `ways` | list | how the product is taken apart, in order: `node`, its `moves` in metres, the parameter `param` that states them, and `with`, the part that takes it along; absent without a `[ways]` table |
 | `work` | list | work that people see and reach: `opening`, or in the open `stand` (the place, what it is `on`, the part `over` which they reach), the `points`, `range` (how far the sizes can be off together) and `sight`: for every opening or place and every eye height which points are in sight, how high the model fills the place where somebody stands, and how high and how far from them the part is that they reach over; absent without a `[work]` table |
 | `omitted` | `{ id, reason }[]` | components left out on purpose (empty as of round 2) |

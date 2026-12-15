@@ -29,6 +29,8 @@ export interface ComponentCard {
   facts: Fact[]; parts: CardPart[]; ports: CardPort[];
   /** How its model is taken apart: one part a step, in this order. */
   ways?: ManifestWay[];
+  /** Parts its cut goes round, left whole as a drawing leaves a shaft: nodes. */
+  whole?: string[];
   /** What is done on it, through openings or in the open: who can see and reach it is asked on the page. */
   work?: ManifestWork[];
   /** Work that is done on it, step by step. */
