@@ -1,0 +1,120 @@
+# The motor of a cooling water pump: lying, cooled by its own fan, fed at 6.6 kV.
+# Fictional: no real plant has exactly this one. For understanding and planning, not for carrying out work.
+# Chosen: one published type, 500 kW, four poles, shaft height 400 mm. The job at the pump never moves it; it is here for its weight, its outline,
+# its terminal box and for a simulation of the start.
+#
+# Does the value set fit together? (own arithmetic)
+#   power in   500 kW / 0.966 = 518 kW; at 6 kV and a power factor of 0.87 that is 57.2 A, published 57.5; at 6.6 kV 52 A.
+#   torque     500 kW at 1,493 rpm = 3,198 N.m, as published.
+#   start      13.0 + 2.8 + 0.4 kg.m2 of motor, wet pump rotor and coupling; with about the rated torque to spare, up to speed in about 1 s.
+label = "Cooling water pump motor"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Turns the pump. Its fan blows the room's air along the ribs of the frame, so its heat ends up in the room.", label = "What it does" }
+length = { value = "2003 mm", range = 20, unit = "mm", label = "Length with shaft end", class = "document", evidence = "[1] p. 34." }
+width = { value = "976 mm", range = 25, unit = "mm", label = "Width, with the terminal box", class = "computed", evidence = "[1] p. 34: half of 860 mm over the feet, and 546 mm from the middle to the outside of the terminal box." }
+height = { value = "1275 mm", range = 26, unit = "mm", label = "Height from feet to top of the terminal box", class = "document", evidence = "[1] p. 34." }
+shaft-height = { value = "400 mm", unit = "mm", label = "Height of the shaft above the feet", class = "document", evidence = "[1] p. 34." }
+shaft-end-diameter = { value = "110 mm", unit = "mm", label = "Shaft diameter at the coupling", class = "document", evidence = "[1] p. 34, over a length of 210 mm." }
+mass = { value = "2800 kg", allowed = [2660, 3080], unit = "kg", label = "Mass", class = "document", evidence = "[1] p. 23; tolerance -5 to +10 % on p. 14." }
+rated-power = { value = "500 kW", unit = "kW", label = "Rated power", class = "document", evidence = "[1] p. 23." }
+voltage = { value = "6.6 kV", label = "Voltage", class = "decided", evidence = "The bus of the reference plant. The catalogue's values are for 6 kV and the type is made for up to 6.6 ([1] p. 23)." }
+frequency = { value = "50 Hz", label = "Frequency", class = "document", evidence = "[1] p. 23." }
+pole-pairs = { value = "2 count", label = "Pole pairs", class = "document", evidence = "[1] p. 23: four poles." }
+rated-speed = { value = "1493 rpm", range = 2, label = "Speed at rated power", class = "document", evidence = "[1] p. 23." }
+rated-torque = { value = "3198 N.m", unit = "N.m", label = "Torque at rated power", class = "document", evidence = "[1] p. 23." }
+rated-current = { value = "52 A", range = 2, label = "Current at rated power", class = "computed", evidence = "57.5 A at 6 kV ([1] p. 23), less at 6.6 kV." }
+efficiency = { value = 0.966, range = 0.004, label = "Efficiency", class = "document", evidence = "[1] p. 23." }
+power-factor = { value = 0.87, range = 0.02, label = "Power factor", class = "document", evidence = "[1] p. 23." }
+start-current-ratio = { value = 6.3, range = 1.2, label = "Current at the start, as a multiple of the rated current", class = "document", evidence = "[1] p. 23; tolerance +20 % on p. 13." }
+start-torque-ratio = { value = 1.0, range = 0.2, label = "Torque at the start, as a multiple of the rated torque", class = "document", evidence = "[1] p. 23; tolerance -15 to +25 % on p. 13." }
+breakdown-torque-ratio = { value = 2.5, range = 0.25, label = "Highest torque, as a multiple of the rated torque", class = "document", evidence = "[1] p. 23; tolerance -10 % on p. 13." }
+inertia = { value = "13.0 kg.m2", range = 1.3, label = "Moment of inertia", class = "document", evidence = "[1] p. 23: 13.03; tolerance 10 % on p. 13." }
+heat-to-room = { value = "14 kW", range = 3, unit = "kW", label = "Heat it gives to the room at the pump's duty", class = "computed", evidence = "402 kW at an efficiency of 0.966." }
+room-temperature = { value = "313 K", label = "Warmest air it is rated for", class = "document", evidence = "[1] p. 10: 40 °C; at 50 °C it gives 0.9 of its power." }
+grease-interval = { value = "4000 h", unit = "h", label = "Running time between greasings", class = "document", evidence = "[1] p. 7: 2,000 or 4,000 hours with a greasing device." }
+off-first = { label = "Must be off first" }
+before-lifting = { label = "Before it is lifted" }
+# asked for, and not public
+starts-an-hour = { unit = "1/h", label = "Starts allowed in an hour" }
+winding-limit = { value = "428 K", label = "Highest winding temperature", class = "document", evidence = "[1] p. 9: insulation of thermal class 155." }
+noise = { label = "Noise at one metre" }
+sources = { value = [
+  "[1] Catalogue of motors from 200 to 2,500 kW, 2024, https://cdn.shopify.com/s/files/1/0595/8903/4099/files/VEM_Compact_Catalog.pdf, read",
+], label = "Sources" }
+
+[ports.power]
+kind = "electricalAc"
+dir = "in"
+values = { load = "rated-power" }
+
+[types.stator]
+is = "machine-part"
+label = "Frame with stator"
+[types.stator.properties]
+function = { value = "Makes the turning field. Cooling ribs run along its outside." }
+material = { value = "Cast iron frame, laminated iron, copper", class = "document", evidence = "[1] p. 2: frame of grey cast iron; the rest is usual." }
+mass = { value = "1720 kg", range = 300, class = "computed", evidence = "What is left of 2,800 kg after the other parts." }
+removable = false
+
+[types.motor-rotor]
+is = "machine-part"
+label = "Motor rotor and shaft"
+[types.motor-rotor.properties]
+function = { value = "Follows the field with a slip of half a percent and turns the pump." }
+material = "Steel shaft, laminated iron, cast cage"
+mass = { value = "650 kg", range = 150, class = "computed", evidence = "13.0 kg·m² as a cylinder of 400 mm." }
+removable = false
+
+[types.end-shields]
+is = "machine-part"
+label = "End shields"
+[types.end-shields.properties]
+function = { value = "Close the frame at both ends and hold the bearings." }
+material = "Cast iron"
+count = "2 count"
+mass = { value = "110 kg", range = 40 }
+density = { value = "7200 kg/m3" }
+removable = false
+
+[types.bearings]
+is = "machine-part"
+label = "Bearings"
+[types.bearings.properties]
+function = { value = "Carry the rotor. Both are insulated, so that no stray current runs through them, and an earthing brush touches the shaft." }
+material = "Bearing steel, grease"
+count = "2 count"
+mass = { value = "10 kg", range = 6 }
+removable = false
+
+[types.fan-cowl]
+is = "machine-part"
+label = "Fan cowl with fan"
+[types.fan-cowl.properties]
+function = { value = "Draws air in at the back through a grille and sends it along the ribs. Nothing may stand close behind it." }
+material = "Steel sheet"
+mass = { value = "60 kg", range = 25 }
+removable = true
+
+[types.terminal-box]
+is = "machine-part"
+label = "Terminal box"
+[types.terminal-box.properties]
+function = { value = "Where the three cables end. Seen from the shaft end it leans to the right, and the cables come in from below; it opens for checking that nothing is live." }
+material = { value = "Steel, welded", class = "document", evidence = "[1] p. 20." }
+mass = { value = "130 kg", range = 50 }
+removable = true
+before-lifting = { value = ["Motor locked off"] }
+
+[parts]
+stator = { is = "./stator" }
+motor-rotor = { is = "./motor-rotor" }
+end-shields = { is = "./end-shields" }
+bearings = { is = "./bearings" }
+fan-cowl = { is = "./fan-cowl" }
+terminal-box = { is = "./terminal-box" }

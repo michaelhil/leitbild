@@ -1,0 +1,196 @@
+# The pump that drives clean cooling water round the closed circuit between the plant's coolers and the heat exchangers.
+# Fictional: no real plant has exactly this one. For understanding and planning, not for carrying out work.
+# Chosen: one horizontal pump with two inlets to one impeller and a casing that opens along the shaft, on one steel frame with its motor. One
+# published size (DN 300 in, DN 250 out, impeller up to 622 mm), because its maker gives the outside size, the weight, the cut-away drawing and the
+# inertia of the rotor. The order of the work is that of an open manual for the same kind of pump. One design only: upper casing off, rotor out, seals changed on a stand.
+# The rotor and the motor are components of their own (cooling-water-pump-rotor, cooling-water-pump-motor).
+# Page numbers are those printed on the pages.
+#
+# Does the value set fit together? (own arithmetic)
+#   field       1,260 m3/h at 100 m lies inside the field of this size in the maker's chart ([1] p. 2): the full impeller of 622 mm gives 116 m there.
+#   impeller    cut down to 570 mm: the chart's line, moved by the usual rules (flow with diameter and speed, head with their squares), then
+#               gives 112, 107, 100 and 92 m at 900, 1,080, 1,260 and 1,440 m3/h.
+#   power       995 kg/m3 x 9.81 x 0.35 m3/s x 100 m = 342 kW in the water; at an efficiency of 0.85, 402 kW at the shaft: the 500 kW motor has a quarter to spare.
+#   torque      402 kW at 1,494 rpm = 2,570 N.m; the coupling is good for 3,900.
+#   speed       5.0 m/s in the suction nozzle, 7.1 m/s in the discharge nozzle, 45 m/s at the impeller's rim.
+#   length      515 + 730 + 5 + 2,003 = 3,253 mm; another maker's set for the same duty and motor: 3,245 mm, 4,270 kg ([4] p. 12).
+#   weight      1,215 + 2,800 + 330 + 45 + 20 = 4,410 kg. The bare pump of 1,215 kg is published, its pieces are not, and no open source gives them: upper casing 255,
+#               rotor without its coupling half 284, bolts and pipes 15, so the lower casing has 661. Another maker's eight sizes ([2] p. 104): upper casing 18 to 24 %
+#               of the whole; rotor 227 kg with an impeller of 380 mm, 454 with 610.
+#   frame       the published frame weighs 240 kg and its box is 620 wide. The motor's feet stand on 710 and the pump's on 700 ([1] p. 18, [5] p. 34), so both need
+#               something beside the box: two cross beams 24 kg, four stools 42, two shelves 24. These 90 kg are our own design.
+#   suction     1,494 rpm, 0.175 m3/s for each of the two inlets, and the usual suction specific speed of 200: about 4.5 m.
+label = "Cooling water pump"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own engineering judgement; read from no source."
+
+[properties]
+function = { value = "Drives clean cooling water round a closed circuit, from the heat exchangers to the coolers of the plant and back. Two run, one waits.", label = "What it does" }
+# how big it is
+length = { value = "3253 mm", range = 40, unit = "mm", label = "Length with motor", class = "computed", evidence = "515 + 730 + 5 ([1] p. 30) + 2,003 mm for the motor ([5] p. 34). Another maker's set for this duty: 3,245 mm ([4] p. 12)." }
+width = { value = "1200 mm", range = 15, unit = "mm", label = "Width, from pipe flange to pipe flange", class = "document", evidence = "[1] p. 18: 650 + 550 mm." }
+height = { value = "1245 mm", range = 15, unit = "mm", label = "Height of the pump on its frame", class = "document", evidence = "[1] p. 18 and 30: frame 200, feet to shaft 630, shaft to top 415 mm." }
+height-motor = { value = "1705 mm", range = 40, unit = "mm", label = "Height to the top of the motor's terminal box", class = "computed", evidence = "Shaft at 830 mm ([1] p. 30), less 400, plus 1,275 mm ([5] p. 34)." }
+mass-set = { value = "4410 kg", range = 300, unit = "kg", label = "Mass, with motor and frame, dry", class = "computed", evidence = "Pump, motor, frame, coupling and guard added up; another maker's set for this duty and motor: 4,270 kg ([4] p. 12)." }
+mass = { value = "1215 kg", range = 120, unit = "kg", label = "Mass of the pump alone, dry", class = "document", evidence = "[1] p. 18." }
+water-content = { value = "180 kg", range = 10, unit = "kg", label = "Water in the pump, to be drained", class = "document", evidence = "[1] p. 18." }
+shaft-height = { value = "830 mm", unit = "mm", label = "Height of the shaft and of the joint between the casing halves", class = "document", evidence = "[1] p. 30, above the underside of the frame." }
+pipe-height = { value = "480 mm", unit = "mm", label = "Height of the middle of both pipes", class = "document", evidence = "[1] p. 30." }
+# what it gives
+rated-flow = { value = "1260 m3/h", range = 60, unit = "m3/h", label = "Rated flow", class = "decided", evidence = "350 kg/s, the cooling water pump of the reference plant; inside the published field of this size ([1] p. 2)." }
+rated-head = { value = "100 m", range = 4, label = "Rated head", class = "decided", evidence = "1.0 MPa, the same pump; inside the published field of this size ([1] p. 2)." }
+rated-speed = { value = "1494 rpm", range = 3, label = "Speed at rated flow", class = "computed", evidence = "The motor turns at 1,493 rpm at full power ([5] p. 23) and is four fifths loaded." }
+impeller-diameter = { value = "570 mm", range = 15, unit = "mm", label = "Diameter of the impeller, cut down for this duty", class = "computed", evidence = "From the chart's line for the full 622 mm ([1] p. 2 and 10)." }
+curve-flow = { value = [900, 1080, 1260, 1440], unit = "m3/h", label = "Flow, points of the curve below", class = "computed", evidence = "Even steps inside the published field, which ends at 850 and 1,480 m³/h for this impeller." }
+curve-head = { value = [112, 107, 100, 92], unit = "m", range = 4, label = "Head at that flow", class = "computed", evidence = "The chart's line for the full impeller at 1,450 rpm ([1] p. 2), read by eye and moved to 570 mm and 1,493 rpm." }
+efficiency = { value = 0.85, range = 0.04, label = "Efficiency at rated flow", evidence = "Own judgement for a pump of this kind and size; its curve with efficiency was not found." }
+shaft-power = { value = "402 kW", range = 20, unit = "kW", label = "Power at the shaft at rated flow", class = "computed", evidence = "342 kW in the water, divided by the efficiency." }
+required-suction-head = { value = "4.5 m", range = 1.5, unit = "m", label = "Suction head it needs", class = "computed", evidence = "Own estimate from speed, flow and two inlets; not published. The system should offer at least 1.5 m or 20 % more ([3] p. 14)." }
+# limits
+highest-pressure = { value = "16 bar(g)", unit = "bar(g)", label = "Highest working pressure", class = "document", evidence = "[1] p. 1 and 15, with the single seals used here. The casing alone may have 24 bar(g), p. 8." }
+highest-temperature = { value = "378 K", label = "Highest water temperature", class = "document", evidence = "[1] p. 1 and 8: 105 °C." }
+bearing-stop = { value = "355 K", label = "Bearing temperature at which the pump is stopped", class = "document", evidence = "[3] p. 13: 180 °F = 82 °C, for ball bearings of another maker's pump." }
+nozzle-force = { value = "4000 N", unit = "N", label = "Highest pull or push of a pipe on its nozzle, in any direction", class = "document", evidence = "[1] p. 10, grey cast iron casing." }
+alignment-limit = { value = "0.05 mm", unit = "mm", label = "How far the two shafts may be out of line at the coupling", class = "document", evidence = "[3] p. 9, sideways; at an angle at most 0.5 mm in a metre." }
+# for the people who work at it
+headroom = { value = "830 mm", unit = "mm", label = "Free height needed above the casing to get the rotor out", class = "document", evidence = "[1] p. 18 and 30: the space to keep above the casing cover." }
+hook-height = { value = "2.5 m", range = 0.2, label = "Height of the hook for the lift", class = "computed", evidence = "Top of the casing at 1,245 mm, 830 mm free above it, and slings of about 0.4 m." }
+reach-joint-bolts = { value = [0.10, 0.21], unit = "m", label = "Reach from the edge of the casing to the near and far joint bolts on one side", class = "computed", evidence = "Scaled from the drawings in [1] p. 7 and 18: the joint flange ends about 450 mm from the shaft's line, the bolts stand 240 to 355 mm from it. The flange hangs out over the frame, so it stops the body." }
+before-running = { value = ["Shafts run true", "Coupling guard on", "Pump filled and vented"], label = "Before it runs again, in this order" }
+over-before-running = { value = ["Pump shut off and drained", "Motor locked off"], label = "Must be over before it runs, in this order" }
+joint-bolt-torque = { value = "557 N.m", range = 150, unit = "N.m", label = "Tightening torque of the casing joint bolts", class = "assumed", evidence = "[3] p. 26 gives it for casing nuts of 24 mm; that this pump has bolts of 24 mm is our own guess." }
+# asked for, and not known from an open document
+bearing-life = { unit = "h", label = "Running time after which the bearings are changed" }
+overhaul-time = { unit = "h", label = "Time to open and overhaul it" }
+noise = { label = "Noise at one metre" }
+sources = { value = [
+  "[1] Axially split volute casing pumps, type series booklet 1384.5/6-10, 2005, https://jaescompany.com/productsdatasheets/datasheet-KSB-00370494-383992.pdf, read",
+  "[2] Operating manual of a third maker's double-suction split-case pumps, 2009, 120 pages, https://www.manualsdir.com/manuals/461674/goulds-pumps-3420-iom.html, read",
+  "[3] Operating manual of another maker's double-suction split-case pumps, 2021, https://cms.media.wilo.com/cdndoc/wilo511578/5898839/wilo511578.pdf, read",
+  "[4] Catalogue of another maker's double-suction pumps with motors, https://www.kubota.com/products/pumps/products/pdf/02_1.pdf, read",
+  "[5] Catalogue of motors from 200 to 2,500 kW, 2024, https://cdn.shopify.com/s/files/1/0595/8903/4099/files/VEM_Compact_Catalog.pdf, read",
+  "[6] Data sheet of flexible claw couplings, MD 10.1, 2015, https://www.hellopro.fr//documentation/pdf_prod/7/0/3/2089462_00c0ded6e15ecb81dce4baea978e914b.pdf, read",
+], label = "Sources" }
+
+[ports.suction]
+kind = "hydraulicThermal"
+dir = "in"
+values = { flow = "rated-flow" }
+[ports.discharge]
+kind = "hydraulicThermal"
+dir = "out"
+values = { flow = "rated-flow" }
+[ports.power]
+kind = "electricalAc"
+dir = "in"
+[ports.vent]
+kind = "hydraulicThermal"
+dir = "out"
+[ports.drain]
+kind = "hydraulicThermal"
+dir = "out"
+
+[types.motor]
+is = "cooling-water-pump-motor"
+label = "Motor"
+[types.motor.properties]
+off-first = { value = ["coupling-guard"] }
+before-lifting = { value = ["Motor locked off"] }
+
+[types.rotor]
+is = "cooling-water-pump-rotor"
+label = "Rotor"
+[types.rotor.properties]
+off-first = { value = ["coupling-guard", "casing-upper"] }
+before-lifting = { value = ["Pump shut off and drained", "Motor locked off", "Coupling claws pulled back", "Bearing housings unbolted", "Rotor hangs level on two slings"] }
+before-refitting = { value = ["Rotor put together and turning freely", "Nothing left in the casing"] }
+
+[types.casing-lower]
+is = "machine-part"
+label = "Lower casing"
+[types.casing-lower.properties]
+function = { value = "Carries both pipe nozzles, the feet and the bearing brackets. It stays bolted to the pipes, so the pump opens without moving a pipe or the motor." }
+material = { value = "Grey cast iron", class = "document", evidence = "[1] p. 8." }
+mass = { value = "661 kg", range = 130, class = "computed", evidence = "What is left of the published 1,215 kg after the other pieces." }
+density = { value = "7200 kg/m3" }
+removable = false
+
+[types.casing-upper]
+is = "machine-part"
+label = "Upper casing"
+[types.casing-upper.properties]
+function = { value = "Closes the pump from above. Two lugs on its crown take the shackles; their holes are only 12.5 mm wide, so a pin may have 12 at most." }
+material = { value = "Grey cast iron", class = "document", evidence = "[1] p. 8." }
+mass = { value = "255 kg", range = 45, class = "computed", evidence = "No open source gives it for this pump. It is 18 to 24 % of the whole in eight sizes of another maker ([2] p. 104), middle 21 %. Plan the lift for 300 kg." }
+density = { value = "7200 kg/m3" }
+removable = true
+off-first = ["flush-pipes", "joint-bolts"]
+before-lifting = { value = ["Pump shut off and drained", "Motor locked off", "Joint broken loose all round"] }
+before-refitting = { value = ["Rotor seated on its pins and turning freely", "Joint faces clean, new gasket on"] }
+leaves-open = true
+
+[types.joint-bolts]
+is = "machine-part"
+label = "Joint bolts"
+[types.joint-bolts.properties]
+function = { value = "Hold the two casing halves together against the water. Tightened crosswise, beginning next to the impeller chamber." }
+material = { value = "Steel, strength class 10.9", class = "document", evidence = "[1] p. 8." }
+count = { value = "14 count", evidence = "Own guess: the plan view in [1] p. 7 shows 16 holes in the joint flange, two taken as pins. Number and size are not published." }
+mass = { value = "0.9 kg", range = 0.3, class = "computed", evidence = "M24 x 180 with nut; the size is assumed." }
+removable = true
+before-lifting = { value = ["Pump shut off and drained", "Motor locked off"] }
+
+[types.flush-pipes]
+is = "machine-part"
+label = "Flush pipes of the seals"
+[types.flush-pipes.properties]
+function = { value = "Lead water from the crown of the casing to both seals, to cool and rinse them." }
+material = { value = "Plastic hose in a steel braid, galvanised fittings", class = "document", evidence = "[1] p. 8: PTFE and galvanised steel; that it is a braided hose is taken from the drawing on p. 12." }
+count = "2 count"
+mass = { value = "1 kg", range = 0.5 }
+density = { value = "4000 kg/m3" }
+removable = true
+before-lifting = { value = ["Pump shut off and drained"] }
+
+[types.coupling-motor-half]
+is = "machine-part"
+label = "Coupling half on the motor"
+[types.coupling-motor-half.properties]
+function = { value = "Takes the turning force over through rubber blocks, which forgive small errors of line. Stays on the motor shaft." }
+material = "Cast iron, rubber blocks"
+mass = { value = "25 kg", range = 4, class = "computed", evidence = "From the sizes in [6] p. 7/10; both halves together weigh 41 kg there with the largest bores." }
+density = { value = "7200 kg/m3" }
+removable = false
+
+[types.coupling-guard]
+is = "machine-part"
+label = "Coupling guard"
+[types.coupling-guard.properties]
+function = { value = "Keeps hands and clothes away from the turning coupling. The pump never runs without it." }
+material = "Steel sheet"
+mass = { value = "20 kg", range = 6, class = "computed", evidence = "A hood of 3 mm sheet, 420 long, 340 wide and 830 high; its size is our own, its form as in [1] p. 30." }
+removable = true
+before-lifting = { value = ["Motor locked off"] }
+
+[types.base-frame]
+is = "machine-part"
+label = "Base frame"
+[types.base-frame.properties]
+function = { value = "Holds pump and motor in line. Grouted to the floor with eight bolts. Two cross beams and four stools bring the motor to the height of the pump." }
+material = "Steel sections, welded"
+mass = { value = "330 kg", range = 40, class = "computed", evidence = "240 kg published for the frame ([1] p. 30, frame 16, motor of shaft height 400), and 90 kg for our own cross beams, stools and shelves under the feet." }
+removable = false
+
+[parts]
+motor = { is = "./motor" }
+rotor = { is = "./rotor" }
+casing-lower = { is = "./casing-lower" }
+casing-upper = { is = "./casing-upper" }
+joint-bolts = { is = "./joint-bolts" }
+flush-pipes = { is = "./flush-pipes" }
+coupling-motor-half = { is = "./coupling-motor-half" }
+coupling-guard = { is = "./coupling-guard" }
+base-frame = { is = "./base-frame" }
