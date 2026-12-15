@@ -13,7 +13,7 @@ import { doorOf } from "../shared/scene-view.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "synergon-installed-room-"));
 let library: Awaited<ReturnType<typeof loadRoomLibrary>>;
-beforeAll(async () => { library = await loadRoomLibrary(join(dir, "build")); }, 120_000);   // not the folder itself: library-archive/ lies beside the build folder (T-01)
+beforeAll(async () => { library = await loadRoomLibrary(join(dir, "build")); }, 400_000);   // this test took 337 s in all beside other lanes, with 29 editions to build: a safety net, not a speed limit. Not the folder itself: library-archive/ lies beside the build folder (T-01)
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 test("actual release bytes reproduce all pins, with distinct screen heights and explicit floor anchors", () => {
