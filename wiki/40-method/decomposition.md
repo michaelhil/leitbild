@@ -297,10 +297,11 @@ Every id with a side marker must have a counterpart at the mirrored position, un
 | Body contact | `body_contact` | seat cushion, back cushion, headrest, both armrest pads |
 | Adjustable | `adjustable` | seat carrier, seat base, seat back, both armrest pads, touchscreen arm and screen, monitor arm base and links, monitor |
 | Structure | `structure` (+ `floor`) | platform, pedestal, carrier, base, both columns, shelf |
+| What it stands on, no part of it | `surroundings` | not in Rig B; the branch of the steam line under the safety valve |
 
-The tag set used so far is small and flat (nine words). The richer vocabulary considered in the
+The tag set used so far is small and flat (ten words). The richer vocabulary considered in the
 investigation (role, control type, body part, priority, station) was not needed for the viewer and
-is left for the assessment phase. Tags are in the spec and the manifest; the viewer does not use them.
+is left for the assessment phase. Tags are in the spec and the manifest; the viewer does not use them. The component cards use one: the size a card shows as drawn leaves out a node tagged `surroundings` and what hangs under it (generator/component-cards.ts `sizeOf`).
 
 ## Uncertain connections, and what would settle them
 
