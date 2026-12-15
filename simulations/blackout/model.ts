@@ -52,10 +52,10 @@ export function step(s: State, amps: number, v: V, dt = STEP): State {
   const [a, b, c] = s.acid, [p, q, r] = s.liquid, into = v.toPlates * (b / q - a / p) * dt, up = v.toBeside * (c / r - b / q) * dt, flows = amps * dt;
   return { acid: [a + into - ACID * flows, b + up - into, c - up], liquid: [p + into + (WATER - ACID) * flows, q + up - into, r - up], given: s.given + flows, energy: s.energy + volts(s, amps, v) * flows };
 }
-/** Seconds until its voltage is down to the lowest at this current; 0 if it is already. */
-export function lasts(from: State, amps: number, v: V, dt = AHEAD): number {
+/** Seconds until its voltage is down to the lowest at this current; 0 if it is already. It looks no further than `most`. */
+export function lasts(from: State, amps: number, v: V, dt = AHEAD, most = Infinity): number {
   const end = v.empty / v.cells; let s = from, t = 0, now = volts(s, amps, v);
-  while (now > end) { const was = now; s = step(s, amps, v, dt); now = s.acid[0] > 0 ? volts(s, amps, v) : 0; t += now > end ? dt : dt * (was - end) / (was - now); }
+  while (now > end && t < most) { const was = now; s = step(s, amps, v, dt); now = s.acid[0] > 0 ? volts(s, amps, v) : 0; t += now > end ? dt : dt * (was - end) / (was - now); }
   return t;
 }
 
@@ -97,8 +97,8 @@ function begin(values: Values, start: string): Run {
       const other = set.loads === "all" ? left("needed") : 0; set = { loads: "none" };
       happened(`The lowest voltage, ${whole(v.empty)} V, is reached ${long(before + now())} after the blackout began. The battery has given ${whole(s.given / 3600)} A.h and ${whole(s.energy * v.cells / 3.6e6)} kWh. The loads are switched off here, as in the tests.${other > 600 ? ` The needed ones alone would last another ${long(other)}.` : ""}`, 2);
     }
-    // looked at once a minute: looking ahead takes longer than a step
-    if (steps % 6 === 0 || set.loads === "none") { const short = set.loads !== "none" && left(set.loads!) < 3600; if (short && !hour) notes.push(hour = { t: now(), text: "Less than an hour left with these loads.", grave: 1 }); else if (!short && hour) { hour.over = now(); hour = undefined; } }
+    // looked at once a minute, and no further than the hour
+    if (steps % 6 === 0 || set.loads === "none") { const short = set.loads !== "none" && lasts(s, amps(set.loads!), v, AHEAD, 3600) < 3600; if (short && !hour) notes.push(hour = { t: now(), text: "Less than an hour left with these loads.", grave: 1 }); else if (!short && hour) { hour.over = now(); hour = undefined; } }
   }
   let read: { at: number; is: Record<string, number> } | undefined;
   return {
