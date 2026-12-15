@@ -1,0 +1,52 @@
+# Rear frame, counterweight, hood, ladders with decks and mudguards, tanks, coolers. Outlines as read off the drawing (see layout.toml).
+
+[rear_frame]
+outline = { value = [[-2.20, 1.60], [-2.20, 0.62], [-2.59, 0.62], [-2.77, 0.67], [-3.28, 0.67], [-3.34, 1.24], [-4.06, 1.24], [-4.12, 0.69], [-5.11, 0.68], [-5.16, 0.82], [-5.16, 1.46], [-3.10, 1.46], [-2.60, 1.60]], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Underside from the drawing (the guide, p. 8); the arch over the axle and the top edge are hidden there and ours." }
+plates = { value = [0.44, 0.48], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from and to, seen from above, so that engine and gearbox go between them." }
+front_web = { value = [-0.62, -0.56, 1.12, 1.60], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cross plate behind the joint, over the drive shaft." }
+axle_pads = { value = [[-1.36, -1.28], [-2.42, -2.34]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cross plates before and behind the axle [from, to]." }
+axle_pad_levels = { value = [1.12, 1.24], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[counterweight]
+plan = { value = [[-5.17, 1.40], [-5.26, 1.40], [-5.76, 1.18], [-5.93, 0.95], [-5.94, 0.0], [-5.93, -0.95], [-5.76, -1.18], [-5.26, -1.40], [-5.17, -1.40]], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8, plan view; its end lies 2,240 behind the axle as stated." }
+levels = { value = [0.80, 1.02, 1.36, 1.60], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing: underside, where it is longest, top. Below and above it draws in." }
+draw_in = { value = [0.90, 0.95], unit = "ratio", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "How much shorter it is at its foot and at its top, after the same drawing." }
+tail_lamp = { value = [-5.72, 1.10, 1.605, 0.06, 0.30, 0.09], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own place after a photograph: in the upper corners [ahead, aside, height, depth, width, height]." }
+
+[hood]
+top = { value = [[-3.16, 2.82], [-3.37, 3.01], [-3.63, 3.06], [-3.95, 3.06], [-5.20, 2.61], [-5.45, 2.46], [-5.68, 2.40]], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing: the dark top." }
+flank = { value = [[-3.16, 1.62], [-3.16, 2.78], [-3.39, 2.97], [-3.64, 3.02], [-3.94, 3.02], [-5.19, 2.57], [-5.44, 2.42], [-5.60, 2.38], [-5.60, 1.62]], unit = "m", range = 0.04, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "After the same drawing, just under the dark top." }
+half_width = { value = [0.60, 0.77, 0.025], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "The guide, p. 8, plan view: dark top 0.60, flanks 0.77 from the middle; thickness ours." }
+door = { value = [[-4.67, 1.99], [-4.72, 2.40], [-4.96, 2.39], [-5.10, 2.33], [-5.14, 2.16], [-5.17, 1.64], [-4.90, 1.64]], unit = "m", range = 0.03, class = "document", tier = "cosmetic", evidence = "The guide, p. 8: the dark door with mesh in the flank." }
+grille = { value = [-5.70, -5.61, 1.62, 2.36, 0.77], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8: the dark grille at the tail [from, to, low, high, half width]." }
+plate = { value = [0.30, 0.012, 2.08], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a plain plate on the grille where the make's badge comes: side, thickness, height of its middle." }
+stack = { value = [[-3.70, 3.04], [-3.93, 3.04], [-3.95, 3.58], [-3.78, 3.50]], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8: the exhaust stack, leaning back." }
+stack_lane = { value = [0.08, 0.30], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "A little off the middle in the plan view; how much is ours." }
+[rear_camera]
+size = { value = [0.06, 0.09, 0.07], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+place = { value = [-5.72, 0.0, 2.41], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Under the hood's end, as photographs show it." }
+down = { value = 25, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it looks down." }
+
+[mudguard_rear]
+outline = { value = [[-2.49, 1.27], [-2.49, 1.48], [-2.93, 2.23], [-3.01, 2.26], [-3.72, 2.26], [-4.08, 2.20], [-4.49, 1.94], [-4.80, 1.42], [-4.81, 1.28], [-4.77, 1.27], [-4.39, 1.88], [-4.01, 2.10], [-3.74, 2.14], [-3.07, 2.14]], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "The guide, p. 8, side drawing." }
+width = { value = [0.80, 1.59], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "The guide, p. 8, plan view: 0.88 to 1.59; carried in to the hood here." }
+[deck]
+plate = { value = [-3.72, -3.02, 2.262, 2.285], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8: the yellow deck on the mudguard [from, to, low, high]." }
+rail = { value = [-3.69, -3.04, 2.87, 3.26, 1.43], unit = "m", range = 0.03, class = "document", tier = "layout", evidence = "The guide, p. 8: guard rail, posts, middle and top bar, distance from the middle." }
+tube = { value = 0.021, unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of the rails." }
+[ladder]
+treads = { value = [0.55, 0.87, 1.20, 1.54, 1.86], unit = "m", range = 0.02, class = "document", tier = "critical", evidence = "The guide, p. 8: heights of the treads; the last is the deck before the door, set down from 2.21 to stand under the sill." }
+place = { value = [-2.45, -2.06, 1.14, 1.56], unit = "m", range = 0.04, class = "document", tier = "layout", evidence = "The guide, p. 8: from, to; how far aside is ours." }
+thickness = { value = 0.04, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+stringer = { value = [0.02, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness and depth of the side plates." }
+door_deck = { value = [-2.46, -1.90, 0.92, 1.56], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the deck before the door [from, to, inner, outer]." }
+
+[fuel_tank]
+room = { value = [-2.71, -2.04, 0.56, 1.10, 0.64, 1.66], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place: left, behind the ladder. The room holds the published 366 l [from, to, inner, outer, low, high]." }
+corner = { value = 0.05, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+filler = { value = [-2.60, 0.98, 0.05, 0.06], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place [ahead, aside], radius and height of the cap. Not published." }
+[hydraulic_tank]
+room = { value = [-2.71, -2.10, 0.56, 1.02, 0.78, 1.66], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place: right, behind the ladder; holds the published 226 l." }
+[cooler]
+room = { value = [-5.42, -5.14, 0.62, 1.66, 2.36], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own place at the tail [from, to, half width, low, high]." }
+fan = { value = [0.30, 0.10, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the fan's radius, the depth of its ring, the hub's radius." }

@@ -1,0 +1,60 @@
+# The cab and what is in it. Outlines as read off the drawing (see layout.toml); the inside is after pictures of the generation before, sizes ours.
+# Plans are [ahead of the front axle, to the left], the left half from the middle of the front round to the rear; the right half mirrors it.
+
+[cab]
+foot = { value = [[-1.21, 0.0], [-1.24, 0.22], [-1.33, 0.46], [-1.50, 0.68], [-1.77, 0.86], [-1.95, 0.90], [-2.93, 0.90], [-2.98, 0.85]], unit = "m", range = 0.04, class = "document", tier = "critical", evidence = "The guide, p. 8: side drawing for the nose and the rear wall, plan view for the width; the bend of the nose also keeps clear of the tower when the machine bends 37 degrees." }
+waist = { value = [[-1.17, 0.0], [-1.20, 0.22], [-1.29, 0.46], [-1.47, 0.68], [-1.75, 0.86], [-1.93, 0.90], [-2.88, 0.90], [-2.93, 0.85]], unit = "m", range = 0.04, class = "document", tier = "critical", evidence = "The same, where the windscreen stands on the nose." }
+head = { value = [[-1.55, 0.0], [-1.56, 0.22], [-1.59, 0.46], [-1.65, 0.68], [-1.78, 0.84], [-1.93, 0.87], [-2.70, 0.87], [-2.75, 0.82]], unit = "m", range = 0.04, class = "document", tier = "critical", evidence = "The same, under the roof." }
+levels = { value = [1.90, 1.96, 2.46, 3.53], unit = "m", range = 0.03, class = "document", tier = "critical", evidence = "The guide, p. 8: underside, floor (ours), top of the walls, underside of the roof." }
+wall = { value = [0.04, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of wall and glass." }
+roof = { value = [[-1.46, 0.0], [-1.46, 0.72], [-1.56, 0.90], [-2.82, 0.90], [-2.94, 0.80], [-2.94, 0.0]], unit = "m", range = 0.02, class = "document", tier = "layout", evidence = "The guide, p. 8, plan view: the yellow roof." }
+roof_levels = { value = [3.56, 3.72], unit = "m", range = 0.02, class = "document", tier = "critical", evidence = "The guide, p. 8: 3,710 over the roof, which is 3,720 in the drawing with its higher axle [low, high]." }
+post = { value = 0.045, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: half the width of a post." }
+beacon = { value = [-2.78, 0.40, 0.055, 0.18], unit = "m", range = 0.03, class = "document", tier = "cosmetic", evidence = "The guide, p. 8: its place along and its top at 3.94; aside, radius and height ours." }
+
+[door]
+span = { value = [-1.86, -2.60], unit = "m", range = 0.04, class = "document", tier = "layout", evidence = "The guide, p. 8: the glass of the left door." }
+levels = { value = [2.00, 3.50], unit = "m", range = 0.04, class = "document", tier = "layout", evidence = "The guide, p. 8; its foot is ours." }
+frame = { value = [0.045, 0.035], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width and thickness of its frame." }
+open = { value = 85, unit = "deg", range = 20, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own. Hinged at its rear edge: ours too, no source read." }
+
+[seat]
+place = { value = [-2.17, 0.0], unit = "m", range = 0.08, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Seat index point, worked out from the drawing; 0.08 ahead of the eye." }
+cushion = { value = [0.50, 0.50, 0.12, 2.52], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "critical", evidence = "Length, width, thickness, top above the ground: worked out so that the eye comes to 3.25." }
+back = { value = [0.12, 0.48, 0.62], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: thickness, width, height." }
+pedestal = { value = [0.36, 0.40], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+armrest = { value = [0.30, 0.09, 0.06, 2.72, 0.33], unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "critical", evidence = "Own, after pictures: length, width, thickness, top above the ground, how far aside." }
+[eye]
+place = { value = [-2.25, 3.25], unit = "m", range = 0.08, class = "assumed", fact = ["", "eye-height"], basis = "cross_instance", tier = "critical", evidence = "The component's fact sheet: 2.25 behind the front axle, 3.25 above the ground." }
+
+[wheel_column]
+centre = { value = [-1.72, 2.79], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Middle of the steering wheel, from the drawing." }
+rim = { value = [0.19, 0.016, 0.045], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: radius of the rim, of its tube, of the hub." }
+tilt = { value = 35, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far it leans back." }
+column = { value = 0.04, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the column." }
+
+[lever]
+place = { value = [0.12, 0.0], unit = "m", range = 0.04, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: ahead of the armrest's middle, and aside from it." }
+size = { value = [0.011, 0.10, 0.021, 0.07], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: stick radius and height, knob radius and height." }
+throw = { value = 20, unit = "deg", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own; not published." }
+small = { value = [0.008, 0.055, 0.015, 0.035], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the steering lever on the left armrest, as above." }
+[switch]
+place = { value = [0.11, 0.035], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: on the right armrest, ahead of its middle and to the inside." }
+size = { value = [0.035, 0.018, 0.016], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+throw = { value = 14, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+
+[pedal]
+aside = { value = [0.20, -0.10, -0.29], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: left brake, right brake, accelerator. Only their order is published." }
+place = { value = [-1.46, 1.975], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: their hinge on the floor." }
+size = { value = [0.24, 0.10, 0.015], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: length, width, thickness." }
+slope = { value = 40, unit = "deg", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how steep they stand at rest." }
+throw = { value = 22, unit = "deg", range = 8, class = "assumed", basis = "convention", tier = "layout", evidence = "Own; not published." }
+
+[screen]
+main = { value = [-1.62, -0.60, 3.00, 0.29, 0.185, 0.035], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "12.8 inch, upright, at the right front post (the guide, p. 12 to 13) [ahead, aside, middle above the ground, height, width, thickness]; place ours." }
+small = { value = [-1.46, 0.0, 2.80, 0.11, 0.185, 0.035], unit = "m", range = 0.05, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "8 inch, behind the steering wheel (the same); place ours." }
+turn = { value = 45, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: turned to the seat." }
+
+[mirror]
+glass = { value = [-1.30, 1.40, 3.10, 3.50, 0.20, 0.05], unit = "m", range = 0.06, class = "document", tier = "layout", evidence = "The guide, p. 8: about 1.3 behind the axle, 3.1 to 3.5 up, 1.45 from the middle; width and depth ours." }
+arm = { value = 0.014, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of its arm." }

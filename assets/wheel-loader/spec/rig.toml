@@ -1,0 +1,767 @@
+# A wheel loader of the 32-tonne class that bends in the middle. Its facts are the shared component's (shared/components/src/common/wheel-loader); the build
+# does not read them; a test compares the sizes that are drawn too (`fact` in params/).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground under the joint between the frames; X points forward, Y to the operator's left.
+# The whole stands on the rear half, which carries the cab; the front half turns against it by J_steer.
+# Names: a part of the shared component called "bell-crank" is the node C_bell_crank here. A cylinder is one part: the barrel's node with the rod's node under it.
+#
+# This is the block-out: one plain body a part, real outlines, real pins. Nothing here bears a mark or a name.
+
+asset = "wheel-loader"
+title = "Wheel loader"
+frame = "Metres, right-handed, Z up. The origin is on the ground under the joint between the frames; X points forward, Y to the operator's left."
+groups = ["layout", "linkage", "front", "rear", "cab", "drive"]
+stage = { min = [-4.4, -2.2, -0.1], max = [5.4, 2.2, 6.6] }
+budget = { equal_once = true }
+
+[materials]
+# the body's yellow and the arms' dark grey are the drawing's, a little duller
+body_yellow   = { color = "#dfa923", metallic = 0.0, roughness = 0.45 }   # frames, hood, roof, counterweight, rims, ladders
+arm_dark      = { color = "#4a4b4a", metallic = 0.1, roughness = 0.55 }   # boom, crank, links, cylinders' barrels
+bucket_steel  = { color = "#57585a", metallic = 0.3, roughness = 0.60 }   # bucket
+edge_steel    = { color = "#8d9092", metallic = 0.7, roughness = 0.45 }   # the bolted-on edge, worn bright
+rod_bright    = { color = "#c9cdd0", metallic = 0.9, roughness = 0.20 }   # chromed rods
+trim_black    = { color = "#2a2c2e", metallic = 0.0, roughness = 0.70 }   # mudguards, grille, dark hood top, trim
+tyre_black    = { color = "#222325", metallic = 0.0, roughness = 0.90 }
+rail_orange   = { color = "#d4692c", metallic = 0.0, roughness = 0.55 }   # rails, first steps, beacon
+signal_red    = { color = "#b5262b", metallic = 0.0, roughness = 0.50 }   # the lock bar
+lamp_red      = { color = "#a81d22", metallic = 0.0, roughness = 0.25 }
+lamp_clear    = { color = "#e4e9ec", metallic = 0.2, roughness = 0.15 }
+cab_dark      = { color = "#404346", metallic = 0.0, roughness = 0.65 }   # cab walls and posts
+glass_clear   = { color = "#1f2c2e", metallic = 0.0, roughness = 0.08, opacity = 0.22 }   # seen through from the start
+seat_grey     = { color = "#3d4248", metallic = 0.0, roughness = 0.80 }
+screen_dark   = { color = "#10161b", metallic = 0.0, roughness = 0.25 }
+mirror_glass  = { color = "#aab4ba", metallic = 0.9, roughness = 0.08 }
+engine_grey   = { color = "#7d8488", metallic = 0.2, roughness = 0.60 }   # engine, gearbox, coolers
+steel_dark    = { color = "#54585c", metallic = 0.4, roughness = 0.60 }   # axles, shafts, pumps, pins
+
+[nodes.C_wheel_loader]
+label = "Wheel loader"
+assembly = true
+# ---- the rear half: rear frame, what stands on it, the cab
+[nodes.D_floor]
+parent = "C_wheel_loader"
+label = "Ground under the joint between the frames"
+[nodes.C_rear_frame]
+parent = "C_wheel_loader"
+group = "rear"
+label = "Rear frame"
+[nodes.C_hitch]
+parent = "C_rear_frame"
+group = "front"
+label = "Joint in the middle"
+[nodes.C_frame_lock_bar]
+parent = "C_rear_frame"
+group = "front"
+label = "Frame lock bar"
+joints = ["J_lock_bar"]
+[nodes.C_steering_cylinder_left]
+parent = "C_rear_frame"
+group = "front"
+label = "Steering cylinder, left"
+joints = ["J_steer_barrel_left"]
+[nodes.C_steering_cylinder_left_rod]
+parent = "C_steering_cylinder_left"
+group = "front"
+label = "Rod of the steering cylinder, left"
+joints = ["J_steer_rod_left"]
+[nodes.D_steer_rod_eye_left]
+parent = "C_steering_cylinder_left_rod"
+label = "Eye of the steering cylinder's rod, left"
+pos = ["steer.closed", "0", "0"]
+[nodes.C_steering_cylinder_right]
+parent = "C_rear_frame"
+group = "front"
+label = "Steering cylinder, right"
+joints = ["J_steer_barrel_right"]
+[nodes.C_steering_cylinder_right_rod]
+parent = "C_steering_cylinder_right"
+group = "front"
+label = "Rod of the steering cylinder, right"
+joints = ["J_steer_rod_right"]
+[nodes.D_steer_rod_eye_right]
+parent = "C_steering_cylinder_right_rod"
+label = "Eye of the steering cylinder's rod, right"
+pos = ["steer.closed", "0", "0"]
+[nodes.C_counterweight]
+from = [160, 15]
+parent = "C_rear_frame"
+group = "rear"
+label = "Counterweight"
+[nodes.C_hood]
+from = [150, 25]
+parent = "C_rear_frame"
+group = "rear"
+label = "Hood"
+[nodes.C_rear_camera]
+from = [170, 10]
+parent = "C_hood"
+group = "rear"
+label = "Rear camera"
+pos = ["rear_camera.place[0] + layout.drawn[0]", "rear_camera.place[1]", "rear_camera.place[2] + layout.drawn[1]"]
+[nodes.D_camera_rear]
+parent = "C_rear_camera"
+label = "What the rear camera looks from; x the way it looks, z up"
+pos = ["-rear_camera.size[0]", "0", "0"]
+rpy = ["0", "rear_camera.down", "pi"]
+[nodes.C_ladders_and_decks]
+parent = "C_rear_frame"
+group = "rear"
+label = "Ladders, decks and rear mudguards"
+[nodes.C_hydraulic_tank]
+from = [-60, 15]
+parent = "C_rear_frame"
+group = "rear"
+label = "Hydraulic tank"
+[nodes.C_fuel_tank]
+from = [60, 15]
+parent = "C_rear_frame"
+group = "rear"
+label = "Fuel tank"
+[nodes.D_fuel_fill]
+parent = "C_fuel_tank"
+label = "Fuel filler"
+pos = ["fuel_tank.filler[0] + layout.drawn[0]", "fuel_tank.filler[1]", "fuel_tank.room[5] + fuel_tank.filler[3]"]
+[nodes.C_cooler]
+parent = "C_rear_frame"
+group = "rear"
+label = "Coolers and fan"
+[nodes.C_cab]
+parent = "C_rear_frame"
+group = "cab"
+label = "Cab"
+[nodes.C_cab_glass]
+parent = "C_cab"
+group = "cab"
+label = "Glass"
+[nodes.C_cab_door]
+parent = "C_cab"
+group = "cab"
+label = "Door"
+joints = ["J_door"]
+[nodes.C_operator_seat]
+from = [35, 30]
+parent = "C_cab"
+group = "cab"
+label = "Operator's seat"
+pos = ["seat.place[0] + layout.drawn[0]", "seat.place[1]", "0"]
+[nodes.D_eye_seated]
+parent = "C_operator_seat"
+label = "Eye of the operator, seated; x the way they look, z up"
+pos = ["eye.place[0] - seat.place[0]", "0", "eye.place[1]"]
+[nodes.C_loader_lever]
+from = [-50, 35]
+parent = "C_operator_seat"
+group = "cab"
+label = "Loader lever"
+joints = ["J_lever_lift", "J_lever_tilt"]
+[nodes.C_direction_switch]
+from = [-50, 40]
+parent = "C_operator_seat"
+group = "cab"
+label = "Direction switch"
+joints = ["J_direction"]
+[nodes.C_steering_lever]
+from = [50, 35]
+parent = "C_operator_seat"
+group = "cab"
+label = "Steering lever"
+joints = ["J_steer_lever"]
+[nodes.C_steering_wheel]
+from = [150, 35]
+parent = "C_cab"
+group = "cab"
+label = "Steering wheel"
+pos = ["wheel_column.centre[0] + layout.drawn[0]", "0", "wheel_column.centre[1] + layout.drawn[1]"]
+[nodes.C_pedals]
+from = [160, 40]
+parent = "C_cab"
+group = "cab"
+label = "Pedals"
+pos = ["pedal.place[0] + layout.drawn[0]", "0", "pedal.place[1] + layout.drawn[1]"]
+[nodes.C_pedal_brake_left]
+parent = "C_pedals"
+group = "cab"
+label = "Left brake pedal"
+joints = ["J_brake_left"]
+[nodes.C_pedal_brake_right]
+parent = "C_pedals"
+group = "cab"
+label = "Right brake pedal"
+joints = ["J_brake"]
+[nodes.C_pedal_throttle]
+parent = "C_pedals"
+group = "cab"
+label = "Accelerator"
+joints = ["J_throttle"]
+[nodes.C_screens]
+from = [150, 20]
+parent = "C_cab"
+group = "cab"
+label = "Screens"
+pos = ["screen.main[0] + layout.drawn[0]", "screen.main[1]", "screen.main[2] + layout.drawn[1]"]
+rpy = ["0", "0", "-screen.turn"]
+[nodes.C_screen_small]
+from = [160, 25]
+parent = "C_cab"
+group = "cab"
+label = "Screen behind the steering wheel"
+pos = ["screen.small[0] + layout.drawn[0]", "screen.small[1]", "screen.small[2] + layout.drawn[1]"]
+[nodes.C_mirrors]
+parent = "C_cab"
+group = "cab"
+label = "Outside mirrors"
+[nodes.C_rear_axle]
+parent = "C_rear_frame"
+group = "drive"
+label = "Rear axle"
+joints = ["J_axle"]
+[nodes.C_wheel_rear_left]
+parent = "C_rear_axle"
+group = "drive"
+label = "Rear wheel, left"
+joints = ["J_wheel_rear_left"]
+[nodes.C_wheel_rear_right]
+parent = "C_rear_axle"
+group = "drive"
+label = "Rear wheel, right"
+joints = ["J_wheel_rear_right"]
+[nodes.C_drive_shafts]
+parent = "C_rear_frame"
+group = "drive"
+label = "Drive shafts"
+[nodes.C_drive_shaft_front]
+parent = "C_drive_shafts"
+group = "drive"
+label = "Front drive shaft"
+joints = ["J_shaft_front"]
+[nodes.C_transmission]
+parent = "C_rear_frame"
+group = "drive"
+label = "Transmission with converter"
+[nodes.C_hydraulic_pumps]
+parent = "C_rear_frame"
+group = "drive"
+label = "Hydraulic pumps"
+[nodes.C_engine]
+parent = "C_rear_frame"
+group = "drive"
+label = "Engine"
+# ---- the front half: front frame, axle, boom, links, bucket
+[nodes.C_front_frame]
+parent = "C_wheel_loader"
+group = "front"
+label = "Front frame"
+joints = ["J_steer"]
+[nodes.D_steer_ear_left]
+parent = "C_front_frame"
+label = "Ear of the steering cylinder, left"
+pos = ["pins.steer_ear[0]", "pins.steer_ear[1]", "pins.steer_height"]
+[nodes.D_steer_ear_right]
+parent = "C_front_frame"
+label = "Ear of the steering cylinder, right"
+pos = ["pins.steer_ear[0]", "-pins.steer_ear[1]", "pins.steer_height"]
+[nodes.C_front_axle]
+parent = "C_front_frame"
+group = "drive"
+label = "Front axle"
+pos = ["layout.half_wheelbase", "0", "layout.axle_height"]
+[nodes.C_wheel_front_left]
+parent = "C_front_axle"
+group = "drive"
+label = "Front wheel, left"
+joints = ["J_wheel_front_left"]
+[nodes.C_wheel_front_right]
+parent = "C_front_axle"
+group = "drive"
+label = "Front wheel, right"
+joints = ["J_wheel_front_right"]
+[nodes.C_lift_cylinder_left]
+parent = "C_front_frame"
+group = "linkage"
+label = "Lift cylinder, left"
+joints = ["J_lift_barrel_left"]
+[nodes.C_lift_cylinder_left_rod]
+parent = "C_lift_cylinder_left"
+group = "linkage"
+label = "Rod of the lift cylinder, left"
+joints = ["J_lift"]
+[nodes.D_lift_eye_left]
+parent = "C_lift_cylinder_left_rod"
+label = "Eye of the lift cylinder's rod, left"
+pos = ["lift.closed", "0", "0"]
+[nodes.C_lift_cylinder_right]
+parent = "C_front_frame"
+group = "linkage"
+label = "Lift cylinder, right"
+joints = ["J_lift_barrel_right"]
+[nodes.C_lift_cylinder_right_rod]
+parent = "C_lift_cylinder_right"
+group = "linkage"
+label = "Rod of the lift cylinder, right"
+joints = ["J_lift_right"]
+[nodes.D_lift_eye_right]
+parent = "C_lift_cylinder_right_rod"
+label = "Eye of the lift cylinder's rod, right"
+pos = ["lift.closed", "0", "0"]
+[nodes.C_tilt_cylinder]
+parent = "C_front_frame"
+group = "linkage"
+label = "Tilt cylinder"
+joints = ["J_tilt_barrel"]
+[nodes.C_tilt_cylinder_rod]
+parent = "C_tilt_cylinder"
+group = "linkage"
+label = "Rod of the tilt cylinder"
+joints = ["J_tilt"]
+[nodes.D_tilt_eye]
+parent = "C_tilt_cylinder_rod"
+label = "Eye of the tilt cylinder's rod"
+pos = ["tilt.closed", "0", "0"]
+[nodes.C_boom]
+parent = "C_front_frame"
+group = "linkage"
+label = "Boom"
+joints = ["J_boom"]
+[nodes.D_boom_lift_left]
+parent = "C_boom"
+label = "Pin of the lift cylinder on the boom, left"
+pos = ["pins.lift_on_boom[0] - pins.boom_pivot[0]", "lanes.lift", "pins.lift_on_boom[1] - pins.boom_pivot[1]"]
+[nodes.D_boom_lift_right]
+parent = "C_boom"
+label = "Pin of the lift cylinder on the boom, right"
+pos = ["pins.lift_on_boom[0] - pins.boom_pivot[0]", "-lanes.lift", "pins.lift_on_boom[1] - pins.boom_pivot[1]"]
+[nodes.C_bell_crank]
+parent = "C_boom"
+group = "linkage"
+label = "Bell crank"
+joints = ["J_crank"]
+[nodes.D_crank_low]
+parent = "C_bell_crank"
+label = "Lower pin of the bell crank"
+pos = ["pins.crank_low[0] - pins.crank_pivot[0]", "0", "pins.crank_low[1] - pins.crank_pivot[1]"]
+[nodes.C_long_link]
+parent = "C_bell_crank"
+group = "linkage"
+label = "Long link"
+joints = ["J_long_link"]
+[nodes.C_front_link]
+parent = "C_long_link"
+group = "linkage"
+label = "Short front link"
+joints = ["J_front_link"]
+[nodes.D_front_link_middle]
+parent = "C_front_link"
+label = "Middle pin of the front link"
+pos = ["pins.guide_joint[0] - pins.link_joint[0]", "0", "pins.guide_joint[1] - pins.link_joint[1]"]
+[nodes.D_front_link_end]
+parent = "C_front_link"
+label = "Front pin of the front link"
+pos = ["pins.bucket_link[0] - pins.link_joint[0]", "0", "pins.bucket_link[1] - pins.link_joint[1]"]
+[nodes.C_guide_lever]
+parent = "C_boom"
+group = "linkage"
+label = "Guide lever"
+joints = ["J_guide"]
+[nodes.D_guide_end]
+parent = "C_guide_lever"
+label = "Upper pin of the guide lever"
+pos = ["pins.guide_joint[0] - pins.guide_on_boom[0]", "0", "pins.guide_joint[1] - pins.guide_on_boom[1]"]
+[nodes.C_bucket]
+parent = "C_boom"
+group = "linkage"
+label = "Bucket"
+joints = ["J_bucket"]
+[nodes.D_hinge_pin]
+parent = "C_bucket"
+label = "The bucket's hinge pin; x along the bucket's floor, z up from it"
+[nodes.D_bucket_link]
+parent = "C_bucket"
+label = "Pin of the front link on the bucket"
+pos = ["pins.bucket_link[0] - pins.hinge[0]", "0", "pins.bucket_link[1] - pins.hinge[1]"]
+[nodes.C_cutting_edge]
+parent = "C_bucket"
+group = "linkage"
+label = "Cutting edge, bolted on"
+[nodes.D_cutting_edge]
+parent = "C_cutting_edge"
+label = "Tip of the cutting edge, middle; x along the bucket's floor, z up from it"
+pos = ["cutting_edge.size[1]", "0", "bucket.sheet[0][1]"]
+
+[joints]
+# ---- what somebody sets. 0 is straight, bucket flat on the ground is where the two rods stand at `at_rest`
+[joints.J_steer]
+type = "revolute"
+axis = [0, 0, 1]
+lower = "-steer.limit"
+upper = "steer.limit"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+says = ["Right", "Left"]
+[joints.J_lift]
+type = "prismatic"
+axis = [1, 0, 0]
+lower = "0"
+upper = "lift.stroke"
+neutral = "lift.at_rest"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+says = ["Down", "Up"]
+[joints.J_tilt]
+type = "prismatic"
+axis = [1, 0, 0]
+lower = "0"
+upper = "tilt.stroke"
+neutral = "tilt.at_rest"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+says = ["Dumped", "Rolled back"]
+[joints.J_axle]
+type = "revolute"
+axis = [1, 0, 0]
+pos = ["-layout.half_wheelbase", "0", "layout.axle_height"]
+lower = "-axle.swing"
+upper = "axle.swing"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = false
+says = ["Left side down", "Left side up"]
+[joints.J_door]
+type = "revolute"
+axis = [0, 0, -1]
+pos = ["door.span[1] + layout.drawn[0]", "cab.waist[6][1]", "0"]
+lower = "0"
+upper = "door.open"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = false
+says = ["Shut", "Open"]
+[joints.J_lock_bar]
+type = "revolute"
+axis = [0, 0, -1]
+pos = ["lock_bar.place[0]", "lock_bar.place[1]", "lock_bar.place[2]"]
+lower = "0"
+upper = "pi"
+neutral = "0"
+kind = "adjustment"
+evidence = "assumed"
+locked = false
+says = ["Stowed", "Across the joint"]
+# ---- controls: a hand or a foot moves them, and a run by their signal. The loader lever back raises, to the left rolls the bucket back
+[joints.J_lever_lift]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["lever.place[0]", "-seat.armrest[4] - lever.place[1]", "seat.armrest[3]"]
+lower = "-lever.throw"
+upper = "lever.throw"
+neutral = "0"
+kind = "control"
+evidence = "assumed"
+locked = false
+signal = "lift"
+says = ["Lower", "Raise"]
+[joints.J_lever_tilt]
+type = "revolute"
+axis = [-1, 0, 0]
+lower = "-lever.throw"
+upper = "lever.throw"
+neutral = "0"
+kind = "control"
+evidence = "assumed"
+locked = false
+signal = "tilt"
+says = ["Dump", "Roll back"]
+[joints.J_steer_lever]
+type = "revolute"
+axis = [-1, 0, 0]
+pos = ["lever.place[0]", "seat.armrest[4]", "seat.armrest[3]"]
+lower = "-lever.throw"
+upper = "lever.throw"
+neutral = "0"
+kind = "control"
+evidence = "assumed"
+locked = false
+signal = "steer"
+says = ["Right", "Left"]
+[joints.J_direction]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["switch.place[0]", "-seat.armrest[4] + switch.place[1]", "seat.armrest[3] + switch.size[2]"]
+lower = "-switch.throw"
+upper = "switch.throw"
+neutral = "0"
+kind = "control"
+evidence = "assumed"
+locked = false
+signal = "direction"
+says = ["Reverse", "Forward"]
+[joints.J_brake_left]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["0", "pedal.aside[0]", "0"]
+lower = "0"
+upper = "pedal.throw"
+neutral = "0"
+kind = "control"
+evidence = "assumed"
+locked = false
+signal = "brake-left"
+says = ["Free", "Pressed"]
+[joints.J_brake]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["0", "pedal.aside[1]", "0"]
+lower = "0"
+upper = "pedal.throw"
+neutral = "0"
+kind = "control"
+evidence = "assumed"
+locked = false
+signal = "brake"
+says = ["Free", "Pressed"]
+[joints.J_throttle]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["0", "pedal.aside[2]", "0"]
+lower = "0"
+upper = "pedal.throw"
+neutral = "0"
+kind = "control"
+evidence = "assumed"
+locked = false
+signal = "throttle"
+says = ["Free", "Pressed"]
+# ---- the wheels turn with a run, not by hand
+[joints.J_wheel_front_left]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["0", "wheel.half_track", "0"]
+lower = "-wheel.turn"
+upper = "wheel.turn"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_wheel_front_right]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["0", "-wheel.half_track", "0"]
+lower = "-wheel.turn"
+upper = "wheel.turn"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_wheel_rear_left]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["0", "wheel.half_track", "0"]
+lower = "-wheel.turn"
+upper = "wheel.turn"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_wheel_rear_right]
+type = "revolute"
+axis = [0, 1, 0]
+pos = ["0", "-wheel.half_track", "0"]
+lower = "-wheel.turn"
+upper = "wheel.turn"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+# ---- what follows one of the others by itself
+[joints.J_shaft_front]
+type = "revolute"
+axis = [0, 0, 1]
+lower = "-steer.limit"
+upper = "steer.limit"
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+follows = { joint = "J_steer", points = [["-steer.limit", "-steer.limit"], ["steer.limit", "steer.limit"]] }
+[joints.J_lift_right]
+type = "prismatic"
+axis = [1, 0, 0]
+lower = "0"
+upper = "lift.stroke"
+neutral = "lift.at_rest"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+follows = { joint = "J_lift", points = [["0", "0"], ["lift.stroke", "lift.stroke"]] }
+# ---- the linkages ([loops]): each is drawn as it stands with the bucket flat on the ground, so 0 is there; only the stops are stated
+[joints.J_boom]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["pins.boom_pivot[0]", "0", "pins.boom_pivot[1]"]
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_lift_barrel_left]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["pins.lift_foot[0]", "lanes.lift", "pins.lift_foot[1]"]
+rpy = ["0", "atan2(pins.lift_foot[1] - pins.lift_on_boom[1], pins.lift_on_boom[0] - pins.lift_foot[0])", "0"]
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_lift_barrel_right]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["pins.lift_foot[0]", "-lanes.lift", "pins.lift_foot[1]"]
+rpy = ["0", "atan2(pins.lift_foot[1] - pins.lift_on_boom[1], pins.lift_on_boom[0] - pins.lift_foot[0])", "0"]
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_tilt_barrel]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["pins.tilt_foot[0]", "0", "pins.tilt_foot[1]"]
+rpy = ["0", "atan2(pins.tilt_foot[1] - pins.crank_low[1], pins.crank_low[0] - pins.tilt_foot[0])", "0"]
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+[joints.J_crank]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["pins.crank_pivot[0] - pins.boom_pivot[0]", "0", "pins.crank_pivot[1] - pins.boom_pivot[1]"]
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_long_link]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["pins.crank_top[0] - pins.crank_pivot[0]", "0", "pins.crank_top[1] - pins.crank_pivot[1]"]
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_front_link]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["pins.link_joint[0] - pins.crank_top[0]", "0", "pins.link_joint[1] - pins.crank_top[1]"]
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_guide]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["pins.guide_on_boom[0] - pins.boom_pivot[0]", "0", "pins.guide_on_boom[1] - pins.boom_pivot[1]"]
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_bucket]
+type = "revolute"
+axis = [0, -1, 0]
+pos = ["pins.hinge[0] - pins.boom_pivot[0]", "0", "pins.hinge[1] - pins.boom_pivot[1]"]
+lower = "bucket.stops[0]"
+upper = "bucket.stops[1]"
+neutral = "0"
+kind = "adjustment"
+evidence = "seen"
+locked = true
+[joints.J_steer_barrel_left]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["pins.steer_foot[0]", "pins.steer_foot[1]", "pins.steer_height"]
+rpy = ["0", "0", "atan2(pins.steer_ear[1] - pins.steer_foot[1], pins.steer_ear[0] - pins.steer_foot[0])"]
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+[joints.J_steer_rod_left]
+type = "prismatic"
+axis = [1, 0, 0]
+lower = "0"
+upper = "steer.stroke"
+neutral = "steer.stroke * 3 / 5"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+[joints.J_steer_barrel_right]
+type = "revolute"
+axis = [0, 0, 1]
+pos = ["pins.steer_foot[0]", "-pins.steer_foot[1]", "pins.steer_height"]
+rpy = ["0", "0", "-atan2(pins.steer_ear[1] - pins.steer_foot[1], pins.steer_ear[0] - pins.steer_foot[0])"]
+neutral = "0"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+[joints.J_steer_rod_right]
+type = "prismatic"
+axis = [1, 0, 0]
+lower = "0"
+upper = "steer.stroke"
+neutral = "steer.stroke * 3 / 5"
+kind = "adjustment"
+evidence = "inferred"
+locked = true
+
+# ---- linkages: pins that stay together; the build solves them and writes tables (generator/loops.ts)
+[loops.lift]                                            # the arms on their two cylinders
+leaders = ["J_lift"]
+moves = ["J_boom", "J_lift_barrel_left", "J_lift_barrel_right"]
+pins = [["D_lift_eye_left", "D_boom_lift_left"], ["D_lift_eye_right", "D_boom_lift_right"]]
+[loops.tilt]                                            # the crank between the tilt cylinder on the frame and its pivot on the boom
+leaders = ["J_lift", "J_tilt"]
+moves = ["J_crank", "J_tilt_barrel"]
+pins = [["D_tilt_eye", "D_crank_low"]]
+[loops.bucket]                                          # crank, long link, front link, guide lever, bucket; seen from the boom it is the crank alone that leads
+leaders = ["J_crank"]
+moves = ["J_long_link", "J_front_link", "J_guide", "J_bucket"]
+pins = [["D_front_link_middle", "D_guide_end"], ["D_front_link_end", "D_bucket_link"]]
+[loops.steer]                                           # the two steering cylinders
+leaders = ["J_steer"]
+moves = ["J_steer_barrel_left", "J_steer_rod_left", "J_steer_barrel_right", "J_steer_rod_right"]
+pins = [["D_steer_rod_eye_left", "D_steer_ear_left"], ["D_steer_rod_eye_right", "D_steer_ear_right"]]
+
+[motion]
+J_steer = ["C_front_frame", "D_steer_ear_left", "D_steer_ear_right", "C_front_axle", "C_wheel_front_left", "C_wheel_front_right", "C_lift_cylinder_left", "C_lift_cylinder_left_rod", "D_lift_eye_left", "C_lift_cylinder_right", "C_lift_cylinder_right_rod", "D_lift_eye_right", "C_tilt_cylinder", "C_tilt_cylinder_rod", "D_tilt_eye", "C_boom", "D_boom_lift_left", "D_boom_lift_right", "C_bell_crank", "D_crank_low", "C_long_link", "C_front_link", "D_front_link_middle", "D_front_link_end", "C_guide_lever", "D_guide_end", "C_bucket", "D_hinge_pin", "D_bucket_link", "C_cutting_edge", "D_cutting_edge"]
+J_lift = ["C_lift_cylinder_left_rod", "D_lift_eye_left"]
+J_tilt = ["C_tilt_cylinder_rod", "D_tilt_eye"]
+J_axle = ["C_rear_axle", "C_wheel_rear_left", "C_wheel_rear_right"]
+J_door = ["C_cab_door"]
+J_lock_bar = ["C_frame_lock_bar"]
+J_lever_lift = ["C_loader_lever"]
+J_lever_tilt = ["C_loader_lever"]
+J_steer_lever = ["C_steering_lever"]
+J_direction = ["C_direction_switch"]
+J_brake_left = ["C_pedal_brake_left"]
+J_brake = ["C_pedal_brake_right"]
+J_throttle = ["C_pedal_throttle"]
+J_wheel_front_left = ["C_wheel_front_left"]
+J_wheel_front_right = ["C_wheel_front_right"]
+J_wheel_rear_left = ["C_wheel_rear_left"]
+J_wheel_rear_right = ["C_wheel_rear_right"]
+J_shaft_front = ["C_drive_shaft_front"]
+J_lift_right = ["C_lift_cylinder_right_rod", "D_lift_eye_right"]
+J_boom = ["C_boom", "D_boom_lift_left", "D_boom_lift_right", "C_bell_crank", "D_crank_low", "C_long_link", "C_front_link", "D_front_link_middle", "D_front_link_end", "C_guide_lever", "D_guide_end", "C_bucket", "D_hinge_pin", "D_bucket_link", "C_cutting_edge", "D_cutting_edge"]
+J_lift_barrel_left = ["C_lift_cylinder_left", "C_lift_cylinder_left_rod", "D_lift_eye_left"]
+J_lift_barrel_right = ["C_lift_cylinder_right", "C_lift_cylinder_right_rod", "D_lift_eye_right"]
+J_tilt_barrel = ["C_tilt_cylinder", "C_tilt_cylinder_rod", "D_tilt_eye"]
+J_crank = ["C_bell_crank", "D_crank_low", "C_long_link", "C_front_link", "D_front_link_middle", "D_front_link_end"]
+J_long_link = ["C_long_link", "C_front_link", "D_front_link_middle", "D_front_link_end"]
+J_front_link = ["C_front_link", "D_front_link_middle", "D_front_link_end"]
+J_guide = ["C_guide_lever", "D_guide_end"]
+J_bucket = ["C_bucket", "D_hinge_pin", "D_bucket_link", "C_cutting_edge", "D_cutting_edge"]
+J_steer_barrel_left = ["C_steering_cylinder_left", "C_steering_cylinder_left_rod", "D_steer_rod_eye_left"]
+J_steer_rod_left = ["C_steering_cylinder_left_rod", "D_steer_rod_eye_left"]
+J_steer_barrel_right = ["C_steering_cylinder_right", "C_steering_cylinder_right_rod", "D_steer_rod_eye_right"]
+J_steer_rod_right = ["C_steering_cylinder_right_rod", "D_steer_rod_eye_right"]

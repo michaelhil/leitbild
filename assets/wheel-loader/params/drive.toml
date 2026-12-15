@@ -1,0 +1,35 @@
+# Wheels, axles, shafts, gearbox, pumps, engine.
+
+[wheel]
+radius = { value = 0.9305, unit = "m", range = 0.015, class = "document", tier = "critical", evidence = "Half the tyre's free diameter, 1,861 (a tyre dealer's data sheet). Drawn round: the axle stands 0.86 up, so the lowest 70 mm are in the ground, where a real tyre is pressed flat." }
+width = { value = 0.75, unit = "m", range = 0.02, class = "document", tier = "critical", evidence = "From the guide's 3,150 over the tyres and 2,400 between their middles; the tyre's own sheet says 765." }
+half_track = { value = 1.20, unit = "m", range = 0.01, class = "document", tier = "critical", evidence = "Half of 2,400 (the guide, p. 8)." }
+tyre = { value = [[0.36, -0.30], [0.60, -0.365], [0.78, -0.375], [0.885, -0.34], [0.9305, -0.27], [0.9305, 0.27], [0.885, 0.34], [0.78, 0.375], [0.60, 0.365], [0.36, 0.30]], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Its section [radius, aside], after the drawing and the two sizes above." }
+rim = { value = [[0.0, -0.06], [0.22, -0.06], [0.28, -0.20], [0.359, -0.28], [0.359, 0.28], [0.30, 0.24], [0.26, 0.10], [0.14, 0.10], [0.12, 0.16], [0.0, 0.16]], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Disc 0.72 and hub 0.45 and 0.20 to 0.28 across in the drawing; the depth is ours. Aside counts to the outside." }
+turn = { value = 180, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a wheel turns on and on; the joint takes half a turn each way." }
+
+[axle]
+swing = { value = 15, unit = "deg", class = "document", fact = "rear-axle-swing", tier = "critical", evidence = "The guide, p. 6: 15 degrees each way." }
+tube = { value = [0.15, 0.80], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the axle's arms, and how far they reach." }
+middle = { value = [0.185, 0.22], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius and half length of the housing in the middle, seen across the machine." }
+nose = { value = [0.11, 0.36], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the drive shaft comes in, radius and how far it stands from the axle." }
+
+[shaft]
+level = { value = [1.00, 0.86], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: height in the joint and at the axles." }
+front = { value = [0.06, 1.47], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from and to, ahead of the joint." }
+middle = { value = [-0.40, -0.06], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+rear = { value = [-1.48, -1.22], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+radius = { value = [0.055, 0.085], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: shaft and flanges." }
+
+[gearbox]
+room = { value = [-3.06, -2.26, 0.36, 0.74, 1.62], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own room under the cab [from, to, half width, low, high]. Not published." }
+converter = { value = [0.26, 0.12, 1.36], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius, depth and height of the converter's housing toward the engine." }
+corner = { value = 0.06, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+[pumps]
+size = { value = [0.26, 0.085], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: length and radius of each of the three." }
+aside = { value = [-0.22, 0.0, 0.22], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: side by side on the gearbox's front." }
+level = { value = 1.42, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+[engine]
+block = { value = [-4.92, -3.56, 0.30, 1.28, 2.16], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own room for a six in line of 12.8 l [from, to, half width, low, high]. No drawing read." }
+head = { value = [-4.86, -3.62, 0.17, 2.16, 2.40], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+cleaner = { value = [-3.90, -0.50, 2.52, 0.20, 0.80], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the exhaust cleaning over the engine [rear end, to the right, height, radius, length]." }
