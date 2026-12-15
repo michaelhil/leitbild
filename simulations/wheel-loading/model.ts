@@ -170,7 +170,7 @@ export function machine(v: V, yard: Yard, s: State): Run {
     if (want !== s.way && !against) { s.way = want; s.gear = 1; s.first = false; s.shift = v.shift; set({ "kick-down": "off" }); }
     // a pedal pressed for nothing: in neutral only where it was pressed for driving, for with the levers it makes the oil quick
     const down = on && h.throttle >= .1, alone = Math.max(Math.abs(h.lift), Math.abs(h.tilt), Math.abs(h.steer)) < .1, first = down && !s.asked && Math.abs(s.v) < .05, idle = s.set.direction === "neutral"; s.asked = down && (s.asked || first);
-    tell("neutral", down && idle && (told("neutral") || first && alone), "It is in neutral. Press F for forward, R for reverse."); tell("parked", down && !idle && parked && (told("parked") || alone), "The parking brake is on. Press P to let it go.");
+    tell("neutral", down && idle && (told("neutral") || first && alone), "It is in neutral. Choose forward or reverse."); tell("parked", down && !idle && parked && (told("parked") || alone), "The parking brake is on. Let it off.");
     const aim = on ? v.idle + (against ? 0 : h.throttle) * (v.top - v.idle) : 0, behind = (q: number) => rolls / p.radius * v.ratios[q]! * RPM, full = Math.max(1300, .9 * aim);
     if (s.set["kick-down"] === "on" && rolls < v.kick) s.first = true; if (s.way > 0 && s.holds > 3e4 && rolls < 1.5) s.first = true; if (s.first && (s.way < 0 || rolls > v.kick)) { s.first = false; set({ "kick-down": "off" }); }
     if (s.shift > 0) s.shift -= STEP; else if (s.way) { const to = s.first && s.gear > 0 ? 0 : !s.first && s.gear === 0 ? 1 : behind(s.gear) > full && s.gear < v.ratios.length - 1 && !s.first ? s.gear + 1 : s.gear > 1 && behind(s.gear - 1) < .8 * full ? s.gear - 1 : s.gear; if (to !== s.gear) { s.gear = to; s.shift = v.shift; s.locked = false; } }
@@ -296,7 +296,7 @@ export function machine(v: V, yard: Yard, s: State): Run {
   function thrown(id: string, to: string) {
     if (s.set[id] === to) return; const why = cannot(id, to); if (why) { const text = `${simulation.settings.find((x) => x.id === id)!.label}: ${why}.`, last = s.notes.at(-1)!; if (last.text !== text || now() - last.t >= STANDS) happened(text, 1); return; }
     set({ [id]: to }); if (id === "parking-brake") happened(`The parking brake is ${to}.`); if (id !== "engine") return; if (to === "on") { s.engine = v.idle; happened("The engine runs."); } else set({ direction: "neutral", "raise-to-height": "off", "return-to-dig": "off", float: "off", "kick-down": "off" });
-    tell("off", to === "off", "The engine is off and the brakes hold. Press Esc to start it.");
+    tell("off", to === "off", "The engine is off and the brakes hold. Start it to go on.");
   }
   /** Switches go the same way as the levers, and are as late. */
   const arrive = () => { const late = Math.round(Number(s.set.delay) / STEP); while (s.asks.length && s.asks[0]![0] + late <= s.steps) { const [, id, to] = s.asks.shift()!; thrown(id, to); } };
@@ -306,9 +306,9 @@ export function machine(v: V, yard: Yard, s: State): Run {
     steer(levers) { s.levers = controls.map((c) => clamp(Number.isFinite(levers[c.signal]) ? levers[c.signal]! : 0, c.from, 1)); },
     go(seconds) { s.due += seconds; for (; s.due >= STEP - 1e-9; s.due -= STEP) { arrive(); tick(); } if (!Number.isFinite(s.x + s.v + s.z + s.pitch + s.engine + s.lift + s.bucket)) throw new Error("the simulation lost its numbers"); },
     read() {
-      const a = arms(s.lift, s.tilt), [ex, ez] = edge(a, lipX, lipZ), w = v.track / 2, swing = Math.atan((wheelAt(-v.half, w) - wheelAt(-v.half, -w)) / v.track) - s.roll, got = hand(Number(s.set.delay) + STEP);
+      const a = arms(s.lift, s.tilt), [ex, ez] = edge(a, lipX, lipZ), [mx, my] = at3(ex, ez), w = v.track / 2, swing = Math.atan((wheelAt(-v.half, w) - wheelAt(-v.half, -w)) / v.track) - s.roll, got = hand(Number(s.set.delay) + STEP);
       return { speed: Math.abs(s.v) * 3.6, engine: s.engine, load: s.bucket * UNIT * v.density / 1000, /** Its lower end, above the hard ground: what it rests on or has over it of gravel does not count. */ edge: Math.max(0, Math.min(at3(ex, ez, v.wide / 2)[2], at3(ex, ez, -v.wide / 2)[2])), height: a.z, angle: a.tilt * 360 / TURN, push: Math.abs(s.push) / 1000, gear: s.way * (s.gear + 1), lifted: s.lift, tilted: s.tilt, bend: s.bend * 360 / TURN, axle: clamp(swing, -v.swing, v.swing) * 360 / TURN,
-        "wheel-front-left": s.turned[0]!, "wheel-front-right": s.turned[1]!, "wheel-rear-left": s.turned[2]!, "wheel-rear-right": s.turned[3]!, spin: s.spins, spill: s.spilt, touches: s.touches, "carried-high": s.high, rear: s.rear / G / 1000,
+        "wheel-front-left": s.turned[0]!, "wheel-front-right": s.turned[1]!, "wheel-rear-left": s.turned[2]!, "wheel-rear-right": s.turned[3]!, spin: s.spins, spill: s.spilt, touches: s.touches, "carried-high": s.high, rear: s.rear / G / 1000, "on-lorry": yard.load.total() * UNIT * v.density / 1000, /** Seen from above, in from the side it is loaded from. */ "over-lorry": v.bodyWide - inside(yard.body, mx, my)[1],
         steer: got.steer, lift: got.lift, tilt: got.tilt, throttle: got.throttle, brake: got.brake, "brake-left": got.left, horn: got.horn };
     },
     place: () => ({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, pitch: s.pitch, roll: s.roll }),
@@ -339,14 +339,14 @@ export const simulation: Simulation = {
   ],
   needs, controls, traces,
   settings: [
-    choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN", "button2"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
-    choice("parking-brake", "Parking brake", ["on", "On", ["KeyP"]], ["off", "Off", ["KeyP"]]),
+    choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
+    choice("parking-brake", "Parking brake", ["on", "On", ["KeyP", "button2"]], ["off", "Off", ["KeyP", "button2"]]),
     choice("kick-down", "First gear", ["on", "Kick down", ["KeyG", "button0"]], ["off", "By itself"]),
     choice("raise-to-height", "Raise to height", ["on", "On", ["KeyU", "button12"]], ["off", "Off"]),
-    choice("return-to-dig", "Return to dig", ["on", "On", ["KeyO", "button3"]], ["off", "Off"]),
-    choice("float", "Float", ["on", "On", ["KeyB", "button13"]], ["off", "Off", ["KeyB", "button13"]]),
+    choice("return-to-dig", "Return to dig", ["on", "On", ["KeyO", "button13"]], ["off", "Off"]),
+    choice("float", "Float", ["on", "On", ["KeyB", "button3"]], ["off", "Off", ["KeyB", "button3"]]),
     choice("lever-lock", "Lever lock", ["on", "Locked"], ["off", "Free"]),
-    choice("engine", "Engine", ["on", "Runs", ["Escape", "button9"]], ["off", "Stop", ["Escape", "button9"]]),
+    choice("engine", "Engine", ["on", "Runs", ["Escape"]], ["off", "Stop", ["Escape"]]),
     choice("delay", "Added delay, constant", ["0", "None"], ["0.1", "0.1 s"], ["0.2", "0.2 s"], ["0.3", "0.3 s"], ["0.5", "0.5 s"]),
   ],
   readings: [
@@ -355,6 +355,7 @@ export const simulation: Simulation = {
     moves("height", "Bucket's pins above the ground", "m", 0, 5), moves("gear", "Gear, below nought in reverse", "1", -4, 4), moves("lifted", "Lift cylinders, out", "m", 0, .768, "J_lift"), moves("tilted", "Tilt cylinder, out", "m", 0, .455, "J_tilt"), moves("bend", "Bent to the left", "deg", -37, 37, "J_steer"), moves("axle", "Rear axle, left side up", "deg", -15, 15, "J_axle"),
     moves("wheel-front-left", "Front wheel, left", "turn", -1, 1, "J_wheel_front_left"), moves("wheel-front-right", "Front wheel, right", "turn", -1, 1, "J_wheel_front_right"), moves("wheel-rear-left", "Rear wheel, left", "turn", -1, 1, "J_wheel_rear_left"), moves("wheel-rear-right", "Rear wheel, right", "turn", -1, 1, "J_wheel_rear_right"),
     moves("spin", "Time the wheels have spun", "s", 0, 60), moves("spill", "Gravel spilt on the way", "kg", 0, 5e3), moves("touches", "Touched the lorry or the wall", "count", 0, 20), moves("carried-high", "Time driven with a high bucket", "s", 0, 60), moves("rear", "Weight on the rear wheels", "t", 0, 25),
+    sees("on-lorry", "Load on the lorry", "t", 0, 40, 1, { unseen: true }), moves("over-lorry", "Cutting edge in over the lorry", "m", -20, 5),
     ...controls.map((c) => moves(c.signal, c.label, "1", c.from, 1)),
   ],
   starts: [{ id: "yard", label: "In the yard" }, { id: "pile", label: "Before the heap" }, { id: "lorry", label: "At the lorry, loaded" }],

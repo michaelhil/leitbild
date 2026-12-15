@@ -46,13 +46,24 @@ describe("what it reads", () => {
     // leaning to one side it is the lower end that counts
     const y = ready("yard"), was = edge(y); y.state.roll = .05; expect(was - edge(y)).toBeWithin(.07, .09);
   });
+  test("how much lies on the lorry, and how far the edge is in over its near side", () => {
+    for (const { id } of simulation.starts) expect(read(open(ours, id))["on-lorry"]).toBe(0);
+    const m = ready("lorry"), over = () => read(m)["over-lorry"]!, wide = ours.bodyWide as number, was = over(); expect(was).toBeWithin(-5, -2);
+    // it stands square to the lorry there: a metre ahead is a metre in, wherever along the lorry it is
+    const s = m.state, { x, y } = s, c = Math.cos(s.yaw), q = Math.sin(s.yaw); Object.assign(s, { x: x + c, y: y + q }); expect(over() - was).toBeCloseTo(1, 6); Object.assign(s, { x: x - 2 * q, y: y + 2 * c }); expect(over()).toBeCloseTo(was, 6); Object.assign(s, { x: x - 9 * c, y: y - 9 * q }); expect(over() - was).toBeCloseTo(-9, 6); Object.assign(s, { x, y });
+    const kg = read(m).load!; drive(m, (q) => q.height! > 4.62 ? undefined : { lift: 1, throttle: 1 }, 12); m.run.set({ direction: "forward" }); drive(m, () => over() > .5 ? undefined : { throttle: read(m).speed! < 3 ? .3 : 0 }, 15); m.run.steer!({ brake: 1 }); m.run.go(1); expect(over()).toBeWithin(.5, wide); expect(read(m)["on-lorry"]).toBe(0); expect(read(m).touches).toBe(0);
+    drive(m, (q) => q.load! < kg - 3 ? undefined : { tilt: -1, throttle: 1, brake: 1 }, 9); expect(read(m)["on-lorry"]! + read(m).load!).toBeLessThan(kg - .05); m.run.go(4); m.run.steer!({}); m.run.go(2); expect(read(m)["on-lorry"]).toBeCloseTo(kg, 1);
+    // what does not find room runs over the sides, and is off it again
+    for (let i = 0; i < m.yard.load.heights.length; i++) m.yard.load.add(i, 2e5); const full = read(m)["on-lorry"]!, all = m.yard.total(); m.run.go(5); expect(read(m)["on-lorry"]!).toBeLessThan(full - 5); expect(m.yard.total()).toBe(all);
+  });
+  test("nothing moves while it waits, whatever is thrown or held", () => { const m = ready("yard"), was = structuredClone(m.run.read()); for (let i = 0; i < 99; i++) { m.run.steer!({ lift: -1, tilt: -1, throttle: 1 }); m.run.set({ "return-to-dig": i % 2 ? "on" : "off", direction: "forward" }); m.run.world!(); } expect(m.run.read()).toEqual(was); });
   test("what stands in the line above the picture has a short word where its own is long", () => { const seen = simulation.readings.filter((r) => !r.unseen); expect(seen.map((r) => r.short ?? r.label)).toEqual(["Speed", "Load", "Edge", "Angle", "Engine", "Push"]); });
 });
 
 describe("the hands", () => {
-  test("forward, neutral and reverse are the letters they begin with, and the sentence names them", () => {
+  test("forward, neutral and reverse are the letters they begin with; no sentence names a key, for the device may be another", () => {
     const { options } = simulation.settings.find((s) => s.id === "direction")!; for (const o of options) expect(o.by![0]).toBe("Key" + o.label[0]);
-    const m = ready("yard"); m.run.steer!({ throttle: 1 }); m.run.go(.5); expect(said(m)).toContain("Press F for forward, R for reverse.");
+    const m = ready("yard"); m.run.steer!({ throttle: 1 }); m.run.go(.5); expect(said(m)).toContain("Choose forward or reverse."); expect(readFileSync(join(import.meta.dir, "model.ts"), "utf8")).not.toMatch(/Press [A-Z]/);
   });
   test("the arms answer a little after the lever, the added delay comes on top, and the readings show it", () => {
     const starts = ["0", "0.5"].map((delay) => { const m = ready("yard"); m.run.set({ delay }); const h = read(m).lifted!; return drive(m, (q) => q.lifted! > h + .002 ? undefined : { lift: 1, throttle: 1 }, 3, 1 / 120); }); expect(starts[0]).toBeWithin(.2, .6); expect(starts[1]! - starts[0]!).toBeWithin(.45, .55);
@@ -83,7 +94,7 @@ describe("the hands", () => {
     m.run.set({ "return-to-dig": "on" }); m.run.go(12); expect(m.run.settings["return-to-dig"]).toBe("off"); expect(read(m).height).toBeLessThan(.5); expect(Math.abs(read(m).angle!)).toBeLessThan(3);
   });
   test("the parking brake holds it against the pedal in any gear, says so once, and lets it go again", () => {
-    for (const direction of ["forward", "reverse"]) { const m = ready("yard", ours, direction); m.run.set({ "parking-brake": "on" }); const x = m.state.x; m.run.steer!({ throttle: 1 }); m.run.go(6); expect(Math.abs(m.state.x - x)).toBeLessThan(.01); expect(read(m).speed).toBe(0); expect(read(m).spin).toBe(0); expect(m.run.notes().filter((n) => n.text.includes("Press P to let it go")).length).toBe(1); m.run.set({ "parking-brake": "off" }); m.run.go(3); expect(read(m).speed).toBeGreaterThan(5); }
+    for (const direction of ["forward", "reverse"]) { const m = ready("yard", ours, direction); m.run.set({ "parking-brake": "on" }); const x = m.state.x; m.run.steer!({ throttle: 1 }); m.run.go(6); expect(Math.abs(m.state.x - x)).toBeLessThan(.01); expect(read(m).speed).toBe(0); expect(read(m).spin).toBe(0); expect(m.run.notes().filter((n) => n.text.includes("Let it off")).length).toBe(1); m.run.set({ "parking-brake": "off" }); m.run.go(3); expect(read(m).speed).toBeGreaterThan(5); }
     const on = ready("yard", ours, "forward"); on.state.x = -500; drive(on, (q) => q.speed! > 15 ? undefined : { throttle: 1 }); on.run.set({ "parking-brake": "on" }); on.run.go(3); expect(read(on).speed).toBe(0);
   });
   test("a floating bucket lies on the ground with its own weight", () => { const m = ready("pile", ours, "reverse"); m.state.x = -500; m.run.set({ float: "on" }); let most = 0; drive(m, (_, t) => { if (t > 2) most = Math.max(most, m.state.load); return t > 8 ? undefined : { throttle: .4 }; }); expect(m.run.settings.float).toBe("on"); expect(m.state.load).toBeGreaterThan(1e4); expect(most).toBeLessThan(4e4); });
@@ -104,9 +115,9 @@ describe("what it says", () => {
     const w = ready("yard", ours, "forward"); Object.assign(w.state, { x: 8, y: -22 }); w.run.steer!({ throttle: 1 }); w.run.go(8); expect(line(w)).toBe("It touches the wall. Back off a little.");
   });
   test("what is refused says why, and says it once however often it is tried", () => { const m = ready("lorry"); for (let i = 0; i < 9; i++) { m.run.set({ float: "on" }); m.run.go(.2); } expect(told(m, "Float: the bucket is loaded.").length).toBe(1); m.run.go(STANDS); expect(line(m)).toBe(""); });
-  test("the key that stops the engine starts it again, and the sentence that stands meanwhile names it", () => {
+  test("the key that stops the engine starts it again, and a sentence stands meanwhile", () => {
     const { options } = simulation.settings.find((s) => s.id === "engine")!; for (const o of options) expect(o.by).toContain("Escape");
-    const m = ready("yard", ours, "forward"); m.run.set({ engine: "off" }); m.run.steer!({ throttle: 1 }); m.run.go(20); expect(line(m)).toBe("The engine is off and the brakes hold. Press Esc to start it."); m.run.steer!({}); m.run.set({ direction: "forward" }); expect(line(m)).toBe("Direction: start the engine."); m.run.go(5); expect(line(m)).toContain("Press Esc"); m.run.set({ engine: "on" }); expect(line(m)).toBe("The engine runs."); expect(read(m).engine).toBeGreaterThan(500); m.run.go(5); expect(line(m)).toBe("");
+    const m = ready("yard", ours, "forward"); m.run.set({ engine: "off" }); m.run.steer!({ throttle: 1 }); m.run.go(20); expect(line(m)).toBe("The engine is off and the brakes hold. Start it to go on."); m.run.steer!({}); m.run.set({ direction: "forward" }); expect(line(m)).toBe("Direction: start the engine."); m.run.go(5); expect(line(m)).toContain("Start it"); m.run.set({ engine: "on" }); expect(line(m)).toBe("The engine runs."); expect(read(m).engine).toBeGreaterThan(500); m.run.go(5); expect(line(m)).toBe("");
   });
   test("too fast for the bend: told two seconds before it lies on its side, and never in an ordinary round", () => {
     for (const [kmh, lift, kg] of [[28, .07, 0], [20, .07, 0], [28, .07, 8700], [16, .768, 8700], [16, .768, 0]] as const) {
