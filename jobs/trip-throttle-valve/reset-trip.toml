@@ -144,7 +144,7 @@ id = "report"
 do = "Tell the control room, and have it looked at again"
 say = "Say that the valve is reset and open, at what time, and by hand. Somebody else looks at the lever and the linkage at the next round."
 show = ["position-switches", "trip-latch"]
-needs = ["before-leaving"]
+needs = ["before-running"]
 hold = { ask = "Do you see the valve open and the trip lamp out?", by = "the control room", then = ["Control room sees it open, trip lamp out"] }
 critical = "From here on the pump can start at any moment."
 ends = ["Control room: nobody presses trip until the job is done"]

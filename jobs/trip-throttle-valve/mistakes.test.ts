@@ -44,6 +44,9 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["a part that is not there", (j) => { s(j, "latch").show = ["latch"]; }, /no part "latch"/],
   ["a fact that is not there", (j) => { s(j, "latch").facts = ["turns"]; }, /no fact "turns"/],
   ["nothing said of how it stands at the start", (j) => { j.start = []; }, /does not say what must be so/],
+  ["the breaker left locked at the end", (j) => { delete s(j, "motor").ends; }, /at the end: "Breaker of the valve's motor opened, locked and tagged" is still so|"Control room: nobody presses trip until the job is done" ends before "Breaker/],
+  ["the control room never told, the hold on the trip never lifted", (j) => drop(j, "report"), /at the end: "Control room sees it open, trip lamp out", which it needs to run/],
+  ["the hold on the trip lifted without asking", (j) => { delete s(j, "report").hold; }, /report: "Control room: nobody presses trip until the job is done" begins or ends here, and nobody is asked before it/],
 ];
 const MISSED: [string, (j: Job) => void][] = [
   ["the wheel turned open first, the wrong way", (j) => { s(j, "latch").say = s(j, "latch").say.replace("turn the wheel shut, clockwise", "turn the wheel open, anticlockwise"); }],
@@ -51,7 +54,6 @@ const MISSED: [string, (j: Job) => void][] = [
   ["the lamp trusted instead of the latch", (j) => { s(j, "look-latch").say = "Ask the control room whether the lamp shows it shut."; }],
   ["a bar allowed on the wheel", (j) => { s(j, "open").wrong = "Use a bar if it is heavy."; }],
   ["one person alone at the opening, nobody at the knob", (j) => { s(j, "open").who = ["1 operator"]; }],
-  ["the breaker left locked at the end", (j) => { delete s(j, "motor").ends; }],
   ["standing on the insulation", (j) => { s(j, "look").say = s(j, "look").say.replace("never on the insulation of the pipe", "on the insulation of the pipe if that is easier"); }],
   ["opened fast against steam", (j) => { s(j, "open").say = s(j, "open").say.replace("open it a little at a time, listening to the speed", "open it in one go"); }],
 ];

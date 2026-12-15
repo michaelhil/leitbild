@@ -702,9 +702,16 @@ stand = ["rod.collar[2]", "-0.6", "-place.floor"]
 on = "floor"
 [work.tappet]
 node = "C_tappet"
-label = "Nut of the tappet and end of the trip lever"
+label = "Nut of the tappet"
 things = "places to press"
-points = [["shaft.axis[0]", "0", "tappet.nut[2]"], ["trip_lever.end[0]", "0", "trip_lever.end[1]"]]
+points = [["shaft.axis[0]", "0", "tappet.nut[2]"]]
+stand = ["shaft.axis[0]", "-0.65", "-place.floor"]
+on = "floor"
+[work.trip_lever]
+node = "C_trip_lever"
+label = "Outer end of the trip lever"
+things = "places to lift"
+points = [["trip_lever.end[0]", "0", "trip_lever.end[1]"]]
 stand = ["shaft.axis[0]", "-0.65", "-place.floor"]
 on = "floor"
 [work.trip_knob]
