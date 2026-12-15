@@ -143,7 +143,7 @@ export const components: GroupModule["components"] = {
     // inside the drive, geared to its turns: drawn is their round compartment on the drive's side away from the turbine, its cover and the cable's gland
     const k = c.kit, e = c.p("fits.edge"), [d, out, z, gd] = c.arr("switches.cover"), side = -c.arr("drive.box")[0] / 2, r = d / 2, lip = out / 6;
     const housing = aim(k, turned(k, rounded([[0, 0], [r + lip, 0, e], [r + lip, lip, e], [r, lip * 2], [r, out - lip * 2, e], [r + lip / 2, out - lip * 2, e], [r + lip / 2, out - lip, e], [r - lip, out, lip], [0, out]]), HAND), [side, 0, z], [-1, 0, 0]);
-    const gland = [bar(k, [side - out / 2, 0, z - r - gd], [side - out / 2, 0, z - r + e], gd / 2, PIN, e / 2), k.translate(nut(k, gd * 1.3, gd / 2, gd / 2 - e, e / 2), [side - out / 2, 0, z - r - gd / 2])];
+    const gland = [bar(k, [side - out / 2, 0, z - r - gd], [side - out / 2, 0, z - r + e], gd / 2, PIN, e / 2), k.translate(nut(k, gd * 4 / 3, gd / 2, gd / 2 - e, e / 2), [side - out / 2, 0, z - r - gd / 2])];
     return [k.part("drive_paint", housing), k.part("machined", ...gland)];
   },
 
