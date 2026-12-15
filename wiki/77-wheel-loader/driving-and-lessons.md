@@ -55,6 +55,9 @@ Until now only a made-up controller, worked by a script, has driven the loader. 
 Arrows go and turn. `1` Dig, `2` Carry, `3` Up, `4` Tip. The driver in the run goes 12 km/h straight on, 8 in the tightest bend and 4 with the arms right up.
 Told nothing more, he lets it roll and brakes more and more, within four metres; with the arms up at once. He stays in gear until it stands, so that short presses add up. He gives accelerator while he steers.
 The first driver kept to 8 km/h, braked at every letting go and changed gear at every press: "as if it has the handbrake on" (the owner, on the first evening). With a key held, a beginner's machine stood nearly still a third of the time.
+**He finds the lorry by himself.** With a load held above its side, and the lorry within 16 m and roughly ahead, he steers to the middle of its body and stops with the edge 1 m in. The guest only holds the up arrow. Whoever steers has the machine for as long as he steers.
+Why: the owner's own round ended with 2.2 t in 180 s. In the run, digging forgives nearly everything, but 2 m beside the lorry's middle costs up to 3 t and 3 m up to 5 t. Of 18 scripted beginners who backed off too short, too far or too crooked and then held only the up arrow, 14 now tip the whole load on it, against 2 before. The other four had backed off until they faced away from it.
+
 It gives way as soon as somebody takes a real lever, pedal, direction or parking brake. A scripted guest put 7.3 t on the lorry in 31 s from before the heap.
 At the end the view rises, so that the guest sees what lies on the lorry.
 Lessons 1 to 6 and the controller do not have this way.
