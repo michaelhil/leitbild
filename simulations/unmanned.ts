@@ -50,13 +50,13 @@ export const readingsOf = (r: Row): Reading[] => [
 ];
 /** What is kept of all this between two steps: numbers, words and short lists. */
 export interface Self {
-  steps: number; due: number; set: Settings; notes: Note[]; told: Record<string, number>; levers: Record<string, number>; home: Point;
+  steps: number; due: number; set: Settings; notes: Note[]; told: Record<string, number>; levers: Record<string, number>; /** Levers that were moved when somebody asked for something else: each counts for nothing until it has been at rest. */ waits: string[]; home: Point;
   /** The trouble it acts for; nothing: somebody's wish. */ by: string; /** Since when, s, each trouble is there; below nought: it is not. */ since: Record<Trouble, number>;
   /** The point it goes to or holds, and how fast it may go there, m/s. */ goal: Point | null; pace: number; /** The way it came, a point every so often, the latest last. */ track: Point[];
   /** Where each load stands that it does not carry. */ stands: Record<string, Point>; /** Where the camera looks, against the level and the nose; the point it is kept on. */ pan: number; tilt: number; zoom: number; lock: Point | null; pictures: number;
 }
 type Trouble = "link" | "low" | "critical" | "position"; const TROUBLES: readonly Trouble[] = ["position", "link", "low", "critical"];
-export const self = (r: Row, set: Settings, home: Point, text: string): Self => ({ steps: 0, due: 0, set: { ...(r.loads.length ? { load: "none" } : {}), lock: "off", picture: "off", link: "on", position: r.when.position === "none" ? "lost" : "known", ...set }, notes: [{ t: 0, over: 0, text }], told: {}, levers: {}, home, by: "", since: { link: -1, low: -1, critical: -1, position: -1 }, goal: null, pace: 0, track: [], stands: Object.fromEntries(r.loads.flatMap((l, i) => l.id === set.load ? [] : [[l.id, [LOADS.x, LOADS.y + 1.2 * i, 0]]])), pan: 0, tilt: 0, zoom: 1, lock: null, pictures: 0 });
+export const self = (r: Row, set: Settings, home: Point, text: string): Self => ({ steps: 0, due: 0, set: { ...(r.loads.length ? { load: "none" } : {}), lock: "off", picture: "off", link: "on", position: r.when.position === "none" ? "lost" : "known", ...set }, notes: [{ t: 0, over: 0, text }], told: {}, levers: {}, waits: [], home, by: "", since: { link: -1, low: -1, critical: -1, position: -1 }, goal: null, pace: 0, track: [], stands: Object.fromEntries(r.loads.flatMap((l, i) => l.id === set.load ? [] : [[l.id, [LOADS.x, LOADS.y + 1.2 * i, 0]]])), pan: 0, tilt: 0, zoom: 1, lock: null, pictures: 0 });
 /** What it asks of the machine it is for, each as it is now. */
 export interface Body {
   place(): Place; /** Where its camera is. */ eye(): Point; /** How far its sides are from its middle, m. */ wide: number; /** Per cent of its energy left, and seconds until only so much is. */ left(): number; lasts(share: number): number;
@@ -82,7 +82,7 @@ export function mind(v: Common, r: Row, s: Self, where: Where, table: { settings
   const happened = (text: string, grave?: 1 | 2) => { s.notes.push({ t: now(), text, ...(grave ? { grave } : {}), over: now() }); };
   /** Said of a trouble: told when it comes, over when it is gone, and the same one still when it is back before anybody can have thought it gone. */
   const tell = (id: string, so: boolean, text: string, grave: 1 | 2 = 1) => { const n = s.notes[s.told[id] ?? -1], t = now(); if (!so) { if (n && n.over === undefined) n.over = t; } else if (n && n.text === text && (n.over === undefined || t - n.over < STANDS)) delete n.over; else { if (n && n.over === undefined) n.over = t; s.told[id] = s.notes.length; s.notes.push({ t, text, grave }); } };
-  /** A lever as it reaches the machine. */ const hand = (signal: string) => lost() ? 0 : s.levers[signal] ?? 0, moved = () => !lost() && Object.entries(s.levers).some(([k, x]) => !k.startsWith("look-") && Math.abs(x) > .1);
+  /** A lever as it reaches the machine. */ const hand = (signal: string) => lost() || s.waits.includes(signal) ? 0 : s.levers[signal] ?? 0, /** Those that steer it, and are not at rest. */ off = () => Object.keys(s.levers).filter((k) => !k.startsWith("look-") && Math.abs(s.levers[k]!) > .1), moved = () => off().some(hand);
   const turn = (to: State, by = "") => { s.set = { ...s.set, flying: to }; s.by = by; s.goal = null; };
   const refuses = (to: State) => PLACED.includes(to) && !knows() ? "it does not know where it is" : body.no(to), acts = (w: Word) => w !== "warn" && w !== "none", /* what falls does so when nothing is left, not before */ last: Word = r.when.critical === "fall" ? "warn" : r.when.critical;
   /** What comes nearest to the word: without a position there is no way home, so it lands; what cannot land circles. */ const best = (w: Word): State => { const to = w as State; return !refuses(to) ? to : !refuses("land") ? "land" : r.circles ? "circle" : "hold"; };
@@ -141,10 +141,10 @@ export function mind(v: Common, r: Row, s: Self, where: Where, table: { settings
   function set(change: Settings) {
     for (const [id, to] of Object.entries(change)) {
       const why = cannot(id, to); if (why) { const text = `${table.settings.find((x) => x.id === id)!.label}: ${why}.`, last = s.notes.at(-1)!; if (last.text !== text || now() - last.t >= STANDS) happened(text, 1); continue; } if (s.set[id] === to || !(id in s.set)) continue;
-      if (id === "flying") turn(to as State); else if (id === "load") take(to); else if (id === "picture") picture(); else { if (id === "lock") s.lock = to === "on" ? looks()!.at : null; s.set = { ...s.set, [id]: to }; }
+      if (id === "flying") { turn(to as State); /* what was asked for stands until a lever is moved anew */ s.waits = to === "hand" ? [] : off(); } else if (id === "load") take(to); else if (id === "picture") picture(); else { if (id === "lock") s.lock = to === "on" ? looks()!.at : null; s.set = { ...s.set, [id]: to }; }
     }
   }
-  const steer = (levers: Readonly<Record<string, number>>) => { s.levers = Object.fromEntries(table.controls.map((c) => [c.signal, clamp(Number.isFinite(levers[c.signal]) ? levers[c.signal]! : 0, c.from, 1)])); };
+  const steer = (levers: Readonly<Record<string, number>>) => { s.levers = Object.fromEntries(table.controls.map((c) => [c.signal, clamp(Number.isFinite(levers[c.signal]) ? levers[c.signal]! : 0, c.from, 1)])); s.waits = off().filter((k) => s.waits.includes(k)); };
   /** The shared readings, and the levers as the machine has them. */ const read = () => { const c = camera(), DEG = 180 / Math.PI; return { "acts-in": actsIn(), distance: looks()?.far ?? 2 * SEES, zoom: s.zoom, "camera-tilt": c.tilt * DEG, "camera-pan": c.pan * DEG, ...Object.fromEntries(table.controls.map((l) => [l.signal, hand(l.signal)])) }; };
   return { now, state, knows, lost, happened, tell, hand, moved, turn, decide, back, weight, kg, bulk, things, solids, look, camera, cannot, set, steer, read };
 }

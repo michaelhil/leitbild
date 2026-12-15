@@ -98,6 +98,10 @@ describe("mast, camera and loads", () => {
 
 describe("by itself", () => {
   for (const m of BOTH) {
+    test(`${m.id}: told to stand while a lever is still moved, it stops and stands until a lever is moved anew`, () => {
+      const g = hold(m.open(m.values, "pad"), { ahead: 1 }, 2); expect(state(g)).toBe("hand"); g.run.set({ flying: "hold" }); g.run.go(4); expect(state(g)).toBe("hold"); expect(now(g).speed).toBe(0);
+      hold(g, {}, .1); expect(state(g)).toBe("hold"); hold(g, { ahead: 1 }, 1); expect(state(g)).toBe("hand"); expect(now(g).speed).toBeGreaterThan(0);
+    });
     test(`${m.id}: link lost: it brakes, waits a minute, goes back the way it came, and stays there until the link is back`, () => {
       const g = hold(m.open(m.values, "bank"), { ahead: 1 }, 2); expect(state(g)).toBe("hand"); g.run.set({ link: "lost" }); g.run.go(4); expect(state(g)).toBe("hold"); expect(now(g).speed).toBe(0); expect(now(g).ahead).toBe(0); expect(now(g)["acts-in"]).toBeWithin(55, 57); expect(g.run.cannot("flying", "hand")).toBe("the link is lost");
       const x = g.state.x; g.run.go(55); expect(g.state.x).toBe(x); g.run.go(3); expect(state(g)).toBe("own-track"); g.run.go(150); expect(Math.hypot(g.state.x, g.state.y)).toBeLessThan(3); expect(now(g).speed).toBe(0); expect(state(g)).toBe("own-track"); g.run.set({ link: "on" }); g.run.steer!({}); g.run.go(1); expect(state(g)).toBe("hold");
