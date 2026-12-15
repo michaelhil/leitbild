@@ -144,7 +144,10 @@ export const components: GroupModule["components"] = {
 /** A splash guard: aluminium sheet bent along the edges of both covers, outside the bolts, rolled over at both ends; two flat hooks lie on the top bolt. */
 function guard(c: C, s: number) {
   const f = frame(c), g = GD(c), gap = g.p("gap"), [len, t, from] = g.a("sheet") as [number, number, number], hem = g.p("hem"), [hw, ht, h0, h1] = g.a("hooks") as [number, number, number, number], [z0, z1] = CV(c).a("movable") as [number, number];
-  const off = gap + t / 2, line: [number, number][] = [[f.hw + off, z0], [f.hw + off, f.za], [f.hn + off, f.za + f.step], [f.hn + off, f.zb - f.step], [f.hw + off, f.zb], [f.hw + off, z1]];
+  // beads pressed along the narrow middle of the sheet, evenly over it, to stiffen it
+  const off = gap + t / 2, [apart, deep, wide] = g.a("beads") as [number, number, number], m0 = f.za + f.step, m1 = f.zb - f.step, nb = Math.max(1, Math.round((m1 - m0) / apart) - 1);
+  const beads = Array.from({ length: nb }, (_, i) => m0 + ((i + 1) * (m1 - m0)) / (nb + 1)).flatMap((zc): [number, number][] => [[f.hn + off, zc - wide / 2], [f.hn + off + deep, zc - wide / 4], [f.hn + off + deep, zc + wide / 4], [f.hn + off, zc + wide / 2]]);
+  const line: [number, number][] = [[f.hw + off, z0], [f.hw + off, f.za], [f.hn + off, m0], ...beads, [f.hn + off, m1], [f.hw + off, f.zb], [f.hw + off, z1]];
   const x1 = -from, x0 = x1 - len, sheet = bent(line.map(([u, z]) => [f.mid + s * u, z]), t);
   const meshes: Mesh[] = [alongX(k.extrude(sheet, len - 2 * hem), [x0 + hem, 0, 0])];
   const roll = beside(line.map(([u, z]): Vec2 => [f.mid + s * u, z]), -s * (hem - t / 2));

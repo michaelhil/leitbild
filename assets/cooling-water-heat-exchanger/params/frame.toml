@@ -64,6 +64,7 @@ stud_count = { value = 20, unit = "count", class = "document", tier = "layout", 
 [guards]
 gap = { value = 2, unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the guards lie on the edges of both covers, outside the bolts (the shape notes: 692 and 772 from the middle)." }
 sheet = { value = [1100, 1.2, 50], unit = "mm", range = 50, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own (the facts' mass): long, thick, and where they begin back from the fixed cover's front face." }
+beads = { value = [450, 8, 40], unit = "mm", range = 50, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: beads pressed along the sheet to stiffen it, evenly over its narrow middle: about how far apart, how deep, how wide." }
 hem = { value = 4, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the sheet rolled over at both ends, the radius of the roll." }
 hooks = { value = [30, 5, 300, 800], unit = "mm", range = 50, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two flat hooks at the top of each guard, lying on the top bolt: wide, thick, and how far back from the guard's front end." }
 
@@ -79,3 +80,7 @@ long_bolts_2 = { value = [[0, 0.6, 0]], unit = "m", range = 0.2, class = "docume
 movable_cover = { value = [[-1.0, 0, 0]], unit = "m", range = 0.045, class = "document", tier = "layout", evidence = "[1] p. 1: rolled back on the carrying bar towards the column, 1,045 at most; about 1.0 m in the job." }
 plate = { value = [[-0.45, 0, 0]], unit = "m", range = 0.2, class = "document", tier = "cosmetic", evidence = "[2] p. 20: the last plate pushed back along the bars into the room the cover left. Off the bars it comes only tilted, which straight moves cannot show." }
 plate_gasket = { value = [[0.2, 0, 0]], unit = "m", range = 0.1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own. Its gasket out of its groove, off the face of the plate." }
+
+# Where people stand to work at it (spec [work]).
+[people]
+decks = { value = [1200, 2400], unit = "mm", range = 200, class = "assumed", basis = "convention", tier = "layout", evidence = "Job notes: platforms on both long sides at about these heights, the upper one with a rail or a harness; our own." }
