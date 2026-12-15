@@ -167,8 +167,8 @@ Never import another asset's `src/`. **Five rules for looks:**
    part touches what holds it, also taken apart.
 3. **Materials tell the parts apart, in mid tones.** Paint like the pump's stand (`#6f8794`), cast iron darker and rougher, machined
    steel lighter, dull copper, dark rubber; a clear part gets `opacity`. Never one colour for the whole machine, nothing saturated; a
-   marker is small and dull. A cut face takes its own material mixed half with a warm tone (the page's rule, not yours to change): what
-   must be told apart in the cut needs a node or material of its own.
+   marker is small and dull. A cut face takes its own material mixed half with a warm tone, and two parts that touch in the cut get
+   different shades of it (the page's rule, not yours to change): what must be told apart in the cut needs a node of its own.
 4. **One cut explains what it does, and is right.** The wedge on its seats, the contacts apart, the water's way at least as wide as the
    bore, no dead pocket. What must stay in the cut lies behind the plane, or the job step keeps it `whole`.
 5. **Every view holds up.** The whole is not mostly one plain surface; taken apart is no cloud of bolts; the close-up is the part that

@@ -4,9 +4,10 @@
 import * as THREE from "three";
 import { OUTSIDE, viewsOf, type View } from "../../shared/manifest.ts";
 import { inside } from "../../shared/ground.ts";
-import type { Field, Place, Run, World } from "../../shared/simulation.ts";
+import type { Field, Place, Run, Simulation, World } from "../../shared/simulation.ts";
 import { moveParts, turned } from "./component-view.ts";
 import { BLURS, blur, type Blur } from "./drive-blur.ts";
+import { Dash } from "./drive-screen.ts";
 import { chance, DARK, Ground, surroundings, thing, type Around } from "./drive-look.ts";
 import type { PlacedAsset } from "./room-assets-renderer.ts";
 
@@ -112,8 +113,10 @@ export class Yard {
   private fields: Loose[] = []; private readonly things = new Map<string, Standing>(); /** Those one can be in; whether the eye is, how much it has got used to that, and the lamp. */ private rooms: Standing[] = []; private inside = 0; private dark = 0; private lamp?: THREE.SpotLight; /** The loads of the model by their nodes' names, each with the middle of its underside in its own axes. */ private readonly loads = new Map<string, { o: THREE.Object3D; under: THREE.Vector3 }>(); private tool?: THREE.Object3D; private corners: THREE.Vector3[] = []; private heading = 0; private around?: Around; private readonly size = new THREE.Vector3(); private readonly middle = new THREE.Vector3(); private run!: Run;
   /** The machine's longest side, m, and how much smaller or larger that is than usual. */ private readonly long: number; private readonly scale: number; /** The ground itself, the largest field; how high the machine is above it, m. */ private earth!: World["fields"][number]; private air = 0;
   /** What turns on and on, in groups that turn alike: how far round each is, and the discs of those that have blades. */ private readonly turns: { nodes: readonly string[]; angle: number; blurs: Blur[] }[]; private readonly calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run, turning: readonly (readonly string[])[] = []) {
-    this.views = viewsOf(model.asset.manifest.datums); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  /** The machine's own screen, and the camera whose picture it shows going backwards: the one whose view is a mirror's. */ readonly dash?: Dash; private readonly behind = new THREE.PerspectiveCamera(60, 1, .08, 3000);
+  constructor(private readonly renderer: THREE.WebGLRenderer, readonly model: PlacedAsset, run: Run, turning: readonly (readonly string[])[] = [], dash?: Simulation["dash"]) {
+    this.views = viewsOf(model.asset.manifest.datums); const screen = dash && model.objects.get(dash.on); if (screen) { this.dash = new Dash(screen); this.behind.aspect = this.dash.shape; this.behind.fov = radToDeg(this.views.find((v) => v.mirror)?.high?.[0] ?? 1); this.behind.updateProjectionMatrix(); }
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     // the model is placed by a point of its floor; here its own origin stands where the run says
     const [x, y, z] = model.release.anchor, own = new THREE.Group(); own.position.set(x, z, -y); own.add(model.holder); this.machine.add(own); this.scene.add(this.machine, this.falling.mesh); for (const l of model.screenLights) l.removeFromParent();
     this.machine.updateMatrixWorld(true); for (const c of model.asset.manifest.components) { const o = c.tags.includes(LOADS.tag) && c.id.startsWith(LOADS.node) && model.objects.get(c.id); if (o) { const all = corners(o), [a, b] = [all[0]!, all[7]!]; this.loads.set(c.id, { o, under: new THREE.Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, a.z) }); } }
@@ -215,11 +218,12 @@ export class Yard {
     }
     const up = Math.max(0, this.air - LOW), f = new THREE.Vector3(1, 0, 0).applyQuaternion(machine.quaternion); c.near = near; c.far = around?.rise(up, c.position) ?? c.far; around?.shine(new THREE.Vector3(m.x + f.x * 5, m.y, m.z + f.z * 5), up); c.updateProjectionMatrix();
     c.updateMatrixWorld(); const middle = on && view.head && this.tool ? this.corners[0]!.clone().lerp(this.corners[7]!, .5).applyMatrix4(this.tool.matrixWorld).applyMatrix4(c.matrixWorldInverse) : undefined; this.away = !!middle && middle.z < 0 && middle.applyMatrix4(c.projectionMatrix).y > 1;
+    const rear = on && !view.mirror && this.dash && this.model.objects.get(this.views.find((v) => v.mirror)?.node ?? ""); if (rear) { rear.getWorldPosition(this.behind.position); rear.getWorldQuaternion(this.behind.quaternion).multiply(AHEAD); this.dash!.lookBack(renderer, this.scene, this.behind, c); }
     renderer.setRenderTarget(into); renderer.render(this.scene, c); renderer.setRenderTarget(null);
   }
   /** Whether the head or the outside camera is still on its way, or the eye not yet used to the dark. */
   get turning() { return this.dark !== this.inside || this.head.aside !== this.look.aside || this.head.up !== this.look.up || this.eye === OUTSIDE && (!!this.look.aside || Math.abs(this.left) > 1e-6); }
-  dispose() { this.lamp?.target.removeFromParent(); this.lamp?.removeFromParent(); this.lamp?.dispose(); for (const t of this.turns) for (const b of t.blurs) b.dispose(); for (const f of this.fields) f.dispose(); this.put([]); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.model.dispose(); }
+  dispose() { this.lamp?.target.removeFromParent(); this.lamp?.removeFromParent(); this.lamp?.dispose(); for (const t of this.turns) for (const b of t.blurs) b.dispose(); for (const f of this.fields) f.dispose(); this.put([]); this.falling.dispose(); this.around?.dispose(); this.ground.dispose(); this.dash?.dispose(); this.model.dispose(); }
 }
 /** The corners of the box round a part, in its own axes. */
 function corners(o: THREE.Object3D) {

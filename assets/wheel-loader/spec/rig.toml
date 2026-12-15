@@ -24,7 +24,8 @@ cab_light   = { color = "#bfbab0", metallic = 0.0, roughness = 0.60 }   # pale w
 tyre_black  = { color = "#35373a", metallic = 0.0, roughness = 0.90 }   # matt deep grey, rubber and mesh only: tyres, flaps, hoses, pedals, grilles
 edge_steel  = { color = "#8d9092", metallic = 0.6, roughness = 0.50 }   # scraped bare: the bucket's inside, the edge
 steel_dark  = { color = "#54585c", metallic = 0.4, roughness = 0.60 }   # shafts, pumps, the joint's pins, drums over the engine
-rod_bright  = { color = "#c9cdd0", metallic = 0.9, roughness = 0.15 }   # chromed rods, mirrors
+rod_bright  = { color = "#c9cdd0", metallic = 0.9, roughness = 0.15 }   # chromed rods
+mirror_glass = { color = "#eef1f2", metallic = 1.0, roughness = 0.03 }   # shows the sky and the ground round it
 engine_green = { color = "#5d6f5f", metallic = 0.1, roughness = 0.60 }  # the engine's block, dull
 engine_grey = { color = "#7d8488", metallic = 0.2, roughness = 0.60 }   # gearbox, coolers
 rail_orange = { color = "#d4692c", metallic = 0.0, roughness = 0.55 }   # rails, first steps, beacon
@@ -193,16 +194,13 @@ joints = ["J_throttle"]
 from = [150, 20]
 parent = "C_cab"
 group = "cab"
-label = "Screens"
+label = "Screens, beside the driver and behind the steering wheel"
+[nodes.S_main_screen]
+parent = "C_screens"
+group = "cab"
+label = "Picture of the large screen"
 pos = ["screen.main[0] + layout.drawn[0]", "screen.main[1]", "screen.main[2] + layout.drawn[1]"]
 rpy = ["0", "0", "-screen.turn"]
-[nodes.C_screen_small]
-from = [160, 25]
-parent = "C_cab"
-group = "cab"
-label = "Screen behind the steering wheel"
-pos = ["screen.small[0] + layout.drawn[0]", "screen.small[1]", "screen.small[2] + layout.drawn[1]"]
-rpy = ["0", "screen.small_lean", "0"]
 [nodes.C_mirrors]
 parent = "C_cab"
 group = "cab"
