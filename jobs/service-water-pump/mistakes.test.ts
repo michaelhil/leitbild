@@ -38,9 +38,9 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the outlet valve opened to fill the pipe as soon as the head is back, the stuffing box still off", (j) => ends(j, OUTLET, "start", "head-on"), /head-on: "Outlet valve locked shut, head empty" ends while a part is out that needs it: stuffing box/],
   ["the bearing and the coupling half back on, the stuffing box still on the floor", (j) => { s(j, "box-in").on = ["thrust-bearing", "coupling-pump-half"]; }, /box-in: the thrust bearing in its housing goes back before the stuffing box, which then cannot/],
   ["the bowls let down into the open hole, and nobody asks whether it is fenced", (j) => { delete s(j, "bowls-in").hold; }, /bowls-in: before the bowl assembly goes back: "Floor opening fenced"/],
+  ["the pump never set on the beams: the head unbolted with the pump hanging on the crane", (j) => drop(j, "on-beams"), /head-off: "Head guided clear of the shaft" is said before "Pump stands on the beams", which has to come first/],
 ];
 const MISSED: [string, (j: Job) => void][] = [
-  ["the pump never set on the beams: the head unbolted with the pump hanging on the crane, and the head's hold still says it stands on them", (j) => drop(j, "on-beams")],
   ["the hold-down nuts and the outlet flange not undone: the crane pulls at the floor and the pipe", (j) => drop(j, "free-head")],
   ["no fence round the hole, and the question whether it is fenced answered yes all the same", (j) => drop(j, "fence")],
   ["no rigger at the lifts of the sections, though it is the rigger who is asked", (j) => { for (const id of SECTIONS) s(j, id).who = ["1 fitter", "1 crane driver"]; }],

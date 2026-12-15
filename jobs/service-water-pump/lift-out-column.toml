@@ -143,7 +143,7 @@ say = "Take out the screws between head and column, from below: they sit 0.38 m 
 off = ["discharge-head"]
 on = ["cover"]
 lift = "crane"
-hold = { ask = "Does the pump stand on the beams with the hook slack, are all the screws out, and is somebody guiding the head clear of the shaft?", by = "the rigger", then = ["Pump stands on the beams"] }
+hold = { ask = "Are all the screws out, the hook slack over the beams, and somebody at the head to guide it clear of the shaft?", by = "the rigger", then = ["Head guided clear of the shaft"] }
 critical = "The pipe is open: what falls into it goes ten metres down into the pump."
 wrong = "The head swings against the shaft: a bent shaft is scrap."
 who = ["2 fitters", "1 rigger", "1 crane driver"]
@@ -341,10 +341,10 @@ say = "Cover off, the head over the shaft and onto the column, its screws in fro
 off = ["cover"]
 on = ["discharge-head"]
 lift = "crane"
-hold = { ask = "Is everybody clear of the hole, and the head guided clear of the shaft?", by = "the rigger", then = ["Pump stands on the beams"] }
+hold = { ask = "Is everybody clear of the hole, and the head guided clear of the shaft?", by = "the rigger", then = ["Pump stands on the beams", "Head guided clear of the shaft"] }
 critical = "The pipe is open until the head sits on it."
 wrong = "A pump pulled to its pipe runs its shaft crooked."
-ends = ["Pump stands on the beams"]
+ends = ["Pump stands on the beams", "Head guided clear of the shaft"]
 who = ["2 fitters", "1 rigger", "1 crane driver"]
 hours = [2, 2]
 
