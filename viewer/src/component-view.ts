@@ -123,7 +123,7 @@ export class ComponentView {
    *  was seen. `seen`: what was drawn last, nothing yet of a new model: then there is no way to show. */
   private frame = 0; private move?: { from: [THREE.Vector3, THREE.Vector3]; start: number }; private seen?: [THREE.Vector3, THREE.Vector3];
   /** What the page framed last, from which side: framed again when the picture's size changes. Or, once a person has turned it, where they left it. */
-  private framed?: { nodes: readonly string[]; away: THREE.Vector3; outs?: readonly (Out | undefined)[] }; private kept?: readonly number[];
+  private framed?: { nodes: readonly string[]; away: THREE.Vector3; outs?: readonly (Out | undefined)[]; poses?: readonly Look["pose"][] }; private kept?: readonly number[];
   private held = false; private turning = false; private timer = 0;
   private readonly watch: ResizeObserver;
   /** Which node a pick on a mesh means (component-app.ts knows the parts). */
@@ -233,15 +233,16 @@ export class ComponentView {
   }
   /** Turns the camera to the whole model (and the person beside it), to somebody at work in the open and the points they look for, or to one part with some of what is round it, as near as every
    *  corner of its box stays in the picture: from the side it is seen from now, or from `from`. `outs`: with the parts this far out, in
-   *  each of them. At once, when nothing has been drawn yet. */
-  fit(node?: string | readonly string[], from?: Side, outs?: readonly (Out | undefined)[]) {
+   *  each of them; `poses`: with the joints at each of these, so that what moves stays framed whenever the picture is framed again. At once,
+   *  when nothing has been drawn yet. */
+  fit(node?: string | readonly string[], from?: Side, outs?: readonly (Out | undefined)[], poses?: readonly Look["pose"][]) {
     if (!this.placed) return;
-    this.framed = { nodes: [node ?? []].flat(), away: new THREE.Vector3(...(from?.every(Number.isFinite) ? from : this.side())).normalize(), outs }; this.kept = undefined; this.settled();
+    this.framed = { nodes: [node ?? []].flat(), away: new THREE.Vector3(...(from?.every(Number.isFinite) ? from : this.side())).normalize(), outs, poses }; this.kept = undefined; this.settled();
     this.move = still() || !this.seen ? undefined : { from: this.seen, start: performance.now() }; this.aim(); this.draw();
   }
   /** Puts the camera where what is framed fills the picture as it is now. */
   private aim() {
-    const { nodes, away, outs = [this.look.out] } = this.framed!, open = !nodes.length && this.sight.children.length && this.space, boxes = open ? [open] : outs.flatMap((out) => { this.part(out); return nodes.length ? nodes.map((n) => this.bounds(n)) : this.room && !this.ways.length ? [this.room] : [...(this.room ? [this.room] : []), ...[...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m))]; }); this.part(this.look.out);
+    const { nodes, away, outs = [this.look.out], poses = [undefined] } = this.framed!, open = !nodes.length && this.sight.children.length && this.space, boxes = open ? [open] : poses.flatMap((pose) => { if (pose) this.posed(pose); return outs.flatMap((out) => { this.part(out); return nodes.length ? nodes.map((n) => this.bounds(n)) : this.room && !this.ways.length ? [this.room] : [...(this.room ? [this.room] : []), ...[...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m))]; }); }); this.part(this.look.out); if (poses[0]) this.posed(this.look.pose);
     // what a part leaves stays in the picture, across the whole width of the model
     if (nodes.length && outs.length > 1) boxes.push(new THREE.Box3(new THREE.Vector3(this.box.min.x, boxes[0]!.min.y, this.box.min.z), new THREE.Vector3(this.box.max.x, boxes[0]!.max.y, this.box.max.z)));
     const b = boxes.reduce((all, x) => all.union(x), new THREE.Box3()), mid = new THREE.Vector3(), cut = this.look.cut;
@@ -393,10 +394,11 @@ export class ComponentView {
     const b = new THREE.Box3(); if (node) for (const m of this.under(node)) b.union(this.built.get(m)!);
     const [lo, hi] = this.ends(a), [first, last] = this.ends(a, b.isEmpty() ? this.box : b), zero = -first / (last - first), at = a !== "z" && zero > .2 && zero < .8 ? 0 : (first + last) / 2; return { axis: a, away, at: (at - lo) / (hi - lo) };
   }
+  private posed(pose: Look["pose"]) { this.placed!.apply({ x: 0, y: 0, yaw: 0, pose } as Parameters<PlacedAsset["apply"]>[0], false); this.placed!.holder.updateMatrixWorld(true); }
   /** The camera square to a cut; a level one from steeply above (or below), on the side of `from` or of where it stands now. */
-  face(cut: NonNullable<Look["cut"]>, node?: string, from?: Side) {
+  face(cut: NonNullable<Look["cut"]>, node?: string, from?: Side, poses?: readonly Look["pose"][]) {
     const [east, , south] = from ?? this.side(), flat = .45 / (Math.hypot(east, south) || 1), k = cut.away;
-    this.fit(node, cut.axis === "x" ? [k, .06, 0] : cut.axis === "y" ? [0, .06, -k] : [east * flat, k, south * flat]);
+    this.fit(node, cut.axis === "x" ? [k, .06, 0] : cut.axis === "y" ? [0, .06, -k] : [east * flat, k, south * flat], undefined, poses);
   }
   /** The two ends of a box, the model's without one, along one of the model's axes. */
   private ends(a: Axis, { min, max } = this.box): [number, number] { return a === "x" ? [min.x, max.x] : a === "y" ? [-max.z, -min.z] : [min.y, max.y]; }

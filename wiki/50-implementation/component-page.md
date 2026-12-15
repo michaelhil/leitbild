@@ -100,7 +100,7 @@ go and what is so from then on (`hold`), why it is critical (`critical`), what c
 `ends`), who and how long (`who`, `hours`), and whether the model is cut open to show it (`cut`). A hold always comes before its step.
 
 Where nothing comes off but something is turned, pushed or opened, a step sets joints of the model: `set = { J_breaker = "200 mm" }`, or
-`"85 deg"`; the picture moves them one after the other. The job itself says with the same word where each of them stands before the first
+`"85 deg"`; the picture moves them one after the other, and frames what is shown as it stands at both ends. The job itself says with the same word where each of them stands before the first
 step. What must be so before such a step is a list among the component's facts (`before-racking`), and the step names it:
 `needs = ["before-racking"]`. The page shows that list under the step.
 
