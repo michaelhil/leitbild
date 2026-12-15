@@ -38,6 +38,11 @@ const FOV = 30, TURN_MS = 480, REST_MS = 200, START: Side = [.86, .3, 1], { clam
 /** Where the camera stands, seen from the model: east, up, south in the picture. */
 export type Side = [number, number, number];
 /** The side that the first two numbers of eye() mean: degrees round the model from its x towards its y, and degrees up. */
+/** The side that the parts come out on, where the usual one hardly shows it. */
+export function outSide(ways: readonly ManifestWay[], usual: Side): Side {
+  let x = 0, z = 0; for (const { moves } of ways) { const a = moves.reduce((s, m) => s + m[0], 0), b = moves.reduce((s, m) => s - m[1], 0), long = Math.hypot(a, b); if (long > .05) { x += a / long; z += b / long; } }
+  const all = Math.hypot(x, z), [east, , south] = usual; return all < ways.length * .4 || (x * east + z * south) / all / Math.hypot(east, south) > .25 ? usual : [x / all, .53, z / all];
+}
 export const sideAt = (azimuth: number, elevation: number): Side => { const a = degToRad(azimuth), e = degToRad(clamp(elevation, -89.99, 89.99)); return [Math.cos(e) * Math.cos(a), Math.sin(e), -Math.cos(e) * Math.sin(a)]; };
 /** Where a standing person is: somebody of so much height, wherever the arms are. */
 const standing = (x: number, y: number, z: number, height: number) => new THREE.Box3(new THREE.Vector3(x - .32, y, z - .32), new THREE.Vector3(x + .32, y + height + .06, z + .32));
@@ -252,6 +257,16 @@ export class ComponentView {
     this.framed = { nodes: [node ?? []].flat(), away: new THREE.Vector3(...(from?.every(Number.isFinite) ? from : this.side())).normalize(), outs, poses }; this.kept = undefined; this.settled();
     this.move = still() || !this.seen ? undefined : { from: this.seen, start: performance.now() }; this.aim(); this.draw();
   }
+  /** Of these sides the one from which most of the points are seen past the model through a gap of some width (as well a little to
+   *  either side), the first of equals. */
+  clearest(sides: readonly Side[], points: readonly (readonly [number, number, number])[]): Side {
+    const ray = new THREE.Raycaster(), solid = (this.placed?.parts ?? []).filter((m) => m.visible), up = new THREE.Vector3(0, 1, 0);
+    const free = sides.map((s) => points.filter(([x, y, z]) => [-.14, 0, .14].every((turn) => {
+      const way = new THREE.Vector3(...s).normalize().applyAxisAngle(up, turn), from = new THREE.Vector3(x, z, -y).add(this.placed!.modelFrame.position).addScaledVector(way, .05);
+      ray.set(from, way); return !ray.intersectObjects(solid, false).length;
+    })).length);
+    return sides[free.indexOf(Math.max(...free))]!;
+  }
   /** Puts the camera where what is framed fills the picture as it is now. */
   private aim() {
     const { nodes, away, outs = [this.look.out], poses = [undefined] } = this.framed!, open = !nodes.length && this.sight.children.length && this.space, boxes = open ? [open] : poses.flatMap((pose) => { if (pose) this.posed(pose); return outs.flatMap((out) => { this.part(out); return nodes.length ? nodes.map((n) => this.bounds(n)) : this.room && !this.ways.length ? [this.room] : [...(this.room ? [this.room] : []), ...[...this.own.keys()].map((m) => new THREE.Box3().expandByObject(m))]; }); }); this.part(this.look.out); if (poses[0]) this.posed(this.look.pose);
@@ -369,7 +384,7 @@ export class ComponentView {
     const at = (out: number, v: number, z: number) => new THREE.Vector3(p.x + out * c - v * s, z, -(p.y + out * s + v * c));
     // a floor under the model is the picture's own; on anything higher somebody stands as on a platform
     if (!o && foot < ground + .01) this.floor.position.y = Math.min(ground, foot);
-    else { const deck = new THREE.Mesh(new THREE.BoxGeometry(.7, .04, 1.1), new THREE.MeshStandardMaterial({ color: 0x9aa39f, roughness: .8 })); deck.position.copy(at(.37, 0, w.feet - .02)); deck.rotation.y = turn; deck.receiveShadow = deck.castShadow = true; this.sight.add(deck); }
+    else { const q = Math.PI / 2, square = o ? turn : Math.round(turn / q) * q, high = Math.max(.04, w.feet - (ground - this.sight.position.y)), deck = new THREE.Mesh(new THREE.BoxGeometry(.7, high, 1.1), new THREE.MeshStandardMaterial({ color: 0x9aa39f, roughness: .8 })); deck.position.set(p.x + .37 * Math.cos(square), w.feet - high / 2, -(p.y + .37 * Math.sin(square))); deck.rotation.y = square; deck.receiveShadow = deck.castShadow = true; this.sight.add(deck); }
     if (o) this.edge(o, at, w); for (const q of w.points) this.dot(new THREE.Vector3(q.at[0], q.at[2], -q.at[1]), q.seen);
     const here = this.someone?.object(); if (here?.visible) this.people.position.y = foot; this.draw();
   }

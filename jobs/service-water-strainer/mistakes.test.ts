@@ -25,7 +25,8 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the cover lifted without asking whether all bolts hang clear", (j) => { delete s(j, "cover-off").hold; }, /cover-off: before the [^:]* is lifted: "All swing bolts hang clear"/],
   ["the cover lifted without lifting gear", (j) => { delete s(j, "cover-off").lift; }, /cover-off: the [^:]* can weigh \d+ kg, and the step does not say what lifts it/],
   ["one person at the crane", (j) => { s(j, "cover-off").who = ["1 rigger"]; }, /cover-off: something is lifted with gear, and the step does not name at least two people/],
-  ["the dome lifted before the cover stands firm", (j) => { delete s(j, "dome-off").hold; }, /dome-off: before the [^:]* is lifted: "Cover stands on trestles under the ring"/],
+  ["the dome lifted before the cover stands firm", (j) => { delete s(j, "cover-off").then; }, /dome-off: before the [^:]* is lifted: "Cover stands on trestles under the ring"/],
+  ["the bolts of the ring out before the slings hold the dome", (j) => { delete s(j, "dome-off").hold; }, /dome-off: before the [^:]* is lifted: "Slings on the dome, slack taken"/],
   ["the dome lifted with the bolts of the ring still in", (j) => { s(j, "dome-off").off = ["cover/dome"]; s(j, "dome-on").on = ["cover/dome"]; }, /dome-off: the [^:]* cannot come off with the [^:]* still on/],
   ["the dome put back over a screen nobody passed", (j) => { delete s(j, "dome-on").hold; }, /dome-on: before the [^:]* goes back: "Screen clean and undamaged"/],
   ["the dome lowered over hands without a stop", (j) => { delete s(j, "dome-on").hold; }, /dome-on: this step is critical, and nobody is asked before it/],
@@ -37,6 +38,7 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["filled before the bolts are back", (j) => move(j, "fill", "bolts-in"), /fill: "Shut off and drained" ends while a part is out that needs it/],
   ["the locks off before it is filled", (j) => move(j, "reconnect", "fill"), /reconnect: "Drive isolated, locked and proved dead" ends before "Shut off and drained", which has to end first/],
   ["the job ends with the drive still isolated", (j) => drop(j, "reconnect"), /at the end: "Drive isolated, locked and proved dead" is still so/],
+  ["the bolts loosened by one person alone", (j) => { s(j, "bolts-out").who = ["1 fitter"]; }, /bolts-out: this step is critical, and it does not name at least two people/],
 ];
 const MISSED: [string, (j: Job) => void][] = [
   ["drained before the drive is isolated, so that the arm turns dry", (j) => move(j, "drain", "isolate-drive")],
@@ -52,7 +54,6 @@ const MISSED: [string, (j: Job) => void][] = [
   ["the screen scraped with a wire brush", (j) => { s(j, "clean").say = "Scrape the screen with a wire brush."; }],
   ["the wrench left on the shaft", (j) => { s(j, "turn-arm").say = "Turn the arm once round with a wrench on the shaft."; }],
   ["filled fast", (j) => { s(j, "fill").say = "Open the inlet fully."; }],
-  ["the bolts loosened by one person alone", (j) => { s(j, "bolts-out").who = ["1 fitter"]; }],
   ["the go-ahead given by the one who did the work", (j) => { for (const x of j.steps) if (x.hold) x.hold.by = "the fitter at the work"; }],
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };

@@ -2,7 +2,7 @@
 title: The component page
 tldr: The page /components/ shows every component of the library on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work, and runs its simulation. Its address says all that is shown, so any view can be sent as a link.
 status: living
-updated: 2026-12-14
+updated: 2026-12-15
 tags: [components, viewer, links, jobs, briefing, reach, simulation]
 ---
 
@@ -17,14 +17,17 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
 - The panel is as wide as its edge is dragged; dragged narrow, it folds away, and a tab brings it back.
 - Nothing on the page knows a component by name. Each is one card (`shared/component-card.ts`), written at build from the shared
   library and the model's description file by `generator/component-cards.ts`.
-- The list has three groups: the shared components of a power plant, the workplace, and the types of Leitbild's plant simulation, which have
-  no shape. Where the library says that a component runs in an app's demo, the page links to it.
+- The list stands under headings: the workplace, the types of Leitbild's plant simulation, which have no shape, and for each shared
+  component the one it names itself: `[carried.synergon] group = "…"` in its `component.toml` in Leitbild, "Power plant" where it says nothing.
+  Its card says `shared`, and the tests for shared components go by that, not by the heading. Where the library says that a component runs in an app's demo, the page links to it.
 - **Cut open** and **Take apart** work on any model that has closed solids and a `[ways]` table ([the asset contract](../40-method/asset-contract.md), section 5).
   A cut face is flat and unlit: its part's material colour mixed half and half with one warm section tone, so that what is cut shows at a
   glance and which material too (copper stays copper, steel turns a warm light grey, paint stays paint: the model does not say what is
   under it); a clear material is not filled, and its far side is drawn, so that what it holds (acid in a jar) stays seen. A dark line round
   each face keeps neighbours of one material apart; a chosen part is tinted as it is outside. Taken apart, the part that is coming out, or
   came out last, is tinted; once all are out none is, and each shows its own material.
+  Taken apart, the model is seen from the side its parts come out on, where the usual side hardly shows them, and nobody stands beside it; on a part
+  the button is there only where that part comes out. A part, or the first step of a job about it, is seen from the side its spec names (`from`), if it names one.
 - **Jobs** are files of steps, `jobs/<component>/<job>.toml`. They are held against the component's facts and against its model, played
   in the picture, and shown as a briefing.
 - **See and reach** says, for work done through an opening, how far below it a platform has to be for a small woman and a tall man to see
@@ -123,10 +126,14 @@ The check refuses a job in which
 - a step is critical and nobody is asked before it, or the lock that keeps it from running goes on or comes off and nobody is asked;
 - a part heavier than 25 kg (ISO 11228-1, one person), with what rides on it, moves without lifting gear, with gear that carries less than it can weigh, or with
   fewer than two people there;
+- a part that held back pressure (`holds-pressure`) comes off, or an opening is left, in a step that is not called critical;
 - an opening is left uncovered, a cover is left on, a part is left off, a joint does not end where it stood before the work or where the job says it leaves it;
 - a step needs a list of sentences, and one of them is not so, has ended since, or came true out of the order of the list; or the step is not
   called critical;
 - a joint is set that the model does not have, that only follows another, or past its end (this one stops the build of the library);
+- a step shows a part that is already off;
+- a critical step does not name at least two people;
+- a hold answers what is asked before a part is lifted while what has to come off before that part is still on;
 - a hold gives a sentence nobody asks for, so that nobody would miss it.
 
 `bun tools/jobs.ts` runs it, with the parts moving through the 3-D model in the job's own order, out and back; `bun run check` does too. It
@@ -160,8 +167,10 @@ test measures them again.
 the person stands. The rule is the same without the wall: an opening with no sides and no top, whose lower edge is the part that is reached
 over, if there is one. The build measures that part: how high it comes, and how far from the body it ends; once it is taken out
 before the part that is worked on (`[ways]`) there is nothing to reach over. There is one floor, so there is no slider: for each of the two
-people the page says seen or hidden, and within reach or not and by how many centimetres. Nothing has to come off for work in the open, so
+people the page says seen or hidden, and within reach or not and by how many centimetres: upright where that is enough, else leaning as far as the back allows.
+Nothing has to come off for work in the open, so
 the picture shows the whole component; through an opening, what comes out before the part worked on is gone.
+A deck or work platform is drawn as a block from its floor down to the ground. The picture looks at the work from the side, of four round the person, from which most points are seen through a gap.
 
 What it says of the pump: both see all the nuts of the first seal from 0.96 to 1.10 m below the openings, and nobody reaches them by
 hand: the job has them loosened and tightened with a stud tensioner on a long arm. The bolts of the second and third seal are in sight from 0.94 to 1.28 m; whether they can be reached is too close to call.

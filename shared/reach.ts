@@ -11,8 +11,8 @@ import type { ManifestWork } from "./manifest.ts";
  *  the shoulder joint and the hip joint; the straight arm from the shoulder joint to the knuckles; half the depth of the chest. Metres. */
 export interface Body { id: string; label: string; means: string; sex: "female" | "male"; shape: Record<string, number>; eye: number; shoulder: number; hip: number; arm: number; half: number }
 export const BODIES: readonly Body[] = [
-  { id: "P5 woman", label: "Small woman", means: "1.53 m, one woman in twenty is shorter", sex: "female", shape: { stature: 1525, mass: 58.3 }, eye: 1.449, shoulder: 1.214, hip: .826, arm: .563, half: .119 },
-  { id: "P95 man", label: "Tall man", means: "1.87 m, one man in twenty is taller", sex: "male", shape: { stature: 1870, mass: 96.6 }, eye: 1.779, shoulder: 1.513, hip: 1.05, arm: .698, half: .133 },
+  { id: "P5 woman", label: "Small woman", means: "1.53 m, shorter than 19 in 20 US women", sex: "female", shape: { stature: 1525, mass: 58.3 }, eye: 1.449, shoulder: 1.214, hip: .826, arm: .563, half: .119 },
+  { id: "P95 man", label: "Tall man", means: "1.87 m, taller than 19 in 20 US men", sex: "male", shape: { stature: 1870, mass: 96.6 }, eye: 1.779, shoulder: 1.513, hip: 1.05, arm: .698, half: .133 },
 ];
 
 /** Nearer to the limit than what the model's own sizes can be off is no answer. */

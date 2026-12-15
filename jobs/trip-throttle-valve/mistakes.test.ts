@@ -48,13 +48,13 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the breaker left locked at the end", (j) => { delete s(j, "motor").ends; }, /at the end: "Breaker of the valve's motor opened, locked and tagged" is still so/],
   ["lock and tag off without asking the control room", (j) => { delete s(j, "motor").hold; }, /motor: "Breaker of the valve's motor opened, locked and tagged" begins or ends here, and nobody is asked before it/],
   ["lock and tag off before the trip lamp is seen out", (j) => { s(j, "motor").hold!.then = []; }, /motor: "Breaker of the valve's motor opened, locked and tagged" ends, and nobody has said yet: "Control room sees the trip lamp out"/],
+  ["one person alone at the opening, nobody at the knob", (j) => { s(j, "open").who = ["1 operator"]; }, /open: this step is critical, and it does not name at least two people/],
 ];
 const MISSED: [string, (j: Job) => void][] = [
   ["the wheel turned open first, the wrong way", (j) => { s(j, "latch").say = s(j, "latch").say.replace("turn the wheel shut, clockwise", "turn the wheel open, anticlockwise"); }],
   ["the rod pushed towards the turbine", (j) => { s(j, "rod").say = s(j, "rod").say.replace("towards the valve", "towards the turbine"); }],
   ["the lamp trusted instead of the latch", (j) => { s(j, "look-latch").say = "Ask the control room whether the lamp shows it shut."; }],
   ["a bar allowed on the wheel", (j) => { s(j, "open").wrong = "Use a bar if it is heavy."; }],
-  ["one person alone at the opening, nobody at the knob", (j) => { s(j, "open").who = ["1 operator"]; }],
   ["standing on the insulation", (j) => { s(j, "look").say = s(j, "look").say.replace("never on the insulation of the pipe", "on the insulation of the pipe if that is easier"); }],
   ["opened fast against steam", (j) => { s(j, "open").say = s(j, "open").say.replace("open it a little at a time, while the control room calls out the speed", "open it in one go"); }],
   ["the control room kept from tripping while the valve is opened", (j) => { delete s(j, "look-latch").ends; s(j, "motor").ends = ["Control room: nobody presses trip while hands are in the linkage", ...s(j, "motor").ends!]; }],

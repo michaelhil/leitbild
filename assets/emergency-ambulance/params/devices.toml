@@ -1,0 +1,160 @@
+# Medical devices and oxygen. Every thing in its own frame: the middle of its place's underside (params/layout.toml), x along the vehicle,
+# y to its left side, z up. Outside sizes are those of one published device of the kind; every shape is our own, so that no maker's device
+# is copied. A list's evidence says what its numbers are, in order. "Right" and "left" are as somebody in the aisle sees them.
+
+# ---- monitor and defibrillator
+[monitor]
+size = { value = [0.305, 0.195, 0.296], unit = "m", class = "document", tier = "critical", evidence = "Brochure of a monitor with defibrillator, p. 2: width, depth, height." }
+shift = { value = [0.05, 0.035, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the case stands right of the middle of its place, so that the pouch has room on the left, how far towards the wall, and its tray's thickness." }
+bracket = { value = [0.05, 0.135, -0.078, 0.139], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its wall bracket: middle, half the tray's width, the tray's front, front of the plate behind the case." }
+side = { value = [[-0.0975, 0.012, 0.014], [0.0975, 0.012, 0.014], [0.0975, 0.222, 0.024], [-0.060, 0.238, 0.018]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own side view within the published depth and height: y, z and radius of each corner. The front leans back a little, as such fronts do." }
+edge = { value = 0.003, unit = "m", class = "invented", tier = "cosmetic", evidence = "How far the case's long edges are broken." }
+guard = { value = [[-0.004, 0.030], [0.002, 0.030], [0.005, 0.026], [0.005, 0.004], [0.001, 0.0], [-0.014, 0.0], [-0.014, 0.006]], unit = "m", class = "invented", tier = "cosmetic", evidence = "Section of the rubber bumper round each end: how far out of the case, how far from its end." }
+seam = { value = [[-0.002, -0.002], [0.0015, -0.002], [0.0015, 0.002], [-0.002, 0.002]], unit = "m", class = "invented", tier = "cosmetic", evidence = "Section of the dark strip round the middle of the case: how far out, from where to where." }
+handle = { value = [0.015, 0.215, 0.288, 0.108, 0.040], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the handle's place in depth, its foot, the middle of its grip (its top is the published height), half its span, its bends." }
+grip = { value = [0.026, 0.016], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width and thickness of a flat grip." }
+front = { value = [-0.120, 0.020, 0.120, 0.214, 0.010, 0.004], unit = "m", class = "invented", tier = "cosmetic", evidence = "Dark front plate: left, lower, right and upper edge on the leaning front, corner, thickness." }
+screen = { value = [-0.029, 0.138, 0.170, 0.128, 0.005, 0.004], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "Screen of 8.4 inches (the same brochure, p. 2) at four to three; middle of it, width, height; width and height of the frame round it are our own." }
+soft_keys = { value = [0.078, 0.190, 0.020, 0.013, 0.004, 5, 0.0, -0.026], unit = "m", class = "invented", tier = "cosmetic", evidence = "Keys beside the screen: first one's middle, width, height, thickness, how many, step across, step up." }
+row_keys = { value = [-0.104, 0.044, 0.023, 0.014, 0.004, 6, 0.0295, 0.0], unit = "m", class = "invented", tier = "cosmetic", evidence = "Keys under the screen, as above." }
+big_keys = { value = [0.104, 0.184, 0.022, 0.026, 0.006, 3, 0.0, -0.034], unit = "m", class = "invented", tier = "cosmetic", evidence = "The three large keys of the defibrillator, as above." }
+knob = { value = [0.019, 0.018, 8, 0.0015], unit = "m", class = "invented", tier = "cosmetic", evidence = "The knob: radius, height, flutes, their depth." }
+knob_at = { value = [0.096, 0.052], unit = "m", class = "invented", tier = "cosmetic", evidence = "Where the knob is on the front." }
+feet = { value = [0.120, 0.070, 0.011, 0.014, 8], unit = "m", class = "invented", tier = "cosmetic", evidence = "Rubber feet: half their spacing both ways, radius, height, sides." }
+pouch = { value = [0.066, 0.125, 0.165, 0.016, 0.022, 0.016], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the cable pouch on the left end: thickness, width, height, corner, place in depth, lower edge." }
+flap = { value = [0.060, 0.002], unit = "m", class = "invented", tier = "cosmetic", evidence = "The pouch's flap: how far it comes down, how far it stands out." }
+cables = { value = [-0.084, 0.0030, 0.0085, 0.012, 0.018, 0.030], unit = "m", class = "invented", tier = "cosmetic", evidence = "Cables: place in depth, radius, radius and length of a plug, how far they rise over the pouch, from one to the next where they go into it." }
+sockets = { value = [0.066, 0.104, 0.150], unit = "m", class = "invented", tier = "cosmetic", evidence = "Heights of the sockets on the left end. The top one, twice as thick, is for the shock electrodes." }
+
+# ---- the wall bracket of monitor and suction unit. Rails and wall: [cabinets] in params/saloon.toml
+[bracket]
+plate = { value = [0.200, 0.0, 0.325, 0.016, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate behind a device, width, lower and upper edge, corner, thickness; it covers both fixing rails. That such devices hang in a charging wall bracket is published, its size is not." }
+tray = { value = [0.004, 0.022], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the tray's sheet, height of its lip." }
+hooks = { value = [0.066, 0.040, 0.036], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the hooks on the rails: distance from the middle, width, height." }
+
+# ---- suction unit
+[suction]
+shift = { value = [0.0, 0.0, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "It stands on its tray." }
+bracket = { value = [0.0, 0.150, -0.046, 0.132], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its wall bracket: middle, half the tray's width, the tray's front, front of the plate behind the case." }
+case = { value = [0.160, -0.030, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Depth of the case as published; own: its front, so that the hose has room before it, and how far its edges are broken." }
+outline = { value = [[-0.165, 0.010, 0.018], [0.165, 0.010, 0.018], [0.165, 0.250, 0.030], [0.000, 0.250, 0.030], [0.000, 0.060, 0.016], [-0.165, 0.060, 0.016]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own front view: x, z and radius of each corner. A foot with the pump housing on its right and room for the canister on its left. Outside size from the directions for use of a portable suction unit, p. 23: 330 wide, 160 deep, 315 high." }
+back = { value = [-0.165, 0.030, 0.060, 0.250, 0.018, 0.024], unit = "m", class = "invented", tier = "cosmetic", evidence = "The wall behind the canister: left, lower, right and upper edge, corner, thickness." }
+handle = { value = [[-0.132, 0.232], [-0.100, 0.282], [0.0, 0.303], [0.100, 0.282], [0.132, 0.232]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the handle, a low bow over the whole case: distance from the middle and height of the points it runs through; its top is the published height less the tray." }
+handle_place = { value = 0.095, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the handle's place in depth." }
+grip = { value = [0.030, 0.014], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width and thickness of the handle." }
+canister = { value = [-0.084, 0.036, 0.060, 22], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the canister stands on the foot, and its sides." }
+jar = { value = [[0.0, 0.0], [0.044, 0.0], [0.048, 0.004], [0.050, 0.104], [0.053, 0.107], [0.053, 0.112], [0.0505, 0.115], [0.051, 0.140], [0.0, 0.140]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the canister turned, radius and height, with three measuring rings. It holds 1.1 l, the published 1 l with some air." }
+lid = { value = [[0.0, 0.136], [0.057, 0.136], [0.057, 0.152], [0.053, 0.158], [0.016, 0.160], [0.014, 0.168], [0.0, 0.168]], unit = "m", class = "invented", tier = "cosmetic", evidence = "Its lid, radius and height." }
+holder = { value = [[0.0, 0.036], [0.0555, 0.036], [0.0555, 0.056], [0.0, 0.056]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the dark band that holds the canister, radius and height." }
+gauge = { value = [0.027, 0.014, 0.004, 18], unit = "m", class = "invented", tier = "cosmetic", evidence = "The vacuum gauge: radius, depth, rim, sides." }
+gauge_at = { value = [0.052, 0.203], unit = "m", class = "invented", tier = "cosmetic", evidence = "Where the gauge is on the front." }
+knob = { value = [0.026, 0.024, 8, 0.002], unit = "m", class = "invented", tier = "cosmetic", evidence = "The large knob for the strength: radius, height, flutes, their depth." }
+knob_at = { value = [0.118, 0.203], unit = "m", class = "invented", tier = "cosmetic", evidence = "Where the knob is on the front." }
+mark = { value = [0.004, 0.002], unit = "m", class = "invented", tier = "cosmetic", evidence = "The dark line on the knob: width, thickness." }
+ticks = { value = [-0.084, 0.128, 0.024, 0.0025, 0.002, 5, 0.0, 0.013], unit = "m", class = "invented", tier = "cosmetic", evidence = "Measuring lines on the canister: first one's middle, width, height, thickness, how many, step across, step up." }
+ticks_front = { value = [-0.0155], unit = "m", class = "invented", tier = "cosmetic", evidence = "Front of the canister, where they are." }
+lamps = { value = [0.038, 0.160, 0.008, 0.005, 0.002, 5, 0.014, 0.0], unit = "m", class = "invented", tier = "cosmetic", evidence = "Small lamps for battery and charge: first one's middle, width, height, thickness, how many, step across, step up." }
+tube = { value = [0.005, 6], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of the clear suction hose, sides." }
+tube_path = { value = [[-0.066, 0.016, 0.210], [-0.062, 0.006, 0.250], [-0.034, -0.032, 0.262], [-0.012, -0.050, 0.222], [-0.006, -0.051, 0.160]], unit = "m", class = "invented", tier = "cosmetic", evidence = "Points the hose runs through from the lid to the coil, between canister and gauge." }
+short_path = { value = [[-0.104, 0.050, 0.210], [-0.102, 0.060, 0.244], [-0.070, 0.078, 0.256], [-0.030, 0.080, 0.234], [0.010, 0.080, 0.215]], unit = "m", class = "invented", tier = "cosmetic", evidence = "Points the short hose runs through from the lid to the pump." }
+coil = { value = [0.082, -0.048, 0.088, 0.052, 2.25, 0.011, 24], unit = "m", class = "invented", tier = "cosmetic", evidence = "The hose wound up on its peg: middle (x, y, z), radius, turns, from turn to turn, steps in a turn." }
+peg = { value = [0.082, 0.128, 0.008, 0.058], unit = "m", class = "invented", tier = "cosmetic", evidence = "The peg for the hose: place on the front, radius, length." }
+tip = { value = [-0.12, 0.0], unit = "1", class = "invented", tier = "cosmetic", evidence = "The suction tip at the hose's end: how far it slants (radians), how far it is pushed back over the hose." }
+tip_shape = { value = [[0.0, 0.0], [0.006, 0.0], [0.007, 0.010], [0.006, 0.030], [0.004, 0.040], [0.003, 0.085], [0.0, 0.086]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the suction tip, radius and distance from the hose." }
+feet = { value = [0.140, 0.060, 0.011, 0.012, 8], unit = "m", class = "invented", tier = "cosmetic", evidence = "Rubber feet: half their spacing both ways, radius, height, sides." }
+
+# ---- chest compression device
+[compressor]
+depth_place = { value = -0.03, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far the hood's axis stands before the middle of its shelf, so that the back plate has room behind it." }
+hood = { value = [[0.0, 0.368], [0.088, 0.368], [0.102, 0.376], [0.108, 0.392], [0.108, 0.488], [0.104, 0.508], [0.092, 0.520], [0.0, 0.522]], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the round hood over the piston turned, radius and height over the shelf from its underside to the middle of its top. Height and depth kept within the data sheet of a chest compression device, p. 2: in use 520 wide, 240 deep, 560 high; in its case 330 wide, as the legs swing in." }
+hood_sides = { value = 28, unit = "count", class = "invented", tier = "cosmetic", evidence = "Flat faces round the hood." }
+hood_tilt = { value = 12, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the top of the hood leans to the front, so that its keys are seen by somebody standing in front of it." }
+leg_at = { value = [0.121, 0.040, 0.240, 0.470], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: distance of the legs from the middle, swung in as they are stowed so that the device fits its shelf of 0.31; top of the claws at their feet, lower and upper end of the sleeves." }
+sleeve = { value = [0.050, 0.024, 0.008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a leg's sleeve: width, thickness, corner radius." }
+leg = { value = [0.040, 0.018, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the straight leg that slides out of the sleeve to fit the patient's chest, in the same way." }
+hinge = { value = [0.020, 0.040, 0.440], unit = "m", class = "invented", tier = "cosmetic", evidence = "The pins the legs swing on: radius, length, height; a third of it in the hood." }
+claw = { value = [0.060, 0.036], unit = "m", class = "invented", tier = "cosmetic", evidence = "The claws that hold the back plate in use: width and thickness; their height is the top of the claws in leg_at." }
+bellows = { value = [0.048, 0.044, 2, 0.008, 18], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the bellows round the piston: radius, height, folds, their depth, sides." }
+shaft = { value = [0.024, 0.050], unit = "m", class = "invented", tier = "cosmetic", evidence = "The piston under the bellows: radius, length seen." }
+pad = { value = [[0.0, -0.026], [0.044, -0.026], [0.050, -0.020], [0.050, -0.006], [0.044, 0.0], [0.0, 0.0]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the flat pad on the piston's end turned, radius and height under it." }
+plate = { value = [0.284, 0.0, 0.550, 0.015, 0.150, 0.018, 3, 0.040], unit = "m", class = "assumed", basis = "cross_instance", tier = "cosmetic", evidence = "The back plate: thickness 15 mm as published (the same data sheet, p. 2); own: width, lower and upper edge, place behind the arch, how much it is bent, steps along its edge, corner." }
+panel = { value = [-0.050, -0.040, 0.050, 0.040, 0.012, 0.003], unit = "m", class = "invented", tier = "cosmetic", evidence = "The key panel on the top: left, near, right and far edge from the top's middle, corner, thickness." }
+keys = { value = [-0.030, 0.012, 0.022, 0.016, 0.003, 3, 0.030, 0.0], unit = "m", class = "invented", tier = "cosmetic", evidence = "Its three keys: first one's middle, width, height, thickness, how many, step across, step back." }
+lamps = { value = [-0.032, -0.022, 0.010, 0.005, 0.002, 5, 0.016, 0.0], unit = "m", class = "invented", tier = "cosmetic", evidence = "Its lamps for the battery, as above." }
+battery = { value = [0.130, 0.057, 0.395, 0.003], unit = "m", class = "document", tier = "cosmetic", evidence = "The battery, 130 x 88 x 57 mm (the same data sheet, p. 2), slid into the hood from the front, so that its end of 130 x 57 is seen; the last two numbers, its lower edge and how far it stands out, are our own." }
+
+# ---- the two main oxygen cylinders and what is screwed on them. Frame of a cylinder: on its axis, at its foot
+[oxygen]
+sides = { value = [28, 12], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Flat faces round a cylinder and round the small turned parts." }
+apart = { value = 0.085, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the middle of the cupboard to each cylinder's axis; 26 mm between the cylinders." }
+body = { value = [[0.0, 0.0], [0.067, 0.0], [0.072, 0.006], [0.072, 0.792, 0.058], [0.023, 0.826, 0.016], [0.023, 0.852], [0.0, 0.852]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own outline: radius, height, radius of the corner; the hollow under the foot is left out. Size from a supplier's page for a 10 l oxygen cylinder: 144 mm across, 940 mm high. Whether with valve is not said; drawn as the height over the hand wheel." }
+valve = { value = [[0.0, 0.846], [0.014, 0.846], [0.016, 0.850], [0.016, 0.888], [0.012, 0.894], [0.012, 0.902], [0.006, 0.904], [0.006, 0.920], [0.0, 0.920]], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the valve's body, radius and height." }
+wheel = { value = [0.032, 0.022, 8, 0.003], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: hand wheel: radius, height, flutes, their depth." }
+wheel_at = { value = [0.918], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Underside of the hand wheel; its top is the published height." }
+joint = { value = [0.034, 0.870], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where regulator and valve meet: distance to the rear of the axis, height." }
+outlet = { value = [0.011, 0.034], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the valve's outlet, radius and length." }
+nut = { value = [0.028, 0.018], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the nut that holds the regulator: across its flats, length. Its middle is half its length behind the joint." }
+regulator = { value = [[0.0, 0.016], [0.013, 0.016], [0.015, 0.022], [0.021, 0.024], [0.021, 0.050], [0.017, 0.054], [0.009, 0.056], [0.009, 0.066], [0.0, 0.066]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the regulator turned, radius and distance behind the joint." }
+gauge = { value = [0.028, 0.018, 0.004, 18], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a gauge: radius, depth, rim, sides." }
+gauge_at = { value = [0.064], unit = "m", class = "invented", tier = "cosmetic", evidence = "Back of the regulator's gauge, behind the joint; its face is its depth further." }
+nipple = { value = [[0.0, 0.0], [0.010, 0.0], [0.010, 0.008], [0.0075, 0.010], [0.0075, 0.028], [0.0, 0.028]], unit = "m", class = "invented", tier = "cosmetic", evidence = "Where the hose starts on the regulator, radius and height." }
+nipple_sunk = { value = [0.012], unit = "m", class = "invented", tier = "cosmetic", evidence = "How far that piece starts under the hose's end." }
+hose = { value = [0.006, 6], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: radius of the steel-braided hose, sides." }
+hose_path = { value = [[-0.037, 0.0, 0.030], [-0.037, 0.0, 0.120], [-0.052, 0.0, 0.210], [-0.040, 0.0, 0.315], [0.062, 0.0, 0.315]], unit = "m", class = "invented", tier = "cosmetic", evidence = "Corners of the hose's way from the regulator to the changeover valve, from the joint." }
+hose_bend = { value = 0.030, unit = "m", class = "invented", tier = "cosmetic", evidence = "Radius of its bends." }
+coupling = { value = [0.011, 0.024], unit = "m", class = "invented", tier = "cosmetic", evidence = "The hose's coupling: radius, length." }
+clamp = { value = [0.0722, 0.003, 0.030, 0.080, 0.0005, 14], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the clamps: inner radius, thickness, height of the strip, how far its ears reach, half the gap between the ears, faces round a half." }
+clamp_at = { value = [0.220, 0.620], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: lower edge of the two clamps; two a cylinder." }
+buckle = { value = [0.044, 0.022, 0.010, 0.026], unit = "m", class = "invented", tier = "cosmetic", evidence = "A clamp's buckle, in the middle of the side that faces the rear: width, height, thickness, length of its tongue." }
+rail = { value = [0.030, 0.012, 0.114, 1.340], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two upright rails that clamps and changeover valve are bolted to: width, thickness, middle before the axis, height." }
+changeover = { value = [0.084, 1.165, 0.250, 0.036, 0.110], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the changeover valve's block: middle before the axis, lower edge, width, depth, height." }
+board = { value = [0.006, 0.150, 0.020], unit = "m", class = "invented", tier = "cosmetic", evidence = "The plate behind it: thickness, height, how far it starts under the block." }
+gauges_at = { value = [0.074, 0.074], unit = "m", class = "invented", tier = "cosmetic", evidence = "Its two gauges: distance from the middle, height over the block's lower edge." }
+lever = { value = [0.013, 0.056, 0.013, 0.006, 0.5], unit = "m", class = "invented", tier = "cosmetic", evidence = "Its lever: radius of the hub, length, width, thickness, slant (radians)." }
+outlet_pipe = { value = [[0.084, 0.0, 1.270], [0.084, 0.0, 1.335], [0.084, 0.165, 1.335]], unit = "m", class = "invented", tier = "cosmetic", evidence = "Corners of the pipe that leads on to the outlets." }
+
+# ---- outlets over the patient
+[outlets]
+wall = { value = 0.03, unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The front of the upper cabinets, from the middle of the panel's place (params/layout.toml)." }
+plates = { value = [0.077, 0.072, 0.125, 0.015, 0.012, 0.006, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: five small plates side by side on a strip, as a supplier's sheet for ambulance oxygen systems shows (pp. 3-4, no sizes given): from plate to plate, width, height, lower edge, corner, thickness, thickness of the strip." }
+gauge = { value = [0.028, 0.014, 0.004, 18], unit = "m", class = "invented", tier = "cosmetic", evidence = "The pressure gauge: radius, depth, rim, sides." }
+socket = { value = [0.0155, 0.030, 0.009, 0.014, 14], unit = "m", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: an outlet's core: radius, height, radius and depth of the opening, sides." }
+ring = { value = [0.021, 10, 0.0015], unit = "m", class = "invented", tier = "cosmetic", evidence = "The release ring round it: radius, ribs, their depth." }
+flow_block = { value = [0.012, 0.016, 1.3], unit = "m", class = "invented", tier = "cosmetic", evidence = "The flow meter's ends: height, width of its stem, how much wider than the tube." }
+flow_tube = { value = [0.009, 0.050, 0.118, 0.040, 12], unit = "m", class = "invented", tier = "cosmetic", evidence = "Its clear tube: radius, lower and upper end, distance from the cabinet, sides." }
+flow_ball = { value = [0.0006, 0.004, 0.084], unit = "m", class = "invented", tier = "cosmetic", evidence = "The mark of the flow on the tube: how far it stands out, height, place." }
+flow_knob = { value = [0.012, 0.018, 8, 0.0015], unit = "m", class = "invented", tier = "cosmetic", evidence = "The knob under the tube: radius, height, flutes, their depth." }
+lever = { value = [0.015, 0.054, 0.014, 0.006, 0.6], unit = "m", class = "invented", tier = "cosmetic", evidence = "The switch on the last plate: radius of the hub, length, width and thickness of the lever, slant (radians)." }
+
+# ---- portable oxygen. Its frame is 40 mm over the floor
+[portable]
+sides = { value = [24, 10], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Flat faces round the cylinder and round small turned parts." }
+body = { value = [[0.0, -0.036], [0.0585, -0.036], [0.0585, 0.342, 0.045], [0.019, 0.362, 0.010], [0.019, 0.379], [0.0, 0.379]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own outline: radius, height, radius of the corner. Size from a cylinder maker's brochure: 3 l, 117 mm across, 415 mm high without valve; 575 with valve and regulator is reckoned from two other cylinders." }
+foot = { value = [[0.0, -0.040], [0.060, -0.040], [0.063, -0.037], [0.063, -0.018], [0.061, -0.015], [0.0, -0.015]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rubber ring round its foot, radius and height; it stands on the floor." }
+ring_up = { value = [[0.0, 0.298], [0.063, 0.298], [0.0645, 0.300], [0.0645, 0.318], [0.063, 0.320], [0.0, 0.320]], unit = "m", class = "invented", tier = "cosmetic", evidence = "Own: the ring under the shoulder that the cheeks stand on, radius and height." }
+cheek = { value = [[-0.020, 0.304, 0.004], [0.020, 0.304, 0.004], [0.036, 0.380, 0.060], [0.034, 0.455, 0.060], [0.019, 0.535, 0.016], [-0.019, 0.535, 0.016], [-0.034, 0.455, 0.060], [-0.036, 0.380, 0.060]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: one of the two cheeks that guard valve and regulator: along the vehicle, height, radius of each corner. Its top is the published height." }
+cheek_place = { value = [0.0605, 0.009], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: outer face of a cheek from the middle, its thickness." }
+grip = { value = [0.030, 0.021, 0.522], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the carrying grip between the cheeks: width, thickness, height of its middle." }
+strap = { value = [[0.0, 0.190], [0.0610, 0.190], [0.0610, 0.215], [0.0, 0.215]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the strap that holds the cylinder to its post, radius and height." }
+buckle = { value = [0.040, 0.030, 0.009, 0.024], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The strap's buckle: width, height, thickness, length of its tongue." }
+buckle_at = { value = [-0.058, 0.0, 0.2025], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Where the buckle is." }
+post = { value = [0.050, 0.008, 0.300, 0.062], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the post behind the cylinder: width, thickness, height, its middle from the axis." }
+floor_plate = { value = [0.130, 0.140, 0.005, -0.040], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate the post stands on, screwed to the floor: width, length, thickness, the floor's height." }
+valve = { value = [[0.0, 0.374], [0.018, 0.374], [0.018, 0.436], [0.014, 0.442], [0.0, 0.442]], unit = "m", class = "invented", tier = "cosmetic", evidence = "The valve's body, radius and height." }
+block = { value = [0.036, 0.076, 0.044, 0.386], unit = "m", class = "invented", tier = "cosmetic", evidence = "The regulator built on to it: length, width, height, lower edge." }
+gauge = { value = [0.018, 0.012, 0.003, 16], unit = "m", class = "invented", tier = "cosmetic", evidence = "Its gauge: radius, depth, rim, sides." }
+gauge_at = { value = [-0.017, 0.019, 0.408], unit = "m", class = "invented", tier = "cosmetic", evidence = "Middle of the gauge's back." }
+socket = { value = [0.010, 0.018, 0.0055, 0.010, 10], unit = "m", class = "invented", tier = "cosmetic", evidence = "Its outlet's core: radius, height, radius and depth of the opening, sides." }
+ring = { value = [0.0135, 8, 0.001], unit = "m", class = "invented", tier = "cosmetic", evidence = "The release ring round it: radius, ribs, their depth." }
+socket_at = { value = [-0.017, -0.020, 0.408], unit = "m", class = "invented", tier = "cosmetic", evidence = "Middle of the outlet's back." }
+dial = { value = [0.017, 0.020, 10, 0.0015], unit = "m", class = "invented", tier = "cosmetic", evidence = "The knob for the flow: radius, height, flutes, their depth." }
+dial_at = { value = [-0.008, 0.0, 0.452], unit = "m", class = "invented", tier = "cosmetic", evidence = "Middle of the knob's back." }
+
+# ---- the ways out. Through the open rear doors: to -x; through the side door, x 0.89 to 2.15: to -y
+[ways]
+patient_monitor = { value = [[0.0, -0.02, 0.02], [0.0, -0.58, 0.0], [0.42, 0.0, 0.0], [0.0, -2.30, 0.0], [-0.54, 0.0, 0.0], [0.0, 0.0, -1.515]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: up and off the fixing rails, into the aisle, forward, out through the side door. Taken apart, it ends on the ground: in one row along the side." }
+suction_unit = { value = [[0.0, -0.02, 0.02], [0.0, -2.88, 0.0], [0.0, 0.0, -1.515]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: up and off the fixing rails, straight out through the side door. Taken apart, it ends on the ground: in one row along the side." }
+chest_compressor = { value = [[0.0, 0.0, 0.015], [0.0, -1.65, 0.0], [0.41, 0.0, 0.0], [0.0, 0.0, -1.745]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: lifted off its shelf, straight out through the side door. Taken apart, it ends on the ground: in one row along the side." }
+portable_oxygen = { value = [[0.0, 0.0, 0.03], [-0.72, 0.0, 0.0], [0.0, -2.0, 0.0], [0.31, 0.0, 0.0], [0.0, 0.0, -0.725]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: up, to the rear past the rack, out through the side door. Taken apart, it ends on the ground: in one row along the side." }
+oxygen_regulator = { value = [[-1.5, 0.0, 0.0], [0.0, 0.0, -1.575]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: both of its joints come apart straight to the rear. Taken apart, it ends on the ground: behind the vehicle." }
+oxygen_cylinder = { value = [[0.0, 0.0, 0.03], [-1.15, 0.0, 0.0], [0.0, 0.0, -0.765]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: over the cupboard's lip, out to the rear, where somebody stands on the ground. Taken apart, it ends on the ground: behind the vehicle." }

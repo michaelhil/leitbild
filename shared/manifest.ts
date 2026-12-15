@@ -25,6 +25,8 @@ export interface Box { min: number[]; max: number[] }
 
 export interface ManifestComponent {
   id: string; kind: "component" | "surface"; group: string | null; parent: string | null; label: string; tags: string[]; assembly: boolean;
+  /** Where the component page looks at it from at first, if not from the front right: degrees round the model and up. */
+  from?: [number, number];
   class: ParamClass | null; class_counts: Record<string, number>; params: string[];
   triangles: number; primitives: number; materials: string[]; bbox: Box | null; origin: number[];
 }

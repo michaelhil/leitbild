@@ -1,0 +1,128 @@
+# What the crew carries out of the vehicle, the fire extinguisher and the waste boxes. Every thing in its own frame: the middle of its underside.
+# Published sizes: work notes facts/equipment.md, whose sources the shared component lists. Nobody publishes the shape of the rest; "own" is our
+# own drawing after how such things are commonly made. A list's evidence says what its numbers are, in order.
+
+# ---- shared by the bags
+[bags]
+fineness = { value = [0.14, 3], unit = "m", class = "invented", tier = "cosmetic", evidence = "Longest facet along a seam, and facets round a corner." }
+zip = { value = [0.014, 0.0025], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width of a coarse zip and how far it stands proud; pockets have one half as wide." }
+slider = { value = [0.011, 0.034, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: zip slider's width, its puller's length, its height." }
+
+[backpack]
+size = { value = [0.46, 0.20, 0.56], unit = "m", class = "document", tier = "critical", evidence = "Norwegian public equipment list for a doctor's car, 2015, page 4: 460 by 200 by 560 mm." }
+beyond = { value = [0.040, 0.042, 0.030, 0.036], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how much of the size the side pockets, the front pockets, the straps behind and the handle on top take." }
+corners = { value = [0.045, 0.085, 0.034], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: corner at the bottom, at the top, and roundness of the edge before and behind." }
+zip = { value = [0.62, 0.066, -0.105], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the zip runs round, as a part of the depth, and where its two sliders are." }
+trim = { value = [0.085, 0.0025], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of the coated bottom, thickness of its cloth." }
+front_pockets = { value = [[0.035, 0.315, 0.272, 0.029, 0.05], [0.362, 0.27, 0.125, 0.024, 0.045]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: for each pocket its lower edge, width, height, depth and corner." }
+side_pocket = { value = [0.155, 0.088, 0.26, 0.024, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lower edge, width, height, depth and corner of the pocket on each side." }
+back_pad = { value = [0.30, 0.445, 0.010, 0.045], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width, height, thickness and lower edge of the padding against the back." }
+shoulder = { value = [[0.052, 0.512, 0.046, 0.010, 0.001], [0.056, 0.492, 0.054, 0.012, 0.014], [0.064, 0.44, 0.064, 0.014, 0.020], [0.088, 0.34, 0.068, 0.015, 0.023], [0.116, 0.24, 0.060, 0.014, 0.021], [0.134, 0.175, 0.044, 0.011, 0.018], [0.137, 0.158, 0.034, 0.008, 0.016]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a padded shoulder strap from the top down: from the middle, height, width, thickness, distance from the back." }
+shoulder_web = { value = [[0.136, 0.17, 0.026, 0.003, 0.017], [0.140, 0.145, 0.026, 0.003, 0.012], [0.146, 0.075, 0.026, 0.003, 0.0115], [0.148, 0.062, 0.026, 0.003, 0.003], [0.150, 0.048, 0.026, 0.003, 0.0]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the webbing from the shoulder strap over the hip belt into the bag's bottom, as above." }
+strap = { value = [0.335, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of the strap that holds the packed bag together, width of its buckle." }
+hip_belt = { value = [0.110, 0.075, 0.010, 0.8], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of its middle, width, thickness, and how far it is folded round the sides, as a part of the depth." }
+webbing = { value = [0.003, 0.028, 0.06], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness and width of the grab handle, and half its length." }
+swell = { value = [0.007, 0.004, 0.010], unit = "m", class = "invented", tier = "cosmetic", evidence = "How far the packed bag bulges sideways, upward and to the front." }
+
+[medicine_bag]
+size = { value = [0.33, 0.24, 0.10], unit = "m", class = "document", tier = "critical", evidence = "A supplier's padded case for ampoules: 330 by 240 by 100 mm, 7.1 litres. What a Norwegian road ambulance uses was not found. Here width, height and depth, as it stands." }
+shape = { value = [0.035, 0.014, 0.0035, 0.148], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: corner, roundness of the edges, half the groove in which the zip runs, how far its back stands from the middle of its place, so that it leans on the back of the rack." }
+window = { value = [0.19, 0.085, 0.125, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The supplier's case has a clear window in the lid for the list of contents. Own: width, height, lower edge, width of its frame." }
+pocket = { value = [0.25, 0.085, 0.022, 0.007], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width, height, lower edge and thickness of the flat pocket under the window." }
+handle = { value = [0.065, 0.030, 0.042], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the length of the handle, its height, half the length of the pad round it." }
+seal = { value = [0.112, 0.016, 0.034], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plastic seal that joins the zip's two sliders: place from the middle, width, length." }
+webbing = { value = [0.004, 0.026], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness and width of handle and piping." }
+swell = { value = [0.003, 0.002, 0.006], unit = "m", class = "invented", tier = "cosmetic", evidence = "How far the packed case bulges." }
+
+[carrying_chair]
+size = { value = [0.953, 0.52, 0.20], unit = "m", class = "document", tier = "critical", evidence = "User manual of a tracked stair chair, page 4: 953 mm high, 520 wide, 200 deep when folded." }
+tube = { value = [0.0125, 0.045, 8], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the frame's tubes, of their bends, and facets round them." }
+back = { value = [-0.020, 0.07, 0.80, 0.0095, 0.55], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the back's uprights: front or rear of the middle, lower and upper end; radius and lower end of the head handle that slides in them." }
+rails = { value = [0.17, 0.44, 0.785], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights of the cross tubes; the cloth of the back hangs between the second and the third." }
+collars = { value = [[1, 0.775], [1, 0.43]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the sliding locks on the uprights: part of the half width, height." }
+seat = { value = [0.045, 0.205, 0.40, 0.80], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the seat folded up before the back: distance in front, half width, hinge and front edge; a seat 0.40 m deep." }
+legs = { value = [0.045, 0.195, 0.05, 0.36], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the front legs: distance in front, half width, axle and upper end." }
+fabric = { value = [0.008, 0.03, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the coated cloth, its corners, how far it hangs through." }
+grips = { value = [0.015, 0.11, 0.077, 0.15, 0.17], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and length of a rubber grip; place of the two foot handles, folded down: in front, from the middle, lower end." }
+wheels = { value = [0.075, 0.030, -0.025, 0.050, 0.024, 0.045, 0.168], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "The manual gives the small front wheels as 100 mm across. Own: radius, width and place of the rear wheels; width, distance in front and half the spacing of the front ones." }
+tracks = { value = [-0.070, 0.12, 0.11, 0.74, 0.034, 0.040, 0.005, 11], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "The manual has long belts at the back that run down the stairs. Own: behind the middle, from the middle sideways, lower and upper end, width, height, thickness of the belt, ribs in sight." }
+track_arms = { value = [0.24, 0.62], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights of the arms that hold the tracks." }
+belt = { value = [0.002, 0.04, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness and width of the patient's belts, and how round they go about the folded frame." }
+belts = { value = [0.49, 0.67], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights at which the belts are buckled round the folded chair." }
+
+[scoop_stretcher]
+size = { value = [1.635, 0.425], unit = "m", class = "document", tier = "critical", evidence = "User manual of a scoop stretcher, page 8: 1,635 mm long when shortened, 425 wide." }
+tube = { value = [0.011, 0.05, 7], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the frame's tube, of its bends, and facets round it." }
+sheet = { value = [0.0035], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the blades." }
+upper_edge = { value = [[1.024, 0.0165], [0.844, 0.0], [0.204, 0.0], [0.0, 0.0615], [0.0, 0.1715]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: along the tube of the upper part: how far below its head end, how far inside its full width." }
+lower_edge = { value = [[0.011, 0.03], [0.011, 0.14], [0.12, 0.160], [0.66, 0.176]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the tube of the foot part, which slides into the upper one: height, distance from the middle." }
+upper_lines = { value = [0.62, 0.68, 0.79, 0.92, 1.03, 1.16, 1.27, 1.40, 1.51, 1.60], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: heights where the blade changes; a hand hole 110 mm long in every second piece." }
+lower_lines = { value = [0.03, 0.09, 0.20, 0.33, 0.44, 0.57, 0.70], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same for the foot part." }
+slope = { value = [[0, 0.045], [0.13, 0.040], [0.32, 0.029], [0.65, 0.011], [0.9, 0.003], [1, 0.002]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: across a blade, from the tube (0) to the thin inner edge (1): how high it stands. With the tube the stretcher is 70 mm thick, as published." }
+inner_edge = { value = [[0, 0.02], [0.14, 0], [0.5, 0], [0.62, 0.014], [0.72, 0], [1.35, 0], [1.6, 0.04], [1.7, 0.04]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the inner edge draws back along the stretcher." }
+upper_place = { value = [-0.021, 0.026], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far back the upper blades lie, half the gap between them." }
+lower_place = { value = [-0.030, 0.032], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the same for the foot part." }
+blocks = { value = [[0, 0.022, 1.585, 0.085, 0.034, 0.050, 0.008], [0, 0.041, 1.597, 0.026, 0.010, 0.026, 0.004], [0, 0.015, 0, 0.085, 0.034, 0.050, 0.008], [0, 0.034, 0.012, 0.026, 0.010, 0.026, 0.004], [0.181, 0.014, 0.60, 0.036, 0.042, 0.075, 0.008]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the coupling at the head with its button, the one at the foot with its button, and the length lock on each side: place, size, roundness." }
+ribs = { value = [[0.190, 0.040, 0.004, -0.0255, 0.842], [0.190, 0.040, 0.004, -0.0255, 1.082], [0.190, 0.040, 0.004, -0.0255, 1.322]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: tubes across under the blades: outer and inner end from the middle, how far front each end is, height." }
+
+[vacuum_mattress]
+folded = { value = [0.80, 0.425, 0.19], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "A supplier gives the mattress flat as 2,150 by 900 by 60 mm, none a packed size. Own: with most of the air out, folded once along and twice across, about 800 long and 425 high; what is hidden in the bag, below the third number, is not drawn." }
+folds = { value = [3, 0.060, 0.036, 0.05], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: folds side by side, thickness of one (two layers), height of its round top, length of its round ends." }
+softness = { value = [0.17, 0.075, 0.55], unit = "1", class = "invented", tier = "cosmetic", evidence = "How much the straps pinch the folds, as a part of the thickness; how far that reaches, in metres; how much thinner the ends get." }
+bag = { value = [0.84, 0.190, 0.23, 0.026], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: length, thickness, height and corners of the open bag it stands in." }
+webbing = { value = [0.0025, 0.038, 0.022], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness and width of the straps, height of the bag's hem." }
+straps = { value = [-0.2, 0.2], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the two straps go round it." }
+pump = { value = [0.025, 0.54, 0.006, 0.05, 0.10], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the hand pump: radius and length of the barrel, radius of the rod, how far it stands out, length of the cross handle." }
+handle = { value = [0.028, 0.06], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the handle at the rear end stands out, half its length." }
+valve = { value = [-0.31, 0.335, 0.014, 0.014], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: place along and up, radius and height of the valve." }
+
+[splint_bag]
+size = { value = [0.82, 0.32], unit = "m", class = "document", tier = "critical", evidence = "Norwegian public equipment list for a doctor's car, 2015, page 4: splint bag 820 by 320 mm; a third size is not given." }
+shape = { value = [0.062, 0.04, 0.022, 0.066], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of the bag, its corners, roundness of its edges, how far its back stands from the middle of its place: the wall leans in there." }
+pocket = { value = [0.72, 0.15, 0.025, 0.020], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width, height, lower edge and depth of the open pocket in front." }
+splint = { value = [0.085, 0.010, 0.014], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width, thickness and corners of a padded splint." }
+splints = { value = [[-0.02, 0.68, 0.262, 0.001], [-0.08, 0.50, 0.238, 0.008], [-0.14, 0.34, 0.212, 0.015]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: three splints for leg, arm and forearm: middle, length, upper edge, distance from the bag." }
+straps = { value = [-0.29, 0.0], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the straps over the splints are." }
+sliders = { value = [-0.21, -0.165], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the zip's two sliders are." }
+webbing = { value = [0.003, 0.026], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness and width of straps and handle." }
+handle = { value = [0.032, 0.065], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the handle at the rear end stands out, half its length." }
+collar = { value = [0.006, 14, 0.088, 0.017, 0.032, 0.065], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness of a neck collar, facets round it, its half width and half depth pressed flat, where it stands, height of the elastic strap that holds it." }
+collar_profile = { value = [[0.010, 0.020, 0.0], [0.002, 0.040, 0.035], [0.0, 0.075, 0.085], [0.003, 0.092, 0.118], [0.008, 0.100, 0.135]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from its lower to its upper edge: how far it flares in front, height in the neck, height under the chin." }
+collars = { value = [[0.075, 1], [0.262, 0.88]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two collars, where each stands and how big it is." }
+swell = { value = [0.0, 0.001, 0.006], unit = "m", class = "invented", tier = "cosmetic", evidence = "How far the bag bulges." }
+
+[fire_extinguisher]
+size = { value = [0.11, 0.315], unit = "m", class = "document", tier = "critical", evidence = "A supplier's 2 kg powder extinguisher: 110 mm across, 315 high with its valve." }
+stands = { value = [-0.018, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its axis from the middle of its place, toward the lining, and the thickness of the bracket's foot under it." }
+shell = { value = [[0.009, 0.0, 0.0], [0.0, 0.010, 0.006], [0.0, 0.215, 0.03], [0.025, 0.246, 0.012], [0.038, 0.252, 0.0]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: up the shell: how far inside its full radius, height, roundness." }
+facets = { value = [18, 12], unit = "count", class = "invented", tier = "cosmetic", evidence = "Facets round the shell and round small things." }
+valve = { value = [0.014, 0.012, 0.026, 0.036, 0.026, 0.249], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and height of the neck; width, length and height of the block; where the neck starts." }
+gauge = { value = [0.0135, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius and depth of the pressure gauge." }
+lever = { value = [0.020, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width and thickness of the two levers." }
+lower_lever = { value = [[0.010, 0.284], [-0.018, 0.282], [-0.080, 0.256]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the fixed carrying lever, along and up." }
+upper_lever = { value = [[0.011, -0.031], [0.011, -0.014], [-0.012, 0.0], [-0.086, -0.019]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the squeeze lever, along, and down from the published height." }
+pin = { value = [0.0018, 0.032, -0.006, 0.297, 0.011], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the safety pin: radius, length, place along and up, radius of its ring." }
+hose = { value = [0.007, 0.055, 8], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the hose, length of the nozzle, pieces along the hose." }
+hose_line = { value = [[0.012, 0.0, 0.272], [0.062, 0.0, 0.290], [0.072, 0.0, 0.200], [0.067, 0.012, 0.105]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the curve of the hose from the valve down beside the shell, as four guiding points." }
+bracket = { value = [0.05, 0.008, 0.25, -0.077, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: width, thickness and height of the back plate, the lining's distance behind the axis, thickness of the foot." }
+strap = { value = [0.07, 0.020, 0.0018], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of the lower of two steel straps, width, thickness." }
+
+[waste]
+fineness = { value = [3, 22, 0.0025], unit = "m", class = "invented", tier = "cosmetic", evidence = "Facets round a corner and round the sharps box; how far edges are broken." }
+sharps_size = { value = [0.176, 0.163], unit = "m", class = "document", tier = "critical", evidence = "A supplier's 2.5 litre sharps box: 163 mm high with its lid; 176 mm across, from a search result for the same box." }
+sharps_box = { value = [0.070, 0.080, -0.060], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the box under the lid: radius below and above, place toward the middle of the vehicle." }
+sharps_ribs = { value = [0.045, 0.095], unit = "m", class = "invented", tier = "cosmetic", evidence = "Heights of two ribs round the box." }
+sharps_lid = { value = [0.022, 0.007], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of the lid, which is the widest part, and thickness of its rim." }
+sharps_flap = { value = [0.052, 0.004, 0.008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: width and thickness of the flap over the opening, and its place." }
+bin = { value = [0.205, 0.112, 0.030, 0.285, 0.090, 0.012], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "A foreign national ambulance specification of 2024 asks for 7 litres of waste; no size was found. Own: length, width, corners, height, place toward the lining, how much it narrows downward." }
+bag = { value = [0.0015, 0.070, 0.004, 9, 0.062, 0.022], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thickness drawn for the bag, how far it hangs over the rim, depth and number of its folds, how deep it is open; the last number is the longest facet." }
+
+# ---- how each thing is taken out: straight moves in the vehicle's frame, in the order of the spec's [ways]
+[ways]
+emergency_backpack = { value = [[0.0, 0.0, 0.010], [0.0, -1.65, 0.0], [0.855, 0.0, 0.0], [0.0, 0.0, -0.785]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: by its handle straight out through the side door; somebody on the ground reaches it. Taken apart, it ends on the ground: in one row along the side." }
+medicine_bag = { value = [[0.0, 0.0, 0.010], [0.0, -1.65, 0.0], [1.12, 0.0, 0.0], [0.0, 0.0, -1.385]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: straight out through the side door, as the backpack. Taken apart, it ends on the ground: in one row along the side." }
+fire_extinguisher = { value = [[0.0, 0.0, 0.03], [-0.47, 0.0, 0.0], [0.0, -2.0, 0.0], [0.41, 0.0, 0.0], [0.0, 0.0, -1.485]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: off its bracket on the rack's side, to the rear, out through the side door. Taken apart, it ends on the ground: in one row along the side." }
+scoop_stretcher = { value = [[0.0, 0.0, 0.010], [-2.33, 0.0, 0.0], [0.0, -2.25, 0.0], [1.30, 0.0, 0.0], [0.0, 0.0, -0.745]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: upright, straight out to the rear, past the open door. Taken apart, it ends on the ground: behind it on the right, a hand's width from the next." }
+carrying_chair = { value = [[0.0, 0.075, 0.0], [-2.43, 0.0, 0.0], [0.0, -1.40, 0.0], [0.0, 0.0, -0.995]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: a little toward the middle, where the scoop stretcher stood, because the rear opening is narrower than the car; then out by its head handle. Taken apart, it ends on the ground: behind it on the right, a hand's width from the next." }
+vacuum_mattress = { value = [[0.0, 0.105, 0.0], [-2.43, 0.0, 0.0], [0.0, -1.74, 0.0], [0.0, 0.0, -1.575]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: as the chair below it. Taken apart, it ends on the ground: behind it on the right, a hand's width from the next." }
+splint_bag = { value = [[0.0, 0.07, 0.0], [-2.43, 0.0, 0.0], [0.0, -2.00, 0.0], [0.0, 0.0, -2.115]], unit = "m", class = "assumed", basis = "convention", tier = "layout", evidence = "Own: as the mattress below it. Taken apart, it ends on the ground: behind it on the right, a hand's width from the next." }

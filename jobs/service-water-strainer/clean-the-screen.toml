@@ -63,6 +63,7 @@ say = "Everybody off the platforms while the cover moves. Lift it straight up, b
 off = ["cover"]
 lift = "crane"
 hold = { ask = "Do all 24 bolts hang clear of their slots, is the hook straight above the cover, is everybody off the platforms, and is nobody under it and no hand between the edges?", by = "the rigger", then = ["All swing bolts hang clear"] }
+then = ["Cover stands on trestles under the ring"]
 critical = "The cover hangs above the open body and passes over the platforms."
 facts = ["removal-height", "hook-height"]
 wrong = "Slings of unequal length tilt the cover: the arm's end and the screen knock against the body. Moved aside too soon, the shaft bends on the edge of the body. Set down on the end of the shaft, the arm bends."
@@ -85,7 +86,7 @@ do = "Lift the dome, with drive and arm, off the screen"
 say = "Hang the slings on the dome's lugs and take the slack before the four bolts of the ring come out from below, so that the dome is never loose on its trestles. Lift the dome straight up by 0.9 m, until the end of the shaft is above the screen, then aside and down onto the low trestle. With the drive, the seal, the vent and the arm it weighs about 580 to 600 kg: worked out from the parts, not published. Plan the rigging for 600. The screen stays on its ring."
 off = ["cover/ring-bolts", "cover/dome"]
 lift = "crane"
-hold = { ask = "Does the cover stand firm on its trestles, are the slings on the dome with the slack taken, and is the hook straight above the shaft?", by = "the rigger", then = ["Cover stands on trestles under the ring"] }
+hold = { ask = "Does the cover stand firm on its trestles, are the slings on the dome with the slack taken, and is the hook straight above the shaft?", by = "the rigger", then = ["Slings on the dome, slack taken"] }
 critical = "The arm's edge passes close along the wires: lifted crooked or moved aside too soon, it bends the screen or the shaft. Nobody cleans under the hanging dome."
 wrong = "Somebody reaches for the screen before the dome is down and the hook slack."
 who = ["2 fitters", "1 rigger"]
@@ -170,13 +171,13 @@ hours = [0.25, 0.5]
 [[step]]
 id = "fill"
 do = "Fill it slowly and let the air out"
-say = "Take the locks off the inlet, the outlet and the rinsing valve. Close both drains and both taps of the gauge. With the vent open, let water in slowly by the inlet valve until water comes out of the vent, while somebody watches the joint from the floor at the side; close the vent, then open inlet and outlet. Open both taps of the gauge again, so that it reads."
+say = "Take the locks off the inlet, the outlet and the rinsing valve. Close both drains and both taps of the gauge. With the vent open, let water in slowly by the inlet valve until water comes out of the vent, while the fitter watches the joint from the floor at the side; close the vent, then open inlet and outlet. Open both taps of the gauge again, so that it reads."
 show = ["cover/vent-valve"]
 hold = { ask = "Are all 24 nuts tightened in three rounds and the arm turned by hand, is the wrench off, and is nobody on the platforms?", by = "the operator, to the fitters", then = ["Arm turned once by hand"] }
 critical = "The new joint holds water for the first time, at the height of the platforms."
 ends = ["Shut off and drained"]
 wrong = "Filled by the outlet, the clean side fills first and pushes the screen in from outside, the way such screens collapse. A pinched rubber ring sprays at chest height."
-who = ["1 operator"]
+who = ["1 operator", "1 fitter"]
 hours = [0.25, 0.5]
 
 [[step]]

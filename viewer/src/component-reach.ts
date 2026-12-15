@@ -19,12 +19,14 @@ const reachOf = (all: Scan, i: number): { word: Word; short: number; at: [number
 const bothSee = (all: Scan) => longest(stretches(all, (x) => x.of.every((a) => a.sight === "yes")));
 const list = (xs: string[]) => xs.length > 1 ? xs.slice(0, -1).join(", ") + " and " + xs.at(-1) : xs[0]!, span = ([a, b]: readonly [number, number]) => a === b ? m(a) : `${a.toFixed(2)} to ${m(b)}`;
 
+/** In the open: whether they need not lean, and what is to spare as they then stand. */
+const spare = (w: ManifestWork, b: Body, a: Answer): { upright: boolean; cm: number } => { const up = Math.max(...short(w, b, w.stand!.at[2], "upright")), upright = up < -w.range; return { upright, cm: cm(upright ? up : a.sure.short) }; };
 /** The answer in the open, in two sentences: who sees it, and who reaches it, by how much. */
 function openly(w: ManifestWork, { of }: Scan[number]): [see: string, reach: string] {
   const { on, over } = w.stand!, n = w.points.length, who = BODIES.map((b) => "the " + low(b.label)), same = of.every((a) => a.sight === of[0]!.sight && a.sees === of[0]!.sees);
   if (!usable(w, w.stand!.at[2]).length) return [`There is no room to stand here: the model is in the way.`, ""];
   const sees = (a: Answer, s: string) => a.sight === "yes" ? `see${s} all ${n} ${w.things}` : a.sight === "no" ? `see${s} ${a.sees ? `${a.sees} of the ${n} ${w.things}` : `none of the ${n} ${w.things}`}` : `may or may not see all ${n} ${w.things}: too close to call`;
-  const reach = of.map((a, i) => a.reach === "yes" ? `${who[i]} reaches all ${n}${Math.max(...short(w, BODIES[i]!, w.stand!.at[2], "upright")) < -w.range ? " without leaning" : ", leaning forward"}, with ${cm(a.sure.short)} cm to spare` : a.reach === "no" ? `${who[i]}'s arm is ${cm(a.best.short)} cm too short, even leaning forward until the back is level` : `whether ${who[i]} reaches them all, leaning forward, is too close to call`);
+  const reach = of.map((a, i) => { const s = spare(w, BODIES[i]!, a); return a.reach === "yes" ? `${who[i]} reaches all ${n}${s.upright ? " without leaning" : ", leaning forward"}, with ${s.cm} cm to spare` : a.reach === "no" ? `${who[i]}'s arm is ${cm(a.best.short)} cm too short, even leaning forward until the back is level` : `whether ${who[i]} reaches them all, leaning forward, is too close to call`; });
   return [`Standing upright on the ${on}, ${same ? `both ${sees(of[0]!, "")}` : of.map((a, i) => `${who[i]} ${sees(a, "s")}`).join(", ")}.`, `By hand${over ? `, over the ${low(over.label)}` : ""}: ${reach.join("; ")}.`];
 }
 /** The answer in two sentences: from where both see it, and who can reach it. */
@@ -78,7 +80,7 @@ export function startReach(every: readonly ManifestWork[], w: ManifestWork, show
     for (const { b, i, row, sees, arm } of rows) {
       const a = of[i]!; row.setAttribute("aria-pressed", String(b === who));
       say(sees, a.sight, a.sight === "yes" ? `Sees all ${n}` : a.sight === "no" ? !ways.length ? "No room to stand" : a.sees ? `Sees ${a.sees} of ${n}` : "Sees none" : "Sight: " + CLOSE);
-      say(arm, a.reach, a.reach === "yes" ? `Reaches all ${n}${o ? "" : `, ${cm(a.sure.short)} cm to spare`}` : a.reach === "no" ? Number.isFinite(a.best.short) ? `Arm ${cm(a.best.short)} cm too short` : "Reaches none" : "Reach: " + CLOSE);
+      say(arm, a.reach, a.reach === "yes" ? `Reaches all ${n}${o ? "" : `, ${spare(w, b, a).cm} cm to spare`}` : a.reach === "no" ? Number.isFinite(a.best.short) ? `Arm ${cm(a.best.short)} cm too short` : "Reaches none" : "Reach: " + CLOSE);
     }
     slider.setAttribute("aria-valuetext", `${m(edge)}. ` + rows.map(({ b, sees, arm }) => `${b.label}: ${low(sees.textContent!)}, ${low(arm.textContent!)}.`).join(" "));
     // the picture: at the opening with the most room to stand, so that it stays the same one while the height changes

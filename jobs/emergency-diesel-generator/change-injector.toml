@@ -110,7 +110,7 @@ hours = [0.3, 0.7]
 id = "injector-in"
 do = "Put the new injector in"
 say = "Take the tested spare out of its box and check its tag. Put a new sealing ring on it only now, after the bench, whose clamp can nick it, and oil it a little. Take the plug out of the bore, slide the injector in straight along its axis, and press it home by hand."
-show = ["injector", "injector/sealing-ring"]
+show = ["injector/sealing-ring"]
 on = ["injector"]
 wrong = "Pushed in askew, the ring is cut, and gas blows past the cone."
 who = ["1 fitter"]
@@ -131,7 +131,6 @@ hours = [0.2, 0.3]
 id = "pipe-on"
 do = "Put the injection pipe and the leak-off pipe back"
 say = "Take the caps off. Put both nuts on by hand, the injector's first, then the pump's; put the clamp back on the cover; then tighten both with a 350 mm spanner: about 250 N at its end, about 90 N·m, pulled toward the body. At the injector use the cranked spanner again. Put the leak-off pipe back on the injector's top, with new washers."
-show = ["injection-pipe"]
 on = ["injection-pipe"]
 facts = ["pipe-tightening-force"]
 hold = { ask = "Are both cones and the pipe free of marks, and does the pipe fit without force?", by = "the fitter in charge", then = ["Cones and pipe without marks"] }

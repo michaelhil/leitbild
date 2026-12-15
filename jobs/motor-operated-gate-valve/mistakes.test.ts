@@ -43,11 +43,12 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the pull not called critical", (j) => { delete s(j, "loose").critical; }, /loose: it may only be done when a whole list is so/],
   ["the valve left only cracked open", (j) => { delete s(j, "turn").set; }, /at the end: J_stem is not where the work is meant to leave it/],
   ["the stem said to stand where it cannot", (j) => { j.set = {}; }, /it moves J_stem, and the job does not say where that stands before the first step/],
+  ["one person alone where two are needed", (j) => { s(j, "loose").who = ["1 operator"]; }, /loose: this step is critical, and it does not name at least two people/],
 ];
 const MISSED: [string, (j: Job) => void][] = [
   ["the breaker never locked, while the question whether it is still stands", (j) => drop(j, "breaker")],
   ["the wheel turned before the lever is pressed", (j) => move(j, "lever", "top")], ["the wrong way round", (j) => { s(j, "loose").say = s(j, "loose").say.replace("anticlockwise", "clockwise"); }],
-  ["a bar allowed on the wheel", (j) => { s(j, "loose").wrong = "Use a bar if it is stuck."; }], ["one person alone where two are needed", (j) => { s(j, "loose").who = ["1 operator"]; }],
+  ["a bar allowed on the wheel", (j) => { s(j, "loose").wrong = "Use a bar if it is stuck."; }],
   ["the control room never told", (j) => drop(j, "report")], ["the pressure in front lowered", (j) => { s(j, "pressure").say = "Ask the control room to stop the pump in front of the valve."; }], ["the valve not compared with the order", (j) => { s(j, "look").say = "Go to the valve."; }],
 ];
 const spoilt = (spoil: (j: Job) => void) => { const j = structuredClone(job); spoil(j); return faults(j, card); };

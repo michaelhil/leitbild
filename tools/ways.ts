@@ -1,4 +1,4 @@
-// bun tools/ways.ts [--asset <id>] [--build <name>]
+// bun tools/ways.ts [--asset <id>] [--build <name>, or SYNERGON_BUILD_DIR=<name>]
 // The ways out: takes a product apart in the order of its spec's [ways], moving each part, with all it takes along, in straight lines, and
 // says what it meets on its way. Everything else stands in the way, what was laid down before it too.
 // Points on the moving parts' surfaces, TOL inside them, are followed along the move to the first surface that turns against them; and the
@@ -84,9 +84,9 @@ export function ways(buildDir: string, asset: string, order?: readonly { node: s
 export const told = (m: Meeting) => `${m.of}, move ${m.move}: after ${m.after.toFixed(2)} m ${m.part === m.of ? "it" : m.part} meets ${m.other} at ${m.at.map((v) => v.toFixed(2)).join(" ")} (${m.points} points)`;
 
 if (import.meta.main) {
-  const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; }, asset = opt("--asset");
+  const args = process.argv.slice(2), opt = (n: string) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; }, asset = opt("--asset"), named = opt("--build") ?? process.env.SYNERGON_BUILD_DIR;
   if (!asset) { console.error("which asset? --asset <id>"); process.exit(1); }
-  const r = ways(opt("--build") ? join(ROOT, "work", opt("--build")!, "build") : join(ROOT, "assets", asset, "build"), asset);
+  const r = ways(named ? join(ROOT, "work", named, "build") : join(ROOT, "assets", asset, "build"), asset);
   console.log(`${asset}: ${r.steps.length} parts, ${r.steps.reduce((n, s) => n + s.moves.length, 0)} moves; ${r.meetings.length ? r.meetings.length + " time(s) something is in the way" : "nothing is in the way"}`);
   for (const m of r.meetings) console.log("  " + told(m));
   process.exit(r.meetings.length ? 1 : 0);

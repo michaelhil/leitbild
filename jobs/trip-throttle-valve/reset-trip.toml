@@ -64,7 +64,7 @@ hold = { ask = "Does the shaft stand still, and does nobody touch the trip?", by
 critical = "Hands in the linkage of a machine that tripped: if the shaft turns or somebody trips it, the rod snaps back."
 wrong = "Let go too early, the spring pulls the rod back and the hook away again."
 facts = ["linkage-height", "rod-travel"]
-who = ["1 operator"]
+who = ["1 operator", "1 in the control room"]
 hours = [0.01, 0.03]
 
 [[step]]
@@ -140,7 +140,7 @@ critical = "From here on the motor can move the valve, and the pump can start at
 then = ["Drive changed back to its motor, lock and tag off its breaker"]
 ends = ["Breaker of the valve's motor opened, locked and tagged"]
 wrong = "Left on the hand wheel, the motor cannot open or shut the valve when the control room needs it."
-who = ["1 operator"]
+who = ["1 operator", "1 in the control room"]
 hours = [0.03, 0.08]
 
 [[step]]

@@ -38,13 +38,13 @@ const SEEN: [string, (j: Job) => void, RegExp][] = [
   ["the lock off the crank hole with the cable still earthed", (j) => move(j, "crank-on-again", "unearth"), /ends before "Earthing switch closed, locked and tagged"/],
   ["the breaker left in test at the end", (j) => { delete s(j, "rack-in").set; }, /at the end: J_breaker does not stand where it stood/],
   ["the sign read once, before the breaker could have been closed again", (j) => { s(j, "lock-crank").ends = ["Breaker open, seen on its sign"]; s(j, "rack-in").hold!.then = ["Door shut"]; }, /rack-in: it needs "Breaker open, seen on its sign"/],
+  ["one person alone", (j) => { for (const x of j.steps) x.who = ["1 electrician"]; }, /rack-out: this step is critical, and it does not name at least two people/],
 ];
 const MISSED: [string, (j: Job) => void][] = [
   ["the wrong cubicle", (j) => { s(j, "lamps-alight").say = "Look at the three lamps."; }],
   ["nobody dressed against an arc", (j) => { s(j, "rack-out").hold!.ask = "Is everything ready?"; }],
   ["the crank turned until something breaks", (j) => { s(j, "rack-out").wrong = "It turns hard: pull harder."; }],
   ["the lever turned the wrong way", (j) => { s(j, "earth").say = "Turn the lever anticlockwise."; }],
-  ["one person alone", (j) => { for (const x of j.steps) x.who = ["1 electrician"]; }],
   ["who turns the crank also says go", (j) => { for (const x of j.steps) if (x.hold) x.hold.by = "The one at the crank"; }],
   ["a tester never checked on its proving unit", (j) => { s(j, "test-dead").say = "Test the three ends."; }],
 ];

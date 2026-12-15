@@ -2,7 +2,7 @@
 title: The asset contract
 tldr: What an asset must satisfy - units, axes, names, parameter records, spec, component modules, materials, GLB, description file, posing and budgets for the rig; and, in section 14, for a character asset (the manikin) - axes, joint names, skins, shape files, compression, budgets and credits.
 status: living
-updated: 2026-12-14
+updated: 2026-12-15
 tags: [contract, format, glb, manifest, parameters]
 ---
 
@@ -189,6 +189,7 @@ rpy = ["0", "stand.shelf_tilt", "0"]
 joints = ["J_a", "J_b"]                  # joint frames between parent and node, outermost first
 assembly = true                          # the node has no mesh of its own
 tags = ["structure"]
+from = [-155, 40]                        # optional: the side the component page first shows this part from, degrees round from x towards y, and up
 # on a D_ node only: the radius of a component about the datum's z axis, written into the description file
 profile = { of = "C_joy_lever_L", span = "pods.grip_profile_span", step = "pods.grip_profile_step", hold = "pods.grip_hold_span", bins = "pods.grip_profile_bins" }
 # on a D_ node only: a port (connection point) of the product, for information layers such as cabling: class
@@ -335,7 +336,7 @@ The kit's operations are listed in `generator/README.md` (box, rounded box, cyli
 extrude, revolve, loft, arc sweep, tube along a path, faceted cage, prism, screen sheets, outlines,
 transforms). Kit primitives sit on z = 0 and grow upward, centred in x and y. Closed solids for machines are in `generator/` too and
 refuse an open edge: `skin.ts` (turned parts with holes, bolts, plates, pipes, free shapes), `lattice.ts` (housings with openings, frames, lugs), `casting.ts`
-(cast bodies with nozzles), `drum.ts` (stands), `blades.ts` (impellers). An asset never imports another asset's `src/`.
+(cast bodies with nozzles), `drum.ts` (stands), `blades.ts` (impellers), `panels.ts` (curved sheet with a thickness, ribbons on it, soft boxes with a real radius on every edge: bodies, linings, upholstery, bags). An asset never imports another asset's `src/`.
 
 **Lamps.** A component function may also return lamps with `c.kit.lamp({...})` beside its parts: a `spot` (position,
 direction, half beam angle, soft edge) or a `strip` (a lit rectangle of a length and width facing a direction), each
@@ -379,6 +380,8 @@ A spec's own material becomes a lit screen with `screen = "<name>"`: the name of
 spec as `[materials] x = { ..., screen = "<name>" }`. The video wall uses it for its plant-overview picture
 `screen_wall` (2048 × 576 px), which the supervisor desk's display shows too
 ([the control-room demo](../50-implementation/control-room-demo.md#the-video-wall); added 2026-12-01).
+Two more, for vehicles (2026-12-14): `screen_vitals` (512 × 384 px, a patient monitor's heart trace, pulse and breathing) and
+`screen_map` (640 × 400 px, a navigation map with a route).
 
 ## 8. The GLB
 

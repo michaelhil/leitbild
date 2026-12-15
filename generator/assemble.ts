@@ -18,7 +18,9 @@ import type { OutNode } from "./glb.ts";
 // The side marker _L / _R may sit before a trailing index or word (C_pod_button_L_1, J_joy_L_roll).
 export const NAME_PATTERN = /^(C|J|D|S)_[a-z0-9]+(_([a-z0-9]+|[LR]))*$/;
 
-export interface NodeSpec { parent?: string; group?: string; label?: string; pos?: (string | number)[]; rpy?: (string | number)[]; joints?: string[]; assembly?: boolean; tags?: string[]; profile?: ProfileSpec; surface?: SurfaceSpec; port?: PortSpec }
+/** `from`: where the component page looks at a part from at first, where that is not the front right: degrees round the model and up, as `view`
+ *  in the page's address. */
+export interface NodeSpec { from?: [number, number]; parent?: string; group?: string; label?: string; pos?: (string | number)[]; rpy?: (string | number)[]; joints?: string[]; assembly?: boolean; tags?: string[]; profile?: ProfileSpec; surface?: SurfaceSpec; port?: PortSpec }
 /** On a D_ node: a connection point of the product (layer data). `class` is <system>.<connector> (power.c14, data.rj45),
  *  `dir` in | out | both, `wiring` the cables it takes (cord, the default; fixed; both), `count` identical sockets on the datum
  *  (a positive integer, default 1). `load` (W) and `rating` (A) name parameter keys, so their values carry class and evidence. */
@@ -324,7 +326,7 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
         bbox = { min: min.map(r6), max: max.map(r6) };
       }
       const rec: BuiltComponent = {
-        id, kind: isSurface ? "surface" : "component", group, parent: n.parent ?? null, label: n.label ?? id, tags: n.tags ?? [], assembly: !!n.assembly,
+        id, kind: isSurface ? "surface" : "component", group, parent: n.parent ?? null, label: n.label ?? id, tags: n.tags ?? [], assembly: !!n.assembly, ...(n.from ? { from: n.from } : {}),
         class: null, class_counts: {}, params: [], triangles: tris, primitives: parts.length, materials: parts.map((p) => p.material), bbox, origin: originOf(W),
       };
       (isSurface ? surfaces : components).push(rec);
