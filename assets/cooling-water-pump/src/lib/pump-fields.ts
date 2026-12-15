@@ -39,11 +39,13 @@ export function curve(p: Vec2[], steps: number): (r: number) => number {
 }
 
 /** The volute: a channel round the impeller in the plane x = 0. It starts at the tongue (angle `tongue`, from +Y towards +Z) and grows
- *  in the direction the water goes, the angle falling, to the bottom, where the discharge leaves along -Y; past the bottom it narrows
+ *  in the direction the water goes, the angle falling, to the bottom, where the discharge leaves along -Y; a little past the bottom it narrows
  *  back to the tongue. Its section is round-ended in the plane through the shaft, from the base circle out. */
 export interface Volute { base: number; crown: number; crownWidth: number; end: number; endWidth: number; startWidth: number; tongue: number; splitStart: number; splitWall: number; /** how far inside the base circle the channel may reach */ lip: number }
 export function volute(v: Volute) {
-  const te = v.tongue + Math.PI / 2, tc = v.tongue - Math.PI / 2;      // the way from the tongue to the bottom, and to the crown
+  // the way from the tongue to the crown, and to the end: half the channel's width past the bottom, where the discharge has taken the water,
+  // so that the bottom, where a cut through the shaft goes, lies inside the smooth spiral
+  const tc = v.tongue - Math.PI / 2, te = v.tongue + Math.PI / 2 + v.endWidth / 2 / v.end;
   const a = Math.log((v.crown - v.base) / (v.end - v.base)) / Math.log(tc / te), b = Math.log((v.crownWidth - v.startWidth) / (v.endWidth - v.startWidth)) / Math.log(tc / te);
   /** Outer radius and width inside, the way `t` from the tongue. */
   const size = (t: number): Vec2 => { const q = clamp(t <= te ? t / te : 1 - (t - te) / (TAU - te), 0, 1); return [v.base + (v.end - v.base) * q ** a, v.startWidth + (v.endWidth - v.startWidth) * q ** b]; };

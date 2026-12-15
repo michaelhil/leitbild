@@ -30,7 +30,7 @@ export const components: GroupModule["components"] = {
     // the frame: a shell with a flange at each end, on which the end shields sit
     const shell = lathe(k, [[ri, a.frame0], [rf - e, a.frame0], [rf, a.frame0 + e], [rf, a.frame0 + fl], [ro, a.frame0 + fl + wall], [ro, a.frame1 - fl - wall], [rf, a.frame1 - fl], [rf, a.frame1 - e], [rf - e, a.frame1], [ri, a.frame1]], big);
     // the ribs, round the frame except over the feet and under the terminal box's pad
-    const [boxL, boxD] = c.arr("motor.terminal_box") as number[], pad = { x0: Math.max(a.frame0 + fl, a.holes[0] - boxL / 2 - wall), x1: a.holes[0] + boxL / 2 + wall, half: boxD / 2 + wall };
+    const [boxL, boxD] = c.arr("motor.terminal_box") as number[], pad = { x0: Math.max(a.frame0 + fl, a.holes[0] - boxL / 2 - wall), x1: a.holes[0] + boxL / 2 + wall, half: boxD / 2 + wall * 3 };
     const n = c.p("motor.fins"), t = c.p("motor.fin"), free = c.p("motor.fin_free"), finTop = over / 2, ribs: Mesh[] = [];
     const rib = (x0: number, x1: number, ang: number) => { if (x1 - x0 > t) ribs.push(atAngle(k, k.translate(k.box(x1 - x0, t, finTop - ro + e, { bevel: t / 3 }), [(x0 + x1) / 2, 0, ro - e]), ang)); };
     for (let i = 0; i < n; i++) {
@@ -112,14 +112,19 @@ export const components: GroupModule["components"] = {
     // built standing up on +Z, its long side along X, then leant over
     const x0 = a.holes[0] - L / 2, x1 = a.holes[0] + L / 2, z1 = top - lid, f = cut(block([x0, -D / 2, base], [x1, D / 2, z1], wall), 0, block([x0 + wall, -D / 2 + wall, base + wall], [x1 - wall, D / 2 - wall, z1 + wall], wall / 2));
     const body = solidOf(k, f, { min: [x0 - e, -D / 2 - e, base - e], max: [x1 + e, D / 2 + e, z1 + e], cell: wall * 2 / 5, fine: e / 3 });
-    const cover = k.translate(k.roundedBox(L + wall, D + wall, lid, wall, { bevel: e, segments: 4 }), [a.holes[0], 0, z1]);
+    const cover = k.translate(k.roundedBox(L + wall, D + wall, lid, wall, { bevel: lid / 4, segments: 4 }), [a.holes[0], 0, z1]);
+    // its base flange, as wide as the pad, bolted down all round
+    const flange = k.translate(k.roundedBox(L + wall * 2, D + wall * 6, wall * 3 / 2, wall, { bevel: wall / 3, segments: 4 }), [a.holes[0], 0, base]);
+    const flangeBolts = [-1, 0, 1].flatMap((i) => [1, -1].map((sy) => k.translate(hex(k, wall * 3 / 2, wall * 2 / 3), [a.holes[0] + (i * (L - wall * 4)) / 2, sy * (D / 2 + wall * 3 / 2), base + wall * 3 / 2])));
     const [gD, gOut] = c.arr("motor.glands") as number[], nGland = c.p("motor.gland_count"), glands = Array.from({ length: nGland }, (_, i) => {
       const x = a.holes[0] + ((i - (nGland - 1) / 2) * L) / (nGland + 1), z = base + gD;
-      return k.translate(k.rotate(k.merge(k.cylinder(gD / 2, gOut * 2 / 3, { segments: small }), k.translate(hex(k, (gD * 9) / 8, gOut / 3), [0, 0, gOut * 2 / 3])), [1, 0, 0], Math.PI / 2), [x, -D / 2, z]);
+      // a gland with its nut, closed by a domed blanking plug: the cables are not drawn
+      const plug = k.translate(k.scale(k.sphere(gD * 3 / 8, { segments: small }), [1, 1, 2 / 3]), [0, 0, gOut]);
+      return k.translate(k.rotate(k.merge(k.cylinder(gD / 2, gOut * 2 / 3, { segments: small }), k.translate(hex(k, (gD * 9) / 8, gOut / 3), [0, 0, gOut * 2 / 3]), plug), [1, 0, 0], Math.PI / 2), [x, -D / 2, z + wall]);
     });
     const screws = [1, -1].flatMap((sx) => [1, -1].map((sy) => k.translate(hex(k, wall * 2, wall), [a.holes[0] + sx * (L / 2 - wall * 2), sy * (D / 2 - wall * 2), z1 + lid])));
     const lean = (m: Mesh) => k.rotate(m, [1, 0, 0], c.p("motor.terminal_lean"));
     void mid;
-    return [k.part("box_paint", lean(body), lean(cover)), k.part("zinc", lean(k.merge(...glands, ...screws)))];
+    return [k.part("box_paint", lean(body), lean(cover), lean(flange)), k.part("zinc", lean(k.merge(...glands, ...screws, ...flangeBolts)))];
   },
 };

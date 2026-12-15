@@ -18,16 +18,18 @@ groups = ["pump", "motor"]
 stage = { min = [-0.8, -1.0, -0.9], max = [2.9, 1.0, 1.0] }
 
 [materials]
-cast_paint     = { color = "#5b7584", metallic = 0.1, roughness = 0.6 }    # pump castings outside: blue-grey machine paint on a rough casting
-cast_bare      = { color = "#8e9396", metallic = 0.55, roughness = 0.6 }   # cast iron where it was machined or never painted: joint faces, bores
+cast_paint     = { color = "#4c606c", metallic = 0.1, roughness = 0.74 }    # pump castings outside: dark blue-grey paint on a rough casting
+cast_bare      = { color = "#7d8286", metallic = 0.5, roughness = 0.66 }   # cast iron where it was machined or never painted: joint faces, bores, seal housings
 frame_paint    = { color = "#3f4a52", metallic = 0.05, roughness = 0.55 }  # base frame, stools, beams: dark grey
-motor_paint    = { color = "#6f8794", metallic = 0.08, roughness = 0.46 }  # motor frame and cowl: the same blue, smoother and lighter
-box_paint      = { color = "#566d7a", metallic = 0.05, roughness = 0.5 }   # terminal box and end shields: a shade darker
-guard_paint    = { color = "#8f8766", metallic = 0.05, roughness = 0.6 }   # coupling guard: a dull ochre, as safety paint looks after years
+motor_paint    = { color = "#8a8f8a", metallic = 0.08, roughness = 0.45 }  # motor frame and cowl: the motor maker's own stone grey, smoother than the castings
+box_paint      = { color = "#7a7f7b", metallic = 0.06, roughness = 0.48 }  # terminal box and end shields: the motor's grey, a shade darker
+guard_paint    = { color = "#d3a32a", metallic = 0.05, roughness = 0.55 }  # coupling guard: safety yellow
 bronze         = { color = "#a27d55", metallic = 0.75, roughness = 0.42 }   # impeller, wear rings
-bright_steel   = { color = "#cdd1d3", metallic = 0.9, roughness = 0.24 }   # shaft, sleeves
+bright_steel   = { color = "#dde0e2", metallic = 0.92, roughness = 0.2 }   # shaft: ground, the lightest steel
+sleeve_steel   = { color = "#98a2aa", metallic = 0.85, roughness = 0.28 }  # shaft sleeves: hard-faced, a darker, bluer steel than the shaft
+seal_steel     = { color = "#b9b4a6", metallic = 0.7, roughness = 0.36 }   # the seals' collars, springs and carriers: stainless, warmer
 machined_steel = { color = "#a9aeb1", metallic = 0.8, roughness = 0.34 }   # coupling, nuts of the bearings
-bearing_steel  = { color = "#dcdfe1", metallic = 0.9, roughness = 0.16 }
+bearing_steel  = { color = "#eceef0", metallic = 0.95, roughness = 0.12 }  # bearing rings and balls: polished
 seal_face      = { color = "#3a3d41", metallic = 0.2, roughness = 0.25 }   # the seal's faces: silicon carbide and carbon
 bolt_steel     = { color = "#45494d", metallic = 0.6, roughness = 0.5 }    # joint bolts, nuts, pins: blackened
 zinc           = { color = "#a7abad", metallic = 0.75, roughness = 0.38 }  # small bolts, fittings, plugs
@@ -244,10 +246,9 @@ over = "C_base_frame"
 node = "C_casing_upper"
 label = "Lug on the suction side, for its shackle"
 things = "holes"
-points = [["casing.lugs[4] / 2", "casing.lugs[0] / 2", "sqrt((casing.volute[1] + casing.volute[3] / 2) * (casing.volute[1] + casing.volute[3] / 2) - casing.lugs[0] * casing.lugs[0] / 4) + casing.lugs[3] - casing.lugs[2] / 2"]]
-stand = ["0.5", "casing.flange[0] / 2 + 0.05", "-layout.shaft_height"]
+points = [["-casing.lugs[4] / 2", "casing.lugs[0] / 2", "sqrt((casing.volute[1] + casing.volute[3] / 2) * (casing.volute[1] + casing.volute[3] / 2) - casing.lugs[0] * casing.lugs[0] / 4) + casing.lugs[3] - casing.lugs[2] / 2"]]
+stand = ["-0.45", "casing.flange[0] / 2 + 0.05", "-layout.shaft_height"]
 on = "floor"
-over = "C_base_frame"
 
 # ---- taking it apart, in this order (the job's): guard, pipes, bolts, upper casing; the rotor; then on its stand, both ends at once.
 # The motor stays, but for its cowl and its terminal box, which come off for other work.

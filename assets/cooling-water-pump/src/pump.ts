@@ -33,13 +33,15 @@ function casing(c: Ctx) {
   const shroud = curve(c.arr("rotor.shroud") as Vec2[], STEPS), rim = c.p("rotor.impeller") / 2, xs = (r: number) => shroud(Math.min(r, rim));
   const v = volute({ base: r3, crown, crownWidth: crownW, end: re, endWidth: we, startWidth: w0, tongue: c.p("casing.tongue"), splitStart: c.p("casing.splitter_start"), splitWall: c.p("casing.splitter_wall"), lip: 2 * gap });
 
-  // the wall beside the impeller; beyond its collar, the seat of a wear ring
-  const seatX = wrx1 + inner, seatTop = wrOut + sideT, wallX = (r: number) => Math.max(xs(r) + gap + sideT, r <= seatTop ? seatX : 0);
-  const sideWalls: Field = (x, y, z) => { const r = Math.hypot(y, z); return Math.max(Math.abs(x) - wallX(r), r - r3 - wall, wrOut - r); };
-  const impeller: Field = (x, y, z) => { const r = Math.hypot(y, z); return Math.max(Math.abs(x) - (r < wrOut ? Math.max(xs(r) + gap, wrx0 + inner) : xs(r) + gap), r - r3 - gap); };
+  // the wall beside the impeller; beyond its collar, the seat of a wear ring. Each a union of whole shapes, never a size that jumps with
+  // the radius: a field that jumps has no surface where it jumps, and the mesh there crumples
+  const seatX = wrx1 + inner, seatTop = wrOut + sideT;
+  const wallF = (ax: number, r: number) => Math.min(ax - xs(r) - gap - sideT, Math.max(r - seatTop, ax - seatX));
+  const sideWalls: Field = (x, y, z) => { const r = Math.hypot(y, z); return Math.max(wallF(Math.abs(x), r), r - r3 - wall, wrOut - r); };
+  const impeller: Field = (x, y, z) => { const r = Math.hypot(y, z), ax = Math.abs(x); return Math.max(Math.min(ax - xs(r) - gap, Math.max(r - wrOut, ax - wrx0 - inner)), r - r3 - gap); };
   // the inlet chambers each side, and the shell round them
   const chamberBox = roundedSection(-cHalf, cHalf, -cDown, cUp, cCorner, -cx1, cx1);
-  const chambers: Field = (x, y, z) => { const r = Math.hypot(y, z); return Math.max((r < wrOut ? wrx0 : wallX(r)) - Math.abs(x), chamberBox(x, y, z)); };
+  const chambers: Field = (x, y, z) => { const r = Math.hypot(y, z), ax = Math.abs(x); return Math.max(-Math.min(Math.max(r - wrOut, ax - wrx0), Math.max(wrOut - r, wallF(ax, r))), chamberBox(x, y, z)); };
   const shell = roundedSection(-cHalf - cWall, cHalf + cWall, -cDown - cWall, cUp + cWall, cCorner + cWall, -cx1 - cWall, cx1 + cWall, fillet);
   // below the shaft on the suction side, the room the suction nozzle opens into
   const box = roundedSection(-cHalf - nw, sbY + nw, -sbZ0 - nw, -sbZ1 + nw, sbR + nw, -sbX - nw, sbX + nw, fillet);
@@ -108,12 +110,16 @@ function impeller(c: Ctx): Field {
   // the hub, and the web between the two inlets, thinning to the rim
   const web = turnX([[bore, -hubL / 2], [hubD / 2 - e, -hubL / 2], [hubD / 2, -hubL / 2 + e], [hubD / 2, -hubL / 4], [webD / 2, -webT / 2], [R - e, -tRim / 2], [R - e, tRim / 2], [webD / 2, webT / 2], [hubD / 2, hubL / 4], [hubD / 2, hubL / 2 - e], [hubD / 2 - e, hubL / 2], [bore, hubL / 2]]);
   // backward-curved blades from the inlet to the rim, across the whole width between the walls
-  const beta = c.p("rotor.blade_angle"), n = c.p("rotor.blades"), bt = c.p("rotor.blade_thickness"), lead = cOut / 2;
+  // the blades begin inside each eye: their leading edge runs from the eye's lip at the outer wall down to the hub at the web, so that
+  // they are seen through the eyes; from there backward-curved to the rim, across the whole width between the walls
+  const beta = c.p("rotor.blade_angle"), n = c.p("rotor.blades"), bt = c.p("rotor.blade_thickness"), lead = cOut / 2, inR = hubD / 2, xLip = shroud(r0) - thick(r0) / 2;
+  const edge = (ax: number) => inR + (lead - inR) * Math.min(1, ax / xLip);
   const blades: Field = (x, y, z) => {
-    const r = Math.hypot(y, z), a = Math.atan2(z, y) - Math.log(Math.max(r, lead / 2) / lead) / Math.tan(beta), step = TAU / n, q = a - Math.round(a / step) * step;
-    return Math.max(Math.abs(q) * r * Math.sin(beta) - bt / 2, lead - r, r - R + e / 4, Math.abs(x) - shroud(r) + thick(r) / 2);
+    const r = Math.hypot(y, z), ax = Math.abs(x), a = Math.atan2(z, y) - Math.log(Math.max(r, inR / 2) / lead) / Math.tan(beta), step = TAU / n, q = a - Math.round(a / step) * step;
+    return Math.max(Math.abs(q) * r * Math.sin(beta) - bt / 2, edge(ax) - r, r - R + e / 4, ax - shroud(r) + thick(Math.max(r, r0)) / 2);
   };
-  return join(fillet, walls, collars, web, blades);
+  const keyway: Field = (x, y, z) => Math.max(Math.abs(y) - bore / 4, z - bore * 5 / 4, -z, Math.abs(x) - hubL / 2 - e);
+  return cut(join(fillet, walls, collars, web, blades), 0, keyway);
 }
 
 export const components: GroupModule["components"] = {
@@ -139,8 +145,12 @@ export const components: GroupModule["components"] = {
   },
   C_shaft(c) {
     const k = c.kit, [d, dEnd, dFree] = c.arr("rotor.shaft") as number[], [free, endL] = c.arr("rotor.shaft_ends") as Vec2, [, end] = c.arr("layout.ends") as Vec2, b = c.arr("rotor.bearing") as number[], e = c.p("fits.edge");
-    const at = b[4]!, [, mid] = faces(c);
-    return k.part("bright_steel", lathe(k, [[0, -free], [dFree / 2 - e, -free], [dFree / 2, -free + e], [dFree / 2, -at], [d / 2, -at], [d / 2, end - endL], [dEnd / 2, end - endL + e], [dEnd / 2, end - e], [dEnd / 2 - e, end], [0, end]], mid));
+    const at = b[4]!, [, mid] = faces(c), slide = c.p("fits.slide"), [ring, deep] = c.arr("rotor.snap_ring") as Vec2, groove = at + b[2]! + slide * 2, hubL = c.arr("rotor.hub")[1]!;
+    // turned: the free end stepped down for its bearing, the groove of the snap ring at the drive end, the end for the coupling a step smaller
+    const shaft = lathe(k, [[0, -free], [dFree / 2 - e, -free], [dFree / 2, -free + e], [dFree / 2, -at], [d / 2 - e, -at], [d / 2, -at + e], [d / 2, groove], [d / 2 - deep, groove], [d / 2 - deep, groove + ring], [d / 2, groove + ring],
+      [d / 2, end - endL - e / 2], [d / 2 - e / 2, end - endL], [dEnd / 2, end - endL], [dEnd / 2, end - e], [dEnd / 2 - e, end], [0, end]], mid);
+    // the feather key of the impeller, in the keyway of its bore
+    return [k.part("bright_steel", shaft), k.part("machined_steel", featherKey(c, d / 2, -hubL / 2 + e * 2, hubL / 2 - e * 2))];
   },
   C_impeller(c) {
     const k = c.kit, R = c.p("rotor.impeller") / 2, reach = Math.max(c.arr("rotor.collars")[2]!, c.arr("rotor.hub")[1]! / 2) + c.p("fits.edge") * 2;
@@ -167,6 +177,13 @@ export const components: GroupModule["components"] = {
   C_base_frame: (c) => frame(c),
 };
 
+/** A feather key, round at its ends, on a shaft of radius `r` from x0 to x1: it fills the keyway that a bore round that shaft has (as the
+ *  impeller's has: a quarter of the bore wide each side, up to 5/4 of it), and sinks into the shaft below. */
+function featherKey(c: Ctx, r: number, x0: number, x1: number) {
+  const k = c.kit, slide = c.p("fits.slide"), bore = r + c.p("fits.hole"), w = bore / 2 - slide * 2;
+  return k.translate(k.roundedBox(x1 - x0, w, bore * 5 / 4 - slide - r * 3 / 4, w / 2 - slide, { bevel: slide, segments: 4 }), [(x0 + x1) / 2, 0, r * 3 / 4]);
+}
+
 function wearRing(c: Ctx, s: number) {
   const k = c.kit, [ri, ro, x0, x1] = c.arr("rotor.wear_rings") as number[], e = c.p("fits.edge"), [big] = faces(c);
   return k.part("bronze", side(k, lathe(k, [[ri / 2, x0 + e], [ri / 2 + e, x0], [ro / 2 - e, x0], [ro / 2, x0 + e], [ro / 2, x1 - e], [ro / 2 - e, x1], [ri / 2 + e, x1], [ri / 2, x1 - e]], big), s));
@@ -174,7 +191,7 @@ function wearRing(c: Ctx, s: number) {
 
 function sleeve(c: Ctx, s: number) {
   const k = c.kit, [od, id, x0, x1] = c.arr("rotor.sleeves") as number[], e = c.p("fits.edge"), ri = id / 2 + c.p("fits.slide"), [, mid] = faces(c);
-  return k.part("bright_steel", side(k, lathe(k, [[ri, x0 + e], [ri + e, x0], [od / 2 - e, x0], [od / 2, x0 + e], [od / 2, x1 - e], [od / 2 - e, x1], [ri + e, x1], [ri, x1 - e]], mid), s));
+  return k.part("sleeve_steel", side(k, lathe(k, [[ri, x0 + e], [ri + e, x0], [od / 2 - e, x0], [od / 2, x0 + e], [od / 2, x1 - e], [od / 2 - e, x1], [ri + e, x1], [ri, x1 - e]], mid), s));
 }
 
 function sealHousing(c: Ctx, s: number) {
@@ -200,7 +217,7 @@ function seal(c: Ctx, s: number) {
   for (let i = 0; i <= steps; i++) { const t = i / steps, q = t * turns * TAU; pts.push([a0 + (a1 - a0) * t, rs * Math.cos(q), rs * Math.sin(q)]); }
   const spring = pipe(k, pts, wire / 2, wire / 4, 8);
   const screws = [0, 1, 2].map((i) => k.rotate(k.translate(k.cylinder(wire, e * 2, { segments: 8 }), [(x0 + collar1) / 2, 0, od / 2 - e]), [1, 0, 0], (i * TAU) / 3));
-  return [k.part("bright_steel", side(k, k.merge(collar, carrier, spring, ...screws), s)), k.part("seal_face", side(k, k.merge(turning, still), s)), k.part("rubber", side(k, bellows, s))];
+  return [k.part("seal_steel", side(k, k.merge(collar, carrier, spring, ...screws), s)), k.part("seal_face", side(k, k.merge(turning, still), s)), k.part("rubber", side(k, bellows, s))];
 }
 
 function sealCover(c: Ctx, s: number) {
@@ -292,7 +309,9 @@ function guard(c: Ctx) {
   const feet = [1, -1].map((s) => k.translate(k.box(l, fw, ft, { bevel: e / 2 }), [x0 + l / 2, s * (R + fw / 2), zf]));
   const cross = (c.arr("frame.cross") as number[]).filter((x) => x > x0 && x < x0 + l);
   const screws = [1, -1].flatMap((s) => cross.map((x) => k.translate(hex(k, fs * 3 / 2, fs / 2), [x, s * (R + fw / 2), zf + ft])));
-  return [k.part("guard_paint", sheet, ...feet), k.part("zinc", screws)];
+  // its two ends folded out into a hem, so that the sheet shows its thickness and has no cutting edge
+  const hem = t * 4, hems = [x0, x0 + l - t * 2].map((xe) => cellPlate(k, 1, us.length - 1, () => true, (i, j, d) => { const [y, z] = at(us[j]!, -hem + d * (hem - t)); return [xe + i * t * 2, y, z]; }));
+  return [k.part("guard_paint", sheet, ...hems, ...feet), k.part("zinc", screws)];
 }
 
 function flushPipes(c: Ctx) {
@@ -303,9 +322,9 @@ function flushPipes(c: Ctx) {
     hoses.push(pipe(k, bends([[s * tee, 0, z1], [s * (xm - bend), 0, z1], [s * xm, 0, z1 - bend], [s * xm, 0, portTop + fit]], bend, 6), od / 2, id / 2, small / 2));
     fittings.push(k.translate(hex(k, fit, fit), [s * xm, 0, portTop]), k.translate(alongX(k, hex(k, fit, fit)), [s * tee - (s > 0 ? 0 : fit), 0, z1]));
   }
-  // the riser from the vent on the crown, and the tee on it
+  // the riser from the vent on the crown, and the tee on it, reaching into the unions of both hoses
   const riser = k.translate(k.cylinder(fit / 3, crossH + fit / 2, { segments: small }), [0, 0, top + ventH]);
-  const teeBody = k.translate(alongX(k, k.cylinder(fit / 2, 2 * tee - fit, { segments: small })), [-tee + fit / 2, 0, z1]);
+  const teeBody = k.translate(alongX(k, k.cylinder(fit / 2, 2 * tee, { segments: small })), [-tee, 0, z1]);
   return [k.part("braid", hoses), k.part("zinc", fittings, riser, teeBody)];
 }
 
@@ -337,10 +356,10 @@ function frame(c: Ctx) {
   for (const x of [-r2, -r1, r1, r2]) steel.push(...both(plateAcross(k, [[W / 2, zb + ft], [W / 2 + shW / 3, zb + ft], [W / 2 + shW - e * 2, top - shT - shW / 2], [W / 2 + shW - e * 2, top - shT], [W / 2, top - shT]], x - rt / 2, x + rt / 2, e)));
   const [, , footT, footY, footApart, footHole] = c.arr("casing.feet") as number[], footBolt = (d: number, below: number, above: number) => k.merge(k.translate(k.cylinder(d / 2, below + above + d, { segments: small }), [0, 0, -below]), k.translate(hex(k, d * 3 / 2, d * 3 / 4), [0, 0, above]), k.translate(k.rotate(hex(k, d * 3 / 2, d * 3 / 4), [1, 0, 0], Math.PI), [0, 0, -below]));
   for (const sx of [1, -1]) for (const sy of [1, -1]) bolts.push(k.translate(footBolt(footHole - 2 * c.p("fits.hole"), shT, footT), [(sx * footApart) / 2, sy * footY, top]));
-  // the motor's beams and stools, and the bolts through its feet
+  // the motor's beams, hollow sections closed at their ends, and stools, and the bolts through its feet
   const [bw, bh, bt, blen] = c.arr("frame.beams") as number[], [sq, st, pw, pl, pt] = c.arr("frame.stools") as number[], [across, apartM, first] = c.arr("motor.feet") as number[];
   const shoulder = c.p("motor.start") + c.arr("motor.shaft_end")[1]!, holes = [shoulder + first, shoulder + first + apartM], sh = -c.p("motor.shaft_height") - (top + bh);
-  const beam = solidOf(k, cut(block([-bw / 2, -blen / 2, 0], [bw / 2, blen / 2, bh], e * 2), 0, block([-bw / 2 + bt, -blen / 2 - e, bt], [bw / 2 - bt, blen / 2 + e, bh - bt], 0)), { min: [-bw / 2 - e, -blen / 2 - e, -e], max: [bw / 2 + e, blen / 2 + e, bh + e], cell: bt / 2, fine: e });
+  const beam = solidOf(k, cut(block([-bw / 2, -blen / 2, 0], [bw / 2, blen / 2, bh], e * 2), 0, block([-bw / 2 + bt, -blen / 2 + bt, bt], [bw / 2 - bt, blen / 2 - bt, bh - bt], 0)), { min: [-bw / 2 - e, -blen / 2 - e, -e], max: [bw / 2 + e, blen / 2 + e, bh + e], cell: bt / 2, fine: e });
   const stool = solidOf(k, cut(join(0, block([-pl / 2, -pw / 2, 0], [pl / 2, pw / 2, pt], e * 2), block([-sq / 2, -sq / 2, pt - e], [sq / 2, sq / 2, sh - pt + e], e * 2), block([-pl / 2, -pw / 2, sh - pt], [pl / 2, pw / 2, sh], e * 2)), 0, block([-sq / 2 + st, -sq / 2 + st, pt], [sq / 2 - st, sq / 2 - st, sh - pt], 0)), { min: [-pl / 2 - e, -pw / 2 - e, -e], max: [pl / 2 + e, pw / 2 + e, sh + e], cell: st / 2, fine: e });
   const motorFoot = c.arr("motor.foot") as number[];
   for (const x of holes) { steel.push(k.translate(beam, [x, 0, top])); for (const sy of [1, -1]) { steel.push(k.translate(stool, [x, (sy * across) / 2, top + bh])); bolts.push(k.translate(footBolt(motorFoot[4]! - 2 * c.p("fits.hole"), pt, motorFoot[3]!), [x, (sy * across) / 2, top + bh + sh])); } }
