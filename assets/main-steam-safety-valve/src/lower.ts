@@ -13,8 +13,8 @@ const look = (c: Ctx) => { const [body, small, lever] = c.arr("look.cell") as Ve
 /** The threaded mouth of a hole that points to -x, its face at x = -face, machined round where a cast hole and its boss would show their
  *  facets: the thread's crests a little inside the hole, its mouth chamfered, and a spot face out to `spot`, a hair proud of the boss. */
 const mouth = (c: Ctx, r: number, spot: number, face: number, z: number) => {
-  const k = c.kit, { e, s } = look(c), deep = r * .9, crest = r - Math.max(e, r / 8), p = c.p("look.proud");
-  const ring = lathe(k, [[crest, -deep], [r + e / 2, -deep], [r + e / 2, -e], [spot - s, -e], [spot, -e + s], [spot, p * 2 - s, s], [crest + e * 1.5, p * 2], [crest, p * 2 - e * 1.5]], BIG);
+  const k = c.kit, { e, s } = look(c), deep = e * 4, crest = r - e, p = c.p("look.proud");
+  const ring = lathe(k, [[crest, -deep], [r + e / 2, -deep], [r + e / 2, -e], [spot - s, -e], [spot, -e + s], [spot, p * 2 - s, s], [crest + e + s, p * 2], [crest, p * 2 - e - s]], BIG);
   return k.translate(k.rotate(ring, [0, 1, 0], -Math.PI / 2), [-face, 0, z]);
 };
 /** A ring with notches all round its outside, from its foot to its top, one of them at the back where its pin goes in: the rings that set how

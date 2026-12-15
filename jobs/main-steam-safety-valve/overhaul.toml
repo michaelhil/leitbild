@@ -270,22 +270,22 @@ hours = [0.25, 0.5]
 
 [[step]]
 id = "hand-back"
-do = "Hand the line back to be heated"
-say = "Count tools and parts, take the hoist and the platforms away, and hand the line back to the control room, to be heated."
-hold = { ask = "Are the gags off every valve of this line, each one shown; is the vent of the cover open and piped to a safe place; is the lever free with a little play at its nut; and is everybody away from the valve and its outlet?", by = "the valve engineer", then = ["Gags off every valve of this line, each one shown", "Vent of the cover open and piped to a safe place, nothing in it", "Lever free, a little play at its nut", "Nobody near the valve or its outlet while the line heats: until its set pressure is proven it may open early"] }
-critical = "Until its set pressure is proven, it may open early, below the pressure it is set to: nobody near the valve or its outlet while the line heats ([1] page 22). A gag left on, or a vent plugged, and the line has one safety valve fewer than it needs."
+do = "Hand the line back"
+say = "Count tools and parts, take the hoist and the platforms away, and hand the line back to the control room."
+hold = { ask = "Are the gags off every valve of this line, each one shown; is the vent of the cover open and piped to a safe place; is the lever free with a little play at its nut?", by = "the valve engineer", then = ["Gags off every valve of this line, each one shown", "Vent of the cover open and piped to a safe place, nothing in it", "Lever free, a little play at its nut"] }
+critical = "A gag left on, or a vent plugged, and the line has one safety valve fewer than it needs."
 wrong = "The line is heated with this valve still gagged: it cannot open."
 who = ["1 mechanic", "1 valve engineer"]
 hours = [0.5, 1]
 
 [[step]]
 id = "set-test"
-do = "Check the set pressure on the hot line"
-say = "Above 75 % of the set pressure, the set pressure is checked with the lift-assist device on the spindle ([1] page 24): it proves the set pressure only, not the blowdown or the lift. While this valve is set, the other valves of the line are gagged, finger tight, and only above 80 % of the lowest set pressure; their gags come off as soon as it is done ([1] pages 48 and 49). Then the cap and the ring pins are sealed ([1] page 48). Three pops ten minutes apart that do not drift are the maker's test on the bench, not this one ([1] page 23)."
+do = "Heat the line and check the set pressure on it"
+say = "The line is heated with nobody near the valve or its outlet. Above 75 % of the set pressure, the set pressure is checked with the lift-assist device on the spindle ([1] page 24): it proves the set pressure only, not the blowdown or the lift. While this valve is set, the other valves of the line are gagged, finger tight, and only above 80 % of the lowest set pressure; their gags come off as soon as it is done ([1] pages 48 and 49). Then the cap and the ring pins are sealed ([1] page 48). Three pops ten minutes apart that do not drift are the maker's test on the bench, not this one ([1] page 23)."
 show = ["cap", "spindle"]
 needs = ["before-running"]
-hold = { ask = "Is everybody away from the valve, its outlet and its vent but those at the device, with hearing and eye protection on; and are the other valves of the line gagged only finger tight?", by = "the valve engineer", then = ["Nobody near the valve or its outlet while the line heats: until its set pressure is proven it may open early"] }
-critical = "The valve is made to open here: steam blows out of its outlet and out of the vent of its cover ([3] page 7). A gag left on another valve after the test, and the line has one safety valve fewer than it needs."
+hold = { ask = "Is everybody away from the valve, its outlet and its vent while the line heats, and but those at the device during the test, with hearing and eye protection on; and are the other valves of the line gagged only finger tight?", by = "the valve engineer", then = ["Nobody near the valve or its outlet while the line heats: until its set pressure is proven it may open early"] }
+critical = "Until its set pressure is proven, it may open early, below the pressure it is set to: nobody near the valve or its outlet while the line heats ([1] page 22). In the test it is made to open: steam blows out of its outlet and out of the vent of its cover ([3] page 7). A gag left on another valve after the test, and the line has one safety valve fewer than it needs."
 wrong = "The gags of the other valves are left on, or done up hard: they cannot open."
 facts = ["set-pressure"]
 who = ["1 mechanic", "1 valve engineer"]
