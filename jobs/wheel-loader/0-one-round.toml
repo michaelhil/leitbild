@@ -1,5 +1,5 @@
 # For a guest who knows nothing: driven the simple way, with the levers that only say where to. Every sentence fits on one line of a projector.
-# Every step waits for what the machine does, never for a switch: so the round can be driven with a controller too, which has no such levers.
+# Every step waits for what the machine does, never for a switch. A controller has these levers too, in this round alone (viewer/src/drive-input.ts, easyPad).
 # A step that was left out is asked for again. Only whoever tips before the lorry cannot go on, and is told so.
 job = "Try it: one round"
 about = "Fill the bucket, drive to the lorry, tip."

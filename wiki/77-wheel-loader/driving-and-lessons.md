@@ -38,7 +38,7 @@ tags: [wheel-loader, driving, simulation, training, remote-operation]
 | Float: the arms follow the ground | B | none |
 | Horn; engine off and on | H; Esc | B; none |
 | Next view; sound on and off | C; M | View; none |
-| Start, pause, continue (the button pulses while it waits) | Enter, or simply drive: any of its keys starts it | Menu |
+| Start, pause, continue (the button pulses while it waits) | Enter, or simply drive: any of its keys starts it | A starts, Menu also pauses; or simply drive: a stick past half way, a trigger or a button starts it |
 
 - **Return to dig and float are refused with a load in the bucket,** and the line says why. Before that rule, one slip of a finger spilt 3.5 t.
 - **The small line at the foot** shows load, edge height, bucket angle, pedals, levers, and whatever is switched on. It moves, grows at its corner and opens for everything else: lever lock, added delay, all switches.
@@ -47,6 +47,7 @@ tags: [wheel-loader, driving, simulation, training, remote-operation]
 - **Leaving the window** puts all levers to rest, and the run waits.
 
 **The controller.** Whichever hand moved last has the levers. The press that wakes a controller does nothing else. Only the window in front listens. A push within 15° of straight counts as straight. The signs in the line change to those of the hand in use.
+In the guest's round, and only there, it drives the simple way (below).
 
 Until now only a made-up controller, worked by a script, has driven the loader. Nobody has tried it with a real one.
 
@@ -60,7 +61,12 @@ Why: the owner's own round ended with 2.2 t in 180 s. In the run, digging forgiv
 
 It gives way as soon as somebody takes a real lever, pedal, direction or parking brake. A scripted guest put 7.3 t on the lorry in 31 s from before the heap.
 At the end the view rises, so that the guest sees what lies on the lorry.
-Lessons 1 to 6 and the controller do not have this way.
+Lessons 1 to 6 do not have this way.
+
+**With a controller in the guest's round** the left stick is the four arrows, the right and left trigger go forward and back, and A B X Y are `1` `2` `3` `4`; the words in the line carry those letters.
+Before, the controller had the real levers there too. The round then asked for Carry and Tip, for which it has no button, and began in neutral, so that the trigger did nothing.
+The reason against it still holds for the lessons: a hand that learns the real levers must not learn that pulling back reverses. A guest learns no levers.
+Escape, which many press to leave a full screen, stops the engine everywhere else; in the guest's round it only lets the run wait.
 
 ![The guest's round from outside: one sentence says what to do, the key to press is ringed](../img/wheel-loader/guest-round.jpg)
 *One sentence for each step, and the key to press has a ring round it.*

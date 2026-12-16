@@ -1,13 +1,15 @@
 // What a person's hands and feet ask of a machine: keys by their place on the keyboard, a game controller (gamepad.ts), a finger or the mouse on the
 // drawn levers, all read through the run's own table (Control.by, Setting options' by) into one value for each lever. One rule for all of them: a lever
 // acts from the moment it leaves its rest until it is back there, or until another device moves one. Then all of the first device has to be let go.
-// A key of the machine also starts a run that waits, and acts at once: nobody has to find Start first. Escape stops, so it starts nothing.
+// A key, a button or a lever of the machine also starts a run that waits, and acts at once: nobody has to find Start first. Escape stops, so it starts nothing.
 import type { JobStep } from "../../shared/job.ts";
 import type { Control, Setting } from "../../shared/simulation.ts";
 import { PadReader } from "./gamepad.ts";
 
 /** Seconds a key takes to its full value and back to rest; what it reaches with Shift. */
 const RISE = .35, FALL = .15, GENTLE = .5;
+/** So far has a stick (past half way) or a trigger to go to start a run that waits: a worn one on the table does not. */
+const WAKES = .2;
 export type Device = "Keyboard" | "Mouse" | "Touch" | "Game controller";
 export interface Wishes {
   /** One of a setting's positions is asked for; with several, the one after that where it stands. */ choose(setting: string, options: readonly string[]): void;
@@ -20,6 +22,10 @@ const LOOK = ["button14", "button15"] as const, PLAY = ["Enter", "button9"], VIE
 export const FIXED = [...LOOK, ...PLAY, ...VIEW, SOUND];
 /** The simple way, on every machine: the arrow keys and the digits. Everything else is the real one. */
 export const EASY = /^(Arrow|Digit)/;
+/** In a lesson that is driven so, a controller is the simple way too: its left stick and triggers are the arrows, A B X Y the digits. Everywhere else it has the real levers.
+ *  And Escape, which many press to leave a full screen, only lets the run wait there. */
+const EASY_PAD: Readonly<Record<string, readonly string[]>> = { ArrowUp: ["-axis1", "button7"], ArrowDown: ["axis1", "button6"], ArrowLeft: ["-axis0"], ArrowRight: ["axis0"], Digit1: ["button0"], Digit2: ["button1"], Digit3: ["button2"], Digit4: ["button3"] };
+export const easyPad = (by: readonly string[]) => by.filter((k) => !/^-?(axis|button)|^Escape$/.test(k)).flatMap((k) => [k, ...EASY_PAD[k] ?? []]);
 /** Whether a lesson is driven the simple way: a lever of its steps is on the arrow keys. In every other lesson the simple way is not there, for it would do the steps by itself. */
 export const simply = (steps: readonly JobStep[], controls: readonly Control[]) => controls.some((c) => c.by.flat().some((k) => k.startsWith("Arrow")) && steps.some((s) => s.show?.includes(c.signal) || c.signal in (s.until?.is ?? {})));
 
@@ -60,10 +66,10 @@ export class DriveInput {
   step(seconds: number, playing: boolean): Readonly<Record<string, number>> {
     const pad = this.from.read(), was = this.pad, far = (k: string) => k.startsWith("hand ") ? Math.abs(this.hand[k.slice(5)] ?? 0) : this.down.has(k) ? 1 : pad.at(k); this.playing = playing; this.pad = pad.state; if (was !== pad.state) this.rested.clear();
     if (pad.state === "ready" && was === "none" && !this.acts.size) this.device = "Game controller"; if (playing && this.device === "Game controller" && pad.state !== "ready") if (was === "ready") this.wishes.play(false); else this.device = undefined;      // gone, and somebody goes on without it
-    for (const b of pad.pressed) this.press(b, "Game controller");
+    for (const b of pad.pressed) { if (!playing && b !== GO && this.pressing.has(b)) this.wake(); this.press(b, "Game controller"); }
     const look = far(LOOK[0]) - far(LOOK[1]); if (look !== this.looking) this.wishes.look(this.looking = look, 0);
     const all = this.controls.map((c) => ({ c, names: [...c.by.flat(), "hand " + c.signal] })), of = (k: string): Device => k.startsWith("hand ") ? this.by : /^-?(axis|button)/.test(k) ? "Game controller" : "Keyboard"; this.held = [];
-    for (const { c, names } of all) for (const k of names) if (!far(k)) { this.acts.delete(k); this.rested.add(k); } else if (!playing) { this.acts.delete(k); this.rested.delete(k); } else if (this.rested.delete(k)) { if (this.device !== of(k)) this.acts.clear(); this.device = of(k); this.acts.add(k); this.real ||= k.startsWith("hand ") ? !c.by.flat().some((x) => EASY.test(x)) : !EASY.test(k); }
+    for (const { c, names } of all) for (const k of names) if (!far(k)) { this.acts.delete(k); this.rested.add(k); } else if (!playing) { if (of(k) === "Game controller" && this.rested.has(k)) { if (far(k) > WAKES) this.wake(); } else { this.acts.delete(k); this.rested.delete(k); } } else if (this.rested.delete(k)) { if (this.device !== of(k)) this.acts.clear(); this.device = of(k); this.acts.add(k); this.real ||= k.startsWith("hand ") ? !c.by.flat().some((x) => EASY.test(x)) : !EASY.test(k); }
     for (const { c: { signal, label, from, by: [first, last] }, names } of all) {
       if (names.some((k) => far(k) && !this.acts.has(k) && of(k) === this.device)) this.held.push(label);
       const most = (by: readonly string[]) => Math.max(0, ...by.map((k) => this.acts.has(k) ? far(k) : 0)), keys = this.device === "Keyboard", stands = this.values[signal]!, to = Math.max(from, this.acts.has("hand " + signal) ? this.hand[signal]! : (most(last) - most(first)) * (keys && this.gentle ? GENTLE : 1));

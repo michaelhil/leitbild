@@ -3,7 +3,7 @@
 import type { GroupModule } from "../../../generator/assemble.ts";
 import { alongX, alongY, alongZ, bent, beside, block, disc, hex, k, plate, polygon, reader, rodX, rounded, turnedX, turnedY, type C, type Corner, type Mesh, type Vec2 } from "./draw.ts";
 
-const F = reader("frame"), CV = reader("covers"), B = reader("bolts"), BAR = reader("bar"), G = reader("guide"), COL = reader("column"), H = reader("hangers"), CN = reader("connections"), GD = reader("guards");
+const F = reader("frame"), CV = reader("covers"), B = reader("bolts"), BAR = reader("bar"), G = reader("guide"), COL = reader("column"), H = reader("hangers"), CN = reader("connections"), GD = reader("guards"), SG = reader("signs");
 
 /** What several parts share: where the covers stand, how wide they are, where the bolts are. */
 export function frame(c: C) {
@@ -33,6 +33,14 @@ function outline(f: Frame, right: Vec2[], bottom: Vec2[], top: Vec2[]): Vec2[] {
   const r = right.map(([u, z]): Vec2 => [f.mid + u, z]), l = right.map(([u, z]): Vec2 => [f.mid - u, z]).reverse();
   return [...bottom.map(([u, z]): Vec2 => [f.mid + u, z]), ...r, ...top.map(([u, z]): Vec2 => [f.mid + u, z]), ...l.slice(0, -1)];
 }
+/** The signs on the front of the fixed cover: flat plates, each with its own piece of the one picture that holds all their faces. */
+function signs(c: C, f: Frame): Mesh[] {
+  const g = SG(c), [W, H] = g.a("sheet") as [number, number], t = g.p("thick");
+  return (g.l("places") as [number, number, number, number, number, number, number, number][]).map(([u, z, w, h, left, top, pw, ph]) => {
+    const y0 = f.mid + u - w / 2, z1 = z + h / 2, m = block([0, t], [y0, y0 + w], [z1 - h, z1]);
+    return { ...m, uvs: Array.from({ length: m.positions.length / 3 }, (_, i) => [(left + ((m.positions[3 * i + 1]! - y0) * pw) / w) / W, (top + ((z1 - m.positions[3 * i + 2]!) * ph) / h) / H]).flat() };
+  });
+}
 /** A slab of the covers' thickness stood up from x0, its edges broken. */
 const slab = (c: C, o: Vec2[], holes: Vec2[][], x0: number, t: number) => alongX(plate(o, holes, t, CV(c).p("edge")), [x0, 0, 0]);
 
@@ -42,7 +50,7 @@ export const components: GroupModule["components"] = {
     const right = edge(c, f, 0, neck), bottom: Vec2[] = [[-f.hw, 0], [-fw / 2, 0], [-fw / 2, fh], [fw / 2, fh], [fw / 2, 0]], top: Vec2[] = [[n0 / 2, neck], [n1 / 2, f.top], [-n1 / 2, f.top], [-n0 / 2, neck]];
     const [wall, lipD, lip] = cn.a("lining") as [number, number, number], r = cn.p("hole") / 2, heights = cn.a("heights"), ports = [0, 2 * f.mid].flatMap((y) => heights.map((z) => [y, z] as Vec2));
     const holes = ports.map(([y, z]) => polygon(y, z, r, 24));
-    const paint: Mesh[] = [slab(c, outline(f, right, bottom, top), holes, -f.t, f.t)], rubber: Mesh[] = [], bright: Mesh[] = [], plateMetal: Mesh[] = [];
+    const paint: Mesh[] = [slab(c, outline(f, right, bottom, top), holes, -f.t, f.t)], rubber: Mesh[] = [], bright: Mesh[] = [], screws: Mesh[] = [];
     // each connection lined with rubber, turned over onto the front face
     const e = lip / 3;
     for (const [y, z] of ports) {
@@ -54,9 +62,10 @@ export const components: GroupModule["components"] = {
       const o: Vec2[] = [[-lw / 2, 0], [lw / 2, 0], ...Array.from({ length: 9 }, (_, j): Vec2 => { const a = (j / 8) * Math.PI; return [(lw / 2) * Math.cos(a), lh - lw / 2 + (lw / 2) * Math.sin(a)]; })];
       paint.push(alongX(plate(o.map(([u, v]): Vec2 => [f.mid + s * lu + u, neck + v]), [polygon(f.mid + s * lu, neck + lh - lw / 2, lr, 16)], lt, lt / 12), [-(f.t + lt) / 2, 0, 0]));
     }
-    // a blank name plate between the connections
-    const [pw, ph, pt, pz] = cv.a("plate") as [number, number, number, number];
-    plateMetal.push(alongX(k.roundedBox(pw, ph, pt, ph / 10, { segments: 3, bevel: pt / 3 }), [0, f.mid, pz]));
+    // the signs, a screw in each of their corners; the pad for the earthing cable with its bolt
+    const sg = SG(c), st = sg.p("thick"), [head, proud, inset] = sg.a("screw") as [number, number, number], [eu, ez, es, et, ef] = sg.a("earth") as [number, number, number, number, number], faces = signs(c, f);
+    for (const [u, z, w, h] of sg.l("places") as number[][]) for (const s of [-1, 1]) for (const v of [-1, 1]) screws.push(alongX(k.cylinder(head / 2, proud, { segments: 8 }), [st, f.mid + u! + s * (w! / 2 - inset), z! + v * (h! / 2 - inset)]));
+    screws.push(block([0, et], [f.mid + eu - es / 2, f.mid + eu + es / 2], [ez - es / 2, ez + es / 2], et / 6), alongX(hex(ef, (2 * ef) / 3, ef / 12), [et, f.mid + eu, ez]));
     // angles before and behind each foot, bolted to the floor
     const [leg, lt2, nut] = cv.a("foot") as [number, number, number], per = cv.p("anchors"), footW = f.hw - fw / 2;
     for (const s of [-1, 1]) for (const way of [1, -1]) {
@@ -65,7 +74,7 @@ export const components: GroupModule["components"] = {
       paint.push(alongY(k.extrude(way > 0 ? L : L.slice().reverse(), footW, { bevel: lt2 / 5 }), [x0, yc - footW / 2, 0]));
       for (let j = 0; j < per; j++) bright.push(alongZ(hex(nut, (3 * nut) / 4, nut / 12), [x0 + way * (leg + lt2) / 2, yc + (j - (per - 1) / 2) * (footW / 2), lt2]));
     }
-    return [k.part("paint_frame", ...paint), k.part("gasket", ...rubber), k.part("washer", ...bright), k.part("stainless", ...plateMetal)];
+    return [k.part("paint_frame", ...paint), k.part("gasket", ...rubber), k.part("washer", ...bright), k.part("stainless", ...screws), k.part("signs", ...faces)];
   },
 
   C_cooling_water_pipes: (c) => pipes(c, 0, "pipe_closed"),

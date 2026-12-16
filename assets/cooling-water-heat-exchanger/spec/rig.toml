@@ -31,6 +31,9 @@ stud          = { color = "#4b4f53", metallic = 0.60, roughness = 0.45 }  # the 
 pipe_closed   = { color = "#75877b", metallic = 0.0, roughness = 0.5 }    # the pipes of the plant's closed cooling circuit: a grey green
 pipe_open     = { color = "#4d6a86", metallic = 0.0, roughness = 0.5 }    # the pipes of the service water from outside: a dull blue
 wheel_steel   = { color = "#3f4347", metallic = 0.55, roughness = 0.50 }  # wheels of the hangers
+# the signs: one picture with the faces of them all (textures/signs.png, two points a millimetre, drawn by a few lines of code from the shared
+# component's facts; where each lies in it is in params/frame.toml [signs]). "gain" is its mean brightness, "color" the same as a grey
+signs         = { color = "#b6b6b6", metallic = 0.0, roughness = 0.45, texture = "signs.png", gain = 0.4685 }
 
 [nodes.C_cooling_water_heat_exchanger]
 label = "Cooling water heat exchanger"

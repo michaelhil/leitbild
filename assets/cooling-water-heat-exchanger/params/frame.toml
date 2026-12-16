@@ -18,9 +18,16 @@ bottom_notch = { value = [80, 240], unit = "mm", range = 10, class = "document",
 slot = { value = 42, unit = "mm", range = 2, class = "document", tier = "critical", evidence = "[1] p. 1: the bolts lie in slots open to the side, in both covers; width own, 3 more than the bolt." }
 edge = { value = 10, unit = "mm", range = 5, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the edges of the cut steel slabs broken, and those of the column and the beam as far as their thickness allows." }
 lugs = { value = [600, 60, 160, 120, 35], unit = "mm", range = 40, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two lifting eyes on the shoulders of the fixed cover: across from its middle, thick, wide, high, radius of the hole." }
-plate = { value = [260, 150, 3, 2350], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a name plate on the fixed cover between the connections, left blank: wide, high, thick, height of its middle." }
 foot = { value = [80, 10, 24], unit = "mm", range = 10, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: angles before and behind each foot of the fixed cover, bolted to the floor: leg, thickness, size of the anchor nuts." }
 anchors = { value = 2, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: anchor bolts through each of those angles." }
+
+# The signs on the front of the fixed cover. Their faces lie side by side in one picture (textures/signs.png), drawn from the shared component's facts.
+[signs]
+sheet = { value = [512, 400], unit = "mm", class = "invented", tier = "cosmetic", evidence = "Drawing only: how large the picture is that holds the faces of all signs, wide and high." }
+places = { value = [[0, 2000, 1000, 200, 6, 6, 500, 100], [-197, 1745, 364, 210, 6, 112, 260, 150], [218, 1745, 328, 210, 272, 112, 234, 150], [-350, 3350, 449, 110, 6, 268, 245, 60], [350, 3350, 449, 110, 257, 268, 245, 60], [-350, 860, 449, 110, 6, 334, 245, 60], [350, 860, 449, 110, 257, 334, 245, 60]], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: what it is, the name plate (without a maker), the warning beside it, and a sign at each connection. Each: across from the middle of the cover, height of its middle, wide, high; and its face in the picture: from the left, from the top, wide, high." }
+thick = { value = 2, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: engraved sheet." }
+screw = { value = [10, 3, 12], unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a screw in each corner: across its head, how far it stands out, how far in from both edges." }
+earth = { value = [-690, 130, 50, 12, 19], unit = "mm", range = 100, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the pad for the earthing cable with its bolt: across from the middle, height, its size, how far it stands out, the bolt across the flats." }
 
 [bolts]
 heights = { value = [225, 605, 930, 1265, 1600, 1930, 2265, 2600, 2935, 3270, 3595, 3975], unit = "mm", range = 20, class = "document", tier = "critical", evidence = "[1] p. 1, measured on the drawing." }

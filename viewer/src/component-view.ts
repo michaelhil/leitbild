@@ -10,6 +10,7 @@ import type { ManifestWay, ManifestWork } from "../../shared/manifest.ts";
 import { place } from "../../shared/reach.ts";
 import type { JointValue } from "../../shared/pose.ts";
 import { cutColour, shades, type Face } from "./component-cut.ts";
+import { upright } from "./component-upright.ts";
 import type { RoomPerson, RoomRelease } from "../../shared/room.ts";
 import { disposeRoomAsset, loadRoomAsset, PlacedAsset, type RoomAsset } from "./room-assets-renderer.ts";
 import { LIGHTING } from "./room-lighting-params.ts";
@@ -129,6 +130,8 @@ export class ComponentView {
   private readonly caps = new THREE.Group();
   private readonly people = new THREE.Group(); private readonly lids = new THREE.Group();
   private readonly environment: THREE.WebGLRenderTarget;
+  /** Holds the model; turned only where a part of it that leans is shown as a component of its own. */
+  private readonly footing = new THREE.Group();
   private asset?: RoomAsset; placed?: PlacedAsset;
   private readonly own = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   private readonly built = new Map<THREE.Mesh, THREE.Box3>();        // where each stood before anything moved
@@ -226,7 +229,7 @@ export class ComponentView {
     return first;
   }
 
-  /** `root`: only this node of the model and what is under it. `side`: where it is seen from first. */
+  /** `root`: only this node of the model and what is under it, stood upright if it leans there, so that a cut runs along its own axis. `side`: where it is seen from first. */
   async show(release: RoomRelease, current: () => boolean, root?: string, side: Side = START, ways: readonly ManifestWay[] = []): Promise<boolean> {
     this.halt(); const asset = await loadRoomAsset(release);
     if (!current()) { disposeRoomAsset(asset); return false; }
@@ -234,7 +237,11 @@ export class ComponentView {
     const p = this.placed = new PlacedAsset(asset, release, "component");
     // the area lights of lit screens are for a room; here they would only cost
     for (const l of p.screenLights) l.removeFromParent();
-    this.scene.add(p.holder); p.holder.updateMatrixWorld(true);
+    this.footing.add(p.holder); this.scene.add(this.footing); p.holder.updateMatrixWorld(true);
+    // the ways are told in the model's own directions: each is kept turned as the model is built, before it is stood upright
+    this.ways = ways;
+    for (const w of ways) { const o = p.objects.get(w.node); if (o?.parent) this.rest.set(w.node, { o, at: o.position.clone(), turn: o.parent.getWorldQuaternion(new THREE.Quaternion()).invert() }); }
+    const own = root && p.objects.get(root); if (own) { this.footing.quaternion.copy(upright(own.getWorldQuaternion(new THREE.Quaternion()))); this.footing.updateMatrixWorld(true); }
     const kept = new Set<THREE.Object3D>(); if (root) p.objects.get(root)?.traverse((o) => { kept.add(o); });
     for (const m of p.parts) { if (root && !kept.has(m)) { m.visible = false; continue; } this.own.set(m, m.material); for (const x of [m.material].flat()) { x.clippingPlanes = this.planes; x.clipShadows = true; } }
     this.box.makeEmpty(); for (const m of this.own.keys()) { const b = new THREE.Box3().expandByObject(m); this.built.set(m, b); this.stood.set(m, m.matrixWorld.clone()); this.box.union(b); }
@@ -242,8 +249,6 @@ export class ComponentView {
     const joints = root ? [] : release.joints.filter((j) => !j.locked && typeof j.neutral === "number"); this.room = joints.length ? this.box.clone() : undefined;
     const poses = joints.flatMap((j) => { const way = j.type === "revolute" ? Math.min(j.upper - j.lower, 2 * Math.PI) : j.upper - j.lower, n = j.type === "revolute" ? Math.ceil(way / (Math.PI / 4)) : 1; return Array.from({ length: n + 1 }, (_, i) => ({ [j.id]: j.lower + way * i / n })); });
     if (this.room) for (const pose of [...poses, ...(["lower", "upper"] as const).map((end) => Object.fromEntries(joints.map((j) => [j.id, j[end]]))), {}]) { p.apply({ x: 0, y: 0, yaw: 0, pose } as Parameters<PlacedAsset["apply"]>[0], false); p.holder.updateMatrixWorld(true); for (const m of this.own.keys()) this.room.expandByObject(m); }
-    this.ways = ways;
-    for (const w of ways) { const o = p.objects.get(w.node); if (o?.parent) this.rest.set(w.node, { o, at: o.position.clone(), turn: o.parent.getWorldQuaternion(new THREE.Quaternion()).invert() }); }
     const s = this.box.getBoundingSphere(new THREE.Sphere()), k = this.key, cam = k.shadow.camera;
     this.camera.near = s.radius / 60; this.camera.far = Math.max(1, s.radius) * 40; this.camera.updateProjectionMatrix();
     this.radius = s.radius; this.limits();
@@ -256,7 +261,7 @@ export class ComponentView {
     return true;
   }
   private clear() {
-    if (this.placed) this.scene.remove(this.placed.holder);
+    this.placed?.holder.removeFromParent(); this.footing.quaternion.identity();
     this.uncap(); this.own.clear(); this.built.clear(); this.stood.clear(); this.shaded = undefined; this.rest.clear(); this.ways = []; this.run = this.move = this.seen = this.framed = this.kept = this.space = undefined; this.settled(); this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.atWork(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
     if (this.asset) disposeRoomAsset(this.asset); this.asset = undefined; this.draw();
   }

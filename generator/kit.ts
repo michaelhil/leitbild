@@ -246,8 +246,10 @@ export function roundedRectOutline(sx: number, sy: number, radius: number, segme
   }
   return o;
 }
-/** Obround (stadium): overall length along X, overall width along Y. */
-export const obroundOutline = (length: number, width: number, segments = 8): Vec2[] => roundedRectOutline(length, width, Math.min(length, width) / 2, segments);
+/** Obround (stadium): overall length along X, overall width along Y. Two of its arcs meet at each tip: that point is there once, or an inset
+ *  of the outline would not know which way to go from it. */
+export const obroundOutline = (length: number, width: number, segments = 8): Vec2[] =>
+  roundedRectOutline(length, width, Math.min(length, width) / 2, segments).filter((p, i, o) => { const q = o[(i + 1) % o.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]) > 1e-9; });
 export const ellipseOutline = (rx: number, ry: number, segments = 24): Vec2[] => Array.from({ length: segments }, (_, i) => [rx * Math.cos((i / segments) * 2 * Math.PI), ry * Math.sin((i / segments) * 2 * Math.PI)] as Vec2);
 export const circleOutline = (r: number, segments = 24): Vec2[] => ellipseOutline(r, r, segments);
 
