@@ -3385,7 +3385,7 @@ one with the keys, 7.9 t in 32 s; no page errors. Nobody has tried a real contro
 
 ## 2026-12-16 · The lock goes: a scene is seen with the library of today
 
-On the branch `scene-form`, not released. Asked for by the owner the same day: no old builds kept for a scene, what a component no
+Released on the owner's word ("Yes, release it") as e9b5b0b, after a full check. Asked for by the owner the same day: no old builds kept for a scene, what a component no
 longer has goes from the scene, that alone, and is said.
 
 - **A scene names its components and editions, never a build** (0605222). Every read follows the library of today: what it no longer
@@ -3404,3 +3404,5 @@ longer has goes from the scene, that alone, and is said.
 - Main merged in (095b198, the drones' looks and repairs, 70db444); the library stays copied from Leitbild's `scene-form`.
 - The assistants' guide, both skills and the pages above, [remote commands](80-reference/remote-commands.md), [tools](80-reference/tools.md)
   and seven more pages say so. Left on purpose, each for the owner's yes: [the list](50-implementation/deployment.md#left-on-purpose).
+- The restart check now follows a scene that follows the library: the next release it stands in for is this one under a new revision, every file there (e9b5b0b).
+- **Live since 21:44** (20261216T204425Z-e9b5b0b): the saved scenes were copied into `scene-2` at the first start with nothing lost (`store.converted.lost` false), the old folder left as it was; the shared Control room and the Rig lab scene (revision 61, its design notes kept) open whole on the public site, no console error.
