@@ -47,7 +47,6 @@
   interface Props {
     readonly workspaceId: string
     readonly resource: ModuleResourceDescriptor
-    readonly resources: ReadonlyArray<ModuleResourceDescriptor>
     readonly capabilities: ReadonlyArray<ModuleCapabilityDescriptor>
     /** `replace`: the open Run was deleted, so Back must not return to it. */
     readonly onSwitch: (runId: string, replace?: boolean) => void
@@ -60,7 +59,7 @@
     readonly moreItems?: ReadonlyArray<MoreMenuItem>
   }
 
-  let { workspaceId, resource, resources, capabilities, onSwitch, onClose, refreshResources, reportError, retractError, moreItems = [] }: Props = $props()
+  let { workspaceId, resource, capabilities, onSwitch, onClose, refreshResources, reportError, retractError, moreItems = [] }: Props = $props()
   let execution = $state<ExecutionState | null>(null)
   let actionBusy = $state(false)
   let actionError = $state('')
@@ -99,13 +98,6 @@
   const invoke = async <T>(target: ModuleResourceDescriptor['ref'], capabilityId: string, input: unknown): Promise<InvocationResponse<T>> =>
     await request(`/api/workspaces/${encodeURIComponent(workspaceId)}/capabilities/${encodeURIComponent(capabilityId)}/invoke`,
       jsonRequest('POST', { resource: target, input, actor: { kind: 'human' } }))
-  const nextCopyName = (): string => {
-    let number = 1
-    let candidate = `${resource.title} - copy ${number}`
-    const names = new Set(resources.filter(candidate => candidate.ref.type === resource.ref.type).map(scene => scene.title))
-    while (names.has(candidate)) { number += 1; candidate = `${resource.title} - copy ${number}` }
-    return candidate
-  }
   const refresh = async (): Promise<void> => {
     const token = ++refreshToken
     try {
@@ -144,7 +136,8 @@
     noticeTimer = setTimeout(() => { notice = ''; noticeTimer = null }, 2_000)
   }
   const openCopyDialog = (): void => {
-    copyName = nextCopyName()
+    // A copy is a scene of its own; it starts with the name of the scene it is made from.
+    copyName = resource.title
     copyDialog?.showModal()
   }
   const createCopy = (): void => {

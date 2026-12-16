@@ -3,7 +3,6 @@
 // itself. What is neither the scene's nor a text about it is in DROPPED, with the reason; anything else that does not
 // come back is a fault of the form (tests/scene-form.test.ts holds every prepared scene to that).
 import type { Act, Happening, Kept, Link, Role, Scene, Settings, Thing, Value } from '@shared/components'
-import { canonicalJson } from '../model/canonical-json.ts'
 
 type Raw = Record<string, any>
 /** The texts about a scene, kept beside it: what it teaches, what is said when, and what a study of it records. */
@@ -30,8 +29,7 @@ export const WANTED = [PLANT.is, ...Object.keys(GRIDS), CAMPUS, BUILDING, AREA, 
 /** A kept setting may not have its component's name: "ambulance", as this scene sets it. */
 const HERE = '-here'
 
-// The Builder runs the form in the page, so nothing here may need Bun.
-const same = (a: unknown, b: unknown) => canonicalJson(a) === canonicalJson(b)
+const same = (a: unknown, b: unknown) => Bun.deepEquals(a, b)
 const some = <T extends object>(key: string, x: T | undefined): Record<string, T> => x !== undefined && Object.keys(x).length > 0 ? { [key]: x } : {}
 const lonLat = ([lon, lat]: [number, number]) => ({ lon, lat })
 const short = (plugin: string, ref: string) => { if (!ref.startsWith(`${plugin}.`)) throw new Error(`${ref} is not ${plugin}'s`); return ref.slice(plugin.length + 1) }

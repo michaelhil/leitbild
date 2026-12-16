@@ -969,7 +969,6 @@
         <SimulationRunControls
           workspaceId={workspace.id}
           resource={selectedWorldResource}
-          {resources}
           {capabilities}
           onSwitch={switchWorldRun}
           onClose={closeWorldRun}
