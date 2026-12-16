@@ -53,16 +53,17 @@ async function before() {
 
 test("the first start makes scene-2 from scene-1: every file in the form, what today's library lacks goes and is said, scene-1 is not written", async () => {
   const b = await before(), was = contents(join(b.data, PREVIOUS));
-  // the two scenes and the shared example's, the version, the runs
-  expect(await convertStore(b.data, () => library.catalog)).toEqual({ files: 5, lost: 1, unread: 0 });
-  expect(contents(join(b.data, PREVIOUS))).toEqual(was);
+  // the two scenes and the shared example's, the version, the runs; converted.json says it and the health tells it
+  const made = await convertStore(b.data, "this", () => library.catalog);
+  expect(made).toEqual({ release: "this", from: expect.any(Number), files: 5, lost: 1, unread: 0 });
+  expect([JSON.parse(readFileSync(join(b.data, STORE, "converted.json"), "utf8")), contents(join(b.data, PREVIOUS))]).toEqual([made, was]);
   const stored = under(join(b.data, STORE, "projects")).filter(f => /\/(scenes|versions)\//.test(f)).map(f => JSON.parse(readFileSync(f, "utf8")));
   expect(stored.map(d => [Object.keys(d.record ?? d).includes("scene"), JSON.stringify(d).includes("\"lock\"")])).toEqual(stored.map(() => [false, false]));
   expect(JSON.stringify(contents(join(b.data, STORE, "projects")))).not.toContain("\\\"lock\\\"");
   // the store of this release reads all of it, and has nothing left to take
   const s = api(join(b.data, STORE));
   await s.a.selfCheck();
-  expect(s.a.health().selfCheck).toMatchObject({ scenes: 3, versions: 1, unreadable: 0, loses: 0, done: true });
+  expect([s.a.health().selfCheck, s.a.health().converted]).toMatchObject([{ scenes: 3, versions: 1, unreadable: 0, loses: 0, done: true }, { release: "this", lost: 1 }]);
   expect([openFile(b.file(b.scene)).record.history[0].cleared.lost, (await s.get("scenes/" + b.scene + "/meta")).lost.what]).toEqual([["station-a: J_gone 0.1 has gone"], ["station-a: J_gone 0.1 has gone"]]);
   const replayed = await s.command(b.scene, "assessment.replay", { id: b.saved.result.saved.id });
   expect([replayed.ok, replayed.result.same]).toEqual([true, true]);
@@ -76,11 +77,28 @@ test("a stage a stopped start left goes; a file the release before could not rea
   mkdirSync(join(b.data, ".convert-1", "projects"), { recursive: true });
   const broken = under(join(b.data, PREVIOUS, "projects")).find(f => f.endsWith("/scenes/" + b.second + ".json"))!;
   writeFileSync(broken, "{");
-  expect(await convertStore(b.data, () => library.catalog)).toEqual({ files: 4, lost: 1, unread: 1 });
+  expect(await convertStore(b.data, "this", () => library.catalog)).toMatchObject({ files: 4, lost: 1, unread: 1 });
   expect([readdirSync(b.data).filter(f => f.startsWith(".convert-")), readFileSync(b.file(b.second), "utf8")]).toEqual([[], "{"]);
+  // started again, scene-1 as it was: a conversion that lost something is this release's, and stays
   const after = contents(join(b.data, STORE));
-  expect(await convertStore(b.data, () => { throw new Error("opened again"); })).toBeUndefined();
+  expect(await convertStore(b.data, "this", () => { throw new Error("opened again"); })).toBeUndefined();
   expect(contents(join(b.data, STORE))).toEqual(after);
   // a new installation: nothing to make it from
-  expect([await convertStore(join(root, "new"), () => library.catalog), readdirSync(root).includes("new")]).toEqual([undefined, false]);
+  expect([await convertStore(join(root, "new"), "this", () => library.catalog), readdirSync(root).includes("new")]).toEqual([undefined, false]);
+}, 120_000);
+
+test("after a deploy went back, scene-2 is moved aside and made again: when the release before wrote scene-1, or when another release starts after a conversion that lost something", async () => {
+  const b = await before(), aside = () => readdirSync(b.data).filter(f => f.startsWith(STORE + ".replaced-"));
+  await convertStore(b.data, "this", () => library.catalog);
+  const first = contents(join(b.data, STORE));
+  // the release gone back to renames a scene in scene-1 (a lock it takes, beside projects/, does not count)
+  writeFileSync(join(b.data, PREVIOUS, "in-use.pid"), "1\n");
+  expect(await convertStore(b.data, "this", () => { throw new Error("opened again"); })).toBeUndefined();
+  const file = under(join(b.data, PREVIOUS, "projects")).find(f => f.endsWith("/scenes/" + b.second + ".json"))!, d = JSON.parse(readFileSync(file, "utf8"));
+  d.record.arranged.label = "Renamed after going back"; writeFileSync(file, JSON.stringify(d));
+  expect(await convertStore(b.data, "this", () => library.catalog)).toMatchObject({ release: "this", files: 5, lost: 1, unread: 0 });
+  expect([aside().length, contents(join(b.data, aside()[0]!)), openFile(b.file(b.second)).record.scene.name]).toEqual([1, first, "Renamed after going back"]);
+  // the next release, after this one's conversion lost something and its deploy went back
+  expect(await convertStore(b.data, "next", () => library.catalog)).toMatchObject({ release: "next", lost: 1 });
+  expect(aside().length).toBe(2);
 }, 120_000);

@@ -109,7 +109,7 @@ if (import.meta.main) {
   // deleted here: the owner deletes it by hand when he wants
   const data = resolve(flag("--data") ?? join(ROOT, "work", "synergon-data")), dataDir = join(data, STORE), old = join(ROOT, "work", "room-layout");
   // with the library, never without one: an empty library would take every part
-  const converted = process.argv.includes("--empty-library") ? undefined : await convertStore(data, async folder => (await loadRoomLibrary(join(folder, "build"))).catalog);
+  const converted = process.argv.includes("--empty-library") ? undefined : await convertStore(data, "working copy", async folder => (await loadRoomLibrary(join(folder, "build"))).catalog);
   if (converted) console.log("Converted the store of the releases before into " + dataDir + ": " + JSON.stringify(converted));
   const service = await serveRoom({ port: Number(flag("--port") ?? 4173), dataDir, emptyLibrary: process.argv.includes("--empty-library") });
   console.log("Room editor", service.url.href, "· data", dataDir);

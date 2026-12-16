@@ -329,6 +329,8 @@ describe("one server", () => {
     s = await start(dir);
     let health: any; for (const t = Date.now(); Date.now() - t < 5000; await Bun.sleep(20)) { health = (await s.get("health")).body; if (health.store.selfCheck?.done) break; }
     expect([health.data, health.store.selfCheck.unreadable, health.store.selfCheck.loses, (await s.get("scenes/" + made.scene + "/state")).status]).toEqual([STORE, false, false, 200]);
+    // the release that made it, and yes or no of what it lost (the deploy goes back on yes: tools/deploy.ts storedData)
+    expect(health.store.converted).toEqual({ release: health.revision, lost: false });
     const now = JSON.parse(readFileSync(file(STORE), "utf8"));
     expect([Object.keys(now.record).includes("scene"), JSON.stringify(now).includes("\"lock\""), readFileSync(file(PREVIOUS), "utf8")]).toEqual([false, false, was]);
     await s.stop();

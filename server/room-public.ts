@@ -38,7 +38,7 @@ if (!dataDir) { console.error("--data <dir> is required"); process.exit(2); }
 
 // the store of the releases before, made once into this release's (the folder in use: its server is still there)
 try {
-  const converted = await convertStore(dataDir, folder => openPublicRoomLibrary(release, folder).catalog);
+  const converted = await convertStore(dataDir, revision, folder => openPublicRoomLibrary(release, folder).catalog);
   if (converted) console.log(JSON.stringify({ converted }));
 } catch (e) { if (!(e instanceof FolderInUse)) throw e; console.error(e.message); process.exit(3); }
 const roomData = join(dataDir, STORE);

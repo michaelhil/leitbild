@@ -147,13 +147,15 @@ writeFileSync(join(oldDist, "version.json"), JSON.stringify(noServer, null, 1) +
   expect("no removed address is asked", !asked.some((a) => a.includes("/api/room") || ["/api/live", "/api/command", "/api/mcp"].some((p) => a.endsWith(" " + p))), asked.join(", "));
   s.server.stop(true); api.stop(true); inner.stop(true);
 }
-// 9. the stored data: a scene that would lose something to this release or a project the server could not read
-// fails the deploy; the release deployed must report every count; a server of a release before the counts, switched back to,
+// 9. the stored data: a scene that would lose something to this release, or lost something when this release made its store
+// from the one before, or a project the server could not read fails the deploy; the release deployed must report every count; a server of a release before the counts, switched back to,
 // is judged by what it reports
 // the public site says yes or no of what it could not read; e8c2690 gave numbers, which the switch back still reads
 const E8C2690 = { library: { editions: 12, kept: 0, skipped: { editions: 0, receipts: 0 }, repaired: 0 }, store: { skipped: { projects: 0, scenes: 0, workspaces: 0, embedded: 0 }, selfCheck: { unreadable: 0, missingEdition: 0, done: true } } };
 for (const [name, stored, ok, detail, back] of [
   ["a stored scene that would lose something", { ...STORED, store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, loses: true } } }, false, "store.selfCheck.loses true"],
+  ["a store made from the one before by this release, which lost something", { ...STORED, store: { ...STORED.store, converted: { release: version.revision, lost: true } } }, false, "store.converted.lost true"],
+  ["a store made by a release before, which lost something", { ...STORED, store: { ...STORED.store, converted: { release: "an-earlier-one", lost: true } } }, true, "ok"],
   ["a project.json the server could not read", { ...STORED, store: { ...STORED.store, skipped: { ...STORED.store.skipped, projects: true } } }, false, "store.skipped.projects true"],
   ["an empty store.skipped", { ...STORED, store: { ...STORED.store, skipped: {} } }, false, "store.skipped.projects not reported, store.skipped.scenes not reported, store.skipped.workspaces not reported"],
   ["stored scenes that could not be read", { ...STORED, store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, unreadable: true } } }, false, "store.selfCheck.unreadable true"],

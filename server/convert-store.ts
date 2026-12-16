@@ -5,8 +5,12 @@
 // read it, follows the library of today (server/scene-today.ts) and is written as this store writes it; then the stage is
 // renamed into place. scene-1 is never written (only its lock is taken, so that the release before has stopped). A file the
 // release before could not read either stays as it was, for the store to count; a start stopped half way leaves a stage, which
-// the next one removes. This file goes with scene-1, in the release after this one.
-import { cpSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+// the next one removes. scene-2/converted.json says which release made it, from scene-1's projects as they were when (`from`,
+// their newest change time) and what it lost. A deploy gone back to a release before writes scene-1 again; a start after that
+// (scene-1's projects changed), or the start of another release after a conversion that lost something (the deploy goes back
+// on it: tools/deploy.ts storedData), moves scene-2 aside to scene-2.replaced-<time>, never deleting it, and converts afresh.
+// This file goes with scene-1, in the release after this one.
+import { cpSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { RoomCatalog } from "../shared/room.ts";
 import { written } from "../shared/scene-form.ts";
@@ -16,21 +20,26 @@ import { lockDataFolder } from "./data-lock.ts";
 import { sceneFile, versionFile } from "./project-store.ts";
 import { parseRoom } from "./room-model.ts";
 import { follow, followDoc } from "./scene-today.ts";
-import { PREVIOUS, STORE } from "./store-facts.ts";
+import { convertedOf, PREVIOUS, STORE, type Converted } from "./store-facts.ts";
 
 /** A scene as the release before read it, in the form; the builds it was made with go. */
 const formOf = ({ scene, ...rest }: Record<string, any>) => scene === undefined ? rest : { ...rest, ...written(scene) };
 const docOf = ({ lock: _lock, ...doc }: SceneDoc & { lock?: unknown }) => doc as SceneDoc;
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]);
-export interface Converted { files: number; lost: number; unread: number }
+/** The newest change time in a folder, its folders' included (a file deleted changes its folder's). */
+const newest = (dir: string): number => readdirSync(dir, { withFileTypes: true }).reduce((n, e) => Math.max(n, e.isDirectory() ? newest(join(dir, e.name)) : statSync(join(dir, e.name)).mtimeMs), statSync(dir).mtimeMs);
 
-/** Makes <data>/scene-2 from <data>/scene-1 when there is no scene-2 yet; `open` opens the library of this release in a folder.
- *  `lost`: the files that lost something to the library of today; `unread`: those left as they were. */
-export async function convertStore(data: string, open: (folder: string) => RoomCatalog | Promise<RoomCatalog>): Promise<Converted | undefined> {
-  const from = join(data, PREVIOUS), at = new Date().toISOString();
-  if (existsSync(join(data, STORE)) || !existsSync(join(from, "projects"))) return;
-  const unlock = lockDataFolder(from), done: Converted = { files: 0, lost: 0, unread: 0 };
+/** Makes <data>/scene-2 from <data>/scene-1, when there is none yet or when it is to be made again (above); `release`: this
+ *  release; `open` opens its library in a folder. `lost`: the files that lost something to the library of today; `unread`:
+ *  those left as they were. */
+export async function convertStore(data: string, release: string, open: (folder: string) => RoomCatalog | Promise<RoomCatalog>): Promise<Converted | undefined> {
+  const from = join(data, PREVIOUS), store = join(data, STORE), at = new Date().toISOString();
+  if (!existsSync(join(from, "projects"))) return;
+  const was = existsSync(store) && convertedOf(store);
+  if (was && was.from === newest(join(from, "projects")) && !(was.lost && was.release !== release)) return;
+  const unlock = lockDataFolder(from), done: Converted = { release, from: newest(join(from, "projects")), files: 0, lost: 0, unread: 0 };
   try {
+    if (existsSync(store)) { lockDataFolder(store)(); renameSync(store, store + ".replaced-" + at); }
     for (const name of readdirSync(data)) if (name.startsWith(".convert-")) rmSync(join(data, name), { recursive: true, force: true });
     const stage = join(data, ".convert-" + process.pid), catalog = await open(stage);
     cpSync(join(from, "projects"), join(stage, "projects"), { recursive: true });
@@ -60,7 +69,8 @@ export async function convertStore(data: string, open: (folder: string) => RoomC
         done.files++; if (lost) done.lost++;
       } catch { done.unread++; }
     }
-    renameSync(stage, join(data, STORE));
+    writeFileSync(join(stage, "converted.json"), JSON.stringify(done));
+    renameSync(stage, store);
     return done;
   } finally { unlock(); }
 }
