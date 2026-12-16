@@ -15,9 +15,9 @@ const ends = (c: Ctx): [Round, Round, Round] => [[(c.arr("track.roads") as numbe
 /** Round an axis across the machine, from one place to another. */
 const round = (c: Ctx, r: number, [x, z]: Vec2, from: number, to: number, segments: number): Mesh => { const k = c.kit; return k.translate(aside(k, k.cylinder(r, to - from, { segments, bevel: c.p("fine.edge") }), to), [x, 0, z]); };
 
-function belts(c: Ctx): Part {
+function belts(c: Ctx): Part[] {
   const k = c.kit, [w, t] = c.arr("belt.size") as Vec2, line = loop(ends(c), c.p("track.step")), y = middle(c), outer = line(t);
-  return k.part(RUBBER, ...pair(k, band(outer, line(0), y - w / 2, y + w / 2), ...lugs(k, outer, c.arr("belt.lug") as Four, c.p("belt.pitch"), [y - w / 4, y + w / 4])));
+  return [k.part(RUBBER, ...pair(k, band(outer, line(0), y - w / 2, y + w / 2))), k.part("lug_rubber", ...pair(k, ...lugs(k, outer, c.arr("belt.lug") as Four, c.p("belt.pitch"), [y - w / 4, y + w / 4])))];
 }
 
 /** One plate in the middle of the loop, with an arm to the last road wheel; every wheel is two dished discs beside it. */
@@ -52,7 +52,7 @@ function flippers(c: Ctx): Part[] {
   const y = (from + to) / 2, outer = line(t), [, foot, top] = c.arr("belt.lug") as Four, [hx, hl, hh] = c.arr("flipper.hole") as Vec3, face = y + thick / 2, [hub, up, pr, pl] = c.arr("flipper.pin") as Four;
   const plate = aside(k, pierced(k, line(-gap), [loop([-1, 1].map((e): Round => [hx + (e * (hl - hh)) / 2, 0, hh / 2]), 2 * c.p("track.step"))(0)], thick, edge), face), inner = middle(c) + (c.arr("frame.disc") as Vec2)[0] + (c.arr("frame.disc") as Vec2)[1] + (c.arr("frame.hub") as Vec2)[0];
   const [sr, sh] = c.arr("flipper.screw") as Vec2, [ring, n] = c.arr("flipper.ring") as Vec2, places = [...(c.arr("flipper.screws") as Vec2[]).flatMap(([x, z]): Vec2[] => [[x, z], [x, -z]]), ...Array.from({ length: n }, (_, i): Vec2 => [ring * Math.cos((2 * Math.PI * i) / n), ring * Math.sin((2 * Math.PI * i) / n)])], screws = places.map(([x, z]) => aim(k, k.cylinder(sr, sh, { segments: rod, bevel: sh / 3 }), [x, face, z], [0, 1, 0]));
-  return [k.part("screw_steel", ...pair(k, ...screws)), k.part(RUBBER, ...pair(k, band(outer, line(0), from, to), ...lugs(k, outer, [to - from - 2 * gap, foot, top, high], c.p("belt.pitch"), [y]))), k.part(BLACK, ...pair(k, plate, round(c, hub, [0, 0], inner, face + up, small))), k.part("hand_orange", ...pair(k, round(c, pr, [0, 0], face + up, face + up + pl, rod)))];
+  return [k.part("screw_steel", ...pair(k, ...screws)), k.part(RUBBER, ...pair(k, band(outer, line(0), from, to))), k.part("lug_rubber", ...pair(k, ...lugs(k, outer, [to - from - 2 * gap, foot, top, high], c.p("belt.pitch"), [y]))), k.part(BLACK, ...pair(k, plate, round(c, hub, [0, 0], inner, face + up, small))), k.part("hand_orange", ...pair(k, round(c, pr, [0, 0], face + up, face + up + pl, rod)))];
 }
 
 export const components: GroupModule["components"] = { C_track_belt: belts, C_side_frame: frames, C_drive_unit: drives, C_drive_wheel_left: driveWheel, C_drive_wheel_right: driveWheel, C_flipper: flippers };
