@@ -2,7 +2,7 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { aim, bends, turned } from "../../../generator/skin.ts";
+import { aim, bends, mix, turned } from "../../../generator/skin.ts";
 import { cap } from "./lib/cap.ts";
 import { type Five, type Four, both, pair, roof } from "./lib/plain.ts";
 
@@ -52,20 +52,29 @@ function aerials(c: Ctx): Part {
 }
 
 /** Their upper ends are cut level, flush with the roots of the arms. */
+/** Where each point of the legs lies in their picture: a quarter of its width for each leg, round it and back; its height is that above the ground. */
+function soiled(c: Ctx, m: Mesh): Mesh {
+  const [, end] = c.arr("leg.tube") as Vec2, feet = c.arr("leg.foot") as Vec2[], tops = c.arr("leg.top") as Vec2[], low = c.arr("root.low") as Vec2, [high, free] = c.arr("leg.picture") as Vec2, uvs: number[] = [];
+  for (let i = 0; i < m.positions.length; i += 3) {
+    const [px, py, z] = m.positions.slice(i, i + 3) as Vec3, f = px > 0 ? 0 : 1, up = Math.max(0, (z - end) / (low[f]! - end)), [ax, ay] = [0, 1].map((q) => mix(feet[f]![q]!, tops[f]![q]!, up)) as Vec2, round = (1 + Math.cos(Math.atan2(Math.abs(py) - ay, px - ax))) / 2;
+    uvs.push((2 * f + (py > 0 ? 0 : 1) + free + (1 - 2 * free) * round) / 4, 1 - z / high);
+  }
+  return { ...m, uvs };
+}
 function legs(c: Ctx): Part {
   const k = c.kit, { round } = fine(c), [r, end] = c.arr("leg.tube") as Vec2, foot = turned(k, c.arr("leg.rubber") as Vec2[], round), feet = c.arr("leg.foot") as Vec2[], low = c.arr("root.low") as Vec2;
   const ring = ([x, y]: Vec2, z: number) => k.circleOutline(r, round).map(([a, b]): Vec3 => [x + a, y + b, z]);
   const [under, long, wide] = c.arr("leg.socket") as Vec3, socket = (top: Vec2, f: number) => { const way: Vec3 = [feet[f]![0] - top[0], feet[f]![1] - top[1], end - low[f]!], s = 1 / Math.hypot(...way); return aim(k, k.cylinder(wide, long, { segments: round, bevel: fine(c).edge }), [top[0] + way[0] * s * under, top[1] + way[1] * s * under, low[f]! + way[2] * s * under], way); };
-  return k.part("carbon_black", ...pair(k, ...(c.arr("leg.top") as Vec2[]).map(socket), ...(c.arr("leg.top") as Vec2[]).flatMap((top, f) => [k.loft([ring(feet[f]!, end), ring(top, low[f]!)]), k.translate(foot, [...feet[f]!, 0])])));
+  return k.part("leg_used", ...pair(k, ...(c.arr("leg.top") as Vec2[]).map(socket), ...(c.arr("leg.top") as Vec2[]).flatMap((top, f) => [k.loft([ring(feet[f]!, end), ring(top, low[f]!)]), k.translate(foot, [...feet[f]!, 0])])).map((m) => soiled(c, m)));
 }
 
 /** The flash on the lid; the other lamps are with the arms. */
 const flash = (c: Ctx): Part => { const k = c.kit, x = c.p("lamps.flash"); return k.part("lamp_white", k.translate(turned(k, c.arr("lamps.dome") as Vec2[], fine(c).round), [x, 0, roof(c)(x)])); };
 
 /** Drawn from the middle of its upper side, which meets the machine. */
-function parcel(c: Ctx): Part {
+function parcel(c: Ctx): Part[] {
   const k = c.kit, [long, wide, high] = c.arr("load.parcel") as Vec3, [band, t] = c.arr("load.strap") as Vec2, bevel = c.p("fine.edge");
-  return k.part("parcel_grey", k.translate(k.box(long, wide - 2 * t, high - 2 * t, { bevel }), [0, 0, t - high]), k.translate(k.box(band, wide, high, { bevel }), [0, 0, -high]));
+  return [k.part("carton", k.translate(k.box(long, wide - 2 * t, high - 2 * t, { bevel }), [0, 0, t - high])), k.part("frame_black", k.translate(k.box(band, wide, high, { bevel }), [0, 0, -high]))];
 }
 
 export const components: GroupModule["components"] = { C_hull: hull, C_lid: lid, C_battery: batteries, C_position_aerial: aerials, C_leg: legs, C_lamps: flash, C_load_parcel: parcel };

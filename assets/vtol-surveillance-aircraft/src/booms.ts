@@ -4,8 +4,8 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { lamp } from "../../../generator/lens.ts";
-import { clamp, motor, propeller, type Station } from "../../../generator/rotor.ts";
-import { aim, ringOf } from "../../../generator/skin.ts";
+import { clamp, insideOf, propeller, spoked, type Station } from "../../../generator/rotor.ts";
+import { aim, pictured, ringOf } from "../../../generator/skin.ts";
 import { isLeft, laid, pair, x } from "./lib/place.ts";
 
 const CARBON = "carbon_black", BLACK = "rotor_black";
@@ -26,15 +26,15 @@ function batteries(c: Ctx): Part[] {
   return [k.part("battery_dark", ...pair(k, body, end)), k.part("hand_orange", ...pair(k, k.translate(k.box(ahead + bevel, wide, thick, { bevel: bevel / 2 }), [x(c, front) + (ahead - bevel) / 2, y, z - thick / 2])))];
 }
 
-const drum = (c: Ctx) => { const [radius, high, fr, fh, gap, corner, hollow] = c.arr("motor.size") as number[]; return motor(c.kit, { radius: radius!, high: high!, foot: [fr!, fh!], gap: gap!, corner: corner!, hollow: hollow!, corners: c.p("motor.corners") }); };
+const drum = (c: Ctx) => { const [radius, high, fr, fh, gap, corner, hollow] = c.arr("motor.size") as number[]; return spoked(c.kit, { radius: radius!, high: high!, foot: [fr!, fh!], gap: gap!, corner: corner!, hollow: hollow!, corners: c.p("motor.corners") }, insideOf(c)); };
 /** Where a motor stands, above the ground. */
 const base = (c: Ctx) => c.p("boom.high") + (c.arr("motor.stand") as Vec2)[1];
 /** What of the motors stands still; their outsides turn with the rotors. */
 function motors(c: Ctx): Part[] {
-  const k = c.kit, foot = drum(c).foot;
-  return [k.part("frame_black", ...pair(k, ...(c.arr("rotor.back") as Vec2).map((back) => k.translate(foot, [x(c, back), c.p("boom.out"), base(c)]))))];
+  const k = c.kit, { still, copper } = drum(c), each = (m: Mesh) => pair(k, ...(c.arr("rotor.back") as Vec2).map((back) => k.translate(m, [x(c, back), c.p("boom.out"), base(c)])));
+  return [k.part("frame_black", ...each(k.merge(...still))), k.part("copper", ...each(copper))];
 }
-/** Two blades, their clamp and the bell of the motor below. */
+/** Two blades, their clamp and the spoked bell of the motor below. */
 function rotor(c: Ctx): Part[] {
   const k = c.kit, bolt = c.p("rotor.bolt"), reach = c.p("rotor.diameter") / 2 - bolt, list = (key: string) => c.arr("rotor." + key) as number[], [chord, thick, behind] = ["chord", "thick", "behind"].map(list) as [number[], number[], number[]];
   // neighbours turn against each other
@@ -42,7 +42,8 @@ function rotor(c: Ctx): Part[] {
   const { blades, tips } = propeller(k, { stations, pitch: list("pitch"), bolt, off: list("off"), hang: c.p("rotor.hang"), tip: c.p("rotor.tip"), way, points: c.p("rotor.points"), soft: c.p("rotor.soft") });
   const [half, plate, under, over] = c.arr("clamp.plates") as [number, number, number, number], [nut, top, shaft] = c.arr("clamp.nut") as Vec3, high = (c.arr("motor.size") as number[])[1]!;
   const hub = clamp(k, { blades: blades.length, bolt, half, plate, under, over, head: c.arr("clamp.head") as Vec2, nut: [nut, top], shaft: [shaft, -foot - high], corners: c.p("clamp.corners") });
-  return [k.part(BLACK, ...blades, ...hub, k.translate(drum(c).bell, [0, 0, foot])), k.part("blade_yellow", ...tips)];
+  const { bell, edge } = drum(c);
+  return [k.part(BLACK, ...blades, ...hub, ...bell.map((m) => k.translate(m, [0, 0, foot]))), k.part("blade_yellow", ...tips), k.part("bare_alu", k.translate(edge, [0, 0, foot]))];
 }
 
 /** From the underside of a boom outwards to the tube on the ground. */
@@ -51,7 +52,9 @@ function legs(c: Ctx): Part[] {
   const struts = (c.arr("legs.back") as Vec2).map((back) => k.tubePath([[x(c, back), y + (out - y) * off, z + (r - z) * off], [x(c, back), out, r]], c.p("legs.radius"), { segments }));
   // a sleeve at each end of a leg
   const [sr, sl] = c.arr("legs.socket") as Vec2, sleeves = (c.arr("legs.back") as Vec2).flatMap((back) => { const way: Vec3 = [0, out - y, r - z], s = off, top: Vec3 = [x(c, back), y + (out - y) * s, z + (r - z) * s], low: Vec3 = [x(c, back), out, r]; return [aim(k, k.cylinder(sr, sl, { segments, bevel: sr / 5 }), top, way), aim(k, k.cylinder(sr, sl, { segments, bevel: sr / 5 }), low, way.map((v) => -v) as Vec3)]; });
-  return [k.part(CARBON, ...pair(k, ...sleeves, ...struts, k.tubePath([[x(c, from), out, r + up], [x(c, from + bend / 2), out, r + up / 4], [x(c, from + bend), out, r], [x(c, to), out, r]], r, { segments })))];
+  // where each point lies in their picture: along the machine, and as high as it stands above the ground
+  const [span, high] = c.arr("legs.picture") as Vec2, soiled = (m: Mesh) => pictured(m, ([ahead, , up]) => [ahead / span + 1 / 2, 1 - up / high]);
+  return [k.part("legs_used", ...pair(k, ...sleeves, ...struts, k.tubePath([[x(c, from), out, r + up], [x(c, from + bend / 2), out, r + up / 4], [x(c, from + bend), out, r], [x(c, to), out, r]], r, { segments })).map(soiled))];
 }
 
 export const components: GroupModule["components"] = {

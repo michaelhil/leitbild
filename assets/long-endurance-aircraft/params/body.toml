@@ -18,11 +18,13 @@ collar = { value = [0.2175, 0.232, 1.165, 1.32], unit = "m", range = 0.01, class
 collar_corners = { value = 44, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
 cuff = { value = [0.15, 0.065, 0.118], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the block on the body's side from which a main leg comes out [along the machine, across, how far it reaches from the leg's pin]." }
 nose_cuff = { value = [0.055, 1.135], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the round foot on the belly from which the nose leg comes out [radius, its underside]." }
-screw = { value = [0.009, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: dark quarter-turn screws in the skin [radius, how far they stand out]." }
+screw = { value = [0.006, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: dark quarter-turn screws in the skin [radius, how far they stand out]." }
 hood_screws = { value = [0.35, 0.70, 1.05, 1.40, 1.75, 2.10, 2.45], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: those along the joint of the hood [behind the tip of the nose]." }
 hood_under = { value = 0.035, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far under the joint they sit." }
 panels = { value = [[3.00, 3.55, 1.48, 1.80], [5.05, 5.60, 1.52, 1.84]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two doors for service in each side [from, to, lower and upper edge]." }
-panel_line = { value = [0.0032, 0.05, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the dark line round one [half its thickness, from one point of it to the next, how far inside it the screws sit]." }
+panel_screws = { value = 0.03, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far inside a door's edge its screws sit. The edges themselves are in the body's picture." }
+picture = { value = [8.6, 1.10, 1.15], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the picture of soot, oil and streaks on the body [from the tip of the nose back, its lower edge above the ground, how far up it reaches]." }
+picture_edge = { value = 0.01, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how much of a side's half of it is left free at each edge, so that the halves do not run into each other." }
 
 [dish]
 at = { value = [1.28, 1.80], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle of the dish under the hood [from the nose, height]." }

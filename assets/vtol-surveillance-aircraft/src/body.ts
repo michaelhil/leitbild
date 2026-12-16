@@ -21,19 +21,30 @@ function section(c: Ctx, [back, half, low, top]: Row): Vec3[] {
   const skin = Array.from({ length: n + 1 }, (_, i): Vec3 => { const a = mix(start, 2 * Math.PI - start, i / n); return [x(c, back), half * bent(Math.sin(a)), middle - high * bent(Math.cos(a))]; }), roof = open ? ceiling : skin[0]![2] + seam;
   return [...skin, [x(c, back), -w, roof], [x(c, back), w, roof]];
 }
+/** One flowing line through all the sections of the list, never beyond them. It runs by the root of the distance from the tip, so that the nose closes round. */
+function flowing(rows: Row[], tip: number): (back: number) => Row {
+  const s = rows.map((q) => Math.sqrt(q[0] - tip)), steep = rows.slice(1).map((q, i) => q.map((v, j) => (v - rows[i]![j]!) / (s[i + 1]! - s[i]!))), last = rows.length - 1;
+  const slope = rows.map((q, i) => q.map((_, j) => { const a = steep[Math.max(0, i - 1)]![j]!, b = steep[Math.min(last - 1, i)]![j]!; return a * b <= 0 ? 0 : (2 * a * b) / (a + b); }));
+  return (back) => {
+    const at = Math.sqrt(Math.max(0, back - tip)); if (at <= s[0]!) return rows[0]!.map((v, j) => j ? v + slope[0]![j]! * (at - s[0]!) : back) as Row;
+    const i = Math.min(last - 1, Math.max(0, s.findIndex((v) => v >= at) - 1)), h = s[i + 1]! - s[i]!, t = (at - s[i]!) / h, u = 1 - t;
+    return rows[i]!.map((v, j) => j ? u * u * (1 + 2 * t) * v + t * t * (3 - 2 * t) * rows[i + 1]![j]! + h * t * u * (u * slope[i]![j]! - t * slope[i + 1]![j]!) : back) as Row;
+  };
+}
 function pod(c: Ctx): Part[] {
   const k = c.kit, rows = c.arr("pod.rows") as Row[], [r] = c.arr("pod.pocket") as Vec2, [at, high] = c.arr("camera.at") as Vec2, steps = c.p("pod.pocket_steps");
-  const between = (back: number): Row => { const i = Math.max(1, rows.findIndex((q) => q[0] >= back)), a = rows[i - 1]!, b = rows[i]!, t = (back - a[0]) / (b[0] - a[0]); return a.map((v, j) => mix(v, b[j]!, t)) as Row; };
-  // where the opening is, its own places; elsewhere those of the list
-  const opening = Array.from({ length: steps + 1 }, (_, i) => between(at - r * Math.cos((Math.PI * i) / steps))), all = [...rows.filter((q) => Math.abs(q[0] - at) > r + c.p("pod.seam")), ...opening].sort((a, b) => a[0] - b[0]);
-  const [ri, ro, low, top] = c.arr("pod.collar") as [number, number, number, number], [back, cr, ch, stands] = c.arr("pod.cap") as [number, number, number, number], segments = c.p("pod.collar_corners");
+  const tip = c.p("pod.tip"), between = flowing(rows, tip), first = Math.sqrt(c.p("pod.seam") / 4), end = rows.at(-1)![0], far = Math.sqrt(end - tip), count = c.p("pod.places");
+  const along = [...rows.slice(1).map((q) => q[0]), ...Array.from({ length: count }, (_, i) => tip + mix(first, far, i / count) ** 2)].sort((a, b) => a - b).filter((b, i, all) => i === 0 || b - all[i - 1]! > c.p("pod.seam"));
+  // where the opening is, its own places; elsewhere those of the list and more between them, closest at the tip
+  const opening = Array.from({ length: steps + 1 }, (_, i) => between(at - r * Math.cos((Math.PI * i) / steps))), all = [...along.filter((b) => Math.abs(b - at) > r + c.p("pod.seam")).map(between), ...opening].sort((a, b) => a[0] - b[0]);
+  const [ri, ro, low, top] = c.arr("pod.collar") as [number, number, number, number], [back, cr, ch, stands] = c.arr("pod.cap") as [number, number, number, number], segments = c.p("pod.collar_corners"), seal = c.p("pod.collar_seal");
   if (!(low > high)) throw new Error("the collar has to lie above the middle of the ball");
   // a place on the skin, round from the lowest line, and the way out of it
   const power = 2 / c.p("pod.square"), bent = (v: number) => Math.sign(v) * Math.abs(v) ** power, on = (back: number, a: number): Vec3 => { const [, half, lowest, highest] = between(back); return [x(c, back), half * bent(Math.sin(a)), (lowest + highest) / 2 - ((highest - lowest) / 2) * bent(Math.cos(a))]; };
   const [h0, h1, step] = c.arr("pod.hatch") as Vec3, wide = c.p("pod.hatch_wide"), n = Math.round((h1 - h0) / step), m = Math.round(n / 2), line = [...Array.from({ length: n }, (_, i) => on(mix(h0, h1, i / n), Math.PI - wide)), ...Array.from({ length: m }, (_, i) => on(h1, Math.PI + mix(-wide, wide, i / m))), ...Array.from({ length: n }, (_, i) => on(mix(h1, h0, i / n), Math.PI + wide)), ...Array.from({ length: m + 1 }, (_, i) => on(h0, Math.PI + mix(wide, -wide, i / m)))];
   const [lr, lh, off] = c.arr("pod.latch") as Vec3, latches = (c.arr("pod.latches") as number[]).map((back) => { const at = on(back, Math.PI - wide), next = on(back, Math.PI - wide - off / Math.abs(at[1])), way: Vec3 = [0, at[2] - next[2], next[1] - at[1]]; return aim(k, k.cylinder(lr, 2 * lh, { segments, bevel: lh / 3 }), [next[0], next[1] - (way[1] * lh) / Math.hypot(...way), next[2] - (way[2] * lh) / Math.hypot(...way)], way); });
   const [kr, k0, k1] = c.arr("pod.cable") as Vec3, aside = c.p("pod.cable_aside"), cable = k.tubePath(Array.from({ length: n + 1 }, (_, i) => on(mix(k0, k1, i / n), aside)), kr, { segments: segments / 4 });
-  return [k.part(SHELL, k.loft(all.map((q) => section(c, q)), { crease: 40 })), k.part(BLACK, k.tubePath(line, c.p("pod.line"), { segments: segments / 5 }), ...pair(k, ...latches, cable), k.translate(ringOf(k, ri, ro, low, top, segments), [x(c, at), 0, 0])),
+  return [k.part(SHELL, k.loft(all.map((q) => section(c, q)), { crease: 40 }), k.translate(ringOf(k, ri, ro, low + seal, top, segments, seal / 4), [x(c, at), 0, 0])), k.part(BLACK, k.tubePath(line, c.p("pod.line"), { segments: segments / 5 }), ...pair(k, ...latches, cable), k.translate(ringOf(k, ri, ro - seal / 4, low, low + seal, segments), [x(c, at), 0, 0])),
     k.part(HAND, k.translate(k.cylinder(cr, ch, { segments: c.p("pod.corners"), bevel: ch / 4 }), [x(c, back), 0, stands]))];
 }
 

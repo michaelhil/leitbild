@@ -23,6 +23,15 @@ size = { value = [0.01875, 0.030, 0.014, 0.005, 0.001, 0.0015, 0.002], unit = "m
 rings = { value = [0.012, 0.004, 0.0012, 0.0004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: fine rings round the bell [the lowest above its foot, from one to the next, width, height]." }
 ring_count = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: dark rings." }
 bright = { value = [0.0066, 0.0022, 0.0003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the bright ring that holds the magnets, at the lower rim of the bell [above its foot, width, height]." }
+wall = { value = 0.0022, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how thick the bell's wall is; the magnets sit inside it." }
+window = { value = [0.0080, 0.0152, 0.0030, 0.002, 0.0008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: openings in the bell's top, with a spoke between each two [from the axis, to, width of a spoke, thickness, rounding]." }
+spokes = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: spokes of the bell." }
+hub = { value = [0.0078, 0.0025, 0.0022], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the middle of the bell, on which the propeller sits, and the shaft under it [radius, radius of the shaft, its length]." }
+edge = { value = [0.1, 0.9, 0.0001], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the bright worn edge on the rim's rounding [from, to, as shares of it; how far it stands out, m]." }
+stator = { value = [0.0155, 0.001, 0.0078, 0.0165], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what stands still inside: its plate and its core [radius, thickness, radius, height]." }
+teeth = { value = [0.0152, 0.0163, 0.008, 0.015], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ring of its teeth, right inside the magnets [from, to, above the seat, height]." }
+coil = { value = [0.0080, 0.0150, 0.0030, 0.008, 0.0165], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a winding of copper [from the axis, to, width, above the seat, height]." }
+coils = { value = 12, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: windings." }
 
 [rotor]
 diameter = { value = 0.254, unit = "m", label = "Diameter of a propeller", range = 0.005, fact = "rotor-diameter", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact: ten inches." }

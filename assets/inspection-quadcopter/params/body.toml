@@ -63,6 +63,7 @@ foot = { value = [[0.130, 0.210], [-0.120, 0.200]], unit = "m", range = 0.005, c
 tube = { value = [0.010, 0.012], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [radius, how high above the ground it ends in its foot]." }
 rubber = { value = [[0, 0], [0.014, 0], [0.014, 0.004], [0.011, 0.025], [0, 0.025]], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the foot, 28 mm across on the ground, 25 high [radius, height]." }
 socket = { value = [0.006, 0.016, 0.0128], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ring that locks a leg in its root [how far under it, height, radius]." }
+picture = { value = [0.32, 0.04], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the picture of dust and splashes on the legs [how high above the ground it reaches, how much of a leg's quarter of it is left free at each side, as a share]." }
 
 [load]
 at = { value = -0.080, unit = "m", label = "Load hangs behind the middle", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Own: a load hangs under the belly, so far behind the middle that the camera turns clear of it, by 12 mm." }

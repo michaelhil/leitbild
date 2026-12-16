@@ -45,6 +45,19 @@ tags: [drones, process, agents]
 
 The owner judges at four points, each prepared so that it takes five minutes: one machine flown, all eight side by side, one machine finished, the whole set finished. After the second look the names of parts and joints are fixed, since links and lessons stand on them.
 
+## The fresh review
+
+On 2026-12-16, after the release, one fresh reviewer saw forty pictures from near, five of each machine, and the sheets of how each should look. Four machines passed for real at first glance: inspection quadcopter, heavy lifter, first-person drone, caged drone. Four did not. What gave them away, and what was done:
+
+| Machine | What gave it away | Mended by |
+|---|---|---|
+| Supply carrier | Loads like bare blue blocks, a deck like marble, even brown mud | Cartons with tape and labels, scratches along the way loads are pushed, bars of the tyres rubbed bare, spatter from below |
+| Scout | Flat discs for windows in smooth blocks: a toy's face | Windows sunk in dark face plates, screws, cover joints; the flipper stands 6 mm off the track instead of 2 |
+| Survey aircraft | A nose like an egg with a ball pushed into it | One flowing line through the same sections, a collar in the body's colour; feet where the tail sits on the booms |
+| Long-endurance aircraft | Hatches drawn as if with a marker, a two-coloured hood, chequered tyres | Hairlines in the body's picture, half the difference in colour, one even film of dust |
+
+The four that passed were mended too: a canvas sack and a tank that shows its level on the lifter, dark covers and a scuffed label on the first-person drone, a patchy smear on the cage, a cardboard parcel for the quadcopter. Each machine passed its own checks after that. **The reviewer has not seen the mended machines;** they were judged by the agent that mended them.
+
 ## What is left
 
-The night dress of the lifter, two fresh reviewers for the set, all checks of the repository, and the release on the owner's word.
+The night dress of the lifter, a second fresh reviewer for the mended set, and small faults left as they are: flat lamps and a faint weave on the lifter, a slight block where the long-endurance aircraft's main leg meets the wing. The release came before the review (2026-12-16), on the owner's word.

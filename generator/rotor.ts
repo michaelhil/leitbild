@@ -3,7 +3,7 @@
 // air goes down: a rotor that hangs under its motor has the same blades, and its clamp and bell turned over.
 import type { Kit, Mesh } from "./kit.ts";
 import type { Vec2, Vec3 } from "./math.ts";
-import { TAU, around, hex, mix, rounded, turned } from "./skin.ts";
+import { TAU, around, hex, mix, pierced, ringOf, rounded, turned } from "./skin.ts";
 
 /** What a blade is at one distance from its own bolt: [distance, chord, thickness, how far the middle of the chord lies behind the line through the bolt]. */
 export type Station = readonly [out: number, chord: number, thick: number, behind: number];
@@ -66,5 +66,31 @@ export function motor(k: Kit, m: Motor): { foot: Mesh; bell: Mesh } {
   return {
     foot: turned(k, [[0, 0], [r, 0], [r, h], [core, h], [core, from], [0, from]], m.corners),
     bell: turned(k, rounded([[0, from], [R, from, m.corner / 3], [R, up, m.corner], [R * 0.65, up], [R * 0.6, low], [R * 0.3, low], [R * 0.25, up], [0, up]], false, 0), m.corners),
+  };
+}
+
+/** What is seen of a motor whose bell has spokes. Lengths from the axis out or from the motor's seat up, in metres. */
+export interface Inside {
+  /** The bell's wall; the magnets sit inside it. */ wall: number; spokes: number; /** The openings between the spokes [from, to, width of a spoke, thickness of the top, rounding]. */ window: readonly number[];
+  /** [radius of the bell's middle, radius of the shaft under it, its length]. */ hub: readonly number[]; /** The bright band on the rim's slope [from, to, as shares of it; how far it stands out]. */ edge: readonly number[];
+  /** What stands still: [radius of its plate, thickness, radius of its core, height]. */ stator: readonly number[]; /** The ring of its teeth [from, to, above the seat, height]. */ teeth: readonly number[];
+  coils: number; /** One winding [from, to, width, above the seat, height]. */ coil: readonly number[];
+}
+/** The same from the rows of an asset's [motor]. */
+export const insideOf = (c: { p(key: string): number; arr(key: string): unknown }): Inside => { const list = (key: string) => c.arr("motor." + key) as number[]; return { wall: c.p("motor.wall"), spokes: c.p("motor.spokes"), window: list("window"), hub: list("hub"), edge: list("edge"), stator: list("stator"), teeth: list("teeth"), coils: c.p("motor.coils"), coil: list("coil") }; };
+/** A motor as above, its bell with spokes, so that the windings are seen. `still` and `copper` stay, `bell` and its bright `edge` turn. */
+export function spoked(k: Kit, m: Motor, s: Inside): { still: Mesh[]; copper: Mesh; bell: Mesh[]; edge: Mesh } {
+  const segments = m.corners, inside = m.radius - s.wall, from = m.foot[1] + m.gap, top = m.high - m.hollow, up = (mesh: Mesh, z: number) => k.translate(mesh, [0, 0, z]), round = (r: number, h: number, n = segments) => k.cylinder(r, h, { segments: n });
+  const [pr, ph, cr, ch] = s.stator as [number, number, number, number], [t0, t1, tz, th] = s.teeth as [number, number, number, number], [c0, c1, cw, cz, high] = s.coil as [number, number, number, number, number];
+  const [r1, r2, wide, thick, soft] = s.window as [number, number, number, number, number], half = (r: number) => Math.PI / s.spokes - Math.asin(wide / 2 / r);
+  const arc = (r: number, way: number, steps: number) => Array.from({ length: steps + 1 }, (_, i): [number, number, number?] => { const a = way * half(r) * ((2 * i) / steps - 1), p: Vec2 = [r * Math.cos(a), r * Math.sin(a)]; return i % steps ? p : [...p, soft]; });
+  const hole = rounded([...arc(r2, 1, 6), ...arc(r1, -1, 3)]), holes = Array.from({ length: s.spokes }, (_, i) => { const a = (TAU * (i + 0.5)) / s.spokes; return hole.map(([x, y]): Vec2 => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]); });
+  // the rim's rounding is one slope from the top to the side; the bright band lies along it
+  const [hub, shaft, long] = s.hub as Vec3, [e0, e1, out] = s.edge as Vec3, on = (t: number, off: number): Vec2 => [m.radius - m.corner * (1 - t) + off, m.high - m.corner * t + off];
+  return {
+    still: [motor(k, m).foot, up(round(pr, ph), from), up(round(cr, ch), from + ph), up(ringOf(k, t0, t1, 0, th, segments), tz)],
+    copper: up(around(k, k.translate(k.box(c1 - c0, cw, high, { bevel: cw / 4 }), [(c0 + c1) / 2, 0, 0]), s.coils), cz),
+    bell: [turned(k, rounded([[inside, from], [m.radius, from, m.corner / 3], [m.radius, m.high, m.corner], [inside, m.high]]), segments), up(pierced(k, k.circleOutline(inside, segments), holes, thick), top - thick), up(round(hub, m.hollow, segments / 2), top), up(round(shaft, long, segments / 2), top - thick - long)],
+    edge: turned(k, [on(e0, 0), on(e1, 0), on(e1, out), on(e0, out)], segments),
   };
 }

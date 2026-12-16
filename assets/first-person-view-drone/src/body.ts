@@ -4,7 +4,7 @@ import type { Kit, Mesh, Part } from "../../../generator/kit.ts";
 import { lens } from "../../../generator/lens.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { softBox } from "../../../generator/panels.ts";
-import { aim, bends, pierced } from "../../../generator/skin.ts";
+import { aim, bends, pictured, pierced } from "../../../generator/skin.ts";
 
 type Four = [number, number, number, number]; type Five = [number, number, number, number, number]; type Six = [number, number, number, number, number, number];
 const BLACK = "frame_black", HAND = "hand_orange", SIDES = [1, -1];
@@ -34,7 +34,7 @@ function plates(c: Ctx): Part[] {
 const onMat = (c: Ctx) => deck(c) + (c.arr("plates.mat") as Vec3)[2];
 function battery(c: Ctx): Part[] {
   const k = c.kit, [long, wide, high, r] = c.arr("battery.size") as Four, [x, ll, lw, lt] = c.arr("battery.label") as Four, [sl, sh, st] = c.arr("battery.seam") as Vec3, seams = SIDES.map((s) => k.translate(k.box(sl, 2 * st, sh), [0, (s * wide) / 2, onMat(c) + (high - sh) / 2]));
-  return [k.part("battery_dark", ...seams, k.translate(softBox(long, wide, high, r), [0, 0, onMat(c)])), k.part("plate_white", k.translate(k.extrude(k.roundedRectOutline(ll, lw, r / 2, steps(c)), lt), [x, 0, onMat(c) + high]))];
+  return [k.part("battery_dark", ...seams, k.translate(softBox(long, wide, high, r), [0, 0, onMat(c)])), /* its print and scuffs lie on it as a picture, seen from above */ k.part("label_used", pictured(k.translate(k.extrude(k.roundedRectOutline(ll, lw, r / 2, steps(c)), lt), [x, 0, onMat(c) + high]), ([ahead, left]) => [1 / 2 - left / lw, 1 / 2 - (ahead - x) / ll]))];
 }
 
 /** Two loops round battery and top plate, each with a tab to pull. */
@@ -85,7 +85,7 @@ function aerial(c: Ctx): Part[] {
 /** Drawn from the middle of its upper side, which meets the machine. */
 function parcel(c: Ctx): Part[] {
   const k = c.kit, [long, wide, high] = c.arr("load.parcel") as Vec3, [band, t] = c.arr("load.strap") as Vec2, edge = { bevel: 2 * bevel(c) };
-  return [k.part("parcel_grey", k.translate(k.box(long, wide - 2 * t, high - 2 * t, edge), [0, 0, t - high])), k.part(BLACK, k.translate(k.box(band, wide, high, edge), [0, 0, -high]))];
+  return [k.part("carton", k.translate(k.box(long, wide - 2 * t, high - 2 * t, edge), [0, 0, t - high])), k.part(BLACK, k.translate(k.box(band, wide, high, edge), [0, 0, -high]))];
 }
 
 export const components: GroupModule["components"] = { C_body_plates: plates, C_battery: battery, C_battery_strap: straps, C_power_lead: lead, C_electronics: boards, C_camera: camera, C_video_aerial: aerial, C_load_parcel: parcel };

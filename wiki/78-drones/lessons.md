@@ -36,6 +36,12 @@ tags: [drones, lessons, process]
 9. **A check that has only met one machine is not proved for several.** The check that steers by every hand kept the overlay's size from one machine to the next, and the check of moving parts looked for a slider on a wheel that only the run turns. Both had passed for days on the wheel loader alone.
 10. **Detail starts at the surface it sits on.** Sleeves drawn from the middle of each knot of the cage counted the same material twice, and the cage became too heavy for its sheet. The shape was corrected, not the weight.
 
+11. **Give what stands beside a machine the same care.** The worst fault of the whole set was no part of any machine: it was the bare boxes next to the carrier.
+12. **Put dirt where work puts it.** Mud between the bars and none on their tops, scratches along the way loads are pushed, spatter from below. Soft clouds of noise read as marble or camouflage, however weak they are.
+13. **Black paint needs a form.** At `#26282a` a part is a hole in the picture; from about `#36383a` its edges can be seen.
+14. **Draw a flowing line through the sections of a body.** Straight pieces between few sections show as a kink, and on a nose as a second ball. Counted by the root of the distance from the tip, the same sections close round.
+15. **Fine lines belong in the picture of the surface,** not on it as thin tubes, which look drawn with a marker.
+
 ## For whoever adds a drone
 
 A sheet of facts in Leitbild, copied over; a shape under `assets/<id>/`; a row in `simulations/flight/rows.ts` or `simulations/ground`; a row in `simulations/index.ts` and one in `server/room-library.ts`. If the law needs a line for this one machine, a fact is missing from its sheet.

@@ -5,6 +5,7 @@ import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { softBox } from "../../../generator/panels.ts";
 import { pierced } from "../../../generator/skin.ts";
 import { about, ahead } from "./lib/plain.ts";
+import { cardboard } from "./lib/used.ts";
 
 const STRAP = "strap_grey";
 const three = (half: number) => [-half, 0, half];
@@ -25,8 +26,8 @@ const two = (c: Ctx, all: Mesh[]): Mesh[] => { const x = c.p("load.apart") / 2; 
 
 function stack(c: Ctx, layers: number, set: (all: Mesh[]) => Mesh[]): Part[] {
   const k = c.kit, [long, across, high] = c.arr("boxes.size") as Vec3, gap = c.p("boxes.gap"), [, , base] = c.arr("pallet.size") as Vec3, edge = c.p("fine.edge"), low = (c.arr("load.strap") as number[])[3]!;
-  const boxes = Array.from({ length: layers }, (_, i) => [-1, 1].flatMap((x) => [-1, 1].map((y) => about(k, [(x * long) / 2, (y * across) / 2, base + (i + 0.5) * high], [long - gap, across - gap, high], 3 * edge)))).flat();
-  return [k.part("pallet_wood", ...set(pallet(c))), k.part("box_grey", ...set(boxes)), k.part(STRAP, ...set(straps(c, 2 * across, low, base + layers * high, edge)))];
+  const boxes = Array.from({ length: layers }, (_, i) => [-1, 1].flatMap((x) => [-1, 1].map((y) => { const size: Vec3 = [long - gap, across - gap, high], middle: Vec3 = [(x * long) / 2, (y * across) / 2, base + (i + 1 / 2) * high]; return cardboard(about(k, middle, size, 3 * edge), middle, size, i % 2 ? x : -x); }))).flat();
+  return [k.part("pallet_wood", ...set(pallet(c))), k.part("carton", ...set(boxes)), k.part(STRAP, ...set(straps(c, 2 * across, low, base + layers * high, edge)))];
 }
 const one = (c: Ctx): Part[] => stack(c, (c.arr("boxes.layers") as Vec2)[0], (all) => all);
 const full = (c: Ctx): Part[] => stack(c, (c.arr("boxes.layers") as Vec2)[1], (all) => two(c, all));
