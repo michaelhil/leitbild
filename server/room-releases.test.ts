@@ -4,7 +4,7 @@
 import { answers } from "./scene-answers.ts";
 import { toDoc, toScene } from "../shared/scene-form.ts";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { openFile, saveFile, viewOf } from "./test-stored.ts";
+import { openFile, saveFile, unpack, viewOf } from "./test-stored.ts";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -219,7 +219,7 @@ describe("a store", () => {
     const file = (id: string) => under(join(dir, "projects")).find(f => f.endsWith("scenes/" + id + ".json"))!;
     const stored = (id: string) => openFile(file(id));
     /** A scene as the state route serves it (its scene of parts), and its view on this installation. */
-    const state = async (id: string) => await get("scenes/" + id + "/state") as SceneDoc;
+    const state = async (id: string) => unpack(await get("scenes/" + id + "/state"));
     const viewAt = async (id: string) => viewOf({ doc: await state(id) }, lib.catalog);
     return { dir, lib, api, post, get, state, viewAt, made, scene: made.scene as string, file, stored };
   }

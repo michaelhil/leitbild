@@ -76,7 +76,7 @@ try {
   await wait(page, "[...document.querySelectorAll('.rm-kicker')].some(k => k.textContent === 'Standing person')", 10_000);
   // a person added and removed by command reaches the open view
   const st = await (await fetch(site + "/api/scenes/" + scene + "/state")).json() as any;
-  const added = await post("/api/scenes/" + scene + "/command", { id: "person.add", args: { person: "visitor", stand: { x: 1.5, y: 1.5, heading: 90 } }, expectedVersion: st.version });
+  const added = await post("/api/scenes/" + scene + "/command", { id: "person.add", args: { person: "visitor", stand: { x: 1.5, y: 1.5, heading: 90 } }, expectedVersion: st.told.version });
   assert(added.ok, JSON.stringify(added.error));
   await page.evaluate("document.querySelector('.rm-mode-toggle').click()");
   await wait(page, "document.querySelector('.rv-stage').dataset.people?.split(' ').includes('visitor') && document.querySelector('.rv-stage').dataset.look === 'full'");
@@ -103,7 +103,7 @@ try {
   await wait(page, "window.__synergonView.assessment().orbit?.summary === true", 30_000);
   assert.deepEqual(await drawn(), { shown: true, finding: null, orbit: { shown: true, finding: null, summary: true, eyes: 10, labels: [], objects: [] }, plan: { eyes: 0, limits: 0 } }, "the quiet summary in the 3D view");
   assert.deepEqual(await page.evaluate("[document.querySelectorAll('svg.as-room .as-eye').length, document.querySelectorAll('svg.as-room .as-eye.as-eye-outside').length, document.querySelector('svg.as-room .as-room-stamp').textContent, !!window.__synergonView.scene().getObjectByName('assessment')]"),
-    [10, 2, "Viewing check, model only · draft checks · scene version " + (await (await fetch(site + "/api/scenes/" + scene + "/state")).json() as any).version, true]);
+    [10, 2, "Viewing check, model only · draft checks · scene version " + (await (await fetch(site + "/api/scenes/" + scene + "/state")).json() as any).told.version, true]);
   // three states, as the reply has them, by the figure's own marks: an eye too close to call in a finding is a ring and
   // is named so (it was drawn and named like an eye with no check outside)
   assert.deepEqual(await page.evaluate("[...document.querySelectorAll('svg.as-room .as-eye.as-eye-close title')].map(t => t.textContent)"),

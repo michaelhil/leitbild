@@ -67,7 +67,7 @@ test("the first start makes scene-2 from scene-1: every file in the form, what t
   const replayed = await s.command(b.scene, "assessment.replay", { id: b.saved.result.saved.id });
   expect([replayed.ok, replayed.result.same]).toEqual([true, true]);
   const open = await s.project("project.open", { project: b.project }), state = await s.get("scenes/" + b.scene + "/state");
-  expect((await s.project("project.restore", { project: b.project, version: open.versions[0].id, expectedVersion: state.version })).error).toBeUndefined();
+  expect((await s.project("project.restore", { project: b.project, version: open.versions[0].id, expectedVersion: state.told.version })).error).toBeUndefined();
   s.a.close();
 }, 120_000);
 

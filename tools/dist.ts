@@ -230,7 +230,7 @@ if (import.meta.main) {
         const type = live.headers.get("content-type") ?? "", ev = live.ok && type.includes("text/event-stream") ? await waitEvent(live, "snapshot", 5000) : null;
         if (!live.ok || !type.includes("text/event-stream")) errors.push(`server: ${base}api/scenes/<id>/live answered HTTP ${live.status} (${type || "no content-type"}), expected an event stream`);
         else if (!ev?.data) errors.push(`server: no snapshot event on ${base}api/scenes/<id>/live within 5 s (events seen: ${ev?.seen.join(", ") || "none"})`);
-        else { try { if (JSON.parse(ev.data)?.id !== sceneId) errors.push("server: the snapshot is not the scene asked for"); } catch { errors.push("server: the snapshot event carries no JSON"); } }
+        else { try { if (JSON.parse(ev.data)?.arranged?.id !== sceneId) errors.push("server: the snapshot is not the scene asked for"); } catch { errors.push("server: the snapshot event carries no JSON"); } }
         for (const p of ["server/server.js", "server/", "server"]) {
           const r = await fetch(`${origin}${base}${p}`, { ...probe, redirect: "manual" }), body = await r.text();
           if (r.status !== 404 || body.includes("listening")) errors.push(`server: ${base}${p} answered HTTP ${r.status}; the server's code must never be served`);

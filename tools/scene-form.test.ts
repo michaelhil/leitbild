@@ -10,7 +10,8 @@ import type { RoomCatalog } from "../shared/room.ts";
 import type { SceneDoc } from "../shared/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
 import { view } from "../shared/scene-view.ts";
-import { viewScene } from "../shared/scene-reader.ts";
+import { viewScene, withRoom } from "../shared/scene-reader.ts";
+import { resizeRoom, type RoomPatch } from "../shared/room-shape.ts";
 import { answers } from "../server/scene-answers.ts";
 import { uses } from "../server/scene-edit.ts";
 import { DRAWN, toDoc, toScene } from "../shared/scene-form.ts";
@@ -100,5 +101,18 @@ describe("Synergon's rooms as scenes", () => {
   test("everything in the rig lab is a component: one with a model, or one Synergon draws", () => {
     const drawn = new Set<string>(DRAWN), doc = rigLab().doc, built = new Set(uses(doc).map((e) => e.replace(/@[0-9]+$/, "")));
     for (const p of things(toScene(doc).scene).parts.values()) expect(drawn.has(p.is!) || built.has(p.is!)).toBe(true);
+  });
+
+  test("a room's change previewed on the scene, as the page does it, is the change room.set makes", () => {
+    for (const template of ["small", "demo"] as const) {
+      const record = newRoom(ID, "Room", catalog, template), { scene, beside } = toScene(record.doc), seen = (s: Scene) => { const { tree: _, ...v } = viewScene(s, beside, () => undefined); return v; };
+      const before = seen(scene), door = before.openings.find((o) => o.kind === "door")!, wall = before.walls[1]!.id;
+      for (const patch of [{ width: before.room.width + 1 }, { depth: before.room.depth + 0.5 }, { height: 3.1 }, { walls: { "*": { thickness: 0.3 } } }, { walls: { [wall]: { thickness: 0.25 } } }, { openings: { [door.id]: { offset: door.from + 0.2 } } }] as RoomPatch[]) {
+        const r = resizeRoom(before.room, patch), made = roomCommand(record, catalog, { id: "room.set", args: patch }).record.doc;
+        if (!("room" in r)) throw new Error(template + ": " + r.problem);
+        expect([template, patch, seen(withRoom(scene, before.rooms[0]!.id, r.room))]).toEqual([template, patch, seen(toScene(made).scene)]);
+        expect(seen(withRoom(scene, "room", r.room)).room).not.toEqual(before.room);
+      }
+    }
   });
 });

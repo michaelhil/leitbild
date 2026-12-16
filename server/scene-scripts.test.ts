@@ -6,6 +6,8 @@ import { formProblems } from "../shared/scene-rules.ts";
 import { runScript, ScriptRefusal, type Script } from "../tools/scene-script.ts";
 import { createRoomApi } from "./room-api.ts";
 import { loadRoomLibrary } from "./room-library.ts";
+import { unpack } from "./test-stored.ts";
+import type { Written } from "../shared/scene-form.ts";
 
 let dir: string, api: ReturnType<typeof createRoomApi>, edition: string;
 beforeAll(async () => {
@@ -26,7 +28,7 @@ const post = async (path: string, body: object) => {
 };
 const runAndCheck = async (script: Script) => {
   const done = await runScript(script, post);
-  const doc = await (await api.fetch(new Request("http://localhost/api/scenes/" + done.scene + "/state"))).json() as any;
+  const doc = unpack(await (await api.fetch(new Request("http://localhost/api/scenes/" + done.scene + "/state"))).json() as Written) as any;
   expect(formProblems(doc)).toEqual([]);
   return { done, doc };
 };

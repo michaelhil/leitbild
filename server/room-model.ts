@@ -1462,8 +1462,9 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
   const a = args as Args, editions = catalog.editions, scene = sceneView(record.doc, catalog);
   const reply = (result: unknown, next = record) => ({ record: next, result, recorded: next === record ? null : next.doc.version, live: false });
   switch (wire.id) {
-    // the scene of parts, and where its assets and people are in the room (DESIGN-v6 section 6): a flat list for agents
-    case "state": return reply({ scene: record.doc, placed: placedOf(scene), undoable: undoable(record).map(e => e.version) });
+    // the scene as stored, in the form (arranged and told, as GET …/state gives it), and where its assets and people are in
+    // the room (DESIGN-v6 section 6): a flat list for agents
+    case "state": return reply({ ...written(record.doc), placed: placedOf(scene), undoable: undoable(record).map(e => e.version) });
     case "history.list": {
       const by = clearedBy(record), restore = record.history.findLast(e => e.key === RESTORE && e.restored);
       return reply({entries:record.history.slice().reverse().map(({version,command,key,undoes})=>({version,command,key,undoes})), ...(by && { cleared: { version: by.version, ...by.cleared } }),

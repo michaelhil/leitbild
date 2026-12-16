@@ -3,15 +3,15 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { SceneDoc } from "../shared/scene.ts";
+import type { Written } from "../shared/scene-form.ts";
 import type { SceneView } from "../shared/scene-view.ts";
 import { Browser, type Page } from "./render.ts";
 import { serveRoom } from "./room-serve.ts";
 import { readScene } from "./scene-read.ts";
 
 /** The scene as the page reads it (its view), with the scene of parts it is the view of (`doc`: the whole stored scene). */
-type OpenScene = SceneView & { doc: SceneDoc };
-const sceneAt = async (url: string): Promise<OpenScene> => { const { doc, view } = await readScene(url); return { ...view, doc }; };
+type OpenScene = SceneView & { saved: Written };
+const sceneAt = async (url: string): Promise<OpenScene> => { const { saved, view } = await readScene(url); return { ...view, saved }; };
 
 type Point = { x: number; y: number };
 const inspector = ".rm-scroll .rm-component-card";
@@ -162,7 +162,7 @@ async function heldSeatSlider(
   await frames(page);
   const right = await page.evaluate(geometry);
   assert(right !== left, "The rendered seat did not follow a second motion before pointerup");
-  assert.deepEqual((await read()).doc, before.doc, "A held slider changed shared state before release");
+  assert.deepEqual((await read()).saved, before.saved, "A held slider changed shared state before release");
   if (end === "cancel") {
     await page.evaluate(`${slider}.dispatchEvent(new PointerEvent("pointercancel",{bubbles:true,pointerId:1}))`);
   } else if (end === "refuse") {
@@ -205,7 +205,7 @@ async function heldSeatSlider(
         "document.querySelector('.rm-notice')?.textContent.includes('Rejected test edit')",
         "rejected pose",
       );
-    assert.deepEqual((await read()).doc, before.doc, "Aborted slider edit wrote a revision");
+    assert.deepEqual((await read()).saved, before.saved, "Aborted slider edit wrote a revision");
   }
   await frames(page);
   assert(
@@ -422,7 +422,7 @@ async function checkScope(page: Page, browser: Browser, base: string, path: stri
   for (const key of ["zoom", "halfWidth", "halfHeight"])
     assert(Math.abs(restored.orbit[key] - camera.orbit[key]) < 1e-6);
   await labelSetting(page, true, false);
-  assert.deepEqual((await read()).doc, before.doc, "Inspecting an individual asset altered the shared scene");
+  assert.deepEqual((await read()).saved, before.saved, "Inspecting an individual asset altered the shared scene");
 }
 
 // Place a browser camera above the demo so world X/Y project directly onto the canvas.
@@ -525,12 +525,12 @@ async function checkOrbitPicks(browser: Browser, base: string, path: string, sce
   await pointer(page, "mouseMoved", edge);
   await frames(page);
   assert((await page.evaluate(gripPixels)) !== neutral, "The held 2D pad did not move the 3D joystick");
-  assert.deepEqual((await read()).doc, before.doc);
+  assert.deepEqual((await read()).saved, before.saved);
   await pressKey(page, "Escape", 27);
   await pointer(page, "mouseReleased", edge);
   await frames(page);
   assert((await page.evaluate(gripPixels)) === neutral, "Cancelling the pad left the 3D joystick displaced");
-  assert.deepEqual((await read()).doc, before.doc);
+  assert.deepEqual((await read()).saved, before.saved);
   await pointer(page, "mousePressed", grip);
   await pointer(page, "mouseMoved", destination);
   assert.equal((await read()).version, before.version, "A drag preview wrote a shared revision");
@@ -741,12 +741,12 @@ try {
   await clickControl(page, '[title="Open scene panel"]');
   assert(await page.evaluate(element(inspector) + ".dataset.component === 'C_stand_monitor'"));
 
-  const saved = snapshot;
+  const kept = snapshot;
   service.close();
   service = await serveRoom({ port, dataDir: temp, example: "small" });
   await page.call("Page.reload", { ignoreCache: true });
   await ready();
-  assert.deepEqual((await state()).doc, saved.doc, "Room edits changed after service restart");
+  assert.deepEqual((await state()).saved, kept.saved, "Room edits changed after service restart");
   await pick(page, "station-b", "C_seat_pan");
   assert.equal(
     await page.evaluate(element(inspector + " input.rm-number[data-joint=J_seat_slide]") + ".value"),
@@ -761,7 +761,7 @@ try {
   await pick(page, "station-a", "@operator");
   await page.waitFor(element(stature), "the reloaded operator measurements");
   assert.equal(Number(await page.evaluate(element(stature) + ".value")), original + step);
-  await checkOrbitPicks(browser, base, path, saved);
+  await checkOrbitPicks(browser, base, path, kept);
   console.log(
     "Passed floor-plan and 3D picking, held slider and pad previews, cancellation and concurrent edits, desktop and phone asset isolation, camera restoration, label settings, footer access and service-restart persistence.",
   );

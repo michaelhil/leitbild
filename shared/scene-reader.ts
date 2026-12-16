@@ -38,6 +38,18 @@ function roomOf(p: Placed, all: ReadonlyMap<string, Placed>): { view: RoomView; 
   for (const w of shape.walls) w.id = names[w.index] ?? w.id;
   return { names, view: { id: p.id, ...(label(p) !== undefined && { label: label(p)! }), pose: p.pose!, room, walls: shape.walls, openings: shape.openings } };
 }
+/** A scene with its room `id` as `room` has it (as resizeRoom answers, shared/room-shape.ts): what roomOf reads, written back.
+ *  Wall k of `room` is the room's own k-th wall, under its name; the ceiling's lights stay. A new scene, the old one unchanged. */
+export function withRoom(scene: Scene, id: string, room: RoomPart): Scene {
+  const t = scene.parts[id]!, { walls = [], ceiling } = (t.set ?? {}) as Raw, { kind: _, label: __, parts: on = {}, ...size } = room;
+  const opening = ({ kind, label, at, ...x }: OpeningPart): Thing => ({ is: kind, ...(label !== undefined && { label }), at, set: x } as unknown as Thing);
+  const parts: Record<string, Thing> = { ...scene.parts, [id]: { ...t, set: { ...size, walls, ...(ceiling && { ceiling }) } as Settings } };
+  (walls as { to: string }[]).forEach(({ to }, k) => {
+    const { kind: _k, parts: openings, ...x } = on[wallId(k)] ?? ({} as WallPart), { parts: _p, ...wall } = parts[to]!;
+    parts[to] = { ...wall, set: x as Settings, ...(openings && { parts: Object.fromEntries(Object.entries(openings).map(([o, p]) => [o, opening(p)])) }) };
+  });
+  return { ...scene, parts };
+}
 /** An opening of a shared wall as the second room sees it: its two ends brought into that room's frame and along its wall. */
 function fromBehind(o: ShapeOpening, owner: RoomView, other: RoomView, wall: ShapeWall): ShapeOpening {
   const here = (p: XY): XY => { const q = relative(other.pose, compose(owner.pose, { pos: [p[0], p[1], 0], turn: 0 })).pos; return [q[0], q[1]]; };

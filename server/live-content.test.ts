@@ -792,7 +792,7 @@ describe("routes, viewer reports and MCP", () => {
       expect((await fetch(origin + "/api/scenes/" + scene + "/seen", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status).toBe(403);
       // Reports are never edits.
       const state = await (await fetch(origin + "/api/scenes/" + scene + "/state")).json() as any;
-      expect(state.version).toBe(1);
+      expect(state.told.version).toBe(1);
       a.close();
       await a.waitEnded();
       for (const t0 = Date.now(); Date.now() - t0 < 2000; await Bun.sleep(20)) {
@@ -818,8 +818,8 @@ describe("routes, viewer reports and MCP", () => {
       expect(roomToolList().find(t => t.name === "content_list")!.inputSchema.properties).not.toHaveProperty("expectedVersion");
       const call = await rpc("tools/call", { name: "content_show", arguments: { part: "wall-display", url: "https://example.org/", expectedVersion: 0 } });
       expect(call.result.structuredContent.ok).toBe(true);
-      const snap = await reader.waitFor(e => e.event === "snapshot" && e.data.version === 1);
-      expect(snap.data.content.shows["wall-display"].S_screen).toEqual({ source: "page" });
+      const snap = await reader.waitFor(e => e.event === "snapshot" && e.data.told.version === 1);
+      expect(snap.data.arranged.parts["wall-display"].set.shows.S_screen).toEqual({ to: "shown.page" });
       const list = await rpc("tools/call", { name: "content_list", arguments: {} });
       expect(list.result.structuredContent.result.viewers).toBe(1);
     } finally { reader.close(); }

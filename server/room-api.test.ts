@@ -7,6 +7,8 @@ import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.
 import type { SceneDoc } from "../shared/scene.ts";
 import { createRoomApi } from "./room-api.ts";
 import { ROOM_HISTORY, sceneView } from "./room-model.ts";
+import type { Written } from "../shared/scene-form.ts";
+import { unpack } from "./test-stored.ts";
 
 const station: RoomRelease = {
   id: "desk@1#aaa", label: "Fixture station", asset: "desk", version: "1", digest: "aaa",
@@ -40,7 +42,7 @@ function setup() {
     expect(response.status).toBe(200);
     const { scene: id } = await response.json() as { scene: string };
     const path = "scenes/" + id;
-    const state = async () => (await get(path + "/state")).json() as Promise<SceneDoc>;
+    const state = async () => unpack(await (await get(path + "/state")).json() as Written);
     return {
       id, path, state, view: async () => viewOf(await state()),
       command: async (id: string, args = {}, expectedVersion?: number) =>
@@ -64,7 +66,7 @@ describe("room workspace", () => {
     expect(index.workspaces.map((w: any) => w.name)).toEqual(["My workspace", "New layout"]);
     const tree = await (await app.get("workspaces/" + index.workspaces[0].id)).json() as any;
     expect(tree.projects.map((p: any) => [p.name, p.scenes.map((s: any) => s.name)])).toEqual([["Examples", ["Control room"]]]);
-    const demo = viewOf(await (await app.get("scenes/" + tree.projects[0].scenes[0].id + "/state")).json() as SceneDoc);
+    const demo = viewOf(unpack(await (await app.get("scenes/" + tree.projects[0].scenes[0].id + "/state")).json() as Written));
     const meta = await (await app.get(ws.path + "/meta")).json() as any;
     expect([meta.workspace.name, meta.project.name, meta.name]).toEqual(["New layout", "My project", "Scene 1"]);
     expect(demo.assets.map(i => i.release)).toEqual([station.id, station.id, display.id, wall.id]);
@@ -182,9 +184,9 @@ describe("room workspace", () => {
     const scene = async (r: typeof reader) => {
       const text = new TextDecoder().decode((await r.read()).value);
       expect(text).toContain("event: snapshot");
-      return JSON.parse(text.split("event: snapshot")[1].split("data: ")[1]) as SceneDoc & { undoable: boolean };   // a first chunk also carries the viewer token
+      return JSON.parse(text.split("event: snapshot")[1].split("data: ")[1]) as Written & { undoable: boolean };   // a first chunk also carries the viewer token
     };
-    expect((await scene(reader)).version).toBe(1);
+    expect((await scene(reader)).told.version).toBe(1);
     expect((await (await app.get(ws.path+"/meta")).json() as any).liveConnections).toBe(1);
     expect((await ws.command("discover")).result.liveConnections).toBe(1);
     const init = await ws.mcp("initialize", { protocolVersion: "2025-06-18" });
@@ -192,14 +194,17 @@ describe("room workspace", () => {
     const list = (await ws.mcp("tools/list")).result.tools;
     expect(list.find((s: any) => s.name === "parts_move").inputSchema.properties.expectedVersion).toBeDefined();
     const move = await ws.command("parts.move", { part: "display", x: 1.5 });
-    expect(viewOf(await scene(reader)).assets[0].x).toBe(1.5);
+    expect(viewOf(unpack(await scene(reader))).assets[0].x).toBe(1.5);
     const result = await ws.mcp("tools/call", { name: "undo", arguments: { version: move.recorded, expectedVersion: move.version } });
     expect(result.result.structuredContent.ok).toBe(true);
-    expect(viewOf(await scene(reader)).assets[0].x).toBe(0);
+    expect(viewOf(unpack(await scene(reader))).assets[0].x).toBe(0);
     await reader.cancel();
     expect((await ws.command("discover")).result.liveConnections).toBe(0);
     const again = (await app.get(ws.path + "/live")).body!.getReader();
-    expect(await scene(again)).toEqual({ ...await ws.state(), undoable: true });   // the scene, and whether Undo has something to take back
+    // one shape everywhere: GET state, every snapshot and the state command carry the scene as stored, arranged and told
+    const raw = await (await app.get(ws.path + "/state")).json() as Written;
+    expect(await scene(again)).toEqual({ ...raw, undoable: true });   // the scene, and whether Undo has something to take back
+    expect([Object.keys(raw), Object.keys((await ws.command("state")).result)]).toEqual([["arranged", "told"], ["arranged", "told", "placed", "undoable"]]);
     await again.cancel();
   });
 
@@ -230,7 +235,7 @@ describe("room workspace", () => {
     try {
       const res = await at("/state");
       expect(res.status).toBe(200);
-      expect(Object.keys(((await res.json()) as SceneDoc).parts)).not.toContain("display");
+      expect(Object.keys(unpack((await res.json()) as Written).parts)).not.toContain("display");
       const meta = (await (await at("/meta")).json()) as { lost?: { what: string[] } };
       expect(meta.lost?.what.join(" ")).toContain("display");
       const edit = await command("parts.move", { part: "station", x: 1 });
@@ -247,13 +252,13 @@ describe("room workspace", () => {
     const first = await call({});
     expect(first.reset).toBe(false);
     const path = "scenes/" + first.scene;
-    const fresh = viewOf(await (await app.get(path + "/state")).json() as SceneDoc);
+    const fresh = viewOf(unpack(await (await app.get(path + "/state")).json() as Written));
     expect(fresh.assets.length).toBe(4);
     const removed = await (await app.post(path + "/command", { id: "parts.remove", args: { part: fresh.assets.at(-1)!.id } })).json() as any;
     expect(removed.ok).toBe(true);
     const again = await call({ scene: first.scene });
     expect([again.scene, again.reset]).toEqual([first.scene, true]);
-    const reset = viewOf(await (await app.get(path + "/state")).json() as SceneDoc);
+    const reset = viewOf(unpack(await (await app.get(path + "/state")).json() as Written));
     expect([reset.assets.length, reset.version]).toEqual([4, 2]);
     expect((await (await app.get(path + "/meta")).json() as any).workspace.name).toBe("Demo");
     const demoWorkspace = (await (await app.get(path + "/meta")).json() as any).workspace.id;

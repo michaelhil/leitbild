@@ -336,8 +336,8 @@ try {
   await home.evaluate("[...document.querySelectorAll('summary')].find(s=>s.textContent.includes('Ceiling lights')).parentElement.querySelector('.rm-check input').click()");
   await wait(home, `${lampButton}.getAttribute('aria-pressed')==='true'`);
   const demoScene = (await home.evaluate("location.pathname")).split("/").pop();
-  for (let i = 0; i < 50 && (await (await fetch(site + "/api/scenes/" + demoScene + "/state")).json() as any).lighting?.ceiling.on !== false; i++) await Bun.sleep(100);
-  assert.equal(((await (await fetch(site + "/api/scenes/" + demoScene + "/state")).json()) as any).lighting?.ceiling.on, false, "Switching the ceiling lights off reaches the scene");
+  for (let i = 0; i < 50 && (await readScene(site + "/api/scenes/" + demoScene + "/state")).view.lighting?.ceiling?.on !== false; i++) await Bun.sleep(100);
+  assert.equal((await readScene(site + "/api/scenes/" + demoScene + "/state")).view.lighting?.ceiling?.on, false, "Switching the ceiling lights off reaches the scene");
   await home.evaluate(`${lampButton}.click()`);
   // A demo shows only "Demo ▾" above its scene; its workspace menu offers the visitor's own workspaces and "New workspace".
   assert.equal(await home.evaluate("[...document.querySelectorAll('.hy-editor .hy-label')].filter(e=>!e.closest('[hidden]')).map(e=>e.textContent).join(' › ')"), "Demo › Control room");
