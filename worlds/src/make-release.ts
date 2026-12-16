@@ -57,7 +57,7 @@ function page(title: string, files: Record<string, string>, scripts: { page: str
 <title>${esc(title)} — a town made from open map data</title>
 <meta name="description" content="${esc(title)}, Norway, 2 x 2 km, built in the browser from open heights and map data: fly over it and drive through it.">
 <style>${css}</style>
-<div id="wait">${esc(title)} is being built in your browser: about 9 MB the first time, then a few seconds on a desktop computer …</div>
+<div id="wait">${esc(title)} is being built in your browser. The first time it loads about 9 MB; building it takes 10 to 30 seconds …</div>
 ${credits(files["place.json"]!)}
 <script>window.PLACE=${JSON.stringify(files)};${sorry}</script>
 <script defer src="${scripts.worker}"></script>
