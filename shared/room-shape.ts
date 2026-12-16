@@ -30,8 +30,12 @@ export interface RoomRules {
 export const ROOM_RULES = (stripRuntime(raw) as { room: RoomRules }).room;
 /** The width of a door or window added on a wall without one given: as a new empty scene's ([empty_room] door, window). */
 export const NEW_OPENING = (({ door, window }) => ({ door: door[1], window: window[1] }))((stripRuntime(raw) as { empty_room: { door: [number, number]; window: [number, number] } }).empty_room);
+/** How deep a room added beyond a wall is made when no depth is given (room.add; [empty_room] next_door_depth). */
+export const NEXT_DOOR_DEPTH = (stripRuntime(raw) as { empty_room: { next_door_depth: number } }).empty_room.next_door_depth;
 export const OUTLINE_LIMITS = { points: ROOM_RULES.outline_points, side: ROOM_RULES.outline_side, snap: 1e-6 } as const;
 const COMPASS = ["east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east"];
+/** The side of a room a wall closes, by the compass direction of its outward normal (the opposite of `inward`). */
+export const sideOf = (inward: XY) => COMPASS[((Math.round(Math.atan2(-inward[1], -inward[0]) / (Math.PI / 4)) % 8) + 8) % 8]!;
 
 /** The outline, counter-clockwise from the first point (the rectangle starts at the south-west corner). */
 export function roomOutline(room: Room): XY[] {
@@ -42,9 +46,7 @@ export function roomWalls(room: Room): RoomWall[] {
   return o.map((a, index) => {
     const b = o[(index + 1) % o.length], length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     const along: XY = [(b[0] - a[0]) / length, (b[1] - a[1]) / length], inward: XY = [-along[1], along[0]];
-    // named by the side of the room it closes: the compass direction of its outward normal
-    const name = COMPASS[((Math.round(Math.atan2(-inward[1], -inward[0]) / (Math.PI / 4)) % 8) + 8) % 8];
-    return { index, a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]), along, inward, name };
+    return { index, a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]), along, inward, name: sideOf(inward) };
   });
 }
 /** The stretches of a wall of this length between the cuts made in it, as from…to along it (stretches shorter than the

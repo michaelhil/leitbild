@@ -49,7 +49,7 @@ describe("which decisions", () => {
     expect(first.decisions[1].value).toMatch(/^\d+\.\d\d m to the [a-z-]+ wall · (\d+\.\d\d m to the [a-z-]+ wall · )?turned \d+°$/);
     const room = list.objects.at(-1);
     expect(room.decisions.map((d: any) => d.id)).toEqual(expect.arrayContaining(["floor", "ceiling", "door-1"]));
-    expect(room.decisions.find((d: any) => d.id === "ceiling").value).toBe(view(r).room.height.toFixed(2) + " m");
+    expect(room.decisions.find((d: any) => d.id === "ceiling").value).toBe(view(r).room!.height.toFixed(2) + " m");
   });
   test("adjustments set up before use are decisions, by section; controls (joysticks, pedals) and locked joints are not", () => {
     const r = demo(), all = run(r, "design.list").result.objects;
@@ -206,7 +206,7 @@ describe("design.set", () => {
   test("a room change reopens the room's confirmed ceiling and leaves its floor", () => {
     let r = demo();
     r = run(r, "design.set", { object: "room", decisions: ["ceiling", "floor"], to: "confirmed" }).record;
-    r = run(r, "room.set", { height: view(r).room.height + 0.2 }).record;
+    r = run(r, "room.set", { height: view(r).room!.height + 0.2 }).record;
     expect(decision(r, "room", "ceiling")).toMatchObject({ s: "open", had: "confirmed" });
     expect(decision(r, "room", "floor").s).toBe("confirmed");
   });

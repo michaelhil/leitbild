@@ -10,7 +10,7 @@ import type { RoomCatalog } from "../shared/room.ts";
 import type { SceneDoc } from "../shared/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
 import { view } from "../shared/scene-view.ts";
-import { viewScene, withRoom } from "../shared/scene-reader.ts";
+import { inPlaces, viewScene, withRoom } from "../shared/scene-reader.ts";
 import { resizeRoom, type RoomPatch } from "../shared/room-shape.ts";
 import { answers } from "../server/scene-answers.ts";
 import { uses } from "../server/scene-edit.ts";
@@ -107,12 +107,25 @@ describe("Synergon's rooms as scenes", () => {
     for (const template of ["small", "demo"] as const) {
       const record = newRoom(ID, "Room", catalog, template), { scene, beside } = toScene(record.doc), seen = (s: Scene) => { const { tree: _, ...v } = viewScene(s, beside, () => undefined); return v; };
       const before = seen(scene), door = before.openings.find((o) => o.kind === "door")!, wall = before.walls[1]!.id;
-      for (const patch of [{ width: before.room.width + 1 }, { depth: before.room.depth + 0.5 }, { height: 3.1 }, { walls: { "*": { thickness: 0.3 } } }, { walls: { [wall]: { thickness: 0.25 } } }, { openings: { [door.id]: { offset: door.from + 0.2 } } }] as RoomPatch[]) {
-        const r = resizeRoom(before.room, patch), made = roomCommand(record, catalog, { id: "room.set", args: patch }).record.doc;
+      for (const patch of [{ width: before.room!.width + 1 }, { depth: before.room!.depth + 0.5 }, { height: 3.1 }, { walls: { "*": { thickness: 0.3 } } }, { walls: { [wall]: { thickness: 0.25 } } }, { openings: { [door.id]: { offset: door.from + 0.2 } } }] as RoomPatch[]) {
+        const r = resizeRoom(before.room!, patch), made = roomCommand(record, catalog, { id: "room.set", args: patch }).record.doc;
         if (!("room" in r)) throw new Error(template + ": " + r.problem);
         expect([template, patch, seen(withRoom(scene, before.rooms[0]!.id, r.room))]).toEqual([template, patch, seen(toScene(made).scene)]);
         expect(seen(withRoom(scene, "room", r.room)).room).not.toEqual(before.room);
       }
+    }
+  });
+
+  test("so is a change of a second room, previewed on the picked room (its walls by name, the shared one's door from behind)", () => {
+    const added = roomCommand(newRoom(ID, "Room", catalog, "empty"), catalog, { id: "room.add", args: { beyond: "wall-1" } }).record;
+    const { scene, beside } = toScene(added.doc), seen = (s: Scene) => { const { tree: _, ...v } = viewScene(s, beside, () => undefined); return v; };
+    const b = seen(scene).rooms[1]!, own = b.own[1]!;
+    for (const patch of [{ walls: { "*": { thickness: 0.3 } } }, { walls: { [own]: { thickness: 0.25 } } }, { openings: { "window-7": { kind: "window", wall: own } } }] as RoomPatch[]) {
+      const placed = inPlaces(b, patch);
+      if ("problem" in placed) throw new Error(placed.problem);
+      const r = resizeRoom(b.room, placed.patch), made = roomCommand(added, catalog, { id: "room.set", args: { room: b.id, ...patch } }).record.doc;
+      if (!("room" in r)) throw new Error(r.problem);
+      expect([patch, seen(withRoom(scene, b.id, r.room))]).toEqual([patch, seen(toScene(made).scene)]);
     }
   });
 });

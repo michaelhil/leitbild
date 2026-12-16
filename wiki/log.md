@@ -2,7 +2,7 @@
 title: Project log
 tldr: The dated, append-only record of the project - from the owner's first request through planning, plan approval, implementation, the owner's mid-run requests, the model reviews, the viewer redesign, the usage-limit interruption and recovery, to the final fixes. Newest entries at the bottom; append, never rewrite.
 status: living
-updated: 2026-12-15
+updated: 2026-12-16
 tags: [meta, log, history]
 ---
 
@@ -3406,3 +3406,25 @@ longer has goes from the scene, that alone, and is said.
   and seven more pages say so. Left on purpose, each for the owner's yes: [the list](50-implementation/deployment.md#left-on-purpose).
 - The restart check now follows a scene that follows the library: the next release it stands in for is this one under a new revision, every file there (e9b5b0b).
 - **Live since 21:44** (20261216T204425Z-e9b5b0b): the saved scenes were copied into `scene-2` at the first start with nothing lost (`store.converted.lost` false), the old folder left as it was; the shared Control room and the Rig lab scene (revision 61, its design notes kept) open whole on the public site, no console error.
+
+## 2026-12-16 · Several rooms in one scene
+
+On the branch `rooms-work`, not released. Step 6 of the plan for scenes made of parts, on top of part 1 (the scene in
+one shape, live as e9b5b0b).
+
+- **A room next door.** The room's card has **Add a room next door**: the new room stands beyond the chosen wall and
+  shares it, as long as that wall, 4 m deep, as high as its neighbour, with a door in the shared wall. It is picked at
+  once and the view fits both rooms. Agents use `room.add`. Undo takes a room away again; nothing else removes one.
+- **Each room keeps to itself what it should.** A room that shares a wall keeps its size, and the shared wall keeps its
+  thickness; its doors are changed from the room that draws it. Each wall is shared with one room, the one added beyond
+  it: rooms that come to stand side by side otherwise keep a wall each, back to back. Doors and windows are numbered over
+  the whole scene, so a door between two rooms has one name. The ceiling lights, the raised floor and design mode's
+  "Room" stay the first room's, and the page and the commands say so.
+- **Everything else works in every room.** Things stand in any room; door clearance measures every room's doors; the
+  viewing check takes each seat with the displays of the room it stands in; the screening binds every room's doors.
+  `state` and `discover` list the rooms and what is wrong between them.
+- **Nothing old changes.** A scene with one room is stored, drawn and measured as before; a scene of part 1 opens
+  unchanged, its walls keeping their names (tested on a file part 1's converter wrote). Going back: a release before
+  this one shows only the first room of a several-room scene, and deletes nothing.
+- The agents' guide, both skills, [the scene editor](50-implementation/room-layout.md#several-rooms),
+  [remote commands](80-reference/remote-commands.md#several-rooms) and the [viewing check](50-implementation/assessment.md) say so.

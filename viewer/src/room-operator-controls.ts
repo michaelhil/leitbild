@@ -3,6 +3,7 @@ import type { SceneView } from "../../shared/scene-view.ts";
 import type { OperatorOptions } from "../../shared/room-person.ts";
 import type { SliderSpec } from "./room-slider.ts";
 import { h } from "./dom.ts";
+import { floorBox } from "./room-floor.ts";
 import { action,field,select } from "./room-controls.ts";
 
 interface Context {
@@ -65,9 +66,10 @@ export function personControls(c:Context&{person:RoomPerson}):Node[] {
   const setup=async()=>{
     const config=await choices(c,{person:person.id},state.sex,state.style);
     if(person.stand && c.spotSlider) {
-      const spot=h("div","rm-slider-list"),{room}=scene,st=person.stand;
-      spot.append(c.spotSlider(person.id,{key:"x",label:"East",unit:"m",value:st.x,low:0,high:room.width,min:0,max:room.width,step:.01}),
-        c.spotSlider(person.id,{key:"y",label:"North",unit:"m",value:st.y,low:0,high:room.depth,min:0,max:room.depth,step:.01}),
+      // over the whole floor: the box round every room's
+      const spot=h("div","rm-slider-list"),[x0,y0,x1,y1]=floorBox(scene.rooms),st=person.stand;
+      spot.append(c.spotSlider(person.id,{key:"x",label:"East",unit:"m",value:st.x,low:x0,high:x1,min:x0,max:x1,step:.01}),
+        c.spotSlider(person.id,{key:"y",label:"North",unit:"m",value:st.y,low:y0,high:y1,min:y0,max:y1,step:.01}),
         c.spotSlider(person.id,{key:"heading",label:"Facing",unit:"°",value:st.heading,low:-180,high:180,min:-180,max:180,step:1}));
       body.append(h("p","rm-help","Standing on the floor. Drag the person in the plan to move it."),spot);
     }

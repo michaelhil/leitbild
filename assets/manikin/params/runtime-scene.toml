@@ -38,6 +38,7 @@ size = { value = [8, 6], unit = "m", range = 0.5, class = "invented", tier = "la
 height = { value = 2.8, unit = "m", range = 0.5, class = "invented", tier = "layout", evidence = "The ceiling height of a new scene (newRoom before step 5): a common office storey's clear height." }
 door = { value = [1, 1.2], unit = "m", range = 0.5, class = "invented", tier = "layout", evidence = "A new scene's door on the first wall (the south wall): its offset from the wall's start and its clear width (newRoom before step 5); 1.2 m passes a wheelchair or a trolley." }
 window = { value = [3, 2], unit = "m", range = 0.5, class = "invented", tier = "layout", evidence = "A new scene's window on the second wall (the east wall): its offset from the wall's start and its width (newRoom before step 5)." }
+next_door_depth = { value = 4, unit = "m", range = 1, class = "invented", tier = "layout", evidence = "How deep a room added beyond a wall is made when no depth is given (room.add, several rooms, rooms-design.md section 1): as long as the wall it shares, and 4 m from it, room for a desk row and a passage; a room added by mistake is taken back with Undo, and a deeper or shallower one is asked for with depth." }
 
 # ---- the small room (8 x 6 m; owner: the several-people feature, 2026-11-29) ---------------------------------------------
 # The operator desk (desk-a) stands with its back to the east wall: its front edge at x 6.78, its two big screens' centres at

@@ -11,6 +11,7 @@
 // shown as current once the scene has changed. A reply of another schema (a newer server under an old page) is not drawn.
 import type { CheckReply, Finding } from "../../shared/assess/reply.ts";
 import type { SceneView } from "../../shared/scene-view.ts";
+import { roomHolding } from "../../shared/scene-reader.ts";
 import { figureMarks, renderMarks, wordMark } from "./assess-figure.ts";
 import { sightLine, worstEye } from "./assess-geometry.ts";
 import { planAssessment } from "./assess-plan.ts";
@@ -247,7 +248,9 @@ export function createViewingCheck(o: ViewingOptions) {
     const box = tag?.getBoundingClientRect(), within = stage.getBoundingClientRect();
     if (box && box.width > 0) return box.left + box.width / 2 - within.left < within.width / 2;
     const scene = o.getScene(), item = scene.assets.find(i => i.id === seat);
-    return item ? item.x < scene.room.width / 2 : true;
+    // else by its place in the room it stands in (the middle of that room's floor box)
+    const floor = item && roomHolding(scene.rooms, item.x, item.y)?.floor.box;
+    return item && floor ? item.x < (floor[0] + floor[2]) / 2 : true;
   }
   /** The card small (heading and result; the room has the rest of the drawing) or whole (with the figure and every
    *  line). It stays at the edge of the drawing it stands at; the room frames the finding in the part left free. */

@@ -153,4 +153,4 @@ tags: [meta, generated]
 ## About this wiki
 
 - [How this wiki works](README.md): Conventions for reading and extending the wiki. Every page has front matter with a TL;DR; the index and the HTML site are generated from the pages; the log is append-only. *(stable, updated 2026-12-15)*
-- [Project log](log.md): The dated, append-only record of the project - from the owner's first request through planning, plan approval, implementation, the owner's mid-run requests, the model reviews, the viewer redesign, the usage-limit interruption and recovery, to the final fixes. Newest entries at the bottom; append, never rewrite. *(living, updated 2026-12-15)*
+- [Project log](log.md): The dated, append-only record of the project - from the owner's first request through planning, plan approval, implementation, the owner's mid-run requests, the model reviews, the viewer redesign, the usage-limit interruption and recovery, to the final fixes. Newest entries at the bottom; append, never rewrite. *(living, updated 2026-12-16)*

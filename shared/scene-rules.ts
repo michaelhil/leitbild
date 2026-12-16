@@ -4,7 +4,7 @@
 import { ends } from "./components/src/place.ts";
 import { CABLING_LIMITS, CABLING_PATTERNS } from "./room-cabling.ts";
 import { outlineProblem } from "./room-shape.ts";
-import { FLOOR, PART_ID, PART_ID_MAX, plain, reserved, ROOM, sceneTree, wallId, type SceneDoc } from "./scene.ts";
+import { FLOOR, PART_ID, PART_ID_MAX, plain, reserved, sceneTree, type SceneDoc } from "./scene.ts";
 import { ROOM_PEOPLE_MAX as PEOPLE_MAX } from "./room.ts";
 import { aimForm, aimTarget } from "./person-aims.ts";
 
@@ -14,7 +14,7 @@ const vec3 = (x: unknown): x is [number, number, number] => Array.isArray(x) && 
 const ASSET = ["is", "label", "at", "pose", "parts"], PERSON = ["kind", "label", "state", "drawn_by", "aims", "at"];
 const KEYS: Record<string, string[]> = {
   workstation: ["kind", "label", "at", "parts"],
-  room: ["kind", "label", "width", "depth", "height", "outline", "raised_floor", "wall_thickness", "parts"],
+  room: ["kind", "label", "at", "walls", "width", "depth", "height", "outline", "raised_floor", "wall_thickness", "parts"],
   wall: ["kind", "thickness", "parts"], door: ["kind", "label", "at", "width", "height", "sill"], window: ["kind", "label", "at", "width", "height", "sill"],
   tray: ["kind", "way", "label", "points", "section", "carries"], person: PERSON,
 };
@@ -39,7 +39,7 @@ export function formProblems(scene: SceneDoc): string[] {
   const out: string[] = [], t = sceneTree(scene), folded = new Map<string, string>();
   for (const f of t.findings) out.push(f.text);
   const kinds = new Map<string, string>();
-  let seen = 0, rooms = 0;
+  let seen = 0;
   for (const [id, x] of t.parts) {
     const p = x.part as Record<string, any>, kind = x.is !== undefined ? "asset" : x.kind ?? "", parent = x.parent === undefined ? "" : kinds.get(x.parent) ?? "?";
     kinds.set(id, kind);
@@ -74,17 +74,15 @@ export function formProblems(scene: SceneDoc): string[] {
       if (!plain(p.at) || !vec3(p.at.pos) || p.at.frame !== undefined) say("a workstation has a place (at) and no frame");
       if (!plain(p.parts) || !Object.keys(p.parts).length) say("a workstation holds at least one asset");
     } else if (kind === "room") {
-      rooms++;
-      if (id !== ROOM) say("the room's id is " + ROOM);
       if (!finite(p.width, p.depth, p.height) || !(p.width > 0 && p.depth > 0 && p.height > 0)) say("width, depth and height are metres above 0");
       if (p.wall_thickness !== undefined && !(finite(p.wall_thickness) && p.wall_thickness > 0)) say("wall_thickness is metres above 0");
       if (p.raised_floor !== undefined && !(plain(p.raised_floor) && finite(p.raised_floor.void) && p.raised_floor.void >= 0 && Object.keys(p.raised_floor).length === 1)) say("raised_floor is { void: <metres> }");
       // the outline's form first (an empty list, a text, a point that is no pair: one message each), then one wall per edge
       const bad = p.outline === undefined ? null : outlineProblem(p.outline, p.width, p.depth);
       if (bad) say(bad);
-      const n = p.outline === undefined ? 4 : Array.isArray(p.outline) ? p.outline.length : 0, walls = Object.keys(plain(p.parts) ? p.parts : {});
-      if (!bad && (walls.length !== n || walls.some((w, k) => w !== wallId(k)))) say("the room has one wall per edge, wall-0 to wall-" + (n - 1) + ", in order");
-      if (p.at !== undefined) say("the room is not placed: it is the frame everything else is in");
+      const n = p.outline === undefined ? 4 : Array.isArray(p.outline) ? p.outline.length : 0, walls: unknown[] = Array.isArray(p.walls) ? p.walls : Object.keys(plain(p.parts) ? p.parts : {});
+      if (!bad && walls.length !== n) say("the room has one wall per edge, in order");
+      if (p.at !== undefined && !(plain(p.at) && vec3(p.at.pos))) say("a room's place is at = { pos: [x, y, 0], turn }");
     } else if (kind === "wall") {
       if (p.thickness !== undefined && !(finite(p.thickness) && p.thickness > 0)) say("thickness is metres above 0");
     } else if (kind === "door" || kind === "window") {
@@ -101,7 +99,17 @@ export function formProblems(scene: SceneDoc): string[] {
       if (p.label !== undefined && !text(p.label)) say("label is a text");
     }
   }
-  if (rooms !== 1) out.push("a scene has exactly one room");
+  // none, one or several rooms; a room that lists its walls (it shares one) names walls a room holds, and a wall is listed by
+  // at most two rooms
+  const listed = new Map<string, number>();
+  for (const [id, x] of t.parts) if (x.kind === "room" && x.parent === undefined) {
+    const p = x.part as Record<string, any>, names: unknown[] = Array.isArray(p.walls) ? p.walls : Object.keys(plain(p.parts) ? p.parts : {});
+    for (const w of names) {
+      if (typeof w !== "string" || kinds.get(w) !== "wall") { out.push(id + ": lists " + String(w) + ", which is no wall of the scene"); continue; }
+      listed.set(w, (listed.get(w) ?? 0) + 1);
+    }
+  }
+  for (const [w, n] of listed) if (n > 2) out.push(w + ": a wall is shared by at most two rooms (" + n + " list it)");
   if (seen > PEOPLE_MAX) out.push("more than " + PEOPLE_MAX + " people");
 
   // each connection's ends: { part, port } of an asset (the ports against the releases, later). A cable whose part was

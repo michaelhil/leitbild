@@ -3,7 +3,7 @@
 // way back from an edit is worked out from the scenes before and after it (server/scene-back.ts). Pure: nothing here reads the
 // library or throws a command's refusal.
 
-import { isAsset, isPerson, partKind, plain, ROOM, type PersonPart, type RoomPart, type SceneConnection, type SceneDoc, type ScenePart, type TrayPart } from "../shared/scene.ts";
+import { isAsset, isPerson, partKind, plain, room, type PersonPart, type SceneConnection, type SceneDoc, type ScenePart, type TrayPart } from "../shared/scene.ts";
 import { editionOf, type RoomPerson } from "../shared/room.ts";
 import type { Cabling } from "../shared/room-cabling.ts";
 
@@ -94,7 +94,8 @@ export function uses(doc: Pick<SceneDoc, "parts">): string[] {
 /** The cabling of a scene of parts in the tree's words, a copy (the edits' Cabling): the room's raised floor, the trays by id
  *  in root order, the connections. */
 export function cablingIn(doc: SceneDoc): Cabling {
-  const r = doc.parts[ROOM] as RoomPart | undefined, trays: Cabling["trays"] = {};
+  // the raised floor is the first room's
+  const r = room(doc), trays: Cabling["trays"] = {};
   for (const [id, p] of Object.entries(doc.parts)) if ((p as TrayPart).kind === "tray") trays[id] = structuredClone(p as TrayPart);
   return { ...(r?.raised_floor && { raised_floor: { ...r.raised_floor } }), trays, connections: structuredClone(doc.connections ?? {}) };
 }

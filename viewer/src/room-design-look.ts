@@ -162,7 +162,7 @@ const wallLook = (look: DesignLook | null): DesignLook | null => look === "defic
  *  on is another (a simulation's lighting, a selection or a measurement keep them; a drag's step makes them anew, which is a
  *  few dozen numbers formatted). */
 function designNow(scene: SceneView, releases: readonly RoomRelease[]) {
-  const from = [scene.assets, scene.room, scene.design, releases];
+  const from = [scene.assets, scene.rooms, scene.design, releases];
   if (last && from.every((x, i) => x === last!.from[i])) return last;
   const stored = designOf(scene.design), statuses: Shown = new Map(), gaps = new Map<string, readonly ShownGap[]>(), today = new Date().toISOString().slice(0, 10);
   for (const o of designObjects(scene, releases)) {
