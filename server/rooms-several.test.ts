@@ -10,7 +10,7 @@ import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
 import { written } from "../shared/scene-form.ts";
 import { hasRole } from "../shared/room.ts";
-import { NEXT_DOOR_DEPTH } from "../shared/room-shape.ts";
+import { NEXT_DOOR_DEPTH, openingLabel } from "../shared/room-shape.ts";
 import type { SceneDoc } from "../shared/scene.ts";
 import { viewOf } from "./test-stored.ts";
 
@@ -47,6 +47,8 @@ describe("room.add: a room beyond a wall, sharing it, with a door in it", () => 
     expect(door.kind).toBe("door"); expect(door.wall.id).toBe("wall-1");
     const behind = b!.openings.find(o => o.id === result.door)!;
     expect(behind.wall.id).toBe("wall-1"); expect(behind.from).toBeCloseTo(6 - door.to, 9);
+    // one name on both sides, numbered over the scene: the first room's door is Door 1, the one between them Door 2
+    expect([openingLabel(door), openingLabel(behind), openingLabel(a!.openings.find(o => o.id === "door-1")!)]).toEqual(["Door 2", "Door 2", "Door 1"]);
     expect(v(r).problems).toEqual([]);
     expect(result.room).toMatchObject({ id: "room-2", label: "Room 2", width: NEXT_DOOR_DEPTH, depth: 6 });
   });
@@ -155,7 +157,7 @@ describe("things in any room", () => {
     const placed = run(withDoor, "parts.add", { part: "d", release: desk().id, x: 4, y: 3 }).record;
     const c = run(placed, "measure.clearance", { part: "d" }).result;
     expect(c.doors.map((d: { door: string }) => d.door).sort()).toEqual(["door-1", "door-9", result.door].sort());
-    expect(c.doors.find((d: { door: string }) => d.door === "door-9").room).toBe("Room 2");
+    expect(c.doors.find((d: { door: string }) => d.door === "door-9")).toMatchObject({ room: "Room 2", name: "Door 3" });
   });
 });
 

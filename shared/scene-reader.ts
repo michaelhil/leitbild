@@ -9,7 +9,7 @@ import type { JointValue } from "./pose.ts";
 import type { PersonState } from "./person-state.ts";
 import type { RoomPerson } from "./room.ts";
 import type { SceneContent } from "./room-content.ts";
-import { clean, insideRoom, outlineProblem, roomOutline, roomShape, sideOf, type RoomPatch, type ShapeOpening, type ShapeWall, type XY } from "./room-shape.ts";
+import { clean, generatedNumber, insideRoom, outlineProblem, roomOutline, roomShape, sideOf, type RoomPatch, type ShapeOpening, type ShapeWall, type XY } from "./room-shape.ts";
 import { wallId, type OpeningPart, type RoomPart, type SceneConnection, type TrayPart, type WallPart } from "./scene.ts";
 import type { SceneView, ViewAsset } from "./scene-view.ts";
 
@@ -139,6 +139,13 @@ function roomsOf(all: ReadonlyMap<string, Placed>): { rooms: RoomView[]; problem
     if (held) for (const o of view.openings) if (o.wall === wall && held[o.id]) held[o.id] = { ...held[o.id]!, at: { pos: [o.from, 0, 0] } };
     if (!meets(owner.view, theirs, view, wall)) problems.push(name + " is a wall of " + owner.view.id + " and of " + view.id + ", but their two sides do not meet");
   });
+  // one name for a door or window wherever it is read: the generated ids numbered over the whole scene (ShapeOpening.number;
+  // with one room, the room's numbers), so that a door between two rooms and the doors of each are told apart
+  for (const kind of ["door", "window"] as const) {
+    const ours = read.flatMap((r) => r.view.openings.filter((o) => o.kind === kind && o.label === undefined && generatedNumber(o.id, kind) !== undefined));
+    const ids = [...new Set(ours.map((o) => o.id))].sort((p, q) => generatedNumber(p, kind)! - generatedNumber(q, kind)!);
+    for (const o of ours) o.number = ids.indexOf(o.id) + 1;
+  }
   for (const { view } of read) view.floor = floorOf(view);
   return { rooms: read.map((r) => r.view), problems };
 }
