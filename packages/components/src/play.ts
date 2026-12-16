@@ -109,6 +109,37 @@ export function edits(a: Scene, b: Scene): Edit[] {
   return out
 }
 
+/** What a change touched. "whole": what came or went; "set": single properties of what stayed, by thing; "written": entries of
+ *  the named tables ("connections.W1"); "needs": what had to be there for it, what it stands in and what it points at. */
+export interface Touched { readonly whole: readonly string[]; readonly set: Readonly<Record<string, readonly string[]>>; readonly written: readonly string[]; readonly needs: readonly string[] }
+/** Of a change and the way back from it, as edits() gives them. */
+export function touched(there: readonly Edit[], back: readonly Edit[]): Touched {
+  const whole = new Set<string>(), written = new Set<string>(), needs = new Set<string>(), set: Record<string, Set<string>> = {}
+  const first = (address: string) => needs.add(address.split('/')[0]!), points = (v: unknown) => refs(v).forEach(r => first(r.to))
+  const say = (e: Act) => {
+    spoken(e as Edit).forEach(first)
+    if ('add' in e) points(Object.values(e.add).map(t => [...things({ parts: { it: t } }).parts.values()].map(p => p.part.set)))
+    if ('alter' in e) points(Object.values(e.alter).map(a => a.set))
+    if ('tell' in e && e.to !== undefined) first(e.to)
+  }
+  for (const e of [...there, ...back]) {
+    if ('add' in e) { say(e); for (const id of things({ parts: e.add }).parts.keys()) whole.add(id) }
+    else if ('alter' in e) for (const [id, a] of Object.entries(e.alter)) { points(a.set); for (const k of [...(a.label !== undefined ? ['label'] : []), ...(a.at ? ['at'] : []), ...Object.keys(a.set ?? {}).map(k => 'set.' + k)]) (set[id] ??= new Set()).add(k) }
+    else if ('write' in e) for (const [k, x] of Object.entries(e.write)) for (const [n, v] of Object.entries(x)) {
+      written.add(k + '.' + n); points(v)
+      if (k === 'connections' && v) { const { a, b, via } = v as Link; [a.part, b.part, ...via ?? []].forEach(first) }
+      if (k === 'events' && v) (v as Happening).do.forEach(say)
+    }
+  }
+  return { whole: [...whole], set: Object.fromEntries(Object.entries(set).map(([id, x]) => [id, [...x]])), written: [...written], needs: [...needs].filter(id => !whole.has(id)) }
+}
+/** Whether a later change stands on an earlier one, or over it: then the earlier one cannot be taken back before it. */
+export function standsOn(later: Touched, earlier: Touched): boolean {
+  const whole = new Set(later.whole), needs = new Set(later.needs), written = new Set(later.written)
+  return earlier.whole.some(id => whole.has(id) || needs.has(id) || has(later.set, id)) || earlier.needs.some(id => whole.has(id)) || earlier.written.some(x => written.has(x))
+    || Object.entries(earlier.set).some(([id, x]) => whole.has(id) || x.some(k => has(later.set, id) && later.set[id]!.includes(k)))
+}
+
 /** The scenes that stand in a scene, by address. */
 function inside(scene: Scene, lookup: Lookup): Record<string, Scene> {
   const found: Record<string, Scene> = {}

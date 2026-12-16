@@ -1,6 +1,6 @@
 // What happens to a scene: arranging, playing, Reset, and a new scene from this one.
 import { expect, test } from 'bun:test'
-import { another, apply, change, changed, difference, edits, faults, play, playing, reset, type Edit, type Scene, type Stand, type Things } from '../src/index.ts'
+import { another, apply, change, changed, difference, edits, faults, play, playing, reset, standsOn, touched, type Edit, type Scene, type Stand, type Things } from '../src/index.ts'
 import { app, halden, quarry } from './scene-example.ts'
 
 const start: Stand = { arranged: halden }, lookup = app.scene, crew = (n: number): Edit => ({ alter: { 'ambulance-1': { set: { crew: n } } } })
@@ -93,4 +93,22 @@ test('from one scene to another and back, in the changes there are', () => {
   for (const a of others) for (const b of others) { const e = edits(a, b); expect(difference(done(a, e), b)).toEqual(nothing); if (a === b) expect(e).toEqual([]) }
   // One change, one word.
   expect(edits(halden, others[3]!)).toEqual([crew(1)]); expect(edits(halden, others[1]!)).toEqual([{ remove: ['unit-2'] }])
+})
+
+test('an earlier change can be taken back while no later one stands on it', () => {
+  const changes = (...es: Edit[]) => { let s = halden; return es.map(e => { const b = apply(s, e), t = touched(edits(s, b), edits(b, s)); s = b; return t }) }
+  const on = (...es: [Edit, Edit]) => { const [a, b] = changes(...es); return standsOn(b!, a!) }
+  const add: Edit = { add: { mast: { is: 'mast', at: { lon: 11.4, lat: 59 } } } }, set = (id: string, x: Record<string, unknown>): Edit => ({ alter: { [id]: { set: x } } }) as Edit
+  // The same property again; another property of the same thing does not matter.
+  expect(on(crew(1), crew(3))).toBe(true); expect(on(crew(1), set('ambulance-1', { siren: true }))).toBe(false); expect(on(crew(1), set('unit-2', { crew: 1 }))).toBe(false)
+  // A name it did not have can only go with the thing, so that one is whole.
+  expect(on(crew(1), { alter: { 'ambulance-1': { label: 'The first' } } })).toBe(true)
+  // What came: set, filled, pointed at, connected or gone since.
+  expect(on(add, set('mast', { height: 30 }))).toBe(true); expect(on(add, { add: { lamp: { is: 'lamp' } }, in: 'mast' })).toBe(true); expect(on(add, set('ambulance-1', { follows: { to: 'mast' } }))).toBe(true)
+  expect(on(add, { write: { connections: { feed: { a: { part: 'mast' }, b: { part: 'grid' } } } } })).toBe(true); expect(on(add, { remove: ['mast'] })).toBe(true); expect(on(add, crew(1))).toBe(false)
+  expect(on(add, { write: { events: { light: { at: 5, do: [{ alter: { mast: { label: 'Lit' } } }] } } } })).toBe(true)
+  // What went, and what it stood in, or pointed at, has gone since; and what is written in the named tables.
+  expect(on({ remove: ['unit-2'] }, { add: { 'unit-2': { is: 'mast' } } })).toBe(true)
+  const [, put, gone] = changes(add, { add: { lamp: { is: 'lamp' } }, in: 'mast' }, { remove: ['mast'] }); expect(standsOn(gone!, put!)).toBe(true); expect(standsOn(put!, gone!)).toBe(true)
+  expect(on({ write: { conditions: { weather: 'rain' } } }, { write: { conditions: { weather: 'snow' } } })).toBe(true); expect(on({ write: { conditions: { weather: 'rain' } } }, { write: { conditions: { light: 'dusk' } } })).toBe(false)
 })
