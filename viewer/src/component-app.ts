@@ -351,7 +351,7 @@ export async function startComponentApp() {
       // the largest group first; those of a single component share a row
       rows.replaceChildren(...[...new Set(hits.map((x) => x.from))].sort((a, b) => of(b) - of(a) || a.localeCompare(b)).map((from) => h("section", "cp-group", h("h2", "cp-head2", from), ...hits.filter((x) => x.from === from).map(tile))), ...(hits.length ? [] : [h("p", "cp-none", "No component has that name.")]));
     };
-    search.oninput = () => { find = search.value; fill(); }; fill(); const { scroll } = tell(["list"], "Components", [], [search], [rows]); scroll.scrollTop = left; scroll.onscroll = () => { left = scroll.scrollTop; };
+    search.oninput = () => { find = search.value; fill(); }; fill(); const { scroll } = tell(["list"], "Components", [], [search], [rows]); scroll.scrollTop = left;
   }
 
   /** The same address without what is not there (any more): for a part the one it was in, for a number out of range the nearest, for anything
@@ -381,7 +381,8 @@ export async function startComponentApp() {
     if (card?.id !== at.id) delete stage.dataset.state; const mine = ++turn, next = list.some((x) => x.id === at.id) ? await cardOf(at.id!) : undefined; if (mine !== turn) return;
     run?.stop(); run?.aside?.remove(); reaching?.aside.remove(); run = reaching = undefined; gone = "";
     if (card !== next || !next) { view?.halt(); card = next; look = PLAIN; apart = 0; framed = ""; beside = undefined; ready = undefined; }
-    shell.classList.toggle("cp-all", !card);
+    // where the gallery stands is read as it is left: a scroll event may come when it is gone
+    if (shell.classList.contains("cp-all")) left = inside.querySelector(".cp-scroll")?.scrollTop ?? 0; shell.classList.toggle("cp-all", !card);
     if (!card) {
       part = work = through = undefined; gone = at.id ? "component" : ""; if (gone) { at = {}; write(); } view?.hide(); canvas.hidden = true; delete stage.dataset.state; tools.replaceChildren(); move.hidden = true; note.replaceChildren(); drawList(); return;
     }

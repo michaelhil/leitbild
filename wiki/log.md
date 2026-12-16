@@ -3303,6 +3303,8 @@ Also on their word: gravel is heard when it is dug or poured; the button says *C
 - The 29 types of the plant simulation, the only ones without a model, are out of it. Their own addresses still open, and the list as data still has them.
 - The pictures are photographed on the component page itself (`bun tools/component-pictures.ts`), each component alone and equally large, 0.6 MB in all, loaded as they come into sight.
   Each is named after the model it shows, and a test fails while one is missing or shows an earlier model: who changes a model makes its picture again.
+- The first full check found that Back could end at the top: the gallery noted its place from scroll events, and one that comes late finds the gallery gone and reads 0 (11 of 25 times when
+  a component was pressed in the moment of scrolling). The place is now read as the gallery is left, and the check presses in that very moment, ten times.
 
 ## 2026-12-16 · The wheel loader's help on to the lorry and the finishing round on looks are live
 

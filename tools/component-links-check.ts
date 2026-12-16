@@ -171,8 +171,11 @@ async function gallery(list: CardList): Promise<void> {
   const p = await open(""), place = "document.querySelector('.cp-scroll').scrollTop", want = list.filter((c) => c.model).map((c) => c.id).sort(); await p.waitFor("document.querySelector('.cp-tile')", "the gallery");
   const shown = (await p.evaluate("[...document.querySelectorAll('.cp-tile')].map((a) => a.getAttribute('href'))") as string[]).map((a) => readAt(a).id!).sort(); if (shown.join() !== want.join()) wrong.push(`gallery: shows ${shown.filter((x) => !want.includes(x)).join(", ") || "nothing"} too many, and not ${want.filter((x) => !shown.includes(x)).join(", ") || "nothing"}`);
   const blank = await p.evaluate("Promise.all([...document.querySelectorAll('.cp-tile')].map(async (a) => { const i = a.querySelector('img'); if (!i) return a.textContent; i.loading = 'eager'; return i.decode().then(() => '', () => a.textContent); })).then((x) => x.filter((t) => t))") as string[]; if (blank.length) wrong.push(`gallery: no picture of ${blank.join(", ")}`);
-  await p.evaluate("document.querySelector('.cp-scroll').scrollTop = 500"); await sleep(60); const stood = await p.evaluate(place); await p.evaluate("[...document.querySelectorAll('.cp-tile')].at(-1).click()"); await p.waitFor("document.querySelector('.cp-crumbs') && document.querySelector('.cp-stage').getClientRects().length", "a component pressed in the gallery to open");
-  await p.evaluate("history.back()"); await p.waitFor("document.querySelector('.cp-tile')", "Back to the gallery"); const now = await p.evaluate(place); if (!stood || now !== stood) wrong.push(`gallery: Back ends at ${now}, not at ${stood}`);
+  // pressed in the moment it is scrolled, as by a hand whose scrolling still runs on; ten times, for the component is known from the second on
+  for (let i = 1; i <= 10; i++) {
+    const stood = await p.evaluate(`(() => { const s = document.querySelector('.cp-scroll'); s.scrollTop = ${i * 50}; document.querySelector('.cp-tile').click(); return s.scrollTop; })()`); await p.waitFor("document.querySelector('.cp-crumbs') && document.querySelector('.cp-stage').getClientRects().length", "a component pressed in the gallery to open");
+    await p.evaluate("history.back()"); await p.waitFor("document.querySelector('.cp-tile')", "Back to the gallery"); const now = await p.evaluate(place); if (!stood || now !== stood) wrong.push(`gallery: Back ends at ${now}, not at ${stood}`);
+  }
   if (p.errors.length) wrong.push(`gallery, console: ${p.errors[0]!.slice(0, 150)}`); await p.close();
 }
 
