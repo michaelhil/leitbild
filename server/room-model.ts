@@ -1548,7 +1548,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     const f = dv();
     for (const item of f.assets) validateAsset(f, catalog, item);
     validatePeople(f, catalog);
-    // the builds restored assets are placed on (a restored part takes the locked build of its edition: I1)
+    // the builds restored assets are placed on (a restored part takes today's build of its edition)
     const placed = target.back.touched.whole.flatMap(id => { const i = f.byId.get(id); return i ? [{ part: id, build: i.release }] : []; });
     result = { undone: undoes, ...(placed.length && { placed }) };
   } else if (EDITS.has(wire.id)) {
