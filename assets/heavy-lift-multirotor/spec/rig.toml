@@ -22,20 +22,20 @@ budget = { equal_once = true }
 [materials]
 # Grey shell, blacks a step apart so that arms, frame and pods do not become one outline; orange is what a hand moves, yellow only the blades' ends.
 shell_paint   = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62, texture = "shell_used.png", tile = 0.60, gain = 0.7720 }   # warm light grey, matt, with fine scratches and a little grime: nose, body, lid
-frame_black   = { color = "#26282a", metallic = 0.0, roughness = 0.60 }   # frame, rails, skids, plates, rods, aerial
+frame_black   = { color = "#36383a", metallic = 0.0, roughness = 0.60 }   # frame, rails, skids, plates, rods, aerial
 carbon_black  = { color = "#34373a", metallic = 0.1, roughness = 0.40, texture = "carbon.png", tile = 0.016, gain = 0.4738 }   # satin cloth, a tow 4 mm wide: the arms
-skids_used    = { color = "#3c3c3c", metallic = 0.1, roughness = 0.62, texture = "skids_used.png", tile = 1.0, gain = 0.0455 }   # the skids' black with dust from below, dried spray behind, worn metal; the colours are in the picture
+skids_used    = { color = "#3c3c3c", metallic = 0.1, roughness = 0.62, texture = "skids_used.png", tile = 1.0, gain = 0.0454 }   # the skids' black with dust from below, dried spray behind, worn metal; the colours are in the picture
 rotor_black   = { color = "#1f2123", metallic = 0.0, roughness = 0.52 }   # pods, bells, clamps, blades
 blade_yellow  = { color = "#e2b420", metallic = 0.0, roughness = 0.50 }
 copper        = { color = "#a5623a", metallic = 0.65, roughness = 0.42 }   # windings, seen between the bells' spokes
 hand_orange   = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # levers, latches, handles
 battery_dark  = { color = "#414548", metallic = 0.0, roughness = 0.65 }
 gloss_black   = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # window, lenses, the pilot's camera
-tank_milky    = { color = "#dedfd4", metallic = 0.0, roughness = 0.48, texture = "tank_used.png", tile = 0.66, gain = 0.8239 }   # with what ran down it and dried
-foam_black    = { color = "#2d2e2f", metallic = 0.0, roughness = 0.95 }
+tank_milky    = { color = "#dedfd4", metallic = 0.0, roughness = 0.42, texture = "tank_used.png", tile = 1.0, gain = 0.6326 }   # the liquid shows through up to a line; what ran down it has dried
+foam_black    = { color = "#4b4e50", metallic = 0.0, roughness = 0.95 }
 plate_white   = { color = "#e9e8e2", metallic = 0.0, roughness = 0.45 }   # under the black number
 bare_alu      = { color = "#aeb1b3", metallic = 0.8, roughness = 0.42 }
-canvas_dull   = { color = "#7d765f", metallic = 0.0, roughness = 0.95 }
+canvas_dull   = { color = "#7d765f", metallic = 0.0, roughness = 0.95, texture = "canvas.png", tile = 0.16, gain = 0.4214 }   # coarse cloth, a little uneven
 canister_shell = { color = "#5d6364", metallic = 0.0, roughness = 0.55 }
 lamp_red      = { color = "#8e1512", metallic = 0.0, roughness = 0.25, emissive = "#ff2a1a" }   # left
 lamp_green    = { color = "#0f6e3a", metallic = 0.0, roughness = 0.25, emissive = "#19e070" }   # right
