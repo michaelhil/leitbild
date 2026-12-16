@@ -1,7 +1,7 @@
 // The cage. It stands on one of the small triangles of a ball made from an icosahedron; a knot with six rods lies dead ahead and another dead behind: both are left out,
 // so that the camera sees out in front and the battery comes out behind. One rod is drawn once and set at every place.
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
-import type { Part } from "../../../generator/kit.ts";
+import type { Mesh, Part } from "../../../generator/kit.ts";
 import { type Vec2, type Vec3, add, cross, dot, len, norm, sub } from "../../../generator/math.ts";
 import { aim } from "../../../generator/skin.ts";
 
@@ -26,7 +26,9 @@ function cage(c: Ctx): Part {
   const sleeves = kept.flatMap((a) => kept.filter((b) => b !== a && near(a, b)).map((b) => aim(k, gaps.some((g) => near(g, a) && near(g, b)) ? wide! : slim!, at(a), sub(at(b), at(a)))));
   // along the ball and a little into it, every other one the other way round
   const ties = kept.filter((_, i) => i % 3 === 0).map((p, i) => { const side = norm(cross(up, p)), way = i % 2 ? side : sub([0, 0, 0], side); return aim(k, k.cylinder(tr, tl, { segments: segments / 2 }), at(p), sub(way, p)); });
-  return k.part("carbon_black", ...rods, ...sleeves, ...ties, ...kept.map((p) => k.translate(knot, at(p))));
+  // in their picture: from the right side to the left, and by how far each place faces up
+  const across = c.p("cage.wide"), soiled = (m: Mesh): Mesh => ({ ...m, uvs: Array.from({ length: m.positions.length / 3 }, (_, i) => [m.positions[3 * i + 1]! / across + 1 / 2, (1 - m.normals[3 * i + 2]!) / 2]).flat() });
+  return k.part("cage_used", ...[...rods, ...sleeves, ...ties, ...kept.map((p) => k.translate(knot, at(p)))].map(soiled));
 }
 
 export const components: GroupModule["components"] = { C_cage: cage };
