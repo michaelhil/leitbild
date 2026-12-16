@@ -55,7 +55,7 @@ How they move, and what they do by themselves, is on [its own page](how-they-mov
 
 ## What is still open
 
-- More of the inspection quadcopter, which sets the standard: spokes and copper in the motors (the bells must turn for that), a number plate, signs of use.
+- A number plate on the inspection quadcopter, which sets the standard for the others: it has turning spoked motors and signs of use now (not released). The other seven have neither.
 - The night dress of the heavy lifter.
 - A view of many at once. One processor carries a hundred of the aircraft easily (see [how they move](how-they-move.md)), but the picture of a swarm belongs to Fieldwork and is not built.
 - A real drone pilot's judgement, above all of the two winged ones.
