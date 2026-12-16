@@ -3380,4 +3380,5 @@ one with the keys, 7.9 t in 32 s; no page errors. Nobody has tried a real contro
 - Credits on the page: Kartverket (CC BY 4.0), OpenStreetMap contributors (ODbL), the people's clothes and walk, three.js.
 - Speed on our M2 laptop, quiet and on mains: 60 pictures a second on the street, in the air and in the flight (a finished picture 15 to 20 ms, one in twenty
   under 25 ms; the office test page without traffic and people 13 to 16 ms). Ready after about 14 s, 10 of them spent on the traffic and the walks.
-- Not released: the owner's yes is asked for.
+- On a phone the small map covered the panel; now the map takes at most 30 % of the width and the panel the rest.
+- Released on the owner's word ("Yes, release it"), after a full check.
