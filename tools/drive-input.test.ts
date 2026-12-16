@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { readJobs } from "../generator/jobs.ts";
 import type { Setting } from "../shared/simulation.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
-import { DriveInput, EASY, FIXED, simply } from "../viewer/src/drive-input.ts";
+import { DriveInput, EASY, easyPad, FIXED, simply } from "../viewer/src/drive-input.ts";
 import { padSign, PadReader } from "../viewer/src/gamepad.ts";
 
 const page = { window: globalThis.window, document: globalThis.document }; afterAll(() => { Object.assign(globalThis, page); });
@@ -20,7 +20,14 @@ test("Space brakes while the trigger is down, and the trigger counts again only 
 test("a key under way gives way to the stick", () => { key("KeyW"); go(.5); set(pad()); expect(set(pad([0, 0, 0, 1]))).toEqual({ steer: 0, lift: 1, go: 0, brake: 0, ahead: 0 }); });
 test("a stick that rests at .3 locks nobody out, and takes nothing", () => { set(pad([.3, 0, 0, 0])); key("KeyW"); expect(go(.5)).toEqual({ steer: 0, lift: 0, go: 1, brake: 0, ahead: 0 }); expect(i.held).toEqual([]); });
 test("a switch from any device takes no lever away, and the signs stay", () => { set(pad()); set(pad(undefined, { 7: 1 })); key("KeyP"); key("Escape"); expect(go().go).toBe(1); expect(said).toEqual(["park:on/off", "engine:on/off"]); expect(i.device).toBe("Game controller"); key("KeyP", false); set(pad()); key("KeyP"); expect(i.device).toBe("Keyboard"); });
-test("while it waits a controller only goes on, turns the view and looks; then what is held waits too", () => { on = false; set(pad()); set(pad([0, 0, 0, 1], { 7: 1, 5: 1, 2: 1, 14: 1, 8: 1 })); expect(said).toEqual(["view"]); expect(looks).toEqual(["1,0"]); expect(go().lift).toBe(0); said = []; set(pad([0, 0, 0, 1], { 0: 1 })); expect(said).toEqual(["play true"]); expect(go().lift).toBe(0); expect(i.held).toEqual(["Lift"]); set(pad()); expect(set(pad([0, 0, 0, 1])).lift).toBe(1); });
+test("while it waits a controller looks round and turns the view without starting it, and a stick that trembles on the table does not start it either", () => { on = false; set(pad()); set(pad([.4, 0, 0, 0], { 14: 1, 8: 1 })); expect([said, looks, on]).toEqual([["view"], ["1,0"], false]); });
+test("a stick, a trigger or a button of the machine starts a run that waits, and acts at once; A only starts it; what was held when it began to wait has to be let go first", () => {
+  on = false; set(pad()); expect(set(pad([0, 0, 0, 1])).lift).toBe(1); expect(said).toEqual(["play true"]); on = false; said = []; expect(set(pad([0, 0, 0, 1])).lift).toBe(0); expect([said, on]).toEqual([[], false]); set(pad()); expect(set(pad(undefined, { 7: 1 })).go).toBe(1); expect(said).toEqual(["play true"]);
+  on = false; said = []; set(pad()); set(pad(undefined, { 5: 1 })); expect(said).toEqual(["play true", "way:on"]); on = false; said = []; set(pad()); set(pad(undefined, { 0: 1 })); expect(said).toEqual(["play true"]);
+});
+test("in a lesson driven the simple way the stick and the triggers are the arrows, and A B X Y the digits; nothing else of the controller is left, and Escape is no switch", () => {
+  expect([["ArrowUp"], ["ArrowRight"], ["KeyF", "button5"], ["KeyO", "Digit1", "button13"], ["Digit4"], ["Escape"]].map(easyPad)).toEqual([["ArrowUp", "-axis1", "button7"], ["ArrowRight", "axis0"], ["KeyF"], ["KeyO", "Digit1", "button0"], ["Digit4", "button3"], []]);
+});
 test("a key of the machine starts a run that waits, and acts at once; one held since before, or of nothing, does not", () => { on = false; go(); key("KeyC"); key("KeyX"); key("Escape"); expect([said, on]).toEqual([["view"], false]); said = []; key("KeyW"); expect(said).toEqual(["play true"]); expect(go(.5).go).toBe(1); window.dispatchEvent(new Event("blur")); go(); said = []; window.dispatchEvent(Object.assign(new Event("keydown"), { code: "KeyW", repeat: true })); expect([said, on]).toEqual([[], false]); key("KeyW", false); key("Digit2"); expect(said).toEqual(["play true", "carry:on"]); });
 test("A is first gear while it goes; Menu and Enter wait and go on", () => { set(pad()); set(pad(undefined, { 0: 1 })); set(pad()); set(pad(undefined, { 9: 1 })); key("Enter"); expect(said).toEqual(["gear:on", "play false", "play true"]); });
 test("the one pressed last is read; the idle one may lie on its trigger or go to sleep; the one in hand may not", () => { const two = pad([1, 0, 0, 0], { 7: 1 }, { index: 1 }); set(pad(), two); { const v = set(pad(undefined, { 7: .56 }), two); expect(v.steer).toBe(0); expect(v.go).toBeCloseTo(.5, 9); } set(pad(undefined, { 7: .56 }), null); expect(said).toEqual([]); set(null, two); expect(said).toEqual(["play false"]); expect(go().go).toBe(0); });

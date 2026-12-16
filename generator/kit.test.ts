@@ -81,3 +81,9 @@ test("equal meshes lie in the file once where that is asked for, and each node s
   expect(four.data).toBe(one.data); expect(four.views).toEqual([one.views, one.views, one.views, one.views].flat());
   expect(file([kit.box(1, 2, 3)], false)).toEqual(one); expect(file(wheels, false).data).toBe(4 * one.data); expect(other.data).toBeGreaterThan(one.data); expect(other.views.slice(0, 3)).toEqual(one.views);
 });
+
+test("an obround's inset lies the same distance inside all the way round, at its two tips too", () => {
+  const o = kit.obroundOutline(0.14, 0.06, 18), d = 0.002;
+  const away = (p: [number, number] | number[]) => 0.03 - Math.hypot(Math.max(0, Math.abs(p[0]!) - 0.04), p[1]!);
+  for (const p of kit.offsetOutline(o, d)) expect(away(p)).toBeCloseTo(d, 5);
+});

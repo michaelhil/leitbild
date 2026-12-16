@@ -3316,9 +3316,26 @@ no steering on the way to the lorry, 7.8 of 7.8 t on it in 31 s, no page errors;
   finished branches that contain each other go through one check together.
 - Left: in the loader's side cut a few grey specks stand where the exhaust pipe is cut away.
 
+**01:00, not released** — The controller, read through the eyes of somebody who picks it up in the guest's round: the line said "or just drive", but no stick or trigger started the run; the round asked for Carry and Tip, for which the
+controller had no button; and it began in neutral, so that the trigger did nothing. Now a stick past half way, a trigger or a button starts a run that waits, on every machine, and in a guest's lesson the controller drives the simple way
+([driving](77-wheel-loader/driving-and-lessons.md#the-simple-way)). Whether it should is the owner's to say. Escape only lets a guest's round wait; it had stopped the engine.
+
 ## 2026-12-16 · The gallery of components is live
 
 dc74605, released at 01:34 on the owner's word, after a full check without a failure (26 min). Looked at on the public site at 1440 × 900 and 390 × 844: 37 pictures, none broken,
 no type of the plant simulation among them; a component opens and Back ends where the gallery stood; an old address of a plant type still opens its facts; no page errors.
 
 - Lesson: a place that has to be kept is read at the moment it is left, not noted from scroll events; the last of them can come when the page has already changed.
+
+## 2026-12-16 · Two leftovers on looks: the heat exchanger's front, the injector's cut (on branch looks-leftovers, not released)
+
+**02:04** — The heat exchanger's front cover carries seven lettered signs (its name, a name plate with its own figures and no maker, a warning, one at each connection
+in the colour of its pipes) and a pad for the earthing cable; one period less of the pattern in the cut pays for them (147,980 of 150,000 triangles). The diesel's
+injector leans as a node and stands upright on its own page, so the cut runs through its axis and no longer shows an oval
+([component page](50-implementation/component-page.md)). Part checks passed for both, quick ones for the four below; no full check yet.
+
+- Found on the way: an outline with round ends had the point at each tip twice, and an edge broken along it got a notch there. It was the generator's, so it is
+  gone from five models (diesel generator, ambulance, service water pump, switchgear, task chair); a test holds it.
+- Lesson: the first repair, in the function that met the doubled point, only moved the fault to the next one. Mend what makes a wrong thing, not what stumbles over it.
+- Left: cut through the engine, the injector is not seen in its cylinder head although the spec names it `whole`: each of its meshes is judged alone, and most lie
+  wholly in the half taken away. The injector's two nuts are solid over empty stud holes, seen in its own cut.

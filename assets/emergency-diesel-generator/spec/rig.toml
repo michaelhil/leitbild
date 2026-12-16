@@ -10,7 +10,8 @@
 #
 # Frame: metres, radians, right-handed, Z up. The origin is on the floor under the crankshaft, in the plane square to it through the axis of the
 # opened cylinder. Y runs along the crankshaft toward the generator; X points to the left row (left as seen from the generator, as the textbook
-# names it). Every mesh is made in this frame (the nodes stand at the origin); the two rows lean 21 degrees apart (src/lib/engine-bank.ts).
+# names it). Every mesh is made in this frame (the nodes stand at the origin), but
+# for the injector to be changed, which is made upright and leans as a node; the two rows lean 21 degrees apart (src/lib/engine-bank.ts).
 
 asset = "emergency-diesel-generator"
 title = "Emergency diesel generator"
@@ -230,6 +231,9 @@ parent = "C_emergency_diesel_generator"
 group = "fuel"
 label = "Injector to be changed"
 assembly = true
+# its tip in the middle of the cylinder's roof, leaning with the row and toward the free end (the same as injectorPoint in src/lib/engine-bank.ts)
+pos = ["(engine.stroke / 2 + engine.rod + piston.crown + piston.clearance) * sin(place.bank)", "0", "place.crank + (engine.stroke / 2 + engine.rod + piston.crown + piston.clearance) * cos(place.bank)"]
+rpy = ["injector.tilt", "place.bank", "0"]
 [nodes.C_body]
 parent = "C_injector"
 group = "fuel"
