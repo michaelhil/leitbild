@@ -4,9 +4,11 @@
 
 import { createModal } from '../modals/detail-modal.ts'
 import { renderGeodataPanel } from '../panels/geodata-panel.ts'
+import { sharedChangesNotice, sharedChangesOpen } from '../shared-changes.ts'
 
 export const openGeodataModal = async (): Promise<void> => {
-  const modal = createModal({ title: 'Geodata', width: 'max-w-3xl' })
+  const open = await sharedChangesOpen()
+  const modal = createModal({ title: 'Geodata', width: 'max-w-3xl', notice: open ? undefined : sharedChangesNotice() })
   document.body.appendChild(modal.overlay)
 
   const listEl = document.createElement('div')

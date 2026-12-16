@@ -1,6 +1,5 @@
 // GET /providers — provider status list. It sends whether a key is set,
-// never any part of one, and whether this page may change anything
-// (core/shared-changes.ts).
+// never any part of one.
 //
 // Combines the on-disk providers store, env-var fallback (mergeWithEnv),
 // and the live monitor snapshot into a stable shape the UI renders
@@ -16,7 +15,6 @@ import {
 } from '../../llm/providers-config.ts'
 import type { MonitorState, FailureRecord } from '../../llm/provider-monitor.ts'
 import { resolveProviderAvailability } from '../../llm/provider-availability.ts'
-import { sharedChangesOpen } from '../../core/shared-changes.ts'
 
 interface ProviderStatusEntry {
   readonly name: string
@@ -110,7 +108,6 @@ export const providersListRoutes: RouteEntry[] = [
         droppedFromOrder: system.providerConfig.droppedFromOrder,
         forceFailProvider: system.providerConfig.forceFailProvider,
         storeWarnings: warnings,
-        sharedChangesOpen: sharedChangesOpen(),
       })
     },
   },

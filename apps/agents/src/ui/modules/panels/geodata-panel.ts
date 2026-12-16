@@ -7,11 +7,15 @@ import { apiFetch } from "../api-client.ts"
 //
 // Read-only first pass for category metadata (display only, no edit).
 // Edit/promote-to-verified come in a follow-up milestone.
+//
+// Where shared changes are closed (shared-changes.ts) search stays; import and
+// delete are not drawn.
 // ============================================================================
 
 import { showToast } from '../toast.ts'
 import { renderMapSource } from '../map/index.ts'
 import { openGeodataImportModal } from '../modals/geodata-import-modal.ts'
+import { sharedChangesOpen } from '../shared-changes.ts'
 import type { MarkerIcon } from '../../../core/render-validators/map-schema.ts'
 
 interface CategoryRow {
@@ -83,7 +87,11 @@ const search = async (q: string, c: string): Promise<{ source: string; features:
 // Renderers
 // ============================================================================
 
-const renderEmptyState = (container: HTMLElement, refresh: () => void): void => {
+const renderEmptyState = (container: HTMLElement, refresh: () => void, open: boolean): void => {
+  if (!open) {
+    container.innerHTML = '<div class="px-6 py-10 text-center text-sm text-text-muted">No categories yet.</div>'
+    return
+  }
   container.innerHTML = `
     <div class="px-6 py-10 text-center">
       <div class="text-sm text-text-muted mb-4">No categories yet.</div>
@@ -99,6 +107,7 @@ const renderEmptyState = (container: HTMLElement, refresh: () => void): void => 
 
 const renderOverview = async (container: HTMLElement): Promise<void> => {
   container.innerHTML = '<div class="px-6 py-4 text-text-muted text-xs">Loading…</div>'
+  const open = await sharedChangesOpen()
   let resp: OverviewResp
   try { resp = await fetchOverview() }
   catch (err) {
@@ -110,7 +119,7 @@ const renderOverview = async (container: HTMLElement): Promise<void> => {
     container.innerHTML = ''
     const empty = document.createElement('div')
     container.appendChild(empty)
-    renderEmptyState(empty, () => { void renderOverview(container) })
+    renderEmptyState(empty, () => { void renderOverview(container) }, open)
     return
   }
 
@@ -128,7 +137,7 @@ const renderOverview = async (container: HTMLElement): Promise<void> => {
         <td class="px-3 py-2 text-right">${row.verified}</td>
         <td class="px-3 py-2 text-right whitespace-nowrap">
           <button data-cat="${escapeHtml(row.id)}" class="cat-list-btn text-blue-400 hover:underline">view</button>
-          <button data-cat="${escapeHtml(row.id)}" class="cat-del-btn ml-3 text-red-400 hover:underline">delete</button>
+          ${open ? `<button data-cat="${escapeHtml(row.id)}" class="cat-del-btn ml-3 text-red-400 hover:underline">delete</button>` : ''}
         </td>
       </tr>`)
   }
@@ -164,6 +173,7 @@ const renderCategoryList = async (container: HTMLElement, categoryId: string): P
     <span class="text-xs text-text-muted font-mono">${escapeHtml(categoryId)}</span>
   </div><div class="loading px-6 py-4 text-text-muted text-xs">Loading…</div>`
   container.querySelector<HTMLButtonElement>('.back-btn')!.onclick = (): void => { void renderOverview(container) }
+  const open = await sharedChangesOpen()
   const features = await fetchCategoryFeatures(categoryId)
   const loadingEl = container.querySelector<HTMLDivElement>('.loading')
   if (!loadingEl) return
@@ -182,7 +192,7 @@ const renderCategoryList = async (container: HTMLElement, categoryId: string): P
       ? '<span class="ml-2 px-1 py-0.5 rounded bg-green-900/30 text-green-300 text-[10px]">verified</span>'
       : '<span class="ml-2 px-1 py-0.5 rounded bg-yellow-900/30 text-yellow-300 text-[10px]">unverified</span>'
     const sourceTag = `<span class="ml-1 px-1 py-0.5 rounded bg-surface-muted text-text-muted text-[10px]">${escapeHtml(p.source)}</span>`
-    const deleteBtn = (!p.verified && p.source === 'local')
+    const deleteBtn = (open && !p.verified && p.source === 'local')
       ? `<button data-id="${escapeHtml(p.id)}" data-source="${escapeHtml(p.source)}" class="del-btn text-xs text-red-400 hover:underline">delete</button>`
       : '<span class="text-xs text-text-muted">—</span>'
     return `
@@ -240,6 +250,7 @@ const renderSearchInto = async (container: HTMLElement, q: string, c: string): P
 // ============================================================================
 
 export const renderGeodataPanel = async (container: HTMLElement): Promise<void> => {
+  const open = await sharedChangesOpen()
   let categoryOptions = ''
   try {
     const resp = await fetchOverview()
@@ -251,7 +262,7 @@ export const renderGeodataPanel = async (container: HTMLElement): Promise<void> 
       <input type="text" placeholder="Search…" class="search-q flex-1 bg-surface-muted text-text text-xs px-2 py-1 rounded border border-border" />
       <select class="search-cat bg-surface-muted text-text text-xs px-2 py-1 rounded border border-border">${categoryOptions}</select>
       <button class="search-btn text-xs px-2 py-1 rounded bg-surface-muted hover:bg-surface text-text border border-border">Search</button>
-      <button class="import-btn text-xs px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white">Import…</button>
+      ${open ? '<button class="import-btn text-xs px-2 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white">Import…</button>' : ''}
     </div>
     <div class="body"></div>`
   const body = container.querySelector<HTMLDivElement>('.body')!
@@ -260,7 +271,7 @@ export const renderGeodataPanel = async (container: HTMLElement): Promise<void> 
   const qEl = container.querySelector<HTMLInputElement>('.search-q')!
   const catEl = container.querySelector<HTMLSelectElement>('.search-cat')!
   const searchBtn = container.querySelector<HTMLButtonElement>('.search-btn')!
-  const importBtn = container.querySelector<HTMLButtonElement>('.import-btn')!
+  const importBtn = container.querySelector<HTMLButtonElement>('.import-btn')
   const submit = (): void => {
     const q = qEl.value.trim()
     const c = catEl.value
@@ -269,7 +280,7 @@ export const renderGeodataPanel = async (container: HTMLElement): Promise<void> 
   }
   searchBtn.onclick = submit
   qEl.onkeydown = (e): void => { if (e.key === 'Enter') submit() }
-  importBtn.onclick = (): void => {
+  if (importBtn) importBtn.onclick = (): void => {
     void openGeodataImportModal(() => { void renderGeodataPanel(container) })
   }
 }

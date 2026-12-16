@@ -4,7 +4,9 @@ import { apiFetch } from "../api-client.ts"
 //
 // `renderPacksInto(container)` populates the given element with the current
 // pack list (rows + update/uninstall per row). `promptInstall()` is the
-// install-new-pack flow triggered by the modal's header "+" button.
+// install-new-pack flow triggered by the modal's header "+" button. Where shared
+// changes are closed (shared-changes.ts) the list has no install, update or
+// uninstall; turning a pack on in a room stays.
 //
 // Re-renders on `packs-changed` DOM event (fired by ws-dispatch on WS
 // packs_changed). Listener is registered once on module load and only acts
@@ -13,6 +15,7 @@ import { apiFetch } from "../api-client.ts"
 
 import { showToast } from '../toast.ts'
 import { $selectedRoomId, $rooms } from '../stores.ts'
+import { sharedChangesOpen } from '../shared-changes.ts'
 
 interface WikiRef {
   name: string
@@ -127,21 +130,23 @@ export const renderPacksInto = async (container: HTMLElement): Promise<void> => 
   container.innerHTML = '<div class="text-xs text-text-muted px-3 py-2 italic">Loading…</div>'
   // Three parallel fetches: installed list (fast, local), registry (hits
   // GitHub, may be slow), and per-room activation (fast, local — null when
-  // no room is selected).
+  // no room is selected). A page that may not install asks no registry.
+  const open = await sharedChangesOpen()
   const [installed, registry, activation] = await Promise.all([
     fetchPacks(),
-    fetchRegistry(),
+    open ? fetchRegistry() : [],
     currentRoomActivation(),
   ])
   container.innerHTML = ''
-  renderInstalledSection(container, installed, activation)
-  renderBrowseSection(container, registry)
+  renderInstalledSection(container, installed, activation, open)
+  if (open) renderBrowseSection(container, registry)
 }
 
 const renderInstalledSection = (
   container: HTMLElement,
   packs: InstalledPack[],
   activation: RoomActivation | null,
+  open: boolean,
 ): void => {
   const header = document.createElement('div')
   header.className = 'px-3 py-2 text-[11px] uppercase tracking-wide text-text-subtle border-b border-border bg-surface-muted flex items-center justify-between'
@@ -155,7 +160,7 @@ const renderInstalledSection = (
   if (packs.length === 0) {
     const empty = document.createElement('div')
     empty.className = 'text-xs text-text-muted px-3 py-2 italic'
-    empty.textContent = 'No packs installed yet — see Available below.'
+    empty.textContent = open ? 'No packs installed yet — see Available below.' : 'No packs installed.'
     container.appendChild(empty)
     return
   }
@@ -234,7 +239,7 @@ const renderInstalledSection = (
       lbl.appendChild(stateSpan)
       row.appendChild(lbl)
     }
-    if (pack.deployment === 'installed') {
+    if (open && pack.deployment === 'installed') {
       const updateBtn = document.createElement('button')
       updateBtn.className = 'pack-update text-text-subtle hover:text-text px-2 py-1'
       updateBtn.setAttribute('title', 'Update (git pull)')

@@ -8,9 +8,9 @@ import { apiFetch } from "../../api-client.ts"
 // and takes effect live (no restart). Ollama settings (connection, models,
 // gateway config) live inside the Ollama row's expandable details.
 //
-// Where the operator has not opened shared changes (core/shared-changes.ts),
-// the server says so and the panel only tells: one line says AI settings are
-// changed on the server, and no field, button or arrow that changes is drawn.
+// Where the operator has not opened shared changes (shared-changes.ts), the
+// panel only tells: the shared notice, and no field, button or arrow that
+// changes is drawn.
 //
 // Poll-driven: refreshes /providers every 10s while the dashboard is open.
 // Also re-renders immediately on the `providers-changed` custom event
@@ -21,6 +21,7 @@ import { showToast } from '../../toast.ts'
 import { openModelsPopover } from '../../models-popover.ts'
 import { save, saveOrder, testKey, formatTestToast } from './api.ts'
 import { renderRow, renderFailuresSection, type ProviderStatusEntry } from './row.ts'
+import { sharedChangesNotice, sharedChangesOpen } from '../../shared-changes.ts'
 
 interface ProvidersResponse {
   providers: ProviderStatusEntry[]
@@ -29,7 +30,6 @@ interface ProvidersResponse {
   droppedFromOrder: string[]
   forceFailProvider: string | null
   storeWarnings: string[]
-  sharedChangesOpen: boolean
 }
 
 // The Ollama settings element is reparented into the Ollama row's holder
@@ -128,15 +128,18 @@ const attachMaxConcurrentBlur = (row: HTMLElement, name: string): void => {
   })
 }
 
-export const renderProvidersPanel = (list: ProvidersResponse): void => {
+export const renderProvidersPanel = (list: ProvidersResponse, readOnly: boolean): void => {
   const container = document.getElementById('providers-list')
   if (!container) return
 
   detachOllamaSettings()
   container.innerHTML = ''
+  if (readOnly) {
+    const readOnlyNotice = sharedChangesNotice()
+    readOnlyNotice.classList.add('mb-3')
+    container.appendChild(readOnlyNotice)
+  }
 
-  const readOnly = !list.sharedChangesOpen
-  document.getElementById('providers-read-only-notice')?.classList.toggle('hidden', !readOnly)
   document.getElementById('providers-test-all')?.classList.toggle('hidden', readOnly)
   const notice = document.getElementById('order-locked-notice')
   if (notice) notice.classList.toggle('hidden', readOnly || !list.orderLockedByEnv)
@@ -321,10 +324,10 @@ let changeListener: ((ev: Event) => void) | null = null
 
 const refresh = async (): Promise<void> => {
   try {
-    const res = await apiFetch('/providers')
+    const [res, open] = await Promise.all([apiFetch('/providers'), sharedChangesOpen()])
     if (!res.ok) return
     const data = await res.json() as ProvidersResponse
-    if (pollTimer !== undefined) renderProvidersPanel(data)
+    if (pollTimer !== undefined) renderProvidersPanel(data, !open)
   } catch { /* ignore transient fetch errors */ }
 }
 

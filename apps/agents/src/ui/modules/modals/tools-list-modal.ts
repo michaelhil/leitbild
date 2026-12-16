@@ -1,6 +1,7 @@
 import { apiFetch } from "../api-client.ts"
 // Settings > Tools modal — master/detail.
-// Left: list of registered tools (with search filter + rescan button).
+// Left: list of registered tools (with search filter + rescan button; no rescan
+// where shared changes are closed, shared-changes.ts).
 // Right: detail of the selected tool, rendered by tool-detail-modal's shared
 // body renderer.
 
@@ -8,6 +9,7 @@ import { createMasterDetailModal, createButton, createInput } from '../modals/de
 import { renderToolDetailInto } from '../modals/tool-detail-modal.ts'
 import { icon } from '../icon.ts'
 import { showToast } from '../toast.ts'
+import { sharedChangesNotice, sharedChangesOpen } from '../shared-changes.ts'
 
 interface ToolListItem {
   readonly name: string
@@ -43,7 +45,8 @@ const rescanTools = async (): Promise<void> => {
 }
 
 export const openToolsListModal = async (): Promise<void> => {
-  const modal = createMasterDetailModal({ title: 'Tools' })
+  const open = await sharedChangesOpen()
+  const modal = createMasterDetailModal({ title: 'Tools', notice: open ? undefined : sharedChangesNotice() })
   document.body.appendChild(modal.overlay)
 
   // --- Master (left) — search + rescan + scrollable list ---
@@ -58,7 +61,7 @@ export const openToolsListModal = async (): Promise<void> => {
     className: 'icon-btn',
   })
   searchWrap.appendChild(searchInput)
-  searchWrap.appendChild(rescanBtn)
+  if (open) searchWrap.appendChild(rescanBtn)
   modal.master.appendChild(searchWrap)
 
   const listEl = document.createElement('div')
