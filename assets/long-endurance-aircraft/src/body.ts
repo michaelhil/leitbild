@@ -5,10 +5,15 @@ import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { aim, mix, ringOf, turned } from "../../../generator/skin.ts";
 import { belly, places, row, shell, side, tub, whole } from "./lib/hull.ts";
-import { laid, pair, x } from "./lib/place.ts";
+import { laid, pair, sided, x } from "./lib/place.ts";
 
 const SHELL = "shell_paint", HOOD = "hood_paint", BLACK = "frame_black", SMOOTH = { crease: 40 };
 
+/** Where each point of the body lies in its picture: from the nose back, and by its height; the left side has the upper half of it, the right side the lower. */
+function soiled(c: Ctx, m: Mesh): Mesh {
+  const [long, low, high] = c.arr("body.picture") as Vec3, nose = x(c, 0), inside = c.p("body.picture_edge");
+  return sided(m, ([ahead, , up], left) => [(nose - ahead) / long, (Math.min(1 - inside, Math.max(inside, 1 - (up - low) / high)) + (left ? 0 : 1)) / 2]);
+}
 function body(c: Ctx): Part[] {
   const k = c.kit, to = c.p("body.hood_to"), bay = c.p("body.bay_from"), end = (c.arr("body.rows") as number[][]).at(-1)![0]!, axis = c.p("engine.axis"), thick = c.p("body.skin"), [at] = c.arr("camera.at") as Vec2, [r] = c.arr("body.pocket") as Vec2, steps = c.p("body.pocket_steps"), segments = c.p("body.collar_corners");
   // where the opening is, rings of its own; elsewhere those of the skin
@@ -17,7 +22,7 @@ function body(c: Ctx): Part[] {
   // the blocks from which the legs come out
   const [along, across, reach] = c.arr("body.cuff") as Vec3, [py, pz] = c.arr("main.pin") as Vec2, [wheel, wy, wz] = c.arr("main.wheel") as Vec3, cuff = k.translate(k.rotate(k.box(along, across, reach, { bevel: across / 5 }), [1, 0, 0], Math.atan2(py - wy, wz - pz)), [x(c, wheel), py, pz]);
   const [nr, under] = c.arr("body.nose_cuff") as Vec2, [nb, nz] = c.arr("nose.pin") as Vec2, [fb, fz] = c.arr("nose.wheel") as Vec2, foot = k.translate(k.cylinder(nr, nz - under, { segments }), [x(c, mix(nb, fb, (nz - under) / (nz - fz))), 0, under]);
-  return [k.part(SHELL, k.loft(front.map((b) => tub(c, b)), SMOOTH), k.loft(places(c, to, bay).map((b) => whole(c, b)), SMOOTH), ...[true, false].map((over) => k.loft(places(c, bay, end).map((b) => shell(c, b, axis, thick, over)), SMOOTH)), laid(c, k.cylinder(plate, deep, { segments }), end - deep, 0, axis), ...pair(k, cuff), foot),
+  return [k.part("body_used", ...[k.loft(front.map((b) => tub(c, b)), SMOOTH), k.loft(places(c, to, bay).map((b) => whole(c, b)), SMOOTH), ...[true, false].map((over) => k.loft(places(c, bay, end).map((b) => shell(c, b, axis, thick, over)), SMOOTH)), laid(c, k.cylinder(plate, deep, { segments }), end - deep, 0, axis), ...pair(k, cuff), foot].map((m) => soiled(c, m))),
     k.part(BLACK, ...pair(k, ...marks(c)), k.translate(ringOf(k, ri, ro, low, top, segments), [x(c, at), 0, 0]))];
 }
 /** On the left side of the skin: the screws under the hood's joint, the lines and screws of the service doors. */

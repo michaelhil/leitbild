@@ -7,7 +7,7 @@
 # Names: the component's part "tail-panel" is the node C_tail_panel. The flight (simulations/flight/rows.ts) turns the propeller by a reading of its own and moves
 # J_camera_pan and J_camera_tilt. Flaps, ailerons, rudders, legs and the nose wheel have joints for the hand; no run moves them yet, so in flight its legs are down.
 #
-# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out, marks and dirt among it, stands at the top of the looks sheet.
+# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out stands at the top of the looks sheet.
 
 asset = "long-endurance-aircraft"
 title = "Long-endurance aircraft"
@@ -17,11 +17,12 @@ stage = { min = [-5.5, -9, -0.1], max = [5, 9, 3.4] }
 budget = { equal_once = true }
 
 [materials]
-shell_paint   = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62 }   # warm light grey, dull: body, wing, tail, ball
+shell_paint   = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62, texture = "shell_used.png", tile = 2.5, gain = 0.8081 }   # warm light grey, dull, with faint streaks: wing, tail, ball
+body_used     = { color = "#bebebe", metallic = 0.0, roughness = 0.62, texture = "body_used.png", tile = 1.0, gain = 0.5176 }   # the same on the body, with soot behind the exhaust and an oily belly; the colours are in the picture
 hood_paint    = { color = "#cbc4ae", metallic = 0.0, roughness = 0.66 }   # a shade yellower, for it is glass fibre: hood, radar trough
 frame_black   = { color = "#26282a", metallic = 0.0, roughness = 0.60 }   # collar, aerials, skid, inlets
 rotor_black   = { color = "#1f2123", metallic = 0.0, roughness = 0.52 }   # propeller
-tyre_black    = { color = "#222325", metallic = 0.0, roughness = 0.88 }
+tyre_black    = { color = "#3a3a3a", metallic = 0.0, roughness = 0.90, texture = "tyre_used.png", tile = 0.30, gain = 0.0423 }   # black with dust; the colours are in the picture
 blade_yellow  = { color = "#e2b420", metallic = 0.0, roughness = 0.50 }   # outer wings, tail tips, blade tips
 box_grey      = { color = "#6b7073", metallic = 0.1, roughness = 0.60 }   # the boxes under the hood
 dish_white    = { color = "#dcdcd6", metallic = 0.0, roughness = 0.50 }
