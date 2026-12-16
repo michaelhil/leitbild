@@ -1,7 +1,7 @@
 // Editing a scene of parts (synergon-scene/1, component library step 5): where a part is in the tree, its own fields, moving
 // it in and out of its parent's parts at an index, and the lock kept to the rule (DESIGN-v6 section 1, rule 4): one entry per
-// release id the tree uses, every use locked, every entry used. The commands (server/room-model.ts) and their undo
-// (history on the tree, DESIGN-v6 section 7 and DESIGN-v7 B1, I1, I2) are built on these. Pure: nothing here reads the
+// release id the tree uses, every use locked, every entry used. The commands (server/room-model.ts) are built on these; the
+// way back from an edit is worked out from the scenes before and after it (server/scene-back.ts). Pure: nothing here reads the
 // library or throws a command's refusal.
 import type { Pin } from "../shared/components/src/release.ts";
 import { isAsset, isPerson, lockOrder, partKind, plain, ROOM, type PersonPart, type RoomPart, type SceneConnection, type SceneDoc, type ScenePart, type TrayPart } from "../shared/scene.ts";
@@ -35,11 +35,6 @@ export function byFoldedId(doc: Pick<SceneDoc, "parts">): Map<string, { id: stri
 }
 /** Every id in the tree, folded to lower case. */
 export const foldedIds = (doc: Pick<SceneDoc, "parts">): Set<string> => new Set(byFoldedId(doc).keys());
-/** A part's own fields: everything but the parts it holds, as a copy. */
-export function own(part: ScenePart): Record<string, unknown> {
-  const { parts: _, ...rest } = part as ScenePart & { parts?: unknown };
-  return structuredClone(rest);
-}
 /** The history key of a part: person/<id> for a person, part/<id> for every other part. */
 export const keyOf = (id: string, part: ScenePart) => (isPerson(part) ? "person/" : "part/") + id;
 export const idOfKey = (key: string) => key.slice(key.indexOf("/") + 1);
@@ -80,22 +75,6 @@ export function removePart(doc: Pick<SceneDoc, "parts">, id: string): Spot | und
   return s;
 }
 
-/** A part or a person as it was before an edit, in a history entry: its own fields (without the parts it holds), its parent
- *  (absent: the root) and its index there. `part` null: it was not in the scene. */
-export interface TreePrior { key: string; part: Record<string, unknown> | null; parent?: string; index: number }
-/** The prior state of a key in a scene: as it is there now. */
-export function priorOf(doc: Pick<SceneDoc, "parts">, key: string): TreePrior {
-  const s = spotOf(doc, idOfKey(key));
-  return s ? { key, part: own(s.part), ...(s.parent !== undefined && { parent: s.parent }), index: s.index } : { key, part: null, index: -1 };
-}
-/** A history entry's before, read leniently: a list of priors, each with a part/ or person/ key. */
-export function treePriors(before: unknown): TreePrior[] | undefined {
-  if (!Array.isArray(before) || !before.length) return undefined;
-  for (const p of before) if (!plain(p) || typeof p.key !== "string" || !/^(part|person)\//.test(p.key) || !(p.part === null || plain(p.part)) ||
-    !Number.isSafeInteger(p.index) || (p.parent !== undefined && typeof p.parent !== "string")) return undefined;
-  return before as TreePrior[];
-}
-
 /** The release ids the tree uses: each asset's `is` and each person's `drawn_by`, in walk order. */
 export function uses(doc: Pick<SceneDoc, "parts">): string[] {
   const out = new Set<string>();
@@ -133,14 +112,6 @@ export function lockChangeOf(raw: unknown): LockChange | undefined {
   return plain(raw) && pins(raw.added) && pins(raw.dropped) ? raw as unknown as LockChange : undefined;
 }
 
-/** The cabling of a scene as a history entry holds it (layer.set's key `layer/cabling`): the room's raised floor, each tray
- *  with its index at the root, and the connections. Trays and connections are written only by layer.set. */
-export interface CablingPrior { raised_floor?: { void: number }; trays: { id: string; index: number; part: TrayPart }[]; connections?: Record<string, SceneConnection> }
-export function cablingPrior(doc: SceneDoc): CablingPrior {
-  const r = doc.parts[ROOM] as RoomPart | undefined, trays: CablingPrior["trays"] = [];
-  Object.entries(doc.parts).forEach(([id, p], index) => { if ((p as TrayPart).kind === "tray") trays.push({ id, index, part: structuredClone(p as TrayPart) }); });
-  return { ...(r?.raised_floor && { raised_floor: { ...r.raised_floor } }), trays, ...(doc.connections && { connections: structuredClone(doc.connections) }) };
-}
 /** The cabling of a scene of parts in the tree's words, a copy (the edits' Cabling): the room's raised floor, the trays by id
  *  in root order, the connections. */
 export function cablingIn(doc: SceneDoc): Cabling {
@@ -148,11 +119,8 @@ export function cablingIn(doc: SceneDoc): Cabling {
   for (const [id, p] of Object.entries(doc.parts)) if ((p as TrayPart).kind === "tray") trays[id] = structuredClone(p as TrayPart);
   return { ...(r?.raised_floor && { raised_floor: { ...r.raised_floor } }), trays, connections: structuredClone(doc.connections ?? {}) };
 }
-export const isCablingPrior = (x: unknown): x is CablingPrior => plain(x) && Array.isArray(x.trays) &&
-  x.trays.every(t => plain(t) && typeof t.id === "string" && Number.isSafeInteger(t.index) && plain(t.part));
 /** The one tray-id rule (REVIEW-D-2 m-i): a tray's id is no other kind of part's (ignoring case). The first of `trays` whose
- *  id a part of another kind holds now, or undefined. layer.set refuses such a tray, and undo does not put one back (REVIEW-D
- *  B1). */
+ *  id a part of another kind holds now, or undefined. layer.set refuses such a tray. */
 export function trayClash(doc: Pick<SceneDoc, "parts">, trays: string[]): { tray: string; id: string; kind: string } | undefined {
   const now = byFoldedId(doc);
   for (const t of trays) {
@@ -161,18 +129,6 @@ export function trayClash(doc: Pick<SceneDoc, "parts">, trays: string[]): { tray
   }
   return undefined;
 }
-/** A tray of a prior whose id a part of another kind holds now: such a prior is not put back (trayClash). */
-export const cablingClash = (doc: SceneDoc, prior: CablingPrior | null) => trayClash(doc, (prior?.trays ?? []).map(t => t.id));
-/** The cabling put back as a prior held it: every tray at its index, the connections and the raised floor. Check
- *  cablingClash first. */
-export function restoreCabling(doc: SceneDoc, prior: CablingPrior | null) {
-  const r = doc.parts[ROOM] as RoomPart;
-  for (const [id, p] of Object.entries(doc.parts)) if ((p as TrayPart).kind === "tray") delete doc.parts[id];
-  for (const t of [...prior?.trays ?? []].sort((a, b) => a.index - b.index)) insertAt(doc.parts, t.id, structuredClone(t.part), t.index);
-  if (prior?.raised_floor) r.raised_floor = { ...prior.raised_floor }; else delete r.raised_floor;
-  if (prior?.connections && Object.keys(prior.connections).length) doc.connections = structuredClone(prior.connections); else delete doc.connections;
-}
-
 /** The release a build stands for here, as the pin a new use of it locks. Throws for a build with no release. */
 function pinOfBuild(editions: RoomEditions, build: string): Pin {
   const r = editions.of(build);

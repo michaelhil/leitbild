@@ -185,7 +185,7 @@ describe("following to a new release", () => {
     // nothing to move: the same record, its history kept
     expect(currentBuilds(r, library.catalog).record).toBe(r);
     const round = currentBuilds(r, catalog, at).record, version = r.doc.version + 1;
-    expect(round.history).toEqual([{ version, command: "builds.current", key: "builds", before: null,
+    expect(round.history).toEqual([{ version, command: "builds.current", key: "builds",
       cleared: { at, moved: [{ edition: "video-wall@1", from: old.digest.slice(0, 12), to: release.digest.slice(0, 12) }], note: HISTORY_CLEARED } }]);
     expect(HISTORY_CLEARED).toBe("Undo history cleared: the assets moved to new releases.");
     // stored and read back as it is; the stored text names no earlier release, so it keeps no old build

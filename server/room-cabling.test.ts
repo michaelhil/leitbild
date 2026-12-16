@@ -93,9 +93,9 @@ describe("editing", () => {
     expect([list.raised_floor, list.trays.find((t: any) => t.id === "T3").way]).toEqual([null, "trunking"]);
     const gone = run(edited, "layer.set", { trays: { T3: null }, connections: { W011: null } }).record;
     expect([Object.hasOwn(gone.doc.parts, "T3"), Object.hasOwn(gone.doc.connections!, "W011")]).toEqual([false, false]);
-    // undo, newest first: back to the tree as it was, every tray in its place
+    // undo, newest first: back to what it was
     const back = run(run(gone, "undo", {}).record, "undo", {}).record;
-    expect(JSON.stringify([back.doc.parts, back.doc.connections])).toBe(JSON.stringify([start.doc.parts, start.doc.connections]));
+    expect([back.doc.parts, back.doc.connections]).toEqual([start.doc.parts, start.doc.connections]);
   });
   test("refusals: a used port, ports that do not join, a cable of another system, unknown names, a malformed block", () => {
     const r = demo();

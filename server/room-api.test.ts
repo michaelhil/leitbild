@@ -207,7 +207,7 @@ describe("room workspace", () => {
     const added = await ws.command("parts.add", { part: "desk", release: station.id });
     await ws.command("person.add", { person: "p", seat: "desk", aims: { look: "D_monitor" } });
     const occupied = await ws.command("undo", { version: added.recorded });
-    expect(occupied.error.code).toBe("occupied");
+    expect(occupied.error.code).toBe("undo_unavailable");
     expect(occupied.version).toBe(2);
     const unseat = await ws.command("person.remove", { person: "p" });
     await ws.command("parts.remove", { part: "desk" });

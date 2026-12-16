@@ -269,7 +269,7 @@ export function currentBuilds(record: RoomRecord, catalog: RoomCatalog, at = new
     const q = doc.lock.find(x => x.id === (ids.get(p.id) ?? p.id));
     return q && (q.digest !== p.digest || q.id !== p.id) ? [{ edition: q.id, ...q.id !== p.id && { was: p.id }, from: short(p.digest), to: short(q.digest) }] : [];
   });
-  const entry = { version, command: "builds.current", key: "builds", before: null };
+  const entry = { version, command: "builds.current", key: "builds" };
   if (!moved.length) return { record: recordOf({ ...doc, version }, [...record.history, entry].slice(-ROOM_HISTORY), catalog.editions, record.historyStart), limited: counts.limited, counts };
   return { record: recordOf({ ...doc, version }, [{ ...entry, cleared: { at, moved, note: HISTORY_CLEARED } }], catalog.editions, version - 1), limited: counts.limited, counts };
 }

@@ -90,14 +90,14 @@ export function difference(a: Scene, b: Scene): Difference {
  *  What comes back comes last; the order of things says nothing. A scene's name and place are no change of this kind. */
 export function edits(a: Scene, b: Scene): Edit[] {
   const out: Edit[] = [], there = own(b), same = (x: unknown, y: unknown) => canonical(x ?? null) === canonical(y ?? null)
-  let s = a
-  const go = (e: Edit) => { s = apply(s, e); out.push(e) }
+  let s = a, mine = own(a)
+  const go = (e: Edit) => { s = apply(s, e); mine = own(s); out.push(e) }
   const gone = new Set([...own(a)].filter(([id, p]) => { const q = there.get(id); return !q || q.parent !== p.parent || q.is !== p.is || (p.part.label !== undefined && q.part.label === undefined) || (p.part.at && !q.part.at) }).map(([id]) => id))
   const tops = [...own(a).values()].filter(p => gone.has(p.id) && !p.path.some(id => id !== p.id && gone.has(id))).map(p => p.id)
   if (tops.length) go({ remove: tops })
-  for (const [id, p] of there) if (!own(s).has(id)) go({ add: { [id]: p.part as unknown as Thing }, ...(p.parent !== undefined && { in: p.parent }) })
+  for (const [id, p] of there) if (!mine.has(id)) go({ add: { [id]: p.part as unknown as Thing }, ...(p.parent !== undefined && { in: p.parent }) })
   const alter: Record<string, Alteration> = {}
-  for (const [id, p] of own(s)) {
+  for (const [id, p] of mine) {
     const x = p.part as unknown as Thing, y = there.get(id)!.part as unknown as Thing, before = x.set ?? {}, after = y.set ?? {}
     const set = Object.fromEntries([...new Set([...Object.keys(before), ...Object.keys(after)])].filter(k => !same(before[k], after[k])).map(k => [k, after[k] ?? null]))
     const one: Alteration = { ...(x.label !== y.label && { label: y.label! }), ...(!same(x.at, y.at) && { at: y.at! }), ...(Object.keys(set).length > 0 && { set }) }
@@ -107,6 +107,48 @@ export function edits(a: Scene, b: Scene): Edit[] {
   const write = Object.fromEntries(SECTIONS.flatMap(k => { const x = table(s, k), y = table(b, k), d = [...new Set([...Object.keys(x), ...Object.keys(y)])].filter(n => !same(x[n], y[n])); return d.length ? [[k, Object.fromEntries(d.map(n => [n, y[n] ?? null]))]] : [] }))
   if (Object.keys(write).length) go({ write } as Edit)
   return out
+}
+
+/** What a change touched. "whole": what came or went; "set": single properties of what stayed, by thing; "written": entries of
+ *  the named tables ("connections.W1"); "needs": what had to be there for it, what it stands in and what it points at. */
+export interface Touched { readonly whole: readonly string[]; readonly set: Readonly<Record<string, readonly string[]>>; readonly written: readonly string[]; readonly needs: readonly string[] }
+/** Of a change and the way back from it, as edits() gives them. */
+export function touched(there: readonly Edit[], back: readonly Edit[]): Touched {
+  const whole = new Set<string>(), written = new Set<string>(), needs = new Set<string>(), set: Record<string, Set<string>> = {}
+  const first = (address: string) => needs.add(address.split('/')[0]!), points = (v: unknown) => refs(v).forEach(r => first(r.to))
+  const say = (e: Act) => {
+    spoken(e as Edit).forEach(first)
+    if ('add' in e) points(Object.values(e.add).map(t => [...things({ parts: { it: t } }).parts.values()].map(p => p.part.set)))
+    if ('alter' in e) points(Object.values(e.alter).map(a => a.set))
+    if ('tell' in e && e.to !== undefined) first(e.to)
+  }
+  for (const e of [...there, ...back]) {
+    if ('add' in e) { say(e); for (const id of things({ parts: e.add }).parts.keys()) whole.add(id) }
+    else if ('alter' in e) for (const [id, a] of Object.entries(e.alter)) { points(a.set); for (const k of [...(a.label !== undefined ? ['label'] : []), ...(a.at ? ['at'] : []), ...Object.keys(a.set ?? {}).map(k => 'set.' + k)]) (set[id] ??= new Set()).add(k) }
+    else if ('write' in e) for (const [k, x] of Object.entries(e.write)) for (const [n, v] of Object.entries(x)) {
+      written.add(k + '.' + n); points(v)
+      if (k === 'connections' && v) { const { a, b, via } = v as Link; [a.part, b.part, ...via ?? []].forEach(first) }
+      if (k === 'events' && v) (v as Happening).do.forEach(say)
+    }
+  }
+  return { whole: [...whole], set: Object.fromEntries(Object.entries(set).map(([id, x]) => [id, [...x]])), written: [...written], needs: [...needs].filter(id => !whole.has(id)) }
+}
+/** What one or more later changes touched, to hold an earlier one against. */
+interface Reach { readonly whole: Set<string>; readonly needs: Set<string>; readonly written: Set<string>; readonly set: Map<string, Set<string>> }
+const reach = (): Reach => ({ whole: new Set(), needs: new Set(), written: new Set(), set: new Map() })
+function extend(r: Reach, t: Touched): Reach {
+  t.whole.forEach(id => r.whole.add(id)); t.needs.forEach(id => r.needs.add(id)); t.written.forEach(x => r.written.add(x))
+  for (const [id, x] of Object.entries(t.set)) { const all = r.set.get(id) ?? new Set(); x.forEach(k => all.add(k)); r.set.set(id, all) }
+  return r
+}
+const over = (r: Reach, t: Touched): boolean => t.whole.some(id => r.whole.has(id) || r.needs.has(id) || r.set.has(id)) || t.needs.some(id => r.whole.has(id)) || t.written.some(x => r.written.has(x))
+  || Object.entries(t.set).some(([id, x]) => r.whole.has(id) || x.some(k => r.set.get(id)?.has(k)))
+/** Whether a later change stands on an earlier one, or over it: then the earlier one cannot be taken back before it. */
+export const standsOn = (later: Touched, earlier: Touched): boolean => over(extend(reach(), later), earlier)
+/** Which of these changes, given the newest first, can be taken back now: those on which no later one stands. */
+export function free(changes: readonly Touched[]): boolean[] {
+  const later = reach()
+  return changes.map(t => { const ok = !over(later, t); extend(later, t); return ok })
 }
 
 /** The scenes that stand in a scene, by address. */
