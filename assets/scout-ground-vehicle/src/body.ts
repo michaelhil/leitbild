@@ -5,6 +5,7 @@ import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { lamp, lens } from "../../../generator/lens.ts";
 import { softBox } from "../../../generator/panels.ts";
 import { aim, bends, pierced, Skin, turned } from "../../../generator/skin.ts";
+import { soiled } from "./lib/used.ts";
 import { about, aside, block, lay, pair, wide } from "./lib/plain.ts";
 
 const SHELL = "shell_paint", BLACK = "hull_black", GLOSS = "gloss_black", HAND = "hand_orange";
@@ -28,7 +29,7 @@ function hull(c: Ctx): Part[] {
   const [, , round] = c.arr("fine.corners") as Vec3, [x, z] = c.arr("stop.at") as Vec2, [r, out] = c.arr("stop.ring") as Vec2, both = (m: Mesh) => pair(k, aim(k, m, [x, w, z], [0, 1, 0]));
   const [sr, sh] = c.arr("shell.screw") as Vec2, [, rod] = c.arr("fine.corners") as Vec2, screw = k.cylinder(sr, sh, { segments: rod, bevel: sh / 3 }), screws = [...(c.arr("shell.screws_deck") as Vec2[]).map(([a, b]) => k.translate(screw, [a, b, deck])), ...(c.arr("shell.screws_side") as Vec2[]).map(([a, b]) => aim(k, screw, [a, w, b], [0, 1, 0]))];
   const [cy, cz, cr, co] = c.arr("shell.socket") as Four, [my, mz, mw, mh, mo] = c.arr("shell.switch") as Five, [bw, bh, bo] = c.arr("shell.switch_bar") as Vec3, behindIt = [aim(k, k.cylinder(cr, co, { segments: round, bevel: 2 * edge }), [rear, cy, cz], [-1, 0, 0]), about(k, [rear - mo / 2, my, mz], [mo, mw, mh], edge)];
-  return [k.part("screw_steel", ...pair(k, ...screws)), k.part(HAND, about(k, [rear - mo - bo / 2, my, mz], [bo, bw, bh], edge)), k.part(BLACK, ...behindIt, ...pair(k, wide(k, side, half - t, half, edge)), wide(k, tub, t - half, half - t), floor), k.part(SHELL, up(front, top, high), up(behind, top, high), lid(c, outer)),
+  return [k.part("screw_steel", ...pair(k, ...screws)), k.part(HAND, about(k, [rear - mo - bo / 2, my, mz], [bo, bw, bh], edge)), k.part("hull_used", ...[...behindIt, ...pair(k, wide(k, side, half - t, half, edge)), wide(k, tub, t - half, half - t), floor].map(soiled(c))), k.part(SHELL, up(front, top, high), up(behind, top, high), lid(c, outer)),
     k.part("estop_yellow", ...both(k.cylinder(r, out, { segments: round, bevel: edge }))), k.part("estop_red", ...both(turned(k, c.arr("stop.cap") as Vec2[], round)))];
 }
 /** The shell's lid with its rim cut off all round, and the round hole for the mast. */

@@ -3,6 +3,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { aim, around, hex, pierced, rounded, turned } from "../../../generator/skin.ts";
+import { soiled } from "./lib/used.ts";
 import { band, loop, lugs, out, type Round } from "./lib/loop.ts";
 import { aside, block, pair, wide } from "./lib/plain.ts";
 
@@ -31,13 +32,13 @@ function frames(c: Ctx): Part[] {
   const way = out(front, drive), small = c.p("track.roller"), under = (x: number) => front[1] + (front[2] - small - play - (x - front[0]) * Math.cos(way)) / Math.sin(way), reach = from + t / 2, rollers = (c.arr("track.rollers") as number[]).map((x) => round(c, small, [x, under(x)], y - reach, y + reach, 2 * rod));
   const [long, high] = c.arr("frame.bracket") as Vec2, hull = c.p("hull.half"), brackets = (c.arr("frame.brackets") as Vec2[]).map(([x, up]) => block(k, [x - long / 2, x + long / 2], [hull, y - half], [up - high / 2, up + high / 2], edge));
   const slots = (c.arr("frame.slots") as Four[]).map(([x, up, l, high]) => loop([[x - (l - high) / 2, up, high / 2], [x + (l - high) / 2, up, high / 2]], step)(0)), [bf, bh] = c.arr("frame.bolt") as Vec2, bolts = (c.arr("frame.bolts") as Vec2[]).map(([x, up]) => aim(k, hex(k, bf, bh), [x, y + half, up], [0, 1, 0]));
-  return [k.part(BLACK, ...pair(k, aside(k, pierced(k, plate, slots, 2 * half, edge), y + half), wide(k, bar, y - half, y + half, edge), ...brackets)), k.part(WHEEL, ...pair(k, ...bolts, ...wheels.flatMap(wheel), ...rollers))];
+  return [k.part("hull_used", ...pair(k, aside(k, pierced(k, plate, slots, 2 * half, edge), y + half), wide(k, bar, y - half, y + half, edge), ...brackets).map(soiled(c))), k.part(WHEEL, ...pair(k, ...bolts, ...wheels.flatMap(wheel), ...rollers))];
 }
 
 /** Motor, gears and brake of each side in a flat drum on the hull. */
 function drives(c: Ctx): Part {
   const k = c.kit, [r, deep] = c.arr("drive.unit") as Vec2, hull = c.p("hull.half"), [, , , segments] = c.arr("fine.corners") as Four;
-  return k.part(BLACK, ...pair(k, round(c, r, c.arr("track.drive") as Vec2, hull, hull + deep, segments)));
+  return k.part("hull_used", ...pair(k, round(c, r, c.arr("track.drive") as Vec2, hull, hull + deep, segments)).map(soiled(c)));
 }
 /** Drawn with its outer face to the left; the right one stands turned round. */
 function driveWheel(c: Ctx): Part {

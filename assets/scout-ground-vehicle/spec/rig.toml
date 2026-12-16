@@ -19,10 +19,11 @@ budget = { equal_once = true, primitives = 43 }   # the usual limit is 80
 
 [materials]
 # Warm light shell over near-black hull and belts; orange is what a hand moves.
-shell_paint  = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62 }   # warm light grey, matt: shell, head, pods
+shell_paint  = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62, texture = "shell_used.png", tile = 0.50, gain = 0.7840 }   # warm light grey, matt: shell, head, pods
 hull_black   = { color = "#292b2d", metallic = 0.0, roughness = 0.58 }   # hull, door, frames, rails
-belt_rubber  = { color = "#343433", metallic = 0.0, roughness = 0.93 }   # dull, a little dusty
-wheel_dark   = { color = "#4b4f52", metallic = 0.4, roughness = 0.50 }   # worn metal: wheels and rollers
+hull_used    = { color = "#3d3d3d", metallic = 0.0, roughness = 0.66, texture = "hull_used.png", tile = 1.0, gain = 0.0470 }   # hull, side frames, drums: black with mud low down; the colours are in the picture
+belt_rubber  = { color = "#4a4a4a", metallic = 0.0, roughness = 0.93, texture = "belt_used.png", tile = 0.18, gain = 0.0685 }   # dull black with dust and mud; the colours are in the picture
+wheel_dark   = { color = "#585858", metallic = 0.3, roughness = 0.58, texture = "wheel_used.png", tile = 0.16, gain = 0.0970 }   # worn metal: wheels and rollers
 mast_satin   = { color = "#1f2224", metallic = 0.3, roughness = 0.36 }   # the outermost tube
 tube_satin   = { color = "#4f5457", metallic = 0.5, roughness = 0.34 }   # the tubes that slide, a little brighter
 gloss_black  = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # windows, scanner drum, small cameras
