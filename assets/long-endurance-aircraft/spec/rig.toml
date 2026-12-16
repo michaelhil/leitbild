@@ -7,7 +7,7 @@
 # Names: the component's part "tail-panel" is the node C_tail_panel. The flight (simulations/flight/rows.ts) turns the propeller by a reading of its own and moves
 # J_camera_pan and J_camera_tilt. Flaps, ailerons, rudders, legs and the nose wheel have joints for the hand; no run moves them yet, so in flight its legs are down.
 #
-# This is the plain form: right size, places and outline, all joints and parts named, no fine detail, no marks. What is left out stands at the top of the looks sheet.
+# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out, marks and dirt among it, stands at the top of the looks sheet.
 
 asset = "long-endurance-aircraft"
 title = "Long-endurance aircraft"
@@ -26,6 +26,7 @@ blade_yellow  = { color = "#e2b420", metallic = 0.0, roughness = 0.50 }   # oute
 box_grey      = { color = "#6b7073", metallic = 0.1, roughness = 0.60 }   # the boxes under the hood
 dish_white    = { color = "#dcdcd6", metallic = 0.0, roughness = 0.50 }
 gloss_black   = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # windows of the ball, the pilot's cameras
+lens_glass    = { color = "#262c3f", metallic = 0.50, roughness = 0.10 }   # coated glass of the ball
 bare_alu      = { color = "#aeb1b3", metallic = 0.8, roughness = 0.42 }   # engine, legs, rims
 lamp_red      = { color = "#8e1512", metallic = 0.0, roughness = 0.25, emissive = "#ff2a1a" }   # left
 lamp_green    = { color = "#0f6e3a", metallic = 0.0, roughness = 0.25, emissive = "#19e070" }   # right

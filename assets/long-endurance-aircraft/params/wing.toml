@@ -21,6 +21,15 @@ yellow_from = { value = 6.75, unit = "m", range = 0.1, class = "invented", basis
 lamp = { value = [0.018, 0.018], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the coloured lamp at the end of each tip [radius, how far it stands out]." }
 lamp_at = { value = 0.30, unit = "ratio", range = 0.1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where it sits on the tip, as a share of the depth." }
 lamp_corners = { value = 18, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+screw = { value = [0.008, 0.0025, 0.40], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: dark screws at the root [radius, height, from the middle of the machine]." }
+screws = { value = [0.10, 0.22, 0.34, 0.46, 0.58, 0.70], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where they are, as shares of the wing's depth." }
+cap = { value = [0.045, 0.003, 1.30, 0.34], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the cap of the tank in the wing [radius, height, from the middle of the machine, share of the depth]." }
+wicks = { value = [8.00, 8.10], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: thin whips at the rear edge of the tip that let static charge off [from the middle]." }
+wick = { value = [0.0025, 0.13], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: one of them [radius, length]." }
+servo = { value = [0.16, 0.050, 0.024], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the low hump of a servo under a wing or a tail panel [long, wide, how far it stands out]." }
+servo_at = { value = [0.55, 0.805], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: middle of the hump, and the horn on the flap, as shares of the depth." }
+horn = { value = [0.026, 0.006, 0.034], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the horn by which a flap is moved [long, thick, how far it stands out]." }
+rod = { value = [0.0035, 0.018], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rod from servo to horn [radius, how far before the horn it ends: that much the horn swings]." }
 
 [flap]
 span = { value = [0.42, 3.69], unit = "m", range = 0.1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: from where to where the flap runs, inside the bend of the rear edge." }
@@ -46,3 +55,4 @@ rudder = { value = [0.12, 1.18], unit = "m", range = 0.05, class = "assumed", ba
 cut = { value = [0.70, 0.708], unit = "ratio", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Where the fixed panel ends and where the rudder begins, as shares of the depth: 30 percent move." }
 axis = { value = 0.738, unit = "ratio", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where it turns." }
 most = { value = 25, unit = "deg", range = 5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Each way." }
+servo_out = { value = 0.45, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the servo of a rudder is, along its panel." }

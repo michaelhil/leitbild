@@ -14,6 +14,8 @@ eye = { value = 0.208, unit = "m", range = 0.005, label = "The camera looks from
 across = { value = 30, unit = "deg", range = 5, fact = "view-widest", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact: the widest view of the ball." }
 tilt = { value = [-120, 0, 10], unit = "deg", range = 10, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Down, at rest, up." }
 pan = { value = 180, unit = "deg", class = "assumed", basis = "convention", tier = "critical", evidence = "It turns round without end; the joint takes half a turn each way." }
+joint = { value = [0.0012, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a fine ring where the front and the rear half of the ball meet [how far it stands out, half its width]." }
+pivot = { value = [0.060, 0.189, 0.203], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the round cover over its pivot on each side [radius, from, to, from the middle]." }
 
 [pilot]
 lens = { value = [[1.535, 0.015], [1.575, 0.011]], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two small lenses one over the other in the tip of the nose [height, radius]." }
@@ -32,3 +34,6 @@ skid = { value = [7.40, 7.90, 0.66, 0.022], unit = "m", range = 0.05, class = "a
 pad = { value = [0.16, 0.06, 0.03], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its rubber foot [length, width, thickness]." }
 gap = { value = 0.0008, unit = "m", range = 0.0005, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: to the skin." }
 corners = { value = 18, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+bands = { value = [1.5, 0.012, 0.20, 0.45], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two bands round the air speed tube [times its radius, width as a share of its length, where they are along it]." }
+discs = { value = [5.25, 5.75], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: flat discs on the back that find the place [behind the tip of the nose]." }
+disc = { value = [0.060, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: one of them [radius, height]." }

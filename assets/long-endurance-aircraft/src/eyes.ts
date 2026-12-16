@@ -3,7 +3,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { lamp, lens } from "../../../generator/lens.ts";
-import { aim } from "../../../generator/skin.ts";
+import { aim, ringOf } from "../../../generator/skin.ts";
 import { row } from "./lib/hull.ts";
 import { laid, x } from "./lib/place.ts";
 
@@ -13,11 +13,12 @@ const BLACK = "frame_black", GLOSS = "gloss_black", LIGHT = "lamp_white";
 function mount(c: Ctx): Part[] { const k = c.kit, [r, from, to] = c.arr("camera.mount") as Vec3; return [k.part(BLACK, k.translate(k.cylinder(r, to - from, { segments: c.p("camera.corners") }), [0, 0, from]))]; }
 function ball(c: Ctx): Part[] {
   const k = c.kit, corners = c.p("camera.window_corners"), toward = c.arr("camera.toward") as Vec2[], rim = c.p("camera.rim");
-  const windows = (c.arr("camera.window") as number[][]).flatMap(([radius, from, high, deep, glass, dome], i) => {
+  const windows = (c.arr("camera.window") as number[][]).map(([radius, from, high, deep, glass, dome], i) => {
     const [left, up] = toward[i]!, way: Vec3 = [Math.cos(up) * Math.cos(left), Math.cos(up) * Math.sin(left), Math.sin(up)], one = lens(k, { radius: radius!, high: high!, rim: Math.min(rim, radius! / 4), deep: deep!, steps: 2, glass: glass!, dome: dome!, corners });
     return [one.rings, one.glass].map((m) => aim(k, m, way.map((v) => v * from!) as Vec3, way));
   });
-  return [k.part("shell_paint", k.sphere(c.p("camera.radius"), { segments: c.p("camera.corners") })), k.part(GLOSS, ...windows)];
+  const R = c.p("camera.radius"), segments = c.p("camera.corners"), [jo, jw] = c.arr("camera.joint") as Vec2, [pr, p0, p1] = c.arr("camera.pivot") as Vec3, joint = k.rotate(ringOf(k, R - 2 * jo, R + jo, -jw, jw, segments), [0, 1, 0], Math.PI / 2), pivot = aim(k, k.cylinder(pr, p1 - p0, { segments, bevel: jo }), [0, p0, 0], [0, 1, 0]);
+  return [k.part("shell_paint", joint, pivot, k.mirrorY(pivot), k.sphere(R, { segments })), k.part(GLOSS, ...windows.map((w) => w[0]!)), k.part("lens_glass", ...windows.map((w) => w[1]!))];
 }
 
 function fittings(c: Ctx): Part[] {
@@ -25,6 +26,7 @@ function fittings(c: Ctx): Part[] {
   const top = (back: number) => row(c, back).top + gap, upright = (m: Mesh, back: number, z: number) => k.translate(m, [x(c, back), 0, z]);
   // the air speed tube on its post; the skin rises to the rear there, so the post stands off its rear side
   const [begins, long, r, up] = four("tube"), stands = begins + long - 2 * r; black.push(laid(c, k.cylinder(r, long, { segments, bevel: r / 4 }), begins, 0, top(stands) + up), upright(k.cylinder(r / 2, up - (top(stands + r) - top(stands)), { segments }), stands, top(stands + r)));
+  const [bandR, bandW, ...bandAt] = c.arr("fittings.bands") as [number, number, number, number], [dr, dh] = c.arr("fittings.disc") as Vec2; for (const t of bandAt) black.push(laid(c, k.cylinder(bandR * r, bandW * long, { segments }), begins + t * long, 0, top(stands) + up)); for (const back of c.arr("fittings.discs") as number[]) black.push(upright(k.cylinder(dr, dh, { segments: 2 * segments, bevel: dh / 4 }), back, top(back)));
   // on the back: a flat aerial with a cross bar, a ball on a stalk; under the engine bay two flat ones
   const [bb, bh, bl, bt, bw] = c.arr("fittings.blade") as [number, number, number, number, number]; black.push(upright(k.box(bl, bt, bh, { bevel: bt / 4 }), bb, top(bb)), upright(k.box(bl / 3, bw, bt, { bevel: bt / 4 }), bb, top(bb) + bh - bt));
   const [sb, sr, sh, st] = four("ball"); black.push(upright(k.sphere(sr, { segments }), sb, top(sb) + sh), upright(k.cylinder(st, sh, { segments }), sb, top(sb)));

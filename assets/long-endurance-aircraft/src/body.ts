@@ -1,10 +1,10 @@
 // The body: a tub in front with the round opening for the camera ball, a whole body behind it, a thin cover round the engine. On the tub lies the hood, a thin shell;
 // under it the dish and the boxes. Below the belly the trough of the radar, which follows the skin.
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
-import type { Part } from "../../../generator/kit.ts";
+import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { mix, ringOf, turned } from "../../../generator/skin.ts";
-import { belly, places, row, shell, tub, whole } from "./lib/hull.ts";
+import { aim, mix, ringOf, turned } from "../../../generator/skin.ts";
+import { belly, places, row, shell, side, tub, whole } from "./lib/hull.ts";
 import { laid, pair, x } from "./lib/place.ts";
 
 const SHELL = "shell_paint", HOOD = "hood_paint", BLACK = "frame_black", SMOOTH = { crease: 40 };
@@ -18,7 +18,15 @@ function body(c: Ctx): Part[] {
   const [along, across, reach] = c.arr("body.cuff") as Vec3, [py, pz] = c.arr("main.pin") as Vec2, [wheel, wy, wz] = c.arr("main.wheel") as Vec3, cuff = k.translate(k.rotate(k.box(along, across, reach, { bevel: across / 5 }), [1, 0, 0], Math.atan2(py - wy, wz - pz)), [x(c, wheel), py, pz]);
   const [nr, under] = c.arr("body.nose_cuff") as Vec2, [nb, nz] = c.arr("nose.pin") as Vec2, [fb, fz] = c.arr("nose.wheel") as Vec2, foot = k.translate(k.cylinder(nr, nz - under, { segments }), [x(c, mix(nb, fb, (nz - under) / (nz - fz))), 0, under]);
   return [k.part(SHELL, k.loft(front.map((b) => tub(c, b)), SMOOTH), k.loft(places(c, to, bay).map((b) => whole(c, b)), SMOOTH), ...[true, false].map((over) => k.loft(places(c, bay, end).map((b) => shell(c, b, axis, thick, over)), SMOOTH)), laid(c, k.cylinder(plate, deep, { segments }), end - deep, 0, axis), ...pair(k, cuff), foot),
-    k.part(BLACK, k.translate(ringOf(k, ri, ro, low, top, segments), [x(c, at), 0, 0]))];
+    k.part(BLACK, ...pair(k, ...marks(c)), k.translate(ringOf(k, ri, ro, low, top, segments), [x(c, at), 0, 0]))];
+}
+/** On the left side of the skin: the screws under the hood's joint, the lines and screws of the service doors. */
+function marks(c: Ctx): Mesh[] {
+  const k = c.kit, [r, h] = c.arr("body.screw") as Vec2, [thin, step, inside] = c.arr("body.panel_line") as Vec3, on = (back: number, z: number): Vec3 => [x(c, back), side(c, row(c, back), z), z], screw = (back: number, z: number) => { const p = on(back, z); return aim(k, k.cylinder(r, 2 * h, { segments: c.p("body.corners") / 4, bevel: h / 3 }), [p[0], p[1] - h, p[2]], [0, 1, 0]); };
+  const doors = (c.arr("body.panels") as [number, number, number, number][]).flatMap(([a, b, low, top]) => { const n = Math.round((b - a) / step), m = Math.round((top - low) / step), go = (count: number, f: (t: number) => Vec3) => Array.from({ length: count }, (_, i) => f(i / count));
+    const line = [...go(n, (t) => on(mix(a, b, t), low)), ...go(m, (t) => on(b, mix(low, top, t))), ...go(n, (t) => on(mix(b, a, t), top)), ...go(m, (t) => on(a, mix(top, low, t))), on(a, low)];
+    return [k.tubePath(line, thin, { segments: c.p("body.corners") / 5 }), ...[a + inside, (a + b) / 2, b - inside].flatMap((back) => [low + inside, top - inside].map((z) => screw(back, z)))]; });
+  return [...(c.arr("body.hood_screws") as number[]).map((back) => screw(back, c.p("body.joint") - c.p("body.hood_under"))), ...doors];
 }
 /** Open behind, where it lies against the body; in front, where it is hardly higher than it is thick, it is nearly solid. */
 function hood(c: Ctx): Part[] {
