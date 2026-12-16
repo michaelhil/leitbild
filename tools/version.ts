@@ -45,9 +45,8 @@ export interface Version {
  *  release imports it). Export is local only, and the public site has no named version (deployment.md, going back).
  *
  *  One exception without a name (step 5, rooms made of parts; decision D-61's note): a release may keep its store in a folder the
- *  release before never opens, named for what it holds (server/store-facts.ts). This release keeps it in <data>/scene-2, made at
- *  its first start from <data>/scene-1, which it never writes (server/convert-store.ts); the release before reads and writes only
- *  <data>/scene-1. So a failed deploy can always go back to a store as it was, and READS and WRITES stay empty. */
+ *  release before never opens, named for what it holds (server/project-store.ts). This store is <data>/scene-2, made on 16 December 2026
+ *  by release e9b5b0b from <data>/scene-1, which is gone since. READS and WRITES stay empty. */
 export const READS: string[] = [];
 /** The names of READS that this release may write. */
 export const WRITES: string[] = [];

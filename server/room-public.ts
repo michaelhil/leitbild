@@ -1,7 +1,6 @@
 // The public Synergon server: the scene API (Workspace -> Project -> Scene) behind the loopback proxy, with the
 // sandbox's rate, size and stream limits. It reads only the library packaged with its release and writes its own
-// store under <data>/scene-2 (server/store-facts.ts), made at its first start from the store of the releases before,
-// <data>/scene-1, which it never writes (server/convert-store.ts). Caddy maps /api/* to this process unchanged.
+// store under <data>/scene-2 (server/project-store.ts). Caddy maps /api/* to this process unchanged.
 //
 //   bun server/server.js --mode deployed|local [--port 4191] [--host 127.0.0.1] --data <dir> [--release <dir>]
 import { randomBytes } from "node:crypto";
@@ -11,8 +10,7 @@ import { SCENE_FORMAT } from "../shared/scene.ts";
 import { LIMITS } from "./limits.ts";
 import { createRoomApi, RESUME } from "./room-api.ts";
 import { FolderInUse, lockDataFolder } from "./data-lock.ts";
-import { STORE } from "./store-facts.ts";
-import { convertStore } from "./convert-store.ts";
+import { STORE } from "./project-store.ts";
 import { openPublicRoomLibrary } from "./room-public-library.ts";
 import { blockKey, LOCAL_HOSTS, RateWindow, visitorKey } from "./http-guards.ts";
 import { loadLiveApps } from "./live-apps.ts";
@@ -36,11 +34,6 @@ if (!opt("--revision") && existsSync(join(release, "version.json"))) try {
 const dataDir = opt("--data") ? resolve(opt("--data")!) : null;
 if (!dataDir) { console.error("--data <dir> is required"); process.exit(2); }
 
-// the store of the releases before, made once into this release's (the folder in use: its server is still there)
-try {
-  const converted = await convertStore(dataDir, revision, folder => openPublicRoomLibrary(release, folder).catalog);
-  if (converted) console.log(JSON.stringify({ converted }));
-} catch (e) { if (!(e instanceof FolderInUse)) throw e; console.error(e.message); process.exit(3); }
 const roomData = join(dataDir, STORE);
 try { lockDataFolder(roomData); } catch (e) { if (!(e instanceof FolderInUse)) throw e; console.error(e.message); process.exit(3); }
 const { catalog, files, health: libraryHealth } = openPublicRoomLibrary(release, roomData);

@@ -377,7 +377,7 @@ export function parseRoom(text: string, _editions?: RoomEditions): RoomRecord {
   // a file without a record, or no JSON at all, is reported, never thrown on (REVIEW-D m3)
   try { raw = JSON.parse(text); } catch { raw = null; }
   const malformed = () => new RoomError("invalid_scene", "The stored room or its history is incomplete.", "Recover a complete copy of this scene.");
-  // the form alone: what the releases before wrote otherwise was converted once (server/convert-store.ts)
+  // the form alone
   let d: SceneDoc | undefined;
   if (raw?.arranged !== undefined) {
     // A cable, a tray's name or a picture whose thing has gone waits for it; until changes take them along that is no fault.

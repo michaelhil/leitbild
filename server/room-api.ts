@@ -24,7 +24,6 @@ import { LiveEncoder, LiveEvent } from "./live-stream.ts";
 import { takes } from "./compress.ts";
 import { lockDataFolder } from "./data-lock.ts";
 import { keepHouse } from "./housekeeping.ts";
-import { convertedOf } from "./store-facts.ts";
 
 
 interface RoomApiOptions {
@@ -372,9 +371,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
   // The public health says no count that grows with how much the site holds (how much it is used is nobody's business): of the
   // store, yes or no, also of what could not be read (server/project-store.ts health); its only numbers are those of the builds
   // and releases (house.deleted, library). It hides counts, not timing: how long the check takes grows with the store.
-  // `converted`: the release that made this store from the one before, and whether that lost something (server/convert-store.ts).
-  const made = convertedOf(dataDir), converted = made && { release: made.release, lost: publicMode ? made.lost > 0 : made.lost };
-  const health = () => ({ ...projects.health(), house, ...(converted && { converted }) });
+  const health = () => ({ ...projects.health(), house });
   return { fetch, /** what was left out because it could not be read, as counts */ health,
     selfCheck: () => projects.selfCheck(LIMITS.selfCheckPauseMs, () => closed),
     close() { closed = true; for (const stop of [...ends]) stop(); unlock(); } };

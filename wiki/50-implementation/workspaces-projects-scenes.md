@@ -76,7 +76,7 @@ Every read of a scene, named version, saved run's scene or imported package foll
 | Exported packages | carry no components; an import is read with the receiving library, and its reply says what went (`lost`) |
 | An older pin in a command (`parts.add`, `parts.swap`) | means that edition's build of today |
 
-The store of this release, `scene-2`, was made from the one before at its first start ([the data folders](deployment.md#the-data-folders)).
+The store is `scene-2` ([the data folders](deployment.md#the-data-folders)).
 
 **One server per data folder.** A server takes a lock on its data folder (`in-use.sqlite`, an empty file) and a second process on the same folder is refused, with the number of the first. The system frees the lock when the process ends, also after a kill. A restart waits up to 5 s for the server before it.
 

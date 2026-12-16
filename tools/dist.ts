@@ -21,7 +21,7 @@ import { buildWorlds } from "../worlds/src/make-release.ts";
 import { currentVersion } from "./version.ts";
 import { readScene } from "./scene-read.ts";
 import { SCENE_FORMAT } from "../shared/scene.ts";
-import { STORE } from "../server/store-facts.ts";
+import { STORE } from "../server/project-store.ts";
 
 const TYPES: Record<string, string> = { ".txt": "text/plain; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".glb": "model/gltf-binary", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".gif": "image/gif", ".webp": "image/webp", ".wasm": "application/wasm", ".ktx2": "image/ktx2", ".bin": "application/octet-stream" };
 

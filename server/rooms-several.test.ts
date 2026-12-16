@@ -235,8 +235,8 @@ describe("a scene without a room", () => {
 
 describe("a store of part 1 opens unchanged", () => {
   test("the demo as part 1's converter wrote it: its walls keep their ids, it is written back the same; only new walls get ids of their own", () => {
-    // server/fixtures/scene-part1-demo.json: the demo's scene file as part 1's converter (server/convert-store.ts at the
-    // scene-form branch, e7c7e40) wrote it from a store of the release before; the store reads its record so
+    // server/fixtures/scene-part1-demo.json: the demo's scene file as release e9b5b0b (part 1) wrote it when it made its
+    // store from the one before; the store reads its record so
     const file = JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "scene-part1-demo.json"), "utf8"));
     const r = parseRoom(JSON.stringify(file.record)), n = v(r).rooms[0]!.walls.length;
     expect([n, v(r).rooms.length]).toEqual([8, 1]);

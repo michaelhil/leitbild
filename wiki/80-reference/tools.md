@@ -144,7 +144,7 @@ one agent's file can still stop another agent's build (it happened; see
 | Anything containing photo pixels (matched outlines, blends, side-by-sides from the originals) | `private/renders/matched/` | never |
 | Masked photo comparisons and model images for the wiki | `wiki/img/matched/`, `wiki/img/model/` | yes |
 | Deployable folder (with `server/server.js`, the server bundled into one file, never served) | `dist/` | no |
-| The projects of `bun run serve` | `work/synergon-data/scene-2/` (`--data <dir>` elsewhere; `scene-1/` beside it is read once, to make `scene-2`, and never written; `work/room-layout/`, the store before rooms were made of parts, is never opened) | no |
+| The projects of `bun run serve` | `work/synergon-data/scene-2/` (`--data <dir>` elsewhere) | no |
 | Timeline of tool runs | `work/timeline.jsonl` | no |
 | Wiki site | `dist/wiki/` | no |
 

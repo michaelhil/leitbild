@@ -8,9 +8,9 @@ tags: [deployment, implementation, wiki, viewer, server]
 
 # Deployment
 
-This release keeps the saved scenes in a new folder, made from the old one when it first starts; the old folder is never
-changed. So going back to the release before still works, and it finds the scenes as they were. A release that would take
-something from a saved scene does not stay live: the deploy goes back by itself and says so.
+The saved scenes are in one folder on the server, `scene-2`, in the one form of every program. A release that would take
+something from a saved scene does not stay live: the deploy goes back by itself and says so. Before a release that changes
+what is stored, `scene-2` is copied beside itself.
 
 ## TL;DR
 
@@ -220,12 +220,11 @@ folder when it starts.
 minutes with the check). `bun run deploy --rollback` and the older release folders are gone since 2026-12-02. The stored scenes
 are then seen with the older commit's library, as with any: what it does not have would go from them, so the look at the start
 finds it (`store.selfCheck.loses`) and the deploy goes back.
-**Going back across the store of 16 December** works: this release keeps its store in a new folder, `scene-2`, made from
-`scene-1`, which it never writes, so the release before reads `scene-1` as it left it. What visitors changed in `scene-2`
-meanwhile is not there. What the next start does with `scene-2` is under [the data folders](#the-data-folders).
-**Going back across several rooms** (the release after e9b5b0b): a release before it draws only the first room of a scene
-with several. Before that release goes live, `scene-2` is copied on the server beside itself, so a scene saved in between
-loses nothing that cannot be put back.
+**Going back before e9b5b0b** is not possible: the store those releases read, `scene-1`, was deleted on the owner's yes on
+16 December, after `scene-2` was made from it.
+**Going back across several rooms** (the release after e9b5b0b): a release before it refuses to open a scene with several
+rooms and writes nothing to it; one-room scenes open there as before. Before that release goes live, `scene-2` is copied on
+the server beside itself.
 
 **When it does not go back by itself.** The failed release's `version.json` `writes` names something that the previous one's
 `reads` does not: a scene saved in between could not be opened there. The deploy says so before the switch, and the failed
@@ -248,50 +247,22 @@ reports a skipped edition, put the release folder right (deploy again) before an
 
 ## The data folders
 
-**Folders named for what they hold** (`server/store-facts.ts`). This release keeps its store in `<data>/scene-2`
-(`/var/lib/synergon/scene-2`; locally `work/synergon-data/scene-2`): scenes in the one form of every program, `arranged` (what
-is arranged) and `told` (what is said beside it), read with the library of today. The releases before kept theirs in
-`<data>/scene-1`. A store whose files change their kind gets a new name, and the release that brings it makes it once from the
-one before; so `READS` and `WRITES` stay empty (the note in `tools/version.ts`).
+**One store, named for what it holds** (`server/project-store.ts`): `<data>/scene-2` (`/var/lib/synergon/scene-2`; locally
+`work/synergon-data/scene-2`), scenes in the one form of every program, `arranged` (what is arranged) and `told` (what is said
+beside it), read with the library of today. A store whose files change their kind gets a new name, so `READS` and `WRITES`
+stay empty (the note in `tools/version.ts`). `scene-2` was made on 16 December 2026 by release e9b5b0b from the store before
+it, `scene-1`, with nothing lost; `scene-1` was deleted on the owner's yes the same evening, and the code that read it went
+with the release after.
 
-**`scene-2` is made from `scene-1` at the first start** (`server/convert-store.ts`), before the server listens:
-
-1. `scene-1`'s lock is taken, so that the release before has stopped.
-2. Its `projects` are copied into a stage, `<data>/.convert-<process>`, and the library of this release is opened there.
-3. Every scene, named version and saved run's scene is read as the release before read it, then with the library of today:
-   what a component no longer has goes, a line each ([housekeeping](workspaces-projects-scenes.md#housekeeping)). A scene
-   that changed gets one new revision whose undo history says when and what went, and its page says it once. A saved run
-   keeps its report; its scene is today's. A file that the release before could not read either is left as it was, for the
-   store to count.
-4. `converted.json` is written into the stage: `{release, from, files, lost, unread}`: the release that made it, the newest
-   change time under `scene-1/projects` when it was made, and how many files were read, lost something, or could not be read.
-   The server's log says the same (`{"converted": …}`).
-5. The stage is renamed `scene-2`. A start stopped half way leaves a stage, which the next start removes.
-
-**Made again** at a start when `scene-1`'s projects have changed since `from` (a deploy went back to the release before and
-visitors changed scenes there), or when another release starts after a conversion that lost something (the deploy went back on
-it, and the library may have been put right since while `scene-1` stayed the same). The `scene-2` there is first moved aside,
-as `scene-2.replaced-<time>` (its lock taken first, so a running server refuses it), never deleted. The same release starting
-again keeps its `scene-2`.
-
-**The deploy reads it.** The health says `data: "scene-2"` and, under `store.converted`, `{release, lost}`: the release that
-made the store and what the conversion lost (on the public site yes or no). The deploy fails, and the link goes back, when
-`store.converted.release` is the release it deploys and `lost` is not 0 (no). A store made by another release, or none on a
-new site, is not the new release's to answer for. Neither this nor `store.selfCheck.loses` has a way past: put the library
-right, and deploy again. `store.house` says what the start deleted, `{deleted, stopped?}`.
-
-**Locally** `bun run serve` converts the same way at its start (its release is "working copy"), but not with
-`--empty-library`: an empty library would take every part. The next start without the flag converts.
+**The deploy reads it.** The health says `data: "scene-2"`; `store.selfCheck.loses` (a saved scene that this release would
+take something from) fails the deploy and the link goes back, with no way past: put the library right, and deploy again.
+`store.house` says what the start deleted, `{deleted, stopped?}`.
 
 ### Left on purpose
 
-Decided on 16 December:
-
-- **Removed by hand, on the owner's yes:** `<data>/rooms` where one is left, `<data>/store-facts.json`, every
-  `scene-2.replaced-<time>`, and `<data>/scene-1` with the converter (`server/convert-store.ts`), in the release after this one.
-- **Anything further on going back waits.** For example: what visitors changed in `scene-2` before a deploy went back stays
-  in `scene-2` only, or in `scene-2.replaced-<time>` once it is made again; and a scene changed in the minute a losing release
-  is live is written as that release reads it.
+On the server, beside `scene-2`, and read by nothing since 16 December: `<data>/workspaces/` and `workspaces.sqlite` (the
+single-station product of November), `<data>/store-facts.json`, `<data>/secret` and `scene-2/converted.json`. They go on the
+owner's yes.
 
 ## Live screen content in a release
 

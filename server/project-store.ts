@@ -19,6 +19,9 @@ export interface StoredScene { portableId: string; sourceRevision: number; recor
 export interface LinkTarget { kind:"workspace"|"project"|"scene"; id:string; name:string; path:string; opens:{scene:{id:string;name:string};project:{id:string;name:string};workspace:{id:string;name:string}} }
 interface Location extends ProjectSummary { copiedFrom?:string; dir: string; device: number; inode: number; workspaces: string[] }
 /** Projects written before workspaces existed belong to this one. */
+/** The store's folder under <data>, named for what it holds: scenes in the one form of every program (shared/scene-form.ts),
+ *  read with the library of today. A store whose files change their kind gets a new name. A literal, never computed. */
+export const STORE = "scene-2";
 export const DEFAULT_WORKSPACE = "00000000-0000-4000-8000-000000000001";
 /** Demo scenes live here, one per browser, reset to the furnished default each time they are opened. Never listed. */
 export const DEMO_WORKSPACE = "00000000-0000-4000-8000-000000000002";
