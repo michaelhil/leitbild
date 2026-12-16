@@ -2,7 +2,7 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { aim, bends, hex, pierced } from "../../../generator/skin.ts";
+import { aim, bends, hex, pictured, pierced } from "../../../generator/skin.ts";
 import { ahead, aside, both, lay, pair } from "./lib/plain.ts";
 
 const BLACK = "frame_black", HAND = "hand_orange", BARE = "bare_alu";
@@ -43,7 +43,7 @@ function skids(c: Ctx): Part {
   const ends = [-1, 1].flatMap((f) => [k.tubePath(bends([[f * ax, ay, top], [f * ax, ay, top - down], [f * bx, by, z]], turn, steps), lr, { segments: round }), k.translate(lay(k, k.cylinder(sr, sl, { segments: round, bevel: c.p("fine.edge") })), [f * sx - sl / 2, y, z])]);
   const [fr, fh] = c.arr("skids.flange") as Vec2, [R, l, sat] = c.arr("skids.saddle") as Vec3, joins = [-1, 1].flatMap((f) => [k.translate(k.cylinder(fr, fh, { segments: round, bevel: c.p("fine.edge") }), [f * ax, ay, top - fh]), k.translate(lay(k, k.cylinder(R, l, { segments: round, bevel: c.p("fine.edge") })), [f * sat - l / 2, y, z])]);
   // where each point lies in the skids' picture: along the machine, and as high as it stands above the ground
-  const [wide, high] = c.arr("skids.picture") as Vec2, soiled = (m: Mesh): Mesh => ({ ...m, uvs: Array.from({ length: m.positions.length / 3 }, (_, i) => [m.positions[3 * i]! / wide + 1 / 2, 1 - m.positions[3 * i + 2]! / high]).flat() });
+  const [wide, high] = c.arr("skids.picture") as Vec2, soiled = (m: Mesh) => pictured(m, ([x, , z]) => [x / wide + 1 / 2, 1 - z / high]);
   return k.part("skids_used", ...pair(k, runner, ...ends, ...joins).map(soiled));
 }
 

@@ -3,7 +3,7 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import { type Vec2, type Vec3, add, cross, dot, len, norm, sub } from "../../../generator/math.ts";
-import { aim } from "../../../generator/skin.ts";
+import { aim, pictured } from "../../../generator/skin.ts";
 
 const GOLD = (1 + Math.sqrt(5)) / 2, SIGNS = [1, -1];
 
@@ -27,7 +27,7 @@ function cage(c: Ctx): Part {
   // along the ball and a little into it, every other one the other way round
   const ties = kept.filter((_, i) => i % 3 === 0).map((p, i) => { const side = norm(cross(up, p)), way = i % 2 ? side : sub([0, 0, 0], side); return aim(k, k.cylinder(tr, tl, { segments: segments / 2 }), at(p), sub(way, p)); });
   // in their picture: from the right side to the left, and by how far each place faces up
-  const across = c.p("cage.wide"), soiled = (m: Mesh): Mesh => ({ ...m, uvs: Array.from({ length: m.positions.length / 3 }, (_, i) => [m.positions[3 * i + 1]! / across + 1 / 2, (1 - m.normals[3 * i + 2]!) / 2]).flat() });
+  const across = c.p("cage.wide"), soiled = (m: Mesh) => pictured(m, ([, y], [, , faces]) => [y / across + 1 / 2, (1 - faces) / 2]);
   return k.part("cage_used", ...[...rods, ...sleeves, ...ties, ...kept.map((p) => k.translate(knot, at(p)))].map(soiled));
 }
 

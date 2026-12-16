@@ -5,7 +5,7 @@ import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { lamp } from "../../../generator/lens.ts";
 import { clamp, insideOf, propeller, spoked, type Station } from "../../../generator/rotor.ts";
-import { aim, ringOf } from "../../../generator/skin.ts";
+import { aim, pictured, ringOf } from "../../../generator/skin.ts";
 import { isLeft, laid, pair, x } from "./lib/place.ts";
 
 const CARBON = "carbon_black", BLACK = "rotor_black";
@@ -53,7 +53,7 @@ function legs(c: Ctx): Part[] {
   // a sleeve at each end of a leg
   const [sr, sl] = c.arr("legs.socket") as Vec2, sleeves = (c.arr("legs.back") as Vec2).flatMap((back) => { const way: Vec3 = [0, out - y, r - z], s = off, top: Vec3 = [x(c, back), y + (out - y) * s, z + (r - z) * s], low: Vec3 = [x(c, back), out, r]; return [aim(k, k.cylinder(sr, sl, { segments, bevel: sr / 5 }), top, way), aim(k, k.cylinder(sr, sl, { segments, bevel: sr / 5 }), low, way.map((v) => -v) as Vec3)]; });
   // where each point lies in their picture: along the machine, and as high as it stands above the ground
-  const [span, high] = c.arr("legs.picture") as Vec2, soiled = (m: Mesh): Mesh => ({ ...m, uvs: Array.from({ length: m.positions.length / 3 }, (_, i) => [m.positions[3 * i]! / span + 1 / 2, 1 - m.positions[3 * i + 2]! / high]).flat() });
+  const [span, high] = c.arr("legs.picture") as Vec2, soiled = (m: Mesh) => pictured(m, ([ahead, , up]) => [ahead / span + 1 / 2, 1 - up / high]);
   return [k.part("legs_used", ...pair(k, ...sleeves, ...struts, k.tubePath([[x(c, from), out, r + up], [x(c, from + bend / 2), out, r + up / 4], [x(c, from + bend), out, r], [x(c, to), out, r]], r, { segments })).map(soiled))];
 }
 

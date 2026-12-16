@@ -3,7 +3,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { insideOf, propeller, spoked, type Station } from "../../../generator/rotor.ts";
-import { hex, pierced, ringOf, rounded, turned } from "../../../generator/skin.ts";
+import { hex, pictured, pierced, ringOf, rounded, turned } from "../../../generator/skin.ts";
 
 const BLACK = "rotor_black", EIGHTH = Math.PI / 4;
 const far = (c: Ctx) => c.p("arms.spacing") / 2, under = (c: Ctx) => c.p("plates.low") + c.p("plates.thick"), over = (c: Ctx) => under(c) + c.p("arms.thick");
@@ -24,7 +24,7 @@ function arms(c: Ctx): Part[] {
 function pads(c: Ctx): Part {
   const k = c.kit, [r, point] = c.arr("pad.size") as Vec2, at = far(c);
   // in their picture each has a quarter of the width, half way round it and back, and its whole height
-  const soiled = (m: Mesh, i: number): Mesh => ({ ...m, uvs: Array.from({ length: m.positions.length / 3 }, (_, n) => [(i + Math.atan2(Math.abs(m.positions[3 * n + 1]!), m.positions[3 * n]! - at) / Math.PI) / 4, 1 - m.positions[3 * n + 2]! / under(c)]).flat() });
+  const soiled = (m: Mesh, i: number) => pictured(m, ([x, y, z]) => [(i + Math.atan2(Math.abs(y), x - at) / Math.PI) / 4, 1 - z / under(c)]);
   const pad = k.extrude([...arc(at, r, Math.PI - Math.acos(r / point), c.p("arms.corners")), [at - point, 0]], under(c), { bevel: 2 * c.p("fine.edge") });
   return k.part("pads_used", ...[0, 1, 2, 3].map((i) => corner(c, soiled(pad, i), i)));
 }
