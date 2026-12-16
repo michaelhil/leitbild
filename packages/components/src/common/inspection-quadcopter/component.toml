@@ -169,7 +169,7 @@ label = "Motor"
 function = { value = "Turns one propeller. The outer bell turns with it, the windings stand still inside. The front ones stand on their arms, the rear ones hang below." }
 material = "Black aluminium bell, copper windings, steel shaft"
 mass = { value = "0.16 kg", range = 0.05 }
-density = { value = "2210 kg/m3", class = "computed", evidence = "0.16 kg over the 0.07 l its closed shape holds as drawn." }
+density = { value = "3340 kg/m3", class = "computed", evidence = "0.16 kg over the 0.048 l of foot, windings and spoked bell as drawn." }
 count = "4 count"
 removable = false
 

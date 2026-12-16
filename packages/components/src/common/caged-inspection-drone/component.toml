@@ -151,7 +151,7 @@ label = "Motor"
 function = { value = "Turns one propeller, in the middle of its ring. It can turn backwards in an instant, which rights the machine after a bump. Changed after 50 hours." }
 material = "Black aluminium, copper windings"
 mass = { value = "0.04 kg", range = 0.01 }
-density = { value = "6780 kg/m3", class = "computed", evidence = "0.04 kg over the 0.01 l its closed shape holds as drawn." }
+density = { value = "8400 kg/m3", class = "computed", evidence = "0.04 kg over the 4.7 ml of foot, windings and spoked bell as drawn: between steel and copper." }
 count = "4 count"
 removable = false
 

@@ -177,7 +177,7 @@ function = { value = "Two to a rotor, each on a bolt of its own, so that it fold
 material = { value = "Carbon fibre and plastic", class = "document", evidence = "[1] [2]" }
 count = "16 count"
 mass = { value = "0.16 kg", range = 0.06 }
-density = { value = "250 kg/m3", class = "computed", evidence = "0.16 kg over the 0.64 l its closed shape holds as drawn; really it is hollow." }
+density = { value = "410 kg/m3", class = "computed", evidence = "0.16 kg over the 0.39 l its closed shape holds as drawn, with its share of the clamp and of the motor's spoked bell; really it is hollow." }
 removable = false
 
 [types.battery]

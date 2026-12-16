@@ -193,7 +193,7 @@ label = "Lift motor"
 function = { value = "Turns a lift rotor for the minute and a half of a start and a landing, and stands still for the hours between." }
 material = "Aluminium, copper and steel"
 mass = { value = "0.55 kg", range = 0.15 }
-density = { value = "5100 kg/m3", class = "computed", evidence = "0.55 kg over the 0.11 l its closed shape holds as drawn." }
+density = { value = "3130 kg/m3", class = "computed", evidence = "0.55 kg over the 0.18 l of foot and windings as drawn; its bell is drawn with the rotor." }
 count = "4 count"
 removable = false
 
@@ -204,7 +204,7 @@ label = "Lift rotor"
 function = { value = "Two blades. In cruise it stops in line with the boom, where it costs least. Its tips are yellow. Stand clear by 30 m when it starts." }
 material = "Carbon fibre"
 mass = { value = "0.08 kg", range = 0.02 }
-density = { value = "281 kg/m3", class = "computed", evidence = "0.08 kg over the 0.28 l its closed shape holds as drawn; really it is hollow." }
+density = { value = "467 kg/m3", class = "computed", evidence = "0.08 kg over the 0.17 l its closed shape holds as drawn, with the motor's spoked bell; really it is hollow." }
 count = "4 count"
 removable = true
 daily-check = "Nicks, cracks, loose screws. A damaged blade is changed, never filed."
