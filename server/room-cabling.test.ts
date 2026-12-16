@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { cablingView, newRoom, parseRoom, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
-import { viewOf } from "./test-stored.ts";
+import { byHand, viewOf } from "./test-stored.ts";
 import { packageScene } from "./project-package.ts";
 import { roomToolList } from "../shared/room-commands.ts";
 import type { RoomCatalog } from "../shared/room.ts";
@@ -160,7 +160,7 @@ describe("editing", () => {
 
 describe("storage, transfer and agents", () => {
   test("a stored scene with a malformed tray is refused with the reason: in the scene of parts a tray is a part, checked as any", () => {
-    const stored = JSON.parse(storedRecord(demo()).text), tray = Object.keys(stored.scene.parts).find(id => stored.scene.parts[id].kind === "tray")!;
+    const stored = byHand(JSON.parse(storedRecord(demo()).text)), tray = Object.keys(stored.scene.parts).find(id => stored.scene.parts[id].kind === "tray")!;
     stored.scene.parts[tray].points = "broken";
     expect(() => parseRoom(JSON.stringify(stored), catalog.editions)).toThrow(expect.objectContaining({ code: "invalid_scene", message: expect.stringContaining(tray + ": points are 2 to") }));
   });

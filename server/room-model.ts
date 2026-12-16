@@ -8,6 +8,8 @@ import { FLOOR, isAsset, isPerson, lockOrder, PART_ID, plain, PART_ID_MAX, partK
 import { ends, IDENTITY, relative } from "../shared/components/src/place.ts";
 import type { Pin } from "../shared/components/src/release.ts";
 import { componentOffers, lockBuild, sceneProblems } from "./scene-lock.ts";
+import { unwritten, written, type Written } from "../shared/scene-form.ts";
+import { faults } from "../shared/components/src/scene.ts";
 import { view, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
 import { byFoldedId, cablingClash, cablingIn, trayClash, cablingPrior, foldedIds, held, idOfKey, insertAt, isCablingPrior, keyOf, lockChanged, lockChangeOf, priorOf, relock, removePart, restoreCabling, spotOf, tableOf, treePriors,
   writePerson, type CablingPrior, type LockChange, type TreePrior } from "./scene-edit.ts";
@@ -407,12 +409,19 @@ const DESIGN_PREFIX = layerKey(DESIGN) + "/", designKey = (object: string) => DE
  *  offer, the room's walls and openings) and its undo history. A lock entry that does not open here is no reason not to read it: the
  *  store opens such a scene read-only, with the reason (ProjectStore.notice). */
 export function parseRoom(text: string, editions: RoomEditions): RoomRecord {
-  let raw: { scene?: SceneDoc; history?: Change[]; historyStart?: number } | null;
+  let raw: { scene?: SceneDoc; arranged?: unknown; told?: unknown; history?: Change[]; historyStart?: number } | null;
   // a file without a record, or no JSON at all, is reported, never thrown on (REVIEW-D m3)
   try { raw = JSON.parse(text); } catch { raw = null; }
-  const d = raw?.scene;
-  if (!d || typeof d !== "object" || d.format !== SCENE_FORMAT) throw new RoomError("unsupported_format", "Unsupported stored scene format. Expected " + SCENE_FORMAT + ".", "Open a scene made by this release of Synergon.");
   const malformed = () => new RoomError("invalid_scene", "The stored room or its history is incomplete.", "Recover a complete copy of this scene.");
+  // A file written before scenes had one form holds the room document itself; it is written in the form at its next change.
+  let d = raw?.scene;
+  if (raw?.arranged !== undefined) {
+    // A cable, a tray's name or a picture whose thing has gone waits for it; until changes take them along that is no fault.
+    const wrong = faults(raw.arranged).filter(f => f.code !== "no-part");
+    if (wrong.length) throw new RoomError("invalid_scene", "The stored scene is not well formed: " + wrong.slice(0, 3).map(f => f.text).join("; ") + ".", "Recover a complete copy of this scene.");
+    try { d = unwritten(raw as unknown as Written); } catch { throw malformed(); }
+  }
+  if (!d || typeof d !== "object" || d.format !== SCENE_FORMAT) throw new RoomError("unsupported_format", "Unsupported stored scene format. Expected " + SCENE_FORMAT + ".", "Open a scene made by this release of Synergon.");
   const history = raw!.history, start = raw!.historyStart ?? 0;
   if (typeof d.id !== "string" || typeof d.name !== "string" || !Number.isSafeInteger(d.version) || d.version < 0 || !Array.isArray(history) ||
     !Number.isSafeInteger(start) || start < 0 || start > d.version || history.length !== Math.min(d.version - start, ROOM_HISTORY) ||
@@ -833,8 +842,8 @@ export function storedRecord(record: RoomRecord): { record: RoomRecord; text: st
   let bytes = 0, from = entries.length;
   while (from > 0 && ((bytes += Buffer.byteLength(entries[from - 1]!)) <= HISTORY_BYTES || entries.length - from < HISTORY_KEEP)) from--;
   const kept: RoomRecord = from ? { ...record, history: record.history.slice(from), historyStart: record.doc.version - (entries.length - from) } : record;
-  // what is stored is the scene of parts
-  const head = { scene: kept.doc, ...(kept.historyStart !== undefined && { historyStart: kept.historyStart }) };
+  // what is stored is the scene in the one form of every program, and what is told about it
+  const head = { ...written(kept.doc), ...(kept.historyStart !== undefined && { historyStart: kept.historyStart }) };
   // the entries' texts are used again: a scene with a long history is written out once, not twice
   return { record: kept, text: JSON.stringify(head).slice(0, -1) + ",\"history\":[" + entries.slice(from).join(",") + "]}" };
 }

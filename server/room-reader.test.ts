@@ -2,7 +2,7 @@
 // exports, imports, compares and replays its assessments, although no command of this release writes `content`.
 // Records with `content` are made by hand here, as a later release would write them.
 import { testEditions } from "./test-editions.ts";
-import { viewOf } from "./test-stored.ts";
+import { openFile, viewOf } from "./test-stored.ts";
 import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -61,7 +61,7 @@ function installation() {
     /** Writes `content` into the stored scene as Release B would: one `content` history entry, a new revision. */
     writeContent(ws: string, content: unknown) {
       // a stored file's record holds the scene of parts under scene
-      const file = sceneFile(ws), doc = JSON.parse(readFileSync(file, "utf8")), record: { scene: SceneDoc; history: RoomRecord["history"] } = doc.record;
+      const file = sceneFile(ws), doc = openFile(file), record: { scene: SceneDoc; history: RoomRecord["history"] } = doc.record;
       const version = record.scene.version + 1;
       record.history.push({ version, command: "content.set", key: "content", before: record.scene.content ?? null } as RoomRecord["history"][number]);
       record.scene = { ...record.scene, version, content: content as SceneContent };

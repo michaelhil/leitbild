@@ -15,7 +15,7 @@ import { aimModes } from "../shared/person-aims.ts";
 import type { AssetPart, WorkstationPart } from "../shared/scene.ts";
 import runtimeScene from "../assets/manikin/params/runtime-scene.toml";
 import { windowOf } from "../shared/scene-view.ts";
-import { viewOf } from "./test-stored.ts";
+import { byHand, viewOf } from "./test-stored.ts";
 import { footprint } from "../shared/room-geometry.ts";
 import { insideRoom } from "../shared/room-shape.ts";
 import { kindName, sceneWords } from "../shared/scene-words.ts";
@@ -208,7 +208,7 @@ describe("room.set on the room's parts", () => {
     expect([e.code, e.message]).toEqual(["invalid_scene", expect.stringMatching(/hatch/i)]);
   });
   test("a finding of a connection is listed once (m-f); an end whose part has gone waits and is none", () => {
-    const r = empty(), raw = JSON.parse(storedRecord(r).text);
+    const r = empty(), raw = byHand(JSON.parse(storedRecord(r).text));
     raw.scene.connections = { W001: { a: { part: "nowhere", port: "D_port" }, b: { part: "room", port: "D_port" }, carrier: "cable-a" } };
     const e = refusal(() => parseRoom(JSON.stringify(raw), library.catalog.editions));
     expect([e.message.split("untyped part").length - 1, e.message.includes("nowhere")]).toEqual([1, false]);
@@ -427,7 +427,7 @@ describe("undo in any order restores the release a part stood on (REVIEW-D I2)",
 
 describe("a stored scene that is malformed is reported, never thrown on (REVIEW-D m2, m3)", () => {
   test("malformed aims", () => {
-    const base = JSON.parse(storedRecord(newRoom("00000000-0000-4000-8000-0000000000f2", "T", library.catalog, "demo")).text);
+    const base = byHand(JSON.parse(storedRecord(newRoom("00000000-0000-4000-8000-0000000000f2", "T", library.catalog, "demo")).text));
     const standing = Object.entries(base.scene.parts).find(([, p]) => (p as { kind?: string }).kind === "person" && (p as { aims?: unknown }).aims)![0];
     for (const bad of [true, { look: true }, { look: { part: "x" } }, { left_hand: { mode: "point" } }, { feet: {} }]) {
       const d = structuredClone(base);

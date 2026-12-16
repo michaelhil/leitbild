@@ -14,7 +14,7 @@ import { assetRoles, editions, loadRoomLibrary } from "./room-library.ts";
 import { openPublicRoomLibrary, releaseLibrary } from "./room-public-library.ts";
 import { addEmbedded, releasesFolder } from "./room-releases.ts";
 import { canonical, releaseDigest, type Release } from "../shared/components/src/index.ts";
-import { readStored, viewOf } from "./test-stored.ts";
+import { openFile, readStored, viewOf } from "./test-stored.ts";
 import { FLOOR, isPerson, lockOrder, type AssetPart, type PersonPart, type SceneConnection, type SceneDoc } from "../shared/scene.ts";
 import type { SceneView, ViewAsset } from "../shared/scene-view.ts";
 import { newRoom, parseRoom, recordOf, sceneView, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
@@ -199,7 +199,7 @@ describe("a round of housekeeping", () => {
     const file = (id: string) => under(join(dir, "projects")).find(f => f.endsWith("scenes/" + id + ".json"))!;
     /** The scene as a release before stored it: its lock on the earlier rig's release. Returns its scene of parts as read. */
     const age = (id: string, on = rig) => {
-      const d = JSON.parse(readFileSync(file(id), "utf8"));
+      const d = openFile(file(id));
       const pin = (p: { id: string }) => p.id === on.release.id ? { id: on.release.id, digest: on.release.digest } : p;
       d.record.scene.lock = d.record.scene.lock.map(pin);
       writeFileSync(file(id), JSON.stringify(d)); return readStored(d.record, lib.catalog.editions).doc;
@@ -253,7 +253,7 @@ describe("a round of housekeeping", () => {
     const display = (await s.viewAt(s.scene)).assets.find(i => i.release.startsWith("video-wall@1#"))!.id;
     expect((await s.post("scenes/" + s.scene + "/command", { id: "parts.remove", args: { part: display } })).error).toBeUndefined();
     s.age(s.scene);
-    const d = JSON.parse(readFileSync(s.file(s.scene), "utf8")), entry = d.record.history.at(-1);
+    const d = openFile(s.file(s.scene)), entry = d.record.history.at(-1);
     entry.lock.dropped = entry.lock.dropped.map((p: { id: string }) => p.id === "video-wall@1" ? { id: p.id, digest: wall.release.digest } : p);
     writeFileSync(s.file(s.scene), JSON.stringify(d));
     const text = readFileSync(s.file(s.scene), "utf8");
@@ -263,7 +263,7 @@ describe("a round of housekeeping", () => {
     // repaired: the next round follows the scene, and, as any round that moves a scene, clears its history
     writeFileSync(join(releasesFolder(s.lib.catalog.archive!.folder), wall.release.digest + ".json"), canonical(wall.release));
     expect(await s.api().tidy()).toMatchObject({ moved: 1, unread: false, done: true });
-    expect(JSON.parse(readFileSync(s.file(s.scene), "utf8")).record.history.map((e: { command: string }) => e.command)).toEqual(["builds.current"]);
+    expect(openFile(s.file(s.scene)).record.history.map((e: { command: string }) => e.command)).toEqual(["builds.current"]);
     s.close();
   }, 60_000);
   test("a build whose folder cannot be loaded is kept while anything stored names its release: the name is read from its release record (REVIEW-D B2)", async () => {
@@ -310,7 +310,7 @@ describe("a round of housekeeping", () => {
     const s = await installation(), only = (await s.project("project.scene", { project: s.made.project, template: "empty" })).scene as string;
     expect((await s.post("scenes/" + only + "/command", { id: "person.add", args: { stand: { x: 3, y: 3, heading: 0 } } })).ok).toBe(true);
     s.age(only);
-    expect(JSON.parse(readFileSync(s.file(only), "utf8")).record.scene.lock.map((p: { digest: string }) => p.digest)).toEqual([s.rig.release.digest]);
+    expect(openFile(s.file(only)).record.scene.lock.map((p: { digest: string }) => p.digest)).toEqual([s.rig.release.digest]);
     const reader = (await s.api().fetch(new Request("http://localhost/api/scenes/" + only + "/live"))).body!.getReader();
     await reader.read();
     expect(await s.api().tidy()).toMatchObject({ open: 1, deleted: 1, kept: 1 });
@@ -378,7 +378,7 @@ describe("a round of housekeeping", () => {
     expect([text.includes(s.rig.release.digest), text.includes(s.rig.digest)]).toEqual([true, false]);
     expect(await s.api().tidy()).toMatchObject({ moved: 1, stay: 0, kept: 1, done: true });
     // the scene is on the current release now; the run's build stays, and the run is unchanged
-    expect(JSON.parse(readFileSync(s.file(only), "utf8")).record.scene.lock.map((p: { digest: string }) => p.digest)).not.toContain(s.rig.release.digest);
+    expect(openFile(s.file(only)).record.scene.lock.map((p: { digest: string }) => p.digest)).not.toContain(s.rig.release.digest);
     expect([s.archived(s.rig.digest), readFileSync(file, "utf8")]).toEqual([true, text]);
     const replayed = await command("assessment.replay", { id: saved.result.saved.id });
     expect([replayed.ok, replayed.result.report]).toEqual([true, saved.result.report]);
@@ -414,7 +414,7 @@ describe("a round of housekeeping", () => {
     expect(got.status).toBe("copied");
     const copy = got.project.scenes[0].id as string, embedded = s.under(join(s.dir, "projects")).find(f => f.endsWith("embedded.json"))!;
     // the copy cannot move: an adjustment the current build lacks keeps it on the embedded build
-    const d = JSON.parse(readFileSync(s.file(copy), "utf8")); d.record.scene.parts["station-a"].pose.J_gone = 0.1; writeFileSync(s.file(copy), JSON.stringify(d));
+    const d = openFile(s.file(copy)); d.record.scene.parts["station-a"].pose.J_gone = 0.1; writeFileSync(s.file(copy), JSON.stringify(d));
     // the copy's files name the release by its digest (its lock), never the build by its pin
     const folder = dirname(dirname(s.file(copy))), texts = () => s.under(folder).filter(f => !f.endsWith("embedded.json")).map(f => readFileSync(f, "utf8"));
     expect([texts().some(t => t.includes(s.rig.release.digest)), texts().some(t => t.includes(s.rig.pin))]).toEqual([true, false]);
@@ -441,7 +441,7 @@ describe("a round of housekeeping", () => {
     const s = await installation(), second = (await s.project("project.scene", { project: s.made.project, template: "demo" })).scene as string;
     s.age(second); const scene = s.age(s.scene);
     // an adjustment that the current build does not have
-    const d = JSON.parse(readFileSync(s.file(s.scene), "utf8")); d.record.scene.parts["station-a"].pose.J_gone = 0.1; writeFileSync(s.file(s.scene), JSON.stringify(d));
+    const d = openFile(s.file(s.scene)); d.record.scene.parts["station-a"].pose.J_gone = 0.1; writeFileSync(s.file(s.scene), JSON.stringify(d));
     const kept = readFileSync(s.file(s.scene), "utf8");
     expect(await s.api().tidy()).toMatchObject({ moved: 1, stay: 1, deleted: 1, kept: 1, done: true });
     expect(readFileSync(s.file(s.scene), "utf8")).toBe(kept);
@@ -453,7 +453,7 @@ describe("a round of housekeeping", () => {
   test("a build that is named by a write during the search for names is not deleted", async () => {
     const s = await installation(), round = s.api().tidy();
     // while the round reads the files, a scene that was read already is written with the old pin (an import or an undo could)
-    const write = async () => { for (let k = 0; k < 200; k++) { if (s.archived(s.rig.digest)) { const d = JSON.parse(readFileSync(s.file(s.scene), "utf8")); if (d.record.scene.name !== "x" + k) await s.project("scene.rename", { scene: s.scene, name: "rig " + s.rig.digest }); } await Bun.sleep(2); } };
+    const write = async () => { for (let k = 0; k < 200; k++) { if (s.archived(s.rig.digest)) { const d = openFile(s.file(s.scene)); if (d.record.scene.name !== "x" + k) await s.project("scene.rename", { scene: s.scene, name: "rig " + s.rig.digest }); } await Bun.sleep(2); } };
     await Promise.all([round, write()]);
     expect([(await round).deleted, (await round).kept]).toEqual([1, 1]);
     expect(s.archived(s.rig.digest)).toBe(true);

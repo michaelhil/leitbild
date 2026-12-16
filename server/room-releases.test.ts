@@ -3,7 +3,7 @@
 // following to a new release passes the names a scene and its undo history hold through the release's earlier names (was),
 // and refuses a name that is gone.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { viewOf } from "./test-stored.ts";
+import { openFile, viewOf } from "./test-stored.ts";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -231,7 +231,7 @@ describe("a store", () => {
     const get = async (path: string) => (await api.fetch(new Request("http://localhost/api/" + path))).json() as Promise<any>;
     const made = await post("projects/command", { id: "workspace.create", args: { template: "demo" } });
     const file = (id: string) => under(join(dir, "projects")).find(f => f.endsWith("scenes/" + id + ".json"))!;
-    const stored = (id: string) => JSON.parse(readFileSync(file(id), "utf8"));
+    const stored = (id: string) => openFile(file(id));
     /** A scene as the state route serves it (its scene of parts), and its view on this installation. */
     const state = async (id: string) => await get("scenes/" + id + "/state") as SceneDoc;
     const viewAt = async (id: string) => viewOf({ doc: await state(id) }, lib.catalog);

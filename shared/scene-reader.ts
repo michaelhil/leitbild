@@ -14,7 +14,7 @@ import type { SceneView, ViewAsset } from "./scene-view.ts";
 
 type Raw = Record<string, any>;
 /** What is said about a scene, kept beside it (shared/scene-form.ts writes it from today's document). */
-export interface Told { readonly version: number; readonly design?: Record<string, unknown>; readonly runs?: Readonly<Record<string, unknown>> }
+export interface Told { readonly version: number; readonly design?: Record<string, unknown>; readonly runs?: Readonly<Record<string, unknown>>; readonly waiting?: { readonly lamps?: Readonly<Record<string, unknown>>; readonly shows?: Readonly<Record<string, unknown>> }; readonly unread?: { readonly content: unknown } }
 /** One room of a scene. Its walls and openings are in its own frame, which stands at "pose" in the scene. A wall two rooms
  *  share is in both, under its one id, and so are the doors in it, each seen from its own side. */
 export interface RoomView { id: string; label?: string; pose: Pose; room: RoomPart; walls: ShapeWall[]; openings: ShapeOpening[] }
@@ -71,7 +71,9 @@ function roomsOf(all: ReadonlyMap<string, Placed>): { rooms: RoomView[]; problem
 export function viewScene(scene: Scene, told: Told, build: (edition: string) => string | undefined): SceneView {
   const t = things(scene), { rooms, problems } = roomsOf(t.parts);
   const release = (is: string, edition = FIRST) => build(is + "@" + edition) ?? is + "@" + edition;
-  const assets: ViewAsset[] = [], seated: RoomPerson[] = [], standing: RoomPerson[] = [], trays: Record<string, TrayPart> = {}, sources: Raw = {}, shows: Raw = {}, lamps: Raw = {};
+  const assets: ViewAsset[] = [], seated: RoomPerson[] = [], standing: RoomPerson[] = [], trays: Record<string, TrayPart> = {}, sources: Raw = {}, lamps: Raw = { ...told.waiting?.lamps };
+  const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { to, view }]) => [k, { source: to.startsWith(SHOWN) ? to.slice(SHOWN.length) : to, ...(view !== undefined && { view }) }]));
+  const shows: Raw = Object.fromEntries(Object.entries(told.waiting?.shows ?? {}).map(([id, on]) => [id, pictures(on as Raw)]));
   for (const [id, p] of t.parts) {
     if (p.is === undefined) continue;
     // A kept setting ("dark desk") is read as the component it sets.
@@ -87,7 +89,7 @@ export function viewScene(scene: Scene, told: Told, build: (edition: string) => 
     } else if (!NOT_ASSETS.has(is) && p.pose) {
       const { edition, light, shows: on, ...pose } = x;
       if (light) lamps[id] = light;
-      if (on) shows[id] = Object.fromEntries(Object.entries(on as Raw).map(([k, { to, view }]) => [k, { source: to.startsWith(SHOWN) ? to.slice(SHOWN.length) : to, ...(view !== undefined && { view }) }]));
+      if (on) shows[id] = pictures(on as Raw);
       assets.push({ id, label: label(p) ?? id, release: release(is, edition), x: p.pose.pos[0], y: p.pose.pos[1], yaw: p.pose.turn, pose: pose as Record<string, JointValue>, path: p.path, ...(p.parent !== undefined && { parent: p.parent }) });
     }
   }
@@ -97,7 +99,7 @@ export function viewScene(scene: Scene, told: Told, build: (edition: string) => 
   return {
     id: scene.id, name: scene.label, version: told.version, lock: [], rooms, problems, room: first?.room as RoomPart, walls: first?.walls ?? [], openings: first?.openings ?? [],
     assets, people: [...seated, ...standing], trays, connections,
-    ...(Object.keys(lighting).length > 0 && { lighting: lighting as unknown as NonNullable<SceneView["lighting"]> }), ...(Object.keys(sources).length + Object.keys(shows).length > 0 && { content: { sources, shows } as unknown as SceneContent }), ...(told.design && { design: told.design as Record<string, unknown> }),
+    ...(Object.keys(lighting).length > 0 && { lighting: lighting as unknown as NonNullable<SceneView["lighting"]> }), ...(told.unread ? { content: told.unread.content as SceneContent } : Object.keys(sources).length + Object.keys(shows).length > 0 && { content: { sources, shows } as unknown as SceneContent }), ...(told.design && { design: told.design as Record<string, unknown> }),
     byId: new Map(assets.map((a) => [a.id, a])), tree: t,
   };
 }

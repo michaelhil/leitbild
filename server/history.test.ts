@@ -1,7 +1,7 @@
 // The undo history's bounds (campaign B1): a public scene is never locked by its own history, the stored file stays small, and
 // what is stored opens in the releases before this one. Both wrong ways to do it (data review S7) are held here as refused.
 import { testEditions } from "./test-editions.ts";
-import { readStored } from "./test-stored.ts";
+import { byHand, openFile, readStored } from "./test-stored.ts";
 import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -39,7 +39,7 @@ async function publicScene() {
   const post = async (path: string, body: unknown) => (await api.fetch(new Request("http://localhost/api/" + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify(body) }))).json() as Promise<any>;
   const scene: string = (await post("projects/command", { id: "workspace.create", args: {} })).scene;
   const file = join(dir, "projects", (readdirSync(join(dir, "projects"), { recursive: true }) as string[]).find(f => f.endsWith(scene + ".json"))!);
-  return { file, command: (id: string, args: object = {}) => post("scenes/" + scene + "/command", { id, args }), stored: () => JSON.parse(readFileSync(file, "utf8")),
+  return { file, command: (id: string, args: object = {}) => post("scenes/" + scene + "/command", { id, args }), stored: () => openFile(file),
     restart() { apis.pop()!.close(); api = createRoomApi({ dataDir: dir, catalog, publicMode: true }); apis.push(api); } };
 }
 
@@ -65,7 +65,7 @@ describe("the undo history of a stored scene", () => {
     const { record, text } = storedRecord(r);
     expect(record).toBe(r);
     expect(record.history.length).toBe(ROOM_HISTORY);
-    expect(JSON.parse(text)).toEqual(JSON.parse(JSON.stringify(fileOf(r))));
+    expect(byHand(JSON.parse(text))).toEqual(JSON.parse(JSON.stringify(fileOf(r))));
     expect(parseRoom(text, catalog.editions).historyStart).toBeUndefined();
   });
   test("the newest 20 edits are kept whatever they weigh", () => {
