@@ -40,7 +40,7 @@ export type Builds = (edition: string) => string | undefined;
 /** The builds of the library of today, the server's and a viewer's alike (owner, 2026-12-16: a scene follows the library, no
  *  old builds per scene): an edition's first build in the catalogue, which lists what it ships before what a project brought. */
 export const catalogBuilds = (releases: readonly RoomRelease[]): Builds => edition =>
-  releases.find(r => editionOf(r.id) === edition && !r.retained)?.id;
+  releases.find(r => editionOf(r.id) === edition)?.id;
 
 /** A view with one asset in another place or pose (a drag's step, never stored): its list and `byId` both hold the new one. */
 export function withAsset(v: SceneView, a: AssetPlace): SceneView {

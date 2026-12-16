@@ -165,7 +165,7 @@ const releaseOf = (catalog: RoomCatalog, i: AssetPlace) => catalog.releases.find
 const refuse = (code: string, message: string, hint: string, candidates?: unknown[]) => new RoomError(code, message, hint, candidates);
 
 function seatsOf(scene: SceneView, catalog: RoomCatalog): Seat[] {
-  const first = scene.assets.map(i => releaseOf(catalog, i)).find(r => r?.people)?.id ?? catalog.releases.find(r => r.people && !r.retained)?.id;
+  const first = scene.assets.map(i => releaseOf(catalog, i)).find(r => r?.people)?.id ?? catalog.releases.find(r => r.people)?.id;
   return scene.assets.flatMap((asset): Seat[] => {
     const release = releaseOf(catalog, asset), person = seatedAt(scene, asset.id);
     if (!release?.seat) return [];

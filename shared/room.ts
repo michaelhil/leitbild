@@ -161,9 +161,6 @@ export interface RoomRelease {
   /** Where the person packages of a release that has them are served (operator-m/operator-m.avatar.json under it): the digest
    *  of those files, so that a station built again does not make every browser fetch the people again. */
   peopleUrl?: string;
-  /** A build this release does not ship, between the library's opening and the start's housekeeping, which deletes it
-   *  (server/housekeeping.ts): it cannot be placed. */
-  retained?: boolean;
   /** Its ports (connection points), when it has any. */
   ports?: RoomPort[];
   /** The information layer it belongs to (equipment of the cabling layer): viewers show it only while that layer is on. */
@@ -198,8 +195,6 @@ export interface RoomCatalog {
   archive?: RoomArchive;
   /** The releases of its editions (NO_EDITIONS in a catalogue made for a test or a package). */
   editions: RoomEditions;
-  /** The pins this release ships (absent: every release that is not retained). */
-  shipped?: ReadonlySet<string>;
   transfer?: ProjectTransfer;
   releases: RoomRelease[];
   /** Positions in the posed asset frame measured from its declared floor anchor. */

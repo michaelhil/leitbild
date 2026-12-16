@@ -176,7 +176,7 @@ export async function verifyDisposableRoom(origin: string, room: Awaited<ReturnT
   const loose = judging(viewing.result);
   if (loose) throw new Error("the public viewing check's reply uses the word " + loose[0]);
   if ((await call("scenes/" + id + "/state")).version !== saved.version) throw new Error("the viewing check changed the scene");
-  const display = (await call("catalog")).releases.find((r: { kind: string; retained?: boolean }) => r.kind === "display" && !r.retained);
+  const display = (await call("catalog")).releases.find((r: { kind: string }) => r.kind === "display");
   // the demo has three targets for a seat (its main display and two displays): two more displays make five
   // (the first of them with an id a visitor might choose: an id is named in the data, never in a sentence)
   const HOSTILE = "compliant-passes-meets-requirement";

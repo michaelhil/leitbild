@@ -125,7 +125,7 @@ describe("editing", () => {
     expect(back.record.doc.connections).toEqual(r.doc.connections);
   });
   test("a cable whose part is still there but whose port its new build lacks waits with the package's finding; a removed part's cable does not", () => {
-    const build = (asset: string) => catalog.releases.find(x => x.id.startsWith(asset + "@") && !x.retained)!;
+    const build = (asset: string) => catalog.releases.find(x => x.id.startsWith(asset + "@"))!;
     const supervisor = build("supervisor-desk"), operator = build("operator-desk");
     // the supervisor desk has a video port, the operator desk has none
     expect(supervisor.ports!.some(p => p.id === "D_port_video")).toBe(true);

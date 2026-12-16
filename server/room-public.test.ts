@@ -238,7 +238,7 @@ describe("damaged and newer files", () => {
   const under = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(join(d, e.name)) : [join(d, e.name)]);
   const sceneFile = () => under(projects).find(f => f.includes("scenes/" + mine.scene))!;
   /** An edition that was published once and is no longer shipped: only the archive has it. */
-  const retained = (id: string, files: Record<string, Buffer>) => {
+  const unshipped = (id: string, files: Record<string, Buffer>) => {
     const payload = new Map(Object.entries(files)), inv = releaseInventory(payload), pin = id + "#" + inv.digest, folder = join(archive, inv.digest);
     mkdirSync(folder, { recursive: true });
     for (const [n, b] of payload) writeFileSync(join(folder, n), b);
@@ -249,13 +249,14 @@ describe("damaged and newer files", () => {
     return { "model.glb": readFileSync(join(at, "model.glb")), "manifest.json": Buffer.concat([readFileSync(join(at, "manifest.json")), Buffer.from("\n")]) }; };
   const flip = (file: string) => { const b = readFileSync(file); b[b.length >> 1]! ^= 1; writeFileSync(file, b); };
   // the public site says of the store only whether something could not be read (yes or no); of the library, how many editions
-  const none = { library: { editions: 0, receipts: 0 }, store: { projects: false, scenes: false, workspaces: false }, repaired: 0 };
+  const none = { library: { editions: 0 }, store: { projects: false, scenes: false, workspaces: false }, repaired: 0 };
+  // an edition this release does not ship is never opened, whatever its state, and goes at the start with its receipt
   const cases: [string, () => void, { library?: object; store?: object; repaired?: number; scene?: number; scenes?: number }][] = [
-    ["nothing wrong", () => { retained("floor-box@1", box()); }, {}],
-    ["one flipped byte in an edition nobody uses", () => flip(join(retained("floor-box@1", box()), "model.glb")), { library: { editions: 1 } }],
-    ["a power cut in an old install: an empty file", () => truncateSync(join(retained("floor-box@1", box()), "model.glb"), 0), { library: { editions: 1 } }],
-    ["an edition of a newer kind", () => { retained("people@1", { "manifest.json": Buffer.from('{"schema":"synergon-people/1","asset":"people"}') }); }, { library: { editions: 1 } }],
-    ["an empty receipt of an edition no longer shipped", () => { retained("floor-box@1", box()); for (const f of readdirSync(join(archive, "pins"))) if (!pins.some(p => pinFile(p.id) === f)) truncateSync(join(archive, "pins", f), 0); }, { library: { receipts: 1 } }],
+    ["an edition nobody uses", () => { unshipped("floor-box@1", box()); }, {}],
+    ["one flipped byte in an edition nobody uses", () => flip(join(unshipped("floor-box@1", box()), "model.glb")), {}],
+    ["a power cut in an old install: an empty file", () => truncateSync(join(unshipped("floor-box@1", box()), "model.glb"), 0), {}],
+    ["an edition of a newer kind", () => { unshipped("people@1", { "manifest.json": Buffer.from('{"schema":"synergon-people/1","asset":"people"}') }); }, {}],
+    ["an empty receipt of an edition no longer shipped", () => { unshipped("floor-box@1", box()); for (const f of readdirSync(join(archive, "pins"))) if (!pins.some(p => pinFile(p.id) === f)) truncateSync(join(archive, "pins", f), 0); }, {}],
     ["a flipped byte and an empty receipt of editions this release ships: put right from the release", () => { const [a, b] = pins; flip(join(archive, a!.digest, "model.glb")); truncateSync(join(archive, "pins", pinFile(b!.id)), 0); }, { repaired: 2 }],
     ["an empty scene file", () => truncateSync(sceneFile(), 0), { store: { scenes: true }, scene: 422, scenes: 1 }],
     ["a scene of a newer format", () => { const f = sceneFile(), d = JSON.parse(readFileSync(f, "utf8")); d.record.arranged.format = "scene/2"; writeFileSync(f, JSON.stringify(d)); }, { store: { scenes: true }, scene: 422, scenes: 1 }],
@@ -271,6 +272,8 @@ describe("damaged and newer files", () => {
       expect(health.ok).toBe(true);
       const { library, store } = health;
       expect({ library: library.skipped, store: store.skipped, repaired: library.repaired }).toEqual({ library: { ...none.library, ...expected.library }, store: { ...none.store, ...expected.store }, repaired: expected.repaired ?? 0 });
+      // the archive holds what this release ships and its receipts, nothing else
+      expect([readdirSync(archive).filter(d => /^[0-9a-f]{64}$/.test(d)).sort(), readdirSync(join(archive, "pins")).sort()]).toEqual([pins.map(p => p.digest).sort(), pins.map(p => pinFile(p.id)).sort()]);
       // what could not be read is public, how much the site holds is not
       expect(Object.keys(store).sort()).toEqual(["house", "selfCheck", "skipped"]);
       expect(Object.keys(store.selfCheck).sort()).toEqual(["done", "loses", "unreadable"]);

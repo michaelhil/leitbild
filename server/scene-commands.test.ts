@@ -28,7 +28,7 @@ afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 const SETBACK = (runtimeScene as { workstation: { seat_setback: { value: number } } }).workstation.seat_setback.value;
 const empty = () => newRoom("00000000-0000-4000-8000-0000000000f1", "T", library.catalog, "empty");
-const pick = (asset: string) => library.catalog.releases.find(r => r.asset === asset && !r.retained)!;
+const pick = (asset: string) => library.catalog.releases.find(r => r.asset === asset)!;
 const edition = (asset: string) => editionOf(pick(asset).id);
 const run = (r: RoomRecord, id: string, args: object = {}) => { const out = roomCommand(r, library.catalog, { id, args }); return { record: out.record, result: out.result as any }; };
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof RoomError) return e; throw e; } throw new Error("accepted"); };
@@ -56,8 +56,8 @@ describe("a workstation: a desk and its seat as one part", () => {
     expect([id in undone.doc.parts, v(undone).assets, uses(undone.doc)]).toEqual([false, [], []]);
   });
   test("every desk and seat the library offers: the parts named by their kind and the workstation's label, the parting told by their names", () => {
-    const desks = library.catalog.releases.filter(x => !x.retained && x.kind === "desk" && x.members.some(m => m.id === "D_desk_front_edge"));
-    const seats = library.catalog.releases.filter(x => !x.retained && x.seat);
+    const desks = library.catalog.releases.filter(x => x.kind === "desk" && x.members.some(m => m.id === "D_desk_front_edge"));
+    const seats = library.catalog.releases.filter(x => x.seat);
     expect(desks.length * seats.length).toBeGreaterThan(1);
     let n = 0, told = 0;
     for (const d of desks) for (const s of seats) {

@@ -29,7 +29,7 @@ test("actual release bytes reproduce all pins, with distinct screen heights and 
     }
     // a station carries the person packages; a chair a person can be seated in carries none (its person names a station's)
     expect([release.id, files.some(f => f.path.endsWith("operator-m.avatar.json"))]).toEqual([release.id, !!release.people]);
-    if (release.asset === "task-chair" && !release.retained) expect([release.seat, release.people, release.kind]).toEqual([true, undefined, "furniture"]);
+    if (release.asset === "task-chair") expect([release.seat, release.people, release.kind]).toEqual([true, undefined, "furniture"]);
   }
   const [a,b] = library.catalog.releases.filter(r => r.asset === "floor-display");
   const at = (id:string) => library.catalog.point({id:"device",label:"Screen",release:id,x:0,y:0,yaw:0,pose:{}}, "D_screen_center");
@@ -39,7 +39,7 @@ test("actual release bytes reproduce all pins, with distinct screen heights and 
 });
 
 test("the people's address names the files a browser loads, not the number records: another record keeps every address", () => {
-  const station = library.catalog.releases.find(r => r.people && !r.retained)!;
+  const station = library.catalog.releases.find(r => r.people)!;
   const files = JSON.parse(library.files.get(servedAt(station, "inventory.json"))!.toString()) as { path: string; sha256: string }[];
   const records = files.filter(f => f.path.startsWith("manikin/params/")), people = files.filter(f => f.path.startsWith("manikin/") && !records.includes(f));
   expect(records.length).toBeGreaterThan(0);
@@ -162,7 +162,7 @@ test("the operator desk is a desk in the library and the demo room: placed clear
 });
 
 test("the cabling layer's equipment and the existing products carry their ports", () => {
-  const releases = library.catalog.releases.filter(r => !r.retained);
+  const releases = library.catalog.releases;
   const of = (asset: string) => releases.filter(r => r.asset === asset);
   const ports = (asset: string) => Object.fromEntries(of(asset)[0].ports!.map(p => [p.id, [p.class, p.dir, p.wiring, p.count, p.load, p.rating]]));
   for (const asset of ["floor-box", "distribution-board", "equipment-rack"]) {
@@ -357,7 +357,7 @@ test("an edition the code has never seen is what its roles say; one the installa
 });
 
 test("every current edition is what its roles promise: a seat can be sat in, and each name its asset gives beside its roles is in its build", () => {
-  for (const r of library.catalog.releases.filter(x => !x.retained)) {
+  for (const r of library.catalog.releases) {
     const manifest: Manifest = JSON.parse(library.files.get(r.manifestUrl)!.toString()), members = new Set(r.members.map(m => m.id));
     if (r.roles!.includes("seat")) expect({ edition: r.id, seat: r.seat }).toEqual({ edition: r.id, seat: true });
     if (r.roles!.includes("station")) expect({ edition: r.id, seat: r.seat, people: r.people }).toEqual({ edition: r.id, seat: true, people: true });
@@ -380,7 +380,7 @@ test("an asset's editions carry the person packages when its roles say station, 
 
 test("a kept build of a version missing from the editions table still opens, with its asset's roles", async () => {
   const { createRoomLibrary, releaseInventory } = await import("./room-installed.ts");
-  const release = library.catalog.releases.find(r => r.asset === "wall-display" && !r.retained)!, base = release.modelUrl.replace(/model.glb$/, "");
+  const release = library.catalog.releases.find(r => r.asset === "wall-display")!, base = release.modelUrl.replace(/model.glb$/, "");
   const payload = new Map([["model.glb", library.files.get(base + "model.glb")!], ["manifest.json", library.files.get(base + "manifest.json")!]]);
   const lib = createRoomLibrary({ roles: assetRoles() });
   lib.install("wall-display@0#" + releaseInventory(payload).digest, payload);

@@ -218,7 +218,7 @@ try {
     const releases = ((await (await fetch(site + "/api/catalog")).json()) as any).releases as any[];
     let listed = await command("layer.list", {}), added = false;
     if (!listed.result.connections.length) {
-      const floorBox = releases.find((r) => r.layer === "cabling" && r.asset === "floor-box" && !r.retained);
+      const floorBox = releases.find((r) => r.layer === "cabling" && r.asset === "floor-box");
       assert(floorBox, "The library offers the cabling layer's floor box");
       assert((await command("parts.add", { part: "check-box", label: "Check floor box", release: floorBox.id, x: 2.65, y: 2.4, yaw: 0 })).ok);
       const connected = await command("layer.connect", { from: "station-a", to: "check-box" });
@@ -412,8 +412,25 @@ try {
   await projects.call("Page.navigate", { url: site + "/projects?scene=" + ws });
   await wait(projects, "document.querySelector('.pr-shell h1')?.textContent==='Examples' && document.querySelector('.pr-shell').textContent.includes('In My workspace')");
   assert(await projects.evaluate(`[...document.querySelectorAll('.pr-shell a')].some(a=>a.getAttribute('href')==='/workspaces/${ws}')`));
+  // a package that names a component this installation lacks (its station, renamed): imported as a separate copy, the page
+  // says what went, a line each, before it opens the project
+  const station = (((await (await fetch(site + "/api/catalog")).json()) as any).releases as any[]).find((r) => r.kind === "station").asset as string;
+  const exported = await (await fetch(site + "/api/projects/command", { method: "POST", headers: { "content-type": "application/json", "X-Synergon": "1" }, body: JSON.stringify({ id: "project.export", args: { project: tree.projects[0].id } }) })).json();
+  const pack = JSON.stringify(exported).split(`"is":"${station}`).join(`"is":"${station}-gone`);
+  assert(pack.includes(station + "-gone"), "the example's package has a station");
+  await projects.call("Page.navigate", { url: site + "/projects" });
+  await wait(projects, "document.querySelector('.pr-shell h1')?.textContent==='Projects'");
+  await projects.evaluate(
+    `[...document.querySelectorAll('summary')].find(s=>s.textContent==='Import project').click();const f=[...document.querySelectorAll('.pr-shell form')].find(f=>f.querySelector('input[type=file]'));const t=new DataTransfer();t.items.add(new File([${JSON.stringify(pack)}],'package.json',{type:'application/json'}));f.querySelector('input[type=file]').files=t.files;f.requestSubmit()`,
+  );
+  await wait(projects, "[...document.querySelectorAll('button')].some(b=>b.textContent==='Import as separate copy' && !b.hidden)");
+  await projects.evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Import as separate copy').click()");
+  await wait(projects, "document.querySelector('.pr-shell h1')?.textContent.startsWith('Imported ')");
+  const went = (await projects.evaluate("[...document.querySelectorAll('.pr-results li')].map(l=>l.textContent)")) as string[];
+  assert(went.length > 0 && went.every((l) => l.includes(": ")), JSON.stringify(went));
+  assert(await projects.evaluate("[...document.querySelectorAll('.pr-actions a')].some(a=>a.textContent==='Open the project' && a.getAttribute('href').startsWith('/projects/'))"));
   console.log(
-    "Passed the Workspace › Project › Scene selector (keyboard, marks, new scene), Open demo (no creation on load, the same demo scene reset on each click, never prefilled), the prefilled breadcrumb and Play, a missing scene, project creation and version save, asset isolation and sharing, room camera restoration, focused asset removal, operator POV, PNG export, reset/undo, trace and settings, and the cabling view (off by default with its equipment hidden, on in plan and 3D, read again on an edit, #layers=cabling).",
+    "Passed the Workspace › Project › Scene selector (keyboard, marks, new scene), Open demo (no creation on load, the same demo scene reset on each click, never prefilled), the prefilled breadcrumb and Play, a missing scene, project creation and version save, an import that says what went, asset isolation and sharing, room camera restoration, focused asset removal, operator POV, PNG export, reset/undo, trace and settings, and the cabling view (off by default with its equipment hidden, on in plan and 3D, read again on an edit, #layers=cabling).",
   );
 } finally {
   await browser.close();

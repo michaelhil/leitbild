@@ -21,7 +21,7 @@ afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 /** A library that draws a current edition with another build of it (the same files with another description). */
 function otherBuild(asset: string, change: (m: Manifest) => void) {
-  const now = library.catalog.releases.find(r => r.asset === asset && !r.retained)!;
+  const now = library.catalog.releases.find(r => r.asset === asset)!;
   const inventory = JSON.parse(library.files.get(servedAt(now, "inventory.json"))!.toString()) as { path: string }[];
   const payload = new Map(inventory.map(f => [f.path, Buffer.from(library.files.get(servedAt(now, f.path))!)])), manifest = JSON.parse(payload.get("manifest.json")!.toString());
   change(manifest); payload.set("manifest.json", Buffer.from(JSON.stringify(manifest)));

@@ -69,7 +69,7 @@ export async function startComponentApp() {
   (window as unknown as { __components: unknown }).__components = { get view() { return view; }, look: () => look, at: () => at, get going() { return going > 0; } };
   const cards = new Map<string, Promise<ComponentCard>>();
   const cardOf = (id: string) => { let c = cards.get(id); if (!c) cards.set(id, c = read<ComponentCard>(`/components/${encodeURIComponent(id)}.json`)); return c; };
-  const release = () => releases.find((r) => r.id === card?.release), people = releases.find((r) => r.peopleUrl && !r.retained);
+  const release = () => releases.find((r) => r.id === card?.release), people = releases.find((r) => r.peopleUrl);
   const partAt = (id?: string) => card?.parts.find((p) => p.id === id), partOn = (node?: string) => card?.parts.find((p) => p.node === node);
   const above = (p: CardPart): CardPart[] => { const q = partAt(p.parent); return q ? [...above(q), q] : []; };
   const hidden = () => (at.hidden ?? "").split(",").filter((id) => partAt(id)?.node), without = (id?: string) => hidden().filter((x) => x !== id && !id?.startsWith(x + "/")).join(",");

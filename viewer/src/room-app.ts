@@ -44,14 +44,14 @@ const kindLabel = (r: RoomRelease) => r.kind === 'station' ? 'Operator station' 
 const displayName = (r: RoomRelease) => r.kind === 'station' ? kindLabel(r) : r.label;
 /** A kind in one plain word, where the kind's words would repeat the name ("Operator desk · Operator desk"). */
 const KIND_WORD: Record<RoomRelease['kind'], string> = { station: 'Station', desk: 'Desk', display: 'Display', equipment: 'Equipment', furniture: 'Furniture' };
-const shortRelease = (release: RoomRelease) => displayName(release) + ' · v' + release.version + (release.retained ? ' (earlier build)' : '');
+const shortRelease = (release: RoomRelease) => displayName(release) + ' · v' + release.version;
 /** A label's first letter small in running text ("and task chair"), unless the label starts with a capitalised word ("LED …"). */
 /** The desk and the seat workstation.add places, found as the server finds them (server/room-model.ts operatorDesk with a
  *  front edge, plainChair): the first current desk with a front edge, an operator's first; the first current plain seat. */
 const DESK_EDGE = 'D_desk_front_edge';
 function workstationParts(releases: readonly RoomRelease[]) {
-  const desks = releases.filter(r => !r.retained && hasRole(r, 'desk') && r.members.some(m => m.id === DESK_EDGE));
-  const desk = desks.find(r => hasRole(r, 'operator')) ?? desks[0], seat = releases.find(r => !r.retained && hasRole(r, 'seat') && !hasRole(r, 'station'));
+  const desks = releases.filter(r => hasRole(r, 'desk') && r.members.some(m => m.id === DESK_EDGE));
+  const desk = desks.find(r => hasRole(r, 'operator')) ?? desks[0], seat = releases.find(r => hasRole(r, 'seat') && !hasRole(r, 'station'));
   return desk && seat ? { desk, seat } : null;
 }
 /** Lengths as the whole page writes them: to the centimetre, with a point (room-controls.ts metresText). */
@@ -852,7 +852,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
       row.setAttribute('aria-pressed', String(chosenRelease === id)); row.querySelector('span')!.append(h('small', null, small));
       if (chosenRelease === id) row.append(icon('check')); picker.append(row);
     };
-    const offered = releases.filter(r => !r.retained);
+    const offered = releases;
     // a desk and its seat as one part (workstation.add), when the library has a desk with a front edge and a plain seat;
     // the row names the two it places
     const parts = workstationParts(releases), desks = !!parts;
@@ -866,7 +866,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
       const newest = versions.length > 1 && versions.every(o => Number(o.version) <= Number(r.version));
       pick(r.id, name, r.kind, (kind === name ? KIND_WORD[r.kind] : kind) + ' · v' + r.version + (newest ? ' (newest)' : ''));
     }
-    if (chosenRelease === WORKSTATION && !desks) chosenRelease = releases.find(r => !r.retained)?.id ?? '';
+    if (chosenRelease === WORKSTATION && !desks) chosenRelease = releases[0]?.id ?? '';
     const asset = chosenRelease === WORKSTATION ? undefined : byRelease.get(chosenRelease)!;
     const base = !asset ? 'Workstation' : kindName(asset);
     let no = 1; while (scene.assets.some(i => i.label === base + ' ' + no) || [...scene.tree.parts.values()].some(x => (x.part as { label?: string }).label === base + ' ' + no)) no++;
@@ -1114,7 +1114,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
     }
     if (view.lampCount(item.id)) controls.append(lampControls(item));
     if (release.seat) controls.append(roomOperatorControls({...personContext(()=>shownAt),item,release}));
-    const versions = select('Installed release', releases.filter(r => !r.retained || r.id === release.id).map(r => ({ value: r.id, label: shortRelease(r) })), release.id);
+    const versions = select('Installed release', releases.map(r => ({ value: r.id, label: shortRelease(r) })), release.id);
     const swap = action('Swap release', () => {
       void write('parts.swap', { part: item.id, release: versions.value }, shownAt).then(ok => { if (!ok) { versions.value = item.release; swap.disabled = true; } });
     }); swap.disabled = true; versions.onchange = () => { swap.disabled = versions.value === item.release; };

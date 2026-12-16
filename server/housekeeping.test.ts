@@ -26,15 +26,13 @@ const root = mkdtempSync(join(tmpdir(), "synergon-house-"));
 let library: Library;
 beforeAll(async () => { library = await loadRoomLibrary(join(root, "lib", "build")); }, 120_000);
 afterAll(() => rmSync(root, { recursive: true, force: true }));
-const current = (lib: Catalogue, asset: string, version = "1") => lib.catalog.releases.find(r => r.asset === asset && r.version === version && !r.retained)!;
-/** An earlier build of a current edition: the same files with another description, kept as a retained build. */
+const current = (lib: Catalogue, asset: string, version = "1") => lib.catalog.releases.find(r => r.asset === asset && r.version === version)!;
+/** An earlier build of a current edition, as an archive may still hold one: the same files with another description. */
 function earlier(lib: Library, asset: string, change: (m: Manifest) => void, version = "1") {
   const now = current(lib, asset, version), inventory = JSON.parse(lib.files.get(servedAt(now, "inventory.json"))!.toString()) as { path: string }[];
   const payload = new Map(inventory.map(f => [f.path, Buffer.from(lib.files.get(servedAt(now, f.path))!)])), manifest = JSON.parse(payload.get("manifest.json")!.toString());
   change(manifest); payload.set("manifest.json", Buffer.from(JSON.stringify(manifest)));
   const { digest } = releaseInventory(payload), pin = asset + "@" + version + "#" + digest;
-  lib.install(pin, payload);
-  lib.catalog.releases.find(r => r.id === pin)!.retained = true;
   // its release, as the archive's release store keeps one for every build it has (the current one's, of this build): an
   // installation's store is given it (installation's put)
   const release = { ...structuredClone(lib.catalog.editions.of(now.id)!), build: pin } as Release;
@@ -132,7 +130,7 @@ describe("the housekeeping of a start", () => {
   const release = join(root, "release");
   beforeAll(() => {
     rig = earlier(library, "rig-b", m => { m.title += " (a build before)"; }); desk = earlier(library, "operator-desk", m => { m.title += " (unused)"; });
-    const shipped = library.catalog.releases.filter(r => !r.retained);
+    const shipped = library.catalog.releases;
     for (const [name, bytes] of library.onDisk()) if (shipped.some(r => name.startsWith(r.digest))) { const path = join(releaseLibrary(release), name); mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, bytes); }
     writeFileSync(join(release, "server", "room-catalog.json"), JSON.stringify(shipped.map(({ id, digest }) => ({ id, digest }))));
     writeFileSync(join(release, "server", "room-roles.json"), JSON.stringify(assetRoles()));
@@ -144,7 +142,7 @@ describe("the housekeeping of a start", () => {
     const put = (b: { digest: string; pin: string; payload: Map<string, Buffer>; release: Release }) => {
       for (const [name, bytes] of b.payload) { const path = join(folder, b.digest, name); mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, bytes); }
       mkdirSync(releasesFolder(folder), { recursive: true }); writeFileSync(join(releasesFolder(folder), b.release.digest + ".json"), canonical(b.release));
-      if (local) { writeFileSync(join(folder, b.digest, ".pin"), b.pin); rmSync(join(folder, b.digest, "inventory.json")); return; }
+      if (local) { writeFileSync(join(folder, b.digest, ".pin"), b.pin); return; }
       mkdirSync(join(folder, "pins"), { recursive: true });
       writeFileSync(join(folder, "pins", createHash("sha256").update(b.pin).digest("hex") + ".json"), JSON.stringify({ id: b.pin, digest: b.digest }));
     };
@@ -180,7 +178,6 @@ describe("the housekeeping of a start", () => {
     expect(records(s)).not.toContain(s.rig.release.digest + ".json");
     expect(records(s)).not.toContain(s.desk.release.digest + ".json");
     expect((await s.get("catalog")).releases.length).toBe(editions.length);
-    expect((await s.get("catalog")).releases.some((r: { retained?: boolean }) => r.retained)).toBe(false);
     // the people's files are served at their own address, also after the other build with the same people went
     const rig = current(s.lib, "rig-b");
     expect(rig.peopleUrl).toMatch(/^\/api\/library\/[0-9a-f]{64}\/$/);

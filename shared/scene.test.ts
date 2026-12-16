@@ -97,11 +97,11 @@ describe("the view", () => {
     expect(v.people[2]!.stand).toMatchObject({ x: 4, y: 4, heading: 370, release: "rig@1#" + "0".repeat(64) });
   });
   test("the server and a viewer draw an edition with the catalogue's first build of it, never a build of another edition", () => {
-    const b = (id: string, retained?: boolean) => ({ id, ...(retained && { retained }) }) as never;
-    const builds = catalogBuilds([b("desk@1#" + digest("1"), true), b("desk@1#" + digest("2")), b("chair@1#" + digest("3")), b("desk@2#" + digest("5")), b("lamp@1#" + digest("4"), true)]);
+    const b = (id: string) => ({ id }) as never;
+    const builds = catalogBuilds([b("desk@1#" + digest("2")), b("desk@1#" + digest("1")), b("chair@1#" + digest("3")), b("desk@2#" + digest("5"))]);
     expect([builds("desk@1"), builds("chair@1"), builds("desk@2")]).toEqual(["desk@1#" + digest("2"), "chair@1#" + digest("3"), "desk@2#" + digest("5")]);
-    // an edition with no current build here, or none at all: nothing
-    expect([builds("lamp@1"), builds("shelf@1")]).toEqual([undefined, undefined]);
+    // an edition with no build here: nothing
+    expect(builds("shelf@1")).toBeUndefined();
   });
   test("an edition this installation has no build of leaves the edition, which no build has", () => {
     expect(view(scene(), () => undefined).assets[0]!.release).toBe("rig@1");

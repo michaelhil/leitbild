@@ -24,7 +24,7 @@ const root = mkdtempSync(join(tmpdir(), "synergon-releases-"));
 let library: Library;
 beforeAll(async () => { library = await loadRoomLibrary(join(root, "lib", "build")); }, 120_000);
 afterAll(() => rmSync(root, { recursive: true, force: true }));
-const shipped = (asset: string) => library.catalog.releases.find(r => r.asset === asset && r.version === "1" && !r.retained)!;
+const shipped = (asset: string) => library.catalog.releases.find(r => r.asset === asset && r.version === "1")!;
 const demo = () => newRoom("00000000-0000-4000-8000-0000000000f1", "T", library.catalog, "demo");
 /** A part of a scene by its id, wherever it is placed in the tree. */
 const partAt = (parts: Record<string, ScenePart>, id: string): ScenePart | undefined => {
@@ -111,10 +111,11 @@ describe("read with the library of today", () => {
     }
     writeFileSync(file, toml);
     const release = editionRelease({ asset: "video-wall", version: "1", lifted, build: digest });
-    const releases = library.catalog.releases.map(r => r.id === now.id ? { ...r, retained: true } : r.id === pin ? { ...r, retained: undefined } : r);
+    // the library of the release with the new build: the build before has gone (server/housekeeping.ts)
+    const releases = library.catalog.releases.filter(r => r.id !== now.id);
     const store = join(root, "store-" + digest.slice(0, 8) + "-" + withWas);
     const others = library.shipped.filter(r => r.id !== "video-wall@1");
-    const catalog: RoomCatalog = { ...library.catalog, releases, shipped: new Set([...library.catalog.shipped!].filter(id => id !== now.id).concat(pin)), editions: openEditions(store, [...others, release]).editions };
+    const catalog: RoomCatalog = { ...library.catalog, releases, editions: openEditions(store, [...others, release]).editions };
     return { catalog, pin };
   }
   /** The demo with the wall's lift set, a page on its screen, a person looking at it; its cables end at the wall's ports. */

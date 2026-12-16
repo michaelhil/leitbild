@@ -161,13 +161,13 @@ function workstationOf(doc: SceneDoc, id: string, label: string, deskId: string,
 }
 // The furnished rooms find what they place by its roles (assets/library.toml), never by an asset's name: the first current
 // edition that states the role, in the library's order (the editions table, server/room-library.ts).
-const current = (catalog: RoomCatalog, ...roles: string[]) => catalog.releases.find(r => !r.retained && roles.every(role => hasRole(r, role)));
+const current = (catalog: RoomCatalog, ...roles: string[]) => catalog.releases.find(r => roles.every(role => hasRole(r, role)));
 /** A desk's front edge: a workstation's seat is placed by it. */
 const EDGE = "D_desk_front_edge";
 /** The operator desk a room or a workstation takes: the first current desk with the role operator, else the first desk;
  *  for a workstation (`edge`), only a desk with a front edge. */
 function operatorDesk(catalog: RoomCatalog, edge = false) {
-  const desks = catalog.releases.filter(r => !r.retained && hasRole(r, "desk") && (!edge || r.members.some(m => m.id === EDGE)));
+  const desks = catalog.releases.filter(r => hasRole(r, "desk") && (!edge || r.members.some(m => m.id === EDGE)));
   return desks.find(r => hasRole(r, "operator")) ?? desks[0];
 }
 /** The first wall display whose mounting height can be set (the joint the rooms set). */
@@ -176,11 +176,11 @@ const adjustable = (walls: RoomRelease[]) => walls.find(r => r.joints.some(j => 
  *  installation opens with the demo only when the library has them (server/room-api.ts). */
 export function demoParts(catalog: RoomCatalog) {
   const station = current(catalog, "station"), display = current(catalog, "display", "freestanding");
-  const walls = catalog.releases.filter(r => !r.retained && hasRole(r, "display") && hasRole(r, "wall-mounted"));
+  const walls = catalog.releases.filter(r => hasRole(r, "display") && hasRole(r, "wall-mounted"));
   return station && display && walls.length ? { station, display, walls } : undefined;
 }
 /** A plain chair: the role seat, and no station (a station is a seat with its own binding, and never a room's chair). */
-const plainChair = (catalog: RoomCatalog) => catalog.releases.find(r => !r.retained && hasRole(r, "seat") && !hasRole(r, "station"));
+const plainChair = (catalog: RoomCatalog) => catalog.releases.find(r => hasRole(r, "seat") && !hasRole(r, "station"));
 /** The furnished rooms' part ids that are spelled like an asset: fixed words, as stored scenes, the agents' scripts and
  *  the wiki know them, whatever asset is placed there. Plain strings only: the name test exempts this one constant. */
 const INSTANCE_IDS = {
@@ -534,7 +534,7 @@ const personRelease = (scene: SceneView, p: RoomPerson) => p.stand ? p.stand.rel
  *  library's first. */
 function peopleRelease(scene: SceneView, catalog: RoomCatalog): string | undefined {
   const own = scene.assets.map(i => catalog.releases.find(r => r.id === i.release)).find(r => r?.people);
-  return own?.id ?? catalog.releases.find(r => r.people && !r.retained)?.id;
+  return own?.id ?? catalog.releases.find(r => r.people)?.id;
 }
 /** Where a person seated at a station stands up: beside the station, facing as it faces (a starting spot for stand). */
 function seatSpot(scene: SceneView, catalog: RoomCatalog, seat: string) {
@@ -913,7 +913,7 @@ function layerList(scene: SceneView, catalog: RoomCatalog, args: LayerArgs = {})
   const mine = (e: { part: string }) => only === undefined || e.part === only;
   const connections = view.connections.filter(c => mine(c.a) || mine(c.b)), ids = new Set(connections.map(c => c.id));
   return { version: scene.version, layer: CABLING,
-    equipment: catalog.releases.filter(r => r.layer === CABLING && !r.retained).map(r => ({ release: r.id, label: r.label,
+    equipment: catalog.releases.filter(r => r.layer === CABLING).map(r => ({ release: r.id, label: r.label,
       ports: (r.ports ?? []).map(p => ({ port: p.id, label: p.label, class: p.class, dir: p.dir, wiring: p.wiring, count: p.count, ...(p.rating !== undefined ? { rating: p.rating } : {}), ...(p.load !== undefined ? { load: p.load } : {}) })) })),
     cableTypes: Object.entries(CABLE_TYPES).map(([id, t]) => ({ carrier: id, ...t, od_mm: cableNumbers(id)?.od, max_m: cableNumbers(id)?.max || null })),
     rules: { fill_limit: CABLING_RULES.fill_limit, voltage: CABLING_RULES.voltage, continuous: CABLING_RULES.continuous },

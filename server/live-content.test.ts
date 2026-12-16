@@ -414,7 +414,7 @@ const keyOf = (d: ReturnType<typeof demo>, source: string) => (d.content!.source
 
 describe("surfaces of the installed releases", () => {
   const surfaces = (asset: string, pose = {}) => {
-    const r = lib.catalog.releases.find(x => x.asset === asset && !x.retained)!;
+    const r = lib.catalog.releases.find(x => x.asset === asset)!;
     const i: AssetPlace = { id: "x", label: "x", release: r.id, x: 0, y: 0, yaw: 0, pose };
     return Object.fromEntries(lib.catalog.surfaces!(i).map(s => [s.screen, s]));
   };
@@ -432,7 +432,7 @@ describe("surfaces of the installed releases", () => {
     expect(surfaces("wall-display").S_screen.flat).toBe(true);
   });
   test("facing follows the placement's yaw", () => {
-    const r = lib.catalog.releases.find(x => x.asset === "wall-display" && !x.retained)!;
+    const r = lib.catalog.releases.find(x => x.asset === "wall-display")!;
     const [s] = lib.catalog.surfaces!({ id: "w", label: "w", release: r.id, x: 3, y: 1, yaw: 90, pose: {} });
     expect(s.facing[0]).toBeCloseTo(0, 6);
     expect(s.facing[1]).toBeCloseTo(-1, 6);

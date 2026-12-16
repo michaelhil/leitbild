@@ -20,7 +20,7 @@ export function testRelease(r: RoomRelease): Release {
 export function testEditions(catalog: Pick<RoomCatalog, "releases">): RoomEditions {
   return {
     of: build => catalog.releases.map(testRelease).find(r => r.build === build),
-    current: edition => { const b = catalog.releases.find(r => !r.retained && editionOfBuild(r) === edition); return b && testRelease(b); },
+    current: edition => { const b = catalog.releases.find(r => editionOfBuild(r) === edition); return b && testRelease(b); },
   };
 }
 /** A hand-made catalogue with its builds' releases. */

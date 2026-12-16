@@ -68,7 +68,7 @@ const KINDS = ["type", "property", "frame", "port"] as const;
 /** What the library answers: every component as this installation has it (what it ships, then what a project brought), all
  *  its editions together. */
 export function answers({ releases, editions }: Pick<RoomCatalog, "releases" | "editions">): Answers {
-  const of = (is: string) => releases.filter((r) => r.asset === is && !r.retained), known = new Map<string, Record<string, Offered> | undefined>();
+  const of = (is: string) => releases.filter((r) => r.asset === is), known = new Map<string, Record<string, Offered> | undefined>();
   const shipped = (is: string) => of(is).flatMap((r) => editions.of(r.id) ?? []);
   const settings = (is: string) => {
     if (known.has(is)) return known.get(is);
