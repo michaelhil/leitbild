@@ -114,3 +114,9 @@ test('an earlier change can be taken back while no later one stands on it', () =
   expect(free(changes(crew(1), add, crew(3)).reverse())).toEqual([true, true, false])
   expect(on({ write: { conditions: { weather: 'rain' } } }, { write: { conditions: { weather: 'snow' } } })).toBe(true); expect(on({ write: { conditions: { weather: 'rain' } } }, { write: { conditions: { light: 'dusk' } } })).toBe(false)
 })
+
+test('a setting that held only what has gone goes as well; what else it held stays', () => {
+  const s = apply(apply(halden, { add: { mast: { is: 'mast' } } }), { alter: { 'ambulance-1': { set: { left: { point: { to: 'mast', view: 'top' } }, both: { one: { to: 'mast' }, two: { to: 'unit-2' } }, many: [{ to: 'mast' }, { to: 'unit-2' }] } } } })
+  const set = apply(s, { remove: ['mast'] }).parts['ambulance-1']!.set!
+  expect('left' in set).toBe(false); expect([set.both, set.many]).toEqual([{ two: { to: 'unit-2' } }, [{ to: 'unit-2' }]])
+})

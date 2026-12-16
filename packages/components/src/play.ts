@@ -30,7 +30,7 @@ const last = (address: string) => { const i = address.lastIndexOf('/'); return [
 function without(v: Value, gone: (address: string) => boolean): Value | undefined {
   if (!refs(v).some(r => gone(r.to))) return v
   if (Array.isArray(v)) return v.flatMap(x => { const y = without(x, gone); return y === undefined ? [] : [y] })
-  if (isObj(v) && !('to' in v)) return keep(v as Record<string, Value>, (_, x) => without(x, gone))
+  if (isObj(v) && !('to' in v)) { const left = keep(v as Record<string, Value>, (_, x) => without(x, gone)); return Object.keys(left).length ? left : undefined }
   return undefined
 }
 /** An event's acts without those that speak of a thing that is gone. */
