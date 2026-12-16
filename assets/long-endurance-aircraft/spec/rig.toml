@@ -18,11 +18,11 @@ budget = { equal_once = true }
 
 [materials]
 shell_paint   = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62, texture = "shell_used.png", tile = 2.5, gain = 0.8081 }   # warm light grey, dull, with faint streaks: wing, tail, ball
-body_used     = { color = "#bebebe", metallic = 0.0, roughness = 0.62, texture = "body_used.png", tile = 1.0, gain = 0.5176 }   # the same on the body, with soot behind the exhaust and an oily belly; the colours are in the picture
-hood_paint    = { color = "#cbc4ae", metallic = 0.0, roughness = 0.66 }   # a shade yellower, for it is glass fibre: hood, radar trough
+body_used     = { color = "#bebebe", metallic = 0.0, roughness = 0.62, texture = "body_used.png", tile = 1.0, gain = 0.5139 }   # the same on the body, with soot behind the exhaust and an oily belly; the colours are in the picture
+hood_paint    = { color = "#cac4b5", metallic = 0.0, roughness = 0.66 }   # a shade yellower, for it is glass fibre: hood, radar trough
 frame_black   = { color = "#26282a", metallic = 0.0, roughness = 0.60 }   # collar, aerials, skid, inlets
 rotor_black   = { color = "#1f2123", metallic = 0.0, roughness = 0.52 }   # propeller
-tyre_black    = { color = "#3a3a3a", metallic = 0.0, roughness = 0.90, texture = "tyre_used.png", tile = 0.30, gain = 0.0423 }   # black with dust; the colours are in the picture
+tyre_black    = { color = "#3d3d3d", metallic = 0.0, roughness = 0.90, texture = "tyre_used.png", tile = 0.30, gain = 0.0469 }   # black with dust; the colours are in the picture
 blade_yellow  = { color = "#e2b420", metallic = 0.0, roughness = 0.50 }   # outer wings, tail tips, blade tips
 box_grey      = { color = "#6b7073", metallic = 0.1, roughness = 0.60 }   # the boxes under the hood
 dish_white    = { color = "#dcdcd6", metallic = 0.0, roughness = 0.50 }

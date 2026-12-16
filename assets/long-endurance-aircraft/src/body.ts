@@ -25,12 +25,10 @@ function body(c: Ctx): Part[] {
   return [k.part("body_used", ...[k.loft(front.map((b) => tub(c, b)), SMOOTH), k.loft(places(c, to, bay).map((b) => whole(c, b)), SMOOTH), ...[true, false].map((over) => k.loft(places(c, bay, end).map((b) => shell(c, b, axis, thick, over)), SMOOTH)), laid(c, k.cylinder(plate, deep, { segments }), end - deep, 0, axis), ...pair(k, cuff), foot].map((m) => soiled(c, m))),
     k.part(BLACK, ...pair(k, ...marks(c)), k.translate(ringOf(k, ri, ro, low, top, segments), [x(c, at), 0, 0]))];
 }
-/** On the left side of the skin: the screws under the hood's joint, the lines and screws of the service doors. */
+/** On the left side of the skin: the screws under the hood's joint and those of the service doors. */
 function marks(c: Ctx): Mesh[] {
-  const k = c.kit, [r, h] = c.arr("body.screw") as Vec2, [thin, step, inside] = c.arr("body.panel_line") as Vec3, on = (back: number, z: number): Vec3 => [x(c, back), side(c, row(c, back), z), z], screw = (back: number, z: number) => { const p = on(back, z); return aim(k, k.cylinder(r, 2 * h, { segments: c.p("body.corners") / 4, bevel: h / 3 }), [p[0], p[1] - h, p[2]], [0, 1, 0]); };
-  const doors = (c.arr("body.panels") as [number, number, number, number][]).flatMap(([a, b, low, top]) => { const n = Math.round((b - a) / step), m = Math.round((top - low) / step), go = (count: number, f: (t: number) => Vec3) => Array.from({ length: count }, (_, i) => f(i / count));
-    const line = [...go(n, (t) => on(mix(a, b, t), low)), ...go(m, (t) => on(b, mix(low, top, t))), ...go(n, (t) => on(mix(b, a, t), top)), ...go(m, (t) => on(a, mix(top, low, t))), on(a, low)];
-    return [k.tubePath(line, thin, { segments: c.p("body.corners") / 5 }), ...[a + inside, (a + b) / 2, b - inside].flatMap((back) => [low + inside, top - inside].map((z) => screw(back, z)))]; });
+  const k = c.kit, [r, h] = c.arr("body.screw") as Vec2, inside = c.p("body.panel_screws"), on = (back: number, z: number): Vec3 => [x(c, back), side(c, row(c, back), z), z], screw = (back: number, z: number) => { const p = on(back, z); return aim(k, k.cylinder(r, 2 * h, { segments: c.p("body.corners") / 4, bevel: h / 3 }), [p[0], p[1] - h, p[2]], [0, 1, 0]); };
+  const doors = (c.arr("body.panels") as [number, number, number, number][]).flatMap(([a, b, low, top]) => [a + inside, (a + b) / 2, b - inside].flatMap((back) => [low + inside, top - inside].map((z) => screw(back, z))));
   return [...(c.arr("body.hood_screws") as number[]).map((back) => screw(back, c.p("body.joint") - c.p("body.hood_under"))), ...doors];
 }
 /** Open behind, where it lies against the body; in front, where it is hardly higher than it is thick, it is nearly solid. */
