@@ -538,8 +538,7 @@ describe("content.move, content.clear, content.restart", () => {
     expect(d.run("content.clear", { source: "page" })).toEqual({ cleared: [{ part: "wall-display", screen: "S_screen" }], removedSources: ["page"] });
     d.run("content.show", { part: "display-a", source: "process-one" });
     const removed = d.run("parts.remove", { part: "display-a" });
-    expect(removed.content.waiting).toEqual([{ part: "display-a", screen: "S_screen" }]);
-    expect(d.run("content.clear", { part: "display-a" }).cleared).toEqual([{ part: "display-a", screen: "S_screen" }]);
+    expect(removed.content.removed).toEqual([{ part: "display-a", screen: "S_screen" }]);
     const all = d.run("content.clear", { part: "desk-a" });
     expect(all.cleared.length).toBe(4);
     expect(all.removedSources).toEqual(["process-one"]);
@@ -599,18 +598,18 @@ describe("content.set", () => {
 });
 
 describe("parts and waiting shows", () => {
-  test("removing the desk keeps its shows and reports them waiting; undo revives them", () => {
+  test("removing the desk takes its shows along and names them; undo brings them back", () => {
     const d = demo();
     d.run("content.show", { part: "desk-a", item: "process-one" });
     const shows = structuredClone(d.content!.shows["desk-a"]);
     const r = d.run("parts.remove", { part: "desk-a" });
-    expect(r.content.waiting.map((w: any) => w.screen).sort()).toEqual(Object.keys(shows).sort());
-    expect(d.content!.shows["desk-a"]).toEqual(shows);
+    expect(r.content.removed.map((w: any) => w.screen).sort()).toEqual(Object.keys(shows).sort());
+    expect(d.content).toBeUndefined();
     const list = d.run("content.list");
-    expect(list.waiting.length).toBe(5);
+    expect(list.waiting).toEqual([]);
     expect(list.screens.some((s: any) => s.part === "desk-a")).toBe(false);
-    expect(d.run("content.list", { part: "desk-a" }).waiting.length).toBe(5);
     d.run("undo");
+    expect(d.content!.shows["desk-a"]).toEqual(shows);
     expect(d.run("content.list").waiting).toEqual([]);
     expect(d.run("content.list", { part: "desk-a" }).screens.filter((s: any) => s.shows).length).toBe(5);
     // A move of the desk is not a content edit: the shows follow it.

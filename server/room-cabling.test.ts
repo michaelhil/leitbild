@@ -116,15 +116,15 @@ describe("editing", () => {
     expect(refused(r, "layer.list", { layer: "piping" })).toBe("unknown_layer");
     expect(refused(r, "layer.set", { raised_floor: { void: -1 } })).toBe("invalid_cabling");
   });
-  test("a removed asset's cables wait (the reply says which) and come back with undo", () => {
+  test("a removed asset's cables go with it (the reply says which) and come back with undo", () => {
     const r = demo();
     const gone = run(r, "parts.remove", { part: "display-a" });
-    expect(gone.result.layer.cabling.waiting).toEqual(["W010", "W011"]);
-    expect(run(gone.record, "layer.list").result.problems.filter((p: any) => p.code === "dangling")).toHaveLength(2);
+    expect(gone.result.layer.cabling.removed).toEqual(["W010", "W011"]);
+    const left = run(gone.record, "layer.list").result; expect([left.waiting, left.problems.filter((p: any) => p.code === "dangling"), Object.keys(gone.record.doc.connections!).includes("W010")]).toEqual([[], [], false]);
     const back = run(gone.record, "undo", {});
-    expect(run(back.record, "layer.list").result.waiting).toEqual([]);
+    expect(back.record.doc.connections).toEqual(r.doc.connections);
   });
-  test("a cable whose part is still there but whose port its new build lacks waits with the package's finding; a removed part's cable says it is not in the scene", () => {
+  test("a cable whose part is still there but whose port its new build lacks waits with the package's finding; a removed part's cable does not", () => {
     const build = (asset: string) => catalog.releases.find(x => x.id.startsWith(asset + "@") && !x.retained)!;
     const supervisor = build("supervisor-desk"), operator = build("operator-desk");
     // the supervisor desk has a video port, the operator desk has none
@@ -146,10 +146,8 @@ describe("editing", () => {
     expect(why.message).not.toContain("which is not in the scene");
     // the same through cablingView, the derivation layer.list reads
     expect(cablingView(viewOf(r, catalog), catalog).problems.find(p => p.subject === id)!.message).toBe(why.message);
-    // a cable whose part is removed still says so
-    const gone = run(r, "parts.remove", { part: "display-a" }).record, after = run(gone, "layer.list").result;
-    expect(after.waiting).toEqual(["W010", "W011", id]);
-    for (const w of ["W010", "W011"]) expect(after.problems.find((p: any) => p.subject === w).message).toBe(w + " waits for display-a, which is not in the scene.");
+    // the cables of a removed part do not wait
+    expect(run(run(r, "parts.remove", { part: "display-a" }).record, "layer.list").result.waiting).toEqual([id]);
   });
   test("moving an asset changes its cables' lengths with no cabling edit", () => {
     const r = demo(), before = run(r, "layer.list").result.connections.find((c: any) => c.id === "W012").length.total;

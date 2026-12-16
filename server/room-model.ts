@@ -12,7 +12,7 @@ import { unwritten, written, type Written } from "../shared/scene-form.ts";
 import { faults } from "../shared/components/src/scene.ts";
 import { view, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
 import { cablingIn, trayClash, foldedIds, held, idOfKey, keyOf, lockChanged, lockChangeOf, relock, removePart, spotOf, writePerson, type LockChange } from "./scene-edit.ts";
-import { cameOrWent, inTheWay, isBack, standing, takeBack, undoable as free, wayBack, type Back } from "./scene-back.ts";
+import { cameOrWent, inTheWay, isBack, standing, takeBack, undoable as free, wayBack, without, type Back } from "./scene-back.ts";
 import { operatorFields,type OperatorPatch } from "../shared/room-person.ts";
 import { roomCommands } from "../shared/room-commands.ts";
 import { editionOf, hasRole, ROOM_PEOPLE_MAX, STANDING, SEATED, seatedAt, roomPoint, effectiveLighting, DEFAULT_LIGHTING, LIGHTING_LIMITS,
@@ -1148,7 +1148,7 @@ function offeredScreen(scene: SceneView, catalog: RoomCatalog, ref: { part: stri
   if (why) throw notOffered(i, screen, why);
   return { asset: i, screen };
 }
-/** Shows that point at a part or S_ member the scene no longer has (they wait and come back with Undo). */
+/** Shows that point at an S_ member the part's model does not have (after a swap), or, in an older scene, at a part that has gone. */
 function waitingShows(scene: SceneView, catalog: RoomCatalog, c: SceneContent) {
   return allShows(c).filter(({ part, screen }) => {
     const i = scene.assets.find(x => x.id === part), r = i && catalog.releases.find(x => x.id === i.release);
@@ -1873,21 +1873,26 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       keys = gone.map(g => g.key); key = keys[0]!;
       guard(record, wire.expectedVersion, keys);
       const people = gone.filter(g => isPerson(g.part)).map(g => ({ id: g.id, label: labelOf(g.part, g.id) }));
-      removePart(draft, root.id);
+      const ids = new Set(gone.map(g => g.id)), shown = allShows(readable(draft)).filter(s => ids.has(s.part)).map(({ part, screen }) => ({ part, screen }));
+      const cables = Object.entries(draft.connections ?? {}).filter(([, k]) => ids.has(k.a.part) || ids.has(k.b.part)).map(([w]) => w);
+      draft = without(draft, root.id);
+      if (shown.length) { const c = editable(draft); pruneSources(c); store(draft, c); }
       lock = lockAfter(draft, []);
       checkTree(draft, catalog);
       validatePeople(dv(), catalog);
-      result = { part: { id, removed: true }, removed: gone.filter(g => !isPerson(g.part)).map(g => g.id), ...(people.length && { people }) };
+      result = { part: { id, removed: true }, removed: gone.filter(g => !isPerson(g.part)).map(g => g.id), ...(people.length && { people }),
+        ...(shown.length && { content: { removed: shown } }), ...(cables.length && { layer: { cabling: { removed: cables } } }) };
     }
-    // A removed or swapped asset keeps its shows: they wait (and come back with Undo).
-    if (wire.id === "parts.remove" || wire.id === "parts.swap") {
-      const now = dv(), gone = new Set([id, ...((result as { removed?: string[] }).removed ?? [])]);
-      const waiting = waitingShows(now, catalog, readable(now)).filter(w => gone.has(w.part)).map(({ part, screen }) => ({ part, screen }));
+    // What the new model has no screen or socket for waits, until the asset is swapped back or it is pointed elsewhere.
+    if (wire.id === "parts.swap") {
+      const now = dv(), waiting = waitingShows(now, catalog, readable(now)).filter(w => w.part === id).map(({ part, screen }) => ({ part, screen }));
       if (waiting.length) result = { ...(result as object), content: { waiting } };
       const cables = cablingView(now, catalog).waiting;
       if (cables.length) result = { ...(result as object), layer: { cabling: { waiting: cables } } };
-      // its design decisions are kept too, for Undo; design.list lists them under removed
-      const kept = wire.id === "parts.remove" ? [...gone].flatMap(g => { const k = designOf(now.design)[g]; return k ? [k] : []; }) : [];
+    }
+    if (wire.id === "parts.remove") {
+      // its design decisions are kept; design.list lists them under removed
+      const now = dv(), kept = (result as { removed: string[] }).removed.flatMap(g => { const k = designOf(now.design)[g]; return k ? [k] : []; });
       if (kept.length) result = { ...(result as object), design: { kept: kept.reduce((n, k) => n + Object.keys(k).length, 0), unsettled: kept.reduce((n, k) => n + Object.values(k).filter(x => !settled(x)).length, 0) } };
     }
   } else if (wire.id === "pose.set" || wire.id === "pose.apply") {
