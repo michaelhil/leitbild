@@ -27,6 +27,8 @@ export interface ComponentCard {
   /** The edition whose model shows it (the catalogue's release id), and the model's outer size in metres. `root`: it has no model
    *  of its own and is this node of another's; only that node and what is under it are drawn. */
   release?: string; root?: string; size?: [number, number, number];
+  /** The model file that shows it, by the first signs of its digest: a picture of it is of this model and of no earlier one. */
+  glb?: string;
   facts: Fact[]; parts: CardPart[]; ports: CardPort[];
   /** How its model is taken apart: one part a step, in this order. */
   ways?: ManifestWay[];
@@ -44,7 +46,8 @@ export interface ComponentCard {
   /** Components that have this one as a part, by id. */
   within?: { id: string; label: string; part: string }[];
 }
-export type CardList = { id: string; label: string; from: string; model: boolean; parts: number }[];
+/** `picture`: the file that shows it in the gallery, beside this list. */
+export type CardList = { id: string; label: string; from: string; model: boolean; parts: number; picture?: string }[];
 
 /** The steps in which a part comes out, counted from 1: its own, or the first and the last of the parts it is made of. Absent: it stays. */
 export function comesOut(card: ComponentCard, part: CardPart): { first: number; last: number } | undefined {

@@ -1,6 +1,6 @@
 ---
 title: The component page
-tldr: The page /components/ shows every component of the library on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work, and runs its simulation. Its address says all that is shown, so any view can be sent as a link.
+tldr: The page /components/ is a gallery with a picture of every component that has a 3-D model, and shows each on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work, and runs its simulation. Its address says all that is shown, so any view can be sent as a link.
 status: living
 updated: 2026-12-15
 tags: [components, viewer, links, jobs, briefing, reach, simulation]
@@ -10,15 +10,14 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
 
 ## TL;DR
 
-- `/components/` lists every component of the library; `/components/#<component>/<part>` opens one, or one of its parts. To make one or
+- `/components/` is a gallery: a picture of every component that has a 3-D model ([below](#the-gallery)); `/components/#<component>/<part>` opens one, or one of its parts. To make one or
   change one, use the Skill `making-components` ([skills](../80-reference/skills-and-agents.md)).
 - **One address, one picture.** Whatever is shown is in the address, for every component: copy it from the address bar or with the link icon
   beside the title, and who opens it sees the same ([below](#links)).
 - The panel is as wide as its edge is dragged; dragged narrow, it folds away, and a tab brings it back.
 - Nothing on the page knows a component by name. Each is one card (`shared/component-card.ts`), written at build from the shared
   library and the model's description file by `generator/component-cards.ts`.
-- The list stands under headings: the workplace, the types of Leitbild's plant simulation, which have no shape, and for each shared
-  component the one it names itself: `[carried.synergon] group = "…"` in its `component.toml` in Leitbild, "Power plant" where it says nothing.
+- The gallery stands under headings: the workplace, and for each shared component the one it names itself: `[carried.synergon] group = "…"` in its `component.toml` in Leitbild, "Power plant" where it says nothing.
   Its card says `shared`, and the tests for shared components go by that, not by the heading. Where the library says that a component runs in an app's demo, the page links to it.
 - **Cut open** and **Take apart** work on any model that has closed solids and a `[ways]` table ([the asset contract](../40-method/asset-contract.md), section 5).
   A cut face is flat and unlit: its part's material colour mixed half and half with one warm section tone, so that what is cut shows at a
@@ -37,6 +36,17 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation]
   it, and whether they can reach it by hand. For work in the open, where the floor is given, it says the same of the place they stand.
 - **Run** starts the component's simulation, where there is one: a few things to set, curves of what follows, and a list of what
   happened, when and why. The list stays, so nobody has to catch a warning before it goes; what is past a limit is coloured on the model.
+
+## The gallery
+
+It takes the whole page; a component that is chosen takes its place, and Back, or **All components**, ends where the gallery stood. The largest
+group comes first, and groups of a single component share a row. The search goes over names and headings.
+
+- **A component without a model is not in it**: at present the types of Leitbild's plant simulation ([below](#the-types-of-the-plant-simulation)). Their own
+  addresses still open, and `/components/index.json` still lists them, with `model: false`.
+- **The pictures** are made by `bun tools/component-pictures.ts`: each component alone, whole, from the side its page shows first, as large as every other's.
+  They are committed, `viewer/components/<component>.<model>.webp`, about 17 kB each. The name carries the first signs of the model's digest, so a changed model
+  needs a new picture, and a browser never shows the old one. A test (`generator/component-cards.test.ts`) fails while one is missing or shows an earlier model.
 
 ## Links
 
@@ -74,9 +84,10 @@ Nothing lists the names. Who shows something new reads `at.<name>` and says `set
 | File | What it does |
 |---|---|
 | `generator/component-cards.ts` | The cards: facts, parts, ports, ways out, jobs, work to see and reach, links to demos |
+| `tools/component-pictures.ts` | The gallery's pictures, photographed on the page itself |
 | `tools/copy-library.ts` | Copies the component package and the plant simulation's types from Leitbild, the master |
 | `viewer/src/component-address.ts` | Reads and writes the address |
-| `viewer/src/component-app.ts` | The page: `go` reads what the address says and tells it in the panel, `picture` shows it; list, card, tools under the picture |
+| `viewer/src/component-app.ts` | The page: `go` reads what the address says and tells it in the panel, `picture` shows it; gallery, card, tools under the picture |
 | `viewer/src/component-view.ts` | The picture: one record, `Look`, says all that is seen (chosen part, what is faded or hidden, the cut, how far each part is out; of what is faded only the nearest surface is drawn, so that a dense model stays clear), and the camera: what it is framed on, or where a hand has put it |
 | `tools/component-links-check.ts` | Opens every kind of view of every component by its address, and compares it with the same view reached by clicking |
 | `viewer/src/component-facts.ts` | How values and units are written |
@@ -186,7 +197,7 @@ block as high as its highest point, which arm and chest may touch: near live par
 
 ## The types of the plant simulation
 
-`shared/plant-types` is a copy of the component types Leitbild's plant simulation solves. They have no shape. A card shows what the
+`shared/plant-types` is a copy of the component types Leitbild's plant simulation solves. They have no shape, and so are not in the gallery. A card shows what the
 simulation falls back on where a plant says nothing, and what each plant has to state. The units are read from the names
 (`liquidDensityKgPerM3`). None of these values has a recorded source, and the page says so at each one. Types that only pass on another
 simulator's readings are left out.

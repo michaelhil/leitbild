@@ -3295,6 +3295,34 @@ Also on their word: gravel is heard when it is dug or poured; the button says *C
 - Left: the diesel injector's own page cuts it slantwise, for its lean is drawn into its shapes.
 - All of it is our own drawing, and the parameters say so. Nothing changed in the facts, the jobs or how a part comes out.
 
+## 2026-12-15 · The component page opens as a gallery
+
+**22:40** — The owner: "I want to have a grid gallery that shows a picture of each component / asset, not just the name. Also take away the components at the end that dont have a model yet". Done ([the gallery](50-implementation/component-page.md#the-gallery)).
+
+- `/components/` is a page of 37 pictures under four headings, on a phone two in a row. A component that is pressed takes its place; Back ends where the gallery stood.
+- The 29 types of the plant simulation, the only ones without a model, are out of it. Their own addresses still open, and the list as data still has them.
+- The pictures are photographed on the component page itself (`bun tools/component-pictures.ts`), each component alone and equally large, 0.6 MB in all, loaded as they come into sight.
+  Each is named after the model it shows, and a test fails while one is missing or shows an earlier model: who changes a model makes its picture again.
+- The first full check found that Back could end at the top: the gallery noted its place from scroll events, and one that comes late finds the gallery gone and reads 0 (11 of 25 times when
+  a component was pressed in the moment of scrolling). The place is now read as the gallery is left, and the check presses in that very moment, ten times.
+
+## 2026-12-16 · The wheel loader's help on to the lorry and the finishing round on looks are live
+
+2b71449, released at 00:05 on the owner's word for both, after one full check without a failure. The check of the looks alone had failed one timed
+part on a busy Mac (a returning visitor saw the first look); on a quiet one, with everything in, it passed. Tried on the public site with real keys:
+no steering on the way to the lorry, 7.8 of 7.8 t on it in 31 s, no page errors; heat exchanger, trip valve, safety valve and switchgear looked at.
+
+- Lesson: three releases waited for each other behind a check that had already failed. Who waits for another's check reads its log, and two
+  finished branches that contain each other go through one check together.
+- Left: in the loader's side cut a few grey specks stand where the exhaust pipe is cut away.
+
+## 2026-12-16 · The gallery of components is live
+
+dc74605, released at 01:34 on the owner's word, after a full check without a failure (26 min). Looked at on the public site at 1440 × 900 and 390 × 844: 37 pictures, none broken,
+no type of the plant simulation among them; a component opens and Back ends where the gallery stood; an old address of a plant type still opens its facts; no page errors.
+
+- Lesson: a place that has to be kept is read at the moment it is left, not noted from scroll events; the last of them can come when the page has already changed.
+
 ## 2026-12-16 · Drones and ground robots: eight plain shapes that fly and drive
 
 - Asked for by the owner on 2026-12-15, plan approved the same day: six drones and two ground robots as shared components, unarmed tasks only. All eight stand on their pages as plain shapes and move.

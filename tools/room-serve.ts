@@ -11,7 +11,7 @@ import type { LayoutShow, LiveApp } from "../shared/room-content.ts";
 import { LOCAL_HOSTS } from "../server/http-guards.ts";
 import { runtimeParams } from "./bundle.ts";
 import { chooseEncoding, compress, compressAnswer } from "../server/compress.ts";
-import { cardFiles } from "../generator/component-cards.ts";
+import { cardFiles, PICTURES, pictures } from "../generator/component-cards.ts";
 import { demoFiles } from "./demo-files.ts";
 import { componentsPage } from "./room-dist.ts";
 import { ROOT } from "./timeline.ts";
@@ -39,6 +39,7 @@ export async function serveRoom({ port, dataDir, emptyLibrary = false, apps, lay
     ["/room.css", join(viewRoot, "room.css")], ["/room-view.css", join(viewRoot, "room-view.css")], ["/component.css", join(viewRoot, "component.css")],
     ["/llms.txt", join(viewRoot, "room-guide.txt")],
     ...readdirSync(join(viewRoot, "home")).filter(f => /\.(jpg|avif)$/.test(f)).map(f => ["/home/" + f, join(viewRoot, "home", f)] as [string, string]),
+    ...pictures().map(f => ["/components/" + f, join(PICTURES, f)] as [string, string]),
     ["/standards/workstation-screening.md", join(ROOT, "wiki", "85-standards", "workstation-screening.md")],
     // the viewing check's pages, where the public release serves them
     ...readdirSync(join(ROOT, "wiki", "85-standards", "checks")).filter(f => f.endsWith(".md")).map(f => ["/standards/checks/" + f, join(ROOT, "wiki", "85-standards", "checks", f)] as [string, string]),
