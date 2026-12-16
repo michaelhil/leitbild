@@ -87,6 +87,8 @@ describe('a shared-screens Run nobody watches', () => {
       expect(resumed.unwatched).toBeUndefined()
       // It plays on from where it stood: only the moments since the play on have passed.
       expect(Date.parse(resumed.currentTime) - Date.parse(held.currentTime)).toBeLessThan(40)
+      // The clock plays on first; its notice follows once the event is written, so wait for it as for the clock.
+      for (let waited = 0; changes.length < 2 && waited < 1_000; waited += 5) await sleep(5)
       expect(changes).toEqual([{ source: 'system', paused: true, unwatched: true }, { source: 'system', paused: false, unwatched: false }])
     })
   }, 120_000)
