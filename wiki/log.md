@@ -3327,7 +3327,7 @@ no type of the plant simulation among them; a component opens and Back ends wher
 
 - Lesson: a place that has to be kept is read at the moment it is left, not noted from scroll events; the last of them can come when the page has already changed.
 
-## 2026-12-16 · Two leftovers on looks: the heat exchanger's front, the injector's cut (on branch looks-leftovers, not released)
+## 2026-12-16 · Two leftovers on looks: the heat exchanger's front, the injector's cut
 
 **02:04** — The heat exchanger's front cover carries seven lettered signs (its name, a name plate with its own figures and no maker, a warning, one at each connection
 in the colour of its pipes) and a pad for the earthing cable; one period less of the pattern in the cut pays for them (147,980 of 150,000 triangles). The diesel's
@@ -3339,3 +3339,23 @@ injector leans as a node and stands upright on its own page, so the cut runs thr
 - Lesson: the first repair, in the function that met the doubled point, only moved the fault to the next one. Mend what makes a wrong thing, not what stumbles over it.
 - Left: cut through the engine, the injector is not seen in its cylinder head although the spec names it `whole`: each of its meshes is judged alone, and most lie
   wholly in the half taken away. The injector's two nuts are solid over empty stud holes, seen in its own cut.
+
+**06:15, live** — 3b10d02, released on the owner's word, after a full check without a failure (88 results, 26 min). The wheel loader's repair for a controller (26f978b) had gone
+live on its own at 06:12; this version holds it. Looked at on the public site: the heat exchanger's signs, the injector's straight cut, the diesel set, switchgear and service water pump
+open without an error, the loader's guest round stands ready with its line about the controller, 37 pictures in the gallery and none broken.
+
+## 2026-12-16 · A guest can load the lorry with a controller
+
+26f978b, released at 06:12 on the owner's word, after a full check without a failure (26 min). It holds what stands above under 01:00: in a guest's lesson the controller drives
+the simple way, and the stick, a trigger or a button starts a run that waits. Tried on the public site: a whole round with a made-up controller, 7.1 t on the lorry in 30 s, and
+one with the keys, 7.9 t in 32 s; no page errors. Nobody has tried a real controller yet.
+
+## 2026-12-16 · Drones and ground robots: eight plain shapes that fly and drive
+
+- Asked for by the owner on 2026-12-15, plan approved the same day: six drones and two ground robots as shared components, unarmed tasks only. All eight stand on their pages as plain shapes and move.
+- One law of flight for six aircraft, one of driving for two vehicles, one part for what they do by themselves ([how they move](78-drones/how-they-move.md)). Range and time in the air held against four real machines.
+- The shared view learned from it: places to look from are named in the spec, things of the world come and go, a fast rotor is the disc it sweeps, and what a person asks for stands until a lever is moved anew.
+- The same night: the heavy lifter, the inspection quadcopter, the first-person-view drone, the caged inspection drone, the supply carrier, the scout and the two aircraft with wings got their fine detail (outline, names and joints unchanged), and blades can have curved edges (`soft` in `generator/rotor.ts`).
+- The first full check failed in three places, none of them a machine: one test used an old form of a call, and two browser checks had only ever met one steered machine. Repaired, and each run again whole.
+- The owner approved the eight outlines in the morning. On the supply carrier the battery packs met the rear board by 10 mm when it hung down: they are 2 cm lower and 4 cm deeper now, of the same volume, and clear it by 10 mm.
+- Not released. Two fresh reviews and a passed full check are still to come ([overview](78-drones/overview.md), [how it was done](78-drones/how-it-was-done.md), [lessons](78-drones/lessons.md)).

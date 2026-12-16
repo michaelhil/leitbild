@@ -29,8 +29,9 @@ const read = async <T>(url: string): Promise<T> => { const r = await fetch(url, 
 const STEP_MS = 340, BACK_MS = 1400;
 /** The same for a joint that goes from end to end. */
 const GO_MS = 600;
-/** A model higher, longer or wider than this (metres) shows a person beside it from the start: without one its size cannot be told. */
-const TALL = 2.5, MAIN = 8;
+/** A model higher, longer or wider than this (metres) shows a person beside it from the start: without one its size cannot be told. So does equipment that is smaller than `SMALL`
+ *  in every way and is not laid in a room, as furniture and sockets are, whose size everybody knows. */
+const TALL = 2.5, SMALL = 1.4, MAIN = 8;
 /** Where a model is seen from first. What a person works at or looks at shows its face to -x (the asset contract: x is the way its
  *  user looks), a seat to +x; a component of no such kind from +x. */
 const sideOf = (r: RoomRelease): Side => r.layer || r.kind === "display" || r.kind === "desk" ? [-.86, .3, 1] : [.86, .3, 1];
@@ -198,7 +199,7 @@ export async function startComponentApp() {
     if (off) row.append(press(`Show ${off} hidden`, false, () => set({ hidden: undefined })));
     refill(tools, row); lift(); drawMove();
   }
-  const tall = () => { const r = release(); return !!r && !card!.root && Math.max(r.height ?? 0, r.footprint.max[0] - r.footprint.min[0], r.footprint.max[1] - r.footprint.min[1]) > TALL; }, stands = () => at.person ? at.person === "yes" : tall();
+  const tall = () => { const r = release(); if (!r || card!.root) return false; const most = Math.max(r.height ?? 0, r.footprint.max[0] - r.footprint.min[0], r.footprint.max[1] - r.footprint.min[1]); return most > TALL || most < SMALL && r.kind === "equipment" && !r.layer; }, stands = () => at.person ? at.person === "yes" : tall();
   /** What the camera is turned to, in words: it moves when they change, and only then. */
   const frame = () => JSON.stringify([at.view, ...(through ? [through.id, at.below, at.who] : run ? ["run"] : work ? [work.job.id, work.at, work.briefing] : ["", at.rest === "shown" ? "" : part?.id, at.cut, at.apart, stands(), poseOf()])]);
   /** The picture as the address says. When the component has just been opened it stands there at once, and nothing plays. `redraw`: the tools
@@ -326,8 +327,8 @@ export async function startComponentApp() {
   const nodes = (places: readonly string[]) => places.flatMap((x) => { const [id, made] = x.split(":"), node = partAt(id)?.node; return node ? [made ? `${node}:${made}` : node] : []; }); let moving: string[] = [];
   function openRun(sim: Simulation, job?: Job) {
     const driven = card!.jobs?.filter((j) => j.begin) ?? [], after = job && driven[driven.indexOf(job) + 1], lesson = job && new Lesson(job, card!, sim, hrefOf({ id: at.id, tab: "jobs" }), after && hrefOf({ id: at.id, job: after.id }));
-    let marked = "{}"; framed &&= "[]"; moving = [...nodes(sim.turns?.parts ?? []), ...Object.values(card!.simulation!.joints ?? {}).map((j) => j.node)]; look = PLAIN;
-    run = startRun(card!, sim, job ? { start: job.begin, eye: at.eye ?? job.view } : at, { stage, release: release(), lesson, row: factOf, note: job ? (c) => { if ("eye" in c) put({ eye: c.eye }); } : put, light: (parts) => draw({ lit: nodes(parts) }), move: (joints, parts, angle) => view?.pose(joints, nodes(parts), angle),
+    let marked = "{}"; framed &&= "[]"; moving = [...nodes((sim.turns ?? []).flatMap((t) => t.parts)), ...Object.values(card!.simulation!.joints ?? {}).map((j) => j.node)]; look = PLAIN;
+    run = startRun(card!, sim, job ? { start: job.begin, eye: at.eye ?? job.view } : at, { stage, release: release(), lesson, row: factOf, note: job ? (c) => { if ("eye" in c) put({ eye: c.eye }); } : put, light: (parts) => draw({ lit: nodes(parts) }), move: (joints, angles) => view?.pose(joints, Object.fromEntries(Object.entries(angles).flatMap(([id, a]) => nodes([id]).map((n) => [n, a])))),
       mark: (parts) => { const now = JSON.stringify(parts); if (now === marked) return; marked = now; draw({ marks: Object.fromEntries(Object.entries(parts).flatMap(([id, grave]) => nodes([id]).map((n) => [n, grave]))) }); } });
     if (lesson) { tell([job.id, "drive"], job.label, home("jobs"), [h("p", "cp-about", job.about)], [lesson.panel()], { cls: "cp-jobscroll", foot: `${job.note} ${run.note}` }); return; }
     tell(["run"], sim.label, home(), run.head, run.body, { cls: "cp-jobscroll cp-run", foot: run.note }); if (run.aside) stage.append(run.aside);
@@ -392,7 +393,7 @@ export async function startComponentApp() {
     if (through) openReach(through); else if (sim && driven && work!.briefing) tell([driven.id, "brief"], BRIEF, home("jobs"), [h("p", "cp-about", driven.about)], new Lesson(driven, card, sim, "").brief(factOf), { cls: "cp-jobscroll", foot: driven.note }); else if (sim) openRun(sim, driven); else if (work) drawJob(); else drawCard();
     const yard = (run as Running | undefined)?.ready; if (yard) {      // a machine that is steered: it stands in a yard of its own, and the model alone is put away
       view?.hide(); ready = beside = undefined; framed = ""; canvas.hidden = move.hidden = true; stage.dataset.state = "loading"; tools.replaceChildren(); note.replaceChildren(h("p", null, "Loading the model."));
-      try { await yard; } catch (e) { if (mine === turn) { note.replaceChildren(h("p", null, "The yard did not open. " + (e instanceof Error ? e.message : ""))); stage.dataset.state = "failed"; } return; }
+      try { await yard; } catch (e) { if (mine === turn) { note.replaceChildren(h("p", null, "The place it moves in did not open. " + (e instanceof Error ? e.message : ""))); stage.dataset.state = "failed"; } return; }
       if (mine === turn) { note.replaceChildren(); stage.dataset.state = "ready"; } return;
     }
     if (!await (ready ??= load(card)) || mine !== turn) return;

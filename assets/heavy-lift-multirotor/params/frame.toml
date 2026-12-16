@@ -1,0 +1,42 @@
+# What carries it all: the ladder of two plates with the arms' hinges, the camera's bracket and the load rail; and the skids.
+
+[frame]
+outline = { value = [[0.40, 0.16], [0.38, 0.18], [-0.38, 0.18], [-0.40, 0.16]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after a picture of a machine without its tank: left half of both plates, seen from above." }
+low = { value = 0.48, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: underside of the lower plate. The upper one ends where the shell begins." }
+plate = { value = 8, unit = "mm", range = 3, class = "assumed", basis = "convention", tier = "layout", evidence = "Own." }
+well = { value = [0.33, 0.33], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the opening in the upper plate that both batteries stand in, 4 mm wider than they are." }
+beam = { value = [0.012, 0.172], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ladder's long sides between the plates [thickness, from the middle]." }
+ribs = { value = [0.19, 0.35], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its rungs, before and behind the middle." }
+
+# where the arms are held: a plate on the shell's side with two ears. What joins it to the frame inside the shell is not drawn.
+[hinge]
+plate = { value = [0.14, 0.008, 0.09], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [length, thickness, height]." }
+ear = { value = [0.04, 0.008], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [radius about the pin, thickness]. The rear arms fold under the front ears with 4 mm to spare." }
+head = { value = [0.012, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the pin's flat heads [radius, height]." }
+
+# heads of screws, all that one sees of them
+[screws]
+head = { value = [0.010, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the usual M6 [across flats, height]." }
+flat = { value = 0.003, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: height of a low head where an arm passes over it with 1.5 mm to spare." }
+frame = { value = [[0.08, 0.171], [0.22, 0.171], [0.32, 0.171]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: up into the lower plate, beside the rails [ahead and behind, aside]." }
+hinge = { value = [0.057, 0.030], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: four in each hinge plate [ahead and behind, above and below the arm's axis]." }
+
+[bracket]
+cheek = { value = [[0.453, 0.453], [0.477, 0.453], [0.477, 0.517], [0.355, 0.517], [0.355, 0.488], [0.405, 0.488], [0.453, 0.500]], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a cheek of the bent plate that holds the pilot's camera, seen from the left [ahead, height]." }
+place = { value = [0.032, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from the middle to a cheek's inner side, its thickness; 2 mm beside the camera." }
+bridge = { value = [0.40, 0.477, 0.511, 0.517], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate between the cheeks [from, to, underside, top]." }
+
+[rail]
+low = { value = 0.45, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: underside of the rails, so top of every load's plate." }
+aside = { value = 0.14, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: two rails, from the middle." }
+size = { value = [0.50, 0.04, 0.003, 0.012], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures of two bars with rows of holes [length, width, wall, width of the slot below]. They hang right under the lower plate." }
+lever = { value = [-0.24, 0.07, 0.01, 0.016], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lever that locks a load, on the outside of each rail [ahead, length, thickness, height]." }
+
+[skids]
+flange = { value = [0.023, 0.008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the foot of a leg against the frame [radius, height]." }
+saddle = { value = [0.021, 0.04, 0.412], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the sleeve in which a leg ends on its runner [radius, length, ahead or behind]." }
+runner = { value = [0.95, 0.40, 0.024, 0.016], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: two straight runners [length, from the middle, height of the axis, radius]. They stand wider than the body, so that loads pass between them." }
+turned_up = { value = [0.035, 0.05, 0.06], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: their ends [how high, over what length, radius of the bend]." }
+shoe = { value = [0.30, 0.12, 0.024], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: rubber shoes, all that touches the ground [before and behind the middle, length, radius]." }
+leg = { value = [[0.375, 0.155], [0.42, 0.40]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: a leg at the frame and at its runner [ahead or behind, aside]." }
+leg_tube = { value = [0.014, 0.025, 0.03], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [radius, how far it goes straight down first, radius of the bend]." }

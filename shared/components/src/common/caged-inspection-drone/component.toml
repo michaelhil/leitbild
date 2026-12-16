@@ -1,0 +1,227 @@
+# A caged drone of 2.35 kg for the inside of tanks, boilers, stacks and tunnels: it bumps along a wall in the dark, without satellites, and goes on. Fictional: no real machine has all these
+# values. Most numbers come from two data sheets and the help pages of the commonest machine of this kind [1] [2] [4] to [8] [11] to [13]. For understanding, planning and practice, never in place of a real manual.
+# Forward is where the camera drum sits. Densities follow once the parts are drawn.
+#
+# Does the value set fit together? (own arithmetic)
+#   weight    the parts below come to 2.35 kg with the scanner and 1.90 without it, both as published.
+#   times     12.5 min at 1.9 kg and 9 at 2.35 give a power that grows with weight to the 1.55.
+#   energy    99 Wh in 12.5 min is 476 W, 250 W for each kilo: three times what the big quadcopter uses. Small rotors in rings are the price for going through a manhole.
+#   way home  at 1.5 m/s the longest way back by itself, 300 m, takes 3 min 20 s: more than a third of the whole flight.
+label = "Caged inspection drone"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weights with and without the scanner."
+
+[properties]
+function = { value = "Goes where nobody should have to: into tanks, boilers, stacks, mills and sewers. A cage of thin rods takes the bumps, strong lamps bring the light, and a turning laser holds it in its place and draws the map as it goes. It brings home a film of every wall and the place of every find.", label = "What it does" }
+layout = { value = "Our own shape from published sizes: the ball of triangles that all the world knows, with two round lamps left and right of the camera, the scanner upright on a short neck, and four shallow rings. One knot of the cage is left out in front for the camera, the one opposite for the battery. It has no legs: it stands on its cage.", label = "How it is built", class = "decided", evidence = "Sizes and weights follow [1] and [2]; lamps beside the camera as two other makers have them. The rest is ours, so that it is nobody's product." }
+not-drawn = { value = ["Hand controller with its screen, second screen, case, charger", "Cable for flying without end, and its box", "Boom that measures how thick a wall is, meters for gas and radiation", "The warmth camera's picture, dust in the beam, sound"], label = "Belongs to it, and not drawn", class = "decided", evidence = "What is seen and touched at the manhole is drawn." }
+# size and weight
+length = { value = "0.46 m", range = 0.02, label = "Length over the cage", class = "decided", evidence = "0.48 m on the commonest one [12], 0.43 on another [3]." }
+width = { value = "0.46 m", range = 0.02, label = "Width over the cage", class = "decided", evidence = "As its length: the cage is round seen from above." }
+height = { value = "0.38 m", range = 0.02, label = "Height, standing on its cage", class = "document", evidence = "[12] 38 cm. The same page also says 13.8 inches, which is 35; pictures show 40." }
+smallest-opening = { value = "0.6 m", range = 0.1, label = "Goes easily through an opening of", class = "decided", evidence = "A manhole. An older type 0.40 m wide went through a hole of 0.45 [10]. That this one takes a careful hand at 0.5 m is our view." }
+mass = { value = "1.9 kg", label = "Weight ready to fly, without its scanner", class = "document", evidence = "[2] 1.96 kg on the sheet of 2026 [1]." }
+mass-with-scanner = { value = "2.35 kg", label = "Weight with its scanner", class = "document", evidence = "[2] 2.45 kg on the sheet of 2026 [1]. This is how it usually flies, and how it is drawn." }
+gross-mass = { value = "2.5 kg", label = "Highest weight at take-off", class = "document", evidence = "[2] Newer ones may weigh 3.3 kg, with a battery twice as big [1]." }
+payload = { value = "0.6 kg", label = "Load at most, the scanner counted in", class = "document", evidence = "[2] 0.15 kg with the scanner on it." }
+battery-energy = { value = "0.099 kWh", unit = "kWh", label = "Energy in the battery", class = "document", evidence = "[11] 99.2 Wh, 4.35 Ah at 22.8 V." }
+# how long it stays up: a time always goes with its weight and its speed
+time-empty = { value = "12.5 min", label = "Time in the air without its scanner", class = "document", evidence = "[11] Over 12 min 30 s. Until the battery is empty, as we read it." }
+time-empty-speed = { value = "0 m/s", label = "Speed for that time", evidence = "Own reading: the sheet names no speed. At the pace it flies inside it uses nearly the same as standing still." }
+time-loaded = { value = "9 min", label = "Time in the air with its scanner", class = "document", evidence = "[11] Over 9 min. Of these 6 or 7 are work, by our estimate: it must be down before the last tenth." }
+time-loaded-mass = { value = "2.35 kg", label = "Weight for that time", class = "document", evidence = "[2] With the scanner." }
+time-loaded-speed = { value = "0 m/s", label = "Speed for that time", evidence = "Own reading, as without the scanner." }
+# how it moves
+top-speed = { value = "7 m/s", label = "Top speed, without help", class = "document", evidence = "[1] In its sport mode; 5 m/s when it only keeps itself level." }
+top-speed-loaded = { value = "7 m/s", range = 1, label = "Top speed with its scanner", evidence = "Own reading: the sheet gives one figure and does not say whether the scanner is on." }
+cruise-speed = { value = "1.5 m/s", label = "Speed with help, holding its place", class = "document", evidence = "[1] The usual way to fly it inside; 2 m/s on the sheet of 2022 [2]. This is what a full lever should ask for." }
+climb-speed = { value = "2 m/s", label = "Climbs at most", class = "document", evidence = "[2] Straight up." }
+sink-speed = { value = "2 m/s", label = "Sinks at most", class = "document", evidence = "[2] Straight down." }
+touch-speed = { value = "2 m/s", label = "Hardest bump it takes", class = "document", evidence = "[2] Straight into a wall, at least a hundred times. Above 3 m/s it breaks. After a bump it levels itself and flies on." }
+greatest-lean = { value = "15 deg", range = 5, label = "Leans at most", evidence = "Own estimate. Looked for and not found. At 7 m/s and 1.9 kg it gives the air drag of a body of 0.17 m²; the outline of the cage is 0.14, and an open cage has less drag than that. So 10 degrees would do for 7 m/s, and the rest is for braking." }
+turn-rate = { value = "15 rpm", unit = "rpm", range = 5, label = "Turns on the spot at most", evidence = "Own estimate, 90 degrees a second. Looked for and not found." }
+greatest-thrust = { value = "45 N", range = 8, label = "Push of all four rotors together, at most", evidence = "Own estimate, published by nobody: 1.8 times the highest weight. Newer ones lift 3.3 kg [1], so at least 32 N." }
+rotors = { value = "4 count", label = "Rotors", class = "document", evidence = "[11] With motors that can turn backwards quickly." }
+rotors-per-arm = { value = "1 count", label = "Rotors in each ring", class = "document", evidence = "[11] Four propellers, four motors, in rings. Another maker has two big ones above each other instead [3]." }
+rotor-diameter = { value = "0.127 m", label = "Diameter of a rotor", class = "document", evidence = "[11] 5 inches." }
+# where it may fly
+link-range = { value = "0.5 km", unit = "km", label = "Reach of the radio link, in sight", class = "document", evidence = "[1] In steel and concrete much less: that it is often gone round two bends is our view. Another maker says 250 m in a concrete sewer [3]." }
+height-limit = { unit = "m", label = "Highest place above the sea" }   # looked for in both sheets, not noted
+wind-limit = { value = "5 m/s", label = "Draught it stands with help", class = "document", evidence = "[2] 7 m/s in its sport mode. A strong draught stops the way home, for the machine takes it for an obstacle [6]. That stacks and filters often draw that much is our view." }
+temperature = { value = [273, 323], unit = "K", label = "Air temperature, lowest and highest", class = "document", evidence = "[11] 0 to 50 °C; its battery 10 to 40. So a boiler has to cool first." }
+crew = { value = "2 count", label = "Crew", class = "decided", evidence = "A pilot, and an inspector who looks at a second screen, in two reports of real jobs [9] [10]. A third stands at the manhole." }
+charge-time = { value = "60 min", label = "Time to charge a battery", class = "document", evidence = "[11] Changing it takes less than 10 s. A tank takes four to ten of them, by our estimate." }
+noise = { value = "83 dB(A)", unit = "dB(A)", label = "Noise", class = "document", evidence = "[11] With its scanner; at which distance is not said. That nobody hears a shout beside it in a steel tank is our view." }
+# what it sees
+view-widest = { value = "114 deg", label = "Widest view, from side to side", class = "document", evidence = "[12] 131 degrees from corner to corner, 4K." }
+zoom = { value = 1, label = "Zoom, times the widest view", class = "document", evidence = "[12] None: a fixed lens. To see more, it flies nearer." }
+camera-tilt = { value = [-90, 90], unit = "deg", label = "Camera tilts, lowest and highest", class = "document", evidence = "[13] Straight down to straight up. To the side it looks only by turning the whole machine." }
+camera-speed = { unit = "rpm", label = "How fast the camera tilts" }   # looked for, not found
+finest-detail = { value = "0.18 mm", unit = "mm", label = "One point of the picture covers, from 30 cm away", class = "document", evidence = "[11] 0.6 mm from 1 m, by our sum: cracks are looked for from near." }
+lamp-power = { value = [20, 40, 100], unit = "W", label = "Lamps: usual, strong, and for a short time", class = "document", evidence = "[12] 20 and 40 W; the 100 W stand only in [2]. 16,000 lumens at the most [11]. Both lamps; or one alone, so that slanting light shows pits and cracks." }
+scanner-range = { value = "45 m", label = "The scanner sees walls up to", class = "document", evidence = "[1] Within about 2 cm. It does not see glass, clear water and thin wires [6]." }
+# what it does by itself: one word each from hold, home, own-track, circle, land, warn, stop, glide, fall, none
+when-link-lost = { value = "own-track", label = "When the link is lost", class = "document", evidence = "[5] Flies back the way it came until the picture is there again, then stops. It also stops when it bumps into something, when the battery is below 10 %, or when it knows less than 5 m of its way." }
+link-wait = { value = "5 s", label = "Holds its place so long first", class = "document", evidence = "[5] Counted down on the screen; the pilot can stop it. That it holds its place meanwhile is our rule: the page does not say." }
+way-back-longest = { value = "300 m", label = "Flies back by itself at most", class = "document", evidence = "[5] Along its own track, so it is always longer than the straight line." }
+when-battery-low = { value = "warn", label = "When the battery is low", class = "document", evidence = "[7] A reminder, no more. The pilot starts the way home [6]; a gauge shows green, then yellow for go now, then red for too late." }
+battery-low = { value = "20 %", unit = "%", label = "Battery low at", class = "document", evidence = "[7] The maker's own figure." }
+home-reserve = { value = [20, 60], unit = "s", label = "The gauge keeps back, by choice", class = "document", evidence = "[6] It takes the shortest way through the map it has drawn, and ends 1 m above the place it started from." }
+when-battery-critical = { value = "warn", label = "When the battery is almost empty", class = "document", evidence = "[7] It says land now; the pilot has to do it. That it would land by itself is written nowhere on these pages." }
+battery-critical = { value = "10 %", unit = "%", label = "Battery almost empty at", class = "document", evidence = "[7] The maker's own figure." }
+when-position-lost = { value = "warn", label = "When it does not know where it is", class = "document", evidence = "[7] A warning that the help has switched itself off; the page names darkness. The rest is our view: thick dust or a smooth pipe can blind its scanner and small cameras too, and it then only stays level, and drifts. It never has satellites." }
+when-fence = { value = "none", label = "At the fence", class = "document", evidence = "[6] Places to stay out of can be marked on the map, but the way home may cross them." }
+before-running = { value = ["Space locked off, cooled, aired, gas measured", "Nobody inside", "Rods, knots and blades whole, no loose tie in a ring", "Battery warm, its lever shut", "Scanner and glass clean", "Lamp at the tail lit, picture on both screens", "Agreed who says stop"], label = "Before it takes off", evidence = "Our own short list, after the maker's help pages and two reports of jobs [9] [10]." }
+sources = { value = [
+  "[1] Maker's data sheet of a caged inspection drone, 2026, opened once and not read a second time, https://mfe-is.com/wp-content/uploads/2026/11/flyability-elios-3-technical-specifications.pdf, read",
+  "[2] The same maker's data sheet of 2022, opened once and not read a second time, https://nexxis.com/wp-content/uploads/sites/3/2022/06/20220519_E3_Tech_Spec_web_version.pdf, read",
+  "[3] Another maker's data sheet, 2024, opened once and not read a second time, https://testekndt.net/wp-content/uploads/2024/08/ASIOX-Specification_July_2024.pdf, read",
+  "[4] The first maker's help page on care and wear, https://knowledge.flyability.com/aircraft/elios-3/elios-3-maintenance, read",
+  "[5] The same, on a lost signal, https://knowledge.flyability.com/aircraft/elios-3/elios-3-feature-details/elios-3-return-to-signal-user-guide.md, read",
+  "[6] The same, on flying home, https://knowledge.flyability.com/aircraft/elios-3/elios-3-feature-details/elios-3-return-to-home-and-resume-inspection-user-guide.md, read",
+  "[7] The same, on its warnings, https://knowledge.flyability.com/aircraft/elios-3/elios-3-troubleshooting/elios-3-warning-messages.md, read",
+  "[8] The same, on its lamps, https://knowledge.flyability.com/aircraft/elios-3/elios-3-feature-details/elios-3-led-patterns.md, read",
+  "[9] Report of a job in a storage tank, https://mfe-is.com/en_ca/inspectors-use-elios-3-for-the-first-time-in-a-storage-tank/, read",
+  "[10] Report of jobs in a power station, with the type before it, https://nexxis.com/case-study-elios-2-delivering-successful-power-station-mill-inspections/, read",
+  "[11] A dealer's page of the first maker's machine, with its data, https://mfe-is.com/?p=255006, read",
+  "[12] A second dealer's page of it, https://nexxis.com/product/elios-3-inspection-drone/, read",
+  "[13] A third dealer's page of it, https://www.xboom.in/shop/drones/elios-3, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Drones and ground vehicles"
+
+# ---- cage and body
+[types.cage]
+is = "machine-part"
+label = "Cage"
+[types.cage.properties]
+function = { value = "Takes every bump and rolls along a wall, and keeps the rotors away from it. Thin rods in triangles, joined by soft knots; a broken rod is cut out and a new one tied in. Rubber mounts hold it clear of the machine." }
+material = "Carbon fibre rods, moulded rubber-like knots"
+mass = { value = "0.18 kg", range = 0.05 }
+density = { value = "1380 kg/m3", class = "computed", evidence = "0.18 kg over the 0.13 l its closed shape holds as drawn." }
+removable = false
+daily-check = "Broken rods, loose knots. A hole that a ring could reach through: do not start."
+
+[types.frame]
+is = "machine-part"
+label = "Frame with four rings"
+[types.frame.properties]
+function = { value = "The body. Its rings guard the rotors and guide their air, its arms carry the motors, its middle holds everything else." }
+material = "Carbon fibre cloth in resin"
+mass = { value = "0.45 kg", range = 0.12 }
+density = { value = "400 kg/m3", class = "computed", evidence = "0.45 kg over the 1.1 l its closed shape holds as drawn; really it is hollow." }
+removable = false
+
+[types.electronics]
+is = "machine-part"
+label = "Electronics under their cover"
+[types.electronics.properties]
+function = { value = "Steers the motors, works out from scanner and small cameras where it is, keeps film and map. Fins give its warmth to the air of the rotors." }
+material = "Metal with fins, light plastic cover"
+mass = { value = "0.25 kg", range = 0.08 }
+density = { value = "1090 kg/m3", class = "computed", evidence = "0.25 kg over the 0.23 l its closed shape holds as drawn." }
+removable = false
+
+[types.tail-lamp]
+is = "machine-part"
+label = "Lamps that show where it is"
+[types.tail-lamp.properties]
+function = { value = "Red on the left, green on the right, a white bar behind. No flash on top: in dust it would blind the camera. The real one shows its state and its battery by the colour of a lamp [8]; ours shows them on the screen." }
+material = "Light-emitting diodes under clear plastic"
+removable = false
+
+[types.link-aerial]
+is = "machine-part"
+label = "Link aerial"
+[types.link-aerial.properties]
+function = { value = "Two upright black fins behind, just inside the cage. They carry picture and commands." }
+material = "Black plastic"
+count = "2 count"
+removable = false
+
+# ---- drive
+[types.motor]
+is = "machine-part"
+label = "Motor"
+[types.motor.properties]
+function = { value = "Turns one propeller, in the middle of its ring. It can turn backwards in an instant, which rights the machine after a bump. Changed after 50 hours." }
+material = "Black aluminium, copper windings"
+mass = { value = "0.04 kg", range = 0.01 }
+density = { value = "6780 kg/m3", class = "computed", evidence = "0.04 kg over the 0.01 l its closed shape holds as drawn." }
+count = "4 count"
+removable = false
+
+[types.propeller]
+is = "machine-part"
+label = "Propeller"
+[types.propeller.properties]
+function = { value = "Small and very fast, some 18,000 turns a minute by our sum. Three blades in ours; how many the real ones have was looked for and not found. Changed after 10 hours of flying, with one nut [4]." }
+material = "Plastic"
+mass = { value = "0.007 kg", range = 0.002 }
+density = { value = "1790 kg/m3", class = "computed", evidence = "0.007 kg over the 0.00 l its closed shape holds as drawn." }
+count = "4 count"
+removable = false
+daily-check = "Scratches, dented edges: change it. Sharp: wear gloves."
+
+[types.battery]
+is = "machine-part"
+label = "Battery"
+[types.battery.properties]
+function = { value = "Slides in from behind through the gap in the cage, under the machine, and is held by an orange lever. A new one is in within ten seconds, and the machine flies back to where it stopped." }
+material = "Lithium cells in a black ribbed plastic case, orange lever"
+mass = { value = "0.62 kg", class = "document", evidence = "[11] 620 g, the usual one; a bigger one weighs 1.1 kg [1]." }
+removable = true
+daily-check = "Swollen, cracked or wet: do not use it."
+before-lifting = { value = ["On the ground, motors stopped", "Outside the space, or at the manhole"] }
+before-refitting = { value = ["Between 20 and 25 °C", "Fully charged"] }
+
+# ---- what looks
+[types.camera-drum]
+is = "machine-part"
+label = "Camera drum"
+[types.camera-drum.properties]
+function = { value = "Tilts from straight down to straight up and holds three eyes: the film camera, a coarse warmth camera that shows hot spots but no cracks, and a small laser for the distance." }
+material = "Light grey plastic, coated glass"
+mass = { value = "0.11 kg", range = 0.04 }
+density = { value = "840 kg/m3", class = "computed", evidence = "0.11 kg over the 0.13 l its closed shape holds as drawn." }
+removable = false
+daily-check = "Glass clean: one thumb print spoils the whole job."
+
+[types.lamp]
+is = "machine-part"
+label = "Work lamp"
+[types.lamp.properties]
+function = { value = "A short drum set with rows of light-emitting diodes left and right of the camera. Only those rows shine that light what the camera looks at. Outside, they are the only thing seen of it in the dark." }
+material = "Light-emitting diodes under clear plastic, bare metal ends"
+mass = { value = "0.05 kg", range = 0.02 }
+density = { value = "1120 kg/m3", class = "computed", evidence = "0.05 kg over the 0.04 l its closed shape holds as drawn." }
+count = "2 count"
+removable = false
+
+[types.scanner]
+is = "machine-part"
+label = "Scanner"
+[types.scanner.properties]
+function = { value = "A laser that turns and measures the room all round. With it the machine stays where it is, finds its way back, and draws the map in which every find has its place. Four screws hold it; it is changed on a bench, with part of the cage open." }
+material = "Bare aluminium, black glass band"
+mass = { value = "0.45 kg", range = 0.02, class = "computed", evidence = "2.35 less 1.90 kg [2]." }
+density = { value = "1060 kg/m3", class = "computed", evidence = "0.45 kg over the 0.42 l its closed shape holds as drawn." }
+removable = false
+daily-check = "Band clean and dry."
+
+[parts]
+cage = { is = "./cage" }
+frame = { is = "./frame" }
+electronics = { is = "./electronics" }
+tail-lamp = { is = "./tail-lamp" }
+link-aerial = { is = "./link-aerial" }
+motor = { is = "./motor" }
+propeller = { is = "./propeller" }
+battery = { is = "./battery" }
+camera-drum = { is = "./camera-drum" }
+lamp = { is = "./lamp" }
+scanner = { is = "./scanner" }

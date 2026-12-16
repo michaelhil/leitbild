@@ -13,7 +13,7 @@ const tank = { label: "Fill the tank", about: "", note: "", misses: [], needs: {
   begin(values, start) { let time = 0, level = start === "half" ? 500 : 0, settings = { tap: "open" }; return { get time() { return time; }, get settings() { return settings; }, cannot() {}, set(c) { settings = { ...settings, ...c }; }, go(s) { time += s; if (settings.tap === "open") level += s; }, read: () => ({ level }), notes: () => [{ t: 0, text: "Begun." }] }; } };
 window.open = (shown = {}, more = {}) => {
   window.run?.stop(); const moves = window.moves = []; document.body.replaceChildren();
-  const run = window.run = startRun({ simulation: { values: more.values ?? {}, own: [], joints: { J_float: { by: "level", times: .001, node: "C_float" } } } }, { ...tank, ...more }, shown, { row() {}, light() {}, mark() {}, note() {}, move: (joints, parts, angle) => moves.push({ ...joints, parts, angle }) });
+  const run = window.run = startRun({ simulation: { values: more.values ?? {}, own: [], joints: { J_float: { by: "level", times: .001, node: "C_float" } } } }, { ...tank, ...more }, shown, { row() {}, light() {}, mark() {}, note() {}, move: (joints, angles) => moves.push({ ...joints, angles }) });
   document.body.append(...run.head, ...run.body, ...run.bar);
 };
 window.press = (text) => [...document.querySelectorAll("button")].find((b) => b.textContent === text).click();`);
@@ -34,7 +34,7 @@ test("the joint stands where the reading says, in the joint's own unit, also whi
   expect(Math.abs(now.joint * 1000 - level(now.text))).toBeLessThanOrEqual(.5);
   const then = await at("document.querySelector('.cp-read').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' })); document.querySelector('.cp-read').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }))");
   expect(then.joint).toBeLessThan(now.joint); expect(Math.abs(then.joint * 1000 - level(then.text))).toBeLessThanOrEqual(.5);
-  expect(await page.evaluate("run.stop(); moves.at(-1)")).toEqual({ parts: [], angle: 0 });      // all as it was built
+  expect(await page.evaluate("run.stop(); moves.at(-1)")).toEqual({ angles: {} });      // all as it was built
 });
 test("a simulation runs at the speeds it names, the first at the start, and at 1, 10 and 60 times where it names none", async () => {
   await page.evaluate("open()"); expect(await speeds()).toEqual([["1×", "As fast as life", "true"], ["10×", "10 times faster than life", "false"], ["60×", "60 times faster than life", "false"]]);

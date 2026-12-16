@@ -7,8 +7,8 @@
 export interface Need { fact: string; unit: string; least: number; most: number; own?: true; as?: "list" | "limits" }
 export type Values = Readonly<Record<string, number | readonly number[]>>;
 /** One thing a person sets: one of a few named positions. `by`: the keys and buttons that choose it while the machine is steered, named as in `Control`;
- *  one that stands at several options goes on to the next of them. `short`: the word for it where there is room for no more than one. */
-export interface Setting { id: string; label: string; short?: string; options: readonly { id: string; label: string; by?: readonly string[] }[] }
+ *  one that stands at several options goes on to the next of them. `short`: the word for it, or for one of its positions, where there is room for no more than one. */
+export interface Setting { id: string; label: string; short?: string; options: readonly { id: string; label: string; short?: string; by?: readonly string[] }[] }
 export type Settings = Readonly<Record<string, string>>;
 /** One thing a person reads, drawn over time from `from` to `to` (in `unit`), or as far as it goes: at most to `end`, beyond which the
  *  simulation means nothing. `part`: where on the component it is, `made`: only what is of this material there. `marks`: needs that are limits, the last the gravest; `low`: it is
@@ -78,8 +78,9 @@ export interface Simulation {
   /** The levers and pedals, for one that a person steers while it runs. */
   controls?: readonly Control[];
   /** The parts that turn on and on with a reading in revolutions a minute, each about the axis of the joint it hangs on, or about its own
-   *  upright one where it hangs on none. */
-  turns?: { by: string; parts: readonly string[] };
+   *  upright one where it hangs on none: in groups, each with the reading it turns with.
+   *  A part that is there several times, each on a joint of its own (four propellers), turns at every place. */
+  turns?: readonly { by: string; parts: readonly string[] }[];
   /** The reading of each voice, for one that a person steers. The page makes the sounds; whatever they tell has to be seen too. */
   sounds?: Readonly<Partial<Record<Voice, string>>>;
   /** What the machine's own screen shows, the node `on` of its model: one or two readings, and while the reading `back` is below nought what its rear camera sees. */

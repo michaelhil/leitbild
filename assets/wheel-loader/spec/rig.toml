@@ -98,6 +98,7 @@ parent = "C_rear_camera"
 label = "What the rear camera looks from; x the way it looks, z up"
 pos = ["-rear_camera.size[0]", "0", "0"]
 rpy = ["0", "rear_camera.down", "pi"]
+view = { label = "Rear", high = "rear_camera.high", mirror = true, look = true }
 [nodes.C_ladders_and_decks]
 parent = "C_rear_frame"
 group = "rear"
@@ -143,6 +144,7 @@ pos = ["seat.place[0] + layout.drawn[0]", "seat.place[1]", "0"]
 parent = "C_operator_seat"
 label = "Eye of the operator, seated; x the way they look, z up"
 pos = ["eye.place[0] - seat.place[0]", "0", "eye.place[1]"]
+view = { label = "Cab", across = "eye.across", high = ["eye.high[0]", "eye.high[1]"], head = true }
 [nodes.C_loader_lever]
 from = [-50, 35]
 parent = "C_operator_seat"

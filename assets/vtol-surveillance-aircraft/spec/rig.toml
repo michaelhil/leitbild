@@ -1,0 +1,101 @@
+# A survey aircraft that takes off upright: a long thin wing, two booms with four upright rotors, a roof-shaped tail that closes them, a short egg of a body with a
+# camera ball under its chin, and a bare engine with a propeller behind it. Its facts are the shared component's (shared/components/src/common/vtol-surveillance-aircraft);
+# a size that is drawn too names its fact (`fact` in params/).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground midway between the front and the rear lift rotors; X points forward, Y to the left.
+# In params/ lengths along the machine count BACK from the front edge of the middle wing (minus is ahead of it), so here x = layout.front - that.
+# Names: the component's part "lift-rotor" is the node C_lift_rotor. What turns at several places is one node for the kind with one node a place under it, each on a
+# joint of its own: the flight (simulations/flight/rows.ts) turns the lift rotors by one reading and the propeller by another, and moves J_camera_pan and
+# J_camera_tilt. Ailerons and tail flaps have joints for the hand; no run moves them yet.
+#
+# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out, marks and dirt among it, stands at the top of the looks sheet.
+
+asset = "vtol-surveillance-aircraft"
+title = "Survey aircraft, vertical take-off"
+frame = "Metres, right-handed, Z up. The origin is on the ground midway between the front and the rear lift rotors; X points forward, Y to the left."
+groups = ["wing", "booms", "body"]
+stage = { min = [-1.8, -2.4, -0.1], max = [1.4, 2.4, 1.2] }
+budget = { equal_once = true }
+
+[materials]
+# Grey shell, blacks a step apart; orange is what a hand moves, yellow is what has to be seen from afar.
+shell_paint   = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62 }   # warm light grey, matt: body, wing, tail, ball
+frame_black   = { color = "#26282a", metallic = 0.0, roughness = 0.60 }   # matt paint: motors, collar, aerials
+carbon_black  = { color = "#34373a", metallic = 0.1, roughness = 0.40 }   # satin: booms, legs
+rotor_black   = { color = "#1f2123", metallic = 0.0, roughness = 0.52 }   # blades, bells, clamps
+blade_yellow  = { color = "#e2b420", metallic = 0.0, roughness = 0.50 }   # outer wings, blade tips, ridge
+hand_orange   = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # battery handles, filler cap
+battery_dark  = { color = "#414548", metallic = 0.0, roughness = 0.65 }
+gloss_black   = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # the ball's windows
+lens_glass    = { color = "#262c3f", metallic = 0.50, roughness = 0.10 }   # coated glass
+bare_alu      = { color = "#aeb1b3", metallic = 0.8, roughness = 0.42 }   # engine
+can_brown     = { color = "#6f5f51", metallic = 0.6, roughness = 0.55 }   # the silencer, stained by heat
+lamp_red      = { color = "#8e1512", metallic = 0.0, roughness = 0.25, emissive = "#ff2a1a" }   # left
+lamp_green    = { color = "#0f6e3a", metallic = 0.0, roughness = 0.25, emissive = "#19e070" }   # right
+lamp_white    = { color = "#e8e6df", metallic = 0.0, roughness = 0.25, emissive = "#fff3df" }   # behind, and the flash on the ridge
+
+[nodes]
+C_vtol_surveillance_aircraft = { label = "Survey aircraft, vertical take-off", assembly = true }
+D_floor = { parent = "C_vtol_surveillance_aircraft", label = "Ground, midway between the lift rotors" }
+# ---- body, camera, engine
+C_pod = { parent = "C_vtol_surveillance_aircraft", group = "body", label = "Body", from = [40, 15] }
+C_camera_ball = { parent = "C_vtol_surveillance_aircraft", group = "body", label = "Camera ball", joints = ["J_camera_pan"], from = [25, -5] }
+C_camera_eye = { parent = "C_camera_ball", group = "body", label = "Ball with its windows", joints = ["J_camera_tilt"] }
+D_camera = { parent = "C_camera_eye", label = "What the camera looks from; x the way it looks, z up", pos = ["camera.eye * cos(camera.toward[0][1]) * cos(camera.toward[0][0])", "camera.eye * cos(camera.toward[0][1]) * sin(camera.toward[0][0])", "camera.eye * sin(camera.toward[0][1])"], view = { label = "Camera", across = "camera.across", zoom = "zoom" } }
+C_engine = { parent = "C_vtol_surveillance_aircraft", group = "body", label = "Engine with generator and silencer", from = [150, 10] }
+C_propeller = { parent = "C_vtol_surveillance_aircraft", group = "body", label = "Propeller", joints = ["J_propeller"], from = [155, 10] }
+C_aerials = { parent = "C_vtol_surveillance_aircraft", group = "body", label = "Aerials and air speed tube" }
+# ---- the wing in three parts, the tail
+C_centre_wing = { parent = "C_vtol_surveillance_aircraft", group = "wing", label = "Middle wing" }
+C_outer_wing = { parent = "C_vtol_surveillance_aircraft", group = "wing", label = "Outer wings", assembly = true }
+C_outer_wing_left = { parent = "C_outer_wing", group = "wing", label = "Outer wing, left" }
+D_lamp_left = { parent = "C_outer_wing_left", label = "Red lamp, left; x the way it shines", pos = ["layout.front - outer.back[4] - wing.lamp_at * outer.chord[4]", "wing.span / 2", "wing.chord_line + outer.up[4]"], rpy = ["0", "0", "pi / 2"] }
+C_aileron_left = { parent = "C_outer_wing_left", group = "wing", label = "Aileron, left", joints = ["J_aileron_left"] }
+C_outer_wing_right = { parent = "C_outer_wing", group = "wing", label = "Outer wing, right" }
+D_lamp_right = { parent = "C_outer_wing_right", label = "Green lamp, right; x the way it shines", pos = ["layout.front - outer.back[4] - wing.lamp_at * outer.chord[4]", "-wing.span / 2", "wing.chord_line + outer.up[4]"], rpy = ["0", "0", "-pi / 2"] }
+C_aileron_right = { parent = "C_outer_wing_right", group = "wing", label = "Aileron, right", joints = ["J_aileron_right"] }
+C_tail = { parent = "C_vtol_surveillance_aircraft", group = "wing", label = "Tail", from = [150, 25] }
+D_lamp_flash = { parent = "C_tail", label = "White flash on the ridge", pos = ["layout.front - (layout.length + pod.rows[0][0] - tail.chord - tail.swept) - tail.swept - tail.flash[0]", "0", "layout.height"] }
+C_tail_flap_left = { parent = "C_tail", group = "wing", label = "Tail flap, left", joints = ["J_tail_flap_left"] }
+C_tail_flap_right = { parent = "C_tail", group = "wing", label = "Tail flap, right", joints = ["J_tail_flap_right"] }
+# ---- booms with what sits on them
+C_boom = { parent = "C_vtol_surveillance_aircraft", group = "booms", label = "Booms" }
+D_lamp_tail = { parent = "C_boom", label = "White lamp behind, left boom; x the way it shines", pos = ["layout.front - boom.to - boom.lamp", "boom.out", "boom.high"], rpy = ["0", "0", "pi"] }
+C_lift_battery = { parent = "C_vtol_surveillance_aircraft", group = "booms", label = "Lift batteries" }
+C_lift_motor = { parent = "C_vtol_surveillance_aircraft", group = "booms", label = "Lift motors" }
+C_lift_rotor = { parent = "C_vtol_surveillance_aircraft", group = "booms", label = "Lift rotors", assembly = true }
+C_lift_rotor_front_left = { parent = "C_lift_rotor", group = "booms", label = "Lift rotor, front left", joints = ["J_lift_rotor_front_left"] }
+C_lift_rotor_front_right = { parent = "C_lift_rotor", group = "booms", label = "Lift rotor, front right", joints = ["J_lift_rotor_front_right"] }
+C_lift_rotor_rear_left = { parent = "C_lift_rotor", group = "booms", label = "Lift rotor, rear left", joints = ["J_lift_rotor_rear_left"] }
+C_lift_rotor_rear_right = { parent = "C_lift_rotor", group = "booms", label = "Lift rotor, rear right", joints = ["J_lift_rotor_rear_right"] }
+C_legs = { parent = "C_vtol_surveillance_aircraft", group = "booms", label = "Legs with their skid tubes" }
+
+[joints]
+# the ball: round to the left, then up; nought looks ahead and level
+J_camera_pan = { type = "revolute", axis = [0, 0, 1], pos = ["layout.front - camera.at[0]", "0", "camera.at[1]"], lower = "-camera.pan", upper = "camera.pan", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Right", "Left"] }
+J_camera_tilt = { type = "revolute", axis = [0, -1, 0], lower = "camera.tilt[0]", upper = "camera.tilt[2]", neutral = "camera.tilt[1]", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"] }
+# the lift rotors, each the way it works: neighbours against each other. Nought: blades in line with the boom
+J_lift_rotor_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["layout.front - rotor.back[0]", "boom.out", "rotor.disc"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_lift_rotor_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["layout.front - rotor.back[0]", "-boom.out", "rotor.disc"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_lift_rotor_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["layout.front - rotor.back[1]", "boom.out", "rotor.disc"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_lift_rotor_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["layout.front - rotor.back[1]", "-boom.out", "rotor.disc"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+# laid over, so that its axis points ahead and its air goes back
+J_propeller = { type = "revolute", axis = [0, 0, 1], pos = ["layout.front - propeller.back", "0", "engine.high"], rpy = ["0", "pi / 2", "0"], lower = "-propeller.turn", upper = "propeller.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+# flaps: y lies along the hinge, plus is the rear edge down
+J_aileron_left = { type = "revolute", axis = [0, -1, 0], pos = ["layout.front - aileron.axis * (outer.chord[0] + (outer.chord[1] - outer.chord[0]) * (aileron.from - outer.out[0]) / (outer.out[1] - outer.out[0]))", "aileron.from", "wing.chord_line + outer.up[1] * (aileron.from - outer.out[0]) / (outer.out[1] - outer.out[0]) + 4 * wing.camber * aileron.axis * (1 - aileron.axis) * (outer.chord[0] + (outer.chord[1] - outer.chord[0]) * (aileron.from - outer.out[0]) / (outer.out[1] - outer.out[0]))"], rpy = ["atan2(outer.up[1] + 4 * wing.camber * aileron.axis * (1 - aileron.axis) * (outer.chord[1] - outer.chord[0]), sqrt((outer.out[1] - outer.out[0]) * (outer.out[1] - outer.out[0]) + aileron.axis * aileron.axis * (outer.chord[1] - outer.chord[0]) * (outer.chord[1] - outer.chord[0])))", "0", "atan2(aileron.axis * (outer.chord[1] - outer.chord[0]), outer.out[1] - outer.out[0])"], lower = "-aileron.most", upper = "aileron.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+J_aileron_right = { type = "revolute", axis = [0, -1, 0], pos = ["layout.front - aileron.axis * (outer.chord[0] + (outer.chord[1] - outer.chord[0]) * (aileron.from - outer.out[0]) / (outer.out[1] - outer.out[0]))", "-aileron.from", "wing.chord_line + outer.up[1] * (aileron.from - outer.out[0]) / (outer.out[1] - outer.out[0]) + 4 * wing.camber * aileron.axis * (1 - aileron.axis) * (outer.chord[0] + (outer.chord[1] - outer.chord[0]) * (aileron.from - outer.out[0]) / (outer.out[1] - outer.out[0]))"], rpy = ["-atan2(outer.up[1] + 4 * wing.camber * aileron.axis * (1 - aileron.axis) * (outer.chord[1] - outer.chord[0]), sqrt((outer.out[1] - outer.out[0]) * (outer.out[1] - outer.out[0]) + aileron.axis * aileron.axis * (outer.chord[1] - outer.chord[0]) * (outer.chord[1] - outer.chord[0])))", "0", "-atan2(aileron.axis * (outer.chord[1] - outer.chord[0]), outer.out[1] - outer.out[0])"], lower = "-aileron.most", upper = "aileron.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+J_tail_flap_left = { type = "revolute", axis = [0, -1, 0], pos = ["layout.front - (layout.length + pod.rows[0][0] - tail.chord - tail.swept) - tail.swept * tail.flap[0] - tail.axis * tail.chord", "boom.out * (1 - tail.flap[0])", "boom.high + tail.high * tail.flap[0]"], rpy = ["-atan2(tail.high, sqrt(boom.out * boom.out + tail.swept * tail.swept))", "0", "-atan2(tail.swept, boom.out)"], lower = "-tail.most", upper = "tail.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+J_tail_flap_right = { type = "revolute", axis = [0, -1, 0], pos = ["layout.front - (layout.length + pod.rows[0][0] - tail.chord - tail.swept) - tail.swept * tail.flap[0] - tail.axis * tail.chord", "-boom.out * (1 - tail.flap[0])", "boom.high + tail.high * tail.flap[0]"], rpy = ["atan2(tail.high, sqrt(boom.out * boom.out + tail.swept * tail.swept))", "0", "atan2(tail.swept, boom.out)"], lower = "-tail.most", upper = "tail.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+
+[motion]
+J_camera_pan = ["C_camera_ball", "C_camera_eye", "D_camera"]
+J_camera_tilt = ["C_camera_eye", "D_camera"]
+J_lift_rotor_front_left = ["C_lift_rotor_front_left"]
+J_lift_rotor_front_right = ["C_lift_rotor_front_right"]
+J_lift_rotor_rear_left = ["C_lift_rotor_rear_left"]
+J_lift_rotor_rear_right = ["C_lift_rotor_rear_right"]
+J_propeller = ["C_propeller"]
+J_aileron_left = ["C_aileron_left"]
+J_aileron_right = ["C_aileron_right"]
+J_tail_flap_left = ["C_tail_flap_left"]
+J_tail_flap_right = ["C_tail_flap_right"]

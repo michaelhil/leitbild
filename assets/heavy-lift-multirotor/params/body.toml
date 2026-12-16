@@ -1,0 +1,85 @@
+# The shell in its three pieces (nose, body, lid), the batteries under the lid, the pilot's camera, the satellite aerial.
+# "Pictures" in all files of this machine: those of six farm and cargo multirotors of this class, looked at, none kept; sizes were read off them against stated
+# outer sizes, to about a tenth. The shape is our own and no maker's. Places: x ahead, y to the left, z up, from the ground under the middle.
+
+[whole]
+height = { value = 0.95, unit = "m", range = 0.03, fact = "height", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: a cargo multirotor has 0.947. It is the top of the nuts on the front upper rotors." }
+
+[shell]
+low = { value = 0.52, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: the shell sits on the frame's upper plate." }
+top = { value = 0.84, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: level over batteries of 0.279 that stand at 0.50, with room for their handles and the lid." }
+nose_top = { value = 0.76, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the nose falls a little to the front." }
+parted = { value = 0.26, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the nose meets the body, at the widest point." }
+nose = { value = [[0.26, 0.22], [0.40, 0.16], [0.45, 0.1533], [0.46, 0.152], [0.50, 0.112]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: left half seen from above [ahead, to the left]. Blunt, the corners cut at 45 degrees. The third and fourth point are the end of the window." }
+tail = { value = [[0.26, 0.22], [-0.26, 0.22], [-0.40, 0.16], [-0.425, 0.155], [-0.46, 0.12]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: the left half of the body behind the nose, cut off straight." }
+wall = { value = 4, unit = "mm", range = 1, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: moulded plastic of this size." }
+edge = { value = 12, unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how much of the roof's rim is cut off." }
+joint = { value = 4, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the gap between two pieces of the shell." }
+
+[window]
+height = { value = [0.64, 0.71], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: lower and upper edge of the dark band round the nose." }
+corners = { value = [3, 4], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: which points of the nose's outline it reaches to, counted from 0: the face and the two cut corners." }
+depth = { value = [6, 1], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how deep its glass lies in the shell, and how thick it is." }
+
+# the two pairs of small cameras behind the window, the work lamps beside the pilot's camera
+[eyes]
+places = { value = [0.068, 0.094], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: two lenses at each end of the window, from the middle to each side." }
+size = { value = [9, 5, 1.4, 3.2, 5, 1.5], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own [radius, how far it stands out of the glass, width of the rim, depth of the steps, radius of the glass, its dome]." }
+round = { value = [3, 20], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: steps in a lens, corners round it." }
+work_lamp = { value = [0.07, 0.58, 0.0125, 0.004], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [from the middle, height, radius, how far its rim stands out]: one on each side of the pilot's camera." }
+
+[tail]
+radar = { value = [0.70, 0.12, 0.08, 0.002], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the dark window of the radar behind [height of its middle, width, height, how far it stands out]." }
+switch = { value = [0.08, 0.60, 0.045, 0.03, 0.012], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the main switch in its guard [to the left, height, width, height, how far it stands out]." }
+lamp = { value = [0.0, 0.60, 0.014, 0.006], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the white lamp behind [to the left, height, radius, how far it stands out]." }
+flash = { value = [-0.41, 0.0, 0.016, 0.014], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the white flash on top [ahead, to the left, radius, height]." }
+puck = { value = [-0.33, 0.12, 0.025, 0.016], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the two satellite receivers on the shoulders [ahead, aside, radius, height]." }
+
+# what the shell carries: louvres for the warmth of the drives, screws along its lower edge, the number on both sides
+[fittings]
+vent = { value = [0.0, 0.66, 0.20, 0.085, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the louvred plate on each side, between the hinges [ahead, height of its middle, length, height, how far it stands out]." }
+slat_count = { value = 7, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: in each." }
+slat_lean = { value = 25, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: they shed the rain." }
+slats = { value = [4, 4], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own [thickness, depth]." }
+screws = { value = [-0.22, -0.11, 0.0, 0.11, 0.22], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: along the lower edge of each side [ahead]." }
+screw = { value = [0.535, 0.0045, 0.0015], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: their height on the shell, radius, how far a head stands out." }
+number = { value = [-0.10, 0.765, 0.13, 0.055, 0.0012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the white plate with the number, on each side [ahead, height of its middle, length, height, thickness]." }
+figure = { value = [0.020, 0.036, 0.005, 0.030], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a figure on it [width, height, width of a stroke, from one to the next]." }
+figures = { value = [2, 0, 7], unit = "count", class = "invented", tier = "cosmetic", evidence = "Our own number; it stands for nothing." }
+
+[lid]
+ribs = { value = [0.30, 0.014, 0.003, 0.11], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two flat ribs that stiffen it [length, width, height, aside]." }
+size = { value = [0.40, 0.36], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: both batteries, 0.316 x 0.322 together, come out between its edges." }
+front = { value = 0.20, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: its hinge, and so its front edge." }
+thick = { value = 16, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: with the rim that stiffens it." }
+corner = { value = 16, unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+open = { value = 95, unit = "deg", range = 10, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a little past upright, so that it stands by itself." }
+latch = { value = [0.11, 0.05, 0.035, 0.008], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two latches across its rear edge [aside, length, width, height]." }
+
+[battery]
+size = { value = [316, 152, 279], unit = "mm", range = 1, class = "document", tier = "critical", evidence = "Length, width and height as in the component's facts: a maker's page of a cargo multirotor." }
+aside = { value = 0.085, unit = "m", range = 0.005, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: side by side with 18 mm between them." }
+low = { value = 0.50, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: they stand sunk in the frame." }
+corner = { value = 10, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: upright edges, after pictures of a ribbed case." }
+strap = { value = [0.13, 0.10, 0.018, 0.003, 0.03], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the handle [length at its foot, length on top, how high it stands, thickness, width]." }
+
+rib_count = { value = [10, 5], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: on a long side, on an end." }
+ribs = { value = [7, 2, 30], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, after pictures of ribbed cases [width, depth, free above and below]. The case is so much smaller between them." }
+
+[camera]
+at = { value = [0.465, 0.465], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: its tilting axis under the nose [ahead, height], 35 mm lower than first drawn, so that it clears the shell at every tilt." }
+size = { value = [0.07, 0.06, 0.055], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: length, width, height." }
+corner = { value = 7, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+lens = { value = [22, 10, 3, 6, 13, 4], unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own [radius, how far it stands out, width of the rim, depth of the steps, radius of the glass, its dome]." }
+round = { value = [3, 28], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: steps in the lens, corners round it." }
+tilt = { value = [-90, -5, 20], unit = "deg", range = 5, class = "assumed", basis = "convention", tier = "critical", evidence = "Lowest, at rest, highest. The limits are the component's fact camera-tilt; that it hangs a little at rest is ours." }
+across = { value = 110, unit = "deg", range = 10, fact = "view-widest", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: how wide its picture is." }
+
+[aerial]
+size = { value = [0.30, 0.26, 0.03], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "A small flat satellite terminal on the market is 299 x 259 x 39 mm, here with its feet." }
+corner = { value = 25, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+foot = { value = [0.12, 0.10, 0.012, 0.01], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: four rubber feet [ahead, aside, radius, height]." }
+
+[fine]
+corners = { value = [4, 24], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: steps in a rounded corner seen from above, corners round a small turned thing." }
+edge = { value = 2, unit = "mm", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the broken edge of plates and blocks." }

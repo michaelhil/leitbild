@@ -1,0 +1,156 @@
+# A heavy-lift multirotor: four folding arms, two rotors on each, two batteries under a lid, and one rail below it for whatever it carries. Its facts are the
+# shared component's (shared/components/src/common/heavy-lift-multirotor); a size that is drawn too names its fact (`fact` in params/).
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground under the middle; X points forward, Y to the left.
+# Names: the component's part "nose-shell" is the node C_nose_shell, its part "load-box" the node C_load_box. Of arms, pods and
+# blades there are several; each kind is one assembly (C_arm, C_motor_pod, C_blade) with one node a place under
+# it. So pods and rotors do not hang under their arm in the tree: they follow its hinge (`follows`).
+# Each load is a node C_load_<id>, the id as in the row of its flight (simulations/flight/rows.ts), tagged "load"; its origin, the middle of the upper side of its
+# plate, is the point that meets D_load. Here the tank hangs; the others and the satellite aerial stand beside the machine, tagged "surroundings": shown on the
+# page, no part of its size, and not to be taken along in flight.
+#
+# This is the plain form: right size, places and outline, all joints, no fine detail, no marks.
+# The night dress (other colours, lamps off, the aerial on the lid) comes last, when all this is finished.
+
+asset = "heavy-lift-multirotor"
+title = "Heavy lift multirotor"
+frame = "Metres, right-handed, Z up. The origin is on the ground under the middle; X points forward, Y to the left."
+groups = ["body", "frame", "arms", "loads"]
+stage = { min = [-1.9, -1.6, -0.1], max = [1.6, 2.6, 1.4] }
+budget = { equal_once = true }
+
+[materials]
+# Grey shell, blacks a step apart so that arms, frame and pods do not become one outline; orange is what a hand moves, yellow only the blades' ends.
+shell_paint   = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62 }   # warm light grey, matt: nose, body, lid
+frame_black   = { color = "#26282a", metallic = 0.0, roughness = 0.60 }   # frame, rails, skids, plates, rods, aerial
+carbon_black  = { color = "#34373a", metallic = 0.1, roughness = 0.40 }   # satin: the arms
+rotor_black   = { color = "#1f2123", metallic = 0.0, roughness = 0.52 }   # pods, bells, clamps, blades
+blade_yellow  = { color = "#e2b420", metallic = 0.0, roughness = 0.50 }
+hand_orange   = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # levers, latches, handles
+battery_dark  = { color = "#414548", metallic = 0.0, roughness = 0.65 }
+gloss_black   = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # window, lenses, the pilot's camera
+tank_milky    = { color = "#dedfd4", metallic = 0.0, roughness = 0.48 }
+foam_black    = { color = "#2d2e2f", metallic = 0.0, roughness = 0.95 }
+plate_white   = { color = "#e9e8e2", metallic = 0.0, roughness = 0.45 }   # under the black number
+bare_alu      = { color = "#aeb1b3", metallic = 0.8, roughness = 0.42 }
+canvas_dull   = { color = "#7d765f", metallic = 0.0, roughness = 0.95 }
+canister_shell = { color = "#5d6364", metallic = 0.0, roughness = 0.55 }
+lamp_red      = { color = "#8e1512", metallic = 0.0, roughness = 0.25, emissive = "#ff2a1a" }   # left
+lamp_green    = { color = "#0f6e3a", metallic = 0.0, roughness = 0.25, emissive = "#19e070" }   # right
+lamp_white    = { color = "#e8e6df", metallic = 0.0, roughness = 0.25, emissive = "#fff3df" }   # behind, on top, beside the camera
+
+[nodes]
+C_heavy_lift_multirotor = { label = "Heavy lift multirotor", assembly = true }
+D_floor = { parent = "C_heavy_lift_multirotor", label = "Ground under the middle" }
+# ---- the body
+C_centre_frame = { parent = "C_heavy_lift_multirotor", group = "frame", label = "Centre frame with the load rail", from = [35, -20] }
+D_load = { parent = "C_centre_frame", label = "Where a load hangs: middle between the rails, at their underside", pos = ["0", "0", "rail.low"] }
+C_skids = { parent = "C_heavy_lift_multirotor", group = "frame", label = "Skids" }
+C_nose_shell = { parent = "C_heavy_lift_multirotor", group = "body", label = "Nose", from = [25, 12] }
+D_lamp_work_left = { parent = "C_nose_shell", label = "Work lamp, left; x the way it shines", pos = ["shell.nose[4][0] + eyes.work_lamp[3]", "eyes.work_lamp[0]", "eyes.work_lamp[1]"] }
+D_lamp_work_right = { parent = "C_nose_shell", label = "Work lamp, right; x the way it shines", pos = ["shell.nose[4][0] + eyes.work_lamp[3]", "-eyes.work_lamp[0]", "eyes.work_lamp[1]"] }
+C_body_shell = { parent = "C_heavy_lift_multirotor", group = "body", label = "Body shell", from = [150, 25] }
+D_lamp_tail = { parent = "C_body_shell", label = "White lamp behind; x the way it shines", pos = ["shell.tail[4][0] - tail.lamp[3]", "tail.lamp[0]", "tail.lamp[1]"], rpy = ["0", "0", "pi"] }
+D_lamp_flash = { parent = "C_body_shell", label = "White flash on top", pos = ["tail.flash[0]", "tail.flash[1]", "shell.top + tail.flash[3]"] }
+C_lid = { parent = "C_heavy_lift_multirotor", group = "body", label = "Lid over the batteries", joints = ["J_lid"], from = [150, 35] }
+C_battery = { parent = "C_heavy_lift_multirotor", group = "body", label = "Batteries" }
+C_pilot_camera = { parent = "C_heavy_lift_multirotor", group = "body", label = "Pilot's camera", joints = ["J_camera_tilt"], from = [25, 5] }
+D_camera_pilot = { parent = "C_pilot_camera", label = "What the pilot's camera looks from; x the way it looks, z up", pos = ["camera.size[0] / 2 + camera.lens[1]", "0", "0"], view = { label = "Camera", across = "camera.across" } }
+# ---- arms, pods and rotors: front left, front right, rear left, rear right
+C_arm = { parent = "C_heavy_lift_multirotor", group = "arms", label = "Arms", assembly = true }
+C_arm_front_left = { parent = "C_arm", group = "arms", label = "Arm, front left", joints = ["J_arm_front_left"] }
+C_arm_front_right = { parent = "C_arm", group = "arms", label = "Arm, front right", joints = ["J_arm_front_right"] }
+C_arm_rear_left = { parent = "C_arm", group = "arms", label = "Arm, rear left", joints = ["J_arm_rear_left"] }
+C_arm_rear_right = { parent = "C_arm", group = "arms", label = "Arm, rear right", joints = ["J_arm_rear_right"] }
+C_motor_pod = { parent = "C_heavy_lift_multirotor", group = "arms", label = "Motor pods", assembly = true }
+C_pod_front_left = { parent = "C_motor_pod", group = "arms", label = "Motor pod, front left", joints = ["J_pod_front_left"], pos = ["arms.length", "0", "0"] }
+D_lamp_front_left = { parent = "C_pod_front_left", label = "Red lamp under the pod, front left", pos = ["-pod.lamp[0]", "0", "-pod.lamp[1] - pod.lamp[3]"] }
+C_pod_front_right = { parent = "C_motor_pod", group = "arms", label = "Motor pod, front right", joints = ["J_pod_front_right"], pos = ["arms.length", "0", "0"] }
+D_lamp_front_right = { parent = "C_pod_front_right", label = "Green lamp under the pod, front right", pos = ["-pod.lamp[0]", "0", "-pod.lamp[1] - pod.lamp[3]"] }
+C_pod_rear_left = { parent = "C_motor_pod", group = "arms", label = "Motor pod, rear left", joints = ["J_pod_rear_left"], pos = ["arms.length", "0", "0"] }
+D_lamp_rear_left = { parent = "C_pod_rear_left", label = "Red lamp under the pod, rear left", pos = ["-pod.lamp[0]", "0", "-pod.lamp[1] - pod.lamp[3]"] }
+C_pod_rear_right = { parent = "C_motor_pod", group = "arms", label = "Motor pod, rear right", joints = ["J_pod_rear_right"], pos = ["arms.length", "0", "0"] }
+D_lamp_rear_right = { parent = "C_pod_rear_right", label = "Green lamp under the pod, rear right", pos = ["-pod.lamp[0]", "0", "-pod.lamp[1] - pod.lamp[3]"] }
+C_blade = { parent = "C_heavy_lift_multirotor", group = "arms", label = "Rotor blades", assembly = true }
+C_rotor_front_left_upper = { parent = "C_blade", group = "arms", label = "Rotor, front left, upper", joints = ["J_carry_front_left_upper", "J_rotor_front_left_upper"] }
+C_rotor_front_left_lower = { parent = "C_blade", group = "arms", label = "Rotor, front left, lower", joints = ["J_carry_front_left_lower", "J_rotor_front_left_lower"] }
+C_rotor_front_right_upper = { parent = "C_blade", group = "arms", label = "Rotor, front right, upper", joints = ["J_carry_front_right_upper", "J_rotor_front_right_upper"] }
+C_rotor_front_right_lower = { parent = "C_blade", group = "arms", label = "Rotor, front right, lower", joints = ["J_carry_front_right_lower", "J_rotor_front_right_lower"] }
+C_rotor_rear_left_upper = { parent = "C_blade", group = "arms", label = "Rotor, rear left, upper", joints = ["J_carry_rear_left_upper", "J_rotor_rear_left_upper"] }
+C_rotor_rear_left_lower = { parent = "C_blade", group = "arms", label = "Rotor, rear left, lower", joints = ["J_carry_rear_left_lower", "J_rotor_rear_left_lower"] }
+C_rotor_rear_right_upper = { parent = "C_blade", group = "arms", label = "Rotor, rear right, upper", joints = ["J_carry_rear_right_upper", "J_rotor_rear_right_upper"] }
+C_rotor_rear_right_lower = { parent = "C_blade", group = "arms", label = "Rotor, rear right, lower", joints = ["J_carry_rear_right_lower", "J_rotor_rear_right_lower"] }
+# ---- what it carries: the tank on the rail, the rest beside it
+C_load_tank = { parent = "C_heavy_lift_multirotor", group = "loads", label = "Spray tank", tags = ["load"], pos = ["0", "0", "rail.low"] }
+C_spray_rod_left = { parent = "C_load_tank", group = "loads", label = "Spray rod, left", joints = ["J_rod_left"], rpy = ["0", "rods.sag[0]", "0"] }
+D_nozzle_left = { parent = "C_spray_rod_left", label = "Left nozzle, where the mist begins", pos = ["sqrt((rods.apart / 2 - rods.hinge[1]) * (rods.apart / 2 - rods.hinge[1]) + rods.back * rods.back)", "0", "rods.nozzle[10][1]"] }
+C_spray_rod_right = { parent = "C_load_tank", group = "loads", label = "Spray rod, right", joints = ["J_rod_right"], rpy = ["0", "rods.sag[1]", "0"] }
+D_nozzle_right = { parent = "C_spray_rod_right", label = "Right nozzle, where the mist begins", pos = ["sqrt((rods.apart / 2 - rods.hinge[1]) * (rods.apart / 2 - rods.hinge[1]) + rods.back * rods.back)", "0", "rods.nozzle[10][1]"] }
+C_load_box = { parent = "C_heavy_lift_multirotor", group = "loads", label = "Cargo box", tags = ["load", "surroundings"], pos = ["beside.box[0]", "beside.box[1]", "plate.size[2] + box.size[2]"] }
+C_load_sack = { parent = "C_heavy_lift_multirotor", group = "loads", label = "Cargo sack", tags = ["load", "surroundings"], pos = ["beside.sack[0]", "beside.sack[1]", "beside.sack[2]"] }
+C_load_canister = { parent = "C_heavy_lift_multirotor", group = "loads", label = "Supply canister", tags = ["load", "surroundings"], pos = ["beside.canister[0]", "beside.canister[1]", "canister.end[3] - canister.axis"] }
+C_satellite_aerial = { parent = "C_heavy_lift_multirotor", group = "body", label = "Satellite aerial", tags = ["surroundings"], pos = ["beside.aerial[0]", "beside.aerial[1]", "0"] }
+
+[joints]
+# the arms about their upright pins, nought: out. The front ones fold back, the rear ones forward and under them.
+J_arm_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["arms.hinge[0]", "arms.hinge[1]", "arms.height[0]"], rpy = ["0", "0", "arms.out"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Out", "Folded"] }
+J_arm_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["arms.hinge[0]", "-arms.hinge[1]", "arms.height[0]"], rpy = ["0", "0", "-arms.out"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Out", "Folded"] }
+J_arm_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["-arms.hinge[0]", "arms.hinge[1]", "arms.height[1]"], rpy = ["0", "0", "pi - arms.out"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Out", "Folded"] }
+J_arm_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["-arms.hinge[0]", "-arms.hinge[1]", "arms.height[1]"], rpy = ["0", "0", "arms.out - pi"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Out", "Folded"] }
+# pods and rotors go with their arm
+J_pod_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["arms.hinge[0]", "arms.hinge[1]", "arms.height[0]"], rpy = ["0", "0", "arms.out"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_left", points = [["0", "0"], ["arms.fold", "arms.fold"]] } }
+J_pod_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["arms.hinge[0]", "-arms.hinge[1]", "arms.height[0]"], rpy = ["0", "0", "-arms.out"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_right", points = [["0", "0"], ["arms.fold", "arms.fold"]] } }
+J_pod_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["-arms.hinge[0]", "arms.hinge[1]", "arms.height[1]"], rpy = ["0", "0", "pi - arms.out"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_left", points = [["0", "0"], ["arms.fold", "arms.fold"]] } }
+J_pod_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["-arms.hinge[0]", "-arms.hinge[1]", "arms.height[1]"], rpy = ["0", "0", "arms.out - pi"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_right", points = [["0", "0"], ["arms.fold", "arms.fold"]] } }
+J_carry_front_left_upper = { type = "revolute", axis = [0, 0, 1], pos = ["arms.hinge[0]", "arms.hinge[1]", "arms.height[0]"], rpy = ["0", "0", "arms.out"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_left", points = [["0", "0"], ["arms.fold", "arms.fold"]] } }
+J_carry_front_left_lower = { type = "revolute", axis = [0, 0, 1], pos = ["arms.hinge[0]", "arms.hinge[1]", "arms.height[0]"], rpy = ["0", "0", "arms.out"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_left", points = [["0", "0"], ["arms.fold", "arms.fold"]] } }
+J_carry_front_right_upper = { type = "revolute", axis = [0, 0, -1], pos = ["arms.hinge[0]", "-arms.hinge[1]", "arms.height[0]"], rpy = ["0", "0", "-arms.out"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_right", points = [["0", "0"], ["arms.fold", "arms.fold"]] } }
+J_carry_front_right_lower = { type = "revolute", axis = [0, 0, -1], pos = ["arms.hinge[0]", "-arms.hinge[1]", "arms.height[0]"], rpy = ["0", "0", "-arms.out"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_front_right", points = [["0", "0"], ["arms.fold", "arms.fold"]] } }
+J_carry_rear_left_upper = { type = "revolute", axis = [0, 0, -1], pos = ["-arms.hinge[0]", "arms.hinge[1]", "arms.height[1]"], rpy = ["0", "0", "pi - arms.out"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_left", points = [["0", "0"], ["arms.fold", "arms.fold"]] } }
+J_carry_rear_left_lower = { type = "revolute", axis = [0, 0, -1], pos = ["-arms.hinge[0]", "arms.hinge[1]", "arms.height[1]"], rpy = ["0", "0", "pi - arms.out"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_left", points = [["0", "0"], ["arms.fold", "arms.fold"]] } }
+J_carry_rear_right_upper = { type = "revolute", axis = [0, 0, 1], pos = ["-arms.hinge[0]", "-arms.hinge[1]", "arms.height[1]"], rpy = ["0", "0", "arms.out - pi"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_right", points = [["0", "0"], ["arms.fold", "arms.fold"]] } }
+J_carry_rear_right_lower = { type = "revolute", axis = [0, 0, 1], pos = ["-arms.hinge[0]", "-arms.hinge[1]", "arms.height[1]"], rpy = ["0", "0", "arms.out - pi"], lower = "0", upper = "arms.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_arm_rear_right", points = [["0", "0"], ["arms.fold", "arms.fold"]] } }
+# the rotors, each the way it works: upper and lower of one arm against each other, and neighbours too
+J_rotor_front_left_upper = { type = "revolute", axis = [0, 0, 1], pos = ["arms.length", "0", "rotor.plane"], rpy = ["0", "0", "rotor.rest[0][0]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_front_left_lower = { type = "revolute", axis = [0, 0, -1], pos = ["arms.length", "0", "-rotor.plane"], rpy = ["0", "0", "rotor.rest[0][1]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_front_right_upper = { type = "revolute", axis = [0, 0, -1], pos = ["arms.length", "0", "rotor.plane"], rpy = ["0", "0", "rotor.rest[1][0]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_front_right_lower = { type = "revolute", axis = [0, 0, 1], pos = ["arms.length", "0", "-rotor.plane"], rpy = ["0", "0", "rotor.rest[1][1]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_rear_left_upper = { type = "revolute", axis = [0, 0, -1], pos = ["arms.length", "0", "rotor.plane"], rpy = ["0", "0", "rotor.rest[2][0]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_rear_left_lower = { type = "revolute", axis = [0, 0, 1], pos = ["arms.length", "0", "-rotor.plane"], rpy = ["0", "0", "rotor.rest[2][1]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_rear_right_upper = { type = "revolute", axis = [0, 0, 1], pos = ["arms.length", "0", "rotor.plane"], rpy = ["0", "0", "rotor.rest[3][0]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+J_rotor_rear_right_lower = { type = "revolute", axis = [0, 0, -1], pos = ["arms.length", "0", "-rotor.plane"], rpy = ["0", "0", "rotor.rest[3][1]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+# nought: level; up is more
+J_camera_tilt = { type = "revolute", axis = [0, -1, 0], pos = ["camera.at[0]", "0", "camera.at[1]"], lower = "camera.tilt[0]", upper = "camera.tilt[2]", neutral = "camera.tilt[1]", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"] }
+J_lid = { type = "revolute", axis = [0, 1, 0], pos = ["lid.front", "0", "shell.top"], lower = "0", upper = "lid.open", neutral = "0", kind = "adjustment", evidence = "inferred", locked = false, says = ["Shut", "Open"] }
+J_rod_left = { type = "revolute", axis = [0, 0, -1], pos = ["rods.hinge[0]", "rods.hinge[1]", "rods.hinge[2]"], rpy = ["0", "0", "pi - atan2(rods.apart / 2 - rods.hinge[1], rods.back)"], lower = "0", upper = "rods.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Out", "Folded"] }
+J_rod_right = { type = "revolute", axis = [0, 0, 1], pos = ["rods.hinge[0]", "-rods.hinge[1]", "rods.hinge[2]"], rpy = ["0", "0", "atan2(rods.apart / 2 - rods.hinge[1], rods.back) - pi"], lower = "0", upper = "rods.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Out", "Folded"] }
+
+[motion]
+J_arm_front_left = ["C_arm_front_left"]
+J_pod_front_left = ["C_pod_front_left", "D_lamp_front_left"]
+J_arm_front_right = ["C_arm_front_right"]
+J_pod_front_right = ["C_pod_front_right", "D_lamp_front_right"]
+J_arm_rear_left = ["C_arm_rear_left"]
+J_pod_rear_left = ["C_pod_rear_left", "D_lamp_rear_left"]
+J_arm_rear_right = ["C_arm_rear_right"]
+J_pod_rear_right = ["C_pod_rear_right", "D_lamp_rear_right"]
+J_carry_front_left_upper = ["C_rotor_front_left_upper"]
+J_rotor_front_left_upper = ["C_rotor_front_left_upper"]
+J_carry_front_left_lower = ["C_rotor_front_left_lower"]
+J_rotor_front_left_lower = ["C_rotor_front_left_lower"]
+J_carry_front_right_upper = ["C_rotor_front_right_upper"]
+J_rotor_front_right_upper = ["C_rotor_front_right_upper"]
+J_carry_front_right_lower = ["C_rotor_front_right_lower"]
+J_rotor_front_right_lower = ["C_rotor_front_right_lower"]
+J_carry_rear_left_upper = ["C_rotor_rear_left_upper"]
+J_rotor_rear_left_upper = ["C_rotor_rear_left_upper"]
+J_carry_rear_left_lower = ["C_rotor_rear_left_lower"]
+J_rotor_rear_left_lower = ["C_rotor_rear_left_lower"]
+J_carry_rear_right_upper = ["C_rotor_rear_right_upper"]
+J_rotor_rear_right_upper = ["C_rotor_rear_right_upper"]
+J_carry_rear_right_lower = ["C_rotor_rear_right_lower"]
+J_rotor_rear_right_lower = ["C_rotor_rear_right_lower"]
+J_camera_tilt = ["C_pilot_camera", "D_camera_pilot"]
+J_lid = ["C_lid"]
+J_rod_left = ["C_spray_rod_left", "D_nozzle_left"]
+J_rod_right = ["C_spray_rod_right", "D_nozzle_right"]

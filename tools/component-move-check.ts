@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CardList, ComponentCard } from "../shared/component-card.ts";
 import type { Manifest } from "../shared/manifest.ts";
-import { poseFromRest, withFollowers, type Trs } from "../shared/pose.ts";
+import { leaders, poseFromRest, withFollowers, type Trs } from "../shared/pose.ts";
 import type { RoomRelease } from "../shared/room.ts";
 import { hrefOf, readAt } from "../viewer/src/component-address.ts";
 import { Browser, type Page } from "./render.ts";
@@ -81,8 +81,8 @@ async function check(id: string, card: ComponentCard, release: RoomRelease, join
     await press(p, '.cp-move header button[title="As built"]'); s = await look(p, "as built"); if (Object.keys(s.at).some((k) => k.startsWith("set.") && s.at[k])) say(`${what}: "As built" left ${s.address}`);
   }
   const all = release.joints.filter((j) => !j.locked && typeof j.neutral === "number" && !(j.control && card.simulation)).map((j) => j.id), lost = all.filter((j) => !had.has(j)); if (lost.length) say(`no name leads to ${lost.join(", ")}`);
-  // a part that only follows
-  const follower = card.parts.find((x) => { const own = release.members.find((m) => m.id === x.node)?.controls ?? []; return own.length && own.every((j) => release.joints.find((y) => y.id === j)!.follows) && joints.some((j) => j.child === x.node); });
+  // a part that only follows, behind one that a person can move: what only a simulation turns has no row, and so nothing that follows it
+  const follower = card.parts.find((x) => { const own = release.members.find((m) => m.id === x.node)?.controls ?? []; return own.length && own.every((j) => { const f = release.joints.find((y) => y.id === j)!.follows; return !!f && leaders(f).some((l) => !release.joints.find((y) => y.id === l)!.locked); }) && joints.some((j) => j.child === x.node); });
   if (follower) {
     const own = joints.find((j) => j.child === follower.node)!.id, s = await go(p, hrefOf({ id, part: follower.id, move: "yes" })); count.followers++; if (!s.rows.length || (s.rows.length === 1) !== !!s.by?.startsWith("Moved by: ")) say(`${follower.id} follows ${own}, and its card says "${s.by}" with ${s.rows.length} rows`);
     const at = await p.evaluate("(() => { const e = document.querySelector('.cp-move .rm-number'); e?.focus(); return e && (e.max - e.value > e.value - e.min ? e.max : e.min); })()"); await p.call("Input.insertText", { text: String(at) }); await key(p, "Enter"); if (together((await look(p, "a follower")).stand[own]!, s.stand[own]!)) say(`${follower.id}: what leads it moved, and it did not go along`);

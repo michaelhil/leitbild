@@ -253,6 +253,20 @@ is held where the moved part stands on its stop.
 the frame is; one that stands in for a standard's reference point without the standard's procedure says "estimated". Where a carrier adjusts, give a
 fixed frame and a live one, and say which is which. A connection of a machine has its z axis pointing out.
 
+**Places to look from** (`view` on a `D_` node, along its x with its z up) are what the driven machine offers beside the view from outside, which every model has:
+
+```toml
+D_camera = { parent = "C_camera_head", pos = [...], label = "...", view = { label = "Camera", across = "camera.view", zoom = "zoom" } }
+```
+
+`across` is how wide the picture is, `high` how high (one angle, or the least and the most); at least one of them, as expressions, so that the numbers stand in `params/`.
+`zoom` names the reading of the run by which the picture is drawn nearer. `mirror`: shown the other way round, as a mirror does. `head`: the eye of somebody inside, whose
+head turns to the tool. `look`: a hand can turn it for a moment. The first view of the spec is the one the page opens with; links and lessons call each by its label.
+
+**Loads.** What a driven machine can carry is a part tagged `load` and named `C_load_<id>`, the id as in the run's setting `load`. Its origin is the point that meets `D_load` on
+the machine: the middle of its underside where it stands, of its upper side where it hangs. A load that stands beside the machine on the card is also tagged `surroundings`:
+it does not count in the machine's size. While the machine is driven, the load is on the machine or lies where the run says.
+
 **Ways out** (`[ways]`): the component page's "Take apart" plays them, and the check takes the product apart in their order
 (`tools/ways.ts`): every part, with all that is under its node and all that hangs on it, is moved along its way against everything
 else, what was laid down before it too. Any meeting fails the check. The product is also cut open, so its solids must be closed and no part

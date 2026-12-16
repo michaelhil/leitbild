@@ -1,0 +1,28 @@
+# Six wheels, all alike, on soft low tyres without springs.
+
+[wheels]
+track = { value = 1.3, unit = "m", range = 0.03, fact = "track", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact, worked out there: the width less one tyre." }
+base = { value = 1.72, unit = "m", range = 0.04, fact = "wheelbase", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: from the first axle to the last, the middle one halfway. Leaves 12 cm between two tyres." }
+radius = { value = 0.37, unit = "m", range = 0.02, fact = "wheel-radius", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: over the bars." }
+height = { value = 0.36, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the axles, 10 mm lower than the radius: the soft tyres give that much, and their lowest bars lie in the ground." }
+turn = { value = 360, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a wheel turns on and on; the joint takes one turn each way." }
+
+[tyre]
+width = { value = 0.30, unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact wheel-size." }
+bead = { value = [0.18, 0.105], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where it sits on the rim [radius, from the middle to each side]." }
+side = { value = [0.265, 0.07], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: where its side bulges most [radius there, rounding]." }
+tread = { value = [0.125, 0.045], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: half the width of the flat tread, and the rounding of its shoulder." }
+bars = { value = 18, unit = "count", range = 4, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: round each shoulder." }
+bar = { value = [0.02, 0.034, 0.022, 0.01, 0.28, 0.008], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [height, width at the foot and on top, how far it passes the middle of the tread, radius where it ends on the side, its height there]." }
+lean = { value = 26, unit = "deg", range = 8, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far round the wheel a bar runs on its way to the side." }
+
+[rim]
+lip = { value = [0.192, 0.012], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the edge that holds the tyre [radius, width]." }
+dish = { value = [0.05, 0.015], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: its disc lies a third of the width inside the tyre's side [from the wheel's middle, thickness]." }
+well = { value = [0.166, 0.145], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius inside the edge, and at the disc." }
+hub = { value = [0.05, 0.045, 0.008], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the cap in the middle [radius, how far it stands out of the disc, rounding]." }
+nuts = { value = [0.09, 0.024, 0.016], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own [their circle, width across flats, height]." }
+count = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: nuts." }
+axle = { value = [0.055, 0.19], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the stub to the hull [radius, how far inward from the wheel's middle]." }
+corners = { value = [56, 40], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners round the tyre and round the rim." }
+valve = { value = [0.122, 0.0045, 0.035], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the valve [from the wheel's middle, radius, length]." }

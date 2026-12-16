@@ -1,0 +1,25 @@
+# What it carries: a pallet with eight boxes, two flat water tanks, two pallets with twelve boxes each. Each is drawn from the middle of its underside, the point
+# that stands on D_load. Heights in here count from there.
+
+[pallet]
+size = { value = [0.80, 1.20, 0.144], unit = "m", range = 0.002, class = "document", tier = "critical", evidence = "The component's fact pallet-size: the European pallet, here crosswise on the machine [along it, across it, high]." }
+board = { value = [0.022, 0.12], unit = "m", range = 0.003, class = "assumed", basis = "standard_default", tier = "layout", evidence = "Usual boards of such a pallet, all drawn alike [thickness, width]; its blocks are as wide." }
+boards = { value = 5, unit = "count", class = "assumed", basis = "standard_default", tier = "cosmetic", evidence = "Usual: boards on top." }
+
+[boxes]
+size = { value = [0.40, 0.60, 0.25], unit = "m", range = 0.01, class = "assumed", basis = "standard_default", tier = "critical", evidence = "The usual box, four to a layer [along the machine, across it, high]." }
+gap = { value = 4, unit = "mm", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: between two of them." }
+layers = { value = [2, 3], unit = "count", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's facts: eight boxes on the one pallet. For the full load of 1,000 kg three layers on each of two, 40 kg a box." }
+
+[tank]
+size = { value = [0.77, 1.16, 0.42], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "critical", evidence = "Own, worked out: two of them hold 750 litres, the component's load for rough ground; low, so that the weight stays down [along the machine, across it, high]." }
+corner = { value = [0.05, 3], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rounding of its edges, and in how many steps." }
+lid = { value = [0.09, 0.03], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [radius, height]." }
+
+[load]
+apart = { value = 0.81, unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: from the middle of one pallet or tank to the next; both fit on the deck." }
+strap = { value = [0.20, 0.05, 0.002, 0.095], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two straps over each [before and behind its middle, width, thickness, how high they pass under the boxes]." }
+# where they stand on the page, beside the machine [ahead, to the left]
+pallet = { value = [1.15, -1.95], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+rough = { value = [-0.35, -1.95], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+full = { value = [-2.3, -1.95], unit = "m", range = 0.3, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }

@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { type Vec3, type Quat, type Mat4, identity, matMul, translation, matFromQuat, quatFromRpy, quatMul, rotationRpy, xformDir, xformPoint, norm } from "../shared/math.ts";
 import { followed, jointTransform, trsFromPose, type Follows, type JointValue } from "../shared/pose.ts";
 import { closeLoops, loopProblems, type LoopSpec } from "./loops.ts";
-import type { ManifestComponent, ManifestJoint, ManifestDatum, ManifestWay, ManifestWork, Box, ParamClass } from "../shared/manifest.ts";
+import { OUTSIDE, viewId, type ManifestComponent, type ManifestJoint, type ManifestDatum, type ManifestView, type ManifestWay, type ManifestWork, type Box, type ParamClass } from "../shared/manifest.ts";
 import { kit, type Kit, type Lamp, type Part, type Mesh, assertMesh, mergeParts, triangleCount } from "./kit.ts";
 import { evalExpr } from "./expr.ts";
 import { ParamTable } from "./params.ts";
@@ -21,7 +21,7 @@ export const NAME_PATTERN = /^(C|J|D|S)_[a-z0-9]+(_([a-z0-9]+|[LR]))*$/;
 
 /** `from`: where the component page looks at a part from at first, where that is not the front right: degrees round the model and up, as `view`
  *  in the page's address. */
-export interface NodeSpec { from?: [number, number]; parent?: string; group?: string; label?: string; pos?: (string | number)[]; rpy?: (string | number)[]; joints?: string[]; assembly?: boolean; tags?: string[]; profile?: ProfileSpec; surface?: SurfaceSpec; port?: PortSpec }
+export interface NodeSpec { from?: [number, number]; parent?: string; group?: string; label?: string; pos?: (string | number)[]; rpy?: (string | number)[]; joints?: string[]; assembly?: boolean; tags?: string[]; profile?: ProfileSpec; surface?: SurfaceSpec; port?: PortSpec; view?: ViewSpec }
 /** On a D_ node: a connection point of the product (layer data). `class` is <system>.<connector> (power.c14, data.rj45),
  *  `dir` in | out | both, `wiring` the cables it takes (cord, the default; fixed; both), `count` identical sockets on the datum
  *  (a positive integer, default 1). `load` (W) and `rating` (A) name parameter keys, so their values carry class and evidence. */
@@ -39,6 +39,25 @@ export function portProblems(port: unknown): string[] {
   if (p.wiring !== undefined && !["cord", "fixed", "both"].includes(p.wiring as string)) errs.push(`wiring '${p.wiring}' is not one of cord | fixed | both`);
   if (p.count !== undefined && !(typeof p.count === "number" && Number.isInteger(p.count) && p.count > 0)) errs.push(`count '${p.count}' must be a positive integer`);
   for (const k of ["load", "rating"]) if (p[k] !== undefined && (typeof p[k] !== "string" || !p[k])) errs.push(`${k} must name a parameter key`);
+  return errs;
+}
+/** On a D_ node: a place to look from while the machine is driven (shared/manifest.ts ManifestView says what each word does). The angles are expressions;
+ *  `high` is one height, or the least and the most. `zoom` names a reading of the machine's run (generator/simulations.ts holds it against the run). */
+export interface ViewSpec { label: string; across?: string | number; high?: string | number | (string | number)[]; zoom?: string; mirror?: true; head?: true; look?: true }
+const VIEW_FIELDS = ["label", "across", "high", "zoom", "mirror", "head", "look"];
+/** Every problem of a view table, as messages (empty when it is valid). */
+export function viewProblems(view: unknown): string[] {
+  if (!view || typeof view !== "object" || Array.isArray(view)) return [`must be a table { ${VIEW_FIELDS.join(", ")} }`];
+  const v = view as Record<string, unknown>, errs: string[] = [], angle = (x: unknown) => typeof x === "string" || typeof x === "number";
+  const unknown = Object.keys(v).filter((k) => !VIEW_FIELDS.includes(k));
+  if (unknown.length) errs.push(`unknown field(s) ${unknown.join(", ")}`);
+  if (typeof v.label !== "string" || !/[a-z0-9]/i.test(v.label)) errs.push("needs a label, the word on its button");
+  else if (viewId(v.label) === OUTSIDE) errs.push(`'${v.label}' is the view from outside, which every model has`);
+  if (v.across === undefined && v.high === undefined) errs.push("needs across or high, an angle");
+  if (v.across !== undefined && !angle(v.across)) errs.push("across must be one angle");
+  if (v.high !== undefined && !angle(v.high) && !(Array.isArray(v.high) && v.high.length === 2 && v.high.every(angle))) errs.push("high must be one angle, or the least and the most");
+  if (v.zoom !== undefined && (typeof v.zoom !== "string" || !v.zoom)) errs.push("zoom must name a reading of the run");
+  for (const k of ["mirror", "head", "look"]) if (v[k] !== undefined && v[k] !== true) errs.push(`${k} is true, or left out`);
   return errs;
 }
 /** On a D_ node: how far component `of` stands out along the datum's z (toward whatever the datum faces) at each x, every
@@ -117,7 +136,7 @@ export function loadSpec(dir: string): Spec {
   spec.nodes ??= {}; spec.joints ??= {}; spec.motion ??= {};
   const roots = Object.entries(spec.nodes).filter(([, n]) => !n.parent).map(([id]) => id);
   if (roots.length !== 1) errs.push(`exactly one root node expected, found ${roots.length}: ${roots.join(", ")}`);
-  const usedJoints = new Map<string, string>();
+  const usedJoints = new Map<string, string>(), views = new Map<string, string>();
   for (const [id, n] of Object.entries(spec.nodes)) {
     if (!NAME_PATTERN.test(id) || id.startsWith("J_")) errs.push(`node '${id}': name must match ${NAME_PATTERN} and start with C_, D_ or S_`);
     if (n.parent && !spec.nodes[n.parent]) errs.push(`node '${id}': parent '${n.parent}' is not a node`);
@@ -133,6 +152,11 @@ export function loadSpec(dir: string): Spec {
     if (n.port !== undefined) {
       if (!id.startsWith("D_")) errs.push(`node '${id}': a port belongs on a D_ node`);
       for (const m of portProblems(n.port)) errs.push(`node '${id}': port ${m}`);
+    }
+    if (n.view !== undefined) {
+      if (!id.startsWith("D_")) errs.push(`node '${id}': a view belongs on a D_ node`);
+      const wrong = viewProblems(n.view); for (const m of wrong) errs.push(`node '${id}': view ${m}`);
+      if (!wrong.length) { const name = viewId(n.view.label); if (views.has(name)) errs.push(`node '${id}': its view has the name of that of '${views.get(name)}'`); views.set(name, id); }
     }
     if (n.surface && (!id.startsWith("D_") || !spec.nodes[n.surface.of]?.group || !n.surface.step || !n.surface.band || !n.surface.edge)) errs.push(`node '${id}': a surface belongs on a D_ node and needs 'of' (a component), 'step', 'band' and 'edge'`);
   }
@@ -238,6 +262,12 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
     ...(p.load !== undefined ? { load: amount(p.load, "W", reader, "load") } : {}),
     ...(p.rating !== undefined ? { rating: amount(p.rating, "A", reader, "rating") } : {}),
   });
+  const viewOf = ({ across, high, ...more }: ViewSpec, reader: string): ManifestView => {
+    const angle = (e: string | number, what: string) => { const a = r6(ev(e, reader, `view ${what}`)); if (!(a > 0 && a < Math.PI)) throw new Error(`view: ${what} must be an angle between 0 and 180 degrees`); return a; };
+    const [least, most = least] = [high ?? []].flat(), between = least === undefined ? undefined : [angle(least, "high"), angle(most!, "high")] as [number, number];
+    if (between && between[0] > between[1]) throw new Error("view: high is the least and then the most");
+    return { ...more, ...(across !== undefined ? { across: angle(across, "across") } : {}), ...(between ? { high: between } : {}) };
+  };
   const out = new Map<string, OutNode>(), world = new Map<string, Mat4>();
   const components: BuiltComponent[] = [], surfaces: BuiltComponent[] = [], joints: BuiltJoint[] = [], datums: Assembly["datums"] = [];
   const total = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
@@ -293,7 +323,7 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
 
       if (id.startsWith("D_")) {
         node.extras = { id, kind: "datum", label: n.label ?? id };
-        datums.push({ id, parent: n.parent ?? "", label: n.label ?? id, origin: originOf(W), x_axis: xformDir(W, [1, 0, 0]).map(r6), z_axis: xformDir(W, [0, 0, 1]).map(r6), ...(n.port ? { port: portOf(n.port, id) } : {}) });
+        datums.push({ id, parent: n.parent ?? "", label: n.label ?? id, origin: originOf(W), x_axis: xformDir(W, [1, 0, 0]).map(r6), z_axis: xformDir(W, [0, 0, 1]).map(r6), ...(n.port ? { port: portOf(n.port, id) } : {}), ...(n.view ? { view: viewOf(n.view, id) } : {}) });
         continue;
       }
       const isSurface = id.startsWith("S_");

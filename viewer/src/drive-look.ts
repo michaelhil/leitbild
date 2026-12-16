@@ -43,12 +43,14 @@ function gravel(): { colour: THREE.DataTexture; shape: THREE.DataTexture } {
   return { colour: texture(colour, THREE.SRGBColorSpace), shape: texture(shape, THREE.NoColorSpace) };
 }
 
-/** What keeps the sky's light off the ground: a machine or a lorry over it, at most four, as they stand: middle, heading, half length and width. */
-export interface Over { at: THREE.Vector4[]; size: THREE.Vector2[] }
+/** What keeps the sky's light off the ground: a machine or a lorry over it, at most four, as they stand: middle, heading; half length and width, the share of the light
+ *  that is kept off, and how far that fades at the edge (1: about a metre). `DARK`: that share under what stands on the ground. */
+export interface Over { at: THREE.Vector4[]; size: THREE.Vector4[] }
+export const DARK = .72;
 /** All loose and hard ground, looked at in its own frame: gravel projected from three sides at two sizes, so that nothing stretches on a slope
  *  and no repeat is seen; fines fill the gaps where it is driven flat; what was just dug or pressed is darker. */
 export class Ground {
-  private readonly look = gravel(); readonly over: Over = { at: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 1, 0)), size: Array.from({ length: 4 }, () => new THREE.Vector2()) };
+  private readonly look = gravel(); readonly over: Over = { at: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 1, 0)), size: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, DARK, 1)) };
   /** From where it is looked at, and what must be seen from there: the middle on the ground, and how far round it. No gravel stands in that line. */ readonly clear = { eye: { value: new THREE.Vector3() }, at: { value: new THREE.Vector4() } };
   private readonly made: THREE.Material[] = [];
   /** `heights`: a field's heights and how fresh they are, a square of `cell` metres for each; `heap`: nothing is drawn where nothing lies. */
@@ -83,10 +85,10 @@ const high = (heap: boolean) => `uniform sampler2D tHigh; uniform float cell; un
   float most(vec2 p) { vec2 d = clearEye.xz - clearAt.xz; float l = length(d); d /= max(l, .01); p -= clearAt.xz; float along = dot(p, d), aside = abs(p.x * d.y - p.y * d.x), r = clearAt.w;
     return clearAt.y + .3 + max(0., along - r) * (clearEye.y - clearAt.y) / max(l - r, 1.) + 30. * (smoothstep(r, r + 5., aside) + smoothstep(0., -r, along)); }
   vec3 lies(vec3 p) { vec3 q = vec3((p.x + .5) * cell, high(ivec2(p.xz)).x, -(p.z + .5) * cell); ${heap ? "" : "if (clearAt.w > 0.) q.y = min(q.y, most((modelMatrix * vec4(q, 1.)).xz) - modelMatrix[3].y);"} return q; }`;
-const GROUND = `uniform mat3 normalMatrix; varying vec3 vAt, vUp, vWorld; varying vec2 vLies; uniform sampler2D tColour, tShape; uniform vec4 overAt[4]; uniform vec2 overSize[4];
+const GROUND = `uniform mat3 normalMatrix; varying vec3 vAt, vUp, vWorld; varying vec2 vLies; uniform sampler2D tColour, tShape; uniform vec4 overAt[4], overSize[4];
   float dice(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 43.7); }
   float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(dice(i), dice(i + vec2(1, 0)), f.x), mix(dice(i + vec2(0, 1)), dice(i + 1.), f.x), f.y); }
-  float under() { float light = 1.; for (int i = 0; i < 4; i++) { if (overSize[i].x <= 0.) continue; vec2 p = vWorld.xz - overAt[i].xy, q = abs(vec2(p.x * overAt[i].z - p.y * overAt[i].w, p.x * overAt[i].w + p.y * overAt[i].z)) - overSize[i]; light *= 1. - .72 * smoothstep(1.1, -1.3, length(max(q, 0.)) + min(max(q.x, q.y), 0.)); } return light; }
+  float under() { float light = 1.; for (int i = 0; i < 4; i++) { if (overSize[i].x <= 0.) continue; vec2 p = vWorld.xz - overAt[i].xy, q = abs(vec2(p.x * overAt[i].z - p.y * overAt[i].w, p.x * overAt[i].w + p.y * overAt[i].z)) - overSize[i].xy; light *= 1. - overSize[i].z * smoothstep(1.1 * overSize[i].w, -1.3 * overSize[i].w, length(max(q, 0.)) + min(max(q.x, q.y), 0.)); } return light; }
   vec3 ground(out vec3 slope, out float open, float away, float heap) {
     vec3 up = normalize(vUp), share = pow(abs(up), vec3(6.)), c = vec3(0.), n = vec3(0.); share /= share.x + share.y + share.z; open = 0.;
     float far = smoothstep(10., 60., away), mixed = .16 + .5 * far;
@@ -102,15 +104,27 @@ const GROUND = `uniform mat3 normalMatrix; varying vec3 vAt, vUp, vWorld; varyin
   }`;
 
 // ---- what is far away
-const SUN = new THREE.Vector3(-.42, .56, .71).normalize(), HAZE = 0xc3cbd0;
-/** Sky, sun and its light, hills with trees round a yard of `wide` metres. The shadow is drawn round the sun's target, which moves with the machine. */
-export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, ground: Ground, wide: number, middle: THREE.Vector3): { sun: THREE.DirectionalLight; dispose(): void } {
+const SUN = new THREE.Vector3(-.42, .56, .71).normalize(), HAZE = 0xc3cbd0, THICK = .0021;
+/** The light from the sky: what shines from all round, and from above. */
+const ROUND = .4, ABOVE = .5;
+/** Half of what the shadow reaches round the machine, metres; how far it is from the near to the far end of the sun's rays that are looked at; the points along each side of its map. */
+const REACH = 21, DEEP = 160, SHARP = 2048;
+export interface Around {
+  /** How far above the ground the machine is, as far as that matters (0: near it), and where it is looked at from. The sky comes along, so that nobody flies out of it; the
+   *  haze is thinner and the land goes on further the higher one is, as it is seen from a real height. Gives how far has to be drawn. */ rise(up: number, eye: THREE.Vector3): number;
+  /** The sun's shadow is drawn round this point, and as far down as the ground. */ shine(at: THREE.Vector3, up: number): void;
+  /** The sky shines by so much less, 0 to 1: the eye is under a roof. What the sun lights is the shadows' business. */ dim(by: number): void;
+  dispose(): void;
+}
+/** Sky, sun and its light, hills with trees round a yard of `wide` metres. `scale`: how much smaller or larger than usual the machine is; a small one has fine parts, and
+ *  throws its shadow on a finer map. */
+export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, ground: Ground, wide: number, middle: THREE.Vector3, scale = 1): Around {
   const sky = new Sky(), u = (sky.material as THREE.ShaderMaterial).uniforms; sky.scale.setScalar(1600); sky.frustumCulled = false;
   for (const [k, v] of Object.entries({ turbidity: 5, rayleigh: .62, mieCoefficient: .004, mieDirectionalG: .76, cloudCoverage: .52, cloudDensity: .42, cloudElevation: .55, showSunDisc: 0 })) u[k]!.value = v; u.sunPosition!.value.copy(SUN);
   const studio = new THREE.Scene(), floor = new THREE.Mesh(new THREE.CircleGeometry(400, 24).rotateX(-Math.PI / 2).translate(0, -3, 0), new THREE.MeshBasicMaterial({ color: 0x6f6a62 })), light = new THREE.PMREMGenerator(renderer); studio.add(sky, floor);
-  const round = light.fromScene(studio, 0, .1, 3000); light.dispose(); floor.geometry.dispose(); floor.material.dispose(); scene.environment = round.texture; scene.environmentIntensity = .4; scene.add(sky); scene.fog = new THREE.FogExp2(HAZE, .0021);
-  const sun = new THREE.DirectionalLight(0xfff0da, 4.6), box = sun.shadow.camera; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(box, { left: -REACH, right: REACH, top: REACH, bottom: -REACH, near: 1, far: 160 }); Object.assign(sun.shadow, { bias: -.0005, normalBias: .035, radius: 2.2 });
-  scene.add(sun, sun.target, new THREE.HemisphereLight(0xd5dbe0, 0x8b8072, .5));
+  const round = light.fromScene(studio, 0, .1, 3000); light.dispose(); floor.geometry.dispose(); floor.material.dispose(); scene.environment = round.texture; scene.environmentIntensity = ROUND; scene.add(sky); const fog = scene.fog = new THREE.FogExp2(HAZE, THICK);
+  const sun = new THREE.DirectionalLight(0xfff0da, 4.6), box = sun.shadow.camera; sun.castShadow = true; sun.shadow.mapSize.setScalar(scale === 1 ? SHARP : 2 * SHARP); box.near = 1; sun.shadow.radius = 2.2;
+  const above = new THREE.HemisphereLight(0xd5dbe0, 0x8b8072, ABOVE); scene.add(sun, sun.target, above);
   // hills: rings further and further out; the yard is cut out of a wood
   const rnd = chance(5), rings = [.5, .9, 1.5, 2.2, 3.1, 4.2, 5.6, 7.6, 10.4, 14].map((k) => k * wide), n = 144, at: number[] = [], tone: number[] = [], faces: number[] = [];
   const rise = (x: number, z: number) => { const r = Math.hypot(x, z) / wide; return Math.max(0, Math.min(1, (r - 2.1) / 9)) ** .8 * (16 + 62 * rough(x * .0021 + 3, z * .0021 + 8)) + (r > 1.9 ? Math.min(1, r - 1.9) * 2.4 * rough(x * .02, z * .02) : 0); };
@@ -128,16 +142,38 @@ export function surroundings(scene: THREE.Scene, renderer: THREE.WebGLRenderer, 
     const g = new THREE.CylinderGeometry(.02, 1, 1, 72, 26, true).translate(0, .5, 0), p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getZ(i), l = Math.hypot(a, b), k = 1 + (rough(a / l * 1.6 + x * 9, b / l * 1.6) - .5) * .5, d = Math.min(1.1, l * 1.02); p.setXYZ(i, a * r * k, Math.max(0, (1 - d - .06 * Math.exp(-l * 14)) * r * .7 + (rough(a * 5 + x, b * 5) - .5) * .5 * Math.min(1, (1 - l) * 5)), b * r * k); }
     g.computeVertexNormals(); const m = new THREE.Mesh(g, ground.material()); m.position.set(x * wide, 0, z * wide); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
   });
-  for (const m of [land, wood, flat, ...heaps]) m.position.add(middle);
-  return { sun, dispose() { round.dispose(); sun.shadow.map?.dispose(); sky.geometry.dispose(); (sky.material as THREE.Material).dispose(); for (const m of [land, wood, flat, ...heaps]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } wood.dispose(); } };
+  // what is seen of the land from high up: it goes on behind the hills until the haze has it
+  const beyond = new THREE.Mesh(new THREE.RingGeometry(wide * 13.9, wide * 500, 96, 1).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: new THREE.Color().setRGB(.085, .1, .05) })); beyond.position.y = 8; beyond.visible = false; scene.add(beyond);
+  for (const m of [land, wood, flat, beyond, ...heaps]) m.position.add(middle);
+  let reach = 0, far = 0; const fit = (r: number, f: number) => {
+    if (r === reach && f === far) return; reach = r; far = f; Object.assign(box, { left: -r, right: r, top: r, bottom: -r, far: f }); box.updateProjectionMatrix();
+    // what a shadow stands off from what throws it, in metres, goes with the size of a point of the map
+    const point = r / REACH * SHARP / sun.shadow.mapSize.x; sun.shadow.bias = -.0005 * point * ((DEEP - 1) / (f - 1)); sun.shadow.normalBias = .035 * point;
+  }; const usual = REACH * Math.max(1, scale); fit(usual, DEEP * usual / REACH);
+  return {
+    rise(up, eye) {
+      sky.position.copy(eye); fog.density = THICK / (1 + up / 60); beyond.visible = up > 0;
+      // three grounds lie a few centimetres apart: from far up the chip cannot tell that, and is told which is the lowest
+      for (const [m, k] of [[flat, 1], [land, 2]] as const) Object.assign(m.material, { polygonOffset: up > 0, polygonOffsetFactor: k, polygonOffsetUnits: 8 * k }); return 3000 + 20 * up;
+    },
+    shine(at, up) {
+      // the machine and its shadow on the ground lie on one ray. The higher it is the wider the square, in steps, so that what lies under it has its shadow too
+      const r = usual * 1.25 ** Math.ceil(Math.log(1 + .85 * up / usual) / Math.log(1.25)), k = r / REACH, grid = r * 2 / sun.shadow.mapSize.x * 8, storey = r / 10; fit(r, DEEP * k + 2 * up);
+      // it goes along in whole points of the map, so that its edges do not swim
+      sun.target.position.set(Math.round(at.x / grid) * grid, Math.round(at.y / storey) * storey, Math.round(at.z / grid) * grid); sun.position.copy(sun.target.position).addScaledVector(SUN, 70 * k); sun.target.updateMatrixWorld();
+    },
+    dim(by) { scene.environmentIntensity = ROUND * (1 - by); above.intensity = ABOVE * (1 - by); },
+    dispose() { round.dispose(); sun.shadow.map?.dispose(); sky.geometry.dispose(); (sky.material as THREE.Material).dispose(); for (const m of [land, wood, flat, beyond, ...heaps]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } wood.dispose(); },
+  };
 }
-/** Half of what the shadow reaches round the machine, metres. */
-export const REACH = 21;
-export const sunward = (out: THREE.Vector3) => out.copy(SUN);
 
 // ---- what stands in the yard, by what it is: anything unknown is its boxes, in concrete
 type Boxes = World["things"][number]["boxes"];
 const matt = (color: number, roughness = .7, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+/** What is drawn plainly, as its boxes: colour, roughness, metal. */
+const PLAIN: Readonly<Record<string, readonly [number, number, number]>> = {
+  room: [0x85827b, .95, 0], pad: [0xb4b6b1, .9, 0], mast: [0x9aa0a2, .55, .6], wire: [0x2c3033, .6, .4], insulator: [0x5d3527, .25, 0], crate: [0x8f7048, .85, 0], load: [0xd3d5d2, .6, 0], mark: [0xe9eae6, .7, 0],
+};
 /** One box of concrete, or, where it is large, as many as it takes: blocks in bond, each a little off its neighbours in tone and place. */
 function blocks({ at, size }: Boxes[number]): THREE.Object3D {
   const [l, w, h] = size, high = .8, rows = Math.max(1, Math.round(h / high)), across = w > l, run = Math.max(l, w), per = Math.max(1, Math.round(run / 1.6)), one = run / per; if (h < 2 * high || run < 4) { const b = new THREE.Mesh(new RoundedBoxGeometry(l, w, h, 2, .05), matt(0x8d8a83, .95)); b.position.set(...at); return b; }
@@ -148,6 +184,23 @@ function blocks({ at, size }: Boxes[number]): THREE.Object3D {
 /** Metres, x forward, z up, as the boxes are; put into the picture by whoever places it. */
 export function thing(is: string, boxes: Boxes): THREE.Group {
   const all = new THREE.Group(), add = (size: readonly [number, number, number], at: readonly [number, number, number], m: THREE.Material, round = .03, turn = 0) => { const b = new THREE.Mesh(new RoundedBoxGeometry(...size, 2, Math.min(round, ...size.map((s) => s * .45))), m); b.position.set(...at); b.rotation.y = turn; b.castShadow = b.receiveShadow = true; all.add(b); return b; };
+  if (PLAIN[is]) {
+    const m = matt(...PLAIN[is]), dark = matt(0x26292b), put = (g: THREE.BufferGeometry, [x, y, z]: readonly [number, number, number], of: THREE.Material) => { const b = new THREE.Mesh(g, of); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; all.add(b); };
+    for (const { at, size } of boxes) {
+      const [l, w, t] = size, [x, y, z] = at;
+      // sheds on a rod
+      if (is === "insulator" && l > w) { const n = Math.round(l / .1), r = w / 2, g = new THREE.LatheGeometry([[0, 0], ...Array.from({ length: n }, (_, i) => [[.4, i], [1, i + .3], [.9, i + .4], [.4, i + .5]]).flat(), [.4, n], [0, n]].map(([a, b]) => new THREE.Vector2(a! * r, b! / n * l - l / 2)), 20).rotateZ(-Math.PI / 2); put(g, at, m); continue; }
+      // without round edges: at each of them a room would let the light in
+      if (is === "room") { put(new THREE.BoxGeometry(...size), at, m); continue; }
+      add(size, at, m);
+      // a ring of paint to land in; two dark quarters, as a camera finds them best; a strap; battens along the twelve edges
+      if (is === "pad") { const paint = matt(0xf2f3ef, .8); Object.assign(paint, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }); put(new THREE.RingGeometry(w * .33, w * .37, 64), [x, y, z + t / 2 + .002], paint); }
+      if (is === "mark") for (const s of [1, -1]) add([l * 1.3, w * .46, t * .46], [x, y + s * w * .23, z + s * t * .23], dark);
+      if (is === "load") add([Math.min(.12, l * .2), w * 1.015, t * 1.015], at, dark, .005);
+      if (is === "crate") put(mergeGeometries([0, 1, 2].flatMap((k) => [1, -1].flatMap((p) => [1, -1].map((q) => { const s = size.map((d, i) => i === k ? d * 1.02 : .09) as [number, number, number], o = size.map((d, i) => i === k ? 0 : (i === (k + 1) % 3 ? p : q) * (d / 2 - .035)) as [number, number, number]; return new THREE.BoxGeometry(...s).translate(...o); }))))!, at, matt(0xa98a5e, .85));
+    }
+    return all;
+  }
   if (is !== "lorry" || boxes.length < 3) { for (const b of boxes) { const o = blocks(b); o.castShadow = o.receiveShadow = true; all.add(o); } return all; }
   // a lorry is its frame, the sides of its body, and last its cab
   const cab = boxes.at(-1)!, sides = boxes.slice(1, -1), ends = (k: number) => [Math.min(...sides.map((b) => b.at[k]! - b.size[k]! / 2)), Math.max(...sides.map((b) => b.at[k]! + b.size[k]! / 2))] as const, span = [0, 1, 2].map(ends), body = { at: span.map(([a, b]) => (a + b) / 2) as [number, number, number], size: span.map(([a, b]) => b - a) as [number, number, number] };

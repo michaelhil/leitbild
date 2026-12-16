@@ -11,7 +11,7 @@ import type { Drive } from "./drive-stage.ts";
 
 /** How many times faster than life it can run where it says nothing of its own, and how many seconds its curves show at life speed: the curves move equally fast at each. */
 const FASTER = [1, 10, 60], WINDOW = 60;
-/** What turns is shown this many times slower: at its real speed nothing would be seen. */
+/** What turns is shown this many times slower: at its real speed nothing would be seen. What is steered turns as fast as it does (drive-blur.ts). */
 const SLOWER = 60;
 /** The curves: their own units across and down, milliseconds between two drawings. */
 const WIDE = 300, HIGH = 36, EVERY = 60;
@@ -21,12 +21,12 @@ export const keyCap = (by: readonly string[] = []) => by.find((k) => !/^-?(axis|
 
 export interface Running { head: Node[]; body: Node[]; note: string; bar: Node[]; aside?: HTMLElement; /** It draws a picture of its own over the model's (a machine that is steered): when that is there */ ready?: Promise<void>; /** puts the model as the run is now, once it is there */ stand(): void; stop(): void }
 /** What the page does for it: shows a fact, lights places of the model (a part, or "part:material"), marks those past a limit, puts joints
- *  where they stand now and turns parts by an angle. */
-export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; move(joints: Readonly<Record<string, number>>, parts: readonly string[], angle: number): void; /** says in the address how it began and what is set */ note(change: At): void; /** where a machine that is steered is drawn, and its model */ stage?: HTMLElement; release?: RoomRelease; /** what is learned on it */ lesson?: Lesson }
+ *  where they stand now and turns parts, each by its angle. */
+export interface Page { row(f: Fact): HTMLElement; light(parts: readonly string[]): void; mark(parts: Readonly<Record<string, 1 | 2>>): void; move(joints: Readonly<Record<string, number>>, angles: Readonly<Record<string, number>>): void; /** says in the address how it began and what is set */ note(change: At): void; /** where a machine that is steered is drawn, and its model */ stage?: HTMLElement; release?: RoomRelease; /** what is learned on it */ lesson?: Lesson }
 
 const svg = <K extends keyof SVGElementTagNameMap>(tag: K, has: Record<string, string | number>) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(has)) e.setAttribute(k, String(v)); return e; };
 const place = (r: Reading) => r.part && (r.made ? `${r.part}:${r.made}` : r.part);
-const clock = (t: number) => { const s = Math.floor(t), two = (x: number) => String(x).padStart(2, "0"); return (s >= 3600 ? Math.floor(s / 3600) + ":" + two(Math.floor(s / 60) % 60) : String(Math.floor(s / 60))) + ":" + two(s % 60); };
+export const clock = (t: number) => { const s = Math.floor(t), two = (x: number) => String(x).padStart(2, "0"); return (s >= 3600 ? Math.floor(s / 3600) + ":" + two(Math.floor(s / 60) % 60) : String(Math.floor(s / 60))) + ":" + two(s % 60); };
 const ends = (v: Read[string]): readonly [number, number] => typeof v === "number" ? [v, v] : v;
 const plain = (r: Pick<Reading, "unit" | "digits">, x: number) => number(Number(sign(r.unit).of(x).toFixed(r.digits)));
 /** "288 °C", "55 to 288 °C", "over 150 °C". */
@@ -34,6 +34,8 @@ export const told = (r: Pick<Reading, "unit" | "digits" | "end">, v: Read[string
   const s = sign(r.unit).sign, [lo, hi] = ends(v), end = r.end, text = end !== undefined && hi > end ? (lo > end ? "" : plain(r, lo) + " to ") + "over " + plain(r, end) : plain(r, lo) === plain(r, hi) ? plain(r, lo) : `${plain(r, lo)} to ${plain(r, hi)}`;
   return text + (s ? " " + s : "");
 };
+/** The same, or "unknown" for what can be anything on its whole scale: nobody is told a number that says nothing. */
+export const known = (r: Pick<Reading, "unit" | "digits" | "end" | "from" | "to">, v: Read[string]) => { const [lo, hi] = ends(v); return lo < hi && lo <= r.from && hi >= r.to ? "unknown" : told(r, v); };
 /** The top of a curve's scale: where it stands at first, or higher in quarters of that, as high as the curve goes. */
 export const scaleTop = (r: Pick<Reading, "from" | "to" | "end">, highest: number) => { const part = (r.to - r.from) / 4; return Math.min(r.end ?? Infinity, Math.max(r.to, r.from + Math.ceil((highest - r.from) / part - 1e-6) * part)); };
 
@@ -43,16 +45,17 @@ interface Plot { reading: Reading; marks: { at: number; label: string; low: bool
 /** `shown`: what the address says: where it `start`s and what is `set.<setting>` otherwise than usual then. Such a run waits at 0:00, so that
  *  nobody misses what follows. */
 export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: Page): Running {
-  const { values, joints = {} } = card.simulation!, turning = sim.turns?.parts ?? [], moved = Object.entries(joints), speeds = sim.speeds ?? FASTER, steered = !!sim.controls && !!page.stage && !!page.release;
-  let run!: Run, start = "", usual: Settings = {}, playing = true, faster = speeds[0]!, samples: Sample[] = [], changes: number[] = [], look: number | undefined, pointed: Read, angle = 0, frame = 0, last = performance.now(), drawn = 0, drive: Drive | undefined, gone = false, stood = "";
+  const { values, joints = {} } = card.simulation!, turning = (sim.turns ?? []).map((t) => ({ ...t, angle: 0 })), moved = Object.entries(joints), speeds = sim.speeds ?? FASTER, steered = !!sim.controls && !!page.stage && !!page.release;
+  let run!: Run, start = "", usual: Settings = {}, playing = true, faster = speeds[0]!, samples: Sample[] = [], changes: number[] = [], look: number | undefined, pointed: Read, frame = 0, last = performance.now(), drawn = 0, drive: Drive | undefined, gone = false, stood = "";
   const noted = () => page.note({ ...Object.fromEntries(Object.keys(shown).filter((k) => k.startsWith("set.")).map((k) => [k, undefined])), start: start === sim.starts[0]!.id ? undefined : start, ...Object.fromEntries(sim.settings.map((s) => ["set." + s.id, run.settings[s.id] === usual[s.id] ? undefined : run.settings[s.id]])) });
   function begin(from: string, at: At = {}) {
     run = sim.begin(values, from); start = from; usual = run.settings;
     const other = sim.settings.flatMap((s) => { const o = s.options.find((x) => x.id === at["set." + s.id]); return o && o.id !== usual[s.id] && !run.cannot(s.id, o.id) ? [[s.id, o.id]] : []; });
     if (other.length) run.set(Object.fromEntries(other)); playing = !other.length && !steered; samples = [{ t: 0, is: run.read() }]; changes = []; look = undefined; noted();
   }
+  const angles = () => Object.fromEntries(turning.flatMap((t) => t.parts.map((p) => [p, t.angle])));
   /** The model as these readings say. */
-  const stand = (is: Read) => page.move(Object.fromEntries(moved.map(([id, { by, times }]) => [id, ends(is[by]!)[1] * times])), turning, angle);
+  const stand = (is: Read) => page.move(Object.fromEntries(moved.map(([id, { by, times }]) => [id, ends(is[by]!)[1] * times])), angles());
   begin((sim.starts.find((s) => s.id === shown.start) ?? sim.starts[0]!).id, shown);
 
   // ---- what a person sets
@@ -107,7 +110,7 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
       for (const m of p.marks) { m.line.setAttribute("y1", y(m.at)); m.line.setAttribute("y2", y(m.at)); }
       const over = (s: Sample) => { const [lo, hi] = ends(s.is[r.id]!), m = p.marks.find((m) => m.low && lo <= m.at) ?? p.marks.findLast((m) => !m.low && hi >= m.at); return m && { label: m.label, low: m.low, grave: m.last ? 2 as const : 1 as const }; }, then = over(at), now = over(samples.at(-1)!);
       const where = place(r); if (now && where) past[where] = Math.max(now.grave, past[where] ?? 0) as 1 | 2;
-      p.value.replaceChildren(h("span", null, told(r, at.is[r.id]!)), ...(then ? [h("small", then.grave > 1 ? "cp-stop" : "cp-alarm", then.grave > 1 && then.label === "stop" ? "past stop limit" : `${then.low ? "below" : "past"} the ${then.label}`)] : []));
+      p.value.replaceChildren(h("span", null, known(r, at.is[r.id]!)), ...(then ? [h("small", then.grave > 1 ? "cp-stop" : "cp-alarm", then.grave > 1 && then.label === "stop" ? "past stop limit" : `${then.low ? "below" : "past"} the ${then.label}`)] : []));
       p.cross.style.display = look === undefined ? "none" : ""; p.cross.setAttribute("x1", x(at.t).toFixed(1)); p.cross.setAttribute("x2", x(at.t).toFixed(1));
     }
     from0.textContent = clock(from); to0.textContent = clock(to); at0.textContent = look === undefined ? "" : clock(at.t); at0.style.left = x(at.t) / WIDE * 100 + "%";
@@ -120,11 +123,11 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
     play.textContent = playing ? "Pause" : run.time ? "Continue" : "Start";
     refill(paces, ...speeds.map((f) => { const b = button(number(f) + "×", () => { faster = f; drawBar(); draw(); }, "cp-tool"); b.setAttribute("aria-pressed", String(f === faster)); b.setAttribute("aria-label", f === 1 ? "As fast as life" : `${number(f)} times faster than life`); return b; }));
   };
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, spins = turning.length > 0 && !calm;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, spins = turning.length > 0 && !calm && !steered;
   function tick(now: number) {
     const real = Math.min(steered ? .1 : 1, (now - last) / 1000); last = now; frame = requestAnimationFrame(tick); drive?.steer(real, playing); if (!playing) { drive?.show(real, false); return; }
     run.go(real * faster); const set = Object.values(run.settings).join(); if (set !== stood) { stood = set; drawSettings(); drive?.changed(); }
-    const is = run.read(); if (spins) angle = (angle + ends(is[sim.turns!.by]!)[1] * 2 * Math.PI / 60 * real / SLOWER) % (2 * Math.PI);
+    const is = run.read(); if (spins) for (const t of turning) t.angle = (t.angle + ends(is[t.by]!)[1] * 2 * Math.PI / 60 * real / SLOWER) % (2 * Math.PI);
     if (drive) drive.show(real, true); else if (spins || moved.length) stand(look === undefined ? is : pointed);
     if (now - drawn > EVERY) { drawn = now; sample(); draw(); }
   }
@@ -135,9 +138,9 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
 
   drawSettings(); drawBar(); draw(); frame = requestAnimationFrame((t) => { last = t; tick(t); });
   // a machine that is steered stands in a yard of its own; the code for that is fetched only now
-  const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, bar: [play, time], again: sim.starts.filter((s) => !page.lesson || s.id === page.lesson.job.begin).map((s) => startButton(s)), lesson: page.lesson, release: page.release!, sim, joints, eye: shown.eye, usual: () => usual, anew: () => anew(), run: () => run, angle: () => angle, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
+  const ready = steered ? import("./drive-stage.ts").then((m) => m.openDrive({ stage: page.stage!, bar: [play, time], again: sim.starts.filter((s) => !page.lesson || s.id === page.lesson.job.begin).map((s) => startButton(s)), lesson: page.lesson, release: page.release!, sim, joints, turns: turning.map(({ by, parts }) => ({ by, nodes: parts.flatMap((id) => card.parts.find((p) => p.id === id)?.node ?? []) })), eye: shown.eye, usual: () => usual, anew: () => anew(), run: () => run, choose, play: go, seen: (eye) => page.note({ eye }) })).then((d) => { if (gone) { d.stop(); return; } drive = d; d.show(0, false); }) : undefined;
   return {
     head: [h("p", "cp-about", sim.about)], body: [settings, notes, rows, h("h2", "cp-head2", "What to bear in mind"), h("ul", "cp-misses", ...sim.misses.map((x) => h("li", null, x))), fold], note: sim.note,
-    bar: steered ? [] : [play, paces, time], ...(ready ? { ready } : {}), ...(spins && !steered ? { aside: h("p", "cp-aside", `What turns is shown ${SLOWER} times slower`) } : {}), stand() { stand(pointed); }, stop() { gone = true; cancelAnimationFrame(frame); drive?.stop(); page.move({}, turning, 0); page.light([]); page.mark({}); },
+    bar: steered ? [] : [play, paces, time], ...(ready ? { ready } : {}), ...(spins ? { aside: h("p", "cp-aside", `What turns is shown ${SLOWER} times slower`) } : {}), stand() { stand(pointed); }, stop() { gone = true; cancelAnimationFrame(frame); drive?.stop(); for (const t of turning) t.angle = 0; page.move({}, angles()); page.light([]); page.mark({}); },
   };
 }

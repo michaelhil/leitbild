@@ -1,0 +1,59 @@
+# The four arms with their locks, a motor and a rotor on each. Front arms: the motor stands on them. Rear arms: lower, the motor hangs under them; so they fold past each
+# other along the hull. Pairs are [front, rear]. An arm is drawn from its pin, x pointing out along it; its motor from where the axis of the arm meets that of the motor.
+
+[arms]
+hinge = { value = [[0.120, 0.115, 0.340], [-0.090, 0.100, 0.285]], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the upright pins [ahead, aside, height of the arm's axis]." }
+length = { value = [0.2941, 0.3081], unit = "m", range = 0.005, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From pin to motor, seen from above. With the angle below the motors stand at 0.290 ahead and 0.355 aside, and at 0.295 behind and 0.330 aside: 0.90 m corner to corner, the component's fact motor-spacing, and 35 mm between the rotors of one side." }
+out = { value = [54.69, 131.71], unit = "deg", range = 1, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From straight ahead; goes with the length." }
+rise = { value = [0.0154, 0], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: how much higher the far end is than the pin. The front ones rise 3 degrees." }
+fold = { value = [125, 132], unit = "deg", range = 2, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Until it lies along the hull: the front ones back, the rear ones forward and under them. The legs come off first: a rear arm passes where a front leg stands." }
+
+# along an arm, from its pin
+[arm]
+eye = { value = [0.0165, 0.026], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: what turns between the two ears of the root [radius, height]." }
+tube = { value = 12.5, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: radius; 25 mm across." }
+collar = { value = [0.030, 0.070, 0.021], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the collar that locks it [from, to, radius]." }
+lever = { value = [0.034, 0.066, 0.007, 0.012], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lock's lever along the collar [from, to, how far it stands out, height]; on the side that looks outward when the arm is folded." }
+seat = { value = [0.044, 0.040, 0.012, 0.0135], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the block at its end that carries the motor [length, width, rounding of its upright edges, how far it reaches past the axis away from the motor]." }
+ribs = { value = [0.0365, 0.008, 0.004, 0.0012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what the fingers grip on the collar [the first from the pin, from one to the next, width, height]." }
+rib_count = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs round the collar." }
+sleeve = { value = [0.036, 0.0145], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the tube goes into the seat [how far before the motor it begins, radius]." }
+screw = { value = [0.016, 0.0145, 0.002, 0.001], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the four screws that hold the motor [along, aside, radius, height]." }
+
+# from the axis of the arm toward the motor: up in front, down behind
+[motor]
+foot = { value = [0.0145, 0.019, 0.006], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [where it stands on the seat, its radius, its height]." }
+bell = { value = [0.035, 0.025, 0.001, 0.003, 0.003], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: a flat bell, 70 mm across [radius, height with the foot, gap over the foot, rounding of the rim, depth of the hollow on top]." }
+corners = { value = 36, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+rings = { value = [0.011, 0.0035, 0.0015, 0.0006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: three fine rings round the bell [the lowest above its foot, from one to the next, width, height]." }
+ring_count = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rings round the bell." }
+
+[rotor]
+diameter = { value = 0.55, unit = "m", range = 0.02, fact = "rotor-diameter", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: between 0.559 on a maker's page and what was measured in photographs." }
+plane = { value = 0.053, unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: its disc from the axis of the arm. So the front blades turn 0.41 above the ground and the rear ones 0.23." }
+bolt = { value = 0.020, unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: from the axis to a blade's pin." }
+# a blade at eight places from root to tip
+out = { value = [-0.03, 0.04, 0.14, 0.33, 0.55, 0.78, 0.92, 1], unit = "ratio", range = 0.03, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far out each place lies, as a share of the way from the pin to the tip." }
+chord = { value = [12, 13, 34, 48, 42, 33, 26, 14], unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: narrow at the pin, widest at a third of its length, then a slow curve to a slanting tip." }
+thick = { value = [5, 5, 4.6, 3.8, 3.2, 2.6, 2.2, 1.6], unit = "mm", range = 0.6, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own." }
+behind = { value = [0, 0, 1, 3, 2, 0, 3, 10], unit = "mm", range = 3, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the middle of the blade lies behind the line from pin to tip; the tip is hooked back." }
+pitch = { value = [0, 0, 22, 17, 12, 8.5, 6.5, 5], unit = "deg", range = 3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: strongly twisted at the root, almost flat at the tip." }
+points = { value = 6, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: points along each side of a section." }
+soft = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: pieces between two of those places, so that its edges are curves." }
+tip = { value = 0.030, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the yellow end that shows how wide the circle is." }
+hang = { value = 0.006, unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the tips hang at rest." }
+off = { value = [7, -11], unit = "deg", range = 6, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: at rest the two blades are never in one line, for each hangs on a pin of its own." }
+rest = { value = [62, 25, 140, 98], unit = "deg", range = 90, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how each has stopped, from its arm: front left, front right, rear left, rear right. No two alike." }
+turn = { value = 180, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: it turns on and on; the joint takes half a turn each way." }
+
+# what holds the two blades; heights from the disc, away from the motor
+[clamp]
+plates = { value = [8, 2, 3.1, 3.1], unit = "mm", range = 0.5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: an oval over and one under the roots [half the width, thickness, where the one nearer the motor begins, where the other begins]." }
+head = { value = [7, 2], unit = "mm", range = 0.5, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the head of a blade's pin [across flats, height]." }
+nut = { value = [6, 8, 4], unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the nut in the middle [radius, height of its top], and the radius of the shaft." }
+corners = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+
+[lamps]
+window = { value = [0.014, 0.009, 0.003], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the small window on the outer side of each motor's seat [width, height, how far it stands out]." }
+flash = { value = 0.110, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how far ahead of the middle the white flash stands on the lid." }
+dome = { value = [[0, 0], [0.015, 0], [0.015, 0.004], [0.0125, 0.009], [0.007, 0.0115], [0, 0.0125]], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its clear dome, 30 mm across [radius, height]." }

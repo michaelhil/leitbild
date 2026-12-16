@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { quatFromAxisAngle, type Quat, type Vec3 } from "../shared/math.ts";
-import { solids } from "../tools/solids.ts";
+import { loose, solids } from "../tools/solids.ts";
 import { writeGlb, type OutNode } from "./glb.ts";
 import { box, merge, place, type Mesh } from "./kit.ts";
 import { hollow } from "./lattice.ts";
@@ -13,14 +13,15 @@ import { PALETTE } from "./materials.ts";
 const root = mkdtempSync(join(tmpdir(), "synergon-solids-")); let n = 0;
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 interface Part { mesh: Mesh; at?: Vec3; turn?: number }
-/** What the check says of a model of these parts, `turn` round the upright axis. */
-function said(parts: Record<string, Part>): string[] {
+/** A model of these parts, `turn` round the upright axis, in a folder of its own; and what the check says of it. */
+const said = (parts: Record<string, Part>) => solids(built(parts), "model");
+function built(parts: Record<string, Part>): string {
   const dir = join(root, String(n++)); mkdirSync(dir);
   const node = (name: string, { mesh, at = [0, 0, 0], turn = 0 }: Part): OutNode => ({ name, translation: at, rotation: quatFromAxisAngle([0, 0, 1], turn), parts: [{ material: "metal_dark", mesh }], children: [], extras: {} });
   const whole: OutNode = { name: "C_model", translation: [0, 0, 0], rotation: [0, 0, 0, 1] as Quat, parts: [], children: Object.entries(parts).map(([id, p]) => node(id, p)), extras: {} };
   writeFileSync(join(dir, "model.glb"), writeGlb(whole, PALETTE, {}, {}).bytes);
   writeFileSync(join(dir, "model.manifest.json"), JSON.stringify({ joints: [] }));
-  return solids(dir, "model");
+  return dir;
 }
 const wall = { mesh: box(.1, 1, 1), at: [.11, 0, 0] as Vec3 };      // its near face stands at x = 0.06
 
@@ -42,4 +43,8 @@ test("what lies in a hollow is free, and what lies in the metal is not", () => {
 test("a mesh with a triangle missing is found", () => {
   const mesh = box(.1, .1, .1); mesh.indices = mesh.indices.slice(3);
   expect(said({ C_box: { mesh } })).toEqual([expect.stringMatching(/^C_box \(metal_dark\) is not closed: 3 open edge\(s\)/)]);
+});
+test("a piece that touches nothing is told, though it belongs to a part that does; what touches through another is not", () => {
+  const dir = built({ C_wall: wall, C_shelf: { mesh: merge(box(.1, .1, .1), place(box(.05, .05, .05), [0, 0, 2])), at: [.21, 0, 0] }, C_cup: { mesh: box(.05, .05, .05), at: [.21, 0, .1] } });
+  expect(loose(dir, "model").map((p) => p.part)).toEqual(["C_shelf"]);
 });

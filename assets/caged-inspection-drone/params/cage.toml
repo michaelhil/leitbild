@@ -1,0 +1,17 @@
+# The cage: a pressed ball of thin rods. An icosahedron stands on one of its faces, every edge is halved, all knots are pushed out to a ball; the two
+# knots dead ahead and dead behind are left out with their rods, and what is left is drawn out or pressed to the stated length, width and height. All this is worked out in src/cage.ts; here stand only the sizes.
+# Places in all files of this machine: x ahead, y to the left, z up, from the ground under the middle. Where a record holds several numbers, its evidence names them.
+
+[fine]
+edge = { value = 0.4, unit = "mm", range = 0.2, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: the edge broken on parts of this size." }
+corners = { value = [4, 24], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: facets to a quarter turn of a rounded corner, corners round a turned part." }
+
+[cage]
+long = { value = 0.46, unit = "m", range = 0.02, fact = "length", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts. It is the cage itself, from the two foremost knots round the front opening to the two hindmost: a flat wall meets these first." }
+wide = { value = 0.46, unit = "m", range = 0.02, fact = "width", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: over its outermost knots." }
+high = { value = 0.38, unit = "m", range = 0.02, fact = "height", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: from the ground under its three lowest knots to the top of its three highest." }
+rod = { value = [1.5, 2.5], unit = "mm", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [radius of a rod, radius of the six round each opening]." }
+knot = { value = 5.5, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: radius of the soft knot that joins the rods." }
+corners = { value = 8, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners round a rod and round a knot. There are 108 rods and 40 knots." }
+sleeve = { value = [0.0007, 0.0048, 0.0108], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where a rod goes into its knot the knot reaches out round it [how much thicker than the rod, from where to where, from the knot's middle]; it begins just under the knot's surface, so that no material is counted twice there." }
+tie = { value = [0.0008, 0.0095], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the cut end of a cable tie at every third knot; they point inward, so that a wall meets the cage first [radius, from the knot's middle]." }

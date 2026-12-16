@@ -6,4 +6,12 @@ export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promis
   "reactor-coolant-pump": { name: "coolant-pump", load: () => import("./coolant-pump/model.ts") },
   "vital-battery": { name: "blackout", load: () => import("./blackout/model.ts") },
   "wheel-loader": { name: "wheel-loading", load: () => import("./wheel-loading/model.ts") },
+  "heavy-lift-multirotor": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).lifter) }) },
+  "inspection-quadcopter": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).quadcopter) }) },
+  "supply-ground-vehicle": { name: "ground", load: async () => ({ simulation: (await import("./ground/rows.ts")).carrier.simulation }) },
+  "vtol-surveillance-aircraft": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).vtol) }) },
+  "caged-inspection-drone": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).caged) }) },
+  "first-person-view-drone": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).viewed) }) },
+  "scout-ground-vehicle": { name: "ground", load: async () => ({ simulation: (await import("./ground/rows.ts")).scout.simulation }) },
+  "long-endurance-aircraft": { name: "flight", load: async () => ({ simulation: (await import("./flight/model.ts")).flight((await import("./flight/rows.ts")).endurance) }) },
 };

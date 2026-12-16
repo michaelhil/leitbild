@@ -1,0 +1,110 @@
+# An aircraft without a pilot on board that stays up for a day and looks: a bulged nose without a window, a slim body, a very long thin straight wing, a V at the tail
+# and the propeller last. Its facts are the shared component's (shared/components/src/common/long-endurance-aircraft); a size that is drawn too names its fact (`fact`
+# in params/). Nothing hangs under its wings, and nothing can.
+#
+# Frame: metres, radians, right-handed, Z up. The origin is on the ground just ahead of the main wheels, 4.1 m behind the tip of the nose; X points forward, Y to the left.
+# In params/ lengths along the machine count BACK from the tip of the nose, so here x = layout.nose - that.
+# Names: the component's part "tail-panel" is the node C_tail_panel. The flight (simulations/flight/rows.ts) turns the propeller by a reading of its own and moves
+# J_camera_pan and J_camera_tilt. Flaps, ailerons, rudders, legs and the nose wheel have joints for the hand; no run moves them yet, so in flight its legs are down.
+#
+# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out, marks and dirt among it, stands at the top of the looks sheet.
+
+asset = "long-endurance-aircraft"
+title = "Long-endurance aircraft"
+frame = "Metres, right-handed, Z up. The origin is on the ground just ahead of the main wheels, 4.1 m behind the tip of the nose; X points forward, Y to the left."
+groups = ["wing", "body", "power", "legs", "eyes"]
+stage = { min = [-5.5, -9, -0.1], max = [5, 9, 3.4] }
+budget = { equal_once = true }
+
+[materials]
+shell_paint   = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62 }   # warm light grey, dull: body, wing, tail, ball
+hood_paint    = { color = "#cbc4ae", metallic = 0.0, roughness = 0.66 }   # a shade yellower, for it is glass fibre: hood, radar trough
+frame_black   = { color = "#26282a", metallic = 0.0, roughness = 0.60 }   # collar, aerials, skid, inlets
+rotor_black   = { color = "#1f2123", metallic = 0.0, roughness = 0.52 }   # propeller
+tyre_black    = { color = "#222325", metallic = 0.0, roughness = 0.88 }
+blade_yellow  = { color = "#e2b420", metallic = 0.0, roughness = 0.50 }   # outer wings, tail tips, blade tips
+box_grey      = { color = "#6b7073", metallic = 0.1, roughness = 0.60 }   # the boxes under the hood
+dish_white    = { color = "#dcdcd6", metallic = 0.0, roughness = 0.50 }
+gloss_black   = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # windows of the ball, the pilot's cameras
+lens_glass    = { color = "#262c3f", metallic = 0.50, roughness = 0.10 }   # coated glass of the ball
+bare_alu      = { color = "#aeb1b3", metallic = 0.8, roughness = 0.42 }   # engine, legs, rims
+lamp_red      = { color = "#8e1512", metallic = 0.0, roughness = 0.25, emissive = "#ff2a1a" }   # left
+lamp_green    = { color = "#0f6e3a", metallic = 0.0, roughness = 0.25, emissive = "#19e070" }   # right
+lamp_white    = { color = "#e8e6df", metallic = 0.0, roughness = 0.25, emissive = "#fff3df" }   # behind, the flash on the back, the landing lamp
+
+[nodes]
+C_long_endurance_aircraft = { label = "Long-endurance aircraft", assembly = true }
+D_floor = { parent = "C_long_endurance_aircraft", label = "Ground, just ahead of the main wheels" }
+# ---- body, and what lies under its hood
+C_body = { parent = "C_long_endurance_aircraft", group = "body", label = "Body" }
+C_nose_hood = { parent = "C_long_endurance_aircraft", group = "body", label = "Hood over the nose", from = [35, 20] }
+C_satellite_dish = { parent = "C_long_endurance_aircraft", group = "body", label = "Satellite dish, under the hood" }
+C_electronics = { parent = "C_long_endurance_aircraft", group = "body", label = "Electronics, under the hood" }
+C_radar_pod = { parent = "C_long_endurance_aircraft", group = "body", label = "Sea radar in its trough", from = [60, -10] }
+# ---- wing and tail
+C_wing = { parent = "C_long_endurance_aircraft", group = "wing", label = "Wing", assembly = true }
+C_wing_left = { parent = "C_wing", group = "wing", label = "Wing, left" }
+D_lamp_left = { parent = "C_wing_left", label = "Red lamp, left; x the way it shines", pos = ["layout.nose - wing.back[4] - wing.lamp_at * wing.chord[4]", "layout.span / 2", "wing.line + wing.up[4]"], rpy = ["0", "0", "pi / 2"] }
+C_flap_left = { parent = "C_wing_left", group = "wing", label = "Flap, left", joints = ["J_flap_left"] }
+C_aileron_left = { parent = "C_wing_left", group = "wing", label = "Aileron, left", joints = ["J_aileron_left"] }
+C_wing_right = { parent = "C_wing", group = "wing", label = "Wing, right" }
+D_lamp_right = { parent = "C_wing_right", label = "Green lamp, right; x the way it shines", pos = ["layout.nose - wing.back[4] - wing.lamp_at * wing.chord[4]", "-layout.span / 2", "wing.line + wing.up[4]"], rpy = ["0", "0", "-pi / 2"] }
+C_flap_right = { parent = "C_wing_right", group = "wing", label = "Flap, right", joints = ["J_flap_right"] }
+C_aileron_right = { parent = "C_wing_right", group = "wing", label = "Aileron, right", joints = ["J_aileron_right"] }
+C_tail_panel = { parent = "C_long_endurance_aircraft", group = "wing", label = "Tail panels", assembly = true }
+C_tail_panel_left = { parent = "C_tail_panel", group = "wing", label = "Tail panel, left" }
+C_rudder_left = { parent = "C_tail_panel_left", group = "wing", label = "Rudder, left", joints = ["J_rudder_left"] }
+C_tail_panel_right = { parent = "C_tail_panel", group = "wing", label = "Tail panel, right" }
+C_rudder_right = { parent = "C_tail_panel_right", group = "wing", label = "Rudder, right", joints = ["J_rudder_right"] }
+# ---- engine and propeller
+C_engine = { parent = "C_long_endurance_aircraft", group = "power", label = "Engine with inlets and exhaust" }
+C_propeller = { parent = "C_long_endurance_aircraft", group = "power", label = "Propeller", joints = ["J_propeller"], from = [150, 12] }
+# ---- legs
+C_main_leg = { parent = "C_long_endurance_aircraft", group = "legs", label = "Main legs", assembly = true }
+C_main_leg_left = { parent = "C_main_leg", group = "legs", label = "Main leg, left", joints = ["J_main_leg_left"] }
+C_main_leg_right = { parent = "C_main_leg", group = "legs", label = "Main leg, right", joints = ["J_main_leg_right"] }
+C_nose_leg = { parent = "C_long_endurance_aircraft", group = "legs", label = "Nose leg", joints = ["J_nose_leg"] }
+D_lamp_landing = { parent = "C_nose_leg", label = "Landing lamp; x the way it shines", pos = ["(nose.pin[0] - nose.wheel[0]) * (1 - nose.lamp[2] / sqrt((nose.pin[0] - nose.wheel[0]) * (nose.pin[0] - nose.wheel[0]) + (nose.pin[1] - nose.wheel[1]) * (nose.pin[1] - nose.wheel[1]))) + nose.leg[0] + nose.lamp[1]", "0", "(nose.wheel[1] - nose.pin[1]) * (1 - nose.lamp[2] / sqrt((nose.pin[0] - nose.wheel[0]) * (nose.pin[0] - nose.wheel[0]) + (nose.pin[1] - nose.wheel[1]) * (nose.pin[1] - nose.wheel[1])))"] }
+C_nose_wheel = { parent = "C_nose_leg", group = "legs", label = "Nose wheel in its fork", joints = ["J_nose_wheel"] }
+# ---- camera, aerials, lamps, skid
+C_camera_ball = { parent = "C_long_endurance_aircraft", group = "eyes", label = "Camera ball", joints = ["J_camera_pan"], from = [25, -5] }
+C_camera_eye = { parent = "C_camera_ball", group = "eyes", label = "Ball with its windows", joints = ["J_camera_tilt"] }
+D_camera = { parent = "C_camera_eye", label = "What the camera looks from; x the way it looks, z up", pos = ["camera.eye * cos(camera.toward[0][1]) * cos(camera.toward[0][0])", "camera.eye * cos(camera.toward[0][1]) * sin(camera.toward[0][0])", "camera.eye * sin(camera.toward[0][1])"], view = { label = "Camera", across = "camera.across", zoom = "zoom" } }
+C_fittings = { parent = "C_long_endurance_aircraft", group = "eyes", label = "Aerials, air speed tube, pilot's cameras, lamps and skid" }
+D_camera_pilot = { parent = "C_fittings", label = "What the pilot's camera in the nose looks from; x the way it looks, z up", pos = ["layout.nose + pilot.high", "0", "pilot.lens[0][0]"], view = { label = "Nose", across = "pilot.across" } }
+D_lamp_flash = { parent = "C_fittings", label = "White flash on the back", pos = ["layout.nose - fittings.flash[0]", "0", "body.rows[12][3] + fittings.flash[2]"] }
+D_lamp_tail = { parent = "C_fittings", label = "White lamp behind; x the way it shines", pos = ["layout.nose - fittings.behind[0] - fittings.behind[2]", "0", "body.rows[15][3] + fittings.behind[3]"], rpy = ["0", "0", "pi"] }
+
+[joints]
+# the ball: round to the left, then up; nought looks ahead and level
+J_camera_pan = { type = "revolute", axis = [0, 0, 1], pos = ["layout.nose - camera.at[0]", "0", "camera.at[1]"], lower = "-camera.pan", upper = "camera.pan", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Right", "Left"] }
+J_camera_tilt = { type = "revolute", axis = [0, -1, 0], lower = "camera.tilt[0]", upper = "camera.tilt[2]", neutral = "camera.tilt[1]", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"] }
+# laid over, so that its axis points ahead and its air goes back
+J_propeller = { type = "revolute", axis = [0, 0, 1], pos = ["layout.nose - propeller.back", "0", "engine.axis"], rpy = ["0", "pi / 2", "0"], lower = "-propeller.turn", upper = "propeller.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+# flaps, ailerons, rudders: y lies along the hinge, plus is the rear edge down
+J_flap_left = { type = "revolute", axis = [0, -1, 0], pos = ["layout.nose - (wing.back[0] + (wing.back[1] - wing.back[0]) * (flap.span[0] - wing.out[0]) / (wing.out[1] - wing.out[0])) - flap.axis * (wing.chord[0] + (wing.chord[1] - wing.chord[0]) * (flap.span[0] - wing.out[0]) / (wing.out[1] - wing.out[0]))", "flap.span[0]", "wing.line + (wing.up[0] + (wing.up[1] - wing.up[0]) * (flap.span[0] - wing.out[0]) / (wing.out[1] - wing.out[0])) + 4 * wing.camber * flap.axis * (1 - flap.axis) * (wing.chord[0] + (wing.chord[1] - wing.chord[0]) * (flap.span[0] - wing.out[0]) / (wing.out[1] - wing.out[0]))"], rpy = ["atan2((wing.up[1] - wing.up[0]) + 4 * wing.camber * flap.axis * (1 - flap.axis) * (wing.chord[1] - wing.chord[0]), sqrt((wing.out[1] - wing.out[0]) * (wing.out[1] - wing.out[0]) + ((wing.back[1] - wing.back[0]) + flap.axis * (wing.chord[1] - wing.chord[0])) * ((wing.back[1] - wing.back[0]) + flap.axis * (wing.chord[1] - wing.chord[0]))))", "0", "atan2(((wing.back[1] - wing.back[0]) + flap.axis * (wing.chord[1] - wing.chord[0])), (wing.out[1] - wing.out[0]))"], lower = "0", upper = "flap.down", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+J_flap_right = { type = "revolute", axis = [0, -1, 0], pos = ["layout.nose - (wing.back[0] + (wing.back[1] - wing.back[0]) * (flap.span[0] - wing.out[0]) / (wing.out[1] - wing.out[0])) - flap.axis * (wing.chord[0] + (wing.chord[1] - wing.chord[0]) * (flap.span[0] - wing.out[0]) / (wing.out[1] - wing.out[0]))", "-flap.span[0]", "wing.line + (wing.up[0] + (wing.up[1] - wing.up[0]) * (flap.span[0] - wing.out[0]) / (wing.out[1] - wing.out[0])) + 4 * wing.camber * flap.axis * (1 - flap.axis) * (wing.chord[0] + (wing.chord[1] - wing.chord[0]) * (flap.span[0] - wing.out[0]) / (wing.out[1] - wing.out[0]))"], rpy = ["-atan2((wing.up[1] - wing.up[0]) + 4 * wing.camber * flap.axis * (1 - flap.axis) * (wing.chord[1] - wing.chord[0]), sqrt((wing.out[1] - wing.out[0]) * (wing.out[1] - wing.out[0]) + ((wing.back[1] - wing.back[0]) + flap.axis * (wing.chord[1] - wing.chord[0])) * ((wing.back[1] - wing.back[0]) + flap.axis * (wing.chord[1] - wing.chord[0]))))", "0", "-atan2(((wing.back[1] - wing.back[0]) + flap.axis * (wing.chord[1] - wing.chord[0])), (wing.out[1] - wing.out[0]))"], lower = "0", upper = "flap.down", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+J_aileron_left = { type = "revolute", axis = [0, -1, 0], pos = ["layout.nose - (wing.back[1] + (wing.back[2] - wing.back[1]) * (aileron.span[0] - wing.out[1]) / (wing.out[2] - wing.out[1])) - aileron.axis * (wing.chord[1] + (wing.chord[2] - wing.chord[1]) * (aileron.span[0] - wing.out[1]) / (wing.out[2] - wing.out[1]))", "aileron.span[0]", "wing.line + (wing.up[1] + (wing.up[2] - wing.up[1]) * (aileron.span[0] - wing.out[1]) / (wing.out[2] - wing.out[1])) + 4 * wing.camber * aileron.axis * (1 - aileron.axis) * (wing.chord[1] + (wing.chord[2] - wing.chord[1]) * (aileron.span[0] - wing.out[1]) / (wing.out[2] - wing.out[1]))"], rpy = ["atan2((wing.up[2] - wing.up[1]) + 4 * wing.camber * aileron.axis * (1 - aileron.axis) * (wing.chord[2] - wing.chord[1]), sqrt((wing.out[2] - wing.out[1]) * (wing.out[2] - wing.out[1]) + ((wing.back[2] - wing.back[1]) + aileron.axis * (wing.chord[2] - wing.chord[1])) * ((wing.back[2] - wing.back[1]) + aileron.axis * (wing.chord[2] - wing.chord[1]))))", "0", "atan2(((wing.back[2] - wing.back[1]) + aileron.axis * (wing.chord[2] - wing.chord[1])), (wing.out[2] - wing.out[1]))"], lower = "-aileron.most", upper = "aileron.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+J_aileron_right = { type = "revolute", axis = [0, -1, 0], pos = ["layout.nose - (wing.back[1] + (wing.back[2] - wing.back[1]) * (aileron.span[0] - wing.out[1]) / (wing.out[2] - wing.out[1])) - aileron.axis * (wing.chord[1] + (wing.chord[2] - wing.chord[1]) * (aileron.span[0] - wing.out[1]) / (wing.out[2] - wing.out[1]))", "-aileron.span[0]", "wing.line + (wing.up[1] + (wing.up[2] - wing.up[1]) * (aileron.span[0] - wing.out[1]) / (wing.out[2] - wing.out[1])) + 4 * wing.camber * aileron.axis * (1 - aileron.axis) * (wing.chord[1] + (wing.chord[2] - wing.chord[1]) * (aileron.span[0] - wing.out[1]) / (wing.out[2] - wing.out[1]))"], rpy = ["-atan2((wing.up[2] - wing.up[1]) + 4 * wing.camber * aileron.axis * (1 - aileron.axis) * (wing.chord[2] - wing.chord[1]), sqrt((wing.out[2] - wing.out[1]) * (wing.out[2] - wing.out[1]) + ((wing.back[2] - wing.back[1]) + aileron.axis * (wing.chord[2] - wing.chord[1])) * ((wing.back[2] - wing.back[1]) + aileron.axis * (wing.chord[2] - wing.chord[1]))))", "0", "-atan2(((wing.back[2] - wing.back[1]) + aileron.axis * (wing.chord[2] - wing.chord[1])), (wing.out[2] - wing.out[1]))"], lower = "-aileron.most", upper = "aileron.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+J_rudder_left = { type = "revolute", axis = [0, -1, 0], pos = ["layout.nose - tail.root[0] - tail.axis * tail.chord[0] - tail.rudder[0] * (tan(tail.swept) + tail.axis * (tail.chord[1] - tail.chord[0]) / ((layout.height - tail.root[2] - tail.thick[1] / 2 * cos(tail.rise)) / sin(tail.rise)))", "tail.root[1] + tail.rudder[0] * cos(tail.rise)", "tail.root[2] + tail.rudder[0] * sin(tail.rise)"], rpy = ["atan2(sin(tail.rise), sqrt(cos(tail.rise) * cos(tail.rise) + (tan(tail.swept) + tail.axis * (tail.chord[1] - tail.chord[0]) / ((layout.height - tail.root[2] - tail.thick[1] / 2 * cos(tail.rise)) / sin(tail.rise))) * (tan(tail.swept) + tail.axis * (tail.chord[1] - tail.chord[0]) / ((layout.height - tail.root[2] - tail.thick[1] / 2 * cos(tail.rise)) / sin(tail.rise)))))", "0", "atan2((tan(tail.swept) + tail.axis * (tail.chord[1] - tail.chord[0]) / ((layout.height - tail.root[2] - tail.thick[1] / 2 * cos(tail.rise)) / sin(tail.rise))), cos(tail.rise))"], lower = "-tail.most", upper = "tail.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+J_rudder_right = { type = "revolute", axis = [0, -1, 0], pos = ["layout.nose - tail.root[0] - tail.axis * tail.chord[0] - tail.rudder[0] * (tan(tail.swept) + tail.axis * (tail.chord[1] - tail.chord[0]) / ((layout.height - tail.root[2] - tail.thick[1] / 2 * cos(tail.rise)) / sin(tail.rise)))", "-(tail.root[1] + tail.rudder[0] * cos(tail.rise))", "tail.root[2] + tail.rudder[0] * sin(tail.rise)"], rpy = ["-atan2(sin(tail.rise), sqrt(cos(tail.rise) * cos(tail.rise) + (tan(tail.swept) + tail.axis * (tail.chord[1] - tail.chord[0]) / ((layout.height - tail.root[2] - tail.thick[1] / 2 * cos(tail.rise)) / sin(tail.rise))) * (tan(tail.swept) + tail.axis * (tail.chord[1] - tail.chord[0]) / ((layout.height - tail.root[2] - tail.thick[1] / 2 * cos(tail.rise)) / sin(tail.rise)))))", "0", "-atan2((tan(tail.swept) + tail.axis * (tail.chord[1] - tail.chord[0]) / ((layout.height - tail.root[2] - tail.thick[1] / 2 * cos(tail.rise)) / sin(tail.rise))), cos(tail.rise))"], lower = "-tail.most", upper = "tail.most", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Up", "Down"] }
+# the legs, nought: down. A main leg turns about one slanting pin, back and in at once; the nose leg folds back
+J_main_leg_left = { type = "revolute", axis = [0, 1, 0], pos = ["layout.nose - main.wheel[0]", "main.pin[0]", "main.pin[1]"], rpy = ["main.turns[1]", "0", "main.turns[0]"], lower = "0", upper = "main.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Folded"] }
+J_main_leg_right = { type = "revolute", axis = [0, 1, 0], pos = ["layout.nose - main.wheel[0]", "-main.pin[0]", "main.pin[1]"], rpy = ["-main.turns[1]", "0", "-main.turns[0]"], lower = "0", upper = "main.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Folded"] }
+J_nose_leg = { type = "revolute", axis = [0, 1, 0], pos = ["layout.nose - nose.pin[0]", "0", "nose.pin[1]"], lower = "0", upper = "nose.fold", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Folded"] }
+J_nose_wheel = { type = "revolute", axis = [0, 0, 1], pos = ["nose.pin[0] - nose.wheel[0]", "0", "nose.wheel[1] - nose.pin[1]"], rpy = ["0", "-atan2(nose.pin[0] - nose.wheel[0], nose.pin[1] - nose.wheel[1])", "0"], lower = "-nose.steers", upper = "nose.steers", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Right", "Left"] }
+
+[motion]
+J_camera_pan = ["C_camera_ball", "C_camera_eye", "D_camera"]
+J_camera_tilt = ["C_camera_eye", "D_camera"]
+J_propeller = ["C_propeller"]
+J_flap_left = ["C_flap_left"]
+J_flap_right = ["C_flap_right"]
+J_aileron_left = ["C_aileron_left"]
+J_aileron_right = ["C_aileron_right"]
+J_rudder_left = ["C_rudder_left"]
+J_rudder_right = ["C_rudder_right"]
+J_main_leg_left = ["C_main_leg_left"]
+J_main_leg_right = ["C_main_leg_right"]
+J_nose_leg = ["C_nose_leg", "D_lamp_landing", "C_nose_wheel"]
+J_nose_wheel = ["C_nose_wheel"]

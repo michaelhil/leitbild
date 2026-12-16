@@ -141,7 +141,7 @@ describe("what a person reads", () => {
       for (let i = 0; i < 20; i++) { r.go(30); for (const x of simulation.readings) for (const y of [r.read()[x.id]!].flat() as number[]) expect(Number.isFinite(y)).toBeTrue(); }
     }
     for (const x of simulation.readings) for (const m of x.marks ?? []) expect(ours[m.need] as number).toBeWithin(x.from, x.to);
-    for (const p of [...simulation.turns!.parts, ...simulation.readings.map((x) => x.part!)]) expect(pump.parts.map((x) => x.id)).toContain(p);
+    for (const p of [...simulation.turns!.flatMap((t) => t.parts), ...simulation.readings.map((x) => x.part!)]) expect(pump.parts.map((x) => x.id)).toContain(p);
   });
 });
 
