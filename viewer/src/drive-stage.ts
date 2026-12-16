@@ -164,7 +164,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
     begun(on) { fresh = true; if (on) hud.classList.add("dr-begun"); hud.classList.toggle("dr-waits", !on); if (on ? !asked : root.dataset.hand === "pad" && !asked) open(!on, false); },
     show(real, playing) {
       if (!playing && !fresh && !yard.turning) return; const run = o.run(), is = run.read(); fresh = false; sound?.hear(playing ? is : undefined);
-      const now = stands(is); yard.follow({ ...Object.fromEntries(Object.entries(o.joints).map(([id, { by, times }]) => [id, most(is[by]!) * times])), ...lead(now) }, o.turns.map((t) => most(is[t.by]!) / 60), passed); passed = 0; if (glass) yard.dash?.show(glass.map((r) => [r.short ?? r.label, told(r, is[r.id]!)]), most(is[sim.dash!.back]!) < 0); yard.draw(wide, high, real);
+      const now = stands(is); yard.follow({ ...Object.fromEntries(Object.entries(o.joints).map(([id, { by, times }]) => [id, most(is[by]!) * times])), ...lead(now) }, o.turns.map((t) => most(is[t.by]!) / 60), passed); passed = 0; if (glass) yard.dash?.show(glass.map((r) => [r.short ?? r.label, known(r, is[r.id]!)]), most(is[sim.dash!.back]!) < 0); yard.draw(wide, high, real);
       const silent = run.settings[ITSELF.link] === ITSELF.lost; if (!silent || !heard) heard = is; old.hidden = !silent;
       can(); for (const l of levers) l.show(now); for (const { r, value } of numbers) { const t = known(r, heard[r.id]!); if (value.textContent !== t) value.textContent = t; }
       if (lesson && playing) { const { at } = lesson; lesson.go(run, yard.eye); if (at !== lesson.at) { light(); rises = !lesson.step && yard.eye === OUTSIDE; } }
