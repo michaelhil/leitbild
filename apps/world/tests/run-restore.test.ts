@@ -65,17 +65,15 @@ const query = async (run: Awaited<ReturnType<typeof restore>>['run'], capability
 }
 
 describe('T03: saved Runs restore', () => {
-  test('today\'s bundled seed advances the head while retaining the exact historical Scenario dependency', async () => {
+  test('today\'s prepared scene is current while the exact historical Scenario dependency is still read', async () => {
     const { dataDir, runDir, meta } = await unpackFixtureRun('halden-loop')
     try {
       const workspaceId = workspaceIdSchema.parse(meta.workspaceId)
-      const library = createLocalScenarioLibrary({ workspaceId, rootDir: worldWorkspacePaths(dataDir, workspaceId).scenarios })
+      const library = createLocalScenarioLibrary({ workspaceId, rootDir: worldWorkspacePaths(dataDir, workspaceId).scenarios, prepared: builtinScenarioDefinitions })
       const manifest = simulationRunManifestSchema.parse(await Bun.file(join(runDir, 'manifest.json')).json())
       const requiredId = scenarioRevisionIdSchema.parse(manifest.scenario.revisionId)
       const historical = await library.getRevision(requiredId)
       expect(historical?.digest).toBe(manifest.scenario.digest)
-      expect((await library.currentRevision(meta.scenarioId))?.id).toBe(requiredId)
-      await library.seed(builtinScenarioDefinitions)
       const current = await library.currentRevision(meta.scenarioId)
       expect(current?.id).not.toBe(requiredId)
       expect(current?.document.packs.some(pack => pack.id === 'physical-layout')).toBe(true)

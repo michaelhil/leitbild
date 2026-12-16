@@ -245,6 +245,8 @@ const handleSimulationRunApiInner = async (
       scenario,
       revisionId: revision.id,
       digest: revision.digest,
+      // A prepared scene is read only: an editor makes a scenario of one's own from it.
+      prepared: config.registry.preparedScenario(scenarioId),
     })
   }
 

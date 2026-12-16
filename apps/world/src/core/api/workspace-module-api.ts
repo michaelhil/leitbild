@@ -388,6 +388,7 @@ const simulationHistorySamplesSchema = z.discriminatedUnion('mode', [
 ])
 
 const SCENARIO_DEFINITION_TYPE = 'world.scenario'
+const isPreparedRefusal = (error: unknown): error is Error => error instanceof Error && (error as Error & { code?: unknown }).code === 'scenario_prepared'
 
 const scenarioUiPath = (workspaceId: string, scenarioId: string, revisionId: string): string =>
   `/workspaces/${encodeURIComponent(workspaceId)}/world/scenarios/new?definition=${encodeURIComponent(scenarioId)}&revision=${encodeURIComponent(revisionId)}`
@@ -409,7 +410,8 @@ const definitionsFor = async (registry: SimulationRunRegistry) => {
       capabilityIds: worldCapabilities.idsForDefinitionType(SCENARIO_DEFINITION_TYPE),
       inspectionCapabilityId: 'world.scenario.inspect',
       primaryCapabilityId: 'world.scenario.start',
-      deleteCapabilityId: 'world.scenario.delete',
+      // A prepared scene is never deleted; only a scenario written in this Workspace is.
+      ...(registry.preparedScenario(scenario.id) ? {} : { deleteCapabilityId: 'world.scenario.delete' }),
     })),
   }).definitions
 }
@@ -1015,6 +1017,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
         if (error instanceof Error && error.message.startsWith('Definition Revision changed:')) {
           return apiError(409, 'scenario_revision_changed', error.message)
         }
+        if (isPreparedRefusal(error)) return apiError(409, 'scenario_prepared', error.message)
         throw error
       }
     },
@@ -1138,9 +1141,14 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     invoke: async (registry, invocation) => {
       emptyInputSchema.parse(invocation.input)
       const scenarioId = requireScenarioDefinitionId(invocation)
-      return await registry.deleteScenario(scenarioId, scenarioRevisionIdSchema.parse(invocation.definition!.revisionId))
-        ? json({ result: { deleted: true, definitionId: scenarioId } })
-        : apiError(404, 'scenario_not_found', 'Scenario not found')
+      try {
+        return await registry.deleteScenario(scenarioId, scenarioRevisionIdSchema.parse(invocation.definition!.revisionId))
+          ? json({ result: { deleted: true, definitionId: scenarioId } })
+          : apiError(404, 'scenario_not_found', 'Scenario not found')
+      } catch (error) {
+        if (isPreparedRefusal(error)) return apiError(409, 'scenario_prepared', error.message)
+        throw error
+      }
     },
   },
   {

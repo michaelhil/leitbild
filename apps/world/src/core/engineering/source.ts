@@ -2,10 +2,8 @@ import { createHash } from 'node:crypto'
 import { engineeringCaptureInputSchema, engineeringInputBasisSchema, engineeringQualifyInputSchema, type EngineeringInputBasis, type EngineeringProfile } from '@leitbild/contracts'
 import { engineeringOwnerBasisSchema, engineeringOwnerOutputSchema } from '../../simulation/engineering-inputs.ts'
 import type { PackRuntimeQuery } from '../../simulation/protocol.ts'
-import { scenarioDefinitionSchema, type ScenarioDefinition } from '../scenarios/definition.ts'
-import thermal from '../../scenarios/engineering-thermal.scenario.json'
-import grid from '../../scenarios/engineering-grid.scenario.json'
-import maintenance from '../../scenarios/nuclear-maintenance-planning.scenario.json'
+import type { ScenarioDefinition } from '../scenarios/definition.ts'
+import { builtinScenario } from '../../scenarios/definitions.ts'
 import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
 import type { SimulationRunId } from '../model/ids.ts'
 import type { SimulationRunStateSnapshot } from '../simulation-runs/state-store.ts'
@@ -17,9 +15,9 @@ export const engineeringRefusal = (code = 'engineering_source_unavailable', reas
   throw Object.assign(new Error(reason), { code, status: 409 })
 }
 const profiles = {
-  'plant-thermal': { definition: scenarioDefinitionSchema.parse(thermal), subjectId: 'plant:engineering-thermal', capabilityId: 'world.process-plant.engineering-basis' },
-  'plant-maintenance': { definition: scenarioDefinitionSchema.parse(maintenance), subjectId: 'plant:maintenance', capabilityId: 'world.process-plant.engineering-basis' },
-  'grid-balance': { definition: scenarioDefinitionSchema.parse(grid), subjectId: 'grid:engineering', capabilityId: 'world.electric-grid.engineering-basis' },
+  'plant-thermal': { definition: builtinScenario('engineering-thermal'), subjectId: 'plant:engineering-thermal', capabilityId: 'world.process-plant.engineering-basis' },
+  'plant-maintenance': { definition: builtinScenario('nuclear-maintenance-planning'), subjectId: 'plant:maintenance', capabilityId: 'world.process-plant.engineering-basis' },
+  'grid-balance': { definition: builtinScenario('engineering-grid'), subjectId: 'grid:engineering', capabilityId: 'world.electric-grid.engineering-basis' },
 } as const
 
 /**

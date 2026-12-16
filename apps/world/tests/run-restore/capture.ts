@@ -16,7 +16,7 @@ const target = join(FIXTURE_ROOT, name)
 const manifest = simulationRunManifestSchema.parse(await Bun.file(join(source, 'manifest.json')).json())
 if (manifest.id !== runId || manifest.workspaceId !== workspaceId || manifest.scenario.id !== scenarioId) throw new Error('Capture arguments do not match the retained Run manifest')
 const id = workspaceIdSchema.parse(workspaceId)
-const library = createLocalScenarioLibrary({ workspaceId: id, rootDir: worldWorkspacePaths(dataDir, id).scenarios })
+const library = createLocalScenarioLibrary({ workspaceId: id, rootDir: worldWorkspacePaths(dataDir, id).scenarios, prepared: [] })
 const revision = await library.getRevision(scenarioRevisionIdSchema.parse(manifest.scenario.revisionId))
 if (revision?.definitionId !== scenarioId || revision.digest !== manifest.scenario.digest) throw new Error('Capture requires the exact Scenario Definition Revision retained by the Run')
 let bytes = 0

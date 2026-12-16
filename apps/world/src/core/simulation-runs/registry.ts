@@ -22,7 +22,7 @@ import { createPlanningSourceEpoch, readPlanningSourceEpoch } from './planning-s
 import { scenarioPreviewFor,type ScenarioPreview } from '../scenarios/authoring-preview.ts'
 import type { ScenarioAuthoringCatalog } from '../scenarios/authoring.ts'
 import type { ScenarioDefinition } from '../scenarios/definition.ts'
-import { createLocalScenarioLibrary,type ScenarioLibrary,type ScenarioRecord,type ScenarioRevision,type ScenarioRevisionId } from '../scenarios/library.ts'
+import { createLocalScenarioLibrary,preparedScenarioRefusal,type ScenarioLibrary,type ScenarioRecord,type ScenarioRevision,type ScenarioRevisionId } from '../scenarios/library.ts'
 import type { ResolvedScenarioRuntime, ScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
 import { worldWorkspacePaths } from '../workspaces/paths.ts'
 import { compiledScenarioDigest,createCompiledScenarioStore } from './compiled-scenario-store.ts'
@@ -219,6 +219,8 @@ export interface SimulationRunRegistry {
   readonly leaseSummary: (id: SimulationRunId) => SimulationRunLeaseSummary
   readonly listScenarios: () => Promise<ReadonlyArray<ScenarioRecord>>
   readonly currentScenario: (id: string) => Promise<ScenarioRevision | undefined>
+  /** Whether this is a prepared scene World ships: read only, a scenario of one's own is made from it. */
+  readonly preparedScenario: (id: string) => boolean
   readonly createScenario: (source: ScenarioDefinition) => Promise<ScenarioRevision>
   readonly previewScenario: (source: ScenarioDefinition) => Promise<ScenarioPreview>
   readonly updateScenario: (source: ScenarioDefinition, expectedRevisionId: ScenarioRevisionId) => Promise<ScenarioRevision>
@@ -289,11 +291,12 @@ export const createSimulationRunRegistry = (config: {
   const workspaceRoot = workspacePaths.root
   const storageBudget = config.storageBudget ?? createStorageBudget({ root: config.dataDir })
   const simulationRunRoot = workspacePaths.simulationRuns
+  // The prepared scenes, as published, are served as they are; a Workspace stores only scenarios written in it.
   const scenarioLibrary = config.scenarioLibrary ?? createLocalScenarioLibrary({
     workspaceId: config.workspaceId,
     rootDir: workspacePaths.scenarios,
+    prepared: config.scenarioDefinitions.map(config.scenarioRuntimeResolver.publish),
   })
-  let scenarioLibraryReady: Promise<void> | null = null
   const compiledScenarios = new Map<ScenarioRevisionId, Promise<CompiledScenario>>()
   // A Run's Compiled Scenario is immutable, so its title and roles are pinned
   // once read, independent of later edits to the authored Definition.
@@ -343,11 +346,6 @@ export const createSimulationRunRegistry = (config: {
     return [...new Set(installedCapabilities
       .filter(entry => isPublicCapability(entry.capability) && (entry.runtimeId === 'world.core' || activeRuntimeIds.has(entry.runtimeId)))
       .map(entry => entry.capability.id))].sort()
-  }
-
-  const ensureScenarioLibrary = (): Promise<void> => {
-    scenarioLibraryReady ??= scenarioLibrary.seed(config.scenarioDefinitions.map(config.scenarioRuntimeResolver.publish))
-    return scenarioLibraryReady
   }
 
   const compileRevision = (revision: ScenarioRevision): Promise<CompiledScenario> => {
@@ -584,7 +582,6 @@ export const createSimulationRunRegistry = (config: {
     readonly manifest: SimulationRunManifest
     readonly compiledScenario: CompiledScenario
   }> => {
-    await ensureScenarioLibrary()
     const revision = scenarioRevisionId === undefined
       ? await scenarioLibrary.currentRevision(scenarioId)
       : await scenarioLibrary.getRevision(scenarioRevisionId)
@@ -602,6 +599,7 @@ export const createSimulationRunRegistry = (config: {
         : `The current revision ${current.id} does not compile either: state what follows in it, then start it (${revision.id} no longer compiles)`
       throw new ZodError([{ code: 'custom', path: [], input: undefined, message, params: { code: 'scenario_revision_outdated' } }, ...(currentFailure ?? error).issues])
     })
+    await scenarioLibrary.keep(revision)
     const scenarioRuntime = config.scenarioRuntimeResolver.resolve(compiledScenario)
     const adaptersById = new Map(config.runtimeAdapters.map(adapter => [adapter.id, adapter]))
     const manifest = simulationRunManifestSchema.parse({
@@ -641,7 +639,6 @@ export const createSimulationRunRegistry = (config: {
   }): Promise<SimulationRunRuntime> => {
     if (shuttingDown) throw new Error('Workspace runtime is closing')
     standingRuns.delete(createConfig.manifest.id)
-    await ensureScenarioLibrary()
     const scenarioRuntime = createConfig.scenarioRuntime ?? (await resolveManifest(createConfig.manifest)).scenarioRuntime
     const interactionHandlers = scenarioRuntime.packs.flatMap(pack => pack.interactions?.handlers ?? [])
     const interactionHandlerIds = new Set<string>()
@@ -1257,7 +1254,6 @@ export const createSimulationRunRegistry = (config: {
     if (leases['maximum-pace'] > 0) throw Object.assign(new Error('Simulation Run is playing at maximum pace; pause it before resetting'), { code: 'simulation_run_busy' })
     const manifest = await manifestStoreFor(id).load()
     if (!manifest) throw new Error(`Simulation Run not found: ${id}`)
-    await ensureScenarioLibrary()
     const { scenarioRuntime } = await resolveManifest(manifest)
     const existing = simulationRuns.get(id)
     const resetEvent = existing
@@ -1424,7 +1420,6 @@ export const createSimulationRunRegistry = (config: {
   }
 
   const scenarioRevisionForRun = async (id: SimulationRunId): Promise<ScenarioRevision | undefined> => {
-    await ensureScenarioLibrary()
     const manifest = await manifestStoreFor(id).load()
     if (!manifest) return undefined
     return await scenarioLibrary.getRevision(scenarioRevisionIdFromManifest(manifest))
@@ -1555,8 +1550,7 @@ export const createSimulationRunRegistry = (config: {
       return { manifest, definition: revision.document, compiledScenario, checkpoint: await source.checkpointForCopy(reads) }
     },
     restoreContinuation: async seed => {
-      await ensureScenarioLibrary()
-      await scenarioLibrary.seed([seed.definition])
+      // The worker's registry is made with this seed's Scenario as its one prepared scene (engineering-worker.ts).
       const id = newSimulationRunId()
       const manifest = simulationRunManifestSchema.parse({ ...seed.manifest, id, workspaceId: config.workspaceId })
       if (compiledScenarioDigest(seed.compiledScenario) !== manifest.scenario.compiledDigest) throw new Error('Continuation compiled Scenario digest mismatch')
@@ -1679,16 +1673,10 @@ export const createSimulationRunRegistry = (config: {
     beginClose: () => { closeRequested = true },
     closing: () => closeRequested || shuttingDown,
     isIdle: () => simulationRuns.size === 0 && creatingSimulationRuns.size === 0 && definitionOperations.activeCount() === 0 && leasesBySimulationRun.size === 0 && !engineering?.busy(),
-    listScenarios: () => definitionOperations.run(async () => {
-      await ensureScenarioLibrary()
-      return await scenarioLibrary.list()
-    }),
-    currentScenario: (id: string) => definitionOperations.run(async () => {
-      await ensureScenarioLibrary()
-      return await scenarioLibrary.currentRevision(id)
-    }),
+    listScenarios: () => definitionOperations.run(async () => await scenarioLibrary.list()),
+    currentScenario: (id: string) => definitionOperations.run(async () => await scenarioLibrary.currentRevision(id)),
+    preparedScenario: (id: string) => scenarioLibrary.prepared(id),
     createScenario: authored => definitionOperations.run(async () => {
-      await ensureScenarioLibrary()
       const source = config.scenarioRuntimeResolver.publish(authored)
       await compileValidatedDefinition(source)
       return await storageBudget.withGrowth(workspaceRoot, Buffer.byteLength(JSON.stringify(source)) * 2, () => scenarioLibrary.create(source))
@@ -1698,13 +1686,13 @@ export const createSimulationRunRegistry = (config: {
       return scenarioPreviewFor(compiled, config.scenarioRuntimeResolver.resolve(compiled).packs)
     }),
     updateScenario: (authored, expectedRevisionId) => definitionOperations.run(async () => {
-      await ensureScenarioLibrary()
+      // Said before compiling, so the refusal is this and not what an edit of it lacks.
+      if (scenarioLibrary.prepared(authored.id)) throw preparedScenarioRefusal(authored.id)
       const source = config.scenarioRuntimeResolver.publish(authored)
       await compileValidatedDefinition(source)
       return await storageBudget.withGrowth(workspaceRoot, Buffer.byteLength(JSON.stringify(source)) * 2, () => scenarioLibrary.update(source, expectedRevisionId))
     }),
     deleteScenario: (id: string, revisionId: ScenarioRevisionId) => definitionOperations.run(async () => {
-      await ensureScenarioLibrary()
       const current = await scenarioLibrary.currentRevision(id)
       if (!current || current.id !== revisionId) return false
       return await scenarioLibrary.delete(id, revisionId)

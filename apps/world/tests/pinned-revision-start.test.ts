@@ -35,7 +35,8 @@ beforeAll(async () => {
   })
   await registry.listScenarios()
   seed = (await registry.currentScenario('halden-emergency'))!
-  library = createLocalScenarioLibrary({ workspaceId, rootDir: worldWorkspacePaths(dataDir, workspaceId).scenarios })
+  // The Workspace's own scenarios, written beside the registry as an earlier release could have left them.
+  library = createLocalScenarioLibrary({ workspaceId, rootDir: worldWorkspacePaths(dataDir, workspaceId).scenarios, prepared: [] })
 })
 afterAll(async () => {
   await registry.shutdown()
@@ -54,10 +55,11 @@ const refusalOf = (scenarioId: string, scenarioRevisionId: string) =>
 const speedFactor = 'speedFactor is not stated; state it, because no default decides it'
 
 test('starting an older revision that no longer compiles is refused, naming the current revision to start', async () => {
-  const pinned = await library.update(leaning({}), seed.id)
-  const current = await library.update({ ...seed.document, title: `${seed.document.title} again` }, pinned.id)
+  const id = 'my-emergency'
+  const pinned = await library.create(leaning({ id }))
+  const current = await library.update({ ...seed.document, id, title: `${seed.document.title} again` }, pinned.id)
 
-  const refusal = await refusalOf('halden-emergency', pinned.id)
+  const refusal = await refusalOf(id, pinned.id)
   expect(refusal).toBeInstanceOf(z.ZodError)
   const issues = (refusal as z.ZodError).issues
   expect(issues[0]).toMatchObject({ message: `Start the current revision ${current.id} instead: ${pinned.id} no longer compiles`, params: { code: 'scenario_revision_outdated' } })

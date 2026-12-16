@@ -105,9 +105,9 @@
         definitionId === null
           ? Promise.resolve(null)
           : fetch(`/api/workspaces/${encodeURIComponent(workspaceId)}/world/scenarios/${encodeURIComponent(definitionId)}`).then(async response => {
-              const body = await response.json() as { source?: ScenarioDraft; revisionId?: string; error?: { message?: string } }
+              const body = await response.json() as { source?: ScenarioDraft; revisionId?: string; prepared?: boolean; error?: { message?: string } }
               if (!response.ok || !body.source || !body.revisionId) throw new Error(body.error?.message ?? `Request failed: ${response.status}`)
-              return body as { source: ScenarioDraft; revisionId: string }
+              return body as { source: ScenarioDraft; revisionId: string; prepared?: boolean }
             }),
       ])
       const { detail: _detail, ...editorCatalog } = catalogResponse.result as Record<string, unknown>
@@ -118,7 +118,9 @@
         }
         const parsed = scenarioDefinitionSchema.parse(definitionResponse.source)
         draft = deepCopy({ ...parsed, timeline: parsed.timeline ?? { cues: [] } }) as ScenarioDraft
-        editing = workspaceDefinitionRevisionReferenceSchema.parse({
+        // A prepared scene is read only: saving it makes a scenario of one's own.
+        if (definitionResponse.prepared === true) draft.id = `scenario-${crypto.randomUUID()}`
+        else editing = workspaceDefinitionRevisionReferenceSchema.parse({
           workspaceId,
           moduleId: 'world',
           type: 'world.scenario',

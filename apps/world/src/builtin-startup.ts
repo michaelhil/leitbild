@@ -8,9 +8,10 @@ import { builtinFeaturedScenarioDefinitionsFor } from './scenarios/featured.ts'
 import { liveSurfaceItems } from './scenarios/live-surfaces.ts'
 
 /**
- * What World starts with (`src/index.ts`): the bundled Scenarios published
- * once through the installed Packs, as every Workspace stores them, and the
- * featured list and the live screens, which name those exact revisions.
+ * What World starts with (`src/index.ts`): the prepared scenes, read through
+ * the form and published once through the installed Packs, as every
+ * Workspace reads them, and the featured list and the live screens, which
+ * name those exact revisions.
  */
 export const builtinWorldStartup = (packs: ReadonlyArray<WorldPack>): {
   readonly scenarioDefinitions: ReadonlyArray<ScenarioDefinition>

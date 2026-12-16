@@ -29,18 +29,19 @@ const invoke = async (capabilityId: string, config: { readonly actor: 'human' | 
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       workspaceId, capabilityId, input: config.input ?? {},
-      ...(config.definition === undefined ? { resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run } }
-        : { definition: { workspaceId, moduleId: 'world', type: 'world.scenario', ...config.definition } }),
+      ...(config.definition !== undefined ? { definition: { workspaceId, moduleId: 'world', type: 'world.scenario', ...config.definition } }
+        : run === undefined ? {} : { resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run } }),
       access: accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: config.actor === 'ai' ? { kind: 'ai', id: 'fault-test-agent' } : { kind: 'human', id: 'instructor' } }),
     }),
   })
   const response = (await handleWorldModuleApi(request, new URL(request.url), workspaces))!
   return { status: response.status, body: await response.json() }
 }
-const definition = async () => {
+/** The scenario the instructor wrote from the prepared plant fixture: a prepared scene itself is never changed. */
+const definition = async (id = 'own-plant') => {
   const request = new Request(`http://world.test/internal/workspaces/${workspaceId}/definitions`)
   const listed = await (await handleWorldModuleApi(request, new URL(request.url), workspaces))!.json() as { definitions: Array<{ ref: { id: string }; currentRevisionId: string }> }
-  return { id: 'test-plant', revisionId: listed.definitions.find(entry => entry.ref.id === 'test-plant')!.currentRevisionId }
+  return { id, revisionId: listed.definitions.find(entry => entry.ref.id === id)!.currentRevisionId }
 }
 
 beforeAll(async () => {
@@ -48,15 +49,14 @@ beforeAll(async () => {
   workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
     scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
   await workspaces.provision(workspaceId)
-  // A person scripts the same fault an hour in, so the Run's timeline holds a scripted fault.
-  const target = await definition()
-  const source = (await invoke('world.scenario.read', { actor: 'human', definition: target })).body.result.source
-  const scripted = await invoke('world.scenario.update', { actor: 'human', definition: target, input: { source: { ...source, timeline: { cues: [{
+  // A person scripts the same fault an hour in, in a scenario of their own, so the Run's timeline holds a scripted fault.
+  const source = (await invoke('world.scenario.read', { actor: 'human', definition: await definition('test-plant') })).body.result.source
+  const scripted = await invoke('world.scenario.create', { actor: 'human', input: { source: { ...source, id: 'own-plant', timeline: { cues: [{
     id: 'scripted-leak', at: { kind: 'after_scenario_start', seconds: 3_600 },
     actions: [{ type: 'invoke_capability', capabilityId: 'world.process-plant.action.invoke', input: { plantId: 'plant:halden-a1', actionId: fault, parameters: { leakPercent: 1 } } }],
   }] } } } })
-  expect(scripted.status).toBe(200)
-  run = await workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ scenarioId: 'test-plant' })).id)
+  expect(scripted.status).toBe(201)
+  run = await workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ scenarioId: 'own-plant' })).id)
   // The instructor injects a tube leak and trips the turbine; only the leak is a fault the model marks.
   expect((await invoke('world.process-plant.action.invoke', { actor: 'human', input: { plantId: 'plant:halden-a1', actionId: fault, parameters: { leakPercent: 1 } } })).status).toBe(200)
   expect((await invoke('world.process-plant.action.invoke', { actor: 'human', input: { plantId: 'plant:halden-a1', actionId: 'turbine-trip', parameters: {} } })).status).toBe(200)

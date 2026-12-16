@@ -33,7 +33,8 @@ test('a Definition is stored published when it is seeded, created, previewed and
   })
   cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
 
-  const seeded = unitTypesOf((await registry.currentScenario('supply-run'))?.document)
+  // A prepared scene keeps no order of its types: they are a set.
+  const seeded = [...unitTypesOf((await registry.currentScenario('supply-run'))?.document)].sort((a, b) => String(a.id).localeCompare(String(b.id)))
   expect(seeded.map(type => [type.id, type.is, type['expanded-from'], type.label])).toEqual([['depot', undefined, 'depot', 'Depot'], ['supply-truck', undefined, 'supply-truck', 'Supply truck']])
 
   const written = (types: ReadonlyArray<Record<string, unknown>>) => types.map(type => [type.id, type.is, type['expanded-from']])

@@ -429,11 +429,13 @@ describe('the Host broker on a sided Run', () => {
       const refused = await invoke(workspaces, workspaceId, capabilityId, { actor: 'ai', run })
       expect({ capabilityId, code: refused.body.error?.code }).toEqual({ capabilityId, code: 'ai_role_run_unsupported' })
     }
-    const definitions = await call<{ definitions: Array<{ ref: { id: string }; currentRevisionId: string }> }>(workspaces, `/internal/workspaces/${workspaceId}/definitions`)
-    const definition = definitions.body.definitions.find(candidate => candidate.ref.id === 'sided-run')!
-    const read = await invoke<{ result: { source: { sides: unknown } } }>(workspaces, workspaceId, 'world.scenario.read', { actor: 'ai', definition: { id: 'sided-run', revisionId: definition.currentRevisionId } })
+    // A prepared scene is never changed: the Definition the AI updates is one this Workspace wrote.
+    const created = await invoke<{ result: { definition: { revisionId: string } } }>(workspaces, workspaceId, 'world.scenario.create', { actor: 'human', input: { source: { ...sided, id: 'own-sided-run' } } })
+    expect(created.status).toBe(201)
+    const own = { id: 'own-sided-run', revisionId: created.body.result.definition.revisionId }
+    const read = await invoke<{ result: { source: { sides: unknown } } }>(workspaces, workspaceId, 'world.scenario.read', { actor: 'ai', definition: own })
     expect(read.body.result.source.sides).toEqual([...sides])
-    const updated = await invoke(workspaces, workspaceId, 'world.scenario.update', { actor: 'ai', definition: { id: 'sided-run', revisionId: definition.currentRevisionId }, input: { source: { ...sided, title: 'Sided Run, revised' } } })
+    const updated = await invoke(workspaces, workspaceId, 'world.scenario.update', { actor: 'ai', definition: own, input: { source: { ...sided, id: 'own-sided-run', title: 'Sided Run, revised' } } })
     expect(updated.status).toBe(200)
     const { resources } = moduleResourceCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/resources`)).body)
     const summaryKeys = (id: SimulationRunId) => resources.find(resource => resource.ref.type === 'world.simulation-run' && String(resource.ref.id) === id)!.summary.map(item => item.key)

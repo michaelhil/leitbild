@@ -63,11 +63,13 @@
       const original = await invokeWorld<{ source: ScenarioDefinition; definition: WorkspaceDefinitionRevisionReference }>('world.simulation-run.scenario-source', {}, { simulationRunId })
       const response = await fetch(`/api/workspaces/${encodeURIComponent(workspaceId)}/world/scenarios/${encodeURIComponent(original.definition.id)}`)
       if (!response.ok) throw new Error('The original Scenario is no longer available for editing')
-      const current = await response.json() as { source: ScenarioDefinition; revisionId: WorkspaceDefinitionRevisionReference['revisionId'] }
+      const current = await response.json() as { source: ScenarioDefinition; revisionId: WorkspaceDefinitionRevisionReference['revisionId']; prepared: boolean }
       if (!current.source.packs.some(pack => pack.id === 'situation-monitor')) throw new Error('Situation Monitor was removed from the Scenario. Add it in the editor before saving Run settings.')
       const source = { ...current.source, packs: current.source.packs.map(pack => pack.id === 'situation-monitor' ? { ...pack, config: status!.config } : pack) }
-      await invokeWorld('world.scenario.update', { source }, { definition: { ...original.definition, revisionId: current.revisionId } })
-      notice = 'Saved a new Scenario revision. Existing Runs are unchanged.'
+      // A prepared scene is read only: its sources are saved as a scenario of one's own.
+      if (current.prepared) await invokeWorld('world.scenario.create', { source: { ...source, id: `scenario-${crypto.randomUUID()}` } })
+      else await invokeWorld('world.scenario.update', { source }, { definition: { ...original.definition, revisionId: current.revisionId } })
+      notice = current.prepared ? 'Saved as a new Scenario of your own. Existing Runs are unchanged.' : 'Saved a new Scenario revision. Existing Runs are unchanged.'
     } catch (cause) { error = String(cause) }
     finally { savingScenario = false }
   }

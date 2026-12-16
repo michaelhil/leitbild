@@ -47,9 +47,9 @@ const listedScenarioSourceSchema = z.array(z.object({
  * The featured Scenarios World publishes, in featured.json order, and the
  * Scenarios it lists beside them, in listed.json order. Every entry must name
  * a bundled Scenario, and a listed one must not also be featured; its
- * revision id is the one every Workspace seeds for that Scenario, computed
- * here from the Scenario as published (`ScenarioRuntimeResolver.publish`),
- * which is what a Workspace stores.
+ * revision id is the prepared scene's in every Workspace, computed here from
+ * the Scenario as published (`ScenarioRuntimeResolver.publish`), which is
+ * what a Workspace reads.
  */
 export const featuredScenarioDefinitionsFor = (config: {
   readonly source: unknown

@@ -1,6 +1,6 @@
 // The proof of the one form of a scene (packages/components/src/scene.ts): every scenario of Leitbild goes into it and
 // comes out with the same content, and compiles to the same beginning.
-import { faults, things, type Scene } from '@shared/components'
+import { faults, things, type Offered, type Scene, type Settings, type Value } from '@shared/components'
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -9,16 +9,41 @@ import { scenarioDefinitionSchema, type ScenarioDefinition } from '../src/core/s
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { pwrShutdownCoolingCampusPhysicalDesignRef as campus, pwrShutdownCoolingUnitPhysicalDesignRef as unit } from '../src/packs/physical-layout/design.ts'
-import { answers, toScenario, toScene } from '../scripts/scene-form/convert.ts'
+import { AREA, BUILDING, CALL, CAMPUS, GRIDS, PLANT, PROBE, STANDARD, toScenario, toScene, WANTED } from '../src/core/scenes/form.ts'
+import { builtinScenario, builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
 
 type Raw = Record<string, any>
+
+/** What each thing offers a scene today, written down: what its component.toml has to say when World reads scenes. */
+const words = (...w: string[]): Record<string, Offered> => Object.fromEntries(w.map(x => [x, {}]))
+const VEHICLE = { ...words('side', 'group', 'base', 'components', 'lexicon', 'standingOrders', 'properties', 'accepting'), payloadKg: { allowed: [0, 20_000] as const }, waterL: { allowed: [0, 20_000] as const } }
+const GRID = words('start', 'automation')
+const SETTINGS: Record<string, Record<string, Offered>> = {
+  [PLANT.is]: { start: { values: ['pwr.full-power'] }, automation: { values: [STANDARD] }, 'cooling-water': {}, 'rcp-a-to-core.leak.areaFraction': { allowed: [0, 1] }, 'dieselGeneratorA.available': { values: [true, false] }, 'dieselGeneratorB.available': { values: [true, false] } }, ...Object.fromEntries(Object.keys(GRIDS).map(k => [k, GRID])),
+  [CAMPUS]: words('joins'), [BUILDING]: {}, [PROBE]: {}, [AREA]: words('semiMajorAxisM', 'semiMinorAxisM', 'rotationDeg', 'falloff', 'atmosphere', 'keyframes'),
+}
+const PORTS: Record<string, string[]> = { [PLANT.is]: ['grid-420kv'], 'halden-four-unit-grid': [1, 2, 3, 4].map(n => 'unit-' + n + '-420kv') }
+const TOLD: Record<string, string[]> = { [PLANT.is]: ['loss-offsite-power'], ...Object.fromEntries(Object.keys(GRIDS).map(k => [k, ['open-branch', 'close-branch', 'trip-generator']])), einsatz: ['unit.order'] }
+/** World's answers about a scene, written by hand until the things above are components. "vehicles": the types of the dispatch library; "checks": a plugin's own check of its words. */
+const answers = (vehicles: readonly string[], calls: Record<string, Offered>, checks: (plugin: string, value: Value) => string | undefined) => {
+  const known = (is: string) => vehicles.includes(is) || (WANTED as readonly string[]).includes(is)
+  return {
+    offer: (is: string) => known(is) ? { frames: {}, ports: Object.fromEntries((PORTS[is] ?? []).map(p => [p, { count: 1 }])) } : undefined,
+    once: () => true,
+    settings: (is: string) => is === CALL ? calls : SETTINGS[is] ?? (known(is) ? VEHICLE : undefined),
+    tells: (who: string) => TOLD[who] ?? (known(who) ? ['unit.adjust'] : undefined),
+    condition: (name: string, value: Value) => name === 'weather' ? checks('weather', value) : 'no plugin here knows this condition',
+    rules: (plugin: string, value: Settings) => checks(plugin, value),
+    role: (id: string) => id.startsWith('group:'),
+  }
+}
 const folder = join(import.meta.dir, '../src/scenarios')
 const files = readdirSync(folder).filter(f => f.endsWith('.scenario.json')).sort()
 const read = (f: string): Raw => JSON.parse(readFileSync(join(folder, f), 'utf8'))
 /** Each drawing's release, as the library says it; the scenarios repeat it, a scene does not. */
 const drawings: Record<string, Raw> = { [unit.id]: unit, [campus.id]: campus }
 
-/** Without what the form drops on purpose (convert.ts DROPPED) and without orders that say nothing. */
+/** Without what the form drops on purpose (form.ts DROPPED) and without orders that say nothing. */
 const told = (s: ScenarioDefinition): Raw => {
   const x = structuredClone(s) as Raw, byId = (a: Raw, b: Raw) => a.id < b.id ? -1 : 1
   x.world.environment = {}
@@ -45,6 +70,10 @@ describe('every scenario as a scene', () => {
       expect(told(back(raw))).toEqual(told(scenarioDefinitionSchema.parse(raw)))
     })
   }
+  test('World reads its prepared scenes through the form, and only so', () => {
+    expect(builtinScenarioDefinitions.map(s => s.id)).toEqual(files.map(f => read(f).id))
+    for (const f of files) expect(builtinScenario(read(f).id)).toEqual(back(read(f)))
+  })
 })
 
 test('the check is awake: an unknown thing, port, setting, order or weather is a fault', () => {

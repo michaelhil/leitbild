@@ -59,6 +59,8 @@ export interface DefinitionRevision<TDocument> {
 
 export interface RevisionedDefinitionStore<TDocument> {
   readonly seed: (documents: ReadonlyArray<TDocument>) => Promise<void>
+  /** Stores this revision of a document kept elsewhere, outside the catalog, so what names it finds it by id. */
+  readonly keep: (document: TDocument) => Promise<DefinitionRevision<TDocument>>
   readonly create: (document: TDocument) => Promise<DefinitionRevision<TDocument>>
   readonly update: (document: TDocument, expectedRevisionId: string) => Promise<DefinitionRevision<TDocument>>
   readonly list: () => Promise<ReadonlyArray<DefinitionRecord>>
@@ -210,6 +212,11 @@ export const createRevisionedDefinitionStore = <TDocument>(config: {
   }
 
   return {
+    keep: document => enqueue(async () => {
+      const revision = revisionFor(document)
+      await writeRevision(revision)
+      return (await loadRevision(revision.id))!
+    }),
     seed: documents => enqueue(async () => {
       const parsed = documents.map(document => config.documentSchema.parse(document))
       const metadata = parsed.map(config.metadata)

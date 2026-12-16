@@ -15,7 +15,10 @@ import { createSimulationRunRegistry } from '../src/core/simulation-runs/registr
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { fixtureDataOf, fixturePackId } from './fixtures/fixture-pack.ts'
 import { fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
-import { responseScenario } from './fixtures/scenarios.ts'
+import { responseScenario, testScenarioDefinitions } from './fixtures/scenarios.ts'
+
+/** The response fixture as a scenario this Workspace writes itself: a prepared scene is never changed or deleted. */
+const ownResponse = { ...testScenarioDefinitions.find(source => source.id === 'test-response')!, id: 'own-response' }
 import { createTestPackRuntimeAdapters,createTestScenarioRuntimeResolver,testScenarioAuthoring } from './helpers.ts'
 
 const createRegistry = (dataDir: string, workspaceId: WorkspaceId = newWorkspaceId()) =>
@@ -327,8 +330,9 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-names-'))
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
-    const first = await registry.create({ scenarioId: 'test-response' })
-    const second = await registry.create({ scenarioId: 'test-response' })
+    await registry.createScenario(ownResponse)
+    const first = await registry.create({ scenarioId: 'own-response' })
+    const second = await registry.create({ scenarioId: 'own-response' })
     const manifestPath = join(simulationRunDir(dataDir, workspaceId, first.id), 'manifest.json')
     const manifest = await readFile(manifestPath, 'utf8')
     try {
@@ -347,15 +351,15 @@ describe('Simulation Run registry', () => {
     }
     const reopened = createRegistry(dataDir, workspaceId)
     expect((await reopened.listKnown()).find(run => run.id === first.id)).toMatchObject({ name: 'Operations A', title: 'Operations A', loaded: false })
-    const source = await reopened.currentScenario('test-response')
+    const source = await reopened.currentScenario('own-response')
     if (!source) throw new Error('missing test Scenario')
     const updated = await reopened.updateScenario({ ...source.document, title: 'New template title' }, source.id)
-    expect(await reopened.deleteScenario('test-response', updated.id)).toBe(true)
+    expect(await reopened.deleteScenario('own-response', updated.id)).toBe(true)
     const restored = await reopened.rename(first.id, null, 'Operations A')
     expect(restored.title).toBe(responseScenario.title)
     expect(restored.name).toBeNull()
     expect(reopened.list()).toEqual([])
-    expect((await createRegistry(dataDir, workspaceId).listScenarios()).some(scenario => scenario.id === 'test-response')).toBe(false)
+    expect((await createRegistry(dataDir, workspaceId).listScenarios()).some(scenario => scenario.id === 'own-response')).toBe(false)
     await reopened.delete(first.id)
     await expect(reopened.rename(first.id, 'Must not resurrect', responseScenario.title)).rejects.toThrow('not found')
     expect((await reopened.listKnown()).map(run => run.id)).toEqual([second.id])
@@ -544,7 +548,9 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
-    const runtime = await registry.create({ scenarioId: 'test-response' })
+    // Revisions on disk are the Workspace's own scenarios'; a prepared scene's is not stored.
+    await registry.createScenario(ownResponse)
+    const runtime = await registry.create({ scenarioId: 'own-response' })
     const id = runtime.id
     await registry.close(id)
     const manifest = JSON.parse(await readFile(
@@ -566,7 +572,7 @@ describe('Simulation Run registry', () => {
 
     expect(await registry.listKnown()).toEqual([expect.objectContaining({
       id,
-      scenarioId: 'test-response',
+      scenarioId: 'own-response',
       scenarioTitle: 'Response fixture',
     })])
   })

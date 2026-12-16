@@ -41,13 +41,13 @@ export const unpackFixtureRun = async (name: string): Promise<{ readonly dataDir
     await Bun.write(join(runDir, relative), Bun.gunzipSync(new Uint8Array(await Bun.file(join(entry.parentPath, entry.name)).arrayBuffer())))
   }
   // The Run manifest pins a Definition Revision stored outside its directory.
-  // Materialize that exact fixture dependency through the real library, then
-  // let today's registry seed advance the catalog while retaining this file.
+  // Materialize that exact fixture dependency in the Workspace, as the release
+  // that made the Run stored it; today's prepared scene stands beside it.
   const workspaceId = workspaceIdSchema.parse(meta.workspaceId)
   const manifest = simulationRunManifestSchema.parse(await Bun.file(join(runDir, 'manifest.json')).json())
   const definition = scenarioDefinitionSchema.parse(await Bun.file(join(FIXTURE_ROOT, name, 'scenario-definition.json')).json())
-  const library = createLocalScenarioLibrary({ workspaceId, rootDir: worldWorkspacePaths(dataDir, workspaceId).scenarios })
-  await library.seed([definition])
+  const library = createLocalScenarioLibrary({ workspaceId, rootDir: worldWorkspacePaths(dataDir, workspaceId).scenarios, prepared: [] })
+  await library.create(definition)
   const revision = await library.getRevision(scenarioRevisionIdSchema.parse(manifest.scenario.revisionId))
   if (revision?.definitionId !== manifest.scenario.id || revision.digest !== manifest.scenario.digest) throw new Error(`Restore fixture ${name} does not retain its exact historical Scenario Definition dependency`)
   return { dataDir, runDir, meta }

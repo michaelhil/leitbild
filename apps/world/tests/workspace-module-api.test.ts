@@ -985,8 +985,10 @@ Action: Inspect «OTHER-STEP».
     )
     expect(read.body?.result.id).toBe(created.body?.result.id)
 
+    // A prepared scene offers no delete and refuses one: it is what World ships, not the Workspace's.
+    expect(scenario.deleteCapabilityId).toBeUndefined()
     const deleteCapabilityId = capabilityIdSchema.parse('world.scenario.delete')
-    expect((await call(registry, `/internal/workspaces/${workspaceId}/capabilities/${deleteCapabilityId}/invoke`, {
+    const refusedDelete = await call<{ error: { code: string } }>(registry, `/internal/workspaces/${workspaceId}/capabilities/${deleteCapabilityId}/invoke`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -996,10 +998,11 @@ Action: Inspect «OTHER-STEP».
         input: {},
         access,
       }),
-    })).status).toBe(200)
+    })
+    expect([refusedDelete.status, refusedDelete.body?.error.code]).toEqual([409, 'scenario_prepared'])
     expect(moduleDefinitionCollectionSchema.parse(
       (await call(registry, `/internal/workspaces/${workspaceId}/definitions`)).body,
-    ).definitions.some(definition => definition.ref.id === scenario.ref.id)).toBe(false)
+    ).definitions.some(definition => definition.ref.id === scenario.ref.id)).toBe(true)
     expect(moduleResourceCollectionSchema.parse(
       (await call(registry, `/internal/workspaces/${workspaceId}/resources`)).body,
     ).resources.some(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === run!.ref.id)).toBe(true)

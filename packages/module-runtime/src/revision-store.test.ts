@@ -51,6 +51,16 @@ describe('revisioned definition store', () => {
     expect((await definitions.get('example'))?.seedRevisionId).not.toBe(updated.id)
   })
 
+  test('keeps a revision of a document held elsewhere: found by id, never in the catalog, the same twice', async () => {
+    const definitions = await store()
+    const kept = await definitions.keep({ id: 'shipped', title: 'Shipped', value: 1 })
+    expect(kept.id).toBe(definitionRevisionIdFor(documentSchema, { id: 'shipped', title: 'Shipped', value: 1 }))
+    expect((await definitions.getRevision(kept.id))?.document).toEqual({ id: 'shipped', title: 'Shipped', value: 1 })
+    expect(await definitions.list()).toEqual([])
+    expect(await definitions.get('shipped')).toBeUndefined()
+    expect((await definitions.keep({ id: 'shipped', title: 'Shipped', value: 1 })).createdAt).toBe(kept.createdAt)
+  })
+
   test('does not claim or replace an authored definition that shares a seed id', async () => {
     const definitions = await store()
     const authored = await definitions.create({ id: 'example', title: 'Authored', value: 7 })

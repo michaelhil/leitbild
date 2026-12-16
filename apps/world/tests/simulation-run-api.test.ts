@@ -337,7 +337,8 @@ describe('Simulation Run API', () => {
         readonly source: { readonly packs: ReadonlyArray<{ readonly id: string; readonly config: unknown; readonly items: readonly unknown[] }> }
       }>(registry, '/scenarios/halden-power-complex')
       expect(fetched.status).toBe(200)
-      expect(fetched.body.scenario.packs).toEqual(['process-plant', 'electric-grid', 'weather', 'physical-layout'])
+      // A prepared scene keeps no order of its plugins: they are a set.
+      expect([...fetched.body.scenario.packs].sort()).toEqual(['electric-grid', 'physical-layout', 'process-plant', 'weather'])
       expect(fetched.body.scenario.initialObjects.filter(object => object.packId === 'weather')).toHaveLength(3)
       expect(fetched.body.scenario.initialObjects.filter(object => object.packId === 'process-plant')).toHaveLength(4)
       const layouts = fetched.body.scenario.initialObjects.filter(object => object.packId === 'physical-layout')

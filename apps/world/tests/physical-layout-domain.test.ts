@@ -172,9 +172,11 @@ describe('Physical layout admission and retained scene', () => {
   test('real Run restore and newer Scenario publication retain exact admitted source and binding', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-physical-layout-'))
     const workspaceId = newWorkspaceId(), definition = source()
-    const config = { idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, scenarioDefinitions: [definition], compileScenarioDefinition: compile, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
+    const config = { idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, scenarioDefinitions: [], compileScenarioDefinition: compile, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
     const registry = createSimulationRunRegistry(config)
     try {
+      // A scenario the Workspace writes, so a newer revision can be published (a prepared scene is never changed).
+      await registry.createScenario(definition)
       const run = await registry.create({ scenarioId: definition.id })
       await run.setClock({ paused: true })
       const first = find(run.snapshot().objects, 'layout:a'), firstText = canonicalPhysicalJson(first.packData)

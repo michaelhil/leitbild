@@ -1,7 +1,8 @@
-// Today's scenario document as a scene (packages/components/src/scene.ts), and back. A proof that the form holds every
-// scenario, and the tool that rewrites them once; it goes when World reads scenes itself. What is neither the scene's nor
-// a text about it is in DROPPED, with the reason; anything else that does not come back is a fault of the form.
-import type { Act, Happening, Kept, Link, Offered, Role, Scene, Settings, Thing, Value } from '@shared/components'
+// A scenario document as a scene (packages/components/src/scene.ts), and back. World reads its prepared scenes through
+// this: the file is turned into a scene, and the scene into what today's compiler reads. It goes when World reads scenes
+// itself. What is neither the scene's nor a text about it is in DROPPED, with the reason; anything else that does not
+// come back is a fault of the form (tests/scene-form.test.ts holds every prepared scene to that).
+import type { Act, Happening, Kept, Link, Role, Scene, Settings, Thing, Value } from '@shared/components'
 
 type Raw = Record<string, any>
 /** The texts about a scene, kept beside it: what it teaches, what is said when, and what a study of it records. */
@@ -19,10 +20,10 @@ export const DROPPED: Readonly<Record<string, string>> = {
   'world.environment': 'a remark; only the compiler copies it',
 }
 
-/** Component names for what is a definition in a plugin today. These four are no components of the library yet. */
-const PLANT = { is: 'pwr-4-loop', model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 4 } } }
-const GRIDS: Record<string, string> = { 'norway-transmission-grid': 'electric-grid.norway.transmission', 'halden-four-unit-grid': 'electric-grid.halden.four-unit' }
-const CAMPUS = 'pwr-campus', BUILDING = 'pwr-full-unit', AREA = 'weather-area', PROBE = 'weather-probe', CALL = 'call', STANDARD = 'pwr.standard'
+/** Component names for what is a definition in a plugin today. These are no components of the library yet. */
+export const PLANT = { is: 'pwr-4-loop', model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 4 } } }
+export const GRIDS: Record<string, string> = { 'norway-transmission-grid': 'electric-grid.norway.transmission', 'halden-four-unit-grid': 'electric-grid.halden.four-unit' }
+export const CAMPUS = 'pwr-campus', BUILDING = 'pwr-full-unit', AREA = 'weather-area', PROBE = 'weather-probe', CALL = 'call', STANDARD = 'pwr.standard'
 export const WANTED = [PLANT.is, ...Object.keys(GRIDS), CAMPUS, BUILDING, AREA, PROBE, CALL] as const
 /** A kept setting may not have its component's name: "ambulance", as this scene sets it. */
 const HERE = '-here'
@@ -157,28 +158,4 @@ function fromAct(a: Act, plugin: (thing: string) => string, isCall: (is: string)
   const p = a.to ? plugin(a.to) : a.by!
   if (p === 'process-plant') return does('world.process-plant.action.invoke', { plantId: a.to, actionId: a.tell, parameters: a.with ?? {} })
   return does(`world.${p}.${a.tell}`, { ...(a.to && { [WHO[p]!]: a.to }), ...a.with as Raw })
-}
-
-/** What each thing offers a scene today, written down: what its component.toml has to say when World reads scenes. */
-const words = (...w: string[]): Record<string, Offered> => Object.fromEntries(w.map(x => [x, {}]))
-const VEHICLE = { ...words('side', 'group', 'base', 'components', 'lexicon', 'standingOrders', 'properties', 'accepting'), payloadKg: { allowed: [0, 20_000] as const }, waterL: { allowed: [0, 20_000] as const } }
-const GRID = words('start', 'automation')
-const SETTINGS: Record<string, Record<string, Offered>> = {
-  [PLANT.is]: { start: { values: ['pwr.full-power'] }, automation: { values: [STANDARD] }, 'cooling-water': {}, 'rcp-a-to-core.leak.areaFraction': { allowed: [0, 1] }, 'dieselGeneratorA.available': { values: [true, false] }, 'dieselGeneratorB.available': { values: [true, false] } }, ...Object.fromEntries(Object.keys(GRIDS).map(k => [k, GRID])),
-  [CAMPUS]: words('joins'), [BUILDING]: {}, [PROBE]: {}, [AREA]: words('semiMajorAxisM', 'semiMinorAxisM', 'rotationDeg', 'falloff', 'atmosphere', 'keyframes'),
-}
-const PORTS: Record<string, string[]> = { [PLANT.is]: ['grid-420kv'], 'halden-four-unit-grid': [1, 2, 3, 4].map(n => 'unit-' + n + '-420kv') }
-const TOLD: Record<string, string[]> = { [PLANT.is]: ['loss-offsite-power'], ...Object.fromEntries(Object.keys(GRIDS).map(k => [k, ['open-branch', 'close-branch', 'trip-generator']])), einsatz: ['unit.order'] }
-/** World's answers about a scene. "vehicles": the types of the dispatch library; "checks": a plugin's own check of its words. */
-export const answers = (vehicles: readonly string[], calls: Record<string, Offered>, checks: (plugin: string, value: Value) => string | undefined) => {
-  const known = (is: string) => vehicles.includes(is) || (WANTED as readonly string[]).includes(is)
-  return {
-    offer: (is: string) => known(is) ? { frames: {}, ports: Object.fromEntries((PORTS[is] ?? []).map(p => [p, { count: 1 }])) } : undefined,
-    once: () => true,
-    settings: (is: string) => is === CALL ? calls : SETTINGS[is] ?? (known(is) ? VEHICLE : undefined),
-    tells: (who: string) => TOLD[who] ?? (known(who) ? ['unit.adjust'] : undefined),
-    condition: (name: string, value: Value) => name === 'weather' ? checks('weather', value) : 'no plugin here knows this condition',
-    rules: (plugin: string, value: Settings) => checks(plugin, value),
-    role: (id: string) => id.startsWith('group:'),
-  }
 }
