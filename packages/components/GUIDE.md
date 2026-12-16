@@ -213,8 +213,13 @@ outline = { count = 2, list = true, label = "Corners" }       # a list of pairs 
 walls = { holds = "thing", list = true, label = "Its walls" } # things of the scene, each { to = "wall-1" }
 ```
 
-`holds` is one of number, text, truth, thing and table. A table is read and checked by the plugin whose word it is; use one
+`holds` is one of number, text, truth, thing, component (its name) and table. A table is read and checked by the plugin whose word it is; use one
 only when the plain kinds do not do. A plugin may add words of its own to a component (a side, a lamp); one word has one owner.
+
+A scene names what a component offers and holds no copy of it, so it follows the library. Whoever gives a component, a property,
+a frame or a port a new name writes the old one under `was`; `today` (`src/today.ts`) then puts the new name into every scene
+that says the old one, and sets a number beyond a new limit to the limit. A name taken away without `was` is a fault in every
+scene that uses it. A property that gets another unit gets a new name as well, without `was`: the old number means something else.
 
 ## Shared components
 
