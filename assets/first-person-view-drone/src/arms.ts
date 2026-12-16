@@ -18,7 +18,7 @@ function arms(c: Ctx): Part[] {
   const [, a, b] = c.arr("run.bare") as Vec3, [cw, ch] = c.arr("run.cover") as Vec2, [at, band, t, gap] = c.arr("run.tie") as [number, number, number, number], high = c.p("arms.thick") + ch, edge = c.p("fine.edge");
   // the band lies round arm and cover: drawn as [aside, up], pushed along the arm
   const ring = (by: number) => k.roundedRectOutline(2 * (w + by), high + 2 * by, by, 2), tie = k.translate(k.rotate(k.rotate(pierced(k, ring(gap + t), [ring(gap)], band), [0, 0, 1], Math.PI / 2), [0, 1, 0], Math.PI / 2), [at - band / 2, 0, under(c) + high / 2]);
-  return [k.part("carbon_black", ...cross(c, tie), ...cross(c, k.translate(k.extrude(outline, c.p("arms.thick"), { bevel: edge }), [0, 0, under(c)]))), k.part("shell_paint", ...cross(c, k.translate(k.box(b - a, cw, ch, { bevel: edge }), [(a + b) / 2, 0, over(c)])))];
+  return [k.part("carbon_black", ...cross(c, tie), ...cross(c, k.translate(k.extrude(outline, c.p("arms.thick"), { bevel: edge }), [0, 0, under(c)]))), k.part("cover_dark", ...cross(c, k.translate(k.box(b - a, cw, ch, { bevel: edge }), [(a + b) / 2, 0, over(c)])))];
 }
 /** Drops, their points toward the body. The machine stands on them. */
 function pads(c: Ctx): Part {

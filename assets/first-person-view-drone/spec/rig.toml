@@ -18,7 +18,7 @@ budget = { equal_once = true }
 # The colours of the family: light grey for what is printed, carbon for plates and arms, orange where a hand takes hold, yellow only on the blades' ends.
 shell_paint  = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62, texture = "printed.png", tile = 0.0256, gain = 0.7836 }   # cheeks, pads, aerial holder
 frame_black  = { color = "#26282a", metallic = 0.0, roughness = 0.60 }   # straps, sender, aerial, camera, black wire
-pads_used    = { color = "#adadad", metallic = 0.0, roughness = 0.80, texture = "pads_used.png", tile = 1.0, gain = 0.4166 }   # the pads' grey with dry mud and grass; the colours are in the picture
+pads_used    = { color = "#adadad", metallic = 0.0, roughness = 0.80, texture = "pads_used.png", tile = 1.0, gain = 0.4169 }   # the pads' grey with dry mud and grass; the colours are in the picture
 copper       = { color = "#a5623a", metallic = 0.65, roughness = 0.42 }   # windings, seen between the bells' spokes
 carbon_black = { color = "#34373a", metallic = 0.1, roughness = 0.40, texture = "carbon.png", tile = 0.008, gain = 0.4804 }   # satin: plates and arms
 rotor_black  = { color = "#1f2123", metallic = 0.0, roughness = 0.52 }   # motors, propellers
@@ -27,11 +27,12 @@ hand_orange  = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # plug,
 battery_dark = { color = "#414548", metallic = 0.0, roughness = 0.65 }
 gloss_black  = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # lens
 lens_glass   = { color = "#262c3f", metallic = 0.50, roughness = 0.10 }   # coated glass
-plate_white  = { color = "#e9e8e3", metallic = 0.0, roughness = 0.55 }   # label
+label_used   = { color = "#cecece", metallic = 0.0, roughness = 0.55, texture = "label_used.png", tile = 1.0, gain = 0.6170 }   # label, with grey lines for its print and scuffs; the colours are in the picture
+cover_dark   = { color = "#3a3d40", metallic = 0.0, roughness = 0.70 }   # flat covers over the wires on the arms
 bare_alu     = { color = "#aeb1b3", metallic = 0.8, roughness = 0.42 }   # the can on the lower plate
 board_green  = { color = "#2c5a3c", metallic = 0.0, roughness = 0.55 }
 wire_red     = { color = "#8c2a24", metallic = 0.0, roughness = 0.55 }
-parcel_grey  = { color = "#8d8c86", metallic = 0.0, roughness = 0.90 }
+carton       = { color = "#a5855e", metallic = 0.0, roughness = 0.92, texture = "carton.png", tile = 0.30, gain = 0.7415 }   # a plain cardboard box
 lamp_red     = { color = "#8e1512", metallic = 0.0, roughness = 0.25, emissive = "#ff2a1a" }   # left front
 lamp_green   = { color = "#0f6e3a", metallic = 0.0, roughness = 0.25, emissive = "#19e070" }   # right front
 lamp_white   = { color = "#e8e6df", metallic = 0.0, roughness = 0.25, emissive = "#fff3df" }   # behind, and the flash at the tail
