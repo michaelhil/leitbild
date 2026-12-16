@@ -225,6 +225,9 @@ turns: { by: "speed", parts: ["motor-shaft"] },      // a reading in rpm
   reading may start again at each full turn, so that it never leaves what its joint can do.
 - What moves is left whole when the model is cut open, as a drawing leaves a shaft, unless it lies wholly in the half the cut takes away
   (the valve's hand wheel): then it goes with that half, and does not stand in front of the cut.
+- A component shown as a part of another's model stands upright on its own page, also where it leans in that model (the diesel's injector in its
+  cylinder head), so a cut runs along its own axis. The lean has to be its node's (`rpy` in the spec), not drawn into its meshes
+  (`viewer/src/component-upright.ts`).
 - Leave the joint of something that travels unlocked: the picture then keeps room for its travel, and the first tab offers it under
   Adjustments. Lock a joint that only gives a turning part its axis.
 
