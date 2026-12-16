@@ -20,13 +20,15 @@ budget = { equal_once = true, primitives = 62 }   # the usual limit is 80; twelv
 
 [materials]
 # Warm light sheet above, near-black below, bare metal where the load lies; orange is what a hand moves.
-shell_paint = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62 }   # warm light grey, matt: head, deck's edge, boards, camera
+shell_paint = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62, texture = "shell_used.png", tile = 0.70, gain = 0.7850 }   # warm light grey, matt: head, deck's edge, boards, camera
 hull_black  = { color = "#292b2d", metallic = 0.0, roughness = 0.58 }   # folded plate: hull, hatch, mast, rims
-tyre_rubber = { color = "#3a3a39", metallic = 0.0, roughness = 0.92 }   # dull, a little dusty: tyres, bumper
+hull_used   = { color = "#414141", metallic = 0.0, roughness = 0.66, texture = "hull_used.png", tile = 1.0, gain = 0.0529 }   # the hull's black with mud thrown up by the wheels; the colours are in the picture
+wheel_used  = { color = "#4b4b4b", metallic = 0.0, roughness = 0.88, texture = "wheel_used.png", tile = 1.0, gain = 0.0705 }   # tyre and rim with mud between the bars and dust; the colours are in the picture
+tyre_rubber = { color = "#3a3a39", metallic = 0.0, roughness = 0.92 }   # dull: bumper
 gloss_black = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # windows, scanner drums, low cameras
 heat_window = { color = "#4a4038", metallic = 0.6, roughness = 0.22 }   # dark bronze, never like clear glass
 hand_orange = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # latches, bolts, shackle pins, pack grips
-bare_alu    = { color = "#a9acad", metallic = 0.8, roughness = 0.48 }   # deck plate, packs
+bare_alu    = { color = "#a9acad", metallic = 0.8, roughness = 0.48, texture = "deck_used.png", tile = 0.90, gain = 0.6776 }   # deck plate, packs
 lens_glass  = { color = "#262c3f", metallic = 0.50, roughness = 0.10 }   # coated glass of the driving camera
 steel_dull  = { color = "#83868a", metallic = 0.7, roughness = 0.50 }   # winch with its rope and hook
 pallet_wood = { color = "#a98f68", metallic = 0.0, roughness = 0.88 }

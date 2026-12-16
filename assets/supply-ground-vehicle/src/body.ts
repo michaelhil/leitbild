@@ -3,7 +3,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { lens } from "../../../generator/lens.ts";
-import { aim, bends, mix, pierced, turned } from "../../../generator/skin.ts";
+import { aim, bends, mix, pictured, pierced, turned } from "../../../generator/skin.ts";
 import { about, aside, block, lay, pair, wide } from "./lib/plain.ts";
 
 const SHELL = "shell_paint", BLACK = "hull_black", GLOSS = "gloss_black", HAND = "hand_orange", BARE = "bare_alu";
@@ -27,8 +27,10 @@ function hull(c: Ctx): Part[] {
   const shackle = k.tubePath(bends([[0, s, 0], [0, s, -hang], [0, -s, -hang], [0, -s, 0]], bend, steps), sr, { segments: rod }), pin = aside(k, k.cylinder(pr, pl, { segments: rod, bevel: edge }), pl / 2);
   // the lugs behind point backwards
   const corners = (m: Mesh) => (c.arr("lug.at") as Vec3[]).flatMap((p, i) => pair(k, k.translate(k.rotate(m, [0, 0, 1], i * Math.PI), p)));
-  return [k.part(BLACK, ...pair(k, wide(k, whole, inside, half, edge), wide(k, band(bow), niche, inside), wide(k, [...into, bow[0]], niche, niche + t), block(k, [a0, a1], [ay - at / 2, ay + at / 2], [c.p("bumper.middle") - at / 2, c.p("bumper.middle") + at / 2], edge)),
-    wide(k, band([...into, bow[1]]), -niche, niche), block(k, [from, to], [-inside, inside], [under, (c.arr("pack.at") as Vec2)[1]]), tube(c, f0, f1, fz), tube(c, -c.p("whole.length") / 2, r1, rz), ...corners(eye), ...corners(shackle)), k.part(HAND, ...corners(pin))];
+  // where each point of the hull lies in its picture: along the machine, and as high as it stands above the ground
+  const [span, reach] = c.arr("hull.picture") as Vec2, soiled = (m: Mesh) => pictured(m, ([x, , z]) => [x / span + 1 / 2, 1 - z / reach]);
+  return [k.part("hull_used", ...[...pair(k, wide(k, whole, inside, half, edge), wide(k, band(bow), niche, inside), wide(k, [...into, bow[0]], niche, niche + t), block(k, [a0, a1], [ay - at / 2, ay + at / 2], [c.p("bumper.middle") - at / 2, c.p("bumper.middle") + at / 2], edge)),
+    wide(k, band([...into, bow[1]]), -niche, niche), block(k, [from, to], [-inside, inside], [under, (c.arr("pack.at") as Vec2)[1]]), tube(c, f0, f1, fz), tube(c, -c.p("whole.length") / 2, r1, rz), ...corners(eye), ...corners(shackle)].map(soiled)), k.part(HAND, ...corners(pin))];
 }
 /** The plate that closes the stern, bent as the stern is; drawn from its hinge. */
 function hatch(c: Ctx): Part[] {
