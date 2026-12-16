@@ -11,6 +11,6 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": false
   },
-  "include": ["shared", "generator", "simulations", "jobs", "tools", "server", "viewer/src", "assets/*/src"],
+  "include": ["shared", "generator", "simulations", "jobs", "tools", "server", "viewer/src", "assets/*/src", "worlds/src"],
   "exclude": ["tools/manikin-build"]
 }
