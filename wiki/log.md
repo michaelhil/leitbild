@@ -3315,3 +3315,10 @@ no steering on the way to the lorry, 7.8 of 7.8 t on it in 31 s, no page errors;
 - Lesson: three releases waited for each other behind a check that had already failed. Who waits for another's check reads its log, and two
   finished branches that contain each other go through one check together.
 - Left: in the loader's side cut a few grey specks stand where the exhaust pipe is cut away.
+
+## 2026-12-16 · The gallery of components is live
+
+dc74605, released at 01:34 on the owner's word, after a full check without a failure (26 min). Looked at on the public site at 1440 × 900 and 390 × 844: 37 pictures, none broken,
+no type of the plant simulation among them; a component opens and Back ends where the gallery stood; an old address of a plant type still opens its facts; no page errors.
+
+- Lesson: a place that has to be kept is read at the moment it is left, not noted from scroll events; the last of them can come when the page has already changed.
