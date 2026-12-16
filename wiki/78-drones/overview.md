@@ -1,6 +1,6 @@
 ---
 title: "Drones and ground robots: eight machines without a driver on board"
-tldr: Six kinds of drone and two ground robots as shared components, each with its facts, a model and a run in which a person flies or drives it. All eight exist as plain shapes and move; their fine detail is still to come.
+tldr: Six kinds of drone and two ground robots as shared components, each with its facts, a model and a run in which a person flies or drives it. All eight move; the heavy lifter and the inspection quadcopter have their fine detail, the other six are still plain shapes.
 status: draft
 updated: 2026-12-16
 order: 1
@@ -13,7 +13,7 @@ tags: [drones, component, simulation, fieldwork]
 
 - **What:** six aircraft and two ground vehicles that nobody sits in, for flying one through its own camera and, later, for watching many at once in Fieldwork.
 - **Each stands for a kind, not for a make.** Its values come from published sheets of several real machines; where they disagree, the sheet says what was chosen and why.
-- **Where it stands (2026-12-16):** facts read against their sources by a second reader, plain shapes built, every one flies or drives on its page. The fine detail, the final reviews and the release are still to come.
+- **Where it stands (2026-12-16):** facts read against their sources by a second reader, every one flies or drives on its page. The heavy lifter and the inspection quadcopter have their fine detail; that of the other six, the final reviews and the release are still to come.
 - **Unarmed tasks only,** for all eight (the owner, 2026-12-15): looking, searching, carrying, spraying a field.
 - **Not for:** learning to fly a real machine, a permit, or judging whether a real one could do a job. No drone pilot has tried them.
 
@@ -54,7 +54,7 @@ How they move, and what they do by themselves, is on [its own page](how-they-mov
 
 ## What is still open
 
-- The fine detail of all eight, beginning with the inspection quadcopter, which sets the standard for the others.
+- The fine detail of the other six; the inspection quadcopter sets the standard. On the quadcopter itself: spokes and copper in the motors (the bells must turn for that), a number plate, signs of use.
 - The night dress of the heavy lifter.
 - A view of many at once. One processor carries a hundred of the aircraft easily (see [how they move](how-they-move.md)), but the picture of a swarm belongs to Fieldwork and is not built.
 - A real drone pilot's judgement, above all of the two winged ones.

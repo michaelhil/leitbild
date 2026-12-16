@@ -3328,4 +3328,5 @@ no type of the plant simulation among them; a component opens and Back ends wher
 - Asked for by the owner on 2026-12-15, plan approved the same day: six drones and two ground robots as shared components, unarmed tasks only. All eight stand on their pages as plain shapes and move.
 - One law of flight for six aircraft, one of driving for two vehicles, one part for what they do by themselves ([how they move](78-drones/how-they-move.md)). Range and time in the air held against four real machines.
 - The shared view learned from it: places to look from are named in the spec, things of the world come and go, a fast rotor is the disc it sweeps, and what a person asks for stands until a lever is moved anew.
-- Not released. Fine detail, two fresh reviews and the full check are still to come ([overview](78-drones/overview.md), [how it was done](78-drones/how-it-was-done.md), [lessons](78-drones/lessons.md)).
+- The same night: the heavy lifter and the inspection quadcopter got their fine detail (outline, names and joints unchanged), and blades can have curved edges (`soft` in `generator/rotor.ts`).
+- Not released. The detail of the other six, two fresh reviews and the full check are still to come ([overview](78-drones/overview.md), [how it was done](78-drones/how-it-was-done.md), [lessons](78-drones/lessons.md)).
