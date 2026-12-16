@@ -2,7 +2,7 @@
 title: The light in the 3D view
 tldr: Every light, shadow and per-material lighting trick of the scene viewer, what each costs and why it is set as it is; one table of lights that no shader program follows from, and the first look a first visit's room is drawn in.
 status: draft
-updated: 2026-12-03
+updated: 2026-12-16
 tags: [viewer, rendering, performance, manikin, lighting]
 ---
 
@@ -82,7 +82,8 @@ leaving out the garments' tiling weave (`materials.ts` `addDetail`) made it clea
 - **The fix, at the source:** the packer (`tools/manikin-build/pack.ts` `blockAlign`) makes every texture whole blocks at
   both parts' largest level, resampling a tiling map across its wrapped edges, and refuses to write anything else; the
   two maps are now 1024 × 1008 and 1024 × 1024 (`pack.ts --shared-maps`, recorded in both packages' PROVENANCE.json).
-  Scenes pinned to an earlier build still name the old maps, so the person's KTX2 loader (`avatar.ts` `PartsLoader`)
+  Builds made before the fix named the old maps (since 2026-12-16 no scene is drawn with one: the library holds today's
+  builds alone), so the person's KTX2 loader (`avatar.ts` `PartsLoader`) still
   transcodes a texture that came out as a block format of a size WebGL refuses again to plain RGBA (about 5 MB more GPU
   memory per map, only in such a browser and only for such a file). In Chrome and Safari neither path changes a thing but
   the weave maps' 1.3 % and 0.2 % resampling: Chrome's picture of the pair before and after differs in 0.7 % of its pixels
@@ -187,8 +188,8 @@ metre, from higher up.
 ![After: the same view: the chairs and the desk's end screen read as blue fabric, the rig's platform as grey under its white rim, the floor and walls a little lighter](../img/lighting/demo-after-brighter.jpg)
 *After, the same camera.*
 
-Scenes saved with the earlier builds of the rig, the desks and the chair keep their colours until those objects are
-swapped to the new builds; the light changes for every scene at once.
+Every scene is drawn with today's builds of the rig, the desks and the chair (since 2026-12-16 a scene names editions,
+never builds), so the new colours and the light are in every scene at once.
 
 ## The light table (2026-12-03)
 

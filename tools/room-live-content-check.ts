@@ -16,6 +16,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Browser, type Page } from "./render.ts";
 import { serveRoom } from "./room-serve.ts";
+import { readScene } from "./scene-read.ts";
 import { RUN, startLiveProvider } from "./live-provider.ts";
 import { FRAMES } from "../viewer/src/room-frames.ts";
 
@@ -171,7 +172,7 @@ try {
   await drawn(A, seated);
   await watchNotices(A);
   // 0. a scene opens with its built-in pictures: no source, no frame, no live screen
-  const opened = (await command("state", {})).result.scene.content;
+  const opened = (await readScene(api + "/state")).view.content;
   step(!opened?.sources || Object.keys(opened.sources).length === 0, "a new scene opens with the built-in pictures: no source, no frame",
     `${JSON.stringify(opened ?? null).slice(0, 120)}; frames ${await A.evaluate("document.querySelectorAll('.rv-frames iframe').length")}, live ${Object.keys(await debug(A)).length}`);
   await A.evaluate("window.__keys = []; addEventListener('keydown', e => __keys.push(e.key))");
@@ -533,7 +534,7 @@ try {
   // outline (the curved screen cuts its hole); Join lists the app's runs and joins one; Stop gives the pictures back.
   await B.close();
   await fetch(api + "/command", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" },
-    body: JSON.stringify({ id: "content.set", args: { content: { sources: {}, shows: {} } }, expectedVersion: (await command("state", {})).result.scene.version }) });
+    body: JSON.stringify({ id: "content.set", args: { content: { sources: {}, shows: {} } }, expectedVersion: (await command("state", {})).result.told.version }) });
   await until(A, "document.querySelectorAll('.rv-frames iframe').length === 0", 6000);
   const mon = "station-a/S_mon_screen";
   const sim = `[...document.querySelectorAll('.rm-section')].find(s => s.querySelector('.rm-section-title')?.textContent === 'Simulation')`;

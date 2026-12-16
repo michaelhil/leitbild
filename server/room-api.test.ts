@@ -7,6 +7,8 @@ import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.
 import type { SceneDoc } from "../shared/scene.ts";
 import { createRoomApi } from "./room-api.ts";
 import { ROOM_HISTORY, sceneView } from "./room-model.ts";
+import type { Written } from "../shared/scene-form.ts";
+import { unpack } from "./test-stored.ts";
 
 const station: RoomRelease = {
   id: "desk@1#aaa", label: "Fixture station", asset: "desk", version: "1", digest: "aaa",
@@ -15,18 +17,19 @@ const station: RoomRelease = {
   joints: [{ id: "J_slide", label: "Seat slide", type: "prismatic", lower: 0, upper: 1, neutral: 0 }],
   footprint: { min: [-.5, -.25], max: [.5, .25] },
 };
-const display: RoomRelease = { ...station, id: "display@1#bbb", label: "Display", version: "1", digest: "bbb", kind: "display", asset: "floor-display",
+const display: RoomRelease = { ...station, id: "display@1#bbb", label: "Display", version: "1", digest: "bbb", kind: "display", asset: "display",
   roles: ["display", "freestanding"], variant: "freestanding", seat: false, people: false, joints: [], members: [{ id: "screen", label: "Monitor centre" }] };
 const wide = { ...display, id: "display@2#ccc", version: "2", digest: "ccc", footprint: { min: [-.8, -.25], max: [.8, .25] } } satisfies RoomRelease;
-const wall: RoomRelease = { ...display, id: "wall-display@1#ddd", asset: "wall-display", roles: ["display", "wall-mounted"], variant: "wall" };
+// the demo's people look and point at the wall display's S_screen (room-model.ts controlRoomPeople)
+const wall: RoomRelease = { ...display, id: "wall-display@1#ddd", asset: "wall-display", roles: ["display", "wall-mounted"], variant: "wall", members: [{ id: "S_screen", label: "Screen" }] };
 const catalog: RoomCatalog = { editions: NO_EDITIONS,
   releases: [station, display, wide, wall],
   point: i => [1, 2, .6 + Number(i.pose.J_slide ?? 0)], eye: () => [0, 0, 1.6],
   defaultPerson: () => ({ style: "clay", sex: "male", tone: "medium", glasses: false, headset: false, preset: null, body: {}, posture: "operating" }),
 };
-catalog.editions = testEditions(catalog);   // one release per build: a scene can lock what it places
+catalog.editions = testEditions(catalog);   // one release per build: what each component offers
 /** The view of a scene as this installation reads it (its assets and people in room coordinates). */
-const viewOf = (doc: SceneDoc) => sceneView(doc, catalog.editions);
+const viewOf = (doc: SceneDoc) => sceneView(doc, catalog);
 const dirs: string[] = [], servers: ReturnType<typeof createRoomApi>[] = [];
 function setup() {
   const dir = mkdtempSync(join(tmpdir(), "synergon-room-test-")); dirs.push(dir);
@@ -39,7 +42,7 @@ function setup() {
     expect(response.status).toBe(200);
     const { scene: id } = await response.json() as { scene: string };
     const path = "scenes/" + id;
-    const state = async () => (await get(path + "/state")).json() as Promise<SceneDoc>;
+    const state = async () => unpack(await (await get(path + "/state")).json() as Written);
     return {
       id, path, state, view: async () => viewOf(await state()),
       command: async (id: string, args = {}, expectedVersion?: number) =>
@@ -63,7 +66,7 @@ describe("room workspace", () => {
     expect(index.workspaces.map((w: any) => w.name)).toEqual(["My workspace", "New layout"]);
     const tree = await (await app.get("workspaces/" + index.workspaces[0].id)).json() as any;
     expect(tree.projects.map((p: any) => [p.name, p.scenes.map((s: any) => s.name)])).toEqual([["Examples", ["Control room"]]]);
-    const demo = viewOf(await (await app.get("scenes/" + tree.projects[0].scenes[0].id + "/state")).json() as SceneDoc);
+    const demo = viewOf(unpack(await (await app.get("scenes/" + tree.projects[0].scenes[0].id + "/state")).json() as Written));
     const meta = await (await app.get(ws.path + "/meta")).json() as any;
     expect([meta.workspace.name, meta.project.name, meta.name]).toEqual(["New layout", "My project", "Scene 1"]);
     expect(demo.assets.map(i => i.release)).toEqual([station.id, station.id, display.id, wall.id]);
@@ -181,9 +184,9 @@ describe("room workspace", () => {
     const scene = async (r: typeof reader) => {
       const text = new TextDecoder().decode((await r.read()).value);
       expect(text).toContain("event: snapshot");
-      return JSON.parse(text.split("event: snapshot")[1].split("data: ")[1]) as SceneDoc & { undoable: boolean };   // a first chunk also carries the viewer token
+      return JSON.parse(text.split("event: snapshot")[1].split("data: ")[1]) as Written & { undoable: boolean };   // a first chunk also carries the viewer token
     };
-    expect((await scene(reader)).version).toBe(1);
+    expect((await scene(reader)).told.version).toBe(1);
     expect((await (await app.get(ws.path+"/meta")).json() as any).liveConnections).toBe(1);
     expect((await ws.command("discover")).result.liveConnections).toBe(1);
     const init = await ws.mcp("initialize", { protocolVersion: "2025-06-18" });
@@ -191,14 +194,17 @@ describe("room workspace", () => {
     const list = (await ws.mcp("tools/list")).result.tools;
     expect(list.find((s: any) => s.name === "parts_move").inputSchema.properties.expectedVersion).toBeDefined();
     const move = await ws.command("parts.move", { part: "display", x: 1.5 });
-    expect(viewOf(await scene(reader)).assets[0].x).toBe(1.5);
+    expect(viewOf(unpack(await scene(reader))).assets[0].x).toBe(1.5);
     const result = await ws.mcp("tools/call", { name: "undo", arguments: { version: move.recorded, expectedVersion: move.version } });
     expect(result.result.structuredContent.ok).toBe(true);
-    expect(viewOf(await scene(reader)).assets[0].x).toBe(0);
+    expect(viewOf(unpack(await scene(reader))).assets[0].x).toBe(0);
     await reader.cancel();
     expect((await ws.command("discover")).result.liveConnections).toBe(0);
     const again = (await app.get(ws.path + "/live")).body!.getReader();
-    expect(await scene(again)).toEqual({ ...await ws.state(), undoable: true });   // the scene, and whether Undo has something to take back
+    // one shape everywhere: GET state, every snapshot and the state command carry the scene as stored, arranged and told
+    const raw = await (await app.get(ws.path + "/state")).json() as Written;
+    expect(await scene(again)).toEqual({ ...raw, undoable: true });   // the scene, and whether Undo has something to take back
+    expect([Object.keys(raw), Object.keys((await ws.command("state")).result)]).toEqual([["arranged", "told"], ["arranged", "told", "placed", "undoable"]]);
     await again.cancel();
   });
 
@@ -219,23 +225,25 @@ describe("room workspace", () => {
     expect((await ws.state()).version).toBe(6);
   });
 
-  test("reopening a scene whose build is missing opens it read-only, names the release, and does not substitute a newer build (REVIEW-D m4)", async () => {
+  test("a scene reopened by a library without one of its components opens without it, says so, and everything else in it can be changed", async () => {
     const app = setup(), ws = await app.create();
     await ws.command("parts.add", { part: "display", release: display.id });
+    await ws.command("parts.add", { part: "station", release: station.id, x: 3, y: 3 });
     const missing = createRoomApi({ dataDir: app.dir, catalog: { ...catalog, releases: [station, wide, wall] } });
+    const at = (path: string, init?: RequestInit) => missing.fetch(new Request("http://localhost/api/" + ws.path + path, init));
+    const command = async (id: string, args?: object) => (await (await at("/command", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify({ id, args }) })).json()) as any;
     try {
-      const res = await missing.fetch(new Request("http://localhost/api/" + ws.path + "/state"));
+      const res = await at("/state");
       expect(res.status).toBe(200);
-      // the scene as stored, and where the installation that reopens it reads its asset (`placed`, the server's view)
-      expect(((await res.json()) as SceneDoc).parts.display).toMatchObject({ is: "display@1" });
-      const placed = (await (await missing.fetch(new Request("http://localhost/api/" + ws.path + "/command", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify({ id: "state" }) }))).json() as any).result.placed;
-      expect(placed.assets[0].release).toBe(display.id);
-      const why = ((await (await missing.fetch(new Request("http://localhost/api/" + ws.path + "/meta"))).json()) as { readOnly?: string }).readOnly;
-      expect([why, why]).toEqual([expect.stringContaining("This scene opens read-only"), expect.stringContaining("is not installed here")]);
-      const edit = (await (await missing.fetch(new Request("http://localhost/api/" + ws.path + "/command", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify({ id: "parts.move", args: { part: "display", x: 1 } }) }))).json()) as any;
-      expect([edit.ok, edit.error?.code]).toEqual([false, "read_only"]);
-      expect((await ws.view()).assets[0].release).toBe(display.id);
+      expect(Object.keys(unpack((await res.json()) as Written).parts)).not.toContain("display");
+      const meta = (await (await at("/meta")).json()) as { lost?: { what: string[] } };
+      expect(meta.lost?.what.join(" ")).toContain("display");
+      const edit = await command("parts.move", { part: "station", x: 1 });
+      expect(edit.ok).toBe(true);
+      expect((await command("state")).result.placed.assets.map((a: { id: string }) => a.id)).toEqual(["station"]);
     } finally { missing.close(); }
+    // the edit wrote the scene as that library reads it: the display has gone from the file
+    expect((await ws.view()).assets.map(a => a.id)).toEqual(["station"]);
   });
 
   test("the demo is a furnished scene per browser, reset each time it is opened and never listed", async () => {
@@ -244,13 +252,13 @@ describe("room workspace", () => {
     const first = await call({});
     expect(first.reset).toBe(false);
     const path = "scenes/" + first.scene;
-    const fresh = viewOf(await (await app.get(path + "/state")).json() as SceneDoc);
+    const fresh = viewOf(unpack(await (await app.get(path + "/state")).json() as Written));
     expect(fresh.assets.length).toBe(4);
     const removed = await (await app.post(path + "/command", { id: "parts.remove", args: { part: fresh.assets.at(-1)!.id } })).json() as any;
     expect(removed.ok).toBe(true);
     const again = await call({ scene: first.scene });
     expect([again.scene, again.reset]).toEqual([first.scene, true]);
-    const reset = viewOf(await (await app.get(path + "/state")).json() as SceneDoc);
+    const reset = viewOf(unpack(await (await app.get(path + "/state")).json() as Written));
     expect([reset.assets.length, reset.version]).toEqual([4, 2]);
     expect((await (await app.get(path + "/meta")).json() as any).workspace.name).toBe("Demo");
     const demoWorkspace = (await (await app.get(path + "/meta")).json() as any).workspace.id;
@@ -329,15 +337,6 @@ describe("room workspace", () => {
     expect((await measure()).opening.metres).toBeCloseTo(.95);
     await ws.command("undo", { version: 4 });
     expect((await measure()).opening.metres).toBeCloseTo(1.2);
-  });
-});
-
-describe("the catalogue", () => {
-  test("each build lists the digests of the releases whose build it is, for viewers to resolve a scene's lock", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "synergon-room-test-")); dirs.push(dir);
-    const api = createRoomApi({ dataDir: dir, catalog: { ...catalog, editions: { ...catalog.editions, digests: b => b === station.id ? ["e".repeat(64)] : [] } } }); servers.push(api);
-    const { releases } = await (await api.fetch(new Request("http://localhost/api/catalog"))).json() as { releases: RoomRelease[] };
-    expect(releases.map(r => [r.id, r.releases ?? null])).toEqual([[station.id, ["e".repeat(64)]], [display.id, null], [wide.id, null], [wall.id, null]]);
   });
 });
 

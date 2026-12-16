@@ -12,6 +12,7 @@ import { checkLiveApps, frameSrcMeta, loadLiveApps } from "./live-apps.ts";
 import { newRoom, RoomError, roomCommand, type ContentCtx, type RoomRecord } from "./room-model.ts";
 import { createRoomApi } from "./room-api.ts";
 import { DEFAULT_WORKSPACE } from "./project-store.ts";
+import { placeCommon } from "./scene-answers.ts";
 import { LiveReader } from "./test-support.ts";
 import { roomToolList } from "../shared/room-commands.ts";
 import { describeChange, refreshed } from "../tools/live-apps.ts";
@@ -413,7 +414,7 @@ const keyOf = (d: ReturnType<typeof demo>, source: string) => (d.content!.source
 
 describe("surfaces of the installed releases", () => {
   const surfaces = (asset: string, pose = {}) => {
-    const r = lib.catalog.releases.find(x => x.asset === asset && !x.retained)!;
+    const r = lib.catalog.releases.find(x => x.asset === asset)!;
     const i: AssetPlace = { id: "x", label: "x", release: r.id, x: 0, y: 0, yaw: 0, pose };
     return Object.fromEntries(lib.catalog.surfaces!(i).map(s => [s.screen, s]));
   };
@@ -431,7 +432,7 @@ describe("surfaces of the installed releases", () => {
     expect(surfaces("wall-display").S_screen.flat).toBe(true);
   });
   test("facing follows the placement's yaw", () => {
-    const r = lib.catalog.releases.find(x => x.asset === "wall-display" && !x.retained)!;
+    const r = lib.catalog.releases.find(x => x.asset === "wall-display")!;
     const [s] = lib.catalog.surfaces!({ id: "w", label: "w", release: r.id, x: 3, y: 1, yaw: 90, pose: {} });
     expect(s.facing[0]).toBeCloseTo(0, 6);
     expect(s.facing[1]).toBeCloseTo(-1, 6);
@@ -791,7 +792,7 @@ describe("routes, viewer reports and MCP", () => {
       expect((await fetch(origin + "/api/scenes/" + scene + "/seen", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status).toBe(403);
       // Reports are never edits.
       const state = await (await fetch(origin + "/api/scenes/" + scene + "/state")).json() as any;
-      expect(state.version).toBe(1);
+      expect(state.told.version).toBe(1);
       a.close();
       await a.waitEnded();
       for (const t0 = Date.now(); Date.now() - t0 < 2000; await Bun.sleep(20)) {
@@ -817,8 +818,8 @@ describe("routes, viewer reports and MCP", () => {
       expect(roomToolList().find(t => t.name === "content_list")!.inputSchema.properties).not.toHaveProperty("expectedVersion");
       const call = await rpc("tools/call", { name: "content_show", arguments: { part: "wall-display", url: "https://example.org/", expectedVersion: 0 } });
       expect(call.result.structuredContent.ok).toBe(true);
-      const snap = await reader.waitFor(e => e.event === "snapshot" && e.data.version === 1);
-      expect(snap.data.content.shows["wall-display"].S_screen).toEqual({ source: "page" });
+      const snap = await reader.waitFor(e => e.event === "snapshot" && e.data.told.version === 1);
+      expect(snap.data.arranged.parts["wall-display"].set.shows.S_screen).toEqual({ to: "shown.page" });
       const list = await rpc("tools/call", { name: "content_list", arguments: {} });
       expect(list.result.structuredContent.result.viewers).toBe(1);
     } finally { reader.close(); }
@@ -854,6 +855,7 @@ describe("the public server's report budget", () => {
     writeFileSync(join(release, "server", "room-catalog.json"), "[]");
     writeFileSync(join(release, "server", "room-roles.json"), "{}");
     writeFileSync(join(release, "server", "room-releases.json"), "[]");
+    placeCommon(join(release, "server"));
     const p = spawn(["bun", join(release, "server", "server.js"), "--mode", "local", "--port", "0", "--data", data], { stdout: "pipe", stderr: "pipe" });
     try {
       const reader = p.stdout.getReader();

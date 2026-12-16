@@ -2,7 +2,7 @@
 title: Tool reference
 tldr: Every command of the project (build, check, render, serve, rig, dist, wiki, deploy; the deploy tests; the setup script; the independent model reader) with its options, outputs and typical run time, plus the asset renderer's options, the build folders and where every output goes.
 status: living
-updated: 2026-12-14
+updated: 2026-12-16
 tags: [reference, tools, commands, viewer, agents]
 ---
 
@@ -47,7 +47,7 @@ fit together is in [the pipeline](../40-method/pipeline.md).
 | `bun tools/component-links-check.ts [component]` | opens every view of a component, or of all, from its link in a headless browser (C-127) | — | source → one line of counts, or the faults | 1 min for the coolant pump |
 | `bun tools/component-pictures.ts [component] …` | makes the pictures of [the component page's gallery](../50-implementation/component-page.md#the-gallery): those whose model has changed or that have none yet, and removes the old ones | `--all` (after a change of the page's light) | source → `viewer/components/<component>.<model>.webp`, to be committed | 3 min for all 37, most of it building the library |
 | `bun tools/component-sheet.ts <component>[/<part>] …` | pictures of components as [the component page](../50-implementation/component-page.md) shows them: each whole, cut open, taken apart and close up (the part named, or the middle), one sheet a component and one of them all; with `--jobs` every step of its jobs too, one sheet a job | `--jobs`, `--out <dir>` | source → `work/renders/components/<component>.png`, `all.png`, `tiles/` | 17 s for two |
-| `bun run serve` | the local installation: homepage, scene editor, project pages and the scene API over one folder of projects | `--port <n>` (default 4173); `--data <dir>` (default `work/synergon-data`; the store is its `scene-1`); `--empty-library` | — | starts in about 3 s |
+| `bun run serve` | the local installation: homepage, scene editor, project pages and the scene API over one folder of projects | `--port <n>` (default 4173); `--data <dir>` (default `work/synergon-data`; the store is its `scene-2`, made at the start from its `scene-1` when there is none yet, and again when `scene-1` changed since: [the data folders](../50-implementation/deployment.md#the-data-folders)); `--empty-library` (never converts: the next start without it does) | — | starts in about 3 s |
 | `bun tools/serve.ts` | the asset renderer's server, by hand: one built asset on a plain stage to turn round; also `/private/` and `/work/` for local work, to this machine's own host names only | `--port <n>` (default 4173); `--build <name>`; `--asset <id>`; `--viewer <dir>` | — | starts in 0.2 s |
 | `bun run rig` | runs one command on a scene and prints the JSON reply | `<command> '<json>'`; `--scene <link or id>`; `--server <url>`; `script <file.toml> [--project <id> \| --workspace <id>]` runs a scene script into a new scene | — | under a second |
 | `bun run dist` | assembles the self-contained deployable folder and verifies it | `--out <dir>` (default `dist`); `--no-verify` | → `dist/index.html`, the page's scripts and styles, `server/`, `asset/rig-b.glb`, `asset/rig-b.manifest.json`, `wiki/`, `version.json`; then served from the site root and loaded in headless Chromium: every request must succeed, no console error | 0.5 s (0.03–0.80, 6 runs, before the wiki was included); 1.3 s with the wiki (1 successful run: 124 files, 17.0 MB) |
@@ -144,7 +144,7 @@ one agent's file can still stop another agent's build (it happened; see
 | Anything containing photo pixels (matched outlines, blends, side-by-sides from the originals) | `private/renders/matched/` | never |
 | Masked photo comparisons and model images for the wiki | `wiki/img/matched/`, `wiki/img/model/` | yes |
 | Deployable folder (with `server/server.js`, the server bundled into one file, never served) | `dist/` | no |
-| The projects of `bun run serve` | `work/synergon-data/scene-1/` (`--data <dir>` elsewhere; `work/room-layout/`, the store before rooms were made of parts, is never opened) | no |
+| The projects of `bun run serve` | `work/synergon-data/scene-2/` (`--data <dir>` elsewhere; `scene-1/` beside it is read once, to make `scene-2`, and never written; `work/room-layout/`, the store before rooms were made of parts, is never opened) | no |
 | Timeline of tool runs | `work/timeline.jsonl` | no |
 | Wiki site | `dist/wiki/` | no |
 

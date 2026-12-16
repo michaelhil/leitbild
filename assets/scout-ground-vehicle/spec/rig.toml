@@ -15,15 +15,18 @@ title = "Scout ground vehicle"
 frame = "Metres, right-handed, Z up. The origin is on the ground under the middle; X points forward, Y to the left."
 groups = ["body", "tracks", "mast"]
 stage = { min = [-0.9, -1.4, -0.05], max = [1.1, 0.6, 1.6] }
-budget = { equal_once = true, primitives = 43 }   # the usual limit is 80
+budget = { equal_once = true, primitives = 48 }   # the usual limit is 80
 
 [materials]
 # Warm light shell over near-black hull and belts; orange is what a hand moves.
-shell_paint  = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62 }   # warm light grey, matt: shell, head, pods
-hull_black   = { color = "#292b2d", metallic = 0.0, roughness = 0.58 }   # hull, door, frames, rails
-belt_rubber  = { color = "#343433", metallic = 0.0, roughness = 0.93 }   # dull, a little dusty
-wheel_dark   = { color = "#4b4f52", metallic = 0.4, roughness = 0.50 }   # worn metal: wheels and rollers
-mast_satin   = { color = "#1f2224", metallic = 0.3, roughness = 0.36 }   # the outermost tube
+shell_paint  = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62, texture = "shell_used.png", tile = 0.50, gain = 0.7840 }   # warm light grey, matt: shell, head, pods
+shell_soiled = { color = "#bfbfbf", metallic = 0.0, roughness = 0.64, texture = "shell_soiled.png", tile = 1.0, gain = 0.5218 }   # the shell over the tracks, with mud thrown up from below; the colours are in the picture
+hull_black   = { color = "#383a3c", metallic = 0.0, roughness = 0.58 }   # hull, door, frames, rails
+hull_used    = { color = "#3d3d3d", metallic = 0.0, roughness = 0.66, texture = "hull_used.png", tile = 1.0, gain = 0.0467 }   # hull, side frames, drums: black with mud low down; the colours are in the picture
+lug_rubber   = { color = "#3b3b3a", metallic = 0.0, roughness = 0.88 }   # tops and sides of the lugs, rubbed bare
+belt_rubber  = { color = "#4e4e4e", metallic = 0.0, roughness = 0.93, texture = "belt_used.png", tile = 0.18, gain = 0.0764 }   # dull black with dust and mud; the colours are in the picture
+wheel_dark   = { color = "#585858", metallic = 0.3, roughness = 0.58, texture = "wheel_used.png", tile = 0.16, gain = 0.0973 }   # worn metal: wheels and rollers
+mast_satin   = { color = "#3a3d40", metallic = 0.2, roughness = 0.42 }   # the outermost tube
 tube_satin   = { color = "#4f5457", metallic = 0.5, roughness = 0.34 }   # the tubes that slide, a little brighter
 gloss_black  = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # windows, scanner drum, small cameras
 lens_glass   = { color = "#262c3f", metallic = 0.50, roughness = 0.10 }   # coated glass of the day camera

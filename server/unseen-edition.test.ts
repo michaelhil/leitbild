@@ -36,9 +36,9 @@ function renamed(release: RoomRelease, asset: string) {
   return { pin: asset + "@" + release.version + "#" + releaseInventory(payload).digest, payload };
 }
 /** The current edition whose files a made-up one borrows: the first that states these roles. */
-const like = (...roles: string[]) => library.catalog.releases.find(r => !r.retained && roles.every(x => r.roles?.includes(x)))!;
-/** A library installed by hand, with a release of each build (as a real installation's library brings), so that a scene of
- *  parts can lock what it places. */
+const like = (...roles: string[]) => library.catalog.releases.find(r => roles.every(x => r.roles?.includes(x)))!;
+/** A library installed by hand, with a release of each build (as a real installation's library brings), which says what
+ *  each component offers. */
 function released(catalog: RoomCatalog) { catalog.editions = withTestReleases(catalog.editions, catalog); return catalog; }
 function run(record: RoomRecord, catalog: RoomCatalog, id: string, args: object = {}) {
   const r = roomCommand(record, catalog, { id, args, expectedVersion: record.doc.version });
@@ -114,7 +114,7 @@ describe("a made-up station, seat, desk and display, with only roles and files",
 
 test("a station that also states seat is never a furnished room's chair", () => {
   const roles = assetRoles(), lib = createRoomLibrary({ roles: Object.fromEntries(Object.entries(roles).map(([a, f]) => [a, f.roles[0] === "station" ? { ...f, roles: [...f.roles, "seat"] } : f])) });
-  for (const r of library.catalog.releases.filter(x => !x.retained)) lib.install(r.id, new Map(files.get(r.digest)!));
+  for (const r of library.catalog.releases) lib.install(r.id, new Map(files.get(r.digest)!));
   released(lib.catalog);
   const room = newRoom("00000000-0000-4000-8000-0000000000e4", "Room", lib.catalog, "demo"), v = viewOf(room, lib.catalog), release = (id: string) => lib.catalog.releases.find(r => r.id === v.byId.get(id)!.release)!;
   for (const chair of ["chair-a", "chair-b", "chair-s"]) expect([chair, release(chair).kind]).toEqual([chair, "furniture"]);
@@ -125,7 +125,7 @@ describe("the whole library under names the code has never seen", () => {
   test("the furnished rooms come out the same: every part, every person, every report number and the viewing check", () => {
     const realRoles = assetRoles(), roles: Roles = {}, pins = new Map<string, string>();
     const lib = createRoomLibrary({ roles });
-    library.catalog.releases.filter(r => !r.retained).forEach((release, i) => {
+    library.catalog.releases.forEach((release, i) => {
       const asset = "unseen-" + i, { pin, payload } = renamed(release, asset);
       roles[asset] = realRoles[release.asset]!;
       lib.install(pin, payload);
@@ -137,7 +137,7 @@ describe("the whole library under names the code has never seen", () => {
     for (const template of ["demo", "small"] as const) {
       const real = newRoom("00000000-0000-4000-8000-0000000000e2", "Room", library.catalog, template), unseen = newRoom("00000000-0000-4000-8000-0000000000e2", "Room", lib.catalog, template);
       // the same scene, each release by its made-up pin, and an asset's name where a reply gives it (a record's asset)
-      const names = new Map(library.catalog.releases.filter(r => !r.retained).map(r => [r.asset, catalogAsset(lib.catalog, pins.get(r.id)!)]));
+      const names = new Map(library.catalog.releases.map(r => [r.asset, catalogAsset(lib.catalog, pins.get(r.id)!)]));
       const rename = (text: string) => { for (const [a, to] of names) text = text.split(`"asset":"${a}"`).join(`"asset":"${to}"`); return text; };
       expect(JSON.parse(swap(rename(JSON.stringify(seen(real, library.catalog)))))).toEqual(plain(seen(unseen, lib.catalog)));
       expect(viewOf(real, library.catalog).people.filter(p => p.seat).length).toBe(template === "demo" ? 5 : 2);
@@ -153,6 +153,5 @@ describe("the whole library under names the code has never seen", () => {
 const catalogAsset = (catalog: RoomCatalog, pin: string) => catalog.releases.find(r => r.id === pin)!.asset;
 /** As the other side is compared: through JSON, as a reply is sent (an undefined field dropped, -0 written 0). */
 const plain = (x: unknown) => JSON.parse(JSON.stringify(x));
-/** What a scene's view holds, without its lock (edition ids and release digests, which no pin swap maps; the assets' and
- *  people's builds it resolves to are compared) and its tree and index (the same parts again). */
-const seen = (record: RoomRecord, catalog: RoomCatalog) => { const { lock: _l, tree: _t, byId: _b, ...v } = viewOf(record, catalog); return v; };
+/** What a scene's view holds, without its tree and index (the same parts again). */
+const seen = (record: RoomRecord, catalog: RoomCatalog) => { const { tree: _t, byId: _b, ...v } = viewOf(record, catalog); return v; };

@@ -280,7 +280,7 @@ describe("several doors and windows (piece F)", () => {
   });
   test("measure.clearance: to a named door, or to every door with the nearest door's answer, door naming it and doors listing each", () => {
     let r = twoDoors();
-    const desk = catalog.releases.find(x => x.asset === "operator-desk" && !x.retained)!;
+    const desk = catalog.releases.find(x => x.asset === "operator-desk")!;
     r = run(r, "parts.add", { part: "desk", release: desk.id, x: 6.5, y: 4.5, yaw: 0 }).record;
     const all = run(r, "measure.clearance", { part: "desk" }).result;
     expect(all.door).toBe("door-2");
@@ -293,11 +293,11 @@ describe("several doors and windows (piece F)", () => {
     expect(refused(r, "measure.clearance", { part: "desk", door: "window-1" })).toMatch(/unknown_door: The room has no door window-1; its doors are door-1, door-2/);
   });
   test("auto-placement keeps clear of every door's approach; a wall display avoids every opening", () => {
-    const r = twoDoors(), v = view(r), desk = catalog.releases.find(x => x.asset === "operator-desk" && !x.retained)!;
+    const r = twoDoors(), v = view(r), desk = catalog.releases.find(x => x.asset === "operator-desk")!;
     // a desk asked for at the second door's height on the east wall goes elsewhere along that line
     const spot = freePlace(v, catalog, desk, { y: 4.5 })!, shape = footprint({ id: "d", label: "", release: desk.id, ...spot, pose: {} }, desk).vertices;
     expect(shape.some(([x, y]) => x > 8 - 0.9 && y > 4 && y < 5)).toBe(false);
-    const wall = catalog.releases.find(x => x.asset === "wall-display" && !x.retained)!, hung = freePlace(v, catalog, wall, {})!;
+    const wall = catalog.releases.find(x => x.asset === "wall-display")!, hung = freePlace(v, catalog, wall, {})!;
     const placed = footprint({ id: "w", label: "", release: wall.id, ...hung, pose: {} }, wall).vertices;
     for (const o of v.openings) {
       const along = placed.map(([x, y]) => (x - o.wall.a[0]) * o.wall.along[0] + (y - o.wall.a[1]) * o.wall.along[1]);

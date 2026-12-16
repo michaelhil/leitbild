@@ -2,7 +2,7 @@
 // library's files, the live channel's budget and the place it frees, damaged files, the port and the data folder.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { cpSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs";
+import { cpSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { DEMO_WORKSPACE } from "./project-store.ts";
@@ -10,6 +10,9 @@ import { LIMITS } from "./limits.ts";
 import { releaseInventory } from "./room-installed.ts";
 import { assetRoles, loadRoomLibrary } from "./room-library.ts";
 import { releaseLibrary } from "./room-public-library.ts";
+import { placeCommon } from "./scene-answers.ts";
+import { PREVIOUS, STORE } from "./store-facts.ts";
+import { openFile } from "./test-stored.ts";
 
 const root = mkdtempSync(join(tmpdir(), "synergon-public-")), release = join(root, "release"), running: Bun.Subprocess[] = [];
 type Pin = { id: string; digest: string };
@@ -29,6 +32,7 @@ beforeAll(async () => {
   writeFileSync(join(release, "server", "room-releases.json"), JSON.stringify(shipped));
   mkdirSync(join(release, "server", "standards"));
   cpSync(join(import.meta.dir, "..", "wiki", "85-standards", "checks"), join(release, "server", "standards", "checks"), { recursive: true });
+  placeCommon(join(release, "server"));
 }, 120_000);
 afterAll(async () => { for (const p of running) p.kill("SIGKILL"); await Promise.all(running.map(p => p.exited)); rmSync(root, { recursive: true, force: true }); });
 
@@ -155,7 +159,7 @@ describe("the live channel", () => {
     expect(await until(() => plain.ended)).toBe(true);
     expect(zipped.ended).toBe(false);
     const snapshots = zipped.text.split("event: snapshot\ndata: ").slice(1).map(t => JSON.parse(t.split("\n\n")[0]!));
-    expect(snapshots.map(x => x.version)).toEqual(Array.from({ length: 61 }, (_, n) => n));
+    expect(snapshots.map(x => x.told.version)).toEqual(Array.from({ length: 61 }, (_, n) => n));
     expect(snapshots.map(x => x.undoable)).toEqual([false, ...Array.from({ length: 60 }, () => true)]);
     expect(snapshots.at(-1)).toEqual({ ...(await s.get("scenes/" + scene + "/state")).body, undoable: true });
     expect(zipped.text.startsWith("retry: " + LIMITS.retryMs + "\nevent: viewer\n")).toBe(true);
@@ -192,23 +196,26 @@ describe("the library's files", () => {
     expect(new Set(await ask(s, demo.slice(0, 64), "198.51.108.1"))).toEqual(new Set([200]));
     await s.stop();
   }, 60_000);
-  test("opening many editions again and again leaves the server's memory bounded", async () => {
+  test("the archive's earlier builds go at the start; opening many editions again and again leaves the server's memory bounded", async () => {
     const dir = data("editions"); let s = await start(dir); await s.stop();
-    const rig = pins.find(p => p.id.startsWith("rig-b@"))!, from = join(releaseLibrary(release), rig.digest), archive = join(dir, "scene-1", "public-library-v1"), editions = [rig];
-    const names = JSON.parse(readFileSync(join(from, "inventory.json"), "utf8")).map((f: { path: string }) => f.path) as string[];
+    const inventory = (digest: string) => JSON.parse(readFileSync(join(releaseLibrary(release), digest, "inventory.json"), "utf8")).map((f: { path: string }) => f.path) as string[];
+    const rig = pins.find(p => p.id.startsWith("rig-b@"))!, from = join(releaseLibrary(release), rig.digest), archive = join(dir, STORE, "public-library-v1"), earlier: string[] = [];
+    const names = inventory(rig.digest);
     for (let k = 1; k <= 5; k++) {
-      // a rebuilt rig as the archive has many of: one changed description, the same person files
+      // a rebuilt rig as the archive had many of: one changed description, the same person files
       const payload = new Map(names.map(n => [n, readFileSync(join(from, n))]));
       payload.set("manifest.json", Buffer.concat([payload.get("manifest.json")!, Buffer.from("\n".repeat(k))]));
       const { bytes, digest } = releaseInventory(payload), id = "rig-b@1#" + digest;
       for (const n of names) { const path = join(archive, digest, n); mkdirSync(dirname(path), { recursive: true }); if (n === "manifest.json") writeFileSync(path, payload.get(n)!); else linkSync(join(from, n), path); }
       writeFileSync(join(archive, digest, "inventory.json"), bytes);
       writeFileSync(join(archive, "pins", createHash("sha256").update(id).digest("hex") + ".json"), JSON.stringify({ id, digest }));
-      editions.push({ id, digest });
+      earlier.push(digest);
     }
     s = await start(dir);
+    expect([(await s.get("health")).body.store.house, earlier.filter(d => readdirSync(archive).includes(d))]).toEqual([{ deleted: 5 }, []]);
     const resident = () => Number(Bun.spawnSync(["ps", "-o", "rss=", "-p", String(s.p.pid)]).stdout.toString()) / 1024;
-    const round = async () => { for (const e of editions) for (const encoding of ["zstd", "gzip"]) expect(new Set(await ask(s, names.map(n => address(e.digest, n)), ip(), encoding))).toEqual(new Set([200])); };
+    const editions = [rig, ...pins.filter(p => p !== rig).slice(0, 5)];
+    const round = async () => { for (const e of editions) for (const encoding of ["zstd", "gzip"]) expect(new Set(await ask(s, inventory(e.digest).map(n => address(e.digest, n)), ip(), encoding))).toEqual(new Set([200])); };
     await round();
     const first = resident();
     await round(); await round();
@@ -220,7 +227,7 @@ describe("the library's files", () => {
 
 describe("damaged and newer files", () => {
   const pinFile = (id: string) => createHash("sha256").update(id).digest("hex") + ".json";
-  const clean = data("clean"), dir = data("harm"), archive = join(dir, "scene-1", "public-library-v1"), projects = join(dir, "scene-1", "projects");
+  const clean = data("clean"), dir = data("harm"), archive = join(dir, STORE, "public-library-v1"), projects = join(dir, STORE, "projects");
   let mine: { workspace: string; scene: string }, second = "";
   beforeAll(async () => {
     const s = await start(clean);
@@ -231,7 +238,7 @@ describe("damaged and newer files", () => {
   const under = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(join(d, e.name)) : [join(d, e.name)]);
   const sceneFile = () => under(projects).find(f => f.includes("scenes/" + mine.scene))!;
   /** An edition that was published once and is no longer shipped: only the archive has it. */
-  const retained = (id: string, files: Record<string, Buffer>) => {
+  const unshipped = (id: string, files: Record<string, Buffer>) => {
     const payload = new Map(Object.entries(files)), inv = releaseInventory(payload), pin = id + "#" + inv.digest, folder = join(archive, inv.digest);
     mkdirSync(folder, { recursive: true });
     for (const [n, b] of payload) writeFileSync(join(folder, n), b);
@@ -242,13 +249,14 @@ describe("damaged and newer files", () => {
     return { "model.glb": readFileSync(join(at, "model.glb")), "manifest.json": Buffer.concat([readFileSync(join(at, "manifest.json")), Buffer.from("\n")]) }; };
   const flip = (file: string) => { const b = readFileSync(file); b[b.length >> 1]! ^= 1; writeFileSync(file, b); };
   // the public site says of the store only whether something could not be read (yes or no); of the library, how many editions
-  const none = { library: { editions: 0, receipts: 0 }, store: { projects: false, scenes: false, workspaces: false, embedded: false }, repaired: 0 };
+  const none = { library: { editions: 0 }, store: { projects: false, scenes: false, workspaces: false }, repaired: 0 };
+  // an edition this release does not ship is never opened, whatever its state, and goes at the start with its receipt
   const cases: [string, () => void, { library?: object; store?: object; repaired?: number; scene?: number; scenes?: number }][] = [
-    ["nothing wrong", () => { retained("floor-box@1", box()); }, {}],
-    ["one flipped byte in an edition nobody uses", () => flip(join(retained("floor-box@1", box()), "model.glb")), { library: { editions: 1 } }],
-    ["a power cut in an old install: an empty file", () => truncateSync(join(retained("floor-box@1", box()), "model.glb"), 0), { library: { editions: 1 } }],
-    ["an edition of a newer kind", () => { retained("people@1", { "manifest.json": Buffer.from('{"schema":"synergon-people/1","asset":"people"}') }); }, { library: { editions: 1 } }],
-    ["an empty receipt of an edition no longer shipped", () => { retained("floor-box@1", box()); for (const f of readdirSync(join(archive, "pins"))) if (!pins.some(p => pinFile(p.id) === f)) truncateSync(join(archive, "pins", f), 0); }, { library: { receipts: 1 } }],
+    ["an edition nobody uses", () => { unshipped("floor-box@1", box()); }, {}],
+    ["one flipped byte in an edition nobody uses", () => flip(join(unshipped("floor-box@1", box()), "model.glb")), {}],
+    ["a power cut in an old install: an empty file", () => truncateSync(join(unshipped("floor-box@1", box()), "model.glb"), 0), {}],
+    ["an edition of a newer kind", () => { unshipped("people@1", { "manifest.json": Buffer.from('{"schema":"synergon-people/1","asset":"people"}') }); }, {}],
+    ["an empty receipt of an edition no longer shipped", () => { unshipped("floor-box@1", box()); for (const f of readdirSync(join(archive, "pins"))) if (!pins.some(p => pinFile(p.id) === f)) truncateSync(join(archive, "pins", f), 0); }, {}],
     ["a flipped byte and an empty receipt of editions this release ships: put right from the release", () => { const [a, b] = pins; flip(join(archive, a!.digest, "model.glb")); truncateSync(join(archive, "pins", pinFile(b!.id)), 0); }, { repaired: 2 }],
     ["an empty scene file", () => truncateSync(sceneFile(), 0), { store: { scenes: true }, scene: 422, scenes: 1 }],
     ["a scene of a newer format", () => { const f = sceneFile(), d = JSON.parse(readFileSync(f, "utf8")); d.record.arranged.format = "scene/2"; writeFileSync(f, JSON.stringify(d)); }, { store: { scenes: true }, scene: 422, scenes: 1 }],
@@ -264,11 +272,13 @@ describe("damaged and newer files", () => {
       expect(health.ok).toBe(true);
       const { library, store } = health;
       expect({ library: library.skipped, store: store.skipped, repaired: library.repaired }).toEqual({ library: { ...none.library, ...expected.library }, store: { ...none.store, ...expected.store }, repaired: expected.repaired ?? 0 });
+      // the archive holds what this release ships and its receipts, nothing else
+      expect([readdirSync(archive).filter(d => /^[0-9a-f]{64}$/.test(d)).sort(), readdirSync(join(archive, "pins")).sort()]).toEqual([pins.map(p => p.digest).sort(), pins.map(p => pinFile(p.id)).sort()]);
       // what could not be read is public, how much the site holds is not
-      expect(Object.keys(store).sort()).toEqual(["selfCheck", "skipped"]);
-      expect(Object.keys(store.selfCheck).sort()).toEqual(["done", "loses", "missingEdition", "readOnly", "round", "unreadable"]);
+      expect(Object.keys(store).sort()).toEqual(["house", "selfCheck", "skipped"]);
+      expect(Object.keys(store.selfCheck).sort()).toEqual(["done", "loses", "unreadable"]);
       expect(store.selfCheck.done).toBe(true);
-      expect([typeof store.selfCheck.unreadable, typeof store.selfCheck.missingEdition, typeof store.selfCheck.readOnly, store.selfCheck.loses]).toEqual(["boolean", "boolean", "boolean", false]);
+      expect([typeof store.selfCheck.unreadable, store.selfCheck.loses]).toEqual(["boolean", false]);
       expect(store.selfCheck.unreadable).toBe(expected.store !== undefined && "scenes" in expected.store);
       expect((await s.get("scenes/" + mine.scene + "/state")).status).toBe(expected.scene ?? 200);
       if (what === "an empty scene file") expect(statSync(sceneFile()).size).toBe(0);   // left as it is, for whoever repairs it
@@ -306,5 +316,23 @@ describe("one server", () => {
     const next = await start(dir);
     expect((await next.get("health")).body.ok).toBe(true);
     await next.stop();
+  }, 60_000);
+  test.concurrent("the store of the releases before is made into this release's at the first start, and never written", async () => {
+    const dir = data("before"); let s = await start(dir);
+    const made = (await project(s, "workspace.create", { template: "demo" })).body; await s.stop();
+    // as the releases before kept it: in scene-1, the scene as its room document, with a lock of builds
+    renameSync(join(dir, STORE), join(dir, PREVIOUS));
+    const under = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(join(d, e.name)) : [join(d, e.name)]);
+    const file = (store: string) => under(join(dir, store, "projects")).find(f => f.endsWith("/scenes/" + made.scene + ".json"))!;
+    const d = openFile(file(PREVIOUS)); d.record.scene.lock = [{ id: "desk@1", digest: "0".repeat(64) }]; writeFileSync(file(PREVIOUS), JSON.stringify(d));
+    const was = readFileSync(file(PREVIOUS), "utf8");
+    s = await start(dir);
+    let health: any; for (const t = Date.now(); Date.now() - t < 5000; await Bun.sleep(20)) { health = (await s.get("health")).body; if (health.store.selfCheck?.done) break; }
+    expect([health.data, health.store.selfCheck.unreadable, health.store.selfCheck.loses, (await s.get("scenes/" + made.scene + "/state")).status]).toEqual([STORE, false, false, 200]);
+    // the release that made it, and yes or no of what it lost (the deploy goes back on yes: tools/deploy.ts storedData)
+    expect(health.store.converted).toEqual({ release: health.revision, lost: false });
+    const now = JSON.parse(readFileSync(file(STORE), "utf8"));
+    expect([Object.keys(now.record).includes("scene"), JSON.stringify(now).includes("\"lock\""), readFileSync(file(PREVIOUS), "utf8")]).toEqual([false, false, was]);
+    await s.stop();
   }, 60_000);
 });

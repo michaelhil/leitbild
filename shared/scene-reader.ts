@@ -57,6 +57,18 @@ function floorOf(v: RoomView): RoomView["floor"] {
   const outline = (v.walls.length ? roomOutline(v.room) : []).map(at), xs = outline.map((p) => p[0]), ys = outline.map((p) => p[1]);
   return { outline, walls, openings, box: outline.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : [px, py, px, py] };
 }
+/** A scene with its room `id` as `room` has it (as resizeRoom answers, shared/room-shape.ts): what roomOf reads, written back.
+ *  Wall k of `room` is the room's own k-th wall, under its name; the ceiling's lights stay. A new scene, the old one unchanged. */
+export function withRoom(scene: Scene, id: string, room: RoomPart): Scene {
+  const t = scene.parts[id]!, { walls = [], ceiling } = (t.set ?? {}) as Raw, { kind: _, label: __, parts: on = {}, ...size } = room;
+  const opening = ({ kind, label, at, ...x }: OpeningPart): Thing => ({ is: kind, ...(label !== undefined && { label }), at, set: x } as unknown as Thing);
+  const parts: Record<string, Thing> = { ...scene.parts, [id]: { ...t, set: { ...size, walls, ...(ceiling && { ceiling }) } as Settings } };
+  (walls as { to: string }[]).forEach(({ to }, k) => {
+    const { kind: _k, parts: openings, ...x } = on[wallId(k)] ?? ({} as WallPart), { parts: _p, ...wall } = parts[to]!;
+    parts[to] = { ...wall, set: x as Settings, ...(openings && { parts: Object.fromEntries(Object.entries(openings).map(([o, p]) => [o, opening(p)])) }) };
+  });
+  return { ...scene, parts };
+}
 /** An opening of a shared wall as the second room sees it: its two ends brought into that room's frame and along its wall. */
 function fromBehind(o: ShapeOpening, owner: RoomView, other: RoomView, wall: ShapeWall): ShapeOpening {
   const here = (p: XY): XY => { const q = relative(other.pose, compose(owner.pose, { pos: [p[0], p[1], 0], turn: 0 })).pos; return [q[0], q[1]]; };
@@ -125,7 +137,7 @@ export function viewScene(scene: Scene, told: Told, build: (edition: string) => 
   const lighting = { ...(ceiling && { ceiling }), ...light, ...(Object.keys(lamps).length && { parts: lamps }) };
   const connections = Object.fromEntries(Object.entries(scene.connections ?? {}).map(([id, { by, ...k }]: [string, Link]) => [id, { ...k, carrier: by } as unknown as SceneConnection]));
   return {
-    id: scene.id, name: scene.label, version: told.version, lock: [], rooms, problems, room: first?.room as RoomPart, walls: first?.walls ?? [], openings: first?.openings ?? [],
+    id: scene.id, name: scene.label, version: told.version, rooms, problems, room: first?.room as RoomPart, walls: first?.walls ?? [], openings: first?.openings ?? [],
     assets, people: [...seated, ...standing], trays, connections,
     ...(Object.keys(lighting).length > 0 && { lighting: lighting as unknown as NonNullable<SceneView["lighting"]> }), ...(told.unread ? { content: told.unread.content as SceneContent } : Object.keys(sources).length + Object.keys(shows).length > 0 && { content: { sources, shows } as unknown as SceneContent }), ...(told.design && { design: told.design as Record<string, unknown> }),
     byId: new Map(assets.map((a) => [a.id, a])), tree: t,

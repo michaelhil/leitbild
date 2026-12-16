@@ -6,6 +6,7 @@ import { mkdirSync } from "node:fs";
 import { roomCommands } from "../shared/room-commands.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import { SCENE_FORMAT } from "../shared/scene.ts";
+import { written } from "../shared/scene-form.ts";
 import { LIMITS } from "./limits.ts";
 import { NameError, isId } from "./names.ts";
 import { RateWindow } from "./http-guards.ts";
@@ -22,8 +23,9 @@ import { roomMcp } from "./room-mcp.ts";
 import { LiveEncoder, LiveEvent } from "./live-stream.ts";
 import { takes } from "./compress.ts";
 import { lockDataFolder } from "./data-lock.ts";
-import { keepHouse, type House } from "./housekeeping.ts";
-import { servedReleases } from "./room-releases.ts";
+import { keepHouse } from "./housekeeping.ts";
+import { convertedOf } from "./store-facts.ts";
+
 
 interface RoomApiOptions {
   dataDir: string; catalog: RoomCatalog; publicMode?: boolean; standardsPath?: string;
@@ -42,10 +44,6 @@ interface RoomApiOptions {
   visitorOf?: (req: Request) => string | undefined;
   /** The apps and allowed sites of live screen content; the committed server/live-apps.json when absent. */
   apps?: LiveApps;
-  /** When the housekeeping begins after the start: on the public site LIMITS.houseAfterMs (shorter in tests). A local
-   *  installation has none unless this is given: the owner's rule of 2026-12-02 is about the server, and a person's own projects
-   *  and the builds they use are not changed or deleted unasked. `tidy` does one round there. */
-  houseAfterMs?: number;
   /** What a new installation's furnished example and its demo.open are: the demo (a control room, the default) or the
    *  small room (on the server of a check written for the small room's layout). */
   example?: "demo" | "small";
@@ -102,17 +100,19 @@ async function body(req: Request, limit: number = LIMITS.bodyBytes): Promise<unk
   } finally { clearTimeout(timer); reader.releaseLock(); }
 }
 
-export function createRoomApi({ dataDir, catalog, publicMode = false, standardsPath, checksPath, allowCreate, admit, liveLimit, visitorOf, apps = loadLiveApps({ public: publicMode }), example = "demo", houseAfterMs = publicMode ? LIMITS.houseAfterMs : undefined, revision }: RoomApiOptions) {
+export function createRoomApi({ dataDir, catalog, publicMode = false, standardsPath, checksPath, allowCreate, admit, liveLimit, visitorOf, apps = loadLiveApps({ public: publicMode }), example = "demo", revision }: RoomApiOptions) {
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   const unlock = lockDataFolder(dataDir);   // a second process on the same folder is refused: the two would lose each other's edits
+  // once, at the start: the builds this release does not ship go (server/housekeeping.ts)
+  const house = keepHouse(dataDir, catalog);
   // Each open scene's viewers, and the event they were last sent (the next one is compressed against it, once for all).
   const listeners = new Map<string, { send: Set<(event: LiveEvent) => void>; last: LiveEvent | null }>();
   // Live screen content: what each open viewer reports per screen, by its stream's private token (memory only).
   const seen = new Map<string, SeenStore>(), lastSeen = new Map<string, number>();
   const viewersOf = (id: string) => listeners.get(id)?.send.size ?? 0;
-  /** A change as every viewer gets it: the whole scene of parts (the page derives its view), and `undoable`, whether Undo has
-   *  something to take back now. */
-  const snapshot = (record: RoomRecord) => new LiveEvent("id: " + record.doc.version + "\nevent: snapshot\ndata: " + JSON.stringify({ ...record.doc, undoable: canUndo(record) }) + "\n\n", true);
+  /** A change as every viewer gets it: the whole scene as `/state` gives it (arranged and told; the page derives its view), and
+   *  `undoable`, whether Undo has something to take back now. */
+  const snapshot = (record: RoomRecord) => new LiveEvent("id: " + record.doc.version + "\nevent: snapshot\ndata: " + JSON.stringify({ ...written(record.doc), undoable: canUndo(record) }) + "\n\n", true);
   const ends = new Set<() => void>();
   function live(req: Request, record: RoomRecord) {
     const room = record.doc, out = new LiveEncoder(takes(req.headers.get("accept-encoding"))("gzip"));
@@ -198,30 +198,12 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
     void projects.run("project.create", { workspace: DEFAULT_WORKSPACE, name: "Examples", sceneName: "Control room", template: demo ? example : "empty" });
   }
   const missing = () => new RequestError(404, "no_scene", "Unknown scene.");
-  /** The scene's builds that are not installed here, its assets' and its people's, each with the part that names it: the
-   *  one list both the opening rule below and `blind` go by (REVIEW-D-3 m-3). */
-  const absent = (record: RoomRecord) => { const scene = sceneView(record.doc, catalog.editions); return [...scene.assets.map(i => [i.id, i.release] as const),
-    ...scene.people.flatMap(p => [p.sit?.release, p.stand?.release].filter((b): b is string => !!b).map(b => [p.id, b] as const))]
-    .filter(([, build]) => !catalog.releases.some(r => r.id === build)); };
-  const installed = (id: string) => {
+  /** A scene of this server, as everybody sees it: read with the library of today (server/scene-today.ts). */
+  const opened = (id: string) => {
     if (!projects.owns(id)) throw missing();
-    const stored = projects.open(id);
-    // a scene that opens read-only says why (a lock entry with no build here among the reasons: REVIEW-D m4), and is served
-    // as far as it can be drawn; an editable one needs every build
-    const [lost] = projects.notice(stored) ? [] : absent(stored.record);
-    if (lost) throw new RoomError("missing_release", lost[0] + " needs the exact release " + lost[1], "Restore this release to the installation before opening the room.");
-    return stored;
+    return projects.open(id);
   };
-  const read = (id: string) => installed(id).record;
-  /** A read-only scene some of whose builds are not installed here answers state and history.list only (and the page's
-   *  state and meta): every other command and read, the GET routes for content and discover too, reads the builds, and is
-   *  refused with the reason the scene is read-only, never with an internal error (REVIEW-D-2 I-B.1, REVIEW-D-3 I-1). */
-  const blind = (stored: ReturnType<typeof installed>, command: string) => {
-    if (command === "state" || command === "history.list") return;
-    const why = projects.notice(stored);
-    if (why && absent(stored.record).length)
-      throw new RoomError("read_only", why, "Only state and history.list answer until those builds are installed here. Make a copy of the scene on an installation that has them.");
-  };
+  const read = (id: string) => opened(id).record;
   // Live lighting values (a simulation's): at most 10 a second per scene.
   const liveHits = new Map<string, number[]>();
   const liveAllowed = (id: string) => {
@@ -241,15 +223,11 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
   const contentCtx = (id: string, self: string): ContentCtx => ({ content: { apps, mode: publicMode ? "public" : "local", self },
     seen: seen.get(id) ?? new Map(), publicExample: publicMode && projects.location(id).workspace.id === DEFAULT_WORKSPACE });
   const change = (id: string, wire: RoomWire, self: string, visitor?: string) => {
-    const stored = installed(id), current = stored.record;   // read once: the edit below is written against it in the same step
+    const stored = opened(id), current = stored.record;   // read once: the edit below is written against it in the same step
     try {
-      // a read-only scene refuses an edit before it runs: what it cannot draw it cannot edit either (REVIEW-D m4)
-      const refused = roomCommands.find(c => c.id === wire.id)?.edit ? projects.notice(stored) : undefined;
-      if (refused) throw new RoomError("read_only", refused, "Make a copy of the scene on an installation that has those releases.");
-      blind(stored, wire.id);
       if (wire.id === "lighting.set" && obj(wire.args) && wire.args.live === true && !liveAllowed(id))
         throw new RoomError("rate_limited", "At most 10 live lighting values a second per scene.", "Send fewer updates, or combine them.");
-      if (publicMode && wire.id === "person.report") mayReport(sceneView(current.doc, catalog.editions), wire.args, visitor);
+      if (publicMode && wire.id === "person.report") mayReport(sceneView(current.doc, catalog), wire.args, visitor);
       const { record, result, recorded, live } = roomCommand(current, catalog, wire, viewersOf(id), contentCtx(id, self));
       const changed = recorded !== null || (live && record !== current);
       return { changed: changed ? projects.save(stored, record) : null, receipt: { ok: true, version: record.doc.version, recorded, result } };
@@ -264,11 +242,10 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
     if (wire.id === "assessment.check") {
       // Reads the scene and answers: nothing is stored, no edit is recorded, and the project's saved assessments are not read.
       const { createViewingCheck } = await import("./assess.ts");
-      const stored = installed(id), record = stored.record;
+      const record = read(id);
       try {
-        blind(stored, wire.id);
         viewingCheck ??= createViewingCheck({ checksDir: checksPath, publicMode });
-        return { ok: true, version: record.doc.version, recorded: null, result: viewingCheck(sceneView(record.doc, catalog.editions), catalog, wire, visitor) };
+        return { ok: true, version: record.doc.version, recorded: null, result: viewingCheck(sceneView(record.doc, catalog), catalog, wire, visitor) };
       } catch (e) {
         if (!(e instanceof RoomError)) throw e;
         return { ok: false, version: record.doc.version, error: e.wire() };
@@ -278,16 +255,9 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
       const { assessmentCommand } = await import("./assessment.ts");
       // Reading, evaluating and saving form one synchronous step after optional module loading.
       {
-        const stored = installed(id), record = stored.record;
-        // a scene that opens read-only (a release it names does not verify) has its assessments read, run and replayed, never
-        // saved or configured: what would be stored is refused like an edit
-        const storage = { read: () => projects.readAssessment(id), write: (attachment: unknown) => {
-          const why = projects.readOnly(id);
-          if (why) throw new RoomError("read_only", why, "Make a copy of the scene on an installation that has those releases.");
-          projects.writeAssessment(id, attachment);
-        } };
+        const record = read(id);
+        const storage = { read: () => projects.readAssessment(id), write: (attachment: unknown) => projects.writeAssessment(id, attachment) };
         try {
-          blind(stored, wire.id);
           // a saved run stores the scene of parts as it is, under its portable id (shared/assessment.ts RunInputs)
           const scene = { ...record.doc, id: projects.portableId(id) };
           const result = assessmentCommand(scene,catalog,wire,storage,{ standardsPath,publicMode });
@@ -343,7 +313,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
     try {
       if (req.headers.has("origin") && req.headers.get("origin") !== url.origin) return fail(403, "origin", "Cross-origin room request refused.");
       if (path === "/api/health") return json({ ok: true, format: SCENE_FORMAT, mode: publicMode ? "public" : "local", public: publicMode, store: health() });
-      if (path === "/api/catalog") return req.method === "GET" ? json({ releases: servedReleases(catalog) }) : method();
+      if (path === "/api/catalog") return req.method === "GET" ? json({ releases: catalog.releases }) : method();
       if (path === "/api/commands") return req.method === "GET" ? json({ commands: roomCommands }) : method();
       if (req.method === "POST" && !path.endsWith("/mcp") && req.headers.get("x-synergon") !== "1") return fail(403, "header", "Supply the X-Synergon: 1 header.");
       if (path === "/api/projects") return req.method === "GET" ? json({projects:projects.listed()}) : method();
@@ -372,16 +342,14 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
       const [, id, action = "state"] = m;
       if (action === "state" || action === "live" || action === "discover" || action === "meta" || action === "content") {
         if (req.method !== "GET") return method();
-        const stored = installed(id), record = stored.record;
+        const record = read(id);
         const liveConnections = viewersOf(id);
-        if (action === "discover" || action === "content") blind(stored, action === "discover" ? "discover" : "content.list");
-        // a scene that names a release this installation cannot verify opens read-only, and its page says why; what its components
-        // no longer have went out of it, and its page says that too
-        if (action === "meta") { const readOnly = projects.readOnly(id), gone = record.history.find(e => e.cleared?.lost); return json({id, name:record.doc.name, version:record.doc.version, liveConnections, ...projects.location(id), ...(readOnly ? { readOnly } : {}), ...(gone && { lost: { version: gone.version, what: gone.cleared!.lost } })}); }
+        // what its components no longer have went out of it, and its page says so
+        if (action === "meta") { const gone = record.history.find(e => e.cleared?.lost); return json({id, name:record.doc.name, version:record.doc.version, liveConnections, ...projects.location(id), ...(gone && { lost: { version: gone.version, what: gone.cleared!.lost } })}); }
         if (action === "discover") return json(roomCommand(record, catalog, { id: "discover", args: Object.fromEntries(url.searchParams) },liveConnections).result);
         if (action === "content") return json(roomCommand(record, catalog, { id: "content.list", args: Object.fromEntries(url.searchParams) }, liveConnections, contentCtx(id, url.origin)).result);
-        // the scene of parts, as stored; the page derives its view (shared/scene-view.ts)
-        return action === "live" ? live(req, record) : json(record.doc);
+        // the scene as it is stored, in the form (arranged and told); the page derives its view (shared/scene-reader.ts)
+        return action === "live" ? live(req, record) : json(written(record.doc));
       }
       if (req.method !== "POST") return method();
       if (action === "seen") return report(id, await body(req, LIVE.maxReportBytes));
@@ -400,25 +368,14 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
       return fail(500, "internal", "The room request could not be completed.");
     }
   }
-  let closed = false, house: House | undefined, round: Promise<House> | undefined, rounds = 0, checking = false;
-  /** One round of housekeeping (server/housekeeping.ts); the next is set when something is left to do. After every round
-   *  the stored data's check runs again (when it ran at the start), so that /api/health says what the data is now, and which
-   *  round it follows (`selfCheck.round`, `house.round`): after every round, not only
-   *  one that wrote, so that a check after the deploy can wait for that number. Rounds repeat only while something is left. */
-  const tidy = () => round ??= keepHouse({ dataDir, catalog, store: projects, stopped: () => closed }).then(done => {
-    house = done; round = undefined; rounds++;
-    if (checking) void projects.selfCheck(LIMITS.selfCheckPauseMs, () => closed, rounds);
-    if (!done.done) later();
-    return done;
-  });
-  const later = () => { if (!closed && houseAfterMs !== undefined) setTimeout(() => { if (!closed) void tidy(); }, houseAfterMs).unref?.(); };
-  later();
+  let closed = false;
   // The public health says no count that grows with how much the site holds (how much it is used is nobody's business): of the
-  // store, yes or no, also of what could not be read (server/project-store.ts health); its only numbers are the round and those of
-  // the builds and releases (house.kept, library). It hides counts, not timing: how long a check or a round takes grows with the
-  // store, as the check at the start did before releases.
-  const health = () => ({ ...projects.health(), ...(house ? { house: { ...(publicMode ? { stay: house.stay > 0, limited: house.limited > 0, kept: house.kept, unread: house.unread, done: house.done, ...(house.stopped ? { stopped: house.stopped } : {}) } : house), round: rounds } } : {}) });
-  return { fetch, /** what was left out because it could not be read, as counts */ health, tidy,
-    selfCheck: () => { checking = true; return projects.selfCheck(LIMITS.selfCheckPauseMs, () => closed, rounds); },
+  // store, yes or no, also of what could not be read (server/project-store.ts health); its only numbers are those of the builds
+  // and releases (house.deleted, library). It hides counts, not timing: how long the check takes grows with the store.
+  // `converted`: the release that made this store from the one before, and whether that lost something (server/convert-store.ts).
+  const made = convertedOf(dataDir), converted = made && { release: made.release, lost: publicMode ? made.lost > 0 : made.lost };
+  const health = () => ({ ...projects.health(), house, ...(converted && { converted }) });
+  return { fetch, /** what was left out because it could not be read, as counts */ health,
+    selfCheck: () => projects.selfCheck(LIMITS.selfCheckPauseMs, () => closed),
     close() { closed = true; for (const stop of [...ends]) stop(); unlock(); } };
 }

@@ -6,6 +6,7 @@ import { lamp, lens } from "../../../generator/lens.ts";
 import { softBox } from "../../../generator/panels.ts";
 import { aim } from "../../../generator/skin.ts";
 import { about, aside, block, lay, pair, wide } from "./lib/plain.ts";
+import { splashed } from "./lib/used.ts";
 
 const SHELL = "shell_paint", BLACK = "hull_black", GLOSS = "gloss_black", HAND = "hand_orange";
 type Four = [number, number, number, number]; type Five = [number, number, number, number, number];
@@ -35,7 +36,7 @@ function head(c: Ctx): Part[] {
   black.push(...pair(k, ...(c.arr("head.screws_front") as Vec2[]).map(([a, b]) => aim(k, screw, [front(b), a, b], [Math.cos(tilt), 0, Math.sin(tilt)])), ...(c.arr("head.screws_rear") as Vec2[]).map(([a, b]) => aim(k, screw, [rear, a, b], [-1, 0, 0]))),
     ...(c.arr("head.outlets") as Vec2[]).map(([a, b]) => aim(k, k.cylinder(or, oo, { segments: round, bevel: edge }), [a, half, b], [0, 1, 0])), aim(k, k.cylinder(sr * share, so * (1 + more), { segments: round, bevel: edge }), [sx, half, sz], [0, 1, 0]), about(k, [rear - qt / 2, qy, qz], [qt, qw, qh]));
   const charge = Array.from({ length: n }, (_, i) => about(k, [rear - (qt + lo) / 2, qy + (i - (n - 1) / 2) * next, qz], [qt + lo, lw1, lh1]));
-  return [k.part(SHELL, ...body, ...ends, ...grid), k.part(BLACK, ...black), k.part("lamp_white", ...set(light.glass), ...charge), k.part(HAND, ...pair(k, about(k, [rear - t / 2, y, z], [t, w, h], edge)), about(k, [(c.arr("mast.foot") as Vec2)[0], la, top + lh / 2], [ll, lw, lh], edge))];
+  return [k.part("shell_soiled", ...[...body, ...ends, ...grid].map(splashed(c))), k.part(BLACK, ...black), k.part("lamp_white", ...set(light.glass), ...charge), k.part(HAND, ...pair(k, about(k, [rear - t / 2, y, z], [t, w, h], edge)), about(k, [(c.arr("mast.foot") as Vec2)[0], la, top + lh / 2], [ll, lw, lh], edge))];
 }
 
 /** From its hinge up to the camera's base. */

@@ -1,21 +1,20 @@
 // The commands on the scene of parts and their undo (component library step 5, piece D; DESIGN-v6 sections 1 and 7,
-// DESIGN-v7 B1, I1, I2): a workstation as one part, a part removed with what it holds as one entry, the lock kept to its
-// rule through every edit and every undo, and the undos that are refused with the reason.
+// DESIGN-v7 B1, I1, I2): a workstation as one part, a part removed with what it holds as one entry, a scene that names
+// editions and is drawn with the library of today, and the undos that are refused with the reason.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { addEmbedded } from "./room-releases.ts";
-import { releaseInventory, servedAt } from "./room-installed.ts";
+import { uses } from "./scene-edit.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
-import { canonical, releaseDigest, things, type Release } from "../shared/components/src/index.ts";
+import { canonical, things } from "../shared/components/src/index.ts";
 import { editionOf, type AssetPlace } from "../shared/room.ts";
 import { aimModes } from "../shared/person-aims.ts";
 import type { AssetPart, WorkstationPart } from "../shared/scene.ts";
 import runtimeScene from "../assets/manikin/params/runtime-scene.toml";
 import { windowOf } from "../shared/scene-view.ts";
-import { byHand, viewOf } from "./test-stored.ts";
+import { byHand, inForm, viewOf } from "./test-stored.ts";
 import { footprint } from "../shared/room-geometry.ts";
 import { insideRoom } from "../shared/room-shape.ts";
 import { kindName, sceneWords } from "../shared/scene-words.ts";
@@ -29,13 +28,12 @@ afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 const SETBACK = (runtimeScene as { workstation: { seat_setback: { value: number } } }).workstation.seat_setback.value;
 const empty = () => newRoom("00000000-0000-4000-8000-0000000000f1", "T", library.catalog, "empty");
-const pick = (asset: string) => library.catalog.releases.find(r => r.asset === asset && !r.retained)!;
+const pick = (asset: string) => library.catalog.releases.find(r => r.asset === asset)!;
 const edition = (asset: string) => editionOf(pick(asset).id);
 const run = (r: RoomRecord, id: string, args: object = {}) => { const out = roomCommand(r, library.catalog, { id, args }); return { record: out.record, result: out.result as any }; };
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof RoomError) return e; throw e; } throw new Error("accepted"); };
 const v = (r: RoomRecord) => viewOf(r, library.catalog);
 const at = (r: RoomRecord, id: string) => v(r).byId.get(id)!;
-const lockIds = (r: RoomRecord) => r.doc.lock.map(p => p.id);
 
 describe("a workstation: a desk and its seat as one part", () => {
   test("the seat stands its setback behind the desk's front edge, facing the desk; one entry with three keys; one undo removes it", () => {
@@ -45,7 +43,7 @@ describe("a workstation: a desk and its seat as one part", () => {
     const ws = r.doc.parts[id] as WorkstationPart;
     expect([ws.kind, Object.keys(ws.parts)]).toEqual(["workstation", [desk.id, seat.id]]);
     expect(r.history.at(-1)).toMatchObject({ command: "workstation.add", key: "part/" + id, keys: ["part/" + id, "part/" + desk.id, "part/" + seat.id] });
-    expect(lockIds(r).sort()).toEqual([editionOf(desk.release), editionOf(seat.release)].sort());
+    expect(uses(r.doc).sort()).toEqual([editionOf(desk.release), editionOf(seat.release)].sort());
     // the swivel axis: the setback behind the front edge along the desk's facing, on the edge's line across it, facing the desk
     const local = library.catalog.point(desk, "D_desk_front_edge"), yaw = desk.yaw * Math.PI / 180;
     const edge = [desk.x + local[0] * Math.cos(yaw) - local[1] * Math.sin(yaw), desk.y + local[0] * Math.sin(yaw) + local[1] * Math.cos(yaw)];
@@ -55,11 +53,11 @@ describe("a workstation: a desk and its seat as one part", () => {
     // its parts named by their kind and the workstation (second design look S-d): the library's default pair here
     expect([ws.label, desk.label, seat.label]).toEqual(["Workstation 1", "Desk, Workstation 1", "Task chair, Workstation 1"]);
     const undone = run(r, "undo").record;
-    expect([id in undone.doc.parts, v(undone).assets, undone.doc.lock]).toEqual([false, [], []]);
+    expect([id in undone.doc.parts, v(undone).assets, uses(undone.doc)]).toEqual([false, [], []]);
   });
   test("every desk and seat the library offers: the parts named by their kind and the workstation's label, the parting told by their names", () => {
-    const desks = library.catalog.releases.filter(x => !x.retained && x.kind === "desk" && x.members.some(m => m.id === "D_desk_front_edge"));
-    const seats = library.catalog.releases.filter(x => !x.retained && x.seat);
+    const desks = library.catalog.releases.filter(x => x.kind === "desk" && x.members.some(m => m.id === "D_desk_front_edge"));
+    const seats = library.catalog.releases.filter(x => x.seat);
     expect(desks.length * seats.length).toBeGreaterThan(1);
     let n = 0, told = 0;
     for (const d of desks) for (const s of seats) {
@@ -114,46 +112,32 @@ describe("a workstation: a desk and its seat as one part", () => {
   });
 });
 
-describe("the lock through edits", () => {
-  test("a new edition adds its entry, the last use going drops it, and undo takes it from the library again", () => {
+describe("a scene names editions, and is drawn with the library of today", () => {
+  test("a part names its edition, never a build; undo of a removed part draws it with the edition's build of today", () => {
     const chair = pick("task-chair");
     let r = run(empty(), "parts.add", { release: chair.id, part: "c1", x: 2, y: 2 }).record;
-    const held = r.doc.lock; expect(held.map(p => p.id)).toEqual([edition("task-chair")]);
+    expect([uses(r.doc), JSON.stringify(r.doc).includes(chair.digest)]).toEqual([[edition("task-chair")], false]);
     r = run(run(r, "parts.add", { release: chair.id, part: "c2", x: 3, y: 2 }).record, "parts.remove", { part: "c1" }).record;
-    expect(r.doc.lock).toEqual(held);
     r = run(r, "parts.remove", { part: "c2" }).record;
-    expect([r.doc.lock, JSON.stringify(r.history).includes(held[0]!.digest)]).toEqual([[], false]);
-    const back = run(parseRoom(storedRecord(r).text, library.catalog.editions), "undo");
-    expect(back.record.doc.lock).toEqual(held);
+    expect([uses(r.doc), JSON.stringify(r.history).includes(chair.digest)]).toEqual([[], false]);
+    const back = run(parseRoom(storedRecord(r).text), "undo");
+    expect(uses(back.record.doc)).toEqual([edition("task-chair")]);
     expect(back.result).toEqual({ undone: r.doc.version, placed: [{ part: "c2", build: chair.id }] });
   });
-  test("a new use of an edition the lock holds takes the locked build, even a retained one; elsewhere an earlier pin takes the current build", () => {
-    const desk = pick("operator-desk"), old = earlier("operator-desk");
+  test("a part added by an earlier build's pin or by its edition takes the edition's build of today", () => {
+    const desk = pick("operator-desk"), old = editionOf(desk.id) + "#" + "0".repeat(64);
     let r = run(empty(), "parts.add", { release: desk.id, part: "d1", x: 3, y: 3 }).record;
-    // the scene stands on the earlier build of the edition (as a scene of another installation might)
-    r = { ...r, doc: { ...r.doc, lock: [{ id: old.release.id, digest: old.release.digest }] } };
-    r = parseRoom(storedRecord(r).text, library.catalog.editions);
-    expect(at(r, "d1").release).toBe(old.pin);
-    // by the current pin or by the edition: the locked build
-    for (const release of [desk.id, editionOf(desk.id)]) {
+    for (const release of [old, editionOf(desk.id)]) {
       const added = run(r, "parts.add", { release, part: "d2", x: 6, y: 3 });
-      expect([added.result.build, at(added.record, "d2").release]).toEqual([old.pin, old.pin]);
+      expect([added.result.build, at(added.record, "d2").release, at(added.record, "d1").release]).toEqual([desk.id, desk.id, desk.id]);
     }
-    // in a scene that does not stand on it, the earlier pin means the edition's current build
-    expect(run(empty(), "parts.add", { release: old.pin, x: 3, y: 3 }).result.build).toBe(desk.id);
-    // library.for answers the same rule, read only: the locked build here, the current one where the lock lacks the edition
-    expect(run(r, "library.for", { edition: editionOf(desk.id) }).result).toMatchObject({ edition: editionOf(desk.id), build: old.pin, locked: true });
-    expect(run(empty(), "library.for", { edition: old.pin }).result).toMatchObject({ build: desk.id, locked: false });
-    expect(run(r, "library.for", { edition: editionOf(desk.id) }).record).toBe(r);
   });
-  test("undo of an edition this installation does not ship takes the release a project brought along; without one it is refused", () => {
-    const chair = pick("task-chair"), e = edition("task-chair"), own = library.catalog.editions;
-    let r = run(empty(), "parts.add", { release: chair.id, part: "c1", x: 2, y: 2 }).record; const held = r.doc.lock;
+  test("undo of a part whose edition the library no longer has is refused, naming it", () => {
+    const chair = pick("task-chair");
+    let r = run(empty(), "parts.add", { release: chair.id, part: "c1", x: 2, y: 2 }).record;
     r = run(r, "parts.remove", { part: "c1" }).record;
-    const editions = { ...own, current: (x: string) => x === e ? undefined : own.current(x) }, catalog = { ...library.catalog, editions };
-    expect(roomCommand(r, catalog, { id: "undo" }).record.doc.lock).toEqual(held);
-    const bare = { ...catalog, editions: { ...editions, of: (b: string) => b === chair.id ? undefined : own.of(b) } };
-    expect(refusal(() => roomCommand(r, bare, { id: "undo" }))).toMatchObject({ code: "missing_release", message: expect.stringContaining("has no release") });
+    const bare = { ...library.catalog, releases: library.catalog.releases.filter(x => x.asset !== "task-chair") };
+    expect(refusal(() => roomCommand(r, bare, { id: "undo" }))).toMatchObject({ code: "invalid_scene", message: expect.stringContaining("task-chair") });
   });
 });
 
@@ -205,7 +189,7 @@ describe("room.set on the room's parts", () => {
   test("a finding of a connection is listed once (m-f); an end whose part has gone waits and is none", () => {
     const r = empty(), raw = byHand(JSON.parse(storedRecord(r).text));
     raw.scene.connections = { W001: { a: { part: "nowhere", port: "D_port" }, b: { part: "room", port: "D_port" }, carrier: "cable-a" } };
-    const e = refusal(() => parseRoom(JSON.stringify(raw), library.catalog.editions));
+    const e = refusal(() => parseRoom(JSON.stringify(inForm(raw)), library.catalog.editions));
     expect([e.message.split("untyped part").length - 1, e.message.includes("nowhere")]).toEqual([1, false]);
   });
 });
@@ -250,7 +234,7 @@ describe("undo never replaces a part that has since taken the same id (REVIEW-D 
     expect([e.code, e.message]).toEqual(["undo_unavailable", expect.stringContaining("Undo version " + stood + " (person.set p) first")]);
     // in that order every step can be undone, back to the empty room
     for (let n = 0; n < 3; n++) r = run(r, "undo").record;
-    expect([Object.keys(r.doc.parts), r.doc.lock]).toEqual([["room"], []]);
+    expect([Object.keys(r.doc.parts), uses(r.doc)]).toEqual([["room"], []]);
   });
 });
 
@@ -345,18 +329,18 @@ describe("what somebody looks at or reaches for", () => {
 });
 
 describe("undo in any order gives one result", () => {
-  test("two chairs that stood on an earlier build, removed one by one, undone in either order: both on the library's build, at their places", () => {
-    const chair = pick("task-chair"), old = earlier("task-chair");
+  test("two chairs removed one by one, undone in either order: both on the library's build, at their places", () => {
+    const chair = pick("task-chair");
     let r = run(empty(), "parts.add", { release: chair.id, part: "c1", x: 2, y: 2 }).record;
-    r = run(r, "parts.add", { release: chair.id, part: "c2", x: 4, y: 2 }).record; const lock = r.doc.lock, places = [at(r, "c1"), at(r, "c2")];
-    r = parseRoom(storedRecord({ ...r, doc: { ...r.doc, lock: [{ id: old.release.id, digest: old.release.digest }] } }).text, library.catalog.editions);
+    r = run(r, "parts.add", { release: chair.id, part: "c2", x: 4, y: 2 }).record; const used = uses(r.doc), places = [at(r, "c1"), at(r, "c2")];
+    r = parseRoom(storedRecord(r).text);
     r = run(r, "parts.remove", { part: "c1" }).record; const v1 = r.doc.version;
     r = run(r, "parts.remove", { part: "c2" }).record; const v2 = r.doc.version;
     for (const order of [[v2, v1], [v1, v2]]) {
       let q = r;
       const placed = order.map(v => { const u = run(q, "undo", { version: v }); q = u.record; return u.result.placed; });
       expect(placed.flat().map((p: { build: string }) => p.build)).toEqual([chair.id, chair.id]);
-      expect([q.doc.lock, [at(q, "c1"), at(q, "c2")]]).toEqual([lock, places]);
+      expect([uses(q.doc), [at(q, "c1"), at(q, "c2")]]).toEqual([used, places]);
     }
   });
 });
@@ -365,9 +349,11 @@ describe("a stored scene that is malformed is reported, never thrown on (REVIEW-
   test("malformed aims", () => {
     const base = byHand(JSON.parse(storedRecord(newRoom("00000000-0000-4000-8000-0000000000f2", "T", library.catalog, "demo")).text));
     const standing = Object.entries(base.scene.parts).find(([, p]) => (p as { kind?: string }).kind === "person" && (p as { aims?: unknown }).aims)![0];
-    for (const bad of [true, { look: true }, { look: { part: "x" } }, { left_hand: { mode: "point" } }, { feet: {} }]) {
-      const d = structuredClone(base);
-      d.scene.parts[standing].aims = bad;
+    // each as the form holds it (reaches), which the reader takes back as the aims true, { look: true }, { look: { part: "x" } },
+    // { left_hand: { mode: "point" } } and { feet: {} } (shared/person-aims.ts aimsOf)
+    for (const bad of [true, { look: true }, { look: { part: "x" } }, { left_hand: { point: true } }, { feet: {} }]) {
+      const d = inForm(structuredClone(base));
+      d.arranged.parts[standing].set.reaches = bad;
       const e = refusal(() => parseRoom(JSON.stringify(d), library.catalog.editions));
       expect([e.code, e.message]).toEqual(["invalid_scene", expect.stringContaining(standing + ": aims is")]);
     }
@@ -377,19 +363,6 @@ describe("a stored scene that is malformed is reported, never thrown on (REVIEW-
   });
 });
 
-/** An earlier build of a current edition, with its release, kept as a retained build (as housekeeping.test.ts does). */
-function earlier(asset: string) {
-  const now = pick(asset), inventory = JSON.parse(library.files.get(servedAt(now, "inventory.json"))!.toString()) as { path: string }[];
-  const payload = new Map(inventory.map(f => [f.path, Buffer.from(library.files.get(servedAt(now, f.path))!)])), manifest = JSON.parse(payload.get("manifest.json")!.toString());
-  manifest.title += " (earlier)"; payload.set("manifest.json", Buffer.from(JSON.stringify(manifest)));
-  const pin = asset + "@" + now.version + "#" + releaseInventory(payload).digest;
-  library.install(pin, payload);
-  library.catalog.releases.find(r => r.id === pin)!.retained = true;
-  const release = { ...structuredClone(library.catalog.editions.of(now.id)!), build: pin } as Release;
-  release.digest = releaseDigest(release);
-  addEmbedded(library.catalog.editions, [{ pin, release }]);
-  return { pin, release };
-}
 
 describe("history on the tree: DESIGN-v6 section 7's gate scenes (D2)", () => {
   const demo = () => newRoom("00000000-0000-4000-8000-0000000000f4", "T", library.catalog, "demo");

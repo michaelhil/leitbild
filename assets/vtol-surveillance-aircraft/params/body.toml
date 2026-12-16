@@ -5,12 +5,12 @@
 [pod]
 rows = { value = [[-0.900, 0.022, 0.375, 0.415], [-0.886, 0.056, 0.335, 0.447], [-0.850, 0.095, 0.302, 0.472], [-0.790, 0.130, 0.283, 0.488], [-0.700, 0.153, 0.268, 0.497], [-0.600, 0.163, 0.244, 0.500], [-0.500, 0.165, 0.227, 0.500], [-0.350, 0.160, 0.220, 0.500], [-0.200, 0.149, 0.223, 0.500], [-0.022, 0.131, 0.235, 0.500], [-0.006, 0.129, 0.237, 0.4705], [0.100, 0.113, 0.256, 0.4705], [0.200, 0.092, 0.286, 0.4690], [0.250, 0.075, 0.306, 0.4620]], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "After a real one's dimensioned drawing 0.33 wide, widest a third from the nose, 1.15 long; heights are ours: belly 0.22, chin 0.28, top flush with the wing, under which it ends lower." }
 square = { value = 2.4, unit = "ratio", range = 0.3, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how square a section is; 2 is an ellipse." }
-corners = { value = 36, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners round a section." }
+corners = { value = 56, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners round a section." }
 seam = { value = 0.001, unit = "m", range = 0.0005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the width, and the depth, of the line along the belly where the two halves of the shell meet." }
 pocket = { value = [0.113, 0.352], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the round opening in the chin into which the ball is half sunk [radius, its ceiling]." }
 pocket_steps = { value = 14, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
-collar = { value = [0.1095, 0.122, 0.259, 0.335], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the short dark ring round the ball [inner radius, outer radius, its underside, where it ends inside the shell]." }
-collar_corners = { value = 40, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+collar = { value = [0.1095, 0.122, 0.259, 0.335], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the short ring round the ball [inner radius, outer radius, its underside, where it ends inside the shell]." }
+collar_corners = { value = 56, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
 cap = { value = [-0.20, 0.016, 0.010, 0.4985], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the orange cap of the petrol tank behind the hatch [back, radius, height, where it stands]." }
 line = { value = 0.0011, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the thickness of the dark line where the hatch meets the shell." }
 hatch = { value = [-0.64, -0.27, 0.030], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the hatch on its back [from, to, from one point of its line to the next]." }
@@ -19,6 +19,9 @@ latch = { value = [0.0055, 0.002, 0.018], unit = "m", class = "assumed", basis =
 latches = { value = [-0.60, -0.455, -0.31], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where they are, on both sides." }
 cable = { value = [0.0032, -0.42, 0.19], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two cables under a strip along the belly [radius, from, to]." }
 cable_aside = { value = 17, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far round the section from the lowest line they lie." }
+tip = { value = -0.902, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the nose ends, a hair before the first section of the list; from here the line through the sections closes round." }
+places = { value = 44, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: how many sections are drawn along it, closer together towards the nose." }
+collar_seal = { value = 0.012, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the dark seal at the collar's lower edge; the rest of the collar has the body's colour." }
 
 [camera]
 at = { value = [-0.74, 0.24], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: middle of the ball [back, height]: lowest point 0.14 above the ground." }

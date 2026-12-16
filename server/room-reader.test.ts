@@ -2,7 +2,8 @@
 // exports, imports, compares and replays its assessments, although no command of this release writes `content`.
 // Records with `content` are made by hand here, as a later release would write them.
 import { testEditions } from "./test-editions.ts";
-import { openFile, repack, unpack, viewOf } from "./test-stored.ts";
+import { inForm, openFile, repack, unpack, viewOf } from "./test-stored.ts";
+import type { Written } from "../shared/scene-form.ts";
 import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -26,7 +27,7 @@ const catalog: RoomCatalog = { editions: NO_EDITIONS,
   releases: [station, display], point: i => i.release === station.id ? [.6, 0, 1] : [0, 0, 1], eye: () => [0, 0, 1],
   defaultPerson: () => ({ style: "clay", sex: "female", tone: "light", glasses: false, headset: false, preset: "Fixture", body: {}, posture: "operating" }),
 };
-catalog.editions = testEditions(catalog);   // one release per build: a scene can lock what it places
+catalog.editions = testEditions(catalog);   // one release per build: what each component offers
 const blockA: SceneContent = {
   sources: { page: { kind: "page", url: "https://example.org/a", label: "Page A" } },
   shows: { display: { S_screen: { source: "page" } } },
@@ -58,7 +59,7 @@ function installation() {
     tryRun: (id: string, args: object = {}) => post("projects/command", { id, args }),
     room: async (ws: string, id: string, args: object = {}) => (await ok("scenes/" + ws + "/command", { id, args })).result,
     tryRoom: (ws: string, id: string, args: object = {}) => post("scenes/" + ws + "/command", { id, args }),
-    state: async (ws: string) => (await api.fetch(new Request("http://localhost/api/scenes/" + ws + "/state"))).json() as Promise<SceneDoc>,
+    state: async (ws: string) => unpack(await (await api.fetch(new Request("http://localhost/api/scenes/" + ws + "/state"))).json() as Written),
     /** Writes `content` into the stored scene as Release B would: one `content` history entry, a new revision. */
     writeContent(ws: string, content: unknown) {
       // a stored file's record holds the scene of parts under scene
@@ -67,7 +68,7 @@ function installation() {
       const next = { ...record.scene, version, content: content as SceneContent };
       record.history.push({ version, command: "content.set", key: "content", back: wayBack(next, record.scene) });
       record.scene = next;
-      writeFileSync(file, JSON.stringify({ ...doc, sourceRevision: version, record }));
+      writeFileSync(file, JSON.stringify({ ...doc, sourceRevision: version, record: inForm(record) }));
     },
   };
 }
@@ -87,7 +88,6 @@ test("a record with a content entry and an entry of a newer release: content und
   // an empty room with one display and content block B, at revision 3
   const scene: SceneDoc = { ...newRoom("7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f70", "Reader", catalog).doc, version: 3, content: blockB }, r = catalog.editions.of(display.id)!;
   scene.parts.display = { is: r.id, label: "Display", at: { pos: [1, 1, 0], turn: 0, frame: FLOOR }, pose: {} };
-  scene.lock = [{ id: r.id, digest: r.digest }];
   const assets = [{ id: "display", label: "Display", release: display.id, x: 1, y: 1, yaw: 0, pose: {} }];
   const ghost = { id: "ghost", label: "Ghost", release: display.id, x: 0, y: 0, yaw: 0, pose: {} };
   const { content: _, ...bare } = scene, shown = (content: SceneContent) => ({ ...scene, content }), first_ = { version: 1, command: "content.set", key: "content", back: wayBack(shown(blockA), bare as SceneDoc) };

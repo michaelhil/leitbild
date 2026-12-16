@@ -112,9 +112,9 @@ export async function buildEdition(edition: { asset: string; version: string }, 
   if (!built.ok) throw new Error(name + ": " + built.messages.join("\n"));
 }
 
-/** Builds the current editions from source (buildEdition). Earlier builds stay in <data>/library-archive until the stored scenes have
- *  followed to the current ones (server/housekeeping.ts); one that a scene or a saved assessment still needs is kept and
- *  marked retained. */
+/** Builds the current editions from source (buildEdition); the library holds them alone. Each build is also kept in
+ *  <data>/library-archive with its release, so that the start of the scene API after a rebuild deletes it there with its
+ *  release, when the archive lies in its data folder (server/housekeeping.ts). */
 export async function loadRoomLibrary(buildDir: string) {
   const roles = assetRoles(), library = createRoomLibrary({ roles });
   const archive = join(dirname(buildDir), "library-archive"), current = new Set<string>(), frozen: Release[] = [], made: BuiltEdition[] = [];
@@ -127,15 +127,6 @@ export async function loadRoomLibrary(buildDir: string) {
       renameSync(stage, join(archive, digest));
     } finally { rmSync(stage, { recursive: true, force: true }); }
   };
-  // The build left by the previous start may be what saved scenes are pinned to: keep it before rebuilding.
-  for (const edition of toBuild) {
-    const { asset, version } = edition, name = asset + "@" + version, dir = join(buildDir, name);
-    const glb = join(dir, asset + ".glb"), manifest = join(dir, asset + ".manifest.json");
-    if (!existsSync(glb) || !existsSync(manifest)) continue;
-    const payload = new Map([["model.glb", readFileSync(glb)], ["manifest.json", readFileSync(manifest)], ...peopleFiles(asset, roles)]);
-    const { digest } = releaseInventory(payload);
-    keep(name + "#" + digest, digest, payload);
-  }
   for (const edition of toBuild) {
     const { asset, version } = edition, name = asset + "@" + version, dir = join(buildDir, name);
     await buildEdition(edition, dir);
@@ -147,32 +138,16 @@ export async function loadRoomLibrary(buildDir: string) {
     current.add(id);
     keep(id, digest, payload);
   }
-  for (const digest of readdirSync(archive)) {
-    if (!/^[0-9a-f]{64}$/.test(digest) || !existsSync(join(archive, digest, ".pin"))) continue;
-    // an earlier build that is damaged is left out: the scenes that need it say so when they are opened, the rest works
-    try {
-      const id = readFileSync(join(archive, digest, ".pin"), "utf8");
-      if (current.has(id) || !id.endsWith("#" + digest)) continue;
-      const payload = new Map<string, Buffer>();
-      collect(join(archive, digest), "", payload);
-      payload.delete(".pin");
-      library.install(id, payload);
-    } catch (e) { console.error(JSON.stringify({ skipped: "editions", what: digest, why: String(e instanceof Error ? e.message : e).slice(0, 300) })); }
-  }
-  for (const item of library.catalog.releases) if (!current.has(item.id)) item.retained = true;
   const shipped = new Set([...current].map(id => id.slice(-64)));
-  library.catalog.shipped = current;
   library.catalog.archive = {
     folder: archive,
     old: () => readdirSync(archive).filter(d => /^[0-9a-f]{64}$/.test(d) && !shipped.has(d)),
     discard(digest) {
       if (shipped.has(digest)) throw new Error("A current edition is never discarded");
       // its releases go with it
-      const pin = library.catalog.releases.find(r => r.digest === digest)?.id;
-      if (pin) store.drop(pin);
-      library.remove(digest); rmSync(join(archive, digest), { recursive: true, force: true });
+      store.drop(digest);
+      rmSync(join(archive, digest), { recursive: true, force: true });
     },
-    releases: () => store.releases(),
   };
   const store = openEditions(releasesFolder(archive), frozen);
   library.catalog.editions = store.editions;

@@ -44,7 +44,7 @@ turn = { value = 360, unit = "deg", class = "assumed", basis = "convention", tie
 [flipper]
 root = { value = 0.12, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: radius inside its belt; 0.30 high over the lugs." }
 tip = { value = [0.42, 0.06], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own [how far ahead, radius inside the belt]. Level it reaches 0.36 past the track, as the component's length with flippers out." }
-across = { value = [0.312, 0.39], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Own: outside the track, from and to; the component's width over both." }
+across = { value = [0.316, 0.39], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Own: outside the track, from and to; the component's width over both." }
 belt = { value = [0.01, 0.02], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: thickness of its belt, height of the lugs." }
 plate = { value = [0.036, 0.004], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the plate inside [thickness, gap to the belt]." }
 hole = { value = [0.25, 0.20, 0.05], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: one long round-ended hole [its middle ahead, length, height]." }

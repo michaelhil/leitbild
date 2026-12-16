@@ -1,9 +1,8 @@
 // The scene form, synergon-scene/1 (component library step 5): a room made of parts. A scene is a tree of parts placed in
-// one another (the package's placement, shared/components/src/place.ts) and joined by connections, with a lock that pins
-// the release of every edition it uses. Every number in it is a stored fact; a number the scene leaves out is the rule's
+// one another (the package's placement, shared/components/src/place.ts) and joined by connections. It names the editions it
+// uses ("desk@1"), never a build: it is read with the library of today. Every number in it is a stored fact; a number the scene leaves out is the rule's
 // (shared/room-shape.ts). The derived read model of a scene is its view (shared/scene-view.ts); readers take the view,
 // writers the tree.
-import type { Pin } from "./components/src/release.ts";
 import { tree, type OfferOf, type Tree } from "./components/src/place.ts";
 import type { JointValue } from "./pose.ts";
 import type { PersonState } from "./person-state.ts";
@@ -24,7 +23,7 @@ export const FLOOR = "D_floor";
 
 export type Vec3 = [number, number, number];
 export interface At { pos: Vec3; turn?: number; frame?: typeof FLOOR }
-/** A placed asset: a release id (`is`, "desk@1"; the lock pins its release), its place by its floor datum, and its pose.
+/** A placed asset: an edition (`is`, "desk@1"), its place by its floor datum, and its pose.
  *  It may hold a person, when it is a seat. */
 export interface AssetPart { is: string; label: string; at: At & { frame: typeof FLOOR }; pose: Record<string, JointValue>; parts?: Record<string, PersonPart> }
 /** A desk and its seat placed as one thing. */
@@ -57,8 +56,6 @@ export interface SceneConnection { a: { part: string; port: string }; b: { part:
 export interface SceneDoc {
   format: typeof SCENE_FORMAT;
   id: string; name: string; version: number;
-  /** One pin per release id the scene uses, sorted by id. */
-  lock: Pin[];
   parts: Record<string, ScenePart>;
   connections?: Record<string, SceneConnection>;
   lighting?: RoomLighting;
@@ -71,8 +68,7 @@ export interface SceneDoc {
 export const plain = (x: unknown): x is Record<string, any> => !!x && typeof x === "object" && !Array.isArray(x);
 /** What kind of part a part is: "asset" (it has `is`), else its `kind` ("" when it has neither). */
 export const partKind = (p: unknown): string => plain(p) ? typeof p.is === "string" ? "asset" : typeof p.kind === "string" ? p.kind : "" : "";
-/** A lock in its stored order: by release id (DESIGN-v6 section 1). */
-export const lockOrder = <T extends { id: string }>(pins: T[]): T[] => pins.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
 export const isAsset = (p: ScenePart | undefined): p is AssetPart => !!p && "is" in p && typeof p.is === "string";
 export const isPerson = (p: ScenePart | undefined): p is PersonPart => !!p && (p as PersonPart).kind === "person";
 export const room = (scene: Pick<SceneDoc, "parts">) => scene.parts[ROOM] as RoomPart;

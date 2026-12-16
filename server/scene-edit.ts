@@ -1,11 +1,10 @@
 // Editing a scene of parts (synergon-scene/1, component library step 5): where a part is in the tree, its own fields, moving
-// it in and out of its parent's parts at an index, and the lock kept to the rule (DESIGN-v6 section 1, rule 4): one entry per
-// release id the tree uses, every use locked, every entry used. The commands (server/room-model.ts) are built on these; the
+// it in and out of its parent's parts at an index, and the editions it uses. The commands (server/room-model.ts) are built on these; the
 // way back from an edit is worked out from the scenes before and after it (server/scene-back.ts). Pure: nothing here reads the
 // library or throws a command's refusal.
-import type { Pin } from "../shared/components/src/release.ts";
-import { isAsset, isPerson, lockOrder, partKind, plain, ROOM, type PersonPart, type RoomPart, type SceneConnection, type SceneDoc, type ScenePart, type TrayPart } from "../shared/scene.ts";
-import type { RoomEditions, RoomPerson } from "../shared/room.ts";
+
+import { isAsset, isPerson, partKind, plain, ROOM, type PersonPart, type RoomPart, type SceneConnection, type SceneDoc, type ScenePart, type TrayPart } from "../shared/scene.ts";
+import { editionOf, type RoomPerson } from "../shared/room.ts";
 import type { Cabling } from "../shared/room-cabling.ts";
 
 type Table = Record<string, ScenePart>;
@@ -75,7 +74,7 @@ export function removePart(doc: Pick<SceneDoc, "parts">, id: string): Spot | und
   return s;
 }
 
-/** The release ids the tree uses: each asset's `is` and each person's `drawn_by`, in walk order. */
+/** The editions the tree uses: each asset's `is` and each person's `drawn_by`, in walk order. */
 export function uses(doc: Pick<SceneDoc, "parts">): string[] {
   const out = new Set<string>();
   const walk = (holder: Table) => {
@@ -90,15 +89,7 @@ export function uses(doc: Pick<SceneDoc, "parts">): string[] {
   walk(doc.parts);
   return [...out];
 }
-/** The lock kept to rule 4 after a change of the tree: an entry whose last use went is dropped; a use the lock holds no
- *  entry for takes `pick`'s, the library's release of it. Entries already held are never changed: a new use of a locked
- *  edition takes the locked build. Returns the uses `pick` had no release for. */
-export function relock(doc: SceneDoc, pick: (edition: string) => Pin | undefined): string[] {
-  const used = [...new Set(uses(doc))], held = (Array.isArray(doc.lock) ? doc.lock : []).filter(p => used.includes(p.id));
-  const fresh = used.filter(e => !held.some(p => p.id === e)), found = fresh.flatMap(e => { const p = pick(e); return p?.id === e ? [{ id: p.id, digest: p.digest }] : []; });
-  doc.lock = lockOrder([...held, ...found]);
-  return fresh.filter(e => !found.some(p => p.id === e));
-}
+
 
 /** The cabling of a scene of parts in the tree's words, a copy (the edits' Cabling): the room's raised floor, the trays by id
  *  in root order, the connections. */
@@ -117,22 +108,16 @@ export function trayClash(doc: Pick<SceneDoc, "parts">, trays: string[]): { tray
   }
   return undefined;
 }
-/** The release a build stands for here, as the pin a new use of it locks. Throws for a build with no release. */
-function pinOfBuild(editions: RoomEditions, build: string): Pin {
-  const r = editions.of(build);
-  if (!r) throw new Error("The build " + build + " has no release: a scene of parts cannot lock it.");
-  return { id: r.id, digest: r.digest };
-}
+
 /** A person edit written into the tree. The person commands work out a person in the view's shape (shared/scene-view.ts:
  *  in a seat, in a chair with the release that draws it, or standing); this writes it as its part: in its seat, or
  *  standing at the root (`at`, its heading the turn), `drawn_by` the edition of the build that draws it. It keeps its
  *  place when it stays where it was (in the same seat, or standing); a person that stands up goes to the end of the root,
- *  one that sits down into its seat. Returns the pin of the build that draws it, for the lock. */
-export function writePerson(doc: SceneDoc, p: RoomPerson, editions: RoomEditions): Pin | undefined {
+ *  one that sits down into its seat. */
+export function writePerson(doc: SceneDoc, p: RoomPerson) {
   const part: PersonPart = { kind: "person", label: p.label, state: structuredClone(p.state) };
-  let pin: Pin | undefined;
   const spot = p.sit ?? p.stand;
-  if (spot) { pin = pinOfBuild(editions, spot.release); part.drawn_by = pin.id; }
+  if (spot) part.drawn_by = editionOf(spot.release) || spot.release;
   if (p.stand) part.at = { pos: [p.stand.x, p.stand.y, 0], turn: p.stand.heading };
   if (spot?.aims) part.aims = structuredClone(spot.aims);
   const was = spotOf(doc, p.id), parent = p.seat;
@@ -143,5 +128,4 @@ export function writePerson(doc: SceneDoc, p: RoomPerson, editions: RoomEditions
     if (!holder) throw new Error(p.id + " sits at " + parent + ", which is not in the scene.");
     insertAt(holder, p.id, part, parent === undefined ? Object.keys(holder).length : 0);
   }
-  return pin;
 }

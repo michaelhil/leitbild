@@ -23,7 +23,7 @@ const every = () => cards.flatMap((c) => [...c.facts.map((f) => [c.id, f] as con
 
 test("every asset has one card, each id is there once, and the list and the files are the cards", () => {
   expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
-  for (const r of library.catalog.releases.filter((x) => !x.retained)) expect(cards.map((c) => c.id)).toContain(r.asset);
+  for (const r of library.catalog.releases) expect(cards.map((c) => c.id)).toContain(r.asset);
   expect(cardList(cards).map((x) => x.id)).toEqual(cards.map((c) => c.id));
   expect(cardFiles(cards).map(([name]) => name)).toEqual(["index.json", ...cards.map((c) => c.id + ".json")]);
 });

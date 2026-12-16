@@ -27,7 +27,7 @@ pod = { value = [0.26, 0.13, 0.13, 0.165], unit = "m", range = 0.01, class = "as
 corner = { value = 14, unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rounding of block and pods." }
 day = { value = [0.018, 0.043, 0.014, 0.005, 0.011, 0.03, 0.009], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the large window of the left pod [above its middle, radius, how far it stands out, width of the rim, depth of the steps, radius of the glass, its dome]." }
 finder = { value = [-0.045, 0.013, 0.006], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the range finder's window under it [above the middle, radius, how far it stands out]." }
-heat = { value = [0.0, 0.045, 0.010], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the one window of the right pod [above its middle, radius, how far it stands out]." }
+heat = { value = [0.0, 0.043, 0.014, 0.004, 0.008, 0.036, 0.003], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the one window of the right pod [above its middle, radius, how far it stands out, width of the rim, depth of the step, radius of the glass, its dome]." }
 spot = { value = [0.06, 0.026, 0.07, 0.021], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lamp under the left pod [how far ahead its front is, radius, length, radius of its glass]." }
 pan = { value = 180, unit = "deg", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact camera-pan: it turns without end, the joint takes half a turn each way." }
 tilt = { value = [-60, 90], unit = "deg", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact camera-tilt." }
@@ -40,6 +40,11 @@ fin_count = { value = 6, unit = "count", class = "assumed", basis = "by_eye", ti
 spot_fins = { value = [0.003, 0.003, 0.008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rings round the spot lamp [how far they stand out, thickness, from one to the next]." }
 spot_fin_count = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: of them, from its rear end." }
 spot_cable = { value = [0.003, 0.022, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its cable, up into the pod [radius, how far it goes back, radius of its bend]." }
+face = { value = [0.112, 0.112, 0.005, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the dark plate that holds a pod's window [wide, high, how far it stands out, rounding of its corners]." }
+face_screw = { value = [0.046, 0.046, 0.0035, 0.0015], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its four screws [aside and up from the middle, radius, how far they stand out]." }
+joint = { value = [0.045, 0.0022, 0.0006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the dark joint where a pod's front cover and the block's lid close [how far behind the pod's front, its width, how far it stands out]." }
+block_joint = { value = 0.095, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where the block's lid closes, above the middle of the pods." }
+amber_foot = { value = [0.034, 0.5], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the black foot of the amber lamp [radius, its share of the lamp's height]." }
 
 [scanner]
 drum = { value = [0.34, 0.685, 0.0425, 0.07], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own [ahead, underside, radius, height]." }

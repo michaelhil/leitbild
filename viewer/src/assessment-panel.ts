@@ -16,7 +16,8 @@ interface PanelOptions {
    *  it (the finding's geometry; with none selected the checked eyes; null: nothing): the room shows it (room-app.ts) */
   showFinding:(selection:FindingSelection|null,shown:AssessShown|null)=>void;
 }
-interface RunReply {report:AssessmentReport;saved:{id:string;name:string}|null;replayed:boolean}
+/** `same`: of a replay only, whether today's components give the findings it was saved with. */
+interface RunReply {report:AssessmentReport;saved:{id:string;name:string}|null;same?:boolean}
 const metres=(n:number)=>Number(n.toFixed(4))+" m";
 const opts=(items:[string,string][])=>items.map(([value,label])=>({value,label}));
 const note=(s:string)=>h("p","rm-help",s);
@@ -112,7 +113,7 @@ export function createAssessmentPanel({apiRoot,getScene,showMeasurement,stage,sh
   }
   function selection() {
     const f=reply?.report.findings[picked];
-    const current=!!reply && !reply.replayed && reply.report.revision===getScene().version;
+    const current=!!reply && reply.same===undefined && reply.report.revision===getScene().version;
     if(active && !viewing.holds())showMeasurement(f?.points && current ? {points:f.points,...(f.roles.eye && f.roles.displayCentre ? {parts:[f.roles.eye.part,f.roles.displayCentre.part] as [string,string]} : {}),label:f.title+(f.nominal===null?"":" · "+metres(f.nominal))} : null);
   }
   function showFindings() {
@@ -153,7 +154,7 @@ export function createAssessmentPanel({apiRoot,getScene,showMeasurement,stage,sh
   function refreshScene() {
     const version=getScene().version;
     if(boundRevision!==-1 && version!==boundRevision) {radius.value="";source.value="";boundRevision=-1;}
-    stale.textContent=!reply ? "" : reply.replayed ? "Showing the frozen geometry from revision "+reply.report.revision+"." :
+    stale.textContent=!reply ? "" : reply.same!==undefined ? "Computed again with today's components from the layout of revision "+reply.report.revision+": "+(reply.same?"the same findings as saved.":"the findings differ from those saved.") :
       reply.report.revision!==version ? "Layout changed since revision "+reply.report.revision+". Run again to update these findings." : "";
     stale.hidden=!stale.textContent;
   }
@@ -161,7 +162,7 @@ export function createAssessmentPanel({apiRoot,getScene,showMeasurement,stage,sh
     if(!info?.saved.length){savedPane.replaceChildren();return;}
     const list=select("Saved assessment",info.saved.map(r=>({value:r.id,label:r.name+" · revision "+r.revision})));
     const replay=action("Replay saved assessment",()=>void perform(async()=>{
-      reply=await command<RunReply>("assessment.replay",{id:list.value});picked=0;showFindings();status.textContent="Reproduced "+reply.saved?.name+".";focusFindings();
+      reply=await command<RunReply>("assessment.replay",{id:list.value});picked=0;showFindings();status.textContent="Computed "+reply.saved?.name+" again.";focusFindings();
     }));
     savedPane.replaceChildren(section("Saved assessments",h("div","rm-disclosure-body",field("Saved assessment",list),replay)));
   }

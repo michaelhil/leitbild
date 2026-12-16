@@ -14,7 +14,7 @@ import { viewOf } from "./test-stored.ts";
 
 let catalog: RoomCatalog;
 beforeAll(async () => { catalog = (await loadRoomLibrary(mkdtempSync(join(tmpdir(), "room-place-")))).catalog; }, 120_000);
-const pick = (asset: string) => catalog.releases.find(r => r.asset === asset && !r.retained)!;
+const pick = (asset: string) => catalog.releases.find(r => r.asset === asset)!;
 const run = (r: RoomRecord, id: string, args: object) => roomCommand(r, catalog, { id, args });
 const refusalOr = <T,>(f: () => T): T | RoomError => { try { return f(); } catch (e) { if (e instanceof RoomError) return e; throw e; } };
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof RoomError) return e; throw e; } throw new Error("accepted"); };
@@ -64,7 +64,7 @@ describe("adding without a place", () => {
   test("every asset of the library finds a free place, inside the room and over nothing: in the furnished demo, or, where it leaves none, in an empty room made for it", () => {
     // a thing bigger than any floor the demo's furniture leaves free (a vehicle, an engine) is refused there with a sentence, and placed in an empty room 3 m longer each way than it is
     const roomFor = ({ footprint: { min, max } }: RoomRelease) => { const side = Math.ceil(Math.max(max[0] - min[0], max[1] - min[1])) + 3; return run(demo("empty"), "room.set", { width: Math.max(8, side), depth: Math.max(6, side) }).record; };
-    for (const release of catalog.releases.filter(r => !r.retained && r.asset !== "video-wall")) {
+    for (const release of catalog.releases.filter(r => r.asset !== "video-wall")) {
       const full = refusalOr(() => run(demo(), "parts.add", { release: release.id }));
       if (full instanceof RoomError) expect([release.asset, full.code, full.message]).toEqual([release.asset, "no_free_place", "The room has no free place for " + release.label + "."]);
       const r = full instanceof RoomError ? roomFor(release) : demo(), added = full instanceof RoomError ? run(r, "parts.add", { release: release.id }) : full, item = (added.result as { part: AssetPlace }).part;
@@ -90,7 +90,7 @@ describe("adding without a place", () => {
     expect([fixed.x, fixed.yaw]).toEqual([2.5, 30]);
   });
   test("a display that hangs on a wall goes to a wall, its back to it, clear of the door and the window", () => {
-    const r = demo("empty"), wall = catalog.releases.find(x => x.asset === "wall-display" && !x.retained)!, place = freePlace(v(r), catalog, wall, {})!;
+    const r = demo("empty"), wall = catalog.releases.find(x => x.asset === "wall-display")!, place = freePlace(v(r), catalog, wall, {})!;
     const added = run(r, "parts.add", { release: wall.id }), item = (added.result as { part: AssetPlace }).part;
     expect(item).toMatchObject(place);
     const corners = boxes(r, item), { width, depth } = v(r).room;

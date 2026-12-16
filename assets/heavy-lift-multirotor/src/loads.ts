@@ -2,8 +2,7 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { softBox } from "../../../generator/panels.ts";
-import { around, bends, pierced, ringOf, turned } from "../../../generator/skin.ts";
+import { around, bends, pictured, pierced, ringOf, turned } from "../../../generator/skin.ts";
 import { ahead, lay, pair } from "./lib/plain.ts";
 
 const BLACK = "frame_black", HAND = "hand_orange", BARE = "bare_alu";
@@ -23,9 +22,11 @@ function tank(c: Ctx): Part[] {
   const [radius, bend] = c.arr("tank.hose_radius") as Vec2, hose = k.tubePath(bends(c.arr("tank.hose") as Vec3[], bend, steps), radius, { segments: round / 2 }), [ex, from, to, el, eh] = c.arr("tank.ear") as Five, hinge = (c.arr("rods.hinge") as Vec3)[2];
   const [y1, y2, bw, out] = c.arr("tank.ribs") as Four, at = (y: number): Four => { const i = Math.max(1, rows.findIndex((s) => s[0] >= y)), [a, b] = [rows[i - 1]!, rows[i]!], t = (y - a[0]) / (b[0] - a[0]); return [y, ...[1, 2, 3].map((j) => a[j]! + (b[j]! - a[j]!) * t)] as Four; };
   const band = (y: number) => { const s = at(y), [o, i] = [out, -out].map((d) => k.roundedRectOutline(2 * (s[1] + d), s[3] - s[2] + (d > 0 ? d : 2 * d), r, steps).map(([x, z]): Vec2 => [x, z + (d > 0 ? s[2] + s[3] - d : s[2] + s[3]) / 2])) as [Vec2[], Vec2[]]; return k.translate(k.rotate(pierced(k, o, [i], bw), [1, 0, 0], Math.PI / 2), [0, y + bw / 2, 0]); };
+  // its picture: round it, and down from its top; the liquid shows through the wall up to a line
+  const [span, reach, high0] = c.arr("tank.picture") as Vec3;
   const n = c.p("tank.mark_count"), [gap, line, lt, lo] = c.arr("tank.marks") as Four, full = at(0), marks = Array.from({ length: n }, (_, i) => k.translate(k.box(2 * lo, i % 2 ? line * .6 : line, lt), [full[1], -line * (i % 2 ? .7 : .5), full[3] - r - i * gap - lt])), kn = c.p("tank.knurl_count"), [kw, kd, kh] = c.arr("tank.knurl") as Vec3, [nx, ny, nr, , nt] = c.arr("tank.neck") as Five;
   const grip = k.translate(around(k, k.translate(k.box(2 * kd, kw, kh), [nr, 0, 0]), kn), [nx, ny, nt - kh - 2 * edge]);
-  return [k.part("tank_milky", ...pair(k, band(y1), band(y2)), k.loft([...rest.map((s) => ring(s, -1)).reverse(), ring(first, 1), ...rest.map((s) => ring(s, 1))], { crease: 40 })),
+  return [k.part("tank_milky", ...[...pair(k, band(y1), band(y2)), k.loft([...rest.map((s) => ring(s, -1)).reverse(), ring(first, 1), ...rest.map((s) => ring(s, 1))], { crease: 40 })].map((m) => pictured(m, ([ahead, aside, up]) => [(ahead + aside) / span, (high0 - up) / reach]))),
     k.part(BLACK, grip, ...marks, ...plate(c), upright(...(c.arr("tank.neck") as Five)), ...pair(k, upright(...(c.arr("tank.pump") as Five)), hose, k.translate(k.box(el, to - from, eh, { bevel: edge }), [ex, (from + to) / 2, hinge - eh / 2])))];
 }
 /** From its hinge out to the nozzle; the joint turns it, `rods.sag` lets it hang. */
@@ -44,9 +45,18 @@ function box(c: Ctx): Part[] {
 
 /** The straps are pressed into the cloth a little; the whole leans to one side, its higher edge at the plate. */
 function sack(c: Ctx): Part[] {
-  const k = c.kit, thick = (c.arr("plate.size") as Vec3)[2], [long, wide, high] = c.arr("sack.size") as Vec3, r = c.p("sack.corner"), n = c.p("sack.steps"), tilt = c.p("sack.lean"), [width, out, into] = c.arr("sack.strap") as Vec3, section = k.roundedRectOutline(wide, high, r, n);
-  const strap = ahead(k, pierced(k, k.offsetOutline(section, -out), [k.offsetOutline(section, into)], width)), lean = (m: Mesh) => k.translate(k.rotate(m, [1, 0, 0], tilt), [0, 0, -thick - high / 2 - (wide / 2 - r) * Math.sin(tilt)]);
-  return [k.part("canvas_dull", lean(k.translate(softBox(long, wide, high, r, n), [0, 0, -high / 2]))), k.part(BLACK, ...plate(c), ...(c.arr("sack.straps") as number[]).map((x) => lean(k.translate(strap, [x - width / 2, 0, 0]))))];
+  const k = c.kit, thick = (c.arr("plate.size") as Vec3)[2], [long, wide, high] = c.arr("sack.size") as Vec3, r = c.p("sack.corner"), tilt = c.p("sack.lean"), [width, out] = c.arr("sack.strap") as Vec2, bands = c.arr("sack.straps") as number[], [around, along] = c.arr("sack.places") as Vec2, power = 2 / c.p("sack.square");
+  const [bulge, sag, fold, near, folds] = c.arr("sack.canvas") as Five, bent = (v: number) => Math.sign(v) * Math.abs(v) ** power, gap = (at: number) => Math.min(...bands.map((b) => Math.max(0, Math.abs(at - b) - width / 2)));
+  // one place on the cloth: drawn in under a band, round between two, hanging a little below, with folds that run out from the bands
+  const place = (at: number, i: number, over: number): Vec3 => {
+    const a = (i / around) * 2 * Math.PI, free = gap(at), end = Math.max(0, Math.abs(at) - (long / 2 - r)) / r, shut = Math.sqrt(Math.max(0, 1 - end * end)) ** power, soft = Math.sin((Math.PI / 2) * Math.min(1, free / near)), full = bulge * soft, wave = fold * Math.min(1, free / width) * Math.exp(-free / near) * Math.sin(folds * a + Math.sign(at) * 2);
+    const grow = full + wave + over, down = Math.max(0, -Math.sin(a)) * sag * soft, y = bent(Math.cos(a)), z = bent(Math.sin(a)), tight = 1 / 4 + (3 / 4) * shut;
+    return [at, y * (wide / 2 - bulge + grow) * tight, z * (high / 2 - bulge + grow) * tight - down * tight];
+  };
+  const cloth = k.loft(Array.from({ length: along + 1 }, (_, j) => { const at = -(long / 2) * Math.cos((Math.PI * j) / along); return Array.from({ length: around }, (_, i) => place(at, i, 0)); }), { crease: 80 });
+  const ring = (at: number, over: number) => Array.from({ length: around }, (_, i): Vec2 => { const [, y, z] = place(at, i, over); return [y, z]; }), lean = (m: Mesh) => k.translate(k.rotate(m, [1, 0, 0], tilt), [0, 0, -thick - high / 2 - (wide / 2 - r) * Math.sin(tilt)]);
+  const strap = (at: number) => k.translate(ahead(k, pierced(k, ring(at, out), [ring(at, out / 8)], width)), [at - width / 2, 0, 0]);
+  return [k.part("canvas_dull", lean(cloth)), k.part(BLACK, ...plate(c), ...bands.map((at) => lean(strap(at))))];
 }
 
 /** A drum for goods, lying along the machine: flat lids, a clamp ring and a handle at each end, two bands that hold it to the plate. */
