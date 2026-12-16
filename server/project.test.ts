@@ -244,7 +244,7 @@ test("restoring a named version brings back the whole scene as saved, design dec
   // decisions made after the save: one changed, and one on another object
   await app.room(scene, "design.set", { object: "left", decisions: ["model"], to: "confirmed", by: "Ben" });
   await app.room(scene, "design.set", { object: "room", to: "na", by: "Ben" });
-  const { scene: now } = await app.room(scene, "state");
+  const { told: now } = await app.room(scene, "state");
   await app.run("restore", { project: project.id, version: saved.versions[0].id, expectedVersion: now.version });
   const list = await app.room(scene, "design.list", { part: "left" });
   expect(list.objects[0].decisions.find((d: any) => d.id === "model")).toMatchObject({ s: "deficient", by: "Ana" });
@@ -259,7 +259,7 @@ test("after a restore, undo says it has nothing to undo since the restore of tha
   await app.room(scene, "parts.add", { part: "left", release: one, x: 1, y: 1 });
   const saved = await app.run("save", { project: project.id, scene, name: "Option B" });
   await app.room(scene, "parts.move", { part: "left", x: 2 });
-  const { scene: now } = await app.room(scene, "state");
+  const { told: now } = await app.room(scene, "state");
   await app.run("restore", { project: project.id, version: saved.versions[0].id, expectedVersion: now.version });
   expect((await app.room(scene, "state")).undoable).toEqual([]);
   await expect(app.room(scene, "undo")).rejects.toMatchObject({ code: "undo_unavailable", message: expect.stringMatching(/^Nothing to undo since the restore of version Option B at \d{4}-\d\d-\d\d \d\d:\d\d UTC\.$/) });
@@ -455,7 +455,7 @@ test("export, then import into a new installation: the demo and the small room c
   // design and lighting beside what the demo brings: workstations, people, trays and cables
   await src.room(demo, "design.set", { object: "room", decisions: ["floor"], to: "delegated", owner: "Architect" });
   await src.room(demo, "lighting.set", { ceiling: { countX: 4 } });
-  const stored = async (app: typeof src, ws: string) => (await app.room(ws, "state")).scene as SceneDoc;
+  const stored = async (app: typeof src, ws: string) => unpack(await app.room(ws, "state"));
   const before = { demo: await stored(src, demo), small: await stored(src, small) };
   const kinds = (d: SceneDoc) => JSON.stringify(d.parts).match(/"kind":"(workstation|person|tray)"/g)!.map((k) => k.slice(8, -1));
   expect(new Set(kinds(before.demo))).toEqual(new Set(["workstation", "person", "tray"]));
@@ -490,7 +490,7 @@ test("a room with two doors and two windows travels whole: every opening, on its
   expect(openings(doc)).toEqual(["wall-0/door-1:door", "wall-1/door-2:door", "wall-2/window-1:window", "wall-3/window-2:window"]);
   const receiver = installation("openings-target", createRoomLibrary({ roles }));
   const received: ProjectDetail = (await receiver.run("import", { package: pkg })).project;
-  const stored = (await receiver.room(received.scenes[0]!.id, "state")).scene as SceneDoc;
+  const stored = unpack(await receiver.room(received.scenes[0]!.id, "state"));
   const bare = (d: SceneDoc) => ({ ...d, id: "", version: 0 });
   expect(bare(stored)).toEqual(bare(doc));
   // and out again from the receiving side: the same four openings, the same doc

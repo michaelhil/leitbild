@@ -14,7 +14,7 @@ import { assetRoles, editions, loadRoomLibrary } from "./room-library.ts";
 import { openPublicRoomLibrary, releaseLibrary } from "./room-public-library.ts";
 import { addEmbedded, releasesFolder } from "./room-releases.ts";
 import { canonical, releaseDigest, type Release } from "../shared/components/src/index.ts";
-import { byHand, openFile, readStored, viewOf } from "./test-stored.ts";
+import { byHand, openFile, readStored, unpack, viewOf } from "./test-stored.ts";
 import { FLOOR, isPerson, type AssetPart, type PersonPart, type SceneConnection, type SceneDoc } from "../shared/scene.ts";
 import type { SceneView, ViewAsset } from "../shared/scene-view.ts";
 import { HISTORY_CLEARED, newRoom, parseRoom, sceneView, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
@@ -159,7 +159,7 @@ describe("a round of housekeeping", () => {
     const post = async (path: string, body: unknown) => (await api.fetch(new Request("http://localhost/api/" + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify(body) }))).json() as Promise<any>;
     const get = async (path: string) => (await api.fetch(new Request("http://localhost/api/" + path))).json() as Promise<any>;
     /** A scene as the state route serves it (its scene of parts), and its view on this installation. */
-    const state = async (id: string) => await get("scenes/" + id + "/state") as SceneDoc;
+    const state = async (id: string) => unpack(await get("scenes/" + id + "/state"));
     const viewAt = async (id: string) => sceneView(await state(id), lib.catalog);
     const project = (id: string, args: object = {}) => post("projects/command", { id, args });
     const made = await project("workspace.create", { template: "demo" }), scene: string = made.scene;

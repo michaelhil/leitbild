@@ -157,7 +157,7 @@ describe("the live channel", () => {
     expect(await until(() => plain.ended)).toBe(true);
     expect(zipped.ended).toBe(false);
     const snapshots = zipped.text.split("event: snapshot\ndata: ").slice(1).map(t => JSON.parse(t.split("\n\n")[0]!));
-    expect(snapshots.map(x => x.version)).toEqual(Array.from({ length: 61 }, (_, n) => n));
+    expect(snapshots.map(x => x.told.version)).toEqual(Array.from({ length: 61 }, (_, n) => n));
     expect(snapshots.map(x => x.undoable)).toEqual([false, ...Array.from({ length: 60 }, () => true)]);
     expect(snapshots.at(-1)).toEqual({ ...(await s.get("scenes/" + scene + "/state")).body, undoable: true });
     expect(zipped.text.startsWith("retry: " + LIMITS.retryMs + "\nevent: viewer\n")).toBe(true);

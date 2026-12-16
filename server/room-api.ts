@@ -6,6 +6,7 @@ import { mkdirSync } from "node:fs";
 import { roomCommands } from "../shared/room-commands.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import { SCENE_FORMAT } from "../shared/scene.ts";
+import { written } from "../shared/scene-form.ts";
 import { LIMITS } from "./limits.ts";
 import { NameError, isId } from "./names.ts";
 import { RateWindow } from "./http-guards.ts";
@@ -110,9 +111,9 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
   // Live screen content: what each open viewer reports per screen, by its stream's private token (memory only).
   const seen = new Map<string, SeenStore>(), lastSeen = new Map<string, number>();
   const viewersOf = (id: string) => listeners.get(id)?.send.size ?? 0;
-  /** A change as every viewer gets it: the whole scene of parts (the page derives its view), and `undoable`, whether Undo has
-   *  something to take back now. */
-  const snapshot = (record: RoomRecord) => new LiveEvent("id: " + record.doc.version + "\nevent: snapshot\ndata: " + JSON.stringify({ ...record.doc, undoable: canUndo(record) }) + "\n\n", true);
+  /** A change as every viewer gets it: the whole scene as `/state` gives it (arranged and told; the page derives its view), and
+   *  `undoable`, whether Undo has something to take back now. */
+  const snapshot = (record: RoomRecord) => new LiveEvent("id: " + record.doc.version + "\nevent: snapshot\ndata: " + JSON.stringify({ ...written(record.doc), undoable: canUndo(record) }) + "\n\n", true);
   const ends = new Set<() => void>();
   function live(req: Request, record: RoomRecord) {
     const room = record.doc, out = new LiveEncoder(takes(req.headers.get("accept-encoding"))("gzip"));
@@ -348,8 +349,8 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
         if (action === "meta") { const gone = record.history.find(e => e.cleared?.lost); return json({id, name:record.doc.name, version:record.doc.version, liveConnections, ...projects.location(id), ...(gone && { lost: { version: gone.version, what: gone.cleared!.lost } })}); }
         if (action === "discover") return json(roomCommand(record, catalog, { id: "discover", args: Object.fromEntries(url.searchParams) },liveConnections).result);
         if (action === "content") return json(roomCommand(record, catalog, { id: "content.list", args: Object.fromEntries(url.searchParams) }, liveConnections, contentCtx(id, url.origin)).result);
-        // the scene of parts, as stored; the page derives its view (shared/scene-view.ts)
-        return action === "live" ? live(req, record) : json(record.doc);
+        // the scene as it is stored, in the form (arranged and told); the page derives its view (shared/scene-reader.ts)
+        return action === "live" ? live(req, record) : json(written(record.doc));
       }
       if (req.method !== "POST") return method();
       if (action === "seen") return report(id, await body(req, LIVE.maxReportBytes));

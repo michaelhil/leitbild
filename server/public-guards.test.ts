@@ -165,7 +165,7 @@ test("a release switch: the server started through `current` exits when `current
   expect(await a.rest()).toContain(JSON.stringify({ release_changed: { from: at("a"), to: at("b") } }));
   const b = await start({}, { script, mode: "deployed", data });
   expect((await (await fetch(b.base + "/api/health")).json()).revision).toBe("b");
-  expect((await (await fetch(b.base + "/api/scenes/" + scene + "/state")).json()).version).toBe(1);
+  expect((await (await fetch(b.base + "/api/scenes/" + scene + "/state")).json()).told.version).toBe(1);
   await b.stop();
   // a server whose `current` already points elsewhere at its start leaves at once (--release names the link the unit watches)
   const stale = Bun.spawn([process.execPath, join(at("a"), "server", "server.js"), "--mode", "deployed", "--port", "0", "--data", data, "--release", current], { stdout: "pipe" });
