@@ -5,6 +5,7 @@
 // A name is one for its scene. What stands in an inner scene has the address "quarry/loader-a", in every place a thing
 // is named: a connection's end, an event, a setting that points at a thing.
 import { has, isObj, num, str, type Earth, type Finding } from './model.ts'
+import type { Names } from './names.ts'
 import { type Offered } from './offers.ts'
 import { PART, type End } from './parts.ts'
 import { compose, ends, tree, type At, type OfferOf, type Placed, type Tree } from './place.ts'
@@ -68,6 +69,10 @@ export interface Scene {
 export interface Answers {
   /** What a component offers in places and sockets; undefined when there is none of that name. */
   readonly offer?: OfferOf
+  /** Where a component can be looked at or touched, the names a pointer's "view" takes; undefined when nobody knows. */
+  readonly views?: (is: string) => readonly string[] | undefined
+  /** What a component is called today, and all it offers, each with its earlier names; asked by any name it ever had. */
+  readonly names?: (is: string) => Names | undefined
   /** Whether a socket takes one connection only, as a generator's does. An outlet takes two: the fixed cable behind it and
    *  the cord in front. */
   readonly once?: (is: string, port: string) => boolean
@@ -86,7 +91,7 @@ export interface Answers {
   readonly role?: (id: string) => boolean
 }
 
-const isRef = (x: unknown): x is Ref => isObj(x) && str(x.to) && Object.keys(x).every(k => k === 'to' || (k === 'view' && str(x.view)))
+export const isRef = (x: unknown): x is Ref => isObj(x) && str(x.to) && Object.keys(x).every(k => k === 'to' || (k === 'view' && str(x.view)))
 /** Every thing a setting points at. */
 export const refs = (v: unknown): Ref[] => isRef(v) ? [v] : Array.isArray(v) ? v.flatMap(refs) : isObj(v) ? Object.values(v).flatMap(refs) : []
 
@@ -94,7 +99,7 @@ export const refs = (v: unknown): Ref[] => isRef(v) ? [v] : Array.isArray(v) ? v
 function misfit(o: Offered, v: unknown): string | undefined {
   if (o.list) { const { list: _, ...one } = o, why = Array.isArray(v) ? v.map(x => misfit(one, x)).find(x => x) : ''; return why === undefined ? undefined : 'is a list' + (why && ', of which each ' + why) }
   if (o.values) return o.values.some(x => same(x, v)) ? undefined : 'is one of ' + o.values.map(x => JSON.stringify(x)).join(', ')
-  if (o.count !== undefined) return Array.isArray(v) && v.length === o.count && v.every(num) ? undefined : 'is ' + o.count + ' numbers'
+  if (o.count !== undefined) return !(Array.isArray(v) && v.length === o.count && v.every(num)) ? 'is ' + o.count + ' numbers' : o.each?.some(([lo, hi], i) => (v[i] as number) < lo || (v[i] as number) > hi) ? 'is ' + o.each.map(l => l.join(' to ')).join(', ') : undefined
   if (o.allowed) return num(v) && v >= o.allowed[0] && v <= o.allowed[1] ? undefined : 'is a number from ' + o.allowed[0] + ' to ' + o.allowed[1]
   if (o.unit !== undefined || o.holds === 'number') return num(v) ? undefined : 'is a number'
   if (o.holds === 'text') return str(v) ? undefined : 'is a text'
@@ -172,7 +177,8 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
   const scene = raw as unknown as Scene, component = (is: string) => behind(scene, { is }).is, offer: OfferOf | undefined = app.offer && (is => app.offer!(component(is)))
   const t = things(scene, app), there = new Map<string, string | undefined>([...t.parts].map(([id, p]) => [id, p.is]))
   const exists = (is: string, where: string, address = '') => { const c = component(is); if (app.offer && !app.offer(c) && !app.scene?.(c, address)) add('no-such-component', where, '"' + is + '" is neither a component, nor a scene, nor a kept setting of this scene') }
-  const points = (v: unknown, where: string) => { for (const r of refs(v)) if (!there.has(r.to)) add('no-part', where, 'points at "' + r.to + '", which is not a thing of the scene') }
+  const seen = (is: string | undefined, view: string, where: string) => { const views = is === undefined ? undefined : app.views?.(component(is)); if (views && !views.includes(view)) add('no-view', where, '"' + view + '" is nothing that ' + component(is!) + ' has') }
+  const points = (v: unknown, where: string) => { for (const r of refs(v)) if (!there.has(r.to)) add('no-part', where, 'points at "' + r.to + '", which is not a thing of the scene'); else if (r.view !== undefined) seen(there.get(r.to), r.view, where) }
   const settings = (is: string, set: unknown, where: string, altered = false) => {
     if (set === undefined) return
     if (!isObj(set)) return add('bad-shape', where + '.set', 'is a table of settings')
@@ -182,7 +188,7 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
       const o = has(offered, k) ? offered[k]! : undefined, at = where + '.set.' + k
       if (!o) add('not-offered', at, component(is) + ' offers ' + (Object.keys(offered).join(', ') || 'no settings'))
       else if (v === null && altered) continue
-      else { const why = misfit(o, v); if (why) add('not-allowed', at, why) }
+      else { const why = misfit(o, v); if (why) add('not-allowed', at, why); else if (o.by === 'view') for (const s of Object.keys(v as object)) seen(is, s, at) }
     }
   }
   const stand = (table: unknown, where: string) => {

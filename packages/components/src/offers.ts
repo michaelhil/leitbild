@@ -7,8 +7,9 @@ import { body } from './sections.ts'
 type Plain = string | number | boolean
 const KINDS = ['number', 'text', 'truth', 'thing', 'table'] as const
 /** One setting. `values`: the only ones there are. `allowed`: the limits of a number, in `unit`. `count`: it is so many
- *  numbers. `holds`: what else it is; a thing is `{ to = "wall-1" }`, a table is for its plugin to read. `list`: several. */
-export type Offered = { label?: string; property?: string; values?: readonly Plain[]; allowed?: readonly [number, number]; unit?: string; count?: number; holds?: typeof KINDS[number]; list?: true }
+ *  numbers, `each` within its own limits. `holds`: what else it is; a thing is `{ to = "wall-1" }`, a table is for its plugin to read,
+ *  and `by` says that its keys are the component's views. `list`: several. */
+export type Offered = { label?: string; property?: string; values?: readonly Plain[]; allowed?: readonly [number, number]; unit?: string; count?: number; holds?: typeof KINDS[number]; list?: true; each?: readonly (readonly [number, number])[]; by?: 'view' }
 type Frames = Record<string, { label?: string; joint?: { use?: string; locked?: boolean; position: string | string[] } }>
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/, WORDS = ['property', 'values', 'allowed', 'label', 'count', 'holds', 'list']
@@ -18,8 +19,8 @@ const limits = (lib: Library, c: Comp, property: string) => { const d = declOf(l
 export function offers(lib: Library, c: Comp, frames: Frames = {}): { settings: Record<string, Offered>; findings: Finding[] } {
   const settings: Record<string, Offered> = {}, findings: Finding[] = []
   for (const [n, f] of Object.entries(frames)) if (f.joint && !f.joint.locked) {
-    const p = f.joint.position, ball = Array.isArray(p)
-    settings[n] = { ...(f.label && { label: f.label }), ...(ball ? { count: p.length } : { property: p, ...limits(lib, c, p) }) }
+    const p = f.joint.position, ball = Array.isArray(p), each = ball ? p.flatMap(x => { const a = limits(lib, c, x).allowed; return a ? [a] : [] }) : []
+    settings[n] = { ...(f.label && { label: f.label }), ...(ball ? { count: p.length, ...(each.length === p.length && { each }) } : { property: p, ...limits(lib, c, p) }) }
   }
   for (const from of lineage(lib, c)) for (const m of from.more) {
     if (m.offers === undefined) continue
