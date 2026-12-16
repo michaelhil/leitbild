@@ -1,5 +1,6 @@
-// Stored scenes are read with the library of today, and the builds nothing names any more are deleted: what a person placed
-// is all there afterwards, what a component no longer has goes and is said, and every step may be interrupted.
+// Stored scenes are read with the library of today, and at every start the builds this release does not ship are deleted:
+// what a person placed is all there afterwards, what a component no longer has goes and is said, and nothing stored is written
+// before its next change.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -45,8 +46,6 @@ const view = (r: Pick<RoomRecord, "doc">) => viewOf(r, library.catalog);
 /** A view's asset as a flat scene's instance (without its place in the tree). */
 const flatAsset = ({ parent: _parent, path: _path, ...a }: ViewAsset) => a;
 const releasesIn = (v: SceneView) => sceneReleases(v.assets, v.people);
-/** Where a view's assets stand. */
-const places = (v: SceneView) => v.assets.map(a => [a.id, a.x, a.y, a.yaw]);
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof RoomError) return e; throw e; } throw new Error("accepted"); };
 const at = "2026-12-16T09:00:00.000Z";
 
@@ -126,23 +125,21 @@ describe("a scene read with the library of today", () => {
 });
 
 
-describe("a round of housekeeping", () => {
+describe("the housekeeping of a start", () => {
   // each test its own data folder with its own library: the archive must lie in the data folder. The public server's library
   // (a release folder, its archive with receipts), or the local one, which is built from source and takes 5 s.
-  let n = 0, rig: ReturnType<typeof earlier>, desk: ReturnType<typeof earlier>, wall: ReturnType<typeof earlier>;
+  let n = 0, rig: ReturnType<typeof earlier>, desk: ReturnType<typeof earlier>;
   const release = join(root, "release");
   beforeAll(() => {
     rig = earlier(library, "rig-b", m => { m.title += " (a build before)"; }); desk = earlier(library, "operator-desk", m => { m.title += " (unused)"; });
-    // a build with a screen the current one lacks
-    wall = earlier(library, "video-wall", m => { m.surfaces.push({ ...m.surfaces[0]!, id: "S_second" }); m.title += " (a second screen)"; });
     const shipped = library.catalog.releases.filter(r => !r.retained);
     for (const [name, bytes] of library.onDisk()) if (shipped.some(r => name.startsWith(r.digest))) { const path = join(releaseLibrary(release), name); mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, bytes); }
     writeFileSync(join(release, "server", "room-catalog.json"), JSON.stringify(shipped.map(({ id, digest }) => ({ id, digest }))));
     writeFileSync(join(release, "server", "room-roles.json"), JSON.stringify(assetRoles()));
     writeFileSync(join(release, "server", "room-releases.json"), JSON.stringify(library.shipped));
   });
-  /** `damage`: the earlier rig build's (or `damaged`'s) release record cannot be read ("release"), or its folder cannot be loaded ("build"). */
-  async function installation(publicMode = false, local = false, damage?: "release" | "build", more: ReturnType<typeof earlier>[] = [], damaged?: ReturnType<typeof earlier>) {
+  /** `damage`: the earlier rig build's release record cannot be read ("release"), or its folder cannot be loaded ("build"). */
+  async function installation(publicMode = false, local = false, damage?: "release" | "build") {
     const dir = join(root, "data-" + n++), folder = join(dir, local ? "library-archive" : "public-library-v1");
     const put = (b: { digest: string; pin: string; payload: Map<string, Buffer>; release: Release }) => {
       for (const [name, bytes] of b.payload) { const path = join(folder, b.digest, name); mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, bytes); }
@@ -151,9 +148,9 @@ describe("a round of housekeeping", () => {
       mkdirSync(join(folder, "pins"), { recursive: true });
       writeFileSync(join(folder, "pins", createHash("sha256").update(b.pin).digest("hex") + ".json"), JSON.stringify({ id: b.pin, digest: b.digest }));
     };
-    put(rig); put(desk); more.forEach(put);
-    if (damage === "release") writeFileSync(join(releasesFolder(folder), (damaged ?? rig).release.digest + ".json"), "{\"damaged\":");
-    if (damage === "build") writeFileSync(join(folder, (damaged ?? rig).digest, "manifest.json"), "{\"damaged\":");
+    put(rig); put(desk);
+    if (damage === "release") writeFileSync(join(releasesFolder(folder), rig.release.digest + ".json"), "{\"damaged\":");
+    if (damage === "build") writeFileSync(join(folder, rig.digest, "manifest.json"), "{\"damaged\":");
     const lib = local ? await loadRoomLibrary(join(dir, "build")) : openPublicRoomLibrary(release, dir);
     let api = createRoomApi({ dataDir: dir, catalog: lib.catalog, publicMode });
     const post = async (path: string, body: unknown) => (await api.fetch(new Request("http://localhost/api/" + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify(body) }))).json() as Promise<any>;
@@ -175,13 +172,13 @@ describe("a round of housekeeping", () => {
     return { dir, lib, rig, desk, get, post, state, viewAt, project, made, scene, file, aged, under, api: () => api, archived: (d: string) => existsSync(join(folder, d)),
       restart() { api.close(); api = createRoomApi({ dataDir: dir, catalog: lib.catalog, publicMode }); }, close() { api.close(); } };
   }
-  test("a scene is written as the library of today reads it and the unused builds go; done again it changes nothing", async () => {
-    const s = await installation(true), before = s.aged(s.scene);
-    expect(await s.api().tidy()).toEqual({ moved: 1, limited: 0, renamed: 0, lost: 1, stay: 0, deleted: 2, kept: 0, unread: false, done: true });
-    const now = await s.state(s.scene);
-    expect([now.version, JSON.stringify(now.parts).includes("J_gone")]).toEqual([before.version + 1, false]);
-    expect(places(sceneView(now, s.lib.catalog))).toEqual(places(sceneView(before, s.lib.catalog)));
+  /** The release records in the archive's release store. */
+  const records = (s: { lib: Catalogue }) => readdirSync(releasesFolder(s.lib.catalog.archive!.folder)).filter(f => f.endsWith(".json")).sort();
+  test("at the start the builds this release does not ship go, with their releases, and nothing stored is written; the next start deletes nothing", async () => {
+    const s = await installation(true);
     expect([s.archived(s.rig.digest), s.archived(s.desk.digest)]).toEqual([false, false]);
+    expect(records(s)).not.toContain(s.rig.release.digest + ".json");
+    expect(records(s)).not.toContain(s.desk.release.digest + ".json");
     expect((await s.get("catalog")).releases.length).toBe(editions.length);
     expect((await s.get("catalog")).releases.some((r: { retained?: boolean }) => r.retained)).toBe(false);
     // the people's files are served at their own address, also after the other build with the same people went
@@ -190,88 +187,66 @@ describe("a round of housekeeping", () => {
     expect(rig.peopleUrl).not.toContain(rig.digest);
     expect(s.lib.files.has(rig.peopleUrl + "operator-m/operator-m.avatar.json")).toBe(true);
     expect(s.lib.files.has("/api/library/" + rig.digest + "/manikin/operator-m/operator-m.avatar.json")).toBe(false);
-    const files = s.under(join(s.dir, "projects")).map(f => readFileSync(f, "utf8"));
-    expect(await s.api().tidy()).toEqual({ moved: 0, limited: 0, renamed: 0, lost: 0, stay: 0, deleted: 0, kept: 0, unread: false, done: true });
+    // what the public health page says: how many builds went, nothing of the scenes
+    expect((await s.get("health")).store.house).toEqual({ deleted: 2 });
+    s.aged(s.scene);
+    const files = s.under(join(s.dir, "projects")).map(f => readFileSync(f, "utf8")), kept = records(s);
+    s.restart();
     expect(s.under(join(s.dir, "projects")).map(f => readFileSync(f, "utf8"))).toEqual(files);
-    // what the public health page may say: not how much there was to move
-    expect((await s.get("health")).store.house).toEqual({ stay: false, limited: false, kept: 0, unread: false, done: true, round: 2 });
+    expect([(await s.get("health")).store.house, records(s)]).toEqual([{ deleted: 0 }, kept]);
     s.close();
   }, 60_000);
-  test("a release record that cannot be read: a round deletes nothing, and the health says why (DESIGN-v6 section 7's gate scene, REVIEW-D B2)", async () => {
+  test("a release record that cannot be read keeps no build: both go, and the health still counts the record", async () => {
     const s = await installation(true, false, "release");
     expect((s.lib as { health(): { releases: { skipped: number } } }).health().releases.skipped).toBe(1);
-    expect(await s.api().tidy()).toMatchObject({ deleted: 0, kept: 2, unread: true, done: false });
-    expect([s.archived(s.rig.digest), s.archived(s.desk.digest)]).toEqual([true, true]);
-    expect((await s.get("health")).store.house).toMatchObject({ unread: true, done: false, kept: 2 });
-    // repaired while the server runs: the next round reads it, without a restart (REVIEW-D-2 m-g)
-    writeFileSync(join(releasesFolder(s.lib.catalog.archive!.folder), s.rig.release.digest + ".json"), canonical(s.rig.release));
-    expect(await s.api().tidy()).toMatchObject({ moved: 0, deleted: 2, unread: false, done: true });
-    expect((await s.get("health")).store.house).toMatchObject({ unread: false, done: true });
+    expect([s.archived(s.rig.digest), s.archived(s.desk.digest)]).toEqual([false, false]);
+    expect((await s.get("health")).store.house).toEqual({ deleted: 2 });
     s.close();
   }, 60_000);
-  test("while a release record cannot be read a round writes no scene, so no history is cleared for a fault that is repaired (REVIEW-D-COMPLETE-2 m-d)", async () => {
-    // the wall's earlier release cannot be read; the scene holds what the library of today takes: a round would write it and end its history
-    const s = await installation(false, false, "release", [wall], wall);
-    const display = (await s.viewAt(s.scene)).assets.find(i => i.release.startsWith("video-wall@1#"))!.id;
-    expect((await s.post("scenes/" + s.scene + "/command", { id: "parts.remove", args: { part: display } })).error).toBeUndefined();
-    s.aged(s.scene);
-    const text = readFileSync(s.file(s.scene), "utf8");
-    expect(await s.api().tidy()).toMatchObject({ moved: 0, stay: 0, deleted: 0, unread: true, done: false });
-    expect(readFileSync(s.file(s.scene), "utf8")).toBe(text);
-    expect((await s.get("health")).store.house).toMatchObject({ unread: true, done: false });
-    // repaired: the next round writes the scene, and, as any round that changes a scene, clears its history
-    writeFileSync(join(releasesFolder(s.lib.catalog.archive!.folder), wall.release.digest + ".json"), canonical(wall.release));
-    expect(await s.api().tidy()).toMatchObject({ moved: 1, unread: false, done: true });
-    expect(openFile(s.file(s.scene)).record.history.map((e: { command: string }) => e.command)).toEqual(["builds.current"]);
-    s.close();
-  }, 60_000);
-  test("a build whose folder cannot be loaded is kept while anything stored names its release: the name is read from its release record (REVIEW-D B2)", async () => {
+  test("a build whose folder cannot be loaded goes too, with its release", async () => {
     const s = await installation(true, false, "build");
     expect(s.lib.catalog.releases.some(r => r.id === s.rig.pin)).toBe(false);
-    writeFileSync(join(s.dir, "projects", "names.txt"), s.rig.release.digest);
-    expect(await s.api().tidy()).toMatchObject({ deleted: 1, kept: 1, unread: false });
-    expect([s.archived(s.rig.digest), s.archived(s.desk.digest)]).toEqual([true, false]);
+    expect([s.archived(s.rig.digest), s.archived(s.desk.digest)]).toEqual([false, false]);
+    expect(records(s)).not.toContain(s.rig.release.digest + ".json");
+    expect((await s.get("health")).store.house).toEqual({ deleted: 2 });
     s.close();
   }, 60_000);
-  test("a local installation changes nothing by itself; the public one begins after its time", async () => {
-    const here = await installation(); here.aged(here.scene); here.close();
-    const wait = async (publicMode: boolean, houseAfterMs?: number) => {
-      const api = createRoomApi({ dataDir: here.dir, catalog: here.lib.catalog, publicMode, houseAfterMs }), t = Date.now();
-      let health: any; do { await Bun.sleep(50); health = api.health(); } while (!health.house && Date.now() - t < 1500);
-      api.close(); return health.house;
-    };
-    expect(await wait(false)).toBeUndefined();
-    expect(here.archived(here.rig.digest)).toBe(true);
-    expect(await wait(true, 20)).toEqual({ stay: false, limited: false, kept: 0, unread: false, done: true, round: 1 });
-    expect(here.archived(here.rig.digest)).toBe(false);
-  }, 60_000);
-  test("a scene is seen with the library of today from the first moment, also while somebody has it open; a round writes what they see", async () => {
+  test("a local installation deletes its builds before too, from its own archive; one of another folder is left alone", async () => {
+    const s = await installation(false, true);
+    expect([s.archived(s.rig.digest), s.archived(s.desk.digest), (await s.get("health")).store.house]).toEqual([false, false, { deleted: 2 }]);
+    // an installation whose library lies outside its data folder (a tool's, a test's) deletes nothing of it
+    const elsewhere = join(root, "data-" + n++), api = createRoomApi({ dataDir: elsewhere, catalog: library.catalog });
+    expect(api.health().house).toEqual({ deleted: 0 });
+    api.close(); s.close();
+  }, 120_000);
+  test("a scene is seen with the library of today from the first moment, also while somebody has it open; its file is written so at its next change", async () => {
     const s = await installation(); s.aged(s.scene);
     const text = readFileSync(s.file(s.scene), "utf8"), seen = await s.viewAt(s.scene), reader = (await s.api().fetch(new Request("http://localhost/api/scenes/" + s.scene + "/live"))).body!.getReader();
     await reader.read();
     expect(seen.byId.get("station-a")!.pose).not.toHaveProperty("J_gone"); expect(readFileSync(s.file(s.scene), "utf8")).toBe(text);
-    expect(await s.api().tidy()).toMatchObject({ moved: 1, deleted: 2, kept: 0, done: true });
     expect(await s.viewAt(s.scene)).toEqual(seen);
-    const written = readFileSync(s.file(s.scene), "utf8"); expect(written).not.toBe(text);
-    expect(await s.api().tidy()).toMatchObject({ moved: 0, done: true }); expect(readFileSync(s.file(s.scene), "utf8")).toBe(written);
+    const at = seen.byId.get("station-b")!;
+    expect((await s.post("scenes/" + s.scene + "/command", { id: "parts.move", args: { part: "station-b", x: at.x + 0.1 } })).ok).toBe(true);
+    const stored = openFile(s.file(s.scene)).record;
+    expect([stored.history.map((e: { command: string }) => e.command), JSON.stringify(stored.scene).includes("J_gone")]).toEqual([["builds.current", "parts.move"], false]);
+    expect((await s.viewAt(s.scene)).byId.get("station-a")).toEqual(seen.byId.get("station-a"));
     await reader.cancel();
     s.close();
   }, 60_000);
-  test("a saved assessment is never changed: its scene is written by a round, and it replays to the same report", async () => {
+  test("a saved assessment is never changed: it replays to the same report with the library of today", async () => {
     const s = await installation();
     const command = (id: string, args: object = {}) => s.post("scenes/" + s.scene + "/command", { id, args });
     const saved = await command("assessment.run", { saveName: "Before" });
     expect(saved.ok).toBe(true);
     const file = s.under(join(s.dir, "projects")).find(f => f.endsWith("assessment.json"))!, text = readFileSync(file, "utf8");
     expect(text).not.toContain(s.rig.digest);
-    s.aged(s.scene);
-    expect(await s.api().tidy()).toMatchObject({ moved: 1, stay: 0, deleted: 2, kept: 0, done: true });
+    s.aged(s.scene); s.restart();
     expect(readFileSync(file, "utf8")).toBe(text);
     const replayed = await command("assessment.replay", { id: saved.result.saved.id });
     expect([replayed.ok, replayed.result.report, replayed.result.same]).toEqual([true, saved.result.report, true]);
     s.close();
   }, 60_000);
-  test("a named version is read as a scene is: a package carries it as today's library reads it, and a version can be restored after a round", async () => {
+  test("a named version is read as a scene is: a package carries it as today's library reads it, its file is left as it is, and it can be restored", async () => {
     const s = await installation(false, true);
     await s.project("project.save", { project: s.made.project, scene: s.scene, name: "Then" });
     s.aged(s.scene);
@@ -279,36 +254,30 @@ describe("a round of housekeeping", () => {
     v.scene.parts["station-a"].pose.J_gone = 0.1; writeFileSync(version, JSON.stringify(v));
     const pack = await s.project("project.export", { project: s.made.project });
     expect([Object.keys(pack).sort(), JSON.stringify(pack.project.versions).includes("J_gone")]).toEqual([["format", "project"], false]);
-    expect(await s.api().tidy()).toMatchObject({ moved: 2, lost: 2, stay: 0, deleted: 2, kept: 0, unread: false, done: true });   // the scene, the version
-    expect(readFileSync(version, "utf8")).not.toContain("J_gone");
+    s.restart();
+    expect(readFileSync(version, "utf8")).toContain("J_gone");
     const open = await s.project("project.open", { project: s.made.project }), state = await s.state(s.scene);
     expect((await s.project("project.restore", { project: s.made.project, version: open.versions[0].id, expectedVersion: state.version })).error).toBeUndefined();
+    expect(JSON.stringify((await s.state(s.scene)).parts).includes("J_gone")).toBe(false);
     s.close();
   }, 120_000);
-  test("what a component no longer has goes with the round, and is said: at the start, in the count and in the scene's history", async () => {
+  test("what a component no longer has is said before anything is written: in the start's count, on the scene's page, then in its history at its next change", async () => {
     const s = await installation(), second = (await s.project("project.scene", { project: s.made.project, template: "demo" })).scene as string;
-    s.aged(s.scene);
+    s.aged(s.scene); s.restart();
     const files = () => s.under(join(s.dir, "projects")).map(f => readFileSync(f, "utf8")), before = files();
     // the look at the start says so, before anything is written: a deploy goes back on it
     await s.api().selfCheck();
     expect([(await s.get("health")).store.selfCheck, files()]).toEqual([expect.objectContaining({ loses: 1, done: true }), before]);
-    expect(await s.api().tidy()).toMatchObject({ moved: 1, lost: 1, stay: 0, deleted: 2, kept: 0, done: true });
-    expect([s.scene, second].map(x => openFile(s.file(x)).record.history[0]?.cleared?.lost)).toEqual([["station-a: J_gone 0.1 has gone"], undefined]);
-    expect(readFileSync(s.file(s.scene), "utf8").split("J_gone").length).toBe(2);   // the line that says it
     // and its page is told
     const told = async (x: string) => { const m = await s.get("scenes/" + x + "/meta"); return m.lost && [m.lost.version === m.version, m.lost.what]; };
     expect([await told(s.scene), await told(second)]).toEqual([[true, ["station-a: J_gone 0.1 has gone"]], undefined]);
     for (const x of [s.scene, second]) expect(releasesIn(await s.viewAt(x))).not.toContain(s.rig.pin);
+    // the next change writes it, with the line that says it
+    const b = (await s.viewAt(s.scene)).byId.get("station-b")!;
+    expect((await s.post("scenes/" + s.scene + "/command", { id: "parts.move", args: { part: "station-b", x: b.x + 0.1 } })).ok).toBe(true);
+    expect([s.scene, second].map(x => openFile(s.file(x)).record.history[0]?.cleared?.lost)).toEqual([["station-a: J_gone 0.1 has gone"], undefined]);
+    expect(readFileSync(s.file(s.scene), "utf8").split("J_gone").length).toBe(2);   // the line that says it
     await s.api().selfCheck(); expect((await s.get("health")).store.selfCheck).toMatchObject({ loses: 0, done: true });
-    s.close();
-  }, 60_000);
-  test("a build that is named by a write during the search for names is not deleted", async () => {
-    const s = await installation(), round = s.api().tidy();
-    // while the round reads the files, a scene that was read already is written with the build's digest in it (an import could)
-    const write = async () => { for (let k = 0; k < 200; k++) { if (s.archived(s.rig.digest)) { const d = openFile(s.file(s.scene)); if (d.record.scene.name !== "x" + k) await s.project("scene.rename", { scene: s.scene, name: "rig " + s.rig.digest }); } await Bun.sleep(2); } };
-    await Promise.all([round, write()]);
-    expect([(await round).deleted, (await round).kept]).toEqual([1, 1]);
-    expect(s.archived(s.rig.digest)).toBe(true);
     s.close();
   }, 60_000);
 });

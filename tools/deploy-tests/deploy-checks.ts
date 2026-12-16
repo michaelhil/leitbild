@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, statSync, mkdtempSync, symlinkSync, writeFil
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { verifySite, verifyStored, routeProbe, switchBackRefusal, wipeGuard, flagsRefusal, FIRST_ROLLOUT, HEALTH_MS } from "../deploy.ts";
+import { verifySite, routeProbe, switchBackRefusal, wipeGuard, flagsRefusal, FIRST_ROLLOUT, HEALTH_MS } from "../deploy.ts";
 import { READS, currentVersion } from "../version.ts";
 import { serveFolder } from "../dist.ts";
 
@@ -21,11 +21,11 @@ const expect = (what: string, cond: boolean, detail = "") => { cond ? pass++ : f
 /** A stand-in Synergon server: answers /api/health with `status` and `revision()`, and the read-only scene API that the checks of the live
  *  site ask besides the health: the shared workspace, its tree, one scene's meta, the catalog and the command catalogue. `workspaces` false:
  *  no hierarchy (404), as the server of a release before it. `stored`: its health's counts of the stored data (default: all 0,
- *  every count reported, the first round of housekeeping done and checked after). */
+ *  every count reported, the check of the stored data done). */
 const WS = "00000000-0000-4000-8000-000000000001", PROJECT = "6f1c2a3e-5b7d-4c9a-8e0f-1a2b3c4d5e6f", SCENE = "7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f70";
-// the public site's health: no count that grows with the store, yes or no instead (selfCheck.loses, house.stay and
-// limited); a local server gives the numbers
-const STORED = { library: { releases: { releases: 12, skipped: 0 } }, store: { skipped: { projects: false, scenes: false, workspaces: false }, selfCheck: { unreadable: false, loses: false, round: 1, done: true }, house: { stay: false, limited: false, kept: 0, done: true, scenesOpen: false, round: 1 } } };
+// the public site's health: no count that grows with the store, yes or no instead (selfCheck.loses, unreadable); a local
+// server gives the numbers
+const STORED = { library: { releases: { releases: 12, skipped: 0 } }, store: { skipped: { projects: false, scenes: false, workspaces: false }, selfCheck: { unreadable: false, loses: false, done: true }, house: { deleted: 0 } } };
 function fakeApi(status: () => number, revision: () => string, workspaces = true, stored: object = STORED) {
   return Bun.serve({ port: 0, hostname: "127.0.0.1", fetch(req) {
     const p = new URL(req.url).pathname;
@@ -167,35 +167,6 @@ for (const [name, stored, ok, detail, back] of [
   const c = r.get("server: every stored scene opens");
   expect(`the stored data check ${ok ? "passes" : "fails, is required"} and says ${detail}`, c?.ok === ok && c.required && c.detail === detail, c?.detail);
   s.server.stop(true); api.stop(true);
-}
-// 9b. after the first round of housekeeping (`deploy --stored`): passes when the check after that round is done, waits otherwise
-{
-  const good = fakeApi(() => 200, () => version.revision), early = fakeApi(() => 200, () => version.revision, true, { ...STORED, store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, round: 0 } } });
-  const ok = await verifyStored(`http://127.0.0.1:${good.port}/`, 3000), wait = await verifyStored(`http://127.0.0.1:${early.port}/`, 3000);
-  console.log("9b. the stored data after the first round");
-  expect("passes after the round and its check", ok.ok && ok.detail === "ok", ok.detail);
-  expect("fails while the check after the round has not run", !wait.ok && /was not done after 3 s/.test(wait.detail), wait.detail);
-  good.stop(true); early.stop(true);
-  // a round that stopped, or one in which a scene stays on its build, or a release that does not report a count: each fails, by name
-  const store = STORED.store;
-  for (const [name, st, detail] of [
-    ["a round that stopped on an error", { ...store, house: { ...store.house, done: false, stopped: "error" } }, "store.house.done false, store.house.stopped \"error\""],
-    ["a scene stays on its build", { ...store, house: { ...store.house, stay: true } }, "store.house.stay: some stay on their builds"],
-    ["a local server's numbers: one stays", { ...store, selfCheck: { ...store.selfCheck, loses: 0 }, house: { ...store.house, stay: 1 } }, "store.house.stay 1"],
-    ["a release without the count of what it would take", { ...store, selfCheck: { unreadable: 0, round: 1, done: true } }, "store.selfCheck.loses not reported"],
-  ] as const) {
-    const api = fakeApi(() => 200, () => version.revision, true, { ...STORED, store: st });
-    const c = await verifyStored(`http://127.0.0.1:${api.port}/`, 3000);
-    expect(`fails: ${name}`, !c.ok && c.detail === detail, c.detail);
-    api.stop(true);
-  }
-  // a round not done: it waits, says so, and fails when the time is up
-  {
-    const open = fakeApi(() => 200, () => version.revision, true, { ...STORED, store: { ...store, house: { ...store.house, done: false } } }), said: string[] = [];
-    const c = await verifyStored(`http://127.0.0.1:${open.port}/`, 3000, { say: l => said.push(l) });
-    expect("waits for a round that is not done and says so", !c.ok && /was not done after 3 s; a round not done/.test(c.detail) && said.length === 1 && /a round not done/.test(said[0]!), c.detail + " | " + said.join(" | "));
-    open.stop(true);
-  }
 }
 // 10. the way back of a failed deploy: never to a release that cannot read what the failed one may have written
 {

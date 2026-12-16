@@ -80,7 +80,7 @@ export async function buildRoomRelease(out: string, revision?: string) {
   const tmp = mkdtempSync(join(tmpdir(), "synergon-room-assets-"));
   try {
     // the library keeps earlier builds in <dirname(buildDir)>/library-archive: inside this release's own temporary folder,
-    // so a release ships only its own editions (scenes pinned to earlier ones resolve from the server's own archive);
+    // so a release ships only its own editions;
     // with tmp itself as buildDir that archive was the system temp folder, shared by every checkout on the machine
     const { catalog, files, onDisk, shipped, cards } = await loadRoomLibrary(join(tmp, "build"));
     // the component page (the proxy serves a folder's index.html), its cards and its pictures

@@ -35,8 +35,8 @@ export interface Version {
  *    2. at least a day later, the release that writes it: add the name to WRITES. A failed deploy then goes back to release 1
  *       and no further.
  *  Both lists drop the name with the next release after that. (`content` and `layers` went on 2026-12-02: every release that can
- *  still be live reads them.) Nothing converts stored data in the first ten minutes after a start (server/housekeeping.ts), so that a
- *  failed deploy can go back.
+ *  still be live reads them.) No start converts a stored scene: one is written in the form of today only at its next change
+ *  (server/housekeeping.ts deletes only builds this release does not ship), so that a failed deploy can go back.
  *
  *  Not every new field needs a name. The releases a scene or a named version names (`pins` in its file, component library
  *  step 4) are none: the release before reads such a file as one without them, opens and restores it, and writes a scene back

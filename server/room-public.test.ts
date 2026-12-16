@@ -194,23 +194,26 @@ describe("the library's files", () => {
     expect(new Set(await ask(s, demo.slice(0, 64), "198.51.108.1"))).toEqual(new Set([200]));
     await s.stop();
   }, 60_000);
-  test("opening many editions again and again leaves the server's memory bounded", async () => {
+  test("the archive's earlier builds go at the start; opening many editions again and again leaves the server's memory bounded", async () => {
     const dir = data("editions"); let s = await start(dir); await s.stop();
-    const rig = pins.find(p => p.id.startsWith("rig-b@"))!, from = join(releaseLibrary(release), rig.digest), archive = join(dir, "scene-1", "public-library-v1"), editions = [rig];
-    const names = JSON.parse(readFileSync(join(from, "inventory.json"), "utf8")).map((f: { path: string }) => f.path) as string[];
+    const inventory = (digest: string) => JSON.parse(readFileSync(join(releaseLibrary(release), digest, "inventory.json"), "utf8")).map((f: { path: string }) => f.path) as string[];
+    const rig = pins.find(p => p.id.startsWith("rig-b@"))!, from = join(releaseLibrary(release), rig.digest), archive = join(dir, "scene-1", "public-library-v1"), earlier: string[] = [];
+    const names = inventory(rig.digest);
     for (let k = 1; k <= 5; k++) {
-      // a rebuilt rig as the archive has many of: one changed description, the same person files
+      // a rebuilt rig as the archive had many of: one changed description, the same person files
       const payload = new Map(names.map(n => [n, readFileSync(join(from, n))]));
       payload.set("manifest.json", Buffer.concat([payload.get("manifest.json")!, Buffer.from("\n".repeat(k))]));
       const { bytes, digest } = releaseInventory(payload), id = "rig-b@1#" + digest;
       for (const n of names) { const path = join(archive, digest, n); mkdirSync(dirname(path), { recursive: true }); if (n === "manifest.json") writeFileSync(path, payload.get(n)!); else linkSync(join(from, n), path); }
       writeFileSync(join(archive, digest, "inventory.json"), bytes);
       writeFileSync(join(archive, "pins", createHash("sha256").update(id).digest("hex") + ".json"), JSON.stringify({ id, digest }));
-      editions.push({ id, digest });
+      earlier.push(digest);
     }
     s = await start(dir);
+    expect([(await s.get("health")).body.store.house, earlier.filter(d => readdirSync(archive).includes(d))]).toEqual([{ deleted: 5 }, []]);
     const resident = () => Number(Bun.spawnSync(["ps", "-o", "rss=", "-p", String(s.p.pid)]).stdout.toString()) / 1024;
-    const round = async () => { for (const e of editions) for (const encoding of ["zstd", "gzip"]) expect(new Set(await ask(s, names.map(n => address(e.digest, n)), ip(), encoding))).toEqual(new Set([200])); };
+    const editions = [rig, ...pins.filter(p => p !== rig).slice(0, 5)];
+    const round = async () => { for (const e of editions) for (const encoding of ["zstd", "gzip"]) expect(new Set(await ask(s, inventory(e.digest).map(n => address(e.digest, n)), ip(), encoding))).toEqual(new Set([200])); };
     await round();
     const first = resident();
     await round(); await round();
@@ -267,8 +270,8 @@ describe("damaged and newer files", () => {
       const { library, store } = health;
       expect({ library: library.skipped, store: store.skipped, repaired: library.repaired }).toEqual({ library: { ...none.library, ...expected.library }, store: { ...none.store, ...expected.store }, repaired: expected.repaired ?? 0 });
       // what could not be read is public, how much the site holds is not
-      expect(Object.keys(store).sort()).toEqual(["selfCheck", "skipped"]);
-      expect(Object.keys(store.selfCheck).sort()).toEqual(["done", "loses", "round", "unreadable"]);
+      expect(Object.keys(store).sort()).toEqual(["house", "selfCheck", "skipped"]);
+      expect(Object.keys(store.selfCheck).sort()).toEqual(["done", "loses", "unreadable"]);
       expect(store.selfCheck.done).toBe(true);
       expect([typeof store.selfCheck.unreadable, store.selfCheck.loses]).toEqual(["boolean", false]);
       expect(store.selfCheck.unreadable).toBe(expected.store !== undefined && "scenes" in expected.store);

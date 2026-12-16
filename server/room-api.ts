@@ -22,7 +22,7 @@ import { roomMcp } from "./room-mcp.ts";
 import { LiveEncoder, LiveEvent } from "./live-stream.ts";
 import { takes } from "./compress.ts";
 import { lockDataFolder } from "./data-lock.ts";
-import { keepHouse, type House } from "./housekeeping.ts";
+import { keepHouse } from "./housekeeping.ts";
 
 
 interface RoomApiOptions {
@@ -42,10 +42,6 @@ interface RoomApiOptions {
   visitorOf?: (req: Request) => string | undefined;
   /** The apps and allowed sites of live screen content; the committed server/live-apps.json when absent. */
   apps?: LiveApps;
-  /** When the housekeeping begins after the start: on the public site LIMITS.houseAfterMs (shorter in tests). A local
-   *  installation has none unless this is given: the owner's rule of 2026-12-02 is about the server, and a person's own projects
-   *  and the builds they use are not changed or deleted unasked. `tidy` does one round there. */
-  houseAfterMs?: number;
   /** What a new installation's furnished example and its demo.open are: the demo (a control room, the default) or the
    *  small room (on the server of a check written for the small room's layout). */
   example?: "demo" | "small";
@@ -102,9 +98,11 @@ async function body(req: Request, limit: number = LIMITS.bodyBytes): Promise<unk
   } finally { clearTimeout(timer); reader.releaseLock(); }
 }
 
-export function createRoomApi({ dataDir, catalog, publicMode = false, standardsPath, checksPath, allowCreate, admit, liveLimit, visitorOf, apps = loadLiveApps({ public: publicMode }), example = "demo", houseAfterMs = publicMode ? LIMITS.houseAfterMs : undefined, revision }: RoomApiOptions) {
+export function createRoomApi({ dataDir, catalog, publicMode = false, standardsPath, checksPath, allowCreate, admit, liveLimit, visitorOf, apps = loadLiveApps({ public: publicMode }), example = "demo", revision }: RoomApiOptions) {
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   const unlock = lockDataFolder(dataDir);   // a second process on the same folder is refused: the two would lose each other's edits
+  // once, at the start: the builds this release does not ship go (server/housekeeping.ts)
+  const house = keepHouse(dataDir, catalog);
   // Each open scene's viewers, and the event they were last sent (the next one is compressed against it, once for all).
   const listeners = new Map<string, { send: Set<(event: LiveEvent) => void>; last: LiveEvent | null }>();
   // Live screen content: what each open viewer reports per screen, by its stream's private token (memory only).
@@ -368,25 +366,12 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
       return fail(500, "internal", "The room request could not be completed.");
     }
   }
-  let closed = false, house: House | undefined, round: Promise<House> | undefined, rounds = 0, checking = false;
-  /** One round of housekeeping (server/housekeeping.ts); the next is set when something is left to do. After every round
-   *  the stored data's check runs again (when it ran at the start), so that /api/health says what the data is now, and which
-   *  round it follows (`selfCheck.round`, `house.round`): after every round, not only
-   *  one that wrote, so that a check after the deploy can wait for that number. Rounds repeat only while something is left. */
-  const tidy = () => round ??= keepHouse({ dataDir, catalog, store: projects, stopped: () => closed }).then(done => {
-    house = done; round = undefined; rounds++;
-    if (checking) void projects.selfCheck(LIMITS.selfCheckPauseMs, () => closed, rounds);
-    if (!done.done) later();
-    return done;
-  });
-  const later = () => { if (!closed && houseAfterMs !== undefined) setTimeout(() => { if (!closed) void tidy(); }, houseAfterMs).unref?.(); };
-  later();
+  let closed = false;
   // The public health says no count that grows with how much the site holds (how much it is used is nobody's business): of the
-  // store, yes or no, also of what could not be read (server/project-store.ts health); its only numbers are the round and those of
-  // the builds and releases (house.kept, library). It hides counts, not timing: how long a check or a round takes grows with the
-  // store, as the check at the start did before releases.
-  const health = () => ({ ...projects.health(), ...(house ? { house: { ...(publicMode ? { stay: house.stay > 0, limited: house.limited > 0, kept: house.kept, unread: house.unread, done: house.done, ...(house.stopped ? { stopped: house.stopped } : {}) } : house), round: rounds } } : {}) });
-  return { fetch, /** what was left out because it could not be read, as counts */ health, tidy,
-    selfCheck: () => { checking = true; return projects.selfCheck(LIMITS.selfCheckPauseMs, () => closed, rounds); },
+  // store, yes or no, also of what could not be read (server/project-store.ts health); its only numbers are those of the builds
+  // and releases (house.deleted, library). It hides counts, not timing: how long the check takes grows with the store.
+  const health = () => ({ ...projects.health(), house });
+  return { fetch, /** what was left out because it could not be read, as counts */ health,
+    selfCheck: () => projects.selfCheck(LIMITS.selfCheckPauseMs, () => closed),
     close() { closed = true; for (const stop of [...ends]) stop(); unlock(); } };
 }

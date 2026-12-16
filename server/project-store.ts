@@ -15,9 +15,6 @@ import { id, inspectPackage, invalid, makePackage, markdown, name, object, Proje
 
 /** A scene's file: its record, whose scene of parts names the editions it uses, read with the library of today. */
 export interface StoredScene { portableId: string; sourceRevision: number; record: RoomRecord }
-/** What one step of the housekeeping did to a stored scene or named version. `lost`: how many things went, because their
- *  component no longer has them. */
-export interface Renewal { state: "same" | "moved" | "stays" | "unreadable"; limited: number; renamed?: number; lost?: number; why?: string }
 /** What an address /workspaces/{id} of a workspace, project or scene resolves to (see ProjectStore.link). */
 export interface LinkTarget { kind:"workspace"|"project"|"scene"; id:string; name:string; path:string; opens:{scene:{id:string;name:string};project:{id:string;name:string};workspace:{id:string;name:string}} }
 interface Location extends ProjectSummary { copiedFrom?:string; dir: string; device: number; inode: number; workspaces: string[] }
@@ -50,10 +47,7 @@ function load(file:string) {
   if (!lstatSync(file).isFile()) throw invalid("Expected a regular file at " + file);
   return readFileSync(file,"utf8");
 }
-/** Who looks at everything that is written while builds are being deleted (server/housekeeping.ts). */
-const watchers = new Set<(text:string)=>void>();
 function atom(file:string, content:string) {
-  for(const look of watchers) look(content);
   const tmp = join(dirname(file),".write-" + randomUUID());
   const fd = openSync(tmp,"wx",0o600);
   try {
@@ -112,18 +106,17 @@ export class ProjectStore {
   health() {
     const skipped=this.skippedCounts(), c=this.checked;
     const say=(n:number)=>this.publicMode?n>0:n;
-    const selfCheck=c&&{...(this.publicMode?{}:{scenes:c.scenes,versions:c.versions}),unreadable:say(c.scenes+c.versions-c.readable),loses:say(c.loses),round:c.round,done:c.done};
+    const selfCheck=c&&{...(this.publicMode?{}:{scenes:c.scenes,versions:c.versions}),unreadable:say(c.scenes+c.versions-c.readable),loses:say(c.loses),done:c.done};
     const told=Object.fromEntries(Object.entries(skipped).map(([k,n])=>[k,say(n)])) as Record<Kind,number|boolean>;
     return {...(this.publicMode?{}:{projects:this.index.size,scenes:this.sceneCount()}),skipped:told,...(selfCheck?{selfCheck}:{})};
   }
-  private checked?:{scenes:number;versions:number;readable:number;loses:number;round:number;done:boolean};
+  private checked?:{scenes:number;versions:number;readable:number;loses:number;done:boolean};
   /** How many files of each kind could not be read, also where the public health says yes or no. */
   private skippedCounts() { const skipped:Record<Kind,number>={projects:0,scenes:0,workspaces:0}; for(const kind of this.problems.values()) skipped[kind]++; return skipped; }
   /** Opens every stored scene and named version once, one at a time with a pause between, so that /api/health can say how many
-   *  this release reads before anyone asks for them. Changes nothing. `round`: the housekeeping round it follows (0: the start;
-   *  room-api.ts runs it again after a round that wrote something). A check started later ends this one. */
-  async selfCheck(pauseMs:number,stopped:()=>boolean,round=0) {
-    const found:NonNullable<typeof this.checked>={scenes:0,versions:0,readable:0,loses:0,round,done:false};
+   *  this release reads before anyone asks for them. Changes nothing. A check started later ends this one. */
+  async selfCheck(pauseMs:number,stopped:()=>boolean) {
+    const found:NonNullable<typeof this.checked>={scenes:0,versions:0,readable:0,loses:0,done:false};
     this.checked=found; this.registry();
     const pause=()=>new Promise<void>(go=>setTimeout(go,pauseMs).unref?.()), over=()=>stopped() || this.checked!==found;
     // the scene as its file has it: the one read follows the library already, so only the file says what that takes
@@ -298,7 +291,7 @@ export class ProjectStore {
     if (allow && !allow()) throw new ProjectError("rate_limited","The creation limit has been reached. Try again later.","Use a workspace or scene you already have, or a local installation.",429);
   }
   /** A scene as everybody sees it: read with the library of today (scene-today.ts), from the first moment of a release. Its
-   *  file is written so at its next change, or by a round. */
+   *  file is written so at its next change. */
   private scene(p:Location, ws:string):StoredScene {
     const s=this.stored(p,ws), record=this.current(s.record);
     return record===s.record ? s : {...s,sourceRevision:record.doc.version,record};
@@ -394,35 +387,6 @@ export class ProjectStore {
   edit(ws:string, mutate:(old:RoomRecord)=>RoomRecord) {
     const stored=this.open(ws), record=mutate(stored.record);
     return record===stored.record?record:this.save(stored,record);
-  }
-  /** Called with everything the store writes, until the returned function is called. */
-  watch(look:(text:string)=>void) { watchers.add(look); return ()=>{watchers.delete(look);}; }
-  /** Every stored scene and named version, each with the step that brings it to the current builds. `file`: the file a
-   *  scene or a named version is stored in. */
-  renewals():{scene?:string;file:string;renew:()=>Renewal}[] {
-    return [...this.index.values()].flatMap(p=>[
-      ...p.workspaces.map(ws=>({scene:ws,file:join(p.dir,"scenes",ws+".json"),renew:()=>this.renewScene(ws)})),
-      ...fileIds(join(p.dir,"versions")).map(v=>({file:join(p.dir,"versions",v+".json"),renew:()=>this.renewVersion(p,v)}))]);
-  }
-  /** Writes what everybody sees already, so nobody who has the scene open notices. */
-  private renewScene(ws:string):Renewal {
-    const p=this.owner(ws);
-    if(!p || !this.readable(p,ws)) return {state:"unreadable",limited:0};
-    const stored=this.stored(p,ws), record=this.current(stored.record);
-    if(record===stored.record) return {state:"same",limited:0};
-    this.writeScene(join(p.dir,"scenes",ws+".json"),{portableId:stored.portableId,sourceRevision:record.doc.version},record);
-    return {state:"moved",limited:0,lost:record.history[0]?.cleared?.lost?.length ?? 0};
-  }
-  private renewVersion(p:Location, v:string):Renewal {
-    const path=join(p.dir,"versions",v+".json");
-    if(!existsSync(path)) return {state:"same",limited:0};
-    // as the self-check reads it: a version whose scene is not as a stored scene's must be is not read
-    let raw, record:RoomRecord;
-    try { raw=JSON.parse(load(path)); record=this.versionRecord(raw); } catch { return {state:"unreadable",limited:0}; }
-    const version={id:String(raw.id),name:String(raw.name)}, {doc,lost}=followDoc(record.doc,this.catalog);
-    if(doc===record.doc) return {state:"same",limited:0};
-    this.writeVersion(path,version,doc);
-    return {state:"moved",limited:0,lost:lost.length};
   }
   private snapshot(p:Location):ProjectSnapshot {
     const assessment=this.attachment(p);

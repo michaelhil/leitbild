@@ -112,9 +112,9 @@ export async function buildEdition(edition: { asset: string; version: string }, 
   if (!built.ok) throw new Error(name + ": " + built.messages.join("\n"));
 }
 
-/** Builds the current editions from source (buildEdition). Earlier builds stay in <data>/library-archive until the stored scenes have
- *  followed to the current ones (server/housekeeping.ts); one that a scene or a saved assessment still needs is kept and
- *  marked retained. */
+/** Builds the current editions from source (buildEdition). The build of the previous start is kept in <data>/library-archive
+ *  and opened marked retained; the start of the scene API deletes it there with its releases, when the archive lies in its
+ *  data folder (server/housekeeping.ts). */
 export async function loadRoomLibrary(buildDir: string) {
   const roles = assetRoles(), library = createRoomLibrary({ roles });
   const archive = join(dirname(buildDir), "library-archive"), current = new Set<string>(), frozen: Release[] = [], made: BuiltEdition[] = [];
@@ -127,7 +127,7 @@ export async function loadRoomLibrary(buildDir: string) {
       renameSync(stage, join(archive, digest));
     } finally { rmSync(stage, { recursive: true, force: true }); }
   };
-  // The build left by the previous start may be what saved scenes are pinned to: keep it before rebuilding.
+  // The build left by the previous start, kept before rebuilding as the build before (housekeeping deletes it).
   for (const edition of toBuild) {
     const { asset, version } = edition, name = asset + "@" + version, dir = join(buildDir, name);
     const glb = join(dir, asset + ".glb"), manifest = join(dir, asset + ".manifest.json");
@@ -168,11 +168,9 @@ export async function loadRoomLibrary(buildDir: string) {
     discard(digest) {
       if (shipped.has(digest)) throw new Error("A current edition is never discarded");
       // its releases go with it
-      const pin = library.catalog.releases.find(r => r.digest === digest)?.id;
-      if (pin) store.drop(pin);
+      store.drop(digest);
       library.remove(digest); rmSync(join(archive, digest), { recursive: true, force: true });
     },
-    releases: () => store.releases(),
   };
   const store = openEditions(releasesFolder(archive), frozen);
   library.catalog.editions = store.editions;

@@ -1,5 +1,5 @@
-// Only descriptors shipped by dist can admit an edition to this archive. Each published
-// public pin survives release pruning; private project packages never enter this directory.
+// Only descriptors shipped by dist can admit an edition to this archive; one this release does not ship is opened marked
+// retained, and the start of the scene API deletes it (server/housekeeping.ts). Private project packages never enter here.
 // A damaged or newer edition or receipt is left out and counted (/api/health), it never stops the server: one flipped byte
 // in an edition nobody used did (data review S6, 2026-12-02). An edition this release ships is put right from the release.
 import { createHash } from "node:crypto";
@@ -104,12 +104,12 @@ export function openPublicRoomLibrary(release: string, data: string) {
     discard(digest) {
       if (shipped.some(p => p.digest === digest)) throw new Error("A shipped edition is never discarded");
       const item = catalog.releases.find(r => r.digest === digest), gone = join(archive, ".gone-" + digest);
-      if (item) { serve(item, true); remove(digest); editions.drop(item.id); for (const other of catalog.releases) if (other.peopleUrl === item.peopleUrl && other.peopleUrl) serve(other); }
+      editions.drop(digest);
+      if (item) { serve(item, true); remove(digest); for (const other of catalog.releases) if (other.peopleUrl === item.peopleUrl && other.peopleUrl) serve(other); }
       // the receipt first: a start after a kill in between finds a folder nobody asks for, not a receipt without its folder
       for (const name of readdirSync(receipts)) if (readFileSync(join(receipts, name), "utf8").includes(digest)) rmSync(join(receipts, name), { force: true });
       renameSync(join(archive, digest), gone); rmSync(gone, { recursive: true, force: true });
     },
-    releases: () => editions.releases(),
   };
   return { catalog, files, health: () => ({ editions: catalog.releases.length, kept: catalog.releases.filter(r => r.retained).length, skipped, repaired, releases: editions.health() }) };
 }

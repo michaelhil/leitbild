@@ -161,8 +161,8 @@ export interface RoomRelease {
   /** Where the person packages of a release that has them are served (operator-m/operator-m.avatar.json under it): the digest
    *  of those files, so that a station built again does not make every browser fetch the people again. */
   peopleUrl?: string;
-  /** An earlier build, for the stored scenes or saved assessments that still need it and only for them (server/housekeeping.ts):
-   *  it cannot be placed. Normally no build is. */
+  /** A build this release does not ship, between the library's opening and the start's housekeeping, which deletes it
+   *  (server/housekeeping.ts): it cannot be placed. */
   retained?: boolean;
   /** Its ports (connection points), when it has any. */
   ports?: RoomPort[];
@@ -191,11 +191,8 @@ export interface RoomArchive {
   folder: string;
   /** Every build on the disk that this release does not ship. */
   old(): string[];
-  /** Deletes a build from the disk, the catalogue and the served files. */
+  /** Deletes a build from the disk, the catalogue and the served files, and its releases (at the start: server/housekeeping.ts). */
   discard(digest: string): void;
-  /** The release store as housekeeping reads it: for every release record that can be read, its digest and the digest of
-   *  its build; and how many records could not be read (none is deleted while any is: DESIGN-v6 section 7). */
-  releases(): { named: Map<string, string>; skipped: number };
 }
 export interface RoomCatalog {
   archive?: RoomArchive;

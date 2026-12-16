@@ -2,8 +2,8 @@
 // package (shared/components/src/release.ts): what the asset's component.toml and the build's lifted view say, a lock of every
 // type it reaches, the GLB's checksum, the release format, and the build's own pin (<asset>@<version>#<build digest>) as its
 // second key (`build`). A scene names editions only and is read with the library of today (server/scene-today.ts).
-// The releases lie in <archive>/releases/<digest>.json, inside the folder the housekeeping never reads for names; a release
-// goes with its build (the archive's discard).
+// The releases lie in <archive>/releases/<digest>.json; a release goes with its build (the archive's discard, at the start:
+// server/housekeeping.ts).
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { canonical, open, type Release } from "../shared/components/src/index.ts";
@@ -27,39 +27,30 @@ export function openEditions(folder: string, shipped: Release[]) {
     const tmp = join(folder, "." + r.digest + "." + process.pid + ".tmp");
     try { writeFileSync(tmp, text); renameSync(tmp, file); } finally { rmSync(tmp, { force: true }); }
   }
-  const byDigest = new Map<string, Release>(), told = new Set<string>();
+  const byDigest = new Map<string, Release>();
   let skipped = 0;
-  // every record not yet read, read and verified; one that cannot be is counted (and logged once). At the start, and again
-  // at each round's look at the records (releases()), so that a record repaired while the server runs is read then, and the
-  // round no longer reports it unread (REVIEW-D-2 m-g)
-  const read = () => {
-    skipped = 0;
-    for (const name of readdirSync(folder)) {
-      const digest = name.slice(0, 64);
-      if (!FILE.test(name) || byDigest.has(digest)) continue;
-      try {
-        const raw = JSON.parse(readFileSync(join(folder, name), "utf8")), ok = open(raw, { id: typeof raw?.id === "string" ? raw.id : "?", digest });
-        if ("problem" in ok) throw new Error(ok.problem);
-        byDigest.set(digest, ok.release);
-      } catch (e) {
-        skipped++;
-        if (!told.has(digest)) { told.add(digest); console.error(JSON.stringify({ skipped: "releases", what: digest, why: String(e instanceof Error ? e.message : e).slice(0, 300) })); }
-      }
+  // every record read and verified; one that cannot be is counted and logged
+  for (const name of readdirSync(folder)) {
+    const digest = name.slice(0, 64);
+    if (!FILE.test(name)) continue;
+    try {
+      const raw = JSON.parse(readFileSync(join(folder, name), "utf8")), ok = open(raw, { id: typeof raw?.id === "string" ? raw.id : "?", digest });
+      if ("problem" in ok) throw new Error(ok.problem);
+      byDigest.set(digest, ok.release);
+    } catch (e) {
+      skipped++;
+      console.error(JSON.stringify({ skipped: "releases", what: digest, why: String(e instanceof Error ? e.message : e).slice(0, 300) }));
     }
-  };
-  read();
+  }
   const ships = new Set(shipped.map(r => r.digest)), editions = editionsOver(byDigest, shipped);
-  const buildDigest = (build: string) => build.slice(build.lastIndexOf("#") + 1);
   return {
     editions,
-    /** Deletes the releases of a build that goes (never a shipped one). */
+    /** Deletes the releases of a build that goes, by the build's digest (never a shipped release), also of a build whose
+     *  folder could not be opened. */
     drop(build: string) {
-      for (const [digest, r] of byDigest) if (r.build === build && !ships.has(digest)) { byDigest.delete(digest); rmSync(join(folder, digest + ".json"), { force: true }); }
+      for (const [digest, r] of byDigest) if (r.build?.endsWith("#" + build) && !ships.has(digest)) { byDigest.delete(digest); rmSync(join(folder, digest + ".json"), { force: true }); }
     },
     health: () => ({ releases: byDigest.size, skipped }),
-    /** Every release record that could be read, by digest: the digest of its build, whether that build is in the catalogue
-     *  or not (REVIEW-D B2). And how many records could not be read. */
-    releases: () => (read(), { named: new Map([...byDigest.values()].flatMap(r => r.build ? [[r.digest, buildDigest(r.build)] as const] : [])), skipped }),
   };
 }
 

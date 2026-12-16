@@ -84,9 +84,10 @@ describe("the releases of the editions", () => {
     expect(again.health()).toEqual({ releases: 1, skipped: 0 });
     expect(readFileSync(file, "utf8")).toBe(text);
     // the releases of a build go with it, but never one that ships
-    again.drop(r.build!);
+    const build = r.build!.slice(r.build!.lastIndexOf("#") + 1);
+    again.drop(build);
     expect(existsSync(file)).toBe(true);
-    openEditions(folder, []).drop(r.build!);
+    openEditions(folder, []).drop(build);
     expect(existsSync(file)).toBe(false);
   });
 });
@@ -221,13 +222,13 @@ describe("a store", () => {
     const viewAt = async (id: string) => viewOf({ doc: await state(id) }, lib.catalog);
     return { dir, lib, api, post, get, state, viewAt, made, scene: made.scene as string, file, stored };
   }
-  /** Everything the public health says of the round and the stored data, as it is asked every 2 ms until `until`. */
+  /** Everything the public health says of the start and the stored data, as it is asked every 2 ms until `until`. */
   async function watch(api: ReturnType<typeof createRoomApi>, until: (h: any) => boolean) {
     const seen: unknown[] = [];
     for (let h: any = api.health(); ; await Bun.sleep(2), h = api.health()) { seen.push(h.house, h.selfCheck, h.skipped); if (until(h)) return seen; }
   }
-  /** A public health says no number that grows with the store: yes or no, but the round, the builds kept and the stop. */
-  const noCount = (seen: unknown[]) => seen.every(x => x === undefined || typeof x === "boolean" || Object.entries(x as object).every(([k, v]) => typeof v === "boolean" || ["round", "kept", "stopped"].includes(k)));
+  /** A public health says no number that grows with the store: yes or no, but the builds deleted and the stop. */
+  const noCount = (seen: unknown[]) => seen.every(x => x === undefined || typeof x === "boolean" || Object.entries(x as object).every(([k, v]) => typeof v === "boolean" || ["deleted", "stopped"].includes(k)));
   test("a new project's demo scene is newRoom's scene of parts, its three workstations kept (REVIEW-E4 I-1)", async () => {
     const s = await installation(), workstations = (id: string) => Object.keys(s.stored(id).record.scene.parts).filter(k => k.startsWith("workstation-"));
     const created = (await s.post("projects/command", { id: "project.create", args: { name: "Demo study", template: "demo" } })).scene as string;
@@ -235,26 +236,31 @@ describe("a store", () => {
     for (const id of [s.scene, created, demo]) expect(workstations(id)).toEqual(["workstation-a", "workstation-b", "workstation-s"]);
     s.api.close();
   }, 120_000);
-  test("the public health says yes or no, before and after a round, of a scene the library takes something from and of one it cannot read", async () => {
+  test("the public health says yes or no of a scene the library takes something from, before and after its next change, and of one it cannot read", async () => {
     const s = await installation();
     const d = s.stored(s.scene);
     ghostIn(d.record); writeFileSync(s.file(s.scene), JSON.stringify(d));
     const other = (await s.post("projects/command", { id: "project.scene", args: { project: s.made.project, template: "demo" } })).scene as string;
     s.api.close();
-    const pub = createRoomApi({ dataDir: s.dir, catalog: s.lib.catalog, publicMode: true, houseAfterMs: 100_000 });
+    const pub = createRoomApi({ dataDir: s.dir, catalog: s.lib.catalog, publicMode: true });
     void pub.selfCheck();
     const first = await watch(pub, h => h.selfCheck?.done === true);
     expect(pub.health().selfCheck).toMatchObject({ unreadable: false, loses: true });
-    // the round writes the scene as the library of today reads it, without the part: the check after it finds nothing to take
-    const round = pub.tidy(), seen = await watch(pub, h => h.house?.round === 1 && h.selfCheck?.round === 1 && h.selfCheck.done === true);
-    const house = await round;
-    expect([house.done, house.lost > 0]).toEqual([true, true]);
-    expect(noCount([...first, ...seen])).toBe(true);
-    expect(pub.health().selfCheck).toMatchObject({ unreadable: false, loses: false });
     pub.close();
+    // the next change writes the scene as the library of today reads it, without the part: the check after it finds nothing to take
+    const local = createRoomApi({ dataDir: s.dir, catalog: s.lib.catalog });
+    const changed = await (await local.fetch(new Request("http://localhost/api/scenes/" + s.scene + "/command", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify({ id: "lighting.set", args: { ceiling: { countX: 5 } } }) }))).json() as { ok: boolean };
+    expect(changed.ok).toBe(true);
+    local.close();
+    const after = createRoomApi({ dataDir: s.dir, catalog: s.lib.catalog, publicMode: true });
+    void after.selfCheck();
+    const seen = await watch(after, h => h.selfCheck?.done === true);
+    expect(noCount([...first, ...seen])).toBe(true);
+    expect(after.health().selfCheck).toMatchObject({ unreadable: false, loses: false });
+    after.close();
     // a scene file that is not JSON: the store skips it and its look cannot read it; the public health says only that there is one
     writeFileSync(s.file(other), "{");
-    const again = createRoomApi({ dataDir: s.dir, catalog: s.lib.catalog, publicMode: true, houseAfterMs: 100_000 });
+    const again = createRoomApi({ dataDir: s.dir, catalog: s.lib.catalog, publicMode: true });
     void again.selfCheck();
     const seen2 = await watch(again, h => h.selfCheck?.done === true);
     expect(noCount(seen2)).toBe(true);
@@ -264,7 +270,6 @@ describe("a store", () => {
   }, 120_000);
   test("a part of an edition with no build here: the scene opens without it and says so, every command and read answers, and reading writes nothing (REVIEW-D m4)", async () => {
     const s = await installation();
-    await s.api.tidy();
     const bad = s.stored(s.scene), ghost = ghostIn(bad.record);
     writeFileSync(s.file(s.scene), JSON.stringify(bad));
     const text = readFileSync(s.file(s.scene), "utf8"), command = (id: string, args: object = {}) => s.post("scenes/" + s.scene + "/command", { id, args });
@@ -287,7 +292,6 @@ describe("a store", () => {
   }, 120_000);
   test("an edit writes the editions a scene uses, never a build or a release; opening the demo resets the visitor's own demo scene, whatever it held", async () => {
     const s = await installation();
-    await s.api.tidy();
     const wall = (await s.viewAt(s.scene)).assets.find(i => i.release.startsWith("video-wall@1#"))!;
     expect((await s.post("scenes/" + s.scene + "/command", { id: "parts.move", args: { part: wall.id, x: wall.x + 0.1 } })).ok).toBe(true);
     expect(readFileSync(s.file(s.scene), "utf8")).not.toMatch(/[0-9a-f]{64}/);

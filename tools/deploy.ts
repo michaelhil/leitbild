@@ -1,7 +1,4 @@
 // bun run deploy [--dry-run] [--allow-lint] [--allow-dirty] [--no-images] [--force-check "<name>,<name>"]
-// bun run deploy --stored            read only: after the first round of housekeeping of the live release, wait for it and the
-//                                    server's check after it, and check the stored data: every scene and version opens, nothing
-//                                    stays on its build or is refused, every count 0
 // bun run deploy --wipe-old-data     a deploy whose release wipes the old data folder <data>/rooms once (server/store-facts.ts):
 //                                    only after the owner's word, only for the code the owner accepted (HEAD must be the
 //                                    live release's revision), only while the live server reports the store scene-1 clean,
@@ -79,7 +76,7 @@ interface Step { step: string; seconds: number; ok: boolean; note?: string }
 
 const args = process.argv.slice(2), flag = (n: string) => args.includes(n);
 const dryRun = flag("--dry-run"), allowLint = flag("--allow-lint"), allowDirty = flag("--allow-dirty"), noImages = flag("--no-images"), prepared = flag("--prepared");
-const known = ["--dry-run", "--allow-lint", "--allow-dirty", "--no-images", "--config", "--prepared", "--force-check", "--stored", "--wipe-old-data"];
+const known = ["--dry-run", "--allow-lint", "--allow-dirty", "--no-images", "--config", "--prepared", "--force-check", "--wipe-old-data"];
 const wipeOldData = flag("--wipe-old-data");
 const configArg = args.includes("--config") ? args[args.indexOf("--config") + 1] : undefined;
 const forcedArg = args.includes("--force-check") ? args[args.indexOf("--force-check") + 1] ?? "" : undefined, forced = (forcedArg ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -274,14 +271,11 @@ export const ROOM_FORMAT = SCENE_FORMAT;
  *  stored scene and named version once, 20 ms apart (LIMITS.selfCheckPauseMs): 112 scenes take about 3 s, so this ceiling is
  *  for some 20 000 of them. */
 export const SELF_CHECK_MS = 600_000;
-/** How long `--stored` waits for the first round of housekeeping (ten minutes after a start) and the check after it. */
-export const STORED_MS = 30 * 60_000;
 /** What a server's health says of its stored data (server/project-store.ts health and selfCheck, server/room-public-library.ts):
  *  every count of what it could not read (`store.skipped`), what its own look at every stored scene and named version found
  *  (`store.selfCheck`: unreadable, losing something to this release) and the stored releases it skipped. Each count must be 0
  *  (or false, where the public site says yes or no).
- *  `all` (the release being deployed, or the live one after its first round): every count must be there too, one missing is
- *  wrong. Otherwise (the release switched back to after a failed deploy) a count it does not report is named and does not
+ *  `all` (the release being deployed): every count must be there too, one missing is wrong. Otherwise (the release switched back to after a failed deploy) a count it does not report is named and does not
  *  fail: a release made before the count was there cannot report it. `done`: the look at every scene is over. */
 /** The kinds of file the store counts when it cannot read one (server/project-store.ts health `skipped`). */
 const SKIPPED_KINDS = ["projects", "scenes", "workspaces"];
@@ -300,21 +294,8 @@ export function storedData(h: any, all = false): { done: boolean; wrong: string[
   for (const [what, n] of counts) if (n === undefined) (all ? wrong : unreported).push(all ? `${what} not reported` : what); else if (n !== 0 && n !== false) wrong.push(`${what} ${JSON.stringify(n)}`);
   return { done: c === undefined || c.done === true, wrong, unreported };
 }
-/** What the health says of the last round of housekeeping (server/room-api.ts health `store.house`): done, not stopped, no release record unread, and
- *  nothing stays on its build (the public site says yes or no, a local server a number; either is read). Each missing field
- *  is wrong. */
-export function roundDone(h: any): string[] {
-  const house = h?.store?.house, wrong: string[] = [];
-  if (house?.done !== true) wrong.push(`store.house.done ${JSON.stringify(house?.done ?? "not reported")}`);
-  if (house?.stopped !== undefined) wrong.push(`store.house.stopped ${JSON.stringify(house.stopped)}`);
-  if (house?.unread === true) wrong.push("store.house.unread: a release record cannot be read, so nothing was deleted");
-  if (house?.stay !== 0 && house?.stay !== false) wrong.push(house?.stay === true ? "store.house.stay: some stay on their builds" : `store.house.stay ${JSON.stringify(house?.stay ?? "not reported")}`);
-  return wrong;
-}
-/** Asks for the health every second until `ready` says it is the one to judge, then judges it. `waiting`: why it is not ready
- *  yet, if the health says (said to `say` each time it changes, and with the failure when the time is up). */
-async function judgeStored(u: string, ms: number, ready: (h: any) => boolean, what: string, judge: (h: any) => { wrong: string[]; unreported: string[] }, waiting: (h: any) => string | undefined = () => undefined, say: (line: string) => void = () => {}): Promise<true | string | { note: string }> {
-  let why: string | undefined;
+/** Asks for the health every second until `ready` says it is the one to judge, then judges it. */
+async function judgeStored(u: string, ms: number, ready: (h: any) => boolean, what: string, judge: (h: any) => { wrong: string[]; unreported: string[] }): Promise<true | string | { note: string }> {
   for (const t = Date.now(); ; await sleep(1000)) {
     const r = await get(u + "api/health"), h: any = r.status === 200 ? await r.json().catch(() => null) : (await r.arrayBuffer(), null);
     if (h && ready(h)) {
@@ -322,27 +303,8 @@ async function judgeStored(u: string, ms: number, ready: (h: any) => boolean, wh
       if (s.wrong.length) return s.wrong.join(", ");
       return s.unreported.length ? { note: `ok; not reported by this release: ${s.unreported.join(", ")}` } : true;
     }
-    const now = h ? waiting(h) : undefined;
-    if (now && now !== why) say(`waiting: ${now}`);
-    why = now;
-    if (Date.now() - t >= ms) return `${what} was not done after ${Math.round(ms / 1000)} s${why ? `; ${why}` : ""}`;
+    if (Date.now() - t >= ms) return `${what} was not done after ${Math.round(ms / 1000)} s`;
   }
-}
-/** Why the first round and the check after it are not ready to judge, as far as the health says: never a count. */
-export function storedWaiting(h: any): string | undefined {
-  const house = h?.store?.house, c = h?.store?.selfCheck;
-  if (house?.round === undefined) return "no round of housekeeping yet (the first comes ten minutes after the start)";
-  if (house.done !== true && house.stopped === undefined && house.unread !== true) return "a round not done";
-  if (c?.round !== house.round || c?.done !== true) return "the check after the round is running";
-  return undefined;
-}
-/** After the first round of housekeeping of a release (ten minutes after its start): waits for a round that is done or stopped
- *  and the server's look at the data after it (`store.house.round`, `store.selfCheck.round`), then the same checks as after the
- *  switch, every count required, and the round's (roundDone). Read only. `bun run deploy --stored`, in the release runbook. */
-export async function verifyStored(u: string, ms = STORED_MS, o: { say?: (line: string) => void } = {}): Promise<Check> {
-  const r = await judgeStored(u, ms, h => h?.store?.house?.round >= 1 && (h.store.house.done === true || h.store.house.stopped !== undefined || h.store.house.unread === true) && h.store.selfCheck?.round === h.store.house.round && h.store.selfCheck.done === true,
-    "the first round of housekeeping and the check after it", h => { const s = storedData(h, true); return { wrong: [...s.wrong, ...roundDone(h)], unreported: [] }; }, storedWaiting, o.say);
-  return { what: "server: after its first round of housekeeping, every stored scene and version opens and can be edited, every stored release verifies", url: u + "api/health", ok: r === true || typeof r === "object", detail: r === true ? "ok" : typeof r === "object" ? r.note : r, required: true };
 }
 /** The public scene API, read only: health format, the stored data as this release reads it, the shared workspace and one of its
  *  scenes, the installed editions, the command catalogue, the agent guide and the homepage. Every check is required. */
@@ -433,8 +395,8 @@ function printPlannedChecks(cfg: Config, glbPath: string, pages: string[], sourc
 // ------------------------------------------------------------------------------------------------ the way back of a failed deploy
 /** Why the site must not go back from a release that failed its checks to the one before it (both version.json contents), or null:
  *  what was saved in between may hold something the older one cannot read, and a scene would no longer open, or the server not
- *  start.  The server itself changes nothing that is stored in its
- *  first ten minutes (server/housekeeping.ts), so the question is only about what people saved. */
+ *  start. The server itself writes no stored scene (server/housekeeping.ts deletes only builds it does not ship), so the
+ *  question is only about what people saved. */
 export function switchBackRefusal(failed: { writes?: unknown }, target: { reads?: unknown }, failedName: string, targetName: string): string | null {
   const list = (x: unknown) => Array.isArray(x) ? x.map(String) : [], has = list(target.reads), lacks = list(failed.writes).filter((f) => !has.includes(f));
   return lacks.length ? `refusing to switch back: the new release ${failedName} writes ${lacks.join(", ")} into stored data and ${targetName} cannot read ${lacks.length > 1 ? "them" : "it"} (writes and reads in their version.json), so scenes saved since might not open there. Deploy a fixed release instead.` : null;
@@ -659,11 +621,6 @@ export async function publish(cfg: Config, checked: ReturnType<typeof requireRec
 
 if (import.meta.main) {
   const cfg = loadConfig();
-  if (flag("--stored")) {
-    const c = await verifyStored(cfg.publicUrl, STORED_MS, { say: line => console.log(line) });
-    console.log(`${c.ok ? "ok  " : "FAIL"} ${c.what}: ${c.detail}`);
-    process.exit(c.ok ? 0 : 1);
-  }
   await doDeploy(cfg);
   process.exit(0);
 }
