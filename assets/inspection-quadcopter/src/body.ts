@@ -72,9 +72,9 @@ function legs(c: Ctx): Part {
 const flash = (c: Ctx): Part => { const k = c.kit, x = c.p("lamps.flash"); return k.part("lamp_white", k.translate(turned(k, c.arr("lamps.dome") as Vec2[], fine(c).round), [x, 0, roof(c)(x)])); };
 
 /** Drawn from the middle of its upper side, which meets the machine. */
-function parcel(c: Ctx): Part {
+function parcel(c: Ctx): Part[] {
   const k = c.kit, [long, wide, high] = c.arr("load.parcel") as Vec3, [band, t] = c.arr("load.strap") as Vec2, bevel = c.p("fine.edge");
-  return k.part("parcel_grey", k.translate(k.box(long, wide - 2 * t, high - 2 * t, { bevel }), [0, 0, t - high]), k.translate(k.box(band, wide, high, { bevel }), [0, 0, -high]));
+  return [k.part("carton", k.translate(k.box(long, wide - 2 * t, high - 2 * t, { bevel }), [0, 0, t - high])), k.part("frame_black", k.translate(k.box(band, wide, high, { bevel }), [0, 0, -high]))];
 }
 
 export const components: GroupModule["components"] = { C_hull: hull, C_lid: lid, C_battery: batteries, C_position_aerial: aerials, C_leg: legs, C_lamps: flash, C_load_parcel: parcel };
