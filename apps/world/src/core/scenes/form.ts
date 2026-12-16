@@ -3,6 +3,7 @@
 // itself. What is neither the scene's nor a text about it is in DROPPED, with the reason; anything else that does not
 // come back is a fault of the form (tests/scene-form.test.ts holds every prepared scene to that).
 import type { Act, Happening, Kept, Link, Role, Scene, Settings, Thing, Value } from '@shared/components'
+import { canonicalJson } from '../model/canonical-json.ts'
 
 type Raw = Record<string, any>
 /** The texts about a scene, kept beside it: what it teaches, what is said when, and what a study of it records. */
@@ -13,9 +14,10 @@ export interface Beside {
   readonly says?: readonly { readonly event: string; readonly at: number; readonly label?: string; readonly place: number; readonly guidance: Value }[]
   readonly records?: Readonly<Record<string, Value>>
 }
+/** The first three are in the prepared files only: no scenario holds them any more. */
 export const DROPPED: Readonly<Record<string, string>> = {
   'plant.clusterId': 'only a line on the plant\'s page',
-  'site-layout.group': 'a heading for the assistant\'s list, the same one everywhere',
+  'site-layout.group': 'a heading in the 3-D explorer, the same one everywhere',
   'site-layout.design.revision, .digest': 'which release a drawing is: the library\'s, not the scene\'s',
   'world.environment': 'a remark; only the compiler copies it',
 }
@@ -28,7 +30,8 @@ export const WANTED = [PLANT.is, ...Object.keys(GRIDS), CAMPUS, BUILDING, AREA, 
 /** A kept setting may not have its component's name: "ambulance", as this scene sets it. */
 const HERE = '-here'
 
-const same = (a: unknown, b: unknown) => Bun.deepEquals(a, b)
+// The Builder runs the form in the page, so nothing here may need Bun.
+const same = (a: unknown, b: unknown) => canonicalJson(a) === canonicalJson(b)
 const some = <T extends object>(key: string, x: T | undefined): Record<string, T> => x !== undefined && Object.keys(x).length > 0 ? { [key]: x } : {}
 const lonLat = ([lon, lat]: [number, number]) => ({ lon, lat })
 const short = (plugin: string, ref: string) => { if (!ref.startsWith(`${plugin}.`)) throw new Error(`${ref} is not ${plugin}'s`); return ref.slice(plugin.length + 1) }
@@ -110,12 +113,12 @@ function toAct({ capabilityId, input }: Raw, name: string, kept: (t: string) => 
 }
 
 const OF: Record<string, string> = { [PLANT.is]: 'process-plant', [CAMPUS]: 'physical-layout', [BUILDING]: 'physical-layout', [AREA]: 'weather', [PROBE]: 'weather', ...Object.fromEntries(Object.keys(GRIDS).map(k => [k, 'electric-grid'])) }
-/** The scenario a scene came from; `drawings`: each drawing's release, from the library. */
-export function toScenario(scene: Scene, beside: Beside, drawings: Readonly<Record<string, Raw>>): Raw {
+/** The scenario a scene came from. A drawing is named by its id; the library gives its release when the scene begins. */
+export function toScenario(scene: Scene, beside: Beside): Raw {
   const packs: Record<string, Raw> = {}, pack = (id: string) => packs[id] ??= { id, items: [] }
   const types = scene.types ?? {}, bare = (is: string) => is.endsWith(HERE) ? is.slice(0, -HERE.length) : is, isCall = (is: string) => types[is]?.is === CALL
   const at = (t: Thing) => { const a = t.at as { lon: number; lat: number }; return [a.lon, a.lat] }
-  const layout = (id: string, t: Thing, members: Value) => pack('physical-layout').items.push({ type: 'site-layout', id, label: t.label, design: drawings[t.is], members, bearing: 0 })
+  const layout = (id: string, t: Thing, members: Value) => pack('physical-layout').items.push({ type: 'site-layout', id, label: t.label, design: { id: t.is }, members, bearing: 0 })
   const used = new Set<string>(), unit = (is: string) => { used.add(is); return bare(is) }
   for (const [id, t] of Object.entries(scene.parts)) {
     const { ...set } = t.set as Raw ?? {}, plugin = OF[t.is] ?? 'einsatz', ref = (x: string) => ({ ref: `${plugin}.${x}` }), put = (x: Raw) => pack(plugin).items.push({ ...x, id, label: t.label })

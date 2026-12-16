@@ -1,8 +1,7 @@
 import { expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
-import normalOperation from '../src/scenarios/halden-normal-operation.scenario.json'
+import { builtinScenario } from '../src/scenarios/definitions.ts'
 import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { processPlantPack } from '../src/packs/process-plant/pack.ts'
 import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
 import { weatherPack } from '../src/packs/weather/pack.ts'
@@ -12,7 +11,7 @@ import { physicalLayoutDataSchema } from '../src/packs/physical-layout/model.ts'
 import { loadPhysicalSourceAsset } from '../src/packs/physical-layout/source-loader.ts'
 import { loadPhysicalLayoutScene } from '../src/packs/physical-layout/scene.ts'
 
-const scenario = await compileScenarioDefinition(scenarioDefinitionSchema.parse(normalOperation),[processPlantPack,electricGridPack,weatherPack,physicalLayoutPack],{routing:createDirectRoutingAdapter()})
+const scenario = await compileScenarioDefinition(builtinScenario('halden-normal-operation'),[processPlantPack,electricGridPack,weatherPack,physicalLayoutPack],{routing:createDirectRoutingAdapter()})
 const data = (id: string) => physicalLayoutDataSchema.parse(scenario.initialObjects.find(object=>object.id===id)!.packData)
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 test('cold pending placements share the complete intrinsic delivery and retain distinct headers', async () => {
@@ -33,7 +32,7 @@ test('warm placements preserve the complete intrinsic current delivery after onl
     const value={objects:first.objects,annotationHash:hash(first.planAnnotations),scopeHash:hash(first.scopes),layerHash:hash(first.layers),inspectionHash:hash(first.objects.map(object=>[object.id,object.inspectionBoundary,object.inspectionLevels]))}
     first=null;return value
   })()
-  const placement={...secondData,placement:{...secondData.placement,bearing:90},group:{id:'other-site',label:'Other site'}}
+  const placement={...secondData,placement:{...secondData.placement,bearing:90}}
   const warm=await loadPhysicalSourceAsset(placement)
   expect(warm.objects).toBe(retained.objects)
   expect(hash(warm.planAnnotations)).toBe(retained.annotationHash)
@@ -42,7 +41,7 @@ test('warm placements preserve the complete intrinsic current delivery after onl
   expect(hash(warm.objects.map(object=>[object.id,object.inspectionBoundary,object.inspectionLevels]))).toBe(retained.inspectionHash)
   expect(warm.id).toBe(secondData.design.id);expect(warm.revision).toBe(secondData.design.digest)
   expect(warm.targetObjectId).toBe(secondData.owner.objectId);expect(warm.targetObjectId).not.toBe(firstData.owner.objectId)
-  expect(warm.anchor).toEqual(secondData.placement.anchor);expect(warm.bearing).toBe(90);expect(warm.group).toEqual(placement.group)
+  expect(warm.anchor).toEqual(secondData.placement.anchor);expect(warm.bearing).toBe(90)
   const secondObject=scenario.initialObjects.find(object=>object.id==='layout:halden-2')!,host=await loadPhysicalLayoutScene({...secondObject,packData:placement})
   expect(host.id).toBe(secondObject.id);expect(host.targetObjectId).toBe(placement.owner.objectId);expect(host.objects).toBe(retained.objects);expect(hash(host.planAnnotations)).toBe(retained.annotationHash)
   const corrupt=structuredClone(placement);corrupt.source.elements[0]!.label='unadmitted edit'

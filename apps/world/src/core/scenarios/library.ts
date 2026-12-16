@@ -29,13 +29,8 @@ export interface ScenarioLibrary {
   readonly getRevision: (revisionId: ScenarioRevisionId) => Promise<ScenarioRevision | undefined>
   readonly currentRevision: (scenarioId: string) => Promise<ScenarioRevision | undefined>
   readonly delete: (scenarioId: string, expectedRevisionId: ScenarioRevisionId) => Promise<boolean>
-  /** Whether this is one of the prepared scenes World ships: read only, never written to a Workspace's catalog. */
+  /** Whether this is one of the prepared scenes World ships: read only, never written to a Workspace. */
   readonly prepared: (scenarioId: string) => boolean
-  /**
-   * Keeps the revision of a prepared scene a Run is made from in the Workspace, outside its catalog, so the Run still
-   * finds it after a release has changed the scene. A revision written in the Workspace is kept already.
-   */
-  readonly keep: (revision: ScenarioRevision) => Promise<void>
 }
 
 /** A prepared scene cannot be changed or deleted; a scenario of one's own can be made from it. */
@@ -49,8 +44,7 @@ const asScenarioRevision = (
 /**
  * The scenarios of a Workspace: the prepared scenes World ships, served as they are (their revision is the digest of
  * the scene as published, the one featured.ts names), and beside them the ones written in this Workspace, each a
- * series of revisions on disk. A Workspace's catalog holds nothing of a prepared scene; the revision a Run was made
- * from is kept beside it (`keep`), and one an earlier release wrote is found the same way, so a Run that names it opens.
+ * series of revisions on disk. A Workspace stores nothing of a prepared scene.
  */
 export const createLocalScenarioLibrary = (config: {
   readonly workspaceId: WorkspaceId
@@ -126,8 +120,5 @@ export const createLocalScenarioLibrary = (config: {
       return await store.delete(scenarioId, expectedRevisionId)
     },
     prepared: scenarioId => prepared.has(scenarioId),
-    keep: async revision => {
-      if (preparedByRevision.has(revision.id)) await store.keep(revision.document)
-    },
   }
 }

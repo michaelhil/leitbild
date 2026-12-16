@@ -12,6 +12,7 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { dronePackConfigSchema } from '../src/packs/drone/config.ts'
+import { currentPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
 import { deepCopy, setValueAtPath } from '../src/ui/scenario-builder-model.ts'
 import { allPackAuthoringExample } from './fixtures/all-pack-authoring.ts'
 
@@ -56,7 +57,7 @@ test('all seven owner selections survive discovered schema, preview, published s
       ['einsatz', (selection: any) => { selection.items.find((item: any) => item.type === 'unit').unitType = 'unknown-type' }, 'unknown_unit_type'],
       ['process-plant', (selection: any) => { selection.items[0].model.ref = 'unknown-model' }, 'unknown process plant model'],
       ['electric-grid', (selection: any) => { selection.items[0].model.ref = 'unknown-model' }, 'unknown Grid Model'],
-      ['physical-layout', (selection: any) => { selection.items[0].design.digest = '0'.repeat(64) }, 'mismatched physical Design'],
+      ['physical-layout', (selection: any) => { selection.items[0].design.id = 'unknown-drawing' }, 'Unknown physical Design'],
     ] as const) {
       const invalid = structuredClone(source)
       change(invalid.packs.find(selection => selection.id === packId))
@@ -123,7 +124,7 @@ test('all seven owner selections survive discovered schema, preview, published s
     await registry.updateScenario(edited, current!.id)
     expect((await registry.scenarioRevisionForRun(run.id))!.id).toBe(revision.id)
     expect((await registry.compiledScenarioForRun(run.id)).packConfigs.drone).toMatchObject({ stepIntervalMs: 25 })
-    expect((await invoke('world.physical-layout.design.describe', { design: source.packs.find(pack => pack.id === 'physical-layout')!.items[0]!.design }, 'ai')).body.result.liveDesignReplacement).toBe(false)
+    expect((await invoke('world.physical-layout.design.describe', { design: currentPhysicalDesignRef((source.packs.find(pack => pack.id === 'physical-layout')!.items[0] as { readonly design?: { readonly id: string } }).design!.id) }, 'ai')).body.result.liveDesignReplacement).toBe(false)
     expect((await invoke('world.process-plant.models.describe', {}, 'ai')).body.result.liveModelReplacement).toBe(false)
     // Restore retains the persisted JSON value. IEEE signed zero in runtime
     // telemetry is encoded as 0 on that boundary, so compare the complete JSON

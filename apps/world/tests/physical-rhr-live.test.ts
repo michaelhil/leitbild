@@ -27,7 +27,7 @@ const actor = { id: actorIdSchema.parse('actor:rhr-live'), label: 'RHR live insp
 const packs = [processPlantPack, physicalLayoutPack]
 const definition = scenarioDefinitionSchema.parse({ id: 'rhr-live-proof', title: 'Actual RHR layout inspection', view: { map: { center: [11.477, 59.085], zoom: 16 } }, world: { startsAt: '2026-10-29T04:00:00.000Z' }, packs: [
   { id: 'process-plant', config: {}, items: [{ type: 'plant', id: plantId, label: 'Current four-loop PWR', location: [11.477, 59.085], model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 4 } }, operatingPoint: { ref: 'process-plant.pwr.full-power' }, automation: { ref: 'process-plant.pwr.standard' } }] },
-  { id: 'physical-layout', config: {}, items: [{ type: 'site-layout', id: layoutId, label: 'Current RHR unit', design: pwrShutdownCoolingUnitPhysicalDesignRef, members: { unit: plantId }, bearing: 0 }] },
+  { id: 'physical-layout', config: {}, items: [{ type: 'site-layout', id: layoutId, label: 'Current RHR unit', design: { id: pwrShutdownCoolingUnitPhysicalDesignRef.id }, members: { unit: plantId }, bearing: 0 }] },
 ], timeline: { cues: [{ id: 'primary-release', at: { kind: 'after_scenario_start', seconds: 10 }, title: 'Actual primary release', actions: [{ type: 'invoke_capability', capabilityId: 'world.process-plant.control.write', input: { plantId, path: 'rcp-a-to-core.leak.areaFraction', value: .5 } }] }] } })
 
 // The actual World/Pack admission, numerical runtime, shared owner observation

@@ -1,8 +1,10 @@
-import offsite from '../../src/scenarios/halden-offsite-power-restoration.scenario.json'
-import supply from '../../src/scenarios/supply-run.scenario.json'
 import { scenarioDefinitionSchema } from '../../src/core/scenarios/definition.ts'
 import { publishedDefinition } from '../../src/packs/einsatz/fixtures/published.ts'
 import { areaDefault } from '../../src/packs/weather/pack.ts'
+import { builtinScenario } from '../../src/scenarios/definitions.ts'
+
+const offsite = builtinScenario('halden-offsite-power-restoration')
+const supply = builtinScenario('supply-run')
 
 /** Authored test example, not an alternate production startup or default catalog. */
 export const allPackAuthoringExample = () => scenarioDefinitionSchema.parse({

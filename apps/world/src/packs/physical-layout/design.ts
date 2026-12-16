@@ -45,6 +45,14 @@ const entryFor = (reference: unknown): CatalogEntry => {
     ?? rejectCapabilityInput(`Unsupported or mismatched physical Design Revision: ${parsed.id}/${parsed.revision}`)
 }
 
+if (new Set(entries.map(entry => entry.manifest.design.id)).size !== entries.length) throw new Error('Two current physical Designs share an id')
+
+/** The current exact Design a Scenario names by its id: which release of a drawing it is, is the library's, not the Scenario's. */
+export const currentPhysicalDesignRef = (id: string): z.infer<typeof physicalDesignRefSchema> => {
+  const entry = entries.find(candidate => candidate.manifest.design.id === id)
+  return entry === undefined ? rejectCapabilityInput(`Unknown physical Design: ${id}`) : { ...entry.manifest.design }
+}
+
 /** Compact immutable choices without reading source, bindings or geometry. */
 export const physicalDesignChoices = () => entries.map(({ manifest }) => ({
   design: { ...manifest.design }, modelRequirement: { ...manifest.modelRequirement },

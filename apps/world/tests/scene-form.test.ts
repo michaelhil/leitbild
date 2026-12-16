@@ -8,7 +8,6 @@ import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
 import { scenarioDefinitionSchema, type ScenarioDefinition } from '../src/core/scenarios/definition.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { pwrShutdownCoolingCampusPhysicalDesignRef as campus, pwrShutdownCoolingUnitPhysicalDesignRef as unit } from '../src/packs/physical-layout/design.ts'
 import { AREA, BUILDING, CALL, CAMPUS, GRIDS, PLANT, PROBE, STANDARD, toScenario, toScene, WANTED } from '../src/core/scenes/form.ts'
 import { builtinScenario, builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
 
@@ -40,18 +39,21 @@ const answers = (vehicles: readonly string[], calls: Record<string, Offered>, ch
 const folder = join(import.meta.dir, '../src/scenarios')
 const files = readdirSync(folder).filter(f => f.endsWith('.scenario.json')).sort()
 const read = (f: string): Raw => JSON.parse(readFileSync(join(folder, f), 'utf8'))
-/** Each drawing's release, as the library says it; the scenarios repeat it, a scene does not. */
-const drawings: Record<string, Raw> = { [unit.id]: unit, [campus.id]: campus }
-
+/** A prepared file in the words a scenario has now: the file still says what no scenario holds any more (form.ts DROPPED). */
+const current = (raw: Raw): Raw => {
+  const x = structuredClone(raw)
+  for (const p of x.packs) for (const i of p.items ?? []) { delete i.clusterId; if (i.type === 'site-layout') { delete i.group; i.design = { id: i.design.id } } }
+  return x
+}
 /** Without what the form drops on purpose (form.ts DROPPED) and without orders that say nothing. */
 const told = (s: ScenarioDefinition): Raw => {
   const x = structuredClone(s) as Raw, byId = (a: Raw, b: Raw) => a.id < b.id ? -1 : 1
   x.world.environment = {}
   x.packs.sort(byId)
-  for (const p of x.packs) { p.config?.unitTypes?.sort(byId); for (const i of p.items) { delete i.clusterId; if (i.type === 'site-layout') delete i.group } }
+  for (const p of x.packs) p.config?.unitTypes?.sort(byId)
   return x
 }
-const back = (raw: Raw) => { const { scene, beside } = toScene(raw); return scenarioDefinitionSchema.parse(toScenario(scene, beside, drawings)) }
+const back = (raw: Raw) => { const { scene, beside } = toScene(raw); return scenarioDefinitionSchema.parse(toScenario(scene, beside)) }
 
 const routing = createDirectRoutingAdapter(), { packs } = createWorldApplicationAssembly({ routing })
 const vehicles = readdirSync(join(import.meta.dir, '../src/packs/einsatz/library'))
@@ -67,7 +69,7 @@ describe('every scenario as a scene', () => {
       expect(faults(JSON.parse(JSON.stringify(scene)), app)).toEqual([])
       // Everything in it is placed on the earth, stands in something that is, or joins such things.
       for (const p of things(scene as Scene).parts.values()) expect(p.ground !== undefined || p.is === 'pwr-campus').toBe(true)
-      expect(told(back(raw))).toEqual(told(scenarioDefinitionSchema.parse(raw)))
+      expect(told(back(raw))).toEqual(told(scenarioDefinitionSchema.parse(current(raw))))
     })
   }
   test('World reads its prepared scenes through the form, and only so', () => {
@@ -86,20 +88,19 @@ test('the check is awake: an unknown thing, port, setting, order or weather is a
 })
 
 describe('the same beginning', () => {
-  // As a scenario is published: vehicles are filled in from the library first. A drawing's heading, dropped from the
-  // scene, is a word World still asks for.
+  // As a scenario is published: vehicles are filled in from the library first.
   const compile = (s: Raw) => {
     const x = structuredClone(s)
-    for (const p of x.packs) { p.config = packs.find(q => q.descriptor.id === p.id)?.publishScenarioConfig?.(p.config) ?? p.config; for (const i of p.items) if (i.type === 'site-layout') i.group ??= { id: 'heading', label: 'Heading' } }
+    for (const p of x.packs) p.config = packs.find(q => q.descriptor.id === p.id)?.publishScenarioConfig?.(p.config) ?? p.config
     return compileScenarioDefinition(x, packs, { routing })
   }
   for (const f of files) {
     test(f, async () => {
-      const raw = read(f), one = await compile(told(scenarioDefinitionSchema.parse(raw))), two = await compile(told(back(raw)))
+      const raw = current(read(f)), one = await compile(told(scenarioDefinitionSchema.parse(raw))), two = await compile(told(back(read(f))))
       expect(two).toEqual(one)
       // And what was dropped or put in another order changes nothing but itself.
       const plain = (c: Raw) => {
-        const x = JSON.parse(JSON.stringify(c, (k, v) => k === 'clusterId' || (k === 'group' && v?.label) ? undefined : v)) as Raw, by = (key: string) => (a: Raw, b: Raw) => a[key] < b[key] ? -1 : 1
+        const x = structuredClone(c), by = (key: string) => (a: Raw, b: Raw) => a[key] < b[key] ? -1 : 1
         delete x.world.environment; x.packs.sort(); x.recording.sort(by('packId')); x.initialObjects.sort(by('id')); x.packConfigs.einsatz?.unitTypes.sort(by('id'))
         // The sections of the list beside the map stand in the order of the plugins in the file: the one thing seen of it.
         x.view.rail.sections.sort(by('categoryId'))

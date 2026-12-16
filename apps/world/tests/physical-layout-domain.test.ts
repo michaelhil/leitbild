@@ -29,7 +29,7 @@ import type { SimulationRunStateSnapshot } from '../src/core/simulation-runs/sta
 
 const packs = [physicalLayoutPack, processPlantPack]
 const ownerItem = (id: string, location = [11.47, 59.087]) => ({ type: 'plant', id, label: 'Same unit label', location, model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 4 } }, operatingPoint: { ref: 'process-plant.pwr.full-power' }, automation: { ref: 'process-plant.pwr.standard' } })
-const layoutItem = (id: string, owner: string) => ({ type: 'site-layout', id, label: 'Current unit layout', members: { unit: owner }, design: pwrShutdownCoolingUnitPhysicalDesignRef, bearing: 0 })
+const layoutItem = (id: string, owner: string) => ({ type: 'site-layout', id, label: 'Current unit layout', members: { unit: owner }, design: { id: pwrShutdownCoolingUnitPhysicalDesignRef.id }, bearing: 0 })
 const source = () => scenarioDefinitionSchema.parse({
   id: 'physical-layout-test', title: 'Physical layout test',
   packs: [
@@ -95,11 +95,14 @@ describe('Physical layout admission and retained scene', () => {
     expect(data.coverageEvidence.dispositions).toHaveLength(data.coverage.totalSubjects)
   })
 
-  test('refuses stale design pins, changed owner model and missing correspondence', async () => {
-    const stale = source()
-    const item = stale.packs[0]!.items[0]!
-    item.design = { ...pwrShutdownCoolingUnitPhysicalDesignRef, digest: '0'.repeat(64) }
-    await expect(compile(stale)).rejects.toThrow('mismatched physical Design Revision')
+  test('refuses an unknown design, a pinned revision, changed owner model and missing correspondence', async () => {
+    const unknown = source()
+    unknown.packs[0]!.items[0]!.design = { id: 'pwr-unknown' }
+    await expect(compile(unknown)).rejects.toThrow('Unknown physical Design: pwr-unknown')
+    // A Scenario names a drawing, not its release.
+    const pinned = source()
+    pinned.packs[0]!.items[0]!.design = { ...pwrShutdownCoolingUnitPhysicalDesignRef }
+    await expect(compile(pinned)).rejects.toThrow()
     const changed = source()
     changed.packs[1]!.items[0]!.model = { ref: 'process-plant.pwr.reference', parameters: { loopCount: 3 } }
     await expect(compile(changed)).rejects.toThrow('owner model mismatch')

@@ -51,6 +51,5 @@ export const loadPhysicalSourceAsset = async (data: RetainedPhysicalLayoutData):
   const delivered = objects ?? (await loading!).objects, body = intrinsic.get(delivered)
   if (body === undefined) throw new Error('Live physical source discovery lost its intrinsic delivery')
   return { ...body, id: data.design.id, revision: data.design.digest, targetObjectId: data.owner.objectId,
-    anchor: data.placement.anchor, bearing: data.placement.bearing,
-    ...(data.group !== undefined ? {group:data.group} : {}) }
+    anchor: data.placement.anchor, bearing: data.placement.bearing }
 }

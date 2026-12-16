@@ -3,8 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import normalOperation from '../src/scenarios/halden-normal-operation.scenario.json'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
+import { builtinScenario } from '../src/scenarios/definitions.ts'
 import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
@@ -30,13 +29,13 @@ import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric
 import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 
 const packs = [processPlantPack, electricGridPack, weatherPack, physicalLayoutPack]
-const compiled = () => compileScenarioDefinition(scenarioDefinitionSchema.parse(normalOperation), packs, { routing: createDirectRoutingAdapter() })
+const compiled = () => compileScenarioDefinition(builtinScenario('halden-normal-operation'), packs, { routing: createDirectRoutingAdapter() })
 const layoutsOf = (objects: ReadonlyArray<OperationalObject>) => objects.filter(object => object.packId === 'physical-layout')
 /** What a browser holds after JSON parsing the Run read. */
 const wire = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-layout-page-read-'))
-  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [scenarioDefinitionSchema.parse(normalOperation)], compileScenarioDefinition: value => compileScenarioDefinition(value, packs, { routing: createDirectRoutingAdapter() }),
+  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [builtinScenario('halden-normal-operation')], compileScenarioDefinition: value => compileScenarioDefinition(value, packs, { routing: createDirectRoutingAdapter() }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
     runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()] })
   try { const run = await registry.create({ scenarioId: 'halden-normal-operation' }); await run.setClock({ paused: true }); await work(registry, run) }

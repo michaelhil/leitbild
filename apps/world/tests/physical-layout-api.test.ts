@@ -25,7 +25,7 @@ import type { WorldPack } from '../src/core/packs/protocol.ts'
 
 const definition = scenarioDefinitionSchema.parse({ id: 'layout-api-proof', title: 'Layout API proof', packs: [
   { id: 'process-plant', config: {}, items: [{ type: 'plant', id: 'plant:proof', label: 'Current PWR', location: [11.47, 59.087], model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 4 } }, operatingPoint: { ref: 'process-plant.pwr.full-power' }, automation: { ref: 'process-plant.pwr.standard' } }] },
-  { id: 'physical-layout', config: {}, items: [{ type: 'site-layout', id: 'layout:proof', label: 'Current unit layout', design: pwrShutdownCoolingUnitPhysicalDesignRef, members: { unit: 'plant:proof' }, bearing: 0 }] },
+  { id: 'physical-layout', config: {}, items: [{ type: 'site-layout', id: 'layout:proof', label: 'Current unit layout', design: { id: pwrShutdownCoolingUnitPhysicalDesignRef.id }, members: { unit: 'plant:proof' }, bearing: 0 }] },
 ], world: { startsAt: '2026-10-24T00:00:00Z' }, view: { map: { center: [11.47, 59.087], zoom: 16 } } })
 const input = { layoutObjectId: 'layout:proof', expectedRevision: pwrShutdownCoolingUnitPhysicalDesignRef.digest }
 const post = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })

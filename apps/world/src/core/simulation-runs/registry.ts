@@ -599,7 +599,6 @@ export const createSimulationRunRegistry = (config: {
         : `The current revision ${current.id} does not compile either: state what follows in it, then start it (${revision.id} no longer compiles)`
       throw new ZodError([{ code: 'custom', path: [], input: undefined, message, params: { code: 'scenario_revision_outdated' } }, ...(currentFailure ?? error).issues])
     })
-    await scenarioLibrary.keep(revision)
     const scenarioRuntime = config.scenarioRuntimeResolver.resolve(compiledScenario)
     const adaptersById = new Map(config.runtimeAdapters.map(adapter => [adapter.id, adapter]))
     const manifest = simulationRunManifestSchema.parse({

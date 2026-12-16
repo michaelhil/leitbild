@@ -87,7 +87,6 @@ export const processPlantUnitPackDataSchema = z.object({
   model: processPlantModelSelectionSchema,
   operatingPoint: processPlantOperatingPointSelectionSchema,
   automation: processPlantAutomationSelectionSchema,
-  clusterId: idSchema.optional(),
   coolingWater: z.string().min(1).optional(),
   /** Direct validated AI operation by default; an authored propose policy requires review outside a driven procedure. */
   aiOperation: z.enum(['direct', 'propose']).optional(),

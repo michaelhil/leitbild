@@ -13,8 +13,7 @@ import { einsatzPackId, groupRoleId } from '../ids.ts'
 import { taskItemSchema, unitItemSchema } from '../scenario.ts'
 import { openViewer, type EinsatzViewer } from '../viewer.ts'
 import { publishedDefinition } from './published.ts'
-import scripted from '../../../scenarios/halden-border.scenario.json'
-import humanRed from '../../../scenarios/halden-border-human-red.scenario.json'
+import { builtinScenario } from '../../../scenarios/definitions.ts'
 
 /**
  * Test-only harness that plays the built-in halden-border Definitions
@@ -27,8 +26,8 @@ import humanRed from '../../../scenarios/halden-border-human-red.scenario.json'
  */
 
 export const borderDefinitions = {
-  scripted: publishedDefinition(scripted),
-  humanRed: publishedDefinition(humanRed),
+  scripted: publishedDefinition(builtinScenario('halden-border')),
+  humanRed: publishedDefinition(builtinScenario('halden-border-human-red')),
 } as const
 
 export const ports: EnginePorts = { routing: createDirectRoutingAdapter() }

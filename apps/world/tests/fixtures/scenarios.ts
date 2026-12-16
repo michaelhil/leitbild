@@ -898,7 +898,6 @@ const fixtures = [
             "type": "plant",
             "id": "plant:halden-a1",
             "label": "Halden Unit A1",
-            "clusterId": "cluster-a",
             "coolingWater": "Tista river / Halden harbor",
             "location": [
               11.3714,

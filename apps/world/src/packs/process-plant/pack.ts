@@ -38,7 +38,6 @@ const processPlantScenarioItemSchema = z.object({
   model: processPlantModelSelectionSchema,
   operatingPoint: processPlantOperatingPointSelectionSchema,
   automation: processPlantAutomationSelectionSchema,
-  clusterId: z.string().min(1).optional(),
   coolingWater: z.string().min(1).optional(),
   /** Direct AI operation by default; propose is an explicit Plant review policy. */
   aiOperation: z.enum(['direct', 'propose']).optional(),
@@ -83,7 +82,6 @@ const expandPlantObject = (spec: PackScenarioItemSpec, at: IsoTimestamp): Operat
     operatingPoint,
     automation,
     electricalPorts: [...processPlantElectricalPortDefinitions(compiledPlant)],
-    ...optionalUnitData(spec, 'clusterId'),
     ...optionalUnitData(spec, 'coolingWater'),
     ...(spec.aiOperation === undefined ? {} : { aiOperation: z.enum(['direct', 'propose']).parse(spec.aiOperation) }),
     projection: emptyProcessPlantProjection(at),

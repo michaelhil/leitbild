@@ -106,7 +106,8 @@ test('maintenance capture admits the current Plant configuration independently o
   expect(original.frame.simulationAt).toBe('2026-11-18T08:00:00.000Z')
   expect(original.frame.scenarioDigest).toBe(compiledScenarioDigest(registry.loadedCompiledScenario(run.id)))
   await registry.shutdown()
-  const restored = createSimulationRunRegistry({ ...config, scenarioDefinitions: [...builtinScenarioDefinitions, coupled] })
+  // Restarted with the same prepared scenes: the retained Run keeps its clock and digest.
+  const restored = createSimulationRunRegistry(config)
   cleanups.push(() => restored.shutdown())
   const retained = await restored.engineering.capture(run.id, selection)
   expect(retained.quantities.map(row => row.value)).toEqual([350, 350])
@@ -115,11 +116,15 @@ test('maintenance capture admits the current Plant configuration independently o
   expect(retained.frame.epoch).toBe(original.frame.epoch)
   expect((await restored.scenarioRevisionForRun(run.id))?.document).toEqual(presentation)
   expect(await restored.engineering.qualify(run.id, qualify(original))).toEqual({ allowed: true })
-  const current = await restored.create({ scenarioId: source.id })
-  const currentBasis = await restored.engineering.capture(current.id, selection)
+  await restored.shutdown()
+  // With today's prepared scene, a new Run is another source.
+  const later = createSimulationRunRegistry({ ...config, scenarioDefinitions: [...builtinScenarioDefinitions, coupled] })
+  cleanups.push(() => later.shutdown())
+  const current = await later.create({ scenarioId: source.id })
+  const currentBasis = await later.engineering.capture(current.id, selection)
   expect(currentBasis.frame.simulationAt).toBe('2026-11-18T06:00:00.000Z')
   expect(currentBasis.frame.scenarioDigest).not.toBe(original.frame.scenarioDigest)
-  expect((await restored.engineering.qualify(current.id, qualify(original))).allowed).toBe(false)
+  expect((await later.engineering.qualify(current.id, qualify(original))).allowed).toBe(false)
 }, 120_000)
 
 test('maintenance admission still refuses changed Plant, environment, timeline, restrictions or extra objects; other profiles remain exact', async () => {

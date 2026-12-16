@@ -15,8 +15,7 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
-import offsite from '../src/scenarios/halden-offsite-power-restoration.scenario.json'
-import supply from '../src/scenarios/supply-run.scenario.json'
+import { builtinScenario } from '../src/scenarios/definitions.ts'
 import { weatherPack } from '../src/packs/weather/pack.ts'
 import { answerDroneQuery, droneSensorContactsQueryKind } from '../src/packs/drone/query.ts'
 import { createQueryReadPolicy, unrestrictedQueryReadPolicy } from '../src/simulation/query-read-policy.ts'
@@ -114,7 +113,7 @@ test('dense Drone contacts expose partial coverage and stable continuation after
 }))
 
 test('Einsatz recommendations filter candidates before routing; merged Weather refuses only unsupported restricted-derived reads', async () => withWorld(async ({ registry, invoke }) => {
-  const source = scenarioDefinitionSchema.parse({ ...supply, id: 'einsatz-policy', timeline: undefined })
+  const source = scenarioDefinitionSchema.parse({ ...builtinScenario('supply-run'), id: 'einsatz-policy', timeline: undefined })
   await registry.createScenario(source)
   const run = await registry.create({ scenarioId: source.id }); await run.setClock({ paused: true })
   await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('unit:truck-4'), deny: ['inspect'] }] }, 0)
@@ -201,7 +200,7 @@ test('a suspended AI read retains its caller policy while a person reads the sam
 })
 
 test('Plant, Grid, retained layout and history reads do not rediscover a restricted owner through other projections', async () => withWorld(async ({ registry, invoke }) => {
-  const source = scenarioDefinitionSchema.parse({ ...offsite, id: 'owner-policy', timeline: undefined })
+  const source = scenarioDefinitionSchema.parse({ ...builtinScenario('halden-offsite-power-restoration'), id: 'owner-policy', timeline: undefined })
   await registry.createScenario(source)
   const run = await registry.create({ scenarioId: source.id }); await run.setClock({ paused: true })
   const hidden = objectIdSchema.parse('plant:halden-1')

@@ -4,7 +4,7 @@ import type { PackRuntimeEvent } from '../../../simulation/protocol.ts'
 import { einsatzCommandIds as ids } from '../capabilities.ts'
 import { borderConfig, borderDefinitions, borderRoles, groupOf, isScout, roleCommanding, sideTypes } from '../fixtures/border-harness.ts'
 import { blue, red } from '../fixtures/combat-harness.ts'
-import scripted from '../../../scenarios/halden-border.scenario.json'
+import { builtinScenario } from '../../../scenarios/definitions.ts'
 import { openRun, screenOf, type OpenRun, type RoleRunDeclaration } from '../fixtures/run-harness.ts'
 import { einsatzPackId } from '../ids.ts'
 import { withoutScenarioGuide } from '../../../../tests/fixtures/scenario-domain.ts'
@@ -18,6 +18,7 @@ import { withoutScenarioGuide } from '../../../../tests/fixtures/scenario-domain
  * alone, whichever commit carries it.
  */
 
+const scripted = builtinScenario('halden-border')
 const config = borderDefinitions.scripted.packs[0]!.config as Readonly<Record<string, unknown>> & { readonly unitTypes: ReadonlyArray<unknown> }
 const kmEast = (lonLat: readonly [number, number], km: number): [number, number] => [lonLat[0] + km / 57.12, lonLat[1]]
 const origin: [number, number] = [11.45649, 59.12924]

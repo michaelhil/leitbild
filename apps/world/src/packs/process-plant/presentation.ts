@@ -42,7 +42,6 @@ const presentationForUnit = (object: OperationalObject, data: ProcessPlantUnitPa
     fields: [
       packField('model', 'Model', data.model.ref),
       packField('operating-point', 'Operating point', data.operatingPoint.ref),
-      ...(data.clusterId === undefined ? [] : [packField('cluster', 'Cluster', data.clusterId)]),
       ...(data.coolingWater === undefined ? [] : [packField('cooling-water', 'Cooling water', data.coolingWater)]),
       ...projection.fields,
     ],

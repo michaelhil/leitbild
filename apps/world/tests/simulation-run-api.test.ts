@@ -353,9 +353,10 @@ describe('Simulation Run API', () => {
       const items = physicalSource.items.map(item => physicalLayoutScenarioItemSchema.parse({ ...(item as Record<string, unknown>), pack: 'physical-layout' }))
       expect(items).toHaveLength(5)
       const sharedItem = items.find(item => item.id === 'layout:halden-campus')!
-      expect(sharedItem.design).toEqual(campus.design)
+      // The source names each drawing; the Run holds the release it began with.
+      expect(sharedItem.design).toEqual({ id: campus.design.id })
       expect(sharedItem.members).toEqual({ [campus.requirements.ownerRole]: objectIdSchema.parse(campus.owner.objectId), ...Object.fromEntries(campus.relatedMembers.map(member => [member.role, objectIdSchema.parse(member.objectId)])) })
-      expect(items.filter(item => item.id !== sharedItem.id).every(item => item.design.digest === pwrShutdownCoolingUnitPhysicalDesignRef.digest)).toBe(true)
+      expect(items.filter(item => item.id !== sharedItem.id).every(item => item.design.id === pwrShutdownCoolingUnitPhysicalDesignRef.id)).toBe(true)
       const processPlant = fetched.body.source.packs.find(pack => pack.id === 'process-plant')
       expect(processPlant?.config).toEqual({})
       expect(processPlant?.items).toHaveLength(4)

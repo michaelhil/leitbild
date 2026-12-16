@@ -2,8 +2,8 @@ import { z } from 'zod'
 import { objectIdSchema, packIdSchema, type OperationalObject } from '../../core/model/index.ts'
 import type { PackScenarioItemSpec, WorldPack } from '../../core/packs/protocol.ts'
 import { emptyPackScenarioConfigSchema } from '../../core/packs/protocol.ts'
-import { pwrShutdownCoolingUnitPhysicalDesignRef, resolvePhysicalDesign } from './design.ts'
-import { isCurrentPhysicalDesign, physicalDesignRefSchema, physicalLayoutDataSchema, physicalLayoutPackId, physicalPlacementGroupSchema } from './model.ts'
+import { currentPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef, resolvePhysicalDesign } from './design.ts'
+import { isCurrentPhysicalDesign, physicalDesignRefSchema, physicalLayoutDataSchema, physicalLayoutPackId } from './model.ts'
 import { physicalLayoutPackView } from './ui-pack.ts'
 import { physicalCoverageIssues } from './coverage.ts'
 import { validatePhysicalConnections } from './connections.ts'
@@ -14,10 +14,10 @@ import { physicalTargetsDigest } from '../../core/packs/physical-targets.ts'
 
 export const physicalLayoutScenarioItemSchema = z.object({
   pack: z.literal(physicalLayoutPackId), type: z.literal('site-layout'), id: objectIdSchema,
-  label: z.string().min(1).max(300), design: physicalDesignRefSchema,
+  // The drawing by its id: the Scenario takes the library's current release of it when it begins.
+  label: z.string().min(1).max(300), design: physicalDesignRefSchema.pick({ id: true }).strict(),
   members: z.record(z.string().min(1).max(200), objectIdSchema).refine(members => Object.keys(members).length <= 65, 'Design member roles must be bounded'),
   bearing: z.number().finite().min(-360).max(360),
-  group: physicalPlacementGroupSchema.optional(),
 }).strict()
 
 export const physicalLayoutPack: WorldPack = {
@@ -38,26 +38,20 @@ export const physicalLayoutPack: WorldPack = {
   knowledge: { wikiRefs: [{ name: 'Physical layouts', url: '/wiki?path=world%2Fphysical-layouts%2Findex.md' }] },
   authoring: {
     configuration: {
-      beforeStart: "Pack configuration is intentionally empty. Discover world.physical-layout.designs.list then design.describe with an exact id/revision/digest pin. Bind every required member role to an admitted object with the exact required model, the same digest of what the layout reads of it (subject and connection identities, ends and locations; not its numbers) and geography. Bearing is in degrees. Group is optional. The manifest reports correspondence/source/compiler pins.",
+      beforeStart: "Pack configuration is intentionally empty. Discover world.physical-layout.designs.list then design.describe. A Scenario item names its Design by id only ({ id }); it takes the current revision when the Scenario begins. Bind every required member role to an admitted object with the exact required model, the same digest of what the layout reads of it (subject and connection identities, ends and locations; not its numbers) and geography. Bearing is in degrees. The manifest reports correspondence/source/compiler pins.",
       liveChanges: "No live Design/source/correspondence replacement capability is supported. Layout inspection and rendering read its retained admitted Design and operational owner; they do not own or advance owner physics.",
-      requiresNewRevision: "Changing Design, membership, placement or correspondence requires a new Scenario Revision and Run. Current Runs retain their source, binding and compiler identity. An unsupported pin is refused.",
+      requiresNewRevision: "Changing Design, membership, placement or correspondence requires a new Scenario Revision and Run. Current Runs retain their source, binding and compiler identity. An unknown Design id is refused.",
     }, itemTypes: [{
     id: 'site-layout', label: 'Physical site layout',
-    description: 'An exact retained physical Design Revision bound to its declared owner and related member roles. The Run retains its admitted source.',
-    idPrefix: 'layout', defaultItem: { design: pwrShutdownCoolingUnitPhysicalDesignRef, members: {}, bearing: 0 },
+    description: 'A physical Design, named by id, bound to its declared owner and related member roles. The Run retains the revision admitted when it began.',
+    idPrefix: 'layout', defaultItem: { design: { id: pwrShutdownCoolingUnitPhysicalDesignRef.id }, members: {}, bearing: 0 },
     fields: [{ path: ['members', 'unit'], label: 'Owner unit', description: 'Required by a unit Design. Exact member roles are checked when the Scenario is admitted.', control: { kind: 'reference', itemTypes: ['plant'] } }, { path: ['bearing'], label: 'Local north bearing (degrees)', control: { kind: 'number', min: -360, max: 360 } }],
   }] },
   scenario: {
     validateInitialObjects: (objects, _config, _at, _sides, connections) => {
       const layouts = objects.filter(object => object.packId === physicalLayoutPackId).map(object => ({ object, data: physicalLayoutDataSchema.parse(object.packData) }))
       const facts = layouts.map(({ object, data }) => ({ object, data: physicalLayoutDependencyFacts(data) }))
-      const groups = new Map<string, string>()
       for (const { data } of layouts) {
-        if (data.group !== undefined) {
-          const label = groups.get(data.group.id)
-          if (label !== undefined && label !== data.group.label) throw new Error('Physical placement group labels must agree')
-          groups.set(data.group.id, data.group.label)
-        }
         validatePhysicalConnections(data, connections)
         const failure = physicalLayoutDependencyFailure(physicalLayoutDependencyFacts(data), facts)
         if (failure !== null) throw new Error(failure)
@@ -67,7 +61,7 @@ export const physicalLayoutPack: WorldPack = {
     referencedObjects: spec => Object.values(physicalLayoutScenarioItemSchema.parse(spec).members),
     expandItem: async (spec: PackScenarioItemSpec, context) => {
       const item = physicalLayoutScenarioItemSchema.parse(spec)
-      const retained = await resolvePhysicalDesign(item.design)
+      const retained = await resolvePhysicalDesign(currentPhysicalDesignRef(item.design.id))
       const requirements = retained.requirements
       const roles = [requirements.ownerRole, ...requirements.relatedMembers.map(member => member.role)]
       if (Object.keys(item.members).length !== roles.length || roles.some(role => item.members[role] === undefined)) throw new Error('Physical layout members must match the exact Design roles')
@@ -122,7 +116,6 @@ export const physicalLayoutPack: WorldPack = {
         coverage: { representedSubjectIds, unplacedSubjectIds: targetSubjects.filter(subject => !representedSubjectIds.includes(subject.id)).map(subject => subject.id).sort(), totalSubjects: targetSubjects.length },
         coverageDigest: retained.coverageDigest, coverageEvidence: retained.coverageEvidence, requirements, relatedMembers: resolvedMembers,
         physicalApplicability: retained.physicalApplicability, presentation: retained.presentation, presentationDigest: retained.presentationDigest,
-        ...(item.group === undefined ? {} : { group: item.group }),
       })
       const object: OperationalObject = {
         id: item.id, label: item.label, kind: 'facility', packId: packIdSchema.parse(physicalLayoutPackId), lifecycle: 'active', revision: 0,

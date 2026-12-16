@@ -79,7 +79,6 @@
           "type": "plant",
           "id": "plant:halden-1",
           "label": "Halden Unit 1",
-          "clusterId": "halden-power-complex",
           "coolingWater": "Iddefjorden",
           "location": [
             11.47,
@@ -102,7 +101,6 @@
           "type": "plant",
           "id": "plant:halden-2",
           "label": "Halden Unit 2",
-          "clusterId": "halden-power-complex",
           "coolingWater": "Iddefjorden",
           "location": [
             11.477,
@@ -125,7 +123,6 @@
           "type": "plant",
           "id": "plant:halden-3",
           "label": "Halden Unit 3",
-          "clusterId": "halden-power-complex",
           "coolingWater": "Iddefjorden",
           "location": [
             11.484,
@@ -148,7 +145,6 @@
           "type": "plant",
           "id": "plant:halden-4",
           "label": "Halden Unit 4",
-          "clusterId": "halden-power-complex",
           "coolingWater": "Iddefjorden",
           "location": [
             11.491,

@@ -5,7 +5,7 @@ import { publishedDefinition } from '../src/packs/einsatz/fixtures/published.ts'
 import { renameDefinition } from '../src/packs/einsatz/fixtures/renaming.ts'
 import { openRun } from '../src/packs/einsatz/fixtures/run-harness.ts'
 import type { Situation } from '../src/packs/einsatz/situation/schema.ts'
-import emergencyFile from '../src/scenarios/halden-emergency.scenario.json'
+import { builtinScenario } from '../src/scenarios/definitions.ts'
 
 // No asset type is built into Einsatz: its code, tests included, never names a
 // demo asset, role, place or casualty concept of a shipped Definition
@@ -98,7 +98,7 @@ const shownWords = (situation: Situation) => ({
   columns: situation.features.propertyColumns.map(column => column.label),
 })
 
-const emergency = publishedDefinition(emergencyFile)
+const emergency = publishedDefinition(builtinScenario('halden-emergency'))
 
 describe('Einsatz generality', () => {
   test('a renamed copy of the dispatch demo shows exactly the renamed words in its situation, so every word comes from configuration', async () => {

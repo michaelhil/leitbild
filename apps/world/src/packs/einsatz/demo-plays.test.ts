@@ -5,8 +5,7 @@ import atlas from '../../core/map-symbols/common.json'
 import { compileScenarioDefinition } from '../../core/scenarios/compiler.ts'
 import type { ScenarioDefinition } from '../../core/scenarios/definition.ts'
 import { createDirectRoutingAdapter } from '../../routing/direct-adapter.ts'
-import emergencyJson from '../../scenarios/halden-emergency.scenario.json'
-import supplyJson from '../../scenarios/supply-run.scenario.json'
+import { builtinScenario } from '../../scenarios/definitions.ts'
 import { startingZoomFor } from '../../ui/map/map-camera.ts'
 import { weatherPack } from '../weather/pack.ts'
 import { einsatzCommandIds as ids, einsatzQueryIds } from './capabilities.ts'
@@ -41,8 +40,8 @@ import { planExpectation } from './ui/selection.ts'
 
 type Definition = ScenarioDefinition & { readonly timeline: NonNullable<ScenarioDefinition['timeline']> }
 const parse = (raw: unknown): Definition => publishedDefinition(raw) as Definition
-const emergency = parse(emergencyJson)
-const supply = parse(supplyJson)
+const emergency = parse(builtinScenario('halden-emergency'))
+const supply = parse(builtinScenario('supply-run'))
 
 const cueAt = (definition: Definition, cueId: string): number => {
   const cue = definition.timeline.cues.find(entry => entry.id === cueId)

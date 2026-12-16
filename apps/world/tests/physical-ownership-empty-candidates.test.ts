@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
-import definitionSource from '../src/scenarios/halden-normal-operation.scenario.json'
-import { physicalDesignChoices, resolvePhysicalDesign } from '../src/packs/physical-layout/design.ts'
+import { builtinScenario } from '../src/scenarios/definitions.ts'
+import { currentPhysicalDesignRef, physicalDesignChoices, resolvePhysicalDesign } from '../src/packs/physical-layout/design.ts'
 import { compilePhysicalScene } from '../src/packs/physical-layout/native/drafting/compile-scene.ts'
 import { buildVisibleMeshes, meshBounds, type PhysicalMesh } from '../src/ui/map/physical-scene/geometry.ts'
 import { physicalMeshDemandScene } from '../src/ui/map/physical-scene/layer-demand.ts'
@@ -58,10 +58,13 @@ test('empty-candidate append preserves holes, material/normal/line bytes, degene
   const result = preparePhysicalSurfaceOwnership([degenerate]); expect(result.meshes[0]!.vertices.length).toBe(0); expect(result.meshes[0]!.lines).toBe(degenerate.lines)
 })
 
-const admittedDesigns = [...new Map(definitionSource.packs
+// The scene names each drawing by id; the pack takes the library's current release of it.
+const admittedDesigns = [...new Set(builtinScenario('halden-normal-operation').packs
   .filter(pack => pack.id === 'physical-layout')
-  .flatMap(pack => pack.items.flatMap(item => 'design' in item && item.design
-    ? [[item.design.digest, item.design] as const] : []))).values()]
+  .flatMap(pack => pack.items.flatMap(item => {
+    const design = (item as { readonly design?: { readonly id: string } }).design
+    return design === undefined ? [] : [design.id]
+  })))].map(currentPhysicalDesignRef)
 
 describe('actual admitted all-layer geometry retains the frozen ownership, rendering and picking result', () => {
   test('the bundled scenario selects both exact current Design pins', () => {

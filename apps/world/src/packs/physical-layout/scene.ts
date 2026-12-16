@@ -52,7 +52,6 @@ export const describePhysicalLayoutPage = (object: OperationalObject, objects: R
     subjectIds: data.coverage.representedSubjectIds, targetsDigest: data.owner.targetsDigest,
     viewDefaults: overview.viewDefaults,
     scopes: data.presentation.scopes, layers: data.presentation.layers,
-    ...(data.group === undefined ? {} : { group: data.group }),
     ...(relatedMembers.length === 0 ? {} : { relatedTargets: relatedMembers.map(member => ({ objectId: member.objectId, packId: member.packId, targetsDigest: member.targetsDigest })) }),
     ...(data.requirements.connections.length > 0 ? { requiredConnections: physicalRequiredConnections(data) } : {}),
     overviewFootprints: overview.footprints,
@@ -70,14 +69,13 @@ export const loadPhysicalLayoutScene = async (object: OperationalObject): Promis
   const asset = await loadPhysicalSourceAsset(data)
   // Shared local geometry never acquires the first placement's owner/location.
   return { ...asset, id: object.id, targetObjectId: data.owner.objectId,
-    anchor: data.placement.anchor, bearing: data.placement.bearing,
-    ...(data.group !== undefined ? { group: data.group } : {}) }
+    anchor: data.placement.anchor, bearing: data.placement.bearing }
 }
 
 /** The retained pins and placement exactly as the Run stores them. Nothing here is computed, so two engines read the same values. */
 const storedIdentity = (data: PhysicalLayoutPageData | RetainedPhysicalLayoutData) => ({
   design: data.design, compiler: data.compiler, sourceDigest: data.sourceDigest, bindingDigest: data.bindingDigest, coverageDigest: data.coverageDigest,
-  physicalApplicability: data.physicalApplicability, presentationDigest: data.presentationDigest, owner: data.owner, placement: data.placement, group: data.group,
+  physicalApplicability: data.physicalApplicability, presentationDigest: data.presentationDigest, owner: data.owner, placement: data.placement,
 })
 
 /**
