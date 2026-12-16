@@ -1,0 +1,62 @@
+{
+  "scene": {
+    "format": "scene/1",
+    "id": "engineering-grid",
+    "label": "Engineering lab: Grid alternatives",
+    "about": "An open, paused Norway Grid research case with no future event script. Read actual demand, service and power balance; compare the Grid owner's remedial cases, then calculate explicitly assumed interval energy. Static screening is not a dynamic forecast.",
+    "conditions": {
+      "date": "2026-01-12T07:00:00.000Z"
+    },
+    "parts": {
+      "grid:engineering": {
+        "is": "norway-transmission-grid",
+        "label": "Norway engineering research Grid",
+        "at": {
+          "lon": 15.5,
+          "lat": 64.7
+        },
+        "set": {
+          "start": "norway.winter-weekday-peak",
+          "automation": "frequency.nordic-2025"
+        }
+      }
+    },
+    "opens": {
+      "lon": 8.2,
+      "lat": 60.4,
+      "zoom": 6
+    }
+  },
+  "beside": {
+    "scene": "engineering-grid",
+    "objectives": [
+      "Read owner-qualified power quantities with their original frame.",
+      "Compare Grid remedial alternatives and the energy consequences of assumed durations."
+    ],
+    "guide": {
+      "id": "engineering-grid-guide",
+      "title": "Compare power and interval energy",
+      "startPaused": true,
+      "steps": [
+        {
+          "id": "compare",
+          "title": "Keep power and energy distinct",
+          "instruction": "Read the engineering Grid basis. Use the owner's remedial-action evaluator for network alternatives. Supply an explicit duration to calculate energy; do not present a static screen as a future trajectory.",
+          "effects": [],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "explore",
+          "title": "Inspect the alternatives",
+          "instruction": "Compare the owner's screening results and inspect the assumptions behind interval energy. Preserve any refused or unchanged alternative in the explanation. This guide is finished. The Run remains available for further research.",
+          "effects": [],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        }
+      ]
+    }
+  }
+}

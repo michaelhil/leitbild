@@ -61,7 +61,7 @@ describe('"Open on another screen…" from the World page', () => {
   test('a request that is not about the Run shown here is refused', () => {
     const refused = { kind: 'refused', message: 'Screen placement refused: it is not about the Run shown here' } as const
     expect(readSurfacePlace(message({ subject: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-2' } }), page)).toEqual(refused)
-    expect(readSurfacePlace(message({ subject: { workspaceId, moduleId: 'world', type: 'world.run-family', id: 'run-1' } }), page)).toEqual(refused)
+    expect(readSurfacePlace(message({ subject: { workspaceId, moduleId: 'world', type: 'world.other', id: 'run-1' } }), page)).toEqual(refused)
     expect(readSurfacePlace(message(), { ...page, runId: null })).toEqual(refused)
     const agents = message({ moduleId: 'agents', subject: { workspaceId, moduleId: 'agents', type: 'agents.room', id: 'run-1' } })
     expect(readSurfacePlace(agents, page)).toEqual(refused)

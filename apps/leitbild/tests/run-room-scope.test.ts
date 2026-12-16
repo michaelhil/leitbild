@@ -1,15 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 import { moduleResourceDescriptorSchema, newWorkspaceId, workspaceResourceReferenceSchema } from '@leitbild/contracts'
-import { roomScopeIncludingRun, roomScopeKind, roomSelectsRun, roomServesRun, runDeclaresRoles, sameResource } from '../src/ui/run-room-scope.ts'
+import { roomScopeKind, roomScopedToRun, roomSelectsRun, roomServesRun, runDeclaresRoles, sameResource } from '../src/ui/run-room-scope.ts'
 
 const workspaceId = newWorkspaceId()
 const observedAt = new Date().toISOString()
 const runRef = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'shared-id' })
-const familyRef = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.run-family', id: 'shared-id' })
 const run = moduleResourceDescriptorSchema.parse({
   ref: runRef,
   title: 'Original',
-  links: [{ rel: 'member-of', ref: familyRef }],
+  links: [],
   capabilityIds: [], summary: [], observedAt,
 })
 const room = (subjectLinks: unknown[], inWorkspace: string = workspaceId) => moduleResourceDescriptorSchema.parse({
@@ -23,7 +22,8 @@ describe('Run Room scope', () => {
     const workspaceRoom = room([agentLink])
     expect(roomScopeKind(workspaceRoom)).toBe('workspace')
     expect(roomSelectsRun(workspaceRoom, run)).toBe(true)
-    const unrelated = moduleResourceDescriptorSchema.parse({ ...run, ref: { ...run.ref, id: 'unrelated' }, links: [] })
+    expect(roomScopedToRun(workspaceRoom, run)).toBe(false)
+    const unrelated = moduleResourceDescriptorSchema.parse({ ...run, ref: { ...run.ref, id: 'unrelated' } })
     expect(roomSelectsRun(workspaceRoom, unrelated)).toBe(true)
     expect(roomSelectsRun(room([], newWorkspaceId()), run)).toBe(false)
   })
@@ -32,56 +32,17 @@ describe('Run Room scope', () => {
     const runRoom = room([{ rel: 'scope-resource', ref: runRef }, agentLink])
     expect(roomScopeKind(runRoom)).toBe('resource')
     expect(roomSelectsRun(runRoom, run)).toBe(true)
+    expect(roomScopedToRun(runRoom, run)).toBe(true)
     const sibling = moduleResourceDescriptorSchema.parse({ ...run, ref: { ...run.ref, id: 'sibling' } })
     expect(roomSelectsRun(runRoom, sibling)).toBe(false)
-    // The family shares the Run's id but is another Resource, so it selects nothing here.
-    expect(roomSelectsRun(room([{ rel: 'scope-resource', ref: familyRef }]), run)).toBe(false)
+    // Another Resource sharing the Run's id is not the Run.
+    const sameId = workspaceResourceReferenceSchema.parse({ ...runRef, type: 'world.other' })
+    expect(sameResource(run.ref, sameId)).toBe(false)
+    expect(roomSelectsRun(room([{ rel: 'scope-resource', ref: sameId }]), run)).toBe(false)
   })
 
   test('scope links it does not understand select no Run', () => {
-    const malformed = room([{ rel: 'scope-member', ref: runRef }])
-    expect(roomScopeKind(malformed)).toBe('collection')
-    expect(roomSelectsRun(malformed, run)).toBe(false)
-  })
-
-  test('compares complete Resource identity when family and original share an id', () => {
-    expect(sameResource(run.ref, familyRef)).toBe(false)
-    expect(roomSelectsRun(room([{ rel: 'scope-collection', ref: familyRef }]), run)).toBe(true)
-  })
-
-  test('supports dynamic all-except and fixed selected-only links', () => {
-    expect(roomSelectsRun(room([
-      { rel: 'scope-collection', ref: familyRef },
-      { rel: 'scope-excluded', ref: runRef },
-    ]), run)).toBe(false)
-    expect(roomSelectsRun(room([
-      { rel: 'scope-collection', ref: familyRef },
-      { rel: 'scope-member', ref: runRef },
-    ]), run)).toBe(true)
-  })
-
-  test('explicit reopening restores one excluded Run without changing future-copy policy', () => {
-    const other = workspaceResourceReferenceSchema.parse({ ...run.ref, id: 'other' })
-    const dynamicRoom = room([
-      { rel: 'scope-collection', ref: familyRef },
-      { rel: 'scope-excluded', ref: run.ref },
-      { rel: 'scope-excluded', ref: other },
-    ])
-    expect(roomScopeIncludingRun(dynamicRoom, familyRef, run.ref)).toEqual({
-      kind: 'collection',
-      collection: familyRef,
-      members: { mode: 'all', except: [other] },
-    })
-
-    const fixedRoom = room([
-      { rel: 'scope-collection', ref: familyRef },
-      { rel: 'scope-member', ref: other },
-    ])
-    expect(roomScopeIncludingRun(fixedRoom, familyRef, run.ref)).toEqual({
-      kind: 'collection',
-      collection: familyRef,
-      members: { mode: 'selected', only: [other, run.ref] },
-    })
+    expect(roomSelectsRun(room([{ rel: 'scope-member', ref: runRef }]), run)).toBe(false)
   })
 })
 
@@ -105,9 +66,9 @@ describe('Run Assistant', () => {
     expect(roomSelectsRun(workspaceRoom, roleRun)).toBe(true)
     expect(roomServesRun(workspaceRoom, roleRun)).toBe(false)
     expect(roomServesRun(room([{ rel: 'scope-resource', ref: runRef }, agentLink]), roleRun)).toBe(false)
-    expect(roomServesRun(room([{ rel: 'scope-collection', ref: familyRef }]), roleRun)).toBe(false)
     // A Run without roles keeps the Rooms whose scope contains it, and only those.
     expect(roomServesRun(workspaceRoom, run)).toBe(true)
-    expect(roomServesRun(room([{ rel: 'scope-collection', ref: familyRef }, { rel: 'scope-excluded', ref: runRef }]), run)).toBe(false)
+    const sibling = workspaceResourceReferenceSchema.parse({ ...runRef, id: 'sibling' })
+    expect(roomServesRun(room([{ rel: 'scope-resource', ref: sibling }]), run)).toBe(false)
   })
 })

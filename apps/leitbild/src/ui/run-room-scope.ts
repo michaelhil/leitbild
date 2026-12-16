@@ -20,37 +20,29 @@ export const sameResource = (left: WorkspaceResourceReference, right: WorkspaceR
  */
 export const runDeclaresRoles = (run: ModuleResourceDescriptor): boolean => run.summary.some(item => item.key === 'roles')
 
-export const runFamilyFor = (run: ModuleResourceDescriptor): WorkspaceResourceReference | undefined =>
-  run.links.find(link => link.rel === 'member-of' && link.ref.type === 'world.run-family')?.ref
-
-export const roomUsesFamily = (room: ModuleResourceDescriptor, family: WorkspaceResourceReference): boolean =>
-  room.links.some(link => link.rel === 'scope-collection' && sameResource(link.ref, family))
+const scopeLinks = (room: ModuleResourceDescriptor) => room.links.filter(link => link.rel.startsWith('scope-'))
 
 /**
  * A Room's scope kind as its catalog links publish it. Agents publishes no
- * scope link for a Workspace scope, one `scope-resource` link for a Resource
- * scope and a `scope-collection` link (with member or excluded links) for a
- * collection scope. Any other `scope-*` link counts as a collection scope, so
- * a Room whose links are not understood selects no Run rather than every Run.
+ * scope link for a Workspace scope and one `scope-resource` link for a
+ * Resource scope.
  */
-export const roomScopeKind = (room: ModuleResourceDescriptor): WorkspaceRoomScope['kind'] => {
-  const scope = room.links.filter(link => link.rel.startsWith('scope-'))
-  if (scope.length === 0) return 'workspace'
-  return scope.some(link => link.rel === 'scope-resource') ? 'resource' : 'collection'
-}
+export const roomScopeKind = (room: ModuleResourceDescriptor): WorkspaceRoomScope['kind'] =>
+  scopeLinks(room).length === 0 ? 'workspace' : 'resource'
 
-/** Whether a Room may serve beside this Run: its scope must contain the Run. */
+/**
+ * Whether a Room may serve beside this Run: its scope must contain the Run.
+ * A scope link other than the Run's own `scope-resource` selects no Run.
+ */
 export const roomSelectsRun = (room: ModuleResourceDescriptor, run: ModuleResourceDescriptor): boolean => {
   if (room.ref.workspaceId !== run.ref.workspaceId) return false
-  const kind = roomScopeKind(room)
-  if (kind === 'workspace') return true
-  if (kind === 'resource') return room.links.some(link => link.rel === 'scope-resource' && sameResource(link.ref, run.ref))
-  const family = runFamilyFor(run)
-  if (!family || !roomUsesFamily(room, family)) return false
-  const selected = room.links.filter(link => link.rel === 'scope-member')
-  if (selected.length > 0) return selected.some(link => sameResource(link.ref, run.ref))
-  return !room.links.some(link => link.rel === 'scope-excluded' && sameResource(link.ref, run.ref))
+  const scope = scopeLinks(room)
+  return scope.length === 0 || scope.some(link => link.rel === 'scope-resource' && sameResource(link.ref, run.ref))
 }
+
+/** Whether a Room is scoped to exactly this Run. */
+export const roomScopedToRun = (room: ModuleResourceDescriptor, run: ModuleResourceDescriptor): boolean =>
+  roomScopeKind(room) === 'resource' && roomSelectsRun(room, run)
 
 /**
  * Whether a Room may stay open beside this Run: the Run must offer a Run
@@ -60,26 +52,3 @@ export const roomSelectsRun = (room: ModuleResourceDescriptor, run: ModuleResour
  */
 export const roomServesRun = (room: ModuleResourceDescriptor, run: ModuleResourceDescriptor): boolean =>
   !runDeclaresRoles(run) && roomSelectsRun(room, run)
-
-export const roomScopeIncludingRun = (
-  room: ModuleResourceDescriptor,
-  family: WorkspaceResourceReference,
-  run: WorkspaceResourceReference,
-): WorkspaceRoomScope => {
-  const selected = room.links.filter(link => link.rel === 'scope-member').map(link => link.ref)
-  if (selected.length > 0) {
-    return {
-      kind: 'collection',
-      collection: family,
-      members: { mode: 'selected', only: selected.some(ref => sameResource(ref, run)) ? selected : [...selected, run] },
-    }
-  }
-  return {
-    kind: 'collection',
-    collection: family,
-    members: {
-      mode: 'all',
-      except: room.links.filter(link => link.rel === 'scope-excluded' && !sameResource(link.ref, run)).map(link => link.ref),
-    },
-  }
-}

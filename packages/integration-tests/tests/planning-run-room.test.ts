@@ -1,17 +1,15 @@
 // A Run's plan from the Assistant Room beside that Run, with no model: the real Host, World, Agents and
 // Planning Modules, and the Agents workspace tools called as an Assistant's turn calls them. Each Room here has
-// the Scope the Host gives the ordinary Ask beside a Run (App.svelte openRunAssistantRoom): the Run's family
-// with every member, or one member selected in the Room's scope controls (RunRoomControls.svelte).
+// the Scope the Host gives the ordinary Ask beside a Run (App.svelte openRunAssistantRoom): the Run itself.
 //
 // The cases share one stack and one Workspace and run in file order; the maintenance cases continue on the
 // Run and plan the first one makes. Every search and call is made one at a time.
 import { afterAll, expect, test } from 'bun:test'
 import {
-  ABOUT_RELATION, workspaceResourceCatalogSchema, workspaceRoomScopeSchema,
+  ABOUT_RELATION, workspaceRoomScopeSchema,
   type WorkspaceResourceReference, type WorkspaceRoomScope,
 } from '@leitbild/contracts'
 import { createWorkspaceCapabilityTools } from '../../../apps/agents/src/tools/built-in/workspace-capability-tools.ts'
-import { runFamilyFor } from '../../../apps/leitbild/src/ui/run-room-scope.ts'
 import { inputsDigest } from '../../../apps/planning/src/plan/store.ts'
 import { createPlanningStack } from './planning-stack.ts'
 
@@ -57,17 +55,8 @@ type Room = ReturnType<typeof roomWith>
 const runReference = (id: string) => ({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id }) as WorkspaceResourceReference
 const planTarget = (id: string): Target => ({ kind: 'resource', ref: { workspaceId, moduleId: 'planning', type: 'planning.plan', id } })
 
-/** The family World publishes for a Run, read from the Host's Resource catalogue as the Host UI reads it. */
-const familyOf = async (runId: string): Promise<WorkspaceResourceReference> => {
-  const catalogue = workspaceResourceCatalogSchema.parse(await (await fetch(`${stack.hostUrl}/api/workspaces/${workspaceId}/resources`)).json())
-  const run = catalogue.resources.find(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === runId)
-  const family = run === undefined ? undefined : runFamilyFor(run)
-  if (family === undefined) throw new Error(`World publishes no family for Run ${runId}`)
-  return family
-}
-/** The Room the Host opens for Ask beside a Run: the Run's family, every member. */
-const familyRoom = async (roomId: string, runId: string): Promise<Room> =>
-  roomWith(roomId, { kind: 'collection', collection: await familyOf(runId), members: { mode: 'all', except: [] } })
+/** The Room the Host opens for Ask beside a Run: the Run itself. */
+const runRoom = (roomId: string, runId: string): Room => roomWith(roomId, { kind: 'resource', resource: runReference(runId) })
 
 const planDefinitions = (listing: Listing) => listing.definitions.filter(definition => definition.target.ref.type === 'planning.plan-definition')
 const plans = (listing: Listing) => listing.resources.filter(resource => resource.target.ref.type === 'planning.plan')
@@ -101,7 +90,7 @@ let copyPlanId = ''
 
 test('beside a fresh maintenance Run the guided plan Definition is in scope, and creating through the tools returns that Run\'s plan', async () => {
   runId = await stack.start('world.scenario', 'nuclear-maintenance-planning', 'world.scenario.start')
-  room = await familyRoom('room-maintenance', runId)
+  room = runRoom('room-maintenance', runId)
 
   const before = await room.listed()
   expect(before.scope).toEqual(room.scope)
@@ -111,7 +100,7 @@ test('beside a fresh maintenance Run the guided plan Definition is in scope, and
   ])
   const definition = planDefinitions(before)[0]!
   expect(definition.links).toEqual([{ rel: ABOUT_RELATION, ref: { workspaceId, moduleId: 'world', type: 'world.scenario', id: 'nuclear-maintenance-planning' } }])
-  expect(before.resources.map(resource => resource.target.ref.type).toSorted()).toEqual(['world.run-family', 'world.simulation-run'])
+  expect(before.resources.map(resource => resource.target.ref.type).toSorted()).toEqual(['world.simulation-run'])
   expect(await room.unavailable(['planning.plan.create'])).toEqual([])
 
   const created = await room.call('planning.plan.create', { demoRun: runId }, { target: definition.target })
@@ -202,9 +191,7 @@ test('planning.sources.refresh is not offered beside a Run and is refused there 
 
 test('a what-if copy gets its own plan, and a Room scoped to the copy alone neither lists nor reaches the original Run\'s plan', async () => {
   copyId = (await invokeOnRun('world.simulation-run.copy', runId, { name: 'Maintenance · what-if' }) as { id: string }).id
-  expect(await familyOf(copyId)).toEqual(await familyOf(runId))
-  // One member selected, as the Room's scope controls build it.
-  copyRoom = roomWith('room-copy', { kind: 'collection', collection: await familyOf(copyId), members: { mode: 'selected', only: [runReference(copyId)] } })
+  copyRoom = runRoom('room-copy', copyId)
 
   const before = await copyRoom.listed()
   expect(planDefinitions(before).map(definition => definition.target.ref.id)).toEqual(['nuclear-maintenance-planning'])
@@ -229,16 +216,15 @@ test('a what-if copy gets its own plan, and a Room scoped to the copy alone neit
   }
   expect((await copyRoom.call('planning.plan.read', {})).data.sections[0].data.plan.id).toBe(copyPlanId)
 
-  // The family Room holds both Runs and so both plans, each about its own Run: there a plan call names its plan.
-  expect(plansAbout(await room.listed())).toEqual(byPlan([aboutRun(planId, runId), aboutRun(copyPlanId, copyId)]))
-  expect((await room.call('planning.plan.read', {})).details?.code).toBe('target_required')
-  expect((await room.call('planning.plan.read', {}, { target: planTarget(planId) })).data.sections[0].data.plan.id).toBe(planId)
+  // The original's Room holds the original Run and its plan only.
+  expect(plansAbout(await room.listed())).toEqual([aboutRun(planId, runId)])
+  expect((await room.call('planning.plan.read', {})).data.sections[0].data.plan.id).toBe(planId)
+  expect((await room.call('planning.plan.read', {}, { target: planTarget(copyPlanId) })).details?.code).toBe('target_out_of_scope')
 }, TIMEOUT_MS)
 
 test('a Room scoped to the copy alone cannot name another Run in a call\'s input: neither to open its plan nor to link a plan to it', async () => {
-  // A maintenance Run of another family, with no plan yet.
+  // Another maintenance Run, with no plan yet.
   const strangerId = await stack.start('world.scenario', 'nuclear-maintenance-planning', 'world.scenario.start')
-  expect(await familyOf(strangerId)).not.toEqual(await familyOf(copyId))
   const definition = planDefinitions(await copyRoom.listed())[0]!.target
   const stored = async () => ({
     ids: (await stack.store.list(workspaceId)).plans.map(plan => plan.id).toSorted(),
@@ -266,14 +252,14 @@ test('a Room scoped to the copy alone cannot name another Run in a call\'s input
   expect(await stored()).toEqual(before)
 
   // What the Scope allows is the Module's to decide. Shown as previews, which save nothing: the Run the Room
-  // is beside, no Run at all, and, from the family Room, the other Run of the family.
-  for (const [from, run] of [[copyRoom, copyId], [copyRoom, null], [room, runId], [room, null]] as const) {
+  // is beside, and no Run at all.
+  for (const [from, run] of [[copyRoom, copyId], [copyRoom, null]] as const) {
     const preview = await from.call('planning.plan.edit', { preview: true, edits: [{ edit: 'plan', run }] }, { target: copyPlan, expectedRevision: before.copy.revision })
     expect(preview.details?.code).not.toBe('input_out_of_scope')
     expect(preview.error).toBeUndefined()
     expect(preview.data.preview.saved).toBe(false)
   }
-  // The family Room holds the original Run, so it may open that Run's plan; the stranger stays outside it too.
+  // The original's Room cannot name the stranger either.
   refusedAt('demoRun', await room.call('planning.plan.create', { demoRun: strangerId }))
   expect(await stored()).toEqual(before)
 
@@ -307,7 +293,7 @@ test('an open refused for a stopped backup pump returns the refusal and leaves t
 
 test('beside a delivery demo Run its guided plan Definition is in scope and creating returns that Run\'s plan', async () => {
   const deliveryRun = await stack.start('world.scenario', 'halden-delivery-planning', 'world.scenario.start')
-  const deliveryRoom = await familyRoom('room-delivery', deliveryRun)
+  const deliveryRoom = runRoom('room-delivery', deliveryRun)
   const before = await deliveryRoom.listed()
   expect(planDefinitions(before).map(definition => [definition.target.ref.id, definition.links])).toEqual([
     ['halden-delivery-planning', [{ rel: ABOUT_RELATION, ref: { workspaceId, moduleId: 'world', type: 'world.scenario', id: 'halden-delivery-planning' } }]],
@@ -329,7 +315,7 @@ test('beside a delivery demo Run its guided plan Definition is in scope and crea
 
 test('beside a Train A Run no plan Definition is in scope and planning.plan.create cannot be called', async () => {
   const trainRun = await stack.start('world.scenario', 'train-a-work-week', 'world.scenario.start')
-  const trainRoom = await familyRoom('room-train-a', trainRun)
+  const trainRoom = runRoom('room-train-a', trainRun)
   const listing = await trainRoom.listed()
   expect(listing.definitions.map(definition => `${definition.target.ref.type}/${definition.target.ref.id}`)).toEqual(['world.scenario/train-a-work-week'])
   expect(plans(listing)).toEqual([])

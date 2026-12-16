@@ -2,7 +2,8 @@ import { expect, test } from 'bun:test'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/packs/process-plant/index.ts'
 import { processPlantPhysicalTargets } from '../src/packs/process-plant/physical-targets.ts'
 import { physicalTargetsDigest } from '../src/core/packs/physical-targets.ts'
-import { pwrShutdownCoolingUnitPhysicalDesignRef, pwrShutdownCoolingCampusPhysicalDesignRef, resolvePhysicalDesign } from '../src/packs/physical-layout/design.ts'
+import { currentPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef, pwrShutdownCoolingCampusPhysicalDesignRef, resolvePhysicalDesign } from '../src/packs/physical-layout/design.ts'
+import { builtinScenario } from '../src/scenarios/definitions.ts'
 import { physicalCoverageIssues } from '../src/packs/physical-layout/coverage.ts'
 import { compilePhysicalScene, compilePhysicalObjects } from '../src/packs/physical-layout/native/drafting/compile-scene.ts'
 import { parameters, elementWorld, type V3 } from '../src/packs/physical-layout/native/drafting/source.ts'
@@ -101,11 +102,14 @@ test('new shutdown barrier nozzle and power anchors touch their actual rendered 
   }
 })
 
-test('all current Halden Scenarios pin the exact semantic-model physical admissions', async () => {
+test('all current Halden scenes name a drawing, and the library gives each its exact semantic-model physical admission', () => {
   for (const name of ['halden-normal-operation', 'halden-power-complex', 'halden-offsite-power-restoration', 'halden-rhr-cooling-chain', 'halden-cold-leg-recirculation', 'halden-station-blackout']) {
-    const scenario = await Bun.file(new URL(`../src/scenarios/${name}.scenario.json`, import.meta.url)).json()
-    const layouts = scenario.packs.find((pack: { id: string }) => pack.id === 'physical-layout').items
+    const layouts = builtinScenario(name).packs.find(pack => pack.id === 'physical-layout')!.items
+      .map(item => ({ id: item.id, design: (item as { readonly design?: { readonly id: string } }).design! }))
     expect(layouts.length, name).toBeGreaterThan(0)
-    for (const layout of layouts) expect(layout.design, `${name}/${layout.id}`).toEqual(layout.design.id === 'pwr-campus' ? pwrShutdownCoolingCampusPhysicalDesignRef : pwrShutdownCoolingUnitPhysicalDesignRef)
+    for (const layout of layouts) {
+      expect(layout.design, `${name}/${layout.id}`).toEqual({ id: layout.design.id })
+      expect(currentPhysicalDesignRef(layout.design.id), `${name}/${layout.id}`).toEqual(layout.design.id === 'pwr-campus' ? pwrShutdownCoolingCampusPhysicalDesignRef : pwrShutdownCoolingUnitPhysicalDesignRef)
+    }
   }
 })

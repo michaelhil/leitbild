@@ -149,7 +149,7 @@ describe('Simulation Run registry', () => {
       expect(copy.snapshot().scenario?.agentRestrictions).toEqual(sourceBefore.scenario?.agentRestrictions)
       expect((await registry.summary(copy.id)).title).toBe('What-if')
       const manifest = JSON.parse(await readFile(join(simulationRunDir(dataDir, workspaceId, copy.id), 'manifest.json'), 'utf8')) as { origin?: unknown }
-      expect(manifest.origin).toMatchObject({ kind: 'copy', familyId: source.id, copyNumber: 1, sourceRunId: source.id, sourceSequence: sourceBefore.seq })
+      expect(manifest.origin).toMatchObject({ kind: 'copy', sourceRunId: source.id,sourceSequence: sourceBefore.seq })
       // The copy's journal starts empty; it holds only the clock its own fast-forward stopped at.
       const journal = (await readFile(join(simulationRunDir(dataDir, workspaceId, copy.id), 'events.jsonl'), 'utf8'))
         .trim().split('\n').map(line => JSON.parse(line) as SimulationRunEvent)
@@ -255,25 +255,29 @@ describe('Simulation Run registry', () => {
       await registry.setExecution(runtime.id, { playback: 'paused' })
     } finally { await registry.shutdown() }
   })
-  test('copy family identity and numbering survive deletion of the original Run', async () => {
-    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-family-'))
+  test('a copy is a scene of its own: it names the one it was made from, keeps that name unless given one, and outlives it', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-copies-'))
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
     try {
       const original = await registry.create({ scenarioId: 'test-response' })
       const first = await registry.copy(original.id, {})
-      const second = await registry.copy(first.id, {})
+      const second = await registry.copy(first.id, { name: 'Second try' })
       await registry.delete(original.id)
       const third = await registry.copy(second.id, {})
       const origins = await Promise.all([first.id, second.id, third.id].map(async id => {
-        const manifest = JSON.parse(await readFile(join(simulationRunDir(dataDir, workspaceId, id), 'manifest.json'), 'utf8')) as { origin: { familyId: string; copyNumber: number } }
+        const manifest = JSON.parse(await readFile(join(simulationRunDir(dataDir, workspaceId, id), 'manifest.json'), 'utf8')) as { origin: unknown }
         return manifest.origin
       }))
       expect(origins).toEqual([
-        expect.objectContaining({ familyId: original.id, copyNumber: 1 }),
-        expect.objectContaining({ familyId: original.id, copyNumber: 2 }),
-        expect.objectContaining({ familyId: original.id, copyNumber: 3 }),
+        expect.objectContaining({ kind: 'copy', sourceRunId: original.id }),
+        expect.objectContaining({ kind: 'copy', sourceRunId: first.id }),
+        expect.objectContaining({ kind: 'copy', sourceRunId: second.id }),
       ])
+      const originalTitle = (await registry.summary(first.id)).title
+      expect((await registry.summary(second.id)).title).toBe('Second try')
+      expect((await registry.summary(third.id)).title).toBe('Second try')
+      expect(originalTitle).not.toContain('copy')
     } finally { await registry.shutdown() }
   })
   test('deleting a fast-forwarding Run stops its work and removes all persisted state', async () => {

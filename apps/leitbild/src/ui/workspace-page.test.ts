@@ -115,14 +115,14 @@ describe('Continue', () => {
     expect(continueHref(WS, plan([{ rel: 'about', ref: runRef('run-1') }]))).toBe(`/workspaces/${WS}?world=run-1&planning=plan-1`)
     // Only an `about` link to a simulation Run places the plan beside it.
     expect(continueHref(WS, plan([{ rel: 'copy-of', ref: runRef('run-1') }]))).toBe(`/workspaces/${WS}?planning=plan-1`)
-    expect(continueHref(WS, plan([{ rel: 'about', ref: { ...runRef('family-1'), type: 'world.run-family' } }]))).toBe(`/workspaces/${WS}?planning=plan-1`)
+    expect(continueHref(WS, plan([{ rel: 'about', ref: { ...runRef('other-1'), type: 'world.other' } }]))).toBe(`/workspaces/${WS}?planning=plan-1`)
   })
 
-  test('Run families, Agents and other Resources are not continued', () => {
-    const family = moduleResourceDescriptorSchema.parse({
-      ref: { workspaceId: WS, moduleId: 'world', type: 'world.run-family', id: 'f' }, title: 'Family', capabilityIds: [], observedAt: '2026-10-12T22:00:00.000Z',
+  test('other Resources are not continued', () => {
+    const other = moduleResourceDescriptorSchema.parse({
+      ref: { workspaceId: WS, moduleId: 'world', type: 'world.other', id: 'f' }, title: 'Other', capabilityIds: [], observedAt: '2026-10-12T22:00:00.000Z',
     })
-    expect(continueItems([family])).toEqual([])
+    expect(continueItems([other])).toEqual([])
   })
 })
 

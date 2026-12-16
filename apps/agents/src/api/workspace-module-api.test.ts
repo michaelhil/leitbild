@@ -378,18 +378,17 @@ describe('Agents Workspace Module API', () => {
     expect(newRoom.profile.sourceDefinition?.revisionId).toBe((await library.currentRevision(current.id))!.id)
   })
 
-  test('Run assistance is concurrent-safe, durable, and shared by one derived Run Family', async () => {
+  test('Run assistance is concurrent-safe, durable, and shared by one scene', async () => {
     const workspaceId = newWorkspaceId()
     await request('PUT', `/internal/workspaces/${workspaceId}`, { workspaceId })
-    const family = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.run-family', id: 'family-one' })
     const run = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-one' })
-    const scope = { kind: 'collection' as const, collection: family, members: { mode: 'all' as const, except: [] } }
+    const scope = { kind: 'resource' as const, resource: run }
     const ensure = (selected = scope) => request(
       'POST',
       `/internal/workspaces/${workspaceId}/capabilities/agents.assistance.open/invoke`,
       invokeBody(workspaceId, 'agents.assistance.open', { scope: selected, title: 'Test run', focusedSubjects: [run] }),
     )
-    expect((await ensure({ ...scope, collection: { ...family, workspaceId: newWorkspaceId() } })).status).toBe(409)
+    expect((await ensure({ ...scope, resource: { ...run, workspaceId: newWorkspaceId() } })).status).toBe(409)
     const replies = await Promise.all(Array.from({ length: 4 }, () => ensure()))
     expect(replies.map(reply => reply.status).sort()).toEqual([200, 200, 200, 201])
     const ids = await Promise.all(replies.map(async reply => (await reply.json() as { result: { resource: { id: string } } }).result.resource.id))
@@ -406,14 +405,14 @@ describe('Agents Workspace Module API', () => {
     await library.update({ ...revision!.document, title: 'Edited template' }, revision!.id)
     await registry.evictOne(workspaceId)
     const saved = moduleResourceCollectionSchema.parse(await (await request('GET', `/internal/workspaces/${workspaceId}/resources`)).json()).resources
-    expect(saved.find(item => item.ref.id === ids[0])?.links).toContainEqual({ rel: 'scope-collection', ref: family })
+    expect(saved.find(item => item.ref.id === ids[0])?.links).toContainEqual({ rel: 'scope-resource', ref: run })
     expect(registry.tryGetLive(workspaceId)).toBeUndefined()
     expect((await (await ensure()).json() as { result: { resource: { id: string } } }).result.resource.id).toBe(ids[0]!)
     const restored = await registry.getOrLoad(workspaceId)
     expect(restored.rooms.getRoom(ids[0]!)!.paused).toBe(true)
     expect(restored.team.listByKind('ai')).toHaveLength(1)
-    const anotherFamily = workspaceResourceReferenceSchema.parse({ ...family, id: 'family-two' })
-    expect((await ensure({ ...scope, collection: anotherFamily })).status).toBe(201)
+    const anotherScene = workspaceResourceReferenceSchema.parse({ ...run, id: 'run-two' })
+    expect((await ensure({ ...scope, resource: anotherScene })).status).toBe(201)
     expect(restored.rooms.listAllRooms()).toHaveLength(2)
     expect(restored.team.listByKind('ai')).toHaveLength(2)
     restored.removeRoom(ids[0]!)
@@ -435,11 +434,7 @@ describe('Agents Workspace Module API', () => {
       return original(agentId, ...args)
     })
     const body = invokeBody(workspaceId, 'agents.assistance.open', {
-      scope: {
-        kind: 'collection',
-        collection: { workspaceId, moduleId: 'world', type: 'world.run-family', id: 'family-one' },
-        members: { mode: 'all', except: [] },
-      },
+      scope: { kind: 'resource', resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-one' } },
       title: 'Test',
     })
     const path = `/internal/workspaces/${workspaceId}/capabilities/agents.assistance.open/invoke`
@@ -602,11 +597,7 @@ describe('Agents Workspace Module API', () => {
       'POST',
       `/internal/workspaces/${workspaceId}/capabilities/agents.assistance.open/invoke`,
       invokeBody(workspaceId, 'agents.assistance.open', {
-        scope: {
-          kind: 'collection',
-          collection: { workspaceId, moduleId: 'world', type: 'world.run-family', id: 'family-one' },
-          members: { mode: 'all', except: [] },
-        },
+        scope: { kind: 'resource', resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: 'run-one' } },
         title: 'Test simulation',
       }),
     )

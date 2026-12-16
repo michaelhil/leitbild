@@ -25,9 +25,7 @@ const pending = new WeakMap<AgentsWorkspaceRuntime, Map<string, Promise<Room>>>(
 
 const targetKey = (scope: WorkspaceRoomScope): string => scope.kind === 'workspace'
   ? 'workspace'
-  : scope.kind === 'resource'
-    ? JSON.stringify(['resource', scope.resource.workspaceId, scope.resource.moduleId, scope.resource.type, scope.resource.id])
-    : JSON.stringify(['collection', scope.collection.workspaceId, scope.collection.moduleId, scope.collection.type, scope.collection.id])
+  : JSON.stringify(['resource', scope.resource.workspaceId, scope.resource.moduleId, scope.resource.type, scope.resource.id])
 
 const sameTarget = (
   left: WorkspaceRoomScope,

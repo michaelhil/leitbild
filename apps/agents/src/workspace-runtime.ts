@@ -1073,7 +1073,7 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
       ...(engineering === undefined ? {} : {engineering}),
       readPromptEvidence: (roomId, input) => {
         if (options.workspaceId === undefined) throw Object.assign(new Error('Prompt evidence requires a Workspace identity'), { code: 'workspace_required' })
-        return readPromptEvidence({ workspaceId: options.workspaceId, rooms, executionStore, ...(options.workspaceHostUrl === undefined ? {} : { hostBaseUrl: options.workspaceHostUrl }) }, roomId, input)
+        return readPromptEvidence({ workspaceId: options.workspaceId, rooms, executionStore }, roomId, input)
       },
       llm, llmService, ollama, providerConfig, providerKeys, gateways, monitors,
       providerPolicy: deployment.providerPolicy,

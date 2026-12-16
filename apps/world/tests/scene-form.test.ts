@@ -1,17 +1,15 @@
-// The proof of the one form of a scene (packages/components/src/scene.ts): every scenario of Leitbild goes into it and
-// comes out with the same content, and compiles to the same beginning.
+// The proof of the one form of a scene (packages/components/src/scene.ts): every prepared scene of Leitbild is a scene
+// without faults, the form keeps it as it is, and World reads it only through the form. That the 19 scenarios became
+// these scenes without loss, and compile to the same beginning, was proved when they were written (place 3, step 2).
 import { faults, things, type Offered, type Scene, type Settings, type Value } from '@shared/components'
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
-import { scenarioDefinitionSchema, type ScenarioDefinition } from '../src/core/scenarios/definition.ts'
+import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { AREA, BUILDING, CALL, CAMPUS, GRIDS, PLANT, PROBE, STANDARD, toScenario, toScene, WANTED } from '../src/core/scenes/form.ts'
-import { builtinScenario, builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
-
-type Raw = Record<string, any>
+import { builtinScenario, builtinScenarioDefinitions, type SceneFile } from '../src/scenarios/definitions.ts'
 
 /** What each thing offers a scene today, written down: what its component.toml has to say when World reads scenes. */
 const words = (...w: string[]): Record<string, Offered> => Object.fromEntries(w.map(x => [x, {}]))
@@ -36,24 +34,12 @@ const answers = (vehicles: readonly string[], calls: Record<string, Offered>, ch
     role: (id: string) => id.startsWith('group:'),
   }
 }
-const folder = join(import.meta.dir, '../src/scenarios')
-const files = readdirSync(folder).filter(f => f.endsWith('.scenario.json')).sort()
-const read = (f: string): Raw => JSON.parse(readFileSync(join(folder, f), 'utf8'))
-/** A prepared file in the words a scenario has now: the file still says what no scenario holds any more (form.ts DROPPED). */
-const current = (raw: Raw): Raw => {
-  const x = structuredClone(raw)
-  for (const p of x.packs) for (const i of p.items ?? []) { delete i.clusterId; if (i.type === 'site-layout') { delete i.group; i.design = { id: i.design.id } } }
-  return x
-}
-/** Without what the form drops on purpose (form.ts DROPPED) and without orders that say nothing. */
-const told = (s: ScenarioDefinition): Raw => {
-  const x = structuredClone(s) as Raw, byId = (a: Raw, b: Raw) => a.id < b.id ? -1 : 1
-  x.world.environment = {}
-  x.packs.sort(byId)
-  for (const p of x.packs) p.config?.unitTypes?.sort(byId)
-  return x
-}
-const back = (raw: Raw) => { const { scene, beside } = toScene(raw); return scenarioDefinitionSchema.parse(toScenario(scene, beside)) }
+
+const folder = join(import.meta.dir, '../src/scenes')
+const files = readdirSync(folder).filter(f => f.endsWith('.scene.json')).sort()
+const read = (f: string): SceneFile => JSON.parse(readFileSync(join(folder, f), 'utf8'))
+/** As JSON holds it: what is undefined is not there. */
+const plain = (x: unknown) => JSON.parse(JSON.stringify(x))
 
 const routing = createDirectRoutingAdapter(), { packs } = createWorldApplicationAssembly({ routing })
 const vehicles = readdirSync(join(import.meta.dir, '../src/packs/einsatz/library'))
@@ -61,52 +47,29 @@ const vehicles = readdirSync(join(import.meta.dir, '../src/packs/einsatz/library
 const checks = (plugin: string, value: unknown) => { const p = packs.find(q => q.descriptor.id === plugin); return !p ? 'no plugin here has this name' : plugin === 'einsatz' ? undefined : p.scenarioConfigSchema.safeParse(value).error?.issues[0]?.message }
 const app = answers(vehicles, Object.fromEntries(['icon', 'priority', 'requires', 'side', 'loads', 'description', 'onComplete', 'steps'].map(k => [k, {}])), checks)
 
-describe('every scenario as a scene', () => {
+describe('every prepared scene', () => {
   test('there are nineteen', () => expect(files).toHaveLength(19))
   for (const f of files) {
-    test(`${f}: a scene without faults, and nothing lost`, () => {
-      const raw = read(f), { scene } = toScene(raw)
-      expect(faults(JSON.parse(JSON.stringify(scene)), app)).toEqual([])
+    test(`${f}: a scene without faults, and the form keeps it as it is`, () => {
+      const { scene, beside } = read(f)
+      expect(f).toBe(`${scene.id}.scene.json`)
+      expect(faults(scene, app)).toEqual([])
       // Everything in it is placed on the earth, stands in something that is, or joins such things.
       for (const p of things(scene as Scene).parts.values()) expect(p.ground !== undefined || p.is === 'pwr-campus').toBe(true)
-      expect(told(back(raw))).toEqual(told(scenarioDefinitionSchema.parse(current(raw))))
+      expect(plain(toScene(scenarioDefinitionSchema.parse(toScenario(scene, beside))))).toEqual({ scene, beside })
     })
   }
   test('World reads its prepared scenes through the form, and only so', () => {
-    expect(builtinScenarioDefinitions.map(s => s.id)).toEqual(files.map(f => read(f).id))
-    for (const f of files) expect(builtinScenario(read(f).id)).toEqual(back(read(f)))
+    expect(builtinScenarioDefinitions.map(s => s.id)).toEqual(files.map(f => read(f).scene.id))
+    for (const f of files) { const { scene, beside } = read(f); expect(builtinScenario(scene.id)).toEqual(scenarioDefinitionSchema.parse(toScenario(scene, beside))) }
   })
 })
 
 test('the check is awake: an unknown thing, port, setting, order or weather is a fault', () => {
-  const { scene } = toScene(read('halden-power-complex.scenario.json')), codes = (x: object) => [...new Set(faults({ ...scene, ...x }, app).map(f => f.code))], [id, plant] = Object.entries(scene.parts).find(([, t]) => t.is === 'pwr-4-loop')!
+  const { scene } = read('halden-power-complex.scene.json'), codes = (x: object) => [...new Set(faults({ ...scene, ...x }, app).map(f => f.code))], [id, plant] = Object.entries(scene.parts!).find(([, p]) => p.is === PLANT.is)!
   const other = (t: object) => codes({ parts: { ...scene.parts, [id]: { ...plant, ...t } } })
   expect(other({ is: 'flying-carpet' })).toContain('no-such-component'); expect(other({ set: { start: 'pwr.full-power', wings: 2 } })).toEqual(['not-offered']); expect(other({ set: { start: 'asleep' } })).toEqual(['not-allowed'])
   expect(codes({ conditions: { ...scene.conditions, weather: 'banana' } })).toEqual(['bad-condition'])
   expect(codes({ connections: Object.fromEntries(Object.entries(scene.connections!).map(([k, c]) => [k, { ...c, b: { ...c.b, port: 'cellar' } }])) })).toContain('no-port')
   expect(codes({ events: { e: { at: 1, do: [{ tell: 'fly', to: id }] } } })).toEqual(['cannot-be-told'])
-})
-
-describe('the same beginning', () => {
-  // As a scenario is published: vehicles are filled in from the library first.
-  const compile = (s: Raw) => {
-    const x = structuredClone(s)
-    for (const p of x.packs) p.config = packs.find(q => q.descriptor.id === p.id)?.publishScenarioConfig?.(p.config) ?? p.config
-    return compileScenarioDefinition(x, packs, { routing })
-  }
-  for (const f of files) {
-    test(f, async () => {
-      const raw = current(read(f)), one = await compile(told(scenarioDefinitionSchema.parse(raw))), two = await compile(told(back(read(f))))
-      expect(two).toEqual(one)
-      // And what was dropped or put in another order changes nothing but itself.
-      const plain = (c: Raw) => {
-        const x = structuredClone(c), by = (key: string) => (a: Raw, b: Raw) => a[key] < b[key] ? -1 : 1
-        delete x.world.environment; x.packs.sort(); x.recording.sort(by('packId')); x.initialObjects.sort(by('id')); x.packConfigs.einsatz?.unitTypes.sort(by('id'))
-        // The sections of the list beside the map stand in the order of the plugins in the file: the one thing seen of it.
-        x.view.rail.sections.sort(by('categoryId'))
-        return x
-      }
-      expect(plain(two as never)).toEqual(plain(await compile(scenarioDefinitionSchema.parse(raw)) as never))
-    }, 120_000)
-  }
 })

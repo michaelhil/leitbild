@@ -36,7 +36,7 @@
   import PeopleChat from './PeopleChat.svelte'
   import { request, jsonRequest } from './api.ts'
   import { cardCapability } from './card-actions.ts'
-  import { roomScopeIncludingRun, roomSelectsRun, roomServesRun, roomUsesFamily, runDeclaresRoles, runFamilyFor, sameResource } from './run-room-scope.ts'
+  import { roomScopedToRun, roomSelectsRun, roomServesRun, runDeclaresRoles, sameResource } from './run-room-scope.ts'
   import { addressedRunAndPlanning, keptSelection, planningDemoQuery, planningFrameQuery } from './open-selection.ts'
   import { openSubjectTitle, withUnreadCount, workspacePageTitle } from './page-title.ts'
   import { RUN_VIEW_SWITCH_NARROW, runViewAddress, runViewMenuLabel, runViewOf, type RunView } from './run-view.ts'
@@ -171,14 +171,9 @@
   }))
   const planningPath = $derived(workspace && planningQuery !== null
     ? `/workspaces/${encodeURIComponent(workspace.id)}/planning${planningQuery === '' ? '' : `?${planningQuery}`}` : null)
-  const selectedRunFamily = $derived(selectedWorldResource?.links.find(link =>
-    link.rel === 'member-of' && link.ref.type === 'world.run-family',
-  )?.ref)
-  const familyRunRooms = $derived(selectedRunFamily === undefined ? [] : resources.filter(resource =>
-    resource.ref.type === 'agents.room' && roomUsesFamily(resource, selectedRunFamily),
-  ))
-  const applicableRunRooms = $derived(selectedWorldResource === undefined ? [] : familyRunRooms.filter(resource =>
-    roomSelectsRun(resource, selectedWorldResource),
+  // The Rooms scoped to the shown Run.
+  const applicableRunRooms = $derived(selectedWorldResource === undefined ? [] : resources.filter(resource =>
+    resource.ref.type === 'agents.room' && roomScopedToRun(resource, selectedWorldResource),
   ))
   const focusedSubjects = $derived([
     ...(scenarioEditorSubject === null ? [] : [scenarioEditorSubject]),
@@ -835,15 +830,13 @@
     history.pushState(null, '', url)
     void refreshResources(workspace.id).catch(cause => { refreshError = String(cause) })
   }
-  // A Run offers its Assistant where it belongs to a run family, Agents
-  // publishes the Assistant and the Run declares no roles; its World page then
-  // offers it too.
-  const runAssistantAvailable = $derived(workspace !== null && selectedWorldResource !== undefined && selectedRunFamily !== undefined
+  // A Run offers its Assistant where Agents publishes the Assistant and the
+  // Run declares no roles; its World page then offers it too.
+  const runAssistantAvailable = $derived(workspace !== null && selectedWorldResource !== undefined
     && assistantCapability !== undefined && !runDeclaresRoles(selectedWorldResource))
   // Shows the shown Run's Assistant room: the room shown when it serves the
-  // Run, else one that does, else a family room whose scope is widened to the
-  // Run, else a new one. It never hides the room, so the World page may ask
-  // for it as often as it likes.
+  // Run, else one scoped to the Run, else a new one. It never hides the room,
+  // so the World page may ask for it as often as it likes.
   // One open at a time, whoever asks (the toolbar launcher or a World page): a second click
   // while the first is still finding or creating the room waits for it, so no second room is made.
   const resolveRunAssistant = createRunAssistantOpening({
@@ -866,30 +859,17 @@
   }
   const openRunAssistantRoom = async (run: WorkspaceResourceReference, assertCurrent: () => void): Promise<RunAssistantResolution> => {
     assertCurrent()
-    if (!runAssistantAvailable || !workspace || !selectedWorldResource || !selectedRunFamily || !assistantCapability) throw new Error('Run Assistant is unavailable for this Run')
+    if (!runAssistantAvailable || !workspace || !selectedWorldResource || !assistantCapability) throw new Error('Run Assistant is unavailable for this Run')
     // Capture the operation's accepted scope before suspension. Later UI selection is never its return value.
-    const openedWorkspace = workspace, resource = selectedWorldResource, family = selectedRunFamily, capability = assistantCapability
+    const openedWorkspace = workspace, resource = selectedWorldResource, capability = assistantCapability
     const existing = selectedAgentsResource && roomSelectsRun(selectedAgentsResource, resource) ? selectedAgentsResource : applicableRunRooms[0]
-    const familyRoom = familyRunRooms[0]
     let room: WorkspaceResourceReference
     let changed = false
     if (existing) room = existing.ref
-    else if (familyRoom) {
-      const capabilityId = 'agents.room.scope.set'
-      if (!capabilities.some(capability => capability.id === capabilityId)) throw new Error('Room scope controls are unavailable')
-      const expectedRevision = Number(familyRoom.summary.find(item => item.key === 'scope-revision')?.value ?? 0)
-      await request(`/api/workspaces/${openedWorkspace.id}/capabilities/${encodeURIComponent(capabilityId)}/invoke`, jsonRequest('POST', {
-        resource: familyRoom.ref,
-        input: { scope: roomScopeIncludingRun(familyRoom, family, run), expectedRevision },
-        actor: { kind: 'human' },
-      }))
-      assertCurrent()
-      room = familyRoom.ref
-      changed = true
-    } else {
+    else {
       const response = await request<InvocationResponse & { result: { resource: ModuleResourceDescriptor['ref']; uiPath: string; reused: boolean } }>(
         `/api/workspaces/${openedWorkspace.id}/capabilities/${encodeURIComponent(capability.id)}/invoke`, jsonRequest('POST', {
-          input: { scope: { kind: 'collection', collection: family, members: { mode: 'all', except: [] } }, title: resource.title, focusedSubjects: [run] }, actor: { kind: 'human' },
+          input: { scope: { kind: 'resource', resource: run }, title: resource.title, focusedSubjects: [run] }, actor: { kind: 'human' },
         }),
       )
       assertCurrent()
@@ -1003,21 +983,17 @@
           ]}
         />
         {#if showOnScreensOffered}<button class="screens-chip" type="button" title="Show this Run on every screen of this browser's screen setup" onclick={showRunOnScreens}><Icon name="screen" size={15} />Show on screens</button>{/if}
-        {#if agentsVisible && selectedRunFamily && !runDeclaresRoles(selectedWorldResource)}
-          {@const familyResource = resources.find(resource => resource.ref.type === 'world.run-family' && resource.ref.id === selectedRunFamily.id)}
-          {#if familyResource}
-            <RunRoomControls
-              workspaceId={workspace.id}
-              family={familyResource}
-              currentRun={selectedWorldResource}
-              rooms={applicableRunRooms}
-              activeRoomId={selectedAgentsRoomId}
-              activeRoom={selectedAgentsResource}
-              {capabilities}
-              onRoomSelected={selectRunRoom}
-              onChanged={refreshAndSelectRunRoom}
-            />
-          {/if}
+        {#if agentsVisible && !runDeclaresRoles(selectedWorldResource)}
+          <RunRoomControls
+            workspaceId={workspace.id}
+            currentRun={selectedWorldResource}
+            rooms={applicableRunRooms}
+            activeRoomId={selectedAgentsRoomId}
+            activeRoom={selectedAgentsResource}
+            {capabilities}
+            onRoomSelected={selectRunRoom}
+            onChanged={refreshAndSelectRunRoom}
+          />
         {/if}
       {/if}
       {#if selectedWorldResource}

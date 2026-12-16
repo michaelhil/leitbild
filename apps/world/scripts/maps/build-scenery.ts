@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, rm } from 'node:fs/promises'
+import { mkdir, readFile, rm } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { VectorTile } from '@mapbox/vector-tile'
 import { PbfReader } from 'pbf'
@@ -26,6 +26,7 @@ import {
 } from '../../src/map/scenery.ts'
 import type { TerrainDemEncoding } from '../../src/map/terrain-artifact.ts'
 import { createMapPipelineConfig } from './config.ts'
+import { builtinScenarioDefinitions } from '../../src/scenarios/definitions.ts'
 
 interface Bounds {
   readonly minLon: number
@@ -241,35 +242,26 @@ const scenarioMatchesRecipe = (
   return packs.some(pack => typeof pack === 'string' && packIds.includes(pack))
 }
 
-const scenarioPathsFromEnv = async (): Promise<{
-  readonly paths: ReadonlyArray<string>
+const scenariosFromEnv = async (): Promise<{
+  readonly scenarios: ReadonlyArray<unknown>
   readonly explicit: boolean
 }> => {
   const raw = process.env.LEITBILD_SCENERY_SCENARIOS
   if (raw && raw.trim().length > 0) {
-    return {
-      explicit: true,
-      paths: raw.split(',').map(part => resolve(part.trim())).filter(path => path.length > 0),
-    }
+    const paths = raw.split(',').map(part => resolve(part.trim())).filter(path => path.length > 0)
+    return { explicit: true, scenarios: await Promise.all(paths.map(async path => JSON.parse(await readFile(path, 'utf8')) as unknown)) }
   }
-  const scenarioDir = resolve('src', 'scenarios')
-  const entries = await readdir(scenarioDir, { withFileTypes: true })
-  return {
-    explicit: false,
-    paths: entries
-      .filter(entry => entry.isFile() && entry.name.endsWith('.scenario.json'))
-      .map(entry => join(scenarioDir, entry.name)),
-  }
+  // The prepared scenes, in the words the compiler reads them (src/scenarios/definitions.ts).
+  return { explicit: false, scenarios: builtinScenarioDefinitions }
 }
 
 const boundsFromScenarioConfigs = async (
   recipe: typeof defaultSceneryRecipes[number],
 ): Promise<Bounds> => {
-  const discovery = await scenarioPathsFromEnv()
+  const discovery = await scenariosFromEnv()
   const points: Array<readonly [number, number]> = []
   let matchedScenarioCount = 0
-  for (const path of discovery.paths) {
-    const parsed = JSON.parse(await readFile(path, 'utf8')) as unknown
+  for (const parsed of discovery.scenarios) {
     if (!discovery.explicit && !scenarioMatchesRecipe(parsed, recipe)) continue
     matchedScenarioCount += 1
     points.push(...scenarioPositionsFromValue(parsed))

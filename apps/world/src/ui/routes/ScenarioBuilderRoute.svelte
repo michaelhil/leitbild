@@ -7,6 +7,7 @@
   import type { ObjectId } from '../../core/model/index.ts'
   import { scenarioAuthoringCatalogSchema, type ScenarioAuthoringCatalog } from '../../core/scenarios/authoring.ts'
   import { scenarioDefinitionSchema } from '../../core/scenarios/definition.ts'
+  import { toScenario, toScene } from '../../core/scenes/form.ts'
   import { scenarioPreviewSchema, scenarioWriteResultSchema, type ScenarioPreview } from '../../core/scenarios/authoring-preview.ts'
   import { createLatestPreview } from '../latest-preview.ts'
   import { runOnMount } from '../svelte-lifecycle.svelte.ts'
@@ -439,7 +440,9 @@
       if (draft.description?.trim()) draft.description = draft.description.trim()
       else delete draft.description
       const document = JSON.stringify(draft)
-      const source = JSON.parse(document) as ScenarioDraft
+      // What a person saves is a scene, as a prepared one is: the form keeps what a scene holds and refuses the rest.
+      const { scene, beside } = toScene(scenarioDefinitionSchema.parse(JSON.parse(document)))
+      const source = toScenario(scene, beside) as ScenarioDraft
       const response = editing === null
         ? await invoke<InvocationResponse>('world.scenario.create', { source })
         : await invoke<InvocationResponse>('world.scenario.update', { source }, editing)

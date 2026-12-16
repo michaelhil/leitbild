@@ -23,7 +23,6 @@ const writeId = capabilityIdSchema.parse('world.simulation-run.write')
 const inspectDefinitionId = capabilityIdSchema.parse('world.scenario.inspect')
 const run = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.simulation-run', id: 'run-01' })
 const otherRun = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.simulation-run', id: 'run-02' })
-const family = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.run-family', id: 'family-01' })
 const definition = workspaceDefinitionRevisionReferenceSchema.parse({
   workspaceId, moduleId, type: 'world.scenario', id: 'scenario-01', revisionId: 'revision-01',
 })
@@ -38,9 +37,8 @@ const catalogFetch = (requests: Request[]): typeof fetch => (async (input, init)
     workspaceId,
     modules: [{ moduleId, status: 'ready' }],
     resources: [
-      { ref: run, title: 'Run 01', capabilityIds: [readId, writeId], links: [{ rel: 'member-of', ref: family }], summary: [], observedAt: now },
-      { ref: otherRun, title: 'Run 02', capabilityIds: [readId], links: [{ rel: 'member-of', ref: family }], summary: [], observedAt: now },
-      { ref: family, title: 'Run family', capabilityIds: [], links: [{ rel: 'contains', ref: run }, { rel: 'contains', ref: otherRun }], summary: [], observedAt: now },
+      { ref: run, title: 'Run 01', capabilityIds: [readId, writeId], links: [], summary: [], observedAt: now },
+      { ref: otherRun, title: 'Run 02', capabilityIds: [readId], links: [], summary: [], observedAt: now },
     ],
   })
   if (pathname.endsWith('/definitions')) return Response.json({
@@ -139,18 +137,6 @@ describe('Workspace progressive-discovery tools', () => {
     const invoked = requests.filter(request => new URL(request.url).pathname.endsWith('/invoke'))
     expect(invoked).toHaveLength(1)
     expect(invoked[0]!.url).toContain(readId)
-  })
-
-  test('comparison family membership cannot grow with a later copy', async () => {
-    const [explore, call] = makeTools({ kind: 'collection', collection: family, members: { mode: 'all', except: [] } })
-    const captured = { ...comparisonContext, comparison: { ...comparisonContext.comparison, resourceKeys: [comparisonKey(family), comparisonKey(run)], definitionKeys: [] } }
-    const discovered = await explore!.execute({ view: 'scope', resourceType: run.type }, captured)
-    expect(discovered).toMatchObject({ success: true, data: { resources: [{ target: runTarget }] } })
-    expect(JSON.stringify(discovered)).not.toContain('Run 02')
-    const familyResult = await explore!.execute({ view: 'scope', resourceType: family.type }, captured)
-    expect(JSON.stringify(familyResult)).not.toContain('run-02')
-    expect(await call!.execute({ calls: [{ key: 'late', operationId: readId, target: { kind: 'resource', ref: otherRun }, input: {} }] }, captured))
-      .toMatchObject({ success: true, data: { results: [{ success: false }] } })
   })
 
   test('comparison fails explicitly when captured access is revoked', async () => {
@@ -484,7 +470,6 @@ describe('Workspace progressive-discovery tools', () => {
     })
     expect(await lookup({ kind: 'workspace' }).publishers('room')).toEqual([{ operationId: contextId, resource: run }, { operationId: contextId, resource: otherRun }])
     expect(await lookup({ kind: 'resource', resource: otherRun }).publishers('room')).toEqual([{ operationId: contextId, resource: otherRun }])
-    expect(await lookup({ kind: 'resource', resource: family }).publishers('room')).toEqual([])
     const read = await lookup({ kind: 'workspace' }).read({ operationId: contextId, resource: run }, { id: 'agent-1', name: 'Assistant' })
     expect(read).toEqual({ ok: true, context: { text: 'Run 01 · PAUSED', at: now, clock: 'simulation' } })
     expect(invoked[0]).toEqual({ path: `/api/workspaces/${workspaceId}/capabilities/${contextId}/invoke`, body: { resource: run, input: {}, actor: { kind: 'ai', id: 'agent-1', displayName: 'Assistant' } } })
@@ -536,16 +521,6 @@ describe('Workspace progressive-discovery tools', () => {
     expect(calls.description).toContain('not an atomic snapshot')
   })
 
-  test('resolves collection membership live and honors exclusions', async () => {
-    const [explore] = makeTools({
-      kind: 'collection', collection: family, members: { mode: 'all', except: [otherRun] },
-    })
-    const result = await explore!.execute({ view: 'scope' }, context)
-    const ids = ((result.data as { resources: Array<{ target: { ref: { id: string } } }> }).resources)
-      .map(resource => resource.target.ref.id)
-    expect(ids).toEqual(['run-01', 'family-01'])
-  })
-
   test('calls reads and changes through one shape while enforcing Room Scope', async () => {
     const [, call] = makeTools({ kind: 'resource', resource: run })
     expect(await call!.execute({ calls: [{ key: 'inferred', operationId: readId, input: {} }] }, context))
@@ -556,7 +531,7 @@ describe('Workspace progressive-discovery tools', () => {
     expect(await call!.execute({ calls: [{ key: 'other', operationId: readId, target: { kind: 'resource', ref: otherRun }, input: {} }] }, context))
       .toMatchObject({ success: true, data: { results: [{ success: false, error: expect.stringContaining('target_out_of_scope') }] } })
 
-    const [, ambiguousCall] = makeTools({ kind: 'collection', collection: family, members: { mode: 'all', except: [] } })
+    const [, ambiguousCall] = makeTools({ kind: 'workspace' })
     expect(await ambiguousCall!.execute({ calls: [{ key: 'ambiguous', operationId: readId, input: {} }] }, context))
       .toMatchObject({ success: true, data: { results: [{ success: false, error: expect.stringContaining('target_required') }] } })
   })
@@ -987,24 +962,6 @@ describe('Room Scope follows `about` links one level', () => {
     expect(withoutRun.resources).toEqual([])
   })
 
-  test('an excluded or unselected member keeps what is about it out of scope', async () => {
-    const everyone = aboutTools({ kind: 'collection', collection: family, members: { mode: 'all', except: [] } })
-    expect(listed(await everyone[0]!.execute({ view: 'scope' }, context)).resources).toEqual(['run-01', 'run-02', 'family-01', 'plan-a', 'plan-b'])
-    // Two plans are in scope, so a call must say which one it means.
-    expect(await everyone[1]!.execute({ calls: [{ key: 'ambiguous', operationId: planRead, input: {} }] }, context))
-      .toMatchObject({ success: true, data: { results: [{ success: false, error: expect.stringContaining('target_required') }] } })
-
-    const excluded = aboutTools({ kind: 'collection', collection: family, members: { mode: 'all', except: [otherRun] } })
-    expect(listed(await excluded[0]!.execute({ view: 'scope' }, context)).resources).toEqual(['run-01', 'family-01', 'plan-a'])
-    expect(await excluded[1]!.execute({ calls: [{ key: 'excluded', operationId: planRead, target: { kind: 'resource', ref: planB }, input: {} }] }, context))
-      .toMatchObject({ success: true, data: { results: [{ success: false, error: expect.stringContaining('target_out_of_scope') }] } })
-
-    const selected = aboutTools({ kind: 'collection', collection: family, members: { mode: 'selected', only: [otherRun] } })
-    expect(listed(await selected[0]!.execute({ view: 'scope' }, context)).resources).toEqual(['run-02', 'family-01', 'plan-b'])
-    expect(await selected[1]!.execute({ calls: [{ key: 'unselected', operationId: planRead, target: { kind: 'resource', ref: planA }, input: {} }] }, context))
-      .toMatchObject({ success: true, data: { results: [{ success: false, error: expect.stringContaining('target_out_of_scope') }] } })
-  })
-
   test('a Definition about an in-scope Definition is listed at its current revision with its operations; one without the link, or a second level, is not', async () => {
     const requests: Request[] = []
     const [explore, call] = aboutTools(runRoom, requests)
@@ -1052,7 +1009,7 @@ describe('Room Scope follows `about` links one level', () => {
     expect([...resolved.definitionKeys]).toEqual(definitions.map(entry => key(entry.ref)))
     const [explore] = aboutTools({ kind: 'workspace' })
     expect(listed(await explore!.execute({ view: 'scope' }, context))).toEqual({
-      resources: ['run-01', 'run-02', 'family-01', 'plan-a', 'plan-b', 'plan-about-plan-a', 'plan-unlinked'],
+      resources: ['run-01', 'run-02', 'plan-a', 'plan-b', 'plan-about-plan-a', 'plan-unlinked'],
       definitions: ['scenario-01@revision-01', 'guided@plan-revision-02', 'about-guided@plan-revision-02', 'blank@plan-revision-02'],
     })
   })
@@ -1067,7 +1024,7 @@ describe('Room Scope follows `about` links one level', () => {
       return Response.json(body)
     }) as typeof fetch
     const { resources, definitions } = await catalogues(plain)
-    const [run01, run02, runFamily] = resources
+    const [run01] = resources
     const pinned = { ...definitions[0]!, currentRevisionId: definition.revisionId }
     const shape = (scope: WorkspaceRoomScope) => {
       const resolved = resolveScope(scope, resources, definitions)
@@ -1077,25 +1034,18 @@ describe('Room Scope follows `about` links one level', () => {
       JSON.stringify({ scope, resources: scoped, definitions: [pinned], resourceKeys, definitionKeys: [key(definition)] })
     const single: WorkspaceRoomScope = { kind: 'resource', resource: run }
     expect(shape(single)).toBe(expected(single, [run01], [key(run)]))
-    const all: WorkspaceRoomScope = { kind: 'collection', collection: family, members: { mode: 'all', except: [] } }
-    expect(shape(all)).toBe(expected(all, [run01, run02, runFamily], [key(family), key(run), key(otherRun)]))
-    const except: WorkspaceRoomScope = { kind: 'collection', collection: family, members: { mode: 'all', except: [run] } }
-    expect(shape(except)).toBe(expected(except, [run02, runFamily], [key(family), key(otherRun)]))
-    const only: WorkspaceRoomScope = { kind: 'collection', collection: family, members: { mode: 'selected', only: [run] } }
-    expect(shape(only)).toBe(expected(only, [run01, runFamily], [key(family), key(run)]))
   })
 
   describe('and bounds the Resources a call names in its input, where the operation declares them', () => {
     const planEdit = capabilityIdSchema.parse('planning.plan.edit')
     const planCompare = capabilityIdSchema.parse('planning.plan.compare')
-    // Run 03 belongs to another family.
+    // Run 03 is a third Run, in no Room's scope here.
     const strangerRun = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.simulation-run', id: 'run-03' })
-    const otherFamily = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId, type: 'world.run-family', id: 'family-02' })
     const runAt = (path: string) => ({ path, moduleId, type: run.type })
     const createDeclares = [runAt('demoRun'), runAt('edits[].run')]
     const compareDeclares = [{ path: 'with', moduleId: planning, type: planA.type }, runAt('runs[]'), runAt('rows[].cells[].run')]
 
-    /** The `about` catalogue with a second family, and operations that declare where their input names a Resource. */
+    /** The `about` catalogue with a third Run, and operations that declare where their input names a Resource. */
     const declaredFetch = (requests: Request[] = []): typeof fetch => {
       const base = aboutFetch(requests)
       return (async (input, init) => {
@@ -1105,10 +1055,7 @@ describe('Room Scope follows `about` links one level', () => {
         const body = await response.json() as { resources?: Array<{ ref: { type: string }; capabilityIds: string[] }>; capabilities?: Array<Record<string, unknown>> }
         if (body.resources) {
           for (const resource of body.resources) if (resource.ref.type === planA.type) resource.capabilityIds.push(planEdit, planCompare)
-          body.resources.push(
-            { ref: strangerRun, title: 'Run 03', capabilityIds: [readId], links: [{ rel: 'member-of', ref: otherFamily }], summary: [], observedAt: now } as never,
-            { ref: otherFamily, title: 'Other family', capabilityIds: [], links: [{ rel: 'contains', ref: strangerRun }], summary: [], observedAt: now } as never,
-          )
+          body.resources.push({ ref: strangerRun, title: 'Run 03', capabilityIds: [readId], links: [], summary: [], observedAt: now } as never)
         }
         if (body.capabilities) {
           body.capabilities.find(capability => capability.id === planCreate)!.resourceInputs = createDeclares
@@ -1124,7 +1071,6 @@ describe('Room Scope follows `about` links one level', () => {
       workspaceId, hostBaseUrl: 'https://host.test', getRoomScope: roomId => roomId === 'room' ? scope : undefined, fetchImpl: declaredFetch(requests),
     })
     const invocations = (requests: Request[]) => requests.filter(request => new URL(request.url).pathname.endsWith('/invoke'))
-    const familyRoom = (members: Extract<WorkspaceRoomScope, { kind: 'collection' }>['members']): WorkspaceRoomScope => ({ kind: 'collection', collection: family, members })
     /** One call's result, and how many invocations reached the Host for it. */
     const attempt = async (scope: WorkspaceRoomScope, operationId: string, input: unknown, target?: unknown) => {
       const requests: Request[] = []
@@ -1151,28 +1097,6 @@ describe('Room Scope follows `about` links one level', () => {
       expect(outside.result).toMatchObject({ success: true, effects: [{ kind: 'change', outcome: 'not-dispatched', operationId: planCreate, target: guidedTarget }] })
       // An id no Resource has, or one that could be no Resource's id, is outside every Scope.
       for (const id of ['run-99', ' run-01', 'RUN-01', '']) expect((await attempt(runRoom, planCreate, { demoRun: id })).entry.error).toContain('input_out_of_scope: Input demoRun ')
-    })
-
-    test('a Run of another family, an excluded member and an unselected member are refused; the family is not its Run', async () => {
-      const everyone = familyRoom({ mode: 'all', except: [] })
-      for (const member of [run, otherRun]) expect((await attempt(everyone, planCreate, { demoRun: member.id }, guidedTarget)).sent).toHaveLength(1)
-      const stranger = await attempt(everyone, planCreate, { demoRun: strangerRun.id }, guidedTarget)
-      expect(stranger.entry).toEqual({ ...refusal('demoRun', strangerRun, everyone), operationId: planCreate } as never)
-      expect(stranger.sent).toHaveLength(0)
-      // The family is in scope as a family: its id names no Run.
-      const asRun = await attempt(everyone, planCreate, { demoRun: family.id }, guidedTarget)
-      expect(asRun.entry.error).toContain('input_out_of_scope')
-      expect(asRun.sent).toHaveLength(0)
-
-      const excluded = await attempt(familyRoom({ mode: 'all', except: [otherRun] }), planCreate, { demoRun: otherRun.id }, guidedTarget)
-      expect(excluded.entry.error).toBe('input_out_of_scope: Input demoRun names a Resource outside the current Room Scope')
-      expect(excluded.sent).toHaveLength(0)
-      expect((await attempt(familyRoom({ mode: 'all', except: [otherRun] }), planCreate, { demoRun: run.id }, guidedTarget)).sent).toHaveLength(1)
-
-      const unselected = await attempt(familyRoom({ mode: 'selected', only: [run] }), planCreate, { demoRun: otherRun.id }, guidedTarget)
-      expect(unselected.entry.error).toBe('input_out_of_scope: Input demoRun names a Resource outside the current Room Scope')
-      expect(unselected.sent).toHaveLength(0)
-      expect((await attempt(familyRoom({ mode: 'selected', only: [run] }), planCreate, { demoRun: run.id }, guidedTarget)).sent).toHaveLength(1)
     })
 
     test('a declared path reaches into arrays: every id found there is judged, and the refusal names the place', async () => {

@@ -16,8 +16,8 @@ describe('product source reader', () => {
     expect(runtimeSource.authority).toBe('implementation')
     expect(runtimeSource.content.length).toBeGreaterThan(0)
 
-    const uniqueBasename = await readProductSource('supply-run.scenario.json', root)
-    expect(uniqueBasename.path).toBe('apps/world/src/scenarios/supply-run.scenario.json')
+    const uniqueBasename = await readProductSource('supply-run.scene.json', root)
+    expect(uniqueBasename.path).toBe('apps/world/src/scenes/supply-run.scene.json')
   })
 
   test('rejects traversal and operational files', async () => {

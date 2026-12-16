@@ -1,0 +1,2185 @@
+{
+  "scene": {
+    "format": "scene/1",
+    "id": "halden-border-human-red",
+    "label": "Halden border — Red played by a person",
+    "about": "Halden border for two sides: Blue runs civil dispatch and the defence of Objective KNUT while a second player commands Red, whose recce and four tanks start on the border road, with more crossing at 15 and 23:30 minutes. Red gets a new call every few minutes (scout, probe, take the Tistedal heights, attack KNUT) and decides which to follow and when to strike; it sees Blue only through its own recces and tanks, as Blue sees Red only through its observation post and recces. Blue's calls follow the same timeline as the scripted exercise. A fictional exercise around Halden with no national markings: calls, forces and numbers are authored for play, not claims about real services or armed forces. How to play: Blue picks \"Blue (one person)\" or splits \"Civil desks\" and \"Blue military\", and Red picks \"Red commander\" on another iPad; the role chip reopens the groups dialog. Tap a call to see its suggested units, then tap Dispatch. Or tap one of your units, then tap a highlighted destination. If it already has a plan, choose Replace current target or Add to plan.",
+    "conditions": {
+      "date": "2026-09-03T08:00:00.000Z"
+    },
+    "parts": {
+      "site:halden-clinic": {
+        "is": "hospital",
+        "label": "Halden emergency clinic — exercise",
+        "at": {
+          "lon": 11.384,
+          "lat": 59.121
+        }
+      },
+      "site:ystehede": {
+        "is": "hospital",
+        "label": "Ystehede receiving site — exercise",
+        "at": {
+          "lon": 11.392,
+          "lat": 59.142
+        }
+      },
+      "site:knut": {
+        "is": "objective",
+        "label": "Objective KNUT — exercise",
+        "at": {
+          "lon": 11.4605,
+          "lat": 59.1345
+        }
+      },
+      "unit:amb-1": {
+        "is": "ambulance-here",
+        "label": "A1",
+        "at": {
+          "lon": 11.392,
+          "lat": 59.126
+        },
+        "set": {
+          "side": "blue",
+          "group": "ems"
+        }
+      },
+      "unit:amb-2": {
+        "is": "ambulance-here",
+        "label": "A2",
+        "at": {
+          "lon": 11.392,
+          "lat": 59.126
+        },
+        "set": {
+          "side": "blue",
+          "group": "ems"
+        }
+      },
+      "unit:amb-3": {
+        "is": "ambulance-here",
+        "label": "A3",
+        "at": {
+          "lon": 11.387,
+          "lat": 59.124
+        },
+        "set": {
+          "side": "blue",
+          "group": "ems",
+          "base": [
+            11.392,
+            59.126
+          ]
+        }
+      },
+      "unit:amb-4": {
+        "is": "ambulance-here",
+        "label": "A4",
+        "at": {
+          "lon": 11.387,
+          "lat": 59.124
+        },
+        "set": {
+          "side": "blue",
+          "group": "ems",
+          "base": [
+            11.392,
+            59.126
+          ]
+        }
+      },
+      "unit:amb-5": {
+        "is": "ambulance-here",
+        "label": "A5",
+        "at": {
+          "lon": 11.392,
+          "lat": 59.126
+        },
+        "set": {
+          "side": "blue",
+          "group": "ems"
+        }
+      },
+      "unit:helo-1": {
+        "is": "helicopter-here",
+        "label": "H1",
+        "at": {
+          "lon": 11.392,
+          "lat": 59.126
+        },
+        "set": {
+          "side": "blue",
+          "group": "ems"
+        }
+      },
+      "unit:pol-1": {
+        "is": "patrol-car-here",
+        "label": "P1",
+        "at": {
+          "lon": 11.388,
+          "lat": 59.124
+        },
+        "set": {
+          "side": "blue",
+          "group": "police"
+        }
+      },
+      "unit:pol-2": {
+        "is": "patrol-car-here",
+        "label": "P2",
+        "at": {
+          "lon": 11.42,
+          "lat": 59.13
+        },
+        "set": {
+          "side": "blue",
+          "group": "police"
+        }
+      },
+      "unit:fire-1": {
+        "is": "fire-engine-here",
+        "label": "F1",
+        "at": {
+          "lon": 11.395,
+          "lat": 59.122
+        },
+        "set": {
+          "side": "blue",
+          "group": "fire"
+        }
+      },
+      "unit:blue-op-1": {
+        "is": "observation-post-here",
+        "label": "OP East",
+        "at": {
+          "lon": 11.51,
+          "lat": 59.175
+        },
+        "set": {
+          "side": "blue",
+          "group": "blue-recce"
+        }
+      },
+      "unit:blue-recce-1": {
+        "is": "blue-recce",
+        "label": "B-Recce 1",
+        "at": {
+          "lon": 11.45649,
+          "lat": 59.12924
+        },
+        "set": {
+          "side": "blue",
+          "group": "blue-recce"
+        }
+      },
+      "unit:blue-recce-2": {
+        "is": "blue-recce",
+        "label": "B-Recce 2",
+        "at": {
+          "lon": 11.43,
+          "lat": 59.129
+        },
+        "set": {
+          "side": "blue",
+          "group": "blue-recce"
+        }
+      },
+      "unit:blue-tank-1": {
+        "is": "blue-tank",
+        "label": "B-Tank 1",
+        "at": {
+          "lon": 11.46198,
+          "lat": 59.13148
+        },
+        "set": {
+          "side": "blue",
+          "group": "blue-armour"
+        }
+      },
+      "unit:blue-tank-2": {
+        "is": "blue-tank",
+        "label": "B-Tank 2",
+        "at": {
+          "lon": 11.46635,
+          "lat": 59.13154
+        },
+        "set": {
+          "side": "blue",
+          "group": "blue-armour"
+        }
+      },
+      "unit:blue-tank-3": {
+        "is": "blue-tank",
+        "label": "B-Tank 3",
+        "at": {
+          "lon": 11.46209,
+          "lat": 59.12922
+        },
+        "set": {
+          "side": "blue",
+          "group": "blue-armour"
+        }
+      },
+      "unit:red-recce-1": {
+        "is": "red-recce",
+        "label": "R-Recce 1",
+        "at": {
+          "lon": 11.505,
+          "lat": 59.1612
+        },
+        "set": {
+          "side": "red",
+          "group": "red-recce"
+        }
+      },
+      "unit:red-tank-1": {
+        "is": "red-tank",
+        "label": "R-Tank 1",
+        "at": {
+          "lon": 11.5035,
+          "lat": 59.1588
+        },
+        "set": {
+          "side": "red",
+          "group": "red-armour"
+        }
+      },
+      "unit:red-tank-2": {
+        "is": "red-tank",
+        "label": "R-Tank 2",
+        "at": {
+          "lon": 11.506,
+          "lat": 59.1572
+        },
+        "set": {
+          "side": "red",
+          "group": "red-armour"
+        }
+      },
+      "unit:red-tank-3": {
+        "is": "red-tank",
+        "label": "R-Tank 3",
+        "at": {
+          "lon": 11.5075,
+          "lat": 59.159
+        },
+        "set": {
+          "side": "red",
+          "group": "red-armour"
+        }
+      },
+      "unit:red-tank-4": {
+        "is": "red-tank",
+        "label": "R-Tank 4",
+        "at": {
+          "lon": 11.5105,
+          "lat": 59.1605
+        },
+        "set": {
+          "side": "red",
+          "group": "red-armour"
+        }
+      },
+      "task:blue-screen": {
+        "is": "screen",
+        "label": "Screen east of Tistedal",
+        "at": {
+          "lon": 11.47641,
+          "lat": 59.15121
+        },
+        "set": {
+          "side": "blue"
+        }
+      },
+      "task:blue-overwatch": {
+        "is": "overwatch",
+        "label": "Overwatch Rv21 east of KNUT",
+        "at": {
+          "lon": 11.4745,
+          "lat": 59.1385
+        },
+        "set": {
+          "side": "blue"
+        }
+      },
+      "task:red-attack": {
+        "is": "attack",
+        "label": "Attack Objective KNUT",
+        "at": {
+          "lon": 11.4605,
+          "lat": 59.1345
+        },
+        "set": {
+          "side": "red"
+        }
+      },
+      "task:red-scout": {
+        "is": "scout",
+        "label": "Scout the Tistedal road",
+        "at": {
+          "lon": 11.483,
+          "lat": 59.155
+        },
+        "set": {
+          "side": "red"
+        }
+      }
+    },
+    "types": {
+      "ambulance-here": {
+        "is": "ambulance",
+        "set": {
+          "components": {
+            "mobility": {
+              "mobilizeS": 45
+            },
+            "service": {
+              "provides": [
+                "medical"
+              ],
+              "onSceneS": 90
+            },
+            "carry": {
+              "classes": [
+                "P1",
+                "P2",
+                "P3"
+              ]
+            }
+          },
+          "lexicon": {
+            "on-task": "On scene",
+            "at-site": "At hospital"
+          }
+        }
+      },
+      "helicopter-here": {
+        "is": "helicopter",
+        "set": {
+          "lexicon": {
+            "on-task": "On scene",
+            "at-site": "At hospital"
+          }
+        }
+      },
+      "patrol-car-here": {
+        "is": "patrol-car",
+        "set": {
+          "components": {
+            "mobility": {
+              "speedFactor": 1.1,
+              "mobilizeS": 30
+            },
+            "service": {
+              "provides": [
+                "police"
+              ],
+              "onSceneS": 240
+            },
+            "sensor": {
+              "detectM": 1000,
+              "identifyM": 0
+            },
+            "signature": {
+              "factor": 1,
+              "haltedFactor": 0.5,
+              "concealAfterS": 30,
+              "firedFactor": 2
+            }
+          },
+          "standingOrders": {
+            "return": {
+              "afterIdleS": 120
+            }
+          },
+          "lexicon": {
+            "on-task": "On scene"
+          }
+        }
+      },
+      "fire-engine-here": {
+        "is": "fire-engine",
+        "set": {
+          "components": {
+            "mobility": {
+              "speedFactor": 0.9,
+              "mobilizeS": 90
+            },
+            "service": {
+              "provides": [
+                "firefighting"
+              ],
+              "onSceneS": 300
+            }
+          },
+          "standingOrders": {
+            "return": {
+              "afterIdleS": 120
+            }
+          },
+          "lexicon": {
+            "on-task": "Firefighting"
+          }
+        }
+      },
+      "observation-post-here": {
+        "is": "observation-post",
+        "set": {
+          "lexicon": {
+            "available": "Watching"
+          }
+        }
+      },
+      "blue-recce": {
+        "is": "recce",
+        "set": {
+          "components": {
+            "service": {
+              "provides": [
+                "screen"
+              ]
+            }
+          },
+          "lexicon": {
+            "on-task": "Screening"
+          },
+          "properties": [
+            {
+              "id": "crew",
+              "label": "Crew",
+              "kind": "number",
+              "min": 0,
+              "max": 6,
+              "default": 3,
+              "show": true
+            }
+          ],
+          "standingOrders": {
+            "onStepLost": {
+              "createTask": "casualty",
+              "perStep": {
+                "P1": 1
+              }
+            }
+          }
+        }
+      },
+      "blue-tank": {
+        "is": "tank",
+        "set": {
+          "components": {
+            "service": {
+              "provides": [
+                "overwatch"
+              ],
+              "onSceneS": 60
+            }
+          },
+          "lexicon": {
+            "on-task": "Taking position"
+          },
+          "properties": [
+            {
+              "id": "crew",
+              "label": "Crew",
+              "kind": "number",
+              "min": 0,
+              "max": 6,
+              "default": 4,
+              "show": true
+            }
+          ],
+          "standingOrders": {
+            "onStepLost": {
+              "createTask": "casualty",
+              "perStep": {
+                "P1": 1
+              }
+            }
+          }
+        }
+      },
+      "red-recce": {
+        "is": "recce",
+        "set": {
+          "components": {
+            "service": {
+              "provides": [
+                "scout"
+              ]
+            }
+          },
+          "lexicon": {
+            "on-task": "Scouting"
+          },
+          "properties": [
+            {
+              "id": "crew",
+              "label": "Crew",
+              "kind": "number",
+              "min": 0,
+              "max": 6,
+              "default": 3,
+              "show": true
+            }
+          ]
+        }
+      },
+      "red-tank": {
+        "is": "tank",
+        "set": {
+          "components": {
+            "service": {
+              "provides": [
+                "assault",
+                "scout"
+              ],
+              "onSceneS": 120
+            }
+          },
+          "lexicon": {
+            "on-task": "Assaulting"
+          },
+          "properties": [
+            {
+              "id": "crew",
+              "label": "Crew",
+              "kind": "number",
+              "min": 0,
+              "max": 6,
+              "default": 4,
+              "show": true
+            }
+          ]
+        }
+      },
+      "medical": {
+        "is": "call",
+        "label": "Medical call",
+        "set": {
+          "icon": "heart-pulse"
+        }
+      },
+      "casualty": {
+        "is": "call",
+        "label": "Casualty",
+        "set": {
+          "icon": "heart-crack",
+          "priority": "P1"
+        }
+      },
+      "accident": {
+        "is": "call",
+        "label": "Traffic accident",
+        "set": {
+          "icon": "car-front",
+          "priority": "P2",
+          "requires": [
+            {
+              "provides": "police",
+              "count": 1,
+              "label": {
+                "one": "patrol car",
+                "other": "patrol cars"
+              }
+            }
+          ]
+        }
+      },
+      "police-call": {
+        "is": "call",
+        "label": "Police call",
+        "set": {
+          "icon": "siren",
+          "priority": "P2",
+          "requires": [
+            {
+              "provides": "police",
+              "count": 1,
+              "label": {
+                "one": "patrol car",
+                "other": "patrol cars"
+              }
+            }
+          ]
+        }
+      },
+      "building-fire": {
+        "is": "call",
+        "label": "Building fire",
+        "set": {
+          "icon": "flame",
+          "priority": "P1",
+          "requires": [
+            {
+              "provides": "firefighting",
+              "count": 1,
+              "label": {
+                "one": "fire engine",
+                "other": "fire engines"
+              }
+            }
+          ]
+        }
+      },
+      "grass-fire": {
+        "is": "call",
+        "label": "Grass fire",
+        "set": {
+          "icon": "flame-kindling",
+          "priority": "P3",
+          "requires": [
+            {
+              "provides": "firefighting",
+              "count": 1,
+              "label": {
+                "one": "fire engine",
+                "other": "fire engines"
+              }
+            }
+          ]
+        }
+      },
+      "screen": {
+        "is": "call",
+        "label": "Screen",
+        "set": {
+          "icon": "eye",
+          "priority": "P2",
+          "requires": [
+            {
+              "provides": "screen",
+              "count": 1,
+              "label": {
+                "one": "recce",
+                "other": "recces"
+              }
+            }
+          ]
+        }
+      },
+      "overwatch": {
+        "is": "call",
+        "label": "Overwatch",
+        "set": {
+          "icon": "crosshair",
+          "priority": "P2",
+          "requires": [
+            {
+              "provides": "overwatch",
+              "count": 3,
+              "label": {
+                "one": "tank",
+                "other": "tanks"
+              }
+            }
+          ]
+        }
+      },
+      "hold": {
+        "is": "call",
+        "label": "Hold",
+        "set": {
+          "icon": "shield-check",
+          "priority": "P2",
+          "requires": [
+            {
+              "provides": "overwatch",
+              "count": 1,
+              "label": {
+                "one": "tank",
+                "other": "tanks"
+              }
+            }
+          ]
+        }
+      },
+      "block": {
+        "is": "call",
+        "label": "Block",
+        "set": {
+          "icon": "construction",
+          "priority": "P2",
+          "requires": [
+            {
+              "provides": "overwatch",
+              "count": 2,
+              "label": {
+                "one": "tank",
+                "other": "tanks"
+              }
+            }
+          ]
+        }
+      },
+      "attack": {
+        "is": "call",
+        "label": "Attack",
+        "set": {
+          "icon": "swords",
+          "priority": "P1",
+          "requires": [
+            {
+              "provides": "assault",
+              "count": 1,
+              "label": {
+                "one": "tank",
+                "other": "tanks"
+              }
+            }
+          ]
+        }
+      },
+      "scout": {
+        "is": "call",
+        "label": "Scout",
+        "set": {
+          "icon": "scan-eye",
+          "priority": "P2",
+          "requires": [
+            {
+              "provides": "scout",
+              "count": 1,
+              "label": {
+                "one": "recce",
+                "other": "recces"
+              }
+            }
+          ]
+        }
+      },
+      "advance": {
+        "is": "call",
+        "label": "Advance",
+        "set": {
+          "icon": "route",
+          "priority": "P2",
+          "requires": [
+            {
+              "provides": "assault",
+              "count": 3,
+              "label": {
+                "one": "tank",
+                "other": "tanks"
+              }
+            }
+          ]
+        }
+      },
+      "probe": {
+        "is": "call",
+        "label": "Probe",
+        "set": {
+          "icon": "footprints",
+          "priority": "P2",
+          "requires": [
+            {
+              "provides": "assault",
+              "count": 1,
+              "label": {
+                "one": "tank",
+                "other": "tanks"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "roles": {
+      "controller": {
+        "label": "Controller",
+        "class": "controller",
+        "sees": "all"
+      },
+      "blue-one-person": {
+        "label": "Blue (one person)",
+        "plays": [
+          "group:ems",
+          "group:police",
+          "group:fire",
+          "group:blue-recce",
+          "group:blue-armour"
+        ]
+      },
+      "civil-desks": {
+        "label": "Civil desks",
+        "plays": [
+          "group:ems",
+          "group:police",
+          "group:fire"
+        ]
+      },
+      "blue-military": {
+        "label": "Blue military",
+        "plays": [
+          "group:blue-recce",
+          "group:blue-armour"
+        ]
+      },
+      "red-commander": {
+        "label": "Red commander",
+        "plays": [
+          "group:red-recce",
+          "group:red-armour"
+        ]
+      }
+    },
+    "sides": {
+      "blue": {
+        "label": "Blue",
+        "colour": "#2563eb"
+      },
+      "red": {
+        "label": "Red",
+        "colour": "#dc2626"
+      }
+    },
+    "events": {
+      "call-1": {
+        "at": 30,
+        "label": "C-1 Brekke",
+        "do": [
+          {
+            "add": {
+              "call-1": {
+                "is": "medical",
+                "label": "C-1 Brekke",
+                "at": {
+                  "lon": 11.375,
+                  "lat": 59.118
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P2": 1
+                  },
+                  "priority": "P2"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-2": {
+        "at": 150,
+        "label": "C-2 Rv21 Tistedal",
+        "do": [
+          {
+            "add": {
+              "call-2": {
+                "is": "accident",
+                "label": "C-2 Rv21 Tistedal",
+                "at": {
+                  "lon": 11.43,
+                  "lat": 59.127
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P2": 1
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "screen-north": {
+        "at": 180,
+        "label": "Screen the Ystehede road",
+        "do": [
+          {
+            "add": {
+              "screen-north": {
+                "is": "screen",
+                "label": "Screen the Ystehede road",
+                "at": {
+                  "lon": 11.445,
+                  "lat": 59.15
+                },
+                "set": {
+                  "side": "blue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "red-watch-north": {
+        "at": 180,
+        "label": "Watch the Ystehede road",
+        "do": [
+          {
+            "add": {
+              "red-watch-north": {
+                "is": "probe",
+                "label": "Watch the Ystehede road",
+                "at": {
+                  "lon": 11.49,
+                  "lat": 59.172
+                },
+                "set": {
+                  "side": "red"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-3": {
+        "at": 270,
+        "label": "C-3 Busterud",
+        "do": [
+          {
+            "add": {
+              "call-3": {
+                "is": "medical",
+                "label": "C-3 Busterud",
+                "at": {
+                  "lon": 11.4,
+                  "lat": 59.135
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P3": 1
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reinforcement-1": {
+        "at": 330,
+        "label": "A Blue tank arrives behind KNUT",
+        "do": [
+          {
+            "add": {
+              "reinforcement-1": {
+                "is": "blue-tank",
+                "label": "B-Tank 4",
+                "at": {
+                  "lon": 11.45,
+                  "lat": 59.132
+                },
+                "set": {
+                  "side": "blue",
+                  "group": "blue-armour"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "hold-knut": {
+        "at": 360,
+        "label": "Hold Objective KNUT",
+        "do": [
+          {
+            "add": {
+              "hold-knut": {
+                "is": "hold",
+                "label": "Hold Objective KNUT",
+                "at": {
+                  "lon": 11.4605,
+                  "lat": 59.1345
+                },
+                "set": {
+                  "side": "blue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "red-scout-knut": {
+        "at": 360,
+        "label": "Scout Objective KNUT",
+        "do": [
+          {
+            "add": {
+              "red-scout-knut": {
+                "is": "scout",
+                "label": "Scout Objective KNUT",
+                "at": {
+                  "lon": 11.475,
+                  "lat": 59.147
+                },
+                "set": {
+                  "side": "red"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-4": {
+        "at": 390,
+        "label": "C-4 Rød",
+        "do": [
+          {
+            "add": {
+              "call-4": {
+                "is": "building-fire",
+                "label": "C-4 Rød",
+                "at": {
+                  "lon": 11.355,
+                  "lat": 59.112
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P3": 1
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reinforcement-2": {
+        "at": 510,
+        "label": "A Blue tank arrives at Halden",
+        "do": [
+          {
+            "add": {
+              "reinforcement-2": {
+                "is": "blue-tank",
+                "label": "B-Tank 5",
+                "at": {
+                  "lon": 11.415,
+                  "lat": 59.135
+                },
+                "set": {
+                  "side": "blue",
+                  "group": "blue-armour"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "guard-north": {
+        "at": 510,
+        "label": "Guard the Ystehede road",
+        "do": [
+          {
+            "add": {
+              "guard-north": {
+                "is": "hold",
+                "label": "Guard the Ystehede road",
+                "at": {
+                  "lon": 11.44,
+                  "lat": 59.146
+                },
+                "set": {
+                  "side": "blue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-5": {
+        "at": 540,
+        "label": "C-5 Idd",
+        "do": [
+          {
+            "add": {
+              "call-5": {
+                "is": "medical",
+                "label": "C-5 Idd",
+                "at": {
+                  "lon": 11.36,
+                  "lat": 59.1
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P2": 1
+                  },
+                  "priority": "P2"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "red-heights": {
+        "at": 540,
+        "label": "Take the Tistedal heights",
+        "do": [
+          {
+            "add": {
+              "red-heights": {
+                "is": "advance",
+                "label": "Take the Tistedal heights",
+                "at": {
+                  "lon": 11.4775,
+                  "lat": 59.1525
+                },
+                "set": {
+                  "side": "red"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-6": {
+        "at": 630,
+        "label": "C-6 Sentrum",
+        "do": [
+          {
+            "add": {
+              "call-6": {
+                "is": "police-call",
+                "label": "C-6 Sentrum",
+                "at": {
+                  "lon": 11.388,
+                  "lat": 59.123
+                },
+                "set": {
+                  "side": "blue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "red-screen-heights": {
+        "at": 720,
+        "label": "Observe KNUT from the heights",
+        "do": [
+          {
+            "add": {
+              "red-screen-heights": {
+                "is": "scout",
+                "label": "Observe KNUT from the heights",
+                "at": {
+                  "lon": 11.484,
+                  "lat": 59.154
+                },
+                "set": {
+                  "side": "red"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-7": {
+        "at": 750,
+        "label": "C-7 Gimle",
+        "do": [
+          {
+            "add": {
+              "call-7": {
+                "is": "medical",
+                "label": "C-7 Gimle",
+                "at": {
+                  "lon": 11.395,
+                  "lat": 59.13
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P2": 1
+                  },
+                  "priority": "P2"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-8": {
+        "at": 770,
+        "label": "C-8 Hollenderhaven",
+        "do": [
+          {
+            "add": {
+              "call-8": {
+                "is": "medical",
+                "label": "C-8 Hollenderhaven",
+                "at": {
+                  "lon": 11.38,
+                  "lat": 59.125
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P3": 1
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "block-bridge": {
+        "at": 780,
+        "label": "Block the Tistedal bridge",
+        "do": [
+          {
+            "add": {
+              "block-bridge": {
+                "is": "hold",
+                "label": "Block the Tistedal bridge",
+                "at": {
+                  "lon": 11.425,
+                  "lat": 59.135
+                },
+                "set": {
+                  "side": "blue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-9": {
+        "at": 785,
+        "label": "C-9 KNUT farm: a farm worker caught in the crossfire",
+        "do": [
+          {
+            "add": {
+              "call-9": {
+                "is": "medical",
+                "label": "C-9 KNUT farm",
+                "at": {
+                  "lon": 11.452,
+                  "lat": 59.139
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P1": 1
+                  },
+                  "priority": "P1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-10": {
+        "at": 800,
+        "label": "C-10 Torpum",
+        "do": [
+          {
+            "add": {
+              "call-10": {
+                "is": "police-call",
+                "label": "C-10 Torpum",
+                "at": {
+                  "lon": 11.41,
+                  "lat": 59.115
+                },
+                "set": {
+                  "side": "blue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-11": {
+        "at": 835,
+        "label": "C-11 E6 Svingen",
+        "do": [
+          {
+            "add": {
+              "call-11": {
+                "is": "accident",
+                "label": "C-11 E6 Svingen",
+                "at": {
+                  "lon": 11.36,
+                  "lat": 59.11
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P2": 1
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-12": {
+        "at": 880,
+        "label": "C-12 Svinesund road",
+        "do": [
+          {
+            "add": {
+              "call-12": {
+                "is": "grass-fire",
+                "label": "C-12 Svinesund road",
+                "at": {
+                  "lon": 11.345,
+                  "lat": 59.105
+                },
+                "set": {
+                  "side": "blue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "red-reinforcement-1": {
+        "at": 900,
+        "label": "A Red tank crosses the border",
+        "do": [
+          {
+            "add": {
+              "red-reinforcement-1": {
+                "is": "red-tank",
+                "label": "R-Tank 5",
+                "at": {
+                  "lon": 11.5296,
+                  "lat": 59.1631
+                },
+                "set": {
+                  "side": "red",
+                  "group": "red-armour"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "red-reinforcement-2": {
+        "at": 900,
+        "label": "A Red recce crosses the border",
+        "do": [
+          {
+            "add": {
+              "red-reinforcement-2": {
+                "is": "red-recce",
+                "label": "R-Recce 2",
+                "at": {
+                  "lon": 11.52735,
+                  "lat": 59.16165
+                },
+                "set": {
+                  "side": "red",
+                  "group": "red-recce"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "red-scout-border": {
+        "at": 900,
+        "label": "Scout the border road",
+        "do": [
+          {
+            "add": {
+              "red-scout-border": {
+                "is": "scout",
+                "label": "Scout the border road",
+                "at": {
+                  "lon": 11.505,
+                  "lat": 59.16
+                },
+                "set": {
+                  "side": "red"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "rescreen": {
+        "at": 930,
+        "label": "Screen the Tistedal heights",
+        "do": [
+          {
+            "add": {
+              "rescreen": {
+                "is": "screen",
+                "label": "Screen the Tistedal heights",
+                "at": {
+                  "lon": 11.48,
+                  "lat": 59.153
+                },
+                "set": {
+                  "side": "blue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-13": {
+        "at": 990,
+        "label": "C-13 Remmen",
+        "do": [
+          {
+            "add": {
+              "call-13": {
+                "is": "medical",
+                "label": "C-13 Remmen",
+                "at": {
+                  "lon": 11.405,
+                  "lat": 59.14
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P3": 1
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "site-closes": {
+        "at": 1080,
+        "label": "Halden emergency clinic stops accepting",
+        "do": [
+          {
+            "alter": {
+              "site:halden-clinic": {
+                "set": {
+                  "accepting": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      "red-probe-bridge": {
+        "at": 1080,
+        "label": "Probe the Tistedal bridge",
+        "do": [
+          {
+            "add": {
+              "red-probe-bridge": {
+                "is": "probe",
+                "label": "Probe the Tistedal bridge",
+                "at": {
+                  "lon": 11.47,
+                  "lat": 59.147
+                },
+                "set": {
+                  "side": "red"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-14": {
+        "at": 1110,
+        "label": "C-14 Brattås",
+        "do": [
+          {
+            "add": {
+              "call-14": {
+                "is": "police-call",
+                "label": "C-14 Brattås",
+                "at": {
+                  "lon": 11.42,
+                  "lat": 59.12
+                },
+                "set": {
+                  "side": "blue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "screen-border": {
+        "at": 1110,
+        "label": "Screen the border road",
+        "do": [
+          {
+            "add": {
+              "screen-border": {
+                "is": "screen",
+                "label": "Screen the border road",
+                "at": {
+                  "lon": 11.505,
+                  "lat": 59.16
+                },
+                "set": {
+                  "side": "blue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-15": {
+        "at": 1260,
+        "label": "C-15 Tistedal school",
+        "do": [
+          {
+            "add": {
+              "call-15": {
+                "is": "medical",
+                "label": "C-15 Tistedal school",
+                "at": {
+                  "lon": 11.44,
+                  "lat": 59.13
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P2": 1
+                  },
+                  "priority": "P2"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "relieve-screen": {
+        "at": 1260,
+        "label": "Screen east of Tistedal again",
+        "do": [
+          {
+            "add": {
+              "relieve-screen": {
+                "is": "screen",
+                "label": "Screen east of Tistedal again",
+                "at": {
+                  "lon": 11.47641,
+                  "lat": 59.15121
+                },
+                "set": {
+                  "side": "blue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "red-attack-again": {
+        "at": 1260,
+        "label": "Attack Objective KNUT again",
+        "do": [
+          {
+            "add": {
+              "red-attack-again": {
+                "is": "attack",
+                "label": "Attack Objective KNUT again",
+                "at": {
+                  "lon": 11.4605,
+                  "lat": 59.1345
+                },
+                "set": {
+                  "side": "red"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-16": {
+        "at": 1290,
+        "label": "C-16 Ørbekk",
+        "do": [
+          {
+            "add": {
+              "call-16": {
+                "is": "medical",
+                "label": "C-16 Ørbekk",
+                "at": {
+                  "lon": 11.375,
+                  "lat": 59.13
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P3": 1
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-17": {
+        "at": 1350,
+        "label": "C-17 Bakke",
+        "do": [
+          {
+            "add": {
+              "call-17": {
+                "is": "medical",
+                "label": "C-17 Bakke",
+                "at": {
+                  "lon": 11.39,
+                  "lat": 59.14
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P1": 1
+                  },
+                  "priority": "P1"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "block-north": {
+        "at": 1350,
+        "label": "Block Rv21 north of KNUT",
+        "do": [
+          {
+            "add": {
+              "block-north": {
+                "is": "block",
+                "label": "Block Rv21 north of KNUT",
+                "at": {
+                  "lon": 11.468,
+                  "lat": 59.142
+                },
+                "set": {
+                  "side": "blue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "red-reinforcement-3": {
+        "at": 1410,
+        "label": "A Red tank crosses the border",
+        "do": [
+          {
+            "add": {
+              "red-reinforcement-3": {
+                "is": "red-tank",
+                "label": "R-Tank 6",
+                "at": {
+                  "lon": 11.5035,
+                  "lat": 59.1588
+                },
+                "set": {
+                  "side": "red",
+                  "group": "red-armour"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "red-reinforcement-4": {
+        "at": 1410,
+        "label": "A Red recce crosses the border",
+        "do": [
+          {
+            "add": {
+              "red-reinforcement-4": {
+                "is": "red-recce",
+                "label": "R-Recce 3",
+                "at": {
+                  "lon": 11.505,
+                  "lat": 59.1612
+                },
+                "set": {
+                  "side": "red",
+                  "group": "red-recce"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reinforcement-3": {
+        "at": 1440,
+        "label": "A Blue tank arrives at Halden",
+        "do": [
+          {
+            "add": {
+              "reinforcement-3": {
+                "is": "blue-tank",
+                "label": "B-Tank 6",
+                "at": {
+                  "lon": 11.415,
+                  "lat": 59.135
+                },
+                "set": {
+                  "side": "blue",
+                  "group": "blue-armour"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "reinforcement-4": {
+        "at": 1440,
+        "label": "A Blue recce arrives at Halden",
+        "do": [
+          {
+            "add": {
+              "reinforcement-4": {
+                "is": "blue-recce",
+                "label": "B-Recce 3",
+                "at": {
+                  "lon": 11.413,
+                  "lat": 59.133
+                },
+                "set": {
+                  "side": "blue",
+                  "group": "blue-recce"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "red-cut": {
+        "at": 1440,
+        "label": "Cut Rv21 north of KNUT",
+        "do": [
+          {
+            "add": {
+              "red-cut": {
+                "is": "probe",
+                "label": "Cut Rv21 north of KNUT",
+                "at": {
+                  "lon": 11.468,
+                  "lat": 59.142
+                },
+                "set": {
+                  "side": "red"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-18": {
+        "at": 1470,
+        "label": "C-18 Ystehede road",
+        "do": [
+          {
+            "add": {
+              "call-18": {
+                "is": "medical",
+                "label": "C-18 Ystehede road",
+                "at": {
+                  "lon": 11.398,
+                  "lat": 59.15
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P3": 1
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "relieve-knut": {
+        "at": 1500,
+        "label": "Relieve Objective KNUT",
+        "do": [
+          {
+            "add": {
+              "relieve-knut": {
+                "is": "hold",
+                "label": "Relieve Objective KNUT",
+                "at": {
+                  "lon": 11.4605,
+                  "lat": 59.1345
+                },
+                "set": {
+                  "side": "blue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "call-19": {
+        "at": 1590,
+        "label": "C-19 Ystehede school",
+        "do": [
+          {
+            "add": {
+              "call-19": {
+                "is": "medical",
+                "label": "C-19 Ystehede school",
+                "at": {
+                  "lon": 11.394,
+                  "lat": 59.1435
+                },
+                "set": {
+                  "side": "blue",
+                  "loads": {
+                    "P3": 1
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "screen-heights": {
+        "at": 1590,
+        "label": "Screen the Tistedal heights again",
+        "do": [
+          {
+            "add": {
+              "screen-heights": {
+                "is": "screen",
+                "label": "Screen the Tistedal heights again",
+                "at": {
+                  "lon": 11.484,
+                  "lat": 59.154
+                },
+                "set": {
+                  "side": "blue"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "red-hold": {
+        "at": 1590,
+        "label": "Hold the Tistedal heights",
+        "do": [
+          {
+            "add": {
+              "red-hold": {
+                "is": "probe",
+                "label": "Hold the Tistedal heights",
+                "at": {
+                  "lon": 11.4775,
+                  "lat": 59.1525
+                },
+                "set": {
+                  "side": "red"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "rules": {
+      "einsatz": {
+        "hostility": {
+          "blue": [
+            "red"
+          ],
+          "red": [
+            "blue"
+          ]
+        },
+        "lexicon": {
+          "calls": "Calls",
+          "units": "Units",
+          "tracks": "Contacts",
+          "contact": "Contact",
+          "identified": "Identified",
+          "noCalls": "No calls waiting",
+          "close": "Close call",
+          "send": "Dispatch"
+        },
+        "priorities": [
+          {
+            "id": "P1",
+            "label": "Acute",
+            "code": "P1"
+          },
+          {
+            "id": "P2",
+            "label": "Urgent",
+            "code": "P2"
+          },
+          {
+            "id": "P3",
+            "label": "Minor",
+            "code": "P3"
+          }
+        ],
+        "loadClasses": [
+          {
+            "id": "P1",
+            "label": "Acute",
+            "code": "P1",
+            "noun": {
+              "one": "patient",
+              "other": "patients"
+            }
+          },
+          {
+            "id": "P2",
+            "label": "Urgent",
+            "code": "P2",
+            "noun": {
+              "one": "patient",
+              "other": "patients"
+            }
+          },
+          {
+            "id": "P3",
+            "label": "Minor",
+            "code": "P3",
+            "noun": {
+              "one": "patient",
+              "other": "patients"
+            }
+          }
+        ],
+        "groups": [
+          {
+            "id": "ems",
+            "label": "EMS",
+            "category": "Civil",
+            "side": "blue"
+          },
+          {
+            "id": "police",
+            "label": "Police",
+            "category": "Civil",
+            "side": "blue"
+          },
+          {
+            "id": "fire",
+            "label": "Fire",
+            "category": "Civil",
+            "side": "blue"
+          },
+          {
+            "id": "blue-recce",
+            "label": "Blue recce",
+            "category": "Military",
+            "side": "blue"
+          },
+          {
+            "id": "blue-armour",
+            "label": "Blue armour",
+            "category": "Military",
+            "side": "blue"
+          },
+          {
+            "id": "red-recce",
+            "label": "Red recce",
+            "category": "Military",
+            "side": "red"
+          },
+          {
+            "id": "red-armour",
+            "label": "Red armour",
+            "category": "Military",
+            "side": "red"
+          }
+        ]
+      }
+    },
+    "opens": {
+      "lon": 11.4345,
+      "lat": 59.135,
+      "zoom": 11.5
+    }
+  },
+  "beside": {
+    "scene": "halden-border-human-red",
+    "objectives": [
+      "Blue: dispatch every call, all closed by 30:00, and reach C-17 Bakke, the 22:30 top-priority call, within six minutes.",
+      "Blue: hold Objective KNUT, so Red never completes an Attack call.",
+      "Red: take Objective KNUT, a tank completing an Attack call.",
+      "Red: lose fewer steps than Blue."
+    ],
+    "guide": {
+      "id": "guide:halden-border-human-red",
+      "title": "Two human pictures",
+      "description": "Human role and side exercise. Choose a compatible role before starting. Private instructions are delivered only for that perspective; AI role operation remains refused.",
+      "startPaused": true,
+      "entry": {
+        "kind": "clock",
+        "beforeSeconds": 30
+      },
+      "steps": [
+        {
+          "id": "ready",
+          "title": "Agree readiness before shared time",
+          "instruction": "Keep the Run paused while players choose their roles and inspect their own picture. Each player tells the instructor when ready. The controller explicitly starts the shared clock after agreement. Guide acknowledgement is local progress and never a shared readiness vote.",
+          "effects": [],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "control",
+          "title": "Instructor check",
+          "instruction": "Verify Blue and, for a two-human exercise, Red screens independently. Start the shared clock only after agreement. Do not relay hidden orders or future script to a player.",
+          "roles": [
+            "controller"
+          ],
+          "effects": [
+            {
+              "id": "board",
+              "target": {
+                "kind": "panel",
+                "panelId": "einsatz.dispatch"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "civil",
+          "title": "Civil dispatch in your picture",
+          "instruction": "Inspect your own calls and eligible units in the Dispatch panel. Dispatch a response and inspect assignment and arrival history; do not infer hidden opposing positions from a missing map symbol.",
+          "roles": [
+            "group:ems",
+            "group:police",
+            "group:fire"
+          ],
+          "effects": [
+            {
+              "id": "board",
+              "target": {
+                "kind": "panel",
+                "panelId": "einsatz.dispatch"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "blue-recce",
+          "title": "Observe before identifying",
+          "instruction": "Inspect your Blue recce unit. Use its actual permitted tracks and their freshness before issuing an observation or movement order. A track is evidence with uncertainty, not truth-view access.",
+          "roles": [
+            "group:blue-recce"
+          ],
+          "effects": [
+            {
+              "id": "recce",
+              "target": {
+                "kind": "object",
+                "objectId": "unit:blue-recce-1"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "blue-armour",
+          "title": "Command from your own picture",
+          "instruction": "Inspect your Blue armour unit and its chain. Choose a supported task or map target, read back the accepted order, then inspect achieved movement. Queueing an order does not prove arrival or identification.",
+          "roles": [
+            "group:blue-armour"
+          ],
+          "effects": [
+            {
+              "id": "armour",
+              "target": {
+                "kind": "object",
+                "objectId": "unit:blue-tank-1"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "red-recce",
+          "title": "Build the Red picture",
+          "instruction": "Inspect your Red recce unit and the calls visible to your role. Use your own observations to identify contacts. The Blue picture, hidden units and future orders are not supplied by this guide.",
+          "roles": [
+            "group:red-recce"
+          ],
+          "effects": [
+            {
+              "id": "red-recce",
+              "target": {
+                "kind": "object",
+                "objectId": "unit:red-recce-1"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "red-armour",
+          "title": "Choose and verify a Red order",
+          "instruction": "Inspect your Red armour unit and a permitted task. Issue a supported order or queued waypoint, then read back the chain and actual movement. Decide which current calls to follow using your own picture.",
+          "roles": [
+            "group:red-armour"
+          ],
+          "effects": [
+            {
+              "id": "red-armour",
+              "target": {
+                "kind": "object",
+                "objectId": "unit:red-tank-1"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "perspective",
+          "title": "Keep the perspective boundary",
+          "instruction": "A role or side change invalidates this guide attempt and its pending cues. Start a fresh compatible attempt in the new picture. Debrief only from permitted observations/history unless acting as the instructor. Continue into the exercise without a guide-generated score.",
+          "effects": [],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "explore",
+          "title": "Continue exploring",
+          "instruction": "This guide is finished. The same Run remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the Run before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.",
+          "effects": [],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        }
+      ]
+    }
+  }
+}

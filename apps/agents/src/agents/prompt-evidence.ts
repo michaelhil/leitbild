@@ -1,10 +1,9 @@
 import {
-  presentationPromptEvidenceInputSchema, presentationPromptEvidenceSchema, workspaceResourceCatalogSchema,
+  presentationPromptEvidenceInputSchema, presentationPromptEvidenceSchema,
   type PresentationPromptEvidence, type WorkspaceId,
 } from '@leitbild/contracts'
 import type { RoomDirectory } from '../core/rooms/directory.ts'
 import type { ExecutionStore } from '../core/executions/store.ts'
-import { resolveScope } from '../tools/built-in/workspace-capability-tools.ts'
 
 const key = (value: { workspaceId: string; moduleId: string; type: string; id: string }): string =>
   `${value.workspaceId}:${value.moduleId}:${value.type}:${value.id}`
@@ -12,24 +11,14 @@ const fail = (code: string, message: string): never => { throw Object.assign(new
 
 /** Reads canonical retained Messages and their actual execution links, never browser claims about an answer. */
 export const readPromptEvidence = async (deps: {
-  workspaceId: WorkspaceId; rooms: RoomDirectory; executionStore: ExecutionStore; hostBaseUrl?: string; fetchImpl?: typeof fetch;
+  workspaceId: WorkspaceId; rooms: RoomDirectory; executionStore: ExecutionStore;
 }, roomId: string, raw: unknown): Promise<PresentationPromptEvidence> => {
   const input = presentationPromptEvidenceInputSchema.parse(raw)
   if (input.subject.workspaceId !== deps.workspaceId || input.subject.moduleId !== 'world') fail('prompt_evidence_subject_invalid', 'The prompt subject must be a World Resource in this Workspace')
   const room = deps.rooms.getRoom(roomId)
   if (room === undefined) return fail('room_not_found', 'The requested Room is unavailable')
-  const scope = room.profile.scope, revision = room.profile.scopeRevision
-  let allowed = scope.kind === 'resource' && key(scope.resource) === key(input.subject)
-  if (scope.kind === 'collection') {
-    if (deps.hostBaseUrl === undefined) fail('workspace_host_unavailable', 'Current collection membership requires the Workspace Host')
-    const response = await (deps.fetchImpl ?? fetch)(`${deps.hostBaseUrl}/api/workspaces/${deps.workspaceId}/resources`, { signal: AbortSignal.timeout(30_000), headers: { Accept: 'application/json' } })
-    if (!response.ok) fail('prompt_evidence_scope_unavailable', `The Workspace Host could not verify current collection membership (HTTP ${response.status})`)
-    const catalog = workspaceResourceCatalogSchema.parse(await response.json())
-    if (catalog.workspaceId !== deps.workspaceId) fail('prompt_evidence_scope_invalid', 'The Resource catalog belongs to another Workspace')
-    allowed = resolveScope(scope, catalog.resources, []).resourceKeys.has(key(input.subject))
-  }
-  if (deps.rooms.getRoom(roomId) !== room || room.profile.scopeRevision !== revision) fail('prompt_evidence_scope_changed', 'The Room Scope changed; read current evidence again')
-  if (!allowed) fail('prompt_evidence_scope_mismatch', 'This Room is not scoped to the requested World Resource or an allowed collection member')
+  const scope = room.profile.scope
+  if (scope.kind !== 'resource' || key(scope.resource) !== key(input.subject)) fail('prompt_evidence_scope_mismatch', 'This Room is not scoped to the requested World Resource')
   const messages = room.getRetainedMessages()
   const prompt = messages.find(message => message.id === input.messageId && message.type === 'chat'
     && message.presentationPrompt?.requestId === input.requestId && key(message.presentationPrompt.subject) === key(input.subject))

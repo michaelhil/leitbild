@@ -132,16 +132,8 @@ const requireModule = async (state: AgentsModuleState, workspaceId: WorkspaceId)
   if (!await state.has(workspaceId)) throw new Error(`Agents Workspace not found: ${workspaceId}`)
 }
 
-const scopeLinks = (scope: import('@leitbild/contracts').WorkspaceRoomScope) => {
-  if (scope.kind === 'workspace') return []
-  if (scope.kind === 'resource') return [{ rel: 'scope-resource', ref: scope.resource }]
-  return [
-    { rel: 'scope-collection', ref: scope.collection },
-    ...(scope.members.mode === 'all'
-      ? scope.members.except.map(ref => ({ rel: 'scope-excluded', ref }))
-      : scope.members.only.map(ref => ({ rel: 'scope-member', ref }))),
-  ]
-}
+const scopeLinks = (scope: import('@leitbild/contracts').WorkspaceRoomScope) =>
+  scope.kind === 'workspace' ? [] : [{ rel: 'scope-resource', ref: scope.resource }]
 
 const resourcesFor = async (
   workspaceId: WorkspaceId,
@@ -359,7 +351,7 @@ const agentsCapabilities = createModuleCapabilityRegistry<{ runtime: AgentsWorks
       id: 'agents.assistance.open', moduleId: AGENTS_MODULE_ID,
       kind: 'command', scope: { kind: 'workspace' },
       title: 'Open assistance',
-      description: 'Reuses or creates an ordinary Assistance Room for the Workspace or a selected Resource collection, optionally posting the first request. With conversation "new", starts a separate titled Assistance Room that opens with the request.',
+      description: 'Reuses or creates an ordinary Assistance Room for the Workspace or one Resource, optionally posting the first request. With conversation "new", starts a separate titled Assistance Room that opens with the request.',
       risk: 'write', idempotent: false,
       inputSchema: z.toJSONSchema(assistantOpenInputSchema),
       outputSchema: z.toJSONSchema(assistantOpenResultSchema),
@@ -369,11 +361,7 @@ const agentsCapabilities = createModuleCapabilityRegistry<{ runtime: AgentsWorks
       if (input.focusedSubjects.some(subject => subject.workspaceId !== invocation.workspaceId)) {
         return apiError(409, 'workspace_scope_mismatch', 'Focused Subject belongs to another Workspace')
       }
-      const scopeWorkspace = input.scope.kind === 'workspace'
-        ? invocation.workspaceId
-        : input.scope.kind === 'resource'
-          ? input.scope.resource.workspaceId
-          : input.scope.collection.workspaceId
+      const scopeWorkspace = input.scope.kind === 'workspace' ? invocation.workspaceId : input.scope.resource.workspaceId
       if (scopeWorkspace !== invocation.workspaceId) return apiError(409, 'workspace_scope_mismatch', 'Room Scope belongs to another Workspace')
       try {
         const opened = input.conversation === 'new'
@@ -420,11 +408,7 @@ const agentsCapabilities = createModuleCapabilityRegistry<{ runtime: AgentsWorks
     },
     invoke: async ({ runtime, library, flush }, invocation) => {
       const input = assistanceCreateInputSchema.parse(invocation.input)
-      const scopeWorkspace = input.scope.kind === 'workspace'
-        ? invocation.workspaceId
-        : input.scope.kind === 'resource'
-          ? input.scope.resource.workspaceId
-          : input.scope.collection.workspaceId
+      const scopeWorkspace = input.scope.kind === 'workspace' ? invocation.workspaceId : input.scope.resource.workspaceId
       if (scopeWorkspace !== invocation.workspaceId) return apiError(409, 'workspace_scope_mismatch', 'Room Scope belongs to another Workspace')
       try {
         const created = await createAssistanceRoom(runtime, library, flush, input.scope, input.title)
@@ -602,11 +586,7 @@ const agentsCapabilities = createModuleCapabilityRegistry<{ runtime: AgentsWorks
       const input = setRoomScopeInputSchema.parse(invocation.input)
       const room = runtime.rooms.getRoom(requireResourceId(invocation, 'agents.room'))
       if (!room) return apiError(404, 'room_not_found', 'Room not found')
-      const scopeWorkspace = input.scope.kind === 'workspace'
-        ? invocation.workspaceId
-        : input.scope.kind === 'resource'
-          ? input.scope.resource.workspaceId
-          : input.scope.collection.workspaceId
+      const scopeWorkspace = input.scope.kind === 'workspace' ? invocation.workspaceId : input.scope.resource.workspaceId
       if (scopeWorkspace !== invocation.workspaceId) return apiError(409, 'workspace_scope_mismatch', 'Room Scope belongs to another Workspace')
       try {
         const revision = room.setScope(input.scope, input.expectedRevision)
@@ -673,7 +653,7 @@ const agentsCapabilities = createModuleCapabilityRegistry<{ runtime: AgentsWorks
       id: 'agents.room.prompt-evidence.read', moduleId: AGENTS_MODULE_ID,
       kind: 'query', scope: { kind: 'resource', resourceType: 'agents.room' },
       title: 'Read actual suggested-prompt evidence',
-      description: 'Read one explicitly submitted prompt and actual causal Agent replies from canonical Room messages and execution records. The Room must be scoped to the exact World subject or a current allowed collection member. Insertion is not submission; a reply is not comprehension or physical outcome.',
+      description: 'Read one explicitly submitted prompt and actual causal Agent replies from canonical Room messages and execution records. The Room must be scoped to the exact World subject. Insertion is not submission; a reply is not comprehension or physical outcome.',
       risk: 'read', idempotent: true,
       inputSchema: z.toJSONSchema(presentationPromptEvidenceInputSchema), outputSchema: z.toJSONSchema(presentationPromptEvidenceSchema),
     },

@@ -1,0 +1,198 @@
+{
+  "scene": {
+    "format": "scene/1",
+    "id": "halden-cold-leg-recirculation",
+    "label": "Halden: cold-leg recirculation",
+    "about": "A finite source-transfer exercise on the fictional current four-loop PWR. Unit 2 starts at the standard full-power operating point. An explicit primary boundary break begins at +10 seconds, filling the containment sump while primary pressure falls. Run the model-scoped ES-1.3 to establish cooled sump supply through each RHR train, demonstrate direct low-head or same-train RHR-to-SI piggyback delivery at the actual receiving pressure, and isolate the four ECCS RWST branches in checked order. The task ends at an explicit continuing-duty handoff; it does not qualify strainer performance, NPSH, long-term recirculation or plant recovery.",
+    "conditions": {
+      "date": "2026-10-30T04:00:00.000Z"
+    },
+    "parts": {
+      "plant:halden-2": {
+        "is": "pwr-4-loop",
+        "label": "Halden Unit 2",
+        "at": {
+          "lon": 11.477,
+          "lat": 59.085
+        },
+        "set": {
+          "start": "pwr.full-power",
+          "cooling-water": "Iddefjorden"
+        },
+        "parts": {
+          "layout:halden-2": {
+            "is": "pwr-full-unit",
+            "label": "Halden Unit 2 full plant"
+          }
+        }
+      }
+    },
+    "events": {
+      "cold-leg-recirculation-primary-release": {
+        "at": 10,
+        "label": "Primary boundary release",
+        "do": [
+          {
+            "alter": {
+              "plant:halden-2": {
+                "set": {
+                  "rcp-a-to-core.leak.areaFraction": 0.5
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "opens": {
+      "lon": 11.477,
+      "lat": 59.085,
+      "zoom": 16
+    }
+  },
+  "beside": {
+    "scene": "halden-cold-leg-recirculation",
+    "objectives": [
+      "Advance about two minutes to observe actual sump inventory and reactor shutdown; inspect current conditions before starting the task.",
+      "Run ES-1.3 on Unit 2. Verify actual cooled delivery before closing either source stage, then use the same-train piggyback paths to supply both SI pumps.",
+      "Compare ordinary wrong-order source closure, a stopped cooling train and an unavailable source with the accepted lineup; qualify actual delivery rather than valve commands alone."
+    ],
+    "guide": {
+      "id": "guide:halden-cold-leg-recirculation",
+      "title": "Establish cooled recirculation",
+      "description": "Supervised process-model exercise using ES-1.3; it is not an operational qualification.",
+      "startPaused": true,
+      "entry": {
+        "kind": "clock",
+        "beforeSeconds": 10
+      },
+      "steps": [
+        {
+          "id": "orient",
+          "title": "Identify Unit 2",
+          "instruction": "Locate the exact Unit 2 object and open its model-backed display. Read the starting state and current time before the scripted event.",
+          "effects": [
+            {
+              "id": "unit",
+              "target": {
+                "kind": "object",
+                "objectId": "plant:halden-2"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "presentation",
+            "effectId": "unit"
+          }
+        },
+        {
+          "id": "release-time",
+          "title": "Advance to the initiating event",
+          "instruction": "Advance the shared Run ten simulation seconds. Inspect the admitted cue and actual feedback; a failed or uncertain cue is not a completed initiating event.",
+          "effects": [],
+          "completion": {
+            "kind": "condition",
+            "condition": {
+              "kind": "clock",
+              "afterSeconds": 10
+            }
+          }
+        },
+        {
+          "id": "procedure",
+          "title": "Ask the Assistant",
+          "instruction": "Review the target and explicitly send or edit this request. Inspect the actual ES-1.3 execution and its admitted criteria. If no provider is available, Skip the response task and inspect the same model and procedure evidence manually.",
+          "effects": [
+            {
+              "id": "prompt",
+              "target": {
+                "kind": "composer"
+              },
+              "action": {
+                "kind": "draft",
+                "text": "Run ES-1.3 for Halden Unit 2 using admitted criteria, verifying the sump source, cooled RHR and same-train SI delivery. Identify continuing duties."
+              }
+            }
+          ],
+          "completion": {
+            "kind": "prompt-response",
+            "effectId": "prompt"
+          }
+        },
+        {
+          "id": "verify",
+          "title": "Inspect achieved response",
+          "instruction": "Verify the source transfer, cooled RHR path and same-train SI piggyback delivery using the procedure criteria. Do not replace those criteria with this guide.",
+          "effects": [
+            {
+              "id": "unit-evidence",
+              "target": {
+                "kind": "object",
+                "objectId": "plant:halden-2"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "comparison",
+          "title": "Keep the comparison independent",
+          "instruction": "Copy the Run before trying loss of cooling, a wrong order or source restoration. Confirm the new Run identity and checkpoint. Compare achieved response at equivalent times; never reset this Run merely to make a guide fit.",
+          "effects": [],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "handoff",
+          "title": "Choose a continuing duty",
+          "instruction": "Inspect the remaining criteria, unresolved alarms and sustaining conditions. Name who or what will monitor the continuing duty. Continue acknowledges the handoff discussion; it does not close a procedure or prove continuing performance.",
+          "effects": [],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "explore",
+          "title": "Continue exploring",
+          "instruction": "This guide is finished. The same Run remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the Run before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.",
+          "effects": [],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        }
+      ]
+    },
+    "says": [
+      {
+        "event": "cold-leg-recirculation-briefing",
+        "at": 0,
+        "label": "Finite cold-leg recirculation exercise",
+        "place": 0,
+        "guidance": {
+          "id": "cold-leg-recirculation-briefing",
+          "title": "Cold-leg recirculation",
+          "message": "A primary release is scheduled at +10 s. Use Guide, inspect actual shutdown and sump inventory, then request ES-1.3 for Unit 2 if an Assistant provider is available. The procedure criteria must establish cooled RHR, same-train SI delivery and correct source transfer; an issued procedure or guide acknowledgement is not that evidence.",
+          "objectIds": [
+            "plant:halden-2"
+          ],
+          "dismissible": true,
+          "tone": "default"
+        }
+      }
+    ],
+    "records": {
+      "process-plant": {
+        "profileId": "operations"
+      }
+    }
+  }
+}

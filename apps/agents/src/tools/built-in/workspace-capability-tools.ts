@@ -150,27 +150,6 @@ const parseTarget = (value: unknown, workspaceId: WorkspaceId): WorkspaceTarget 
     : { kind: 'definition', ref: parsed as WorkspaceDefinitionRevisionReference }
 }
 
-const selectedCollectionMembers = (
-  scope: Extract<WorkspaceRoomScope, { kind: 'collection' }>,
-  resources: ReadonlyArray<ModuleResourceDescriptor>,
-): ReadonlyArray<WorkspaceResourceReference> => {
-  const collectionKey = referenceKey(scope.collection)
-  const collection = resources.find(resource => referenceKey(resource.ref) === collectionKey)
-  const members = new Map<string, WorkspaceResourceReference>()
-  for (const link of collection?.links ?? []) if (link.rel === 'contains') members.set(referenceKey(link.ref), link.ref)
-  for (const resource of resources) {
-    if (resource.links.some(link => link.rel === 'member-of' && referenceKey(link.ref) === collectionKey)) {
-      members.set(referenceKey(resource.ref), resource.ref)
-    }
-  }
-  if (scope.members.mode === 'selected') {
-    const selected = new Set(scope.members.only.map(referenceKey))
-    return [...members.values()].filter(member => selected.has(referenceKey(member)))
-  }
-  const excluded = new Set(scope.members.except.map(referenceKey))
-  return [...members.values()].filter(member => !excluded.has(referenceKey(member)))
-}
-
 interface ResolvedScope {
   readonly scope: WorkspaceRoomScope
   readonly resources: ReadonlyArray<ModuleResourceDescriptor>
@@ -193,15 +172,11 @@ export const resolveScope = (
       definitionKeys: new Set(definitions.map(definition => referenceKey(definition.ref))),
     }
   }
-  const references = scope.kind === 'resource'
-    ? [scope.resource]
-    : [scope.collection, ...selectedCollectionMembers(scope, resources)]
-  const namedKeys = new Set(references.map(referenceKey))
+  const namedKeys = new Set([referenceKey(scope.resource)])
   const named = resources.filter(resource => namedKeys.has(referenceKey(resource.ref)))
   const listedNamedKeys = new Set(named.map(resource => referenceKey(resource.ref)))
-  // A Resource that is `about` a Resource the Scope names belongs with it. One
-  // level: a Resource about one admitted this way is not admitted, and what
-  // an excluded or unselected member has about it stays out with the member.
+  // A Resource that is `about` the Resource the Scope names belongs with it. One
+  // level: a Resource about one admitted this way is not admitted.
   const aboutKeys = resources
     .filter(resource => resource.links.some(link => link.rel === ABOUT_RELATION && listedNamedKeys.has(referenceKey(link.ref))))
     .map(resource => referenceKey(resource.ref))
@@ -798,7 +773,7 @@ export const createWorkspaceCapabilityTools = (deps: WorkspaceCapabilityToolsDep
         return { success: true, data: {
           workspaceId: deps.workspaceId,
           scope: resolved.scope,
-          ...(context.comparison ? { comparison: { mode: 'live-read-only', scope: 'captured targets only; new family members are not included' } } : {}),
+          ...(context.comparison ? { comparison: { mode: 'live-read-only', scope: 'captured targets only' } } : {}),
           focusedSubjects,
           ...(target === undefined ? {} : { target }),
           total: combined.length,

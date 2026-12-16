@@ -27,49 +27,13 @@ export const workspaceResourceReferenceSchema = z.object({
 })
 export type WorkspaceResourceReference = z.infer<typeof workspaceResourceReferenceSchema>
 
-const uniqueReferences = (
-  references: ReadonlyArray<WorkspaceResourceReference>,
-  ctx: z.RefinementCtx,
-  path: ReadonlyArray<string | number>,
-): void => {
-  const seen = new Set<string>()
-  references.forEach((reference, index) => {
-    const key = `${reference.workspaceId}:${reference.moduleId}:${reference.type}:${reference.id}`
-    if (seen.has(key)) ctx.addIssue({ code: 'custom', path: [...path, index], message: 'duplicate Resource reference' })
-    seen.add(key)
-  })
-}
-
-const resourceCollectionScopeSchema = z.discriminatedUnion('mode', [
-  z.object({ mode: z.literal('all'), except: z.array(workspaceResourceReferenceSchema).default([]) }).strict(),
-  z.object({ mode: z.literal('selected'), only: z.array(workspaceResourceReferenceSchema).min(1) }).strict(),
-])
-
 // A Room Scope is the only durable boundary on what an Assistant Room may
 // discover and invoke. Access is open inside it; narrower run-owned
 // restrictions are enforced by the target Module itself.
 export const workspaceRoomScopeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('workspace') }).strict(),
   z.object({ kind: z.literal('resource'), resource: workspaceResourceReferenceSchema }).strict(),
-  z.object({
-    kind: z.literal('collection'),
-    collection: workspaceResourceReferenceSchema,
-    members: resourceCollectionScopeSchema,
-  }).strict(),
-]).superRefine((scope, ctx) => {
-  if (scope.kind !== 'collection') return
-  const members = scope.members.mode === 'all' ? scope.members.except : scope.members.only
-  uniqueReferences(members, ctx, ['members', scope.members.mode === 'all' ? 'except' : 'only'])
-  members.forEach((reference, index) => {
-    if (reference.workspaceId !== scope.collection.workspaceId) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['members', scope.members.mode === 'all' ? 'except' : 'only', index, 'workspaceId'],
-        message: 'Room Scope members must belong to the same Workspace',
-      })
-    }
-  })
-})
+])
 export type WorkspaceRoomScope = z.infer<typeof workspaceRoomScopeSchema>
 
 // A transient subject can be a live Resource or an exact immutable Definition

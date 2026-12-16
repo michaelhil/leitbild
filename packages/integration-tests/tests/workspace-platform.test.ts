@@ -209,13 +209,12 @@ describe('Workspace Host with real Modules', () => {
     // path as opening a World run in the browser, with both real Modules.
     const resources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources`)).json()).resources
     const worldRun = resources.find(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === runId)!
-    const runFamily = resources.find(resource => resource.ref.type === 'world.run-family' && resource.links.some(link => link.rel === 'contains' && link.ref.id === runId))!
     const assistanceResponse = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/agents.assistance.open/invoke`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         input: {
-          scope: { kind: 'collection', collection: runFamily.ref, members: { mode: 'all', except: [] } },
+          scope: { kind: 'resource', resource: worldRun.ref },
           title: worldRun.title,
           focusedSubjects: [worldRun.ref],
         },
@@ -231,13 +230,13 @@ describe('Workspace Host with real Modules', () => {
     expect(JSON.stringify(asAIAgent(assistant)!.getConfig())).not.toContain(runId)
     const runAssistantContext = { callerId: assistant.id, callerName: assistant.name, roomId: runAssistantRef.id }
     const runAssistantDiscovery = await agentsRuntime.toolRegistry.get('workspace_explore')!.execute({ view: 'scope', moduleId: 'world' }, runAssistantContext)
-    expect(runAssistantDiscovery).toMatchObject({ success: true, data: { scope: { kind: 'collection', collection: runFamily.ref } } })
+    expect(runAssistantDiscovery).toMatchObject({ success: true, data: { scope: { kind: 'resource', resource: worldRun.ref } } })
     expect(await agentsRuntime.toolRegistry.get('workspace_call')!.execute({
       calls: [{ key: 'context', operationId: 'world.simulation-run.context', target: { kind: 'resource', ref: worldRun.ref }, input: {} }],
     }, runAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'context', success: true }] } })
 
-    // A later what-if copy becomes available to the default family selection
-    // without mutating the Room or synchronizing a second family store.
+    // A later what-if copy is a scene of its own, outside the Room scoped to
+    // the original until the Room's scope is widened to the Workspace.
     const copyResponse = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.simulation-run.copy/invoke`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ resource: worldRun.ref, input: { name: 'Power complex · what-if' } }),
@@ -246,25 +245,24 @@ describe('Workspace Host with real Modules', () => {
     const copyId = (await copyResponse.json() as { result: { id: string } }).result.id
     const refreshedResources = workspaceResourceCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/resources`)).json()).resources
     const copiedRun = refreshedResources.find(resource => resource.ref.type === 'world.simulation-run' && resource.ref.id === copyId)!
-    expect(refreshedResources.find(resource => resource.ref.type === 'world.run-family' && resource.ref.id === runFamily.ref.id)?.links.filter(link => link.rel === 'contains')).toHaveLength(2)
+    expect(copiedRun.links).toContainEqual({ rel: 'copy-of', ref: worldRun.ref })
     expect(agentsRuntime.rooms.listAllRooms()).toHaveLength(1)
     expect(agentsRuntime.team.listByKind('ai')).toHaveLength(1)
-    expect(await agentsRuntime.toolRegistry.get('workspace_call')!.execute({
+    const copyContext = () => agentsRuntime.toolRegistry.get('workspace_call')!.execute({
       calls: [{ key: 'copy-context', operationId: 'world.simulation-run.context', target: { kind: 'resource', ref: copiedRun.ref }, input: {} }],
-    }, runAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'copy-context', success: true }] } })
+    }, runAssistantContext)
+    expect(await copyContext()).toMatchObject({ success: true, data: { results: [{ key: 'copy-context', success: false, error: expect.stringContaining('target_out_of_scope') }] } })
 
     const roomRef = { workspaceId: workspace.id, moduleId: 'agents', type: 'agents.room', id: runAssistantRef.id }
-    const setScope = (members: unknown, expectedRevision: number) => fetch(
+    const setScope = (scope: unknown, expectedRevision: number) => fetch(
       `${baseUrl}/api/workspaces/${workspace.id}/capabilities/agents.room.scope.set/invoke`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ resource: roomRef, input: { scope: { kind: 'collection', collection: runFamily.ref, members }, expectedRevision }, actor: { kind: 'human', id: 'operator' } }),
+        body: JSON.stringify({ resource: roomRef, input: { scope, expectedRevision }, actor: { kind: 'human', id: 'operator' } }),
       },
     )
-    expect((await setScope({ mode: 'selected', only: [worldRun.ref] }, 0)).status).toBe(200)
-    expect(await agentsRuntime.toolRegistry.get('workspace_call')!.execute({
-      calls: [{ key: 'copy-context', operationId: 'world.simulation-run.context', target: { kind: 'resource', ref: copiedRun.ref }, input: {} }],
-    }, runAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'copy-context', success: false, error: expect.stringContaining('target_out_of_scope') }] } })
-    expect((await setScope({ mode: 'all', except: [] }, 1)).status).toBe(200)
+    expect((await setScope({ kind: 'workspace' }, 0)).status).toBe(200)
+    expect(await copyContext()).toMatchObject({ success: true, data: { results: [{ key: 'copy-context', success: true }] } })
+    expect((await setScope({ kind: 'resource', resource: worldRun.ref }, 1)).status).toBe(200)
     expect(await agentsRuntime.toolRegistry.get('workspace_call')!.execute({
       calls: [{ key: 'describe', operationId: 'world.weather.describe', target: { kind: 'resource', ref: worldRun.ref }, input: {} }],
     }, runAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'describe', success: true }] } })
@@ -340,7 +338,7 @@ describe('Workspace Host with real Modules', () => {
     })
     expect(agentsRuntime.rooms.listAllRooms().filter(room => room.sourceDefinition?.id === 'leitbild-assistant')).toHaveLength(2)
     expect(agentsRuntime.rooms.getRoom(assistantRoomId)?.profile.scope).toEqual({ kind: 'workspace' })
-    expect(agentsRuntime.rooms.getRoom(runAssistantRef.id)?.profile.scope).toMatchObject({ kind: 'collection', collection: runFamily.ref })
+    expect(agentsRuntime.rooms.getRoom(runAssistantRef.id)?.profile.scope).toEqual({ kind: 'resource', resource: worldRun.ref })
 
     const runtime = agentsRuntime
     const context = runAssistantContext

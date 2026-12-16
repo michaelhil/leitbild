@@ -59,8 +59,6 @@ export type RunExecutionState = z.infer<typeof runExecutionStateSchema>
 
 export const runCopyOriginSchema = z.object({
   kind: z.literal('copy'),
-  familyId: simulationRunIdSchema,
-  copyNumber: z.number().int().positive(),
   sourceRunId: simulationRunIdSchema,
   sourceSequence: z.number().int().nonnegative(),
   copiedAt: isoTimestampSchema,

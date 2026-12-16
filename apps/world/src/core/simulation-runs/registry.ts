@@ -278,7 +278,7 @@ export const createSimulationRunRegistry = (config: {
   const maximumPaceJobs = new Map<SimulationRunId, MaximumPaceController>()
   const executionStates = new Map<SimulationRunId, RunExecutionState>()
   const executionOperations = createKeyedOperations<SimulationRunId>()
-  const familyOperations = createKeyedOperations<SimulationRunId>()
+  const copyOperations = createKeyedOperations<SimulationRunId>()
   const idleRuntimeCloseDisarms = new Map<SimulationRunId, () => void>()
   // Shared screens: the external Runs out of sight, each with its pending hold (`watching`).
   const unwatchedHolds = new Map<SimulationRunId, () => void>()
@@ -1156,22 +1156,17 @@ export const createSimulationRunRegistry = (config: {
     const input = runCopyInputSchema.parse(rawInput)
     const sourceManifest = await manifestStoreFor(sourceId).load()
     if (!sourceManifest) throw new Error(`Simulation Run not found: ${sourceId}`)
-    const familyId = sourceManifest.origin?.familyId ?? sourceId
-    return await familyOperations.run(familyId, async () => {
+    // A copy is a scene of its own: it names the scene it was made from, and has the name it is given or that scene's.
+    return await copyOperations.run(sourceId, async () => {
       const source = await load(sourceId)
       const checkpoint = await source.checkpointForCopy()
-      const ids = await listPersistedIds()
-      const manifests = (await Promise.all(ids.map(id => manifestStoreFor(id).load()))).filter((manifest): manifest is SimulationRunManifest => manifest !== null)
-      const copyNumber = Math.max(0, ...manifests
-        .filter(manifest => manifest.origin?.familyId === familyId)
-        .map(manifest => manifest.origin?.copyNumber ?? 0)) + 1
       const id = newSimulationRunId()
       const copiedAt = nowIso()
       const manifest = simulationRunManifestSchema.parse({
         ...sourceManifest,
         id,
         createdAt: copiedAt,
-        origin: { kind: 'copy', familyId, copyNumber, sourceRunId: sourceId, sourceSequence: checkpoint.snapshot.seq, copiedAt },
+        origin: { kind: 'copy', sourceRunId: sourceId, sourceSequence: checkpoint.snapshot.seq, copiedAt },
       })
       const compiledScenario = await createCompiledScenarioStore(join(simulationRunRoot, sourceId, 'compiled-scenario.json')).load()
       await storageBudget.withGrowth(workspaceRoot, 32 * 1024 * 1024, async () => {
@@ -1187,7 +1182,7 @@ export const createSimulationRunRegistry = (config: {
           await createJsonRuntimeStateStore({ runtimeId, path: join(simulationRunRoot, id, 'runtimes', `${runtimeId}.json`) }).save(runtimeState)
         }
         const sourceSummary = await summaryFor(sourceId)
-        await writeRunDisplayName(join(simulationRunRoot, id, 'display-name.json'), input.name ?? `${sourceSummary.title} - copy ${copyNumber}`)
+        await writeRunDisplayName(join(simulationRunRoot, id, 'display-name.json'), input.name ?? sourceSummary.title)
         // A copy holds the source's dashboards as they stand (A4).
         const dashboards = await readDashboards(join(simulationRunRoot, sourceId, 'dashboards.json'))
         if (dashboards.dashboards.length > 0) await writeDashboards(join(simulationRunRoot, id, 'dashboards.json'), dashboards)
@@ -1658,7 +1653,7 @@ export const createSimulationRunRegistry = (config: {
       for (const job of maximumPaceJobs.values()) job.stopRequested = true
       await Promise.allSettled([...maximumPaceJobs.values()].map(job => job.done))
       await executionOperations.drain()
-      await familyOperations.drain()
+      await copyOperations.drain()
       await definitionOperations.close()
       await Promise.allSettled([...creatingSimulationRuns.values()])
       await lifecycle.drain()

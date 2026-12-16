@@ -1,0 +1,409 @@
+{
+  "scene": {
+    "format": "scene/1",
+    "id": "halden-normal-operation",
+    "label": "Halden: normal operation",
+    "about": "Four fictional nuclear units at Halden run at full power on a summer night, with nothing scripted to happen. They export about 4.4 GW through one 420 kV switchyard, tied by three circuits each to Hasle and Tegneby, into the same Norwegian grid as the loss-of-offsite-power exercise. A rain shower drifts over the units from the southwest about 15 minutes in; weather is scenery here and does not change the Plants or the Grid. Use it to walk through the plants, the grid and the Assistant, or inject your own fault from a unit's Instructor actions.",
+    "conditions": {
+      "date": "2026-07-12T04:00:00.000Z",
+      "weather": {
+        "atmosphere": {
+          "airTemperatureC": 15,
+          "humidity": 0.75,
+          "windSpeedMps": 5,
+          "windDirectionDeg": 240,
+          "visibilityM": 25000,
+          "cloudCover": 0.4,
+          "precipitation": {
+            "type": "none",
+            "intensityMmPerHour": 0
+          }
+        },
+        "surface": {
+          "groundTemperatureC": 14,
+          "wetness": 0,
+          "standingWater": 0,
+          "snow": 0,
+          "ice": 0,
+          "frost": 0
+        }
+      }
+    },
+    "parts": {
+      "plant:halden-1": {
+        "is": "pwr-4-loop",
+        "label": "Halden Unit 1",
+        "at": {
+          "lon": 11.47,
+          "lat": 59.087
+        },
+        "set": {
+          "start": "pwr.full-power",
+          "cooling-water": "Iddefjorden"
+        },
+        "parts": {
+          "layout:halden-1": {
+            "is": "pwr-full-unit",
+            "label": "Halden Unit 1 full plant"
+          }
+        }
+      },
+      "plant:halden-2": {
+        "is": "pwr-4-loop",
+        "label": "Halden Unit 2",
+        "at": {
+          "lon": 11.477,
+          "lat": 59.085
+        },
+        "set": {
+          "start": "pwr.full-power",
+          "cooling-water": "Iddefjorden"
+        },
+        "parts": {
+          "layout:halden-2": {
+            "is": "pwr-full-unit",
+            "label": "Halden Unit 2 full plant"
+          }
+        }
+      },
+      "plant:halden-3": {
+        "is": "pwr-4-loop",
+        "label": "Halden Unit 3",
+        "at": {
+          "lon": 11.484,
+          "lat": 59.083
+        },
+        "set": {
+          "start": "pwr.full-power",
+          "cooling-water": "Iddefjorden"
+        },
+        "parts": {
+          "layout:halden-3": {
+            "is": "pwr-full-unit",
+            "label": "Halden Unit 3 full plant"
+          }
+        }
+      },
+      "plant:halden-4": {
+        "is": "pwr-4-loop",
+        "label": "Halden Unit 4",
+        "at": {
+          "lon": 11.491,
+          "lat": 59.081
+        },
+        "set": {
+          "start": "pwr.full-power",
+          "cooling-water": "Iddefjorden"
+        },
+        "parts": {
+          "layout:halden-4": {
+            "is": "pwr-full-unit",
+            "label": "Halden Unit 4 full plant"
+          }
+        }
+      },
+      "grid:halden-four-unit": {
+        "is": "halden-four-unit-grid",
+        "label": "Norway grid · Halden connection",
+        "at": {
+          "lon": 11.48,
+          "lat": 59.08
+        },
+        "set": {
+          "start": "norway.summer-night-low",
+          "automation": "frequency.nordic-2025"
+        }
+      },
+      "weather:halden-shower": {
+        "is": "weather-area",
+        "label": "Rain shower",
+        "at": {
+          "lon": 11.3715,
+          "lat": 59.0517
+        },
+        "set": {
+          "semiMajorAxisM": 8000,
+          "semiMinorAxisM": 4000,
+          "rotationDeg": 120,
+          "falloff": "linear",
+          "atmosphere": {
+            "humidity": 0.95,
+            "windSpeedMps": 9,
+            "windDirectionDeg": 240,
+            "visibilityM": 4000,
+            "cloudCover": 1,
+            "precipitation": {
+              "type": "rain",
+              "intensityMmPerHour": 8
+            }
+          },
+          "keyframes": [
+            {
+              "atSeconds": 2700,
+              "center": [
+                11.6985,
+                59.1487
+              ]
+            },
+            {
+              "atSeconds": 3600,
+              "center": [
+                11.8076,
+                59.181
+              ],
+              "semiMajorAxisM": 3000,
+              "semiMinorAxisM": 1500,
+              "atmosphere": {
+                "humidity": 0.8,
+                "windSpeedMps": 5,
+                "visibilityM": 20000,
+                "cloudCover": 0.5,
+                "precipitation": {
+                  "type": "none",
+                  "intensityMmPerHour": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "weather-probe:halden-complex": {
+        "is": "weather-probe",
+        "label": "Halden complex ground probe",
+        "at": {
+          "lon": 11.4805,
+          "lat": 59.084
+        }
+      },
+      "layout:halden-campus": {
+        "is": "pwr-campus",
+        "label": "Halden shared campus and switchyard",
+        "set": {
+          "joins": {
+            "grid": {
+              "to": "grid:halden-four-unit"
+            },
+            "unit-1": {
+              "to": "plant:halden-1"
+            },
+            "unit-2": {
+              "to": "plant:halden-2"
+            },
+            "unit-3": {
+              "to": "plant:halden-3"
+            },
+            "unit-4": {
+              "to": "plant:halden-4"
+            }
+          }
+        }
+      }
+    },
+    "connections": {
+      "halden-unit-1-grid": {
+        "a": {
+          "part": "plant:halden-1",
+          "port": "grid-420kv"
+        },
+        "b": {
+          "part": "grid:halden-four-unit",
+          "port": "unit-1-420kv"
+        },
+        "by": "electrical"
+      },
+      "halden-unit-2-grid": {
+        "a": {
+          "part": "plant:halden-2",
+          "port": "grid-420kv"
+        },
+        "b": {
+          "part": "grid:halden-four-unit",
+          "port": "unit-2-420kv"
+        },
+        "by": "electrical"
+      },
+      "halden-unit-3-grid": {
+        "a": {
+          "part": "plant:halden-3",
+          "port": "grid-420kv"
+        },
+        "b": {
+          "part": "grid:halden-four-unit",
+          "port": "unit-3-420kv"
+        },
+        "by": "electrical"
+      },
+      "halden-unit-4-grid": {
+        "a": {
+          "part": "plant:halden-4",
+          "port": "grid-420kv"
+        },
+        "b": {
+          "part": "grid:halden-four-unit",
+          "port": "unit-4-420kv"
+        },
+        "by": "electrical"
+      }
+    },
+    "rules": {
+      "weather": {
+        "gridResolution": 7
+      }
+    },
+    "opens": {
+      "lon": 11.53,
+      "lat": 59.18,
+      "zoom": 9.5
+    }
+  },
+  "beside": {
+    "scene": "halden-normal-operation",
+    "objectives": [
+      "Walk through steady full-power operation: each unit's live display, the export of the four unit bays, the switchyard voltage and the loading of the Hasle and Tegneby circuits and the NO1 corridors (connection-points.list, power-flow.snapshot).",
+      "Follow the grid frequency and the reserves in steady state; nothing in this Scenario is scheduled to disturb them.",
+      "Watch the rain shower cross the complex and read the local weather at a unit or at the ground probe. Weather does not change Plant or Grid physics.",
+      "Optionally inject a fault yourself, from a unit's Instructor actions or by opening a circuit in the grid panel, and follow the response."
+    ],
+    "guide": {
+      "id": "guide:normal",
+      "title": "Discover Leitbild",
+      "description": "A calm orientation for first use: object → generated display → evidence → optional Assistant. No faults are scripted.",
+      "startPaused": true,
+      "steps": [
+        {
+          "id": "unit",
+          "title": "Find a unit",
+          "instruction": "Locate Halden Unit 1. The Home and Fit buttons on the map and the layer and panel switches in the left sidebar (in a narrow window, press Menu first) change only what this screen shows; the execution controls change shared time. Use Guide to resume after closing a card.",
+          "effects": [
+            {
+              "id": "location",
+              "target": {
+                "kind": "object",
+                "objectId": "plant:halden-1"
+              },
+              "action": {
+                "kind": "focus"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "model-display",
+          "title": "Read a generated display",
+          "instruction": "Open Unit 1 and inspect a live lead value, its unit and simulation time. Follow its model-backed detail; the same semantic evidence is available to agents.",
+          "effects": [
+            {
+              "id": "display",
+              "target": {
+                "kind": "object",
+                "objectId": "plant:halden-1"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "presentation",
+            "effectId": "display"
+          }
+        },
+        {
+          "id": "weather",
+          "title": "Observe a separate process",
+          "instruction": "Inspect the ground weather probe. The drifting rain is modelled weather; this scenario does not automatically turn it into a plant fault. Distinguish coexistence from a declared coupling.",
+          "effects": [
+            {
+              "id": "weather",
+              "target": {
+                "kind": "object",
+                "objectId": "weather-probe:halden-complex"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "grid",
+          "title": "Read the shared grid",
+          "instruction": "Open Grid operations. Read generation, load, exchange and current alarms. Local layout choices do not change the model.",
+          "effects": [
+            {
+              "id": "grid",
+              "target": {
+                "kind": "panel",
+                "panelId": "electric-grid.overview"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "presentation",
+            "effectId": "grid"
+          }
+        },
+        {
+          "id": "analyst",
+          "title": "Ask the Assistant",
+          "instruction": "Send or edit the suggestion yourself. Inspect the actual response and one tool result. The analyst may offer attention using the same tools as this guide. Accept or decline it; if no provider is available, Skip and continue exploring.",
+          "effects": [
+            {
+              "id": "prompt",
+              "target": {
+                "kind": "composer"
+              },
+              "action": {
+                "kind": "draft",
+                "text": "Compare Halden Unit 1 and Unit 2 using current World evidence. Explain a useful difference and offer to show the relevant display or location."
+              }
+            }
+          ],
+          "completion": {
+            "kind": "prompt-response",
+            "effectId": "prompt"
+          }
+        },
+        {
+          "id": "safe-copy",
+          "title": "Try a change on a copy",
+          "instruction": "Copy the Run before applying an instructor fault. Verify the copied Run identity, then compare its feedback with the original. This step acknowledges your plan; it does not certify a physical result.",
+          "effects": [],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "explore",
+          "title": "Continue exploring",
+          "instruction": "This guide is finished. The same Run remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the Run before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.",
+          "effects": [],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        }
+      ]
+    },
+    "records": {
+      "process-plant": {
+        "profileId": "operations"
+      },
+      "electric-grid": {
+        "profileId": "operations"
+      },
+      "weather": {
+        "profileId": "probes",
+        "intervalMs": 5000
+      }
+    }
+  }
+}

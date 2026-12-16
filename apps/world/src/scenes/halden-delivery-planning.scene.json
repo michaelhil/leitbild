@@ -1,0 +1,134 @@
+{
+  "scene": {
+    "format": "scene/1",
+    "id": "halden-delivery-planning",
+    "label": "Halden: plan two deliveries",
+    "about": "One truck has two deliveries in Halden. Compare which stop to serve first in a plan based on the truck's unloading time. The depot, destinations and appointments are fictional.",
+    "conditions": {
+      "date": "2026-11-16T08:00:00.000Z"
+    },
+    "parts": {
+      "site:delivery-depot": {
+        "is": "depot",
+        "label": "Tosterød depot",
+        "at": {
+          "lon": 11.3522,
+          "lat": 59.144
+        }
+      },
+      "unit:delivery-truck": {
+        "is": "delivery-truck",
+        "label": "Delivery truck",
+        "at": {
+          "lon": 11.3537,
+          "lat": 59.1437
+        }
+      },
+      "task:school-delivery": {
+        "is": "delivery",
+        "label": "School delivery",
+        "at": {
+          "lon": 11.342,
+          "lat": 59.148
+        }
+      },
+      "task:sports-hall-delivery": {
+        "is": "delivery",
+        "label": "Sports hall delivery",
+        "at": {
+          "lon": 11.369,
+          "lat": 59.139
+        }
+      }
+    },
+    "types": {
+      "delivery": {
+        "is": "call",
+        "label": "Delivery stop",
+        "set": {
+          "icon": "package",
+          "priority": "P2",
+          "requires": [
+            {
+              "provides": "delivery",
+              "count": 1,
+              "label": {
+                "one": "delivery truck",
+                "other": "delivery trucks"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "rules": {
+      "einsatz": {
+        "lexicon": {
+          "calls": "Delivery stops",
+          "units": "Vehicles",
+          "noCalls": "No deliveries waiting",
+          "close": "Close delivery",
+          "send": "Send",
+          "on-task": "Unloading"
+        },
+        "priorities": [
+          {
+            "id": "P2",
+            "label": "Routine",
+            "code": "P2"
+          }
+        ]
+      }
+    },
+    "opens": {
+      "lon": 11.3575,
+      "lat": 59.1435,
+      "zoom": 13.6
+    }
+  },
+  "beside": {
+    "scene": "halden-delivery-planning",
+    "objectives": [
+      "Find the truck and both delivery stops on the map.",
+      "Compare the two delivery orders in Planning."
+    ],
+    "guide": {
+      "id": "guide:delivery-planning",
+      "title": "Which stop comes first?",
+      "description": "Find the delivery truck and its two stops on the map. Then open Planning to compare serving the school first with serving the sports hall first. Planning uses the truck’s ten-minute unloading time from this simulation.",
+      "startPaused": false,
+      "planningDefinitionId": "halden-delivery-planning",
+      "steps": [
+        {
+          "id": "find-truck",
+          "title": "Find the delivery truck",
+          "instruction": "One truck is available for both stops. The truck unloads for ten minutes at each stop. Open Planning when you’re ready to compare the two orders.",
+          "effects": [
+            {
+              "id": "truck-on-map",
+              "target": {
+                "kind": "object",
+                "objectId": "unit:delivery-truck"
+              },
+              "action": {
+                "kind": "reveal"
+              }
+            }
+          ],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        },
+        {
+          "id": "explore",
+          "title": "Try both orders in Planning",
+          "instruction": "Choose Open planning demo, then Generate schedules. Select each delivery order to see when deliveries finish and which are on time. The truck stays on the World map while you work on the schedule.",
+          "effects": [],
+          "completion": {
+            "kind": "acknowledge"
+          }
+        }
+      ]
+    }
+  }
+}

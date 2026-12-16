@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { z } from 'zod'
   import type { WorkspaceDefinitionRevisionReference } from '@leitbild/contracts'
-  import type { ScenarioDefinition } from '../../../core/scenarios/definition.ts'
+  import { scenarioDefinitionSchema, type ScenarioDefinition } from '../../../core/scenarios/definition.ts'
+  import { toScenario, toScene } from '../../../core/scenes/form.ts'
   import type { SimulationRunId } from '../../../core/model/index.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
   import { parseControlSurfaceRoute } from '../../../ui/simulation-run-route.ts'
@@ -65,7 +66,10 @@
       if (!response.ok) throw new Error('The original Scenario is no longer available for editing')
       const current = await response.json() as { source: ScenarioDefinition; revisionId: WorkspaceDefinitionRevisionReference['revisionId']; prepared: boolean }
       if (!current.source.packs.some(pack => pack.id === 'situation-monitor')) throw new Error('Situation Monitor was removed from the Scenario. Add it in the editor before saving Run settings.')
-      const source = { ...current.source, packs: current.source.packs.map(pack => pack.id === 'situation-monitor' ? { ...pack, config: status!.config } : pack) }
+      const changed = { ...current.source, packs: current.source.packs.map(pack => pack.id === 'situation-monitor' ? { ...pack, config: status!.config } : pack) }
+      // What is saved is a scene, as a prepared one is: the form keeps what a scene holds and refuses the rest.
+      const { scene, beside } = toScene(scenarioDefinitionSchema.parse(changed))
+      const source = toScenario(scene, beside)
       // A prepared scene is read only: its sources are saved as a scenario of one's own.
       if (current.prepared) await invokeWorld('world.scenario.create', { source: { ...source, id: `scenario-${crypto.randomUUID()}` } })
       else await invokeWorld('world.scenario.update', { source }, { definition: { ...original.definition, revisionId: current.revisionId } })

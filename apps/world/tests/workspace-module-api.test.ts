@@ -819,9 +819,9 @@ Action: Inspect «OTHER-STEP».
     expect(run?.summary.find(item => item.key === 'started-at')?.kind).toBe('timestamp')
     expect(run?.summary.find(item => item.key === 'viewer-count')).toMatchObject({ kind: 'count', value: 0 })
     expect(run?.summary.find(item => item.key === 'status')).toMatchObject({ kind: 'status', value: 'Running' })
-    const family = resources.resources.find(resource => resource.ref.type === 'world.run-family' && resource.ref.id === run?.ref.id)
-    expect(family?.links).toContainEqual(expect.objectContaining({ rel: 'contains', ref: run?.ref }))
-    expect(run?.links).toContainEqual(expect.objectContaining({ rel: 'member-of', ref: family?.ref }))
+    // A scene stands alone: no family holds it.
+    expect(resources.resources.map(resource => String(resource.ref.type))).toEqual(['world.simulation-run'])
+    expect(run?.links).toEqual([])
     expect(String(run?.inspectionCapabilityId)).toBe('world.simulation-run.inspect')
     expect(String(run?.renameCapabilityId)).toBe('world.simulation-run.rename')
     const renameCapabilityId = capabilityIdSchema.parse('world.simulation-run.rename')

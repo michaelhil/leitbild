@@ -2,6 +2,7 @@ import { describe,expect,test } from 'bun:test'
 import { mkdtemp,rm,writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { toScene } from '../src/core/scenes/form.ts'
 import { builtinScenarioDefinitions,discoverScenarioDefinitions } from '../src/scenarios/definitions.ts'
 
 describe('bundled scenario discovery', () => {
@@ -51,11 +52,11 @@ describe('bundled scenario discovery', () => {
     const directory = await mkdtemp(join(tmpdir(), 'leitbild-scenario-discovery-'))
     try {
       expect(discoverScenarioDefinitions(directory)).toEqual([])
-      const source = builtinScenarioDefinitions[0]!
-      await writeFile(join(directory, 'z.scenario.json'), JSON.stringify({ ...source, id: 'last' }))
-      await writeFile(join(directory, 'a.scenario.json'), JSON.stringify({ ...source, id: 'first' }))
+      const file = (id: string) => JSON.stringify(toScene({ ...builtinScenarioDefinitions[0]!, id }))
+      await writeFile(join(directory, 'z.scene.json'), file('last'))
+      await writeFile(join(directory, 'a.scene.json'), file('first'))
       expect(discoverScenarioDefinitions(directory).map(entry => entry.id)).toEqual(['first', 'last'])
-      await writeFile(join(directory, 'duplicate.scenario.json'), JSON.stringify({ ...source, id: 'first' }))
+      await writeFile(join(directory, 'duplicate.scene.json'), file('first'))
       expect(() => discoverScenarioDefinitions(directory)).toThrow('duplicate bundled Scenario')
     } finally { await rm(directory, { recursive: true, force: true }) }
   })

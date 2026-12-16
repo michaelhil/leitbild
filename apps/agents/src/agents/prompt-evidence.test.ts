@@ -31,26 +31,8 @@ test('prompt evidence excludes fabricated, unlinked and progress replies, retain
     room.deleteMessage(prompt.id)
     expect(await readPromptEvidence(deps, room.profile.id, input)).toMatchObject({ found: false, responses: [] })
     await expect(readPromptEvidence(deps, room.profile.id, { ...input, subject: { ...subject, id: 'another-run' } })).rejects.toMatchObject({ code: 'prompt_evidence_scope_mismatch' })
-  } finally { executionStore.close() }
-})
-
-test('collection evidence uses current allowed membership, and a scope changed during discovery cannot authorize the old read', async () => {
-  const rooms = createRoomDirectory({ deliver: () => {} }), executionStore = createExecutionStore(':memory:')
-  try {
-    const collection = workspaceResourceReferenceSchema.parse({ ...subject, type: 'world.run-family', id: 'family' })
-    const room = rooms.createRoom({ name: 'Family Assistant', createdBy: 'test', scope: { kind: 'collection', collection, members: { mode: 'selected', only: [subject] } } })
-    const prompt = room.post({ senderId: 'person', type: 'chat', content: 'Question', presentationPrompt: source })
-    const input = { requestId: source.requestId, messageId: prompt.id, subject }
-    let member = true, changeScope = false
-    const fetchImpl: typeof fetch = (async () => {
-      if (changeScope) room.setScope({ kind: 'workspace' }, room.profile.scopeRevision)
-      return Response.json({ workspaceId, modules: [], resources: [{ ref: collection, title: 'Family', links: member ? [{ rel: 'contains', ref: subject }] : [], summary: [], capabilityIds: [], observedAt: new Date().toISOString() }] })
-    }) as unknown as typeof fetch
-    const deps = { workspaceId, rooms, executionStore, hostBaseUrl: 'https://host.test', fetchImpl }
-    expect((await readPromptEvidence(deps, room.profile.id, input)).found).toBe(true)
-    member = false
+    // A Room scoped to the whole Workspace is not scoped to the scene the prompt is about.
+    room.setScope({ kind: 'workspace' }, room.profile.scopeRevision)
     await expect(readPromptEvidence(deps, room.profile.id, input)).rejects.toMatchObject({ code: 'prompt_evidence_scope_mismatch' })
-    member = true; changeScope = true
-    await expect(readPromptEvidence(deps, room.profile.id, input)).rejects.toMatchObject({ code: 'prompt_evidence_scope_changed' })
   } finally { executionStore.close() }
 })

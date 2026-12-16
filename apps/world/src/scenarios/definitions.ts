@@ -1,35 +1,38 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import type { Scene } from '@shared/components'
 import { scenarioDefinitionSchema, type ScenarioDefinition } from '../core/scenarios/definition.ts'
-import { toScenario, toScene } from '../core/scenes/form.ts'
+import { toScenario, type Beside } from '../core/scenes/form.ts'
 
-const scenarioDir = dirname(fileURLToPath(import.meta.url))
-
-/**
- * A prepared scene as today's compiler reads it: the file is read as a scene (core/scenes/form.ts) and the scene is
- * written back in the compiler's words. What the form does not hold (its DROPPED) is not there.
- */
-export const preparedScenario = (raw: unknown): ScenarioDefinition => {
-  const { scene, beside } = toScene(scenarioDefinitionSchema.parse(raw))
-  return scenarioDefinitionSchema.parse(toScenario(scene, beside))
+/** A prepared scene's file: the scene in the form (packages/components), and the texts about it beside it. */
+export interface SceneFile {
+  readonly scene: Scene
+  readonly beside: Beside
 }
 
+const sceneDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'scenes')
+
+/** A scene file as today's compiler reads it (core/scenes/form.ts); the compiler's schema checks what comes back. */
+export const preparedScenario = (file: SceneFile): ScenarioDefinition =>
+  scenarioDefinitionSchema.parse(toScenario(file.scene, file.beside))
+
+/** The scene files (`*.scene.json`) of a directory, in name order, as the compiler reads them. */
 export const discoverScenarioDefinitions = (directory: string): ReadonlyArray<ScenarioDefinition> => {
   const ids = new Set<string>()
   return readdirSync(directory, { withFileTypes: true })
-    .filter(entry => entry.isFile() && entry.name.endsWith('.scenario.json'))
+    .filter(entry => entry.isFile() && entry.name.endsWith('.scene.json'))
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(entry => {
-      const source = preparedScenario(JSON.parse(readFileSync(join(directory, entry.name), 'utf8')) as unknown)
+      const source = preparedScenario(JSON.parse(readFileSync(join(directory, entry.name), 'utf8')) as SceneFile)
       if (ids.has(source.id)) throw new Error(`duplicate bundled Scenario: ${source.id}`)
       ids.add(source.id)
       return source
     })
 }
 
-/** The prepared scenes World ships, read through the form. */
-export const builtinScenarioDefinitions = discoverScenarioDefinitions(scenarioDir)
+/** The prepared scenes World ships (src/scenes). */
+export const builtinScenarioDefinitions = discoverScenarioDefinitions(sceneDir)
 
 /** One prepared scene by its id, as a copy of its own. */
 export const builtinScenario = (id: string): ScenarioDefinition => {
