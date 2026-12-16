@@ -3406,3 +3406,17 @@ longer has goes from the scene, that alone, and is said.
   and seven more pages say so. Left on purpose, each for the owner's yes: [the list](50-implementation/deployment.md#left-on-purpose).
 - The restart check now follows a scene that follows the library: the next release it stands in for is this one under a new revision, every file there (e9b5b0b).
 - **Live since 21:44** (20261216T204425Z-e9b5b0b): the saved scenes were copied into `scene-2` at the first start with nothing lost (`store.converted.lost` false), the old folder left as it was; the shared Control room and the Rig lab scene (revision 61, its design notes kept) open whole on the public site, no console error.
+
+## 2026-12-16 · Halden opens in 5 s instead of 14
+
+- Asked for by the owner ("start on the faster loading next"). Of the 14 s before the town was drawn, about 10 went into searching the
+  cars' rounds and the people's walks in every visitor's browser. The release build now makes that search once, from the committed place,
+  and the browser drives from the result ([generated worlds](50-implementation/generated-worlds.md#what-the-visitors-browser-does)).
+- Nothing a visitor sees changes: the traffic (rounds, cars, the first 90 s and the minutes after) and the walks read from the stored
+  file equal the browser's own search byte for byte (a test in the check; Chrome's own search gave the same bytes too). The file is
+  0.9 MB more to load, made anew by every release, so it can never be older than the rules.
+- The number of cars is now a setting of the place (`where.json`), no longer read from the environment. The films' views, which search
+  in the browser, are refused on the visitor's page.
+- Measured old and new alternately on the same computer: ready after 4.8 to 5.6 s instead of 16.3 to 17.7 s; pictures a second unchanged.
+- Planned with a challenger; where the search runs (the release build instead of the place build) was approved as a deviation from
+  the plan. Not released: the owner's yes is asked for.

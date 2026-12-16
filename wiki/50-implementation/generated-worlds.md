@@ -19,7 +19,8 @@ tags: [worlds, landscape, town, map, traffic, people]
 - **The town goes on living:** cars and people move for as long as the visitor stays, in every way of looking
   ([below](#what-the-visitors-browser-does)).
 - **Made by rules, not by hand.** No house is modelled. One build on our computer turns the open data into a packed file of the place;
-  the visitor's browser makes walls, windows, roofs, trees and kerbs from it while it loads (about 14 s on our M2 computer, most of it working out the traffic and the people's walks).
+  the visitor's browser makes walls, windows, roofs, trees and kerbs from it while it loads (about 5 s on our M2 computer). Where the
+  cars drive and the people walk is worked out once, when the release is built ([below](#what-the-visitors-browser-does)).
 - **The same for everybody.** Everything that is chosen by chance (a door colour, a chimney, a tree's shape) takes its chance from its own
   place on the ground, never from its turn in a list, so two visitors see the same town.
 - **Not modelled:** facades as they really are (no open data has them), house numbers, shop signs, the inside of anything, winter, night.
@@ -31,7 +32,8 @@ tags: [worlds, landscape, town, map, traffic, people]
 | The page and the program that builds the town in the browser | `worlds/src/` (`page.ts`, `worker.ts` and the files they use) |
 | The place's recipe and its built data | `worlds/halden/`: `where.json`, `far.json` (summits, shore and rivers within 10 km), `place.json`, `ground.bin`, `PROVENANCE.json`, `LICENSE.md` |
 | The walking people, baked once | `worlds/people/` with its `PROVENANCE.json` |
-| The tools | `worlds/src/make-place.ts` (the place build), `make-people.ts` (the bake of the walking figures), `make-release.ts` (writes `dist/worlds/halden/`, called by `tools/dist.ts`), `check-page.ts` (opens the built page in the check) |
+| The tools | `worlds/src/make-place.ts` (the place build), `make-people.ts` (the bake of the walking figures), `make-release.ts` (writes `dist/worlds/halden/`, called by `tools/dist.ts`, and makes the stored searches there), `moves.ts` (those searches: `findMoves`, and their file), `moves.test.ts` (stored and searched equal, in the check as "worlds"), `check-page.ts` (opens the built page in the check) |
+| The place's settings beside its recipe | `where.json`: the grid corner, the inputs, where the visit starts, the flight, and the number of cars (`cars`, 45) |
 
 **Rebuild the place** from its inputs (the two national height models at 1 m and the map extract, about 55 MB, kept on our computer
 outside git, as the manikin's downloads are): `bun worlds/src/make-place.ts halden --inputs <folder>`. The checksums of the inputs and of
@@ -39,17 +41,23 @@ outside git, as the manikin's downloads are): `bun worlds/src/make-place.ts hald
 
 ## What the visitor's browser does
 
-1. Loads the place: about 9 MB the first time (heights 2.5, houses and roads 1.8, people 4.0, scripts 0.4, packed as they travel).
-2. A builder in the background (a Web Worker) makes the town in 256 squares of 125 m, each at three levels of detail, and the page asks for
+1. Loads the place: about 10 MB the first time (heights 2.5, houses and roads 1.8, people 4.0, the stored searches 0.9, scripts 0.4,
+   packed as they travel), all at once.
+2. Takes the cars' rounds and starts and the people's walks from the stored searches (`moves.<hash>.bin`). The release build made them
+   from the committed place with the same function a browser would run (`findMoves`), so they are exactly what the visitor's browser
+   found before, byte for byte, without the 10 s of searching; they can never be older than the rules, because every release makes them
+   anew. A visitor's page without them, or with a broken one, says so and does not open. The films' views (`?view=drive`, `?view=tour`),
+   which search in the browser for a car or flight known in advance, are refused on the visitor's page.
+3. A builder in the background (a Web Worker) makes the town in 256 squares of 125 m, each at three levels of detail, and the page asks for
    the squares near the eye first. Squares blend into each other, so detail does not jump.
-3. Traffic: 45 cars on closed rounds through the road net, one-way streets kept; a small driving simulation keeps distance, obeys
+4. Traffic: 45 cars (the place's number, in `where.json`) on closed rounds through the road net, one-way streets kept; a small driving simulation keeps distance, obeys
    give-way signs and roundabouts, lets oncoming traffic pass before a left turn and enters a junction only when it is clear. It runs on
    for as long as the visitor stays: the page holds about a minute and a half of it and asks the builder for the next minute before the
    end. A car that has stood or waited long at a jammed junction gives way to what blocks it, so the town never locks up (in a 20-minute
    run: no two cars touch, none stands at the end; in an hour at most two stand longer than 30 s at a time).
-4. People: two figures with a recorded walk, along the mapped pavements. Each walk goes round a whole number of times in 20 minutes, so the
+5. People: two figures with a recorded walk, along the mapped pavements. Each walk goes round a whole number of times in 20 minutes, so the
    whole town's walking repeats exactly every 20 minutes and is checked once to keep people apart from each other and from cars.
-5. One clock: what is drawn is the town at the page's own time, which runs in every way of looking and waits while the tab is hidden.
+6. One clock: what is drawn is the town at the page's own time, which runs in every way of looking and waits while the tab is hidden.
 
 ## Credits and licences
 
@@ -69,9 +77,12 @@ power with nothing else running, beside the page that was tested for the office 
 | Time for a finished picture, middle / one in twenty | 14.9 / 24.6 ms | 19.6 / 24.6 ms | 19.4 / 24.0 ms |
 | The same for the office test page | 12.7 / 19.0 ms | 15.9 / 18.7 ms | 15.9 / 23.0 ms |
 
-The page is ready after about 14 s (the office test page: 4.5 s): about 10 s of it the builder spends working out the traffic's rounds and the
-people's walks. On a busy computer the same measurement gave 20 pictures a second in the air: the page needs a quiet machine. An ordinary
-office computer has not been tried.
+The page is ready after about 5 s (the office test page: 4.5 s). Until the stored searches it took about 14 s, 10 of them spent working
+out the traffic's rounds and the people's walks in the browser. Measured on the evening of 16 December alternately, the version before
+and the one with the stored searches, four runs on the same computer: ready after 16.3 and 17.7 s before, 4.8 and 5.6 s with them, the
+pictures a second the same in both (60 everywhere; on that busier evening one picture in twenty took 33 ms in the air and in the flight,
+in both versions alike). On a busy computer the same measurement once gave 20 pictures a second in the air: the page needs a quiet
+machine. An ordinary office computer has not been tried.
 
 ## Known faults
 
