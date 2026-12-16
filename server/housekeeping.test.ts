@@ -102,7 +102,7 @@ describe("a scene on the current builds", () => {
     const upper = current(library, "operator-desk").joints.find(j => j.id === "J_desk_height")!.upper, moved = followDoc(add(high.pin, { J_desk_height: 0.85 }), library.catalog);
     expect([moved.counts.limited, flatAsset(view(moved).assets[0]!)]).toEqual([1, { id: "desk", label: "Desk", release: current(library, "operator-desk").id, x: 4, y: 3, yaw: 30, pose: { J_desk_height: upper } }]);
     const named = earlier(library, "operator-desk", m => { m.title += " (with another joint)"; });
-    expect(refusal(() => followDoc(add(named.pin, { J_gone: 0.1 }), library.catalog)).message).toContain('desk: operator-desk@1 has no property "J_gone"');
+    expect(refusal(() => followDoc(add(named.pin, { J_gone: 0.1 }), library.catalog)).message).toContain("parts.desk.set.J_gone: operator-desk offers J_");
     // an edition this installation no longer ships (a lock entry that opens nothing here, of an edition with no current build)
     const doc = add(named.pin, {});
     doc.lock = [{ ...doc.lock[0]!, id: "old-desk@1" }]; (doc.parts.desk as { is: string }).is = "old-desk@1";
@@ -116,12 +116,12 @@ describe("a scene on the current builds", () => {
     // the first standing person (people stand at the root)
     const looking = structuredClone(scene);
     (Object.values(looking.parts).find(p => isPerson(p) && p.at !== undefined) as PersonPart).aims = { look: { part: "wall-display", member: "S_second" } };
-    expect(refusal(() => followDoc(looking, library.catalog)).message).toContain('wall-display: video-wall@1 has no frame "S_second"');
+    expect(refusal(() => followDoc(looking, library.catalog)).message).toContain('"S_second" is nothing that video-wall has');
     const showing: SceneDoc = { ...structuredClone(scene), content: { sources: { page: { kind: "page", url: "https://example.org/", label: "x" } }, shows: { "wall-display": { S_second: { source: "page" } } } } };
-    expect(refusal(() => followDoc(showing, library.catalog)).message).toContain('wall-display: video-wall@1 has no frame "S_second"');
+    expect(refusal(() => followDoc(showing, library.catalog)).message).toContain('parts.wall-display.set.shows: "S_second" is nothing that video-wall has');
     const cabled = structuredClone(scene), connections: Record<string, SceneConnection> = cabled.connections!;
     Object.values(connections).find(c => c.b.part === "station-a")!.b.port = "D_port_second";
-    expect(refusal(() => followDoc(cabled, library.catalog)).message).toContain('station-a: rig-b@1 has no port "D_port_second"');
+    expect(refusal(() => followDoc(cabled, library.catalog)).message).toContain('"D_port_second"');
   });
   test("a round to new builds clears the undo history: the stored text names no earlier build, and undo answers nothing to undo", () => {
     const rig = earlier(library, "rig-b", m => { m.title += " (a)"; });

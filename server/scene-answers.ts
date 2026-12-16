@@ -57,8 +57,9 @@ export function answers({ releases, editions }: Pick<RoomCatalog, "releases" | "
     if (known.has(is)) return known.get(is);
     const own = of(is); let all = own.length ? undefined : drawn(is);
     if (own.length) {
+      // a joint locked because its range is only assumed can still be set, on purpose (pose.set, allowAssumed)
       const joints: Record<string, Offered> = {};
-      for (const r of own) for (const j of r.joints) if (!j.locked) joints[j.id] = { ...(j.label && { label: j.label }), ...(j.type === "ball" ? { count: 3, each: (j.neutral as number[]).map((n) => [n + j.lower, n + j.upper] as const) } : { allowed: [j.lower, j.upper] }) };
+      for (const r of own) for (const j of r.joints) if (!j.locked || j.assumed) joints[j.id] = { ...(j.label && { label: j.label }), ...(j.type === "ball" ? { count: 3, each: (j.neutral as number[]).map((n) => [n + j.lower, n + j.upper] as const) } : { allowed: [j.lower, j.upper] }) };
       const { settings, findings } = joined({ [is]: joints, Synergon: { ...ADDED, edition: { values: own.map((r) => r.version) } } });
       if (findings.length) throw new Error(findings.map((f) => f.text).join("; "));
       all = settings;

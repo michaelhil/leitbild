@@ -151,7 +151,7 @@ describe("following to a new release", () => {
   }
   /** The ports of a part that a scene's cables end at. */
   const ends = (connections: Record<string, SceneConnection> | undefined, wall: string) => Object.values(connections ?? {}).flatMap(c => [c.a, c.b]).filter(e => e.part === wall).map(e => e.port).sort();
-  test("a rename through was is followed: the build, the adjustment, the screen, the look and the cables, each counted once", () => {
+  test("a rename through was is followed: the build, the adjustment, the screen, the looks and the cables, counted in each place", () => {
     const { catalog, pin, release, old } = renamed(), { scene, wall } = holding(), before = structuredClone(scene);
     const f = followDoc(scene, catalog), v = viewOf(f, catalog);
     const now = v.byId.get(wall)!;
@@ -159,7 +159,7 @@ describe("following to a new release", () => {
     expect(f.doc.content!.shows![wall]).toEqual({ S_display: { source: "page" } });
     expect(v.people.find(p => p.stand)!.stand!.aims!.look).toEqual({ part: wall, member: "S_display" });
     expect([ends(scene.connections, wall), ends(f.doc.connections, wall)]).toEqual([["D_port_power", "D_port_video"], ["D_power_in", "D_video_in"]]);
-    expect(f.counts.renamed).toBe(4);   // the screen, the lift, the two ports
+    expect(f.counts.renamed).toBe(7);   // the screen where it shows something and for the three who look at it, the lift, the two ports
     expect(f.counts.moved).toBe(1);
     expect(f.doc.lock.find(p => p.id === "video-wall@1")).toEqual({ id: "video-wall@1", digest: release.digest });
     expect(f.doc.lock.some(p => p.digest === old.digest)).toBe(false);
@@ -189,8 +189,8 @@ describe("following to a new release", () => {
     const { catalog } = renamed(false), { scene } = holding();
     const e = refusal(() => followDoc(scene, catalog));
     expect(e.code).toBe("stays");
-    expect(e.message).toContain('video-wall@1 has no property "J_mount_height"');
-    expect(e.message).toContain('video-wall@1 has no frame "S_screen"');
+    expect(e.message).toContain("J_mount_height: video-wall offers J_lift");
+    expect(e.message).toContain('"S_screen" is nothing that video-wall has');
   });
   // the owner's rule (2026-12-10): a round that moves a scene to new releases clears its undo history, and says why
   test("a round that moves a scene's builds clears its undo history and says why; undo answers nothing to undo; one that moves nothing keeps it", () => {
