@@ -67,10 +67,11 @@ export function toDoc(scene: Scene, beside: Beside, lock: readonly Pin[]): Scene
     const x = { ...t.set } as Raw, label = t.label === undefined ? {} : { label: t.label }, at = t.at ? { at: t.at } : {}, inner = t.parts ? { parts: table(t.parts, id) } : {};
     if (t.is === "person") { const { drawn_by, reaches, ...state } = x, station = drawn_by ? undefined : parent, aims = reaches && { aims: aimsOf(reaches, station) }; return { kind: "person", ...label, state: { ...state, preset: state.preset ?? null, ...(station && aims) }, ...(drawn_by && { drawn_by: release(drawn_by) }), ...(!station && aims), ...at }; }
     if (t.is === ROOM) {
+      // (several rooms, prototype: the scene's ceiling lights are the first room's, as the reader takes them)
       const { ceiling: lights, walls, ...room } = x;
-      ceiling = lights;
+      ceiling ??= lights;
       const names = walls.map(({ to }: { to: string }) => to), own = names.filter((n: string) => !held.has(n)); for (const n of own) held.add(n);
-      const placed = t.at && (t.at.pos.some((n) => n !== 0) || t.at.turn) ? { at: t.at } : {};
+      const at = t.at && "pos" in t.at ? t.at : undefined, placed = at && (at.pos.some((n) => n !== 0) || at.turn) ? { at } : {};
       return { kind: ROOM, ...label, ...placed, ...room, ...(own.length < names.length && { walls: names }), parts: Object.fromEntries(own.map((to: string) => [to, part(to, scene.parts[to]!)])) };
     }
     if (t.is === "cable-way") return { kind: "tray", ...label, ...x };
