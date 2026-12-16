@@ -8,7 +8,7 @@
 # joint of its own: the flight (simulations/flight/rows.ts) turns the lift rotors by one reading and the propeller by another, and moves J_camera_pan and
 # J_camera_tilt. Ailerons and tail flaps have joints for the hand; no run moves them yet.
 #
-# This is the plain form: right size, places and outline, all joints and parts named, no fine detail, no marks. What is left out stands at the top of the looks sheet.
+# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out, marks and dirt among it, stands at the top of the looks sheet.
 
 asset = "vtol-surveillance-aircraft"
 title = "Survey aircraft, vertical take-off"
