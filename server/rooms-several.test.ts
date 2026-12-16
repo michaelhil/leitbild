@@ -1,9 +1,10 @@
 // Several rooms in a scene (PLACE-2 step 6, work/team/rooms-design.md sections 1 to 5): a room added beyond a wall, sharing it
 // with a door in it; a room that shares a wall keeps its size; the commands that change a room name it once there are
 // several; ceiling lights and the raised floor are the first room's only; things stand in any room; clearance over every
-// door; rooms and their problems in state and discover; a store of part 1 opens unchanged, its walls keeping their ids.
+// door; rooms and their problems in state and discover; the viewing check and the screening assessment take each seated
+// person in the room their seat stands in; a store of part 1 opens unchanged, its walls keeping their ids.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
@@ -13,6 +14,8 @@ import { hasRole } from "../shared/room.ts";
 import { NEXT_DOOR_DEPTH, openingLabel } from "../shared/room-shape.ts";
 import type { SceneDoc } from "../shared/scene.ts";
 import { viewOf } from "./test-stored.ts";
+import { createViewingCheck } from "./assess.ts";
+import { bindScene } from "../shared/assessment.ts";
 
 type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
 const root = mkdtempSync(join(tmpdir(), "rooms-several-"));
@@ -161,6 +164,44 @@ describe("things in any room", () => {
   });
 });
 
+describe("each seated person is checked in the room their seat stands in", () => {
+  const small = () => newRoom("00000000-0000-4000-8000-0000000000e3", "T", library.catalog, "small");
+  /** The release of the small demo's freestanding display. */
+  const display = () => v(small()).byId.get("display-a")!.release;
+  /** The small demo with a room beyond its north wall, Station B (with its operator) moved into it, and a display there. */
+  const split = () => {
+    const r = run(small(), "room.add", { beyond: "wall-2", depth: 4 }).record, b = v(r).rooms[1]!.floor.box, x = (b[0] + b[2]) / 2;
+    const moved = run(r, "parts.move", { part: "station-b", x, y: b[1] + 1.4, yaw: 90 }).record;
+    return run(moved, "parts.add", { part: "display-n", release: display(), x, y: b[3] - 0.6, yaw: 270 }).record;
+  };
+  const check = (view: ReturnType<typeof v>) => createViewingCheck()(view, library.catalog, { id: "assessment.check", args: {} });
+  const targets = (reply: ReturnType<typeof check>, seat: string) => [...new Set(reply.findings.filter(f => f.key.subject.eye === seat).map(f => f.key.subject.target.split("/")[0]!))].sort();
+  test("the viewing check: a seat in the second room views its own screens and that room's display, never one beyond the wall", () => {
+    const view = v(split()), reply = check(view);
+    expect(targets(reply, "station-b")).toEqual(["display-n", "station-b"]);
+    expect(targets(reply, "station-a")).toContain("wall-display");
+    expect(targets(reply, "station-a")).not.toContain("display-n");
+    expect(reply.notAssessed.filter(n => n.what.startsWith("Displays with no seated person"))).toEqual([]);
+    // one room, as before rooms: Station B views the wall display too
+    expect(targets(check(v(small())), "station-b")).toContain("wall-display");
+    // nobody seated in the second room: its display is said, and checked from no seat beyond the wall
+    const nobody = structuredClone(view); nobody.people = nobody.people.filter(p => p.seat !== "station-b");
+    const alone = check(nobody), handle = Object.entries(alone.handles).find(([, of]) => of === "display-n")![0];
+    expect(alone.findings.filter(f => f.key.subject.target.startsWith("display-n/"))).toEqual([]);
+    expect(alone.notAssessed).toContainEqual({ what: "Displays with no seated person in their room: " + handle, why: "a placed display is viewed from the seats of the room it stands in" });
+  }, 60_000);
+  test("the screening assessment: a display is read from a person seated in its own room; every room's doors are bound", () => {
+    const r = split(), wall = v(r).rooms[1]!.own[0]!, withDoor = run(r, "room.set", { room: "room-2", openings: { "door-9": { kind: "door", wall } } }).record;
+    const bindings = bindScene(v(withDoor), library.catalog), eye = (id: string) => bindings.find(b => b.id === "reading/" + id)!.roles.eye;
+    expect(eye("display-n")).toEqual({ part: "station-b", member: "eye" });
+    expect(eye("display-a")).toEqual({ part: "station-a", member: "eye" });
+    expect(bindings.filter(b => b.measure === "door-opening").map(b => b.id)).toContain("door/door-9");
+    // one room: the doors as before
+    const one = v(small());
+    expect(bindScene(one, library.catalog).filter(b => b.measure === "door-opening").map(b => b.id)).toEqual(one.openings.filter(o => o.kind === "door").map(o => "door/" + o.id));
+  });
+});
+
 describe("rooms and their problems in state and discover", () => {
   test("each room with its place, size, box and walls, the shared one naming the other room; no problems", () => {
     const { record: r } = two(), s = run(r, "state").result, d = run(r, "discover").result;
@@ -193,12 +234,13 @@ describe("a scene without a room", () => {
 });
 
 describe("a store of part 1 opens unchanged", () => {
-  for (const template of ["empty", "demo"] as const) test(template + ": its walls keep their ids; only new walls get ids of their own", () => {
-    // as the converter writes a scene (server/convert-store.ts: the room document written in the form), and the store reads it
-    const made = newRoom("00000000-0000-4000-8000-0000000000e2", "S", library.catalog, template), text = storedRecord(made).text;
-    const r = parseRoom(text), n = v(made).rooms[0]!.walls.length;
-    expect(written(r.doc)).toEqual(written(made.doc));
-    expect(JSON.parse(storedRecord(r).text)).toEqual(JSON.parse(text));
+  test("the demo as part 1's converter wrote it: its walls keep their ids, it is written back the same; only new walls get ids of their own", () => {
+    // server/fixtures/scene-part1-demo.json: the demo's scene file as part 1's converter (server/convert-store.ts at the
+    // scene-form branch, e7c7e40) wrote it from a store of the release before; the store reads its record so
+    const file = JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "scene-part1-demo.json"), "utf8"));
+    const r = parseRoom(JSON.stringify(file.record)), n = v(r).rooms[0]!.walls.length;
+    expect([n, v(r).rooms.length]).toEqual([8, 1]);
+    expect(JSON.parse(storedRecord(r).text)).toEqual(file.record);
     const ids = Array.from({ length: n }, (_, k) => "wall-" + k);
     expect(walls(r, 0)).toEqual(ids);
     expect(((written(r.doc).arranged.parts.room!.set as any).walls as { to: string }[]).map(w => w.to)).toEqual(ids);

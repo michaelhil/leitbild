@@ -2,6 +2,7 @@ import { doorClearance, doorJambs } from "./room-geometry.ts";
 import { firstSeated, roomPoint, type RoomCatalog, type RoomPoint, type RoomRef, type RoomRelease } from "./room.ts";
 import type { SceneDoc } from "./scene.ts";
 import { catalogBuilds, view, type SceneView } from "./scene-view.ts";
+import { roomHolding } from "./scene-reader.ts";
 
 export const EVALUATOR = "synergon-screening/1";
 export const WIKI = "/wiki/85-standards/workstation-screening.html";
@@ -57,6 +58,12 @@ export function bindScene(scene:SceneView,catalog:RoomCatalog):Binding[] {
   // (firstSeated: the first seat in the room's order; a person in a task chair is not such a reader: this measurement solves the operating
   // posture of a station's seat)
   const first = firstSeated(scene.people,p=>!p.sit), eye = first ? {part:first.seat!,member:"eye"} : null;
+  // with several rooms, the first such person seated in the display's room (each read from where it stands); one room as before
+  const roomOf = (i:{x:number;y:number}|undefined) => i && roomHolding(scene.rooms,i.x,i.y)?.id;
+  const readerOf = (asset:{x:number;y:number}) => {
+    const r = scene.rooms.length<2 ? first : firstSeated(scene.people,p=>!p.sit && roomOf(scene.byId.get(p.seat!))===roomOf(asset));
+    return r ? {part:r.seat!,member:"eye"} : null;
+  };
   const bindings:Binding[] = [];
   for (const asset of scene.assets) {
     const release = catalog.releases.find(r=>r.id===asset.release);
@@ -64,12 +71,13 @@ export function bindScene(scene:SceneView,catalog:RoomCatalog):Binding[] {
     if (!member) continue;
     const roles:Record<string,RoomRef> = {displayCentre:{part:asset.id,member}};
     const own = scene.people.find(p=>p.seat===asset.id);
-    if (own) roles.eye={part:asset.id,member:"eye"}; else if (eye) roles.eye=eye;
+    const reader = own ? null : readerOf(asset);
+    if (own) roles.eye={part:asset.id,member:"eye"}; else if (reader) roles.eye=reader;
     bindings.push({id:"reading/"+asset.id,measure:"eye-display",roles});
   }
   if (!bindings.length) bindings.push({id:"reading/unbound",measure:"eye-display",roles:eye?{eye}:{}});
-  // one binding per door, in walk order: its threshold (DESIGN-v6 section 5)
-  for (const door of scene.openings) if (door.kind==="door") bindings.push({id:"door/"+door.id,measure:"door-opening",roles:{threshold:{part:door.id,member:"threshold"}}});
+  // one binding per door of every room, in walk order: its threshold (DESIGN-v6 section 5)
+  for (const door of doorsOf(scene)) bindings.push({id:"door/"+door.id,measure:"door-opening",roles:{threshold:{part:door.id,member:"threshold"}}});
   bindings.push({id:"observation/glare",measure:"observation",roles:{}});
   return bindings;
 }
@@ -93,8 +101,10 @@ function applicability(rule:Rule,settings:Settings):[Status,string]|null {
   return unknown.length ? ["open","Confirm "+unknown.join(" and ")+"."] : null;
 }
 
-/** The door a binding's threshold names, if the room has it. */
-const doorNamed = (scene:SceneView,ref:RoomRef|undefined) => ref?.member==="threshold" ? scene.openings.find(o=>o.kind==="door" && o.id===ref.part) : undefined;
+/** Every room's doors, each once (as the room that draws its wall holds it), in the scene's metres; one room: its doors. */
+const doorsOf = (scene:SceneView) => scene.rooms.flatMap(r=>r.floor.openings.filter(o=>o.kind==="door" && r.own.includes(o.wall.id)));
+/** The door a binding's threshold names, if a room has it. */
+const doorNamed = (scene:SceneView,ref:RoomRef|undefined) => ref?.member==="threshold" ? doorsOf(scene).find(o=>o.id===ref.part) : undefined;
 function measureDoor(scene:SceneView,catalog:RoomCatalog,roles:Binding["roles"]) {
   const first = scene.assets[0], span = doorNamed(scene,roles.threshold);
   if (!span) return "The room has no door "+roles.threshold?.part+" to measure.";
