@@ -432,7 +432,7 @@ async function checkOrbitPicks(browser: Browser, base: string, path: string, sce
   const removed = await (await fetch(base + sceneApi(path) + "/command", { method: "POST", headers: { "Content-Type": "application/json", "X-Synergon": "1" },
     body: JSON.stringify({ id: "person.remove", args: { person: "operator-b" } }) })).json();
   assert(removed.ok || removed.error?.code === "unknown_person", JSON.stringify(removed));
-  const target = [scene.room.width / 2, 0, -scene.room.depth / 2];
+  const room = scene.room!, target = [room.width / 2, 0, -room.depth / 2];
   const view = {
     mode: "3d",
     selected: null,
@@ -441,8 +441,8 @@ async function checkOrbitPicks(browser: Browser, base: string, path: string, sce
       target,
       position: [target[0], 15, target[2] + 0.0001],
       zoom: 1,
-      halfWidth: scene.room.width / 2,
-      halfHeight: scene.room.depth / 2,
+      halfWidth: room.width / 2,
+      halfHeight: room.depth / 2,
     },
   };
   // person_idle=0: this check compares the operator's pixels exactly (the motion has a check of its own, room-people-motion-check.ts)

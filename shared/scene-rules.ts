@@ -39,7 +39,7 @@ export function formProblems(scene: SceneDoc): string[] {
   const out: string[] = [], t = sceneTree(scene), folded = new Map<string, string>();
   for (const f of t.findings) out.push(f.text);
   const kinds = new Map<string, string>();
-  let seen = 0, rooms = 0;
+  let seen = 0;
   for (const [id, x] of t.parts) {
     const p = x.part as Record<string, any>, kind = x.is !== undefined ? "asset" : x.kind ?? "", parent = x.parent === undefined ? "" : kinds.get(x.parent) ?? "?";
     kinds.set(id, kind);
@@ -74,7 +74,6 @@ export function formProblems(scene: SceneDoc): string[] {
       if (!plain(p.at) || !vec3(p.at.pos) || p.at.frame !== undefined) say("a workstation has a place (at) and no frame");
       if (!plain(p.parts) || !Object.keys(p.parts).length) say("a workstation holds at least one asset");
     } else if (kind === "room") {
-      rooms++;
       if (!finite(p.width, p.depth, p.height) || !(p.width > 0 && p.depth > 0 && p.height > 0)) say("width, depth and height are metres above 0");
       if (p.wall_thickness !== undefined && !(finite(p.wall_thickness) && p.wall_thickness > 0)) say("wall_thickness is metres above 0");
       if (p.raised_floor !== undefined && !(plain(p.raised_floor) && finite(p.raised_floor.void) && p.raised_floor.void >= 0 && Object.keys(p.raised_floor).length === 1)) say("raised_floor is { void: <metres> }");
@@ -100,7 +99,17 @@ export function formProblems(scene: SceneDoc): string[] {
       if (p.label !== undefined && !text(p.label)) say("label is a text");
     }
   }
-  if (rooms < 1) out.push("a scene has at least one room");
+  // none, one or several rooms; a room that lists its walls (it shares one) names walls a room holds, and a wall is listed by
+  // at most two rooms
+  const listed = new Map<string, number>();
+  for (const [id, x] of t.parts) if (x.kind === "room" && x.parent === undefined) {
+    const p = x.part as Record<string, any>, names: unknown[] = Array.isArray(p.walls) ? p.walls : Object.keys(plain(p.parts) ? p.parts : {});
+    for (const w of names) {
+      if (typeof w !== "string" || kinds.get(w) !== "wall") { out.push(id + ": lists " + String(w) + ", which is no wall of the scene"); continue; }
+      listed.set(w, (listed.get(w) ?? 0) + 1);
+    }
+  }
+  for (const [w, n] of listed) if (n > 2) out.push(w + ": a wall is shared by at most two rooms (" + n + " list it)");
   if (seen > PEOPLE_MAX) out.push("more than " + PEOPLE_MAX + " people");
 
   // each connection's ends: { part, port } of an asset (the ports against the releases, later). A cable whose part was

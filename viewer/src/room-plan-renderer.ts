@@ -10,7 +10,8 @@ import type { PadInput } from "./room-view.ts";
 import { ROOM_OBJECT, roomMarkAt } from "../../shared/room-design-names.ts";
 import { ALT_KEY, metresText } from "./room-controls.ts";
 import type { DesignLook, DesignStatus, WallGap } from "../../shared/room-design.ts";
-import { floorBox, roomAt, roomName } from "./room-floor.ts";
+import { floorBox, roomName } from "./room-floor.ts";
+import { roomHolding } from "../../shared/scene-reader.ts";
 
 type Point = [number, number];
 const NS = "http://www.w3.org/2000/svg";
@@ -225,7 +226,7 @@ export class RoomPlan {
       this.callbacks.onPlace?.(preview.id, { x: preview.x, y: preview.y, yaw: preview.yaw }, g.alone);
     }
     else if (g.object && !g.moved && !g.rotate) this.callbacks.onSelect(g.object.id, g.member, e.shiftKey);
-    else if (!g.object && !g.moved && e.button === 0) { if (this.drawing) this.callbacks.onRoom?.(roomAt(this.drawing.scene.rooms, ...this.local(g.start))?.id); this.callbacks.onSelect(null); }
+    else if (!g.object && !g.moved && e.button === 0) { if (this.drawing) this.callbacks.onRoom?.(roomHolding(this.drawing.scene.rooms, ...this.local(g.start))?.id); this.callbacks.onSelect(null); }
   };
   private wheel = (e: WheelEvent) => {
     e.preventDefault();
@@ -267,7 +268,7 @@ export class RoomPlan {
     if (!this.drawing || this.width <= 1 || this.height <= 1) return;
     const { scene, releases, models, selected, member } = this.drawing;
     this.layout();
-    const { room } = scene, { width: w, depth: d } = room, s = this.scale, P = this.pixel;
+    const s = this.scale, P = this.pixel;
     const [left, bottom] = P(0, 0);
     // every room in the scene's metres; a wall and its doors and windows are drawn by the room that draws it (RoomView.own)
     const { rooms } = scene, openings = rooms.flatMap(r => r.floor.openings.filter(o => r.own.includes(o.wall.id)));
@@ -309,7 +310,7 @@ export class RoomPlan {
     }
     if (chosen) content.append(element("path", { d: floorOf(chosen), class: "rv-room-chosen" }));
     // the room's badge (a click on it picks nothing: the room), named
-    if (room_) { const [rx, ry] = P(...roomMarkAt(room)); badges.append(this.badge([rx, ry], room_.status, room_.left, false, room_.late, "Room"), label([rx + 13, ry + 4], "Room", "rv-dm-room-label")); }
+    if (room_ && rooms[0]) { const [rx, ry] = P(...roomMarkAt(rooms[0].room)); badges.append(this.badge([rx, ry], room_.status, room_.left, false, room_.late, "Room"), label([rx + 13, ry + 4], "Room", "rv-dm-room-label")); }
     // the room outlined: along its walls, over them (design mode knows the first room)
     if (design?.outlined.has(ROOM_OBJECT) && rooms[0]) content.append(element("path", { d: floorOf(rooms[0]), class: "rv-dm-outline" }));
     // An opening is drawn in its wall's own frame: x along the wall from the opening's first end, -y into the room.
@@ -350,16 +351,17 @@ export class RoomPlan {
     // each one's name just inside the west end of its north edge (an outline's box corner may lie outside its floor)
     {
       const clear = -29 - Math.max(0, ...rooms.flatMap(r => r.floor.walls.map(x => x.thickness))) * s, [x0, y0, x1, y1] = floorBox(rooms), [l, b] = P(x0, y0), [rt, tp] = P(x1, y1);
-      content.append(this.dimension([l, tp], [rt, tp], clear, format(x1 - x0)), this.dimension([l, tp], [l, b], clear, format(y1 - y0), true));
+      if (rooms.length) content.append(this.dimension([l, tp], [rt, tp], clear, format(x1 - x0)), this.dimension([l, tp], [l, b], clear, format(y1 - y0), true));
       if (rooms.length > 1) rooms.forEach((r, k) => {
         const top = r.floor.box[3], north = r.floor.outline.filter(p => Math.abs(p[1] - top) < tol), [x, y] = P(Math.min(...north.map(p => p[0])), top);
         content.append(element("text", { x: x + 12, y: y + 17, class: "rv-room-name" }, roomName(r, k).toUpperCase()));
       });
     }
-    if (!scene.assets.length) {
-      const mid = P(w/2, d/2);
+    // an empty scene of one room: its floor area in the middle
+    if (!scene.assets.length && rooms.length === 1) {
+      const [x0, y0, x1, y1] = rooms[0]!.floor.box, mid = P((x0 + x1) / 2, (y0 + y1) / 2);
       content.append(label([mid[0],mid[1]-9], "FLOOR AREA", "rv-area-title"),
-        label([mid[0],mid[1]+12], Math.round(roomArea(room)*100)/100 + " m²", "rv-area"));
+        label([mid[0],mid[1]+12], Math.round(roomArea(rooms[0]!.room)*100)/100 + " m²", "rv-area"));
     }
     const labels = element("g"), handles = element("g");
     const assets = scene.assets.map(i => this.moving.get(i.id) ?? i);

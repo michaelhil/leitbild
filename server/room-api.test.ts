@@ -204,7 +204,7 @@ describe("room workspace", () => {
     // one shape everywhere: GET state, every snapshot and the state command carry the scene as stored, arranged and told
     const raw = await (await app.get(ws.path + "/state")).json() as Written;
     expect(await scene(again)).toEqual({ ...raw, undoable: true });   // the scene, and whether Undo has something to take back
-    expect([Object.keys(raw), Object.keys((await ws.command("state")).result)]).toEqual([["arranged", "told"], ["arranged", "told", "placed", "undoable"]]);
+    expect([Object.keys(raw), Object.keys((await ws.command("state")).result)]).toEqual([["arranged", "told"], ["arranged", "told", "rooms", "problems", "placed", "undoable"]]);
     await again.cancel();
   });
 

@@ -1,10 +1,11 @@
 // Design mode: the design decisions of a scene and how far they are taken. Every placed asset and the room has a few
 // decisions, derived the same way for every asset from the scene and the release records, never from a list of assets:
 //
-// - a placed asset: its Model; its Placement (the gaps to the two nearest walls of different direction, and its turn); and one
-//   decision for each section of its adjustments that is set up before use (the words' sections: "Monitor", "Desk"; controls
-//   moved while working, such as joysticks and pedals, and locked joints are none);
-// - the room: its Floor, Ceiling height, Door, Window and Raised floor.
+// - a placed asset: its Model; its Placement (the gaps to the two nearest walls of different direction of the room it stands
+//   in, and its turn); and one decision for each section of its adjustments that is set up before use (the words' sections:
+//   "Monitor", "Desk"; controls moved while working, such as joysticks and pedals, and locked joints are none);
+// - the room: its Floor, Ceiling height, Door, Window and Raised floor; the first room's only, so named when the scene has
+//   several (a scene without a room has no room object).
 //
 // Each decision is unchecked, confirmed (green), deficient (red: something is wrong with it), not applicable (grey: needs no
 // decision, and counts as settled like a confirmation) or assigned (waiting on an owner, with a due date; the owner may still
@@ -18,8 +19,8 @@
 // wall changed), the decision counts as unchecked again and says what it was. Values are formatted here, once, with fixed
 // decimals, so that the rounding is the tolerance and the server and the viewer agree.
 import { editionOf, roomPoint, type AssetPlace, type RoomJoint, type RoomRelease } from "./room.ts";
-import type { RoomPart } from "./scene.ts";
 import { clean, openingLabel, roomOutline, wallWords, type RoomWall, type ShapeOpening, type XY } from "./room-shape.ts";
+import { roomHolding, type RoomView } from "./scene-reader.ts";
 import type { JointValue } from "./pose.ts";
 import { adjWords } from "./words.ts";
 import { ROOM_OBJECT } from "./room-design-names.ts";
@@ -119,22 +120,25 @@ export function openingDecision(o: ShapeOpening, walls: readonly RoomWall[]): De
   return { id: o.id, label: openingLabel(o), value: m(o.width) + " wide, " + wallWords(o.wall, walls) + ", " + m(Math.max(0, clean(o.wall.length - o.to))) + " from its left end (seen from inside)", basis: end(o.a) + " – " + end(o.b) };
 }
 
-/** What design mode reads of a scene: the room, its walls and openings, and the placed assets (a scene's view). */
+/** What design mode reads of a scene: its rooms and the placed assets (a scene's view). */
 export interface DesignScene {
-  room: Pick<RoomPart, "width" | "depth" | "height" | "outline" | "raised_floor">;
-  walls: readonly RoomWall[]; openings: readonly ShapeOpening[]; assets: readonly AssetPlace[];
+  rooms: readonly Pick<RoomView, "label" | "pose" | "room" | "walls" | "openings" | "floor">[];
+  assets: readonly AssetPlace[];
 }
-/** Every object of the scene (each placed asset whose build is known, and the room) with its decisions. */
+/** Every object of the scene (each placed asset whose build is known, and the first room) with its decisions. */
 export function designObjects(scene: DesignScene, releases: readonly RoomRelease[]): DesignObject[] {
   const byId = new Map(releases.map(r => [r.id, r]));
-  const room = scene.room, walls = scene.walls, objects: DesignObject[] = [];
+  const [first] = scene.rooms, objects: DesignObject[] = [];
   for (const i of scene.assets) {
     const r = byId.get(i.release);
     if (!r) continue;
+    // the gaps to the walls of the room it stands in, in the scene's metres; with one room, that room's even from a doorway,
+    // and with several none when it stands in none
+    const home = roomHolding(scene.rooms, i.x, i.y) ?? (scene.rooms.length === 1 ? first : undefined);
     const decisions: Decision[] = [
       // the model by its name; which build of it is what a confirmation compares
       { id: "model", label: "Model", value: r.label, basis: editionOf(r.id) || r.asset + "@" + r.version },
-      placement(i, r, walls),
+      placement(i, r, home?.floor.walls ?? []),
     ];
     // the adjustments set up before use, one decision for each section of them ("Monitor: height" is in "Monitor")
     const sections = new Map<string, string[]>();
@@ -150,17 +154,18 @@ export function designObjects(scene: DesignScene, releases: readonly RoomRelease
     for (const [section, values] of sections) decisions.push({ id: "set-" + slug(section), label: section, value: values.join(" · ") });
     objects.push({ id: i.id, label: i.label, kind: r.kind, decisions });
   }
-  const outline = roomOutline(room);
+  if (!first) return objects;
+  const room = first.room, outline = roomOutline(room);
   const decisions: Decision[] = [
     { id: "floor", label: "Floor", value: room.width.toFixed(2) + " × " + room.depth.toFixed(2) + " m" + (room.outline ? ", " + outline.length + " corners" : ""),
       ...(room.outline ? { basis: outline.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join(", ") } : {}) },
     { id: "ceiling", label: "Ceiling height", value: m(room.height) },
   ];
   // each door and window, by its id, in walk order
-  for (const o of scene.openings) decisions.push(openingDecision(o, scene.walls));
+  for (const o of first.openings) decisions.push(openingDecision(o, first.walls));
   const floor = room.raised_floor?.void;
   if (typeof floor === "number" && Number.isFinite(floor)) decisions.push({ id: "raised-floor", label: "Raised floor", value: m(floor) + " void" });
-  objects.push({ id: ROOM_OBJECT, label: "Room", kind: "room", decisions });
+  objects.push({ id: ROOM_OBJECT, label: scene.rooms.length > 1 ? (first.label ?? "Room") + " (the first room only)" : "Room", kind: "room", decisions });
   return objects;
 }
 

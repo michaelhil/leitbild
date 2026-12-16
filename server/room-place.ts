@@ -1,10 +1,12 @@
-// Where a placed asset may stand: a footprint wholly outside the room is refused (an asset went to x = 400 m without a
-// word, agents review M-11), and an asset added without a position goes to a free place instead of the corner (0, 0).
+// Where a placed asset may stand: a footprint wholly outside every room is refused (an asset went to x = 400 m without a
+// word, agents review M-11), and an asset added without a position goes to a free place in the first room instead of the
+// corner (0, 0). Where a room added beyond a wall would overlap another.
 import { footprint } from "../shared/room-geometry.ts";
-import { insideRoom, roomOutline, type XY } from "../shared/room-shape.ts";
+import { clean, insideRoom, roomOutline, type ShapeWall, type XY } from "../shared/room-shape.ts";
 import type { RoomCatalog, AssetPlace, RoomRelease } from "../shared/room.ts";
 import type { RoomPart } from "../shared/scene.ts";
 import type { SceneView } from "../shared/scene-view.ts";
+import { inRoomFrame, type RoomView } from "../shared/scene-reader.ts";
 
 const plan = (p: { x: number; y: number; yaw: number }, release: RoomRelease): XY[] => footprint(p as AssetPlace, release).vertices;
 const edges = (p: XY[]) => p.map((a, i) => [a, p[(i + 1) % p.length]!] as const);
@@ -17,6 +19,35 @@ export function outsideRoom(room: Pick<RoomPart, "width" | "depth" | "outline">,
   const shape = plan(placed, release), outline = roomOutline(room);
   if (shape.some(([x, y]) => insideRoom(room, x, y)) || outline.some(p => within(p, shape))) return false;
   return !edges(shape).some(([a, b]) => edges(outline).some(([c, d]) => cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0));
+}
+/** True when no part of the footprint (placed in the scene's metres) is in any room: each room judges it in its own frame. */
+export const outsideRooms = (rooms: readonly Pick<RoomView, "pose" | "room">[], placed: { x: number; y: number; yaw: number }, release: RoomRelease) =>
+  rooms.every(r => outsideRoom(r.room, inRoomFrame(r, placed.x, placed.y, placed.yaw), release));
+/** Where a room added beyond a wall of another stands (room.add): its wall `side` (counter-clockwise from its first corner)
+ *  lies on the wall's outer face and runs the other way, so the two sides meet; it is as long as the wall and `depth` deep,
+ *  turned as its neighbour when the wall runs along the neighbour's sides (else its first wall is the shared one). `wall` is
+ *  in the scene's metres (RoomView.floor); the corners come out in them too. */
+export function beyondWall(holder: Pick<RoomView, "pose">, wall: Pick<ShapeWall, "a" | "b" | "along" | "inward" | "length" | "thickness">, depth: number) {
+  const angle = Math.atan2(-wall.along[1], -wall.along[0]) * 180 / Math.PI, quarter = (angle - (holder.pose.turn ?? 0)) / 90;
+  const side = Math.abs(quarter - Math.round(quarter)) < 1e-9 ? ((Math.round(quarter) % 4) + 4) % 4 : 0;
+  const whole = clean((((angle - 90 * side) % 360) + 360) % 360) % 360, turn = clean(whole > 180 ? whole - 360 : whole) || 0;
+  const r = turn * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), turned = ([x, y]: XY): XY => [c * x - s * y, s * x + c * y];
+  const [width, deep] = side % 2 ? [clean(depth), clean(wall.length)] : [clean(wall.length), clean(depth)];
+  const box: XY[] = [[0, 0], [width, 0], [width, deep], [0, deep]], corner = turned(box[side]!);
+  const start: XY = [wall.b[0] - wall.thickness * wall.inward[0], wall.b[1] - wall.thickness * wall.inward[1]], pos: XY = [clean(start[0] - corner[0]), clean(start[1] - corner[1])];
+  return { pos: [pos[0], pos[1], 0] as [number, number, number], turn, width, depth: deep, side, corners: box.map(p => { const q = turned(p); return [clean(pos[0] + q[0]), clean(pos[1] + q[1])] as XY; }) };
+}
+/** The first room whose floor a new room's floor (its corners in the scene's metres, a convex outline) would cover: the two
+ *  floors cross, or a corner of one lies inside the other. Floors that only touch along a wall or at a corner do not. */
+export function overlapped<R extends Pick<RoomView, "pose" | "room" | "floor">>(rooms: readonly R[], corners: XY[]): R | undefined {
+  const tol = 1e-6, mid = corners.reduce<XY>((m, p) => [m[0] + p[0] / corners.length, m[1] + p[1] / corners.length], [0, 0]);
+  // the new floor drawn in by a millimetre, so that a shared wall's line or corner is not taken for an overlap
+  const inner = corners.map(([x, y]) => { const d = Math.hypot(mid[0] - x, mid[1] - y) || 1; return [x + (mid[0] - x) / d * 1e-3, y + (mid[1] - y) / d * 1e-3] as XY; });
+  return rooms.find(r => {
+    const theirs = r.floor.outline, inside = (p: XY) => { const q = inRoomFrame(r, p[0], p[1]); return insideRoom(r.room, q.x, q.y, 0); };
+    if (inner.some(inside) || theirs.some(p => within(p, inner))) return true;
+    return edges(inner).some(([a, b]) => edges(theirs).some(([c, d]) => cross(a, b, c) * cross(a, b, d) < -tol && cross(c, d, a) * cross(c, d, b) < -tol));
+  });
 }
 
 /** Do two convex outlines come closer than `gap` metres? (separating axes; corners count a little wider than they are) */
@@ -37,6 +68,8 @@ const GAP = 0.15, DOOR = 0.9, PERSON = 0.3;
  *  every other, off the standing people and not before any door. A given x, y or yaw is kept. An asset that hangs on a
  *  wall goes to a wall without an opening there, its back to it. Null: the room has no such place. */
 export function freePlace(scene: Pick<SceneView, "room" | "walls" | "openings" | "assets" | "people">, catalog: RoomCatalog, release: RoomRelease, given: { x?: number; y?: number; yaw?: number }): { x: number; y: number; yaw: number } | null {
+  // the first room's floor (it stands at the scene's origin); a scene without a room has none
+  if (!scene.room) return null;
   const { room } = scene, taken: XY[][] = scene.assets.flatMap(i => { const r = catalog.releases.find(x => x.id === i.release); return r ? [plan(i, r)] : []; });
   for (const p of scene.people) if (p.stand) { const { x, y } = p.stand; taken.push([[x - PERSON, y - PERSON], [x + PERSON, y - PERSON], [x + PERSON, y + PERSON], [x - PERSON, y + PERSON]]); }
   // each door's approach: the doorway and the floor DOOR metres in front of it

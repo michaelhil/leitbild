@@ -26,7 +26,7 @@ test("two rooms share a wall, and the door in it is seen from both sides", () =>
   // The second room walks round its walls the other way past it: the same door, from its other end, in its own metres.
   expect(of(b)).toMatchObject({ wall: "between", thickness: 0.1, a: [0, 1.9], b: [0, 1] }); expect(of(b).from).toBeCloseTo(2.1, 9); expect(of(b).head).toBe(of(a).head);
   // Readers that know of one room take the first.
-  expect(v.room.width).toBe(6); expect(v.openings.map((o) => o.id)).toEqual(["window-1", "door-1"]); expect(v.walls.map((w) => w.id)).toEqual(["a-south", "between", "a-north", "a-west"]);
+  expect(v.room!.width).toBe(6); expect(v.openings.map((o) => o.id)).toEqual(["window-1", "door-1"]); expect(v.walls.map((w) => w.id)).toEqual(["a-south", "between", "a-north", "a-west"]);
 });
 
 test("each room in the scene's metres: the first that lists a wall draws it, the other shares it", () => {

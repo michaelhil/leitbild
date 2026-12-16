@@ -13,7 +13,9 @@
 // chair alone. The last polish round (designer/second/DESIGN-LOOK-2.md N1, N2, S-c): a door added in the panel opens its
 // wall's fold on it and says where it went, with Undo; the warning after a chair moved alone names the parts and the
 // person and offers Undo; the switch ("Task chair alone": the part by its kind) decides what a plain drag moves, and Option (Alt) reverses it for
-// one drag; what will move is outlined, and the card and the status line say so in one sentence each.
+// one drag; what will move is outlined, and the card and the status line say so in one sentence each. Several rooms (step 6):
+// a room added next door from the room's card (room.add) shares the wall it stands beyond, with a door in it, is named in the
+// plan and picked; the first room, sharing a wall now, keeps its size and the refusal names its neighbour.
 import { strict as assert } from "node:assert";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -36,7 +38,7 @@ const post = async (path: string, body: object) => (await fetch(site + path, { m
 try {
   const { scene } = await post("/api/projects/command", { id: "demo.open", args: {} });
   const read = () => readScene(site + "/api/scenes/" + scene + "/state");
-  const state = await read(), room = state.view.room, people: { id: string; seat?: string; sit?: object; stand?: object }[] = state.view.people;
+  const state = await read(), room = state.view.room!, people: { id: string; seat?: string; sit?: object; stand?: object }[] = state.view.people;
   assert.equal(room.outline!.length, 8, "the demo's room has eight walls");
   assert.equal(windowOf(state.view), undefined, "the demo's room has no window");
   assert.deepEqual(state.view.assets.filter((i: any) => /^(wall-display|supervisor-desk|desk-[ab]|station-[ab]|chair-[abs])$/.test(i.id)).map((i: any) => i.id).sort(),
@@ -132,7 +134,7 @@ try {
   await wait(page, `${floor} === ${JSON.stringify(unheld)}`, 5000);
   assert.deepEqual((await read()).saved, saved, "a held, then cancelled, room slider writes nothing");
   // a second door, added in the panel on wall-4 (the front wall): drawn with its own swing, listed in the panel
-  await page.evaluate(`(() => { const s = [...document.querySelectorAll('select')].find(x => [...x.options].some(o => o.value === 'wall-4')); s.value = 'wall-4'; s.dispatchEvent(new Event('change')); document.querySelector('[aria-label="Add a door"]').click(); })()`);
+  await page.evaluate(`(() => { const s = document.querySelector('select[aria-label="Wall for a new door or window"]'); s.value = 'wall-4'; s.dispatchEvent(new Event('change')); document.querySelector('[aria-label="Add a door"]').click(); })()`);
   await wait(page, "document.querySelectorAll('.rv-plan .rv-swing').length === 3", 20_000);
   const two = await read();
   assert.deepEqual(two.view.openings.map((o: { id: string; wall: { id: string } }) => [o.id, o.wall.id]), [["door-1", "wall-0"], ["door-2", "wall-4"]], "the new door is door-2 on wall-4");
@@ -227,7 +229,23 @@ try {
   assert.equal(wider.ok ?? true, true, JSON.stringify(wider).slice(0, 300));
   await wait(page, "document.querySelector('.rv-plan .rv-dim-label')?.textContent === '14.20 m'", 20_000);
   const after = await read();
-  assert.equal(Math.max(...after.view.room.outline!.map((p: number[]) => p[0])), 14.2);
+  assert.equal(Math.max(...after.view.room!.outline!.map((p: number[]) => p[0])), 14.2);
+  // a room next door, added from the room's card (room.add): it stands beyond the wall offered first, shares it with a door
+  // in it, is named in the plan and picked at once; the first room, sharing a wall now, keeps its size
+  await page.evaluate("[...document.querySelectorAll('.rm-object-row')].find(b => b.textContent.trim().startsWith('Room envelope'))?.click()");
+  await wait(page, "!!document.querySelector('button[aria-label=\"Add a room\"]')", 20_000);
+  const beyond = await page.evaluate("document.querySelector('.rm-add-room select').value") as string;
+  await page.evaluate("document.querySelector('button[aria-label=\"Add a room\"]').click()");
+  await wait(page, "document.querySelectorAll('.rv-plan .rv-room-name').length === 2", 20_000);
+  const pair = await read(), [first, next] = pair.view.rooms;
+  assert.equal(pair.view.rooms.length, 2, "a second room");
+  assert.deepEqual(next!.shares, [{ wall: beyond, room: first!.id }], "the new room shares the wall it was added beyond");
+  assert(first!.openings.some(o => o.kind === "door" && o.wall.id === beyond), "a door in the shared wall");
+  assert.deepEqual(pair.view.problems, [], "the two sides of the shared wall meet");
+  await wait(page, "[...document.querySelectorAll('.rm-section-title')].some(h => h.textContent.trim() === 'Room 2')", 20_000);
+  assert.deepEqual(await page.evaluate("[...document.querySelectorAll('.rv-plan .rv-room-name')].map(t => t.textContent)"), ["ROOM", "ROOM 2"]);
+  const kept = await post("/api/scenes/" + scene + "/command", { id: "room.set", args: { room: first!.id, width: 15 } });
+  assert(/shares/.test(JSON.stringify(kept)) && /Room 2/.test(JSON.stringify(kept)), "a room sharing a wall keeps its size, the refusal naming the neighbour: " + JSON.stringify(kept).slice(0, 300));
   // a seated person's panel: its chair's card offers the gaze and the hands, and no grips or pedals
   await page.evaluate("[...document.querySelectorAll('.rm-object-row, .rm-row, button')].find(b => b.textContent.trim() === 'Supervisor')?.click()");
   await wait(page, "[...document.querySelectorAll('.rm-help')].some(p => p.textContent.includes(\"Seated in Supervisor's chair\"))", 20_000);
@@ -235,7 +253,7 @@ try {
   assert(/Looks at/.test(card) && /Right hand/.test(card) && /Stand up beside the chair/.test(card) && !/joystick|pedal/i.test(card), "the panel of a person on a chair: gaze, hands, stand up; no joystick or pedal");
   const noise = page.errors.filter(e => !/favicon|ERR_|net::/i.test(e));
   assert.deepEqual(noise.slice(0, 3), [], "the page logged errors or warnings");
-  console.log(`the control-room demo: ${people.length} people drawn (three seated in task chairs at desks: no skin inside a part of a desk or chair beyond the cushion's and backrest's designed sink, feet on the floor, hands at the keyboard; every joint as it was after four turns of the chairs and back), eight walls in 3D (${built.shown} drawn, the others cut away), ${built.lampShadows} of ${built.lampSpots} lamps with a shadow of their own, the plan's nine wall parts and double door, the panel's door and no window, the object list nested, the walls' section in words (every wall, the compass end, the only door kept), each wall drawn at its thickness, a held width slider drawn and nothing written, a door added in the panel drawn with its swing, a door added in the panel opened and named with Undo, a chair dragged moves its workstation, the workstation's row picks it outlined, an Alt-drag moves the chair alone with a warning in words and Undo, the switch "<Part> alone" moves that part alone on a plain drag and the workstation on an Option (Alt) drag, outlined as it moves, with one sentence in the card and the status line, a wider room scales the outline, no error or warning on the page`);
+  console.log(`the control-room demo: ${people.length} people drawn (three seated in task chairs at desks: no skin inside a part of a desk or chair beyond the cushion's and backrest's designed sink, feet on the floor, hands at the keyboard; every joint as it was after four turns of the chairs and back), eight walls in 3D (${built.shown} drawn, the others cut away), ${built.lampShadows} of ${built.lampSpots} lamps with a shadow of their own, the plan's nine wall parts and double door, the panel's door and no window, the object list nested, the walls' section in words (every wall, the compass end, the only door kept), each wall drawn at its thickness, a held width slider drawn and nothing written, a door added in the panel drawn with its swing, a door added in the panel opened and named with Undo, a chair dragged moves its workstation, the workstation's row picks it outlined, an Alt-drag moves the chair alone with a warning in words and Undo, the switch "<Part> alone" moves that part alone on a plain drag and the workstation on an Option (Alt) drag, outlined as it moves, with one sentence in the card and the status line, a wider room scales the outline, a room added next door from the room's card shares the wall with a door in it and the first room then keeps its size, no error or warning on the page`);
 } finally {
   await browser.close(); service.close(); rmSync(temp, { recursive: true, force: true });
 }

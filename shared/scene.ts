@@ -14,7 +14,9 @@ export const SCENE_FORMAT = "synergon-scene/1" as const;
  *  scene, ignoring case. A leading letter keeps JSON's key order (an all-digit key would be put first). */
 export const PART_ID_MAX = 80;
 export const PART_ID = new RegExp("^[A-Za-z][A-Za-z0-9_-]{0," + (PART_ID_MAX - 1) + "}$");
-/** The room's own id, and its walls' (wall-0 … wall-<n-1>, counter-clockwise from the first corner). Reserved elsewhere. */
+/** The first room's id, and the walls' (wall-<n>): a new scene's room has wall-0 … wall-<n-1>, counter-clockwise from its
+ *  first corner; a wall that comes about later takes the next number the scene does not use, and keeps it. Reserved
+ *  elsewhere. */
 export const ROOM = "room";
 export const wallId = (n: number) => "wall-" + n;
 export const reserved = (id: string) => id.toLowerCase() === ROOM || /^wall-[0-9]+$/i.test(id);
@@ -39,6 +41,10 @@ export interface OpeningPart { kind: "door" | "window"; label?: string; at: { po
 export interface WallPart { kind: "wall"; thickness?: number; parts?: Record<string, OpeningPart> }
 export interface RoomPart {
   kind: "room"; label?: string; width: number; depth: number; height: number;
+  /** Where it stands on the scene's floor (absent: at the scene's origin, unturned; the first room stands there). */
+  at?: { pos: Vec3; turn?: number };
+  /** Its walls in the order of its corners, when one of them is drawn by another room (`parts` holds those it draws). */
+  walls?: string[];
   /** The corners [x, y], counter-clockwise, when the room is not its box. */
   outline?: [number, number][];
   raised_floor?: { void: number };
@@ -71,7 +77,8 @@ export const partKind = (p: unknown): string => plain(p) ? typeof p.is === "stri
 
 export const isAsset = (p: ScenePart | undefined): p is AssetPart => !!p && "is" in p && typeof p.is === "string";
 export const isPerson = (p: ScenePart | undefined): p is PersonPart => !!p && (p as PersonPart).kind === "person";
-export const room = (scene: Pick<SceneDoc, "parts">) => scene.parts[ROOM] as RoomPart;
+/** The first room (in the scene's order), whose are the ceiling lights and the raised floor; none in a scene without one. */
+export const room = (scene: Pick<SceneDoc, "parts">) => Object.values(scene.parts).find(p => (p as RoomPart).kind === ROOM) as RoomPart | undefined;
 
 /** The package's walk of a scene: every part with its path, parent and place in the room, depth-first in key order. */
 export const sceneTree = (scene: Pick<SceneDoc, "parts">, offerOf?: OfferOf): Tree => tree(scene.parts, offerOf);

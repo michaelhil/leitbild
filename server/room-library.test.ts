@@ -134,7 +134,7 @@ test("the operator desk is a desk in the library and the demo room: placed clear
   const {footprint}=await import("../shared/room-geometry.ts");
   const boxes=v.assets.map(i=>{ const v=footprint(i,catalog.releases.find(r=>r.id===i.release)!).vertices;
     return {id:i.id,min:[Math.min(...v.map(p=>p[0])),Math.min(...v.map(p=>p[1]))],max:[Math.max(...v.map(p=>p[0])),Math.max(...v.map(p=>p[1]))]}; });
-  const own=boxes.find(b=>b.id==="desk-a")!, {width,depth}=v.room;
+  const own=boxes.find(b=>b.id==="desk-a")!, {width,depth}=v.room!;
   expect(own.min[0]).toBeGreaterThan(0); expect(own.min[1]).toBeGreaterThan(0); expect(own.max[0]).toBeLessThan(width); expect(own.max[1]).toBeLessThan(depth);
   // flush floor boxes lie in the floor (floor box 4 under the desk's equipment base)
   for (const other of boxes.filter(b=>b.id!=="desk-a" && !b.id.startsWith("floor-box-"))) {

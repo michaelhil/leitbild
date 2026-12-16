@@ -1,6 +1,6 @@
 // The scene editor. The same command endpoint and event stream serve the UI and remote clients.
 import { API, apiRoot, publicSite, sceneURL } from './room-paths.ts';
-import { roomName } from './room-floor.ts';
+import { floorBox, roomName } from './room-floor.ts';
 import { earlyFetch } from './room-early.ts';
 import { h, link } from './dom.ts';
 import { action, ALT_KEY, brand, displayNumber, field, icon, iconAction, metresText, copyText, section, select, store, stored, wirePanel, type Glyph } from './room-controls.ts';
@@ -16,10 +16,11 @@ import { DEMO_WORKSPACE, firstNote, forgetScene, hierarchy, lastScene, openDemo,
 import { cctColour } from '../../shared/light-colour.ts';
 import { effectiveLighting, hasRole, PERSON_SELECTION, ROOM_PEOPLE_MAX, seatedAt, type AssetPlace, type RoomJoint, type RoomLighting, type RoomPerson, type RoomPoint, type RoomRef, type RoomRelease } from '../../shared/room.ts';
 import { catalogBuilds, type SceneView } from "../../shared/scene-view.ts";
-import { viewScene, withRoom, type RoomView } from "../../shared/scene-reader.ts";
+import { inPlaces, viewScene, withRoom, type RoomView } from "../../shared/scene-reader.ts";
 import type { Written } from "../../shared/scene-form.ts";
 import { footprint } from '../../shared/room-geometry.ts';
-import { clean, generatedNumber, openingLabel, resizeRoom, ROOM_RULES, roomArea, roomMinimum, ruleThickness, wallEndWords, wallWords, type RoomPatch, type ShapeOpening, type ShapeWall } from '../../shared/room-shape.ts';
+import { clean, generatedNumber, insideRoom, openingLabel, resizeRoom, ROOM_RULES, roomArea, roomMinimum, ruleThickness, wallEndWords, wallWords, type RoomPatch, type ShapeOpening, type ShapeWall } from '../../shared/room-shape.ts';
+import { compose } from '../../shared/components/src/place.ts';
 import { personControls, roomOperatorControls } from './room-operator-controls.ts';
 import { embeddable, frameAddress, type AppSource, type SceneContent } from '../../shared/room-content.ts';
 import { liveStorage, screenKey, siteLabel } from './room-content.ts';
@@ -34,7 +35,7 @@ interface Receipt<T> { ok: boolean; version: number; recorded: number | null; re
 interface Distance { metres: number; from: RoomRef & { point: RoomPoint }; to: RoomRef & { point: RoomPoint } }
 interface Span { metres: number; edges: [string, string] }
 /** measure.clearance: the nearest door's (`door`, its id) approach and clear opening. */
-interface Clearance extends Span { opening: Span; door?: string; name?: string; wall?: string; doors?: unknown[] }
+interface Clearance extends Span { opening: Span; door?: string; name?: string; wall?: string; room?: string; doors?: unknown[] }
 /** A scene of the live stream: the scene as `/state` gives it, arranged and told (the page derives its view). `undoable`: whether
  *  something can be undone. */
 type Snapshot = Written & { undoable?: boolean };
@@ -128,16 +129,20 @@ export async function startRoomApp() {
   }
 }
 
-/** A spot for a new standing person: the free floor nearest the room's centre on a 0.25 m grid, at least 0.6 m from every
- *  asset's footprint and every other person. */
-function freeSpotIn(scene: SceneView, releases: Map<string, RoomRelease>) {
-  const { width, depth } = scene.room, boxes = scene.assets.flatMap(i => { const r = releases.get(i.release); return r ? [footprint(i, r).vertices] : []; });
-  const clear = (x: number, y: number) => boxes.every(v => { const xs = v.map(p => p[0]), ys = v.map(p => p[1]);
+/** A spot on a room's floor (the picked room's) for a new standing person, or for a thing added there: the free floor
+ *  nearest the room's centre on a 0.25 m grid of its own, at least 0.6 m from every asset's footprint and every other
+ *  person, in the scene's metres; facing the room's north. */
+function freeSpotIn(scene: SceneView, room: RoomView, releases: Map<string, RoomRelease>) {
+  const { width, depth } = room.room, boxes = scene.assets.flatMap(i => { const r = releases.get(i.release); return r ? [footprint(i, r).vertices] : []; });
+  const there = (x: number, y: number) => { const p = compose(room.pose, { pos: [x, y, 0], turn: 0 }).pos; return { x: clean(p[0]), y: clean(p[1]) }; };
+  const clear = ({ x, y }: { x: number; y: number }) => boxes.every(v => { const xs = v.map(p => p[0]), ys = v.map(p => p[1]);
     return Math.hypot(Math.max(0, Math.min(...xs) - x, x - Math.max(...xs)), Math.max(0, Math.min(...ys) - y, y - Math.max(...ys))) > .6; })
     && scene.people.every(p => !p.stand || Math.hypot(p.stand.x - x, p.stand.y - y) > .6);
-  let best = { x: width / 2, y: depth / 2, heading: 90 }, d = Infinity;
+  const heading = clean(90 + room.pose.turn);
+  let best = { ...there(width / 2, depth / 2), heading }, d = Infinity;
   for (let x = .5; x <= width - .5; x += .25) for (let y = .5; y <= depth - .5; y += .25) {
-    const e = Math.hypot(x - width / 2, y - depth / 2); if (e < d && clear(x, y)) { d = e; best = { x, y, heading: 90 }; }
+    const e = Math.hypot(x - width / 2, y - depth / 2), at = there(x, y);
+    if (e < d && insideRoom(room.room, x, y) && clear(at)) { d = e; best = { ...at, heading }; }
   }
   return best;
 }
@@ -780,7 +785,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
         const rows = h('div', 'rm-object-list');
         // one row for each room, with its size, which picks it (its card below, its floor outlined); one room is the envelope
         const here = roomHere();
-        if (scene.rooms.length < 2) rows.append(objectRow('room', 'Room envelope', '', selected === null, () => choose(null)));
+        if (scene.rooms.length === 1) rows.append(objectRow('room', 'Room envelope', '', selected === null, () => choose(null)));
         else scene.rooms.forEach((r, k) => {
           const size = metres(r.room.width).replace(' m', '') + ' × ' + metres(r.room.depth);
           const row = objectRow('room', roomName(r, k), size, selected === null && here.id === r.id, () => { chosenRoom = r.id; view.setRoom(r.id); choose(null); });
@@ -821,11 +826,11 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
       });
       const item = current(), release = item && byRelease.get(item.release), standing = selectedPerson();
       // what the targets and seats in a person's controls are chosen from
-      const { width, depth, height } = scene.room, around = [scene.assets.map(i => [i.id, i.label, i.release]), crowd, width, depth];
+      const floors = scene.rooms.map(r => [r.id, r.pose, r.room.width, r.room.depth, r.room.height]), around = [scene.assets.map(i => [i.id, i.label, i.release]), crowd, floors];
       const last = standing ? keep('chosen', ['person', standing, around], () => [personPanel(standing)])
-        : item && release ? keep('chosen', ['object', item, member, placeAlone, pickedGroup, seatedAt(scene, item.id), around, height, chosenJoints.get(item.id), view.lampCount(item.id), scene.lighting, scene.content, listShape],
+        : item && release ? keep('chosen', ['object', item, member, placeAlone, pickedGroup, seatedAt(scene, item.id), around, chosenJoints.get(item.id), view.lampCount(item.id), scene.lighting, scene.content, listShape],
           () => { clearanceAt = -1; return inspect(item, release); })
-        : keep('chosen', ['room', chosenRoom, scene.rooms.map(r => [r.id, r.pose, r.room]), scene.lighting], roomProperties);
+        : keep('chosen', ['room', chosenRoom, scene.rooms.map(r => [r.id, r.label, r.pose, r.room]), scene.problems, scene.lighting], roomProperties);
       const clearance = item && last.map(n => n.querySelector<HTMLElement>('.rm-clearance')).find(Boolean);
       if (clearance && clearanceAt !== scene.version) { clearanceAt = scene.version; readClearance(item, clearance); }
       const simulation = keep('simulation', [scene.id, scene.content, listShape], simulationSection);
@@ -860,7 +865,8 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
   }
   /** The asset's page in the component library, in a tab of its own: the scene stays open. */
   const aboutLink = (label: string, r: RoomRelease) => { const a = link(label, '/components/#' + encodeURIComponent(r.asset), 'rm-about'); a.target = '_blank'; a.rel = 'noopener'; return a; };
-  const freeSpot = () => freeSpotIn(scene, byRelease);
+  /** A free spot on the picked room's floor (a scene without a room has none: the server says so). */
+  const freeSpot = () => scene.rooms.length ? freeSpotIn(scene, roomHere(), byRelease) : { x: 0, y: 0, heading: 90 };
   function libraryPanel() {
     const panel = h('div', 'rm-section');
     panel.append(h('div', 'rm-section-head', h('h2', 'rm-heading', 'Add object'), iconAction('Close object library', () => { library = false; renderPanel(); }, 'close')));
@@ -894,13 +900,15 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     input.dataset.focus = 'library-label'; input.addEventListener('input', () => { newLabel = input.value; });
     const submit = h('button', 'rm-button rm-primary rm-wide', icon('plus'), 'Add to room'); submit.type = 'submit';
     const form = h('form', 'rm-library-form', field('Name', input), submit);
-    // Without x and y the server puts it on the free floor, or says that there is none.
+    // Without x and y the server puts it on the free floor of the first room, or says that there is none; another room picked,
+    // the page gives a free spot on its floor, turned as the room is
     form.addEventListener('submit', async e => {
       e.preventDefault(); if (submit.disabled) return; submit.disabled = true;
       // Keep this identity across a retry if the first reply was interrupted.
       addId ||= (asset ? 'item-' : 'workstation-') + crypto.randomUUID();
       const id = addId, before = scene.version, label = newLabel.trim() || automaticName;
-      if (scene.tree.parts.has(id) || await (asset ? write('parts.add', { part: id, label, release: asset.id }, before) : write('workstation.add', { part: id, label }, before))) {
+      const here = roomHere(), spot = here && here !== scene.rooms[0] ? (({ x, y }) => ({ x, y, yaw: here.pose.turn }))(freeSpot()) : {};
+      if (scene.tree.parts.has(id) || await (asset ? write('parts.add', { part: id, label, release: asset.id, ...spot }, before) : write('workstation.add', { part: id, label, ...spot }, before))) {
         addId = ''; newLabel = ''; library = false;
         // cabling equipment is drawn only in the cabling view: show it, so that what was added can be seen
         if (asset?.layer === CABLING && !view.layers().has(CABLING)) workspaceTools.showCabling(true);
@@ -911,35 +919,51 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     });
     panel.append(picker, ...(asset ? [aboutLink('See it on its own', asset)] : []), form); return panel;
   }
-  /** A new room beyond one of this room's outer walls, sharing it, with a door in it. */
+  /** A change of the picked room (room.set): with several rooms it names the room. */
+  const roomWrite=(patch:RoomPatch|Record<string,unknown>)=>write('room.set',(scene.rooms.length>1?{room:roomHere().id,...patch}:patch) as Args,shownAt);
+  /** A new room beyond one of this room's outer walls, sharing it, with a door in it (room.add): picked at once. */
   function addRoomRow(here:RoomView) {
     const outer=here.floor.walls.filter(w=>!here.shares.some(x=>x.wall===w.id));
     const beyond=select('Wall the new room stands beyond',outer.map(w=>({value:w.id,label:wallName(w,here)})),outer[0]?.id);
-    const room=action('Room',()=>tell('Not built yet'),'plus','rm-text-action'); room.setAttribute('aria-label','Add a room');
+    const room=action('Room',()=>void send('room.add',{beyond:beyond.value},shownAt).then(r=>{
+      const made=(r?.result as {room?:{id:string}}|undefined)?.room?.id;
+      if(made){chosenRoom=made;view.setRoom(made);choose(null);}
+    }),'plus','rm-text-action');
+    room.setAttribute('aria-label','Add a room'); if(!outer.length)room.disabled=true;
     return h('div','rm-add-opening rm-add-room',h('p','rm-add-caption','Add a room next door'),h('div','rm-add-row',h('label','rm-add-on',h('span',null,'Beyond'),beyond),room));
   }
   function roomProperties() {
+    if (!scene.rooms.length) return [section('Room',h('p','rm-help','This scene has no room: its things stand on open floor.'))];
     const here = roomHere(), { room } = here, several = scene.rooms.length > 1;
     const dims = h('div','rm-slider-list');
     /** A step of a room slider: the picked room resized as room.set resizes it (resizeRoom), drawn from a draft of the scene;
      *  a size the server would refuse keeps the room as it is. */
-    const resized=(patch:RoomPatch)=>{const r=resizeRoom(here.room,patch);return viewFrom('room' in r?{...saved,arranged:withRoom(saved.arranged,here.id,r.room)}:saved);};
+    const resized=(patch:RoomPatch)=>{
+      // its walls by name, as room.set takes them (inPlaces), into the places resizeRoom counts
+      const p=inPlaces(here,patch),r='patch' in p?resizeRoom(here.room,p.patch):p;
+      return viewFrom('room' in r?{...saved,arranged:withRoom(saved.arranged,here.id,r.room)}:saved);};
     for(const key of ['width','depth','height'] as const) {
       // the width and depth stop at the smallest size that keeps every opening on its wall (roomMinimum, as resizeRoom judges it)
       const value=room[key], low=key==='height'?.01:Math.max(roomMinimum(room,key==='width'?0:1),.01);
       dims.append(sceneSlider({key,label:{width:'Width',depth:'Depth',height:'Height'}[key],value,unit:'m',step:.01,
         low,high:Math.max(low+.01,2*value),min:key==='height'?undefined:low},'room',
-        n=>write('room.set',{[key]:n},shownAt),(_,n)=>resized({[key]:n})));
+        n=>roomWrite({[key]:n}),(_,n)=>resized({[key]:n})));
     }
     if(room.outline)dims.append(h('p','rm-help',room.outline.length+' walls · width and depth are the outline\u2019s box and scale it'));
     if(several){
-      // its size and what joins it to the others; a room that shares a wall keeps its size (nothing moves along)
+      // its name, its size and what joins it to the others; a room that shares a wall keeps its size (nothing moves along)
+      const name=h('input');name.type='text';name.maxLength=80;name.value=here.label??'';name.placeholder=nameOf(here.id);name.dataset.focus='room-label';
+      name.onchange=()=>{const v=name.value.trim();if(v!==(here.label??''))void roomWrite({label:v||null});};
       const joins=here.shares.map(x=>{const doors=here.floor.openings.filter(o=>o.kind==='door'&&o.wall.id===x.wall).length;
         return wallName(here.floor.walls.find(w=>w.id===x.wall)!,here)+' to '+nameOf(x.room)+(doors?' ('+doors+(doors===1?' door)':' doors)'):'');});
-      const summary=h('p','rm-help rm-room-summary',metres(room.width)+' × '+metres(room.depth)+' × '+metres(room.height)+' · '+(Math.round(roomArea(room)*10)/10)+' m²'), parts:HTMLElement[]=[summary];
+      const summary=h('p','rm-help rm-room-summary',metres(room.width)+' × '+metres(room.depth)+' × '+metres(room.height)+' · '+(Math.round(roomArea(room)*10)/10)+' m²'), parts:HTMLElement[]=[field('Name',name),summary];
       if(joins.length)parts.push(h('p','rm-help rm-room-joins',joins.join(' · ')));
+      // a shared wall whose two sides do not meet (a file written by hand or by another program): said, nothing blocked
+      for(const p of scene.problems.filter(p=>here.shares.some(x=>p.startsWith(x.wall+' '))))parts.push(h('p','rm-help rm-room-problem',p.replace(/[\w-]+/g,(id:string)=>scene.rooms.some(r=>r.id===id)?nameOf(id):id)+'.'));
       if(here.shares.length){dims.inert=true;dims.classList.add('rm-fixed');parts.push(h('p','rm-help rm-room-fixed','Its size stays while it shares a wall with '+[...new Set(here.shares.map(x=>nameOf(x.room)))].join(' and ')+'.'));}
-      return [section(nameOf(here.id),...parts,dims,addRoomRow(here)), wallsSection(here,resized), lightingProperties()];
+      // the ceiling lights are the first room's only
+      const lights=here===scene.rooms[0]?lightingProperties():section('Lighting',h('p','rm-help','Ceiling lights are the first room\'s only ('+nameOf(scene.rooms[0]!.id)+'); this room has none. Screens and lamps are set from there too.'));
+      return [section(nameOf(here.id),...parts,dims,addRoomRow(here)), wallsSection(here,resized), lights];
     }
     return [section('Room dimensions',dims,addRoomRow(here)), wallsSection(here,resized), lightingProperties()];
   }
@@ -954,7 +978,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
   }
   /** One line under a value: where it comes from ("Standard (0.10 m)"), and the way back to it when it is set. */
   function sourceLine(text:string,back?:[string,RoomPatch]) {
-    return h('div','rm-source',text?h('span','rm-help',text):null,back?action(back[0],()=>void write('room.set',back[1] as Args,shownAt),undefined,'rm-text-action'):null);
+    return h('div','rm-source',text?h('span','rm-help',text):null,back?action(back[0],()=>void roomWrite(back[1]),undefined,'rm-text-action'):null);
   }
   /** The thickness of every wall at once, then every wall (folded): its own thickness and, indented under it, its doors and
    *  windows; then a door or window added on a chosen wall (DESIGN-v6 section 7). A value not set reads as the standard it
@@ -963,7 +987,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     const {room,floor:{walls,openings}}=here, rule=ruleThickness(room), all=room.wall_thickness, body:HTMLElement[]=[];
     const patch=(id:string,n:number|null):RoomPatch=>({walls:{[id]:{thickness:n}}});
     const thickness=(id:string,value:number,label:string)=>sceneSlider({key:'thickness',label,value,unit:'m',step:.01,low:.01,high:Math.max(.5,2*value),min:.01},'room/'+id+'/thickness',
-      n=>write('room.set',patch(id,n) as Args,shownAt),(_,n)=>resized(patch(id,n)));
+      n=>roomWrite(patch(id,n)),(_,n)=>resized(patch(id,n)));
     body.push(thickness('*',all??rule,'Wall thickness'),
       all===undefined?sourceLine('All walls · standard ('+metres(rule)+')'):sourceLine('All walls',['Use the standard ('+metres(rule)+')',patch('*',null)]));
     const doors=openings.filter(o=>o.kind==='door').length;
@@ -972,15 +996,20 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
       const on=openings.filter(o=>o.wall.index===wall.index).sort((p,q)=>q.to-p.to);
       const source=wall.by==='rule'?sourceLine('Standard ('+metres(rule)+')'):wall.by==='room'?sourceLine('Same as all walls ('+metres(all!)+')')
         :sourceLine('',all!==undefined?['Use the all-walls thickness ('+metres(all)+')',patch(wall.id,null)]:['Use the standard ('+metres(rule)+')',patch(wall.id,null)]);
-      const shared=here.shares.find(x=>x.wall===wall.id);
-      body.push(details('room/'+wall.id,wallName(wall,here)+(shared?' · to '+nameOf(shared.room):''),[thickness(wall.id,wall.thickness,'Thickness'),source,...on.map(o=>openingBlock(o,here,resized,doors))],
+      // a wall another room draws: its doors and windows are changed from there, and read here
+      const shared=here.shares.find(x=>x.wall===wall.id), theirs=shared&&!here.own.includes(wall.id);
+      const blocks=theirs?[h('p','rm-help rm-shared-openings',(on.length?on.map(o=>openingLabel(o)+' ('+metres(o.width)+' wide)').join(', ')+': changed':'Doors and windows are added')+' from '+nameOf(shared.room)+'.')]:on.map(o=>openingBlock(o,here,resized,doors));
+      // a shared wall keeps its thickness (the other room's floor starts at its far face)
+      const thick=shared?[h('p','rm-help rm-shared-thickness','Thickness '+metres(wall.thickness)+': it stays while the wall is shared with '+nameOf(shared.room)+'.')]:[thickness(wall.id,wall.thickness,'Thickness'),source];
+      body.push(details('room/'+wall.id,wallName(wall,here)+(shared?' · to '+nameOf(shared.room):''),[...thick,...blocks],
         [...(on.length?[on.map(openingLabel).join(', ')]:[]),metres(wall.thickness)].join(' · ')));
     }
-    // a new door or window on the chosen wall: the server places it (the middle of the wall's longest free stretch, clear of
-    // corners, other openings and other doors' swings) or says why it cannot; placed, its wall's fold opens on it and a
-    // notice says where it went, with Undo
-    if(!walls.some(w=>w.id===chosenWall))chosenWall=walls[0]?.id??'';
-    const wallPick=select('Wall for a new door or window',walls.map(w=>({value:w.id,label:wallName(w,here)})),chosenWall);
+    // a new door or window on the chosen wall (one this room draws): the server places it (the middle of the wall's longest
+    // free stretch, clear of corners, other openings and other doors' swings) or says why it cannot; placed, its wall's fold
+    // opens on it and a notice says where it went, with Undo
+    const mine=walls.filter(w=>here.own.includes(w.id));
+    if(!mine.some(w=>w.id===chosenWall))chosenWall=mine[0]?.id??'';
+    const wallPick=select('Wall for a new door or window',mine.map(w=>({value:w.id,label:wallName(w,here)})),chosenWall);
     wallPick.onchange=()=>{chosenWall=wallPick.value;};
     const add=(kind:'door'|'window')=>action(kind==='door'?'Door':'Window',()=>{
       const wall=walls.find(w=>w.id===wallPick.value);
@@ -989,14 +1018,14 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
       // ones): a new opening is the last of its kind, and the others keep their numbers (ShapeOpening.number)
       const ids=[...scene.tree.parts.keys(),...scene.rooms.flatMap(r=>r.openings.map(o=>o.id)),...Object.keys(scene.design??{})].map(k=>k.toLowerCase());
       const id=kind+'-'+(Math.max(0,...ids.map(k=>generatedNumber(k,kind)??0))+1);
-      void send('room.set',{openings:{[id]:{kind,wall:wall.id}}},shownAt).then(r=>{ if(r) added(id,r.recorded); });
+      void send('room.set',{...(scene.rooms.length>1&&{room:here.id}),openings:{[id]:{kind,wall:wall.id}}},shownAt).then(r=>{ if(r) added(id,r.recorded); });
     },'plus','rm-text-action');
     const door=add('door'),window=add('window');
     door.setAttribute('aria-label','Add a door');window.setAttribute('aria-label','Add a window');
     body.push(h('div','rm-add-opening',h('p','rm-add-caption','Add a door or window'),
       h('div','rm-add-row',h('label','rm-add-on',h('span',null,'On'),wallPick),door,window)));
-    const walls=section('Walls, doors and windows',...body);walls.classList.add('rm-walls');
-    return walls;
+    const card=section('Walls, doors and windows',...body);card.classList.add('rm-walls');
+    return card;
   }
   /** A door or window just added: its wall's fold opened and scrolled to it, briefly marked, and a notice that says where
    *  it went ("Door 2 added to the west wall, 3.75 m from its south end"), with Undo. */
@@ -1017,7 +1046,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
   function openingBlock(o:ShapeOpening,here:RoomView,resized:(patch:RoomPatch)=>SceneView,doors:number) {
     const {room}=here, wall=o.wall, sliders=h('div','rm-slider-list'), change=(c:Record<string,number|null>|null):RoomPatch=>({openings:{[o.id]:c}});
     const slider=(key:string,label:string,value:number,low:number,high:number,patch:(n:number)=>RoomPatch)=>sceneSlider({key,label,value,unit:'m',step:.01,low,high,min:low,max:high},'room/'+o.id+'/'+key,
-      n=>write('room.set',patch(n) as Args,shownAt),(_,n)=>resized(patch(n)));
+      n=>roomWrite(patch(n)),(_,n)=>resized(patch(n)));
     // from the left end seen from inside: the wall's length less the opening's far end
     const left=Math.max(0,clean(wall.length-o.to)), end=wallEndWords(wall,here.floor.walls);
     sliders.append(slider('from','From '+end,left,0,clean(wall.length-o.width),n=>change({offset:clean(wall.length-n-o.width)})),
@@ -1025,7 +1054,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
       slider('height','Height',o.head-o.sill,.01,clean(room.height-o.sill),n=>change({height:n})));
     if(o.kind==='window')sliders.append(slider('sill','Sill',o.sill,0,clean(o.head-.01),n=>change({sill:n})));
     const only=o.kind==='door'&&doors===1;
-    const remove=action('Remove',()=>void write('room.set',change(null) as Args,shownAt),'close','rm-text-action rm-opening-remove');
+    const remove=action('Remove',()=>void roomWrite(change(null)),'close','rm-text-action rm-opening-remove');
     remove.setAttribute('aria-label','Remove '+openingLabel(o));
     if(only){remove.disabled=true;remove.title='A room needs at least one door';}
     // the standard height (and sill) while not set; the way back to the standard for what is set
@@ -1046,7 +1075,8 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     if (view.display().lighting === 'lamps') return;
     view.setDisplay({ ...view.display(), lighting: 'lamps' }); drawing.dispatchEvent(new Event('rv-lighting'));
   }
-  function lightingWrite(patch: Args) { showLighting(); return write('lighting.set', patch, scene.version); }
+  /** A lighting change; with several rooms a change of the ceiling lights names the first room, whose they are. */
+  function lightingWrite(patch: Args) { showLighting(); return write('lighting.set', patch.ceiling !== undefined && scene.rooms.length > 1 ? { room: scene.rooms[0]!.id, ...patch } : patch, scene.version); }
   function lightingSlider(key: string, label: string, value: number, unit: string, step: number, low: number, high: number,
     patch: (n: number) => Args, apply: (n: number, l: RoomLighting) => void, scope = 'lighting') {
     return sceneSlider({ key, label, value, unit, step, low, high, min: low, max: high }, scope, n => lightingWrite(patch(n)),
@@ -1066,7 +1096,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
   /** The colour a colour temperature shows in the lighting view (a third of the black-body tint, as the viewer draws it). */
   const tempColour = (kelvin: number) => '#' + cctColour(kelvin).map(v => Math.round((v + 2 * (1 - v) / 3) * 255).toString(16).padStart(2, '0')).join('');
   function lightingProperties() {
-    const l = effectiveLighting(scene), c = l.ceiling, roomHeight = scene.room.height, at = c.at?.length ? c.at : null;
+    const l = effectiveLighting(scene), c = l.ceiling, roomHeight = scene.rooms[0]!.room.height, at = c.at?.length ? c.at : null;
     const evenGrid = h('button', 'rm-link', 'Use an even grid'); evenGrid.type = 'button'; evenGrid.onclick = () => void lightingWrite({ ceiling: { at: null } });
     const ceiling = h('div', 'rm-slider-list',
       ...(at ? [h('p', 'rm-help', at.length + ' fixtures (positions from the scene)'), evenGrid] : []),
@@ -1106,12 +1136,13 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     // panel says which, and how the plan moves the part alone
     const top = (scene.byId.get(item.id)?.path ?? []).length > 1 ? scene.byId.get(item.id)!.path[0]! : undefined;
     const alone = top === undefined || (placeAlone && pickedGroup !== top);
-    const placement=h('div','rm-slider-list');
+    // x and y over the whole floor: the box round every room's
+    const placement=h('div','rm-slider-list'), floor=floorBox(scene.rooms);
     for(const key of ['x','y','yaw'] as const){
-      const turn=key==='yaw';
+      const turn=key==='yaw', axis=key==='x'?0:1;
       // the turn shown wrapped to (−180°, 180°]; what is stored and read elsewhere is the unwrapped room yaw
       placement.append(sceneSlider({key,label:turn?'Turn':key.toUpperCase(),value:turn?wrapped(item.yaw):item[key],unit:turn?'°':'m',step:turn?1:.01,
-        low:turn?-180:0,high:turn?180:scene.room[key==='x'?'width':'depth']},prefix+'placement'+(alone?'':'/group'),
+        low:turn?-180:floor[axis],high:turn?180:floor[axis+2]!},prefix+'placement'+(alone?'':'/group'),
         n=>write('parts.move',alone?{part:item.id,[key]:n}:dragTo(item.id,{x:item.x,y:item.y,yaw:item.yaw,[key]:n}),shownAt),
         (draft,n)=>{draft.assets.find(i=>i.id===item.id)![key]=n;},
         n=>{const now=scene.byId.get(item.id);if(now)view.previewPlacement(alone?{...now,[key]:n}:[...moveGroup(scene.assets,now,{...now,[key]:n}).values()]);}));
@@ -1514,11 +1545,14 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     reset.disabled = !(joint.id in item.pose);
     return h('div', 'rm-joint-controls', form, h('p', 'rm-help', (joint.type === 'ball' ? 'From neutral ' : 'Range ') + displayNumber(joint.lower * scale, 2) + ' to ' + displayNumber(joint.upper * scale, 2) + (angular ? '' : ' ') + units), reset);
   }
+  /** Every door of every room, once (a door between two rooms as the room that draws its wall has it), as measure.clearance
+   *  measures them. */
+  const everyDoor = () => scene.rooms.flatMap(r => r.floor.openings.filter(o => o.kind === 'door' && r.own.includes(o.wall.id)).map(door => ({ door, r })));
   function describeEdge(edge: string) {
     const [id, side] = edge.split('/');
-    // a door's threshold and jambs, named by the door: "Door west jamb" while the room has one door, else "Door 2 west jamb"
-    const door = scene.openings.find(o => o.kind === 'door' && o.id === id);
-    if (door) return (scene.openings.filter(o => o.kind === 'door').length === 1 ? 'Door' : openingLabel(door)) + ' ' + (side ?? '').replaceAll('-', ' ');
+    // a door's threshold and jambs, named by the door: "Door west jamb" while the scene has one door, else "Door 2 west jamb"
+    const doors = everyDoor(), door = doors.find(o => o.door.id === id)?.door;
+    if (door) return (doors.length === 1 ? 'Door' : openingLabel(door)) + ' ' + (side ?? '').replaceAll('-', ' ');
     const item = scene.assets.find(i => i.id === id);
     return (item?.label ?? id) + ' · ' + (side ?? '').replaceAll('.', ' ').replaceAll('-', ' ');
   }
@@ -1534,9 +1568,11 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
       const edge = (label: string, span: Span) => h('p', 'rm-edges', h('b', null, label), span.edges.map(describeEdge).join(' ↔ '));
       // with more than one door: which door these are of (the nearest, by its approach)
       // with several doors, which one the numbers are for: the server's name and wall ("Door 2", "west wall"), else the scene's
-      const doors = scene.openings.filter(o => o.kind === 'door'), door = doors.length > 1 ? doors.find(o => o.id === result.door) : undefined;
-      const name = result.name ?? (door && openingLabel(door)), wall = result.wall ?? (door && wallWords(door.wall, scene.walls));
-      const nearest = doors.length > 1 && name ? [h('p', 'rm-help rm-nearest-door', 'Nearest door: ' + name + (wall ? ' (' + wall + ')' : ''))] : [];
+      const doors = everyDoor(), door = doors.length > 1 ? doors.find(o => o.door.id === result.door) : undefined;
+      const name = result.name ?? (door && openingLabel(door.door)), wall = result.wall ?? (door && wallWords(door.door.wall, door.r.floor.walls));
+      // with several rooms, whose door it is
+      const room = result.room ?? (door && scene.rooms.length > 1 ? nameOf(door.r.id) : undefined);
+      const nearest = doors.length > 1 && name ? [h('p', 'rm-help rm-nearest-door', 'Nearest door: ' + name + (wall || room ? ' (' + [wall, room].filter(Boolean).join(', ') + ')' : ''))] : [];
       target.replaceChildren(...nearest, stat('Door approach', result), stat('Clear opening', result.opening), details('clearance/edges', 'Bounding edges', [edge('Door approach', result), edge('Clear opening', result.opening)]));
     }).catch(error => { if (read === clearanceRead) target.textContent = errorText(error); });
   }

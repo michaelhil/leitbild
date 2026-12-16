@@ -17,9 +17,10 @@ import type { ShapeOpening, ShapeWall } from "./room-shape.ts";
 export interface ViewAsset extends AssetPlace { parent?: string; path: string[] }
 export interface SceneView {
   id: string; name: string; version: number;
-  room: RoomPart;
-  /** The room's walls and its openings (doors and windows) in walk order, from its shape (shared/room-shape.ts); none
-   *  when its outline is malformed (formProblems says why). */
+  /** The first room (none in a scene without one). */
+  room: RoomPart | undefined;
+  /** The first room's walls and its openings (doors and windows) in walk order, from its shape (shared/room-shape.ts);
+   *  none when its outline is malformed (formProblems says why) or the scene has no room. */
   walls: ShapeWall[]; openings: ShapeOpening[];
   assets: ViewAsset[];
   /** Seated people in their seats' tree order, then standing people in root order. */
@@ -47,7 +48,7 @@ export function withAsset(v: SceneView, a: AssetPlace): SceneView {
   const assets = v.assets.map(x => x.id === a.id ? { ...x, ...a } : x);
   return { ...v, assets, byId: new Map(assets.map(x => [x.id, x])) };
 }
-/** The room's first door (a room has at least one) and its first window, if any. */
+/** The first room's first door (a room has at least one) and its first window, if any. */
 export const doorOf = (v: Pick<SceneView, "openings">) => v.openings.find(o => o.kind === "door");
 export const windowOf = (v: Pick<SceneView, "openings">) => v.openings.find(o => o.kind === "window");
 

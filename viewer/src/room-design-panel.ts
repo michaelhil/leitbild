@@ -122,7 +122,7 @@ export function createDesignPanel(host: DesignPanelHost) {
   /** The objects and their stored states, worked out again only when the scene's objects, room or layers are others. */
   let last: { from: unknown[]; objects: DesignObject[]; stored: Record<string, Record<string, DesignState>>; items: Item[] } | undefined;
   function now() {
-    const scene = host.scene(), from = [scene.assets, scene.room, scene.design, host.releases()];
+    const scene = host.scene(), from = [scene.assets, scene.rooms, scene.design, host.releases()];
     if (!last || from.some((x, i) => x !== last!.from[i])) {
       const objects = designObjects(scene, host.releases()), stored = designOf(scene.design);
       last = { from, objects, stored, items: objects.flatMap(o => o.decisions.map(d => ({ o, d, s: decisionState(stored[o.id], d) }))) };

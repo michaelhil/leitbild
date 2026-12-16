@@ -512,9 +512,10 @@ export class RoomOrbit {
       const metres = (cam.top - cam.bottom) / cam.zoom * dt * fast;
       const step = right.multiplyScalar(s.move[0] * P.move * metres).addScaledVector(ahead, -s.move[1] * P.move * metres);
       step.y = s.rise * P.rise * metres;
-      const [x0, y0, w, d] = floorBox(this.drawing.scene.rooms), h = this.drawing.scene.room.height, m = P.margin, t = c.target;
+      // within the box round every room's floor, up to the highest ceiling
+      const [x0, y0, x1, y1] = floorBox(this.drawing.scene.rooms), h = Math.max(1, ...this.drawing.scene.rooms.map(r => r.room.height)), m = P.margin, t = c.target;
       const goal = t.clone().add(step);
-      goal.set(THREE.MathUtils.clamp(goal.x, x0 - m, w + m), THREE.MathUtils.clamp(goal.y, 0, h), THREE.MathUtils.clamp(goal.z, -d - m, -y0 + m));
+      goal.set(THREE.MathUtils.clamp(goal.x, x0 - m, x1 + m), THREE.MathUtils.clamp(goal.y, 0, h), THREE.MathUtils.clamp(goal.z, -y1 - m, -y0 + m));
       const moved = goal.sub(t);
       cam.position.add(moved); t.add(moved);
     }
@@ -716,7 +717,9 @@ export class RoomOrbit {
       if (!model || !model.holder.visible) continue;
       at(i.id, i.label, [i.x, i.y, model.asset.manifest.totals.bbox.max[2] - model.release.anchor[2] + .09]);
     }
-    { const [rx, ry] = roomMarkAt(d.scene.room); at(ROOM_OBJECT, "Room", [rx, ry, d.scene.room.height]); }
+    // the first room's (design mode's room object)
+    const first = d.scene.rooms[0];
+    if (first) { const [rx, ry] = roomMarkAt(first.room); at(ROOM_OBJECT, "Room", [rx, ry, first.room.height]); }
     // one that covers one already placed (nearer the top first) moves aside, right or left, by a badge's width
     const placed: Mark[] = [], size = 22;
     for (const m of [...marks].sort((a, b) => a.y - b.y || a.x - b.x)) {
@@ -786,7 +789,7 @@ export class RoomOrbit {
     this.stopGlide();
     this.leaveEye();
     this.furniture.updateMatrixWorld(true);
-    const [x0, y0, x1, y1] = floorBox(this.drawing.scene.rooms), h = Math.max(...this.drawing.scene.rooms.map(r => r.room.height));
+    const [x0, y0, x1, y1] = floorBox(this.drawing.scene.rooms), h = Math.max(1, ...this.drawing.scene.rooms.map(r => r.room.height));
     const focus=this.drawing.scene.assets.find(i=>i.id===this.drawing!.focused);
     let bounds:THREE.Box3,waitForOperator=false;
     if (focus) {
@@ -850,8 +853,10 @@ export class RoomOrbit {
     if (shadow.autoUpdate !== on) { shadow.autoUpdate = on; if (on) this.shadowsDirty = true; }
   }
   private buildCeiling(d: Drawing) {
-    const c = effectiveLighting(d.scene).ceiling, r = d.scene.room;
-    this.ceiling.visible = this.litShown && c.on && c.intensity > 0 && !d.focused;
+    // the ceiling lights are the first room's; a scene without a room has none
+    const c = effectiveLighting(d.scene).ceiling, r = d.scene.rooms[0]?.room;
+    this.ceiling.visible = !!r && this.litShown && c.on && c.intensity > 0 && !d.focused;
+    if (!r) return;
     const key = JSON.stringify([c, r.width, r.depth, r.height, r.outline ?? null]);
     if (key === this.ceilingKey) return;
     this.ceilingKey = key;
@@ -998,7 +1003,7 @@ export class RoomOrbit {
     clearObjects(this.room); this.wallGroups.length = 0; this.roomBuilt = true; this.roomKey = {};
     // every room in its own frame, where it stands; each wall built once, by the room that draws it (RoomView.own)
     v.rooms.forEach((f, k) => { const g = new THREE.Group(); g.position.copy(world([f.pose.pos[0], f.pose.pos[1], 0])); g.rotation.y = (f.pose.turn ?? 0) * Math.PI / 180; this.room.add(g); this.buildOne(g, f, k === 0); });
-    const [x0, y0, x1, y1] = floorBox(v.rooms), top = Math.max(...v.rooms.map(f => f.room.height)), far = Math.max(x1 - x0, y1 - y0, top);
+    const [x0, y0, x1, y1] = floorBox(v.rooms), top = Math.max(1, ...v.rooms.map(f => f.room.height)), far = Math.max(x1 - x0, y1 - y0, top);
     this.shadow.target.position.set((x0+x1)/2,0,-(y0+y1)/2);
     this.shadow.position.copy(this.shadow.target.position).add(new THREE.Vector3(-far,far*1.8,far*.6));
     this.fitKeyShadow(x0,y0,x1,y1,top);
