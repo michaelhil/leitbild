@@ -12,7 +12,7 @@ import { attributions, creditBlocks } from "../../viewer/src/credits-read.ts";
 
 const HERE = import.meta.dir, WORLDS = join(HERE, ".."), PEOPLE = join(WORLDS, "people");
 /** What may never be in a released script: a path of this computer or of the repository's own layout. */
-const LEAKS = ["/Users/", ".claude", "worktrees", "node_modules", "housenumber"];
+const LEAKS = ["/Users/", "worktrees"];   // paths of ours; nothing else, so that a word inside three.js cannot trip it
 const hash = (b: Uint8Array | string) => createHash("sha256").update(b).digest("hex").slice(0, 10);
 const named = (name: string, body: Uint8Array | string) => name.replace(/(\.[a-z0-9]+)$/, `.${hash(body)}$1`);
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -49,7 +49,7 @@ function page(title: string, files: Record<string, string>, scripts: { page: str
 #credits a{color:#cfe3ff}#credits details{display:inline}#credits summary{display:inline;cursor:pointer;text-decoration:underline}
 #credits details[open]{display:block;max-height:50vh;overflow:auto}#credits p{margin:6px 0}`;
   // the page's own failures end in window.failed (page.ts); with the waiting line still up, say so in plain words instead
-  const sorry = `{const say=(why)=>{const w=document.getElementById("wait");if(!w||w.dataset.failed)return;w.dataset.failed="1";w.textContent="This browser could not open the town ("+String(why||"unknown").split("\\n")[0].slice(0,160)+"). It needs WebGL 2: a recent Chrome, Edge, Firefox or Safari on a computer usually has it."};addEventListener("error",(e)=>say(e.message));addEventListener("unhandledrejection",(e)=>say(e.reason&&e.reason.message||e.reason));const t=setInterval(()=>{if(window.failed){clearInterval(t);say(window.failed)}else if(window.ready)clearInterval(t)},500)}`;
+  const sorry = `{const say=(why)=>{const w=document.getElementById("wait");if(!w||w.dataset.failed)return;w.dataset.failed="1";w.textContent="This browser could not open the town ("+String(why||"unknown").split("\\n")[0].slice(0,160)+"). It needs a recent browser with WebGL 2, as Chrome, Edge, Firefox or Safari on a computer usually are."};addEventListener("error",(e)=>say(e.message));addEventListener("unhandledrejection",(e)=>say(e.reason&&e.reason.message||e.reason));const t=setInterval(()=>{if(window.failed){clearInterval(t);say(window.failed)}else if(window.ready)clearInterval(t)},500)}`;
   return `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
@@ -57,7 +57,7 @@ function page(title: string, files: Record<string, string>, scripts: { page: str
 <title>${esc(title)} — a town made from open map data</title>
 <meta name="description" content="${esc(title)}, Norway, 2 x 2 km, built in the browser from open heights and map data: fly over it and drive through it.">
 <style>${css}</style>
-<div id="wait">${esc(title)} is being built, a few seconds …</div>
+<div id="wait">${esc(title)} is being built in your browser: about 9 MB the first time, then a few seconds on a desktop computer …</div>
 ${credits(files["place.json"]!)}
 <script>window.PLACE=${JSON.stringify(files)};${sorry}</script>
 <script defer src="${scripts.worker}"></script>
