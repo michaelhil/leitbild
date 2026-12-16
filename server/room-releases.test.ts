@@ -205,7 +205,7 @@ describe("following to a new release", () => {
   const ofPart = (d: SceneDoc, id: string) => ({ is: (d.parts[id] as { is?: string } | undefined)?.is?.split("#")[0],
     look: (d.parts["standing-1"] as { aims?: { look?: unknown } }).aims?.look,
     ends: Object.entries(d.connections ?? {}).flatMap(([w, c]) => [c.a, c.b].filter(e => e.part === id).map(e => w + ":" + e.port)).sort() });
-  test("a removed part's id is never taken while the scene still names it: its look and its cables wait (m-a)", () => {
+  test("a removed part's id is never taken while somebody still looks at it or reaches for it; its cables went with it (m-a)", () => {
     const { catalog } = renamed();
     // a second video wall stays, so the round moves the scene and clears the history; what the scene names of the removed wall waits
     let r = newRoom("00000000-0000-4000-8000-0000000000f1", "T", library.catalog, "demo");
@@ -213,10 +213,10 @@ describe("following to a new release", () => {
     r = roomCommand(r, library.catalog, { id: "parts.remove", args: { part: "wall-display" } }).record;
     const round = currentBuilds(r, catalog).record;
     expect(round.history.map(e => e.command)).toEqual(["builds.current"]);
-    expect(ofPart(round.doc, "wall-display")).toEqual({ is: undefined, look: { part: "wall-display", member: "S_screen" }, ends: ["W019:D_port_power", "W020:D_port_video"] });
+    expect(ofPart(round.doc, "wall-display")).toEqual({ is: undefined, look: { part: "wall-display", member: "S_screen" }, ends: [] });
     const e = refusal(() => roomCommand(round, catalog, { id: "parts.add", args: { release: shipped("wall-display").id, part: "wall-display", x: 5, y: 5 } }));
     expect([e.code, e.message]).toEqual(["duplicate_part", expect.stringContaining("wall-display is still named by ")]);
-    expect(e.message).toContain("standing-1's look and right hand, standing-2's look, cables W019 and W020");
+    expect(e.message).toContain("standing-1's look and right hand, standing-2's look:");
   });
 });
 
