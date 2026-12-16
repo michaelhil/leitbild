@@ -96,7 +96,7 @@ export const isRef = (x: unknown): x is Ref => isObj(x) && str(x.to) && Object.k
 export const refs = (v: unknown): Ref[] => isRef(v) ? [v] : Array.isArray(v) ? v.flatMap(refs) : isObj(v) ? Object.values(v).flatMap(refs) : []
 
 /** Why a value is not what a setting takes; undefined when it is. */
-function misfit(o: Offered, v: unknown): string | undefined {
+export function misfit(o: Offered, v: unknown): string | undefined {
   if (o.list) { const { list: _, ...one } = o, why = Array.isArray(v) ? v.map(x => misfit(one, x)).find(x => x) : ''; return why === undefined ? undefined : 'is a list' + (why && ', of which each ' + why) }
   if (o.values) return o.values.some(x => same(x, v)) ? undefined : 'is one of ' + o.values.map(x => JSON.stringify(x)).join(', ')
   if (o.count !== undefined) return !(Array.isArray(v) && v.length === o.count && v.every(num)) ? 'is ' + o.count + ' numbers' : o.each?.some(([lo, hi], i) => (v[i] as number) < lo || (v[i] as number) > hi) ? 'is ' + o.each.map(l => l.join(' to ')).join(', ') : undefined
