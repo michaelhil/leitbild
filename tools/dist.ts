@@ -334,7 +334,7 @@ if (import.meta.main) {
     try {
       const { verifyRoomRestart } = await import("./deploy-tests/room-restart.ts");
       await verifyRoomRestart(out, startBuiltServer);
-      console.log("room restart: public pins, geometry, scene and operator survived a replacement release");
+      console.log("room restart: the scene, the chair's model and the operator survived a replacement release");
     } catch (e: any) { fail("room restart: " + e.message); }
   }
   const seconds = (performance.now() - t0) / 1000;
