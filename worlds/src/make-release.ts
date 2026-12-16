@@ -1,13 +1,18 @@
 // The release of the generated worlds: one plain page per place that has its built data (worlds/<id>/place.json and ground.bin),
 // written to <out>/worlds/<id>/ by tools/dist.ts (`buildWorlds`), or alone: bun worlds/src/make-release.ts <out folder>.
 // Each page folder: index.html (the credits always on it), page.<hash>.js (the picture, three.js inside), worker.<hash>.js (the
-// builder of the town's squares, as a string the page starts as its worker), place.<hash>.json, ground.<hash>.bin and people/.
+// builder of the town's squares, as a string the page starts as its worker), place.<hash>.json, ground.<hash>.bin, people/ and
+// moves.<hash>.bin: the searches of the visitor's builder (the cars' ways and starts, the people's walks; worlds/src/moves.ts), made
+// here from the committed data so that no visitor waits for them and they can never be older than the rules.
 // Every name but index.html carries its content's hash: Caddy sends .html and .json with no-cache and .js, .bin and .jpg with no
 // cache header at all, so a browser may keep those as long as it likes; a new release names new files. index.html tells the page
 // those names in window.PLACE (plain name -> hashed name), which also makes it the visitor's page (page.ts: the visit controls).
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { gunzipSync, gzipSync } from "node:zlib";
+import { fromSteps } from "./data.ts";
+import { findMoves, packMoves } from "./moves.ts";
 import { attributions, creditBlocks } from "../../viewer/src/credits-read.ts";
 
 const HERE = import.meta.dir, WORLDS = join(HERE, ".."), PEOPLE = join(WORLDS, "people");
@@ -66,6 +71,9 @@ ${credits(files["place.json"]!)}
 `;
 }
 
+/** The heights as the page reads them (page.ts `file`): ground.bin unpacked, each row's steps added up. */
+const heights = (bin: Uint8Array) => { const raw = gunzipSync(bin); return fromSteps(new Int16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2).slice()); };
+
 /** Writes <out>/worlds/<id>/ for every place with built data; returns one line on what was written. */
 export async function buildWorlds(outDir: string): Promise<string> {
   const places = readdirSync(WORLDS).filter((id) => existsSync(join(WORLDS, id, "place.json")) && existsSync(join(WORLDS, id, "ground.bin")));
@@ -73,15 +81,17 @@ export async function buildWorlds(outDir: string): Promise<string> {
   const pageJs = await bundle("page.ts", "esm"), workerJs = `window.WORKER=${JSON.stringify(await bundle("worker.ts", "iife"))};\n`;
   const said: string[] = [];
   for (const id of places) {
-    const dir = join(outDir, "worlds", id), where = await Bun.file(join(WORLDS, id, "where.json")).json() as { title: string };
+    const dir = join(outDir, "worlds", id), where = await Bun.file(join(WORLDS, id, "where.json")).json() as { title: string; cars: number };
     rmSync(dir, { recursive: true, force: true }); mkdirSync(join(dir, "people"), { recursive: true });
     const files: Record<string, string> = {}, put = (name: string, body: Uint8Array | string) => { const as = named(name, body); writeFileSync(join(dir, as), body); return as; };
     for (const f of ["place.json", "ground.bin"]) files[f] = put(f, new Uint8Array(await Bun.file(join(WORLDS, id, f)).arrayBuffer()));
+    const t = performance.now(), found = findMoves(await Bun.file(join(WORLDS, id, "place.json")).json(), heights(new Uint8Array(await Bun.file(join(WORLDS, id, "ground.bin")).arrayBuffer())), where.cars), moves = gzipSync(packMoves(found), { level: 9 });
+    files["moves.bin"] = put("moves.bin", moves); const searched = (performance.now() - t) / 1000;
     for (const f of ["people.json", "people.bin", "skin-f.jpg", "skin-m.jpg"]) files[`people/${f}`] = put(`people/${f}`, new Uint8Array(await Bun.file(join(PEOPLE, f)).arrayBuffer()));
     const scripts = { page: put("page.js", pageJs), worker: put("worker.js", workerJs) };
     writeFileSync(join(dir, "index.html"), page(where.title, files, scripts));
     const bytes = readdirSync(dir, { recursive: true }).map((f) => join(dir, String(f))).filter((f) => statSync(f).isFile()).reduce((n, f) => n + statSync(f).size, 0);
-    said.push(`${id} (${(bytes / 1e6).toFixed(1)} MB, page script ${(pageJs.length / 1e3).toFixed(0)} kB, builder ${(workerJs.length / 1e3).toFixed(0)} kB)`);
+    said.push(`${id} (${(bytes / 1e6).toFixed(1)} MB, moves ${(moves.length / 1e6).toFixed(2)} MB searched in ${searched.toFixed(1)} s (${found.routes.none ? "no traffic: too few crossings" : `${found.routes.cars} cars`}, ${found.walkers.people.length} people), page script ${(pageJs.length / 1e3).toFixed(0)} kB, builder ${(workerJs.length / 1e3).toFixed(0)} kB)`);
   }
   return `the page of ${said.join(", ")} → worlds/`;
 }
