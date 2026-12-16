@@ -59,3 +59,5 @@ ridge = { value = [0.013, 0.24], unit = "m", range = 0.005, class = "assumed", b
 ridge_corners = { value = 20, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
 flash = { value = [0.12, 0.011], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the white flash on the ridge [behind the ridge's front end, radius]." }
 servo_out = { value = 0.44, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where its servos are, along a panel from the boom to the ridge." }
+shoe = { value = [0.02, 0.15, 0.045, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the dark shoe at a panel's foot [from and to behind its front edge, how far up the panel, how much thicker than it]." }
+collar = { value = [0.022, 0.005], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two collars of the shoe round the boom [width, how far they stand out]." }
