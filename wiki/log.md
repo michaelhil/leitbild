@@ -3319,3 +3319,10 @@ no steering on the way to the lorry, 7.8 of 7.8 t on it in 31 s, no page errors;
 **01:00, not released** — The controller, read through the eyes of somebody who picks it up in the guest's round: the line said "or just drive", but no stick or trigger started the run; the round asked for Carry and Tip, for which the
 controller had no button; and it began in neutral, so that the trigger did nothing. Now a stick past half way, a trigger or a button starts a run that waits, on every machine, and in a guest's lesson the controller drives the simple way
 ([driving](77-wheel-loader/driving-and-lessons.md#the-simple-way)). Whether it should is the owner's to say. Escape only lets a guest's round wait; it had stopped the engine.
+
+## 2026-12-16 · The gallery of components is live
+
+dc74605, released at 01:34 on the owner's word, after a full check without a failure (26 min). Looked at on the public site at 1440 × 900 and 390 × 844: 37 pictures, none broken,
+no type of the plant simulation among them; a component opens and Back ends where the gallery stood; an old address of a plant type still opens its facts; no page errors.
+
+- Lesson: a place that has to be kept is read at the moment it is left, not noted from scroll events; the last of them can come when the page has already changed.
