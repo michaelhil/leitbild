@@ -343,6 +343,7 @@ describe("a round of housekeeping", () => {
   }, 120_000);
   test("an edition a package brought along goes with the round that moves its scenes to today's library, and what that lacks is said (renewEmbedded)", async () => {
     const s = await installation(false, true, undefined, [wall]), pack = await s.project("project.export", { project: s.made.project });
+    await s.project("project.rename", { project: s.made.project, name: "Changed since" });
     const got = await s.project("project.import", { package: pack, separateCopy: true });
     expect(got.status).toBe("copied");
     const copy = got.project.scenes[0].id as string, embedded = s.under(join(s.dir, "projects")).find(f => f.endsWith("embedded.json"))!;

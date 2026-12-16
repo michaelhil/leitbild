@@ -159,18 +159,19 @@ export class ProjectStore {
     const pause=()=>new Promise<void>(go=>setTimeout(go,pauseMs).unref?.()), over=()=>stopped() || this.checked!==found;
     // readable only once what it names and whether it opens read-only are known: a scene or version on which either fails is not
     // a scene whose lock names a release that does not open here is read-only, never "on a missing edition"
-    const look=(p:Location,what:string,doc:SceneDoc)=>{
+    // `kept`: the scene as its file has it; the one read here follows the library already, so only the file says what that takes
+    const look=(p:Location,what:string,doc:SceneDoc,kept=doc)=>{
       const scene=sceneView(doc,this.catalog.editions), readOnly=!!pinNotice(doc.lock,this.catalog.editions,this.has), missing=!readOnly && sceneReleases(scene.assets,scene.people).some(pin=>!installed.has(pin));
       found.readable++;
       if(missing) found.missingEdition++;
-      if(readOnly) found.readOnly++; else if(this.loses(p,what,doc)) found.loses++;
+      if(readOnly) found.readOnly++; else if(this.loses(p,what,kept)) found.loses++;
     };
     for(const [ws,p] of [...this.owners]) {
       await pause();
       if(over()) return;
       if(this.owners.get(ws)!==p) continue;
       const stored=this.readable(p,ws); found.scenes++;
-      if(stored) look(p,ws,stored.record.doc);
+      if(stored) look(p,ws,stored.record.doc,this.stored(p,ws).record.doc);
     }
     for(const p of [...this.index.values()]) for(const v of existsSync(join(p.dir,"versions"))?fileIds(join(p.dir,"versions")):[]) {
       await pause();
