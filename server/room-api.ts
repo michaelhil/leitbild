@@ -404,7 +404,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
    *  the stored data's check runs again (when it ran at the start), so that /api/health says what the data is now, and which
    *  round it follows (`selfCheck.round`, `house.round`): after every round, not only
    *  one that wrote, so that a check after the deploy can wait for that number. Rounds repeat only while something is left. */
-  const tidy = () => round ??= keepHouse({ dataDir, catalog, store: projects, viewers: viewersOf, stopped: () => closed }).then(done => {
+  const tidy = () => round ??= keepHouse({ dataDir, catalog, store: projects, stopped: () => closed }).then(done => {
     house = done; round = undefined; rounds++;
     if (checking) void projects.selfCheck(LIMITS.selfCheckPauseMs, () => closed, rounds);
     if (!done.done) later();
@@ -416,8 +416,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
   // store, yes or no, also of what could not be read (server/project-store.ts health); its only numbers are the round and those of
   // the builds and releases (house.kept, library). It hides counts, not timing: how long a check or a round takes grows with the
   // store, as the check at the start did before releases.
-  // `scenesOpen`: the last round left a move for later because someone had the scene open.
-  const health = () => ({ ...projects.health(), ...(house ? { house: { ...(publicMode ? { stay: house.stay > 0, limited: house.limited > 0, kept: house.kept, unread: house.unread, done: house.done, scenesOpen: house.open > 0, ...(house.stopped ? { stopped: house.stopped } : {}) } : { ...house, scenesOpen: house.open > 0 }), round: rounds } } : {}) });
+  const health = () => ({ ...projects.health(), ...(house ? { house: { ...(publicMode ? { stay: house.stay > 0, limited: house.limited > 0, kept: house.kept, unread: house.unread, done: house.done, ...(house.stopped ? { stopped: house.stopped } : {}) } : house), round: rounds } } : {}) });
   return { fetch, /** what was left out because it could not be read, as counts */ health, tidy,
     selfCheck: () => { checking = true; return projects.selfCheck(LIMITS.selfCheckPauseMs, () => closed, rounds); },
     close() { closed = true; for (const stop of [...ends]) stop(); unlock(); } };

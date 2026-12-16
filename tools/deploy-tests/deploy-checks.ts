@@ -190,11 +190,11 @@ for (const [name, stored, ok, detail, back] of [
     expect(`fails: ${name}`, !c.ok && c.detail === detail, c.detail);
     api.stop(true);
   }
-  // a round not done because scenes are open: it waits, says why (yes or no, no count), and fails when the time is up
+  // a round not done: it waits, says so, and fails when the time is up
   {
-    const open = fakeApi(() => 200, () => version.revision, true, { ...STORED, store: { ...store, house: { ...store.house, done: false, scenesOpen: true } } }), said: string[] = [];
+    const open = fakeApi(() => 200, () => version.revision, true, { ...STORED, store: { ...store, house: { ...store.house, done: false } } }), said: string[] = [];
     const c = await verifyStored(`http://127.0.0.1:${open.port}/`, 3000, { say: l => said.push(l) });
-    expect("waits for a round with scenes open and says so", !c.ok && /was not done after 3 s; a round not done: scenes open/.test(c.detail) && said.length === 1 && /scenes open/.test(said[0]!), c.detail + " | " + said.join(" | "));
+    expect("waits for a round that is not done and says so", !c.ok && /was not done after 3 s; a round not done/.test(c.detail) && said.length === 1 && /a round not done/.test(said[0]!), c.detail + " | " + said.join(" | "));
     open.stop(true);
   }
 }

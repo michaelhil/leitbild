@@ -330,7 +330,7 @@ async function judgeStored(u: string, ms: number, ready: (h: any) => boolean, wh
 export function storedWaiting(h: any): string | undefined {
   const house = h?.store?.house, c = h?.store?.selfCheck;
   if (house?.round === undefined) return "no round of housekeeping yet (the first comes ten minutes after the start)";
-  if (house.done !== true && house.stopped === undefined && house.unread !== true) return house.scenesOpen === true ? "a round not done: scenes open (it is tried again ten minutes later)" : "a round not done";
+  if (house.done !== true && house.stopped === undefined && house.unread !== true) return "a round not done";
   if (c?.round !== house.round || c?.done !== true) return "the check after the round is running";
   return undefined;
 }

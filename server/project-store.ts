@@ -22,7 +22,7 @@ export interface StoredScene { portableId: string; sourceRevision: number; recor
 /** What one step of the housekeeping did to a stored scene or named version. `renamed`: names that went to a new name on the
  *  way (a release's earlier names). `why`: of one that stays, why (the notice of a release that does not verify here, or
  *  what of it would be lost). */
-export interface Renewal { state: "same" | "moved" | "stays" | "unreadable" | "open"; limited: number; renamed?: number; why?: string }
+export interface Renewal { state: "same" | "moved" | "stays" | "unreadable"; limited: number; renamed?: number; why?: string }
 /** What an address /workspaces/{id} of a workspace, project or scene resolves to (see ProjectStore.link). */
 export interface LinkTarget { kind:"workspace"|"project"|"scene"; id:string; name:string; path:string; opens:{scene:{id:string;name:string};project:{id:string;name:string};workspace:{id:string;name:string}} }
 interface Location extends ProjectSummary { copiedFrom?:string; dir: string; device: number; inode: number; workspaces: string[] }
@@ -105,6 +105,8 @@ export class ProjectStore {
   private index = new Map<string,Location>();
   private owners = new Map<string,Location>();
   private problems = new Map<string,Kind>();
+  /** When this release began here: an undo history that a new release ends, ends then. */
+  private since = new Date().toISOString();
   private logged = new Set<string>();   // each problem is written to the log once, not on every look
   constructor(private dataDir:string, private catalog:RoomCatalog, private publish:(record:RoomRecord)=>void, private publicMode=false,
     /** what demo.open makes: the demo (a control room), or the small room on a server of a check written for it */
@@ -320,8 +322,19 @@ export class ProjectStore {
     if (this.publicMode && this.sceneCount()>=LIMITS.workspacesMax) throw new ProjectError("full","The public sandbox is full.","Try again later or use a local installation.",503);
     if (allow && !allow()) throw new ProjectError("rate_limited","The creation limit has been reached. Try again later.","Use a workspace or scene you already have, or a local installation.",429);
   }
-  /** `editions`: where its lock's releases are found (an import compares with the package's own staged on top). */
+  /** A scene as everybody sees it: read with the library of today (room-builds.ts), from the first moment of a release. Its
+   *  file is written so at its next change, or by a round. `editions`: where its lock's releases are found (an import compares
+   *  with the package's own staged on top; then it is read as it is stored). */
   private scene(p:Location, ws:string, editions=this.catalog.editions):StoredScene {
+    const s=this.stored(p,ws,editions), record=editions===this.catalog.editions ? this.current(s.record) : s.record;
+    return record===s.record ? s : {...s,sourceRevision:record.doc.version,record};
+  }
+  /** As it is stored when its releases do not verify here, or when something of it would be lost. */
+  private current(record:RoomRecord):RoomRecord {
+    if (this.renewal(record.doc)) return record;
+    try { return currentBuilds(record,this.catalog,this.since).record; } catch(e) { if(!(e instanceof RoomError)) throw e; return record; }
+  }
+  private stored(p:Location, ws:string, editions=this.catalog.editions):StoredScene {
     if (!p.workspaces.includes(ws)) throw missing("scene");
     let raw;
     try { raw=JSON.parse(load(join(p.dir,"scenes",ws+".json"))); }
@@ -378,9 +391,11 @@ export class ProjectStore {
   /** For menus and lists: one unreadable scene must not hide its neighbours. A package or a comparison takes `scenes`, which
    *  refuses, so that nothing is left out of a copy in silence. */
   private readableScenes(p:Location) {return p.workspaces.flatMap(ws=>this.readable(p,ws)??[]);}
-  /** The named versions as a package carries them: {id, name, scene} with the scene of parts. */
+  /** The named versions as a package carries them: {id, name, scene} with the scene of parts, read with the library of today
+   *  as a scene is. */
   private versions(p:Location):NamedVersion[] {
-    return this.storedVersions(p).map(v=>({id:v.id,name:v.name,scene:v.record.doc}));
+    const now=(doc:SceneDoc)=>{ if(this.renewal(doc)) return doc; try { return followDoc(doc,this.catalog).doc; } catch(e) { if(!(e instanceof RoomError)) throw e; return doc; } };
+    return this.storedVersions(p).map(v=>({id:v.id,name:v.name,scene:now(v.record.doc)}));
   }
   private attachment(p:Location) {
     const path=join(p.dir,"assessment.json");
@@ -417,7 +432,7 @@ export class ProjectStore {
       if ((now>LIMITS.sceneInstances && now>=assets(was)) || (bytes>LIMITS.sceneBytes && bytes>=weight(was)))
         throw new RoomError("scene_limit","The scene reached the public storage limit.","Remove objects or continue on a local installation.");
     }
-    return this.writeScene(join(p.dir,"scenes",ws+".json"),{portableId:stored.portableId,sourceRevision:record.doc.version},record,text);
+    return this.current(this.writeScene(join(p.dir,"scenes",ws+".json"),{portableId:stored.portableId,sourceRevision:record.doc.version},record,text));
   }
   edit(ws:string, mutate:(old:RoomRecord)=>RoomRecord) {
     const stored=this.open(ws), record=mutate(stored.record);
@@ -427,24 +442,24 @@ export class ProjectStore {
   watch(look:(text:string)=>void) { watchers.add(look); return ()=>{watchers.delete(look);}; }
   /** Every stored scene and named version, each with the step that brings it to the current builds. `file`: the file a
    *  scene or a named version is stored in, `folder`: the project's folder (its list of embedded editions). */
-  renewals():{scene?:string;file?:string;folder?:string;renew:(look?:boolean)=>Renewal}[] {
+  renewals():{scene?:string;file?:string;folder?:string;renew:()=>Renewal}[] {
     return [...this.index.values()].flatMap(p=>[
-      ...p.workspaces.map(ws=>({scene:ws,file:join(p.dir,"scenes",ws+".json"),renew:(look?:boolean)=>this.renewScene(ws,look)})),
+      ...p.workspaces.map(ws=>({scene:ws,file:join(p.dir,"scenes",ws+".json"),renew:()=>this.renewScene(ws)})),
       ...fileIds(join(p.dir,"versions")).map(v=>({file:join(p.dir,"versions",v+".json"),renew:()=>this.renewVersion(p,v)})),
       {folder:p.dir,renew:()=>this.renewEmbedded(p)}]);
   }
-  /** `look`: someone has the scene open. A move then waits ("open": it would have been written). */
-  private renewScene(ws:string,look=false):Renewal {
-    const p=this.owner(ws), stored=p && this.readable(p,ws);
-    if(!p || !stored) return {state:"unreadable",limited:0};
+  /** Writes what everybody sees already, so nobody who has the scene open notices. */
+  private renewScene(ws:string):Renewal {
+    const p=this.owner(ws);
+    if(!p || !this.readable(p,ws)) return {state:"unreadable",limited:0};
+    const stored=this.stored(p,ws);
     // a scene whose releases do not verify here is read-only: nothing of it is changed, by an edit or by a round (a lost
     // build is followed: renewal)
     const refused=this.renewal(stored.record.doc);
     if(refused) { this.note("releases",ws,new Error(refused)); return {state:"stays",limited:0,why:refused}; }
     try {
-      const {record,limited,counts}=currentBuilds(stored.record,this.catalog);
+      const {record,limited,counts}=currentBuilds(stored.record,this.catalog,this.since);
       if(record===stored.record) return {state:"same",limited:0};
-      if(look) return {state:"open",limited:0};
       this.writeScene(join(p.dir,"scenes",ws+".json"),{portableId:stored.portableId,sourceRevision:record.doc.version},record);
       return {state:"moved",limited,renamed:counts.renamed};
     } catch(e) {

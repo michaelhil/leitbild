@@ -19,8 +19,6 @@ export interface House {
   renamed: number;
   /** Scenes that stay on their builds because something of them would be lost. */
   stay: number;
-  /** Scenes with something to move that someone has open: moved at a later round. An open scene that is current does not count. */
-  open: number;
   /** Builds deleted, and builds kept because a scene, a saved assessment or a package still names them. */
   deleted: number; kept: number;
   /** Why the round ended early, if it did. */
@@ -39,10 +37,10 @@ const files = (dir: string, skip: (path: string) => boolean): string[] => readdi
   return skip(path) ? [] : e.isDirectory() ? files(path, skip) : e.isFile() ? [path] : [];
 });
 
-/** One round. `viewers`: how many pages have a scene open. */
-export async function keepHouse(o: { dataDir: string; catalog: RoomCatalog; store: ProjectStore; viewers: (scene: string) => number; stopped?: () => boolean; log?: (what: object) => void }): Promise<House> {
+/** One round. A scene somebody has open is written too: they see it with the current builds already (project-store.ts, scene). */
+export async function keepHouse(o: { dataDir: string; catalog: RoomCatalog; store: ProjectStore; stopped?: () => boolean; log?: (what: object) => void }): Promise<House> {
   const { dataDir, catalog, store } = o, stopped = o.stopped ?? (() => false), log = o.log ?? (what => console.log(JSON.stringify(what))), archive = catalog.archive;
-  const house: House = { moved: 0, limited: 0, renamed: 0, stay: 0, open: 0, deleted: 0, kept: 0, unread: false, done: false };
+  const house: House = { moved: 0, limited: 0, renamed: 0, stay: 0, deleted: 0, kept: 0, unread: false, done: false };
   // the archive of another data folder (a test, a tool) may be needed by scenes that this one does not hold
   if (!archive || !archive.folder.startsWith(dataDir + sep)) return { ...house, done: true };
   const aside = (path: string) => path === archive.folder || path === join(dataDir, "build");
@@ -55,13 +53,12 @@ export async function keepHouse(o: { dataDir: string; catalog: RoomCatalog; stor
       await pause();
       if (stopped()) return house;
       let r: ReturnType<typeof item.renew>;
-      try { r = item.renew(!!item.scene && o.viewers(item.scene) > 0); } catch (e) {
+      try { r = item.renew(); } catch (e) {
         if ((e as { code?: string }).code === "ENOSPC") throw e;
         console.error("housekeeping:", e); r = { state: "stays", limited: 0 };   // one damaged file stops nobody else
       }
       if (r.state === "moved") house.moved++;
       house.renamed += r.renamed ?? 0;
-      if (r.state === "open") house.open++;
       if (r.state === "stays") house.stay++;
       house.limited += r.limited;
     }
@@ -88,7 +85,7 @@ export async function keepHouse(o: { dataDir: string; catalog: RoomCatalog; stor
       for (const digest of unnamed) { archive.discard(digest); house.deleted++; await pause(); if (stopped()) return house; }
     } finally { unwatch(); }
     house.kept = old.size - house.deleted;
-    house.done = !house.open;
+    house.done = true;
   } catch (e) {
     const full = (e as { code?: string }).code === "ENOSPC";
     house.stopped = full ? "disk" : "error";
