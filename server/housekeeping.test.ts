@@ -15,7 +15,7 @@ import { assetRoles, editions, loadRoomLibrary } from "./room-library.ts";
 import { openPublicRoomLibrary, releaseLibrary } from "./room-public-library.ts";
 import { releasesFolder } from "./room-releases.ts";
 import { canonical, releaseDigest, type Release } from "../shared/components/src/index.ts";
-import { byHand, openFile, readStored, viewOf } from "./test-stored.ts";
+import { byHand, inForm, openFile, readStored, saveFile, viewOf } from "./test-stored.ts";
 import { FLOOR, isPerson, type AssetPart, type PersonPart, type SceneConnection, type SceneDoc } from "../shared/scene.ts";
 import type { SceneView, ViewAsset } from "../shared/scene-view.ts";
 import { HISTORY_CLEARED, newRoom, parseRoom, sceneView, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
@@ -167,7 +167,7 @@ describe("the housekeeping of a start", () => {
     const aged = (id: string) => {
       const d = openFile(file(id));
       d.record.scene.parts["station-a"].pose.J_gone = 0.1;
-      writeFileSync(file(id), JSON.stringify(d)); return readStored(d.record, lib.catalog.editions).doc;
+      saveFile(file(id), d); return readStored(d.record, lib.catalog.editions).doc;
     };
     return { dir, lib, rig, desk, get, post, state, viewAt, project, made, scene, file, aged, under, api: () => api, archived: (d: string) => existsSync(join(folder, d)),
       restart() { api.close(); api = createRoomApi({ dataDir: dir, catalog: lib.catalog, publicMode }); }, close() { api.close(); } };
@@ -251,7 +251,7 @@ describe("the housekeeping of a start", () => {
     await s.project("project.save", { project: s.made.project, scene: s.scene, name: "Then" });
     s.aged(s.scene);
     const version = s.under(join(s.dir, "projects")).find(f => f.includes("/versions/"))!, v = byHand(JSON.parse(readFileSync(version, "utf8")));
-    v.scene.parts["station-a"].pose.J_gone = 0.1; writeFileSync(version, JSON.stringify(v));
+    v.scene.parts["station-a"].pose.J_gone = 0.1; writeFileSync(version, JSON.stringify(inForm(v)));
     const pack = await s.project("project.export", { project: s.made.project });
     expect([Object.keys(pack).sort(), JSON.stringify(pack.project.versions).includes("J_gone")]).toEqual([["format", "project"], false]);
     s.restart();

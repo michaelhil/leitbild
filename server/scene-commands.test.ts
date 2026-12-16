@@ -14,7 +14,7 @@ import { aimModes } from "../shared/person-aims.ts";
 import type { AssetPart, WorkstationPart } from "../shared/scene.ts";
 import runtimeScene from "../assets/manikin/params/runtime-scene.toml";
 import { windowOf } from "../shared/scene-view.ts";
-import { byHand, viewOf } from "./test-stored.ts";
+import { byHand, inForm, viewOf } from "./test-stored.ts";
 import { footprint } from "../shared/room-geometry.ts";
 import { insideRoom } from "../shared/room-shape.ts";
 import { kindName, sceneWords } from "../shared/scene-words.ts";
@@ -189,7 +189,7 @@ describe("room.set on the room's parts", () => {
   test("a finding of a connection is listed once (m-f); an end whose part has gone waits and is none", () => {
     const r = empty(), raw = byHand(JSON.parse(storedRecord(r).text));
     raw.scene.connections = { W001: { a: { part: "nowhere", port: "D_port" }, b: { part: "room", port: "D_port" }, carrier: "cable-a" } };
-    const e = refusal(() => parseRoom(JSON.stringify(raw), library.catalog.editions));
+    const e = refusal(() => parseRoom(JSON.stringify(inForm(raw)), library.catalog.editions));
     expect([e.message.split("untyped part").length - 1, e.message.includes("nowhere")]).toEqual([1, false]);
   });
 });
@@ -349,9 +349,11 @@ describe("a stored scene that is malformed is reported, never thrown on (REVIEW-
   test("malformed aims", () => {
     const base = byHand(JSON.parse(storedRecord(newRoom("00000000-0000-4000-8000-0000000000f2", "T", library.catalog, "demo")).text));
     const standing = Object.entries(base.scene.parts).find(([, p]) => (p as { kind?: string }).kind === "person" && (p as { aims?: unknown }).aims)![0];
-    for (const bad of [true, { look: true }, { look: { part: "x" } }, { left_hand: { mode: "point" } }, { feet: {} }]) {
-      const d = structuredClone(base);
-      d.scene.parts[standing].aims = bad;
+    // each as the form holds it (reaches), which the reader takes back as the aims true, { look: true }, { look: { part: "x" } },
+    // { left_hand: { mode: "point" } } and { feet: {} } (shared/person-aims.ts aimsOf)
+    for (const bad of [true, { look: true }, { look: { part: "x" } }, { left_hand: { point: true } }, { feet: {} }]) {
+      const d = inForm(structuredClone(base));
+      d.arranged.parts[standing].set.reaches = bad;
       const e = refusal(() => parseRoom(JSON.stringify(d), library.catalog.editions));
       expect([e.code, e.message]).toEqual(["invalid_scene", expect.stringContaining(standing + ": aims is")]);
     }

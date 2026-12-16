@@ -68,6 +68,10 @@ const fileIds = (dir:string) => {
 };
 /** A scene file's text around the record's own (storedRecord). */
 const storedText = ({portableId,sourceRevision}:Omit<StoredScene,"record">, record:string) => JSON.stringify({portableId,sourceRevision}).slice(0,-1)+",\"record\":"+record+"}";
+/** The text of a scene file: its record as stored (storedRecord), under its portable id at its source revision. */
+export const sceneFile = (head:Omit<StoredScene,"record">, record:RoomRecord, text=storedRecord(record).text) => storedText(head,text);
+/** The text of a named version's file: its id, its name and the scene as a scene file holds it (shared/scene-form.ts). */
+export const versionFile = (v:{id:string;name:string}, doc:SceneDoc) => JSON.stringify({id:v.id,name:v.name,...written(doc)});
 /** A stored scene as a package and compare take it: its scene of parts under its portable id, at its source revision. */
 const portable = (s:StoredScene):SceneDoc => ({...s.record.doc,id:s.portableId,version:s.sourceRevision});
 const notInDemo = () => new ProjectError("not_here","The demo workspace holds only each browser's own demo scene.","Make a workspace with workspace.create and work there.",403);
@@ -314,22 +318,21 @@ export class ProjectStore {
   private writeScene(file:string, head:{portableId:string;sourceRevision:number}, record:RoomRecord, text?:string):RoomRecord {
     text??=storedRecord(record).text;
     const read=parseRoom(text,this.catalog.editions);
-    atom(file,storedText(head,text));
+    atom(file,sceneFile(head,record,text));
     return read;
   }
-  /** The one writer of a named version's file: its id, its name and the scene as a scene file holds it (shared/scene-form.ts,
-   *  written), under the scene's portable id at its source revision, in one atomic write, checked as it is read. */
+  /** The one writer of a named version's file (versionFile), in one atomic write, checked as it is read. */
   private writeVersion(file:string, v:{id:string;name:string}, doc:SceneDoc) {
-    const form=written(doc);
-    this.versionRecord(form);
-    write(file,{id:v.id,name:v.name,...form});
+    const text=versionFile(v,doc);
+    this.versionRecord(JSON.parse(text));
+    atom(file,text);
   }
   /** A named version's scene as a stored scene's is read (parseRoom: the form, the room's shape). Throws when it
    *  is not well formed. */
   private versionRecord(raw:unknown):RoomRecord {
-    if(!object(raw) || !(object(raw.scene) || (object(raw.arranged) && object(raw.told)))) throw new RoomError("invalid_scene","The named version holds no scene.","Recover a complete copy of this version.");
-    const {scene,arranged,told}=raw as Record<string,unknown>, version=((told??scene) as {version?:unknown}).version;
-    return parseRoom(JSON.stringify({scene,arranged,told,history:[],historyStart:Number.isSafeInteger(version)?version:0}),this.catalog.editions);
+    if(!object(raw) || !object(raw.arranged) || !object(raw.told)) throw new RoomError("invalid_scene","The named version holds no scene.","Recover a complete copy of this version.");
+    const {arranged,told}=raw as Record<string,unknown>, version=(told as {version?:unknown}).version;
+    return parseRoom(JSON.stringify({arranged,told,history:[],historyStart:Number.isSafeInteger(version)?version:0}),this.catalog.editions);
   }
   /** The named versions as they are stored: each with its scene's record. */
   private storedVersions(p:Location) {

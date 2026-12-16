@@ -2,7 +2,7 @@
 // exports, imports, compares and replays its assessments, although no command of this release writes `content`.
 // Records with `content` are made by hand here, as a later release would write them.
 import { testEditions } from "./test-editions.ts";
-import { openFile, repack, unpack, viewOf } from "./test-stored.ts";
+import { inForm, openFile, repack, unpack, viewOf } from "./test-stored.ts";
 import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -67,7 +67,7 @@ function installation() {
       const next = { ...record.scene, version, content: content as SceneContent };
       record.history.push({ version, command: "content.set", key: "content", back: wayBack(next, record.scene) });
       record.scene = next;
-      writeFileSync(file, JSON.stringify({ ...doc, sourceRevision: version, record }));
+      writeFileSync(file, JSON.stringify({ ...doc, sourceRevision: version, record: inForm(record) }));
     },
   };
 }

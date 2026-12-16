@@ -1,7 +1,7 @@
 // The undo history's bounds (campaign B1): a public scene is never locked by its own history, the stored file stays small, and
 // what is stored opens in the releases before this one. Both wrong ways to do it (data review S7) are held here as refused.
 import { testEditions } from "./test-editions.ts";
-import { byHand, openFile, readStored } from "./test-stored.ts";
+import { byHand, inForm, openFile, readStored, saveFile } from "./test-stored.ts";
 import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -96,7 +96,7 @@ describe("the undo history of a stored scene", () => {
     const s = await publicScene(), start = s.stored();
     let r: RoomRecord = readStored(start.record, catalog.editions);
     for (let n = 0; n < 190; n++) r = edit(r, 6, n);
-    writeFileSync(s.file, JSON.stringify({ ...start, sourceRevision: r.doc.version, record: fileOf(r) }));
+    writeFileSync(s.file, JSON.stringify({ ...start, sourceRevision: r.doc.version, record: inForm(fileOf(r)) }));
     expect(statSync(s.file).size).toBeGreaterThan(1024 * 1024);
     expect((await s.command("undo")).ok).toBe(true);
     expect((await s.command("layer.set", { raised_floor: { void: 0.3 } })).ok).toBe(true);
@@ -106,12 +106,12 @@ describe("the undo history of a stored scene", () => {
     const s = await publicScene(), start = s.stored();
     const empty = readStored(start.record, catalog.editions).doc;
     const scene = boxes(empty, [{ id: "huge", label: "x".repeat(LIMITS.sceneBytes), x: 1, y: 1 }, { id: "box-a", label: "Box", x: 3, y: 3 }]);
-    writeFileSync(s.file, JSON.stringify({ ...start, record: { scene, history: [] } }));
+    saveFile(s.file, { ...start, record: { scene, history: [] } });
     expect((await s.command("parts.move", { part: "box-a", x: 3.55555 })).error.code).toBe("scene_limit");
     expect((await s.command("parts.remove", { part: "huge" })).ok).toBe(true);
     expect((await s.command("parts.move", { part: "box-a", x: 3.5 })).ok).toBe(true);
     const many = boxes(empty, Array.from({ length: LIMITS.sceneInstances }, (_, n) => ({ id: "box-" + n, label: "Box", x: 1 + n % 60 / 10, y: 1 + n % 40 / 10 })));
-    writeFileSync(s.file, JSON.stringify({ ...start, record: { scene: many, history: [] } }));
+    saveFile(s.file, { ...start, record: { scene: many, history: [] } });
     expect((await s.command("parts.add", { release: box.id, x: 2, y: 2 })).error.code).toBe("scene_limit");
     expect((await s.command("parts.move", { part: "box-1", x: 2 })).ok).toBe(true);
   });

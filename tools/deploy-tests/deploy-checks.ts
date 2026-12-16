@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, statSync, mkdtempSync, symlinkSync, writeFil
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { verifySite, routeProbe, switchBackRefusal, wipeGuard, flagsRefusal, FIRST_ROLLOUT, HEALTH_MS } from "../deploy.ts";
+import { verifySite, routeProbe, switchBackRefusal, FIRST_ROLLOUT, HEALTH_MS } from "../deploy.ts";
 import { READS, currentVersion } from "../version.ts";
 import { serveFolder } from "../dist.ts";
 
@@ -202,25 +202,6 @@ for (const [name, stored, ok, detail, back] of [
   const t = await run("   ... and a target without a list (the release before step 5) is checked for instances.move", s, today);
   expect("without a list: instances.move asked for", t.get("server: public scene command catalogue")?.ok === false && /missing/.test(t.get("server: public scene command catalogue")?.detail ?? ""), t.get("server: public scene command catalogue")?.detail);
   s.server.stop(true); api.stop(true);
-}
-// 13. --wipe-old-data: HEAD the live revision, the live store scene-1 and clean, oldData kept, the old folder present; and the
-//     flags of dist/version.json equal the command line
-{
-  console.log("13. the deploy's side of --wipe-old-data");
-  const words = (w: object) => ({ ...STORED, data: "scene-1", oldData: "kept", oldFolder: "present", ...w });
-  const site = (w: object) => { const api = fakeApi(() => 200, () => version.revision, true, words(w)); return { api, s: serveFolder(dist, "/", { api: `http://127.0.0.1:${api.port}` }) }; };
-  const head = { revision: version.revision, dirty: false };
-  const guard = async (w: object, h = head) => { const { api, s } = site(w); try { return await wipeGuard(`${s.origin}/`, h); } finally { s.server.stop(true); api.stop(true); } };
-  expect("allowed: HEAD live, scene-1 clean, kept, present", (await guard({})) === null);
-  for (const ok of ["intent, untouched", "refused"]) expect(`allowed with oldData "${ok}"`, (await guard({ oldData: ok })) === null);
-  expect("refused: HEAD is not the live revision", /HEAD is 0000000, the live release is/.test((await guard({}, { revision: "0000000", dirty: false })) ?? ""));
-  expect("refused: HEAD with uncommitted changes", /uncommitted/.test((await guard({}, { ...head, dirty: true })) ?? ""));
-  expect("refused: the live data folder is not scene-1", /not scene-1/.test((await guard({ data: undefined })) ?? ""));
-  expect("refused: the live store is not clean", /not clean/.test((await guard({ store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, unreadable: true } } })) ?? ""));
-  for (const no of ["wiped", "wiping", "interrupted", "facts unreadable", "facts incomplete"]) expect(`refused with oldData "${no}"`, /oldData/.test((await guard({ oldData: no })) ?? ""));
-  expect("refused: the old folder absent", /oldFolder "absent"/.test((await guard({ oldFolder: "absent" })) ?? ""));
-  expect("flags: dist/version.json with the wipe and the flag", flagsRefusal({ wipe: ["rooms"] }, true) === null && flagsRefusal({}, false) === null);
-  expect("flags: refused when dist/version.json and the command line differ, either way", /lacks --wipe-old-data/.test(flagsRefusal({ wipe: ["rooms"] }, false) ?? "") && /has --wipe-old-data/.test(flagsRefusal({}, true) ?? ""));
 }
 rmSync(oldDist, { recursive: true, force: true });
 console.log(`\ndeploy checks test: ${pass} passed, ${fail} failed`);

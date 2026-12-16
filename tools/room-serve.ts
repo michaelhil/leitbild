@@ -16,6 +16,7 @@ import { demoFiles } from "./demo-files.ts";
 import { componentsPage } from "./room-dist.ts";
 import { ROOT } from "./timeline.ts";
 import { STORE } from "../server/store-facts.ts";
+import { convertStore } from "../server/convert-store.ts";
 
 /** Pages of the local installation may frame any https page and loopback http (live screen content, §3.12). */
 export const LOCAL_FRAME_POLICY = "frame-src https: http://127.0.0.1:* http://localhost:*";
@@ -103,9 +104,13 @@ if (import.meta.main) {
     process.exit(0);
   }
   const flag = (key: string) => { const index = process.argv.indexOf(key); return index >= 0 ? process.argv[index+1] : undefined; };
-  // the store is <data>/scene-1, as on the public site (server/store-facts.ts); the store of the releases before step 5,
-  // work/room-layout, is never opened or deleted here: the owner deletes it by hand when he wants
+  // the store is <data>/scene-2, as on the public site (server/store-facts.ts), made once from <data>/scene-1 when it is not
+  // there yet (server/convert-store.ts); the store of the releases before step 5, work/room-layout, is never opened or
+  // deleted here: the owner deletes it by hand when he wants
   const data = resolve(flag("--data") ?? join(ROOT, "work", "synergon-data")), dataDir = join(data, STORE), old = join(ROOT, "work", "room-layout");
+  // with the library, never without one: an empty library would take every part
+  const converted = process.argv.includes("--empty-library") ? undefined : await convertStore(data, async folder => (await loadRoomLibrary(join(folder, "build"))).catalog);
+  if (converted) console.log("Converted the store of the releases before into " + dataDir + ": " + JSON.stringify(converted));
   const service = await serveRoom({ port: Number(flag("--port") ?? 4173), dataDir, emptyLibrary: process.argv.includes("--empty-library") });
   console.log("Room editor", service.url.href, "· data", dataDir);
   if (existsSync(old)) console.log("The store of the releases before rooms were made of parts is still at " + old + ". Nothing reads it; delete it by hand when you want.");

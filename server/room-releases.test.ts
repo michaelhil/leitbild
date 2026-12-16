@@ -4,7 +4,7 @@
 import { answers } from "./scene-answers.ts";
 import { toDoc, toScene } from "../shared/scene-form.ts";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { openFile, viewOf } from "./test-stored.ts";
+import { openFile, saveFile, viewOf } from "./test-stored.ts";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -239,7 +239,7 @@ describe("a store", () => {
   test("the public health says yes or no of a scene the library takes something from, before and after its next change, and of one it cannot read", async () => {
     const s = await installation();
     const d = s.stored(s.scene);
-    ghostIn(d.record); writeFileSync(s.file(s.scene), JSON.stringify(d));
+    ghostIn(d.record); saveFile(s.file(s.scene), d);
     const other = (await s.post("projects/command", { id: "project.scene", args: { project: s.made.project, template: "demo" } })).scene as string;
     s.api.close();
     const pub = createRoomApi({ dataDir: s.dir, catalog: s.lib.catalog, publicMode: true });
@@ -271,7 +271,7 @@ describe("a store", () => {
   test("a part of an edition with no build here: the scene opens without it and says so, every command and read answers, and reading writes nothing (REVIEW-D m4)", async () => {
     const s = await installation();
     const bad = s.stored(s.scene), ghost = ghostIn(bad.record);
-    writeFileSync(s.file(s.scene), JSON.stringify(bad));
+    saveFile(s.file(s.scene), bad);
     const text = readFileSync(s.file(s.scene), "utf8"), command = (id: string, args: object = {}) => s.post("scenes/" + s.scene + "/command", { id, args });
     const state = await s.state(s.scene);
     expect([state.id, ghost in state.parts]).toEqual([s.scene, false]);
@@ -298,7 +298,7 @@ describe("a store", () => {
     expect(uses(s.stored(s.scene).record.scene)).toContain("video-wall@1");
     // the one demo scene of a visitor: reset to the furnished default of today's library each time it is opened
     const own = (await s.post("projects/command", { id: "demo.open", args: {} })).scene as string;
-    const ownBad = s.stored(own), ghost = ghostIn(ownBad.record); writeFileSync(s.file(own), JSON.stringify(ownBad));
+    const ownBad = s.stored(own), ghost = ghostIn(ownBad.record); saveFile(s.file(own), ownBad);
     expect((await s.get("scenes/" + own + "/meta")).lost.what.join(" ")).toContain(ghost);
     const reset = await s.post("projects/command", { id: "demo.open", args: { scene: own } });
     expect(reset).toMatchObject({ scene: own, reset: true });

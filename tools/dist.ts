@@ -1,14 +1,11 @@
-// bun run dist [--out dist] [--no-verify] [--strict-wiki] [--wipe rooms]
+// bun run dist [--out dist] [--no-verify] [--strict-wiki]
 // Build the self-contained public site for the existing Caddy root: the homepage, the room editor, the agent
 // guide, immutable library editions, the rig's model (checked by the deploy), the wiki and the public screening
 // source. server/server.js is the public scene API (server/room-public.ts). Caddy refuses the server/ tree. The
 // local proxy below mirrors these routes. Unless --no-verify is given, exercise the installed bundle in Chromium
 // and test release replacement with disposable scene data. Private project stores are outside this build.
 // version.json's server block names the scene commands the release serves (`commands`, read by the deploy's checks of a
-// release, and of the release a failed deploy goes back to). `--wipe rooms` (from `bun run check --wipe rooms`, which only
-// `bun run deploy --wipe-old-data` passes) writes "wipe": ["rooms"] into version.json: the release then wipes the old data
-// folder once (server/store-facts.ts). Never from the environment. server/store-facts.js is the administrator's command for the
-// same wipe, bundled under the same rules as the server.
+// release, and of the release a failed deploy goes back to).
 // The asset renderer (viewer/index.html, tools/serve.ts) is a tool and not in the release.
 import { mkdirSync, rmSync, writeFileSync, copyFileSync, existsSync, readdirSync, statSync, readFileSync, mkdtempSync } from "node:fs";
 import { join, extname, normalize, sep } from "node:path";
@@ -23,6 +20,7 @@ import { buildRoomRelease, verifyDisposableRoom } from "./room-dist.ts";
 import { currentVersion } from "./version.ts";
 import { readScene } from "./scene-read.ts";
 import { SCENE_FORMAT } from "../shared/scene.ts";
+import { STORE } from "../server/store-facts.ts";
 
 const TYPES: Record<string, string> = { ".txt": "text/plain; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".glb": "model/gltf-binary", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".gif": "image/gif", ".webp": "image/webp", ".wasm": "application/wasm", ".ktx2": "image/ktx2", ".bin": "application/octet-stream" };
 
@@ -72,8 +70,8 @@ export function serveFolder(dir: string, base = "/", opts: { api?: string; idleT
 
 /** Bundles the public service into `<out>/server/server.js` (one file, for Bun). Refuses a bundle that takes code from anywhere but server/ and shared/
  *  (no viewer code, no npm package) or that keeps an import the Bun runtime does not provide itself (bun, bun:*, Node's built-in modules). */
-export function buildServer(out: string, entry = "server/room-public.ts", name = "server.js"): { file: string; bytes: number; modules: number } {
-  const file = join(out, "server", name), tmp = mkdtempSync(join(tmpdir(), "synergon-dist-")), meta = join(tmp, "meta.json");
+export function buildServer(out: string, entry = "server/room-public.ts"): { file: string; bytes: number; modules: number } {
+  const file = join(out, "server", "server.js"), tmp = mkdtempSync(join(tmpdir(), "synergon-dist-")), meta = join(tmp, "meta.json");
   try {
     const r = spawnSync(process.execPath, ["build", entry, "--target=bun", `--outfile=${file}`, `--metafile=${meta}`], { cwd: ROOT, encoding: "utf8" });
     if (r.status !== 0) throw new Error(`bun build ${entry} failed:\n${(r.stderr || r.stdout).trim()}`);
@@ -156,15 +154,12 @@ if (import.meta.main) {
   if (manifest.build.partial) { console.error(`error: the current build is partial (only ${manifest.build.only.join(", ")}). Run a full "bun run build" first.`); process.exit(1); }
   if (manifest.missing.length) { console.error(`error: components without geometry and not declared omitted: ${manifest.missing.join(", ")}`); process.exit(1); }
 
-  const version: ReturnType<typeof currentVersion> & { server?: Awaited<ReturnType<typeof buildRoomRelease>> & { commands: string[] }; wipe?: string[] } = currentVersion({ buildDir, asset });
+  const version: ReturnType<typeof currentVersion> & { server?: Awaited<ReturnType<typeof buildRoomRelease>> & { commands: string[] } } = currentVersion({ buildDir, asset });
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, "asset"), { recursive: true });
   let serverBuild: ReturnType<typeof buildServer>;
-  const wipe = opt("--wipe");
-  if (wipe !== undefined && wipe !== "rooms") { console.error("error: --wipe takes the folder name rooms, nothing else"); process.exit(2); }
-  try { serverBuild = buildServer(out); buildServer(out, "server/store-facts.ts", "store-facts.js"); } catch (e: any) { console.error(`error: ${e.message}`); process.exit(1); }
+  try { serverBuild = buildServer(out); } catch (e: any) { console.error(`error: ${e.message}`); process.exit(1); }
   version.server = { ...await buildRoomRelease(out, version.revision), commands: (await import("../shared/room-commands.ts")).roomCommands.map((c) => c.id) };
-  if (wipe) version.wipe = [wipe];
   console.log(`room: bundled the homepage, the room editor and ${version.server.releases.length} verified editions`);
   console.log(`server: bundled the public scene API into server/server.js (${serverBuild.modules} modules from server/ and shared/, ${serverBuild.bytes.toLocaleString("en")} bytes); version.json server.format ${version.server.format}`);
   // the model the deploy checks by size and SHA-256 (version.json model)
@@ -222,8 +217,7 @@ if (import.meta.main) {
         else if (health.format !== SCENE_FORMAT || health.format !== version.server!.format) errors.push(`server: health reports format ${health.format}, version.json says ${version.server!.format}`);
         else if (health.mode !== "local") errors.push(`server: health reports mode ${health.mode}, expected local`);
         else if (health.revision !== version.revision) errors.push(`server: health reports revision ${health.revision}, version.json says ${version.revision}`);
-        // with --wipe rooms the server tries the wipe and refuses it here: a fresh folder outside a release layout has nothing to wipe
-        else if (health.data !== "scene-1" || health.oldData !== (wipe ? "refused" : "kept") || health.oldFolder !== "absent") errors.push(`server: health reports the data folder ${health.data}, oldData ${health.oldData}, oldFolder ${health.oldFolder}; expected scene-1, ${wipe ? "refused" : "kept"}, absent on a fresh data folder`);
+        else if (health.data !== STORE) errors.push(`server: health reports the data folder ${health.data}, expected ${STORE}`);
         const commands: any = await (await fetch(`${origin}${base}api/commands`, { signal: AbortSignal.timeout(10000) })).json().catch(() => null);
         if (JSON.stringify((commands?.commands ?? []).map((c: any) => c.id).sort()) !== JSON.stringify([...version.server!.commands].sort())) errors.push("server: api/commands differs from version.json's server.commands");
         const wsList: any = await (await fetch(`${origin}${base}api/workspaces`, { signal: AbortSignal.timeout(10000) })).json().catch(() => null);

@@ -372,12 +372,12 @@ const DESIGN_PREFIX = layerKey(DESIGN) + "/", designKey = (object: string) => DE
  *  its undo history. What the library says of it is not asked here: the store reads it with the library of today
  *  (server/scene-today.ts), which takes out what a component no longer has. */
 export function parseRoom(text: string, _editions?: RoomEditions): RoomRecord {
-  let raw: { scene?: SceneDoc; arranged?: unknown; told?: unknown; history?: Change[]; historyStart?: number } | null;
+  let raw: { arranged?: unknown; told?: unknown; history?: Change[]; historyStart?: number } | null;
   // a file without a record, or no JSON at all, is reported, never thrown on (REVIEW-D m3)
   try { raw = JSON.parse(text); } catch { raw = null; }
   const malformed = () => new RoomError("invalid_scene", "The stored room or its history is incomplete.", "Recover a complete copy of this scene.");
-  // A file written before scenes had one form holds the room document itself; it is written in the form at its next change.
-  let d = raw?.scene;
+  // the form alone: what the releases before wrote otherwise was converted once (server/convert-store.ts)
+  let d: SceneDoc | undefined;
   if (raw?.arranged !== undefined) {
     // A cable, a tray's name or a picture whose thing has gone waits for it; until changes take them along that is no fault.
     const wrong = faults(raw.arranged).filter(f => f.code !== "no-part");

@@ -45,10 +45,9 @@ export interface Version {
  *  release imports it). Export is local only, and the public site has no named version (deployment.md, going back).
  *
  *  One exception without a name (step 5, rooms made of parts; decision D-61's note): a release may keep its store in a folder the
- *  release before never opens. Step 5 keeps it in <data>/scene-1 with <data>/store-facts.json beside it (server/store-facts.ts);
- *  the release before reads and writes only <data>/rooms, which step 5 never writes. So a failed step 5 deploy can always go back
- *  to a store as it was, and READS and WRITES stay empty. The old folder is wiped only by the one flag after the owner has
- *  accepted the release (`bun run deploy --wipe-old-data`). */
+ *  release before never opens, named for what it holds (server/store-facts.ts). This release keeps it in <data>/scene-2, made at
+ *  its first start from <data>/scene-1, which it never writes (server/convert-store.ts); the release before reads and writes only
+ *  <data>/scene-1. So a failed deploy can always go back to a store as it was, and READS and WRITES stay empty. */
 export const READS: string[] = [];
 /** The names of READS that this release may write. */
 export const WRITES: string[] = [];
