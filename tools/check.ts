@@ -164,6 +164,7 @@ if (!own) for (const [name, dir, what] of [
   ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed"],
   ["simulations", "./simulations", "a pump against two measured trips of a plant, its energy account, its step size, values that cannot be"],
   ["server", "server", "scenes and projects over HTTP and MCP, undo, people and their reports, live content, cabling, the viewing check, packages, housekeeping, a scene read with the library of today and the floor datum of every shipped release; the public server's limits and guards, streams, release switch"],
+  ["worlds", "worlds/src", "the generated worlds: a visitor's traffic and walks read from the release's stored searches equal the builder's own search, byte for byte; a place with too few crossings has no traffic; the number of cars comes from the place"],
   ["viewer", "viewer/src", "reconnect rules: backoff, one resync, wakes, no reconnect after disconnect (Leitbild's cases); the person's crease weights and pore pattern equal their reference implementations"],
 ] as const) {
   const r = await bunTest(...dir.split(" ").map((d) => join(ROOT, d))), out = lines(r);
