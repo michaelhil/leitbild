@@ -16,6 +16,11 @@ lamp_at = { value = 0.30, unit = "ratio", range = 0.1, class = "assumed", basis 
 lamp_corners = { value = 16, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
 
 # the outer wing at five places from the boom to the end: the front edge is straight, the taper is all in the rear edge, the last 0.25 is raked back and turned up
+screw = { value = [0.0045, 0.0012, 0.728], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: dark screws over the booms that hold the wing [radius, height, from the middle]." }
+screws = { value = [0.14, 0.30, 0.46, 0.62], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where they are, as shares of the wing's depth." }
+knob = { value = [0.011, 0.011, 0.805], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the orange knob under each outer wing that lets it go [radius, height, from the middle]." }
+knob_at = { value = 0.30, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where it is, as a share of the depth." }
+
 [outer]
 out = { value = [0.75, 1.85, 1.95, 2.03], unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From the middle; the first is where the middle wing ends, over the boom. The fifth place is the end, which the span gives, less the lamp on it." }
 back = { value = [0.0, 0.0, 0.034, 0.092, 0.172], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: how far the front edge lies behind that of the middle wing. Straight, then raked by 35 degrees on average, in a curve." }
@@ -34,6 +39,11 @@ axis = { value = 0.79, unit = "ratio", range = 0.01, class = "assumed", basis = 
 most = { value = 25, unit = "deg", range = 5, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Each way." }
 
 # a roof: each panel runs from the end of a boom up and inwards to the ridge in the middle
+servo = { value = [0.060, 0.024, 0.013, 1.45], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the hump of the servo under the wing [long, wide, how far it stands out, from the middle]." }
+servo_at = { value = [0.52, 0.80], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: middle of the hump, and the horn on the flap, as shares of the depth. The tail has the same." }
+horn = { value = [0.010, 0.0028, 0.017], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the horn by which a flap is moved [long, thick, how far it stands out]." }
+rod = { value = [0.0014, 0.007], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rod from servo to horn [radius, how far before the horn it ends: that much the horn swings]." }
+
 [tail]
 swept = { value = 0.06, unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "How much farther back the ridge lies: from above a shallow arrow." }
 high = { value = 0.462, unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "From the booms' axis up to the ridge: the panels rise by 32 degrees." }
@@ -48,3 +58,4 @@ most = { value = 25, unit = "deg", range = 5, class = "assumed", basis = "cross_
 ridge = { value = [0.013, 0.24], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the yellow cover over the joint of the two panels [radius, length]." }
 ridge_corners = { value = 20, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
 flash = { value = [0.12, 0.011], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the white flash on the ridge [behind the ridge's front end, radius]." }
+servo_out = { value = 0.44, unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where its servos are, along a panel from the boom to the ridge." }

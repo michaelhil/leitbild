@@ -4,7 +4,7 @@ import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { lens } from "../../../generator/lens.ts";
 import { propeller, type Station } from "../../../generator/rotor.ts";
-import { aim, mix, ringOf, turned } from "../../../generator/skin.ts";
+import { aim, around, bends, hex, mix, ringOf, turned } from "../../../generator/skin.ts";
 import { point } from "../../../generator/wing.ts";
 import { laid, pair, x } from "./lib/place.ts";
 import { outer } from "./lib/planform.ts";
@@ -28,7 +28,12 @@ function pod(c: Ctx): Part[] {
   const opening = Array.from({ length: steps + 1 }, (_, i) => between(at - r * Math.cos((Math.PI * i) / steps))), all = [...rows.filter((q) => Math.abs(q[0] - at) > r + c.p("pod.seam")), ...opening].sort((a, b) => a[0] - b[0]);
   const [ri, ro, low, top] = c.arr("pod.collar") as [number, number, number, number], [back, cr, ch, stands] = c.arr("pod.cap") as [number, number, number, number], segments = c.p("pod.collar_corners");
   if (!(low > high)) throw new Error("the collar has to lie above the middle of the ball");
-  return [k.part(SHELL, k.loft(all.map((q) => section(c, q)), { crease: 40 })), k.part(BLACK, k.translate(ringOf(k, ri, ro, low, top, segments), [x(c, at), 0, 0])),
+  // a place on the skin, round from the lowest line, and the way out of it
+  const power = 2 / c.p("pod.square"), bent = (v: number) => Math.sign(v) * Math.abs(v) ** power, on = (back: number, a: number): Vec3 => { const [, half, lowest, highest] = between(back); return [x(c, back), half * bent(Math.sin(a)), (lowest + highest) / 2 - ((highest - lowest) / 2) * bent(Math.cos(a))]; };
+  const [h0, h1, step] = c.arr("pod.hatch") as Vec3, wide = c.p("pod.hatch_wide"), n = Math.round((h1 - h0) / step), m = Math.round(n / 2), line = [...Array.from({ length: n }, (_, i) => on(mix(h0, h1, i / n), Math.PI - wide)), ...Array.from({ length: m }, (_, i) => on(h1, Math.PI + mix(-wide, wide, i / m))), ...Array.from({ length: n }, (_, i) => on(mix(h1, h0, i / n), Math.PI + wide)), ...Array.from({ length: m + 1 }, (_, i) => on(h0, Math.PI + mix(wide, -wide, i / m)))];
+  const [lr, lh, off] = c.arr("pod.latch") as Vec3, latches = (c.arr("pod.latches") as number[]).map((back) => { const at = on(back, Math.PI - wide), next = on(back, Math.PI - wide - off / Math.abs(at[1])), way: Vec3 = [0, at[2] - next[2], next[1] - at[1]]; return aim(k, k.cylinder(lr, 2 * lh, { segments, bevel: lh / 3 }), [next[0], next[1] - (way[1] * lh) / Math.hypot(...way), next[2] - (way[2] * lh) / Math.hypot(...way)], way); });
+  const [kr, k0, k1] = c.arr("pod.cable") as Vec3, aside = c.p("pod.cable_aside"), cable = k.tubePath(Array.from({ length: n + 1 }, (_, i) => on(mix(k0, k1, i / n), aside)), kr, { segments: segments / 4 });
+  return [k.part(SHELL, k.loft(all.map((q) => section(c, q)), { crease: 40 })), k.part(BLACK, k.tubePath(line, c.p("pod.line"), { segments: segments / 5 }), ...pair(k, ...latches, cable), k.translate(ringOf(k, ri, ro, low, top, segments), [x(c, at), 0, 0])),
     k.part(HAND, k.translate(k.cylinder(cr, ch, { segments: c.p("pod.corners"), bevel: ch / 4 }), [x(c, back), 0, stands]))];
 }
 
@@ -36,11 +41,12 @@ function pod(c: Ctx): Part[] {
 function mount(c: Ctx): Part[] { const k = c.kit, [r, from, to] = c.arr("camera.mount") as Vec3; return [k.part(BLACK, k.translate(k.cylinder(r, to - from, { segments: c.p("camera.corners") }), [0, 0, from]))]; }
 function ball(c: Ctx): Part[] {
   const k = c.kit, corners = c.p("camera.window_corners"), toward = c.arr("camera.toward") as Vec2[], rim = c.p("camera.rim");
-  const windows = (c.arr("camera.window") as number[][]).flatMap(([radius, from, high, deep, glass, dome], i) => {
+  const windows = (c.arr("camera.window") as number[][]).map(([radius, from, high, deep, glass, dome], i) => {
     const [left, up] = toward[i]!, way: Vec3 = [Math.cos(up) * Math.cos(left), Math.cos(up) * Math.sin(left), Math.sin(up)], one = lens(k, { radius: radius!, high: high!, rim: Math.min(rim, radius! / 4), deep: deep!, steps: 2, glass: glass!, dome: dome!, corners });
     return [one.rings, one.glass].map((m) => aim(k, m, way.map((v) => v * from!) as Vec3, way));
   });
-  return [k.part(SHELL, k.sphere(c.p("camera.radius"), { segments: c.p("camera.corners") })), k.part(GLOSS, ...windows)];
+  const R = c.p("camera.radius"), segments = c.p("camera.corners"), [jo, jw] = c.arr("camera.joint") as Vec2, [pr, p0, p1] = c.arr("camera.pivot") as Vec3, joint = k.rotate(ringOf(k, R - 2 * jo, R + jo, -jw, jw, segments), [0, 1, 0], Math.PI / 2), pivot = aim(k, k.cylinder(pr, p1 - p0, { segments, bevel: jo }), [0, p0, 0], [0, 1, 0]);
+  return [k.part(SHELL, joint, ...pair(k, pivot), k.sphere(R, { segments })), k.part(GLOSS, ...windows.map((w) => w[0]!)), k.part("lens_glass", ...windows.map((w) => w[1]!))];
 }
 
 // ---- engine and propeller
@@ -52,12 +58,14 @@ function engine(c: Ctx): Part[] {
   const barrel = k.translate(k.rotate(turned(k, outline, segments), [1, 0, 0], -Math.PI / 2), [x(c, back), 0, z]);
   const [ca, cb, left, high, cr] = c.arr("engine.can") as [number, number, number, number, number], can = k.translate(k.rotate(k.rotate(k.translate(k.cylinder(cr, cb - ca, { segments, bevel: 2 * bevel }), [0, 0, (ca - cb) / 2]), [0, 1, 0], Math.PI / 2), [0, 0, 1], c.p("engine.can_turned")), [x(c, (ca + cb) / 2), left, high]);
   const [sl, sr, sa, sb] = c.arr("engine.stub") as [number, number, number, number];
-  return [k.part("bare_alu", laid(c, k.cylinder(r, to - from, { segments, bevel }), from, 0, z), laid(c, k.cylinder(shaft, end - to + bevel, { segments }), to - bevel, 0, z), ...pair(k, barrel)), k.part("can_brown", can, k.translate(k.cylinder(sr, sb - sa, { segments }), [x(c, back), sl, sa]))];
+  const [pr, pl] = c.arr("engine.plug") as Vec2, plug = aim(k, k.cylinder(pr, pl, { segments: segments / 2, bevel: pr / 3 }), [x(c, back), out - bevel, z], [0, 1, 0]), [wr, bend] = c.arr("engine.lead_size") as Vec2, lead = k.tubePath(bends((c.arr("engine.lead") as Vec3[]).map(([b, side, up]): Vec3 => [x(c, b), side, z + up]), bend), wr, { segments: segments / 3 });
+  const [ib, il, iw, ih] = c.arr("engine.intake") as [number, number, number, number], intake = k.translate(k.box(il, iw, r + ih, { bevel }), [x(c, ib), 0, z]), [br, flats, high1] = c.arr("engine.bolt") as Vec3, heads = laid(c, around(k, k.translate(hex(k, flats, high1), [br, 0, 0]), c.p("engine.bolts")), to, 0, z);
+  return [k.part(BLACK, ...pair(k, plug, lead), intake), k.part("bare_alu", heads, laid(c, k.cylinder(r, to - from, { segments, bevel }), from, 0, z), laid(c, k.cylinder(shaft, end - to + bevel, { segments }), to - bevel, 0, z), ...pair(k, barrel)), k.part("can_brown", can, k.translate(k.cylinder(sr, sb - sa, { segments }), [x(c, back), sl, sa]))];
 }
 /** Drawn lying, its air going down; its joint sets it upright. The hub ends in a round cone behind. */
 function pusher(c: Ctx): Part[] {
   const k = c.kit, bolt = c.p("propeller.bolt"), reach = c.p("propeller.radius") - bolt, list = (key: string) => c.arr("propeller." + key) as number[], [chord, thick, behind] = ["chord", "thick", "behind"].map(list) as [number[], number[], number[]];
-  const { blades, tips } = propeller(k, { stations: list("out").map((s, i): Station => [s * reach, chord[i]!, thick[i]!, behind[i]!]), pitch: list("pitch"), bolt, off: list("off"), hang: 0, tip: c.p("propeller.tip"), way: 1, points: c.p("propeller.points") });
+  const { blades, tips } = propeller(k, { stations: list("out").map((s, i): Station => [s * reach, chord[i]!, thick[i]!, behind[i]!]), pitch: list("pitch"), bolt, off: list("off"), hang: 0, tip: c.p("propeller.tip"), way: 1, points: c.p("propeller.points"), soft: c.p("propeller.soft") });
   const [r, ahead, rear, end] = list("hub") as [number, number, number, number], n = 6, cone = Array.from({ length: n + 1 }, (_, i): Vec2 => { const a = (Math.PI * i) / (2 * n); return [i ? r * Math.sin(a) : 0, -rear - (end - rear) * Math.cos(a)]; });
   return [k.part("rotor_black", ...blades, turned(k, [...cone, [r, ahead], [0, ahead]], c.p("propeller.corners"))), k.part("blade_yellow", ...tips)];
 }
@@ -68,7 +76,8 @@ function aerials(c: Ctx): Part[] {
   const whip = (lean: number, side: number) => { const top: Vec3 = [under[0], side * y, under[2] - gap - r]; return k.tubePath([top, [top[0] - long * Math.sin(lean), top[1], top[2] - long * Math.cos(lean)]], r, { segments }); };
   const [dy, dr, dh, dgap] = c.arr("aerials.disc") as [number, number, number, number], on = point(w, w.sections[0]!.y, c.p("aerials.disc_at"), 1), disc = k.translate(k.cylinder(dr, dh, { segments: 2 * segments, bevel: dh / 4 }), [on[0], dy, on[2] + dgap]);
   const [back, length, left, high, ar] = c.arr("aerials.air") as [number, number, number, number, number], air: Mesh = laid(c, k.cylinder(ar, length, { segments, bevel: ar / 4 }), back - length, left, high);
-  return [k.part(BLACK, whip(leans[0], 1), whip(leans[1], -1), ...pair(k, disc), air)];
+  const [fr, fh] = c.arr("aerials.foot") as Vec2, foot = k.translate(k.cylinder(fr, fh, { segments, bevel: fr / 4 }), [under[0], y, under[2] - gap - fh]), [ur, ul] = c.arr("aerials.air_foot") as Vec2;
+  return [k.part(BLACK, ...pair(k, foot), laid(c, k.cylinder(ur, ul, { segments, bevel: ur / 4 }), back - ul - ur / 6, left, high), whip(leans[0], 1), whip(leans[1], -1), ...pair(k, disc), air)];
 }
 
 export const components: GroupModule["components"] = { C_pod: pod, C_camera_ball: mount, C_camera_eye: ball, C_engine: engine, C_propeller: pusher, C_aerials: aerials };

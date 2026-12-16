@@ -12,6 +12,13 @@ pocket_steps = { value = 14, unit = "count", class = "assumed", basis = "convent
 collar = { value = [0.1095, 0.122, 0.259, 0.335], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the short dark ring round the ball [inner radius, outer radius, its underside, where it ends inside the shell]." }
 collar_corners = { value = 40, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
 cap = { value = [-0.20, 0.016, 0.010, 0.4985], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the orange cap of the petrol tank behind the hatch [back, radius, height, where it stands]." }
+line = { value = 0.0011, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: half the thickness of the dark line where the hatch meets the shell." }
+hatch = { value = [-0.64, -0.27, 0.030], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the hatch on its back [from, to, from one point of its line to the next]." }
+hatch_wide = { value = 32, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far round the section the hatch reaches to each side, from the top." }
+latch = { value = [0.0055, 0.002, 0.018], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its quarter-turn screws [radius, height, how far outside the line]." }
+latches = { value = [-0.60, -0.455, -0.31], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where they are, on both sides." }
+cable = { value = [0.0032, -0.42, 0.19], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two cables under a strip along the belly [radius, from, to]." }
+cable_aside = { value = 17, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far round the section from the lowest line they lie." }
 
 [camera]
 at = { value = [-0.74, 0.24], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: middle of the ball [back, height]: lowest point 0.14 above the ground." }
@@ -27,6 +34,8 @@ eye = { value = 0.104, unit = "m", label = "The camera looks from here, from the
 across = { value = 50, unit = "deg", range = 5, fact = "view-widest", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact: the widest view." }
 tilt = { value = [-100, 0, 20], unit = "deg", range = 10, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Down, at rest, up." }
 pan = { value = 180, unit = "deg", class = "assumed", basis = "convention", tier = "critical", evidence = "It turns round without end; the joint takes half a turn each way." }
+joint = { value = [0.0007, 0.0022], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a fine ring where the front and the rear half of the ball meet [how far it stands out, half its width]." }
+pivot = { value = [0.030, 0.0945, 0.1015], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the round cover over its pivot on each side [radius, from, to, from the middle]." }
 
 [engine]
 high = { value = 0.38, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: height of its shaft, which leaves the propeller 0.10 above the ground." }
@@ -40,6 +49,12 @@ can_turned = { value = 3, unit = "deg", range = 3, class = "assumed", basis = "b
 stub = { value = [0.050, 0.009, 0.306, 0.358], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the short pipe from the left cylinder down into the silencer, which hung in the air before [to the left, radius, from, to]." }
 corners = { value = 26, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
 edge = { value = 0.004, unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+plug = { value = [0.0065, 0.020], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the cap of the spark plug on the end of each cylinder [radius, length]." }
+lead = { value = [[0.37, 0.152, 0.0], [0.37, 0.152, 0.048], [0.335, 0.050, 0.048], [0.335, 0.030, 0.030]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its lead back to the crankcase [back, to the side, above the shaft]." }
+lead_size = { value = [0.0026, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: [radius, radius of its bends]." }
+intake = { value = [0.295, 0.045, 0.040, 0.034], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the black box of carburettor and air filter on the crankcase [its middle back, length, width, height over the case]." }
+bolt = { value = [0.033, 0.009, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bolts round its rear cover [from the shaft, across flats, height]." }
+bolts = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: of them." }
 
 [propeller]
 back = { value = 0.58, unit = "m", range = 0.02, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Its disc: behind the wing, between the booms." }
@@ -56,6 +71,7 @@ tip = { value = 0.04, unit = "m", range = 0.005, class = "invented", basis = "co
 hub = { value = [0.027, 0.034, 0.018, 0.070], unit = "m", range = 0.006, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the hub with its round cone behind [radius, ahead of the disc, behind the disc, where the cone ends]." }
 corners = { value = 26, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
 turn = { value = 180, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: it turns on and on; the joint takes half a turn each way." }
+soft = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: pieces between two of those places, so that its edges are curves." }
 
 [aerials]
 whip = { value = [1.35, 0.25, 0.0025, 0.0004], unit = "m", range = 0.03, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own sizes, after pictures of real ones: one thin whip hangs under each outer wing [from the middle, length, radius, gap to the skin]." }
@@ -65,3 +81,5 @@ disc = { value = [0.30, 0.030, 0.008, 0.0004], unit = "m", range = 0.03, class =
 disc_at = { value = 0.36, unit = "ratio", range = 0.05, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: as a share of the wing's depth, where its back is level." }
 air = { value = [-0.8865, 0.12, -0.060, 0.390, 0.004], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the thin tube on the nose, right of the middle, that measures air speed [where it leaves the shell, length, to the left, height, radius]." }
 corners = { value = 14, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+foot = { value = [0.007, 0.007], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the foot of a whip [radius, height]." }
+air_foot = { value = [0.009, 0.016], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the foot of the air speed tube on the nose [radius, length]." }

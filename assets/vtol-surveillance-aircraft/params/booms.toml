@@ -12,6 +12,7 @@ corners = { value = 28, unit = "count", class = "assumed", basis = "convention",
 round = { value = 0.012, unit = "m", range = 0.004, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far its rear end is rounded." }
 fairing = { value = [0.02, 0.27, 0.056, 0.0314], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the block on which the wing lies [from, to, width, its top above the boom's axis]." }
 lamp = { value = 0.011, unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius of the white lamp in the left boom's rear end." }
+strap = { value = [0.0018, 0.012, 0.030], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two straps that hold each motor's block [thickness, width, how far before and behind the motor]." }
 
 [battery]
 size = { value = [0.0262, -0.30, -0.66, 0.018], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: it slides out of the boom's front end [radius, rear end, front end, length of the smooth end that is seen]." }
@@ -34,6 +35,7 @@ tip = { value = 0.04, unit = "m", range = 0.005, class = "invented", basis = "co
 hang = { value = 0.004, unit = "m", range = 0.004, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far the tips hang at rest." }
 off = { value = [0, 0], unit = "deg", range = 2, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: both blades in one line; parked they lie along the boom." }
 turn = { value = 180, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: a rotor turns on and on; the joint takes half a turn each way." }
+soft = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: pieces between two of those places, so that a blade's edges are curves." }
 
 [motor]
 stand = { value = [0.0265, 0.034], unit = "m", range = 0.004, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the flat block on the boom under a motor [its underside above the boom's axis, its top]. As long as the motor is wide, so that the front one ends where the battery begins." }
@@ -52,3 +54,4 @@ radius = { value = 0.007, unit = "m", range = 0.002, class = "assumed", basis = 
 skid = { value = [0.82, 0.009, -0.50, 0.95], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the tube on the ground [from the middle of the machine, radius, from, to]. The legs lean outwards by about 10 degrees." }
 nose = { value = [0.05, 0.030], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its front end is bent up [over which length, by how much]." }
 corners = { value = 14, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+socket = { value = [0.0112, 0.032], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the sleeves at the upper and at the lower end of a leg [radius, length]." }
