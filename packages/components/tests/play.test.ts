@@ -1,6 +1,6 @@
 // What happens to a scene: arranging, playing, Reset, and a new scene from this one.
 import { expect, test } from 'bun:test'
-import { another, apply, change, changed, difference, edits, faults, play, playing, reset, standsOn, touched, type Edit, type Scene, type Stand, type Things } from '../src/index.ts'
+import { another, apply, change, changed, difference, edits, faults, free, play, playing, reset, standsOn, touched, type Edit, type Scene, type Stand, type Things } from '../src/index.ts'
 import { app, halden, quarry } from './scene-example.ts'
 
 const start: Stand = { arranged: halden }, lookup = app.scene, crew = (n: number): Edit => ({ alter: { 'ambulance-1': { set: { crew: n } } } })
@@ -110,5 +110,7 @@ test('an earlier change can be taken back while no later one stands on it', () =
   // What went, and what it stood in, or pointed at, has gone since; and what is written in the named tables.
   expect(on({ remove: ['unit-2'] }, { add: { 'unit-2': { is: 'mast' } } })).toBe(true)
   const [, put, gone] = changes(add, { add: { lamp: { is: 'lamp' } }, in: 'mast' }, { remove: ['mast'] }); expect(standsOn(gone!, put!)).toBe(true); expect(standsOn(put!, gone!)).toBe(true)
+  // Of three changes the newest is free, and what nothing later stands on.
+  expect(free(changes(crew(1), add, crew(3)).reverse())).toEqual([true, true, false])
   expect(on({ write: { conditions: { weather: 'rain' } } }, { write: { conditions: { weather: 'snow' } } })).toBe(true); expect(on({ write: { conditions: { weather: 'rain' } } }, { write: { conditions: { light: 'dusk' } } })).toBe(false)
 })
