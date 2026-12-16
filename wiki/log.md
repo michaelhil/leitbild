@@ -3439,7 +3439,8 @@ one shape, live as e9b5b0b).
   `state` and `discover` list the rooms and what is wrong between them.
 - **Nothing old changes.** A scene with one room is stored, drawn and measured as before; a scene of part 1 opens
   unchanged, its walls keeping their names (tested on a file part 1's converter wrote). Going back: a release before
-  this one refuses to open a scene with several rooms and writes nothing to it; one-room scenes open there as before.
+  this one refuses to open a scene with several rooms and writes nothing to it; one-room scenes open there as before. Its own deploy then fails on the skipped scenes, so going back is by hand: the copy of `scene-2`
+  taken right before the switch is put back first ([deployment](50-implementation/deployment.md)).
 - **The store before goes.** `scene-1` was deleted on the server on the owner's yes ("ok to delete old data on server") the
   evening part 1 went live; the code that made `scene-2` from it, `server/convert-store.ts`, and every reading of it go
   ([the data folders](50-implementation/deployment.md#the-data-folders)).

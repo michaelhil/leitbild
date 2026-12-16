@@ -223,8 +223,13 @@ finds it (`store.selfCheck.loses`) and the deploy goes back.
 **Going back before e9b5b0b** is not possible: the store those releases read, `scene-1`, was deleted on the owner's yes on
 16 December, after `scene-2` was made from it.
 **Going back across several rooms** (the release after e9b5b0b): a release before it refuses to open a scene with several
-rooms and writes nothing to it; one-room scenes open there as before. Before that release goes live, `scene-2` is copied on
-the server beside itself.
+rooms and writes nothing to it; one-room scenes open there as before. Its own deploy therefore fails as long as the store
+holds such a scene (its health says scenes were skipped), and switches back. So the way back is by hand, the copy first:
+right before the rooms release goes live, `scene-2` is copied on the server beside itself with the administrator's login
+(`systemctl stop synergon-server`, `cp -a /var/lib/synergon/scene-2 /var/lib/synergon/scene-2.before-rooms`, start). To go
+back: stop the service, move `scene-2` aside as `scene-2.after-rooms`, `cp -a` the copy back as `scene-2`, start, and at once
+deploy the older commit from a clean checkout. What was saved after the copy is kept only in `scene-2.after-rooms`. Tried once
+locally on 16 December 2026.
 
 **When it does not go back by itself.** The failed release's `version.json` `writes` names something that the previous one's
 `reads` does not: a scene saved in between could not be opened there. The deploy says so before the switch, and the failed
