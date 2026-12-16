@@ -3316,6 +3316,10 @@ no steering on the way to the lorry, 7.8 of 7.8 t on it in 31 s, no page errors;
   finished branches that contain each other go through one check together.
 - Left: in the loader's side cut a few grey specks stand where the exhaust pipe is cut away.
 
+**01:00, not released** — The controller, read through the eyes of somebody who picks it up in the guest's round: the line said "or just drive", but no stick or trigger started the run; the round asked for Carry and Tip, for which the
+controller had no button; and it began in neutral, so that the trigger did nothing. Now a stick past half way, a trigger or a button starts a run that waits, on every machine, and in a guest's lesson the controller drives the simple way
+([driving](77-wheel-loader/driving-and-lessons.md#the-simple-way)). Whether it should is the owner's to say. Escape only lets a guest's round wait; it had stopped the engine.
+
 ## 2026-12-16 · The gallery of components is live
 
 dc74605, released at 01:34 on the owner's word, after a full check without a failure (26 min). Looked at on the public site at 1440 × 900 and 390 × 844: 37 pictures, none broken,

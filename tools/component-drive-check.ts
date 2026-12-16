@@ -2,12 +2,14 @@
 // table has them, by the arrow keys and digits alone, in headless Chrome; none is named here. On its Run tab it stands still until Start; then each
 // hand drives it, turns it and raises something of it, seen on the model as it is drawn and not in the run's own numbers; the drawn pedal goes down
 // and comes back; a window that is left, or a controller that goes, stops the run with every lever at rest. The overlay shows the signs of the hand in
-// use; it hides nothing and leaves no window, opened and closed, at three sizes; closed it stays small; it moves and grows by the mouse and is found
+// use; in a lesson that is driven the simple way a controller alone starts it and drives it so, with its own letters on the words. The overlay hides nothing and leaves no window, opened and closed, at three sizes; closed it stays small; it moves and grows by the mouse and is found
 // there again after the page is loaded anew.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { readJobs } from "../generator/jobs.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
+import { simply } from "../viewer/src/drive-input.ts";
 import { Browser } from "./render.ts";
 
 const only = process.argv[2], steered: string[] = [], wrong: string[] = [], sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -74,6 +76,14 @@ try {
       await drag(was.hold, -180, -260); const put = await hud(); say(Math.abs(put.x - was.x + 180) < 4 && Math.abs(put.y - was.y + 260) < 4, `dragged by -180, -260 the overlay goes ${Math.round(put.x - was.x)}, ${Math.round(put.y - was.y)}`);
       await drag(put.corner, 90, -20); const large = await hud(); say(large.size > put.size * 1.08, "its corner does not make it larger"); await p.call("Page.reload"); await sleep(300); await p.waitFor("document.querySelector('.cp-stage')?.dataset.state === 'ready' && !!window.__drive", "the yard again", 30_000); await click(".dr-hud .cp-main"); await key("KeyW", true); await sleep(200); await key("KeyW", false); await sleep(200);
       const anew = await hud(); say(Math.abs(anew.x - large.x) < 3 && Math.abs(anew.y - large.y) < 3 && Math.abs(anew.size - large.size) < .1, `loaded anew the overlay is at ${[anew.x, anew.y, anew.size].map(Math.round)}, not ${[large.x, large.y, large.size].map(Math.round)}`);
+    }
+    // a guest with a controller: nothing is pressed first, the trigger and the stick go and come back, and each word carries a letter
+    const guest = (readJobs(join(import.meta.dir, "../jobs")).get(id) ?? []).find((j) => j.begin && simply(j.steps.map((s) => ({ ...s, until: { for: 0, is: (s.until ?? {}) as never } })) as never, controls));
+    if (guest) {
+      await p.evaluate("localStorage.clear()");      // the overlay was made larger above
+      await p.call("Page.navigate", { url: "about:blank" }); await p.call("Page.navigate", { url: `${service.url.origin}/components/#${id}?job=${guest.id}` }); await p.waitFor("document.querySelector('.cp-stage')?.dataset.state === 'ready' && !!window.__drive", "the guest's lesson", 30_000); await p.evaluate(PAD); await p.evaluate("void (window.__pads = [window.__pad])"); await sleep(200);
+      const there = await hold("button7", "in a guest's lesson the trigger does not start it and drive it", (a, b) => gone(a, b) > 1); await there.release(); const letters = await p.evaluate("(() => { const on = (s) => [...document.querySelectorAll('.dr-marks button:not(.dr-no-easy) ' + s)].filter((e) => e.offsetWidth).length; return [on('kbd.dr-pad'), on('kbd.dr-easy')]; })()") as number[];
+      say((await signs()).hand === "easy" && letters[0]! > 0 && !letters[1], `in a guest's lesson ${letters[0]} words carry a letter of the controller, and ${letters[1]} a key`); await lies("closed"); const far = await stands(); await (await hold("axis1", "in a guest's lesson the stick does not bring it back", (a) => gone(a, far) > 1)).release();
     }
     for (const e of new Set(p.errors)) say(false, e.slice(0, 300));
   }
