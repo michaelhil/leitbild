@@ -178,19 +178,13 @@ describe("following to a new release", () => {
     expect(faults(t.scene, answers(catalog))).toEqual([]);
     expect([t.limited.length, t.renamed.filter(x => x.includes("J_mount_height")).length, today(t.scene, answers(catalog)).scene === t.scene]).toEqual([old.counts.limited, 1, true]);
   });
-  test("what is gone without an earlier name is named by the check, all of it", () => {
-    const { catalog } = renamed(false), { scene, wall } = holding(), { scene: form } = toScene(scene), t = today(form, answers(catalog)), found = faults(t.scene, answers(catalog));
-    expect([t.renamed, t.limited]).toEqual([[], []]);
-    expect([...new Set(found.map(f => f.code))].sort()).toEqual(["no-port", "no-view", "not-offered"]);
-    for (const n of ["J_mount_height", "S_screen", "D_port_power", "D_port_video"]) expect(found.some(f => (f.where + f.text).includes(n))).toBe(true);
-    expect(found.some(f => f.where.includes(wall))).toBe(true);
-  });
-  test("a name that is gone without an earlier name is refused, and the scene keeps its build", () => {
-    const { catalog } = renamed(false), { scene } = holding();
-    const e = refusal(() => followDoc(scene, catalog));
-    expect(e.code).toBe("stays");
-    expect(e.message).toContain("J_mount_height: video-wall offers J_lift");
-    expect(e.message).toContain('"S_screen" is nothing that video-wall has');
+  test("what is gone without an earlier name goes, all of it and nothing else, and each is said", () => {
+    const { catalog, release } = renamed(false), { scene, wall } = holding(), f = followDoc(scene, catalog), { scene: form } = toScene(f.doc);
+    expect(faults(form, answers(catalog))).toEqual([]);
+    for (const n of ["J_mount_height", "S_screen"]) { expect(f.counts.lost.some(x => x.includes(n))).toBe(true); expect(JSON.stringify(f.doc.parts[wall] ?? {})).not.toContain(n); }
+    expect([f.counts.renamed, f.counts.limited, f.doc.lock.find(p => p.id === "video-wall@1")!.digest]).toEqual([0, 0, release.digest]);
+    expect(Object.keys(f.doc.parts)).toEqual(Object.keys(scene.parts));
+    expect(f.counts.lost.filter(x => x.startsWith("connection")).length).toBe(Object.keys(scene.connections!).length - Object.keys(f.doc.connections!).length);
   });
   // the owner's rule (2026-12-10): a round that moves a scene to new releases clears its undo history, and says why
   test("a round that moves a scene's builds clears its undo history and says why; undo answers nothing to undo; one that moves nothing keeps it", () => {

@@ -451,7 +451,7 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
     const n = ++traceEpoch;
     body.textContent = "Reading activity…";
     void o
-      .command<{ entries: { version: number; command: string; key?: string; at?: string }[]; cleared?: { note: string }; restored?: { version: number; id: string; name: string; at?: string } }>("history.list", {})
+      .command<{ entries: { version: number; command: string; key?: string; at?: string }[]; cleared?: { note: string; lost?: string[] }; restored?: { version: number; id: string; name: string; at?: string } }>("history.list", {})
       .then((r) => {
         if (n !== traceEpoch || panel !== "Activity") return;
         const entries = [...r.result.entries].sort((a, b) => b.version - a.version);
@@ -468,7 +468,7 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
                 ),
               )
             : [h("p", null, "No recorded edits in this scene.")]),
-          ...(r.result.cleared ? [h("p", null, r.result.cleared.note)] : []),
+          ...(r.result.cleared ? [h("p", null, r.result.cleared.note), ...(r.result.cleared.lost?.length ? [h("p", null, "What the components no longer have was taken out: " + r.result.cleared.lost.join("; ") + ".")] : [])] : []),
         );
       })
       .catch((e) => {

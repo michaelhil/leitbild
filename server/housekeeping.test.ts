@@ -1,5 +1,5 @@
 // Stored scenes follow the current builds of their assets, and the builds nothing names any more are deleted: what a person
-// placed is all there afterwards, what cannot be moved stays with its build, and every step may be interrupted.
+// placed is all there afterwards, what a component no longer has goes and is said, and every step may be interrupted.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -91,7 +91,7 @@ describe("a scene on the current builds", () => {
     expect(bareDoc(lost)).toEqual(bareDoc(unpinned.doc));
     expect(releasesIn(view({ doc: lost }))).toEqual(releasesIn(view(unpinned)));
   });
-  test("a value beyond the new limits is set to the limit and counted; what the new build lacks keeps the scene as it is", () => {
+  test("a value beyond the new limits is set to the limit and counted; what the new build lacks goes, that alone, and is said", () => {
     const high = earlier(library, "operator-desk", m => { m.joints.find(j => j.id === "J_desk_height")!.upper = 0.9; });
     /** An empty room with one desk on the given build. */
     const add = (pin: string, pose: AssetPart["pose"]): SceneDoc => {
@@ -102,26 +102,37 @@ describe("a scene on the current builds", () => {
     const upper = current(library, "operator-desk").joints.find(j => j.id === "J_desk_height")!.upper, moved = followDoc(add(high.pin, { J_desk_height: 0.85 }), library.catalog);
     expect([moved.counts.limited, flatAsset(view(moved).assets[0]!)]).toEqual([1, { id: "desk", label: "Desk", release: current(library, "operator-desk").id, x: 4, y: 3, yaw: 30, pose: { J_desk_height: upper } }]);
     const named = earlier(library, "operator-desk", m => { m.title += " (with another joint)"; });
-    expect(refusal(() => followDoc(add(named.pin, { J_gone: 0.1 }), library.catalog)).message).toContain("parts.desk.set.J_gone: operator-desk offers J_");
+    const without = followDoc(add(named.pin, { J_gone: 0.1, J_desk_height: upper }), library.catalog);
+    expect([without.counts.lost, view(without).assets[0]!.pose, view(without).assets[0]!.release]).toEqual([["desk: J_gone 0.1 has gone"], { J_desk_height: upper }, current(library, "operator-desk").id]);
     // an edition this installation no longer ships (a lock entry that opens nothing here, of an edition with no current build)
     const doc = add(named.pin, {});
     doc.lock = [{ ...doc.lock[0]!, id: "old-desk@1" }]; (doc.parts.desk as { is: string }).is = "old-desk@1";
     expect(refusal(() => followDoc(doc, library.catalog)).message).toContain("not shipped any more");
   });
-  test("a person's aim, a screen with content and a cable that would find nothing keep the scene as it is", () => {
+  test("a person's aim, a screen with content and a cable that would find nothing go, each alone, and are said", () => {
     const wall = earlier(library, "video-wall", m => { m.surfaces.push({ ...m.surfaces[0]!, id: "S_second" }); m.title += " (two screens)"; });
     const rig = earlier(library, "rig-b", m => { const d = m.datums.find(d => d.port)!; m.datums.push({ ...structuredClone(d), id: "D_port_second" }); m.title += " (two ports)"; });
-    const scene = pinTo(demo().doc, wall.pin, rig.pin);
-    expect(followDoc(scene, library.catalog).doc).not.toBe(scene);
+    const scene = pinTo(demo().doc, wall.pin, rig.pin), whole = followDoc(scene, library.catalog);
+    expect([whole.doc === scene, whole.counts.lost]).toEqual([false, []]);
     // the first standing person (people stand at the root)
-    const looking = structuredClone(scene);
-    (Object.values(looking.parts).find(p => isPerson(p) && p.at !== undefined) as PersonPart).aims = { look: { part: "wall-display", member: "S_second" } };
-    expect(refusal(() => followDoc(looking, library.catalog)).message).toContain('"S_second" is nothing that video-wall has');
-    const showing: SceneDoc = { ...structuredClone(scene), content: { sources: { page: { kind: "page", url: "https://example.org/", label: "x" } }, shows: { "wall-display": { S_second: { source: "page" } } } } };
-    expect(refusal(() => followDoc(showing, library.catalog)).message).toContain('parts.wall-display.set.shows: "S_second" is nothing that video-wall has');
-    const cabled = structuredClone(scene), connections: Record<string, SceneConnection> = cabled.connections!;
-    Object.values(connections).find(c => c.b.part === "station-a")!.b.port = "D_port_second";
-    expect(refusal(() => followDoc(cabled, library.catalog)).message).toContain('"D_port_second"');
+    const looking = structuredClone(scene), rest = structuredClone(whole.doc), [who] = Object.entries(looking.parts).find(([, p]) => isPerson(p) && p.at !== undefined)!;
+    (looking.parts[who] as PersonPart).aims = { look: { part: "wall-display", member: "S_second" } }; delete (rest.parts[who] as PersonPart).aims;
+    const looked = followDoc(looking, library.catalog);
+    expect([looked.counts.lost, looked.doc]).toEqual([[who + ": what points at S_second of wall-display has gone"], rest]);
+    const page = { kind: "page" as const, url: "https://example.org/", label: "x" };
+    const showing: SceneDoc = { ...structuredClone(scene), content: { sources: { page }, shows: { "wall-display": { S_second: { source: "page" } } } } }, shown = followDoc(showing, library.catalog);
+    expect([shown.counts.lost, shown.doc.content?.sources, JSON.stringify(shown.doc).includes("S_second")]).toEqual([["wall-display: shows on S_second has gone"], { page }, false]);
+    const cabled = structuredClone(scene), connections: Record<string, SceneConnection> = cabled.connections!, [cable, c] = Object.entries(connections).find(([, c]) => c.b.part === "station-a")!;
+    c.b.port = "D_port_second"; const { [cable]: _, ...others } = whole.doc.connections!, cut = followDoc(cabled, library.catalog);
+    expect([cut.counts.lost, cut.doc.connections]).toEqual([["connection " + cable + " has gone"], others]);
+  });
+  test("a person whose package no longer has their posture, tone or a control gets the package's own, and it is said", () => {
+    const rig = earlier(library, "rig-b", m => { m.title += " (other people)"; }), scene = pinTo(demo().doc, rig.pin), [who, p] = Object.entries(scene.parts).find(([, p]) => isPerson(p) && p.at !== undefined)!;
+    const person = p as PersonPart, few = { ...library.catalog, operatorOptions: () => ({ presets: [], postures: [], tones: [{ id: "dark", label: "Dark" }], controls: [] }) } as typeof library.catalog;
+    person.state = { ...person.state, style: "dressed", tone: "light", posture: "LEANING", body: { gone: 1 } } as PersonPart["state"];
+    const { doc, counts } = followDoc(scene, few);
+    expect((doc.parts[who] as PersonPart).state).toMatchObject({ tone: "dark", posture: "standing", body: {} });
+    expect(counts.lost.filter(x => x.startsWith(who + ":"))).toEqual([who + ": posture LEANING has gone", who + ": tone light has gone", who + ": body control gone has gone"]);
   });
   test("a round to new builds clears the undo history: the stored text names no earlier build, and undo answers nothing to undo", () => {
     const rig = earlier(library, "rig-b", m => { m.title += " (a)"; });
@@ -164,7 +175,7 @@ describe("a round of housekeeping", () => {
   const release = join(root, "release");
   beforeAll(() => {
     rig = earlier(library, "rig-b", m => { m.title += " (a build before)"; }); desk = earlier(library, "operator-desk", m => { m.title += " (unused)"; });
-    // builds with a screen the current ones lack: a scene that aims at it stays on them
+    // builds with a screen the current ones lack: a scene that aims at it loses that aim
     wall = earlier(library, "video-wall", m => { m.surfaces.push({ ...m.surfaces[0]!, id: "S_second" }); m.title += " (a second screen)"; });
     deskX = earlier(library, "operator-desk", m => { m.surfaces.push({ ...m.surfaces[0]!, id: "S_extra" }); m.title += " (an extra screen)"; });
     const shipped = library.catalog.releases.filter(r => !r.retained);
@@ -209,7 +220,7 @@ describe("a round of housekeeping", () => {
   }
   test("the scenes move and the unused builds go; done again it changes nothing", async () => {
     const s = await installation(true), before = s.age(s.scene), was = sceneView(before, s.lib.catalog.editions);
-    expect(await s.api().tidy()).toEqual({ moved: 1, limited: 0, renamed: 0, stay: 0, deleted: 2, kept: 0, unread: false, done: true });
+    expect(await s.api().tidy()).toEqual({ moved: 1, limited: 0, renamed: 0, lost: 0, stay: 0, deleted: 2, kept: 0, unread: false, done: true });
     const now = await s.state(s.scene);
     expect(bareDoc(now)).toEqual(bareDoc(before));
     expect(placedBare(sceneView(now, s.lib.catalog.editions))).toEqual(placedBare(was));
@@ -224,7 +235,7 @@ describe("a round of housekeeping", () => {
     expect(s.lib.files.has(rig.peopleUrl + "operator-m/operator-m.avatar.json")).toBe(true);
     expect(s.lib.files.has("/api/library/" + rig.digest + "/manikin/operator-m/operator-m.avatar.json")).toBe(false);
     const files = s.under(join(s.dir, "projects")).map(f => readFileSync(f, "utf8"));
-    expect(await s.api().tidy()).toEqual({ moved: 0, limited: 0, renamed: 0, stay: 0, deleted: 0, kept: 0, unread: false, done: true });
+    expect(await s.api().tidy()).toEqual({ moved: 0, limited: 0, renamed: 0, lost: 0, stay: 0, deleted: 0, kept: 0, unread: false, done: true });
     expect(s.under(join(s.dir, "projects")).map(f => readFileSync(f, "utf8"))).toEqual(files);
     // what the public health page may say: not how much there was to move
     expect((await s.get("health")).store.house).toEqual({ stay: false, limited: false, kept: 0, unread: false, done: true, round: 2 });
@@ -330,58 +341,40 @@ describe("a round of housekeeping", () => {
     expect((await s.project("project.restore", { project: s.made.project, version: open.versions[0].id, expectedVersion: state.version })).error).toBeUndefined();
     s.close();
   }, 120_000);
-  test("an imported project's embedded edition is kept by a round and a restart while only its release digest is named, and goes when nothing names it (DESIGN-v6 section 7, renewEmbedded)", async () => {
-    const s = await installation(false, true, undefined, [wall]); s.age(s.scene, wall);
-    // a look at a screen that only this build has keeps the scene on it, and the build goes into the package
-    const o = openFile(s.file(s.scene)); o.record.scene.parts["standing-1"].aims = { look: { part: "wall-display", member: "S_second" } }; writeFileSync(s.file(s.scene), JSON.stringify(o));
-    const pack = await s.project("project.export", { project: s.made.project });
-    const dep = pack.dependencies.find((d: { pin: string }) => d.pin === wall.pin);
-    expect([dep.mode, dep.digest]).toEqual(["embed", wall.release.digest]);
-    await s.project("project.rename", { project: s.made.project, name: "Changed since" });
+  test("an edition a package brought along goes with the round that moves its scenes to today's library, and what that lacks is said (renewEmbedded)", async () => {
+    const s = await installation(false, true, undefined, [wall]), pack = await s.project("project.export", { project: s.made.project });
     const got = await s.project("project.import", { package: pack, separateCopy: true });
     expect(got.status).toBe("copied");
     const copy = got.project.scenes[0].id as string, embedded = s.under(join(s.dir, "projects")).find(f => f.endsWith("embedded.json"))!;
-    // the scene it came from can move again; the copy cannot
-    delete o.record.scene.parts["standing-1"].aims; writeFileSync(s.file(s.scene), JSON.stringify(o));
-    const d = openFile(s.file(copy));
-    // the copy's files name the release by its digest (its lock), never the build by its pin
-    const folder = dirname(dirname(s.file(copy))), texts = () => s.under(folder).filter(f => !f.endsWith("embedded.json")).map(f => readFileSync(f, "utf8"));
-    expect([texts().some(t => t.includes(wall.release.digest)), texts().some(t => t.includes(wall.pin))]).toEqual([true, false]);
-    const entry = () => existsSync(embedded) ? (JSON.parse(readFileSync(embedded, "utf8")) as { pin: string; digest: string }[]).map(e => [e.pin, e.digest]) : [];
-    expect(entry()).toContainEqual([wall.pin, wall.release.digest]);
-    expect(await s.api().tidy()).toMatchObject({ moved: 1, stay: 1, kept: 1, done: true });
-    expect(entry()).toContainEqual([wall.pin, wall.release.digest]);
+    const read = () => JSON.parse(readFileSync(embedded, "utf8")) as { pin: string; digest: string }[], others = read();
+    expect(others.length).toBeGreaterThan(0);
+    // as an installation with another build of the wall would have sent it: one person looks at a screen that only that build has
+    s.age(copy, wall); const o = openFile(s.file(copy)); o.record.scene.parts["standing-1"].aims = { look: { part: "wall-display", member: "S_second" } }; writeFileSync(s.file(copy), JSON.stringify(o));
+    writeFileSync(embedded, JSON.stringify([...others, { pin: wall.pin, digest: wall.release.digest, files: s.lib.catalog.transfer!.pack(wall.pin), release: wall.release }]));
     s.restart();
     expect((await s.get("scenes/" + copy + "/meta")).readOnly).toBeUndefined();
-    expect(releasesIn(await s.viewAt(copy))).toContain(wall.pin);
-    // the project brought that build along: no release of this installation takes anything from it
+    expect(releasesIn(await s.viewAt(copy))).not.toContain(wall.pin);
+    // an imported project never holds a release back
     await s.api().selfCheck(); expect((await s.get("health")).store.selfCheck).toMatchObject({ loses: 0, done: true });
-    expect(await s.api().tidy()).toMatchObject({ moved: 0, stay: 1, kept: 1, done: true });
-    expect(entry()).toContainEqual([wall.pin, wall.release.digest]);
-    // once the copy can move, nothing names the release: its entry goes with its files, and the build with it; the
-    // entries of the current builds, which the copy still names, stay
-    delete d.record.scene.parts["standing-1"].aims; writeFileSync(s.file(copy), JSON.stringify(d));
-    const others = entry().filter(([pin]) => pin !== wall.pin);
-    expect(others.length).toBeGreaterThan(0);
-    expect(await s.api().tidy()).toMatchObject({ moved: 1, stay: 0, deleted: 1, kept: 0, done: true });
-    expect(entry()).toEqual(others);
-    expect(s.archived(wall.digest)).toBe(false);
+    expect(await s.api().tidy()).toMatchObject({ moved: 1, lost: 1, stay: 0, kept: 0, done: true });
+    expect(openFile(s.file(copy)).record.history[0].cleared.lost).toEqual(["standing-1: what points at S_second of wall-display has gone"]);
+    expect(read()).toEqual(others); expect(s.archived(wall.digest)).toBe(false);
     s.close();
   }, 120_000);
-  test("a scene that cannot move keeps its build and is counted, its neighbours move", async () => {
+  test("what a component no longer has goes with the round, and is said: at the start, in the count and in the scene's history", async () => {
     const s = await installation(), second = (await s.project("project.scene", { project: s.made.project, template: "demo" })).scene as string;
-    s.age(second); const scene = s.age(s.scene);
+    s.age(second); s.age(s.scene);
     // an adjustment that the current build does not have
     const d = openFile(s.file(s.scene)); d.record.scene.parts["station-a"].pose.J_gone = 0.1; writeFileSync(s.file(s.scene), JSON.stringify(d));
-    const kept = readFileSync(s.file(s.scene), "utf8"), files = () => s.under(join(s.dir, "projects")).map(f => readFileSync(f, "utf8")), before = files();
+    const files = () => s.under(join(s.dir, "projects")).map(f => readFileSync(f, "utf8")), before = files();
     // the look at the start says so, before anything is written: a deploy goes back on it
     await s.api().selfCheck();
     expect([(await s.get("health")).store.selfCheck, files()]).toEqual([expect.objectContaining({ loses: 1, readOnly: 0, done: true }), before]);
-    expect(await s.api().tidy()).toMatchObject({ moved: 1, stay: 1, deleted: 1, kept: 1, done: true });
-    expect(readFileSync(s.file(s.scene), "utf8")).toBe(kept);
-    expect(releasesIn(await s.viewAt(s.scene))).toContain(s.rig.pin);
-    expect(releasesIn(sceneView(scene, s.lib.catalog.editions))).toContain(s.rig.pin);
-    expect(releasesIn(await s.viewAt(second))).not.toContain(s.rig.pin);
+    expect(await s.api().tidy()).toMatchObject({ moved: 2, lost: 1, stay: 0, deleted: 2, kept: 0, done: true });
+    expect([s.scene, second].map(x => openFile(s.file(x)).record.history[0].cleared.lost)).toEqual([["station-a: J_gone 0.1 has gone"], undefined]);
+    expect(readFileSync(s.file(s.scene), "utf8").split("J_gone").length).toBe(2);   // the line that says it
+    for (const x of [s.scene, second]) expect(releasesIn(await s.viewAt(x))).not.toContain(s.rig.pin);
+    await s.api().selfCheck(); expect((await s.get("health")).store.selfCheck).toMatchObject({ loses: 0, done: true });
     s.close();
   }, 60_000);
   test("a build that is named by a write during the search for names is not deleted", async () => {

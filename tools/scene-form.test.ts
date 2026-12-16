@@ -30,7 +30,7 @@ function rigLab(step: (before: SceneDoc, after: SceneDoc, id: string) => void = 
 const check = (doc: SceneDoc) => {
   const { scene, beside } = toScene(doc), written = JSON.parse(JSON.stringify(scene)) as Scene;
   expect(faults(written, app)).toEqual([]);
-  expect(today(written, app)).toEqual({ scene: written, renamed: [], limited: [] });
+  expect(today(written, app)).toEqual({ scene: written, renamed: [], limited: [], lost: [] });
   const back = toDoc(written, beside, doc.lock);
   expect(back).toEqual(JSON.parse(JSON.stringify(doc)));
   expect(formProblems(back)).toEqual([]);

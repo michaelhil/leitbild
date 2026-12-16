@@ -17,7 +17,9 @@ export interface House {
   moved: number; limited: number;
   /** Names that followed an earlier name (was). */
   renamed: number;
-  /** Scenes that stay on their builds because something of them would be lost. */
+  /** Settings that went because their component no longer has them. */
+  lost: number;
+  /** Scenes that stay on their builds: an edition of theirs is not shipped, or its release does not verify here. */
   stay: number;
   /** Builds deleted, and builds kept because a scene, a saved assessment or a package still names them. */
   deleted: number; kept: number;
@@ -40,7 +42,7 @@ const files = (dir: string, skip: (path: string) => boolean): string[] => readdi
 /** One round. A scene somebody has open is written too: they see it with the current builds already (project-store.ts, scene). */
 export async function keepHouse(o: { dataDir: string; catalog: RoomCatalog; store: ProjectStore; stopped?: () => boolean; log?: (what: object) => void }): Promise<House> {
   const { dataDir, catalog, store } = o, stopped = o.stopped ?? (() => false), log = o.log ?? (what => console.log(JSON.stringify(what))), archive = catalog.archive;
-  const house: House = { moved: 0, limited: 0, renamed: 0, stay: 0, deleted: 0, kept: 0, unread: false, done: false };
+  const house: House = { moved: 0, limited: 0, renamed: 0, lost: 0, stay: 0, deleted: 0, kept: 0, unread: false, done: false };
   // the archive of another data folder (a test, a tool) may be needed by scenes that this one does not hold
   if (!archive || !archive.folder.startsWith(dataDir + sep)) return { ...house, done: true };
   const aside = (path: string) => path === archive.folder || path === join(dataDir, "build");
@@ -59,6 +61,7 @@ export async function keepHouse(o: { dataDir: string; catalog: RoomCatalog; stor
       }
       if (r.state === "moved") house.moved++;
       house.renamed += r.renamed ?? 0;
+      house.lost += r.lost ?? 0;
       if (r.state === "stays") house.stay++;
       house.limited += r.limited;
     }

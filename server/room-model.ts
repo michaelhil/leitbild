@@ -58,8 +58,9 @@ export function restoredRecord(doc: SceneDoc, restored: Restored): RoomRecord {
 const boundaryOf = (record: RoomRecord) => record.history.findLast(e => e.key === RESTORE ? !!e.restored : e.key === "builds" && e.cleared !== undefined);
 /** Why a housekeeping round cleared the undo history (owner, 2026-12-10): it moved the scene to new releases, so no edit before
  *  it can be undone. On the round's own entry (`builds.current`), the history's first: when, and each edition moved, from and
- *  to its release (digests shortened: the text names no release, so that it keeps no build). */
-interface Cleared { at: string; moved: { edition: string; was?: string; from: string; to: string }[]; note: string }
+ *  to its release (digests shortened: the text names no release, so that it keeps no build); and what the scene used that its
+ *  components no longer have, a line for each. */
+interface Cleared { at: string; moved: { edition: string; was?: string; from: string; to: string }[]; lost?: string[]; note: string }
 /** What history.list and a refused undo say of a history cleared by a round. */
 export const HISTORY_CLEARED = "Undo history cleared: the assets moved to new releases.";
 /** The round that cleared the history, if it did. */

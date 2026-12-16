@@ -20,9 +20,9 @@ import { id, inspectPackage, invalid, makePackage, markdown, name, object, Proje
  *  record went into the lock in step 5, D2). */
 export interface StoredScene { portableId: string; sourceRevision: number; record: RoomRecord }
 /** What one step of the housekeeping did to a stored scene or named version. `renamed`: names that went to a new name on the
- *  way (a release's earlier names). `why`: of one that stays, why (the notice of a release that does not verify here, or
- *  what of it would be lost). */
-export interface Renewal { state: "same" | "moved" | "stays" | "unreadable"; limited: number; renamed?: number; why?: string }
+ *  way (a release's earlier names). `lost`: what went, because its component no longer has it. `why`: of one that stays, why
+ *  (the notice of a release that does not verify here, or an edition not shipped). */
+export interface Renewal { state: "same" | "moved" | "stays" | "unreadable"; limited: number; renamed?: number; lost?: number; why?: string }
 /** What an address /workspaces/{id} of a workspace, project or scene resolves to (see ProjectStore.link). */
 export interface LinkTarget { kind:"workspace"|"project"|"scene"; id:string; name:string; path:string; opens:{scene:{id:string;name:string};project:{id:string;name:string};workspace:{id:string;name:string}} }
 interface Location extends ProjectSummary { copiedFrom?:string; dir: string; device: number; inode: number; workspaces: string[] }
@@ -187,13 +187,12 @@ export class ProjectStore {
    *  ten minutes before a round writes anything, so a deploy that reads yes goes back and every scene is as it was. A scene on a
    *  release its own project brought along is not asked: no release of this installation takes that away. */
   private loses(p:Location, what:string, doc:SceneDoc):boolean {
-    try { followDoc(doc,this.catalog); return false; } catch(e) {
-      if(!(e instanceof RoomError)) throw e;
-      let brought:EmbeddedRelease[]=[];
-      try { brought=JSON.parse(load(join(p.dir,"dependencies","embedded.json"))); } catch { /* none, or counted under skipped */ }
-      if(brought.some(b=>doc.lock.some(pin=>pin.digest===b.digest))) return false;
-      this.note("builds",what,e); return true;
-    }
+    let why:Error;
+    try { const {lost}=followDoc(doc,this.catalog).counts; if(!lost.length) return false; why=new Error(lost.join("; ")); } catch(e) { if(!(e instanceof RoomError)) throw e; why=e; }
+    let brought:EmbeddedRelease[]=[];
+    try { brought=JSON.parse(load(join(p.dir,"dependencies","embedded.json"))); } catch { /* none, or counted under skipped */ }
+    if(brought.some(b=>doc.lock.some(pin=>pin.digest===b.digest))) return false;
+    this.note("builds",what,why); return true;
   }
   private refresh() {
     const projects=new Map<string,Location>(), owners=new Map<string,Location>();
@@ -473,7 +472,7 @@ export class ProjectStore {
       const {record,limited,counts}=currentBuilds(stored.record,this.catalog,this.since);
       if(record===stored.record) return {state:"same",limited:0};
       this.writeScene(join(p.dir,"scenes",ws+".json"),{portableId:stored.portableId,sourceRevision:record.doc.version},record);
-      return {state:"moved",limited,renamed:counts.renamed};
+      return {state:"moved",limited,renamed:counts.renamed,lost:counts.lost.length};
     } catch(e) {
       if(!(e instanceof RoomError)) throw e;
       this.note("builds",ws,e);
@@ -494,7 +493,7 @@ export class ProjectStore {
       const {doc,counts}=followDoc(record.doc,this.catalog);
       if(doc===record.doc) return {state:"same",limited:0};
       this.writeVersion(path,version,doc);
-      return {state:"moved",limited:counts.limited,renamed:counts.renamed};
+      return {state:"moved",limited:counts.limited,renamed:counts.renamed,lost:counts.lost.length};
     } catch(e) {
       if(!(e instanceof RoomError)) throw e;
       this.note("builds",v,e);
