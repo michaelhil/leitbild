@@ -16,7 +16,12 @@ tube = { value = 0.03, unit = "m", range = 0.003, class = "assumed", basis = "by
 lever = { value = [0.062, 0.162, 0.010, 0.018], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the lock's lever along the sleeve [from, to, how far it stands out, height]. On the side that looks outward when the arm is folded." }
 corners = { value = 28, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners round sleeve, tube and block." }
 
+collar = { value = [0.010, 0.0025], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a thicker ring on each end of the sleeve [width, how much thicker]." }
+
 [pod]
+fin_count = { value = 24, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: round the whole pod." }
+fins = { value = [3, 4.5, 40], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, after pictures: upright fins round its waist, for the warmth of two drives [width, depth, height]." }
+clamp = { value = [0.014, 0.0045, 0.139], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ring round the tube in front of the socket [width, how much thicker than the socket, its far end from the pod's middle]." }
 casting = { value = [[0.0, -0.075], [0.077, -0.075], [0.085, -0.066], [0.085, -0.030], [0.080, -0.022], [0.080, 0.022], [0.085, 0.030], [0.085, 0.066], [0.077, 0.075], [0.0, 0.075]], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: a fat barrel, 0.17 across and with its two motors 0.22 high [radius, height from the arm's axis]." }
 socket = { value = [0.125, 0.038], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: where the tube ends in it [from the pod's middle, radius]." }
 corners = { value = 40, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }

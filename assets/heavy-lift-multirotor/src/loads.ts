@@ -3,7 +3,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { softBox } from "../../../generator/panels.ts";
-import { bends, pierced, ringOf, turned } from "../../../generator/skin.ts";
+import { around, bends, pierced, ringOf, turned } from "../../../generator/skin.ts";
 import { ahead, lay, pair } from "./lib/plain.ts";
 
 const BLACK = "frame_black", HAND = "hand_orange", BARE = "bare_alu";
@@ -21,8 +21,12 @@ function tank(c: Ctx): Part[] {
   const ring = ([y, half, low, high]: Four, side: number) => k.roundedRectOutline(2 * half, high - low, r, steps).map(([x, z]): Vec3 => [x, side * y, z + (low + high) / 2]), [first, ...rest] = rows as [Four, ...Four[]];
   const upright = (x: number, y: number, R: number, a: number, b: number) => k.translate(k.cylinder(R, Math.abs(b - a), { segments: round, bevel: 2 * edge }), [x, y, Math.min(a, b)]);
   const [radius, bend] = c.arr("tank.hose_radius") as Vec2, hose = k.tubePath(bends(c.arr("tank.hose") as Vec3[], bend, steps), radius, { segments: round / 2 }), [ex, from, to, el, eh] = c.arr("tank.ear") as Five, hinge = (c.arr("rods.hinge") as Vec3)[2];
-  return [k.part("tank_milky", k.loft([...rest.map((s) => ring(s, -1)).reverse(), ring(first, 1), ...rest.map((s) => ring(s, 1))], { crease: 40 })),
-    k.part(BLACK, ...plate(c), upright(...(c.arr("tank.neck") as Five)), ...pair(k, upright(...(c.arr("tank.pump") as Five)), hose, k.translate(k.box(el, to - from, eh, { bevel: edge }), [ex, (from + to) / 2, hinge - eh / 2])))];
+  const [y1, y2, bw, out] = c.arr("tank.ribs") as Four, at = (y: number): Four => { const i = Math.max(1, rows.findIndex((s) => s[0] >= y)), [a, b] = [rows[i - 1]!, rows[i]!], t = (y - a[0]) / (b[0] - a[0]); return [y, ...[1, 2, 3].map((j) => a[j]! + (b[j]! - a[j]!) * t)] as Four; };
+  const band = (y: number) => { const s = at(y), [o, i] = [out, -out].map((d) => k.roundedRectOutline(2 * (s[1] + d), s[3] - s[2] + (d > 0 ? d : 2 * d), r, steps).map(([x, z]): Vec2 => [x, z + (d > 0 ? s[2] + s[3] - d : s[2] + s[3]) / 2])) as [Vec2[], Vec2[]]; return k.translate(k.rotate(pierced(k, o, [i], bw), [1, 0, 0], Math.PI / 2), [0, y + bw / 2, 0]); };
+  const n = c.p("tank.mark_count"), [gap, line, lt, lo] = c.arr("tank.marks") as Four, full = at(0), marks = Array.from({ length: n }, (_, i) => k.translate(k.box(2 * lo, i % 2 ? line * .6 : line, lt), [full[1], -line * (i % 2 ? .7 : .5), full[3] - r - i * gap - lt])), kn = c.p("tank.knurl_count"), [kw, kd, kh] = c.arr("tank.knurl") as Vec3, [nx, ny, nr, , nt] = c.arr("tank.neck") as Five;
+  const grip = k.translate(around(k, k.translate(k.box(2 * kd, kw, kh), [nr, 0, 0]), kn), [nx, ny, nt - kh - 2 * edge]);
+  return [k.part("tank_milky", ...pair(k, band(y1), band(y2)), k.loft([...rest.map((s) => ring(s, -1)).reverse(), ring(first, 1), ...rest.map((s) => ring(s, 1))], { crease: 40 })),
+    k.part(BLACK, grip, ...marks, ...plate(c), upright(...(c.arr("tank.neck") as Five)), ...pair(k, upright(...(c.arr("tank.pump") as Five)), hose, k.translate(k.box(el, to - from, eh, { bevel: edge }), [ex, (from + to) / 2, hinge - eh / 2])))];
 }
 /** From its hinge out to the nozzle; the joint turns it, `rods.sag` lets it hang. */
 function rod(c: Ctx): Part {
@@ -34,7 +38,8 @@ function box(c: Ctx): Part[] {
   const k = c.kit, thick = (c.arr("plate.size") as Vec3)[2], [long, wide, high] = c.arr("box.size") as Vec3, [bar, out] = c.arr("box.bar") as Vec2, edge = c.p("fine.edge"), low = -thick - high, [x, z, l, t, h] = c.arr("box.latch") as Five;
   const block = (px: number, py: number, pz: number, sx: number, sy: number, sz: number) => k.translate(k.box(sx, sy, sz, { bevel: edge }), [px, py, pz]), X = (long - bar) / 2, Y = (wide - bar) / 2;
   const bars = [...[low, -thick - bar].flatMap((at) => [...pair(k, block(0, Y, at, long, bar, bar)), ...[-X, X].map((q) => block(q, 0, at, bar, wide, bar))]), ...[-X, X].flatMap((q) => pair(k, block(q, Y, low, bar, bar, high)))];
-  return [k.part("foam_black", k.translate(k.box(long - 2 * out, wide - 2 * out, high - 2 * out), [0, 0, low + out])), k.part(BARE, ...bars, ...plate(c)), k.part(HAND, ...[-x, x].map((q) => block(q, (wide + t - out) / 2, z - h / 2, l, t + out, h)))];
+  const [cs, co] = c.arr("box.cap") as Vec2, caps = [low - co, -thick - cs].flatMap((at) => [-1, 1].flatMap((f) => pair(k, block(f * ((long - cs) / 2 + co), (wide - cs) / 2 + co, at, cs, cs, cs))));
+  return [k.part("foam_black", k.translate(k.box(long - 2 * out, wide - 2 * out, high - 2 * out), [0, 0, low + out])), k.part(BARE, ...bars, ...caps, ...plate(c)), k.part(HAND, ...[-x, x].map((q) => block(q, (wide + t - out) / 2, z - h / 2, l, t + out, h)))];
 }
 
 /** The straps are pressed into the cloth a little; the whole leans to one side, its higher edge at the plate. */
@@ -50,7 +55,8 @@ function canister(c: Ctx): Part[] {
   const [room, back, wide, ring] = c.arr("canister.end") as Four, end = long / 2 - room, [half, hr, bend] = c.arr("canister.handle") as Vec3, [at, band, outer, block] = c.arr("canister.cradle") as Four;
   const shift = -c.p("canister.back"), down = (m: Mesh) => k.translate(m, [shift, 0, z]), both = (m: Mesh) => [m, k.rotate(m, [0, 0, 1], Math.PI)], hoop = (R: number, from: number, w: number) => k.translate(lay(k, ringOf(k, r - edge, R, 0, w, segments, edge / 2)), [from, 0, 0]);
   const handle = k.tubePath(bends([[end, -half, 0], [long / 2 - hr, -half, 0], [long / 2 - hr, half, 0], [end, half, 0]], bend, steps), hr, { segments: round / 2 });
-  return [k.part("canister_shell", down(k.translate(lay(k, k.cylinder(r, 2 * end, { segments, bevel: 2 * edge })), [-end, 0, 0]))),
+  const [bx, bw, bo] = c.arr("canister.bead") as Vec3;
+  return [k.part("canister_shell", ...both(hoop(r + bo, bx, bw)).map(down), down(k.translate(lay(k, k.cylinder(r, 2 * end, { segments, bevel: 2 * edge })), [-end, 0, 0]))),
     k.part(BLACK, ...plate(c), ...both(hoop(ring, end - back, wide)).map(down), ...both(hoop(outer, at - band / 2, band)).map((m) => k.translate(m, [0, 0, z])), ...[-at, at].map((x) => k.translate(k.box(band, block, -thick - z - r / 2), [x, 0, z + r / 2]))),
     k.part(HAND, ...both(handle).map(down))];
 }

@@ -188,7 +188,7 @@ function = { value = "Two side by side, pushed in from above until they click. B
 material = "Lithium cells in a ribbed plastic case"
 count = "2 count"
 mass = { value = "11.3 kg", range = 0.2, class = "document", evidence = "[1] As stated for one battery." }
-density = { value = "850 kg/m3", class = "computed", evidence = "11.3 kg over the 13.4 l its closed shape holds as drawn." }
+density = { value = "870 kg/m3", class = "computed", evidence = "11.3 kg over the 12.9 l its closed shape holds as drawn." }
 removable = true
 before-lifting = { value = ["Motors still, machine switched off", "Lid open"], evidence = "The first after [3] p. 42." }
 

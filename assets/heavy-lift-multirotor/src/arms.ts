@@ -5,7 +5,7 @@ import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { lamp } from "../../../generator/lens.ts";
 import { clamp, motor, propeller, type Station } from "../../../generator/rotor.ts";
-import { aim, turned } from "../../../generator/skin.ts";
+import { aim, around, ringOf, turned } from "../../../generator/skin.ts";
 import { lay } from "./lib/plain.ts";
 
 const CARBON = "carbon_black", BLACK = "rotor_black", HAND = "hand_orange";
@@ -18,8 +18,8 @@ function arm(c: Ctx): Part[] {
   const k = c.kit, segments = c.p("arm.corners"), edge = c.p("fine.edge"), [er, eh] = c.arr("arm.eye") as Vec2, [nl, nw, nh] = c.arr("arm.neck") as Vec3, [from, to, r] = c.arr("arm.sleeve") as Vec3, end = c.p("arms.length") - (c.arr("pod.socket") as Vec2)[0];
   const round = (R: number, a: number, b: number, bevel = 0) => k.translate(lay(k, k.cylinder(R, b - a, { segments, bevel })), [a, 0, 0]);
   // the lever is on the side that looks outward once the arm is folded: the front ones fold back, the rear ones forward
-  const [la, lb, out, high] = c.arr("arm.lever") as [number, number, number, number], side = left(c) === front(c) ? -1 : 1, deep = r / 2;
-  return [k.part(CARBON, k.translate(k.cylinder(er, eh, { segments }), [0, 0, -eh / 2]), k.translate(k.box(nl, nw, nh), [nl / 2, 0, -nh / 2]), round(r, from, to, 2 * edge), round(c.p("arm.tube"), to - edge, end)),
+  const [wide, more] = c.arr("arm.collar") as Vec2, [la, lb, out, high] = c.arr("arm.lever") as [number, number, number, number], side = left(c) === front(c) ? -1 : 1, deep = r / 2;
+  return [k.part(CARBON, k.translate(k.cylinder(er, eh, { segments }), [0, 0, -eh / 2]), k.translate(k.box(nl, nw, nh), [nl / 2, 0, -nh / 2]), round(r, from, to, 2 * edge), ...[from + 2 * edge, to - 2 * edge - wide].map((x) => round(r + more, x, x + wide, edge / 2)), round(c.p("arm.tube"), to - edge, end)),
     k.part(HAND, k.translate(k.box(lb - la, out + deep, high, { bevel: edge }), [(la + lb) / 2, side * (r + (out - deep) / 2), -high / 2]))];
 }
 
@@ -29,7 +29,9 @@ const face = (c: Ctx) => (c.arr("pod.casting") as Vec2[]).at(-1)![1];
 function pod(c: Ctx): Part[] {
   const k = c.kit, segments = c.p("pod.corners"), [far, r] = c.arr("pod.socket") as Vec2, foot = k.translate(engine(c).foot, [0, 0, face(c)]);
   const [x, low, lr, lh] = c.arr("pod.lamp") as [number, number, number, number], light = lamp(k, lr, lh, c.p("pod.lamp_corners")), under = (m: Mesh) => aim(k, m, [-x, 0, -low], [0, 0, -1]);
-  return [k.part(BLACK, turned(k, c.arr("pod.casting") as Vec2[], segments), k.translate(lay(k, k.cylinder(r, far, { segments, bevel: c.p("fine.edge") })), [-far, 0, 0]), foot, over(c, foot), under(light.rings)), k.part(left(c) ? "lamp_red" : "lamp_green", under(light.glass))];
+  const n = c.p("pod.fin_count"), [fw, fd, fh] = c.arr("pod.fins") as Vec3, cast = c.arr("pod.casting") as Vec2[], waist = cast[cast.length >> 1]![0], fins = around(k, k.translate(k.box(fd + fw, fw, fh), [waist + (fd - fw) / 2, 0, -fh / 2]), n, Math.PI / n);
+  const [cw, cm, ca] = c.arr("pod.clamp") as Vec3, ring = k.translate(lay(k, ringOf(k, c.p("arm.tube") + c.p("fine.edge") / 4, r + cm, 0, cw, segments, c.p("fine.edge"))), [-ca, 0, 0]);
+  return [k.part(BLACK, fins, ring, turned(k, c.arr("pod.casting") as Vec2[], segments), k.translate(lay(k, k.cylinder(r, far, { segments, bevel: c.p("fine.edge") })), [-far, 0, 0]), foot, over(c, foot), under(light.rings)), k.part(left(c) ? "lamp_red" : "lamp_green", under(light.glass))];
 }
 
 /** Two blades with their clamp and the bell of their motor, the disc at nought. A lower rotor hangs: the same blades, the rest turned over. */

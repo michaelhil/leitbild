@@ -31,6 +31,7 @@ battery_dark  = { color = "#414548", metallic = 0.0, roughness = 0.65 }
 gloss_black   = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # window, lenses, the pilot's camera
 tank_milky    = { color = "#dedfd4", metallic = 0.0, roughness = 0.48 }
 foam_black    = { color = "#2d2e2f", metallic = 0.0, roughness = 0.95 }
+plate_white   = { color = "#e9e8e2", metallic = 0.0, roughness = 0.45 }   # under the black number
 bare_alu      = { color = "#aeb1b3", metallic = 0.8, roughness = 0.42 }
 canvas_dull   = { color = "#7d765f", metallic = 0.0, roughness = 0.95 }
 canister_shell = { color = "#5d6364", metallic = 0.0, roughness = 0.55 }

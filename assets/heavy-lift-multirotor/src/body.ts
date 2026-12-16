@@ -29,20 +29,32 @@ function body(c: Ctx): Part[] {
   const [ly, lz, lr, lh] = c.arr("tail.lamp") as [number, number, number, number], tail = lamp(k, lr, lh, round), behind = (m: Mesh) => aim(k, m, [end, ly, lz], [-1, 0, 0]);
   const [fx, fy, fr, fh] = c.arr("tail.flash") as [number, number, number, number], flash = lamp(k, fr, fh, round), above = (m: Mesh) => k.translate(m, [fx, fy, top]);
   const [px, py, pr, ph] = c.arr("tail.puck") as [number, number, number, number], puck = k.translate(k.cylinder(pr, ph, { segments: round, bevel: 2 * edge }), [px, py, top]);
-  return [k.part(SHELL, skin, ...pair(k, puck)), k.part(GLOSS, plate([0, rz!, rw!, rh!, rd!]), plate(c.arr("tail.switch")), behind(tail.rings), above(flash.rings)), k.part(WHITE, behind(tail.glass), above(flash.glass))];
+  const side = Math.max(...half.map((p) => p[1])), on = (m: Mesh, x: number, z: number, out = 0) => k.translate(m, [x, side + out, z]), [vx, vz, vl, vh, vd] = c.arr("fittings.vent") as number[] as [number, number, number, number, number], n = c.p("fittings.slat_count"), [st, sd] = c.arr("fittings.slats") as Vec2;
+  const slat = k.rotate(k.box(vl - 4 * sd, sd, st), [1, 0, 0], -c.p("fittings.slat_lean")), vent = [on(k.box(vl, vd, vh, { bevel: vd / 3 }), vx, vz - vh / 2, vd / 2), ...Array.from({ length: n }, (_, i) => on(slat, vx, vz - vh / 2 + ((i + .6) * vh) / (n + .4), vd + sd / 4))];
+  const [sz, sr, sh] = c.arr("fittings.screw") as Vec3, screws = (c.arr("fittings.screws") as number[]).map((x) => aim(k, k.cylinder(sr, sh, { segments: round / 2 }), [x, side, sz], [0, 1, 0]));
+  const [nx, nz, nl, nh, nt] = c.arr("fittings.number") as [number, number, number, number, number], [fw, fh2, pen, step] = c.arr("fittings.figure") as [number, number, number, number], digits = c.arr("fittings.figures") as number[];
+  // a figure of straight strokes: top, upper left and right, middle, lower left and right, bottom
+  const STROKES = ["1110111", "0010010", "1011101", "1011011", "0111010", "1101011", "1101111", "1010010", "1111111", "1111011"], bar = (x: number, z: number, w: number, h: number) => on(k.box(w, nt / 2, h), x, z, nt * 1.25);
+  const figure = (d: number, way: number, i: number) => { const x0 = nx - way * (i - (digits.length - 1) / 2) * step, X = (u: number) => x0 - way * u * (fw - pen) / 2, H = (fh2 - pen) / 2, has = [...STROKES[d]!].map((s) => s === "1"), lines: [number, number, number, number][] = [[X(0), 1, fw, pen], [X(-1), .5, pen, 0], [X(1), .5, pen, 0], [X(0), 0, fw, pen], [X(-1), -.5, pen, 0], [X(1), -.5, pen, 0], [X(0), -1, fw, pen]]; return lines.flatMap(([x, at, w, h], s) => has[s] ? [h ? bar(x, nz + at * H - pen / 2, w, h) : bar(x, nz + at * H - (H - pen) / 2, w, H - pen)] : []); };
+  // seen from the left its nose points to the left, from the right to the right: so each side is written for itself
+  const written = [1, -1].flatMap((way) => digits.flatMap((d, i) => figure(d, way, i)).map((m) => way > 0 ? m : k.mirrorY(m)));
+  return [k.part(SHELL, skin, ...pair(k, puck)), k.part(BLACK, ...pair(k, ...vent, ...screws), ...written), k.part("plate_white", ...pair(k, on(k.box(nl, nt, nh, { bevel: nt / 3 }), nx, nz - nh / 2, nt / 2))), k.part(GLOSS, plate([0, rz!, rw!, rh!, rd!]), plate(c.arr("tail.switch")), behind(tail.rings), above(flash.rings)), k.part(WHITE, behind(tail.glass), above(flash.glass))];
 }
 
 /** Drawn from its hinge: it lies behind it, its upper side at nought. */
 function lid(c: Ctx): Part[] {
   const k = c.kit, [long, wide] = c.arr("lid.size") as Vec2, t = c.p("lid.thick"), [steps] = c.arr("fine.corners") as Vec2, edge = c.p("fine.edge"), [y, l, w, h] = c.arr("lid.latch") as [number, number, number, number];
-  return [k.part(SHELL, k.translate(k.extrude(k.roundedRectOutline(long, wide, c.p("lid.corner"), steps), t, { bevelTop: edge }), [-long / 2, 0, -t])), k.part(HAND, ...pair(k, k.translate(k.box(l, w, h, { bevel: edge }), [-long, y, 0])))];
+  const [rl, rw, rh, ry] = c.arr("lid.ribs") as [number, number, number, number], ribs = pair(k, k.translate(k.box(rl, rw, rh, { bevel: rh / 3 }), [-long / 2, ry, 0]));
+  return [k.part(SHELL, ...ribs, k.translate(k.extrude(k.roundedRectOutline(long, wide, c.p("lid.corner"), steps), t, { bevelTop: edge }), [-long / 2, 0, -t])), k.part(HAND, ...pair(k, k.translate(k.box(l, w, h, { bevel: edge }), [-long, y, 0])))];
 }
 
 function batteries(c: Ctx): Part[] {
   const k = c.kit, [long, wide, high] = c.arr("battery.size") as Vec3, at: Vec3 = [0, c.p("battery.aside"), c.p("battery.low")], [steps] = c.arr("fine.corners") as Vec2;
   const [foot, top, up, t, w] = c.arr("battery.strap") as [number, number, number, number, number], line = (a: number, b: number, h: number): Vec2[] => [[-a / 2, 0], [-b / 2, h], [b / 2, h], [a / 2, 0]];
   const strap = k.translate(aside(k, k.extrude([...line(foot, top, up), ...line(foot - 2 * t, top - t, up - t).reverse()], w)), [0, w / 2, high]);
-  return [k.part("battery_dark", ...pair(k, k.translate(k.roundedBox(long, wide, high, c.p("battery.corner"), { segments: steps, bevel: 2 * c.p("fine.edge") }), at))), k.part(HAND, ...pair(k, k.translate(strap, at)))];
+  const [along, across] = c.arr("battery.rib_count") as Vec2, [w2, deep, free] = c.arr("battery.ribs") as Vec3, rib = (n: number, span: number, on: (q: number, f: number) => Mesh) => Array.from({ length: n }, (_, i) => ((i + .5) / n - .5) * (span - 2 * c.p("battery.corner"))).flatMap((q) => [on(q, -1), on(q, 1)]);
+  const ribs = [...rib(along, long, (q, f) => k.translate(k.box(w2, deep, high - 2 * free), [q, f * (wide - deep) / 2, free])), ...rib(across, wide, (q, f) => k.translate(k.box(deep, w2, high - 2 * free), [f * (long - deep) / 2, q, free]))];
+  return [k.part("battery_dark", ...pair(k, ...ribs.map((m) => k.translate(m, at)), k.translate(k.roundedBox(long - 2 * deep, wide - 2 * deep, high, c.p("battery.corner"), { segments: steps, bevel: 2 * c.p("fine.edge") }), at))), k.part(HAND, ...pair(k, k.translate(strap, at)))];
 }
 
 /** Drawn round its tilting axis, looking ahead. */

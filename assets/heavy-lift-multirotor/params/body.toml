@@ -35,7 +35,20 @@ lamp = { value = [0.0, 0.60, 0.014, 0.006], unit = "m", range = 0.005, class = "
 flash = { value = [-0.41, 0.0, 0.016, 0.014], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the white flash on top [ahead, to the left, radius, height]." }
 puck = { value = [-0.33, 0.12, 0.025, 0.016], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the two satellite receivers on the shoulders [ahead, aside, radius, height]." }
 
+# what the shell carries: louvres for the warmth of the drives, screws along its lower edge, the number on both sides
+[fittings]
+vent = { value = [0.0, 0.66, 0.20, 0.085, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the louvred plate on each side, between the hinges [ahead, height of its middle, length, height, how far it stands out]." }
+slat_count = { value = 7, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: in each." }
+slat_lean = { value = 25, unit = "deg", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: they shed the rain." }
+slats = { value = [4, 4], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own [thickness, depth]." }
+screws = { value = [-0.22, -0.11, 0.0, 0.11, 0.22], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: along the lower edge of each side [ahead]." }
+screw = { value = [0.535, 0.0045, 0.0015], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: their height on the shell, radius, how far a head stands out." }
+number = { value = [-0.10, 0.765, 0.13, 0.055, 0.0012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the white plate with the number, on each side [ahead, height of its middle, length, height, thickness]." }
+figure = { value = [0.020, 0.036, 0.005, 0.030], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a figure on it [width, height, width of a stroke, from one to the next]." }
+figures = { value = [2, 0, 7], unit = "count", class = "invented", tier = "cosmetic", evidence = "Our own number; it stands for nothing." }
+
 [lid]
+ribs = { value = [0.30, 0.014, 0.003, 0.11], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two flat ribs that stiffen it [length, width, height, aside]." }
 size = { value = [0.40, 0.36], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: both batteries, 0.316 x 0.322 together, come out between its edges." }
 front = { value = 0.20, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: its hinge, and so its front edge." }
 thick = { value = 16, unit = "mm", range = 4, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: with the rim that stiffens it." }
@@ -49,6 +62,9 @@ aside = { value = 0.085, unit = "m", range = 0.005, class = "assumed", basis = "
 low = { value = 0.50, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: they stand sunk in the frame." }
 corner = { value = 10, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: upright edges, after pictures of a ribbed case." }
 strap = { value = [0.13, 0.10, 0.018, 0.003, 0.03], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the handle [length at its foot, length on top, how high it stands, thickness, width]." }
+
+rib_count = { value = [10, 5], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: on a long side, on an end." }
+ribs = { value = [7, 2, 30], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, after pictures of ribbed cases [width, depth, free above and below]. The case is so much smaller between them." }
 
 [camera]
 at = { value = [0.465, 0.465], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: its tilting axis under the nose [ahead, height], 35 mm lower than first drawn, so that it clears the shell at every tilt." }

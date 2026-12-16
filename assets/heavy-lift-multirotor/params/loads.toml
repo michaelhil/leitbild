@@ -7,6 +7,11 @@ stud = { value = [0.18, 0.14, 0.004, 0.005, 0.008, 0.009], unit = "m", range = 0
 
 [tank]
 sections = { value = [[0.0, 0.22, -0.17, -0.01], [0.17, 0.22, -0.145, -0.01], [0.29, 0.19, -0.115, -0.025], [0.33, 0.15, -0.10, -0.05]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: broad and low, deepest in the middle [aside, half its length, bottom, top]. Length and width as in the component's facts, tank-size. Worked out by hand it holds about 31 litres inside a wall of 4 mm, the component states 30." }
+ribs = { value = [0.10, 0.20, 0.012, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bands moulded round it, on each side of the middle [two places aside, width, how far they stand out]." }
+mark_count = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lines that show how full it is." }
+marks = { value = [18, 34, 2.5, 0.6], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: on its front [from one to the next, length of the long ones, thickness, how far they stand out]." }
+knurl_count = { value = 20, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: round the lid." }
+knurl = { value = [6, 3, 26], unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: grip round its screw lid [width, depth, height]." }
 corner = { value = 0.03, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of its rounded edges." }
 steps = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: steps in them." }
 neck = { value = [0.0, 0.26, 0.05, -0.04, 0.02], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the filling neck with its lid, beside the plate on the left [ahead, aside, radius, from, to]." }
@@ -28,6 +33,7 @@ nozzle = { value = [[0.0, 0.020], [0.020, 0.020], [0.020, -0.018], [0.026, -0.02
 [box]
 size = { value = [0.70, 0.50, 0.34], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts, box-size; the lower side of the plate is its top." }
 bar = { value = [0.022, 0.004], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the frame's bars [width, how far they stand out of the foam]." }
+cap = { value = [0.034, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a cap on each corner of the frame [side, how far it stands out]." }
 latch = { value = [0.20, -0.07, 0.05, 0.012, 0.06], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: two latches of the flap on its left side [ahead or behind, height, length, thickness, height of one]." }
 
 [sack]
@@ -39,6 +45,7 @@ lean = { value = 4, unit = "deg", range = 3, class = "assumed", basis = "by_eye"
 steps = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: steps in a rounded edge." }
 
 [canister]
+bead = { value = [0.30, 0.014, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two rings pressed into the drum, which stiffen it [ahead and behind, width, how far they stand out]." }
 size = { value = [1.10, 0.24], unit = "m", range = 0.01, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts, canister-size [length with its handles, diameter]." }
 axis = { value = -0.15, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: height of its axis." }
 end = { value = [0.03, 0.05, 0.03, 0.127], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: flat ends with a clamp ring each, as on a drum [room for the handle, from the end to the ring, the ring's width, its radius]." }
