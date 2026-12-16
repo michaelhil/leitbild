@@ -5,6 +5,7 @@ import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { lens } from "../../../generator/lens.ts";
 import { aim, bends, mix, pictured, pierced, turned } from "../../../generator/skin.ts";
 import { about, aside, block, lay, pair, wide } from "./lib/plain.ts";
+import { splashed } from "./lib/used.ts";
 
 const SHELL = "shell_paint", BLACK = "hull_black", GLOSS = "gloss_black", HAND = "hand_orange", BARE = "bare_alu";
 type Four = [number, number, number, number]; type Five = [number, number, number, number, number];
@@ -71,7 +72,7 @@ function deck(c: Ctx): Part[] {
   const n = c.p("deck.panels"), gap = c.p("deck.gap"), one = (2 * inner - (n - 1) * gap) / n, panels = Array.from({ length: n }, (_, i) => -inner + i * (one + gap)).map((y) => block(k, [rear + w, from], [y, y + one], [top - t, top], edge));
   // the stubs that hold the boards: before the side boards, and in both corners behind
   const [post, up] = c.arr("boards.post") as Vec2, [long, mid] = c.arr("boards.side") as Vec2, [, sheet, fold] = c.arr("boards.size") as Vec3, deep = sheet + fold, ends = mid + long / 2, stubs = pair(k, block(k, [ends + edge, ends + edge + post], [half - deep, half], [top, top + up], edge), block(k, [rear, rear + post], [c.p("boards.rear") / 2 + edge, half], [top, top + up], edge));
-  return [k.part(SHELL, k.translate(pierced(k, outline, [hole], high, edge), [0, 0, under]), block(k, [from, front - w], [-inner, inner], [top - t, top], edge), ...(c.arr("deck.beams") as number[]).map((x) => block(k, [x - beam / 2, x + beam / 2], [-inner, inner], [under, top - t])), ...stubs),
+  return [k.part("shell_soiled", ...[k.translate(pierced(k, outline, [hole], high, edge), [0, 0, under]), block(k, [from, front - w], [-inner, inner], [top - t, top], edge), ...(c.arr("deck.beams") as number[]).map((x) => block(k, [x - beam / 2, x + beam / 2], [-inner, inner], [under, top - t])), ...stubs].map(splashed(c))),
     k.part("steel_dull", ...fittings(c, panels.length, one, gap, inner)), k.part(BARE, ...panels), k.part(GLOSS, ...cameras(c, under)), k.part("lamp_red", ...pair(k, about(k, c.arr("lamp_rear.at") as Vec3, c.arr("lamp_rear.size") as Vec3, edge)))];
 }
 /** Bolt heads in the edge round the head, screws of the panels over the beams, rings to tie a load to. */

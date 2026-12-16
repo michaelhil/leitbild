@@ -20,6 +20,7 @@ shelf = { value = [-1.23, -0.62, 0.435], unit = "m", range = 0.02, class = "assu
 
 # the niche in the bow with the winch in it
 picture = { value = [3.0, 0.88], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the picture of mud and dust on it [how long along the machine, its middle at the machine's; how high above the ground it reaches]." }
+shell_picture = { value = [3.0, 1.6, 0.78, 1.28], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what the picture of the light sheet covers [along the machine, across it, its sides from and to]." }
 
 [recess]
 line = { value = [[1.2442, 0.52], [1.15, 0.52], [1.15, 0.69], [1.32, 0.69]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [ahead, height]: from the sloping bow inward, up, and out again." }
