@@ -16,9 +16,11 @@ budget = { equal_once = true }
 
 [materials]
 # The colours of the family: light grey for what is printed, carbon for plates and arms, orange where a hand takes hold, yellow only on the blades' ends.
-shell_paint  = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62 }   # cheeks, pads, aerial holder
+shell_paint  = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62, texture = "printed.png", tile = 0.0256, gain = 0.7836 }   # cheeks, pads, aerial holder
 frame_black  = { color = "#26282a", metallic = 0.0, roughness = 0.60 }   # straps, sender, aerial, camera, black wire
-carbon_black = { color = "#34373a", metallic = 0.1, roughness = 0.40 }   # satin: plates and arms
+pads_used    = { color = "#adadad", metallic = 0.0, roughness = 0.80, texture = "pads_used.png", tile = 1.0, gain = 0.4166 }   # the pads' grey with dry mud and grass; the colours are in the picture
+copper       = { color = "#a5623a", metallic = 0.65, roughness = 0.42 }   # windings, seen between the bells' spokes
+carbon_black = { color = "#34373a", metallic = 0.1, roughness = 0.40, texture = "carbon.png", tile = 0.008, gain = 0.4804 }   # satin: plates and arms
 rotor_black  = { color = "#1f2123", metallic = 0.0, roughness = 0.52 }   # motors, propellers
 blade_yellow = { color = "#e2b420", metallic = 0.0, roughness = 0.50 }
 hand_orange  = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # plug, strap tabs
@@ -51,6 +53,11 @@ C_video_aerial = { parent = "C_first_person_view_drone", group = "body", label =
 C_arm = { parent = "C_first_person_view_drone", group = "arms", label = "Arms" }
 C_pad = { parent = "C_first_person_view_drone", group = "arms", label = "Pads under the motors", from = [35, -20] }
 C_motor = { parent = "C_first_person_view_drone", group = "arms", label = "Motors" }
+# the outer bell of each belongs to its motor and turns with the propeller on it
+C_bell_front_left = { parent = "C_motor", group = "arms", label = "Bell, front left", joints = ["J_bell_front_left"] }
+C_bell_front_right = { parent = "C_motor", group = "arms", label = "Bell, front right", joints = ["J_bell_front_right"] }
+C_bell_rear_left = { parent = "C_motor", group = "arms", label = "Bell, rear left", joints = ["J_bell_rear_left"] }
+C_bell_rear_right = { parent = "C_motor", group = "arms", label = "Bell, rear right", joints = ["J_bell_rear_right"] }
 C_propeller = { parent = "C_first_person_view_drone", group = "arms", label = "Propellers", assembly = true }
 C_rotor_front_left = { parent = "C_propeller", group = "arms", label = "Propeller, front left", joints = ["J_rotor_front_left"] }
 C_rotor_front_right = { parent = "C_propeller", group = "arms", label = "Propeller, front right", joints = ["J_rotor_front_right"] }
@@ -71,9 +78,18 @@ J_rotor_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["arms.spacing
 J_rotor_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["arms.spacing / 2 / sqrt(2)", "-arms.spacing / 2 / sqrt(2)", "rotor.plane"], rpy = ["0", "0", "rotor.rest[1]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
 J_rotor_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["-arms.spacing / 2 / sqrt(2)", "arms.spacing / 2 / sqrt(2)", "rotor.plane"], rpy = ["0", "0", "rotor.rest[2]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
 J_rotor_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["-arms.spacing / 2 / sqrt(2)", "-arms.spacing / 2 / sqrt(2)", "rotor.plane"], rpy = ["0", "0", "rotor.rest[3]"], lower = "-rotor.turn", upper = "rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true }
+# a run turns a propeller on from nought through a whole turn, so what follows it is told of that too
+J_bell_front_left = { type = "revolute", axis = [0, 0, 1], pos = ["arms.spacing / 2 / sqrt(2)", "arms.spacing / 2 / sqrt(2)", "0"], rpy = ["0", "0", "rotor.rest[0]"], lower = "-rotor.turn", upper = "2 * rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor_front_left", points = [["-rotor.turn", "-rotor.turn"], ["2 * rotor.turn", "2 * rotor.turn"]] } }
+J_bell_front_right = { type = "revolute", axis = [0, 0, -1], pos = ["arms.spacing / 2 / sqrt(2)", "-arms.spacing / 2 / sqrt(2)", "0"], rpy = ["0", "0", "rotor.rest[1]"], lower = "-rotor.turn", upper = "2 * rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor_front_right", points = [["-rotor.turn", "-rotor.turn"], ["2 * rotor.turn", "2 * rotor.turn"]] } }
+J_bell_rear_left = { type = "revolute", axis = [0, 0, -1], pos = ["-arms.spacing / 2 / sqrt(2)", "arms.spacing / 2 / sqrt(2)", "0"], rpy = ["0", "0", "rotor.rest[2]"], lower = "-rotor.turn", upper = "2 * rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor_rear_left", points = [["-rotor.turn", "-rotor.turn"], ["2 * rotor.turn", "2 * rotor.turn"]] } }
+J_bell_rear_right = { type = "revolute", axis = [0, 0, 1], pos = ["-arms.spacing / 2 / sqrt(2)", "-arms.spacing / 2 / sqrt(2)", "0"], rpy = ["0", "0", "rotor.rest[3]"], lower = "-rotor.turn", upper = "2 * rotor.turn", neutral = "0", kind = "adjustment", evidence = "seen", locked = true, follows = { joint = "J_rotor_rear_right", points = [["-rotor.turn", "-rotor.turn"], ["2 * rotor.turn", "2 * rotor.turn"]] } }
 
 [motion]
 J_rotor_front_left = ["C_rotor_front_left"]
 J_rotor_front_right = ["C_rotor_front_right"]
 J_rotor_rear_left = ["C_rotor_rear_left"]
 J_rotor_rear_right = ["C_rotor_rear_right"]
+J_bell_front_left = ["C_bell_front_left"]
+J_bell_front_right = ["C_bell_front_right"]
+J_bell_rear_left = ["C_bell_rear_left"]
+J_bell_rear_right = ["C_bell_rear_right"]
