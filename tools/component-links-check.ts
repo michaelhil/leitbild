@@ -166,11 +166,24 @@ async function panel(address: string, moving: string): Promise<void> {
   const r = await open(moving); await r.waitFor("document.querySelector('.cp-stage').dataset.state === 'ready'", moving); await r.evaluate("document.querySelector('.cp-bar .cp-square, .cp-bar .cp-main')?.click()"); await r.evaluate(EYE(true)); await pull(r, 560, 360, 60); const busy = await r.evaluate(EYE(false)) as { sizes: number; empty: number }; if (busy.sizes < 10 || busy.empty) wrong.push(`panel dragged while the picture moves: empty at ${busy.empty} of ${busy.sizes} sizes`); if (r.errors.length) wrong.push(`panel while moving, console: ${r.errors[0]!.slice(0, 150)}`); await r.close();
 }
 
+/** The gallery: every component that has a model, and no other, each with its picture; one that is pressed opens, and Back ends where the gallery stood. */
+async function gallery(list: CardList): Promise<void> {
+  const p = await open(""), place = "document.querySelector('.cp-scroll').scrollTop", want = list.filter((c) => c.model).map((c) => c.id).sort(); await p.waitFor("document.querySelector('.cp-tile')", "the gallery");
+  const shown = (await p.evaluate("[...document.querySelectorAll('.cp-tile')].map((a) => a.getAttribute('href'))") as string[]).map((a) => readAt(a).id!).sort(); if (shown.join() !== want.join()) wrong.push(`gallery: shows ${shown.filter((x) => !want.includes(x)).join(", ") || "nothing"} too many, and not ${want.filter((x) => !shown.includes(x)).join(", ") || "nothing"}`);
+  const blank = await p.evaluate("Promise.all([...document.querySelectorAll('.cp-tile')].map(async (a) => { const i = a.querySelector('img'); if (!i) return a.textContent; i.loading = 'eager'; return i.decode().then(() => '', () => a.textContent); })).then((x) => x.filter((t) => t))") as string[]; if (blank.length) wrong.push(`gallery: no picture of ${blank.join(", ")}`);
+  // pressed in the moment it is scrolled, as by a hand whose scrolling still runs on; ten times, for the component is known from the second on
+  for (let i = 1; i <= 10; i++) {
+    const stood = await p.evaluate(`(() => { const s = document.querySelector('.cp-scroll'); s.scrollTop = ${i * 50}; document.querySelector('.cp-tile').click(); return s.scrollTop; })()`); await p.waitFor("document.querySelector('.cp-crumbs') && document.querySelector('.cp-stage').getClientRects().length", "a component pressed in the gallery to open");
+    await p.evaluate("history.back()"); await p.waitFor("document.querySelector('.cp-tile')", "Back to the gallery"); const now = await p.evaluate(place); if (!stood || now !== stood) wrong.push(`gallery: Back ends at ${now}, not at ${stood}`);
+  }
+  if (p.errors.length) wrong.push(`gallery, console: ${p.errors[0]!.slice(0, 150)}`); await p.close();
+}
+
 const only = process.argv[2], t0 = performance.now(), read = async <T>(file: string) => await (await fetch(site + file)).json() as T;
 try {
   const html = await (await fetch(site)).text(); if (!html.includes("<title>Components · Synergon</title>")) wrong.push("the page is served without its own title");
   const list = (await read<CardList>("index.json")).filter((c) => !only || c.id === only).sort((a, b) => b.parts - a.parts);
-  await each(list, walk); if (!only) for (const press of WALK) if (!offered.has(press)) wrong.push(`no component offers ${press[0]} ${press[1]}`);
+  if (!only) await gallery(list); await each(list, walk); if (!only) for (const press of WALK) if (!offered.has(press)) wrong.push(`no component offers ${press[0]} ${press[1]}`);
   // the fewest components that have every sort of picture between them
   const cards = await Promise.all(list.map((c) => read<ComponentCard>(c.id + ".json"))), has = (c: ComponentCard) => [c.release && "model", !c.release && "none", c.parts.some((p) => p.parent) && "parts", c.jobs && "jobs", c.work && "work", c.simulation && "run", c.ways && "ways"].filter((x) => x), left = new Set(cards.flatMap(has)), few: ComponentCard[] = [];
   while (left.size) { const c = cards.reduce((a, x) => has(x).filter((k) => left.has(k)).length > has(a).filter((k) => left.has(k)).length ? x : a); few.push(c); for (const k of has(c)) left.delete(k); }
