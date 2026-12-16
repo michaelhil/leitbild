@@ -41,7 +41,7 @@ test('what a component no longer has goes, that alone, and each is said', () => 
   const { scene, lost } = today(s, app)
   expect(scene.parts).toEqual({ a: { is: 'desk', at, set: { lift: 0.3, shows: { left: { to: 'p' } }, look: { foot: { to: 'a', view: 'left' } } } }, p: { is: 'page' } })
   expect([scene.types, Object.keys(scene.connections!), scene.events!.e!.do]).toEqual([{}, ['kept'], [{ alter: { a: { set: { lift: 0.1 } } } }, { remove: [] }]])
-  expect([...lost].sort()).toEqual(['a: its frame J_gone has gone', 'a: like "lamp" has gone', 'a: shows on top has gone', 'a: tilt "steep" has gone', 'a: what points at b has gone', 'a: what points at back of a has gone', 'a: wheels 4 has gone', 'b: lamp has gone', 'cut has gone', 'far has gone', 'old: lamp has gone', 'w has gone'])
+  expect([...lost].sort()).toEqual(['a: its frame J_gone has gone', 'a: like "lamp" has gone', 'a: shows on top has gone', 'a: tilt "steep" has gone', 'a: what points at b has gone', 'a: what points at back of a has gone', 'a: wheels 4 has gone', 'b: lamp has gone', 'connection cut has gone', 'connection far has gone', 'connection w has gone', 'old: lamp has gone'])
   expect(faults(scene, app)).toEqual([]); expect(today(scene, app).scene).toBe(scene)
 })
 test('two names that claim the same earlier one settle nothing', () => {

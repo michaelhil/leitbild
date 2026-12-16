@@ -91,7 +91,7 @@ export function today(scene: Scene, app: Answers): Today {
   const next: Scene = {
     ...scene, parts: table(scene.parts), conditions: (value(scene.conditions as Settings, 'conditions') ?? {}) as Scene['conditions'],
     ...(scene.types && { types: each(scene.types, (t, id) => none(t.is) ? void gone(`${id}: ${t.is}`) : own(t, id)) }),
-    ...(scene.connections && { connections: each(scene.connections, (k, id) => held(k.a) && held(k.b) ? { ...k, a: end(k.a, id), b: end(k.b, id), ...(k.via && { via: k.via.filter(v => !away.has(v)) }) } : void gone(id)) }),
+    ...(scene.connections && { connections: each(scene.connections, (k, id) => held(k.a) && held(k.b) ? { ...k, a: end(k.a, id), b: end(k.b, id), ...(k.via && { via: k.via.filter(v => !away.has(v)) }) } : void gone(`connection ${id}`)) }),
     ...(scene.events && { events: each(scene.events, (e, id) => ({ ...e, do: e.do.map(a => act(a, id)) })) }),
     ...(scene.rules && { rules: each(scene.rules, (r, id) => value(r as Settings, id)) as unknown as NonNullable<Scene['rules']> }),
   }
