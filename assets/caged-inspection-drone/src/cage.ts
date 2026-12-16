@@ -26,8 +26,8 @@ function cage(c: Ctx): Part {
   const sleeves = kept.flatMap((a) => kept.filter((b) => b !== a && near(a, b)).map((b) => aim(k, gaps.some((g) => near(g, a) && near(g, b)) ? wide! : slim!, at(a), sub(at(b), at(a)))));
   // along the ball and a little into it, every other one the other way round
   const ties = kept.filter((_, i) => i % 3 === 0).map((p, i) => { const side = norm(cross(up, p)), way = i % 2 ? side : sub([0, 0, 0], side); return aim(k, k.cylinder(tr, tl, { segments: segments / 2 }), at(p), sub(way, p)); });
-  // in their picture: from the right side to the left, and by how far each place faces up
-  const across = c.p("cage.wide"), soiled = (m: Mesh) => pictured(m, ([, y], [, , faces]) => [y / across + 1 / 2, (1 - faces) / 2]);
+  // in their picture: from the right side to the left, not quite straight, so that the smear on the left is patchy; and by how far each place faces up
+  const across = c.p("cage.wide"), [sway, along, rise] = c.arr("cage.smear") as Vec3, soiled = (m: Mesh) => pictured(m, ([x, y, z], [, , faces]) => [y / across + 1 / 2 - sway * (1 + Math.sin(x * along + z * rise)), (1 - faces) / 2]);
   return k.part("cage_used", ...[...rods, ...sleeves, ...ties, ...kept.map((p) => k.translate(knot, at(p)))].map(soiled));
 }
 
