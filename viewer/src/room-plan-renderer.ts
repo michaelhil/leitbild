@@ -347,14 +347,12 @@ export class RoomPlan {
     }
     // the dimensions outside the walls, however thick they are
     // each room's width above it; the depth of the first on its left, of the one furthest east on its right
-    const east = Math.max(...rooms.map(r => r.box[2]));
-    rooms.forEach((r, k) => {
-      const clear = -29 - Math.max(0, ...r.walls.map(x => x.thickness)) * s, [x0, y0, x1, y1] = r.box, [l, b] = P(x0, y0), [rt, tp] = P(x1, y1);
-      content.append(this.dimension([l, tp], [rt, tp], clear, format(x1 - x0)));
-      if (k === 0) content.append(this.dimension([l, tp], [l, b], clear, format(y1 - y0), true));
-      else if (x1 >= east - 1e-6) content.append(this.dimension([rt, tp], [rt, b], -clear, format(y1 - y0), true));
-      if (rooms.length > 1) { const t = element("text", { x: l + 12, y: tp + 16, class: "rv-room-name" }, r.name.toUpperCase()); content.append(t); }
-    });
+    // the floor's width and depth (one room: the room's, as before), and each room's name when there are several
+    {
+      const clear = -29 - Math.max(0, ...rooms.flatMap(r => r.walls.map(x => x.thickness))) * s, [x0, y0, x1, y1] = floorBox(rooms), [l, b] = P(x0, y0), [rt, tp] = P(x1, y1);
+      content.append(this.dimension([l, tp], [rt, tp], clear, format(x1 - x0)), this.dimension([l, tp], [l, b], clear, format(y1 - y0), true));
+      if (rooms.length > 1) for (const r of rooms) { const [rl, , , rtp] = r.box, [x, y] = P(rl, rtp); content.append(element("text", { x: x + 12, y: y + 17, class: "rv-room-name" }, r.name.toUpperCase())); }
+    }
     void left; void right; void bottom; void top; void w; void d;
     if (!scene.assets.length) {
       const mid = P(w/2, d/2);

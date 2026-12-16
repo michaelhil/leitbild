@@ -511,9 +511,9 @@ export class RoomOrbit {
       const metres = (cam.top - cam.bottom) / cam.zoom * dt * fast;
       const step = right.multiplyScalar(s.move[0] * P.move * metres).addScaledVector(ahead, -s.move[1] * P.move * metres);
       step.y = s.rise * P.rise * metres;
-      const [, , w, d] = floorBox(floorRooms(this.drawing.scene)), h = this.drawing.scene.room.height, m = P.margin, t = c.target;
+      const [x0, y0, w, d] = floorBox(floorRooms(this.drawing.scene)), h = this.drawing.scene.room.height, m = P.margin, t = c.target;
       const goal = t.clone().add(step);
-      goal.set(THREE.MathUtils.clamp(goal.x, -m, w + m), THREE.MathUtils.clamp(goal.y, 0, h), THREE.MathUtils.clamp(goal.z, -d - m, m));
+      goal.set(THREE.MathUtils.clamp(goal.x, x0 - m, w + m), THREE.MathUtils.clamp(goal.y, 0, h), THREE.MathUtils.clamp(goal.z, -d - m, -y0 + m));
       const moved = goal.sub(t);
       cam.position.add(moved); t.add(moved);
     }
@@ -998,10 +998,10 @@ export class RoomOrbit {
     // several rooms, prototype: each in its own frame, each wall built once
     const floor = floorRooms(v);
     floor.forEach((f, k) => { const g = new THREE.Group(); g.position.copy(world([f.view.pose.pos[0], f.view.pose.pos[1], 0])); g.rotation.y = (f.view.pose.turn ?? 0) * Math.PI / 180; this.room.add(g); this.buildOne(g, f, k === 0); });
-    const [, , x1, y1] = floorBox(floor), top = Math.max(...floor.map(f => f.view.room.height)), far = Math.max(x1, y1, top);
-    this.shadow.target.position.set(x1/2,0,-y1/2);
+    const [x0, y0, x1, y1] = floorBox(floor), top = Math.max(...floor.map(f => f.view.room.height)), far = Math.max(x1 - x0, y1 - y0, top);
+    this.shadow.target.position.set((x0+x1)/2,0,-(y0+y1)/2);
     this.shadow.position.copy(this.shadow.target.position).add(new THREE.Vector3(-far,far*1.8,far*.6));
-    this.fitKeyShadow(x1,y1,top);
+    this.fitKeyShadow(x0,y0,x1,y1,top);
   }
   private buildOne(into: THREE.Group, f: FloorRoom, first: boolean) {
     const v = f.view, r = v.room;
@@ -1068,11 +1068,11 @@ export class RoomOrbit {
   }
   /** The room key's shadow frustum fitted to the room's box as the light sees it (square, so the person's filter, which works in
    *  metres per texel, holds along both axes), grown by [key] fit_margin; its depth bias given in metres. */
-  private fitKeyShadow(w: number, d: number, h: number) {
+  private fitKeyShadow(x0: number, y0: number, w: number, d: number, h: number) {
     const m = LIGHTING.key.fit_margin, view = new THREE.OrthographicCamera();
     view.position.copy(this.shadow.position); view.lookAt(this.shadow.target.position); view.updateMatrixWorld();
     const box = new THREE.Box3();
-    for (const x of [-m, w + m]) for (const y of [-m, h + m]) for (const z of [m, -d - m]) box.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(view.matrixWorldInverse));
+    for (const x of [x0 - m, w + m]) for (const y of [-m, h + m]) for (const z of [-y0 + m, -d - m]) box.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(view.matrixWorldInverse));
     const cx = (box.min.x + box.max.x) / 2, cy = (box.min.y + box.max.y) / 2, half = Math.max(box.max.x - box.min.x, box.max.y - box.min.y) / 2;
     // the frustum is centred on the light's axis: shift the light and its target sideways onto the box's centre
     const shift = new THREE.Vector3(cx, cy, 0).transformDirection(view.matrixWorld).multiplyScalar(Math.hypot(cx, cy));

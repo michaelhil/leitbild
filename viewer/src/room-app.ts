@@ -18,7 +18,7 @@ import { editionOf, effectiveLighting, hasRole, PERSON_SELECTION, ROOM_PEOPLE_MA
 import { catalogBuilds, view as viewOf, type SceneView } from "../../shared/scene-view.ts";
 import { room as roomOfDoc, type SceneDoc } from "../../shared/scene.ts";
 import { footprint } from '../../shared/room-geometry.ts';
-import { clean, generatedNumber, openingLabel, resizeRoom, ROOM_RULES, roomMinimum, ruleThickness, wallEndWords, wallWords, type RoomPatch, type ShapeOpening, type ShapeWall } from '../../shared/room-shape.ts';
+import { clean, generatedNumber, openingLabel, resizeRoom, ROOM_RULES, roomArea, roomMinimum, ruleThickness, wallEndWords, wallWords, type RoomPatch, type ShapeOpening, type ShapeWall } from '../../shared/room-shape.ts';
 import { personControls, roomOperatorControls } from './room-operator-controls.ts';
 import { embeddable, frameAddress, type AppSource, type SceneContent } from '../../shared/room-content.ts';
 import { liveStorage, screenKey, siteLabel } from './room-content.ts';
@@ -911,6 +911,13 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
     });
     panel.append(picker, ...(asset ? [aboutLink('See it on its own', asset)] : []), form); return panel;
   }
+  /** Several rooms, prototype: a new room beyond one of this room's outer walls, sharing it, with a door in it. */
+  function addRoomRow() {
+    const outer=roomHere().view.walls.filter(w=>!roomHere().shares.some(x=>x.wall.id===w.id));
+    const beyond=select('Wall the new room stands beyond',outer.map(w=>({value:w.id,label:wallName(w)})),outer[0]?.id);
+    const room=action('Room',()=>tell('Prototype: not built yet'),'plus','rm-text-action'); room.setAttribute('aria-label','Add a room');
+    return h('div','rm-add-opening rm-add-room',h('p','rm-add-caption','Add a room next door'),h('div','rm-add-row',h('label','rm-add-on',h('span',null,'Beyond'),beyond),room));
+  }
   function roomProperties() {
     const here = roomHere(), { room } = here.view, several = scene.rooms.length > 1;
     const dims = h('div','rm-slider-list');
@@ -926,14 +933,15 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
     }
     if(room.outline)dims.append(h('p','rm-help',room.outline.length+' walls · width and depth are the outline\u2019s box and scale it'));
     if(several){
-      // what joins it to the others, and the way to take it away
-      const joins=here.shares.map(x=>{const other=floorRooms(scene).find(r=>r.id===x.room)!, doors=here.view.openings.filter(o=>o.kind==='door'&&o.wall.id===x.wall.id).length;
-        return wallName(here.view.walls.find(w=>w.id===x.wall.id)!)+' shared with '+other.name+(doors?' · '+doors+(doors===1?' door':' doors'):'');});
-      dims.prepend(h('p','rm-help rm-room-summary',metres(room.width)+' × '+metres(room.depth)+' · '+(Math.round(room.width*room.depth*10)/10)+' m²'+(joins.length?' · '+joins.join(' · '):'')));
-      const remove=action('Remove this room',()=>tell('Prototype: not built yet'),'close','rm-text-action');
-      dims.append(remove);
+      // its size and what joins it to the others; a room that shares a wall keeps its size (nothing moves along)
+      const others=floorRooms(scene), joins=here.shares.map(x=>{const other=others.find(r=>r.id===x.room)!, doors=here.view.openings.filter(o=>o.kind==='door'&&o.wall.id===x.wall.id).length;
+        return wallName(here.view.walls.find(w=>w.id===x.wall.id)!)+' to '+other.name+(doors?' ('+doors+(doors===1?' door)':' doors)'):'');});
+      const summary=h('p','rm-help rm-room-summary',metres(room.width)+' × '+metres(room.depth)+' × '+metres(room.height)+' · '+(Math.round(roomArea(room)*10)/10)+' m²'), parts:HTMLElement[]=[summary];
+      if(joins.length)parts.push(h('p','rm-help rm-room-joins',joins.join(' · ')));
+      if(here.shares.length){dims.inert=true;dims.classList.add('rm-fixed');parts.push(h('p','rm-help rm-room-fixed','Its size stays while it shares a wall with '+[...new Set(here.shares.map(x=>others.find(r=>r.id===x.room)!.name))].join(' and ')+'.'));}
+      return [section(here.name,...parts,dims,addRoomRow()), wallsSection(resized), lightingProperties()];
     }
-    return [section(several?here.name:'Room dimensions',dims), wallsSection(resized), lightingProperties()];
+    return [section('Room dimensions',dims,addRoomRow()), wallsSection(resized), lightingProperties()];
   }
   const wallName=(w:ShapeWall)=>wallWords(w,roomHere().view.walls).replace(/^./,c=>c.toUpperCase());
   /** What a door or window of this room measures where the scene sets nothing (roomShape's rule): its sill, and its height
@@ -986,13 +994,6 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
     door.setAttribute('aria-label','Add a door');window.setAttribute('aria-label','Add a window');
     body.push(h('div','rm-add-opening',h('p','rm-add-caption','Add a door or window'),
       h('div','rm-add-row',h('label','rm-add-on',h('span',null,'On'),wallPick),door,window)));
-    // several rooms, prototype: a new room beyond one of this room's outer walls, sharing it, with a door in it
-    {
-      const outer=roomHere().view.walls.filter(w=>!roomHere().shares.some(x=>x.wall.id===w.id));
-      const beyond=select('Wall the new room stands beyond',outer.map(w=>({value:w.id,label:wallName(w)})),outer[0]?.id);
-      const room=action('Room',()=>tell('Prototype: not built yet'),'plus','rm-text-action'); room.setAttribute('aria-label','Add a room');
-      body.push(h('div','rm-add-opening',h('p','rm-add-caption','Add a room next door'),h('div','rm-add-row',h('label','rm-add-on',h('span',null,'Beyond'),beyond),room)));
-    }
     const walls=section('Walls, doors and windows',...body);walls.classList.add('rm-walls');
     return walls;
   }
