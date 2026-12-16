@@ -8,6 +8,10 @@ import { apiFetch } from "../../api-client.ts"
 // and takes effect live (no restart). Ollama settings (connection, models,
 // gateway config) live inside the Ollama row's expandable details.
 //
+// Where the operator has not opened shared changes (core/shared-changes.ts),
+// the server says so and the panel only tells: one line says AI settings are
+// changed on the server, and no field, button or arrow that changes is drawn.
+//
 // Poll-driven: refreshes /providers every 10s while the dashboard is open.
 // Also re-renders immediately on the `providers-changed` custom event
 // (fired by ws-dispatch on providers_changed broadcasts).
@@ -25,6 +29,7 @@ interface ProvidersResponse {
   droppedFromOrder: string[]
   forceFailProvider: string | null
   storeWarnings: string[]
+  sharedChangesOpen: boolean
 }
 
 // The Ollama settings element is reparented into the Ollama row's holder
@@ -46,7 +51,7 @@ const detachOllamaSettings = (): void => {
 // User-authored cross-provider chain. Every LLM call (agent eval, summary,
 // whisper, system tools) tries each entry on a fallbackable failure of its
 // primary. One config field, applies to every agent automatically.
-const renderFallbackSection = async (container: HTMLElement): Promise<void> => {
+const renderFallbackSection = async (container: HTMLElement, readOnly: boolean): Promise<void> => {
   const wrap = document.createElement('div')
   wrap.className = 'mb-4 px-3 py-3 rounded border border-border bg-surface-muted/40'
   wrap.innerHTML = `
@@ -58,8 +63,8 @@ const renderFallbackSection = async (container: HTMLElement): Promise<void> => {
     </div>
     <div class="flex gap-2 items-center">
       <input type="text" id="fallback-chain-input" class="input flex-1 text-xs"
-             placeholder="(no fallback configured)" autocomplete="off" />
-      <button type="button" id="fallback-chain-save" class="btn btn-sm">Save</button>
+             placeholder="(no fallback configured)" autocomplete="off"${readOnly ? ' disabled' : ''} />
+      ${readOnly ? '' : '<button type="button" id="fallback-chain-save" class="btn btn-sm">Save</button>'}
     </div>
     <div class="text-[10px] text-text-muted mt-1" id="fallback-chain-status"></div>
   `
@@ -68,7 +73,7 @@ const renderFallbackSection = async (container: HTMLElement): Promise<void> => {
   const input = wrap.querySelector<HTMLInputElement>('#fallback-chain-input')
   const saveBtn = wrap.querySelector<HTMLButtonElement>('#fallback-chain-save')
   const status = wrap.querySelector<HTMLDivElement>('#fallback-chain-status')
-  if (!input || !saveBtn || !status) return
+  if (!input || !status) return
 
   // Load current chain
   try {
@@ -78,6 +83,7 @@ const renderFallbackSection = async (container: HTMLElement): Promise<void> => {
       input.value = (data.chain ?? []).join(', ')
     }
   } catch { /* noop */ }
+  if (!saveBtn) return
 
   saveBtn.addEventListener('click', async () => {
     const value = input.value.trim()
@@ -129,8 +135,11 @@ export const renderProvidersPanel = (list: ProvidersResponse): void => {
   detachOllamaSettings()
   container.innerHTML = ''
 
+  const readOnly = !list.sharedChangesOpen
+  document.getElementById('providers-read-only-notice')?.classList.toggle('hidden', !readOnly)
+  document.getElementById('providers-test-all')?.classList.toggle('hidden', readOnly)
   const notice = document.getElementById('order-locked-notice')
-  if (notice) notice.classList.toggle('hidden', !list.orderLockedByEnv)
+  if (notice) notice.classList.toggle('hidden', readOnly || !list.orderLockedByEnv)
 
   if (list.providers.length === 0) {
     container.innerHTML = '<div class="text-text-muted italic">No providers configured.</div>'
@@ -160,13 +169,14 @@ export const renderProvidersPanel = (list: ProvidersResponse): void => {
   // System fallback chain — cross-provider LLM policy. User-authored chain
   // applied to every LLM call when its primary fails. Single source of
   // resilience; agents inherit it automatically.
-  void renderFallbackSection(container)
+  void renderFallbackSection(container, readOnly)
 
   list.providers.forEach((entry, i) => {
     const row = renderRow({
       entry,
       position: { isFirst: i === 0, isLast: i === list.providers.length - 1 },
       orderLocked: list.orderLockedByEnv,
+      readOnly,
     })
     container.appendChild(row)
 
@@ -174,6 +184,9 @@ export const renderProvidersPanel = (list: ProvidersResponse): void => {
     // have to remember which provider produced which transient toast.
     const failuresEl = renderFailuresSection(entry)
     if (failuresEl) container.appendChild(failuresEl)
+
+    // A read-only row has nothing to wire, and Ollama's settings stay shut.
+    if (readOnly) return
 
     // For Ollama: a full-width sibling container below the row holds the
     // settings panel. The Settings button in the row toggles its visibility.
@@ -261,20 +274,11 @@ export const renderProvidersPanel = (list: ProvidersResponse): void => {
       const keyField = row.querySelector<HTMLInputElement>(`#prov-key-${entry.name}`)
 
       keyField?.addEventListener('blur', async () => {
-        const original = keyField.dataset.original ?? ''
-        const current = keyField.value
-        if (current === original) return
-
-        const trimmed = current.trim()
-        if (trimmed === '') {
-          // Empty / whitespace → clear the stored key.
-          const ok = await save(entry.name, { apiKey: null })
-          showToast(document.body, ok
-            ? `${entry.name}: key cleared`
-            : `${entry.name}: clear failed`,
-            { type: ok ? 'success' : 'error', position: 'fixed' })
-          return
-        }
+        // The field holds no part of a stored key, so it starts empty and
+        // only a pasted key is saved; an empty field changes nothing. A key
+        // is removed on the server, or the provider switched off by its dot.
+        const trimmed = keyField.value.trim()
+        if (trimmed === '') return
 
         // New value — save, then test the stored key end-to-end.
         const savedOk = await save(entry.name, { apiKey: trimmed })
@@ -293,9 +297,7 @@ export const renderProvidersPanel = (list: ProvidersResponse): void => {
       // Test button: models-ping + concurrency probe. If the user has typed
       // an unsaved key, we test that one; otherwise the stored key.
       row.querySelector<HTMLButtonElement>('.prov-test')?.addEventListener('click', async () => {
-        const typed = keyField?.value.trim()
-        const original = keyField?.dataset.original ?? ''
-        const pending = typed && typed !== original ? typed : undefined
+        const pending = keyField?.value.trim() || undefined
         showToast(document.body, `${entry.name}: testing…`, { position: 'fixed' })
         const result = await testKey(entry.name, pending)
         showToast(document.body, formatTestToast(entry.name, result), { type: result.ok ? 'success' : 'error', position: 'fixed' })

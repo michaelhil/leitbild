@@ -136,7 +136,6 @@ export const createMemoryIndexer = (deps: MemoryIndexerDeps): MemoryIndexer => {
 // process restart. Lift this if it becomes important.
 
 import type { ProviderKeys } from '../llm/provider-keys.ts'
-import { maskKey } from '../llm/providers-store.ts'
 
 export const buildEmbeddingProvidersFromKeys = (
   providerKeys: ProviderKeys,
@@ -151,7 +150,6 @@ export const buildEmbeddingProvidersFromKeys = (
       source: apiKey ? 'env' as const : 'none' as const,
       enabled,
       maxConcurrent: undefined,
-      maskedKey: maskKey(apiKey),
       pinnedModels: [] as ReadonlyArray<string>,
       baseUrl: undefined,
       embeddingModel: (envModel && envModel.length > 0) ? envModel : undefined,

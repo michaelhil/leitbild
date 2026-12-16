@@ -7,7 +7,6 @@ const mkEntry = (overrides: Partial<MergedProviderEntry>): MergedProviderEntry =
   source: 'none',
   enabled: false,
   maxConcurrent: undefined,
-  maskedKey: '',
   pinnedModels: [],
   baseUrl: undefined,
   embeddingModel: undefined,
@@ -23,8 +22,8 @@ describe('embed-resolver', () => {
   test('fresh: picks openai when both keys present', () => {
     const r = resolveEmbedder({
       providers: mkProviders({
-        openai: mkEntry({ apiKey: 'sk-aaa', source: 'env', enabled: true, maskedKey: '•••aaa' }),
-        gemini: mkEntry({ apiKey: 'g-bbb', source: 'env', enabled: true, maskedKey: '•••bbb' }),
+        openai: mkEntry({ apiKey: 'sk-aaa', source: 'env', enabled: true }),
+        gemini: mkEntry({ apiKey: 'g-bbb', source: 'env', enabled: true }),
       }),
       bound: null,
     })
@@ -38,7 +37,7 @@ describe('embed-resolver', () => {
   test('fresh: falls through to gemini when openai not configured', () => {
     const r = resolveEmbedder({
       providers: mkProviders({
-        gemini: mkEntry({ apiKey: 'g-bbb', source: 'env', enabled: true, maskedKey: '•••bbb' }),
+        gemini: mkEntry({ apiKey: 'g-bbb', source: 'env', enabled: true }),
       }),
       bound: null,
     })
@@ -62,7 +61,7 @@ describe('embed-resolver', () => {
       providers: mkProviders({
         openai: mkEntry({
           apiKey: 'sk-aaa', source: 'stored', enabled: true,
-          maskedKey: '•••aaa', embeddingModel: 'text-embedding-3-large',
+          embeddingModel: 'text-embedding-3-large',
         }),
       }),
       bound: null,
@@ -76,8 +75,8 @@ describe('embed-resolver', () => {
   test('bound: continues with same provider/model when key still present', () => {
     const r = resolveEmbedder({
       providers: mkProviders({
-        openai: mkEntry({ apiKey: 'sk-aaa', source: 'env', enabled: true, maskedKey: '•••aaa' }),
-        gemini: mkEntry({ apiKey: 'g-bbb', source: 'env', enabled: true, maskedKey: '•••bbb' }),
+        openai: mkEntry({ apiKey: 'sk-aaa', source: 'env', enabled: true }),
+        gemini: mkEntry({ apiKey: 'g-bbb', source: 'env', enabled: true }),
       }),
       bound: { provider: 'gemini', model: 'text-embedding-004', dim: 768 },
     })
@@ -91,7 +90,7 @@ describe('embed-resolver', () => {
   test('bound: returns stuck when bound provider key was removed', () => {
     const r = resolveEmbedder({
       providers: mkProviders({
-        openai: mkEntry({ apiKey: 'sk-aaa', source: 'env', enabled: true, maskedKey: '•••aaa' }),
+        openai: mkEntry({ apiKey: 'sk-aaa', source: 'env', enabled: true }),
       }),
       bound: { provider: 'gemini', model: 'text-embedding-004', dim: 768 },
     })

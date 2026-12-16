@@ -28,7 +28,6 @@ export interface FailureRecord {
 export interface ProviderStatusEntry {
   name: string
   kind: 'cloud' | 'ollama'
-  keyMask: string
   source: 'env' | 'stored' | 'none'
   enabled: boolean
   userEnabled: boolean
@@ -74,25 +73,29 @@ const dotColourClass = (sub: ProviderAvailability['sub']): string => {
   return 'bg-border-strong'
 }
 
-const availabilityTooltip = (availability: ProviderAvailability): string => {
+const availabilityText = (availability: ProviderAvailability): string => {
   if (availability.sub === 'backoff' && availability.retryAt !== null) {
     const remainingS = retryRemainingSeconds(availability.retryAt)
     const reason = availability.reason || 'backoff'
-    return `${reason} — retries allowed in ${remainingS}s · click to disable`
+    return `${reason} — retries allowed in ${remainingS}s`
   }
   if (availability.sub === 'unhealthy') {
     const last = availability.lastError?.message ? ` (${availability.lastError.message.slice(0, 80)})` : ''
-    return `unhealthy — ${availability.consecutiveFailures} recent failures${last} · click to disable`
+    return `unhealthy — ${availability.consecutiveFailures} recent failures${last}`
   }
-  if (availability.sub === 'down') return `${availability.reason || 'down'} — click to disable`
-  if (availability.sub === 'disabled') return 'disabled — click to enable'
-  if (availability.sub === 'no_key') return 'no key — paste one to enable'
-  return `ok — ${availability.modelCount} models · click to disable`
+  if (availability.sub === 'down') return availability.reason || 'down'
+  if (availability.sub === 'disabled') return 'disabled'
+  if (availability.sub === 'no_key') return 'no key'
+  return `ok — ${availability.modelCount} models`
 }
 
-// Returns the `<button>` that holds the status dot + optional red slash.
-// The outer button is a larger click target (16×16) for comfort.
-const availabilityButton = (availability: ProviderAvailability): string => {
+const availabilityHint = (sub: ProviderAvailability['sub']): string =>
+  sub === 'disabled' ? 'click to enable' : sub === 'no_key' ? 'paste a key to enable' : 'click to disable'
+
+// The status dot + optional red slash: a `<button>` (16×16, a comfortable
+// click target) that switches the provider on and off, or, read-only, a
+// `<span>` that only tells.
+const availabilityButton = (availability: ProviderAvailability, readOnly: boolean): string => {
   const dot = `<span class="inline-block w-2.5 h-2.5 rounded-full ${dotColourClass(availability.sub)}"></span>`
   const slash = availability.sub === 'disabled'
     ? `<span class="absolute inset-0 flex items-center justify-center pointer-events-none"
@@ -102,22 +105,26 @@ const availabilityButton = (availability: ProviderAvailability): string => {
        </span>`
     : ''
   // Tooltip is escaped against quote-injection via the attribute encoder.
-  const tip = availabilityTooltip(availability)
+  const text = availabilityText(availability)
+  const tip = (readOnly ? text : `${text} · ${availabilityHint(availability.sub)}`)
     .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  return `<button class="prov-dot-btn relative w-4 h-4 flex items-center justify-center shrink-0 cursor-pointer" title="${tip}">
+  const tag = readOnly ? 'span' : 'button'
+  return `<${tag} class="${readOnly ? '' : 'prov-dot-btn cursor-pointer '}relative w-4 h-4 flex items-center justify-center shrink-0" title="${tip}">
     ${dot}
     ${slash}
-  </button>`
+  </${tag}>`
 }
 
 export interface RowContext {
   readonly entry: ProviderStatusEntry
   readonly position: { readonly isFirst: boolean; readonly isLast: boolean }
   readonly orderLocked: boolean
+  // Nothing on the row can be changed: it only tells (core/shared-changes.ts).
+  readonly readOnly: boolean
 }
 
 export const renderRow = (ctx: RowContext): HTMLElement => {
-  const { entry, position, orderLocked } = ctx
+  const { entry, position, orderLocked, readOnly } = ctx
   const row = document.createElement('div')
   row.className = 'border rounded px-2 py-1 bg-surface-muted flex items-center gap-2'
   row.dataset.provider = entry.name
@@ -140,19 +147,23 @@ export const renderRow = (ctx: RowContext): HTMLElement => {
       <a href="${url}" target="_blank" rel="noopener noreferrer"
          class="font-medium text-text-strong hover:text-accent-hover hover:underline truncate"
          title="Open ${entry.name} dashboard in a new tab">${entry.name}</a>
-      <button class="prov-models-btn text-text-muted hover:text-text shrink-0"
-              title="Show available models">≡</button>
+      ${readOnly ? '' : `<button class="prov-models-btn text-text-muted hover:text-text shrink-0"
+              title="Show available models">≡</button>`}
     </div>
   `
 
-  // Key field (cloud only). type=text so the stub is selectable and
-  // editable; value = current stub (empty when no key). Tab-out / blur
-  // triggers save. Fixed width so columns align.
+  // Key field (cloud only). It holds no part of a stored key: empty, with
+  // "key set" as its placeholder when there is one; pasting a key and
+  // tabbing out saves it. Fixed width so columns align.
   //
   // For Ollama: no key; the same slot is used for the Settings button that
   // toggles the expanded settings panel below the row. Width matches so
   // columns across rows stay aligned.
-  const keyField = isLocalProvider ? `
+  //
+  // Read-only: only whether a key is set.
+  const keyField = readOnly ? `
+    <span class="w-24 shrink-0 text-[11px] text-text-muted">${isCloud && !isLocalProvider ? (entry.hasKey ? 'key set' : 'no key') : ''}</span>
+  ` : isLocalProvider ? `
     <input id="${urlFieldId}" type="text"
            value="${(entry.baseUrl ?? '').replace(/"/g, '&quot;')}"
            data-original="${(entry.baseUrl ?? '').replace(/"/g, '&quot;')}"
@@ -161,16 +172,17 @@ export const renderRow = (ctx: RowContext): HTMLElement => {
            title="llama.cpp server URL — blank = profile default">
   ` : isCloud ? `
     <input id="${keyFieldId}" type="text"
-           value="${entry.keyMask ?? ''}"
-           data-original="${entry.keyMask ?? ''}"
-           placeholder="paste key"
+           value=""
+           placeholder="${entry.hasKey ? 'key set' : 'paste key'}"
            class="w-24 shrink-0 px-2 py-0.5 border rounded font-mono text-[11px]"
            ${locked ? 'disabled title="Key comes from environment variable"' : ''}>
   ` : `
     <button class="ollama-settings-btn w-24 shrink-0 text-[11px] px-2 py-0.5 bg-border hover:bg-border-strong text-text rounded">⚙ Settings</button>
   `
 
-  const maxField = `
+  const maxField = readOnly ? `
+    <span class="text-text-subtle shrink-0">max ${entry.maxConcurrent ?? '–'}</span>
+  ` : `
     <label class="text-text-subtle flex items-center gap-0.5 shrink-0">max
       <input id="${mcFieldId}" type="number" min="1" max="100"
              value="${entry.maxConcurrent ?? ''}"
@@ -180,11 +192,11 @@ export const renderRow = (ctx: RowContext): HTMLElement => {
   `
 
   // Test button — cloud providers test their key; Ollama pings its URL.
-  const actionButtons = `
+  const actionButtons = readOnly ? '' : `
     <button class="prov-test text-[11px] px-2 py-0.5 bg-success hover:bg-success-hover text-white rounded shrink-0">Test</button>
   `
 
-  const arrows = `
+  const arrows = readOnly ? '' : `
     <div class="flex items-center gap-1.5 shrink-0 ml-auto">
       <button class="prov-up text-text-muted hover:text-text disabled:opacity-20 disabled:cursor-not-allowed"
               ${position.isFirst || orderLocked ? 'disabled' : ''} title="Move up">▲</button>
@@ -194,7 +206,7 @@ export const renderRow = (ctx: RowContext): HTMLElement => {
   `
 
   row.innerHTML = `
-    ${availabilityButton(entry.availability)}
+    ${availabilityButton(entry.availability, readOnly)}
     ${nameCol}
     ${keyField}
     ${maxField}

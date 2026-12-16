@@ -1,4 +1,6 @@
-// GET /providers — provider status list (never returns raw keys).
+// GET /providers — provider status list. It sends whether a key is set,
+// never any part of one, and whether this page may change anything
+// (core/shared-changes.ts).
 //
 // Combines the on-disk providers store, env-var fallback (mergeWithEnv),
 // and the live monitor snapshot into a stable shape the UI renders
@@ -14,11 +16,11 @@ import {
 } from '../../llm/providers-config.ts'
 import type { MonitorState, FailureRecord } from '../../llm/provider-monitor.ts'
 import { resolveProviderAvailability } from '../../llm/provider-availability.ts'
+import { sharedChangesOpen } from '../../core/shared-changes.ts'
 
 interface ProviderStatusEntry {
   readonly name: string
   readonly kind: 'cloud' | 'ollama'
-  readonly keyMask: string
   readonly source: 'env' | 'stored' | 'none'
   readonly enabled: boolean            // effective (has key AND userEnabled)
   readonly userEnabled: boolean        // user intent, independent of key
@@ -59,7 +61,6 @@ export const providersListRoutes: RouteEntry[] = [
         const local = isLocal(name)
         byName.set(name, {
           name, kind: 'cloud',
-          keyMask: m.maskedKey,
           source: m.source,
           hasKey,
           isLocal: local,
@@ -82,7 +83,6 @@ export const providersListRoutes: RouteEntry[] = [
       const ollamaFailures = monitors.ollama?.getRecentFailures() ?? []
       byName.set('ollama', {
         name: 'ollama', kind: 'ollama',
-        keyMask: '',
         source: 'none',
         hasKey: true,
         isLocal: true,
@@ -110,6 +110,7 @@ export const providersListRoutes: RouteEntry[] = [
         droppedFromOrder: system.providerConfig.droppedFromOrder,
         forceFailProvider: system.providerConfig.forceFailProvider,
         storeWarnings: warnings,
+        sharedChangesOpen: sharedChangesOpen(),
       })
     },
   },

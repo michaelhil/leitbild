@@ -140,14 +140,6 @@ describe('mergeWithEnv', () => {
     expect(merged.cloud.cerebras?.apiKey).toBe('')
   })
 
-  test('maskedKey format', () => {
-    const merged = mergeWithEnv(
-      { version: STORE_VERSION, providers: { groq: { apiKey: 'gsk_abcdefghijkl' } } },
-      { env: {} },
-    )
-    expect(merged.cloud.groq?.maskedKey).toBe('•••ijkl')
-  })
-
   test('env keys are trimmed (whitespace stripped)', () => {
     const merged = mergeWithEnv(
       { version: STORE_VERSION, providers: {} },
