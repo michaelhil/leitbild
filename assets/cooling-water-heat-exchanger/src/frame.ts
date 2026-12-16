@@ -36,9 +36,9 @@ function outline(f: Frame, right: Vec2[], bottom: Vec2[], top: Vec2[]): Vec2[] {
 /** The signs on the front of the fixed cover: flat plates, each with its own piece of the one picture that holds all their faces. */
 function signs(c: C, f: Frame): Mesh[] {
   const g = SG(c), [W, H] = g.a("sheet") as [number, number], t = g.p("thick");
-  return (g.l("places") as [number, number, number, number, number, number][]).map(([u, z, w, h, left, top]) => {
+  return (g.l("places") as [number, number, number, number, number, number, number, number][]).map(([u, z, w, h, left, top, pw, ph]) => {
     const y0 = f.mid + u - w / 2, z1 = z + h / 2, m = block([0, t], [y0, y0 + w], [z1 - h, z1]);
-    return { ...m, uvs: Array.from({ length: m.positions.length / 3 }, (_, i) => [(left + m.positions[3 * i + 1]! - y0) / W, (top + z1 - m.positions[3 * i + 2]!) / H]).flat() };
+    return { ...m, uvs: Array.from({ length: m.positions.length / 3 }, (_, i) => [(left + ((m.positions[3 * i + 1]! - y0) * pw) / w) / W, (top + ((z1 - m.positions[3 * i + 2]!) * ph) / h) / H]).flat() };
   });
 }
 /** A slab of the covers' thickness stood up from x0, its edges broken. */

@@ -57,12 +57,14 @@ function plainInjector(c: C): Mesh {
   const filter = aimAt(k, k.merge(turned(k, [[0, aL], [fD / 2, aL], [fD / 2, aL + fL], [0, aL + fL]], 8), k.translate(hex(k, ff, fh), [0, 0, aL + fL]), k.translate(k.cylinder(spgD / 2, spgL, { segments: 6 }), [0, 0, aL + fL + fh])), [0, 0, c.p("injector.arm_at")], ARM(c));
   return k.merge(...shell, filter, k.translate(hex(k, cnF, cnH), [0, 0, top]), bodyOutside(c, false));
 }
+/** No size: the flange's broken edge, at half a right angle, is kept apart from its faces in the shading; its round ends are not (degrees). */
+const FLAT = 30;
 /** The flange, arm and nuts of the body, without its turned core; `open`: with the spring's chamber through the flange, and rounder. */
 function bodyOutside(c: C, open: boolean): Mesh {
   const n = open ? 32 : 8;
   const k = c.kit, g = GAP(c), up = c.p("injector.upper"), [fl, fw, ft, f0] = c.arr("injector.flange") as number[], [sd, sa] = c.arr("injector.studs") as number[], [nf, nh] = c.arr("injector.stud_nut") as number[];
   const [aD, aL] = c.arr("injector.arm_size") as number[], from = (c.arr("injector.chamber")[0]! / 2 + g) / Math.sin(c.p("injector.arm")), hole = (x: number): Vec2[] => k.circleOutline(sd / 2 + g, n / 2 + 2).map(([p, q]): Vec2 => [p + x, q]);
-  return k.merge(k.translate(pierced(k, k.obroundOutline(fl, fw, n / 2 + 2), [...(open ? [k.circleOutline(c.arr("injector.chamber")[0]! / 2, 32)] : []), hole(-sa / 2), hole(sa / 2)], ft, g), [0, 0, f0]),
+  return k.merge(k.translate(pierced(k, k.obroundOutline(fl, fw, n / 2 + 2), [...(open ? [k.circleOutline(c.arr("injector.chamber")[0]! / 2, 32)] : []), hole(-sa / 2), hole(sa / 2)], ft, g, open ? FLAT : undefined), [0, 0, f0]),
     aimAt(k, turned(k, [[0, from], [aD / 2, from + aD / 2 / Math.tan(c.p("injector.arm"))], [aD / 2, aL - g], [aD / 2 - g, aL], [0, aL]], n), [0, 0, c.p("injector.arm_at")], ARM(c)),
     ...[-1, 1].map((s) => aimAt(k, hex(k, nf, nh), [s * sa / 2, 0, f0 + ft], [0, 0, 1])));
 }
