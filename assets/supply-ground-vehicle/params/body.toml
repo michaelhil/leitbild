@@ -16,7 +16,7 @@ bow = { value = [[1.32, 0.64], [1.32, 0.80]], unit = "m", range = 0.03, class = 
 stern = { value = [[-1.34, 0.80], [-1.34, 0.52]], unit = "m", range = 0.03, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures [ahead, height]: upright, then sloping down to the belly." }
 width = { value = 0.92, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: 4 cm of air beside each tyre." }
 plate = { value = 8, unit = "mm", range = 2, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: folded steel plate." }
-shelf = { value = [-1.23, -0.66, 0.435], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: what the packs slide on [from, to, its underside]; it ends where a pack begins." }
+shelf = { value = [-1.23, -0.62, 0.435], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: what the packs slide on [from, to, its underside]; it ends where a pack begins." }
 
 # the niche in the bow with the winch in it
 [recess]
@@ -63,13 +63,13 @@ bolt = { value = [0.009, 0.004], unit = "m", class = "assumed", basis = "by_eye"
 bolts = { value = [0.33, 0.41], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where they stand, from the middle." }
 
 [pack]
-size = { value = [0.56, 0.28, 0.30], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own [deep, wide, high]: 47 litres for 10 kWh." }
+size = { value = [0.60, 0.28, 0.28], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own [deep, wide, high]: 47 litres for 10 kWh. No higher, so that a pack slides out 1 cm under the rear board when that hangs down." }
 at = { value = [-1.24, 0.45], unit = "m", range = 0.02, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: their rear face and their underside." }
 apart = { value = 0.30, unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: from the middle of one to the middle of the next." }
 corner = { value = 12, unit = "mm", range = 4, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
 out = { value = 0.65, unit = "m", range = 0.05, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: how far they slide back, until they are free of the hull." }
 grip = { value = [0.11, 0.035, 0.007, 0.012], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two grips on the rear face [length, how far out, radius, radius of the bends]." }
-grips = { value = [0.11, 0.24], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: their heights on the pack." }
+grips = { value = [0.10, 0.23], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: their heights on the pack." }
 
 # two drive units on the floor of the hull, hardly ever seen
 plug = { value = [0.095, 0.175, 0.024, 0.026], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the black plug on its rear face [aside, height on the pack, radius, how far it stands out: less than the grips, so that the hatch shuts]." }
