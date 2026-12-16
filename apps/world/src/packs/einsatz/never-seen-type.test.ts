@@ -50,7 +50,7 @@ describe('Einsatz with a never-seen asset type', () => {
     const situation = situationSchema.parse(readSituation({ state: await field(), viewer: openViewer, roles: [] }))
     expect(situation.words).toMatchObject({ calls: 'Sightings', units: 'Crews', send: 'Task' })
     expect(situation.calls.map(call => [call.label, call.priority.code])).toEqual([['S-1 Swarm in the orchard', 'ZH'], ['S-2 Swarm on the fence', 'ZW']])
-    expect(situation.calls.slice(0, 1)).toMatchObject([{ label: 'S-1 Swarm in the orchard', priority: { code: 'ZH', responseTargetS: 900 }, overdue: false, needs: [{ kind: 'requirement', label: '1 keeper', where: ['Veils ≥ 1'] }, { kind: 'load', label: '1 hive' }] }])
+    expect(situation.calls.slice(0, 1)).toMatchObject([{ label: 'S-1 Swarm in the orchard', priority: { code: 'ZH', responseTargetS: 900 }, overdue: false, needs: [{ kind: 'requirement', label: '1 keeper', where: ['Veils ≥ 1'] }, { kind: 'load', label: '1 vorl' }] }])
     expect(situation.units.map(unit => [unit.label, unit.typeLabel, unit.properties[0]?.value])).toEqual([['K1', 'Keeper cart', '2'], ['K2', 'Keeper cart', '0']])
     expect(situation.sites.map(site => site.label)).toEqual(['North apiary'])
   })
