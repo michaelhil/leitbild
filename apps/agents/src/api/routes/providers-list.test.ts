@@ -15,7 +15,7 @@ const KEY = 'gsk_Q7zJ9vX2kP4mW8rT'
 const list = async () => {
   delete process.env.GROQ_API_KEY
   const providersStorePath = join(await mkdtemp(join(tmpdir(), 'providers-list-')), 'providers.json')
-  await writeFile(providersStorePath, JSON.stringify({ version: 1, providers: { groq: { apiKey: KEY } } }))
+  await writeFile(providersStorePath, JSON.stringify({ version: 1, providers: { groq: { apiKey: KEY } }, defaults: { modelFallback: [] } }))
   const system = {
     providersStorePath,
     llm: { getMonitorSnapshot: () => ({}), getOrder: () => ['groq', 'ollama'] },
