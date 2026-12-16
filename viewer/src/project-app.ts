@@ -6,7 +6,6 @@ import {
   type ProjectDetail,
   type ProjectPackage,
   type ProjectSummary,
-  type ReleaseMode,
   type WorkspaceSummary,
 } from "../../shared/project.ts";
 
@@ -289,25 +288,13 @@ export async function startProjectApp() {
     record.value = p.markdown;
     const folder = textField(p.folder),
       title = textField(p.name);
-    const transfer = h("div"),
-      choices = new Map<string, HTMLSelectElement>();
-    for (const d of p.dependencies) {
-      const options = d.redistributable
-        ? [
-            { value: "embed", label: "Embed pinned files" },
-            { value: "link", label: "Link exact release" },
-          ]
-        : [{ value: "link", label: "Link required · supply authorized files" }];
-      const choice = select(d.pin, options);
-      choices.set(d.pin, choice);
-      transfer.append(field(d.pin, choice));
-    }
+    // the package carries the scenes and no components: the receiving installation draws them with its own library
+    const transfer = h("div");
     transfer.append(
       button(
         "Download project package",
         async () => {
-          const modes = Object.fromEntries([...choices].map(([pin, choice]) => [pin, choice.value as ReleaseMode]));
-          const pkg = await call<ProjectPackage>("export", { project: p.id, modes });
+          const pkg = await call<ProjectPackage>("export", { project: p.id });
           const blob = URL.createObjectURL(new Blob([JSON.stringify(pkg)], { type: "application/json" })),
             anchor = link("Download", blob);
           anchor.download = p.name.replace(/[^a-z0-9_.-]+/gi, "-") + ".synergon.json";

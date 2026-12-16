@@ -12,7 +12,7 @@ import { follow, followDoc } from "./scene-today.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
 import { assetRoles, editions, loadRoomLibrary } from "./room-library.ts";
 import { openPublicRoomLibrary, releaseLibrary } from "./room-public-library.ts";
-import { addEmbedded, releasesFolder } from "./room-releases.ts";
+import { releasesFolder } from "./room-releases.ts";
 import { canonical, releaseDigest, type Release } from "../shared/components/src/index.ts";
 import { byHand, openFile, readStored, viewOf } from "./test-stored.ts";
 import { FLOOR, isPerson, type AssetPart, type PersonPart, type SceneConnection, type SceneDoc } from "../shared/scene.ts";
@@ -34,10 +34,10 @@ function earlier(lib: Library, asset: string, change: (m: Manifest) => void, ver
   const { digest } = releaseInventory(payload), pin = asset + "@" + version + "#" + digest;
   lib.install(pin, payload);
   lib.catalog.releases.find(r => r.id === pin)!.retained = true;
-  // its release, as the archive's release store keeps one for every build it has (the current one's, of this build)
+  // its release, as the archive's release store keeps one for every build it has (the current one's, of this build): an
+  // installation's store is given it (installation's put)
   const release = { ...structuredClone(lib.catalog.editions.of(now.id)!), build: pin } as Release;
   release.digest = releaseDigest(release);
-  addEmbedded(lib.catalog.editions, [{ pin, release }]);
   return { pin, digest, payload, release };
 }
 const demo = () => newRoom("00000000-0000-4000-8000-0000000000e1", "T", library.catalog, "demo");
@@ -271,41 +271,18 @@ describe("a round of housekeeping", () => {
     expect([replayed.ok, replayed.result.report, replayed.result.same]).toEqual([true, saved.result.report, true]);
     s.close();
   }, 60_000);
-  test("a named version is read as a scene is: a package names today's builds only, and a version can be restored after a round", async () => {
+  test("a named version is read as a scene is: a package carries it as today's library reads it, and a version can be restored after a round", async () => {
     const s = await installation(false, true);
     await s.project("project.save", { project: s.made.project, scene: s.scene, name: "Then" });
     s.aged(s.scene);
     const version = s.under(join(s.dir, "projects")).find(f => f.includes("/versions/"))!, v = byHand(JSON.parse(readFileSync(version, "utf8")));
     v.scene.parts["station-a"].pose.J_gone = 0.1; writeFileSync(version, JSON.stringify(v));
     const pack = await s.project("project.export", { project: s.made.project });
-    expect(pack.dependencies.filter((d: { pin: string }) => d.pin.startsWith("rig-b@1#")).map((d: { pin: string }) => d.pin)).toEqual([current(s.lib, "rig-b").id]);
+    expect([Object.keys(pack).sort(), JSON.stringify(pack.project.versions).includes("J_gone")]).toEqual([["format", "project"], false]);
     expect(await s.api().tidy()).toMatchObject({ moved: 2, lost: 2, stay: 0, deleted: 2, kept: 0, unread: false, done: true });   // the scene, the version
     expect(readFileSync(version, "utf8")).not.toContain("J_gone");
     const open = await s.project("project.open", { project: s.made.project }), state = await s.state(s.scene);
     expect((await s.project("project.restore", { project: s.made.project, version: open.versions[0].id, expectedVersion: state.version })).error).toBeUndefined();
-    s.close();
-  }, 120_000);
-  test("a build a package brought along goes with the round once a build of this installation draws its edition, and what that lacks is said (renewEmbedded)", async () => {
-    const s = await installation(false, true, undefined, [wall]), pack = await s.project("project.export", { project: s.made.project });
-    await s.project("project.rename", { project: s.made.project, name: "Changed since" });
-    const got = await s.project("project.import", { package: pack, separateCopy: true });
-    expect(got.status).toBe("copied");
-    const copy = got.project.scenes[0].id as string, embedded = s.under(join(s.dir, "projects")).find(f => f.endsWith("embedded.json"))!;
-    const read = () => JSON.parse(readFileSync(embedded, "utf8")) as { pin: string; digest: string }[], others = read();
-    expect(others.length).toBeGreaterThan(0);
-    // as an installation with another build of the wall would have sent it: one person looks at a screen that only that build has
-    const o = openFile(s.file(copy)); o.record.scene.parts["standing-1"].aims = { look: { part: "wall-display", member: "S_second" } }; writeFileSync(s.file(copy), JSON.stringify(o));
-    writeFileSync(embedded, JSON.stringify([...others, { pin: wall.pin, digest: wall.release.digest, files: s.lib.catalog.transfer!.pack(wall.pin), release: wall.release }]));
-    s.restart();
-    // this installation's build of the wall draws the edition: the look at the second screen has gone, and the page is told
-    const lost = ["standing-1: what points at S_second of wall-display has gone"];
-    expect((await s.get("scenes/" + copy + "/meta")).lost.what).toEqual(lost);
-    expect(releasesIn(await s.viewAt(copy))).not.toContain(wall.pin);
-    // the look at the start counts it, as any scene the library takes something from
-    await s.api().selfCheck(); expect((await s.get("health")).store.selfCheck).toMatchObject({ loses: 1, done: true });
-    expect(await s.api().tidy()).toMatchObject({ moved: 1, lost: 1, stay: 0, kept: 0, done: true });
-    expect(openFile(s.file(copy)).record.history[0].cleared.lost).toEqual(lost);
-    expect(read()).toEqual(others); expect(s.archived(wall.digest)).toBe(false);
     s.close();
   }, 120_000);
   test("what a component no longer has goes with the round, and is said: at the start, in the count and in the scene's history", async () => {

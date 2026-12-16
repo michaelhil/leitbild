@@ -244,7 +244,7 @@ describe("damaged and newer files", () => {
     return { "model.glb": readFileSync(join(at, "model.glb")), "manifest.json": Buffer.concat([readFileSync(join(at, "manifest.json")), Buffer.from("\n")]) }; };
   const flip = (file: string) => { const b = readFileSync(file); b[b.length >> 1]! ^= 1; writeFileSync(file, b); };
   // the public site says of the store only whether something could not be read (yes or no); of the library, how many editions
-  const none = { library: { editions: 0, receipts: 0 }, store: { projects: false, scenes: false, workspaces: false, embedded: false }, repaired: 0 };
+  const none = { library: { editions: 0, receipts: 0 }, store: { projects: false, scenes: false, workspaces: false }, repaired: 0 };
   const cases: [string, () => void, { library?: object; store?: object; repaired?: number; scene?: number; scenes?: number }][] = [
     ["nothing wrong", () => { retained("floor-box@1", box()); }, {}],
     ["one flipped byte in an edition nobody uses", () => flip(join(retained("floor-box@1", box()), "model.glb")), { library: { editions: 1 } }],

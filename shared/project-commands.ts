@@ -5,7 +5,6 @@ const folder = {
   type: "string",
   description: "Folder relative to the local projects directory, e.g. Client/Control room.",
 };
-const mode = { type: "string", enum: ["link", "embed"] };
 const template = { enum: ["empty", "demo", "small"], description: "empty (default); demo, a furnished control room (13 × 12 m, eight walls: a wall display, a supervisor desk, two operator desks, two operator stations, people, cabling); or small, a furnished 8 × 6 m room with two operator stations, a wall display and an operator desk." };
 function command(id: string, description: string, properties: Record<string, unknown>, required: string[] = []) {
   return {
@@ -35,7 +34,7 @@ export const projectCommands = [
   command("list", "List projects with their workspace and folder.", {}),
   command(
     "open",
-    "Open a project by project ID, or the project that holds a scene. Lists its scenes (id, name, revision), named versions and dependencies.",
+    "Open a project by project ID, or the project that holds a scene. Lists its scenes (id, name, revision) and named versions.",
     { project: uuid, scene: uuid },
   ),
   command(
@@ -81,13 +80,13 @@ export const projectCommands = [
   ),
   command(
     "export",
-    "Export a portable package. Set defaultMode and optional modes keyed by exact release pin. Restricted releases must link.",
-    { project: uuid, defaultMode: mode, modes: { type: "object", additionalProperties: mode } },
+    "Export a portable package: the project's scenes, named versions and saved runs. It carries no components; the receiving installation draws them with its own library.",
+    { project: uuid },
     ["project"],
   ),
   command(
     "import",
-    "Validate a complete package and import it atomically. Choose separateCopy for a divergent project. Existing identical content is reused.",
+    "Validate a complete package and import it atomically, read with this installation's library: a component it does not have is taken out, with what stands on it, and named in lost ({scene, version?, what}). Choose separateCopy for a divergent project. Existing identical content is reused.",
     { package: { type: "object" }, workspace: uuid, folder, separateCopy: { type: "boolean" } },
     ["package"],
   ),

@@ -28,7 +28,7 @@ export async function runProjectCli(
   const result = await request("/api/projects/command", { id: command, args });
   if (output) {
     writeFileSync(output, JSON.stringify(result), { flag: "wx", mode: 0o600 });
-    return { file: output, project: result.project.id, dependencies: result.dependencies.length };
+    return { file: output, project: result.project.id, scenes: result.project.scenes.length };
   }
   return result;
 }

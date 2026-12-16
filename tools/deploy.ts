@@ -284,7 +284,7 @@ export const STORED_MS = 30 * 60_000;
  *  wrong. Otherwise (the release switched back to after a failed deploy) a count it does not report is named and does not
  *  fail: a release made before the count was there cannot report it. `done`: the look at every scene is over. */
 /** The kinds of file the store counts when it cannot read one (server/project-store.ts health `skipped`). */
-const SKIPPED_KINDS = ["projects", "scenes", "workspaces", "embedded"];
+const SKIPPED_KINDS = ["projects", "scenes", "workspaces"];
 export function storedData(h: any, all = false): { done: boolean; wrong: string[]; unreported: string[] } {
   const c = h?.store?.selfCheck, skipped = h?.store?.skipped, wrong: string[] = [], unreported: string[] = [];
   const counts: [string, unknown][] = [

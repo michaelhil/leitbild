@@ -17,7 +17,7 @@ import { releaseInventory, servedAt } from "./room-installed.ts";
 import { editionRelease, editions, loadRoomLibrary } from "./room-library.ts";
 import { HISTORY_CLEARED, newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord } from "./room-model.ts";
 import { isPerson, type AssetPart, type PersonPart, type SceneConnection, type SceneDoc, type ScenePart } from "../shared/scene.ts";
-import { addEmbedded, dropEmbedded, memoryEditions, openEditions } from "./room-releases.ts";
+import { openEditions } from "./room-releases.ts";
 
 type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
 const root = mkdtempSync(join(tmpdir(), "synergon-releases-"));
@@ -50,30 +50,6 @@ function ghostIn(record: { scene: SceneDoc }) {
   part.is = "ghost-wall@1";
   return id;
 }
-
-describe("a project's embedded releases (DESIGN-v7 I2, I5)", () => {
-  test("added in memory, each verified and of its entry's own build; a failing one skipped and named; dropped with its build", () => {
-    const [r, other] = library.shipped as [typeof library.shipped[0], typeof library.shipped[0]];
-    const editions = memoryEditions();
-    expect(editions.of(r.build!)).toBeUndefined();
-    const tampered = { ...structuredClone(r), type: r.type + "-x" };
-    const added = addEmbedded(editions, [{ pin: r.build! , release: r }, { pin: other.build!, release: r }, { pin: other.build!, release: tampered }, { pin: other.build! }]);
-    expect(added.added).toBe(1);
-    expect(added.skipped.map(s => s.pin)).toEqual([other.build!, other.build!]);
-    expect(added.skipped[0]!.why).toContain("not of " + other.build);
-    expect(editions.of(r.build!)?.digest).toBe(r.digest);
-    dropEmbedded(editions, r.build!);
-    expect(editions.of(r.build!)).toBeUndefined();
-  });
-  test("an archive's store keeps embedded releases out of its folder and its drop", () => {
-    const folder = join(root, "embedded-store"), [r] = library.shipped;
-    const store = openEditions(folder, []);
-    addEmbedded(store.editions, [{ pin: r!.build!, release: r }]);
-    store.drop(r!.build!);
-    expect(store.editions.of(r!.build!)?.digest).toBe(r!.digest);
-    expect(readdirSync(folder)).toEqual([]);
-  });
-});
 
 describe("the releases of the editions", () => {
   test("every edition's build is released: its id the edition, its second key the build's pin, and it opens by its pin", () => {

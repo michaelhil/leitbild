@@ -64,7 +64,11 @@ export function followDoc(doc: SceneDoc, catalog: RoomCatalog): { doc: SceneDoc;
  *  one entry that says when, and what went. `at`: when this release began. */
 export function follow(record: RoomRecord, catalog: RoomCatalog, at: string): RoomRecord {
   const { doc, lost } = followDoc(record.doc, catalog);
-  if (doc === record.doc) return record;
-  const version = record.doc.version + 1;
-  return recordOf({ ...doc, version }, [{ version, command: "builds.current", key: "builds", cleared: { at, ...(lost.length && { lost }), note: HISTORY_CLEARED } }], undefined, version - 1);
+  return doc === record.doc ? record : cleared(doc, lost, at);
+}
+/** A scene of parts that the library of today changed, as a record: one revision on from `doc`'s, whose history is the one entry
+ *  that says when, and what went. */
+export function cleared(doc: SceneDoc, lost: readonly string[], at: string): RoomRecord {
+  const version = doc.version + 1;
+  return recordOf({ ...doc, version }, [{ version, command: "builds.current", key: "builds", cleared: { at, ...(lost.length && { lost: [...lost] }), note: HISTORY_CLEARED } }], undefined, version - 1);
 }
