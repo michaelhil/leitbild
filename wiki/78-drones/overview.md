@@ -51,6 +51,7 @@ How they move, and what they do by themselves, is on [its own page](how-they-mov
 | 2026-12-15 | The plan: eight machines, one way of flying, one way of driving |
 | 2026-12-15 | The six-rotor night drone is a dark dress and a load of the heavy lifter, not a machine of its own |
 | 2026-12-15 | Unarmed tasks only, for all of them |
+| 2026-12-16 | The eight outlines stay as they are; names and joints are fixed from here |
 
 ## What is still open
 
