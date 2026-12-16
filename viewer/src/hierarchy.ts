@@ -28,9 +28,9 @@ export const rememberScene = (id: string) => keep(RECENTS, [id, ...ids(RECENTS).
 export const forgetScene = (id: string) => keep(RECENTS, ids(RECENTS).filter(x => x !== id), 12);
 export const rememberWorkspace = (id: string) => { if (id !== DEMO_WORKSPACE) keep(KNOWN, [id, ...ids(KNOWN).filter(x => x !== id)], 20); };
 const forgetWorkspace = (id: string) => keep(KNOWN, ids(KNOWN).filter(x => x !== id), 20);
-/** True once: the public note has not been shown in this browser yet (and is now marked as shown). */
-export function firstNote() {
-  try { if (localStorage.getItem('synergon.sceneNote')) return false; localStorage.setItem('synergon.sceneNote', 'shown'); return true; }
+/** True once for each `which`: the note has not been shown in this browser yet (and is now marked as shown). */
+export function firstNote(which = 'synergon.sceneNote') {
+  try { if (localStorage.getItem(which)) return false; localStorage.setItem(which, 'shown'); return true; }
   catch { return false; }
 }
 

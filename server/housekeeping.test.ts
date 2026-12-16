@@ -374,6 +374,9 @@ describe("a round of housekeeping", () => {
     expect(await s.api().tidy()).toMatchObject({ moved: 2, lost: 1, stay: 0, deleted: 2, kept: 0, done: true });
     expect([s.scene, second].map(x => openFile(s.file(x)).record.history[0].cleared.lost)).toEqual([["station-a: J_gone 0.1 has gone"], undefined]);
     expect(readFileSync(s.file(s.scene), "utf8").split("J_gone").length).toBe(2);   // the line that says it
+    // and its page is told
+    const told = async (x: string) => { const m = await s.get("scenes/" + x + "/meta"); return m.lost && [m.lost.version === m.version, m.lost.what]; };
+    expect([await told(s.scene), await told(second)]).toEqual([[true, ["station-a: J_gone 0.1 has gone"]], undefined]);
     for (const x of [s.scene, second]) expect(releasesIn(await s.viewAt(x))).not.toContain(s.rig.pin);
     await s.api().selfCheck(); expect((await s.get("health")).store.selfCheck).toMatchObject({ loses: 0, done: true });
     s.close();

@@ -70,7 +70,7 @@ When a scene is opened every entry of its lock must open and verify in this inst
 
 | What | What happens to it |
 |---|---|
-| An adjustment, aim, picture on a screen or cable that would find nothing on the current build (no name and no earlier name) | goes, that alone; counted in `store.house.lost`, a line for each in the scene's activity |
+| An adjustment, aim, picture on a screen or cable that would find nothing on the current build (no name and no earlier name) | goes, that alone; counted in `store.house.lost`, a line for each in the scene's activity; the scene's page says it once in each browser (`/meta` says `lost`) |
 | A scene on an edition that is not shipped any more | stays as it is, with its builds; counted in `store.house.stay`, the reason in the log |
 | A scene with a pin that does not verify | read-only: not touched; counted in `store.house.stay` |
 | Undo history | cleared when the round moves the scene to new releases, with the note "Undo history cleared: the assets moved to new releases." (the owner, 2026-12-10); kept when nothing moves |

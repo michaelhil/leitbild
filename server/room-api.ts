@@ -375,8 +375,9 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
         const stored = installed(id), record = stored.record;
         const liveConnections = viewersOf(id);
         if (action === "discover" || action === "content") blind(stored, action === "discover" ? "discover" : "content.list");
-        // a scene that names a release this installation cannot verify opens read-only, and its page says why
-        if (action === "meta") { const readOnly = projects.readOnly(id); return json({id, name:record.doc.name, version:record.doc.version, liveConnections, ...projects.location(id), ...(readOnly ? { readOnly } : {})}); }
+        // a scene that names a release this installation cannot verify opens read-only, and its page says why; what its components
+        // no longer have went out of it, and its page says that too
+        if (action === "meta") { const readOnly = projects.readOnly(id), gone = record.history.find(e => e.cleared?.lost); return json({id, name:record.doc.name, version:record.doc.version, liveConnections, ...projects.location(id), ...(readOnly ? { readOnly } : {}), ...(gone && { lost: { version: gone.version, what: gone.cleared!.lost } })}); }
         if (action === "discover") return json(roomCommand(record, catalog, { id: "discover", args: Object.fromEntries(url.searchParams) },liveConnections).result);
         if (action === "content") return json(roomCommand(record, catalog, { id: "content.list", args: Object.fromEntries(url.searchParams) }, liveConnections, contentCtx(id, url.origin)).result);
         // the scene of parts, as stored; the page derives its view (shared/scene-view.ts)

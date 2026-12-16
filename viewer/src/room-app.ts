@@ -35,6 +35,8 @@ interface Span { metres: number; edges: [string, string] }
 interface Clearance extends Span { opening: Span; door?: string; name?: string; wall?: string; doors?: unknown[] }
 /** A scene of the live stream: the scene of parts, as stored (the page derives its view). `undoable`: whether something can be undone. */
 type Snapshot = SceneDoc & { undoable?: boolean };
+/** What went out of the scene because its components no longer have it, at the revision `version`. */
+interface Lost { version: number; what: string[] }
 /** A release's kind in words (the library, the object list). */
 const kindLabel = (r: RoomRelease) => r.kind === 'station' ? 'Operator station' : r.kind === 'desk' ? (hasRole(r, 'operator') ? 'Operator desk' : 'Desk') : r.kind === 'equipment' ? (r.layer === CABLING ? 'Cabling equipment' : 'Equipment') : r.kind === 'furniture' ? 'Furniture' : 'Display';
 /** What a release is called where people read it: a station by its kind's words ("Operator station"), as its own label is
@@ -105,11 +107,11 @@ export async function startRoomApp() {
       return;
     }
     const [scene, { releases }, where, isPublic] = await Promise.all([request<SceneDoc>(apiRoot(id) + '/state'), request<{ releases: RoomRelease[] }>(API + '/catalog'),
-      request<Omit<Place, 'scene'> & { readOnly?: string }>(apiRoot(id) + '/meta'), publicSite()]);
+      request<Omit<Place, 'scene'> & { readOnly?: string; lost?: Lost }>(apiRoot(id) + '/meta'), publicSite()]);
     // A demo scene is never the "last scene" and never joins the browser's list of workspaces.
     const demo = where.workspace.id === DEMO_WORKSPACE;
     if (!demo) { rememberScene(scene.id); rememberWorkspace(where.workspace.id); }
-    editor(scene, releases, { workspace: where.workspace, project: where.project, scene: { id: scene.id, name: scene.name } }, isPublic, demo, where.readOnly);
+    editor(scene, releases, { workspace: where.workspace, project: where.project, scene: { id: scene.id, name: scene.name } }, isPublic, demo, where.readOnly, where.lost);
   } catch (error) {
     if (id && error instanceof RoomApiError && [400, 404].includes(error.status)) {
       // One address for a workspace, project or scene: an id that is not a scene asks the server which scene it opens.
@@ -139,7 +141,7 @@ function freeSpotIn(scene: SceneView, releases: Map<string, RoomRelease>) {
 /** `readOnly`: why the scene opens read-only (a release it names does not verify on this installation). The page is then for
  *  viewing only: no edit is sent (the server refuses them too), the panel's controls and undo are off, nothing in the view can be
  *  dragged into a new place or pose (a drag pans the plan); the scene can still be looked at from every side, in plan and 3D, and selected. */
-function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic: boolean, demo: boolean, readOnly?: string) {
+function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic: boolean, demo: boolean, readOnly?: string, lost?: Lost) {
   /** The scene's view (shared/scene-view.ts), derived from the scene of parts the server sends, each lock entry standing for
    *  the build the served catalogue lists its release under, as the server reads it. Drafts (a slider's step) derive their own. */
   const viewFrom = (d: SceneDoc) => viewOf(d, catalogBuilds(releases));
@@ -1565,6 +1567,12 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
   if (note) {
     tell(note); notice.classList.add('rm-notice-top');
     setTimeout(() => { if (notice.querySelector('span')?.textContent === note) notice.hidden = true; notice.classList.remove('rm-notice-top'); }, 12000);
+  }
+  // once, and until it is dismissed: what a component no longer has went out of the scene
+  if (!readOnly && lost && firstNote(`synergon.lost.${scene.id}.${lost.version}`)) {
+    // the things, not what each lost: that is in the words of the library, and Trace lists it
+    const n = lost.what.length, at = [...new Set(lost.what.map(w => w.includes(': ') ? w.slice(0, w.indexOf(': ')) : w.replace(/ has gone$/, '')))], named = at.slice(0, 4), rest = at.length - named.length;
+    tell(`Components in this scene were updated. ${n === 1 ? 'One setting that no longer exists was' : n + ' settings that no longer exist were'} removed. Affected: ${userWords(named.join(', '))}${rest ? ` and ${rest} more` : ''}. Trace shows the details.`); notice.classList.add('rm-notice-top');
   }
   if (readOnly) {
     tell(readOnly, true); notice.classList.add('rm-notice-top');
