@@ -1,8 +1,8 @@
 // Live screens that overlap in the picture (2026-12-03): the wall display's page was drawn over the screens of an operator
 // desk standing in front of it. Every frame lies under the one canvas, a hole shows whatever is there, and the frames were
 // stacked in the order the scene lists its screens. This check puts plain-coloured pages (tools/live-provider.ts) on the
-// control-room demo: red on the wall display, green on both desks (desk A comes before the wall display in that order,
-// desk B after it), and on one desk screen a page that paints nothing. Then, from parallel and perspective views in which
+// control-room demo: red on the wall display, green on both desks (the check puts desk A before the wall display in that
+// order, desk B after it), and on one desk screen a page that paints nothing. Then, from parallel and perspective views in which
 // a desk stands in front of the wall display, it reads the browser's own picture at points over every screen: wherever
 // the 3D view says a screen is the nearest thing, the picture must show that screen's page.
 //   bun tools/room-screen-order-check.ts [--keep <dir>]    (--keep writes the pictures there)
@@ -53,6 +53,8 @@ try {
     if (!r.ok) throw new Error(id + " " + JSON.stringify(args) + ": " + JSON.stringify(r.error));
     return r.result;
   };
+  // a screen's page stands where its part does in the scene, and what an undo brings back comes last: desk A, the wall display, desk B
+  for (const part of ["wall-display", "workstation-b"]) { await command("parts.remove", { part }); await command("undo", {}); }
   for (const [key, view] of Object.entries(SHOWS)) { const [part, screen] = key.split("/"); await command("content.show", { part, screen, app: "fake", item: "demo", view }); }
   // no people: what they hide is the 3D view's own depth (tested elsewhere), and picking through them takes minutes
   for (const { id } of (await command("state", {})).placed.people as { id: string }[]) await command("person.remove", { person: id });
