@@ -3419,4 +3419,4 @@ longer has goes from the scene, that alone, and is said.
   in the browser, are refused on the visitor's page.
 - Measured old and new alternately on the same computer: ready after 4.8 to 5.6 s instead of 16.3 to 17.7 s; pictures a second unchanged.
 - Planned with a challenger; where the search runs (the release build instead of the place build) was approved as a deviation from
-  the plan. Not released: the owner's yes is asked for.
+  the plan. Released on the owner's word ("release the faster loading when the check passes"), after a full check with no failures (35 min); live as d82fb6b at 23:10, seen on the public site: ready in 8.5 s over the line, 45 cars, people, credits, no errors.
