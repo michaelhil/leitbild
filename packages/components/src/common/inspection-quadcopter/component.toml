@@ -1,0 +1,243 @@
+# An inspection quadcopter of 6.5 kg that folds: it stands still in the air and looks, by day, by night and in rain. Fictional: no real machine has all these values.
+# The numbers are those of the commonest class of such machines; most come from one maker's data page [1]. For understanding, planning and practice, never in place of a real manual.
+# Forward is where the camera looks. Sizes are with the propellers turning unless a label says otherwise. Densities follow once the parts are drawn.
+#
+# Does the value set fit together? (own arithmetic)
+#   weight    the parts below come to 3.80 kg, two batteries of 1.35 make 6.50, the camera head 7.42; 6.50 and 2.70 of load make 9.20.
+#   times     55 min at 6.5 kg and 31 at 9.2 give a power that grows with weight to the 1.65; the second maker's 37 and 18 min [7] give 1.68, its 39 [8] and 18 give 1.8. With the camera it loses more than weight
+#             explains, because the head also stands in the wind and takes 28 W: 43 min at 7.03 kg in the table [2], 46 by weight alone.
+#   energy    526 Wh in 55 min is 574 W, 88 W for each kilo.
+#   rotors    side by side the motors are 0.586 m apart, the discs 0.55 m wide: 35 mm free. Corner to corner 0.585 by 0.685 m, so 0.90 m.
+label = "Inspection quadcopter"
+
+[origin]
+made = "agent"
+class = "assumed"
+evidence = "Own judgement. No maker publishes what a single part of such a machine weighs: each weight is our estimate, set so that all together give the published weight without batteries."
+
+[properties]
+function = { value = "Stands still in the air and looks, from far enough away that nobody is disturbed or in danger: power lines, bridges, roofs, missing people, fires. It shows a thing near and large, shows what is warm, and measures how far away it is. What it brings home are pictures with a place.", label = "What it does" }
+layout = { value = "Our own shape from published sizes: a hull that narrows to the tail, a carrying handle on its lid, four single legs under the roots of the arms. The front rotors stand on their arms, the rear ones hang below, so that the arms fold past each other along the hull. Beyond 60 degrees to the side the camera sees a front leg.", label = "How it is built", class = "decided", evidence = "Sizes, rotors and weights follow [1] and [5]. Legs, hull and handle are ours, so that it is nobody's product." }
+not-drawn = { value = ["Hand controller, case, charging station and landing mat", "Loudspeaker, searchlight, mapping scanner: each would be a load", "Boards and wires inside the hull", "The picture of warmth: at night the main way to find somebody, and not shown here"], label = "Belongs to it, and not drawn", class = "decided", evidence = "What is seen and touched in the field is drawn." }
+# size and weight
+length = { value = "1.14 m", range = 0.1, label = "Length, propellers turning", class = "decided", evidence = "Our layout: 0.585 m between front and rear motors and one rotor. Another maker's machine of this kind measures 1.32 by 1.14 m [5]." }
+width = { value = "1.26 m", range = 0.1, label = "Width, propellers turning", class = "decided", evidence = "Our layout: 0.71 m between the front motors and one rotor. The rear motors are 0.66 m apart." }
+height = { value = "0.46 m", range = 0.03, label = "Height on its legs", class = "decided", evidence = "Our layout, to the top of the handle. Published: 0.43 m [1], 0.52 [5], 0.36 [8]." }
+motor-spacing = { value = "0.9 m", range = 0.01, label = "From motor to motor, corner to corner", class = "decided", evidence = "0.905 m [5]; three others of this class have 0.895 [1], 0.93 [8] and 1.07 [12]." }
+folded-size = { value = [0.46, 0.3, 0.22], unit = "m", range = 0.03, label = "Folded: length, width, height, without legs and camera", class = "computed", evidence = "From our layout. Published: 0.43 by 0.42 by 0.43 m with legs and propellers on [1]; 0.46 by 0.26 by 0.25 without propellers on another." }
+mass = { value = "6.5 kg", label = "Weight ready to fly, without camera or load", class = "decided", evidence = "About 6.47 kg with both batteries [1]. Others of this class weigh 5.6 [8] to 9.7 kg [12]." }
+mass-with-camera = { value = "7.42 kg", label = "Weight with its camera head", class = "computed", evidence = "6.5 and 0.92 kg [3]. This is how it usually flies, and how it is drawn." }
+gross-mass = { value = "9.2 kg", label = "Highest weight at take-off", class = "document", evidence = "[1] Maximum take-off weight." }
+payload = { value = "2.7 kg", label = "Load at most, the camera head counted in", class = "computed", evidence = "9.2 less 6.5 kg. With the camera on, 1.78 kg are left." }
+battery-energy = { value = "0.526 kWh", unit = "kWh", label = "Energy in both batteries together", class = "computed", evidence = "Twice 263.2 Wh, at 44.76 V [1]." }
+# how long it stays up: a time always goes with its weight and its speed
+time-empty = { value = "55 min", label = "Time in the air, nothing carried", class = "document", evidence = "[1] No load, no wind, until the battery is empty. Nobody should fly it empty: to land with a fifth left is our rule." }
+time-empty-speed = { value = "8 m/s", label = "Speed at which that was measured", class = "document", evidence = "[1] Flying forward, not standing still. Standing still it lasts about 48 min by our sum: two other machines of the same maker have 36 and 41 min [11], 53 and 59 [12], so 0.88 and 0.90 of the time in flight." }
+time-with-camera = { value = "40 min", range = 3, label = "Time in the air with its camera head", class = "computed", evidence = "For 7.42 kg between two lines of a dealer's table for the type before it: 43 min at 7.03 kg and 39 at 7.52 [2]. Elsewhere the same article says 36 min for the first of them." }
+time-loaded = { value = "31 min", range = 2, label = "Time in the air at the highest weight", class = "decided", evidence = "[2] gives 31 min for the type before it, at its own highest weight of 9.0 kg. From 55 min the same law gives 31.5 at our 9.2." }
+time-loaded-mass = { value = "9.2 kg", label = "Weight for that time", class = "decided", evidence = "Our highest weight; the table [2] says 9.0 kg." }
+time-loaded-speed = { value = "8 m/s", label = "Speed for that time", evidence = "Own reading: the table [2] names no speed. It begins with the same 55 min that the maker measured at 8 m/s on the next type. An older page of the maker calls its times hover [14]." }
+# how it moves
+top-speed = { value = "23 m/s", label = "Top speed", class = "document", evidence = "[1] Level, no wind. 22 [5] and 25 m/s [12] on two others." }
+top-speed-loaded = { value = "20 m/s", range = 3, label = "Top speed at the highest weight", evidence = "Own estimate. The maker gives one top speed and does not say with which load." }
+cruise-speed = { value = "10 m/s", label = "Speed on a route and on the way home", class = "document", evidence = "[9] What another maker sets for both. With the camera that makes 24 km in all, in still air, by our sum." }
+climb-speed = { value = "6 m/s", label = "Climbs at most", class = "document", evidence = "[1] Straight up." }
+sink-speed = { value = "5 m/s", label = "Sinks at most", class = "document", evidence = "[1] Straight down; 7 m/s at a slant." }
+touch-speed = { value = "1.5 m/s", range = 0.5, label = "Hardest landing it takes", evidence = "Own estimate: a fall from 11 cm. Looked for and not found. By itself it comes down the last metres at about 0.5 m/s." }
+greatest-lean = { value = "30 deg", label = "Leans at most", class = "document", evidence = "[1] 25 degrees while its eyes look ahead for obstacles." }
+turn-rate = { value = "16.7 rpm", unit = "rpm", label = "Turns on the spot at most", class = "document", evidence = "[1] 100 degrees a second." }
+greatest-thrust = { value = "170 N", range = 30, label = "Push of all four rotors together, at most", evidence = "Own estimate, published by nobody: 1.9 times the highest weight, 2.7 times the weight ready to fly." }
+rotors = { value = "4 count", label = "Rotors", class = "document", evidence = "[8] Four. That two turn each way is so on every quadcopter; the page does not say it." }
+rotors-per-arm = { value = "1 count", label = "Rotors on each arm", class = "decided", evidence = "As on every machine of this class that we looked at." }
+rotor-diameter = { value = "0.55 m", range = 0.02, label = "Diameter of a rotor", class = "decided", evidence = "22 inches, 0.559 m, on another maker's [8]; 0.56 to 0.58 m measured in a third maker's photographs [15]." }
+# where and when it may fly
+link-range = { value = "8 km", unit = "km", label = "Reach of the radio link in open country", class = "document", evidence = "[1] With the power allowed in Europe, nothing in the way. In town 1.5 to 3 km; behind buildings it can end after half a kilometre." }
+height-limit = { value = "5000 m", label = "Highest place above the sea", class = "document", evidence = "[1] Up to a weight of 7.4 kg. The law stops it much lower, as a rule at 120 m above the ground." }
+wind-limit = { value = "12 m/s", label = "Wind it is allowed to fly in", class = "document", evidence = "[1] The rest is our view: it could hold its place in more, but would come home against it slowly, or not at all." }
+temperature = { value = [253, 323], unit = "K", label = "Air temperature, lowest and highest", class = "document", evidence = "[8] -20 to 50 °C. The first maker wants its batteries above 15 °C before the start [13]." }
+crew = { value = "1 count", label = "Crew", class = "decided", evidence = "One pilot. On big jobs a second person works the camera from a screen of their own." }
+charge-time = { value = "60 min", label = "Time to charge both batteries", class = "document", evidence = "[1] At 220 V. Our own estimate: changing them takes about a minute, and three or four pairs keep one machine in the air." }
+# what it sees
+view-widest = { value = "70 deg", label = "Widest view, from side to side", class = "computed", evidence = "82.1 degrees from corner to corner [3], for a picture four wide and three high." }
+zoom = { value = 34, label = "Zoom, times the widest view", class = "document", evidence = "[3] At the far end our picture is 20 m wide at 500 m, by our sum: about 10 mm for each point of a picture 1,920 points wide." }
+camera-tilt = { value = [-120, 60], unit = "deg", label = "Camera tilts, lowest and highest", class = "document", evidence = "[3] -90 is straight down." }
+camera-pan = { value = [-320, 320], unit = "deg", label = "Camera turns to each side", class = "document", evidence = "[3] Almost a full turn each way. That a cable stops it there is our view." }
+camera-speed = { unit = "rpm", label = "How fast the camera turns" }   # looked for on the maker's page [3], not given
+range-finder = { value = [3, 3000], unit = "m", label = "Laser measures distances, shortest and longest", class = "document", evidence = "[3] Within 0.2 m and 0.15 % up to 500 m, within 1 m beyond." }
+person-by-warmth = { value = "300 m", range = 100, label = "Tells a person from another warm thing at", class = "computed", evidence = "The warmth camera has 1280 by 1024 points over 45.2 degrees corner to corner [3], so somebody standing is 12 points tall at 300 m. That 12 are enough is our view." }
+eyes-reach = { value = [0.7, 40], unit = "m", label = "Its small cameras see an obstacle, nearest and farthest", class = "document", evidence = "[1] To the four sides, by daylight or good lamps. That they do not see a thin wire reliably is our view: the pilot has to." }
+# what it does by itself: one word each from hold, home, own-track, circle, land, warn, stop, glide, fall, none
+when-link-lost = { value = "home", label = "When the link is lost", class = "document", evidence = "[4] Flies home and lands: so it comes set, and the pilot can set it otherwise beforehand. That it waits first is our rule." }
+link-wait = { value = "3 s", label = "Holds its place so long first", class = "decided", evidence = "As on our heavy lifter; that it holds its place meanwhile is our rule too. On [4] a lost hand controller sends it home after 0.5 s; the 30 s there run when the control app is closed or in the background." }
+when-battery-low = { value = "home", label = "When the battery is low", class = "document", evidence = "[4] Flies home. Moving a lever does not stop that; choosing another way of flying, such as hold, does." }
+battery-low = { value = "15 %", unit = "%", label = "Battery low at", class = "decided", evidence = "Our own choice, on the safe side. The page has 15 to 17 % only when higher than 200 m and 10 % below that, where ours flies; lamps warn at 20 % [4]. A fixed share knows nothing of the way home: look at the minutes until it must turn back." }
+when-battery-critical = { value = "land", label = "When the battery is almost empty", class = "document", evidence = "[4] Lands where it is. That the pilot can still shift it aside on the way down is our own rule." }
+battery-critical = { value = "6 %", unit = "%", label = "Battery almost empty at", class = "document", evidence = "[4] Set so by the maker." }
+when-position-lost = { value = "warn", label = "When it does not know where it is", class = "document", evidence = "[4] Keeps its height and stays level, but drifts with the wind. On a route or on the way home it begins to land. The pilot then flies it by its lean, as we read it, and there is no way home by itself." }
+when-fence = { value = "stop", label = "At the fence", evidence = "Own choice: it stops before it. That such machines have a fence was read; what they do there was not." }
+return-height = { value = "30 m", label = "Climbs to this height for the way home, if it is lower", class = "document", evidence = "[6] What a third maker sets; the pilot can change it. Our rule: raise it above the highest thing near. Under a wire or a bridge, climbing is the wrong way out." }
+before-running = { value = ["Every arm out, its collar turned tight, the white marks in line", "Legs pushed in until they click", "Blades whole, open and free", "Both batteries charged alike, latched", "Camera head locked, its cover off", "Place known, home set", "Return height above everything near"], label = "Before it takes off", evidence = "Our own short list, after a maker's twelve steps. An arm whose collar was not tight has folded in flight; British investigators describe it [10], seen in search extracts only." }
+sources = { value = [
+  "[1] Maker's data page of a folding quadcopter of 6.5 kg, https://enterprise.dji.com/matrice-350-rtk/specs, read",
+  "[2] Dealer's article on the type before it, with a table of flying time against take-off weight, https://www.heliguy.com/blogs/posts/dji-matrice-300-rtk-review/, read",
+  "[3] Maker's data page of a camera head with zoom, warmth camera and laser, https://enterprise.dji.com/zenmuse-h30-series/specs, read",
+  "[4] Another maker's handbook: what its quadcopter does in an emergency, https://docs.freeflysystems.com/astro/pilots-operating-handbook/emergency-procedures, read",
+  "[5] A third maker's data page of a folding quadcopter, https://docs.inspiredflight.com/inspired-documentation/products/aircraft/if800-tomcat/if800-tomcat-overview/if800-specifications.md, read",
+  "[6] The third maker's page on flying home, https://docs.inspiredflight.com/inspired-documentation/products/aircraft/if800-tomcat/operating-the-aircraft/taking-off-and-landing-rtl-modes.md, read",
+  "[7] The second maker's page on flying time with and without load, https://freeflysystems.com/knowledge-base/how-long-can-astro-fly, read",
+  "[8] The second maker's data page, https://freeflysystems.com/astro/specs, read",
+  "[9] The second maker's page on speeds, https://docs.freeflysystems.com/astro/other-user-manuals/specs-and-interfaces/performance, read",
+  "[10] British investigation of an arm that folded in flight, https://www.gov.uk/aaib-reports/aaib-investigation-to-dji-matrice-300-rtk-uas-registration-n-slash-a, extract",
+  "[11] The first maker's data page of a smaller machine, with time standing still and time flying, https://enterprise.dji.com/matrice-30/specs, read",
+  "[12] The same for a larger machine, https://enterprise.dji.com/matrice-400/specs, read",
+  "[13] The first maker's questions and answers on the machine of [1], https://enterprise.dji.com/matrice-350-rtk/faq, read",
+  "[14] The first maker's article on the type before it, https://enterprise-insights.dji.com/blog/matrice-300-top-9-features, read",
+  "[15] The third maker's overview of its quadcopter, with square-on photographs, https://docs.inspiredflight.com/inspired-documentation/products/aircraft/if800-tomcat/if800-tomcat-overview, read",
+], label = "Sources" }
+
+[carried.synergon]   # the heading it stands under
+group = "Drones and ground vehicles"
+
+# ---- body
+[types.hull]
+is = "machine-part"
+label = "Hull"
+[types.hull.properties]
+function = { value = "Carries everything: the roots of the arms at its corners, the electronics inside, the batteries in its tail. Wide at the shoulders, narrow behind." }
+material = "Moulded plastic with glass fibre, the lower tray near-black"
+mass = { value = "1.31 kg", range = 0.4, class = "computed", evidence = "What the other parts leave of 3.8 kg, with its electronics." }
+density = { value = "690 kg/m3", class = "computed", evidence = "1.31 kg over the 1.9 l its closed shape holds as drawn." }
+removable = false
+
+[types.lid]
+is = "machine-part"
+label = "Lid with handle"
+[types.lid.properties]
+function = { value = "Closes the hull against rain and lets its warmth out through slots. The handle on it carries the machine, folded or open, with motors stopped." }
+material = "Moulded plastic, light grey; the grip orange rubber"
+mass = { value = "0.22 kg", range = 0.08 }
+density = { value = "610 kg/m3", class = "computed", evidence = "0.22 kg over the 0.36 l its closed shape holds as drawn." }
+removable = false
+
+[types.arm]
+is = "machine-part"
+label = "Arm"
+[types.arm.properties]
+function = { value = "Holds a motor out from the hull. It turns about an upright pin at its root and folds along the hull; a collar with an orange lever locks it." }
+material = "Carbon fibre tube, plastic root and collar"
+mass = { value = "0.25 kg", range = 0.08 }
+density = { value = "910 kg/m3", class = "computed", evidence = "0.25 kg over the 0.28 l its closed shape holds as drawn." }
+count = "4 count"
+removable = false
+daily-check = "Collar tight, white marks in line, no play at the root. A loose collar: do not start."
+
+[types.leg]
+is = "machine-part"
+label = "Leg"
+[types.leg.properties]
+function = { value = "Stands under the root of an arm and keeps the camera off the ground. It is pulled out for the case." }
+material = "Carbon fibre tube with a rubber foot"
+mass = { value = "0.07 kg", range = 0.03 }
+density = { value = "710 kg/m3", class = "computed", evidence = "0.07 kg over the 0.10 l its closed shape holds as drawn." }
+count = "4 count"
+removable = true
+
+[types.lamps]
+is = "machine-part"
+label = "Lamps"
+[types.lamps.properties]
+function = { value = "Show from afar which way it faces: red at the left front motor, green at the right, white at both rear ones, and one white flash on top." }
+material = "Light-emitting diodes under clear plastic"
+removable = false
+
+[types.position-aerial]
+is = "machine-part"
+label = "Satellite aerial"
+[types.position-aerial.properties]
+function = { value = "Two low caps on the rear deck. They tell the machine where it is and, because there are two, which way it points." }
+material = "Plastic cap over a ceramic aerial"
+mass = { value = "0.025 kg", range = 0.01 }
+density = { value = "650 kg/m3", class = "computed", evidence = "0.025 kg over the 0.04 l its closed shape holds as drawn." }
+count = "2 count"
+removable = false
+
+# ---- drive
+[types.motor]
+is = "machine-part"
+label = "Motor"
+[types.motor.properties]
+function = { value = "Turns one propeller. The outer bell turns with it, the windings stand still inside. The front ones stand on their arms, the rear ones hang below." }
+material = "Black aluminium bell, copper windings, steel shaft"
+mass = { value = "0.16 kg", range = 0.05 }
+density = { value = "2210 kg/m3", class = "computed", evidence = "0.16 kg over the 0.07 l its closed shape holds as drawn." }
+count = "4 count"
+removable = false
+
+[types.propeller]
+is = "machine-part"
+label = "Propeller"
+[types.propeller.properties]
+function = { value = "Two blades on hinges: turning throws them straight, at rest they fold together along the arm. Two propellers turn each way. Nobody reaches under or between them while a battery is in." }
+material = "Nylon with carbon fibre, yellow tips"
+mass = { value = "0.045 kg", range = 0.015 }
+density = { value = "950 kg/m3", class = "computed", evidence = "0.045 kg over the 0.05 l its closed shape holds as drawn." }
+count = "4 count"
+removable = false
+daily-check = "Cracks, nicks, loose hinge. Damaged: change the pair."
+
+[types.battery]
+is = "machine-part"
+label = "Battery"
+[types.battery.properties]
+function = { value = "One of two bricks that slide into the tail side by side. One is enough to keep the machine switched on while the other is changed; it flies on both only. Five small lamps show the charge." }
+material = "Lithium-ion cells in a black plastic case, orange pull"
+mass = { value = "1.35 kg", class = "document", evidence = "[1] About 1.35 kg each." }
+count = "2 count"
+removable = true
+daily-check = "Swollen, cracked or wet: do not use it."
+before-lifting = { value = ["On the ground, motors stopped, blades still"] }
+before-refitting = { value = ["Both batteries charged alike", "Warmer than 15 °C"] }
+
+# ---- what looks
+[types.camera-mount]
+is = "machine-part"
+label = "Camera mount"
+[types.camera-mount.properties]
+function = { value = "Hangs the camera head under the nose on four rubber balls, which keep the shaking of the rotors out of the picture. A ring with a button lets the head go." }
+material = "Aluminium frame, rubber"
+mass = { value = "0.12 kg", range = 0.04 }
+density = { value = "1850 kg/m3", class = "computed", evidence = "0.12 kg over the 0.06 l its closed shape holds as drawn." }
+removable = false
+
+[types.camera-head]
+is = "machine-part"
+label = "Camera head"
+[types.camera-head.properties]
+function = { value = "Looks: wide, near and by warmth, with a laser that measures distance. Three motors hold it still while the machine leans and shakes, and turn it where the pilot wants." }
+material = "Dark painted metal and plastic, coated glass"
+mass = { value = "0.92 kg", class = "document", evidence = "[3] 920 g, 170 by 145 by 165 mm." }
+removable = true
+daily-check = "Glass clean, ring locked, turns freely when switched off."
+before-lifting = { value = ["On the ground, motors stopped, blades still", "Switched off", "Head held in one hand before the button is pressed"] }
+
+[types.nose-eyes]
+is = "machine-part"
+label = "Nose camera and small eyes"
+[types.nose-eyes.properties]
+function = { value = "The pilot's own view ahead, 142 degrees wide, and pairs of small cameras on all six sides that see obstacles and hold the machine in its place near the ground." }
+material = "Glass in black rings"
+removable = false
+
+[parts]
+hull = { is = "./hull" }
+lid = { is = "./lid" }
+arm = { is = "./arm" }
+leg = { is = "./leg" }
+lamps = { is = "./lamps" }
+position-aerial = { is = "./position-aerial" }
+motor = { is = "./motor" }
+propeller = { is = "./propeller" }
+battery = { is = "./battery" }
+camera-mount = { is = "./camera-mount" }
+camera-head = { is = "./camera-head" }
+nose-eyes = { is = "./nose-eyes" }
