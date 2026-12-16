@@ -125,6 +125,14 @@ start_from 0 '{"reads": ["content", "layers"]}'
 NAME=first deploy_new 5555555 '{"built": "2026-12-02T13:00:00Z", "broken": true}'
 expect "exit non-zero, the previous release live again" '[[ $(cat "$T/first.rc") != 0 && $(live) == 20261120T000000Z-1111111 ]]'
 
+echo "5. the release of several rooms (reads and writes rooms at once) fails over one that reads nothing new: NOT switched back"
+start_from 1 '{"reads": [], "writes": []}'
+NAME=rooms deploy_new 6666666 '{"built": "2026-12-02T14:00:00Z", "broken": true, "reads": ["rooms"], "writes": ["rooms"]}'
+expect "exit non-zero, the rooms release stays live" '[[ $(cat "$T/rooms.rc") != 0 && $(live) == 20261202T140000Z-6666666 ]]'
+expect "said before the switch" '[[ $(grep -n "NO WAY BACK" "$T/rooms.log" | cut -d: -f1 | head -1) -lt $(grep -n "^  [$] ssh.*ln -sfn" "$T/rooms.log" | cut -d: -f1 | head -1) ]]'
+expect "says why, and the receipt too" 'grep -q "refusing to switch back: the new release 20261202T140000Z-6666666 writes rooms into stored data and 20261120T000000Z-1111111 cannot read it" "$T/rooms.log" && grep -q "NOT switched back" "$T/new/deploy-receipt.json"'
+expect "nothing is deleted after a failed deploy" '[[ $(ls "$T/srv/synergon/releases" | wc -l) -eq 2 ]]'
+
 echo
 echo "switch back test: $PASS passed, $FAIL failed"
 [[ $FAIL == 0 ]]
