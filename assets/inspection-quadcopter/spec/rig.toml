@@ -17,9 +17,10 @@ budget = { equal_once = true }
 
 [materials]
 # The colours of the family: light grey shell, blacks a step apart, orange where a hand takes hold, yellow only on the blades' ends.
-shell_paint  = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62 }   # lid
+shell_paint  = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62, texture = "lid_used.png", tile = 0.40, gain = 0.7855 }   # lid, with fine scratches and a little grime
 frame_black  = { color = "#26282a", metallic = 0.0, roughness = 0.60 }   # hull, roots, caps, mount, camera
-carbon_black = { color = "#34373a", metallic = 0.1, roughness = 0.40 }   # satin: arms and legs
+carbon_black = { color = "#34373a", metallic = 0.1, roughness = 0.40, texture = "carbon.png", tile = 0.012, gain = 0.4763 }   # satin cloth, a tow 3 mm wide: arms
+leg_used     = { color = "#454545", metallic = 0.05, roughness = 0.60, texture = "legs_used.png", tile = 1.0, gain = 0.0597 }   # the legs' carbon with dust from below, splashes, grass on two feet; the colours are in the picture
 rotor_black  = { color = "#1f2123", metallic = 0.0, roughness = 0.52 }   # motors, clamps, blades
 blade_yellow = { color = "#e2b420", metallic = 0.0, roughness = 0.50 }
 copper       = { color = "#a5623a", metallic = 0.65, roughness = 0.42 }   # windings, seen between the spokes
