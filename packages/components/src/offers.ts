@@ -5,9 +5,9 @@ import { check as checkParts } from './parts.ts'
 import { body } from './sections.ts'
 
 type Plain = string | number | boolean
-const KINDS = ['number', 'text', 'truth', 'thing', 'table'] as const
+const KINDS = ['number', 'text', 'truth', 'thing', 'component', 'table'] as const
 /** One setting. `values`: the only ones there are. `allowed`: the limits of a number, in `unit`. `count`: it is so many
- *  numbers, `each` within its own limits. `holds`: what else it is; a thing is `{ to = "wall-1" }`, a table is for its plugin to read,
+ *  numbers, `each` within its own limits. `holds`: what else it is; a thing is `{ to = "wall-1" }`, a component its name, a table is for its plugin to read,
  *  and `by` says that its keys are the component's views. `list`: several. */
 export type Offered = { label?: string; property?: string; values?: readonly Plain[]; allowed?: readonly [number, number]; unit?: string; count?: number; holds?: typeof KINDS[number]; list?: true; each?: readonly (readonly [number, number])[]; by?: 'view' }
 type Frames = Record<string, { label?: string; joint?: { use?: string; locked?: boolean; position: string | string[] } }>

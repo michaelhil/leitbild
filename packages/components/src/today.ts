@@ -33,18 +33,19 @@ export function today(scene: Scene, app: Answers): Today {
 
   const value = (v: Value, where: string): Value => isRef(v) ? v.view === undefined ? v : { ...v, view: said(where, v.view, now(of(kind.get(v.to))?.frame, v.view)) }
     : Array.isArray(v) ? v.map(x => value(x, where)) : isObj(v) ? each(v as Settings, x => value(x, where)) : v
+  const type = (is: string, where: string) => has(scene.types ?? {}, is) ? is : said(where, is, now(of(is)?.type, is))
   const settings = (is: string | undefined, set: Settings, where: string): Settings => {
     const n = of(is), offered = is === undefined ? undefined : app.settings?.(now(n?.type, component(is)))
     return Object.fromEntries(Object.entries(set).map(([was, v]) => {
       const next = [now(n?.frame, was), now(n?.property, was)].find(k => offered && has(offered, k)), k = offered && has(offered, was) ? was : said(where, was, next ?? was)
       const o = offered && has(offered, k) ? offered[k] : undefined, all = value(v, where)
-      const x = o?.by === 'view' && isObj(all) ? Object.fromEntries(Object.entries(all).map(([s, y]) => [said(where, s, now(n?.frame, s)), y])) : all, fit = o ? within(o, x) : x
+      const x = o?.holds === 'component' && typeof all === 'string' ? type(all, where) : o?.by === 'view' && isObj(all) ? Object.fromEntries(Object.entries(all).map(([s, y]) => [said(where, s, now(n?.frame, s)), y])) : all, fit = o ? within(o, x) : x
       if (JSON.stringify(fit) !== JSON.stringify(x)) limited.push(`${where}: ${k} ${JSON.stringify(x)} is ${JSON.stringify(fit)} now`)
       return [k, fit]
     }))
   }
   const own = <T extends { readonly is: string; readonly set?: Settings }>(t: T, where: string): T =>
-    ({ ...t, is: has(scene.types ?? {}, t.is) ? t.is : said(where, t.is, now(of(t.is)?.type, t.is)), ...(t.set && { set: settings(t.is, t.set, where) }) })
+    ({ ...t, is: type(t.is, where), ...(t.set && { set: settings(t.is, t.set, where) }) })
   const table = (parts: Things): Things => each(parts, (t, id): Thing => ({ ...own(t, id), ...(t.parts && { parts: table(t.parts) }) }))
   const act = (a: Act, where: string): Act => 'add' in a ? { ...a, add: table(a.add) }
     : 'alter' in a ? { alter: each(a.alter, (x, id) => x.set ? { ...x, set: settings(kind.get(id), x.set, id) } : x) }

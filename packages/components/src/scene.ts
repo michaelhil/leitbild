@@ -102,7 +102,7 @@ function misfit(o: Offered, v: unknown): string | undefined {
   if (o.count !== undefined) return !(Array.isArray(v) && v.length === o.count && v.every(num)) ? 'is ' + o.count + ' numbers' : o.each?.some(([lo, hi], i) => (v[i] as number) < lo || (v[i] as number) > hi) ? 'is ' + o.each.map(l => l.join(' to ')).join(', ') : undefined
   if (o.allowed) return num(v) && v >= o.allowed[0] && v <= o.allowed[1] ? undefined : 'is a number from ' + o.allowed[0] + ' to ' + o.allowed[1]
   if (o.unit !== undefined || o.holds === 'number') return num(v) ? undefined : 'is a number'
-  if (o.holds === 'text') return str(v) ? undefined : 'is a text'
+  if (o.holds === 'text' || o.holds === 'component') return str(v) ? undefined : 'is a text'
   if (o.holds === 'truth') return typeof v === 'boolean' ? undefined : 'is true or false'
   if (o.holds === 'thing') return isRef(v) ? undefined : 'is a thing, written { to: "its name" }'
   return o.holds === 'table' && !isObj(v) ? 'is a table' : undefined
@@ -188,7 +188,7 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
       const o = has(offered, k) ? offered[k]! : undefined, at = where + '.set.' + k
       if (!o) add('not-offered', at, component(is) + ' offers ' + (Object.keys(offered).join(', ') || 'no settings'))
       else if (v === null && altered) continue
-      else { const why = misfit(o, v); if (why) add('not-allowed', at, why); else if (o.by === 'view') for (const s of Object.keys(v as object)) seen(is, s, at) }
+      else { const why = misfit(o, v); if (why) add('not-allowed', at, why); else if (o.by === 'view') for (const s of Object.keys(v as object)) seen(is, s, at); else if (o.holds === 'component') exists(v as string, at) }
     }
   }
   const stand = (table: unknown, where: string) => {
