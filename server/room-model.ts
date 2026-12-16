@@ -11,7 +11,7 @@ import { componentOffers, lockBuild, sceneProblems } from "./scene-lock.ts";
 import { unwritten, written, type Written } from "../shared/scene-form.ts";
 import { faults } from "../shared/components/src/scene.ts";
 import { view, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
-import { cablingIn, trayClash, foldedIds, held, idOfKey, keyOf, lockChanged, lockChangeOf, relock, spotOf, writePerson, type LockChange } from "./scene-edit.ts";
+import { cablingIn, trayClash, foldedIds, held, idOfKey, keyOf, relock, spotOf, writePerson } from "./scene-edit.ts";
 import { cameOrWent, inTheWay, isBack, standing, takeBack, undoable as free, wayBack, without, type Back } from "./scene-back.ts";
 import { operatorFields,type OperatorPatch } from "../shared/room-person.ts";
 import { roomCommands } from "../shared/room-commands.ts";
@@ -44,7 +44,7 @@ export class RoomError extends Error {
 const invalid = (message: string) => new RoomError("invalid_args", message, "Use discover or the command's argument schema.");
 /** One edit in the undo history: its key (and keys, when it touches several), the way back from it (server/scene-back.ts), and
  *  what it did to the lock (DESIGN-v7 I1): the entries it added and dropped, so that undo carries a dropped one back. */
-interface Change { version: number; command: string; key: string; keys?:string[]; back?: Back; undoes?: number; lock?: LockChange; cleared?: Cleared; restored?: Restored }
+interface Change { version: number; command: string; key: string; keys?:string[]; back?: Back; undoes?: number; cleared?: Cleared; restored?: Restored }
 /** A named version restored into the live scene (project.restore): the history's first entry, never offered by Undo, so that
  *  a refused undo can say why there is nothing before it (F8 of the step 5 rehearsal). */
 export interface Restored { id: string; name: string; at: string }
@@ -371,7 +371,7 @@ function controlRoomPeople(catalog: RoomCatalog, station: RoomRelease, deskSeats
 
 /** An entry without a way back this release can read (an earlier release's) is kept, so that the history stays contiguous, and
  *  is never offered. */
-const validHistoryEntry = (entry: Change, version: number): boolean => !!entry && entry.version === version && typeof entry.key === "string" && (entry.lock === undefined || !!lockChangeOf(entry.lock)) &&
+const validHistoryEntry = (entry: Change, version: number): boolean => !!entry && entry.version === version && typeof entry.key === "string" &&
   (entry.keys === undefined || (Array.isArray(entry.keys) && entry.keys.every(k => typeof k === "string")));
 /** scene.reset's history key (DESIGN-v6 §10): the parts it reset are the entry's keys. */
 const POSES = "poses";
@@ -1464,30 +1464,12 @@ function checkTree(doc: SceneDoc, catalog: RoomCatalog) {
   const problems = sceneProblems(doc, catalog.editions);
   if (problems.length) throw new RoomError("invalid_scene", "The scene would break its rules: " + problems.slice(0, 3).join("; ") + ".", "Read state; change the edit so that the scene stays well formed.");
 }
-/** The lock after a change of the tree, kept to rule 4; `pins`: the releases the change's new uses take. */
-function lockAfter(doc: SceneDoc, pins: (Pin | undefined)[]): LockChange {
-  const { added, dropped, missing } = relock(doc, e => pins.find(p => p?.id === e));
-  if (missing.length) throw new RoomError("no_release", "The scene would use " + missing.join(", ") + " without a release locked for it.", "Place assets of editions this installation has a release of.");
-  return { added, dropped };
-}
-/** The lock after an undo, by rule 4 (DESIGN-v7 I1): an entry goes when its last use goes; a use whose edition the lock holds
- *  takes the locked build; a use the lock has no entry for takes the release it stood on when the edit was made: the entry
- *  the undone edit dropped, else the one the first later edit that dropped it did (REVIEW-D I2: the lock entry held at
- *  that time stays until it is dropped). The result is the same in any order of undo while every use of the edition stood
- *  on one release; when a later use took another, the order decides which release the restored parts share, each order
- *  keeping the lock's rule, and the answer's placed names the build (REVIEW-D-2 m-d). Never the current release unless a
- *  restored part finds it locked (DESIGN-v6 section 7). Refused when that release does not open here (m2), or when the history does not record it. */
-function lockAfterUndo(doc: SceneDoc, catalog: RoomCatalog, record: RoomRecord, target: Change): LockChange {
-  const editions = catalog.editions, later = record.history.filter(e => e.version > target.version);
-  const { added, dropped, missing } = relock(doc, e => {
-    const c = [target, ...later].map(x => lockChangeOf(x.lock)?.dropped.find(p => p.id === e)).find(p => p !== undefined);
-    if (!c) return undefined;
-    const o = editions.open(c);
-    if ("problem" in o) throw new RoomError("missing_release", "Undo would bring back " + c.id + " on its release " + c.digest.slice(0, 12) + ", which does not open here (" + o.problem + ").", "Undo is not possible on this installation.");
-    return c;
-  });
-  if (missing.length) throw new RoomError("missing_release", "Undo would bring back " + missing.join(", ") + ", but the history does not record the release it stood on.", "Place it again with parts.add (or person.set) instead of undoing.");
-  return { added, dropped };
+/** The lock after a change of the tree or an undo, kept to rule 4. What comes in takes its release from the library: the one the
+ *  change chose (`pins`), else the edition's current one, else (an edition not shipped here) the one a project brought along. */
+function lockAfter(doc: SceneDoc, catalog: RoomCatalog, pins: (Pin | undefined)[] = []) {
+  const { editions, releases } = catalog, brought = (e: string) => { const r = releases.find(x => editionOf(x.id) === e); return r && editions.of(r.id); };
+  const missing = relock(doc, e => pins.find(p => p?.id === e) ?? editions.current(e) ?? brought(e));
+  if (missing.length) throw new RoomError("missing_release", "The scene would use " + missing.join(", ") + ", of which this installation has no release.", "Place assets of editions this installation has a release of.");
 }
 /** A candidate record is isolated from its source. The store publishes it only after a successful commit. */
 export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: RoomWire, liveConnections = 0, ctx: ContentCtx = fallbackCtx()) {
@@ -1563,7 +1545,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
   // Every edit works on a copy of the scene of parts, and reads it through its view, built fresh each time (dv).
   let draft = structuredClone(record.doc);
   const dv = () => draftView(draft, editions);
-  let key: string, undoes: number | undefined, lock: LockChange | undefined;
+  let key: string, undoes: number | undefined;
   let result: unknown, keys:string[] | undefined;
   if (wire.id === "undo") {
     const options = undoable(record), target = a.version === undefined ? options[0] : options.find(e => e.version === a.version);
@@ -1584,7 +1566,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     guard(record, wire.expectedVersion, keys ?? [key]);
     try { draft = takeBack(record.doc, target.back); }
     catch (e) { throw new RoomError("undo_unavailable", "The scene no longer holds what this edit changed: " + (e instanceof Error ? e.message : String(e)) + ".", "Read state for what the scene holds now."); }
-    lock = lockAfterUndo(draft, catalog, record, target);
+    lockAfter(draft, catalog);
     // rule 7 on undo: never a workstation without an asset (DESIGN-v7 m5)
     for (const x of sceneTree(draft).parts.values()) if (x.kind === "workstation" && !assetsOf(x.part as unknown as ScenePart).length)
       throw new RoomError("occupied", "Undo would leave " + (x.label ?? x.id) + " without an asset.", "Undo the edits of its assets first, or remove the workstation.");
@@ -1736,7 +1718,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     const aims = wire.id === "person.remove" ? aimedAt(draft, new Set([person.id])) : [];
     if (wire.id === "person.remove") draft = without(draft, person.id);
     else try { pin = writePerson(draft, person, editions); } catch (e) { throw new RoomError("no_release", e instanceof Error ? e.message : String(e), "Use a station release this installation has a release of."); }
-    lock = lockAfter(draft, [pin]);
+    lockAfter(draft, catalog, [pin]);
     checkTree(draft, catalog);
     const after = dv();
     if (wire.id !== "person.remove" && person.seat !== undefined) validateAsset(after, catalog, getAsset(after, catalog, person.seat));
@@ -1758,7 +1740,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     for (const [name, val] of Object.entries(a.pose ?? {})) item.pose[memberOf(r, name, true)] = val;
     validateAsset(now, catalog, item);
     draft.parts[id] = { is: use.pin.id, label, at: { pos: [item.x, item.y, 0], turn: item.yaw, frame: FLOOR }, pose: item.pose } satisfies AssetPart;
-    lock = lockAfter(draft, [use.pin]);
+    lockAfter(draft, catalog, [use.pin]);
     checkTree(draft, catalog);
     result = { part: bare(dv().byId.get(id)!), build: r.id };
   } else if (wire.id === "workstation.add") {
@@ -1793,7 +1775,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       [deskId]: { is: desk.pin.id, label: kindName(desk.build) + ", " + label, at: { pos: [0, 0, 0], frame: FLOOR }, pose: {} },
       [seatId]: { is: seat.pin.id, label: kindName(seat.build) + ", " + label, at: { pos: [seatAt[0], seatAt[1], 0], frame: FLOOR }, pose: {} },
     } } satisfies WorkstationPart;
-    lock = lockAfter(draft, [desk.pin, seat.pin]);
+    lockAfter(draft, catalog, [desk.pin, seat.pin]);
     checkTree(draft, catalog);
     const now = dv(), placed = [deskId, seatId].map(p => bare(now.byId.get(p)!));
     for (const item of placed) { refuseOutside(now.room, item, releaseFor(catalog, item.release)); validateAsset(now, catalog, item); }
@@ -1822,7 +1804,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
         if (was && next && was.type !== next.type) throw new RoomError("incompatible", joint + " changes joint type on the new release.", "Clear this setting with pose.set value null before swapping.");
       }
       asset.is = use.pin.id;
-      lock = lockAfter(draft, [use.pin]);
+      lockAfter(draft, catalog, [use.pin]);
       checkTree(draft, catalog);
       const now = dv(), item = now.byId.get(id)!;
       validateAsset(now, catalog, item); validatePeople(now, catalog);
@@ -1840,7 +1822,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       const aims = aimedAt(draft, ids);
       draft = without(draft, root.id);
       if (shown.length) { const c = editable(draft); pruneSources(c); store(draft, c); }
-      lock = lockAfter(draft, []);
+      lockAfter(draft, catalog);
       checkTree(draft, catalog);
       validatePeople(dv(), catalog);
       result = { part: { id, removed: true }, removed: gone.filter(g => !isPerson(g.part)).map(g => g.id), ...(people.length && { people }),
@@ -1879,7 +1861,6 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
   } else throw invalid("Unsupported edit");
   if (isDeepStrictEqual(record.doc, draft)) return reply(result);
   draft.version = record.doc.version + 1;
-  const change: Change = { command: wire.id, version: draft.version, key, ...(keys && (keys.length > 1 || keys[0] !== key) && { keys }), back: wayBack(draft, record.doc), ...(undoes !== undefined && { undoes }),
-    ...(lock && lockChanged(lock) && { lock: { added: lock.added, dropped: lock.dropped } }) };
+  const change: Change = { command: wire.id, version: draft.version, key, ...(keys && (keys.length > 1 || keys[0] !== key) && { keys }), back: wayBack(draft, record.doc), ...(undoes !== undefined && { undoes }) };
   return reply(result, recordOf(draft, [...record.history, change].slice(-ROOM_HISTORY), editions, record.historyStart));
 }

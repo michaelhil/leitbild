@@ -115,23 +115,16 @@ describe("a workstation: a desk and its seat as one part", () => {
 });
 
 describe("the lock through edits", () => {
-  test("a new edition adds its entry, the last use going drops it, and the entry travels in the history", () => {
+  test("a new edition adds its entry, the last use going drops it, and undo takes it from the library again", () => {
     const chair = pick("task-chair");
     let r = run(empty(), "parts.add", { release: chair.id, part: "c1", x: 2, y: 2 }).record;
-    expect(r.doc.lock.map(p => p.id)).toEqual([edition("task-chair")]);
-    expect(r.history.at(-1)!.lock!.added.map(p => p.id)).toEqual([edition("task-chair")]);
-    r = run(r, "parts.add", { release: chair.id, part: "c2", x: 3, y: 2 }).record;
-    expect(r.history.at(-1)!.lock).toBeUndefined();
-    r = run(r, "parts.remove", { part: "c1" }).record;
-    expect(r.history.at(-1)!.lock).toBeUndefined();
+    const held = r.doc.lock; expect(held.map(p => p.id)).toEqual([edition("task-chair")]);
+    r = run(run(r, "parts.add", { release: chair.id, part: "c2", x: 3, y: 2 }).record, "parts.remove", { part: "c1" }).record;
+    expect(r.doc.lock).toEqual(held);
     r = run(r, "parts.remove", { part: "c2" }).record;
-    expect([r.doc.lock, r.history.at(-1)!.lock!.dropped.map(p => p.id)]).toEqual([[], [edition("task-chair")]]);
-    // the entries in history survive a store and a read
-    const read = parseRoom(storedRecord(r).text, library.catalog.editions);
-    expect(read.history.at(-1)!.lock).toEqual(r.history.at(-1)!.lock);
-    // undo carries the dropped entry back
-    const back = run(read, "undo");
-    expect(back.record.doc.lock).toEqual(r.history.at(-1)!.lock!.dropped);
+    expect([r.doc.lock, JSON.stringify(r.history).includes(held[0]!.digest)]).toEqual([[], false]);
+    const back = run(parseRoom(storedRecord(r).text, library.catalog.editions), "undo");
+    expect(back.record.doc.lock).toEqual(held);
     expect(back.result).toEqual({ undone: r.doc.version, placed: [{ part: "c2", build: chair.id }] });
   });
   test("a new use of an edition the lock holds takes the locked build, even a retained one; elsewhere an earlier pin takes the current build", () => {
@@ -144,7 +137,7 @@ describe("the lock through edits", () => {
     // by the current pin or by the edition: the locked build
     for (const release of [desk.id, editionOf(desk.id)]) {
       const added = run(r, "parts.add", { release, part: "d2", x: 6, y: 3 });
-      expect([added.result.build, at(added.record, "d2").release, added.record.history.at(-1)!.lock]).toEqual([old.pin, old.pin, undefined]);
+      expect([added.result.build, at(added.record, "d2").release]).toEqual([old.pin, old.pin]);
     }
     // in a scene that does not stand on it, the earlier pin means the edition's current build
     expect(run(empty(), "parts.add", { release: old.pin, x: 3, y: 3 }).result.build).toBe(desk.id);
@@ -153,13 +146,14 @@ describe("the lock through edits", () => {
     expect(run(empty(), "library.for", { edition: old.pin }).result).toMatchObject({ build: desk.id, locked: false });
     expect(run(r, "library.for", { edition: editionOf(desk.id) }).record).toBe(r);
   });
-  test("undo restores what the history carried, and refuses when that release does not open here", () => {
-    const chair = pick("task-chair");
-    let r = run(empty(), "parts.add", { release: chair.id, part: "c1", x: 2, y: 2 }).record;
+  test("undo of an edition this installation does not ship takes the release a project brought along; without one it is refused", () => {
+    const chair = pick("task-chair"), e = edition("task-chair"), own = library.catalog.editions;
+    let r = run(empty(), "parts.add", { release: chair.id, part: "c1", x: 2, y: 2 }).record; const held = r.doc.lock;
     r = run(r, "parts.remove", { part: "c1" }).record;
-    const last = r.history.at(-1)!, forged = { ...r, history: [...r.history.slice(0, -1), { ...last, lock: { added: [], dropped: [{ id: last.lock!.dropped[0]!.id, digest: "f".repeat(64) }] } }] };
-    const e = refusal(() => run(forged, "undo"));
-    expect([e.code, e.message]).toEqual(["missing_release", expect.stringContaining("does not open here")]);
+    const editions = { ...own, current: (x: string) => x === e ? undefined : own.current(x) }, catalog = { ...library.catalog, editions };
+    expect(roomCommand(r, catalog, { id: "undo" }).record.doc.lock).toEqual(held);
+    const bare = { ...catalog, editions: { ...editions, of: (b: string) => b === chair.id ? undefined : own.of(b) } };
+    expect(refusal(() => roomCommand(r, bare, { id: "undo" }))).toMatchObject({ code: "missing_release", message: expect.stringContaining("has no release") });
   });
 });
 
@@ -350,30 +344,20 @@ describe("what somebody looks at or reaches for", () => {
   });
 });
 
-describe("undo in any order restores the release a part stood on (REVIEW-D I2)", () => {
-  test("two chairs on a retained build, removed one by one, undone in either order: both on that build, never the current one", () => {
+describe("undo in any order gives one result", () => {
+  test("two chairs that stood on an earlier build, removed one by one, undone in either order: both on the library's build, at their places", () => {
     const chair = pick("task-chair"), old = earlier("task-chair");
     let r = run(empty(), "parts.add", { release: chair.id, part: "c1", x: 2, y: 2 }).record;
-    r = run(r, "parts.add", { release: chair.id, part: "c2", x: 4, y: 2 }).record;
+    r = run(r, "parts.add", { release: chair.id, part: "c2", x: 4, y: 2 }).record; const lock = r.doc.lock, places = [at(r, "c1"), at(r, "c2")];
     r = parseRoom(storedRecord({ ...r, doc: { ...r.doc, lock: [{ id: old.release.id, digest: old.release.digest }] } }).text, library.catalog.editions);
     r = run(r, "parts.remove", { part: "c1" }).record; const v1 = r.doc.version;
     r = run(r, "parts.remove", { part: "c2" }).record; const v2 = r.doc.version;
-    expect(r.history.at(-2)!.lock).toBeUndefined();
     for (const order of [[v2, v1], [v1, v2]]) {
       let q = r;
       const placed = order.map(v => { const u = run(q, "undo", { version: v }); q = u.record; return u.result.placed; });
-      expect(placed.flat().map((p: { build: string }) => p.build)).toEqual([old.pin, old.pin]);
-      expect(q.doc.lock).toEqual([{ id: old.release.id, digest: old.release.digest }]);
-      expect([at(q, "c1").release, at(q, "c2").release]).toEqual([old.pin, old.pin]);
+      expect(placed.flat().map((p: { build: string }) => p.build)).toEqual([chair.id, chair.id]);
+      expect([q.doc.lock, [at(q, "c1"), at(q, "c2")]]).toEqual([lock, places]);
     }
-  });
-  test("when the history does not record the release, undo refuses and never takes the current one", () => {
-    const chair = pick("task-chair");
-    let r = run(empty(), "parts.add", { release: chair.id, part: "c1", x: 2, y: 2 }).record;
-    r = run(r, "parts.remove", { part: "c1" }).record;
-    const last = r.history.at(-1)!, forged = { ...r, history: [...r.history.slice(0, -1), { ...last, lock: undefined }] };
-    const e = refusal(() => run(forged, "undo"));
-    expect([e.code, e.message]).toEqual(["missing_release", expect.stringContaining("the history does not record the release")]);
   });
 });
 

@@ -247,15 +247,11 @@ describe("a round of housekeeping", () => {
     s.close();
   }, 60_000);
   test("while a release record cannot be read a round follows no scene, so no history is cleared for a fault that is repaired (REVIEW-D-COMPLETE-2 m-d)", async () => {
-    // the wall's earlier release cannot be read; the scene stands on the earlier rig (readable) and its history carries the
-    // earlier wall, removed while it stood on that build: a round would follow the scene and end the history at the removal
+    // the wall's earlier release cannot be read; the scene stands on the earlier rig (readable): a round would follow it and end its history
     const s = await installation(false, false, "release", [wall], wall);
     const display = (await s.viewAt(s.scene)).assets.find(i => i.release.startsWith("video-wall@1#"))!.id;
     expect((await s.post("scenes/" + s.scene + "/command", { id: "parts.remove", args: { part: display } })).error).toBeUndefined();
     s.age(s.scene);
-    const d = openFile(s.file(s.scene)), entry = d.record.history.at(-1);
-    entry.lock.dropped = entry.lock.dropped.map((p: { id: string }) => p.id === "video-wall@1" ? { id: p.id, digest: wall.release.digest } : p);
-    writeFileSync(s.file(s.scene), JSON.stringify(d));
     const text = readFileSync(s.file(s.scene), "utf8");
     expect(await s.api().tidy()).toMatchObject({ moved: 0, stay: 0, deleted: 0, unread: true, done: false });
     expect(readFileSync(s.file(s.scene), "utf8")).toBe(text);

@@ -90,26 +90,14 @@ export function uses(doc: Pick<SceneDoc, "parts">): string[] {
   walk(doc.parts);
   return [...out];
 }
-/** What a change did to the lock: the entries it added and those it dropped (DESIGN-v7 I1, "Lock entries in history"). */
-export interface LockChange { added: Pin[]; dropped: Pin[] }
 /** The lock kept to rule 4 after a change of the tree: an entry whose last use went is dropped; a use the lock holds no
- *  entry for takes `pick`'s (a new use's chosen release, or on undo the entry the history carried). Entries already held are
- *  never changed: a new use of a locked edition takes the locked build. `missing`: uses `pick` had no entry for. */
-export function relock(doc: SceneDoc, pick: (edition: string) => Pin | undefined): LockChange & { missing: string[] } {
-  const used = new Set(uses(doc)), dropped: Pin[] = [], added: Pin[] = [], missing: string[] = [];
-  const lock = (Array.isArray(doc.lock) ? doc.lock : []).filter(p => used.has(p.id) || (dropped.push(p), false));
-  for (const e of used) if (!lock.some(p => p.id === e)) {
-    const pin = pick(e);
-    if (pin && pin.id === e) { lock.push({ id: pin.id, digest: pin.digest }); added.push(pin); } else missing.push(e);
-  }
-  doc.lock = lockOrder(lock);
-  return { added, dropped, missing };
-}
-export const lockChanged = (c: LockChange) => c.added.length > 0 || c.dropped.length > 0;
-/** A history entry's lock record, read leniently. */
-export function lockChangeOf(raw: unknown): LockChange | undefined {
-  const pins = (x: unknown) => Array.isArray(x) && x.every(p => plain(p) && typeof p.id === "string" && typeof p.digest === "string");
-  return plain(raw) && pins(raw.added) && pins(raw.dropped) ? raw as unknown as LockChange : undefined;
+ *  entry for takes `pick`'s, the library's release of it. Entries already held are never changed: a new use of a locked
+ *  edition takes the locked build. Returns the uses `pick` had no release for. */
+export function relock(doc: SceneDoc, pick: (edition: string) => Pin | undefined): string[] {
+  const used = [...new Set(uses(doc))], held = (Array.isArray(doc.lock) ? doc.lock : []).filter(p => used.includes(p.id));
+  const fresh = used.filter(e => !held.some(p => p.id === e)), found = fresh.flatMap(e => { const p = pick(e); return p?.id === e ? [{ id: p.id, digest: p.digest }] : []; });
+  doc.lock = lockOrder([...held, ...found]);
+  return fresh.filter(e => !found.some(p => p.id === e));
 }
 
 /** The cabling of a scene of parts in the tree's words, a copy (the edits' Cabling): the room's raised floor, the trays by id
