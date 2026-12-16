@@ -18,14 +18,24 @@ posts = { value = [0.085, 0.046, -0.0365, -0.120], unit = "m", range = 0.005, cl
 post = { value = [0.0025, 0.014], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [radius, how far to each side]." }
 mat = { value = [0.120, 0.036, 0.002], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the soft mat under the battery [length, width, thickness]." }
 cheek = { value = [0.082, 0.122, 0.0105, 0.0025, 0.006], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the printed cheek on each side of the camera [from, to, inner side from the middle, thickness, rounding of its corners]. They stand 9 mm ahead of the lens." }
+post_end = { value = [0.0034, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the thicker ends of a post [radius, height]." }
+screw = { value = [0.0022, 0.0008, 0.0135], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the head of a screw in the plates [radius, height, how far to each side]." }
+belly = { value = [0.085, 0.066, 0.046, 0.022, -0.022, -0.0365, -0.120], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the pairs of screws in the lower plate, fourteen in all; none where a load's strap runs." }
+deck = { value = [0.085], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the pairs in the top plate that are not under the battery or the aerial's holder." }
+cheek_screw = { value = [0.0024, 0.001], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the screw on each side that holds the camera [radius, height]." }
+cheek_slot = { value = [0.110, 0.0315, 0.0075, 0.0024, 0.0003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the slot for its tilt, drawn as a dark line [ahead, height, length, width, thickness]." }
 
 [battery]
 size = { value = [0.145, 0.064, 0.043, 0.004], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures and sellers' sizes [length, width, height, rounding of its edges]. It clears the propellers by 12 mm: do not make it longer." }
+label = { value = [-0.010, 0.046, 0.044, 0.0002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a plain white label on top, between the straps [ahead, length, width, thickness]." }
+seam = { value = [0.136, 0.003, 0.0003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the seam of its film along each side [length, height, thickness]." }
 
 [strap]
 at = { value = [0.030, -0.050], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the two straps round battery and top plate." }
 size = { value = [0.020, 0.001, 0.0002], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [width, thickness, gap to what it holds]." }
 tab = { value = [0.005, 0.030, 0.0012], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the tab on top that a hand pulls [from, to, thickness]." }
+buckle = { value = [-0.015, 0.012, 0.024, 0.0018, 0.0025], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the steel buckle [its middle aside, along the strap, across it, thickness, width of its frame]." }
+fold = { value = [-0.0085, 0.0045, 0.0009], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the strap's end that comes back through the buckle [from, to, thickness]." }
 
 # the lead runs from the battery's rear end in a loop to the left of the tail, through the plug, and in between the plates
 [lead]
@@ -34,12 +44,17 @@ red = { value = [[-0.0725, 0.006, 0.072], [-0.0925, 0.006, 0.072], [-0.0925, 0.0
 black = { value = [[-0.0725, 0.0145, 0.072], [-0.0845, 0.0145, 0.072], [-0.0845, 0.0255, 0.072], [-0.0845, 0.0255, 0.061]], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the same for the black one." }
 plug = { value = [-0.0885, 0.0255, 0.042, 0.016, 0.008, 0.020], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the plug [ahead, aside, its lower end, length, width, height]." }
 inward = { value = [[0, 0.0255, 0.043], [0, 0.0255, 0.031], [0, 0.010, 0.031]], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: corners of each wire from the plug in between the plates." }
+sleeve = { value = [0.0034, 0.0045], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the sleeve on each wire over the plug [radius, height]." }
+grip = { value = [0.0015, 0.0007, 0.0045], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs on the plug's broad sides, for the fingers [width, height, from one to the next]." }
+grip_count = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs on each side." }
 
 [boards]
 size = { value = [0.036, 0.040, 0.0016], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: each of the two boards [length, width, thickness]. Their edges stand out 2 mm left and right." }
 at = { value = [0.005, 0.0245, 0.0325], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [middle ahead, underside of the lower one, of the upper one]." }
 ring = { value = [0.002, 0.014], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the rubber feet they stand on [radius, from the middle each way]." }
 can = { value = [0.0545, 0.022, 0.005], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own, after pictures: the can that smooths the current, lying on the lower plate [rear end, length, radius]." }
+chips = { value = [[0, 0, 0.009, 0.009, 0.0012], [-0.011, 0.006, 0.005, 0.005, 0.001], [0.011, -0.006, 0.005, 0.007, 0.001]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: dark chips on the upper board [ahead, aside, length, width, height]." }
+sockets = { value = [[0.0, 0.0175, 0.012, 0.004, 0.003], [-0.0125, -0.0175, 0.007, 0.004, 0.003], [0.0075, -0.0175, 0.009, 0.004, 0.003]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bright sockets along its edges [ahead, aside, length, width, height]." }
 
 [camera]
 at = { value = [0.098, 0.0275], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: its middle [ahead, height], so low that it fits tilted under the top plate." }
@@ -48,6 +63,7 @@ across = { value = 120, unit = "deg", label = "Camera sees from side to side", r
 size = { value = 0.019, unit = "m", label = "Camera, each side of its cube", range = 0.001, class = "assumed", basis = "convention", tier = "layout", evidence = "The usual small size of such cameras." }
 lens = { value = [0.0065, 0.007, 0.001, 0.0035, 0.004, 0.0015], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [radius, how far it stands out, width of the rim, depth of the steps, radius of the glass, its dome]." }
 steps = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: steps down to the glass." }
+screw = { value = [0.0075, 0.0009, 0.0005], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: four small screws in its face [from the middle, radius, height]." }
 
 [aerial]
 top = { value = 0.19, unit = "m", label = "Top of the aerial above the ground", range = 0.02, fact = "height", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: the highest point of the machine." }
@@ -56,6 +72,10 @@ holder = { value = [-0.129, 0.030, 0.034, 0.022, 0.003], unit = "m", range = 0.0
 rod = { value = [-0.116, 0.002], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [where it leaves the holder, radius]." }
 head = { value = [0.007, 0.025], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the round-ended head [radius, length]." }
 sender = { value = [-0.112, 0.030, 0.022, 0.014], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the sender on the lower plate [rear end, length, width, height]." }
+collar = { value = [0.0034, 0.009], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the sleeve where the rod leaves the holder [radius, length]." }
+fins = { value = [0.028, 0.0012, 0.002, 0.0036], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cooling fins on the sender [length, width, height, from one to the next]." }
+fin_count = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: fins." }
+screw = { value = [-0.1245, 0.012, 0.0018, 0.0008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two screws in the holder [ahead, aside, radius, height]." }
 
 [load]
 at = { value = 0, unit = "m", label = "Load hangs ahead of the middle", range = 0.01, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: right under the middle, so that all four propellers carry alike." }
