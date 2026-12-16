@@ -43,7 +43,9 @@ It does not look at standing viewers, which way the seat faces (a display behind
 limit), see-over, reach, legibility, a forward lean, or a desk without a seat (a desk has a
 seated viewer when an occupied task chair stands at it:
 [a person seated in a task chair](seated-in-a-chair.md#the-viewing-check)). Every
-reply lists these under *not assessed*.
+reply lists these under *not assessed*. With several rooms (since 2026-12-16) a seat views the placed displays of the
+room it stands in, each read from where it stands, as placing does; a display with nobody seated in its room is listed
+too ("Displays with no seated person in their room"). With one room the reply is as before.
 
 ## The data model
 
@@ -52,7 +54,7 @@ reply lists these under *not assessed*.
 | **Check page** | `wiki/85-standards/checks/<id>.md`, one fenced TOML block each | id `nureg0700r4.<clause>`, the edition and where it was read, the strength word of the source (`should`), `state = "draft"`, the measure, the reference direction, variants with a limit and sometimes a preferred band, worked examples that run as tests. Paraphrase only, no source text. A server reads and validates the pages once; a local installation reads them again when a page's file has changed |
 | **Measure** | `shared/assess/measures.ts` | five kinds: vertical angle, horizontal angle in plan, angle off a display's normal in plan, distance, distance as a multiple of the display's larger dimension. Pure geometry |
 | **Eyes** | `shared/assess/people.ts` | per seat: the eye at the 5th percentile of women's and the 95th percentile of men's *sitting eye height*, each upright and relaxed (40 mm lower: an allowance, not a posture), and the person seated in the scene, as placed |
-| **Command** | `assessment.check {viewer?, target?, checks?, variant?}` | without arguments: every occupied seat against its main display and every placed display |
+| **Command** | `assessment.check {viewer?, target?, checks?, variant?}` | without arguments: every occupied seat against its main display and every placed display in the room the seat stands in (with several rooms, a display nobody is seated in its room to view is said under "Not assessed") |
 | **Reply** | `shared/assess/reply.ts` | below |
 
 The reply (`synergon-check/1`):
