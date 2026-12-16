@@ -11,7 +11,7 @@ import { componentOffers, lockBuild, sceneProblems } from "./scene-lock.ts";
 import { unwritten, written, type Written } from "../shared/scene-form.ts";
 import { faults } from "../shared/components/src/scene.ts";
 import { view, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
-import { cablingIn, trayClash, foldedIds, held, idOfKey, keyOf, lockChanged, lockChangeOf, relock, removePart, spotOf, writePerson, type LockChange } from "./scene-edit.ts";
+import { cablingIn, trayClash, foldedIds, held, idOfKey, keyOf, lockChanged, lockChangeOf, relock, spotOf, writePerson, type LockChange } from "./scene-edit.ts";
 import { cameOrWent, inTheWay, isBack, standing, takeBack, undoable as free, wayBack, without, type Back } from "./scene-back.ts";
 import { operatorFields,type OperatorPatch } from "../shared/room-person.ts";
 import { roomCommands } from "../shared/room-commands.ts";
@@ -1432,68 +1432,29 @@ function useOf(doc: SceneDoc, catalog: RoomCatalog, given: string): { build: Roo
   if (!release) throw new RoomError("no_release", "The build " + r.id + " has no release: a scene of parts cannot lock it.", "Place an asset of an edition this installation has a release of.");
   return { build: r, pin: { id: release.id, digest: release.digest } };
 }
-/** One thing in the scene that names an id: a person (`by`) and which of its aims, or a cable or the content (`by` empty). */
-type Namer = { by: string; what: string };
-/** What in the scene names a part or a person by its id, by id folded to lower case: a person's look or aim at it (a target in
- *  the room: a member of a part, or a person), a connection's end, the content shown on it. What names an id the scene does
- *  not hold waits for it, for an undo that may bring it back, so a new part never takes such an id over (REVIEW-D-COMPLETE-2
- *  m-a): newId refuses it, freeId skips it. */
-function namedIn(doc: SceneDoc): Map<string, Namer[]> {
-  const out = new Map<string, Namer[]>();
-  const note = (id: unknown, by: string, what: string) => {
-    if (typeof id !== "string") return;
-    const list = out.get(id.toLowerCase()) ?? out.set(id.toLowerCase(), []).get(id.toLowerCase())!;
-    if (!list.some(x => x.by === by && x.what === what)) list.push({ by, what });
-  };
-  // a target in the room names a part (its first field) or a person: the shapes the aims' table gives (AIM_TARGETS)
-  const target = (t: unknown, person: string, what: string) => { if (plain(t)) for (const shape of [AIM_TARGETS.ref, AIM_TARGETS.person]) note(t[shape.fields[0]], person, what); };
-  const walk = (parts: Record<string, ScenePart> | undefined) => {
-    for (const [id, p] of Object.entries(parts ?? {})) {
-      if (!plain(p)) continue;
-      const aims = (p as { aims?: unknown }).aims;
-      if (isPerson(p) && plain(aims)) {
-        target(aims.look, id, "look");
-        for (const l of AIM_LIMBS) if (plain(aims[l])) target((aims[l] as { target?: unknown }).target, id, l.replace("_", " "));
-      }
-      walk((p as { parts?: Record<string, ScenePart> }).parts);
-    }
-  };
-  walk(doc.parts);
-  for (const [w, c] of Object.entries(doc.connections ?? {})) for (const e of [c?.a, c?.b]) if (plain(e)) note(e.part, "", "cable " + w);
-  if (contentShapeOk(doc.content) && doc.content!.shows) for (const id of Object.keys(doc.content!.shows)) note(id, "", "the content shown on it");
-  return out;
-}
-/** What names an id, as a refusal says it: each person's aims, then the cables and the content ("standing-1's look and right
- *  hand, cables W019 and W020"). */
-function namersOf(list: Namer[]): string {
-  const and = (xs: string[]) => xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs.at(-1);
-  const people = [...new Set(list.filter(x => x.by).map(x => x.by))].map(p => p + "'s " + and(list.filter(x => x.by === p).map(x => x.what)));
-  const cables = list.filter(x => x.what.startsWith("cable ")).map(x => x.what.slice("cable ".length));
-  const rest = list.filter(x => !x.by && !x.what.startsWith("cable ")).map(x => x.what);
-  const all = [...people, ...cables.length ? [(cables.length > 1 ? "cables " : "cable ") + and(cables)] : [], ...rest];
-  return all.slice(0, 6).join(", ") + (all.length > 6 ? " and " + (all.length - 6) + " more" : "");
+/** Who looks at or reaches for one of these things, and with what: it goes with the thing, and the default is theirs again. */
+function aimedAt(doc: SceneDoc, ids: ReadonlySet<string>): { person: string; aim: string }[] {
+  const at = (t: unknown) => plain(t) && [AIM_TARGETS.ref, AIM_TARGETS.person].some(s => ids.has(t[s.fields[0]] as string));
+  return [...sceneTree(doc).parts.values()].flatMap(({ id, part }) => { const aims = (part as { aims?: unknown }).aims; return isPerson(part as unknown as ScenePart) && !ids.has(id) && plain(aims)
+    ? [...(at(aims.look) ? ["look"] : []), ...AIM_LIMBS.filter(l => plain(aims[l]) && at((aims[l] as { target?: unknown }).target)).map(l => l.replace("_", " "))].map(aim => ({ person: id, aim })) : []; });
 }
 /** An unused id from a stem: the stem and its suffix, else with a number (from `from`), the stem cut so that the whole keeps
  *  to the id rule's length (the suffix kept, REVIEW-D-2 m-f); never one of the scene's ids (ignoring case), one of `also`
- *  (ids being made in the same edit), a reserved one, one that came or went in the history (`seen`), one the scene still names (namedIn), or one
+ *  (ids being made in the same edit), a reserved one, one that came or went in the history (`seen`), or one
  *  whose removed object's design decisions are kept. */
 function freeId(doc: SceneDoc, seen: ReadonlySet<string>, stem: string, o: { numbered?: boolean; from?: number; suffix?: string; also?: string[] } = {}) {
-  const taken = foldedIds(doc), waiting = namedIn(doc), suffix = o.suffix ?? "", also = new Set((o.also ?? []).map(x => x.toLowerCase()));
+  const taken = foldedIds(doc), suffix = o.suffix ?? "", also = new Set((o.also ?? []).map(x => x.toLowerCase()));
   const base = PART_ID.test((stem + suffix).slice(0, PART_ID_MAX)) ? stem : "part";
   const fit = (n: string) => base.slice(0, PART_ID_MAX - suffix.length - n.length) + suffix + n;
-  const free = (id: string) => { const k = id.toLowerCase(); return !taken.has(k) && !also.has(k) && !seen.has(k) && !waiting.has(k) && !reserved(id) && !(doc.design && Object.hasOwn(doc.design, id)); };
+  const free = (id: string) => { const k = id.toLowerCase(); return !taken.has(k) && !also.has(k) && !seen.has(k) && !reserved(id) && !(doc.design && Object.hasOwn(doc.design, id)); };
   if (!o.numbered && free(fit(""))) return fit("");
   for (let n = o.from ?? 1; ; n++) if (free(fit("-" + n))) return fit("-" + n);
 }
 /** A new part's id as given: the one rule for ids, unused in the scene ignoring case, not reserved,
- *  not named by what the scene holds (namedIn: a new part never silently takes over what waits for an earlier one),
  *  not a removed object's kept design decisions. */
 function newId(doc: SceneDoc, id: string) {
   if (!PART_ID.test(id) || reserved(id)) throw invalid(id + ": a part's id is a letter, then letters, digits, hyphens or underscores, at most " + PART_ID_MAX + " in all (not room or wall-<n>).");
   if (foldedIds(doc).has(id.toLowerCase())) throw new RoomError("duplicate_part", "The scene already has a part " + id + " (ids are unique ignoring case).", "Choose an unused id or omit it.");
-  const by = namedIn(doc).get(id.toLowerCase());
-  if (by) throw new RoomError("duplicate_part", id + " is still named by " + namersOf(by) + ": a new part never takes over what waits for an earlier one.",
-    "Choose another id, or point those elsewhere (or remove them) first.");
   // a removed object's design decisions are kept for its Undo: a new object never takes them over
   if (doc.design && Object.hasOwn(doc.design, id)) throw new RoomError("duplicate_part", "Design decisions of a removed object " + id + " are kept.", "Choose another id, or discard them with design.set {\"object\": \"" + id + "\", \"to\": \"open\"}.");
   return id;
@@ -1772,14 +1733,15 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     // into the tree: the person in its seat or standing at the root, its release locked (a new use of a locked edition takes
     // the locked build)
     let pin: Pin | undefined;
-    if (wire.id === "person.remove") removePart(draft, person.id);
+    const aims = wire.id === "person.remove" ? aimedAt(draft, new Set([person.id])) : [];
+    if (wire.id === "person.remove") draft = without(draft, person.id);
     else try { pin = writePerson(draft, person, editions); } catch (e) { throw new RoomError("no_release", e instanceof Error ? e.message : String(e), "Use a station release this installation has a release of."); }
     lock = lockAfter(draft, [pin]);
     checkTree(draft, catalog);
     const after = dv();
     if (wire.id !== "person.remove" && person.seat !== undefined) validateAsset(after, catalog, getAsset(after, catalog, person.seat));
     validatePeople(after, catalog);
-    result = { person: wire.id === "person.remove" ? { id: person.id, removed: true } : after.people.find(p => p.id === person.id) };
+    result = { person: wire.id === "person.remove" ? { id: person.id, removed: true } : after.people.find(p => p.id === person.id), ...(aims.length && { aims: { removed: aims } }) };
   } else if (wire.id === "parts.add") {
     const use = useOf(draft, catalog, a.release), r = use.build;
     const id = a.part !== undefined ? newId(draft, a.part) : freeId(draft, cameOrWent(record.history), r.asset, { numbered: true });
@@ -1875,13 +1837,14 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       const people = gone.filter(g => isPerson(g.part)).map(g => ({ id: g.id, label: labelOf(g.part, g.id) }));
       const ids = new Set(gone.map(g => g.id)), shown = allShows(readable(draft)).filter(s => ids.has(s.part)).map(({ part, screen }) => ({ part, screen }));
       const cables = Object.entries(draft.connections ?? {}).filter(([, k]) => ids.has(k.a.part) || ids.has(k.b.part)).map(([w]) => w);
+      const aims = aimedAt(draft, ids);
       draft = without(draft, root.id);
       if (shown.length) { const c = editable(draft); pruneSources(c); store(draft, c); }
       lock = lockAfter(draft, []);
       checkTree(draft, catalog);
       validatePeople(dv(), catalog);
       result = { part: { id, removed: true }, removed: gone.filter(g => !isPerson(g.part)).map(g => g.id), ...(people.length && { people }),
-        ...(shown.length && { content: { removed: shown } }), ...(cables.length && { layer: { cabling: { removed: cables } } }) };
+        ...(shown.length && { content: { removed: shown } }), ...(cables.length && { layer: { cabling: { removed: cables } } }), ...(aims.length && { aims: { removed: aims } }) };
     }
     // What the new model has no screen or socket for waits, until the asset is swapped back or it is pointed elsewhere.
     if (wire.id === "parts.swap") {

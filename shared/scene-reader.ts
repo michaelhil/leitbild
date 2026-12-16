@@ -4,6 +4,7 @@
 // scene-view.ts when the server stores scenes itself.
 import { behind, things, type Link, type Scene, type Settings, type Thing } from "./components/src/scene.ts";
 import { compose, relative, type Placed, type Pose } from "./components/src/place.ts";
+import { aimsOf } from "./person-aims.ts";
 import type { JointValue } from "./pose.ts";
 import type { PersonState } from "./person-state.ts";
 import type { RoomPerson } from "./room.ts";
@@ -79,7 +80,7 @@ export function viewScene(scene: Scene, told: Told, build: (edition: string) => 
     // A kept setting ("dark desk") is read as the component it sets.
     const { is, set: x } = behind(scene, p.part as unknown as Thing) as { is: string; set: Raw };
     if (is === "person") {
-      const { drawn_by, reaches, ...rest } = x, state = { ...rest, preset: rest.preset ?? null }, drawn = drawn_by === undefined ? undefined : release(drawn_by), aims = reaches && { aims: reaches };
+      const { drawn_by, reaches, ...rest } = x, state = { ...rest, preset: rest.preset ?? null }, drawn = drawn_by === undefined ? undefined : release(drawn_by), aims = reaches && { aims: aimsOf(reaches) as Raw };
       if (p.parent !== undefined) seated.push({ id, label: label(p), seat: p.parent, ...(drawn !== undefined && { sit: { release: drawn, ...aims } }), state: state as unknown as PersonState } as RoomPerson);
       else if (p.pose) standing.push({ id, label: label(p), stand: { x: p.pose.pos[0], y: p.pose.pos[1], heading: p.pose.turn, release: drawn ?? "", ...aims }, state: state as unknown as PersonState } as RoomPerson);
     } else if (is === "cable-way") trays[id] = { kind: "tray", ...(label(p) !== undefined && { label: label(p) }), ...x } as unknown as TrayPart;

@@ -5,6 +5,7 @@ import { joined, offers, type Answers, type Offer, type Offered, type Settings }
 import { COMMON, read } from "../shared/components/src/reader.ts";
 import { body } from "../shared/components/src/sections.ts";
 import { aimsProblem } from "../shared/scene-rules.ts";
+import { aimsOf } from "../shared/person-aims.ts";
 import { CABLING_LIMITS, CABLING_PATTERNS } from "../shared/room-cabling.ts";
 import { outlineProblem } from "../shared/room-shape.ts";
 import type { RoomRelease } from "../shared/room.ts";
@@ -35,7 +36,7 @@ function whole(is: string, x: Settings): string | undefined {
   if (is === "door" || is === "window") return v.width === undefined || above("width") ? "width is metres above 0" : v.height < 0 || v.sill < 0 ? "height and sill are metres, 0 or more" : undefined;
   if (is === "person") {
     if (!v.body || !v.posture) return "has a body and a posture";
-    const reaches = v.reaches && aimsProblem(v.reaches, false), aims = v.aims && aimsProblem(v.aims, true); return reaches ? "reaches is " + reaches : aims ? "aims is " + aims : undefined;
+    const reaches = v.reaches && aimsProblem(aimsOf(v.reaches), false), aims = v.aims && aimsProblem(v.aims, true); return reaches ? "reaches is " + reaches : aims ? "aims is " + aims : undefined;
   }
   if (is === "cable-way") {
     if (!CABLING_PATTERNS.way.test(v.way ?? "")) return "way is a lower-case word (tray, trunking, duct, \u2026)";

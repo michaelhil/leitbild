@@ -326,39 +326,19 @@ describe("the REVIEW-D-2 fixes", () => {
   });
 });
 
-describe("the REVIEW-D-COMPLETE-2 fixes", () => {
-  // what the scene still names of a part whose history is gone (a round that moved the scene's builds, the 200-entry limit): here the
-  // history is dropped by hand
-  const forgotten = (r: RoomRecord) => recordOf(r.doc, []);
-  const stand = { x: 5, y: 4, heading: 0 }, look = (r: RoomRecord, p: string) => (r.doc.parts[p] as { aims?: { look?: unknown } }).aims?.look;
-  test("a new part never takes an id the scene's looks and aims still name: given, it is refused naming them; generated, it is skipped (m-a)", () => {
-    let r = run(empty(), "parts.add", { release: pick("video-wall").id, x: 3, y: 1 }).record;
+describe("what somebody looks at or reaches for", () => {
+  test("goes with the thing or the person it is at, named in the reply, and comes back with undo; the name is free again", () => {
+    const stand = { x: 5, y: 4, heading: 0 }, aims = (r: RoomRecord, p: string) => (r.doc.parts[p] as { aims?: object }).aims, wall = pick("video-wall"), screen = wall.members.find(m => m.id.startsWith("S_"))!.id;
+    let r = run(empty(), "parts.add", { release: wall.id, part: "wide", x: 3, y: 1 }).record;
     for (const [person, x] of [["watcher", 5], ["visitor", 6], ["guest", 7]] as const) r = run(r, "person.add", { person, stand: { ...stand, x } }).record;
-    const screen = pick("video-wall").members.find(m => m.id.startsWith("S_"))!.id;
-    r = run(r, "person.set", { person: "watcher", aims: { look: { part: "video-wall-1", member: screen }, right_hand: { mode: "point", target: { part: "video-wall-1", member: screen } } } }).record;
+    r = run(r, "person.set", { person: "watcher", aims: { look: { part: "wide", member: screen }, right_hand: { mode: "point", target: { part: "wide", member: screen } } } }).record;
     r = run(r, "person.set", { person: "visitor", aims: { look: { person: "guest" } } }).record;
-    r = forgotten(run(run(r, "parts.remove", { part: "video-wall-1" }).record, "person.remove", { person: "guest" }).record);
-    // generated: the next free id
-    const added = run(r, "parts.add", { release: pick("video-wall").id, x: 3, y: 1 });
-    expect([added.result.part.id, look(added.record, "watcher")]).toEqual(["video-wall-2", { part: "video-wall-1", member: screen }]);
-    // given: refused for a part, a person and a workstation, naming what names it
-    for (const [id, args] of [["parts.add", { release: pick("video-wall").id, part: "Video-Wall-1", x: 3, y: 1 }], ["person.add", { person: "video-wall-1", stand }], ["workstation.add", { part: "video-wall-1", x: 2, y: 2 }]] as const) {
-      const e = refusal(() => run(r, id, args));
-      expect([id, e.code, e.message]).toEqual([id, "duplicate_part", expect.stringContaining(" is still named by watcher's look and right hand")]);
-    }
-    // a look at a person names it too
-    expect(refusal(() => run(r, "person.add", { person: "guest", stand })).message).toContain("guest is still named by visitor's look");
-    expect(refusal(() => run(r, "parts.add", { release: pick("video-wall").id, part: "video-wall-1", x: 3, y: 1 })).message).toBe(
-      "video-wall-1 is still named by watcher's look and right hand: a new part never takes over what waits for an earlier one.");
-  });
-  test("a workstation's desk and seat ids skip what the scene still names (m-a)", () => {
-    let r = run(empty(), "workstation.add", { x: 3, y: 3 }).record;
-    const screen = library.catalog.releases.find(x => x.id === at(r, "workstation-1-desk").release)!.members.find(m => m.id.startsWith("S_"))!.id;
-    r = run(run(r, "person.add", { person: "p", stand }).record, "person.set", { person: "p", aims: { look: { part: "workstation-1-desk", member: screen } } }).record;
-    r = forgotten(run(r, "parts.remove", { part: "workstation-1" }).record);
-    const made = run(r, "workstation.add", { x: 3, y: 3 });
-    expect([made.result.workstation.id, ...made.result.parts.map((p: AssetPlace) => p.id), look(made.record, "p")])
-      .toEqual(["workstation-1", "workstation-1-desk-1", "workstation-1-seat", { part: "workstation-1-desk", member: screen }]);
+    const before = [aims(r, "watcher"), aims(r, "visitor")], a = run(r, "parts.remove", { part: "wide" }), b = run(a.record, "person.remove", { person: "guest" });
+    expect([a.result.aims, b.result.aims]).toEqual([{ removed: [{ person: "watcher", aim: "look" }, { person: "watcher", aim: "right hand" }] }, { removed: [{ person: "visitor", aim: "look" }] }]);
+    expect([aims(b.record, "watcher"), aims(b.record, "visitor")]).toEqual([undefined, undefined]);
+    const back = run(run(b.record, "undo").record, "undo").record;
+    expect([aims(back, "watcher"), aims(back, "visitor")]).toEqual(before);
+    expect(run(b.record, "parts.add", { release: wall.id, part: "wide", x: 3, y: 1 }).result.part.id).toBe("wide");
   });
 });
 
