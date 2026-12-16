@@ -3381,10 +3381,7 @@ longer has goes from the scene, that alone, and is said.
   A saved run keeps its report; a replay computes it again with today's library and says whether the findings are the same.
 - **Housekeeping once, at the start** (f67eada, 534afc0): the builds this release does not ship go, with their releases, and what a
   stopped import left half made. No rounds, no ten minutes' wait; the library holds today's builds alone, and `retained` is gone.
-- **A store named for its form** (64e1c56, b2efb66): `scene-2`, made from `scene-1` at the first start, read with the release before and
-  written with today's library; `scene-1` is never written. It is made again when `scene-1` changed since (a deploy went back), or after a
-  conversion that lost something when another release starts. The deploy goes back on a loss, as on the look at the start, with no way
-  past. The wipe flags, `--stored` and `store-facts.json`'s reader are gone ([the data folders](50-implementation/deployment.md#the-data-folders)).
+- **A store named for its form** (64e1c56, b2efb66): `scene-2`, made from `scene-1` at the first start ([the data folders](50-implementation/deployment.md#the-data-folders)).
 - **The scene in one shape on the wire** (e63f233, 7410f0a, 89126ab): `GET …/state`, each live snapshot and the `state` command answer
   `{arranged, told}` (the command adds `placed` and `undoable`); the room is a thing of the scene, its walls things of their own.
 - Main merged in (095b198, the drones' looks and repairs, 70db444); the library stays copied from Leitbild's `scene-form`.

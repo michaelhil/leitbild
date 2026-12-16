@@ -8,11 +8,15 @@ tags: [deployment, implementation, wiki, viewer, server]
 
 # Deployment
 
+This release keeps the saved scenes in a new folder, made from the old one when it first starts; the old folder is never
+changed. So going back to the release before still works, and it finds the scenes as they were. A release that would take
+something from a saved scene does not stay live: the deploy goes back by itself and says so.
+
 ## TL;DR
 
 - **`bun run deploy`** publishes the viewer at `synergon.mightwork.ai/` and this wiki at `synergon.mightwork.ai/wiki/` ([R-64](../10-request/requirements.md#r-64), [R-65](../10-request/requirements.md#r-65), [SF-25](../10-request/requirements.md#sf-25), decision [D-32](../20-decisions/decision-log.md#d-32)). Always run **`bun run deploy --dry-run`** first: it does every local step and prints the exact server commands without running them.
 - It refuses to publish when `bun run check` fails, when `bun run wiki lint` finds an error, or when the git working tree has uncommitted changes. What goes live is therefore always a commit that passed every check.
-- Each deployment is a **complete new folder** on the server; the live site is a symbolic link switched in one step. A failed check after the switch puts the link back automatically. After a good deploy only the live release stays on the server (the owner, 2026-12-02); to go back later, deploy the older commit again ([going back](#going-back)).
+- Each deployment is a **complete new folder** on the server; the live site is a symbolic link switched in one step. A failed check after the switch puts the link back automatically. After a good deploy only the live release stays on the server (since 2026-12-02); to go back later, deploy the older commit again ([going back](#going-back)).
 - The distribution is about **21.3 MB in 151 files** (*measured* on 2026-11-24 with 37 wiki pages; 17 MB in 129 files on 2026-11-23): viewer 0.75 MB, server 65 kB, model 0.94 MB with its description, wiki 19.6 MB, almost all of it images. No file under `private/` or `work/` is ever copied, and every photograph in it is a masked copy.
 - **Releases are made locally** ([D-62](../20-decisions/decision-log.md#d-62), 2026-11-28): `bun run deploy` from a clean checkout of `main` on a machine with the deploy key. It runs the full check there, including the headless-browser checks, then uploads, switches and verifies the live site. A push no longer deploys: GitHub runs only the quick checks (`bun run check --fast`) on every push ([GitHub](#github-quick-checks-only)). The deploy key can log in only as the unprivileged account `synergon-deploy` and run only the deploy script's own commands inside `/srv/synergon`.
 - **The server** is part of the release: `server/server.js`, the live channel and the commands behind `synergon.mightwork.ai/api/` ([the platform plan](../30-plan/platform-plan.md)). On the host it is one service, `synergon-server`, on `127.0.0.1:4191`, reached through one Caddy route; its own code is never served ([the server and its host setup](server-and-host-setup.md)). The release keeps today's layout: no split into a served and an unserved folder ([D-42](../20-decisions/decision-log.md#d-42)).
@@ -29,9 +33,7 @@ Since 2026-11-27 the public site serves one product, organised as Workspace → 
 ([workspaces, projects and scenes](workspaces-projects-scenes.md)). Caddy forwards `/api/*` unchanged to the
 service and rewrites `/workspaces/*` to the page of the release; the paths are the same as on a local installation.
 The service (`server/room-public.ts`, bundled as `server/server.js`) runs only the scene API; it no longer contains
-the single-station server. The retired room database was moved into
-projects in November (`rooms-v1.sqlite.migrated`) and is not read any more. The single-station data under the data folder is left untouched and is
-not served.
+the single-station server.
 
 | Address | Contents |
 |---|---|
@@ -44,9 +46,8 @@ not served.
 | `/standards/workstation-screening.md` | Public criteria read by the assessment engine, also rendered in the [standards wiki](../85-standards/workstation-screening.md) |
 | `/wiki/` | Public project documentation |
 
-The public store lives under `/var/lib/synergon/scene-2` (since 16 December 2026; the releases from step 5 until then kept
-theirs in `/var/lib/synergon/scene-1`, which this release reads once, at its first start, and never writes:
-[the data folders](#the-data-folders)). It holds the workspaces, projects and scenes, and its `public-library-v1` archive holds
+The public store lives under `/var/lib/synergon/scene-2` (since 16 December 2026: [the data folders](#the-data-folders)).
+It holds the workspaces, projects and scenes, and its `public-library-v1` archive holds
 the editions this release ships, and nothing else. A new edition is verified and installed atomically. A scene names only
 the components and editions of its things and is seen with the library of today; the builds this release does not ship are
 deleted once, at the start ([housekeeping](workspaces-projects-scenes.md#housekeeping)). Include `/var/lib/synergon` in
@@ -140,7 +141,7 @@ stored in the repository.
 
    If these steps changed a committed file (a regenerated image, the index), the site would not match
    the commit, and the deployment stops with the list of files: commit them and run it again.
-3. **Ask the server's route first** (new in step 1; only for a release whose `version.json` has a
+3. **Ask the server's route first** (only for a release whose `version.json` has a
    `server` entry): with the old release still live, `GET https://synergon.mightwork.ai/api/health`. A 404
    means the web server has no route for the API, hence no 404 rule for `server/` either, and the new
    release would make `server/server.js` public; no answer means the rule cannot be confirmed. Either
@@ -170,21 +171,17 @@ stored in the repository.
 
 6. **Check the live site over HTTPS**: the viewer page answers 200 with HTML; `version.json` is exactly
    the one just built; the model file has the same size and SHA-256 as the local one; the wiki's start page
-   and two wiki pages answer 200. New in step 1, for every release: `server/server.js` must **not** answer
+   and two wiki pages answer 200. For every release: `server/server.js` must **not** answer
    200 (the server's code is in the release folder but never served). For a release with a server:
    `api/health` must report the deployed revision within 20 s, asked every second (a 404, or a 502 or
    another revision after 20 s, is a failure); then, asked every second until it is done (at most 10 min), every count of the stored data must be there and 0 (`store.skipped`, `store.selfCheck`, `library.releases.skipped`); only a release switched back to may lack a count that came after it (named in the receipt).
    `api/commands` must serve exactly the command ids of the target's `version.json` (`server.commands`, written by `bun run dist`);
-   the target is the new release on the way forward and the release before on the way back. A target without the list is the
-   release before step 5, checked for `instances.move` and `assessment.run` as then.
+   the target is the new release on the way forward and the release before on the way back. A target without the list is a
+   release from before 11 December, checked for `instances.move` and `assessment.run` as then.
    The public health says yes or no, never how many. Every browser of `bun run check` reaches only this machine (`tools/chrome.ts` `LOCAL_ONLY`).
    **A release that would take something from a saved scene goes back by itself:** the server's look at the start says so
-   (`store.selfCheck.loses`, the reason in its log). No start writes a stored scene (one is written as the library of today
-   reads it only at its next change), so going back finds the scenes as they were. **So does a release whose conversion of the
-   store lost something** ([the data folders](#the-data-folders)): the health's `store.converted` names the release that made
-   the store and says whether that lost anything, and the deploy fails when that release is the one it deploys and `lost` is
-   not 0 (no). Neither has a way past: put the library right, and deploy again. The deploy account cannot read the saved
-   scenes, and need not.
+   (`store.selfCheck.loses`, the reason in its log), and so does the making of its store
+   ([the data folders](#the-data-folders)). The deploy account cannot read the saved scenes, and need not.
    Each check is tried three times a second apart. If one
    fails, the link goes back to the previous release, that release is checked, and the command ends with
    an error; the failed release stays on the server to be looked at. The link does **not** go back when the failed release may
@@ -199,7 +196,7 @@ stored in the repository.
    SSH alias, the folder names and the remote commands; no key and no address).
 
 `bun run deploy --dry-run` runs steps 1 and 2 for real and prints the probe of step 3 and the commands
-and checks of steps 4 to 7 without running them. **`bun run deploy --prepared`** (new in step 1) runs
+and checks of steps 4 to 7 without running them. **`bun run deploy --prepared`** runs
 only steps 3 to 8, and refuses unless the working tree is clean and `dist/version.json` says it was built
 from that same commit without uncommitted changes (what a dry run of the clean commit leaves behind), and the check's receipt
 says that this very `dist/` passed;
@@ -214,7 +211,7 @@ since then ([production state](#production-state)).
 
 ## Going back
 
-**A failed deploy goes back by itself** (step 6), within the minute its checks take. The release before is still on the server
+**A failed deploy goes back by itself**, within the minute its checks take. The release before is still on the server
 then, and the new one has written no stored scene: its start only deletes the builds it does not ship
 ([housekeeping](workspaces-projects-scenes.md#housekeeping)), and the release before installs its own again from its release
 folder when it starts.
@@ -223,11 +220,9 @@ folder when it starts.
 minutes with the check). `bun run deploy --rollback` and the older release folders are gone since 2026-12-02. The stored scenes
 are then seen with the older commit's library, as with any: what it does not have would go from them, so the look at the start
 finds it (`store.selfCheck.loses`) and the deploy goes back.
-**Going back across the store of 16 December (scene-2)** works: this release keeps its store in a new folder, `scene-2`, made
-from `scene-1`, which it never writes, so the release before reads `scene-1` as it left it. What visitors changed in `scene-2`
-meanwhile is not there. The next start of a release with `scene-2` keeps `scene-2` when `scene-1` has not changed since it was
-made, and sets it aside and makes it again when `scene-1` has ([the data folders](#the-data-folders)). Going back across
-step 5 (11 December) is no longer possible: its old store, `rooms`, was wiped on the public server that day.
+**Going back across the store of 16 December** works: this release keeps its store in a new folder, `scene-2`, made from
+`scene-1`, which it never writes, so the release before reads `scene-1` as it left it. What visitors changed in `scene-2`
+meanwhile is not there. What the next start does with `scene-2` is under [the data folders](#the-data-folders).
 
 **When it does not go back by itself.** The failed release's `version.json` `writes` names something that the previous one's
 `reads` does not: a scene saved in between could not be opened there. The deploy says so before the switch, and the failed
@@ -252,16 +247,13 @@ reports a skipped edition, put the release folder right (deploy again) before an
 
 **Folders named for what they hold** (`server/store-facts.ts`). This release keeps its store in `<data>/scene-2`
 (`/var/lib/synergon/scene-2`; locally `work/synergon-data/scene-2`): scenes in the one form of every program, `arranged` (what
-is arranged) and `told` (what is said beside it), read with the library of today. The releases from step 5 (11 December) until
-16 December kept theirs in `<data>/scene-1`: a scene as its room document or in the form, with a lock of the builds it was
-made with. A store whose files change their kind gets a new name, and the release that brings it makes it once from the one
-before, so that the release before finds its own folder as it left it when a failed deploy goes back to it; so `READS` and
-`WRITES` stay empty (the note in `tools/version.ts`). Locally, the store of the releases before step 5, `work/room-layout`, is
-never opened or deleted; `bun run serve` names it while it is there.
+is arranged) and `told` (what is said beside it), read with the library of today. The releases before kept theirs in
+`<data>/scene-1`. A store whose files change their kind gets a new name, and the release that brings it makes it once from the
+one before; so `READS` and `WRITES` stay empty (the note in `tools/version.ts`).
 
 **`scene-2` is made from `scene-1` at the first start** (`server/convert-store.ts`), before the server listens:
 
-1. `scene-1`'s lock is taken, so that the release before has stopped. Nothing else of `scene-1` is ever written.
+1. `scene-1`'s lock is taken, so that the release before has stopped.
 2. Its `projects` are copied into a stage, `<data>/.convert-<process>`, and the library of this release is opened there.
 3. Every scene, named version and saved run's scene is read as the release before read it, then with the library of today:
    what a component no longer has goes, a line each ([housekeeping](workspaces-projects-scenes.md#housekeeping)). A scene
@@ -281,33 +273,19 @@ again keeps its `scene-2`.
 
 **The deploy reads it.** The health says `data: "scene-2"` and, under `store.converted`, `{release, lost}`: the release that
 made the store and what the conversion lost (on the public site yes or no). The deploy fails, and the link goes back, when
-`store.converted.release` is the release it deploys and `lost` is not 0 (no), exactly as on `store.selfCheck.loses` (step 6).
-A store made by another release, or none on a new site, is not the new release's to answer for. `store.house` says what the
-start deleted, `{deleted, stopped?}`; `oldData` and `oldFolder` are gone.
+`store.converted.release` is the release it deploys and `lost` is not 0 (no). A store made by another release, or none on a
+new site, is not the new release's to answer for. Neither this nor `store.selfCheck.loses` has a way past: put the library
+right, and deploy again. `store.house` says what the start deleted, `{deleted, stopped?}`.
 
 **Locally** `bun run serve` converts the same way at its start (its release is "working copy"), but not with
 `--empty-library`: an empty library would take every part. The next start without the flag converts.
 
-**No wipe, and no start deletes a store.** The wipe of the old store (`bun run deploy --wipe-old-data`, `--wipe rooms` of
-`bun run check` and `bun run dist`, the facts file, the administrator's command and their tests) went on 16 December, after the
-one wipe it was made for: `rooms`, on the public server on 11 December ([the log](../log.md)). What is left on disk and read by
-nothing is removed by hand, on the owner's yes (below).
-
-**Tests:** `server/convert-store.test.ts` (the first start; a stage left behind and a file that cannot be read; made again
-after going back and after a conversion that lost something), `server/room-public.test.ts` (an old `scene-1` made into
-`scene-2` by the bundled server, and its health) and section 9 of `tools/deploy-tests/deploy-checks.ts` (the deploy on
-`store.converted`).
-
 ### Left on purpose
 
-Decided on 16 December, when the lock went:
+Decided on 16 December:
 
-- **A loss in the conversion blocks a deploy until the library is put right**, with no way past: `store.converted.lost` of
-  the release being deployed fails it, as `store.selfCheck.loses` does.
-- **Removed by hand, on the owner's yes:** `<data>/rooms` where one is left (on the public server it was wiped on
-  11 December), `<data>/store-facts.json`, every `scene-2.replaced-<time>`, and later `<data>/scene-1`.
-- **The converter and `scene-1` go in the release after this one** (`server/convert-store.ts` and what reads `scene-1`; then
-  the folder itself, by hand).
+- **Removed by hand, on the owner's yes:** `<data>/rooms` where one is left, `<data>/store-facts.json`, every
+  `scene-2.replaced-<time>`, and `<data>/scene-1` with the converter (`server/convert-store.ts`), in the release after this one.
 - **Anything further on going back waits.** For example: what visitors changed in `scene-2` before a deploy went back stays
   in `scene-2` only, or in `scene-2.replaced-<time>` once it is made again; and a scene changed in the minute a losing release
   is live is written as that release reads it.
@@ -326,7 +304,7 @@ Since release B of [live screen content](live-screen-content.md) (2026-11-28):
 
 ## Next admin run
 
-Headers that only an administrator can add, because Caddy serves Synergon's pages as files and a deploy never changes `deploy/synergon.caddy`. None is needed for live screen content step 1; meanwhile the viewer hides *Show* and *Use* when Synergon is itself shown inside another site's frame. Add them to the site block at the next run of the host setup, after checking each on a test release:
+Headers that only an administrator can add, because Caddy serves Synergon's pages as files and a deploy never changes `deploy/synergon.caddy`. None was needed for the first release of live screen content; meanwhile the viewer hides *Show* and *Use* when Synergon is itself shown inside another site's frame. Add them to the site block at the next run of the host setup, after checking each on a test release:
 
 | Header | Value | Why |
 |---|---|---|
@@ -408,7 +386,7 @@ What follows describes the retired workflow `.github/workflows/deploy.yml` (2026
    (one deploy at a time) and a run that is already deploying is never cancelled.
 2. **Runner**: GitHub's Ubuntu 24.04 machine; Bun 1.4.0; `bun install --frozen-lockfile`; Google Chrome
    from the runner image for the headless checks, with WebGL in software (SwiftShader).
-3. **Check and build, without the key** (since step 1): `bun run deploy --dry-run --no-images`, the same
+3. **Check and build, without the key**: `bun run deploy --dry-run --no-images`, the same
    refusal rules as a manual deploy: every check, wiki lint, clean commit, build, wiki site, distribution
    with its own browser check (and the built server behind it).
 4. **Key**: only then is `SYNERGON_DEPLOY_SSH_KEY` written to a file; the SSH settings pin the server's host key from
@@ -418,7 +396,7 @@ What follows describes the retired workflow `.github/workflows/deploy.yml` (2026
    step, which runs whatever happened.
 6. **Receipt**: `dist/deploy-receipt.json` is kept as a run artifact.
 
-**Hardening added in step 1** (security review of step 1, S9):
+**Hardening** (security review, S9):
 
 - Each action (`actions/checkout`, `oven-sh/setup-bun`, `actions/upload-artifact`) is pinned to the
   commit its tag pointed to on 2026-11-24, the tag kept as a comment, so a moved tag cannot change what
