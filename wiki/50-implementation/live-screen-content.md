@@ -2,7 +2,7 @@
 title: Live screen content
 tldr: Screens of a scene show their built-in pictures until a simulation is started (the panel's Simulation section, or simulation.start), then live app pages (Leitbild scenarios, Fieldwork's cameras, curved monitors included) or any web page; the scene stores what each screen shows, every viewer follows, people operate a screen with Use, and agents use the content.* and simulation.* commands.
 status: living
-updated: 2026-12-05
+updated: 2026-12-16
 tags: [implementation, viewer, server, agents, security, live-content]
 ---
 
@@ -147,7 +147,7 @@ The agent guide `/llms.txt` has a section *Live screen content* with worked exam
 | `content.move {from, to}` | Swaps what two screens show, or moves a show to an empty screen, across assets too |
 | `content.clear {part?, screen?, source?}` | Built-in pictures again; sources no screen uses are removed; accepts a removed asset's id |
 | `content.restart {source}` | A fresh run (a new key); undo rejoins the earlier one |
-| `content.set {content}` | Replaces the whole block in one edit, for example a setup copied from another scene; `expectedVersion` required |
+| `content.set {content}` | Replaces the whole block in one edit, for example a setup read with `content.list` from another scene (its sources, and its shows by part and screen); `expectedVersion` required |
 
 The placement of the screens themselves uses the existing commands (`parts.add`, `parts.move`, `parts.swap`, `parts.remove`, `pose.set` for a tilt), which every viewer already follows and which are undoable. A removed or swapped asset keeps its shows: they wait, the reply says so (`content.waiting`), and Undo brings them back.
 
@@ -172,7 +172,7 @@ The placement of the screens themselves uses the existing commands (`parts.add`,
 
 | What | Where |
 |---|---|
-| Which page each screen shows | the scene (`scene.content`), with history key `content`: Undo, versions, export, import, compare and the live channel |
+| Which page each screen shows | the scene: each source is a thing of the scene (`shown.<id>`), and each screen's `shows` in its asset's settings points at one (`content.list` reads them together); history key `content`: Undo, versions, export, import, compare and the live channel |
 | The running scenario | the app (Leitbild), under the worked-out name, in a reserved workspace that Leitbild creates and protects itself |
 | The live-content switch, sites accepted with *Show*, addresses typed in *Web address…* | this browser only (`localStorage`); never changes what others see |
 | Apps, their origins, items and views; the sites allowed on the public site and the trusted ones; the simulation layout (`demo`) | `server/live-apps.json`, committed and deployed with Synergon; a local file can replace the apps (`SYNERGON_APPS=<path>`, local only); refreshed from an app's own list with `bun run live-apps refresh <app>` and compared with it by `bun run live-apps check` |

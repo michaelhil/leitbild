@@ -3365,3 +3365,28 @@ one with the keys, 7.9 t in 32 s; no page errors. Nobody has tried a real contro
 - The same day, also not released: signs of use on the other four, spoked lift motors on the survey aircraft, and one helper for places in a picture (`pictured` in `generator/skin.ts`).
 - **A fresh reviewer looked at all eight from near.** Four passed for real at first glance, four did not: the carrier's bare boxes, the scout's head, the survey aircraft's nose, the long-endurance aircraft's hatches and hood. Those and the worst of the other four are mended, each machine with its own checks. The mended set has not been seen by the reviewer, and no full check has run since 6cab9d1 ([what was found](78-drones/how-it-was-done.md)).
 - Still to come: a second fresh review, the lifter's night dress. Leitbild does not hold the eight fact sheets yet: its branch `drones` has to be merged there before the library is copied from it again ([overview](78-drones/overview.md), [how it was done](78-drones/how-it-was-done.md), [lessons](78-drones/lessons.md)).
+
+## 2026-12-16 · The lock goes: a scene is seen with the library of today
+
+On the branch `scene-form`, not released. Asked for by the owner the same day: no old builds kept for a scene, what a component no
+longer has goes from the scene, that alone, and is said.
+
+- **A scene names its components and editions, never a build** (0605222). Every read follows the library of today: what it no longer
+  has goes, a setting beyond a new limit is set to the limit, a thing of an edition with no build here goes with what stands in it.
+  Reading writes nothing; the page says once what went, the undo history up to then is cleared with its note, and the next change
+  writes the scene. A new part takes its edition's build of today, whatever build was asked for; `library.for` is gone
+  ([workspaces, projects and scenes](50-implementation/workspaces-projects-scenes.md#housekeeping)).
+- **A package carries no components** (7c466bf). It holds the project, its scenes, named versions and saved runs; the receiving
+  installation reads it with its own library and says what went, on the import page too ([portable projects](50-implementation/portable-projects.md)).
+  A saved run keeps its report; a replay computes it again with today's library and says whether the findings are the same.
+- **Housekeeping once, at the start** (f67eada, 534afc0): the builds this release does not ship go, with their releases, and what a
+  stopped import left half made. No rounds, no ten minutes' wait; the library holds today's builds alone, and `retained` is gone.
+- **A store named for its form** (64e1c56, b2efb66): `scene-2`, made from `scene-1` at the first start, read with the release before and
+  written with today's library; `scene-1` is never written. It is made again when `scene-1` changed since (a deploy went back), or after a
+  conversion that lost something when another release starts. The deploy goes back on a loss, as on the look at the start, with no way
+  past. The wipe flags, `--stored` and `store-facts.json`'s reader are gone ([the data folders](50-implementation/deployment.md#the-data-folders)).
+- **The scene in one shape on the wire** (e63f233, 7410f0a, 89126ab): `GET …/state`, each live snapshot and the `state` command answer
+  `{arranged, told}` (the command adds `placed` and `undoable`); the room is a thing of the scene, its walls things of their own.
+- Main merged in (095b198, the drones' looks and repairs, 70db444); the library stays copied from Leitbild's `scene-form`.
+- The assistants' guide, both skills and the pages above, [remote commands](80-reference/remote-commands.md), [tools](80-reference/tools.md)
+  and seven more pages say so. Left on purpose, each for the owner's yes: [the list](50-implementation/deployment.md#left-on-purpose).

@@ -2,7 +2,7 @@
 title: A person seated in a task chair
 tldr: A person can be seated in the task chair, at a desk or anywhere, by a second binding beside the rig's - back on the backrest, feet on the floor, hands at the desk's keyboard, on the armrests or in the lap. The control-room demo seats its supervisor and an operator at each operator desk. An independent reviewer passed the look against the rig's seated operator. Released on 2026-12-01.
 status: draft
-updated: 2026-12-03
+updated: 2026-12-16
 tags: [implementation, manikin, viewer, commands, scene-format, assessment, demo]
 ---
 
@@ -155,8 +155,8 @@ Three changes to the [task chair](control-room-demo.md#the-task-chair), all in i
 | The cushion's top is measured on the built mesh along its centre line (`D_seat_ref` `surface`, three device records) | the binding reads the cushion as built, so the two cannot drift apart |
 | Seat depth: the cushion is 0.425 m long instead of 0.48 m (`seat.depth`, `seat.front_x`) | at 0.48 m the front edge reached 29 mm beyond the knee crease of a median woman with her back on the backrest. The seat is now 0.437 m deep from the backrest to the front edge, within the usual 0.40 to 0.44 m of a work chair (*assumed*) |
 
-The chair's release digest changed with them. A local installation keeps the earlier build beside the new one, so a
-scene pinned to the earlier chair still opens; that chair stays furniture.
+The chair's release digest changed with them. Since 2026-12-16 the library holds today's build alone, and every scene is
+seen with it.
 
 ## The demo
 
