@@ -2,7 +2,7 @@
 // shared/scene-view.ts makes of today's room document, and beside it every room of the scene. A scene may hold none, one or
 // several; "room", "walls" and "openings" are the first one's, for readers that know of one only. It takes the place of
 // scene-view.ts when the server stores scenes itself.
-import { behind, things, type Link, type Scene, type Settings, type Thing } from "./components/src/index.ts";
+import { behind, things, type Link, type Scene, type Settings, type Thing } from "./components/src/scene.ts";
 import { compose, relative, type Placed, type Pose } from "./components/src/place.ts";
 import type { JointValue } from "./pose.ts";
 import type { PersonState } from "./person-state.ts";
