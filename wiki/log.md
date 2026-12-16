@@ -3275,3 +3275,50 @@ Also on their word: gravel is heard when it is dug or poured; the button says *C
 - The page waits when its window is left. It listened in a way that also heard every button lose the keyboard to the next one: so each second click paused the run and let go of the keys. The check had clicked by script, which moves no keyboard; it now clicks with a real mouse, all buttons twice, with an arrow held ([what went wrong](77-wheel-loader/how-it-was-done.md#what-went-wrong-and-how-it-was-put-right)).
 - For a novice: any button or drawn lever starts a run that waits; a second press on Carry no longer stops it half way; Dig says when the bucket is down already; "Paused" says how to go on.
 - A stone was a short tone that fades, which is what a bubble is. It is now a crack of noise: the strongest frequency stands 13 dB above the middle one instead of 45.
+- Released: e85603c, on the owner's word, after a full check without a failure. Tried on the public site with a real mouse and real keys: sixteen clicks and presses on the buttons, none of which paused the run by mistake; the guest's round (7.2 t on the lorry in 30 s); the wheels turn in every picture; no page error. Not tried by anybody yet: a real controller, a phone, the round by a person who has not seen it.
+
+**21:53** — The second reader's corrections are in: 134 of 153 facts of the wheel loader held against their sources, 12 put right, worst the load in the bucket (9.0 t by the maker's chart, not 10.4 by the rule of the trade). Changed in Leitbild first (fa7920019, not released yet), copied here. [What was wrong](77-wheel-loader/measurements-and-accuracy.md)
+
+**21:59** — The wheel loader's large screen in the cab is alive: the load in the bucket and what is on the lorry, and while it backs, its rear camera, mirrored as such screens are. The mirrors outside have a glass of their own that shows sky and ground. Seen when the driver looks to the right-hand post; the second picture is drawn only then. Still 87 draws: the small screen became part of the same node.
+
+**22:36** — The wheel loader helps a guest on to the lorry, on the owner's word ("Yes, help steer"): with a load up and the lorry ahead, the driver of the simple way steers to its middle and stops there; who steers has the machine. [Why and how well](77-wheel-loader/driving-and-lessons.md#the-simple-way). The real levers, the controller and lessons 1 to 6 are as they were.
+
+## 2026-12-15 · Finishing round on looks: four of the ten components, and every cut
+
+- **Cuts, every component:** parts that touch in a cut now differ in shade, each in its own colour (`viewer/src/component-cut.ts`). Before, steel on steel ran into one beige face. The shade
+  depends on the model as built and on the plane alone, so one address always gives one picture.
+- **Cooling water heat exchanger:** the ends of its four pipes with their flanges, studs and nuts, the two waters in two paints. The front was a blank plate with holes.
+- **Trip-and-throttle valve:** a cast pedestal with windows for a plain box, coupling halves on both ends of the shaft, open grating on platform and steps, the lagging one solid round the bend.
+- **Main steam safety valve:** the steam line it stands on is lagged, with bands; it was a bare stump.
+- A fresh designer, shown only pictures: trip valve and safety valve level with the coolant pump, the heat exchanger still cheaper (large bare plates, a blank nameplate). From that list: one
+  shade for a spring drawn in pieces, the platform's corner closed, truer rims on the valve body, and the switchgear's holes beside the rubber edge of its front (half over it they looked like sunk bolts).
+- Left: the diesel injector's own page cuts it slantwise, for its lean is drawn into its shapes.
+- All of it is our own drawing, and the parameters say so. Nothing changed in the facts, the jobs or how a part comes out.
+
+## 2026-12-15 · The component page opens as a gallery
+
+**22:40** — The owner: "I want to have a grid gallery that shows a picture of each component / asset, not just the name. Also take away the components at the end that dont have a model yet". Done ([the gallery](50-implementation/component-page.md#the-gallery)).
+
+- `/components/` is a page of 37 pictures under four headings, on a phone two in a row. A component that is pressed takes its place; Back ends where the gallery stood.
+- The 29 types of the plant simulation, the only ones without a model, are out of it. Their own addresses still open, and the list as data still has them.
+- The pictures are photographed on the component page itself (`bun tools/component-pictures.ts`), each component alone and equally large, 0.6 MB in all, loaded as they come into sight.
+  Each is named after the model it shows, and a test fails while one is missing or shows an earlier model: who changes a model makes its picture again.
+- The first full check found that Back could end at the top: the gallery noted its place from scroll events, and one that comes late finds the gallery gone and reads 0 (11 of 25 times when
+  a component was pressed in the moment of scrolling). The place is now read as the gallery is left, and the check presses in that very moment, ten times.
+
+## 2026-12-16 · The wheel loader's help on to the lorry and the finishing round on looks are live
+
+2b71449, released at 00:05 on the owner's word for both, after one full check without a failure. The check of the looks alone had failed one timed
+part on a busy Mac (a returning visitor saw the first look); on a quiet one, with everything in, it passed. Tried on the public site with real keys:
+no steering on the way to the lorry, 7.8 of 7.8 t on it in 31 s, no page errors; heat exchanger, trip valve, safety valve and switchgear looked at.
+
+- Lesson: three releases waited for each other behind a check that had already failed. Who waits for another's check reads its log, and two
+  finished branches that contain each other go through one check together.
+- Left: in the loader's side cut a few grey specks stand where the exhaust pipe is cut away.
+
+## 2026-12-16 · The gallery of components is live
+
+dc74605, released at 01:34 on the owner's word, after a full check without a failure (26 min). Looked at on the public site at 1440 × 900 and 390 × 844: 37 pictures, none broken,
+no type of the plant simulation among them; a component opens and Back ends where the gallery stood; an old address of a plant type still opens its facts; no page errors.
+
+- Lesson: a place that has to be kept is read at the moment it is left, not noted from scroll events; the last of them can come when the page has already changed.

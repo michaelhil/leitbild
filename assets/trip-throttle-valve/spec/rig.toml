@@ -22,7 +22,7 @@ cast_body      = { color = "#5f6467", metallic = 0.3, roughness = 0.78 }    # th
 cast_paint     = { color = "#6f7f88", metallic = 0.1, roughness = 0.66 }    # column, cover, arch: machine paint over a casting
 drive_paint    = { color = "#66757d", metallic = 0.05, roughness = 0.58 }   # the drive's housing: the same paint, smoother
 motor_paint    = { color = "#56646b", metallic = 0.05, roughness = 0.52 }   # its motor, a shade darker
-stand_paint    = { color = "#74848c", metallic = 0.05, roughness = 0.7 }    # the plain stand and the bearing blocks
+stand_paint    = { color = "#74848c", metallic = 0.05, roughness = 0.7 }    # the shaft's pedestal
 machined       = { color = "#c3c8ca", metallic = 0.85, roughness = 0.3 }    # bright steel: pins, screw, rod, tappet
 hardened       = { color = "#8e969b", metallic = 0.8, roughness = 0.36 }    # latch lever, hook, head and trip levers: hardened, darker
 stainless      = { color = "#d6d9da", metallic = 0.9, roughness = 0.2 }     # stem, disc, sleeve
@@ -39,7 +39,7 @@ pipe_steel     = { color = "#585d60", metallic = 0.4, roughness = 0.7 }     # th
 lagging        = { color = "#b4b8b9", metallic = 0.6, roughness = 0.46 }    # the insulation's aluminium sheet
 galvanised     = { color = "#8c8f88", metallic = 0.35, roughness = 0.78 }   # the platform's frame, legs, stringers and toe boards: dull, a shade warm
 rail_paint     = { color = "#a38d4f", metallic = 0.05, roughness = 0.66 }    # the platform's rail: a muted safety yellow, as plants paint them
-grating        = { color = "#5d6264", metallic = 0.4, roughness = 0.82 }    # deck and treads: open grating, darker for the holes in it
+grating        = { color = "#858a88", metallic = 0.4, roughness = 0.7 }     # deck and treads: open grating, galvanised
 concrete_grey  = { color = "#8a8a86", metallic = 0.0, roughness = 0.9 }     # the floor's sleeves
 
 [nodes.C_trip_throttle_valve]
@@ -212,7 +212,7 @@ label = "Overspeed switch"
 [nodes.C_shaft_stub]
 parent = "C_trip_throttle_valve"
 group = "linkage"
-label = "Stub of the turbine shaft, in a plain stand"
+label = "Stub of the turbine shaft, on a pedestal"
 [nodes.C_overspeed_weight]
 parent = "C_trip_throttle_valve"
 group = "linkage"
