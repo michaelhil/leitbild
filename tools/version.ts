@@ -46,10 +46,15 @@ export interface Version {
  *
  *  One exception without a name (step 5, rooms made of parts; decision D-61's note): a release may keep its store in a folder the
  *  release before never opens, named for what it holds (server/project-store.ts). This store is <data>/scene-2, made on 16 December 2026
- *  by release e9b5b0b from <data>/scene-1, which is gone since. READS and WRITES stay empty. */
-export const READS: string[] = [];
+ *  by release e9b5b0b from <data>/scene-1, which is gone since.
+ *
+ *  `rooms`, a scene with several rooms: read and written in one release, not two (16 December 2026, work/DEVIATIONS.md case 3).
+ *  A release before it refuses to open such a scene and writes nothing to it, so going back loses no data; a failed deploy of
+ *  it stays live and says so, and scene-2 is copied on the server right before its switch. `rooms` leaves both lists with
+ *  the next release. */
+export const READS: string[] = ["rooms"];
 /** The names of READS that this release may write. */
-export const WRITES: string[] = [];
+export const WRITES: string[] = ["rooms"];
 
 const git = (...args: string[]) => { const r = spawnSync("git", ["-C", ROOT, ...args], { encoding: "utf8" }); return r.status === 0 ? r.stdout.trim() : null; };
 

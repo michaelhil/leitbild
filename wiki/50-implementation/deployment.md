@@ -229,10 +229,13 @@ the server beside itself.
 **When it does not go back by itself.** The failed release's `version.json` `writes` names something that the previous one's
 `reads` does not: a scene saved in between could not be opened there. The deploy says so before the switch, and the failed
 release stays live; deploy a fixed one. `reads` lists what a release can open in stored data that the one before could not (a
-scene field, a file format, a kind of history entry or of library edition), `writes` what it may put there. Both are empty
-since 2026-12-02 (`content` and `layers` went: every release that can still be live reads them). A new name goes out in two
-releases, the reader first
-([D-61](../20-decisions/decision-log.md#d-61); `tools/version.ts`). `tools/deploy-tests/deploy-checks.ts` tests the rule, and
+scene field, a file format, a kind of history entry or of library edition), `writes` what it may put there. A new name goes
+out in two releases, the reader first ([D-61](../20-decisions/decision-log.md#d-61); `tools/version.ts`). One exception: the
+release of several rooms reads and writes `rooms` at once, because a release before it refuses to open a scene with several
+rooms and writes nothing to it, so going back would lose no data; a failed deploy of it stays live and says so. Its
+`scene-2` is copied on the server right before the switch, by hand with the administrator's login on the owner's yes, and
+put back by hand if ever needed (the steps are in the log entry of that release). `rooms` leaves both lists with the next
+release. `tools/deploy-tests/deploy-checks.ts` tests the rule, and
 `tools/deploy-tests/switch-back.test.sh` publishes good and failing releases to a stand-in server.
 
 After any switch the service exits by itself (it watches where `current` points, every 2 s) and systemd starts it again from the

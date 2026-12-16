@@ -521,6 +521,11 @@ project's working files.
   `store-facts.json` are folders the release before never opens, and step 5 never writes into `rooms`. So a failed step
   5 deploy can always switch back. The old `rooms` folder is removed only after the owner has accepted the release, by
   `bun run deploy --wipe-old-data` ([D-81](#d-81)).
+- **Note (several rooms, 2026-12-16).** The release of several rooms reads and writes the name `rooms` in one release, not
+  two: a release before it refuses to open a scene with several rooms and writes nothing to it (tested on e9b5b0b's code),
+  so going back loses no data, and a failed deploy of it stays live and says so instead of going back. Its `scene-2` is
+  copied on the server right before the switch. Decided by the coordinator on 16 December (work/DEVIATIONS.md, case 3);
+  `rooms` leaves `reads` and `writes` with the next release.
 
 ### D-62 — Releases are made locally; GitHub runs quick checks only (2026-11-28)
 
