@@ -354,6 +354,8 @@ describe("a round of housekeeping", () => {
     s.restart();
     expect((await s.get("scenes/" + copy + "/meta")).readOnly).toBeUndefined();
     expect(releasesIn(await s.viewAt(copy))).toContain(wall.pin);
+    // the project brought that build along: no release of this installation takes anything from it
+    await s.api().selfCheck(); expect((await s.get("health")).store.selfCheck).toMatchObject({ loses: 0, done: true });
     expect(await s.api().tidy()).toMatchObject({ moved: 0, stay: 1, kept: 1, done: true });
     expect(entry()).toContainEqual([wall.pin, wall.release.digest]);
     // once the copy can move, nothing names the release: its entry goes with its files, and the build with it; the
@@ -371,7 +373,10 @@ describe("a round of housekeeping", () => {
     s.age(second); const scene = s.age(s.scene);
     // an adjustment that the current build does not have
     const d = openFile(s.file(s.scene)); d.record.scene.parts["station-a"].pose.J_gone = 0.1; writeFileSync(s.file(s.scene), JSON.stringify(d));
-    const kept = readFileSync(s.file(s.scene), "utf8");
+    const kept = readFileSync(s.file(s.scene), "utf8"), files = () => s.under(join(s.dir, "projects")).map(f => readFileSync(f, "utf8")), before = files();
+    // the look at the start says so, before anything is written: a deploy goes back on it
+    await s.api().selfCheck();
+    expect([(await s.get("health")).store.selfCheck, files()]).toEqual([expect.objectContaining({ loses: 1, readOnly: 0, done: true }), before]);
     expect(await s.api().tidy()).toMatchObject({ moved: 1, stay: 1, deleted: 1, kept: 1, done: true });
     expect(readFileSync(s.file(s.scene), "utf8")).toBe(kept);
     expect(releasesIn(await s.viewAt(s.scene))).toContain(s.rig.pin);

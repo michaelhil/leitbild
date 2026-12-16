@@ -143,34 +143,34 @@ export class ProjectStore {
   health() {
     const skipped=this.skippedCounts(), c=this.checked;
     const say=(n:number)=>this.publicMode?n>0:n;
-    const selfCheck=c&&{...(this.publicMode?{}:{scenes:c.scenes,versions:c.versions}),unreadable:say(c.scenes+c.versions-c.readable),missingEdition:say(c.missingEdition),readOnly:say(c.readOnly),round:c.round,done:c.done};
+    const selfCheck=c&&{...(this.publicMode?{}:{scenes:c.scenes,versions:c.versions}),unreadable:say(c.scenes+c.versions-c.readable),missingEdition:say(c.missingEdition),readOnly:say(c.readOnly),loses:say(c.loses),round:c.round,done:c.done};
     const told=Object.fromEntries(Object.entries(skipped).map(([k,n])=>[k,say(n)])) as Record<Kind,number|boolean>;
     return {...(this.publicMode?{}:{projects:this.index.size,scenes:this.sceneCount()}),skipped:told,...(selfCheck?{selfCheck}:{})};
   }
-  private checked?:{scenes:number;versions:number;readable:number;missingEdition:number;readOnly:number;round:number;done:boolean};
+  private checked?:{scenes:number;versions:number;readable:number;missingEdition:number;readOnly:number;loses:number;round:number;done:boolean};
   /** How many files of each kind could not be read, also where the public health says yes or no. */
   private skippedCounts() { const skipped:Record<Kind,number>={projects:0,scenes:0,workspaces:0,embedded:0}; for(const kind of this.problems.values()) skipped[kind]++; return skipped; }
   /** Opens every stored scene and named version once, one at a time with a pause between, so that /api/health can say how many
    *  this release reads before anyone asks for them. Changes nothing. `round`: the housekeeping round it follows (0: the start;
    *  room-api.ts runs it again after a round that wrote something). A check started later ends this one. */
   async selfCheck(pauseMs:number,stopped:()=>boolean,round=0) {
-    const found:NonNullable<typeof this.checked>={scenes:0,versions:0,readable:0,missingEdition:0,readOnly:0,round,done:false}, installed=new Set(this.catalog.releases.map(r=>r.id));
+    const found:NonNullable<typeof this.checked>={scenes:0,versions:0,readable:0,missingEdition:0,readOnly:0,loses:0,round,done:false}, installed=new Set(this.catalog.releases.map(r=>r.id));
     this.checked=found; this.registry();
     const pause=()=>new Promise<void>(go=>setTimeout(go,pauseMs).unref?.()), over=()=>stopped() || this.checked!==found;
     // readable only once what it names and whether it opens read-only are known: a scene or version on which either fails is not
     // a scene whose lock names a release that does not open here is read-only, never "on a missing edition"
-    const look=(doc:SceneDoc)=>{
+    const look=(p:Location,what:string,doc:SceneDoc)=>{
       const scene=sceneView(doc,this.catalog.editions), readOnly=!!pinNotice(doc.lock,this.catalog.editions,this.has), missing=!readOnly && sceneReleases(scene.assets,scene.people).some(pin=>!installed.has(pin));
       found.readable++;
       if(missing) found.missingEdition++;
-      if(readOnly) found.readOnly++;
+      if(readOnly) found.readOnly++; else if(this.loses(p,what,doc)) found.loses++;
     };
     for(const [ws,p] of [...this.owners]) {
       await pause();
       if(over()) return;
       if(this.owners.get(ws)!==p) continue;
       const stored=this.readable(p,ws); found.scenes++;
-      if(stored) look(stored.record.doc);
+      if(stored) look(p,ws,stored.record.doc);
     }
     for(const p of [...this.index.values()]) for(const v of existsSync(join(p.dir,"versions"))?fileIds(join(p.dir,"versions")):[]) {
       await pause();
@@ -178,10 +178,22 @@ export class ProjectStore {
       found.versions++;
       try {
         const raw=JSON.parse(load(join(p.dir,"versions",v+".json"))), record=this.versionRecord(raw);
-        look(record.doc);
+        look(p,v,record.doc);
       } catch { /* counted as unreadable */ }
     }
     found.done=true;
+  }
+  /** Whether the library of this release takes something from a scene (followDoc says what; the log has it). Asked at the start,
+   *  ten minutes before a round writes anything, so a deploy that reads yes goes back and every scene is as it was. A scene on a
+   *  release its own project brought along is not asked: no release of this installation takes that away. */
+  private loses(p:Location, what:string, doc:SceneDoc):boolean {
+    try { followDoc(doc,this.catalog); return false; } catch(e) {
+      if(!(e instanceof RoomError)) throw e;
+      let brought:EmbeddedRelease[]=[];
+      try { brought=JSON.parse(load(join(p.dir,"dependencies","embedded.json"))); } catch { /* none, or counted under skipped */ }
+      if(brought.some(b=>doc.lock.some(pin=>pin.digest===b.digest))) return false;
+      this.note("builds",what,e); return true;
+    }
   }
   private refresh() {
     const projects=new Map<string,Location>(), owners=new Map<string,Location>();

@@ -278,7 +278,7 @@ export const SELF_CHECK_MS = 600_000;
 export const STORED_MS = 30 * 60_000;
 /** What a server's health says of its stored data (server/project-store.ts health and selfCheck, server/room-public-library.ts):
  *  every count of what it could not read (`store.skipped`), what its own look at every stored scene and named version found
- *  (`store.selfCheck`: unreadable, on a missing edition, read-only) and the stored releases it skipped. Each count must be 0
+ *  (`store.selfCheck`: unreadable, on a missing edition, read-only, losing something to this release) and the stored releases it skipped. Each count must be 0
  *  (or false, where the public site says yes or no).
  *  `all` (the release being deployed, or the live one after its first round): every count must be there too, one missing is
  *  wrong. Otherwise (the release switched back to after a failed deploy) a count it does not report is named and does not
@@ -291,6 +291,8 @@ export function storedData(h: any, all = false): { done: boolean; wrong: string[
     // every kind of file the store reads, each required (an empty store.skipped reports none), and any other kind it names
     ...[...new Set([...SKIPPED_KINDS, ...(skipped && typeof skipped === "object" ? Object.keys(skipped) : [])])].map(k => [`store.skipped.${k}`, skipped?.[k]] as [string, unknown]),
     ["store.selfCheck.unreadable", c?.unreadable], ["store.selfCheck.missingEdition", c?.missingEdition], ["store.selfCheck.readOnly", c?.readOnly],
+    // yes: this release would take something from a saved scene; nothing is written yet, so going back leaves every scene as it was
+    ["store.selfCheck.loses", c?.loses],
     ["library.releases.skipped", h?.library?.releases?.skipped],
   ];
   // the public site gives the store's counts as yes or no (store.skipped.*, selfCheck.*): false is as good as 0; a release before

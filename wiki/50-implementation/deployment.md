@@ -176,7 +176,10 @@ stored in the repository.
    `api/commands` must serve exactly the command ids of the target's `version.json` (`server.commands`, written by `bun run dist`);
    the target is the new release on the way forward and the release before on the way back. A target without the list is the
    release before step 5, checked for `instances.move` and `assessment.run` as then.
-   After a release, run `bun run deploy --stored` (read only): it waits for the first round of housekeeping that is done or stopped and the check after it, and requires the same counts, the round done and not stopped, and nothing staying on its builds (`store.house.stay`). While it waits it says why (for example "a round not done: scenes open"; never a count). The public health says yes or no, never how many. Every browser of `bun run check` reaches only this machine (`tools/chrome.ts` `LOCAL_ONLY`).
+   After a release, run `bun run deploy --stored` (read only): it waits for the first round of housekeeping that is done or stopped and the check after it, and requires the same counts, the round done and not stopped, and nothing staying on its builds (`store.house.stay`). While it waits it says why (for example "a round not done"; never a count). The public health says yes or no, never how many. Every browser of `bun run check` reaches only this machine (`tools/chrome.ts` `LOCAL_ONLY`).
+   **A release that would take something from a saved scene goes back by itself:** the server's look at the start says so
+   (`store.selfCheck.loses`, the reason in its log), ten minutes before anything is written, so every scene is as it was. The
+   deploy account cannot read the saved scenes, and need not.
    Each check is tried three times a second apart. If one
    fails, the link goes back to the previous release, that release is checked, and the command ends with
    an error; the failed release stays on the server to be looked at. The link does **not** go back when the failed release may

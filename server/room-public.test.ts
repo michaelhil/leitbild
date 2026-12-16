@@ -266,9 +266,9 @@ describe("damaged and newer files", () => {
       expect({ library: library.skipped, store: store.skipped, repaired: library.repaired }).toEqual({ library: { ...none.library, ...expected.library }, store: { ...none.store, ...expected.store }, repaired: expected.repaired ?? 0 });
       // what could not be read is public, how much the site holds is not
       expect(Object.keys(store).sort()).toEqual(["selfCheck", "skipped"]);
-      expect(Object.keys(store.selfCheck).sort()).toEqual(["done", "missingEdition", "readOnly", "round", "unreadable"]);
+      expect(Object.keys(store.selfCheck).sort()).toEqual(["done", "loses", "missingEdition", "readOnly", "round", "unreadable"]);
       expect(store.selfCheck.done).toBe(true);
-      expect([typeof store.selfCheck.unreadable, typeof store.selfCheck.missingEdition, typeof store.selfCheck.readOnly]).toEqual(["boolean", "boolean", "boolean"]);
+      expect([typeof store.selfCheck.unreadable, typeof store.selfCheck.missingEdition, typeof store.selfCheck.readOnly, store.selfCheck.loses]).toEqual(["boolean", "boolean", "boolean", false]);
       expect(store.selfCheck.unreadable).toBe(expected.store !== undefined && "scenes" in expected.store);
       expect((await s.get("scenes/" + mine.scene + "/state")).status).toBe(expected.scene ?? 200);
       if (what === "an empty scene file") expect(statSync(sceneFile()).size).toBe(0);   // left as it is, for whoever repairs it

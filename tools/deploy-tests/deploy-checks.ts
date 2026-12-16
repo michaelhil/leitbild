@@ -25,7 +25,7 @@ const expect = (what: string, cond: boolean, detail = "") => { cond ? pass++ : f
 const WS = "00000000-0000-4000-8000-000000000001", PROJECT = "6f1c2a3e-5b7d-4c9a-8e0f-1a2b3c4d5e6f", SCENE = "7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f70";
 // the public site's health: no count that grows with the store, yes or no instead (selfCheck.readOnly, house.stay and
 // limited); a local server gives the numbers
-const STORED = { library: { releases: { releases: 12, skipped: 0 } }, store: { skipped: { projects: false, scenes: false, workspaces: false, embedded: false }, selfCheck: { unreadable: false, missingEdition: false, readOnly: false, round: 1, done: true }, house: { stay: false, limited: false, kept: 0, done: true, scenesOpen: false, round: 1 } } };
+const STORED = { library: { releases: { releases: 12, skipped: 0 } }, store: { skipped: { projects: false, scenes: false, workspaces: false, embedded: false }, selfCheck: { unreadable: false, missingEdition: false, readOnly: false, loses: false, round: 1, done: true }, house: { stay: false, limited: false, kept: 0, done: true, scenesOpen: false, round: 1 } } };
 function fakeApi(status: () => number, revision: () => string, workspaces = true, stored: object = STORED) {
   return Bun.serve({ port: 0, hostname: "127.0.0.1", fetch(req) {
     const p = new URL(req.url).pathname;
@@ -154,13 +154,14 @@ writeFileSync(join(oldDist, "version.json"), JSON.stringify(noServer, null, 1) +
 const E8C2690 = { library: { editions: 12, kept: 0, skipped: { editions: 0, receipts: 0 }, repaired: 0 }, store: { skipped: { projects: 0, scenes: 0, workspaces: 0, embedded: 0 }, selfCheck: { unreadable: 0, missingEdition: 0, done: true } } };
 for (const [name, stored, ok, detail, back] of [
   ["a stored scene that opens read-only", { ...STORED, store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, readOnly: true } } }, false, "store.selfCheck.readOnly true"],
+  ["a stored scene that would lose something", { ...STORED, store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, loses: true } } }, false, "store.selfCheck.loses true"],
   ["a project.json the server could not read", { ...STORED, store: { ...STORED.store, skipped: { ...STORED.store.skipped, projects: true } } }, false, "store.skipped.projects true"],
   ["an empty store.skipped", { ...STORED, store: { ...STORED.store, skipped: {} } }, false, "store.skipped.projects not reported, store.skipped.scenes not reported, store.skipped.workspaces not reported, store.skipped.embedded not reported"],
   ["stored scenes that could not be read", { ...STORED, store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, unreadable: true } } }, false, "store.selfCheck.unreadable true"],
   ["stored scenes on a build not installed", { ...STORED, store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, missingEdition: true } } }, false, "store.selfCheck.missingEdition true"],
   ["the health of e8c2690, switched back to, with a scene it could not read", { ...E8C2690, store: { ...E8C2690.store, skipped: { ...E8C2690.store.skipped, scenes: 2 } } }, false, "store.skipped.scenes 2", true],
-  ["the health of e8c2690, switched back to", E8C2690, true, "ok; not reported by this release: store.selfCheck.readOnly, library.releases.skipped", true],
-  ["the health of e8c2690 as the release deployed", E8C2690, false, "store.selfCheck.readOnly not reported, library.releases.skipped not reported"],
+  ["the health of e8c2690, switched back to", E8C2690, true, "ok; not reported by this release: store.selfCheck.readOnly, store.selfCheck.loses, library.releases.skipped", true],
+  ["the health of e8c2690 as the release deployed", E8C2690, false, "store.selfCheck.readOnly not reported, store.selfCheck.loses not reported, library.releases.skipped not reported"],
 ] as const) {
   const api = fakeApi(() => 200, () => version.revision, true, stored);
   const s = serveFolder(dist, "/", { api: `http://127.0.0.1:${api.port}` });
@@ -183,7 +184,7 @@ for (const [name, stored, ok, detail, back] of [
     ["a round that stopped on an error", { ...store, house: { ...store.house, done: false, stopped: "error" } }, "store.house.done false, store.house.stopped \"error\""],
     ["a scene stays on its build", { ...store, house: { ...store.house, stay: true } }, "store.house.stay: some stay on their builds"],
     ["a local server's numbers: one stays", { ...store, selfCheck: { ...store.selfCheck, readOnly: 0 }, house: { ...store.house, stay: 1 } }, "store.house.stay 1"],
-    ["a release without the read-only count", { ...store, selfCheck: { unreadable: 0, missingEdition: 0, round: 1, done: true } }, "store.selfCheck.readOnly not reported"],
+    ["a release without the read-only count", { ...store, selfCheck: { unreadable: 0, missingEdition: 0, loses: 0, round: 1, done: true } }, "store.selfCheck.readOnly not reported"],
   ] as const) {
     const api = fakeApi(() => 200, () => version.revision, true, { ...STORED, store: st });
     const c = await verifyStored(`http://127.0.0.1:${api.port}/`, 3000);
