@@ -73,8 +73,8 @@ belt_size = { value = [0.046, 0.003, 0.028, 0.052], unit = "m", class = "assumed
 
 [eye]
 place = { value = [-2.25, 3.25], unit = "m", range = 0.08, class = "assumed", fact = ["", "eye-height"], basis = "cross_instance", tier = "critical", evidence = "The component's fact sheet: 2.25 behind the front axle, 3.25 above the ground." }
-across = { value = 75, unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how wide the picture from the seat is, so that the bucket and both sides of the windscreen are in it." }
-high = { value = [52, 66], unit = "deg", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how high that picture is at least and at most, in a window that is wide or narrow." }
+across = { value = 75, unit = "deg", label = "Picture from the seat, from side to side", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how wide the picture from the seat is, so that the bucket and both sides of the windscreen are in it." }
+high = { value = [52, 66], unit = "deg", label = "Picture from the seat, lowest and highest angle up and down", class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: how high that picture is at least and at most, in a window that is wide or narrow." }
 
 [console]
 box = { value = [0.0, 0.195, 0.07, 2.635, 0.03, 0.012], unit = "m", range = 0.05, class = "photo", tier = "critical", evidence = "Photographs: a pale console at the right armrest with lever and switch; sizes ours [from, to against the seat's middle, half width, underside above the ground, corner, broken edge]. Its top is the armrest's." }
