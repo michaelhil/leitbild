@@ -11,6 +11,7 @@ import { newRoom, parseRoom, recordOf, restoredRecord, RoomError, sceneView, sto
 import { lockBuild } from "./scene-lock.ts";
 import { view, type Builds } from "../shared/scene-view.ts";
 import type { SceneDoc, ScenePart } from "../shared/scene.ts";
+import { written } from "../shared/scene-form.ts";
 import { isId } from "./names.ts";
 import { LIMITS } from "./limits.ts";
 import { id, inspectPackage, invalid, makePackage, markdown, name, object, ProjectError, projectReleases, resolvePackage, runLocks } from "./project-package.ts";
@@ -350,19 +351,19 @@ export class ProjectStore {
     atom(file,storedText(head,text));
     return read;
   }
-  /** The one writer of a named version's file: {id, name, scene} in one atomic write, the scene a scene of parts
-   *  (synergon-scene/1) under the scene's portable id at its source revision, checked as it is read. A package carries it
-   *  as it is (versions). */
+  /** The one writer of a named version's file: its id, its name and the scene as a scene file holds it (shared/scene-form.ts,
+   *  written), under the scene's portable id at its source revision, in one atomic write, checked as it is read. */
   private writeVersion(file:string, v:{id:string;name:string}, doc:SceneDoc, editions=this.catalog.editions) {
-    this.versionRecord({scene:doc},editions);
-    write(file,{id:v.id,name:v.name,scene:doc});
+    const form=written(doc);
+    this.versionRecord(form,editions);
+    write(file,{id:v.id,name:v.name,...form});
   }
   /** A named version's scene as a stored scene's is read (parseRoom: the form, its lock, the room's shape). Throws when it
    *  is not well formed. */
   private versionRecord(raw:unknown, editions=this.catalog.editions):RoomRecord {
-    if(!object(raw) || !object(raw.scene)) throw new RoomError("invalid_scene","The named version holds no scene.","Recover a complete copy of this version.");
-    const version=(raw.scene as {version?:unknown}).version;
-    return parseRoom(JSON.stringify({scene:raw.scene,history:[],historyStart:Number.isSafeInteger(version)?version:0}),editions);
+    if(!object(raw) || !(object(raw.scene) || (object(raw.arranged) && object(raw.told)))) throw new RoomError("invalid_scene","The named version holds no scene.","Recover a complete copy of this version.");
+    const {scene,arranged,told}=raw as Record<string,unknown>, version=((told??scene) as {version?:unknown}).version;
+    return parseRoom(JSON.stringify({scene,arranged,told,history:[],historyStart:Number.isSafeInteger(version)?version:0}),editions);
   }
   /** The named versions as they are stored: each with its scene's record. */
   private storedVersions(p:Location) {
