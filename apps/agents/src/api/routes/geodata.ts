@@ -74,6 +74,7 @@ export const geodataRoutes: RouteEntry[] = [
   {
     method: 'POST',
     pattern: /^\/geodata\/import$/,
+    changesForEverybody: true,
     handler: async (req) => {
       const body = await parseBody(req)
       const result = await applyImport(body)
@@ -89,6 +90,7 @@ export const geodataRoutes: RouteEntry[] = [
   {
     method: 'DELETE',
     pattern: /^\/geodata\/categories\/([a-z0-9-]+)$/,
+    changesForEverybody: true,
     handler: async (_req, match) => {
       const id = match[1]!
       const r = await removeCategory(id)
@@ -113,6 +115,7 @@ export const geodataRoutes: RouteEntry[] = [
   {
     method: 'DELETE',
     pattern: /^\/geodata\/([a-z0-9-]+)\/([a-z]+)\/([^/]+)$/,
+    changesForEverybody: true,
     handler: async (_req, match) => {
       const c = match[1]!
       const src = match[2]!

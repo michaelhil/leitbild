@@ -46,6 +46,11 @@ export interface RouteContext {
 
 export interface RouteEntry {
   readonly method: string
+  // Changes something that is one for the whole Deployment, not only the
+  // Workspace in the URL. Refused unless the operator has opened it
+  // (core/shared-changes.ts). http-routes.test.ts lists every other route
+  // that changes something, so a new one cannot be forgotten.
+  readonly changesForEverybody?: true
   readonly pattern: RegExp
   readonly handler: (req: Request, match: RegExpMatchArray, ctx: RouteContext) => Promise<Response> | Response
 }

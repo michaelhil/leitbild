@@ -30,6 +30,7 @@ export const toolRoutes: RouteEntry[] = [
   {
     method: 'POST',
     pattern: /^\/tools\/rescan$/,
+    changesForEverybody: true,
     handler: async (_req, _match, { system }) => {
       const result = await rescanExternalTools(system.toolRegistry)
       // Refresh every agent's tool list so newly-registered tools reach

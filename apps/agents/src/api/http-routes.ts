@@ -29,6 +29,7 @@ import { triggerRoutes } from './routes/triggers.ts'
 import { packsRoutes } from './routes/packs.ts'
 import { authResponse, systemInfoResponse, systemRoutes } from './routes/system.ts'
 import { json, errorResponse } from './routes/helpers.ts'
+import { SHARED_CHANGES_CLOSED, sharedChangesOpen } from '../core/shared-changes.ts'
 import { bugRoutes, submitFeedback } from './routes/bugs.ts'
 import { bookmarkRoutes } from './routes/bookmarks.ts'
 import { toolRoutes } from './routes/tools.ts'
@@ -40,7 +41,7 @@ import { documentRoutes } from './routes/documents.ts'
 import { diagnosticRoutes } from './routes/diagnostics.ts'
 import { productSourceRoutes } from './routes/product-sources.ts'
 import { engineeringRoutes } from './routes/engineering.ts'
-import type { RouteContext } from './routes/types.ts'
+import type { RouteContext, RouteEntry } from './routes/types.ts'
 import type { AccessContext, WorkspaceId } from '@leitbild/contracts'
 
 // Route helpers live in ./routes/helpers.ts to keep http-routes.ts cycle-free.
@@ -48,7 +49,7 @@ import type { AccessContext, WorkspaceId } from '@leitbild/contracts'
 // === Route Table ===
 // Order matters: more-specific patterns (e.g. /rooms/:name/todos/:id) before general ones.
 
-const allRoutes = [
+export const allRoutes: ReadonlyArray<RouteEntry> = [
   ...engineeringRoutes,
   // Tool routes come before runtimeRoutes so /tools/:name + /tools/rescan
   // are matched before any catch-all patterns elsewhere.
@@ -158,7 +159,9 @@ export const handleAPI = async (
   for (const route of allRoutes) {
     if (route.method !== req.method) continue
     const match = pathname.match(route.pattern)
-    if (match) return route.handler(req, match, ctx)
+    if (!match) continue
+    if (route.changesForEverybody && !sharedChangesOpen()) return json(SHARED_CHANGES_CLOSED, 403)
+    return route.handler(req, match, ctx)
   }
 
   return null

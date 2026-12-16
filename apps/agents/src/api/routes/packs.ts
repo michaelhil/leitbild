@@ -37,6 +37,7 @@ export const packsRoutes: RouteEntry[] = [
   {
     method: 'POST',
     pattern: /^\/packs\/install$/,
+    changesForEverybody: true,
     handler: async (req, _match, { packManager }) => {
       const body = await parseBody(req)
       if (typeof body.source !== 'string' || !body.source.trim()) {
@@ -48,6 +49,7 @@ export const packsRoutes: RouteEntry[] = [
   {
     method: 'POST',
     pattern: /^\/packs\/update\/([^/]+)$/,
+    changesForEverybody: true,
     handler: async (_req, match, { packManager }) => {
       const id = decodeURIComponent(match[1] ?? '')
       return responseFor(await packManager.update(id))
@@ -56,6 +58,7 @@ export const packsRoutes: RouteEntry[] = [
   {
     method: 'DELETE',
     pattern: /^\/packs\/([^/]+)$/,
+    changesForEverybody: true,
     handler: async (_req, match, { packManager }) => {
       const id = decodeURIComponent(match[1] ?? '')
       return responseFor(await packManager.uninstall(id))

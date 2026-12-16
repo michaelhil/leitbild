@@ -39,6 +39,7 @@ export const scriptRoutes: ReadonlyArray<RouteEntry> = [
   {
     method: 'POST',
     pattern: /^\/scripts\/reload$/,
+    changesForEverybody: true,
     handler: async (_req, _match, { system }) => {
       const names = await system.scriptStore.reload()
       return json({ loaded: names.length, names })
@@ -65,6 +66,7 @@ export const scriptRoutes: ReadonlyArray<RouteEntry> = [
   {
     method: 'POST',
     pattern: /^\/scripts$/,
+    changesForEverybody: true,
     handler: async (req, _match, { system }) => {
       const body = await parseBody(req) as { name?: unknown; source?: unknown }
       if (typeof body.name !== 'string') return errorResponse('name (string) required')
@@ -80,6 +82,7 @@ export const scriptRoutes: ReadonlyArray<RouteEntry> = [
   {
     method: 'DELETE',
     pattern: /^\/scripts\/([^/]+)$/,
+    changesForEverybody: true,
     handler: async (_req, match, { system }) => {
       const name = decodeURIComponent(match[1]!)
       const removed = await system.scriptStore.remove(name)

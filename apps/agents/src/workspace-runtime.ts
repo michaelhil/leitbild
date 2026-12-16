@@ -54,8 +54,7 @@ import { createRoomOperations } from './core/room-operations.ts'
 import {
   // RoomDirectory-bound built-ins (registered into the per-Workspace overlay).
   // Process-wide built-ins (createPassTool, createGetTimeTool, createWebTools,
-  // createTestToolTool, createListSkillsTool, createWriteSkillTool,
-  // createWriteToolTool and Pack Manager adapters) live in deployment.sharedToolRegistry —
+  // createTestToolTool, createListSkillsTool and Pack Manager adapters) live in deployment.sharedToolRegistry —
   // see bootstrap.ts.
   createListRoomsTool,
   createCreateRoomTool, createDeleteRoomTool, createAddToRoomTool, createRemoveFromRoomTool,
@@ -92,6 +91,7 @@ import type { ScriptStore } from './core/scripts/script-store.ts'
 import { createScriptRunner, type ScriptRunner, type ScriptEventEmitter } from './core/scripts/script-runner.ts'
 import { createWriteScriptTool } from './tools/built-in/script-codegen.ts'
 import { sharedPaths } from './core/paths.ts'
+import { sharedChangesOpen } from './core/shared-changes.ts'
 import type { WorkspaceId } from '@leitbild/contracts'
 import type { AgentPackCatalog } from './packs/agent-pack-catalog.ts'
 
@@ -799,7 +799,7 @@ export const createAgentsWorkspaceRuntime = (options: CreateAgentsWorkspaceRunti
     }
 
     // write_script updates the deployment-scoped authored script catalog.
-    toolRegistry.register(createWriteScriptTool(scriptStore, () => { /* onChange already broadcasts */ }))
+    if (sharedChangesOpen()) toolRegistry.register(createWriteScriptTool(scriptStore, () => { /* onChange already broadcasts */ }))
 
     // Forward-ref so the runner can call AgentsWorkspaceRuntime.* without a build-order cycle.
     const systemRef: { current: AgentsWorkspaceRuntime | undefined } = { current: undefined }

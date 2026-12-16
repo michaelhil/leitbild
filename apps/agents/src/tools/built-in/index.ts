@@ -6,7 +6,7 @@ export { createListRoomsTool, createCreateRoomTool, createDeleteRoomTool, create
 export { createPassTool, createListAgentsTool, createMuteAgentTool, createGetMyContextTool } from './agent-tools.ts'
 export { createGetTimeTool, createPostToRoomTool, createGetRoomHistoryTool, createSampleChangesTool } from './utility-tools.ts'
 export { createWebTools } from './web-tools.ts'
-export { createWriteSkillTool, createWriteToolTool, createTestToolTool, createListSkillsTool } from './codegen-tools.ts'
+export { createTestToolTool, createListSkillsTool } from './codegen-tools.ts'
 export { createPackTools } from './pack-tools.ts'
 export { createPlaceResolveTool, createGeoLookupTool, createGeoAddTool, createGeoRemoveTool, createGeoListCategoriesTool, createGeoListFeaturesTool } from './geo-tools.ts'
 export { createRecallTool, type RecallToolDeps } from './recall-tool.ts'

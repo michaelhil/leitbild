@@ -20,13 +20,13 @@ export const skillRoutes: RouteEntry[] = [
     const skill = system.skillStore.get(decodeURIComponent(match[1]!))
     return skill ? json(detail(skill, system.skillAuthoring)) : errorResponse('Skill not found', 404)
   } },
-  { method: 'POST', pattern: /^\/skills$/, handler: async (req, _match, { system }) => {
+  { method: 'POST', pattern: /^\/skills$/, changesForEverybody: true, handler: async (req, _match, { system }) => {
     try { const skill = await system.skillAuthoring.create(await parseBody(req)); return json({ created: true, name: skill.name }, 201) } catch (error) { return failure(error) }
   } },
-  { method: 'PUT', pattern: /^\/skills\/([^/]+)$/, handler: async (req, match, { system }) => {
+  { method: 'PUT', pattern: /^\/skills\/([^/]+)$/, changesForEverybody: true, handler: async (req, match, { system }) => {
     try { const skill = await system.skillAuthoring.update(decodeURIComponent(match[1]!), await parseBody(req)); return json({ updated: true, name: skill.name }) } catch (error) { return failure(error) }
   } },
-  { method: 'DELETE', pattern: /^\/skills\/([^/]+)$/, handler: async (_req, match, { system }) => {
+  { method: 'DELETE', pattern: /^\/skills\/([^/]+)$/, changesForEverybody: true, handler: async (_req, match, { system }) => {
     try { return json({ retired: true, ...await system.skillAuthoring.retire(decodeURIComponent(match[1]!)) }) } catch (error) { return failure(error) }
   } },
 ]

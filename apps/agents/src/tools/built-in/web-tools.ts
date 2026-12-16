@@ -23,6 +23,7 @@
 
 import type { Tool, ToolContext, ToolResult } from '../../core/types/tool.ts'
 import { fetchWithTimeout as sharedFetchWithTimeout } from '../../core/fetch-utils.ts'
+import { fetchPublic } from '../../core/public-fetch.ts'
 import { htmlToMarkdown } from './html-to-md.ts'
 
 // === Configuration ===
@@ -277,7 +278,7 @@ export const webFetchTool: Tool = {
 
     let res: Response
     try {
-      res = await fetchWithTimeout(parsed.href, { headers: { 'User-Agent': USER_AGENT } })
+      res = await fetchPublic(parsed.href, { headers: { 'User-Agent': USER_AGENT } }, DEFAULT_FETCH_TIMEOUT_MS)
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') {
         return { success: false, error: `Request timed out after ${DEFAULT_FETCH_TIMEOUT_MS / 1000}s` }
@@ -358,9 +359,9 @@ export const webExtractJsonTool: Tool = {
 
     let res: Response
     try {
-      res = await fetchWithTimeout(parsed.href, {
+      res = await fetchPublic(parsed.href, {
         headers: { 'Accept': 'application/json', 'User-Agent': USER_AGENT },
-      })
+      }, DEFAULT_FETCH_TIMEOUT_MS)
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') {
         return { success: false, error: `Request timed out after ${DEFAULT_FETCH_TIMEOUT_MS / 1000}s` }

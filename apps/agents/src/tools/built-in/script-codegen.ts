@@ -1,8 +1,8 @@
 // ============================================================================
 // write_script — Lets agents (or any caller) author a script as markdown.
 //
-// Always on (not gated by LEITBILD_ENABLE_CODEGEN). Scripts are pure data,
-// not executable code — different threat model from write_skill / write_tool.
+// Scripts are pure data, not executable code, but the catalog is one for the
+// whole Deployment: registered only where shared changes are open.
 // Validation happens server-side in scriptStore.upsert (markdown parsed
 // strictly; bad input rejected with line context).
 // ============================================================================

@@ -38,6 +38,7 @@ import { DEFAULTS } from './core/types/constants.ts'
 import { loadMCPConfig, registerAllMCPServers } from './integrations/mcp/client.ts'
 import { resolve } from 'node:path'
 import { loadExternalTools } from './tools/loader.ts'
+import { sharedChangesOpen } from './core/shared-changes.ts'
 import { loadSkills } from './skills/loader.ts'
 import { loadAllPacks } from './packs/loader.ts'
 import { asAIAgent } from './agents/shared.ts'
@@ -55,7 +56,7 @@ import { createWSManager } from './api/ws-handler.ts'
 // Workspace — see registerSharedTools below.
 import {
   createPassTool, createGetTimeTool, createSampleChangesTool, createTestToolTool, createListSkillsTool,
-  createWebTools, createWriteSkillTool, createWriteToolTool, createPackTools,
+  createWebTools, createPackTools,
   createPlaceResolveTool, createGeoLookupTool, createGeoAddTool, createGeoRemoveTool, createGeoListCategoriesTool, createGeoListFeaturesTool,
   createProductKnowledgeTools,
 } from './tools/built-in/index.ts'
@@ -181,16 +182,9 @@ export const bootstrap = async (): Promise<void> => {
     return defaultOn
   }
   const networkToolsEnabled = flag('LEITBILD_ENABLE_NETWORK_TOOLS', !isDeployMode)
-  // codegenEnabled gates write_skill + write_tool only — agents writing
-  // arbitrary TypeScript into ~/.leitbild/. Default-off in deploy mode is
-  // the right call there.
-  const codegenEnabled = flag('LEITBILD_ENABLE_CODEGEN', !isDeployMode)
-  // packsEnabled gates install/update/uninstall/list_packs and
-  // list_available_packs — installing a vetted GitHub pack is a different
-  // threat profile (you trust the pack's source) than an agent producing
-  // arbitrary TS. Default-on everywhere; operator can flip to 0 to lock
-  // the runtime to whatever is on disk at boot.
-  const packsEnabled = flag('LEITBILD_ENABLE_PACKS', true)
+  // What is one for the whole Deployment stays closed unless the operator opens
+  // it: shared settings, Skills, Scripts, places and installed Packs.
+  const sharedOpen = sharedChangesOpen()
 
   deployment.sharedToolRegistry.register(createPassTool())
   deployment.sharedToolRegistry.register(createGetTimeTool())
@@ -215,8 +209,10 @@ export const bootstrap = async (): Promise<void> => {
   }
   deployment.sharedToolRegistry.register(createPlaceResolveTool())
   deployment.sharedToolRegistry.register(createGeoLookupTool({ getActivePacks: getRoomActivePacksForGeo }))
-  deployment.sharedToolRegistry.register(createGeoAddTool())
-  deployment.sharedToolRegistry.register(createGeoRemoveTool())
+  if (sharedOpen) {
+    deployment.sharedToolRegistry.register(createGeoAddTool())
+    deployment.sharedToolRegistry.register(createGeoRemoveTool())
+  }
   deployment.sharedToolRegistry.register(createGeoListCategoriesTool())
   deployment.sharedToolRegistry.register(createGeoListFeaturesTool())
   // Optional wiki_lookup is Workspace-bound. It derives manifest sources
@@ -235,12 +231,7 @@ export const bootstrap = async (): Promise<void> => {
       googleCseId: process.env.GOOGLE_CSE_ID,
     }))
   }
-  if (codegenEnabled) {
-    // write_skill writes a SKILL.md file and registers into the shared store —
-    // visible across Workspaces immediately. write_tool / pack admin land
-    // below, after `registry` exists (they need cross-Workspace refresh).
-    deployment.sharedToolRegistry.register(createWriteSkillTool(deployment.sharedSkillStore, sharedPaths.skills()))
-  }
+
 
   // === Per-agent wiring on spawn/remove ===
   // Implementation lives in src/api/agent-tracking.ts so the regression test
@@ -378,13 +369,6 @@ export const bootstrap = async (): Promise<void> => {
   }
 
   // Now that registry exists, finish wiring shared tools that needed it.
-  // Two independent gates: codegenEnabled covers write_tool (arbitrary TS
-  // on disk); packsEnabled covers vetted GitHub pack management.
-  if (codegenEnabled) {
-    deployment.sharedToolRegistry.register(createWriteToolTool(
-      deployment.sharedToolRegistry, deployment.sharedSkillStore, crossWorkspaceRefreshAllAgentTools, sharedPaths.skills(),
-    ))
-  }
   const crossWorkspaceScrubActivePacks = createWorkspacePackScrubber({
     registry,
     broadcastToWorkspace: (workspaceId, message) => wsManager.broadcastToWorkspace(workspaceId, message),
@@ -403,7 +387,7 @@ export const bootstrap = async (): Promise<void> => {
   }
 
   const packManager: PackManager = createPackManager({
-    mutationsEnabled: packsEnabled,
+    mutationsEnabled: sharedOpen,
     packsDir: sharedPaths.packs(),
     toolRegistry: deployment.sharedToolRegistry,
     skillStore: deployment.sharedSkillStore,
@@ -414,7 +398,7 @@ export const bootstrap = async (): Promise<void> => {
     refreshPackGeodata: refreshPackGeodataAfterMutation,
     refreshPackScripts: refreshPackScriptsAfterMutation,
   })
-  if (packsEnabled) {
+  if (sharedOpen) {
     deployment.sharedToolRegistry.registerAll(createPackTools(packManager))
   }
 

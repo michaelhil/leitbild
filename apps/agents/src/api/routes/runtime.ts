@@ -173,6 +173,7 @@ export const runtimeRoutes: RouteEntry[] = [
   {
     method: 'PUT',
     pattern: /^\/ollama\/urls$/,
+    changesForEverybody: true,
     handler: async (req, _match, { system }) => {
       const body = await parseBody(req)
       if (typeof body.url === 'string') {
@@ -185,6 +186,7 @@ export const runtimeRoutes: RouteEntry[] = [
   {
     method: 'DELETE',
     pattern: /^\/ollama\/urls$/,
+    changesForEverybody: true,
     handler: async (req, _match, { system }) => {
       const body = await parseBody(req)
       if (typeof body.url === 'string') {
