@@ -129,7 +129,7 @@ export async function startRoomApp() {
   }
 }
 
-/** A spot on a room's floor (the picked room's) for a new standing person, or for a thing added there: the free floor
+/** A spot on a room's floor (the picked room's) for a new standing person: the free floor
  *  nearest the room's centre on a 0.25 m grid of its own, at least 0.6 m from every asset's footprint and every other
  *  person, in the scene's metres; facing the room's north. */
 function freeSpotIn(scene: SceneView, room: RoomView, releases: Map<string, RoomRelease>) {
@@ -865,7 +865,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
   }
   /** The asset's page in the component library, in a tab of its own: the scene stays open. */
   const aboutLink = (label: string, r: RoomRelease) => { const a = link(label, '/components/#' + encodeURIComponent(r.asset), 'rm-about'); a.target = '_blank'; a.rel = 'noopener'; return a; };
-  /** A free spot on the picked room's floor (a scene without a room has none: the server says so). */
+  /** A free spot on the picked room's floor for a standing person (a scene without a room has none: the server says so). */
   const freeSpot = () => scene.rooms.length ? freeSpotIn(scene, roomHere(), byRelease) : { x: 0, y: 0, heading: 90 };
   function libraryPanel() {
     const panel = h('div', 'rm-section');
@@ -901,13 +901,14 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     const submit = h('button', 'rm-button rm-primary rm-wide', icon('plus'), 'Add to room'); submit.type = 'submit';
     const form = h('form', 'rm-library-form', field('Name', input), submit);
     // Without x and y the server puts it on the free floor of the first room, or says that there is none; another room picked,
-    // the page gives a free spot on its floor, turned as the room is
+    // it goes to the middle of that room's floor, turned as the room is, and the panel says so
+    const here = roomHere(), other = here && here !== scene.rooms[0] ? here : undefined;
     form.addEventListener('submit', async e => {
       e.preventDefault(); if (submit.disabled) return; submit.disabled = true;
       // Keep this identity across a retry if the first reply was interrupted.
       addId ||= (asset ? 'item-' : 'workstation-') + crypto.randomUUID();
       const id = addId, before = scene.version, label = newLabel.trim() || automaticName;
-      const here = roomHere(), spot = here && here !== scene.rooms[0] ? (({ x, y }) => ({ x, y, yaw: here.pose.turn }))(freeSpot()) : {};
+      const spot = other ? (({ pos }) => ({ x: clean(pos[0]), y: clean(pos[1]), yaw: other.pose.turn }))(compose(other.pose, { pos: [other.room.width / 2, other.room.depth / 2, 0], turn: 0 })) : {};
       if (scene.tree.parts.has(id) || await (asset ? write('parts.add', { part: id, label, release: asset.id, ...spot }, before) : write('workstation.add', { part: id, label, ...spot }, before))) {
         addId = ''; newLabel = ''; library = false;
         // cabling equipment is drawn only in the cabling view: show it, so that what was added can be seen
@@ -917,6 +918,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
       }
       submit.disabled = false;
     });
+    if (other) form.prepend(h('p', 'rm-help', 'It goes to the middle of ' + nameOf(other.id) + "'s floor; move it from there."));
     panel.append(picker, ...(asset ? [aboutLink('See it on its own', asset)] : []), form); return panel;
   }
   /** A change of the picked room (room.set): with several rooms it names the room. */
@@ -927,7 +929,8 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
     const beyond=select('Wall the new room stands beyond',outer.map(w=>({value:w.id,label:wallName(w,here)})),outer[0]?.id);
     const room=action('Room',()=>void send('room.add',{beyond:beyond.value},shownAt).then(r=>{
       const made=(r?.result as {room?:{id:string}}|undefined)?.room?.id;
-      if(made){chosenRoom=made;view.setRoom(made);choose(null);}
+      // the new room is picked and, once, the view fits the rooms now there
+      if(made){chosenRoom=made;view.setRoom(made);choose(null);view.fit();}
     }),'plus','rm-text-action');
     room.setAttribute('aria-label','Add a room'); if(!outer.length)room.disabled=true;
     return h('div','rm-add-opening rm-add-room',h('p','rm-add-caption','Add a room next door'),h('div','rm-add-row',h('label','rm-add-on',h('span',null,'Beyond'),beyond),room));
