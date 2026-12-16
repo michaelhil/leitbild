@@ -1,0 +1,58 @@
+{
+ "place": "halden",
+ "command": "bun worlds/src/make-place.ts halden --inputs <a folder holding the three inputs under these file names>",
+ "inputs": {
+  "ground": {
+   "file": "ground-1m.bsq",
+   "bytes": 16500000,
+   "sha256": "872af3126e92e85c475f9835e5d6df866273784bbac2b0539f98cfdcb54c0b0a",
+   "source": "Kartverket, the national height model (NHM), terrain (DTM, the bare ground): 1 m cells, ETRS89 / UTM zone 32N (EPSG:25832), heights NN2000 (EPSG:5941), metres; 32-bit numbers, little-endian, rows from the north-west corner, then one bit a cell: 1 measured, 0 hole. Fetched 2026-12-15 from https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=635661,6555148,637661,6557148&bboxSR=25832&imageSR=25832&size=2000,2000&format=bsq&pixelType=F32&interpolation=RSP_NearestNeighbor&f=image",
+   "licence": "CC BY 4.0",
+   "credit": "© Kartverket"
+  },
+  "surface": {
+   "file": "surface-1m.bsq",
+   "bytes": 16500000,
+   "sha256": "c28dad6011af9997e3a9f74b13c896933f74b4213e6f96c7509a81bfebd45d59",
+   "source": "Kartverket, the national height model (NHM), surface (DOM, the tops of houses and trees): 1 m cells, ETRS89 / UTM zone 32N (EPSG:25832), heights NN2000 (EPSG:5941), metres; 32-bit numbers, little-endian, rows from the north-west corner, then one bit a cell: 1 measured, 0 hole. Fetched 2026-12-15 from https://hoydedata.no/arcgis/rest/services/NHM_DOM_25832/ImageServer/exportImage?bbox=635661,6555148,637661,6557148&bboxSR=25832&imageSR=25832&size=2000,2000&format=bsq&pixelType=F32&interpolation=RSP_NearestNeighbor&f=image",
+   "licence": "CC BY 4.0",
+   "credit": "© Kartverket"
+  },
+  "map": {
+   "file": "map.json",
+   "bytes": 22476701,
+   "sha256": "e637d298342f73a61d1f23e994432ed244812575e62e53e89cfd41bb4aab3ff2",
+   "source": "OpenStreetMap: the part from 11.3 to 11.6 E and 59.0 to 59.15 N of the Geofabrik extract of Norway of 2026-10-08 (norway-261008.osm.pbf, data to 2026-10-08T20:21:06Z), as JSON: nodes, ways, relations and tagged nodes",
+   "licence": "ODbL 1.0",
+   "credit": "© OpenStreetMap contributors"
+  },
+  "far": {
+   "file": "far.json",
+   "bytes": 151147,
+   "sha256": "1b7ec6ab6cd2fe7db390132a88a07b6b14e98456422d92b39fd0bcf5a538536f",
+   "source": "beside where.json, in git: summits with their height, shoreline and rivers within 10 km, read from the same OpenStreetMap extract of Norway as the map",
+   "licence": "ODbL 1.0",
+   "credit": "© OpenStreetMap contributors"
+  }
+ },
+ "recipe": {
+  "file": "where.json",
+  "bytes": 3024,
+  "sha256": "296818c0f41b553800eae044b7b8024e6861f7a78e527ef143205dd7809ccfcd"
+ },
+ "outputs": {
+  "place.json": {
+   "bytes": 6430256,
+   "sha256": "44d897969bf81631e01fb7e259461b9d9a39f4f09032228349620cc5e209d9be"
+  },
+  "ground.bin": {
+   "bytes": 2521323,
+   "sha256": "f06d622c107d55c1fdaab09fc11dc25683e1f0175a19f367613052fd30c8beb7",
+   "unpacked": {
+    "bytes": 8000000,
+    "sha256": "893129f3e0d9389e518ff368f6986fcced52277d0785e8e8b8da93f619b27172",
+    "what": "Int16, 2000 x 2000, row 0 north, steps of 2 cm above base"
+   }
+  }
+ }
+}

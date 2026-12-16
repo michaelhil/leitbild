@@ -17,6 +17,7 @@ import { ROOT, timeline } from "./timeline.ts";
 import { whenGone } from "./lifeline.ts";
 import { buildWiki, lintWiki } from "./wiki.ts";
 import { buildRoomRelease, verifyDisposableRoom } from "./room-dist.ts";
+import { buildWorlds } from "../worlds/src/make-release.ts";
 import { currentVersion } from "./version.ts";
 import { readScene } from "./scene-read.ts";
 import { SCENE_FORMAT } from "../shared/scene.ts";
@@ -161,6 +162,7 @@ if (import.meta.main) {
   try { serverBuild = buildServer(out); } catch (e: any) { console.error(`error: ${e.message}`); process.exit(1); }
   version.server = { ...await buildRoomRelease(out, version.revision), commands: (await import("../shared/room-commands.ts")).roomCommands.map((c) => c.id) };
   console.log(`room: bundled the homepage, the room editor and ${version.server.releases.length} verified editions`);
+  console.log(`worlds: ${await buildWorlds(out)}`);
   console.log(`server: bundled the public scene API into server/server.js (${serverBuild.modules} modules from server/ and shared/, ${serverBuild.bytes.toLocaleString("en")} bytes); version.json server.format ${version.server.format}`);
   // the model the deploy checks by size and SHA-256 (version.json model)
   for (const f of [`${asset}.glb`, `${asset}.manifest.json`]) copyFileSync(join(buildDir, f), join(out, "asset", f));
