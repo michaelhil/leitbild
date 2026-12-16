@@ -18,6 +18,5 @@ headset = { holds = "truth", label = "Headset" }
 preset = { label = "Body size by name", holds = "text" }
 body = { holds = "table", label = "Body sizes" }
 posture = { holds = "text", label = "Posture" }
-aims = { holds = "table", label = "What eyes, hands and feet are at, at a station" }
-reaches = { holds = "table", label = "What eyes and hands are at, standing or in a chair" }
+reaches = { holds = "table", label = "What eyes, hands and feet are at" }
 drawn_by = { holds = "text", label = "The component whose bodies draw this person" }

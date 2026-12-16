@@ -9,7 +9,7 @@ import { addEmbedded } from "./room-releases.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
-import { canonical, releaseDigest, type Release } from "../shared/components/src/index.ts";
+import { canonical, releaseDigest, things, type Release } from "../shared/components/src/index.ts";
 import { editionOf, type AssetPlace } from "../shared/room.ts";
 import { aimModes } from "../shared/person-aims.ts";
 import type { AssetPart, WorkstationPart } from "../shared/scene.ts";
@@ -19,6 +19,7 @@ import { byHand, viewOf } from "./test-stored.ts";
 import { footprint } from "../shared/room-geometry.ts";
 import { insideRoom } from "../shared/room-shape.ts";
 import { kindName, sceneWords } from "../shared/scene-words.ts";
+import { unwritten, written } from "../shared/scene-form.ts";
 
 type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
 const root = mkdtempSync(join(tmpdir(), "scene-commands-"));
@@ -271,7 +272,7 @@ describe("the REVIEW-D-2 fixes", () => {
       for (const form of [...bare.map(mode => ({ mode })), ...aimed.map(mode => ({ mode, target }))]) {
         try {
           const out = run(r, "person.set", { person, aims: { [limb]: form } });
-          parseRoom(storedRecord(out.record).text, library.catalog.editions);
+          expect(parseRoom(storedRecord(out.record).text, library.catalog.editions).doc).toEqual(out.record.doc);
           accepted.push(person + " " + limb + " " + form.mode + ("target" in form ? " on" : ""));
         } catch (e) { expect([person, limb, form.mode, (e as RoomError).code]).toEqual([person, limb, form.mode, "invalid_args"]); }
       }
@@ -327,6 +328,13 @@ describe("the REVIEW-D-2 fixes", () => {
 });
 
 describe("what somebody looks at or reaches for", () => {
+  const demo = () => newRoom("00000000-0000-4000-8000-0000000000f3", "T", library.catalog, "demo");
+  test("is a pointer in the scene, at a station as anywhere else", () => {
+    const own = library.catalog.releases.find(x => x.id === at(demo(), "station-a").release)!.members.find(m => m.id.startsWith("S_"))!.id;
+    const { record } = run(demo(), "person.set", { person: "operator-a", aims: { look: own, right_hand: { mode: "point", target: own } } }), w = written(record.doc);
+    expect(things(w.arranged).parts.get("operator-a")!.part.set).toMatchObject({ reaches: { look: { to: "station-a", view: own }, right_hand: { point: { to: "station-a", view: own } } } });
+    expect(unwritten(w)).toEqual(record.doc);
+  });
   test("goes with the thing or the person it is at, named in the reply, and comes back with undo; the name is free again", () => {
     const stand = { x: 5, y: 4, heading: 0 }, aims = (r: RoomRecord, p: string) => (r.doc.parts[p] as { aims?: object }).aims, wall = pick("video-wall"), screen = wall.members.find(m => m.id.startsWith("S_"))!.id;
     let r = run(empty(), "parts.add", { release: wall.id, part: "wide", x: 3, y: 1 }).record;

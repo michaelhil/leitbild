@@ -1,7 +1,7 @@
 // What Synergon answers when a scene is checked (shared/components/src/scene.ts, faults): which components there are, what
 // each offers, and the words Synergon adds to them. What a component offers is written in its component.toml; a build's
 // joints come from its model.
-import { joined, offers, type Answers, type Offer, type Offered, type Settings } from "../shared/components/src/index.ts";
+import { joined, offers, refs, type Answers, type Offer, type Offered, type Settings } from "../shared/components/src/index.ts";
 import { COMMON, read } from "../shared/components/src/reader.ts";
 import { body } from "../shared/components/src/sections.ts";
 import { aimsProblem } from "../shared/scene-rules.ts";
@@ -36,7 +36,7 @@ function whole(is: string, x: Settings): string | undefined {
   if (is === "door" || is === "window") return v.width === undefined || above("width") ? "width is metres above 0" : v.height < 0 || v.sill < 0 ? "height and sill are metres, 0 or more" : undefined;
   if (is === "person") {
     if (!v.body || !v.posture) return "has a body and a posture";
-    const reaches = v.reaches && aimsProblem(aimsOf(v.reaches), false), aims = v.aims && aimsProblem(v.aims, true); return reaches ? "reaches is " + reaches : aims ? "aims is " + aims : undefined;
+    const sits = !v.drawn_by, wrong = v.reaches && aimsProblem(aimsOf(v.reaches, sits ? refs(v.reaches)[0]?.to : undefined), sits); return wrong ? "reaches is " + wrong : undefined;
   }
   if (is === "cable-way") {
     if (!CABLING_PATTERNS.way.test(v.way ?? "")) return "way is a lower-case word (tray, trunking, duct, \u2026)";

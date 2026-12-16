@@ -80,7 +80,8 @@ export function viewScene(scene: Scene, told: Told, build: (edition: string) => 
     // A kept setting ("dark desk") is read as the component it sets.
     const { is, set: x } = behind(scene, p.part as unknown as Thing) as { is: string; set: Raw };
     if (is === "person") {
-      const { drawn_by, reaches, ...rest } = x, state = { ...rest, preset: rest.preset ?? null }, drawn = drawn_by === undefined ? undefined : release(drawn_by), aims = reaches && { aims: aimsOf(reaches) as Raw };
+      const { drawn_by, reaches, ...rest } = x, station = drawn_by === undefined ? p.parent : undefined, aims = reaches && { aims: aimsOf(reaches, station) as Raw };
+      const state = { ...rest, preset: rest.preset ?? null, ...(station !== undefined && aims) }, drawn = drawn_by === undefined ? undefined : release(drawn_by);
       if (p.parent !== undefined) seated.push({ id, label: label(p), seat: p.parent, ...(drawn !== undefined && { sit: { release: drawn, ...aims } }), state: state as unknown as PersonState } as RoomPerson);
       else if (p.pose) standing.push({ id, label: label(p), stand: { x: p.pose.pos[0], y: p.pose.pos[1], heading: p.pose.turn, release: drawn ?? "", ...aims }, state: state as unknown as PersonState } as RoomPerson);
     } else if (is === "cable-way") trays[id] = { kind: "tray", ...(label(p) !== undefined && { label: label(p) }), ...x } as unknown as TrayPart;

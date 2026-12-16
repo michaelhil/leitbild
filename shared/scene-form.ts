@@ -36,16 +36,16 @@ export function toScene(doc: SceneDoc): { scene: Scene; beside: Beside } {
   const { ceiling, parts: own = {}, ...light } = (doc.lighting ?? {}) as Raw, unread = doc.content !== undefined && !legible(doc.content) && { content: doc.content as unknown }, { sources = {}, shows: on = {} } = (unread ? {} : doc.content ?? {}) as Raw, shows: Raw = Object.fromEntries(Object.entries(on as Raw).map(([id, screens]) => [id, Object.fromEntries(Object.entries(screens as Raw).map(([k, { source, view }]) => [k, { to: SHOWN + source, ...(view !== undefined && { view }) }]))]));
   // The lamps and the screens of one thing are that thing's settings, wherever it stands.
   const ofThing = (id: string) => ({ ...(own[id] && { light: own[id] }), ...(shows[id] && { shows: shows[id] }) });
-  const thing = (id: string, p: Raw): Thing => {
-    const { is, kind, label, at, parts, ...x } = p, inner = some("parts", parts && table(parts));
+  const thing = (id: string, p: Raw, parent?: string): Thing => {
+    const { is, kind, label, at, parts, ...x } = p, inner = some("parts", parts && table(parts, id));
     const out = (type: string, set: Raw, place = at) => ({ is: type, ...(label !== undefined && { label }), ...(place && { at: place }), ...some("set", set), ...inner }) as Thing;
     if (is !== undefined) { const { pose, ...rest } = x; if (Object.keys(rest).length) throw new Error(id + ": no place for " + Object.keys(rest).join(", ")); const [type, edition] = split(is); return out(type, { ...edition, ...pose, ...ofThing(id) }); }
-    if (kind === "person") { const { state: { preset, ...state }, drawn_by, aims } = x; return out("person", { ...state, ...(preset !== null && { preset }), ...(drawn_by && { drawn_by: split(drawn_by)[0] }), ...(aims && { reaches: reachesOf(aims) }) }); }
+    if (kind === "person") { const { state: { preset, aims: there, ...state }, drawn_by, aims = there } = x; return out("person", { ...state, ...(preset !== null && { preset }), ...(drawn_by && { drawn_by: split(drawn_by)[0] }), ...(aims && { reaches: reachesOf(aims, parent) }) }); }
     // Its walls are things of the floor, named for life; the room lists them, one for each edge, and another room may list one too.
     if (kind === ROOM) return { is: ROOM, ...(label !== undefined && { label }), at: { pos: [0, 0, 0] }, set: { ...x, walls: Object.keys(parts).map((to) => ({ to })), ...(ceiling && { ceiling }) } } as Thing;
     return out(kind === "tray" ? "cable-way" : kind, x);
   };
-  const table = (parts: Raw): Record<string, Thing> => Object.fromEntries(Object.entries(parts).flatMap(([id, p]) => [[id, thing(id, p)], ...(p.kind === ROOM ? Object.entries(p.parts as Raw).map(([w, x]) => [w, thing(w, x)]) : [])]));
+  const table = (parts: Raw, parent?: string): Record<string, Thing> => Object.fromEntries(Object.entries(parts).flatMap(([id, p]) => [[id, thing(id, p, parent)], ...(p.kind === ROOM ? Object.entries(p.parts as Raw).map(([w, x]) => [w, thing(w, x)]) : [])]));
   const shown = Object.entries(sources as Raw).map(([id, { kind, label, run: _, ...set }]) => [SHOWN + id, { is: kind === "app" ? "another-scene" : "web-page", label, set }]);
   const runs = Object.fromEntries(Object.entries(sources as Raw).flatMap(([id, s]) => s.run === undefined ? [] : [[id, s.run]]));
   const here = things({ parts: table(doc.parts) }).parts, gone = (x: Raw) => Object.fromEntries(Object.entries(x).filter(([id]) => !here.has(id)));
@@ -61,9 +61,9 @@ export function toDoc(scene: Scene, beside: Beside, lock: readonly Pin[]): Scene
   const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { to, view }]) => [k, { source: to.slice(SHOWN.length), ...(view !== undefined && { view }) }]));
   const shows: Raw = Object.fromEntries(Object.entries(beside.waiting?.shows ?? {}).map(([id, on]) => [id, pictures(on as Raw)]));
   let ceiling: Raw | undefined;
-  const part = (id: string, t: Thing): Raw => {
-    const x = { ...t.set } as Raw, label = t.label === undefined ? {} : { label: t.label }, at = t.at ? { at: t.at } : {}, inner = t.parts ? { parts: table(t.parts) } : {};
-    if (t.is === "person") { const { drawn_by, reaches, ...state } = x; return { kind: "person", ...label, state: { ...state, preset: state.preset ?? null }, ...(drawn_by && { drawn_by: release(drawn_by) }), ...(reaches && { aims: aimsOf(reaches) }), ...at }; }
+  const part = (id: string, t: Thing, parent?: string): Raw => {
+    const x = { ...t.set } as Raw, label = t.label === undefined ? {} : { label: t.label }, at = t.at ? { at: t.at } : {}, inner = t.parts ? { parts: table(t.parts, id) } : {};
+    if (t.is === "person") { const { drawn_by, reaches, ...state } = x, station = drawn_by ? undefined : parent, aims = reaches && { aims: aimsOf(reaches, station) }; return { kind: "person", ...label, state: { ...state, preset: state.preset ?? null, ...(station && aims) }, ...(drawn_by && { drawn_by: release(drawn_by) }), ...(!station && aims), ...at }; }
     if (t.is === ROOM) {
       const { ceiling: lights, walls, ...room } = x;
       ceiling = lights;
@@ -75,7 +75,7 @@ export function toDoc(scene: Scene, beside: Beside, lock: readonly Pin[]): Scene
     if (light) own[id] = light; if (on) shows[id] = pictures(on as Raw);
     return { is: release(t.is, edition), ...label, ...at, pose, ...inner };
   };
-  const table = (parts: Readonly<Record<string, Thing>>) => Object.fromEntries(Object.entries(parts).map(([id, t]) => [id, part(id, t)]));
+  const table = (parts: Readonly<Record<string, Thing>>, parent?: string) => Object.fromEntries(Object.entries(parts).map(([id, t]) => [id, part(id, t, parent)]));
   const placed = Object.entries(scene.parts).filter(([id, t]) => !id.startsWith(SHOWN) && t.is !== "wall");
   for (const [id, t] of Object.entries(scene.parts)) if (id.startsWith(SHOWN)) sources[id.slice(SHOWN.length)] = { kind: t.is === "web-page" ? "page" : "app", label: t.label, ...t.set, ...(beside.runs?.[id.slice(SHOWN.length)] && { run: beside.runs[id.slice(SHOWN.length)] }) };
   const parts = table(Object.fromEntries(placed)), light = scene.conditions.light as Settings | undefined, lighting = { ...(ceiling && { ceiling }), ...light, ...some("parts", own) };

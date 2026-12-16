@@ -17,6 +17,11 @@ test("a door has no sill, a person has a body, a cable way carries something", (
   expect(door({ width: 0.9 })).toEqual([]); expect(door({ width: 0.9, sill: 1 })[0]).toContain("offers width, height"); expect(door({})).toEqual(["parts.s.parts.d: width is metres above 0"]);
   const person = { sex: "female", style: "dressed", body: { stature: 1.6 }, posture: "operating" };
   expect(said({ p: { is: "person", at: { pos: [1, 1, 0] }, set: person } })).toEqual([]); expect(said({ p: { is: "person", set: { ...person, sex: "x" } } })).toHaveLength(1); expect(said({ p: { is: "person", set: { ...person, reaches: { nose: "x" } } } })).toHaveLength(1);
+  // who sits at a station is at its parts, feet too; who stands is at anything, with eyes and hands
+  const at = (reaches: object, more = {}) => said({ p: { is: "person", set: { ...person, ...more, reaches } }, q: { is: "person", set: person } }).filter((x) => x.includes("reaches is"));
+  expect(at({ left_foot: { floor: true }, right_hand: { rest: true } })).toEqual([]);
+  expect(at({ left_foot: { floor: true } }, { drawn_by: "operator-station" })).toEqual(["parts.p: reaches is malformed at left_foot"]);
+  expect(at({ look: { to: "q" } }, { drawn_by: "operator-station" })).toEqual([]);
   const way = { way: "tray", points: [[0, 0, 2], [1, 0, 2]], section: [0.2, 0.1], carries: ["power"] };
   expect(said({ t: { is: "cable-way", set: way } })).toEqual([]); expect(said({ t: { is: "cable-way", set: { ...way, carries: [] } } })).toHaveLength(1);
 });
