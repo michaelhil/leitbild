@@ -1,5 +1,5 @@
 export type P = [number, number];
-export interface House { ring: P[]; kind: string; levels?: number; ground: number; eave: number; ridge: number; mid: number; pitch: number; down?: number; sure: number; earth?: 1; stand?: number; shape?: ReturnType<typeof import("./boxes.ts").shapeOf> }
+export interface House { ring: P[]; kind: string; levels?: number; ground: number; eave: number; ridge: number; mid: number; pitch: number; down?: number; sure: number; earth?: 1; stand?: number; odd?: 1; shape?: ReturnType<typeof import("./boxes.ts").shapeOf> }
 export interface Road { line: P[]; kind: string; service?: string; surface?: string; width?: number; bridge?: 1; tunnel?: 1; lit?: boolean }
 export interface Place { houses: House[]; roads: Road[]; areas: { ring: P[]; kind: string; leaf?: string }[]; lines: { line: P[]; kind: string }[]; things: { p: P; kind: string }[]; trees: [number, number, number, number, number][]; low: [number, number, number, number][]; far: import("./far.ts").Far }
 const S = 2000; let H = new Int16Array(S * S), base = 0;
