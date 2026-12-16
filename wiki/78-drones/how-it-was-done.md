@@ -47,4 +47,4 @@ The owner judges at four points, each prepared so that it takes five minutes: on
 
 ## What is left
 
-The night dress of the lifter, two fresh reviewers for the set, all checks of the repository, and the release on the owner's word.
+The night dress of the lifter, the turning motors of the inspection quadcopter, and two fresh reviewers for the set. The release came before the reviewers (2026-12-16), on the owner's word.

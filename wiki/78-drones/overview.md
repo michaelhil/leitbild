@@ -1,6 +1,6 @@
 ---
 title: "Drones and ground robots: eight machines without a driver on board"
-tldr: Six kinds of drone and two ground robots as shared components, each with its facts, a model and a run in which a person flies or drives it. All eight move and have their fine detail; not released.
+tldr: Six kinds of drone and two ground robots as shared components, each with its facts, a model and a run in which a person flies or drives it. All eight move, have their fine detail and are live since 2026-12-16.
 status: draft
 updated: 2026-12-16
 order: 1
@@ -13,7 +13,7 @@ tags: [drones, component, simulation, fieldwork]
 
 - **What:** six aircraft and two ground vehicles that nobody sits in, for flying one through its own camera and, later, for watching many at once in Fieldwork.
 - **Each stands for a kind, not for a make.** Its values come from published sheets of several real machines; where they disagree, the sheet says what was chosen and why.
-- **Where it stands (2026-12-16):** facts read against their sources by a second reader, every one flies or drives on its page. All eight have their fine detail, and the owner has approved their outlines (2026-12-16); the final reviews and the release are still to come. The first full check found three faults, none in a machine; they are repaired, and it has to run once more.
+- **Where it stands (2026-12-16):** facts read against their sources by a second reader, every one flies or drives on its page. All eight have their fine detail, and the owner has approved their outlines. Live since 2026-12-16 (6cab9d1), after a full check without a failure; two fresh reviews are still to come.
 - **Unarmed tasks only,** for all eight (the owner, 2026-12-15): looking, searching, carrying, spraying a field.
 - **Not for:** learning to fly a real machine, a permit, or judging whether a real one could do a job. No drone pilot has tried them.
 

@@ -3350,7 +3350,9 @@ open without an error, the loader's guest round stands ready with its line about
 the simple way, and the stick, a trigger or a button starts a run that waits. Tried on the public site: a whole round with a made-up controller, 7.1 t on the lorry in 30 s, and
 one with the keys, 7.9 t in 32 s; no page errors. Nobody has tried a real controller yet.
 
-## 2026-12-16 · Drones and ground robots: eight plain shapes that fly and drive
+## 2026-12-16 · Drones and ground robots: eight machines that fly and drive are live
+
+**07:15, live** — 6cab9d1, released on the owner's word, after a full check without a failure (96 results, 30 min). It holds the wheel loader's way with a controller (26f978b). The driving check was then run against the public site for all eight and the wheel loader, guest round with a made-up controller among it: all pass.
 
 - Asked for by the owner on 2026-12-15, plan approved the same day: six drones and two ground robots as shared components, unarmed tasks only. All eight stand on their pages as plain shapes and move.
 - One law of flight for six aircraft, one of driving for two vehicles, one part for what they do by themselves ([how they move](78-drones/how-they-move.md)). Range and time in the air held against four real machines.
@@ -3358,4 +3360,4 @@ one with the keys, 7.9 t in 32 s; no page errors. Nobody has tried a real contro
 - The same night: the heavy lifter, the inspection quadcopter, the first-person-view drone, the caged inspection drone, the supply carrier, the scout and the two aircraft with wings got their fine detail (outline, names and joints unchanged), and blades can have curved edges (`soft` in `generator/rotor.ts`).
 - The first full check failed in three places, none of them a machine: one test used an old form of a call, and two browser checks had only ever met one steered machine. Repaired, and each run again whole.
 - The owner approved the eight outlines in the morning. On the supply carrier the battery packs met the rear board by 10 mm when it hung down: they are 2 cm lower and 4 cm deeper now, of the same volume, and clear it by 10 mm.
-- Not released. Two fresh reviews and a passed full check are still to come ([overview](78-drones/overview.md), [how it was done](78-drones/how-it-was-done.md), [lessons](78-drones/lessons.md)).
+- Still to come: two fresh reviews, the turning motors of the inspection quadcopter, the lifter's night dress. Leitbild does not hold the eight fact sheets yet: its branch `drones` has to be merged there before the library is copied from it again ([overview](78-drones/overview.md), [how it was done](78-drones/how-it-was-done.md), [lessons](78-drones/lessons.md)).
