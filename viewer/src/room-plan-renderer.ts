@@ -268,7 +268,7 @@ export class RoomPlan {
     const { scene, releases, models, selected, member } = this.drawing;
     this.layout();
     const { room } = scene, { width: w, depth: d } = room, s = this.scale, P = this.pixel;
-    const [left, bottom] = P(0, 0), [right, top] = P(w, d);
+    const [left, bottom] = P(0, 0);
     const outline = roomOutline(room), rooms = floorRooms(scene), openings = rooms.flatMap(r => r.openings.filter(o => r.own.has(o.wall.id)));
     const content = document.createDocumentFragment();
     this.svg.setAttribute("viewBox", `0 0 ${this.width} ${this.height}`);
@@ -346,14 +346,16 @@ export class RoomPlan {
       }
     }
     // the dimensions outside the walls, however thick they are
-    // each room's width above it; the depth of the first on its left, of the one furthest east on its right
-    // the floor's width and depth (one room: the room's, as before), and each room's name when there are several
+    // the floor's width and depth (one room: the room's, as before), and each room's name when there are several, just
+    // inside the west end of its north edge (an outline's box corner may lie outside its floor)
     {
       const clear = -29 - Math.max(0, ...rooms.flatMap(r => r.walls.map(x => x.thickness))) * s, [x0, y0, x1, y1] = floorBox(rooms), [l, b] = P(x0, y0), [rt, tp] = P(x1, y1);
       content.append(this.dimension([l, tp], [rt, tp], clear, format(x1 - x0)), this.dimension([l, tp], [l, b], clear, format(y1 - y0), true));
-      if (rooms.length > 1) for (const r of rooms) { const [rl, , , rtp] = r.box, [x, y] = P(rl, rtp); content.append(element("text", { x: x + 12, y: y + 17, class: "rv-room-name" }, r.name.toUpperCase())); }
+      if (rooms.length > 1) for (const r of rooms) {
+        const north = r.outline.filter(p => Math.abs(p[1] - r.box[3]) < tol), west = Math.min(...north.map(p => p[0])), [x, y] = P(west, r.box[3]);
+        content.append(element("text", { x: x + 12, y: y + 17, class: "rv-room-name" }, r.name.toUpperCase()));
+      }
     }
-    void left; void right; void bottom; void top; void w; void d;
     if (!scene.assets.length) {
       const mid = P(w/2, d/2);
       content.append(label([mid[0],mid[1]-9], "FLOOR AREA", "rv-area-title"),
