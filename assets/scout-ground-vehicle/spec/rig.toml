@@ -8,14 +8,14 @@
 # here), the mast's first tube (J_mast; the two others follow, each as far) and the head (J_head_pan, J_head_tilt). The belts are still.
 # The case it can carry is C_load_case, its origin the middle of its underside, the point that meets D_load; here it stands beside the machine.
 #
-# This is the plain form: right size, places and outline, all joints, no fine detail, no marks. What is left out: work/drones/looks/scout-ground-vehicle.md.
+# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out, marks and dirt among it: work/drones/looks/scout-ground-vehicle.md.
 
 asset = "scout-ground-vehicle"
 title = "Scout ground vehicle"
 frame = "Metres, right-handed, Z up. The origin is on the ground under the middle; X points forward, Y to the left."
 groups = ["body", "tracks", "mast"]
 stage = { min = [-0.9, -1.4, -0.05], max = [1.1, 0.6, 1.6] }
-budget = { equal_once = true, primitives = 40 }
+budget = { equal_once = true, primitives = 43 }   # the usual limit is 80
 
 [materials]
 # Warm light shell over near-black hull and belts; orange is what a hand moves.
@@ -26,6 +26,8 @@ wheel_dark   = { color = "#4b4f52", metallic = 0.4, roughness = 0.50 }   # worn 
 mast_satin   = { color = "#1f2224", metallic = 0.3, roughness = 0.36 }   # the outermost tube
 tube_satin   = { color = "#4f5457", metallic = 0.5, roughness = 0.34 }   # the tubes that slide, a little brighter
 gloss_black  = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # windows, scanner drum, small cameras
+lens_glass   = { color = "#262c3f", metallic = 0.50, roughness = 0.10 }   # coated glass of the day camera
+screw_steel  = { color = "#a3a6a8", metallic = 0.8, roughness = 0.40 }   # small bright screws
 heat_window  = { color = "#4a4038", metallic = 0.6, roughness = 0.22 }   # dark bronze, never like clear glass
 hand_orange  = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # latches, handles, flipper pins, the cassette's lever
 battery_dark = { color = "#414548", metallic = 0.0, roughness = 0.65 }

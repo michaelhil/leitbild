@@ -27,6 +27,11 @@ dish = { value = [0.80, 0.68, 0.45, 0.30], unit = "ratio", range = 0.05, class =
 hub = { value = [0.006, 0.012], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how far a hub stands out, and the axle's radius." }
 brackets = { value = [[0.25, 0.21], [-0.10, 0.23]], unit = "m", range = 0.03, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: two blocks between hull and plate [ahead, height]." }
 bracket = { value = [0.06, 0.05], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own [long, high]." }
+slots = { value = [[-0.005, 0.235, 0.10, 0.036], [0.135, 0.215, 0.09, 0.036]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: slots milled through the plate [ahead, height, length, width]." }
+bolts = { value = [[-0.10, 0.288], [-0.02, 0.284], [0.06, 0.278]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bolts along its upper edge [ahead, height]." }
+bolt = { value = [0.013, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: one of them [across flats, height]." }
+nuts = { value = [0.49, 0.009, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: screws that hold a wheel's outer disc [their circle as a share of the wheel's radius, across flats, height]." }
+nut_count = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: on each wheel." }
 
 [drive]
 wheel = { value = [0.025, 0.03, 0.01], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [half its width, radius of its hub, how far that stands out]." }
@@ -45,3 +50,6 @@ plate = { value = [0.036, 0.004], unit = "m", range = 0.01, class = "assumed", b
 hole = { value = [0.25, 0.20, 0.05], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: one long round-ended hole [its middle ahead, length, height]." }
 pin = { value = [0.045, 0.006, 0.014, 0.013], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the hub, and the orange pin in it [radius and height of each]; the pin ends inside the belt's width." }
 swing = { value = [-60, 180], unit = "deg", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact flipper-range: pressed down, and laid back along the track." }
+screw = { value = [0.004, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bright screws in its plate [radius, height]." }
+screws = { value = [[0.16, 0.048], [0.25, 0.044], [0.34, 0.040]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a row over the long hole and one under it [ahead, from the middle]." }
+ring = { value = [0.072, 6], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: and some round the hub [from the axis, how many]." }

@@ -12,6 +12,11 @@ foot = { value = [0.10, 0.025], unit = "m", range = 0.01, class = "assumed", bas
 travel = { value = 0.55, unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: each inner tube slides so far; three times that is the component's travel of 1.65." }
 
 # all from the point in which the head turns and tilts
+web = { value = [0.092, 0.006, 0.045], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: four upright webs between the outer tube and its ring [how far they reach from the axis, thickness, height over the ring]." }
+screw = { value = [0.084, 0.011, 0.008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: eight screws in the ring, standing proud [from the axis, across flats, height]." }
+line = { value = [0.0012, 0.006], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a raised line round each collar [how far it stands out, height]." }
+knob = { value = [0.007, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the knob that clamps a collar, behind [radius, how far it stands out]." }
+
 [head]
 height = { value = 1.35, unit = "m", label = "Camera head above the ground, mast down", range = 0.03, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact camera-height, its first number." }
 block = { value = [0.14, 0.11, -0.15, 0.13], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the middle block [deep, wide, from, to]." }
@@ -27,9 +32,18 @@ spot = { value = [0.06, 0.026, 0.07, 0.021], unit = "m", range = 0.01, class = "
 pan = { value = 180, unit = "deg", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact camera-pan: it turns without end, the joint takes half a turn each way." }
 tilt = { value = [-60, 90], unit = "deg", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact camera-tilt." }
 across = { value = 62, unit = "deg", range = 5, fact = "view-widest", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: the day camera at its widest." }
+ribs = { value = [0.0025, 0.007], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs round its base [how far they stand out, height]." }
+rib_count = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: of them." }
+hood = { value = [0.030, 0.104, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a small roof over each pod's window [how far out, width, thickness]." }
+fins = { value = [0.009, 0.0035, 0.092], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cooling fins behind each pod [how far they stand out, thickness, height]." }
+fin_count = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: on each." }
+spot_fins = { value = [0.003, 0.003, 0.008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rings round the spot lamp [how far they stand out, thickness, from one to the next]." }
+spot_fin_count = { value = 4, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: of them, from its rear end." }
+spot_cable = { value = [0.003, 0.022, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its cable, up into the pod [radius, how far it goes back, radius of its bend]." }
 
 [scanner]
 drum = { value = [0.34, 0.685, 0.0425, 0.07], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own [ahead, underside, radius, height]." }
 plates = { value = [0.045, 0.012], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: base below and cap above [radius, height of each]." }
 post = { value = 0.016, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: radius." }
 hoop = { value = [0.15, 0.80, 0.0125, 0.06], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: a tube that keeps branches off [half its width, height of its top, radius, radius of the bends]." }
+foot = { value = [0.021, 0.010], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the blocks the hoop stands in [radius, height]." }
