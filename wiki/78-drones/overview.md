@@ -55,7 +55,8 @@ How they move, and what they do by themselves, is on [its own page](how-they-mov
 
 ## What is still open
 
-- A number plate on the inspection quadcopter, which sets the standard for the others: it has turning spoked motors and signs of use now, and so have the heavy lifter, the first-person drone and the caged drone (none of it released). The other four have neither.
+- Whether the machines carry made-up numbers. The heavy lifter has one, the inspection quadcopter's plate waits for the owner's answer.
+- A release of what was done since the first one: all eight show signs of use, five have turning spoked motors (the other three have none to show), and the worst faults a fresh reviewer found are mended ([how it was done](how-it-was-done.md)). It is on the branch `drones` and not on the public site.
 - The night dress of the heavy lifter.
 - A view of many at once. One processor carries a hundred of the aircraft easily (see [how they move](how-they-move.md)), but the picture of a swarm belongs to Fieldwork and is not built.
 - A real drone pilot's judgement, above all of the two winged ones.
