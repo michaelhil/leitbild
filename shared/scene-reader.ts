@@ -9,7 +9,7 @@ import type { JointValue } from "./pose.ts";
 import type { PersonState } from "./person-state.ts";
 import type { RoomPerson } from "./room.ts";
 import type { SceneContent } from "./room-content.ts";
-import { clean, outlineProblem, roomShape, type ShapeOpening, type ShapeWall, type XY } from "./room-shape.ts";
+import { clean, outlineProblem, roomOutline, roomShape, sideOf, type ShapeOpening, type ShapeWall, type XY } from "./room-shape.ts";
 import { wallId, type OpeningPart, type RoomPart, type SceneConnection, type TrayPart, type WallPart } from "./scene.ts";
 import type { SceneView, ViewAsset } from "./scene-view.ts";
 
@@ -18,7 +18,16 @@ type Raw = Record<string, any>;
 export interface Told { readonly version: number; readonly design?: Record<string, unknown>; readonly runs?: Readonly<Record<string, unknown>>; readonly waiting?: { readonly lamps?: Readonly<Record<string, unknown>>; readonly shows?: Readonly<Record<string, unknown>> }; readonly unread?: { readonly content: unknown } }
 /** One room of a scene. Its walls and openings are in its own frame, which stands at "pose" in the scene. A wall two rooms
  *  share is in both, under its one id, and so are the doors in it, each seen from its own side. */
-export interface RoomView { id: string; label?: string; pose: Pose; room: RoomPart; walls: ShapeWall[]; openings: ShapeOpening[] }
+export interface RoomView {
+  id: string; label?: string; pose: Pose; room: RoomPart; walls: ShapeWall[]; openings: ShapeOpening[];
+  /** The same in the scene's metres (x east, y north, the walls named by the scene's compass): the floor's corners and the
+   *  box round them, the walls, the openings. */
+  floor: { outline: XY[]; box: [number, number, number, number]; walls: ShapeWall[]; openings: ShapeOpening[] };
+  /** The walls this room draws, with their doors and windows: those no room before it lists. */
+  own: string[];
+  /** Each wall it shares, with the other room. */
+  shares: { wall: string; room: string }[];
+}
 
 /** How a source of content is named among the things. */
 export const SHOWN = "shown.";
@@ -36,7 +45,17 @@ function roomOf(p: Placed, all: ReadonlyMap<string, Placed>): { view: RoomView; 
   // A malformed outline gives no walls: whoever checks the scene says why.
   const shape = room.outline !== undefined && outlineProblem(room.outline, room.width, room.depth) ? { walls: [], openings: [] } : roomShape(room);
   for (const w of shape.walls) w.id = names[w.index] ?? w.id;
-  return { names, view: { id: p.id, ...(label(p) !== undefined && { label: label(p)! }), pose: p.pose!, room, walls: shape.walls, openings: shape.openings } };
+  const floor = { outline: [], box: [0, 0, 0, 0], walls: [], openings: [] } as RoomView["floor"];
+  return { names, view: { id: p.id, ...(label(p) !== undefined && { label: label(p)! }), pose: p.pose!, room, walls: shape.walls, openings: shape.openings, floor, own: [], shares: [] } };
+}
+/** A room's floor, walls and openings brought out of its frame into the scene's. */
+function floorOf(v: RoomView): RoomView["floor"] {
+  const turn = ((v.pose.turn ?? 0) * Math.PI) / 180, c = Math.cos(turn), s = Math.sin(turn), [px, py] = v.pose.pos;
+  const dir = (p: XY): XY => [clean(c * p[0] - s * p[1]), clean(s * p[0] + c * p[1])], at = (p: XY): XY => [clean(px + c * p[0] - s * p[1]), clean(py + s * p[0] + c * p[1])];
+  const walls = v.walls.map((w) => { const inward = dir(w.inward); return { ...w, a: at(w.a), b: at(w.b), along: dir(w.along), inward, name: sideOf(inward) }; });
+  const openings = v.openings.map((o) => ({ ...o, a: at(o.a), b: at(o.b), wall: walls.find((w) => w.index === o.wall.index) ?? o.wall }));
+  const outline = (v.walls.length ? roomOutline(v.room) : []).map(at), xs = outline.map((p) => p[0]), ys = outline.map((p) => p[1]);
+  return { outline, walls, openings, box: outline.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : [px, py, px, py] };
 }
 /** An opening of a shared wall as the second room sees it: its two ends brought into that room's frame and along its wall. */
 function fromBehind(o: ShapeOpening, owner: RoomView, other: RoomView, wall: ShapeWall): ShapeOpening {
@@ -51,20 +70,27 @@ function meets(a: RoomView, wa: ShapeWall, b: RoomView, wb: ShapeWall): boolean 
   const along = (x: readonly number[]) => (x[0]! - wb.a[0]) * wb.along[0] + (x[1]! - wb.a[1]) * wb.along[1], off = (x: readonly number[]) => (x[0]! - wb.a[0]) * wb.inward[0] + (x[1]! - wb.a[1]) * wb.inward[1];
   return along(p) > along(q) && Math.abs(off(p) - off(q)) <= MEETS && off(p) <= MEETS && off(p) >= -APART && Math.min(along(p), wb.length) - Math.max(along(q), 0) > MEETS;
 }
+/** Which room draws each wall and holds its doors and windows: the first, in the scene's order, that lists it; a later one
+ *  shares it. The one place this is said (shared/scene-form.ts asks it too). */
+export function drawnBy(rooms: readonly { id: string; walls: readonly string[] }[]): Map<string, string> {
+  const by = new Map<string, string>();
+  for (const r of rooms) for (const w of r.walls) if (!by.has(w)) by.set(w, r.id);
+  return by;
+}
+/** Every room, in the scene's order; a room that shares a wall sees its doors and windows from behind. */
 function roomsOf(all: ReadonlyMap<string, Placed>): { rooms: RoomView[]; problems: string[] } {
-  const rooms: RoomView[] = [], problems: string[] = [], owner = new Map<string, { room: RoomView; wall: ShapeWall }>();
-  for (const p of all.values()) if (p.is === "room" && p.pose) {
-    const { view, names } = roomOf(p, all);
-    names.forEach((name, k) => {
-      const wall = view.walls[k], first = owner.get(name);
-      if (!wall) return;
-      if (!first) { owner.set(name, { room: view, wall }); return; }
-      view.openings = view.openings.map((o) => o.wall === wall ? fromBehind(first.room.openings.find((x) => x.id === o.id)!, first.room, view, wall) : o);
-      if (!meets(first.room, first.wall, view, wall)) problems.push(name + " is a wall of " + first.room.id + " and of " + view.id + ", but their two sides do not meet");
-    });
-    rooms.push(view);
-  }
-  return { rooms, problems };
+  const read = [...all.values()].filter((p) => p.is === "room" && p.pose).map((p) => roomOf(p, all)), problems: string[] = [];
+  const by = drawnBy(read.map(({ view, names }) => ({ id: view.id, walls: names })));
+  for (const { view, names } of read) names.forEach((name, k) => {
+    const owner = read.find((r) => r.view.id === by.get(name))!, wall = view.walls[k], theirs = owner.view.walls[owner.names.indexOf(name)];
+    if (owner.view === view) { view.own.push(name); return; }
+    view.shares.push({ wall: name, room: owner.view.id }); owner.view.shares.push({ wall: name, room: view.id });
+    if (!wall || !theirs) return;
+    view.openings = view.openings.map((o) => o.wall === wall ? fromBehind(owner.view.openings.find((x) => x.id === o.id && x.wall === theirs)!, owner.view, view, wall) : o);
+    if (!meets(owner.view, theirs, view, wall)) problems.push(name + " is a wall of " + owner.view.id + " and of " + view.id + ", but their two sides do not meet");
+  });
+  for (const { view } of read) view.floor = floorOf(view);
+  return { rooms: read.map((r) => r.view), problems };
 }
 
 /** The view of a scene. "build": the build a component's edition stands for here ("desk@2"); a scene follows the library, so

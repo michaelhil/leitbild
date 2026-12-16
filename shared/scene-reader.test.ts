@@ -29,6 +29,19 @@ test("two rooms share a wall, and the door in it is seen from both sides", () =>
   expect(v.room.width).toBe(6); expect(v.openings.map((o) => o.id)).toEqual(["window-1", "door-1"]); expect(v.walls.map((w) => w.id)).toEqual(["a-south", "between", "a-north", "a-west"]);
 });
 
+test("each room in the scene's metres: the first that lists a wall draws it, the other shares it", () => {
+  const [a, b] = viewScene(floor(), told, build).rooms;
+  expect([a!.own, b!.own]).toEqual([["a-south", "between", "a-north", "a-west"], ["b-south", "b-east", "b-north"]]);
+  expect([a!.shares, b!.shares]).toEqual([[{ wall: "between", room: "room-b" }], [{ wall: "between", room: "room-a" }]]);
+  expect(b!.floor.box).toEqual([6.1, 0, 9.1, 4]); expect(b!.floor.outline[0]).toEqual([6.1, 0]);
+  const door = b!.floor.openings.find((o) => o.id === "door-1")!;
+  expect([door.a, door.b, door.wall.name]).toEqual([[6.1, 1.9], [6.1, 1], "west"]);
+  // Turned half round and standing on the far corner, the second room's own east wall is the scene's west one.
+  const s = floor(9.1, 180); (s.parts["room-b"]!.at as { pos: number[] }).pos[1] = 4; (s.parts["room-b"]!.set as { walls: unknown }).walls = walls("b-south", "between", "b-north", "b-east");
+  const [, t] = viewScene(s, told, build).rooms, v = viewScene(s, told, build);
+  expect(v.problems).toEqual([]); expect([t!.walls[1]!.name, t!.floor.walls[1]!.name]).toEqual(["east", "west"]); expect(t!.floor.box).toEqual([6.1, 0, 9.1, 4]);
+});
+
 test("a shared wall whose sides do not meet is told", () => {
   for (const s of [floor(9), floor(5), floor(6.1, 90)]) expect(viewScene(s, told, build).problems).toEqual(["between is a wall of room-a and of room-b, but their two sides do not meet"]);
 });

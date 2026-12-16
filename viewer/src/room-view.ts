@@ -694,7 +694,7 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
     },
     /** The selected part of a workstation moves alone in the plan (the panel's switch), outlined alone; Alt reverses it. */
     setPlaceAlone(on:boolean) { if (on!==placeAlone) { placeAlone=on; paint("look"); } },
-    /** Several rooms, prototype: the room whose card the panel shows. */
+    /** The room whose card the panel shows (the plan outlines it while nothing else is picked). */
     setRoom(id:string|undefined) { if (id!==chosenRoom) { chosenRoom=id; paint("look"); } },
     setView, focusAsset, focusedAsset:()=>focused,
     getView():RoomViewMode { return mode; },

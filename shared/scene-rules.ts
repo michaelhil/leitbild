@@ -102,7 +102,7 @@ export function formProblems(scene: SceneDoc): string[] {
       if (p.label !== undefined && !text(p.label)) say("label is a text");
     }
   }
-  if (rooms < 1) out.push("a scene has a room (prototype: none is not drawn yet)");
+  if (rooms < 1) out.push("a scene has at least one room");
   if (seen > PEOPLE_MAX) out.push("more than " + PEOPLE_MAX + " people");
   const locked = new Set<string>(), lock: unknown = scene.lock;
   if (!Array.isArray(lock)) out.push("lock is a list of { id, digest }");

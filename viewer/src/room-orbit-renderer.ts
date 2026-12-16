@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { floorBox, floorRooms, type FloorRoom } from "./room-floor.ts";
+import { floorBox } from "./room-floor.ts";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { PERSON_SELECTION, effectiveLighting, mergeLights } from "../../shared/room.ts";
@@ -17,6 +17,7 @@ const DAY = LIGHTING.daylight, LIT = LIGHTING.lighting_view;
 const MAX_CEILING_LIGHTS = 12;
 import { insideRoom, outlineOutside, roomChords, ROOM_RULES, shapeRuns, wallRunOn, type RoomWall } from "../../shared/room-shape.ts";
 import type { SceneView } from "../../shared/scene-view.ts";
+import type { RoomView } from "../../shared/scene-reader.ts";
 import { roomPoint, type RoomPoint, type RoomRelease } from "../../shared/room.ts";
 import type { CameraPreset, OrbitCamera, RoomViewLink } from "./room-camera-state.ts";
 import type { Drawing, RoomViewCallbacks } from "./room-plan-renderer.ts";
@@ -511,7 +512,7 @@ export class RoomOrbit {
       const metres = (cam.top - cam.bottom) / cam.zoom * dt * fast;
       const step = right.multiplyScalar(s.move[0] * P.move * metres).addScaledVector(ahead, -s.move[1] * P.move * metres);
       step.y = s.rise * P.rise * metres;
-      const [x0, y0, w, d] = floorBox(floorRooms(this.drawing.scene)), h = this.drawing.scene.room.height, m = P.margin, t = c.target;
+      const [x0, y0, w, d] = floorBox(this.drawing.scene.rooms), h = this.drawing.scene.room.height, m = P.margin, t = c.target;
       const goal = t.clone().add(step);
       goal.set(THREE.MathUtils.clamp(goal.x, x0 - m, w + m), THREE.MathUtils.clamp(goal.y, 0, h), THREE.MathUtils.clamp(goal.z, -d - m, -y0 + m));
       const moved = goal.sub(t);
@@ -785,7 +786,7 @@ export class RoomOrbit {
     this.stopGlide();
     this.leaveEye();
     this.furniture.updateMatrixWorld(true);
-    const [x0, y0, x1, y1] = floorBox(floorRooms(this.drawing.scene)), h = Math.max(...this.drawing.scene.rooms.map(r => r.room.height));
+    const [x0, y0, x1, y1] = floorBox(this.drawing.scene.rooms), h = Math.max(...this.drawing.scene.rooms.map(r => r.room.height));
     const focus=this.drawing.scene.assets.find(i=>i.id===this.drawing!.focused);
     let bounds:THREE.Box3,waitForOperator=false;
     if (focus) {
@@ -995,16 +996,15 @@ export class RoomOrbit {
   settled() { this.warmCabling(); }
   private buildRoom(v: Pick<SceneView, "rooms">) {
     clearObjects(this.room); this.wallGroups.length = 0; this.roomBuilt = true; this.roomKey = {};
-    // several rooms, prototype: each in its own frame, each wall built once
-    const floor = floorRooms(v);
-    floor.forEach((f, k) => { const g = new THREE.Group(); g.position.copy(world([f.view.pose.pos[0], f.view.pose.pos[1], 0])); g.rotation.y = (f.view.pose.turn ?? 0) * Math.PI / 180; this.room.add(g); this.buildOne(g, f, k === 0); });
-    const [x0, y0, x1, y1] = floorBox(floor), top = Math.max(...floor.map(f => f.view.room.height)), far = Math.max(x1 - x0, y1 - y0, top);
+    // every room in its own frame, where it stands; each wall built once, by the room that draws it (RoomView.own)
+    v.rooms.forEach((f, k) => { const g = new THREE.Group(); g.position.copy(world([f.pose.pos[0], f.pose.pos[1], 0])); g.rotation.y = (f.pose.turn ?? 0) * Math.PI / 180; this.room.add(g); this.buildOne(g, f, k === 0); });
+    const [x0, y0, x1, y1] = floorBox(v.rooms), top = Math.max(...v.rooms.map(f => f.room.height)), far = Math.max(x1 - x0, y1 - y0, top);
     this.shadow.target.position.set((x0+x1)/2,0,-(y0+y1)/2);
     this.shadow.position.copy(this.shadow.target.position).add(new THREE.Vector3(-far,far*1.8,far*.6));
     this.fitKeyShadow(x0,y0,x1,y1,top);
   }
-  private buildOne(into: THREE.Group, f: FloorRoom, first: boolean) {
-    const v = f.view, r = v.room;
+  private buildOne(into: THREE.Group, v: RoomView, first: boolean) {
+    const r = v.room;
     const {width:w, depth:d, height:h} = r;
     const longest = Math.max(w,d,h);
     // Each wall's thickness, and each opening's sill and head, are the scene's or by the rule (roomShape, runtime-scene.toml [room]).
@@ -1026,11 +1026,11 @@ export class RoomOrbit {
       mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); mesh.receiveShadow = true; g.add(mesh);
     };
     for (const wall of walls) {
-      if (!f.own.has(wall.id)) continue;
+      if (!v.own.includes(wall.id)) continue;
       const g = new THREE.Group();
       g.position.copy(world([wall.a[0], wall.a[1], 0])); g.rotation.y = Math.atan2(wall.along[1], wall.along[0]);
       // a wall between two rooms always shows; an outer one while the camera is on its inner side (in scene metres)
-      const outer = f.shares.some(x => x.wall.id === wall.id) ? undefined : f.walls.find(x => x.id === wall.id);
+      const outer = v.shares.some(x => x.wall === wall.id) ? undefined : v.floor.walls.find(x => x.id === wall.id);
       if (outer) this.wallGroups.push({ wall: outer, group: g }); into.add(g);
       // the outer corners are closed by running each wall on to where its outer face meets its neighbour's (wallRunOn)
       const t = wall.thickness, [before, after] = wallRunOn(walls, wall.index);
@@ -1052,7 +1052,7 @@ export class RoomOrbit {
     const edge = (wall: RoomWall, s: number, z: number, inwardBy = 0) => world([wall.a[0] + wall.along[0] * s + wall.inward[0] * inwardBy, wall.a[1] + wall.along[1] * s + wall.inward[1] * inwardBy, z]);
     const doors = v.openings.filter(o => o.kind === "door");
     for (const wall of walls) for (const [from, to] of shapeRuns({ openings: doors }, wall)) into.add(line([edge(wall, from, .006), edge(wall, to, .006)], 0x728176));
-    for (const door of doors.filter(o => f.own.has(o.wall.id))) {
+    for (const door of doors.filter(o => v.own.includes(o.wall.id))) {
       const swing = (hinge: number, radius: number, sense: 1 | -1) => {
         const arc: THREE.Vector3[] = [];
         for (let i=0;i<=32;i++) { const angle=i*Math.PI/64; arc.push(edge(door.wall, hinge + sense * radius * Math.cos(angle), .007, radius * Math.sin(angle))); }
