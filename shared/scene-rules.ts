@@ -5,7 +5,7 @@ import { ends } from "./components/src/place.ts";
 import { HEX as DIGEST } from "./components/src/release.ts";
 import { CABLING_LIMITS, CABLING_PATTERNS } from "./room-cabling.ts";
 import { outlineProblem } from "./room-shape.ts";
-import { FLOOR, PART_ID, PART_ID_MAX, plain, reserved, ROOM, sceneTree, wallId, type SceneDoc } from "./scene.ts";
+import { FLOOR, PART_ID, PART_ID_MAX, plain, reserved, sceneTree, type SceneDoc } from "./scene.ts";
 import { ROOM_PEOPLE_MAX as PEOPLE_MAX } from "./room.ts";
 import { aimForm, aimTarget } from "./person-aims.ts";
 
@@ -15,7 +15,7 @@ const vec3 = (x: unknown): x is [number, number, number] => Array.isArray(x) && 
 const ASSET = ["is", "label", "at", "pose", "parts"], PERSON = ["kind", "label", "state", "drawn_by", "aims", "at"];
 const KEYS: Record<string, string[]> = {
   workstation: ["kind", "label", "at", "parts"],
-  room: ["kind", "label", "width", "depth", "height", "outline", "raised_floor", "wall_thickness", "parts"],
+  room: ["kind", "label", "at", "walls", "width", "depth", "height", "outline", "raised_floor", "wall_thickness", "parts"],
   wall: ["kind", "thickness", "parts"], door: ["kind", "label", "at", "width", "height", "sill"], window: ["kind", "label", "at", "width", "height", "sill"],
   tray: ["kind", "way", "label", "points", "section", "carries"], person: PERSON,
 };
@@ -77,16 +77,15 @@ export function formProblems(scene: SceneDoc): string[] {
       if (!plain(p.parts) || !Object.keys(p.parts).length) say("a workstation holds at least one asset");
     } else if (kind === "room") {
       rooms++;
-      if (id !== ROOM) say("the room's id is " + ROOM);
       if (!finite(p.width, p.depth, p.height) || !(p.width > 0 && p.depth > 0 && p.height > 0)) say("width, depth and height are metres above 0");
       if (p.wall_thickness !== undefined && !(finite(p.wall_thickness) && p.wall_thickness > 0)) say("wall_thickness is metres above 0");
       if (p.raised_floor !== undefined && !(plain(p.raised_floor) && finite(p.raised_floor.void) && p.raised_floor.void >= 0 && Object.keys(p.raised_floor).length === 1)) say("raised_floor is { void: <metres> }");
       // the outline's form first (an empty list, a text, a point that is no pair: one message each), then one wall per edge
       const bad = p.outline === undefined ? null : outlineProblem(p.outline, p.width, p.depth);
       if (bad) say(bad);
-      const n = p.outline === undefined ? 4 : Array.isArray(p.outline) ? p.outline.length : 0, walls = Object.keys(plain(p.parts) ? p.parts : {});
-      if (!bad && (walls.length !== n || walls.some((w, k) => w !== wallId(k)))) say("the room has one wall per edge, wall-0 to wall-" + (n - 1) + ", in order");
-      if (p.at !== undefined) say("the room is not placed: it is the frame everything else is in");
+      const n = p.outline === undefined ? 4 : Array.isArray(p.outline) ? p.outline.length : 0, walls: unknown[] = Array.isArray(p.walls) ? p.walls : Object.keys(plain(p.parts) ? p.parts : {});
+      if (!bad && walls.length !== n) say("the room has one wall per edge, in order");
+      if (p.at !== undefined && !(plain(p.at) && vec3(p.at.pos))) say("a room's place is at = { pos: [x, y, 0], turn }");
     } else if (kind === "wall") {
       if (p.thickness !== undefined && !(finite(p.thickness) && p.thickness > 0)) say("thickness is metres above 0");
     } else if (kind === "door" || kind === "window") {
@@ -103,7 +102,7 @@ export function formProblems(scene: SceneDoc): string[] {
       if (p.label !== undefined && !text(p.label)) say("label is a text");
     }
   }
-  if (rooms !== 1) out.push("a scene has exactly one room");
+  if (rooms < 1) out.push("a scene has a room (prototype: none is not drawn yet)");
   if (seen > PEOPLE_MAX) out.push("more than " + PEOPLE_MAX + " people");
   const locked = new Set<string>(), lock: unknown = scene.lock;
   if (!Array.isArray(lock)) out.push("lock is a list of { id, digest }");

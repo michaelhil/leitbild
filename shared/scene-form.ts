@@ -42,7 +42,8 @@ export function toScene(doc: SceneDoc): { scene: Scene; beside: Beside } {
     if (is !== undefined) { const { pose, ...rest } = x; if (Object.keys(rest).length) throw new Error(id + ": no place for " + Object.keys(rest).join(", ")); const [type, edition] = split(is); return out(type, { ...edition, ...pose, ...ofThing(id) }); }
     if (kind === "person") { const { state: { preset, aims: there, ...state }, drawn_by, aims = there } = x; return out("person", { ...state, ...(preset !== null && { preset }), ...(drawn_by && { drawn_by: split(drawn_by)[0] }), ...(aims && { reaches: reachesOf(aims, parent) }) }); }
     // Its walls are things of the floor, named for life; the room lists them, one for each edge, and another room may list one too.
-    if (kind === ROOM) return { is: ROOM, ...(label !== undefined && { label }), at: { pos: [0, 0, 0] }, set: { ...x, walls: Object.keys(parts).map((to) => ({ to })), ...(ceiling && { ceiling }) } } as Thing;
+    // (several rooms, prototype: a room may stand elsewhere, and list a wall another room holds)
+    if (kind === ROOM) { const { walls: order, ...y } = x; return { is: ROOM, ...(label !== undefined && { label }), at: at ?? { pos: [0, 0, 0] }, set: { ...y, walls: ((order as string[] | undefined) ?? Object.keys(parts)).map((to) => ({ to })), ...(ceiling && { ceiling }) } } as Thing; }
     return out(kind === "tray" ? "cable-way" : kind, x);
   };
   const table = (parts: Raw, parent?: string): Record<string, Thing> => Object.fromEntries(Object.entries(parts).flatMap(([id, p]) => [[id, thing(id, p, parent)], ...(p.kind === ROOM ? Object.entries(p.parts as Raw).map(([w, x]) => [w, thing(w, x)]) : [])]));
@@ -61,13 +62,16 @@ export function toDoc(scene: Scene, beside: Beside, lock: readonly Pin[]): Scene
   const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { to, view }]) => [k, { source: to.slice(SHOWN.length), ...(view !== undefined && { view }) }]));
   const shows: Raw = Object.fromEntries(Object.entries(beside.waiting?.shows ?? {}).map(([id, on]) => [id, pictures(on as Raw)]));
   let ceiling: Raw | undefined;
+  const held = new Set<string>();
   const part = (id: string, t: Thing, parent?: string): Raw => {
     const x = { ...t.set } as Raw, label = t.label === undefined ? {} : { label: t.label }, at = t.at ? { at: t.at } : {}, inner = t.parts ? { parts: table(t.parts, id) } : {};
     if (t.is === "person") { const { drawn_by, reaches, ...state } = x, station = drawn_by ? undefined : parent, aims = reaches && { aims: aimsOf(reaches, station) }; return { kind: "person", ...label, state: { ...state, preset: state.preset ?? null, ...(station && aims) }, ...(drawn_by && { drawn_by: release(drawn_by) }), ...(!station && aims), ...at }; }
     if (t.is === ROOM) {
       const { ceiling: lights, walls, ...room } = x;
       ceiling = lights;
-      return { kind: ROOM, ...label, ...room, parts: Object.fromEntries(walls.map(({ to }: { to: string }) => [to, part(to, scene.parts[to]!)])) };
+      const names = walls.map(({ to }: { to: string }) => to), own = names.filter((n: string) => !held.has(n)); for (const n of own) held.add(n);
+      const placed = t.at && (t.at.pos.some((n) => n !== 0) || t.at.turn) ? { at: t.at } : {};
+      return { kind: ROOM, ...label, ...placed, ...room, ...(own.length < names.length && { walls: names }), parts: Object.fromEntries(own.map((to: string) => [to, part(to, scene.parts[to]!)])) };
     }
     if (t.is === "cable-way") return { kind: "tray", ...label, ...x };
     if ((DRAWN as readonly string[]).includes(t.is)) return { kind: t.is, ...label, ...at, ...x, ...inner };
