@@ -1,8 +1,7 @@
 // The rules of a scene's tree that need no library: checked on every write and on import, and a stored file that fails them
 // opens read-only with the reason (DESIGN-v6 section 1). A malformed file is reported, never thrown on. What needs the
-// installed releases (the lock's releases, the frames and ports they offer, poses, seats) the server checks against them.
+// library (the frames and ports its components offer, poses, seats) the server checks against it.
 import { ends } from "./components/src/place.ts";
-import { HEX as DIGEST } from "./components/src/release.ts";
 import { CABLING_LIMITS, CABLING_PATTERNS } from "./room-cabling.ts";
 import { outlineProblem } from "./room-shape.ts";
 import { FLOOR, PART_ID, PART_ID_MAX, plain, reserved, ROOM, sceneTree, wallId, type SceneDoc } from "./scene.ts";
@@ -24,7 +23,7 @@ const WHERE: Record<string, string[]> = { "": ["asset", "workstation", "tray", "
 // (`aims`: targets in the room), and a person's at a station (its state's: member ids of the station). Each limb's forms are
 // the one table the commands' schema is made from (shared/person-aims.ts AIM_FORMS, REVIEW-D-2 I-A), so what a command
 // writes reads back; so are the targets' shapes (AIM_TARGETS, REVIEW-D-3 m-2).
-function aimsProblem(aims: unknown, state: boolean): string | undefined {
+export function aimsProblem(aims: unknown, state: boolean): string | undefined {
   if (!plain(aims)) return "a table";
   const target = (t: unknown) => aimTarget(t, state ? "state" : "aims", text);
   for (const [k, v] of Object.entries(aims)) {
@@ -37,7 +36,7 @@ const JOINT = (v: unknown) => Array.isArray(v) ? v.length === 3 && v.every(x => 
 
 /** Why a scene's tree breaks the form's rules: every problem, in walk order (empty: none). */
 export function formProblems(scene: SceneDoc): string[] {
-  const out: string[] = [], t = sceneTree(scene), folded = new Map<string, string>(), uses = new Set<string>();
+  const out: string[] = [], t = sceneTree(scene), folded = new Map<string, string>();
   for (const f of t.findings) out.push(f.text);
   const kinds = new Map<string, string>();
   let seen = 0, rooms = 0;
@@ -54,7 +53,6 @@ export function formProblems(scene: SceneDoc): string[] {
     const keys = kind === "asset" ? ASSET : KEYS[kind] ?? [];
     for (const k of Object.keys(p)) if (!keys.includes(k)) say("unknown field " + k);
     if (kind === "asset") {
-      uses.add(p.is);
       if (!text(p.label)) say("label is a text");
       if (!plain(p.at) || p.at.frame !== FLOOR || !vec3(p.at.pos)) say("an asset is placed by its floor datum: at = { pos: [x, y, 0], turn, frame: \"" + FLOOR + "\" }");
       else if (p.at.pos[2] !== 0) say("an asset stands on the floor: at.pos's z is 0");
@@ -64,7 +62,7 @@ export function formProblems(scene: SceneDoc): string[] {
       seen++;
       if (!text(p.label)) say("label is a text");
       if (!plain(p.state) || !plain(p.state.body) || !text(p.state.posture)) say("state is a person's state, with a body and a posture");
-      if (p.drawn_by !== undefined) { if (!text(p.drawn_by)) say("drawn_by is a release id"); else uses.add(p.drawn_by); }
+      if (p.drawn_by !== undefined && !text(p.drawn_by)) say("drawn_by is a release id");
       const aims = p.aims === undefined ? undefined : aimsProblem(p.aims, false), own = !plain(p.state) || p.state.aims === undefined ? undefined : aimsProblem(p.state.aims, true);
       if (aims) say("aims is " + (aims === "a table" ? aims : "a table of look and hands, " + aims));
       if (own) say("state.aims is " + (own === "a table" ? own : "a table of member ids, " + own));
@@ -105,15 +103,7 @@ export function formProblems(scene: SceneDoc): string[] {
   }
   if (rooms !== 1) out.push("a scene has exactly one room");
   if (seen > PEOPLE_MAX) out.push("more than " + PEOPLE_MAX + " people");
-  const locked = new Set<string>(), lock: unknown = scene.lock;
-  if (!Array.isArray(lock)) out.push("lock is a list of { id, digest }");
-  for (const pin of Array.isArray(lock) ? lock : []) {
-    if (!plain(pin) || !text(pin.id) || !text(pin.digest) || !DIGEST.test(pin.digest) || Object.keys(pin).length !== 2) { out.push("lock: each entry is { id, digest } with a release digest"); continue; }
-    if (locked.has(pin.id)) out.push("lock: " + pin.id + " is locked twice");
-    locked.add(pin.id);
-    if (!uses.has(pin.id)) out.push("lock: " + pin.id + " is used by no part");
-  }
-  for (const u of uses) if (!locked.has(u)) out.push(u + " is used, and the lock has no entry for it");
+
   // each connection's ends: { part, port } of an asset (the ports against the releases, later). A cable whose part was
   // removed waits, as aims and shows do (DESIGN-v6 section 7): the cabling layer reports it, the form does not refuse it.
   for (const f of ends(t, scene.connections)) if (f.code !== "no-part") out.push(f.text);

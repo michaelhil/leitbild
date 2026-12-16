@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, statSync, mkdtempSync, symlinkSync, writeFil
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { verifySite, verifyStored, routeProbe, switchBackRefusal, wipeGuard, flagsRefusal, FIRST_ROLLOUT, HEALTH_MS } from "../deploy.ts";
+import { verifySite, routeProbe, switchBackRefusal, FIRST_ROLLOUT, HEALTH_MS } from "../deploy.ts";
 import { READS, currentVersion } from "../version.ts";
 import { serveFolder } from "../dist.ts";
 
@@ -21,11 +21,11 @@ const expect = (what: string, cond: boolean, detail = "") => { cond ? pass++ : f
 /** A stand-in Synergon server: answers /api/health with `status` and `revision()`, and the read-only scene API that the checks of the live
  *  site ask besides the health: the shared workspace, its tree, one scene's meta, the catalog and the command catalogue. `workspaces` false:
  *  no hierarchy (404), as the server of a release before it. `stored`: its health's counts of the stored data (default: all 0,
- *  every count reported, the first round of housekeeping done and checked after). */
+ *  every count reported, the check of the stored data done). */
 const WS = "00000000-0000-4000-8000-000000000001", PROJECT = "6f1c2a3e-5b7d-4c9a-8e0f-1a2b3c4d5e6f", SCENE = "7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f70";
-// the public site's health: no count that grows with the store, yes or no instead (selfCheck.readOnly, house.stay and
-// limited); a local server gives the numbers
-const STORED = { library: { releases: { releases: 12, skipped: 0 } }, store: { skipped: { projects: false, scenes: false, workspaces: false, embedded: false }, selfCheck: { unreadable: false, missingEdition: false, readOnly: false, round: 1, done: true }, house: { stay: false, limited: false, kept: 0, done: true, scenesOpen: false, round: 1 } } };
+// the public site's health: no count that grows with the store, yes or no instead (selfCheck.loses, unreadable); a local
+// server gives the numbers
+const STORED = { library: { releases: { releases: 12, skipped: 0 } }, store: { skipped: { projects: false, scenes: false, workspaces: false }, selfCheck: { unreadable: false, loses: false, done: true }, house: { deleted: 0 } } };
 function fakeApi(status: () => number, revision: () => string, workspaces = true, stored: object = STORED) {
   return Bun.serve({ port: 0, hostname: "127.0.0.1", fetch(req) {
     const p = new URL(req.url).pathname;
@@ -147,20 +147,21 @@ writeFileSync(join(oldDist, "version.json"), JSON.stringify(noServer, null, 1) +
   expect("no removed address is asked", !asked.some((a) => a.includes("/api/room") || ["/api/live", "/api/command", "/api/mcp"].some((p) => a.endsWith(" " + p))), asked.join(", "));
   s.server.stop(true); api.stop(true); inner.stop(true);
 }
-// 9. the stored data: a scene that opens read-only (a release it names does not verify) or a project the server could not read
-// fails the deploy; the release deployed must report every count; a server of a release before the counts, switched back to,
+// 9. the stored data: a scene that would lose something to this release, or lost something when this release made its store
+// from the one before, or a project the server could not read fails the deploy; the release deployed must report every count; a server of a release before the counts, switched back to,
 // is judged by what it reports
 // the public site says yes or no of what it could not read; e8c2690 gave numbers, which the switch back still reads
 const E8C2690 = { library: { editions: 12, kept: 0, skipped: { editions: 0, receipts: 0 }, repaired: 0 }, store: { skipped: { projects: 0, scenes: 0, workspaces: 0, embedded: 0 }, selfCheck: { unreadable: 0, missingEdition: 0, done: true } } };
 for (const [name, stored, ok, detail, back] of [
-  ["a stored scene that opens read-only", { ...STORED, store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, readOnly: true } } }, false, "store.selfCheck.readOnly true"],
+  ["a stored scene that would lose something", { ...STORED, store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, loses: true } } }, false, "store.selfCheck.loses true"],
+  ["a store made from the one before by this release, which lost something", { ...STORED, store: { ...STORED.store, converted: { release: version.revision, lost: true } } }, false, "store.converted.lost true"],
+  ["a store made by a release before, which lost something", { ...STORED, store: { ...STORED.store, converted: { release: "an-earlier-one", lost: true } } }, true, "ok"],
   ["a project.json the server could not read", { ...STORED, store: { ...STORED.store, skipped: { ...STORED.store.skipped, projects: true } } }, false, "store.skipped.projects true"],
-  ["an empty store.skipped", { ...STORED, store: { ...STORED.store, skipped: {} } }, false, "store.skipped.projects not reported, store.skipped.scenes not reported, store.skipped.workspaces not reported, store.skipped.embedded not reported"],
+  ["an empty store.skipped", { ...STORED, store: { ...STORED.store, skipped: {} } }, false, "store.skipped.projects not reported, store.skipped.scenes not reported, store.skipped.workspaces not reported"],
   ["stored scenes that could not be read", { ...STORED, store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, unreadable: true } } }, false, "store.selfCheck.unreadable true"],
-  ["stored scenes on a build not installed", { ...STORED, store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, missingEdition: true } } }, false, "store.selfCheck.missingEdition true"],
   ["the health of e8c2690, switched back to, with a scene it could not read", { ...E8C2690, store: { ...E8C2690.store, skipped: { ...E8C2690.store.skipped, scenes: 2 } } }, false, "store.skipped.scenes 2", true],
-  ["the health of e8c2690, switched back to", E8C2690, true, "ok; not reported by this release: store.selfCheck.readOnly, library.releases.skipped", true],
-  ["the health of e8c2690 as the release deployed", E8C2690, false, "store.selfCheck.readOnly not reported, library.releases.skipped not reported"],
+  ["the health of e8c2690, switched back to", E8C2690, true, "ok; not reported by this release: store.selfCheck.loses, library.releases.skipped", true],
+  ["the health of e8c2690 as the release deployed", E8C2690, false, "store.selfCheck.loses not reported, library.releases.skipped not reported"],
 ] as const) {
   const api = fakeApi(() => 200, () => version.revision, true, stored);
   const s = serveFolder(dist, "/", { api: `http://127.0.0.1:${api.port}` });
@@ -168,35 +169,6 @@ for (const [name, stored, ok, detail, back] of [
   const c = r.get("server: every stored scene opens");
   expect(`the stored data check ${ok ? "passes" : "fails, is required"} and says ${detail}`, c?.ok === ok && c.required && c.detail === detail, c?.detail);
   s.server.stop(true); api.stop(true);
-}
-// 9b. after the first round of housekeeping (`deploy --stored`): passes when the check after that round is done, waits otherwise
-{
-  const good = fakeApi(() => 200, () => version.revision), early = fakeApi(() => 200, () => version.revision, true, { ...STORED, store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, round: 0 } } });
-  const ok = await verifyStored(`http://127.0.0.1:${good.port}/`, 3000), wait = await verifyStored(`http://127.0.0.1:${early.port}/`, 3000);
-  console.log("9b. the stored data after the first round");
-  expect("passes after the round and its check", ok.ok && ok.detail === "ok", ok.detail);
-  expect("fails while the check after the round has not run", !wait.ok && /was not done after 3 s/.test(wait.detail), wait.detail);
-  good.stop(true); early.stop(true);
-  // a round that stopped, or one in which a scene stays on its build, or a release that does not report a count: each fails, by name
-  const store = STORED.store;
-  for (const [name, st, detail] of [
-    ["a round that stopped on an error", { ...store, house: { ...store.house, done: false, stopped: "error" } }, "store.house.done false, store.house.stopped \"error\""],
-    ["a scene stays on its build", { ...store, house: { ...store.house, stay: true } }, "store.house.stay: some stay on their builds"],
-    ["a local server's numbers: one stays", { ...store, selfCheck: { ...store.selfCheck, readOnly: 0 }, house: { ...store.house, stay: 1 } }, "store.house.stay 1"],
-    ["a release without the read-only count", { ...store, selfCheck: { unreadable: 0, missingEdition: 0, round: 1, done: true } }, "store.selfCheck.readOnly not reported"],
-  ] as const) {
-    const api = fakeApi(() => 200, () => version.revision, true, { ...STORED, store: st });
-    const c = await verifyStored(`http://127.0.0.1:${api.port}/`, 3000);
-    expect(`fails: ${name}`, !c.ok && c.detail === detail, c.detail);
-    api.stop(true);
-  }
-  // a round not done because scenes are open: it waits, says why (yes or no, no count), and fails when the time is up
-  {
-    const open = fakeApi(() => 200, () => version.revision, true, { ...STORED, store: { ...store, house: { ...store.house, done: false, scenesOpen: true } } }), said: string[] = [];
-    const c = await verifyStored(`http://127.0.0.1:${open.port}/`, 3000, { say: l => said.push(l) });
-    expect("waits for a round with scenes open and says so", !c.ok && /was not done after 3 s; a round not done: scenes open/.test(c.detail) && said.length === 1 && /scenes open/.test(said[0]!), c.detail + " | " + said.join(" | "));
-    open.stop(true);
-  }
 }
 // 10. the way back of a failed deploy: never to a release that cannot read what the failed one may have written
 {
@@ -232,25 +204,6 @@ for (const [name, stored, ok, detail, back] of [
   const t = await run("   ... and a target without a list (the release before step 5) is checked for instances.move", s, today);
   expect("without a list: instances.move asked for", t.get("server: public scene command catalogue")?.ok === false && /missing/.test(t.get("server: public scene command catalogue")?.detail ?? ""), t.get("server: public scene command catalogue")?.detail);
   s.server.stop(true); api.stop(true);
-}
-// 13. --wipe-old-data: HEAD the live revision, the live store scene-1 and clean, oldData kept, the old folder present; and the
-//     flags of dist/version.json equal the command line
-{
-  console.log("13. the deploy's side of --wipe-old-data");
-  const words = (w: object) => ({ ...STORED, data: "scene-1", oldData: "kept", oldFolder: "present", ...w });
-  const site = (w: object) => { const api = fakeApi(() => 200, () => version.revision, true, words(w)); return { api, s: serveFolder(dist, "/", { api: `http://127.0.0.1:${api.port}` }) }; };
-  const head = { revision: version.revision, dirty: false };
-  const guard = async (w: object, h = head) => { const { api, s } = site(w); try { return await wipeGuard(`${s.origin}/`, h); } finally { s.server.stop(true); api.stop(true); } };
-  expect("allowed: HEAD live, scene-1 clean, kept, present", (await guard({})) === null);
-  for (const ok of ["intent, untouched", "refused"]) expect(`allowed with oldData "${ok}"`, (await guard({ oldData: ok })) === null);
-  expect("refused: HEAD is not the live revision", /HEAD is 0000000, the live release is/.test((await guard({}, { revision: "0000000", dirty: false })) ?? ""));
-  expect("refused: HEAD with uncommitted changes", /uncommitted/.test((await guard({}, { ...head, dirty: true })) ?? ""));
-  expect("refused: the live data folder is not scene-1", /not scene-1/.test((await guard({ data: undefined })) ?? ""));
-  expect("refused: the live store is not clean", /not clean/.test((await guard({ store: { ...STORED.store, selfCheck: { ...STORED.store.selfCheck, readOnly: true } } })) ?? ""));
-  for (const no of ["wiped", "wiping", "interrupted", "facts unreadable", "facts incomplete"]) expect(`refused with oldData "${no}"`, /oldData/.test((await guard({ oldData: no })) ?? ""));
-  expect("refused: the old folder absent", /oldFolder "absent"/.test((await guard({ oldFolder: "absent" })) ?? ""));
-  expect("flags: dist/version.json with the wipe and the flag", flagsRefusal({ wipe: ["rooms"] }, true) === null && flagsRefusal({}, false) === null);
-  expect("flags: refused when dist/version.json and the command line differ, either way", /lacks --wipe-old-data/.test(flagsRefusal({ wipe: ["rooms"] }, false) ?? "") && /has --wipe-old-data/.test(flagsRefusal({}, true) ?? ""));
 }
 rmSync(oldDist, { recursive: true, force: true });
 console.log(`\ndeploy checks test: ${pass} passed, ${fail} failed`);

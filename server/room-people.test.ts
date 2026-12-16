@@ -74,9 +74,9 @@ test("person commands: add seated and standing, move, aim at a screen and a pers
   expect(undoable.length).toBeGreaterThan(1);
   s.call("undo", { version: v1 + 1 }); s.call("undo", { version: v1 });
   expect(s.view.people.find(p => p.id === "visitor")).toBeUndefined();
-  // a standing person's aim at a removed asset waits: the asset can be removed, the aim comes back with undo
+  // a standing person's aim at a removed asset goes with it and comes back with undo
   const removed = roomCommand(s.record, catalog, { id: "parts.remove", args: { part: "desk-a" } });
-  expect(viewOf(removed.record, catalog).people.find(p => p.id === "standing-1")!.stand!.aims!.look).toEqual({ part: "desk-a", member: "S_big_screen_L" });
+  expect(viewOf(removed.record, catalog).people.find(p => p.id === "standing-1")!.stand!.aims?.look).toBeUndefined();
   expect((roomCommand(removed.record, catalog, { id: "person.measure", args: { person: "standing-1", to: { part: "station-a", member: "floor" } } }).result as any).metres).toBeGreaterThan(1);
   // a station goes with the person seated in it (step 5: a part goes with what it holds); the reply names the person, and
   // one undo brings both back, the person in the seat again

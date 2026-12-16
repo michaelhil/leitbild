@@ -1,0 +1,16 @@
+# A way for cables: a tray, a trunking, a duct. It runs from point to point and carries cables of some kinds.
+label = "Cable way"
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "Where a cable way runs is decided by whoever plans the room."
+
+[properties]
+function = { value = "Carries cables from point to point.", label = "What it does" }
+
+[offers]
+way = { holds = "text", label = "Tray, trunking, duct or another" }
+points = { count = 3, list = true, label = "Points it runs through" }
+section = { count = 2, label = "Width and height inside" }
+carries = { holds = "text", list = true, label = "Kinds of cable it carries" }

@@ -6,7 +6,9 @@ import { join, posix } from "node:path";
 import ts from "typescript";
 import type { Manifest } from "../shared/manifest.ts";
 import { servedAt } from "./room-installed.ts";
-import { assetRoles, loadRoomLibrary, peopleFiles } from "./room-library.ts";
+import type { Release } from "../shared/components/src/index.ts";
+import { assetRoles, editions, loadRoomLibrary, peopleFiles } from "./room-library.ts";
+import { releaseOffer } from "./scene-answers.ts";
 import { newRoom, roomCommand } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
 import { doorOf } from "../shared/scene-view.ts";
@@ -27,7 +29,7 @@ test("actual release bytes reproduce all pins, with distinct screen heights and 
     }
     // a station carries the person packages; a chair a person can be seated in carries none (its person names a station's)
     expect([release.id, files.some(f => f.path.endsWith("operator-m.avatar.json"))]).toEqual([release.id, !!release.people]);
-    if (release.asset === "task-chair" && !release.retained) expect([release.seat, release.people, release.kind]).toEqual([true, undefined, "furniture"]);
+    if (release.asset === "task-chair") expect([release.seat, release.people, release.kind]).toEqual([true, undefined, "furniture"]);
   }
   const [a,b] = library.catalog.releases.filter(r => r.asset === "floor-display");
   const at = (id:string) => library.catalog.point({id:"device",label:"Screen",release:id,x:0,y:0,yaw:0,pose:{}}, "D_screen_center");
@@ -37,7 +39,7 @@ test("actual release bytes reproduce all pins, with distinct screen heights and 
 });
 
 test("the people's address names the files a browser loads, not the number records: another record keeps every address", () => {
-  const station = library.catalog.releases.find(r => r.people && !r.retained)!;
+  const station = library.catalog.releases.find(r => r.people)!;
   const files = JSON.parse(library.files.get(servedAt(station, "inventory.json"))!.toString()) as { path: string; sha256: string }[];
   const records = files.filter(f => f.path.startsWith("manikin/params/")), people = files.filter(f => f.path.startsWith("manikin/") && !records.includes(f));
   expect(records.length).toBeGreaterThan(0);
@@ -160,7 +162,7 @@ test("the operator desk is a desk in the library and the demo room: placed clear
 });
 
 test("the cabling layer's equipment and the existing products carry their ports", () => {
-  const releases = library.catalog.releases.filter(r => !r.retained);
+  const releases = library.catalog.releases;
   const of = (asset: string) => releases.filter(r => r.asset === asset);
   const ports = (asset: string) => Object.fromEntries(of(asset)[0].ports!.map(p => [p.id, [p.class, p.dir, p.wiring, p.count, p.load, p.rating]]));
   for (const asset of ["floor-box", "distribution-board", "equipment-rack"]) {
@@ -355,7 +357,7 @@ test("an edition the code has never seen is what its roles say; one the installa
 });
 
 test("every current edition is what its roles promise: a seat can be sat in, and each name its asset gives beside its roles is in its build", () => {
-  for (const r of library.catalog.releases.filter(x => !x.retained)) {
+  for (const r of library.catalog.releases) {
     const manifest: Manifest = JSON.parse(library.files.get(r.manifestUrl)!.toString()), members = new Set(r.members.map(m => m.id));
     if (r.roles!.includes("seat")) expect({ edition: r.id, seat: r.seat }).toEqual({ edition: r.id, seat: true });
     if (r.roles!.includes("station")) expect({ edition: r.id, seat: r.seat, people: r.people }).toEqual({ edition: r.id, seat: true, people: true });
@@ -378,9 +380,43 @@ test("an asset's editions carry the person packages when its roles say station, 
 
 test("a kept build of a version missing from the editions table still opens, with its asset's roles", async () => {
   const { createRoomLibrary, releaseInventory } = await import("./room-installed.ts");
-  const release = library.catalog.releases.find(r => r.asset === "wall-display" && !r.retained)!, base = release.modelUrl.replace(/model.glb$/, "");
+  const release = library.catalog.releases.find(r => r.asset === "wall-display")!, base = release.modelUrl.replace(/model.glb$/, "");
   const payload = new Map([["model.glb", library.files.get(base + "model.glb")!], ["manifest.json", library.files.get(base + "manifest.json")!]]);
   const lib = createRoomLibrary({ roles: assetRoles() });
   lib.install("wall-display@0#" + releaseInventory(payload).digest, payload);
   expect(lib.catalog.releases[0]).toMatchObject({ kind: "display", variant: "wall", version: "0" });
+});
+
+// What each shipped release offers a scene's tree, from its frozen sections, and the D_floor rule every asset is placed by
+// (DESIGN-v6 section 2: in every release D_floor has the identity rotation and no joint moves it, so placing by D_floor gives
+// the numbers of placing by the floor anchor).
+const frames = (r: Release) => {
+  const own = (r.component as { types: { id: string; more?: { frames?: Record<string, { parent?: string; rot?: number[]; joint?: unknown }> } }[] }).types.find(t => t.id === r.type)!;
+  return own.more?.frames ?? {};
+};
+/** The rotation of a frame in its type's origin: the product of the rotations on its way up. */
+function rotationOf(all: Record<string, { parent?: string; rot?: number[] }>, name: string): number[] {
+  let q = [0, 0, 0, 1];
+  for (let f = all[name], i = 0; f && i < 999; f = all[f.parent ?? "origin"], i++) {
+    const [x1, y1, z1, w1] = f.rot ?? [0, 0, 0, 1], [x2, y2, z2, w2] = q as [number, number, number, number];
+    q = [w1! * x2 + x1! * w2 + y1! * z2 - z1! * y2, w1! * y2 - x1! * z2 + y1! * w2 + z1! * x2, w1! * z2 + x1! * y2 - y1! * x2 + z1! * w2, w1! * w2 - x1! * x2 - y1! * y2 - z1! * z2];
+  }
+  return q;
+}
+test("every shipped release has D_floor, with the identity rotation and no joint that moves it", () => {
+  expect(library.shipped.length).toBe(editions.length);
+  for (const r of library.shipped) {
+    const o = releaseOffer(r), all = frames(r);
+    expect([r.id, !!o.frames.D_floor]).toEqual([r.id, true]);
+    expect([r.id, o.frames.D_floor!.moves]).toEqual([r.id, false]);
+    const q = rotationOf(all, "D_floor");
+    expect([r.id, Math.abs(Math.abs(q[3]!) - 1) < 1e-12 && q.slice(0, 3).every(v => Math.abs(v) < 1e-12)]).toEqual([r.id, true]);
+  }
+});
+test("a release offers its own frames and ports, each port with its count", () => {
+  const desk = library.shipped.find(r => r.id === "operator-desk@1")!, o = releaseOffer(desk);
+  const build = library.catalog.releases.find(b => b.id === desk.build)!;
+  expect(Object.keys(o.ports).sort()).toEqual((build.ports ?? []).map(p => p.id).sort());
+  for (const p of build.ports ?? []) expect(o.ports[p.id]!.count).toBe(p.count);
+  for (const m of build.members.filter(m => m.id.startsWith("D_"))) expect(o.frames[m.id]).toBeDefined();
 });

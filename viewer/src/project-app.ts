@@ -3,10 +3,10 @@ import { h, link } from "./dom.ts";
 import { action, brand, field, icon, select } from "./room-controls.ts";
 import {
   PROJECT_BODY_BYTES,
+  type ImportLost,
   type ProjectDetail,
   type ProjectPackage,
   type ProjectSummary,
-  type ReleaseMode,
   type WorkspaceSummary,
 } from "../../shared/project.ts";
 
@@ -148,14 +148,24 @@ export async function startProjectApp() {
     const importFolder = textField("", "Customer/Received study");
     importFolder.required = false;
     let pending: ProjectPackage | undefined;
+    /** After an import, the project; first, when this installation's library did not have everything the package names, what
+     *  went (the reply's lost), a line each: a scene's page says it too, a named version's only this. */
+    const imported = (r: { project: ProjectDetail; lost?: ImportLost[] }) => {
+      if (!r.lost?.length) return location.assign(url(r.project.id));
+      contents.replaceChildren(
+        h("h1", null, "Imported " + r.project.name),
+        h("p", "rm-help", "This installation's library does not have everything the package names. What it lacks went:"),
+        h("ul", "pr-results", ...r.lost.flatMap((l) => l.what.map((what) => h("li", null, (l.version ? l.scene + ", named version " + l.version : l.scene) + ": " + what)))),
+        h("div", "pr-actions", link("Open the project", url(r.project.id))),
+      );
+    };
     const copy = button("Import as separate copy", async () => {
       if (!pending) return;
-      const r = await call<{ project: ProjectDetail }>("import", {
+      imported(await call<{ project: ProjectDetail; lost?: ImportLost[] }>("import", {
         package: pending,
         separateCopy: true,
         ...(importFolder.value ? { folder: importFolder.value } : {}),
-      });
-      location.assign(url(r.project.id));
+      }));
     });
     copy.hidden = true;
     file.onchange = () => {
@@ -172,11 +182,10 @@ export async function startProjectApp() {
         if (selected.size > PROJECT_BODY_BYTES) throw new Error("Package exceeds the local import size limit.");
         const data = JSON.parse(await selected.text());
         try {
-          const r = await call<{ project: ProjectDetail }>("import", {
+          imported(await call<{ project: ProjectDetail; lost?: ImportLost[] }>("import", {
             package: data,
             ...(importFolder.value ? { folder: importFolder.value } : {}),
-          });
-          location.assign(url(r.project.id));
+          }));
         } catch (e) {
           if (e instanceof ProjectRequestError && e.code === "project_conflict") {
             pending = data;
@@ -289,25 +298,13 @@ export async function startProjectApp() {
     record.value = p.markdown;
     const folder = textField(p.folder),
       title = textField(p.name);
-    const transfer = h("div"),
-      choices = new Map<string, HTMLSelectElement>();
-    for (const d of p.dependencies) {
-      const options = d.redistributable
-        ? [
-            { value: "embed", label: "Embed pinned files" },
-            { value: "link", label: "Link exact release" },
-          ]
-        : [{ value: "link", label: "Link required · supply authorized files" }];
-      const choice = select(d.pin, options);
-      choices.set(d.pin, choice);
-      transfer.append(field(d.pin, choice));
-    }
+    // the package carries the scenes and no components: the receiving installation draws them with its own library
+    const transfer = h("div");
     transfer.append(
       button(
         "Download project package",
         async () => {
-          const modes = Object.fromEntries([...choices].map(([pin, choice]) => [pin, choice.value as ReleaseMode]));
-          const pkg = await call<ProjectPackage>("export", { project: p.id, modes });
+          const pkg = await call<ProjectPackage>("export", { project: p.id });
           const blob = URL.createObjectURL(new Blob([JSON.stringify(pkg)], { type: "application/json" })),
             anchor = link("Download", blob);
           anchor.download = p.name.replace(/[^a-z0-9_.-]+/gi, "-") + ".synergon.json";

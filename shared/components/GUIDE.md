@@ -199,6 +199,28 @@ app's (src/place.ts). Nothing here enters a release or a digest.
 Leitbild's documents do not use it yet; adopting it converts Leitbild's yaw from radians and nests its hosts, a store
 conversion of its own.
 
+## What a component offers a scene
+
+A **scene** (`src/scene.ts`) holds **things**: each is a component by name, with a place and settings. It may set what the
+component offers and nothing else; anything else is a fault. A joint that is not locked is offered by itself, under its
+frame's name and within its property's limits. The rest is named in `[offers]`:
+
+```toml
+[offers]
+height = { property = "height", label = "Height" }            # a property, within its limits; allowed may narrow them
+finish = { values = ["light", "dark"], label = "Finish" }     # one of these
+outline = { count = 2, list = true, label = "Corners" }       # a list of pairs of numbers
+walls = { holds = "thing", list = true, label = "Its walls" } # things of the scene, each { to = "wall-1" }
+```
+
+`holds` is one of number, text, truth, thing, component (its name) and table. A table is read and checked by the plugin whose word it is; use one
+only when the plain kinds do not do. A plugin may add words of its own to a component (a side, a lamp); one word has one owner.
+
+A scene names what a component offers and holds no copy of it, so it follows the library. Whoever gives a component, a property,
+a frame or a port a new name writes the old one under `was`; `today` (`src/today.ts`) then puts the new name into every scene
+that says the old one, and sets a number beyond a new limit to the limit. A name taken away without `was` is a fault in every
+scene that uses it. A property that gets another unit gets a new name as well, without `was`: the old number means something else.
+
 ## Shared components
 
 `src/common` is a root of its own: the components both apps use, each described once (`read([COMMON, ...])`). Leitbild holds
@@ -250,16 +272,13 @@ a local type or a part, and the units their values are written in, no others), a
 section names, each property's limits and its unit, the release format, and the one further key its app may give it
 (`build`). The formats are one list (`FORMATS` in `src/release.ts`, the one place that says what a release holds); a release
 is written in the last, and `open` verifies one of any format on the list, so that a new format leaves every pinned document
-readable and `follow` takes it on. Its digest covers all of that, and nothing else: an edit of this
+readable. Its digest covers all of that, and nothing else: an edit of this
 package that changes neither what a release holds nor the format changes no release. A component with an error, or that
 reaches a type with one, is not
 released. A document that uses a release holds a pin, `{ id, digest }`; `open` verifies a pin against the stored record
 (the id, the digest, the record and the lock) and never trusts it. Where releases are kept is the app's affair.
 
-`follow` is the one way from a release to a newer one, and it is explicit: given what a document holds (names of
-properties, frames and ports, and values of properties) it returns the new pin, each name through the new release's
-earlier names, each value set within the new limits, and counts both. It refuses when a held name is gone, or
-when a held value's property is in another unit in the new release (limits or none); then nothing may be applied. Nothing follows by itself, and nothing changes when a release is opened.
+A scene is not brought to a newer release by hand: it is read with the library of today ("What a component offers a scene").
 
 ```
 bun cli.ts release desk-station --lib core     # its digest, its lock and its files; refused on an error

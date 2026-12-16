@@ -1,13 +1,13 @@
 // The undo history's bounds (campaign B1): a public scene is never locked by its own history, the stored file stays small, and
 // what is stored opens in the releases before this one. Both wrong ways to do it (data review S7) are held here as refused.
 import { testEditions } from "./test-editions.ts";
-import { readStored } from "./test-stored.ts";
+import { byHand, inForm, openFile, readStored, saveFile } from "./test-stored.ts";
 import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.ts";
-import { FLOOR, lockOrder, type SceneDoc } from "../shared/scene.ts";
+import { FLOOR, type SceneDoc } from "../shared/scene.ts";
 import { createRoomApi } from "./room-api.ts";
 import { LIMITS } from "./limits.ts";
 import { HISTORY_BYTES, HISTORY_KEEP, newRoom, parseRoom, ROOM_HISTORY, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
@@ -15,7 +15,7 @@ import { HISTORY_BYTES, HISTORY_KEEP, newRoom, parseRoom, ROOM_HISTORY, roomComm
 const box: RoomRelease = { id: "box@1#aaa", label: "Box", asset: "box", version: "1", digest: "aaa", modelUrl: "/a", manifestUrl: "/b", anchor: [0, 0, 0], kind: "furniture",
   members: [], joints: [], footprint: { min: [-.3, -.3], max: [.3, .3] } };
 const catalog: RoomCatalog = { editions: NO_EDITIONS, releases: [box], point: () => [0, 0, 0] };
-catalog.editions = testEditions(catalog);   // one release per build: a scene can lock what it places
+catalog.editions = testEditions(catalog);   // one release per build: what each component offers
 /** A cabling block of about `paths` × 1.5 KB. */
 const trays = (paths: number, n: number) => Object.fromEntries(Array.from({ length: paths }, (_, p) => ["T" + p, { way: "tray", label: "Tray " + p,
   points: Array.from({ length: 40 }, (_, k) => [1 + (k * 7 + n) % 60 / 10.1, 1.123456 + p / 100, -0.2]), section: [0.3, 0.06], carries: ["data"] }]));
@@ -27,7 +27,6 @@ const fileOf = (r: RoomRecord) => ({ scene: r.doc, ...(r.historyStart !== undefi
 function boxes(doc: SceneDoc, items: { id: string; label: string; x: number; y: number }[]): SceneDoc {
   const d = structuredClone(doc), r = catalog.editions.of(box.id)!;
   for (const i of items) d.parts[i.id] = { is: r.id, label: i.label, at: { pos: [i.x, i.y, 0], turn: 0, frame: FLOOR }, pose: {} };
-  d.lock = lockOrder([...d.lock.filter(e => e.id !== r.id), { id: r.id, digest: r.digest }]);
   return d;
 }
 
@@ -39,7 +38,7 @@ async function publicScene() {
   const post = async (path: string, body: unknown) => (await api.fetch(new Request("http://localhost/api/" + path, { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: JSON.stringify(body) }))).json() as Promise<any>;
   const scene: string = (await post("projects/command", { id: "workspace.create", args: {} })).scene;
   const file = join(dir, "projects", (readdirSync(join(dir, "projects"), { recursive: true }) as string[]).find(f => f.endsWith(scene + ".json"))!);
-  return { file, command: (id: string, args: object = {}) => post("scenes/" + scene + "/command", { id, args }), stored: () => JSON.parse(readFileSync(file, "utf8")),
+  return { file, command: (id: string, args: object = {}) => post("scenes/" + scene + "/command", { id, args }), stored: () => openFile(file),
     restart() { apis.pop()!.close(); api = createRoomApi({ dataDir: dir, catalog, publicMode: true }); apis.push(api); } };
 }
 
@@ -65,7 +64,7 @@ describe("the undo history of a stored scene", () => {
     const { record, text } = storedRecord(r);
     expect(record).toBe(r);
     expect(record.history.length).toBe(ROOM_HISTORY);
-    expect(JSON.parse(text)).toEqual(JSON.parse(JSON.stringify(fileOf(r))));
+    expect(byHand(JSON.parse(text))).toEqual(JSON.parse(JSON.stringify(fileOf(r))));
     expect(parseRoom(text, catalog.editions).historyStart).toBeUndefined();
   });
   test("the newest 20 edits are kept whatever they weigh", () => {
@@ -97,7 +96,7 @@ describe("the undo history of a stored scene", () => {
     const s = await publicScene(), start = s.stored();
     let r: RoomRecord = readStored(start.record, catalog.editions);
     for (let n = 0; n < 190; n++) r = edit(r, 6, n);
-    writeFileSync(s.file, JSON.stringify({ ...start, sourceRevision: r.doc.version, record: fileOf(r) }));
+    writeFileSync(s.file, JSON.stringify({ ...start, sourceRevision: r.doc.version, record: inForm(fileOf(r)) }));
     expect(statSync(s.file).size).toBeGreaterThan(1024 * 1024);
     expect((await s.command("undo")).ok).toBe(true);
     expect((await s.command("layer.set", { raised_floor: { void: 0.3 } })).ok).toBe(true);
@@ -107,12 +106,12 @@ describe("the undo history of a stored scene", () => {
     const s = await publicScene(), start = s.stored();
     const empty = readStored(start.record, catalog.editions).doc;
     const scene = boxes(empty, [{ id: "huge", label: "x".repeat(LIMITS.sceneBytes), x: 1, y: 1 }, { id: "box-a", label: "Box", x: 3, y: 3 }]);
-    writeFileSync(s.file, JSON.stringify({ ...start, record: { scene, history: [] } }));
+    saveFile(s.file, { ...start, record: { scene, history: [] } });
     expect((await s.command("parts.move", { part: "box-a", x: 3.55555 })).error.code).toBe("scene_limit");
     expect((await s.command("parts.remove", { part: "huge" })).ok).toBe(true);
     expect((await s.command("parts.move", { part: "box-a", x: 3.5 })).ok).toBe(true);
     const many = boxes(empty, Array.from({ length: LIMITS.sceneInstances }, (_, n) => ({ id: "box-" + n, label: "Box", x: 1 + n % 60 / 10, y: 1 + n % 40 / 10 })));
-    writeFileSync(s.file, JSON.stringify({ ...start, record: { scene: many, history: [] } }));
+    saveFile(s.file, { ...start, record: { scene: many, history: [] } });
     expect((await s.command("parts.add", { release: box.id, x: 2, y: 2 })).error.code).toBe("scene_limit");
     expect((await s.command("parts.move", { part: "box-1", x: 2 })).ok).toBe(true);
   });

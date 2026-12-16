@@ -1,19 +1,17 @@
-// Machines exchange pinned project snapshots. Live scene IDs and undo histories stay local.
+// Machines exchange project snapshots; each reads them with its own library. Live scene IDs and undo histories stay local.
 // The hierarchy is Workspace -> Project -> Scene.
-import type { RoomCatalog } from "./room.ts";
 import type { SceneDoc } from "./scene.ts";
-/** A package: scenes of parts (synergon-scene/1), named versions and saved runs, and one dependency per release they
- *  name. A package of another format (synergon-project/1, before rooms were made of parts) is refused. */
+import type { Written } from "./scene-form.ts";
+/** A project's folder on the disk (its project.json). */
 export const PROJECT_FORMAT = "synergon-project/2" as const;
+/** A package: scenes and named versions in the one form of every program, as they are stored (shared/scene-form.ts Written),
+ *  and the saved runs. It carries no components: the receiving installation reads it with its own library, as it reads a
+ *  stored scene. A package of another format is refused. */
+export const PACKAGE_FORMAT = "synergon-project/3" as const;
 export const PROJECT_BODY_BYTES = 128 * 1024 * 1024;
-export type ReleaseMode = "link" | "embed";
-export type ReleaseFiles = Record<string, string>;
+/** Whether a build's files may be served to everybody (the public release ships only such builds). */
 export interface ProjectTransfer {
   describe(pin: string): { redistributable: boolean };
-  pack(pin: string): ReleaseFiles;
-  /** Verify every byte and build an isolated resolver. commit publishes prepared entries without I/O, with the release
-   *  records that came with them (server/room-releases.ts addEmbedded), and names the records it skipped. */
-  prepare(entries: { pin: string; files: ReleaseFiles; release?: unknown }[]): { catalog: RoomCatalog; commit(): { pin: string; why: string }[] };
 }
 /** A named version: its scene of parts under the scene's portable id, `version` the source revision it was saved at. */
 export interface NamedVersion {
@@ -30,15 +28,17 @@ export interface ProjectSnapshot {
   versions: NamedVersion[];
   assessment?: unknown;
 }
-/** One release that a scene, a named version or a saved run names (a lock entry): its build pin and its release digest.
- *  A linked one must be that exact release on the receiving installation; an embedded one carries its build's files and
- *  its release record (whose digest is `digest` and whose build is `pin`). */
-export type ProjectDependency = { pin: string; digest: string; mode: "link" } | { pin: string; digest: string; mode: "embed"; files: ReleaseFiles; release: unknown };
-export interface ProjectPackage {
-  format: typeof PROJECT_FORMAT;
-  project: ProjectSnapshot;
-  dependencies: ProjectDependency[];
+/** A project as a package carries it. */
+export interface PackedProject extends Omit<ProjectSnapshot, "scenes" | "versions"> {
+  scenes: Written[];
+  versions: ({ id: string; name: string } & Written)[];
 }
+export interface ProjectPackage {
+  format: typeof PACKAGE_FORMAT;
+  project: PackedProject;
+}
+/** What an import's library did not have, a line each (server/scene-today.ts): of a scene, or of one of its named versions. */
+export interface ImportLost { scene: string; version?: string; what: string[] }
 export interface ProjectSummary {
   id: string;
   name: string;
@@ -53,7 +53,6 @@ export interface ProjectDetail extends ProjectSummary {
   markdown: string;
   scenes: ProjectScene[];
   versions: { id: string; scene: string; name: string; revision: number }[];
-  dependencies: { pin: string; redistributable: boolean }[];
 }
 
 export interface WorkspaceSummary { id: string; name: string }

@@ -13,9 +13,10 @@ import { readRoomViewLink } from './room-camera-state.ts';
 import { createConnection } from './live-connection.ts';
 import { DEMO_WORKSPACE, firstNote, forgetScene, hierarchy, lastScene, openDemo, rememberScene, rememberWorkspace, type Place } from './hierarchy.ts';
 import { cctColour } from '../../shared/light-colour.ts';
-import { editionOf, effectiveLighting, hasRole, PERSON_SELECTION, ROOM_PEOPLE_MAX, seatedAt, type AssetPlace, type RoomJoint, type RoomLighting, type RoomPerson, type RoomPoint, type RoomRef, type RoomRelease } from '../../shared/room.ts';
-import { catalogBuilds, view as viewOf, type SceneView } from "../../shared/scene-view.ts";
-import { room as roomOfDoc, type SceneDoc } from "../../shared/scene.ts";
+import { effectiveLighting, hasRole, PERSON_SELECTION, ROOM_PEOPLE_MAX, seatedAt, type AssetPlace, type RoomJoint, type RoomLighting, type RoomPerson, type RoomPoint, type RoomRef, type RoomRelease } from '../../shared/room.ts';
+import { catalogBuilds, type SceneView } from "../../shared/scene-view.ts";
+import { viewScene, withRoom } from "../../shared/scene-reader.ts";
+import type { Written } from "../../shared/scene-form.ts";
 import { footprint } from '../../shared/room-geometry.ts';
 import { clean, generatedNumber, openingLabel, resizeRoom, ROOM_RULES, roomMinimum, ruleThickness, wallEndWords, wallWords, type RoomPatch, type ShapeOpening, type ShapeWall } from '../../shared/room-shape.ts';
 import { personControls, roomOperatorControls } from './room-operator-controls.ts';
@@ -33,8 +34,11 @@ interface Distance { metres: number; from: RoomRef & { point: RoomPoint }; to: R
 interface Span { metres: number; edges: [string, string] }
 /** measure.clearance: the nearest door's (`door`, its id) approach and clear opening. */
 interface Clearance extends Span { opening: Span; door?: string; name?: string; wall?: string; doors?: unknown[] }
-/** A scene of the live stream: the scene of parts, as stored (the page derives its view). `undoable`: whether something can be undone. */
-type Snapshot = SceneDoc & { undoable?: boolean };
+/** A scene of the live stream: the scene as `/state` gives it, arranged and told (the page derives its view). `undoable`: whether
+ *  something can be undone. */
+type Snapshot = Written & { undoable?: boolean };
+/** What went out of the scene because its components no longer have it, at the revision `version`. */
+interface Lost { version: number; what: string[] }
 /** A release's kind in words (the library, the object list). */
 const kindLabel = (r: RoomRelease) => r.kind === 'station' ? 'Operator station' : r.kind === 'desk' ? (hasRole(r, 'operator') ? 'Operator desk' : 'Desk') : r.kind === 'equipment' ? (r.layer === CABLING ? 'Cabling equipment' : 'Equipment') : r.kind === 'furniture' ? 'Furniture' : 'Display';
 /** What a release is called where people read it: a station by its kind's words ("Operator station"), as its own label is
@@ -42,14 +46,14 @@ const kindLabel = (r: RoomRelease) => r.kind === 'station' ? 'Operator station' 
 const displayName = (r: RoomRelease) => r.kind === 'station' ? kindLabel(r) : r.label;
 /** A kind in one plain word, where the kind's words would repeat the name ("Operator desk · Operator desk"). */
 const KIND_WORD: Record<RoomRelease['kind'], string> = { station: 'Station', desk: 'Desk', display: 'Display', equipment: 'Equipment', furniture: 'Furniture' };
-const shortRelease = (release: RoomRelease) => displayName(release) + ' · v' + release.version + (release.retained ? ' (earlier build)' : '');
+const shortRelease = (release: RoomRelease) => displayName(release) + ' · v' + release.version;
 /** A label's first letter small in running text ("and task chair"), unless the label starts with a capitalised word ("LED …"). */
 /** The desk and the seat workstation.add places, found as the server finds them (server/room-model.ts operatorDesk with a
  *  front edge, plainChair): the first current desk with a front edge, an operator's first; the first current plain seat. */
 const DESK_EDGE = 'D_desk_front_edge';
 function workstationParts(releases: readonly RoomRelease[]) {
-  const desks = releases.filter(r => !r.retained && hasRole(r, 'desk') && r.members.some(m => m.id === DESK_EDGE));
-  const desk = desks.find(r => hasRole(r, 'operator')) ?? desks[0], seat = releases.find(r => !r.retained && hasRole(r, 'seat') && !hasRole(r, 'station'));
+  const desks = releases.filter(r => hasRole(r, 'desk') && r.members.some(m => m.id === DESK_EDGE));
+  const desk = desks.find(r => hasRole(r, 'operator')) ?? desks[0], seat = releases.find(r => hasRole(r, 'seat') && !hasRole(r, 'station'));
   return desk && seat ? { desk, seat } : null;
 }
 /** Lengths as the whole page writes them: to the centimetre, with a point (room-controls.ts metresText). */
@@ -104,12 +108,12 @@ export async function startRoomApp() {
         startButton('Open demo', link('Homepage', '/', 'rm-link')));
       return;
     }
-    const [scene, { releases }, where, isPublic] = await Promise.all([request<SceneDoc>(apiRoot(id) + '/state'), request<{ releases: RoomRelease[] }>(API + '/catalog'),
-      request<Omit<Place, 'scene'> & { readOnly?: string }>(apiRoot(id) + '/meta'), publicSite()]);
+    const [saved, { releases }, where, isPublic] = await Promise.all([request<Written>(apiRoot(id) + '/state'), request<{ releases: RoomRelease[] }>(API + '/catalog'),
+      request<Omit<Place, 'scene'> & { lost?: Lost }>(apiRoot(id) + '/meta'), publicSite()]);
     // A demo scene is never the "last scene" and never joins the browser's list of workspaces.
     const demo = where.workspace.id === DEMO_WORKSPACE;
-    if (!demo) { rememberScene(scene.id); rememberWorkspace(where.workspace.id); }
-    editor(scene, releases, { workspace: where.workspace, project: where.project, scene: { id: scene.id, name: scene.name } }, isPublic, demo, where.readOnly);
+    if (!demo) { rememberScene(saved.arranged.id); rememberWorkspace(where.workspace.id); }
+    editor(saved, releases, { workspace: where.workspace, project: where.project, scene: { id: saved.arranged.id, name: saved.arranged.label } }, isPublic, demo, where.lost);
   } catch (error) {
     if (id && error instanceof RoomApiError && [400, 404].includes(error.status)) {
       // One address for a workspace, project or scene: an id that is not a scene asks the server which scene it opens.
@@ -136,14 +140,13 @@ function freeSpotIn(scene: SceneView, releases: Map<string, RoomRelease>) {
   }
   return best;
 }
-/** `readOnly`: why the scene opens read-only (a release it names does not verify on this installation). The page is then for
- *  viewing only: no edit is sent (the server refuses them too), the panel's controls and undo are off, nothing in the view can be
- *  dragged into a new place or pose (a drag pans the plan); the scene can still be looked at from every side, in plan and 3D, and selected. */
-function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic: boolean, demo: boolean, readOnly?: string) {
-  /** The scene's view (shared/scene-view.ts), derived from the scene of parts the server sends, each lock entry standing for
-   *  the build the served catalogue lists its release under, as the server reads it. Drafts (a slider's step) derive their own. */
-  const viewFrom = (d: SceneDoc) => viewOf(d, catalogBuilds(releases));
-  let doc = first, scene = viewFrom(first), selected: string | null = null, member = '', tab: PanelTab = 'layout', library = false;
+/** `lost`: what the library of today took out of the scene, said once. */
+function editor(first: Written, releases: RoomRelease[], where: Place, isPublic: boolean, demo: boolean, lost?: Lost) {
+  /** The scene's view (shared/scene-reader.ts), derived from the scene as the server sends it (arranged and told), each edition
+   *  drawn by the build the served catalogue has of it, as the server reads it. Drafts (a slider's step) derive their own. */
+  const viewFrom = ({ arranged, told }: Written) => viewScene(arranged, told, catalogBuilds(releases));
+  /** The scene as saved (arranged and told), and its view. */
+  let saved = first, scene = viewFrom(first), selected: string | null = null, member = '', tab: PanelTab = 'layout', library = false;
   let mode: 'plan' | '3d' = 'plan', measurementToken = 0, chosenRelease = WORKSTATION, newLabel = '', chosenWall = '';
   /** Which apps, views and screens live content offers (they come after the page). */
   let listShape = '';
@@ -170,7 +173,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
   hide.classList.add('rm-edge-tab', 'rm-hide'); open.classList.add('rm-edge-tab', 'rm-reopen'); open.setAttribute('aria-controls', pane.id);
   const resize = h('div', 'rm-grip');
   // Workspace, project and scene, then the view's scope (whole scene or one asset): one line of menus at the panel's top.
-  const selector = hierarchy({ place: 'editor', here: where, renamed: s => { if (s.id === scene.id) { doc = { ...doc, name: s.name }; scene = { ...scene, name: s.name }; document.title = s.name + ' · Synergon'; } } });
+  const selector = hierarchy({ place: 'editor', here: where, renamed: s => { if (s.id === scene.id) { scene = { ...scene, name: s.name }; document.title = s.name + ' · Synergon'; } } });
   const home=brand();home.classList.add('rm-home-symbol');
   const scroll = h('div', 'rm-scroll'), stage = h('div', 'room-viewport'), live = h('span', 'rm-live', 'Connecting');
   // the drawing has no heading or footer bar (all its height is the view): its scope, help and status live in the panel
@@ -215,19 +218,17 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
       workspaceTools.refresh();
     },
     onSelect: (id, part, additional) => { pickComponent(id, part, additional); },
-    // view-only: no handle to drag a joint by
-    onAdjust: readOnly ? undefined : (id,values,version) => {
+    onAdjust: (id,values,version) => {
       const item=scene.assets.find(i=>i.id===id), release=item && byRelease.get(item.release);
       const assumed=release?.joints.some(j=>j.assumed && j.locked && Object.hasOwn(values,j.id));
       void write('pose.apply',{part:id,values,...(assumed?{allowAssumed:true}:{})},version);
     },
-    // view-only: a drag on an asset or a person pans the plan
-    onPersonPlace: readOnly ? undefined : (id, spot) => { void write('person.set', { person: id, stand: spot }, placementVersion).then(ok => { if (!ok) view.setScene(scene, releases); }); },
+    onPersonPlace: (id, spot) => { void write('person.set', { person: id, stand: spot }, placementVersion).then(ok => { if (!ok) view.setScene(scene, releases); }); },
     // a part of a workstation dragged alone (the panel's switch for the picked part, Alt reversing it) moves to its own place
     // in the room, else its workstation moves
-    onPlace: readOnly ? undefined : (id, placement, alone) => { void write('parts.move', alone ? { part: id, ...placement } : dragTo(id, placement), placementVersion).then(ok => { if (!ok) view.setScene(scene, releases); }); },
+    onPlace: (id, placement, alone) => { void write('parts.move', alone ? { part: id, ...placement } : dragTo(id, placement), placementVersion).then(ok => { if (!ok) view.setScene(scene, releases); }); },
     onError: message => tell(message, true),
-  }, { api: apiRoot(first.id) });
+  }, { api });
   stage.addEventListener('pointerdown', () => { placementVersion = scene.version; }, true);
   /** Where a drag puts a part: a part inside a workstation moves its workstation, so that the part ends where it was
    *  dragged (DESIGN-v6 section 7); the same parts.move in room coordinates. A drag that turns nothing keeps the
@@ -256,7 +257,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
   function helpText() {
     if (view.content.using()) return 'Click outside the screen or press Done to leave';
     // a part of a workstation picked in the plan: what a drag moves (as the panel's switch says), and what the key reverses
-    const part = mode === 'plan' && !readOnly ? scene.byId.get(selected ?? '') : undefined;
+    const part = mode === 'plan' ? scene.byId.get(selected ?? '') : undefined;
     if (part && part.path.length > 1) return aloneNow() ? 'Drag moves the ' + partWord(part) + ' alone · Hold ' + ALT_KEY + ' to move the workstation'
       : 'Drag moves the workstation · Hold ' + ALT_KEY + ' to move the ' + partWord(part) + ' alone';
     return mode === 'plan' ? 'Drag to place or pan · Scroll to zoom' : 'Drag to orbit · Scroll to zoom';
@@ -310,7 +311,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
     assessmentLoading = true;
     try {
       const { createAssessmentPanel } = await import('./assessment-panel.ts');
-      assessment = createAssessmentPanel({workspaceId: first.id, apiRoot: api, getScene: () => scene, showMeasurement: value => view.setMeasurement(value), stage: drawing, showFinding});
+      assessment = createAssessmentPanel({workspaceId: scene.id, apiRoot: api, getScene: () => scene, showMeasurement: value => view.setMeasurement(value), stage: drawing, showFinding});
       if (tab === 'assessment') renderPanel();
     } catch (error) {
       if (tab === 'assessment') scroll.replaceChildren(h('p', 'rm-error', 'Assessment could not open. ' + errorText(error)),
@@ -445,7 +446,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
           if(!frame && cancelLayoutDrag===cancel)frame=requestAnimationFrame(()=>{
             frame=0;if(!field.row.isConnected){cancel();return;}
             if(preview){preview(read());return;}
-            const draft=viewFrom(structuredClone(doc));view.setScene(change(draft,read()) ?? draft,releases,true);
+            const draft=viewFrom(structuredClone(saved));view.setScene(change(draft,read()) ?? draft,releases,true);
           });
         },
         commit(){
@@ -573,7 +574,6 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
   async function write(id: string, args: Args, base = scene.version) { return !!await send(id, args, base); }
   /** An edit: its receipt, or null after saying why it was refused. */
   async function send(id: string, args: Args, base = scene.version): Promise<Receipt<unknown> | null> {
-    if (readOnly) { tell(readOnly, true); return null; }
     try {
       const reply = await command(id, args, base);
       await reached(reply.version);
@@ -589,7 +589,6 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
   }
   /** A content command: its receipt, or null after saying why it was refused. */
   async function contentWrite<T>(id: string, args: Args): Promise<Receipt<T> | null> {
-    if (readOnly) { tell(readOnly, true); return null; }
     try {
       const reply = await command<T>(id, args, scene.version);
       await reached(reply.version);
@@ -603,14 +602,15 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
   async function reached(version: number) {
     if (version > scene.version && channel.state().connected)
       await new Promise<void>(done => { const go = () => { if (scene.version >= version) end(); }, end = () => { clearTimeout(timer); waiting.delete(go); done(); }, timer = setTimeout(end, 400); waiting.add(go); });
-    if (version > scene.version) await receive({ ...await request<SceneDoc>(api + '/state'), undoable: true });   // an edit of this page brought it there
+    if (version > scene.version) await receive({ ...await request<Written>(api + '/state'), undoable: true });   // an edit of this page brought it there
   }
   /** A scene from the server. After a release of the server it can hold an asset this page's catalogue does not know yet. */
   async function receive(next: Snapshot) {
-    // a lock entry whose release no build of the catalogue lists, or an asset whose build it does not know
+    // an asset or a person of an edition the catalogue has no build of (the view then names the edition itself)
     // the view is built once per snapshot: here for the check, and handed to accept unless the catalogue changed under it
-    let built = next.version > scene.version ? viewFrom(next) : undefined;
-    if (next.version >= scene.version && (next.lock.some(p => !releases.some(r => r.releases?.includes(p.digest))) || (built ?? viewFrom(next)).assets.some(i => !byRelease.has(i.release)))) {
+    let built = next.told.version >= scene.version ? viewFrom(next) : undefined;
+    const unknown = (v: SceneView) => v.assets.some(i => !byRelease.has(i.release)) || v.people.some(p => { const r = (p.sit ?? p.stand)?.release; return r !== undefined && !byRelease.has(r); });
+    if (built && unknown(built)) {
       const { releases: now } = await request<{ releases: RoomRelease[] }>(API + '/catalog');
       releases.splice(0, releases.length, ...now);
       for (const r of now) byRelease.set(r.id, r);
@@ -627,22 +627,24 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
     row.addEventListener("room-edit-end",()=>queueMicrotask(()=>{if(row.isConnected)refresh();}),{once:true});
   }
   function accept({ undoable: can, ...next }: Snapshot, built?: SceneView) {
-    if (next.id !== scene.id || next.version < scene.version) return;
+    if (next.arranged.id !== scene.id || next.told.version < scene.version) return;
+    const now = built ?? viewFrom(next);
     // at the same revision too: the first event of a stream says it for the scene the page opened with
-    if (next.version === scene.version) updateUndo(can);
+    if (now.version === scene.version) updateUndo(can);
     // A rename and live lighting values (a simulation's) keep the revision: take the name and the lighting only.
-    if (next.version === scene.version) {
-      if (next.name !== scene.name) { doc = { ...doc, name: next.name }; scene = { ...scene, name: next.name }; selector.scene(next.name); document.title = next.name + ' · Synergon'; }
-      if (JSON.stringify(next.lighting) !== JSON.stringify(scene.lighting)) {
-        doc = { ...doc, lighting: next.lighting }; scene = { ...scene, lighting: next.lighting }; view.setScene(scene, releases); lightingChanged();
+    if (now.version === scene.version) {
+      saved = next;
+      if (now.name !== scene.name) { scene = { ...scene, name: now.name }; selector.scene(now.name); document.title = now.name + ' · Synergon'; }
+      if (JSON.stringify(now.lighting) !== JSON.stringify(scene.lighting)) {
+        scene = { ...scene, lighting: now.lighting }; view.setScene(scene, releases); lightingChanged();
         if (selected === null) afterTyping(scroll, renderPanel);
       }
       return;
     }
-    if (JSON.stringify(next.lighting) !== JSON.stringify(scene.lighting)) queueMicrotask(lightingChanged);
-    if (undoNoticeAt !== null && next.version > undoNoticeAt) { notice.hidden = true; undoNoticeAt = null; }
+    if (JSON.stringify(now.lighting) !== JSON.stringify(scene.lighting)) queueMicrotask(lightingChanged);
+    if (undoNoticeAt !== null && now.version > undoNoticeAt) { notice.hidden = true; undoNoticeAt = null; }
     cancelLayoutDrag?.();
-    doc = next; scene = built ?? viewFrom(next);
+    saved = next; scene = now;
     poseGesture?.accept(scene);
     if (selected && !current() && !selectedPerson()) { selected = null; member = ''; }
     if (member && !hasInspector(current(),member)) member='';
@@ -660,7 +662,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
     for (const go of [...waiting]) go();
   }
   /** Undo is offered while something can be undone: every event of the stream says it. */
-  function updateUndo(can = undoable) { undoable = can; undo.disabled = !!readOnly || !undoable || !scene.version; }
+  function updateUndo(can = undoable) { undoable = can; undo.disabled = !undoable || !scene.version; }
   // The token of a stream the server ended at its byte budget, given back once: it shows that this page has read everything, so
   // the old stream's place among the visitor's streams is free at once.
   let resume = '';
@@ -741,7 +743,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
     const position = scroll.scrollTop, focus = (document.activeElement as HTMLElement | null)?.dataset.focus;
     layoutTab.setAttribute('aria-pressed', String(tab === 'layout')); measureTab.setAttribute('aria-pressed', String(tab === 'measure'));
     assessTab.setAttribute('aria-pressed', String(tab === 'assessment'));
-    undo.disabled = !!readOnly || !undoable || !scene.version;
+    undo.disabled = !undoable || !scene.version;
     scope.update(listed(),view.focusedAsset());
     versionText.textContent = 'Revision ' + scene.version; document.title = scene.name + ' · Synergon';
     selector.scene(scene.name);
@@ -849,29 +851,27 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
     const panel = h('div', 'rm-section');
     panel.append(h('div', 'rm-section-head', h('h2', 'rm-heading', 'Add object'), iconAction('Close object library', () => { library = false; renderPanel(); }, 'close')));
     if (!releases.length) { panel.append(h('p', 'rm-help', 'No installed releases are available.')); return panel; }
-    const picker = h('div', 'rm-library-list'), builds = catalogBuilds(releases);
+    const picker = h('div', 'rm-library-list');
     const pick = (id: string, label: string, glyph: Glyph, small: string) => {
       const row = action(label, () => { chosenRelease = id; renderPanel(); }, glyph, 'rm-library-row');
       row.setAttribute('aria-pressed', String(chosenRelease === id)); row.querySelector('span')!.append(h('small', null, small));
       if (chosenRelease === id) row.append(icon('check')); picker.append(row);
     };
-    // the build a new part of an edition takes here: the scene's own when its lock holds the edition (library.for)
-    const buildOf = (r: RoomRelease) => { const locked = scene.lock.find(p => p.id === editionOf(r.id)); return (locked && byRelease.get(builds(locked) ?? '')) || r; };
-    const offered = releases.filter(r => !r.retained);
+    const offered = releases;
     // a desk and its seat as one part (workstation.add), when the library has a desk with a front edge and a plain seat;
     // the row names the two it places
     const parts = workstationParts(releases), desks = !!parts;
     // ("Desk and task chair · v1", in the shape of the other rows): each part by its kind, as workstation.add names the parts
-    if (parts) { const dv = buildOf(parts.desk).version, sv = buildOf(parts.seat).version;
+    if (parts) { const dv = parts.desk.version, sv = parts.seat.version;
       pick(WORKSTATION, 'Workstation', 'workstation', kindName(parts.desk) + ' and ' + inText(kindName(parts.seat)) + ' · v' + dv + (sv === dv ? '' : ' and v' + sv)); }
     for (const r of offered) {
-      const build = buildOf(r), name = displayName(r), kind = kindLabel(r);
+      const name = displayName(r), kind = kindLabel(r);
       // where an asset is offered in more than one version, the newest says so
       const versions = offered.filter(o => o.asset === r.asset);
       const newest = versions.length > 1 && versions.every(o => Number(o.version) <= Number(r.version));
-      pick(r.id, name, r.kind, (kind === name ? KIND_WORD[r.kind] : kind) + ' · v' + build.version + (build !== r ? ', as in this scene' : newest ? ' (newest)' : ''));
+      pick(r.id, name, r.kind, (kind === name ? KIND_WORD[r.kind] : kind) + ' · v' + r.version + (newest ? ' (newest)' : ''));
     }
-    if (chosenRelease === WORKSTATION && !desks) chosenRelease = releases.find(r => !r.retained)?.id ?? '';
+    if (chosenRelease === WORKSTATION && !desks) chosenRelease = releases[0]?.id ?? '';
     const asset = chosenRelease === WORKSTATION ? undefined : byRelease.get(chosenRelease)!;
     const base = !asset ? 'Workstation' : kindName(asset);
     let no = 1; while (scene.assets.some(i => i.label === base + ' ' + no) || [...scene.tree.parts.values()].some(x => (x.part as { label?: string }).label === base + ' ' + no)) no++;
@@ -902,7 +902,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
     const dims = h('div','rm-slider-list');
     /** A step of a room slider: the room resized as room.set resizes it (resizeRoom), drawn from a draft of the scene; a size
      *  the server would refuse keeps the room as it is. */
-    const resized=(patch:RoomPatch)=>{const d=structuredClone(doc),r=resizeRoom(roomOfDoc(d),patch);if('room' in r)d.parts.room=r.room;return viewFrom(d);};
+    const resized=(patch:RoomPatch)=>{const r=resizeRoom(scene.room,patch);return viewFrom('room' in r?{...saved,arranged:withRoom(saved.arranged,scene.rooms[0]!.id,r.room)}:saved);};
     for(const key of ['width','depth','height'] as const) {
       // the width and depth stop at the smallest size that keeps every opening on its wall (roomMinimum, as resizeRoom judges it)
       const value=room[key], low=key==='height'?.01:Math.max(roomMinimum(room,key==='width'?0:1),.01);
@@ -955,7 +955,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
       if(!wall)return;
       // the next number after every id of its kind in the scene (its parts, its openings, the decisions kept of removed
       // ones): a new opening is the last of its kind, and the others keep their numbers (ShapeOpening.number)
-      const ids=[...scene.tree.parts.keys(),...scene.openings.map(o=>o.id),...Object.keys(doc.design??{})].map(k=>k.toLowerCase());
+      const ids=[...scene.tree.parts.keys(),...scene.openings.map(o=>o.id),...Object.keys(scene.design??{})].map(k=>k.toLowerCase());
       const id=kind+'-'+(Math.max(0,...ids.map(k=>generatedNumber(k,kind)??0))+1);
       void send('room.set',{openings:{[id]:{kind,wall:wall.id}}},shownAt).then(r=>{ if(r) added(id,r.recorded); });
     },'plus','rm-text-action');
@@ -1119,7 +1119,7 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
     }
     if (view.lampCount(item.id)) controls.append(lampControls(item));
     if (release.seat) controls.append(roomOperatorControls({...personContext(()=>shownAt),item,release}));
-    const versions = select('Installed release', releases.filter(r => !r.retained || r.id === release.id).map(r => ({ value: r.id, label: shortRelease(r) })), release.id);
+    const versions = select('Installed release', releases.map(r => ({ value: r.id, label: shortRelease(r) })), release.id);
     const swap = action('Swap release', () => {
       void write('parts.swap', { part: item.id, release: versions.value }, shownAt).then(ok => { if (!ok) { versions.value = item.release; swap.disabled = true; } });
     }); swap.disabled = true; versions.onchange = () => { swap.disabled = versions.value === item.release; };
@@ -1558,16 +1558,17 @@ function editor(first: SceneDoc, releases: RoomRelease[], where: Place, isPublic
   const workspaceTools=mountRoomWorkspaceTools({host:toolbar,cameraHost:drawing,leading:[modeToggle],view,getScene:()=>scene,setMode,select:choose,command,write,notify:tell,apiRoot:api});
   // A link without a view opens the scene in 3D.
   view.setScene(scene,releases); void setMode(readRoomViewLink(location.hash)?.mode ?? '3d').then(()=>workspaceTools.restoreLink()); renderPanel();      // (Undo: the stream's first event)
-  // A scene that names a release this installation cannot verify says so, and stays said until it is dismissed. A demo says
-  // each time it opens that it resets; a public scene says once that it is the visitor's own and shared by its link.
-  const note = readOnly ? '' : demo ? 'This demo resets each time you open it from the homepage. Your changes here are not kept.'
+  // A demo says each time it opens that it resets; a public scene says once that it is the visitor's own and shared by its link.
+  const note = demo ? 'This demo resets each time you open it from the homepage. Your changes here are not kept.'
     : isPublic && firstNote() ? 'This is your scene. Changes save automatically. Anyone with the link can open it.' : '';
   if (note) {
     tell(note); notice.classList.add('rm-notice-top');
     setTimeout(() => { if (notice.querySelector('span')?.textContent === note) notice.hidden = true; notice.classList.remove('rm-notice-top'); }, 12000);
   }
-  if (readOnly) {
-    tell(readOnly, true); notice.classList.add('rm-notice-top');
-    scroll.inert = true; undo.disabled = true; shell.classList.add('rm-view-only');
+  // once, and until it is dismissed: what a component no longer has went out of the scene
+  if (lost && firstNote(`synergon.lost.${scene.id}.${lost.version}`)) {
+    // the things, not what each lost: that is in the words of the library, and Trace lists it
+    const n = lost.what.length, at = [...new Set(lost.what.map(w => w.includes(': ') ? w.slice(0, w.indexOf(': ')) : w.replace(/ has gone$/, '')))], named = at.slice(0, 4), rest = at.length - named.length;
+    tell(`Components in this scene were updated. ${n === 1 ? 'One setting that no longer exists was' : n + ' settings that no longer exist were'} removed. Affected: ${userWords(named.join(', '))}${rest ? ` and ${rest} more` : ''}. Trace shows the details.`); notice.classList.add('rm-notice-top');
   }
 }

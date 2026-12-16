@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join,posix } from "node:path";
 import { verifyReleaseFiles } from "./room-release-files.ts";
-import { addEmbedded, memoryEditions, stagedEditions } from "./room-releases.ts";
+import { memoryEditions } from "./room-releases.ts";
 import type { Manifest } from "../shared/manifest.ts";
 import { componentAdjustments } from "../shared/component-adjustments.ts";
 import { assetFromFiles, labelOf, type AssetInfo } from "../shared/asset-info.ts";
@@ -23,7 +23,6 @@ import { LIVE, type SurfaceInfo } from "../shared/room-content.ts";
 import { oneLine } from "../shared/room-cabling.ts";
 
 type Payload = Map<string, Buffer>;
-type Embedded = { pin: string; files: Record<string,string>; release?: unknown };
 const hash = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 const pinFormat = /^([a-z0-9][a-z0-9._-]{0,95})@([a-zA-Z0-9][a-zA-Z0-9._-]{0,95})#([0-9a-f]{64})$/;
 const required = (files: Payload, path: string) => {
@@ -265,31 +264,7 @@ export function createRoomLibrary(options: {roles:Roles; retainPayload?:boolean;
     if (!s) throw new Error("Install the exact release " + pin);
     return s;
   };
-  if (options.retainPayload !== false) catalog.transfer = {
-    describe(pin) {return {redistributable:known(pin).redistributable};},
-    pack(pin) {
-      const s=known(pin);
-      if (!s.redistributable) throw new Error(pin + " must be linked from an approved installation");
-      return Object.fromEntries([...s.payload].map(([p,b])=>[p,b.toString("base64")]));
-    },
-    prepare(entries:Embedded[]) {
-      const union = new Map(sources), staged:Source[]=[];
-      for (const {pin,files:encoded} of entries) {
-        const payload:Payload = new Map();
-        for (const [p,b64] of Object.entries(encoded)) {
-          if (!safePath(p) || typeof b64 !== "string") throw new Error("Invalid embedded release file");
-          const bytes=Buffer.from(b64,"base64");
-          if (bytes.toString("base64") !== b64) throw new Error("Invalid file encoding for " + p);
-          payload.set(p,bytes);
-        }
-        required(payload,"inventory.json");
-        const s=prepareSource(pin,payload,at,options.roles);
-        if (!s.redistributable) throw new Error(pin+" has restricted embedded files; link the installed release");
-        union.set(pin,s);staged.push(s);
-      }
-      return {catalog:makeCatalog(union,stagedEditions(catalog.editions,entries)),commit() { for (const s of staged) commit(s); return addEmbedded(catalog.editions,entries).skipped; }};
-    },
-  };
+  catalog.transfer = { describe(pin) {return {redistributable:known(pin).redistributable};} };
   /** Every file where it lies on a disk: <digest>/<path>, the person packages inside their station's release. */
   function* onDisk():Generator<[string,Buffer]> { for (const s of sources.values()) for (const [name,bytes] of s.payload) yield [s.release.digest+"/"+name,bytes]; }
   return {catalog,files,remove,onDisk,install(pin:string,payload:Payload) {commit(prepareSource(pin,payload,at,options.roles));}};

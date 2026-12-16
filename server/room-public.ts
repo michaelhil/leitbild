@@ -1,7 +1,7 @@
 // The public Synergon server: the scene API (Workspace -> Project -> Scene) behind the loopback proxy, with the
 // sandbox's rate, size and stream limits. It reads only the library packaged with its release and writes its own
-// store under <data>/scene-1 (server/store-facts.ts: the data folders, their facts and the one wipe of the old store
-// <data>/rooms, which this release never opens). Caddy maps /api/* to this process unchanged.
+// store under <data>/scene-2 (server/store-facts.ts), made at its first start from the store of the releases before,
+// <data>/scene-1, which it never writes (server/convert-store.ts). Caddy maps /api/* to this process unchanged.
 //
 //   bun server/server.js --mode deployed|local [--port 4191] [--host 127.0.0.1] --data <dir> [--release <dir>]
 import { randomBytes } from "node:crypto";
@@ -11,7 +11,8 @@ import { SCENE_FORMAT } from "../shared/scene.ts";
 import { LIMITS } from "./limits.ts";
 import { createRoomApi, RESUME } from "./room-api.ts";
 import { FolderInUse, lockDataFolder } from "./data-lock.ts";
-import { noteCreation, oldDataWords, removeHidden, STORE, storeProblemOf, wipeOld, type WipeResult } from "./store-facts.ts";
+import { STORE } from "./store-facts.ts";
+import { convertStore } from "./convert-store.ts";
 import { openPublicRoomLibrary } from "./room-public-library.ts";
 import { blockKey, LOCAL_HOSTS, RateWindow, visitorKey } from "./http-guards.ts";
 import { loadLiveApps } from "./live-apps.ts";
@@ -28,18 +29,18 @@ const release = realpathSync(dirname(dirname(resolve(process.argv[1]))));   // t
 const byLayout = basename(dirname(release)) === "releases" ? join(dirname(dirname(release)), "current") : null;
 const releaseDir = opt("--release") ? resolve(opt("--release")!) : byLayout && existsSync(byLayout) ? byLayout : release;
 if (mode === "deployed" && realpathSync(releaseDir) !== release) { console.log(JSON.stringify({ release_changed: { from: release, to: realpathSync(releaseDir) } })); process.exit(0); }
-let revision = opt("--revision") ?? "working copy", wipeAsked = false;
-if (existsSync(join(release, "version.json"))) try {
-  const v = JSON.parse(readFileSync(join(release, "version.json"), "utf8"));
-  if (!opt("--revision")) revision = v.revision ?? revision;
-  // the one flag of the wipe: "wipe": ["rooms"] in this release's own version.json (tools/dist.ts --wipe rooms), nothing else
-  wipeAsked = Array.isArray(v.wipe) && v.wipe.includes("rooms");
+let revision = opt("--revision") ?? "working copy";
+if (!opt("--revision") && existsSync(join(release, "version.json"))) try {
+  revision = JSON.parse(readFileSync(join(release, "version.json"), "utf8")).revision ?? revision;
 } catch { /* keep the default */ }
 const dataDir = opt("--data") ? resolve(opt("--data")!) : null;
 if (!dataDir) { console.error("--data <dir> is required"); process.exit(2); }
 
-// the store's creation is recorded before its folder is made (never for a folder that is there): a failed write stops the start
-try { noteCreation(dataDir, basename(release)); } catch (e) { console.error("The facts of the data folder " + dataDir + " cannot be written: " + String(e instanceof Error ? e.message : e)); process.exit(3); }
+// the store of the releases before, made once into this release's (the folder in use: its server is still there)
+try {
+  const converted = await convertStore(dataDir, revision, folder => openPublicRoomLibrary(release, folder).catalog);
+  if (converted) console.log(JSON.stringify({ converted }));
+} catch (e) { if (!(e instanceof FolderInUse)) throw e; console.error(e.message); process.exit(3); }
 const roomData = join(dataDir, STORE);
 try { lockDataFolder(roomData); } catch (e) { if (!(e instanceof FolderInUse)) throw e; console.error(e.message); process.exit(3); }
 const { catalog, files, health: libraryHealth } = openPublicRoomLibrary(release, roomData);
@@ -77,7 +78,6 @@ const api = createRoomApi({
     return !!who && creates.hit(who.visitor) && blockCreates.hit(who.block) && allCreates.hit("*");
   },
   visitorOf: req => visitors.get(req)?.visitor,
-  ...(opt("--house-after") ? { houseAfterMs: Number(opt("--house-after")) } : {}),   // tests
   admit: (req, kind) => {
     const { visitor, block } = visitors.get(req)!;
     if (kind === "read") return postReads.hit(visitor) && allPostReads.hit("*") ? null : { status: 429, code: "rate_limited", message: "Too many reads. Try again in a minute." };
@@ -124,7 +124,7 @@ async function handle(req: Request, ip: string): Promise<Response> {
   const visitor = visitorKey(ip, req.headers.get("x-forwarded-for")), block = blockKey(visitor);
   if (req.method === "GET" || req.method === "HEAD") {
     if (!reads.hit(visitor)) return fail(429, "rate_limited", "Too many reads. Try again in a minute.");
-    if (path === "/api/health") return Response.json({ ok: true, revision, mode, public: true, format: SCENE_FORMAT, ...oldDataWords(dataDir!, wipeRefused), library: libraryHealth(), store: api.health() }, { headers: { "cache-control": "no-store" } });
+    if (path === "/api/health") return Response.json({ ok: true, revision, mode, public: true, format: SCENE_FORMAT, data: STORE, library: libraryHealth(), store: api.health() }, { headers: { "cache-control": "no-store" } });
   } else if (req.method === "POST" && path.endsWith("/seen")) {
     if (!reports.hit(visitor)) return fail(429, "rate_limited", "Too many viewer reports. Try again in a minute.");
   } else if (!reads.hit(visitor) || !posts.hit(block) || !allPosts.hit("*")) return fail(429, "rate_limited", "Too many requests. Try again in a minute.");
@@ -164,22 +164,9 @@ const watch = mode === "deployed" ? setInterval(() => {
   console.log(JSON.stringify({ release_changed: { from: release, to: now } }));
   stop();
 }, LIMITS.releaseWatchMs) : null;
-// The old store: after the server listens and its first self-check is done (nothing waits for it). A hidden folder of a wipe is
-// removed by any release (step 9); `rooms` itself only on this release's flag, in deployed mode, never in local mode.
-let wipeRefused = false;
-const oldData = (r: WipeResult) => { if ("refused" in r) { wipeRefused = !r.interrupted; console.log(JSON.stringify({ oldData: r.interrupted ? "interrupted" : "refused", why: r.refused })); } else if (r.done !== "nothing") console.log(JSON.stringify({ oldData: r.done })); };
-void api.selfCheck().then(async () => {
-  if (closing) return;
-  try {
-    if (wipeAsked && mode === "local") { wipeRefused = true; console.log(JSON.stringify({ oldData: "refused", why: "the wipe is refused in local mode" })); }
-    const r = wipeOld({ data: dataDir!, release, current: byLayout, storeProblem: () => storeProblemOf(api.health(), libraryHealth()) }, wipeAsked && mode === "deployed");
-    oldData(r);
-    if (!("refused" in r) && r.done === "renamed") oldData(await removeHidden(dataDir!));
-  } catch (e) { wipeRefused = true; console.error(JSON.stringify({ oldData: "refused", why: String(e instanceof Error ? e.message : e).slice(0, 300) })); }
-});
-let closing = false;
+// every stored scene and named version read once, after the server listens (nothing waits for it): /api/health says what it found
+void api.selfCheck();
 function stop() {
-  closing = true;
   if (watch) clearInterval(watch);
   clearInterval(sweep);
   void server.stop();   // no new connections; the open streams get their last words, then everything ends

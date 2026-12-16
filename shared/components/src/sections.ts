@@ -99,7 +99,8 @@ export function check(lib: Library, ref: string, complete = false): Finding[] {
   for (const t of [c, ...Object.values(c.types)]) {
     if (!t.more.length) continue
     const b = body(lib, t), where = t.more[0]!.file, add = (code: string, text: string) => b.findings.push({ level: 'error', code, where, text })
-    if (t.is) add('not-inherited', `${MORE.join(', ')} belong to a type with no base for now; ${t.id} is based on "${t.is}"`)
+    const own = MORE.filter(k => k !== 'offers')
+    if (t.is && t.more.some(m => own.some(k => m[k] !== undefined))) add('not-inherited', `${own.join(', ')} belong to a type with no base for now; ${t.id} is based on "${t.is}"`)
     for (const [n, f] of Object.entries(b.frames)) {
       const up = new Set([n])
       for (let p = f.parent; p !== 'origin'; p = b.frames[p]!.parent) {

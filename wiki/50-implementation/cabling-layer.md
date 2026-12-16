@@ -2,7 +2,7 @@
 title: Cabling layer
 tldr: The first information layer. Assets carry ports, cabling equipment is ordinary assets shown only while the layer is on, a scene stores its raised floor, trays and connections, and routes, lengths, fill and problems are worked out; agents use layer.list, layer.connect and layer.set.
 status: living
-updated: 2026-12-11
+updated: 2026-12-16
 tags: [implementation, layers, cabling, agents, viewer, assets]
 ---
 
@@ -18,7 +18,7 @@ tags: [implementation, layers, cabling, agents, viewer, assets]
 - **Distribution equipment are ordinary assets** with `layer = "cabling"` in their spec: `floor-box`,
   `distribution-board`, `equipment-rack`. Placed, moved and removed like any asset; hidden while the layer is off (they
   still count for clearances).
-- **A scene stores little** (in its scene of parts): the room's `raised_floor {void}`, the trays as parts `T1: {kind: "tray",
+- **A scene stores little** (in its file): the room's `raised_floor {void}`, the trays as parts `T1: {kind: "tray",
   way, points, section, carries, label?}` and the connections `W001: {a: {part, port}, b: {part, port}, carrier, via?}`. Routes,
   lengths, how full each tray is, the load on each circuit and the problems are worked out each time, so moving a desk
   re-measures every cable without a cabling edit.
@@ -55,8 +55,8 @@ outlet → cord.
 (power 450 W: computer, curved monitor, touchscreen; one network port), the floor box (feed, four sockets, four data
 outlets), the distribution board (twelve 16 A ways, a supply), the equipment rack (24 patch ports, four video outputs of a
 wall controller, a 600 W power inlet). Loads and ratings are typical values, class *assumed*. The assets' geometry did not
-change; adding the port datums gave them new builds, and the earlier builds stay in the library archive (a scene pinned to
-one opens as before, without ports; `parts.swap` takes the new one).
+change; adding the port datums gave them new builds. Since 2026-12-16 the library holds today's builds alone, and every
+scene is seen with them, so every placed asset has its ports.
 
 **Since 2026-12-01**: the video wall (power 2200 W, HDMI in) and the supervisor desk (power
 320 W, one network port, HDMI in) carry ports too, their loads *assumed*; the task chair has none.

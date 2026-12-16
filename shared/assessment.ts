@@ -1,7 +1,7 @@
 import { doorClearance, doorJambs } from "./room-geometry.ts";
 import { firstSeated, roomPoint, type RoomCatalog, type RoomPoint, type RoomRef, type RoomRelease } from "./room.ts";
 import type { SceneDoc } from "./scene.ts";
-import { view, type SceneView } from "./scene-view.ts";
+import { catalogBuilds, view, type SceneView } from "./scene-view.ts";
 
 export const EVALUATOR = "synergon-screening/1";
 export const WIKI = "/wiki/85-standards/workstation-screening.html";
@@ -31,8 +31,7 @@ export interface Finding {
   points:[RoomPoint,RoomPoint]|null; edges:string[]; uncertainty:string; observation?:string;
 }
 /** What a run is evaluated on. `scene` is the scene of parts as it was (synergon-scene/1, its id the portable one): a saved
- *  run stores it, its pins cover its form, and a replay reads it through its view on the exact releases its lock names
- *  (runView). */
+ *  run stores it, its pins cover its form, and a replay reads it as a scene is read, with the library of today (runView). */
 export interface RunInputs {
   scene:SceneDoc; settings:Settings; rules:Rule[];bindings:Binding[];evidence:Evidence[];observation:string;
 }
@@ -50,11 +49,9 @@ export interface ProfileInfo {
 /** The member a reading of a display is bound to: the one its asset names (display-centre in its component.toml's
  *  [carried.synergon], RoomRelease.carried); an asset that names none is not read. */
 const displayCentre = (release:RoomRelease) => release.carried?.["display-centre"];
-/** A run's scene as the evaluator reads it: its view, each lock entry standing for exactly the build of its release on
- *  this installation, never another (an entry that does not open stands for no build, so its assets name no release here
- *  and the evaluation refuses them: server/assessment.ts). */
-export const runView = (scene:SceneDoc,catalog:Pick<RoomCatalog,"editions">):SceneView =>
-  view(scene,pin=>{ const r=catalog.editions.open(pin); return "release" in r ? r.release.build : undefined; });
+/** A run's scene as the evaluator reads it: its view on the builds of today (a saved run's scene follows the library first:
+ *  server/assessment.ts). */
+export const runView = (scene:SceneDoc,catalog:Pick<RoomCatalog,"releases">):SceneView => view(scene,catalogBuilds(catalog.releases));
 export function bindScene(scene:SceneView,catalog:RoomCatalog):Binding[] {
   // a station's own display is read from its own seated person; any other display from the scene's first seated person
   // (firstSeated: the first seat in the room's order; a person in a task chair is not such a reader: this measurement solves the operating

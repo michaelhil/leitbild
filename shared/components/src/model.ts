@@ -21,7 +21,7 @@ export type Answer = {
 export const CLASSES = ['measured', 'document', 'photo', 'computed', 'assumed', 'invented', 'unsourced', 'decided']
 const RANKED = CLASSES.slice(0, 7) // strongest first; "decided" is a choice, not a claim, and is not ranked
 const MADE = ['person', 'agent', 'generated']
-export const MORE = ['frames', 'ports', 'shape', 'carried', 'parts', 'connections']
+export const MORE = ['frames', 'ports', 'shape', 'carried', 'parts', 'connections', 'offers']
 const HEAD = ['label', 'is', 'was', 'roles', 'origin', 'properties', 'types', ...MORE]
 const ORIGIN = ['made', 'class', 'evidence', 'checked']
 const FIELDS = ['value', 'unit', 'class', 'evidence', 'range', 'allowed', 'required', 'replaces', 'made', 'label', 'was']
@@ -32,6 +32,11 @@ export const isObj = (x: unknown): x is Record<string, any> => {
 export const str = (x: unknown): x is string => typeof x === 'string'
 export const num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
 export const has = (o: object, k: string) => Object.hasOwn(o, k)
+/** A place on the earth: degrees, metres above the ground, and the turn in degrees counter-clockwise seen from above; at 0
+ *  a part's x points east and its y north. What stands in the part is placed in metres in its frame. */
+export type Earth = { lon: number; lat: number; up?: number; turn?: number }
+export const earth = (a: unknown): a is Earth => isObj(a) && num(a.lon) && Math.abs(a.lon) <= 180 && num(a.lat) && Math.abs(a.lat) <= 90
+  && (a.up === undefined || num(a.up)) && (a.turn === undefined || num(a.turn)) && Object.keys(a).every(k => ['lon', 'lat', 'up', 'turn'].includes(k))
 /** What a value may be: a word, a finite number, true or false, or a list of those. */
 const plain = (x: unknown): boolean => str(x) || num(x) || typeof x === 'boolean' || (Array.isArray(x) && x.every(plain))
 export const NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/

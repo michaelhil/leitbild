@@ -47,3 +47,18 @@ export function aimTarget(t: unknown, where: "state" | "aims", text: (x: unknown
     !!t && typeof t === "object" && !Array.isArray(t) && Object.keys(t).length === s.fields.length &&
     s.fields.every(f => Object.hasOwn(t, f) && text((t as Record<string, unknown>)[f]))));
 }
+
+/** What a person looks at and reaches for, as a scene says it, with the pointers every setting has:
+ *  { look: { to: "desk-a", view: "S_screen" }, left_hand: { point: { to: "anna" } }, right_hand: { lap: true } }.
+ *  "station": who sits at one aims at its parts alone, and the app that draws them names the part only. */
+type Table = Record<string, unknown>;
+const isTable = (x: unknown): x is Table => !!x && typeof x === "object" && !Array.isArray(x);
+export const reachesOf = (aims: Table, station?: string): Table => {
+  const to = (t: unknown) => !isTable(t) ? { to: station, view: t } : "part" in t ? { to: t.part, view: t.member } : { to: t.person };
+  return Object.fromEntries(Object.entries(aims).map(([k, a]) => { if (k === "look") return [k, to(a)]; const { mode, target } = a as Table; return [k, { [mode as string]: target === undefined ? true : to(target) }]; }));
+};
+/** And back. What is no such table comes back as it is, for aimsProblem to name. */
+export const aimsOf = (reaches: unknown, station?: string): unknown => {
+  const at = (r: unknown) => !isTable(r) || !("to" in r) ? r : r.view === undefined ? { person: r.to } : r.to === station ? r.view : { part: r.to, member: r.view };
+  return !isTable(reaches) ? reaches : Object.fromEntries(Object.entries(reaches).map(([k, v]) => { if (k === "look" || !isTable(v) || Object.keys(v).length !== 1) return [k, k === "look" ? at(v) : v]; const [mode, t] = Object.entries(v)[0]!; return [k, { mode, ...(t !== true && { target: at(t) }) }]; }));
+};

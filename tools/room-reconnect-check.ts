@@ -140,7 +140,7 @@ try {
   const edit = async (id: string, args: object) => { const r = await post(api + "/command", { id, args }); assert(r.ok, JSON.stringify(r)); return r.version as number; };
   // a release that nothing in the scene uses, not known to the page when it opens
   const used = new Set((await state()).assets.map(i => i.release));
-  hidden = ((await (await fetch(service.url.origin + "/api/catalog")).json()) as any).releases.find((r: any) => !r.retained && !r.layer && !used.has(r.id) && r.kind === "display").id;
+  hidden = ((await (await fetch(service.url.origin + "/api/catalog")).json()) as any).releases.find((r: any) => !r.layer && !used.has(r.id) && r.kind === "display").id;
   const page = await browser.page(site + "/workspaces/" + scene); await page.viewport(1280, 860);
   const revision = (v: number, ms = 20_000) => page.waitFor(`document.querySelector('.rm-version')?.textContent === 'Revision ${v}'`, "revision " + v, ms);
   const says = (text: string, ms = 20_000) => page.waitFor(`document.querySelector('.rm-live')?.textContent === '${text}'`, text, ms);
@@ -165,7 +165,7 @@ try {
   assert.equal(await page.evaluate("document.querySelector('.rm-drawing').dataset.resyncs"), "1");
   // ... and the stream carries the next edit, which places an asset of a release the page has never heard of
   hidden = "";
-  const release = ((await (await fetch(service.url.origin + "/api/catalog")).json()) as any).releases.find((r: any) => !r.retained && !r.layer && !used.has(r.id) && r.kind === "display").id;
+  const release = ((await (await fetch(service.url.origin + "/api/catalog")).json()) as any).releases.find((r: any) => !r.layer && !used.has(r.id) && r.kind === "display").id;
   await revision(await edit("parts.add", { part: "newer", label: "Newer display", release, x: 1, y: 1 }));
   await shown("newer");
   assert.match(await page.evaluate("document.querySelector('.rm-object-list').innerText"), /Newer display/);

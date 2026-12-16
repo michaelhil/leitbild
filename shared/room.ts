@@ -9,7 +9,7 @@ import type { ChairAround } from "../viewer/src/person/chair-binding.ts";
 import type { ChairSeat, StandReport, StationReport } from "./person-report.ts";
 import type { Manifest } from "./manifest.ts";
 import type { KNode } from "./kinematics.ts";
-import type { Pin, Release } from "./components/src/release.ts";
+import type { Release } from "./components/src/release.ts";
 import { compose } from "./components/src/place.ts";
 
 /** An opening in a wall. Without `wall`: the door on the south wall and the window on the north wall, the offset measured
@@ -161,9 +161,6 @@ export interface RoomRelease {
   /** Where the person packages of a release that has them are served (operator-m/operator-m.avatar.json under it): the digest
    *  of those files, so that a station built again does not make every browser fetch the people again. */
   peopleUrl?: string;
-  /** An earlier build, for the stored scenes or saved assessments that still need it and only for them (server/housekeeping.ts):
-   *  it cannot be placed. Normally no build is. */
-  retained?: boolean;
   /** Its ports (connection points), when it has any. */
   ports?: RoomPort[];
   /** The information layer it belongs to (equipment of the cabling layer): viewers show it only while that layer is on. */
@@ -172,48 +169,32 @@ export interface RoomRelease {
   height?: number;
   /** Its S_ screens: id, label and the sheet's width × height in metres (design mode lists them). */
   screens?: { id: string; label: string; size: [number, number] }[];
-  /** The digests of the releases whose build this is (RoomEditions.digests), as the catalogue serves it: a viewer finds a
-   *  scene's lock entry's build by them (shared/scene-view.ts catalogBuilds). */
-  releases?: string[];
 }
 /** The edition of an exact release pin: "desk@1" of "desk@1#<digest>" ("" when the text is no pin). */
 export const editionOf = (pin: string) => pin.slice(0, Math.max(0, pin.lastIndexOf("#")));
-/** The releases of an installation's editions (server/room-releases.ts): each build of an edition frozen with its digest and
- *  a lock; the build's own pin is its second key (`build`). A scene locks the releases it stands on by their pins
- *  ({id, digest}), in its `lock` (shared/scene.ts). */
+/** The releases of an installation's editions (server/room-releases.ts): each build of an edition frozen with what its
+ *  component offers; the build's own pin is its second key (`build`). A scene names editions only ("desk@1"). */
 export interface RoomEditions {
-  /** A pin verified: its release, or what is wrong with it. */
-  open(pin: Pin): { release: Release } | { problem: string };
   /** The release a build pin stands for (its second key). */
   of(build: string): Release | undefined;
   /** The release of an edition this installation ships, or of the edition that names it as an earlier name (was). */
   current(edition: string): Release | undefined;
-  /** The digests of the releases whose build a build pin is, sorted: what a scene's lock entry may name for that build. */
-  digests(build: string): string[];
 }
 /** The releases of an installation that has none: a catalogue made for a test or a package. */
-export const NO_EDITIONS: RoomEditions = {
-  open: pin => ({ problem: pin.id + " " + pin.digest.slice(0, 12) + " is not a release of this installation" }),
-  of: () => undefined, current: () => undefined, digests: () => [],
-};
+export const NO_EDITIONS: RoomEditions = { of: () => undefined, current: () => undefined };
 /** The builds an installation keeps on its disk beside the ones it ships. */
 export interface RoomArchive {
   /** The archive's folder. */
   folder: string;
   /** Every build on the disk that this release does not ship. */
   old(): string[];
-  /** Deletes a build from the disk, the catalogue and the served files. */
+  /** Deletes a build from the disk, the catalogue and the served files, and its releases (at the start: server/housekeeping.ts). */
   discard(digest: string): void;
-  /** The release store as housekeeping reads it: for every release record that can be read, its digest and the digest of
-   *  its build; and how many records could not be read (none is deleted while any is: DESIGN-v6 section 7). */
-  releases(): { named: Map<string, string>; skipped: number };
 }
 export interface RoomCatalog {
   archive?: RoomArchive;
   /** The releases of its editions (NO_EDITIONS in a catalogue made for a test or a package). */
   editions: RoomEditions;
-  /** The pins this release ships (absent: every release that is not retained). */
-  shipped?: ReadonlySet<string>;
   transfer?: ProjectTransfer;
   releases: RoomRelease[];
   /** Positions in the posed asset frame measured from its declared floor anchor. */

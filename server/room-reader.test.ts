@@ -2,7 +2,8 @@
 // exports, imports, compares and replays its assessments, although no command of this release writes `content`.
 // Records with `content` are made by hand here, as a later release would write them.
 import { testEditions } from "./test-editions.ts";
-import { viewOf } from "./test-stored.ts";
+import { inForm, openFile, repack, unpack, viewOf } from "./test-stored.ts";
+import type { Written } from "../shared/scene-form.ts";
 import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -13,6 +14,7 @@ import { FLOOR, type SceneDoc } from "../shared/scene.ts";
 import { createRoomApi } from "./room-api.ts";
 import { newRoom, parseRoom, recordOf, storedRecord, roomCommand, type RoomRecord } from "./room-model.ts";
 import { packageScene } from "./project-package.ts";
+import { wayBack } from "./scene-back.ts";
 
 function release(asset: string, member: string, station: boolean): RoomRelease {
   const digest = (station ? "a" : "b").repeat(64);
@@ -25,7 +27,7 @@ const catalog: RoomCatalog = { editions: NO_EDITIONS,
   releases: [station, display], point: i => i.release === station.id ? [.6, 0, 1] : [0, 0, 1], eye: () => [0, 0, 1],
   defaultPerson: () => ({ style: "clay", sex: "female", tone: "light", glasses: false, headset: false, preset: "Fixture", body: {}, posture: "operating" }),
 };
-catalog.editions = testEditions(catalog);   // one release per build: a scene can lock what it places
+catalog.editions = testEditions(catalog);   // one release per build: what each component offers
 const blockA: SceneContent = {
   sources: { page: { kind: "page", url: "https://example.org/a", label: "Page A" } },
   shows: { display: { S_screen: { source: "page" } } },
@@ -57,15 +59,16 @@ function installation() {
     tryRun: (id: string, args: object = {}) => post("projects/command", { id, args }),
     room: async (ws: string, id: string, args: object = {}) => (await ok("scenes/" + ws + "/command", { id, args })).result,
     tryRoom: (ws: string, id: string, args: object = {}) => post("scenes/" + ws + "/command", { id, args }),
-    state: async (ws: string) => (await api.fetch(new Request("http://localhost/api/scenes/" + ws + "/state"))).json() as Promise<SceneDoc>,
+    state: async (ws: string) => unpack(await (await api.fetch(new Request("http://localhost/api/scenes/" + ws + "/state"))).json() as Written),
     /** Writes `content` into the stored scene as Release B would: one `content` history entry, a new revision. */
     writeContent(ws: string, content: unknown) {
       // a stored file's record holds the scene of parts under scene
-      const file = sceneFile(ws), doc = JSON.parse(readFileSync(file, "utf8")), record: { scene: SceneDoc; history: RoomRecord["history"] } = doc.record;
+      const file = sceneFile(ws), doc = openFile(file), record: { scene: SceneDoc; history: RoomRecord["history"] } = doc.record;
       const version = record.scene.version + 1;
-      record.history.push({ version, command: "content.set", key: "content", before: record.scene.content ?? null } as RoomRecord["history"][number]);
-      record.scene = { ...record.scene, version, content: content as SceneContent };
-      writeFileSync(file, JSON.stringify({ ...doc, sourceRevision: version, record }));
+      const next = { ...record.scene, version, content: content as SceneContent };
+      record.history.push({ version, command: "content.set", key: "content", back: wayBack(next, record.scene) });
+      record.scene = next;
+      writeFileSync(file, JSON.stringify({ ...doc, sourceRevision: version, record: inForm(record) }));
     },
   };
 }
@@ -85,12 +88,11 @@ test("a record with a content entry and an entry of a newer release: content und
   // an empty room with one display and content block B, at revision 3
   const scene: SceneDoc = { ...newRoom("7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f70", "Reader", catalog).doc, version: 3, content: blockB }, r = catalog.editions.of(display.id)!;
   scene.parts.display = { is: r.id, label: "Display", at: { pos: [1, 1, 0], turn: 0, frame: FLOOR }, pose: {} };
-  scene.lock = [{ id: r.id, digest: r.digest }];
   const assets = [{ id: "display", label: "Display", release: display.id, x: 1, y: 1, yaw: 0, pose: {} }];
   const ghost = { id: "ghost", label: "Ghost", release: display.id, x: 0, y: 0, yaw: 0, pose: {} };
+  const { content: _, ...bare } = scene, shown = (content: SceneContent) => ({ ...scene, content }), first_ = { version: 1, command: "content.set", key: "content", back: wayBack(shown(blockA), bare as SceneDoc) };
   const record = parseRoom(storedRecord(recordOf(scene, [
-    { version: 1, command: "content.set", key: "content", before: null },
-    { version: 2, command: "content.set", key: "content", before: blockA },
+    first_, { version: 2, command: "content.set", key: "content", back: wayBack(scene, shown(blockA)) },
     { version: 3, command: "future.set", key: "future", before: ghost, index: 0 },
   ] as RoomRecord["history"])).text, catalog.editions);
   expect(record.doc.content).toEqual(blockB);
@@ -102,20 +104,19 @@ test("a record with a content entry and an entry of a newer release: content und
   expect(undone.result).toEqual({ undone: 2 });
   expect(undone.record.doc.content).toEqual(blockA);
   expect(placed(undone.record)).toEqual(assets);
-  expect(undone.record.history.at(-1)).toMatchObject({ key: "content", undoes: 2, before: blockB });
+  expect(undone.record.history.at(-1)).toMatchObject({ key: "content", undoes: 2 });
   // the next undo is the earlier content edit, as for lighting; the newer release's entry is still not offered
   expect((roomCommand(undone.record, catalog, { id: "state" }).result as { undoable: number[] }).undoable).toEqual([1]);
   expect("content" in roomCommand(undone.record, catalog, { id: "undo" }).record.doc).toBe(false);
-  // undoing the first entry (before null) removes the block
-  const first = parseRoom(storedRecord(recordOf({ ...scene, version: 1 }, [{ version: 1, command: "content.set", key: "content", before: null }] as RoomRecord["history"])).text, catalog.editions);
+  // undoing the first entry removes the block
+  const first = parseRoom(storedRecord(recordOf({ ...shown(blockA), version: 1 }, [first_])).text, catalog.editions);
   const cleared = roomCommand(first, catalog, { id: "undo" }).record;
   expect("content" in cleared.doc).toBe(false);
   expect(placed(cleared)).toEqual(assets);
   // the stored record survives another parse, unknown entry included
   expect(parseRoom(storedRecord(undone.record).text, catalog.editions).history.map(e => e.key)).toEqual(["content", "content", "future", "content"]);
-  // a content entry whose before is not an object or null is a damaged history
-  expect(() => parseRoom(storedRecord(recordOf({ ...scene, version: 1 }, [{ version: 1, command: "x", key: "content", before: [1] }] as unknown as RoomRecord["history"])).text, catalog.editions))
-    .toThrow(expect.objectContaining({ code: "invalid_scene" }));
+  // an entry of an earlier release, or a damaged way back, is kept and never offered
+  for (const more of [{ before: blockA }, { back: { edits: "x" } }]) expect((roomCommand(parseRoom(storedRecord(recordOf({ ...scene, version: 1 }, [{ version: 1, command: "x", key: "content", ...more }] as unknown as RoomRecord["history"])).text, catalog.editions), catalog, { id: "state" }).result as { undoable: number[] }).undoable).toEqual([]);
 });
 
 test("a scene with a malformed content block opens, edits and keeps the block; a strict reader refuses it", async () => {
@@ -152,10 +153,10 @@ test("export, import, named version, assessment save and replay of a scene with 
   expect((await source.room(ws, "assessment.replay", { id: assessed.saved.id })).report).toEqual(assessed.report);
   await source.run("project.save", { project, scene: ws, name: "Lit and showing" });
   const pkg = await source.run("project.export", { project });
-  const exported = pkg.project.scenes[0];
+  const exported = unpack(pkg.project.scenes[0]) as any;
   expect(exported.lighting.ceiling.countX).toBe(4);
   expect(exported.content).toEqual(blockB);
-  expect(pkg.project.versions[0].scene.content).toEqual(blockB);
+  expect(unpack(pkg.project.versions[0]).content as unknown).toEqual(blockB);
   expect(pkg.project.assessment.runs[0].inputs.scene.lighting.lamps.colour).toBe("#ffcc88");
 
   const receiver = installation();
@@ -173,7 +174,7 @@ test("export, import, named version, assessment save and replay of a scene with 
 
   // a scene field this release does not know: refused as a newer release's, naming the field
   const newer = structuredClone(pkg);
-  newer.project.scenes[0].surfaces = { curved: true };
+  newer.project.scenes[0].arranged.surfaces = { curved: true };
   const refused = await receiver.tryRun("project.import", { package: newer, separateCopy: true });
   expect(refused.ok).toBe(false);
   expect(refused.error.code).toBe("newer_format");
@@ -182,7 +183,7 @@ test("export, import, named version, assessment save and replay of a scene with 
   expect(refused.error.hint).toContain("Update this installation");
   // lighting outside its limits is refused with the reason
   const dim = structuredClone(pkg);
-  dim.project.scenes[0].lighting.ceiling.countX = 99;
+  repack(dim.project.scenes[0], (d) => (d.lighting.ceiling.countX = 99));
   const wrong = await receiver.tryRun("project.import", { package: dim, separateCopy: true });
   expect(wrong.error.message).toContain("Invalid scene lighting");
 });

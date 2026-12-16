@@ -9,8 +9,8 @@ import { loadChecks } from "../server/assess.ts";
 import { assetRoles, loadRoomLibrary } from "../server/room-library.ts";
 import { releaseLibrary } from "../server/room-public-library.ts";
 import { frameSrcMeta } from "../server/live-apps.ts";
+import { placeCommon } from "../server/scene-answers.ts";
 import { SCENE_FORMAT } from "../shared/scene.ts";
-import { room as roomPart } from "../shared/scene.ts";
 import { runtimeParams } from "./bundle.ts";
 import { demoFiles } from "./demo-files.ts";
 import { ROOT } from "./timeline.ts";
@@ -74,10 +74,12 @@ export async function buildRoomRelease(out: string, revision?: string) {
     copyFileSync(source, join(out, folder, guide));
     for (const page of pages) copyFileSync(join(checks, page), join(out, folder, "checks", page));
   }
+  // the components without a model (room, wall, person …), which the server reads every scene with
+  placeCommon(join(out, "server"));
   const tmp = mkdtempSync(join(tmpdir(), "synergon-room-assets-"));
   try {
     // the library keeps earlier builds in <dirname(buildDir)>/library-archive: inside this release's own temporary folder,
-    // so a release ships only its own editions (scenes pinned to earlier ones resolve from the server's own archive);
+    // so a release ships only its own editions;
     // with tmp itself as buildDir that archive was the system temp folder, shared by every checkout on the machine
     const { catalog, files, onDisk, shipped, cards } = await loadRoomLibrary(join(tmp, "build"));
     // the component page (the proxy serves a folder's index.html), its cards and its pictures
@@ -149,10 +151,10 @@ export async function verifyDisposableRoom(origin: string, room: Awaited<ReturnT
   }
   const apply = (command: string, args = {}) => call("scenes/" + id + "/command", { id: command, args });
   // a wider room (the demo's people and assets stay inside it; a narrower one could be refused for leaving them outside)
-  const wider = roomPart(await call("scenes/" + id + "/state")).width + 1;
+  const width = (state: any): number => state.arranged.parts.room.set.width, wider = width(await call("scenes/" + id + "/state")) + 1;
   const moved = await apply("room.set", { width: wider });
   const saved = await call("scenes/" + id + "/state");
-  if (!moved.ok || saved.version !== 1 || roomPart(saved).width !== wider) throw new Error("public room edit was not persisted");
+  if (!moved.ok || saved.told.version !== 1 || width(saved) !== wider) throw new Error("public room edit was not persisted");
   const profile = await apply("assessment.profiles");
   if (!profile.ok || !profile.result.profiles?.length || profile.result.profiles.some((p: {id:string}) => p.id === "customer-layout"))
     throw new Error("public room assessment profile directory failed or exposed customer profile");
@@ -165,15 +167,15 @@ export async function verifyDisposableRoom(origin: string, room: Awaited<ReturnT
   await Bun.sleep(1100);
   const viewing = await apply("assessment.check", { viewer: "station-b", target: "station-b/S_mon_screen" });
   const told = viewing.ok ? String(viewing.result?.text) : "";
-  if (!viewing.ok || viewing.recorded !== null || viewing.version !== saved.version || viewing.result.counts?.findings !== 3 || viewing.result.counts.acceptedChecks !== 0 ||
+  if (!viewing.ok || viewing.recorded !== null || viewing.version !== saved.told.version || viewing.result.counts?.findings !== 3 || viewing.result.counts.acceptedChecks !== 0 ||
     !told.startsWith("seat 2 → seat 2/S_mon_screen · ") || !told.includes("draft check, not accepted by a person") || !told.includes("review guidance, not a requirement"))
     throw new Error("public viewing check failed: " + JSON.stringify(viewing.error ?? told).slice(0, 400));
   const judging = (reply: unknown) => JSON.stringify(reply).replaceAll("review guidance, not a requirement", "").replaceAll("nothing verified on site", "")
     .match(/\b(compliant|compliance|complies|pass|passed|passes|fail|failed|meets|satisfies|acceptable|approved|requirement|verified)\b/i);
   const loose = judging(viewing.result);
   if (loose) throw new Error("the public viewing check's reply uses the word " + loose[0]);
-  if ((await call("scenes/" + id + "/state")).version !== saved.version) throw new Error("the viewing check changed the scene");
-  const display = (await call("catalog")).releases.find((r: { kind: string; retained?: boolean }) => r.kind === "display" && !r.retained);
+  if ((await call("scenes/" + id + "/state")).told.version !== saved.told.version) throw new Error("the viewing check changed the scene");
+  const display = (await call("catalog")).releases.find((r: { kind: string }) => r.kind === "display");
   // the demo has three targets for a seat (its main display and two displays): two more displays make five
   // (the first of them with an id a visitor might choose: an id is named in the data, never in a sentence)
   const HOSTILE = "compliant-passes-meets-requirement";

@@ -199,13 +199,9 @@ describe("design.set", () => {
     expect(decision(back, item.id, "model")).toMatchObject({ s: "deficient", note: "Too old" });
     r = run(r, "design.set", { object: item.id, to: "open" }).record;
     expect(run(r, "design.list").result.removed).toBeUndefined();
-    // the undo history still names it, so a new part still does not take its id (REVIEW-D I1); nor while the scene's cables
-    // still name it (REVIEW-D-COMPLETE-2 m-a); a fresh scene without them does
-    expect(refused(r, "parts.add", { release: item.release, part: item.id })).toBe("duplicate_part");
-    const fresh = { ...r, history: [], historyStart: r.doc.version };
-    expect(refused(fresh, "parts.add", { release: item.release, part: item.id })).toBe("duplicate_part");
-    const unnamed = { ...fresh, doc: { ...fresh.doc, connections: Object.fromEntries(Object.entries(fresh.doc.connections ?? {}).filter(([, c]) => c.a.part !== item.id && c.b.part !== item.id)) } };
-    expect(refused(unnamed, "parts.add", { release: item.release, part: item.id })).toBe("accepted");
+    // its cables went with it, so nothing names it any more and its name is free; taking the removal back then waits for the new one
+    const again = run(r, "parts.add", { release: item.release, part: item.id }).record;
+    expect(run(again, "state").result.undoable).not.toContain(gone.record.doc.version);
   });
   test("a room change reopens the room's confirmed ceiling and leaves its floor", () => {
     let r = demo();
