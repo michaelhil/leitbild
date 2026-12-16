@@ -12,7 +12,6 @@ const digest = (c: string) => c.repeat(64);
 function scene(): SceneDoc {
   return {
     format: SCENE_FORMAT, id: "s", name: "S", version: 0,
-    lock: [{ id: "desk@1", digest: digest("a") }, { id: "chair@1", digest: digest("b") }, { id: "rig@1", digest: digest("c") }],
     parts: {
       room: { kind: "room", width: 8, depth: 6, height: 2.8, parts: {
         "wall-0": { kind: "wall", parts: { "door-1": { kind: "door", at: { pos: [1, 0, 0] }, width: 1.2 } } },
@@ -40,8 +39,6 @@ describe("the scene form", () => {
       ["two people in one seat", s => { (s.parts["station-a"] as any).parts.extra = { kind: "person", label: "x", state: state() }; }, /station-a: one person per seat/],
       ["a wall missing", s => { delete (s.parts.room as any).parts["wall-3"]; }, /room: the room has one wall per edge/],
       ["an asset placed by another frame", s => { (s.parts["station-a"] as any).at.frame = "D_top"; }, /an asset is placed by its floor datum/],
-      ["an unlocked use", s => { s.lock = s.lock.filter(p => p.id !== "chair@1"); }, /chair@1 is used, and the lock has no entry for it/],
-      ["an unused lock entry", s => { s.lock.push({ id: "rack@1", digest: digest("d") }); }, /lock: rack@1 is used by no part/],
       ["a standing person without drawn_by", s => { delete (s.parts["standing-1"] as any).drawn_by; }, /standing-1: a standing person has a place \(at\) and drawn_by/],
       ["an empty workstation", s => { (s.parts["workstation-a"] as any).parts = {}; }, /workstation-a: a workstation holds at least one asset/],
       ["a connection via a part that is no tray", s => { s.connections!.W001!.via = ["desk-a"]; }, /connections.W001: carrier names a cable type, and via the trays/],
@@ -59,8 +56,6 @@ describe("a malformed file is reported, never thrown on", () => {
     ["an asset with at but no pos", s => { s.parts["station-a"].at = { frame: "D_floor" }; }, /station-a: an asset is placed by its floor datum/],
     ["a workstation with at null", s => { s.parts["workstation-a"].at = null; }, /workstation-a: a workstation has a place/],
     ["an opening whose pos is a number", s => { s.parts.room.parts["wall-0"].parts["door-1"].at = { pos: 5 }; }, /door-1: an opening's place is at = /],
-    ["a lock that is no list", s => { s.lock = { id: "desk@1" }; }, /^lock is a list of/],
-    ["a null lock entry", s => { s.lock.push(null); }, /^lock: each entry is \{ id, digest \}/],
     ["a connection to a tray", s => { s.connections.W001.b = { part: "T1", port: "D_port_data" }; }, /connections\.W001: b: "T1" is an untyped part/],
     ["an outline of numbers", s => { s.parts.room.outline = [1, 2, 3, 4]; }, /room: Each outline point is \[x, y\] in metres/],
     ["an outline that is a text", s => { s.parts.room.outline = "abcd"; }, /room: The outline needs 3 to 32 points/],
@@ -85,8 +80,8 @@ test("a cable whose part was removed waits: the form keeps it, as aims and shows
 });
 
 describe("the view", () => {
-  const builds = (p: { id: string; digest: string }) => p.id + "#" + p.digest.replace(/./g, "0");
-  test("assets in walk order, in room coordinates by their floor datum, on the builds of their lock entries", () => {
+  const builds = (edition: string) => edition + "#" + "0".repeat(64);
+  test("assets in walk order, in room coordinates by their floor datum, on the builds of their editions", () => {
     const v = view(scene(), builds);
     expect(v.assets.map(a => [a.id, a.parent ?? "", a.release.split("#")[0]])).toEqual([["station-a", "", "rig@1"], ["desk-a", "workstation-a", "desk@1"], ["chair-a", "workstation-a", "chair@1"]]);
     const chair = v.byId.get("chair-a")!, c = Math.cos(Math.PI / 6), s = Math.sin(Math.PI / 6);
@@ -101,19 +96,14 @@ describe("the view", () => {
     expect(v.people[1]).toMatchObject({ seat: "chair-a", sit: { release: "rig@1#" + "0".repeat(64) } });
     expect(v.people[2]!.stand).toMatchObject({ x: 4, y: 4, heading: 370, release: "rig@1#" + "0".repeat(64) });
   });
-  test("a viewer finds a lock entry's build by the catalogue's release digests, of the entry's own edition, else its edition's current build", () => {
-    const b = (id: string, releases?: string[], retained?: boolean) => ({ id, releases, ...(retained && { retained }) }) as never;
-    const builds = catalogBuilds([b("desk@1#" + digest("1"), [digest("a")], true), b("desk@1#" + digest("2"), [digest("e")]),
-      b("chair@1#" + digest("3"), [digest("b")]), b("lamp@1#" + digest("4"), [digest("c")], true)]);
-    expect(builds({ id: "desk@1", digest: digest("a") })).toBe("desk@1#" + digest("1"));
-    // an entry no build lists: its edition's current build (the server's lockBuild), never a build of another edition
-    expect(builds({ id: "chair@1", digest: digest("a") })).toBe("chair@1#" + digest("3"));
-    expect(builds({ id: "desk@1", digest: digest("b") })).toBe("desk@1#" + digest("2"));
+  test("the server and a viewer draw an edition with the catalogue's first build of it, never a build of another edition", () => {
+    const b = (id: string, retained?: boolean) => ({ id, ...(retained && { retained }) }) as never;
+    const builds = catalogBuilds([b("desk@1#" + digest("1"), true), b("desk@1#" + digest("2")), b("chair@1#" + digest("3")), b("desk@2#" + digest("5")), b("lamp@1#" + digest("4"), true)]);
+    expect([builds("desk@1"), builds("chair@1"), builds("desk@2")]).toEqual(["desk@1#" + digest("2"), "chair@1#" + digest("3"), "desk@2#" + digest("5")]);
     // an edition with no current build here, or none at all: nothing
-    expect(builds({ id: "lamp@1", digest: digest("d") })).toBeUndefined();
-    expect(builds({ id: "shelf@1", digest: digest("a") })).toBeUndefined();
+    expect([builds("lamp@1"), builds("shelf@1")]).toEqual([undefined, undefined]);
   });
-  test("an entry this installation cannot resolve leaves the release id, which no build has", () => {
+  test("an edition this installation has no build of leaves the edition, which no build has", () => {
     expect(view(scene(), () => undefined).assets[0]!.release).toBe("rig@1");
   });
 });

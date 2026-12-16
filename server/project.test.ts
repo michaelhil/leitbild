@@ -15,6 +15,8 @@ import { createRoomApi } from "./room-api.ts";
 import { assetRoles, loadRoomLibrary } from "./room-library.ts";
 import { createRoomLibrary, releaseInventory } from "./room-installed.ts";
 import { addEmbedded } from "./room-releases.ts";
+import { uses } from "./scene-edit.ts";
+import { editionOf } from "../shared/room.ts";
 import type { ProjectPackage, ProjectDetail } from "../shared/project.ts";
 import { written } from "../shared/scene-form.ts";
 import { repack, unpack } from "./test-stored.ts";
@@ -74,7 +76,7 @@ const disk = (dir: string) => readdirSync(dir, { recursive: true }).map(String).
 /** A scene's first door, as its wall holds it. */
 const doorIn = (scene: SceneDoc) =>
   Object.values((scene.parts.room as { parts: Record<string, WallPart> }).parts).flatMap((w) => Object.values(w.parts ?? {})).find((o): o is OpeningPart => o.kind === "door")!;
-/** The release digest a build's release has here (the one a scene that places it locks). */
+/** The release digest a build's release has here. */
 const releaseOf = (pin: string) => library.catalog.editions.of(pin)!.digest;
 
 test("project.compare reports room places: a moved workstation as its assets' x, y and yaw, people by seat or stand", async () => {
@@ -278,10 +280,9 @@ test("an embedded re-import restores a previously linked release for the same wo
   const target = installation("link-recovery-target", library);
   const ws = (await target.run("import", { package: linked })).project.scenes[0].id;
   target.restart(createRoomLibrary({ roles }));
-  // the linked build is not here: the scene opens read-only, and refuses edits (REVIEW-D m4)
-  // (an entry this installation cannot resolve stands for its release id, shared/scene-view.ts)
-  expect((await target.room(ws, "state")).placed.assets.map((i: { release: string }) => i.release)).toEqual([one.slice(0, one.indexOf("#")), two]);
-  await expect(target.room(ws, "parts.move", { part: "display", x: 1 })).rejects.toHaveProperty("code", "read_only");
+  // the linked edition has no build here: the scene opens without it and says so; nothing is written by reading
+  expect((await target.room(ws, "state")).placed.assets.map((i: { release: string }) => i.release)).toEqual([two]);
+  expect((await target.get("scenes/" + ws + "/meta")).lost.what.join(" ")).toContain("display");
   const same = await target.run("import", { package: embedded });
   expect(same.status).toBe("updated");
   expect(same.project.scenes[0].id).toBe(ws);
@@ -316,7 +317,6 @@ test("refused or interrupted transfers leave catalog and existing files intact; 
     (p: any) => p.dependencies.push(p.dependencies[0]),
     (p: any) => repack(p.project.scenes[0], (d) => (d.parts.first.pose = { Bad: 1 })),
     (p: any) => repack(p.project.scenes[0], (d) => (doorIn(d).width = 3333)),
-    (p: any) => (p.project.scenes[0].told.lock[0].digest = "0".repeat(64)),
     (p: any) => (p.dependencies[0].release.digest = "0".repeat(64)),
     (p: any) => (p.dependencies[0].release.build = p.dependencies[1].pin),
     (p: any) => (p.dependencies[0].release.label = "Changed since it was released"),
@@ -371,11 +371,10 @@ test("refused or interrupted transfers leave catalog and existing files intact; 
   const { digest, bytes } = releaseInventory(raw),
     restricted = dep.pin.split("#")[0] + "#" + digest;
   raw.set("inventory.json", bytes);
-  // the restricted build's release, and the scene locked on it
+  // the restricted build of the same edition, and its release
   const record = { ...structuredClone(dep.release as Release), build: restricted } as Release;
   record.digest = releaseDigest(record);
   const bad = structuredClone(pkg);
-  for (const pin of bad.project.scenes[0]!.told.lock) if (pin.digest === dep.digest) (pin as { digest: string }).digest = record.digest;
   bad.dependencies[0] = {
     pin: restricted,
     digest: record.digest,
@@ -515,20 +514,18 @@ test("a package of another format is refused: synergon-project/1 and /2 as an ea
   expect((await target.run("import", { package: pkg })).status).toBe("imported");
 });
 
-test("a linked release must be that exact release here; an embedded record must be the release its dependency names", async () => {
+test("a linked edition must have a build here; the dependencies are the editions the scenes use; an embedded record must be the release its dependency names", async () => {
   const src = installation("digest-source", library), p = await src.run("create", { name: "Digests" });
   await src.room(p.scenes[0].id, "parts.add", { part: "screen", release: one });
   const linked: ProjectPackage = await src.run("export", { project: p.id, defaultMode: "link" });
   const embedded: ProjectPackage = await src.run("export", { project: p.id });
-  const target = installation("digest-target", library);
-  // another release of the same build, which this installation does not have: scene and dependency agree, and still it is refused
-  const other = "f".repeat(64), elsewhere = structuredClone(linked);
-  (elsewhere.project.scenes[0]!.told.lock[0] as { digest: string }).digest = other;
-  elsewhere.dependencies[0]!.digest = other;
-  await expect(target.run("import", { package: elsewhere })).rejects.toMatchObject({ code: "missing_release", message: expect.stringContaining(one) });
-  // a dependency that does not match the scene's lock
+  const target = installation("digest-target", library), other = "f".repeat(64);
+  // an installation without a build of the edition refuses the linked package, naming it
+  const bare = installation("digest-bare", createRoomLibrary({ roles }));
+  await expect(bare.run("import", { package: linked })).rejects.toMatchObject({ code: "missing_release", message: expect.stringContaining(one) });
+  // a dependency for an edition the scenes do not use
   const mismatch = structuredClone(linked);
-  mismatch.dependencies[0]!.digest = other;
+  mismatch.dependencies[0]!.pin = two;
   await expect(target.run("import", { package: mismatch })).rejects.toHaveProperty("code", "invalid_project");
   // an embedded record whose digest is not the dependency's
   const wrong = structuredClone(embedded), dep = wrong.dependencies[0]!;
@@ -539,22 +536,22 @@ test("a linked release must be that exact release here; an embedded record must 
   expect((await target.run("import", { package: linked })).status).toBe("imported");
 });
 
-test("a saved run whose scene had a standing person travels: its releases are dependencies, and it replays on the importing side", async () => {
+test("a saved run whose scene had a standing person travels: its editions are dependencies, and it replays on the importing side", async () => {
   const source = installation("run-source", library);
   const p: ProjectDetail = await source.run("create", { name: "Standing run" });
   const ws = p.scenes[0]!.id;
   await source.room(ws, "person.add", { person: "visitor", stand: { x: 3, y: 3, heading: 0 } });
   const drawnBy = (await source.room(ws, "state")).placed.people[0].stand.release as string;
   const saved = await source.room(ws, "assessment.run", { saveName: "Standing" });
-  // the person leaves the scene: only the saved run names the release that draws it
+  // the person leaves the scene: only the saved run uses the edition that draws it
   await source.room(ws, "person.remove", { person: "visitor" });
   const pkg: ProjectPackage = await source.run("export", { project: p.id });
   const run = (pkg.project.assessment as { runs: { inputs: { scene: SceneDoc } }[] }).runs[0]!;
-  const named = run.inputs.scene.lock.map((pin) => pin.digest);
-  expect(named).toContain(releaseOf(drawnBy));
-  expect(pkg.project.scenes[0]!.told.lock.map((pin) => pin.digest)).not.toContain(releaseOf(drawnBy));
+  const named = uses(run.inputs.scene), drawn = editionOf(drawnBy);
+  expect(named).toContain(drawn);
+  expect(uses(unpack(pkg.project.scenes[0]!))).not.toContain(drawn);
   expect(pkg.dependencies.map((d) => [d.pin, d.digest])).toContainEqual([drawnBy, releaseOf(drawnBy)]);
-  for (const digest of named) expect(pkg.dependencies.some((d) => d.digest === digest)).toBe(true);
+  for (const edition of named) expect(pkg.dependencies.some((d) => editionOf(d.pin) === edition)).toBe(true);
   // without that dependency the package is refused
   const short = structuredClone(pkg);
   short.dependencies = short.dependencies.filter((d) => d.pin !== drawnBy);

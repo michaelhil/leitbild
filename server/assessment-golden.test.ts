@@ -1,14 +1,13 @@
 // A saved run of today's screening evaluator (synergon-screening/1), kept as bytes, replayed to an equal report.
 //
-// Why: importing a project and assessment.replay recompute every saved run and refuse on any difference
-// (server/assessment.ts verifyRun). A change to a code path the evaluator reads (bindScene, the catalogue's point, the
-// seated solve) would make old packages refuse to import, and no other test would notice: the replay test in
-// assessment.test.ts saves and replays with the same code. Rule for the builder of anything near the evaluator: this
-// test stays green without touching the fixture.
+// Why: assessment.replay computes a saved run again on today's components and says whether its findings are the same. A
+// change to a code path the evaluator reads (bindScene, the catalogue's point, the seated solve) would make every saved
+// assessment differ, and no other test would notice: the replay test in assessment.test.ts saves and replays with the
+// same code. Rule for the builder of anything near the evaluator: this test stays green without touching the fixture.
 //
 // The fixture (server/fixtures/assessment-v1-demo.json) is the attachment `assessment.run {saveName}` wrote on the
-// furnished demo scene with the settings and evidence below. Its run stores the scene of parts (synergon-scene/1), whose
-// lock names the exact releases it was made on; the report names their builds. Written again by step 5 (rooms made of
+// furnished demo scene with the settings and evidence below. Its run stores the scene of parts (synergon-scene/1); the
+// report names the builds it was drawn with. Written again by step 5 (rooms made of
 // parts, 2026-12-10) when the saved run's stored shape changed, after a probe showed that the new evaluator gives the
 // earlier fixture's (2026-12-01) report on the same scene: every finding, the binding pin and the rest bit-equal, only
 // the builds and the inputs pin different. Written again by piece E4b (2026-12-10: a stored target and a binding's role
@@ -29,7 +28,7 @@ import { dirname, join } from "node:path";
 import type { AssessmentAttachment, Evidence, Settings } from "../shared/assessment.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import type { AssetPart, SceneDoc } from "../shared/scene.ts";
-import { assessmentCommand, evaluate, validateAssessmentAttachment, verifyAssessmentReplay } from "./assessment.ts";
+import { assessmentCommand, evaluate, validateAssessmentAttachment } from "./assessment.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom } from "./room-model.ts";
 
@@ -92,18 +91,15 @@ test("today's evaluator replays the fixture to an equal report (the same builds:
     console.log("assessment golden: this library has other builds than the fixture's; the exact replay is skipped, the next test compares the numbers");
     return;
   }
-  // exactly what project import and assessment.replay do
-  expect(() => verifyAssessmentReplay(fixture, catalog)).not.toThrow();
+  // exactly what assessment.replay does
   const store = { read: () => fixture, write: () => { throw new Error("a replay stores nothing"); } };
-  const replay = assessmentCommand({ ...run.inputs.scene, version: 99, lock: [], parts: { room: run.inputs.scene.parts.room! } }, catalog, { id: "assessment.replay", args: { id: run.id } }, store) as { report: unknown };
-  expect(replay.report).toEqual(run.report);
+  const replay = assessmentCommand({ ...run.inputs.scene, version: 99, parts: { room: run.inputs.scene.parts.room! } }, catalog, { id: "assessment.replay", args: { id: run.id } }, store) as { report: unknown; same: boolean };
+  expect([replay.report, replay.same]).toEqual([run.report, true]);
 });
 
 test("the fixture's inputs on this library's builds of the same editions: every number to a micrometre", () => {
   const run = read().runs[0]!;
   const inputs = structuredClone(run.inputs);
-  // every lock entry on the current release of its edition here
-  inputs.scene.lock = inputs.scene.lock.map(p => { const now = catalog.editions.current(p.id); expect([p.id, !!now]).toEqual([p.id, true]); return { id: p.id, digest: now!.digest }; });
   const report = evaluate(inputs, catalog);
   const { geometryPins: _g1, inputsPin: _i1, findings, ...rest } = report, { geometryPins: _g2, inputsPin: _i2, findings: saved, ...savedRest } = run.report;
   expect(rest).toEqual(savedRest);

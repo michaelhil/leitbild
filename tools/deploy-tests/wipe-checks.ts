@@ -81,7 +81,7 @@ console.log("2. refusals on the server's side");
   f = fixture(); rmSync(f.current); mkdirSync(join(f.release, "..", "other")); symlinkSync(join(f.release, "..", "other"), f.current);
   expect("current no longer points at this release (read again under the lock)", refused(wipeOld(f.opts, true), /no longer points/) && existsSync(f.rooms) && f.state() === undefined);
   f = fixture();
-  expect("a store that is not clean (a scene read-only)", refused(wipeOld({ ...f.opts, storeProblem: () => "selfCheck.readOnly" }, true), /not clean/) && existsSync(f.rooms));
+  expect("a store that is not clean (a scene unreadable)", refused(wipeOld({ ...f.opts, storeProblem: () => "selfCheck.unreadable" }, true), /not clean/) && existsSync(f.rooms));
   f = fixture(); mkdirSync(join(f.data, ".rooms-wiped-older"));
   expect("an earlier wipe's hidden folder in the data folder", refused(wipeOld(f.opts, true), /earlier wipe/) && existsSync(f.rooms));
   f = fixture();

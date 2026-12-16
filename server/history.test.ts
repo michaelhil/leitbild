@@ -7,7 +7,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.ts";
-import { FLOOR, lockOrder, type SceneDoc } from "../shared/scene.ts";
+import { FLOOR, type SceneDoc } from "../shared/scene.ts";
 import { createRoomApi } from "./room-api.ts";
 import { LIMITS } from "./limits.ts";
 import { HISTORY_BYTES, HISTORY_KEEP, newRoom, parseRoom, ROOM_HISTORY, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
@@ -15,7 +15,7 @@ import { HISTORY_BYTES, HISTORY_KEEP, newRoom, parseRoom, ROOM_HISTORY, roomComm
 const box: RoomRelease = { id: "box@1#aaa", label: "Box", asset: "box", version: "1", digest: "aaa", modelUrl: "/a", manifestUrl: "/b", anchor: [0, 0, 0], kind: "furniture",
   members: [], joints: [], footprint: { min: [-.3, -.3], max: [.3, .3] } };
 const catalog: RoomCatalog = { editions: NO_EDITIONS, releases: [box], point: () => [0, 0, 0] };
-catalog.editions = testEditions(catalog);   // one release per build: a scene can lock what it places
+catalog.editions = testEditions(catalog);   // one release per build: what each component offers
 /** A cabling block of about `paths` × 1.5 KB. */
 const trays = (paths: number, n: number) => Object.fromEntries(Array.from({ length: paths }, (_, p) => ["T" + p, { way: "tray", label: "Tray " + p,
   points: Array.from({ length: 40 }, (_, k) => [1 + (k * 7 + n) % 60 / 10.1, 1.123456 + p / 100, -0.2]), section: [0.3, 0.06], carries: ["data"] }]));
@@ -27,7 +27,6 @@ const fileOf = (r: RoomRecord) => ({ scene: r.doc, ...(r.historyStart !== undefi
 function boxes(doc: SceneDoc, items: { id: string; label: string; x: number; y: number }[]): SceneDoc {
   const d = structuredClone(doc), r = catalog.editions.of(box.id)!;
   for (const i of items) d.parts[i.id] = { is: r.id, label: i.label, at: { pos: [i.x, i.y, 0], turn: 0, frame: FLOOR }, pose: {} };
-  d.lock = lockOrder([...d.lock.filter(e => e.id !== r.id), { id: r.id, digest: r.digest }]);
   return d;
 }
 

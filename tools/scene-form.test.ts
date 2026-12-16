@@ -12,6 +12,7 @@ import { formProblems } from "../shared/scene-rules.ts";
 import { view } from "../shared/scene-view.ts";
 import { viewScene } from "../shared/scene-reader.ts";
 import { answers } from "../server/scene-answers.ts";
+import { uses } from "../server/scene-edit.ts";
 import { DRAWN, toDoc, toScene } from "../shared/scene-form.ts";
 
 const ID = "00000000-0000-4000-8000-0000000000f0";
@@ -31,12 +32,12 @@ const check = (doc: SceneDoc) => {
   const { scene, beside } = toScene(doc), written = JSON.parse(JSON.stringify(scene)) as Scene;
   expect(faults(written, app)).toEqual([]);
   expect(today(written, app)).toEqual({ scene: written, renamed: [], limited: [], lost: [] });
-  const back = toDoc(written, beside, doc.lock);
+  const back = toDoc(written, beside);
   expect(back).toEqual(JSON.parse(JSON.stringify(doc)));
   expect(formProblems(back)).toEqual([]);
-  // Every reader gets the view it has today; only the tree it walks and the lock are the new form's.
-  const builds = new Map(doc.lock.map((p) => [p.id, "#" + p.digest.slice(0, 8)])), plain = ({ tree: _, lock: __, rooms: ___, problems: ____, ...v }: Record<string, unknown>) => v;
-  expect(plain({ ...viewScene(written, beside, (e) => builds.has(e) ? e + builds.get(e) : undefined) })).toEqual(plain({ ...view(doc, (p) => p.id + builds.get(p.id)) }));
+  // Every reader gets the view it has today; only the tree it walks is the new form's.
+  const builds = (e: string) => e + "#build", plain = ({ tree: _, rooms: ___, problems: ____, ...v }: Record<string, unknown>) => v;
+  expect(plain({ ...viewScene(written, beside, builds) })).toEqual(plain({ ...view(doc, builds) }));
   // The order of the parts is told too: the first seat is the first one added.
   expect(Object.keys(back.parts)).toEqual(Object.keys(doc.parts));
   return written;
@@ -61,7 +62,7 @@ describe("Synergon's rooms as scenes", () => {
 
   test("with a simulation and a page on its screens, a lamp of its own and a decision on record", () => {
     const doc = structuredClone(newRoom(ID, "Room", catalog, "small").doc) as SceneDoc & Record<string, any>, part = Object.keys(doc.parts).find((k) => "is" in doc.parts[k]!)!;
-    const [one, two] = catalog.releases.find((r) => r.id === view(doc, (p) => catalog.editions.current(p.id)?.build).byId.get(part)!.release)!.members.filter((m) => m.id.startsWith("S_")).map((m) => m.id);
+    const [one, two] = catalog.releases.find((r) => r.id === view(doc, (e) => catalog.editions.current(e)?.build).byId.get(part)!.release)!.members.filter((m) => m.id.startsWith("S_")).map((m) => m.id);
     doc.content = { sources: { plant: { kind: "app", app: "leitbild", item: "blackout", label: "Blackout", run: { key: "abcdefghij" } }, news: { kind: "page", url: "https://example.org/", label: "Page" } }, shows: { [part]: { [one!]: { source: "plant", view: "alarms" }, [two!]: { source: "news" } } } };
     doc.lighting = { ceiling: { on: true, countX: 2, countY: 2, height: null, intensity: 1, spread: 0.5, cct: 4000, colour: null }, screens: { on: true, intensity: 1 }, lamps: { on: false, intensity: 1, colour: null }, parts: { [part]: { on: true } } };
     doc.design = { [part]: { state: "confirmed" } };
@@ -97,7 +98,7 @@ describe("Synergon's rooms as scenes", () => {
   });
 
   test("everything in the rig lab is a component: one with a model, or one Synergon draws", () => {
-    const drawn = new Set<string>(DRAWN), doc = rigLab().doc, built = new Set(doc.lock.map((p) => p.id.replace(/@[0-9]+$/, "")));
+    const drawn = new Set<string>(DRAWN), doc = rigLab().doc, built = new Set(uses(doc).map((e) => e.replace(/@[0-9]+$/, "")));
     for (const p of things(toScene(doc).scene).parts.values()) expect(drawn.has(p.is!) || built.has(p.is!)).toBe(true);
   });
 });

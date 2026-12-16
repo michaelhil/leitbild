@@ -1,10 +1,9 @@
 // Today's room document (shared/scene.ts) as a scene in the one form of every program (shared/components/src/scene.ts),
 // and back. A proof that the form holds every room, and the tool that rewrites them once; it goes when the server reads
-// scenes itself. What is neither the scene's nor beside it is in DROPPED, with the reason.
+// scenes itself.
 import { things, type Link, type Scene, type Settings, type Thing } from "./components/src/scene.ts";
 import { contentShapeOk } from "./room-content.ts";
 import { aimsOf, reachesOf } from "./person-aims.ts";
-import type { Pin } from "./components/src/release.ts";
 import { ROOM, SCENE_FORMAT, type SceneDoc } from "./scene.ts";
 
 type Raw = Record<string, any>;
@@ -16,9 +15,7 @@ export interface Beside { readonly scene: string; readonly version: number; read
   readonly waiting?: { readonly lamps?: Raw; readonly shows?: Raw };
   /** Content this release cannot read, as it was found: kept, and shown nowhere. */
   readonly unread?: { readonly content: unknown } }
-export const DROPPED: Readonly<Record<string, string>> = {
-  "lock": "a scene follows the library; no old builds are kept for it",
-};
+
 /** The components Synergon draws itself, from their settings and not from a model. */
 export const DRAWN = ["room", "wall", "door", "window", "workstation", "person", "cable-way", "another-scene", "web-page"] as const;
 /** A source of content stands among the things, without a place, and a screen points at it; its name may not meet a thing's. */
@@ -55,9 +52,9 @@ export function toScene(doc: SceneDoc): { scene: Scene; beside: Beside } {
   return { scene, beside: { scene: doc.id, version: doc.version, ...(doc.design && { design: doc.design }), ...some("runs", runs), ...some("waiting", waiting), ...(unread && { unread }) } };
 }
 
-/** The room document a scene came from; `lock`: the builds the library holds now. */
-export function toDoc(scene: Scene, beside: Beside, lock: readonly Pin[]): SceneDoc {
-  const release = (is: string, edition = FIRST) => lock.find((p) => p.id === is + "@" + edition)?.id ?? is + "@" + edition, own: Raw = { ...beside.waiting?.lamps }, sources: Raw = {};
+/** The room document a scene came from. */
+export function toDoc(scene: Scene, beside: Beside): SceneDoc {
+  const release = (is: string, edition = FIRST) => is + "@" + edition, own: Raw = { ...beside.waiting?.lamps }, sources: Raw = {};
   const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { to, view }]) => [k, { source: to.slice(SHOWN.length), ...(view !== undefined && { view }) }]));
   const shows: Raw = Object.fromEntries(Object.entries(beside.waiting?.shows ?? {}).map(([id, on]) => [id, pictures(on as Raw)]));
   let ceiling: Raw | undefined;
@@ -80,15 +77,14 @@ export function toDoc(scene: Scene, beside: Beside, lock: readonly Pin[]): Scene
   for (const [id, t] of Object.entries(scene.parts)) if (id.startsWith(SHOWN)) sources[id.slice(SHOWN.length)] = { kind: t.is === "web-page" ? "page" : "app", label: t.label, ...t.set, ...(beside.runs?.[id.slice(SHOWN.length)] && { run: beside.runs[id.slice(SHOWN.length)] }) };
   const parts = table(Object.fromEntries(placed)), light = scene.conditions.light as Settings | undefined, lighting = { ...(ceiling && { ceiling }), ...light, ...some("parts", own) };
   return {
-    format: SCENE_FORMAT, id: scene.id, name: scene.label, version: beside.version, lock: [...lock], parts,
+    format: SCENE_FORMAT, id: scene.id, name: scene.label, version: beside.version, parts,
     ...some("connections", Object.fromEntries(Object.entries(scene.connections ?? {}).map(([id, { by, ...k }]) => [id, { ...k, carrier: by }]))),
     ...some("lighting", lighting), ...(beside.unread ? beside.unread : Object.keys(sources).length + Object.keys(shows).length > 0 && { content: { sources, shows } }), ...(beside.design && { design: beside.design }),
   } as unknown as SceneDoc;
 }
 
-/** A scene as it is written to disk: as arranged, and what is told about it. The builds of the library it was made with
- *  ("lock") go when a scene follows the library (PLACE-2, step 5). */
-export interface Written { readonly arranged: Scene; readonly told: Beside & { readonly lock: readonly Pin[] } }
-export const written = (doc: SceneDoc): Written => { const { scene, beside } = toScene(doc); return { arranged: scene, told: { ...beside, lock: doc.lock } }; };
+/** A scene as it is written to disk: as arranged, and what is told about it. */
+export interface Written { readonly arranged: Scene; readonly told: Beside }
+export const written = (doc: SceneDoc): Written => { const { scene, beside } = toScene(doc); return { arranged: scene, told: beside }; };
 /** The room document of what is on disk. Throws on what is no room scene: check it with faults() first. */
-export const unwritten = ({ arranged, told }: Written): SceneDoc => toDoc(arranged, told, told.lock);
+export const unwritten = ({ arranged, told }: Written): SceneDoc => toDoc(arranged, told);

@@ -9,6 +9,7 @@ import { loadChecks } from "../server/assess.ts";
 import { assetRoles, loadRoomLibrary } from "../server/room-library.ts";
 import { releaseLibrary } from "../server/room-public-library.ts";
 import { frameSrcMeta } from "../server/live-apps.ts";
+import { placeCommon } from "../server/scene-answers.ts";
 import { SCENE_FORMAT } from "../shared/scene.ts";
 import { room as roomPart } from "../shared/scene.ts";
 import { runtimeParams } from "./bundle.ts";
@@ -74,6 +75,8 @@ export async function buildRoomRelease(out: string, revision?: string) {
     copyFileSync(source, join(out, folder, guide));
     for (const page of pages) copyFileSync(join(checks, page), join(out, folder, "checks", page));
   }
+  // the components without a model (room, wall, person …), which the server reads every scene with
+  placeCommon(join(out, "server"));
   const tmp = mkdtempSync(join(tmpdir(), "synergon-room-assets-"));
   try {
     // the library keeps earlier builds in <dirname(buildDir)>/library-archive: inside this release's own temporary folder,

@@ -1,5 +1,5 @@
 // House rules of an installation (owner, 2026-12-02: no old builds on the server, keep it lean): when a release has been live
-// for ten minutes, its stored scenes follow to the current builds of their assets (server/room-builds.ts), and the builds that
+// for ten minutes, its stored scenes are written as the library of today reads them (server/scene-today.ts), and the builds that
 // nothing on the disk names any more are deleted.
 //
 // Not earlier: a deploy that fails its checks goes back to the release before within minutes, and that release must find the

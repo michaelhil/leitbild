@@ -26,7 +26,7 @@ const catalog: RoomCatalog = { editions: NO_EDITIONS,
   releases: [station, display], point: i => i.release === station.id ? [.6, 0, 1] : [0, 0, 1], eye: () => [0, 0, 1],
   defaultPerson: () => ({ style: "clay", sex: "female", tone: "light", glasses: false, headset: false, preset: "Fixture", body: {}, posture: "operating" }),
 };
-catalog.editions = testEditions(catalog);   // one release per build: a scene can lock what it places
+catalog.editions = testEditions(catalog);   // one release per build: what each component offers
 const blockA: SceneContent = {
   sources: { page: { kind: "page", url: "https://example.org/a", label: "Page A" } },
   shows: { display: { S_screen: { source: "page" } } },
@@ -87,7 +87,6 @@ test("a record with a content entry and an entry of a newer release: content und
   // an empty room with one display and content block B, at revision 3
   const scene: SceneDoc = { ...newRoom("7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f70", "Reader", catalog).doc, version: 3, content: blockB }, r = catalog.editions.of(display.id)!;
   scene.parts.display = { is: r.id, label: "Display", at: { pos: [1, 1, 0], turn: 0, frame: FLOOR }, pose: {} };
-  scene.lock = [{ id: r.id, digest: r.digest }];
   const assets = [{ id: "display", label: "Display", release: display.id, x: 1, y: 1, yaw: 0, pose: {} }];
   const ghost = { id: "ghost", label: "Ghost", release: display.id, x: 0, y: 0, yaw: 0, pose: {} };
   const { content: _, ...bare } = scene, shown = (content: SceneContent) => ({ ...scene, content }), first_ = { version: 1, command: "content.set", key: "content", back: wayBack(shown(blockA), bare as SceneDoc) };

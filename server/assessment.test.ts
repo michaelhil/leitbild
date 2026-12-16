@@ -18,13 +18,13 @@ function asset(asset:string,member:string,station:boolean):RoomRelease {
 }
 const station=asset("console","S_mon_screen",true), display=asset("panel","D_screen_center",false);
 const catalog:RoomCatalog={editions:NO_EDITIONS,releases:[station,display],point:i=>i.release===station.id?[.6,0,1]:[0,0,1],eye:()=>[0,0,1]};
-catalog.editions = testEditions(catalog);   // one release per build: a scene can lock what it places
-// the scene of parts: a station with its seated operator and a detached display, each locked on its build's release
+catalog.editions = testEditions(catalog);   // one release per build: what each component offers
+// the scene of parts: a station with its seated operator and a detached display
 const part=(r:RoomRelease,label:string,x:number,parts?:AssetPart["parts"]):AssetPart=>({is:r.asset+"@1",label,at:{pos:[x,2,0],turn:0,frame:"D_floor"},pose:{},...(parts&&{parts})});
 const operator:PersonPart={kind:"person",label:"Operator",state:{sex:"female",style:"clay",tone:"light",glasses:false,headset:false,preset:"Fixture",body:{},posture:"operating"}};
 function fixture() {
   const {doc}=newRoom("22789024-3caa-409a-bccc-ea03966308f7","Test fixture",catalog);
-  const scene:SceneDoc={...doc,lock:[station,display].map(r=>({id:r.asset+"@1",digest:catalog.editions.of(r.id)!.digest})),
+  const scene:SceneDoc={...doc,
     parts:{...doc.parts,station:part(station,"Station",2,{operator}),detached:part(display,"Detached display",2.5)}};
   const settings={...initialSettings,jurisdiction:"us-general-industry",task:"seated-display-reading",exitAccess:"yes"} as const;
   const inputs:RunInputs={scene:structuredClone(scene),settings,rules,bindings:bindScene(runView(scene,catalog),catalog),evidence:[],observation:""};
@@ -82,7 +82,7 @@ test("unchanged criterion binds mounted and detached displays and customer edit 
   const c=evaluate(inputs,catalog);expect(c.findings[1].nominal).toBe(1.5);
   placed(inputs.scene,"detached").at.pos[0]=2.5;expect(evaluate(inputs,catalog)).toEqual(b);
 });
-test("immutable saved assessment replays without current rule file; transfer validates inputs, digest and exact pins",()=>{
+test("a saved assessment is computed again on today's components without the current rule file and says whether it is the same; transfer validates inputs and digest",()=>{
   const {scene,settings}=fixture();
   let attachment:AssessmentAttachment|undefined;
   const store={read:()=>attachment,write:(a:AssessmentAttachment)=>{attachment=a;}};
@@ -93,9 +93,12 @@ test("immutable saved assessment replays without current rule file; transfer val
   expect(validateAssessmentAttachment(attachment,[scene.id])).toEqual([display.id,station.id].sort());
   const foreign=structuredClone(attachment!);placed(foreign.runs[0].inputs.scene,"station").at.pos[0]=0;
   expect(()=>validateAssessmentAttachment(foreign,[scene.id])).toThrow();
-  const altered=structuredClone(scene);delete altered.parts.station;delete altered.parts.detached;altered.lock=[];altered.version++;
-  expect(command(altered,"assessment.replay",{id:saved.saved.id},{standardsPath:"/absent"}).report).toEqual(saved.report);
-  expect(()=>assessmentCommand(scene,{...catalog,releases:[display]},{id:"assessment.replay",args:{id:saved.saved.id}},store)).toThrow("exact release");
+  const altered=structuredClone(scene);delete altered.parts.station;delete altered.parts.detached;altered.version++;
+  const again=command(altered,"assessment.replay",{id:saved.saved.id},{standardsPath:"/absent"});
+  expect([again.report,again.same]).toEqual([saved.report,true]);
+  // a library without the station: the saved run's scene follows it (the station goes), and the findings differ
+  const without=assessmentCommand(scene,{...catalog,releases:[display]},{id:"assessment.replay",args:{id:saved.saved.id}},store) as {same:boolean};
+  expect(without.same).toBe(false);
   expect(()=>command(scene,"assessment.configure",{customer:{minimum:.8,reference:"Internal"}},{publicMode:true})).toThrow("local");
   expect(command(scene,"assessment.profiles",{},{publicMode:true}).profiles.length).toBe(1);
   expect(()=>command(scene,"assessment.run",{},{standardsPath:"/absent"})).toThrow("standards entry");

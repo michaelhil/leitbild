@@ -208,12 +208,12 @@ async function administer(args: string[]) {
     return 0;
   } finally { unlock(); }
 }
-/** What the health of a store just opened says is wrong for a wipe: not every scene read, one read-only or on a missing edition,
- *  a file skipped, a release record unread; undefined when clean. Reads the public health's yes or no as well as numbers. */
+/** What the health of a store just opened says is wrong for a wipe: not every scene read, a file skipped, a release record
+ *  unread; undefined when clean. Reads the public health's yes or no as well as numbers. */
 export function storeProblemOf(store: { skipped?: Record<string, number | boolean>; selfCheck?: Record<string, unknown> }, library: { releases?: { skipped?: number } }): string | undefined {
   const c = store.selfCheck, wrong: string[] = [];
   if (c?.done !== true) return "its self-check is not done";
-  for (const k of ["unreadable", "missingEdition", "readOnly"]) if (c[k] !== 0 && c[k] !== false) wrong.push("selfCheck." + k);
+  for (const k of ["unreadable"]) if (c[k] !== 0 && c[k] !== false) wrong.push("selfCheck." + k);
   for (const [k, n] of Object.entries(store.skipped ?? {})) if (n !== 0 && n !== false) wrong.push("skipped." + k);
   if ((library.releases?.skipped ?? 0) > 0) wrong.push("library.releases.skipped");
   return wrong.length ? wrong.join(", ") : undefined;

@@ -11,7 +11,7 @@ import { personFiles, personPackageUrl, TRANSCODER } from "../viewer/src/room-pe
  *  is drawn large (viewer/src/room-people-detail.ts). `files`: the library's files by address. Empty when the library cannot furnish the demo. */
 export function demoFiles(catalog: RoomCatalog, files: ReadonlyMap<string, Uint8Array>): string[] {
   let scene;
-  try { const room = newRoom("demo-files", "Demo", catalog, "demo"); scene = sceneView(room.doc, catalog.editions); } catch { return []; }
+  try { const room = newRoom("demo-files", "Demo", catalog, "demo"); scene = sceneView(room.doc, catalog); } catch { return []; }
   const first = new Set<string>(), byId = new Map(catalog.releases.map(r => [r.id, r]));
   for (const i of scene.assets) { const r = byId.get(i.release); if (r) { first.add(r.modelUrl); first.add(r.manifestUrl); } }
   for (const p of scene.people) {

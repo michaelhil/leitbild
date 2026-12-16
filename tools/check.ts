@@ -167,7 +167,7 @@ if (!own) for (const [name, dir, what] of [
   ["tools", `tools/gate.test.ts tools/serve-port.test.ts tools/live-apps.test.ts tools/banned.test.ts tools/drive-input.test.ts${fast ? "" : " tools/browser-lifeline.test.ts tools/component-run.test.ts tools/drive-sound.test.ts"}`, `the gate itself: lock, time limits, sleeps, receipt, the rule for going back a release; one server per port; the contract probe against stand-in answers; a maker's name only inside a link; what hands ask of a driven machine, one device at a time${fast ? "" : "; no Chrome outlives its tool"}`],
   ["jobs", "./jobs", "the mistakes a maintenance planner planted in a job are refused; those the check cannot see are listed"],
   ["simulations", "./simulations", "a pump against two measured trips of a plant, its energy account, its step size, values that cannot be"],
-  ["server", "server", "scenes and projects over HTTP and MCP, undo, people and their reports, live content, cabling, the viewing check, packages, housekeeping, a scene's lock and the floor datum of every shipped release; the public server's limits and guards, streams, release switch"],
+  ["server", "server", "scenes and projects over HTTP and MCP, undo, people and their reports, live content, cabling, the viewing check, packages, housekeeping, a scene read with the library of today and the floor datum of every shipped release; the public server's limits and guards, streams, release switch"],
   ["viewer", "viewer/src", "reconnect rules: backoff, one resync, wakes, no reconnect after disconnect (Leitbild's cases); the person's crease weights and pore pattern equal their reference implementations"],
 ] as const) {
   const r = await bunTest(...dir.split(" ").map((d) => join(ROOT, d))), out = lines(r);

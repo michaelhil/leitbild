@@ -37,8 +37,8 @@ function renamed(release: RoomRelease, asset: string) {
 }
 /** The current edition whose files a made-up one borrows: the first that states these roles. */
 const like = (...roles: string[]) => library.catalog.releases.find(r => !r.retained && roles.every(x => r.roles?.includes(x)))!;
-/** A library installed by hand, with a release of each build (as a real installation's library brings), so that a scene of
- *  parts can lock what it places. */
+/** A library installed by hand, with a release of each build (as a real installation's library brings), which says what
+ *  each component offers. */
 function released(catalog: RoomCatalog) { catalog.editions = withTestReleases(catalog.editions, catalog); return catalog; }
 function run(record: RoomRecord, catalog: RoomCatalog, id: string, args: object = {}) {
   const r = roomCommand(record, catalog, { id, args, expectedVersion: record.doc.version });
@@ -153,6 +153,5 @@ describe("the whole library under names the code has never seen", () => {
 const catalogAsset = (catalog: RoomCatalog, pin: string) => catalog.releases.find(r => r.id === pin)!.asset;
 /** As the other side is compared: through JSON, as a reply is sent (an undefined field dropped, -0 written 0). */
 const plain = (x: unknown) => JSON.parse(JSON.stringify(x));
-/** What a scene's view holds, without its lock (edition ids and release digests, which no pin swap maps; the assets' and
- *  people's builds it resolves to are compared) and its tree and index (the same parts again). */
-const seen = (record: RoomRecord, catalog: RoomCatalog) => { const { lock: _l, tree: _t, byId: _b, ...v } = viewOf(record, catalog); return v; };
+/** What a scene's view holds, without its tree and index (the same parts again). */
+const seen = (record: RoomRecord, catalog: RoomCatalog) => { const { tree: _t, byId: _b, ...v } = viewOf(record, catalog); return v; };

@@ -1,15 +1,13 @@
 // Releases of the editions (component library step 4). Every build of an edition is frozen as a release of the shared
 // package (shared/components/src/release.ts): what the asset's component.toml and the build's lifted view say, a lock of every
 // type it reaches, the GLB's checksum, the release format, and the build's own pin (<asset>@<version>#<build digest>) as its
-// second key (`build`), so that every pin a scene, a named version, a saved assessment or a package holds still resolves.
-// A stored scene locks the releases it stands on (its `lock`, one entry per edition it uses: shared/scene.ts). They are
-// verified when the scene is opened; a pin that fails opens it read-only with a plain notice, and nothing is changed at read.
+// second key (`build`). A scene names editions only and is read with the library of today (server/scene-today.ts).
 // The releases lie in <archive>/releases/<digest>.json, inside the folder the housekeeping never reads for names; a release
 // goes with its build (the archive's discard).
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { canonical, open, type Pin, type Release } from "../shared/components/src/index.ts";
-import type { RoomCatalog, RoomEditions, RoomRelease } from "../shared/room.ts";
+import { canonical, open, type Release } from "../shared/components/src/index.ts";
+import type { RoomEditions } from "../shared/room.ts";
 
 /** The folder of the releases beside an installation's builds. */
 export const releasesFolder = (archive: string) => join(archive, "releases");
@@ -72,14 +70,8 @@ const EMBEDDED = new WeakMap<RoomEditions, Map<string, Release>>();
 /** The editions over a set of stored releases and the ones this installation ships, with room for embedded ones. */
 function editionsOver(byDigest: ReadonlyMap<string, Release>, shipped: Release[]): RoomEditions {
   const ships = new Set(shipped.map(r => r.digest)), current = new Map(shipped.map(r => [r.id, r])), embedded = new Map<string, Release>();
-  const find = (digest: string) => byDigest.get(digest) ?? embedded.get(digest);
   const all = () => [...byDigest.values(), ...[...embedded.values()].filter(r => !byDigest.has(r.digest))];
   const editions: RoomEditions = {
-    open(pin) {
-      const r = find(pin.digest);
-      if (!r) return { problem: pin.id + " " + short(pin.digest) + " is not a release of this installation" };
-      return r.id === pin.id ? { release: r } : { problem: "the release " + short(pin.digest) + " is of " + r.id + ", not of " + pin.id };
-    },
     of(build) {
       const of = all().filter(r => r.build === build);
       return of.find(r => ships.has(r.digest)) ?? of.sort((a, b) => a.digest < b.digest ? -1 : 1)[0];
@@ -92,7 +84,6 @@ function editionsOver(byDigest: ReadonlyMap<string, Release>, shipped: Release[]
       const named = shipped.filter(r => r.id.endsWith("@" + version) && (r.names.type[r.type] ?? []).includes(asset));
       return named.length === 1 ? named[0] : undefined;
     },
-    digests: build => all().filter(r => r.build === build).map(r => r.digest).sort(),
   };
   EMBEDDED.set(editions, embedded);
   return editions;
@@ -103,10 +94,9 @@ export const memoryEditions = (): RoomEditions => editionsOver(new Map(), []);
 
 /** One entry of a project's embedded.json, as far as releases go: the build pin, and the release record that came with it. */
 export interface EmbeddedRecord { pin: string; release?: unknown }
-/** Adds the release records of a project's embedded editions to the editions in memory, so that its scenes lock and open
- *  their builds (DESIGN-v7 I2, I5): import and every start call it. Each record is verified (open) and must be a release
- *  of the entry's own build; one that fails is skipped and named, and the scenes that need it open read-only, never on
- *  another build. Nothing is written. */
+/** Adds the release records of a project's embedded editions to the editions in memory, so that what their builds offer is
+ *  known (DESIGN-v7 I2, I5): import and every start call it. Each record is verified (open) and must be a release of the
+ *  entry's own build; one that fails is skipped and named. Nothing is written. */
 export function addEmbedded(editions: RoomEditions, records: readonly EmbeddedRecord[]): { added: number; skipped: { pin: string; why: string }[] } {
   const into = EMBEDDED.get(editions), skipped: { pin: string; why: string }[] = [];
   let added = 0;
@@ -126,12 +116,7 @@ export function addEmbedded(editions: RoomEditions, records: readonly EmbeddedRe
 export function stagedEditions(base: RoomEditions, records: readonly EmbeddedRecord[]): RoomEditions {
   const extra = memoryEditions();
   addEmbedded(extra, records);
-  return {
-    open: pin => { const r = extra.open(pin); return "release" in r ? r : base.open(pin); },
-    of: build => base.of(build) ?? extra.of(build),
-    current: edition => base.current(edition) ?? extra.current(edition),
-    digests: build => [...new Set([...base.digests(build), ...extra.digests(build)])].sort(),
-  };
+  return { of: build => base.of(build) ?? extra.of(build), current: edition => base.current(edition) ?? extra.current(edition) };
 }
 /** Takes the embedded release records of a build that a project no longer brings along (renewEmbedded). */
 export function dropEmbedded(editions: RoomEditions, build: string) {
@@ -139,24 +124,3 @@ export function dropEmbedded(editions: RoomEditions, build: string) {
   if (from) for (const [digest, r] of from) if (r.build === build) from.delete(digest);
 }
 
-/** The catalogue as /api/catalog serves it: each build with the digests of the releases whose build it is (when it has
- *  any), by which a viewer resolves a scene's lock entry (shared/scene-view.ts catalogBuilds) as the server does. */
-export function servedReleases(catalog: Pick<RoomCatalog, "releases" | "editions">): RoomRelease[] {
-  return catalog.releases.map(r => { const releases = catalog.editions.digests(r.id); return releases.length ? { ...r, releases } : r; });
-}
-
-/** What a scene's lock says when it is opened: nothing when it can be edited, else the plain notice that opens it read-only.
- *  Every entry must open and verify in this installation's release store, and its build must be here (`has`: a release
- *  whose build could not be loaded, REVIEW-D m4). */
-export function pinNotice(pins: Pin[], editions: RoomEditions, has: (build: string) => boolean = () => true): string | undefined {
-  const problems: string[] = [];
-  for (const pin of pins) {
-    const r = editions.open(pin);
-    if ("problem" in r) problems.push(r.problem);
-    else if (r.release.build && !has(r.release.build)) problems.push("the build of " + pin.id + " " + short(pin.digest) + " is not installed here");
-  }
-  if (!problems.length) return undefined;
-  const listed = [...new Set(problems)];
-  return "This scene opens read-only: it names releases this installation cannot verify (" + listed.slice(0, 3).join("; ") +
-    (listed.length > 3 ? "; and " + (listed.length - 3) + " more" : "") + "). Nothing in it has been changed. Make a copy on an installation that has those releases, or ask for them to be installed.";
-}

@@ -99,7 +99,7 @@ export function viewScene(scene: Scene, told: Told, build: (edition: string) => 
   const lighting = { ...(ceiling && { ceiling }), ...light, ...(Object.keys(lamps).length && { parts: lamps }) };
   const connections = Object.fromEntries(Object.entries(scene.connections ?? {}).map(([id, { by, ...k }]: [string, Link]) => [id, { ...k, carrier: by } as unknown as SceneConnection]));
   return {
-    id: scene.id, name: scene.label, version: told.version, lock: [], rooms, problems, room: first?.room as RoomPart, walls: first?.walls ?? [], openings: first?.openings ?? [],
+    id: scene.id, name: scene.label, version: told.version, rooms, problems, room: first?.room as RoomPart, walls: first?.walls ?? [], openings: first?.openings ?? [],
     assets, people: [...seated, ...standing], trays, connections,
     ...(Object.keys(lighting).length > 0 && { lighting: lighting as unknown as NonNullable<SceneView["lighting"]> }), ...(told.unread ? { content: told.unread.content as SceneContent } : Object.keys(sources).length + Object.keys(shows).length > 0 && { content: { sources, shows } as unknown as SceneContent }), ...(told.design && { design: told.design as Record<string, unknown> }),
     byId: new Map(assets.map((a) => [a.id, a])), tree: t,

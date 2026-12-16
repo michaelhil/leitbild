@@ -9,9 +9,9 @@ import { parseRoom, sceneView, type RoomRecord } from "./room-model.ts";
 
 /** A file's record as the store reads it. */
 export const readStored = (raw: unknown, editions: RoomEditions): RoomRecord => parseRoom(JSON.stringify(raw), editions);
-/** A record's view on a catalogue's editions, as every reader takes it (cached by the doc: a test that changes what it
+/** A record's view on a catalogue's builds, as every reader takes it (cached by the doc: a test that changes what it
  *  holds takes a copy first, structuredClone). */
-export const viewOf = (record: Pick<RoomRecord, "doc">, catalog: Pick<RoomCatalog, "editions">): SceneView => sceneView(record.doc, catalog.editions);
+export const viewOf = (record: Pick<RoomRecord, "doc">, catalog: Pick<RoomCatalog, "releases">): SceneView => sceneView(record.doc, catalog);
 /** A stored record as a test changes it by hand: the room document under "scene", which the reader still takes. */
 export const byHand = (record: any): any => { const { arranged, told, ...rest } = record; return arranged === undefined ? record : { scene: unwritten({ arranged, told } as Written), ...rest }; };
 /** A scene file opened that way. */

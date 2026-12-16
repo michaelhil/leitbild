@@ -9,10 +9,10 @@ import { bindScene,EVALUATOR,evaluateFinding,initialSettings,profiles,runView,
 import { firstSeated, type RoomCatalog } from "../shared/room.ts";
 import { SCENE_FORMAT, type SceneDoc } from "../shared/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
-import { view, type SceneView } from "../shared/scene-view.ts";
-import { lockBuild } from "./scene-lock.ts";
+import type { SceneView } from "../shared/scene-view.ts";
 import { fields as requireFields } from "./project-package.ts";
-import { RoomError,validateAsset,type RoomWire } from "./room-model.ts";
+import { RoomError,type RoomWire } from "./room-model.ts";
+import { followDoc } from "./scene-today.ts";
 
 const defaultsPath=resolve(import.meta.dir,"../wiki/85-standards/workstation-screening.md");
 const object=(v:unknown):v is Record<string,unknown>=>!!v && typeof v==="object" && !Array.isArray(v);
@@ -56,18 +56,10 @@ const sourceRules=(path:string)=>{ try {return parseAssessmentRules(readFileSync
 } };
 function rulesFor(rules:Rule[],settings:Settings) {return rules.filter(r=>r.applies!=="customer-drawing"||settings.profile==="customer-layout");}
 function geometryPins(scene:SceneView) {return [...new Set(scene.assets.map(i=>i.release))].sort();}
-/** A run's scene read on this installation. A saved run (a replay, an import) is read on exactly the releases its lock
- *  names, refused when one of them does not open here or its build is not installed (never another build of the edition).
- *  The open scene (`live`) is read as it is drawn (lockBuild): a scene that opens read-only because an entry does not
- *  verify is assessed on the build it is drawn with, and its run is never saved (the store refuses the write). */
+/** A run's scene read on this installation as every scene is, with the library of today (owner, 2026-12-16: no old builds; a
+ *  saved run keeps its report, and a replay computes it again on today's components). The open scene (`live`) follows already. */
 function readRun(doc:SceneDoc,catalog:RoomCatalog,live=false):SceneView {
-  if (!live) for (const pin of Array.isArray(doc.lock)?doc.lock:[]) if (!("release" in catalog.editions.open(pin)))
-    throw new RoomError("missing_release","Saved assessment requires exact release "+pin.id+" ("+pin.digest+")","Supply the pinned release on this installation.");
-  const scene=live?view(doc,lockBuild(catalog.editions)):runView(doc,catalog);
-  for (const pin of geometryPins(scene)) if (!catalog.releases.some(r=>r.id===pin)) {
-    throw new RoomError("missing_release","Saved assessment requires exact release "+pin,"Supply the pinned release on this installation.");
-  }
-  return scene;
+  return runView(live?doc:followDoc(doc,catalog).doc,catalog);
 }
 
 /** A run's report. `scene`: its view, when the caller read it (the open scene's); else the saved run's, read exactly. */
@@ -122,7 +114,7 @@ function validateRun(run:SavedRun,sceneIds:string[]) {
   ensure(sceneIds.includes(inputs.scene.id),"Assessment references an absent scene "+inputs.scene.id);
   ensure(object(report) && Array.isArray(report.findings) && Array.isArray(report.unassessed) && report.evaluator===EVALUATOR &&
     report.revision===inputs.scene.version && report.sceneId===inputs.scene.id && report.profile===inputs.settings.profile,"Unsupported or inconsistent saved assessment report.");
-  // the report's geometry pins are the builds the scene's lock stands for: the replay works them out again (verifyRun)
+  // the report's geometry pins are the builds the scene was drawn with when it was saved
   ensure(Array.isArray(report.geometryPins) && report.inputsPin===assessmentPin(inputs) &&
     report.rulePin===assessmentPin({rules:inputs.rules,customer:inputs.settings.profile==="customer-layout"?inputs.settings.customer:null}) &&
     report.bindingPin===assessmentPin(inputs.bindings),"Saved inputs disagree with their recorded pins.");
@@ -138,21 +130,6 @@ export function validateAssessmentAttachment(data:unknown,sceneIds:string[]):str
   return [...new Set(attachment.runs.flatMap(r=>r.report.geometryPins))].sort();
 }
 
-/** Called after package resolution and before installation publishes any scenes or release files. */
-export function verifyAssessmentReplay(data:unknown,catalog:RoomCatalog):void {
-  const attachment=data as AssessmentAttachment;
-  for(const run of attachment.runs) {
-    const scene=readRun(run.inputs.scene,catalog);
-    for(const asset of scene.assets) validateAsset(scene,catalog,asset);
-    ensure(same(run.inputs.bindings,bindScene(scene,catalog)),"Saved bindings differ from their pinned geometry.");
-    verifyRun(run,catalog);
-  }
-}
-function verifyRun(run:SavedRun,catalog:RoomCatalog) {
-  const report=evaluate(run.inputs,catalog);
-  if (!same(report,run.report)) throw new RoomError("replay_mismatch","Replay differs from the frozen assessment.","Check the evaluator version and the exact installed geometry.");
-  return report;
-}
 
 interface Store {read:()=>unknown;write:(data:AssessmentAttachment)=>void}
 interface Options {standardsPath?:string;publicMode?:boolean}
@@ -186,17 +163,18 @@ export function assessmentCommand(scene:SceneDoc,catalog:RoomCatalog,wire:RoomWi
     if (!run) throw new RoomError("unknown_assessment","No saved assessment with that ID in this scene.","Use assessment.profiles to find a saved run.");
     if(options.publicMode && (run.inputs.settings.customer||run.inputs.settings.profile==="customer-layout")) localOnly();
     validateRun(run,[scene.id]);
-    const report=verifyRun(run,catalog);
-    return {report,saved:{id:run.id,name:run.name},replayed:true};
+    // its report computed again on today's components; `same`: whether the findings are those it was saved with
+    const report=evaluate(run.inputs,catalog);
+    return {report,saved:{id:run.id,name:run.name},same:same(report.findings,run.report.findings)};
   }
   const live=readRun(scene,catalog,true);
   const inputs:RunInputs={scene:structuredClone(scene),settings:structuredClone(data.settings),rules:rulesFor(publicRules(),data.settings),
     bindings:bindScene(live,catalog),evidence:args.evidence??[],observation:args.observation??""};
   validateEvidence(inputs.evidence,inputs.bindings);
   const report=evaluate(inputs,catalog,live);
-  if (!args.saveName) return {report,saved:null,replayed:false};
+  if (!args.saveName) return {report,saved:null};
   const original={id:randomUUID(),name:args.saveName.trim(),savedAt:new Date().toISOString(),inputs,report};
   const saved={...original,digest:assessmentPin(original)};
   data.runs.push(saved);store.write(data);
-  return {report,saved:{id:saved.id,name:saved.name},replayed:false};
+  return {report,saved:{id:saved.id,name:saved.name}};
 }

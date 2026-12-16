@@ -20,15 +20,15 @@ export function wayBack(after: SceneDoc, before: SceneDoc): Back {
   const t = touched(edits(b.scene, a.scene), back);
   return structuredClone({ edits: back, ...(full(told) && { told }), touched: { ...t, written: [...t.written, ...Object.entries(told).flatMap(([k, x]) => Object.keys(x).map(n => k + "." + n))] } });
 }
-/** The scene with the edit taken back, on its revision and its lock. Throws when a thing the way back names is not there. */
+/** The scene with the edit taken back, on its revision. Throws when a thing the way back names is not there. */
 export function takeBack(doc: SceneDoc, back: Back): SceneDoc {
   const { scene, beside: { scene: id, version, ...beside } } = toScene(doc), t = tables({ scene: id, version, ...beside });
   for (const [k, x] of Object.entries(back.told ?? {})) for (const [n, v] of Object.entries(x)) if (v === null) delete t[k]![n]; else t[k] = { ...t[k], [n]: v };
   const { design, runs, lamps, shows, unread } = t, waiting = { ...(full(lamps) && { lamps }), ...(full(shows) && { shows }) };
-  return structuredClone(toDoc(back.edits.reduce(apply, scene), { scene: id, version, ...(full(design) && { design }), ...(full(runs) && { runs }), ...(full(waiting) && { waiting }), ...(full(unread) && { unread: unread as unknown as { content: unknown } }) }, doc.lock));
+  return structuredClone(toDoc(back.edits.reduce(apply, scene), { scene: id, version, ...(full(design) && { design }), ...(full(runs) && { runs }), ...(full(waiting) && { waiting }), ...(full(unread) && { unread: unread as unknown as { content: unknown } }) }));
 }
 /** The scene without a thing and what stands in it: its cables go with it, and its lamps and pictures, which are its settings. */
-export function without(doc: SceneDoc, id: string): SceneDoc { const { scene, beside } = toScene(doc); return structuredClone(toDoc(apply(scene, { remove: [id] }), beside, doc.lock)); }
+export function without(doc: SceneDoc, id: string): SceneDoc { const { scene, beside } = toScene(doc); return structuredClone(toDoc(apply(scene, { remove: [id] }), beside)); }
 /** A stored way back, read leniently: one of an earlier release, or none, is kept and never offered. */
 export const isBack = (x: unknown): x is Back => plain(x) && Array.isArray(x.edits) && plain(x.touched) && ["whole", "needs", "written"].every(k => Array.isArray((x.touched as Table)[k])) && plain((x.touched as Table).set);
 

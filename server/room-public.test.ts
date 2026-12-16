@@ -10,6 +10,7 @@ import { LIMITS } from "./limits.ts";
 import { releaseInventory } from "./room-installed.ts";
 import { assetRoles, loadRoomLibrary } from "./room-library.ts";
 import { releaseLibrary } from "./room-public-library.ts";
+import { placeCommon } from "./scene-answers.ts";
 
 const root = mkdtempSync(join(tmpdir(), "synergon-public-")), release = join(root, "release"), running: Bun.Subprocess[] = [];
 type Pin = { id: string; digest: string };
@@ -29,6 +30,7 @@ beforeAll(async () => {
   writeFileSync(join(release, "server", "room-releases.json"), JSON.stringify(shipped));
   mkdirSync(join(release, "server", "standards"));
   cpSync(join(import.meta.dir, "..", "wiki", "85-standards", "checks"), join(release, "server", "standards", "checks"), { recursive: true });
+  placeCommon(join(release, "server"));
 }, 120_000);
 afterAll(async () => { for (const p of running) p.kill("SIGKILL"); await Promise.all(running.map(p => p.exited)); rmSync(root, { recursive: true, force: true }); });
 
@@ -266,9 +268,9 @@ describe("damaged and newer files", () => {
       expect({ library: library.skipped, store: store.skipped, repaired: library.repaired }).toEqual({ library: { ...none.library, ...expected.library }, store: { ...none.store, ...expected.store }, repaired: expected.repaired ?? 0 });
       // what could not be read is public, how much the site holds is not
       expect(Object.keys(store).sort()).toEqual(["selfCheck", "skipped"]);
-      expect(Object.keys(store.selfCheck).sort()).toEqual(["done", "loses", "missingEdition", "readOnly", "round", "unreadable"]);
+      expect(Object.keys(store.selfCheck).sort()).toEqual(["done", "loses", "round", "unreadable"]);
       expect(store.selfCheck.done).toBe(true);
-      expect([typeof store.selfCheck.unreadable, typeof store.selfCheck.missingEdition, typeof store.selfCheck.readOnly, store.selfCheck.loses]).toEqual(["boolean", "boolean", "boolean", false]);
+      expect([typeof store.selfCheck.unreadable, store.selfCheck.loses]).toEqual(["boolean", false]);
       expect(store.selfCheck.unreadable).toBe(expected.store !== undefined && "scenes" in expected.store);
       expect((await s.get("scenes/" + mine.scene + "/state")).status).toBe(expected.scene ?? 200);
       if (what === "an empty scene file") expect(statSync(sceneFile()).size).toBe(0);   // left as it is, for whoever repairs it

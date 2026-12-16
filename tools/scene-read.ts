@@ -1,5 +1,5 @@
 // A check's read of a scene, as the page reads it (viewer/src/room-app.ts): the scene of parts from `…/state` and its view
-// (shared/scene-view.ts), each lock entry standing for the build the served catalogue (`/api/catalog`) lists its release under.
+// (shared/scene-view.ts), each edition drawn by the build the served catalogue (`/api/catalog`) has of it.
 import type { RoomRelease } from "../shared/room.ts";
 import type { SceneDoc } from "../shared/scene.ts";
 import { catalogBuilds, view, type SceneView } from "../shared/scene-view.ts";

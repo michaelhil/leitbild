@@ -12,6 +12,7 @@ import { checkLiveApps, frameSrcMeta, loadLiveApps } from "./live-apps.ts";
 import { newRoom, RoomError, roomCommand, type ContentCtx, type RoomRecord } from "./room-model.ts";
 import { createRoomApi } from "./room-api.ts";
 import { DEFAULT_WORKSPACE } from "./project-store.ts";
+import { placeCommon } from "./scene-answers.ts";
 import { LiveReader } from "./test-support.ts";
 import { roomToolList } from "../shared/room-commands.ts";
 import { describeChange, refreshed } from "../tools/live-apps.ts";
@@ -854,6 +855,7 @@ describe("the public server's report budget", () => {
     writeFileSync(join(release, "server", "room-catalog.json"), "[]");
     writeFileSync(join(release, "server", "room-roles.json"), "{}");
     writeFileSync(join(release, "server", "room-releases.json"), "[]");
+    placeCommon(join(release, "server"));
     const p = spawn(["bun", join(release, "server", "server.js"), "--mode", "local", "--port", "0", "--data", data], { stdout: "pipe", stderr: "pipe" });
     try {
       const reader = p.stdout.getReader();

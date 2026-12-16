@@ -1,6 +1,7 @@
 // Validate the whole archive before opening its destination folder or publishing files to the library. A package
-// carries scenes in the form they are stored in (shared/scene-form.ts) and one dependency per release they name: each scene and
-// named version is read on import as a stored scene is (parseRoom), on the package's own releases staged on top.
+// carries scenes in the form they are stored in (shared/scene-form.ts) and one dependency per edition they use (the build of
+// it the exporting installation has): each scene and named version is read on import as a stored scene is (parseRoom), then
+// with the library of today, the package's own builds staged on top.
 import { isDeepStrictEqual } from "node:util";
 import {
   PACKAGE_FORMAT,
@@ -13,14 +14,15 @@ import {
   type ReleaseMode,
 } from "../shared/project.ts";
 import { faults } from "../shared/components/src/index.ts";
-import type { Pin } from "../shared/components/src/release.ts";
-import type { RoomCatalog, RoomLighting } from "../shared/room.ts";
+import { editionOf, type RoomCatalog, type RoomLighting } from "../shared/room.ts";
 import { contentShapeOk } from "../shared/room-content.ts";
 import { room, SCENE_FORMAT, type SceneDoc } from "../shared/scene.ts";
 import { unwritten, written, type Written } from "../shared/scene-form.ts";
 import { formProblems } from "../shared/scene-rules.ts";
+import { catalogBuilds } from "../shared/scene-view.ts";
 import { parseRoom, sceneView, validateAsset, validatePeople, validateLighting } from "./room-model.ts";
-import { pinNotice } from "./room-releases.ts";
+import { uses } from "./scene-edit.ts";
+import { followDoc } from "./scene-today.ts";
 import { cleanName, isId } from "./names.ts";
 
 export class ProjectError extends Error {
@@ -68,8 +70,8 @@ function array(value: unknown, max: number, desc: string): unknown[] {
   return value;
 }
 const newer = (what: string) => new ProjectError("newer_format", "A scene has fields this installation does not know (" + what + "): it was made by a newer Synergon.", "Update this installation, then try again.");
-/** What is told about a scene beside its arrangement (shared/scene-form.ts Beside, and its lock). */
-const TOLD = ["scene", "version", "lock"], TOLD_OPTIONAL = ["design", "runs", "waiting", "unread"];
+/** What is told about a scene beside its arrangement (shared/scene-form.ts Beside). */
+const TOLD = ["scene", "version"], TOLD_OPTIONAL = ["design", "runs", "waiting", "unread"];
 /** A scene or named version of the project file, from the form: its arrangement by the form's own rules, then the room it
  *  gives as packageScene reads it. What waits for a thing that has gone is no fault, as in a stored scene. */
 function unpacked(arranged: unknown, told: unknown): SceneDoc {
@@ -82,7 +84,7 @@ function unpacked(arranged: unknown, told: unknown): SceneDoc {
   try { doc = unwritten({ arranged, told } as unknown as Written); } catch { throw invalid("A scene of the package is not well formed."); }
   return packageScene(doc);
 }
-const SCENE_FIELDS = ["format", "id", "name", "version", "lock", "parts"];
+const SCENE_FIELDS = ["format", "id", "name", "version", "parts"];
 /** Optional scene fields this release reads. A field outside both lists comes from a newer release. */
 const SCENE_OPTIONAL = ["connections", "lighting", "content", "design"];
 const DIGEST = /^[0-9a-f]{64}$/;
@@ -90,7 +92,7 @@ function digest(value: unknown) {
   if (typeof value !== "string" || !DIGEST.test(value)) throw invalid("Invalid release digest: " + String(value).slice(0, 80));
   return value;
 }
-/** A scene of parts of the project file, checked without the library: its fields, the form's rules of its tree and lock
+/** A scene of parts of the project file, checked without the library: its fields, the form's rules of its tree
  *  (formProblems), its lighting and its screen content. What needs the releases is checked on import (resolvePackage). */
 export function packageScene(x: unknown): SceneDoc {
   // a scene of another form (a flat scene of a release before step 5 has no format word) is refused as that
@@ -142,32 +144,29 @@ function snapshot(x: unknown): ProjectSnapshot {
 const packed = (p: ProjectSnapshot): PackedProject => ({ ...p, scenes: p.scenes.map(written), versions: p.versions.map((v) => ({ id: v.id, name: v.name, ...written(v.scene) })) });
 /** The scenes of parts of a project: its scenes and its named versions'. */
 const sceneDocs = (p: ProjectSnapshot) => [...p.scenes, ...p.versions.map((v) => v.scene)];
-/** The lock entries of a project's saved runs (an attachment validateAssessmentAttachment has read): each run stores its
- *  scene of parts. */
-export function runLocks(assessment: unknown): Pin[] {
+/** The scenes of parts of a project's saved runs (an attachment validateAssessmentAttachment has read). */
+export function runScenes(assessment: unknown): SceneDoc[] {
   if (assessment === undefined) return [];
-  return (assessment as { runs: { inputs: { scene: SceneDoc } }[] }).runs.flatMap((r) => r.inputs.scene.lock);
+  return (assessment as { runs: { inputs: { scene: SceneDoc } }[] }).runs.map((r) => r.inputs.scene);
 }
-/** Every release a project names: each lock entry of its scenes, named versions and saved runs, once per release digest,
- *  by release id then digest. */
-export function projectReleases(p: ProjectSnapshot, runs: readonly Pin[]): Pin[] {
-  const all = new Map<string, Pin>();
-  for (const pin of [...sceneDocs(p).flatMap((s) => s.lock), ...runs]) if (!all.has(pin.digest)) all.set(pin.digest, { id: pin.id, digest: pin.digest });
-  return [...all.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : a.digest < b.digest ? -1 : a.digest > b.digest ? 1 : 0));
+/** Every edition a project uses: its scenes', named versions' and saved runs', sorted. */
+export function projectEditions(p: ProjectSnapshot, runs: readonly SceneDoc[]): string[] {
+  return [...new Set([...sceneDocs(p), ...runs].flatMap(uses))].sort();
 }
 const short = (d: string) => d.slice(0, 12);
 export function makePackage(
   p: ProjectSnapshot,
-  runs: readonly Pin[],
+  runs: readonly SceneDoc[],
   catalog: RoomCatalog,
   mode: ReleaseMode,
   modes: Record<string, ReleaseMode>,
 ): ProjectPackage {
-  // each release by its build: a release that does not open here, or whose build is not installed, cannot travel
-  const releases = projectReleases(p, runs).map((pin) => {
-    const r = catalog.editions.open(pin), build = "release" in r ? r.release.build : undefined;
-    if (!build || !("release" in r) || !catalog.releases.some((x) => x.id === build)) throw unavailable(pin.id + " (release " + short(pin.digest) + ")");
-    return { pin: build, digest: pin.digest, release: r.release };
+  // each edition by the build of it this installation draws with: an edition it has no build of cannot travel
+  const build = catalogBuilds(catalog.releases);
+  const releases = projectEditions(p, runs).map((edition) => {
+    const pin = build(edition), release = pin === undefined ? undefined : catalog.editions.of(pin);
+    if (!pin || !release) throw unavailable(edition);
+    return { pin, digest: release.digest, release };
   });
   const builds = new Set(releases.map((r) => r.pin));
   if (
@@ -181,7 +180,7 @@ export function makePackage(
     const choice = modes[pin] ?? (allowed ? mode : "link");
     if (choice === "link") return { pin, digest, mode: "link" };
     if (!allowed) throw restricted(pin);
-    // its release record travels with it, so that the receiving installation opens the scenes' lock entries on it
+    // its release record travels with it, so that the receiving installation knows what the build offers
     return { pin, digest, mode: "embed", files: catalog.transfer!.pack(pin), release };
   });
   dependencies.sort((a, b) => (a.pin < b.pin ? -1 : a.pin > b.pin ? 1 : a.digest < b.digest ? -1 : 1));
@@ -242,26 +241,20 @@ export function inspectPackage(raw: unknown) {
   unique(dependencies, (d) => d.digest, "release declaration");
   return { project, dependencies };
 }
-/** A scene or named version of a package on the releases it brings (`catalog`: the installation's with the package's
- *  staged on top): read as a stored scene is (parseRoom: the form, the frames its locked releases offer, the room's shape,
- *  the lighting), every lock entry opening and its build installed (pinNotice), then its assets' poses, its people's seats
- *  and their eyes on its view. */
+/** A scene or named version of a package on the builds it brings (`catalog`: the installation's with the package's
+ *  staged on top): read as a stored scene is (parseRoom: the form, the room's shape, the lighting), then with the library of
+ *  today, which must take nothing from it: its assets' poses, its people's seats and their eyes on its view. */
 function checkScene(doc: SceneDoc, catalog: RoomCatalog) {
   const what = "The scene " + JSON.stringify(doc.name) + " (revision " + doc.version + ")";
   try {
-    parseRoom(JSON.stringify({ scene: doc, history: [], historyStart: doc.version }), catalog.editions);
+    parseRoom(JSON.stringify({ ...written(doc), history: [], historyStart: doc.version }));
   } catch (e) {
     throw invalid(what + " cannot be read: " + (e instanceof Error ? e.message : String(e)));
   }
-  const has = (build: string) => catalog.releases.some((r) => r.id === build);
-  const failing = doc.lock.filter((pin) => pinNotice([pin], catalog.editions, has));
-  if (failing.length)
-    throw new ProjectError(
-      "invalid_dependency",
-      what + " names releases this installation cannot open with the package: " + failing.slice(0, 3).map((p) => p.id + " " + short(p.digest)).join(", ") + ".",
-      "Export again with these releases embedded, or install their exact builds here.",
-    );
-  const v = sceneView(doc, catalog.editions);
+  // with the library of today, the package's builds staged on top: it must have everything the scene uses
+  const { doc: now, lost } = followDoc(doc, catalog);
+  if (lost.length) throw invalid(what + " uses what this installation does not have, even with the package's builds: " + lost.slice(0, 3).join("; ") + ".");
+  const v = sceneView(now, catalog);
   for (const item of v.assets) validateAsset(v, catalog, item);
   validatePeople(v, catalog);
   for (const p of v.people) {
@@ -273,24 +266,21 @@ function checkScene(doc: SceneDoc, catalog: RoomCatalog) {
 export function resolvePackage(
   project: ProjectSnapshot,
   dependencies: ProjectDependency[],
-  runs: readonly Pin[],
+  runs: readonly SceneDoc[],
   catalog: RoomCatalog,
 ) {
-  const required = projectReleases(project, runs), named = new Map(required.map((p) => [p.digest, p]));
-  const wanted = required.map((p) => p.digest).sort(), declared = dependencies.map((d) => d.digest).sort();
+  const wanted = projectEditions(project, runs), declared = dependencies.map((d) => editionOf(d.pin)).sort();
   if (!isDeepStrictEqual(wanted, declared))
     throw invalid(
-      "Dependencies must match the releases the scenes, versions and saved assessments name. Missing: " +
-        required.filter((p) => !declared.includes(p.digest)).map((p) => p.id + " " + short(p.digest)).join(", ") +
+      "Dependencies must match the editions the scenes, versions and saved assessments use. Missing: " +
+        wanted.filter((e) => !declared.includes(e)).join(", ") +
         ". Extra: " +
-        dependencies.filter((d) => !wanted.includes(d.digest)).map((d) => d.pin + " " + short(d.digest)).join(", "),
+        dependencies.filter((d) => !wanted.includes(editionOf(d.pin))).map((d) => d.pin).join(", "),
     );
+  const here = catalogBuilds(catalog.releases);
   for (const d of dependencies) {
-    // a linked release must be that exact release here, of that build, and the build installed
-    if (d.mode === "link") {
-      const r = catalog.editions.open(named.get(d.digest)!);
-      if (!("release" in r) || r.release.build !== d.pin || !catalog.releases.some((x) => x.id === d.pin)) throw unavailable(d.pin + " (release " + short(d.digest) + ")");
-    }
+    // a linked edition must have a build here: the scenes are drawn with the library of today
+    if (d.mode === "link" && !here(editionOf(d.pin))) throw unavailable(d.pin + " (release " + short(d.digest) + ")");
     if (
       d.mode === "embed" &&
       catalog.releases.some((r) => r.id === d.pin) &&
@@ -307,6 +297,9 @@ export function resolvePackage(
     );
   try {
     const prepared = entries.length ? catalog.transfer!.prepare(entries) : { catalog, commit: (): { pin: string; why: string }[] => [] };
+    // a brought build comes with its release: a record that does not open is skipped when it is staged (addEmbedded)
+    const unopened = dependencies.find((d) => d.mode === "embed" && prepared.catalog.editions.of(d.pin)?.digest !== d.digest);
+    if (unopened) throw invalid("The release record embedded for " + unopened.pin + " does not open as its release " + short(unopened.digest) + ".");
     for (const scene of sceneDocs(project)) checkScene(scene, prepared.catalog);
     return prepared;
   } catch (e) {

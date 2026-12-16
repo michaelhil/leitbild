@@ -33,9 +33,9 @@ export interface ProjectSnapshot {
   versions: NamedVersion[];
   assessment?: unknown;
 }
-/** One release that a scene, a named version or a saved run names (a lock entry): its build pin and its release digest.
- *  A linked one must be that exact release on the receiving installation; an embedded one carries its build's files and
- *  its release record (whose digest is `digest` and whose build is `pin`). */
+/** One edition that a scene, a named version or a saved run uses: the exporting installation's build of it and that build's
+ *  release digest. A linked one needs a build of the edition on the receiving installation; an embedded one carries its
+ *  build's files and its release record (whose digest is `digest` and whose build is `pin`). */
 export type ProjectDependency = { pin: string; digest: string; mode: "link" } | { pin: string; digest: string; mode: "embed"; files: ReleaseFiles; release: unknown };
 /** A project as a package carries it. */
 export interface PackedProject extends Omit<ProjectSnapshot, "scenes" | "versions"> {
