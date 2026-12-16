@@ -16,6 +16,8 @@ import { assetRoles, loadRoomLibrary } from "./room-library.ts";
 import { createRoomLibrary, releaseInventory } from "./room-installed.ts";
 import { addEmbedded } from "./room-releases.ts";
 import type { ProjectPackage, ProjectDetail } from "../shared/project.ts";
+import { written } from "../shared/scene-form.ts";
+import { repack, unpack } from "./test-stored.ts";
 import { releaseDigest, type Release } from "../shared/components/src/index.ts";
 import type { OpeningPart, SceneDoc, WallPart } from "../shared/scene.ts";
 
@@ -312,15 +314,15 @@ test("refused or interrupted transfers leave catalog and existing files intact; 
     (p: any) => (p.dependencies[0].files["../project.md"] = "WA=="),
     (p: any) => p.dependencies.pop(),
     (p: any) => p.dependencies.push(p.dependencies[0]),
-    (p: any) => (p.project.scenes[0].parts.first.pose = { Bad: 1 }),
-    (p: any) => (doorIn(p.project.scenes[0]).width = 3333),
-    (p: any) => (p.project.scenes[0].lock[0].digest = "0".repeat(64)),
+    (p: any) => repack(p.project.scenes[0], (d) => (d.parts.first.pose = { Bad: 1 })),
+    (p: any) => repack(p.project.scenes[0], (d) => (doorIn(d).width = 3333)),
+    (p: any) => (p.project.scenes[0].told.lock[0].digest = "0".repeat(64)),
     (p: any) => (p.dependencies[0].release.digest = "0".repeat(64)),
     (p: any) => (p.dependencies[0].release.build = p.dependencies[1].pin),
     (p: any) => (p.dependencies[0].release.label = "Changed since it was released"),
     (p: any) => delete p.dependencies[0].release,
     (p: any) => (p.project.scenes[0].history = []),
-    (p: any) => (p.project.scenes[0].id = "../../elsewhere"),
+    (p: any) => (p.project.scenes[0].arranged.id = "../../elsewhere"),
   ]) {
     const bad = structuredClone(pkg);
     change(bad);
@@ -373,7 +375,7 @@ test("refused or interrupted transfers leave catalog and existing files intact; 
   const record = { ...structuredClone(dep.release as Release), build: restricted } as Release;
   record.digest = releaseDigest(record);
   const bad = structuredClone(pkg);
-  for (const pin of bad.project.scenes[0]!.lock) if (pin.digest === dep.digest) pin.digest = record.digest;
+  for (const pin of bad.project.scenes[0]!.told.lock) if (pin.digest === dep.digest) (pin as { digest: string }).digest = record.digest;
   bad.dependencies[0] = {
     pin: restricted,
     digest: record.digest,
@@ -461,7 +463,7 @@ test("export, then import into a new installation: the demo and the small room c
   expect([Object.keys(before.demo.connections ?? {}).length > 0, before.demo.design?.room !== undefined, before.demo.lighting?.ceiling.countX]).toEqual([true, true, 4]);
   expect(kinds(before.small)).toContain("person");
   const pkg: ProjectPackage = await src.run("export", { project: p.id });
-  expect(pkg.format).toBe("synergon-project/2");
+  expect(pkg.format).toBe("synergon-project/3");
   const receiver = installation("round-trip-target", createRoomLibrary({ roles }));
   const received: ProjectDetail = (await receiver.run("import", { package: pkg })).project;
   const opened: ProjectDetail = await src.run("open", { project: p.id });
@@ -481,9 +483,10 @@ test("a room with two doors and two windows travels whole: every opening, on its
   const pkg: ProjectPackage = await src.run("export", { project: p.id });
   // a second door on the east wall and a second window on the west wall, beside the template's door-1 and window-1
   const walls = (d: SceneDoc) => (d.parts.room as { parts: Record<string, WallPart> }).parts;
-  const doc = pkg.project.scenes[0]!;
+  const doc = unpack(pkg.project.scenes[0]!);
   (walls(doc)["wall-1"]!.parts ??= {})["door-2"] = { kind: "door", at: { pos: [0.4, 0, 0] }, width: 0.9 };
   (walls(doc)["wall-3"]!.parts ??= {})["window-2"] = { kind: "window", at: { pos: [0.6, 0, 0] }, width: 1.2 };
+  Object.assign(pkg.project.scenes[0]!, written(doc));
   const openings = (d: SceneDoc) => Object.entries(walls(d)).flatMap(([w, wall]) => Object.entries(wall.parts ?? {}).map(([id, o]) => w + "/" + id + ":" + o.kind)).sort();
   expect(openings(doc)).toEqual(["wall-0/door-1:door", "wall-1/door-2:door", "wall-2/window-1:window", "wall-3/window-2:window"]);
   const receiver = installation("openings-target", createRoomLibrary({ roles }));
@@ -493,21 +496,21 @@ test("a room with two doors and two windows travels whole: every opening, on its
   expect(bare(stored)).toEqual(bare(doc));
   // and out again from the receiving side: the same four openings, the same doc
   const again: ProjectPackage = await receiver.run("export", { project: received.id });
-  expect(openings(again.project.scenes[0]!)).toEqual(openings(doc));
-  expect(bare(again.project.scenes[0]!)).toEqual(bare(doc));
+  expect(openings(unpack(again.project.scenes[0]!))).toEqual(openings(doc));
+  expect(bare(unpack(again.project.scenes[0]!))).toEqual(bare(doc));
 }, 60000);
 
-test("a package of another format is refused: synergon-project/1 as an earlier Synergon's", async () => {
+test("a package of another format is refused: synergon-project/1 and /2 as an earlier Synergon's", async () => {
   const src = installation("format-source", library), p = await src.run("create", { name: "Formats" });
   await src.room(p.scenes[0].id, "parts.add", { part: "screen", release: one });
   const pkg = await src.run("export", { project: p.id, defaultMode: "link" });
   const target = installation("format-target", library);
-  for (const format of ["synergon-project/1", "synergon-project/3", undefined]) {
+  for (const format of ["synergon-project/1", "synergon-project/2", "synergon-project/4", undefined]) {
     const res = await target.post("projects/command", { id: "project.import", args: { package: { ...pkg, format } } });
     const err = ((await res.json()) as any).error;
     expect([res.status, err.code]).toEqual([422, "unsupported_format"]);
-    expect(err.message).toContain("synergon-project/2 only");
-    if (format === "synergon-project/1") expect(err.message).toContain("made by an earlier Synergon (synergon-project/1)");
+    expect(err.message).toContain("synergon-project/3 only");
+    if (format && format < "synergon-project/3") expect(err.message).toContain("made by an earlier Synergon (" + format + ")");
   }
   expect((await target.run("import", { package: pkg })).status).toBe("imported");
 });
@@ -520,7 +523,7 @@ test("a linked release must be that exact release here; an embedded record must 
   const target = installation("digest-target", library);
   // another release of the same build, which this installation does not have: scene and dependency agree, and still it is refused
   const other = "f".repeat(64), elsewhere = structuredClone(linked);
-  elsewhere.project.scenes[0]!.lock[0]!.digest = other;
+  (elsewhere.project.scenes[0]!.told.lock[0] as { digest: string }).digest = other;
   elsewhere.dependencies[0]!.digest = other;
   await expect(target.run("import", { package: elsewhere })).rejects.toMatchObject({ code: "missing_release", message: expect.stringContaining(one) });
   // a dependency that does not match the scene's lock
@@ -549,7 +552,7 @@ test("a saved run whose scene had a standing person travels: its releases are de
   const run = (pkg.project.assessment as { runs: { inputs: { scene: SceneDoc } }[] }).runs[0]!;
   const named = run.inputs.scene.lock.map((pin) => pin.digest);
   expect(named).toContain(releaseOf(drawnBy));
-  expect(pkg.project.scenes[0]!.lock.map((pin) => pin.digest)).not.toContain(releaseOf(drawnBy));
+  expect(pkg.project.scenes[0]!.told.lock.map((pin) => pin.digest)).not.toContain(releaseOf(drawnBy));
   expect(pkg.dependencies.map((d) => [d.pin, d.digest])).toContainEqual([drawnBy, releaseOf(drawnBy)]);
   for (const digest of named) expect(pkg.dependencies.some((d) => d.digest === digest)).toBe(true);
   // without that dependency the package is refused

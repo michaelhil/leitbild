@@ -2,7 +2,7 @@
 // exports, imports, compares and replays its assessments, although no command of this release writes `content`.
 // Records with `content` are made by hand here, as a later release would write them.
 import { testEditions } from "./test-editions.ts";
-import { openFile, viewOf } from "./test-stored.ts";
+import { openFile, repack, unpack, viewOf } from "./test-stored.ts";
 import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -153,10 +153,10 @@ test("export, import, named version, assessment save and replay of a scene with 
   expect((await source.room(ws, "assessment.replay", { id: assessed.saved.id })).report).toEqual(assessed.report);
   await source.run("project.save", { project, scene: ws, name: "Lit and showing" });
   const pkg = await source.run("project.export", { project });
-  const exported = pkg.project.scenes[0];
+  const exported = unpack(pkg.project.scenes[0]) as any;
   expect(exported.lighting.ceiling.countX).toBe(4);
   expect(exported.content).toEqual(blockB);
-  expect(pkg.project.versions[0].scene.content).toEqual(blockB);
+  expect(unpack(pkg.project.versions[0]).content as unknown).toEqual(blockB);
   expect(pkg.project.assessment.runs[0].inputs.scene.lighting.lamps.colour).toBe("#ffcc88");
 
   const receiver = installation();
@@ -174,7 +174,7 @@ test("export, import, named version, assessment save and replay of a scene with 
 
   // a scene field this release does not know: refused as a newer release's, naming the field
   const newer = structuredClone(pkg);
-  newer.project.scenes[0].surfaces = { curved: true };
+  newer.project.scenes[0].arranged.surfaces = { curved: true };
   const refused = await receiver.tryRun("project.import", { package: newer, separateCopy: true });
   expect(refused.ok).toBe(false);
   expect(refused.error.code).toBe("newer_format");
@@ -183,7 +183,7 @@ test("export, import, named version, assessment save and replay of a scene with 
   expect(refused.error.hint).toContain("Update this installation");
   // lighting outside its limits is refused with the reason
   const dim = structuredClone(pkg);
-  dim.project.scenes[0].lighting.ceiling.countX = 99;
+  repack(dim.project.scenes[0], (d) => (d.lighting.ceiling.countX = 99));
   const wrong = await receiver.tryRun("project.import", { package: dim, separateCopy: true });
   expect(wrong.error.message).toContain("Invalid scene lighting");
 });

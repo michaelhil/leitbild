@@ -1,20 +1,23 @@
 // Validate the whole archive before opening its destination folder or publishing files to the library. A package
-// (synergon-project/2) carries scenes of parts (synergon-scene/1) and one dependency per release they name: each scene and
+// carries scenes in the form they are stored in (shared/scene-form.ts) and one dependency per release they name: each scene and
 // named version is read on import as a stored scene is (parseRoom), on the package's own releases staged on top.
 import { isDeepStrictEqual } from "node:util";
 import {
-  PROJECT_FORMAT,
+  PACKAGE_FORMAT,
   type NamedVersion,
+  type PackedProject,
   type ProjectDependency,
   type ProjectPackage,
   type ProjectSnapshot,
   type ReleaseFiles,
   type ReleaseMode,
 } from "../shared/project.ts";
+import { faults } from "../shared/components/src/index.ts";
 import type { Pin } from "../shared/components/src/release.ts";
 import type { RoomCatalog, RoomLighting } from "../shared/room.ts";
 import { contentShapeOk } from "../shared/room-content.ts";
 import { room, SCENE_FORMAT, type SceneDoc } from "../shared/scene.ts";
+import { unwritten, written, type Written } from "../shared/scene-form.ts";
 import { formProblems } from "../shared/scene-rules.ts";
 import { parseRoom, sceneView, validateAsset, validatePeople, validateLighting } from "./room-model.ts";
 import { pinNotice } from "./room-releases.ts";
@@ -64,6 +67,21 @@ function array(value: unknown, max: number, desc: string): unknown[] {
   if (!Array.isArray(value) || value.length > max) throw invalid("Expected at most " + max + " " + desc + ".");
   return value;
 }
+const newer = (what: string) => new ProjectError("newer_format", "A scene has fields this installation does not know (" + what + "): it was made by a newer Synergon.", "Update this installation, then try again.");
+/** What is told about a scene beside its arrangement (shared/scene-form.ts Beside, and its lock). */
+const TOLD = ["scene", "version", "lock"], TOLD_OPTIONAL = ["design", "runs", "waiting", "unread"];
+/** A scene or named version of the project file, from the form: its arrangement by the form's own rules, then the room it
+ *  gives as packageScene reads it. What waits for a thing that has gone is no fault, as in a stored scene. */
+function unpacked(arranged: unknown, told: unknown): SceneDoc {
+  const wrong = faults(arranged).filter((f) => f.code !== "no-part"), strange = wrong.filter((f) => f.code === "unknown-key");
+  if (strange.length) throw newer(strange.slice(0, 5).map((f) => f.text).join("; "));
+  if (wrong.length) throw invalid("A scene is not well formed: " + wrong.slice(0, 3).map((f) => f.text).join("; ") + ".");
+  if (object(told)) { const more = Object.keys(told).filter((k) => !TOLD.includes(k) && !TOLD_OPTIONAL.includes(k)); if (more.length) throw newer(more.slice(0, 5).map((k) => JSON.stringify(k.slice(0, 40))).join(", ")); }
+  fields(told, [...TOLD, ...TOLD_OPTIONAL], TOLD);
+  let doc: SceneDoc;
+  try { doc = unwritten({ arranged, told } as unknown as Written); } catch { throw invalid("A scene of the package is not well formed."); }
+  return packageScene(doc);
+}
 const SCENE_FIELDS = ["format", "id", "name", "version", "lock", "parts"];
 /** Optional scene fields this release reads. A field outside both lists comes from a newer release. */
 const SCENE_OPTIONAL = ["connections", "lighting", "content", "design"];
@@ -77,13 +95,8 @@ function digest(value: unknown) {
 export function packageScene(x: unknown): SceneDoc {
   // a scene of another form (a flat scene of a release before step 5 has no format word) is refused as that
   if (!object(x) || x.format !== SCENE_FORMAT) throw invalid("Unsupported scene format: a package's scenes are " + SCENE_FORMAT + ".");
-  const newer = Object.keys(x).filter((k) => !SCENE_FIELDS.includes(k) && !SCENE_OPTIONAL.includes(k));
-  if (newer.length)
-    throw new ProjectError(
-      "newer_format",
-      "A scene has fields this installation does not know (" + newer.slice(0, 5).map((k) => JSON.stringify(k.slice(0, 40))).join(", ") + "): it was made by a newer Synergon.",
-      "Update this installation, then try again.",
-    );
+  const more = Object.keys(x).filter((k) => !SCENE_FIELDS.includes(k) && !SCENE_OPTIONAL.includes(k));
+  if (more.length) throw newer(more.slice(0, 5).map((k) => JSON.stringify(k.slice(0, 40))).join(", "));
   fields(x, [...SCENE_FIELDS, ...SCENE_OPTIONAL], SCENE_FIELDS);
   id(x.id);
   name(x.name);
@@ -112,20 +125,21 @@ function snapshot(x: unknown): ProjectSnapshot {
   id(x.id);
   name(x.name);
   markdown(x.markdown);
-  const scenes = array(x.scenes, 1000, "scenes").map(packageScene);
+  const scenes = array(x.scenes, 1000, "scenes").map((s) => { fields(s, ["arranged", "told"]); return unpacked(s.arranged, s.told); });
   if (!scenes.length) throw invalid("A project must contain a scene.");
   unique(scenes, (s) => s.id, "scene ID");
   const sceneIds = new Set(scenes.map((s) => s.id));
   const versions = array(x.versions, 10000, "versions").map((v) => {
-    fields(v, ["id", "name", "scene"]);
-    id(v.id);
-    name(v.name);
-    if (!sceneIds.has(packageScene(v.scene).id)) throw invalid("A named version references an unknown scene.");
-    return v as unknown as NamedVersion;
+    fields(v, ["id", "name", "arranged", "told"]);
+    const version: NamedVersion = { id: id(v.id), name: name(v.name), scene: unpacked(v.arranged, v.told) };
+    if (!sceneIds.has(version.scene.id)) throw invalid("A named version references an unknown scene.");
+    return version;
   });
   unique(versions, (v) => v.id, "named version ID");
-  return x as unknown as ProjectSnapshot;
+  return { ...(x as unknown as PackedProject), scenes, versions };
 }
+/** A project as a package carries it: its scenes and versions as they are stored. */
+const packed = (p: ProjectSnapshot): PackedProject => ({ ...p, scenes: p.scenes.map(written), versions: p.versions.map((v) => ({ id: v.id, name: v.name, ...written(v.scene) })) });
 /** The scenes of parts of a project: its scenes and its named versions'. */
 const sceneDocs = (p: ProjectSnapshot) => [...p.scenes, ...p.versions.map((v) => v.scene)];
 /** The lock entries of a project's saved runs (an attachment validateAssessmentAttachment has read): each run stores its
@@ -171,7 +185,7 @@ export function makePackage(
     return { pin, digest, mode: "embed", files: catalog.transfer!.pack(pin), release };
   });
   dependencies.sort((a, b) => (a.pin < b.pin ? -1 : a.pin > b.pin ? 1 : a.digest < b.digest ? -1 : 1));
-  return { format: PROJECT_FORMAT, project: p, dependencies };
+  return { format: PACKAGE_FORMAT, project: packed(p), dependencies };
 }
 const unavailable = (pin: string) =>
   new ProjectError(
@@ -185,19 +199,19 @@ const restricted = (pin: string) =>
     "Embedding is restricted for " + pin + ".",
     "Link this pin and supply its authorized copy on the receiving installation.",
   );
-/** A package of another format: one of an earlier Synergon (synergon-project/1, flat scenes) has no reader here. */
+/** A package of another format: one of an earlier Synergon has no reader here. */
 function unsupported(format: unknown) {
-  const earlier = typeof format === "string" && /^synergon-project\/1$/.test(format);
+  const earlier = typeof format === "string" && /^synergon-project\/[12]$/.test(format);
   return new ProjectError(
     "unsupported_format",
     earlier
-      ? "This package was made by an earlier Synergon (synergon-project/1). This installation reads " + PROJECT_FORMAT + " only. Export it again from a current installation."
-      : "This is not a project package this installation reads (format " + (typeof format === "string" ? JSON.stringify(format.slice(0, 60)) : "missing") + "). This installation reads " + PROJECT_FORMAT + " only.",
+      ? "This package was made by an earlier Synergon (" + format + "). This installation reads " + PACKAGE_FORMAT + " only. Export it again from a current installation."
+      : "This is not a project package this installation reads (format " + (typeof format === "string" ? JSON.stringify(format.slice(0, 60)) : "missing") + "). This installation reads " + PACKAGE_FORMAT + " only.",
     "Export the project again from a current installation.",
   );
 }
 export function inspectPackage(raw: unknown) {
-  if (!object(raw) || raw.format !== PROJECT_FORMAT) throw unsupported(object(raw) ? raw.format : undefined);
+  if (!object(raw) || raw.format !== PACKAGE_FORMAT) throw unsupported(object(raw) ? raw.format : undefined);
   fields(raw, ["format", "project", "dependencies"]);
   const project = snapshot(raw.project);
   const dependencies = array(raw.dependencies, 1000, "dependencies").map((d): ProjectDependency => {

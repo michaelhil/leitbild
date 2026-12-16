@@ -2,9 +2,12 @@
 // The hierarchy is Workspace -> Project -> Scene.
 import type { RoomCatalog } from "./room.ts";
 import type { SceneDoc } from "./scene.ts";
-/** A package: scenes of parts (synergon-scene/1), named versions and saved runs, and one dependency per release they
- *  name. A package of another format (synergon-project/1, before rooms were made of parts) is refused. */
+import type { Written } from "./scene-form.ts";
+/** A project's folder on the disk (its project.json). */
 export const PROJECT_FORMAT = "synergon-project/2" as const;
+/** A package: scenes and named versions in the one form of every program, as they are stored (shared/scene-form.ts Written), the
+ *  saved runs, and one dependency per release they name. A package of another format is refused. */
+export const PACKAGE_FORMAT = "synergon-project/3" as const;
 export const PROJECT_BODY_BYTES = 128 * 1024 * 1024;
 export type ReleaseMode = "link" | "embed";
 export type ReleaseFiles = Record<string, string>;
@@ -34,9 +37,14 @@ export interface ProjectSnapshot {
  *  A linked one must be that exact release on the receiving installation; an embedded one carries its build's files and
  *  its release record (whose digest is `digest` and whose build is `pin`). */
 export type ProjectDependency = { pin: string; digest: string; mode: "link" } | { pin: string; digest: string; mode: "embed"; files: ReleaseFiles; release: unknown };
+/** A project as a package carries it. */
+export interface PackedProject extends Omit<ProjectSnapshot, "scenes" | "versions"> {
+  scenes: Written[];
+  versions: ({ id: string; name: string } & Written)[];
+}
 export interface ProjectPackage {
-  format: typeof PROJECT_FORMAT;
-  project: ProjectSnapshot;
+  format: typeof PACKAGE_FORMAT;
+  project: PackedProject;
   dependencies: ProjectDependency[];
 }
 export interface ProjectSummary {
