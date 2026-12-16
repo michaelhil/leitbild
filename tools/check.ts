@@ -524,6 +524,7 @@ if (!fast) {
     ["component links", "component-links-check.ts"],
     ["component move", "component-move-check.ts"],
     ["component drive", "component-drive-check.ts"],
+    ["generated worlds' page", "../worlds/src/check-page.ts"],
   ]) {
     // each takes 10 to 90 s alone on an M2; on a CI runner the live content check spends minutes waiting out shader builds in
     // software WebGL (F-33): 8 to 15 min in a local reproduction of the runner

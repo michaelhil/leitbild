@@ -1,0 +1,163 @@
+{
+ "title": "Halden",
+ "west": 635661,
+ "south": 6555148,
+ "inputs": {
+  "ground": {
+   "file": "ground-1m.bsq",
+   "bytes": 16500000,
+   "sha256": "872af3126e92e85c475f9835e5d6df866273784bbac2b0539f98cfdcb54c0b0a",
+   "source": "Kartverket, the national height model (NHM), terrain (DTM, the bare ground): 1 m cells, ETRS89 / UTM zone 32N (EPSG:25832), heights NN2000 (EPSG:5941), metres; 32-bit numbers, little-endian, rows from the north-west corner, then one bit a cell: 1 measured, 0 hole. Fetched 2026-12-15 from https://hoydedata.no/arcgis/rest/services/NHM_DTM_25832/ImageServer/exportImage?bbox=635661,6555148,637661,6557148&bboxSR=25832&imageSR=25832&size=2000,2000&format=bsq&pixelType=F32&interpolation=RSP_NearestNeighbor&f=image",
+   "licence": "CC BY 4.0",
+   "credit": "© Kartverket"
+  },
+  "surface": {
+   "file": "surface-1m.bsq",
+   "bytes": 16500000,
+   "sha256": "c28dad6011af9997e3a9f74b13c896933f74b4213e6f96c7509a81bfebd45d59",
+   "source": "Kartverket, the national height model (NHM), surface (DOM, the tops of houses and trees): 1 m cells, ETRS89 / UTM zone 32N (EPSG:25832), heights NN2000 (EPSG:5941), metres; 32-bit numbers, little-endian, rows from the north-west corner, then one bit a cell: 1 measured, 0 hole. Fetched 2026-12-15 from https://hoydedata.no/arcgis/rest/services/NHM_DOM_25832/ImageServer/exportImage?bbox=635661,6555148,637661,6557148&bboxSR=25832&imageSR=25832&size=2000,2000&format=bsq&pixelType=F32&interpolation=RSP_NearestNeighbor&f=image",
+   "licence": "CC BY 4.0",
+   "credit": "© Kartverket"
+  },
+  "map": {
+   "file": "map.json",
+   "bytes": 22476701,
+   "sha256": "e637d298342f73a61d1f23e994432ed244812575e62e53e89cfd41bb4aab3ff2",
+   "source": "OpenStreetMap: the part from 11.3 to 11.6 E and 59.0 to 59.15 N of the Geofabrik extract of Norway of 2026-10-08 (norway-261008.osm.pbf, data to 2026-10-08T20:21:06Z), as JSON: nodes, ways, relations and tagged nodes",
+   "licence": "ODbL 1.0",
+   "credit": "© OpenStreetMap contributors"
+  }
+ },
+ "focus": [
+  300,
+  800
+ ],
+ "tour": {
+  "way": [
+   [
+    350,
+    96,
+    940
+   ],
+   [
+    235,
+    88,
+    705
+   ],
+   [
+    45,
+    58,
+    570
+   ],
+   [
+    -70,
+    40,
+    385
+   ],
+   [
+    35,
+    52,
+    195
+   ],
+   [
+    55,
+    50,
+    15
+   ],
+   [
+    -95,
+    62,
+    -140
+   ],
+   [
+    -300,
+    80,
+    -320
+   ],
+   [
+    -130,
+    82,
+    -560
+   ],
+   [
+    140,
+    84,
+    -610
+   ],
+   [
+    335,
+    74,
+    -440
+   ],
+   [
+    395,
+    54,
+    -205
+   ],
+   [
+    265,
+    46,
+    -15
+   ],
+   [
+    300,
+    92,
+    190
+   ],
+   [
+    400,
+    138,
+    420,
+    0.55,
+    "fort"
+   ],
+   [
+    590,
+    150,
+    520,
+    0.8,
+    "fort"
+   ],
+   [
+    775,
+    156,
+    400,
+    0.85,
+    "fort"
+   ],
+   [
+    790,
+    160,
+    190,
+    0.85,
+    "fort"
+   ],
+   [
+    650,
+    158,
+    40,
+    0.8,
+    "town"
+   ],
+   [
+    520,
+    152,
+    -40,
+    0.9,
+    "town"
+   ]
+  ],
+  "to": {
+   "fort": [
+    545,
+    100,
+    265
+   ],
+   "town": [
+    -60,
+    0,
+    150
+   ]
+  }
+ }
+}

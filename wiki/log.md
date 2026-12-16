@@ -3366,6 +3366,23 @@ one with the keys, 7.9 t in 32 s; no page errors. Nobody has tried a real contro
 - **A fresh reviewer looked at all eight from near.** Four passed for real at first glance, four did not: the carrier's bare boxes, the scout's head, the survey aircraft's nose, the long-endurance aircraft's hatches and hood. Those and the worst of the other four are mended, each machine with its own checks. The mended set has not been seen by the reviewer, and no full check has run since 6cab9d1 ([what was found](78-drones/how-it-was-done.md)).
 - Still to come: a second fresh review, the lifter's night dress. Leitbild does not hold the eight fact sheets yet: its branch `drones` has to be merged there before the library is copied from it again ([overview](78-drones/overview.md), [how it was done](78-drones/how-it-was-done.md), [lessons](78-drones/lessons.md)).
 
+## 2026-12-16 · Halden, a town made from open map data, as a page of the site
+
+- Asked for by the owner ("how can we get this into Leitbild?", and to test it "when things are on prod"): the generated town of Halden, made over 15 and 16 December
+  in the working folder, is now a page of the release, `/worlds/halden/`, linked from the homepage ([generated worlds](50-implementation/generated-worlds.md)).
+  The plainest route first: one page for one place, no scene and no shared place format yet.
+- The program and its tools are in `worlds/src/`; the place's data in `worlds/halden/` is built by `make-place.ts` from the national heights and the map
+  extract, which stay outside git, and was proved identical to the data of the driving film (only street names and building numbers left out, which the page
+  never read). The walking people are baked once and committed with their provenance.
+- Found on the way: a visitor who drove or flew freely saw every car and person frozen, and after three minutes the traffic would have locked up for good at
+  one cluster of junctions. Now the town's clock runs in every way of looking, the traffic goes on for as long as the visitor stays, and a car that has waited
+  long gives way to what blocks it. The driving film's traffic is unchanged to the pixel.
+- Credits on the page: Kartverket (CC BY 4.0), OpenStreetMap contributors (ODbL), the people's clothes and walk, three.js.
+- Speed on our M2 laptop, quiet and on mains: 60 pictures a second on the street, in the air and in the flight (a finished picture 15 to 20 ms, one in twenty
+  under 25 ms; the office test page without traffic and people 13 to 16 ms). Ready after about 14 s, 10 of them spent on the traffic and the walks.
+- On a phone the small map covered the panel; now the map takes at most 30 % of the width and the panel the rest.
+- Released on the owner's word ("Yes, release it"), after a full check.
+
 ## 2026-12-16 · The lock goes: a scene is seen with the library of today
 
 On the branch `scene-form`, not released. Asked for by the owner the same day: no old builds kept for a scene, what a component no
@@ -3381,10 +3398,7 @@ longer has goes from the scene, that alone, and is said.
   A saved run keeps its report; a replay computes it again with today's library and says whether the findings are the same.
 - **Housekeeping once, at the start** (f67eada, 534afc0): the builds this release does not ship go, with their releases, and what a
   stopped import left half made. No rounds, no ten minutes' wait; the library holds today's builds alone, and `retained` is gone.
-- **A store named for its form** (64e1c56, b2efb66): `scene-2`, made from `scene-1` at the first start, read with the release before and
-  written with today's library; `scene-1` is never written. It is made again when `scene-1` changed since (a deploy went back), or after a
-  conversion that lost something when another release starts. The deploy goes back on a loss, as on the look at the start, with no way
-  past. The wipe flags, `--stored` and `store-facts.json`'s reader are gone ([the data folders](50-implementation/deployment.md#the-data-folders)).
+- **A store named for its form** (64e1c56, b2efb66): `scene-2`, made from `scene-1` at the first start ([the data folders](50-implementation/deployment.md#the-data-folders)).
 - **The scene in one shape on the wire** (e63f233, 7410f0a, 89126ab): `GET …/state`, each live snapshot and the `state` command answer
   `{arranged, told}` (the command adds `placed` and `undoable`); the room is a thing of the scene, its walls things of their own.
 - Main merged in (095b198, the drones' looks and repairs, 70db444); the library stays copied from Leitbild's `scene-form`.

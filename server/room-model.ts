@@ -61,8 +61,8 @@ const boundaryOf = (record: RoomRecord) => record.history.findLast(e => e.key ==
  *  something gone), so no edit before it can be undone. On its own entry (`builds.current`), the history's first: when, and
  *  what the scene used that its components no longer have, a line for each (server/scene-today.ts). */
 interface Cleared { at: string; lost?: string[]; note: string }
-/** What history.list and a refused undo say of a history cleared by a round. */
-export const HISTORY_CLEARED = "Undo history cleared: the assets moved to new releases.";
+/** What history.list and a refused undo say of a history cleared because the library of today took or changed something. */
+export const HISTORY_CLEARED = "Undo history cleared: the library of today changed something this scene uses.";
 /** The round that cleared the history, if it did. */
 const clearedBy = (record: RoomRecord) => record.history.find(e => e.key === "builds" && e.cleared !== undefined);
 /** A scene's record: its scene of parts (`doc`, what is stored) and its undo history. Readers take its view (sceneView). */
@@ -1588,7 +1588,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     const f = dv();
     for (const item of f.assets) validateAsset(f, catalog, item);
     validatePeople(f, catalog);
-    // the builds restored assets are placed on (a restored part takes the locked build of its edition: I1)
+    // the builds restored assets are placed on (a restored part takes today's build of its edition)
     const placed = target.back.touched.whole.flatMap(id => { const i = f.byId.get(id); return i ? [{ part: id, build: i.release }] : []; });
     result = { undone: undoes, ...(placed.length && { placed }) };
   } else if (EDITS.has(wire.id)) {
