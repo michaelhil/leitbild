@@ -47,4 +47,4 @@ The owner judges at four points, each prepared so that it takes five minutes: on
 
 ## What is left
 
-Fine detail of four of the eight, the night dress of the lifter, two fresh reviewers for the set, one repair, all checks of the repository, and the release on the owner's word.
+Fine detail of three of the eight, the night dress of the lifter, two fresh reviewers for the set, one repair, all checks of the repository, and the release on the owner's word.

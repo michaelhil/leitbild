@@ -25,3 +25,4 @@ nuts = { value = [0.09, 0.024, 0.016], unit = "m", range = 0.005, class = "assum
 count = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: nuts." }
 axle = { value = [0.055, 0.19], unit = "m", range = 0.01, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: the stub to the hull [radius, how far inward from the wheel's middle]." }
 corners = { value = [56, 40], unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: corners round the tyre and round the rim." }
+valve = { value = [0.122, 0.0045, 0.035], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the valve [from the wheel's middle, radius, length]." }

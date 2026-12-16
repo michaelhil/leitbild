@@ -15,6 +15,18 @@ socket = { value = [1.02, 0.94, 0.036, 0.02], unit = "m", range = 0.02, class = 
 switch = { value = [1.13, 0.94, 0.05, 0.07, 0.015], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the main switch beside it [ahead, height, width, height, how far it stands out]." }
 
 # the two dark slots in the front, with a lamp at the outer end of each
+vent_bars = { value = [0.007, 0.0025], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the sheet left between the holes of that field [width, how far it stands before the dark]." }
+vent_grid = { value = [14, 5], unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: holes side by side, and over one another." }
+screw = { value = [0.006, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: screws that hold the sheets [radius, height]." }
+screws_front = { value = [[0.06, 0.905], [0.32, 0.905], [0.58, 0.905], [0.20, 1.165], [0.46, 1.165]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: those in front, left of the middle, and the same on the right [aside, height]." }
+screws_rear = { value = [[0.06, 0.905], [0.36, 0.905], [0.62, 0.905], [0.62, 1.04], [0.36, 1.04], [0.06, 1.165]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: those in the rear wall, the same way." }
+outlets = { value = [[1.21, 0.925], [1.21, 1.02]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two outlets for tools in the left end [ahead, height]." }
+outlet = { value = [0.016, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: one of them under its cap [radius, how far it stands out]." }
+charge = { value = [0.50, 0.965, 0.12, 0.030, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what shows how full the packs are, in the rear wall [aside, height of its middle, width, height, thickness]." }
+charge_lamp = { value = [0.014, 0.016, 0.021, 0.001], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a lamp in it [width, height, from one to the next, how far it stands out]." }
+charge_lamps = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lamps in that row." }
+socket_lid = { value = [0.7, 0.2], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the raised middle of the charging socket's lid [share of its radius, share of its height]." }
+
 [slots]
 across = { value = [0.31, 0.61], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: from and to, on each side of the middle." }
 height = { value = [1.04, 1.12], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: lower and upper edge." }
@@ -38,6 +50,9 @@ latch = { value = [0.018, 0.05, 0.03, -0.085], unit = "m", range = 0.01, class =
 fold = { value = 90, unit = "deg", range = 2, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: from upright until it lies in the trough." }
 
 # all from the point in which the camera turns and tilts
+cable = { value = [0.0045, 0.0335, 0.04, 0.34], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the cable wound loosely round the tube [radius, its middle from the tube's axis, where it begins over the hinge, length of mast it covers]." }
+cable_turns = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: turns of it." }
+
 [camera]
 height = { value = 1.65, unit = "m", range = 0.03, fact = "camera-height", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts, with the mast up." }
 size = { value = [0.10, 0.18, 0.12], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own [deep, wide, high]: small enough to tilt between its cheeks and under the lamp." }
@@ -51,6 +66,7 @@ amber = { value = 0.03, unit = "m", range = 0.003, class = "assumed", basis = "b
 pan = { value = [-120, 120], unit = "deg", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact camera-pan: to the right and to the left." }
 tilt = { value = [-30, 20], unit = "deg", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact camera-tilt: lowest and highest." }
 across = { value = 90, unit = "deg", range = 10, fact = "view-widest", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Decided in the component's facts: how wide its picture is." }
+hood = { value = [0.030, 0.004, 0.043], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the small roof over the large window [how far out, thickness, its underside over the middle]; with the camera tilted up it stays under the plate with the lamp." }
 
 [scanner]
 drum = { value = [0.0425, 0.07], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures of such drums [radius, height]." }

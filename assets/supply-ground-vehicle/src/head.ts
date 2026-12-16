@@ -28,13 +28,21 @@ function head(c: Ctx): Part[] {
     ...pair(k, k.translate(k.cylinder(wr, wh, { segments: rod, bevel: edge }), [wx, wy, low]), k.tubePath([[wx, wy, low + wh - edge], [wx, wy, c.p("whole.height_up")]], [r0, r1], { segments: rod })),
     aim(k, k.cylinder(sr, so, { segments: round, bevel: 2 * edge }), [sx, half, sz], [0, 1, 0]), about(k, [mx, half + mo / 2, mz], [mw, mo, mh], edge)];
   const [y, w, t, h, z] = c.arr("head.latch") as Five, [lh, ll, lw, la] = c.arr("mast.latch") as Four;
-  return [k.part(SHELL, ...body, ...ends), k.part(BLACK, ...black), k.part("lamp_white", ...set(light.glass)), k.part(HAND, ...pair(k, about(k, [rear - t / 2, y, z], [t, w, h], edge)), about(k, [(c.arr("mast.foot") as Vec2)[0], la, top + lh / 2], [ll, lw, lh], edge))];
+  // the sheet between the holes of the field behind, screws, outlets, and the row of lamps that shows how full the packs are
+  const [bw, bo] = c.arr("head.vent_bars") as Vec2, [across, over] = c.arr("head.vent_grid") as Vec2, bar = (y: number, z: number, wy: number, hz: number) => about(k, [rear - (vt + bo) / 2, y, z], [vt + bo, wy, hz]);
+  const grid = [...Array.from({ length: across + 1 }, (_, i) => bar((i / across - .5) * vw, vz, bw, vh + bw)), ...Array.from({ length: over + 1 }, (_, i) => bar(0, vz + (i / over - .5) * vh, vw + bw, bw))];
+  const [cr, ch] = c.arr("head.screw") as Vec2, screw = k.cylinder(cr, ch, { segments: rod, bevel: ch / 3 }), tilt = c.p("head.lean"), [or, oo] = c.arr("head.outlet") as Vec2, [share, more] = c.arr("head.socket_lid") as Vec2, [qy, qz, qw, qh, qt] = c.arr("head.charge") as Five, [lw1, lh1, next, lo] = c.arr("head.charge_lamp") as Four, n = c.p("head.charge_lamps");
+  black.push(...pair(k, ...(c.arr("head.screws_front") as Vec2[]).map(([a, b]) => aim(k, screw, [front(b), a, b], [Math.cos(tilt), 0, Math.sin(tilt)])), ...(c.arr("head.screws_rear") as Vec2[]).map(([a, b]) => aim(k, screw, [rear, a, b], [-1, 0, 0]))),
+    ...(c.arr("head.outlets") as Vec2[]).map(([a, b]) => aim(k, k.cylinder(or, oo, { segments: round, bevel: edge }), [a, half, b], [0, 1, 0])), aim(k, k.cylinder(sr * share, so * (1 + more), { segments: round, bevel: edge }), [sx, half, sz], [0, 1, 0]), about(k, [rear - qt / 2, qy, qz], [qt, qw, qh]));
+  const charge = Array.from({ length: n }, (_, i) => about(k, [rear - (qt + lo) / 2, qy + (i - (n - 1) / 2) * next, qz], [qt + lo, lw1, lh1]));
+  return [k.part(SHELL, ...body, ...ends, ...grid), k.part(BLACK, ...black), k.part("lamp_white", ...set(light.glass), ...charge), k.part(HAND, ...pair(k, about(k, [rear - t / 2, y, z], [t, w, h], edge)), about(k, [(c.arr("mast.foot") as Vec2)[0], la, top + lh / 2], [ll, lw, lh], edge))];
 }
 
 /** From its hinge up to the camera's base. */
 function mast(c: Ctx): Part {
   const k = c.kit, [, , round] = c.arr("fine.corners") as Vec3, [r, long] = c.arr("mast.pin") as Vec2, [cr, ch] = c.arr("mast.collar") as Vec2, edge = c.p("fine.edge"), end = c.p("camera.height") - (c.arr("mast.foot") as Vec2)[1] + (c.arr("camera.base") as Vec3)[0];
-  return k.part(BLACK, k.translate(lay(k, k.cylinder(r, long, { segments: round, bevel: edge })), [-long / 2, 0, 0]), k.cylinder(c.p("mast.tube"), end - ch + edge, { segments: round }), k.translate(k.cylinder(cr, ch, { segments: round, bevel: edge }), [0, 0, end - ch]));
+  const [kr, far, from, over] = c.arr("mast.cable") as Four, turns = c.p("mast.cable_turns"), n = turns * round / 2, [, rod] = c.arr("fine.corners") as Vec2, cable = k.tubePath(Array.from({ length: n + 1 }, (_, i): Vec3 => { const a = (i / n) * turns * 2 * Math.PI; return [far * Math.cos(a), far * Math.sin(a), from + (i / n) * over]; }), kr, { segments: rod / 2 });
+  return k.part(BLACK, cable, k.translate(lay(k, k.cylinder(r, long, { segments: round, bevel: edge })), [-long / 2, 0, 0]), k.cylinder(c.p("mast.tube"), end - ch + edge, { segments: round }), k.translate(k.cylinder(cr, ch, { segments: round, bevel: edge }), [0, 0, end - ch]));
 }
 /** The part that turns aside: round base, two cheeks, an axle between them, a plate over the camera with the lamp on it. Drawn from where the camera turns and tilts. */
 function yoke(c: Ctx): Part[] {
@@ -46,7 +54,8 @@ function yoke(c: Ctx): Part[] {
 function camera(c: Ctx): Part[] {
   const k = c.kit, [deep, w, high] = c.arr("camera.size") as Vec3, [steps, , round] = c.arr("fine.corners") as Vec3, [y, radius, out, ridge, down, glass, dome] = c.arr("camera.day") as [...Four, number, number, number], [hy, hr, ho] = c.arr("camera.heat") as Vec3;
   const day = lens(k, { radius, high: out, rim: ridge, deep: down, steps, glass, dome, corners: round }), at = (m: Mesh, side: number) => k.translate(lay(k, m), [deep / 2, side, 0]);
-  return [k.part(SHELL, k.translate(softBox(deep, w, high, c.p("camera.corner"), 2), [0, 0, -high / 2])), k.part(GLOSS, at(day.rings, y), at(day.glass, y)), k.part("heat_window", at(k.cylinder(hr, ho, { segments: round, bevel: c.p("fine.edge") }), hy))];
+  const [ho1, ht, hz] = c.arr("camera.hood") as Vec3, hood = block(k, [deep / 2 - ht, deep / 2 + ho1], [y - radius, y + radius], [hz, hz + ht], ht / 4);
+  return [k.part(SHELL, hood, k.translate(softBox(deep, w, high, c.p("camera.corner"), 2), [0, 0, -high / 2])), k.part(GLOSS, at(day.rings, y)), k.part("lens_glass", at(day.glass, y)), k.part("heat_window", at(k.cylinder(hr, ho, { segments: round, bevel: c.p("fine.edge") }), hy))];
 }
 
 /** One stands on a bracket at the head, the other hangs under the deck's corner. */

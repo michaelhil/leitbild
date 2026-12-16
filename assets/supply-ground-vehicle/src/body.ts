@@ -34,14 +34,17 @@ function hull(c: Ctx): Part[] {
 function hatch(c: Ctx): Part[] {
   const k = c.kit, half = c.p("hatch.width") / 2, gap = c.p("hatch.joint"), [a, b] = line(c, c.arr("hull.bow") as Vec2[]), [hx, hz] = a[0]!, from = ([x, z]: Vec2, less = 0): Vec2 => [x - hx, z - hz - less];
   const plate = [from(a[0]!), from(a.at(-1)!), from(a.at(-2)!, gap), from(b.at(-2)!, gap), from(b.at(-1)!), from(b[0]!)], [y, w, t, h, z] = c.arr("hatch.latch") as Five;
-  return [k.part(BLACK, wide(k, plate, -half, half)), k.part(HAND, ...pair(k, about(k, [a.at(-2)![0] - hx - t / 2, y, z - hz], [t, w, h], c.p("fine.edge"))))];
+  const [rt, rl, rh] = c.arr("hatch.rib") as Vec3, [br, bh] = c.arr("hatch.bolt") as Vec2, [, rod] = c.arr("fine.corners") as Vec2, x = a.at(-2)![0] - hx, heights = c.arr("hatch.ribs") as number[];
+  const ribs = heights.map((q) => about(k, [x - rt / 2, 0, q - hz], [rt, rl, rh])), heads = heights.flatMap((q) => (c.arr("hatch.bolts") as number[]).flatMap((side) => pair(k, aim(k, k.cylinder(br, bh, { segments: rod, bevel: bh / 3 }), [x, side, q - hz], [-1, 0, 0]))));
+  return [k.part(BLACK, ...ribs, ...heads, wide(k, plate, -half, half)), k.part(HAND, ...pair(k, about(k, [a.at(-2)![0] - hx - t / 2, y, z - hz], [t, w, h], c.p("fine.edge"))))];
 }
 
 /** From the middle of their rear faces' lower edge, which is where they are pulled. */
 function packs(c: Ctx): Part[] {
   const k = c.kit, [deep, w, high] = c.arr("pack.size") as Vec3, [l, out, r, bend] = c.arr("pack.grip") as Four, [steps, rod] = c.arr("fine.corners") as Vec2, apart = c.p("pack.apart"), all = (m: Mesh) => [-apart, 0, apart].map((y) => k.translate(m, [0, y, 0]));
   const grips = (c.arr("pack.grips") as number[]).map((z) => k.tubePath(bends([[0, -l / 2, z], [-out, -l / 2, z], [-out, l / 2, z], [0, l / 2, z]], bend, steps), r, { segments: rod }));
-  return [k.part(BARE, ...all(k.translate(k.roundedBox(deep, w, high, c.p("pack.corner"), { segments: steps, bevel: 2 * c.p("fine.edge") }), [deep / 2, 0, 0]))), k.part(HAND, ...all(k.merge(grips)))];
+  const [py, pz, pr, po] = c.arr("pack.plug") as Four, [, , round] = c.arr("fine.corners") as Vec3;
+  return [k.part(BLACK, ...all(aim(k, k.cylinder(pr, po, { segments: round, bevel: c.p("fine.edge") }), [0, py, pz], [-1, 0, 0]))), k.part(BARE, ...all(k.translate(k.roundedBox(deep, w, high, c.p("pack.corner"), { segments: steps, bevel: 2 * c.p("fine.edge") }), [deep / 2, 0, 0]))), k.part(HAND, ...all(k.merge(grips)))];
 }
 const motors = (c: Ctx): Part => { const k = c.kit, [l, w, h] = c.arr("motor.size") as Vec3; return k.part(BLACK, ...pair(k, k.translate(k.box(l, w, h, { bevel: 2 * c.p("fine.edge") }), c.arr("motor.at") as Vec3))); };
 
@@ -52,9 +55,11 @@ function bumper(c: Ctx): Part {
   return k.part("tyre_rubber", k.translate(k.roundedBox(deep, w, high, deep / 3, { segments: steps, bevel: 3 * c.p("fine.edge") }), [-deep / 2, 0, -high / 2]), ...pair(k, sleeve));
 }
 function winch(c: Ctx): Part {
-  const k = c.kit, [x, z] = c.arr("winch.at") as Vec2, [r, end, long, t] = c.arr("winch.drum") as Four, [, rod, , segments] = c.arr("fine.corners") as Four, [rope, hook] = c.arr("winch.thick") as Vec2, niche = c.p("recess.width") / 2;
+  const k = c.kit, [x, z] = c.arr("winch.at") as Vec2, [r, end, long, t] = c.arr("winch.drum") as Four, [, rod, corners, segments] = c.arr("fine.corners") as Four, [rope, hook] = c.arr("winch.thick") as Vec2, niche = c.p("recess.width") / 2;
   const round = (R: number, from: number, to: number) => k.translate(aside(k, k.cylinder(R, to - from, { segments, bevel: c.p("fine.edge") }), to), [x, 0, z]);
-  return k.part("steel_dull", round(r, -long / 2, long / 2), ...pair(k, round(end, long / 2 - t, niche)), k.tubePath(c.arr("winch.rope") as Vec3[], rope, { segments: rod }), k.tubePath(c.arr("winch.hook") as Vec3[], hook, { segments: rod }));
+  // the rope on it, turn beside turn
+  const n = c.p("winch.wraps"), low = r - c.p("winch.groove"), one = long / n, drum = turned(k, [[0, 0], [low, 0], ...Array.from({ length: n }, (_, i): Vec2[] => [[r, (i + 1 / 4) * one], [r, (i + 3 / 4) * one], [low, (i + 1) * one]]).flat(), [0, long]], corners);
+  return k.part("steel_dull", k.translate(aside(k, drum, long / 2), [x, 0, z]), ...pair(k, round(end, long / 2 - t, niche)), k.tubePath(c.arr("winch.rope") as Vec3[], rope, { segments: rod }), k.tubePath(c.arr("winch.hook") as Vec3[], hook, { segments: rod }));
 }
 
 /** A rim of sheet all round, beams across, the plate to load on in panels between them; what hangs under the rim: low cameras and red lamps. */
@@ -65,7 +70,17 @@ function deck(c: Ctx): Part[] {
   // the stubs that hold the boards: before the side boards, and in both corners behind
   const [post, up] = c.arr("boards.post") as Vec2, [long, mid] = c.arr("boards.side") as Vec2, [, sheet, fold] = c.arr("boards.size") as Vec3, deep = sheet + fold, ends = mid + long / 2, stubs = pair(k, block(k, [ends + edge, ends + edge + post], [half - deep, half], [top, top + up], edge), block(k, [rear, rear + post], [c.p("boards.rear") / 2 + edge, half], [top, top + up], edge));
   return [k.part(SHELL, k.translate(pierced(k, outline, [hole], high, edge), [0, 0, under]), block(k, [from, front - w], [-inner, inner], [top - t, top], edge), ...(c.arr("deck.beams") as number[]).map((x) => block(k, [x - beam / 2, x + beam / 2], [-inner, inner], [under, top - t])), ...stubs),
-    k.part(BARE, ...panels), k.part(GLOSS, ...cameras(c, under)), k.part("lamp_red", ...pair(k, about(k, c.arr("lamp_rear.at") as Vec3, c.arr("lamp_rear.size") as Vec3, edge)))];
+    k.part("steel_dull", ...fittings(c, panels.length, one, gap, inner)), k.part(BARE, ...panels), k.part(GLOSS, ...cameras(c, under)), k.part("lamp_red", ...pair(k, about(k, c.arr("lamp_rear.at") as Vec3, c.arr("lamp_rear.size") as Vec3, edge)))];
+}
+/** Bolt heads in the edge round the head, screws of the panels over the beams, rings to tie a load to. */
+function fittings(c: Ctx, n: number, one: number, gap: number, inner: number): Mesh[] {
+  const k = c.kit, [steps, rod] = c.arr("fine.corners") as Vec2, top = c.p("whole.deck"), mid = top - (c.arr("deck.rim") as Vec3)[1] / 2, [front] = c.arr("deck.ends") as Vec2, from = c.p("deck.front");
+  const [br, bh] = c.arr("deck.bolt") as Vec2, bolt = k.cylinder(br, bh, { segments: rod, bevel: bh / 3 }), [sr, sh, side] = c.arr("deck.screw") as Vec3, screw = k.cylinder(sr, sh, { segments: rod });
+  const bolts = [...(c.arr("deck.bolts_front") as number[]).map((y) => aim(k, bolt, [front, y, mid], [1, 0, 0])), ...(c.arr("deck.bolts_side") as number[]).map((x) => aim(k, bolt, [x, c.p("whole.width") / 2, mid], [0, 1, 0]))];
+  const screws = (c.arr("deck.beams") as number[]).filter((x) => x < from).flatMap((x) => Array.from({ length: n }, (_, i) => -inner + i * (one + gap)).flatMap((y) => [y + side, y + one - side].map((q) => k.translate(screw, [x, q, top]))));
+  const [y, long, deep, t] = c.arr("deck.ring") as Four, [half, reach, r, bend] = c.arr("deck.ring_steel") as Four, z = top + t + r, foot = y + reach / 2;
+  const ring = [block(k, [-long, long], [y - deep, y + deep], [top, top + t]), k.tubePath(bends([[-half, foot, z], [-half, foot - reach, z], [half, foot - reach, z], [half, foot, z]], bend, steps), r, { segments: rod }), k.translate(k.rotate(k.cylinder(r, 2 * (half + 2 * r), { segments: rod }), [0, 1, 0], Math.PI / 2), [-half - 2 * r, foot, z])];
+  return [...pair(k, ...bolts, ...(c.arr("deck.rings") as number[]).flatMap((x) => ring.map((m) => k.translate(m, [x, 0, 0])))), ...screws];
 }
 /** Each block is drawn looking ahead, its face at nought, and then turned its own way. */
 function cameras(c: Ctx, under: number): Mesh[] {
@@ -74,9 +89,11 @@ function cameras(c: Ctx, under: number): Mesh[] {
   return (c.arr("low_cameras.at") as Vec3[]).map((p, i) => k.translate(k.rotate(k.merge(about(k, [-deep / 2, 0, 0], [deep, w, high], edge), block(k, [-deep / 2 - stalk, -deep / 2 + stalk], [-stalk, stalk], [high / 2 - edge, under - p[2]]), lay(k, eye.rings), lay(k, eye.glass)), [0, 0, 1], turn[i]!), p));
 }
 /** Drawn from its hinge: along x, standing, its smooth side out to the left. */
-function board(c: Ctx): Part {
+function board(c: Ctx): Part[] {
   const k = c.kit, [high, t, deep] = c.arr("boards.size") as Vec3, l = (c.id.endsWith("rear") ? c.p("boards.rear") : (c.arr("boards.side") as Vec2)[0]) / 2, outline: Vec2[] = [[-l, 0], [l, 0], [l, high], [-l, high]];
-  return k.part(SHELL, wide(k, outline, -t, 0), aside(k, pierced(k, outline, [k.offsetOutline(outline, t)], deep), -t));
+  const [hl, hh, hz] = c.arr("boards.holes") as Vec3, [steps, rod] = c.arr("fine.corners") as Vec2, holes = (c.arr("boards.hole_places") as number[]).filter((x) => Math.abs(x) + hl < l).map((x) => k.roundedRectOutline(hl, hh, hh / 3, steps).map(([a, b]): Vec2 => [a + x, b + hz]));
+  const [br, bl, by, bz] = c.arr("boards.bolt") as Four, bolt = (x: number) => k.translate(lay(k, k.cylinder(br, bl, { segments: rod, bevel: br / 4 })), [x, -t - by, bz]);
+  return [k.part(SHELL, aside(k, pierced(k, outline, holes, t), 0), aside(k, pierced(k, outline, [k.offsetOutline(outline, t)], deep), -t)), k.part(HAND, bolt(t - l), bolt(l - t - bl))];
 }
 
 function stops(c: Ctx): Part[] {

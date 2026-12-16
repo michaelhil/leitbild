@@ -9,14 +9,14 @@
 # Each load is a node C_load_<id>, the id as in simulations/ground/rows.ts, tagged "load"; its origin, the middle of its underside, is the point that meets D_load.
 # Here all three stand beside the machine ("surroundings"), so that the empty deck is seen first.
 #
-# This is the plain form: right size, places and outline, all joints, no fine detail, no marks. What is left out: work/drones/looks/supply-ground-vehicle.md.
+# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out, marks and dirt among it: work/drones/looks/supply-ground-vehicle.md.
 
 asset = "supply-ground-vehicle"
 title = "Supply ground vehicle"
 frame = "Metres, right-handed, Z up. The origin is on the ground under the middle wheels; X points forward, Y to the left."
 groups = ["body", "head", "drive", "load"]
 stage = { min = [-3.2, -2.7, -0.1], max = [1.8, 1.2, 2.0] }
-budget = { equal_once = true, primitives = 50 }
+budget = { equal_once = true, primitives = 62 }   # the usual limit is 80; twelve more than the plain form, six of them the steel nuts of the six wheels
 
 [materials]
 # Warm light sheet above, near-black below, bare metal where the load lies; orange is what a hand moves.
@@ -27,6 +27,7 @@ gloss_black = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # window
 heat_window = { color = "#4a4038", metallic = 0.6, roughness = 0.22 }   # dark bronze, never like clear glass
 hand_orange = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # latches, bolts, shackle pins, pack grips
 bare_alu    = { color = "#a9acad", metallic = 0.8, roughness = 0.48 }   # deck plate, packs
+lens_glass  = { color = "#262c3f", metallic = 0.50, roughness = 0.10 }   # coated glass of the driving camera
 steel_dull  = { color = "#83868a", metallic = 0.7, roughness = 0.50 }   # winch with its rope and hook
 pallet_wood = { color = "#a98f68", metallic = 0.0, roughness = 0.88 }
 box_grey    = { color = "#75808a", metallic = 0.0, roughness = 0.66 }

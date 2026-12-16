@@ -29,6 +29,8 @@ drum = { value = [0.05, 0.062, 0.24, 0.01], unit = "m", range = 0.01, class = "a
 rope = { value = [[1.225, 0.02, 0.655], [1.335, 0.0, 0.625], [1.352, 0.0, 0.60]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: from the top of the drum out of the niche, down to the hook." }
 hook = { value = [[1.352, 0.0, 0.60], [1.352, 0.0, 0.575], [1.335, 0.0, 0.56], [1.345, 0.0, 0.545], [1.365, 0.0, 0.55], [1.370, 0.0, 0.57]], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the middle of its steel." }
 thick = { value = [0.005, 0.008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: radius of the rope and of the hook." }
+wraps = { value = 22, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: turns of rope side by side on the drum." }
+groove = { value = 0.004, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how deep it goes in between two of them." }
 
 [bumper]
 size = { value = [0.08, 1.30, 0.12], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: rubber [deep, wide, high]. Its face is the front end of the whole." }
@@ -55,6 +57,10 @@ width = { value = 0.90, unit = "m", range = 0.02, class = "assumed", basis = "by
 joint = { value = 4, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the gap over it." }
 open = { value = 85, unit = "deg", range = 5, class = "assumed", basis = "convention", tier = "layout", evidence = "Own: then it is a shelf behind the packs, 4 cm over the tow tube." }
 latch = { value = [0.30, 0.06, 0.012, 0.035, 0.735], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two latches [from the middle, width, thickness, height, height of their middle]." }
+ribs = { value = [0.58, 0.66], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two folds pressed into the plate to stiffen it [their heights]." }
+rib = { value = [0.004, 0.56, 0.018], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: one of them [how far it stands out, length, height]." }
+bolt = { value = [0.009, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bolt heads at the ends of the folds [radius, height]." }
+bolts = { value = [0.33, 0.41], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where they stand, from the middle." }
 
 [pack]
 size = { value = [0.56, 0.28, 0.30], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own [deep, wide, high]: 47 litres for 10 kWh." }
@@ -66,6 +72,8 @@ grip = { value = [0.11, 0.035, 0.007, 0.012], unit = "m", range = 0.01, class = 
 grips = { value = [0.11, 0.24], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: their heights on the pack." }
 
 # two drive units on the floor of the hull, hardly ever seen
+plug = { value = [0.095, 0.175, 0.024, 0.026], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the black plug on its rear face [aside, height on the pack, radius, how far it stands out: less than the grips, so that the hatch shuts]." }
+
 [motor]
 size = { value = [0.46, 0.34, 0.26], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a plain box for motor, gears and brake [long, wide, high]." }
 at = { value = [0.10, 0.22, 0.268], unit = "m", range = 0.05, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle of the left one [ahead, aside], its underside." }
@@ -82,12 +90,23 @@ beam = { value = 0.05, unit = "m", range = 0.01, class = "assumed", basis = "con
 load = { value = 0.0, unit = "m", label = "Load stands ahead of the middle of the deck", range = 0.1, class = "assumed", basis = "convention", tier = "critical", evidence = "Own: the middle of the load stands over the middle axle, so that all six tyres carry alike." }
 
 # boards: each is drawn from its hinge, the length along x, its outer side at nought
+bolt = { value = [0.008, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: bolt heads in the deck's edge [radius, height]. Only round the head: behind it a board that hangs down lies flat against the edge." }
+bolts_front = { value = [0.06, 0.18, 0.30, 0.42, 0.54, 0.66], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: those on the front edge, from the middle to each side." }
+bolts_side = { value = [0.84, 0.96, 1.08, 1.20], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: those on the side edges [ahead]." }
+screw = { value = [0.006, 0.0006, 0.03], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: screws of the panels, one at each side of a panel over each beam [radius, height, from the panel's side]." }
+rings = { value = [-1.20, -0.69, 0.0, 0.66], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: rings to tie a load to, four on each side [ahead], between the beams." }
+ring = { value = [0.70, 0.048, 0.042, 0.0015], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate one lies on [from the middle of the deck, half its length, half its width, thickness]; it ends before the pallet." }
+ring_steel = { value = [0.032, 0.056, 0.0045, 0.014], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ring itself [half its width, how far it reaches, radius of its steel, radius of its bends]." }
+
 [boards]
 size = { value = [0.14, 0.003, 0.025], unit = "m", range = 0.01, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: folded sheet [height, thickness, how deep its rim is]." }
 side = { value = [2.10, -0.28], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: length of the left and the right one, and where their middle is." }
 rear = { value = 1.46, unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: length of the one behind." }
 fold = { value = 180, unit = "deg", range = 5, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: let down they hang beside the deck." }
 post = { value = [0.026, 0.06], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a stub at each corner that holds them [thickness, height]." }
+holes = { value = [0.12, 0.032, 0.085], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: grip holes [length, height, how high their middle is on the board]." }
+hole_places = { value = [-0.62, 0, 0.62], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where they are in a side board, from its middle; the one behind has those that fit." }
+bolt = { value = [0.007, 0.05, 0.016, 0.07], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the orange spring bolt at each end, on the inner side [radius, length, from the sheet, height on the board]." }
 
 [lamp_rear]
 at = { value = [-1.345, 0.56, 0.78], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: middle of the left one, under the deck's edge [ahead, aside, height]." }
