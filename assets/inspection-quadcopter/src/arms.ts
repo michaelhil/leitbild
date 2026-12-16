@@ -3,8 +3,8 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { clamp, motor, propeller, type Station } from "../../../generator/rotor.ts";
-import { aim, around, pierced, ringOf, rounded, turned } from "../../../generator/skin.ts";
+import { clamp, insideOf, propeller, spoked, type Station } from "../../../generator/rotor.ts";
+import { aim, ringOf } from "../../../generator/skin.ts";
 import { type Five, type Four, ahead } from "./lib/plain.ts";
 
 const BLACK = "rotor_black";
@@ -25,25 +25,16 @@ function arm(c: Ctx): Part[] {
     k.part("hand_orange", k.translate(k.box(lb - la, out + deep, high, { bevel }), [lx, side * (r + (out - deep) / 2), lz - high / 2]))];
 }
 
-/** What stands still of a motor: its foot, and inside the bell the plate, the core, the ring of teeth and the windings. */
-function engine(c: Ctx): Part[] {
-  const k = c.kit, [z, fr, fh] = c.arr("motor.foot") as Vec3, [radius, high, gap, corner, hollow] = c.arr("motor.bell") as Five, m = motor(k, { radius, high, foot: [fr, fh], gap, corner, hollow, corners: c.p("motor.corners") });
-  const segments = c.p("motor.corners"), from = fh + gap, at = (mesh: Mesh, up: number) => k.translate(mesh, [0, 0, z + up]), [pr, ph, cr, ch] = c.arr("motor.stator") as Four, [t0, t1, tz, th] = c.arr("motor.teeth") as Four, [c0, c1, cw, cz, high1] = c.arr("motor.coil") as Five;
-  const coils = around(k, k.translate(k.box(c1 - c0, cw, high1, { bevel: cw / 4 }), [(c0 + c1) / 2, 0, 0]), c.p("motor.coils"));
-  return [k.part(BLACK, ...stand(c, at(m.foot, 0), at(k.cylinder(pr, ph, { segments }), from), at(k.cylinder(cr, ch, { segments }), from + ph), at(ringOf(k, t0, t1, 0, th, segments), tz))), k.part("copper", ...stand(c, at(coils, cz)))];
+/** A motor, standing on its seat or turned over. */
+function engine(c: Ctx) {
+  const k = c.kit, [z, fr, fh] = c.arr("motor.foot") as Vec3, [radius, high, gap, corner, hollow] = c.arr("motor.bell") as Five, corners = c.p("motor.corners"), s = spoked(k, { radius, high, foot: [fr, fh], gap, corner, hollow, corners }, insideOf(c)), put = (...meshes: Mesh[]) => stand(c, ...meshes.map((m) => k.translate(m, [0, 0, z])));
+  const [low, next, broad, over] = c.arr("motor.rings") as Four, rings = Array.from({ length: c.p("motor.ring_count") }, (_, i) => k.translate(ringOf(k, radius - over, radius + over, 0, broad, corners), [0, 0, low + i * next]));
+  return { still: put(...s.still), copper: put(s.copper), bell: put(...s.bell, ...rings), edge: put(s.edge) };
 }
-
-/** What turns of a motor: the rim with its fine rings and its bright edge, the spoked top, the hub and the shaft. */
-function bell(c: Ctx): Part[] {
-  const k = c.kit, [z, , fh] = c.arr("motor.foot") as Vec3, [radius, high, gap, corner, hollow] = c.arr("motor.bell") as Five, segments = c.p("motor.corners"), inside = radius - c.p("motor.wall"), from = fh + gap, top = high - hollow, at = (mesh: Mesh, up = 0) => k.translate(mesh, [0, 0, z + up]);
-  const [r1, r2, wide, thick, soft] = c.arr("motor.window") as Five, n = c.p("motor.spokes"), half = (r: number) => Math.PI / n - Math.asin(wide / 2 / r), arc = (r: number, way: number, steps: number) => Array.from({ length: steps + 1 }, (_, i): [number, number, number?] => { const a = way * half(r) * ((2 * i) / steps - 1), p: Vec2 = [r * Math.cos(a), r * Math.sin(a)]; return i % steps ? p : [...p, soft]; });
-  const hole = rounded([...arc(r2, 1, 6), ...arc(r1, -1, 3)]), holes = Array.from({ length: n }, (_, i) => { const a = (2 * Math.PI * (i + 0.5)) / n; return hole.map(([x, y]): Vec2 => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]); });
-  const rim = turned(k, rounded([[inside, from], [radius, from, corner / 3], [radius, high, corner], [inside, high]]), segments), [hub, shaft, long] = c.arr("motor.hub") as Vec3;
-  const [low, next, broad, over] = c.arr("motor.rings") as Four, rings = Array.from({ length: c.p("motor.ring_count") }, (_, i) => at(ringOf(k, radius - over, radius + over, 0, broad, segments), low + i * next));
-  // the rounding is one slope from the top to the side; the bright band lies along it
-  const [e0, e1, out] = c.arr("motor.edge") as Vec3, back = corner * Math.tan(Math.PI / 4), on = (s: number, off: number): Vec2 => [radius - back * (1 - s) + off, high - back * s + off], edge = turned(k, [on(e0, 0), on(e1, 0), on(e1, out), on(e0, out)], segments);
-  return [k.part(BLACK, ...stand(c, at(rim), at(pierced(k, k.circleOutline(inside, segments), holes, thick), top - thick), at(k.cylinder(hub, hollow, { segments: segments / 2 }), top), at(k.cylinder(shaft, long, { segments: segments / 2 }), top - thick - long), ...rings)), k.part("bare_alu", ...stand(c, at(edge)))];
-}
+/** What stands still of it: its foot, and inside the bell the plate, the core, the ring of teeth and the windings. */
+const seat = (c: Ctx): Part[] => { const { still, copper } = engine(c); return [c.kit.part(BLACK, ...still), c.kit.part("copper", ...copper)]; };
+/** What turns: the rim with its fine rings and its bright edge, the spoked top, the hub and the shaft. */
+const bell = (c: Ctx): Part[] => { const { bell: turning, edge } = engine(c); return [c.kit.part(BLACK, ...turning), c.kit.part("bare_alu", ...edge)]; };
 
 /** Two blades with what holds them, the disc at nought. Under an arm the blades are the same, for the air goes down there too; only their clamp is turned over. */
 function rotor(c: Ctx): Part[] {
@@ -62,4 +53,4 @@ function lamp(c: Ctx): Part {
 }
 
 const four = ["front_left", "front_right", "rear_left", "rear_right"];
-export const components: GroupModule["components"] = Object.fromEntries(four.flatMap((at) => [["C_arm_" + at, arm], ["C_motor_" + at, engine], ["C_bell_" + at, bell], ["C_rotor_" + at, rotor], ["C_lamp_" + at, lamp]]));
+export const components: GroupModule["components"] = Object.fromEntries(four.flatMap((at) => [["C_arm_" + at, arm], ["C_motor_" + at, seat], ["C_bell_" + at, bell], ["C_rotor_" + at, rotor], ["C_lamp_" + at, lamp]]));

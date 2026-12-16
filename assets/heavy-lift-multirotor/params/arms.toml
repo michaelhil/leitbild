@@ -31,6 +31,15 @@ lamp_corners = { value = 18, unit = "count", class = "assumed", basis = "convent
 [motor]
 size = { value = [0.09, 0.035, 0.078, 0.004, 0.003, 0.010, 0.005], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: a flat wide bell on each end of the pod [radius, height, radius and height of its foot, gap, rounding of the rim, depth of the hollow on top]." }
 corners = { value = 40, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+wall = { value = 0.006, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how thick the bell's wall is; the magnets sit inside it." }
+window = { value = [0.030, 0.076, 0.010, 0.005, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: openings in the bell's top, with a spoke between each two [from the axis, to, width of a spoke, thickness, rounding]." }
+spokes = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: spokes of the bell." }
+hub = { value = [0.028, 0.012, 0.0018], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the middle of the bell, on which the clamp sits, and the shaft under it [radius, radius of the shaft, its length]." }
+edge = { value = [0.2, 0.8, 0.0002], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the bright turned edge on the rim's rounding [from, to, as shares of it; how far it stands out, m]." }
+stator = { value = [0.077, 0.002, 0.044, 0.014], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what stands still inside: its plate and its core [radius, thickness, radius, height]." }
+teeth = { value = [0.0775, 0.0815, 0.0095, 0.012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ring of its teeth, right inside the magnets [from, to, above the seat, height]." }
+coil = { value = [0.045, 0.077, 0.0085, 0.0095, 0.0135], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a winding of copper [from the axis, to, width, above the seat, height]." }
+coils = { value = 24, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: windings." }
 
 [rotor]
 diameter = { value = 1.375, unit = "m", range = 0.001, fact = "rotor-diameter", class = "document", tier = "critical", evidence = "The component's fact: a maker's page of a cargo multirotor." }
