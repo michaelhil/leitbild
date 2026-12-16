@@ -33,6 +33,8 @@ tags: [drones, lessons, process]
 6. **In a browser check, wait for drawn pictures, not for seconds.** On a busy Mac a page needs many times longer, and three machines seemed broken that were not.
 7. **Merge the live version often.** Two other pieces of work changed the same view on the same day. Both merges were solved by hand, each time because both sides had made a name general in their own way.
 8. **Commit a merge as soon as it is resolved,** with a line that says what has not been proved. An open merge is what a flat battery takes.
+9. **A check that has only met one machine is not proved for several.** The check that steers by every hand kept the overlay's size from one machine to the next, and the check of moving parts looked for a slider on a wheel that only the run turns. Both had passed for days on the wheel loader alone.
+10. **Detail starts at the surface it sits on.** Sleeves drawn from the middle of each knot of the cage counted the same material twice, and the cage became too heavy for its sheet. The shape was corrected, not the weight.
 
 ## For whoever adds a drone
 

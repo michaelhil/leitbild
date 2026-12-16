@@ -18,23 +18,41 @@ cross = { value = [0.141, 0.151, 0.0305, 0.178, 0.202], unit = "m", range = 0.00
 cheek = { value = [0.187, 0.0027], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: a plate on each side of the camera drum [how far ahead it goes, thickness]." }
 holder = { value = [[0.145, 0.028, 0.190], [0.1610, 0.0526, 0.190], [0.1743, 0.0569, 0.190]], unit = "m", range = 0.002, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "Own: the bar that holds a lamp, from the cross-piece to the middle of the lamp's back." }
 holder_radius = { value = 4, unit = "mm", range = 1, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
+screw = { value = [0.0016, 0.0008, 0.017], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: screws along both edges of its upper side [radius, height, how far to each side]." }
+screws = { value = [-0.140, -0.110, -0.080, 0.080, 0.110, 0.135], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where they stand, before and behind the round cover." }
 
 [deck]
 size = { value = [0.060, 0.235], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the round light cover on the body [radius, height of its upper side]." }
 fins = { value = 8, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cooling fins round its rim." }
 first = { value = 22.5, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: where the first fin stands, from straight ahead." }
 fin = { value = [0.010, 0.003, 0.0035], unit = "m", range = 0.001, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a fin [length, thickness, how far it stands out]." }
+screw = { value = [0.0016, 0.0006, 0.052], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: screws in the cover [radius, height, from its middle]." }
+screws = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: screws round it." }
+button = { value = [0.045, 0.005, 0.0012], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the button that switches it on [ahead, radius, height]." }
+hose = { value = [[-0.0414, 0, 0.270], [-0.0560, 0, 0.270], [-0.0560, 0.006, 0.233]], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: corners of the hose with the scanner's cables, from its foot into the cover; it leans to the left." }
+hose_size = { value = [0.003, 0.009, 0.0044, 0.004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: that hose [radius, radius of its bend, radius and height of the sleeve where it goes in]." }
 
 [battery]
 size = { value = [0.145, 0.052, 0.043], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures: length, width, height; 0.62 kg in it makes 1.9 kg to a litre, as such packs weigh." }
 rear = { value = -0.155, unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: its rear end, level with that of the body under which it hangs." }
 corner = { value = 5, unit = "mm", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own." }
 lever = { value = [0.030, 0.010, 0.006, 0.018], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own: the lever on its end, bent like an L [length across, width, thickness, how far its other leg hangs down]." }
+ribs = { value = [0.003, 0.0008, 0.029], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: upright ribs on both sides, for a firm grip [width, how far they stand out, height]." }
+rib_count = { value = 12, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: ribs on each side." }
+lamps = { value = [0.0055, 0.006, 0.003, 0.002, 0.0004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lamps in a row on its end, over the lever [under its upper side, from one to the next, width, height, how far they stand out]." }
+lamp_count = { value = 5, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: lamps in that row." }
+button = { value = [-0.009, 0.0335, 0.004, 0.0008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its button [aside, under its upper side, radius, how far it stands out]." }
 
 [scanner]
 neck = { value = [0.020, 0.260], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own [radius, height where the scanner begins]." }
 size = { value = [0.040, 0.335, 0.002], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own, after pictures [radius, height of its top, how much of its rims is cut off]: 40 mm under the top rods." }
 band = { value = [0.283, 0.312, 0.0405], unit = "m", range = 0.003, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures: the dark glass it looks through [from, to, radius]." }
+flange = { value = [0.0265, 0.003], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the plate on which its neck stands [radius, height]." }
+screw = { value = [0.0232, 0.0032, 0.0014], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the six screws in that plate [from the middle, across flats, height]." }
+fins = { value = [0.0012, 0.0012, 0.0165, 0.2635], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: cooling fins round its lower part [thickness, how far they stand out, height, where they begin]." }
+fin_count = { value = 40, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: fins." }
+crown = { value = [0.034, 0.007, 0.003, 0.002], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: notches round its top, drawn as teeth [from the middle, length, width, height]." }
+tooth_count = { value = 20, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: teeth." }
 
 [camera]
 at = { value = [0.1795, 0.190], unit = "m", range = 0.005, class = "assumed", basis = "by_eye", tier = "critical", evidence = "Own: the axis about which the drum tilts [ahead, height], so far back that the lens ends 21 mm behind the foremost knots of the cage and 10 behind the other four round the opening." }
@@ -46,6 +64,7 @@ lens_at = { value = [0.0235, 0.011], unit = "m", range = 0.002, class = "assumed
 small = { value = [0.0045, 0.004, 0.0007, 0.002, 0.003, 0.001], unit = "m", range = 0.0005, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the warmth camera and the laser, their numbers in the same order." }
 small_at = { value = [0.0248, -0.013, 0.006], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: where they begin ahead of the axis, how far to the side, how far over and under the axis." }
 steps = { value = 3, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: steps down to the glass of a lens." }
+drum_rings = { value = [0.0205, 0.0016, 0.0004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a raised line near each end of the drum [from the middle, width, height]." }
 
 [lamp]
 at = { value = [0.190, 0.062, 0.190], unit = "m", range = 0.002, class = "assumed", basis = "cross_instance", tier = "critical", evidence = "Own: middle of the left one; moved in from 0.075 so that it clears the front ring, and so far back that it ends 17 mm behind the foremost knots of the cage and 6 behind the other four." }

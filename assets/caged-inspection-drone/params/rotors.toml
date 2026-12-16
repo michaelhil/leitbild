@@ -2,6 +2,7 @@
 
 [motor]
 size = { value = [0.012, 0.016, 0.008, 0.003, 0.0008, 0.0015, 0.0015], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "layout", evidence = "Own, after pictures [radius, height, radius and height of its foot, gap over that, rounding of the rim, depth of the hollow on top]." }
+rings = { value = [0.0055, 0.004, 0.001, 0.0004], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: two fine rings round the bell [the lower one above its foot, from one to the next, width, height]." }
 
 [rotor]
 diameter = { value = 0.127, unit = "m", range = 0.005, fact = "rotor-diameter", class = "assumed", basis = "cross_instance", tier = "critical", evidence = "The component's fact: five inches. 3.5 mm are left to the ring." }
@@ -17,3 +18,4 @@ off = { value = [0, 0, 0], unit = "deg", class = "assumed", basis = "convention"
 points = { value = 5, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: points along each side of a section." }
 rest = { value = [14, 47, 93, 71], unit = "deg", range = 60, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how each has stopped: front left, front right, rear left, rear right." }
 turn = { value = 180, unit = "deg", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own: it turns on and on; the joint takes half a turn each way." }
+soft = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: pieces between two of those places, so that a blade's edges are curves." }

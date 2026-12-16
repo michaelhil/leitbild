@@ -5,7 +5,7 @@
 # Names: the component's part "camera-drum" is the node C_camera_drum. What turns at four places is one node for the kind (C_propeller) with one node a place right under it.
 # The cage is one node: 108 rods as nodes of their own would be 108 draws. It carries no load.
 #
-# This is the plain form: right size, places and outline, all joints, no fine detail. What is left out stands at the top of work/drones/looks/caged-inspection-drone.md.
+# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out stands at the top of work/drones/looks/caged-inspection-drone.md.
 
 asset = "caged-inspection-drone"
 title = "Caged inspection drone"
@@ -23,6 +23,7 @@ rotor_black  = { color = "#1f2123", metallic = 0.0, roughness = 0.52 }   # motor
 hand_orange  = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # the battery's lever
 battery_dark = { color = "#414548", metallic = 0.0, roughness = 0.65 }
 gloss_black  = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # lenses, the scanner's band
+lens_glass   = { color = "#262c3f", metallic = 0.50, roughness = 0.10 }   # coated glass
 bare_alu     = { color = "#aeb1b3", metallic = 0.8, roughness = 0.42 }   # scanner, work lamps
 lamp_warm    = { color = "#ece0c6", metallic = 0.0, roughness = 0.25, emissive = "#ffe3b4" }   # the work lamps' fields
 lamp_red     = { color = "#8e1512", metallic = 0.0, roughness = 0.25, emissive = "#ff2a1a" }   # left
