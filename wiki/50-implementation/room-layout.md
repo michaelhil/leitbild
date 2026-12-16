@@ -77,8 +77,8 @@ does not know. *Judgment*: acceptable; the same holds for every earlier addition
 
 ## Several rooms
 
-Since 2026-12-16 (built and *tested*; step 6 of the plan for scenes made of parts) a scene may hold several rooms side
-by side, sharing walls. One room is drawn, stored and measured exactly as before.
+Since 16 December 2026 a scene may hold several rooms side by side, sharing walls. One room is drawn, stored and
+measured exactly as before.
 
 **Adding one.** The room's card ends with **Add a room next door · Beyond [wall] + Room**: the new room stands beyond
 the chosen outer wall and shares it, as long as that wall, 4 m deep (`next_door_depth` in `[empty_room]` of
@@ -92,7 +92,7 @@ refused with the reason.
 **The rooms in the panel and the plan.** With several rooms the object list has a row per room with its size; a row,
 or a click on a room's floor, shows that room's card: **Name**, its size and area, what joins it to the others ("West
 wall to Room 2 (1 door)"), and any problem between them (a shared wall whose two sides do not meet, from a file written
-by hand). A room that shares a wall keeps its size: its size sliders are inert, with the line "Its size stays while it
+by hand). A room that shares a wall keeps its size: its size sliders do not move, with the line "Its size stays while it
 shares a wall with Room 2." The shared wall keeps its own thickness ("Thickness 0.10 m: it stays while the wall is shared
 with Room 2."), and its doors and windows are changed from the room that draws it (the first that lists it); the other
 room lists them with their widths, "changed from Room". The plan writes each room's name on its floor. Doors and
@@ -112,8 +112,7 @@ display from a person seated in its room. `state` and `discover` list the rooms 
 **Stored.** Each room is a thing of the scene (`is: "room"`, its place in `at`, its walls in `set.walls`); a wall keeps
 its id for life, and a new wall takes the next `wall-<n>` that neither the scene nor its undo history uses. A scene of
 part 1's store opens unchanged, its walls keeping their ids (`server/rooms-several.test.ts` opens a scene file as part
-1's converter wrote it). A release before this one shows only the first room of a several-room scene, and deletes
-nothing.
+1's converter wrote it).
 
 ## Edit a component or operator
 

@@ -223,6 +223,9 @@ finds it (`store.selfCheck.loses`) and the deploy goes back.
 **Going back across the store of 16 December** works: this release keeps its store in a new folder, `scene-2`, made from
 `scene-1`, which it never writes, so the release before reads `scene-1` as it left it. What visitors changed in `scene-2`
 meanwhile is not there. What the next start does with `scene-2` is under [the data folders](#the-data-folders).
+**Going back across several rooms** (the release after e9b5b0b): a release before it draws only the first room of a scene
+with several. Before that release goes live, `scene-2` is copied on the server beside itself, so a scene saved in between
+loses nothing that cannot be put back.
 
 **When it does not go back by itself.** The failed release's `version.json` `writes` names something that the previous one's
 `reads` does not: a scene saved in between could not be opened there. The deploy says so before the switch, and the failed
