@@ -2,7 +2,7 @@
 // root's library.toml may list `retired` names, which nothing uses again. When roots are read, every reference to an old
 // type or property is read once as its new name, with a warning that says what to write: an `is`, a part's `is`, and a
 // statement of a property that a type above now declares under another name. An old or retired name still in use is a fault.
-// A release keeps the names with their earlier ones (src/release.ts), so that `follow` can carry a document across a rename.
+// A release keeps the names with their earlier ones (src/release.ts), and `today` (src/today.ts) carries a scene across a rename.
 import { has, isObj, lineage, str, type Comp, type Finding, type Library } from './model.ts'
 import { body } from './sections.ts'
 

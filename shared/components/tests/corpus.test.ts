@@ -3,7 +3,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { assembly, body, carried, check, digest, ends, find, follow, offer, read, release, resolve, show, tree, type Kind, type Library, type Offer, type Release } from '../src/index.ts'
+import { assembly, body, carried, check, digest, ends, find, offer, read, release, resolve, show, tree, type Kind, type Library, type Offer, type Release } from '../src/index.ts'
 
 type Case = {
   roots: string[]
@@ -17,7 +17,6 @@ type Case = {
   release?: { ref: string; roots?: string[]; id?: string; lock?: string[]; files?: string[]; limits?: string[]; names?: string[]; refused?: string[] }[]
   place?: { doc: string; codes: string[]; texts?: string[]; order?: string[]; parents?: Record<string, string>; unplaced?: string[]; poses?: Record<string, number[]> }[]
   ends?: { doc: string; connections: string; codes: string[]; texts?: string[] }[]
-  follow?: { from: At; to: At; names?: [Kind, string][]; values?: Record<string, number | number[]>; renamed?: number; clamped?: number; after?: Record<string, unknown>; renames?: Record<string, string>; refused: string[] }[]
 }
 type At = { roots: string[]; ref: string }
 // What a type offers a document, here from the library's body (an app answers from its own source; Synergon from the
@@ -75,16 +74,6 @@ for (const name of readdirSync(corpus).sort()) {
       if (r.files) expect(Object.keys(x.files).sort()).toEqual([...r.files].sort())
       if (r.limits) expect(Object.keys(x.limits).sort()).toEqual([...r.limits].sort())
       for (const n of r.names ?? []) { const [k, rest] = n.split(':') as [Kind, string], [name, old] = rest.split('<'); expect(x.names[k][name!]).toContain(old!) }
-    })
-    for (const [i, k] of (c.follow ?? []).entries()) test(`follow ${i + 1}: ${k.from.ref} ${k.from.roots.join('+')} to ${k.to.ref} ${k.to.roots.join('+')}`, () => {
-      const [a, b] = [made(k.from.roots, k.from.ref), made(k.to.roots, k.to.ref)] as Release[]
-      const x = follow(a!, b!, { names: (k.names ?? []).map(([kind, name]) => ({ kind, name })), values: k.values ?? {} })
-      expect(x.refused).toEqual(k.refused)
-      expect(x.pin).toEqual({ id: b!.id, digest: b!.digest })
-      if (k.renamed !== undefined) expect(x.counts.renamed).toBe(k.renamed)
-      if (k.clamped !== undefined) expect(x.counts.clamped).toBe(k.clamped)
-      if (k.after) expect(x.values).toEqual(k.after as never)
-      if (k.renames) expect(x.renamed).toEqual(k.renames)
     })
     const json = (file: string) => JSON.parse(readFileSync(join(dir, file), 'utf8'))
     for (const p of c.place ?? []) test(`place ${p.doc}`, () => {
