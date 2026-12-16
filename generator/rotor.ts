@@ -12,6 +12,7 @@ export interface Propeller {
   /** From the axis to each blade's bolt. */ bolt: number; /** How far each blade lies off its line at its bolt, rad: as many as there are blades. */ off: readonly number[];
   /** How far the tips hang down. */ hang: number; /** How long the end is that has another colour; 0: none. */ tip: number;
   /** 1: it turns to the left, seen from above. */ way: 1 | -1; /** Points along each side of a section. */ points: number;
+  /** Into how many pieces each stretch between two stations is cut, so that its edges are curves; 1, or nothing: straight. */ soft?: number;
 }
 /** Half a section's thickness between the leading edge (0) and the trailing edge (1), as a share of the whole: the four-digit section of the textbooks, its last
  *  term a little smaller, so that the trailing edge keeps a tenth and can be moulded. The upper side takes more of it than the lower. */
@@ -28,10 +29,15 @@ function between(rows: readonly (readonly number[])[], from: number, to: number)
   const at = (x: number) => { const i = Math.max(1, rows.findIndex((r) => r[0]! >= x - 1e-9)), a = rows[i - 1]!, b = rows[i]!, t = (x - a[0]!) / (b[0]! - a[0]!); return a.map((v, j) => mix(v, b[j]!, t)); };
   return [at(from), ...rows.filter((r) => r[0]! > from + 1e-9 && r[0]! < to - 1e-9), at(to)];
 }
+/** The same blade with `n` - 1 more sections between every two: a soft curve through all of them that never swings past one. */
+export function softened(rows: readonly (readonly number[])[], n: number): number[][] {
+  const slope = (i: number, j: number) => { const d = (a: number) => (rows[a + 1]![j]! - rows[a]![j]!) / (rows[a + 1]![0]! - rows[a]![0]!); if (i === 0) return d(0); if (i === rows.length - 1) return d(i - 1); const [p, q] = [d(i - 1), d(i)]; return p * q <= 0 ? 0 : (2 * p * q) / (p + q); };
+  return rows.flatMap((a, i) => { const b = rows[i + 1]; if (!b) return [[...a]]; const w = b[0]! - a[0]!; return Array.from({ length: n }, (_, s) => { const t = s / n, u = 1 - t; return a.map((v, j) => j === 0 ? v + w * t : u * u * (1 + 2 * t) * v + t * t * (3 - 2 * t) * b[j]! + t * u * w * (u * slope(i, j) - t * slope(i + 1, j))); }); });
+}
 /** The blades, each a closed solid, and their coloured ends, each another. The first blade points along x. */
 export function propeller(k: Kit, p: Propeller): { blades: Mesh[]; tips: Mesh[] } {
   if (p.pitch.length !== p.stations.length) throw new Error(`propeller: ${p.stations.length} stations and ${p.pitch.length} angles`);
-  const rows = p.stations.map((s, i) => [...s, p.pitch[i]!]), root = rows[0]![0]!, end = rows.at(-1)![0]!;
+  const rows = softened(p.stations.map((s, i) => [...s, p.pitch[i]!]), p.soft ?? 1), root = rows[0]![0]!, end = rows.at(-1)![0]!;
   const piece = (from: number, to: number) => k.loft(between(rows, from, to).map((r) => section(r, p.hang * (r[0]! / end) ** 2, p.way, p.points)), { crease: 60 });
   const place = (m: Mesh) => p.off.map((a, i) => k.rotate(k.translate(k.rotate(m, [0, 0, 1], a), [p.bolt, 0, 0]), [0, 0, 1], (i / p.off.length) * TAU));
   return { blades: place(piece(root, end - p.tip)), tips: p.tip > 0 ? place(piece(end - p.tip, end)) : [] };

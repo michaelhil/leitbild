@@ -2,9 +2,9 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { bends, turned } from "../../../generator/skin.ts";
+import { aim, bends, turned } from "../../../generator/skin.ts";
 import { cap } from "./lib/cap.ts";
-import { type Four, both, pair, roof } from "./lib/plain.ts";
+import { type Five, type Four, both, pair, roof } from "./lib/plain.ts";
 
 const BLACK = "frame_black";
 const outline = (c: Ctx) => c.arr("hull.outline") as Vec2[], fine = (c: Ctx) => { const [steps, round] = c.arr("fine.corners") as Vec2; return { edge: c.p("fine.edge"), steps, round }; };
@@ -21,21 +21,27 @@ function root(c: Ctx, f: 0 | 1): Mesh[] {
   const half = c.arr("root.half") as Vec2[], [long, web] = half[0]!, gap = c.p("root.gap"), [top, deep] = c.arr("root.tongue") as Vec2, under = Math.max(low, (c.arr("hull.tray") as Vec3)[0]);
   const side: Vec2[] = [[long, inner - y], ...half], ear = [...side, ...side.map(([a, b]): Vec2 => [-a, b]).reverse()], plate = (from: number, to: number) => k.translate(k.extrude(ear, to - from, { bevel: edge }), [x, y, from]);
   const block = (from: number, to: number, a: number, b: number) => k.translate(k.box(2 * long, to - from, b - a, { bevel: edge }), [x, (from + to) / 2, a]);
-  return [plate(low, z - gap), plate(z + gap, high), block(inner, y + web, low, high), block(inner - deep, y + web, under, top)];
+  const [pr, ph] = c.arr("root.pin") as Vec2, [sx, sy, sr, sh] = c.arr("root.screw") as Four, { round } = fine(c), head = (r: number, h: number, a: number, b: number) => k.translate(k.cylinder(r, h, { segments: round / 2, bevel: h / 3 }), [x + a, y + b, high]);
+  return [head(pr, ph, 0, 0), head(sr, sh, sx, sy), head(sr, sh, -sx, sy), plate(low, z - gap), plate(z + gap, high), block(inner, y + web, low, high), block(inner - deep, y + web, under, top)];
 }
 
 function lid(c: Ctx): Part[] {
   const k = c.kit, over = roof(c), { edge, steps, round } = fine(c), wall = c.p("lid.wall"), [r, bend, down] = c.arr("handle.grip") as Vec3, [front, back] = c.arr("handle.ends") as Vec2, z = c.p("handle.top") - r, end = z - down;
   const post = (x: number) => { const from = over(x) - wall / 2; return k.translate(k.cylinder(c.p("handle.post"), end + edge - from, { segments: round }), [x, 0, from]); };
-  return [k.part("shell_paint", cap(k, { half: outline(c), over: c.p("lid.over"), wall, edge: c.p("lid.edge"), low: c.p("lid.low"), roof: over }), post(front), post(back)),
+  const [fr, fh] = c.arr("handle.foot") as Vec2, lean = (x: number) => Math.atan((over(x + edge) - over(x - edge)) / (2 * edge)), on = (m: Mesh, x: number, y: number) => k.translate(k.rotate(m, [0, 1, 0], -lean(x)), [x, y, over(x)]), [sr, sh] = c.arr("lid.screw") as Vec2;
+  const [sl, sw, st] = c.arr("lid.slot") as Vec3, [last, next, aside] = c.arr("lid.slot_row") as Vec3, slot = k.rotate(k.extrude(k.obroundOutline(sl, sw, steps), st), [0, 0, 1], Math.PI / 2 - c.p("lid.slot_lean"));
+  const dark = pair(k, ...(c.arr("lid.screws") as Vec2[]).map(([x, y]) => on(k.cylinder(sr, sh, { segments: round / 2 }), x, y)), ...Array.from({ length: c.p("lid.slot_count") }, (_, i) => on(slot, last + i * next, aside))), foot = k.cylinder(fr, fh, { segments: round, bevel: edge });
+  return [k.part(BLACK, ...dark), k.part("shell_paint", on(foot, front, 0), on(foot, back, 0), cap(k, { half: outline(c), over: c.p("lid.over"), wall, edge: c.p("lid.edge"), low: c.p("lid.low"), roof: over }), post(front), post(back)),
     k.part("hand_orange", k.tubePath(bends([[front, 0, end], [front, 0, z], [back, 0, z], [back, 0, end]], bend, steps), r, { segments: round }))];
 }
 
 /** Two alike, side by side on the tray's floor; their ends with the pulls look out of the tail. */
-function batteries(c: Ctx): Part {
+function batteries(c: Ctx): Part[] {
   const k = c.kit, { edge, steps } = fine(c), [long, wide, high] = c.arr("battery.size") as Vec3, [d, w, h, up] = c.arr("battery.pull") as Four, tail = outline(c)[0]![0], floor = (c.arr("hull.tray") as Vec3)[1], y = (c.p("battery.apart") + wide) / 2;
-  const brick = k.merge(k.translate(k.roundedBox(long, wide, high, c.p("battery.corner"), { segments: steps, bevel: edge }), [long / 2, 0, 0]), k.translate(k.box(d, w, h, { bevel: edge }), [edge - d / 2, 0, up - h / 2]));
-  return k.part("battery_dark", ...(c.arr("battery.out") as Vec2).map((out, i) => k.translate(brick, [tail - out, i ? -y : y, floor])));
+  const [la, lz, next, ls, lt] = c.arr("battery.lamps") as Five, [all, lit] = c.arr("battery.lamp_count") as Vec2, [ba, bz, br, bt] = c.arr("battery.button") as Four, [gw, gh] = c.arr("battery.groove") as Vec2, lamps = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => k.translate(k.box(lt, ls, ls), [-lt / 2, la, lz + (from + i) * next - ls / 2]));
+  const line = (z: number) => k.translate(k.box(gh, wide - 4 * gw, gw), [-gh / 2, 0, z]), brick = [k.translate(k.roundedBox(long, wide, high, c.p("battery.corner"), { segments: steps, bevel: edge }), [long / 2, 0, 0]), line(gw), line(high - 2 * gw)], pull = [k.translate(k.box(d, w, h, { bevel: edge }), [edge - d / 2, 0, up - h / 2])];
+  const two = (m: Mesh[]) => (c.arr("battery.out") as Vec2).flatMap((out, i) => m.map((one) => k.translate(one, [tail - out, i ? -y : y, floor])));
+  return [k.part("battery_dark", ...two(brick)), k.part("hand_orange", ...two(pull)), k.part("gloss_black", ...two([...lamps(lit, all), aim(k, k.cylinder(br, bt, { segments: fine(c).round, bevel: bt / 3 }), [0, ba, bz], [-1, 0, 0])])), k.part("lamp_white", ...two(lamps(0, lit)))];
 }
 
 /** Each stands on the falling roof, its top level. */
@@ -49,7 +55,8 @@ function aerials(c: Ctx): Part {
 function legs(c: Ctx): Part {
   const k = c.kit, { round } = fine(c), [r, end] = c.arr("leg.tube") as Vec2, foot = turned(k, c.arr("leg.rubber") as Vec2[], round), feet = c.arr("leg.foot") as Vec2[], low = c.arr("root.low") as Vec2;
   const ring = ([x, y]: Vec2, z: number) => k.circleOutline(r, round).map(([a, b]): Vec3 => [x + a, y + b, z]);
-  return k.part("carbon_black", ...pair(k, ...(c.arr("leg.top") as Vec2[]).flatMap((top, f) => [k.loft([ring(feet[f]!, end), ring(top, low[f]!)]), k.translate(foot, [...feet[f]!, 0])])));
+  const [under, long, wide] = c.arr("leg.socket") as Vec3, socket = (top: Vec2, f: number) => { const way: Vec3 = [feet[f]![0] - top[0], feet[f]![1] - top[1], end - low[f]!], s = 1 / Math.hypot(...way); return aim(k, k.cylinder(wide, long, { segments: round, bevel: fine(c).edge }), [top[0] + way[0] * s * under, top[1] + way[1] * s * under, low[f]! + way[2] * s * under], way); };
+  return k.part("carbon_black", ...pair(k, ...(c.arr("leg.top") as Vec2[]).map(socket), ...(c.arr("leg.top") as Vec2[]).flatMap((top, f) => [k.loft([ring(feet[f]!, end), ring(top, low[f]!)]), k.translate(foot, [...feet[f]!, 0])])));
 }
 
 /** The flash on the lid; the other lamps are with the arms. */

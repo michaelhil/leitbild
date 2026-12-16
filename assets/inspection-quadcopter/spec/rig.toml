@@ -6,7 +6,7 @@
 # C_lamps) with one node a place right under it. So motors, lamps and propellers do not hang under their arm in the tree: they follow its hinge (`follows`).
 # The load is the node C_load_parcel, its id as in simulations/flight/rows.ts, tagged "load"; its origin, the middle of its upper side, is the point that meets D_load.
 #
-# This is the plain form: right size, places and outline, all joints, no fine detail. What is left out stands at the top of work/drones/looks/inspection-quadcopter.md.
+# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out stands at the top of work/drones/looks/inspection-quadcopter.md.
 
 asset = "inspection-quadcopter"
 title = "Inspection quadcopter"
@@ -25,6 +25,7 @@ blade_yellow = { color = "#e2b420", metallic = 0.0, roughness = 0.50 }
 hand_orange  = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # the grip
 battery_dark = { color = "#414548", metallic = 0.0, roughness = 0.65 }
 gloss_black  = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # nose camera and small eyes
+lens_glass   = { color = "#262c3f", metallic = 0.50, roughness = 0.10 }   # coated glass: all lenses and the laser's window
 parcel_grey  = { color = "#8d8c86", metallic = 0.0, roughness = 0.90 }
 lamp_red     = { color = "#8e1512", metallic = 0.0, roughness = 0.25, emissive = "#ff2a1a" }   # left front
 lamp_green   = { color = "#0f6e3a", metallic = 0.0, roughness = 0.25, emissive = "#19e070" }   # right front

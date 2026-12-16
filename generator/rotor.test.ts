@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { kit, type Mesh } from "./kit.ts";
 import { lens } from "./lens.ts";
 import type { Vec3 } from "./math.ts";
-import { clamp, motor, propeller, type Propeller } from "./rotor.ts";
+import { clamp, motor, propeller, type Propeller, softened } from "./rotor.ts";
 
 const DEG = Math.PI / 180;
 const points = (m: Mesh): Vec3[] => Array.from({ length: m.positions.length / 3 }, (_, i) => m.positions.slice(3 * i, 3 * i + 3) as Vec3);
@@ -32,4 +32,12 @@ test("clamp, motor and lens are closed at 1.4 m and at 0.1 m", () => {
     const hub = clamp(kit, { blades: 3, bolt: 0.06 * s, half: 0.023 * s, plate: 0.005 * s, under: 0.0085 * s, over: 0.0085 * s, head: [0.013 * s, 0.005 * s], nut: [0.017 * s, 0.04 * s], shaft: [0.015 * s, 0.02 * s], corners: 24 });
     for (const m of [foot, bell, glass.rings, glass.glass, ...hub]) expect(open(m)).toBe(0);
   }
+});
+
+test("a softened blade goes through every station, adds sections between them and never swings past one", () => {
+  const rows = [[0, 12, 5], [.1, 13, 5], [.3, 48, 4], [.8, 33, 3], [1, 14, 1]], soft = softened(rows, 4);
+  expect(soft.length).toBe(4 * (rows.length - 1) + 1);
+  rows.forEach((r, i) => r.forEach((v, j) => expect(soft[4 * i]![j]!).toBeCloseTo(v, 9)));
+  for (let i = 0; i < soft.length - 1; i++) { const [a, b] = [rows[Math.floor(i / 4)]!, rows[Math.floor(i / 4) + 1]!]; soft[i]!.forEach((v, j) => { expect(v).toBeGreaterThanOrEqual(Math.min(a[j]!, b[j]!) - 1e-9); expect(v).toBeLessThanOrEqual(Math.max(a[j]!, b[j]!) + 1e-9); }); }
+  expect(softened(rows, 1)).toEqual(rows);
 });
