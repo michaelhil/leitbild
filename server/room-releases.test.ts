@@ -2,12 +2,14 @@
 // key; a stored scene names its releases, verified when it is opened (one that fails opens it read-only, and nothing changes);
 // following to a new release passes the names a scene and its undo history hold through the release's earlier names (was),
 // and refuses a name that is gone.
+import { answers } from "./scene-answers.ts";
+import { toDoc, toScene } from "../shared/scene-form.ts";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { openFile, viewOf } from "./test-stored.ts";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { open } from "../shared/components/src/index.ts";
+import { faults, today, open } from "../shared/components/src/index.ts";
 import { sceneReleases, type RoomCatalog } from "../shared/room.ts";
 import { createRoomApi } from "./room-api.ts";
 import { currentBuilds, followDoc } from "./room-builds.ts";
@@ -168,6 +170,20 @@ describe("following to a new release", () => {
     // the same for a stored record with its undo history (what a round writes): a second follow changes nothing
     const once = currentBuilds(recordOf(scene, [], catalog.editions), catalog), twice = currentBuilds(once.record, catalog);
     expect([once.record.doc.version, twice.record === once.record, twice.limited]).toEqual([scene.version + 1, true, 0]);
+  });
+  test("a scene read with the library of today (today) gets the same names and limits, without knowing the build it was made with", () => {
+    const { catalog } = renamed(), { scene } = holding(); (Object.values(scene.parts).find(p => (p as AssetPart).pose?.J_mount_height !== undefined) as AssetPart).pose = { J_mount_height: 9 };
+    const old = followDoc(scene, catalog), { scene: form, beside } = toScene(scene), t = today(form, answers(catalog));
+    expect(toDoc(t.scene, beside, old.doc.lock)).toEqual(old.doc);
+    expect(faults(t.scene, answers(catalog))).toEqual([]);
+    expect([t.limited.length, t.renamed.filter(x => x.includes("J_mount_height")).length, today(t.scene, answers(catalog)).scene === t.scene]).toEqual([old.counts.limited, 1, true]);
+  });
+  test("what is gone without an earlier name is named by the check, all of it", () => {
+    const { catalog } = renamed(false), { scene, wall } = holding(), { scene: form } = toScene(scene), t = today(form, answers(catalog)), found = faults(t.scene, answers(catalog));
+    expect([t.renamed, t.limited]).toEqual([[], []]);
+    expect([...new Set(found.map(f => f.code))].sort()).toEqual(["no-port", "no-view", "not-offered"]);
+    for (const n of ["J_mount_height", "S_screen", "D_port_power", "D_port_video"]) expect(found.some(f => (f.where + f.text).includes(n))).toBe(true);
+    expect(found.some(f => f.where.includes(wall))).toBe(true);
   });
   test("a name that is gone without an earlier name is refused, and the scene keeps its build", () => {
     const { catalog } = renamed(false), { scene } = holding();

@@ -10,4 +10,5 @@ export { FORMAT, FORMATS, HEX, follow, open, release, releaseDigest, type Follow
 export { compose, ends, IDENTITY, offer, relative, socket, tree, type At, type Offer, type OfferOf, type Placed, type Pose, type Tree } from './place.ts'
 export { behind, faults, refs, SCENE, things, type Act, type Alteration, type Answers, type Edit, type Happening, type Kept, type Link, type Ref, type Role, type Scene, type Section, type Settings, type Side, type Thing, type Things, type Value } from './scene.ts'
 export { another, apply, change, changed, difference, edits, free, play, playing, reset, standsOn, touched, type Difference, type Played, type Stand, type State, type Touched } from './play.ts'
+export { today, type Today } from './today.ts'
 export { check, joined, offers, type Offered } from './offers.ts'

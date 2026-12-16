@@ -4,9 +4,8 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "../server/room-library.ts";
-import { lockOffers } from "../server/scene-lock.ts";
 import { newRoom, roomCommand, type RoomRecord } from "../server/room-model.ts";
-import { apply, difference, edits, faults, things, type Answers, type Scene } from "../shared/components/src/index.ts";
+import { apply, difference, edits, faults, things, today, type Answers, type Scene } from "../shared/components/src/index.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import type { SceneDoc } from "../shared/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
@@ -17,7 +16,8 @@ import { DRAWN, toDoc, toScene } from "../shared/scene-form.ts";
 
 const ID = "00000000-0000-4000-8000-0000000000f0";
 let catalog: RoomCatalog;
-beforeAll(async () => { catalog = (await loadRoomLibrary(join(mkdtempSync(join(tmpdir(), "scene-form-")), "build"))).catalog; }, 300_000);
+let app: Answers;
+beforeAll(async () => { catalog = (await loadRoomLibrary(join(mkdtempSync(join(tmpdir(), "scene-form-")), "build"))).catalog; app = answers(catalog); }, 300_000);
 
 /** TOML has no null; the script writes the word, as `bun run rig script` reads it. */
 const nulls = (x: any): any => x === "null" ? null : Array.isArray(x) ? x.map(nulls) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, nulls(v)])) : x;
@@ -27,11 +27,10 @@ function rigLab(step: (before: SceneDoc, after: SceneDoc, id: string) => void = 
   for (const { id, args = {} } of (Bun.TOML.parse(readFileSync(join(import.meta.dir, "../scenes/rig-lab.toml"), "utf8")) as any).step) { const before = record; record = roomCommand(record, catalog, { id, args: nulls(args) }).record; step(before.doc, record.doc, id); }
   return record;
 }
-/** What the library says, for a room of these builds. */
-const asked = (doc: SceneDoc): Answers => answers(catalog.releases, lockOffers(doc, catalog.editions));
 const check = (doc: SceneDoc) => {
   const { scene, beside } = toScene(doc), written = JSON.parse(JSON.stringify(scene)) as Scene;
-  expect(faults(written, asked(doc))).toEqual([]);
+  expect(faults(written, app)).toEqual([]);
+  expect(today(written, app)).toEqual({ scene: written, renamed: [], limited: [] });
   const back = toDoc(written, beside, doc.lock);
   expect(back).toEqual(JSON.parse(JSON.stringify(doc)));
   expect(formProblems(back)).toEqual([]);
@@ -62,17 +61,18 @@ describe("Synergon's rooms as scenes", () => {
 
   test("with a simulation and a page on its screens, a lamp of its own and a decision on record", () => {
     const doc = structuredClone(newRoom(ID, "Room", catalog, "small").doc) as SceneDoc & Record<string, any>, part = Object.keys(doc.parts).find((k) => "is" in doc.parts[k]!)!;
-    doc.content = { sources: { plant: { kind: "app", app: "leitbild", item: "blackout", label: "Blackout", run: { key: "abcdefghij" } }, news: { kind: "page", url: "https://example.org/", label: "Page" } }, shows: { [part]: { S_one: { source: "plant", view: "alarms" }, S_two: { source: "news" } } } };
+    const [one, two] = catalog.releases.find((r) => r.id === view(doc, (p) => catalog.editions.current(p.id)?.build).byId.get(part)!.release)!.members.filter((m) => m.id.startsWith("S_")).map((m) => m.id);
+    doc.content = { sources: { plant: { kind: "app", app: "leitbild", item: "blackout", label: "Blackout", run: { key: "abcdefghij" } }, news: { kind: "page", url: "https://example.org/", label: "Page" } }, shows: { [part]: { [one!]: { source: "plant", view: "alarms" }, [two!]: { source: "news" } } } };
     doc.lighting = { ceiling: { on: true, countX: 2, countY: 2, height: null, intensity: 1, spread: 0.5, cct: 4000, colour: null }, screens: { on: true, intensity: 1 }, lamps: { on: false, intensity: 1, colour: null }, parts: { [part]: { on: true } } };
     doc.design = { [part]: { state: "confirmed" } };
     const s = check(doc);
     expect(s.parts["shown.plant"]).toEqual({ is: "another-scene", label: "Blackout", set: { app: "leitbild", item: "blackout" } });
-    expect(s.parts[part]!.set!.shows).toEqual({ S_one: { to: "shown.plant", view: "alarms" }, S_two: { to: "shown.news" } });
+    expect(s.parts[part]!.set!.shows).toEqual({ [one!]: { to: "shown.plant", view: "alarms" }, [two!]: { to: "shown.news" } });
     expect(s.conditions).toEqual({ light: { screens: { on: true, intensity: 1 }, lamps: { on: false, intensity: 1, colour: null } } });
   });
 
   test("two of them side by side are one scene, a floor, and share a wall", () => {
-    const first = newRoom(ID, "A", catalog, "small").doc, app = asked(first), a = toScene(first).scene, b = toScene(newRoom(ID, "B", catalog, "small").doc).scene;
+    const first = newRoom(ID, "A", catalog, "small").doc, a = toScene(first).scene, b = toScene(newRoom(ID, "B", catalog, "small").doc).scene;
     // Names are one for the whole scene, so what comes from the second room gets that room's name in front, also where it is pointed at.
     const point = (x: any): any => Array.isArray(x) ? x.map(point) : x && typeof x === "object" ? typeof x.to === "string" ? { ...x, to: "b." + x.to } : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, point(v)])) : x;
     const named = (parts: Scene["parts"]): Scene["parts"] => Object.fromEntries(Object.entries(parts).map(([id, t]) => ["b." + id, { ...t, ...(t.set && { set: point(t.set) }), ...(t.parts && { parts: named(t.parts) }) }]));
@@ -88,7 +88,7 @@ describe("Synergon's rooms as scenes", () => {
   });
 
   test("the check is awake: an unknown thing, joint, socket or condition is a fault, and so is a joint beyond its limits", () => {
-    const doc = newRoom(ID, "Room", catalog, "small").doc, app = asked(doc), { scene } = toScene(doc), codes = (x: object) => faults({ ...scene, ...x }, app).map((f) => f.code);
+    const doc = newRoom(ID, "Room", catalog, "small").doc, { scene } = toScene(doc), codes = (x: object) => faults({ ...scene, ...x }, app).map((f) => f.code);
     const p = [...things(scene).parts.values()].find((p) => !(DRAWN as readonly string[]).includes(p.is!) && Object.values(app.settings!(p.is!)!).some((o) => o.allowed))!, [joint, { allowed }] = Object.entries(app.settings!(p.is!)!).find(([, o]) => o.allowed)!;
     const extra = (set: object, is = p.is) => codes({ parts: { ...scene.parts, extra: { is, set } } });
     expect(extra({ [joint]: allowed![1] })).toEqual([]); expect(extra({ [joint]: allowed![1] + 1 })).toEqual(["not-allowed"]); expect(extra({ wings: 2 })).toEqual(["not-offered"]); expect(extra({ edition: "99" })).toEqual(["not-allowed"]);

@@ -1,20 +1,21 @@
 // What Synergon answers when a scene is checked (shared/components/src/scene.ts, faults): which components there are, what
 // each offers, and the words Synergon adds to them. What a component offers is written in its component.toml; a build's
 // joints come from its model.
-import { joined, offers, refs, type Answers, type Offer, type Offered, type Settings } from "../shared/components/src/index.ts";
+import { joined, offers, refs, type Answers, type Names, type Offered, type Settings } from "../shared/components/src/index.ts";
 import { COMMON, read } from "../shared/components/src/reader.ts";
 import { body } from "../shared/components/src/sections.ts";
 import { aimsProblem } from "../shared/scene-rules.ts";
 import { aimsOf } from "../shared/person-aims.ts";
 import { CABLING_LIMITS, CABLING_PATTERNS } from "../shared/room-cabling.ts";
 import { outlineProblem } from "../shared/room-shape.ts";
-import type { RoomRelease } from "../shared/room.ts";
+import type { RoomCatalog } from "../shared/room.ts";
+import { releaseOffer } from "./scene-lock.ts";
 
 let library: ReturnType<typeof read> | undefined;
 /** A scene that plays on a screen of this one. It becomes a scene standing in a scene when both programs share their scenes. */
 const ANOTHER_SCENE: Record<string, Offered> = { app: { holds: "text" }, item: { holds: "text" } };
 /** The words Synergon adds to every component with a model: its lamp, what its screens show, and its edition. */
-const ADDED = { light: { holds: "table" }, shows: { holds: "table" } } as const;
+const ADDED = { light: { holds: "table" }, shows: { holds: "table", by: "view" } } as const;
 
 /** What a component without a model here offers: room, wall, person \u2026 */
 function drawn(is: string): Record<string, Offered> | undefined {
@@ -47,15 +48,17 @@ function whole(is: string, x: Settings): string | undefined {
   return undefined;
 }
 
-/** "releases": the catalogue's; "offerOf": the frames and ports of a release, by its edition's name ("desk@2"). */
-export function answers(releases: readonly RoomRelease[], offerOf: (edition: string) => Offer | undefined): Answers {
+const KINDS = ["type", "property", "frame", "port"] as const;
+/** What the library answers: every component as this installation ships it, all its editions together. */
+export function answers({ releases, editions }: Pick<RoomCatalog, "releases" | "editions">): Answers {
   const of = (is: string) => releases.filter((r) => r.asset === is && !r.retained), known = new Map<string, Record<string, Offered> | undefined>();
+  const shipped = (is: string) => of(is).flatMap((r) => editions.current(is + "@" + r.version) ?? []);
   const settings = (is: string) => {
     if (known.has(is)) return known.get(is);
     const own = of(is); let all = own.length ? undefined : drawn(is);
     if (own.length) {
       const joints: Record<string, Offered> = {};
-      for (const r of own) for (const j of r.joints) if (!j.locked) joints[j.id] = { ...(j.label && { label: j.label }), ...(j.type === "ball" ? { count: 3 } : { allowed: [j.lower, j.upper] }) };
+      for (const r of own) for (const j of r.joints) if (!j.locked) joints[j.id] = { ...(j.label && { label: j.label }), ...(j.type === "ball" ? { count: 3, each: (j.neutral as number[]).map((n) => [n + j.lower, n + j.upper] as const) } : { allowed: [j.lower, j.upper] }) };
       const { settings, findings } = joined({ [is]: joints, Synergon: { ...ADDED, edition: { values: own.map((r) => r.version) } } });
       if (findings.length) throw new Error(findings.map((f) => f.text).join("; "));
       all = settings;
@@ -63,7 +66,12 @@ export function answers(releases: readonly RoomRelease[], offerOf: (edition: str
     known.set(is, all); return all;
   };
   return {
-    settings, whole, offer: (is) => of(is).map((r) => offerOf(is + "@" + r.version)).find((o) => o) ?? (!of(is).length && settings(is) ? { frames: {}, ports: {} } : undefined),
+    settings, whole, offer: (is) => { const r = shipped(is)[0]; return r ? releaseOffer(r) : !of(is).length && settings(is) ? { frames: {}, ports: {} } : undefined; },
+    views: (is) => { const own = of(is); return own.length ? own.flatMap((r) => r.members.map((m) => m.id)) : undefined; },
+    names: (is) => {
+      const now = shipped(is), all = now.length ? now : [editions.current(is + "@1") ?? []].flat(); if (!all.length) return undefined;
+      return Object.fromEntries(KINDS.map((k) => { const t: Record<string, string[]> = {}; for (const r of all) for (const [n, was] of Object.entries(r.names[k])) t[n] = [...new Set([...t[n] ?? [], ...was])]; return [k, t]; })) as Names;
+    },
     tells: () => [], condition: (name) => name === "light" ? undefined : "nothing in Synergon knows this condition", rules: () => "Synergon has no plugins yet",
   };
 }
