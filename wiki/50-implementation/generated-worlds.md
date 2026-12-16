@@ -79,7 +79,8 @@ office computer has not been tried.
 - Facades are made up by rules (no open data has them); walls are plain, without shop fronts or signs. Two walking figures only, both in caps.
 - Seen in the last films and not yet mended: tree crowns like torn plates close to the eye, grass up a gable here and there, the hospital's low
   wings sunk into the slope, balconies that come in late, lane dashes beside the river, the land beyond the 2 x 2 km partly made up.
-- Not tried: an ordinary office computer, a phone, Safari, Firefox.
+- On a phone the town opens and draws, but driving and flying need a keyboard; only the Flight and the small map work by touch.
+- Not tried: an ordinary office computer, a real phone, Safari, Firefox.
 
 ## Next
 
