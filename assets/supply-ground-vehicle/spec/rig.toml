@@ -16,21 +16,24 @@ title = "Supply ground vehicle"
 frame = "Metres, right-handed, Z up. The origin is on the ground under the middle wheels; X points forward, Y to the left."
 groups = ["body", "head", "drive", "load"]
 stage = { min = [-3.2, -2.7, -0.1], max = [1.8, 1.2, 2.0] }
-budget = { equal_once = true, primitives = 62 }   # the usual limit is 80; twelve more than the plain form, six of them the steel nuts of the six wheels
+budget = { equal_once = true, primitives = 56 }   # the usual limit is 80; six of them are the steel nuts of the six wheels
 
 [materials]
 # Warm light sheet above, near-black below, bare metal where the load lies; orange is what a hand moves.
-shell_paint = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62 }   # warm light grey, matt: head, deck's edge, boards, camera
-hull_black  = { color = "#292b2d", metallic = 0.0, roughness = 0.58 }   # folded plate: hull, hatch, mast, rims
-tyre_rubber = { color = "#3a3a39", metallic = 0.0, roughness = 0.92 }   # dull, a little dusty: tyres, bumper
+shell_paint = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62, texture = "shell_used.png", tile = 0.70, gain = 0.7850 }   # warm light grey, matt: head, deck's edge, boards, camera
+shell_soiled = { color = "#bfbfbf", metallic = 0.0, roughness = 0.64, texture = "shell_soiled.png", tile = 1.0, gain = 0.5240 }   # the same sheet on head and deck's edge, with mud thrown up from below; the colours are in the picture
+hull_black  = { color = "#37393b", metallic = 0.0, roughness = 0.58 }   # folded plate: hull, hatch, mast, rims
+hull_used   = { color = "#414141", metallic = 0.0, roughness = 0.66, texture = "hull_used.png", tile = 1.0, gain = 0.0530 }   # the hull's black with mud thrown up by the wheels; the colours are in the picture
+wheel_used  = { color = "#424242", metallic = 0.0, roughness = 0.88, texture = "wheel_used.png", tile = 1.0, gain = 0.0549 }   # tyre and rim with mud between the bars and dust; the colours are in the picture
+tyre_rubber = { color = "#3a3a39", metallic = 0.0, roughness = 0.92 }   # dull: bumper
 gloss_black = { color = "#0b0c0e", metallic = 0.0, roughness = 0.14 }   # windows, scanner drums, low cameras
 heat_window = { color = "#4a4038", metallic = 0.6, roughness = 0.22 }   # dark bronze, never like clear glass
 hand_orange = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # latches, bolts, shackle pins, pack grips
-bare_alu    = { color = "#a9acad", metallic = 0.8, roughness = 0.48 }   # deck plate, packs
+bare_alu    = { color = "#8f9293", metallic = 0.7, roughness = 0.54, texture = "deck_used.png", tile = 0.90, gain = 0.6100 }   # deck plate, packs
 lens_glass  = { color = "#262c3f", metallic = 0.50, roughness = 0.10 }   # coated glass of the driving camera
 steel_dull  = { color = "#83868a", metallic = 0.7, roughness = 0.50 }   # winch with its rope and hook
 pallet_wood = { color = "#a98f68", metallic = 0.0, roughness = 0.88 }
-box_grey    = { color = "#75808a", metallic = 0.0, roughness = 0.66 }
+carton      = { color = "#858585", metallic = 0.0, roughness = 0.90, texture = "cartons.png", tile = 1.0, gain = 0.2359 }   # cardboard with tape and a label without a word; the colours are in the picture
 tank_milky  = { color = "#d6d8ce", metallic = 0.0, roughness = 0.50 }
 strap_grey  = { color = "#4d5154", metallic = 0.0, roughness = 0.90 }
 lamp_white  = { color = "#e8e6df", metallic = 0.0, roughness = 0.25, emissive = "#fff3df" }   # in front

@@ -1,6 +1,6 @@
 ---
 title: "Drones and ground robots: eight machines without a driver on board"
-tldr: Six kinds of drone and two ground robots as shared components, each with its facts, a model and a run in which a person flies or drives it. All eight move and have their fine detail; not released.
+tldr: Six kinds of drone and two ground robots as shared components, each with its facts, a model and a run in which a person flies or drives it. All eight move, have their fine detail and are live since 2026-12-16.
 status: draft
 updated: 2026-12-16
 order: 1
@@ -13,7 +13,7 @@ tags: [drones, component, simulation, fieldwork]
 
 - **What:** six aircraft and two ground vehicles that nobody sits in, for flying one through its own camera and, later, for watching many at once in Fieldwork.
 - **Each stands for a kind, not for a make.** Its values come from published sheets of several real machines; where they disagree, the sheet says what was chosen and why.
-- **Where it stands (2026-12-16):** facts read against their sources by a second reader, every one flies or drives on its page. All eight have their fine detail, and the owner has approved their outlines (2026-12-16); the final reviews and the release are still to come. The first full check found three faults, none in a machine; they are repaired, and it has to run once more.
+- **Where it stands (2026-12-16):** facts read against their sources by a second reader, every one flies or drives on its page. All eight have their fine detail, and the owner has approved their outlines. Live since 2026-12-16 (6cab9d1), after a full check without a failure; two fresh reviews are still to come.
 - **Unarmed tasks only,** for all eight (the owner, 2026-12-15): looking, searching, carrying, spraying a field.
 - **Not for:** learning to fly a real machine, a permit, or judging whether a real one could do a job. No drone pilot has tried them.
 
@@ -55,7 +55,8 @@ How they move, and what they do by themselves, is on [its own page](how-they-mov
 
 ## What is still open
 
-- More of the inspection quadcopter, which sets the standard: spokes and copper in the motors (the bells must turn for that), a number plate, signs of use.
+- Whether the machines carry made-up numbers. The heavy lifter has one, the inspection quadcopter's plate waits for the owner's answer.
+- A release of what was done since the first one: all eight show signs of use, five have turning spoked motors (the other three have none to show), and the worst faults a fresh reviewer found are mended ([how it was done](how-it-was-done.md)). It is on the branch `drones` and not on the public site.
 - The night dress of the heavy lifter.
 - A view of many at once. One processor carries a hundred of the aircraft easily (see [how they move](how-they-move.md)), but the picture of a swarm belongs to Fieldwork and is not built.
 - A real drone pilot's judgement, above all of the two winged ones.

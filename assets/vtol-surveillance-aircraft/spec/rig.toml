@@ -8,7 +8,7 @@
 # joint of its own: the flight (simulations/flight/rows.ts) turns the lift rotors by one reading and the propeller by another, and moves J_camera_pan and
 # J_camera_tilt. Ailerons and tail flaps have joints for the hand; no run moves them yet.
 #
-# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out, marks and dirt among it, stands at the top of the looks sheet.
+# The fine detail of 2026-12-16 kept outline, names and joints. What is still left out stands at the top of the looks sheet.
 
 asset = "vtol-surveillance-aircraft"
 title = "Survey aircraft, vertical take-off"
@@ -19,9 +19,11 @@ budget = { equal_once = true }
 
 [materials]
 # Grey shell, blacks a step apart; orange is what a hand moves, yellow is what has to be seen from afar.
-shell_paint   = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62 }   # warm light grey, matt: body, wing, tail, ball
-frame_black   = { color = "#26282a", metallic = 0.0, roughness = 0.60 }   # matt paint: motors, collar, aerials
-carbon_black  = { color = "#34373a", metallic = 0.1, roughness = 0.40 }   # satin: booms, legs
+shell_paint   = { color = "#c9c5bb", metallic = 0.0, roughness = 0.62, texture = "shell_used.png", tile = 0.80, gain = 0.7850 }   # warm light grey, matt: body, wing, tail, ball
+frame_black   = { color = "#36383a", metallic = 0.0, roughness = 0.60 }   # matt paint: motors, collar, aerials
+carbon_black  = { color = "#34373a", metallic = 0.1, roughness = 0.40, texture = "carbon.png", tile = 0.012, gain = 0.4738 }   # satin cloth, a tow 3 mm wide: booms
+legs_used     = { color = "#414141", metallic = 0.1, roughness = 0.55, texture = "legs_used.png", tile = 1.0, gain = 0.0522 }   # legs and skids with dust from below and grass; the colours are in the picture
+copper        = { color = "#a5623a", metallic = 0.65, roughness = 0.42 }   # windings, seen between the bells' spokes
 rotor_black   = { color = "#1f2123", metallic = 0.0, roughness = 0.52 }   # blades, bells, clamps
 blade_yellow  = { color = "#e2b420", metallic = 0.0, roughness = 0.50 }   # outer wings, blade tips, ridge
 hand_orange   = { color = "#dd6418", metallic = 0.0, roughness = 0.50 }   # battery handles, filler cap

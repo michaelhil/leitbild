@@ -3,8 +3,8 @@
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
-import { clamp, motor, propeller, type Station } from "../../../generator/rotor.ts";
-import { aim } from "../../../generator/skin.ts";
+import { clamp, insideOf, propeller, spoked, type Station } from "../../../generator/rotor.ts";
+import { aim, ringOf } from "../../../generator/skin.ts";
 import { type Five, type Four, ahead } from "./lib/plain.ts";
 
 const BLACK = "rotor_black";
@@ -25,12 +25,16 @@ function arm(c: Ctx): Part[] {
     k.part("hand_orange", k.translate(k.box(lb - la, out + deep, high, { bevel }), [lx, side * (r + (out - deep) / 2), lz - high / 2]))];
 }
 
-/** Foot and bell. The bell is round and plain, so it stands still; once it has spokes it has to turn. */
-function engine(c: Ctx): Part {
-  const k = c.kit, [z, fr, fh] = c.arr("motor.foot") as Vec3, [radius, high, gap, corner, hollow] = c.arr("motor.bell") as Five, m = motor(k, { radius, high, foot: [fr, fh], gap, corner, hollow, corners: c.p("motor.corners") });
-  const [low, next, wide, over] = c.arr("motor.rings") as Four, rings = Array.from({ length: c.p("motor.ring_count") }, (_, i) => k.translate(k.cylinder(radius + over, wide, { segments: c.p("motor.corners"), bevel: over / 2 }), [0, 0, z + low + i * next]));
-  return k.part(BLACK, ...stand(c, k.translate(m.foot, [0, 0, z]), k.translate(m.bell, [0, 0, z]), ...rings));
+/** A motor, standing on its seat or turned over. */
+function engine(c: Ctx) {
+  const k = c.kit, [z, fr, fh] = c.arr("motor.foot") as Vec3, [radius, high, gap, corner, hollow] = c.arr("motor.bell") as Five, corners = c.p("motor.corners"), s = spoked(k, { radius, high, foot: [fr, fh], gap, corner, hollow, corners }, insideOf(c)), put = (...meshes: Mesh[]) => stand(c, ...meshes.map((m) => k.translate(m, [0, 0, z])));
+  const [low, next, broad, over] = c.arr("motor.rings") as Four, rings = Array.from({ length: c.p("motor.ring_count") }, (_, i) => k.translate(ringOf(k, radius - over, radius + over, 0, broad, corners), [0, 0, low + i * next]));
+  return { still: put(...s.still), copper: put(s.copper), bell: put(...s.bell, ...rings), edge: put(s.edge) };
 }
+/** What stands still of it: its foot, and inside the bell the plate, the core, the ring of teeth and the windings. */
+const seat = (c: Ctx): Part[] => { const { still, copper } = engine(c); return [c.kit.part(BLACK, ...still), c.kit.part("copper", ...copper)]; };
+/** What turns: the rim with its fine rings and its bright edge, the spoked top, the hub and the shaft. */
+const bell = (c: Ctx): Part[] => { const { bell: turning, edge } = engine(c); return [c.kit.part(BLACK, ...turning), c.kit.part("bare_alu", ...edge)]; };
 
 /** Two blades with what holds them, the disc at nought. Under an arm the blades are the same, for the air goes down there too; only their clamp is turned over. */
 function rotor(c: Ctx): Part[] {
@@ -49,4 +53,4 @@ function lamp(c: Ctx): Part {
 }
 
 const four = ["front_left", "front_right", "rear_left", "rear_right"];
-export const components: GroupModule["components"] = Object.fromEntries(four.flatMap((at) => [["C_arm_" + at, arm], ["C_motor_" + at, engine], ["C_rotor_" + at, rotor], ["C_lamp_" + at, lamp]]));
+export const components: GroupModule["components"] = Object.fromEntries(four.flatMap((at) => [["C_arm_" + at, arm], ["C_motor_" + at, seat], ["C_bell_" + at, bell], ["C_rotor_" + at, rotor], ["C_lamp_" + at, lamp]]));

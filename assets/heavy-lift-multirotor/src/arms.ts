@@ -4,7 +4,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { lamp } from "../../../generator/lens.ts";
-import { clamp, motor, propeller, type Station } from "../../../generator/rotor.ts";
+import { clamp, insideOf, propeller, spoked, type Station } from "../../../generator/rotor.ts";
 import { aim, around, ringOf, turned } from "../../../generator/skin.ts";
 import { lay } from "./lib/plain.ts";
 
@@ -23,26 +23,26 @@ function arm(c: Ctx): Part[] {
     k.part(HAND, k.translate(k.box(lb - la, out + deep, high, { bevel: edge }), [(la + lb) / 2, side * (r + (out - deep) / 2), -high / 2]))];
 }
 
-/** Both motors' fixed feet belong to it; their bells turn with the rotors. */
-const engine = (c: Ctx) => { const [radius, high, fr, fh, gap, corner, hollow] = c.arr("motor.size") as number[]; return motor(c.kit, { radius: radius!, high: high!, foot: [fr!, fh!], gap: gap!, corner: corner!, hollow: hollow!, corners: c.p("motor.corners") }); };
+/** What stands still of both motors belongs to the pod; their bells turn with the rotors. */
+const engine = (c: Ctx) => { const [radius, high, fr, fh, gap, corner, hollow] = c.arr("motor.size") as number[]; return spoked(c.kit, { radius: radius!, high: high!, foot: [fr!, fh!], gap: gap!, corner: corner!, hollow: hollow!, corners: c.p("motor.corners") }, insideOf(c)); };
 const face = (c: Ctx) => (c.arr("pod.casting") as Vec2[]).at(-1)![1];
 function pod(c: Ctx): Part[] {
-  const k = c.kit, segments = c.p("pod.corners"), [far, r] = c.arr("pod.socket") as Vec2, foot = k.translate(engine(c).foot, [0, 0, face(c)]);
+  const k = c.kit, segments = c.p("pod.corners"), [far, r] = c.arr("pod.socket") as Vec2, { still, copper } = engine(c), both = (...meshes: Mesh[]) => meshes.flatMap((m) => { const one = k.translate(m, [0, 0, face(c)]); return [one, over(c, one)]; });
   const [x, low, lr, lh] = c.arr("pod.lamp") as [number, number, number, number], light = lamp(k, lr, lh, c.p("pod.lamp_corners")), under = (m: Mesh) => aim(k, m, [-x, 0, -low], [0, 0, -1]);
   const n = c.p("pod.fin_count"), [fw, fd, fh] = c.arr("pod.fins") as Vec3, cast = c.arr("pod.casting") as Vec2[], waist = cast[cast.length >> 1]![0], fins = around(k, k.translate(k.box(fd + fw, fw, fh), [waist + (fd - fw) / 2, 0, -fh / 2]), n, Math.PI / n);
   const [cw, cm, ca] = c.arr("pod.clamp") as Vec3, ring = k.translate(lay(k, ringOf(k, c.p("arm.tube") + c.p("fine.edge") / 4, r + cm, 0, cw, segments, c.p("fine.edge"))), [-ca, 0, 0]);
-  return [k.part(BLACK, fins, ring, turned(k, c.arr("pod.casting") as Vec2[], segments), k.translate(lay(k, k.cylinder(r, far, { segments, bevel: c.p("fine.edge") })), [-far, 0, 0]), foot, over(c, foot), under(light.rings)), k.part(left(c) ? "lamp_red" : "lamp_green", under(light.glass))];
+  return [k.part(BLACK, fins, ring, turned(k, c.arr("pod.casting") as Vec2[], segments), k.translate(lay(k, k.cylinder(r, far, { segments, bevel: c.p("fine.edge") })), [-far, 0, 0]), ...both(...still), under(light.rings)), k.part("copper", ...both(copper)), k.part(left(c) ? "lamp_red" : "lamp_green", under(light.glass))];
 }
 
-/** Two blades with their clamp and the bell of their motor, the disc at nought. A lower rotor hangs: the same blades, the rest turned over. */
+/** Two blades with their clamp and the spoked bell of their motor, the disc at nought. A lower rotor hangs: the same blades, the rest turned over. */
 function rotor(c: Ctx): Part[] {
   const k = c.kit, bolt = c.p("rotor.bolt"), plane = c.p("rotor.plane"), reach = c.p("rotor.diameter") / 2 - bolt, list = (key: string) => c.arr("rotor." + key) as number[], [chord, thick, behind] = ["chord", "thick", "behind"].map(list) as [number[], number[], number[]];
   // the two of one arm turn opposite ways, and so do neighbours
   const way = (left(c) === front(c)) === upper(c) ? 1 : -1, stations = list("out").map((s, i): Station => [s * reach, chord[i]!, thick[i]!, behind[i]!]);
   const { blades, tips } = propeller(k, { stations, pitch: list("pitch"), bolt, off: list("off"), hang: c.p("rotor.hang"), tip: c.p("rotor.tip"), way, points: c.p("rotor.points") });
-  const size = c.arr("motor.size") as number[], foot = face(c) - plane, [half, plate, under, above] = c.arr("clamp.plates") as [number, number, number, number], [nut, shaft] = c.arr("clamp.nut") as Vec2, top = c.p("whole.height") - Math.max(...(c.arr("arms.height") as Vec2)) - plane;
-  const hub = [...clamp(k, { blades: blades.length, bolt, half, plate, under, over: above, head: c.arr("clamp.head") as Vec2, nut: [nut, top], shaft: [shaft, -foot - size[1]!], corners: c.p("clamp.corners") }), k.translate(engine(c).bell, [0, 0, foot])];
-  return [k.part(BLACK, ...blades, ...(upper(c) ? hub : hub.map((m) => over(c, m)))), k.part("blade_yellow", ...tips)];
+  const { bell, edge } = engine(c), size = c.arr("motor.size") as number[], foot = face(c) - plane, [half, plate, under, above] = c.arr("clamp.plates") as [number, number, number, number], [nut, shaft] = c.arr("clamp.nut") as Vec2, top = c.p("whole.height") - Math.max(...(c.arr("arms.height") as Vec2)) - plane;
+  const hub = [...clamp(k, { blades: blades.length, bolt, half, plate, under, over: above, head: c.arr("clamp.head") as Vec2, nut: [nut, top], shaft: [shaft, -foot - size[1]!], corners: c.p("clamp.corners") }), ...bell.map((m) => k.translate(m, [0, 0, foot]))], rim = k.translate(edge, [0, 0, foot]);
+  return [k.part(BLACK, ...blades, ...(upper(c) ? hub : hub.map((m) => over(c, m)))), k.part("blade_yellow", ...tips), k.part("bare_alu", upper(c) ? rim : over(c, rim))];
 }
 
 const four = ["front_left", "front_right", "rear_left", "rear_right"];

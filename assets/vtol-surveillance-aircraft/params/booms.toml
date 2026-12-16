@@ -41,6 +41,15 @@ soft = { value = 3, unit = "count", class = "assumed", basis = "by_eye", tier = 
 stand = { value = [0.0265, 0.034], unit = "m", range = 0.004, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the flat block on the boom under a motor [its underside above the boom's axis, its top]. As long as the motor is wide, so that the front one ends where the battery begins." }
 size = { value = [0.040, 0.058, 0.037, 0.024, 0.002, 0.006, 0.003], unit = "m", range = 0.005, class = "assumed", basis = "cross_instance", tier = "layout", evidence = "A black drum 0.08 across and 0.06 high, after pictures of a real one [radius, height, radius and height of the part that stands still, gap, rounding of the rim, depth of the hollow on top]." }
 corners = { value = 30, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
+wall = { value = 0.004, unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: how thick the bell's wall is; the magnets sit inside it." }
+window = { value = [0.0140, 0.0330, 0.0050, 0.0035, 0.0015], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: openings in the bell's top, with a spoke between each two [from the axis, to, width of a spoke, thickness, rounding]." }
+spokes = { value = 6, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: spokes of the bell." }
+hub = { value = [0.0130, 0.0050, 0.0008], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the middle of the bell, on which the clamp sits, and the shaft under it [radius, radius of the shaft, its length]." }
+edge = { value = [0.2, 0.8, 0.00015], unit = "ratio", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the bright turned edge on the rim's rounding [from, to, as shares of it; how far it stands out, m]." }
+stator = { value = [0.0340, 0.002, 0.0175, 0.0225], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: what stands still inside: its plate and its core [radius, thickness, radius, height]." }
+teeth = { value = [0.0335, 0.0353, 0.029, 0.020], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the ring of its teeth, right inside the magnets [from, to, above the seat, height]." }
+coil = { value = [0.0180, 0.0332, 0.0055, 0.0285, 0.0225], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a winding of copper [from the axis, to, width, above the seat, height]." }
+coils = { value = 18, unit = "count", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: windings." }
 
 [clamp]
 plates = { value = [0.012, 0.0030, 0.0042, 0.0042], unit = "m", range = 0.002, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: a plate over and one under the blades' roots [half the width, thickness, where the one nearer the motor begins, where the other begins, from the disc]." }
@@ -55,3 +64,4 @@ skid = { value = [0.82, 0.009, -0.50, 0.95], unit = "m", range = 0.02, class = "
 nose = { value = [0.05, 0.030], unit = "m", range = 0.02, class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: its front end is bent up [over which length, by how much]." }
 corners = { value = 14, unit = "count", class = "assumed", basis = "convention", tier = "cosmetic", evidence = "Own." }
 socket = { value = [0.0112, 0.032], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the sleeves at the upper and at the lower end of a leg [radius, length]." }
+picture = { value = [2.0, 0.48], unit = "m", class = "assumed", basis = "by_eye", tier = "cosmetic", evidence = "Own: the picture of dust and grass on legs and skids [how long along the machine, its middle at the machine's; how high above the ground it reaches]." }

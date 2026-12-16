@@ -265,3 +265,6 @@ export function carved(k: Kit, min: Vec3, max: Vec3, out: readonly (readonly [Ve
   }
   return s.solid(k);
 }
+
+/** The same mesh with a place in a picture for every point [across, down], found from where the point lies and which way it faces: how dust comes to lie low, or on top. */
+export const pictured = (m: Mesh, at: (p: Vec3, normal: Vec3) => Vec2): Mesh => { const three = (list: number[], i: number) => list.slice(3 * i, 3 * i + 3) as Vec3; return { ...m, uvs: Array.from({ length: m.positions.length / 3 }, (_, i) => at(three(m.positions, i), three(m.normals, i))).flat() }; };

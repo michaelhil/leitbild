@@ -1,9 +1,9 @@
 // The cage. It stands on one of the small triangles of a ball made from an icosahedron; a knot with six rods lies dead ahead and another dead behind: both are left out,
 // so that the camera sees out in front and the battery comes out behind. One rod is drawn once and set at every place.
 import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
-import type { Part } from "../../../generator/kit.ts";
+import type { Mesh, Part } from "../../../generator/kit.ts";
 import { type Vec2, type Vec3, add, cross, dot, len, norm, sub } from "../../../generator/math.ts";
-import { aim } from "../../../generator/skin.ts";
+import { aim, pictured } from "../../../generator/skin.ts";
 
 const GOLD = (1 + Math.sqrt(5)) / 2, SIGNS = [1, -1];
 
@@ -26,7 +26,9 @@ function cage(c: Ctx): Part {
   const sleeves = kept.flatMap((a) => kept.filter((b) => b !== a && near(a, b)).map((b) => aim(k, gaps.some((g) => near(g, a) && near(g, b)) ? wide! : slim!, at(a), sub(at(b), at(a)))));
   // along the ball and a little into it, every other one the other way round
   const ties = kept.filter((_, i) => i % 3 === 0).map((p, i) => { const side = norm(cross(up, p)), way = i % 2 ? side : sub([0, 0, 0], side); return aim(k, k.cylinder(tr, tl, { segments: segments / 2 }), at(p), sub(way, p)); });
-  return k.part("carbon_black", ...rods, ...sleeves, ...ties, ...kept.map((p) => k.translate(knot, at(p))));
+  // in their picture: from the right side to the left, not quite straight, so that the smear on the left is patchy; and by how far each place faces up
+  const across = c.p("cage.wide"), [sway, along, rise] = c.arr("cage.smear") as Vec3, soiled = (m: Mesh) => pictured(m, ([x, y, z], [, , faces]) => [y / across + 1 / 2 - sway * (1 + Math.sin(x * along + z * rise)), (1 - faces) / 2]);
+  return k.part("cage_used", ...[...rods, ...sleeves, ...ties, ...kept.map((p) => k.translate(knot, at(p)))].map(soiled));
 }
 
 export const components: GroupModule["components"] = { C_cage: cage };

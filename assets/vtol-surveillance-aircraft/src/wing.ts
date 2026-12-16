@@ -4,7 +4,7 @@ import type { Ctx, GroupModule } from "../../../generator/assemble.ts";
 import type { Mesh, Part } from "../../../generator/kit.ts";
 import type { Vec2, Vec3 } from "../../../generator/math.ts";
 import { lamp } from "../../../generator/lens.ts";
-import { aim } from "../../../generator/skin.ts";
+import { aim, ringOf } from "../../../generator/skin.ts";
 import { inHinge, piece, point, type Hinge, type Wing } from "../../../generator/wing.ts";
 import { isLeft, laid, onSide, x } from "./lib/place.ts";
 import { outer, tailFront } from "./lib/planform.ts";
@@ -51,7 +51,10 @@ function tail(c: Ctx): Part[] {
   const [radius, length] = list(c, "tail.ridge") as Vec2, [behind, flash] = list(c, "tail.flash") as Vec2, front = tailFront(c) + r.swept, top = c.p("boom.high") + r.high, base = top + radius / 2, high = c.p("layout.height") - base;
   const light = lamp(k, flash, high, c.p("tail.ridge_corners")), on = (m: Mesh) => k.translate(m, [x(c, front + behind), 0, base]);
   const s = servo(c, r.wing, c.p("tail.servo_out") * r.long), rod = r.raised(s.rod); right.push(r.raised(s.hump));
-  return [k.part("frame_black", rod, k.mirrorY(rod)), k.part(SHELL, ...right, ...right.map((m) => k.mirrorY(m))), k.part(YELLOW, laid(c, k.cylinder(radius, length, { segments: c.p("tail.ridge_corners"), bevel: radius / 3 }), front, 0, top), on(light.rings)), k.part("lamp_white", on(light.glass))];
+  // the foot: a flat shoe the panel sits in, ahead of its flap, and two collars round the boom
+  const [from0, to0, deep, more] = list(c, "tail.shoe") as [number, number, number, number], off = c.p("tail.off"), thick = c.p("tail.thick") + 2 * more, bevel = more / 2, shoe = r.raised(k.translate(k.box(to0 - from0, deep, thick, { bevel }), [-(from0 + to0) / 2, off + deep / 2, -thick / 2])), [wide, proud] = list(c, "tail.collar") as Vec2;
+  const collars = [from0, to0 - wide].map((back) => laid(c, ringOf(k, c.p("boom.radius") + proud / 8, c.p("boom.radius") + proud, 0, wide, 2 * c.p("tail.ridge_corners"), proud / 4), tailFront(c) + back, -c.p("boom.out"), c.p("boom.high"))), feet = [shoe, ...collars];
+  return [k.part("frame_black", rod, k.mirrorY(rod), ...feet, ...feet.map((m) => k.mirrorY(m))), k.part(SHELL, ...right, ...right.map((m) => k.mirrorY(m))), k.part(YELLOW, laid(c, k.cylinder(radius, length, { segments: c.p("tail.ridge_corners"), bevel: radius / 3 }), front, 0, top), on(light.rings)), k.part("lamp_white", on(light.glass))];
 }
 function tailFlap(c: Ctx): Part[] {
   const k = c.kit, r = roof(c), [from, to] = list(c, "tail.flap") as Vec2, gap = c.p("aileron.gap"), pos = [x(c, tailFront(c) + r.swept * from + c.p("tail.axis") * c.p("tail.chord")), -r.out * (1 - from), c.p("boom.high") + r.high * from] as [number, number, number];
