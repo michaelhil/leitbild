@@ -84,16 +84,16 @@ describe('Roles a Pack derives at compile', () => {
     expect(blank.message).toStartWith('derived_role_invalid: Pack fixture derives the role crew:blank, which is not a valid role: label ')
   })
 
-  test('may be bundled by a declared preset, whose members compile checks against the declared and derived roles', async () => {
+  test('are bundled by a preset only as things a person may play; a preset id may not repeat one', async () => {
     const withPresets = (presets: ReadonlyArray<{ readonly id: string; readonly label: string; readonly roles: ReadonlyArray<string> }>) =>
       ({ ...withCrews(roleRunDefinition, [{ roleId: 'dispatch', crews: ['alpha', 'bravo'] }]), rolePresets: presets })
-    const compiled = await compileWithRolePacks(withPresets([{ id: 'crews', label: 'All crews', roles: ['dispatch', 'crew:alpha', 'crew:bravo'] }]), [derivingPack()])
-    expect(runRolesOf(compiled)?.presets).toEqual([{ id: 'crews', label: 'All crews', roles: ['dispatch', 'crew:alpha', 'crew:bravo'] }])
-    // The Definition alone cannot know the derived roles, so it accepts a member it does not declare; compile refuses one nobody derives.
-    const ghost = withPresets([{ id: 'crews', label: 'All crews', roles: ['crew:alpha', 'crew:ghost'] }])
-    expect(scenarioDefinitionSchema.safeParse(ghost).success).toBe(true)
-    const refused = await issueOf(compileWithRolePacks(ghost, [derivingPack()]))
-    expect([refused.path, refused.message]).toEqual([['rolePresets', 0, 'roles', 1], 'role preset names an undeclared role: crew:ghost'])
+    // A preset plays roles of the scene, or things a person may play (a dispatch group, groups.test.ts). A role a plugin
+    // derives from its configuration alone is neither, so the scene cannot name it, and a preset naming it is refused as
+    // the scene is saved, though the Definition's own words accept it.
+    const crews = withPresets([{ id: 'crews', label: 'All crews', roles: ['dispatch', 'crew:alpha', 'crew:bravo'] }])
+    expect(scenarioDefinitionSchema.safeParse(crews).success).toBe(true)
+    expect(await compileWithRolePacks(crews, [derivingPack()]).then(() => 'compiled', (error: Error) => error.message))
+      .toBe('This scene cannot be saved yet: roles.crews: plays is a list of other roles, or of things a person may play')
     // A preset's id may not repeat a derived role's id either.
     const clash = await issueOf(compileWithRolePacks(withPresets([{ id: 'crew:alpha', label: 'Alpha', roles: ['dispatch'] }]), [derivingPack()]))
     expect([clash.path, clash.message]).toEqual([['rolePresets', 0, 'id'], 'role preset id is already a role id: crew:alpha'])

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { geoPointFromLonLat, nowIso, runRolesOf, type ObjectId, type OperationalObject, type PackId, type RunRoles } from '../src/core/model/index.ts'
+import { geoPointFromLonLat, nowIso, runRolesOf, type ObjectId, type OperationalObject, type PackId, type RunRoles, type ScenarioRole, type ScenarioRolePreset, type ScenarioSide } from '../src/core/model/index.ts'
 import { createActivePackViews } from '../src/core/packs/active-views.ts'
 import { createPackPresentationComposer } from '../src/core/packs/presentation-composer.ts'
 import { createWorldPackDescriptor, emptyPackScenarioConfigSchema, type PackObjectPresentationContext, type WorldPack } from '../src/core/packs/protocol.ts'
@@ -22,7 +22,6 @@ import {
   type RoleDialogDraft,
 } from '../src/ui/roles/role-dialog.ts'
 import { hiddenRolesStorageKey, readStoredHiddenRoles, writeStoredHiddenRoles, type RoleSetStorage } from '../src/ui/roles/role-session.ts'
-import { compileWithRolePacks, openRunDefinition, roleAwareFixturePack } from './fixtures/role-runs.ts'
 
 /**
  * The role dialog (owner amendment A9, item 4, generic over any Pack's
@@ -30,26 +29,26 @@ import { compileWithRolePacks, openRunDefinition, roleAwareFixturePack } from '.
  * and roles without a category as one-tap rows; the roles of one chosen side.
  */
 
-/** A test Pack deriving one category-bearing role per group, as a role-aware Pack derives roles at compile. */
-const groupsPack = (groups: ReadonlyArray<{ readonly id: string; readonly label: string; readonly category: string; readonly side?: string }>): WorldPack => ({
-  ...roleAwareFixturePack,
-  scenarioRoles: (_config, context) => groups.map(group => ({
+/**
+ * A Run's role declaration as compile gives it: its declared roles, then one category-bearing operator role for each group
+ * a role-aware Pack derives them from (groups.test.ts, derived-roles.test.ts), seeing the group's side when the Run has
+ * sides; its presets, which may bundle both; and its sides. The dialog reads only this.
+ */
+const declaration = (
+  source: { readonly roles: ReadonlyArray<ScenarioRole>; readonly rolePresets?: ReadonlyArray<ScenarioRolePreset>; readonly sides?: ReadonlyArray<ScenarioSide> },
+  groups: ReadonlyArray<{ readonly id: string; readonly label: string; readonly category: string; readonly side?: string }>,
+): RunRoles => runRolesOf({
+  ...source,
+  roles: [...source.roles, ...groups.map(group => ({
     id: `group:${group.id}`,
     label: group.label,
     class: 'operator' as const,
     category: group.category,
-    ...(context.sides.length === 0 || group.side === undefined ? {} : { sees: [group.side] }),
-  })),
-})
+    ...(source.sides === undefined || group.side === undefined ? {} : { sees: [group.side] }),
+  }))],
+})!
 
-/** The role declaration of a compiled Definition, whose presets bundle declared and derived roles. */
-const compiledRoles = async (definition: Record<string, unknown>, pack: WorldPack): Promise<RunRoles> => {
-  const declaration = runRolesOf(await compileWithRolePacks({ ...openRunDefinition, id: 'dialog-run', title: 'Dialog run', packs: [{ id: 'fixture', config: {}, items: [] }], ...definition }, [pack]))
-  if (declaration === null) throw new Error('The dialog fixture declares roles')
-  return declaration
-}
-
-const sided = await compiledRoles({
+const sided = declaration({
   sides: [
     { id: 'north', label: 'North', colour: '#1565c0' },
     { id: 'south', label: 'South', colour: '#c62828' },
@@ -63,21 +62,21 @@ const sided = await compiledRoles({
     { id: 'north-solo', label: 'North solo', roles: ['north-desk', 'group:n-haul', 'group:n-guard'] },
     { id: 'south-solo', label: 'South solo', roles: ['south-desk', 'group:s-haul'] },
   ],
-}, groupsPack([
+}, [
   { id: 'n-haul', label: 'North haulers', category: 'Haulers', side: 'north' },
   { id: 'n-guard', label: 'North guards', category: 'Guards', side: 'north' },
   { id: 'n-haul-2', label: 'North haulers 2', category: 'Haulers', side: 'north' },
   { id: 's-haul', label: 'South haulers', category: 'Haulers', side: 'south' },
-]))
-const unsided = await compiledRoles({
+])
+const unsided = declaration({
   roles: [
     { id: 'desk', label: 'Desk', class: 'operator' },
     { id: 'control', label: 'Control', class: 'controller' },
   ],
-}, groupsPack([
+}, [
   { id: 'a', label: 'Crew A', category: 'Crews' },
   { id: 'b', label: 'Crew B', category: 'Crews' },
-]))
+])
 
 const model = (declaration: RunRoles, draft: RoleDialogDraft, held: ReadonlyArray<string> = [], mode: 'join' | 'switch' = 'switch') =>
   roleDialogModel(declaration, draft, { mode, held, holders: { 'group:n-haul': 2 } })
