@@ -1,7 +1,7 @@
 // One way to read components: a library and the plugins of a program answer what a scene is checked with and brought to
-// today with. Test components and test plugins only.
+// today with: test components and test plugins, and the shared folder as it is read.
 import { expect, test } from 'bun:test'
-import { answers, component, faults, today, type Comp, type Finding, type Library, type Plugin, type Scene } from '../src/index.ts'
+import { answers, component, COMMON, faults, read, today, type Comp, type Finding, type Library, type Plugin, type Scene, type Settings } from '../src/index.ts'
 
 const origin = { made: 'person', class: 'invented', evidence: 'a test' }
 const library = (raw: Record<string, object>): Library => {
@@ -86,4 +86,13 @@ test("a scene is brought to today's names by them: a component asked by an earli
   expect(read.renamed).toEqual(['t: table is desk now'])
   expect(read.scene.parts.t).toEqual({ is: 'desk', set: { finish: 'light' } })
   expect(faults(read.scene, app)).toEqual([])
+})
+
+test('the shared components, read from their folder: another scene on a screen names its program and its scene', () => {
+  const shared = answers(read([COMMON]))
+  expect(shared.findings).toEqual([])
+  expect(shared.settings!('another-scene')).toEqual({ app: { holds: 'text', label: 'Program' }, item: { holds: 'text', label: 'Scene' } })
+  const room = (set: Settings): Scene => ({ format: 'scene/1', id: 'room', label: 'Room', conditions: {}, parts: { shown: { is: 'another-scene', label: 'Supply run', set } } })
+  expect(faults(room({ app: 'world', item: 'supply-run' }), shared)).toEqual([])
+  expect(faults(room({ app: 'world', run: 'r-1' }), shared).map(f => f.code + ' ' + f.where)).toEqual(['not-offered parts.shown.set.run'])
 })
