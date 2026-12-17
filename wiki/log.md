@@ -3484,3 +3484,9 @@ longer has goes from the scene, that alone, and is said.
   rose from 8.5 % to 19 % of the picture for a machine with a lever of the guest's own or pictures (measured 18.3 % at 740 × 727).
 - Tested: `tools/drive-input.test.ts` (25), `simulations/wheel-loading/model.test.ts`, lessons, ground and flight (264 together); `tools/component-drive-check.ts` on all three kinds of machine, with two fingers at once,
   a finger with W held, the held Brake, and the guest lesson's left stick. Pictures for the owner: `work/loader-simple-shots/` (not committed).
+
+## 2026-12-17 · Wheel loader: the synthesised sounds are taken out again (deferred)
+
+- The owner listened and rejected them ("they all sound like white noise or musical instruments"), then: "defer sound work". The merge of
+  the blows, scrape, breath and the readings behind them is reverted on this branch; the loader keeps the sounds it had. Kept for later on
+  branch `loader-sounds`; why and what next: [sound and voice of a driven machine](50-implementation/sound-and-voice.md).

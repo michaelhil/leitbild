@@ -1,12 +1,14 @@
 ---
 title: Sound and voice of a driven machine
 tldr: How a machine that is driven in the browser is heard (engine, wheels, gravel, hits, scraping, horn, reversing signal) and how its operator reacts aloud. Everything is made by the browser from the run's readings, with no sound files, by one mechanism that knows no machine. The owner's bar is subtle and natural. This page says how it was done, why, how it is tested, and how to extend it.
-status: living
+status: deferred
 updated: 2026-12-17
 tags: [sound, voice, simulation, viewer, wheel-loader, driving]
 ---
 
 # Sound and voice of a driven machine
+
+> **Deferred (owner, 2026-12-17).** The owner listened to the synthesised blows, scrape, breath and shift sounds and rejected them: "they are nowhere near metallic bumping or scraping sounds. they all sound like white noise or musical instruments", then "defer sound work". None of it was released: the code is kept on branch `loader-sounds` (c4702a5), and the live loader keeps its old sounds. **Lesson:** sounds built from tones and noise can measure right and still sound fake; real metal on metal is rattly and gritty. The next way is real recordings, varied by pitch and level and driven by how hard the blow was and what it struck. A checked shortlist (14 Freesound files, 44.6 MB, mostly CC0; downloading needs a Freesound account the owner creates) is in `work/loader-sounds/recordings-candidates.md`. The rest of this page describes the rejected synthesis, kept for its measurements and process.
 
 ## TL;DR
 
