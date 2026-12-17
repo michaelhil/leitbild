@@ -6,7 +6,7 @@ import type { Told, Written as Stored } from "./components/src/written.ts";
 import { contentShapeOk } from "./room-content.ts";
 import { aimsOf, reachesOf } from "./person-aims.ts";
 import { ROOM, SCENE_FORMAT, type SceneDoc } from "./scene.ts";
-import { drawnBy } from "./scene-reader.ts";
+import { DRAWN, drawnBy, SHOWN } from "./scene-reader.ts";
 
 type Raw = Record<string, any>;
 /** Synergon's texts about a room, kept beside it: its design decisions, and which run of another scene plays on its screens
@@ -20,11 +20,6 @@ export interface Texts { readonly design?: Raw; readonly runs?: Raw;
 /** What is told about a room: how often it was edited (its version) and Synergon's texts. The scene's name is its
  *  arrangement's id and nowhere else (shared/components/src/written.ts). */
 export type Beside = Told<Texts>
-
-/** The components Synergon draws itself, from their settings and not from a model. */
-export const DRAWN = ["room", "wall", "door", "window", "workstation", "person", "cable-way", "another-scene", "web-page"] as const;
-/** A source of content stands among the things, without a place, and a screen points at it; its name may not meet a thing's. */
-const SHOWN = "shown.";
 
 const some = (key: string, x: object | undefined) => x !== undefined && Object.keys(x).length > 0 ? { [key]: x } : {};
 /** "desk@2" is the desk in its second edition: the same thing otherwise set (a dark top, a larger screen), and no older

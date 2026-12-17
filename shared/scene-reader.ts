@@ -31,7 +31,9 @@ export interface RoomView {
 
 /** How a source of content is named among the things. */
 export const SHOWN = "shown.";
-const FIRST = "1", NOT_ASSETS = new Set(["room", "wall", "door", "window", "workstation", "person", "cable-way", "another-scene", "web-page"]);
+/** The components Synergon draws itself, from their settings and not from a model; every other thing is an asset. */
+export const DRAWN = ["room", "wall", "door", "window", "workstation", "person", "cable-way", "another-scene", "web-page"] as const;
+const FIRST = "1", NOT_ASSETS = new Set<string>(DRAWN);
 const set = (p: Placed) => ((p.part as unknown as Thing).set ?? {}) as Raw, label = (p: Placed) => (p.part as unknown as Thing).label;
 /** How far apart the two faces of a shared wall may lie, and how much its ends may miss each other, metres. */
 const APART = 1, MEETS = 0.01;

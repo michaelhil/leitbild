@@ -29,8 +29,6 @@ export function takeBack({ arranged, told: { version, ...texts } }: Written, bac
   return structuredClone({ arranged: back.edits.reduce(apply, arranged),
     told: { version, ...(full(design) && { design }), ...(full(runs) && { runs }), ...(full(waiting) && { waiting }), ...(full(unread) && { unread: unread as unknown as { content: unknown } }) } });
 }
-/** The scene without a thing and what stands in it: its cables go with it, and its lamps and pictures, which are its settings. */
-export function without({ arranged, told }: Written, id: string): Written { return structuredClone({ arranged: apply(arranged, { remove: [id] }), told }); }
 /** A stored way back, read leniently: one of an earlier release, or none, is kept and never offered. */
 export const isBack = (x: unknown): x is Back => plain(x) && Array.isArray(x.edits) && plain(x.touched) && ["whole", "needs", "written"].every(k => Array.isArray((x.touched as Table)[k])) && plain((x.touched as Table).set);
 

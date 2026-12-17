@@ -5,16 +5,17 @@ import { limitViolation, type JointValue } from "../shared/pose.ts";
 import { doorClearance, footprint } from "../shared/room-geometry.ts";
 import { clean, NEXT_DOOR_DEPTH, nullWithoutRule, openingLabel, resizeRoom, ROOM_RULES, roomShape, roomWalls, shapeProblems, wallWords, type RoomPatch } from "../shared/room-shape.ts";
 import { inNames, inPlaces, roomHolding, viewScene, withRoom, type RoomView } from "../shared/scene-reader.ts";
-import { FLOOR, isAsset, isPerson, PART_ID, plain, PART_ID_MAX, partKind, reserved, room as roomOf, ROOM, SCENE_FORMAT, sceneTree, wallId, type AssetPart, type RoomPart, type SceneDoc, type SceneConnection, type ScenePart, type TrayPart, type WorkstationPart } from "../shared/scene.ts";
-import { ends, IDENTITY, relative } from "../shared/components/src/place.ts";
+import { FLOOR, PART_ID, plain, PART_ID_MAX, partKind, reserved, room as roomOf, ROOM, SCENE_FORMAT, wallId, type AssetPart, type RoomPart, type SceneDoc, type SceneConnection, type TrayPart, type WorkstationPart } from "../shared/scene.ts";
+import { ends, IDENTITY, relative, tree, type At } from "../shared/components/src/place.ts";
 
 import { answers } from "./scene-answers.ts";
-import { toDoc, toScene, unwritten, written, type Written } from "../shared/scene-form.ts";
+import { unwritten, written, type Written } from "../shared/scene-form.ts";
 import { faults, SCENE, type Scene } from "../shared/components/src/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
 import { catalogBuilds, view, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
-import { cablingIn, trayClash, foldedIds, held, idOfKey, keyOf, spotOf, writePerson } from "./scene-edit.ts";
-import { cameOrWent, inTheWay, isBack, standing, takeBack, undoable as free, wayBack, without, type Back } from "./scene-back.ts";
+import { assetThing, cableWay, cablingIn, ceilings, draftOf, firstRoom, foldedIds, held, idOfKey, isAsset, keyOf, linkOf, ownAims, poseOf, setEdition, setPose, spotOf, takeAway, trayClash, writePerson, writtenOf,
+  type Draft, type OpenThing } from "./scene-edit.ts";
+import { cameOrWent, inTheWay, isBack, standing, takeBack, undoable as free, wayBack, type Back } from "./scene-back.ts";
 import { operatorFields,type OperatorPatch } from "../shared/room-person.ts";
 import { roomCommands } from "../shared/room-commands.ts";
 import { editionOf, hasRole, ROOM_PEOPLE_MAX, STANDING, SEATED, seatedAt, roomPoint, effectiveLighting, DEFAULT_LIGHTING, LIGHTING_LIMITS,
@@ -84,8 +85,17 @@ export function sceneView({ arranged, told }: Written, catalog: Pick<RoomCatalog
 }
 /** A placed asset as replies give it: in room coordinates, without its place in the tree; a copy. */
 const bare = ({ parent: _p, path: _q, ...i }: ViewAsset): AssetPlace => ({ ...i, pose: { ...i.pose } });
-/** The view of a command's draft, built fresh every time it is read (DESIGN-v6 section 6). */
+/** The view of a room document: versions, packages and today's library read scenes as such until plan 2b's step 4. */
 export const draftView = (doc: SceneDoc, catalog: Pick<RoomCatalog, "releases">): SceneView => view(doc, catalogBuilds(catalog.releases));
+/** The view of a command's copy of its scene, built fresh every time it is read (DESIGN-v6 section 6). */
+const copyView = (d: Draft, catalog: Pick<RoomCatalog, "releases">): SceneView => viewScene(d.arranged, d.told, catalogBuilds(catalog.releases));
+/** Until the lighting and content commands change the form itself (plan 2b, step 2): their edit, made on the room document
+ *  of a command's copy, and the copy that comes of it. */
+function viaDoc(d: Draft, edit: (doc: SceneDoc) => void): Draft {
+  const doc = unwritten(writtenOf(d));
+  edit(doc);
+  return draftOf(written(doc));
+}
 /** A record of a scene. */
 export function recordOf({ arranged, told }: Written, history: Change[], historyStart?: number): RoomRecord {
   return { arranged, told, history, ...(historyStart !== undefined && { historyStart }) };
@@ -99,17 +109,19 @@ export function newRoom(id: string, name: string, catalog: RoomCatalog, template
     : { room: boxRoom(E.size, E.height, E.door, E.window), assets: [], people: [] };
   const doc = furnishedDoc(id, name, furnished);
   if (template === "demo") for (const [id, label, desk, seat] of demoWorkstations()) workstationOf(doc, id, label, desk, seat);
-  return recordOf(written(doc), []);
+  // each seated person in its seat and the standing ones at the root (writePerson)
+  const d = draftOf(written(doc));
+  for (const p of furnished.people) writePerson(d.arranged, p);
+  return recordOf(writtenOf(d), []);
 }
 /** What a template furnishes, before it is written into a scene of parts: the room part, the placed assets and the people in
  *  the view's shapes, the cabling in the tree's words (planConnections works on it), and the lighting when not the default. */
 interface Furnished { room: RoomPart; assets: AssetPlace[]; people: RoomPerson[]; cabling?: Cabling; lighting?: RoomLighting }
-/** A template's scene of parts: the room, its assets at the root, each seated person in its seat and the standing ones at
- *  the root (writePerson), the trays at the root, the cables as connections and the raised floor on the room. */
+/** A template's scene of parts but its people: the room, its assets at the root, the trays at the root, the cables as
+ *  connections and the raised floor on the room. */
 function furnishedDoc(id: string, name: string, f: Furnished): SceneDoc {
   const doc: SceneDoc = { format: SCENE_FORMAT, id, name, version: 0, parts: { [ROOM]: f.room } };
   for (const i of f.assets) doc.parts[i.id] = { is: editionOf(i.release), label: i.label, at: { pos: [i.x, i.y, 0], turn: i.yaw, frame: FLOOR }, pose: { ...i.pose } } satisfies AssetPart;
-  for (const p of f.people) writePerson(doc, p);
   if (f.cabling) writeTemplateCabling(doc, f.cabling);
   if (f.lighting) doc.lighting = structuredClone(f.lighting);
   return doc;
@@ -866,10 +878,10 @@ function designObject(scene: SceneView, catalog: RoomCatalog, name: string) {
   if (!scene.byId.has(name) && designOf(scene.design)[name]) return name;
   return getAsset(scene, catalog, name).id;
 }
-function storeDesign(draft: SceneDoc, object: string, states: Record<string, DesignState> | null) {
-  const block: Record<string, unknown> = { ...draft.design };
+function storeDesign(d: Draft, object: string, states: Record<string, DesignState> | null) {
+  const block: Record<string, unknown> = { ...d.told.design };
   if (states) block[object] = states; else delete block[object];
-  if (Object.keys(block).length) draft.design = block; else delete draft.design;
+  if (Object.keys(block).length) d.told.design = block; else delete d.told.design;
 }
 function designList(scene: SceneView, catalog: RoomCatalog, part?: string) {
   const only = part === undefined ? undefined : designObject(scene, catalog, part), stored = designOf(scene.design);
@@ -980,13 +992,13 @@ function checkConnection(v: SceneView, catalog: RoomCatalog, connections: Record
     if (!freeFor(others, e.part, e.port, x.p, type.install))
       throw new RoomError("port_in_use", id + ": " + x.i.label + " " + e.port + " already has " + (x.p.wiring === "both" ? "a" + (type.install === "fixed" ? "n installed cable" : " cord") : "a cable") + ".", "Free it with layer.set {\"connections\": {\"<id>\": null}}, or choose another socket.");
 }
-/** layer.connect and layer.set, written into the draft's trays, connections and the room's raised floor directly; the caller
- *  records the change under the layer's key. Everything is checked before anything is written: `admit` sees the ids of the
- *  trays layer.set writes, after the cabling's own checks (and may refuse one). */
-function layerEdit(draft: SceneDoc, catalog: RoomCatalog, wire: RoomWire, admit: (trays: string[]) => void) {
+/** layer.connect and layer.set, written into the copy's cable ways, connections and the first room's raised floor directly;
+ *  the caller records the change under the layer's key. Everything is checked before anything is written: `admit` sees the
+ *  ids of the trays layer.set writes, after the cabling's own checks (and may refuse one). */
+function layerEdit(draft: Draft, catalog: RoomCatalog, wire: RoomWire, admit: (trays: string[]) => void) {
   const a = structuredClone(wire.args ?? {}) as LayerArgs;
   layerName(a);
-  const v = draftView(draft, catalog), now = cablingIn(draft);
+  const v = copyView(draft, catalog), now = cablingIn(draft.arranged);
   if (wire.id === "layer.set") {
     // the raised floor is the first room's only: another room's is refused, and with several rooms a change of it names the
     // first; trays and connections are the scene's
@@ -1010,13 +1022,13 @@ function layerEdit(draft: SceneDoc, catalog: RoomCatalog, wire: RoomWire, admit:
     for (const [id, c] of given.connections) if (c !== null) checkConnection(v, catalog, connections, id, c);
     admit(given.trays.filter(([, t]) => t !== null).map(([k]) => k));
     // written into the tree: a tray kept in its place, a new one at the end of the root, a removed one gone
-    const room = roomOf(draft);
-    if (room) { if (raised_floor) room.raised_floor = raised_floor; else delete room.raised_floor; }
-    for (const [id] of given.trays) { if (Object.hasOwn(trays, id)) draft.parts[id] = trays[id]!; else delete draft.parts[id]; }
-    const stored = { ...draft.connections };
-    for (const [id] of given.connections) { if (Object.hasOwn(connections, id)) stored[id] = connections[id]!; else delete stored[id]; }
-    if (Object.keys(stored).length) draft.connections = stored; else delete draft.connections;
-    return { cabling: summary(draftView(draft, catalog), catalog) };
+    const room = firstRoom(draft.arranged), parts = draft.arranged.parts;
+    if (room) { const { raised_floor: _, ...set } = room.set ?? {}; room.set = { ...set, ...(raised_floor && { raised_floor }) }; }
+    for (const [id] of given.trays) { if (Object.hasOwn(trays, id)) parts[id] = cableWay(trays[id]!); else delete parts[id]; }
+    const stored = { ...draft.arranged.connections };
+    for (const [id] of given.connections) { if (Object.hasOwn(connections, id)) stored[id] = linkOf(connections[id]!); else delete stored[id]; }
+    if (Object.keys(stored).length) draft.arranged.connections = stored; else delete draft.arranged.connections;
+    return { cabling: summary(copyView(draft, catalog), catalog) };
   }
   // layer.connect: one connection between two named ports, or every unconnected port of an asset (optionally only to `to`)
   if (a.from === undefined) throw invalid("Give from: an asset, or {part, port}.");
@@ -1043,8 +1055,8 @@ function layerEdit(draft: SceneDoc, catalog: RoomCatalog, wire: RoomWire, admit:
     made = plan.connections; skipped = plan.skipped;
     for (const c of Object.values(made)) { if (a.carrier && CABLE_TYPES[a.carrier]!.system === CABLE_TYPES[c.carrier]!.system) c.carrier = a.carrier; if (a.via?.length && CABLE_TYPES[c.carrier]!.install === "fixed") c.via = a.via; }
   }
-  if (Object.keys(made).length) draft.connections = { ...draft.connections, ...made };
-  const after = draftView(draft, catalog), view = cablingView(after, catalog);
+  if (Object.keys(made).length) draft.arranged.connections = { ...draft.arranged.connections, ...Object.fromEntries(Object.entries(made).map(([id, c]) => [id, linkOf(c)])) };
+  const after = copyView(draft, catalog), view = cablingView(after, catalog);
   return { connected: view.connections.filter(c => Object.hasOwn(made, c.id)), skipped, problems: view.problems.filter(p => Object.hasOwn(made, p.subject)), cabling: summary(after, catalog) };
 }
 /** Refuses a plan that could connect nothing, with the reason (F6 of the step 5 rehearsal): an asset with no ports, or a
@@ -1410,28 +1422,29 @@ type Args = {
 const partKey = (id: string) => "part/" + id;
 /** Which floor a part added without a place is looked for on, in words: a free place is looked for in the first room only. */
 const freeFloor = (scene: Pick<SceneView, "rooms">) => !scene.rooms.length ? "The scene has no room, so no free place" : scene.rooms.length > 1 ? "The first room has no free place" : "The room has no free place";
-const labelOf = (part: ScenePart, id: string) => (part as { label?: unknown }).label as string | undefined ?? id;
-/** A part named by an agent: its exact id, else a workstation by its label, else an asset as getAsset finds it. */
-function partNamed(doc: SceneDoc, scene: SceneView, catalog: RoomCatalog, name: string) {
-  const exact = spotOf(doc, name);
+const labelOf = (t: OpenThing, id: string) => t.label ?? id;
+/** A thing named by an agent: its exact id, else a workstation by its label, else a person by its label, else an asset as
+ *  getAsset finds it. */
+function partNamed(scene: { parts: Draft["arranged"]["parts"] }, v: SceneView, catalog: RoomCatalog, name: string) {
+  const exact = spotOf(scene, name);
   if (exact) return exact;
-  const q = fold(name), stations = [...sceneTree(doc).parts.values()].filter(x => x.kind === "workstation" && (fold(x.label ?? "") === q || fold(x.id) === q));
-  if (stations.length === 1) return spotOf(doc, stations[0]!.id)!;
-  const person = scene.people.filter(p => fold(p.label) === q);
-  if (person.length === 1) return spotOf(doc, person[0]!.id)!;
-  return spotOf(doc, getAsset(scene, catalog, name).id)!;
+  const q = fold(name), stations = [...tree(scene.parts).parts.values()].filter(x => x.is === "workstation" && (fold(x.label ?? "") === q || fold(x.id) === q));
+  if (stations.length === 1) return spotOf(scene, stations[0]!.id)!;
+  const person = v.people.filter(p => fold(p.label) === q);
+  if (person.length === 1) return spotOf(scene, person[0]!.id)!;
+  return spotOf(scene, getAsset(v, catalog, name).id)!;
 }
 /** The assets a workstation holds, for a refusal that names them. */
-const assetsOf = (part: ScenePart) => held(part).filter(h => isAsset(h.part)).map(h => h.id);
-function notWorkstation(part: ScenePart, id: string, what: string) {
-  if (partKind(part) === "workstation") throw new RoomError("workstation", labelOf(part, id) + " is a workstation: " + what + " one of its assets (" + assetsOf(part).join(", ") + ").", "Name the desk or the seat by its id.");
+const assetsOf = (t: OpenThing) => held(t).filter(h => isAsset(h.thing)).map(h => h.id);
+function notWorkstation(t: OpenThing, id: string, what: string) {
+  if (t.is === "workstation") throw new RoomError("workstation", labelOf(t, id) + " is a workstation: " + what + " one of its assets (" + assetsOf(t).join(", ") + ").", "Name the desk or the seat by its id.");
 }
-/** parts.* edits assets and workstations; the room, its walls and openings, trays and people have their own commands. */
-function onlyParts(part: ScenePart, id: string, command: string) {
-  const kind = partKind(part);
-  if (kind === "person") throw new RoomError("person", id + " is a person: " + (command === "parts.remove" ? "remove a person with person.remove" : "move a person with person.set (seat or stand)") + ".", "person.remove {\"person\": \"" + id + "\"} or person.set.");
-  if (kind === "tray") throw new RoomError("tray", id + " is a cable tray: trays are written with layer.set.", "layer.set {\"paths\": {\"" + id + "\": …}}.");
-  if (kind === "room" || kind === "wall" || kind === "door" || kind === "window") throw new RoomError("room", id + " is part of the room: change it with room.set.", "room.set {width, depth, height, outline, walls, openings}.");
+/** parts.* edits assets and workstations; the rooms, their walls and openings, trays and people have their own commands. */
+function onlyParts(t: OpenThing, id: string, command: string) {
+  if (t.is === "person") throw new RoomError("person", id + " is a person: " + (command === "parts.remove" ? "remove a person with person.remove" : "move a person with person.set (seat or stand)") + ".", "person.remove {\"person\": \"" + id + "\"} or person.set.");
+  if (t.is === "cable-way") throw new RoomError("tray", id + " is a cable tray: trays are written with layer.set.", "layer.set {\"paths\": {\"" + id + "\": …}}.");
+  if (t.is === "room" || t.is === "wall" || t.is === "door" || t.is === "window") throw new RoomError("room", id + " is part of the room: change it with room.set.", "room.set {width, depth, height, outline, walls, openings}.");
+  if (t.is === "another-scene" || t.is === "web-page") throw new RoomError("content", id + " is a source of what the screens show: the content commands change it.", "content.list lists the sources; content.show, content.set and content.clear change them.");
 }
 /** The build a use of a release takes: its edition's build of today (catalogBuilds), whatever build `given` names. `given`:
  *  a build pin or an edition ("desk@1"). */
@@ -1441,30 +1454,30 @@ function useOf(catalog: RoomCatalog, given: string): { build: RoomRelease; editi
   return { build: r, edition };
 }
 /** Who looks at or reaches for one of these things, and with what: it goes with the thing, and the default is theirs again. */
-function aimedAt(doc: SceneDoc, ids: ReadonlySet<string>): { person: string; aim: string }[] {
+function aimedAt(d: Draft, ids: ReadonlySet<string>): { person: string; aim: string }[] {
   const at = (t: unknown) => plain(t) && [AIM_TARGETS.ref, AIM_TARGETS.person].some(s => ids.has(t[s.fields[0]] as string));
-  return [...sceneTree(doc).parts.values()].flatMap(({ id, part }) => { const aims = (part as { aims?: unknown }).aims; return isPerson(part as unknown as ScenePart) && !ids.has(id) && plain(aims)
+  return [...tree(d.arranged.parts).parts.values()].flatMap(({ id, is, part, parent }) => { const aims = is === "person" ? ownAims(part as unknown as OpenThing, parent) : undefined; return !ids.has(id) && plain(aims)
     ? [...(at(aims.look) ? ["look"] : []), ...AIM_LIMBS.filter(l => plain(aims[l]) && at((aims[l] as { target?: unknown }).target)).map(l => l.replace("_", " "))].map(aim => ({ person: id, aim })) : []; });
 }
 /** An unused id from a stem: the stem and its suffix, else with a number (from `from`), the stem cut so that the whole keeps
  *  to the id rule's length (the suffix kept, REVIEW-D-2 m-f); never one of the scene's ids (ignoring case), one of `also`
  *  (ids being made in the same edit), a reserved one, one that came or went in the history (`seen`), or one
  *  whose removed object's design decisions are kept. */
-function freeId(doc: SceneDoc, seen: ReadonlySet<string>, stem: string, o: { numbered?: boolean; from?: number; suffix?: string; also?: string[] } = {}) {
-  const taken = foldedIds(doc), suffix = o.suffix ?? "", also = new Set((o.also ?? []).map(x => x.toLowerCase()));
+function freeId(d: Draft, seen: ReadonlySet<string>, stem: string, o: { numbered?: boolean; from?: number; suffix?: string; also?: string[] } = {}) {
+  const taken = foldedIds(d.arranged), suffix = o.suffix ?? "", also = new Set((o.also ?? []).map(x => x.toLowerCase())), design = d.told.design;
   const base = PART_ID.test((stem + suffix).slice(0, PART_ID_MAX)) ? stem : "part";
   const fit = (n: string) => base.slice(0, PART_ID_MAX - suffix.length - n.length) + suffix + n;
-  const free = (id: string) => { const k = id.toLowerCase(); return !taken.has(k) && !also.has(k) && !seen.has(k) && !reserved(id) && !(doc.design && Object.hasOwn(doc.design, id)); };
+  const free = (id: string) => { const k = id.toLowerCase(); return !taken.has(k) && !also.has(k) && !seen.has(k) && !reserved(id) && !(design && Object.hasOwn(design, id)); };
   if (!o.numbered && free(fit(""))) return fit("");
   for (let n = o.from ?? 1; ; n++) if (free(fit("-" + n))) return fit("-" + n);
 }
 /** A new part's id as given: the one rule for ids, unused in the scene ignoring case, not reserved,
  *  not a removed object's kept design decisions. */
-function newId(doc: SceneDoc, id: string) {
+function newId(d: Draft, id: string) {
   if (!PART_ID.test(id) || reserved(id)) throw invalid(id + ": a part's id is a letter, then letters, digits, hyphens or underscores, at most " + PART_ID_MAX + " in all (not room or wall-<n>).");
-  if (foldedIds(doc).has(id.toLowerCase())) throw new RoomError("duplicate_part", "The scene already has a part " + id + " (ids are unique ignoring case).", "Choose an unused id or omit it.");
+  if (foldedIds(d.arranged).has(id.toLowerCase())) throw new RoomError("duplicate_part", "The scene already has a part " + id + " (ids are unique ignoring case).", "Choose an unused id or omit it.");
   // a removed object's design decisions are kept for its Undo: a new object never takes them over
-  if (doc.design && Object.hasOwn(doc.design, id)) throw new RoomError("duplicate_part", "Design decisions of a removed object " + id + " are kept.", "Choose another id, or discard them with design.set {\"object\": \"" + id + "\", \"to\": \"open\"}.");
+  if (d.told.design && Object.hasOwn(d.told.design, id)) throw new RoomError("duplicate_part", "Design decisions of a removed object " + id + " are kept.", "Choose another id, or discard them with design.set {\"object\": \"" + id + "\", \"to\": \"open\"}.");
   return id;
 }
 /** What waits for a thing that has gone, or for a port or a view it does not offer (a cable, a tray's name, a picture): no fault
@@ -1481,9 +1494,9 @@ const roomNameOf = (r: Pick<RoomView, "label">, k: number) => r.label ?? (k === 
 const roomKey = (id: string) => id === ROOM ? ROOM : ROOM + "/" + id;
 /** The scene's tree after an edit, against the form's rules, what the library of today offers (the package's faults) and
  *  every room's shape (m-c: every edit, room.set included). */
-function checkTree(doc: SceneDoc, catalog: RoomCatalog) {
-  const form = formProblems(doc), problems = form.length ? form
-    : [...new Set([...faults(toScene(doc).scene, answers(catalog)).filter(f => !WAITING.has(f.code)).map(f => f.text), ...roomProblems(draftView(doc, catalog).rooms)])];
+function checkTree(d: Draft, catalog: RoomCatalog) {
+  const w = writtenOf(d), form = formProblems(unwritten(w)), problems = form.length ? form
+    : [...new Set([...faults(w.arranged, answers(catalog)).filter(f => !WAITING.has(f.code)).map(f => f.text), ...roomProblems(viewScene(w.arranged, w.told, catalogBuilds(catalog.releases)).rooms)])];
   if (problems.length) throw new RoomError("invalid_scene", "The scene would break its rules: " + problems.slice(0, 3).join("; ") + ".", "Read state; change the edit so that the scene stays well formed.");
 }
 
@@ -1519,9 +1532,9 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       const several = scene.rooms.length > 1, doors = scene.rooms.flatMap((r, k) => r.floor.openings.filter(o => o.kind === "door" && r.own.includes(o.wall.id)).map(door => ({ door, r, k })));
       const named = a.door === undefined ? doors : doors.filter(o => o.door.id === a.door);
       if (!named.length) throw new RoomError("unknown_door", (several ? "The scene has no door " : "The room has no door ") + a.door + "; its doors are " + (doors.map(o => o.door.id).join(", ") || "none") + ".", "Name a door by its id, or leave door out.");
-      const s = partNamed(unwritten(record), scene, catalog, a.part);
-      notWorkstation(s.part, s.id, "measure");
-      onlyParts(s.part, s.id, wire.id);
+      const s = partNamed(record.arranged, scene, catalog, a.part);
+      notWorkstation(s.thing, s.id, "measure");
+      onlyParts(s.thing, s.id, wire.id);
       const asset = getAsset(scene, catalog, s.id), each = named.map(({ door, r, k }) => ({ door: door.id, name: openingLabel(door), wall: wallWords(door.wall, r.floor.walls), ...(several && { room: roomNameOf(r, k) }), ...doorClearance(door, scene.assets, asset, catalog.releases) }));
       const nearest = each.reduce((best, c) => c.metres < best.metres ? c : best);
       return reply(a.door === undefined ? { ...nearest, doors: each } : nearest);
@@ -1556,10 +1569,10 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     }
   }
 
-  // Every edit works on a copy of the scene of parts, and reads it through its view, built fresh each time (dv).
-  const before = unwritten(record);
-  let draft = structuredClone(before);
-  const dv = () => draftView(draft, catalog);
+  // Every edit changes a copy of what is arranged and told, and reads it through its view, built fresh each time (dv); the
+  // way back is worked out from the scenes before and after (scene-back.ts).
+  let draft = draftOf(record);
+  const was = writtenOf(draft), dv = () => copyView(draft, catalog);
   let key: string, undoes: number | undefined;
   let result: unknown, keys:string[] | undefined;
   if (wire.id === "undo") {
@@ -1579,10 +1592,10 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     }
     key = target.key; undoes = target.version; keys = target.keys;
     guard(record, wire.expectedVersion, keys ?? [key]);
-    try { draft = unwritten(takeBack(record, target.back)); }
+    try { draft = draftOf(takeBack(record, target.back)); }
     catch (e) { throw new RoomError("undo_unavailable", "The scene no longer holds what this edit changed: " + (e instanceof Error ? e.message : String(e)) + ".", "Read state for what the scene holds now."); }
     // rule 7 on undo: never a workstation without an asset (DESIGN-v7 m5)
-    for (const x of sceneTree(draft).parts.values()) if (x.kind === "workstation" && !assetsOf(x.part as unknown as ScenePart).length)
+    for (const x of tree(draft.arranged.parts).parts.values()) if (x.is === "workstation" && !assetsOf(x.part as unknown as OpenThing).length)
       throw new RoomError("occupied", "Undo would leave " + (x.label ?? x.id) + " without an asset.", "Undo the edits of its assets first, or remove the workstation.");
     checkTree(draft, catalog);
     const f = dv();
@@ -1596,13 +1609,14 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     if (ctx.publicExample) throw new RoomError("content_not_here", "Live screen content is not available in the shared example. Open your own demo, or make a workspace.", "Use demo.open or workspace.create, then show content there.");
     if (wire.id === "content.set" && wire.expectedVersion === undefined) throw invalid("content.set needs expectedVersion");
     key = "content"; guard(record, wire.expectedVersion, [key]);
-    result = contentEdit(draft, dv(), catalog, wire, ctx);
+    const v = dv();
+    draft = viaDoc(draft, doc => { result = contentEdit(doc, v, catalog, wire, ctx); });
   } else if (wire.id === "layer.connect" || wire.id === "layer.set") {
     const layer = layerName(wire.args as LayerArgs);
     key = layerKey(layer); guard(record, wire.expectedVersion, [key]);
     result = layerEdit(draft, catalog, wire, trays => {
-      // a new tray takes no id another part holds
-      const clash = trayClash(draft, trays);
+      // a new tray takes no id another thing holds
+      const clash = trayClash(draft.arranged, trays);
       if (clash) throw new RoomError("duplicate_part", "The scene already has a part " + clash.id + ": the tray " + clash.tray + " needs an id of its own (ids are unique ignoring case).", "Choose another tray id.");
     });
     checkTree(draft, catalog);
@@ -1619,7 +1633,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     guard(record, wire.expectedVersion, items.map(i => partKey(i.id)));
     const changed = items.filter(i => Object.keys(i.pose).length);
     keys = changed.map(i => partKey(i.id)); key = POSES;
-    for (const i of changed) (spotOf(draft, i.id)!.part as AssetPart).pose = {};
+    for (const i of changed) setPose(spotOf(draft.arranged, i.id)!.thing, {});
     result = { reset: changed.map(i => i.id) };
   } else if (wire.id === "lighting.set") {
     key = "lighting"; guard(record, wire.expectedVersion, [key]);
@@ -1643,9 +1657,9 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       Object.assign(next.lamps, patch.lamps);
     }
     validateLighting(next, first?.room.height ?? Infinity, first?.room);
-    draft.lighting = next; result = { lighting: next };
+    draft = viaDoc(draft, doc => { doc.lighting = next; }); result = { lighting: next };
     // A live value (a simulation's): stored and sent to every viewer, but no revision and no undo entry.
-    if ((wire.args as { live?: boolean }).live) return { record: isDeepStrictEqual(before.lighting ?? null, next) ? record : recordOf(written(draft), record.history, record.historyStart), result, recorded: null, live: true };
+    if ((wire.args as { live?: boolean }).live) return { record: isDeepStrictEqual(unwritten(record).lighting ?? null, next) ? record : recordOf(writtenOf(draft), record.history, record.historyStart), result, recorded: null, live: true };
   } else if (wire.id === "room.set") {
     const { room: named, label, ...patch } = wire.args as RoomPatch & { room?: string; label?: string | null };
     const v = roomNamed(scene, named), k = scene.rooms.indexOf(v), name = roomNameOf(v, k);
@@ -1672,13 +1686,12 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     if ("problem" in placed) throw invalid(placed.problem);
     const resized = resizeRoom(v.room, placed.patch);
     if ("problem" in resized) throw invalid(inNames(v, resized.problem));
-    const s = toScene(draft);
-    draft = toDoc(withRoom(s.scene, v.id, resized.room, cameOrWent(record.history)), s.beside);
+    draft.arranged = withRoom(draft.arranged, v.id, resized.room, cameOrWent(record.history));
     let called = v.label;
     if (label !== undefined) {
       try { called = label === null ? undefined : cleanName(label); } catch (e) { throw invalid(String(e)); }
-      const p = draft.parts[v.id] as RoomPart;
-      if (called === undefined) delete p.label; else p.label = called;
+      const t = draft.arranged.parts[v.id]!;
+      if (called === undefined) delete t.label; else t.label = called;
     }
     const hung = scene.lighting?.ceiling.height;
     if (k === 0 && typeof hung === "number" && hung > resized.room.height) throw invalid("The ceiling lights hang at " + hung + " m, above the new room height. Lower them first with lighting.set, or set their height to null (under the ceiling).");
@@ -1706,25 +1719,26 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     try { called = label === undefined ? undefined : cleanName(label); } catch (e) { throw invalid(String(e)); }
     // its door, in the shared wall, placed from the holder's side as room.set places a door without an offset (unless the
     // wall has one); then the room, its other walls under names of their own
-    let s = toScene(draft), door = holder.openings.find(o => o.kind === "door" && o.wall.id === beyond)?.id;
+    let door = holder.openings.find(o => o.kind === "door" && o.wall.id === beyond)?.id;
     if (door === undefined) {
       door = freeId(draft, seen, "door", { numbered: true });
       const placed = inPlaces(holder, { openings: { [door]: { kind: "door", wall: beyond } } }), resized = "problem" in placed ? placed : resizeRoom(holder.room, placed.patch);
       if ("problem" in resized) throw new RoomError("no_door", "A door does not fit " + beyond + ": " + inNames(holder, resized.problem), "Add the room beyond a longer wall.");
-      s = { ...s, scene: withRoom(s.scene, holder.id, resized.room, seen) };
+      draft.arranged = withRoom(draft.arranged, holder.id, resized.room, seen);
     }
-    const taken = new Set([...Object.keys(s.scene.parts), ...seen].map(x => x.toLowerCase())), names: string[] = [];
+    const parts = draft.arranged.parts, taken = new Set([...Object.keys(parts), ...seen].map(x => x.toLowerCase())), names: string[] = [];
     for (let n = 0, k = 0; k < 4; k++) {
       if (k === at.side) { names.push(beyond); continue; }
       while (taken.has(wallId(n))) n++;
       taken.add(wallId(n)); names.push(wallId(n));
     }
-    const room = { is: ROOM, ...(called !== undefined && { label: called }), at: { pos: at.pos, ...(at.turn !== 0 && { turn: at.turn }) },
+    // (it carries the scene's ceiling lights from the command's end on: ceilings)
+    parts[id] = { is: ROOM, ...(called !== undefined && { label: called }), at: { pos: at.pos, ...(at.turn !== 0 && { turn: at.turn }) },
       set: { width: at.width, depth: at.depth, height: holder.room.height, wall_thickness: w.thickness, walls: names.map(to => ({ to })) } };
     // the shared wall keeps the thickness it has, its own from now on (neither room's all-walls thickness moves it)
-    const shared = s.scene.parts[beyond]!, parts = { ...s.scene.parts, [id]: room, [beyond]: { ...shared, set: { ...shared.set, thickness: w.thickness } },
-      ...Object.fromEntries(names.filter(n => n !== beyond).map(n => [n, { is: "wall" }])) } as typeof s.scene.parts;
-    draft = toDoc({ ...s.scene, parts }, s.beside);
+    const shared = parts[beyond]!;
+    shared.set = { ...shared.set, thickness: w.thickness };
+    for (const n of names) if (n !== beyond) parts[n] = { is: "wall" };
     checkTree(draft, catalog);
     const after = dv();
     if (after.problems.length) throw new RoomError("invalid_scene", "The new room would not meet its neighbour: " + after.problems.join("; ") + ".", "Read state and discover; this is a fault of Synergon, not of the change.");
@@ -1738,7 +1752,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       if ((a.seat === undefined) === (a.stand === undefined)) throw invalid("Give seat (a station) or stand ({x, y, heading}), not both.");
       if (v0.people.length >= ROOM_PEOPLE_MAX) throw new RoomError("too_many", "A scene holds at most " + ROOM_PEOPLE_MAX + " people.", "Remove a person first with person.remove.");
       // a person's id by the rule of every part's (the command's schema holds it to PERSON_ID too, until piece E)
-      const id = a.person !== undefined ? newId(before, a.person) : freeId(before, cameOrWent(record.history), "person", { numbered: true, from: v0.people.length + 1 });
+      const id = a.person !== undefined ? newId(draft, a.person) : freeId(draft, cameOrWent(record.history), "person", { numbered: true, from: v0.people.length + 1 });
       const seatRelease = a.seat !== undefined ? releaseFor(catalog, getAsset(v0, catalog, a.seat).release) : undefined;
       const release = addRelease = seatRelease?.people ? seatRelease.id : peopleRelease(v0, catalog);
       if (!release || !catalog.defaultPerson) throw new RoomError("incompatible", "No installed station release has person packages.", "Install a station release with its operator package.");
@@ -1807,8 +1821,8 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     }
     // into the tree: the person in its seat or standing at the root
     const aims = wire.id === "person.remove" ? aimedAt(draft, new Set([person.id])) : [];
-    if (wire.id === "person.remove") draft = unwritten(without(written(draft), person.id));
-    else writePerson(draft, person);
+    if (wire.id === "person.remove") takeAway(draft, person.id);
+    else writePerson(draft.arranged, person);
     checkTree(draft, catalog);
     const after = dv();
     if (wire.id !== "person.remove" && person.seat !== undefined) validateAsset(after, catalog, getAsset(after, catalog, person.seat));
@@ -1829,7 +1843,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     refuseOutside(now.rooms, item, r);
     for (const [name, val] of Object.entries(a.pose ?? {})) item.pose[memberOf(r, name, true)] = val;
     validateAsset(now, catalog, item);
-    draft.parts[id] = { is: use.edition, label, at: { pos: [item.x, item.y, 0], turn: item.yaw, frame: FLOOR }, pose: item.pose } satisfies AssetPart;
+    draft.arranged.parts[id] = assetThing(use.edition, label, { pos: [item.x, item.y, 0], turn: item.yaw, frame: FLOOR }, item.pose);
     checkTree(draft, catalog);
     result = { part: bare(dv().byId.get(id)!), build: r.id };
   } else if (wire.id === "workstation.add") {
@@ -1859,59 +1873,59 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       spot = freePlace(dv(), catalog, { ...desk.build, footprint: box as typeof d }, { x: W.x, y: W.y, yaw: W.yaw });
       if (!spot) throw new RoomError("no_free_place", freeFloor(scene) + " for " + label + ".", "Give x and y to place it all the same, move or remove something, or enlarge the room with room.set.");
     }
-    draft.parts[id] = { kind: "workstation", label, at: { pos: [spot.x, spot.y, 0], turn: spot.yaw }, parts: {
+    draft.arranged.parts[id] = { is: "workstation", label, at: { pos: [spot.x, spot.y, 0], turn: spot.yaw }, parts: {
       // each named by its kind and the workstation (shared/scene-words.ts kindName): "Desk, Workstation 1", "Task chair, Workstation 1"
-      [deskId]: { is: desk.edition, label: kindName(desk.build) + ", " + label, at: { pos: [0, 0, 0], frame: FLOOR }, pose: {} },
-      [seatId]: { is: seat.edition, label: kindName(seat.build) + ", " + label, at: { pos: [seatAt[0], seatAt[1], 0], frame: FLOOR }, pose: {} },
-    } } satisfies WorkstationPart;
+      [deskId]: assetThing(desk.edition, kindName(desk.build) + ", " + label, { pos: [0, 0, 0], frame: FLOOR }, {}),
+      [seatId]: assetThing(seat.edition, kindName(seat.build) + ", " + label, { pos: [seatAt[0], seatAt[1], 0], frame: FLOOR }, {}),
+    } };
     checkTree(draft, catalog);
     const now = dv(), placed = [deskId, seatId].map(p => bare(now.byId.get(p)!));
     for (const item of placed) { refuseOutside(now.rooms, item, releaseFor(catalog, item.release)); validateAsset(now, catalog, item); }
     result = { workstation: { id, label }, parts: placed };
   } else if (wire.id === "parts.move" || wire.id === "parts.swap" || wire.id === "parts.remove") {
-    const s = partNamed(draft, scene, catalog, a.part), id = s.id;
-    onlyParts(s.part, id, wire.id);
+    const s = partNamed(draft.arranged, scene, catalog, a.part), id = s.id;
+    onlyParts(s.thing, id, wire.id);
     key = partKey(id); guard(record, wire.expectedVersion, [key]);
     if (wire.id === "parts.move") {
-      // places in and out are room coordinates; a part inside another is stored relative to it
-      const t = sceneTree(draft), x = t.parts.get(id)!, cur = x.pose!, parentPose = x.parent === undefined ? IDENTITY : t.parts.get(x.parent)!.pose!;
+      // places in and out are room coordinates; a thing inside another is placed relative to it
+      const t = tree(draft.arranged.parts), x = t.parts.get(id)!, cur = x.pose!, parentPose = x.parent === undefined ? IDENTITY : t.parts.get(x.parent)!.pose!;
       const target = { pos: [a.x ?? cur.pos[0], a.y ?? cur.pos[1], 0] as [number, number, number], turn: a.yaw ?? cur.turn };
-      const local = x.parent === undefined ? target : relative(parentPose, target), at = (s.part as AssetPart).at;
-      (s.part as AssetPart).at = { ...at, pos: [local.pos[0], local.pos[1], 0], turn: local.turn };
-      const now = dv(), moved = [id, ...held(s.part).map(h => h.id)].flatMap(p => { const i = now.byId.get(p); return i ? [bare(i)] : []; });
+      const local = x.parent === undefined ? target : relative(parentPose, target);
+      s.thing.at = { ...s.thing.at as At, pos: [local.pos[0], local.pos[1], 0], turn: local.turn };
+      const now = dv(), moved = [id, ...held(s.thing).map(h => h.id)].flatMap(p => { const i = now.byId.get(p); return i ? [bare(i)] : []; });
       for (const item of moved) refuseOutside(now.rooms, item, releaseFor(catalog, item.release));
       checkTree(draft, catalog);
       validatePeople(now, catalog);
-      const parted = x.parent !== undefined && partKind(spotOf(draft, x.parent)?.part) === "workstation" ? leftBehind(scene, now, catalog, x.parent) : [];
-      result = partKind(s.part) === "workstation" ? { workstation: { id, at: target }, parts: moved } : { part: moved[0], ...(parted.length && { warnings: parted }) };
+      const parted = x.parent !== undefined && spotOf(draft.arranged, x.parent)?.thing.is === "workstation" ? leftBehind(scene, now, catalog, x.parent) : [];
+      result = s.thing.is === "workstation" ? { workstation: { id, at: target }, parts: moved } : { part: moved[0], ...(parted.length && { warnings: parted }) };
     } else if (wire.id === "parts.swap") {
-      notWorkstation(s.part, id, "swap");
-      const asset = s.part as AssetPart, old = scene.byId.get(id)!, r = releaseFor(catalog, old.release), use = useOf(catalog, a.release);
-      for (const joint of Object.keys(asset.pose)) {
+      notWorkstation(s.thing, id, "swap");
+      const old = scene.byId.get(id)!, r = releaseFor(catalog, old.release), use = useOf(catalog, a.release);
+      for (const joint of Object.keys(poseOf(s.thing))) {
         const was = r.joints.find(j => j.id === joint), next = use.build.joints.find(j => j.id === joint);
         if (was && next && was.type !== next.type) throw new RoomError("incompatible", joint + " changes joint type on the new release.", "Clear this setting with pose.set value null before swapping.");
       }
-      asset.is = use.edition;
+      setEdition(s.thing, use.edition);
       checkTree(draft, catalog);
       const now = dv(), item = now.byId.get(id)!;
       validateAsset(now, catalog, item); validatePeople(now, catalog);
       result = { part: bare(item), build: use.build.id };
     } else {
       // a part goes with everything it holds; a workstation's last asset takes the workstation with it (rule 7)
-      const parent = s.parent === undefined ? undefined : spotOf(draft, s.parent);
-      const root = parent && partKind(parent.part) === "workstation" && assetsOf(parent.part).length === 1 ? parent : s;
-      const gone = [{ id: root.id, key: keyOf(root.id, root.part), part: root.part }, ...held(root.part)];
+      const parent = s.parent === undefined ? undefined : spotOf(draft.arranged, s.parent);
+      const root = parent && parent.thing.is === "workstation" && assetsOf(parent.thing).length === 1 ? parent : s;
+      const gone = [{ id: root.id, key: keyOf(root.id, root.thing), thing: root.thing }, ...held(root.thing)];
       keys = gone.map(g => g.key); key = keys[0]!;
       guard(record, wire.expectedVersion, keys);
-      const people = gone.filter(g => isPerson(g.part)).map(g => ({ id: g.id, label: labelOf(g.part, g.id) }));
-      const ids = new Set(gone.map(g => g.id)), shown = allShows(readable(draft)).filter(s => ids.has(s.part)).map(({ part, screen }) => ({ part, screen }));
-      const cables = Object.entries(draft.connections ?? {}).filter(([, k]) => ids.has(k.a.part) || ids.has(k.b.part)).map(([w]) => w);
+      const people = gone.filter(g => g.thing.is === "person").map(g => ({ id: g.id, label: labelOf(g.thing, g.id) }));
+      const ids = new Set(gone.map(g => g.id)), shown = allShows(readable(dv())).filter(s => ids.has(s.part)).map(({ part, screen }) => ({ part, screen }));
+      const cables = Object.entries(draft.arranged.connections ?? {}).filter(([, k]) => ids.has(k.a.part) || ids.has(k.b.part)).map(([w]) => w);
       const aims = aimedAt(draft, ids);
-      draft = unwritten(without(written(draft), root.id));
-      if (shown.length) { const c = editable(draft); pruneSources(c); store(draft, c); }
+      takeAway(draft, root.id);
+      if (shown.length) draft = viaDoc(draft, doc => { const c = editable(doc); pruneSources(c); store(doc, c); });
       checkTree(draft, catalog);
       validatePeople(dv(), catalog);
-      result = { part: { id, removed: true }, removed: gone.filter(g => !isPerson(g.part)).map(g => g.id), ...(people.length && { people }),
+      result = { part: { id, removed: true }, removed: gone.filter(g => g.thing.is !== "person").map(g => g.id), ...(people.length && { people }),
         ...(shown.length && { content: { removed: shown } }), ...(cables.length && { layer: { cabling: { removed: cables } } }), ...(aims.length && { aims: { removed: aims } }) };
     }
     // What the new model has no screen or socket for waits, until the asset is swapped back or it is pointed elsewhere.
@@ -1927,8 +1941,8 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       if (kept.length) result = { ...(result as object), design: { kept: kept.reduce((n, k) => n + Object.keys(k).length, 0), unsettled: kept.reduce((n, k) => n + Object.values(k).filter(x => !settled(x)).length, 0) } };
     }
   } else if (wire.id === "pose.set" || wire.id === "pose.apply") {
-    const named = spotOf(draft, a.part);
-    if (named) notWorkstation(named.part, named.id, "adjust");
+    const named = spotOf(draft.arranged, a.part);
+    if (named) notWorkstation(named.thing, named.id, "adjust");
     const i = bare(getAsset(scene, catalog, a.part)), r = releaseFor(catalog, i.release);
     key = partKey(i.id); guard(record, wire.expectedVersion, [key]);
     const changes = wire.id === "pose.set" ? { [a.member]: a.value } : a.values;
@@ -1941,13 +1955,14 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       if (why) throw beyondLimit(r, id, value, i.pose[id]) ?? invalid(id + ": " + why);
       i.pose[id] = value;
     }
-    (spotOf(draft, i.id)!.part as AssetPart).pose = i.pose;
+    setPose(spotOf(draft.arranged, i.id)!.thing, i.pose);
     validatePeople(dv(), catalog);
     result = { part: i };
   } else throw invalid("Unsupported edit");
-  if (isDeepStrictEqual(before, draft)) return reply(result);
-  draft.version = before.version + 1;
-  const next = written(draft);
-  const change: Change = { command: wire.id, version: draft.version, key, ...(keys && (keys.length > 1 || keys[0] !== key) && { keys }), back: wayBack(next, record), ...(undoes !== undefined && { undoes }) };
+  ceilings(draft);
+  const now = writtenOf(draft);
+  if (isDeepStrictEqual(was, now)) return reply(result);
+  const version = record.told.version + 1, next: Written = { arranged: now.arranged, told: { ...now.told, version } };
+  const change: Change = { command: wire.id, version, key, ...(keys && (keys.length > 1 || keys[0] !== key) && { keys }), back: wayBack(next, record), ...(undoes !== undefined && { undoes }) };
   return reply(result, recordOf(next, [...record.history, change].slice(-ROOM_HISTORY), record.historyStart));
 }

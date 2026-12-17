@@ -9,10 +9,9 @@ import { today, type Scene, type Thing, type Things } from "../shared/components
 import { SEATED, STANDING, type RoomCatalog, type RoomPerson, type RoomRelease } from "../shared/room.ts";
 import { toDoc, toScene, unwritten, written } from "../shared/scene-form.ts";
 import { catalogBuilds } from "../shared/scene-view.ts";
-import { isPerson, type SceneDoc } from "../shared/scene.ts";
+import { isPerson, sceneTree, type SceneDoc } from "../shared/scene.ts";
 import { draftView, HISTORY_CLEARED, recordOf, type RoomRecord } from "./room-model.ts";
 import { answers } from "./scene-answers.ts";
-import { spotOf } from "./scene-edit.ts";
 
 /** A person's state on the person packages of the build that draws them now, their body within its limits. */
 function movePerson(p: RoomPerson, now: RoomRelease | undefined, catalog: RoomCatalog, lost: string[]): RoomPerson["state"] {
@@ -53,7 +52,7 @@ export function followDoc(doc: SceneDoc, catalog: RoomCatalog): { doc: SceneDoc;
     const state = movePerson(p, release(p.stand?.release ?? p.sit?.release ?? v.byId.get(p.seat ?? "")?.release), catalog, lost);
     if (state === p.state) continue;
     if (d === doc) d = structuredClone(doc);
-    const part = spotOf(d, p.id)!.part;
+    const part = sceneTree(d).parts.get(p.id)!.part as unknown as SceneDoc["parts"][string];
     if (isPerson(part)) part.state = structuredClone(state);
   }
   return { doc: d, lost };

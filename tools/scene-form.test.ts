@@ -12,11 +12,11 @@ import type { RoomCatalog } from "../shared/room.ts";
 import type { SceneDoc } from "../shared/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
 import { view } from "../shared/scene-view.ts";
-import { inPlaces, viewScene, withRoom } from "../shared/scene-reader.ts";
+import { DRAWN, inPlaces, viewScene, withRoom } from "../shared/scene-reader.ts";
 import { resizeRoom, type RoomPatch } from "../shared/room-shape.ts";
 import { answers } from "../server/scene-answers.ts";
 import { uses } from "../server/scene-edit.ts";
-import { DRAWN, toDoc, toScene, unwritten } from "../shared/scene-form.ts";
+import { toDoc, toScene, unwritten } from "../shared/scene-form.ts";
 
 const ID = "00000000-0000-4000-8000-0000000000f0";
 let catalog: RoomCatalog;
