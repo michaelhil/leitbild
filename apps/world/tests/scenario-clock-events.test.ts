@@ -11,7 +11,7 @@ test('playing timeline cues and command issues use simulation time, including a 
   const dataDir = await mkdtemp(join(tmpdir(), 'scenario-clock-domain-'))
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
   try {
-    const source = { ...testScenarioDefinitions.find(source => source.id === 'test-response')!, id: 'cue-clock-domain', world: { startsAt: '2000-01-01T00:00:00.000Z' as never, environment: {} }, timeline: { cues: [
+    const source = { ...testScenarioDefinitions.find(source => source.id === 'test-response')!, id: 'cue-clock-domain', world: { startsAt: '2000-01-01T00:00:00.000Z' as never }, timeline: { cues: [
       { id: 'clock-success', at: { kind: 'after_scenario_start' as const, seconds: 0.02 }, actions: [{ type: 'invoke_capability' as const, capabilityId: 'world.fixture.set-priority', input: { taskId: 'task:alpha', priority: 'normal' } }] },
       { id: 'clock-failure', at: { kind: 'after_scenario_start' as const, seconds: 0.04 }, actions: [{ type: 'invoke_capability' as const, capabilityId: 'world.object.delete', input: { objectId: 'missing:target' } }] },
     ] } }

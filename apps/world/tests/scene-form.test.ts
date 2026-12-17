@@ -155,7 +155,10 @@ describe('what the form holds is what World reads', () => {
     const plant = scenarioDefinitionSchema.parse(testScenarioDefinitions.find(definition => definition.id === 'test-plant'))
     const stored = storedSceneOf(plant, worldForm)
     expect(stored.arranged.parts['plant:halden-a1']?.set).toMatchObject({ start: 'pwr.full-power', 'start-overrides': { parameterOverrides: { core: { initialPowerFraction: 0.992 } } } })
-    expect(arrangementOf(stored, worldForm)).toEqual(plant)
+    // The fixture's timeline has no cues, which World reads as none.
+    const { timeline, ...placed } = plant
+    expect(timeline?.cues).toEqual([])
+    expect(arrangementOf(stored, worldForm)).toEqual(placed)
   })
   test('a template named as the call component is a kept setting of its own, and keeps its name', () => {
     const supply = builtinScenario('supply-run'), einsatz = supply.packs.find(p => p.id === 'einsatz')!
