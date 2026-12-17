@@ -82,8 +82,10 @@ export interface Answers {
   readonly whole?: (is: string, set: Settings) => string | undefined
   /** The scene of that name, as it stands at the address: in a played scene the one that plays there. */
   readonly scene?: (is: string, address: string) => Scene | undefined
-  /** What a component, or a plugin, can be told. */
-  readonly tells?: (who: string) => readonly string[] | undefined
+  /** What a thing of a component can be told. */
+  readonly tells?: (is: string) => readonly string[] | undefined
+  /** What a plugin itself can be told: an event's "tell" that names it by "by". */
+  readonly pluginTells?: (id: string) => readonly string[] | undefined
   /** What is wrong with a condition, or with a plugin's rules; undefined when nothing is. */
   readonly condition?: (name: string, value: Value) => string | undefined
   readonly rules?: (plugin: string, value: Settings) => string | undefined
@@ -262,7 +264,7 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
       words(a, ['tell', 'to', 'by', 'with'], where)
       if ((a.to === undefined) === (a.by === undefined)) { add('bad-event', where, 'tell says whom: to = "<thing>", or by = "<plugin>"'); continue }
       if (a.to !== undefined && !at(a.to)) continue
-      const who = a.by ?? there.get(a.to), can = str(who) ? app.tells?.(component(who)) : undefined
+      const who = a.by ?? there.get(a.to), can = !str(who) ? undefined : a.by !== undefined ? app.pluginTells?.(who) : app.tells?.(component(who))
       if (!str(a.tell) || (can && !can.includes(a.tell))) add('cannot-be-told', where, who + ' can be told ' + (can?.join(', ') || 'nothing'))
       points(a.with, where)
     }

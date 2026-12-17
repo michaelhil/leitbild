@@ -1,0 +1,14 @@
+# Another scene, shown on a screen of this one: a scene of a program, live, as that program plays it.
+label = "Another scene"
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "Which scene is shown is decided by whoever arranges the scene."
+
+[properties]
+function = { value = "Is shown on a screen.", label = "What it does" }
+
+[offers]
+app = { holds = "text", label = "Program" }
+item = { holds = "text", label = "Scene" }
