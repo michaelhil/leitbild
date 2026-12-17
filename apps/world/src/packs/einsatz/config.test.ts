@@ -108,9 +108,9 @@ describe('Einsatz priorities', () => {
   test('a type that does not move is a site; a public place and a combat object are allowed', () => {
     expect(issuesOf({
       loadClasses: [{ id: 'l', label: 'L', code: 'L', noun: { one: 'item', other: 'items' } }],
-      unitTypes: [{ id: 'site', label: 'Site', icon: 'house-plus', accepts: ['l'], slots: 1, 'handover-time': 0, accepting: true }],
+      unitTypes: [{ id: 'site', label: 'Site', icon: 'house-plus', tags: [], public: false, accepts: ['l'], slots: 1, 'handover-time': 0, accepting: true }],
     })).toEqual([])
-    expect(issuesOf({ unitTypes: [{ id: 'place', label: 'Place', icon: 'flag', public: true }] })).toEqual([])
+    expect(issuesOf({ unitTypes: [{ id: 'place', label: 'Place', icon: 'flag', tags: [], public: true }] })).toEqual([])
   })
 })
 

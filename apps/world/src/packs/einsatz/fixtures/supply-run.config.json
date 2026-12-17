@@ -8,6 +8,7 @@
       "label": "Supply truck",
       "icon": "truck",
       "tags": ["logistics"],
+      "public": false,
       "mobility-mode": "road",
       "speed-factor": 1,
       "mobilize-time": 0,

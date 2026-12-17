@@ -14,6 +14,7 @@
             "label": "Mover",
             "icon": "circle",
             "tags": ["x", "x"],
+            "public": false,
             "mobility-mode": "road",
             "speed-factor": 1,
             "mobilize-time": 0,
@@ -26,13 +27,14 @@
               { "id": "p", "label": "P again", "kind": "boolean", "default": true }
             ]
           },
-          { "id": "mover", "label": "Mover again", "icon": "circle", "mobility-mode": "direct", "speed": 10, "mobilize-time": 0 },
-          { "id": "site", "label": "Site", "icon": "circle", "accepts": ["L1", "L1"], "slots": 1, "handover-time": 0, "accepting": true },
+          { "id": "mover", "label": "Mover again", "icon": "circle", "tags": [], "public": false, "mobility-mode": "direct", "speed": 10, "mobilize-time": 0 },
+          { "id": "site", "label": "Site", "icon": "circle", "tags": [], "public": false, "accepts": ["L1", "L1"], "slots": 1, "handover-time": 0, "accepting": true },
           {
             "id": "emitter",
             "label": "Emitter",
             "icon": "circle",
             "tags": ["t"],
+            "public": false,
             "weapon-range": 100,
             "fire-rate": 1,
             "targets": ["t", "t"],
@@ -90,6 +92,8 @@
             "id": "mover",
             "label": "Mover",
             "icon": "circle",
+            "tags": [],
+            "public": false,
             "mobility-mode": "road",
             "speed-factor": 1,
             "mobilize-time": 0,
@@ -102,7 +106,7 @@
             "rules-of-engagement": "hold",
             "on-step-lost": { "createTask": "nothing", "perStep": { "L8": 1 } }
           },
-          { "id": "site", "label": "Site", "icon": "circle", "accepts": ["L7"], "slots": 1, "handover-time": 0, "accepting": true }
+          { "id": "site", "label": "Site", "icon": "circle", "tags": [], "public": false, "accepts": ["L7"], "slots": 1, "handover-time": 0, "accepting": true }
         ],
         "taskTemplates": [{ "id": "job", "label": "Job", "icon": "flag", "priority": "X6" }],
         "priorities": [{ "id": "routine", "label": "Routine", "code": "R" }]
@@ -124,6 +128,8 @@
             "id": "mover",
             "label": "Mover",
             "icon": "circle",
+            "tags": [],
+            "public": false,
             "mobility-mode": "road",
             "speed-factor": 1,
             "mobilize-time": 0,
@@ -145,6 +151,8 @@
             "id": "bystander",
             "label": "Bystander",
             "icon": "circle",
+            "tags": [],
+            "public": false,
             "mobility-mode": "direct",
             "speed": 10,
             "mobilize-time": 0,
@@ -198,6 +206,8 @@
             "id": "holder",
             "label": "Holder",
             "icon": "circle",
+            "tags": [],
+            "public": false,
             "mobility-mode": "direct",
             "speed": 10,
             "mobilize-time": 0,
@@ -229,6 +239,8 @@
             "id": "one",
             "label": "One",
             "icon": "circle",
+            "tags": [],
+            "public": false,
             "mobility-mode": "direct",
             "speed": 10,
             "mobilize-time": 0,
@@ -241,6 +253,8 @@
             "id": "two",
             "label": "Two",
             "icon": "circle",
+            "tags": [],
+            "public": false,
             "mobility-mode": "direct",
             "speed": 10,
             "mobilize-time": 0,
@@ -265,6 +279,8 @@
             "id": "moving-site",
             "label": "Moving site",
             "icon": "circle",
+            "tags": [],
+            "public": false,
             "mobility-mode": "road",
             "speed-factor": 1,
             "mobilize-time": 0,
@@ -277,6 +293,8 @@
             "id": "fragile-site",
             "label": "Fragile site",
             "icon": "circle",
+            "tags": [],
+            "public": false,
             "accepts": ["L1"],
             "slots": 1,
             "handover-time": 0,
@@ -299,7 +317,7 @@
             "targets": ["t"],
             "rules-of-engagement": "hold"
           },
-          { "id": "far-sighted", "label": "Far sighted", "icon": "circle", "detect-range": 100, "identify-range": 200 }
+          { "id": "far-sighted", "label": "Far sighted", "icon": "circle", "tags": [], "public": false, "detect-range": 100, "identify-range": 200 }
         ]
       },
       "issues": [
@@ -320,6 +338,8 @@
             "id": "bare",
             "label": "Bare",
             "icon": "circle",
+            "tags": [],
+            "public": false,
             "deliver-rule": "nearest-accepting",
             "return-after-idle": 10,
             "rules-of-engagement": "hold",
@@ -342,7 +362,7 @@
     {
       "name": "an effector without rules of engagement",
       "config": {
-        "unitTypes": [{ "id": "unit", "label": "Unit", "icon": "circle", "tags": ["t"], "weapon-range": 100, "fire-rate": 1, "targets": ["t"] }]
+        "unitTypes": [{ "id": "unit", "label": "Unit", "icon": "circle", "tags": ["t"], "public": false, "weapon-range": 100, "fire-rate": 1, "targets": ["t"] }]
       },
       "issues": [{ "code": "capability_requires_order", "path": ["unitTypes", 0, "rules-of-engagement"] }]
     },
@@ -354,7 +374,7 @@
     {
       "name": "icons outside the map symbol catalogue",
       "config": {
-        "unitTypes": [{ "id": "unit", "label": "Unit", "icon": "no-such-icon", "mobility-mode": "direct", "speed": 10, "mobilize-time": 0 }],
+        "unitTypes": [{ "id": "unit", "label": "Unit", "icon": "no-such-icon", "tags": [], "public": false, "mobility-mode": "direct", "speed": 10, "mobilize-time": 0 }],
         "taskTemplates": [{ "id": "job", "label": "Job", "icon": "nor-this-one" }],
         "priorities": [{ "id": "routine", "label": "Routine", "code": "R" }]
       },
@@ -374,10 +394,10 @@
       "name": "a type that does not move and is no site",
       "config": {
         "unitTypes": [
-          { "id": "post", "label": "Fixed post", "icon": "circle", "provides": ["help"], "on-scene-time": 10 },
-          { "id": "shed", "label": "Shed", "icon": "circle" },
-          { "id": "landmark", "label": "Landmark", "icon": "flag", "public": true },
-          { "id": "watch", "label": "Watch", "icon": "eye", "detect-range": 1000, "identify-range": 500 }
+          { "id": "post", "label": "Fixed post", "icon": "circle", "tags": [], "public": false, "provides": ["help"], "on-scene-time": 10 },
+          { "id": "shed", "label": "Shed", "icon": "circle", "tags": [], "public": false },
+          { "id": "landmark", "label": "Landmark", "icon": "flag", "tags": [], "public": true },
+          { "id": "watch", "label": "Watch", "icon": "eye", "tags": [], "public": false, "detect-range": 1000, "identify-range": 500 }
         ]
       },
       "issues": [{ "code": "stationary_type_not_site", "path": ["unitTypes", 0] }, { "code": "stationary_type_not_site", "path": ["unitTypes", 1] }]
@@ -392,13 +412,14 @@
             "label": "Mover",
             "icon": "circle",
             "tags": ["t"],
+            "public": false,
             "mobility-mode": "road",
             "signature-factor": 1,
             "weapon-range": 100,
             "targets": ["t"]
           },
-          { "id": "flyer", "label": "Flyer", "icon": "circle", "mobility-mode": "direct", "speed": 10 },
-          { "id": "depot", "label": "Depot", "icon": "circle", "carry-classes": ["c"], "accepts": ["c"], "slots": 1, "handover-time": 1 }
+          { "id": "flyer", "label": "Flyer", "icon": "circle", "tags": [], "public": false, "mobility-mode": "direct", "speed": 10 },
+          { "id": "depot", "label": "Depot", "icon": "circle", "tags": [], "public": false, "carry-classes": ["c"], "accepts": ["c"], "slots": 1, "handover-time": 1 }
         ]
       },
       "issues": [
@@ -420,6 +441,8 @@
             "id": "unit",
             "label": "Unit",
             "icon": "circle",
+            "tags": [],
+            "public": false,
             "mobility-mode": "direct",
             "speed": 10,
             "mobilize-time": 0,
@@ -432,18 +455,18 @@
     },
     {
       "name": "a mobility mode outside the closed list",
-      "config": { "unitTypes": [{ "id": "unit", "label": "Unit", "icon": "circle", "mobility-mode": "rail" }] },
+      "config": { "unitTypes": [{ "id": "unit", "label": "Unit", "icon": "circle", "tags": [], "public": false, "mobility-mode": "rail" }] },
       "issues": [{ "code": "invalid_value", "path": ["unitTypes", 0, "mobility-mode"] }]
     },
     {
       "name": "a rules-of-engagement mode outside the closed list",
-      "config": { "unitTypes": [{ "id": "unit", "label": "Unit", "icon": "circle", "rules-of-engagement": "sometimes" }] },
+      "config": { "unitTypes": [{ "id": "unit", "label": "Unit", "icon": "circle", "tags": [], "public": false, "rules-of-engagement": "sometimes" }] },
       "issues": [{ "code": "invalid_value", "path": ["unitTypes", 0, "rules-of-engagement"] }]
     },
     {
       "name": "a property kind outside number, boolean and enum",
       "config": {
-        "unitTypes": [{ "id": "unit", "label": "Unit", "icon": "circle", "properties": [{ "id": "p", "label": "P", "kind": "text", "default": "" }] }]
+        "unitTypes": [{ "id": "unit", "label": "Unit", "icon": "circle", "tags": [], "public": false, "properties": [{ "id": "p", "label": "P", "kind": "text", "default": "" }] }]
       },
       "issues": [{ "code": "invalid_union", "path": ["unitTypes", 0, "properties", 0, "kind"] }]
     },
@@ -455,6 +478,8 @@
             "id": "unit",
             "label": "Unit",
             "icon": "circle",
+            "tags": [],
+            "public": false,
             "mobility-mode": "direct",
             "speed": 10,
             "mobilize-time": 0,
@@ -490,6 +515,8 @@
             "id": "unit",
             "label": "Unit",
             "icon": "circle",
+            "tags": [],
+            "public": false,
             "mobility-mode": "direct",
             "speed": 10,
             "mobilize-time": 0,

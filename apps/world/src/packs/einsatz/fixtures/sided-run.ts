@@ -53,13 +53,13 @@ const scoutTag = 'scout'
  */
 const combatTypes = [
   {
-    id: 'escout-type', label: 'Scout', icon: 'binoculars', tags: [crewTag, scoutTag],
+    id: 'escout-type', label: 'Scout', icon: 'binoculars', tags: [crewTag, scoutTag], public: false,
     'mobility-mode': 'road', 'speed-factor': 1, 'mobilize-time': 30, 'detect-range': 3000, 'identify-range': 2000,
     'signature-factor': 0.6, 'halted-factor': 0.5, 'conceal-after': 30, 'fired-factor': 2, 'step-fire-time': 20,
     'withdraw-when-damaged': true, 'on-step-lost': { createTask: templates.load, perStep: { [low]: 1 } },
   },
   {
-    id: 'egun-type', label: 'Shooter', icon: 'shield', tags: [crewTag],
+    id: 'egun-type', label: 'Shooter', icon: 'shield', tags: [crewTag], public: false,
     'mobility-mode': 'road', 'speed-factor': 1, 'mobilize-time': 30, 'detect-range': 1500, 'identify-range': 1000,
     'signature-factor': 1, 'halted-factor': 0.5, 'conceal-after': 30, 'fired-factor': 2,
     'weapon-range': 2000, 'fire-rate': 1, targets: [scoutTag], 'step-fire-time': 90, 'rules-of-engagement': 'free',

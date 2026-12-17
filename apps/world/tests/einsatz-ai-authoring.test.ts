@@ -113,7 +113,7 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
     const left = await ai('world.scenario.create', { source: withBoat({ ...boat, set: unsaid }) })
     // Refused as the configuration is published, as any configuration its plugin refuses.
     expect(left.status).toBe(400)
-    expect(JSON.stringify(left.body)).toContain('neither it nor its library type states tags or public; set them')
+    expect(JSON.stringify(left.body)).toContain('neither it nor dispatch-unit states tags, which every unit type states; neither it nor dispatch-unit states public, which every unit type states')
     const engine = await ai('world.scenario.create', { source: withBoat({ ...boat, set: { ...boat!.set, speed: undefined, mobility: { speed: 12 } } }) })
     expect(engine.status).toBe(400)
     expect(JSON.stringify(engine.body)).toContain('set.mobility: the library has no such word')

@@ -1,5 +1,6 @@
-// The dispatch plugin judges a unit whole by the one table of its capabilities (unit-capabilities.ts), with its settings
-// in force: its own over its library type's values. One refusal each, said as a sentence at the unit.
+// The dispatch plugin judges a unit whole by the words every unit type states and the one table of its capabilities
+// (unit-capabilities.ts), with its settings in force: its own over its library type's values. One refusal each, said as
+// a sentence at the unit.
 import { describe, expect, test } from 'bun:test'
 import { declOf, faults, type Settings } from '@shared/components'
 import type { z } from 'zod'
@@ -12,8 +13,10 @@ const judged = (set: Settings, is = 'dispatch-unit'): ReadonlyArray<readonly [st
     .filter(found => found.where === 'parts.unit:x').map(found => [found.code, found.text] as const)
 const refused = (text: string): ReadonlyArray<readonly [string, string]> => [['not-allowed', text]]
 
-const moves = { 'mobility-mode': 'direct', speed: 10, 'mobilize-time': 0 } as const
-const receives = { accepts: ['load'], slots: 1, 'handover-time': 0, accepting: true } as const
+/** What every unit type states, which the dispatch library's base gives no value for. */
+const stated = { icon: 'circle', tags: [], public: false } as const
+const moves = { ...stated, 'mobility-mode': 'direct', speed: 10, 'mobilize-time': 0 } as const
+const receives = { ...stated, accepts: ['load'], slots: 1, 'handover-time': 0, accepting: true } as const
 
 /** Whether a word of a unit type holds a number, however it is wrapped (optional, with a default). */
 const holdsNumber = (schema: z.ZodType): boolean => {
@@ -42,8 +45,19 @@ describe('a unit is whole', () => {
 })
 
 describe('the dispatch plugin refuses', () => {
+  test('a unit type that does not state its tags, or whether every side sees it, naming the type and the word', () => {
+    const { public: _public, ...unseen } = moves, { tags: _tags, ...untagged } = moves
+    expect(judged(unseen)).toEqual(refused('neither it nor dispatch-unit states public, which every unit type states'))
+    expect(judged(untagged)).toEqual(refused('neither it nor dispatch-unit states tags, which every unit type states'))
+    // A kept type is judged by the library type behind it, which the sentence names.
+    expect(faults({
+      format: 'scene/1', id: 'one-unit', label: 'One unit', types: { 'own-mover': { is: 'dispatch-unit', set: unseen } },
+      parts: { 'unit:x': { is: 'own-mover', at: { lon: 11.4, lat: 59.1 } } },
+    }, worldForm.answers).filter(found => found.where === 'parts.unit:x').map(found => found.text)).toEqual(['neither it nor dispatch-unit states public, which every unit type states'])
+  })
+
   test('a capability stated in part', () => {
-    expect(judged({ 'mobility-mode': 'direct', speed: 10 })).toEqual(refused('it states mobility-mode, speed of its mobility but not mobilize-time'))
+    expect(judged({ ...stated, 'mobility-mode': 'direct', speed: 10 })).toEqual(refused('it states mobility-mode, speed of its mobility but not mobilize-time'))
     // An ambulance's library type states how it moves and how much it carries; the scene says the rest.
     expect(judged({}, 'ambulance')).toEqual(refused('it states mobility-mode, speed-factor of its mobility but not mobilize-time; it states carry-capacity of its carry but not carry-classes'))
   })
@@ -53,15 +67,15 @@ describe('the dispatch plugin refuses', () => {
   test('a site that takes damage', () => expect(judged({ ...receives, 'step-fire-time': 10 })).toEqual(refused('it receives load, so it cannot take damage')))
 
   test('a unit every side sees that senses', () => {
-    expect(judged({ public: true, 'detect-range': 100, 'identify-range': 50 })).toEqual(refused('it is seen by every side, so it cannot have sensor'))
+    expect(judged({ ...stated, public: true, 'detect-range': 100, 'identify-range': 50 })).toEqual(refused('it is seen by every side, so it cannot have sensor'))
   })
 
   test('a sensor that identifies further than it detects', () => {
-    expect(judged({ 'detect-range': 100, 'identify-range': 200 })).toEqual(refused('it identifies at 200 m but detects only at 100 m'))
+    expect(judged({ ...stated, 'detect-range': 100, 'identify-range': 200 })).toEqual(refused('it identifies at 200 m but detects only at 100 m'))
   })
 
   test('a unit that does not move and is no site', () => {
-    expect(judged({ provides: ['help'], 'on-scene-time': 10 })).toEqual(refused('it does not move, so it is a site: give it accepts, slots, handover-time and accepting to take deliveries, or a mobility-mode to make it a unit'))
+    expect(judged({ ...stated, provides: ['help'], 'on-scene-time': 10 })).toEqual(refused('it does not move, so it is a site: give it accepts, slots, handover-time and accepting to take deliveries, or a mobility-mode to make it a unit'))
   })
 
   test('a standing order without what it acts through', () => {

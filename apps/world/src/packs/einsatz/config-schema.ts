@@ -39,17 +39,18 @@ export const onStepLostSchema = z.object({ createTask: configIdSchema, perStep: 
  * which declares its unit (a number here is in that unit), and a unit type is a library type resolved with what its
  * scene sets. Which words give a unit each capability (it moves, serves, carries, receives, senses, is seen, fires,
  * takes damage) is said once, in unit-capabilities.ts; its standing orders are `deliver-rule`, `return-after-idle`,
- * `rules-of-engagement`, `withdraw-when-damaged` and `on-step-lost`. No default decides a number: what neither the
- * library type nor the scene states is unset; a type states no tags, is not seen by every side and has no properties of
- * its own unless it says so. `lexicon`, `properties` and `on-step-lost` are tables in this configuration's own
- * form, which the library offers as tables.
+ * `rules-of-engagement`, `withdraw-when-damaged` and `on-step-lost`. No default decides a value: what neither the
+ * library type nor the scene states is unset. A type always states its `tags` and whether every side sees it
+ * (`public`), as the plugin's whole() refuses one that does not (form-answers.ts); it has no properties of its own
+ * unless it says so. `lexicon`, `properties` and `on-step-lost` are tables in this configuration's own form, which
+ * the library offers as tables.
  */
 export const unitTypeSchema = z.object({
   id: configIdSchema,
   label: labelSchema,
   icon: iconSchema,
-  tags: idList(16).default([]),
-  public: z.boolean().default(false),
+  tags: idList(16),
+  public: z.boolean(),
   'mobility-mode': z.enum(['road', 'direct']).optional(),
   'speed-factor': finite.positive().max(4).optional(),
   speed: finite.positive().max(400).optional(),

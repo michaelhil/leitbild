@@ -14,9 +14,9 @@ describe('Picture rules for group roles', () => {
     priorities: [{ id: 'p', label: 'Routine', code: 'P' }],
     loadClasses: [{ id: 'c1', label: 'One', code: 'C1', noun: { one: 'item', other: 'items' } }, { id: 'c2', label: 'Two', code: 'C2', noun: { one: 'item', other: 'items' } }],
     unitTypes: [
-      { id: 'mover', label: 'Mover', icon: 'car', 'mobility-mode': 'road', 'speed-factor': 1, 'mobilize-time': 0, 'carry-capacity': 1, 'carry-classes': ['c1'] },
-      { id: 'fixer', label: 'Fixer', icon: 'wrench', 'mobility-mode': 'road', 'speed-factor': 1, 'mobilize-time': 0, provides: ['fix'], 'on-scene-time': 60 },
-      { id: 'watcher', label: 'Watcher', icon: 'eye', 'mobility-mode': 'road', 'speed-factor': 1, 'mobilize-time': 0, 'detect-range': 1_000, 'identify-range': 500 },
+      { id: 'mover', label: 'Mover', icon: 'car', tags: [], public: false, 'mobility-mode': 'road', 'speed-factor': 1, 'mobilize-time': 0, 'carry-capacity': 1, 'carry-classes': ['c1'] },
+      { id: 'fixer', label: 'Fixer', icon: 'wrench', tags: [], public: false, 'mobility-mode': 'road', 'speed-factor': 1, 'mobilize-time': 0, provides: ['fix'], 'on-scene-time': 60 },
+      { id: 'watcher', label: 'Watcher', icon: 'eye', tags: [], public: false, 'mobility-mode': 'road', 'speed-factor': 1, 'mobilize-time': 0, 'detect-range': 1_000, 'identify-range': 500 },
     ],
     taskTemplates: [
       { id: 'job', label: 'Job', icon: 'package' },
