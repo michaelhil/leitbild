@@ -15,10 +15,14 @@ const refused = (text: string): ReadonlyArray<readonly [string, string]> => [['n
 
 /** A library type that states how it moves (its mode and its speed factor) and how much it carries, and leaves to the
  *  scene how soon it turns out and what it carries: found by its values in force, never by its name. */
-const leavesTheRest = (): string => [...worldForm.library.comps.keys()].find(is => {
-  const { set } = worldForm.answers.values!(is)
-  return ['mobility-mode', 'speed-factor', 'carry-capacity'].every(word => word in set) && ['mobilize-time', 'carry-classes'].every(word => !(word in set))
-})!
+const leavesTheRest = (): string => {
+  const found = [...worldForm.library.comps.keys()].find(is => {
+    const { set } = worldForm.answers.values!(is)
+    return ['mobility-mode', 'speed-factor', 'carry-capacity'].every(word => word in set) && ['mobilize-time', 'carry-classes'].every(word => !(word in set))
+  })
+  if (found === undefined) throw new Error('No library type states mobility-mode, speed-factor and carry-capacity and leaves mobilize-time and carry-classes to the scene')
+  return found
+}
 
 /** What every unit type states, which the dispatch library's base gives no value for. */
 const stated = { icon: 'circle', tags: [], public: false } as const
