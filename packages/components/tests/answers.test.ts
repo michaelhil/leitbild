@@ -96,6 +96,8 @@ test('the shared components, read from their folder: another scene on a screen n
   const shared = answers(read([COMMON]))
   expect(shared.findings).toEqual([])
   expect(shared.settings!('another-scene')).toEqual({ app: { holds: 'text', label: 'Program' }, item: { holds: 'text', label: 'Scene' } })
+  // what a screen shows of another scene or a page is a view of that program or page: any is taken
+  expect(['another-scene', 'web-page', 'room'].map(is => shared.views!(is))).toEqual([undefined, undefined, []])
   const room = (set: Settings): Scene => ({ format: 'scene/1', id: 'room', label: 'Room', conditions: {}, parts: { shown: { is: 'another-scene', label: 'Supply run', set } } })
   expect(faults(room({ app: 'world', item: 'supply-run' }), shared)).toEqual([])
   expect(faults(room({ app: 'world', run: 'r-1' }), shared).map(f => f.code + ' ' + f.where)).toEqual(['not-offered parts.shown.set.run'])

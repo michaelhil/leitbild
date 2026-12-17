@@ -1,5 +1,7 @@
 # A web page that a screen can show.
 label = "Web page"
+# what a screen shows of it is a view of that page's own: any is taken
+views = "open"
 
 [origin]
 made = "agent"

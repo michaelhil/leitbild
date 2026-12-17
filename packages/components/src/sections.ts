@@ -94,15 +94,17 @@ export function body(lib: Library, ref: string | Comp): Body {
 }
 
 /** The model's check, and the sections' faults: frames that hang on nothing or go round in a circle, a joint whose position
- *  is no property of the right sort, a port at a missing frame or naming no property, sections on a type that has a base. */
+ *  is no property of the right sort, a port at a missing frame or naming no property, sections on a type that has a base,
+ *  views that are not "open". */
 export function check(lib: Library, ref: string, complete = false): Finding[] {
   const out = checkValues(lib, ref, complete), c = find(lib, ref)
   if (!c) return out
   for (const t of [c, ...Object.values(c.types)]) {
     if (!t.more.length) continue
     const b = body(lib, t), where = t.more[0]!.file, add = (code: string, text: string) => b.findings.push({ level: 'error', code, where, text })
-    const own = MORE.filter(k => k !== 'offers')
+    const own = MORE.filter(k => k !== 'offers' && k !== 'views')
     if (t.is && t.more.some(m => own.some(k => m[k] !== undefined))) add('not-inherited', `${own.join(', ')} belong to a type with no base for now; ${t.id} is based on "${t.is}"`)
+    if (t.more.some(m => m.views !== undefined && m.views !== 'open')) add('bad-shape', 'views is "open", or left out: its frames are its views')
     for (const [n, f] of Object.entries(b.frames)) {
       const up = new Set([n])
       for (let p = f.parent; p !== 'origin'; p = b.frames[p]!.parent) {
