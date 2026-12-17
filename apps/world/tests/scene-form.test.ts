@@ -8,10 +8,10 @@ import { join } from 'node:path'
 import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
 import { scenarioDefinitionSchema, type ScenarioDefinition } from '../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
-import { arrangementOf, isSceneFormRefusal, storedSceneOf, textsOf, type StoredScene } from '../src/core/scenes/stored.ts'
+import { arrangementOf, isSceneFormRefusal, sceneDigest, storedSceneOf, storedSceneSchema, textsOf, type StoredScene } from '../src/core/scenes/stored.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { AREA, BUILDING, CALL, CAMPUS, GRIDS, PLANT, PROBE, STANDARD, toScenario, toScene, WANTED } from '../src/core/scenes/form.ts'
+import { AREA, BUILDING, CALL, CAMPUS, GRIDS, PLANT, PROBE, sceneFileText, STANDARD, toScenario, toScene, WANTED } from '../src/core/scenes/form.ts'
 import { builtinScenario, builtinScenarioDefinitions, worldForm } from '../src/scenarios/definitions.ts'
 import { testPacks } from './fixtures/test-packs.ts'
 import { roleRunDefinition } from './fixtures/role-runs.ts'
@@ -45,7 +45,9 @@ const answers = (vehicles: readonly string[], calls: Record<string, Offered>, ch
 
 const folder = join(import.meta.dir, '../src/scenes')
 const files = readdirSync(folder).filter(f => f.endsWith('.scene.json')).sort()
-const read = (f: string): StoredScene => JSON.parse(readFileSync(join(folder, f), 'utf8'))
+const text = (f: string): string => readFileSync(join(folder, f), 'utf8')
+/** A scene file as World reads it: through the one reader (storedSceneSchema). */
+const read = (f: string): StoredScene => storedSceneSchema.parse(JSON.parse(text(f)))
 /** As JSON holds it: what is undefined is not there. */
 const plain = (x: unknown) => JSON.parse(JSON.stringify(x))
 
@@ -99,6 +101,13 @@ describe('the stored scene', () => {
       expect(await compile(arrangementOf(stored, worldForm))).toEqual(await compile(prepared))
     })
   }
+  test('one writer and one reader: each file is as sceneFileText writes its record, and written and read again it has the same digest', () => {
+    for (const f of files) {
+      const record = read(f)
+      expect(sceneFileText(record)).toBe(text(f))
+      expect(sceneDigest(storedSceneSchema.parse(JSON.parse(sceneFileText(record))))).toBe(sceneDigest(record))
+    }
+  })
   test('a word the form has no place for is refused by the schema, naming it: never dropped, never a bare "unrecognized key"', () => {
     const prepared = builtinScenario('halden-power-complex')
     const said = (change: (s: ScenarioDefinition) => unknown) => {
