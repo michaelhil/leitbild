@@ -43,7 +43,7 @@ beforeAll(async () => {
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
   })
-  const runtime = await registry.create({ scenarioId: 'halden-power-complex' })
+  const runtime = await registry.create({ scenarioId: 'halden-normal-operation' })
   await runtime.setClock({ paused: true })
   run = await displayRunOf(registry, runtime, person, new Set())
   const validated = await runtime.invokeCapability(person, { capabilityId: 'world.process-plant.procedure-tags.validate', input: { plantId, tags: PROCEDURE_TAGS.map(id => ({ id })) } })

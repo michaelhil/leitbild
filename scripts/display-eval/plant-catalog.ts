@@ -1,5 +1,5 @@
 /** The signal names of the probe's Plant: the 4-loop PWR reference model
- * every Halden unit runs (plant:halden-2 in halden-power-complex). Keys name
+ * every Halden unit runs (plant:halden-2 in halden-normal-operation). Keys name
  * signals by tag or path; this resolves both to one signal and the component
  * it is measured on, so a mimic that draws that component can carry the key. */
 import { compileProcessPlant, createPwrReferencePlantDefinition, signalMeasuredOn } from '../../apps/world/src/packs/process-plant/index.ts'

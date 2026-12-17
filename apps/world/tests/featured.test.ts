@@ -188,14 +188,11 @@ describe('World featured Scenarios', () => {
   test('lists the other Scenarios beside the demos in order, each titled by its bundled Scenario', () => {
     const featuredIds = new Set(builtinFeaturedScenarioDefinitions.definitions.map(featured => String(featured.definition.id)))
     expect(builtinFeaturedScenarioDefinitions.listed.map(listed => listed.definition.id)).toEqual([
-      'halden-delivery-planning',
       'halden-normal-operation',
       'nordic-frequency-event',
       'supply-run',
-      'halden-rhr-cooling-chain',
       'halden-cold-leg-recirculation',
     ] as never)
-    expect(builtinFeaturedScenarioDefinitions.listed.find(listed => listed.definition.id === 'halden-delivery-planning')?.requiresModules?.map(String)).toEqual(['planning'])
     for (const listed of builtinFeaturedScenarioDefinitions.listed) {
       const scenario = builtinScenarioDefinitions.find(candidate => candidate.id === listed.definition.id)!
       expect(listed.definition).toEqual({ moduleId: 'world', type: 'world.scenario', id: scenario.id } as never)

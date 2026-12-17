@@ -1,14 +1,14 @@
 import { afterAll, describe, expect, test } from 'bun:test'
 import { planInputsSchema } from '../plan/schema.ts'
-import { bundledPlanDefinitions } from '../definitions/index.ts'
+import { trainACase, withTrainACase } from './fixtures/train-a-definition.ts'
 import { createSolverDouble, testCertifiedSize } from './fixtures/doubles.ts'
 import { clip, jobsPerSolve } from '../plan/summary.ts'
 import { createHarness } from './fixtures/harness.ts'
 
-const harness = await createHarness()
+const harness = await createHarness({ definitions: withTrainACase })
 afterAll(() => harness.close())
 // The Train A Definition's own inputs: its plans are what these refusals are made on.
-const trainA = planInputsSchema.parse(bundledPlanDefinitions.find(definition => definition.id === 'train-a-work-week')!.inputs)
+const trainA = planInputsSchema.parse(trainACase.inputs)
 const protectedRule = trainA.rules.find(rule => rule.kind === 'protected')!
 const supported = trainA.equipment.find(item => item.supportedBy.length > 0)!
 const workJob = trainA.jobs.find(job => job.kind === 'work' && job.isolation === 'inside')!
@@ -17,7 +17,7 @@ const error = (answer: { status: number; body: any }) => [answer.status, answer.
 
 describe('refusals name their cause and stay within 4 KB', () => {
   test('a write without a revision gets the current one; a stale one gets what changed since', async () => {
-    const plan = await harness.create('train-a-work-week')
+    const plan = await harness.create(trainACase.id)
     const edit = { edits: [{ edit: 'plan', title: 'Train A, week 47' }] }
     const missing = await harness.call('planning.plan.edit', { resource: plan.id, input: edit })
     expect([...error(missing), missing.body.error.details.currentRevision]).toEqual([400, 'plan_revision_required', 1])
@@ -31,7 +31,7 @@ describe('refusals name their cause and stay within 4 KB', () => {
   })
 
   test('an unknown key, protected equipment, and each weakening without authority', async () => {
-    const plan = await harness.create('train-a-work-week')
+    const plan = await harness.create(trainACase.id)
     const edit = (edits: unknown[], extra: Record<string, unknown> = {}) => harness.call('planning.plan.edit', { resource: plan.id, input: { edits, ...extra }, expectedRevision: 1 })
     expect(error(await edit([{ edit: 'job', key: workJob.key, needs: [{ anyOf: ['nobody'] }] }]))).toEqual([400, 'unknown_reference'])
     const protectedItem = protectedRule.kind === 'protected' ? protectedRule.equipment[0]! : ''
@@ -63,7 +63,7 @@ describe('refusals name their cause and stay within 4 KB', () => {
   })
 
   test('refusals carry the rule in words and the authority needed; preview violations are words with no keys (walk fix 11)', async () => {
-    const plan = await harness.create('train-a-work-week')
+    const plan = await harness.create(trainACase.id)
     const edit = (edits: unknown[], extra: Record<string, unknown> = {}) => harness.call('planning.plan.edit', { resource: plan.id, input: { edits, ...extra }, expectedRevision: 1 })
     const loosened = await edit([{ edit: 'remove', what: 'rule', key: protectedRule.key }])
     expect(loosened.body.error.details).toMatchObject({ rule: protectedRule.words, authority: { needed: true, ask: 'Name the person who agreed and their reason, as authority. Ask them; never fill this in yourself.' } })
@@ -82,7 +82,7 @@ describe('refusals name their cause and stay within 4 KB', () => {
   })
 
   test('an Assistant never supplies authority: a loosening edit from an agent is a person\'s to make (adversary item 19)', async () => {
-    const plan = await harness.create('train-a-work-week')
+    const plan = await harness.create(trainACase.id)
     // The adversary's probe: the Assistant removes the protected-train rule with an authority it typed itself.
     const typed = await harness.call('planning.plan.edit', { resource: plan.id, actor: 'ai', expectedRevision: 1, input: { edits: [{ edit: 'remove', what: 'rule', key: protectedRule.key }], authority: { name: 'Shift supervisor', reason: 'Agreed on the phone' } } })
     expect([...error(typed), typed.body.error.message]).toEqual([409, 'needs_person', 'Only a person gives authority, in the plan screen: send the edit without it, or ask them to make the change.'])
@@ -94,7 +94,7 @@ describe('refusals name their cause and stay within 4 KB', () => {
   })
 
   test('adversary recheck 1: relabelling a real test as a draft, removing it and adding it back short is refused (the probe chain)', async () => {
-    const plan = await harness.create('train-a-work-week')
+    const plan = await harness.create(trainACase.id)
     const test = trainA.jobs.find(job => job.key === 'RHRA-RTS')!
     const links = trainA.links.filter(link => link.to === test.key || link.from === test.key)
     const chain = [
@@ -113,7 +113,7 @@ describe('refusals name their cause and stay within 4 KB', () => {
   })
 
   test('adversary recheck 2: an Assistant never gives authority, even on an edit that loosens nothing; nothing is logged', async () => {
-    const plan = await harness.create('train-a-work-week')
+    const plan = await harness.create(trainACase.id)
     const titled = await harness.call('planning.plan.edit', { resource: plan.id, expectedRevision: 1, actor: 'ai', input: { edits: [{ edit: 'plan', title: 'Train A, week 47' }], authority: { name: 'Shift supervisor', reason: 'Agreed' } } })
     expect([...error(titled), titled.body.error.message]).toEqual([409, 'needs_person', 'Only a person gives authority, in the plan screen: send the edit without it, or ask them to make the change.'])
     const previewed = await harness.call('planning.plan.edit', { resource: plan.id, actor: 'ai', input: { edits: [{ edit: 'plan', title: 'Train A, week 47' }], authority: { name: 'Shift supervisor', reason: 'Agreed' }, preview: true } })
@@ -125,7 +125,7 @@ describe('refusals name their cause and stay within 4 KB', () => {
   })
 
   test('adversary recheck 5: a preview tells an Assistant that a person must make a loosening change', async () => {
-    const plan = await harness.create('train-a-work-week')
+    const plan = await harness.create(trainACase.id)
     const preview = await harness.call('planning.plan.edit', { resource: plan.id, actor: 'ai', input: { edits: [{ edit: 'remove', what: 'rule', key: protectedRule.key }], preview: true } })
     expect(preview.body.result.preview.consequence).toContain('A person must make this change in the plan screen: ask them.')
     expect(preview.body.result.preview.consequence).not.toContain('agreement')
@@ -163,7 +163,7 @@ describe('refusals name their cause and stay within 4 KB', () => {
   })
 
   test('a second item with the protected pump\'s World locator cannot take a tag-out', async () => {
-    const plan = await harness.create('train-a-work-week')
+    const plan = await harness.create(trainACase.id)
     const protectedItem = protectedRule.kind === 'protected' ? protectedRule.equipment[0]! : ''
     const locator = trainA.equipment.find(item => item.key === protectedItem)!.locator!
     const refused = await harness.call('planning.plan.edit', { resource: plan.id, expectedRevision: 1, input: { edits: [
@@ -185,9 +185,9 @@ describe('refusals name their cause and stay within 4 KB', () => {
   test('a retry key is refused, and Generate refuses a plan above the certified size', async () => {
     const plan = await harness.create('blank')
     expect(error(await harness.call('planning.plan.edit', { resource: plan.id, input: { edits: [{ edit: 'plan', title: 'x' }] }, expectedRevision: 1, idempotencyKey: 'k1' }))).toEqual([400, 'idempotency_not_supported'])
-    const small = await createHarness({ solver: { ...createSolverDouble(), certifiedSize: { ...testCertifiedSize, maxJobs: 1, limitJobs: 1 } } })
+    const small = await createHarness({ definitions: withTrainACase, solver: { ...createSolverDouble(), certifiedSize: { ...testCertifiedSize, maxJobs: 1, limitJobs: 1 } } })
     try {
-      const big = await small.create('train-a-work-week')
+      const big = await small.create(trainACase.id)
       const refused = await small.call('planning.plan.generate', { resource: big.id, input: {}, expectedRevision: 1 })
       expect(error(refused)).toEqual([413, 'above_certified_size'])
       expect(refused.body.error.message).toBe(`This plan has ${jobsPerSolve(trainA)} jobs to schedule at once. Planning handles up to 1, and is certified for up to 1. Split the work into separate plans.`)
@@ -197,9 +197,9 @@ describe('refusals name their cause and stay within 4 KB', () => {
 
   test('one Generate at a time across Planning: solver_busy is a retryable refusal in planner words (lane S, 69d554e05)', async () => {
     const { planningError } = await import('../errors.ts')
-    const busy = await createHarness({ solver: { ...createSolverDouble(), generate: async () => { throw planningError(409, 'solver_busy', 'Planning is generating another plan; try again in about 20 seconds.') } } })
+    const busy = await createHarness({ definitions: withTrainACase, solver: { ...createSolverDouble(), generate: async () => { throw planningError(409, 'solver_busy', 'Planning is generating another plan; try again in about 20 seconds.') } } })
     try {
-      const plan = await busy.create('train-a-work-week')
+      const plan = await busy.create(trainACase.id)
       const refused = await busy.call('planning.plan.generate', { resource: plan.id, input: {}, expectedRevision: 1 })
       expect([...error(refused), refused.body.error.message, refused.body.error.retryable]).toEqual([409, 'solver_busy', 'Planning is generating another plan; try again in about 20 seconds.', true])
       // Nothing was saved, and the plan's own Generate lock is free again.
@@ -215,7 +215,7 @@ describe('refusals name their cause and stay within 4 KB', () => {
     const invalid = generated.body.result.options[0].key
     expect(error(await harness.call('planning.plan.baseline', { resource: plan.id, input: { option: invalid, name: 'Issue' }, expectedRevision: 1 }))).toEqual([409, 'option_not_feasible'])
     expect(error(await harness.call('planning.plan.baseline', { resource: plan.id, input: { option: 'O9', name: 'Issue' }, expectedRevision: 1 }))).toEqual([400, 'unknown_reference'])
-    const other = await harness.create('train-a-work-week')
+    const other = await harness.create(trainACase.id)
     const options = await harness.call('planning.plan.generate', { resource: other.id, input: {}, expectedRevision: 1 })
     await harness.call('planning.plan.edit', { resource: other.id, input: { edits: [{ edit: 'plan', title: 'Changed' }] }, expectedRevision: 1 })
     expect(error(await harness.call('planning.plan.baseline', { resource: other.id, input: { option: options.body.result.recommended, name: 'Issue' }, expectedRevision: 2 }))).toEqual([409, 'option_stale'])
@@ -234,7 +234,7 @@ describe('refusals name their cause and stay within 4 KB', () => {
 
 describe('a what-if\'s extra rule (design §6.6)', () => {
   test('an extra rule that reuses a plan rule\'s key is refused as invalid input, naming it; nothing reaches the solver or the store', async () => {
-    const plan = await harness.create('train-a-work-week')
+    const plan = await harness.create(trainACase.id)
     const spanRule = trainA.rules.find(rule => rule.kind === 'span-limit')!
     const words = 'Train A cooling chain back within 48 h'
     const also = (key: string) => ({ kind: 'span-limit', key, group: spanRule.kind === 'span-limit' ? spanRule.group : '', limit: { value: 48, unit: 'h' }, singleEntry: true, words, source: { by: 'planner' } })

@@ -44,7 +44,7 @@ describe('grid topology for the network family (N3)', () => {
     expect(graph.attribution).toBe(gridModelAttribution)
     expect(gridLiveMapLayer.attribution).toBe(gridModelAttribution)
     expect(graph.nodes.filter(node => node.class === 'transfer' || node.class === 'converter').length).toBe(grid.definition.model.branches.length + grid.definition.model.hvdcLinks.length)
-    const joined = builtinScenario('halden-power-complex').connections.map(connection => connection.network.portId)
+    const joined = builtinScenario('halden-normal-operation').connections.map(connection => connection.network.portId)
     expect(joined.filter(portId => !graph.boundaries.some(boundary => boundary.externalPortId === portId))).toEqual([])
     expect(graph.nodes.find(node => node.id === SWITCHYARD)!.bindings.map(binding => binding.ref)).toEqual([`${grid.definition.gridId}#${SWITCHYARD}.voltage`, `${grid.definition.gridId}#${SWITCHYARD}.energized`])
   })

@@ -933,10 +933,9 @@ const fixtures = [
 // so a built-in whose Packs change fails here instead of dropping out.
 const builtinIds = [
   'halden-offsite-power-restoration',
-  'halden-power-complex',
+  'halden-normal-operation',
   'nordic-frequency-event',
   'nordland-corridor-security',
-  'rogaland-black-start',
 ] as const
 const builtins = builtinIds.map(id => {
   const source = builtinScenarioDefinitions.find(candidate => candidate.id === id)

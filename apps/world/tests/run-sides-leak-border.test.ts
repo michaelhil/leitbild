@@ -1,10 +1,8 @@
-// The wire oracle on both halden-border Definitions, as T6 acceptance asks:
+// The wire oracle on the halden-border Definition, as T6 acceptance asks:
 // a screen holding Red's groups, a screen holding the "Blue (one person)"
 // preset and a Controller screen, each driven by the real World client
-// modules, play the shipped Definition over a real server: with Red scripted
-// for its thirty minutes, and with Red played by a person for fifteen, its
-// screen sending its recommendations for both of its opening calls and moving
-// a tank to a point. Every instance id and label of the copy carries a per-run
+// modules, play the shipped Definition over a real server, with Red scripted
+// for its thirty minutes. Every instance id and label of the copy carries a per-run
 // nonce, and each label its own suffix, so no label is another's prefix.
 // Blue sends the recommended units as calls appear, its screening and
 // overwatch calls included. After every minute the oracle deep-scans what
@@ -234,4 +232,3 @@ const oracleRun = (source: ScenarioDefinition, minutes: number, redOrders: boole
 }
 
 oracleRun(builtinScenario('halden-border'), 30, false)
-oracleRun(builtinScenario('halden-border-human-red'), 15, true)

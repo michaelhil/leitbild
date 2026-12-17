@@ -26,7 +26,7 @@ describe('the router', () => {
   test('a `run` that names no Run is said, never read as "beside no Run"', () => {
     expect(readPlanningQuery('?run=%20bad%2Fid')).toMatchObject({ besideRun: null, unreadableRun: true })
     // With `demo` the guided page says it, as before.
-    expect(readPlanningQuery('?demo=halden-delivery-planning&run=%20bad')).toMatchObject({ demoRun: null, besideRun: null, unreadableRun: false })
+    expect(readPlanningQuery('?demo=supply-run&run=%20bad')).toMatchObject({ demoRun: null, besideRun: null, unreadableRun: false })
   })
 })
 

@@ -6,7 +6,7 @@
 // is refused any more, and that none is answered by something else.
 import { afterAll, describe, expect, test } from 'bun:test'
 import { isPlanningError } from '../errors.ts'
-import { bundledPlanDefinitions } from '../definitions/index.ts'
+import { trainACase, withTrainACase } from './fixtures/train-a-definition.ts'
 import { variantsOf } from '../solve/generate.ts'
 import { createSolverPool } from '../solve/pool.ts'
 import { planWith, rebuild, setAt, swap } from './fixtures/choose.ts'
@@ -14,10 +14,10 @@ import { createHarness } from './fixtures/harness.ts'
 import { createRealSolver } from './wiring.ts'
 
 const pool = createSolverPool()
-const real = await createHarness({ solver: createRealSolver(pool) })
+const real = await createHarness({ definitions: withTrainACase, solver: createRealSolver(pool) })
 afterAll(async () => { await pool.shutdown(); await real.close() })
 
-const inputs = bundledPlanDefinitions.find(definition => definition.id === 'train-a-work-week')!.inputs
+const inputs = trainACase.inputs
 const rule = { kind: 'span-limit' as const, key: 'W48', group: 'COOL-A', limit: { value: 48, unit: 'h' as const }, singleEntry: true, words: 'Train A cooling chain back within 48 h', source: { by: 'planner' as const } }
 const refusal = async (run: () => unknown): Promise<unknown> => {
   try { await run(); return 'answered' } catch (error) { return isPlanningError(error) ? [error.status, error.code, error.details] : error }
@@ -32,7 +32,7 @@ describe('Generate takes what it once refused', () => {
   })
 
   test('on the real solver, an "at most 48 h out" what-if is stored with its rule, never as an ordinary option', async () => {
-    const created = await real.create('train-a-work-week')
+    const created = await real.create(trainACase.id)
     const answer = await real.call('planning.plan.generate', { resource: created.id, input: { variants: [{ label: 'At most 48 h out', also: [rule] }], seconds: 2 }, expectedRevision: created.revision })
     expect(answer.status).toBe(200)
     const stored = await real.store.read(real.workspaceId, created.id)
@@ -40,7 +40,7 @@ describe('Generate takes what it once refused', () => {
   }, 120_000)
 
   test('the service passes keep on: the real solver adds the what-if to the options already there', async () => {
-    const created = await real.create('train-a-work-week')
+    const created = await real.create(trainACase.id)
     const generate = (input: object) => real.call('planning.plan.generate', { resource: created.id, input: { ...input, seconds: 2 }, expectedRevision: created.revision })
     expect((await generate({ variants: [{ label: 'With purchases' }] })).status).toBe(200)
     const first = (await real.store.read(real.workspaceId, created.id)).options!.options.map(option => option.key)

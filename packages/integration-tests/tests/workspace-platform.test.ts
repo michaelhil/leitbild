@@ -186,7 +186,7 @@ describe('Workspace Host with real Modules', () => {
     const scenario = (await definitionCatalog.json() as {
       definitions: Array<{ ref: Record<string, string>; currentRevisionId: string }>
     }).definitions.find(
-      (definition) => definition.ref.type === 'world.scenario' && definition.ref.id === 'halden-power-complex',
+      (definition) => definition.ref.type === 'world.scenario' && definition.ref.id === 'halden-normal-operation',
     )!
     const createRunResponse = await fetch(
       `${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.scenario.start/invoke`,
@@ -267,7 +267,7 @@ describe('Workspace Host with real Modules', () => {
       calls: [{ key: 'describe', operationId: 'world.weather.describe', target: { kind: 'resource', ref: worldRun.ref }, input: {} }],
     }, runAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'describe', success: true }] } })
     expect(await agentsRuntime.toolRegistry.get('workspace_call')!.execute({
-      calls: [{ key: 'enable', operationId: 'world.weather.set-enabled', target: { kind: 'resource', ref: worldRun.ref }, input: { objectId: 'weather:halden-complex', enabled: true } }],
+      calls: [{ key: 'enable', operationId: 'world.weather.set-enabled', target: { kind: 'resource', ref: worldRun.ref }, input: { objectId: 'weather:halden-shower', enabled: true } }],
     }, runAssistantContext)).toMatchObject({ success: true, data: { results: [{ key: 'enable', success: true }] } })
 
     const restrictDelete = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.simulation-run.agent-restrictions.set/invoke`, {
@@ -395,11 +395,11 @@ describe('Workspace Host with real Modules', () => {
             type: 'Polygon',
             coordinates: [
               [
-                [11.4, 59.12],
-                [11.42, 59.12],
-                [11.42, 59.14],
-                [11.4, 59.14],
-                [11.4, 59.12],
+                [11.38, 59.1],
+                [11.44, 59.1],
+                [11.44, 59.16],
+                [11.38, 59.16],
+                [11.38, 59.1],
               ],
             ],
           },
@@ -464,7 +464,7 @@ describe('Workspace Host with real Modules', () => {
     // Human role exercises remain available; the ordinary AI path must still
     // refuse them rather than silently acquiring another side's picture.
     const rolesCatalog = workspaceDefinitionCatalogSchema.parse(await (await fetch(`${baseUrl}/api/workspaces/${workspace.id}/definitions?moduleId=world`)).json())
-    const rolesScenario = rolesCatalog.definitions.find(definition => definition.ref.id === 'halden-border-human-red')!
+    const rolesScenario = rolesCatalog.definitions.find(definition => definition.ref.id === 'halden-border')!
     expect(rolesScenario).toBeDefined()
     const roleStart = await fetch(`${baseUrl}/api/workspaces/${workspace.id}/capabilities/world.scenario.start/invoke`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

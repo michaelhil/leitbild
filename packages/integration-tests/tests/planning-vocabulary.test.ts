@@ -1,5 +1,5 @@
 // Planning's search vocabulary, scored on the real Workspace catalogue the Assistant searches: World, Agents
-// and Planning as published through Host, with the Train A Run and a plan in the Workspace, ranked by the
+// and Planning as published through Host, with a maintenance plant's Run and a plan in the Workspace, ranked by the
 // Agents workspace_explore tool itself. Each phrasing is one search; its rank is where the first expected
 // operation lands.
 //
@@ -12,8 +12,8 @@ import { createPlanningStack } from './planning-stack.ts'
 
 const stack = await createPlanningStack({ realAgents: true })
 afterAll(() => stack.close())
-await stack.start('world.scenario', 'train-a-work-week', 'world.scenario.start')
-await stack.start('planning.plan-definition', 'train-a-work-week', 'planning.plan.create')
+await stack.start('world.scenario', 'nuclear-maintenance-planning', 'world.scenario.start')
+await stack.start('planning.plan-definition', 'supply-run', 'planning.plan.create')
 const assistant = stack.room('room-vocabulary')
 
 /** The operation ids a search lists, best first. */

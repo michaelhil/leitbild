@@ -140,7 +140,7 @@ test('T0 Supply run from the default week, aligned to the simulation through the
 }, 240_000)
 
 test('T0 plant from empty, through the screen: two World pumps, a crew, jobs with drafted brackets crewed in the preview, a link and a rule', async () => {
-  const runId = await stack.start('world.scenario', 'train-a-work-week', 'world.scenario.start')
+  const runId = await stack.start('world.scenario', 'nuclear-maintenance-planning', 'world.scenario.start')
   // The plan week Train A plans for, Mon 07:00 to Sat 07:00 in the plant's zone.
   const planId = await createFromEmpty({ title: 'Pump work from empty', windowStart: localInputValue('2026-11-16T06:00:00Z', 'Europe/Oslo'), windowEnd: localInputValue('2026-11-21T06:00:00Z', 'Europe/Oslo'), goals: ['finish'], grid: '30min' })
   const actions = createPlanActions(client, planId)

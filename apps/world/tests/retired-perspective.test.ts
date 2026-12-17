@@ -16,7 +16,7 @@ import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenario } from '../src/scenarios/definitions.ts'
 
-const border = builtinScenario('halden-border-human-red')
+const border = builtinScenario('halden-border')
 
 const fixture = async () => {
   const directory = await mkdtemp(join(tmpdir(), 'world-retired-perspective-')), workspaceId = newWorkspaceId()

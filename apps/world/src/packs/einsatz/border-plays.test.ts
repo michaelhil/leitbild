@@ -6,7 +6,6 @@ import {
 } from './fixtures/border-harness.ts'
 import { unitTypeOf } from './engine/model.ts'
 import { capabilityOf, hasCapability } from './unit-capabilities.ts'
-import { withoutScenarioGuide } from '../../../tests/fixtures/scenario-domain.ts'
 
 /**
  * The halden-border acceptance plays, headless on the direct router. Blue
@@ -76,7 +75,7 @@ const outcomeOf = async (name: keyof typeof plays): Promise<Outcome> => {
 const minutes = (ms: number): number => (ms - start.timeMs) / 60_000
 
 describe('halden-border plays', () => {
-  test('the Definitions declare only a Controller; every unit is in exactly one sided group, whose roles the presets bundle, and human Red trades the scripted Red moves for Red\'s own calls and preset', () => {
+  test('the Definitions declare only a Controller; every unit is in exactly one sided group, whose roles the presets bundle', () => {
     const roles = borderRoles(definition)
     expect((definition.roles ?? []).map(role => [role.class, role.sees])).toEqual([['controller', 'all']])
     const groups = borderConfig(definition).groups
@@ -93,39 +92,13 @@ describe('halden-border plays', () => {
     expect([...first!.roles, ...second!.roles].sort()).toEqual([...solo!.roles].sort())
     expect(first!.roles.some(role => second!.roles.includes(role))).toBe(false)
     expect(rest).toEqual([])
-    const human = borderDefinitions.humanRed
-    expect(human.rolePresets?.slice(0, 3)).toEqual(definition.rolePresets)
-    expect(human.rolePresets?.slice(3).map(preset => preset.roles)).toEqual([sideGroups(red)])
-    // Human Red gets Red's orders as its own calls, and its reinforcements, instead of the scripted moves; Blue's timeline is the same.
+    // Red's units move only by the scripted timeline's orders; the exercise creates no Red calls or units of its own.
     const redUnits = new Set(unitsWhere(start, red, () => true).map(unit => unit.id))
     const movesRed = (order: TimedOrder): boolean => order.capabilityId === ids.order && (order.input as { readonly units: ReadonlyArray<string> }).units.every(unitId => redUnits.has(unitId))
     const redOwn = (order: TimedOrder): boolean => (order.input as { readonly side?: string }).side === red
-    expect(timelineOf(human).filter(order => !redOwn(order))).toEqual(timelineOf(definition).filter(order => !movesRed(order)))
-    expect(new Set(timelineOf(human).filter(redOwn).map(order => order.capabilityId))).toEqual(new Set([ids.taskCreate, ids.unitCreate]))
     expect(timelineOf(definition).filter(redOwn)).toEqual([])
     expect(new Set(timelineOf(definition).filter(movesRed).flatMap(order => (order.input as { readonly units: ReadonlyArray<string> }).units))).toEqual(redUnits)
-    const humanStart = borderStart(human)
     expect([...start.tasks.values()].every(task => task.side === blue)).toBe(true)
-    expect([...humanStart.tasks.values()].filter(task => task.side !== blue).map(task => task.side)).toEqual([red, red])
-    // Blue's items are the same; human Red starts with the same units, assembled further forward on the border road.
-    const sideItems = (source: typeof definition, side: string) => source.packs[0]!.items.filter(item => (item as { readonly side?: string }).side === side)
-    const publicItems = (source: typeof definition) => source.packs[0]!.items.filter(item => (item as { readonly side?: string }).side === undefined)
-    expect(sideItems(human, blue)).toEqual(sideItems(definition, blue))
-    expect(publicItems(human)).toEqual(publicItems(definition))
-    const withoutPosition = (items: ReadonlyArray<unknown>) => items.map(item => ({ ...(item as Record<string, unknown>), position: undefined }))
-    expect(withoutPosition(sideItems(human, red).filter(item => (item as { readonly type: string }).type === 'unit'))).toEqual(withoutPosition(sideItems(definition, red)))
-    // Each opens on its own Starting View: the scripted one a little wider, so Red's reserve further back is in view too (`border-demo.test.ts`, the starting camera beside the Dispatch panel).
-    // Guide instructions differ by audience; compare shared domain mechanics.
-    const { id: _humanId, title: _humanTitle, description: _humanDescription, objectives: _humanObjectives, timeline: _humanTimeline, rolePresets: _humanPresets, view: humanView, packs: humanPacks, ...humanRest } = withoutScenarioGuide(human)
-    const { id: _id, title: _title, description: _description, objectives: _objectives, timeline: _timeline, rolePresets: _presets, view: scriptedView, packs, ...scriptedRest } = withoutScenarioGuide(definition)
-    expect(humanView?.map?.center).toEqual(scriptedView?.map?.center)
-    // The configuration is the same but for the scripted exercise's word that Red's groups are scripted.
-    const unscripted = (config: unknown) => {
-      const parsed = config as { readonly groups: ReadonlyArray<{ readonly label: string }> }
-      return { ...parsed, groups: parsed.groups.map(group => ({ ...group, label: group.label.replace(' (scripted)', '') })) }
-    }
-    expect(humanPacks.map(pack => pack.config)).toEqual(packs.map(pack => unscripted(pack.config)))
-    expect(humanRest).toEqual(scriptedRest)
   })
 
   test('only Blue\'s types report step losses as tasks, and every military type withdraws when damaged', () => {

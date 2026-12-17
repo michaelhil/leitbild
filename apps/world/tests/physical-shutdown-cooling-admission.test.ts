@@ -103,7 +103,7 @@ test('new shutdown barrier nozzle and power anchors touch their actual rendered 
 })
 
 test('all current Halden scenes name a drawing, and the library gives each its exact semantic-model physical admission', () => {
-  for (const name of ['halden-normal-operation', 'halden-power-complex', 'halden-offsite-power-restoration', 'halden-rhr-cooling-chain', 'halden-cold-leg-recirculation', 'halden-station-blackout']) {
+  for (const name of ['halden-normal-operation', 'halden-offsite-power-restoration', 'halden-cold-leg-recirculation']) {
     const layouts = builtinScenario(name).packs.find(pack => pack.id === 'physical-layout')!.items
       .map(item => ({ id: item.id, design: (item as { readonly design?: { readonly id: string } }).design! }))
     expect(layouts.length, name).toBeGreaterThan(0)

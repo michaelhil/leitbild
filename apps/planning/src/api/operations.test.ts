@@ -8,13 +8,13 @@ import { recommendedFactsSchema, sectionDataSchemas, versusFactsSchema } from '.
 import { versus } from '../plan/versus.ts'
 import { whyRecommended } from '../plan/why.ts'
 import { formulation, ladderFor, planWith, rebuild, refusedWith, swap, trainAInputs, variantOf } from './fixtures/choose.ts'
-import { bundledPlanDefinitions } from '../definitions/index.ts'
+import { trainACase, withTrainACase } from './fixtures/train-a-definition.ts'
 import { worldSubjects } from '../plan/readiness.ts'
 import { createSolverDouble, doubleVariantKey, subjectsFor } from './fixtures/doubles.ts'
 import { createHarness } from './fixtures/harness.ts'
 
 const supplyRun = planInputsSchema.parse(await Bun.file(new URL('../plan/fixtures/supply-run.case2.json', import.meta.url)).json())
-const trainA = planInputsSchema.parse(bundledPlanDefinitions.find(definition => definition.id === 'train-a-work-week')!.inputs)
+const trainA = planInputsSchema.parse(trainACase.inputs)
 
 // World values the double answers: one per fact id the Supply run names. They are World inputs, not schedules.
 const factIds = [...new Set([
@@ -30,14 +30,14 @@ const padded = (subjects: PlanningSubject[]) => subjects.map((subject, index) =>
   ...subject, facts: [...subject.facts, ...Array.from({ length: 40 }, (_, at) => ({ id: `${subject.locator}/extra/${at}`, label: `Extra value ${at}`, quantity: 'count', unit: '1', value: at, basis: 'observed' as const, at: '2026-09-03T08:00:00Z' }))],
 })
 
-const harness = await createHarness({ subjects: () => world })
+const harness = await createHarness({ definitions: withTrainACase, subjects: () => world })
 afterAll(() => harness.close())
 const expectSmall = (answer: { bytes: number }) => expect(answer.bytes).toBeLessThanOrEqual(4_096)
 
 describe('every write path keeps the store\'s rule: inputs change only with the revision (child-boundary risk)', () => {
   test('create, edit, preview, refresh (new values, then only a newer read time), generate, baseline and delete all pass', async () => {
     const { inputsDigest } = await import('../plan/store.ts')
-    const local = await createHarness({ subjects: () => world })
+    const local = await createHarness({ definitions: withTrainACase, subjects: () => world })
     try {
       const ok = (answer: { status: number; body: any }) => { expect([answer.status < 300, answer.body?.error?.code]).toEqual([true, undefined]); return answer }
       const stored = () => local.store.read(local.workspaceId, created.id)
@@ -136,7 +136,7 @@ describe('the Supply run cycle through the operations', () => {
 
 describe('Train A: preview, read and status on the generic operations', () => {
   test('a lock preview shows the violation and the nearest allowed time and saves nothing (T20)', async () => {
-    const created = await harness.create('train-a-work-week')
+    const created = await harness.create(trainACase.id)
     await harness.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
     const job = trainA.jobs[0]!
     const before = new Date(Date.parse(trainA.settings.window!.start) - 3_600_000).toISOString()
@@ -157,12 +157,12 @@ describe('Train A: preview, read and status on the generic operations', () => {
     const inner = createSolverDouble()
     let version = 'f1'
     const formulation = (grid: Parameters<typeof inner.formulation>[0]) => `${inner.formulation(grid)} ${version}`
-    const local = await createHarness({ solver: { ...inner, formulation, generate: async request => {
+    const local = await createHarness({ definitions: withTrainACase, solver: { ...inner, formulation, generate: async request => {
       const set = await inner.generate(request)
       return { ...set, options: set.options.map(option => 'run' in option.status ? { ...option, status: { ...option.status, run: { ...option.status.run, formulation: formulation(request.inputs.settings.grid) } } } : option) }
     } } })
     try {
-      const created = await local.create('train-a-work-week')
+      const created = await local.create(trainACase.id)
       const generated = await local.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
       const key = generated.body.result.recommended
       const options = async () => (await local.call('planning.plan.read', { resource: created.id, input: { section: 'options' } })).body.result.sections[0].data.items as Array<{ key: string; fresh: boolean; status: { word: string; goals: Array<{ word: string }> } }>
@@ -183,7 +183,7 @@ describe('Train A: preview, read and status on the generic operations', () => {
   })
 
   test('the plan Resource shows its status and option count without proof words', async () => {
-    const created = await harness.create('train-a-work-week')
+    const created = await harness.create(trainACase.id)
     const resource = (await harness.request(`/internal/workspaces/${harness.workspaceId}/resources`)).body.resources.find((entry: { ref: { id: string } }) => entry.ref.id === created.id)
     expect(resource.summary).toEqual([
       { key: 'status', label: 'Status', kind: 'status', value: 'Not linked yet' },
@@ -207,7 +207,7 @@ describe('ai fixes: the plan target in results, refresh batches', () => {
     const many = (pack: string, count: number) => Array.from({ length: count }, (_, index) => ({ edit: 'equipment', key: `E${pack}${index}`, label: `${pack} item ${index}`, locator: `${pack}/item/${index}` }))
     const subjects = (pack: string, count: number): PlanningSubject[] => Array.from({ length: count }, (_, index) => ({ locator: `${pack}/item/${index}`, label: `${pack} item ${index}`, kind: 'item', facts: [{ id: `${pack}/${index}/state`, label: 'State', quantity: 'state', value: 'on', basis: 'observed', at: '2026-11-12T09:00:00Z' }] }))
     world = [...subjects('process-plant', 40), ...subjects('einsatz', 33)]
-    const local = await createHarness({ subjects: () => world })
+    const local = await createHarness({ definitions: withTrainACase, subjects: () => world })
     try {
       const plant = await local.create('blank', { edits: [...many('process-plant', 40), { edit: 'plan', run: 'run-many' }] })
       const read = await local.call('planning.sources.refresh', { input: { plan: plant.id }, expectedRevision: 1 })
@@ -218,7 +218,7 @@ describe('ai fixes: the plan target in results, refresh batches', () => {
       expect([...new Set(asked.map(batch => JSON.stringify(batch)))].map(batch => JSON.parse(batch).length)).toEqual([32, 8])
       expect((await local.store.read(local.workspaceId, plant.id)).inputs.world.facts.length).toBe(40)
       // One deadline covers every batch: each answer alone is in time, together they are not, and nothing is saved.
-      const slow = await createHarness({ subjects: () => world, worldAnswerAfterMs: 60, refreshDeadlineMs: 100 })
+      const slow = await createHarness({ definitions: withTrainACase, subjects: () => world, worldAnswerAfterMs: 60, refreshDeadlineMs: 100 })
       try {
         const late = await slow.create('blank', { edits: [...many('process-plant', 40), { edit: 'plan', run: 'run-many' }] })
         const refusedLate = await slow.call('planning.sources.refresh', { input: { plan: late.id }, expectedRevision: 1 })
@@ -234,7 +234,7 @@ describe('ai fixes: the plan target in results, refresh batches', () => {
 
 describe('ops fixes: option identity, one Generate at a time, baseline bound, refresh deadline, stopping', () => {
   test('option keys are unique per generated set, so a baseline names only an option its caller saw', async () => {
-    const created = await harness.create('train-a-work-week')
+    const created = await harness.create(trainACase.id)
     const first = await harness.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
     // The same options again keep their keys (they are what the caller saw); a different set gets new keys.
     const again = await harness.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
@@ -254,13 +254,13 @@ describe('ops fixes: option identity, one Generate at a time, baseline bound, re
     let entered!: () => void
     const started = new Promise<void>(resolve => { entered = resolve })
     // A solve that runs until it is stopped, then returns its best, as lane S's engine does on abort.
-    const local = await createHarness({ solver: { ...inner, generate: async request => {
+    const local = await createHarness({ definitions: withTrainACase, solver: { ...inner, generate: async request => {
       entered()
       await new Promise<void>(resolve => request.signal.addEventListener('abort', () => resolve(), { once: true }))
       return inner.generate(request)
     } } })
     try {
-      const created = await local.create('train-a-work-week')
+      const created = await local.create(trainACase.id)
       const running = local.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
       await started
       const second = await local.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
@@ -274,7 +274,7 @@ describe('ops fixes: option identity, one Generate at a time, baseline bound, re
 
   test('a plan keeps at most 8 baselines', async () => {
     const { maxBaselines } = await import('./operations.ts')
-    const created = await harness.create('train-a-work-week')
+    const created = await harness.create(trainACase.id)
     const generated = await harness.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
     for (let index = 0; index < maxBaselines; index += 1) {
       expect((await harness.call('planning.plan.baseline', { resource: created.id, input: { option: generated.body.result.recommended, name: `B${index}` }, expectedRevision: 1 })).status).toBe(200)
@@ -284,7 +284,7 @@ describe('ops fixes: option identity, one Generate at a time, baseline bound, re
   })
 
   test('a refresh has one deadline for all its pages; past it nothing is saved and it says so', async () => {
-    const slow = await createHarness({ subjects: () => world, worldAnswerAfterMs: 400, refreshDeadlineMs: 100 })
+    const slow = await createHarness({ definitions: withTrainACase, subjects: () => world, worldAnswerAfterMs: 400, refreshDeadlineMs: 100 })
     try {
       world = padded(subjectsFor(supplyRun, valuesFor(1), '2026-09-03T08:00:00Z'))
       const created = await slow.create('supply-run')
@@ -311,7 +311,7 @@ describe('the time step chosen at create (walk fix 18)', () => {
 describe('a plan-scoped edit never reads World; preview names what the re-timing breaks (adversary items 20, 22)', () => {
   test('adding World items and linking a Run make no World call; refresh then reads them', async () => {
     world = [{ locator: 'einsatz/unit/unit%3Atruck-9', label: 'Truck 9', kind: 'unit', facts: [{ id: 'unit:truck-9/property/payloadKg', label: 'Payload', quantity: 'payloadKg', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' }] }]
-    const local = await createHarness({ subjects: () => world })
+    const local = await createHarness({ definitions: withTrainACase, subjects: () => world })
     try {
       const plan = await local.create('blank', { edits: [{ edit: 'calendar', key: 'duty', label: 'On duty', periods: [{ start: '2026-09-03T08:00:00Z', end: '2026-09-03T08:30:00Z' }] }] })
       const added = await local.call('planning.plan.edit', { resource: plan.id, expectedRevision: 1, input: { edits: [
@@ -331,9 +331,9 @@ describe('a plan-scoped edit never reads World; preview names what the re-timing
     const { createSolverDouble } = await import('./fixtures/doubles.ts')
     const inner = createSolverDouble()
     const rule = trainA.rules.find(entry => entry.kind === 'span-limit')!
-    const local = await createHarness({ solver: { ...inner, preview: async request => ({ rows: request.option.rows, violations: [{ code: 'span-limit', about: [rule.key, 'group'], words: rule.words }] }) } })
+    const local = await createHarness({ definitions: withTrainACase, solver: { ...inner, preview: async request => ({ rows: request.option.rows, violations: [{ code: 'span-limit', about: [rule.key, 'group'], words: rule.words }] }) } })
     try {
-      const created = await local.create('train-a-work-week')
+      const created = await local.create(trainACase.id)
       await local.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
       const job = trainA.jobs.find(entry => entry.kind === 'work')!
       const preview = await local.call('planning.plan.edit', { resource: created.id, input: { edits: [{ edit: 'job', key: job.key, duration: { value: job.duration.value! + 6 } }], preview: true } })
@@ -355,7 +355,7 @@ describe('a plan-scoped edit never reads World; preview names what the re-timing
 describe('the linked simulation against the plan window (walk 2, R2-6)', () => {
   test('a refresh says, with dates, when the simulation time lies outside the window, and not when inside', async () => {
     world = [{ locator: 'einsatz/unit/unit%3Atruck-9', label: 'Truck 9', kind: 'unit', facts: [{ id: 'unit:truck-9/property/payloadKg', label: 'Payload', quantity: 'payloadKg', unit: 'kg', value: 900, basis: 'configured', at: '2026-09-03T08:00:00Z' }] }]
-    const local = await createHarness({ subjects: () => world })
+    const local = await createHarness({ definitions: withTrainACase, subjects: () => world })
     try {
       const truck = { edit: 'resource', key: 'truck-9', label: 'Truck 9', kind: 'tool', count: 1, calendar: 'duty', locator: 'einsatz/unit/unit%3Atruck-9', attributes: [{ key: 'payloadKg', label: 'Payload', unit: 'kg', fromWorld: { locator: 'einsatz/unit/unit%3Atruck-9', fact: 'unit:truck-9/property/payloadKg' } }] }
       const plan = await local.create('blank', { edits: [
@@ -382,7 +382,7 @@ describe('a lock is measured against the saved plan (walk 2, R2-5)', () => {
     const link = trainA.links.find(entry => entry.type === 'FS')!
     const [pull, install] = [trainA.jobs.find(job => job.key === link.from)!, trainA.jobs.find(job => job.key === link.to)!]
     const saved = `'${install.title}' must start after '${pull.title}' finishes; it is 8 h too early.`
-    const local = await createHarness({ solver: { ...inner, preview: async request => ({
+    const local = await createHarness({ definitions: withTrainACase, solver: { ...inner, preview: async request => ({
       rows: request.option.rows,
       // The re-timed option moved the pull: its finding about the locked job is replaced by the saved-plan one.
       violations: [{ code: 'link', about: [pull.key, install.key], words: `'${install.title}' must start after '${pull.title}' finishes; it is 28 h too early.` }],
@@ -390,7 +390,7 @@ describe('a lock is measured against the saved plan (walk 2, R2-5)', () => {
       nearestAllowed: { job: install.key, at: '2026-11-17T15:00:00Z' },
     }) } })
     try {
-      const created = await local.create('train-a-work-week')
+      const created = await local.create(trainACase.id)
       await local.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
       const preview = await local.call('planning.plan.edit', { resource: created.id, input: { edits: [{ edit: 'job', key: install.key, lock: '2026-11-17T07:00:00Z' }], preview: true } })
       expect(preview.status).toBe(200)
@@ -409,7 +409,7 @@ describe('a lock is measured against the saved plan (walk 2, R2-5)', () => {
     const links = trainA.links.filter(entry => entry.type === 'FS').sort((left, right) => title(right.from).length + title(right.to).length - title(left.from).length - title(left.to).length).slice(0, 3)
     const seal = trainA.jobs.find(job => job.key === 'CCWA-SEAL')!
     // As the walk had it: a fixed start that breaks a crew's capacity and several links, with a nearest start.
-    const local = await createHarness({ solver: { ...inner, preview: async request => ({
+    const local = await createHarness({ definitions: withTrainACase, solver: { ...inner, preview: async request => ({
       rows: request.option.rows,
       violations: [],
       lockFindings: [
@@ -419,7 +419,7 @@ describe('a lock is measured against the saved plan (walk 2, R2-5)', () => {
       nearestAllowed: { job: seal.key, at: '2026-11-17T12:00:00Z' },
     }) } })
     try {
-      const created = await local.create('train-a-work-week')
+      const created = await local.create(trainACase.id)
       await local.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
       const preview = (await local.call('planning.plan.edit', { resource: created.id, input: { edits: [{ edit: 'job', key: seal.key, lock: '2026-11-17T07:00:00Z' }], preview: true } })).body.result.preview
       const text: string = preview.consequence
@@ -447,9 +447,9 @@ describe("Generate stores lane K's verdict from the solver child as it came, val
           ? { word: 'proven optimal' as const, goal: goal.goal, value: goal.value, unit: goal.unit, bound: { value: goal.value, source: 'logic+calendars' as const, certificate: { kind: 'zero' as const } } }
           : { word: 'best found under budget' as const, goal: goal.goal, value: goal.value, unit: goal.unit }) } }) }
     } }
-    const local = await createHarness({ solver })
+    const local = await createHarness({ definitions: withTrainACase, solver })
     try {
-      const created = await local.create('train-a-work-week')
+      const created = await local.create(trainACase.id)
       const words = (goals: ReadonlyArray<{ word: string }>) => goals.map(goal => goal.word)
       const generated = await local.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
       expect(words(generated.body.result.options[0].status.goals)).toEqual(claim)
@@ -476,9 +476,9 @@ describe('an option solved above the certified size says so beside its status (s
       const set = await inner.generate(request)
       return caution ? { ...set, options: set.options.map(option => ({ ...option, sizeCaution: true as const })) } : set
     } }
-    const local = await createHarness({ solver })
+    const local = await createHarness({ definitions: withTrainACase, solver })
     try {
-      const created = await local.create('train-a-work-week')
+      const created = await local.create(trainACase.id)
       const words = `Above the certified size (${testCertifiedSize.maxJobs} jobs). This plan keeps every hard rule, but it may not be near the best.`
       const generated = await local.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
       expect(generated.status).toBe(200)
@@ -498,7 +498,7 @@ describe('an option solved above the certified size says so beside its status (s
 
 describe('increment 2: keep, the previous set, why recommended, versus and what overtime buys (lane P)', () => {
   test('the previous set: moved there when Generate runs on a newer revision, never replaced on the same one, and typed', async () => {
-    const created = await harness.create('train-a-work-week')
+    const created = await harness.create(trainACase.id)
     const read = () => harness.store.read(harness.workspaceId, created.id)
     const generate = (input: object, expectedRevision: number) => harness.call('planning.plan.generate', { resource: created.id, input, expectedRevision })
     expect((await generate({}, 1)).status).toBe(200)
@@ -525,13 +525,13 @@ describe('increment 2: keep, the previous set, why recommended, versus and what 
     const inner = createSolverDouble()
     const seen: unknown[] = []
     let revision: number | undefined
-    const local = await createHarness({ solver: { ...inner, generate: async request => {
+    const local = await createHarness({ definitions: withTrainACase, solver: { ...inner, generate: async request => {
       seen.push(request.keep)
       const set = await inner.generate(request)
       return revision === undefined ? set : { ...set, options: set.options.map(option => ({ ...option, inputsRevision: revision! })) }
     } } })
     try {
-      const created = await local.create('train-a-work-week')
+      const created = await local.create(trainACase.id)
       const generate = (input: object) => local.call('planning.plan.generate', { resource: created.id, input, expectedRevision: 1 })
       expect((await generate({})).status).toBe(200)
       const rung = { buy: ['crane-fri'] }
@@ -548,7 +548,7 @@ describe('increment 2: keep, the previous set, why recommended, versus and what 
 
   test('explain recommended and versus come from stored, fresh options; the solver is never asked', async () => {
     const calls: Array<{ readonly kind: string }> = []
-    const local = await createHarness({ solver: { ...createSolverDouble({ calls }), formulation: () => formulation } })
+    const local = await createHarness({ definitions: withTrainACase, solver: { ...createSolverDouble({ calls }), formulation: () => formulation } })
     try {
       const explain = (id: string, input: object) => local.call('planning.plan.explain', { resource: id, input })
       const plan = await local.store.create(local.workspaceId, planWith(local.workspaceId, [swap, rebuild]))
@@ -574,7 +574,7 @@ describe('increment 2: keep, the previous set, why recommended, versus and what 
   })
 
   test('read buys: one ladder per method, each rung naming its fresh option by lane S\'s per-method key; lane K finds every word honest', async () => {
-    const local = await createHarness({ solver: { ...createSolverDouble(), formulation: () => formulation } })
+    const local = await createHarness({ definitions: withTrainACase, solver: { ...createSolverDouble(), formulation: () => formulation } })
     try {
       // Rebuild's ladder, its top rung of an older revision (still to solve); Swap's ladder not solved at all.
       const [low, middle, top] = ladderFor(rebuild)
@@ -588,7 +588,7 @@ describe('increment 2: keep, the previous set, why recommended, versus and what 
       expect(items.flatMap(item => 'row' in item ? [[method(item), item.row.word]] : [])).toEqual([['rebuild', 'makes it possible']])
       expect(buysHonesty(plan, items.filter(item => method(item) === 'rebuild'), formulation)).toEqual([])
       // A plan with no options lists the rungs to solve and no row.
-      const empty = await local.create('train-a-work-week')
+      const empty = await local.create(trainACase.id)
       const listed = sectionDataSchemas.buys.parse((await local.call('planning.plan.read', { resource: empty.id, input: { section: 'buys' } })).body.result.sections[0].data)
       expect(listed.items).toEqual(['rebuild', 'swap'].flatMap(option => rungsOf(plan.inputs).map(rung => ({ rung: { rung: rung.rung, methods: [{ choice: 'SWA-method', option }], buy: [...rung.buy], bought: [] } }))))
     } finally { await local.close() }
@@ -597,7 +597,7 @@ describe('increment 2: keep, the previous set, why recommended, versus and what 
 
 describe('increment 2: the structured facts, dominance and the previous section (decision "Lane P batch 2", 3)', () => {
   test('explain recommended and versus carry the facts their lines come from, one per answer, within 4 KB', async () => {
-    const local = await createHarness({ solver: { ...createSolverDouble(), formulation: () => formulation } })
+    const local = await createHarness({ definitions: withTrainACase, solver: { ...createSolverDouble(), formulation: () => formulation } })
     try {
       const previous = { at: planWith(local.workspaceId, [swap]).options!.at, by: { kind: 'human' as const }, options: [variantOf(swap, { revision: 2 })] }
       const plan = await local.store.create(local.workspaceId, planWith(local.workspaceId, [swap, rebuild], 3, { previousOptions: previous }))
@@ -617,7 +617,7 @@ describe('increment 2: the structured facts, dominance and the previous section 
   })
 
   test('options and previous name the option that dominates a dominated one; lead what-ifs never; the previous set is never fresh', async () => {
-    const local = await createHarness({ solver: { ...createSolverDouble(), formulation: () => formulation } })
+    const local = await createHarness({ definitions: withTrainACase, solver: { ...createSolverDouble(), formulation: () => formulation } })
     try {
       // "Rebuild, later" is Rebuild with one more hour out of service: Rebuild is no worse on any goal and better on that one.
       const later = variantOf(rebuild, { key: 'rebuild-later', label: 'Rebuild, later', metrics: rebuild.metrics.map(metric => metric.id === 'goal:2' ? { ...metric, value: metric.value + 1 } : metric) })
@@ -644,7 +644,7 @@ describe('increment 2: the structured facts, dominance and the previous section 
       // Out of date (fresh false), its stored statuses as they were, proofs too: never relabelled (walk V2).
       expect(before.items.map(item => item.status) as unknown[]).toEqual(previous.options.map(option => option.status))
       expect(before.at).toBe(previous.at)
-      const none = await local.create('train-a-work-week')
+      const none = await local.create(trainACase.id)
       expect(sectionDataSchemas.previous.parse((await local.call('planning.plan.read', { resource: none.id, input: { section: 'previous' } })).body.result.sections[0].data)).toEqual({ items: [], at: null, recommended: null })
     } finally { await local.close() }
   })

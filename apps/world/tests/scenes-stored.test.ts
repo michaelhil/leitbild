@@ -40,8 +40,8 @@ const advanced = async (registry: ReturnType<typeof registryIn>, id: SimulationR
 const labelIn = (runtime: { readonly snapshot: () => { readonly objects: ReadonlyArray<{ readonly id: string; readonly label?: string }> } }) =>
   runtime.snapshot().objects.find(object => object.id === unitId)?.label
 
-test('each of the 19 prepared scenes is made a record without faults, at version 0, and read back as it was', () => {
-  expect(builtinScenarioDefinitions).toHaveLength(19)
+test('each of the 12 prepared scenes is made a record without faults, at version 0, and read back as it was', () => {
+  expect(builtinScenarioDefinitions).toHaveLength(12)
   for (const scene of builtinScenarioDefinitions) {
     const stored = storedSceneOf(scene, worldForm)
     expect({ id: scene.id, faults: writtenFaults(stored), version: stored.told.version }).toEqual({ id: scene.id, faults: [], version: 0 })

@@ -17,7 +17,7 @@ test('compiled Starting View contains no persisted screen composition', () => {
 })
 
 test('adding Weather discovers its layers and categories: every layer shows and every list section opens at the start', async () => {
-  const source = testScenarioDefinitions.find(source => source.id === 'halden-power-complex')!
+  const source = testScenarioDefinitions.find(source => source.id === 'halden-normal-operation')!
   const compiled = await compileScenarioDefinition(source, worldPacks, { routing: createDirectRoutingAdapter() })
   expect(compiled.view.map.layers).toContain('weather')
   expect(compiled.view.map.layers).toContain('routes')

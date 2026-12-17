@@ -65,7 +65,7 @@ describe('a Grid-connected Plant\'s loss of offsite power', () => {
       idleRuntimeCloseTimer: createManualIdleTimer().arm,
     })
     try {
-      const run: SimulationRunRuntime = await registry.create({ scenarioId: 'halden-power-complex' })
+      const run: SimulationRunRuntime = await registry.create({ scenarioId: 'halden-normal-operation' })
       await run.setClock({ paused: true })
       const startedAtMs = Date.parse(run.snapshot().clock!.currentTime)
       const advanceTo = async (seconds: number): Promise<void> => {

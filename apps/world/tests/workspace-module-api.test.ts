@@ -462,7 +462,7 @@ Action: Inspect «OTHER-STEP».
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
     const runs = registry.getLoaded(workspaceId)!.simulationRuns
-    const source = structuredClone(testScenarioDefinitions.find(item => item.id === 'halden-power-complex')!)
+    const source = structuredClone(testScenarioDefinitions.find(item => item.id === 'halden-normal-operation')!)
     const run = await runs.create({ source: { ...source, id: 'history-api', world: { ...source.world, startsAt: '2026-01-01T00:00:00.000Z' } } })
     for (let attempt = 0; attempt < 30 && (run.recordingStatus()?.sampleCount ?? 0) < 100; attempt++) await Bun.sleep(100)
     expect(run.recordingStatus()!.sampleCount).toBeGreaterThan(0)
@@ -636,7 +636,7 @@ Action: Inspect «OTHER-STEP».
     expect(unknownPack.status).toBe(400)
     expect(unknownPack.body?.error.code).toBe('scenario_authoring_pack_not_found')
 
-    const previewSource = testScenarioDefinitions.find(source => source.id === 'halden-power-complex')!
+    const previewSource = testScenarioDefinitions.find(source => source.id === 'halden-normal-operation')!
     const previewId = capabilityIdSchema.parse('world.scenario.preview')
     const previewed = await call<{ result: { objectives: string[]; view: { center: [number, number]; zoom: number; layers: string[] }; assets: Array<{ id: string; electricalPorts: Array<{ role: string }> }>; connections: unknown[]; timeline: { cueCount: number; lastCueAtSeconds: number | null; cues: unknown[] } } }>(
       registry,

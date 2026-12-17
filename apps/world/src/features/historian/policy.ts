@@ -13,7 +13,7 @@ export type HistorianLimitOverrides = Partial<Omit<HistorianLimits, 'maxSamples'
 /**
  * Disk one stored sample takes at steady state: its table row and its entries
  * in the three sample indexes, in pages that eviction churns. Measured on a
- * local four-unit Halden Run (halden-power-complex, 3,256 series, the process
+ * local four-unit Halden Run (its winter scene of the time, 3,256 series, the process
  * plant, grid and weather recording selections on): its real 40-minute stream
  * replayed eight times over (320 simulated minutes) into a 256 MiB history
  * held 632,511 samples in 222.0 MB, 351 bytes each counting free pages (342

@@ -1,21 +1,18 @@
 // Bundled plan Definitions. Planning creates them through planning.plan.create.
-// The Train A and Supply run case documents are lane A's fixtures, copied unchanged
-// (definitions/fidelity.test.ts keeps them equal), and hold no schedule numbers.
+// The Supply run case document is lane A's fixture, copied unchanged
+// (definitions/fidelity.test.ts keeps them equal), and holds no schedule numbers.
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { ABOUT_RELATION, moduleDefinitionCollectionSchema, type ModuleDefinitionDescriptor, type WorkspaceId } from '@leitbild/contracts'
 import { stableJson } from '@leitbild/module-runtime'
 import { keySchema, labelSchema, planInputsSchema, type PlanInputs } from '../plan/schema.ts'
 import blank from './blank.plan-definition.json' with { type: 'json' }
-import trainA from './train-a-work-week.plan-definition.json' with { type: 'json' }
 import supplyRun from './supply-run.plan-definition.json' with { type: 'json' }
-import deliveryDemo from './halden-delivery-planning.plan-definition.json' with { type: 'json' }
 import maintenanceDemo from './nuclear-maintenance-planning.plan-definition.json' with { type: 'json' }
-import { deliveryDemoDefinitionId } from './delivery-demo.ts'
 import { maintenanceDemoDefinitionId } from './maintenance-demo.ts'
 
-export { deliveryDemoDefinitionId, maintenanceDemoDefinitionId }
-export const guidedPlanDefinitionIds = new Set([deliveryDemoDefinitionId, maintenanceDemoDefinitionId])
+export { maintenanceDemoDefinitionId }
+export const guidedPlanDefinitionIds = new Set([maintenanceDemoDefinitionId])
 
 export const planDefinitionType = 'planning.plan-definition'
 /** World's Scenario Definition type: a guided plan Definition is about the Scenario its settings name. */
@@ -49,8 +46,8 @@ const load = (raw: unknown): PlanDefinition => {
   return { id: document.id, title: document.title, description: document.description, inputs: document.inputs, revisionId: definitionRevisionId(document) }
 }
 
-/** Blank first, then the guided demo and the full cases. */
-export const bundledPlanDefinitions: readonly PlanDefinition[] = [blank, maintenanceDemo, deliveryDemo, trainA, supplyRun].map(load)
+/** Blank first, then the guided demo and the full case. */
+export const bundledPlanDefinitions: readonly PlanDefinition[] = [blank, maintenanceDemo, supplyRun].map(load)
 
 export const createPlanDefinitions = (definitions: readonly PlanDefinition[] = bundledPlanDefinitions): PlanDefinitionsPort => ({ list: () => definitions })
 

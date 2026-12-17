@@ -25,8 +25,8 @@ let explore: (query: string) => Promise<string[]>
 beforeAll(async () => {
   stack = await createPlanningStack({ realAgents: true })
   await stack.start('world.scenario', 'supply-run', 'world.scenario.start')
-  await stack.start('world.scenario', 'halden-rhr-cooling-chain', 'world.scenario.start')
-  await stack.start('planning.plan-definition', 'train-a-work-week', 'planning.plan.create')
+  await stack.start('world.scenario', 'halden-cold-leg-recirculation', 'world.scenario.start')
+  await stack.start('planning.plan-definition', 'supply-run', 'planning.plan.create')
   const room = stack.room('room')
   explore = async query => {
     const answer = await room.explore({ view: 'operations', queries: [query], limit: 3 }) as { success: boolean; data: { operations: Array<{ operationId: string }> } }

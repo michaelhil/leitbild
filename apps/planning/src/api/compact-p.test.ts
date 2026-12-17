@@ -17,8 +17,9 @@ import { compactLineLength, sectionDataSchemas } from './contract.ts'
 import { createSolverDouble } from './fixtures/doubles.ts'
 import { formulation, planWith, rebuild, swap, trainAInputs, type Option } from './fixtures/choose.ts'
 import { createHarness } from './fixtures/harness.ts'
+import { trainACase, withTrainACase } from './fixtures/train-a-definition.ts'
 
-const harness = await createHarness({ solver: { ...createSolverDouble(), formulation: () => formulation } })
+const harness = await createHarness({ definitions: withTrainACase, solver: { ...createSolverDouble(), formulation: () => formulation } })
 afterAll(() => harness.close())
 
 const proving: GenerateDeps = { engine: searchEngine(), check: laneKCheck, verify: laneKVerify, verifyBound: laneKVerifyBound, verifySpan: laneKVerifySpan }
@@ -141,9 +142,9 @@ describe('a refusal is a compact item in the options and previous sections', () 
     }
     // Generate's result carries all eight, with room: statusOut gives no span or methods.
     const inner = createSolverDouble()
-    const local = await createHarness({ solver: { ...inner, formulation: () => formulation, generate: async request => ({ at: request.at, by: request.by, options: set.map(option => ({ ...option, inputsRevision: request.inputsRevision })), recommended: swap.key }) } })
+    const local = await createHarness({ definitions: withTrainACase, solver: { ...inner, formulation: () => formulation, generate: async request => ({ at: request.at, by: request.by, options: set.map(option => ({ ...option, inputsRevision: request.inputsRevision })), recommended: swap.key }) } })
     try {
-      const created = await local.create('train-a-work-week')
+      const created = await local.create(trainACase.id)
       const answer = await local.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
       console.log('generate result', answer.bytes)
       expect([answer.status, answer.body.result.options.length, answer.bytes <= 4_096]).toEqual([200, 8, true])

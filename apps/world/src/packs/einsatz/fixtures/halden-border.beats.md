@@ -1,12 +1,12 @@
 # Halden border: beat checklist per preset
 
-The iPad walkthrough of `halden-border` (Red scripted) and `halden-border-human-red` (Red played by a person). Each screen picks a preset in the groups dialog and is checked against the observations below, which were written before the walkthrough.
+The iPad walkthrough of `halden-border` (Red scripted). Each screen picks a preset in the groups dialog and is checked against the observations below, which were written before the walkthrough.
 
-The observations come from a headless play on the Einsatz Board controller (`border-demo.test.ts`, `fixtures/border-demo.ts`): one screen holding "Blue (one person)" gives every Blue order by taps, and watching screens hold "Civil desks", "Blue military" and, with human Red, "Red commander". The headless play uses the direct (straight-line) router at 15 m/s; the same play is also run on routers 1.4 and 1.5 times as long and slow, standing in for roads, and meets every objective there too. The walkthrough runs on OSRM, so every ETA, every time in a phase and every "≈" figure is approximate. A figure marked **exact** must match; the words on rows must match.
+The observations come from a headless play on the Einsatz Board controller (`border-demo.test.ts`, `fixtures/border-demo.ts`): one screen holding "Blue (one person)" gives every Blue order by taps, and watching screens hold "Civil desks" and "Blue military". The headless play uses the direct (straight-line) router at 15 m/s; the same play is also run on routers 1.4 and 1.5 times as long and slow, standing in for roads, and meets every objective there too. The walkthrough runs on OSRM, so every ETA, every time in a phase and every "≈" figure is approximate. A figure marked **exact** must match; the words on rows must match.
 
 ## Setup
 
-- Start a Run of the Definition on an iPad in landscape. The groups dialog opens: tap a preset row, then Join. Presets: "Blue (one person)" (EMS, Police, Fire, Blue recce, Blue armour), "Civil desks" (EMS, Police, Fire), "Blue military" (Blue recce, Blue armour) and, with human Red, "Red commander" (Red recce, Red armour). The Controller row stays for an instructor. In `halden-border` Red's groups read "Red recce (scripted)" and "Red armour (scripted)": they are not for players there.
+- Start a Run of the Definition on an iPad in landscape. The groups dialog opens: tap a preset row, then Join. Presets: "Blue (one person)" (EMS, Police, Fire, Blue recce, Blue armour), "Civil desks" (EMS, Police, Fire) and "Blue military" (Blue recce, Blue armour). The Controller row stays for an instructor. Red's groups read "Red recce (scripted)" and "Red armour (scripted)": they are not for players.
 - Every screen: Board open on the right, map on the left with every object in view (the starting camera fits them beside the Board).
 - The good dispatcher: tap each unserved call as it appears, then the Dispatch button; on a divert, tap again to confirm. Besides that, three beats (below): pull B-Recce 1 back at 11:00, + on P1 then C-11 at 13:55, F1 then C-12 then Add to end at 14:40.
 - The exercise ends at **30:00** (**exact**): every call, civil and military, should be closed by then.
@@ -25,7 +25,6 @@ The headless play records, for each preset, when a call newly needs units on its
 
 - **Civil desks:** 0:30, 2:30, 4:30, 6:30, 9:00, 10:30, 12:30, 12:50, 13:05, 13:20, 13:55, 14:40, 16:30, 18:30, 21:00, 21:30, 22:30, 24:30, 26:30.
 - **Blue military:** 0:00, 3:00, 6:00, 8:30, 11:00, 13:00, 15:30, 18:30, 21:00, 22:30, 25:00, 26:30.
-- **Red commander (human Red):** a new Red call at 0:00, 3:00, 6:00, 9:00, 12:00, 15:00, 18:00, 21:00, 24:00 and 26:30.
 
 ## t = 0:00
 
@@ -83,16 +82,6 @@ Scripted Red's three tanks drive onto the Tistedal heights, at the screen post.
 - **Blue military:** "P2 Relieve Objective KNUT" (25:00) and "P2 Screen the Tistedal heights again" (26:30).
 - **Civil desks:** "P3 C-19 Ystehede school" (26:30), beside the receiving site.
 - Every call is closed by about 29:10, on the slowed routers too; at 30:00 the Calls list reads "No calls waiting". Blue has lost nothing; Red has lost eight or nine steps.
-
-## Human Red
-
-The Blue screens see the same calls. Red's units start on the border road, a few minutes from KNUT. Red's screen ("Red commander") shows Red's own calls, its units and its own Contacts; it never sees a Blue call.
-
-- **t = 0:00:** "P1 Attack Objective KNUT · needs 1 more tank" and "P2 Scout the Tistedal road · needs 1 more recce"; R-Recce 1 and R-Tank 1–4 available.
-- **Red's calls after that (exact times):** "Watch the Ystehede road" (3:00), "Scout Objective KNUT" (6:00), "Take the Tistedal heights" (9:00, three tanks), "Observe KNUT from the heights" (12:00), "Scout the border road" (15:00, when R-Tank 5 and R-Recce 2 cross the border), "Probe the Tistedal bridge" (18:00), "Attack Objective KNUT again" (21:00), "Cut Rv21 north of KNUT" (24:00, after R-Tank 6 and R-Recce 3 cross at 23:30) and "Hold the Tistedal heights" (26:30). A Red tank may serve a scouting call.
-- **A cautious Red** (the scripted column's moves to its ambush and the heights, then one tank onto the Attack call at 13:00) loses its column to the overwatch; KNUT holds, and Red loses more steps than Blue.
-- **An all-in Red** (at 0:30: R-Recce 1 to Scout, R-Tank 1 to Attack, R-Tank 2–4 to ground beside KNUT; at 9:00 a healthy free tank onto Attack) catches Blue moving up: Blue's overwatch and recces are destroyed early, casualty calls flood EMS, and Red completes the Attack at about 12:00 for far fewer steps than Blue. Red's choice of when to strike decides the game.
-- **A Red that follows each call's first recommendation** feeds its tanks in one at a time and loses them; its tank calls stay open once every Red tank is destroyed.
 
 ## Found while writing these observations
 

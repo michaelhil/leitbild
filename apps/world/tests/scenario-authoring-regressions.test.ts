@@ -44,7 +44,7 @@ test('five runtime Packs share one paused startup clock and retain static layout
   }))
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testScenarioAuthoring(), runtimeAdapters: adapters, scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
   try {
-    const source = structuredClone(testScenarioDefinitions.find(source => source.id === 'halden-power-complex')!)
+    const source = structuredClone(testScenarioDefinitions.find(source => source.id === 'halden-normal-operation')!)
     source.id = 'all-packs-clock'
     source.packs.push(
       { id: fixturePackId, config: {}, items: [{ id: 'unit:clock' as never, type: 'unit', label: 'Unit', position: [11.48, 59.08], ...unitSettings }] },
@@ -58,7 +58,7 @@ test('five runtime Packs share one paused startup clock and retain static layout
     const frozen = run.snapshot().clock!.currentTime
     expect(frozen).toBe(isoTimestampSchema.parse(source.world.startsAt)) // The pinned guide starts paused; wall time must not start the exercise.
     expect(clocks.every(clock => clock.read().currentTime === frozen && clock.read().paused)).toBe(true)
-    expect(run.snapshot().objects).toHaveLength(15)
+    expect(run.snapshot().objects).toHaveLength(14)
     const layoutObjects = run.snapshot().objects.filter(object => object.packId === 'physical-layout')
     expect(layoutObjects.map(object => String(object.id)).sort()).toEqual(['layout:halden-1', 'layout:halden-2', 'layout:halden-3', 'layout:halden-4', 'layout:halden-campus'])
     const campus = physicalLayoutDataSchema.parse(layoutObjects.find(object => object.id === 'layout:halden-campus')!.packData)
@@ -78,7 +78,7 @@ test('five runtime Packs share one paused startup clock and retain static layout
     clocks.length = 0
     const restored = await registry.load(run.id)
     expect(restored.snapshot().clock!.currentTime).toBe(frozen)
-    expect(restored.snapshot().objects).toHaveLength(15)
+    expect(restored.snapshot().objects).toHaveLength(14)
     expect(restored.snapshot().objects.filter(object => object.packId === 'physical-layout').map(object => [object.id, canonicalPhysicalJson(object.packData)] as const).sort(([a], [b]) => a.localeCompare(b))).toEqual(retainedLayouts)
     expect(registry.loadedCompiledScenario(restored.id).connections).toEqual(retainedConnections)
     expect(clocks).toHaveLength(5)

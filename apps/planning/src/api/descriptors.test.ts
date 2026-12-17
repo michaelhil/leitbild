@@ -8,8 +8,7 @@ afterAll(() => harness.close())
 const capabilities: ModuleCapabilityDescriptor[] = (await harness.request(`/internal/workspaces/${harness.workspaceId}/capabilities`)).body.capabilities.map((entry: unknown) => moduleCapabilityDescriptorSchema.parse(entry))
 const byId = new Map(capabilities.map(entry => [String(entry.id), entry]))
 
-// Design §5.1: ids, scopes, kinds and risks, exactly; the searchTerms as tuned on the controls phrasings
-// (packages/integration-tests/tests/planning-vocabulary.test.ts).
+// Design §5.1: ids, scopes, kinds and risks, exactly; the searchTerms as tuned on the controls phrasings.
 const table = {
   'planning.plan.create': ['definition', 'command', 'write', ['new', 'blank', 'empty', 'template', 'example', 'demo', 'start', 'outage', 'maintenance', 'work week']],
   'planning.plan.edit': ['resource', 'command', 'write', ['job', 'activity', 'crew', 'shift', 'calendar', 'buy', 'scope', 'supported by', 'tag-out', 'link', 'FS', 'SS', 'FF', 'lag', 'protected', 'off limits', 'keep in service', 'at least one', 'available', 'finish on or before', 'data date', 'simulation run', 'schedule']],
@@ -95,10 +94,10 @@ describe('the Planning operations as published (design §5.1)', () => {
 
   test('only the plans that can start independently expose a primary action', async () => {
     const definitions = (await harness.request(`/internal/workspaces/${harness.workspaceId}/definitions`)).body.definitions
-    expect(definitions.map((entry: { ref: { id: string } }) => entry.ref.id)).toEqual(['blank', 'nuclear-maintenance-planning', 'halden-delivery-planning', 'train-a-work-week', 'supply-run'])
+    expect(definitions.map((entry: { ref: { id: string } }) => entry.ref.id)).toEqual(['blank', 'nuclear-maintenance-planning', 'supply-run'])
     for (const definition of definitions) {
       expect(definition).toMatchObject({ ref: { moduleId: 'planning', type: 'planning.plan-definition' }, capabilityIds: ['planning.plan.create'] })
-      expect(definition.primaryCapabilityId).toBe(['halden-delivery-planning', 'nuclear-maintenance-planning'].includes(definition.ref.id) ? undefined : 'planning.plan.create')
+      expect(definition.primaryCapabilityId).toBe(definition.ref.id === 'nuclear-maintenance-planning' ? undefined : 'planning.plan.create')
       expect(definition.currentRevisionId).toMatch(/^[0-9a-f]{16}$/)
     }
     expect((await harness.request('/internal/featured-definitions')).body).toEqual({ definitions: [], listed: [] })
@@ -115,7 +114,7 @@ describe('the Planning operations as published (design §5.1)', () => {
       expect(definition.links).toEqual([{ rel: ABOUT_RELATION, ref: { workspaceId: harness.workspaceId, moduleId: 'world', type: 'world.scenario', id: scenario.id } }])
     }
     expect(ABOUT_RELATION).toBe('about')
-    // Train A and Supply run name a Scenario too, and still publish no link.
-    for (const id of ['train-a-work-week', 'supply-run']) expect(bundledPlanDefinitions.find(entry => entry.id === id)!.inputs.settings.scenario).toBeDefined()
+    // Supply run names a Scenario too, and still publishes no link.
+    for (const id of ['supply-run']) expect(bundledPlanDefinitions.find(entry => entry.id === id)!.inputs.settings.scenario).toBeDefined()
   })
 })

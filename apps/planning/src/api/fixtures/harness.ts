@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newRequestId, workspaceIdSchema, type PlanningSubject, type WorkspaceId } from '@leitbild/contracts'
-import { bundledPlanDefinitions, createPlanDefinitions } from '../../definitions/index.ts'
+import { bundledPlanDefinitions, createPlanDefinitions, type PlanDefinition } from '../../definitions/index.ts'
 import { createPlanStore } from '../../plan/store.ts'
 import { createPlanningModuleApi } from '../module-api.ts'
 import { createPlanningOperations, type SolverPort } from '../operations.ts'
@@ -24,12 +24,15 @@ export const createHarness = async (options: {
   readonly subjects?: () => readonly PlanningSubject[]
   readonly worldAnswerAfterMs?: number
   readonly refreshDeadlineMs?: number
+  /** The Definitions offered; the bundled ones unless a test needs another. */
+  readonly definitions?: readonly PlanDefinition[]
 } = {}) => {
   const root = await mkdtemp(join(tmpdir(), 'planning-api-'))
   const workspaceId: WorkspaceId = workspaceIdSchema.parse(crypto.randomUUID())
   const store = createPlanStore(root)
   const journal: Array<{ readonly capabilityId: string; readonly run: string; readonly input: unknown }> = []
-  const definitions = createPlanDefinitions()
+  const offered = options.definitions ?? bundledPlanDefinitions
+  const definitions = createPlanDefinitions(offered)
   const operations = createPlanningOperations({
     store, definitions,
     world: createWorldDouble(options.subjects ?? (() => []), journal, options.worldAnswerAfterMs === undefined ? {} : { answerAfterMs: options.worldAnswerAfterMs }),
@@ -44,7 +47,7 @@ export const createHarness = async (options: {
   }
   await request(`/internal/workspaces/${workspaceId}`, { method: 'PUT', body: JSON.stringify({ workspaceId }) })
   const definitionRef = (id: string) => {
-    const found = bundledPlanDefinitions.find(entry => entry.id === id)!
+    const found = offered.find(entry => entry.id === id)!
     return { workspaceId, moduleId: 'planning', type: 'planning.plan-definition', id, revisionId: found.revisionId }
   }
   const call = (capabilityId: string, given: Call = {}): Promise<Answer> => request(`/internal/workspaces/${workspaceId}/capabilities/${capabilityId}/invoke`, {
@@ -58,7 +61,7 @@ export const createHarness = async (options: {
       access: { workspaceId, requestId: newRequestId(), actor: given.actor === 'ai' ? { kind: 'ai', id: 'assistant', displayName: 'Assistant' } : { kind: 'human', displayName: 'Planner' } },
     }),
   })
-  /** Creates a plan from a bundled Definition and returns its id and revision. */
+  /** Creates a plan from an offered Definition and returns its id and revision. */
   const create = async (definition: string, input: unknown = {}) => {
     const answer = await call('planning.plan.create', { definition, input })
     if (answer.status !== 201) throw new Error(`create failed: ${JSON.stringify(answer.body)}`)

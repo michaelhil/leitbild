@@ -202,33 +202,6 @@
     ]
   },
   {
-    "item": "rhr-cooling-chain",
-    "label": "Halden: RHR cooling chain",
-    "scenarioId": "halden-rhr-cooling-chain",
-    "views": [
-      {
-        "id": "dashboard",
-        "label": "Dashboard",
-        "surface": "display:dashboard"
-      },
-      {
-        "id": "unit-2",
-        "label": "Unit 2 overview",
-        "surface": "display:plant:halden-2"
-      },
-      {
-        "id": "procedures-2",
-        "label": "Unit 2 procedures",
-        "surface": "procedures:plant:halden-2"
-      },
-      {
-        "id": "map",
-        "label": "Map",
-        "surface": "map:run"
-      }
-    ]
-  },
-  {
     "item": "cold-leg-recirculation",
     "label": "Halden: cold-leg recirculation",
     "scenarioId": "halden-cold-leg-recirculation",

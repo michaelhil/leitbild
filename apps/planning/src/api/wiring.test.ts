@@ -1,7 +1,6 @@
 // The operations on the REAL solver (lane S's pool and Generate, lane K's checker inside each sub-solve's
 // child; the tests below run lane K's code on what was stored, as an independent witness):
-// the Train A Definition's inputs (the frozen flagship case, V1 and V2) and result sizes on twin v3. The demo
-// as a planner starts it, with World, is packages/integration-tests/tests/planning-train-a.test.ts.
+// the frozen flagship Train A case's inputs (V1 and V2) and result sizes on twin v3.
 import { afterAll, describe, expect, test } from 'bun:test'
 import { planInputsSchema, planSchema, type Plan, type PlanInputs } from '../plan/schema.ts'
 import { createSolverPool } from '../solve/pool.ts'
@@ -12,7 +11,7 @@ import { createRealSolver } from './wiring.ts'
 import { checkPlan } from '../check/check.ts'
 import { verifyCertificate } from '../check/certificate.ts'
 import { verifyOptimality } from '../check/optimal.ts'
-import { preconditionFacts } from '../solve/fixtures/train-a-case.ts'
+import { preconditionFacts, trainAInputs as flagshipInputs } from '../solve/fixtures/train-a-case.ts'
 import { compiled, scheduleOf } from '../solve/preview.ts'
 import { makeExplainer, type ExplainItem } from '../solve/explain.ts'
 import { totalFloat } from '../solve/float.ts'
@@ -31,9 +30,9 @@ const planOf = async (inputs: PlanInputs): Promise<string> => {
   })
   return (await harness.store.create(harness.workspaceId, plan)).id
 }
-/** The Train A Definition after linking its Run and a refresh: World shows each precondition as expected. */
+/** The Train A case after linking its Run and a refresh: World shows each precondition as expected. */
 const refreshedFlagship = (): PlanInputs => {
-  const inputs = bundledPlanDefinitions.find(definition => definition.id === 'train-a-work-week')!.inputs
+  const inputs = flagshipInputs()
   const at = inputs.settings.dataDate ?? inputs.settings.window!.start
   const facts = inputs.jobs.flatMap(job => job.checks.map(check => ({
     id: check.fact, label: check.words, quantity: 'state', value: check.expect, basis: 'observed' as const, at,
@@ -209,4 +208,3 @@ describe('a lock judged on every violation it brings (adversary recheck 3)', () 
     expect(fits.body.result.preview.nearestAllowed).toBe('2026-11-18T12:00:00.000Z')
   }, 120_000)
 })
-

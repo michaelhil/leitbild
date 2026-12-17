@@ -70,12 +70,12 @@ describe('the parametric probe (plan §6, AG S1-4)', () => {
 
   test('a realtime Run sends no advance: its minutes are played, not fast-forwarded', () => {
     expect(runRequests({ scenario: 'fixture:integrated-all-packs', setup: [], advanceMinutes: 2, pace: 'realtime' })).toEqual([])
-    expect(runRequests({ scenario: 'halden-power-complex', setup: [], advanceMinutes: 2 })).toEqual([{ operationId: 'world.simulation-run.execution.advance', input: { minutes: 2, onComplete: 'pause' } }])
+    expect(runRequests({ scenario: 'halden-normal-operation', setup: [], advanceMinutes: 2 })).toEqual([{ operationId: 'world.simulation-run.execution.advance', input: { minutes: 2, onComplete: 'pause' } }])
   })
 
   test('a fixture Scenario resolves beside the World tests; a bundled id is not a fixture', () => {
     expect(fixturePath('fixture:integrated-all-packs')).toEndWith('/apps/world/tests/fixtures/scenarios/integrated-all-packs.scenario.json')
-    expect(fixturePath('halden-power-complex')).toBeNull()
+    expect(fixturePath('halden-normal-operation')).toBeNull()
   })
 
   const directories: string[] = []
@@ -87,10 +87,10 @@ describe('the parametric probe (plan §6, AG S1-4)', () => {
     await writeFile(path, `export const items = ${JSON.stringify(items)}\n`)
     return loadScenarioModule(path, 'items')
   }
-  const item = { id: 'ext-1', prompt: 'Anything to worry about?', expect: 'either', holdout: { evidence: [] }, run: { scenario: 'halden-power-complex', setup: [], advanceMinutes: 1 } }
+  const item = { id: 'ext-1', prompt: 'Anything to worry about?', expect: 'either', holdout: { evidence: [] }, run: { scenario: 'halden-normal-operation', setup: [], advanceMinutes: 1 } }
 
   test('a scenario module outside the repository declares each Run; P0-style fields and follow-up turns are refused', async () => {
-    expect((await external([item]))[0]).toMatchObject({ id: 'ext-1', set: 'holdout', run: { scenario: 'halden-power-complex', setup: [], advanceMinutes: 1 } })
+    expect((await external([item]))[0]).toMatchObject({ id: 'ext-1', set: 'holdout', run: { scenario: 'halden-normal-operation', setup: [], advanceMinutes: 1 } })
     await expect(external([{ ...item, run: undefined }])).rejects.toThrow('must declare the Scenario')
     await expect(external([{ ...item, fault: { actionId: 'turbine-trip' } }])).rejects.toThrow('belongs under run')
     await expect(external([{ ...item, followUp: { prompt: 'And now?' } }])).rejects.toThrow('followUp')

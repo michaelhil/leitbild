@@ -698,7 +698,7 @@ describe('the AI procedure runner through the World Module API', () => {
   })
 
   test('human takeover after an AI read holds every Plant operation, while another unit remains direct', async () => {
-    const { registry, workspaceId, run, plantId } = await setup(1, 'halden-power-complex')
+    const { registry, workspaceId, run, plantId } = await setup(1, 'halden-normal-operation')
     const invoke = invoker(registry, workspaceId, run.id)
     const ai = access(workspaceId, { kind: 'ai', id: 'assistant', displayName: 'Assistant' })
     const human = access(workspaceId, { kind: 'human' })

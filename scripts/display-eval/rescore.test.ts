@@ -7,7 +7,7 @@ import { summariseOperationOutcomes } from './report.ts'
 const key = (text: string, signals: ReadonlyArray<string>): EvidenceKey => ({ key: text, kind: 'signal', signals, rationale: '', status: KEY_STATUS, use: 'P0' })
 const scenario: EvalScenario = {
   id: 'x', prompt: 'Unit 2: SG B level?', expect: 'display',
-  run: { scenario: 'halden-power-complex', setup: [plantAction('plant:halden-2', 'steam-generator-b-feedwater-runback', { positionPercent: 35 })], advanceMinutes: 3 },
+  run: { scenario: 'halden-normal-operation', setup: [plantAction('plant:halden-2', 'steam-generator-b-feedwater-runback', { positionPercent: 35 })], advanceMinutes: 3 },
   set: 'holdout', flaky: false, evidence: [key('SG B level', ['SG-B-LVL-NR'])],
 }
 const recorded: Recorded = {

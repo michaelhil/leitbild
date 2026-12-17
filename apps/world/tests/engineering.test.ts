@@ -62,7 +62,7 @@ test('named research fixtures capture finite owner quantities with original qual
   const gridBasis = await registry.engineering.capture(grid.id, { profile: 'grid-balance', subjectId: 'grid:engineering' })
   expect(gridBasis.quantities).toHaveLength(5)
   expect(gridBasis.quantities.every(row => row.quantity === 'power' && row.unit === 'MW' && Number.isFinite(row.value))).toBe(true)
-  const other = await registry.create({ scenarioId: 'train-a-work-week' })
+  const other = await registry.create({ scenarioId: 'nuclear-maintenance-planning' })
   await expect(registry.engineering.capture(other.id, { ...thermal, subjectId: 'plant:train-a' })).rejects.toThrow('shared engineering')
 }, 120_000)
 
@@ -92,7 +92,7 @@ test('the maintenance profile captures only actual pump flows and keeps its admi
   expect(await registry.engineering.qualify(run.id, qualify(basis))).toEqual({ allowed: true })
   await expect(registry.engineering.capture(run.id, { ...selection, subjectId: 'plant:train-a' })).rejects.toThrow('shared engineering')
   await expect(registry.engineering.capture(run.id, { ...selection, profile: 'plant-thermal' })).rejects.toThrow('shared engineering')
-  const trainA = await registry.create({ scenarioId: 'train-a-work-week' })
+  const trainA = await registry.create({ scenarioId: 'nuclear-maintenance-planning' })
   await expect(registry.engineering.capture(trainA.id, { ...selection, subjectId: 'plant:train-a' })).rejects.toThrow('shared engineering')
   await run.setAgentRestrictions(controller, { operationIds: [], objects: [{ objectId: objectIdSchema.parse(selection.subjectId), deny: ['inspect'] }] }, 0)
   expect((await registry.engineering.qualify(run.id, qualify(basis))).allowed).toBe(false)

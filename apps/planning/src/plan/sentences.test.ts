@@ -4,9 +4,9 @@ import { describe, expect, test } from 'bun:test'
 import { refusalLines } from '../solve/explain.ts'
 import { planInputsSchema, type Certificate, type PlanInputs, type Status } from './schema.ts'
 import { statusSentence } from './summary.ts'
-import { bundledPlanDefinitions } from '../definitions/index.ts'
+import { trainAInputs as flagshipInputs } from '../solve/fixtures/train-a-case.ts'
 
-const trainA: PlanInputs = planInputsSchema.parse(bundledPlanDefinitions.find(definition => definition.id === 'train-a-work-week')!.inputs)
+const trainA: PlanInputs = flagshipInputs()
 const jobs = trainA.jobs.map(job => job.key)
 const rule = trainA.rules.find(entry => entry.kind === 'keep-in-service' || entry.kind === 'protected')!.key
 const crews = trainA.resources.map(resource => resource.key)

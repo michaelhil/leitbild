@@ -18,9 +18,9 @@ import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-res
 import { evaluateGuideCondition } from '../src/core/guides/conditions.ts'
 
 test('all bundled guides compile with exact owner targets and perspective-compatible human paths', async () => {
-  expect(builtinScenarioDefinitions).toHaveLength(19)
+  expect(builtinScenarioDefinitions).toHaveLength(12)
   const panelIds = new Set(worldPacks.flatMap(pack => pack.ui?.surfacePanels.map(panel => panel.id) ?? []))
-  const startsRunning = new Set(['halden-delivery-planning', 'norway-situation-monitor'])
+  const startsRunning = new Set(['norway-situation-monitor'])
   let stateTasks = 0, promptTasks = 0
   for (const source of builtinScenarioDefinitions) {
     const compiled = await compileScenarioDefinition(source, worldPacks, { routing: createDirectRoutingAdapter() })
@@ -59,7 +59,7 @@ test('all bundled guides compile with exact owner targets and perspective-compat
   }
   // halden-emergency's guide is one optional card (Einsatz plan S4), so it holds no state task.
   expect(stateTasks).toBeGreaterThanOrEqual(4)
-  expect(promptTasks).toBeGreaterThanOrEqual(7)
+  expect(promptTasks).toBeGreaterThanOrEqual(5)
 })
 
 test('the novice dispatch guide chooses an eligible real unit and its actual arrival gate is reachable', async () => {

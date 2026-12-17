@@ -42,7 +42,7 @@ if (await seedFile.exists()) {
   const workspaceId = workspace.id as string
   await save('workspace', workspace)
   const { definitions } = await json(`/api/workspaces/${workspaceId}/definitions`)
-  const definition = definitions.find((entry: { ref: { id: string } }) => entry.ref.id === 'halden-power-complex')
+  const definition = definitions.find((entry: { ref: { id: string } }) => entry.ref.id === 'halden-normal-operation')
   if (!definition) throw new Error('Expected bundled evaluation scenario is absent')
   const launched = await invoke(workspaceId, 'world.scenario.start', {}, {
     definition: { ...definition.ref, revisionId: definition.currentRevisionId },

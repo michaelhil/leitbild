@@ -291,45 +291,23 @@ test('an open refused for a stopped backup pump returns the refusal and leaves t
   expect(await stack.store.read(workspaceId, planId)).toEqual(before)
 }, TIMEOUT_MS)
 
-test('beside a delivery demo Run its guided plan Definition is in scope and creating returns that Run\'s plan', async () => {
-  const deliveryRun = await stack.start('world.scenario', 'halden-delivery-planning', 'world.scenario.start')
-  const deliveryRoom = runRoom('room-delivery', deliveryRun)
-  const before = await deliveryRoom.listed()
-  expect(planDefinitions(before).map(definition => [definition.target.ref.id, definition.links])).toEqual([
-    ['halden-delivery-planning', [{ rel: ABOUT_RELATION, ref: { workspaceId, moduleId: 'world', type: 'world.scenario', id: 'halden-delivery-planning' } }]],
-  ])
-  expect(plans(before)).toEqual([])
-
-  const created = await deliveryRoom.call('planning.plan.create', { demoRun: deliveryRun })
-  expect(created.error).toBeUndefined()
-  const deliveryPlanId: string = created.data.plan.id
-  expect(created.data.target).toEqual(planTarget(deliveryPlanId))
-  expect(plansAbout(await deliveryRoom.listed())).toEqual([aboutRun(deliveryPlanId, deliveryRun)])
-
-  // The delivery plan is returned as stored when opened again (openGuidedDemo): nothing is read or written.
-  const stored = await stack.store.read(workspaceId, deliveryPlanId)
-  const reopened = await deliveryRoom.call('planning.plan.create', { demoRun: deliveryRun })
-  expect(reopened.data.plan).toMatchObject({ id: deliveryPlanId, revision: stored.revision })
-  expect(await stack.store.read(workspaceId, deliveryPlanId)).toEqual(stored)
-}, TIMEOUT_MS)
-
-test('beside a Train A Run no plan Definition is in scope and planning.plan.create cannot be called', async () => {
-  const trainRun = await stack.start('world.scenario', 'train-a-work-week', 'world.scenario.start')
-  const trainRoom = runRoom('room-train-a', trainRun)
-  const listing = await trainRoom.listed()
-  expect(listing.definitions.map(definition => `${definition.target.ref.type}/${definition.target.ref.id}`)).toEqual(['world.scenario/train-a-work-week'])
+test('beside a Run of a Scenario no plan is about, no plan Definition is in scope and planning.plan.create cannot be called', async () => {
+  const gridRun = await stack.start('world.scenario', 'halden-normal-operation', 'world.scenario.start')
+  const gridRoom = runRoom('room-normal-operation', gridRun)
+  const listing = await gridRoom.listed()
+  expect(listing.definitions.map(definition => `${definition.target.ref.type}/${definition.target.ref.id}`)).toEqual(['world.scenario/halden-normal-operation'])
   expect(plans(listing)).toEqual([])
-  expect(await trainRoom.unavailable(['planning.plan.create'])).toEqual(['planning.plan.create'])
+  expect(await gridRoom.unavailable(['planning.plan.create'])).toEqual(['planning.plan.create'])
 
   const stored = (await stack.store.list(workspaceId)).plans.map(plan => plan.id)
-  const untargeted = await trainRoom.call('planning.plan.create', {})
+  const untargeted = await gridRoom.call('planning.plan.create', {})
   expect(untargeted.success).toBe(false)
   expect(untargeted.details?.code).toBe('target_required')
   // Naming a plan Definition the Workspace does publish does not help: it is not about this Run's Scenario.
   const everywhere = await stack.room('room-workspace').explore({ view: 'scope', moduleId: 'planning' }) as { data: Listing }
-  for (const id of ['train-a-work-week', 'nuclear-maintenance-planning']) {
+  for (const id of ['supply-run', 'nuclear-maintenance-planning']) {
     const target = everywhere.data.definitions.find(definition => definition.target.ref.id === id)!.target
-    const refused = await trainRoom.call('planning.plan.create', id === 'train-a-work-week' ? {} : { demoRun: trainRun }, { target })
+    const refused = await gridRoom.call('planning.plan.create', id === 'supply-run' ? {} : { demoRun: gridRun }, { target })
     expect(refused.success).toBe(false)
     expect(refused.details?.code).toBe('target_out_of_scope')
   }

@@ -25,7 +25,7 @@ const cleanup: Array<() => Promise<void>> = []
 afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await close() })
 const controller = { id: actorIdSchema.parse('actor:planning-facts-test'), label: 'Planner', role: 'controller' as const }
 const supplyRun = builtinScenarioDefinitions.find(source => source.id === 'supply-run')!
-const trainA = builtinScenarioDefinitions.find(source => source.id === 'train-a-work-week')!
+const trainA = builtinScenarioDefinitions.find(source => source.id === 'nuclear-maintenance-planning')!
 const { guide: _guide, ...supplyRunWithoutGuide } = supplyRun
 const workspaceId = newWorkspaceId()
 const setup = async () => {
@@ -124,8 +124,8 @@ describe('World planning facts', () => {
     const run = await registry.create({ scenarioId: 'planning-facts-both' })
     const startsAt = new Date(Date.parse(run.snapshot().clock!.currentTime)).toISOString()
     const pumps = (await allPages(cursor => read(run, { kind: 'pump', limit: 20, ...(cursor === undefined ? {} : { cursor }) }))).flatMap(page => page.items.map(item => item.locator))
-    const heatExchanger = 'process-plant/plant%3Atrain-a/componentCoolingHeatExchangerA'
-    const subjects = [...caseSubjects, 'process-plant/plant%3Atrain-a/serviceWaterPumpA', 'process-plant/plant%3Atrain-a/serviceWaterPumpB', 'process-plant/plant%3Atrain-a/auxFeedwaterPumpTurbine', heatExchanger]
+    const heatExchanger = 'process-plant/plant%3Amaintenance/componentCoolingHeatExchangerA'
+    const subjects = [...caseSubjects, 'process-plant/plant%3Amaintenance/serviceWaterPumpA', 'process-plant/plant%3Amaintenance/serviceWaterPumpB', 'process-plant/plant%3Amaintenance/auxFeedwaterPumpTurbine', heatExchanger]
     for (const locator of subjects.slice(caseSubjects.length, -1)) expect(pumps).toContain(locator)
     const facts = [...merged(await allPages(cursor => read(run, { subjects, ...(cursor === undefined ? {} : { cursor }) }))).values()].flat()
     expect(facts.length).toBeGreaterThan(40)
@@ -141,16 +141,16 @@ describe('World planning facts', () => {
     for (const fact of facts.filter(fact => fact.id.includes('/property/'))) expect(fact.basis, fact.id).toBe('configured')
     for (const fact of facts.filter(fact => /\/(eligible|arrival-seconds|arrival-unavailable|transfer-seconds)\//.test(fact.id))) expect(fact.basis, fact.id).toBe('owner-estimate')
     const byId = new Map(facts.map(fact => [fact.id, fact]))
-    expect(byId.get('plant:train-a/serviceWaterPumpA/nominal-flow')).toMatchObject({
+    expect(byId.get('plant:maintenance/serviceWaterPumpA/nominal-flow')).toMatchObject({
       label: 'Nominal pump flow at full-power operating point', quantity: 'mass-flow', unit: 'kg/s', basis: 'design',
     })
-    expect(byId.get('plant:train-a/auxFeedwaterPumpTurbine/runup-seconds')).toMatchObject({ quantity: 'time', unit: 's', basis: 'design' })
-    expect(byId.get('plant:train-a/serviceWaterPumpB/runningState')).toMatchObject({ quantity: 'state', value: true, basis: 'observed' })
-    expect(byId.get('plant:train-a/serviceWaterPumpB/flowKgPerS')).toMatchObject({ quantity: 'mass-flow', basis: 'observed' })
-    expect(byId.get('plant:train-a/serviceWaterPumpB/model-digest')).toMatchObject({ quantity: 'state', basis: 'design' })
+    expect(byId.get('plant:maintenance/auxFeedwaterPumpTurbine/runup-seconds')).toMatchObject({ quantity: 'time', unit: 's', basis: 'design' })
+    expect(byId.get('plant:maintenance/serviceWaterPumpB/runningState')).toMatchObject({ quantity: 'state', value: true, basis: 'observed' })
+    expect(byId.get('plant:maintenance/serviceWaterPumpB/flowKgPerS')).toMatchObject({ quantity: 'mass-flow', basis: 'observed' })
+    expect(byId.get('plant:maintenance/serviceWaterPumpB/model-digest')).toMatchObject({ quantity: 'state', basis: 'design' })
     const exchanger = await read(run, { subjects: [heatExchanger] })
     expect(exchanger.items[0]).toMatchObject({ locator: heatExchanger, kind: 'heat-exchanger', label: 'Component Cooling Heat Exchanger A' })
-    expect(exchanger.items[0]!.facts).toEqual([expect.objectContaining({ id: 'plant:train-a/componentCoolingHeatExchangerA/model-digest', basis: 'design' })])
+    expect(exchanger.items[0]!.facts).toEqual([expect.objectContaining({ id: 'plant:maintenance/componentCoolingHeatExchangerA/model-digest', basis: 'design' })])
   })
 
   test('a search fans out to every Pack projection, lists without estimates, and pages within 4 KB', async () => {

@@ -95,7 +95,7 @@ const runOf = (outcome: any): Record<string, string> => {
 }
 
 const { definitions } = await request(`/api/workspaces/${workspaceId}/definitions`)
-const definition = definitions.find((entry: { ref: { id: string } }) => entry.ref.id === 'halden-power-complex')
+const definition = definitions.find((entry: { ref: { id: string } }) => entry.ref.id === 'halden-normal-operation')
 if (!definition) throw new Error('Expected bundled Halden scenario is absent')
 const seed = runOf(await invoke('world.scenario.start', {}, { definition: { ...definition.ref, revisionId: definition.currentRevisionId } }))
 await invoke('world.simulation-run.execution.set', { playback: 'paused' }, { resource: seed })

@@ -31,7 +31,7 @@ const plans = [
 
 describe('the Library beside a Run', () => {
   test('three groups in order: plans for this Run, a new plan for it, the unlinked plans folded with a count', () => {
-    const html = render([runResource('run-1', 'Train A work week', 'train-a-work-week'), ...plans])
+    const html = render([runResource('run-1', 'Train A work week', 'nuclear-maintenance-planning'), ...plans])
     const text = readableText(html).replace(/\s+/g, ' ')
     expect(text).toContain('Plans for “Train A work week”')
     const order = ['Plans for this Run', 'Week 47 for this Run', 'New plan for this Run', 'Planning can read 4 items', 'Unlinked plans (1)', 'Draft, not linked'].map(words => text.indexOf(words))
@@ -43,22 +43,22 @@ describe('the Library beside a Run', () => {
     expect(text).not.toContain('Plans in this Workspace')
   })
 
-  test('a Train A Run offers the blank plan and Train A, each started for this Run; nothing else, and no World demo link', () => {
-    const html = render([runResource('run-1', 'Train A work week', 'train-a-work-week'), ...plans])
+  test('a Supply run Run offers the blank plan and Supply run, each started for this Run; nothing else, and no World demo link', () => {
+    const html = render([runResource('run-1', 'Supply run', 'supply-run'), ...plans])
     expect(cards(html)).toHaveLength(2)
     expect(cards(html)[0]).toStartWith(titleOf('blank'))
-    expect(cards(html)[1]).toStartWith(titleOf('train-a-work-week'))
+    expect(cards(html)[1]).toStartWith(titleOf('supply-run'))
     expect(buttons(html)).toEqual(['New plan', 'Start this plan for this Run'])
     expect(html).not.toContain('Open World demo')
-    expect(readableText(html)).not.toContain(titleOf('supply-run'))
+    expect(readableText(html)).not.toContain(titleOf('nuclear-maintenance-planning'))
   })
 
-  test('a Run of a guided Scenario opens that Run\'s own plan, never its World demo; other guided plans are not offered', () => {
-    const html = render([runResource('run-1', 'Halden: plan two deliveries', 'halden-delivery-planning')])
+  test('a Run of a guided Scenario opens that Run\'s own plan, never its World demo; no other plan is offered', () => {
+    const html = render([runResource('run-1', 'Nuclear maintenance and outage planning', 'nuclear-maintenance-planning')])
     expect(cards(html)).toHaveLength(2)
-    expect(cards(html)[1]).toStartWith(titleOf('halden-delivery-planning'))
+    expect(cards(html)[1]).toStartWith(titleOf('nuclear-maintenance-planning'))
     expect(buttons(html)).toEqual(['New plan', 'Open this Run\'s plan'])
-    expect(readableText(html)).not.toContain(titleOf('nuclear-maintenance-planning'))
+    expect(readableText(html)).not.toContain(titleOf('supply-run'))
     expect(html).not.toContain('Open World demo')
   })
 
@@ -93,7 +93,7 @@ describe('the Library beside a Run', () => {
   })
 
   test('beside no Run the Library is as before: every card, and every plan in the Workspace', () => {
-    const html = render([runResource('run-1', 'Train A work week', 'train-a-work-week'), ...plans], read, null)
+    const html = render([runResource('run-1', 'Train A work week', 'nuclear-maintenance-planning'), ...plans], read, null)
     const text = words(html)
     expect(cards(html)).toHaveLength(published.length)
     expect(text).toContain('Plans in this Workspace')

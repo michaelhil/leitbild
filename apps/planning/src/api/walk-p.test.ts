@@ -8,12 +8,13 @@ import { createSolverDouble } from './fixtures/doubles.ts'
 import { formulation, ladderFor, planWith, rebuild, swap, trainAInputs, variantOf } from './fixtures/choose.ts'
 import { sectionDataSchemas } from './contract.ts'
 import { createHarness } from './fixtures/harness.ts'
+import { trainACase, withTrainACase } from './fixtures/train-a-definition.ts'
 import { summarize } from '../plan/store.ts'
 import { optionSchema } from '../plan/schema.ts'
 
 const pool = createSolverPool()
-const real = await createHarness({ solver: createRealSolver(pool) })
-const double = await createHarness({ solver: { ...createSolverDouble(), formulation: () => formulation } })
+const real = await createHarness({ definitions: withTrainACase, solver: createRealSolver(pool) })
+const double = await createHarness({ definitions: withTrainACase, solver: { ...createSolverDouble(), formulation: () => formulation } })
 afterAll(async () => { await pool.shutdown(); await real.close(); await double.close() })
 
 const also = (hours: number) => ({ kind: 'span-limit' as const, key: `W${hours}`, group: 'COOL-A', limit: { value: hours, unit: 'h' as const }, singleEntry: true, words: `Train A cooling chain back within ${hours} h`, source: { by: 'planner' as const } })
@@ -27,7 +28,7 @@ describe('V4: the estimate preview runs on the option on the timeline, and says 
     // Which option each preview is re-timed on, as the solver receives it.
     const solver = createRealSolver(pool)
     const seen: string[] = []
-    const local = await createHarness({ solver: { ...solver, preview: async request => { seen.push(request.option.key); return solver.preview(request) } } })
+    const local = await createHarness({ definitions: withTrainACase, solver: { ...solver, preview: async request => { seen.push(request.option.key); return solver.preview(request) } } })
     try {
       const plan = await local.store.create(local.workspaceId, planWith(local.workspaceId, [swap, rebuild]))
       // A job of Rebuild with float: the jobs after it move, said on Rebuild.
@@ -65,7 +66,7 @@ describe('V4: the estimate preview runs on the option on the timeline, and says 
 
 describe('V9: the what-if keep rule, as stored and as Generate describes it', () => {
   test('the same what-if replaces itself; at most 8 options, the plan\'s own kept before earlier what-ifs; a Generate without keep keeps none', async () => {
-    const created = await real.create('train-a-work-week')
+    const created = await real.create(trainACase.id)
     const generate = async (input: object) => {
       const answer = await real.call('planning.plan.generate', { resource: created.id, input: { ...input, seconds: 1 }, expectedRevision: 1 })
       expect(answer.status).toBe(200)
@@ -168,7 +169,7 @@ describe('V10: every moved job of the comparison is reachable, page by page', ()
 describe('V4 and T12: a job the edit leaves with no slot is said as what the option would break, never as stale', () => {
   test('the preview names the option, the job, the crew or tool and from when, as lane K judges it', async () => {
     const inner = createSolverDouble()
-    const local = await createHarness({ solver: { ...inner, formulation: () => formulation, preview: async request => ({
+    const local = await createHarness({ definitions: withTrainACase, solver: { ...inner, formulation: () => formulation, preview: async request => ({
       rows: request.option.rows.filter(row => row.job !== 'CCWHXA-ECT'), violations: [],
       unplaced: { job: 'CCWHXA-ECT', resource: 'ect-team', after: '2026-11-18T10:30:00.000Z' },
     }) } })
@@ -182,7 +183,7 @@ describe('V4 and T12: a job the edit leaves with no slot is said as what the opt
       expect(answer.body.result.preview.consequence).toBe(`With its current order, 'Swap in refurbished spare' would break: ${words}. Generate again to look for a new order.`)
       expect(answer.body.result.preview.violations[0]).toBe(`${words}.`)
       // Without lane K's crew and instant, the job alone.
-      const bare = await createHarness({ solver: { ...inner, formulation: () => formulation, preview: async request => ({ rows: request.option.rows, violations: [], unplaced: { job: 'CCWHXA-ECT' } }) } })
+      const bare = await createHarness({ definitions: withTrainACase, solver: { ...inner, formulation: () => formulation, preview: async request => ({ rows: request.option.rows, violations: [], unplaced: { job: 'CCWHXA-ECT' } }) } })
       try {
         const other = await bare.store.create(bare.workspaceId, planWith(bare.workspaceId, [swap, rebuild]))
         const said = await bare.call('planning.plan.edit', { resource: other.id, input: { edits: [{ edit: 'job', key: clean.key, duration: { value: 12, unit: 'h' } }], preview: true } })

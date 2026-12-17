@@ -120,7 +120,7 @@ describe('Grid AC load flow on every tick', () => {
   }, 120_000)
 
   test('reports the AC bus voltage at a connection point', () => {
-    const scenario = scenarios.find(candidate => candidate.id === 'halden-power-complex')!
+    const scenario = scenarios.find(candidate => candidate.id === 'halden-normal-operation')!
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
       id: 'grid:halden-four-unit', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: norwaySummerLowOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
     }))
@@ -329,7 +329,7 @@ describe('Nordic boundary ties opening and closing in any order', () => {
 
 describe('Halden switchyard after a total trip of its Plants', () => {
   test('isolating the de-loaded switchyard leaves it de-energised and every advance solves', () => {
-    const scenario = scenarios.find(candidate => candidate.id === 'halden-power-complex')!
+    const scenario = scenarios.find(candidate => candidate.id === 'halden-normal-operation')!
     const definition = compileGridDefinition(gridDefinitionSchema.parse({
       id: 'grid:halden-four-unit', model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: norwaySummerLowOperatingPointRef }, automation: { ref: nordicFrequencyAutomationRef },
     }))

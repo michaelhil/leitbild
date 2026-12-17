@@ -49,7 +49,7 @@ beforeAll(async () => {
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
   })
-  runtime = await registry.create({ scenarioId: 'halden-power-complex' })
+  runtime = await registry.create({ scenarioId: 'halden-normal-operation' })
   await runtime.setClock({ paused: true })
   const start = Date.parse(runtime.snapshot().clock!.currentTime)
   await runtime.runMaximumPace(new Date(start + 30_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
@@ -273,7 +273,7 @@ describe('Q22: equipment defaults lead with today\'s detail key values', () => {
     rcpA: ['rcpA.runningState', 'rcpA.loopFlowKgPerS'],
   }
   test('SG A, the pressurizer and RCP A at power', async () => {
-    const atPower = await registry.create({ scenarioId: 'halden-power-complex' })
+    const atPower = await registry.create({ scenarioId: 'halden-normal-operation' })
     await atPower.setClock({ paused: true })
     await atPower.runMaximumPace(new Date(Date.parse(atPower.snapshot().clock!.currentTime) + 30_000).toISOString() as IsoTimestamp, { shouldStop: () => false })
     const powerRun = await displayRunOf(registry, atPower, person, new Set())

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import type { ScenarioDefinition } from '../../core/scenarios/definition.ts'
 import { startingZoomFor } from '../../ui/map/map-camera.ts'
-import { borderConfig, borderDefinitions, borderStart, groupOf, isScout, isShooter, sideTypes, timelineOf, unitsWhere } from './fixtures/border-harness.ts'
-import { addToEnd, askThenAddToEnd, commandIds, playDemo, slowedRouting, unitVerb, type Beat, type DemoContext, type DemoOutcome, type RedOrder } from './fixtures/border-demo.ts'
+import { borderConfig, borderDefinitions, borderStart, groupOf, isScout, sideTypes, timelineOf, unitsWhere } from './fixtures/border-harness.ts'
+import { addToEnd, askThenAddToEnd, commandIds, playDemo, slowedRouting, unitVerb, type Beat, type DemoContext, type DemoOutcome } from './fixtures/border-demo.ts'
 import { unitTypeOf } from './engine/model.ts'
 import { panelBottomClearancePx, panelEdgeGapPx, panelLayoutFor, panelTopClearancePx } from './ui/dispatch-layout.ts'
 import { capabilityOf } from './unit-capabilities.ts'
@@ -217,7 +217,7 @@ describe('halden-border demo plays', () => {
   }, 120_000)
 })
 
-const definitions = [borderDefinitions.scripted, borderDefinitions.humanRed] as const
+const definitions = [borderDefinitions.scripted] as const
 const configOf = (source: ScenarioDefinition) => borderConfig(source)
 
 /** Every point a Definition places or names: its items' positions and every point its cues name. */
@@ -287,9 +287,7 @@ describe('halden-border Definitions as demos', () => {
   test('the scripted exercise says Red is not for players there, and its Red groups say they are scripted', () => {
     const description = definition.description!
     expect(description).toContain('Red is scripted here')
-    expect(description).toContain(`"${borderDefinitions.humanRed.title}"`)
     expect(configOf(definition).groups.filter(group => group.side === red).every(group => group.label.endsWith('(scripted)'))).toBe(true)
-    expect(configOf(borderDefinitions.humanRed).groups.some(group => group.label.includes('scripted'))).toBe(false)
   })
 
   test('no two units and no two calls of a Definition share a label, so each side names its own', () => {
@@ -349,107 +347,4 @@ describe('halden-border Definitions as demos', () => {
       }
     }
   })
-})
-
-/** Red's cautious plan, given on Red's own roles: the scripted column's moves to its ambush and onto the heights. */
-const scriptedRedMoves = (): ReadonlyArray<RedOrder> => timelineOf(definition)
-  .filter(order => order.capabilityId === commandIds.order && (order.input as { readonly units: ReadonlyArray<string> }).units.every(unitId => start.units.get(unitId)?.side === red))
-  .map(order => ({ atS: order.atS, capabilityId: order.capabilityId, input: order.input }))
-
-describe('halden-border with Red played by a person', () => {
-  const human = borderDefinitions.humanRed
-  const humanStart = borderStart(human)
-  const redTask = (template: (requirement: string) => boolean) => [...humanStart.tasks.values()].find(task => task.side === red
-    && humanStart.catalog.templates.get(task.template)!.requires.some(requirement => template(requirement.provides)))!
-  const shooters = unitsWhere(humanStart, red, isShooter).map(unit => unit.id)
-  const scouts = unitsWhere(humanStart, red, isScout).map(unit => unit.id)
-  const shooterService = capabilityOf(unitTypeOf(humanStart.catalog, humanStart.units.get(shooters[0]!)!), 'service')!.provides[0]!
-  const attack = redTask(provides => provides === shooterService)
-  const scouting = redTask(provides => provides !== shooterService)
-  const knut = attack.point.coordinates
-  const send = (atS: number, units: ReadonlyArray<string>, to: unknown): RedOrder => ({ atS, capabilityId: commandIds.order, input: { units, stops: [to] } })
-  const besideKnut = (east: number) => ({ point: { type: 'Point', coordinates: [knut[0] + east, knut[1] - 0.001] } })
-  const attackers = humanStart.catalog.templates.get(attack.template)!.requires[0]!.count
-
-  /** The cautious plan: the scripted column's moves to its ambush and the heights, then the attack as Red's own call. */
-  const cautious: ReadonlyArray<RedOrder> = [
-    ...scriptedRedMoves().filter(order => order.atS < cueS('red-attack-1')),
-    send(cueS('red-attack-1'), shooters.slice(0, attackers), { taskId: attack.id }),
-  ]
-  /** All in at once: the scout to its call, a shooter to the attack and the rest beside KNUT; at 9:00 a healthy free shooter joins the attack. */
-  const rush: ReadonlyArray<RedOrder> = [
-    send(30, scouts, { taskId: scouting.id }),
-    send(30, shooters.slice(0, attackers), { taskId: attack.id }),
-    ...shooters.slice(attackers, 4).map((unitId, index) => send(30, [unitId], besideKnut([-0.0006, 0.0006, 0.004][index]!))),
-    { atS: 540, capabilityId: commandIds.order, input: ({ units }: DemoContext) => ({
-      units: units().filter(unit => shooters.includes(unit.id) && unit.integrity === 'healthy' && unit.taskId === undefined).map(unit => unit.id).slice(0, attackers),
-      stops: [{ taskId: attack.id }],
-    }) },
-  ]
-  const humanPlays = new Map<string, Promise<DemoOutcome>>()
-  const humanPlay = (name: 'cautious' | 'rush' | 'calls'): Promise<DemoOutcome> => {
-    const known = humanPlays.get(name)
-    if (known !== undefined) return known
-    const outcome = playDemo({
-      definition: human, untilS: deadlineS, dispatch: true, beats: goodBeats,
-      red: name === 'cautious' ? cautious : name === 'rush' ? rush : [],
-      redDispatch: name === 'calls',
-      watchers: [...blueWatchers, human.rolePresets!.at(-1)!.id],
-    })
-    humanPlays.set(name, outcome)
-    return outcome
-  }
-
-  test('Red\'s calls start close enough to reach in a few minutes: Red begins on the border road and its attack is a call from the start', () => {
-    expect(human.rolePresets!.at(-1)!.roles.every(role => configOf(human).groups.some(group => `group:${group.id}` === role && group.side === red))).toBe(true)
-    expect(attack.closedAtMs).toBeUndefined()
-    expect(attackers).toBe(1)
-  })
-
-  test('a cautious Red that waits in ambush and then attacks loses its column to Blue\'s good play, and KNUT holds', async () => {
-    const outcome = await humanPlay('cautious')
-    expect(outcome.closedAtS.has(attack.label)).toBe(false)
-    expect(outcome.stepsLost[red]!).toBeGreaterThan(outcome.stepsLost[blue]!)
-    // The plan's later orders to a unit Blue has destroyed are refused as such.
-    expect(outcome.redRefusals.filter(reason => !reason.includes('unit_unavailable'))).toEqual([])
-    expect(outcome.calls.filter(call => !call.result.ok)).toEqual([])
-  }, 120_000)
-
-  test('a Red that goes all in at once catches Blue moving up, takes KNUT and loses fewer steps: Red\'s choices decide', async () => {
-    const outcome = await humanPlay('rush')
-    expect(outcome.closedAtS.get(attack.label)).toBeLessThan(20 * 60)
-    expect(outcome.stepsLost[red]!).toBeLessThan(outcome.stepsLost[blue]!)
-    expect(outcome.redRefusals).toEqual([])
-    expect(outcome.calls.filter(call => !call.result.ok)).toEqual([])
-  }, 120_000)
-
-  test('a Red that sends each call\'s first recommendation as it comes is never refused, and loses more steps than Blue', async () => {
-    const outcome = await humanPlay('calls')
-    expect(outcome.redCalls.length).toBeGreaterThan(5)
-    expect(outcome.redCalls.filter(call => !call.result.ok)).toEqual([])
-    expect(outcome.calls.filter(call => !call.result.ok)).toEqual([])
-    expect(outcome.stepsLost[red]!).toBeGreaterThan(outcome.stepsLost[blue]!)
-  }, 120_000)
-
-  test('no Blue task is left open without a non-destroyed unit of its side to serve it, and a side that keeps its force can serve every call it gets', async () => {
-    for (const name of ['cautious', 'rush', 'calls'] as const) expect([name, deadTasks(await humanPlay(name)).filter(task => task.side === blue)]).toEqual([name, []])
-    // Both sides keep a force against a cautious Red: every call of either side comes in with a unit to serve it, and none is left without one.
-    const cautiousPlay = await humanPlay('cautious')
-    expect([...cautiousPlay.reachS].filter(([, seconds]) => !Number.isFinite(seconds)).map(([label]) => label)).toEqual([])
-    expect(deadTasks(cautiousPlay)).toEqual([])
-    // A side wiped out of a kind of unit has lost: the rush leaves Blue's military calls waiting for the reinforcement at 24:00, the Red that follows every call loses its shooters with their calls open.
-    expect(deadTasks(await humanPlay('rush'))).toEqual([])
-  }, 240_000)
-
-  test('Red has something new to decide at least every three and a half minutes until the deadline, and every Red call can be reached within eight minutes', async () => {
-    const redPreset = human.rolePresets!.at(-1)!.id
-    for (const name of ['cautious', 'rush', 'calls'] as const) {
-      const wait = longestWait((await humanPlay(name)).decisions[redPreset]!)
-      expect([name, wait.seconds <= 210 ? 'ok' : `waits ${wait.seconds} s from ${wait.from} s`]).toEqual([name, 'ok'])
-    }
-    const outcome = await humanPlay('calls')
-    const redCalls = [...outcome.reachS].filter(([label]) => outcome.sides.get(label) === red)
-    expect(redCalls.length).toBeGreaterThan(8)
-    for (const [label, seconds] of redCalls) expect([label, seconds <= 8 * 60 ? 'ok' : `${seconds} s`]).toEqual([label, 'ok'])
-  }, 240_000)
 })

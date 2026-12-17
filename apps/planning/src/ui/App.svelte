@@ -1,9 +1,7 @@
 <script lang="ts">
   import { resourceCatalogChangedMessageSchema } from '@leitbild/contracts'
-  import { deliveryDemoDefinitionId } from '../definitions/delivery-demo.ts'
   import { createGo, createHostAddresses, readPlanningQuery } from './address.ts'
   import { createPlanningClient } from './api.ts'
-  import DeliveryDemo from './DeliveryDemo.svelte'
   import MaintenanceDemo from './MaintenanceDemo.svelte'
   import { maintenanceDefinitionId } from './maintenance-demo.ts'
   import Library from './Library.svelte'
@@ -47,9 +45,6 @@
   <MaintenanceDemo {client} {run} initialOption={query.option}
     worldHref={(objectId, elementId, option) => worldHref(run, objectId, elementId, option)} planHref={workspaceHref}
     onAgent={(room, option) => go(`${workspacePath}?${new URLSearchParams({ planning: 'demo', definition: maintenanceDefinitionId, run, agents: room.id, option })}`)} />
-{:else if demo === deliveryDemoDefinitionId && demoRun !== null}
-  {@const run = demoRun}
-  <DeliveryDemo {client} {run} mapHref={(objectId) => worldHref(run, objectId)} planHref={workspaceHref} />
 {:else if demo !== null}
   <p class="loading" role="alert">Open this planning demonstration from its World map. <a href={workspaceHref()} target="_top">Open Workspace</a></p>
 {:else if query.unreadableRun}

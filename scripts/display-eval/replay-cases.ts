@@ -29,12 +29,6 @@ export const REPLAY_CASES: ReadonlyArray<ReplayCase> = [
   c('halden-offsite-power-restoration', 'grid-alarms', 'K', ['alerts'], 'What is the grid alarming about?'),
   c('halden-offsite-power-restoration', 'shedding', 'U', ['values', 'trend'], 'How much load was shed and what is the island frequency? Show me.'),
 
-  c('halden-power-complex', 'unit4-sg', 'U', ['values', 'trend'], 'Compare the four steam generator levels on Unit 4.'),
-  c('halden-power-complex', 'output', 'U', ['values', 'trend'], 'Show the electrical output of all four units side by side.'),
-  c('halden-power-complex', 'stable', 'N', [], 'Is anything abnormal on Unit 1?'),
-  c('halden-power-complex', 'weather', 'U', ['values'], 'Show me the weather at the power complex probe.'),
-  c('halden-power-complex', 'unit2-lead', 'K', ['values', 'trend'], 'Give me a display of Unit 2\'s key values.'),
-
   c('nordic-frequency-event', 'frequency', 'K', ['trend'], 'Show me the frequency since the Kvilldal trip.'),
   c('nordic-frequency-event', 'reserves', 'U', ['values', 'trend'], 'Which reserves responded to the trip? Show me.'),
   c('nordic-frequency-event', 'nadir', 'N', [], 'Did the frequency go below 49.5 Hz?'),
@@ -52,12 +46,6 @@ export const REPLAY_CASES: ReadonlyArray<ReplayCase> = [
   c('norway-situation-monitor', 'count', 'N', [], 'How many warnings are active?'),
   c('norway-situation-monitor', 'overview', 'K', ['values'], 'Give me an overview display of what the feeds report.'),
   c('norway-situation-monitor', 'map', 'K', ['map'], 'Show the reports on a map.'),
-
-  c('rogaland-black-start', 'blackout', 'K', ['alerts', 'values'], 'What is out after the transformers tripped?'),
-  c('rogaland-black-start', 'island', 'U', ['values', 'trend'], 'Show me the frequency and voltage of the Sør-Rogaland island.'),
-  c('rogaland-black-start', 'dead', 'N', [], 'Is Sør-Rogaland without power?'),
-  c('rogaland-black-start', 'restore', 'U', ['topology', 'values'], 'Show me what we could close to restore supply to Sør-Rogaland.'),
-  c('rogaland-black-start', 'events', 'K', ['events'], 'What happened in the last minute?'),
 
   c('supply-run', 'tasks', 'K', ['values'], 'Show me the open supply requests and who serves them.'),
   c('supply-run', 'trucks', 'K', ['values', 'map'], 'Show me where the trucks are.'),

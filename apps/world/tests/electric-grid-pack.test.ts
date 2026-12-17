@@ -326,7 +326,7 @@ describe('electric grid Pack', () => {
   })
 
   test('external supply loss lowers the connected island frequency against a time-aligned control', () => {
-    const scenario = scenarios.find(candidate => candidate.id === 'halden-power-complex')!
+    const scenario = scenarios.find(candidate => candidate.id === 'halden-normal-operation')!
     const object = scenario.initialObjects.find(candidate => candidate.packId === 'electric-grid')!
     const data = electricGridPackDataSchema.parse(object.packData)
     const definition = compileGridDefinition(gridDefinitionSchema.parse({ id: object.id, model: data.model, operatingPoint: data.operatingPoint, automation: data.automation }))
