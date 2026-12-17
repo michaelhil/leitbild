@@ -36,6 +36,7 @@ tags: [drones, simulation, flight, controls, limits]
 | Both ground vehicles | speed and turn | it brakes and stands |
 
 Keys: W A S D or the arrows, Q and E to turn, R and F for up and down, space to hold, H for home, K and L to take off and land, J for the load, P for a picture. A game controller works too.
+In the small line, the simple way, W A S D are the arrows: A and D turn. Opened, A and D move it sideways and Q and E turn.
 
 **What a person asks for stands until a lever is moved anew.** Press *Hold* while a lever is still easing back, and the machine holds. Before this rule the wish was lost without a word, on all eight.
 

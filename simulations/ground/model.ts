@@ -136,7 +136,7 @@ export function vehicle(v: V, r: Vehicle, s: Drive, where: Where, table: ReturnT
     // tipping: what pulls aside or back at the height of its weight, against half of what it stands on
     const lift = r.mast ? s.mast / p.travel : m.kg() / v.payload, high = v.heights[0]! + (v.heights[1]! - v.heights[0]!) * lift, aside = (s.v * s.turn / G + side) / press; s.tips = Math.max(Math.abs(aside) * high / (v.track / 2), Math.abs(push / press) * high / (v.base / 2));
     m.tell("across", Math.abs(s.roll) > v.across, `Too steep to drive along: ${(v.across * DEG).toFixed(0)} degrees are allowed. Head straight up or down.`, 2); m.tell("soft", m.kg() > soft(), `Too much load for this ground: ${v.rough} kg are allowed.`);
-    if (s.tips >= 1) { s.over = Math.sign(aside) || 1; m.turn("down"); m.tell("over", true, "It has tipped over, and somebody has to come. Begin again.", 2); }
+    if (s.tips >= 1) { s.over = Math.sign(aside) || 1; m.turn("down"); m.tell("over", true, "It has tipped over, and somebody has to come. Start again.", 2); }
   }
   /** A step up before the wheels that lead, higher than it climbs and steeper: the others are pushed up from behind, or pulled. */
   function blocked(way: number) {

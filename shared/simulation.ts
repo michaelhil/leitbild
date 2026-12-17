@@ -15,14 +15,18 @@ export type Settings = Readonly<Record<string, string>>;
  *  passed downwards, as a tank's lowest level is, and the lowest is the gravest.
  *  `joint`: a joint of the model that stands where this reading says: a length for one that slides, an angle for one that turns.
  *  `short`: the word for it where there is room for no more than one.
- *  `unseen`: it only moves its joint, and has no curve: what turns with something else, or means nothing as a number. */
-export interface Reading { id: string; label: string; short?: string; unit: string; from: number; to: number; end?: number; digits: number; part?: string; made?: string; joint?: string; unseen?: true; marks?: readonly { need: string; label: string; low?: true }[] }
+ *  `unseen`: it only moves its joint, and has no curve: what turns with something else, or means nothing as a number.
+ *  `simple`: a guest reads it too: a machine that is steered shows it in the simple way, where the others are left out. */
+export interface Reading { id: string; label: string; short?: string; unit: string; from: number; to: number; end?: number; digits: number; part?: string; made?: string; joint?: string; unseen?: true; simple?: true; marks?: readonly { need: string; label: string; low?: true }[] }
 /** One lever or pedal that a person holds while the simulation runs. `signal`: the name the model's own lever carries. Its value is 1 at the end named
  *  last in `ends`, and -1 at the first, or 0 where it only goes one way (`from`). `by`: what moves it towards each end: a key by its place on
  *  the keyboard ("KeyW"), a button or an axis of a game controller in the browser's standard order ("button7", "axis3", "-axis3" for its negative
  *  half), a lever of a station by its signal ("station:joy_R.y", with "-" before the signal for the half below nought). The run gives back, as readings named
  *  like the signals, where each lever stands as the machine has it: after any delay. */
 export interface Control { signal: string; label: string; ends: readonly [string, string]; from: -1 | 0; by: readonly [readonly string[], readonly string[]] }
+/** Seconds a hand takes to move a lever from rest to its end, and from there back to rest: a key that is held does so, and so does whoever moves a
+ *  machine's real levers for the simple way. */
+export const HAND = { rise: .35, fall: .15 } as const;
 /** What is heard of a machine that is steered. Each voice follows one reading: `beat`: how often a cylinder fires, Hz; `effort`: how hard the engine works,
  *  0 to 1; `rolls`: speed over loose ground, km/h; `slips`: how fast the tyres rub on it, m/s; `gravel`: how much of it is dug or poured, kg/s; `knock`: blows so far; `horn`: above nought while it sounds;
  *  `back`: below nought while it goes backwards. */

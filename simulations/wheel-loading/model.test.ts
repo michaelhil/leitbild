@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { buildEdition, editions } from "../../server/room-library.ts";
 import { worldFrames } from "../../shared/kinematics.ts";
-import { STANDS, standing } from "../../shared/simulation.ts";
+import { HAND, STANDS, standing } from "../../shared/simulation.ts";
 import { controls, given, linkage, open, simulation } from "./model.ts";
 import { bite, cycle, drive, lines, nodes, ours, out, ready } from "./table.ts";
 import { LORRY } from "./yard.ts";
@@ -161,8 +161,8 @@ describe("the simple way", () => {
       expect(m.state.over).toBe(0); for (const [id, x] of Object.entries(read(m))) if (!Number.isFinite(x)) throw new Error(id + " is no number");
     }
   }, 120_000);
-  test("the driver moves the real levers and switches: parking brake, direction, accelerator; let go, he lets it roll and stops within five metres, with the arms up within one, loses next to nothing, and puts it in neutral", () => {
-    const m = open(ours, "yard"); m.run.steer!({ go: 1 }); m.run.go(.1); expect(m.run.settings).toMatchObject({ "parking-brake": "off", direction: "forward" }); expect(read(m).throttle).toBeGreaterThan(.3); m.run.go(4); expect(read(m).speed).toBeWithin(10, 12.5);
+  test("the driver moves the real levers and switches: parking brake, direction, accelerator, the levers as fast as a hand moves them; let go, he lets it roll and stops within five metres, with the arms up within one, loses next to nothing, and puts it in neutral", () => {
+    const m = open(ours, "yard"); m.run.steer!({ go: 1 }); m.run.go(.1); expect(m.run.settings).toMatchObject({ "parking-brake": "off", direction: "forward" }); expect(read(m).throttle).toBeWithin(.2, .1 / HAND.rise + 1e-9); m.run.go(4); expect(read(m).speed).toBeWithin(10, 12.5);
     for (const [lift, most, way] of [[.07, 5, 1], [.07, 5, -1], [.768, 1, 1]] as const) { const l = open(ours, "lorry"); Object.assign(l.state, { x: -500, lift }); l.run.go(1); const kg = l.state.bucket; l.run.steer!({ go: way }); l.run.go(5); const top = read(l).speed!, x = l.state.x, y = l.state.y; if (lift > .7) expect(top).toBeLessThan(5); l.run.steer!({}); l.run.go(.45); expect(read(l)["brake-left"]).toBeGreaterThan(.5); l.run.go(4); expect(read(l).speed).toBe(0); expect(Math.hypot(l.state.x - x, l.state.y - y)).toBeLessThan(most); expect(l.run.settings.direction).toBe("neutral"); expect(l.state.bucket / kg).toBeGreaterThan(.97); }
   });
   test("with a load up and the lorry before him he finds the way to its middle by himself and stops there: the whole load lands on it and nothing is touched; who steers has the machine, and with the arms low nobody helps", () => {
@@ -170,10 +170,10 @@ describe("the simple way", () => {
     for (const [far, aside, slant] of [[9, 0, 0], [12, -2, 15], [12, 2, -30], [16, -3, 20], [13, 0, 30]] as const) { const m = before(far, aside, slant), kg = read(m).load!; m.run.steer!({ go: 1 }); m.run.go(20); expect(m.state.v).toBeWithin(-.02, .02); expect(read(m)["over-lorry"]).toBeWithin(.8, 1.3); m.run.steer!({}); m.run.set({ tip: "on" }); m.run.go(6); expect(read(m)["on-lorry"]! / kg).toBeGreaterThan(.97); expect(read(m).touches).toBe(0); }
     const own = before(16, -3, 0); own.run.steer!({ go: 1, turn: 1 }); own.run.go(3); expect(own.state.bend).toBeGreaterThan(.5); const low = before(16, -3, 0, false); low.run.steer!({ go: 1 }); low.run.go(2); expect(Math.abs(low.state.bend)).toBeLessThan(.01);
   });
-  test("told to go the other way he brakes until it stands, and only then changes", () => { const m = open(ours, "yard"); m.run.steer!({ go: 1 }); m.run.go(4); m.run.steer!({ go: -1 }); let v = 9; for (let i = 0; i < 400 && m.run.settings.direction === "forward"; i++) { v = m.state.v; expect(read(m).throttle).toBeLessThan(i ? .01 : 1); m.run.go(1 / 120); } expect(m.run.settings.direction).toBe("reverse"); expect(v).toBeLessThan(.1); m.run.go(3); expect(m.state.v).toBeLessThan(-1); });
-  test("short presses add up: half a second on, half a second off, and it is under way after three; and a machine told to turn round goes the other way within a second and a half", () => {
+  test("told to go the other way he lets go of the accelerator as a hand does, brakes until it stands, and only then changes", () => { const m = open(ours, "yard"); m.run.steer!({ go: 1 }); m.run.go(4); m.run.steer!({ go: -1 }); let v = 9; for (let i = 0; i < 400 && m.run.settings.direction === "forward"; i++) { v = m.state.v; expect(read(m).throttle).toBeLessThan(i / 120 > HAND.fall + .02 ? .01 : 1); m.run.go(1 / 120); } expect(m.run.settings.direction).toBe("reverse"); expect(v).toBeLessThan(.1); m.run.go(3); expect(m.state.v).toBeLessThan(-1); });
+  test("short presses add up: half a second on, half a second off, and it is under way after three; and a machine told to turn round goes the other way within two seconds", () => {
     const m = open(ours, "yard"); m.state.x = -500; for (let i = 0; i < 6; i++) { m.run.steer!({ go: 1 }); m.run.go(.5); m.run.steer!({}); m.run.go(.5); expect(m.run.settings.direction).toBe("forward"); } expect(read(m).speed).toBeGreaterThan(4); expect(m.state.x).toBeGreaterThan(-497);
-    m.run.steer!({ go: 1 }); m.run.go(4); m.run.steer!({ go: -1 }); m.run.go(1.5); expect(m.state.v).toBeLessThan(-.1);
+    m.run.steer!({ go: 1 }); m.run.go(4); m.run.steer!({ go: -1 }); m.run.go(2); expect(m.state.v).toBeLessThan(-.1);
   });
   test("every wheel turns on and on, as far as its joint goes and round again, as fast as the ground passes under it", () => {
     const l = open(ours, "yard"), wheels = ["front-left", "front-right", "rear-left", "rear-right"].map((w) => "wheel-" + w); l.run.steer!({ go: -1 }); l.run.go(4); let was = read(l);
@@ -181,7 +181,7 @@ describe("the simple way", () => {
   });
   test("he is slower in a bend than straight on, and slower still with the arms up", () => { const [straight, bent, up] = [{ go: 1, turn: 0 }, { go: 1, turn: 1 }, { go: 1, turn: 0 }].map((h, i) => { const m = open(ours, "yard"); Object.assign(m.state, { x: -500, lift: i > 1 ? .7 : .05 }); m.run.steer!(h); m.run.go(6); return read(m).speed!; }); expect(straight!).toBeGreaterThan(bent! + 2); expect(bent!).toBeGreaterThan(up! + 2); });
   test("turn is a place: the bend goes all the way there, and back to straight only while it rolls", () => {
-    const m = open(ours, "yard"); m.run.steer!({ go: 1, turn: 1 }); m.run.go(4); expect(read(m).bend).toBeGreaterThan(33); m.run.steer!({ go: 1 }); m.run.go(3); expect(Math.abs(read(m).bend!)).toBeLessThan(2); m.run.steer!({}); m.run.go(3); m.run.steer!({ turn: -1 }); m.run.go(3); const bend = read(m).bend!; expect(bend).toBeLessThan(-30); m.run.steer!({}); m.run.go(4); expect(read(m).bend).toBeCloseTo(bend, 0);
+    const m = open(ours, "yard"); m.run.steer!({ go: 1, turn: 1 }); m.run.go(4); expect(read(m).bend).toBeGreaterThan(33); m.run.steer!({ go: 1 }); m.run.go(3); expect(Math.abs(read(m).bend!)).toBeLessThan(2); m.run.steer!({}); m.run.go(3); m.run.steer!({ turn: -1 }); m.run.go(3.5); expect(read(m).bend).toBeLessThan(-30); m.run.steer!({}); m.run.go(HAND.fall); const bend = read(m).bend!; m.run.go(4); expect(read(m).bend).toBeCloseTo(bend, 0);
   });
   test("a real steering lever, pedal, direction or parking brake takes over at once, and the bucket's lever does not", () => {
     for (const real of [{ throttle: .3 }, { steer: .5 }, { brake: .5 }, { "brake-left": .5 }] as Record<string, number>[]) { const m = open(ours, "yard"); m.run.steer!({ go: 1 }); m.run.go(3); m.run.steer!({ go: 1, ...real }); m.run.go(.1); expect(m.state.driver).toBe(false); const q = read(m); for (const id of ["throttle", "steer", "brake", "brake-left"]) expect(q[id]).toBe(real[id] ?? 0); m.run.steer!({}); m.run.go(1); expect(m.run.settings.direction).toBe("forward"); expect(read(m)["brake-left"]).toBe(0); }

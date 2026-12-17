@@ -35,7 +35,15 @@ test("not in front: nothing; and the window that is left waits", () => { set(pad
 test("when the controller goes it waits once; who goes on without it can drive, and the signs are no longer the controller's", () => { set(pad()); set(pad(undefined, { 7: 1 })); set(null); expect([said, i.device, i.pad]).toEqual([["play false"], "Game controller", "none"]); on = true; go(); expect([said, i.device]).toEqual([["play false"], undefined]); key("KeyW"); expect(go(.5).go).toBe(1); });
 test("a hand on a drawn lever", () => { key("KeyW"); go(.5); i.pull("steer", .6, "Mouse"); expect(go()).toEqual({ steer: .6, lift: 0, go: 0, brake: 0, ahead: 0 }); expect(i.device).toBe("Mouse"); });
 test("keys ramp, with Shift half way", () => { key("KeyD", true, true); expect(go(.5).steer).toBe(-.5); key("KeyD", false); expect(go(.2).steer).toBe(0); });
-test("the simple way stands until a real lever or switch is used, and again after a new start", () => { key("ArrowUp"); key("Digit2"); expect(go(.5).ahead).toBe(1); expect([i.real, said]).toEqual([false, ["carry:on"]]); key("KeyK"); const v = go(.5); expect([v.ahead, v.lift, i.real]).toEqual([1, 1, true]); i.begin(); expect(i.real).toBe(false); i.pull("ahead", .5, "Touch"); go(); expect(i.real).toBe(false); });
+test("in the simple way W A S D are the arrows and the digits are the digits; a key of the real levers or switches does nothing, and Escape only lets it wait", () => {
+  i.simple = true; key("KeyW"); key("Digit2"); expect(go(.5)).toEqual({ steer: 0, lift: 0, go: 0, brake: 0, ahead: 1 }); key("KeyW", false); key("KeyS"); expect(go(.5).ahead).toBe(-1); key("KeyS", false);
+  for (const k of ["KeyK", "KeyD", "Space", "KeyP", "KeyF", "KeyG"]) key(k); expect(go(.5)).toEqual({ steer: 0, lift: 0, go: 0, brake: 0, ahead: 0 }); key("Escape"); expect([said, on, i.device]).toEqual([["carry:on", "play false"], false, "Keyboard"]);
+});
+test("opened, every key is what the table says; a key that is down keeps what it was taken for until it is let go", () => {
+  i.simple = true; key("KeyW"); go(.5); i.simple = false; expect(go(.5).ahead).toBe(1); key("KeyW", false); expect(go(.3).ahead).toBe(0); key("KeyW"); key("KeyK"); key("KeyP"); const v = go(.5); expect([v.go, v.lift, v.ahead, said]).toEqual([1, 1, 0, ["park:on/off"]]);
+  key("KeyW", false); key("KeyK", false); go(.3); key("ArrowUp"); expect(go(.5).ahead).toBe(1);
+});
+test("while it waits, W in the simple way starts it and drives it as the up arrow; a key of the real levers starts nothing there", () => { on = false; i.simple = true; go(); key("KeyK"); key("KeyP"); expect([said, on]).toEqual([[], false]); key("KeyW"); expect(said).toEqual(["play true"]); expect(go(.5).ahead).toBe(1); });
 test("a lesson is driven the simple way if one of its steps shows or waits for a lever on the arrow keys", () => { const step = (show: string[] | undefined, is: object): any => ({ id: "a", do: "", say: "", show, until: { for: 0, is } });
   expect(simply([step(["lift"], {}), step(["ahead", "carry"], { speed: { least: 1 } })], controls)).toBe(true); expect(simply([step(undefined, { ahead: { least: .5 } })], controls)).toBe(true); expect(simply([step(["lift", "carry"], { steer: { least: .5 }, carry: "on" })], controls)).toBe(false); });
 

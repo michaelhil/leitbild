@@ -2,12 +2,13 @@
 // drawn levers, all read through the run's own table (Control.by, Setting options' by) into one value for each lever. One rule for all of them: a lever
 // acts from the moment it leaves its rest until it is back there, or until another device moves one. Then all of the first device has to be let go.
 // A key, a button or a lever of the machine also starts a run that waits, and acts at once: nobody has to find Start first. Escape stops, so it starts nothing.
+// While the screen shows the simple way the keyboard is the simple way: W A S D are the arrows, and a key of the real levers does nothing.
 import type { JobStep } from "../../shared/job.ts";
-import type { Control, Setting } from "../../shared/simulation.ts";
+import { HAND, type Control, type Setting } from "../../shared/simulation.ts";
 import { PadReader } from "./gamepad.ts";
 
-/** Seconds a key takes to its full value and back to rest; what it reaches with Shift. */
-const RISE = .35, FALL = .15, GENTLE = .5;
+/** What a key reaches with Shift. */
+const GENTLE = .5;
 /** So far has a stick (past half way) or a trigger to go to start a run that waits: a worn one on the table does not. */
 const WAKES = .2;
 export type Device = "Keyboard" | "Mouse" | "Touch" | "Game controller";
@@ -20,8 +21,8 @@ export interface Wishes {
 /** What every machine has, and no table may name: where the head turns, to go on or wait, the next view, the sound; and what goes on while it waits. */
 const LOOK = ["button14", "button15"] as const, PLAY = ["Enter", "button9"], VIEW = ["KeyC", "button8"], SOUND = "KeyM", GO = "button0";
 export const FIXED = [...LOOK, ...PLAY, ...VIEW, SOUND];
-/** The simple way, on every machine: the arrow keys and the digits. Everything else is the real one. */
-export const EASY = /^(Arrow|Digit)/;
+/** The simple way, on every machine: the arrow keys and the digits, and W A S D, by their place on the keyboard, as the arrows. Everything else is the real one. */
+export const EASY = /^(Arrow|Digit)/, ARROW: Readonly<Record<string, string>> = { KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight" };
 /** In a lesson that is driven so, a controller is the simple way too: its left stick and triggers are the arrows, A B X Y the digits. Everywhere else it has the real levers.
  *  And Escape, which many press to leave a full screen, only lets the run wait there. */
 const EASY_PAD: Readonly<Record<string, readonly string[]>> = { ArrowUp: ["-axis1", "button7"], ArrowDown: ["axis1", "button6"], ArrowLeft: ["-axis0"], ArrowRight: ["axis0"], Digit1: ["button0"], Digit2: ["button1"], Digit3: ["button2"], Digit4: ["button3"] };
@@ -31,20 +32,20 @@ export const simply = (steps: readonly JobStep[], controls: readonly Control[]) 
 
 export class DriveInput {
   /** What moved a lever last, or, while none is held, what was touched last: the screen shows its signs. */ device?: Device;
-  /** Somebody has used a real lever or switch since the start: until then the screen shows the simple way, where the table has one. */ real = false;
+  /** The screen shows the simple way: a key is what it is there, and one that is not there does nothing. */ simple = false;
   /** Levers of this device that have to be let go before they act. */ held: string[] = [];
   /** What the page knows of a controller. */ pad: "none" | "away" | "strange" | "ready" = "none";
   readonly values: Record<string, number> = {};
-  private readonly down = new Set<string>(); private readonly hand: Record<string, number> = {}; private by: Device = "Mouse"; private gentle = false; private looking = 0; private playing = false;
+  /** Keys that are down, each with the name it was taken for when it went down. */ private readonly down = new Map<string, string>(); private readonly hand: Record<string, number> = {}; private by: Device = "Mouse"; private gentle = false; private looking = 0; private playing = false;
   /** Names seen at rest, and names that act. */ private readonly rested = new Set<string>(); private readonly acts = new Set<string>();
   private readonly pressing = new Map<string, [string, string[]]>(); private readonly ends: (() => void)[] = [];
   constructor(private readonly controls: readonly Control[], settings: readonly Setting[], private readonly wishes: Wishes, private readonly from = new PadReader()) {
     for (const s of settings) for (const o of s.options) for (const k of o.by ?? []) { const was = this.pressing.get(k); if (was?.[0] === s.id) was[1].push(o.id); else this.pressing.set(k, [s.id, [o.id]]); }
     const levers = new Set(controls.flatMap((c) => c.by.flat())), on = <E extends Event>(at: EventTarget, name: string, run: (e: E) => void) => { at.addEventListener(name, run as EventListener, true); this.ends.push(() => at.removeEventListener(name, run as EventListener, true)); };
     on<KeyboardEvent>(window, "keydown", (e) => {
-      const at = e.target as Element, k = e.code; if (e.metaKey || e.ctrlKey || e.altKey || at.closest?.("input, select, textarea, .cp-read, .cp-notes") || k === "Enter" && at.closest?.("button, a, summary")) return; this.gentle = e.shiftKey;
-      if (!this.playing && !e.repeat && k !== "Escape" && (levers.has(k) || this.pressing.has(k))) this.wake();
-      if (levers.has(k)) { e.preventDefault(); this.down.add(k); } else if (!e.repeat && this.press(k, "Keyboard")) e.preventDefault();
+      const at = e.target as Element, k = this.simple ? ARROW[e.code] ?? e.code : e.code; if (e.metaKey || e.ctrlKey || e.altKey || at.closest?.("input, select, textarea, .cp-read, .cp-notes") || k === "Enter" && at.closest?.("button, a, summary")) return; this.gentle = e.shiftKey;
+      const lever = levers.has(k) && this.mine(k); if (!this.playing && !e.repeat && k !== "Escape" && (lever || this.pressing.has(k) && this.mine(k))) this.wake();
+      if (lever) { e.preventDefault(); this.down.set(e.code, k); } else if (!e.repeat && this.press(k, "Keyboard")) e.preventDefault();
     });
     on<KeyboardEvent>(window, "keyup", (e) => { this.gentle = e.shiftKey; this.down.delete(e.code); });
     const left = () => { this.down.clear(); for (const s in this.hand) this.hand[s] = 0; wishes.play(false); };
@@ -54,26 +55,28 @@ export class DriveInput {
   /** Whatever drives or moves something, pressed while the run waits, starts it: a key, a drawn lever or a button. */
   wake() { if (!this.playing) this.wishes.play(this.playing = true); }
   /** Another run: what is held has to be let go first. */
-  begin() { this.real = false; this.rested.clear(); this.acts.clear(); for (const c of this.controls) this.values[c.signal] = 0; }
+  begin() { this.rested.clear(); this.acts.clear(); for (const c of this.controls) this.values[c.signal] = 0; }
+  /** Whether a key of the table is read now: in the simple way only those of the simple way. */
+  private mine(k: string) { return !this.simple || EASY.test(k); }
   /** A key or button that went down: what it is for, from any device at any time; while the run waits only to go on and the view. */
   private press(k: string, by: Device): boolean {
-    const s = this.pressing.get(k); if (!this.acts.size) this.device = by;
-    if (PLAY.includes(k) || k === GO && !this.playing) this.wishes.play(); else if (VIEW.includes(k)) this.wishes.view(); else if (s) { if (this.playing) { this.wishes.choose(...s); this.real ||= !EASY.test(k); } } else if (k === "Escape") this.wishes.play(false); else return false; return true;
+    const s = by !== "Keyboard" || this.mine(k) ? this.pressing.get(k) : undefined; if (!this.acts.size) this.device = by;
+    if (PLAY.includes(k) || k === GO && !this.playing) this.wishes.play(); else if (VIEW.includes(k)) this.wishes.view(); else if (s) { if (this.playing) this.wishes.choose(...s); } else if (k === "Escape") this.wishes.play(false); else return false; return true;
   }
   /** A hand on a drawn lever, or (nothing) no longer. */
   pull(signal: string, value: number | undefined, by: "Mouse" | "Touch") { if (value !== undefined) this.wake(); this.by = by; this.hand[signal] = value ?? 0; }
   /** On by so many seconds: what every lever asks for now. Nothing while the run waits. */
   step(seconds: number, playing: boolean): Readonly<Record<string, number>> {
-    const pad = this.from.read(), was = this.pad, far = (k: string) => k.startsWith("hand ") ? Math.abs(this.hand[k.slice(5)] ?? 0) : this.down.has(k) ? 1 : pad.at(k); this.playing = playing; this.pad = pad.state; if (was !== pad.state) this.rested.clear();
+    const pad = this.from.read(), was = this.pad, keys = new Set(this.down.values()), far = (k: string) => k.startsWith("hand ") ? Math.abs(this.hand[k.slice(5)] ?? 0) : keys.has(k) ? 1 : pad.at(k); this.playing = playing; this.pad = pad.state; if (was !== pad.state) this.rested.clear();
     if (pad.state === "ready" && was === "none" && !this.acts.size) this.device = "Game controller"; if (playing && this.device === "Game controller" && pad.state !== "ready") if (was === "ready") this.wishes.play(false); else this.device = undefined;      // gone, and somebody goes on without it
     for (const b of pad.pressed) { if (!playing && b !== GO && this.pressing.has(b)) this.wake(); this.press(b, "Game controller"); }
     const look = far(LOOK[0]) - far(LOOK[1]); if (look !== this.looking) this.wishes.look(this.looking = look, 0);
     const all = this.controls.map((c) => ({ c, names: [...c.by.flat(), "hand " + c.signal] })), of = (k: string): Device => k.startsWith("hand ") ? this.by : /^-?(axis|button)/.test(k) ? "Game controller" : "Keyboard"; this.held = [];
-    for (const { c, names } of all) for (const k of names) if (!far(k)) { this.acts.delete(k); this.rested.add(k); } else if (!playing) { if (of(k) === "Game controller" && this.rested.has(k)) { if (far(k) > WAKES) this.wake(); } else { this.acts.delete(k); this.rested.delete(k); } } else if (this.rested.delete(k)) { if (this.device !== of(k)) this.acts.clear(); this.device = of(k); this.acts.add(k); this.real ||= k.startsWith("hand ") ? !c.by.flat().some((x) => EASY.test(x)) : !EASY.test(k); }
+    for (const { names } of all) for (const k of names) if (!far(k)) { this.acts.delete(k); this.rested.add(k); } else if (!playing) { if (of(k) === "Game controller" && this.rested.has(k)) { if (far(k) > WAKES) this.wake(); } else { this.acts.delete(k); this.rested.delete(k); } } else if (this.rested.delete(k)) { if (this.device !== of(k)) this.acts.clear(); this.device = of(k); this.acts.add(k); }
     for (const { c: { signal, label, from, by: [first, last] }, names } of all) {
       if (names.some((k) => far(k) && !this.acts.has(k) && of(k) === this.device)) this.held.push(label);
-      const most = (by: readonly string[]) => Math.max(0, ...by.map((k) => this.acts.has(k) ? far(k) : 0)), keys = this.device === "Keyboard", stands = this.values[signal]!, to = Math.max(from, this.acts.has("hand " + signal) ? this.hand[signal]! : (most(last) - most(first)) * (keys && this.gentle ? GENTLE : 1));
-      const way = keys ? seconds / (to * stands < 0 || Math.abs(to) < Math.abs(stands) ? FALL : RISE) : 2; this.values[signal] = Math.abs(to - stands) <= way ? to : stands + Math.sign(to - stands) * way;
+      const most = (by: readonly string[]) => Math.max(0, ...by.map((k) => this.acts.has(k) ? far(k) : 0)), keyed = this.device === "Keyboard", stands = this.values[signal]!, to = Math.max(from, this.acts.has("hand " + signal) ? this.hand[signal]! : (most(last) - most(first)) * (keyed && this.gentle ? GENTLE : 1));
+      const way = keyed ? seconds / (to * stands < 0 || Math.abs(to) < Math.abs(stands) ? HAND.fall : HAND.rise) : 2; this.values[signal] = Math.abs(to - stands) <= way ? to : stands + Math.sign(to - stands) * way;
     }
     return this.values;
   }

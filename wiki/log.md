@@ -3439,3 +3439,21 @@ longer has goes from the scene, that alone, and is said.
   The same files had passed the whole check at 07:27 (receipt 20261217T072701Z-full-passed), and that one check passed again alone; so,
   with the coordinator's approval, released with `--force-check "shader programs"` on the failed receipt 20261217T121948Z-full-failed,
   as the deploy receipt says. That check counting a first look under load is to be mended, not forced again.
+
+## 2026-12-17 · Wheel loader: the simple way is simple again
+
+- The owner: "I can't any more just hit start and drive with WASD, then use 1-4 for actions." Any key of the real levers, W among
+  them, opened the real levers by itself: the parking brake and the gear came into the line, W became the accelerator in neutral,
+  and the digits went. Now only the button that opens the line changes it; no key does. While the line is closed, W A S D are the
+  arrows and the real levers' keys do nothing; opened, every key is the real levers' ([driving and lessons](77-wheel-loader/driving-and-lessons.md#the-simple-way)).
+  One rule for every machine that is steered: the drones and ground vehicles take W A S D as their arrows too in the closed line.
+- The closed line shows only what a guest uses: an upright lever for W and S and one across for A and D, drawn as the line's
+  other levers and moving as the keys do, speed and load (a run marks which of its readings a guest reads), and the digits.
+  Parking brake, forward, neutral and reverse are left to the driver in the run and not shown.
+- Kept from the real levers, as the owner asked: the gentle feel. The driver in the run moves the levers no faster than a held key
+  (0.35 s to the end, 0.15 s back, one number for both) and no longer speeds the engine up to bend faster. Standing, half way round:
+  A 1.7 s, the left arrow 0.8 s before and 1.7 s now. Rest to 5 km/h: W 1.1 s, the up arrow 1.2 s, both unchanged.
+- **Start again** is at the end of the line in every hand, closed or open, and puts a tipped machine back on its wheels where it
+  began; checked in the run, in the browser check (tipped by the run's own levers) and by hand in a muted headless browser.
+- The browser check holds W and A in the simple way, taps every real key there, and drives the open line with the real keys; it
+  passes on the loader, a drone and a ground vehicle. Not released.
