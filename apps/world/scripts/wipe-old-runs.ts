@@ -1,10 +1,13 @@
 // The one wipe of the release that keeps scenes: World no longer reads the folders older releases kept
 // for each Workspace, its Simulation Runs (`world/simulation-runs/`) and its Scenario Library (`world/scenarios/`).
 // Nothing is converted. By default it only says what it would remove; `--apply` removes those two folders per
-// Workspace and nothing else. Assistant Rooms whose scope names a Run or a run family are listed, never changed:
-// after the wipe they point at nothing, as after a Delete.
+// Workspace and nothing else. An assistant room scoped to one of those Runs stays, and points at nothing after it,
+// as after a Delete.
 //
-//   bun apps/world/scripts/wipe-old-runs.ts --world <LEITBILD_DATA_DIR> [--agents <LEITBILD_HOME>] [--apply]
+// Used once: it stays only until the owner's yes and its run on the server; then this script and its test are
+// deleted (commit "wipe done"). No tool is kept for a store that no longer exists.
+//
+//   bun apps/world/scripts/wipe-old-runs.ts --world <LEITBILD_DATA_DIR> [--apply]
 import { lstat, readdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -15,7 +18,6 @@ export interface OldWorkspace {
   readonly scenarios: ReadonlyArray<OldScenario>
   readonly bytes: number
   readonly folders: ReadonlyArray<string>
-  readonly rooms: ReadonlyArray<{ readonly id: string; readonly name: string; readonly scope: string }>
 }
 
 const exists = async (path: string): Promise<boolean> => {
@@ -45,21 +47,8 @@ const scenariosIn = async (library: string): Promise<OldScenario[]> => {
   }))
 }
 
-/** Assistant Rooms of this Workspace whose scope names a World Run or run family. */
-const roomsIn = async (agentsHome: string | undefined, workspaceId: string): Promise<OldWorkspace['rooms']> => {
-  if (agentsHome === undefined) return []
-  const snapshot = await readJson(join(agentsHome, 'workspaces', workspaceId, 'agents', 'rooms', 'snapshot.json'))
-  const rooms = isTable(snapshot) && Array.isArray(snapshot.rooms) ? snapshot.rooms.filter(isTable) : []
-  return rooms.flatMap(room => {
-    const profile = isTable(room.profile) ? room.profile : {}, scope = isTable(profile.scope) ? profile.scope : {}
-    const resource = isTable(scope.resource) ? scope.resource : {}
-    if (scope.kind !== 'resource' || (resource.type !== 'world.simulation-run' && resource.type !== 'world.run-family')) return []
-    return [{ id: String(profile.id), name: String(profile.name), scope: `${String(resource.type)} ${String(resource.id)}` }]
-  })
-}
-
-/** What the wipe would remove in each Workspace under World's data folder, and the Rooms that would point at nothing. */
-export const oldWorkspaces = async (worldData: string, agentsHome?: string): Promise<OldWorkspace[]> => {
+/** What the wipe would remove in each Workspace under World's data folder. */
+export const oldWorkspaces = async (worldData: string): Promise<OldWorkspace[]> => {
   const found: OldWorkspace[] = []
   for (const workspaceId of await folderNames(join(worldData, 'workspaces'))) {
     const root = join(worldData, 'workspaces', workspaceId, 'world')
@@ -75,7 +64,6 @@ export const oldWorkspaces = async (worldData: string, agentsHome?: string): Pro
       scenarios: await scenariosIn(folders[1]!),
       bytes,
       folders: there,
-      rooms: await roomsIn(agentsHome, workspaceId),
     })
   }
   return found
@@ -87,11 +75,14 @@ export const wipeText = (workspaces: ReadonlyArray<OldWorkspace>, applied: boole
     `Workspace ${w.workspaceId}: ${w.runs.length} Runs, ${w.scenarios.filter(s => s.kind !== 'prepared').length} scenarios written or edited by hand, ${w.bytes} bytes`,
     ...w.runs.map(id => `  run ${id}`),
     ...w.scenarios.filter(s => s.kind !== 'prepared').map(s => `  scenario ${s.id}${s.title === undefined ? '' : ` "${s.title}"`} (${s.kind})`),
-    ...w.rooms.map(room => `  room ${room.id} "${room.name}" is scoped to ${room.scope}; it stays and points at nothing`),
     ...w.folders.map(folder => `  ${applied ? 'removed' : 'would remove'} ${folder}`),
   ])
   const bytes = workspaces.reduce((sum, w) => sum + w.bytes, 0)
-  return [...lines, `${applied ? 'Removed' : 'Would remove'} ${bytes} bytes in ${workspaces.length} Workspaces.${applied ? '' : ' Nothing was removed (dry run; --apply removes).'}`].join('\n')
+  return [
+    ...lines,
+    `${applied ? 'Removed' : 'Would remove'} ${bytes} bytes in ${workspaces.length} Workspaces.${applied ? '' : ' Nothing was removed (dry run; --apply removes).'}`,
+    'An assistant room scoped to one of these Runs stays, and points at nothing.',
+  ].join('\n')
 }
 
 /** Removes the old folders listed (only `world/simulation-runs/` and `world/scenarios/` of each Workspace). */
@@ -102,9 +93,9 @@ export const wipe = async (workspaces: ReadonlyArray<OldWorkspace>): Promise<voi
 if (import.meta.main) {
   const args = process.argv.slice(2)
   const value = (flag: string): string | undefined => { const at = args.indexOf(flag); return at < 0 ? undefined : args[at + 1] }
-  const worldData = value('--world'), agentsHome = value('--agents'), apply = args.includes('--apply')
-  if (worldData === undefined) throw new Error('usage: bun apps/world/scripts/wipe-old-runs.ts --world <LEITBILD_DATA_DIR> [--agents <LEITBILD_HOME>] [--apply]')
-  const workspaces = await oldWorkspaces(worldData, agentsHome)
+  const worldData = value('--world'), apply = args.includes('--apply')
+  if (worldData === undefined) throw new Error('usage: bun apps/world/scripts/wipe-old-runs.ts --world <LEITBILD_DATA_DIR> [--apply]')
+  const workspaces = await oldWorkspaces(worldData)
   if (apply) await wipe(workspaces)
   console.log(wipeText(workspaces, apply))
 }
