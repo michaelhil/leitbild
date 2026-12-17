@@ -177,7 +177,8 @@ app's (src/place.ts). Nothing here enters a release or a digest.
   frame its own parts are placed in. A tilt lives inside a type, never in `at`.
 - A part is a type (`is`, the app's name for a release) or an untyped part of the app (`kind`, a word the app defines,
   such as `room` or `person`): one of the two, never both. This `kind` is not a port's `kind`, its connector class.
-  A part's id is a name, as a library part's is (`PART`).
+  A part's id is a name, as a library part's is (`PART`). A thing an engine makes while a scene plays is named by its
+  birth, `<engine>:<source>:<step>.<n>` (`made`, `madeOf`, `src/made.ts`).
 - `tree(parts, offerOf)` gives each part's path, parent and **pose**, depth-first in key order (JavaScript's order:
   integer-like ids come first). The pose is that of the frame the part is placed by (`at.frame`, its origin when none),
   in the root: an asset placed by `D_floor` has its `D_floor` there, which is not its origin when `D_floor` is offset in
@@ -215,6 +216,12 @@ walls = { holds = "thing", list = true, label = "Its walls" } # things of the sc
 
 `holds` is one of number, text, truth, thing, component (its name) and table. A table is read and checked by the plugin whose word it is; use one
 only when the plain kinds do not do. A plugin may add words of its own to a component (a side, a lamp); one word has one owner.
+
+A program reads its components one way: `answers(read([roots]), plugins)` (`src/answers.ts`) gives what a scene is checked
+with (`faults`) and brought to today with (`today`). A plugin adds its words to a component's settings and owns conditions
+of a scene, each written as a setting is; it judges a thing's settings taken together, says what a thing, or the plugin
+itself, can be told, and names the roles it brings. A word two say, and a plugin named twice, are faults in the answers'
+`findings`. Which scenes there are is the program's own, beside these answers.
 
 A scene names what a component offers and holds no copy of it, so it follows the library. Whoever gives a component, a property,
 a frame or a port a new name writes the old one under `was`; `today` (`src/today.ts`) then puts the new name into every scene

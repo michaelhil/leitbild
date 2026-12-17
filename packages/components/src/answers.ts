@@ -1,0 +1,66 @@
+// One way to read components, in every program: what the library says of each, and what the plugins add, as the answers
+// a scene is checked with (scene.ts, faults) and brought to today (today.ts). A library is read([roots]) (reader.ts). A
+// plugin adds its words to a component's settings and to a scene's conditions (one word has one owner: joined, offers.ts),
+// judges a thing whole, and says what a thing, or the plugin itself, can be told. Which scenes there are is the program's
+// own: it adds `scene` beside these answers.
+import { has, type Comp, type Finding, type Library } from './model.ts'
+import { names, successor } from './names.ts'
+import { joined, offers, type Offered } from './offers.ts'
+import { offer } from './place.ts'
+import { misfit, type Answers, type Settings } from './scene.ts'
+import { body, type Body } from './sections.ts'
+
+/** What a plugin says of the components it plays and of a scene. Each question it leaves out it has nothing to say to. */
+export interface Plugin {
+  /** Its name, as a scene's rules and an order's "by" name it. */
+  readonly id: string
+  /** The words it adds to the settings of a component (a side, a lamp, what a screen shows); none when undefined. */
+  readonly words?: (is: string) => Readonly<Record<string, Offered>> | undefined
+  /** The conditions of a scene it owns (weather, light), each written as a setting is. */
+  readonly conditions?: Readonly<Record<string, Offered>>
+  /** What is wrong with all the settings of a thing of a component taken together, once each is right by itself. */
+  readonly whole?: (is: string, set: Settings) => string | undefined
+  /** What a thing of a component can be told. */
+  readonly tells?: (is: string) => readonly string[] | undefined
+  /** What the plugin itself can be told: an event's "tell" that names it by "by". */
+  readonly pluginTells?: readonly string[]
+  /** The roles it brings, which a scene's role may play. */
+  readonly roles?: readonly string[]
+}
+
+/** The answers of a library and its plugins. "findings": a word that two say, a plugin named twice (the first is heard). The
+ *  library's own faults stay in its findings. */
+export function answers(library: Library, given: readonly Plugin[] = []): Answers & { readonly findings: readonly Finding[] } {
+  const findings: Finding[] = [], ids = new Set<string>(), bodies = new Map<Comp, Body>(), settings = new Map<string, Record<string, Offered>>()
+  // a plugin named twice is a fault, and only the first is heard
+  const plugins = given.filter(p => {
+    const first = !ids.has(p.id)
+    if (!first) findings.push({ level: 'error', code: 'same-name', where: p.id, text: `${p.id}: two plugins have this name` })
+    ids.add(p.id)
+    return first
+  })
+  const of = (c: Comp) => bodies.get(c) ?? bodies.set(c, body(library, c)).get(c)!
+  const comp = (is: string) => library.comps.get(is)
+  /** The component of a name it has, or of an earlier one (names.ts, successor). */
+  const types = Object.fromEntries([...library.comps].map(([id, c]) => [id, c.was ?? []])), named = (is: string) => comp(successor(types, is) ?? is)
+  const plugin = (p: Plugin) => `the plugin ${p.id}`
+  for (const [id, c] of library.comps) {
+    const j = joined({ [id]: offers(library, c, of(c).frames).settings, ...Object.fromEntries(plugins.map(p => [plugin(p), p.words?.(id) ?? {}])) })
+    settings.set(id, j.settings); findings.push(...j.findings)
+  }
+  const conditions = joined(Object.fromEntries(plugins.map(p => [plugin(p), p.conditions ?? {}])))
+  findings.push(...conditions.findings)
+  return {
+    findings,
+    offer: is => { const c = comp(is); return c && offer(of(c)) },
+    views: is => { const c = comp(is); return c && Object.keys(of(c).frames) },
+    names: is => { const c = named(is); return c && names(library, c) },
+    settings: is => settings.get(is),
+    whole: (is, set) => plugins.map(p => p.whole?.(is, set)).find(why => !!why),
+    tells: is => [...new Set(plugins.flatMap(p => p.tells?.(is) ?? []))],
+    pluginTells: id => plugins.find(p => p.id === id)?.pluginTells ?? [],
+    condition: (name, value) => has(conditions.settings, name) ? misfit(conditions.settings[name]!, value) : 'no plugin here owns this condition',
+    rules: id => ids.has(id) ? undefined : 'there is no plugin of this name here',
+    role: id => plugins.some(p => p.roles?.includes(id)),
+  }
+}
