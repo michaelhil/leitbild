@@ -111,7 +111,8 @@ describe('Full PWR and shared campus admission', () => {
   test('shared routing requires exactly one unit physical Design with its admitted bearing and anchor', async () => {
     const rotated = source()
     rotated.packs.find(pack => pack.id === 'physical-layout')!.items.find(item => item.id === 'layout:halden-1')!.bearing = 90
-    await expect(compile(rotated)).rejects.toThrow('Physical layout dependency mismatch')
+    // A scene holds its drawings unturned, so a turned one is refused as it is saved.
+    await expect(compile(rotated)).rejects.toThrow('This scene cannot be saved yet: layout:halden-1: a turned drawing')
     const removed = source()
     const selected = removed.packs.find(pack => pack.id === 'physical-layout')!
     selected.items = selected.items.filter(item => item.id !== 'layout:halden-1')
@@ -119,7 +120,8 @@ describe('Full PWR and shared campus admission', () => {
     const duplicated = source()
     const items = duplicated.packs.find(pack => pack.id === 'physical-layout')!.items
     items.push({ ...structuredClone(items.find(item => item.id === 'layout:halden-1')!), id: objectIdSchema.parse('layout:duplicate-unit-1') })
-    await expect(compile(duplicated)).rejects.toThrow('Physical layout dependency mismatch')
+    // A unit's building stands in its plant, one to a unit, so the scene cannot hold a second and refuses it as it is saved.
+    await expect(compile(duplicated)).rejects.toThrow('This scene cannot be saved yet: packs.physical-layout.items.layout:halden-1: the form has no place for it')
     const shifted = source()
     shifted.packs.find(pack => pack.id === 'process-plant')!.items[0]!.location = [11.470001, 59.087]
     await expect(compile(shifted)).rejects.toThrow('Physical layout dependency mismatch')

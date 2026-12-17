@@ -43,7 +43,7 @@ test('all seven owner selections survive discovered schema, preview, making a sc
     expect(source.packs[droneIndex]!.config).toEqual({ stepIntervalMs: 25, projectionIntervalMs: 750, motionFrameIntervalMs: 100 })
     expect(new Set(source.packs.map(pack => pack.id))).toEqual(new Set(assembly.packs.map(pack => pack.descriptor.id)))
     // A plugin's config schema reads its config as the scene compiles it: the library's values in force, as at each beginning.
-    const form = formGiven(assembly.packs), stored = storedSceneOf(source, form), { packConfigs } = sceneConfigs(stored.arranged, textsOf(stored), form)
+    const form = formGiven(asTested(assembly.packs)), stored = storedSceneOf(source, form), { packConfigs } = sceneConfigs(stored.arranged, textsOf(stored), form)
     for (const selection of source.packs) {
       const owner = assembly.packs.find(pack => pack.descriptor.id === selection.id)!
       owner.scenarioConfigSchema.parse(packConfigs[selection.id])
@@ -54,19 +54,21 @@ test('all seven owner selections survive discovered schema, preview, making a sc
         expect(discovered.body.result.packs[0].configSchema).toHaveProperty('type', 'object')
       }
     }
-    for (const [packId, change, reason] of [
-      ['drone', (selection: any) => { selection.items[0].modelId = 'unknown-model' }, 'unknown drone vehicle model'],
-      ['weather', (selection: any) => { selection.items[0].atmosphere.precipitation = { type: 'none', intensityMmPerHour: 1 } }, 'No precipitation'],
-      ['situation-monitor', (selection: any) => { selection.config.sources.push(structuredClone(selection.config.sources[0])) }, 'unique'],
-      ['einsatz', (selection: any) => { selection.items.find((item: any) => item.type === 'unit').unitType = 'unknown-type' }, 'unknown_unit_type'],
-      ['process-plant', (selection: any) => { selection.items[0].model.ref = 'unknown-model' }, 'unknown process plant model'],
-      ['electric-grid', (selection: any) => { selection.items[0].model.ref = 'unknown-model' }, 'unknown Grid Model'],
-      ['physical-layout', (selection: any) => { selection.items[0].design.id = 'unknown-drawing' }, 'Unknown physical Design'],
+    // Each refusal names what it refuses: the plugin's, as it reads its item (400), or the scene's, as it is saved (422),
+    // for a thing of a component or model the library has not, or two things of one name.
+    for (const [packId, change, status, reason] of [
+      ['drone', (selection: any) => { selection.items[0].modelId = 'unknown-model' }, 400, 'unknown drone vehicle model'],
+      ['weather', (selection: any) => { selection.items[0].atmosphere.precipitation = { type: 'none', intensityMmPerHour: 1 } }, 400, 'No precipitation'],
+      ['situation-monitor', (selection: any) => { selection.config.sources.push(structuredClone(selection.config.sources[0])) }, 422, 'example-disabled: two things have this name'],
+      ['einsatz', (selection: any) => { selection.items.find((item: any) => item.type === 'unit').unitType = 'unknown-type' }, 422, 'parts.site:brekke-depot: no plugin here plays unknown-type'],
+      ['process-plant', (selection: any) => { selection.items[0].model.ref = 'unknown-model' }, 422, 'plant:halden-1: another plant'],
+      ['electric-grid', (selection: any) => { selection.items[0].model.ref = 'unknown-model' }, 422, 'grid:halden-four-unit: another grid'],
+      ['physical-layout', (selection: any) => { selection.items[0].design.id = 'unknown-drawing' }, 422, 'parts.layout:halden-1: no plugin here plays unknown-drawing'],
     ] as const) {
       const invalid = structuredClone(source)
       change(invalid.packs.find(selection => selection.id === packId))
       const rejected = await invoke('world.scenario.preview', { source: invalid }, 'ai')
-      expect(rejected.status).toBe(400)
+      expect([packId, rejected.status]).toEqual([packId, status])
       expect(JSON.stringify(rejected.body)).toContain(reason)
     }
     for (const actor of ['human', 'ai'] as const) {

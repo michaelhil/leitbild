@@ -256,14 +256,12 @@ describe('Einsatz configuration against the Scenario', () => {
     await expect(compileScenarioDefinition(withConfig({}, { roles: quoted, sides }), [einsatzPack], { routing: createDirectRoutingAdapter() })).resolves.toBeDefined()
   })
 
-  test('hostility is between declared sides', async () => {
-    expect(await compileIssues(withConfig({ hostility: { north: ['south', 'east'], west: ['north'] } }))).toEqual([
-      { path: `${config}.hostility.north.1`, code: 'unknown_side' },
-      { path: `${config}.hostility.west`, code: 'unknown_side' },
-    ])
-    expect(await compileIssues(withConfig({ hostility: { north: ['south'] } }, { roles: roles.map(({ sees: _sees, ...role }) => role) }))).toEqual([
-      { path: `${config}.hostility.north`, code: 'unknown_side' },
-      { path: `${config}.hostility.north.0`, code: 'unknown_side' },
-    ])
+  test('hostility is between declared sides: the scene refuses a side it does not have, as it is saved, naming it', async () => {
+    const refusal = async (definition: unknown): Promise<string> =>
+      await compileScenarioDefinition(definition, [einsatzPack], { routing: createDirectRoutingAdapter() }).then(() => 'compiled', (error: Error) => error.message)
+    // Hostility is said of each side (its hostile sides), so a hostile side that is no side is refused at that side.
+    expect(await refusal(withConfig({ hostility: { north: ['south', 'east'], west: ['north'] } }))).toBe('This scene cannot be saved yet: hostility.west: not a side of this scene')
+    expect(await refusal(withConfig({ hostility: { north: ['east'] } }))).toBe('This scene cannot be saved yet: sides.north: hostile is a list of other sides of this scene')
+    expect(await refusal(withConfig({ hostility: { north: ['south'] } }, { roles: roles.map(({ sees: _sees, ...role }) => role) }))).toBe('This scene cannot be saved yet: hostility.north: not a side of this scene')
   })
 })

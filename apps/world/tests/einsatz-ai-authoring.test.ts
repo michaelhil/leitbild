@@ -111,11 +111,11 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
     const { tags: _, public: __, ...unsaid } = boat!.set
     const withBoat = (type: object) => ({ ...harbourRescue, id: 'harbour-rescue-refused', packs: [{ ...harbourRescue.packs[0]!, config: { ...config, unitTypes: [type, quay] } }] })
     const left = await ai('world.scenario.create', { source: withBoat({ ...boat, set: unsaid }) })
-    // Refused as the configuration is published, as any configuration its plugin refuses.
-    expect(left.status).toBe(400)
+    // Refused as the scene is saved: the form asks the dispatch plugin whether each type is whole (faults).
+    expect(left.status).toBe(422)
     expect(JSON.stringify(left.body)).toContain('neither it nor dispatch-unit states tags, which every unit type states; neither it nor dispatch-unit states public, which every unit type states')
     const engine = await ai('world.scenario.create', { source: withBoat({ ...boat, set: { ...boat!.set, speed: undefined, mobility: { speed: 12 } } }) })
-    expect(engine.status).toBe(400)
-    expect(JSON.stringify(engine.body)).toContain('set.mobility: the library has no such word')
+    expect(engine.status).toBe(422)
+    expect(JSON.stringify(engine.body)).toContain('types.rescue-boat.set.mobility: dispatch-unit offers icon, tags, public, ')
   }, 120_000)
 })

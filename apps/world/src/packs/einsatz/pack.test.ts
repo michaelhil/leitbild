@@ -74,10 +74,10 @@ describe('Einsatz Pack', () => {
     expect(await outcome({})).toBe('Einsatz item y: side_required: Name a side: north, south')
   })
 
-  test('a placed unit type or task template the configuration no longer declares, as the Builder shows "Unavailable", is refused at compile in the Pack\'s words', async () => {
+  test('a placed unit type or task template the configuration no longer declares, as the Builder shows "Unavailable", is refused as the scene is saved, naming the thing and its type', async () => {
     expect(await placedOutcome(placed(unitItem('x', 'withdrawn-type', lonLat(0.005)), { side: 'north', group: 'haul-b' })))
-      .toBe('Einsatz item x: unknown_unit_type: Unit type "withdrawn-type" is not declared')
+      .toBe('This scene cannot be saved yet: parts.x: no plugin here plays withdrawn-type')
     expect(await placedOutcome(placed(taskItem('y', 'withdrawn-template', lonLat(0.012)), { side: 'north' })))
-      .toBe('Einsatz item y: unknown_task_template: Task template "withdrawn-template" is not declared')
+      .toBe('This scene cannot be saved yet: parts.y: no plugin here plays withdrawn-template')
   })
 })

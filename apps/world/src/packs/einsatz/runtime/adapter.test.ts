@@ -77,7 +77,8 @@ describe('Einsatz scenario codec', () => {
   })
 
   test('an item is refused for the reason the matching create command would give, and so is a configuration that cannot run', async () => {
-    await expect(compile([unitItem('x', 'nope', lonLat(0))])).rejects.toThrow('unknown_unit_type')
+    // A type nobody declares is refused as the scene is saved, before its plugin is asked.
+    await expect(compile([unitItem('x', 'nope', lonLat(0))])).rejects.toThrow('parts.x: no plugin here plays nope')
     await expect(compile([unitItem('x', types.roadCarrier, lonLat(0), { side: 'north' })])).rejects.toThrow('side_not_declared')
     await expect(compile([unitItem('x', types.roadCarrier, lonLat(0), { values: { liftKg: 5_000 } })])).rejects.toThrow('property_out_of_range')
     await expect(compile([{ ...taskItem('x', templates.load, lonLat(0)), priority: 'nope' }])).rejects.toThrow('unknown_priority')

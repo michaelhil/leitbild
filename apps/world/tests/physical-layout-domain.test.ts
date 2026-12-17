@@ -102,7 +102,8 @@ describe('Physical layout admission and retained scene', () => {
   test('refuses an unknown design, a pinned revision, changed owner model and missing correspondence', async () => {
     const unknown = source()
     unknown.packs[0]!.items[0]!.design = { id: 'pwr-unknown' }
-    await expect(compile(unknown)).rejects.toThrow('Unknown physical Design: pwr-unknown')
+    // A drawing is a component of the library, so one there is not is refused as the scene is saved.
+    await expect(compile(unknown)).rejects.toThrow('This scene cannot be saved yet: parts.layout:a: no plugin here plays pwr-unknown')
     // A Scenario names a drawing, not its release.
     const pinned = source()
     pinned.packs[0]!.items[0]!.design = { ...pwrShutdownCoolingUnitPhysicalDesignRef }
