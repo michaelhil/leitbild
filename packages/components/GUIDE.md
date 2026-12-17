@@ -287,6 +287,15 @@ released. A document that uses a release holds a pin, `{ id, digest }`; `open` v
 
 A scene is not brought to a newer release by hand: it is read with the library of today ("What a component offers a scene").
 
+What an app has installed is its releases: `read(roots, releases)` reads each as a component of its own under the
+release's id, the component's name with an edition after "@" when it has one (`seat`, `seat@2`), as it was frozen
+(`src/installed.ts`). A thing of a scene names the release it is (`is = "seat@2"`) and is offered what that release
+offers. A release takes the place of a component of its name in the roots (what is installed is what was released); a type
+it reaches is shared with the library when the library holds it as frozen, and is read from the release otherwise. A
+release is not read, and a finding says why, when its id is not a release's, when two releases have one id (the first is
+read), or when it froze a type or a unit otherwise than the library holds it. A release freezes no `[offers]`: a component
+read from one offers its joints.
+
 ```
 bun cli.ts release desk-station --lib core     # its digest, its lock and its files; refused on an error
 ```

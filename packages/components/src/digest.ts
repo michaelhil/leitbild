@@ -26,25 +26,28 @@ export function reach(lib: Library, c: Comp): Comp[] {
   take(c)
   return [...all]
 }
+/** What the digest covers of one type, as a release freezes it: its words, its properties as stated (without the files they
+ *  are stated in) and its sections. */
+export function meaning(lib: Library, t: Comp) {
+  const { findings, ...more } = body(lib, t), { findings: _, ...joined } = assembly(lib, t)
+  // Parts and connections join the sections only where they are stated, so a digest taken before they existed holds.
+  if (Object.keys(joined.parts).length || Object.keys(joined.connections).length) Object.assign(more, joined)
+  return {
+    id: t.id, label: t.label, is: t.is, roles: t.roles, ...(t.was ? { was: t.was } : {}),
+    props: Object.fromEntries(Object.entries(t.props).map(([n, p]) => [n, { decl: p.decl, stmts: p.stmts.map(({ file, ...s }) => canonical(s)).sort() }])),
+    ...(t.more.length ? { more } : {}),
+  }
+}
 /** What the digest covers; empty when there is no such component. */
 export function digestInput(lib: Library, ref: string): string {
   const c = find(lib, ref)
   if (!c) return ''
   const all = reach(lib, c), used = new Set(all.flatMap(t => Object.values(t.props).flatMap(p => [p.decl.unit, p.decl.limitUnit, ...p.stmts.map(s => s.unit)])))
   const units = Object.fromEntries(Object.entries(lib.words.units).filter(([u]) => used.has(u)))
-  const meaning = all.map(t => {
-    const { findings, ...more } = body(lib, t), { findings: _, ...joined } = assembly(lib, t)
-    // Parts and connections join the sections only where they are stated, so a digest taken before they existed holds.
-    if (Object.keys(joined.parts).length || Object.keys(joined.connections).length) Object.assign(more, joined)
-    return {
-      id: t.id, label: t.label, is: t.is, roles: t.roles, ...(t.was ? { was: t.was } : {}),
-      props: Object.fromEntries(Object.entries(t.props).map(([n, p]) => [n, { decl: p.decl, stmts: p.stmts.map(({ file, ...s }) => canonical(s)).sort() }])),
-      ...(t.more.length ? { more } : {}),
-    }
-  }).sort((a, b) => a.id < b.id ? -1 : 1)
+  const types = all.map(t => meaning(lib, t)).sort((a, b) => a.id < b.id ? -1 : 1)
   // A component and one of its parts may each hold the other (a cycle check reports): the root then tells their digests apart.
   const parts = all.some(t => Object.keys(assembly(lib, t).parts).length)
-  return canonical({ ...(parts ? { root: c.id } : {}), types: meaning, units })
+  return canonical({ ...(parts ? { root: c.id } : {}), types, units })
 }
 /** The sha256 of digestInput, or '' when there is no such component. */
 export const digest = (lib: Library, ref: string): string => {
