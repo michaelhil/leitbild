@@ -1,7 +1,10 @@
-// The page. Where to begin stands in its address: ?at=<east>,<north> on the national grid.
-import { World } from "./world.ts";
-const ask = new URLSearchParams(location.search), at = (ask.get("at") ?? "").split(",").map(Number) as [number, number], files = { facts: ask.get("facts") ?? "facts", heights: ask.get("heights") ?? "heights", level: Number(ask.get("level") ?? 15) };
-const world = new World(files, new Worker("builder.js", { type: "module" }), at, ask.has("still"), Number(ask.get("aside") ?? 0)); document.body.append(world.renderer.domElement); addEventListener("resize", () => world.size());
-/** For pictures by script: eye and aim as east, height over the ground, north; done when everything stands. */
-const still = async (eye: [number, number, number], aim: [number, number, number], fov = 48) => { const of = ([e, h, n]: [number, number, number]): [number, number, number] => { const [x, z] = world.country.into(e, n); return [x, world.ground(x, z) + h, z]; }, pose = () => { world.look(of(eye), of(aim), fov); }; await world.settle(pose); pose(); await world.renderer.compileAsync(world.scene, world.camera); world.draw(true); const i = world.renderer.info; return { ...world.country.state, pieces: world.pieces.levels, slowest: Math.round(world.pieces.slowest), plants: world.growth.count, shown: world.growth.shown, triangles: i.render.triangles, calls: i.render.calls, memory: { ...i.memory } }; };
-Object.assign(window, { world, still });
+// The page: a visitor's (./visit.ts), or, with ?still&at=<east>,<north> on the national grid, one for pictures by script.
+import { Fly, visit, Walk } from "./visit.ts"; import { World } from "./world.ts";
+const ask = new URLSearchParams(location.search), files = { facts: ask.get("facts") ?? "facts", heights: ask.get("heights") ?? "heights", level: Number(ask.get("level") ?? 15) };
+if (!ask.has("still")) visit(files, [new Walk(), new Fly()]).catch((e: Error) => { const w = document.getElementById("wait")!; w.hidden = false; w.textContent = e.message; });
+else {
+  const at = (ask.get("at") ?? "").split(",").map(Number) as [number, number], world = new World(files, new Worker("builder.js", { type: "module" }), at, true, Number(ask.get("aside") ?? 0)); document.body.replaceChildren(world.renderer.domElement); addEventListener("resize", () => world.size());
+  /** Eye and aim as east, height over the ground, north; done when everything stands. */
+  const still = async (eye: [number, number, number], aim: [number, number, number], fov = 48) => { const of = ([e, h, n]: [number, number, number]): [number, number, number] => { const [x, z] = world.country.into(e, n); return [x, world.ground(x, z) + h, z]; }, pose = () => { world.look(of(eye), of(aim), fov); }; await world.settle(pose); pose(); await world.renderer.compileAsync(world.scene, world.camera); world.draw(true); const i = world.renderer.info; return { ...world.country.state, pieces: world.pieces.levels, slowest: Math.round(world.pieces.slowest), plants: world.growth.count, shown: world.growth.shown, triangles: i.render.triangles, calls: i.render.calls, memory: { ...i.memory } }; };
+  Object.assign(window, { world, still });
+}

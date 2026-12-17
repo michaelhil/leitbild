@@ -12,7 +12,7 @@ class Cursor {
   /** Zigzag: signed and small. */
   s() { const v = this.u(); return v % 2 ? -(v + 1) / 2 : v / 2; }
   sub() { const n = this.u(), c = new Cursor(this.b, this.at, this.at + n); this.at += n; return c; }
-  skip(wire: number) { if (wire === 0) this.u(); else if (wire === 2) this.at += this.u(); else if (wire === 5) this.at += 4; else if (wire === 1) this.at += 8; else throw new Error("unknown wire type " + wire); }
+  skip(wire: number) { if (wire === 0) this.u(); else if (wire === 2) { const n = this.u(); this.at += n; } else if (wire === 5) this.at += 4; else if (wire === 1) this.at += 8; else throw new Error("unknown wire type " + wire); }
   /** Calls `f` with the number of every field; what it does not take is skipped. */
   fields(f: (tag: number) => boolean | void) { while (this.at < this.end) { const k = this.u(); if (f(k >>> 3) !== true) this.skip(k & 7); } }
 }

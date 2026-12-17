@@ -28,7 +28,8 @@ export const townsFrom = (i: number, j: number): [number, number] => [Math.floor
 export const ACROSS = (SIDE + 2 * HALO) / CELL;
 /** The forest cells that reach a square and its halo. */
 export const forestOf = (i: number, j: number) => { const a = Math.floor((i * SIDE - HALO) / FOREST), b = Math.floor((j * SIDE - HALO) / FOREST); return { i: a, j: b, n: 77 }; };
-const VERSION = 1;
+/** The form of the bytes; a page reads only its own. */
+export const VERSION = 1;
 
 class Out { b = new Uint8Array(4096); n = 0; byte(v: number) { if (this.n === this.b.length) { const a = new Uint8Array(this.n * 2); a.set(this.b); this.b = a; } this.b[this.n++] = v; }
   u(v: number) { if (v < 0 || !Number.isInteger(v)) throw new Error("not a whole number: " + v); while (v >= 128) { this.byte(v % 128 + 128); v = Math.floor(v / 128); } this.byte(v); } s(v: number) { this.u(v < 0 ? -2 * v - 1 : 2 * v); }

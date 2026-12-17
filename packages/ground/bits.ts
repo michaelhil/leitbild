@@ -42,9 +42,9 @@ const server = Bun.serve({ port: 0, hostname: "127.0.0.1", maxRequestBodySize: 1
 const url = `http://127.0.0.1:${server.port}`, t0 = performance.now(), truth = await answers(asked, url + "/tiles"), here = new BigUint64Array(truth.buffer);
 const positions = asked.places.length * A_PLACE, heights = truth.length - positions, report: any = { made: new Date().toISOString(), folders: folders.length, positions, heights, not_a_number: truth.filter((v) => !Number.isFinite(v)).length, bun: { version: Bun.version, ms: Math.round(performance.now() - t0) }, engines: {} };
 let bad = report.not_a_number;
-const { chromium, firefox, webkit } = await import("playwright");
+const { chromium, firefox, webkit } = await import("playwright"); const { findChrome } = await import("../../tools/render.ts");
 for (const [name, kind] of Object.entries({ chrome: chromium, webkit, firefox })) {
-  got = undefined; const b = await kind.launch({ headless: true, ...(name === "chrome" ? { args: ["--mute-audio"] } : {}) });
+  got = undefined; const b = await kind.launch({ headless: true, ...(name === "chrome" ? { args: ["--mute-audio"], executablePath: findChrome() } : {}) });
   try {
     const page = await b.newPage(); await page.goto(url); await page.waitForFunction("window.done !== undefined || window.failed", null, { timeout: 180_000 });
     const failed = await page.evaluate("window.failed || null"); if (failed) throw new Error(`${name}: ${failed}`);

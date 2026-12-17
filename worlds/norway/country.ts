@@ -1,7 +1,7 @@
 // The squares around a visitor. Every square that comes within reach of where they are, or of where they will be in a few seconds, is asked
 // for, the nearest first; a square that both have left behind is let go. The scene's middle is the middle of one square: numbers stay small,
 // and when somebody has gone far it is laid under them anew.
-import * as THREE from "three"; import type { Ask, Opened, Told } from "./builder.ts"; import { heightOn } from "./data.ts"; import { SIDE } from "./facts.ts"; import type { Growth } from "./plants.ts"; import { S } from "./region.ts"; import type { Ground, Pieces } from "./view.ts";
+import * as THREE from "three"; import type { Ask, Opened, Told } from "./builder.ts"; import { heightOn } from "./data.ts"; import { SIDE } from "./facts.ts"; import { deckAt } from "./street.ts"; import type { Growth } from "./plants.ts"; import { S } from "./region.ts"; import type { Ground, Pieces } from "./view.ts";
 /** Metres: squares nearer than this are wanted; a little further they may go, so that standing on the line changes nothing. */
 const REACH = 1000, SLACK = 100;
 /** Seconds ahead a visitor's way is looked at: what is asked for now must stand when they come. */
@@ -10,6 +10,8 @@ const AHEAD = 5;
 const AT_ONCE = 2;
 /** Metres from the scene's middle at which it is laid elsewhere: a shader's numbers are still good to a centimetre there. */
 const FAR = 32000;
+/** Metres: how much higher than somebody's feet what they step on may lie. */
+const STEP = 1;
 interface Tile { i: number; j: number; ground?: Ground; told?: Opened; end: (() => void)[]; asked: number; came?: number }
 export class Country {
   private tiles = new Map<string, Tile>(); private times: Opened["ms"][] = []; failed?: string;
@@ -22,6 +24,16 @@ export class Country {
   private index(v: number) { return Math.floor(v / SIDE - this.aside) + this.aside; }
   /** Metres above the sea, or undefined where no square stands yet. */
   height(x: number, z: number) { const t = this.of(x, z); return t?.told && heightOn(t.told.bed, x - t.ground!.mid.x, z - t.ground!.mid.y); }
+  /** Where somebody whose feet are at `feet` stands at a place: on the ground, or on a bridge no more than a step above them. */
+  stand(x: number, z: number, feet: number) {
+    const t = this.of(x, z), low = this.height(x, z); if (!t?.told || low === undefined) return undefined; const px = x - t.ground!.mid.x, pz = z - t.ground!.mid.y; let y = low;
+    for (const d of t.told.decks) for (let k = 1; k < d.line.length; k++) { const a = d.line[k - 1]!, b = d.line[k]!, dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), u = ((px - a[0]) * dx + (pz - a[1]) * dz) / (l || 1); if (u < 0 || u > l || Math.abs((px - a[0]) * dz - (pz - a[1]) * dx) / (l || 1) > d.half) continue; const h = deckAt(d, d.run[k - 1]! + u, d.run.at(-1)!); if (h > y && h < feet + STEP) y = h; } return y;
+  }
+  /** The surface of the water at a place, metres above the sea, or undefined on dry land. */
+  surface(x: number, z: number) {
+    const t = this.of(x, z); if (!t?.told) return undefined; const { pos, idx } = t.told.water, px = x - t.ground!.mid.x, pz = z - t.ground!.mid.y;
+    for (let k = 0; k < idx.length; k += 3) { const a = idx[k]! * 3, b = idx[k + 1]! * 3, c = idx[k + 2]! * 3, side = (p: number, q: number) => (pos[q]! - pos[p]!) * (pz - pos[p + 2]!) - (pos[q + 2]! - pos[p + 2]!) * (px - pos[p]!), s = side(a, b), u = side(b, c), v = side(c, a); if (s >= 0 && u >= 0 && v >= 0 || s <= 0 && u <= 0 && v <= 0) return pos[a + 1]!; } return undefined;
+  }
   /** Metres to the nearest road (less than nothing: on it) and to the nearest wall. */
   near(x: number, z: number): { road: number; wall: number } | undefined { const t = this.of(x, z); if (!t?.told) return; const w = t.told.wide, i = Math.max(0, Math.min(w.n - 1, Math.round((x - t.ground!.mid.x - w.x) / w.step))), j = Math.max(0, Math.min(w.n - 1, Math.round((z - t.ground!.mid.y - w.z) / w.step))), k = (j * w.n + i) * 4; return { road: THREE.DataUtils.fromHalfFloat(w.data[k]!), wall: THREE.DataUtils.fromHalfFloat(w.data[k + 3]!) }; }
   /** The streets of the squares that stand, in the scene. */

@@ -37,3 +37,5 @@ export function edges(s: Sheet): P[][] {
 export const along = (line: P[]) => { const at = [0]; for (const [a, b] of segs(line)) at.push(at.at(-1)! + Math.hypot(b[0] - a[0], b[1] - a[1])); return { length: at.at(-1)!, at(s: number, side = 0): { p: P; t: P; r: P } { let i = 1; while (i < line.length - 1 && at[i]! < s) i++; const a = line[i - 1]!, b = line[i]!, l = at[i]! - at[i - 1]! || 1, k = (s - at[i - 1]!) / l, t: P = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], r: P = [-t[1], t[0]]; return { p: [a[0] + t[0] * k * l + r[0] * side, a[1] + t[1] * k * l + r[1] * side], t, r }; } }; };
 export const COVER = { garden: 0, wood: 1, rock: 2, pitch: 3, meadow: 4, water: 5, built: 6 } as const;
 export const WIRE = .011;
+/** Metres above the sea at which a bridge's deck lies, `t` metres from its beginning of `long`: a slight rise between its banks. */
+export const deckAt = (d: { y0: number; y1: number; kind: string }, t: number, long: number) => d.y0 + (d.y1 - d.y0) * t / long + 4 * Math.min(.9, long * .009) * t / long * (1 - t / long) + (WIDE[d.kind] ? .06 : .1);
