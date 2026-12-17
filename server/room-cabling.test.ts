@@ -161,7 +161,7 @@ describe("storage, transfer and agents", () => {
   test("a stored scene with a malformed tray is refused with the reason: in the scene of parts a tray is a part, checked as any", () => {
     const stored = byHand(JSON.parse(storedRecord(demo()).text)), tray = Object.keys(stored.scene.parts).find(id => stored.scene.parts[id].kind === "tray")!;
     stored.scene.parts[tray].points = "broken";
-    expect(() => parseRoom(JSON.stringify(inForm(stored)), catalog.editions)).toThrow(expect.objectContaining({ code: "invalid_scene", message: expect.stringContaining(tray + ": points are 2 to") }));
+    expect(() => parseRoom(JSON.stringify(inForm(stored)), catalog.editions)).toThrow(expect.objectContaining({ code: "invalid_scene", message: expect.stringContaining(tray + ".set.points: ") }));
   });
   test("a project transfer keeps the cabling (raised floor, trays, connections) and refuses a malformed tray", () => {
     const doc = unwritten(demo()), carried = packageScene(structuredClone(doc));   // a project's scene travels as its scene of parts
@@ -171,7 +171,7 @@ describe("storage, transfer and agents", () => {
     expect([(carried.parts.room as { raised_floor?: unknown }).raised_floor, trays(carried), carried.connections]).toEqual([(doc.parts.room as { raised_floor?: unknown }).raised_floor, trays(doc), doc.connections]);
     const bad = structuredClone(doc), [tray] = trays(bad)[0]!;
     (bad.parts[tray] as TrayPart).points = "broken" as unknown as TrayPart["points"];
-    expect(() => packageScene(bad)).toThrow(tray + ": points are 2 to");
+    expect(() => packageScene(bad)).toThrow(tray + ".set.points: ");
   });
   test("the MCP tool list has the layer commands, edits with expectedVersion", () => {
     const tools = roomToolList();

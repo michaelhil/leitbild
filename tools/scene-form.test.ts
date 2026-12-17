@@ -37,7 +37,7 @@ const check = (doc: SceneDoc) => {
   expect(today(written, app)).toEqual({ scene: written, renamed: [], limited: [], lost: [] });
   const back = toDoc(written, beside);
   expect(back).toEqual(JSON.parse(JSON.stringify(doc)));
-  expect(formProblems(back)).toEqual([]);
+  expect(formProblems(written)).toEqual([]);
   // Every reader gets the view it has today; only the tree it walks is the new form's.
   const builds = (e: string) => e + "#build", plain = ({ tree: _, rooms: ___, problems: ____, ...v }: Record<string, unknown>) => v;
   expect(plain({ ...viewScene(written, beside, builds) })).toEqual(plain({ ...view(doc, builds) }));

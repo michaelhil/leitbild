@@ -9,7 +9,7 @@ import { FLOOR, PART_ID, plain, PART_ID_MAX, partKind, reserved, room as roomOf,
 import { ends, IDENTITY, relative, tree, type At } from "../shared/components/src/place.ts";
 
 import { answers } from "./scene-answers.ts";
-import { unwritten, written, type Written } from "../shared/scene-form.ts";
+import { written, type Written } from "../shared/scene-form.ts";
 import { faults, SCENE, type Scene } from "../shared/components/src/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
 import { catalogBuilds, view, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
@@ -395,9 +395,7 @@ export function parseRoom(text: string, _editions?: RoomEditions): RoomRecord {
     !Number.isSafeInteger(start) || start < 0 || start > version! || history.length !== Math.min(version! - start, ROOM_HISTORY) ||
     history.some((entry, n) => !validHistoryEntry(entry, version! - history.length + n + 1)))
     throw malformed();
-  let d: SceneDoc;
-  try { d = unwritten({ arranged, told }); } catch { throw malformed(); }
-  const form = formProblems(d), seen = form.length ? undefined : viewScene(arranged, told, () => undefined), rooms = seen?.rooms ?? [], problems = form.length ? form : roomProblems(rooms);
+  const form = formProblems(arranged), seen = form.length ? undefined : viewScene(arranged, told, () => undefined), rooms = seen?.rooms ?? [], problems = form.length ? form : roomProblems(rooms);
   if (problems.length) throw new RoomError("invalid_scene", "The stored scene is not a well-formed scene of parts: " + problems.slice(0, 3).join("; ") + ".", "Recover a complete copy of this scene.");
   if (seen?.lighting !== undefined) try { validateLighting(seen.lighting, rooms[0]?.room.height ?? Infinity, rooms[0]?.room); } catch { throw malformed(); }
   return recordOf({ arranged, told }, history as Change[], raw.historyStart);
@@ -1489,7 +1487,7 @@ const roomKey = (id: string) => id === ROOM ? ROOM : ROOM + "/" + id;
 /** The scene's tree after an edit, against the form's rules, what the library of today offers (the package's faults) and
  *  every room's shape (m-c: every edit, room.set included). */
 function checkTree(d: Draft, catalog: RoomCatalog) {
-  const w = writtenOf(d), form = formProblems(unwritten(w)), problems = form.length ? form
+  const w = writtenOf(d), form = formProblems(w.arranged), problems = form.length ? form
     : [...new Set([...faults(w.arranged, answers(catalog)).filter(f => !WAITING.has(f.code)).map(f => f.text), ...roomProblems(viewScene(w.arranged, w.told, catalogBuilds(catalog.releases)).rooms)])];
   if (problems.length) throw new RoomError("invalid_scene", "The scene would break its rules: " + problems.slice(0, 3).join("; ") + ".", "Read state; change the edit so that the scene stays well formed.");
 }

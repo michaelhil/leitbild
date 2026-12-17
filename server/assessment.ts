@@ -8,7 +8,7 @@ import { bindScene,EVALUATOR,evaluateFinding,initialSettings,profiles,runView,
   type AssessmentAttachment,type AssessmentReport,type Binding,type Evidence,type ProfileInfo,type Rule,type RunInputs,type SavedRun,type Settings } from "../shared/assessment.ts";
 import { firstSeated, type RoomCatalog } from "../shared/room.ts";
 import { SCENE_FORMAT, type SceneDoc } from "../shared/scene.ts";
-import { formProblems } from "../shared/scene-rules.ts";
+import { docProblems } from "../shared/scene-rules.ts";
 import type { SceneView } from "../shared/scene-view.ts";
 import { fields as requireFields } from "./project-package.ts";
 import { RoomError,type RoomWire } from "./room-model.ts";
@@ -84,7 +84,7 @@ function validateInput(inputs:RunInputs) {
   try {
     requireFields(inputs,["scene","settings","rules","bindings","evidence","observation"]);
     ensure(inputs.scene.format===SCENE_FORMAT && typeof inputs.scene.id==="string","Unsupported frozen scene format. Expected "+SCENE_FORMAT+".");
-    const problems=formProblems(inputs.scene);
+    const problems=docProblems(inputs.scene);
     ensure(!problems.length,"Invalid frozen scene: "+problems.slice(0,3).join("; "));
   } catch(e) {if (e instanceof RoomError) throw e; ensure(false,"Invalid frozen scene or assessment inputs: "+(e instanceof Error?e.message:String(e)));}
   validateSettings(inputs.settings);

@@ -28,8 +28,8 @@ const post = async (path: string, body: object) => {
 };
 const runAndCheck = async (script: Script) => {
   const done = await runScript(script, post);
-  const doc = unpack(await (await api.fetch(new Request("http://localhost/api/scenes/" + done.scene + "/state"))).json() as Written) as any;
-  expect(formProblems(doc)).toEqual([]);
+  const state = await (await api.fetch(new Request("http://localhost/api/scenes/" + done.scene + "/state"))).json() as Written, doc = unpack(state) as any;
+  expect(formProblems(state.arranged)).toEqual([]);
   return { done, doc };
 };
 

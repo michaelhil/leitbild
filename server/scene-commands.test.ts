@@ -190,7 +190,7 @@ describe("room.set on the room's parts", () => {
     const r = empty(), raw = byHand(JSON.parse(storedRecord(r).text));
     raw.scene.connections = { W001: { a: { part: "nowhere", port: "D_port" }, b: { part: "room", port: "D_port" }, carrier: "cable-a" } };
     const e = refusal(() => parseRoom(JSON.stringify(inForm(raw)), library.catalog.editions));
-    expect([e.message.split("untyped part").length - 1, e.message.includes("nowhere")]).toEqual([1, false]);
+    expect([e.message.split("which has no ports").length - 1, e.message.includes("nowhere")]).toEqual([1, false]);
   });
 });
 
@@ -356,7 +356,7 @@ describe("a stored scene that is malformed is reported, never thrown on (REVIEW-
       const d = inForm(structuredClone(base));
       d.arranged.parts[standing].set.reaches = bad;
       const e = refusal(() => parseRoom(JSON.stringify(d), library.catalog.editions));
-      expect([e.code, e.message]).toEqual(["invalid_scene", expect.stringContaining(standing + ": aims is")]);
+      expect([e.code, e.message]).toEqual(["invalid_scene", expect.stringMatching(new RegExp(standing + "(\\.set\\.reaches: |: reaches is )"))]);
     }
   });
   test("no record, or no JSON", () => {

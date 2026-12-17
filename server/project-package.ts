@@ -15,7 +15,7 @@ import type { RoomCatalog, RoomLighting } from "../shared/room.ts";
 import { contentShapeOk } from "../shared/room-content.ts";
 import { room, SCENE_FORMAT, type SceneDoc } from "../shared/scene.ts";
 import { unwritten, written, type Written } from "../shared/scene-form.ts";
-import { formProblems } from "../shared/scene-rules.ts";
+import { docProblems } from "../shared/scene-rules.ts";
 import { draftView, parseRoom, validateAsset, validatePeople, validateLighting } from "./room-model.ts";
 import { followDoc } from "./scene-today.ts";
 import { cleanName, isId } from "./names.ts";
@@ -80,7 +80,7 @@ const SCENE_FIELDS = ["format", "id", "name", "version", "parts"];
 /** Optional scene fields this release reads. A field outside both lists comes from a newer release. */
 const SCENE_OPTIONAL = ["connections", "lighting", "content", "design"];
 /** A scene of parts of the project file, checked without the library: its fields, the form's rules of its tree
- *  (formProblems), its lighting and its screen content. What needs the library is read on import (resolvePackage). */
+ *  (docProblems), its lighting and its screen content. What needs the library is read on import (resolvePackage). */
 export function packageScene(x: unknown): SceneDoc {
   // a scene of another form (a flat scene of a release before step 5 has no format word) is refused as that
   if (!object(x) || x.format !== SCENE_FORMAT) throw invalid("Unsupported scene format: a package's scenes are " + SCENE_FORMAT + ".");
@@ -91,7 +91,7 @@ export function packageScene(x: unknown): SceneDoc {
   name(x.name);
   if (!Number.isSafeInteger(x.version) || (x.version as number) < 0) throw invalid("Invalid source scene revision.");
   if (!object(x.parts)) throw invalid("A scene's parts are a table.");
-  const doc = x as unknown as SceneDoc, problems = formProblems(doc);
+  const doc = x as unknown as SceneDoc, problems = docProblems(doc);
   if (problems.length) throw invalid("The scene " + x.name + " is not a well-formed scene of parts: " + problems.slice(0, 3).join("; ") + ".");
   if (x.lighting !== undefined) {
     if (!object(x.lighting)) throw invalid("Invalid scene lighting.");
