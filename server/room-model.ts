@@ -4,7 +4,7 @@ import { AIM_LIMBS, AIM_TARGETS, type PersonAims } from "../shared/person-aims.t
 import { limitViolation, type JointValue } from "../shared/pose.ts";
 import { doorClearance, footprint } from "../shared/room-geometry.ts";
 import { clean, NEXT_DOOR_DEPTH, nullWithoutRule, openingLabel, resizeRoom, ROOM_RULES, roomShape, roomWalls, shapeProblems, wallWords, type RoomPatch } from "../shared/room-shape.ts";
-import { inNames, inPlaces, roomHolding, viewScene, withRoom, type RoomView } from "../shared/scene-reader.ts";
+import { inNames, inPlaces, roomHolding, SOURCES, viewScene, withRoom, type RoomView } from "../shared/scene-reader.ts";
 import { FLOOR, PART_ID, plain, PART_ID_MAX, reserved, ROOM, wallId, type RoomPart, type SceneConnection, type TrayPart } from "../shared/scene.ts";
 import { ends, IDENTITY, relative, tree, type At } from "../shared/components/src/place.ts";
 
@@ -1119,10 +1119,31 @@ function pruneSources(c: SceneContent) {
   for (const id of removed) delete c.sources[id];
   return removed;
 }
+/** Why a source of content cannot take an id, a part id of the scene: another part has it (ignoring case), it is the room's
+ *  own, or a removed object's design decisions are kept under it; nothing when it can. */
+function sourceClash(d: Draft, id: string): string | undefined {
+  const k = id.toLowerCase(), other = [...tree(d.arranged.parts).parts.values()].find(x => !SOURCES.has(x.is ?? "") && x.id.toLowerCase() === k);
+  if (other) return "the scene already has a part " + other.id;
+  if (reserved(id)) return id + " is the room's own id";
+  if (d.told.design && Object.hasOwn(d.told.design, id)) return "design decisions of a removed object " + id + " are kept";
+}
+/** A new source's id from a stem (an item's id, "page"): the stem, else the stem numbered from 2, kept to the source id's
+ *  pattern and length; never one of the block's sources nor an id sourceClash refuses. */
+function newSourceId(d: Draft, c: SceneContent, stem: string) {
+  const base = LIVE_PATTERNS.source.test(stem) ? stem : ("source-" + stem).slice(0, 32);
+  for (let n = 1; ; n++) {
+    const id = n === 1 ? base : base.slice(0, 31 - String(n).length) + "-" + n;
+    if (!c.sources[id] && !sourceClash(d, id)) return id;
+  }
+}
 /** The block written into the command's copy (writeContent); what it holds afterwards, or nothing. */
 function store(draft: Draft, c: SceneContent): SceneContent | undefined {
   for (const [part, screens] of Object.entries(c.shows)) if (!Object.keys(screens).length) delete c.shows[part];
   if (!contentShapeOk(c)) throw new RoomError("too_many", "The scene's content block would exceed " + LIVE.maxContentBytes + " bytes.", "Clear content you no longer need with content.clear.");
+  for (const id of Object.keys(c.sources)) {
+    const why = sourceClash(draft, id);
+    if (why) throw new RoomError("duplicate_part", "A source cannot be named " + id + ": " + why + ".", "Name the source otherwise: a source is a part of the scene, and its id a part id.");
+  }
   const kept = Object.keys(c.sources).length || Object.keys(c.shows).length ? c : undefined;
   writeContent(draft, kept);
   return kept;
@@ -1223,8 +1244,7 @@ function contentEdit(draft: Draft, v: SceneView, catalog: RoomCatalog, wire: Roo
         const { app, item } = found[0];
         id = Object.keys(c.sources).find(k => { const s = c.sources[k]; return s.kind === "app" && s.app === app.id && s.item === item.id; }) ?? "";
         if (!id) {
-          id = item.id;
-          for (let n = 2; c.sources[id]; n++) id = item.id.slice(0, 32 - String(n).length - 1) + "-" + n;
+          id = newSourceId(draft, c, item.id);
           c.sources[id] = { kind: "app", app: app.id, item: item.id, label: item.label, run: { key: newKey() } };
         }
       } else if (a.url !== undefined) {
@@ -1235,8 +1255,7 @@ function contentEdit(draft: Draft, v: SceneView, catalog: RoomCatalog, wire: Roo
           : "Use a complete https address (YouTube and Vimeo links become their players).");
         id = Object.keys(c.sources).find(k => { const s = c.sources[k]; return s.kind === "page" && s.url === checked.href; }) ?? "";
         if (!id) {
-          id = "page";
-          for (let n = 2; c.sources[id]; n++) id = "page-" + n;
+          id = newSourceId(draft, c, "page");
           c.sources[id] = { kind: "page", url: checked.href, label: new URL(checked.href).hostname };
         }
       } else {
@@ -1370,8 +1389,7 @@ function simulationStart(draft: Draft, v: SceneView, catalog: RoomCatalog, c: Sc
     delete c.shows[part][screen];
   }
   for (const id of earlier) delete c.sources[id];
-  let id = item.id;
-  for (let n = 2; c.sources[id]; n++) id = item.id.slice(0, 32 - String(n).length - 1) + "-" + n;
+  const id = newSourceId(draft, c, item.id);
   const run: RunRef = a.join !== undefined ? { name: a.join } : { key: newKey() };
   c.sources[id] = { kind: "app", app: app.id, item: item.id, label: item.label, run };
   const views = item.views.map(v => v.id), has = (v: string | undefined): v is string => v !== undefined && views.includes(v);
@@ -1429,7 +1447,7 @@ function onlyParts(t: OpenThing, id: string, command: string) {
   if (t.is === "person") throw new RoomError("person", id + " is a person: " + (command === "parts.remove" ? "remove a person with person.remove" : "move a person with person.set (seat or stand)") + ".", "person.remove {\"person\": \"" + id + "\"} or person.set.");
   if (t.is === "cable-way") throw new RoomError("tray", id + " is a cable tray: trays are written with layer.set.", "layer.set {\"paths\": {\"" + id + "\": …}}.");
   if (t.is === "room" || t.is === "wall" || t.is === "door" || t.is === "window") throw new RoomError("room", id + " is part of the room: change it with room.set.", "room.set {width, depth, height, outline, walls, openings}.");
-  if (t.is === "another-scene" || t.is === "web-page") throw new RoomError("content", id + " is a source of what the screens show: the content commands change it.", "content.list lists the sources; content.show, content.set and content.clear change them.");
+  if (SOURCES.has(t.is)) throw new RoomError("content", id + " is a source of what the screens show: the content commands change it.", "content.list lists the sources; content.show, content.set and content.clear change them.");
 }
 /** The build a use of a release takes: its edition's build of today (catalogBuilds), whatever build `given` names. `given`:
  *  a build pin or an edition ("desk@1"). */

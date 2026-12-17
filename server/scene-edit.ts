@@ -13,7 +13,7 @@ import { aimsOf, reachesOf } from "../shared/person-aims.ts";
 import type { Cabling } from "../shared/room-cabling.ts";
 import type { SceneContent } from "../shared/room-content.ts";
 import { editionOf, type RoomPerson } from "../shared/room.ts";
-import { DRAWN, SHOWN, type Written } from "../shared/scene-reader.ts";
+import { DRAWN, SOURCES, type Written } from "../shared/scene-reader.ts";
 import { plain, ROOM, type SceneConnection, type TrayPart } from "../shared/scene.ts";
 
 type Raw = Record<string, any>;
@@ -59,18 +59,20 @@ export function writeLighting(d: Draft, { ceiling, parts: lamps = {}, ...light }
   if (room) { const { ceiling: _, ...set } = room.set ?? {}; room.set = { ...set, ...(ceiling && { ceiling }) }; }
   writeEach(d, "light", lamps);
 }
-/** The screens' content written into the scene: each source a thing of its own (shown.<id>, without a place: an app is
- *  another scene, a page a web page), what each screen shows its asset's setting, an app's run told beside it. */
+/** The screens' content written into the scene: each source a part of its own, named by its id (without a place: an app is
+ *  another scene, a page a web page), what each screen shows its asset's setting, an app's run told beside it. A source's id
+ *  is free among the scene's other parts (the commands see to it). */
 export function writeContent(d: Draft, c: SceneContent | undefined) {
-  for (const id of Object.keys(d.arranged.parts)) if (id.startsWith(SHOWN)) delete d.arranged.parts[id];
+  for (const [id, t] of Object.entries(d.arranged.parts)) if (SOURCES.has(t.is)) delete d.arranged.parts[id];
   delete d.told.runs;
   const { sources = {}, shows = {} } = c ?? {}, runs: Raw = {};
   for (const [id, { kind, label, run, ...set }] of Object.entries(sources) as [string, Raw][]) {
-    d.arranged.parts[SHOWN + id] = { is: kind === "app" ? "another-scene" : "web-page", label, ...(full(set) && { set }) };
+    if (d.arranged.parts[id]) throw new Error("The scene already has a part " + id + ": a source cannot take its id.");
+    d.arranged.parts[id] = { is: kind === "app" ? "another-scene" : "web-page", label, ...(full(set) && { set }) };
     if (run !== undefined) runs[id] = run;
   }
   if (full(runs)) d.told.runs = runs;
-  const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { source, view }]) => [k, { to: SHOWN + source, ...(view !== undefined && { view }) }]));
+  const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { source, view }]) => [k, { to: source, ...(view !== undefined && { view }) }]));
   writeEach(d, "shows", Object.fromEntries(Object.entries(shows).map(([id, on]) => [id, pictures(on)])));
 }
 /** Takes a thing out, with all it holds, everything pointing at it and every connection to it (the package's apply). */

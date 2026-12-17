@@ -133,7 +133,7 @@ describe("read with the library of today", () => {
     const f = followed(written(scene), catalog), v = viewOf(f.written, catalog);
     const now = v.byId.get(wall)!;
     expect([now.release, now.pose]).toEqual([pin, { J_lift: 0.1 }]);
-    expect(f.written.arranged.parts[wall]!.set!.shows).toEqual({ S_display: { to: "shown.page" } });
+    expect(f.written.arranged.parts[wall]!.set!.shows).toEqual({ S_display: { to: "page" } });
     expect(v.people.find(p => p.stand)!.stand!.aims!.look).toEqual({ part: wall, member: "S_display" });
     expect([ends(scene.connections, wall), ends(f.written.arranged.connections as never, wall)]).toEqual([["D_port_power", "D_port_video"], ["D_power_in", "D_video_in"]]);
     const t = today(toScene(scene).scene, answers(catalog));

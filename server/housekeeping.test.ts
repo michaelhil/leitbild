@@ -11,7 +11,6 @@ import { editionOf, sceneReleases } from "../shared/room.ts";
 import { createRoomApi } from "./room-api.ts";
 import { follow, followed } from "./scene-today.ts";
 import { assetThing, draftOf, writeContent, writtenOf, type Draft } from "./scene-edit.ts";
-import { SHOWN } from "../shared/scene-reader.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
 import { assetRoles, editions, loadRoomLibrary } from "./room-library.ts";
 import { openPublicRoomLibrary, releaseLibrary } from "./room-public-library.ts";
@@ -87,7 +86,7 @@ describe("a scene read with the library of today", () => {
     const page = { kind: "page" as const, url: "https://example.org/", label: "x" }, showing = draftOf(scene);
     writeContent(showing, { sources: { page }, shows: { "wall-display": { S_second: { source: "page" } } } });
     const shown = followed(writtenOf(showing), library.catalog);
-    expect([shown.lost, shown.written.arranged.parts[SHOWN + "page"], JSON.stringify(shown.written).includes("S_second")]).toEqual([["wall-display: shows on S_second has gone"], showing.arranged.parts[SHOWN + "page"], false]);
+    expect([shown.lost, shown.written.arranged.parts.page, JSON.stringify(shown.written).includes("S_second")]).toEqual([["wall-display: shows on S_second has gone"], showing.arranged.parts.page, false]);
     const cabled = draftOf(scene), [cable, c] = Object.entries(cabled.arranged.connections!).find(([, c]) => c.b.part === "station-a")!;
     c.b.port = "D_port_second"; const { [cable]: _, ...others } = scene.arranged.connections!, cut = followed(writtenOf(cabled), library.catalog);
     expect([cut.lost, cut.written.arranged.connections]).toEqual([["connection " + cable + " has gone"], others]);

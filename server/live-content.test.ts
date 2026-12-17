@@ -591,6 +591,18 @@ describe("content.set", () => {
     expect(bad({ sources: block().sources, shows: { "desk-a": { S_keyboard_touch: { source: "process-one", view: "map" } } } }).code).toBe("not_offered");
     expect(bad({ sources: { x: { kind: "app", app: "fixture-app", item: "process-one", label: "x", run: { key: "k3m9q2w7x5" } } }, shows: {} }).code).toBe("invalid_content");
   });
+  test("a source is a part of the scene: its id is a part id that no other part has", () => {
+    const d = demo(), page = { kind: "page", url: "https://example.org/", label: "x" }, block = (id: string) => ({ content: { sources: { [id]: page }, shows: {} } });
+    expect(d.refused("content.set", block("desk-a"), 0)).toMatchObject({ code: "duplicate_part", message: expect.stringContaining("the scene already has a part desk-a") });
+    expect(d.refused("content.set", block("room"), 0).code).toBe("duplicate_part");
+    expect(d.refused("content.set", block("9page"), 0)).toMatchObject({ code: "invalid_content", message: expect.stringContaining("starting with a letter") });
+    // a source made by a command takes the next free id
+    const chair = lib.catalog.releases.find(r => r.roles?.includes("seat") && !r.roles.includes("station"))!;
+    d.run("parts.add", { release: chair.id, part: "page", x: 1, y: 1 });
+    d.run("content.show", { part: "wall-display", url: "https://example.org/" });
+    expect(Object.keys(d.content!.sources)).toEqual(["page-2"]);
+    expect(d.record.arranged.parts["page-2"]).toMatchObject({ is: "web-page" });
+  });
   test("an empty block removes content, and undo restores the previous one", () => {
     const d = demo();
     d.run("content.set", { content: block() }, 0);
@@ -822,7 +834,7 @@ describe("routes, viewer reports and MCP", () => {
       const call = await rpc("tools/call", { name: "content_show", arguments: { part: "wall-display", url: "https://example.org/", expectedVersion: 0 } });
       expect(call.result.structuredContent.ok).toBe(true);
       const snap = await reader.waitFor(e => e.event === "snapshot" && e.data.told.version === 1);
-      expect(snap.data.arranged.parts["wall-display"].set.shows.S_screen).toEqual({ to: "shown.page" });
+      expect(snap.data.arranged.parts["wall-display"].set.shows.S_screen).toEqual({ to: "page" });
       const list = await rpc("tools/call", { name: "content_list", arguments: {} });
       expect(list.result.structuredContent.result.viewers).toBe(1);
     } finally { reader.close(); }

@@ -71,8 +71,8 @@ describe("Synergon's rooms as scenes", () => {
     doc.lighting = { ceiling: { on: true, countX: 2, countY: 2, height: null, intensity: 1, spread: 0.5, cct: 4000, colour: null }, screens: { on: true, intensity: 1 }, lamps: { on: false, intensity: 1, colour: null }, parts: { [part]: { on: true } } };
     doc.design = { [part]: { state: "confirmed" } };
     const s = check(doc);
-    expect(s.parts["shown.plant"]).toEqual({ is: "another-scene", label: "Blackout", set: { app: "leitbild", item: "blackout" } });
-    expect(s.parts[part]!.set!.shows).toEqual({ [one!]: { to: "shown.plant", view: "alarms" }, [two!]: { to: "shown.news" } });
+    expect(s.parts.plant).toEqual({ is: "another-scene", label: "Blackout", set: { app: "leitbild", item: "blackout" } });
+    expect(s.parts[part]!.set!.shows).toEqual({ [one!]: { to: "plant", view: "alarms" }, [two!]: { to: "news" } });
     expect(s.conditions).toEqual({ light: { screens: { on: true, intensity: 1 }, lamps: { on: false, intensity: 1, colour: null } } });
   });
 

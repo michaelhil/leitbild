@@ -189,12 +189,12 @@ test("project.compare reports lighting and content differences", async () => {
   // in the form: the ceiling lights are the first room's setting, a picture its screen's, a source a thing, a run told
   const { changes } = await at.run("project.compare", { project, version: first, other: second });
   expect(changes).toContainEqual({ path: expect.stringMatching(/^parts\/[^/]+\/set\/ceiling\/countX$/), before: 4, after: 2 });
-  expect(changes).toContainEqual({ path: "parts/display/set/shows/S_screen/to", before: "shown.page", after: "shown.process-one" });
-  expect(changes).toContainEqual({ path: "parts/shown.page", before: { is: "web-page", label: "Page A", set: { url: "https://example.org/a" } }, after: null });
+  expect(changes).toContainEqual({ path: "parts/display/set/shows/S_screen/to", before: "page", after: "process-one" });
+  expect(changes).toContainEqual({ path: "parts/page", before: { is: "web-page", label: "Page A", set: { url: "https://example.org/a" } }, after: null });
   expect(changes).toContainEqual({ path: "runs", before: null, after: { "process-one": (blockB.sources["process-one"] as { run?: unknown }).run } });
   expect(changes.every((c: { path: string }) => /^(parts\/|runs$)/.test(c.path))).toBe(true);
   // against the current scene, with the block gone: the screen's picture, the source and its run
   at.writeContent(ws, undefined);
   const now = await at.run("project.compare", { project, version: second });
-  expect(now.changes.map((c: { path: string }) => c.path)).toEqual(["parts/display/set", "parts/shown.process-one", "runs"]);
+  expect(now.changes.map((c: { path: string }) => c.path)).toEqual(["parts/display/set", "parts/process-one", "runs"]);
 });

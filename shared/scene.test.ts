@@ -50,7 +50,7 @@ describe("the scene form", () => {
       ["an empty workstation", s => { s.parts["workstation-a"].parts = {}; }, /workstation-a: a workstation holds at least one asset/],
       ["a workstation with settings", s => { s.parts["workstation-a"].set = { height: 1 }; }, /workstation-a\.set\.height: workstation offers no settings/],
       ["a connection via a thing that is no cable way", s => { s.connections.W001.via = ["desk-a"]; }, /connections.W001: by names a cable type, and via the cable ways it runs in/],
-      ["a source of the screens' content with another name", s => { s.parts.page = { is: "web-page", label: "Page", set: { url: "https://example.org/" } }; }, /page: a source of what the screens show is named shown\.<its id>/],
+      ["a source of the screens' content named as before plan 2b", s => { s.parts["shown.page"] = { is: "web-page", label: "Page", set: { url: "https://example.org/" } }; }, /shown\.page: an id is a letter, then letters/],
     ];
     for (const [what, change, want] of cases) {
       const s = form(); change(s);

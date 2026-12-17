@@ -9,7 +9,7 @@ import type { SceneContent } from "../shared/room-content.ts";
 import type { RoomCatalog, RoomEditions, RoomLighting, SitAims, StandAims } from "../shared/room.ts";
 import { FLOOR, plain, ROOM, type At, type RoomPart, type SceneConnection, type TrayPart, type WallPart, type OpeningPart } from "../shared/scene.ts";
 import type { SceneView } from "../shared/scene-view.ts";
-import { DRAWN, drawnBy, SHOWN, type Told, type Written } from "../shared/scene-reader.ts";
+import { DRAWN, drawnBy, SOURCES, type Told, type Written } from "../shared/scene-reader.ts";
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseRoom, sceneView, type RoomRecord } from "./room-model.ts";
 
@@ -45,10 +45,10 @@ const FIRST = "1";
 const split = (release: string): [string, { edition?: string }] => { const [is, edition = FIRST] = release.split("@") as [string, string?]; return [is, edition === FIRST ? {} : { edition }]; };
 
 /** A room document as a scene in the form: its rooms and walls, assets with their joints, lamps and screens as their
- *  settings, people, cable ways, the content's sources as things of their own (shown.<id>), and what is told beside it. A
+ *  settings, people, cable ways, the content's sources as things of their own (by their ids), and what is told beside it. A
  *  lamp or a screen of a thing the document does not hold is no setting of anything, and goes. */
 export function toScene(doc: SceneDoc): { scene: Scene; beside: Told } {
-  const { ceiling, parts: own = {}, ...light } = (doc.lighting ?? {}) as Raw, { sources = {}, shows: on = {} } = (doc.content ?? {}) as Raw, shows: Raw = Object.fromEntries(Object.entries(on as Raw).map(([id, screens]) => [id, Object.fromEntries(Object.entries(screens as Raw).map(([k, { source, view }]) => [k, { to: SHOWN + source, ...(view !== undefined && { view }) }]))]));
+  const { ceiling, parts: own = {}, ...light } = (doc.lighting ?? {}) as Raw, { sources = {}, shows: on = {} } = (doc.content ?? {}) as Raw, shows: Raw = Object.fromEntries(Object.entries(on as Raw).map(([id, screens]) => [id, Object.fromEntries(Object.entries(screens as Raw).map(([k, { source, view }]) => [k, { to: source, ...(view !== undefined && { view }) }]))]));
   const lit = Object.keys(doc.parts).find((id) => (doc.parts[id] as Raw).kind === ROOM);
   const ofThing = (id: string) => ({ ...(own[id] && { light: own[id] }), ...(shows[id] && { shows: shows[id] }) });
   const thing = (id: string, p: Raw, parent?: string): Thing => {
@@ -60,7 +60,7 @@ export function toScene(doc: SceneDoc): { scene: Scene; beside: Told } {
     return out(kind === "tray" ? "cable-way" : kind, x);
   };
   const table = (parts: Raw, parent?: string): Record<string, Thing> => Object.fromEntries(Object.entries(parts).flatMap(([id, p]) => [[id, thing(id, p, parent)], ...(p.kind === ROOM ? Object.entries(p.parts as Raw).map(([w, x]) => [w, thing(w, x)]) : [])]));
-  const shown = Object.entries(sources as Raw).map(([id, { kind, label, run: _, ...set }]) => [SHOWN + id, { is: kind === "app" ? "another-scene" : "web-page", label, set }]);
+  const shown = Object.entries(sources as Raw).map(([id, { kind, label, run: _, ...set }]) => [id, { is: kind === "app" ? "another-scene" : "web-page", label, set }]);
   const runs = Object.fromEntries(Object.entries(sources as Raw).flatMap(([id, s]) => s.run === undefined ? [] : [[id, s.run]]));
   const connections = Object.fromEntries(Object.entries(doc.connections ?? {}).map(([id, { carrier, ...k }]) => [id, { ...k, by: carrier } as Link]));
   const scene = { format: "scene/1", id: doc.id, label: doc.name, conditions: some("light", light), parts: { ...table(doc.parts), ...Object.fromEntries(shown) }, ...some("connections", connections) } as unknown as Scene;
@@ -72,7 +72,7 @@ export const written = (doc: SceneDoc): Written => { const { scene, beside } = t
 /** The room document a scene in the form came from (toScene, the other way). */
 export function toDoc(scene: Scene, beside: Told): SceneDoc {
   const release = (is: string, edition = "1") => is + "@" + edition, own: Raw = {}, sources: Raw = {}, shows: Raw = {};
-  const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { to, view }]) => [k, { source: to.slice(SHOWN.length), ...(view !== undefined && { view }) }]));
+  const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { to, view }]) => [k, { source: to, ...(view !== undefined && { view }) }]));
   let ceiling: Raw | undefined;
   // a wall is in the parts of the room that draws it; another room that shares it names it in `walls`
   const by = drawnBy(Object.entries(scene.parts).filter(([, t]) => t.is === ROOM).map(([id, t]) => ({ id, walls: ((t.set?.walls ?? []) as { to: string }[]).map((w) => w.to) })));
@@ -94,8 +94,8 @@ export function toDoc(scene: Scene, beside: Told): SceneDoc {
     return { is: release(t.is, edition), ...label, ...at, pose, ...inner };
   };
   const table = (parts: Readonly<Record<string, Thing>>, parent?: string) => Object.fromEntries(Object.entries(parts).map(([id, t]) => [id, part(id, t, parent)]));
-  const placed = Object.entries(scene.parts).filter(([id, t]) => !id.startsWith(SHOWN) && t.is !== "wall");
-  for (const [id, t] of Object.entries(scene.parts)) if (id.startsWith(SHOWN)) sources[id.slice(SHOWN.length)] = { kind: t.is === "web-page" ? "page" : "app", label: t.label, ...t.set, ...(beside.runs?.[id.slice(SHOWN.length)] !== undefined && { run: beside.runs[id.slice(SHOWN.length)] }) };
+  const placed = Object.entries(scene.parts).filter(([, t]) => !SOURCES.has(t.is) && t.is !== "wall");
+  for (const [id, t] of Object.entries(scene.parts)) if (SOURCES.has(t.is)) sources[id] = { kind: t.is === "web-page" ? "page" : "app", label: t.label, ...t.set, ...(beside.runs?.[id] !== undefined && { run: beside.runs[id] }) };
   const parts = table(Object.fromEntries(placed)), light = scene.conditions.light as Settings | undefined, lighting = { ...(ceiling && { ceiling }), ...light, ...some("parts", own) };
   return {
     format: SCENE_FORMAT, id: scene.id, name: scene.label, version: beside.version, parts,

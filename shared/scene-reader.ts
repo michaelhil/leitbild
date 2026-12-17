@@ -35,8 +35,8 @@ export interface RoomView {
   shares: { wall: string; room: string }[];
 }
 
-/** How a source of content is named among the things. */
-export const SHOWN = "shown.";
+/** The things a screen can show: a source of content is a part of the scene like any other, named by its id. */
+export const SOURCES: ReadonlySet<string> = new Set(["another-scene", "web-page"]);
 /** The components Synergon draws itself, from their settings and not from a model; every other thing is an asset. */
 export const DRAWN = ["room", "wall", "door", "window", "workstation", "person", "cable-way", "another-scene", "web-page"] as const;
 const FIRST = "1", NOT_ASSETS = new Set<string>(DRAWN);
@@ -164,7 +164,7 @@ export function viewScene(scene: Scene, told: Told, build: (edition: string) => 
   const t = things(scene), { rooms, problems } = roomsOf(t.parts);
   const release = (is: string, edition = FIRST) => build(is + "@" + edition) ?? is + "@" + edition;
   const assets: ViewAsset[] = [], seated: RoomPerson[] = [], standing: RoomPerson[] = [], trays: Record<string, TrayPart> = {}, sources: Raw = {}, lamps: Raw = {}, shows: Raw = {};
-  const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { to, view }]) => [k, { source: to.startsWith(SHOWN) ? to.slice(SHOWN.length) : to, ...(view !== undefined && { view }) }]));
+  const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { to, view }]) => [k, { source: to, ...(view !== undefined && { view }) }]));
   for (const [id, p] of t.parts) {
     if (p.is === undefined) continue;
     // A kept setting ("dark desk") is read as the component it sets.
@@ -175,9 +175,9 @@ export function viewScene(scene: Scene, told: Told, build: (edition: string) => 
       if (p.parent !== undefined) seated.push({ id, label: label(p), seat: p.parent, ...(drawn !== undefined && { sit: { release: drawn, ...aims } }), state: state as unknown as PersonState } as RoomPerson);
       else if (p.pose) standing.push({ id, label: label(p), stand: { x: p.pose.pos[0], y: p.pose.pos[1], heading: p.pose.turn, release: drawn ?? "", ...aims }, state: state as unknown as PersonState } as RoomPerson);
     } else if (is === "cable-way") trays[id] = { kind: "tray", ...(label(p) !== undefined && { label: label(p) }), ...x } as unknown as TrayPart;
-    else if (is === "another-scene" || is === "web-page") {
-      const name = id.startsWith(SHOWN) ? id.slice(SHOWN.length) : id, run = told.runs?.[name];
-      sources[name] = { kind: is === "web-page" ? "page" : "app", label: label(p), ...x, ...(run !== undefined && { run }) };
+    else if (SOURCES.has(is)) {
+      const run = told.runs?.[id];
+      sources[id] = { kind: is === "web-page" ? "page" : "app", label: label(p), ...x, ...(run !== undefined && { run }) };
     } else if (!NOT_ASSETS.has(is) && p.pose) {
       const { edition, light, shows: on, ...pose } = x;
       if (light) lamps[id] = light;

@@ -16,7 +16,7 @@ import { ROOM_PEOPLE_MAX as PEOPLE_MAX } from "./room.ts";
 import { CABLING_LIMITS, CABLING_PATTERNS } from "./room-cabling.ts";
 import { outlineProblem } from "./room-shape.ts";
 import { FLOOR, PART_ID, PART_ID_MAX, plain, reserved } from "./scene.ts";
-import { DRAWN, SHOWN } from "./scene-reader.ts";
+import { DRAWN } from "./scene-reader.ts";
 
 const text = (x: unknown) => typeof x === "string";
 const finite = (...xs: unknown[]) => xs.every(x => typeof x === "number" && Number.isFinite(x));
@@ -87,8 +87,7 @@ export function formProblems(scene: unknown): string[] {
     const p = x.part as Record<string, any>, set = (plain(p.set) ? p.set : {}) as Record<string, any>, kind = kindOf(x.is), parent = x.parent === undefined ? "" : kinds.get(x.parent) ?? "?";
     kinds.set(id, kind);
     const say = (s: string) => out.push(id + ": " + s);
-    const shown = kind === "another-scene" || kind === "web-page";
-    if (shown ? !id.startsWith(SHOWN) : !PART_ID.test(id)) say(shown ? "a source of what the screens show is named " + SHOWN + "<its id>" : "an id is a letter, then letters, digits, hyphens or underscores, at most " + PART_ID_MAX + " in all");
+    if (!PART_ID.test(id)) say("an id is a letter, then letters, digits, hyphens or underscores, at most " + PART_ID_MAX + " in all");
     const fold = id.toLowerCase();
     if (folded.has(fold) && folded.get(fold) !== id) say("the same id as " + folded.get(fold) + " but for case");
     folded.set(fold, id);
