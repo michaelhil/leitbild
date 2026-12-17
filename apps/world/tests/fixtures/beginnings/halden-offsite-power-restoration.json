@@ -1,0 +1,467 @@
+{
+  "id": "halden-offsite-power-restoration",
+  "schemaVersion": 1,
+  "title": "Halden: loss of offsite power",
+  "description": "A summer night: four fictional nuclear units (pressurised-water reactors) at Halden export about 4.4 GW through one 420 kV switchyard, tied by three circuits each to Hasle and Tegneby. Two minutes in, a busbar fault opens all six circuits: the units lose offsite power, every turbine trips, and the grid frequency falls until under-frequency load shedding stops it. Restore offsite power by closing a Hasle circuit onto the dead switchyard, then the other circuits under synchro-check, and bring the grid back: raise hydro output and reconnect the shed load stage by stage. There are no weather-driven faults.",
+  "objectives": [
+    "Before the fault, note the export of the four unit bays, the switchyard voltage and the loading of the Hasle and Tegneby circuits and the NO1 corridors (connection-points.list, power-flow.snapshot).",
+    "When the switchyard is isolated, confirm that its bays are de-energised (no voltage, no frequency) and that the Plants report loss of offsite power; follow the island frequency, the LFDD stages that operate and the reserves.",
+    "Restore offsite power: close one Hasle circuit onto the dead switchyard (dead-bus closing), check that the bays are energised and the Plants draw station service from the grid, then close the remaining five circuits; synchro-check limits the voltage-angle difference across each loop you close.",
+    "Restore the grid: raise hydro output until the frequency is back within the ±100 mHz standard range, then reconnect the load that automatic under-frequency shedding cut, one stage at a time, without another under-frequency excursion, and re-arm each stage."
+  ],
+  "packs": [
+    "process-plant",
+    "physical-layout",
+    "electric-grid"
+  ],
+  "packRuntimes": {},
+  "packConfigs": {
+    "process-plant": {},
+    "physical-layout": {},
+    "electric-grid": {}
+  },
+  "connections": [
+    {
+      "id": "halden-unit-1-grid",
+      "type": "electrical",
+      "system": {
+        "objectId": "plant:halden-1",
+        "portId": "grid-420kv"
+      },
+      "network": {
+        "objectId": "grid:halden-four-unit",
+        "portId": "unit-1-420kv"
+      },
+      "nominalKv": 420,
+      "maximumSystemExportMw": 1100,
+      "maximumSystemImportMw": 100,
+      "systemInertiaSeconds": 6
+    },
+    {
+      "id": "halden-unit-2-grid",
+      "type": "electrical",
+      "system": {
+        "objectId": "plant:halden-2",
+        "portId": "grid-420kv"
+      },
+      "network": {
+        "objectId": "grid:halden-four-unit",
+        "portId": "unit-2-420kv"
+      },
+      "nominalKv": 420,
+      "maximumSystemExportMw": 1100,
+      "maximumSystemImportMw": 100,
+      "systemInertiaSeconds": 6
+    },
+    {
+      "id": "halden-unit-3-grid",
+      "type": "electrical",
+      "system": {
+        "objectId": "plant:halden-3",
+        "portId": "grid-420kv"
+      },
+      "network": {
+        "objectId": "grid:halden-four-unit",
+        "portId": "unit-3-420kv"
+      },
+      "nominalKv": 420,
+      "maximumSystemExportMw": 1100,
+      "maximumSystemImportMw": 100,
+      "systemInertiaSeconds": 6
+    },
+    {
+      "id": "halden-unit-4-grid",
+      "type": "electrical",
+      "system": {
+        "objectId": "plant:halden-4",
+        "portId": "grid-420kv"
+      },
+      "network": {
+        "objectId": "grid:halden-four-unit",
+        "portId": "unit-4-420kv"
+      },
+      "nominalKv": 420,
+      "maximumSystemExportMw": 1100,
+      "maximumSystemImportMw": 100,
+      "systemInertiaSeconds": 6
+    }
+  ],
+  "world": {
+    "startsAt": "2026-07-12T04:00:00.000Z"
+  },
+  "view": {
+    "map": {
+      "center": {
+        "type": "Point",
+        "coordinates": [
+          11.53,
+          59.18
+        ]
+      },
+      "zoom": 9.5,
+      "layers": [
+        "objects",
+        "routes",
+        "highlights"
+      ]
+    },
+    "rail": {
+      "sections": [
+        {
+          "categoryId": "process-plants",
+          "visible": true,
+          "collapsed": false,
+          "visibleFields": []
+        },
+        {
+          "categoryId": "electric-grids",
+          "visible": true,
+          "collapsed": false,
+          "visibleFields": []
+        }
+      ]
+    }
+  },
+  "recording": [
+    {
+      "packId": "process-plant",
+      "profileId": "operations"
+    },
+    {
+      "packId": "electric-grid",
+      "profileId": "operations"
+    }
+  ],
+  "timeline": {
+    "cues": [
+      {
+        "id": "offsite-power-briefing",
+        "at": {
+          "kind": "after_scenario_start",
+          "seconds": 0
+        },
+        "title": "A fault is scheduled at +2 minutes",
+        "actions": [
+          {
+            "type": "show_guidance",
+            "guidance": {
+              "id": "offsite-power-briefing",
+              "title": "A switchyard fault is scheduled in two minutes",
+              "message": "Follow the grid frequency in the Grid operations panel. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). To jump ahead, press Advance… next to the clock and choose +2 min. You can close this briefing with × and read it again from Guide.",
+              "objectIds": [
+                "grid:halden-four-unit",
+                "plant:halden-1",
+                "plant:halden-2",
+                "plant:halden-3",
+                "plant:halden-4"
+              ],
+              "dismissible": true,
+              "tone": "default"
+            }
+          }
+        ]
+      },
+      {
+        "id": "switchyard-busbar-fault",
+        "at": {
+          "kind": "after_scenario_start",
+          "seconds": 120
+        },
+        "title": "Busbar fault isolates the Halden switchyard",
+        "actions": [
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.electric-grid.open-branch",
+            "input": {
+              "gridId": "grid:halden-four-unit",
+              "assetId": "branch:curated-halden-pwr-hasle-1"
+            }
+          },
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.electric-grid.open-branch",
+            "input": {
+              "gridId": "grid:halden-four-unit",
+              "assetId": "branch:curated-halden-pwr-hasle-2"
+            }
+          },
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.electric-grid.open-branch",
+            "input": {
+              "gridId": "grid:halden-four-unit",
+              "assetId": "branch:curated-halden-pwr-hasle-3"
+            }
+          },
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.electric-grid.open-branch",
+            "input": {
+              "gridId": "grid:halden-four-unit",
+              "assetId": "branch:curated-halden-pwr-tegneby-1"
+            }
+          },
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.electric-grid.open-branch",
+            "input": {
+              "gridId": "grid:halden-four-unit",
+              "assetId": "branch:curated-halden-pwr-tegneby-2"
+            }
+          },
+          {
+            "type": "invoke_capability",
+            "capabilityId": "world.electric-grid.open-branch",
+            "input": {
+              "gridId": "grid:halden-four-unit",
+              "assetId": "branch:curated-halden-pwr-tegneby-3"
+            }
+          },
+          {
+            "type": "show_guidance",
+            "guidance": {
+              "id": "switchyard-busbar-fault",
+              "title": "Inspect the switchyard fault outcome",
+              "message": "The scheduled switchyard fault cue was attempted. Inspect circuit positions, each unit’s indications and the grid frequency before drawing conclusions. Check the cue notice for incomplete or uncertain actions. In the Grid operations panel, open Assets to inspect Hasle circuit 1 and its switching controls. If you closed the panel, reopen it under Tools in the left sidebar (in a narrow window, press Menu first). The Assistant can help explain observed changes.",
+              "objectIds": [
+                "grid:halden-four-unit",
+                "plant:halden-1",
+                "plant:halden-2",
+                "plant:halden-3",
+                "plant:halden-4"
+              ],
+              "dismissible": true,
+              "tone": "update"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "guide": {
+    "id": "guide:offsite",
+    "title": "Restore a grid connection",
+    "description": "Beginner guided observation of four modelled units and their shared switchyard. Pause shared time if you need time to get oriented. No model provider is required for the World steps.",
+    "startPaused": true,
+    "entry": {
+      "kind": "clock",
+      "beforeSeconds": 120
+    },
+    "steps": [
+      {
+        "id": "orient",
+        "title": "Find Unit 1",
+        "instruction": "Find Halden Unit 1. Use the Home and Fit buttons at the lower right of the map to frame it. Layers and panels are switched in the left sidebar (in a narrow window, press Menu first). The clock is controlled separately from this guide.",
+        "effects": [
+          {
+            "id": "unit-location",
+            "target": {
+              "kind": "object",
+              "objectId": "plant:halden-1"
+            },
+            "action": {
+              "kind": "focus"
+            }
+          }
+        ],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      },
+      {
+        "id": "display",
+        "title": "Open the unit display",
+        "instruction": "Open the model-backed Unit 1 display. Read the current simulation time and one lead indication. An opened display is a presentation result; it does not prove you have read the values.",
+        "effects": [
+          {
+            "id": "unit-display",
+            "target": {
+              "kind": "object",
+              "objectId": "plant:halden-1"
+            },
+            "action": {
+              "kind": "reveal"
+            }
+          }
+        ],
+        "completion": {
+          "kind": "presentation",
+          "effectId": "unit-display"
+        }
+      },
+      {
+        "id": "sitrep",
+        "title": "Ask the Assistant",
+        "instruction": "The suggestion is editable and is never sent automatically. Send it yourself, then use Inspect on the actual answer to follow a World read. If no provider is configured, Skip this optional task and continue with the live display.",
+        "effects": [
+          {
+            "id": "prompt",
+            "target": {
+              "kind": "composer"
+            },
+            "action": {
+              "kind": "draft",
+              "text": "sitrep unit 1"
+            }
+          }
+        ],
+        "completion": {
+          "kind": "prompt-response",
+          "effectId": "prompt"
+        }
+      },
+      {
+        "id": "grid",
+        "title": "Find the grid connection",
+        "instruction": "Grid operations shows the shared grid and switchyard. Read the present circuit states and alarms before advancing. Alarms retain an entry even when their detail strip is hidden.",
+        "effects": [
+          {
+            "id": "grid-panel",
+            "target": {
+              "kind": "panel",
+              "panelId": "electric-grid.overview"
+            },
+            "action": {
+              "kind": "reveal"
+            }
+          }
+        ],
+        "completion": {
+          "kind": "presentation",
+          "effectId": "grid-panel"
+        }
+      },
+      {
+        "id": "fault-time",
+        "title": "Advance to the fault",
+        "instruction": "The fault occurs at two simulation minutes from the start. Let the clock play or use the shared execution control to reach that point. If the clock has already passed it, inspect the recorded response.",
+        "effects": [],
+        "completion": {
+          "kind": "condition",
+          "condition": {
+            "kind": "clock",
+            "afterSeconds": 120
+          }
+        }
+      },
+      {
+        "id": "observe-loss",
+        "title": "Check the actual loss",
+        "instruction": "Read Unit 1 offsite-grid energisation and the grid alarms. This gate checks the current model indication is false; it does not infer that every circuit action or every turbine trip completed. If a cue is partial or evidence is unavailable, inspect it and Skip explicitly.",
+        "effects": [
+          {
+            "id": "loss-display",
+            "target": {
+              "kind": "object",
+              "objectId": "plant:halden-1"
+            },
+            "action": {
+              "kind": "reveal"
+            }
+          }
+        ],
+        "completion": {
+          "kind": "condition",
+          "condition": {
+            "kind": "observation",
+            "ref": "plant:halden-1#offsiteGrid.energized",
+            "operator": "eq",
+            "value": false,
+            "quantity": "state",
+            "unit": "",
+            "maxAgeSeconds": 5
+          }
+        }
+      },
+      {
+        "id": "restore",
+        "title": "Restore one path and verify",
+        "instruction": "In Grid operations inspect a Hasle circuit, close one circuit onto the dead switchyard using its supported control, and advance a small interval if needed. Check current energisation and station-service import; a closed breaker alone is not proof. This gate observes Unit 1 offsite energisation true. Finish the remaining circuits only after inspecting each synchro-check result.",
+        "effects": [
+          {
+            "id": "restore-grid",
+            "target": {
+              "kind": "panel",
+              "panelId": "electric-grid.overview"
+            },
+            "action": {
+              "kind": "reveal"
+            }
+          }
+        ],
+        "completion": {
+          "kind": "condition",
+          "condition": {
+            "kind": "observation",
+            "ref": "plant:halden-1#offsiteGrid.energized",
+            "operator": "eq",
+            "value": true,
+            "quantity": "state",
+            "unit": "",
+            "maxAgeSeconds": 5
+          }
+        }
+      },
+      {
+        "id": "compare",
+        "title": "Separate restoration from recovery",
+        "instruction": "Read the actual plant and grid feedback. Restored offsite energisation does not mean a tripped turbine is generating again. Inspect station-service exchange, remaining alarms and continuing duties; keep the source and observation time with any conclusion.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      },
+      {
+        "id": "explore",
+        "title": "Continue exploring",
+        "instruction": "This guide is finished. The same Run remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the Run before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      }
+    ]
+  },
+  "initialObjects": [
+    [
+      "plant:halden-1",
+      "904623cbf20e6befbd4fa87d12b335ee8440623c0b4e78a3ab5df7c471171383"
+    ],
+    [
+      "plant:halden-2",
+      "75665a184de01a403c458a5a50b9c1b64c0e7d2b510cfebd6444c2925d3f3fc9"
+    ],
+    [
+      "plant:halden-3",
+      "7e03de1bf41cc7325ec96503ebce8be065e0c87e089e97154316cb49b0937c3b"
+    ],
+    [
+      "plant:halden-4",
+      "6889ab870cda2fbc7f8c0e9007b9139e6ee1d3c5cece5f3dabea782ba07aeb6d"
+    ],
+    [
+      "layout:halden-1",
+      "dc57c6ce7f08c7d95e8e19b533285925ed54f40c6118edbbd14965bb43f66679"
+    ],
+    [
+      "layout:halden-2",
+      "0613b45812afad7b250f8ec89fc7346954b2f08075ff65dac59be13d880d3fb4"
+    ],
+    [
+      "layout:halden-3",
+      "67c2a9ae2ee5e4a7be9295399d9f0f6120a7b6e9347c8c1cf46457266ec384ef"
+    ],
+    [
+      "layout:halden-4",
+      "915f039c8ea6331e737dcfeb7390a5dbc70e5007e5cd45c6f5556abd33162b14"
+    ],
+    [
+      "grid:halden-four-unit",
+      "b376b1311bd675cfe5f9e7dfe71afed5a8fb7b655fad444f9c795cae6f87059c"
+    ],
+    [
+      "layout:halden-campus",
+      "056a0a95d2bdaa698b04d2ef57d10b39ceca0e5b2a8f0f4cd29199c840e73aa8"
+    ]
+  ]
+}

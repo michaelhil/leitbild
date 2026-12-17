@@ -1,0 +1,80 @@
+{
+  "id": "engineering-thermal",
+  "schemaVersion": 1,
+  "title": "Engineering lab: thermal response",
+  "description": "An open, paused fictional four-loop PWR for shared human/AI engineering research. No hidden future cues or injected failures are authored. Compare explicit control schedules from one reached state. Results describe this reduced simulator, not a real plant or a qualified cooldown procedure.",
+  "objectives": [
+    "Capture dated thermal readings and test a calculation.",
+    "Compare a baseline and an explicitly chosen control alternative without changing the source Run."
+  ],
+  "packs": [
+    "process-plant"
+  ],
+  "packRuntimes": {},
+  "packConfigs": {
+    "process-plant": {}
+  },
+  "connections": [],
+  "world": {
+    "startsAt": "2026-11-08T10:00:00.000Z"
+  },
+  "view": {
+    "map": {
+      "center": {
+        "type": "Point",
+        "coordinates": [
+          11.47,
+          59.086
+        ]
+      },
+      "zoom": 14,
+      "layers": [
+        "objects",
+        "routes",
+        "highlights"
+      ]
+    },
+    "rail": {
+      "sections": [
+        {
+          "categoryId": "process-plants",
+          "visible": true,
+          "collapsed": false,
+          "visibleFields": []
+        }
+      ]
+    }
+  },
+  "recording": [],
+  "guide": {
+    "id": "engineering-thermal-guide",
+    "title": "Inspect a conditional thermal comparison",
+    "startPaused": true,
+    "steps": [
+      {
+        "id": "compare",
+        "title": "Capture and compare",
+        "instruction": "Read the engineering input capture, inspect offered plant controls, and compare a baseline with a declared alternative. The comparison never acts on this Run. Reached time, failed controls and assumptions remain part of its evidence.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      },
+      {
+        "id": "explore",
+        "title": "Inspect the evidence",
+        "instruction": "Inspect the retained calculation or case comparison. Check the source time, assumptions and actual model coverage before trying another alternative. This guide is finished. The Run remains available for further research.",
+        "effects": [],
+        "completion": {
+          "kind": "acknowledge"
+        }
+      }
+    ]
+  },
+  "initialObjects": [
+    [
+      "plant:engineering-thermal",
+      "6dd4e66822be8803200d744126c894497805ffef57c118441c1be29a8377c7ed"
+    ]
+  ]
+}
