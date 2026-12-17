@@ -11,7 +11,14 @@ import { unitTypeSchema } from './config-schema.ts'
 const judged = (set: Settings, is = 'dispatch-unit'): ReadonlyArray<readonly [string, string]> =>
   faults({ format: 'scene/1', id: 'one-unit', label: 'One unit', parts: { 'unit:x': { is, at: { lon: 11.4, lat: 59.1 }, set } } }, worldForm.answers)
     .filter(found => found.where === 'parts.unit:x').map(found => [found.code, found.text] as const)
-const refused = (text: string): ReadonlyArray<readonly [string, string]> => [['not-allowed', text]]
+const refused = (text: string): ReadonlyArray<readonly [string, string]> => [['not-allowed', `parts.unit:x: ${text}`]]
+
+/** A library type that states how it moves (its mode and its speed factor) and how much it carries, and leaves to the
+ *  scene how soon it turns out and what it carries: found by its values in force, never by its name. */
+const leavesTheRest = (): string => [...worldForm.library.comps.keys()].find(is => {
+  const { set } = worldForm.answers.values!(is)
+  return ['mobility-mode', 'speed-factor', 'carry-capacity'].every(word => word in set) && ['mobilize-time', 'carry-classes'].every(word => !(word in set))
+})!
 
 /** What every unit type states, which the dispatch library's base gives no value for. */
 const stated = { icon: 'circle', tags: [], public: false } as const
@@ -39,8 +46,8 @@ describe('a unit is whole', () => {
     expect(judged(receives)).toEqual([])
   })
 
-  test('its library type states what it does not: an ambulance that says how fast it turns out and what it carries is whole', () => {
-    expect(judged({ 'mobilize-time': 3, provides: ['patient-care'], 'on-scene-time': 180, 'carry-classes': ['acute'] }, 'ambulance')).toEqual([])
+  test('its library type states what it does not: a unit of a type that leaves the rest to the scene, which says how fast it turns out and what it carries, is whole', () => {
+    expect(judged({ 'mobilize-time': 3, provides: ['care'], 'on-scene-time': 180, 'carry-classes': ['acute'] }, leavesTheRest())).toEqual([])
   })
 })
 
@@ -53,13 +60,13 @@ describe('the dispatch plugin refuses', () => {
     expect(faults({
       format: 'scene/1', id: 'one-unit', label: 'One unit', types: { 'own-mover': { is: 'dispatch-unit', set: unseen } },
       parts: { 'unit:x': { is: 'own-mover', at: { lon: 11.4, lat: 59.1 } } },
-    }, worldForm.answers).filter(found => found.where === 'parts.unit:x').map(found => found.text)).toEqual(['neither it nor dispatch-unit states public, which every unit type states'])
+    }, worldForm.answers).filter(found => found.where === 'parts.unit:x').map(found => found.text)).toEqual(['parts.unit:x: neither it nor dispatch-unit states public, which every unit type states'])
   })
 
   test('a capability stated in part', () => {
     expect(judged({ ...stated, 'mobility-mode': 'direct', speed: 10 })).toEqual(refused('it states mobility-mode, speed of its mobility but not mobilize-time'))
-    // An ambulance's library type states how it moves and how much it carries; the scene says the rest.
-    expect(judged({}, 'ambulance')).toEqual(refused('it states mobility-mode, speed-factor of its mobility but not mobilize-time; it states carry-capacity of its carry but not carry-classes'))
+    // Its library type states how it moves and how much it carries; the scene says the rest.
+    expect(judged({}, leavesTheRest())).toEqual(refused('it states mobility-mode, speed-factor of its mobility but not mobilize-time; it states carry-capacity of its carry but not carry-classes'))
   })
 
   test('a site that moves', () => expect(judged({ ...receives, ...moves })).toEqual(refused('it receives load, so it cannot move')))
