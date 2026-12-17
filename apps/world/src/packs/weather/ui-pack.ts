@@ -1,54 +1,17 @@
 import type { OperationalObject } from '../../core/model/index.ts'
 import { packField,packStatus } from '../../core/packs/presentation.ts'
-import type { PackScenarioAuthoringField,WorldPack } from '../../core/packs/protocol.ts'
+import type { WorldPackView } from '../../core/packs/protocol.ts'
 import { createWorldPackDescriptor } from '../../core/packs/protocol.ts'
 import { weatherPresentationSeverityForState } from './conditions.ts'
-import {
-  backgroundAtmosphere,
-  precipitationTypeSchema,
-  weatherItemSchema,
-  weatherKeyframeSchema,
-  weatherPackConfigSchema,
-  weatherPackDataSchema,
-  weatherSampleSchema,
-} from './model.ts'
-import { formatWeatherQuantity,weatherQuantities,weatherRecordingProfiles } from './quantities.ts'
-import { weatherScenarioSupport } from './scenario.ts'
+import { backgroundAtmosphere, weatherItemSchema, weatherPackDataSchema, weatherSampleSchema } from './model.ts'
+import { formatWeatherQuantity,weatherQuantities } from './quantities.ts'
 import { weatherSimRuntimeId } from './sim/constants.ts'
 
-const dataFor = (object: OperationalObject) => {
+/** The weather data of an object of this plugin, or null. */
+export const weatherDataOf = (object: OperationalObject) => {
   const parsed = weatherPackDataSchema.safeParse(object.packData)
   return object.packId === 'weather' && parsed.success ? parsed.data : null
 }
-const number = (
-  path: (string | number)[],
-  label: string,
-  defaultValue: number,
-  min: number,
-  max: number,
-  step = 1,
-): PackScenarioAuthoringField => ({
-    path,
-  label,
-  control: { kind: 'number', min, max, step },
-})
-export const atmosphereFields: ReadonlyArray<PackScenarioAuthoringField> = [
-  number(['atmosphere', 'airTemperatureC'], 'Air temperature (°C)', 8, -100, 70),
-  number(['atmosphere', 'humidity'], 'Humidity (0–1)', 0.65, 0, 1, 0.05),
-  number(['atmosphere', 'windSpeedMps'], 'Wind (m/s)', 3, 0, 150, 0.5),
-  number(['atmosphere', 'windDirectionDeg'], 'Wind FROM (°)', 240, 0, 360),
-  number(['atmosphere', 'visibilityM'], 'Visibility (m)', 12000, 0, 100000, 100),
-  number(['atmosphere', 'cloudCover'], 'Cloud cover (0–1)', 0.45, 0, 1, 0.05),
-  {
-        path: ['atmosphere', 'precipitation', 'type'],
-    label: 'Precipitation',
-    control: {
-      kind: 'select',
-      options: precipitationTypeSchema.options.map((value) => ({ value, label: value.replaceAll('_', ' ') })),
-    },
-  },
-  number(['atmosphere', 'precipitation', 'intensityMmPerHour'], 'Precipitation (mm/h)', 0, 0, 500, 0.5),
-]
 export const areaDefault = {
   semiMajorAxisM: 4000,
   semiMinorAxisM: 2000,
@@ -59,10 +22,9 @@ export const areaDefault = {
   atmosphere: backgroundAtmosphere,
   keyframes: [],
 }
-/** The weather plugin as the page loads it: everything of it but the components it brings (pack.ts), which are read from
- *  disk on the server. */
-export const weatherPackView: WorldPack = {
-  inspectionReferences: object => weatherPackDataSchema.parse(object.packData).sample.activeInfluenceIds,
+/** The weather plugin as the page loads it: what it shows and creates. The server's pack (pack.ts) adds its scene
+ *  support, authoring, recording and observation, and the components it brings. */
+export const weatherPackView = {
   descriptor: createWorldPackDescriptor({
     id: 'weather',
     version: '1.0.0',
@@ -71,93 +33,12 @@ export const weatherPackView: WorldPack = {
       'Prescribed atmosphere and persistent heuristic ground conditions. Editable areas, timed changes and probes; no forecast feed or terrain hydrology.',
     contributions: ['runtime', 'scenario', 'presentation', 'creation', 'recording', 'observation'],
   }),
-  scenarioConfigSchema: weatherPackConfigSchema,
-  authoring: {
-    configuration: {
-      beforeStart: "Configure background atmosphere, initial surface and H3 gridResolution before start. Fractions are 0–1 heuristic intensities; windDirectionDeg is meteorological FROM, clockwise from north. Areas use metre radii and [longitude, latitude] centres. Keyframes are simulation-second endpoints measured from area creation, with interpolation and omitted-field inheritance described in the owning schema.",
-      liveChanges: "world.weather.create/update/set-enabled change areas or probes; world.weather.intervene-ground records an explicit ground intervention. Updating an area preserves its creation-time keyframe origin. Reading forecasts does not import external weather into this prescribed field.",
-      needsArranging: "Changing background atmosphere, initial surface or gridResolution is a change to the scene's arrangement and takes effect when it begins again. Mesh replacement during a Run is unsupported; restored ground state is not reseeded from the Scenario.",
-    },
-    configFields: [
-      number(['gridResolution'], 'Ground H3 resolution (restart required)', 8, 0, 11),
-      ...atmosphereFields,
-      number(['surface', 'groundTemperatureC'], 'Initial ground temperature (°C)', 8, -100, 100),
-      ...(['wetness', 'standingWater', 'snow', 'ice', 'frost'] as const).map((key) =>
-        number(['surface', key], 'Initial ' + key, 0, 0, 1, 0.05),
-      ),
-    ],
-    itemTypes: [
-      {
-        id: 'weather_area',
-        label: 'Weather area',
-        description:
-          'An elliptical atmospheric influence; ground evolves underneath at the configured mesh resolution.',
-        idPrefix: 'weather',
-        defaultItem: areaDefault,
-        placement: { kind: 'point', path: ['center'] },
-        collections: [
-          {
-            path: ['keyframes'],
-            label: 'Keyframe endpoints (seconds after area creation)',
-            maxItems: 128,
-            defaultItem: { atSeconds: 300 },
-            keyframes: { timePath: ['atSeconds'], increment: 300 },
-            fields: [
-              {
-                ...number(['atSeconds'], 'Endpoint time (seconds)', 300, 0, 31536000),
-                description: weatherKeyframeSchema.shape.atSeconds.description!,
-              },
-              number(['center', 0], 'Center longitude', 10.7522, -180, 180, 0.001),
-              number(['center', 1], 'Center latitude', 59.9139, -80, 80, 0.001),
-              number(['semiMajorAxisM'], 'Length radius (m)', 4000, 1, 100000, 100),
-              number(['semiMinorAxisM'], 'Width radius (m)', 2000, 1, 100000, 100),
-              number(['rotationDeg'], 'Rotation (°)', 0, 0, 360),
-              ...atmosphereFields,
-            ],
-          },
-        ],
-        fields: [
-          number(['semiMajorAxisM'], 'Length radius (m)', 4000, 1, 100000, 100),
-          number(['semiMinorAxisM'], 'Width radius (m)', 2000, 1, 100000, 100),
-          number(['rotationDeg'], 'Rotation (°)', 0, 0, 360),
-          number(['priority'], 'Priority', 0, -1000, 1000),
-          { path: ['enabled'], label: 'Enabled', control: { kind: 'boolean',} },
-          {
-                        path: ['falloff'],
-            label: 'Edge blend',
-            control: {
-              kind: 'select',
-              options: [
-                { value: 'linear', label: 'Linear' },
-                { value: 'uniform', label: 'Uniform' },
-              ],
-            },
-          },
-          ...atmosphereFields,
-        ],
-      },
-      {
-        id: 'weather_probe',
-        label: 'Weather probe',
-        description:
-          'A named observation point sampling the authoritative field; optionally recorded by the Historian.',
-        idPrefix: 'weather-probe',
-        defaultItem: {},
-        placement: { kind: 'point', path: ['point'] },
-        fields: [],
-      },
-    ],
-  },
-  recording: { profiles: weatherRecordingProfiles, estimateSeries: objects => 2 + objects.filter(object => dataFor(object)?.definition.type === 'weather_probe').length * weatherQuantities.length },
   runtime: {
     runtimes: [
       { id: weatherSimRuntimeId, version: '1.0.0', label: 'Local weather', kind: 'local', clock: 'simulation' },
     ],
     defaultRuntimeId: weatherSimRuntimeId,
   },
-  scenario: weatherScenarioSupport,
-  // The runtime's Capabilities (observation/), named here so the main app never loads them; assembly checks they exist.
-  observation: { categories: ['weather'], declarations: 'world.weather.observation.declarations', read: 'world.weather.observation.read' },
   presentation: {
     contextualFieldQueries: (object) =>
       object.packId !== 'weather' && object.spatial.position
@@ -182,13 +63,13 @@ export const weatherPackView: WorldPack = {
         id: 'weather',
         label: 'Weather',
         emptyLabel: 'No weather areas or probes',
-        matches: (object) => dataFor(object) !== null,
+        matches: (object) => weatherDataOf(object) !== null,
       },
     ],
     mapFeatureLayers: ['weather'],
     mapFeatureSourcePackIds: ['weather'],
     presentObject: (object) => {
-      const data = dataFor(object)
+      const data = weatherDataOf(object)
       const severity = data ? weatherPresentationSeverityForState(data.sample.state) : 'hazard'
       const tone = severity === 'hazard' ? 'error' : severity === 'normal' ? 'ready' : 'working'
       return {
@@ -267,4 +148,4 @@ export const weatherPackView: WorldPack = {
       return { kind: 'world.weather.create', targetObjectIds: [], payload: item }
     },
   },
-}
+} satisfies WorldPackView
