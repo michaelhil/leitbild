@@ -3,7 +3,7 @@
 // start). A car's path is a list of pieces: lane, curve, lane, curve. Every piece is a line of points every half metre with the speed a
 // careful driver takes there and how much it counts where it meets another. Nothing here knows a town.
 import { dist, heading, turn, type XY } from "./geo.ts";
-import { at, headIn, headOut, piecesAt, rankOf, wideOf, ways, type Roads } from "./roads.ts";
+import { at, headIn, headOut, offsetOf, piecesAt, rankOf, wideOf, ways, type Edge, type Roads } from "./roads.ts";
 
 export const STEP = 0.5;
 /** m/s² on a dry road: the sideways pull a careful driver accepts in a bend, and how hard they slow for what is ahead. Both scale with
@@ -35,7 +35,8 @@ function trimAt(R: Roads, n: number): number {
   if (node.in.length && node.out.length) { const a = R.edges[node.in[0]!]!, b = R.edges[node.out.find((o) => o !== a.rev) ?? node.out[0]!]!; return Math.max(0.5, Math.min(4, Math.abs(turn(headIn(a), headOut(b))) * 5)); }
   return 1;
 }
-const offsetOf = (R: Roads, edge: number) => { const e = R.edges[edge]!; return e.oneway ? 0 : Math.max(1.3, Math.min(2, wideOf(e) / 4)); };
+/** How far right of the road's middle the lane lies at s metres along it. */
+const rightAt = (e: Edge, s: number) => { if (!e.aside) return offsetOf(e); const i = Math.min(e.aside.length - 2, Math.floor(s)), f = s - i; return offsetOf(e) + e.aside[i]! * (1 - f) + e.aside[i + 1]! * f; };
 
 /** Points at even steps of about STEP m along a polyline, its exact first and last point among them, and the step. */
 function even(line: XY[]): { pts: XY[]; step: number } {
@@ -73,9 +74,9 @@ export function lanesOf(R: Roads, grip = 1): Lanes {
   // the lanes
   for (const e of R.edges) {
     let t0 = trims[e.from]!, t1 = trims[e.to]!; if (t0 + t1 > 0.8 * e.len) { const k = 0.8 * e.len / (t0 + t1); t0 *= k; t1 *= k; }
-    const off = offsetOf(R, e.id), line: XY[] = [];
-    for (let s = t0; s < e.len - t1 + 1e-6; s += 1) { const a = at(e, Math.max(0, s - 1.5)).p, b = at(e, Math.min(e.len, s + 1.5)).p, h = heading(a, b), q = at(e, s).p; line.push([q[0] + Math.sin(h) * off, q[1] - Math.cos(h) * off]); }
-    const end = at(e, e.len - t1).p, h1 = heading(at(e, Math.max(0, e.len - t1 - 1.5)).p, at(e, Math.min(e.len, e.len - t1 + 1.5)).p); line.push([end[0] + Math.sin(h1) * off, end[1] - Math.cos(h1) * off]);
+    const line: XY[] = [], beside = (q: XY, h: number, s: number): XY => { const d = rightAt(e, s); return [q[0] + Math.sin(h) * d, q[1] - Math.cos(h) * d]; };
+    for (let s = t0; s < e.len - t1 + 1e-6; s += 1) { const a = at(e, Math.max(0, s - 1.5)).p, b = at(e, Math.min(e.len, s + 1.5)).p, h = heading(a, b); line.push(beside(at(e, s).p, h, s)); }
+    const end = at(e, e.len - t1).p, h1 = heading(at(e, Math.max(0, e.len - t1 - 1.5)).p, at(e, Math.min(e.len, e.len - t1 + 1.5)).p); line.push(beside(end, h1, e.len - t1));
     const rank = e.round ? RING : rankOf(e);
     laneOf[e.id] = add({ kind: "lane", edge: e.id, to: e.id, node: e.to, rank, yields: false, level: e.level, bend: 0 }, line.length > 1 ? line : [line[0]!, line[0]!], e.limit).id;
   }
@@ -99,6 +100,7 @@ export function lanesOf(R: Roads, grip = 1): Lanes {
 export function onPiece(p: Piece, m: number): { x: number; y: number; h: number } {
   const n = p.pts.length / 2, q = Math.max(0, Math.min(n - 1, m / p.step)), i = Math.floor(q), f = q - i, j = Math.min(n - 1, i + 1);
   const x = p.pts[i * 2]! + (p.pts[j * 2]! - p.pts[i * 2]!) * f, y = p.pts[i * 2 + 1]! + (p.pts[j * 2 + 1]! - p.pts[i * 2 + 1]!) * f;
-  const a = Math.max(0, Math.min(i, n - 2)), h = Math.atan2(p.pts[(a + 1) * 2 + 1]! - p.pts[a * 2 + 1]!, p.pts[(a + 1) * 2]! - p.pts[a * 2]!);
-  return { x, y, h };
+  // the heading between two points lies between the headings of the stretches round it: a car turns evenly
+  const way = (k: number) => { const a = Math.max(0, Math.min(k, n - 2)); return Math.atan2(p.pts[(a + 1) * 2 + 1]! - p.pts[a * 2 + 1]!, p.pts[(a + 1) * 2]! - p.pts[a * 2]!); };
+  const k = Math.floor(q - 0.5), h = way(k); return { x, y, h: h + turn(h, way(k + 1)) * (q - 0.5 - k) };
 }

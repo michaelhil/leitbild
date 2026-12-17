@@ -17,6 +17,8 @@ export interface Edge {
   /** The road between two nodes, both ways: what a closure closes. */ piece: number;
   /** 1 on a bridge, -1 in a tunnel, else 0: two roads that cross without a node lie on different levels. */ level: number;
   /** A sign that stands on its last 30 m, for whoever drives in (give_way, stop, ...). */ sign?: string;
+  /** From it the only way on is, sooner or later, to turn round: nobody drives there who is only passing through. */ ends: boolean;
+  /** How far its lane moves to the right (left: negative) of its own place, a number every metre: something stands beside the road. */ aside?: number[];
 }
 export interface Roads { nodes: Node[]; edges: Edge[]; pieces: number; dropped: number }
 
@@ -28,13 +30,18 @@ const DRIVEN = /^(trunk|primary|secondary|tertiary|unclassified|residential|livi
 const base = (kind: string) => kind.replace("_link", "");
 export const rankOf = (e: Edge) => RANK[base(e.kind)] ?? 0;
 export const wideOf = (e: Edge) => WIDE[base(e.kind)] ?? 5.5;
+/** How far right of the road's middle its lane lies, m. */
+export const offsetOf = (e: Edge) => e.oneway ? 0 : Math.max(1.3, Math.min(2, wideOf(e) / 4));
+/** m: the middle of a car keeps this far from whatever stands beside the road, and this far from the road's edge. */
+const ROOM = 1.1, KERB = 0.7;
 
-export function roadsOf(lines: readonly RoadLine[], signs: readonly Sign[] = []): Roads {
+/** `near`: how far a place (east, north) is from whatever stands there (a wall, a parked car), m; left out: nothing stands beside the roads. */
+export function roadsOf(lines: readonly RoadLine[], signs: readonly Sign[] = [], near?: (east: number, north: number) => number): Roads {
   const nodes: Node[] = [], key = (p: XY) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`, uses = new Map<string, number>(), ids = new Map<string, number>();
   const node = (p: XY) => { const k = key(p); let i = ids.get(k); if (i === undefined) { i = nodes.length; ids.set(k, i); nodes.push({ id: i, at: p, out: [], in: [] }); } return i; };
   const L = lines.filter((r) => DRIVEN.test(r.kind)).map((r) => ({ ...r, pts: r.line.map(fromWorld) }));
   for (const r of L) r.pts.forEach((p, i) => uses.set(key(p), (uses.get(key(p)) ?? 0) + (i === 0 || i === r.pts.length - 1 ? 2 : 1)));
-  const raw: Omit<Edge, "id" | "rev">[] = []; let pieces = 0;
+  const raw: Omit<Edge, "id" | "rev" | "ends">[] = []; let pieces = 0;
   for (const r of L) {
     const kind = r.kind, limit = (Number(r.speed) || LIMIT[base(kind)] || 30) / 3.6, round = !!r.round, oneway = r.oneway === 1 || r.oneway === -1 || round;
     let start = 0;
@@ -63,7 +70,7 @@ export function roadsOf(lines: readonly RoadLine[], signs: readonly Sign[] = [])
     while (st.length) { const v = st.pop()!; n++; for (const u of inn.get(v) ?? []) if (comp[u]! < 0) { comp[u] = c; st.push(u); } }
     if (n > bestN) { bestN = n; best = c; } c++;
   }
-  const edges: Edge[] = raw.filter((e) => comp[e.from] === best && comp[e.to] === best).map((e, id) => ({ ...e, id }));
+  const edges: Edge[] = raw.filter((e) => comp[e.from] === best && comp[e.to] === best).map((e, id) => ({ ...e, id, ends: false }));
   const byEnds = new Map<string, number>(); for (const e of edges) byEnds.set(`${e.piece}:${e.from}`, e.id);
   for (const e of edges) { if (!e.oneway) { const r = byEnds.get(`${e.piece}:${e.to}`); if (r !== undefined) e.rev = r; } nodes[e.from]!.out.push(e.id); nodes[e.to]!.in.push(e.id); }
   const R: Roads = { nodes, edges, pieces, dropped: raw.length - edges.length };
@@ -78,7 +85,25 @@ export function roadsOf(lines: readonly RoadLine[], signs: readonly Sign[] = [])
     }
     if (best && !/give_way|yield|stop/.test(best.sign ?? "")) best.sign = s.kind; // a sign that says who goes first is never replaced by one that does not
   }
+  // roads that only end. A main road that stops where no other road is leads on: only the map stops there. And where a place has nothing
+  // but roads that end, they are its roads like any other
+  const beyond = (e: Edge) => rankOf(e) >= RANK.tertiary! && nodes[e.to]!.in.length === 1;
+  for (let again = true; again;) { again = false; for (const e of edges) if (!e.ends && !beyond(e) && nodes[e.to]!.out.every((o) => o === e.rev || edges[o]!.ends)) again = e.ends = true; }
+  if (edges.every((e) => e.ends || e.minor)) for (const e of edges) e.ends = false;
+  if (near) for (const e of edges) if (!e.level) { const a = asideOf(e, near); if (a) e.aside = a; }
   return R;
+}
+/** Where something stands closer than ROOM to a lane's middle, the lane goes to the nearest place on its road that has room (or the most
+ *  there is), and eases there and back. */
+function asideOf(e: Edge, near: (east: number, north: number) => number): number[] | undefined {
+  const own = offsetOf(e), edge = wideOf(e) / 2 - KERB, n = Math.ceil(e.len) + 1, to = new Array<number>(n).fill(0); let any = false;
+  for (let i = 0; i < n; i++) {
+    const { p, h } = at(e, i), room = (d: number) => near(p[0] + Math.sin(h) * d, p[1] - Math.cos(h) * d); let best = room(own); if (best >= ROOM) continue; any = true;
+    for (let k = 1; k <= 60 && best < ROOM; k++) for (const d of [-k / 10, k / 10]) { if (Math.abs(own + d) > edge) continue; const r = room(own + d); if (r > best + 0.01) { best = r; to[i] = d; if (r >= ROOM) break; } }
+  }
+  if (!any) return undefined;
+  const ix = (i: number) => Math.max(0, Math.min(n - 1, i)), wide = to.map((v, i) => { for (let j = -5; j <= 5; j++) { const w = to[ix(i + j)]!; if (Math.abs(w) > Math.abs(v)) v = w; } return v; });
+  return wide.map((_, i) => { let s = 0, w = 0; for (let j = -6; j <= 6; j++) { const g = Math.exp(-j * j / 18); s += g * wide[ix(i + j)]!; w += g; } return s / w; });
 }
 
 /** Position and heading at s metres along an edge's middle line. */

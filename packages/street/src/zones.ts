@@ -21,10 +21,12 @@ const dirAt = (p: Piece, i: number): [number, number] => {
 export function zonesOf(R: Roads, L: Lanes): Zones {
   const P = L.pieces, CELL = 3.4, key = (x: number, y: number) => Math.floor(x / CELL) * 65536 + Math.floor(y / CELL), cell = new Map<number, number[]>();
   P.forEach((p, k) => { for (let i = 0; i < p.pts.length / 2; i += 2) { const q = key(p.pts[i * 2]!, p.pts[i * 2 + 1]!); (cell.get(q) ?? cell.set(q, []).get(q)!).push(k * 65536 + i); } });
-  // pairs that never meet: a piece and what follows it within two pieces (one car drives them in turn), the two lanes of one road, two
-  // curves from one lane (they part: the car ahead is the rule there), and pieces on different levels
+  // pairs that never meet: pieces on different levels, a piece and what follows it within two pieces (one car drives them in turn), and two
+  // curves from one lane (they part: the car ahead is the rule there). The two lanes of one road meet where they come too close (something
+  // stands beside the road), also at a dead end, where one leads into the other
   const soon = (a: Piece, b: Piece) => a.next.includes(b.id) || a.next.some((t) => P[t]!.next.includes(b.id));
-  const apart = (a: Piece, b: Piece) => soon(a, b) || soon(b, a) || a.level !== b.level || (a.kind === "lane" && b.kind === "lane" && R.edges[a.edge]!.rev === b.edge) || (a.kind === "turn" && b.kind === "turn" && a.edge === b.edge);
+  const both = (a: Piece, b: Piece) => a.kind === "lane" && b.kind === "lane" && R.edges[a.edge]!.rev === b.edge;
+  const apart = (a: Piece, b: Piece) => a.level !== b.level || !both(a, b) && (soon(a, b) || soon(b, a) || (a.kind === "turn" && b.kind === "turn" && a.edge === b.edge));
   const cross = new Map<number, [number, number][]>(), same = new Map<number, [number, number][]>(), beside = new Map<number, Set<number>>();
   P.forEach((a, k) => {
     for (let i = 0; i < a.pts.length / 2; i += 2) {

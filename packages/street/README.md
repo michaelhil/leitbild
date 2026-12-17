@@ -5,17 +5,18 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
 
 - `roads.ts`: nodes where road lines meet, directed edges, the biggest piece in which every road reaches every other, signs tied to the
   road they stand beside (the nearest, on its last 30 m before a node, within half its width and 5 m: measured on the give-way signs
-  of the national road database at Halden and Aurland).
+  of the national road database at Halden and Aurland). Roads that only end are marked (from them the only way on is to turn round).
+  Told what stands beside the roads (`near`: walls, parked cars), it notes where a lane must go round it.
 - `lanes.ts`: the pieces a car drives: a lane on every road (the right-hand half of a two-way road), and at every node one smooth curve
   for each way through it. Every piece carries the speed a careful driver takes along it, which follows the road's grip.
-- `zones.ts`: every place where two pieces cross, merge or run within 2.5 m of each other on the same level, and who goes first
-  there: a way under a give-way or stop sign gives way to every way from another road; then oncoming traffic before a left turn; then
+- `zones.ts`: every place where two pieces cross, merge or run within 2.5 m of each other on the same level (the two lanes of a road too,
+  where something beside it leaves one car's width), and who goes first there: a way under a give-way or stop sign gives way to every way from another road; then oncoming traffic before a left turn; then
   the bigger road (a roundabout's ring most); then whoever comes from the right.
 - `routes.ts`: the quickest way between two places over the pieces, at the speeds cars drive them. Service roads, turns and turning
   round are priced so that a way uses them only when it must; the time a way is said to take is its driving time. Closed roads are
   never used, except to drive off the one it is on; a point off the roads is reached on the nearest open road.
 - `traffic.ts`: every vehicle. Its way is a list of pieces it extends as it goes; it enters a meeting place only when that place is its
-  own for as long as it needs it and there is room beyond. The rules that keep traffic from locking are the live world page's give-way
+  own for as long as it needs it and there is room beyond, wherever those ahead may still have to stand. The rules that keep traffic from locking are the live world page's give-way
   rules, carried over unchanged, with one added: when two vehicles each find the other in their way only by where their bodies are, the
   one inside the places it holds goes. Every road user keeps the same rules; only the chooser of its way differs:
   - a car of the background traffic wanders, choosing each way by chance (more likely onto bigger roads);

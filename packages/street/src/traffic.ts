@@ -377,7 +377,7 @@ export function traffic(setup: TrafficSetup): Traffic {
           const d = a.off[i]! + (b.s - b.off[0]!) - a.s;
           if (d > 0 && d < far + 5) { if (passes(a, b) && clear(a, b, d)) { if (d < 25) a.side = -PASS; continue; } a.seen.push({ b, gap: d - a.half - b.half, lv: b.v, side: false }); continue; }
         }
-        const dot = dx * Math.cos(b.h) + dy * Math.sin(b.h); if ((dot < -0.5 && b.lat > -0.5) || u * dx + v * dy < 0.5) continue;
+        const dot = dx * Math.cos(b.h) + dy * Math.sin(b.h); if ((dot < -0.5 && b.lat > -0.5 && !b.free) || u * dx + v * dy < 0.5) continue;
         if (passes(a, b) && clear(a, b, u * dx + v * dy)) { if (u * dx + v * dy < 25) a.side = -PASS; continue; }
         (near ??= []).push(b);
       }
@@ -426,11 +426,12 @@ export function traffic(setup: TrafficSetup): Traffic {
       .sort((p, q) => Number(p.low) - Number(q.low) || q.a.wait - p.a.wait || p.a.n - q.a.n);
     for (const { a, h } of ask) {
       let free = true, held = false;
-      // room beyond: never into a place the queue ahead will not leave room past
+      // room beyond: never into a place the queue ahead will not leave room past, wherever each in it may still have to stand (where it
+      // stands now, or at the line of the places it has not been given yet)
       if (a.ld) {
         const rear = a.s + a.half + a.gap; if (rear < a.base - SHORT && !a.ld.held.length) free = false;
         let b: Car | undefined = a.ld, at = rear, between = 0;
-        for (let i = 0; b && i < 8; i++) { if (b.v < 1) { if (at - between * ROOM < a.base + h.long + 2 * a.half + 1) free = false; break; } if (at > a.base + h.long + 40) break; at += 2 * b.half + b.gap; between++; b = b.ld; }
+        for (let i = 0; b && i < 8; i++) { const stands = b.v < 1 ? at : at + Math.max(0, b.base - SHORT - b.half - b.s); if (stands - between * ROOM < a.base + h.long + 2 * a.half + 1) { free = false; break; } if (b.v < 1 || at > a.base + h.long + 40) break; at += 2 * b.half + b.gap; between++; b = b.ld; }
       }
       const queued = !free;
       for (const p of h.parts) {
