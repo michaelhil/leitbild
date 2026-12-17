@@ -1,18 +1,20 @@
-// What Synergon answers when a scene is checked (shared/components/src/scene.ts, faults): which components there are, what
-// each offers, and the words Synergon adds to them. What a component offers is written in its component.toml; a build's
-// joints come from its model.
+// What Synergon answers when a scene is checked (shared/components/src/scene.ts, faults) and brought to today (today.ts): the
+// shared package's answers (answers.ts) of one library, read by the package's one reader (reader.ts, read): the common
+// components (room, wall, person …) and every release this installation has, each a component of its own under its release
+// id ("desk", "desk@2"), as it was frozen. Synergon's plugin adds a lamp and what its screens show to every release with a
+// model, owns a scene's light, and says what is wrong with a thing's settings taken together (shared/scene-rules.ts, whole).
 import { copyFileSync, cpSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { joined, offer, type Answers, type Names, type Offer, type Offered, type Release } from "../shared/components/src/index.ts";
-import { COMMON } from "../shared/components/src/reader.ts";
-import { drawn, whole } from "../shared/scene-rules.ts";
-import { releaseOf, type RoomCatalog } from "../shared/room.ts";
-import { plain } from "../shared/scene.ts";
+import { answers as packageAnswers, COMMON, read, type Answers, type Plugin, type Release } from "../shared/components/src/index.ts";
+import { whole } from "../shared/scene-rules.ts";
+import { releaseOf, type RoomCatalog, type RoomEditions } from "../shared/room.ts";
+import { SOURCES } from "../shared/scene-reader.ts";
+import { catalogBuilds } from "../shared/scene-view.ts";
 
 /** The words Synergon adds to every component with a model: its lamp and what its screens show. */
 const ADDED = { light: { holds: "table" }, shows: { holds: "table", by: "view" } } as const;
 
-/** Puts the components without a model (room, wall, person \u2026) and the units they are read in beside a bundled server, in
+/** Puts the components without a model (room, wall, person …) and the units they are read in beside a bundled server, in
  *  `server`, its folder: a bundle reads them from its own folder (shared/components/src/reader.ts, COMMON), and every scene is
  *  read with them (scene-today.ts). */
 export function placeCommon(server: string): void {
@@ -20,40 +22,26 @@ export function placeCommon(server: string): void {
   copyFileSync(join(dirname(COMMON), "units.toml"), join(server, "units.toml"));
 }
 
-/** What a release's own type offers: its frozen frames and ports (component library step 4's release record). */
-export function releaseOffer(r: Release): Offer {
-  const types = plain(r.component) && Array.isArray(r.component.types) ? r.component.types : [];
-  const own = types.find((t: unknown) => plain(t) && t.id === r.type), more = plain(own) && plain(own.more) ? own.more : {};
-  return offer({ frames: plain(more.frames) ? more.frames : {}, ports: plain(more.ports) ? more.ports : {} });
+/** The release of each release id a catalogue has a build of: the one of the build the reader draws it with (its first). */
+function frozen({ releases, editions }: Pick<RoomCatalog, "releases" | "editions">): Release[] {
+  const builds = catalogBuilds(releases);
+  return [...new Set(releases.map((r) => releaseOf(r.id)))].flatMap((id) => { const b = builds(id), r = b === undefined ? undefined : editions.of(b); return r ? [r] : []; });
 }
 
-const KINDS = ["type", "property", "frame", "port"] as const;
-/** What the library answers: every release as this installation has it (what it ships, then what a project brought), each a
- *  component of its own ("desk", "desk@2"). */
-export function answers({ releases, editions }: Pick<RoomCatalog, "releases" | "editions">): Answers {
-  const of = (is: string) => releases.filter((r) => releaseOf(r.id) === is), known = new Map<string, Record<string, Offered> | undefined>();
-  const shipped = (is: string) => of(is).flatMap((r) => editions.of(r.id) ?? []);
-  const settings = (is: string) => {
-    if (known.has(is)) return known.get(is);
-    const own = of(is); let all = own.length ? undefined : drawn(is);
-    if (own.length) {
-      // a joint locked because its range is only assumed can still be set, on purpose (pose.set, allowAssumed)
-      const joints: Record<string, Offered> = {};
-      for (const r of own) for (const j of r.joints) if (!j.locked || j.assumed) joints[j.id] = { ...(j.label && { label: j.label }), ...(j.type === "ball" ? { count: 3, each: (j.neutral as number[]).map((n) => [n + j.lower, n + j.upper] as const) } : { allowed: [j.lower, j.upper] }) };
-      const { settings, findings } = joined({ [is]: joints, Synergon: ADDED });
-      if (findings.length) throw new Error(findings.map((f) => f.text).join("; "));
-      all = settings;
-    }
-    known.set(is, all); return all;
-  };
-  return {
-    settings, whole, offer: (is) => { const r = shipped(is)[0]; return r ? releaseOffer(r) : !of(is).length && settings(is) ? { frames: {}, ports: {} } : undefined; },
-    views: (is) => { const own = of(is); return own.length ? own.flatMap((r) => r.members.map((m) => m.id)) : undefined; },
-    names: (is) => {
-      // asked by an earlier name: the release whose type was called so (RoomEditions.current)
-      const now = shipped(is), all = now.length ? now : [editions.current(is) ?? []].flat(); if (!all.length) return undefined;
-      return Object.fromEntries(KINDS.map((k) => { const t: Record<string, string[]> = {}; for (const r of all) for (const [n, was] of Object.entries(r.names[k])) t[n] = [...new Set([...t[n] ?? [], ...was])]; return [k, t]; })) as Names;
-    },
-    tells: () => [], condition: (name) => name === "light" ? undefined : "nothing in Synergon knows this condition", rules: () => "Synergon has no plugins yet",
-  };
+/** The answers of a catalogue, kept while its releases are the same (a test may install more). */
+const kept = new WeakMap<RoomEditions, { key: string; answers: Answers }>();
+/** What the library answers: every release as this installation has it, and every thing Synergon draws. A library the package
+ *  finds an error in (a release it does not read, a word two say) is no library to check scenes with: it throws, so that no
+ *  scene loses a thing to a library read wrong. */
+export function answers(catalog: Pick<RoomCatalog, "releases" | "editions">): Answers {
+  const releases = frozen(catalog), key = releases.map((r) => r.digest).join(), was = kept.get(catalog.editions);
+  if (was?.key === key) return was.answers;
+  const library = read([COMMON], releases), modelled = new Set(releases.map((r) => r.id));
+  const synergon: Plugin = { id: "synergon", words: (is) => modelled.has(is) ? ADDED : undefined, conditions: { light: { holds: "table" } }, whole };
+  const said = packageAnswers(library, [synergon]), errors = [...library.findings, ...said.findings].filter((f) => f.level === "error");
+  if (errors.length) throw new Error("The component library cannot be read: " + errors.map((f) => f.where + ": " + f.text).join("; "));
+  // what a screen shows of another scene or a page is a view of that program or page, which no library here knows: any is taken
+  const out: Answers = { ...said, views: (is) => SOURCES.has(is) ? undefined : said.views?.(is) };
+  kept.set(catalog.editions, { key, answers: out });
+  return out;
 }

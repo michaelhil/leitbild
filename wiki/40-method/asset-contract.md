@@ -73,7 +73,9 @@ holds every node as a frame with its position and turn as built, each joint's po
 value, the limits as `allowed`; a ball joint's roll, pitch and yaw as three properties `<joint>.roll`, `.pitch`, `.yaw`,
 each allowed neutral + lower to neutral + upper), the ports (`values` names the parameter records of load and rating;
 wiring carried) and the GLB's file name with its checksum. A joint property's class is the weakest class of the parameter
-records its neutral and limits read, or `assumed` when it reads none; never `computed`. **Frames are stored at the
+records its neutral and limits read, or `assumed` when it reads none; never `computed`. A joint whose evidence is
+`assumed` (no photo shows the movement) says `assumed = true` on its frame's joint: locked as well, the package still offers
+it, so a scene may set it on purpose (a command with `allowAssumed`); every other locked joint is not offered. **Frames are stored at the
 neutral pose**: a joint moved to a value v sets its frame to stored · motion(neutral)⁻¹ · motion(v), as `poseFromRest`
 does (`shared/pose.ts`). For a prismatic joint (a slide along its axis) and a revolute one (a turn about its axis) that
 is motion(v − neutral). For a ball joint, v = [roll, pitch, yaw] and motion(v) = Rz(yaw) · Ry(pitch) · Rx(roll): roll

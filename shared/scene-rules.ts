@@ -2,7 +2,7 @@
 // every write and on import, and a stored file that fails them opens read-only with the reason (DESIGN-v6 section 1). A
 // malformed file is reported, never thrown on. The package's check of the form (faults) says how a scene and its things are
 // written; Synergon answers it what the things it draws offer (room, wall, person …: their component.toml in the common
-// library) and what is wrong with a thing's settings taken together (whole, which it gives every check of a scene:
+// library) and what is wrong with a thing's settings taken together (whole, which its plugin gives every check of a scene:
 // server/scene-answers.ts). These rules then say where each kind of thing may stand, the ids, how assets, people and
 // workstations are placed, the walls the rooms list and the cable ways a connection runs in. What needs the assets'
 // library (their joints, frames, ports and seats) the server checks against it.
@@ -27,11 +27,9 @@ const WHERE: Record<string, string[]> = { "": ["asset", "workstation", "cable-wa
 const kindOf = (is: unknown) => typeof is !== "string" ? "" : (DRAWN as readonly string[]).includes(is) ? is : "asset";
 
 let common: ReturnType<typeof read> | undefined;
-/** A scene that plays on a screen of this one. It becomes a scene standing in a scene when both programs share their scenes. */
-const ANOTHER_SCENE: Record<string, Offered> = { app: { holds: "text" }, item: { holds: "text" } };
-/** What a thing Synergon draws offers (room, wall, person …): its component.toml in the common library. */
-export function drawn(is: string): Record<string, Offered> | undefined {
-  if (is === "another-scene") return ANOTHER_SCENE;
+/** What a thing Synergon draws offers (room, wall, person …): its component.toml in the common library, as the package
+ *  reads it (the server's answers read the same, with the releases beside them: server/scene-answers.ts). */
+function drawn(is: string): Record<string, Offered> | undefined {
   common ??= read([COMMON]);
   const c = common.comps.get(is);
   return c && offers(common, c, body(common, is).frames).settings;

@@ -8,7 +8,7 @@ import type { Manifest } from "../shared/manifest.ts";
 import { servedAt } from "./room-installed.ts";
 import type { Release } from "../shared/components/src/index.ts";
 import { assetRoles, editions, loadRoomLibrary, peopleFiles } from "./room-library.ts";
-import { releaseOffer } from "./scene-answers.ts";
+import { answers } from "./scene-answers.ts";
 import { newRoom, roomCommand } from "./room-model.ts";
 import { unwritten, viewOf } from "./test-stored.ts";
 import { doorOf } from "../shared/scene-view.ts";
@@ -405,8 +405,9 @@ function rotationOf(all: Record<string, { parent?: string; rot?: number[] }>, na
 }
 test("every shipped release has D_floor, with the identity rotation and no joint that moves it", () => {
   expect(library.shipped.length).toBe(editions.length);
+  const offer = answers(library.catalog).offer!;
   for (const r of library.shipped) {
-    const o = releaseOffer(r), all = frames(r);
+    const o = offer(r.id)!, all = frames(r);
     expect([r.id, !!o.frames.D_floor]).toEqual([r.id, true]);
     expect([r.id, o.frames.D_floor!.moves]).toEqual([r.id, false]);
     const q = rotationOf(all, "D_floor");
@@ -414,7 +415,7 @@ test("every shipped release has D_floor, with the identity rotation and no joint
   }
 });
 test("a release offers its own frames and ports, each port with its count", () => {
-  const desk = library.shipped.find(r => r.id === "operator-desk")!, o = releaseOffer(desk);
+  const desk = library.shipped.find(r => r.id === "operator-desk")!, o = answers(library.catalog).offer!(desk.id)!;
   const build = library.catalog.releases.find(b => b.id === desk.build)!;
   expect(Object.keys(o.ports).sort()).toEqual((build.ports ?? []).map(p => p.id).sort());
   for (const p of build.ports ?? []) expect(o.ports[p.id]!.count).toBe(p.count);
