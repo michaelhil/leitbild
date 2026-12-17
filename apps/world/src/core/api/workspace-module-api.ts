@@ -79,7 +79,7 @@ const runWaitAnswerSchema = runWaitResultSchema.extend({
   nextUnavailable: z.string().optional(),
 })
 import { executionAdvanceInputSchema,executionSetInputSchema,runCopyInputSchema,runExecutionStateSchema } from '../simulation-runs/execution.ts'
-import { isSceneFormRefusal } from '../scenes/stored.ts'
+import { arrangedDigest, isSceneFormRefusal } from '../scenes/stored.ts'
 import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
 import { aiRoleRunRefusal, hiddenInRoleRun, isRoleGateRefusal, roleRequiredRefusal, roleRunOpenCapabilityIds } from '../simulation-runs/role-gates.ts'
 import type { WorldWorkspaceActivity, WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
@@ -277,13 +277,14 @@ const readHistorySamplesInputSchema = recordingSeriesQuerySchema.safeExtend({
   limit: z.number().int().positive().max(10_000).default(500).describe('Raw page size only; not a summary or tool-use limit.'),
 })
 const createScenarioInputSchema = z.object({ source: scenarioDefinitionSchema }).strict()
+const arrangeInputSchema = z.object({ source: scenarioDefinitionSchema, arranged: z.string().regex(/^[a-f0-9]{64}$/) }).strict()
 const setAgentRestrictionsInputSchema = z.object({
   restrictions: agentRestrictionsSchema,
   expectedRevision: z.number().int().nonnegative(),
 }).strict()
 const scenarioWriteInputJsonSchema = z.toJSONSchema(createScenarioInputSchema, { unrepresentable: 'any' })
 
-import { scenarioPreviewSchema,sceneMadeSchema } from '../scenarios/authoring-preview.ts'
+import { sceneArrangedSchema, scenarioPreviewSchema, sceneMadeSchema } from '../scenarios/authoring-preview.ts'
 
 const scenarioStartInputSchema = z.object({ playback: z.literal('playing').optional() }).strict()
 
@@ -924,7 +925,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       }
       const scene = { workspaceId: registry.workspaceId, moduleId: WORLD_MODULE_ID, type: 'world.simulation-run', id: runtime.id }
       return json({
-        result: sceneMadeSchema.parse({ scene, title: (await registry.summary(runtime.id)).title, uiPath: runUiPath(registry.workspaceId, runtime.id) }),
+        result: sceneMadeSchema.parse({ scene, title: (await registry.summary(runtime.id)).title, uiPath: runUiPath(registry.workspaceId, runtime.id), arranged: arrangedDigest((await registry.storedScene(runtime.id))!) }),
         createdResources: [scene],
       }, { status: 201 })
     },
@@ -969,7 +970,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     invoke: async (registry, invocation) => {
       emptyInputSchema.parse(invocation.input)
       const prepared = preparedFor(registry, invocation)
-      if (!prepared) return apiError(404, 'scenario_revision_not_found', 'Scenario Revision not found')
+      if (!prepared) return apiError(404, 'scenario_revision_not_found', 'This prepared scene is not here as listed; list the definitions again')
       return json({ result: runScenarioSourceSchema.parse({ source: prepared.document, definition: invocation.definition }) })
     },
   },
@@ -990,7 +991,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       emptyInputSchema.parse(invocation.input)
       const prepared = preparedFor(registry, invocation)
       const definition = prepared && await registry.compilePrepared(prepared.definitionId)
-      if (!prepared || !definition) return apiError(404, 'scenario_revision_not_found', 'Scenario Revision not found')
+      if (!prepared || !definition) return apiError(404, 'scenario_revision_not_found', 'This prepared scene is not here as listed; list the definitions again')
       return json({ result: serializableInspection({
         target: { kind: 'definition', definition: invocation.definition },
         title: prepared.document.title,
@@ -1116,17 +1117,29 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
   },
   {
     descriptor: {
-      id: 'world.simulation-run.scenario-source',
-      moduleId: WORLD_MODULE_ID, kind: 'query', scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Read the scene\'s source', description: 'Reads the stored scene in the words of a Scenario source, including authoring-only scenario instructions and its timeline, with the prepared scene it was made from, if any. Does not reconstruct source from physical state or merge runtime edits. Refused to AI callers, from whom a Scenario\'s timeline is hidden.',
-      risk: 'read', idempotent: true, inputSchema: capabilityJsonSchema(emptyInputSchema), outputSchema: capabilityJsonSchema(runScenarioSourceSchema),
+      id: 'world.simulation-run.arrange',
+      moduleId: WORLD_MODULE_ID, kind: 'command', scope: { kind: 'resource', resourceType: 'world.simulation-run' },
+      title: 'Arrange the scene', description: 'Replaces the scene\'s arrangement with a Scenario source, over the arrangement whose digest you read (arranged, as world.simulation-run.inspect\'s identity gives it); a scene changed since is refused (scene_changed), and so is another id. The source is validated as world.scenario.create validates it. A scene that has not started (its clock stands where it began) begins again from the new arrangement at once; one that has started plays on as it is, and Reset begins it from the new arrangement. An AI caller arranges what is placed: the scene\'s timeline and guide stay as they are, and a source carrying either is refused.',
+      risk: 'write', idempotent: false, inputSchema: capabilityJsonSchema(arrangeInputSchema), outputSchema: capabilityJsonSchema(sceneArrangedSchema),
     },
     invoke: async (registry, invocation) => {
-      emptyInputSchema.parse(invocation.input)
-      const source = await registry.arrangement(requireSimulationRunResource(invocation))
-      if (!source) return apiError(404, 'scenario_revision_not_found', 'The scene\'s source is unavailable')
-      const prepared = preparedSourceOf(registry, source.id)
-      return json({ result: runScenarioSourceSchema.parse({ source, ...('sourceDefinition' in prepared ? { definition: prepared.sourceDefinition } : {}) }) })
+      const input = arrangeInputSchema.parse(invocation.input)
+      const id = requireSimulationRunResource(invocation)
+      let source = input.source
+      if (invocation.access.actor.kind === 'ai') {
+        // D13: the timeline and guide are hidden from an AI caller, so it neither reads nor replaces them.
+        const written = source as { readonly timeline?: unknown; readonly guide?: unknown }
+        if (written.timeline !== undefined || written.guide !== undefined) return apiError(403, 'scenario_script_hidden', 'An AI caller arranges what is placed; the scene\'s timeline and guide stay as they are, so leave them out')
+        const current = await registry.arrangement(id)
+        if (current === undefined) return apiError(404, 'simulation_run_not_found', 'The scene is unavailable')
+        source = { ...source, ...(current.timeline === undefined ? {} : { timeline: current.timeline }), ...(current.guide === undefined ? {} : { guide: current.guide }) }
+      }
+      try { return json({ result: sceneArrangedSchema.parse(await registry.arrange(id, source, input.arranged)) }) }
+      catch (error) {
+        if (isSceneFormRefusal(error)) return apiError(422, 'scene_form_refused', error.message)
+        if (error instanceof Error && (error as Error & { code?: unknown }).code === 'scene_changed') return apiError(409, 'scene_changed', error.message)
+        throw error
+      }
     },
   },
   {
@@ -1786,12 +1799,10 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
 
 /**
  * D13 "hide the script": an AI caller is never given a Scenario's timeline, its scripted cues (a fault a script injects
- * among them). A scene's source is refused; a prepared scene's source and an inspection come without it. People keep
- * every view.
+ * among them). A prepared scene's source and an inspection come without it, and an AI arranges a scene without
+ * touching it. People keep every view.
  */
-const scriptRefused: ReadonlySet<string> = new Set(['world.simulation-run.scenario-source'])
 const scriptRedacted: ReadonlySet<string> = new Set(['world.scenario.read', 'world.scenario.inspect', 'world.simulation-run.inspect'])
-const scriptHidden = (message: string): Response => apiError(403, 'scenario_script_hidden', message)
 
 const withoutTimeline = (value: unknown): unknown => {
   if (typeof value !== 'object' || value === null) return value
@@ -1819,7 +1830,8 @@ const invokeCapability = async (
   const builtinDescriptor = worldCapabilities.descriptors.find(descriptor => descriptor.id === capabilityId)
   if (invocation.idempotencyKey !== undefined && builtinDescriptor && !builtinDescriptor.acceptsIdempotencyKey) return apiError(400, 'idempotency_not_supported', 'This Capability does not support keyed retries; inspect the Resource after an uncertain result.')
 
-  const release = invocation.resource?.type === 'world.simulation-run' && capabilityId !== 'world.simulation-run.delete'
+  // Delete and arrange close the Run themselves; their own request is no request in flight.
+  const release = invocation.resource?.type === 'world.simulation-run' && capabilityId !== 'world.simulation-run.delete' && capabilityId !== 'world.simulation-run.arrange'
     ? registry.acquireLease(requireSimulationRunResource(invocation), 'api') : undefined
   try {
     // The Host broker carries no role set. In a role Run it serves people only
@@ -1857,7 +1869,6 @@ const invokeCapability = async (
     }
 
     const ai = invocation.access.actor.kind === 'ai'
-    if (ai && scriptRefused.has(capabilityId)) return scriptHidden('A scene\'s source carries its timeline, which is hidden from AI callers; world.simulation-run.inspect describes the scene without it')
     const readRuntime = ai && invocation.resource?.type === 'world.simulation-run' && worldCapabilities.descriptors.find(descriptor => descriptor.id === capabilityId)?.kind === 'query' ? await registry.load(requireSimulationRunResource(invocation)) : undefined
     const readRevision = readRuntime?.snapshot().scenario?.agentRestrictions.revision
     const response = await worldCapabilities.invoke(capabilityId, registry, invocation)

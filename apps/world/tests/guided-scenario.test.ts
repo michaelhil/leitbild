@@ -138,15 +138,13 @@ test('a draft receipt cannot stand in for owner-verified submission and complete
   expect((await call('guide.prompt', hint)).status).toBe(409)
 })
 
-test('AI reads of a scene omit its future guide source, and its source is refused', async () => {
+test('AI reads of a scene omit its future guide source', async () => {
   const { workspaces, workspaceId, runtime } = await setup()
   const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runtime.id }
   const inspected = await invoke(workspaces, workspaceId, 'world.simulation-run.inspect', {}, { resource }, 'ai')
   expect(inspected.status).toBe(200)
   expect(JSON.stringify(inspected.body)).not.toContain('future-instructor-secret')
-  const source = await invoke(workspaces, workspaceId, 'world.simulation-run.scenario-source', {}, { resource }, 'ai')
-  expect(source.body.error.code).toBe('scenario_script_hidden')
-  expect(JSON.stringify((await invoke(workspaces, workspaceId, 'world.simulation-run.scenario-source', {}, { resource })).body)).toContain('future-instructor-secret')
+  expect(JSON.stringify(await (await workspaces.getOrLoad(workspaceId)).simulationRuns.arrangement(runtime.id))).toContain('future-instructor-secret')
   // AI cannot register a receiver in order to impersonate a learner or choose another browser.
   const forbidden = await invoke(workspaces, workspaceId, 'world.simulation-run.presentation.register', { clientId: 'ai', documentId: 'fake' }, { resource }, 'ai')
   expect(forbidden.body.error.code).toBe('presentation_receiver_for_people')

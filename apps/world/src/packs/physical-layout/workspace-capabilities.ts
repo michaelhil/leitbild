@@ -20,7 +20,7 @@ export const physicalLayoutWorkspaceCapabilities: ReadonlyArray<PackWorkspaceCap
   },
 }, {
   id: 'world.physical-layout.design.describe', title: 'Describe one current Physical Design',
-  description: 'Reads the exact id/revision/digest manifest: required owner model, member roles and geography, correspondence/compiler/source digests, bounds and any admitted applicability. Does not load source geometry or bindings, compile or render. Unknown or mismatched pins refuse; there is no latest pointer. Replacement requires a new Scenario Revision and Run.',
+  description: 'Reads the exact id/revision/digest manifest: required owner model, member roles and geography, correspondence/compiler/source digests, bounds and any admitted applicability. Does not load source geometry or bindings, compile or render. Unknown or mismatched pins refuse; there is no latest pointer. Replacement is a change to the scene\'s arrangement and takes effect when it begins again.',
   kind: 'query', risk: 'read', idempotent: true, input: describeInput,
   output: z.object({ manifest: physicalCatalogManifestSchema, application: z.literal('new-scenario-revision'), liveDesignReplacement: z.literal(false) }).strict(),
   invoke: async raw => {

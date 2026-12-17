@@ -79,7 +79,7 @@ const scenarioAuthoringPackSchema = z.object({
   configSchema: z.record(z.string(), z.unknown()),
   configDefaults: z.record(z.string(), z.unknown()),
   configFields: z.array(authoringFieldSchema),
-  configuration: z.object({ beforeStart: z.string().min(1), liveChanges: z.string().min(1), requiresNewRevision: z.string().min(1) }).strict().optional(),
+  configuration: z.object({ beforeStart: z.string().min(1), liveChanges: z.string().min(1), needsArranging: z.string().min(1) }).strict().optional(),
   itemTypes: z.array(authoringItemTypeSchema),
 }).strict()
 

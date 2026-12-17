@@ -56,7 +56,7 @@ export const initialGround: WeatherSurface = {
 }
 export const weatherPackConfigSchema = z
   .object({
-    gridResolution: z.number().int().min(0).max(11).default(8).describe('H3 ground-cell resolution (dimensionless index). Higher resolution increases cell work. Fixed for a Run; change through a new Scenario Revision and Run.'),
+    gridResolution: z.number().int().min(0).max(11).default(8).describe('H3 ground-cell resolution (dimensionless index). Higher resolution increases cell work. Fixed while a scene plays; change it in the scene\'s arrangement, which takes effect when the scene begins again.'),
     atmosphere: weatherAtmosphereSchema.default(backgroundAtmosphere),
     surface: weatherSurfaceSchema.default(initialGround),
   })

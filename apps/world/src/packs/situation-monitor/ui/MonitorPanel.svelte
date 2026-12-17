@@ -49,21 +49,23 @@
   function search() { offset = 0; void refresh() }
   async function save() {
     if (!edited || editRevision === null) return
-    try { await invokeSituation('configuration.replace', { expectedRevision: editRevision, config: edited }, { simulationRunId }); edited = null; editRevision = null; notice = 'Saved to this Run. The reusable Scenario is unchanged.'; await refresh() }
+    try { await invokeSituation('configuration.replace', { expectedRevision: editRevision, config: edited }, { simulationRunId }); edited = null; editRevision = null; notice = 'Saved to this scene as it plays now. Its arrangement is unchanged.'; await refresh() }
     catch (cause) { error = String(cause) }
   }
   async function refreshSource(id: string) {
     try { await invokeSituation('source.refresh', { sourceId: id }, { simulationRunId }); await refresh() } catch (cause) { error = String(cause) }
   }
   async function saveScenario() {
-    if (!status || !confirm('Save this scene with its source and watched-area configuration as a new scene of its own? Its other settings are kept, and this scene is unchanged.')) return
+    if (!status || !confirm('Make these sources and watched areas part of this scene\'s arrangement? A Reset then begins it with them.')) return
     savingScenario = true; error = ''; notice = ''
     try {
-      const current = await invokeWorld<{ source: ScenarioDefinition }>('world.simulation-run.scenario-source', {}, { simulationRunId })
-      if (!current.source.packs.some(pack => pack.id === 'situation-monitor')) throw new Error('Situation Monitor was removed from the Scenario. Add it in the editor before saving Run settings.')
+      const response = await fetch(`/api/workspaces/${encodeURIComponent(workspaceId)}/world/simulation-runs/${encodeURIComponent(simulationRunId)}/arrangement`, { cache: 'no-store' })
+      const current = await response.json() as { source?: ScenarioDefinition; arranged?: string; error?: { message?: string } }
+      if (!response.ok || !current.source || !current.arranged) throw new Error(current.error?.message ?? `Request failed: ${response.status}`)
+      if (!current.source.packs.some(pack => pack.id === 'situation-monitor')) throw new Error('Situation Monitor is not part of this scene\'s arrangement. Add it in the editor first.')
       const source = { ...current.source, packs: current.source.packs.map(pack => pack.id === 'situation-monitor' ? { ...pack, config: status!.config } : pack) }
-      await invokeWorld('world.scenario.create', { source })
-      notice = 'Saved as a new scene of its own, at its beginning. This scene is unchanged.'
+      await invokeWorld('world.simulation-run.arrange', { source, arranged: current.arranged }, { simulationRunId })
+      notice = 'Saved to this scene\'s arrangement: a Reset begins it with these sources.'
     } catch (cause) { error = String(cause) }
     finally { savingScenario = false }
   }
@@ -100,7 +102,7 @@
   {#if status && tab === 'sources'}
     <SourceEditor config={edited ?? status.config} {workspaceId} {mapView} onchange={value => { if (editRevision === null) editRevision = status!.revision; edited = value as SituationConfig; notice = '' }} />
     {#if edited}<div class="row"><button onclick={save}>Save Run configuration</button><button onclick={() => { edited = null; editRevision = null }}>Discard changes</button></div>{/if}
-    <button onclick={saveScenario} disabled={savingScenario || edited !== null}>{savingScenario ? 'Saving…' : 'Save sources as a new scene'}</button>
+    <button onclick={saveScenario} disabled={savingScenario || edited !== null}>{savingScenario ? 'Saving…' : 'Save sources to this scene'}</button>
     <details><summary>Execution lifetime</summary><p>Collection runs while this Run is loaded. Without viewers or API activity, the normal idle-unload policy applies. Background execution lasts until disabled, unloaded or the service restarts; it is not a permanent scheduled monitor.</p><div class="row"><button onclick={() => background(true)}>Keep running without viewers</button><button onclick={() => background(false)}>Use normal idle policy</button></div></details>
     <h3>Collection status</h3>
     {#each status.sources as source}<article><strong>{status.config.sources.find(item => item.id === source.sourceId)?.name}</strong><p>{source.state} · {source.recordCount} retained records</p><small>Last success: {source.lastSuccessAt ? new Date(source.lastSuccessAt).toLocaleString() : 'Never'}<br />Next eligible request: {source.nextAttemptAt ? new Date(source.nextAttemptAt).toLocaleString() : '—'}</small>{#if source.error}<p role="alert">{source.error}</p>{/if}<button disabled={source.state === 'paused'} onclick={() => refreshSource(source.sourceId)}>Request refresh</button></article>{/each}

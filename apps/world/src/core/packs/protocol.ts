@@ -433,7 +433,7 @@ export interface PackScenarioAuthoringContribution {
   readonly configuration?: {
     readonly beforeStart: string
     readonly liveChanges: string
-    readonly requiresNewRevision: string
+    readonly needsArranging: string
   }
   readonly configFields?: ReadonlyArray<PackScenarioAuthoringField>
   readonly itemTypes: ReadonlyArray<PackScenarioAuthoringItemType>

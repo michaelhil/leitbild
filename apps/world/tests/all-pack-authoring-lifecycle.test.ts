@@ -77,10 +77,9 @@ test('all seven owner selections survive discovered schema, preview, making a sc
     expect(made).toMatchObject({ status: 201 })
     const run = await registry.load(made.body.result.scene.id); await run.setClock({ paused: true })
     const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }
-    const read = await invoke('world.simulation-run.scenario-source', {}, 'human', { resource })
-    expect(read.status).toBe(200)
+    const read = { source: (await registry.arrangement(run.id))! }
     // Advanced JSON fields do not pass through specialized forms.
-    expect([...read.body.result.source.packs].sort((a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id))).toEqual([...source.packs].sort((a, b) => a.id.localeCompare(b.id)))
+    expect([...read.source.packs].sort((a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id))).toEqual([...source.packs].sort((a, b) => a.id.localeCompare(b.id)))
     const reads = [
       ['drone', 'world.drone.scene', {}],
       ['weather', 'world.weather.describe', {}], ['situation-monitor', 'world.situation-monitor.status', {}],

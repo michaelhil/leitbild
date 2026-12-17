@@ -131,7 +131,7 @@ describe('Simulation Run registry', () => {
       const restrictedObject = source.snapshot().objects[0]!
       await source.setAgentRestrictions(
         { id: 'actor:test-operator' as ActorId, label: 'Test Operator', role: 'operator' },
-        { operationIds: ['world.simulation-run.scenario-source'], objects: [{ objectId: restrictedObject.id, deny: ['inspect'] }] },
+        { operationIds: ['world.simulation-run.rename'], objects: [{ objectId: restrictedObject.id, deny: ['inspect'] }] },
         0,
       )
       const sourceBefore = structuredClone(source.snapshot())
@@ -520,7 +520,11 @@ describe('Simulation Run registry', () => {
     await expect(registry.load(id)).rejects.toThrow(`Simulation Run not found: ${id}`)
   })
 
-  test('fails visibly for a corrupt snapshot instead of resetting it', async () => {
+  // A now that no longer fits begins again from its beginning, and its first event says why (the detail is logged).
+  const begunAgain = (runtime: SimulationRunRuntime, why: string) =>
+    expect(runtime.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: `Begun again: ${why}` })
+
+  test('a now whose snapshot cannot be read begins again', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const firstRegistry = createRegistry(dataDir, workspaceId)
@@ -529,12 +533,7 @@ describe('Simulation Run registry', () => {
     await firstRegistry.close(id)
     await writeFile(join(simulationRunDir(dataDir, workspaceId, id), 'now', 'snapshot.json'), '{', 'utf8')
 
-    const secondRegistry = createRegistry(dataDir, workspaceId)
-    await expect(secondRegistry.load(id)).rejects.toThrow('Simulation Run snapshot is unreadable')
-    expect(await secondRegistry.listKnown()).toEqual([expect.objectContaining({
-      id,
-      loadError: expect.any(String),
-    })])
+    begunAgain(await createRegistry(dataDir, workspaceId).load(id), 'this release cannot take up its saved state')
   })
 
   test('a scene of one\'s own is listed by its label, without compiling it', async () => {
@@ -552,7 +551,7 @@ describe('Simulation Run registry', () => {
     })])
   })
 
-  test('fails visibly when the Pack versions its now began with are unavailable', async () => {
+  test('a now begun with other Pack versions begins again', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const firstRegistry = createRegistry(dataDir, workspaceId)
@@ -568,7 +567,7 @@ describe('Simulation Run registry', () => {
     began.packs[0].version = '99.0.0'
     await writeFile(beganPath, `${JSON.stringify(began, null, 2)}\n`, 'utf8')
 
-    await expect(createRegistry(dataDir, workspaceId).load(id)).rejects.toThrow('Pack version mismatch')
+    begunAgain(await createRegistry(dataDir, workspaceId).load(id), 'it was saved by other versions of its plugins or engines')
   })
 
   test('rejects cross-run interaction signals', async () => {
@@ -594,7 +593,7 @@ describe('Simulation Run registry', () => {
     }
   })
 
-  test('rejects an event log containing another run id', async () => {
+  test('a now whose event log names another scene begins again', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const firstRegistry = createRegistry(dataDir, workspaceId)
@@ -614,8 +613,7 @@ describe('Simulation Run registry', () => {
       'utf8',
     )
 
-    await expect(createRegistry(dataDir, workspaceId).load(id))
-      .rejects.toThrow('event log simulation run mismatch')
+    begunAgain(await createRegistry(dataDir, workspaceId).load(id), 'this release cannot take up its saved state')
   })
 })
 

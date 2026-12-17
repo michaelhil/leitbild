@@ -132,7 +132,7 @@ export const aiRoleRunRefusal = (): RoleGateRefusal =>
 /**
  * Run-scoped Host-broker Capabilities a person may call in a role Run without
  * a role, because the Host carries none: the honour clock, copy, rename,
- * delete and the pinned Scenario source (authoring material outside play).
+ * delete and arranging (authoring outside play).
  */
 export const roleRunOpenCapabilityIds: ReadonlySet<string> = new Set([
   'world.simulation-run.execution.read',
@@ -141,7 +141,7 @@ export const roleRunOpenCapabilityIds: ReadonlySet<string> = new Set([
   'world.simulation-run.copy',
   'world.simulation-run.rename',
   'world.simulation-run.delete',
-  'world.simulation-run.scenario-source',
+  'world.simulation-run.arrange',
 ])
 
 /** Run controls a role Run does not offer: AI restrictions and Inspect. */

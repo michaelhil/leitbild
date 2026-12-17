@@ -14,7 +14,7 @@ const output = z.object({
 
 export const processPlantWorkspaceCapabilities: ReadonlyArray<PackWorkspaceCapability> = [{
   id: 'world.process-plant.models.describe', title: 'Describe Process Plant model choices',
-  description: 'Pre-run model parameters, units, required values and compatible operating points/automation. Optional modelRef selects one exact supported model. Reads owning definitions only; starts no Run or solver. Author selections in the plant item, not Pack configuration. Model/topology replacement requires a new Scenario Revision and Run; runtime control actions are separate capabilities.',
+  description: 'Pre-run model parameters, units, required values and compatible operating points/automation. Optional modelRef selects one exact supported model. Reads owning definitions only; starts no Run or solver. Author selections in the plant item, not Pack configuration. Model/topology replacement is a change to the scene\'s arrangement and takes effect when it begins again; runtime control actions are separate capabilities.',
   kind: 'query', risk: 'read', idempotent: true, input, output,
   invoke: async raw => {
     const { modelRef } = input.parse(raw), catalog = processPlantDefinitionCatalog()

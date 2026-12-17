@@ -18,7 +18,7 @@ test('selected semantic discovery keeps broad tiers compact and reports owner li
   for (const pack of catalog.packs) {
     const selected = { ...catalog, packs: [pack], commands: [] }
     const semantic = describeScenarioAuthoring(selected, 'semantic') as any
-    expect(semantic.packs[0].configuration).toMatchObject({ beforeStart: expect.any(String), liveChanges: expect.any(String), requiresNewRevision: expect.any(String) })
+    expect(semantic.packs[0].configuration).toMatchObject({ beforeStart: expect.any(String), liveChanges: expect.any(String), needsArranging: expect.any(String) })
     expect(semantic.packs[0].schema).toEqual(pack.configSchema)
     const compact = describeScenarioAuthoring(selected, 'catalog') as any
     expect(compact.packs[0]).not.toHaveProperty('configuration')
@@ -66,7 +66,7 @@ test('owned pre-run model and exact Design capabilities work through the publish
       const plant = await invoke('world.process-plant.models.describe', {}, actor)
       expect(plant.status).toBe(200)
       expect(plant.body.result.liveModelReplacement).toBe(false)
-      expect(plant.body.result.models[0].parameters.properties.loopCount).toMatchObject({ minimum: 2, maximum: 6, description: expect.stringContaining('new Scenario Revision') })
+      expect(plant.body.result.models[0].parameters.properties.loopCount).toMatchObject({ minimum: 2, maximum: 6, description: expect.stringContaining("scene's arrangement") })
       expect(plant.body.result.models[0].description).not.toContain('Validated')
       const designs = await invoke('world.physical-layout.designs.list', {}, actor)
       expect(designs.status).toBe(200)

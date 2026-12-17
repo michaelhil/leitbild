@@ -40,7 +40,7 @@ export const physicalLayoutPack: WorldPack = {
     configuration: {
       beforeStart: "Pack configuration is intentionally empty. Discover world.physical-layout.designs.list then design.describe. A Scenario item names its Design by id only ({ id }); it takes the current revision when the Scenario begins. Bind every required member role to an admitted object with the exact required model, the same digest of what the layout reads of it (subject and connection identities, ends and locations; not its numbers) and geography. Bearing is in degrees. The manifest reports correspondence/source/compiler pins.",
       liveChanges: "No live Design/source/correspondence replacement capability is supported. Layout inspection and rendering read its retained admitted Design and operational owner; they do not own or advance owner physics.",
-      requiresNewRevision: "Changing Design, membership, placement or correspondence requires a new Scenario Revision and Run. Current Runs retain their source, binding and compiler identity. An unknown Design id is refused.",
+      needsArranging: "Changing Design, membership, placement or correspondence is a change to the scene's arrangement and takes effect when it begins again. Current Runs retain their source, binding and compiler identity. An unknown Design id is refused.",
     }, itemTypes: [{
     id: 'site-layout', label: 'Physical site layout',
     description: 'A physical Design, named by id, bound to its declared owner and related member roles. The Run retains the revision admitted when it began.',

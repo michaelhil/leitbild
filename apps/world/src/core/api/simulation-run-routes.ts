@@ -1,5 +1,6 @@
 import { isQueryReadRefusal } from '../../simulation/query-read-policy.ts'
 import { sharedScreensStatus } from '../simulation-runs/shared-screens.ts'
+import { arrangedDigest } from '../scenes/stored.ts'
 import { sourceDocumentPathSchema,sourceRevisionSchema,type AccessContext } from '@leitbild/contracts'
 import { z } from 'zod'
 import { actorIdSchema,clientIdSchema,interactionEndpointSchema,interactionSignalSchema,isSideView,nowIso,objectIdSchema,procedureIdSchema,procedureSourceIdSchema,runRolesOf,simulationRunIdSchema,type CompiledScenario,type InteractionSignal,type RoleSees,type SimulationRunId } from '../model/index.ts'
@@ -30,11 +31,13 @@ export interface SimulationRunRouteConfig {
 
 /**
  * Run routes a screen may use in a role Run before it holds a role: presence
- * (the role picker reads it), copy and delete. Every other Run route carries
- * the screen's role set in the `roles` query parameter.
+ * (the role picker reads it), copy, delete and the arrangement (the Builder's,
+ * authoring outside play). Every other Run route carries the screen's role set
+ * in the `roles` query parameter.
  */
 const isOpenRunRoute = (method: string, suffix: string): boolean =>
   (method === 'GET' && suffix === '/presence')
+  || (method === 'GET' && suffix === '/arrangement')
   || (method === 'POST' && suffix === '/copies')
   || (method === 'DELETE' && suffix === '')
 
@@ -269,6 +272,17 @@ const handleSimulationRunApiInner = async (
     })
   }
 
+  // The scene's arrangement in a Scenario source's words, with the digest an arrange names: the Builder's. Read from
+  // the stored scene; never loads it.
+  const arrangementMatch = pathname.match(/^\/simulation-runs\/([^/]+)\/arrangement$/)
+  if (arrangementMatch && req.method === 'GET') {
+    const simulationRunId = simulationRunIdSchema.parse(decodeURIComponent(arrangementMatch[1] ?? ''))
+    const stored = await config.registry.storedScene(simulationRunId)
+    const source = await config.registry.arrangement(simulationRunId)
+    if (stored === null || source === undefined) return apiError(404, 'simulation_run_not_found', 'simulation run not found')
+    return json({ source, arranged: arrangedDigest(stored) })
+  }
+
   const simulationRunMatch = pathname.match(/^\/simulation-runs\/([^/]+)$/)
   if (simulationRunMatch && req.method === 'GET') {
     const simulationRunId = simulationRunIdSchema.parse(decodeURIComponent(simulationRunMatch[1] ?? ''))
@@ -498,7 +512,7 @@ export const handleSimulationRunApi = async (
   let release: (() => void) | undefined
   try {
     const match = url.pathname.match(/\/world\/simulation-runs\/([^/]+)(?:\/|$)/)
-    if (match && req.method !== 'DELETE' && !url.pathname.endsWith('/reset') && !url.pathname.endsWith('/presence')) release = config.registry.acquireLease(simulationRunIdSchema.parse(decodeURIComponent(match[1]!)), 'api')
+    if (match && req.method !== 'DELETE' && !url.pathname.endsWith('/reset') && !url.pathname.endsWith('/presence') && !url.pathname.endsWith('/arrangement')) release = config.registry.acquireLease(simulationRunIdSchema.parse(decodeURIComponent(match[1]!)), 'api')
     return await handleSimulationRunApiInner(req, url, config)
   } catch (err) {
     if (err instanceof Error && err.message.startsWith('Simulation Run not found:')) return apiError(404, 'simulation_run_not_found', 'simulation run not found')

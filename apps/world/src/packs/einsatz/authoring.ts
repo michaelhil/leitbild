@@ -34,7 +34,7 @@ export const einsatzAuthoring: PackScenarioAuthoringContribution = {
   configuration: {
     beforeStart: "Declare unitTypes, taskTemplates, priorities (highest first), counted load classes, properties, groups and lexicon before authoring unit/task references. Units reference unitType; tasks reference template and may name a priority. A type that does not move is a site: give it receiving. Durations and rates use their owning schema units. Once groups exist, non-public units require a group; in a Scenario with sides, a group's side must agree with its units'. Load is counted per declared load class; the configuration defines its meaning.",
     liveChanges: "The world.einsatz command schemas give units plans (world.einsatz.unit.order), remove a stop, undo an order, return a unit to base, adjust properties, create and close tasks and open or close sites; world.einsatz.situation shows what is running. An open Run declares no roles or sides: any caller, an AI agent included, commands every unit. A Run that declares roles refuses AI callers.",
-    requiresNewRevision: "Replacing unit/task type definitions, priorities, lexicon, groups, sides or role declarations requires a new Scenario Revision and Run. Runtime commands do not hot-replace the configuration language or admitted role picture.",
+    needsArranging: "Replacing unit/task type definitions, priorities, lexicon, groups, sides or role declarations is a change to the scene's arrangement and takes effect when it begins again. Runtime commands do not hot-replace the configuration language or admitted role picture.",
   },
   itemTypes: [
     {

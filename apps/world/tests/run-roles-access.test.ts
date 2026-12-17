@@ -96,8 +96,10 @@ describe('Role Runs through the Host broker', () => {
     }
     expect((await invoke(workspaces, workspaceId, 'world.simulation-run.execution.read', { actor: 'human', run })).status).toBe(200)
     expect((await invoke(workspaces, workspaceId, 'world.simulation-run.execution.set', { actor: 'human', run, input: { playback: 'paused' } })).status).toBe(200)
-    expect((await invoke(workspaces, workspaceId, 'world.simulation-run.scenario-source', { actor: 'human', run })).status).toBe(200)
-    expect((await invoke(workspaces, workspaceId, 'world.simulation-run.rename', { actor: 'human', run, input: { name: 'Exercise one', expectedTitle: 'Role Run' } })).status).toBe(200)
+    const scenes = (await workspaces.getOrLoad(workspaceId)).simulationRuns
+    const arranged = (await scenes.summary(run)).arranged!
+    expect((await invoke(workspaces, workspaceId, 'world.simulation-run.arrange', { actor: 'human', run, input: { source: { ...(await scenes.arrangement(run))!, title: 'Role Run, arranged' }, arranged } })).status).toBe(200)
+    expect((await invoke(workspaces, workspaceId, 'world.simulation-run.rename', { actor: 'human', run, input: { name: 'Exercise one', expectedTitle: 'Role Run, arranged' } })).status).toBe(200)
     const copied = await invoke<{ result: { id: SimulationRunId } }>(workspaces, workspaceId, 'world.simulation-run.copy', { actor: 'human', run })
     expect(copied.status).toBe(201)
     expect((await invoke(workspaces, workspaceId, 'world.simulation-run.delete', { actor: 'human', run: copied.body.result.id })).status).toBe(200)

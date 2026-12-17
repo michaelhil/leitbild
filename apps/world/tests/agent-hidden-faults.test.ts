@@ -14,8 +14,8 @@ guardPlantTests()
 
 // D-88 and D13 ("hide the script"), for the AI actor only: an injected fault's command and its result are withheld
 // from journal reads (changes, wait), counted without content; a Scenario's timeline is withheld from the Run's
-// inspection, refused with the scene's source, and left out of a prepared scene's source and inspection. People, the
-// instructor among them, keep every view.
+// inspection and left out of a prepared scene's source and inspection, and an AI arranges a scene without touching it.
+// People, the instructor among them, keep every view.
 
 let workspaces: WorldWorkspaceRuntimeRegistry
 let dataDir: string
@@ -96,12 +96,18 @@ describe('a Scenario\'s script is hidden from AI callers (D13)', () => {
     expect(sections(await invoke('world.simulation-run.inspect', { actor: 'human' }))).toContain('timeline')
   })
 
-  test('the scene\'s source is refused to an AI caller; a person reads it with its timeline', async () => {
-    const ai = await invoke('world.simulation-run.scenario-source', { actor: 'ai' })
-    expect([ai.status, ai.body.error.code]).toEqual([403, 'scenario_script_hidden'])
-    const person = await invoke('world.simulation-run.scenario-source', { actor: 'human' })
-    expect(person.status).toBe(200)
-    expect(person.body.result.source.timeline.cues.map((cue: { id: string }) => cue.id)).toEqual(['scripted-leak'])
+  test('an AI caller arranges what is placed: the timeline stays as it is, unseen, and a source carrying one is refused', async () => {
+    const scenes = (await workspaces.getOrLoad(workspaceId)).simulationRuns
+    const source = (await scenes.arrangement(run))!
+    const { timeline: _timeline, ...placed } = source
+    const identity = (await invoke('world.simulation-run.inspect', { actor: 'ai' })).body.result.sections.find((section: { id: string }) => section.id === 'identity')
+    const arranged = identity.data.arranged as string
+    const refused = await invoke('world.simulation-run.arrange', { actor: 'ai', input: { source, arranged } })
+    expect([refused.status, refused.body.error.code]).toEqual([403, 'scenario_script_hidden'])
+    const renamed = await invoke('world.simulation-run.arrange', { actor: 'ai', input: { source: { ...placed, title: 'Plant with a leak' }, arranged } })
+    expect(renamed.status).toBe(200)
+    expect(await scenes.arrangement(run)).toEqual({ ...source, title: 'Plant with a leak' })
+    expect(source.timeline?.cues.map(cue => cue.id)).toEqual(['scripted-leak'])
   })
 
   test('a prepared scene\'s source and inspection come without the timeline for an AI caller; a person\'s with it', async () => {

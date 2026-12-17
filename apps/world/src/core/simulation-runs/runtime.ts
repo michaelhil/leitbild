@@ -189,6 +189,8 @@ export const createSimulationRunRuntime = async (config: {
   readonly startPaused?: boolean
   readonly restoredEvents?: ReadonlyArray<SimulationRunEvent>
   readonly initialSeq?: number
+  /** A now begun again because the saved one no longer fitted: its first event, simulationRun.reset, says why. */
+  readonly begunAgainBecause?: string
   readonly scenario: {
     readonly id: string
     readonly startsAt: IsoTimestamp
@@ -1332,6 +1334,13 @@ export const createSimulationRunRuntime = async (config: {
     scenarioRunner?.start()
   }
 
+  if (config.begunAgainBecause !== undefined) {
+    const reason = config.begunAgainBecause
+    await publishOneGenerated(() => ({
+      id: eventId(), simulationRunId: config.id, seq: ++seq, at: nowIso(), provenance: { source: 'system' },
+      type: 'simulationRun.reset', previousSeq: state.snapshot().seq, scenarioId: config.scenario.id, reason,
+    }))
+  }
   if (config.scenario.timeline && state.snapshot().scenario?.timeline) {
     await runDueScenarioCues()
     startScenarioRunner()

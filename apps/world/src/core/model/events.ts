@@ -93,6 +93,8 @@ export type SimulationRunEvent =
       readonly previousSeq: number
       readonly previousScenarioId?: string
       readonly scenarioId?: string
+      /** Why the scene began again when nobody asked: its saved now no longer fitted (another engine or plugin, a refused state). */
+      readonly reason?: string
     })
   | (EventEnvelopeBase & {
       readonly type: 'procedure.run.started'
@@ -197,6 +199,7 @@ export const simulationRunEventSchema = z.discriminatedUnion('type', [
     previousSeq: z.number().int().nonnegative(),
     previousScenarioId: z.string().min(1).optional(),
     scenarioId: z.string().min(1).optional(),
+    reason: z.string().min(1).optional(),
   }),
   eventBaseSchema.merge(procedureRunStartedEventSchema),
   eventBaseSchema.merge(procedureStepUpdatedEventSchema),
