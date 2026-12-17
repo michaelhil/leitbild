@@ -3490,3 +3490,10 @@ longer has goes from the scene, that alone, and is said.
 - The owner listened and rejected them ("they all sound like white noise or musical instruments"), then: "defer sound work". The merge of
   the blows, scrape, breath and the readings behind them is reverted on this branch; the loader keeps the sounds it had. Kept for later on
   branch `loader-sounds`; why and what next: [sound and voice of a driven machine](50-implementation/sound-and-voice.md).
+
+## 2026-12-17 · Wheel loader: the simple way released (3663ce9), seen on the public site
+
+- Released on the owner's "Yes, release" after a full check without a failure (96 checks, 36 min). Live at 18:38 UTC as 3663ce9.
+- Seen from outside as a first-time guest at `synergon.mightwork.ai/components/#wheel-loader?tab=run`: the line stays simple through
+  W, W+A, I and 1 (9.8 km/h with W+A), the two round sticks, the brake, the four pictures and the camera button show.
+- Not yet tried by a person on a phone or a tablet with touch.
