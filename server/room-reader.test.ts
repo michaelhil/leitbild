@@ -13,7 +13,7 @@ import { contentShapeOk, LIVE, type SceneContent } from "../shared/room-content.
 import { FLOOR, type SceneDoc } from "../shared/scene.ts";
 import { createRoomApi } from "./room-api.ts";
 import { newRoom, parseRoom, recordOf, storedRecord, roomCommand, type RoomRecord } from "./room-model.ts";
-import { packageScene } from "./project-package.ts";
+import { unpacked } from "./project-package.ts";
 import { wayBack } from "./scene-back.ts";
 
 function release(asset: string, member: string, station: boolean): RoomRelease {
@@ -141,8 +141,9 @@ test("a scene with a malformed content block opens, edits and keeps the block; a
   expect((await at.room(ws, "undo")).undone).toBe(opened.version + 1);
   expect((await at.room(ws, "undo")).undone).toBe(opened.version);
   expect("content" in (await at.state(ws))).toBe(false);
-  // the project file's strict reader takes the scene of parts as a package carries it
-  expect(() => packageScene({ ...structuredClone(opened), content: malformed })).toThrow("Invalid live screen content");
+  // a project file's scene is read as a stored one is: content this release cannot read is kept as it was found
+  const { arranged, told } = newRoom("7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f71", "Reader", catalog);
+  expect(unpacked(arranged, { ...told, unread: { content: malformed } }).told.unread).toEqual({ content: malformed });
 });
 
 test("export, import, named version, assessment save and replay of a scene with lighting and content", async () => {
@@ -157,7 +158,7 @@ test("export, import, named version, assessment save and replay of a scene with 
   expect(exported.lighting.ceiling.countX).toBe(4);
   expect(exported.content).toEqual(blockB);
   expect(unpack(pkg.project.versions[0]).content as unknown).toEqual(blockB);
-  expect(pkg.project.assessment.runs[0].inputs.scene.lighting.lamps.colour).toBe("#ffcc88");
+  expect(unpack(pkg.project.assessment.runs[0].inputs.scene).lighting!.lamps.colour).toBe("#ffcc88");
 
   const receiver = installation();
   const imported = await receiver.run("project.import", { package: pkg });

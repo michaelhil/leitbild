@@ -7,11 +7,11 @@
 import { isDeepStrictEqual } from "node:util";
 import { today, type Scene, type Thing, type Things } from "../shared/components/src/index.ts";
 import { SEATED, STANDING, type RoomCatalog, type RoomPerson, type RoomRelease } from "../shared/room.ts";
-import { toDoc, toScene, unwritten, written } from "../shared/scene-form.ts";
+import type { Written } from "../shared/scene-form.ts";
 import { catalogBuilds } from "../shared/scene-view.ts";
-import { isPerson, sceneTree, type SceneDoc } from "../shared/scene.ts";
 import { draftView, HISTORY_CLEARED, recordOf, type RoomRecord } from "./room-model.ts";
 import { answers } from "./scene-answers.ts";
+import { draftOf, writePerson, writtenOf, type Draft } from "./scene-edit.ts";
 
 /** A person's state on the person packages of the build that draws them now, their body within its limits. */
 function movePerson(p: RoomPerson, now: RoomRelease | undefined, catalog: RoomCatalog, lost: string[]): RoomPerson["state"] {
@@ -43,31 +43,32 @@ function unbuilt(scene: Scene, releases: readonly RoomRelease[]): Scene {
   return changed ? { ...scene, parts } : scene;
 }
 
-/** A scene of parts read with the library of today (the same object when nothing of it changes), and what went, a line each. */
-export function followDoc(doc: SceneDoc, catalog: RoomCatalog): { doc: SceneDoc; lost: string[] } {
-  const { scene: was, beside } = toScene(doc), scene = unbuilt(was, catalog.releases), read = today(scene, answers(catalog)), lost = [...read.lost];
-  let d = read.scene === was ? doc : structuredClone(toDoc(read.scene, beside));
-  const v = draftView(d, catalog), release = (pin: string | undefined) => catalog.releases.find(r => r.id === pin);
+/** A scene read with the library of today, and what went, a line each. `written` is `w` itself when nothing of it changes;
+ *  else a copy as it is stored (writtenOf). */
+export function followed(w: Written, catalog: RoomCatalog): { written: Written; lost: string[] } {
+  const scene = unbuilt(w.arranged, catalog.releases), read = today(scene, answers(catalog)), lost = [...read.lost];
+  const now: Written = read.scene === w.arranged ? w : { arranged: read.scene, told: w.told };
+  const v = draftView(now, catalog), release = (pin: string | undefined) => catalog.releases.find(r => r.id === pin);
+  let d: Draft | undefined = now === w ? undefined : draftOf(now);
   for (const p of v.people) {
     const state = movePerson(p, release(p.stand?.release ?? p.sit?.release ?? v.byId.get(p.seat ?? "")?.release), catalog, lost);
     if (state === p.state) continue;
-    if (d === doc) d = structuredClone(doc);
-    const part = sceneTree(d).parts.get(p.id)!.part as unknown as SceneDoc["parts"][string];
-    if (isPerson(part)) part.state = structuredClone(state);
+    d ??= draftOf(now);
+    writePerson(d.arranged, { ...p, state: structuredClone(state) });
   }
-  return { doc: d, lost };
+  return { written: d ? writtenOf(d) : w, lost };
 }
 
 /** A stored record read with the library of today: the same record when nothing of its scene changes; else the scene as one
  *  new revision whose history begins there (owner, 2026-12-10: no edit before it can be undone, its names may have gone), with
  *  one entry that says when, and what went. `at`: when this release began. */
 export function follow(record: RoomRecord, catalog: RoomCatalog, at: string): RoomRecord {
-  const was = unwritten(record), { doc, lost } = followDoc(was, catalog);
-  return doc === was ? record : cleared(doc, lost, at);
+  const { written: now, lost } = followed(record, catalog);
+  return now === record ? record : cleared(now, lost, at);
 }
-/** A scene of parts that the library of today changed, as a record: one revision on from `doc`'s, whose history is the one entry
- *  that says when, and what went. */
-export function cleared(doc: SceneDoc, lost: readonly string[], at: string): RoomRecord {
-  const version = doc.version + 1;
-  return recordOf(written({ ...doc, version }), [{ version, command: "builds.current", key: "builds", cleared: { at, ...(lost.length && { lost: [...lost] }), note: HISTORY_CLEARED } }], version - 1);
+/** A scene that the library of today changed, as a record: one revision on from its own, whose history is the one entry that
+ *  says when, and what went. */
+export function cleared({ arranged, told }: Written, lost: readonly string[], at: string): RoomRecord {
+  const version = told.version + 1;
+  return recordOf({ arranged, told: { ...told, version } }, [{ version, command: "builds.current", key: "builds", cleared: { at, ...(lost.length && { lost: [...lost] }), note: HISTORY_CLEARED } }], version - 1);
 }

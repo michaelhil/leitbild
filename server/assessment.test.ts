@@ -4,10 +4,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { bindScene,evaluateFinding,initialSettings,runView,type AssessmentAttachment,type Rule,type RunInputs } from "../shared/assessment.ts";
 import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.ts";
-import type { AssetPart, PersonPart, SceneDoc } from "../shared/scene.ts";
+import type { Written } from "../shared/scene-form.ts";
 import { assessmentCommand,evaluate,parseAssessmentRules,validateAssessmentAttachment } from "./assessment.ts";
 import { newRoom } from "./room-model.ts";
-import { unwritten } from "../shared/scene-form.ts";
+import { draftOf, writtenOf } from "./scene-edit.ts";
 
 const entry=readFileSync(resolve(import.meta.dir,"../wiki/85-standards/workstation-screening.md"),"utf8");
 const rules=parseAssessmentRules(entry),screen=rules.find(r=>r.measure==="eye-display")!;
@@ -20,19 +20,26 @@ function asset(asset:string,member:string,station:boolean):RoomRelease {
 const station=asset("console","S_mon_screen",true), display=asset("panel","D_screen_center",false);
 const catalog:RoomCatalog={editions:NO_EDITIONS,releases:[station,display],point:i=>i.release===station.id?[.6,0,1]:[0,0,1],eye:()=>[0,0,1]};
 catalog.editions = testEditions(catalog);   // one release per build: what each component offers
-// the scene of parts: a station with its seated operator and a detached display
-const part=(r:RoomRelease,label:string,x:number,parts?:AssetPart["parts"]):AssetPart=>({is:r.asset+"@1",label,at:{pos:[x,2,0],turn:0,frame:"D_floor"},pose:{},...(parts&&{parts})});
-const operator:PersonPart={kind:"person",label:"Operator",state:{sex:"female",style:"clay",tone:"light",glasses:false,headset:false,preset:"Fixture",body:{},posture:"operating"}};
+// the scene: a station with its seated operator and a detached display
+type T=Record<string,any>;
+const part=(r:RoomRelease,label:string,x:number,parts?:T):T=>({is:r.asset,label,at:{pos:[x,2,0],turn:0,frame:"D_floor"},...(parts&&{parts})});
+const operator:T={is:"person",label:"Operator",set:{sex:"female",style:"clay",tone:"light",glasses:false,headset:false,preset:"Fixture",body:{},posture:"operating"}};
+/** An empty room with these things beside it, as it is stored. */
+function room(things:T):Written {
+  const d=draftOf(newRoom("22789024-3caa-409a-bccc-ea03966308f7","Test fixture",catalog));
+  Object.assign(d.arranged.parts,structuredClone(things));
+  return writtenOf(d);
+}
 function fixture() {
-  const doc=unwritten(newRoom("22789024-3caa-409a-bccc-ea03966308f7","Test fixture",catalog));
-  const scene:SceneDoc={...doc,
-    parts:{...doc.parts,station:part(station,"Station",2,{operator}),detached:part(display,"Detached display",2.5)}};
+  const scene=room({station:part(station,"Station",2,{operator}),detached:part(display,"Detached display",2.5)});
   const settings={...initialSettings,jurisdiction:"us-general-industry",task:"seated-display-reading",exitAccess:"yes"} as const;
   const inputs:RunInputs={scene:structuredClone(scene),settings,rules,bindings:bindScene(runView(scene,catalog),catalog),evidence:[],observation:""};
   return inputs;
 }
-const person=(s:SceneDoc)=>(s.parts.station as AssetPart).parts!.operator!;
-const placed=(s:SceneDoc,id:string)=>s.parts[id] as AssetPart;
+/** A scene's things, as a test changes them by hand. */
+const things=(s:Written)=>s.arranged.parts as T;
+const person=(s:Written)=>things(s).station.parts.operator;
+const placed=(s:Written,id:string)=>things(s)[id];
 test("independent synthetic 0.50 m minimum and desk-at-ankle counterexample",()=>{
   const inputs=fixture(), mounted=inputs.bindings[0],detached=inputs.bindings[1];
   const synthetic:Rule={...screen,id:"fixture.synthetic",minimum:.5,maximum:undefined};
@@ -57,9 +64,9 @@ test("source checks, excluded tasks, unknowns, unsupported posture, missing role
   expect(result().status).toBe("open");
   inputs.settings.task="unknown";expect(result().reason).toContain("Confirm");
   inputs.settings.task="other";expect(result().status).toBe("excluded");
-  inputs.settings.task="seated-display-reading";person(inputs.scene).state.posture="RELAXED_STAND";
+  inputs.settings.task="seated-display-reading";person(inputs.scene).set.posture="RELAXED_STAND";
   expect(result().reason).toContain("operating posture");
-  person(inputs.scene).state.posture="operating";delete binding.roles.eye;expect(result().reason).toContain("Missing role: eye");
+  person(inputs.scene).set.posture="operating";delete binding.roles.eye;expect(result().reason).toContain("Missing role: eye");
   const manual=rules.find(r=>r.measure==="observation")!;inputs.observation="South window reflected at noon.";
   expect(evaluateFinding(manual,inputs.bindings.at(-1)!,inputs,catalog)).toMatchObject({status:"manual",observation:inputs.observation});
   expect(()=>parseAssessmentRules(entry.replace('units = "m"','units = "cm"'))).toThrow();
@@ -87,15 +94,16 @@ test("a saved assessment is computed again on today's components without the cur
   const {scene,settings}=fixture();
   let attachment:AssessmentAttachment|undefined;
   const store={read:()=>attachment,write:(a:AssessmentAttachment)=>{attachment=a;}};
-  const command=(s:SceneDoc,id:string,args={},options={})=>assessmentCommand(s,catalog,{id,args},store,options) as any;
+  const command=(s:Written,id:string,args={},options={})=>assessmentCommand(s,catalog,{id,args},store,options) as any;
   const info=command(scene,"assessment.profiles");expect(info.profiles.length).toBe(2);
   command(scene,"assessment.configure",{...settings,expectedSettingsPin:info.settingsPin});
   const saved=command(scene,"assessment.run",{saveName:"Baseline"});
-  expect(validateAssessmentAttachment(attachment,[scene.id])).toEqual([display.id,station.id].sort());
+  expect(attachment!.schema).toBe("synergon-assessment/2");
+  expect(validateAssessmentAttachment(attachment,[scene.arranged.id])).toEqual([display.id,station.id].sort());
   const foreign=structuredClone(attachment!);placed(foreign.runs[0].inputs.scene,"station").at.pos[0]=0;
-  expect(()=>validateAssessmentAttachment(foreign,[scene.id])).toThrow();
-  const altered=structuredClone(scene);delete altered.parts.station;delete altered.parts.detached;altered.version++;
-  const again=command(altered,"assessment.replay",{id:saved.saved.id},{standardsPath:"/absent"});
+  expect(()=>validateAssessmentAttachment(foreign,[scene.arranged.id])).toThrow();
+  const altered:T=structuredClone(scene);delete altered.arranged.parts.station;delete altered.arranged.parts.detached;altered.told.version++;
+  const again=command(altered as Written,"assessment.replay",{id:saved.saved.id},{standardsPath:"/absent"});
   expect([again.report,again.same]).toEqual([saved.report,true]);
   // a library without the station: the saved run's scene follows it (the station goes), and the findings differ
   const without=assessmentCommand(scene,{...catalog,releases:[display]},{id:"assessment.replay",args:{id:saved.saved.id}},store) as {same:boolean};
@@ -107,10 +115,10 @@ test("a saved assessment is computed again on today's components without the cur
 test("the report's person and the eye of a display without its own operator are the first seated in the room's order, whatever their ids",()=>{
   // two stations, each with an operator; either may be placed first, and the one placed first has its person first
   const two=(first:"zed"|"amy")=>{
-    const {scene,settings,rules:r,evidence,observation}=fixture(), {station:_s,detached,...rest}=scene.parts;
-    const zed=part(station,"Station Z",1,{zed:{...operator,state:{...operator.state,preset:"Zed preset"}}});
-    const amy=part(station,"Station A",4,{amy:{...operator,state:{...operator.state,preset:"Amy preset"}}});
-    scene.parts=first==="zed" ? {...rest,"station-z":zed,"station-a":amy,detached:detached!} : {...rest,"station-a":amy,"station-z":zed,detached:detached!};
+    const {scene,settings,rules:r,evidence,observation}=fixture(), {station:_s,detached,...rest}=things(scene);
+    const zed=part(station,"Station Z",1,{zed:{...operator,set:{...operator.set,preset:"Zed preset"}}});
+    const amy=part(station,"Station A",4,{amy:{...operator,set:{...operator.set,preset:"Amy preset"}}});
+    (scene.arranged as T).parts=first==="zed" ? {...rest,"station-z":zed,"station-a":amy,detached} : {...rest,"station-a":amy,"station-z":zed,detached};
     const inputs:RunInputs={scene,settings,rules:r,bindings:bindScene(runView(scene,catalog),catalog),evidence,observation};
     return inputs;
   };
@@ -120,4 +128,10 @@ test("the report's person and the eye of a display without its own operator are 
     expect(evaluate(inputs,catalog).population).toBe(order==="zed" ? "Zed preset" : "Amy preset");
     expect(inputs.bindings.find(b=>b.id==="reading/detached")!.roles.eye).toEqual({part:order==="zed" ? "station-z" : "station-a",member:"eye"});
   }
+});
+test("saved assessments of an earlier format are refused with a sentence, wherever they are met, and nothing is written",()=>{
+  const {scene}=fixture(), earlier={schema:"synergon-assessment/1",settings:initialSettings,runs:[]};
+  const store={read:()=>earlier,write:()=>{throw new Error("nothing is written");}}, sentence="made by an earlier Synergon (synergon-assessment/1)";
+  for (const id of ["assessment.profiles","assessment.configure","assessment.run"]) expect(()=>assessmentCommand(scene,catalog,{id},store)).toThrow(sentence);
+  expect(()=>validateAssessmentAttachment(earlier,[scene.arranged.id])).toThrow(sentence);
 });

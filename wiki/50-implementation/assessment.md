@@ -274,7 +274,10 @@ holds that the check answers for both seats of the control-room demo.
   the scene as it was (its things name their editions, never a build) and keeps its report; a replay computes the report
   again with the library of today and says in `same` whether the findings are those it was saved with (since 2026-12-16;
   until then a run named the exact releases in a lock and was replayed only on those). The fixture was written again in the
-  shape of rooms made of parts on 2026-12-10, after a probe showed the same report as the fixture before it.
+  shape of rooms made of parts on 2026-12-10, after a probe showed the same report as the fixture before it, and again on
+  2026-12-17 in the form (`synergon-assessment/2`: a run's scene is `{arranged, told}`), after a probe showed the same scene
+  and the same report but for the inputs pin. Saved assessments of the earlier format (`synergon-assessment/1`) are
+  refused with one sentence wherever they are met (a project's runs, an imported package); nothing reads them.
 - `server/assess-measures.test.ts`, `assess-checks.test.ts`, `assess-people.test.ts`: known answers, mirrored and moved
   rooms, exactly on a limit, the drawn zone against the word at 2,000 positions, the pages' own examples.
 - `server/assess-check.test.ts`: the demo's numbers and text, arguments and refusals, public caps before the first

@@ -6,7 +6,6 @@ import { mkdirSync } from "node:fs";
 import { roomCommands } from "../shared/room-commands.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import { SCENE_FORMAT } from "../shared/scene.ts";
-import { unwritten } from "../shared/scene-form.ts";
 import { LIMITS } from "./limits.ts";
 import { NameError, isId } from "./names.ts";
 import { RateWindow } from "./http-guards.ts";
@@ -257,10 +256,10 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
         const record = read(id);
         const storage = { read: () => projects.readAssessment(id), write: (attachment: unknown) => projects.writeAssessment(id, attachment) };
         try {
-          // a saved run stores the scene of parts as it is, under its portable id (shared/assessment.ts RunInputs)
-          const scene = { ...unwritten(record), id: projects.portableId(id) };
+          // a saved run stores the scene as it is stored, under its portable id (shared/assessment.ts RunInputs)
+          const scene = { arranged: { ...record.arranged, id: projects.portableId(id) }, told: record.told };
           const result = assessmentCommand(scene,catalog,wire,storage,{ standardsPath,publicMode });
-          return {ok:true,version:scene.version,recorded:null,result};
+          return {ok:true,version:record.told.version,recorded:null,result};
         } catch (e) {
           if (!(e instanceof RoomError)) throw e;
           return { ok:false,version:record.told.version,error:e.wire() };

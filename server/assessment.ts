@@ -4,15 +4,14 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { assessmentCommands,evidenceSchema,settingsFields } from "../shared/assessment-commands.ts";
 import { check, type Schema } from "../shared/schema.ts";
-import { bindScene,EVALUATOR,evaluateFinding,initialSettings,profiles,runView,
+import { ASSESSMENT_FORMAT,bindScene,EVALUATOR,evaluateFinding,initialSettings,profiles,runView,
   type AssessmentAttachment,type AssessmentReport,type Binding,type Evidence,type ProfileInfo,type Rule,type RunInputs,type SavedRun,type Settings } from "../shared/assessment.ts";
 import { firstSeated, type RoomCatalog } from "../shared/room.ts";
-import { SCENE_FORMAT, type SceneDoc } from "../shared/scene.ts";
-import { docProblems } from "../shared/scene-rules.ts";
+import type { Written } from "../shared/scene-form.ts";
 import type { SceneView } from "../shared/scene-view.ts";
 import { fields as requireFields } from "./project-package.ts";
-import { RoomError,type RoomWire } from "./room-model.ts";
-import { followDoc } from "./scene-today.ts";
+import { parseRoom,RoomError,type RoomWire } from "./room-model.ts";
+import { followed } from "./scene-today.ts";
 
 const defaultsPath=resolve(import.meta.dir,"../wiki/85-standards/workstation-screening.md");
 const object=(v:unknown):v is Record<string,unknown>=>!!v && typeof v==="object" && !Array.isArray(v);
@@ -58,8 +57,8 @@ function rulesFor(rules:Rule[],settings:Settings) {return rules.filter(r=>r.appl
 function geometryPins(scene:SceneView) {return [...new Set(scene.assets.map(i=>i.release))].sort();}
 /** A run's scene read on this installation as every scene is, with the library of today (owner, 2026-12-16: no old builds; a
  *  saved run keeps its report, and a replay computes it again on today's components). The open scene (`live`) follows already. */
-function readRun(doc:SceneDoc,catalog:RoomCatalog,live=false):SceneView {
-  return runView(live?doc:followDoc(doc,catalog).doc,catalog);
+function readRun(scene:Written,catalog:RoomCatalog,live=false):SceneView {
+  return runView(live?scene:followed(scene,catalog).written,catalog);
 }
 
 /** A run's report. `scene`: its view, when the caller read it (the open scene's); else the saved run's, read exactly. */
@@ -80,13 +79,15 @@ function validateSettings(settings:Settings) { ensure(!check(settingsSchema,sett
 const refSchema=schemaObject({part:text,member:text});
 const bindingSchema=schemaObject({id:text,measure:fields.measure,roles:{type:"object",additionalProperties:refSchema,propertyNames:{pattern:"^(eye|displayCentre|threshold)$"}}});
 function validateInput(inputs:RunInputs) {
-  ensure(object(inputs) && object(inputs.scene) && Number.isSafeInteger(inputs.scene.version) && inputs.scene.version>=0,"Invalid saved scene revision.");
+  const told=object(inputs) && object(inputs.scene) && object(inputs.scene.told) ? inputs.scene.told : undefined, version=told?.version;
+  ensure(Number.isSafeInteger(version) && version!>=0,"Invalid saved scene revision.");
   try {
     requireFields(inputs,["scene","settings","rules","bindings","evidence","observation"]);
-    ensure(inputs.scene.format===SCENE_FORMAT && typeof inputs.scene.id==="string","Unsupported frozen scene format. Expected "+SCENE_FORMAT+".");
-    const problems=docProblems(inputs.scene);
-    ensure(!problems.length,"Invalid frozen scene: "+problems.slice(0,3).join("; "));
-  } catch(e) {if (e instanceof RoomError) throw e; ensure(false,"Invalid frozen scene or assessment inputs: "+(e instanceof Error?e.message:String(e)));}
+    requireFields(inputs.scene,["arranged","told"]);
+  } catch(e) {ensure(false,"Invalid frozen scene or assessment inputs: "+(e instanceof Error?e.message:String(e)));}
+  // the frozen scene is read as a stored scene is
+  try { parseRoom(JSON.stringify({arranged:inputs.scene.arranged,told,history:[],historyStart:version})); }
+  catch(e) {ensure(false,"Invalid frozen scene: "+(e instanceof Error?e.message:String(e)));}
   validateSettings(inputs.settings);
   ensure(Array.isArray(inputs.rules) && inputs.rules.length>0,"Missing saved criteria.");
   inputs.rules.forEach(validateRule);
@@ -111,17 +112,23 @@ function validateRun(run:SavedRun,sceneIds:string[]) {
   validateInput(run.inputs);
   requireFields(run.report,["evaluator","sceneId","revision","profile","population","posture","geometryPins","rulePin","bindingPin","inputsPin","findings","unassessed"]);
   const {inputs,report,digest,...metadata}=run;
-  ensure(sceneIds.includes(inputs.scene.id),"Assessment references an absent scene "+inputs.scene.id);
+  ensure(sceneIds.includes(inputs.scene.arranged.id),"Assessment references an absent scene "+inputs.scene.arranged.id);
   ensure(object(report) && Array.isArray(report.findings) && Array.isArray(report.unassessed) && report.evaluator===EVALUATOR &&
-    report.revision===inputs.scene.version && report.sceneId===inputs.scene.id && report.profile===inputs.settings.profile,"Unsupported or inconsistent saved assessment report.");
+    report.revision===inputs.scene.told.version && report.sceneId===inputs.scene.arranged.id && report.profile===inputs.settings.profile,"Unsupported or inconsistent saved assessment report.");
   // the report's geometry pins are the builds the scene was drawn with when it was saved
   ensure(Array.isArray(report.geometryPins) && report.inputsPin===assessmentPin(inputs) &&
     report.rulePin===assessmentPin({rules:inputs.rules,customer:inputs.settings.profile==="customer-layout"?inputs.settings.customer:null}) &&
     report.bindingPin===assessmentPin(inputs.bindings),"Saved inputs disagree with their recorded pins.");
   ensure(digest===assessmentPin({...metadata,inputs,report}),"Saved assessment digest mismatch.");
 }
+/** Saved assessments of an earlier format are refused with a sentence: this release reads its own only, and the old-data step
+ *  of its installation removes the earlier ones (D-61). */
+function readable(data:unknown) {
+  ensure(!(object(data) && data.schema==="synergon-assessment/1"),"These saved assessments were made by an earlier Synergon (synergon-assessment/1). This release reads "+ASSESSMENT_FORMAT+" only; its installation removes the earlier ones.");
+  ensure(object(data) && data.schema===ASSESSMENT_FORMAT,"Unsupported project assessment format.");
+}
 export function validateAssessmentAttachment(data:unknown,sceneIds:string[]):string[] {
-  ensure(object(data) && data.schema==="synergon-assessment/1","Unsupported project assessment format.");
+  readable(data);
   requireFields(data,["schema","settings","runs"]);
   const attachment=data as unknown as AssessmentAttachment;
   validateSettings(attachment.settings);
@@ -134,21 +141,24 @@ export function validateAssessmentAttachment(data:unknown,sceneIds:string[]):str
 interface Store {read:()=>unknown;write:(data:AssessmentAttachment)=>void}
 interface Options {standardsPath?:string;publicMode?:boolean}
 type Args=Partial<Settings>&{expectedSettingsPin?:string;saveName?:string;id?:string;evidence?:Evidence[];observation?:string};
-/** `scene`: the open scene of parts, its id the portable one (what a saved run names and stores). */
-export function assessmentCommand(scene:SceneDoc,catalog:RoomCatalog,wire:RoomWire,store:Store,options:Options={}) {
+/** `scene`: the open scene as it is stored, its arrangement's id the portable one (what a saved run names and stores). */
+export function assessmentCommand(scene:Written,catalog:RoomCatalog,wire:RoomWire,store:Store,options:Options={}) {
+  const sceneId=scene.arranged.id, revision=scene.told.version;
   const spec=assessmentCommands.find(c=>c.id===wire.id);
   ensure(spec,"Unknown assessment command.");
   const args=(wire.args===undefined?{}:wire.args) as Args;
   const err=check(spec!.inputSchema,args);
   if (err) throw new RoomError("invalid_args",err,"Use the assessment command schema.");
-  if (wire.expectedVersion!==undefined && wire.expectedVersion!==scene.version) throw new RoomError("stale","The layout changed.","Read the new scene and confirm the inputs.");
-  const data=structuredClone(store.read()??{schema:"synergon-assessment/1",settings:initialSettings,runs:[]}) as AssessmentAttachment;
+  if (wire.expectedVersion!==undefined && wire.expectedVersion!==revision) throw new RoomError("stale","The layout changed.","Read the new scene and confirm the inputs.");
+  const stored=store.read()??undefined;
+  if (stored!==undefined) readable(stored);
+  const data=structuredClone(stored??{schema:ASSESSMENT_FORMAT,settings:initialSettings,runs:[]}) as AssessmentAttachment;
   const localOnly=()=>{throw new RoomError("local_only","Customer requirements belong to a local project.","Open the project on a local installation.");};
   if(options.publicMode && (data.settings.customer || data.settings.profile==="customer-layout" || args.profile==="customer-layout" || Object.hasOwn(args,"customer"))) localOnly();
   const publicRules=()=>sourceRules(options.standardsPath??defaultsPath);
   function info():ProfileInfo {
     return {profiles:profiles.filter(p=>!options.publicMode||p.id==="us-workstation"),settings:data.settings,settingsPin:assessmentPin(data.settings),
-      rules:rulesFor(publicRules(),data.settings),saved:data.runs.filter(r=>r.inputs.scene.id===scene.id).map(r=>({id:r.id,name:r.name,revision:r.report.revision}))};
+      rules:rulesFor(publicRules(),data.settings),saved:data.runs.filter(r=>r.inputs.scene.arranged.id===sceneId).map(r=>({id:r.id,name:r.name,revision:r.report.revision}))};
   }
   if (wire.id==="assessment.profiles") return info();
   if (wire.id==="assessment.configure") {
@@ -159,16 +169,16 @@ export function assessmentCommand(scene:SceneDoc,catalog:RoomCatalog,wire:RoomWi
     const result=info();store.write(data);return result;
   }
   if (wire.id==="assessment.replay") {
-    const run=data.runs.find(r=>r.id===args.id && r.inputs.scene.id===scene.id);
+    const run=data.runs.find(r=>r.id===args.id && r.inputs.scene.arranged.id===sceneId);
     if (!run) throw new RoomError("unknown_assessment","No saved assessment with that ID in this scene.","Use assessment.profiles to find a saved run.");
     if(options.publicMode && (run.inputs.settings.customer||run.inputs.settings.profile==="customer-layout")) localOnly();
-    validateRun(run,[scene.id]);
+    validateRun(run,[sceneId]);
     // its report computed again on today's components; `same`: whether the findings are those it was saved with
     const report=evaluate(run.inputs,catalog);
     return {report,saved:{id:run.id,name:run.name},same:same(report.findings,run.report.findings)};
   }
   const live=readRun(scene,catalog,true);
-  const inputs:RunInputs={scene:structuredClone(scene),settings:structuredClone(data.settings),rules:rulesFor(publicRules(),data.settings),
+  const inputs:RunInputs={scene:structuredClone({arranged:scene.arranged,told:scene.told}),settings:structuredClone(data.settings),rules:rulesFor(publicRules(),data.settings),
     bindings:bindScene(live,catalog),evidence:args.evidence??[],observation:args.observation??""};
   validateEvidence(inputs.evidence,inputs.bindings);
   const report=evaluate(inputs,catalog,live);

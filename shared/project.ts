@@ -1,6 +1,5 @@
 // Machines exchange project snapshots; each reads them with its own library. Live scene IDs and undo histories stay local.
 // The hierarchy is Workspace -> Project -> Scene.
-import type { SceneDoc } from "./scene.ts";
 import type { Written } from "./scene-form.ts";
 /** A project's folder on the disk (its project.json). */
 export const PROJECT_FORMAT = "synergon-project/2" as const;
@@ -13,18 +12,19 @@ export const PROJECT_BODY_BYTES = 128 * 1024 * 1024;
 export interface ProjectTransfer {
   describe(pin: string): { redistributable: boolean };
 }
-/** A named version: its scene of parts under the scene's portable id, `version` the source revision it was saved at. */
+/** A named version: its scene as it is stored, its arrangement's id the scene's portable id, its told version the source
+ *  revision it was saved at. */
 export interface NamedVersion {
   id: string;
   name: string;
-  scene: SceneDoc;
+  scene: Written;
 }
 export interface ProjectSnapshot {
   id: string;
   name: string;
   markdown: string;
-  /** Each scene of parts under its portable id, `version` its source revision. */
-  scenes: SceneDoc[];
+  /** Each scene as it is stored, its arrangement's id its portable id, its told version its source revision. */
+  scenes: Written[];
   versions: NamedVersion[];
   assessment?: unknown;
 }

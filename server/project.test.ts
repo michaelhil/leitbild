@@ -17,7 +17,7 @@ import { createRoomLibrary } from "./room-installed.ts";
 import { uses } from "./scene-edit.ts";
 import { editionOf, type RoomCatalog } from "../shared/room.ts";
 import type { ProjectPackage, ProjectDetail } from "../shared/project.ts";
-import { written } from "../shared/scene-form.ts";
+import { written, type Written } from "../shared/scene-form.ts";
 import { repack, unpack } from "./test-stored.ts";
 import type { OpeningPart, SceneDoc, WallPart } from "../shared/scene.ts";
 
@@ -465,8 +465,8 @@ test("a saved run whose scene had a standing person travels, and it replays on t
   // the person leaves the scene: only the saved run uses the edition that draws it
   await source.room(ws, "person.remove", { person: "visitor" });
   const pkg: ProjectPackage = await source.run("export", { project: p.id });
-  const run = (pkg.project.assessment as { runs: { inputs: { scene: SceneDoc } }[] }).runs[0]!;
-  const named = uses(run.inputs.scene), drawn = editionOf(drawnBy);
+  const run = (pkg.project.assessment as { runs: { inputs: { scene: Written } }[] }).runs[0]!;
+  const named = uses(unpack(run.inputs.scene)), drawn = editionOf(drawnBy);
   expect(named).toContain(drawn);
   expect(uses(unpack(pkg.project.scenes[0]!))).not.toContain(drawn);
   const receiver = installation("run-target", library);

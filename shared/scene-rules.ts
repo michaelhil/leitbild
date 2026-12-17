@@ -15,8 +15,7 @@ import { aimForm, aimsOf, aimTarget } from "./person-aims.ts";
 import { ROOM_PEOPLE_MAX as PEOPLE_MAX } from "./room.ts";
 import { CABLING_LIMITS, CABLING_PATTERNS } from "./room-cabling.ts";
 import { outlineProblem } from "./room-shape.ts";
-import { FLOOR, PART_ID, PART_ID_MAX, plain, reserved, type SceneDoc } from "./scene.ts";
-import { toScene } from "./scene-form.ts";
+import { FLOOR, PART_ID, PART_ID_MAX, plain, reserved } from "./scene.ts";
 import { DRAWN, SHOWN } from "./scene-reader.ts";
 
 const text = (x: unknown) => typeof x === "string";
@@ -144,10 +143,4 @@ export function formProblems(scene: unknown): string[] {
     }
   }
   return out;
-}
-/** What is wrong with a room document, as the rules of the form say it; a document that is no scene says why. For the scenes
- *  of packages and saved runs, which are room documents until plan 2b's step 4. */
-export function docProblems(doc: SceneDoc): string[] {
-  try { return formProblems(JSON.parse(JSON.stringify(toScene(doc).scene))); }
-  catch (e) { return [e instanceof Error ? e.message : String(e)]; }
 }

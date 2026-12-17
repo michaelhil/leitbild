@@ -4,11 +4,11 @@ import { dirname, join, relative, sep } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { PROJECT_FORMAT, type ImportLost, type ProjectDetail, type ProjectSnapshot, type ProjectSummary, type NamedVersion, type SceneLocation, type WorkspaceSummary, type WorkspaceTree } from "../shared/project.ts";
 import type { RoomCatalog } from "../shared/room.ts";
-import { cleared, follow, followDoc } from "./scene-today.ts";
+import { cleared, follow, followed } from "./scene-today.ts";
 import { draftView, newRoom, parseRoom, recordOf, restoredRecord, RoomError, sceneView, storedRecord, validateAsset, validatePeople, type RoomRecord, type RoomTemplate } from "./room-model.ts";
 import { catalogBuilds, view, type Builds } from "../shared/scene-view.ts";
 import type { SceneDoc, ScenePart } from "../shared/scene.ts";
-import { unwritten, written, type Written } from "../shared/scene-form.ts";
+import { unwritten, type Written } from "../shared/scene-form.ts";
 import { isId } from "./names.ts";
 import { LIMITS } from "./limits.ts";
 import { id, inspectPackage, invalid, makePackage, markdown, name, object, ProjectError, resolvePackage } from "./project-package.ts";
@@ -74,14 +74,16 @@ const storedText = ({portableId,sourceRevision}:Omit<StoredScene,"record">, reco
 /** The text of a scene file: its record as stored (storedRecord), under its portable id at its source revision. */
 export const sceneFile = (head:Omit<StoredScene,"record">, record:RoomRecord, text=storedRecord(record).text) => storedText(head,text);
 /** The text of a named version's file: its id, its name and the scene as a scene file holds it (shared/scene-form.ts). */
-export const versionFile = (v:{id:string;name:string}, doc:SceneDoc) => JSON.stringify({id:v.id,name:v.name,...written(doc)});
-/** A stored scene as a package and compare take it: its scene of parts under its portable id, at its source revision. */
-const portable = (s:StoredScene):SceneDoc => ({...unwritten(s.record),id:s.portableId,version:s.sourceRevision});
+export const versionFile = (v:{id:string;name:string}, {arranged,told}:Written) => JSON.stringify({id:v.id,name:v.name,arranged,told});
+/** A stored scene as a package, a named version and compare take it: under its portable id, at its source revision. */
+const portable = ({record:{arranged,told},portableId,sourceRevision}:StoredScene):Written => ({arranged:{...arranged,id:portableId},told:{...told,version:sourceRevision}});
+/** A scene as it is stored, without a record's history. */
+const formOf = ({arranged,told}:Written):Written => ({arranged,told});
 const notInDemo = () => new ProjectError("not_here","The demo workspace holds only each browser's own demo scene.","Make a workspace with workspace.create and work there.",403);
 const missing = (what:string) => new ProjectError("not_found","Unknown " + what + ".","Open the project and choose one of its current IDs.",404);
 const conflict = (message:string,hint:string) => new ProjectError("conflict",message,hint,409);
 const safeRevision = (value:unknown) => Number.isSafeInteger(value) && Number(value)>=0;
-const snapshotOrder = (p:ProjectSnapshot) => ({...p,scenes:[...p.scenes].sort((a,b)=>a.id.localeCompare(b.id)),versions:[...p.versions].sort((a,b)=>a.id.localeCompare(b.id))});
+const snapshotOrder = (p:ProjectSnapshot) => ({...p,scenes:[...p.scenes].sort((a,b)=>a.arranged.id.localeCompare(b.arranged.id)),versions:[...p.versions].sort((a,b)=>a.id.localeCompare(b.id))});
 
 export class ProjectStore {
   private root:string;
@@ -127,13 +129,13 @@ export class ProjectStore {
     this.checked=found; this.registry();
     const pause=()=>new Promise<void>(go=>setTimeout(go,pauseMs).unref?.()), over=()=>stopped() || this.checked!==found;
     // the scene as its file has it: the one read follows the library already, so only the file says what that takes
-    const look=(what:string,doc:SceneDoc)=>{ found.readable++; if(this.loses(what,doc)) found.loses++; };
+    const look=(what:string,w:Written)=>{ found.readable++; if(this.loses(what,w)) found.loses++; };
     for(const [ws,p] of [...this.owners]) {
       await pause();
       if(over()) return;
       if(this.owners.get(ws)!==p) continue;
       const stored=this.readable(p,ws); found.scenes++;
-      if(stored) look(ws,unwritten(this.stored(p,ws).record));
+      if(stored) look(ws,this.stored(p,ws).record);
     }
     for(const p of [...this.index.values()]) for(const v of existsSync(join(p.dir,"versions"))?fileIds(join(p.dir,"versions")):[]) {
       await pause();
@@ -141,18 +143,18 @@ export class ProjectStore {
       found.versions++;
       try {
         const raw=JSON.parse(load(join(p.dir,"versions",v+".json"))), record=this.versionRecord(raw);
-        look(v,unwritten(record));
+        look(v,record);
       } catch { /* counted as unreadable */ }
     }
     found.done=true;
   }
-  /** Whether the library of this release takes something from a scene, or leaves it breaking a rule of the room (followDoc says
+  /** Whether the library of this release takes something from a scene, or leaves it breaking a rule of the room (followed says
    *  what; the log has it). Asked at the start, before anything is written, so a deploy that reads yes goes back and every
    *  scene is as it was (owner, 2026-12-16: dropped and said, but never unseen). */
-  private loses(what:string, doc:SceneDoc):boolean {
+  private loses(what:string, w:Written):boolean {
     let why:Error;
     try {
-      const {doc:now,lost}=followDoc(doc,this.catalog);
+      const {written:now,lost}=followed(w,this.catalog);
       if(lost.length) why=new Error(lost.join("; "));
       else { const f=draftView(now,this.catalog); for(const i of f.assets) validateAsset(f,this.catalog,i); validatePeople(f,this.catalog); return false; }
     } catch(e) { if(!(e instanceof RoomError)) throw e; why=e; }
@@ -325,8 +327,8 @@ export class ProjectStore {
     return read;
   }
   /** The one writer of a named version's file (versionFile), in one atomic write, checked as it is read. */
-  private writeVersion(file:string, v:{id:string;name:string}, doc:SceneDoc) {
-    const text=versionFile(v,doc);
+  private writeVersion(file:string, v:{id:string;name:string}, w:Written) {
+    const text=versionFile(v,w);
     this.versionRecord(JSON.parse(text));
     atom(file,text);
   }
@@ -350,10 +352,10 @@ export class ProjectStore {
   /** For menus and lists: one unreadable scene must not hide its neighbours. A package or a comparison takes `scenes`, which
    *  refuses, so that nothing is left out of a copy in silence. */
   private readableScenes(p:Location) {return p.workspaces.flatMap(ws=>this.readable(p,ws)??[]);}
-  /** The named versions as a package carries them: {id, name, scene} with the scene of parts, read with the library of today
-   *  as a scene is. */
+  /** The named versions as a package carries them: {id, name, scene} with the scene as it is stored, read with the library of
+   *  today as a scene is. */
   private versions(p:Location):NamedVersion[] {
-    return this.storedVersions(p).map(v=>({id:v.id,name:v.name,scene:followDoc(unwritten(v.record),this.catalog).doc}));
+    return this.storedVersions(p).map(v=>({id:v.id,name:v.name,scene:followed(formOf(v.record),this.catalog).written}));
   }
   private attachment(p:Location) {
     const path=join(p.dir,"assessment.json");
@@ -405,14 +407,14 @@ export class ProjectStore {
     p=this.project(p.id);
     const project=this.snapshot(p);
     if(project.assessment!==undefined && !validator) return this.withSnapshot(p,run);
-    if(project.assessment!==undefined) validator!(project.assessment,project.scenes.map(s=>s.id));
+    if(project.assessment!==undefined) validator!(project.assessment,project.scenes.map(s=>s.arranged.id));
     return run(project);
   }
   private async detail(p:Location):Promise<ProjectDetail> {
     return this.withSnapshot(p,s=>({
       id:p.id,name:s.name,folder:this.project(p.id).folder,workspace:p.workspace,markdown:s.markdown,
       scenes:this.readableScenes(this.project(p.id)).map(v=>({id:v.record.arranged.id,portable:v.portableId,name:v.record.arranged.label,revision:v.record.told.version})),
-      versions:s.versions.map(v=>({id:v.id,name:v.name,scene:v.scene.id,revision:v.scene.version})),
+      versions:s.versions.map(v=>({id:v.id,name:v.name,scene:v.scene.arranged.id,revision:v.scene.told.version})),
     }));
   }
   private defaultFolder(label:string) {
@@ -450,9 +452,9 @@ export class ProjectStore {
         for(const sub of ["scenes","versions"]) mkdir(join(stage,sub));
         write(join(stage,"project.json"),{format:PROJECT_FORMAT,id:project.id,name:project.name,workspace,...(copiedFrom?{copiedFrom}:{})});
         atom(join(stage,"project.md"),project.markdown);
-        for(const scene of project.scenes) {
-          const live=randomUUID(), went=lost.get(scene.id), record=went ? cleared({...scene,id:live,version:0},went,at) : recordOf(written({...scene,id:live,version:0}),[]);
-          this.writeScene(join(stage,"scenes",live+".json"),{portableId:scene.id,sourceRevision:scene.version},record);
+        for(const {arranged,told} of project.scenes) {
+          const live=randomUUID(), went=lost.get(arranged.id), w:Written={arranged:{...arranged,id:live},told:{...told,version:0}};
+          this.writeScene(join(stage,"scenes",live+".json"),{portableId:arranged.id,sourceRevision:told.version},went ? cleared(w,went,at) : recordOf(w,[]));
         }
         for(const record of fresh) this.writeScene(join(stage,"scenes",record.arranged.id+".json"),{portableId:randomUUID(),sourceRevision:0},record);
         for(const v of project.versions) this.writeVersion(join(stage,"versions",v.id+".json"),v,v.scene);
@@ -557,23 +559,23 @@ export class ProjectStore {
       const key=id(a.scene), stored=this.scenes(p).find(s=>s.portableId===key || s.record.arranged.id===key);
       if(!stored) throw missing("scene");
       if(a.expectedVersion!==undefined && a.expectedVersion!==stored.record.told.version) throw conflict("The scene changed.","Read its revision before saving.");
-      const v={id:randomUUID(),name:name(a.name)}, doc=portable(stored);
-      this.writeVersion(join(p.dir,"versions",v.id+".json"),v,doc);
+      const v={id:randomUUID(),name:name(a.name)};
+      this.writeVersion(join(p.dir,"versions",v.id+".json"),v,portable(stored));
     } else if(command==="project.restore" || command==="project.compare") {
       const versions=this.versions(p), key=id(a.version), version=versions.find(v=>v.id===key);
       if(!version) throw missing("named version");
-      const stored=this.scenes(p).find(s=>s.portableId===version.scene.id);
+      const stored=this.scenes(p).find(s=>s.portableId===version.scene.arranged.id);
       if(!stored) throw missing("scene");
       if(command==="project.compare") {
         const other=a.other!==undefined?versions.find(v=>v.id===id(a.other)):undefined;
-        if(a.other!==undefined && (!other || other.scene.id!==version.scene.id)) throw invalid("Choose another version of the same scene.");
+        if(a.other!==undefined && (!other || other.scene.arranged.id!==version.scene.arranged.id)) throw invalid("Choose another version of the same scene.");
         return compare(version.scene,other?.scene??portable(stored),catalogBuilds(this.catalog.releases));
       }
       if(a.expectedVersion!==stored.record.told.version) throw conflict("The scene changed or its revision was omitted.","Read its current revision before restoring.");
-      const doc=version.scene, next=stored.record.told.version+1;
+      const {arranged,told}=version.scene, next=stored.record.told.version+1;
       // the whole scene exactly as saved, design decisions included; its history is the restore's own entry: an undo then
       // says why there is nothing before it
-      const record=restoredRecord(written({...doc,id:stored.record.arranged.id,version:next}),{id:version.id,name:version.name,at:new Date().toISOString()});
+      const record=restoredRecord({arranged:{...arranged,id:stored.record.arranged.id},told:{...told,version:next}},{id:version.id,name:version.name,at:new Date().toISOString()});
       this.publish(this.writeScene(join(p.dir,"scenes",record.arranged.id+".json"),{portableId:stored.portableId,sourceRevision:next},record));
     } else if(command==="project.export") {
       return this.withSnapshot(p,makePackage);
@@ -585,7 +587,7 @@ export class ProjectStore {
   private async import(a:Record<string,unknown>) {
     const raw=inspectPackage(a.package);
     const assessment=raw.assessment!==undefined?await import("./assessment.ts"):undefined;
-    if(assessment) assessment.validateAssessmentAttachment(raw.assessment,raw.scenes.map(s=>s.id));
+    if(assessment) assessment.validateAssessmentAttachment(raw.assessment,raw.scenes.map(s=>s.arranged.id));
     const {project,lost,went}=resolvePackage(raw,this.catalog), told:{lost?:ImportLost[]}=lost.length?{lost}:{};
     if(a.separateCopy!==undefined && typeof a.separateCopy!=="boolean") throw invalid("separateCopy must be a boolean.");
     const folder=a.folder!==undefined?safeFolder(a.folder):undefined;
@@ -621,8 +623,9 @@ function comparable(doc:SceneDoc,builds:Builds) {
 }
 /** Two scenes of parts compared: `name`, `lighting/…`, `content/…`, `design/…`, `connections/<id>/…` and
  *  `parts/<id>/<field>/…` for every part (comparable). */
-function compare(left:SceneDoc,right:SceneDoc,builds:Builds) {
-  const changes:{path:string;before:unknown;after:unknown}[]=[];
+function compare(a:Written,b:Written,builds:Builds) {
+  // read as room documents until they go (plan 2b, step 3)
+  const left=unwritten(a), right=unwritten(b), changes:{path:string;before:unknown;after:unknown}[]=[];
   const walk=(path:string,a:unknown,b:unknown)=>{
     if(isDeepStrictEqual(a,b)) return;
     if(object(a)&&object(b)) for(const key of [...new Set([...Object.keys(a),...Object.keys(b)])].sort()) walk(path+"/"+key,a[key],b[key]);

@@ -652,6 +652,6 @@ test("through the scene API: answered on both installations, never an edit, noth
       api.close();
     }
     const store = { read: () => undefined, write: () => { throw new Error("nothing is stored"); } };
-    expect(() => assessmentCommand(unwritten(newRoom("5c1e0a11-0d00-4000-8000-000000000002", "Control room", catalog, "small")), catalog, { id: "assessment.check" }, store)).toThrow("Unknown assessment command.");
+    expect(() => assessmentCommand(newRoom("5c1e0a11-0d00-4000-8000-000000000002", "Control room", catalog, "small"), catalog, { id: "assessment.check" }, store)).toThrow("Unknown assessment command.");
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

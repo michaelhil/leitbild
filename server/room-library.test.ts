@@ -157,7 +157,7 @@ test("the operator desk is a desk in the library and the demo room: placed clear
   expect(()=>call("person.set",{person:"operator-a",seat:"desk-a"})).toThrow("has no seat for a person");
   expect(()=>call("pose.set",{part:"desk-a",member:"J_desk_height",value:.01})).toThrow("allowAssumed");
   const {assessmentCommand}=await import("./assessment.ts");
-  const run=assessmentCommand(unwritten(record),catalog,{id:"assessment.run"},{read:()=>null,write(){}}) as any;
+  const run=assessmentCommand(record,catalog,{id:"assessment.run"},{read:()=>null,write(){}}) as any;
   expect(run.report.findings.some((f:any)=>f.binding.includes("desk-a"))).toBe(false);
   expect(run.report.unassessed.some((u:string)=>u.startsWith("Operator desk"))).toBe(true);
 });

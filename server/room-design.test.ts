@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
-import { packageScene } from "./project-package.ts";
+import { unpacked } from "./project-package.ts";
 import { roomToolList } from "../shared/room-commands.ts";
 import { wallGaps } from "../shared/room-design.ts";
 import { roomWalls } from "../shared/room-shape.ts";
@@ -275,9 +275,9 @@ describe("storage, transfer and agents", () => {
     r = run(r, "design.set", { object: "room", decisions: ["door-1"], to: "delegated", owner: "Architect" }).record;
     // a project carries its scenes of parts, the design decisions in them
     expect(r.told.design).toBeDefined();
-    const carried = packageScene(structuredClone(unwritten(r)));
-    expect(carried.design).toEqual(r.told.design);
-    expect(carried).toEqual(unwritten(r));
+    const carried = unpacked(structuredClone(r.arranged), structuredClone(r.told));
+    expect(carried.told.design).toEqual(r.told.design);
+    expect(carried).toEqual({ arranged: r.arranged, told: r.told });
   });
   test("the MCP tool list has design_list (a read) and design_set (an edit with expectedVersion)", () => {
     const tools = roomToolList();

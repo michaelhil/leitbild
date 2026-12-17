@@ -7,7 +7,7 @@ import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.
 import type { SceneDoc } from "../shared/scene.ts";
 import { createRoomApi } from "./room-api.ts";
 import { draftView, ROOM_HISTORY } from "./room-model.ts";
-import type { Written } from "../shared/scene-form.ts";
+import { written, type Written } from "../shared/scene-form.ts";
 import { unpack } from "./test-stored.ts";
 
 const station: RoomRelease = {
@@ -29,7 +29,7 @@ const catalog: RoomCatalog = { editions: NO_EDITIONS,
 };
 catalog.editions = testEditions(catalog);   // one release per build: what each component offers
 /** The view of a scene as this installation reads it (its assets and people in room coordinates). */
-const viewOf = (doc: SceneDoc) => draftView(doc, catalog);
+const viewOf = (doc: SceneDoc) => draftView(written(doc), catalog);
 const dirs: string[] = [], servers: ReturnType<typeof createRoomApi>[] = [];
 function setup() {
   const dir = mkdtempSync(join(tmpdir(), "synergon-room-test-")); dirs.push(dir);

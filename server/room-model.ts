@@ -12,7 +12,7 @@ import { answers } from "./scene-answers.ts";
 import { written, type Written } from "../shared/scene-form.ts";
 import { faults, SCENE, type Scene } from "../shared/components/src/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
-import { catalogBuilds, view, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
+import { catalogBuilds, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
 import { assetThing, cableWay, cablingIn, ceilings, draftOf, firstRoom, foldedIds, held, idOfKey, isAsset, keyOf, linkOf, ownAims, poseOf, setEdition, setPose, spotOf, takeAway, trayClash, writeContent, writeLighting, writePerson, writtenOf,
   type Draft, type OpenThing } from "./scene-edit.ts";
 import { cameOrWent, inTheWay, isBack, standing, takeBack, undoable as free, wayBack, type Back } from "./scene-back.ts";
@@ -85,8 +85,9 @@ export function sceneView({ arranged, told }: Written, catalog: Pick<RoomCatalog
 }
 /** A placed asset as replies give it: in room coordinates, without its place in the tree; a copy. */
 const bare = ({ parent: _p, path: _q, ...i }: ViewAsset): AssetPlace => ({ ...i, pose: { ...i.pose } });
-/** The view of a room document: versions, packages and today's library read scenes as such until plan 2b's step 4. */
-export const draftView = (doc: SceneDoc, catalog: Pick<RoomCatalog, "releases">): SceneView => view(doc, catalogBuilds(catalog.releases));
+/** The view of a scene that is not a committed record's (a version's, a package's, one the library of today changed), built
+ *  fresh. */
+export const draftView = ({ arranged, told }: Written, catalog: Pick<RoomCatalog, "releases">): SceneView => viewScene(arranged, told, catalogBuilds(catalog.releases));
 /** The view of a command's copy of its scene, built fresh every time it is read (DESIGN-v6 section 6). */
 const copyView = (d: Draft, catalog: Pick<RoomCatalog, "releases">): SceneView => viewScene(d.arranged, d.told, catalogBuilds(catalog.releases));
 /** A record of a scene. */
@@ -397,7 +398,8 @@ export function parseRoom(text: string, _editions?: RoomEditions): RoomRecord {
     throw malformed();
   const form = formProblems(arranged), seen = form.length ? undefined : viewScene(arranged, told, () => undefined), rooms = seen?.rooms ?? [], problems = form.length ? form : roomProblems(rooms);
   if (problems.length) throw new RoomError("invalid_scene", "The stored scene is not a well-formed scene of parts: " + problems.slice(0, 3).join("; ") + ".", "Recover a complete copy of this scene.");
-  if (seen?.lighting !== undefined) try { validateLighting(seen.lighting, rooms[0]?.room.height ?? Infinity, rooms[0]?.room); } catch { throw malformed(); }
+  if (seen?.lighting !== undefined) try { validateLighting(seen.lighting, rooms[0]?.room.height ?? Infinity, rooms[0]?.room); }
+  catch (e) { throw new RoomError("invalid_scene", "Invalid scene lighting: " + (e instanceof Error ? e.message : String(e)), "Recover a complete copy of this scene."); }
   return recordOf({ arranged, told }, history as Change[], raw.historyStart);
 }
 function releaseFor(catalog: RoomCatalog, pin: string) {
