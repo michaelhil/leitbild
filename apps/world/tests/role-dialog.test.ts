@@ -30,13 +30,13 @@ import { hiddenRolesStorageKey, readStoredHiddenRoles, writeStoredHiddenRoles, t
  */
 
 /**
- * A Run's role declaration as compile gives it: its declared roles, then one category-bearing operator role for each group
- * a role-aware Pack derives them from (groups.test.ts, derived-roles.test.ts), seeing the group's side when the Run has
- * sides; its presets, which may bundle both; and its sides. The dialog reads only this.
+ * A Run's role declaration as compile gives it: its declared roles, then the role the dispatch plugin derives for each
+ * group in a Run with sides (`group:<id>`, an operator under the group's category, seeing the group's side: groups.test.ts
+ * holds compile to this shape); its presets, which may bundle both; and its sides. The dialog reads only this.
  */
 const declaration = (
   source: { readonly roles: ReadonlyArray<ScenarioRole>; readonly rolePresets?: ReadonlyArray<ScenarioRolePreset>; readonly sides?: ReadonlyArray<ScenarioSide> },
-  groups: ReadonlyArray<{ readonly id: string; readonly label: string; readonly category: string; readonly side?: string }>,
+  groups: ReadonlyArray<{ readonly id: string; readonly label: string; readonly category: string; readonly side: string }>,
 ): RunRoles => runRolesOf({
   ...source,
   roles: [...source.roles, ...groups.map(group => ({
@@ -44,7 +44,7 @@ const declaration = (
     label: group.label,
     class: 'operator' as const,
     category: group.category,
-    ...(source.sides === undefined || group.side === undefined ? {} : { sees: [group.side] }),
+    sees: [group.side],
   }))],
 })!
 
@@ -68,15 +68,15 @@ const sided = declaration({
   { id: 'n-haul-2', label: 'North haulers 2', category: 'Haulers', side: 'north' },
   { id: 's-haul', label: 'South haulers', category: 'Haulers', side: 'south' },
 ])
+// Without sides no plugin derives a role; a declared role may carry a category.
 const unsided = declaration({
   roles: [
     { id: 'desk', label: 'Desk', class: 'operator' },
     { id: 'control', label: 'Control', class: 'controller' },
+    { id: 'crew-a', label: 'Crew A', class: 'operator', category: 'Crews' },
+    { id: 'crew-b', label: 'Crew B', class: 'operator', category: 'Crews' },
   ],
-}, [
-  { id: 'a', label: 'Crew A', category: 'Crews' },
-  { id: 'b', label: 'Crew B', category: 'Crews' },
-])
+}, [])
 
 const model = (declaration: RunRoles, draft: RoleDialogDraft, held: ReadonlyArray<string> = [], mode: 'join' | 'switch' = 'switch') =>
   roleDialogModel(declaration, draft, { mode, held, holders: { 'group:n-haul': 2 } })
@@ -163,10 +163,10 @@ describe('the role dialog', () => {
   })
 
   test('the roles a screen shows Packs: every declared role but the unseen, and always the held ones', () => {
-    expect(seenRoleIdsFor(unsided, ['group:a'], ['group:a', 'group:b'])).toEqual(['desk', 'control', 'group:a'])
-    expect(seenRoleIds(unsided)).toEqual(['desk', 'control', 'group:a', 'group:b'])
+    expect(seenRoleIdsFor(unsided, ['crew-a'], ['crew-a', 'crew-b'])).toEqual(['desk', 'control', 'crew-a'])
+    expect(seenRoleIds(unsided)).toEqual(['desk', 'control', 'crew-a', 'crew-b'])
     // Opening keeps no unseen role that is held or undeclared.
-    expect(openRoleDialog(unsided, ['group:a'], ['group:a', 'ghost', 'group:b']).hidden).toEqual(['group:b'])
+    expect(openRoleDialog(unsided, ['crew-a'], ['crew-a', 'ghost', 'crew-b']).hidden).toEqual(['crew-b'])
   })
 
   test('unseen roles live per tab in sessionStorage, and a malformed entry is an error', () => {
@@ -175,8 +175,8 @@ describe('the role dialog', () => {
     const key = hiddenRolesStorageKey('w1', 'run-1')
     expect(key).toBe('leitbild.world.hidden-roles:w1:run-1')
     expect(readStoredHiddenRoles(storage, key)).toEqual([])
-    writeStoredHiddenRoles(storage, key, ['group:a'])
-    expect(readStoredHiddenRoles(storage, key)).toEqual(['group:a'])
+    writeStoredHiddenRoles(storage, key, ['crew-a'])
+    expect(readStoredHiddenRoles(storage, key)).toEqual(['crew-a'])
     writeStoredHiddenRoles(storage, key, [])
     expect(values.has(key)).toBe(false)
     values.set(key, '{"a":1}')
@@ -185,10 +185,10 @@ describe('the role dialog', () => {
 
   test('a role the screen comes to hold is seen from then on, even after it is dropped again', () => {
     // Unticked earlier, then gained by P and a digit: holding it ticks See, so dropping it later leaves it seen.
-    const hidden = hiddenOnceHeld(['group:a', 'group:b'], ['desk', 'group:a'])
-    expect(hidden).toEqual(['group:b'])
-    expect(seenRoleIdsFor(unsided, ['desk'], hidden)).toEqual(['desk', 'control', 'group:a'])
-    expect(hiddenOnceHeld(['group:b'], ['desk'])).toEqual(['group:b'])
+    const hidden = hiddenOnceHeld(['crew-a', 'crew-b'], ['desk', 'crew-a'])
+    expect(hidden).toEqual(['crew-b'])
+    expect(seenRoleIdsFor(unsided, ['desk'], hidden)).toEqual(['desk', 'control', 'crew-a'])
+    expect(hiddenOnceHeld(['crew-b'], ['desk'])).toEqual(['crew-b'])
   })
 
   test('the role bar shows a few held roles and collapses the rest into one chip that opens the dialog', () => {
@@ -263,19 +263,19 @@ describe('the See hook for Packs', () => {
   test('reaches a Pack\'s presentation through the composer, which presents again when it changes; a Pack ignoring it is unaffected', () => {
     let seen: ReadonlyArray<string> | undefined
     const contexts: Array<ReadonlyArray<string> | undefined> = []
-    const pack = packWith('seeing', context => { contexts.push(context.seenRoleIds); return context.seenRoleIds?.includes('group:a') ?? true })
+    const pack = packWith('seeing', context => { contexts.push(context.seenRoleIds); return context.seenRoleIds?.includes('crew-a') ?? true })
     const views = createActivePackViews([pack])
     const objects = [object]
     const composer = createPackPresentationComposer({
       getContext: () => ({ pack: views, objects, ...(seen === undefined ? {} : { seenRoleIds: seen }) }),
     })
     expect(composer.present(object).mapIconVisible).toBeUndefined()
-    seen = ['group:b']
+    seen = ['crew-b']
     expect(composer.present(object).mapIconVisible).toBe(false)
-    seen = ['group:a', 'group:b']
+    seen = ['crew-a', 'crew-b']
     expect(composer.present(object).mapIconVisible).toBeUndefined()
     expect(composer.present(object).mapIconVisible).toBeUndefined()
-    expect(contexts).toEqual([undefined, ['group:b'], ['group:a', 'group:b']])
+    expect(contexts).toEqual([undefined, ['crew-b'], ['crew-a', 'crew-b']])
     const ignoring = createPackPresentationComposer({ getContext: () => ({ pack: createActivePackViews([packWith('seeing', () => true)]), objects: [object], seenRoleIds: [] }) })
     expect(ignoring.present(object).mapIconVisible).toBeUndefined()
   })
