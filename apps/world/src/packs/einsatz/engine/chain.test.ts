@@ -384,7 +384,7 @@ describe('Einsatz job chains for any unit', () => {
 
   test('a depot, then two requests: a unit without load goes to a site, then serves each request in turn and returns home', async () => {
     let state = await runAll(emptyState(), [
-      newUnit('h1', types.payloadServer, at(0), { properties: { payloadKg: 600 } }),
+      newUnit('h1', types.payloadServer, at(0), { values: { payloadKg: 600 } }),
       newUnit('depot', types.publicSite, at(0.01)),
       newTask('r1', templates.payload, at(0.02)),
       newTask('r2', templates.payload, at(0.02, 0.01)),
@@ -402,7 +402,7 @@ describe('Einsatz job chains for any unit', () => {
 
   test('a place that receives nothing is a site to go to: a unit goes there and serves its next step from there; one carrying load is refused delivering there, now or queued', async () => {
     let state = await runAll(emptyState(), [
-      newUnit('h1', types.payloadServer, at(0), { properties: { payloadKg: 600 } }),
+      newUnit('h1', types.payloadServer, at(0), { values: { payloadKg: 600 } }),
       newUnit('c1', types.roadCarrier, at(0, 0.01)),
       newUnit('store', types.inert, at(0.01)),
       newTask('r1', templates.payload, at(0.02)),

@@ -10,7 +10,8 @@ import { pointSchema, propertyValueSchema, type Leg, type UnitRecord } from './m
  * standing orders all arrive as intents and pass the same validation.
  */
 
-const propertiesSchema = z.record(configIdSchema, propertyValueSchema)
+/** A unit's values of the properties its type declares, by property id: a scene's word for them too. */
+const valuesSchema = z.record(configIdSchema, propertyValueSchema)
 const loadsSchema = z.record(configIdSchema, z.number().int().min(1).max(1_000))
 const labelSchema = z.string().trim().min(1).max(120)
 const reasonSchema = z.string().trim().min(1).max(500)
@@ -48,11 +49,11 @@ export const intentFields = {
     at: pointSchema.describe('Where the unit is created, a GeoJSON point.'),
     base: pointSchema.optional().describe('Where it returns to; where it is created unless given.'),
     label: labelSchema.describe('The unit\'s label, e.g. "A7".'),
-    properties: propertiesSchema.optional().describe('Values of the type\'s declared properties by id; unnamed ones take the type\'s defaults.'),
+    values: valuesSchema.optional().describe('Values of the type\'s declared properties by id; unnamed ones take the type\'s defaults.'),
   },
   unitAdjust: {
     unitId: idSchema.describe('The unit to adjust.'),
-    properties: propertiesSchema.refine(properties => Object.keys(properties).length > 0, 'Name at least one property').describe('New values of declared properties by id.'),
+    values: valuesSchema.refine(values => Object.keys(values).length > 0, 'Name at least one property').describe('New values of declared properties by id.'),
     reason: reasonSchema.describe('Why, in words, recorded with the change.'),
   },
   setRoe: {

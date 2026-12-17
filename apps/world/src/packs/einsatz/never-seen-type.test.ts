@@ -37,7 +37,7 @@ const field = async (): Promise<EngineState> => {
   let state = emptyEngineState({ config, sides: [], timeMs: Date.parse('2026-05-01T10:00:00Z') })
   for (const intent of [
     { kind: 'unit.create', id: 'cart-1', type: cartType, at: at(0), label: 'K1' },
-    { kind: 'unit.create', id: 'cart-2', type: cartType, at: at(0.02), label: 'K2', properties: { 'zx-veil': 0 } },
+    { kind: 'unit.create', id: 'cart-2', type: cartType, at: at(0.02), label: 'K2', values: { 'zx-veil': 0 } },
     { kind: 'unit.create', id: 'apiary', type: siteType, at: at(0.01), label: 'North apiary' },
     { kind: 'task.create', id: 'swarm-1', template, at: at(0.005), label: 'S-1 Swarm in the orchard', loads: { [loadClass]: 1 } },
     { kind: 'task.create', id: 'swarm-2', template, at: at(0.006), label: 'S-2 Swarm on the fence', priority: 'zx-warm' },

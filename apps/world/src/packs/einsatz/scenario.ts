@@ -55,7 +55,7 @@ const intentOf = (item: Item): Intent => {
       kind: 'unit.create', ...common, type: item.unitType,
       ...(item.group === undefined ? {} : { group: item.group }),
       ...(item.base === undefined ? {} : { base: geoPointFromLonLat(...item.base) }),
-      ...(item.values === undefined ? {} : { properties: item.values }),
+      ...(item.values === undefined ? {} : { values: item.values }),
     }
     : { kind: 'task.create', ...common, template: item.template, ...(item.priority === undefined ? {} : { priority: item.priority }), ...(item.loads === undefined ? {} : { loads: item.loads }) }
 }
@@ -101,15 +101,11 @@ export const einsatzScenarioSupport: PackScenarioSupport = {
   },
   role: thing => thing.as === 'group' ? groupRoleId(thing.id) : undefined,
   // A unit or a call an event brings is created as a placed one is; a site's settings change; a unit is told by its id.
-  // The create capability, which people and assistants call too, names a unit's values its properties.
   act: (act, thing) => {
     if (thing === undefined) return undefined
     if ('add' in act) {
-      const { base, values, ...set } = itemWords(thing.set), point = (at: unknown) => ({ type: 'Point', coordinates: at })
-      const input = {
-        ...(thing.label !== undefined && { label: thing.label }), at: point(thing.at), ...set,
-        ...(values !== undefined && { properties: values }), ...(base !== undefined && { base: point(base) }),
-      }
+      const { base, ...set } = itemWords(thing.set), point = (at: unknown) => ({ type: 'Point', coordinates: at })
+      const input = { ...(thing.label !== undefined && { label: thing.label }), at: point(thing.at), ...set, ...(base !== undefined && { base: point(base) }) }
       return thing.as === 'task'
         ? { capabilityId: 'world.einsatz.task.create', input: { template: thing.type, ...input } }
         : { capabilityId: 'world.einsatz.unit.create', input: { type: thing.type, ...input } }

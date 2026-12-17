@@ -577,7 +577,7 @@
                   59.1229
                 ]
               },
-              "properties": {
+              "values": {
                 "payloadKg": 1000
               }
             }
@@ -647,7 +647,7 @@
             "capabilityId": "world.einsatz.unit.adjust",
             "input": {
               "unitId": "unit:truck-1",
-              "properties": {
+              "values": {
                 "payloadKg": 600
               },
               "reason": "Second axle fitted"
@@ -676,7 +676,7 @@
                   59.1229
                 ]
               },
-              "properties": {
+              "values": {
                 "payloadKg": 700
               }
             }

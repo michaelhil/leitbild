@@ -89,7 +89,7 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
       ['world.einsatz.task.create', 'world.einsatz.unit.create', 'world.einsatz.unit.adjust'].map(id => [id, true]))
     // The guide says to choose a library type and set what differs, tags and public among them.
     const guide = (await ai('world.scenario-authoring.describe', { detail: 'semantic', packIds: ['einsatz'] })).body.result.packs[0].configuration.beforeStart as string
-    for (const words of ['"dispatch-unit"', 'in the library\'s words', 'Set tags and public', 'speed (m/s)', 'lexicon (a table)']) expect(guide).toContain(words)
+    for (const words of ['"dispatch-unit"', 'in the library\'s words', 'Set icon, tags and public', 'speed (m/s)', 'lexicon (a table)']) expect(guide).toContain(words)
     const created = await ai('world.scenario.create', { source: harbourRescue })
     expect(created.status).toBe(201)
     const resource = { resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: created.body.result.scene.id } }

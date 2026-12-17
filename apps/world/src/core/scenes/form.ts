@@ -213,10 +213,9 @@ const WHO: Record<string, string> = { einsatz: 'unitId', 'electric-grid': 'gridI
 function toAct({ capabilityId, input }: Raw, name: string, kept: (t: string) => string): Act {
   const [, plugin, ...what] = capabilityId.split('.') as [string, string, ...string[]]
   if (COMES[capabilityId]) {
-    // A unit an event brings is said as a placed one is: where it returns is [lon, lat], and what the capability calls its
-    // properties are its values.
-    const { [COMES[capabilityId]!]: type, label, at, base, properties, ...set } = input
-    return { add: { [name]: { is: kept(type), ...(label && { label }), at: lonLat(at.coordinates), ...some('set', unitSet({ ...set, ...(properties && { values: properties }), ...(base && { base: base.coordinates }) })) } as Thing } }
+    // A unit an event brings is said as a placed one is: where it returns is [lon, lat].
+    const { [COMES[capabilityId]!]: type, label, at, base, ...set } = input
+    return { add: { [name]: { is: kept(type), ...(label && { label }), at: lonLat(at.coordinates), ...some('set', unitSet({ ...set, ...(base && { base: base.coordinates }) })) } as Thing } }
   }
   if (SETS[capabilityId]) { const { [SETS[capabilityId]!]: id, ...set } = input; return { alter: { [id]: { set } } } }
   // A thing taken away is removed from the scene, whoever plays it.

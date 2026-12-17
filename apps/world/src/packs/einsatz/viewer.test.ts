@@ -94,7 +94,7 @@ describe('Einsatz viewer', () => {
     expect(refusalOf(state, ground, ids.order, { units: [], stops: [{ taskId: 't1' }] })).toStartWith('invalid_input: units: ')
     expect(refusalOf(state, ground, ids.unitCreate, { type: types.roadCarrier, at: at(0) })).toBe('role_controller_only: Creating a unit needs a controller role')
     expect(refusalCode(refusalOf(state, ground, ids.taskCreate, { template: templates.load, at: at(0), loads: { [low]: 1 }, label: 'X' }))).toBe('role_controller_only')
-    expect(refusalCode(refusalOf(state, ground, ids.unitAdjust, { unitId: 'c1', properties: { liftKg: 600 }, reason: 'Test' }))).toBe('role_controller_only')
+    expect(refusalCode(refusalOf(state, ground, ids.unitAdjust, { unitId: 'c1', values: { liftKg: 600 }, reason: 'Test' }))).toBe('role_controller_only')
     const allowed = prepareCommand(contextFor(state, ground), ids.order, { units: ['c1'], stops: [{ taskId: 't1' }] })
     expect(allowed.ok && allowed.actor.commandable(state.units.get('d1')!)).toBe(false)
     const created = prepareCommand(contextFor(state, openViewer), ids.unitCreate, { type: types.roadCarrier, at: at(0) })

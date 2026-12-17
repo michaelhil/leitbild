@@ -130,7 +130,7 @@ describe('Einsatz units not proposed', () => {
       { unitId: 'c1', label: 'C1', reasons: ['C1 · Lift 400 kg · needs ≥ 500 kg'] },
       { unitId: 'd1', label: 'D1', reasons: ['Lift not declared on Flyer'] },
     ])
-    state = await run(state, { kind: 'unit.adjust', unitId: 'h1', properties: { payloadKg: 800 }, reason: 'Loaded lighter' })
+    state = await run(state, { kind: 'unit.adjust', unitId: 'h1', values: { payloadKg: 800 }, reason: 'Loaded lighter' })
     const eligible = await recommendFor(state, 'haul1')
     expect(eligible.whyNot).toEqual([])
     expect(eligible.proposal).toMatchObject({ units: [{ unitId: 'h1' }], covers: { covered: 1, needed: 1 } })

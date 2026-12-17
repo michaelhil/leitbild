@@ -123,9 +123,9 @@ describe('Einsatz intent refusals', () => {
       ['unknown_task_template: Task template "nothing" is not declared', newTask('x', 'nothing', at(0))],
       ['unknown_load_class: Load class "L9" is not declared', newTask('x', templates.load, at(0), { L9: 1 })],
       ['unknown_priority: Priority "Q9" is not declared', newTask('x', templates.load, at(0), undefined, { priority: 'Q9' })],
-      ['unknown_property: Carrier declares no property "payloadKg"', newUnit('x', types.roadCarrier, at(0), { properties: { payloadKg: 1 } })],
-      ['property_kind_mismatch: Payload is a number property', { kind: 'unit.adjust', unitId: 'h1', properties: { payloadKg: true }, reason: 'Test' }],
-      ['property_out_of_range: Payload 30000 is outside 0–20000 kg', { kind: 'unit.adjust', unitId: 'h1', properties: { payloadKg: 30_000 }, reason: 'Test' }],
+      ['unknown_property: Carrier declares no property "payloadKg"', newUnit('x', types.roadCarrier, at(0), { values: { payloadKg: 1 } })],
+      ['property_kind_mismatch: Payload is a number property', { kind: 'unit.adjust', unitId: 'h1', values: { payloadKg: true }, reason: 'Test' }],
+      ['property_out_of_range: Payload 30000 is outside 0–20000 kg', { kind: 'unit.adjust', unitId: 'h1', values: { payloadKg: 30_000 }, reason: 'Test' }],
     ]
     for (const [reason, intent] of cases) expect((await refusalOf(state, intentSchema.parse(intent))).reason).toBe(reason)
   })

@@ -18,8 +18,8 @@ const idTaken = (state: EngineState, id: string): Refused | undefined =>
     : isTrackId(id) ? refused('reserved_id', `${id} is reserved: ids starting with track: or tracks: name tracks`)
     : undefined
 
-const propertiesRefusal = (type: UnitType, properties: Readonly<Record<string, PropertyValue>>): Refused | undefined => {
-  for (const [id, value] of Object.entries(properties)) {
+const valuesRefusal = (type: UnitType, values: Readonly<Record<string, PropertyValue>>): Refused | undefined => {
+  for (const [id, value] of Object.entries(values)) {
     const reason = propertyRefusal(type, id, value)
     if (reason !== undefined) return { ok: false, reason }
   }
@@ -38,7 +38,7 @@ export const planUnitCreate = (state: EngineState, intent: IntentOf<'unit.create
   if (sided) return sided
   const grouped = groupRefusal(state, intent, type.public, type.label)
   if (grouped) return grouped
-  const invalid = propertiesRefusal(type, intent.properties ?? {})
+  const invalid = valuesRefusal(type, intent.values ?? {})
   if (invalid) return invalid
   return applied(draft => {
     const base = intent.base ?? intent.at
@@ -54,7 +54,7 @@ export const planUnitCreate = (state: EngineState, intent: IntentOf<'unit.create
       presentation: { icon: type.icon, typeLabel: type.label },
       base,
       atBase: samePoint(base, intent.at),
-      properties: Object.fromEntries(type.properties.map(property => [property.id, intent.properties?.[property.id] ?? property.default])),
+      properties: Object.fromEntries(type.properties.map(property => [property.id, intent.values?.[property.id] ?? property.default])),
       phase: 'available',
       phaseSinceMs: draft.timeMs,
       integrity: 'healthy',
@@ -72,9 +72,9 @@ export const planUnitCreate = (state: EngineState, intent: IntentOf<'unit.create
 export const planUnitAdjust = (state: EngineState, intent: IntentOf<'unit.adjust'>, actor: EngineActor): Plan => {
   const unit = state.units.get(intent.unitId)
   if (unit === undefined) return notInPicture()
-  const invalid = propertiesRefusal(unitTypeOf(state.catalog, unit), intent.properties)
+  const invalid = valuesRefusal(unitTypeOf(state.catalog, unit), intent.values)
   if (invalid) return invalid
-  const adjusted = patch(unit, { properties: { ...unit.properties, ...intent.properties } })
+  const adjusted = patch(unit, { properties: { ...unit.properties, ...intent.values } })
   const task = unit.taskId === undefined ? undefined : state.tasks.get(unit.taskId)
   if (task !== undefined) {
     for (const requirement of templateOf(state.catalog, task).requires) {

@@ -119,7 +119,8 @@ export const renameDefinition = (original: unknown): Renaming => {
       stepLost.perStep = renameKeys(stepLost.perStep, 'class') ?? null
     }
   }
-  const renameProperties = (record: Json | undefined): Json | undefined => isObject(record)
+  /** A unit's values: each by its property's token, and an enum's value by its own. */
+  const renameValues = (record: Json | undefined): Json | undefined => isObject(record)
     ? Object.fromEntries(Object.entries(record).map(([key, value]) => [id('property', key), enumTypes.get(key) === true && typeof value === 'string' ? id('value', value) : value]))
     : record
   for (const template of objects(config.taskTemplates)) {
@@ -142,8 +143,7 @@ export const renameDefinition = (original: unknown): Renaming => {
     set(group, 'category', value => word(value))
     set(group, 'side', value => id('side', value))
   }
-  /** Items and cue inputs name types, templates, classes and properties, and carry labels. A unit item's values are its
-   *  properties' values, as a create cue's properties are. */
+  /** Items and cue inputs name types, templates, classes and properties (a unit's values, by property), and carry labels. */
   const renameRecordInput = (input: JsonObject): void => {
     set(input, 'label', value => word(value))
     set(input, 'side', value => id('side', value))
@@ -154,8 +154,7 @@ export const renameDefinition = (original: unknown): Renaming => {
     set(input, 'template', value => id('template', value))
     set(input, 'priority', value => id('priority', value))
     if (input.loads !== undefined) input.loads = renameKeys(input.loads, 'class') ?? null
-    if (input.properties !== undefined) input.properties = renameProperties(input.properties) ?? null
-    if (input.values !== undefined) input.values = renameProperties(input.values) ?? null
+    if (input.values !== undefined) input.values = renameValues(input.values) ?? null
   }
   for (const item of objects(pack.items)) renameRecordInput(item)
   if (isObject(definition.timeline)) {
