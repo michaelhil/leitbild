@@ -3528,3 +3528,11 @@ longer has goes from the scene, that alone, and is said.
   Scenes work in true metres at an anchor, because the national grid is stretched and turned (at Bergen by 0.3 % and 8 degrees).
 - Decided: the Norway page will replace the Halden page, with Halden as one of its places. The bake, the squares and the page are written
   on a branch and under test; nothing is released.
+
+## 2026-12-17 · Anywhere in Norway, the build: an edition of the map data weighs more than planned
+
+- The first bake (19,667 squares round nine test places) scales to about 2.5 GB for all of Norway; the design had said 0.2–0.4 GB. Roads now
+  lie on steps of 10 cm, areas on 25 cm and the broad 1:50,000 map on 2 m, so up to about 1.5 GB is expected. The bake that shows it, and a
+  check that the rounding does no harm, are still running.
+- An edition says of which day each of its sources is (the map: 8 October 2026). One that has not passed its checks is a trial: the page
+  writes "trial map data" on the picture. That the upload refuses it is decided but not written; there is no upload yet.
