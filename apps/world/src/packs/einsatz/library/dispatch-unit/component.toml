@@ -52,7 +52,7 @@ carry-classes         = { property = "carry-classes", holds = "text", list = tru
 accepts               = { property = "accepts", holds = "text", list = true, label = "Load classes it receives" }
 slots                 = { property = "slots", label = "Loads it receives at once, count" }
 handover-time         = { property = "handover-time", label = "Time to hand over one load, s" }
-accepting             = { property = "accepting", holds = "truth", label = "Receives loads" }
+accepting             = { property = "accepting", holds = "truth", label = "Receives loads from the start" }
 detect-range          = { property = "detect-range", label = "Detection range, m" }
 identify-range        = { property = "identify-range", label = "Identification range, m" }
 signature-factor      = { property = "signature-factor", label = "How far it is seen, as a share of a sensor's range" }
