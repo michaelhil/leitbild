@@ -3,7 +3,12 @@
 // What the form has no place for is refused, naming it, never dropped: a save that does not come back as it was written is
 // refused (stored.ts, formOf), and tests/scene-form.test.ts holds every prepared scene to that.
 import { lineage, player, resolve, type Act, type Answers, type Happening, type Kept, type Library, type Link, type Plugin, type Role, type Scene, type Thing, type Value } from '@shared/components'
+import { z } from 'zod'
+import { guideDefinitionSchema } from '../guides/model.ts'
 import { deleteObjectCommandKind } from '../model/commands.ts'
+import { idSchema } from '../model/ids.ts'
+import { scenarioRecordingSelectionSchema } from '../model/recording.ts'
+import { scenarioGuidanceSchema } from '../model/scenario.ts'
 import type { WorldPack } from '../packs/protocol.ts'
 import { generalItem, sceneCast, sceneCues } from './compile.ts'
 
@@ -19,6 +24,22 @@ export interface Texts {
   /** The words a plugin's pages use in this scene, by plugin: a dispatch desk's "Calls" and "Dispatch". */
   readonly wording?: Readonly<Record<string, Value>>
 }
+/**
+ * The texts as the one reader checks them (stored.ts, storedSceneSchema): a word they do not have is refused at its place,
+ * and what a text holds unless it says otherwise is filled in: a guide starts paused and a step has no effects
+ * (guides/model.ts), guidance can be dismissed, names no objects and has the default tone (model/scenario.ts), and a text
+ * said is the first of its event's acts. The words of a plugin's pages are that plugin's to check.
+ */
+export const textsSchema = z.strictObject({
+  objectives: z.array(z.string().min(1)).optional(),
+  guide: guideDefinitionSchema.optional(),
+  says: z.array(z.strictObject({
+    event: idSchema, at: z.number().finite().nonnegative(), label: z.string().min(1).optional(),
+    place: z.number().int().nonnegative().default(0), guidance: scenarioGuidanceSchema,
+  })).optional(),
+  records: z.record(idSchema, scenarioRecordingSelectionSchema.omit({ packId: true })).optional(),
+  wording: z.record(idSchema, z.unknown()).optional(),
+}) as unknown as z.ZodType<Texts>
 
 /**
  * What the form is read with: the program's component library and its plugins. A part is played by the one plugin that
@@ -63,23 +84,17 @@ const unitSet = ({ group, ...set }: Raw): Raw => ({ ...set, ...(group !== undefi
 const short = (plugin: string, ref: string) => { if (!ref.startsWith(`${plugin}.`)) throw new Error(`${ref} is not ${plugin}'s`); return ref.slice(plugin.length + 1) }
 const keyed = <T extends Raw>(list: readonly T[] | undefined, key = 'id'): Record<string, Omit<T, string>> => Object.fromEntries((list ?? []).map(({ [key]: id, ...rest }) => [id, rest])) as never
 /**
- * What a text holds unless it says otherwise: a guide starts paused and a step has no effects (guides/model.ts); guidance
- * can be dismissed, names no objects and has the default tone (model/scenario.ts); a text said is the first of its
- * event's acts. A record always holds them, and its digest is taken of it. The one writer leaves them out of a scene
- * file (sceneFileText) and the one reader fills them in again (filledTexts, by storedSceneSchema), so a record written
- * and read again is the same record.
+ * What a text holds unless it says otherwise, as textsSchema fills it in. A record always holds them, and its digest is
+ * taken of it. The one writer leaves them out of a scene file (sceneFileText) and the one reader fills them in again, so
+ * a record written and read again is the same record.
  */
 const FILLS = { guide: { startPaused: true }, step: { effects: [] }, guidance: { objectIds: [], dismissible: true, tone: 'default' }, say: { place: 0 } }
-const eachText = (texts: Raw, each: (x: Raw, fills: Raw) => Raw): Raw => ({
-  ...texts,
-  ...(texts.guide && { guide: { ...each(texts.guide, FILLS.guide), steps: texts.guide.steps.map((step: Raw) => each(step, FILLS.step)) } }),
-  ...(texts.says && { says: texts.says.map((say: Raw) => ({ ...each(say, FILLS.say), guidance: each(say.guidance, FILLS.guidance) })) }),
-})
 const leftOut = (x: Raw, fills: Raw): Raw => Object.fromEntries(Object.entries(x).filter(([key, value]) => !(key in fills && same(value, fills[key]))))
-/** Filled in after what is written, so a record keeps the order of its file. */
-const filledIn = (x: Raw, fills: Raw): Raw => ({ ...x, ...Object.fromEntries(Object.entries(fills).filter(([key]) => !(key in x)).map(([key, value]) => [key, structuredClone(value)])) })
-/** Texts with what they hold unless they say otherwise filled in (FILLS). */
-export const filledTexts = <T extends object>(texts: T): T => eachText(texts as Raw, filledIn) as T
+const shortTexts = (texts: Raw): Raw => ({
+  ...texts,
+  ...(texts.guide && { guide: { ...leftOut(texts.guide, FILLS.guide), steps: texts.guide.steps.map((step: Raw) => leftOut(step, FILLS.step)) } }),
+  ...(texts.says && { says: texts.says.map((say: Raw) => ({ ...leftOut(say, FILLS.say), guidance: leftOut(say.guidance, FILLS.guidance) })) }),
+})
 
 /** The one plugin that plays a part of this component, or none; two that would are refused, naming them. */
 const playerOf = (given: FormGiven, is: string) => {
@@ -207,7 +222,7 @@ export function toScene(s: Raw, given: FormGiven): { arranged: Scene; texts: Tex
     ...some('connections', connections), ...some('types', types), ...some('roles', roles), ...some('sides', sides),
     ...some('events', events), opens: { ...lonLat(s.view.map.center), zoom: s.view.map.zoom },
   } as unknown as Scene
-  return { arranged, texts: filledTexts({ ...(s.objectives?.length && { objectives: s.objectives }), ...(s.guide && { guide: s.guide }), ...(says.length && { says: says as never }), ...some('records', records), ...some('wording', wording) }) }
+  return { arranged, texts: { ...(s.objectives?.length && { objectives: s.objectives }), ...(s.guide && { guide: s.guide }), ...(says.length && { says: says as never }), ...some('records', records), ...some('wording', wording) } }
 }
 
 /** What a capability does, said of the thing it does it to: a thing comes, its settings change, or it is told something. */
@@ -317,4 +332,4 @@ const lines = (value: Json, path: string, indent: string, entry: boolean): strin
  *  of the guide, a record and a plugin's page words; a short value on one line; the rest indented by two; what a text holds unless it
  *  says otherwise left out (FILLS). Every scene file is written so, by this one writer. */
 export const sceneFileText = (stored: { readonly arranged: unknown; readonly told: object }): string =>
-  `${lines(JSON.parse(JSON.stringify({ arranged: stored.arranged, told: eachText(stored.told as Raw, leftOut) })) as Json, '', '', false)}\n`
+  `${lines(JSON.parse(JSON.stringify({ arranged: stored.arranged, told: shortTexts(stored.told) })) as Json, '', '', false)}\n`

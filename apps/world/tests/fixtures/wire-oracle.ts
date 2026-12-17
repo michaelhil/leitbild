@@ -19,6 +19,7 @@ import {
   type SimulationRunId,
 } from '../../src/core/model/index.ts'
 import type { WorldPack } from '../../src/core/packs/protocol.ts'
+import type { StoredScene } from '../../src/core/scenes/stored.ts'
 import type { SimulationRunRegistry } from '../../src/core/simulation-runs/registry.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../../src/core/workspaces/runtime-registry.ts'
 import type { PackRuntimeAdapter } from '../../src/simulation/protocol.ts'
@@ -69,10 +70,10 @@ interface Opened {
   readonly runId: SimulationRunId
 }
 
-/** What a harness opens: the Packs and Definitions its Workspace compiles, the runtimes they run on, and the Scenario its Run starts from. */
+/** What a harness opens: the Packs its Workspace compiles with, its scenes, the runtimes they run on, and the scene its Run starts from. */
 export interface WireOracleSetup {
   readonly packs: ReadonlyArray<WorldPack>
-  readonly definitions: ReadonlyArray<unknown>
+  readonly scenes: ReadonlyArray<StoredScene>
   readonly runtimeAdapters: ReadonlyArray<PackRuntimeAdapter>
   readonly scenarioId: string
 }
@@ -326,7 +327,7 @@ export const createWireOracle = (declaration: RunRoles) => {
    * modules reach that server only as one of the harness's screens.
    */
   const open = async (setup: WireOracleSetup): Promise<void> => {
-    const created = await createRoleRunWorkspaces(setup.packs, setup.definitions, setup.runtimeAdapters)
+    const created = await createRoleRunWorkspaces(setup.packs, setup.scenes, setup.runtimeAdapters)
     const workspaceId = newWorkspaceId()
     await created.workspaces.provision(workspaceId)
     const server = createServer({ workspaces: created.workspaces, featuredDefinitions: { definitions: [], listed: [] }, port: 0, bindHost: '127.0.0.1' })

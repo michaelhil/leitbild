@@ -4,12 +4,13 @@ import { displayRunOf } from '../../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp } from '../../src/core/model/index.ts'
 import type { Actor } from '../../src/core/simulation-runs/actors.ts'
 import type { ViewRun } from '../../src/features/displays/compose/view.ts'
-import { createRoleRunRegistry } from './role-runs.ts'
+import { preparedOf } from './prepared.ts'
+import { createRoleRunRegistry, roleRunPacks } from './role-runs.ts'
 
 export const person: Actor = { id: 'actor:human:composer' as ActorId, label: 'Composer', role: 'operator' }
 
 export const fixtureComposeRun = async (definition?: { readonly id: string }, seconds = 2) => {
-  const registry = await createRoleRunRegistry(definition === undefined ? [] : [definition])
+  const registry = await createRoleRunRegistry(definition === undefined ? [] : preparedOf([definition], roleRunPacks))
   const runtime = await registry.create({ scenarioId: definition?.id ?? 'open-run' })
   await runtime.setClock({ paused: true })
   await runtime.runMaximumPace(new Date(Date.parse(runtime.snapshot().clock!.currentTime) + seconds * 1_000).toISOString() as IsoTimestamp, { shouldStop: () => false })

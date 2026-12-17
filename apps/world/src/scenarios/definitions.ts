@@ -32,6 +32,13 @@ export const discoverScenarioDefinitions = (directory: string): ReadonlyArray<Sc
 /** The prepared scenes World ships (src/scenes), as stored. */
 export const builtinScenes = discoverScenes(sceneDir)
 
+/** One prepared scene by its id, as a copy of its own. */
+export const builtinScene = (id: string): StoredScene => {
+  const found = builtinScenes.find(scene => scene.arranged.id === id)
+  if (found === undefined) throw new Error(`no prepared scene ${id}`)
+  return structuredClone(found)
+}
+
 /** The prepared scenes in the words the scene builder and the API read. */
 export const builtinScenarioDefinitions = builtinScenes.map(scene => arrangementOf(scene, worldForm))
 

@@ -53,7 +53,7 @@ const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
 const registryWithSidedRuns = async (): Promise<SimulationRunRegistry> => {
-  const registry = await createRoleRunRegistry([sided, unsided])
+  const registry = await createRoleRunRegistry(preparedOf([sided, unsided], roleRunPacks))
   cleanups.push(async () => { await registry.shutdown() })
   return registry
 }
@@ -424,7 +424,7 @@ describe('the Host broker on a sided Run', () => {
     }))
 
   test('AI is refused on every Run-scoped Capability and can still read a sided prepared scene and make one; the Run lists no object count', async () => {
-    const { workspaces, dataDir } = await createRoleRunWorkspaces(undefined, [sided, unsided])
+    const { workspaces, dataDir } = await createRoleRunWorkspaces(roleRunPacks, preparedOf([sided, unsided], roleRunPacks))
     cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
     const workspaceId = newWorkspaceId()
     await workspaces.provision(workspaceId)

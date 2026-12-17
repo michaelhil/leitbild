@@ -148,32 +148,31 @@ export const compileWithRolePacks = async (source: unknown, packs: ReadonlyArray
 export const compileSceneWithRolePacks = async (stored: StoredScene, packs: ReadonlyArray<WorldPack> = roleRunPacks) =>
   await compileScene(stored, packs, { routing: createDirectRoutingAdapter() })
 
-const authoring = (packs: ReadonlyArray<WorldPack>, extraDefinitions: ReadonlyArray<unknown> = [], runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = []) => ({
+const authoring = (packs: ReadonlyArray<WorldPack>, extraScenes: ReadonlyArray<StoredScene> = [], runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = []) => ({
   scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
   // The fixture's own two scenes are prepared when their plugins are here; a test's own scenes always are.
-  preparedScenes: preparedOf([...[roleRunDefinition, openRunDefinition].filter(definition => definition.packs.every(selection => packs.some(pack => pack.descriptor.id === selection.id))), ...extraDefinitions], packs),
- 
+  preparedScenes: [...preparedOf([roleRunDefinition, openRunDefinition].filter(definition => definition.packs.every(selection => packs.some(pack => pack.descriptor.id === selection.id))), packs), ...extraScenes],
   compileScene: (stored: StoredScene) => compileSceneWithRolePacks(stored, packs),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),
   runtimeAdapters: [createFixturePackRuntimeAdapter(), ...runtimeAdapters],
 })
 
-export const createRoleRunRegistry = async (extraDefinitions: ReadonlyArray<unknown> = []): Promise<SimulationRunRegistry> =>
+export const createRoleRunRegistry = async (extraScenes: ReadonlyArray<StoredScene> = []): Promise<SimulationRunRegistry> =>
   createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir: await mkdtemp(join(tmpdir(), 'leitbild-role-runs-')),
     workspaceId: newWorkspaceId(),
-    ...authoring(roleRunPacks, extraDefinitions),
+    ...authoring(roleRunPacks, extraScenes),
   })
 
 /** Workspaces whose Packs are the role-aware fixture Pack, plus any a test adds to compile against and the runtimes those run on. */
 export const createRoleRunWorkspaces = async (
   packs: ReadonlyArray<WorldPack> = roleRunPacks,
-  extraDefinitions: ReadonlyArray<unknown> = [],
+  extraScenes: ReadonlyArray<StoredScene> = [],
   runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = [],
 ): Promise<{ readonly workspaces: WorldWorkspaceRuntimeRegistry; readonly dataDir: string }> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-role-workspaces-'))
   return {
     dataDir,
-    workspaces: createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }), ...authoring(packs, extraDefinitions, runtimeAdapters) }),
+    workspaces: createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }), ...authoring(packs, extraScenes, runtimeAdapters) }),
   }
 }

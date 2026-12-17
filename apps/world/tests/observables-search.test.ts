@@ -10,7 +10,8 @@ import type { WorldPack } from '../src/core/packs/protocol.ts'
 import type { ObservationPort } from '../src/features/displays/observation/port.ts'
 import { createFixtureObject } from './fixtures/fixture-pack.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { createRoleRunWorkspaces, openRunDefinition } from './fixtures/role-runs.ts'
+import { preparedOf } from './fixtures/prepared.ts'
+import { createRoleRunWorkspaces, openRunDefinition, roleRunPacks } from './fixtures/role-runs.ts'
 
 // world.simulation-run.observables.search (architecture A4, R23): every Pack's observables, elements and objects,
 // folded for æ, ø and å both ways, ranked exact → qualified → all words → some words, read as the caller.
@@ -43,7 +44,7 @@ const search = async (queries: ReadonlyArray<Record<string, string>>, kind: 'ai'
 const top = async (text: string, extra: Record<string, string> = {}) => (await search([{ text, ...extra }])).result.results[0]
 
 beforeAll(async () => {
-  ({ workspaces, dataDir } = await createRoleRunWorkspaces(undefined, [definition]))
+  ({ workspaces, dataDir } = await createRoleRunWorkspaces(roleRunPacks, preparedOf([definition], roleRunPacks)))
   await call(`/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
   run = await workspaces.getLoaded(workspaceId)!.simulationRuns.create({ scenarioId: 'search-run' })
 })

@@ -98,5 +98,5 @@ export const electricGridScenarioSupport: PackScenarioSupport = {
   item: gridItem,
   make: (thing, context) => expandGridItem({ ...gridItem(thing), pack: electricGridPackId }, context),
   // A grid is told by its id.
-  act: (act, thing) => 'tell' in act && thing !== undefined ? { capabilityId: `world.${electricGridPackId}.${act.tell}`, input: { gridId: thing.id, ...act.with } } : undefined,
+  act: (act, thing) => 'tell' in act && thing !== undefined ? { capabilityId: `world.${electricGridPackId}.${act.tell}`, input: { ...act.with, gridId: thing.id } } : undefined,
 }

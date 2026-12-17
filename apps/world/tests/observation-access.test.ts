@@ -12,9 +12,10 @@ import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { fixtureObservationIds, fixturePack } from './fixtures/fixture-pack.ts'
+import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { preparedOf } from './fixtures/prepared.ts'
 import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
-import { compileSceneWithRolePacks, createRoleRunRegistry, createRoleRunWorkspaces, openRunDefinition, roleRunDefinition, sidedNames, sidedRunDefinition } from './fixtures/role-runs.ts'
+import { compileSceneWithRolePacks, createRoleRunRegistry, createRoleRunWorkspaces, openRunDefinition, roleRunDefinition, roleRunPacks, sidedNames, sidedRunDefinition } from './fixtures/role-runs.ts'
 
 // T25 (public half) and T06 for the observation port (plan v3.1 Appendix F, R10): a Pack's observation
 // Capabilities are World's own, never in a catalog or on the public path, and World reads them only as the
@@ -27,7 +28,7 @@ const unitTwo = objectIdSchema.parse('unit:two')
 const cleanups: Array<() => Promise<void>> = []
 afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
-const roleRegistry = async (extra: ReadonlyArray<unknown> = []): Promise<SimulationRunRegistry> => {
+const roleRegistry = async (extra: ReadonlyArray<StoredScene> = []): Promise<SimulationRunRegistry> => {
   const registry = await createRoleRunRegistry(extra)
   cleanups.push(async () => { await registry.shutdown() })
   return registry
@@ -127,7 +128,7 @@ describe('T06: the port reads only what its caller may', () => {
     const red: Actor = { id: 'actor:human:red' as ActorId, label: 'Red lead', role: 'operator', roleIds: ['red-lead'] }
     const redUnit = objectIdSchema.parse(names.redUnit.id)
     // Role-aware: the red lead reads its own unit.
-    const aware = await (await roleRegistry([sidedRunDefinition(nonce)])).create({ scenarioId: 'sided-run' })
+    const aware = await (await roleRegistry(preparedOf([sidedRunDefinition(nonce)], roleRunPacks))).create({ scenarioId: 'sided-run' })
     expect((await aware.observations(red).declarations([redUnit]))[0]).toMatchObject({ objectId: redUnit })
     // The same Run on a Pack that never accepted the role obligations: refused before it reaches the Pack.
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-observation-side-'))

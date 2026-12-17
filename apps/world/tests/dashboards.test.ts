@@ -19,6 +19,7 @@ import { dashboardsFileSchema } from '../src/features/displays/dashboards/store.
 import { dashboardStateSchema } from '../src/ui/embed/dashboard/dashboard.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { createRoleRunWorkspaces, roleRunPacks, sidedRunDefinition } from './fixtures/role-runs.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -59,7 +60,7 @@ const speedOf = (unit: 'one' | 'two') => ({ spec: { title: `Unit ${unit} speed`,
 const openRun = async () => registry().create({ scenarioId: 'open-run' })
 
 beforeAll(async () => {
-  ({ workspaces, dataDir } = await createRoleRunWorkspaces(roleRunPacks, [sidedRunDefinition(nonce), sidedRunDefinition(nonce, { sided: false })]))
+  ({ workspaces, dataDir } = await createRoleRunWorkspaces(roleRunPacks, preparedOf([sidedRunDefinition(nonce), sidedRunDefinition(nonce, { sided: false })], roleRunPacks)))
   await call(`/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
 })
 afterAll(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })

@@ -131,7 +131,9 @@ export const physicalLayoutPack: WorldPack = {
     validateInitialObjects: (objects, _config, _at, _sides, connections) => {
       const layouts = objects.filter(object => object.packId === physicalLayoutPackId).map(object => ({ object, data: physicalLayoutDataSchema.parse(object.packData) }))
       const facts = layouts.map(({ object, data }) => ({ object, data: physicalLayoutDependencyFacts(data) }))
-      for (const { data } of layouts) {
+      for (const { object, data } of layouts) {
+        const twin = layouts.find(other => other.object.id !== object.id && other.data.design.id === data.design.id && other.data.owner.objectId === data.owner.objectId)
+        if (twin !== undefined) throw new Error(`Physical layout ${twin.object.id}: ${data.owner.objectId} has this drawing already, ${object.id}`)
         validatePhysicalConnections(data, connections)
         const failure = physicalLayoutDependencyFailure(physicalLayoutDependencyFacts(data), facts)
         if (failure !== null) throw new Error(failure)

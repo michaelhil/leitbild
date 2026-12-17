@@ -12,6 +12,7 @@ import { definitionOf, lonLat, taskItem, unitItem } from '../src/packs/einsatz/f
 import { einsatzPackId, einsatzRuntimeId } from '../src/packs/einsatz/ids.ts'
 import type { RoutingAdapter } from '../src/routing/protocol.ts'
 import { asTested, withTestComponents } from './fixtures/form-library.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { createRoleRunWorkspaces, roleRunPacks } from './fixtures/role-runs.ts'
 
 /**
@@ -58,7 +59,8 @@ const setup = async (routing: RoutingAdapter): Promise<{ readonly workspaces: Wo
   const einsatz = assembly.packs.find(pack => pack.descriptor.id === einsatzPackId)
   const adapter = assembly.runtimeAdapters.find(candidate => candidate.id === einsatzRuntimeId)
   if (einsatz === undefined || adapter === undefined) throw new Error('The World application assembly does not register Einsatz')
-  const { workspaces, dataDir } = await createRoleRunWorkspaces(asTested([...roleRunPacks, einsatz]), [openDefinition, groupsOnlyDefinition], [adapter])
+  const packs = asTested([...roleRunPacks, einsatz])
+  const { workspaces, dataDir } = await createRoleRunWorkspaces(packs, preparedOf([openDefinition, groupsOnlyDefinition], packs), [adapter])
   cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const workspaceId = newWorkspaceId()
   await workspaces.provision(workspaceId)

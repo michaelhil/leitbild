@@ -19,9 +19,12 @@ import { compiledDefinition } from '../src/packs/einsatz/fixtures/published.ts'
 import { createEinsatzSidedRuntimeAdapter } from '../src/packs/einsatz/fixtures/sided-run.ts'
 import { einsatzPack } from '../src/packs/einsatz/pack.ts'
 import { builtinScenario } from '../src/scenarios/definitions.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { createWireOracle, sideVisibleEventTypes, type Screen } from './fixtures/wire-oracle.ts'
 import { waitForCondition } from './helpers.ts'
 import { withoutScenarioGuide } from './fixtures/scenario-domain.ts'
+
+const borderPacks = [einsatzPack]
 
 /**
  * The Definition with every item id suffixed by the nonce, every reference
@@ -118,7 +121,7 @@ const oracleRun = (source: ScenarioDefinition, minutes: number, redOrders: boole
 
   describe(`the wire oracle on ${source.id}`, () => {
     beforeAll(async () => {
-      await oracle.open({ packs: [einsatzPack], definitions: [definition], runtimeAdapters: [createEinsatzSidedRuntimeAdapter()], scenarioId: definition.id })
+      await oracle.open({ packs: borderPacks, scenes: preparedOf([definition], borderPacks), runtimeAdapters: [createEinsatzSidedRuntimeAdapter()], scenarioId: definition.id })
     })
 
     afterAll(async () => { await oracle.close() })

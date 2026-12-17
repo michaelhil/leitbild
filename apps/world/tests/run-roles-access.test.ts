@@ -21,6 +21,7 @@ import { dronePackDataSchema } from '../src/packs/drone/model.ts'
 import { droneManualIntentRealtimeInputType, droneManualIntentTtlMs } from '../src/packs/drone/realtime.ts'
 import { manualControlCommandKind } from '../src/packs/drone/commands.ts'
 import type { PackRuntimeSnapshot } from '../src/simulation/protocol.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { createRoleRunWorkspaces, declaredRoles, openRunDefinition, roleAwareFixturePack, roleRunDefinition, weatherOverTheRun } from './fixtures/role-runs.ts'
 import { waitForCondition } from './helpers.ts'
 
@@ -258,7 +259,8 @@ test('live drone steering uses server identity, socket order and receipt lifetim
   const expired = delayedInput()
   const disconnected = delayedInput()
   const delays = new Map([['queued', expired], ['closed while queued', disconnected]])
-  const { workspaces, dataDir } = await createRoleRunWorkspaces([roleAwareFixturePack, testDronePack], [definition], [{
+  const packs = [roleAwareFixturePack, testDronePack]
+  const { workspaces, dataDir } = await createRoleRunWorkspaces(packs, preparedOf([definition], packs), [{
     ...droneAdapter,
     connect: async config => {
       const connection = await droneAdapter.connect(config)

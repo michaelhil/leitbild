@@ -111,7 +111,7 @@ export const einsatzScenarioSupport: PackScenarioSupport = {
         : { capabilityId: 'world.einsatz.unit.create', input: { type: thing.type, ...input } }
     }
     if ('alter' in act) return { capabilityId: 'world.einsatz.site.set', input: { siteId: thing.id, ...act.alter[thing.id]?.set } }
-    if ('tell' in act) return { capabilityId: `world.einsatz.${act.tell}`, input: { unitId: thing.id, ...act.with } }
+    if ('tell' in act) return { capabilityId: `world.einsatz.${act.tell}`, input: { ...act.with, unitId: thing.id } }
     return undefined
   },
   item: itemOf,

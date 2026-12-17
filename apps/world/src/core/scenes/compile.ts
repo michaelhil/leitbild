@@ -263,8 +263,13 @@ export const sceneCues = (scene: Scene, texts: Texts, cast: SceneCast): Readonly
   }
   const cues = new Map<string, SceneCue>()
   const cue = (id: string, at: number, label?: string) => {
-    if (!cues.has(id)) cues.set(id, { id, at: { kind: 'after_scenario_start', seconds: at }, ...(label !== undefined && { title: label }), actions: [] })
-    return cues.get(id)!
+    const known = cues.get(id)
+    // A text said at an event is said when the event comes, under its label.
+    if (known !== undefined && (known.at.seconds !== at || (label !== undefined && label !== known.title))) throw sceneFormRefusal(`told.says: what is said at ${id} says another second or label than ${id} has (${known.at.seconds} s${known.title === undefined ? '' : `, ${known.title}`})`)
+    if (known !== undefined) return known
+    const made: SceneCue = { id, at: { kind: 'after_scenario_start', seconds: at }, ...(label !== undefined && { title: label }), actions: [] }
+    cues.set(id, made)
+    return made
   }
   for (const [id, happening] of Object.entries(scene.events ?? {})) cue(id, happening.at, happening.label).actions.push(...happening.do.flatMap((act, index) => actions(act, `events.${id}.do.${index}`)))
   for (const say of texts.says ?? []) cue(say.event, say.at, say.label).actions.splice(say.place, 0, { type: 'show_guidance', guidance: say.guidance })
@@ -275,6 +280,34 @@ export const sceneCues = (scene: Scene, texts: Texts, cast: SceneCast): Readonly
 export const refuseFaults = (scene: Scene, form: FormGiven): void => {
   const found = faults(scene, form.answers).filter(finding => finding.level === 'error')
   if (found.length > 0) throw sceneFormRefusal(found.map(finding => finding.text).join('; '))
+}
+
+/** What the form can say and World does nothing with yet: refused, naming it, so nothing is left out without a word. World
+ *  places a thing on the earth, unturned and on its ground. */
+const refuseUnread = (scene: Scene): void => {
+  const unread: string[] = [], said = (where: string, value: unknown) => { if (value !== undefined) unread.push(where) }
+  const placed = (things: Things, where: string): void => {
+    for (const [id, t] of Object.entries(things)) {
+      for (const word of Object.keys(t.at ?? {})) if (word !== 'lon' && word !== 'lat') unread.push(`${where}.${id}.at.${word}`)
+      if (t.parts !== undefined) placed(t.parts, `${where}.${id}.parts`)
+    }
+  }
+  said('place', scene.place)
+  placed(scene.parts, 'parts')
+  for (const [id, link] of Object.entries(scene.connections ?? {})) said(`connections.${id}.via`, link.via)
+  for (const [event, happening] of Object.entries(scene.events ?? {})) happening.do.forEach((act, index) => {
+    const where = `events.${event}.do.${index}`
+    if ('add' in act) {
+      said(`${where}.in`, act.in)
+      placed(act.add, `${where}.add`)
+      for (const [id, t] of Object.entries(act.add)) said(`${where}.add.${id}.parts`, t.parts)
+    }
+    if ('alter' in act) for (const [id, alteration] of Object.entries(act.alter)) {
+      said(`${where}.alter.${id}.label`, alteration.label)
+      said(`${where}.alter.${id}.at`, alteration.at)
+    }
+  })
+  if (unread.length > 0) throw sceneFormRefusal(unread.map(where => `${where}: World does nothing with it yet`).join('; '))
 }
 
 /**
@@ -340,12 +373,15 @@ export const compileScene = async (
 ): Promise<CompiledScenario> => {
   const form = formGiven(packs), scene = stored.arranged, texts = textsOf(stored)
   refuseFaults(scene, form)
+  refuseUnread(scene)
   const cast = sceneCast(scene, form), { things } = cast, { order, packConfigs } = sceneConfigs(scene, texts, form, cast)
 
-  // Its roles and sides, as World's Runs hold them. A role that plays things takes on each thing's own role.
+  // Its roles and sides, as World's Runs hold them. A role that plays things takes on each thing's own role; a name that is
+  // both a role and such a thing is refused, for which of the two is played decides what a person sees.
   const roleOf = (id: string): string => {
-    const x = things.find(candidate => candidate.thing.id === id)
-    return x === undefined ? id : x.pack.scenario?.role?.(x.thing) ?? id
+    const x = things.find(candidate => candidate.thing.id === id), own = x?.pack.scenario?.role?.(x.thing)
+    if (own !== undefined && scene.roles?.[id] !== undefined) throw sceneFormRefusal(`roles.${id}: it is a role and a thing a person may play; give one of them another name`)
+    return own ?? id
   }
   const parsedAt = <T>(schema: z.ZodType<T>, value: unknown, path: Array<string | number>): T => {
     const parsed = schema.safeParse(value)

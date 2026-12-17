@@ -21,6 +21,7 @@ import { storedSceneOf, textsOf } from '../src/core/scenes/stored.ts'
 import { ofTestComponents, testEinsatzPack } from './fixtures/form-library.ts'
 import { fixtureRuntimeId } from './fixtures/fixture-pack.ts'
 import { fixtureAnnouncementType, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { roleAwareFixturePack, sidedNames, sidedRoles, sidedRunDefinition, sides } from './fixtures/role-runs.ts'
 import { createWireOracle, sideVisibleEventTypes, type Screen } from './fixtures/wire-oracle.ts'
 import { waitForCondition } from './helpers.ts'
@@ -60,7 +61,7 @@ let controller: Screen
 beforeAll(async () => {
   await oracle.open({
     packs: leakPacks,
-    definitions: [definition, sidedRunDefinition(nonce, { sided: false })],
+    scenes: preparedOf([definition, sidedRunDefinition(nonce, { sided: false })], leakPacks),
     runtimeAdapters: [createEinsatzSidedRuntimeAdapter()],
     scenarioId: 'sided-run',
   })

@@ -18,17 +18,25 @@ import { z } from 'zod'
 import { compiledScenarioSchema, simulationRunIdSchema, type CompiledScenario, type SimulationRunId } from '../model/index.ts'
 import { scenarioDefinitionSchema, type ScenarioDefinition } from '../scenarios/definition.ts'
 import { writeAtomic } from '../storage/atomic-write.ts'
-import { filledTexts, sceneFileText, toScenario, toScene, type FormGiven, type Texts } from './form.ts'
+import { sceneFileText, textsSchema, toScenario, toScene, type FormGiven, type Texts } from './form.ts'
 
 /** The one stored record of a scene. */
 export type StoredScene = Written<Texts>
 
-/** The one reader of a stored record: packages/components reads it, each fault a sentence at its place, and what its texts
- *  hold unless they say otherwise is filled in (form.ts, filledTexts; the one writer, sceneFileText, leaves it out). The
- *  texts are World's own: form.ts reads them, and the compiler's schema checks what they become. */
+/** The one reader of a stored record, each fault a sentence at its place: packages/components reads it, and World its own
+ *  texts (form.ts, textsSchema), which fills in what they hold unless they say otherwise (the one writer, sceneFileText,
+ *  leaves it out). */
 export const storedSceneSchema = z.custom<StoredScene>().superRefine((value, context) => {
   for (const finding of writtenFaults(value)) context.addIssue({ code: 'custom', message: finding.text })
-}).transform((stored): StoredScene => ({ ...stored, told: filledTexts(stored.told) }))
+}).transform((stored, context): StoredScene => {
+  const texts = textsSchema.safeParse(textsOf(stored))
+  if (texts.success) return { ...stored, told: { ...texts.data, version: stored.told.version } }
+  for (const issue of texts.error.issues) {
+    const said = issue.code === 'unrecognized_keys' ? `${issue.keys.map(key => `"${key}"`).join(', ')} is not a word here` : issue.message
+    context.addIssue({ code: 'custom', message: `${['told', ...issue.path].join('.')}: ${said}` })
+  }
+  return z.NEVER
+})
 
 /** What a now began from: the arrangement as compiled then, which arrangement that was, the plugins and engines it was
  *  built with, its planning epoch and when. */

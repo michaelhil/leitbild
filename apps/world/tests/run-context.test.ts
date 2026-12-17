@@ -5,7 +5,8 @@ import type { SimulationRunRegistry } from '../src/core/simulation-runs/registry
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { assembleRunContext } from '../src/features/displays/context/run-context.ts'
 import { createFixtureObject, fixturePack } from './fixtures/fixture-pack.ts'
-import { createRoleRunRegistry, openRunDefinition } from './fixtures/role-runs.ts'
+import { preparedOf } from './fixtures/prepared.ts'
+import { createRoleRunRegistry, openRunDefinition, roleRunPacks } from './fixtures/role-runs.ts'
 import { geoPointFromLonLat } from '../src/core/model/index.ts'
 import { weatherAdvisories } from '../src/packs/weather/conditions.ts'
 import { weatherItemSchema, weatherPackConfigSchema, weatherPackDataSchema } from '../src/packs/weather/model.ts'
@@ -32,7 +33,7 @@ const alert = (id: string, extra: Partial<AlertState> = {}): AlertState => ({ id
 let registry: SimulationRunRegistry
 let run: SimulationRunRuntime
 beforeAll(async () => {
-  registry = await createRoleRunRegistry([definition])
+  registry = await createRoleRunRegistry(preparedOf([definition], roleRunPacks))
   run = await registry.create({ scenarioId: 'context-run' })
   await run.setClock({ paused: true })
 })
