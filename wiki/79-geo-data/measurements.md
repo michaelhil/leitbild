@@ -90,6 +90,12 @@ Mapterhorn's ground compared with Kartverket's 1 m ground, on land under 30° sl
   | office laptop | 1,500 MB | about 1,100 MB |
 
 - **Four savings** would bring the ring to about 300 MB (*estimate*): geometry kept once; a smaller vertex with cars as instances; tile-sized ground maps; a builder that lets go of its plan.
+- **First savings on the Norway page (17 December, not yet measured in a browser):** a corner of a shape weighs 36 bytes, not 60 (the ground 28, wires 16):
+  colours as square roots in one byte, directions in one byte each, shading values as half floats, corners counted in two bytes where a piece
+  has fewer than 65,535. The fine ground's lawn and road layers share one set of corners. One piece's bytes fell to 43–56 % (*measured*
+  on one piece of Halden, levels 0 to 2); the largest error is 0.4 % of a colour and 0.23° of a direction. The sun's shadow keeps one byte of
+  colour and 16 bits of depth: 48 MB instead of 128 (*computed*). Whether the pictures stay the same is checked pixel by pixel against the code
+  before (bar in `work/anywhere-norway/proofs/N6-moving/BAR.md`).
   - This assumes the builders' 190–325 MB of spare memory is reclaimed, which is not confirmed.
   - 300 MB is enough for laptops and recent phones, not for a mid-range phone. Whether to shrink the page further or name that phone unmet waits for the owner.
 

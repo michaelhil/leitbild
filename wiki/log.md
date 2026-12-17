@@ -3536,3 +3536,8 @@ longer has goes from the scene, that alone, and is said.
   check that the rounding does no harm, are still running.
 - An edition says of which day each of its sources is (the map: 8 October 2026). One that has not passed its checks is a trial: the page
   writes "trial map data" on the picture. That the upload refuses it is decided but not written; there is no upload yet.
+- Norway page, memory: a corner of a shape weighs 36 bytes instead of 60, the fine ground's two layers share their corners, and the sun's
+  shadow takes 48 MB instead of 128. One piece of Halden weighs 43–56 % of before. Not yet drawn side by side with the code before, nor
+  measured in a browser; both are queued.
+- Norway bake: tunnel roads take the heights the road register measured along each tube (1,566 tubes, subsea ones included). The forest
+  survey is read from its own files in cells of 16 m, and every source's date goes into the edition. The national run is queued.

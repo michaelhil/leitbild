@@ -38,8 +38,8 @@ tags: [geo-data, architecture, data-model, fusion]
 | OpenStreetMap | outlines, ways, land use, furniture | **the base.** Every thing keeps its OSM id |
 | Building register | building type, status, pre-1900 flag | to the OSM outline by building number (`ref:bygningsnr`, on 3.98 of 4.18 million outlines); otherwise the register point inside the outline |
 | N50 | land cover | laid **beneath** OSM's own land use, so it fills only where OSM is blank |
-| SR16 | forest height, crown cover, species | as values on each N50 forest polygon: about 1.5 MB nationally, keeping about a quarter of the height spread (*estimate*) |
-| NVDB | sign plates, signals, crossing plates | each plate joined to the OSM way it faces, with its distance along it; signals one per junction |
+| SR16 | forest height, crown cover, species | as the survey's own cells of 16 m on the national grid, read from its files without resampling (since 17 December; one value per N50 forest polygon kept only about a quarter of the height spread). About 0.24 GB an edition (*estimate* from the test places) |
+| NVDB | sign plates, signals, crossing plates; tunnel tubes | each plate joined to the OSM way it faces, with its distance along it; signals one per junction. Each tunnel road of OSM takes, point by point, the height of the register's tube within 10 m under it (1,566 tubes, subsea ones included); a point with no tube says so |
 | The class field | a class for every 100 m cell, and one on each building | computed at the bake from OSM and N50 by fixed rules, and stored inside `facts` |
 
 **The rules of the join:**
