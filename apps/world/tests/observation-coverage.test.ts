@@ -33,7 +33,7 @@ const cleanups: Array<() => Promise<void>> = []
 afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
 
 describe('T12: observation coverage on the four-unit Halden', () => {
-  for (const [scenarioId, packs] of [['halden-power-complex', ['process-plant', 'electric-grid', 'weather']], ['halden-offsite-power-restoration', ['process-plant', 'electric-grid']], [integrated.id, ['process-plant', 'electric-grid', 'weather']]] as const) test(`${scenarioId}: core quantities and codes, unique labels, one electric power`, async () => {
+  for (const [scenarioId, packs] of [['halden-normal-operation', ['process-plant', 'electric-grid', 'weather']], ['halden-offsite-power-restoration', ['process-plant', 'electric-grid']], [integrated.id, ['process-plant', 'electric-grid', 'weather']]] as const) test(`${scenarioId}: core quantities and codes, unique labels, one electric power`, async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-coverage-'))
     const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [...builtinScenarioDefinitions, integrated],

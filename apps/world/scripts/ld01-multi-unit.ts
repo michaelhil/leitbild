@@ -15,7 +15,7 @@
  * --pace   real (default): exchange k starts at t0 + k * exchange, the next one late if the last ran over;
  *          max: no waiting (maximum pace). Lag is measured against real time in both.
  * --via    engine (default): connectNativeProcessPlantEngine for each unit, the exchange in this file.
- *          adapter: the Halden four-unit Scenario (src/scenarios/halden-power-complex) with its Plants made LD-01,
+ *          adapter: the Halden four-unit Scenario (src/scenes/halden-normal-operation) with its Plants made LD-01,
  *          compiled by the World's Scenario compiler and run through the World's runtime hub: the real Pack adapters,
  *          each tick an exact advancement followed by the Run's commit of every emission to every Pack (the
  *          maximum-pace slice of core/simulation-runs/runtime.ts), paced here. No per-unit reply header: a unit's
@@ -77,7 +77,7 @@ const casePaths: Readonly<Record<string, VariablePath>> = {
 }
 const plantDefinition = (id: string) => ({ id, model: { ref: 'process-plant.ld01', parameters: {} }, operatingPoint: { ref: 'process-plant.ld01.s3-settled' }, automation: { ref: 'process-plant.ld01.kernel' } })
 /** The Scenario the adapter path runs: Halden's four bays, the Grid that connects them, its Electrical Connections. */
-const haldenScenarioId = 'halden-power-complex'
+const haldenScenarioId = 'halden-normal-operation'
 /** Soak rule r2's data limits and machine protection. */
 const worstKept = 200
 const diskFloorBytes = 2 * 2 ** 30

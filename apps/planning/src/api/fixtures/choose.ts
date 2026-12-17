@@ -9,7 +9,7 @@
 // expected figure from these options or lane K's checker.
 import { verifyCertificate } from '../../check/certificate.ts'
 import { checkPlan } from '../../check/check.ts'
-import { bundledPlanDefinitions } from '../../definitions/index.ts'
+import { trainAInputs as flagshipInputs } from '../../solve/fixtures/train-a-case.ts'
 import { optionSchema, planInputsSchema, planSchema, type Plan, type PlanInputs, type Status } from '../../plan/schema.ts'
 import { formulationOf } from '../../solve/compile.ts'
 import { explainRefusal } from '../../solve/explain.ts'
@@ -23,7 +23,7 @@ const [, line] = (await Bun.file(new URL('../../plan/fixtures/increment-1-plan.j
 const stored = JSON.parse(line!) as { inputs: PlanInputs; options: { options: Option[]; at: string; by: Plan['changes'][number]['by'] } }
 
 /** Increment 1's Train A plan inputs, World values read, with the method caveats lane A added for increment 2. */
-export const trainAInputs: PlanInputs = planInputsSchema.parse({ ...stored.inputs, methods: bundledPlanDefinitions.find(definition => definition.id === 'train-a-work-week')!.inputs.methods })
+export const trainAInputs: PlanInputs = planInputsSchema.parse({ ...stored.inputs, methods: flagshipInputs().methods })
 const spanRuled = new Set(trainAInputs.rules.flatMap(rule => rule.kind === 'span-limit' ? [`span:${rule.group}`] : []))
 /** Today's formulation on the Train A grid. */
 export const formulation = formulationOf(trainAInputs.settings.grid)

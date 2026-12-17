@@ -568,7 +568,7 @@ describe('synchro-check on closing a loop', () => {
 
 describe('Halden coupling to the Nordic synchronous area', () => {
   const halden = () => {
-    const scenario = scenarios.find(candidate => candidate.id === 'halden-power-complex')!
+    const scenario = scenarios.find(candidate => candidate.id === 'halden-normal-operation')!
     const run = runningGrid(withoutBranchProtection(definitionFor('electric-grid.halden.four-unit')), scenario.connections)
     for (const connection of run.grid.externalConnections.values()) {
       connection.connected = true

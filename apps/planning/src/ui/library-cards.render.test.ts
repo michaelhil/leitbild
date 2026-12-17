@@ -31,7 +31,7 @@ describe('the library cards', () => {
   test('a guided plan has no Start button: its card links to its World demo', () => {
     const cards = cardsOf(published)
     const guided = published.filter(definition => guidedPlanDefinitionIds.has(definition.ref.id))
-    expect(guided.map(definition => String(definition.ref.id))).toEqual(['nuclear-maintenance-planning', 'halden-delivery-planning'])
+    expect(guided.map(definition => String(definition.ref.id))).toEqual(['nuclear-maintenance-planning'])
     for (const definition of guided) {
       const card = cardOf(cards, definition)
       expect(buttons(card)).toEqual([])
@@ -43,7 +43,7 @@ describe('the library cards', () => {
     const cards = cardsOf(published)
     expect(cards).toHaveLength(published.length)
     const startable = published.filter(definition => definition.ref.id !== 'blank' && !guidedPlanDefinitionIds.has(definition.ref.id))
-    expect(startable.map(definition => String(definition.ref.id))).toEqual(['train-a-work-week', 'supply-run'])
+    expect(startable.map(definition => String(definition.ref.id))).toEqual(['supply-run'])
     for (const definition of startable) {
       const card = cardOf(cards, definition)
       expect(buttons(card)).toEqual(['Start this plan'])
@@ -52,17 +52,6 @@ describe('the library cards', () => {
     const blank = cardOf(cards, published.find(definition => definition.ref.id === 'blank')!)
     expect(buttons(blank)).toEqual(['New plan'])
     expect(links(blank)).toEqual([])
-  })
-
-  test('the card follows the published primary action, not a Definition id', () => {
-    const trainA = published.find(definition => definition.ref.id === 'train-a-work-week')!
-    const { primaryCapabilityId, ...withoutPrimary } = trainA
-    expect(String(primaryCapabilityId)).toBe('planning.plan.create')
-    expect(buttons(cardOf(cardsOf([withoutPrimary]), withoutPrimary))).toEqual([])
-    const maintenance = published.find(definition => definition.ref.id === 'nuclear-maintenance-planning')!
-    expect(maintenance.primaryCapabilityId).toBeUndefined()
-    const withPrimary = { ...maintenance, primaryCapabilityId: primaryCapabilityId! }
-    expect(buttons(cardOf(cardsOf([withPrimary]), withPrimary))).toEqual(['Start this plan'])
   })
 
   test('each guided plan names a World Scenario with its own id, which the card\'s demo link relies on', () => {

@@ -28,7 +28,6 @@ import { builtinScenario } from '../../../scenarios/definitions.ts'
 
 export const borderDefinitions = {
   scripted: compiledDefinition(builtinScenario('halden-border')),
-  humanRed: compiledDefinition(builtinScenario('halden-border-human-red')),
 } as const
 
 export const ports: EnginePorts = { routing: createDirectRoutingAdapter() }

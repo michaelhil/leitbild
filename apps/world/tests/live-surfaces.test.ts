@@ -32,7 +32,6 @@ describe('the curated list of external screens', () => {
       ['normal-operation', 'Halden: normal operation'],
       ['nordic-frequency-event', 'Nordic frequency event · Kvilldal trip'],
       ['supply-run', 'Supply run'],
-      ['rhr-cooling-chain', 'Halden: RHR cooling chain'],
       ['cold-leg-recirculation', 'Halden: cold-leg recirculation'],
     ])
     // The views other sites' scenes already store keep their ids and surfaces.
@@ -47,7 +46,7 @@ describe('the curated list of external screens', () => {
       { id: 'map', label: 'Map', surface: 'map:run' },
     ])
     // A single-unit Scenario has that unit's views; a dispatch Scenario its dashboard and map; weather has none.
-    expect(liveSurfaceItem(liveSurfaceItems, 'rhr-cooling-chain')!.views.map(view => view.id)).toEqual(['dashboard', 'unit-2', 'procedures-2', 'map'])
+    expect(liveSurfaceItem(liveSurfaceItems, 'cold-leg-recirculation')!.views.map(view => view.id)).toEqual(['dashboard', 'unit-2', 'procedures-2', 'map'])
     expect(liveSurfaceItem(liveSurfaceItems, 'medical-police-fire')!.views.map(view => view.id)).toEqual(['dashboard', 'map'])
     expect(liveSurfaceItem(liveSurfaceItems, 'normal-operation')!.views.some(view => view.surface.includes('weather'))).toBe(false)
     const first = liveSurfaceItems[0]!

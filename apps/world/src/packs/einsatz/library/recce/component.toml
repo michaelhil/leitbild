@@ -4,7 +4,7 @@ is = "dispatch-unit"
 [origin]
 made = "generated"
 class = "unsourced"
-evidence = "Carried over from the shipped exercise files (halden-border, halden-border-human-red), which name no source; a value they left to the dispatch schema's default is written out. What each side does with it (provides) is stated where it is used."
+evidence = "Carried over from the shipped exercise files (halden-border), which name no source; a value they left to the dispatch schema's default is written out. What each side does with it (provides) is stated where it is used."
 
 [properties]
 icon = "binoculars"

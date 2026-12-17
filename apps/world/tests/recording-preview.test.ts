@@ -14,7 +14,7 @@ test('Halden recording preview uses Pack-owned series selection and sampling cad
   const dataDir = await mkdtemp(join(tmpdir(), 'recording-preview-'))
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: 'a0b0402e-d94c-4d70-92d5-258c2cf9d202' as never, ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
   try {
-    const definition = testScenarioDefinitions.find(source => source.id === 'halden-power-complex')!
+    const definition = testScenarioDefinitions.find(source => source.id === 'halden-normal-operation')!
     const preview = await registry.previewScenario(definition)
     const plants = preview.recording.selections.find(selection => selection.packId === 'process-plant')!
     // Four current Plants, each with 955 operations series including the

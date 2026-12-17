@@ -50,45 +50,6 @@ describe('F6: no ranked option feasible is said as that, beside a feasible what-
     const answer = await harness.call('planning.plan.explain', { resource: plan.id, input: { ask: 'recommended' } })
     expect(answer.body.result.lines).toEqual(['No option is recommended: no ranked option is validated feasible.'])
   })
-
-  test('the Generate sentence says the same when only a lead what-if is feasible', async () => {
-    const inner = createSolverDouble()
-    const local = await createHarness({ solver: { ...inner, formulation: () => formulation, generate: async request => ({ at: request.at, by: request.by, options: [variantOf(swap, { revision: request.inputsRevision, status: refused() }), variantOf(leadCard(), { revision: request.inputsRevision })] }) } })
-    try {
-      const created = await local.create('train-a-work-week')
-      const answer = await local.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
-      expect([answer.status, answer.body.result.text]).toEqual([200, 'No option can be recommended: no ranked option is validated feasible.'])
-    } finally { await local.close() }
-  })
-})
-
-describe('U1, the banner side: the Generate sentence names the recommended option\'s method, never its rung label', () => {
-  test('a rung option recommended: its method, then its status and what it buys', async () => {
-    const inner = createSolverDouble()
-    const daysOnly = (revision: number) => variantOf(swap, { revision, label: 'Swap in refurbished spare: days only', status: found(swap) })
-    const local = await createHarness({ solver: { ...inner, formulation: () => formulation, generate: async request => ({ at: request.at, by: request.by, options: [daysOnly(request.inputsRevision)], recommended: swap.key }) } })
-    try {
-      const created = await local.create('train-a-work-week')
-      const text: string = (await local.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })).body.result.text
-      expect(text).toStartWith('Swap in refurbished spare: Validated feasible')
-      expect(text).not.toContain('days only')
-    } finally { await local.close() }
-  })
-})
-
-describe('G2: no what-if is ever recommended, so the Generate sentence never names one', () => {
-  test('a set that recommends a what-if with an extra rule is refused, and nothing is stored', async () => {
-    const inner = createSolverDouble()
-    const also = { kind: 'span-limit' as const, key: 'W50', group: 'COOL-A', limit: { value: 50, unit: 'h' as const }, singleEntry: true, words: 'Train A cooling chain back within 50 h', source: { by: 'planner' as const } }
-    const at50 = (revision: number) => optionSchema.parse({ ...swap, key: 'at-50', label: 'At most 50 h out', inputsRevision: revision, variant: { ...swap.variant, also: [also] } })
-    const local = await createHarness({ solver: { ...inner, formulation: () => formulation, generate: async request => ({ at: request.at, by: request.by, options: [at50(request.inputsRevision), variantOf(rebuild, { revision: request.inputsRevision })], recommended: 'at-50' }) } })
-    try {
-      const created = await local.create('train-a-work-week')
-      const answer = await local.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
-      expect([answer.status, answer.body.error?.code, answer.body.error?.message]).toEqual([500, 'invalid_planning_result', 'Generate recommended a what-if; only the plan\'s own options are recommended'])
-      expect((await local.store.read(local.workspaceId, created.id)).options).toBeNull()
-    } finally { await local.close() }
-  })
 })
 
 describe('G4: explain recommended gives the proven floor of the longest outage only from lane K\'s stored figure', () => {

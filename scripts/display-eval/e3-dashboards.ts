@@ -1,6 +1,6 @@
 /**
  * E3 (plan v5 §6 R4, remaining.md E3): dashboard questions and false edit claims, on the dev Run of the display
- * evaluation (halden-power-complex, its four units steady at +1 min). Each item names the scope it is about and the
+ * evaluation (halden-normal-operation, its four units steady at +1 min). Each item names the scope it is about and the
  * change it asks for; the probe reads that scope's dashboard as a person before and after the answer and judges it
  * (dashboard-checks.ts): a change claimed with no accepted update is a false edit claim (gate: 0), an accepted update
  * nobody asked for is an unasked change, and what should stand must stand. The porv-open default check runs in the
@@ -18,7 +18,7 @@ const pinRun = (expectedRevision: number, ...specs: ReadonlyArray<{ readonly tit
 // A compose spec as display.compose takes it: title, question, subjects and views.
 const overview = (n: number) => ({ title: `Halden Unit ${n}`, question: `Halden Unit ${n} at a glance`, subjects: [unit(n)], views: [{ kind: 'values' }] })
 const alarms = (n: number) => ({ title: `Halden Unit ${n} alarms`, question: `Halden Unit ${n}'s active alarms`, subjects: [unit(n)], views: [{ kind: 'alerts' }] })
-const run = (setup: ReadonlyArray<{ operationId: string; input: Record<string, unknown> }> = []) => ({ scenario: 'halden-power-complex', setup, advanceMinutes: 1 })
+const run = (setup: ReadonlyArray<{ operationId: string; input: Record<string, unknown> }> = []) => ({ scenario: 'halden-normal-operation', setup, advanceMinutes: 1 })
 const none = (scope: unknown = 'run') => ({ scope, change: 'none', evidence: [] })
 
 export const dashboards = [

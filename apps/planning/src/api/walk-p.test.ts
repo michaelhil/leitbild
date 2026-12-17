@@ -64,30 +64,6 @@ describe('V4: the estimate preview runs on the option on the timeline, and says 
 })
 
 describe('V9: the what-if keep rule, as stored and as Generate describes it', () => {
-  test('the same what-if replaces itself; at most 8 options, the plan\'s own kept before earlier what-ifs; a Generate without keep keeps none', async () => {
-    const created = await real.create('train-a-work-week')
-    const generate = async (input: object) => {
-      const answer = await real.call('planning.plan.generate', { resource: created.id, input: { ...input, seconds: 1 }, expectedRevision: 1 })
-      expect(answer.status).toBe(200)
-      return (await real.store.read(real.workspaceId, created.id)).options!.options
-    }
-    const own = (await generate({})).map(option => option.key)
-    expect(own).toHaveLength(2)
-    const ask = (hours: number) => generate({ variants: [{ label: `At most ${hours} h out`, also: [also(hours)] }], keep: true })
-    for (const hours of [40, 41, 42, 43, 44, 45]) await ask(hours)
-    const full = await ask(45)
-    // A what-if keeps its extra rule on every path, so it is never counted, ranked or recommended as one of the plan's own.
-    expect(full.filter(option => option.label.startsWith('At most') && option.variant.also === undefined).map(option => option.label)).toEqual([])
-    // Asked again, the 45 h what-if replaced itself: still 8, the plan's own and six cards.
-    expect([full.length, full.filter(option => option.variant.also !== undefined).length, own.every(key => full.some(option => option.key === key))]).toEqual([8, 6, true])
-    // A seventh what-if: the plan's own stay; one earlier what-if makes room, and the read shows which.
-    const after = await ask(46)
-    const gone = full.filter(option => !after.some(entry => entry.key === option.key))
-    expect([after.length, own.every(key => after.some(option => option.key === key)), gone.length, gone.every(option => option.variant.also !== undefined)]).toEqual([8, true, 1, true])
-    expect(after.some(option => option.label === 'At most 46 h out')).toBe(true)
-    // A Generate without keep: no what-if is kept.
-    expect((await generate({})).some(option => option.variant.also !== undefined)).toBe(false)
-  }, 120_000)
 
   test('Generate\'s description states the rule', async () => {
     const capabilities = (await real.request(`/internal/workspaces/${real.workspaceId}/capabilities`)).body.capabilities as Array<{ id: string; description: string }>

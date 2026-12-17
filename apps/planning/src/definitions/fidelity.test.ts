@@ -11,27 +11,6 @@ const read = (path: string) => Bun.file(new URL(path, import.meta.url)).json()
 const fixture = async (name: string) => read(`../plan/fixtures/${name}`)
 
 describe('Definition fidelity', () => {
-  test('Train A work week is the full frozen case v0.2 (train-a.case.json), unchanged', async () => {
-    const inputs = (await read('./train-a-work-week.plan-definition.json')).inputs
-    const frozen = await fixture('train-a.case.json')
-    expect(inputs).toEqual(frozen)
-    expect([inputs.jobs.length, inputs.links.length]).toEqual([frozen.jobs.length, frozen.links.length])
-  })
-
-  test('Train A states what each SW A method leaves unpriced: the frozen case\'s spare exposure (design §1.1, T10)', async () => {
-    const frozen = await read('../solve/fixtures/train-a-case-v0.2.json')
-    const measure = frozen.measures.find((entry: { id?: string }) => entry.id === 'spare-exposure')
-    const options = (await read('./train-a-work-week.plan-definition.json')).inputs.methods[0].options
-    const caseMethod: Record<string, string> = { rebuild: 'M1-rebuild', swap: 'M2-swap' }
-    expect(options.map((option: { key: string }) => option.key)).toEqual(Object.keys(caseMethod))
-    for (const option of options) {
-      const method = frozen.methods.SWA.find((entry: { id: string }) => entry.id === caseMethod[option.key])
-      expect(option.caveats).toEqual([{ label: measure.label, value: method.spareExposureWeeks, unit: measure.unit, words: method.spareExposureBasis ?? measure.definition }])
-    }
-    // The two methods differ on it, as the case's own comparison table shows.
-    expect(new Set(options.map((option: { caveats: Array<{ value: number }> }) => option.caveats[0]!.value)).size).toBe(2)
-  })
-
   test('Supply run is the converted case2 fixture, unchanged, from the frozen case2 v1.1', async () => {
     expect((await read('./supply-run.plan-definition.json')).inputs).toEqual(await fixture('supply-run.case2.json'))
     const recorded = (await Bun.file(new URL('../plan/fixtures/supply-run.case2.sha256', import.meta.url)).text()).trim().split(/\s+/)
@@ -39,7 +18,7 @@ describe('Definition fidelity', () => {
   })
 
   test('each Definition starts unlinked; the cases name their World Scenario; the revision is 16 hex of its document', async () => {
-    for (const [file, scenario] of [['blank', undefined], ['nuclear-maintenance-planning', 'nuclear-maintenance-planning'], ['halden-delivery-planning', 'halden-delivery-planning'], ['train-a-work-week', 'train-a-work-week'], ['supply-run', 'supply-run']] as const) {
+    for (const [file, scenario] of [['blank', undefined], ['nuclear-maintenance-planning', 'nuclear-maintenance-planning'], ['supply-run', 'supply-run']] as const) {
       const document = await read(`./${file}.plan-definition.json`)
       const definition = bundledPlanDefinitions.find(entry => entry.id === document.id)!
       expect(definition.inputs.settings.run).toBeNull()
@@ -67,7 +46,7 @@ describe('Definition fidelity', () => {
       expect(title).toBe(`${definition.inputs.settings.title}: plan`)
       expect(title).not.toBe(definition.inputs.settings.scenario!.title)
     }
-    expect(start('train-a-work-week', [{ edit: 'plan', title: 'Week 47' }])).toBe('Week 47')
+    expect(start('nuclear-maintenance-planning', [{ edit: 'plan', title: 'Week 47' }])).toBe('Week 47')
     expect(start('blank')).toBe('New plan')
   })
 

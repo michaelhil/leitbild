@@ -329,7 +329,7 @@ describe('architecture review of lane A (coordinator-adopted)', () => {
       inputs: trainA, options: null, baselines: [], changes: [{ ...change, kinds: ['job'] }], droppedChanges: 0 }
     expect(planSchema.safeParse(plan).success).toBe(true)
     expect(planSchema.safeParse({ ...plan, workspaceId: 'workspace-1' }).success).toBe(false)
-    expect(planSchema.safeParse({ ...plan, source: { definition: 'train-a-work-week' } }).success).toBe(false)
+    expect(planSchema.safeParse({ ...plan, source: { definition: 'nuclear-maintenance-planning' } }).success).toBe(false)
   })
 })
 
@@ -704,7 +704,7 @@ describe('no crew numbers in the dated rows (adversary r2 decision 3)', () => {
 })
 
 describe('an increment 1 plan file reads unchanged (design §2.1, D7, C9)', () => {
-  // increment-1-plan.json: written by fixtures/increment-1-plan.make.ts at 1212cfe0e (create, link, refresh, Generate, baseline 'Freeze').
+  // increment-1-plan.json: written at 1212cfe0e by fixtures/increment-1-plan.make.ts (removed later with the Train A Definition) (create, link, refresh, Generate, baseline 'Freeze').
   test('its plan, options and saved baseline read through the store as a plan of this schema, not damaged', async () => {
     const text = await Bun.file(new URL('./fixtures/increment-1-plan.json', import.meta.url)).text()
     const stored = JSON.parse(text.split('\n')[1]!)

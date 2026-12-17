@@ -13,9 +13,9 @@ const read = async (path: string) => (await fetch(`${stack.hostUrl}/api/workspac
 test('generic plan cards run with no input and the guided plan starts from World', async () => {
   const definitions = workspaceDefinitionCatalogSchema.parse(await read('definitions')).definitions.filter(definition => definition.ref.moduleId === 'planning')
   const capabilities = workspaceCapabilityCatalogSchema.parse(await read('capabilities')).capabilities
-  expect(definitions.map(definition => String(definition.ref.id))).toEqual(['blank', 'nuclear-maintenance-planning', 'halden-delivery-planning', 'train-a-work-week', 'supply-run'])
+  expect(definitions.map(definition => String(definition.ref.id))).toEqual(['blank', 'nuclear-maintenance-planning', 'supply-run'])
   for (const definition of definitions) {
-    if (['halden-delivery-planning', 'nuclear-maintenance-planning'].includes(definition.ref.id)) {
+    if (definition.ref.id === 'nuclear-maintenance-planning') {
       expect(definition.primaryCapabilityId).toBeUndefined()
       const started = await fetch(`${stack.hostUrl}/api/workspaces/${stack.workspaceId}/capabilities/planning.plan.create/invoke`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -34,7 +34,7 @@ test('generic plan cards run with no input and the guided plan starts from World
     expect(started.ok).toBe(true)
   }
   const plans = workspaceResourceCatalogSchema.parse(await read('resources')).resources.filter(resource => resource.ref.type === 'planning.plan')
-  expect(plans).toHaveLength(3)
+  expect(plans).toHaveLength(2)
   for (const plan of plans) {
     expect(String(cardCapability(plan, 'delete', capabilities)!.id)).toBe('planning.plan.delete')
     const deleted = await fetch(`${stack.hostUrl}/api/workspaces/${stack.workspaceId}/capabilities/planning.plan.delete/invoke`, {

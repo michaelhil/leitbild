@@ -5,7 +5,7 @@
  *
  * Every scenario declares its Run (plan §6, AG S1-4): the Scenario it starts
  * from and the setup steps on its copy. The 31 here all ask about Unit 2 of
- * halden-power-complex, as the P0 probe did; p0-requests.json holds what the
+ * halden-normal-operation, as the P0 probe did; p0-requests.json holds what the
  * P0 probe sent for each, and a test keeps them equal (E0/E1 comparability).
  *
  * Every decisive-evidence key is AI-drafted and pending the subject expert the
@@ -136,10 +136,10 @@ const signal = (key: string, signals: ReadonlyArray<string>, rationale: string, 
 const claim = (key: string, rationale: string): EvidenceKey => ({ key, kind: 'claim', rationale, status: KEY_STATUS, use: 'P0' })
 const absence = (key: string, rationale: string): EvidenceKey => ({ key, kind: 'absence', rationale, status: KEY_STATUS, use: 'P0' })
 
-/** The Run every scenario here asks about: Unit 2 of halden-power-complex, after a Plant action on it and minutes at maximum pace. */
+/** The Run every scenario here asks about: Unit 2 of halden-normal-operation, after a Plant action on it and minutes at maximum pace. */
 const UNIT_2 = 'plant:halden-2'
 const unit2 = (advanceMinutes?: number, actionId?: string, parameters?: Record<string, unknown>): ScenarioRun => ({
-  scenario: 'halden-power-complex',
+  scenario: 'halden-normal-operation',
   setup: actionId === undefined ? [] : [plantAction(UNIT_2, actionId, parameters)],
   ...(advanceMinutes === undefined ? {} : { advanceMinutes }),
 })

@@ -125,7 +125,7 @@ const setup = async (richGuidance = false) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'procedure-evidence-context-'))
   let registry: WorldWorkspaceRuntimeRegistry | undefined
   cleanup.push(async () => { await registry?.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-  const definition = structuredClone(builtinScenarioDefinitions.find(row => row.id === 'halden-station-blackout')!)
+  const definition = structuredClone(builtinScenarioDefinitions.find(row => row.id === 'halden-offsite-power-restoration')!)
   definition.id = 'evidence-context-protocol'
   definition.title = 'Ordinary full-power protocol fixture'
   definition.timeline = { cues: [] }; definition.objectives = []

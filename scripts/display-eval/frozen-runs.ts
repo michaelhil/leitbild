@@ -45,11 +45,9 @@ const openBranch = (assetId: string): SetupStep => ({ operationId: 'world.electr
 export const FROZEN_SPECS: ReadonlyArray<FrozenSpec> = [
   { id: 'halden-normal-operation', scenario: 'halden-normal-operation', setup: [], peakSeconds: 300, why: 'no cues: steady state with its standing grid alarms' },
   { id: 'halden-offsite-power-restoration', scenario: 'halden-offsite-power-restoration', setup: [], peakSeconds: 240, why: 'two minutes after the busbar fault: four units in LOOP, the switchyard island dead, LFDD operated' },
-  { id: 'halden-power-complex', scenario: 'halden-power-complex', setup: [], peakSeconds: 300, why: 'no cues before the weather keyframes: four units at power' },
   { id: 'nordic-frequency-event', scenario: 'nordic-frequency-event', setup: [], peakSeconds: 180, why: 'a minute after the Kvilldal trip (120 s)' },
   { id: 'nordland-corridor-security', scenario: 'nordland-corridor-security', setup: [], peakSeconds: 660, why: 'a minute after Svartisen – Rana trips (600 s): the Helgeland split' },
   { id: 'norway-situation-monitor', scenario: 'norway-situation-monitor', setup: [], peakSeconds: 60, live: true, why: 'live feeds: one realtime minute after start' },
-  { id: 'rogaland-black-start', scenario: 'rogaland-black-start', setup: [], peakSeconds: 120, why: 'a minute after both Sør-Rogaland transformers trip (60 s)' },
   { id: 'supply-run', scenario: 'supply-run', setup: [], peakSeconds: 1_320, why: 'most requests open before the exercise ends at 30 min' },
   { id: 'integrated-all-packs', scenario: 'fixture:integrated-all-packs', peakSeconds: 960,
     setup: [openBranch('branch:osm-1022cbf125eebbb4'), openBranch('branch:osm-50a77b48767677b0'), { operationId: 'world.simulation-run.execution.advance', input: { minutes: 2 } }, plantAction('plant:halden-3', 'loss-offsite-power')],

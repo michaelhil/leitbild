@@ -48,7 +48,7 @@ const form = { title: 'Week 47', timeZone: 'Europe/Oslo', windowStart: '2026-11-
 describe('the plans beside a Run', () => {
   test('plans linked to this Run, then plans linked to no Run; plans of other Runs are left with their Runs', () => {
     const resources = [
-      runResource('run-1', 'Train A work week', 'train-a-work-week'),
+      runResource('run-1', 'Train A work week', 'nuclear-maintenance-planning'),
       planResource('0b4b9a52-2f7e-4c1a-9d3e-000000000001', 'For this Run', 'run-1'),
       planResource('0b4b9a52-2f7e-4c1a-9d3e-000000000002', 'Unlinked', null),
       planResource('0b4b9a52-2f7e-4c1a-9d3e-000000000003', 'For another Run', 'run-9'),
@@ -63,10 +63,8 @@ describe('the plans beside a Run', () => {
 
   test('a Run allows the blank plan and the Definitions of its own Scenario only', () => {
     const offered = (scenario: string | null) => definitionsForRun(published, runResource('run-1', 'A Run', scenario)).map(item => String(item.ref.id))
-    expect(offered('train-a-work-week')).toEqual(['blank', 'train-a-work-week'])
     expect(offered('supply-run')).toEqual(['blank', 'supply-run'])
     // A guided Definition is offered only beside a Run of its own Scenario.
-    expect(offered('halden-delivery-planning')).toEqual(['blank', 'halden-delivery-planning'])
     expect(offered('nuclear-maintenance-planning')).toEqual(['blank', 'nuclear-maintenance-planning'])
     expect(offered('halden-normal-operation')).toEqual(['blank'])
     expect(offered(null)).toEqual(['blank'])
@@ -126,7 +124,7 @@ describe('what this Run offers', () => {
 describe('starting a plan for this Run', () => {
   test('a Definition is created with a plan edit naming the Run, then read with the refresh at its new revision', async () => {
     const double = host()
-    expect(await double.actions.start(definition('train-a-work-week'), 'run-1')).toBe(planId)
+    expect(await double.actions.start(definition('supply-run'), 'run-1')).toBe(planId)
     expect(double.calls).toEqual([
       { capability: 'planning.plan.create', input: { edits: [{ edit: 'plan', run: 'run-1' }] } },
       { capability: 'planning.sources.refresh', expectedRevision: 1, input: { plan: planId } },
@@ -136,13 +134,13 @@ describe('starting a plan for this Run', () => {
 
   test('a refused read still opens the plan, which exists and is linked', async () => {
     const double = host({ refuse: { 'planning.sources.refresh': { status: 403, code: 'query_read_scope_unavailable', message: 'Planning facts are read only from Runs without roles' } } })
-    expect(await double.actions.start(definition('train-a-work-week'), 'run-1')).toBe(planId)
+    expect(await double.actions.start(definition('supply-run'), 'run-1')).toBe(planId)
     expect(double.calls.map(call => call.capability)).toEqual(['planning.plan.create', 'planning.sources.refresh'])
   })
 
   test('a refused create opens nothing: its refusal is the Library\'s to say', async () => {
     const double = host({ refuse: { 'planning.plan.create': { status: 400, code: 'invalid_request', message: 'No' } } })
-    await expect(double.actions.start(definition('train-a-work-week'), 'run-1')).rejects.toThrow('No')
+    await expect(double.actions.start(definition('supply-run'), 'run-1')).rejects.toThrow('No')
     expect(double.calls.map(call => call.capability)).toEqual(['planning.plan.create'])
   })
 
@@ -159,7 +157,7 @@ describe('starting a plan for this Run', () => {
 
   test('beside no Run the calls are as before: create alone, and a blank plan without a Run or a read', async () => {
     const alone = host()
-    await alone.actions.start(definition('train-a-work-week'), null)
+    await alone.actions.start(definition('supply-run'), null)
     expect(alone.calls).toEqual([{ capability: 'planning.plan.create', input: {} }])
     const blank = host()
     await blank.actions.startBlank(definition('blank'), { ...form, goals: [...form.goals] }, null)
@@ -169,7 +167,7 @@ describe('starting a plan for this Run', () => {
 
   test('the guided plan of this Run\'s Scenario is opened through the guided create for this Run', async () => {
     const double = host()
-    expect(await double.actions.openGuided(definition('halden-delivery-planning'), 'run-1')).toBe(planId)
+    expect(await double.actions.openGuided(definition('nuclear-maintenance-planning'), 'run-1')).toBe(planId)
     expect(double.calls).toEqual([{ capability: 'planning.plan.create', input: { demoRun: 'run-1' } }])
   })
 })

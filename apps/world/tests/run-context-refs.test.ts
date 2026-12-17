@@ -55,7 +55,7 @@ const searchRunOf = (run: SimulationRunRuntime): SearchRun => ({ objects: run.sn
 
 describe('T08: the Run context never cuts a ref', () => {
   // The loss of offsite power after its switchyard fault (2 min), when trips and long lead refs fill the asset lines.
-  for (const [scenarioId, seconds] of [['halden-offsite-power-restoration', 180], [integrated.id, 60], ['halden-normal-operation', 30], ['rogaland-black-start', 30]] as const) {
+  for (const [scenarioId, seconds] of [['halden-offsite-power-restoration', 180], [integrated.id, 60], ['halden-normal-operation', 30]] as const) {
     test(`${scenarioId}: every ref in the context is whole, and dropped refs are counted`, async () => {
       const run = await runOf(scenarioId, seconds)
       const snapshot = run.snapshot()

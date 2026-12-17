@@ -444,7 +444,7 @@ export const createPlanningOperations = (ports: PlanningOperationsPorts) => {
       return plan
     }
     const readDemoInputs = async (plan: Plan): Promise<PlanInputs> => {
-      // Delivery stop locators are map links only. Maintenance reads both
+      // Another guided plan reads only its map-link locators. Maintenance reads both
       // pump locators as well as every input, so its running precheck is real.
       const subjects = definition.id === maintenanceDemoDefinitionId ? worldSubjects(plan.inputs)
         : [...new Set(worldRefs(plan.inputs).map(({ ref }) => ref.locator))]

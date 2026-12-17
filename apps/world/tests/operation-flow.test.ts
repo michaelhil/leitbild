@@ -69,7 +69,7 @@ beforeAll(async () => {
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
   })
-  runtime = await registry.create({ scenarioId: 'halden-power-complex' })
+  runtime = await registry.create({ scenarioId: 'halden-normal-operation' })
   runId = runtime.id
   await runtime.setClock({ paused: true })
   const start = Date.parse(runtime.snapshot().clock!.currentTime)

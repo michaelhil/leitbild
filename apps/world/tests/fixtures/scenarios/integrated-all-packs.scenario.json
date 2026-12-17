@@ -1,7 +1,7 @@
 {
   "id": "integrated-all-packs",
   "title": "Halden integrated: all packs (evaluation fixture)",
-  "description": "Evaluation fixture for the display work (plan v3.1 §6, V14), never a product Scenario: the Halden four-unit power complex with its Grid and weather (halden-power-complex), two Halden drones in flight and the Einsatz supply run in open mode (supply-run), composed into one Run as proto-universal did on 19 Oct 2026, without situation-monitor, whose live external feeds are national, wall-clock and not reproducible. It adds nothing of its own: each evaluation scenario declares its disturbances as setup steps. Weather is observable context; it does not change Plant or Grid physics.",
+  "description": "Evaluation fixture for the display work (plan v3.1 §6, V14), never a product Scenario: the Halden four-unit power complex with its Grid and weather, two Halden drones in flight and the Einsatz supply run in open mode (supply-run), composed into one Run as proto-universal did on 19 Oct 2026, without situation-monitor, whose live external feeds are national, wall-clock and not reproducible. It adds nothing of its own: each evaluation scenario declares its disturbances as setup steps. Weather is observable context; it does not change Plant or Grid physics.",
   "objectives": [
     "Evaluation only: give the Assistant and the displays one Run in which every World pack is present and active at once."
   ],

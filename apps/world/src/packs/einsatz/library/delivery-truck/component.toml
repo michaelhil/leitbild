@@ -4,7 +4,7 @@ is = "dispatch-unit"
 [origin]
 made = "generated"
 class = "unsourced"
-evidence = "Carried over from the shipped exercise files (halden-delivery-planning), which name no source; a value they left to the dispatch schema's default is written out."
+evidence = "Carried over from a shipped exercise file, which names no source; a value it left to the dispatch schema's default is written out."
 
 [properties]
 icon = "truck"

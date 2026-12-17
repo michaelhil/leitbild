@@ -427,8 +427,8 @@ describe('built-in process plant scenarios', () => {
   test('compile Plants directly from Scenario Items with no Pack configuration shadow', () => {
     const builtIns = scenarios.filter(scenario => scenario.packs.includes('process-plant' as PackId))
     expect(builtIns.map(scenario => scenario.id).sort()).toEqual([
+      'halden-normal-operation',
       'halden-offsite-power-restoration',
-      'halden-power-complex',
       'test-plant',
     ])
 

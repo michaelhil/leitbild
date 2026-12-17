@@ -30,66 +30,6 @@ const withRegistry = async (testBody: (registry: ReturnType<typeof createSimulat
   finally { for (const run of registry.list()) await registry.close(run.id); await rm(dataDir, { recursive: true, force: true }) }
 }
 
-test('five runtime Packs share one paused startup clock and retain static layouts through controls and restart', async () => {
-  const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-shared-clock-'))
-  const clocks: SimulationClockReader[] = []
-  const adapters = createTestPackRuntimeAdapters().map(adapter => ({
-    ...adapter,
-    connect: async (config: Parameters<typeof adapter.connect>[0]) => {
-      if (!config.runClock) throw new Error('Run did not supply its clock')
-      expect(config.runClock.read().paused).toBe(true)
-      clocks.push(config.runClock)
-      return adapter.connect(config)
-    },
-  }))
-  const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testScenarioAuthoring(), runtimeAdapters: adapters, scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
-  try {
-    const source = structuredClone(testScenarioDefinitions.find(source => source.id === 'halden-power-complex')!)
-    source.id = 'all-packs-clock'
-    source.packs.push(
-      { id: fixturePackId, config: {}, items: [{ id: 'unit:clock' as never, type: 'unit', label: 'Unit', position: [11.48, 59.08], ...unitSettings }] },
-      { id: 'drone', config: {}, items: [{ id: 'drone:clock' as never, type: 'drone', label: 'Drone', position: [11.48, 59.08], modelId: 'native-survey-quad', altitudeM: 35, headingDeg: 0 }] },
-    )
-    const run = await registry.create({ source })
-    expect(clocks).toHaveLength(5)
-    expect(new Set(clocks).size).toBe(1)
-    await Bun.sleep(40)
-    await run.setClock({ paused: true })
-    const frozen = run.snapshot().clock!.currentTime
-    expect(frozen).toBe(isoTimestampSchema.parse(source.world.startsAt)) // The pinned guide starts paused; wall time must not start the exercise.
-    expect(clocks.every(clock => clock.read().currentTime === frozen && clock.read().paused)).toBe(true)
-    expect(run.snapshot().objects).toHaveLength(15)
-    const layoutObjects = run.snapshot().objects.filter(object => object.packId === 'physical-layout')
-    expect(layoutObjects.map(object => String(object.id)).sort()).toEqual(['layout:halden-1', 'layout:halden-2', 'layout:halden-3', 'layout:halden-4', 'layout:halden-campus'])
-    const campus = physicalLayoutDataSchema.parse(layoutObjects.find(object => object.id === 'layout:halden-campus')!.packData)
-    expect(campus.design).toEqual(pwrShutdownCoolingCampusPhysicalDesignRef)
-    expect(campus.source.planAnnotations!.length).toBeGreaterThan(0)
-    expect(campus.owner.objectId).toBe('grid:halden-four-unit')
-    expect(campus.coverage.representedSubjectIds).toHaveLength(11)
-    expect(campus.relatedMembers).toHaveLength(4)
-    expect(campus.relatedMembers.every(member => member.physicalLayout?.physical.id === pwrShutdownCoolingUnitPhysicalDesignRef.id)).toBe(true)
-    expect(campus.requirements.connections).toHaveLength(4)
-    const retainedLayouts = layoutObjects.map(object => [object.id, canonicalPhysicalJson(object.packData)] as const).sort(([a], [b]) => a.localeCompare(b))
-    const retainedConnections = registry.loadedCompiledScenario(run.id).connections
-    await Bun.sleep(30)
-    expect(run.snapshot().clock!.currentTime).toBe(frozen)
-    expect(run.snapshot().objects.filter(object => object.packId === 'physical-layout').map(object => [object.id, canonicalPhysicalJson(object.packData)] as const).sort(([a], [b]) => a.localeCompare(b))).toEqual(retainedLayouts)
-    await registry.close(run.id)
-    clocks.length = 0
-    const restored = await registry.load(run.id)
-    expect(restored.snapshot().clock!.currentTime).toBe(frozen)
-    expect(restored.snapshot().objects).toHaveLength(15)
-    expect(restored.snapshot().objects.filter(object => object.packId === 'physical-layout').map(object => [object.id, canonicalPhysicalJson(object.packData)] as const).sort(([a], [b]) => a.localeCompare(b))).toEqual(retainedLayouts)
-    expect(registry.loadedCompiledScenario(restored.id).connections).toEqual(retainedConnections)
-    expect(clocks).toHaveLength(5)
-    expect(new Set(clocks).size).toBe(1)
-    expect(clocks.every(clock => clock.read().currentTime === frozen && clock.read().paused)).toBe(true)
-  } finally {
-    for (const run of registry.list()) await registry.close(run.id)
-    await rm(dataDir, { recursive: true, force: true })
-  }
-})
-
 test('save/preview reject unknown runtime, profile, command and missing conditional provider', async () => withRegistry(async registry => {
   const source = definition()
   const invalid = [

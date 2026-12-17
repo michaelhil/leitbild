@@ -320,43 +320,6 @@ describe('Simulation Run API', () => {
       expect((await registry.summary(created.body.id)).title).toBe('API copy')
     } finally { await registry.shutdown() }
   })
-  test('fetches the complete Scenario Definition needed by an active Run UI', async () => {
-    const registry = await createTestRegistry()
-    try {
-      const fetched = await callRoute<{
-        readonly scenario: {
-          readonly id: string
-          readonly packs: readonly string[]
-          readonly initialObjects: ReadonlyArray<OperationalObject>
-        }
-        readonly source: { readonly packs: ReadonlyArray<{ readonly id: string; readonly config: unknown; readonly items: readonly unknown[] }> }
-      }>(registry, '/scenarios/halden-power-complex')
-      expect(fetched.status).toBe(200)
-      // A prepared scene keeps no order of its plugins: they are a set.
-      expect([...fetched.body.scenario.packs].sort()).toEqual(['electric-grid', 'physical-layout', 'process-plant', 'weather'])
-      expect(fetched.body.scenario.initialObjects.filter(object => object.packId === 'weather')).toHaveLength(3)
-      expect(fetched.body.scenario.initialObjects.filter(object => object.packId === 'process-plant')).toHaveLength(4)
-      const layouts = fetched.body.scenario.initialObjects.filter(object => object.packId === 'physical-layout')
-      expect(layouts.map(object => String(object.id)).sort()).toEqual(['layout:halden-1', 'layout:halden-2', 'layout:halden-3', 'layout:halden-4', 'layout:halden-campus'])
-      const campus = physicalLayoutDataSchema.parse(layouts.find(object => object.id === 'layout:halden-campus')!.packData)
-      expect(campus.design).toEqual(pwrShutdownCoolingCampusPhysicalDesignRef)
-      expect(campus.source.planAnnotations!.length).toBeGreaterThan(0)
-      expect(campus.owner).toMatchObject({ objectId: 'grid:halden-four-unit', packId: 'electric-grid' })
-      expect(campus.coverage.representedSubjectIds).toHaveLength(11)
-      expect(campus.relatedMembers).toHaveLength(4)
-      const physicalSource = fetched.body.source.packs.find(pack => pack.id === 'physical-layout')!
-      const items = physicalSource.items.map(item => physicalLayoutScenarioItemSchema.parse({ ...(item as Record<string, unknown>), pack: 'physical-layout' }))
-      expect(items).toHaveLength(5)
-      const sharedItem = items.find(item => item.id === 'layout:halden-campus')!
-      // The source names each drawing; the Run holds the release it began with.
-      expect(sharedItem.design).toEqual({ id: campus.design.id })
-      expect(sharedItem.members).toEqual({ [campus.requirements.ownerRole]: objectIdSchema.parse(campus.owner.objectId), ...Object.fromEntries(campus.relatedMembers.map(member => [member.role, objectIdSchema.parse(member.objectId)])) })
-      expect(items.filter(item => item.id !== sharedItem.id).every(item => item.design.id === pwrShutdownCoolingUnitPhysicalDesignRef.id)).toBe(true)
-      const processPlant = fetched.body.source.packs.find(pack => pack.id === 'process-plant')
-      expect(processPlant?.config).toEqual({})
-      expect(processPlant?.items).toHaveLength(4)
-    } finally { await registry.shutdown() }
-  })
 
   test('a Run read asked for the Scenario declarations leaves out only its initial objects', async () => {
     const registry = await createTestRegistry()

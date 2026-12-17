@@ -150,7 +150,7 @@ describe('scenario rows', () => {
     const entries = [quiet, listed('supply-run')]
     expect(scenarioRowSummary(scenario('halden-normal-operation', { description: long }), entries)).toEqual({ lead: quiet.summary, more: true })
     expect(scenarioRowSummary(scenario('halden-normal-operation'), entries)).toEqual({ lead: quiet.summary, more: false })
-    expect(scenarioRowSummary(scenario('rogaland-black-start', { description: long }), entries))
+    expect(scenarioRowSummary(scenario('nordic-frequency-event', { description: long }), entries))
       .toEqual({ lead: 'A summer weekday evening.', more: true })
     expect(scenarioRowSummary(scenario('halden-normal-operation', { description: long }), []))
       .toEqual({ lead: 'A summer weekday evening.', more: true })

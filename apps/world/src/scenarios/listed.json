@@ -1,11 +1,5 @@
 [
   {
-    "scenarioId": "halden-delivery-planning",
-    "summary": "Compare two nearby deliveries with one truck and inspect which stop meets its target.",
-    "tags": ["Planning", "Logistics"],
-    "requiresModules": ["planning"]
-  },
-  {
     "scenarioId": "halden-normal-operation",
     "summary": "Explore four simulated nuclear units with an orientation guide; inspect live displays and try the Assistant before adding faults yourself.",
     "tags": [
@@ -27,14 +21,6 @@
     "tags": [
       "Logistics",
       "30 min"
-    ]
-  },
-  {
-    "scenarioId": "halden-rhr-cooling-chain",
-    "summary": "Establish the PWR’s RHR → CCW → service-water heat path after a primary release, then inspect cooled injection and loss of cooling.",
-    "tags": [
-      "Nuclear plant",
-      "RHR cooling"
     ]
   },
   {

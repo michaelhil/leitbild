@@ -27,7 +27,7 @@ const plain = (x: unknown) => JSON.parse(JSON.stringify(x))
 const app = worldForm.answers
 
 describe('every prepared scene', () => {
-  test('there are nineteen', () => expect(files).toHaveLength(19))
+  test('there are twelve', () => expect(files).toHaveLength(12))
   for (const f of files) {
     test(`${f}: a scene without faults, and the form keeps it as it is`, () => {
       const file = read(f), { arranged: scene } = file, texts = textsOf(file)
@@ -54,7 +54,7 @@ test("a plant's loops are the library's: the reference model builds exactly the 
 })
 
 test('the check is awake: an unknown thing, port, setting, order or weather is a fault, and so is a plant\'s word its loops do not have', () => {
-  const { arranged: scene } = read('halden-power-complex.scene.json'), codes = (x: object) => [...new Set(faults({ ...scene, ...x }, app).map(f => f.code))], [id, plant] = Object.entries(scene.parts!).find(([, p]) => p.is === PLANT.is)!
+  const { arranged: scene } = read('halden-normal-operation.scene.json'), codes = (x: object) => [...new Set(faults({ ...scene, ...x }, app).map(f => f.code))], [id, plant] = Object.entries(scene.parts!).find(([, p]) => p.is === PLANT.is)!
   const other = (t: object) => codes({ parts: { ...scene.parts, [id]: { ...plant, ...t } } })
   expect(other({ is: 'flying-carpet' })).toContain('no-such-component'); expect(other({ set: { start: 'pwr.full-power', wings: 2 } })).toEqual(['not-offered']); expect(other({ set: { start: 'asleep' } })).toEqual(['not-allowed'])
   expect(other({ set: { loops: 7 } })).toEqual(['not-allowed']); expect(other({ set: { loops: 3, 'rcp-c-to-core.leak.areaFraction': 0.1 } })).toEqual([])
@@ -91,7 +91,7 @@ describe('the stored scene', () => {
     }
   })
   test('a word the form has no place for is refused by the schema, naming it: never dropped, never a bare "unrecognized key"', () => {
-    const prepared = builtinScenario('halden-power-complex')
+    const prepared = builtinScenario('halden-normal-operation')
     const said = (change: (s: ScenarioDefinition) => unknown) => {
       const parsed = scenarioDefinitionSchema.safeParse(change(structuredClone(prepared)))
       return parsed.success ? undefined : parsed.error.issues.map(issue => issue.message).join('; ')
@@ -105,12 +105,12 @@ describe('the stored scene', () => {
       expect(said(cue({ type }))).toBe(`timeline.cues.0.actions.0.type "${type}": the form has no place for it`)
   })
   test('an item field its plugin does not know is refused, naming it: an item\'s context too', () => {
-    const prepared = builtinScenario('halden-power-complex'), at = prepared.packs.findIndex(p => p.id === 'process-plant')
+    const prepared = builtinScenario('halden-normal-operation'), at = prepared.packs.findIndex(p => p.id === 'process-plant')
     const withContext = { ...prepared, packs: prepared.packs.map((p, i) => i !== at ? p : { ...p, items: p.items.map((item, j) => j !== 0 ? item : { ...item, context: { schemaVersion: 1 } }) }) }
     expect(() => storedSceneOf(withContext as ScenarioDefinition, worldForm)).toThrow(new RegExp(`parts\\.${prepared.packs[at]!.items[0]!.id}\\.set\\.context: \\S+ offers `))
   })
   test('what the form would change or lose is refused, naming it, never dropped', () => {
-    const prepared = builtinScenario('halden-power-complex')
+    const prepared = builtinScenario('halden-normal-operation')
     const refused = (change: (s: ScenarioDefinition) => unknown) => {
       try { storedSceneOf(change(structuredClone(prepared)) as ScenarioDefinition, worldForm); return undefined }
       catch (error) { expect(isSceneFormRefusal(error)).toBe(true); return (error as Error).message }
@@ -130,7 +130,7 @@ describe('the stored scene', () => {
 
 describe('what the form holds is what World reads', () => {
   test('the order of plugins and an empty timeline are not held: such a save comes back as World reads it', () => {
-    const complex = builtinScenario('halden-power-complex')
+    const complex = builtinScenario('halden-normal-operation')
     expect(complex.packs.length).toBeGreaterThan(2)
     const turned = storedSceneOf({ ...complex, packs: [...complex.packs].reverse() }, worldForm)
     expect(arrangementOf(turned, worldForm).packs.map(p => p.id).sort()).toEqual(complex.packs.map(p => p.id).sort())
