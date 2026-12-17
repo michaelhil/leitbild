@@ -45,7 +45,9 @@ test('a scene takes its library\'s values each time it begins: every unit type i
   const slow = { id: 'slow-truck', is: 'supply-truck', set: { 'speed-factor': 0.5 } }
   const made = await registry.create({ source: authored('publish-example', [...unitTypesOf(supply), slow]) })
   // Types are a set: found by id.
-  expect((await began(made.id)).unitTypes.find(type => type.id === 'slow-truck')).toMatchObject({ is: undefined, label: 'Supply truck', 'speed-factor': 0.5 })
+  const slowBegan = (await began(made.id)).unitTypes.find(type => type.id === 'slow-truck')
+  expect(slowBegan).toMatchObject({ label: 'Supply truck', 'speed-factor': 0.5 })
+  expect(slowBegan).not.toHaveProperty('is')
   expect(unitTypesOf(await registry.arrangement(made.id)).find(type => type.id === 'slow-truck')).toEqual(slow)
   expect((await registry.previewScenario(authored('publish-preview', unitTypesOf(supply)))).initialInventory.length).toBeGreaterThan(0)
 
