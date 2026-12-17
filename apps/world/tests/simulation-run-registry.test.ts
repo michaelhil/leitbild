@@ -291,6 +291,25 @@ describe('Simulation Run registry', () => {
       await expect(access(simulationRunDir(dataDir, workspaceId, runtime.id))).rejects.toThrow()
     } finally { await registry.shutdown() }
   })
+  test('fast-forwards the coupled four-unit Plant, Grid, and Weather scenario through one Run boundary', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-fast-forward-halden-'))
+    const registry = createRegistry(dataDir)
+    try {
+      const source = await registry.create({ scenarioId: 'halden-normal-operation' })
+      await source.setClock({ paused: true })
+      const copy = await registry.copy(source.id, {})
+      await registry.advanceExecution(copy.id, { minutes: 0.01, onComplete: 'pause' })
+      for (let attempt = 0; attempt < 400; attempt += 1) {
+        if ((await registry.executionStatus(copy.id)).acceleration?.status !== 'running') break
+        await Bun.sleep(25)
+      }
+      expect(await registry.executionStatus(copy.id)).toMatchObject({ playback: 'paused', pace: 'realtime', acceleration: { status: 'completed' } })
+      const snapshot = copy.snapshot()
+      expect(snapshot.objects.filter(object => object.packId === 'process-plant' && object.kind === 'facility')).toHaveLength(4)
+      expect(snapshot.objects.some(object => object.id === 'grid:halden-four-unit')).toBe(true)
+      expect(snapshot.objects.some(object => object.id === 'weather:halden-shower')).toBe(true)
+    } finally { await registry.shutdown() }
+  })
   test('an unreadable stored scene does not hide healthy sibling Runs or rewrite retained state', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-unreadable-'))
     const workspaceId = newWorkspaceId()

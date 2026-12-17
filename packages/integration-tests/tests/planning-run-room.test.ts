@@ -290,3 +290,26 @@ test('an open refused for a stopped backup pump returns the refusal and leaves t
   expect(refused.data).toBeUndefined()
   expect(await stack.store.read(workspaceId, planId)).toEqual(before)
 }, TIMEOUT_MS)
+
+test('beside a Run of a Scenario no plan is about, no plan Definition is in scope and planning.plan.create cannot be called', async () => {
+  const gridRun = await stack.start('world.scenario', 'halden-normal-operation', 'world.scenario.start')
+  const gridRoom = runRoom('room-normal-operation', gridRun)
+  const listing = await gridRoom.listed()
+  expect(listing.definitions.map(definition => `${definition.target.ref.type}/${definition.target.ref.id}`)).toEqual(['world.scenario/halden-normal-operation'])
+  expect(plans(listing)).toEqual([])
+  expect(await gridRoom.unavailable(['planning.plan.create'])).toEqual(['planning.plan.create'])
+
+  const stored = (await stack.store.list(workspaceId)).plans.map(plan => plan.id)
+  const untargeted = await gridRoom.call('planning.plan.create', {})
+  expect(untargeted.success).toBe(false)
+  expect(untargeted.details?.code).toBe('target_required')
+  // Naming a plan Definition the Workspace does publish does not help: it is not about this Run's Scenario.
+  const everywhere = await stack.room('room-workspace').explore({ view: 'scope', moduleId: 'planning' }) as { data: Listing }
+  for (const id of ['supply-run', 'nuclear-maintenance-planning']) {
+    const target = everywhere.data.definitions.find(definition => definition.target.ref.id === id)!.target
+    const refused = await gridRoom.call('planning.plan.create', id === 'supply-run' ? {} : { demoRun: gridRun }, { target })
+    expect(refused.success).toBe(false)
+    expect(refused.details?.code).toBe('target_out_of_scope')
+  }
+  expect((await stack.store.list(workspaceId)).plans.map(plan => plan.id)).toEqual(stored)
+}, TIMEOUT_MS)

@@ -54,6 +54,17 @@ describe('the library cards', () => {
     expect(links(blank)).toEqual([])
   })
 
+  test('the card follows the published primary action, not a Definition id', () => {
+    const supplyRun = published.find(definition => definition.ref.id === 'supply-run')!
+    const { primaryCapabilityId, ...withoutPrimary } = supplyRun
+    expect(String(primaryCapabilityId)).toBe('planning.plan.create')
+    expect(buttons(cardOf(cardsOf([withoutPrimary]), withoutPrimary))).toEqual([])
+    const maintenance = published.find(definition => definition.ref.id === 'nuclear-maintenance-planning')!
+    expect(maintenance.primaryCapabilityId).toBeUndefined()
+    const withPrimary = { ...maintenance, primaryCapabilityId: primaryCapabilityId! }
+    expect(buttons(cardOf(cardsOf([withPrimary]), withPrimary))).toEqual(['Start this plan'])
+  })
+
   test('each guided plan names a World Scenario with its own id, which the card\'s demo link relies on', () => {
     for (const definition of bundledPlanDefinitions.filter(entry => guidedPlanDefinitionIds.has(entry.id))) {
       expect(definition.inputs.settings.scenario?.id).toBe(definition.id)

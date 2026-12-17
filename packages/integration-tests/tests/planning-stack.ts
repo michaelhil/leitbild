@@ -30,7 +30,7 @@ import { createWorkspaceHostServer } from '../../../apps/leitbild/src/server.ts'
 import { createWorkspaceStore } from '../../../apps/leitbild/src/store.ts'
 import { createPlanningServer } from '../../../apps/planning/src/server.ts'
 import { createPlanningOperations } from '../../../apps/planning/src/api/operations.ts'
-import { createPlanDefinitions } from '../../../apps/planning/src/definitions/index.ts'
+import { createPlanDefinitions, type PlanDefinition } from '../../../apps/planning/src/definitions/index.ts'
 import { createPlanStore } from '../../../apps/planning/src/plan/store.ts'
 import { createPlanningHostClient } from '../../../apps/planning/src/host-client.ts'
 import { createRealSolver } from '../../../apps/planning/src/api/wiring.ts'
@@ -110,7 +110,11 @@ const startAgents = async (cleanup: Array<() => Promise<void> | void>, real: boo
   return { port: server.port, attach: () => { registry = createAgentsWorkspaceRuntimeRegistry({ deployment: createDeploymentRuntime(), moduleState: state, workspaceHostUrl: hostUrl(), idleMs: 1_000_000 }) } }
 }
 
-export const createPlanningStack = async (options: { readonly realAgents?: boolean } = {}) => {
+export const createPlanningStack = async (options: {
+  readonly realAgents?: boolean
+  /** The plan Definitions Planning offers; the bundled ones unless a test needs another. */
+  readonly definitions?: readonly PlanDefinition[]
+} = {}) => {
   const cleanup: Array<() => Promise<void> | void> = []
   let hostUrl = ''
   const world = await startWorld(cleanup)
@@ -118,7 +122,7 @@ export const createPlanningStack = async (options: { readonly realAgents?: boole
 
   const planningHome = await temporary(cleanup, 'plans')
   const store = createPlanStore(planningHome)
-  const definitions = createPlanDefinitions()
+  const definitions = createPlanDefinitions(options.definitions)
   // Planning reads World through Host as index.ts does; Host's address is known once it listens.
   // This test is about the stack, not a solver's memory: the pool's memory guard is set out of the way.
   const pool = createSolverPool({ memoryLimitMb: 4_000 })

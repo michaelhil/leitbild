@@ -17,8 +17,9 @@ import { compactLineLength, sectionDataSchemas } from './contract.ts'
 import { createSolverDouble } from './fixtures/doubles.ts'
 import { formulation, planWith, rebuild, swap, trainAInputs, type Option } from './fixtures/choose.ts'
 import { createHarness } from './fixtures/harness.ts'
+import { trainACase, withTrainACase } from './fixtures/train-a-definition.ts'
 
-const harness = await createHarness({ solver: { ...createSolverDouble(), formulation: () => formulation } })
+const harness = await createHarness({ definitions: withTrainACase, solver: { ...createSolverDouble(), formulation: () => formulation } })
 afterAll(() => harness.close())
 
 const proving: GenerateDeps = { engine: searchEngine(), check: laneKCheck, verify: laneKVerify, verifyBound: laneKVerifyBound, verifySpan: laneKVerifySpan }
@@ -122,6 +123,38 @@ describe('a refusal is a compact item in the options and previous sections', () 
       expect(bytes(item)).toBeLessThanOrEqual(roomy)
     }
   }, 120_000)
+
+  test('a plain refusal with its stored energy proof, and the walk\'s full 8-option set: every record fits', async () => {
+    // The walk's set: the ladder's lower rungs (their refusals with stored spans and energy proofs), the plan's
+    // two options, and two refused what-ifs.
+    const lower = (await Promise.all(ladderRungs(trainAInputs).slice(0, 2).map(rung => generated(rungRequest(trainAInputs, rung, combo => `${combo[0]!.option}: rung ${rung.rung + 1}`))))).flat()
+    const [at38] = await generated({ variants: [{ label: 'At most 38 h out', also: [asked(38)] }] })
+    const set = [swap, rebuild, ...lower, at40, at38!].slice(0, 8)
+    expect(set).toHaveLength(8)
+    const energy = set.filter(option => option.status.word === 'proven infeasible' && option.status.span?.alsoProven !== undefined)
+    console.log('stored refusals with an energy proof:', energy.map(option => [option.label, bytes({ ...option, rows: undefined })]))
+    const plan = await stored(set)
+    for (const section of ['options', 'previous'] as const) {
+      const items = await read(plan.id, section)
+      expect(items).toHaveLength(8)
+      console.log(`${section}: largest item`, largest(items))
+      expect(largest(items)).toBeLessThanOrEqual(roomy)
+    }
+    // Generate's result carries all eight, with room: statusOut gives no span or methods.
+    const inner = createSolverDouble()
+    const local = await createHarness({ definitions: withTrainACase, solver: { ...inner, formulation: () => formulation, generate: async request => ({ at: request.at, by: request.by, options: set.map(option => ({ ...option, inputsRevision: request.inputsRevision })), recommended: swap.key }) } })
+    try {
+      const created = await local.create(trainACase.id)
+      const answer = await local.call('planning.plan.generate', { resource: created.id, input: {}, expectedRevision: 1 })
+      console.log('generate result', answer.bytes)
+      expect([answer.status, answer.body.result.options.length, answer.bytes <= 4_096]).toEqual([200, 8, true])
+      for (const section of ['summary', 'buys', 'history'] as const) {
+        const page = await local.call('planning.plan.read', { resource: created.id, input: { section } })
+        console.log(section, page.bytes)
+        expect([section, page.status, page.bytes <= 4_096]).toEqual([section, 200, true])
+      }
+    } finally { await local.close() }
+  }, 300_000)
 
   test('at the schema\'s most, 64 purchases of 64 characters: options and previous refuse record_too_large, naming the section, with no cursor hint', async () => {
     // A known limit until list items are bounded (increment 3): a plain option at the schema's most is larger than a page.

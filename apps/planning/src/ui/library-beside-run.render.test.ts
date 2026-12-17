@@ -43,6 +43,25 @@ describe('the Library beside a Run', () => {
     expect(text).not.toContain('Plans in this Workspace')
   })
 
+  test('a Supply run Run offers the blank plan and Supply run, each started for this Run; nothing else, and no World demo link', () => {
+    const html = render([runResource('run-1', 'Supply run', 'supply-run'), ...plans])
+    expect(cards(html)).toHaveLength(2)
+    expect(cards(html)[0]).toStartWith(titleOf('blank'))
+    expect(cards(html)[1]).toStartWith(titleOf('supply-run'))
+    expect(buttons(html)).toEqual(['New plan', 'Start this plan for this Run'])
+    expect(html).not.toContain('Open World demo')
+    expect(readableText(html)).not.toContain(titleOf('nuclear-maintenance-planning'))
+  })
+
+  test('a Run of a guided Scenario opens that Run\'s own plan, never its World demo; no other plan is offered', () => {
+    const html = render([runResource('run-1', 'Nuclear maintenance and outage planning', 'nuclear-maintenance-planning')])
+    expect(cards(html)).toHaveLength(2)
+    expect(cards(html)[1]).toStartWith(titleOf('nuclear-maintenance-planning'))
+    expect(buttons(html)).toEqual(['New plan', 'Open this Run\'s plan'])
+    expect(readableText(html)).not.toContain(titleOf('supply-run'))
+    expect(html).not.toContain('Open World demo')
+  })
+
   test('a Run of another Scenario offers the blank plan only, and says what Planning can read, or why not', () => {
     const grid = render([runResource('run-1', 'Nordic grid', 'nordic-grid')], { state: 'read', kinds: [], simulationAt: null })
     expect(buttons(grid)).toEqual(['New plan'])

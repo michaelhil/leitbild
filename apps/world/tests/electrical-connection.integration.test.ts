@@ -29,7 +29,7 @@ import { weatherPack } from '../src/packs/weather/pack.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/adapter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
-import { scenarios } from './fixtures/scenarios.ts'
+import { scenarios,testScenarioDefinitions } from './fixtures/scenarios.ts'
 
 const simulationRunId = 'run:halden-four-unit-integration' as SimulationRunId
 const packs = [processPlantPack, physicalLayoutPack, electricGridPack, weatherPack]
@@ -54,6 +54,71 @@ const connectScenario = (scenario: CompiledScenario) => {
 }
 
 describe('electrical Pack connection', () => {
+  test('Weather composes without modifying Plant/Grid definitions or their electrical connections', async () => {
+    const source = testScenarioDefinitions.find(candidate => candidate.id === 'halden-normal-operation')!
+    const { guide: _guide, ...domainSource } = source // The connection comparison intentionally removes Weather and its tutorial targets.
+    const withoutWeather = {
+      ...domainSource,
+      packs: source.packs.filter(pack => pack.id !== 'weather'),
+    }
+    const standalone = await compileScenarioDefinition(withoutWeather, packs, { routing: createDirectRoutingAdapter() })
+    const combined = scenarios.find(candidate => candidate.id === source.id)!
+    expect(combined.initialObjects.filter(object => object.packId !== 'weather')).toEqual([...standalone.initialObjects])
+    expect(combined.connections).toEqual(standalone.connections)
+    expect(combined.initialObjects.filter(object => object.packId === 'weather')).toHaveLength(2)
+    expect(combined.view.rail.sections.map(section => section.categoryId)).toContain('weather')
+    const connection = await connectScenario(standalone)
+    try {
+      const result = await connection.invokeQuery({ readPolicy: unrestrictedQueryReadPolicy, capabilityId: 'world.process-plant.plants.list', input: {} }) as { plants: unknown[] }
+      expect(result.plants).toHaveLength(4)
+    } finally { await connection.close() }
+  })
+  test('rejects unresolved and multiply connected electrical ports at Scenario compilation', async () => {
+    const source = testScenarioDefinitions.find(candidate => candidate.id === 'halden-normal-operation')
+    if (!source) throw new Error('missing Halden four-unit Scenario source')
+    const badPort = structuredClone(source)
+    badPort.connections[0]!.network.portId = 'missing-port'
+    await expect(compileScenarioDefinition(badPort, packs, { routing: createDirectRoutingAdapter() }))
+      .rejects.toThrow('unknown network port')
+
+    const reversedRoles = structuredClone(source)
+    const original = reversedRoles.connections[0]!
+    reversedRoles.connections[0] = { ...original, system: original.network, network: original.system }
+    await expect(compileScenarioDefinition(reversedRoles, packs, { routing: createDirectRoutingAdapter() }))
+      .rejects.toThrow('system endpoint is not a system port')
+
+    const duplicated = structuredClone(source)
+    duplicated.connections[1]!.system = { ...duplicated.connections[0]!.system }
+    await expect(compileScenarioDefinition(duplicated, packs, { routing: createDirectRoutingAdapter() }))
+      .rejects.toThrow('electrical port is connected more than once')
+
+    // Two Plants on one Grid connection point fail at the second connection's network endpoint.
+    const sharedPoint = structuredClone(source)
+    sharedPoint.connections[1]!.network = { ...sharedPoint.connections[0]!.network }
+    const rejection = await compileScenarioDefinition(sharedPoint, packs, { routing: createDirectRoutingAdapter() }).then(() => null, (error: unknown) => error)
+    expect(rejection).toBeInstanceOf(z.ZodError)
+    expect((rejection as z.ZodError).issues.map(issue => [issue.path, issue.message])).toEqual([
+      [['connections', 1, 'network'], 'electrical port is connected more than once: grid:halden-four-unit:unit-1-420kv'],
+    ])
+    // The Grid runtime refuses the same pair if it is ever handed one, instead of keeping the last.
+    const halden = scenarios.find(candidate => candidate.id === source.id)!
+    const gridObject = halden.initialObjects.find(object => object.id === 'grid:halden-four-unit' as ObjectId)!
+    const gridData = electricGridPackDataSchema.parse(gridObject.packData)
+    const gridDefinition = compileGridDefinition({ id: gridObject.id, model: gridData.model, operatingPoint: gridData.operatingPoint, automation: gridData.automation })
+    const pair = [halden.connections[0]!, { ...halden.connections[1]!, network: halden.connections[0]!.network }]
+    expect(() => createGridRuntimeInstance({ definition: gridDefinition, at: halden.world.startsAt, connections: pair }))
+      .toThrow('Grid connection point grid:halden-four-unit:unit-1-420kv is connected by both halden-unit-1-grid and halden-unit-2-grid')
+
+    const laterDeletion = structuredClone(source)
+    laterDeletion.timeline = { cues: [{
+      id: 'remove-connected-plant',
+      at: { kind: 'after_scenario_start', seconds: 60 },
+      actions: [{ type: 'invoke_capability', capabilityId: 'world.object.delete', input: { objectId: 'plant:halden-1' } }],
+    }] }
+    const compiled = await compileScenarioDefinition(laterDeletion, packs, { routing: createDirectRoutingAdapter() })
+    expect(compiled.connections.map(connection => connection.id)).toContain('halden-unit-1-grid')
+  })
+
   // Skipped until DQ1 removes the v2 winter overloads: with branch protection the Halden scenario
   // starts in a cascade (27 branches above rating at the starting dispatch), so the ±0.1 Hz start
   // and the contained unit trip cannot be observed in the combined runtime yet.
