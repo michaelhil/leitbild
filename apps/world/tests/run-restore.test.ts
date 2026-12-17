@@ -8,7 +8,7 @@ import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
@@ -31,7 +31,7 @@ const registryFor = (dataDir: string, workspaceId: WorkspaceId): SimulationRunRe
     dataDir,
     workspaceId,
     scenarioDefinitions: builtinScenarioDefinitions,
-    compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
     runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),

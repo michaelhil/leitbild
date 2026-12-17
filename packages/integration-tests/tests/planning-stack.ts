@@ -15,7 +15,7 @@ import { simulationRunIdSchema } from '../../../apps/world/src/core/model/ids.ts
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../../../apps/world/src/app-assembly.ts'
 import { scenarioAuthoringCatalogFor } from '../../../apps/world/src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../../../apps/world/src/core/scenarios/compiler.ts'
+import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../../../apps/world/src/core/scenarios/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../../../apps/world/src/routing/direct-adapter.ts'
 import { builtinWorldStartup } from '../../../apps/world/src/builtin-startup.ts'
@@ -58,7 +58,7 @@ const startWorld = async (cleanup: Array<() => Promise<void> | void>) => {
     idleRuntimeCloseDelayMs: -1,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
     scenarioDefinitions: builtinScenarioDefinitions,
-    compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
     runtimeAdapters: assembly.runtimeAdapters,
   })

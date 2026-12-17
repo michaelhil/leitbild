@@ -3,7 +3,7 @@ import { builtinWorldStartup } from './builtin-startup.ts'
 import { createGuidePromptEvidenceReader } from './core/guides/prompt-evidence.ts'
 import { createServer } from './core/api/server.ts'
 import { scenarioAuthoringCatalogFor } from './core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from './core/scenarios/compiler.ts'
+import { compileScene } from './core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from './core/scenarios/runtime-resolver.ts'
 import { createWorldModuleState } from './core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from './core/workspaces/runtime-registry.ts'
@@ -30,7 +30,7 @@ const workspaces = createWorldWorkspaceRuntimeRegistry({
   moduleState,
   scenarioRuntimeResolver,
   scenarioDefinitions,
-  compileScenarioDefinition: source => compileScenarioDefinition(source, worldPacks, { routing }),
+  compileScene: stored => compileScene(stored, worldPacks, { routing }),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
   runtimeAdapters: assembly.runtimeAdapters,
   workspaceCapabilities: worldPacks.flatMap(pack => pack.workspaceCapabilities ?? []),

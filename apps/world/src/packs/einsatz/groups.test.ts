@@ -8,7 +8,7 @@ import { types } from './fixtures/engine-harness.ts'
 import fixture from './fixtures/engine.config.json'
 import { groupConfig as config, groupDeclaration as declared, groupDeclaredRoles as roles, groupItems as items, groups, placed } from './fixtures/groups-run.ts'
 import { renameDefinition } from './fixtures/renaming.ts'
-import { definitionOf, lonLat, openRun, screenOf, unitItem, type OpenRun, type RoleRunDeclaration, type TaskItem, type UnitItem } from './fixtures/run-harness.ts'
+import { chosenFromBase, definitionOf, lonLat, openRun, screenOf, unitItem, type OpenRun, type RoleRunDeclaration, type TaskItem, type UnitItem } from './fixtures/run-harness.ts'
 import { groupOfRoleId, groupRoleId } from './ids.ts'
 import { einsatzPack } from './pack.ts'
 import type { RecommendAnswer as Recommendation } from './recommendation-schema.ts'
@@ -69,7 +69,7 @@ describe('Einsatz group declarations', () => {
     const open = await compile(definitionOf([placed(unitItem('a1', types.roadCarrier, lonLat(0)), { group: 'all' })]).valueOf() as never)
       .then(() => 'compiled', (error: Error) => error.message)
     expect(open).toContain('group_not_declared')
-    const unsided = { ...definitionOf([placed(unitItem('a1', types.roadCarrier, lonLat(0)), { group: 'all' })]), packs: [{ id: 'einsatz', config: { ...fixture, groups: [{ id: 'all', label: 'Everyone', category: 'Crews' }] }, items: [placed(unitItem('a1', types.roadCarrier, lonLat(0)), { group: 'all' })] }] }
+    const unsided = { ...definitionOf([placed(unitItem('a1', types.roadCarrier, lonLat(0)), { group: 'all' })]), packs: [{ id: 'einsatz', config: chosenFromBase({ ...fixture, groups: [{ id: 'all', label: 'Everyone', category: 'Crews' }] }), items: [placed(unitItem('a1', types.roadCarrier, lonLat(0)), { group: 'all' })] }] }
     const plain = await compile(unsided)
     expect(plain.roles).toBeUndefined()
     expect(plain.initialObjects.find(object => object.id === 'a1')?.packData).toMatchObject({ group: 'all' })
@@ -78,14 +78,14 @@ describe('Einsatz group declarations', () => {
   test('a group names a declared side exactly when the Scenario declares sides', async () => {
     const withGroups = (entries: ReadonlyArray<Record<string, unknown>>, sided = true) =>
       definitionOf([], undefined, sided ? { ...declared, config: { ...config, groups: entries } } : { roles: roles.map(({ sees: _sees, ...role }) => role), config: { ...fixture, groups: entries } })
-    expect(await compileIssues(withGroups([{ id: 'g', label: 'G', category: 'C' }]))).toEqual([{ path: 'packs.0.config.groups.0.side', message: 'group_side_required: Group "g" needs a side: north, south' }])
-    expect(await compileIssues(withGroups([{ id: 'g', label: 'G', category: 'C', side: 'east' }]))).toEqual([{ path: 'packs.0.config.groups.0.side', message: 'unknown_side: Side "east" is not declared; the Scenario declares north, south' }])
-    expect(await compileIssues(withGroups([{ id: 'g', label: 'G', category: 'C', side: 'north' }], false))).toEqual([{ path: 'packs.0.config.groups.0.side', message: 'group_side_not_declared: Group "g" names side "north", but the Scenario declares no sides' }])
+    expect(await compileIssues(withGroups([{ id: 'g', label: 'G', category: 'C' }]))).toEqual([{ path: 'packs.einsatz.config.groups.0.side', message: 'group_side_required: Group "g" needs a side: north, south' }])
+    expect(await compileIssues(withGroups([{ id: 'g', label: 'G', category: 'C', side: 'east' }]))).toEqual([{ path: 'packs.einsatz.config.groups.0.side', message: 'unknown_side: Side "east" is not declared; the Scenario declares north, south' }])
+    expect(await compileIssues(withGroups([{ id: 'g', label: 'G', category: 'C', side: 'north' }], false))).toEqual([{ path: 'packs.einsatz.config.groups.0.side', message: 'group_side_not_declared: Group "g" names side "north", but the Scenario declares no sides' }])
   })
 
   test('only a declared group\'s own role takes the form group:<id>', async () => {
     const imitating = definitionOf(items, undefined, { ...declared, roles: [...roles, { id: 'group:ghost', label: 'Ghost', class: 'operator', sees: ['north'] }] })
-    expect(await compileIssues(imitating)).toEqual([{ path: 'packs.0.config', message: 'reserved_role_id: Role "group:ghost" takes the form of a group\'s role, but no group "ghost" makes one: rename the role' }])
+    expect(await compileIssues(imitating)).toEqual([{ path: 'packs.einsatz.config', message: 'reserved_role_id: Role "group:ghost" takes the form of a group\'s role, but no group "ghost" makes one: rename the role' }])
     const taken = definitionOf(items, undefined, { ...declared, roles: [...roles, { id: 'group:guards', label: 'Guards', class: 'operator', sees: ['north'] }] })
     expect((await compileIssues(taken))[0]?.message).toStartWith('duplicate_role: Pack einsatz derives the role group:guards')
   })
@@ -100,7 +100,7 @@ describe('Einsatz group declarations', () => {
   test('a group labelled as a standing order is refused at its label', async () => {
     const relabelled = { ...declared, config: { ...config, groups: groups.map((group, index) => index === 1 ? { ...group, label: 'standing-order:hold' } : group) } }
     expect(await compileIssues(definitionOf(items, undefined, relabelled))).toEqual([{
-      path: 'packs.0.config.groups.1.label',
+      path: 'packs.einsatz.config.groups.1.label',
       message: 'role_label_reserved: Group "haul-b" is labelled "standing-order:hold"; Einsatz names its standing orders "standing-order:…" where it names the roles that gave an order, so the label would make a person\'s order read as a standing order: relabel the group',
     }])
   })

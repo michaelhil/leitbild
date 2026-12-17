@@ -7,7 +7,7 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { displayRunOf } from '../src/core/api/display-capabilities.ts'
 import { declarationOf } from '../src/features/displays/compose/declared.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
@@ -26,7 +26,7 @@ test('real Run controller discovery, shared faceplate, stale proposal and fresh-
   const assembly = createWorldApplicationAssembly({ routing })
   const makeRegistry = () => createSimulationRunRegistry({ dataDir: directory, workspaceId,
     scenarioDefinitions: builtinScenarioDefinitions,
-    compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
   })

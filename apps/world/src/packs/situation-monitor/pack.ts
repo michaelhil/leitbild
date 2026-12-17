@@ -15,6 +15,14 @@ export const situationMonitorPack: WorldPack = {
   components: [join(import.meta.dir, 'monitor-library')],
   plays: { feed: { as: 'feed' }, 'watched-area': { as: 'watched-area' } },
   answers: situationMonitorAnswers,
+  // Its feeds and watched areas are its configuration, each by its label: it makes no object of them.
+  scenario: {
+    make: () => ({ objects: [] }),
+    config: share => {
+      const listed = (as: string) => share.things.filter(thing => thing.as === as).map(thing => ({ id: thing.id, name: thing.label, ...thing.inForce }))
+      return { ...(listed('feed').length > 0 && { sources: listed('feed') }), ...(listed('watched-area').length > 0 && { areas: listed('watched-area') }) }
+    },
+  },
   authoring: {
     configuration: {
       beforeStart: "Configure bounded sources and watched areas; this Pack has no OperationalObject item types. world.situation-monitor.adapters explains supported formats and mapping. Sources may be disabled for an offline scenario. intervalSeconds is wall-clock acquisition cadence (60–86400); retentionHours is wall-clock evidence retention (1–168). Coordinates/bounds use longitude then latitude.",

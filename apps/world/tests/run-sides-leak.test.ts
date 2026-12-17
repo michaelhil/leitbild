@@ -15,8 +15,10 @@ import { roeWords } from '../src/packs/einsatz/lexicon.ts'
 import { createEinsatzSidedRuntimeAdapter, einsatzCrossSideCue, einsatzSidedCombat, einsatzSidedNames, einsatzSidedSelection } from '../src/packs/einsatz/fixtures/sided-run.ts'
 import { unitTypeSchema } from '../src/packs/einsatz/config-schema.ts'
 import { groupRoleId } from '../src/packs/einsatz/ids.ts'
-import { publishEinsatzConfig } from '../src/packs/einsatz/library.ts'
-import { ofTestComponents, testDispatchLibrary, testEinsatzPack } from './fixtures/form-library.ts'
+import { sceneConfigs } from '../src/core/scenes/compile.ts'
+import { formGiven } from '../src/core/scenes/components.ts'
+import { storedSceneOf, textsOf } from '../src/core/scenes/stored.ts'
+import { ofTestComponents, testEinsatzPack } from './fixtures/form-library.ts'
 import { fixtureRuntimeId } from './fixtures/fixture-pack.ts'
 import { fixtureAnnouncementType, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import { roleAwareFixturePack, sidedNames, sidedRoles, sidedRunDefinition, sides } from './fixtures/role-runs.ts'
@@ -39,6 +41,7 @@ const definition = {
   packs: [...fixtureDefinition.packs, ofTestComponents(einsatzSidedSelection(nonce, einsatzCrews.blue, einsatzCrews.red))],
   timeline: { cues: [...fixtureDefinition.timeline.cues, einsatzCrossSideCue(nonce)] },
 }
+const leakPacks = [roleAwareFixturePack, testEinsatzPack]
 /** The declared roles and, after them, the Einsatz crew groups' roles, as compile merges them. */
 const crewRoles = (['blue', 'red'] as const).map(side => ({ id: groupRoleId(einsatzCrews[side].crew), label: `Crew ${side}`, class: 'operator' as const, category: 'Crews', sees: [side] }))
 const declaration: RunRoles = { roles: [...sidedRoles, ...crewRoles], presets: [], sides: [...sides] }
@@ -56,7 +59,7 @@ let controller: Screen
 
 beforeAll(async () => {
   await oracle.open({
-    packs: [roleAwareFixturePack, testEinsatzPack],
+    packs: leakPacks,
     definitions: [definition, sidedRunDefinition(nonce, { sided: false })],
     runtimeAdapters: [createEinsatzSidedRuntimeAdapter()],
     scenarioId: 'sided-run',
@@ -439,11 +442,12 @@ describe('the wire oracle itself', () => {
     expect(leaks).toEqual([names.redTask.id])
   })
 
-  test('its scene\'s test components publish to exactly the sided fixture\'s unit types', () => {
+  test('its scene\'s test components give exactly the sided fixture\'s unit types', () => {
     const plain = einsatzSidedSelection(nonce, einsatzCrews.blue, einsatzCrews.red)
-    const published = publishEinsatzConfig(ofTestComponents(plain).config, testDispatchLibrary()) as { readonly unitTypes: ReadonlyArray<unknown> }
+    const form = formGiven(leakPacks), stored = storedSceneOf(scenarioDefinitionSchema.parse(definition), form)
+    const { unitTypes } = sceneConfigs(stored.arranged, textsOf(stored), form).packConfigs.einsatz as { readonly unitTypes: ReadonlyArray<unknown> }
     const parsed = (type: unknown) => unitTypeSchema.parse(type)
-    expect(published.unitTypes.map(parsed)).toEqual(plain.config.unitTypes.map(parsed))
+    expect(unitTypes.map(parsed)).toEqual(plain.config.unitTypes.map(parsed))
   })
 
   test('finds a token only as a whole id or label, never as the start of a longer id', () => {

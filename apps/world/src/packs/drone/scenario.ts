@@ -5,7 +5,8 @@ import {
   objectIdSchema,
   type GeoJsonPoint
 } from '../../core/model/index.ts'
-import type { PackScenarioItemSpec,PackScenarioSupport } from '../../core/packs/protocol.ts'
+import type { PackScenarioExpansionContext, PackScenarioItemContribution, PackScenarioSupport } from '../../core/packs/protocol.ts'
+import { generalItem } from '../../core/scenes/compile.ts'
 import { droneModelsForConfig,dronePackConfigSchema } from './config.ts'
 import {
   droneSwarmMembershipSchema,
@@ -50,28 +51,30 @@ export const droneVehicleModelsFromPackConfigs = (
   return droneModelsForConfig(parsed)
 }
 
+/** A drone made from its item, of a model its configuration or the item itself gives. */
+export const expandDroneItem = (raw: unknown, context: PackScenarioExpansionContext): PackScenarioItemContribution => {
+  const spec = droneSpecSchema.parse(raw)
+  const models = spec.model === undefined
+    ? droneVehicleModelsFromPackConfigs(context.packConfigs)
+    : [...droneVehicleModelsFromPackConfigs(context.packConfigs), spec.model]
+  const model = spec.model ?? requireDroneVehicleModel(spec.modelId, models)
+  return { objects: [createScenarioDroneObject({
+    id: spec.id,
+    label: spec.label,
+    model,
+    point: pointFromLonLat(spec.position),
+    altitudeM: spec.altitudeM,
+    headingDeg: spec.headingDeg,
+    at: context.at,
+    ...(spec.swarm === undefined ? {} : { swarm: spec.swarm }),
+  })] }
+}
+
 export const droneScenarioSupport: PackScenarioSupport = {
   validateInitialObjects: (objects, config) => {
     const limit = dronePackConfigSchema.parse(config).maxDrones
     if (objects.filter(object => object.packId === 'drone').length > limit) return rejectCapabilityInput(`Drone selection exceeds its configured maximum of ${limit} vehicles`)
   },
   itemSchemas: { drone: droneSpecSchema },
-  expandItem: (rawSpec: PackScenarioItemSpec, context) => {
-    if (rawSpec.type !== 'drone') throw new Error(`unsupported drone scenario object type: ${rawSpec.type}`)
-    const spec = droneSpecSchema.parse(rawSpec)
-    const models = spec.model === undefined
-      ? droneVehicleModelsFromPackConfigs(context.packConfigs)
-      : [...droneVehicleModelsFromPackConfigs(context.packConfigs), spec.model]
-    const model = spec.model ?? requireDroneVehicleModel(spec.modelId, models)
-    return { objects: [createScenarioDroneObject({
-      id: spec.id,
-      label: spec.label,
-      model,
-      point: pointFromLonLat(spec.position),
-      altitudeM: spec.altitudeM,
-      headingDeg: spec.headingDeg,
-      at: context.at,
-      ...(spec.swarm === undefined ? {} : { swarm: spec.swarm }),
-    })] }
-  },
+  make: (thing, context) => expandDroneItem({ ...generalItem(thing), pack: 'drone' }, context),
 }

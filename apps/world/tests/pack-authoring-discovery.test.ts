@@ -7,7 +7,7 @@ import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { validateWorldAssembly } from '../src/core/packs/assembly.ts'
 import { describeScenarioAuthoring, scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
@@ -51,7 +51,7 @@ test('owned pre-run model and exact Design capabilities work through the publish
     runtimeAdapters: assembly.runtimeAdapters.map(adapter => ({ ...adapter, connect: async config => { connections++; return adapter.connect(config) } })),
     workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), scenarioDefinitions: [],
-    compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
+    compileScene: stored => compileScene(stored, assembly.packs, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
   })
   const invoke = async (capabilityId: string, input: unknown, actor: 'ai' | 'human') => {
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: actor, id: `discovery-${actor}` } })

@@ -14,7 +14,7 @@ import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.t
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { fixtureObservationIds, fixturePack } from './fixtures/fixture-pack.ts'
 import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
-import { compileWithRolePacks, createRoleRunRegistry, createRoleRunWorkspaces, openRunDefinition, roleRunDefinition, sidedNames, sidedRunDefinition } from './fixtures/role-runs.ts'
+import { compileSceneWithRolePacks, createRoleRunRegistry, createRoleRunWorkspaces, openRunDefinition, roleRunDefinition, sidedNames, sidedRunDefinition } from './fixtures/role-runs.ts'
 
 // T25 (public half) and T06 for the observation port (plan v3.1 Appendix F, R10): a Pack's observation
 // Capabilities are World's own, never in a catalog or on the public path, and World reads them only as the
@@ -136,7 +136,7 @@ describe('T06: the port reads only what its caller may', () => {
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: [fixturePack] }),
       scenarioDefinitions: [sidedRunDefinition(nonce)].map(definition => scenarioDefinitionSchema.parse(definition)),
      
-      compileScenarioDefinition: source => compileWithRolePacks(source),
+      compileScene: stored => compileSceneWithRolePacks(stored),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor([fixturePack]),
       runtimeAdapters: [createFixturePackRuntimeAdapter()],
     })

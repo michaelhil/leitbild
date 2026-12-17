@@ -13,7 +13,7 @@ import type { SimulationRunRegistry } from '../src/core/simulation-runs/registry
 import { guideReadingSchema } from '../src/core/guides/wire.ts'
 import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
@@ -26,7 +26,7 @@ const setup = async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-guide-authority-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions, runtimeAdapters: assembly.runtimeAdapters,
-    compileScenarioDefinition: source => compileScenarioDefinition(source, worldPacks, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
+    compileScene: stored => compileScene(stored, worldPacks, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldPacks }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
   cleanup.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const source = { ...builtinScenarioDefinitions.find(source => source.id === 'supply-run')!, id: 'guide-authority',

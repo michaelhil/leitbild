@@ -200,7 +200,7 @@ const validateAuthoring = (pack: WorldPack): void => {
   for (const itemType of pack.authoring?.itemTypes ?? []) {
     if (itemTypeIds.has(itemType.id)) throw new Error(`duplicate authoring item type ${itemType.id} in Pack ${pack.descriptor.id}`)
     itemTypeIds.add(itemType.id)
-    if (!pack.scenario?.itemSchemas[itemType.id]) {
+    if (!pack.scenario?.itemSchemas?.[itemType.id]) {
       throw new Error(`authoring item type ${itemType.id} in Pack ${pack.descriptor.id} has no Scenario item schema`)
     }
     const candidate: Record<string, unknown> = {
@@ -218,7 +218,7 @@ const validateAuthoring = (pack: WorldPack): void => {
     // These values never enter published defaults, a Scenario, or a Run.
     // A required choice among the Scenario's own configuration records, such
     // as a configured type, has no genuine default either: the author picks one.
-    const itemSchema = z.toJSONSchema(pack.scenario.itemSchemas[itemType.id]!, { io: 'input' }) as SchemaNode
+    const itemSchema = z.toJSONSchema(pack.scenario.itemSchemas![itemType.id]!, { io: 'input' }) as SchemaNode
     for (const field of itemType.fields) {
       if (field.control.kind === 'select' && field.control.options.length === 0 && field.control.extendFromConfig === undefined)
         throw new Error(`authoring field ${field.path.join('.')} of ${itemType.id} in Pack ${pack.descriptor.id} offers no options and takes none from the configuration`)
@@ -226,12 +226,12 @@ const validateAuthoring = (pack: WorldPack): void => {
       if (field.control.kind === 'reference') setValueAt(candidate, field.path, 'reference:authoring-check')
       else if (field.control.kind === 'select' && field.control.options.length === 0) setValueAt(candidate, field.path, 'authoring-check')
     }
-    pack.scenario.itemSchemas[itemType.id]!.parse(candidate)
+    pack.scenario.itemSchemas![itemType.id]!.parse(candidate)
     for (const collection of itemType.collections ?? []) {
       if (!Array.isArray(valueAt(itemType.defaultItem, collection.path))) throw new Error('Authoring collection must refer to an array')
       const withRow = structuredClone(candidate)
       setValueAt(withRow, collection.path, [structuredClone(collection.defaultItem)])
-      pack.scenario.itemSchemas[itemType.id]!.parse(withRow)
+      pack.scenario.itemSchemas![itemType.id]!.parse(withRow)
     }
   }
 }
@@ -280,11 +280,11 @@ export const scenarioAuthoringCatalogFor = (packs: ReadonlyArray<WorldPack>): Sc
     ...(pack.authoring?.configuration === undefined ? {} : { configuration: pack.authoring.configuration }),
     itemTypes: (pack.authoring?.itemTypes ?? []).map(itemType => ({
       ...itemType,
-      itemSchema: z.toJSONSchema(pack.scenario!.itemSchemas[itemType.id]!, { io: 'input' }),
-      fields: describeFields(itemType.fields, itemType.defaultItem, z.toJSONSchema(pack.scenario!.itemSchemas[itemType.id]!, { io: 'input' }) as SchemaNode),
+      itemSchema: z.toJSONSchema(pack.scenario!.itemSchemas![itemType.id]!, { io: 'input' }),
+      fields: describeFields(itemType.fields, itemType.defaultItem, z.toJSONSchema(pack.scenario!.itemSchemas![itemType.id]!, { io: 'input' }) as SchemaNode),
       collections: (itemType.collections ?? []).map(collection => ({
         ...collection,
-        fields: describeFields(collection.fields, collection.defaultItem, schemaAt(z.toJSONSchema(pack.scenario!.itemSchemas[itemType.id]!, { io: 'input' }) as SchemaNode, [...collection.path, 0]).node),
+        fields: describeFields(collection.fields, collection.defaultItem, schemaAt(z.toJSONSchema(pack.scenario!.itemSchemas![itemType.id]!, { io: 'input' }) as SchemaNode, [...collection.path, 0]).node),
       })),
     })),
   }))

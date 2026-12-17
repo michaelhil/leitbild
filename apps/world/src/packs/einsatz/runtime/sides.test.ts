@@ -7,7 +7,7 @@ import { einsatzCommandIds as ids, einsatzQueryIds } from '../capabilities.ts'
 import type { RecommendAnswer as Recommendation } from '../recommendation-schema.ts'
 import { low, start, templates, types } from '../fixtures/engine-harness.ts'
 import fixture from '../fixtures/engine.config.json'
-import { definitionOf, isoAt, lonLat, openRun, screenOf, taskItem, unitItem, type OpenRun, type RoleRunDeclaration, type TaskItem, type UnitItem } from '../fixtures/run-harness.ts'
+import { chosenFromBase, definitionOf, isoAt, lonLat, openRun, screenOf, taskItem, unitItem, type OpenRun, type RoleRunDeclaration, type TaskItem, type UnitItem } from '../fixtures/run-harness.ts'
 import { einsatzAdapterId, einsatzPackId, groupRoleId, standingOrderBy } from '../ids.ts'
 import { einsatzPack } from '../pack.ts'
 import { refusalCode } from '../refusal.ts'
@@ -237,9 +237,9 @@ describe('Einsatz configuration against the Scenario', () => {
   const ungrouped = items.map(({ group: _group, ...item }) => item as UnitItem | TaskItem)
   const withConfig = (config: Record<string, unknown>, scenario: { readonly roles?: ReadonlyArray<ScenarioRole>; readonly sides?: ReadonlyArray<ScenarioSide> } = { roles, sides }) => ({
     ...definitionOf(scenario.sides === undefined ? [] : ungrouped, undefined, scenario.roles === undefined ? undefined : { roles: scenario.roles, ...(scenario.sides === undefined ? {} : { sides: scenario.sides }), config: {} }),
-    packs: [{ id: einsatzPackId, config: { ...fixture, ...config }, items: scenario.sides === undefined ? [] : ungrouped }],
+    packs: [{ id: einsatzPackId, config: chosenFromBase({ ...fixture, ...config }), items: scenario.sides === undefined ? [] : ungrouped }],
   })
-  const config = 'packs.0.config'
+  const config = 'packs.einsatz.config'
 
   test('the labels of every declared role, held at once, fit lastAction.by, so a Run never writes an order it cannot read back', async () => {
     const labelled = (count: number): ReadonlyArray<ScenarioRole> => Array.from({ length: count }, (_, index) =>

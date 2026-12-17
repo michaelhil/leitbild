@@ -36,7 +36,7 @@ import {
   droneSensorContacts,
   droneVehicleModelsQueryKind,
 } from '../src/packs/drone/query.ts'
-import { droneScenarioSupport } from '../src/packs/drone/scenario.ts'
+import { expandDroneItem } from '../src/packs/drone/scenario.ts'
 import { babylonYawRadForHeadingDeg, bodyVelocityInBabylonFrame, horizontalVelocityFromBabylonBodyFrame } from '../src/packs/drone/spatial.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { loadDroneWorldTerrainStatus, localPointFromLonLat } from '../src/ui/drone/drone-map-world.ts'
@@ -214,7 +214,7 @@ const assertSmoothMotionFrames = (
 
 describe('drone pack native runtime', () => {
   test('expands scenario drones into native vehicle state', async () => {
-    const contribution = await droneScenarioSupport.expandItem({
+    const contribution = await expandDroneItem({
       pack: 'drone',
       type: 'drone',
       id: 'drone:scenario-native',

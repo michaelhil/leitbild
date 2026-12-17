@@ -8,7 +8,7 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { displayRunOf } from '../src/core/api/display-capabilities.ts'
 import type { ActorId, IsoTimestamp, ObjectId, SimulationRunId } from '../src/core/model/index.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { alertCensus, alertTiles } from '../src/features/displays/alerts/census.ts'
@@ -144,7 +144,7 @@ describe('the needle in the haystack (plan v5 §5.2) on a Run like C', () => {
     dataDir = await mkdtemp(join(tmpdir(), 'leitbild-needle-'))
     registry = createSimulationRunRegistry({
       dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions,
-      compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
+      compileScene: stored => compileScene(stored, assembly.packs, { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},
     })

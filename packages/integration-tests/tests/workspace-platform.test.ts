@@ -18,7 +18,7 @@ import { createWorldModuleState } from '../../../apps/world/src/core/workspaces/
 import { createWorldWorkspaceRuntimeRegistry } from '../../../apps/world/src/core/workspaces/runtime-registry.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../../../apps/world/src/app-assembly.ts'
 import { scenarioAuthoringCatalogFor } from '../../../apps/world/src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../../../apps/world/src/core/scenarios/compiler.ts'
+import { compileScene } from '../../../apps/world/src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../../../apps/world/src/core/scenarios/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../../../apps/world/src/routing/direct-adapter.ts'
 import { builtinWorldStartup } from '../../../apps/world/src/builtin-startup.ts'
@@ -86,7 +86,7 @@ describe('Workspace Host with real Modules', () => {
       moduleState: createWorldModuleState({ dataDir }),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldAssembly.packs }),
       scenarioDefinitions: builtinScenarioDefinitions,
-      compileScenarioDefinition: source => compileScenarioDefinition(source, worldAssembly.packs, { routing }),
+      compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldAssembly.packs),
       runtimeAdapters: worldAssembly.runtimeAdapters,
     })
@@ -533,7 +533,7 @@ describe('Workspace Host with real Modules', () => {
       moduleState: createWorldModuleState({ dataDir }),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldAssembly.packs }),
       scenarioDefinitions: builtinScenarioDefinitions,
-      compileScenarioDefinition: source => compileScenarioDefinition(source, worldAssembly.packs, { routing }),
+      compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldAssembly.packs),
       runtimeAdapters: worldAssembly.runtimeAdapters,
     })
@@ -652,7 +652,7 @@ describe('Workspace Host with real Modules', () => {
       moduleState: createWorldModuleState({ dataDir }),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldAssembly.packs }),
       scenarioDefinitions: builtinScenarioDefinitions,
-      compileScenarioDefinition: source => compileScenarioDefinition(source, worldAssembly.packs, { routing }),
+      compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldAssembly.packs),
       runtimeAdapters: worldAssembly.runtimeAdapters,
     })

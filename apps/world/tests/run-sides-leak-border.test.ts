@@ -17,7 +17,7 @@ import type { OperationalObject, RunRoles } from '../src/core/model/index.ts'
 import type { ScenarioDefinition } from '../src/core/scenarios/definition.ts'
 import { einsatzCommandIds } from '../src/packs/einsatz/capabilities.ts'
 import { borderRoles } from '../src/packs/einsatz/fixtures/border-harness.ts'
-import { publishedDefinition } from '../src/packs/einsatz/fixtures/published.ts'
+import { compiledDefinition } from '../src/packs/einsatz/fixtures/published.ts'
 import { createEinsatzSidedRuntimeAdapter } from '../src/packs/einsatz/fixtures/sided-run.ts'
 import { einsatzPack } from '../src/packs/einsatz/pack.ts'
 import { builtinScenario } from '../src/scenarios/definitions.ts'
@@ -70,7 +70,7 @@ const oracleRun = (source: ScenarioDefinition, minutes: number, redOrders: boole
   const nonce = crypto.randomUUID().slice(0, 8)
   const definition = withNonce(source, nonce)
   /** The Run's roles: the declared Controller and the role each group derives, as compile merges them from the published scene. */
-  const roles = borderRoles(publishedDefinition(definition))
+  const roles = borderRoles(compiledDefinition(definition))
   const declaration: RunRoles = { roles, presets: definition.rolePresets ?? [], sides: definition.sides ?? [] }
   const [blueSide, redSide] = (definition.sides ?? []).map(side => side.id) as [string, string]
   const sideRoles = (side: string) => roles.filter(role => role.class === 'operator' && role.sees !== 'all' && role.sees?.includes(side) === true).map(role => role.id)

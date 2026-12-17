@@ -9,7 +9,7 @@ import {
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -38,7 +38,7 @@ const setup = async () => {
       // One Run with two Packs that project planning facts.
       { ...supplyRun, id: 'planning-facts-both', packs: [...supplyRun.packs, ...trainA.packs] },
     ],
-    compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
     runtimeAdapters: assembly.runtimeAdapters, idleRuntimeCloseTimer: () => () => {},

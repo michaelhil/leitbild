@@ -10,9 +10,9 @@ import { newWorkspaceId } from '@leitbild/contracts'
 import { stableJson } from '@leitbild/module-runtime'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
 
@@ -21,7 +21,7 @@ const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationA
 const registry = createSimulationRunRegistry({
   idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions,
   runtimeAdapters: assembly.runtimeAdapters,
-  compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
+  compileScene: stored => compileScene(stored, assembly.packs, { routing }),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
 })
 afterAll(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })

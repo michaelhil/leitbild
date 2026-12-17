@@ -99,7 +99,10 @@ export const formOf = (source: ScenarioDefinition, given: FormGiven): { readonly
     const found = faults(held.arranged, given.answers).filter(finding => finding.level === 'error')
     if (found.length > 0) throw new Error(found.map(finding => finding.text).join('; '))
     return held
-  } catch (error) { throw sceneFormRefusal(error instanceof Error ? error.message : String(error)) }
+  } catch (error) {
+    if (isSceneFormRefusal(error)) throw error
+    throw sceneFormRefusal(error instanceof Error ? error.message : String(error))
+  }
 }
 
 /** A new scene's record, from today's words: version 0. */

@@ -7,7 +7,7 @@ import { einsatzCommandIds as ids, einsatzQueryIds } from '../capabilities.ts'
 import { einsatzConfigSchema } from '../config-validation.ts'
 import { config, low, middle, start, templates, top, types } from '../fixtures/engine-harness.ts'
 import fixture from '../fixtures/engine.config.json'
-import { definitionOf, isoAt, lonLat, openRun, taskItem, unitItem, type OpenRun } from '../fixtures/run-harness.ts'
+import { chosenFromBase, definitionOf, isoAt, lonLat, openRun, taskItem, unitItem, type OpenRun } from '../fixtures/run-harness.ts'
 import { einsatzPackId, einsatzRuntimeId } from '../ids.ts'
 import { einsatzPack } from '../pack.ts'
 import type { RecommendAnswer as Recommendation } from '../recommendation-schema.ts'
@@ -55,7 +55,7 @@ const healthy = (run: OpenRun) => expect(run.connection.health?.().map(entry => 
 describe('Einsatz scenario codec', () => {
   const routing = createDirectRoutingAdapter()
   const compile = (items: Parameters<typeof definitionOf>[0], packConfig: unknown = fixture) =>
-    compileScenarioDefinition({ ...definitionOf(items), packs: [{ id: einsatzPackId, config: packConfig, items }] }, [einsatzPack], { routing })
+    compileScenarioDefinition({ ...definitionOf(items), packs: [{ id: einsatzPackId, config: chosenFromBase(packConfig), items }] }, [einsatzPack], { routing })
 
   test('a Definition with an Einsatz Pack Selection compiles its items into units, sites and tasks of declared types, the same way every time', async () => {
     const items = [

@@ -6,14 +6,14 @@ import { engineeringContinuationReceiptSchema, newWorkspaceId, type EngineeringI
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
 import { scenarioDefinitionSchema, type ScenarioDefinition } from '../src/core/scenarios/definition.ts'
-import { compiledScenarioDigest } from '../src/core/scenes/stored.ts'
+import { compiledScenarioDigest, type StoredScene } from '../src/core/scenes/stored.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -33,7 +33,7 @@ const setup = async (source?: ScenarioDefinition) => {
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing }), workspaceId = newWorkspaceId()
   const definitions = source === undefined ? builtinScenarioDefinitions : builtinScenarioDefinitions.map(definition => definition.id === source.id ? source : definition)
   const config = { dataDir, workspaceId, scenarioDefinitions: [...definitions, coupled],
-    compileScenarioDefinition: (source: unknown) => compileScenarioDefinition(source, assembly.packs, { routing }),
+    compileScene: (stored: StoredScene) => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
     runtimeAdapters: assembly.runtimeAdapters, idleRuntimeCloseTimer: () => () => {} }
   const registry = createSimulationRunRegistry(config)

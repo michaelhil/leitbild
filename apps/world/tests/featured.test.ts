@@ -21,7 +21,7 @@ import { featuredScenarioDefinitionsFor, scenarioPreviewPath } from '../src/scen
 import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
 import { builtinWorldStartup } from '../src/builtin-startup.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { liveSurfaceItems } from '../src/scenarios/live-surfaces.ts'
@@ -251,7 +251,7 @@ describe('World featured Scenarios', () => {
       dataDir,
       moduleState: createWorldModuleState({ dataDir }),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
-      compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
+      compileScene: stored => compileScene(stored, assembly.packs, { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
       scenarioDefinitions: startup.scenarioDefinitions,
       runtimeAdapters: assembly.runtimeAdapters,

@@ -14,7 +14,7 @@ import { motionOf, type EngineState } from '../engine/model.ts'
 import { foggyWeather } from '../fixtures/cross-pack.ts'
 import { at, config, emptyState, low, newTask, newUnit, runAll, start, templates, types } from '../fixtures/engine-harness.ts'
 import fixture from '../fixtures/engine.config.json'
-import { definitionOf, lonLat, taskItem, unitItem } from '../fixtures/run-harness.ts'
+import { chosenFromBase, definitionOf, lonLat, taskItem, unitItem } from '../fixtures/run-harness.ts'
 import { einsatzPackId, einsatzRuntimeId } from '../ids.ts'
 import { einsatzPack } from '../pack.ts'
 import { recommend } from '../recommend.ts'
@@ -115,7 +115,7 @@ describe('Einsatz road weather', () => {
 
   test('in a Run with the Weather Pack, the runtime reads Weather as it advances: the road unit\'s object carries the impact and recommend slows by it', async () => {
     const items = [unitItem('c1', types.roadCarrier, lonLat(0)), unitItem('d1', types.directCarrier, lonLat(0)), taskItem('t1', templates.load, lonLat(0.02), { [low]: 1 })]
-    const definition = { ...definitionOf(items), packs: [foggyWeather, { id: einsatzPackId, config: fixture, items }] }
+    const definition = { ...definitionOf(items), packs: [foggyWeather, { id: einsatzPackId, config: chosenFromBase(fixture), items }] }
     const compiled = await compileScenarioDefinition(definition, [weatherPack, einsatzPack], { routing })
     const recommendIn = async (adapters: ReadonlyArray<PackRuntimeAdapter>, advanceS = 0) => {
       const clock = createSimulationClock({ currentTime: compiled.world.startsAt, updatedAt: nowIso(), paused: true })

@@ -11,26 +11,29 @@ export const worldForm = formGiven(worldPacks)
 
 const sceneDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'scenes')
 
-/** A prepared scene's file, a stored record like any scene's, as today's compiler reads it (core/scenes/form.ts); the
- *  compiler's schema checks what comes back. */
-export const preparedScenario = (file: StoredScene): ScenarioDefinition => arrangementOf(file, worldForm)
-
-/** The scene files (`*.scene.json`) of a directory, in name order, as the compiler reads them. */
-export const discoverScenarioDefinitions = (directory: string): ReadonlyArray<ScenarioDefinition> => {
+/** The stored scenes (`*.scene.json`) of a directory, in name order. */
+export const discoverScenes = (directory: string): ReadonlyArray<StoredScene> => {
   const ids = new Set<string>()
   return readdirSync(directory, { withFileTypes: true })
     .filter(entry => entry.isFile() && entry.name.endsWith('.scene.json'))
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(entry => {
-      const source = preparedScenario(storedSceneSchema.parse(JSON.parse(readFileSync(join(directory, entry.name), 'utf8'))))
-      if (ids.has(source.id)) throw new Error(`duplicate bundled Scenario: ${source.id}`)
-      ids.add(source.id)
-      return source
+      const scene = storedSceneSchema.parse(JSON.parse(readFileSync(join(directory, entry.name), 'utf8')))
+      if (ids.has(scene.arranged.id)) throw new Error(`duplicate bundled Scenario: ${scene.arranged.id}`)
+      ids.add(scene.arranged.id)
+      return scene
     })
 }
 
-/** The prepared scenes World ships (src/scenes). */
-export const builtinScenarioDefinitions = discoverScenarioDefinitions(sceneDir)
+/** The scene files of a directory in the words the scene builder and the API read (core/scenes/form.ts). */
+export const discoverScenarioDefinitions = (directory: string): ReadonlyArray<ScenarioDefinition> =>
+  discoverScenes(directory).map(scene => arrangementOf(scene, worldForm))
+
+/** The prepared scenes World ships (src/scenes), as stored. */
+export const builtinScenes = discoverScenes(sceneDir)
+
+/** The prepared scenes in the words the scene builder and the API read. */
+export const builtinScenarioDefinitions = builtinScenes.map(scene => arrangementOf(scene, worldForm))
 
 /** One prepared scene by its id, as a copy of its own. */
 export const builtinScenario = (id: string): ScenarioDefinition => {

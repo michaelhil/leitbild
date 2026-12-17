@@ -28,6 +28,7 @@ import {
   type PackScenarioConfigIssue,
   type WorldPack,
 } from '../../src/core/packs/protocol.ts'
+import { generalItem } from '../../src/core/scenes/compile.ts'
 import { wordsOf } from '../../src/core/scenes/words.ts'
 import { testLibrary } from './form-library.ts'
 
@@ -190,7 +191,8 @@ export const fixturePack: WorldPack = { inspectionReferences: () => [],
   answers: {
     words: (_, roles) => {
       const of = roles.includes('fixture-unit') ? unitItemSchema : roles.includes('fixture-site') ? siteItemSchema : roles.includes('fixture-task') ? taskItemSchema : undefined
-      return of && wordsOf(of, ['type', 'id', 'label', 'position'])
+      // A thing it stands at is another thing of the scene, which is made first.
+      return of && { ...wordsOf(of, ['type', 'id', 'label', 'position']), atObject: { holds: 'thing', label: 'The thing it stands at' } }
     },
     conditions: wordsOf(fixtureConfigSchema),
     pluginTells: Object.values(fixtureCommandIds).map(id => id.slice(`world.${fixturePackId}.`.length)),
@@ -215,12 +217,8 @@ export const fixturePack: WorldPack = { inspectionReferences: () => [],
   validateScenarioConfig: fixtureConfigIssues,
   recording: { profiles: fixtureRecordingProfiles },
   scenario: {
-    referencedObjects: item => typeof item.atObject === 'string' ? [item.atObject] : [],
     itemSchemas: { unit: unitItemSchema.extend(ownedByFixture), site: siteItemSchema.extend(ownedByFixture), task: taskItemSchema.extend(ownedByFixture) },
-    expandItem: (spec, context) => {
-      const { pack: _pack, ...item } = spec
-      return { objects: [createFixtureObject(fixtureItemSchema.parse(item), { at: context.at, objectById: context.objectById })] }
-    },
+    make: (thing, context) => ({ objects: [createFixtureObject(fixtureItemSchema.parse(generalItem(thing)), { at: context.at, objectById: context.objectById })] }),
   },
   authoring: {
     itemTypes: [{

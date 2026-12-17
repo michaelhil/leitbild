@@ -7,12 +7,14 @@ import { tmpdir } from 'node:os'
 import { createHash } from 'node:crypto'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
+import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
 import { geoPointFromLonLat, objectIdSchema, type OperationalObject } from '../src/core/model/index.ts'
-import { physicalLayoutPack } from '../src/packs/physical-layout/pack.ts'
+import { expandPhysicalLayout, physicalLayoutPack } from '../src/packs/physical-layout/pack.ts'
 import { pwrShutdownCoolingUnitPhysicalDesignRef, resolvePhysicalDesign } from '../src/packs/physical-layout/design.ts'
 import { canonicalPhysicalJson, physicalLayoutDataSchema } from '../src/packs/physical-layout/model.ts'
 import { describePhysicalLayoutScene, loadPhysicalLayoutScene } from '../src/packs/physical-layout/scene.ts'
@@ -40,6 +42,7 @@ const source = () => scenarioDefinitionSchema.parse({
   view: { map: { center: [11.47, 59.087], zoom: 16 } },
 })
 const compile = (value: unknown) => compileScenarioDefinition(value, packs, { routing: createDirectRoutingAdapter() })
+const compileStored = (stored: StoredScene) => compileScene(stored, packs, { routing: createDirectRoutingAdapter() })
 const find = (objects: ReadonlyArray<OperationalObject>, id: string): OperationalObject => {
   const object = objects.find(object => object.id === id)
   if (!object) throw new Error(`Missing test object: ${id}`)
@@ -51,7 +54,7 @@ describe('Physical layout admission and retained scene', () => {
     const compiled = await compile(source())
     const originalOwner = find(compiled.initialObjects, 'plant:a')
     const owner = { ...originalOwner, audience: ['blue'] }
-    const expanded = await physicalLayoutPack.scenario!.expandItem({ ...layoutItem('layout:audience', owner.id), pack: 'physical-layout' }, {
+    const expanded = await expandPhysicalLayout({ ...layoutItem('layout:audience', owner.id), pack: 'physical-layout' }, {
       at: originalOwner.timestamps.createdAt, objects: [owner], objectById: id => id === owner.id ? owner : undefined,
       routing: createDirectRoutingAdapter(), packConfigs: {}, sides: [{ id: 'blue', label: 'Blue', colour: 'blue' }, { id: 'red', label: 'Red', colour: 'red' }],
       physicalTargetsFor: () => describeProcessPlantPhysicalTargets(owner),
@@ -175,7 +178,7 @@ describe('Physical layout admission and retained scene', () => {
   test('real Run restore retains exact admitted source and binding', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-physical-layout-'))
     const workspaceId = newWorkspaceId(), definition = source()
-    const config = { idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, scenarioDefinitions: [], compileScenarioDefinition: compile, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
+    const config = { idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, scenarioDefinitions: [], compileScene: compileStored, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
     const registry = createSimulationRunRegistry(config)
     try {
       const run = await registry.create({ source: definition })
@@ -213,8 +216,8 @@ describe('Physical layout admission and retained scene', () => {
     const oldPacks = [historicalPack, processPlantPack]
     const config = { dataDir, workspaceId, scenarioDefinitions: [definition], runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
     const historicalRegistry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, ...config, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(oldPacks),
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: oldPacks }), compileScenarioDefinition: async value => {
-        const compiled = await compile(value)
+      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: oldPacks }), compileScene: async stored => {
+        const compiled = await compileStored(stored)
         return { ...compiled, initialObjects: compiled.initialObjects.map(object => {
           if (object.id !== 'layout:a') return object
           const data = physicalLayoutDataSchema.parse(object.packData)
@@ -223,7 +226,7 @@ describe('Physical layout admission and retained scene', () => {
       },
     })
     const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, ...config, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), compileScenarioDefinition: compile,
+      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), compileScene: compileStored,
     })
     try {
       const run = await historicalRegistry.create({ scenarioId: definition.id })

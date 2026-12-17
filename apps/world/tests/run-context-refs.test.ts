@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import type { ActorId, IsoTimestamp, ObjectId } from '../src/core/model/index.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -38,7 +38,7 @@ const runOf = async (scenarioId: string, seconds = 5): Promise<SimulationRunRunt
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-refs-'))
     registry = createSimulationRunRegistry({
       dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [...builtinScenarioDefinitions, integrated],
-      compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
+      compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }),
       // An unleased test Run is never closed as idle: under load a read came after the 30 s idle close.

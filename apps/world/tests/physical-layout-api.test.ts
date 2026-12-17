@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { physicalLayoutPack } from '../src/packs/physical-layout/pack.ts'
@@ -38,7 +38,7 @@ const route = async (registry: SimulationRunRegistry, id: string, body: unknown 
 const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>,source=definition,ownerPack:WorldPack=processPlantPack): Promise<void> => {
   const packs = [ownerPack, physicalLayoutPack]
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-layout-api-'))
-  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [source], compileScenarioDefinition: source => compileScenarioDefinition(source, packs, { routing: createDirectRoutingAdapter() }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
+  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [source], compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
   try { const run = await registry.create({ scenarioId: source.id }); await run.setClock({ paused: true }); await work(registry, run) }
   finally { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 }

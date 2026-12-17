@@ -7,11 +7,7 @@ import { z } from 'zod'
  * this convention for `CommandResult.reason`.
  */
 
-/**
- * Refusals of a configuration that parses but cannot be run as written. A
- * unit type that names a library type is refused when its Definition is
- * published (`library_type_refused`, `library.ts`).
- */
+/** Refusals of a configuration that parses but cannot be run as written. */
 export const configurationRefusalCodes = [
   'duplicate_id',
   'duplicate_code',
@@ -37,7 +33,6 @@ export const configurationRefusalCodes = [
   'order_requires_capability',
   'capability_requires_order',
   'self_hostility',
-  'library_type_refused',
 ] as const
 
 export type ConfigurationRefusalCode = typeof configurationRefusalCodes[number]

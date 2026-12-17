@@ -18,7 +18,7 @@ test('Workspace deletion drains a scene being made and refuses to make one after
   const moduleState = createWorldModuleState({ dataDir })
   const registry = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState, ...authoring,
     runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
-    compileScenarioDefinition: async source => { entered.resolve(); await gate.promise; return authoring.compileScenarioDefinition(source) },
+    compileScene: async stored => { entered.resolve(); await gate.promise; return authoring.compileScene(stored) },
   })
   try {
     const { runtime } = await registry.provision(workspaceId)

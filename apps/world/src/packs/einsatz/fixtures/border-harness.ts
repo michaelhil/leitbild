@@ -13,7 +13,7 @@ import { einsatzPackId, groupRoleId } from '../ids.ts'
 import { taskItemSchema, unitItemSchema } from '../scenario.ts'
 import { openViewer, type EinsatzViewer } from '../viewer.ts'
 import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
-import { publishedDefinition } from './published.ts'
+import { compiledDefinition } from './published.ts'
 import { builtinScenario } from '../../../scenarios/definitions.ts'
 
 /**
@@ -27,8 +27,8 @@ import { builtinScenario } from '../../../scenarios/definitions.ts'
  */
 
 export const borderDefinitions = {
-  scripted: publishedDefinition(builtinScenario('halden-border')),
-  humanRed: publishedDefinition(builtinScenario('halden-border-human-red')),
+  scripted: compiledDefinition(builtinScenario('halden-border')),
+  humanRed: compiledDefinition(builtinScenario('halden-border-human-red')),
 } as const
 
 export const ports: EnginePorts = { routing: createDirectRoutingAdapter() }

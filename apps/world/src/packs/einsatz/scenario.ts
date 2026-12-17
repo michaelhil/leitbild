@@ -1,14 +1,15 @@
 import { z } from 'zod'
 import { rejectCapabilityInput } from '../../simulation/capability-rejection.ts'
 import { geoPointFromLonLat, idSchema, type IsoTimestamp, type OperationalObject, type ScenarioSide } from '../../core/model/index.ts'
-import type { PackScenarioSupport } from '../../core/packs/protocol.ts'
+import type { Ref, Settings } from '@shared/components'
+import type { PackSceneKind, PackSceneThing, PackScenarioSupport } from '../../core/packs/protocol.ts'
 import { configIdSchema } from './config-schema.ts'
 import { einsatzConfigSchema } from './config-validation.ts'
 import { commitIntent } from './engine/engine.ts'
 import { commandsEveryUnit, type EngineActor, type Intent } from './engine/intents.ts'
 import { propertyValueSchema } from './engine/model.ts'
 import { audienceOf, readEngineState, transitionObject, type ObjectStamp } from './engine/objects.ts'
-import { einsatzAdapterId, einsatzPackId } from './ids.ts'
+import { einsatzAdapterId, einsatzPackId, groupRoleId } from './ids.ts'
 
 /**
  * The Einsatz scenario codec. A Pack Selection holds the configuration and
@@ -62,10 +63,62 @@ const intentOf = (item: Item): Intent => {
 const authoredState = (config: unknown, objects: ReadonlyArray<OperationalObject>, at: IsoTimestamp, sides: ReadonlyArray<ScenarioSide>) =>
   readEngineState({ config: einsatzConfigSchema.parse(config), sides: sides.map(side => side.id), objects, runtime: { timeMs: Date.parse(at), units: {}, combat: { units: {}, tracks: {} } } })
 
+/** A thing's own settings in the engine's words: the group it answers to by its id, the values of its type's properties
+ *  as its properties. */
+const engineWords = ({ group, values, ...set }: Settings): Record<string, unknown> =>
+  ({ ...set, ...(group !== undefined && { group: (group as Ref).to }), ...(values !== undefined && { properties: values }) })
+
+/** A unit or a call of a scene as the item the engine creates it from: its own settings, its type or template by the name
+ *  the engine calls it. Its kind's settings are its type's or its template's (config), not its own. A group is part of
+ *  the configuration. */
+const itemOf = (thing: PackSceneThing): Record<string, unknown> | undefined => {
+  const own = { id: thing.id, label: thing.label, position: thing.at }
+  if (thing.as === 'unit') return { type: 'unit', unitType: thing.type, ...own, ...engineWords(thing.set) }
+  if (thing.as === 'task') return { type: 'task', template: thing.type, ...own, ...thing.set }
+  return undefined
+}
+
+/** A kind of thing in the configuration's words: its id as the engine calls it, its label, its settings in force. */
+const listed = (kinds: ReadonlyArray<PackSceneKind>, as: string) => kinds.filter(kind => kind.as === as).map(kind => ({ id: kind.type, label: kind.label, ...kind.inForce }))
+
 export const einsatzScenarioSupport: PackScenarioSupport = {
   itemSchemas: { unit: unitItemSchema, task: taskItemSchema },
-  expandItem: (raw, context) => {
-    const item = itemSchema.parse(raw)
+  takes: ['hostility', 'wording'],
+  // Its groups are things a role plays; its kinds of unit, call and load are its unit types, task templates and load
+  // classes; which sides fight which, and its desk's words, are the scene's.
+  config: share => {
+    const groups = share.things.filter(thing => thing.as === 'group').map(thing => ({ id: thing.id, label: thing.label, ...thing.inForce }))
+    // Each kind is a kept setting of the scene or a component it names as it is.
+    const kinds = [...share.kept, ...share.named], loadClasses = listed(kinds, 'load-class')
+    return {
+      ...(groups.length > 0 && { groups }),
+      ...(Object.keys(share.hostility).length > 0 && { hostility: share.hostility }),
+      ...(share.wording !== undefined && { lexicon: share.wording }),
+      ...(loadClasses.length > 0 && { loadClasses }),
+      unitTypes: listed(kinds, 'unit'),
+      taskTemplates: listed(kinds, 'task'),
+    }
+  },
+  role: thing => thing.as === 'group' ? groupRoleId(thing.id) : undefined,
+  // A unit or a call an event brings is created as a placed one is; a site's settings change; a unit is told by its id.
+  act: (act, thing) => {
+    if (thing === undefined) return undefined
+    if ('add' in act) {
+      const { base, ...set } = engineWords(thing.set), point = (at: unknown) => ({ type: 'Point', coordinates: at })
+      const input = { ...(thing.label !== undefined && { label: thing.label }), at: point(thing.at), ...set, ...(base !== undefined && { base: point(base) }) }
+      return thing.as === 'task'
+        ? { capabilityId: 'world.einsatz.task.create', input: { template: thing.type, ...input } }
+        : { capabilityId: 'world.einsatz.unit.create', input: { type: thing.type, ...input } }
+    }
+    if ('alter' in act) return { capabilityId: 'world.einsatz.site.set', input: { siteId: thing.id, ...act.alter[thing.id]?.set } }
+    if ('tell' in act) return { capabilityId: `world.einsatz.${act.tell}`, input: { unitId: thing.id, ...act.with } }
+    return undefined
+  },
+  item: itemOf,
+  make: (thing, context) => {
+    const raw = itemOf(thing)
+    if (raw === undefined) return { objects: [] }
+    const item = itemSchema.parse({ ...raw, pack: einsatzPackId })
     const state = authoredState(context.packConfigs[einsatzPackId], context.objects, context.at, context.sides)
     const outcome = commitIntent(state, intentOf(item), authored, [])
     if (!outcome.ok) return rejectCapabilityInput(`Einsatz item ${item.id}: ${outcome.reason}`)

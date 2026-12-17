@@ -1,5 +1,5 @@
 import { packDescriptorSchema,type PackDescriptor } from '@leitbild/contracts'
-import type { Library, Plugin } from '@shared/components'
+import type { Act, Plugin, Settings, Value } from '@shared/components'
 import type { Component, Snippet } from 'svelte'
 import { z } from 'zod'
 import type { DatasetConfig,DatasetId } from '../../reference-data/types.ts'
@@ -453,9 +453,92 @@ export interface PackScenarioExpansionContext {
 }
 
 
+/** A thing of a scene as the plugin that plays it reads it (core/scenes/compile.ts). */
+export interface PackSceneThing {
+  readonly id: string
+  /** As the scene names it: a component, or a kept setting of the scene. */
+  readonly is: string
+  /** The name World's engines call its kept setting or component by (core/scenes/form.ts, worldName). */
+  readonly type: string
+  readonly label?: string
+  /** Where it stands: longitude and latitude; none for a thing that has no place on the map. */
+  readonly at?: readonly [number, number]
+  /** What its plugin calls it (Plugin.plays). */
+  readonly as: string
+  /** Its own settings, as the scene writes them. */
+  readonly set: Settings
+  /** Every setting in force (packages/components, inForce): its own and its kept settings' over its component's. */
+  readonly inForce: Settings
+  /** The thing it stands in, when it is a part of another: a building in its plant. */
+  readonly in?: string
+}
+
+/** A kind of thing a plugin plays in a scene: a kept setting of the scene, or a component one of its things names. */
+export interface PackSceneKind {
+  /** As the scene names it. */
+  readonly id: string
+  /** As World's engines call it (form.ts, worldName). */
+  readonly type: string
+  /** Its component. */
+  readonly is: string
+  /** Its label: its own, else its component's. */
+  readonly label?: string
+  readonly as: string
+  /** Its own settings: a kept setting's, as the scene writes them; none for a component. */
+  readonly set: Settings
+  /** Every setting in force, as for a thing (inForce). */
+  readonly inForce: Settings
+}
+
+/** A plugin's share of a scene, which its configuration is read from (PackScenarioSupport.config). */
+export interface PackSceneShare {
+  /** Its things, in the scene's order, each one's parts after it. */
+  readonly things: ReadonlyArray<PackSceneThing>
+  /** Its kept settings, in the scene's order. */
+  readonly kept: ReadonlyArray<PackSceneKind>
+  /** The components it plays that its things, or the things its events add, name without a kept setting: in the order
+   *  they are first named. */
+  readonly named: ReadonlyArray<PackSceneKind>
+  /** Which sides fight which (Side.hostile): given to a plugin that takes it. */
+  readonly hostility: Readonly<Record<string, ReadonlyArray<string>>>
+  /** Its page words in this scene (told.wording): given to a plugin that takes them. */
+  readonly wording?: Value
+}
+
+/** A capability World's timeline invokes. */
+export interface PackSceneAction {
+  readonly capabilityId: string
+  readonly input: Readonly<Record<string, unknown>>
+}
+
 export interface PackScenarioSupport {
-  /** Startup dependencies on other authored objects, independent of item order. */
-  readonly referencedObjects?: (spec: PackScenarioItemSpec) => ReadonlyArray<string>
+  /**
+   * A thing of this plugin in the plugin's own item words: what `make` makes it from, and what the scene builder reads
+   * until it edits scenes (core/scenes/form.ts, toScenario). Undefined for a thing that is part of its configuration (a
+   * group of units, a feed). A plugin without it is read in the general words: { type, id, label, position, ...set }.
+   */
+  readonly item?: (thing: PackSceneThing) => Readonly<Record<string, unknown>> | undefined
+  /** Its items' words by item type, each checked strictly, which the scene builder's guide describes until it describes
+   *  a scene's offers (core/scenarios/authoring.ts). */
+  readonly itemSchemas?: Readonly<Record<string, z.ZodType>>
+  /** The objects a thing of this plugin begins as; none for a thing that is part of its configuration. A thing is made
+   *  after the things it points at and stands in. */
+  readonly make?: (thing: PackSceneThing, context: PackScenarioExpansionContext) => PackScenarioItemContribution | Promise<PackScenarioItemContribution>
+  /**
+   * Its configuration in a scene, beside the conditions it owns (which are its configuration's words as they are):
+   * what its kept settings, its configuring things, and what it takes of the scene (`takes`) say.
+   */
+  readonly config?: (share: PackSceneShare) => Readonly<Record<string, unknown>>
+  /** What of a scene beyond its things, kept settings and conditions it takes: which sides fight which, its page words. */
+  readonly takes?: ReadonlyArray<'hostility' | 'wording'>
+  /**
+   * What an event does to one of its things, or tells the plugin itself, as the capability World's timeline invokes:
+   * `thing` is the thing added, altered or told; none when the plugin is told itself (`by`). Undefined: it has no
+   * capability that does it, and the scene is refused. An act that changes several settings may need one each.
+   */
+  readonly act?: (act: Act, thing: PackSceneThing | undefined) => PackSceneAction | ReadonlyArray<PackSceneAction> | undefined
+  /** The role a scene's role takes on when it plays this thing (Role.plays): a group's own role. Undefined: the thing's id. */
+  readonly role?: (thing: PackSceneThing) => string | undefined
   /** Static authored footprint. No runtime connection or physical advancement. */
   readonly previewGeometry?: (object: OperationalObject) => import('../model/geo.ts').GeoJsonGeometry | undefined
   readonly validateInitialObjects?: (
@@ -467,11 +550,6 @@ export interface PackScenarioSupport {
     /** Canonical resolved initial topology; validation must not construct or advance a runtime. */
     connections?: ReadonlyArray<ElectricalConnectionDefinition>,
   ) => void
-  readonly itemSchemas: Readonly<Record<string, z.ZodType>>
-  readonly expandItem: (
-    spec: PackScenarioItemSpec,
-    context: PackScenarioExpansionContext,
-  ) => PackScenarioItemContribution | Promise<PackScenarioItemContribution>
 }
 
 export interface PackRuntimeContribution {
@@ -888,16 +966,6 @@ export interface WorldPack extends WorldPackView {
   /** Refuses unsupported Pack data before a retained Run can connect or publish a snapshot. */
   readonly validateRetainedObjects?: (objects: ReadonlyArray<OperationalObject>) => void
   readonly scenarioConfigSchema: z.ZodType
-  /**
-   * Turns this Pack's Scenario configuration into the self-contained one a
-   * scene begins from, each time it begins: what it names from a library
-   * outside the scene is written out with today's library, so what its now
-   * began from compiles without it. A configuration that names nothing is
-   * returned as it is. Refusals are thrown as a `ZodError` with paths within
-   * the configuration. `library` is the program's component library: the
-   * folders its Packs bring (`components`).
-   */
-  readonly publishScenarioConfig?: (config: unknown, library: Library) => unknown
   /** The folders of components this Pack brings to the program's component library (packages/components, `read`). */
   readonly components?: ReadonlyArray<string>
   /** The roles it plays, and what it calls a thing of each (packages/components, `Plugin.plays`): a part of a scene whose

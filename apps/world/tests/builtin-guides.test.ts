@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import { worldPacks, createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
 import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createGuideAttempt, currentGuideStep, advanceGuideAttempt } from '../src/core/guides/store.ts'
 import { seesForRoleSet, runRolesOf } from '../src/core/model/roles.ts'
@@ -22,7 +23,7 @@ test('all bundled guides compile with exact owner targets and perspective-compat
   const startsRunning = new Set(['halden-delivery-planning', 'norway-situation-monitor'])
   let stateTasks = 0, promptTasks = 0
   for (const source of builtinScenarioDefinitions) {
-    const compiled = await compileScenarioDefinition(createScenarioRuntimeResolver({ packs: worldPacks }).publish(source), worldPacks, { routing: createDirectRoutingAdapter() })
+    const compiled = await compileScenarioDefinition(source, worldPacks, { routing: createDirectRoutingAdapter() })
     const guide = compiled.guide!
     expect(guide, source.id).toBeDefined()
     expect(guide.steps.at(-1)?.id, source.id).toBe('explore')
@@ -65,7 +66,7 @@ test('the novice dispatch guide chooses an eligible real unit and its actual arr
   const dataDir = await mkdtemp(join(tmpdir(), 'builtin-guide-arrival-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions,
-    compileScenarioDefinition: source => compileScenarioDefinition(source, worldPacks, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
+    compileScene: stored => compileScene(stored, worldPacks, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
     runtimeAdapters: assembly.runtimeAdapters, scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldPacks }), idleRuntimeCloseTimer: createManualIdleTimer().arm })
   try {
     for (const [scenarioId, unitId, taskId, roles] of [

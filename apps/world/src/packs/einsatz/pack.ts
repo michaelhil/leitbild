@@ -6,7 +6,7 @@ import { einsatzConfigSchema } from './config-validation.ts'
 import { einsatzScenarioRoles } from './groups.ts'
 import { einsatzAnswers } from './form-answers.ts'
 import { createDroneObservationHandler } from './interactions/drone-observation.ts'
-import { dispatchLibraryRoot, publishEinsatzConfig } from './library.ts'
+import { dispatchLibraryRoot } from './library.ts'
 import { validateEinsatzScenarioConfig } from './scenario-config.ts'
 import { einsatzScenarioSupport } from './scenario.ts'
 import { einsatzPackView } from './ui-pack.ts'
@@ -33,7 +33,6 @@ export const einsatzPack: WorldPack = {
   inspectionReferences: einsatzInspectionReferences,
   ...einsatzPackView,
   scenarioConfigSchema: einsatzConfigSchema,
-  publishScenarioConfig: publishEinsatzConfig,
   components: [dispatchLibraryRoot],
   // Its units are things of the dispatch library's base, its calls, groups and kinds of load things of those components.
   plays: { 'dispatch-unit': { as: 'unit' }, call: { as: 'task' }, group: { as: 'group' }, 'load-class': { as: 'load-class' } },

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { objectIdSchema, packIdSchema, type OperationalObject } from '../../core/model/index.ts'
-import type { PackScenarioItemSpec, WorldPack } from '../../core/packs/protocol.ts'
+import type { PackSceneThing, PackScenarioExpansionContext, PackScenarioItemContribution, WorldPack } from '../../core/packs/protocol.ts'
 import { emptyPackScenarioConfigSchema } from '../../core/packs/protocol.ts'
 import { currentPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef, resolvePhysicalDesign } from './design.ts'
 import { isCurrentPhysicalDesign, physicalDesignRefSchema, physicalLayoutDataSchema, physicalLayoutPackId } from './model.ts'
@@ -19,6 +19,84 @@ export const physicalLayoutScenarioItemSchema = z.object({
   members: z.record(z.string().min(1).max(200), objectIdSchema).refine(members => Object.keys(members).length <= 65, 'Design member roles must be bounded'),
   bearing: z.number().finite().min(-360).max(360),
 }).strict()
+
+/** A site layout made from its item: the drawing it names, admitted against the owner and members it binds. */
+export const expandPhysicalLayout = async (spec: unknown, context: PackScenarioExpansionContext): Promise<PackScenarioItemContribution> => {
+  const item = physicalLayoutScenarioItemSchema.parse(spec)
+  const retained = await resolvePhysicalDesign(currentPhysicalDesignRef(item.design.id))
+  const requirements = retained.requirements
+  const roles = [requirements.ownerRole, ...requirements.relatedMembers.map(member => member.role)]
+  if (Object.keys(item.members).length !== roles.length || roles.some(role => item.members[role] === undefined)) throw new Error('Physical layout members must match the exact Design roles')
+  const ownerId = item.members[requirements.ownerRole]!
+  const owner = context.objectById(ownerId)
+  if (!owner?.spatial?.position) throw new Error(`Physical layout owner has no admitted point: ${ownerId}`)
+  if (!context.physicalTargetsFor) throw new Error('Physical-layout admission requires owner target description')
+  const targetsFor = context.physicalTargetsFor
+  const targets = await targetsFor(ownerId)
+  // Admitted by the digest of what the layout reads of the owner's model (core/packs/physical-targets.ts), not by the
+  // model's whole digest: a solver number it does not read admits it, a subject, connection or location it reads refuses it.
+  const targetsDigest = physicalTargetsDigest(targets)
+  if (owner.packId !== requirements.ownerPackId || targets.objectId !== owner.id || targets.modelRef !== retained.modelRequirement.modelRef || targetsDigest !== retained.modelRequirement.targetsDigest) throw new Error(`Physical-layout owner model mismatch: ${owner.id}`)
+  const point = owner.spatial.position.point.coordinates
+  const distance = (a: readonly number[], b: readonly number[]): number => Math.hypot((a[0]! - b[0]!) * Math.cos(b[1]! * Math.PI / 180), a[1]! - b[1]!) * 111_320
+  if (requirements.placement) {
+    const expected = requirements.placement
+    const graphLocation = targets.subjects.find(subject => subject.id === expected.subjectId)?.location
+    if (distance(point, expected.anchor) >= 0.5 || item.bearing !== expected.bearing || graphLocation === undefined || distance(graphLocation, expected.anchor) >= 0.5) throw new Error('Physical site geography differs from the owner graph or authored placement')
+  }
+  const resolvedMembers = await Promise.all(requirements.relatedMembers.map(async requirement => {
+    const objectId = item.members[requirement.role]!, object = context.objectById(objectId)
+    if (!object?.spatial?.position || object.packId !== requirement.packId || distance(object.spatial.position.point.coordinates, requirement.anchor) >= 0.5) throw new Error(`Physical site member geography mismatch: ${requirement.role}`)
+    const description = await targetsFor(objectId)
+    if (description.objectId !== objectId || description.modelRef !== requirement.modelRef || physicalTargetsDigest(description) !== requirement.targetsDigest) throw new Error(`Physical site member model mismatch: ${requirement.role}`)
+    return { ...requirement, objectId }
+  }))
+  const memberObjects = [owner, ...resolvedMembers.map(member => context.objectById(member.objectId)!)]
+  const restricted = memberObjects.flatMap(member => member.audience === undefined || member.audience === 'public' ? [] : [member.audience])
+  const audience = restricted.length === 0 ? owner.audience : restricted[0]!.filter(side => restricted.every(sides => sides.includes(side)))
+  if (audience?.length === 0) throw new Error('Physical layout members have no shared audience')
+  const targetSubjects = physicalDesignTargets(targets, requirements.includeGraphConnections === true)
+  const subjectIds = new Set(targetSubjects.map(subject => subject.id))
+  const representedSubjectIds = [...new Set(retained.bindings.map(binding => binding.elementId))].sort()
+  for (const id of representedSubjectIds) if (!subjectIds.has(id)) throw new Error(`Physical-layout correspondence names an unknown owner subject: ${id}`)
+  const physicalIds = [...retained.source.elements.map(element => element.id), ...(retained.source.routing?.connections.map(connection => connection.id) ?? [])]
+  const issues = physicalCoverageIssues({ evidence: retained.coverageEvidence, physicalIds, ownerSubjectIds: targetSubjects.map(subject => subject.id), bindings: retained.bindings })
+  if (issues.length) throw new Error(`Physical coverage admission failed: ${issues.join('; ')}`)
+  if (retained.source.routing) {
+    const terminals = new Map(retained.source.routing.terminals.map(terminal => [terminal.id, terminal]))
+    for (const route of retained.source.routing.connections) {
+      const edge = targets.connections?.find(connection => connection.id === route.graphConnectionId), from = terminals.get(route.from)!, to = terminals.get(route.to)!
+      if (!edge || edge.from.subjectId !== from.subjectId || edge.from.port !== from.port || edge.to.subjectId !== to.subjectId || edge.to.port !== to.port) throw new Error(`Physical route endpoint differs from its owner graph: ${route.id}`)
+      if (!retained.bindings.some(binding => binding.physicalElementId === route.id && binding.elementId === edge.id)) throw new Error(`Physical route has no exact graph correspondence: ${route.id}`)
+    }
+  }
+  const data = physicalLayoutDataSchema.parse({
+    type: physicalLayoutPackId, design: retained.design, sourceDigest: retained.sourceDigest, bindingDigest: retained.bindingDigest,
+    compiler: retained.compiler, source: retained.source, bindings: retained.bindings,
+    owner: { objectId: owner.id, packId: owner.packId, modelRef: targets.modelRef, targetsDigest },
+    placement: { anchor: [point[0], point[1]], bearing: item.bearing }, bounds: retained.bounds,
+    coverage: { representedSubjectIds, unplacedSubjectIds: targetSubjects.filter(subject => !representedSubjectIds.includes(subject.id)).map(subject => subject.id).sort(), totalSubjects: targetSubjects.length },
+    coverageDigest: retained.coverageDigest, coverageEvidence: retained.coverageEvidence, requirements, relatedMembers: resolvedMembers,
+    physicalApplicability: retained.physicalApplicability, presentation: retained.presentation, presentationDigest: retained.presentationDigest,
+  })
+  const object: OperationalObject = {
+    id: item.id, label: item.label, kind: 'facility', packId: packIdSchema.parse(physicalLayoutPackId), lifecycle: 'active', revision: 0,
+    spatial: { frame: { kind: 'wgs84' } },
+    operational: { status: 'available', priority: 'normal', mode: 'simulated' },
+    alerts: [], provenance: { source: 'import', externalId: retained.design.digest },
+    ...(audience === undefined ? {} : { audience }),
+    timestamps: { createdAt: context.at, updatedAt: context.at }, packData: data,
+  }
+  return { objects: [object] }
+}
+
+/** A layout of a scene as the item its drawing is admitted from: the drawing is its component, and the things it joins
+ *  are its members; a building of a unit stands in the unit, which owns it. A drawing is never turned. */
+const layoutItem = (thing: PackSceneThing): Record<string, unknown> => ({
+  type: 'site-layout', id: thing.id, label: thing.label, design: { id: thing.is },
+  members: thing.in !== undefined ? { unit: thing.in } : Object.fromEntries(Object.entries((thing.inForce.joins ?? {}) as Record<string, { readonly to: string }>).map(([role, joined]) => [role, joined.to])),
+  bearing: 0,
+})
 
 export const physicalLayoutPack: WorldPack = {
   inspectionReferences: object => { const data = physicalLayoutDataSchema.parse(object.packData); return [data.owner.objectId, ...data.relatedMembers.map(member => member.objectId)] },
@@ -60,74 +138,7 @@ export const physicalLayoutPack: WorldPack = {
       }
     },
     itemSchemas: { 'site-layout': physicalLayoutScenarioItemSchema },
-    referencedObjects: spec => Object.values(physicalLayoutScenarioItemSchema.parse(spec).members),
-    expandItem: async (spec: PackScenarioItemSpec, context) => {
-      const item = physicalLayoutScenarioItemSchema.parse(spec)
-      const retained = await resolvePhysicalDesign(currentPhysicalDesignRef(item.design.id))
-      const requirements = retained.requirements
-      const roles = [requirements.ownerRole, ...requirements.relatedMembers.map(member => member.role)]
-      if (Object.keys(item.members).length !== roles.length || roles.some(role => item.members[role] === undefined)) throw new Error('Physical layout members must match the exact Design roles')
-      const ownerId = item.members[requirements.ownerRole]!
-      const owner = context.objectById(ownerId)
-      if (!owner?.spatial?.position) throw new Error(`Physical layout owner has no admitted point: ${ownerId}`)
-      if (!context.physicalTargetsFor) throw new Error('Physical-layout admission requires owner target description')
-      const targetsFor = context.physicalTargetsFor
-      const targets = await targetsFor(ownerId)
-      // Admitted by the digest of what the layout reads of the owner's model (core/packs/physical-targets.ts), not by the
-      // model's whole digest: a solver number it does not read admits it, a subject, connection or location it reads refuses it.
-      const targetsDigest = physicalTargetsDigest(targets)
-      if (owner.packId !== requirements.ownerPackId || targets.objectId !== owner.id || targets.modelRef !== retained.modelRequirement.modelRef || targetsDigest !== retained.modelRequirement.targetsDigest) throw new Error(`Physical-layout owner model mismatch: ${owner.id}`)
-      const point = owner.spatial.position.point.coordinates
-      const distance = (a: readonly number[], b: readonly number[]): number => Math.hypot((a[0]! - b[0]!) * Math.cos(b[1]! * Math.PI / 180), a[1]! - b[1]!) * 111_320
-      if (requirements.placement) {
-        const expected = requirements.placement
-        const graphLocation = targets.subjects.find(subject => subject.id === expected.subjectId)?.location
-        if (distance(point, expected.anchor) >= 0.5 || item.bearing !== expected.bearing || graphLocation === undefined || distance(graphLocation, expected.anchor) >= 0.5) throw new Error('Physical site geography differs from the owner graph or authored placement')
-      }
-      const resolvedMembers = await Promise.all(requirements.relatedMembers.map(async requirement => {
-        const objectId = item.members[requirement.role]!, object = context.objectById(objectId)
-        if (!object?.spatial?.position || object.packId !== requirement.packId || distance(object.spatial.position.point.coordinates, requirement.anchor) >= 0.5) throw new Error(`Physical site member geography mismatch: ${requirement.role}`)
-        const description = await targetsFor(objectId)
-        if (description.objectId !== objectId || description.modelRef !== requirement.modelRef || physicalTargetsDigest(description) !== requirement.targetsDigest) throw new Error(`Physical site member model mismatch: ${requirement.role}`)
-        return { ...requirement, objectId }
-      }))
-      const memberObjects = [owner, ...resolvedMembers.map(member => context.objectById(member.objectId)!)]
-      const restricted = memberObjects.flatMap(member => member.audience === undefined || member.audience === 'public' ? [] : [member.audience])
-      const audience = restricted.length === 0 ? owner.audience : restricted[0]!.filter(side => restricted.every(sides => sides.includes(side)))
-      if (audience?.length === 0) throw new Error('Physical layout members have no shared audience')
-      const targetSubjects = physicalDesignTargets(targets, requirements.includeGraphConnections === true)
-      const subjectIds = new Set(targetSubjects.map(subject => subject.id))
-      const representedSubjectIds = [...new Set(retained.bindings.map(binding => binding.elementId))].sort()
-      for (const id of representedSubjectIds) if (!subjectIds.has(id)) throw new Error(`Physical-layout correspondence names an unknown owner subject: ${id}`)
-      const physicalIds = [...retained.source.elements.map(element => element.id), ...(retained.source.routing?.connections.map(connection => connection.id) ?? [])]
-      const issues = physicalCoverageIssues({ evidence: retained.coverageEvidence, physicalIds, ownerSubjectIds: targetSubjects.map(subject => subject.id), bindings: retained.bindings })
-      if (issues.length) throw new Error(`Physical coverage admission failed: ${issues.join('; ')}`)
-      if (retained.source.routing) {
-        const terminals = new Map(retained.source.routing.terminals.map(terminal => [terminal.id, terminal]))
-        for (const route of retained.source.routing.connections) {
-          const edge = targets.connections?.find(connection => connection.id === route.graphConnectionId), from = terminals.get(route.from)!, to = terminals.get(route.to)!
-          if (!edge || edge.from.subjectId !== from.subjectId || edge.from.port !== from.port || edge.to.subjectId !== to.subjectId || edge.to.port !== to.port) throw new Error(`Physical route endpoint differs from its owner graph: ${route.id}`)
-          if (!retained.bindings.some(binding => binding.physicalElementId === route.id && binding.elementId === edge.id)) throw new Error(`Physical route has no exact graph correspondence: ${route.id}`)
-        }
-      }
-      const data = physicalLayoutDataSchema.parse({
-        type: physicalLayoutPackId, design: retained.design, sourceDigest: retained.sourceDigest, bindingDigest: retained.bindingDigest,
-        compiler: retained.compiler, source: retained.source, bindings: retained.bindings,
-        owner: { objectId: owner.id, packId: owner.packId, modelRef: targets.modelRef, targetsDigest },
-        placement: { anchor: [point[0], point[1]], bearing: item.bearing }, bounds: retained.bounds,
-        coverage: { representedSubjectIds, unplacedSubjectIds: targetSubjects.filter(subject => !representedSubjectIds.includes(subject.id)).map(subject => subject.id).sort(), totalSubjects: targetSubjects.length },
-        coverageDigest: retained.coverageDigest, coverageEvidence: retained.coverageEvidence, requirements, relatedMembers: resolvedMembers,
-        physicalApplicability: retained.physicalApplicability, presentation: retained.presentation, presentationDigest: retained.presentationDigest,
-      })
-      const object: OperationalObject = {
-        id: item.id, label: item.label, kind: 'facility', packId: packIdSchema.parse(physicalLayoutPackId), lifecycle: 'active', revision: 0,
-        spatial: { frame: { kind: 'wgs84' } },
-        operational: { status: 'available', priority: 'normal', mode: 'simulated' },
-        alerts: [], provenance: { source: 'import', externalId: retained.design.digest },
-        ...(audience === undefined ? {} : { audience }),
-        timestamps: { createdAt: context.at, updatedAt: context.at }, packData: data,
-      }
-      return { objects: [object] }
-    },
+    item: layoutItem,
+    make: (thing, context) => expandPhysicalLayout({ ...layoutItem(thing), pack: physicalLayoutPackId }, context),
   },
 }

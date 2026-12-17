@@ -8,7 +8,7 @@ import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
@@ -37,7 +37,7 @@ const registryOn = (dataDir: string, workspaceId: ReturnType<typeof newWorkspace
   workspaceId,
   idleRuntimeCloseTimer: createManualIdleTimer().arm,
   scenarioDefinitions: [...builtinScenarioDefinitions, fixture],
-  compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
+  compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
   runtimeAdapters: assembly.runtimeAdapters,
   scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }),

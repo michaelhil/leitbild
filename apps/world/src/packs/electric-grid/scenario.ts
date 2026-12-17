@@ -1,6 +1,6 @@
 import type { GeoJsonPoint, IsoTimestamp, OperationalObject, PackId } from '../../core/model/index.ts'
 import { geoPointFromLonLat, meters, objectIdSchema } from '../../core/model/index.ts'
-import type { PackScenarioItemSpec, PackScenarioSupport } from '../../core/packs/protocol.ts'
+import type { PackSceneThing, PackScenarioExpansionContext, PackScenarioItemContribution, PackScenarioItemSpec, PackScenarioSupport } from '../../core/packs/protocol.ts'
 import {
   gridAutomationSelectionSchema,
   gridModelSelectionSchema,
@@ -26,8 +26,19 @@ export const electricGridScenarioItemSchema = z.object({
   automation: gridAutomationSelectionSchema,
 }).strict()
 
-const unsupported = (operation: string): never => {
-  throw new Error(`electric-grid Pack does not support ${operation}`)
+/** The grid model each grid component of the library is. */
+const GRIDS: Readonly<Record<string, string>> = { 'norway-transmission-grid': 'electric-grid.norway.transmission', 'halden-four-unit-grid': 'electric-grid.halden.four-unit' }
+const ref = (name: unknown) => ({ ref: `${electricGridPackId}.${String(name)}` })
+
+/** A grid of a scene as an item of its model: its settings in force, named as the plugin's catalog names them. */
+const gridItem = (thing: PackSceneThing): Record<string, unknown> => {
+  const model = GRIDS[thing.is]
+  if (model === undefined) throw new Error(`${thing.id}: the electric-grid plugin has no model of ${thing.is}`)
+  const { start, 'start-overrides': overrides, automation, ...rest } = thing.inForce
+  return {
+    type: 'grid', location: thing.at, model: { ref: model }, operatingPoint: { ...ref(start), ...overrides as object }, automation: ref(automation), ...rest,
+    id: thing.id, label: thing.label,
+  }
 }
 
 const pointFromSpec = (spec: PackScenarioItemSpec): GeoJsonPoint => {
@@ -78,10 +89,14 @@ const expandGridObject = async (spec: PackScenarioItemSpec, at: IsoTimestamp): P
   }
 }
 
+/** A grid made from its item. */
+export const expandGridItem = async (spec: unknown, context: Pick<PackScenarioExpansionContext, 'at'>): Promise<PackScenarioItemContribution> =>
+  ({ objects: [await expandGridObject(electricGridScenarioItemSchema.parse(spec) as PackScenarioItemSpec, context.at)] })
+
 export const electricGridScenarioSupport: PackScenarioSupport = {
   itemSchemas: { grid: electricGridScenarioItemSchema },
-  expandItem: async (spec, context) => {
-    const parsed = electricGridScenarioItemSchema.parse(spec)
-    return { objects: [await expandGridObject(parsed, context.at)] }
-  },
+  item: gridItem,
+  make: (thing, context) => expandGridItem({ ...gridItem(thing), pack: electricGridPackId }, context),
+  // A grid is told by its id.
+  act: (act, thing) => 'tell' in act && thing !== undefined ? { capabilityId: `world.${electricGridPackId}.${act.tell}`, input: { gridId: thing.id, ...act.with } } : undefined,
 }

@@ -6,7 +6,9 @@ import { join } from 'node:path'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene, sceneConfigs } from '../src/core/scenes/compile.ts'
+import { formGiven } from '../src/core/scenes/components.ts'
+import { storedSceneOf, textsOf } from '../src/core/scenes/stored.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
@@ -24,7 +26,7 @@ test('all seven owner selections survive discovered schema, preview, making a sc
     runtimeAdapters: assembly.runtimeAdapters.map(adapter => ({ ...adapter, connect: async config => { connections++; return adapter.connect(config) } })),
     workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }), scenarioDefinitions: [],
-    compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
+    compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
   })
   const invoke = async (capabilityId: string, input: unknown, actor: 'ai' | 'human', target?: { definition?: unknown; resource?: unknown }) => {
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: actor, id: `example-${actor}` } })
@@ -40,12 +42,12 @@ test('all seven owner selections survive discovered schema, preview, making a sc
     setValueAtPath(source, ['packs', droneIndex, 'items', 0, 'headingDeg'], 12)
     expect(source.packs[droneIndex]!.config).toEqual({ stepIntervalMs: 25, projectionIntervalMs: 750, motionFrameIntervalMs: 100 })
     expect(new Set(source.packs.map(pack => pack.id))).toEqual(new Set(assembly.packs.map(pack => pack.descriptor.id)))
-    // A plugin's config schema reads the config as published: the library's types written out, as at each beginning.
-    const published = createScenarioRuntimeResolver({ packs: assembly.packs }).publish(source)
+    // A plugin's config schema reads its config as the scene compiles it: the library's values in force, as at each beginning.
+    const form = formGiven(assembly.packs), stored = storedSceneOf(source, form), { packConfigs } = sceneConfigs(stored.arranged, textsOf(stored), form)
     for (const selection of source.packs) {
       const owner = assembly.packs.find(pack => pack.descriptor.id === selection.id)!
-      owner.scenarioConfigSchema.parse(published.packs.find(pack => pack.id === selection.id)!.config)
-      for (const item of selection.items) owner.scenario!.itemSchemas[item.type]!.parse({ ...item, pack: selection.id })
+      owner.scenarioConfigSchema.parse(packConfigs[selection.id])
+      for (const item of selection.items) owner.scenario!.itemSchemas![item.type]!.parse({ ...item, pack: selection.id })
       for (const actor of ['human', 'ai'] as const) {
         const discovered = await invoke('world.scenario-authoring.describe', { detail: 'authoring', packIds: [selection.id] }, actor)
         expect(discovered.status).toBe(200)

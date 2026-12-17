@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import type { GeoJsonPoint,IsoTimestamp,OperationalObject,PackId } from '../../core/model/index.ts'
 import { geoPointFromLonLat,meters,objectIdSchema } from '../../core/model/index.ts'
-import type { PackScenarioItemSpec,WorldPack } from '../../core/packs/protocol.ts'
+import type { PackSceneThing, PackScenarioExpansionContext, PackScenarioItemContribution, PackScenarioItemSpec, WorldPack } from '../../core/packs/protocol.ts'
+import { processPlantActionInvokeCommandKind } from './command-kinds.ts'
 import { processPlantControlWriteCommandKind } from './commands.ts'
 import {
   processPlantAutomationSelectionSchema,
@@ -44,8 +45,23 @@ const processPlantScenarioItemSchema = z.object({
   aiOperation: z.enum(['direct', 'propose']).optional(),
 }).strict()
 
-const unsupported = (operation: string): never => {
-  throw new Error(`process-plant pack does not support ${operation}`)
+/** A plant made from its item, of any model the plugin's catalog has. */
+export const expandPlantItem = (spec: Record<string, unknown>, context: Pick<PackScenarioExpansionContext, 'at'>): PackScenarioItemContribution =>
+  ({ objects: [expandPlantObject(spec as PackScenarioItemSpec, context.at)] })
+
+/** The automation a plant runs unless it says another. */
+const STANDARD = 'pwr.standard'
+const ref = (name: unknown) => ({ ref: `${processPlantPackId}.${String(name)}` })
+
+/** A plant of a scene as an item of the reference model: its settings in force, the loops among them, named as the
+ *  plugin's catalog names them. */
+const plantItem = (thing: PackSceneThing): Record<string, unknown> => {
+  const { loops, start, 'start-overrides': overrides, automation = STANDARD, 'cooling-water': coolingWater, ...rest } = thing.inForce
+  return {
+    type: 'plant', location: thing.at, model: { ref: processPlantPwrReferenceModelRef, parameters: { loopCount: loops } },
+    operatingPoint: { ...ref(start), ...overrides as object }, automation: ref(automation), ...(coolingWater !== undefined && { coolingWater }), ...rest,
+    id: thing.id, label: thing.label,
+  }
 }
 
 const pointFromSpec = (spec: PackScenarioItemSpec): GeoJsonPoint => {
@@ -180,10 +196,15 @@ export const processPlantPack: WorldPack = {
   },
   scenario: {
     itemSchemas: { plant: processPlantScenarioItemSchema },
-    expandItem: (spec, context) => {
-      if (spec.pack !== 'process-plant') unsupported(`scenario pack ${spec.pack}`)
-      if (spec.type !== 'plant') unsupported(`scenario object type ${spec.type}`)
-      return { objects: [expandPlantObject(spec, context.at)] }
+    item: plantItem,
+    make: (thing, context) => expandPlantItem(processPlantScenarioItemSchema.parse({ ...plantItem(thing), pack: processPlantPackId }), context),
+    // A plant's variable is written, and an action of its own invoked.
+    act: (act, thing) => {
+      if (thing === undefined) return undefined
+      // Each setting an event changes is one control written.
+      if ('alter' in act) return Object.entries(act.alter[thing.id]?.set ?? {}).map(([path, value]) => ({ capabilityId: processPlantControlWriteCommandKind, input: { plantId: thing.id, path, value } }))
+      if ('tell' in act) return { capabilityId: processPlantActionInvokeCommandKind, input: { plantId: thing.id, actionId: act.tell, parameters: act.with ?? {} } }
+      return undefined
     },
   },
 }

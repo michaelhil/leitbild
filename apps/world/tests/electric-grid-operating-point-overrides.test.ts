@@ -4,7 +4,7 @@ import type { IsoTimestamp } from '../src/core/model/index.ts'
 import type { PackScenarioExpansionContext, PackScenarioItemSpec } from '../src/core/packs/protocol.ts'
 import { gridOperatingPointOverridesSchema } from '../src/packs/electric-grid/config.ts'
 import { compileGridDefinition } from '../src/packs/electric-grid/definitions.ts'
-import { electricGridScenarioSupport } from '../src/packs/electric-grid/scenario.ts'
+import { expandGridItem } from '../src/packs/electric-grid/scenario.ts'
 
 const gridItem = (overrides: unknown): PackScenarioItemSpec => ({
   pack: 'electric-grid',
@@ -20,7 +20,7 @@ const context = { at: '2026-01-15T16:00:00.000Z' as IsoTimestamp } as PackScenar
 
 const issuesOf = async (overrides: unknown): Promise<ReadonlyArray<{ readonly path: ReadonlyArray<PropertyKey>; readonly message: string }>> => {
   try {
-    await electricGridScenarioSupport.expandItem(gridItem(overrides), context)
+    await expandGridItem(gridItem(overrides), context)
   } catch (error) {
     if (error instanceof z.ZodError) return error.issues
     throw error
@@ -78,7 +78,7 @@ describe('Grid Scenario Operating Point overrides', () => {
   })
 
   test('keeps applying the scalar overrides the runtime uses and publishes the full typed shape', async () => {
-    const { objects } = await electricGridScenarioSupport.expandItem(gridItem({ loadScale: 0.9, generatorStates: [], storageStateOfCharge: 0.3 }), context)
+    const { objects } = await expandGridItem(gridItem({ loadScale: 0.9, generatorStates: [], storageStateOfCharge: 0.3 }), context)
     expect(objects).toHaveLength(1)
     const schema = z.toJSONSchema(gridOperatingPointOverridesSchema) as { readonly properties: Record<string, unknown> }
     expect(Object.keys(schema.properties)).toEqual(expect.arrayContaining([

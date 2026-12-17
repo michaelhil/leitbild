@@ -9,7 +9,7 @@ import type { ScenarioDefinition } from '../scenarios/definition.ts'
 import type { ScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry,type SimulationRunRegistry } from '../simulation-runs/registry.ts'
 import { SHARED_SCREENS } from '../simulation-runs/shared-screens.ts'
-import { listStoredScenes } from '../scenes/stored.ts'
+import { listStoredScenes, type StoredScene } from '../scenes/stored.ts'
 import { mapWithConcurrency, workspaceFanOutLimit } from '../storage/bounded-fan-out.ts'
 import { createKeyedOperations } from '../storage/keyed-operations.ts'
 import type { WorldModuleMarker,WorldModuleState } from './module-state.ts'
@@ -54,7 +54,7 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
   readonly moduleState: WorldModuleState
   readonly scenarioRuntimeResolver: ScenarioRuntimeResolver
   readonly scenarioDefinitions: ReadonlyArray<ScenarioDefinition>
-  readonly compileScenarioDefinition: (source: unknown) => Promise<CompiledScenario>
+  readonly compileScene: (stored: StoredScene) => Promise<CompiledScenario>
   readonly scenarioAuthoringCatalog: ScenarioAuthoringCatalog
   readonly runtimeAdapters: ReadonlyArray<PackRuntimeAdapter>
   readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
@@ -79,7 +79,7 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
       storageBudget,
       scenarioRuntimeResolver: config.scenarioRuntimeResolver,
       scenarioDefinitions: config.scenarioDefinitions,
-      compileScenarioDefinition: config.compileScenarioDefinition,
+      compileScene: config.compileScene,
       scenarioAuthoringCatalog: config.scenarioAuthoringCatalog,
       runtimeAdapters: config.runtimeAdapters,
       ...(config.readGuidePromptEvidence === undefined ? {} : { readGuidePromptEvidence: config.readGuidePromptEvidence }),

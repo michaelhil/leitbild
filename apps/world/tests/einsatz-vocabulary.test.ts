@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { einsatzQueryIds } from '../src/packs/einsatz/capabilities.ts'
-import { publishedDefinition } from '../src/packs/einsatz/fixtures/published.ts'
+import { compiledDefinition } from '../src/packs/einsatz/fixtures/published.ts'
 import { renameDefinition } from '../src/packs/einsatz/fixtures/renaming.ts'
 import { openRun } from '../src/packs/einsatz/fixtures/run-harness.ts'
 import type { Situation } from '../src/packs/einsatz/situation/schema.ts'
@@ -98,7 +98,7 @@ const shownWords = (situation: Situation) => ({
   columns: situation.features.propertyColumns.map(column => column.label),
 })
 
-const emergency = publishedDefinition(builtinScenario('halden-emergency'))
+const emergency = compiledDefinition(builtinScenario('halden-emergency'))
 
 describe('Einsatz generality', () => {
   test('a renamed copy of the dispatch demo shows exactly the renamed words in its situation, so every word comes from configuration', async () => {

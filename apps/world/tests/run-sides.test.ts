@@ -31,6 +31,7 @@ import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runti
 import { fixturePack, fixtureRuntimeId } from './fixtures/fixture-pack.ts'
 import { createFixturePackRuntimeAdapter, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import {
+  compileSceneWithRolePacks,
   compileWithRolePacks,
   createRoleRunRegistry,
   createRoleRunWorkspaces,
@@ -160,11 +161,11 @@ describe('Scenario sides and what each role sees', () => {
     const withAuthority = (authority: unknown) => ({ ...sided, packs: sided.packs.map(selection => ({ ...selection, config: { authority } })) })
     const authority = await compileError(withAuthority([{ roleId: 'ghost', crews: ['alpha'] }, { roleId: 'control', crews: ['alpha'] }]))
     expect(issues(authority)).toEqual([
-      expect.objectContaining({ path: 'packs.0.config.authority.0.roleId', code: 'unknown_authority_role' }),
-      expect.objectContaining({ path: 'packs.0.config.authority.1.roleId', code: 'controller_authority' }),
+      expect.objectContaining({ path: 'packs.fixture.config.authority.0.roleId', code: 'unknown_authority_role' }),
+      expect.objectContaining({ path: 'packs.fixture.config.authority.1.roleId', code: 'controller_authority' }),
     ])
     const { roles: _roles, sides: _sides, ...open } = unsided
-    expect(issues(await compileError({ ...open, id: 'open-authority' }))).toEqual([expect.objectContaining({ path: 'packs.0.config.authority', code: 'authority_without_roles' })])
+    expect(issues(await compileError({ ...open, id: 'open-authority' }))).toEqual([expect.objectContaining({ path: 'packs.fixture.config.authority', code: 'authority_without_roles' })])
   })
 
   test('sides are Run state that snapshots, restores and copies keep', async () => {
@@ -339,7 +340,7 @@ describe('side views on World-direct routes', () => {
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: [fixturePack] }),
       scenarioDefinitions: [scenarioDefinitionSchema.parse(sided)],
      
-      compileScenarioDefinition: source => compileWithRolePacks(source),
+      compileScene: stored => compileSceneWithRolePacks(stored),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(roleRunPacks),
       runtimeAdapters: [createFixturePackRuntimeAdapter()],
     })

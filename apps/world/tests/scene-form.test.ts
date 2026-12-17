@@ -5,12 +5,8 @@ import { faults, things, writtenFaults, type Scene } from '@shared/components'
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
 import { scenarioDefinitionSchema, type ScenarioDefinition } from '../src/core/scenarios/definition.ts'
-import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { arrangementOf, isSceneFormRefusal, sceneDigest, storedSceneOf, storedSceneSchema, textsOf, type StoredScene } from '../src/core/scenes/stored.ts'
-import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { CALL, PLANT, sceneFileText, toScenario, toScene } from '../src/core/scenes/form.ts'
 import { pwrReferenceParametersSchema } from '../src/packs/process-plant/assembly/pwr-reference-assembly.ts'
 import { builtinScenario, builtinScenarioDefinitions, worldForm } from '../src/scenarios/definitions.ts'
@@ -18,7 +14,6 @@ import { testPacks } from './fixtures/test-packs.ts'
 import { roleRunDefinition } from './fixtures/role-runs.ts'
 import { testScenarioDefinitions } from './fixtures/scenarios.ts'
 import { formGiven } from '../src/core/scenes/components.ts'
-import { z } from 'zod'
 
 const folder = join(import.meta.dir, '../src/scenes')
 const files = readdirSync(folder).filter(f => f.endsWith('.scene.json')).sort()
@@ -28,7 +23,6 @@ const read = (f: string): StoredScene => storedSceneSchema.parse(JSON.parse(text
 /** As JSON holds it: what is undefined is not there. */
 const plain = (x: unknown) => JSON.parse(JSON.stringify(x))
 
-const routing = createDirectRoutingAdapter(), { packs } = createWorldApplicationAssembly({ routing })
 /** World's answers about a scene, as a save is checked with them (stored.ts, formOf): its library's and its plugins'. */
 const app = worldForm.answers
 
@@ -78,18 +72,15 @@ test('the check is awake: an unknown thing, port, setting, order or weather is a
 })
 
 // The stored scene is the form and nothing else (core/scenes/stored.ts): what a Workspace keeps of a scene is the record
-// { arranged, told }, and the compiler reads it through toScenario. Every prepared scene goes that way without a fault.
+// { arranged, told }, and World compiles it (compile.ts). Every prepared scene is read back without a fault.
 describe('the stored scene', () => {
-  const resolver = createScenarioRuntimeResolver({ packs })
-  const compile = (source: unknown) => compileScenarioDefinition(resolver.publish(scenarioDefinitionSchema.parse(source)), packs, { routing })
   for (const f of files) {
-    test(`${f}: stored as its file holds it, read back through toScenario, and it compiles the same`, async () => {
+    test(`${f}: stored as its file holds it, and read back through toScenario as it was`, () => {
       const prepared = builtinScenario(read(f).arranged.id)
       const stored = storedSceneOf(prepared, worldForm)
       expect(plain(stored)).toEqual(read(f))
       expect(faults(stored.arranged, app)).toEqual([])
       expect(arrangementOf(stored, worldForm)).toEqual(prepared)
-      expect(await compile(arrangementOf(stored, worldForm))).toEqual(await compile(prepared))
     })
   }
   test('one writer and one reader: each file is as sceneFileText writes its record, and written and read again it has the same digest', () => {
@@ -113,12 +104,10 @@ describe('the stored scene', () => {
     for (const type of ['highlight_objects', 'clear_highlights', 'hide_guidance', 'emit_signal'])
       expect(said(cue({ type }))).toBe(`timeline.cues.0.actions.0.type "${type}": the form has no place for it`)
   })
-  test('an item field its plugin does not know is refused when the scene compiles, naming it: an item\'s context too', async () => {
+  test('an item field its plugin does not know is refused, naming it: an item\'s context too', () => {
     const prepared = builtinScenario('halden-power-complex'), at = prepared.packs.findIndex(p => p.id === 'process-plant')
     const withContext = { ...prepared, packs: prepared.packs.map((p, i) => i !== at ? p : { ...p, items: p.items.map((item, j) => j !== 0 ? item : { ...item, context: { schemaVersion: 1 } }) }) }
-    const refused = await compile(withContext).then(() => undefined, (error: unknown) => error)
-    expect(refused).toBeInstanceOf(z.ZodError)
-    expect((refused as z.ZodError).issues.map(issue => issue.message)).toEqual([`packs.${at}.items.0.context: the form has no place for it`])
+    expect(() => storedSceneOf(withContext as ScenarioDefinition, worldForm)).toThrow(new RegExp(`parts\\.${prepared.packs[at]!.items[0]!.id}\\.set\\.context: \\S+ offers `))
   })
   test('what the form would change or lose is refused, naming it, never dropped', () => {
     const prepared = builtinScenario('halden-power-complex')

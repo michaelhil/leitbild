@@ -47,11 +47,24 @@ export interface RoleRunDeclaration {
   readonly config: unknown
 }
 
+/** A configuration as a scene keeps it: a unit type declared in full is chosen from the dispatch library's base and set
+ *  in its words, for a scene keeps no components of its own; one chosen from a library type stays as it is. */
+export const chosenFromBase = (config: unknown): unknown => {
+  const { unitTypes, ...rest } = config as { readonly unitTypes?: ReadonlyArray<Readonly<Record<string, unknown>>> }
+  if (unitTypes === undefined) return config
+  return { ...rest, unitTypes: unitTypes.map(({ id, label, ...words }) => words.is !== undefined ? { id, ...(label !== undefined && { label }), ...words } : { id, is: 'dispatch-unit', label, set: words }) }
+}
+/** A Definition whose dispatch configuration is kept as a scene keeps it (chosenFromBase). */
+const keptAsScene = (definition: unknown): unknown => {
+  const d = definition as { readonly packs: ReadonlyArray<{ readonly id: string; readonly config?: unknown }> }
+  return { ...d, packs: d.packs.map(p => p.id === einsatzPackId && p.config !== undefined ? { ...p, config: chosenFromBase(p.config) } : p) }
+}
+
 export const definitionOf = (items: ReadonlyArray<UnitItem | TaskItem>, timeline?: ScenarioTimeline, declared?: RoleRunDeclaration) => ({
   id: declared === undefined ? 'einsatz-open-run' : 'einsatz-role-run',
   title: declared === undefined ? 'Einsatz open run' : 'Einsatz role run',
   ...(declared === undefined ? {} : { roles: declared.roles, ...(declared.sides === undefined ? {} : { sides: declared.sides }) }),
-  packs: [{ id: einsatzPackId, config: declared === undefined ? fixture : declared.config, items }],
+  packs: [{ id: einsatzPackId, config: chosenFromBase(declared === undefined ? fixture : declared.config), items }],
   world: { startsAt: new Date(start).toISOString() },
   view: { map: { center: lonLat(0), zoom: 12 } },
   ...(timeline === undefined ? {} : { timeline }),
@@ -119,7 +132,7 @@ export const openRun = async (options: ({
   readonly others?: ReadonlyArray<OperationalObject>
 }): Promise<OpenRun> => {
   const direct = createDirectRoutingAdapter()
-  const definition = 'definition' in options ? options.definition : definitionOf(options.items, options.timeline, options.declared)
+  const definition = 'definition' in options ? keptAsScene(options.definition) : definitionOf(options.items, options.timeline, options.declared)
   const compiled = await compileScenarioDefinition(definition, [einsatzPack, weatherPack], { routing: direct })
   const runRoles = runRolesOf(compiled)
   const adapter = createEinsatzPackRuntimeAdapter({ routing: options.routing ?? direct })

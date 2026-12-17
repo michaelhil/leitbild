@@ -31,7 +31,7 @@ describe('Einsatz Pack', () => {
   test('the Builder places a unit and a task, choosing type, template and group from the configuration alone', () => {
     const catalog = scenarioAuthoringCatalogFor([einsatzPack])
     const itemTypes = catalog.packs[0]!.itemTypes
-    expect(itemTypes.map(itemType => itemType.id).sort()).toEqual(Object.keys(einsatzPack.scenario!.itemSchemas).sort())
+    expect(itemTypes.map(itemType => itemType.id).sort()).toEqual(Object.keys(einsatzPack.scenario!.itemSchemas!).sort())
     for (const itemType of itemTypes) {
       expect(itemType.defaultItem).toEqual({})
       expect(itemType.placement).toEqual({ kind: 'point', path: ['position'] })

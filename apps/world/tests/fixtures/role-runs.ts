@@ -12,6 +12,8 @@ import { scenarioAuthoringCatalogFor } from '../../src/core/scenarios/authoring.
 import { compileScenarioDefinition } from '../../src/core/scenarios/compiler.ts'
 import { scenarioDefinitionSchema } from '../../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../../src/core/scenarios/runtime-resolver.ts'
+import { compileScene } from '../../src/core/scenes/compile.ts'
+import type { StoredScene } from '../../src/core/scenes/stored.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../../src/core/simulation-runs/registry.ts'
 import { createWorldModuleState } from '../../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../../src/core/workspaces/runtime-registry.ts'
@@ -135,12 +137,14 @@ export const sidedRunDefinition = (nonce: string, options: { readonly sided: boo
 
 export const compileWithRolePacks = async (source: unknown, packs: ReadonlyArray<WorldPack> = roleRunPacks) =>
   await compileScenarioDefinition(source, packs, { routing: createDirectRoutingAdapter() })
+export const compileSceneWithRolePacks = async (stored: StoredScene, packs: ReadonlyArray<WorldPack> = roleRunPacks) =>
+  await compileScene(stored, packs, { routing: createDirectRoutingAdapter() })
 
 const authoring = (packs: ReadonlyArray<WorldPack>, extraDefinitions: ReadonlyArray<unknown> = [], runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = []) => ({
   scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
   scenarioDefinitions: [roleRunDefinition, openRunDefinition, ...extraDefinitions].map(definition => scenarioDefinitionSchema.parse(definition)),
  
-  compileScenarioDefinition: (source: unknown) => compileWithRolePacks(source, packs),
+  compileScene: (stored: StoredScene) => compileSceneWithRolePacks(stored, packs),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),
   runtimeAdapters: [createFixturePackRuntimeAdapter(), ...runtimeAdapters],
 })

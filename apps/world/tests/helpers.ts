@@ -1,7 +1,8 @@
 import type { SimulationRunId } from '../src/core/model/index.ts'
 import type { IdleRuntimeCloseTimer } from '../src/core/simulation-runs/registry.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
+import type { StoredScene } from '../src/core/scenes/stored.ts'
 import { createScenarioRuntimeResolver,type ScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createDroneNativePackRuntimeAdapter } from '../src/packs/drone/native/adapter.ts'
 import { createLocalElectricGridPackRuntimeAdapter } from '../src/packs/electric-grid/sim/adapter.ts'
@@ -25,7 +26,7 @@ export const testScenarioAuthoring = () => ({
   idleRuntimeCloseDelayMs: -1,
   scenarioDefinitions: testScenarioDefinitions,
  
-  compileScenarioDefinition: (source: unknown) => compileScenarioDefinition(source, testPacks, { routing: createDirectRoutingAdapter() }),
+  compileScene: (stored: StoredScene) => compileScene(stored, testPacks, { routing: createDirectRoutingAdapter() }),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(testPacks),
 })
 

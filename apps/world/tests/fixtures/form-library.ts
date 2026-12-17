@@ -1,7 +1,5 @@
 import { join } from 'node:path'
-import type { Library } from '@shared/components'
 import type { WorldPack } from '../../src/core/packs/protocol.ts'
-import { componentLibrary } from '../../src/core/scenes/components.ts'
 import { dronePack } from '../../src/packs/drone/pack.ts'
 import { dispatchLibraryRoot } from '../../src/packs/einsatz/library.ts'
 import { einsatzPack } from '../../src/packs/einsatz/pack.ts'
@@ -21,15 +19,19 @@ const TEST_COMPONENT: Readonly<Record<string, string>> = {
   clinic: 'test-clinic', camp: 'test-camp', store: 'test-store', 'escout-type': 'test-scout', 'egun-type': 'test-shooter',
 }
 
-/** The tests' library, read. */
-export const testDispatchLibrary = (): Library => componentLibrary([...testLibrary])
-
 /**
  * These Packs as the tests use them: each brings the tests' library, whose drone is of the role the Drone Pack plays and
  * which World's own library has no component of yet.
  */
-export const asTested = (packs: ReadonlyArray<WorldPack>): ReadonlyArray<WorldPack> => packs.map(pack =>
-  pack.descriptor.id === dronePack.descriptor.id || pack.descriptor.id === einsatzPack.descriptor.id ? { ...pack, components: testLibrary } : pack)
+export const asTested = (packs: ReadonlyArray<WorldPack>): ReadonlyArray<WorldPack> => {
+  // The same list each time, so that a scene's form is read once for it (formGiven).
+  const known = tested.get(packs)
+  if (known !== undefined) return known
+  const made = packs.map(pack => pack.descriptor.id === dronePack.descriptor.id || pack.descriptor.id === einsatzPack.descriptor.id ? { ...pack, components: testLibrary } : pack)
+  tested.set(packs, made)
+  return made
+}
+const tested = new WeakMap<ReadonlyArray<WorldPack>, ReadonlyArray<WorldPack>>()
 
 /** The Drone Pack and the Einsatz Pack as the tests use them (asTested). */
 export const testDronePack: WorldPack = asTested([dronePack])[0]!

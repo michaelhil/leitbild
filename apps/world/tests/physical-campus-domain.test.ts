@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { builtinScenario } from '../src/scenarios/definitions.ts'
 import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -17,7 +18,7 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { processPlantPack } from '../src/packs/process-plant/pack.ts'
 import { electricGridPack } from '../src/packs/electric-grid/pack.ts'
 import { weatherPack } from '../src/packs/weather/pack.ts'
-import { physicalLayoutPack, physicalLayoutScenarioItemSchema } from '../src/packs/physical-layout/pack.ts'
+import { expandPhysicalLayout, physicalLayoutPack, physicalLayoutScenarioItemSchema } from '../src/packs/physical-layout/pack.ts'
 import { physicalLayoutDataSchema, canonicalPhysicalJson } from '../src/packs/physical-layout/model.ts'
 import { pwrShutdownCoolingUnitPhysicalDesignRef, pwrShutdownCoolingCampusPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
 import { describePhysicalLayoutScene, loadPhysicalLayoutScene } from '../src/packs/physical-layout/scene.ts'
@@ -35,7 +36,7 @@ const objectFor = (objects: ReadonlyArray<OperationalObject>, id: string): Opera
 const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-campus-api-'))
   const livePacks = [processPlantPack, electricGridPack, weatherPack, physicalLayoutPack]
-  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [builtinScenario('halden-normal-operation')], compileScenarioDefinition: value => compileScenarioDefinition(value, livePacks, { routing: createDirectRoutingAdapter() }),
+  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [builtinScenario('halden-normal-operation')], compileScene: stored => compileScene(stored, livePacks, { routing: createDirectRoutingAdapter() }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(livePacks), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: livePacks }),
     runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()] })
   try { const run = await registry.create({ scenarioId: 'halden-normal-operation' }); await run.setClock({ paused: true }); await work(registry, run) }
@@ -141,7 +142,7 @@ describe('Full PWR and shared campus admission', () => {
     const compiled = await compile(source())
     const objects = compiled.initialObjects.map(object => object.packId !== 'process-plant' ? object : { ...object, audience: ['blue'] })
     const item = physicalLayoutScenarioItemSchema.parse({ ...source().packs.find(pack => pack.id === 'physical-layout')!.items.find(item => item.id === 'layout:halden-campus'), pack: 'physical-layout' })
-    const expand = (picture: ReadonlyArray<OperationalObject>) => physicalLayoutPack.scenario!.expandItem(item, {
+    const expand = (picture: ReadonlyArray<OperationalObject>) => expandPhysicalLayout(item, {
       at: objects[0]!.timestamps.createdAt, objects: picture, objectById: id => picture.find(object => object.id === id), routing: createDirectRoutingAdapter(), packConfigs: {}, sides: [],
       physicalTargetsFor: async id => { const object = objectFor(picture, id); return await packs.find(pack => pack.descriptor.id === object.packId)!.physicalTargets!(object) },
     })

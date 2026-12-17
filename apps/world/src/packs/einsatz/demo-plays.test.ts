@@ -10,7 +10,7 @@ import { startingZoomFor } from '../../ui/map/map-camera.ts'
 import { weatherPack } from '../weather/pack.ts'
 import { einsatzCommandIds as ids, einsatzQueryIds } from './capabilities.ts'
 import { openCardScreen, type CardScreen } from './fixtures/card-harness.ts'
-import { publishedDefinition } from './fixtures/published.ts'
+import { compiledDefinition } from './fixtures/published.ts'
 import { afterNearestBusy, bothToOne, configOf, lonLatOf, metresBetween, playDemo, slowedRouting, type Beat, type CallLog, type PlayLog, type Policy } from './fixtures/demo-play.ts'
 import { openRun, type OpenRun } from './fixtures/run-harness.ts'
 import { einsatzPack } from './pack.ts'
@@ -40,7 +40,7 @@ import { capabilityOf, hasCapability } from './unit-capabilities.ts'
  */
 
 type Definition = ScenarioDefinition & { readonly timeline: NonNullable<ScenarioDefinition['timeline']> }
-const parse = (raw: unknown): Definition => publishedDefinition(raw) as Definition
+const parse = (raw: unknown): Definition => compiledDefinition(raw) as Definition
 const emergency = parse(builtinScenario('halden-emergency'))
 const supply = parse(builtinScenario('supply-run'))
 
@@ -224,7 +224,8 @@ for (const demo of Object.values(demos)) {
 
     test('it is an open Run, its icons are catalogue symbols, and no call is one that only the Controller could close', async () => {
       for (const entry of [...config.unitTypes, ...config.taskTemplates]) expect(isMapSymbol(entry.icon)).toBe(true)
-      const compiled = await compileScenarioDefinition(definition, [einsatzPack, weatherPack], { routing: createDirectRoutingAdapter() })
+      // The prepared scene itself compiles: its unit types are chosen from the library, as its file holds them.
+      const compiled = await compileScenarioDefinition(builtinScenario(definition.id), [einsatzPack, weatherPack], { routing: createDirectRoutingAdapter() })
       expect(compiled.id).toBe(definition.id)
       // Open mode (plan C.5, decision 2): no role gate, so groups create no roles.
       expect([compiled.roles ?? [], compiled.rolePresets ?? []]).toEqual([[], []])

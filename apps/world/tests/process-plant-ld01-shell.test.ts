@@ -7,7 +7,7 @@ import { createSimulationClock, type SimulationClock } from '../src/core/model/t
 import type { PackRuntimeConnection, PackRuntimeEvent, PackRuntimeStateStore } from '../src/simulation/protocol.ts'
 import { createQueryReadPolicy, unrestrictedQueryReadPolicy } from '../src/simulation/query-read-policy.ts'
 import { createLocalProcessPlantPackRuntimeAdapter, processPlantControlWriteCommandKind } from '../src/packs/process-plant/index.ts'
-import { processPlantPack } from '../src/packs/process-plant/pack.ts'
+import { expandPlantItem } from '../src/packs/process-plant/pack.ts'
 import { processPlantUnitPackDataSchema } from '../src/packs/process-plant/model.ts'
 import { processPlantRuntimeStateSchema } from '../src/packs/process-plant/sim/runtime-state.ts'
 import { ld01UnitArtifactEnv } from '../src/packs/process-plant/engine/artifact.ts'
@@ -97,9 +97,7 @@ const ld01Item = {
   automation: { ref: 'process-plant.ld01.kernel' },
 }
 const expand = (id = ld01Item.id): OperationalObject => {
-  const expanded = processPlantPack.scenario!.expandItem({ ...ld01Item, id } as never, { at: world.startsAt } as never)
-  if (expanded instanceof Promise) throw new Error('the process-plant Pack expands a Plant synchronously')
-  return expanded.objects[0]!
+  return expandPlantItem({ ...ld01Item, id }, { at: world.startsAt as IsoTimestamp }).objects[0]!
 }
 
 const memoryStore = (): PackRuntimeStateStore & { readonly state: () => unknown } => {

@@ -1,6 +1,6 @@
 // The program's component library: the shared components (packages/components, common) and the folders of components its
-// Packs bring (WorldPack.components), read with packages/components. A scene's parts are read with it (form.ts: a component's roles say which plugin plays it) and a
-// Pack's configuration is published with it (WorldPack.publishScenarioConfig).
+// Packs bring (WorldPack.components), read with packages/components. A scene is read with it: a component's roles say which
+// plugin plays a thing of it, and its values are a thing's settings in force (compile.ts).
 import { answers, check, COMMON, read, type Library } from '@shared/components'
 import type { WorldPack } from '../packs/protocol.ts'
 import type { FormGiven } from './form.ts'
@@ -19,13 +19,19 @@ export const componentLibrary = (roots: ReadonlyArray<string>): Library => {
   return library
 }
 
+const forms = new WeakMap<ReadonlyArray<WorldPack>, FormGiven>()
+
 /** What a scene's form is read with (form.ts): the shared components and the folders these Packs bring, the Packs as the
  *  plugins that play its roles and answer about its things, and their answers, which a scene is checked with (faults). A
- *  word two plugins say, or a plugin named twice, is refused here. */
+ *  word two plugins say, or a plugin named twice, is refused here. Read once for each list of Packs. */
 export const formGiven = (packs: ReadonlyArray<WorldPack>): FormGiven => {
+  const known = forms.get(packs)
+  if (known !== undefined) return known
   const library = componentLibrary([COMMON, ...packs.flatMap(pack => pack.components ?? [])])
   const plugins = packs.map(pack => ({ id: pack.descriptor.id, ...pack.answers, ...(pack.plays !== undefined && { plays: pack.plays }) }))
   const { findings, ...answered } = answers(library, plugins)
   if (findings.length > 0) throw new Error(`The plugins' answers do not agree: ${findings.map(finding => finding.text).join('; ')}`)
-  return { library, plugins, answers: answered }
+  const form = { library, plugins, answers: answered, packs }
+  forms.set(packs, form)
+  return form
 }

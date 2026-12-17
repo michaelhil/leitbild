@@ -1,9 +1,7 @@
-import { z } from 'zod'
 import type { CompiledScenario,OperationalObject } from '../model/index.ts'
 import type { WorldPack } from '../packs/protocol.ts'
 import { formGiven } from '../scenes/components.ts'
 import type { FormGiven } from '../scenes/form.ts'
-import type { ScenarioDefinition } from './definition.ts'
 
 export interface ResolvedPackRuntime {
   readonly packId: string
@@ -22,13 +20,6 @@ export interface ResolvedScenarioRuntime {
 
 export interface ScenarioRuntimeResolver {
   readonly resolve: (scenario: CompiledScenario) => ResolvedScenarioRuntime
-  /**
-   * The Definition as it is stored once published: each Pack configuration
-   * through its Pack's `publishScenarioConfig`, refusals at their path in the
-   * Definition. A Pack without the hook, or one not installed (compile refuses
-   * it), keeps its configuration as written.
-   */
-  readonly publish: (source: ScenarioDefinition) => ScenarioDefinition
   /** What a scene's form is read with: the component library of the folders the Packs bring, and the Packs as the
    *  plugins that play its roles (core/scenes/form.ts). */
   readonly form: FormGiven
@@ -120,20 +111,5 @@ export const createScenarioRuntimeResolver = (config: {
     }
   }
 
-  const publish = (source: ScenarioDefinition): ScenarioDefinition => ({
-    ...source,
-    packs: source.packs.map((selection, index) => {
-      const publishConfig = packs.get(selection.id)?.publishScenarioConfig
-      if (publishConfig === undefined) return selection
-      try {
-        const config = publishConfig(selection.config, form.library)
-        return config === selection.config ? selection : { ...selection, config }
-      } catch (error) {
-        if (!(error instanceof z.ZodError)) throw error
-        throw new z.ZodError(error.issues.map(issue => ({ ...issue, path: ['packs', index, 'config', ...issue.path] })))
-      }
-    }),
-  })
-
-  return { resolve: resolveRuntime, publish, form }
+  return { resolve: resolveRuntime, form }
 }

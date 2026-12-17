@@ -3,10 +3,10 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { newWorkspaceId } from '@leitbild/contracts'
-import { z } from 'zod'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
-import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
+import { isSceneFormRefusal } from '../src/core/scenes/stored.ts'
 import type { ScenarioDefinition } from '../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -24,12 +24,12 @@ const authored = (id: string, unitTypes: ReadonlyArray<Record<string, unknown>>)
   ...supply, id, packs: supply.packs.map(selection => selection.id === 'einsatz' ? { ...selection, config: { ...selection.config as object, unitTypes } } : selection),
 })
 
-test('a scene is published each time it begins: every library type written out and noted in what its now began from, its stored scene as written', async () => {
+test('a scene takes its library\'s values each time it begins: every unit type in full in what its now began from, its stored scene as written', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'scenario-publish-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [supply], runtimeAdapters: assembly.runtimeAdapters,
-    compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
+    compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
   })
   cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
@@ -49,7 +49,8 @@ test('a scene is published each time it begins: every library type written out a
   expect(unitTypesOf(await registry.arrangement(made.id)).find(type => type.id === 'slow-truck')).toEqual(slow)
   expect((await registry.previewScenario(authored('publish-preview', unitTypesOf(supply)))).initialInventory.length).toBeGreaterThan(0)
 
+  // A unit type of a library type there is not is refused, naming it, and nothing is stored.
   const refused = await registry.create({ source: authored('publish-refused', [{ id: 'odd', is: 'no-such-type' }]) }).catch((error: unknown) => error)
-  expect(refused).toBeInstanceOf(z.ZodError)
-  expect((refused as z.ZodError).issues.map(issue => [issue.path.join('.'), issue.message.split(':')[0]])).toEqual([['packs.0.config.unitTypes.0', 'library_type_refused']])
+  expect(isSceneFormRefusal(refused)).toBe(true)
+  expect((refused as Error).message).toContain('types.odd: no plugin here plays no-such-type')
 })

@@ -69,18 +69,18 @@ describe('Roles a Pack derives at compile', () => {
     ])
     // A derived role that breaks the rules of what a role sees is refused at its Pack's configuration, naming it.
     const unseen = await issueOf(compileWithRolePacks(sided, [derivingPack([{ id: 'crew:ghost', label: 'Ghost', class: 'operator' }])]))
-    expect(unseen.path).toEqual(['packs', 0, 'config'])
+    expect(unseen.path).toEqual(['packs', 'fixture', 'config'])
     expect(unseen.message).toBe('derived_role_invalid: Pack fixture derives the role crew:ghost, which breaks a role rule: role_sees_required: role crew:ghost must declare what it sees in a Scenario with sides: \'all\' or the sides whose picture it plays')
     const elsewhere = await issueOf(compileWithRolePacks(sided, [derivingPack([{ id: 'crew:far', label: 'Far', class: 'operator', sees: ['green'] }])]))
-    expect([elsewhere.path, elsewhere.message]).toEqual([['packs', 0, 'config'], 'derived_role_invalid: Pack fixture derives the role crew:far, which breaks a role rule: role crew:far sees an undeclared side: green'])
+    expect([elsewhere.path, elsewhere.message]).toEqual([['packs', 'fixture', 'config'], 'derived_role_invalid: Pack fixture derives the role crew:far, which breaks a role rule: role crew:far sees an undeclared side: green'])
     const unsided = await issueOf(compileWithRolePacks(withCrews(roleRunDefinition, [{ roleId: 'dispatch', crews: ['alpha'] }]), [derivingPack([{ id: 'crew:red', label: 'Red', class: 'operator', sees: ['red'] }])]))
-    expect([unsided.path, unsided.message]).toEqual([['packs', 0, 'config'], 'derived_role_invalid: Pack fixture derives the role crew:red, which breaks a role rule: role crew:red declares sees, but the Scenario declares no sides: without sides every role sees everything'])
+    expect([unsided.path, unsided.message]).toEqual([['packs', 'fixture', 'config'], 'derived_role_invalid: Pack fixture derives the role crew:red, which breaks a role rule: role crew:red declares sees, but the Scenario declares no sides: without sides every role sees everything'])
   })
 
   test('refuse a role that is no valid role at all, at the Pack\'s configuration and naming it', async () => {
     const source = withCrews(roleRunDefinition, [{ roleId: 'dispatch', crews: ['alpha'] }])
     const blank = await issueOf(compileWithRolePacks(source, [derivingPack([{ id: 'crew:blank', label: ' ', class: 'operator' }])]))
-    expect(blank.path).toEqual(['packs', 0, 'config'])
+    expect(blank.path).toEqual(['packs', 'fixture', 'config'])
     expect(blank.message).toStartWith('derived_role_invalid: Pack fixture derives the role crew:blank, which is not a valid role: label ')
   })
 
@@ -102,10 +102,10 @@ describe('Roles a Pack derives at compile', () => {
   test('refuse a controller and an id already taken, at the Pack\'s configuration', async () => {
     const source = withCrews(roleRunDefinition, [{ roleId: 'dispatch', crews: ['alpha'] }])
     const controller = await issueOf(compileWithRolePacks(source, [derivingPack([{ id: 'crew:boss', label: 'Boss', class: 'controller' }])]))
-    expect(controller.path).toEqual(['packs', 0, 'config'])
+    expect(controller.path).toEqual(['packs', 'fixture', 'config'])
     expect(controller.message).toStartWith('derived_role_not_operator: Pack fixture derives the controller role crew:boss')
     const repeated = await issueOf(compileWithRolePacks(source, [derivingPack([{ id: 'field', label: 'Field again', class: 'operator' }])]))
-    expect(repeated.path).toEqual(['packs', 0, 'config'])
+    expect(repeated.path).toEqual(['packs', 'fixture', 'config'])
     expect(repeated.message).toStartWith('duplicate_role: Pack fixture derives the role field')
     const twice = await issueOf(compileWithRolePacks(source, [derivingPack([{ id: 'crew:alpha', label: 'Crew alpha', class: 'operator' }])]))
     expect(twice.message).toStartWith('duplicate_role: Pack fixture derives the role crew:alpha')
