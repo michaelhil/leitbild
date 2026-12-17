@@ -217,6 +217,12 @@ walls = { holds = "thing", list = true, label = "Its walls" } # things of the sc
 `holds` is one of number, text, truth, thing, component (its name) and table. A table is read and checked by the plugin whose word it is; use one
 only when the plain kinds do not do. A plugin may add words of its own to a component (a side, a lamp); one word has one owner.
 
+A program reads its components one way: `answers(read([roots]), plugins)` (`src/answers.ts`) gives what a scene is checked
+with (`faults`) and brought to today with (`today`). A plugin adds its words to a component's settings and owns conditions
+of a scene, each written as a setting is; it judges a thing's settings taken together, says what a thing, or the plugin
+itself, can be told, and names the roles it brings. A word two say, and a plugin named twice, are faults in the answers'
+`findings`. Which scenes there are is the program's own, beside these answers.
+
 A scene names what a component offers and holds no copy of it, so it follows the library. Whoever gives a component, a property,
 a frame or a port a new name writes the old one under `was`; `today` (`src/today.ts`) then puts the new name into every scene
 that says the old one, and sets a number beyond a new limit to the limit. A name taken away without `was` is a fault in every

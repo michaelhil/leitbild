@@ -4,14 +4,14 @@ import { type Answers, type Offer, type Offered, type Scene } from '../src/index
 const none: Offer = { frames: {}, ports: {} }, ports = (p: Record<string, { count: number }>): Offer => ({ frames: {}, ports: p })
 const LIBRARY: Record<string, Offer> = { desk: ports({ power: { count: 2 } }), plant: ports({ out: { count: 1 } }), grid: ports({ in: { count: 1 } }), board: ports({ feed: { count: 4 } }), room: none, wall: none, door: none, building: none, ambulance: none, call: none, tray: none, screen: none, loader: none, heap: none, dispatcher: none }
 const SETTINGS: Record<string, Record<string, Offered>> = { ambulance: { colour: { values: ['yellow', 'blue'] }, crew: { allowed: [1, 4] } } }
-const TOLD: Record<string, string[]> = { ambulance: ['drive'], loader: ['dig'], weather: ['clear-up'] }
+const TOLD: Record<string, string[]> = { ambulance: ['drive'], loader: ['dig'] }
 export const quarry: Scene = {
   format: 'scene/1', id: 'quarry', label: 'Quarry', conditions: {},
   parts: { 'loader-a': { is: 'loader', at: { pos: [10, 0, 0] } }, heap: { is: 'heap', at: { pos: [20, 5, 0] } } },
   events: { shift: { at: 40, do: [{ tell: 'dig', to: 'loader-a' }] }, late: { at: 900, do: [{ remove: ['heap'] }] } },
 }
 export const app: Answers = {
-  offer: is => LIBRARY[is], once: is => is !== 'board', settings: is => SETTINGS[is], tells: who => TOLD[who] ?? [], scene: is => is === 'quarry' ? quarry : undefined, role: id => id === 'group:ems',
+  offer: is => LIBRARY[is], once: is => is !== 'board', settings: is => SETTINGS[is], tells: is => TOLD[is] ?? [], pluginTells: id => id === 'weather' ? ['clear-up'] : [], scene: is => is === 'quarry' ? quarry : undefined, role: id => id === 'group:ems',
   condition: (name, v) => name === 'light' || (name === 'weather' && typeof v === 'object') ? undefined : 'no plugin here knows this condition', rules: p => p === 'fieldwork' ? undefined : 'no plugin here has this name',
 }
 export const halden: Scene = {
