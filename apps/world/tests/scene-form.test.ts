@@ -17,14 +17,14 @@ import { testPacks } from './fixtures/test-packs.ts'
 import { roleRunDefinition } from './fixtures/role-runs.ts'
 import { testScenarioDefinitions } from './fixtures/scenarios.ts'
 import { formGiven } from '../src/core/scenes/components.ts'
-import { engineWords } from '../src/packs/einsatz/library.ts'
 import { z } from 'zod'
 
 /** What the plugins that do not yet answer for themselves (WorldPack.answers) say of their things, written down:
  *  "vehicles" are the types of the dispatch library, whose values a scene sets in the library's words (the base's
- *  offers), with the dispatch plugin's own words beside them. The process-plant plugin answers for its plants. */
+ *  offers); a placed unit's side, group, base and property values are the plugin's. The process-plant plugin answers
+ *  for its plants. */
 const words = (...w: string[]): Record<string, Offered> => Object.fromEntries(w.map(x => [x, {}]))
-const VEHICLE = { ...words('side', 'group', 'base', ...engineWords.map(word => word.name)), payloadKg: { allowed: [0, 20_000] as const }, waterL: { allowed: [0, 20_000] as const } }
+const VEHICLE = { ...words('side', 'group', 'base'), payloadKg: { allowed: [0, 20_000] as const }, waterL: { allowed: [0, 20_000] as const } }
 const CALLS = words('icon', 'priority', 'requires', 'side', 'loads', 'description', 'onComplete', 'steps')
 const vehicles = readdirSync(join(import.meta.dir, '../src/packs/einsatz/library')).filter(is => is !== CALL)
 const WRITTEN: Readonly<Record<string, Omit<Plugin, 'id'>>> = {

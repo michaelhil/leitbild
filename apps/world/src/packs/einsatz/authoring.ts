@@ -1,7 +1,7 @@
 import { declOf } from '@shared/components'
 import type { PackScenarioAuthoringContribution, PackScenarioAuthoringField } from '../../core/packs/protocol.ts'
 import { componentLibrary } from '../../core/scenes/components.ts'
-import { dispatchLibraryRoot, engineWords, libraryMap } from './library.ts'
+import { dispatchLibraryRoot, libraryMap, tableWords } from './library.ts'
 
 /**
  * What the Scenario Builder offers for an Einsatz Pack Selection: a unit and
@@ -33,15 +33,16 @@ const side = (description: string): PackScenarioAuthoringField => ({
   control: { kind: 'text' },
 })
 
-/** Each library word with the unit its number is in, as the dispatch library's base declares it (a share or a multiple has none). */
-const base = componentLibrary([dispatchLibraryRoot]), dispatchUnit = base.comps.get('dispatch-unit')!
+/** Each library word with the unit its number is in, as the dispatch library's base declares it (a share or a multiple has
+ *  none), or "a table" where the base offers a table. */
+const base = componentLibrary([dispatchLibraryRoot]), dispatchUnit = base.comps.get('dispatch-unit')!, tables = tableWords(base, 'dispatch-unit')
 const libraryWords = libraryMap.map(row => {
   const unit = declOf(base, dispatchUnit, row.name)?.unit
-  return unit === undefined || unit === '1' ? row.name : `${row.name} (${unit})`
+  return tables.has(row.name) ? `${row.name} (a table)` : unit === undefined || unit === '1' ? row.name : `${row.name} (${unit})`
 }).join(', ')
 
 /** What the guide says of a unit type: chosen from the dispatch library and set, never declared. */
-const unitTypes = `Each of unitTypes chooses a library type and sets what differs: { id, is, label, set }. is names a type of the dispatch library, made from its base; a type of the scene's own chooses the base itself, is "dispatch-unit", and sets every value it needs. Making the scene refuses a name the library does not hold. set is in the library's words, each number a plain number in the unit the library declares, named here beside it: ${libraryWords}. Set tags and public on every type the library type leaves them unstated for; making the scene refuses a type that leaves them to a default, naming them. The library has no words for ${engineWords.map(word => word.name).join(', ')}: set them in the dispatch configuration's own words (its schema's unitTypes items).`
+const unitTypes = `Each of unitTypes chooses a library type and sets what differs: { id, is, label, set }. is names a type of the dispatch library, made from its base; a type of the scene's own chooses the base itself, is "dispatch-unit", and sets every value it needs. Making the scene refuses a name the library does not hold. set is in the library's words, each number a plain number in the unit the library declares, named here beside it: ${libraryWords}. Set tags and public on every type the library type leaves them unstated for; making the scene refuses a type that leaves them to a default, naming them. A table is written as the dispatch configuration's schema has it.`
 
 export const einsatzAuthoring: PackScenarioAuthoringContribution = {
   configuration: {

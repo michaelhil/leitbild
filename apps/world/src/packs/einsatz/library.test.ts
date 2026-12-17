@@ -6,7 +6,7 @@ import { einsatzConfigSchema } from './config-validation.ts'
 import { publishedDefinition } from './fixtures/published.ts'
 import { einsatzPackId } from './ids.ts'
 import { componentLibrary } from '../../core/scenes/components.ts'
-import { dispatchLibraryRoot, libraryMap, publishEinsatzConfig as publishWith } from './library.ts'
+import { dispatchLibraryRoot, libraryMap, publishEinsatzConfig as publishWith, tableWords } from './library.ts'
 
 // World's dispatch library, as the Einsatz Pack brings it.
 const dispatchLibrary = () => componentLibrary([dispatchLibraryRoot])
@@ -48,10 +48,11 @@ describe('Einsatz library types', () => {
       const config = einsatzConfigOf(publishedDefinition(definition))!
       expect(config.unitTypes!.map(type => [type.is, type['expanded-from']])).toEqual(einsatzConfigOf(definition)!.unitTypes!.map(type => [undefined, type.is]))
       expect(publishEinsatzConfig(config)).toBe(config)
-      // Parsing fills in no default: each unit type already states every mapped value the schema has one for.
-      const parsed = einsatzConfigSchema.parse(config).unitTypes
+      // Parsing fills in no default: each unit type already states every mapped value the schema has one for. A table
+      // (no properties of its own, say) is the plugin's, and its schema's empty default means none.
+      const parsed = einsatzConfigSchema.parse(config).unitTypes, tables = tableWords(dispatchLibrary(), 'dispatch-unit')
       config.unitTypes!.forEach((type, index) => {
-        for (const row of libraryMap) expect([type.id, row.path.join('.'), at(type, row.path)]).toEqual([type.id, row.path.join('.'), at(parsed[index], row.path)])
+        for (const row of libraryMap.filter(row => !tables.has(row.name))) expect([type.id, row.path.join('.'), at(type, row.path)]).toEqual([type.id, row.path.join('.'), at(parsed[index], row.path)])
       })
     }
   })
@@ -75,7 +76,7 @@ describe('Einsatz library types', () => {
       [{ is: libraryType.id, set: { icon: '5 s' } }, 'set.icon is a word, true or false, or a list of words, not "5 s"'],
       [{ is: libraryType.id, set: { 'mobility-mode': mode === 'road' ? 'direct' : 'road' } }, `it moves "${mode}"; a unit type that moves`],
       [{ is: 'dispatch-unit', set: { icon: 'circle', 'weapon-range': 100, 'fire-rate': 1, targets: ['x'] } }, 'neither it nor its library type states tags or public; set them'],
-      // The dispatch plugin's own keys are no words of a use: only its tables the library has no word for (engineWords).
+      // The dispatch plugin's own keys are no words of a use: a use says the library's words, tables among them.
       [{ is: libraryType.id, components: { mobility: { mobilizeS: 90 } } }, 'components: a unit type says id, is, label and set'],
       [{ is: libraryType.id, set: { mobilizeS: 90 } }, 'set.mobilizeS: the library has no such word'],
       [{ is: libraryType.id, set: 'none' }, 'set is a table'],
