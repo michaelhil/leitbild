@@ -1,0 +1,55 @@
+// The squares around a visitor. Every square that comes within reach of where they are, or of where they will be in a few seconds, is asked
+// for, the nearest first; a square that both have left behind is let go. The scene's middle is the middle of one square: numbers stay small,
+// and when somebody has gone far it is laid under them anew.
+import * as THREE from "three"; import type { Ask, Opened, Told } from "./builder.ts"; import { heightOn } from "./data.ts"; import { SIDE } from "./facts.ts"; import type { Growth } from "./plants.ts"; import { S } from "./region.ts"; import type { Ground, Pieces } from "./view.ts";
+/** Metres: squares nearer than this are wanted; a little further they may go, so that standing on the line changes nothing. */
+const REACH = 1000, SLACK = 100;
+/** Seconds ahead a visitor's way is looked at: what is asked for now must stand when they come. */
+const AHEAD = 5;
+/** Squares fetched or built at one time: while one is built, the next is on its way. */
+const AT_ONCE = 2;
+/** Metres from the scene's middle at which it is laid elsewhere: a shader's numbers are still good to a centimetre there. */
+const FAR = 32000;
+interface Tile { i: number; j: number; ground?: Ground; told?: Opened; end: (() => void)[]; asked: number; came?: number }
+export class Country {
+  private tiles = new Map<string, Tile>(); private times: Opened["ms"][] = []; failed?: string;
+  /** `middle`: the square whose middle is the scene's. */
+  constructor(private readonly scene: THREE.Scene, private readonly ask: (m: Ask) => void, private readonly pieces: Pieces, private readonly growth: Growth, private readonly wet: THREE.Material, private middle: [number, number], /** For a test: every square lies this part of one aside. */ private readonly aside = 0) {}
+  /** From the national grid into the scene, and back. */
+  into(e: number, n: number): [x: number, z: number] { return [e - (this.middle[0] + .5) * SIDE, (this.middle[1] + .5) * SIDE - n]; }
+  out(x: number, z: number): [e: number, n: number] { return [x + (this.middle[0] + .5) * SIDE, (this.middle[1] + .5) * SIDE - z]; }
+  private of(x: number, z: number) { const [e, n] = this.out(x, z); return this.tiles.get(this.index(e) + "/" + this.index(n)); }
+  private index(v: number) { return Math.floor(v / SIDE - this.aside) + this.aside; }
+  /** Metres above the sea, or undefined where no square stands yet. */
+  height(x: number, z: number) { const t = this.of(x, z); return t?.told && heightOn(t.told.bed, x - t.ground!.mid.x, z - t.ground!.mid.y); }
+  /** Metres to the nearest road (less than nothing: on it) and to the nearest wall. */
+  near(x: number, z: number): { road: number; wall: number } | undefined { const t = this.of(x, z); if (!t?.told) return; const w = t.told.wide, i = Math.max(0, Math.min(w.n - 1, Math.round((x - t.ground!.mid.x - w.x) / w.step))), j = Math.max(0, Math.min(w.n - 1, Math.round((z - t.ground!.mid.y - w.z) / w.step))), k = (j * w.n + i) * 4; return { road: THREE.DataUtils.fromHalfFloat(w.data[k]!), wall: THREE.DataUtils.fromHalfFloat(w.data[k + 3]!) }; }
+  /** The streets of the squares that stand, in the scene. */
+  *streets() { for (const t of this.tiles.values()) if (t.told) for (const s of t.told.streets) yield { kind: s.kind, line: s.line.map(([x, z]): [number, number] => [x + t.ground!.mid.x, z + t.ground!.mid.y]) }; }
+  /** A word from the builder. */
+  hear(m: Told) { if ("failed" in m) this.failed = m.failed; else if ("piece" in m) this.pieces.take(m.piece, m.i, m.j); else this.take(m.opened); }
+  private take(o: Opened) {
+    const key = o.i + "/" + o.j, t = this.tiles.get(key); if (!t) return; const { wide } = o, mid = new THREE.Vector2(...this.into((o.i + .5) * SIDE, (o.j + .5) * SIDE)), size = wide.n * wide.step, map = (d: Uint16Array | Uint8Array, n: number, type: THREE.TextureDataType, mip: boolean) => { const x = Object.assign(new THREE.DataTexture(d as Uint8Array<ArrayBuffer>, n, n, THREE.RGBAFormat, type), { minFilter: mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: mip, anisotropy: mip ? 4 : 1, needsUpdate: true }); t.end.push(() => x.dispose()); return x; };
+    t.told = o; t.came = performance.now(); this.times.push(o.ms); t.ground = { i: o.i, j: o.j, mid, at: new THREE.Vector3(0, 0, size), wide: map(wide.data, wide.n, THREE.HalfFloatType, false), relief: map(o.relief, S, THREE.UnsignedByteType, true) }; this.lay(t); this.pieces.add(t.ground); this.growth.add(key, o, mid.x, mid.y);
+    if (o.water.idx.length) { const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(o.water.pos, 3)).setIndex(new THREE.BufferAttribute(o.water.idx, 1)); g.computeVertexNormals(); const m = new THREE.Mesh(g, this.wet); m.position.set(mid.x, 0, mid.y); m.name = key; this.scene.add(m); t.end.push(() => { this.scene.remove(m); g.dispose(); }); }
+  }
+  /** Its ground maps where its middle lies. */
+  private lay(t: Tile) { const g = t.ground!, w = t.told!.wide; g.mid.set(...this.into((t.i + .5) * SIDE, (t.j + .5) * SIDE)); g.at.x = g.mid.x + w.x - w.step / 2; g.at.y = g.mid.y + w.z - w.step / 2; }
+  private drop(key: string, t: Tile) { this.tiles.delete(key); this.ask({ close: [t.i, t.j] }); if (!t.told) return; this.pieces.remove(t.i, t.j); this.growth.remove(key); for (const f of t.end) f(); }
+  /** Metres from a place to a square, nought inside it. */
+  private static off(i: number, j: number, e: number, n: number) { return Math.hypot(Math.max(i * SIDE - e, 0, e - (i + 1) * SIDE), Math.max(j * SIDE - n, 0, n - (j + 1) * SIDE)); }
+  /** Once a picture: which squares are wanted now. `speed`: metres a second, in the scene. Returns how far the scene has been laid elsewhere, if it has. */
+  update(eye: THREE.Vector3, speed: THREE.Vector3): [x: number, z: number] | undefined {
+    const [e, n] = this.out(eye.x, eye.z), to = [e + speed.x * AHEAD, n - speed.z * AHEAD] as const, off = (i: number, j: number) => Math.min(Country.off(i, j, e, n), Country.off(i, j, ...to));
+    for (const [k, t] of this.tiles) if (off(t.i, t.j) > REACH + SLACK) this.drop(k, t);
+    let busy = 0; for (const t of this.tiles.values()) if (!t.told) busy++;
+    if (busy < AT_ONCE) { let best: [number, number] | undefined, least = REACH; const lo = [Math.min(e, to[0]), Math.min(n, to[1])] as const, hi = [Math.max(e, to[0]), Math.max(n, to[1])] as const; for (let j = this.index(lo[1] - REACH); j <= this.index(hi[1] + REACH); j++) for (let i = this.index(lo[0] - REACH); i <= this.index(hi[0] + REACH); i++) { if (this.tiles.has(i + "/" + j)) continue; const d = off(i, j); if (d < least) { least = d; best = [i, j]; } } if (best) { this.tiles.set(best.join("/"), { i: best[0], j: best[1], end: [], asked: performance.now() }); this.ask({ open: best }); this.whole = false; } else this.whole = !busy; }
+    if (Math.max(Math.abs(eye.x), Math.abs(eye.z)) < FAR) return; const a = this.middle; this.middle = [Math.floor(e / SIDE), Math.floor(n / SIDE)]; const by: [number, number] = [(a[0] - this.middle[0]) * SIDE, (this.middle[1] - a[1]) * SIDE];
+    for (const [k, t] of this.tiles) if (t.told) { this.lay(t); this.growth.lay(k, t.ground!.mid.x, t.ground!.mid.y); } this.scene.traverse((o) => { if (this.tiles.has(o.name)) { o.position.x += by[0]; o.position.z += by[1]; } }); this.pieces.moved(); return by;
+  }
+  private whole = false;
+  /** Every square within reach stands, every piece of it at its level. */
+  get settled() { return this.whole && this.pieces.settled; }
+  /** For a look at how it goes: squares held, those still coming, and what they took. */
+  get state() { const all = [...this.tiles.values()], of = (k: keyof Opened["ms"]) => { const a = this.times.map((t) => t[k]).sort((x, y) => x - y); return { middle: Math.round(a[a.length >> 1] ?? 0), most: Math.round(a.at(-1) ?? 0) }; }; return { squares: all.filter((t) => t.told).map((t) => `${t.i}/${t.j}`), coming: all.filter((t) => !t.told).map((t) => `${t.i}/${t.j}`), built: this.times.length, fetched: of("fetched"), made: of("made"), planned: of("planned") }; }
+}

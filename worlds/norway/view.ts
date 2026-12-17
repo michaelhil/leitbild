@@ -1,0 +1,82 @@
+// The country on the screen, in pieces of 125 m. Each is asked for at the detail its distance calls for, sent to the graphics card mesh by
+// mesh, and faded over the one before, shadow and all. Squares come and go around the visitor (./country.ts); all of them share the one
+// builder, the materials and eight fades at a time, so that a fast flight passes five pieces a second.
+import * as THREE from "three"; import { SIDE as KM } from "./facts.ts"; import { hash } from "./region.ts"; import { ACROSS, EDGE, SIDE, type Arrays, type Level, type Square } from "./squares.ts"; import type { Ask } from "./builder.ts";
+/** A square in the scene: where its middle lies there, and the maps its ground is painted from. */
+export interface Ground { i: number; j: number; mid: THREE.Vector2; wide: THREE.Texture; at: THREE.Vector3; relief: THREE.Texture }
+export interface Mats { solid(): THREE.Material; glass(): THREE.Material; decal(): THREE.Material; wire: THREE.Material; /** The ground from afar. */ far(g: Ground): THREE.Material; /** The ground close by: the sheet lawns lie on, or the road a kerb lower. */ near(g: Ground, o: { road: THREE.Texture; cut: THREE.Texture; at: THREE.Vector3; lower: boolean }): THREE.Material; fading(m: THREE.Material, u: { value: number }): THREE.Material; blend(m: THREE.Material, way: 0 | 1): THREE.Material; nearest(m: THREE.Material, holes?: boolean): THREE.Material; grass: THREE.Material; tuft: THREE.BufferGeometry }
+/** A piece as drawn at one level. */
+interface Shown { level: Level; meshes: THREE.Mesh[]; end: (() => void)[]; /** Lays its own ground maps where its square now lies. */ lay?: () => void }
+interface Piece { of: Held; a: number; b: number; now?: Shown; d: number; want: Level }
+interface Held { ground: Ground; land: THREE.Material; pieces: Piece[] }
+/** One fade under way: its own pair of grains, and the materials that use them. */
+interface Slot { half: boolean; live: THREE.Material[]; come: { value: number }; go: { value: number }; mats: Record<string, [THREE.Material, THREE.Material]>; depth: [THREE.Material, THREE.Material]; fade?: { piece: Piece; s: Shown; old: Shown; t: number } }
+const FULL = [110, 135] as const, GARDEN = [330, 370] as const, LAST = 600;   // metres: nearer than the first it is asked for, further than the second it is let go; milliseconds a fade lasts
+export class Pieces {
+  private held: Held[] = []; private coming: { piece: Piece; s: Shown; at: number }[] = []; private slots: Slot[]; private shared: Record<string, THREE.Material>; private first: Record<string, THREE.Material[]>; private before = 0; private asked = 0; private still = false; private from = new THREE.Vector3(1e9, 0, 0);
+  /** A piece is being built. */ busy = false; made = 0; slowest = 0; /** Pieces still coarser than they should be, well inside their distance, when last looked at. */ late = 0; /** For films and pictures: the time to go by. */ clock?: number; /** Milliseconds a fade lasts. */ last = LAST; /** The ground is drawn after what stands on it. */ landLast = true;
+  constructor(private readonly scene: THREE.Scene, private readonly ask: (m: Ask) => void, private readonly m: Mats) {
+    const f: Record<string, () => THREE.Material> = { solid: m.solid, glass: m.glass, decals: m.decal }, dark = () => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), pair = (g: () => THREE.Material): [THREE.Material, THREE.Material] => [m.blend(g(), 0), m.blend(g(), 1)];
+    this.shared = { ...Object.fromEntries(Object.entries(f).map(([k, g]) => [k, g()])), wires: m.wire }; this.first = Object.fromEntries(Object.entries({ ...f, land: m.solid }).map(([k, g]) => [k, pair(g).map((q) => m.nearest(q))]));
+    this.slots = Array.from({ length: 8 }, () => { const come = { value: 0 }, go = { value: -1e-4 }; return { come, go, half: false, live: [], mats: { ...Object.fromEntries(Object.entries(f).map(([k, g]) => [k, pair(g)])), wires: [m.wire, m.wire] }, depth: [m.fading(dark(), come), m.fading(dark(), go)] }; });
+  }
+  /** Every kind of material once, drawn as nothing, so that no shader is made while somebody is moving. */
+  warm() {
+    const g = this.geometry({ pos: new Float32Array(9), nor: new Float32Array(9), uv: new Float32Array(6), col: new Float32Array(9), how: new Float32Array(12), idx: new Uint32Array([0, 1, 2]) }), t = (f: THREE.PixelFormat, n: number) => Object.assign(new THREE.DataTexture(new Uint16Array(n), 1, 1, f, THREE.HalfFloatType), { needsUpdate: true }); g.setDrawRange(0, 0);
+    const road = t(THREE.RGBAFormat, 4), at = new THREE.Vector3(0, 0, 1), o = { road, cut: t(THREE.RedFormat, 1), at }, ground: Ground = { i: 0, j: 0, mid: new THREE.Vector2(), wide: road, at, relief: road }, z = this.slots[0]!, { near, far, blend, nearest } = this.m, lands = [far(ground), blend(far(ground), 0), ...[true, false].flatMap((lower) => [near(ground, { ...o, lower }), blend(near(ground, { ...o, lower }), 0), nearest(blend(near(ground, { ...o, lower }), 0), true)])];
+    for (const m of [...Object.values(this.shared), ...Object.values(z.mats).flat(), ...Object.values(this.first).flat(), ...lands]) { const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.castShadow = q.receiveShadow = true; if (m === z.mats.solid![0]) q.customDepthMaterial = z.depth[0]; q.userData.kind = "warm"; this.scene.add(q); }
+  }
+  private geometry(a: Arrays) { const g = new THREE.BufferGeometry(); for (const [k, v, n] of [["position", a.pos, 3], ["normal", a.nor, 3], ["uv", a.uv, 2], ["color", a.col, 3], ["how", a.how, 4]] as const) g.setAttribute(k, new THREE.BufferAttribute(v, n)); return g.setIndex(new THREE.BufferAttribute(a.idx, 1)); }
+  add(ground: Ground) { const of: Held = { ground, land: this.m.far(ground), pieces: [] }; of.pieces = Array.from({ length: ACROSS * ACROSS }, (_, k) => ({ of, a: k % ACROSS, b: Math.floor(k / ACROSS), d: 0, want: 0 as Level })); this.held.push(of); this.still = false; }
+  remove(i: number, j: number) {
+    const k = this.held.findIndex((h) => h.ground.i === i && h.ground.j === j), of = this.held[k]; if (!of) return; this.held.splice(k, 1);
+    for (const z of this.slots) if (z.fade?.piece.of === of) { this.drop(z.fade.old); z.fade = undefined; z.live = []; } this.coming = this.coming.filter((c) => { if (c.piece.of !== of) return true; this.drop(c.s); return false; });
+    for (const p of of.pieces) this.drop(p.now); of.land.dispose();
+  }
+  /** The scene's middle has been laid elsewhere: every square's own middle has moved with it. */
+  moved() { for (const h of this.held) for (const p of h.pieces) for (const s of [p.now, ...this.coming.filter((c) => c.piece === p).map((c) => c.s), ...this.slots.filter((z) => z.fade?.piece === p).map((z) => z.fade!.old)]) if (s) { s.lay?.(); for (const o of s.meshes) for (const q of [o, o.userData.first as THREE.Mesh | undefined]) if (q) this.place(q, h.ground); } this.from.set(1e9, 0, 0); }
+  private place(o: THREE.Object3D, g: Ground) { o.matrix.setPosition(g.mid.x, 0, g.mid.y); o.matrixWorldNeedsUpdate = true; }
+  /** A piece from the builder. */
+  take(q: Square, i: number, j: number) {
+    this.busy = false; this.made++; this.slowest = Math.max(this.slowest, q.ms); const of = this.held.find((h) => h.ground.i === i && h.ground.j === j); if (!of) return; const g = of.ground, s: Shown = { level: q.level, meshes: [], end: [] };
+    const put = (geo: THREE.BufferGeometry, plain: THREE.Material, cast: boolean, kind: string, make?: () => THREE.Material, holes = false) => { const o = new THREE.Mesh(geo, plain); geo.computeBoundingSphere(); Object.assign(o, { castShadow: cast, receiveShadow: kind !== "wires", matrixAutoUpdate: false }); o.userData = { plain, kind, make, holes }; o.renderOrder = kind === "wires" ? 3 : kind === "land" && this.landLast ? 1 : 0; this.place(o, g); s.meshes.push(o); s.end.push(() => geo.dispose()); };
+    let near: { road: THREE.Texture; cut: THREE.Texture; at: THREE.Vector3 } | undefined; if (q.near) { const { road, cut, n, x, z, size } = q.near, map = (d: Uint16Array, f: THREE.PixelFormat) => { const t = Object.assign(new THREE.DataTexture(d as Uint16Array<ArrayBuffer>, n, n, f, THREE.HalfFloatType), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, needsUpdate: true }); s.end.push(() => t.dispose()); return t; }; near = { road: map(road, THREE.RGBAFormat), cut: map(cut, THREE.RedFormat), at: new THREE.Vector3(0, 0, size) }; const at = near.at; s.lay = () => { at.x = x + g.mid.x; at.y = z + g.mid.y; }; s.lay(); }
+    for (const [k, a] of Object.entries(q.parts)) { if (!a) continue; if (k === "upper" || k === "lower") { const own = { road: near!.road, cut: near!.cut, lower: k === "lower", at: near!.at }, make = () => this.m.near(g, own), plain = make(); s.end.push(() => plain.dispose()); put(this.geometry(a), plain, false, "land", make, true); } else if (k === "land") put(this.geometry(a), of.land, false, "land", () => this.m.far(g)); else put(this.geometry(a), this.shared[k]!, k === "solid", k); }
+    if (q.tufts.length) {   // grass by the kerbs and walls
+      const n = q.tufts.length / 4, o = new THREE.Object3D(), c = new THREE.Color(), t = new THREE.InstancedMesh(this.m.tuft, this.m.grass, n);
+      for (let k = 0; k < n; k++) { const [x, y, z, h] = q.tufts.subarray(k * 4, k * 4 + 4) as unknown as [number, number, number, number], e = Math.round((x + (i + .5) * KM) * 100), no = Math.round(((j + .5) * KM - z) * 100), r = (v: number) => hash(e, no, v); o.position.set(x, y, z); o.rotation.y = r(0) * 6.283; o.scale.set(h * (.9 + .6 * r(1)), h * (.7 + .6 * r(2)), h); o.updateMatrix(); t.setMatrixAt(k, o.matrix); const v = .75 + .5 * r(3); t.setColorAt(k, c.setRGB(v * 1.02, v, v * .8)); }
+      t.computeBoundingSphere(); t.receiveShadow = true; t.matrixAutoUpdate = false; this.place(t, g); t.userData = { plain: this.m.grass, kind: "grass" }; s.meshes.push(t); s.end.push(() => t.dispose());
+    }
+    this.coming.push({ piece: of.pieces[q.j * ACROSS + q.i]!, s, at: 0 });
+  }
+  /** Plain, or blending in (0) or out (1); the shadow has its own grain as long as a slot is given. */
+  private paint(s: Shown, way?: 0 | 1, slot?: Slot, dark: 0 | 1 = 0) {
+    for (const o of s.meshes) { const u = o.userData; u.own?.dispose(); u.own = undefined; this.bare(o); const plain = way === undefined || u.kind === "grass" || u.kind === "wires"; o.renderOrder = u.kind === "wires" ? 3 : !plain ? 2 : u.kind === "land" && this.landLast ? 1 : 0; o.material = plain ? u.plain : u.make ? (u.own = this.m.blend(u.make(), way)) : slot!.mats[u.kind]![way]; o.customDepthMaterial = slot && u.kind === "solid" ? slot.depth[dark] : undefined; if (plain) continue;
+      slot!.live.push(o.material as THREE.Material); const p = u.first = new THREE.Mesh(o.geometry, u.holes ? (u.cut = this.m.nearest(this.m.blend(u.make(), way), true)) : this.first[u.kind]![way]); p.matrixAutoUpdate = false; p.matrix.copy(o.matrix); p.matrixWorldNeedsUpdate = true; p.renderOrder = 1; this.scene.add(p); }
+  }
+  private bare(o: THREE.Object3D) { const u = o.userData; if (u.first) this.scene.remove(u.first); u.cut?.dispose(); u.first = u.cut = undefined; }
+  private drop(s?: Shown) { if (!s) return; for (const o of s.meshes) { this.scene.remove(o); this.bare(o); o.userData.own?.dispose(); } for (const f of s.end) f(); }
+  /** Once a picture. Never builds anything itself. `above`: how high the eye is over the ground. */
+  update(camera: THREE.Camera, above: number) {
+    const now = this.clock ?? performance.now(), passed = Math.max(0, Math.min(100, now - this.before)); this.before = now; const e = camera.position;
+    for (const z of this.slots) { const q = z.fade; if (!q) continue; q.t += passed; const f = Math.min(1, q.t / this.last); z.come.value = f; z.go.value = -Math.max(1e-4, f); if (f >= .5 && !z.half) { z.half = true; z.live = []; this.paint(q.s, undefined, z, 0); this.paint(q.old, 1, z, 1); } for (const m of z.live) m.opacity = z.half ? 2 - 2 * f : 2 * f; if (f >= 1) { this.paint(q.s); this.drop(q.old); z.fade = undefined; } }
+    let sent = false; for (let n = 0; n < this.coming.length; n++) { const c = this.coming[n]!, tile = c.piece;
+      if (!tile.now) { for (const o of c.s.meshes) this.scene.add(o); tile.now = c.s; this.coming.splice(n--, 1); continue; }
+      if (c.at < c.s.meshes.length) { if (sent) continue; sent = true; const o = c.s.meshes[c.at++]!; if (o instanceof THREE.InstancedMesh) o.count = 0; else o.geometry.setDrawRange(0, 0); o.frustumCulled = false; this.scene.add(o); continue; }   // one mesh a picture goes to the graphics card, drawn as nothing
+      const z = this.slots.find((z) => !z.fade); if (!z) break; for (const o of c.s.meshes) { if (o instanceof THREE.InstancedMesh) o.count = o.instanceMatrix.count; else o.geometry.setDrawRange(0, Infinity); o.frustumCulled = true; } z.come.value = 0; z.go.value = -1e-4; z.half = false; z.live = []; this.paint(c.s, 0, z, 0); this.paint(tile.now, undefined, z, 1); for (const m of z.live) m.opacity = 0; z.fade = { piece: tile, s: c.s, old: tile.now, t: 0 }; tile.now = c.s; this.coming.splice(n--, 1); }
+    if (this.busy || this.coming.length > 4 || this.still && this.from.distanceToSquared(e) < 9) return;
+    let best: Piece | undefined, score = Infinity, waits = false; this.late = 0;
+    for (const h of this.held) for (const t of h.pieces) {
+      const x = h.ground.mid.x + EDGE + t.a * SIDE, z = h.ground.mid.y + EDGE + t.b * SIDE, have = t.now?.level ?? -1; t.d = Math.hypot(Math.max(x - e.x, 0, e.x - x - SIDE), Math.max(z - e.z, 0, e.z - z - SIDE), Math.max(0, above - 8)); t.want = t.d < FULL[0] || have === 2 && t.d < FULL[1] ? 2 : t.d < GARDEN[0] || have >= 1 && t.d < GARDEN[1] ? 1 : 0; if (t.want === have) continue;
+      if (this.coming.some((q) => q.piece === t) || this.slots.some((s) => s.fade?.piece === t)) { waits = true; continue; } if (have >= 0 && t.want > have && t.d < (t.want === 2 ? FULL[0] : GARDEN[0]) * .8) this.late++; const s = (have < 0 ? 0 : t.want > have ? 1e4 : 2e4) + t.d; if (s < score) { score = s; best = t; } }
+    if (!best) { if (waits) return; this.still = true; this.from.copy(e); return; } this.still = false; this.busy = true; this.asked = now; this.ask({ piece: [best.of.ground.i, best.of.ground.j, best.a, best.b, best.want] });
+  }
+  /** For films: the builder has had as long as it needs on a quiet computer. */
+  get overdue() { return this.busy && (this.clock ?? performance.now()) - this.asked > 300; }
+  /** Nothing left to ask for, to send or to fade. */
+  get settled() { return this.still && !this.busy && !this.coming.length && this.slots.every((z) => !z.fade); }
+  /** Whether every piece of a square stands at some level. */
+  stands(i: number, j: number) { return !!this.held.find((h) => h.ground.i === i && h.ground.j === j)?.pieces.every((p) => p.now); }
+  get have() { return this.held.reduce((s, h) => s + h.pieces.filter((t) => t.now).length, 0); } get levels() { return [0, 1, 2].map((l) => this.held.reduce((s, h) => s + h.pieces.filter((t) => t.now?.level === l).length, 0)); }
+  levelOf(m: THREE.Object3D) { for (const h of this.held) for (const t of h.pieces) if (t.now?.meshes.includes(m as THREE.Mesh)) return t.now.level; return undefined; }
+}
