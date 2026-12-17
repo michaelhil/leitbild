@@ -3433,3 +3433,9 @@ longer has goes from the scene, that alone, and is said.
   card. The page's copies fell from 153–249 MB to 1–17 MB, but Chrome kept the memory all the same (536–541 MB at rest either
   way, measured in plain Chrome with forced collections), so visitors gained nothing, and after a loss the town took 5 s to come back.
 - A 10-minute visit of the live page in plain Chrome found no leak: 656 MB at the start, 652 MB at the end.
+- **Released** on the owner's word ("proceed as you suggest"): live at 12:31 as cd8f073 (20261217T123156Z-cd8f073); the server
+  reports that revision. The release check failed on one item this change does not touch: the room viewer's shader programs ("a
+  returning visitor saw the first look three times"), on a busy Mac (3,072 s instead of 2,086; Halden drawn in 12.3 s instead of 4.7).
+  The same files had passed the whole check at 07:27 (receipt 20261217T072701Z-full-passed), and that one check passed again alone; so,
+  with the coordinator's approval, released with `--force-check "shader programs"` on the failed receipt 20261217T121948Z-full-failed,
+  as the deploy receipt says. That check counting a first look under load is to be mended, not forced again.
