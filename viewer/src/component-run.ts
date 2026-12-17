@@ -6,6 +6,7 @@ import type { Note, Read, Reading, Run, Settings, Simulation } from "../../share
 import type { At } from "./component-address.ts";
 import { KNOWN, number, sign } from "./component-facts.ts";
 import { button, h, refill } from "./dom.ts";
+import { icon } from "./room-controls.ts";
 import type { Lesson } from "./component-lesson.ts";
 import type { Drive } from "./drive-stage.ts";
 
@@ -120,7 +121,8 @@ export function startRun(card: ComponentCard, sim: Simulation, shown: At, page: 
   // ---- the clock
   const time = h("span", "cp-count"), go = (on = !playing) => { if (on === playing) return; playing = on; drive?.begun(on); drawBar(); }, play = button("", () => go(), "cp-tool cp-main"), paces = h("span", "cp-ways"); paces.title = "How many times faster than life"; time.title = "Time since the start";
   const drawBar = () => {
-    play.textContent = playing ? "Pause" : run.time ? "Continue" : "Start";
+    // where the machine is driven, a picture: to go, or to wait; its word for those who cannot see it
+    const word = playing ? "Pause" : run.time ? "Go on" : "Start"; refill(play, h("span", null, word), ...steered ? [icon(playing ? "pause" : "play")] : []); play.title = word; play.setAttribute("aria-label", word);
     refill(paces, ...speeds.map((f) => { const b = button(number(f) + "×", () => { faster = f; drawBar(); draw(); }, "cp-tool"); b.setAttribute("aria-pressed", String(f === faster)); b.setAttribute("aria-label", f === 1 ? "As fast as life" : `${number(f)} times faster than life`); return b; }));
   };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, spins = turning.length > 0 && !calm && !steered;

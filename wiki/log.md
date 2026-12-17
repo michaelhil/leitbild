@@ -3471,3 +3471,16 @@ longer has goes from the scene, that alone, and is said.
 - Tested: `tools/drive-sound.test.ts` (10, six runs in a row), `tools/drive-voice.test.ts` (5), `simulations/wheel-loading/model.test.ts`
   (77). Listening page for the owner: `work/loader-sounds/voice/voice.html` (not committed). Detail and how to build on it:
   [sound and voice of a driven machine](50-implementation/sound-and-voice.md).
+
+## 2026-12-17 · Wheel loader: the simple way gets the bucket, a brake, round sticks and pictures
+
+- The owner's second round on the simple way. **The bucket is the guest's own:** I K raise and lower the arms, J L roll the bucket back and tip it, the real lever's own keys, at a hand's pace;
+  they end what `1` to `4` were doing. The real lever lowers pushed forward (I); the owner wants I to raise in the simple way, with the stick's top up. A lever's table row can now say
+  `simple: "reversed"`: the simple way's keys and drawn stick have it the other way round, the full line, the lessons and a controller keep the real lever.
+- **Space brakes and never reverses;** the driver lets go of the drive while it is held and holds the machine after. On touch, a Brake button beside the stick does the same.
+- **Two round sticks, Drive and Bucket**, by keys, mouse or fingers, all at once; pictures inside the rim, the letters small outside, a small see-through knob (a quarter of the circle); `1` to `4` as a picture of the pose and its number,
+  no word; play and pause as one round icon; one camera button, which goes on to the next view as `C` does and shows the one in use. The sliders and the switch between sliders and sticks, tried on the way, are gone.
+- One rule fits the line: one, two or three rows, then the letters round the sticks go, then Start again's word, before the words a guest still sees fall under 18 px. The drive check's limit for the closed line
+  rose from 8.5 % to 19 % of the picture for a machine with a lever of the guest's own or pictures (measured 18.3 % at 740 × 727).
+- Tested: `tools/drive-input.test.ts` (25), `simulations/wheel-loading/model.test.ts`, lessons, ground and flight (264 together); `tools/component-drive-check.ts` on all three kinds of machine, with two fingers at once,
+  a finger with W held, the held Brake, and the guest lesson's left stick. Pictures for the owner: `work/loader-simple-shots/` (not committed).

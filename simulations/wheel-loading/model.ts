@@ -48,15 +48,15 @@ const circle = (d: number) => Math.PI / 4 * d * d;
 /** The levers, in the order in which the record keeps them. */
 export const controls: readonly Control[] = [
   { signal: "steer", label: "Steering lever", ends: ["Right", "Left"], from: -1, by: [["KeyD", "axis0", "station:joy_L.x"], ["KeyA", "-axis0", "-station:joy_L.x"]] },
-  { signal: "lift", label: "Loader lever, back and forward", ends: ["Lower", "Raise"], from: -1, by: [["KeyI", "-axis3", "station:joy_R.y"], ["KeyK", "axis3", "-station:joy_R.y"]] },
-  { signal: "tilt", label: "Loader lever, left and right", ends: ["Dump", "Roll back"], from: -1, by: [["KeyL", "axis2", "station:joy_R.x"], ["KeyJ", "-axis2", "-station:joy_R.x"]] },
+  { signal: "lift", label: "Loader lever, back and forward", ends: ["Lower", "Raise"], from: -1, by: [["KeyI", "-axis3", "station:joy_R.y"], ["KeyK", "axis3", "-station:joy_R.y"]], simple: "reversed", stick: "Bucket", glyphs: ["arms-down", "arms-up"] },
+  { signal: "tilt", label: "Loader lever, left and right", ends: ["Dump", "Roll back"], from: -1, by: [["KeyL", "axis2", "station:joy_R.x"], ["KeyJ", "-axis2", "-station:joy_R.x"]], simple: true, stick: "Bucket", glyphs: ["bucket-out", "bucket-in"] },
   { signal: "throttle", label: "Accelerator", ends: ["Up", "Down"], from: 0, by: [[], ["KeyW", "button7", "station:pedal_3"]] },
-  { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, by: [[], ["Space", "station:pedal_2"]] },
+  { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, by: [[], ["Space", "station:pedal_2"]], simple: true },
   { signal: "brake-left", label: "Left brake, lets go of the drive first", ends: ["Up", "Down"], from: 0, by: [[], ["KeyS", "button6", "station:pedal_1"]] },
   { signal: "horn", label: "Horn", ends: ["Off", "On"], from: 0, by: [[], ["KeyH", "button1"]] },
-  // the simple way: only where to; a careful driver moves the levers above
-  { signal: "go", label: "Go", ends: ["Back", "Forward"], from: -1, by: [["ArrowDown"], ["ArrowUp"]] },
-  { signal: "turn", label: "Turn", ends: ["Right", "Left"], from: -1, by: [["ArrowRight"], ["ArrowLeft"]] },
+  // the simple way: where to, and the loader lever and the brake above, which a guest works himself; a careful driver moves the others
+  { signal: "go", label: "Go", ends: ["Back", "Forward"], from: -1, by: [["ArrowDown"], ["ArrowUp"]], stick: "Drive", glyphs: ["drive-back", "drive-ahead"] },
+  { signal: "turn", label: "Turn", ends: ["Right", "Left"], from: -1, by: [["ArrowRight"], ["ArrowLeft"]], stick: "Drive", glyphs: ["steer-right", "steer-left"] },
 ];
 /** The switches that move the bucket: each does one thing and puts itself back, and the newest of them ends the others. */
 const MOVES = ["return-to-dig", "carry", "raise-to-height", "tip", "float"], STILL: Settings = Object.fromEntries(MOVES.map((id) => [id, "off"]));
@@ -160,19 +160,20 @@ export function machine(v: V, yard: Yard, s: State): Run {
     return { left, bend: clamp(2.5 * (-Math.atan2(aside, Math.max(1.5, left * .6)) - off), -v.bend, v.bend) };
   }
 
-  /** The simple way: two levers say where to, and a careful driver moves the real ones and the switches, until somebody else takes a steering lever or a pedal.
+  /** The simple way: two levers say where to, and a careful driver moves the real ones and the switches, until somebody else takes a steering lever or a pedal. The loader lever
+   *  and the brake a guest may work himself: the driver gives the lever oil as he does for a switch, and lets go of the drive while the brake is held, and holds the machine after.
    *  His hands and feet go no faster than a person's (HAND), and steering gets no more oil than the engine gives where he has it anyway. */
   function driver(h: Levers, delay: number) {
-    const turns = Math.abs(h.turn) > .1; if (Math.max(Math.abs(h.steer), h.throttle, h.brake, h.left) > .1) s.driver = false; else if (Math.abs(h.go) > .1 || turns) s.driver = true; if (!s.driver || s.set.engine !== "on") return;
+    const turns = Math.abs(h.turn) > .1; if (Math.max(Math.abs(h.steer), h.throttle, h.left) > .1) s.driver = false; else if (Math.abs(h.go) > .1 || turns) s.driver = true; if (!s.driver || s.set.engine !== "on") return;
     // a bucket that is rolled back in the heap he fills: he pushes on until it is back, whether or not he is still told to go on
-    if (Math.abs(h.go) < .1 && s.set.carry === "on" && s.tilts > .1 && s.holds > 5e3) h.go = 1; const goes = Math.abs(h.go) > .1;
+    if (Math.abs(h.go) < .1 && s.set.carry === "on" && s.tilts > .1 && s.holds > 5e3) h.go = 1; if (h.brake > .1) h.go = 0; const goes = Math.abs(h.go) > .1;
     const fast = Math.abs(s.v), rolls = fast > .05, lorry = h.go > .1 ? onto() : undefined, pulls = goes && !(rolls && s.v * h.go < 0), i = s.steps - Math.round(delay / STEP), was = i > 0 ? s.past[(i - 1) % KEPT] ?? REST : REST; s.foot = goes ? 0 : Math.min(1, s.foot + STEP / Math.max(STEP, v.ease * (1 - s.lift / v.liftStroke)));
     // told nothing more he lets it roll on and brakes more and more, with the arms up at once; it stays in gear until it stands and his foot is down, so that short presses follow each other without a change of gear
     // told to turn round he brakes as hard as it can, but not ahead with a load, which would fly out over the edge
     const to = pulls ? h.go > 0 ? "forward" : "reverse" : rolls || goes || s.foot < 1 ? s.set.direction : "neutral"; if (s.set.direction !== to || pulls && s.set["parking-brake"] === "on") set({ direction: to!, ...(pulls ? { "parking-brake": "off" } : {}) });
     h.steer = turns || rolls || lorry ? clamp(((turns || !lorry ? h.turn * v.bend : lorry.bend) - s.bend) * 6, -1, 1) : 0;
-    // what moves the bucket needs oil: he gives it full accelerator while the left brake holds the machine
-    const full = s.bucket * UNIT * v.density > LOADED, low = v.pace + (v.paceBent - v.pace) * Math.abs(s.bend) / v.bend, more = Math.min(Math.abs(h.go) * (low + (v.paceHigh - low) * s.lift / v.liftStroke), lorry ? Math.max(0, lorry.left) : Infinity) - fast, oil = MOVES.some((id) => s.set[id] === "on") && Math.abs(s.lifts) + Math.abs(s.tilts) > .1;
+    // what moves the bucket needs oil, whether a switch or the guest's own hand moves it: he gives it full accelerator while the left brake holds the machine
+    const full = s.bucket * UNIT * v.density > LOADED, low = v.pace + (v.paceBent - v.pace) * Math.abs(s.bend) / v.bend, more = Math.min(Math.abs(h.go) * (low + (v.paceHigh - low) * s.lift / v.liftStroke), lorry ? Math.max(0, lorry.left) : Infinity) - fast, oil = (MOVES.some((id) => s.set[id] === "on") || Math.abs(h.lift) + Math.abs(h.tilt) > .1) && Math.abs(s.lifts) + Math.abs(s.tilts) > .1;
     h.throttle = pulls ? clamp(more * 4, 0, h.go < 0 || s.holds < 5e3 ? /* half the pedal to pull off, so that nothing falls out of the bucket; more once it rolls */ Math.min(full ? .6 : 1, .5 + fast / 4) : s.pull < .8 * s.grip ? 1 : 0) : oil ? 1 : 0; h.left = pulls ? (lorry && lorry.left < .05 ? 1 : clamp(-more * (lorry ? 5 : 1), 0, 1)) * v.foot : goes ? full && s.v > 0 ? v.foot : 1 : oil ? v.foot : s.foot * v.foot * Number(to !== "neutral");
     // each from where he had it a step ago, as fast as a hand moves it
     for (const [k, n] of [["steer", 0], ["throttle", 3], ["left", 5]] as const) { const from = was[n]!, aim = h[k], by = STEP / (aim * from < 0 || Math.abs(aim) < Math.abs(from) ? HAND.fall : HAND.rise); h[k] = Math.abs(aim - from) <= by ? aim : from + Math.sign(aim - from) * by; }
@@ -397,10 +398,10 @@ export const simulation: Simulation = {
     choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN", "button3"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
     choice("parking-brake", "Parking brake", ["on", "On", ["KeyP", "button2"]], ["off", "Off", ["KeyP", "button2"]]),
     choice("kick-down", "First gear", ["on", "Kick down", ["KeyG", "button0"]], ["off", "By itself"]),
-    { short: "Dig", ...choice("return-to-dig", "Return to dig", ["on", "On", ["KeyO", "Digit1", "button13"]], ["off", "Off"]) },
-    choice("carry", "Carry", ["on", "On", ["Digit2"]], ["off", "Off"]),
-    { short: "Up", ...choice("raise-to-height", "Raise to height", ["on", "On", ["KeyU", "Digit3", "button12"]], ["off", "Off"]) },
-    choice("tip", "Tip", ["on", "On", ["Digit4"]], ["off", "Off"]),
+    { short: "Dig", glyph: "pose-dig", ...choice("return-to-dig", "Return to dig", ["on", "On", ["KeyO", "Digit1", "button13"]], ["off", "Off"]) },
+    { glyph: "pose-carry", ...choice("carry", "Carry", ["on", "On", ["Digit2"]], ["off", "Off"]) },
+    { short: "Up", glyph: "arms-up", ...choice("raise-to-height", "Raise to height", ["on", "On", ["KeyU", "Digit3", "button12"]], ["off", "Off"]) },
+    { glyph: "pose-tip", ...choice("tip", "Tip", ["on", "On", ["Digit4"]], ["off", "Off"]) },
     choice("float", "Float", ["on", "On", ["KeyB"]], ["off", "Off", ["KeyB"]]),
     choice("lever-lock", "Lever lock", ["on", "Locked"], ["off", "Free"]),
     choice("engine", "Engine", ["off", "Engine off", ["Escape"]], ["on", "Runs", ["Escape"]]),
