@@ -126,6 +126,8 @@ export const processPlantPack: WorldPack = {
   inspectionReferences: () => [],
   ...processPlantPackView,
   scenarioConfigSchema: processPlantPackConfigSchema,
+  // A plant is a thing of a power plant's component (common/pwr).
+  plays: { 'power-plant': { as: 'plant' } },
   answers: processPlantAnswers,
   workspaceCapabilities: processPlantWorkspaceCapabilities,
   physicalTargets: describeProcessPlantPhysicalTargets,

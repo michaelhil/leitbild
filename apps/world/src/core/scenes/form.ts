@@ -2,7 +2,7 @@
 // this: the file is turned into a scene, and the scene into what today's compiler reads. It goes when World reads scenes
 // itself. What the form has no place for is refused, naming it, never dropped: a save that does not come back as it was
 // written is refused (stored.ts, formOf), and tests/scene-form.test.ts holds every prepared scene to that.
-import { lineage, player, resolve, type Act, type Answers, type Happening, type Kept, type Library, type Link, type Plugin, type Role, type Scene, type Settings, type Thing, type Value } from '@shared/components'
+import { behind, lineage, player, resolve, type Act, type Answers, type Happening, type Kept, type Library, type Link, type Plugin, type Role, type Scene, type Settings, type Thing, type Value } from '@shared/components'
 
 type Raw = Record<string, any>
 /** The texts told about a scene beside its arrangement: what it teaches, what is said when, and what a study of it
@@ -16,11 +16,11 @@ export interface Texts {
 }
 
 /**
- * What the form is read with: the program's component library and its plugins. A part whose component has a role that
- * one plugin plays (`Plugin.plays`, base roles included) is an item of that plugin, of the type it names, at its
- * position, its other fields its settings. The components of World's other things are named below (PLANT, GRIDS, CAMPUS,
- * ...), each with what its plugin calls it, in toScene and toScenario; any other part is a dispatch unit, call or group
- * of Einsatz. `answers` are what a scene is checked with (faults): the library's and the plugins' together.
+ * What the form is read with: the program's component library and its plugins. A part is played by the one plugin that
+ * plays a role of its component (`Plugin.plays`, base roles included), and a part no plugin plays is refused. It is an
+ * item of that plugin, of the type the plugin calls it, at its position, its other fields its settings; World's own
+ * plugins (OWN) still say their items in words of their own, translated below (PLANT, GRIDS, ...) until World compiles
+ * from the form. `answers` are what a scene is checked with (faults): the library's and the plugins' together.
  */
 export interface FormGiven {
   readonly library: Library
@@ -28,12 +28,14 @@ export interface FormGiven {
   readonly answers: Answers
 }
 
-/** The components of the things whose plugins do not yet say what they play, and the definitions their plugins make
- *  them from: a plant of the reference model, its loops its own setting; the two grids; the campus and the building
- *  drawings; a weather area and probe; a call. */
+/** The components today's items of World's own plugins (OWN) are made into, and the definitions those plugins make them
+ *  from: a plant of the reference model, its loops its own setting; the two grids; the building drawing that stands in a
+ *  plant; a weather area and probe; a call; a group. */
 export const PLANT = { is: 'pwr', model: 'process-plant.pwr.reference' }
 export const GRIDS: Record<string, string> = { 'norway-transmission-grid': 'electric-grid.norway.transmission', 'halden-four-unit-grid': 'electric-grid.halden.four-unit' }
-export const CAMPUS = 'pwr-campus', BUILDING = 'pwr-full-unit', AREA = 'weather-area', PROBE = 'weather-probe', CALL = 'call', GROUP = 'group', STANDARD = 'pwr.standard'
+export const BUILDING = 'pwr-full-unit', AREA = 'weather-area', PROBE = 'weather-probe', CALL = 'call', GROUP = 'group', STANDARD = 'pwr.standard'
+/** World's plugins whose items are said in words of their own, not as a thing is. */
+const OWN = new Set(['process-plant', 'electric-grid', 'weather', 'einsatz', 'physical-layout'])
 /** The dispatch plugin's role of a group (packs/einsatz/groups.ts): a scene's role plays the group itself. */
 const GROUP_ROLE = 'group:'
 /** A plant's loops unless it sets them: its component's. */
@@ -117,7 +119,7 @@ export function toScene(s: Raw, given: FormGiven): { arranged: Scene; texts: Tex
   for (const p of s.packs) {
     if (p.recording) records[p.id] = p.recording
     if (p.runtime) throw new Error(`${p.id}: a choice of runtime has no place`)
-    const plays = given.plugins.find(plugin => plugin.id === p.id && plugin.plays !== undefined)
+    const plays = given.plugins.find(plugin => plugin.id === p.id && plugin.plays !== undefined && !OWN.has(plugin.id))
     if (plays !== undefined) {
       rules[p.id] = p.config ?? {}
       for (const { type, id, label, position, ...set } of p.items ?? []) {
@@ -192,40 +194,47 @@ function toAct({ capabilityId, input }: Raw, name: string, kept: (t: string) => 
   return { tell: what.join('.'), ...(to ? { to } : { by: plugin }), ...some('with', rest) }
 }
 
-const OF: Record<string, string> = { [PLANT.is]: 'process-plant', [CAMPUS]: 'physical-layout', [BUILDING]: 'physical-layout', [AREA]: 'weather', [PROBE]: 'weather', ...Object.fromEntries(Object.keys(GRIDS).map(k => [k, 'electric-grid'])) }
 /** The scenario a scene came from. A drawing is named by its id; the library gives its release when the scene begins. */
 export function toScenario(scene: Scene, texts: Texts, given: FormGiven): Raw {
   const packs: Record<string, Raw> = {}, pack = (id: string) => packs[id] ??= { id, items: [] }
-  const types = scene.types ?? {}, bare = (is: string) => is.endsWith(HERE) ? is.slice(0, -HERE.length) : is, isCall = (is: string) => types[is]?.is === CALL
+  const types = scene.types ?? {}, bare = (is: string) => is.endsWith(HERE) ? is.slice(0, -HERE.length) : is
+  // Things events bring are played as placed ones are.
+  const adds: Record<string, Thing> = Object.assign({}, ...Object.values(scene.events ?? {}).flatMap(e => e.do.flatMap(a => 'add' in a ? [a.add] : [])))
+  /** The plugin that plays a thing of this component or kept setting, and what it calls it; none plays it: refused. */
+  const playedBy = (id: string, is: string) => { const found = playerOf(given, behind(scene, { is }).is); if (found === undefined) throw new Error(`${id}: no plugin here plays ${is}`); return found }
+  const pluginOf = (id: string) => { const t = scene.parts[id] ?? adds[id]; if (t === undefined) throw new Error(`${id}: not a thing of this scene`); return playedBy(id, t.is).player.id }
+  const isCall = (is: string) => playedBy(is, is).as === 'task'
   const at = (t: Thing) => { const a = t.at as { lon: number; lat: number }; return [a.lon, a.lat] }
   const layout = (id: string, t: Thing, members: Value) => pack('physical-layout').items.push({ type: 'site-layout', id, label: t.label, design: { id: t.is }, members, bearing: 0 })
   const used = new Set<string>(), unit = (is: string) => { used.add(is); return bare(is) }, groups: Raw[] = []
   for (const [id, t] of Object.entries(scene.parts)) {
-    const { ...set } = t.set as Raw ?? {}, plugin = OF[t.is] ?? 'einsatz', ref = (x: string) => ({ ref: `${plugin}.${x}` }), put = (x: Raw) => pack(plugin).items.push({ ...x, id, label: t.label })
-    const played = playerOf(given, t.is)
-    if (played !== undefined) { pack(played.player.id).items.push({ type: played.as, id, label: t.label, ...(t.at && { position: at(t) }), ...set }); continue }
-    if (t.is === PLANT.is) { const { loops = loopsOf(given), start, 'start-overrides': overrides, automation = STANDARD, 'cooling-water': coolingWater, ...rest } = set; put({ type: 'plant', location: at(t), model: { ref: PLANT.model, parameters: { loopCount: loops } }, operatingPoint: { ...ref(start), ...overrides }, automation: ref(automation), ...(coolingWater && { coolingWater }), ...rest }) }
-    else if (GRIDS[t.is]) { const { start, 'start-overrides': overrides, automation, ...rest } = set; put({ type: 'grid', location: at(t), model: { ref: GRIDS[t.is] }, operatingPoint: { ...ref(start), ...overrides }, automation: ref(automation), ...rest }) }
-    else if (t.is === AREA) put({ type: 'weather_area', center: at(t), ...set })
-    else if (t.is === PROBE) put({ type: 'weather_probe', point: at(t), ...set })
-    else if (plugin === 'physical-layout') layout(id, t, Object.fromEntries(Object.entries(set.joins as Record<string, { to: string }>).map(([k, x]) => [k, x.to])))
-    else if (isCall(t.is)) put({ type: 'task', template: bare(t.is), position: at(t), ...set })
-    else if (t.is === GROUP) groups.push({ id, label: t.label, ...set })
-    else put({ type: 'unit', unitType: unit(t.is), position: at(t), ...unitWords(set) })
+    const { ...set } = t.set as Raw ?? {}, played = playedBy(id, t.is), plugin = played.player.id
+    const ref = (x: string) => ({ ref: `${plugin}.${x}` }), put = (x: Raw) => pack(plugin).items.push({ ...x, id, label: t.label })
+    if (!OWN.has(plugin)) { pack(plugin).items.push({ type: played.as, id, label: t.label, ...(t.at && { position: at(t) }), ...set }); continue }
+    if (played.as === 'plant') { const { loops = loopsOf(given), start, 'start-overrides': overrides, automation = STANDARD, 'cooling-water': coolingWater, ...rest } = set; put({ type: 'plant', location: at(t), model: { ref: PLANT.model, parameters: { loopCount: loops } }, operatingPoint: { ...ref(start), ...overrides }, automation: ref(automation), ...(coolingWater && { coolingWater }), ...rest }) }
+    else if (played.as === 'grid') { if (!GRIDS[t.is]) throw new Error(`${id}: another grid`); const { start, 'start-overrides': overrides, automation, ...rest } = set; put({ type: 'grid', location: at(t), model: { ref: GRIDS[t.is] }, operatingPoint: { ...ref(start), ...overrides }, automation: ref(automation), ...rest }) }
+    else if (played.as === 'weather_area') put({ type: 'weather_area', center: at(t), ...set })
+    else if (played.as === 'weather_probe') put({ type: 'weather_probe', point: at(t), ...set })
+    else if (played.as === 'site-layout') layout(id, t, Object.fromEntries(Object.entries(set.joins as Record<string, { to: string }>).map(([k, x]) => [k, x.to])))
+    else if (played.as === 'task') put({ type: 'task', template: bare(t.is), position: at(t), ...set })
+    else if (played.as === 'group') groups.push({ id, label: t.label, ...set })
+    else if (played.as === 'unit') put({ type: 'unit', unitType: unit(t.is), position: at(t), ...unitWords(set) })
+    else throw new Error(`${id}: ${plugin} calls it ${played.as}, which it has no item for`)
     for (const [inner, x] of Object.entries(t.parts ?? {})) layout(inner, x, { unit: id })
   }
   const cues = new Map<string, Raw>(), cue = (id: string, at: number, label?: string) => { if (!cues.has(id)) cues.set(id, { id, at: { kind: 'after_scenario_start', seconds: at }, ...(label !== undefined && { title: label }), actions: [] }); return cues.get(id)! }
-  for (const [id, e] of Object.entries(scene.events ?? {})) cue(id, e.at, e.label).actions.push(...e.do.map(a => fromAct(a, is => OF[scene.parts[is]?.is ?? ''] ?? 'einsatz', isCall, unit, bare)))
+  for (const [id, e] of Object.entries(scene.events ?? {})) cue(id, e.at, e.label).actions.push(...e.do.map(a => fromAct(a, pluginOf, isCall, unit, bare)))
   for (const x of texts.says ?? []) cue(x.event, x.at, x.label).actions.splice(x.place, 0, { type: 'show_guidance', guidance: x.guidance })
   const rules = scene.rules as Raw ?? {}, { atmosphere, surface } = scene.conditions as Raw
   if (atmosphere || surface || rules.weather) pack('weather').config = { ...rules.weather, ...(atmosphere && { atmosphere }), ...(surface && { surface }) }
   if (rules['situation-monitor']) pack('situation-monitor').config = rules['situation-monitor']
   for (const id of Object.keys(rules)) pack(id)
-  for (const { id, plays } of given.plugins) if (plays !== undefined && rules[id] !== undefined) pack(id).config = rules[id]
+  for (const { id } of given.plugins) if (!OWN.has(id) && rules[id] !== undefined) pack(id).config = rules[id]
   if (groups.length > 0) pack('einsatz')
   if (packs.einsatz) {
-    const own = Object.entries(types).filter(([, k]) => k.is !== CALL).map(([id, k]) => ({ id: bare(id), is: k.is, ...(k.label !== undefined && { label: k.label }), ...some('set', k.set) }))
-    packs.einsatz.config = { ...rules.einsatz, ...(groups.length > 0 && { groups }), unitTypes: [...own, ...[...used].filter(is => !types[is]).map(is => ({ id: is, is }))], taskTemplates: Object.entries(types).filter(([, k]) => k.is === CALL).map(([id, k]) => ({ id: bare(id), label: k.label, ...k.set as Raw })) }
+    // The kept settings of units are its unit types, those of calls its task templates.
+    const own = Object.entries(types).filter(([id]) => playedBy(id, id).as === 'unit').map(([id, k]) => ({ id: bare(id), is: k.is, ...(k.label !== undefined && { label: k.label }), ...some('set', k.set) }))
+    packs.einsatz.config = { ...rules.einsatz, ...(groups.length > 0 && { groups }), unitTypes: [...own, ...[...used].filter(is => !types[is]).map(is => ({ id: is, is }))], taskTemplates: Object.entries(types).filter(([id]) => isCall(id)).map(([id, k]) => ({ id: bare(id), label: k.label, ...k.set as Raw })) }
   }
   for (const [id, r] of Object.entries(texts.records ?? {})) pack(id).recording = r
   const chosen = (f: (r: Role) => boolean) => Object.fromEntries(Object.entries(scene.roles ?? {}).filter(([, r]) => f(r)))

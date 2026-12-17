@@ -47,6 +47,8 @@ export const physicalLayoutPack: WorldPack = {
     idPrefix: 'layout', defaultItem: { design: { id: pwrShutdownCoolingUnitPhysicalDesignRef.id }, members: {}, bearing: 0 },
     fields: [{ path: ['members', 'unit'], label: 'Owner unit', description: 'Required by a unit Design. Exact member roles are checked when the Scenario is admitted.', control: { kind: 'reference', itemTypes: ['plant'] } }, { path: ['bearing'], label: 'Local north bearing (degrees)', control: { kind: 'number', min: -360, max: 360 } }],
   }] },
+  // A site layout is a thing of a drawing's component: a campus, or the buildings of a unit.
+  plays: { 'site-layout': { as: 'site-layout' } },
   scenario: {
     validateInitialObjects: (objects, _config, _at, _sides, connections) => {
       const layouts = objects.filter(object => object.packId === physicalLayoutPackId).map(object => ({ object, data: physicalLayoutDataSchema.parse(object.packData) }))

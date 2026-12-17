@@ -35,6 +35,8 @@ export const einsatzPack: WorldPack = {
   scenarioConfigSchema: einsatzConfigSchema,
   publishScenarioConfig: publishEinsatzConfig,
   components: [dispatchLibraryRoot],
+  // Its units are things of the dispatch library's base, its calls and groups things of those components.
+  plays: { 'dispatch-unit': { as: 'unit' }, call: { as: 'task' }, group: { as: 'group' } },
   answers: einsatzAnswers,
   authoring: einsatzAuthoring,
   knowledge: { wikiRefs: [{ name: 'Einsatz knowledge', url: '/wiki?path=world%2Fpacks%2Feinsatz%2Findex.md' }], guidance: einsatzGuidance },

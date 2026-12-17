@@ -124,5 +124,6 @@ export const weatherPack: WorldPack = {
   // The runtime's Capabilities (observation/), named here so the main app never loads them; assembly checks they exist.
   observation: { categories: ['weather'], declarations: 'world.weather.observation.declarations', read: 'world.weather.observation.read' },
   components: [join(import.meta.dir, 'weather-library')],
+  plays: { 'weather-area': { as: 'weather_area' }, 'weather-probe': { as: 'weather_probe' } },
   answers: weatherAnswers,
 }

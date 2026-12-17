@@ -25,13 +25,11 @@ const TEST_COMPONENT: Readonly<Record<string, string>> = {
 export const testDispatchLibrary = (): Library => componentLibrary([...testLibrary])
 
 /**
- * These Packs as the tests use them: the Drone Pack plays the tests' drone role, which World's own does not yet, and
- * each brings the tests' library.
+ * These Packs as the tests use them: each brings the tests' library, whose drone is of the role the Drone Pack plays and
+ * which World's own library has no component of yet.
  */
 export const asTested = (packs: ReadonlyArray<WorldPack>): ReadonlyArray<WorldPack> => packs.map(pack =>
-  pack.descriptor.id === dronePack.descriptor.id ? { ...pack, components: testLibrary, plays: { drone: { as: 'drone' } } }
-  : pack.descriptor.id === einsatzPack.descriptor.id ? { ...pack, components: testLibrary }
-  : pack)
+  pack.descriptor.id === dronePack.descriptor.id || pack.descriptor.id === einsatzPack.descriptor.id ? { ...pack, components: testLibrary } : pack)
 
 /** The Drone Pack and the Einsatz Pack as the tests use them (asTested). */
 export const testDronePack: WorldPack = asTested([dronePack])[0]!

@@ -63,6 +63,7 @@ export const electricGridPack: WorldPack = {
     return sum + gridRecordingSeriesCount(gridModelCatalogEntry(data.model.ref).assetCounts, profileId)
   }, 0) },
   scenario: electricGridScenarioSupport,
+  plays: { 'power-grid': { as: 'grid' } },
   answers: electricGridAnswers,
   observation: {
     categories: ['electric-grids'], declarations: gridObservationDeclarationsQuery.capability.id, read: gridObservationReadQuery.capability.id,

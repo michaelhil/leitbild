@@ -901,7 +901,7 @@ export interface WorldPack extends WorldPackView {
   /** The folders of components this Pack brings to the program's component library (packages/components, `read`). */
   readonly components?: ReadonlyArray<string>
   /** The roles it plays, and what it calls a thing of each (packages/components, `Plugin.plays`): a part of a scene whose
-   *  component has one of these roles is an item of this Pack, of that type. */
+   *  component has one of these roles is an item of this Pack, of that type. A part no Pack plays is refused. */
   readonly plays?: Plugin['plays']
   /** What it answers about a scene (packages/components, `Plugin`): the words it adds to a component's settings, what is
    *  wrong with a thing's settings taken together, and what a thing, or the Pack itself, can be told. */
