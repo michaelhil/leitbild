@@ -3553,3 +3553,23 @@ architecture study, in one release ([D-61](20-decisions/decision-log.md#d-61)'s 
   commit passes.
 - The agents' guide, the operating and assessing skills, [remote commands](80-reference/remote-commands.md),
   [the checks](40-method/checks.md), [the tools](80-reference/tools.md) and the pages on the store say so.
+
+## 2026-12-17 · Plan 2b released (a49bb48), seen on the public site
+
+- Released on the owner's "Yes, release it", after a full check without a failure (97 checks, 44 min) and its dry run. Every check
+  that passed for several rooms passes again, "edit and drag path" included. Live at 21:55 UTC as a49bb48; main went from
+  cfdb4f7 to a49bb48 by fast-forward.
+- **The way back, tried before the yes**, on a copy of the live store: plan 2b's start made `scene-3` and left `scene-2` the same in
+  all 40 files; the release before (3663ce9) then read all 13 scenes there, nothing skipped, unreadable or lost. The trial's
+  comparison had first read only 7 of the 40 files (it split folder names with spaces); it was corrected before that run.
+- **The switch.** The release waited until nothing had been saved for 10 minutes (a visitor had changed a scene at 21:39 UTC), then
+  copied `scene-2` beside itself as `scene-2.before-2b` with the service stopped (2 s), and deployed. The site was away twice for a
+  few seconds.
+- **What the first start converted** (its journal line and `scene-3/converted.json`): 13 scenes, 0 named versions, 0 unread,
+  3 things named by their release, 1 source of screen content made a part, 13 copies of a scene's id gone, 20 undo steps gone
+  (19 counted before the yes; the visitor's change added one), 0 assessments of /1, 0 leftovers. Every scene in the live store
+  holds the same things, version and texts as in the trial, but for that visitor's scene, two versions further.
+- Seen from outside, headless and muted: the homepage, the Control room, the rig lab (revision 61, its wall screen showing the
+  quarry) and the visitor's scene open, live, without an error; health says `data: "scene-3"`, nothing unreadable, nothing lost;
+  `version.json` has empty `reads` and `writes`.
+- Not yet tried by a person: several rooms and the undo fix on the public site.
