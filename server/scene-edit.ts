@@ -11,11 +11,10 @@ import { apply } from "../shared/components/src/play.ts";
 import type { Scene } from "../shared/components/src/scene.ts";
 import { aimsOf, reachesOf } from "../shared/person-aims.ts";
 import type { Cabling } from "../shared/room-cabling.ts";
-import { contentShapeOk, type SceneContent } from "../shared/room-content.ts";
+import type { SceneContent } from "../shared/room-content.ts";
 import { editionOf, type RoomPerson } from "../shared/room.ts";
-import { DRAWN, SHOWN } from "../shared/scene-reader.ts";
-import { isAsset as isAssetPart, isPerson as isPersonPart, plain, ROOM, type SceneDoc, type ScenePart, type SceneConnection, type TrayPart } from "../shared/scene.ts";
-import type { Written } from "../shared/scene-form.ts";
+import { DRAWN, SHOWN, type Written } from "../shared/scene-reader.ts";
+import { plain, ROOM, type SceneConnection, type TrayPart } from "../shared/scene.ts";
 
 type Raw = Record<string, any>;
 /** A thing of a command's copy, open to change. */
@@ -23,38 +22,34 @@ export interface OpenThing { is: string; label?: string; at?: At | Earth; set?: 
 export type Table = Record<string, OpenThing>;
 export interface OpenLink { a: End; b: End; by?: string; via?: readonly string[] }
 /** A command's copy of a scene, open to change: what is arranged, and what is told of it (its version and Synergon's texts,
- *  shared/scene-form.ts). */
+ *  shared/scene-reader.ts). */
 export interface Draft {
   arranged: Omit<Scene, "conditions" | "parts" | "connections"> & { conditions: Raw; parts: Table; connections?: Record<string, OpenLink> };
-  told: { version: number; design?: Raw; runs?: Raw; waiting?: { lamps?: Raw; shows?: Raw }; unread?: { content: unknown } };
+  told: { version: number; design?: Raw; runs?: Raw };
 }
 /** A copy of a stored scene, for a command to change. */
 export const draftOf = ({ arranged, told }: Written): Draft => structuredClone({ arranged, told }) as unknown as Draft;
 const full = (x: object | undefined): x is object => x !== undefined && Object.keys(x).length > 0;
 /** A copy as it is stored: no empty settings, parts or tables beside the things, nothing undefined. */
-export function writtenOf({ arranged: { parts, connections, ...arranged }, told: { design, runs, waiting, unread, ...told } }: Draft): Written {
+export function writtenOf({ arranged: { parts, connections, ...arranged }, told: { design, runs, ...told } }: Draft): Written {
   const thing = ({ set, parts: inner, ...t }: OpenThing): OpenThing => ({ ...t, ...(full(set) && { set }), ...(full(inner) && { parts: table(inner) }) });
   const table = (x: Table): Table => Object.fromEntries(Object.entries(x).map(([id, t]) => [id, thing(t)]));
-  const waits = { ...(full(waiting?.lamps) && { lamps: waiting.lamps }), ...(full(waiting?.shows) && { shows: waiting.shows }) };
   return JSON.parse(JSON.stringify({
     arranged: { ...arranged, parts: table(parts), ...(full(connections) && { connections }) },
-    told: { ...told, ...(design && { design }), ...(full(runs) && { runs }), ...(full(waits) && { waiting: waits }), ...(unread && { unread }) },
+    told: { ...told, ...(design && { design }), ...(full(runs) && { runs }) },
   }));
 }
 /** Every thing of the tree, in walk order. */
 function* every(holder: Table): Generator<OpenThing> { for (const t of Object.values(holder)) { yield t; const inner = sub(t); if (inner) yield* every(inner); } }
-/** A setting of each thing `by` names (its lamp, the pictures on its screens) written into the tree: an asset's own; kept for a
- *  thing that is not there (told.waiting, until an undo brings it back); dropped for any other thing. */
+/** A setting of each asset `by` names (its lamp, the pictures on its screens) written into the tree, as the asset's own. The
+ *  commands name only things that are there. */
 function writeEach(d: Draft, key: "light" | "shows", by: Raw) {
   for (const t of every(d.arranged.parts)) if (t.set && key in t.set) delete t.set[key];
-  const waits: Raw = {}, as = key === "light" ? "lamps" : "shows";
   for (const [id, x] of Object.entries(by)) {
     const t = spotOf(d.arranged, id)?.thing;
-    if (!t) waits[id] = x;
-    else if (isAsset(t)) t.set = { ...t.set, [key]: x };
+    if (!t || !isAsset(t)) throw new Error(id + " is no asset of the scene.");
+    t.set = { ...t.set, [key]: x };
   }
-  const { [as]: _, ...rest } = d.told.waiting ?? {};
-  d.told.waiting = { ...rest, ...(full(waits) && { [as]: waits }) };
 }
 /** The lighting written into the scene: daylight, the screens' glow and the lamps are its conditions; the ceiling lights are
  *  the first room's setting, and no other room's; each lamp is its asset's setting. */
@@ -64,15 +59,11 @@ export function writeLighting(d: Draft, { ceiling, parts: lamps = {}, ...light }
   if (room) { const { ceiling: _, ...set } = room.set ?? {}; room.set = { ...set, ...(ceiling && { ceiling }) }; }
   writeEach(d, "light", lamps);
 }
-/** Whether a content block holds only what a scene has a word for: apps and pages, and the screens that show them. */
-const legible = (c: SceneContent) => contentShapeOk(c) && Object.keys(c).every(k => k === "sources" || k === "shows") && Object.values(c.sources).every(s => s.kind === "app" || s.kind === "page");
-/** The screens' content written into the scene: each source a thing of its own (shown.<id>, without a place), what each
- *  screen shows its asset's setting, an app's run told beside it. A block with what a scene has no word for is kept as it
- *  was given (told.unread) and shown nowhere. */
+/** The screens' content written into the scene: each source a thing of its own (shown.<id>, without a place: an app is
+ *  another scene, a page a web page), what each screen shows its asset's setting, an app's run told beside it. */
 export function writeContent(d: Draft, c: SceneContent | undefined) {
   for (const id of Object.keys(d.arranged.parts)) if (id.startsWith(SHOWN)) delete d.arranged.parts[id];
-  delete d.told.runs; delete d.told.unread;
-  if (c !== undefined && !legible(c)) { d.told.unread = { content: c }; writeEach(d, "shows", {}); return; }
+  delete d.told.runs;
   const { sources = {}, shows = {} } = c ?? {}, runs: Raw = {};
   for (const [id, { kind, label, run, ...set }] of Object.entries(sources) as [string, Raw][]) {
     d.arranged.parts[SHOWN + id] = { is: kind === "app" ? "another-scene" : "web-page", label, ...(full(set) && { set }) };
@@ -218,21 +209,4 @@ export function writePerson(scene: { parts: Table }, p: RoomPerson) {
     if (!holder) throw new Error(p.id + " sits at " + parent + ", which is not in the scene.");
     insertAt(holder, p.id, t, parent === undefined ? Object.keys(holder).length : 0);
   }
-}
-
-/** The editions a room document uses: each asset's `is` and each person's `drawn_by`, in walk order. It goes with the room
- *  document (plan 2b, step 3). */
-export function uses(doc: Pick<SceneDoc, "parts">): string[] {
-  const out = new Set<string>();
-  const walk = (holder: Record<string, ScenePart>) => {
-    for (const p of Object.values(holder)) {
-      if (!plain(p)) continue;
-      if (isAssetPart(p)) out.add(p.is);
-      else if (isPersonPart(p) && typeof p.drawn_by === "string") out.add(p.drawn_by);
-      const inner = (p as { parts?: unknown }).parts;
-      if (plain(inner)) walk(inner as Record<string, ScenePart>);
-    }
-  };
-  walk(doc.parts);
-  return [...out];
 }

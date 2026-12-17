@@ -9,15 +9,15 @@ import { newRoom, RoomError, roomCommand, sceneView, type ContentCtx, type RoomR
 import { apply, canonical, difference, edits, faults, things, today, type Answers, type Scene } from "../shared/components/src/index.ts";
 import type { LiveApp } from "../shared/room-content.ts";
 import type { RoomCatalog } from "../shared/room.ts";
-import type { SceneDoc } from "../shared/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
-import { view } from "../shared/scene-view.ts";
+import type { Builds } from "../shared/scene-view.ts";
 import { DRAWN, inPlaces, viewScene, withRoom } from "../shared/scene-reader.ts";
 import { resizeRoom, type RoomPatch } from "../shared/room-shape.ts";
 import { answers } from "../server/scene-answers.ts";
-import { uses } from "../server/scene-edit.ts";
-import { toScene } from "../shared/scene-form.ts";
-import { toDoc, unwritten } from "../server/test-stored.ts";
+import { toDoc, toScene, unwritten, uses, type SceneDoc } from "../server/test-stored.ts";
+
+/** The view of a room document (the tests' way to write a scene by hand). */
+const view = (doc: SceneDoc, builds: Builds) => { const { scene, beside } = toScene(doc); return viewScene(scene, beside, builds); };
 
 const ID = "00000000-0000-4000-8000-0000000000f0";
 let catalog: RoomCatalog;

@@ -226,7 +226,7 @@ function label(x: unknown, where: string): string {
  * Strict (commands, content.set): the block as it will be stored, or a `Refusal` (`{ code: "invalid_content",
  * message, hint }`, which the server turns into a RoomError). Keys are kept as given; page addresses are stored as
  * `embeddable` + `frameAddress` made them; part maps without shows are dropped. Whether the parts and
- * screens exist is the caller's business (shows of missing parts wait).
+ * screens exist is the caller's business (the server refuses a show on a part the scene lacks).
  */
 export function validateContent(c: unknown, ctx: ContentContext): SceneContent {
   if (!plain(c)) throw refuse("content", "must be an object with sources and shows");

@@ -7,7 +7,7 @@ import { check, type Schema } from "../shared/schema.ts";
 import { ASSESSMENT_FORMAT,bindScene,EVALUATOR,evaluateFinding,initialSettings,profiles,runView,
   type AssessmentAttachment,type AssessmentReport,type Binding,type Evidence,type ProfileInfo,type Rule,type RunInputs,type SavedRun,type Settings } from "../shared/assessment.ts";
 import { firstSeated, type RoomCatalog } from "../shared/room.ts";
-import type { Written } from "../shared/scene-form.ts";
+import type { Written } from "../shared/scene-reader.ts";
 import type { SceneView } from "../shared/scene-view.ts";
 import { fields as requireFields } from "./project-package.ts";
 import { parseRoom,RoomError,type RoomWire } from "./room-model.ts";

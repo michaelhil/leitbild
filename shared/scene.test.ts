@@ -1,12 +1,14 @@
-// Synergon's rules of a scene in the one form, those that need no library (formProblems), and the view of a room document.
+// Synergon's rules of a scene in the one form, those that need no library (formProblems), and the view of a scene (written
+// here as a room document, the tests' way: server/test-stored.ts).
 import { describe, expect, test } from "bun:test";
 import type { Scene } from "./components/src/scene.ts";
 import { formProblems } from "./scene-rules.ts";
-import { toScene } from "./scene-form.ts";
 import { viewScene } from "./scene-reader.ts";
-import { catalogBuilds, view } from "./scene-view.ts";
-import { SCENE_FORMAT, type SceneDoc } from "./scene.ts";
+import { catalogBuilds, type Builds } from "./scene-view.ts";
+import { SCENE_FORMAT, toScene, type SceneDoc } from "../server/test-stored.ts";
 import type { PersonState } from "./person-state.ts";
+
+const view = (doc: SceneDoc, builds: Builds) => { const { scene, beside } = toScene(doc); return viewScene(scene, beside, builds); };
 
 const state = (posture = "operating"): PersonState => ({ style: "dressed", sex: "male", tone: "light", glasses: false, headset: false, preset: null, body: {}, posture });
 const digest = (c: string) => c.repeat(64);

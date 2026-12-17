@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Written } from "../shared/scene-form.ts";
+import type { Written } from "../shared/scene-reader.ts";
 import type { SceneView } from "../shared/scene-view.ts";
 import { Browser, type Page } from "./render.ts";
 import { serveRoom } from "./room-serve.ts";

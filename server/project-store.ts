@@ -10,7 +10,7 @@ import { catalogBuilds, type Builds } from "../shared/scene-view.ts";
 import { viewScene } from "../shared/scene-reader.ts";
 import { difference } from "../shared/components/src/play.ts";
 import type { Thing } from "../shared/components/src/scene.ts";
-import type { Written } from "../shared/scene-form.ts";
+import type { Written } from "../shared/scene-reader.ts";
 import { isId } from "./names.ts";
 import { LIMITS } from "./limits.ts";
 import { id, inspectPackage, invalid, makePackage, markdown, name, object, ProjectError, resolvePackage } from "./project-package.ts";
@@ -21,7 +21,7 @@ export interface StoredScene { portableId: string; sourceRevision: number; recor
 export interface LinkTarget { kind:"workspace"|"project"|"scene"; id:string; name:string; path:string; opens:{scene:{id:string;name:string};project:{id:string;name:string};workspace:{id:string;name:string}} }
 interface Location extends ProjectSummary { copiedFrom?:string; dir: string; device: number; inode: number; workspaces: string[] }
 /** Projects written before workspaces existed belong to this one. */
-/** The store's folder under <data>, named for what it holds: scenes in the one form of every program (shared/scene-form.ts),
+/** The store's folder under <data>, named for what it holds: scenes in the one form of every program (shared/scene-reader.ts),
  *  read with the library of today. A store whose files change their kind gets a new name. A literal, never computed. */
 export const STORE = "scene-2";
 export const DEFAULT_WORKSPACE = "00000000-0000-4000-8000-000000000001";
@@ -75,7 +75,7 @@ const fileIds = (dir:string) => {
 const storedText = ({portableId,sourceRevision}:Omit<StoredScene,"record">, record:string) => JSON.stringify({portableId,sourceRevision}).slice(0,-1)+",\"record\":"+record+"}";
 /** The text of a scene file: its record as stored (storedRecord), under its portable id at its source revision. */
 export const sceneFile = (head:Omit<StoredScene,"record">, record:RoomRecord, text=storedRecord(record).text) => storedText(head,text);
-/** The text of a named version's file: its id, its name and the scene as a scene file holds it (shared/scene-form.ts). */
+/** The text of a named version's file: its id, its name and the scene as a scene file holds it (shared/scene-reader.ts Written). */
 export const versionFile = (v:{id:string;name:string}, {arranged,told}:Written) => JSON.stringify({id:v.id,name:v.name,arranged,told});
 /** A stored scene as a package, a named version and compare take it: under its portable id, at its source revision. */
 const portable = ({record:{arranged,told},portableId,sourceRevision}:StoredScene):Written => ({arranged:{...arranged,id:portableId},told:{...told,version:sourceRevision}});

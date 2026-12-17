@@ -9,11 +9,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
-import { written } from "../shared/scene-form.ts";
 import { hasRole } from "../shared/room.ts";
 import { NEXT_DOOR_DEPTH, openingLabel } from "../shared/room-shape.ts";
-import type { SceneDoc } from "../shared/scene.ts";
-import { unwritten, viewOf } from "./test-stored.ts";
+import { unwritten, viewOf, written, type SceneDoc } from "./test-stored.ts";
 import { createViewingCheck } from "./assess.ts";
 import { bindScene } from "../shared/assessment.ts";
 

@@ -5,15 +5,15 @@ import { limitViolation, type JointValue } from "../shared/pose.ts";
 import { doorClearance, footprint } from "../shared/room-geometry.ts";
 import { clean, NEXT_DOOR_DEPTH, nullWithoutRule, openingLabel, resizeRoom, ROOM_RULES, roomShape, roomWalls, shapeProblems, wallWords, type RoomPatch } from "../shared/room-shape.ts";
 import { inNames, inPlaces, roomHolding, viewScene, withRoom, type RoomView } from "../shared/scene-reader.ts";
-import { FLOOR, PART_ID, plain, PART_ID_MAX, partKind, reserved, room as roomOf, ROOM, SCENE_FORMAT, wallId, type AssetPart, type RoomPart, type SceneDoc, type SceneConnection, type TrayPart, type WorkstationPart } from "../shared/scene.ts";
+import { FLOOR, PART_ID, plain, PART_ID_MAX, reserved, ROOM, wallId, type RoomPart, type SceneConnection, type TrayPart } from "../shared/scene.ts";
 import { ends, IDENTITY, relative, tree, type At } from "../shared/components/src/place.ts";
 
 import { answers } from "./scene-answers.ts";
-import { written, type Written } from "../shared/scene-form.ts";
+import type { Written } from "../shared/scene-reader.ts";
 import { faults, SCENE, type Scene } from "../shared/components/src/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
 import { catalogBuilds, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
-import { assetThing, cableWay, cablingIn, draftOf, firstRoom, foldedIds, held, idOfKey, isAsset, keyOf, linkOf, ownAims, poseOf, setEdition, setPose, spotOf, takeAway, trayClash, writeContent, writeLighting, writePerson, writtenOf,
+import { assetThing, cableWay, cablingIn, draftOf, firstRoom, foldedIds, held, idOfKey, insertAt, isAsset, keyOf, linkOf, ownAims, poseOf, setEdition, setPose, spotOf, takeAway, trayClash, writeContent, writeLighting, writePerson, writtenOf,
   type Draft, type OpenThing } from "./scene-edit.ts";
 import { cameOrWent, inTheWay, isBack, standing, takeBack, undoable as free, wayBack, type Back } from "./scene-back.ts";
 import { operatorFields,type OperatorPatch } from "../shared/room-person.ts";
@@ -99,34 +99,27 @@ export interface RoomWire { id: string; args?: unknown; expectedVersion?: unknow
 export type RoomTemplate = "demo" | "small" | "empty";
 export function newRoom(id: string, name: string, catalog: RoomCatalog, template: RoomTemplate = "empty"): RoomRecord {
   const E = SCENE_NUMBERS.empty_room;
-  const furnished: Furnished = template === "small" ? smallRoom(catalog) : template === "demo" ? controlRoom(catalog)
+  const f: Furnished = template === "small" ? smallRoom(catalog) : template === "demo" ? controlRoom(catalog)
     : { room: boxRoom(E.size, E.height, E.door, E.window), assets: [], people: [] };
-  const doc = furnishedDoc(id, name, furnished);
-  if (template === "demo") for (const [id, label, desk, seat] of demoWorkstations()) workstationOf(doc, id, label, desk, seat);
+  // the room and its walls first, the assets, then the trays at the end of the root, the cables as connections and the
+  // raised floor on the room
+  if (f.cabling?.raised_floor) f.room.raised_floor = { void: f.cabling.raised_floor.void };
+  const bare: Scene = { format: SCENE, id, label: name, conditions: {}, parts: { [ROOM]: { is: ROOM, at: { pos: [0, 0, 0] } } } };
+  const d = draftOf({ arranged: withRoom(bare, ROOM, f.room), told: { version: 0 } });
+  for (const i of f.assets) d.arranged.parts[i.id] = assetThing(editionOf(i.release), i.label, { pos: [i.x, i.y, 0], turn: i.yaw, frame: FLOOR }, { ...i.pose });
+  for (const [tray, t] of Object.entries(f.cabling?.trays ?? {})) d.arranged.parts[tray] = cableWay(structuredClone(t));
+  const links = Object.entries(f.cabling?.connections ?? {});
+  if (links.length) d.arranged.connections = Object.fromEntries(links.map(([w, c]) => [w, linkOf(structuredClone(c))]));
+  if (f.lighting) writeLighting(d, structuredClone(f.lighting));
+  if (template === "demo") for (const [id, label, desk, seat] of demoWorkstations()) workstationOf(d.arranged.parts, id, label, desk, seat);
   // each seated person in its seat and the standing ones at the root (writePerson)
-  const d = draftOf(written(doc));
-  for (const p of furnished.people) writePerson(d.arranged, p);
+  for (const p of f.people) writePerson(d.arranged, p);
   return recordOf(writtenOf(d), []);
 }
-/** What a template furnishes, before it is written into a scene of parts: the room part, the placed assets and the people in
- *  the view's shapes, the cabling in the tree's words (planConnections works on it), and the lighting when not the default. */
+/** What a template furnishes, before it is written into a scene: the room part, the placed assets and the people in the
+ *  view's shapes, the cabling in the cabling layer's words (planConnections works on it), and the lighting when not the
+ *  default. */
 interface Furnished { room: RoomPart; assets: AssetPlace[]; people: RoomPerson[]; cabling?: Cabling; lighting?: RoomLighting }
-/** A template's scene of parts but its people: the room, its assets at the root, the trays at the root, the cables as
- *  connections and the raised floor on the room. */
-function furnishedDoc(id: string, name: string, f: Furnished): SceneDoc {
-  const doc: SceneDoc = { format: SCENE_FORMAT, id, name, version: 0, parts: { [ROOM]: f.room } };
-  for (const i of f.assets) doc.parts[i.id] = { is: editionOf(i.release), label: i.label, at: { pos: [i.x, i.y, 0], turn: i.yaw, frame: FLOOR }, pose: { ...i.pose } } satisfies AssetPart;
-  if (f.cabling) writeTemplateCabling(doc, f.cabling);
-  if (f.lighting) doc.lighting = structuredClone(f.lighting);
-  return doc;
-}
-/** A template's cabling written into its scene of parts: the trays at the end of the root, the connections, the room's
- *  raised floor. */
-function writeTemplateCabling(doc: SceneDoc, c: Cabling) {
-  if (c.raised_floor) roomOf(doc)!.raised_floor = { void: c.raised_floor.void };
-  for (const [id, t] of Object.entries(c.trays)) doc.parts[id] = structuredClone(t);
-  if (Object.keys(c.connections).length) doc.connections = structuredClone(c.connections);
-}
 /** A room part with a wall part for each side of its outline (wall-0 … wall-<n-1>, counter-clockwise from the first
  *  corner; the rectangle's from the south-west), no openings yet. */
 function bareRoom(width: number, depth: number, height: number, outline?: [number, number][]): RoomPart {
@@ -153,18 +146,18 @@ const demoWorkstations = () => [["workstation-a", "Workstation A", "desk-a", "ch
  *  where the desk stands (its place and turn), the desk at its origin, the chair where it stood, taken into the
  *  workstation's frame by the inverse of compose (DESIGN-v6 section 1, m1). Nothing when the room lacks either (a library
  *  without them). */
-function workstationOf(doc: SceneDoc, id: string, label: string, deskId: string, seatId: string) {
-  const desk = doc.parts[deskId], seat = doc.parts[seatId];
-  if (!desk || !seat || partKind(desk) !== "asset" || partKind(seat) !== "asset") return;
-  const d = desk as AssetPart, c = seat as AssetPart, at = { pos: d.at.pos, turn: d.at.turn ?? 0 };
-  const local = relative(at, { pos: c.at.pos, turn: c.at.turn ?? 0 }), index = Object.keys(doc.parts).indexOf(deskId);
-  const entries = Object.entries(doc.parts).filter(([k]) => k !== deskId && k !== seatId);
-  const ws: WorkstationPart = { kind: "workstation", label, at: { pos: [at.pos[0], at.pos[1], 0], turn: at.turn }, parts: {
+function workstationOf(parts: Record<string, OpenThing>, id: string, label: string, deskId: string, seatId: string) {
+  const d = parts[deskId], c = parts[seatId];
+  if (!d || !c || !isAsset(d) || !isAsset(c)) return;
+  const [deskAt, seatAt] = [d.at, c.at] as At[], at = { pos: deskAt!.pos, turn: deskAt!.turn ?? 0 };
+  const local = relative(at, { pos: seatAt!.pos, turn: seatAt!.turn ?? 0 });
+  const ws: OpenThing = { is: "workstation", label, at: { pos: [at.pos[0], at.pos[1], 0], turn: at.turn }, parts: {
     [deskId]: { ...d, at: { pos: [0, 0, 0], frame: FLOOR } },
     [seatId]: { ...c, at: { pos: [local.pos[0], local.pos[1], 0], turn: local.turn, frame: FLOOR } },
   } };
-  entries.splice(index, 0, [id, ws]);
-  doc.parts = Object.fromEntries(entries);
+  delete parts[seatId];
+  insertAt(parts, id, ws, Object.keys(parts).indexOf(deskId));
+  delete parts[deskId];
 }
 // The furnished rooms find what they place by its roles (assets/library.toml), never by an asset's name: the first current
 // edition that states the role, in the library's order (the editions table, server/room-library.ts).
@@ -1182,11 +1175,7 @@ const round = (n: number) => Math.round(n * 1000) / 1000;
 function contentList(scene: SceneView, catalog: RoomCatalog, ctx: ContentCtx, part?: string) {
   const c = readable(scene), now = Date.now();
   let items = scene.assets, only: string | undefined;
-  if (part !== undefined) {
-    // A removed part's id still answers with its waiting shows.
-    if (c.shows[part] && !scene.assets.some(i => i.id === part)) { items = []; only = part; }
-    else { const i = getAsset(scene, catalog, part); items = [i]; only = i.id; }
-  }
+  if (part !== undefined) { const i = getAsset(scene, catalog, part); items = [i]; only = i.id; }
   const fresh = [...ctx.seen.values()].filter(v => now - v.at < LIVE.seenTtlMs);
   const uses = (id: string) => allShows(c).filter(s => s.show.source === id).length;
   const screens = items.flatMap(i => surfacesOf(catalog, i).map(s => {
@@ -1336,8 +1325,10 @@ function contentEdit(draft: Draft, v: SceneView, catalog: RoomCatalog, wire: Roo
       catch (e) { if (e instanceof Refusal) throw new RoomError(e.code, e.message, e.hint); throw e; }
       for (const { part, screen } of allShows(next)) {
         const i = v.assets.find(x => x.id === part), surface = i && surfacesOf(catalog, i).find(s => s.screen === screen);
+        // what a screen shows is its asset's setting: a screen of an asset the scene does not hold shows nothing anywhere
+        if (!i) throw new RoomError("unknown_part", "The scene has no asset " + part + " to show " + screen + " on.", contentHint);
         const why = surface && screenWhy(surface);
-        if (i && why) throw notOffered(i, screen, why);
+        if (why) throw notOffered(i, screen, why);
       }
       return { content: store(draft, next) ?? null, waiting: waitingShows(v, catalog, next) };
     }

@@ -6,8 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
-import { unwritten, viewOf } from "./test-stored.ts";
-import { written } from "../shared/scene-form.ts";
+import { unwritten, viewOf, written, type AssetPart, type WorkstationPart } from "./test-stored.ts";
 import { unpacked } from "./project-package.ts";
 import { createViewingCheck } from "./assess.ts";
 import { freePlace } from "./room-place.ts";
@@ -17,7 +16,6 @@ import { insideRoom, roomWalls } from "../shared/room-shape.ts";
 import type { RoomCatalog, AssetPlace } from "../shared/room.ts";
 import { deskOf, sitAround } from "../shared/room-sit.ts";
 import { doorOf, windowOf } from "../shared/scene-view.ts";
-import type { AssetPart, WorkstationPart } from "../shared/scene.ts";
 
 // a build folder inside a folder of the test's own: the library keeps earlier editions in library-archive/ beside the build folder,
 // which was the Mac's temp folder itself here, shared by every checkout (56 editions, 845 MB on 2026-12-02; T-01)

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { bindScene,evaluateFinding,initialSettings,runView,type AssessmentAttachment,type Rule,type RunInputs } from "../shared/assessment.ts";
 import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.ts";
-import type { Written } from "../shared/scene-form.ts";
+import type { Written } from "../shared/scene-reader.ts";
 import { assessmentCommand,evaluate,parseAssessmentRules,validateAssessmentAttachment } from "./assessment.ts";
 import { newRoom } from "./room-model.ts";
 import { draftOf, writtenOf } from "./scene-edit.ts";

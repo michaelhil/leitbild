@@ -2,9 +2,8 @@
 // scene names editions only and is read with the library of today: what a release gives a new name (was) gets it wherever the
 // scene says it, a number beyond a new limit is set to the limit, and what a component no longer has goes, and is said.
 import { answers } from "./scene-answers.ts";
-import { toScene, written } from "../shared/scene-form.ts";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { followDoc, openFile, saveFile, toDoc, unpack, unwritten, viewOf } from "./test-stored.ts";
+import { isPerson, openFile, saveFile, toScene, unpack, unwritten, uses, viewOf, written, type AssetPart, type PersonPart, type SceneDoc, type ScenePart } from "./test-stored.ts";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,11 +11,10 @@ import { faults, today, open } from "../shared/components/src/index.ts";
 import { editionOf, sceneReleases, type RoomCatalog } from "../shared/room.ts";
 import { createRoomApi } from "./room-api.ts";
 import { follow, followed } from "./scene-today.ts";
-import { uses } from "./scene-edit.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
 import { editionRelease, editions, loadRoomLibrary } from "./room-library.ts";
 import { HISTORY_CLEARED, newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord } from "./room-model.ts";
-import { isPerson, type AssetPart, type PersonPart, type SceneConnection, type SceneDoc, type ScenePart } from "../shared/scene.ts";
+import type { SceneConnection } from "../shared/scene.ts";
 import { openEditions } from "./room-releases.ts";
 
 type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
@@ -132,38 +130,38 @@ describe("read with the library of today", () => {
   const at = "2026-12-16T09:00:00.000Z";
   test("a rename through was is followed: the adjustment, the screen, the looks and the cables, each said; the scene still names its editions", () => {
     const { catalog, pin } = renamed(), { scene, wall } = holding(), before = structuredClone(scene);
-    const f = followDoc(scene, catalog), v = viewOf(written(f.doc), catalog);
+    const f = followed(written(scene), catalog), v = viewOf(f.written, catalog);
     const now = v.byId.get(wall)!;
     expect([now.release, now.pose]).toEqual([pin, { J_lift: 0.1 }]);
-    expect(f.doc.content!.shows![wall]).toEqual({ S_display: { source: "page" } });
+    expect(f.written.arranged.parts[wall]!.set!.shows).toEqual({ S_display: { to: "shown.page" } });
     expect(v.people.find(p => p.stand)!.stand!.aims!.look).toEqual({ part: wall, member: "S_display" });
-    expect([ends(scene.connections, wall), ends(f.doc.connections, wall)]).toEqual([["D_port_power", "D_port_video"], ["D_power_in", "D_video_in"]]);
+    expect([ends(scene.connections, wall), ends(f.written.arranged.connections as never, wall)]).toEqual([["D_port_power", "D_port_video"], ["D_power_in", "D_video_in"]]);
     const t = today(toScene(scene).scene, answers(catalog));
     for (const [was, is] of [["S_screen", "S_display"], ["D_port_power", "D_power_in"], ["D_port_video", "D_video_in"], ["J_mount_height", "J_lift"]])
       expect([was, t.renamed.some(x => x.includes(was + " is " + is))]).toEqual([was, true]);
-    expect([f.lost, uses(f.doc).sort()]).toEqual([[], uses(scene).sort()]);
+    expect([f.lost, uses(unwritten(f.written)).sort()]).toEqual([[], uses(scene).sort()]);
     // the scene it came from is as it was, and reading again changes nothing
     expect((partAt(scene.parts, wall) as AssetPart).pose).toEqual({ J_mount_height: 0.1 });
     expect(scene).toEqual(before);
-    expect(followDoc(f.doc, catalog).doc).toBe(f.doc);
+    expect(followed(f.written, catalog).written).toBe(f.written);
     // the same for a stored record with its undo history (what a round writes): a second follow changes nothing
     const once = follow(recordOf(written(scene), []), catalog, at), twice = follow(once, catalog, at);
     expect([once.told.version, twice === once]).toEqual([scene.version + 1, true]);
   });
   test("a number beyond a limit of today is set to the limit and said; the scene breaks no rule, and reading it again changes nothing", () => {
     const { catalog } = renamed(), { scene } = holding(); (Object.values(scene.parts).find(p => (p as AssetPart).pose?.J_mount_height !== undefined) as AssetPart).pose = { J_mount_height: 9 };
-    const f = followDoc(scene, catalog), { scene: form, beside } = toScene(scene), t = today(form, answers(catalog));
-    expect(toDoc(t.scene, beside)).toEqual(f.doc);
+    const f = followed(written(scene), catalog), { scene: form } = toScene(scene), t = today(form, answers(catalog));
+    expect(t.scene).toEqual(f.written.arranged);
     expect(faults(t.scene, answers(catalog))).toEqual([]);
-    expect([t.limited.length > 0, f.lost, followDoc(f.doc, catalog).doc === f.doc]).toEqual([true, [], true]);
+    expect([t.limited.length > 0, f.lost, followed(f.written, catalog).written === f.written]).toEqual([true, [], true]);
   });
   test("what is gone without an earlier name goes, all of it and nothing else, and each is said", () => {
-    const { catalog } = renamed(false), { scene, wall } = holding(), f = followDoc(scene, catalog), { scene: form } = toScene(f.doc), t = today(toScene(scene).scene, answers(catalog));
+    const { catalog } = renamed(false), { scene, wall } = holding(), f = followed(written(scene), catalog), form = f.written.arranged, t = today(toScene(scene).scene, answers(catalog));
     expect(faults(form, answers(catalog))).toEqual([]);
-    for (const n of ["J_mount_height", "S_screen"]) { expect(f.lost.some(x => x.includes(n))).toBe(true); expect(JSON.stringify(f.doc.parts[wall] ?? {})).not.toContain(n); }
-    expect([t.renamed, t.limited, uses(f.doc).sort()]).toEqual([[], [], uses(scene).sort()]);
-    expect(Object.keys(f.doc.parts)).toEqual(Object.keys(scene.parts));
-    expect(f.lost.filter(x => x.startsWith("connection")).length).toBe(Object.keys(scene.connections!).length - Object.keys(f.doc.connections!).length);
+    for (const n of ["J_mount_height", "S_screen"]) { expect(f.lost.some(x => x.includes(n))).toBe(true); expect(JSON.stringify(form.parts[wall] ?? {})).not.toContain(n); }
+    expect([t.renamed, t.limited, uses(unwritten(f.written)).sort()]).toEqual([[], [], uses(scene).sort()]);
+    expect(Object.keys(unwritten(f.written).parts)).toEqual(Object.keys(scene.parts));
+    expect(f.lost.filter(x => x.startsWith("connection")).length).toBe(Object.keys(scene.connections!).length - Object.keys(form.connections!).length);
   });
   // the owner's rule (2026-12-10): a scene the library of today changes takes it as one revision whose undo history begins there
   test("a stored scene the library changes takes it as one revision that clears its undo history and says why; undo answers nothing to undo; one it does not change keeps it", () => {

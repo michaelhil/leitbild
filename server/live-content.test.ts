@@ -18,8 +18,7 @@ import { roomToolList } from "../shared/room-commands.ts";
 import { describeChange, refreshed } from "../tools/live-apps.ts";
 import type { AssetPlace } from "../shared/room.ts";
 import { Refusal } from "../shared/schema.ts";
-import { written } from "../shared/scene-form.ts";
-import { unwritten } from "./test-stored.ts";
+import { unwritten, written } from "./test-stored.ts";
 import {
   appPage, appRunId, distribute, embeddable, frameAddress, LIVE, orderScreens, screenWhy, validateContent,
   type AddressPolicy, type ContentContext, type LiveApp, type LiveApps, type SurfaceInfo,
@@ -570,14 +569,16 @@ describe("content.move, content.clear, content.restart", () => {
 describe("content.set", () => {
   const block = (key = "k3m7q2w7x5") => ({
     sources: { "process-one": { kind: "app", app: "fixture-app", item: "process-one", label: "Process one", run: { key } } },
-    shows: { "desk-a": { S_big_screen_L: { source: "process-one", view: "map" } }, "gone-desk": { S_screen: { source: "process-one", view: "grid" } } },
+    shows: { "desk-a": { S_big_screen_L: { source: "process-one", view: "map" } } },
   });
-  test("needs expectedVersion; a stale version is refused; keys are kept; missing parts wait", () => {
+  test("needs expectedVersion; a stale version is refused; keys are kept; a show on a part the scene lacks is refused", () => {
     const d = demo();
     expect(d.refused("content.set", { content: block() })).toMatchObject({ code: "invalid_args", message: "content.set needs expectedVersion" });
+    const gone = { ...block(), shows: { ...block().shows, "gone-desk": { S_screen: { source: "process-one", view: "grid" } } } };
+    expect(d.refused("content.set", { content: gone }, 0)).toMatchObject({ code: "unknown_part", message: expect.stringContaining("gone-desk") });
     const r = d.run("content.set", { content: block() }, 0);
     expect(keyOf(d, "process-one")).toBe("k3m7q2w7x5");
-    expect(r.waiting).toEqual([{ part: "gone-desk", screen: "S_screen", source: "process-one" }]);
+    expect(r.waiting).toEqual([]);
     d.run("content.clear", { part: "desk-a", screen: "S_big_screen_L" });
     expect(d.refused("content.set", { content: block() }, 1).code).toBe("stale");
   });

@@ -1,5 +1,5 @@
 // Validate the whole archive before opening its destination folder. A package carries a project's scenes and named versions
-// in the form they are stored in (shared/scene-form.ts) and its saved runs, and no component: each scene and named version is
+// in the form they are stored in (shared/scene-reader.ts Written) and its saved runs, and no component: each scene and named version is
 // read on import as a stored scene is (parseRoom), then with the library of the receiving installation (followed), which
 // takes out what it does not have and says so.
 import {
@@ -12,7 +12,7 @@ import {
 } from "../shared/project.ts";
 import { faults, SCENE } from "../shared/components/src/scene.ts";
 import type { RoomCatalog } from "../shared/room.ts";
-import type { Written } from "../shared/scene-form.ts";
+import type { Written } from "../shared/scene-reader.ts";
 import { draftView, parseRoom, validateAsset, validatePeople } from "./room-model.ts";
 import { followed } from "./scene-today.ts";
 import { cleanName, isId } from "./names.ts";
@@ -56,7 +56,7 @@ function array(value: unknown, max: number, desc: string): unknown[] {
   return value;
 }
 const newer = (what: string) => new ProjectError("newer_format", "A scene has fields this installation does not know (" + what + "): it was made by a newer Synergon.", "Update this installation, then try again.");
-/** What is told about a scene beside its arrangement (shared/scene-form.ts Beside): its revision, its design decisions and
+/** What is told about a scene beside its arrangement (shared/scene-reader.ts Told): its revision, its design decisions and
  *  its apps' runs. Nothing else: a package holds nothing an earlier release left beside a scene. */
 const TOLD = ["version"], TOLD_OPTIONAL = ["design", "runs"];
 /** A scene or named version of the project file, checked without the library: what a newer release would write is refused as

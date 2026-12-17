@@ -7,7 +7,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { today, type Scene, type Thing, type Things } from "../shared/components/src/index.ts";
 import { SEATED, STANDING, type RoomCatalog, type RoomPerson, type RoomRelease } from "../shared/room.ts";
-import type { Written } from "../shared/scene-form.ts";
+import type { Written } from "../shared/scene-reader.ts";
 import { catalogBuilds } from "../shared/scene-view.ts";
 import { draftView, HISTORY_CLEARED, recordOf, type RoomRecord } from "./room-model.ts";
 import { answers } from "./scene-answers.ts";

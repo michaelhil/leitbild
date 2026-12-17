@@ -1,6 +1,6 @@
 import { doorClearance, doorJambs } from "./room-geometry.ts";
 import { firstSeated, roomPoint, type RoomCatalog, type RoomPoint, type RoomRef, type RoomRelease } from "./room.ts";
-import type { Written } from "./scene-form.ts";
+import type { Written } from "./scene-reader.ts";
 import { catalogBuilds, type SceneView } from "./scene-view.ts";
 import { roomHolding, viewScene } from "./scene-reader.ts";
 

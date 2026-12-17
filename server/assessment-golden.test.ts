@@ -30,7 +30,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { AssessmentAttachment, Evidence, Settings } from "../shared/assessment.ts";
 import type { RoomCatalog } from "../shared/room.ts";
-import type { Written } from "../shared/scene-form.ts";
+import type { Written } from "../shared/scene-reader.ts";
 import { assessmentCommand, evaluate, validateAssessmentAttachment } from "./assessment.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom } from "./room-model.ts";

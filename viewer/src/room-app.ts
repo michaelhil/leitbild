@@ -17,7 +17,7 @@ import { cctColour } from '../../shared/light-colour.ts';
 import { effectiveLighting, hasRole, PERSON_SELECTION, ROOM_PEOPLE_MAX, seatedAt, type AssetPlace, type RoomJoint, type RoomLighting, type RoomPerson, type RoomPoint, type RoomRef, type RoomRelease } from '../../shared/room.ts';
 import { catalogBuilds, type SceneView } from "../../shared/scene-view.ts";
 import { inPlaces, viewScene, withRoom, type RoomView } from "../../shared/scene-reader.ts";
-import type { Written } from "../../shared/scene-form.ts";
+import type { Written } from "../../shared/scene-reader.ts";
 import { footprint } from '../../shared/room-geometry.ts';
 import { clean, generatedNumber, insideRoom, openingLabel, resizeRoom, ROOM_RULES, roomArea, roomMinimum, ruleThickness, wallEndWords, wallWords, type RoomPatch, type ShapeOpening, type ShapeWall } from '../../shared/room-shape.ts';
 import { compose } from '../../shared/components/src/place.ts';

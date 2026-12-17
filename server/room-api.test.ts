@@ -4,11 +4,10 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.ts";
-import type { SceneDoc } from "../shared/scene.ts";
 import { createRoomApi } from "./room-api.ts";
 import { draftView, ROOM_HISTORY } from "./room-model.ts";
-import { written, type Written } from "../shared/scene-form.ts";
-import { unpack } from "./test-stored.ts";
+import type { Written } from "../shared/scene-reader.ts";
+import { unpack, written, type SceneDoc } from "./test-stored.ts";
 
 const station: RoomRelease = {
   id: "desk@1#aaa", label: "Fixture station", asset: "desk", version: "1", digest: "aaa",

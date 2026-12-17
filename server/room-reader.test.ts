@@ -2,15 +2,15 @@
 // exports, imports, compares and replays its assessments, although no command of this release writes `content`.
 // Records with `content` are made by hand here, as a later release would write them.
 import { testEditions } from "./test-editions.ts";
-import { inForm, openFile, repack, unpack, unwritten, viewOf } from "./test-stored.ts";
-import { written, type Written } from "../shared/scene-form.ts";
+import { inForm, openFile, repack, unpack, unwritten, viewOf, written, type SceneDoc } from "./test-stored.ts";
+import type { Written } from "../shared/scene-reader.ts";
 import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.ts";
 import { contentShapeOk, LIVE, type SceneContent } from "../shared/room-content.ts";
-import { FLOOR, type SceneDoc } from "../shared/scene.ts";
+import { FLOOR } from "../shared/scene.ts";
 import { createRoomApi } from "./room-api.ts";
 import { newRoom, parseRoom, recordOf, storedRecord, roomCommand, type RoomRecord } from "./room-model.ts";
 import { unpacked } from "./project-package.ts";
@@ -119,7 +119,7 @@ test("a record with a content entry and an entry of a newer release: content und
   for (const more of [{ before: blockA }, { back: { edits: "x" } }]) expect((roomCommand(parseRoom(storedRecord(recordOf(written({ ...scene, version: 1 }), [{ version: 1, command: "x", key: "content", ...more }] as unknown as RoomRecord["history"])).text, catalog.editions), catalog, { id: "state" }).result as { undoable: number[] }).undoable).toEqual([]);
 });
 
-test("a scene with a malformed content block opens, edits and keeps the block; a strict reader refuses it", async () => {
+test("a malformed content block is no content; a project file's scene that keeps one unread is refused", async () => {
   expect(contentShapeOk(blockA)).toBe(true);
   expect(contentShapeOk(blockB)).toBe(true);
   for (const bad of [null, [], "x", { sources: {} }, { sources: [], shows: {} }, { sources: {}, shows: "all" }]) expect(contentShapeOk(bad)).toBe(false);
@@ -129,19 +129,9 @@ test("a scene with a malformed content block opens, edits and keeps the block; a
   expect(contentShapeOk(cyclic)).toBe(false);
   // unknown keys and kinds are kept
   expect(contentShapeOk({ sources: { s: { kind: "model", what: 1 } }, shows: {}, share: "later" })).toBe(true);
-
-  const at = installation(), { ws } = await litScene(at);
+  // a scene says what its screens show in things and their settings, so a block it has no word for is kept nowhere; a
+  // project file's scene holds nothing an earlier release left beside it: content kept unread is refused
   const malformed = { sources: "not a map", shows: 3 };
-  at.writeContent(ws, malformed);
-  const opened = await at.state(ws);
-  expect(opened.content as unknown).toEqual(malformed);
-  expect(opened.lighting?.ceiling.countX).toBe(4);
-  await at.room(ws, "parts.move", { part: "display", x: 3 });
-  expect((await at.state(ws)).content as unknown).toEqual(malformed);
-  expect((await at.room(ws, "undo")).undone).toBe(opened.version + 1);
-  expect((await at.room(ws, "undo")).undone).toBe(opened.version);
-  expect("content" in (await at.state(ws))).toBe(false);
-  // a project file's scene holds nothing an earlier release left beside it: content kept unread is refused
   const { arranged, told } = newRoom("7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f71", "Reader", catalog);
   expect(() => unpacked(arranged, { ...told, unread: { content: malformed } })).toThrow('("unread")');
 });

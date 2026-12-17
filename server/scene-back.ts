@@ -3,14 +3,14 @@
 // no later one stands on it; what comes back comes last in the order of things, which says nothing.
 import { apply, edits, free, standsOn, touched, type Touched } from "../shared/components/src/play.ts";
 import type { Edit } from "../shared/components/src/scene.ts";
-import type { Beside, Written } from "../shared/scene-form.ts";
+import type { Told, Written } from "../shared/scene-reader.ts";
 import { plain } from "../shared/scene.ts";
 
 type Table = Record<string, unknown>;
-/** "told": what is said about the scene beside it (design decisions, runs, what waits), by table and name; null takes it out. */
+/** "told": what is said about the scene beside it (design decisions, runs), by table and name; null takes it out. */
 export interface Back { readonly edits: readonly Edit[]; readonly told?: Readonly<Record<string, Table>>; readonly touched: Touched }
 
-const tables = (b: Beside): Record<string, Table> => ({ design: b.design ?? {}, runs: b.runs ?? {}, lamps: b.waiting?.lamps ?? {}, shows: b.waiting?.shows ?? {}, unread: { ...b.unread } });
+const tables = (b: Told): Record<string, Table> => ({ design: b.design ?? {}, runs: b.runs ?? {} });
 const full = (t: Table | undefined) => t !== undefined && Object.keys(t).length > 0;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -25,9 +25,8 @@ export function takeBack({ arranged, told: { version, ...texts } }: Written, bac
   // copies of the tables: the scene taken back from is a stored record's, and stays as it was
   const t = Object.fromEntries(Object.entries(tables({ version, ...texts })).map(([k, x]) => [k, { ...x }]));
   for (const [k, x] of Object.entries(back.told ?? {})) for (const [n, v] of Object.entries(x)) if (v === null) delete t[k]![n]; else t[k] = { ...t[k], [n]: v };
-  const { design, runs, lamps, shows, unread } = t, waiting = { ...(full(lamps) && { lamps }), ...(full(shows) && { shows }) };
-  return structuredClone({ arranged: back.edits.reduce(apply, arranged),
-    told: { version, ...(full(design) && { design }), ...(full(runs) && { runs }), ...(full(waiting) && { waiting }), ...(full(unread) && { unread: unread as unknown as { content: unknown } }) } });
+  const { design, runs } = t;
+  return structuredClone({ arranged: back.edits.reduce(apply, arranged), told: { version, ...(full(design) && { design }), ...(full(runs) && { runs }) } });
 }
 /** A stored way back, read leniently: one of an earlier release, or none, is kept and never offered. */
 export const isBack = (x: unknown): x is Back => plain(x) && Array.isArray(x.edits) && plain(x.touched) && ["whole", "needs", "written"].every(k => Array.isArray((x.touched as Table)[k])) && plain((x.touched as Table).set);

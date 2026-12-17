@@ -1,9 +1,9 @@
 // Machines exchange project snapshots; each reads them with its own library. Live scene IDs and undo histories stay local.
 // The hierarchy is Workspace -> Project -> Scene.
-import type { Written } from "./scene-form.ts";
+import type { Written } from "./scene-reader.ts";
 /** A project's folder on the disk (its project.json). */
 export const PROJECT_FORMAT = "synergon-project/2" as const;
-/** A package: scenes and named versions in the one form of every program, as they are stored (shared/scene-form.ts Written),
+/** A package: scenes and named versions in the one form of every program, as they are stored (shared/scene-reader.ts Written),
  *  and the saved runs. It carries no components: the receiving installation reads it with its own library, as it reads a
  *  stored scene. A package of another format is refused; /3 (to 17 December 2026) could carry what its scenes' earlier
  *  releases had left beside them, which nothing reads any more. */

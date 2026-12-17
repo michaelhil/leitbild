@@ -1,8 +1,8 @@
-// What readers take of a scene in the one form of every program (shared/components/src/scene.ts): the view that
-// shared/scene-view.ts makes of today's room document, and beside it every room of the scene. A scene may hold none, one or
-// several; "room", "walls" and "openings" are the first one's, for readers that know of one only. It takes the place of
-// scene-view.ts when the server stores scenes itself.
+// What readers take of a scene in the one form of every program (shared/components/src/scene.ts): its view (the shapes of
+// shared/scene-view.ts), and beside it every room of the scene. A scene may hold none, one or several; "room", "walls" and
+// "openings" are the first one's, for readers that know of one only.
 import { behind, things, type Link, type Scene, type Settings, type Thing } from "./components/src/scene.ts";
+import type { Told as PackageTold, Written as Stored } from "./components/src/written.ts";
 import { compose, relative, type Placed, type Pose } from "./components/src/place.ts";
 import { aimsOf } from "./person-aims.ts";
 import type { JointValue } from "./pose.ts";
@@ -14,8 +14,14 @@ import { wallId, type OpeningPart, type RoomPart, type SceneConnection, type Tra
 import type { SceneView, ViewAsset } from "./scene-view.ts";
 
 type Raw = Record<string, any>;
-/** What is said about a scene, kept beside it (shared/scene-form.ts writes it from today's document). */
-export interface Told { readonly version: number; readonly design?: Record<string, unknown>; readonly runs?: Readonly<Record<string, unknown>>; readonly waiting?: { readonly lamps?: Readonly<Record<string, unknown>>; readonly shows?: Readonly<Record<string, unknown>> }; readonly unread?: { readonly content: unknown } }
+/** Synergon's texts about a scene, kept beside it: its design decisions, and which run of another scene plays on its
+ *  screens (that belongs to what plays, not to what is arranged). */
+export interface Texts { readonly design?: Record<string, unknown>; readonly runs?: Readonly<Record<string, unknown>> }
+/** What is told about a scene: how often it was edited (its version) and Synergon's texts. The scene's name is its
+ *  arrangement's id and nowhere else (shared/components/src/written.ts). */
+export type Told = PackageTold<Texts>;
+/** A scene as it is written to disk: as arranged, and what is told about it. */
+export type Written = Stored<Texts>;
 /** One room of a scene. Its walls and openings are in its own frame, which stands at "pose" in the scene. A wall two rooms
  *  share is in both, under its one id, and so are the doors in it, each seen from its own side. */
 export interface RoomView {
@@ -120,7 +126,7 @@ function meets(a: RoomView, wa: ShapeWall, b: RoomView, wb: ShapeWall): boolean 
   return along(p) > along(q) && Math.abs(off(p) - off(q)) <= MEETS && off(p) <= MEETS && off(p) >= -APART && Math.min(along(p), wb.length) - Math.max(along(q), 0) > MEETS;
 }
 /** Which room draws each wall and holds its doors and windows: the first, in the scene's order, that lists it; a later one
- *  shares it. The one place this is said (shared/scene-form.ts asks it too). */
+ *  shares it. The one place this is said. */
 export function drawnBy(rooms: readonly { id: string; walls: readonly string[] }[]): Map<string, string> {
   const by = new Map<string, string>();
   for (const r of rooms) for (const w of r.walls) if (!by.has(w)) by.set(w, r.id);
@@ -157,9 +163,8 @@ function roomsOf(all: ReadonlyMap<string, Placed>): { rooms: RoomView[]; problem
 export function viewScene(scene: Scene, told: Told, build: (edition: string) => string | undefined): SceneView {
   const t = things(scene), { rooms, problems } = roomsOf(t.parts);
   const release = (is: string, edition = FIRST) => build(is + "@" + edition) ?? is + "@" + edition;
-  const assets: ViewAsset[] = [], seated: RoomPerson[] = [], standing: RoomPerson[] = [], trays: Record<string, TrayPart> = {}, sources: Raw = {}, lamps: Raw = { ...told.waiting?.lamps };
+  const assets: ViewAsset[] = [], seated: RoomPerson[] = [], standing: RoomPerson[] = [], trays: Record<string, TrayPart> = {}, sources: Raw = {}, lamps: Raw = {}, shows: Raw = {};
   const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { to, view }]) => [k, { source: to.startsWith(SHOWN) ? to.slice(SHOWN.length) : to, ...(view !== undefined && { view }) }]));
-  const shows: Raw = Object.fromEntries(Object.entries(told.waiting?.shows ?? {}).map(([id, on]) => [id, pictures(on as Raw)]));
   for (const [id, p] of t.parts) {
     if (p.is === undefined) continue;
     // A kept setting ("dark desk") is read as the component it sets.
@@ -188,7 +193,7 @@ export function viewScene(scene: Scene, told: Told, build: (edition: string) => 
   return {
     id: scene.id, name: scene.label, version: told.version, rooms, problems, room: first?.room, walls: first?.walls ?? [], openings: first?.openings ?? [],
     assets, people: [...seated, ...standing], trays, connections,
-    ...(Object.keys(lighting).length > 0 && { lighting: lighting as unknown as NonNullable<SceneView["lighting"]> }), ...(told.unread ? { content: told.unread.content as SceneContent } : Object.keys(sources).length + Object.keys(shows).length > 0 && { content: { sources, shows } as unknown as SceneContent }), ...(told.design && { design: told.design as Record<string, unknown> }),
+    ...(Object.keys(lighting).length > 0 && { lighting: lighting as unknown as NonNullable<SceneView["lighting"]> }), ...(Object.keys(sources).length + Object.keys(shows).length > 0 && { content: { sources, shows } as unknown as SceneContent }), ...(told.design && { design: told.design as Record<string, unknown> }),
     byId: new Map(assets.map((a) => [a.id, a])), tree: t,
   };
 }

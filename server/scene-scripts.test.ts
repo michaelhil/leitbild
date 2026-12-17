@@ -7,7 +7,7 @@ import { runScript, ScriptRefusal, type Script } from "../tools/scene-script.ts"
 import { createRoomApi } from "./room-api.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { unpack } from "./test-stored.ts";
-import type { Written } from "../shared/scene-form.ts";
+import type { Written } from "../shared/scene-reader.ts";
 
 let dir: string, api: ReturnType<typeof createRoomApi>, edition: string;
 beforeAll(async () => {

@@ -14,12 +14,11 @@ import { join } from "node:path";
 import { createRoomApi } from "./room-api.ts";
 import { assetRoles, loadRoomLibrary } from "./room-library.ts";
 import { createRoomLibrary } from "./room-installed.ts";
-import { uses } from "./scene-edit.ts";
 import { editionOf, type RoomCatalog } from "../shared/room.ts";
 import type { ProjectPackage, ProjectDetail } from "../shared/project.ts";
-import { written, type Written } from "../shared/scene-form.ts";
-import { repack, unpack } from "./test-stored.ts";
-import type { OpeningPart, SceneDoc, WallPart } from "../shared/scene.ts";
+import type { Written } from "../shared/scene-reader.ts";
+import { repack, unpack, uses, written, type SceneDoc } from "./test-stored.ts";
+import type { OpeningPart, WallPart } from "../shared/scene.ts";
 
 const root = mkdtempSync(join(tmpdir(), "synergon-transfer-")), roles = assetRoles();
 let library: Awaited<ReturnType<typeof loadRoomLibrary>>;

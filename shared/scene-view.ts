@@ -1,14 +1,13 @@
 // The view of a scene: its derived read model, never stored, written or sent as input. Every reader takes it; only writers,
 // the drag, the nested object list and the panel walk the tree. Built on the package's tree() (each part's place in the
-// room) and the room's shape (shared/room-shape.ts). It keeps the shapes readers had before step 5: an asset as an
-// AssetPlace (a placed asset in room coordinates), with the build of today of its edition; a person seated (seat), in
-// a chair (sit) or standing (stand).
+// room) and the room's shape (shared/room-shape.ts); shared/scene-reader.ts makes it (viewScene). An asset is an AssetPlace
+// (a placed asset in room coordinates), with the build of today of its edition; a person seated (seat), in a chair (sit)
+// or standing (stand).
 import type { Tree } from "./components/src/place.ts";
 import { editionOf, type AssetPlace, type RoomPerson, type RoomLighting, type RoomRelease } from "./room.ts";
 import type { SceneContent } from "./room-content.ts";
-import type { RoomPart, SceneConnection, SceneDoc, TrayPart } from "./scene.ts";
-import { toScene } from "./scene-form.ts";
-import { viewScene, type RoomView } from "./scene-reader.ts";
+import type { RoomPart, SceneConnection, TrayPart } from "./scene.ts";
+import type { RoomView } from "./scene-reader.ts";
 import type { ShapeOpening, ShapeWall } from "./room-shape.ts";
 
 /** A placed asset as readers take it: room x, y and the unwrapped yaw (degrees), the build pin (`release`) of its edition
@@ -51,9 +50,3 @@ export function withAsset(v: SceneView, a: AssetPlace): SceneView {
 /** The first room's first door (a room has at least one) and its first window, if any. */
 export const doorOf = (v: Pick<SceneView, "openings">) => v.openings.find(o => o.kind === "door");
 export const windowOf = (v: Pick<SceneView, "openings">) => v.openings.find(o => o.kind === "window");
-
-/** The view of a room document, read as a scene in the one form (shared/scene-form.ts, shared/scene-reader.ts). */
-export function view(doc: SceneDoc, builds: Builds): SceneView {
-  const { scene, beside } = toScene(doc);
-  return viewScene(scene, beside, builds);
-}

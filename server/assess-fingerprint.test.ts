@@ -8,13 +8,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Manifest } from "../shared/manifest.ts";
 import type { RoomCatalog } from "../shared/room.ts";
-import type { AssetPart, OpeningPart, PersonPart, RoomPart, SceneDoc } from "../shared/scene.ts";
+import type { OpeningPart, RoomPart } from "../shared/scene.ts";
 import { createViewingCheck } from "./assess.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { draftView, newRoom } from "./room-model.ts";
-import { written } from "../shared/scene-form.ts";
-import { unwritten } from "./test-stored.ts";
+import { unwritten, written, type AssetPart, type PersonPart, type SceneDoc } from "./test-stored.ts";
 
 const root = mkdtempSync(join(tmpdir(), "synergon-fingerprint-"));
 let library: Awaited<ReturnType<typeof loadRoomLibrary>>;
