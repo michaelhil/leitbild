@@ -3573,3 +3573,8 @@ architecture study, in one release ([D-61](20-decisions/decision-log.md#d-61)'s 
   quarry) and the visitor's scene open, live, without an error; health says `data: "scene-3"`, nothing unreadable, nothing lost;
   `version.json` has empty `reads` and `writes`.
 - Not yet tried by a person: several rooms and the undo fix on the public site.
+- **Cleaned up on the owner's yes (18 December, 00:15 CET).** On the server `scene-2` and its safety copy `scene-2.before-2b`
+  were deleted, each first moved aside whole (204 MB; `/var/lib/synergon` holds `scene-3` alone; the site stayed up). With them
+  went the conversion (`server/convert-store.ts`, its test and its fixture of part 1's demo; the demo as the store holds it now is
+  `server/fixtures/scene-demo.json`) and the text that described it ([deployment](50-implementation/deployment.md#the-data-folders),
+  [tools](80-reference/tools.md)). Going back before a49bb48 is no longer possible.
