@@ -106,6 +106,21 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
     expect(after.units[0]).toMatchObject({ plan: [{ verb: 'pick-up', label: 'W-1 Person in water' }], predictedDelivery: { siteId: 'site:quay' } })
   }, 120_000)
 
+  test('a preset that names a group in a scene without sides is refused as the scene is saved: without sides a group makes no role', async () => {
+    const [selection] = harbourRescue.packs
+    const unsided = {
+      ...harbourRescue, id: 'harbour-rescue-group-preset',
+      roles: [{ id: 'desk', label: 'Desk', class: 'operator' }, { id: 'control', label: 'Control', class: 'controller' }],
+      rolePresets: [{ id: 'all-boats', label: 'All boats', roles: ['desk', 'group:boats'] }],
+      packs: [{ ...selection!, config: { ...selection!.config, groups: [{ id: 'boats', label: 'Boats', category: 'Crews' }] },
+        items: selection!.items.map(item => item.id === 'unit:boat-1' ? { ...item, group: 'boats' } : item) }],
+    }
+    // The form holds it, as a group is a thing a person may play; compile, which every save runs, refuses it.
+    const refused = await ai('world.scenario.create', { source: unsided })
+    expect(refused.status).toBe(400)
+    expect(JSON.stringify(refused.body)).toContain('role preset names an undeclared role: group:boats')
+  }, 120_000)
+
   test('a type that leaves tags and public to a default, or speaks the plugin\'s own keys, is refused by name', async () => {
     const config = harbourRescue.packs[0]!.config, [boat, quay] = config.unitTypes
     const { tags: _, public: __, ...unsaid } = boat!.set
