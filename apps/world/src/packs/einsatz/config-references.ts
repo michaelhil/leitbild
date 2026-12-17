@@ -18,16 +18,15 @@ export const uniqueIds: ConfigCheck = config => [
 ]
 
 const uniqueWithinType = (type: UnitType, at: ConfigPath): ConfigIssue[] => {
-  const { service, carry, receiving, effector } = type.components
   return [
     ...repeatedValues(type.tags, listItem([...at, 'tags']), 'Tag'),
     ...repeatedValues(type.properties.map(property => property.id), index => [...at, 'properties', index, 'id'], 'Property'),
     ...type.properties.flatMap((property, index) => property.kind !== 'enum' ? []
       : repeatedValues(property.values.map(value => value.id), entry => [...at, 'properties', index, 'values', entry, 'id'], 'Value')),
-    ...repeatedValues(service?.provides ?? [], listItem([...at, 'components', 'service', 'provides']), 'Service'),
-    ...repeatedValues(carry?.classes ?? [], listItem([...at, 'components', 'carry', 'classes']), 'Load class'),
-    ...repeatedValues(receiving?.accepts ?? [], listItem([...at, 'components', 'receiving', 'accepts']), 'Load class'),
-    ...repeatedValues(effector?.targets ?? [], listItem([...at, 'components', 'effector', 'targets']), 'Target tag'),
+    ...repeatedValues(type.provides ?? [], listItem([...at, 'provides']), 'Service'),
+    ...repeatedValues(type['carry-classes'] ?? [], listItem([...at, 'carry-classes']), 'Load class'),
+    ...repeatedValues(type.accepts ?? [], listItem([...at, 'accepts']), 'Load class'),
+    ...repeatedValues(type.targets ?? [], listItem([...at, 'targets']), 'Target tag'),
   ]
 }
 
@@ -42,13 +41,12 @@ export const knownReferences: ConfigCheck = config => {
   const tags = new Set(config.unitTypes.flatMap(type => type.tags))
   return [
     ...config.unitTypes.flatMap((type, index) => {
-      const at = ['unitTypes', index, 'components']
-      const { carry, receiving, effector } = type.components
+      const at = ['unitTypes', index]
       return [
-        ...undeclaredValues(carry?.classes ?? [], loadClasses, [...at, 'carry', 'classes'], 'unknown_load_class', notDeclared('Load class')),
-        ...undeclaredValues(receiving?.accepts ?? [], loadClasses, [...at, 'receiving', 'accepts'], 'unknown_load_class', notDeclared('Load class')),
-        ...undeclaredValues(effector?.targets ?? [], tags, [...at, 'effector', 'targets'], 'unknown_tag', notTagged),
-        ...stepLossReferences(type, ['unitTypes', index, 'standingOrders', 'onStepLost'], loadClasses, templates),
+        ...undeclaredValues(type['carry-classes'] ?? [], loadClasses, [...at, 'carry-classes'], 'unknown_load_class', notDeclared('Load class')),
+        ...undeclaredValues(type.accepts ?? [], loadClasses, [...at, 'accepts'], 'unknown_load_class', notDeclared('Load class')),
+        ...undeclaredValues(type.targets ?? [], tags, [...at, 'targets'], 'unknown_tag', notTagged),
+        ...stepLossReferences(type, [...at, 'on-step-lost'], loadClasses, templates),
       ]
     }),
     ...config.taskTemplates.flatMap((template, index) => template.priority === undefined || priorities.has(template.priority) ? []
@@ -61,7 +59,7 @@ export const knownReferences: ConfigCheck = config => {
 
 /** A step loss creates a task from a declared template, with load of declared classes. */
 const stepLossReferences = (type: UnitType, at: ConfigPath, loadClasses: ReadonlySet<string>, templates: ReadonlyMap<string, TaskTemplate>): ConfigIssue[] => {
-  const order = type.standingOrders?.onStepLost
+  const order = type['on-step-lost']
   if (order === undefined) return []
   const template = templates.get(order.createTask)
   const loads = Object.keys(order.perStep)

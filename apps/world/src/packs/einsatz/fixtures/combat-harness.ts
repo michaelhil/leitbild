@@ -6,6 +6,7 @@ import { commandsEveryUnit, type EngineActor, type Intent } from '../engine/inte
 import { emptyEngineState, type EngineState, type Transition, type UnitRecord } from '../engine/model.ts'
 import type { TrackRecord } from '../engine/combat-model.ts'
 import { borderConfig, borderDefinitions, groupOf, isScout, isShooter, ports } from './border-harness.ts'
+import { capabilityOf } from '../unit-capabilities.ts'
 
 /**
  * Test-only helpers for engagement tests on the halden-border configuration:
@@ -26,7 +27,7 @@ const only = (what: string, predicate: (type: UnitType) => boolean, from: Einsat
   return found[0]!.id
 }
 /** The side whose types report step losses as tasks: the one the civil roles serve. */
-const reportsLosses = (type: UnitType): boolean => type.standingOrders?.onStepLost !== undefined
+const reportsLosses = (type: UnitType): boolean => type['on-step-lost'] !== undefined
 
 export const types = {
   /** Identifying sensor, signature, durability, no effector; reports step losses. */
@@ -36,7 +37,7 @@ export const types = {
   blueGun: only('reporting shooter', type => isShooter(type) && reportsLosses(type)),
   redGun: only('silent shooter', type => isShooter(type) && !reportsLosses(type)),
   /** A sensor that reports contacts only. */
-  watcher: only('contact-only sensor', type => type.components.sensor?.identifyM === 0),
+  watcher: only('contact-only sensor', type => capabilityOf(type, 'sensor')?.['identify-range'] === 0),
 }
 
 const metresPerDegreeLat = 110_540

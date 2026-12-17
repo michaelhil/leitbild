@@ -442,7 +442,7 @@ describe('the wire oracle itself', () => {
   test('its scene\'s test components publish to exactly the sided fixture\'s unit types', () => {
     const plain = einsatzSidedSelection(nonce, einsatzCrews.blue, einsatzCrews.red)
     const published = publishEinsatzConfig(ofTestComponents(plain).config, testDispatchLibrary()) as { readonly unitTypes: ReadonlyArray<unknown> }
-    const parsed = (type: unknown) => { const { 'expanded-from': _, ...rest } = unitTypeSchema.parse(type); return rest }
+    const parsed = (type: unknown) => unitTypeSchema.parse(type)
     expect(published.unitTypes.map(parsed)).toEqual(plain.config.unitTypes.map(parsed))
   })
 

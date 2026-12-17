@@ -1,5 +1,5 @@
-# The base of every dispatch library type: each library property, its label and its unit, once.
-# The Pack's map (../library.ts) says which unit-type key holds each one.
+# The base of every dispatch library type: each library property, its label and its unit, once. A unit type of the
+# dispatch configuration (../config-schema.ts) has each under its own name, a number in the unit declared here.
 label = "Dispatch unit"
 roles = ["dispatch-unit"]
 
@@ -36,7 +36,7 @@ withdraw-when-damaged = { label = "Withdraws when damaged" }
 described-by          = { label = "Shared component that describes the real thing" }
 lexicon               = { label = "Its own words for each phase of a task" }
 properties            = { label = "Its own typed properties" }
-onStepLost            = { label = "The task it makes when it loses a step" }
+on-step-lost          = { label = "The task it makes when it loses a step" }
 
 # What a scene sets of a unit type made from this base or from a library type (a kept type of the scene, { id, is,
 # label, set }): each property under its own name, a number in the unit declared above. A table is written in the
@@ -74,4 +74,4 @@ withdraw-when-damaged = { property = "withdraw-when-damaged", holds = "truth", l
 described-by          = { property = "described-by", holds = "component", label = "Shared component that describes the real thing" }
 lexicon               = { property = "lexicon", holds = "table", label = "Its own words for each phase of a task" }
 properties            = { property = "properties", holds = "table", list = true, label = "Its own typed properties" }
-onStepLost            = { property = "onStepLost", holds = "table", label = "The task it makes when it loses a step" }
+on-step-lost          = { property = "on-step-lost", holds = "table", label = "The task it makes when it loses a step" }

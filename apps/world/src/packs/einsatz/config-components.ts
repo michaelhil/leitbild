@@ -1,73 +1,10 @@
-import { configIssue, type ConfigCheck, type ConfigIssue, type ConfigPath } from './config-issues.ts'
-import type { StandingOrders, UnitComponents } from './config-schema.ts'
+import { configIssue, type ConfigCheck } from './config-issues.ts'
+import { capabilityFaults } from './unit-capabilities.ts'
 
 /**
- * Component combinations that cannot mean anything: a receiving site neither
- * moves nor takes damage; a public object neither moves, senses nor fires; a
- * sensor identifies no further than it detects. An effector without a sensor,
- * a sensor-only post and a targetable static object are allowed.
+ * Each unit type's capabilities, as the one table judges them (`capabilityFaults`, unit-capabilities.ts): the same
+ * refusals its plugin's whole() gives a thing of the type, here for every type, so that a type no thing uses yet, of
+ * which a unit may be made during the run, is judged too.
  */
-export const allowedCombinations: ConfigCheck = config => config.unitTypes.flatMap((type, index) => {
-  const at: ConfigPath = ['unitTypes', index]
-  const { mobility, receiving, durability, sensor } = type.components
-  const publicRefusals = (['mobility', 'sensor', 'effector'] as const).filter(component => type.components[component] !== undefined)
-  return [
-    ...(receiving !== undefined && mobility !== undefined
-      ? [configIssue([...at, 'components', 'receiving'], 'refused_combination', `"${type.label}" receives load, so it cannot have mobility`)]
-      : []),
-    ...(receiving !== undefined && durability !== undefined
-      ? [configIssue([...at, 'components', 'receiving'], 'refused_combination', `"${type.label}" receives load, so it cannot have durability`)]
-      : []),
-    ...(type.public ? publicRefusals.map(component => configIssue([...at, 'public'], 'refused_combination', `"${type.label}" is public, so it cannot have ${component}`)) : []),
-    ...(sensor !== undefined && sensor.identifyM > sensor.detectM
-      ? [configIssue([...at, 'components', 'sensor', 'identifyM'], 'identify_exceeds_detect', `"${type.label}" identifies at ${sensor.identifyM} m but detects only at ${sensor.detectM} m`)]
-      : []),
-  ]
-})
-
-/** Components that make a stationary type a combat object: one that senses, fires, is seen or takes fire. */
-const combatComponents = ['sensor', 'effector', 'signature', 'durability'] as const
-
-/**
- * A type that does not move is a site, not a unit: it receives load
- * (`receiving`). Two kinds of stationary type are not sites and stay
- * allowed: a combat object (a sensor post, an emplacement, a target), and a
- * public place without components that units only go to (a depot, an
- * objective). A sided type that does not move and does nothing else, such
- * as a stationary service, is refused.
- */
-export const stationarySites: ConfigCheck = config => config.unitTypes.flatMap((type, index) => {
-  const { mobility, receiving } = type.components
-  if (mobility !== undefined || receiving !== undefined) return []
-  if (combatComponents.some(component => type.components[component] !== undefined)) return []
-  if (type.public && Object.keys(type.components).length === 0) return []
-  return [configIssue(['unitTypes', index, 'components'], 'stationary_type_not_site',
-    `"${type.label}" does not move, so it is a site: give it receiving to take deliveries, or mobility to make it a unit`)]
-})
-
-/** The components a standing order acts through; without them the order could never fire. */
-const orderNeeds: Readonly<Record<keyof StandingOrders, ReadonlyArray<keyof UnitComponents>>> = {
-  deliver: ['carry'],
-  return: ['mobility'],
-  roe: ['effector'],
-  withdraw: ['mobility', 'durability'],
-  onStepLost: ['durability'],
-}
-const orders = Object.keys(orderNeeds) as ReadonlyArray<keyof StandingOrders>
-
-/**
- * Each standing order needs the components it acts through, and an effector
- * fires only under the rules of engagement its type states: the engine
- * assumes none.
- */
-export const standingOrderComponents: ConfigCheck = config => config.unitTypes.flatMap((type, index): ConfigIssue[] => [
-  ...orders.flatMap(order => {
-    if (type.standingOrders?.[order] === undefined) return []
-    const missing = orderNeeds[order].filter(component => type.components[component] === undefined)
-    return missing.length === 0 ? []
-      : [configIssue(['unitTypes', index, 'standingOrders', order], 'order_requires_component', `Standing order ${order} on "${type.label}" needs ${missing.join(' and ')}`)]
-  }),
-  ...(type.components.effector !== undefined && type.standingOrders?.roe === undefined
-    ? [configIssue(['unitTypes', index, 'standingOrders', 'roe'], 'component_requires_order', `"${type.label}" has an effector, so it needs standing order roe: hold, return-fire or free`)]
-    : []),
-])
+export const unitCapabilities: ConfigCheck = config => config.unitTypes.flatMap((type, index) =>
+  capabilityFaults(type).map(fault => configIssue(['unitTypes', index, ...(fault.word === undefined ? [] : [fault.word])], fault.code, `"${type.label}" ${fault.text}`)))

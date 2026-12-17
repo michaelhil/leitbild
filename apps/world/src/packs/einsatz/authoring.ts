@@ -1,7 +1,7 @@
 import { declOf } from '@shared/components'
 import type { PackScenarioAuthoringContribution, PackScenarioAuthoringField } from '../../core/packs/protocol.ts'
 import { componentLibrary } from '../../core/scenes/components.ts'
-import { dispatchLibraryRoot, libraryMap, tableWords } from './library.ts'
+import { dispatchLibraryRoot, tableWords, unitTypeWords } from './library.ts'
 
 /**
  * What the Scenario Builder offers for an Einsatz Pack Selection: a unit and
@@ -36,9 +36,9 @@ const side = (description: string): PackScenarioAuthoringField => ({
 /** Each library word with the unit its number is in, as the dispatch library's base declares it (a share or a multiple has
  *  none), or "a table" where the base offers a table. */
 const base = componentLibrary([dispatchLibraryRoot]), dispatchUnit = base.comps.get('dispatch-unit')!, tables = tableWords(base, 'dispatch-unit')
-const libraryWords = libraryMap.map(row => {
-  const unit = declOf(base, dispatchUnit, row.name)?.unit
-  return tables.has(row.name) ? `${row.name} (a table)` : unit === undefined || unit === '1' ? row.name : `${row.name} (${unit})`
+const libraryWords = unitTypeWords.map(word => {
+  const unit = declOf(base, dispatchUnit, word)?.unit
+  return tables.has(word) ? `${word} (a table)` : unit === undefined || unit === '1' ? word : `${word} (${unit})`
 }).join(', ')
 
 /** What the guide says of a unit type: chosen from the dispatch library and set, never declared. */

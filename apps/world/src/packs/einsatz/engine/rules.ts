@@ -1,5 +1,6 @@
 import { rangeText } from '../config-properties.ts'
 import type { Requirement, UnitType } from '../config-schema.ts'
+import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
 import { refusal } from '../refusal.ts'
 import { unitTypeOf, type Catalog, type PropertyValue, type TaskRecord, type UnitRecord } from './model.ts'
 import { total } from './values.ts'
@@ -15,7 +16,7 @@ export const divertablePhases: ReadonlyArray<UnitRecord['phase']> = ['mobilizing
 export const isMoving = (unit: UnitRecord): boolean => movingPhases.includes(unit.phase)
 export const isDestroyed = (unit: UnitRecord): boolean => unit.integrity === 'destroyed'
 export const hasLoad = (unit: UnitRecord): boolean => total(unit.load) > 0
-export const isSite = (catalog: Catalog, unit: UnitRecord): boolean => unitTypeOf(catalog, unit).components.receiving !== undefined
+export const isSite = (catalog: Catalog, unit: UnitRecord): boolean => hasCapability(unitTypeOf(catalog, unit), 'receiving')
 
 /** Free: no task and no load, not destroyed, in any phase. A point move or a hold never commits a unit. */
 export const isFree = (unit: UnitRecord): boolean => unit.taskId === undefined && !hasLoad(unit) && !isDestroyed(unit)
@@ -30,7 +31,7 @@ export const linksToSite = (catalog: Catalog, unit: UnitRecord, site: UnitRecord
   unitTypeOf(catalog, site).public || unit.side === site.side
 
 export const providesFor = (type: UnitType, requirement: Requirement): boolean =>
-  type.components.service?.provides.includes(requirement.provides) === true
+  capabilityOf(type, 'service')?.provides.includes(requirement.provides) === true
 
 const declaredLabel = (catalog: Catalog, propertyId: string): string => {
   const property = catalog.config.unitTypes.flatMap(type => type.properties).find(entry => entry.id === propertyId)

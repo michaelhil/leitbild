@@ -1,6 +1,7 @@
 import { motionOf, unitTypeOf, type EngineState, type UnitRecord } from './model.ts'
 import { msToArrival, speedFactor } from './movement.ts'
 import { isMoving } from './rules.ts'
+import { capabilityOf } from '../unit-capabilities.ts'
 
 /**
  * Estimates of a unit's active stop as the engine runs it now. The read
@@ -32,7 +33,7 @@ export const arrivalInS = (state: EngineState, unit: UnitRecord): number | undef
  * Undefined while its route impacts stop it.
  */
 export const stopDoneInS = (state: EngineState, unit: UnitRecord): number | undefined => {
-  const onSceneS = unit.taskId === undefined || unit.phase === 'on-task' ? 0 : unitTypeOf(state.catalog, unit).components.service?.onSceneS ?? 0
+  const onSceneS = unit.taskId === undefined || unit.phase === 'on-task' ? 0 : capabilityOf(unitTypeOf(state.catalog, unit), 'service')?.['on-scene-time'] ?? 0
   if (!legUnderWay(unit)) return (unit.phaseDueMs === undefined ? 0 : Math.max(0, (unit.phaseDueMs - state.timeMs) / 1_000)) + onSceneS
   const arrival = arrivalInS(state, unit)
   return arrival === undefined ? undefined : arrival + onSceneS

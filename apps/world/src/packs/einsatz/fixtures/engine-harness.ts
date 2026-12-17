@@ -8,6 +8,7 @@ import { advanceEngine, executeIntent, type EnginePorts } from '../engine/engine
 import { commandsEveryUnit, type EngineActor, type Intent, type IntentOf } from '../engine/intents.ts'
 import { emptyEngineState, motionOf, type EngineState, type TaskRecord, type UnitRecord } from '../engine/model.ts'
 import { refusalCode, type EinsatzRefusalCode } from '../refusal.ts'
+import { capabilities, capabilityOf, hasCapability } from '../unit-capabilities.ts'
 import fixture from './engine.config.json'
 
 /**
@@ -30,23 +31,23 @@ const typeWhere = (what: string, predicate: (type: UnitType) => boolean): string
 const templateWhere = (what: string, predicate: (template: TaskTemplate) => boolean): string => only(config.taskTemplates.filter(predicate), what)
 const whereOn = (template: TaskTemplate, property: string): boolean => template.requires.some(requirement => requirement.where.some(condition => condition.property === property))
 
-const carriesEveryClass = (type: UnitType): boolean => type.components.carry?.classes.length === config.loadClasses.length
+const carriesEveryClass = (type: UnitType): boolean => capabilityOf(type, 'carry')?.['carry-classes'].length === config.loadClasses.length
 
 export const types = {
   /** Road mobility, serves, carries one load of any class, delivers and returns by standing order. */
-  roadCarrier: typeWhere('road carrier', type => carriesEveryClass(type) && type.components.mobility?.mode === 'road'),
+  roadCarrier: typeWhere('road carrier', type => carriesEveryClass(type) && capabilityOf(type, 'mobility')?.['mobility-mode'] === 'road'),
   /** Direct mobility, serves, carries two loads of any class, no standing orders. */
-  directCarrier: typeWhere('direct carrier', type => carriesEveryClass(type) && type.components.mobility?.mode === 'direct'),
+  directCarrier: typeWhere('direct carrier', type => carriesEveryClass(type) && capabilityOf(type, 'mobility')?.['mobility-mode'] === 'direct'),
   /** Direct mobility, serves, carries one load of the top class only, no standing orders. */
-  narrowCarrier: typeWhere('narrow carrier', type => type.components.carry !== undefined && !carriesEveryClass(type)),
+  narrowCarrier: typeWhere('narrow carrier', type => hasCapability(type, 'carry') && !carriesEveryClass(type)),
   /** Serves the requirement with a payload condition. */
   payloadServer: typeWhere('payload server', type => type.properties.some(property => property.id === 'payloadKg')),
   /** Serves the requirement counted twice; carries nothing. */
-  pairServer: typeWhere('pair server', type => config.taskTemplates.some(template => template.requires.some(requirement => requirement.count === 2 && type.components.service?.provides.includes(requirement.provides) === true))),
-  publicSite: typeWhere('public site', type => type.public && type.components.receiving !== undefined),
-  sidedSite: typeWhere('sided site', type => !type.public && type.components.receiving !== undefined),
-  /** No components at all. */
-  inert: typeWhere('inert type', type => Object.keys(type.components).length === 0),
+  pairServer: typeWhere('pair server', type => config.taskTemplates.some(template => template.requires.some(requirement => requirement.count === 2 && capabilityOf(type, 'service')?.provides.includes(requirement.provides) === true))),
+  publicSite: typeWhere('public site', type => type.public && hasCapability(type, 'receiving')),
+  sidedSite: typeWhere('sided site', type => !type.public && hasCapability(type, 'receiving')),
+  /** No capability at all. */
+  inert: typeWhere('inert type', type => capabilities.every(capability => !hasCapability(type, capability))),
 }
 
 export const templates = {

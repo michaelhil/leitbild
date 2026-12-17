@@ -18,6 +18,7 @@ import { actorFor, commandsUnit, inPicture, rolesText, unitAuthority, type Einsa
 import type { ScenarioRole } from '../../../core/model/index.ts'
 import { roleCommands } from '../picture.ts'
 import { planEstimate } from './estimates.ts'
+import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
 import type { Situation, SituationCall, SituationSite, SituationUnit, StopVerb, UnitTone } from './schema.ts'
 
 /**
@@ -68,8 +69,8 @@ export const stopVerb = (state: EngineState, unit: UnitRecord, kind: StepKind, t
   if (kind === 'move') return 'go-to'
   if (kind === 'engage') return 'engage'
   const task = 'taskId' in target ? state.tasks.get(target.taskId) : undefined
-  const carry = unitTypeOf(state.catalog, unit).components.carry
-  const picksUp = task !== undefined && carry !== undefined && carry.classes.some(classId => countOf(task.loads, classId) > 0)
+  const carry = capabilityOf(unitTypeOf(state.catalog, unit), 'carry')
+  const picksUp = task !== undefined && carry !== undefined && carry['carry-classes'].some(classId => countOf(task.loads, classId) > 0)
   return picksUp ? 'pick-up' : 'serve'
 }
 
@@ -113,7 +114,7 @@ const undoVerdict = (state: EngineState, viewer: EinsatzViewer, roles: ReadonlyA
 }
 
 const unitRow = (state: EngineState, viewer: EinsatzViewer, roles: ReadonlyArray<ScenarioRole>, unit: UnitRecord, actor: EngineActor): SituationUnit => {
-  const type = unitTypeOf(state.catalog, unit)
+  const type = unitTypeOf(state.catalog, unit), carry = capabilityOf(type, 'carry')
   const group = unit.group === undefined ? undefined : state.catalog.config.groups.find(entry => entry.id === unit.group)
   const estimate = planEstimate(state, unit)
   const last = unit.lastAction !== undefined && unit.lastAction.verb !== 'create' ? unit.lastAction : undefined
@@ -122,7 +123,7 @@ const unitRow = (state: EngineState, viewer: EinsatzViewer, roles: ReadonlyArray
     label: unit.label,
     icon: type.icon,
     typeLabel: type.label,
-    describedBy: type.describedBy,
+    describedBy: type['described-by'],
     group: group === undefined ? null : { id: group.id, label: group.label },
     status: statusOf(state, unit),
     phase: unit.phase,
@@ -138,7 +139,7 @@ const unitRow = (state: EngineState, viewer: EinsatzViewer, roles: ReadonlyArray
     })),
     predictedDelivery: estimate.delivery === undefined ? null : { siteId: estimate.delivery.site.id, label: estimate.delivery.site.label, eta: estimate.delivery.eta },
     lastOrder: last === undefined ? null : { by: actorWords(last.by, viewer), commandId: unit.lastCommand?.id ?? null, undo: undoVerdict(state, viewer, roles, unit, actor) },
-    carry: type.components.carry === undefined ? null : { capacity: type.components.carry.capacity, load: loadCounts(state, unit.load) },
+    carry: carry === undefined ? null : { capacity: carry['carry-capacity'], load: loadCounts(state, unit.load) },
     properties: type.properties.filter(property => property.show).map(property => ({ id: property.id, label: property.label, value: propertyValueText(property, unit.properties[property.id]!) })),
     commandedBy: commandedByOf(state, viewer, roles, unit),
     states: unit.alerts.map(alert => ({ code: alert.code, text: alert.message })),
@@ -247,7 +248,7 @@ const callRow = (state: EngineState, viewer: EinsatzViewer, task: TaskRecord, ro
  */
 const siteRow = (state: EngineState, site: UnitRecord, units: ReadonlyArray<UnitRecord>, rows: ReadonlyMap<string, SituationUnit>): SituationSite => {
   const type = unitTypeOf(state.catalog, site)
-  const receiving = type.components.receiving
+  const receiving = capabilityOf(type, 'receiving')
   const inbound = units.flatMap(unit => {
     const row = rows.get(unit.id)
     if (row === undefined) return []
@@ -261,7 +262,7 @@ const siteRow = (state: EngineState, site: UnitRecord, units: ReadonlyArray<Unit
     label: site.label,
     icon: type.icon,
     typeLabel: type.label,
-    describedBy: type.describedBy,
+    describedBy: type['described-by'],
     accepting: receiving === undefined ? null : takesArrivals(state, site),
     slots: receiving === undefined ? null : { used: units.filter(unit => unit.siteId === site.id && unit.phase === 'at-site' && unit.phaseDueMs !== undefined).length, total: receiving.slots },
     inbound: inbound.sort((a, b) => seconds(a.eta) - seconds(b.eta) || (a.unitId < b.unitId ? -1 : 1)),
@@ -289,7 +290,7 @@ export const readSituation = (input: {
   const typeIndex = (unit: UnitRecord): number => config.unitTypes.findIndex(type => type.id === unit.unitType)
   // Every unit record is listed once: a unit when its type moves, else a site.
   const allUnits = [...state.units.values()].filter(seen)
-  const moves = (unit: UnitRecord): boolean => unitTypeOf(state.catalog, unit).components.mobility !== undefined
+  const moves = (unit: UnitRecord): boolean => hasCapability(unitTypeOf(state.catalog, unit), 'mobility')
   const movers = allUnits.filter(moves)
   const listed = movers
     .filter(unit => input.group === undefined || unit.group === input.group)
@@ -320,9 +321,9 @@ export const readSituation = (input: {
     sites,
     words: Object.fromEntries(surfaceLexiconKeys.map(key => [key, wordFor(config.lexicon, key)])) as Situation['words'],
     features: {
-      hasCarry: types.some(type => type.components.carry !== undefined),
-      hasSites: types.some(type => type.components.receiving !== undefined),
-      hasContacts: types.some(type => type.components.sensor !== undefined || type.components.effector !== undefined),
+      hasCarry: types.some(type => hasCapability(type, 'carry')),
+      hasSites: types.some(type => hasCapability(type, 'receiving')),
+      hasContacts: types.some(type => hasCapability(type, 'sensor') || hasCapability(type, 'effector')),
       propertyColumns: shown.filter((property, index) => shown.findIndex(entry => entry.id === property.id) === index).map(property => ({ id: property.id, label: property.label })),
     },
   }

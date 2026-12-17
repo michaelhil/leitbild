@@ -1,6 +1,6 @@
 import { geoPointFromLonLat, routeDistanceMeters, type GeoJsonLineString, type GeoJsonPoint, type RouteImpact } from '../../../core/model/index.ts'
 import type { RoutingAdapter } from '../../../routing/protocol.ts'
-import type { Mobility } from '../config-schema.ts'
+import type { Mobility } from '../unit-capabilities.ts'
 import { refusal } from '../refusal.ts'
 import { legSchema, type Leg } from './model.ts'
 
@@ -72,15 +72,15 @@ const message = (error: unknown): string => error instanceof Error ? error.messa
 
 /**
  * Prepares one leg for a unit's mobility. `direct` is a straight line at
- * `speedMps`. `road` asks the router and divides its travel time by the
- * unit's `speedFactor`; a router failure refuses `routing_unavailable` and a
+ * `speed`. `road` asks the router and divides its travel time by the
+ * unit's `speed-factor`; a router failure refuses `routing_unavailable` and a
  * route that starts or ends more than 1 km from the requested points refuses
  * `no_road_near_point`. There is never a straight-line substitute for a road.
  */
 export const prepareLeg = async (routing: RoutePort, mobility: Mobility, from: GeoJsonPoint, to: GeoJsonPoint, label: string): Promise<LegResult> => {
-  if (mobility.mode === 'direct') {
+  if (mobility['mobility-mode'] === 'direct') {
     const distanceM = routeDistanceMeters(from, to)
-    return { ok: true, leg: legSchema.parse({ geometry: { type: 'LineString', coordinates: [from.coordinates, to.coordinates] }, durationMs: distanceM / mobility.speedMps * 1_000, distanceM, provider: 'direct' }) }
+    return { ok: true, leg: legSchema.parse({ geometry: { type: 'LineString', coordinates: [from.coordinates, to.coordinates] }, durationMs: distanceM / mobility.speed * 1_000, distanceM, provider: 'direct' }) }
   }
   let route: Awaited<ReturnType<RoutePort['route']>>
   try {
@@ -88,7 +88,7 @@ export const prepareLeg = async (routing: RoutePort, mobility: Mobility, from: G
   } catch (error) {
     return { ok: false, reason: refusal('routing_unavailable', `No route for ${label}: ${message(error)}`) }
   }
-  const parsed = legSchema.safeParse({ geometry: route.geometry, durationMs: route.durationSeconds * 1_000 / mobility.speedFactor, distanceM: route.distanceM, provider: route.provider })
+  const parsed = legSchema.safeParse({ geometry: route.geometry, durationMs: route.durationSeconds * 1_000 / mobility['speed-factor'], distanceM: route.distanceM, provider: route.provider })
   if (!parsed.success) return { ok: false, reason: refusal('routing_unavailable', `The router returned no usable route for ${label}`) }
   const leg = parsed.data
   if (leg.durationMs <= 0 && geometricLength(leg.geometry) > 0.01) return { ok: false, reason: refusal('routing_unavailable', `The router returned a route without travel time for ${label}`) }

@@ -1,4 +1,4 @@
-import type { UnitComponents } from '../config-schema.ts'
+import { capabilityOf, type CapabilityWords } from '../unit-capabilities.ts'
 import { roeWords, wordFor } from '../lexicon.ts'
 import type { TrackRecord } from './combat-model.ts'
 import { putUnit, unitIn } from './draft.ts'
@@ -15,11 +15,11 @@ import { unitWord } from './wording.ts'
  * is refused for what has changed.
  */
 
-type Effector = NonNullable<UnitComponents['effector']>
+type Effector = CapabilityWords<'effector'>
 
 const armedUnit = (state: EngineState, unit: UnitRecord): { readonly ok: true; readonly unit: UnitRecord; readonly effector: Effector } | Refused => {
   if (isDestroyed(unit)) return refused('unit_unavailable', `${unit.label} is ${unitWord(state.catalog, unit, 'destroyed')}`)
-  const effector = unitTypeOf(state.catalog, unit).components.effector
+  const effector = capabilityOf(unitTypeOf(state.catalog, unit), 'effector')
   return effector === undefined ? refused('no_effector', `${unit.label} cannot fire`) : { ok: true, unit, effector }
 }
 

@@ -73,7 +73,7 @@ test('the check is awake: an unknown thing, port, setting, order or weather is a
   const { arranged: halden } = read('halden-emergency.scene.json'), [kept, ambulance] = Object.entries(halden.types!).find(([, k]) => k.is === 'ambulance')!
   const typed = (set: object) => faults({ ...halden, types: { ...halden.types, [kept]: { ...ambulance, set } } }, app).map(f => [f.code, f.text])
   expect(typed({ 'mobilize-time': 30, lexicon: { 'on-task': 'Busy' } })).toEqual([])
-  expect(typed({ mobilizeS: 30 })).toEqual([['not-offered', expect.stringContaining('mobilizeS')]])
+  expect(typed({ turnout: 30 })).toEqual([['not-offered', expect.stringContaining('turnout')]])
   expect(typed({ 'mobilize-time': '2 min' })).toEqual([['not-allowed', expect.stringContaining('mobilize-time')]])
 })
 

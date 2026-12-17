@@ -13,6 +13,7 @@ import { refusal } from './refusal.ts'
 import { priorityRefOf } from './situation/situation.ts'
 import { commandsUnit, inPicture, taskAuthority, type EinsatzViewer } from './viewer.ts'
 import { motionOf } from './engine/model.ts'
+import { capabilityOf, hasCapability } from './unit-capabilities.ts'
 
 /**
  * Recommendations for a task. It reads one engine state, the snapshot it is
@@ -66,10 +67,10 @@ const sum = (values: ReadonlyArray<number>): number => values.reduce((total, val
 /** Units that fill a task alike: the same requirements met, the same load classes and the same free capacity. */
 const fillSignature = (state: EngineState, task: TaskRecord, unit: UnitRecord): string => {
   const type = unitTypeOf(state.catalog, unit)
-  const carry = type.components.carry
-  const freeCapacity = carry === undefined ? 0 : carry.capacity - sum(Object.values(unit.load))
+  const carry = capabilityOf(type, 'carry')
+  const freeCapacity = carry === undefined ? 0 : carry['carry-capacity'] - sum(Object.values(unit.load))
   const meets = templateOf(state.catalog, task).requires.map(requirement => providesFor(type, requirement) && conditionReasons(state.catalog, unit, requirement).length === 0)
-  return JSON.stringify([meets, carry === undefined ? [] : [...carry.classes].sort(), freeCapacity])
+  return JSON.stringify([meets, carry === undefined ? [] : [...carry['carry-classes']].sort(), freeCapacity])
 }
 
 /** Better first: the earlier complete arrival, then the earlier arrivals overall, then unit ids. */
@@ -177,11 +178,11 @@ const survey = (state: EngineState, task: TaskRecord, base: Base, commandable: (
     }
     const type = unitTypeOf(state.catalog, unit)
     const relevant = requires.some(requirement => providesFor(type, requirement))
-      || (type.components.carry?.classes.some(classId => countOf(task.loads, classId) > 0) ?? false)
+      || (capabilityOf(type, 'carry')?.['carry-classes'].some(classId => countOf(task.loads, classId) > 0) ?? false)
     if (!relevant) continue
     const refuse = (reasons: ReadonlyArray<string>) => whyNot.push({ unitId: unit.id, label: unit.label, reasons: [...reasons] })
     if (isDestroyed(unit)) refuse([`${unit.label} is ${unitWord(state.catalog, unit, 'destroyed')}`])
-    else if (type.components.mobility === undefined) refuse([`${unit.label} cannot move`])
+    else if (!hasCapability(type, 'mobility')) refuse([`${unit.label} cannot move`])
     else {
       const contribution = contributionOf(state.catalog, task, base, unit)
       if (!contribution.adds) {
@@ -240,8 +241,8 @@ export const recommend = async (input: {
       const requirement = template.requires[need.requirement]!
       return providesFor(type, requirement) && conditionReasons(state.catalog, unit, requirement).length === 0
     }
-    const carry = type.components.carry
-    return carry !== undefined && carry.classes.includes(need.classId) && carry.capacity - total(unit.load) > 0
+    const carry = capabilityOf(type, 'carry')
+    return carry !== undefined && carry['carry-classes'].includes(need.classId) && carry['carry-capacity'] - total(unit.load) > 0
   }
   const coverage = coverageOf(state.catalog, task, assigned)
   const alternatives: RecommendAnswer['alternatives'] = [

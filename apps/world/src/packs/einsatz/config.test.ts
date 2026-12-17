@@ -11,6 +11,7 @@ import { neutralLexicon, wordFor } from './lexicon.ts'
 import { componentLibrary } from '../../core/scenes/components.ts'
 import { dispatchLibraryRoot, publishEinsatzConfig } from './library.ts'
 import { configurationRefusalCodes, refusal, refusalCode } from './refusal.ts'
+import { capabilities, capabilityOf, hasCapability } from './unit-capabilities.ts'
 
 interface ExpectedIssue { readonly code: string; readonly path: ReadonlyArray<string | number> }
 interface RefusedCase { readonly name: string; readonly config: unknown; readonly issues: ReadonlyArray<ExpectedIssue> }
@@ -38,9 +39,9 @@ describe('Einsatz configuration', () => {
     const config = einsatzConfigSchema.parse(supplyRun)
     const [requirement] = config.taskTemplates.flatMap(template => template.requires)
     expect(requirement?.where).toEqual([{ property: 'payloadKg', atLeast: 500 }])
-    const provider = config.unitTypes.find(type => type.components.service?.provides.includes(requirement!.provides))
+    const provider = config.unitTypes.find(type => capabilityOf(type, 'service')?.provides.includes(requirement!.provides))
     expect(provider?.properties).toEqual([{ id: 'payloadKg', label: 'Payload', kind: 'number', unit: 'kg', min: 0, max: 20000, default: 1000, show: true }])
-    expect(provider?.components.mobility).toEqual({ mode: 'road', speedFactor: 1, mobilizeS: 0 })
+    expect(provider).toMatchObject({ 'mobility-mode': 'road', 'speed-factor': 1, 'mobilize-time': 0 })
   })
 
   test('the supply-run icons are catalogue symbols the operational atlas has never drawn', () => {
@@ -54,10 +55,10 @@ describe('Einsatz configuration', () => {
 
   test('allowed combinations validate: an effector without a sensor, a sensor-only post and a targetable static object', () => {
     expect(issuesOf(combinations)).toEqual([])
-    const types = einsatzConfigSchema.parse(combinations).unitTypes.map(type => type.components)
-    expect(types.some(components => components.effector !== undefined && components.sensor === undefined)).toBe(true)
-    expect(types.some(components => Object.keys(components).join() === 'sensor')).toBe(true)
-    expect(types.some(components => components.durability !== undefined && components.mobility === undefined && components.receiving === undefined)).toBe(true)
+    const types = einsatzConfigSchema.parse(combinations).unitTypes.map(type => capabilities.filter(capability => hasCapability(type, capability)))
+    expect(types.some(held => held.includes('effector') && !held.includes('sensor'))).toBe(true)
+    expect(types.some(held => held.join() === 'sensor')).toBe(true)
+    expect(types.some(held => held.includes('durability') && !held.includes('mobility') && !held.includes('receiving'))).toBe(true)
   })
 
   for (const entry of semanticCases) {
@@ -122,9 +123,9 @@ describe('Einsatz priorities', () => {
   test('a type that does not move is a site; a public place and a combat object are allowed', () => {
     expect(issuesOf({
       loadClasses: [{ id: 'l', label: 'L', code: 'L', noun: { one: 'item', other: 'items' } }],
-      unitTypes: [{ id: 'site', label: 'Site', icon: 'house-plus', components: { receiving: { accepts: ['l'], slots: 1, handoverS: 0, accepting: true } } }],
+      unitTypes: [{ id: 'site', label: 'Site', icon: 'house-plus', accepts: ['l'], slots: 1, 'handover-time': 0, accepting: true }],
     })).toEqual([])
-    expect(issuesOf({ unitTypes: [{ id: 'place', label: 'Place', icon: 'flag', public: true, components: {} }] })).toEqual([])
+    expect(issuesOf({ unitTypes: [{ id: 'place', label: 'Place', icon: 'flag', public: true }] })).toEqual([])
   })
 })
 

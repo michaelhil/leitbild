@@ -3,6 +3,7 @@ import { geoJsonPointSchema, type IsoTimestamp, type RouteImpact } from '../../.
 import type { PackRuntimeQueries } from '../../../simulation/protocol.ts'
 import { setRouteImpacts } from '../engine/engine.ts'
 import { motionOf, unitTypeOf, type EngineState } from '../engine/model.ts'
+import { capabilityOf } from '../unit-capabilities.ts'
 import { sameValue } from '../engine/values.ts'
 
 /**
@@ -77,7 +78,7 @@ const sameImpacts = (a: ReadonlyArray<RouteImpact>, b: ReadonlyArray<RouteImpact
  */
 export const withRoadWeather = async (state: EngineState, queries: PackRuntimeQueries | undefined): Promise<EngineState> => {
   if (queries === undefined || !queries.has(roadWeatherQueryId)) return state
-  const road = [...state.units.values()].filter(unit => unitTypeOf(state.catalog, unit).components.mobility?.mode === 'road')
+  const road = [...state.units.values()].filter(unit => capabilityOf(unitTypeOf(state.catalog, unit), 'mobility')?.['mobility-mode'] === 'road')
   let next = state
   for (let offset = 0; offset < road.length; offset += pointsPerRead) {
     const batch = road.slice(offset, offset + pointsPerRead)

@@ -14,6 +14,7 @@ import type { TrackRecord } from './combat-model.ts'
 import { emptyEngineState, type EngineState, type Transition, type UnitRecord } from './model.ts'
 import { engineObjects, readEngineState, runtimeStateOf } from './objects.ts'
 import { sameValue } from './values.ts'
+import { hasCapability } from '../unit-capabilities.ts'
 
 const queue = (unitId: string, to: StepTarget): Intent => ({ kind: 'order', units: [unitId], stops: [to], when: 'after' })
 const remove = (unitId: string, stepId: string): Intent => ({ kind: 'stop.remove', unitId, stopId: stepId })
@@ -24,12 +25,12 @@ const objectsOf = (state: EngineState) => engineObjects(state, () => ({ at: new 
 
 const sidedSelection = einsatzSidedSelection('chain', { side: 'north', crew: 'north-crew' }, { side: 'south', crew: 'south-crew' })
 const sidedTypes = einsatzConfigSchema.parse(sidedSelection.config).unitTypes
-const gunType = sidedTypes.find(type => type.components.effector !== undefined)!
-const scoutType = sidedTypes.find(type => type.components.sensor !== undefined && type.components.effector === undefined && type.components.durability !== undefined)!
+const gunType = sidedTypes.find(type => hasCapability(type, 'effector'))!
+const scoutType = sidedTypes.find(type => hasCapability(type, 'sensor') && !hasCapability(type, 'effector') && hasCapability(type, 'durability'))!
 /** A shooter that cannot move. */
 const fixedGun = (() => {
-  const { mobility: _mobility, ...components } = gunType.components
-  return { ...gunType, id: 'fixed-gun', label: 'Fixed gun', components }
+  const { 'mobility-mode': _mode, 'speed-factor': _factor, speed: _speed, 'mobilize-time': _mobilize, ...rest } = gunType
+  return { ...rest, id: 'fixed-gun', label: 'Fixed gun' }
 })()
 const sidedConfig = einsatzConfigSchema.parse({ ...sidedSelection.config, unitTypes: [...sidedTypes, fixedGun] })
 const north = (metres: number): GeoJsonPoint => geoPointFromLonLat(11.2, 59 + metres / 110_540)

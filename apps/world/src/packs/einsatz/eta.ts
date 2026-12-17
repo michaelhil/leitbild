@@ -1,7 +1,7 @@
 import { routeDistanceMeters, type GeoJsonPoint } from '../../core/model/index.ts'
 import type { RouteTableResult, RoutingAdapter } from '../../routing/protocol.ts'
 import type { Eta } from './recommendation-schema.ts'
-import type { UnitType } from './config-schema.ts'
+import { capabilityOf, type Mobility } from './unit-capabilities.ts'
 import { motionOf, unitTypeOf, type EngineState, type UnitRecord } from './engine/model.ts'
 import { noRoadNear, roadSnapLimitM, speedFactor } from './engine/movement.ts'
 import { isMoving } from './engine/rules.ts'
@@ -50,7 +50,7 @@ const tableOf = async (routing: TablePort, sources: ReadonlyArray<GeoJsonPoint>,
 /** How one unit travels a trip: from where, at which pace, after which turnout. */
 interface Trip {
   readonly unit: UnitRecord
-  readonly mobility: NonNullable<UnitType['components']['mobility']>
+  readonly mobility: Mobility
   readonly from: GeoJsonPoint
   readonly to: GeoJsonPoint
   readonly turnoutS: number
@@ -64,9 +64,9 @@ interface Trip {
 const unroutedEta = (state: EngineState, trip: Trip): Eta | undefined => {
   const pace = paceOf(state, trip.unit)
   if (pace === 0) return stoppedEta(trip.unit, trip.from, trip.to)
-  if (trip.mobility.mode !== 'direct') return undefined
+  if (trip.mobility['mobility-mode'] !== 'direct') return undefined
   const distanceM = routeDistanceMeters(trip.from, trip.to)
-  return { kind: 'straight-line', seconds: trip.turnoutS + distanceM / (trip.mobility.speedMps * pace), distanceM }
+  return { kind: 'straight-line', seconds: trip.turnoutS + distanceM / (trip.mobility.speed * pace), distanceM }
 }
 
 /**
@@ -85,12 +85,12 @@ const roadEta = (state: EngineState, trip: Trip, answer: TableAnswer, source: nu
   const durationS = table.durationsSeconds[source]![destination]!
   const distanceM = table.distancesM[source]![destination]!
   if (durationS === null || distanceM === null) return unavailable(refusal('routing_unavailable', 'ETA unavailable: no route'))
-  if (trip.mobility.mode !== 'road') throw new Error(`${trip.unit.id} does not travel by road`)
-  return { kind: table.basis, seconds: trip.turnoutS + durationS / (trip.mobility.speedFactor * paceOf(state, trip.unit)), distanceM }
+  if (trip.mobility['mobility-mode'] !== 'road') throw new Error(`${trip.unit.id} does not travel by road`)
+  return { kind: table.basis, seconds: trip.turnoutS + durationS / (trip.mobility['speed-factor'] * paceOf(state, trip.unit)), distanceM }
 }
 
 const mobilityOf = (state: EngineState, unit: UnitRecord): Trip['mobility'] => {
-  const mobility = unitTypeOf(state.catalog, unit).components.mobility
+  const mobility = capabilityOf(unitTypeOf(state.catalog, unit), 'mobility')
   if (mobility === undefined) throw new Error(`${unit.id} cannot move, so it has no ETA`)
   return mobility
 }
@@ -106,7 +106,7 @@ export const etasTo = async (state: EngineState, units: ReadonlyArray<UnitRecord
   const road: Trip[] = []
   for (const unit of units) {
     const mobility = mobilityOf(state, unit)
-    const trip: Trip = { unit, mobility, from: motionOf(state, unit.id).point, to, turnoutS: turnoutSeconds(state, unit, mobility.mobilizeS) }
+    const trip: Trip = { unit, mobility, from: motionOf(state, unit.id).point, to, turnoutS: turnoutSeconds(state, unit, mobility['mobilize-time']) }
     const eta = unroutedEta(state, trip)
     if (eta === undefined) road.push(trip)
     else etas.set(unit.id, eta)
@@ -136,7 +136,7 @@ export const etasFrom = async (state: EngineState, unit: UnitRecord, from: GeoJs
 
 /** The turnout a unit would spend before leaving for a target now: as `etasTo` counts it, and only for a task, as an order applies it. */
 export const turnoutFor = (state: EngineState, unit: UnitRecord, toTask: boolean): number => {
-  const mobility = unitTypeOf(state.catalog, unit).components.mobility
+  const mobility = capabilityOf(unitTypeOf(state.catalog, unit), 'mobility')
   if (mobility === undefined || !toTask) return 0
-  return turnoutSeconds(state, unit, mobility.mobilizeS)
+  return turnoutSeconds(state, unit, mobility['mobilize-time'])
 }

@@ -1,5 +1,5 @@
 import { routeDistanceMeters, type GeoJsonPoint } from '../../../core/model/index.ts'
-import type { UnitComponents } from '../config-schema.ts'
+import { capabilityOf, hasCapability, type CapabilityWords } from '../unit-capabilities.ts'
 import { trackId, type TrackRecord, type TrackTier, type UnitCombat } from './combat-model.ts'
 import type { Draft } from './draft.ts'
 import { unitTypeOf, type UnitRecord } from './model.ts'
@@ -10,15 +10,16 @@ import { byId } from './values.ts'
 /**
  * Detection at each 2 s boundary. Every sensor tests every unit of another
  * side that is not destroyed, not public and has a signature; hostility
- * gates only fire. With `f = factor × (halted ? haltedFactor : 1) × (fired
- * in the last 60 s ? firedFactor : 1)`, a unit within `detectM × f` is a
- * contact and within `identifyM × f` identified. Abstract: range ×
+ * gates only fire. With `f = signature-factor × (halted ? halted-factor : 1) ×
+ * (fired in the last 60 s ? fired-factor : 1)`, a unit within
+ * `detect-range × f` is a contact and within `identify-range × f`
+ * identified. Abstract: range ×
  * signature × posture; no terrain or line of sight.
  *
  * Track rules: one track per (observing side, unit); any detection refreshes
  * its position and time; identification is sticky; a track is dropped after
  * `trackTimeoutMs` without detection. The fire-control fix is the last
- * detection, at either tier, by a sensor of the side with `identifyM > 0`,
+ * detection, at either tier, by a sensor of the side with an identify-range above 0,
  * and holds for three cycles; contact-only sensors never refresh it.
  */
 
@@ -26,8 +27,8 @@ export const firedWindowMs = 60_000
 export const fixWindowMs = 3 * boundaryMs
 export const trackTimeoutMs = 300_000
 
-type Sensor = NonNullable<UnitComponents['sensor']>
-type Signature = NonNullable<UnitComponents['signature']>
+type Sensor = CapabilityWords<'sensor'>
+type Signature = CapabilityWords<'signature'>
 
 export const pointIn = (draft: Pick<Draft, 'motion'>, unitId: string): GeoJsonPoint => {
   const motion = draft.motion.get(unitId)
@@ -37,20 +38,20 @@ export const pointIn = (draft: Pick<Draft, 'motion'>, unitId: string): GeoJsonPo
 
 export const combatOf = (draft: Pick<Draft, 'combat'>, unitId: string): UnitCombat => draft.combat.units.get(unitId) ?? { fireS: 0 }
 
-/** Halted: still for at least `concealAfterS`. */
+/** Halted: still for at least its conceal-after time. */
 export const isHalted = (signature: Signature, unit: UnitRecord, atMs: number): boolean =>
-  unit.stillSinceMs !== undefined && atMs - unit.stillSinceMs >= signature.concealAfterS * 1_000
+  unit.stillSinceMs !== undefined && atMs - unit.stillSinceMs >= signature['conceal-after'] * 1_000
 
 export const firedRecently = (combat: UnitCombat, atMs: number): boolean => combat.firedAtMs !== undefined && atMs - combat.firedAtMs < firedWindowMs
 
 /** The signature factor `f` of a unit at a Run time. */
 export const signatureFactor = (signature: Signature, unit: UnitRecord, combat: UnitCombat, atMs: number): number =>
-  signature.factor * (isHalted(signature, unit, atMs) ? signature.haltedFactor : 1) * (firedRecently(combat, atMs) ? signature.firedFactor : 1)
+  signature['signature-factor'] * (isHalted(signature, unit, atMs) ? signature['halted-factor'] : 1) * (firedRecently(combat, atMs) ? signature['fired-factor'] : 1)
 
-/** What one sensor makes of a unit at a distance: identified, a contact, or nothing. A sensor with `identifyM: 0` reports contacts only. */
+/** What one sensor makes of a unit at a distance: identified, a contact, or nothing. A sensor with an identify-range of 0 reports contacts only. */
 export const sense = (sensor: Sensor, distanceM: number, factor: number): Exclude<TrackTier, 'destroyed'> | undefined => {
-  if (sensor.identifyM > 0 && distanceM <= sensor.identifyM * factor) return 'identified'
-  return distanceM <= sensor.detectM * factor ? 'contact' : undefined
+  if (sensor['identify-range'] > 0 && distanceM <= sensor['identify-range'] * factor) return 'identified'
+  return distanceM <= sensor['detect-range'] * factor ? 'contact' : undefined
 }
 
 /** A side's best detection of one unit this cycle, and whether an identifying sensor saw it. */
@@ -65,19 +66,19 @@ const detectionOf = (draft: Draft, sensors: ReadonlyArray<UnitRecord>, subject: 
   let tier: Detection['tier'] | undefined
   let fixing = false
   for (const unit of sensors) {
-    const sensor = unitTypeOf(draft.catalog, unit).components.sensor!
+    const sensor = capabilityOf(unitTypeOf(draft.catalog, unit), 'sensor')!
     const sensed = sense(sensor, routeDistanceMeters(pointIn(draft, unit.id), at), factor)
     if (sensed === undefined) continue
     if (sensed === 'identified' || tier === undefined) tier = sensed
-    if (sensor.identifyM > 0) fixing = true
+    if (sensor['identify-range'] > 0) fixing = true
   }
   return tier === undefined ? undefined : { tier, fixing }
 }
 
 const identityOf = (draft: Draft, subject: UnitRecord): NonNullable<TrackRecord['identity']> => {
   const type = unitTypeOf(draft.catalog, subject)
-  const effector = type.components.effector
-  return { typeLabel: type.label, icon: type.icon, side: subject.side!, ...(effector === undefined ? {} : { rangeM: effector.rangeM }) }
+  const effector = capabilityOf(type, 'effector')
+  return { typeLabel: type.label, icon: type.icon, side: subject.side!, ...(effector === undefined ? {} : { rangeM: effector['weapon-range'] }) }
 }
 
 /** A new track for a side, numbered from the side's own serial, so its id says nothing of the unit or of other sides. */
@@ -111,12 +112,12 @@ const observe = (draft: Draft, side: string, subject: UnitRecord, detection: Det
 
 /** Units that sense: not destroyed, on a side, with a sensor. */
 const sensorsOf = (draft: Draft, units: ReadonlyArray<UnitRecord>): UnitRecord[] =>
-  units.filter(unit => !isDestroyed(unit) && unit.side !== undefined && unitTypeOf(draft.catalog, unit).components.sensor !== undefined)
+  units.filter(unit => !isDestroyed(unit) && unit.side !== undefined && hasCapability(unitTypeOf(draft.catalog, unit), 'sensor'))
 
 /** Units that can be detected: not destroyed, not public, on a side, with a signature. */
 const detectable = (draft: Draft, units: ReadonlyArray<UnitRecord>): UnitRecord[] => units.filter(unit => {
   const type = unitTypeOf(draft.catalog, unit)
-  return !isDestroyed(unit) && !type.public && unit.side !== undefined && type.components.signature !== undefined
+  return !isDestroyed(unit) && !type.public && unit.side !== undefined && hasCapability(type, 'signature')
 })
 
 const trackKey = (side: string, subjectId: string): string => `${side}\u0000${subjectId}`
@@ -144,7 +145,7 @@ export const detect = (draft: Draft): ReadonlyArray<TrackRecord> => {
     const own = sensors.filter(unit => unit.side === side)
     for (const subject of subjects) {
       if (subject.side === side) continue
-      const detection = detectionOf(draft, own, subject, unitTypeOf(draft.catalog, subject).components.signature!)
+      const detection = detectionOf(draft, own, subject, capabilityOf(unitTypeOf(draft.catalog, subject), 'signature')!)
       if (detection !== undefined) observe(draft, side, subject, detection, tracked.get(trackKey(side, subject.id)))
     }
   }

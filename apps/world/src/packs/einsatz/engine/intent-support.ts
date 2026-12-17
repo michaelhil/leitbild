@@ -4,6 +4,7 @@ import type { EngineActor } from './intents.ts'
 import { unitTypeOf, type EngineState, type LastAction, type UnitRecord } from './model.ts'
 import { isDestroyed } from './rules.ts'
 import { loadText, phaseWord, unitWord } from './wording.ts'
+import { hasCapability } from '../unit-capabilities.ts'
 
 export interface Refused { readonly ok: false; readonly reason: string }
 
@@ -38,7 +39,7 @@ export const loadedText = (state: EngineState, unit: UnitRecord): string =>
 /** A unit that cannot move at all: destroyed, or of a type without mobility. */
 export const immobile = (state: EngineState, unit: UnitRecord): Refused | undefined => {
   if (isDestroyed(unit)) return refused('unit_unavailable', `${unit.label} is ${unitWord(state.catalog, unit, 'destroyed')}`)
-  if (unitTypeOf(state.catalog, unit).components.mobility === undefined) return refused('unit_unavailable', `${unit.label} cannot move`)
+  if (!hasCapability(unitTypeOf(state.catalog, unit), 'mobility')) return refused('unit_unavailable', `${unit.label} cannot move`)
   return undefined
 }
 

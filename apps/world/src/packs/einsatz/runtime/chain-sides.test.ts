@@ -6,6 +6,7 @@ import { low, templates, types } from '../fixtures/engine-harness.ts'
 import { lonLat, openRun, screenOf, taskItem, unitItem, type OpenRun, type RoleRunDeclaration, type TaskItem, type UnitItem } from '../fixtures/run-harness.ts'
 import { crewRoleId, einsatzSidedSelection } from '../fixtures/sided-run.ts'
 import { einsatzPackId } from '../ids.ts'
+import { hasCapability } from '../unit-capabilities.ts'
 
 /**
  * Plans in a sided role Run with its clock running: who may give and
@@ -28,8 +29,8 @@ const southCrew = { side: 'south', crew: 'south-crew' }
 const selection = einsatzSidedSelection('chains', northCrew, southCrew)
 const declared: RoleRunDeclaration = { roles, sides, config: selection.config }
 const unitTypes = einsatzConfigSchema.parse(selection.config).unitTypes
-const gun = unitTypes.find(type => type.components.effector !== undefined)!.id
-const scout = unitTypes.find(type => type.components.sensor !== undefined && type.components.effector === undefined)!.id
+const gun = unitTypes.find(type => hasCapability(type, 'effector'))!.id
+const scout = unitTypes.find(type => hasCapability(type, 'sensor') && !hasCapability(type, 'effector'))!.id
 
 const crewRoles: ReadonlyArray<ScenarioRole> = [
   { id: crewRoleId(northCrew), label: 'Crew north', class: 'operator', category: 'Crews', sees: ['north'] },

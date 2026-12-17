@@ -8,6 +8,7 @@ import { einsatzCapabilities, einsatzCommandIds } from './capabilities.ts'
 import { einsatzConfigShapeSchema, loadClassSchema, taskTemplateSchema } from './config-schema.ts'
 import { einsatzPackId } from './ids.ts'
 import { taskItemSchema, unitItemSchema } from './scenario.ts'
+import { capabilityFaults } from './unit-capabilities.ts'
 
 /** The roles of its things: a unit (the dispatch library's base), a call, a group, which a person may play, and a kind of
  *  load. */
@@ -39,6 +40,11 @@ export const einsatzAnswers: Omit<Plugin, 'id' | 'plays'> = {
   words: (_, roles) => roles.includes(UNIT) ? unitWords : roles.includes(CALL) ? callWords : roles.includes(LOAD) ? loadWords : undefined,
   // The priorities of calls, the most urgent first, hold for the whole scene.
   conditions: { priorities: wordsOf(einsatzConfigShapeSchema).priorities! },
+  // A unit's capabilities are whole, as the one table judges its settings in force (unit-capabilities.ts).
+  whole: (_, set, roles) => {
+    const faults = roles.includes(UNIT) ? capabilityFaults(set) : []
+    return faults.length === 0 ? undefined : faults.map(fault => `it ${fault.text}`).join('; ')
+  },
   tells: (_, roles) => roles.includes(UNIT) ? unitTells : undefined,
   pluginTells: commands.filter(c => !said.has(c.name) && !c.input.includes('unitId')).map(c => c.name),
   roles: [GROUP],

@@ -8,10 +8,11 @@ import type { UnitRecord } from './model.ts'
 import { engineObjects, readEngineState, runtimeStateOf } from './objects.ts'
 import { refusalCode } from '../refusal.ts'
 import { trackDeletionRefusal, trackIndexObject, trackObject } from './track-objects.ts'
+import { capabilityOf } from '../unit-capabilities.ts'
 
 const typeOf = (id: string) => config.unitTypes.find(type => type.id === id)!
-const sensorOf = (id: string) => typeOf(id).components.sensor!
-const signatureOf = (id: string) => typeOf(id).components.signature!
+const sensorOf = (id: string) => capabilityOf(typeOf(id), 'sensor')!
+const signatureOf = (id: string) => capabilityOf(typeOf(id), 'signature')!
 
 /** Furthest distance, to the metre, at which a sensor reaches a tier against a factor. */
 const reach = (sensor: ReturnType<typeof sensorOf>, factor: number, tier: 'contact' | 'identified'): number => {
@@ -37,9 +38,9 @@ describe('Einsatz detection', () => {
     expect(reach(sensorOf(types.redScout), signatureFactor(gunSignature, halted, fired, start), 'identified')).toBe(2_000)
     // A contact-only sensor never identifies, even at point blank.
     expect(sense(sensorOf(types.watcher), 0, 1)).toBe('contact')
-    // Halting counts only after concealAfterS of standing still; firing reveals for 60 s.
-    expect(signatureFactor(gunSignature, justStopped, quiet, start)).toBe(gunSignature.factor)
-    expect(signatureFactor(gunSignature, halted, { fireS: 0, firedAtMs: start - 60_000 }, start)).toBe(gunSignature.factor * gunSignature.haltedFactor)
+    // Halting counts only after its conceal-after time of standing still; firing reveals for 60 s.
+    expect(signatureFactor(gunSignature, justStopped, quiet, start)).toBe(gunSignature['signature-factor'])
+    expect(signatureFactor(gunSignature, halted, { fireS: 0, firedAtMs: start - 60_000 }, start)).toBe(gunSignature['signature-factor'] * gunSignature['halted-factor'])
   })
 
   test('each side holds one track per unit, numbered from its own serial, identification sticks and a contact-only sensor never fixes', async () => {

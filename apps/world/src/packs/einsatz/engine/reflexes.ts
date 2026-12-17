@@ -6,10 +6,10 @@ import { byId } from './values.ts'
 /**
  * Standing orders that move a unit: `deliver` takes load picked up on task
  * to the nearest accepting public or own-side site; `return` brings an idle
- * unit away from base home after `afterIdleS`; `withdraw` brings a unit home
+ * unit away from base home after its return-after-idle time; `withdraw` brings a unit home
  * once it is damaged, unless it has been given a movement order since. All
  * run as intents through the same validation as commands. `roe` sets a
- * unit's initial rules of engagement and `onStepLost` runs in the
+ * unit's initial rules of engagement and `on-step-lost` runs in the
  * engagement step.
  *
  * A unit's plan comes first: `deliver` and `return` apply only where the
@@ -45,7 +45,7 @@ const movementVerbs: ReadonlyArray<NonNullable<UnitRecord['lastAction']>['verb']
 
 /** A damaged unit with a `withdraw` order heads home once, unloaded first, unless an actor has moved it since the step loss. */
 const withdrawPending = (catalog: Catalog, unit: UnitRecord): boolean => {
-  if (unit.integrity !== 'damaged' || unit.integritySinceMs === undefined || unitTypeOf(catalog, unit).standingOrders?.withdraw?.whenDamaged !== true) return false
+  if (unit.integrity !== 'damaged' || unit.integritySinceMs === undefined || unitTypeOf(catalog, unit)['withdraw-when-damaged'] !== true) return false
   if (hasLoad(unit) || unit.phase === 'returning' || (unit.atBase && unit.phase === 'available')) return false
   const action = unit.lastAction
   const movedSince = action !== undefined && action.atMs >= unit.integritySinceMs && movementVerbs.includes(action.verb) && !isStandingOrderBy(action.by)
@@ -63,18 +63,18 @@ const idlePhases: ReadonlyArray<UnitRecord['phase']> = ['available', 'holding', 
  */
 const pendingOrder = (catalog: Catalog, unit: UnitRecord): { readonly order: Reflex; readonly fromMs: number } | undefined => {
   if (isDestroyed(unit)) return undefined
-  const orders = unitTypeOf(catalog, unit).standingOrders
+  const type = unitTypeOf(catalog, unit)
   const head = unit.orders[0]
   const next = head?.state === 'queued' ? head : undefined
   if (unit.phase === 'holding' && hasLoad(unit)) {
     if (next !== undefined && 'siteId' in next.target) return { order: 'chain', fromMs: unit.phaseSinceMs }
-    if (orders?.deliver === 'nearest-accepting') return { order: 'deliver', fromMs: unit.phaseSinceMs }
+    if (type['deliver-rule'] === 'nearest-accepting') return { order: 'deliver', fromMs: unit.phaseSinceMs }
     return next === undefined ? undefined : { order: 'chain', fromMs: unit.phaseSinceMs }
   }
   if (withdrawPending(catalog, unit)) return { order: 'withdraw', fromMs: unit.integritySinceMs! }
   if (next !== undefined && unit.taskId === undefined && unit.siteId === undefined && idlePhases.includes(unit.phase)) return { order: 'chain', fromMs: unit.phaseSinceMs }
-  if (unit.orders.length === 0 && unit.phase === 'available' && !unit.atBase && isFree(unit) && orders?.return !== undefined) {
-    return { order: 'return', fromMs: unit.phaseSinceMs + orders.return.afterIdleS * 1_000 }
+  if (unit.orders.length === 0 && unit.phase === 'available' && !unit.atBase && isFree(unit) && type['return-after-idle'] !== undefined) {
+    return { order: 'return', fromMs: unit.phaseSinceMs + type['return-after-idle'] * 1_000 }
   }
   return undefined
 }

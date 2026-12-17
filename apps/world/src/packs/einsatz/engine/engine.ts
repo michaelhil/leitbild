@@ -17,6 +17,7 @@ import { planSiteSet, planTaskClose, planTaskCreate, planUnitAdjust, planUnitCre
 import { orderFailedCode, type DueReflex, type Reflex } from './reflexes.ts'
 import { patch, sameValue } from './values.ts'
 import { loadText } from './wording.ts'
+import { capabilityOf } from '../unit-capabilities.ts'
 
 /**
  * The Einsatz engine API: pure functions from an engine state to the next
@@ -95,7 +96,7 @@ export const prepareLegs = async (state: EngineState, routes: ReadonlyArray<Rout
   for (const route of routes) {
     const unit = state.units.get(route.unitId)
     if (unit === undefined) throw new Error(`Einsatz unit not found: ${route.unitId}`)
-    const mobility = unitTypeOf(state.catalog, unit).components.mobility
+    const mobility = capabilityOf(unitTypeOf(state.catalog, unit), 'mobility')
     if (mobility === undefined) throw new Error(`${unit.id}: a route was requested for a unit without mobility`)
     const prepared = await prepareLeg(routing, mobility, route.from, route.to, unit.label)
     if (!prepared.ok) return prepared

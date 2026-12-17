@@ -20,7 +20,7 @@ const seconds = z.number().finite().nonnegative()
 const count = z.number().int().nonnegative()
 const text = z.string().min(1)
 
-/** The verb a stop gives, from its target and the unit's components: a task is served, or its load picked up by a carrier; a site takes a delivery or is gone to; a point is gone to; a track is engaged. */
+/** The verb a stop gives, from its target and the unit's capabilities: a task is served, or its load picked up by a carrier; a site takes a delivery or is gone to; a point is gone to; a track is engaged. */
 export const stopVerbs = ['serve', 'pick-up', 'deliver', 'go-to', 'engage'] as const
 export type StopVerb = typeof stopVerbs[number]
 

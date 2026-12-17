@@ -13,6 +13,7 @@ import { releaseFromTask } from './phases.ts'
 import { hasLoad, linksToTask } from './rules.ts'
 import { countOf, countsOf, patch, total, type Counts } from './values.ts'
 import { loadText } from './wording.ts'
+import { capabilityOf } from '../unit-capabilities.ts'
 
 /**
  * Plans: adding a stop at the end, removing one, and the engine starting the
@@ -29,19 +30,19 @@ const orderOn = (draft: Draft, actor: EngineActor, verb: LastAction['verb'], ste
 
 /** What a unit's carry takes from a task's waiting load, most urgent class first, up to its free capacity. */
 const withPickup = (state: EngineState, unit: UnitRecord, load: Counts, taskId: string): Counts => {
-  const carry = unitTypeOf(state.catalog, unit).components.carry
+  const carry = capabilityOf(unitTypeOf(state.catalog, unit), 'carry')
   const task = state.tasks.get(taskId)
   if (carry === undefined || task === undefined) return load
-  let room = carry.capacity - total(load)
+  let room = carry['carry-capacity'] - total(load)
   return countsOf(state.catalog.classIds.map(classId => {
-    const take = carry.classes.includes(classId) ? Math.max(0, Math.min(room, countOf(task.loads, classId))) : 0
+    const take = carry['carry-classes'].includes(classId) ? Math.max(0, Math.min(room, countOf(task.loads, classId))) : 0
     room -= take
     return [classId, countOf(load, classId) + take] as const
   }))
 }
 
 /** A unit whose deliver order takes its load to the nearest accepting site before any other step. */
-export const deliversByOrder = (state: EngineState, unit: UnitRecord): boolean => unitTypeOf(state.catalog, unit).standingOrders?.deliver === 'nearest-accepting'
+export const deliversByOrder = (state: EngineState, unit: UnitRecord): boolean => unitTypeOf(state.catalog, unit)['deliver-rule'] === 'nearest-accepting'
 
 /**
  * What a unit will carry once it has carried out its first `count` steps,
@@ -70,12 +71,12 @@ export const loadAfter = (state: EngineState, unit: UnitRecord, count = unit.ord
  * the units on the task take and what its own queued trips there will take.
  */
 const loadLeftFor = (state: EngineState, unit: UnitRecord, task: TaskRecord, trips: number): boolean => {
-  const carry = unitTypeOf(state.catalog, unit).components.carry
+  const carry = capabilityOf(unitTypeOf(state.catalog, unit), 'carry')
   if (carry === undefined) return false
-  const carried = (counts: Counts): number => carry.classes.reduce((sum, classId) => sum + countOf(counts, classId), 0)
+  const carried = (counts: Counts): number => carry['carry-classes'].reduce((sum, classId) => sum + countOf(counts, classId), 0)
   const taken = [...loadAllocation(state.catalog, task, assignedTo(state.units.values(), task)).values()].reduce((sum, share) => sum + carried(share), 0)
   const queuedTrips = trips - (unit.taskId === task.id ? 1 : 0)
-  return carried(task.loads) - taken - queuedTrips * carry.capacity > 0
+  return carried(task.loads) - taken - queuedTrips * carry['carry-capacity'] > 0
 }
 
 /** Why a step for this target cannot join the end of the unit's chain, judged on what the unit will carry by then and on the task's coverage now. */

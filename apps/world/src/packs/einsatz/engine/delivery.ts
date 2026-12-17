@@ -3,6 +3,7 @@ import { deliversByOrder, loadAfter } from './chain.ts'
 import { motionOf, unitTypeOf, type EngineState, type UnitRecord } from './model.ts'
 import { isDestroyed, isSite, linksToSite } from './rules.ts'
 import { total, type Counts } from './values.ts'
+import { capabilityOf } from '../unit-capabilities.ts'
 
 /** Whether a site takes arrivals now: it receives load, is accepting, and is not destroyed. */
 export const takesArrivals = (state: EngineState, site: UnitRecord): boolean =>
@@ -14,7 +15,7 @@ export const takesArrivals = (state: EngineState, site: UnitRecord): boolean =>
  */
 export const acceptingSitesFor = (state: EngineState, unit: UnitRecord, load: Counts): UnitRecord[] => [...state.units.values()]
   .filter(site => takesArrivals(state, site) && linksToSite(state.catalog, unit, site)
-    && Object.keys(load).every(classId => unitTypeOf(state.catalog, site).components.receiving!.accepts.includes(classId)))
+    && Object.keys(load).every(classId => capabilityOf(unitTypeOf(state.catalog, site), 'receiving')!.accepts.includes(classId)))
 
 /**
  * Where a carrier's `deliver: nearest-accepting` standing order takes load:

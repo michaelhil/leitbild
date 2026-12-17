@@ -117,7 +117,7 @@ export const unitDataSchema = z.object({
   /** The own-side track ordered as priority target, and the one fired on in the last engagement step. */
   engage: idSchema.optional(),
   target: idSchema.optional(),
-  /** On a unit with a signature: since when it has stood still, absent while it moves. Halted once still for `concealAfterS`. */
+  /** On a unit with a signature: since when it has stood still, absent while it moves. Halted once still for its conceal-after time. */
   stillSinceMs: simulationMs.optional(),
   /** On a unit with a signature: it fired within the last 60 s, so it is seen further away. */
   revealed: z.literal(true).optional(),

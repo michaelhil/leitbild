@@ -96,11 +96,10 @@ export const renameDefinition = (original: unknown): Renaming => {
     set(type, 'label', value => word(value))
     setList(type, 'tags', value => id('tag', value))
     renameLexicon(type.lexicon)
-    const components = isObject(type.components) ? type.components : {}
-    if (isObject(components.service)) setList(components.service, 'provides', value => id('service', value))
-    if (isObject(components.carry)) setList(components.carry, 'classes', value => id('class', value))
-    if (isObject(components.receiving)) setList(components.receiving, 'accepts', value => id('class', value))
-    if (isObject(components.effector)) setList(components.effector, 'targets', value => id('tag', value))
+    setList(type, 'provides', value => id('service', value))
+    setList(type, 'carry-classes', value => id('class', value))
+    setList(type, 'accepts', value => id('class', value))
+    setList(type, 'targets', value => id('tag', value))
     for (const property of objects(type.properties)) {
       enumTypes.set(String(property.id), property.kind === 'enum')
       set(property, 'id', value => id('property', value))
@@ -114,10 +113,10 @@ export const renameDefinition = (original: unknown): Renaming => {
         set(property, 'default', value => id('value', value))
       }
     }
-    const orders = isObject(type.standingOrders) ? type.standingOrders : {}
-    if (isObject(orders.onStepLost)) {
-      set(orders.onStepLost, 'createTask', value => id('template', value))
-      orders.onStepLost.perStep = renameKeys(orders.onStepLost.perStep, 'class') ?? null
+    const stepLost = type['on-step-lost']
+    if (isObject(stepLost)) {
+      set(stepLost, 'createTask', value => id('template', value))
+      stepLost.perStep = renameKeys(stepLost.perStep, 'class') ?? null
     }
   }
   const renameProperties = (record: Json | undefined): Json | undefined => isObject(record)

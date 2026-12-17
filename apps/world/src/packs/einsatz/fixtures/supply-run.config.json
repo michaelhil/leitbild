@@ -1,37 +1,20 @@
 {
-  "lexicon": {
-    "calls": "Supply requests",
-    "units": "Vehicles",
-    "noCalls": "No requests waiting",
-    "close": "Close request",
-    "on-task": "Unloading"
-  },
-  "priorities": [
-    { "id": "P1", "label": "Urgent", "code": "P1" },
-    { "id": "P2", "label": "Routine", "code": "P2" }
-  ],
+  "lexicon": { "calls": "Supply requests", "units": "Vehicles", "noCalls": "No requests waiting", "close": "Close request", "on-task": "Unloading" },
+  "priorities": [{ "id": "P1", "label": "Urgent", "code": "P1" }, { "id": "P2", "label": "Routine", "code": "P2" }],
   "unitTypes": [
-    {
-      "id": "depot",
-      "label": "Depot",
-      "icon": "warehouse",
-      "tags": ["logistics"],
-      "public": true,
-      "components": {}
-    },
+    { "id": "depot", "label": "Depot", "icon": "warehouse", "tags": ["logistics"], "public": true },
     {
       "id": "supply-truck",
       "label": "Supply truck",
       "icon": "truck",
       "tags": ["logistics"],
-      "components": {
-        "mobility": { "mode": "road", "speedFactor": 1, "mobilizeS": 0 },
-        "service": { "provides": ["supply"], "onSceneS": 300 }
-      },
-      "properties": [
-        { "id": "payloadKg", "label": "Payload", "kind": "number", "unit": "kg", "min": 0, "max": 20000, "default": 1000, "show": true }
-      ],
-      "standingOrders": { "return": { "afterIdleS": 60 } }
+      "mobility-mode": "road",
+      "speed-factor": 1,
+      "mobilize-time": 0,
+      "provides": ["supply"],
+      "on-scene-time": 300,
+      "properties": [{ "id": "payloadKg", "label": "Payload", "kind": "number", "unit": "kg", "min": 0, "max": 20000, "default": 1000, "show": true }],
+      "return-after-idle": 60
     }
   ],
   "taskTemplates": [

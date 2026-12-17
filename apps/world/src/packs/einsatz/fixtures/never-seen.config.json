@@ -1,31 +1,32 @@
 {
   "lexicon": { "calls": "Sightings", "units": "Crews", "send": "Task", "on-task": "Tending" },
-  "priorities": [
-    { "id": "zx-hot", "label": "Hot", "code": "ZH", "responseTargetS": 900 },
-    { "id": "zx-warm", "label": "Warm", "code": "ZW" }
-  ],
-  "loadClasses": [
-    { "id": "zx-vorl", "label": "Vorl", "code": "HV", "noun": { "one": "vorl", "other": "vorls" } }
-  ],
+  "priorities": [{ "id": "zx-hot", "label": "Hot", "code": "ZH", "responseTargetS": 900 }, { "id": "zx-warm", "label": "Warm", "code": "ZW" }],
+  "loadClasses": [{ "id": "zx-vorl", "label": "Vorl", "code": "HV", "noun": { "one": "vorl", "other": "vorls" } }],
   "unitTypes": [
     {
       "id": "zx-keeper-cart",
       "label": "Keeper cart",
       "icon": "bug",
-      "components": {
-        "mobility": { "mode": "direct", "speedMps": 6, "mobilizeS": 20 },
-        "service": { "provides": ["zx-smoking"], "onSceneS": 90 },
-        "carry": { "capacity": 2, "classes": ["zx-vorl"] }
-      },
+      "mobility-mode": "direct",
+      "speed": 6,
+      "mobilize-time": 20,
+      "provides": ["zx-smoking"],
+      "on-scene-time": 90,
+      "carry-capacity": 2,
+      "carry-classes": ["zx-vorl"],
       "properties": [{ "id": "zx-veil", "label": "Veils", "kind": "number", "min": 0, "max": 9, "default": 2, "show": true }],
-      "standingOrders": { "deliver": "nearest-accepting", "return": { "afterIdleS": 45 } }
+      "deliver-rule": "nearest-accepting",
+      "return-after-idle": 45
     },
     {
       "id": "zx-apiary",
       "label": "Apiary",
       "icon": "flower",
       "public": true,
-      "components": { "receiving": { "accepts": ["zx-vorl"], "slots": 3, "handoverS": 30, "accepting": true } }
+      "accepts": ["zx-vorl"],
+      "slots": 3,
+      "handover-time": 30,
+      "accepting": true
     }
   ],
   "taskTemplates": [
@@ -34,7 +35,9 @@
       "label": "Swarm",
       "icon": "sprout",
       "priority": "zx-hot",
-      "requires": [{ "provides": "zx-smoking", "count": 1, "label": { "one": "keeper", "other": "keepers" }, "where": [{ "property": "zx-veil", "atLeast": 1 }] }]
+      "requires": [
+        { "provides": "zx-smoking", "count": 1, "label": { "one": "keeper", "other": "keepers" }, "where": [{ "property": "zx-veil", "atLeast": 1 }] }
+      ]
     }
   ]
 }

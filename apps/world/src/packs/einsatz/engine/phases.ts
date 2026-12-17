@@ -8,17 +8,18 @@ import { dueReflexes, nextBoundaryMs, reflexDueMs, type DueReflex } from './refl
 import { isDestroyed, isMoving, meetsRequirement } from './rules.ts'
 import { addCounts, byId, countOf, countsOf, patch, total } from './values.ts'
 import { loadText } from './wording.ts'
+import { capabilityOf } from '../unit-capabilities.ts'
 
 /**
  * The phase machine. A unit carries out the active step of its chain: a
  * finished task, handover or move ends that step, and the next one starts as
  * a reflex. Units move through the closed phases: `mobilizing`
- * (turnout, from `mobility.mobilizeS`), `en-route`, `on-task` (from
- * `service.onSceneS`; a unit without a service spends no time on task),
+ * (turnout, from its mobilize-time), `en-route`, `on-task` (from its
+ * on-scene-time; a unit without a service spends no time on task),
  * `holding` (stopped at the end of a move or an engagement order, or waiting
  * with load to deliver),
  * `transporting`, `at-site` (queued, then handing over for
- * `receiving.handoverS` in one of the site's FIFO slots), `returning` and
+ * the site's handover-time in one of its FIFO slots), `returning` and
  * `available`. `destroyed` units take no further part.
  */
 
@@ -103,7 +104,7 @@ const arrive = (draft: Draft, unit: UnitRecord): void => {
   // A move is done on arrival; the unit holds there unless its chain goes on.
   else if (unit.taskId === undefined) putUnit(draft, patch(unit, { ...arrived, phase: 'holding', orders: afterActive(unit) }))
   else {
-    const onTaskMs = (unitTypeOf(draft.catalog, unit).components.service?.onSceneS ?? 0) * 1_000
+    const onTaskMs = (capabilityOf(unitTypeOf(draft.catalog, unit), 'service')?.['on-scene-time'] ?? 0) * 1_000
     putUnit(draft, patch(unit, { ...arrived, phase: 'on-task', phaseDueMs: draft.timeMs + onTaskMs }))
   }
 }
@@ -121,7 +122,7 @@ const stepUnit = (draft: Draft, unit: UnitRecord): boolean => {
 }
 
 const accepts = (draft: Draft, site: UnitRecord, unit: UnitRecord): boolean => {
-  const accepted = unitTypeOf(draft.catalog, site).components.receiving!.accepts
+  const accepted = capabilityOf(unitTypeOf(draft.catalog, site), 'receiving')!.accepts
   return Object.keys(unit.load).every(classId => accepted.includes(classId))
 }
 
@@ -129,7 +130,7 @@ const accepts = (draft: Draft, site: UnitRecord, unit: UnitRecord): boolean => {
 export const startQueues = (draft: Draft): boolean => {
   let changed = false
   for (const site of [...draft.units.values()].sort(byId)) {
-    const receiving = unitTypeOf(draft.catalog, site).components.receiving
+    const receiving = capabilityOf(unitTypeOf(draft.catalog, site), 'receiving')
     if (receiving === undefined || site.accepting !== true) continue
     const present = [...draft.units.values()].filter(unit => unit.phase === 'at-site' && unit.siteId === site.id)
     let free = receiving.slots - present.filter(unit => unit.phaseDueMs !== undefined).length
@@ -137,7 +138,7 @@ export const startQueues = (draft: Draft): boolean => {
     for (const unit of queue) {
       if (free <= 0) break
       if (!accepts(draft, site, unit)) continue
-      putUnit(draft, patch(unit, { phaseDueMs: draft.timeMs + receiving.handoverS * 1_000 }))
+      putUnit(draft, patch(unit, { phaseDueMs: draft.timeMs + receiving['handover-time'] * 1_000 }))
       free -= 1
       changed = true
     }

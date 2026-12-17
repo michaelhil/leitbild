@@ -11,72 +11,21 @@ import { refusal } from './refusal.ts'
  * base declares. A type of the scene's own is made from the base itself,
  * `is: "dispatch-unit"`, and sets every value it needs. Each time the scene
  * begins, `publishEinsatzConfig` expands it with today's library through
- * `@shared/components` into a unit type in this Pack's own keys that states
- * every value and keeps the note `expanded-from`, so what its now began from
- * is self-contained and compiles without the library. The library types live
+ * `@shared/components` into a unit type that states every value in the
+ * library's words, so what its now began from is self-contained and compiles
+ * without the library. The library types live
  * in `library/`: the base `dispatch-unit` declares each library property's
  * name and unit once, and each library type states its values. A use keeps
  * its library type's mobility mode. A word the base offers as a table
- * (lexicon, properties, onStepLost) is written in the dispatch
+ * (lexicon, properties, on-step-lost) is written in the dispatch
  * configuration's own form, and the dispatch schema reads and checks it.
  */
 
-/**
- * The Pack's map from each library property to the unit-type key that holds
- * it, the one translation between the two; the base declares each property in
- * its key's unit. Every key a unit type sets is here: one value (a word, a
- * number, true or false, or a list of words), or a table the base offers as one.
- */
-export const libraryMap: ReadonlyArray<{ readonly name: string; readonly path: ReadonlyArray<string> }> = [
-  { name: 'icon', path: ['icon'] },
-  { name: 'tags', path: ['tags'] },
-  { name: 'public', path: ['public'] },
-  { name: 'mobility-mode', path: ['components', 'mobility', 'mode'] },
-  { name: 'speed-factor', path: ['components', 'mobility', 'speedFactor'] },
-  { name: 'speed', path: ['components', 'mobility', 'speedMps'] },
-  { name: 'mobilize-time', path: ['components', 'mobility', 'mobilizeS'] },
-  { name: 'provides', path: ['components', 'service', 'provides'] },
-  { name: 'on-scene-time', path: ['components', 'service', 'onSceneS'] },
-  { name: 'carry-capacity', path: ['components', 'carry', 'capacity'] },
-  { name: 'carry-classes', path: ['components', 'carry', 'classes'] },
-  { name: 'accepts', path: ['components', 'receiving', 'accepts'] },
-  { name: 'slots', path: ['components', 'receiving', 'slots'] },
-  { name: 'handover-time', path: ['components', 'receiving', 'handoverS'] },
-  { name: 'accepting', path: ['components', 'receiving', 'accepting'] },
-  { name: 'detect-range', path: ['components', 'sensor', 'detectM'] },
-  { name: 'identify-range', path: ['components', 'sensor', 'identifyM'] },
-  { name: 'signature-factor', path: ['components', 'signature', 'factor'] },
-  { name: 'halted-factor', path: ['components', 'signature', 'haltedFactor'] },
-  { name: 'conceal-after', path: ['components', 'signature', 'concealAfterS'] },
-  { name: 'fired-factor', path: ['components', 'signature', 'firedFactor'] },
-  { name: 'weapon-range', path: ['components', 'effector', 'rangeM'] },
-  { name: 'fire-rate', path: ['components', 'effector', 'fireRate'] },
-  { name: 'targets', path: ['components', 'effector', 'targets'] },
-  { name: 'step-fire-time', path: ['components', 'durability', 'stepFireS'] },
-  { name: 'deliver-rule', path: ['standingOrders', 'deliver'] },
-  { name: 'return-after-idle', path: ['standingOrders', 'return', 'afterIdleS'] },
-  { name: 'rules-of-engagement', path: ['standingOrders', 'roe'] },
-  { name: 'withdraw-when-damaged', path: ['standingOrders', 'withdraw', 'whenDamaged'] },
-  { name: 'described-by', path: ['describedBy'] },
-  { name: 'lexicon', path: ['lexicon'] },
-  { name: 'properties', path: ['properties'] },
-  { name: 'onStepLost', path: ['standingOrders', 'onStepLost'] },
-]
+/** The library's words a unit type states: each key of a unit type but its id and label, under the same name. */
+export const unitTypeWords: ReadonlyArray<string> = Object.keys(unitTypeSchema.shape).filter(key => key !== 'id' && key !== 'label')
 
 type Table = Record<string, unknown>
 const isRecord = (value: unknown): value is Table => typeof value === 'object' && value !== null && !Array.isArray(value)
-const at = (value: unknown, path: ReadonlyArray<string>): unknown => path.reduce<unknown>((node, key) => isRecord(node) ? node[key] : undefined, value)
-/** Sets the value at `path`, making the tables around it; false where something else than a table is in the way. */
-const put = (value: Table, path: ReadonlyArray<string>, leaf: unknown): boolean => {
-  let node = value
-  for (const key of path.slice(0, -1)) {
-    node[key] ??= {}
-    if (!isRecord(node[key])) return false
-    node = node[key]
-  }
-  node[path.at(-1)!] = leaf
-  return true
-}
 
 /** The folder of the dispatch library types this Pack brings: the base `dispatch-unit` and each library type. */
 export const dispatchLibraryRoot = join(import.meta.dir, 'library')
@@ -103,7 +52,7 @@ export const tableWords = (library: Library, type: string): ReadonlySet<string> 
 const leftToDefaults = (type: Table, tables: ReadonlySet<string>): ReadonlyArray<string> => {
   const parsed = unitTypeSchema.safeParse(type)
   // A unit type the schema refuses is refused when the Definition compiles, in the schema's own words.
-  return parsed.success ? libraryMap.filter(row => !tables.has(row.name) && at(type, row.path) === undefined && at(parsed.data, row.path) !== undefined).map(row => row.name) : []
+  return parsed.success ? unitTypeWords.filter(word => !tables.has(word) && type[word] === undefined && (parsed.data as Table)[word] !== undefined) : []
 }
 
 const expandUnitType = (raw: Table, library: Library): { readonly type: Table } | { readonly problems: ReadonlyArray<string> } => {
@@ -116,17 +65,16 @@ const expandUnitType = (raw: Table, library: Library): { readonly type: Table } 
   if (libraryType === undefined) return { problems: [`there is no library type "${is}"`] }
   const type: Table = { id }, properties: Table = {}, problems: string[] = [], tables = tableWords(library, is)
   for (const [word, value] of Object.entries(set)) {
-    const row = libraryMap.find(entry => entry.name === word)
-    if (row === undefined) {
-      problems.push(`set.${word}: the library has no such word; its words are ${libraryMap.map(entry => entry.name).join(', ')}`)
+    if (!unitTypeWords.includes(word)) {
+      problems.push(`set.${word}: the library has no such word; its words are ${unitTypeWords.join(', ')}`)
       continue
     }
     // A table goes to its key as it is written: the dispatch schema reads and checks it when the scene compiles.
-    if (tables.has(word)) { put(type, row.path, value); continue }
-    const unit = declOf(library, libraryType, row.name)?.unit
+    if (tables.has(word)) { type[word] = value; continue }
+    const unit = declOf(library, libraryType, word)?.unit
     if (unit === undefined ? !wordsOnly(value) : !num(value)) {
       problems.push(`set.${word} is ${unit === undefined ? 'a word, true or false, or a list of words' : `a plain number${unit === '1' ? '' : ` in ${unit}`}`}, not ${JSON.stringify(value)}`)
-    } else properties[row.name] = unit === undefined || unit === '1' ? value : `${value} ${unit}`
+    } else properties[word] = unit === undefined || unit === '1' ? value : `${value} ${unit}`
   }
   const mode = resolve(library, libraryType, 'mobility-mode'), ownMode = properties['mobility-mode']
   if (ownMode !== undefined && mode.status === 'value' && mode.value !== ownMode) problems.push(`it moves "${String(mode.value)}"; a unit type that moves "${String(ownMode)}" is a different library type`)
@@ -138,14 +86,14 @@ const expandUnitType = (raw: Table, library: Library): { readonly type: Table } 
   const errors = check(scope, ref).filter(finding => finding.level === 'error').map(finding => finding.text)
   if (errors.length > 0) return { problems: errors }
   const local = find(scope, ref)!
-  type.components ??= {} // every unit type has its components table, even an empty one
-  for (const row of libraryMap) {
-    // The base declares each property in its key's unit, so a value in force is already in that unit.
-    const answer = resolve(scope, local, row.name)
-    if (answer.status === 'value' ? !put(type, row.path, answer.value) : answer.status !== 'unset') problems.push(`${row.name}: ${answer.status === 'value' ? `${row.path.slice(0, -1).join('.')} is not a table` : answer.trail.join('; ')}`)
+  for (const word of unitTypeWords) {
+    // The base declares each property in the unit a unit type states it in, so a value in force is already in that unit.
+    const answer = resolve(scope, local, word)
+    if (answer.status === 'value') type[word] = answer.value
+    else if (answer.status !== 'unset') problems.push(`${word}: ${answer.trail.join('; ')}`)
   }
   if (problems.length > 0) return { problems }
-  const expanded = { ...type, label: label ?? libraryType.label, 'expanded-from': is }, unset = leftToDefaults(expanded, tables)
+  const expanded = { ...type, label: label ?? libraryType.label }, unset = leftToDefaults(expanded, tables)
   if (unset.length > 0) return { problems: [`neither it nor its library type states ${unset.join(' or ')}; set ${unset.length === 1 ? 'it' : 'them'}, so that no default of the dispatch schema decides ${unset.length === 1 ? 'it' : 'them'}`] }
   return { type: expanded }
 }

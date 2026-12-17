@@ -32,9 +32,7 @@
             "logistics"
           ],
           "public": true,
-          "components": {},
-          "properties": [],
-          "expanded-from": "depot"
+          "properties": []
         },
         {
           "id": "delivery-truck",
@@ -44,21 +42,14 @@
             "logistics"
           ],
           "public": false,
-          "components": {
-            "mobility": {
-              "mode": "road",
-              "speedFactor": 1,
-              "mobilizeS": 0
-            },
-            "service": {
-              "provides": [
-                "delivery"
-              ],
-              "onSceneS": 600
-            }
-          },
           "properties": [],
-          "expanded-from": "delivery-truck"
+          "mobility-mode": "road",
+          "speed-factor": 1,
+          "mobilize-time": 0,
+          "provides": [
+            "delivery"
+          ],
+          "on-scene-time": 600
         }
       ],
       "taskTemplates": [

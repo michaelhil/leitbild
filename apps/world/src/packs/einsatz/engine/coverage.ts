@@ -1,4 +1,5 @@
 import type { UnitType } from '../config-schema.ts'
+import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
 import { templateOf, unitTypeOf, type Catalog, type EngineState, type TaskCoverage, type TaskRecord, type UnitRecord } from './model.ts'
 import { committedPhases, conditionReasons, isDestroyed, isFree, linksToTask, meetsRequirement, providesFor } from './rules.ts'
 import { byId, countOf, countsOf, total, type Counts } from './values.ts'
@@ -12,8 +13,8 @@ export interface RoleView {
 export const roleViewOf = (catalog: Catalog, units: Iterable<UnitRecord>): RoleView => {
   const types = [...units].map(unit => unitTypeOf(catalog, unit))
   return {
-    provides: new Set(types.flatMap(type => type.components.service?.provides ?? [])),
-    carries: new Set(types.flatMap(type => type.components.carry?.classes ?? [])),
+    provides: new Set(types.flatMap(type => capabilityOf(type, 'service')?.provides ?? [])),
+    carries: new Set(types.flatMap(type => capabilityOf(type, 'carry')?.['carry-classes'] ?? [])),
   }
 }
 
@@ -29,11 +30,11 @@ export const assignedTo = (units: Iterable<UnitRecord>, task: TaskRecord): UnitR
 export const asAssigned = (units: ReadonlyArray<UnitRecord>, task: Pick<TaskRecord, 'id'>): UnitRecord[] =>
   units.map(unit => ({ ...unit, taskId: task.id, phase: 'en-route' as const }))
 
-const carries = (type: UnitType, classId: string): boolean => type.components.carry?.classes.includes(classId) === true
+const carries = (type: UnitType, classId: string): boolean => capabilityOf(type, 'carry')?.['carry-classes'].includes(classId) === true
 
 const freeCapacity = (type: UnitType, unit: UnitRecord): number => {
-  const carry = type.components.carry
-  return carry === undefined ? 0 : Math.max(0, carry.capacity - total(unit.load))
+  const carry = capabilityOf(type, 'carry')
+  return carry === undefined ? 0 : Math.max(0, carry['carry-capacity'] - total(unit.load))
 }
 
 /**
@@ -46,8 +47,8 @@ const freeCapacity = (type: UnitType, unit: UnitRecord): number => {
 export const loadAllocation = (catalog: Catalog, task: Pick<TaskRecord, 'loads'>, assigned: ReadonlyArray<UnitRecord>): ReadonlyMap<string, Counts> => {
   const carriers = assigned
     .map(unit => ({ unit, type: unitTypeOf(catalog, unit) }))
-    .filter(({ type }) => type.components.carry !== undefined)
-    .sort((a, b) => a.type.components.carry!.classes.length - b.type.components.carry!.classes.length || byId(a.unit, b.unit))
+    .filter(({ type }) => hasCapability(type, 'carry'))
+    .sort((a, b) => capabilityOf(a.type, 'carry')!['carry-classes'].length - capabilityOf(b.type, 'carry')!['carry-classes'].length || byId(a.unit, b.unit))
   const room = new Map(carriers.map(({ unit, type }) => [unit.id, freeCapacity(type, unit)]))
   const shares = new Map<string, Array<readonly [string, number]>>(carriers.map(({ unit }) => [unit.id, []]))
   for (const classId of catalog.classIds) {
@@ -181,5 +182,5 @@ export const contributionOf = (catalog: Catalog, task: TaskRecord, counted: Read
  * situation's `no_free_unit` state holds while the caller commands none.
  */
 export const freeToHelp = (state: EngineState, task: TaskRecord, assigned: ReadonlyArray<UnitRecord>, unit: UnitRecord): boolean =>
-  isFree(unit) && linksToTask(unit, task) && unitTypeOf(state.catalog, unit).components.mobility !== undefined
+  isFree(unit) && linksToTask(unit, task) && hasCapability(unitTypeOf(state.catalog, unit), 'mobility')
     && contributionOf(state.catalog, task, assigned, unit).adds

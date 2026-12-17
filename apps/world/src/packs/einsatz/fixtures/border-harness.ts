@@ -12,6 +12,7 @@ import { einsatzScenarioRoles } from '../groups.ts'
 import { einsatzPackId, groupRoleId } from '../ids.ts'
 import { taskItemSchema, unitItemSchema } from '../scenario.ts'
 import { openViewer, type EinsatzViewer } from '../viewer.ts'
+import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
 import { publishedDefinition } from './published.ts'
 import { builtinScenario } from '../../../scenarios/definitions.ts'
 
@@ -130,7 +131,7 @@ export const roleCommanding = (definition: ScenarioDefinition, side: string, typ
 /** The group roles commanding a side's units that fire or identify: the screen of the side's military command. */
 export const sensingCommandOf = (definition: ScenarioDefinition, side: string): EinsatzViewer => {
   const config = borderConfig(definition)
-  const sensing = config.unitTypes.filter(type => type.components.effector !== undefined || (type.components.sensor?.identifyM ?? 0) > 0).map(type => type.id)
+  const sensing = config.unitTypes.filter(type => hasCapability(type, 'effector') || (capabilityOf(type, 'sensor')?.['identify-range'] ?? 0) > 0).map(type => type.id)
   const roles = borderRoles(definition)
   const held = config.groups
     .filter(group => group.side === side && [...groupTypes(definition).get(group.id) ?? []].some(typeId => sensing.includes(typeId)))
@@ -154,14 +155,15 @@ export const unitsWhere = (state: EngineState, side: string, predicate: (type: U
 export const overwatchGround: ReadonlyArray<readonly [number, number]> = [[11.50246, 59.13419], [11.50426, 59.13665], [11.50134, 59.132]]
 
 /** Scouts sense and identify but carry no weapon; shooters carry one. */
-export const isScout = (type: UnitType): boolean => type.components.sensor !== undefined && type.components.sensor.identifyM > 0 && type.components.effector === undefined && type.components.durability !== undefined
-export const isShooter = (type: UnitType): boolean => type.components.effector !== undefined
+export const isScout = (type: UnitType): boolean =>
+  (capabilityOf(type, 'sensor')?.['identify-range'] ?? 0) > 0 && !hasCapability(type, 'effector') && hasCapability(type, 'durability')
+export const isShooter = (type: UnitType): boolean => hasCapability(type, 'effector')
 
 export const pointAt = (lonLat: readonly [number, number]): GeoJsonPoint => geoPointFromLonLat(...lonLat)
 
 /** Steps lost per side: one for damaged, two for destroyed, over units that can take damage. */
 export const stepsLost = (state: EngineState, side: string): number => [...state.units.values()]
-  .filter(unit => unit.side === side && unitTypeOf(state.catalog, unit).components.durability !== undefined)
+  .filter(unit => unit.side === side && hasCapability(unitTypeOf(state.catalog, unit), 'durability'))
   .reduce((sum, unit) => sum + (unit.integrity === 'destroyed' ? 2 : unit.integrity === 'damaged' ? 1 : 0), 0)
 
 export interface PlayContext {

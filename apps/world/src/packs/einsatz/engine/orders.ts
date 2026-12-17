@@ -13,6 +13,7 @@ import { releaseFromTask } from './phases.ts'
 import { divertablePhases, hasLoad, isMoving, isSite, linksToSite, linksToTask } from './rules.ts'
 import { patch } from './values.ts'
 import { phaseWord } from './wording.ts'
+import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
 
 export type Target =
   | { readonly kind: 'task'; readonly task: TaskRecord }
@@ -38,7 +39,7 @@ export const resolveTarget = (state: EngineState, to: StepTarget): Target | Refu
   if ('siteId' in to) {
     const site = state.units.get(to.siteId)
     if (site === undefined) return notInPicture()
-    return unitTypeOf(state.catalog, site).components.mobility === undefined ? { kind: 'site', site } : refused('not_a_site', `${site.label} is no place to go to: it moves`)
+    return !hasCapability(unitTypeOf(state.catalog, site), 'mobility') ? { kind: 'site', site } : refused('not_a_site', `${site.label} is no place to go to: it moves`)
   }
   if ('trackId' in to) {
     const track = state.combat.tracks.get(to.trackId)
@@ -60,7 +61,7 @@ export const siteRefusal = (state: EngineState, unit: UnitRecord, site: UnitReco
   if (!linksToSite(state.catalog, unit, site)) return refused('cross_side_reference', `${unit.label} cannot use another side's ${site.label}`)
   if (Object.keys(load).length === 0) return undefined
   if (!isSite(state.catalog, site)) return refused('not_a_site', `${site.label} does not receive load`)
-  const accepts = unitTypeOf(state.catalog, site).components.receiving!.accepts
+  const accepts = capabilityOf(unitTypeOf(state.catalog, site), 'receiving')!.accepts
   if (site.accepting !== true) return refused('site_not_accepting', `${site.label} is not accepting`)
   const refusedClass = state.catalog.classes.find(loadClass => load[loadClass.id] !== undefined && !accepts.includes(loadClass.id))
   return refusedClass === undefined ? undefined : refused('site_not_accepting', `${site.label} does not accept ${refusedClass.code} ${refusedClass.noun.other}`)
@@ -188,7 +189,7 @@ const applySend = (draft: Draft, actor: EngineActor, to: StepTarget, target: Tar
     // A unit leaves its base when it departs; while it turns out it is still there.
     const departing = { ...chain, leg: legs.get(unit.id)!, atBase: false, phaseSinceMs: draft.timeMs, phaseDueMs: undefined }
     if (target.kind === 'task') {
-      const mobilizeMs = unitTypeOf(draft.catalog, unit).components.mobility!.mobilizeS * 1_000
+      const mobilizeMs = capabilityOf(unitTypeOf(draft.catalog, unit), 'mobility')!['mobilize-time'] * 1_000
       const turnout = before.phase === 'mobilizing'
         ? { phase: 'mobilizing' as const, atBase: unit.atBase, phaseSinceMs: before.phaseSinceMs, phaseDueMs: before.phaseDueMs }
         : !isMoving(before) && mobilizeMs > 0 ? { phase: 'mobilizing' as const, atBase: unit.atBase, phaseDueMs: draft.timeMs + mobilizeMs } : { phase: 'en-route' as const }

@@ -1,6 +1,7 @@
 import type { RoleClass, RoleSees } from '../../core/model/index.ts'
 import type { TaskTemplate, UnitType } from './config-schema.ts'
 import { groupOfRoleId } from './ids.ts'
+import { capabilityOf } from './unit-capabilities.ts'
 
 /**
  * Who sees, commands and queues which Einsatz record (§3.1), as pure rules
@@ -41,7 +42,7 @@ export interface PictureViewer {
 
 /** The configuration the rules read: each unit type's visibility, tags and components, and each template's requirements. */
 export interface PictureTypes {
-  readonly unitType: (unitTypeId: string) => Pick<UnitType, 'public' | 'tags' | 'components'>
+  readonly unitType: (unitTypeId: string) => UnitType
   readonly taskTemplate: (templateId: string) => Pick<TaskTemplate, 'requires'>
 }
 
@@ -80,8 +81,8 @@ const typesServe = (types: PictureTypes, unitTypeIds: ReadonlyArray<string>, tas
   const required = types.taskTemplate(task.template).requires.map(requirement => requirement.provides)
   const classes = [...Object.keys(task.loads), ...Object.keys(task.pickedUp)]
   return unitTypeIds.some(unitTypeId => {
-    const { service, carry } = types.unitType(unitTypeId).components
-    return service?.provides.some(provided => required.includes(provided)) === true || carry?.classes.some(carried => classes.includes(carried)) === true
+    const type = types.unitType(unitTypeId), service = capabilityOf(type, 'service'), carry = capabilityOf(type, 'carry')
+    return service?.provides.some(provided => required.includes(provided)) === true || carry?.['carry-classes'].some(carried => classes.includes(carried)) === true
   })
 }
 

@@ -1,5 +1,6 @@
 import { configIssue, type ConfigCheck, type ConfigIssue, type ConfigPath } from './config-issues.ts'
 import type { Condition, UnitProperty, UnitType } from './config-schema.ts'
+import { capabilityOf } from './unit-capabilities.ts'
 
 type NumberProperty = Extract<UnitProperty, { kind: 'number' }>
 const maxShownProperties = 2
@@ -105,7 +106,7 @@ const conditionIssues = (condition: Condition, providers: ReadonlyArray<UnitType
 export const satisfiableRequirements: ConfigCheck = config => config.taskTemplates.flatMap((template, index) =>
   template.requires.flatMap((requirement, entry) => {
     const at: ConfigPath = ['taskTemplates', index, 'requires', entry]
-    const providers = config.unitTypes.filter(type => type.components.service?.provides.includes(requirement.provides) === true)
+    const providers = config.unitTypes.filter(type => capabilityOf(type, 'service')?.provides.includes(requirement.provides) === true)
     if (providers.length === 0) return [configIssue([...at, 'provides'], 'unknown_service', `No unit type provides "${requirement.provides}"`)]
     return requirement.where.flatMap((condition, position) => conditionIssues(condition, providers, [...at, 'where', position]))
   }))

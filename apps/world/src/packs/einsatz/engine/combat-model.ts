@@ -3,6 +3,7 @@ import { idSchema, type GeoJsonPoint } from '../../../core/model/index.ts'
 import { configIdSchema, type UnitType } from '../config-schema.ts'
 import { wordFor, type Lexicon } from '../lexicon.ts'
 import type { UnitRecord } from './model.ts'
+import { hasCapability } from '../unit-capabilities.ts'
 
 /**
  * Detection and engagement state. A track is one side's knowledge of one
@@ -104,10 +105,10 @@ export const trackIndexOf = (lexicon: Lexicon, side: string, tracks: ReadonlyMap
 export const trackingSides = (state: Pick<CombatState, 'tracks' | 'serials'>): string[] =>
   [...new Set([...state.serials.keys(), ...[...state.tracks.values()].map(track => track.side)])].sort()
 
-/** A unit of a type with an effector starts with the type's `roe` standing order, which validation requires of every such type. */
+/** A unit of a type with an effector starts with the type's rules-of-engagement, which its plugin requires of every such type. */
 export const initialRoe = (type: UnitType): NonNullable<UnitRecord['roe']> => {
-  const roe = type.standingOrders?.roe
-  if (roe === undefined) throw new Error(`${type.id}: a type with an effector has no roe standing order`)
+  const roe = type['rules-of-engagement']
+  if (roe === undefined) throw new Error(`${type.id}: a type with an effector has no rules-of-engagement`)
   return roe
 }
 
@@ -117,6 +118,6 @@ export const initialRoe = (type: UnitType): NonNullable<UnitRecord['roe']> => {
  * since it was created.
  */
 export const engagementFieldsAtCreate = (type: UnitType, atMs: number, sided: boolean): Pick<UnitRecord, 'roe' | 'stillSinceMs'> => ({
-  ...(type.components.effector === undefined ? {} : { roe: initialRoe(type) }),
-  ...(type.components.signature === undefined || !sided ? {} : { stillSinceMs: atMs }),
+  ...(!hasCapability(type, 'effector') ? {} : { roe: initialRoe(type) }),
+  ...(!hasCapability(type, 'signature') || !sided ? {} : { stillSinceMs: atMs }),
 })

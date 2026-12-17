@@ -9,6 +9,7 @@ import { clearAlerts, templateOf, unitTypeOf, workReturnedCode, type EngineState
 import { conditionReasons, isSite, meetsRequirement, propertyRefusal } from './rules.ts'
 import { byId, countsOf, patch } from './values.ts'
 import type { UnitType } from '../config-schema.ts'
+import { capabilityOf } from '../unit-capabilities.ts'
 
 const applied = (apply: (draft: Draft) => void): Plan => ({ ok: true, routes: [], notes: [], apply: draft => apply(draft) })
 
@@ -41,7 +42,7 @@ export const planUnitCreate = (state: EngineState, intent: IntentOf<'unit.create
   if (invalid) return invalid
   return applied(draft => {
     const base = intent.base ?? intent.at
-    const receiving = type.components.receiving
+    const receiving = capabilityOf(type, 'receiving')
     draft.motion.set(intent.id, { point: intent.at, progressMs: 0, impacts: [] })
     putUnit(draft, {
       id: intent.id,
@@ -166,7 +167,7 @@ export const planSiteSet = (state: EngineState, intent: IntentOf<'site.set'>, ac
     if (intent.accepting) return
     const rerouted = [...draft.units.values()].filter((unit: UnitRecord) => unit.siteId === site.id
       && (unit.phase === 'transporting' || (unit.phase === 'at-site' && unit.phaseDueMs === undefined))
-      && unitTypeOf(draft.catalog, unit).standingOrders?.deliver === 'nearest-accepting').sort(byId)
+      && unitTypeOf(draft.catalog, unit)['deliver-rule'] === 'nearest-accepting').sort(byId)
     for (const unit of rerouted) {
       setMotion(draft, unit.id, { progressMs: 0 })
       const delivering = skipSteps(unit, draft.timeMs, step => step.state === 'active' ? { label: site.label, reason: 'stopped accepting' } : undefined)

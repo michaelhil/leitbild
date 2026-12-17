@@ -5,6 +5,7 @@ import {
   type Play, type PlayContext, type PlayLog, type TimedOrder,
 } from './fixtures/border-harness.ts'
 import { unitTypeOf } from './engine/model.ts'
+import { capabilityOf, hasCapability } from './unit-capabilities.ts'
 import { withoutScenarioGuide } from '../../../tests/fixtures/scenario-domain.ts'
 
 /**
@@ -23,7 +24,7 @@ const guns = unitsWhere(start, blue, isShooter).map(unit => unit.id)
 const scoutTypes = new Set(start.catalog.config.unitTypes.filter(isScout).map(type => type.label))
 /** Blue's task that only its scout can serve: the screen. */
 const screenTask = [...start.tasks.values()].find(task => task.side === blue
-  && start.catalog.templates.get(task.template)!.requires.some(requirement => unitTypeOf(start.catalog, start.units.get(scouts[0]!)!).components.service?.provides.includes(requirement.provides)))!
+  && start.catalog.templates.get(task.template)!.requires.some(requirement => capabilityOf(unitTypeOf(start.catalog, start.units.get(scouts[0]!)!), 'service')?.provides.includes(requirement.provides)))!
 
 const send = (atS: number, unitId: string, to: unknown): TimedOrder => ({ atS, capabilityId: ids.order, input: { units: [unitId], stops: [to] } })
 const toPoint = (lonLat: readonly [number, number]) => ({ point: pointAt(lonLat) })
@@ -129,12 +130,12 @@ describe('halden-border plays', () => {
 
   test('only Blue\'s types report step losses as tasks, and every military type withdraws when damaged', () => {
     const config = borderConfig(definition)
-    for (const type of config.unitTypes.filter(entry => entry.components.durability !== undefined)) {
-      expect(type.standingOrders?.withdraw?.whenDamaged).toBe(true)
+    for (const type of config.unitTypes.filter(entry => hasCapability(entry, 'durability'))) {
+      expect(type['withdraw-when-damaged']).toBe(true)
     }
-    const sideTypes = (side: string) => new Set(unitsWhere(start, side, type => type.components.durability !== undefined).map(unit => unit.unitType))
-    for (const typeId of sideTypes(blue)) expect(config.unitTypes.find(type => type.id === typeId)!.standingOrders?.onStepLost).toBeDefined()
-    for (const typeId of sideTypes(red)) expect(config.unitTypes.find(type => type.id === typeId)!.standingOrders?.onStepLost).toBeUndefined()
+    const sideTypes = (side: string) => new Set(unitsWhere(start, side, type => hasCapability(type, 'durability')).map(unit => unit.unitType))
+    for (const typeId of sideTypes(blue)) expect(config.unitTypes.find(type => type.id === typeId)!['on-step-lost']).toBeDefined()
+    for (const typeId of sideTypes(red)) expect(config.unitTypes.find(type => type.id === typeId)!['on-step-lost']).toBeUndefined()
   })
 
   test('observation post first with overwatch costs Red at least two steps and trades strictly better than the unscouted column and the naive moving scout', async () => {
@@ -152,7 +153,7 @@ describe('halden-border plays', () => {
   test('passive Blue sees an engagement and a step-loss task between 12 and 16 minutes, ranked top priority', async () => {
     const { log } = await outcomeOf('passive')
     const firstFire = log.transitions.find(transition => transition.kind === 'unit' && transition.record.target !== undefined)
-    const firstLoss = [...log.state.tasks.values()].filter(task => task.lastAction?.by === 'standing-order:onStepLost').sort((a, b) => a.createdAtMs - b.createdAtMs)[0]
+    const firstLoss = [...log.state.tasks.values()].filter(task => task.lastAction?.by === 'standing-order:on-step-lost').sort((a, b) => a.createdAtMs - b.createdAtMs)[0]
     expect(firstFire).toBeDefined()
     expect(firstLoss).toBeDefined()
     for (const at of [firstFire!.atMs, firstLoss!.createdAtMs]) {
@@ -162,7 +163,7 @@ describe('halden-border plays', () => {
     expect(firstLoss!.side).toBe(blue)
     // A step loss is acute: its template ranks it first, so a unit may be diverted to it from any lesser call.
     const config = borderConfig(definition)
-    const lossTemplate = config.unitTypes.find(type => type.standingOrders?.onStepLost !== undefined)!.standingOrders!.onStepLost!.createTask
+    const lossTemplate = config.unitTypes.find(type => type['on-step-lost'] !== undefined)!['on-step-lost']!.createTask
     expect(firstLoss).toMatchObject({ template: lossTemplate, priority: config.priorities[0]!.id })
   }, 120_000)
 })

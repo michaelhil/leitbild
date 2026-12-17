@@ -21,6 +21,7 @@ import { dispatchMapCover, panelBottomClearancePx, panelLayoutFor, panelTopClear
 import { dispatchWords } from './ui/dispatch-words.ts'
 import { einsatzRecordsKey, receiptUndoMs } from './ui/presenters.ts'
 import { planExpectation } from './ui/selection.ts'
+import { capabilityOf, hasCapability } from './unit-capabilities.ts'
 
 /**
  * The demo Definitions every leitbild.app user can start, held to the demo
@@ -215,7 +216,7 @@ for (const demo of Object.values(demos)) {
         expect(Math.min(left, clearWidth - left)).toBeGreaterThanOrEqual(24)
         expect(Math.min(top - panelTopClearancePx, surface.height - panelBottomClearancePx - top)).toBeGreaterThanOrEqual(24)
       }
-      const mobile = new Set(config.unitTypes.filter(type => type.components.mobility !== undefined).map(type => type.id))
+      const mobile = new Set(config.unitTypes.filter(type => hasCapability(type, 'mobility')).map(type => type.id))
       const starts = [...items.filter(item => item.type === 'unit' && mobile.has(item.unitType!)).map(item => item.position), ...created.filter(entry => entry.capabilityId === ids.unitCreate).map(entry => entry.input.at.coordinates)]
       const calls = [...items.filter(item => item.type === 'task').map(item => item.position), ...created.filter(entry => entry.capabilityId === ids.taskCreate).map(entry => entry.input.at.coordinates)]
       for (const call of calls) expect(Math.min(...starts.map(start => metresBetween(start, call)))).toBeLessThanOrEqual(3_000)
@@ -236,8 +237,8 @@ for (const demo of Object.values(demos)) {
         const loads = Object.keys(task.loads ?? {}).filter(classId => (task.loads![classId] ?? 0) > 0)
         const unserved = [
           ...(template.requires.length === 0 && loads.length === 0 ? ['a report'] : []),
-          ...template.requires.filter(requirement => !units.some(type => type.components.service?.provides.includes(requirement.provides) === true)).map(requirement => requirement.provides),
-          ...loads.filter(classId => !units.some(type => type.components.carry?.classes.includes(classId) === true)),
+          ...template.requires.filter(requirement => !units.some(type => capabilityOf(type, 'service')?.provides.includes(requirement.provides) === true)).map(requirement => requirement.provides),
+          ...loads.filter(classId => !units.some(type => capabilityOf(type, 'carry')?.['carry-classes'].includes(classId) === true)),
         ]
         expect([task.template, unserved]).toEqual([task.template, []])
       }
@@ -419,7 +420,7 @@ describe('supply-run pressure moments', () => {
 
   test('the one moving type and the request icons are ones the operational atlas has never drawn: the openness the description claims', () => {
     const config = configOf(supply)
-    const mobile = config.unitTypes.filter(type => type.components.mobility !== undefined)
+    const mobile = config.unitTypes.filter(type => hasCapability(type, 'mobility'))
     expect(mobile.length).toBe(1)
     for (const icon of [...mobile.map(type => type.icon), ...config.taskTemplates.map(template => template.icon)]) expect(Object.keys(atlas)).not.toContain(icon)
   })

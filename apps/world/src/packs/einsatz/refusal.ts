@@ -31,10 +31,11 @@ export const configurationRefusalCodes = [
   'invalid_range',
   'default_out_of_range',
   'too_many_shown_properties',
+  'incomplete_capability',
   'refused_combination',
   'identify_exceeds_detect',
-  'order_requires_component',
-  'component_requires_order',
+  'order_requires_capability',
+  'capability_requires_order',
   'self_hostility',
   'library_type_refused',
 ] as const

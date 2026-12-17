@@ -1,5 +1,5 @@
 import { routeDistanceMeters } from '../../../core/model/index.ts'
-import type { UnitComponents } from '../config-schema.ts'
+import { capabilityOf, hasCapability, type CapabilityWords } from '../unit-capabilities.ts'
 import { standingOrderBy } from '../ids.ts'
 import { wordFor } from '../lexicon.ts'
 import { refusalCode } from '../refusal.ts'
@@ -21,8 +21,8 @@ import { byId, patch, sameValue } from './values.ts'
  * from every shooter at once, from positions and integrity at the start of
  * the step, then transitions (integrity, alerts, observed kills, step-loss
  * tasks). Attrition is abstract, not weapon effects: each shooter adds
- * `2 × fireRate` fire-seconds to its target's unit; a unit is damaged at
- * `stepFireS` and destroyed at twice that. There is no randomness.
+ * `2 × fire-rate` fire-seconds to its target's unit; a unit is damaged at
+ * its step-fire-time and destroyed at twice that. There is no randomness.
  *
  * `packData` changes only on transitions; fire-seconds received, when a unit
  * last fired or was hit, and each track's position, last detection and fix
@@ -47,15 +47,15 @@ export const engagementActive = (state: Pick<Draft, 'sides' | 'units' | 'catalog
   state.sides.length > 0 && (state.combat.tracks.size > 0 || [...state.units.values()].some(unit => {
     if (unit.revealed === true || unit.target !== undefined || hasAlert(unit, underFireCode)) return true
     if (isDestroyed(unit) || unit.side === undefined) return false
-    const { sensor, effector } = unitTypeOf(state.catalog, unit).components
-    return sensor !== undefined || effector !== undefined
+    const type = unitTypeOf(state.catalog, unit)
+    return hasCapability(type, 'sensor') || hasCapability(type, 'effector')
   }))
 
 /** The engagement step is due at a boundary it has not run at yet. */
 export const engagementDue = (draft: Draft): boolean =>
   draft.timeMs % boundaryMs === 0 && (draft.combat.cycleMs === undefined || draft.combat.cycleMs < draft.timeMs) && engagementActive(draft)
 
-type Effector = NonNullable<UnitComponents['effector']>
+type Effector = CapabilityWords<'effector'>
 
 const roeOf = (unit: UnitRecord): NonNullable<UnitRecord['roe']> => {
   if (unit.roe === undefined) throw new Error(`${unit.id}: a unit with an effector has no rules of engagement`)
@@ -72,7 +72,7 @@ const eligibleTracks = (draft: Draft, shooter: UnitRecord, effector: Effector): 
     if (track.side !== shooter.side || track.tier !== 'identified' || !track.fix || !hostile.includes(track.identity!.side)) return false
     const subject = draft.units.get(track.subjectId)
     if (subject === undefined || !unitTypeOf(draft.catalog, subject).tags.some(tag => effector.targets.includes(tag))) return false
-    if (routeDistanceMeters(from, draft.combat.sightings.get(track.id)!.point) > effector.rangeM) return false
+    if (routeDistanceMeters(from, draft.combat.sightings.get(track.id)!.point) > effector['weapon-range']) return false
     return roe === 'free' || firedRecently(combatOf(draft, subject.id), draft.timeMs)
   })
 }
@@ -105,7 +105,7 @@ const integrityRank = (integrity: UnitRecord['integrity']): number => integritie
 /** Stand-still since for a unit with a signature: kept while still, set when it stops, cleared while it moves. */
 const posture = (draft: Draft): void => {
   for (const unit of [...draft.units.values()].sort(byId)) {
-    if (isDestroyed(unit) || unitTypeOf(draft.catalog, unit).components.signature === undefined) continue
+    if (isDestroyed(unit) || !hasCapability(unitTypeOf(draft.catalog, unit), 'signature')) continue
     const stillSinceMs = isMoving(unit) ? undefined : unit.stillSinceMs ?? draft.timeMs
     draft.units.set(unit.id, patch(unit, { stillSinceMs }))
   }
@@ -117,7 +117,7 @@ interface Shot { readonly shooter: UnitRecord; readonly effector: Effector; read
 const chooseTargets = (draft: Draft): Shot[] => {
   const shots: Shot[] = []
   for (const shooter of [...draft.units.values()].sort(byId)) {
-    const effector = unitTypeOf(draft.catalog, shooter).components.effector
+    const effector = capabilityOf(unitTypeOf(draft.catalog, shooter), 'effector')
     if (effector === undefined || isDestroyed(shooter) || shooter.side === undefined) continue
     const live = (id: string | undefined): string | undefined => {
       const track = id === undefined ? undefined : draft.combat.tracks.get(id)
@@ -135,7 +135,7 @@ const fire = (draft: Draft, shots: ReadonlyArray<Shot>): { readonly received: Re
   const received = new Map<string, number>()
   const shooters = new Map<string, UnitRecord[]>()
   for (const { shooter, effector, track } of shots) {
-    received.set(track.subjectId, (received.get(track.subjectId) ?? 0) + boundaryS * effector.fireRate)
+    received.set(track.subjectId, (received.get(track.subjectId) ?? 0) + boundaryS * effector['fire-rate'])
     shooters.set(track.subjectId, [...shooters.get(track.subjectId) ?? [], shooter])
   }
   for (const { shooter } of shots) draft.combat.units.set(shooter.id, { ...combatOf(draft, shooter.id), firedAtMs: draft.timeMs })
@@ -167,18 +167,18 @@ const applyFire = (draft: Draft, received: ReadonlyMap<string, number>, shooters
     if (isDestroyed(unit)) continue
     const type = unitTypeOf(draft.catalog, unit)
     const combat = combatOf(draft, unit.id)
-    const revealed = type.components.signature !== undefined && firedRecently(combat, atMs) ? true : undefined
+    const revealed = hasCapability(type, 'signature') && firedRecently(combat, atMs) ? true : undefined
     const hit = received.get(unit.id)
     if (hit === undefined) {
       const calm = hasAlert(unit, underFireCode) && (combat.hitAtMs === undefined || atMs - combat.hitAtMs >= firedWindowMs)
       draft.units.set(unit.id, patch(unit, { revealed, alerts: calm ? clearAlerts(unit.alerts, [underFireCode]) : unit.alerts }))
       continue
     }
-    const durability = type.components.durability
+    const durability = capabilityOf(type, 'durability')
     const fireS = combat.fireS + (durability === undefined ? 0 : hit)
     draft.combat.units.set(unit.id, { ...combat, fireS, hitAtMs: atMs })
     const cause = causeText(draft, unit, shooters.get(unit.id)!)
-    const integrity = durability === undefined ? unit.integrity : fireS >= 2 * durability.stepFireS ? 'destroyed' : fireS >= durability.stepFireS ? 'damaged' : 'healthy'
+    const integrity = durability === undefined ? unit.integrity : fireS >= 2 * durability['step-fire-time'] ? 'destroyed' : fireS >= durability['step-fire-time'] ? 'damaged' : 'healthy'
     const lost = integrityRank(integrity) - integrityRank(unit.integrity)
     if (lost <= 0) {
       draft.units.set(unit.id, patch(unit, { revealed, alerts: raiseAlert(unit.alerts, { code: underFireCode, message: `Under fire: ${cause}`, sinceMs: atMs }) }))
@@ -207,17 +207,17 @@ const observeKills = (draft: Draft, destroyed: ReadonlyArray<UnitRecord>): void 
   }
 }
 
-const stepLossActor: EngineActor = { by: standingOrderBy('onStepLost'), commandable: commandsEveryUnit }
+const stepLossActor: EngineActor = { by: standingOrderBy('on-step-lost'), commandable: commandsEveryUnit }
 
 /**
- * The `onStepLost` standing order: each step lost creates a task from its
+ * The `on-step-lost` standing order: each step lost creates a task from its
  * template on the unit's side at the unit's position, with `perStep` load,
  * through the same validation as `task.create`. A task that cannot be
  * created raises an alert on the unit.
  */
 const reportLosses = (draft: Draft, losses: ReadonlyArray<StepLoss>): void => {
   for (const { unit, steps } of losses) {
-    const order = unitTypeOf(draft.catalog, unit).standingOrders?.onStepLost
+    const order = unitTypeOf(draft.catalog, unit)['on-step-lost']
     if (order === undefined) continue
     const template = templateOf(draft.catalog, { id: unit.id, template: order.createTask })
     for (const step of steps) {

@@ -4,7 +4,7 @@ import { plannedPaths, queuedRouteFeature } from '../chain-path.ts'
 import { changedPlan } from '../engine/chain.ts'
 import { unitTypeOf, type EngineState } from '../engine/model.ts'
 import { legEnd, prepareLeg, type LegResult, type RoutePort } from '../engine/movement.ts'
-import type { Mobility } from '../config-schema.ts'
+import { capabilityOf, type Mobility } from '../unit-capabilities.ts'
 import type { PlanExpectation } from '../order-schema.ts'
 import { stepTargetId } from '../steps.ts'
 import { inPicture, type EinsatzViewer } from '../viewer.ts'
@@ -19,7 +19,8 @@ export const createQueuedRouteReader = (routing: RoutePort) => {
   const cache = new Map<string, { readonly result: Promise<LegResult>; expiresAt: number }>()
 
   const route = async (mobility: Mobility, from: GeoJsonPoint, to: GeoJsonPoint, label: string, deadline: number): Promise<LegResult> => {
-    const key = JSON.stringify([mobility, from.coordinates, to.coordinates])
+    const speed = mobility['mobility-mode'] === 'road' ? mobility['speed-factor'] : mobility.speed
+    const key = JSON.stringify([mobility['mobility-mode'], speed, from.coordinates, to.coordinates])
     const existing = cache.get(key)
     const now = performance.now()
     if (existing !== undefined && existing.expiresAt > now) return await existing.result
@@ -45,7 +46,7 @@ export const createQueuedRouteReader = (routing: RoutePort) => {
     const unit = state.units.get(input.unitId)
     if (unit === undefined || !inPicture(state.catalog, viewer, unit) || changedPlan(unit, input.expectedPlan)) return { features: [] }
     const root = objects.get(unit.id)
-    const mobility = unitTypeOf(state.catalog, unit).components.mobility
+    const mobility = capabilityOf(unitTypeOf(state.catalog, unit), 'mobility')
     if (root === undefined || mobility === undefined) return { features: [] }
     const visible = [root]
     for (const step of unit.orders) {

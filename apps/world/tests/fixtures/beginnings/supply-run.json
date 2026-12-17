@@ -32,19 +32,6 @@
             "logistics"
           ],
           "public": false,
-          "components": {
-            "mobility": {
-              "mode": "road",
-              "speedFactor": 1,
-              "mobilizeS": 0
-            },
-            "service": {
-              "provides": [
-                "supply"
-              ],
-              "onSceneS": 180
-            }
-          },
           "properties": [
             {
               "id": "payloadKg",
@@ -57,12 +44,14 @@
               "default": 1000
             }
           ],
-          "standingOrders": {
-            "return": {
-              "afterIdleS": 60
-            }
-          },
-          "expanded-from": "supply-truck"
+          "mobility-mode": "road",
+          "speed-factor": 1,
+          "mobilize-time": 0,
+          "provides": [
+            "supply"
+          ],
+          "on-scene-time": 180,
+          "return-after-idle": 60
         },
         {
           "id": "depot",
@@ -72,9 +61,7 @@
             "logistics"
           ],
           "public": true,
-          "components": {},
-          "properties": [],
-          "expanded-from": "depot"
+          "properties": []
         }
       ],
       "taskTemplates": [

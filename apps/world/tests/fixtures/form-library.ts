@@ -38,7 +38,7 @@ export const testEinsatzPack: WorldPack = asTested([einsatzPack])[0]!
 interface SidedUnitType {
   readonly id: string
   readonly properties?: unknown
-  readonly standingOrders?: Readonly<Record<string, unknown>>
+  readonly 'on-step-lost'?: unknown
 }
 
 /**
@@ -50,10 +50,10 @@ export const ofTestComponents = <S extends { readonly config: { readonly unitTyp
   ...selection,
   config: {
     ...selection.config,
-    unitTypes: selection.config.unitTypes.map(({ id, properties, standingOrders }) => {
+    unitTypes: selection.config.unitTypes.map(({ id, properties, 'on-step-lost': stepLost }) => {
       const is = TEST_COMPONENT[id]
       if (is === undefined) throw new Error(`${id}: no test component`)
-      const set = { ...(properties !== undefined && { properties }), ...(standingOrders?.onStepLost !== undefined && { onStepLost: standingOrders.onStepLost }) }
+      const set = { ...(properties !== undefined && { properties }), ...(stepLost !== undefined && { 'on-step-lost': stepLost }) }
       return { id, is, ...(Object.keys(set).length > 0 && { set }) }
     }),
   },

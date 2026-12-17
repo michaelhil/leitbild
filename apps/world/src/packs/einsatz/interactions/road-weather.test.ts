@@ -58,7 +58,7 @@ const field = (): Promise<EngineState> => runAll(emptyState(), [
 ])
 
 /** The road carrier's turnout, which weather does not slow. */
-const turnoutS = config.unitTypes.find(type => type.id === types.roadCarrier)!.components.mobility!.mobilizeS
+const turnoutS = config.unitTypes.find(type => type.id === types.roadCarrier)!['mobilize-time']!
 
 const roadWeatherOn = (state: EngineState, unitId: string) =>
   motionOf(state, unitId).impacts.filter(impact => impact.source.kind === 'runtime' && impact.source.id === 'einsatz.road-weather')

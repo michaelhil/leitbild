@@ -20,37 +20,6 @@ const finite = z.number({ error: issue => issue.input === undefined ? `${String(
 const seconds = finite.min(0).max(86_400)
 const metres = finite.positive().max(100_000)
 
-/**
- * How a unit moves: `road` is routed on the road network, `direct` is a
- * straight line. `mobilizeS` is the turnout time a stationary unit spends
- * mobilizing before it departs for a task.
- */
-const mobilitySchema = z.discriminatedUnion('mode', [
-  z.object({ mode: z.literal('road'), speedFactor: finite.positive().max(4), mobilizeS: seconds }).strict(),
-  z.object({ mode: z.literal('direct'), speedMps: finite.positive().max(400), mobilizeS: seconds }).strict(),
-])
-
-/**
- * The extension point. This closed component set and the mobility modes are
- * the only places a new mechanic enters: a documented change inside this Pack
- * (schema, validation and refusal, engine step, neutral wording, tests), never
- * a branch for one unit type.
- */
-export const componentsSchema = z.object({
-  mobility: mobilitySchema.optional(),
-  service: z.object({ provides: idList(16).min(1), onSceneS: seconds }).strict().optional(),
-  carry: z.object({ capacity: finite.int().min(1).max(100), classes: idList(16).min(1) }).strict().optional(),
-  receiving: z.object({ accepts: idList(16).min(1), slots: finite.int().min(1).max(100), handoverS: seconds, accepting: z.boolean() }).strict().optional(),
-  sensor: z.object({ detectM: metres, identifyM: finite.min(0).max(100_000) }).strict().optional(),
-  signature: z.object({
-    factor: finite.positive().max(10),
-    haltedFactor: finite.positive().max(1),
-    concealAfterS: seconds,
-    firedFactor: finite.min(1).max(10),
-  }).strict().optional(),
-  effector: z.object({ rangeM: metres, fireRate: finite.positive().max(100), targets: idList(16).min(1) }).strict().optional(),
-  durability: z.object({ stepFireS: finite.positive().max(86_400) }).strict().optional(),
-}).strict()
 
 /** `show`: the dispatch surface shows the property's value on the unit's row and card. */
 const propertyBase = { id: configIdSchema, label: labelSchema, show: z.boolean().default(false) }
@@ -62,29 +31,57 @@ export const propertySchema = z.discriminatedUnion('kind', [
 ])
 
 export const roeModes = ['hold', 'return-fire', 'free'] as const
-/** The five closed, parameterised reflexes a unit type may carry. */
-export const standingOrdersSchema = z.object({
-  deliver: z.enum(['nearest-accepting', 'none']).optional(),
-  return: z.object({ afterIdleS: seconds }).strict().optional(),
-  roe: z.enum(roeModes).optional(),
-  withdraw: z.object({ whenDamaged: z.boolean() }).strict().optional(),
-  onStepLost: z.object({ createTask: configIdSchema, perStep: z.record(configIdSchema, z.number().int().min(1).max(20)) }).strict().optional(),
-}).strict()
+/** The task a unit makes for each step it loses, and how many of each load class a step is. */
+export const onStepLostSchema = z.object({ createTask: configIdSchema, perStep: z.record(configIdSchema, z.number().int().min(1).max(20)) }).strict()
 
+/**
+ * A unit type in the dispatch library's words: each word is a property of the library's base, `library/dispatch-unit`,
+ * which declares its unit (a number here is in that unit), and a unit type is a library type resolved with what its
+ * scene sets. Which words give a unit each capability (it moves, serves, carries, receives, senses, is seen, fires,
+ * takes damage) is said once, in unit-capabilities.ts; its standing orders are `deliver-rule`, `return-after-idle`,
+ * `rules-of-engagement`, `withdraw-when-damaged` and `on-step-lost`. No default decides a number: what neither the
+ * library type nor the scene states is unset; a type states no tags, is not seen by every side and has no properties of
+ * its own unless it says so. `lexicon`, `properties` and `on-step-lost` are tables in this configuration's own
+ * form, which the library offers as tables.
+ */
 export const unitTypeSchema = z.object({
   id: configIdSchema,
   label: labelSchema,
   icon: iconSchema,
   tags: idList(16).default([]),
   public: z.boolean().default(false),
-  components: componentsSchema,
-  properties: z.array(propertySchema).max(24).default([]),
-  lexicon: unitLexiconSchema.optional(),
-  standingOrders: standingOrdersSchema.optional(),
+  'mobility-mode': z.enum(['road', 'direct']).optional(),
+  'speed-factor': finite.positive().max(4).optional(),
+  speed: finite.positive().max(400).optional(),
+  'mobilize-time': seconds.optional(),
+  provides: idList(16).min(1).optional(),
+  'on-scene-time': seconds.optional(),
+  'carry-capacity': finite.int().min(1).max(100).optional(),
+  'carry-classes': idList(16).min(1).optional(),
+  accepts: idList(16).min(1).optional(),
+  slots: finite.int().min(1).max(100).optional(),
+  'handover-time': seconds.optional(),
+  accepting: z.boolean().optional(),
+  'detect-range': metres.optional(),
+  'identify-range': finite.min(0).max(100_000).optional(),
+  'signature-factor': finite.positive().max(10).optional(),
+  'halted-factor': finite.positive().max(1).optional(),
+  'conceal-after': seconds.optional(),
+  'fired-factor': finite.min(1).max(10).optional(),
+  'weapon-range': metres.optional(),
+  'fire-rate': finite.positive().max(100).optional(),
+  targets: idList(16).min(1).optional(),
+  'step-fire-time': finite.positive().max(86_400).optional(),
+  'deliver-rule': z.enum(['nearest-accepting', 'none']).optional(),
+  'return-after-idle': seconds.optional(),
+  'rules-of-engagement': z.enum(roeModes).optional(),
+  'withdraw-when-damaged': z.boolean().optional(),
   /** The shared component (packages/components) that describes the real thing; its card links to that page, and no mechanic reads it. */
-  describedBy: configIdSchema.optional(),
-  /** The library type a published unit type was expanded from (`library.ts`); a note only, read by nothing. */
-  'expanded-from': configIdSchema.optional(),
+  'described-by': configIdSchema.optional(),
+  lexicon: unitLexiconSchema.optional(),
+  /** Its own typed properties; a type that declares none has none. */
+  properties: z.array(propertySchema).max(24).default([]),
+  'on-step-lost': onStepLostSchema.optional(),
 }).strict()
 
 /** A closed comparison on a declared property: `atLeast`/`atMost` for numbers, `equals` for booleans and enums. */
@@ -167,10 +164,8 @@ export type EinsatzConfig = z.output<typeof einsatzConfigShapeSchema>
  */
 export const configurationOutputSchema = z.object({ revision: z.number().int().nonnegative(), config: einsatzConfigShapeSchema }).strict()
 export type UnitType = z.output<typeof unitTypeSchema>
-export type UnitComponents = z.output<typeof componentsSchema>
-export type Mobility = z.output<typeof mobilitySchema>
 export type UnitProperty = z.output<typeof propertySchema>
-export type StandingOrders = z.output<typeof standingOrdersSchema>
+export type OnStepLost = z.output<typeof onStepLostSchema>
 export type TaskTemplate = z.output<typeof taskTemplateSchema>
 export type Requirement = z.output<typeof requirementSchema>
 export type Condition = z.output<typeof conditionSchema>

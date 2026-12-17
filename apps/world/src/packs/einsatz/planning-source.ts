@@ -7,6 +7,7 @@ import { motionOf } from './engine/model.ts'
 import { planIntent } from './engine/engine.ts'
 import { prepareLeg } from './engine/movement.ts'
 import { etasTo } from './eta.ts'
+import { capabilityOf, hasCapability } from './unit-capabilities.ts'
 import type { RoutingAdapter } from '../../routing/protocol.ts'
 
 export const einsatzPlanningCapability = planningProjectionCapability('world.einsatz.planning-basis')
@@ -42,15 +43,15 @@ export const readEinsatzPlanningSource = async (config: {
     ({ id, label, quantity, value, ...(unit === undefined ? {} : { unit }), basis, at })
   const estimates = input.detail === 'facts'
   const selectedUnits = selected.flatMap(id => { const record = available.get(id)!; return record.kind === 'unit' ? [state.units.get(record.id)!] : [] })
-  const mobile = selectedUnits.filter(unit => unitTypeOf(state.catalog, unit).components.mobility !== undefined)
+  const mobile = selectedUnits.filter(unit => hasCapability(unitTypeOf(state.catalog, unit), 'mobility'))
   const tasks = selected.flatMap(id => { const record = available.get(id)!; return record.kind === 'task' ? [state.tasks.get(record.id)!] : [] })
-  const sites = selectedUnits.filter(unit => unitTypeOf(state.catalog, unit).components.receiving !== undefined)
+  const sites = selectedUnits.filter(unit => hasCapability(unitTypeOf(state.catalog, unit), 'receiving'))
   const arrivals = new Map<string, Awaited<ReturnType<typeof etasTo>>>()
   const transfers = new Map<string, Awaited<ReturnType<typeof prepareLeg>>>()
   if (estimates) {
     for (const task of tasks) arrivals.set(task.id, await etasTo(state, mobile, task.point, config.routing))
     for (const unit of mobile) for (const task of tasks) for (const site of sites) {
-      transfers.set(`${unit.id}/${task.id}/${site.id}`, await prepareLeg(config.routing, unitTypeOf(state.catalog, unit).components.mobility!, task.point, motionOf(state, site.id).point, unit.label))
+      transfers.set(`${unit.id}/${task.id}/${site.id}`, await prepareLeg(config.routing, capabilityOf(unitTypeOf(state.catalog, unit), 'mobility')!, task.point, motionOf(state, site.id).point, unit.label))
     }
   }
   const subjects: PlanningSubject[] = selected.map(id => {
@@ -64,17 +65,17 @@ export const readEinsatzPlanningSource = async (config: {
       ] }
     }
     const unit = state.units.get(record.id)!, type = unitTypeOf(state.catalog, unit)
-    const { mobility, service, carry, receiving } = type.components
+    const [mobility, service, carry, receiving] = [capabilityOf(type, 'mobility'), capabilityOf(type, 'service'), capabilityOf(type, 'carry'), capabilityOf(type, 'receiving')]
     const facts: PlanningFact[] = [
       fact(`${unit.id}/phase`, 'Current phase', 'state', unit.phase, 'observed'),
       fact(`${unit.id}/integrity`, 'Integrity', 'state', unit.integrity, 'observed'),
       fact(`${unit.id}/queued-steps`, 'Committed job steps', 'count', unit.orders.length, 'observed', '1'),
     ]
-    if (mobility !== undefined) facts.push(fact(`${unit.id}/mobilization-seconds`, 'Mobilization duration', 'time', mobility.mobilizeS, 'design', 's'))
-    if (service !== undefined) facts.push(fact(`${unit.id}/service-seconds`, 'On-task duration', 'time', service.onSceneS, 'design', 's'))
-    if (carry !== undefined) facts.push(fact(`${unit.id}/carry-capacity`, 'Load capacity', 'count', carry.capacity, 'design', '1'))
+    if (mobility !== undefined) facts.push(fact(`${unit.id}/mobilization-seconds`, 'Mobilization duration', 'time', mobility['mobilize-time'], 'design', 's'))
+    if (service !== undefined) facts.push(fact(`${unit.id}/service-seconds`, 'On-task duration', 'time', service['on-scene-time'], 'design', 's'))
+    if (carry !== undefined) facts.push(fact(`${unit.id}/carry-capacity`, 'Load capacity', 'count', carry['carry-capacity'], 'design', '1'))
     if (receiving !== undefined) facts.push(
-      fact(`${unit.id}/handover-seconds`, 'Handover duration', 'time', receiving.handoverS, 'design', 's'),
+      fact(`${unit.id}/handover-seconds`, 'Handover duration', 'time', receiving['handover-time'], 'design', 's'),
       fact(`${unit.id}/receiving-slots`, 'Receiving slots', 'count', receiving.slots, 'design', '1'),
       fact(`${unit.id}/occupied-slots`, 'Currently occupied receiving slots', 'count', [...state.units.values()].filter(other => other.siteId === unit.id && other.phase === 'at-site').length, 'observed', '1'),
       fact(`${unit.id}/accepting`, 'Accepting arrivals', 'state', unit.accepting ?? receiving.accepting, 'observed'),

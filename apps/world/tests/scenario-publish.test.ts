@@ -34,18 +34,18 @@ test('a scene is published each time it begins: every library type written out a
   })
   cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const began = async (id: SimulationRunId) => (await registry.compiledScenarioForRun(id)).packConfigs.einsatz as { readonly unitTypes: ReadonlyArray<Record<string, unknown>> }
-  const written = (types: ReadonlyArray<Record<string, unknown>>) => types.map(type => [type.id, type.is, type['expanded-from']])
+  const written = (types: ReadonlyArray<Record<string, unknown>>) => types.map(type => [type.id, type.is, type.label])
 
   // A prepared scene keeps no order of its types: they are a set.
   const prepared = await registry.create({ scenarioId: 'supply-run' })
   const seeded = [...(await began(prepared.id)).unitTypes].sort((a, b) => String(a.id).localeCompare(String(b.id)))
-  expect(seeded.map(type => [type.id, type.is, type['expanded-from'], type.label])).toEqual([['depot', undefined, 'depot', 'Depot'], ['supply-truck', undefined, 'supply-truck', 'Supply truck']])
+  expect(written(seeded)).toEqual([['depot', undefined, 'Depot'], ['supply-truck', undefined, 'Supply truck']])
   expect(await registry.arrangement(prepared.id)).toEqual(supply)
 
   const slow = { id: 'slow-truck', is: 'supply-truck', set: { 'speed-factor': 0.5 } }
   const made = await registry.create({ source: authored('publish-example', [...unitTypesOf(supply), slow]) })
   // Types are a set: found by id.
-  expect(written((await began(made.id)).unitTypes).find(([id]) => id === 'slow-truck')).toEqual(['slow-truck', undefined, 'supply-truck'])
+  expect((await began(made.id)).unitTypes.find(type => type.id === 'slow-truck')).toMatchObject({ is: undefined, label: 'Supply truck', 'speed-factor': 0.5 })
   expect(unitTypesOf(await registry.arrangement(made.id)).find(type => type.id === 'slow-truck')).toEqual(slow)
   expect((await registry.previewScenario(authored('publish-preview', unitTypesOf(supply)))).initialInventory.length).toBeGreaterThan(0)
 

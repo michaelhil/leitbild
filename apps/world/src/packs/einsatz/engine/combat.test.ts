@@ -6,6 +6,7 @@ import { destroyedCode, underFireCode } from './combat.ts'
 import { trackTimeoutMs } from './detection.ts'
 import type { EngineState, Transition } from './model.ts'
 import { sameValue } from './values.ts'
+import { hasCapability } from '../unit-capabilities.ts'
 
 const hold = (unitId: string) => ({ kind: 'set-roe' as const, unitId, roe: 'hold' as const })
 const free = (unitId: string) => ({ kind: 'set-roe' as const, unitId, roe: 'free' as const })
@@ -100,7 +101,7 @@ describe('Einsatz engagement', () => {
   })
 
   test('(d) a five-minute static engagement journals only transitions while fire accumulates every cycle', async () => {
-    const lasting = withTypes(type => type.components.durability === undefined ? type : { ...type, components: { ...type.components, durability: { stepFireS: 86_400 } } })
+    const lasting = withTypes(type => hasCapability(type, 'durability') ? { ...type, 'step-fire-time': 86_400 } : type)
     let state = await stateWith([
       place('s1', types.blueScout, blue, at(0)),
       place('b1', types.blueGun, blue, at(0, 300)),
@@ -222,10 +223,10 @@ describe('Einsatz engagement', () => {
     }
     const record = unit(state, 'b1')
     expect(record).toMatchObject({ phase: 'returning', integritySinceMs: damagedAt, lastAction: { verb: 'recall', by: 'standing-order:withdraw', atMs: damagedAt } })
-    const order = config.unitTypes.find(type => type.id === types.blueGun)!.standingOrders!.onStepLost!
+    const order = config.unitTypes.find(type => type.id === types.blueGun)!['on-step-lost']!
     const created = seen.flatMap(transition => transition.kind === 'task' && transition.record.id.startsWith('b1:') ? [{ atMs: transition.atMs, record: transition.record }] : [])
     expect(created.map(transition => transition.atMs)).toEqual([damagedAt])
-    expect(created[0]!.record).toMatchObject({ template: order.createTask, side: blue, loads: order.perStep, lastAction: { verb: 'create', by: 'standing-order:onStepLost' } })
+    expect(created[0]!.record).toMatchObject({ template: order.createTask, side: blue, loads: order.perStep, lastAction: { verb: 'create', by: 'standing-order:on-step-lost' } })
     const lostAt = [...seen].reverse().find(transition => transition.kind === 'unit' && transition.record.id === 'b1' && transition.record.integrity === 'damaged')
     if (lostAt?.kind !== 'unit') throw new Error('b1 has no step-loss transition')
     expect(created[0]!.record.point).toEqual(lostAt.point)

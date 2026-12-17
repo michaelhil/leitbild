@@ -11,6 +11,7 @@ import type { RecommendAnswer } from '../recommendation-schema.ts'
 import type { Situation, SituationCall, UnitOptions } from '../situation/schema.ts'
 import { borderConfig, sideTypes } from './border-harness.ts'
 import { openRun, type OpenRun } from './run-harness.ts'
+import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
 
 /**
  * Test-only demo plays of the halden-border Definitions on a real Run, every
@@ -182,7 +183,7 @@ export const tapRecommendations = async (screen: Screen): Promise<void> => {
 /** The shooter types of a side, from the groups the Definition gives it. */
 export const shooterLabels = (definition: ScenarioDefinition, side: string): ReadonlySet<string> => {
   const held = sideTypes(definition, side)
-  return new Set(borderConfig(definition).unitTypes.filter((type: UnitType) => held.has(type.id) && type.components.effector !== undefined).map(type => type.label))
+  return new Set(borderConfig(definition).unitTypes.filter((type: UnitType) => held.has(type.id) && hasCapability(type, 'effector')).map(type => type.label))
 }
 
 /** What serves a task: a unit type providing one of its requirements or carrying one of its load classes. */
@@ -192,8 +193,8 @@ const servesTask = (definition: ScenarioDefinition, typeId: string, task: TaskDa
   const template = config.taskTemplates.find(entry => entry.id === task.template)
   if (type === undefined || template === undefined) throw new Error(`Unknown unit type ${typeId} or task template ${task.template}`)
   const classes = Object.keys({ ...task.loads, ...task.pickedUp })
-  return template.requires.some(requirement => type.components.service?.provides.includes(requirement.provides) === true)
-    || type.components.carry?.classes.some(carried => classes.includes(carried)) === true
+  return template.requires.some(requirement => capabilityOf(type, 'service')?.provides.includes(requirement.provides) === true)
+    || capabilityOf(type, 'carry')?.['carry-classes'].some(carried => classes.includes(carried)) === true
 }
 
 export const playDemo = async (options: {
@@ -273,11 +274,11 @@ export const playDemo = async (options: {
         const from = object.spatial.position?.point
         if (!data.success || data.data.type !== 'unit' || data.data.side !== task.side || data.data.integrity === 'destroyed' || from === undefined) return []
         if (!servesTask(definition, data.data.unitType, task)) return []
-        const mobility = borderConfig(definition).unitTypes.find(type => type.id === (data.data as UnitData).unitType)!.components.mobility
+        const mobility = capabilityOf(borderConfig(definition).unitTypes.find(type => type.id === (data.data as UnitData).unitType)!, 'mobility')
         if (mobility === undefined) return []
-        return [(async () => mobility.mode === 'direct'
-          ? mobility.mobilizeS + routeDistanceMeters(from, to) / mobility.speedMps
-          : mobility.mobilizeS + (await routing.route({ from, to })).durationSeconds / mobility.speedFactor)()]
+        return [(async () => mobility['mobility-mode'] === 'direct'
+          ? mobility['mobilize-time'] + routeDistanceMeters(from, to) / mobility.speed
+          : mobility['mobilize-time'] + (await routing.route({ from, to })).durationSeconds / mobility['speed-factor'])()]
       }))
       return Math.min(...seconds)
     }

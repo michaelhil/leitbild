@@ -8,6 +8,7 @@ import { legPosition, speedFactor } from './movement.ts'
 import { committedPhases, isMoving, isSite, linksToSite, linksToTask, movingPhases } from './rules.ts'
 import { combatRuntimeOf, isTrackObject, readCombatState, trackIndexObject, trackObject, trackObjects } from './track-objects.ts'
 import { sameValue } from './values.ts'
+import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
 
 /**
  * Canonical objects and the engine state. Units and tasks are
@@ -110,8 +111,8 @@ const assertConsistent = (state: EngineState): void => {
       if (!isSite(state.catalog, site) || !linksToSite(state.catalog, unit, site)) fail(unit.id, `cannot deliver to ${site.id}`)
     }
     assertChain(unit)
-    const durability = unitTypeOf(state.catalog, unit).components.durability
-    if (unit.integrity === 'damaged' && durability !== undefined && (state.combat.units.get(unit.id)?.fireS ?? 0) < durability.stepFireS) {
+    const durability = capabilityOf(unitTypeOf(state.catalog, unit), 'durability')
+    if (unit.integrity === 'damaged' && durability !== undefined && (state.combat.units.get(unit.id)?.fireS ?? 0) < durability['step-fire-time']) {
       fail(unit.id, 'the unit is damaged, but the fire it received is missing from the runtime state')
     }
   }
@@ -224,11 +225,11 @@ export const unitObject = (state: EngineState, record: UnitRecord, motion: Pick<
   const travelling = isMoving(record) && leg !== undefined && leg.durationMs > 0
   return {
     ...envelope(id, label, stamp),
-    kind: type.components.mobility === undefined ? 'facility' : 'mobile_entity',
+    kind: hasCapability(type, 'mobility') ? 'mobile_entity' : 'facility',
     lifecycle: record.integrity === 'destroyed' ? 'inactive' : 'active',
     spatial: {
       frame: { kind: 'wgs84' },
-      position: { point: motion.point, observedAt: stamp.at, ...(type.components.mobility === undefined ? {} : { speedMps: travelling ? leg.distanceM / (leg.durationMs / 1_000) * factor : 0 }) },
+      position: { point: motion.point, observedAt: stamp.at, ...(!hasCapability(type, 'mobility') ? {} : { speedMps: travelling ? leg.distanceM / (leg.durationMs / 1_000) * factor : 0 }) },
       ...(route === undefined ? {} : { route }),
     },
     operational: { status: record.phase, mode: 'simulated' },

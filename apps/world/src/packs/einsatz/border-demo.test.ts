@@ -5,6 +5,7 @@ import { borderConfig, borderDefinitions, borderStart, groupOf, isScout, isShoot
 import { addToEnd, askThenAddToEnd, commandIds, playDemo, slowedRouting, unitVerb, type Beat, type DemoContext, type DemoOutcome, type RedOrder } from './fixtures/border-demo.ts'
 import { unitTypeOf } from './engine/model.ts'
 import { panelBottomClearancePx, panelEdgeGapPx, panelLayoutFor, panelTopClearancePx } from './ui/dispatch-layout.ts'
+import { capabilityOf } from './unit-capabilities.ts'
 
 /**
  * halden-border as a demo, played headless on a real Run with every Blue
@@ -30,7 +31,7 @@ const deadlineS = 30 * 60
 const groupServing = (cueId: string): string => {
   const template = start.catalog.templates.get(cueInput(cueId).template!)!
   const type = borderConfig(definition).unitTypes.find(entry => sideTypes(definition, blue).has(entry.id)
-    && template.requires.some(requirement => entry.components.service?.provides.includes(requirement.provides) === true))!
+    && template.requires.some(requirement => capabilityOf(entry, 'service')?.provides.includes(requirement.provides) === true))!
   return groupOf(definition, blue, type.id)
 }
 
@@ -39,7 +40,7 @@ const busyServer = (context: DemoContext, taskId: string): string => {
   const task = context.tasks().find(entry => entry.id === taskId)!
   const needed = start.catalog.templates.get(task.template)!.requires.map(requirement => requirement.provides)
   const candidates = context.units().filter(unit => unit.side === blue && unit.taskId !== undefined
-    && unitTypeOf(start.catalog, unit).components.service?.provides.some(service => needed.includes(service)) === true)
+    && capabilityOf(unitTypeOf(start.catalog, unit), 'service')?.provides.some(service => needed.includes(service)) === true)
   const onScene = candidates.find(unit => unit.phase === 'on-task') ?? candidates[0]
   if (onScene === undefined) throw new Error(`No busy unit can take ${task.label} next`)
   return onScene.id
@@ -184,7 +185,7 @@ describe('halden-border demo plays', () => {
     const outcome = await played('good')
     const arrivals = timelineOf(definition).filter(order => order.capabilityId === commandIds.unitCreate && (order.input as { readonly side: string }).side === blue)
     const serves = (typeId: string, templateId: string) => start.catalog.templates.get(templateId)!.requires
-      .some(requirement => borderConfig(definition).unitTypes.find(type => type.id === typeId)!.components.service?.provides.includes(requirement.provides) === true)
+      .some(requirement => capabilityOf(borderConfig(definition).unitTypes.find(type => type.id === typeId)!, 'service')?.provides.includes(requirement.provides) === true)
     // A call that comes with an arrival: one its type serves, in the same half minute.
     const withCall = arrivals.flatMap(arrival => {
       const call = timelineOf(definition).find(order => order.capabilityId === commandIds.taskCreate && order.atS >= arrival.atS && order.atS <= arrival.atS + 30
@@ -255,8 +256,10 @@ const sideTasks = (source: ScenarioDefinition, side: string): ReadonlyArray<{ re
     const input = order.input as { readonly side?: string; readonly template?: string; readonly loads?: Readonly<Record<string, number>>; readonly label?: string }
     return order.capabilityId === commandIds.taskCreate && input.side === side ? [{ template: input.template!, classes: Object.keys(input.loads ?? {}), name: input.label! }] : []
   })
-  const reported = config.unitTypes.filter(type => sideTypes(source, side).has(type.id) && type.standingOrders?.onStepLost !== undefined)
-    .map(type => ({ template: type.standingOrders!.onStepLost!.createTask, classes: Object.keys(type.standingOrders!.onStepLost!.perStep), name: `${type.label} step lost` }))
+  const reported = config.unitTypes.flatMap(type => {
+    const order = type['on-step-lost']
+    return sideTypes(source, side).has(type.id) && order !== undefined ? [{ template: order.createTask, classes: Object.keys(order.perStep), name: `${type.label} step lost` }] : []
+  })
   return [...placed, ...cued, ...reported]
 }
 
@@ -319,8 +322,8 @@ describe('halden-border Definitions as demos', () => {
         const held = config.unitTypes.filter(type => sideTypes(source, side).has(type.id))
         for (const task of sideTasks(source, side)) {
           const template = config.taskTemplates.find(entry => entry.id === task.template)!
-          const served = held.some(type => template.requires.some(requirement => type.components.service?.provides.includes(requirement.provides) === true)
-            || type.components.carry?.classes.some(carried => task.classes.includes(carried)) === true)
+          const served = held.some(type => template.requires.some(requirement => capabilityOf(type, 'service')?.provides.includes(requirement.provides) === true)
+            || capabilityOf(type, 'carry')?.['carry-classes'].some(carried => task.classes.includes(carried)) === true)
           expect([source.id, side, task.name, served]).toEqual([source.id, side, task.name, true])
         }
       }
@@ -360,7 +363,7 @@ describe('halden-border with Red played by a person', () => {
     && humanStart.catalog.templates.get(task.template)!.requires.some(requirement => template(requirement.provides)))!
   const shooters = unitsWhere(humanStart, red, isShooter).map(unit => unit.id)
   const scouts = unitsWhere(humanStart, red, isScout).map(unit => unit.id)
-  const shooterService = unitTypeOf(humanStart.catalog, humanStart.units.get(shooters[0]!)!).components.service!.provides[0]!
+  const shooterService = capabilityOf(unitTypeOf(humanStart.catalog, humanStart.units.get(shooters[0]!)!), 'service')!.provides[0]!
   const attack = redTask(provides => provides === shooterService)
   const scouting = redTask(provides => provides !== shooterService)
   const knut = attack.point.coordinates

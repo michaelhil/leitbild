@@ -17,6 +17,7 @@ import { stepKindFor } from '../steps.ts'
 import { inPicture, unitAuthority, type EinsatzViewer } from '../viewer.ts'
 import type { ScenarioRole } from '../../../core/model/index.ts'
 import { stopPoint } from './estimates.ts'
+import { hasCapability } from '../unit-capabilities.ts'
 import type { UnitOptions } from './schema.ts'
 import { stopVerb } from './situation.ts'
 
@@ -63,12 +64,12 @@ export const readUnitOptions = async (input: {
   const busyTask = isBusy(unit) ? taskIn(state, unit.taskId!) : undefined
   const busy = busyTask === undefined ? null : { taskId: busyTask.id, label: busyTask.label, code: priorityOf(state.catalog, busyTask.priority).code, freeInS: freeInS(state, unit) ?? null }
   const plan = unit.orders.map(({ id, state }) => ({ id, state }))
-  if (type.components.mobility === undefined && type.components.effector === undefined) return { unitId: unit.id, plan, busy, targets: [], refused: [] }
+  if (!hasCapability(type, 'mobility') && !hasCapability(type, 'effector')) return { unitId: unit.id, plan, busy, targets: [], refused: [] }
 
   const candidates: StepTarget[] = [
     ...[...state.tasks.values()].filter(task => task.closedAtMs === undefined && inPicture(state.catalog, viewer, task)).map(task => ({ taskId: task.id })),
-    ...[...state.units.values()].filter(other => other.id !== unit.id && !isDestroyed(other) && unitTypeOf(state.catalog, other).components.mobility === undefined && inPicture(state.catalog, viewer, other)).map(site => ({ siteId: site.id })),
-    ...(type.components.effector === undefined ? [] : [...state.combat.tracks.values()].filter(track => track.side === unit.side && track.tier === 'identified').map(track => ({ trackId: track.id }))),
+    ...[...state.units.values()].filter(other => other.id !== unit.id && !isDestroyed(other) && !hasCapability(unitTypeOf(state.catalog, other), 'mobility') && inPicture(state.catalog, viewer, other)).map(site => ({ siteId: site.id })),
+    ...(!hasCapability(type, 'effector') ? [] : [...state.combat.tracks.values()].filter(track => track.side === unit.side && track.tier === 'identified').map(track => ({ trackId: track.id }))),
   ]
   const verdict = (target: StepTarget, when: 'now' | 'after' | undefined) => planIntent(state, {
     kind: 'order', units: [unit.id], stops: [target], expectedPlan: plan,
@@ -89,7 +90,7 @@ export const readUnitOptions = async (input: {
     }
   })
   const accepted = judged.filter(entry => entry.refusal === undefined)
-  const from = type.components.mobility === undefined ? undefined : motionOf(state, unit.id).point
+  const from = !hasCapability(type, 'mobility') ? undefined : motionOf(state, unit.id).point
   const moving = accepted.filter(entry => !('trackId' in entry.target))
   const etas = from === undefined ? [] : await etasFrom(state, unit, from, moving.map(entry => ({ point: stopPoint(state, entry.target)!, turnoutS: turnoutFor(state, unit, 'taskId' in entry.target) })), input.routing)
   const etaOf = new Map(moving.map((entry, index) => [entry, etas[index]!]))

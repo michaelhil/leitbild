@@ -15,83 +15,76 @@
       "id": "carrier",
       "label": "Carrier",
       "icon": "car",
-      "components": {
-        "mobility": { "mode": "road", "speedFactor": 1, "mobilizeS": 2 },
-        "service": { "provides": ["aid"], "onSceneS": 3 },
-        "carry": { "capacity": 1, "classes": ["L1", "L2", "L3"] }
-      },
-      "properties": [
-        { "id": "liftKg", "label": "Lift", "kind": "number", "unit": "kg", "min": 0, "max": 1000, "default": 400, "show": true }
-      ],
-      "standingOrders": { "deliver": "nearest-accepting", "return": { "afterIdleS": 60 } }
+      "mobility-mode": "road",
+      "speed-factor": 1,
+      "mobilize-time": 2,
+      "provides": ["aid"],
+      "on-scene-time": 3,
+      "carry-capacity": 1,
+      "carry-classes": ["L1", "L2", "L3"],
+      "properties": [{ "id": "liftKg", "label": "Lift", "kind": "number", "unit": "kg", "min": 0, "max": 1000, "default": 400, "show": true }],
+      "deliver-rule": "nearest-accepting",
+      "return-after-idle": 60
     },
     {
       "id": "flyer",
       "label": "Flyer",
       "icon": "plane",
-      "components": {
-        "mobility": { "mode": "direct", "speedMps": 50, "mobilizeS": 0 },
-        "service": { "provides": ["aid"], "onSceneS": 3 },
-        "carry": { "capacity": 2, "classes": ["L1", "L2", "L3"] }
-      }
+      "mobility-mode": "direct",
+      "speed": 50,
+      "mobilize-time": 0,
+      "provides": ["aid"],
+      "on-scene-time": 3,
+      "carry-capacity": 2,
+      "carry-classes": ["L1", "L2", "L3"]
     },
     {
       "id": "runner",
       "label": "Runner",
       "icon": "bike",
-      "components": {
-        "mobility": { "mode": "direct", "speedMps": 50, "mobilizeS": 0 },
-        "service": { "provides": ["aid"], "onSceneS": 3 },
-        "carry": { "capacity": 1, "classes": ["L1"] }
-      }
+      "mobility-mode": "direct",
+      "speed": 50,
+      "mobilize-time": 0,
+      "provides": ["aid"],
+      "on-scene-time": 3,
+      "carry-capacity": 1,
+      "carry-classes": ["L1"]
     },
     {
       "id": "hauler",
       "label": "Hauler",
       "icon": "forklift",
-      "components": {
-        "mobility": { "mode": "road", "speedFactor": 1, "mobilizeS": 0 },
-        "service": { "provides": ["haul"], "onSceneS": 5 }
-      },
-      "properties": [
-        { "id": "payloadKg", "label": "Payload", "kind": "number", "unit": "kg", "min": 0, "max": 20000, "default": 300, "show": true }
-      ],
-      "standingOrders": { "return": { "afterIdleS": 30 } }
+      "mobility-mode": "road",
+      "speed-factor": 1,
+      "mobilize-time": 0,
+      "provides": ["haul"],
+      "on-scene-time": 5,
+      "properties": [{ "id": "payloadKg", "label": "Payload", "kind": "number", "unit": "kg", "min": 0, "max": 20000, "default": 300, "show": true }],
+      "return-after-idle": 30
     },
     {
       "id": "guard",
       "label": "Guard",
       "icon": "shield",
-      "components": {
-        "mobility": { "mode": "road", "speedFactor": 1, "mobilizeS": 0 },
-        "service": { "provides": ["guard"], "onSceneS": 4 }
-      },
-      "standingOrders": { "return": { "afterIdleS": 30 } }
+      "mobility-mode": "road",
+      "speed-factor": 1,
+      "mobilize-time": 0,
+      "provides": ["guard"],
+      "on-scene-time": 4,
+      "return-after-idle": 30
     },
     {
       "id": "clinic",
       "label": "Clinic",
       "icon": "house-plus",
       "public": true,
-      "components": {
-        "receiving": { "accepts": ["L1", "L2", "L3"], "slots": 1, "handoverS": 4, "accepting": true }
-      }
+      "accepts": ["L1", "L2", "L3"],
+      "slots": 1,
+      "handover-time": 4,
+      "accepting": true
     },
-    {
-      "id": "camp",
-      "label": "Camp",
-      "icon": "tent",
-      "components": {
-        "receiving": { "accepts": ["L1", "L2"], "slots": 1, "handoverS": 4, "accepting": true }
-      }
-    },
-    {
-      "id": "store",
-      "label": "Store",
-      "icon": "warehouse",
-      "public": true,
-      "components": {}
-    }
+    { "id": "camp", "label": "Camp", "icon": "tent", "accepts": ["L1", "L2"], "slots": 1, "handover-time": 4, "accepting": true },
+    { "id": "store", "label": "Store", "icon": "warehouse", "public": true }
   ],
   "taskTemplates": [
     { "id": "call", "label": "Call", "icon": "heart-pulse" },
@@ -101,7 +94,12 @@
       "icon": "life-buoy",
       "priority": "Q2",
       "requires": [
-        { "provides": "aid", "count": 1, "label": { "one": "lifting carrier", "other": "lifting carriers" }, "where": [{ "property": "liftKg", "atLeast": 500 }] }
+        {
+          "provides": "aid",
+          "count": 1,
+          "label": { "one": "lifting carrier", "other": "lifting carriers" },
+          "where": [{ "property": "liftKg", "atLeast": 500 }]
+        }
       ]
     },
     {
