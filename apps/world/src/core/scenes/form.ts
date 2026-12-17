@@ -10,7 +10,8 @@ type Raw = Record<string, any>
 export interface Texts {
   readonly objectives?: readonly string[]
   readonly guide?: Value
-  readonly says?: readonly { readonly event: string; readonly at: number; readonly label?: string; readonly place: number; readonly guidance: Value }[]
+  /** What is said at an event; `place` is its place among the event's acts, the first when it is missing. */
+  readonly says?: readonly { readonly event: string; readonly at: number; readonly label?: string; readonly place?: number; readonly guidance: Value }[]
   readonly records?: Readonly<Record<string, Value>>
 }
 
@@ -38,6 +39,12 @@ const some = <T extends object>(key: string, x: T | undefined): Record<string, T
 const lonLat = ([lon, lat]: [number, number]) => ({ lon, lat })
 const short = (plugin: string, ref: string) => { if (!ref.startsWith(`${plugin}.`)) throw new Error(`${ref} is not ${plugin}'s`); return ref.slice(plugin.length + 1) }
 const keyed = <T extends Raw>(list: readonly T[] | undefined, key = 'id'): Record<string, Omit<T, string>> => Object.fromEntries((list ?? []).map(({ [key]: id, ...rest }) => [id, rest])) as never
+/** A value without the fields that hold what the scenario's schema fills in when they are missing. */
+const unless = (x: Raw, fills: Raw): Raw => Object.fromEntries(Object.entries(x).filter(([key, value]) => !(key in fills && same(value, fills[key]))))
+/** A guide as written: it starts paused and a step has no effects unless it says otherwise (guides/model.ts). */
+const guideOf = (guide: Raw): Raw => ({ ...unless(guide, { startPaused: true }), steps: guide.steps.map((step: Raw) => unless(step, { effects: [] })) })
+/** Guidance as written: it can be dismissed, names no objects and has the default tone unless it says otherwise (model/scenario.ts). */
+const guidanceOf = (guidance: Raw): Raw => unless(guidance, { objectIds: [], dismissible: true, tone: 'default' })
 
 /** The one plugin that plays a part of this component, or none; two that would are refused, naming them. */
 const playerOf = (given: FormGiven, is: string) => {
@@ -115,7 +122,7 @@ export function toScene(s: Raw, given: FormGiven): { arranged: Scene; texts: Tex
     if (cue.at.kind !== 'after_scenario_start') throw new Error(`${cue.id}: another beginning`)
     const acts: Act[] = [], head = { at: cue.at.seconds, ...(cue.title !== undefined && { label: cue.title }) }
     cue.actions.forEach((a: Raw, place: number) => {
-      if (a.type === 'show_guidance') says.push({ event: cue.id, ...head, place, guidance: a.guidance })
+      if (a.type === 'show_guidance') says.push({ event: cue.id, ...head, ...(place > 0 && { place }), guidance: guidanceOf(a.guidance) })
       else if (a.type === 'invoke_capability') acts.push(toAct(a, `${cue.id}${cue.actions.length > 1 ? `-${place}` : ''}`, kept))
       else throw new Error(`${cue.id}: ${a.type} has no place`)
     })
@@ -129,7 +136,7 @@ export function toScene(s: Raw, given: FormGiven): { arranged: Scene; texts: Tex
     ...some('connections', connections), ...some('types', types), ...some('roles', roles), ...some('sides', keyed(s.sides)),
     ...some('events', events), ...some('rules', rules), opens: { ...lonLat(s.view.map.center), zoom: s.view.map.zoom },
   } as unknown as Scene
-  return { arranged, texts: { ...(s.objectives?.length && { objectives: s.objectives }), ...(s.guide && { guide: s.guide }), ...(says.length && { says: says as never }), ...some('records', records) } }
+  return { arranged, texts: { ...(s.objectives?.length && { objectives: s.objectives }), ...(s.guide && { guide: guideOf(s.guide) }), ...(says.length && { says: says as never }), ...some('records', records) } }
 }
 
 /** What a capability does, said of the thing it does it to: a thing comes, its settings change, or it is told something. */
@@ -169,7 +176,7 @@ export function toScenario(scene: Scene, texts: Texts, given: FormGiven): Raw {
   }
   const cues = new Map<string, Raw>(), cue = (id: string, at: number, label?: string) => { if (!cues.has(id)) cues.set(id, { id, at: { kind: 'after_scenario_start', seconds: at }, ...(label !== undefined && { title: label }), actions: [] }); return cues.get(id)! }
   for (const [id, e] of Object.entries(scene.events ?? {})) cue(id, e.at, e.label).actions.push(...e.do.map(a => fromAct(a, is => OF[scene.parts[is]?.is ?? ''] ?? 'einsatz', isCall, unit, bare)))
-  for (const x of texts.says ?? []) cue(x.event, x.at, x.label).actions.splice(x.place, 0, { type: 'show_guidance', guidance: x.guidance })
+  for (const x of texts.says ?? []) cue(x.event, x.at, x.label).actions.splice(x.place ?? 0, 0, { type: 'show_guidance', guidance: x.guidance })
   const rules = scene.rules as Raw ?? {}, weather = scene.conditions.weather as Raw | undefined
   if (weather || rules.weather) pack('weather').config = { ...rules.weather, ...weather }
   if (rules['situation-monitor']) pack('situation-monitor').config = rules['situation-monitor']
@@ -201,3 +208,27 @@ function fromAct(a: Act, plugin: (thing: string) => string, isCall: (is: string)
   if (p === 'process-plant') return does('world.process-plant.action.invoke', { plantId: a.to, actionId: a.tell, parameters: a.with ?? {} })
   return does(`world.${p}.${a.tell}`, { ...(a.to && { [WHO[p]!]: a.to }), ...a.with as Raw })
 }
+
+type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json }
+/** Lists whose entries are written one to a line: every part, connection, type, role, side, event and rule, every text
+ *  said, step of the guide and record. */
+const ONE_TO_A_LINE = new Set(['arranged.parts', 'arranged.connections', 'arranged.types', 'arranged.roles', 'arranged.sides', 'arranged.events',
+  'arranged.rules', 'told.says', 'told.guide.steps', 'told.records'])
+const WIDTH = 120
+const oneLine = (value: Json): string => Array.isArray(value) ? `[${value.map(oneLine).join(', ')}]`
+  : value !== null && typeof value === 'object' ? `{${Object.entries(value).map(([key, x]) => `${JSON.stringify(key)}: ${oneLine(x)}`).join(', ')}}`
+  : JSON.stringify(value)
+const lines = (value: Json, path: string, indent: string, entry: boolean): string => {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value)
+  const line = oneLine(value)
+  if (entry || path !== '' && indent.length + line.length <= WIDTH) return line
+  const inner = `${indent}  `, each = ONE_TO_A_LINE.has(path)
+  const entries: [string, Json][] = Array.isArray(value) ? value.map((x, i) => [String(i), x]) : Object.entries(value)
+  if (entries.length === 0) return line
+  const body = entries.map(([key, x]) => `${inner}${Array.isArray(value) ? '' : `${JSON.stringify(key)}: `}${lines(x, Array.isArray(value) ? path : path === '' ? key : `${path}.${key}`, inner, each)}`)
+  return Array.isArray(value) ? `[\n${body.join(',\n')}\n${indent}]` : `{\n${body.join(',\n')}\n${indent}}`
+}
+/** A stored scene as people read it: one line to a part, connection, type, role, side, event and rule, to a text said,
+ *  a step of the guide and a record; a short value on one line; the rest indented by two. Every scene file is written so. */
+export const sceneFileText = (stored: { readonly arranged: unknown; readonly told: unknown }): string =>
+  `${lines(JSON.parse(JSON.stringify(stored)) as Json, '', '', false)}\n`

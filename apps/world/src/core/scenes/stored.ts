@@ -17,7 +17,7 @@ import { z } from 'zod'
 import { compiledScenarioSchema, simulationRunIdSchema, type CompiledScenario, type SimulationRunId } from '../model/index.ts'
 import { scenarioDefinitionSchema, type ScenarioDefinition } from '../scenarios/definition.ts'
 import { writeAtomic } from '../storage/atomic-write.ts'
-import { toScenario, toScene, type FormGiven, type Texts } from './form.ts'
+import { sceneFileText, toScenario, toScene, type FormGiven, type Texts } from './form.ts'
 
 /** The one stored record of a scene. */
 export type StoredScene = Written<Texts>
@@ -155,7 +155,11 @@ const writeJson = async <T>(path: string, schema: z.ZodType<T>, value: T): Promi
 }
 
 export const readStoredScene = (path: string): Promise<StoredScene | null> => readJson(path, storedSceneSchema)
-export const writeStoredScene = (path: string, scene: StoredScene): Promise<void> => writeJson(path, storedSceneSchema, scene)
+export const writeStoredScene = async (path: string, scene: StoredScene): Promise<void> => {
+  const valid = storedSceneSchema.parse(scene)
+  await mkdir(dirname(path), { recursive: true })
+  await writeAtomic(path, sceneFileText(valid))
+}
 export const readBegan = (path: string): Promise<Began | null> => readJson(path, beganSchema)
 export const writeBegan = (path: string, began: Began): Promise<void> => writeJson(path, beganSchema, began)
 
