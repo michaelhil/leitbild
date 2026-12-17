@@ -1578,7 +1578,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     }
     key = target.key; undoes = target.version; keys = target.keys;
     guard(record, wire.expectedVersion, keys ?? [key]);
-    try { draft = takeBack(before, target.back); }
+    try { draft = unwritten(takeBack(record, target.back)); }
     catch (e) { throw new RoomError("undo_unavailable", "The scene no longer holds what this edit changed: " + (e instanceof Error ? e.message : String(e)) + ".", "Read state for what the scene holds now."); }
     // rule 7 on undo: never a workstation without an asset (DESIGN-v7 m5)
     for (const x of sceneTree(draft).parts.values()) if (x.kind === "workstation" && !assetsOf(x.part as unknown as ScenePart).length)
@@ -1806,7 +1806,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     }
     // into the tree: the person in its seat or standing at the root
     const aims = wire.id === "person.remove" ? aimedAt(draft, new Set([person.id])) : [];
-    if (wire.id === "person.remove") draft = without(draft, person.id);
+    if (wire.id === "person.remove") draft = unwritten(without(written(draft), person.id));
     else writePerson(draft, person);
     checkTree(draft, catalog);
     const after = dv();
@@ -1906,7 +1906,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       const ids = new Set(gone.map(g => g.id)), shown = allShows(readable(draft)).filter(s => ids.has(s.part)).map(({ part, screen }) => ({ part, screen }));
       const cables = Object.entries(draft.connections ?? {}).filter(([, k]) => ids.has(k.a.part) || ids.has(k.b.part)).map(([w]) => w);
       const aims = aimedAt(draft, ids);
-      draft = without(draft, root.id);
+      draft = unwritten(without(written(draft), root.id));
       if (shown.length) { const c = editable(draft); pruneSources(c); store(draft, c); }
       checkTree(draft, catalog);
       validatePeople(dv(), catalog);
@@ -1946,6 +1946,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
   } else throw invalid("Unsupported edit");
   if (isDeepStrictEqual(before, draft)) return reply(result);
   draft.version = before.version + 1;
-  const change: Change = { command: wire.id, version: draft.version, key, ...(keys && (keys.length > 1 || keys[0] !== key) && { keys }), back: wayBack(draft, before), ...(undoes !== undefined && { undoes }) };
-  return reply(result, recordOf(written(draft), [...record.history, change].slice(-ROOM_HISTORY), record.historyStart));
+  const next = written(draft);
+  const change: Change = { command: wire.id, version: draft.version, key, ...(keys && (keys.length > 1 || keys[0] !== key) && { keys }), back: wayBack(next, record), ...(undoes !== undefined && { undoes }) };
+  return reply(result, recordOf(next, [...record.history, change].slice(-ROOM_HISTORY), record.historyStart));
 }

@@ -66,7 +66,7 @@ function installation() {
       const file = sceneFile(ws), doc = openFile(file), record: { scene: SceneDoc; history: RoomRecord["history"] } = doc.record;
       const version = record.scene.version + 1;
       const next = { ...record.scene, version, content: content as SceneContent };
-      record.history.push({ version, command: "content.set", key: "content", back: wayBack(next, record.scene) });
+      record.history.push({ version, command: "content.set", key: "content", back: wayBack(written(next), written(record.scene)) });
       record.scene = next;
       writeFileSync(file, JSON.stringify({ ...doc, sourceRevision: version, record: inForm(record) }));
     },
@@ -90,9 +90,9 @@ test("a record with a content entry and an entry of a newer release: content und
   scene.parts.display = { is: r.id, label: "Display", at: { pos: [1, 1, 0], turn: 0, frame: FLOOR }, pose: {} };
   const assets = [{ id: "display", label: "Display", release: display.id, x: 1, y: 1, yaw: 0, pose: {} }];
   const ghost = { id: "ghost", label: "Ghost", release: display.id, x: 0, y: 0, yaw: 0, pose: {} };
-  const { content: _, ...bare } = scene, shown = (content: SceneContent) => ({ ...scene, content }), first_ = { version: 1, command: "content.set", key: "content", back: wayBack(shown(blockA), bare as SceneDoc) };
+  const { content: _, ...bare } = scene, shown = (content: SceneContent) => ({ ...scene, content }), first_ = { version: 1, command: "content.set", key: "content", back: wayBack(written(shown(blockA)), written(bare as SceneDoc)) };
   const record = parseRoom(storedRecord(recordOf(written(scene), [
-    first_, { version: 2, command: "content.set", key: "content", back: wayBack(scene, shown(blockA)) },
+    first_, { version: 2, command: "content.set", key: "content", back: wayBack(written(scene), written(shown(blockA))) },
     { version: 3, command: "future.set", key: "future", before: ghost, index: 0 },
   ] as RoomRecord["history"])).text, catalog.editions);
   expect(unwritten(record).content).toEqual(blockB);

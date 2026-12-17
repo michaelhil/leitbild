@@ -3,8 +3,8 @@
 // no later one stands on it; what comes back comes last in the order of things, which says nothing.
 import { apply, edits, free, standsOn, touched, type Touched } from "../shared/components/src/play.ts";
 import type { Edit } from "../shared/components/src/scene.ts";
-import { toDoc, toScene, type Beside } from "../shared/scene-form.ts";
-import { plain, type SceneDoc } from "../shared/scene.ts";
+import type { Beside, Written } from "../shared/scene-form.ts";
+import { plain } from "../shared/scene.ts";
 
 type Table = Record<string, unknown>;
 /** "told": what is said about the scene beside it (design decisions, runs, what waits), by table and name; null takes it out. */
@@ -14,22 +14,23 @@ const tables = (b: Beside): Record<string, Table> => ({ design: b.design ?? {}, 
 const full = (t: Table | undefined) => t !== undefined && Object.keys(t).length > 0;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-export function wayBack(after: SceneDoc, before: SceneDoc): Back {
-  const a = toScene(after), b = toScene(before), back = edits(a.scene, b.scene), now = tables(a.beside), was = tables(b.beside);
+export function wayBack(after: Written, before: Written): Back {
+  const back = edits(after.arranged, before.arranged), now = tables(after.told), was = tables(before.told);
   const told = Object.fromEntries(Object.keys(now).map(k => [k, Object.fromEntries([...new Set([...Object.keys(now[k]!), ...Object.keys(was[k]!)])].filter(n => !same(now[k]![n], was[k]![n])).map(n => [n, was[k]![n] ?? null]))] as const).filter(([, t]) => full(t)));
-  const t = touched(edits(b.scene, a.scene), back);
+  const t = touched(edits(before.arranged, after.arranged), back);
   return structuredClone({ edits: back, ...(full(told) && { told }), touched: { ...t, written: [...t.written, ...Object.entries(told).flatMap(([k, x]) => Object.keys(x).map(n => k + "." + n))] } });
 }
 /** The scene with the edit taken back, on its revision. Throws when a thing the way back names is not there. */
-export function takeBack(doc: SceneDoc, back: Back): SceneDoc {
+export function takeBack({ arranged, told: { version, ...texts } }: Written, back: Back): Written {
   // copies of the tables: the scene taken back from is a stored record's, and stays as it was
-  const { scene, beside: { version, ...beside } } = toScene(doc), t = Object.fromEntries(Object.entries(tables({ version, ...beside })).map(([k, x]) => [k, { ...x }]));
+  const t = Object.fromEntries(Object.entries(tables({ version, ...texts })).map(([k, x]) => [k, { ...x }]));
   for (const [k, x] of Object.entries(back.told ?? {})) for (const [n, v] of Object.entries(x)) if (v === null) delete t[k]![n]; else t[k] = { ...t[k], [n]: v };
   const { design, runs, lamps, shows, unread } = t, waiting = { ...(full(lamps) && { lamps }), ...(full(shows) && { shows }) };
-  return structuredClone(toDoc(back.edits.reduce(apply, scene), { version, ...(full(design) && { design }), ...(full(runs) && { runs }), ...(full(waiting) && { waiting }), ...(full(unread) && { unread: unread as unknown as { content: unknown } }) }));
+  return structuredClone({ arranged: back.edits.reduce(apply, arranged),
+    told: { version, ...(full(design) && { design }), ...(full(runs) && { runs }), ...(full(waiting) && { waiting }), ...(full(unread) && { unread: unread as unknown as { content: unknown } }) } });
 }
 /** The scene without a thing and what stands in it: its cables go with it, and its lamps and pictures, which are its settings. */
-export function without(doc: SceneDoc, id: string): SceneDoc { const { scene, beside } = toScene(doc); return structuredClone(toDoc(apply(scene, { remove: [id] }), beside)); }
+export function without({ arranged, told }: Written, id: string): Written { return structuredClone({ arranged: apply(arranged, { remove: [id] }), told }); }
 /** A stored way back, read leniently: one of an earlier release, or none, is kept and never offered. */
 export const isBack = (x: unknown): x is Back => plain(x) && Array.isArray(x.edits) && plain(x.touched) && ["whole", "needs", "written"].every(k => Array.isArray((x.touched as Table)[k])) && plain((x.touched as Table).set);
 
