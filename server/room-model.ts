@@ -13,7 +13,7 @@ import { unwritten, written, type Written } from "../shared/scene-form.ts";
 import { faults, SCENE, type Scene } from "../shared/components/src/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
 import { catalogBuilds, view, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
-import { assetThing, cableWay, cablingIn, ceilings, draftOf, firstRoom, foldedIds, held, idOfKey, isAsset, keyOf, linkOf, ownAims, poseOf, setEdition, setPose, spotOf, takeAway, trayClash, writeLighting, writePerson, writtenOf,
+import { assetThing, cableWay, cablingIn, ceilings, draftOf, firstRoom, foldedIds, held, idOfKey, isAsset, keyOf, linkOf, ownAims, poseOf, setEdition, setPose, spotOf, takeAway, trayClash, writeContent, writeLighting, writePerson, writtenOf,
   type Draft, type OpenThing } from "./scene-edit.ts";
 import { cameOrWent, inTheWay, isBack, standing, takeBack, undoable as free, wayBack, type Back } from "./scene-back.ts";
 import { operatorFields,type OperatorPatch } from "../shared/room-person.ts";
@@ -89,13 +89,6 @@ const bare = ({ parent: _p, path: _q, ...i }: ViewAsset): AssetPlace => ({ ...i,
 export const draftView = (doc: SceneDoc, catalog: Pick<RoomCatalog, "releases">): SceneView => view(doc, catalogBuilds(catalog.releases));
 /** The view of a command's copy of its scene, built fresh every time it is read (DESIGN-v6 section 6). */
 const copyView = (d: Draft, catalog: Pick<RoomCatalog, "releases">): SceneView => viewScene(d.arranged, d.told, catalogBuilds(catalog.releases));
-/** Until the lighting and content commands change the form itself (plan 2b, step 2): their edit, made on the room document
- *  of a command's copy, and the copy that comes of it. */
-function viaDoc(d: Draft, edit: (doc: SceneDoc) => void): Draft {
-  const doc = unwritten(writtenOf(d));
-  edit(doc);
-  return draftOf(written(doc));
-}
 /** A record of a scene. */
 export function recordOf({ arranged, told }: Written, history: Change[], historyStart?: number): RoomRecord {
   return { arranged, told, history, ...(historyStart !== undefined && { historyStart }) };
@@ -1133,11 +1126,13 @@ function pruneSources(c: SceneContent) {
   for (const id of removed) delete c.sources[id];
   return removed;
 }
-function store(draft: SceneDoc, c: SceneContent) {
+/** The block written into the command's copy (writeContent); what it holds afterwards, or nothing. */
+function store(draft: Draft, c: SceneContent): SceneContent | undefined {
   for (const [part, screens] of Object.entries(c.shows)) if (!Object.keys(screens).length) delete c.shows[part];
   if (!contentShapeOk(c)) throw new RoomError("too_many", "The scene's content block would exceed " + LIVE.maxContentBytes + " bytes.", "Clear content you no longer need with content.clear.");
-  if (!Object.keys(c.sources).length && !Object.keys(c.shows).length) delete draft.content;
-  else draft.content = c;
+  const kept = Object.keys(c.sources).length || Object.keys(c.shows).length ? c : undefined;
+  writeContent(draft, kept);
+  return kept;
 }
 function itemOf(ctx: ContentCtx, s: ContentSource | undefined): { app: LiveApp; item: LiveItem } | null {
   if (!s || s.kind !== "app") return null;
@@ -1216,9 +1211,9 @@ function contentList(scene: SceneView, catalog: RoomCatalog, ctx: ContentCtx, pa
 type ContentArgs = { part?: string; screen?: string; item?: string; app?: string; url?: string; source?: string; view?: string; join?: string;
   from: { part: string; screen: string }; to: { part: string; screen: string }; content: unknown };
 
-/** The content edits. Returns the reply; the caller records draft.content against scene.content under key "content". */
-function contentEdit(draft: SceneDoc, v: SceneView, catalog: RoomCatalog, wire: RoomWire, ctx: ContentCtx): unknown {
-  const a = (wire.args ?? {}) as ContentArgs, c = editable(draft);
+/** The content edits, on the command's copy and its view. Returns the reply; the command is recorded under key "content". */
+function contentEdit(draft: Draft, v: SceneView, catalog: RoomCatalog, wire: RoomWire, ctx: ContentCtx): unknown {
+  const a = (wire.args ?? {}) as ContentArgs, c = editable(v), scene = draft.arranged;
   const unknownSource = (id: string) => new RoomError("unknown_source", "The scene has no content source " + id + ".", contentHint);
   switch (wire.id) {
     case "content.show": {
@@ -1291,7 +1286,7 @@ function contentEdit(draft: SceneDoc, v: SceneView, catalog: RoomCatalog, wire: 
         put(target ?? (order.find(s => s.flat) ?? order[0]).screen);
       } else throw new RoomError("unsupported_source", "The source " + id + " is of a kind this installation cannot show.", "Clear it with content.clear, or replace the block with content.set.");
       pruneSources(c); store(draft, c);
-      const run = runIdOf(draft, ctx, source);
+      const run = runIdOf(scene, ctx, source);
       return { source: id, ...(run ? { run } : {}), assigned, skipped, unplaced };
     }
     case "content.move": {
@@ -1329,11 +1324,11 @@ function contentEdit(draft: SceneDoc, v: SceneView, catalog: RoomCatalog, wire: 
       const s = c.sources[a.source!];
       if (!s) throw unknownSource(a.source!);
       if (s.kind !== "app") throw invalid("Only an app source has a run to restart; " + a.source + " is a " + String(s.kind) + ".");
-      const previous = runIdOf(draft, ctx, s);
+      const previous = runIdOf(scene, ctx, s);
       let key = newKey();
       while (key === (s.run as { key?: string } | undefined)?.key) key = newKey();
       s.run = { key }; store(draft, c);
-      return { source: a.source, run: runIdOf(draft, ctx, s), previous };
+      return { source: a.source, run: runIdOf(scene, ctx, s), previous };
     }
     case "content.set": {
       let next: SceneContent;
@@ -1344,8 +1339,7 @@ function contentEdit(draft: SceneDoc, v: SceneView, catalog: RoomCatalog, wire: 
         const why = surface && screenWhy(surface);
         if (i && why) throw notOffered(i, screen, why);
       }
-      store(draft, next);
-      return { content: draft.content ?? null, waiting: waitingShows(v, catalog, next) };
+      return { content: store(draft, next) ?? null, waiting: waitingShows(v, catalog, next) };
     }
     case "simulation.start": return simulationStart(draft, v, catalog, c, a, ctx);
     case "simulation.stop": {
@@ -1370,7 +1364,7 @@ function contentEdit(draft: SceneDoc, v: SceneView, catalog: RoomCatalog, wire: 
  * Screens beyond the item's views keep their built-in pictures. Web pages, other apps' views and screens the layout
  * names for another app are left as they are.
  */
-function simulationStart(draft: SceneDoc, v: SceneView, catalog: RoomCatalog, c: SceneContent, a: ContentArgs, ctx: ContentCtx) {
+function simulationStart(draft: Draft, v: SceneView, catalog: RoomCatalog, c: SceneContent, a: ContentArgs, ctx: ContentCtx) {
   const app = ctx.content.apps.apps.find(x => x.id === a.app);
   if (!app) throw new RoomError("unknown_app", "This installation has no app " + a.app + ".", contentHint);
   const item = app.items.find(i => i.id === a.item);
@@ -1408,7 +1402,7 @@ function simulationStart(draft: SceneDoc, v: SceneView, catalog: RoomCatalog, c:
   for (const [part, screens] of free) for (const p of distribute(screens, views, used).assigned) put(part, p.screen, p.view);
   store(draft, c);
   const cleared = [...before.keys()].filter(k => !assigned.some(x => x.part + "/" + x.screen === k)).map(k => { const [part, screen] = k.split("/"); return { part: part!, screen: screen! }; });
-  return { source: id, run: runIdOf(draft, ctx, c.sources[id]), name: runNameOf(draft, c.sources[id]), assigned, cleared };
+  return { source: id, run: runIdOf(draft.arranged, ctx, c.sources[id]), name: runNameOf(draft.arranged, c.sources[id]), assigned, cleared };
 }
 
 type Args = {
@@ -1610,7 +1604,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     if (wire.id === "content.set" && wire.expectedVersion === undefined) throw invalid("content.set needs expectedVersion");
     key = "content"; guard(record, wire.expectedVersion, [key]);
     const v = dv();
-    draft = viaDoc(draft, doc => { result = contentEdit(doc, v, catalog, wire, ctx); });
+    result = contentEdit(draft, v, catalog, wire, ctx);
   } else if (wire.id === "layer.connect" || wire.id === "layer.set") {
     const layer = layerName(wire.args as LayerArgs);
     key = layerKey(layer); guard(record, wire.expectedVersion, [key]);
@@ -1922,7 +1916,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       const cables = Object.entries(draft.arranged.connections ?? {}).filter(([, k]) => ids.has(k.a.part) || ids.has(k.b.part)).map(([w]) => w);
       const aims = aimedAt(draft, ids);
       takeAway(draft, root.id);
-      if (shown.length) draft = viaDoc(draft, doc => { const c = editable(doc); pruneSources(c); store(doc, c); });
+      if (shown.length) { const c = editable(dv()); pruneSources(c); store(draft, c); }
       checkTree(draft, catalog);
       validatePeople(dv(), catalog);
       result = { part: { id, removed: true }, removed: gone.filter(g => g.thing.is !== "person").map(g => g.id), ...(people.length && { people }),

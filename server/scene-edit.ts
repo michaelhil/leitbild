@@ -11,8 +11,9 @@ import { apply } from "../shared/components/src/play.ts";
 import type { Scene } from "../shared/components/src/scene.ts";
 import { aimsOf, reachesOf } from "../shared/person-aims.ts";
 import type { Cabling } from "../shared/room-cabling.ts";
+import { contentShapeOk, type SceneContent } from "../shared/room-content.ts";
 import { editionOf, type RoomPerson } from "../shared/room.ts";
-import { DRAWN } from "../shared/scene-reader.ts";
+import { DRAWN, SHOWN } from "../shared/scene-reader.ts";
 import { isAsset as isAssetPart, isPerson as isPersonPart, plain, ROOM, type SceneDoc, type ScenePart, type SceneConnection, type TrayPart } from "../shared/scene.ts";
 import type { Written } from "../shared/scene-form.ts";
 
@@ -67,6 +68,24 @@ export function writeLighting(d: Draft, { ceiling, parts: lamps = {}, ...light }
   if (full(light)) d.arranged.conditions.light = light; else delete d.arranged.conditions.light;
   for (const t of Object.values(d.arranged.parts)) if (t.is === ROOM) { const { ceiling: _, ...set } = t.set ?? {}; t.set = { ...set, ...(ceiling && { ceiling }) }; }
   writeEach(d, "light", lamps);
+}
+/** Whether a content block holds only what a scene has a word for: apps and pages, and the screens that show them. */
+const legible = (c: SceneContent) => contentShapeOk(c) && Object.keys(c).every(k => k === "sources" || k === "shows") && Object.values(c.sources).every(s => s.kind === "app" || s.kind === "page");
+/** The screens' content written into the scene: each source a thing of its own (shown.<id>, without a place), what each
+ *  screen shows its asset's setting, an app's run told beside it. A block with what a scene has no word for is kept as it
+ *  was given (told.unread) and shown nowhere. */
+export function writeContent(d: Draft, c: SceneContent | undefined) {
+  for (const id of Object.keys(d.arranged.parts)) if (id.startsWith(SHOWN)) delete d.arranged.parts[id];
+  delete d.told.runs; delete d.told.unread;
+  if (c !== undefined && !legible(c)) { d.told.unread = { content: c }; writeEach(d, "shows", {}); return; }
+  const { sources = {}, shows = {} } = c ?? {}, runs: Raw = {};
+  for (const [id, { kind, label, run, ...set }] of Object.entries(sources) as [string, Raw][]) {
+    d.arranged.parts[SHOWN + id] = { is: kind === "app" ? "another-scene" : "web-page", label, ...(full(set) && { set }) };
+    if (run !== undefined) runs[id] = run;
+  }
+  if (full(runs)) d.told.runs = runs;
+  const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { source, view }]) => [k, { to: SHOWN + source, ...(view !== undefined && { view }) }]));
+  writeEach(d, "shows", Object.fromEntries(Object.entries(shows).map(([id, on]) => [id, pictures(on)])));
 }
 /** Takes a thing out, with all it holds, everything pointing at it and every connection to it (the package's apply). */
 export function takeAway(d: Draft, id: string) {
