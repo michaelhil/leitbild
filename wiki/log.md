@@ -3459,7 +3459,8 @@ architecture study, in one release ([D-61](20-decisions/decision-log.md#d-61)'s 
 - **A thing names the release it is.** A desk in its second edition is `desk@2`; the first edition is unsaid (`desk`).
   `desk@1` is refused. A locked joint whose range is only assumed is marked so in its release, and can still be set, as before.
 - **What a screen shows comes from a part of the scene**, by its own id. The content commands are names for what is done to
-  it; `parts.remove` of a source takes its shows and its run along.
+  it; `parts.remove` of a source takes its shows and its run along. Another scene and a web page say in their component that
+  any view of them may be shown (`views = "open"`, a word of the shared package), so no program names them for it.
 - **Saved assessments are `synergon-assessment/2`.** One of /1 is refused with a sentence that says why.
 - **The store gets a new name, `scene-3`,** made at the first start from `scene-2`, which it never writes. On the way the
   saved assessments of /1, what waited or was unread beside a scene, the old undo steps and the copy of a scene's id go, as
