@@ -58,6 +58,14 @@ const until = async (registry: SimulationRunRegistry, id: SimulationRunId, wante
   throw new Error(`the clock of ${id} never came to the state wanted: ${JSON.stringify(clockOf(registry, id))}`)
 }
 
+/**
+ * Waits until the Run has announced `count` clock changes, at most a second: the clock is set before its change is
+ * written and announced, so on a busy machine a read of the clock can come first.
+ */
+const announced = async (changes: ReadonlyArray<unknown>, count: number): Promise<void> => {
+  for (let waited = 0; waited < 1_000 && changes.length < count; waited += 5) await sleep(5)
+}
+
 /** The clock changes the Run announces, with who made them. */
 const clockChanges = (registry: SimulationRunRegistry, id: SimulationRunId) => {
   const seen: Array<{ readonly source: string; readonly paused: boolean; readonly unwatched: boolean }> = []
@@ -86,6 +94,7 @@ describe('a shared-screens Run nobody watches', () => {
       expect(resumed.unwatched).toBeUndefined()
       // It plays on from where it stood: only the moments since the play on have passed.
       expect(Date.parse(resumed.currentTime) - Date.parse(held.currentTime)).toBeLessThan(40)
+      await announced(changes, 2)
       expect(changes).toEqual([{ source: 'system', paused: true, unwatched: true }, { source: 'system', paused: false, unwatched: false }])
     })
   }, 120_000)

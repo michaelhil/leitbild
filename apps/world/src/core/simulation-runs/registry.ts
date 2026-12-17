@@ -641,7 +641,6 @@ export const createSimulationRunRegistry = (config: {
         throw new Error(`Simulation Run Pack Runtime contract mismatch for ${engine.id}`)
       }
     }
-    validateRetainedObjects(scenarioRuntime, scenarioRuntime.initialObjects)
     return scenarioRuntime
   }
 
@@ -744,6 +743,8 @@ export const createSimulationRunRegistry = (config: {
     // What was saved is read and checked before any Pack connects or the historian opens, so no file of the now is
     // written: what no longer fits is marked (noLongerFits), and load begins the scene again for it.
     const { restoredSnapshot, restoredEvents, maxEventSeq } = await fitsAsync(stateRefused, async () => {
+      // What the now began from is saved state too (a layout since retired, say): checked with the rest of it.
+      if (createConfig.scenarioRuntime === undefined) validateRetainedObjects(scenarioRuntime, scenarioRuntime.initialObjects)
       let restoredSnapshot
       try {
         restoredSnapshot = await snapshotStore.load()

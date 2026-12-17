@@ -206,7 +206,7 @@ describe('Physical layout admission and retained scene', () => {
     expect(refused({ ...data, presentation: undefined })).toThrow('Start a fresh Run from a current Physical Design')
   })
 
-  test('a stored retired layout refuses Run admission; Reset begins the scene again with the current Physical Design', async () => {
+  test('a scene saved with a retired layout begins again with the current Physical Design when opened, and says why', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-retired-layout-'))
     const workspaceId = newWorkspaceId(), definition = source()
     const { validateRetainedObjects: _currentAdmission, ...historicalPack } = physicalLayoutPack
@@ -234,15 +234,14 @@ describe('Physical layout admission and retained scene', () => {
         const accessContext = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: 'anonymous' } })
         return (await handleSimulationRunApi(req, new URL(req.url), { registry, accessContext, roleHolders: () => ({}) }))!
       }
-      const before = await registry.summary(run.id)
-      const opened = await request('GET')
-      expect(opened.status).toBe(409)
-      expect(await opened.json()).toMatchObject({ error: { code: 'simulation_run_failed', message: expect.stringContaining('Start a fresh Run from a current Physical Design') } })
-      expect(registry.get(run.id)).toBeUndefined()
-      expect(await registry.summary(run.id)).toEqual(before)
-      // Reset is never refused: the scene begins again from what it is arranged from, compiled today.
+      const revision = () => physicalLayoutDataSchema.parse(find(registry.get(run.id)!.snapshot().objects, 'layout:a').packData).design.revision
+      // The saved now no longer fits (the retired layout is refused): the scene begins again from what it is arranged
+      // from, compiled today, and its first event says why.
+      expect((await request('GET')).status).toBe(200)
+      expect(registry.get(run.id)!.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: 'Begun again: this release cannot take up its saved state' })
+      expect(revision()).not.toBe('pwr-full-unit-20261030-r9')
       expect((await request('POST', '/reset')).status).toBe(200)
-      expect(physicalLayoutDataSchema.parse(find(registry.get(run.id)!.snapshot().objects, 'layout:a').packData).design.revision).not.toBe('pwr-full-unit-20261030-r9')
+      expect(revision()).not.toBe('pwr-full-unit-20261030-r9')
       expect((await request('DELETE')).status).toBe(200)
       expect((await request('GET')).status).toBe(404)
     } finally {
