@@ -129,8 +129,9 @@ interface Pace {
   /** The dispatcher acts this long after each call or beat. */
   readonly reactS: number
 }
+// A Run opens the scene as shipped, its unit types chosen from the library; the test reads what it compiles to.
 const play = async (demo: Demo, policy: Policy, pace: Pace = { factor: 1, reactS: 0 }, untilS = endOf(demo.definition)): Promise<PlayLog> => await playDemo({
-  definition: demo.definition,
+  definition: builtinScenario(demo.definition.id),
   policy,
   untilS,
   reactS: pace.reactS,
@@ -429,7 +430,7 @@ describe('supply-run pressure moments', () => {
 
 describe('when the Dispatch panel reads the situation again', () => {
   test('on halden-emergency the screen\'s Einsatz records change with an order, a phase and a new call, never with movement alone', async () => {
-    const run = await openRun({ definition: emergency })
+    const run = await openRun({ definition: builtinScenario(emergency.id) })
     try {
       const key = () => einsatzRecordsKey(run.run.snapshot().objects)
       const answer = await run.query<RecommendAnswer>(einsatzQueryIds.recommend, { taskId: run.run.snapshot().objects.find(object => object.kind === 'incident')!.id })
@@ -476,7 +477,7 @@ describe('Dispatch panel click counts', () => {
     readonly answer: RecommendAnswer
   }
   const scene = async (body: (scene: Scene) => Promise<void>): Promise<void> => {
-    const run = await openRun({ definition: emergency, paused: true })
+    const run = await openRun({ definition: builtinScenario(emergency.id), paused: true })
     try {
       const screen = await openCardScreen(run)
       const situation = screen.situation()

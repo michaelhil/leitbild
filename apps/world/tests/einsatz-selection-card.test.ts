@@ -5,7 +5,6 @@ import { render } from 'svelte/server'
 import { componentPageHref } from '../src/core/external-screens.ts'
 import { builtinScenario } from '../src/scenarios/definitions.ts'
 import { openCardScreen } from '../src/packs/einsatz/fixtures/card-harness.ts'
-import { compiledDefinition } from '../src/packs/einsatz/fixtures/published.ts'
 import { openRun } from '../src/packs/einsatz/fixtures/run-harness.ts'
 
 /** The card as the browser gets it: drawn from a Run of a shipped exercise, its Svelte file rendered to HTML. */
@@ -14,7 +13,7 @@ plugin({ name: 'svelte', setup: build => { build.onLoad({ filter: /\.svelte$/ },
 
 test('the card of a unit or a site links to the shared component its library type names, and only then', async () => {
   const { default: SelectionCard } = await import('../src/packs/einsatz/ui/SelectionCard.svelte')
-  const run = await openRun({ definition: compiledDefinition(builtinScenario('halden-emergency')) })
+  const run = await openRun({ definition: builtinScenario('halden-emergency') })
   const screen = await openCardScreen(run)
   const { units, sites } = screen.situation()
   const linked: string[] = []
