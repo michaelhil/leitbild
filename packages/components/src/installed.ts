@@ -9,8 +9,8 @@ const sha = (s: string) => new Bun.CryptoHasher('sha256').update(s).digest('hex'
 /** A release's id as a library reads it: its component's name, and an edition after "@" when it has one ("wall-display@3"). */
 export const RELEASE_ID = /^[a-z0-9][a-z0-9-]*(@[A-Za-z0-9][A-Za-z0-9._-]*)?$/
 
-/** A frozen type read back as the component it was: its words, its properties as stated and its sections, every statement
- *  and section from the release (`file`). Frozen again, it is what was frozen. */
+/** A frozen type read back as the component it was: its words, its properties as stated, its sections and what it offers,
+ *  every statement and section from the release (`file`). Frozen again, it is what was frozen. */
 function thawed(t: Record<string, any>, id: string, file: string): Comp {
   const c: Comp = { id, roles: Array.isArray(t.roles) ? t.roles : [], props: Object.create(null), types: Object.create(null), files: [file], more: [] }
   if (str(t.label)) c.label = t.label
@@ -20,7 +20,9 @@ function thawed(t: Record<string, any>, id: string, file: string): Comp {
   if (isObj(t.more)) {
     const { carried = [], ports = {}, ...sections } = t.more, table = (x: Carried) => Object.fromEntries(x.map(({ owner, data }) => [owner, data]))
     const own = Object.fromEntries(Object.entries(ports as Record<string, any>).map(([n, { carried: on = [], ...p }]) => [n, { ...p, ...(on.length ? { carried: table(on) } : {}) }]))
-    c.more.push({ ...sections, ports: own, file, origin: {} })
+    // the sections it states (a type with a base states none but what it offers); an empty one is stated by none
+    const stated = Object.entries({ ...sections, ports: own }).filter(([, x]) => !isObj(x) || Object.keys(x).length)
+    c.more.push({ ...Object.fromEntries(stated), file, origin: {} })
     // what owner apps carry, in its order: one section each, as files state them
     for (const x of carried as Carried) c.more.push({ carried: table([x]), file, origin: {} })
   }

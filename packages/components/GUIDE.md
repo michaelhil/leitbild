@@ -296,8 +296,8 @@ release's id, the component's name with an edition after "@" when it has one (`s
 offers. A release takes the place of a component of its name in the roots (what is installed is what was released); a type
 it reaches is shared with the library when the library holds it as frozen, and is read from the release otherwise. A
 release is not read, and a finding says why, when its id is not a release's, when two releases have one id (the first is
-read), or when it froze a type or a unit otherwise than the library holds it. A release freezes no `[offers]`: a component
-read from one offers its joints.
+read), or when it froze a type or a unit otherwise than the library holds it. A release freezes what a type offers
+(`[offers]`) with the rest, so a component read from a release offers what the library's copy offers.
 
 ```
 bun cli.ts release desk-station --lib core     # its digest, its lock and its files; refused on an error
