@@ -226,6 +226,17 @@ describe("history and concurrency", () => {
     expect(Object.keys(design[a!.id]).length).toBe(one(r, a!.id).counts.total);
     expect(Object.keys(design[b!.id])).toEqual(["model"]);
   });
+  test("undoing an object's first decisions takes them out once: the undo is recorded, the record undone from stays, the edit before comes next", () => {
+    let r = demo();
+    const [a, b] = view(r).assets;
+    r = run(r, "design.set", { object: a!.id, to: "confirmed" }).record;
+    r = run(r, "design.set", { object: b!.id, to: "confirmed" }).record;
+    const was = structuredClone(r.told), first = r.told.version - 1, undone = run(r, "undo");
+    expect(r.told).toEqual(was);
+    expect([undone.recorded, Object.keys(stored(undone.record))]).toEqual([r.told.version + 1, [a!.id]]);
+    expect(run(undone.record, "state").result.undoable).toEqual([first]);
+    expect(stored(run(undone.record, "undo").record)).toBeUndefined();
+  });
   test("edits of different objects made at the same version both go through; a moved object refuses an old confirmation", () => {
     const start = demo(), v = start.told.version, [a, b] = view(start).assets;
     let r = run(start, "design.set", { object: a!.id, to: "confirmed" }, v).record;
