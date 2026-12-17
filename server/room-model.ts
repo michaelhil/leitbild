@@ -368,9 +368,9 @@ const layerKey = (layer: string) => "layer/" + layer;
 /** Design mode keeps one history key per object, so that its undo entries stay small and edits of different objects never meet. */
 const DESIGN_PREFIX = layerKey(DESIGN) + "/", designKey = (object: string) => DESIGN_PREFIX + object;
 
-/** A stored scene: its scene of parts (synergon-scene/1: the format word, the form's rules, the room's walls and openings) and
- *  its undo history. What the library says of it is not asked here: the store reads it with the library of today
- *  (server/scene-today.ts), which takes out what a component no longer has. */
+/** A stored scene: the form (what is arranged and what is told) and its undo history. What the library says of it is not
+ *  asked here: the store reads it with the library of today (server/scene-today.ts), which takes out what a component no
+ *  longer has. */
 export function parseRoom(text: string, _editions?: RoomEditions): RoomRecord {
   let raw: { arranged?: unknown; told?: unknown; history?: Change[]; historyStart?: number } | null;
   // a file without a record, or no JSON at all, is reported, never thrown on (REVIEW-D m3)
@@ -1575,7 +1575,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
   // Every edit changes a copy of what is arranged and told, and reads it through its view, built fresh each time (dv); the
   // way back is worked out from the scenes before and after (scene-back.ts).
   let draft = draftOf(record);
-  const was = writtenOf(draft), dv = () => copyView(draft, catalog);
+  const was: Written = { arranged: record.arranged, told: record.told }, dv = () => copyView(draft, catalog);
   let key: string, undoes: number | undefined;
   let result: unknown, keys:string[] | undefined;
   if (wire.id === "undo") {

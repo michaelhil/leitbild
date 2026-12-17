@@ -32,15 +32,16 @@ const setting = (x: object): { readonly [key: string]: Value } => x as { readonl
 /** A copy of a stored scene, for a command to change. */
 export const draftOf = ({ arranged, told }: Written): Draft => structuredClone({ arranged, told }) as Draft;
 const full = (x: object | undefined): x is object => x !== undefined && Object.keys(x).length > 0;
-/** A copy as it is stored: no empty settings, parts or tables beside the things. (The commands write nothing undefined:
- *  tools/scene-form.test.ts holds every one of them to it.) */
+/** The copy as it is stored: no empty settings, parts or tables beside the things. It shares its tables with the copy, so
+ *  that one is changed no more once its record is taken (a check in the middle of a command only reads it). The commands
+ *  write nothing undefined: tools/scene-form.test.ts holds every one of them to it. */
 export function writtenOf({ arranged: { parts, connections, ...arranged }, told: { design, runs, ...told } }: Draft): Written {
   const thing = ({ set, parts: inner, ...t }: OpenThing): OpenThing => ({ ...t, ...(full(set) && { set }), ...(full(inner) && { parts: table(inner) }) });
   const table = (x: Table): Table => Object.fromEntries(Object.entries(x).map(([id, t]) => [id, thing(t)]));
-  return structuredClone({
+  return {
     arranged: { ...arranged, parts: table(parts), ...(full(connections) && { connections }) },
     told: { ...told, ...(design && { design }), ...(full(runs) && { runs }) },
-  });
+  };
 }
 /** Every thing of the tree, in walk order. */
 function* every(holder: Table): Generator<OpenThing> { for (const t of Object.values(holder)) { yield t; const inner = sub(t); if (inner) yield* every(inner); } }
