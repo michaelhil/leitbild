@@ -439,7 +439,7 @@
             11.3944,
             59.1229
           ],
-          "properties": {
+          "values": {
             "payloadKg": 300
           }
         },
@@ -452,7 +452,7 @@
             11.3531,
             59.1439
           ],
-          "properties": {
+          "values": {
             "payloadKg": 800
           }
         },
@@ -465,7 +465,7 @@
             11.3531,
             59.1439
           ],
-          "properties": {
+          "values": {
             "payloadKg": 1500
           }
         },

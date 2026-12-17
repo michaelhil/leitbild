@@ -20,7 +20,7 @@ const FORM = ['pack', 'type', 'id', 'label', 'position']
 /** A unit's words beside its library type's: its side, the group it answers to, where it returns, and the values of the
  *  properties its type declares. */
 const unitWords: Readonly<Record<string, Offered>> = {
-  ...wordsOf(unitItemSchema, [...FORM, 'unitType', 'properties']),
+  ...wordsOf(unitItemSchema, [...FORM, 'unitType', 'values']),
   group: { holds: 'thing', label: 'The group it answers to' },
   values: { holds: 'table', label: 'Values of the properties its type declares' },
 }

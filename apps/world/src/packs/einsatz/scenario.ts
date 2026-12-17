@@ -31,7 +31,8 @@ export const unitItemSchema = z.object({
   /** The unit's group: required once the configuration declares groups, unless the type is public. */
   group: configIdSchema.optional(),
   base: lonLatSchema.optional(),
-  properties: z.record(configIdSchema, propertyValueSchema).optional(),
+  /** The values of the properties its type declares, by property id; one it leaves out takes the type's default. */
+  values: z.record(configIdSchema, propertyValueSchema).optional(),
 }).strict()
 export const taskItemSchema = z.object({
   ...itemBase,
@@ -54,7 +55,7 @@ const intentOf = (item: Item): Intent => {
       kind: 'unit.create', ...common, type: item.unitType,
       ...(item.group === undefined ? {} : { group: item.group }),
       ...(item.base === undefined ? {} : { base: geoPointFromLonLat(...item.base) }),
-      ...(item.properties === undefined ? {} : { properties: item.properties }),
+      ...(item.values === undefined ? {} : { properties: item.values }),
     }
     : { kind: 'task.create', ...common, template: item.template, ...(item.priority === undefined ? {} : { priority: item.priority }), ...(item.loads === undefined ? {} : { loads: item.loads }) }
 }
@@ -63,17 +64,16 @@ const intentOf = (item: Item): Intent => {
 const authoredState = (config: unknown, objects: ReadonlyArray<OperationalObject>, at: IsoTimestamp, sides: ReadonlyArray<ScenarioSide>) =>
   readEngineState({ config: einsatzConfigSchema.parse(config), sides: sides.map(side => side.id), objects, runtime: { timeMs: Date.parse(at), units: {}, combat: { units: {}, tracks: {} } } })
 
-/** A thing's own settings in the engine's words: the group it answers to by its id, the values of its type's properties
- *  as its properties. */
-const engineWords = ({ group, values, ...set }: Settings): Record<string, unknown> =>
-  ({ ...set, ...(group !== undefined && { group: (group as Ref).to }), ...(values !== undefined && { properties: values }) })
+/** A thing's own settings as its item says them: the scene's words, the group it answers to by its id. */
+const itemWords = ({ group, ...set }: Settings): Record<string, unknown> =>
+  ({ ...set, ...(group !== undefined && { group: (group as Ref).to }) })
 
 /** A unit or a call of a scene as the item the engine creates it from: its own settings, its type or template by the name
  *  the engine calls it. Its kind's settings are its type's or its template's (config), not its own. A group is part of
  *  the configuration. */
 const itemOf = (thing: PackSceneThing): Record<string, unknown> | undefined => {
   const own = { id: thing.id, label: thing.label, position: thing.at }
-  if (thing.as === 'unit') return { type: 'unit', unitType: thing.type, ...own, ...engineWords(thing.set) }
+  if (thing.as === 'unit') return { type: 'unit', unitType: thing.type, ...own, ...itemWords(thing.set) }
   if (thing.as === 'task') return { type: 'task', template: thing.type, ...own, ...thing.set }
   return undefined
 }
@@ -101,11 +101,15 @@ export const einsatzScenarioSupport: PackScenarioSupport = {
   },
   role: thing => thing.as === 'group' ? groupRoleId(thing.id) : undefined,
   // A unit or a call an event brings is created as a placed one is; a site's settings change; a unit is told by its id.
+  // The create capability, which people and assistants call too, names a unit's values its properties.
   act: (act, thing) => {
     if (thing === undefined) return undefined
     if ('add' in act) {
-      const { base, ...set } = engineWords(thing.set), point = (at: unknown) => ({ type: 'Point', coordinates: at })
-      const input = { ...(thing.label !== undefined && { label: thing.label }), at: point(thing.at), ...set, ...(base !== undefined && { base: point(base) }) }
+      const { base, values, ...set } = itemWords(thing.set), point = (at: unknown) => ({ type: 'Point', coordinates: at })
+      const input = {
+        ...(thing.label !== undefined && { label: thing.label }), at: point(thing.at), ...set,
+        ...(values !== undefined && { properties: values }), ...(base !== undefined && { base: point(base) }),
+      }
       return thing.as === 'task'
         ? { capabilityId: 'world.einsatz.task.create', input: { template: thing.type, ...input } }
         : { capabilityId: 'world.einsatz.unit.create', input: { type: thing.type, ...input } }

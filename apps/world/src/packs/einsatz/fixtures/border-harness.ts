@@ -52,7 +52,7 @@ const itemIntent = (raw: unknown): Intent => {
       ...(unit.side === undefined ? {} : { side: unit.side }),
       ...(unit.group === undefined ? {} : { group: unit.group }),
       ...(unit.base === undefined ? {} : { base: geoPointFromLonLat(...unit.base) }),
-      ...(unit.properties === undefined ? {} : { properties: unit.properties }),
+      ...(unit.values === undefined ? {} : { properties: unit.values }),
     }
   }
   const task = taskItemSchema.parse({ ...item, pack: einsatzPackId })

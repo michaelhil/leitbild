@@ -59,7 +59,7 @@ describe('Einsatz scenario codec', () => {
 
   test('a Definition with an Einsatz Pack Selection compiles its items into units, sites and tasks of declared types, the same way every time', async () => {
     const items = [
-      unitItem('c1', types.roadCarrier, lonLat(0), { properties: { liftKg: 600 }, base: lonLat(0.001) }),
+      unitItem('c1', types.roadCarrier, lonLat(0), { values: { liftKg: 600 }, base: lonLat(0.001) }),
       unitItem('s1', types.publicSite, lonLat(0.02)),
       taskItem('t1', templates.load, lonLat(0.01), { [top]: 1, [low]: 2 }),
     ]
@@ -79,7 +79,7 @@ describe('Einsatz scenario codec', () => {
   test('an item is refused for the reason the matching create command would give, and so is a configuration that cannot run', async () => {
     await expect(compile([unitItem('x', 'nope', lonLat(0))])).rejects.toThrow('unknown_unit_type')
     await expect(compile([unitItem('x', types.roadCarrier, lonLat(0), { side: 'north' })])).rejects.toThrow('side_not_declared')
-    await expect(compile([unitItem('x', types.roadCarrier, lonLat(0), { properties: { liftKg: 5_000 } })])).rejects.toThrow('property_out_of_range')
+    await expect(compile([unitItem('x', types.roadCarrier, lonLat(0), { values: { liftKg: 5_000 } })])).rejects.toThrow('property_out_of_range')
     await expect(compile([{ ...taskItem('x', templates.load, lonLat(0)), priority: 'nope' }])).rejects.toThrow('unknown_priority')
     await expect(compile([], { ...fixture, taskTemplates: [{ id: 'job', label: 'Job', icon: 'not-a-symbol' }] })).rejects.toThrow('unknown_icon')
   })

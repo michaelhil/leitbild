@@ -142,7 +142,8 @@ export const renameDefinition = (original: unknown): Renaming => {
     set(group, 'category', value => word(value))
     set(group, 'side', value => id('side', value))
   }
-  /** Items and cue inputs name types, templates, classes and properties, and carry labels. */
+  /** Items and cue inputs name types, templates, classes and properties, and carry labels. A unit item's values are its
+   *  properties' values, as a create cue's properties are. */
   const renameRecordInput = (input: JsonObject): void => {
     set(input, 'label', value => word(value))
     set(input, 'side', value => id('side', value))
@@ -154,6 +155,7 @@ export const renameDefinition = (original: unknown): Renaming => {
     set(input, 'priority', value => id('priority', value))
     if (input.loads !== undefined) input.loads = renameKeys(input.loads, 'class') ?? null
     if (input.properties !== undefined) input.properties = renameProperties(input.properties) ?? null
+    if (input.values !== undefined) input.values = renameProperties(input.values) ?? null
   }
   for (const item of objects(pack.items)) renameRecordInput(item)
   if (isObject(definition.timeline)) {

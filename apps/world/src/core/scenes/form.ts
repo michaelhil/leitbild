@@ -58,9 +58,8 @@ export const worldName = (is: string): string => is.endsWith(HERE) ? is.slice(0,
 const same = (a: unknown, b: unknown) => Bun.deepEquals(a, b)
 const some = <T extends object>(key: string, x: T | undefined): Record<string, T> => x !== undefined && Object.keys(x).length > 0 ? { [key]: x } : {}
 const lonLat = ([lon, lat]: [number, number]) => ({ lon, lat })
-/** A unit's settings in the form's words: the group it answers to is a pointer, and the values of the properties its type
- *  declares are `values`. */
-const unitSet = ({ group, properties, ...set }: Raw): Raw => ({ ...set, ...(group !== undefined && { group: { to: group } }), ...(properties !== undefined && { values: properties }) })
+/** A unit's settings in the form's words: the group it answers to is a pointer. */
+const unitSet = ({ group, ...set }: Raw): Raw => ({ ...set, ...(group !== undefined && { group: { to: group } }) })
 const short = (plugin: string, ref: string) => { if (!ref.startsWith(`${plugin}.`)) throw new Error(`${ref} is not ${plugin}'s`); return ref.slice(plugin.length + 1) }
 const keyed = <T extends Raw>(list: readonly T[] | undefined, key = 'id'): Record<string, Omit<T, string>> => Object.fromEntries((list ?? []).map(({ [key]: id, ...rest }) => [id, rest])) as never
 /**
@@ -214,9 +213,10 @@ const WHO: Record<string, string> = { einsatz: 'unitId', 'electric-grid': 'gridI
 function toAct({ capabilityId, input }: Raw, name: string, kept: (t: string) => string): Act {
   const [, plugin, ...what] = capabilityId.split('.') as [string, string, ...string[]]
   if (COMES[capabilityId]) {
-    // A unit an event brings is said as a placed one is: where it returns is [lon, lat].
-    const { [COMES[capabilityId]!]: type, label, at, base, ...set } = input
-    return { add: { [name]: { is: kept(type), ...(label && { label }), at: lonLat(at.coordinates), ...some('set', unitSet({ ...set, ...(base && { base: base.coordinates }) })) } as Thing } }
+    // A unit an event brings is said as a placed one is: where it returns is [lon, lat], and what the capability calls its
+    // properties are its values.
+    const { [COMES[capabilityId]!]: type, label, at, base, properties, ...set } = input
+    return { add: { [name]: { is: kept(type), ...(label && { label }), at: lonLat(at.coordinates), ...some('set', unitSet({ ...set, ...(properties && { values: properties }), ...(base && { base: base.coordinates }) })) } as Thing } }
   }
   if (SETS[capabilityId]) { const { [SETS[capabilityId]!]: id, ...set } = input; return { alter: { [id]: { set } } } }
   // A thing taken away is removed from the scene, whoever plays it.
