@@ -382,8 +382,9 @@ export function parseRoom(text: string, _editions?: RoomEditions): RoomRecord {
   // A cable, a tray's name or a picture whose thing has gone waits for it; until changes take them along that is no fault.
   const wrong = faults(raw.arranged).filter(f => f.code !== "no-part");
   if (wrong.length) throw new RoomError("invalid_scene", "The stored scene is not well formed: " + wrong.slice(0, 3).map(f => f.text).join("; ") + ".", "Recover a complete copy of this scene.");
-  // the rooms release kept a copy of the scene's name in told: it is not read, and goes at the scene's next write
-  const { arranged } = raw as unknown as Written, { scene: _, ...told } = (plain(raw.told) ? raw.told : {}) as Written["told"] & { scene?: unknown };
+  // the rooms release kept a copy of the scene's name in told: the same name is not read, and goes at the scene's next write
+  const { arranged } = raw as unknown as Written, { scene: copy, ...told } = (plain(raw.told) ? raw.told : {}) as Written["told"] & { scene?: unknown };
+  if (copy !== undefined && copy !== arranged.id) throw new RoomError("invalid_scene", "The stored scene is " + String(arranged.id) + " but names itself " + JSON.stringify(copy) + " in told.scene; a scene's name is arranged.id alone.", "Recover a complete copy of this scene.");
   const version = plain(raw.told) ? told.version : undefined, history = raw.history, start = raw.historyStart ?? 0;
   if (typeof arranged.id !== "string" || typeof arranged.label !== "string" || !Number.isSafeInteger(version) || version! < 0 || !Array.isArray(history) ||
     !Number.isSafeInteger(start) || start < 0 || start > version! || history.length !== Math.min(version! - start, ROOM_HISTORY) ||

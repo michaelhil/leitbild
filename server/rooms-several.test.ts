@@ -244,6 +244,8 @@ describe("a store of part 1 opens unchanged", () => {
     const { scene: copy, ...told } = file.record.told;
     expect(copy).toBe(file.record.arranged.id);
     expect(JSON.parse(storedRecord(r).text)).toEqual({ ...file.record, told });
+    // a copy that names another scene is refused, with why
+    expect(() => parseRoom(JSON.stringify({ ...file.record, told: { ...file.record.told, scene: "another" } }))).toThrow(/names itself "another" in told.scene/);
     const ids = Array.from({ length: n }, (_, k) => "wall-" + k);
     expect(walls(r, 0)).toEqual(ids);
     expect(((r.arranged.parts.room!.set as any).walls as { to: string }[]).map(w => w.to)).toEqual(ids);

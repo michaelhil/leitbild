@@ -60,7 +60,7 @@ function array(value: unknown, max: number, desc: string): unknown[] {
 }
 const newer = (what: string) => new ProjectError("newer_format", "A scene has fields this installation does not know (" + what + "): it was made by a newer Synergon.", "Update this installation, then try again.");
 /** What is told about a scene beside its arrangement (shared/scene-form.ts Beside). "scene" is the copy of the scene's name
- *  a package of the rooms release holds: it is not read (the name is arranged.id). */
+ *  a package of the rooms release holds: the same name is not read (the name is arranged.id), another one is refused. */
 const TOLD = ["version"], TOLD_OPTIONAL = ["design", "runs", "waiting", "unread", "scene"];
 /** A scene or named version of the project file, from the form: its arrangement by the form's own rules, then the room it
  *  gives as packageScene reads it. What waits for a thing that has gone is no fault, as in a stored scene. */
@@ -70,6 +70,8 @@ function unpacked(arranged: unknown, told: unknown): SceneDoc {
   if (wrong.length) throw invalid("A scene is not well formed: " + wrong.slice(0, 3).map((f) => f.text).join("; ") + ".");
   if (object(told)) { const more = Object.keys(told).filter((k) => !TOLD.includes(k) && !TOLD_OPTIONAL.includes(k)); if (more.length) throw newer(more.slice(0, 5).map((k) => JSON.stringify(k.slice(0, 40))).join(", ")); }
   fields(told, [...TOLD, ...TOLD_OPTIONAL], TOLD);
+  const copy = (told as { scene?: unknown }).scene, id = (arranged as { id?: unknown }).id;
+  if (copy !== undefined && copy !== id) throw invalid("A scene of the package is " + String(id) + " but names itself " + JSON.stringify(copy) + " in told.scene; a scene's name is arranged.id alone.");
   let doc: SceneDoc;
   try { doc = unwritten({ arranged, told } as unknown as Written); } catch { throw invalid("A scene of the package is not well formed."); }
   return packageScene(doc);
