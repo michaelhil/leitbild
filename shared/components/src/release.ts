@@ -46,7 +46,7 @@ export function releaseDigest(r: Omit<Release, 'digest'> & { digest?: string }):
   return sha(canonical(rest))
 }
 /** Each type's entry in a frozen component, by id. */
-const entries = (component: unknown): [string, unknown][] =>
+export const entries = (component: unknown): [string, unknown][] =>
   isObj(component) && Array.isArray(component.types) ? component.types.map((t: unknown) => [isObj(t) && str(t.id) ? t.id : '', t]) : []
 /** Every file a type entry names, with its checksum. */
 function filesOf(id: string, x: unknown, out: Record<string, string>) {

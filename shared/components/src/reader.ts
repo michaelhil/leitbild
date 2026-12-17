@@ -3,14 +3,17 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { component, earlier, has, isObj, merge, type Comp, type Finding, type Library, type Words } from './model.ts'
 import { renamed } from './names.ts'
+import { installed } from './installed.ts'
+import type { Release } from './release.ts'
 
 /** The root of the components both apps use: read([COMMON, ...]). */
 export const COMMON = join(import.meta.dir, 'common')
 const toml = (file: string): any => Bun.TOML.parse(readFileSync(file, 'utf8'))
 
 /** Roots read as one library. A root holds an optional library.toml ([units], [roles], retired) and one folder per component.
- *  Every reference is then read through the renames (src/names.ts). */
-export function read(roots: string[]): Library {
+ *  Every reference is then read through the renames (src/names.ts). Releases join it, each a component under its id
+ *  ("seat@2"), as it was frozen (src/installed.ts). */
+export function read(roots: string[], releases: readonly Release[] = []): Library {
   const findings: Finding[] = [], comps = new Map<string, Comp>(), names = new Set<string>()
   const words: Words = { units: Object.assign(Object.create(null), toml(join(import.meta.dir, 'units.toml'))), roles: Object.create(null) }
   const fault = (code: string, where: string, text: string, level: Finding['level'] = 'error') => findings.push({ level, code, where, text })
@@ -47,5 +50,5 @@ export function read(roots: string[]): Library {
       }
     }
   }
-  return renamed({ comps, words, findings })
+  return installed(renamed({ comps, words, findings }), releases)
 }
