@@ -6,7 +6,7 @@ import { entries, type Release } from './release.ts'
 import type { Carried } from './sections.ts'
 
 const sha = (s: string) => new Bun.CryptoHasher('sha256').update(s).digest('hex')
-/** A release's id as a library reads it: its component's name, and an edition after "@" when it has one ("wall-display@3"). */
+/** A release's id as a library reads it: its component's name, and an edition after "@" when it has one ("seat@2"). */
 export const RELEASE_ID = /^[a-z0-9][a-z0-9-]*(@[A-Za-z0-9][A-Za-z0-9._-]*)?$/
 
 /** A frozen type read back as the component it was: its words, its properties as stated, its sections and what it offers,
@@ -44,7 +44,7 @@ export function installed(lib: Library, releases: readonly Release[]): Library {
     const types = entries(r.component), whole = isObj(r.component) ? r.component : {}, own = (id: string) => id === r.type || id.startsWith(r.type + '/')
     // format 1 kept its units among its words
     const units: Record<string, unknown> = isObj(whole.units) ? whole.units : isObj(whole.words) && isObj(whole.words.units) ? whole.words.units : {}
-    if (!RELEASE_ID.test(r.id)) { refuse('bad-name', 'a release is read under its component\'s name, with its edition after "@" when it has one ("wall-display@3")'); continue }
+    if (!RELEASE_ID.test(r.id)) { refuse('bad-name', 'a release is read under its component\'s name, with its edition after "@" when it has one ("seat@2")'); continue }
     if (read.has(r.id)) { refuse('same-name', 'another release has this id; the first is read'); continue }
     if (!types.some(([id]) => id === r.type)) { refuse('bad-release', `it holds no type "${r.type}"`); continue }
     const other = types.find(([id]) => !own(id) && held(id) !== undefined && held(id) !== r.lock[id]) ?? (frozen.has(r.id) && frozen.get(r.id) !== r.lock[r.type] ? [r.id] : undefined)

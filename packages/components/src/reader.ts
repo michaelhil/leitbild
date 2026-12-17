@@ -12,7 +12,7 @@ const toml = (file: string): any => Bun.TOML.parse(readFileSync(file, 'utf8'))
 
 /** Roots read as one library. A root holds an optional library.toml ([units], [roles], retired) and one folder per component.
  *  Every reference is then read through the renames (src/names.ts). Releases join it, each a component under its id
- *  ("wall-display@3"), as it was frozen (src/installed.ts). */
+ *  ("seat@2"), as it was frozen (src/installed.ts). */
 export function read(roots: string[], releases: readonly Release[] = []): Library {
   const findings: Finding[] = [], comps = new Map<string, Comp>(), names = new Set<string>()
   const words: Words = { units: Object.assign(Object.create(null), toml(join(import.meta.dir, 'units.toml'))), roles: Object.create(null) }
