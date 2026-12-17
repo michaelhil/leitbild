@@ -46,6 +46,28 @@ export function ceilings(d: Draft) {
   const rooms = Object.values(d.arranged.parts).filter(t => t.is === "room"), ceiling = rooms.map(r => r.set?.ceiling).find(c => c !== undefined && c !== null);
   for (const r of rooms) { const { ceiling: _, ...set } = r.set ?? {}; r.set = { ...set, ...(ceiling && { ceiling }) }; }
 }
+/** Every thing of the tree, in walk order. */
+function* every(holder: Table): Generator<OpenThing> { for (const t of Object.values(holder)) { yield t; const inner = sub(t); if (inner) yield* every(inner); } }
+/** A setting of each thing `by` names (its lamp, the pictures on its screens) written into the tree: an asset's own; kept for a
+ *  thing that is not there (told.waiting, until an undo brings it back); dropped for any other thing. */
+function writeEach(d: Draft, key: "light" | "shows", by: Raw) {
+  for (const t of every(d.arranged.parts)) if (t.set && key in t.set) delete t.set[key];
+  const waits: Raw = {}, as = key === "light" ? "lamps" : "shows";
+  for (const [id, x] of Object.entries(by)) {
+    const t = spotOf(d.arranged, id)?.thing;
+    if (!t) waits[id] = x;
+    else if (isAsset(t)) t.set = { ...t.set, [key]: x };
+  }
+  const { [as]: _, ...rest } = d.told.waiting ?? {};
+  d.told.waiting = { ...rest, ...(full(waits) && { [as]: waits }) };
+}
+/** The lighting written into the scene: daylight, the screens' glow and the lamps are its conditions; every room carries the
+ *  ceiling lights (the reader takes the first room's); each lamp is its asset's setting. */
+export function writeLighting(d: Draft, { ceiling, parts: lamps = {}, ...light }: Raw) {
+  if (full(light)) d.arranged.conditions.light = light; else delete d.arranged.conditions.light;
+  for (const t of Object.values(d.arranged.parts)) if (t.is === ROOM) { const { ceiling: _, ...set } = t.set ?? {}; t.set = { ...set, ...(ceiling && { ceiling }) }; }
+  writeEach(d, "light", lamps);
+}
 /** Takes a thing out, with all it holds, everything pointing at it and every connection to it (the package's apply). */
 export function takeAway(d: Draft, id: string) {
   d.arranged = apply(d.arranged, { remove: [id] });

@@ -13,7 +13,7 @@ import { unwritten, written, type Written } from "../shared/scene-form.ts";
 import { faults, SCENE, type Scene } from "../shared/components/src/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
 import { catalogBuilds, view, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
-import { assetThing, cableWay, cablingIn, ceilings, draftOf, firstRoom, foldedIds, held, idOfKey, isAsset, keyOf, linkOf, ownAims, poseOf, setEdition, setPose, spotOf, takeAway, trayClash, writePerson, writtenOf,
+import { assetThing, cableWay, cablingIn, ceilings, draftOf, firstRoom, foldedIds, held, idOfKey, isAsset, keyOf, linkOf, ownAims, poseOf, setEdition, setPose, spotOf, takeAway, trayClash, writeLighting, writePerson, writtenOf,
   type Draft, type OpenThing } from "./scene-edit.ts";
 import { cameOrWent, inTheWay, isBack, standing, takeBack, undoable as free, wayBack, type Back } from "./scene-back.ts";
 import { operatorFields,type OperatorPatch } from "../shared/room-person.ts";
@@ -1657,9 +1657,9 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       Object.assign(next.lamps, patch.lamps);
     }
     validateLighting(next, first?.room.height ?? Infinity, first?.room);
-    draft = viaDoc(draft, doc => { doc.lighting = next; }); result = { lighting: next };
+    writeLighting(draft, next); result = { lighting: next };
     // A live value (a simulation's): stored and sent to every viewer, but no revision and no undo entry.
-    if ((wire.args as { live?: boolean }).live) return { record: isDeepStrictEqual(unwritten(record).lighting ?? null, next) ? record : recordOf(writtenOf(draft), record.history, record.historyStart), result, recorded: null, live: true };
+    if ((wire.args as { live?: boolean }).live) return { record: isDeepStrictEqual(scene.lighting ?? null, next) ? record : recordOf(writtenOf(draft), record.history, record.historyStart), result, recorded: null, live: true };
   } else if (wire.id === "room.set") {
     const { room: named, label, ...patch } = wire.args as RoomPatch & { room?: string; label?: string | null };
     const v = roomNamed(scene, named), k = scene.rooms.indexOf(v), name = roomNameOf(v, k);
