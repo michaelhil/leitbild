@@ -42,7 +42,7 @@ const weights = (u: number, w: Float64Array) => {
  *  A point is always read through the square it lies in, so whoever asks gets the same bits. The answer is in `out`: x, y. */
 export const patches = (keep = 64) => {
   const all = new Map<number, Float64Array>(), we = new Float64Array(5), wn = new Float64Array(5), out = new Float64Array(2);
-  let last = NaN, now = new Float64Array(0);
+  let last = NaN, now: Float64Array = new Float64Array(0);
   return (east: number, north: number) => {
     const i = Math.floor(east / SIDE), j = Math.floor(north / SIDE), key = j * 65536 + i;
     if (key !== last) {

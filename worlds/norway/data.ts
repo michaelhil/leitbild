@@ -1,6 +1,6 @@
 import { HALO, SIDE } from "./facts.ts"; const S = SIDE + 2 * HALO;
 export type P = [number, number];
-export interface House { ring: P[]; kind: string; /** The type of house and the region it belongs to, from the house rule to the drawing. */ type?: string; land?: string; levels?: number; ground: number; eave: number; ridge: number; mid: number; pitch: number; down?: number; sure: number; earth?: 1; stand?: number; shape?: ReturnType<typeof import("./boxes.ts").shapeOf> }
+export interface House { ring: P[]; kind: string; /** A number of its own from where it stands, for what differs from house to house. */ no?: number; /** What is sold in it. */ shop?: string; /** The type of house and the region it belongs to, from the house rule to the drawing. */ type?: string; land?: string; levels?: number; ground: number; eave: number; ridge: number; mid: number; pitch: number; down?: number; sure: number; earth?: 1; stand?: number; shape?: ReturnType<typeof import("./boxes.ts").shapeOf> }
 /** A road as the map draws it, as far as it comes near the square: `id` is the way it belongs to, `from` where on it this stretch starts, `long` the whole way, m. */
 export interface Road { line: P[]; kind: string; id?: number; from?: number; long?: number; service?: string; surface?: string; width?: number; lanes?: number; speed?: number; oneway?: -1 | 1; round?: boolean; layer?: number; bridge?: 1; tunnel?: 1; lit?: boolean }
 /** Everything that stands in a square and 100 m round it. */

@@ -1,6 +1,6 @@
 ---
 title: "Geo data: start here"
-tldr: How Synergon would make 3-D scenery for any spot in Norway from open national data, merged once into one map-data archive (`facts`) beside one ground-height pyramid and built by rules in the visitor's browser. Designed and partly proven on 16–17 December 2026; not built yet.
+tldr: How Synergon would make 3-D scenery for any spot in Norway from open national data, merged once into one map-data archive (`facts`) beside one ground-height pyramid and built by rules in the visitor's browser. Designed and partly proven on 16–17 December 2026; being built since.
 status: living
 updated: 2026-12-17
 order: 1
@@ -9,9 +9,9 @@ tags: [geo-data, overview, norway, scenery]
 
 # Geo data: start here
 
-**Status:** designed and partly proven in an investigation on 16–17 December 2026. None of the pipeline described in this section is built yet.
+**Status:** designed and partly proven in an investigation on 16–17 December 2026. The build began on the evening of 17 December, on a branch: the shared ground module is built and passes its checks (`packages/ground`), the bake, the squares and the page are written and under test (`worlds/norway`). Nothing of it is on the public site.
 
-**What exists today:** [Generated worlds - Halden](../50-implementation/generated-worlds.md), a 2 × 2 km town made by rules from open map and height data, on the public site since 16 December. This section is the design for taking that to any spot in Norway.
+**What exists today:** [Generated worlds - Halden](../50-implementation/generated-worlds.md), a 2 × 2 km town made by rules from open map and height data, on the public site since 16 December. This section is the design for taking that to any spot in Norway; the page it leads to will replace the Halden page, with Halden as one of its places (decided 17 December).
 
 ## TL;DR
 
@@ -41,7 +41,7 @@ tags: [geo-data, overview, norway, scenery]
         │  the bake: filter, join by id,                      │  z0–z12 cut once, hosted by us
         │  keep only what a rule reads                        │  z13–z15 fetched near the visitor
         ▼                                                     │
-   facts: one archive, one small blob per map tile            │
+   facts: one small blob per national square km                 │
         └───────────────────────┬─────────────────────────────┘
                                 ▼
   the visitor's browser (a background worker): heights, road beds, houses at rule heights,

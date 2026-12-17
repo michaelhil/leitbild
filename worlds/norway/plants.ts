@@ -74,7 +74,7 @@ export function foliage(map: THREE.Texture): { leaves: THREE.MeshStandardMateria
 }
 /** A square's plants in its own frame: x, y, z, kind, height, width and tone of each; a number each shape is drawn from; trees first, then low growth. */
 export interface Plants { plants: Float32Array; seeds: Int32Array; trees: number }
-const ORDER = ["leaf", "birch", "spruce", "pine", "clump"] as const, CLUMP = 4, CELL = 50, STRIDE = 7;
+const ORDER = ["leaf", "birch", "spruce", "pine", "clump"] as const, CLUMP = 4, BED = 50, STRIDE = 7;
 /** Every shape there is: kind, whether it is a big one, how many different ones are drawn. */
 const SHAPES: [Kind, boolean, number][] = [["leaf", false, 2], ["leaf", true, 2], ["birch", false, 1], ["birch", true, 2], ["spruce", false, 1], ["spruce", true, 2], ["pine", true, 2], ["clump", false, 2]];
 const shapeOf = (k: Kind, tall: number) => SHAPES.findIndex(([q, big]) => q === k && (k === "pine" || k === "clump" || big === tall > 9));
@@ -91,11 +91,11 @@ export class Growth {
   /** A square's plants, its middle at X, Z in the scene. */
   add(key: string, list: Plants, X: number, Z: number) {
     const n = list.seeds.length, L = list.plants, bed: Bed = { X, Z, at: new Float32Array(n * 4), m: new Float32Array(n * 8), c: new Float32Array(n * 3), mesh: new Uint16Array(n), cells: [] };
-    const cellOf = (i: number) => (i >= list.trees ? 1e6 : 0) + Math.floor(L[i * STRIDE + 2]! / CELL) * 1000 + Math.floor(L[i * STRIDE]! / CELL), where = Float64Array.from({ length: n }, (_, i) => cellOf(i)), sorted = Uint32Array.from({ length: n }, (_, i) => i).sort((a, b) => where[a]! - where[b]! || a - b); let cell = NaN;
+    const cellOf = (i: number) => (i >= list.trees ? 1e6 : 0) + Math.floor(L[i * STRIDE + 2]! / BED) * 1000 + Math.floor(L[i * STRIDE]! / BED), where = Float64Array.from({ length: n }, (_, i) => cellOf(i)), sorted = Uint32Array.from({ length: n }, (_, i) => i).sort((a, b) => where[a]! - where[b]! || a - b); let cell = NaN;
     sorted.forEach((from, i) => {
       const [x, y, z, K, tall, wide, tone] = L.subarray(from * STRIDE, from * STRIDE + STRIDE) as unknown as [number, number, number, number, number, number, number], kind = ORDER[K]!, r = chance(list.seeds[from]!), t = r() * 6.283, C = Math.cos(t), S = Math.sin(t), a = wide * (.9 + .25 * r()), b = wide * (.9 + .25 * r()), shape = shapeOf(kind, tall), k = .70 + .34 * tone, h = r();
       bed.at.set([x, y + tall * .5, z, tall], i * 4); bed.m.set([C * a, -S * a, tall, S * b, C * b, x, y, z], i * 8); bed.c.set(kind === "clump" ? (h > .985 ? [1.2 * k, .9 * k, .7 * k] : [k * (.86 + .14 * h), k * .92, k * (.75 + .15 * h)]) : kind === "birch" ? [k * 1.22, k * 1.22, k * .88] : kind === "spruce" ? [k * .98, k, k * (.9 + .2 * h)] : [k * (.9 + .24 * h), k, k * (.78 + .22 * h)], i * 3); bed.mesh[i] = this.start[shape]! + Math.floor(r() * SHAPES[shape]![2]) * 5;
-      if (where[from] !== cell) { cell = where[from]!; bed.cells.at(-1) && (bed.cells.at(-1)!.b = i); bed.cells.push({ a: i, b: n, low: K === CLUMP, x: (Math.floor(x / CELL) + .5) * CELL, z: (Math.floor(z / CELL) + .5) * CELL, y, r: 0 }); } const q = bed.cells.at(-1)!; q.r = Math.max(q.r, Math.hypot(x - q.x, y + tall * .5 - q.y, z - q.z) + tall * 1.8 + 2);
+      if (where[from] !== cell) { cell = where[from]!; bed.cells.at(-1) && (bed.cells.at(-1)!.b = i); bed.cells.push({ a: i, b: n, low: K === CLUMP, x: (Math.floor(x / BED) + .5) * BED, z: (Math.floor(z / BED) + .5) * BED, y, r: 0 }); } const q = bed.cells.at(-1)!; q.r = Math.max(q.r, Math.hypot(x - q.x, y + tall * .5 - q.y, z - q.z) + tall * 1.8 + 2);
     });
     this.beds.set(key, bed); this.was = undefined;
   }

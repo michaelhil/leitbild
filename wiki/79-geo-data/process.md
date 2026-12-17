@@ -49,7 +49,7 @@ On the project's Mac, or one of the owner's bigger machines for a national run:
 3. Lay N50's land cover beneath OSM's land use; put SR16's forest values on N50's forest polygons.
 4. Join NVDB plates to the ways they face; add signals and missing crossings.
 5. Compute the class field over the whole country with the fixed rules, and store it inside `facts`.
-6. Cut everything into z15 blobs with whole ways and a 64 m halo.
+6. Cut everything into 1 km squares of the national grid with a 100 m halo, roads whole from junction to junction.
 7. Cut Mapterhorn's z0–z12 for Norway and a margin past the border (about 0.1 GB, *estimate*), so horizons at the border are real.
 8. Write the metadata (ODbL notice, each source's date and checksum). Scan for banned names.
 

@@ -62,6 +62,7 @@ Mapterhorn's ground compared with Kartverket's 1 m ground, on land under 30° sl
 | **P1** | How fast do the services answer? | Mapterhorn p90 ≤ 0.5 s | a z15 tile in 103 ms (p50) and 348 ms (p90); Kartverket 2 × 2 km in 1.4–1.9 s | pass |
 | **M** | Is Mapterhorn the ground? | see the table above (re-set once) | see above | pass against 2025; fail against 2026 |
 | **E** | Is the ground equal to the bit? | every value equal in Bun, Chrome, WebKit | 0 of 10,000 heights differ after the fix (the first run with degrees differed by 17 nm); 0 of 5.24 million decoded values. The server, Firefox, Safari itself and phones not checked | pass |
+| **N3** | Does the ground module for the real page hold both lines above, and in more browsers? | the same accuracy in every square; 0 differ in Bun, Chrome, WebKit, Firefox and one phone | land under 30°: median 1.3–2.5 cm, p99 10–41 cm in the five squares (pooled 1.5 and 18.3 cm); 0 of 100,000 position numbers and 12,000 heights differ in the four engines; 634 tiles (166 million points) decode as a second decoder has them. No real phone has run it | pass; phone open |
 | **P2** | Do 1 km tiles join? | no step, gap, doubled or missing thing; a blind reviewer cannot tell | 0 of 2,867 houses lost or doubled; 0.000 cm step; the reviewer "cannot tell" | pass |
 | **P7** | Do arriving tiles keep pictures smooth, in time and within memory? | no picture over 20 ms from a build; every tile ready before its edge; the tab within the device's budget | 1 of 17,453 pictures over 20 ms (33 ms); every tile 46 s or more early at 80 km/h, 16.7 s at 200 km/h; **the ring of tiles 1.5–1.7 GB**. Tiles were served from this Mac; 60 of 64 stood on z12 ground with no plants, traffic or people; memory was unlimited. Held to a laptop's budget, 16–18 tiles a run arrived 1.3–1.7 s late | frames pass but for one picture; time pass within those limits; **memory fail** |
 | **P6** | Mountains to the horizon, cheaply | truer than today's in 5 of 6 blind pairs and worse in none | truer in 6 of 6; real land to 31–66 km; 0.4–1.0 MB a square (lean mesh 0.2–0.26 MB); 3.5–5 ms a frame in flight with the lean mesh | pass |
@@ -94,7 +95,7 @@ Mapterhorn's ground compared with Kartverket's 1 m ground, on land under 30° sl
 
 ## Not measured yet
 
-- The time of a national bake, and `facts` cut into real z15 tiles outside Halden.
+- The time of a national bake, and the size of `facts` outside Halden.
 - N50 land cover nationally in `facts`: only forest is estimated, at 0.3 GB an edition.
 - NVDB's national count of sign plates.
 - SR16's download size.

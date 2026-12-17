@@ -3517,3 +3517,14 @@ longer has goes from the scene, that alone, and is said.
   can open a scene at a place found by name: one table baked with the same `facts` edition from OpenStreetMap's place names, with one exact
   rule for ambiguous names ([data types](79-geo-data/data-types.md#the-name-index-a-place-found-by-name)). The link itself is the
   architecture's step 10. Nothing is built.
+
+## 2026-12-17 · Anywhere in Norway, the build: the ground module stands (plan step N3)
+
+- `packages/ground`: the height of the ground at any point of Norway, from open height tiles, the same to the last bit in Bun, Chrome,
+  WebKit and Firefox (0 of 112,000 numbers differ). Against Kartverket's 2025 model: median 1.3–2.5 cm, 99 of 100 points within 10–41 cm
+  in the five test squares. No real phone has run it yet. Numbers: [measurements](79-geo-data/measurements.md#the-proofs).
+- Changed from the design: map data is stored in the same 1 km squares of the national grid that scenery is built in, not in web-map
+  tiles, so nothing is put together in the browser ([one grid](79-geo-data/fusion-architecture.md#one-grid-for-storing-and-building)).
+  Scenes work in true metres at an anchor, because the national grid is stretched and turned (at Bergen by 0.3 % and 8 degrees).
+- Decided: the Norway page will replace the Halden page, with Halden as one of its places. The bake, the squares and the page are written
+  on a branch and under test; nothing is released.
