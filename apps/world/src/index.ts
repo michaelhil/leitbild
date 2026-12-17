@@ -16,7 +16,7 @@ const assembly = createWorldApplicationAssembly({ routing })
 const worldPacks = assembly.packs
 const scenarioRuntimeResolver = createScenarioRuntimeResolver({ packs: worldPacks })
 // The bundled Scenarios as every Workspace stores them; the featured list and the screens name these revisions.
-const { scenarioDefinitions, featuredDefinitions, externalScreens } = builtinWorldStartup(worldPacks)
+const { preparedScenes, featuredDefinitions, externalScreens } = builtinWorldStartup(worldPacks)
 
 const dataDir = process.env.LEITBILD_DATA_DIR ?? 'data'
 const workspaceHostUrl = process.env.WORKSPACE_HOST_URL
@@ -29,7 +29,7 @@ const workspaces = createWorldWorkspaceRuntimeRegistry({
   readGuidePromptEvidence: createGuidePromptEvidenceReader(workspaceHostUrl),
   moduleState,
   scenarioRuntimeResolver,
-  scenarioDefinitions,
+  preparedScenes,
   compileScene: stored => compileScene(stored, worldPacks, { routing }),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
   runtimeAdapters: assembly.runtimeAdapters,

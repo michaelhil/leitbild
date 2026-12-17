@@ -3,9 +3,10 @@ import { mkdtemp, rm, readdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { engineeringContinuationReceiptSchema, newWorkspaceId, type EngineeringInputBasis } from '@leitbild/contracts'
-import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
+import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenarioDefinitions, builtinScenes } from '../src/scenarios/definitions.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
@@ -28,11 +29,15 @@ const coupled = scenarioDefinitionSchema.parse({
 })
 const qualify = (basis: EngineeringInputBasis) => ({ profile: basis.profile, profileRevision: basis.profileRevision, subjectId: basis.subjectId,
   frame: { epoch: basis.frame.epoch, scenarioDigest: basis.frame.scenarioDigest, restrictionRevision: basis.frame.restrictionRevision } })
+// Today's prepared scenes, one of them replaced by a changed copy when a test gives one, and the coupled fixture.
+const preparedWith = (source?: ScenarioDefinition) => [
+  ...builtinScenes.map(scene => source !== undefined && scene.arranged.id === source.id ? preparedOf([source], worldPacks)[0]! : scene),
+  ...preparedOf([coupled], worldPacks),
+]
 const setup = async (source?: ScenarioDefinition) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'engineering-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing }), workspaceId = newWorkspaceId()
-  const definitions = source === undefined ? builtinScenarioDefinitions : builtinScenarioDefinitions.map(definition => definition.id === source.id ? source : definition)
-  const config = { dataDir, workspaceId, scenarioDefinitions: [...definitions, coupled],
+  const config = { dataDir, workspaceId, preparedScenes: preparedWith(source),
     compileScene: (stored: StoredScene) => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
     runtimeAdapters: assembly.runtimeAdapters, idleRuntimeCloseTimer: () => () => {} }
@@ -118,7 +123,7 @@ test('maintenance capture admits the current Plant configuration independently o
   expect(await restored.engineering.qualify(run.id, qualify(original))).toEqual({ allowed: true })
   await restored.shutdown()
   // With today's prepared scene, a new Run is another source.
-  const later = createSimulationRunRegistry({ ...config, scenarioDefinitions: [...builtinScenarioDefinitions, coupled] })
+  const later = createSimulationRunRegistry({ ...config, preparedScenes: preparedWith() })
   cleanups.push(() => later.shutdown())
   const current = await later.create({ scenarioId: source.id })
   const currentBasis = await later.engineering.capture(current.id, selection)

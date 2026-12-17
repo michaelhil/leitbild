@@ -14,12 +14,12 @@ import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-res
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenarioDefinitions, builtinScenes } from '../src/scenarios/definitions.ts'
 
 const dataDir = await mkdtemp(join(tmpdir(), 'scene-beginnings-'))
 const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
 const registry = createSimulationRunRegistry({
-  idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions,
+  idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
   runtimeAdapters: assembly.runtimeAdapters,
   compileScene: stored => compileScene(stored, assembly.packs, { routing }),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),

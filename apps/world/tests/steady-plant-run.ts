@@ -7,7 +7,8 @@ import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry, type IdleRuntimeCloseTimer } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { testScenarioDefinitions } from './fixtures/scenarios.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring } from './helpers.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 
 // One four-loop Plant at full power that holds there: the persistence
 // fixture (test-plant) without its operating-point overrides, which trip it
@@ -44,7 +45,7 @@ export const createSteadyPlantRun = async (options: { readonly idleRuntimeCloseT
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-steady-plant-'))
   const authoring = testScenarioAuthoring()
   const registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), ...authoring, scenarioDefinitions: [...authoring.scenarioDefinitions, steadyPlantScenario],
+    dataDir, workspaceId: newWorkspaceId(), ...authoring, preparedScenes: [...authoring.preparedScenes, ...preparedOf([steadyPlantScenario], testPacks)],
     runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
     ...(options.idleRuntimeCloseTimer === undefined ? {} : { idleRuntimeCloseTimer: options.idleRuntimeCloseTimer, idleRuntimeCloseDelayMs: 30_000 }),
   })

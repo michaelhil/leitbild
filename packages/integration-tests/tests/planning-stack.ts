@@ -37,7 +37,7 @@ import { createRealSolver } from '../../../apps/planning/src/api/wiring.ts'
 import { createSolverPool } from '../../../apps/planning/src/solve/pool.ts'
 
 // What World starts with, as its src/index.ts takes it.
-const { scenarioDefinitions: builtinScenarioDefinitions, featuredDefinitions: builtinFeaturedScenarioDefinitions } = builtinWorldStartup(worldPacks)
+const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedScenarioDefinitions } = builtinWorldStartup(worldPacks)
 
 const temporary = async (cleanup: Array<() => Promise<void> | void>, name: string) => {
   const dir = await mkdtemp(join(tmpdir(), `planning-stack-${name}-`))
@@ -57,7 +57,7 @@ const startWorld = async (cleanup: Array<() => Promise<void> | void>) => {
     // Run is otherwise closed after its delay, and a journey of several Generates outlasts it.
     idleRuntimeCloseDelayMs: -1,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
-    scenarioDefinitions: builtinScenarioDefinitions,
+    preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
     runtimeAdapters: assembly.runtimeAdapters,

@@ -11,7 +11,8 @@ import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-res
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenarioDefinitions, builtinScenes } from '../src/scenarios/definitions.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
 
 const cleanups: Array<() => Promise<void>> = []
@@ -25,7 +26,7 @@ test('planning facts are one published Run query: lazy, read-only, paged within 
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, moduleState: createWorldModuleState({ dataDir }),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
-    scenarioDefinitions: [...builtinScenarioDefinitions, { ...supplyRunWithoutGuide, id: 'planning-facts-roles', roles: [{ id: 'control', label: 'Controller', class: 'controller' as const }] }],
+    preparedScenes: [...builtinScenes, ...preparedOf([{ ...supplyRunWithoutGuide, id: 'planning-facts-roles', roles: [{ id: 'control', label: 'Controller', class: 'controller' as const }] }], assembly.packs)],
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
   })

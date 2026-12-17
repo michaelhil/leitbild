@@ -14,7 +14,7 @@ import { composeDefault } from '../src/features/displays/compose/compose.ts'
 import type { VignetteView } from '../src/features/displays/compose/model.ts'
 import { compileVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { nameStem } from '../src/features/displays/topology/flow-sizing.ts'
 import { standsBeside } from '../src/ui/embed/vignette/grid.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
@@ -37,7 +37,7 @@ const views = new Map<string, VignetteView>()
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-element-defaults-'))
   registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions,
+    dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},

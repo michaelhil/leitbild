@@ -44,7 +44,7 @@ const withWorld = async (body: (context: {
   const assembly = createWorldApplicationAssembly({ routing })
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
     runtimeAdapters: wrap ? assembly.runtimeAdapters.map(wrap) : assembly.runtimeAdapters,
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }), scenarioDefinitions: [],
+    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }), preparedScenes: [],
     compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
   })
   try {

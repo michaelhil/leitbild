@@ -20,7 +20,7 @@ import { createOperationClient, type OperationClient } from '../src/packs/proces
 import { itemControlView, operationNow, proposalCard, shownProposal } from '../src/packs/process-plant/ui/displays/operation/operation-presenter.ts'
 import { reviewSubject } from '../src/packs/process-plant/ui/displays/window/window-operations.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -64,7 +64,7 @@ const clientFor = (actor: Actor): OperationClient => createOperationClient({
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-operation-flow-'))
   registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions,
+    dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},

@@ -8,7 +8,8 @@ import {
 } from '@leitbild/contracts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenarioDefinitions, builtinScenes } from '../src/scenarios/definitions.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
@@ -32,11 +33,13 @@ const setup = async () => {
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const registry = createSimulationRunRegistry({
     dataDir, workspaceId,
-    scenarioDefinitions: [
-      ...builtinScenarioDefinitions,
-      { ...supplyRunWithoutGuide, id: 'planning-facts-roles', roles: [{ id: 'control', label: 'Controller', class: 'controller' as const }] },
-      // One Run with two Packs that project planning facts.
-      { ...supplyRun, id: 'planning-facts-both', packs: [...supplyRun.packs, ...trainA.packs] },
+    preparedScenes: [
+      ...builtinScenes,
+      ...preparedOf([
+        { ...supplyRunWithoutGuide, id: 'planning-facts-roles', roles: [{ id: 'control', label: 'Controller', class: 'controller' as const }] },
+        // One Run with two Packs that project planning facts.
+        { ...supplyRun, id: 'planning-facts-both', packs: [...supplyRun.packs, ...trainA.packs] },
+      ], assembly.packs),
     ],
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),

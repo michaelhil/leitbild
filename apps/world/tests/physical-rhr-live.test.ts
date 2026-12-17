@@ -9,6 +9,7 @@ import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts
 import { actorIdSchema, objectIdSchema, type IsoTimestamp } from '../src/core/model/index.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -35,7 +36,7 @@ const definition = scenarioDefinitionSchema.parse({ id: 'rhr-live-proof', title:
 // fabricated physical-target description, process observation or topology.
 test('current R10 live map retains fresh owner source-transfer machines, routes and physical feedback', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-rhr-live-'))
-  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [definition],
+  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: preparedOf([definition], packs),
     compileScene: stored => compileScene(stored, packs, { routing: createDirectRoutingAdapter() }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] })
   try {

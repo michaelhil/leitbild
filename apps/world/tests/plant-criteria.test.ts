@@ -16,7 +16,7 @@ import { composeDefault, composeVignette } from '../src/features/displays/compos
 import { zoneRows, type VignetteSection, type VignetteView } from '../src/features/displays/compose/model.ts'
 import { compileVignette, sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { valueLook } from '../src/ui/embed/vignette/readout.ts'
 import { viewWithLeads } from '../src/ui/embed/vignette/vignette-client.ts'
 import faceplates from './fixtures/display-parity/faceplate-rows.json'
@@ -45,7 +45,7 @@ const runNow = (): Promise<ViewRun> => displayRunOf(registry, runtime, person, n
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-criteria-'))
   registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions,
+    dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},

@@ -18,7 +18,7 @@ import { compileVignette, sampleVignette, type ViewRun } from '../src/features/d
 import { OBSERVATION_READ_REFS, observationShapes } from '../src/core/observation/capabilities.ts'
 import { requestPort, type ObservationPort } from '../src/features/displays/observation/port.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { viewWithLeads } from '../src/ui/embed/vignette/vignette-client.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -44,7 +44,7 @@ const runNow = (): Promise<ViewRun> => displayRunOf(registry, runtime, person, n
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-lead-request-'))
   registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions,
+    dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},

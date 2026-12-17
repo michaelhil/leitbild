@@ -29,6 +29,7 @@ import { compiledScenarioSideViewRules, executionStateSideViewRules, snapshotSid
 import { simulationRunStateSnapshotSchema } from '../src/core/simulation-runs/state-store.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { fixturePack, fixtureRuntimeId } from './fixtures/fixture-pack.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { createFixturePackRuntimeAdapter, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import {
   compileSceneWithRolePacks,
@@ -338,7 +339,7 @@ describe('side views on World-direct routes', () => {
       dataDir,
       workspaceId: newWorkspaceId(),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: [fixturePack] }),
-      scenarioDefinitions: [scenarioDefinitionSchema.parse(sided)],
+      preparedScenes: preparedOf([sided], [fixturePack]),
      
       compileScene: stored => compileSceneWithRolePacks(stored),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(roleRunPacks),

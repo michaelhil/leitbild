@@ -22,7 +22,7 @@ import { answerNotices, resetSeen } from '../src/ui/embed/vignette/answer-notice
 import { underTitle } from '../src/ui/embed/vignette/format.ts'
 import { ownLabel } from '../src/ui/embed/vignette/value-rows.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -47,7 +47,7 @@ const runNow = (): Promise<ViewRun> => displayRunOf(registry, runtime, person, n
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-answer-card-'))
   registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions,
+    dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},

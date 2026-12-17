@@ -17,7 +17,7 @@ import { NETWORK, NETWORK_SEPARATOR } from '../src/features/displays/topology/ne
 import { FLOW_TEXT, textWidth } from '../src/features/displays/topology/text.ts'
 import { wholeWordsWithin } from '../src/packs/electric-grid/observation/declarations.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { networkDrawing, type NetworkDrawing } from '../src/ui/embed/vignette/network.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -53,7 +53,7 @@ const drawingOf = async (subject: string): Promise<{ readonly section: Topology;
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-network-text-'))
   registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions,
+    dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},

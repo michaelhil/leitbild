@@ -29,7 +29,7 @@ import { createProcessPlantProtectionRunner } from '../src/packs/process-plant/r
 import { plantDeclaration } from '../src/packs/process-plant/observation/declarations.ts'
 import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/packs/process-plant/runtime-instance.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { flowDrawing } from '../src/ui/embed/vignette/flow-symbols.ts'
 import { alertIcon } from '../src/ui/embed/vignette/alerts.ts'
 import { tileBadge } from '../src/ui/embed/vignette/tile-fit.ts'
@@ -143,7 +143,7 @@ describe('the needle in the haystack (plan v5 §5.2) on a Run like C', () => {
   beforeAll(async () => {
     dataDir = await mkdtemp(join(tmpdir(), 'leitbild-needle-'))
     registry = createSimulationRunRegistry({
-      dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions,
+      dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
       compileScene: stored => compileScene(stored, assembly.packs, { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},

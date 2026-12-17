@@ -22,7 +22,8 @@ import { leadRefs } from '../src/features/displays/compose/defaults.ts'
 import type { VignetteSection, VignetteState } from '../src/features/displays/compose/model.ts'
 import { compileVignette, sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 import { fixtureComposeRun } from './fixtures/compose-runs.ts'
 import { asTested } from './fixtures/form-library.ts'
@@ -42,7 +43,7 @@ let run: ViewRun
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-defaults-'))
   registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [...builtinScenarioDefinitions, integrated],
+    dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, ...preparedOf([integrated], asTested(assembly.packs))],
     compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }),

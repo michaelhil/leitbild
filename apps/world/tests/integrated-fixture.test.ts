@@ -11,7 +11,8 @@ import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createManualIdleTimer } from './helpers.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
@@ -36,7 +37,7 @@ const registryOn = (dataDir: string, workspaceId: ReturnType<typeof newWorkspace
   dataDir,
   workspaceId,
   idleRuntimeCloseTimer: createManualIdleTimer().arm,
-  scenarioDefinitions: [...builtinScenarioDefinitions, fixture],
+  preparedScenes: [...builtinScenes, ...preparedOf([fixture], asTested(assembly.packs))],
   compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
   runtimeAdapters: assembly.runtimeAdapters,
@@ -49,7 +50,7 @@ const states = (objects: ReadonlyArray<any>) => objects.map(object => `${object.
 describe('the integrated all-pack fixture', () => {
   test('is no product Scenario, holds five packs in open mode, plays two simulated minutes with its source cues and restores', async () => {
     const fixture = scenarioDefinitionSchema.parse(await Bun.file(fixtureFile).json())
-    expect(builtinScenarioDefinitions.some(definition => definition.id === fixture.id)).toBe(false)
+    expect(builtinScenes.some(scene => scene.arranged.id === fixture.id)).toBe(false)
     expect(fixture.packs.map(pack => pack.id).sort()).toEqual(['drone', 'einsatz', 'electric-grid', 'process-plant', 'weather'])
     // Einsatz runs in open mode: the fixture declares no roles, so the Assistant is not refused.
     expect('roles' in fixture).toBe(false)

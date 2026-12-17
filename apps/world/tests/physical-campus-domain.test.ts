@@ -3,7 +3,7 @@ import { describe, expect, spyOn, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { builtinScenario } from '../src/scenarios/definitions.ts'
+import { builtinScenario, builtinScenes } from '../src/scenarios/definitions.ts'
 import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
@@ -36,7 +36,7 @@ const objectFor = (objects: ReadonlyArray<OperationalObject>, id: string): Opera
 const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-campus-api-'))
   const livePacks = [processPlantPack, electricGridPack, weatherPack, physicalLayoutPack]
-  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [builtinScenario('halden-normal-operation')], compileScene: stored => compileScene(stored, livePacks, { routing: createDirectRoutingAdapter() }),
+  const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes.filter(scene => scene.arranged.id === 'halden-normal-operation'), compileScene: stored => compileScene(stored, livePacks, { routing: createDirectRoutingAdapter() }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(livePacks), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: livePacks }),
     runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()] })
   try { const run = await registry.create({ scenarioId: 'halden-normal-operation' }); await run.setClock({ paused: true }); await work(registry, run) }

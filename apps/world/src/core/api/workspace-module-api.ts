@@ -972,7 +972,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       emptyInputSchema.parse(invocation.input)
       const prepared = preparedFor(registry, invocation)
       if (!prepared) return apiError(404, 'scenario_revision_not_found', 'This prepared scene is not here as listed; list the definitions again')
-      return json({ result: runScenarioSourceSchema.parse({ source: prepared.document, definition: invocation.definition }) })
+      return json({ result: runScenarioSourceSchema.parse({ source: registry.preparedArrangement(prepared), definition: invocation.definition }) })
     },
   },
   {
@@ -995,8 +995,8 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       if (!prepared || !definition) return apiError(404, 'scenario_revision_not_found', 'This prepared scene is not here as listed; list the definitions again')
       return json({ result: serializableInspection({
         target: { kind: 'definition', definition: invocation.definition },
-        title: prepared.document.title,
-        ...(prepared.document.description === undefined ? {} : { description: prepared.document.description }),
+        title: prepared.scene.arranged.label,
+        ...(prepared.scene.arranged.about === undefined ? {} : { description: prepared.scene.arranged.about }),
         observedAt: new Date().toISOString(),
         sections: [{
           id: 'identity',
@@ -1006,7 +1006,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
           id: 'authored-definition',
           title: 'Prepared scene',
           description: 'The Pack-grouped source of this prepared scene, as shipped.',
-          data: prepared.document,
+          data: registry.preparedArrangement(prepared),
         }, ...scenarioSections(definition)],
       }) })
     },

@@ -13,7 +13,7 @@ import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/
 import { composeVignette } from '../src/features/displays/compose/compose.ts'
 import { compileVignette, sampleVignette, type ViewRun } from '../src/features/displays/compose/view.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { VIGNETTE_ROW_PX } from '../src/ui/embed/vignette/grid.ts'
 import { networkDrawing } from '../src/ui/embed/vignette/network.ts'
 import { measureCpu } from './helpers/network-layout-measure.ts'
@@ -35,7 +35,7 @@ let run: ViewRun
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-t32-'))
   registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
-    dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions,
+    dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),

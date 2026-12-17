@@ -25,7 +25,7 @@ import { createWorkspaceHostServer } from '../../../apps/leitbild/src/server.ts'
 import { createWorkspaceStore } from '../../../apps/leitbild/src/store.ts'
 
 // What World starts with, as its src/index.ts takes it.
-const { scenarioDefinitions: builtinScenarioDefinitions, featuredDefinitions: builtinFeaturedScenarioDefinitions } = builtinWorldStartup(worldPacks)
+const { preparedScenes: builtinScenes, featuredDefinitions: builtinFeaturedScenarioDefinitions } = builtinWorldStartup(worldPacks)
 
 interface Person { readonly id: string; readonly name: string }
 interface Message { readonly seq: number; readonly id: string; readonly from: string; readonly to: string; readonly text: string; readonly sentAt: string }
@@ -69,7 +69,7 @@ const startPlatform = async () => {
     dataDir,
     moduleState: createWorldModuleState({ dataDir }),
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: worldAssembly.packs }),
-    scenarioDefinitions: builtinScenarioDefinitions,
+    preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, worldAssembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldAssembly.packs),
     runtimeAdapters: worldAssembly.runtimeAdapters,

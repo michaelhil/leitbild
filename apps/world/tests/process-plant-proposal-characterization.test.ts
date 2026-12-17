@@ -10,7 +10,8 @@ import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.t
 import { citedMargin } from '../src/packs/process-plant/ui/displays/operation/cited-reading.ts'
 import { operationNow, proposalCard, type ProposalCard } from '../src/packs/process-plant/ui/displays/operation/operation-presenter.ts'
 import { testScenarioDefinitions } from './fixtures/scenarios.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring } from './helpers.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { processPlantUnitPackDataSchema } from '../src/packs/process-plant/model.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -76,7 +77,7 @@ const observe = async (): Promise<Facts> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-proposal-characterization-'))
   const authoring = testScenarioAuthoring()
   const registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), ...authoring, scenarioDefinitions: [...authoring.scenarioDefinitions, steady],
+    dataDir, workspaceId: newWorkspaceId(), ...authoring, preparedScenes: [...authoring.preparedScenes, ...preparedOf([steady], testPacks)],
     runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver(),
   })
   const wallAt = (offsetMs: number): void => { setSystemTime(new Date(WALL_START + offsetMs)) }

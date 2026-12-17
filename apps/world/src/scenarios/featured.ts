@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { moduleFeaturedDefinitionCollectionSchema, moduleIdSchema, type ModuleFeaturedDefinitionCollection } from '@leitbild/contracts'
-import { definitionRevisionIdFor } from '@leitbild/module-runtime'
 import { z } from 'zod'
-import { scenarioDefinitionSchema, type ScenarioDefinition } from '../core/scenarios/definition.ts'
+import { preparedRevisionId } from '../core/scenes/prepared.ts'
+import type { StoredScene } from '../core/scenes/stored.ts'
 
 /**
  * Where World serves featured preview images. The files live in
@@ -53,16 +53,16 @@ const listedScenarioSourceSchema = z.array(z.object({
 export const featuredScenarioDefinitionsFor = (config: {
   readonly source: unknown
   readonly listedSource: unknown
-  readonly scenarios: ReadonlyArray<ScenarioDefinition>
+  readonly scenarios: ReadonlyArray<StoredScene>
 }): ModuleFeaturedDefinitionCollection => {
-  const scenarios = new Map(config.scenarios.map(scenario => [scenario.id, scenario]))
+  const scenarios = new Map(config.scenarios.map(scene => [scene.arranged.id, scene]))
   const bundled = (kind: 'Featured' | 'Listed', id: string) => {
-    const scenario = scenarios.get(id)
-    if (scenario === undefined) throw new Error(`${kind} Scenario is not bundled: ${id}`)
+    const scene = scenarios.get(id)
+    if (scene === undefined) throw new Error(`${kind} Scenario is not bundled: ${id}`)
     return {
-      definition: { moduleId: 'world', type: 'world.scenario', id: scenario.id },
-      revisionId: definitionRevisionIdFor(scenarioDefinitionSchema, scenario),
-      title: scenario.title,
+      definition: { moduleId: 'world', type: 'world.scenario', id: scene.arranged.id },
+      revisionId: preparedRevisionId(scene),
+      title: scene.arranged.label,
     }
   }
   const featured = featuredScenarioSourceSchema.parse(config.source)
@@ -91,5 +91,5 @@ const readBundledJson = (file: string): unknown =>
   JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), file), 'utf8')) as unknown
 
 /** featured.json and listed.json over the prepared scenes. */
-export const builtinFeaturedScenarioDefinitionsFor = (prepared: ReadonlyArray<ScenarioDefinition>): ModuleFeaturedDefinitionCollection =>
+export const builtinFeaturedScenarioDefinitionsFor = (prepared: ReadonlyArray<StoredScene>): ModuleFeaturedDefinitionCollection =>
   featuredScenarioDefinitionsFor({ source: readBundledJson('featured.json'), listedSource: readBundledJson('listed.json'), scenarios: prepared })

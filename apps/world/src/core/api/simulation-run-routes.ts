@@ -240,7 +240,7 @@ const handleSimulationRunApiInner = async (
     const scenario = await config.registry.compilePrepared(scenarioId)
     if (!prepared || !scenario) return apiError(404, 'scenario_not_found', 'scenario not found')
     assertScenarioFetchView(url, scenario)
-    return json({ source: prepared.document, scenario, revisionId: prepared.id })
+    return json({ source: config.registry.preparedArrangement(prepared), scenario, revisionId: prepared.id })
   }
 
   // Presence never loads a Run or extends its lease. Embedded views poll it to

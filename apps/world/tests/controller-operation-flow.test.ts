@@ -17,7 +17,7 @@ import { createOperationClient } from '../src/packs/process-plant/ui/displays/op
 import { readElementOperation } from '../src/packs/process-plant/ui/displays/operation/element-operation.ts'
 import { commandPhase, faceplateControls, itemControlView, operationNow, optionOf, proposalCard } from '../src/packs/process-plant/ui/displays/operation/operation-presenter.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { followAllowanceMs } from '../src/packs/process-plant/operations/control-settings.ts'
 
 test('real Run controller discovery, shared faceplate, stale proposal and fresh-model restart preserve exact operator authority', async () => {
@@ -25,7 +25,7 @@ test('real Run controller discovery, shared faceplate, stale proposal and fresh-
   const workspaceId = newWorkspaceId(), routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
   const makeRegistry = () => createSimulationRunRegistry({ dataDir: directory, workspaceId,
-    scenarioDefinitions: builtinScenarioDefinitions,
+    preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},

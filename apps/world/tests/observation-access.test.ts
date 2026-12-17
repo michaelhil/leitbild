@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { objectIdSchema, type ActorId, type ObjectId } from '../src/core/model/index.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
@@ -13,6 +12,7 @@ import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { fixtureObservationIds, fixturePack } from './fixtures/fixture-pack.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
 import { compileSceneWithRolePacks, createRoleRunRegistry, createRoleRunWorkspaces, openRunDefinition, roleRunDefinition, sidedNames, sidedRunDefinition } from './fixtures/role-runs.ts'
 
@@ -134,7 +134,7 @@ describe('T06: the port reads only what its caller may', () => {
     const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
       dataDir, workspaceId: newWorkspaceId(),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: [fixturePack] }),
-      scenarioDefinitions: [sidedRunDefinition(nonce)].map(definition => scenarioDefinitionSchema.parse(definition)),
+      preparedScenes: preparedOf([sidedRunDefinition(nonce)], [fixturePack]),
      
       compileScene: stored => compileSceneWithRolePacks(stored),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor([fixturePack]),

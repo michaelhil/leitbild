@@ -11,7 +11,7 @@ import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/a
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import type { PackRuntimeAdapter,PackRuntimeConnectionConfig,PackScenarioRuntimeConfig } from '../src/simulation/protocol.ts'
 import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
-import { testScenarioDefinitions } from './fixtures/scenarios.ts'
+import { testPreparedScenes } from './fixtures/scenarios.ts'
 import { testPacks } from './fixtures/test-packs.ts'
 
 export { testPacks }
@@ -24,7 +24,7 @@ export const testScenarioAuthoring = () => ({
   // A test uses its Run without a lease. The app closes such a Run after 30 s, which a test passes on a busy machine; a test of
   // that closing sets its own delay after these fields.
   idleRuntimeCloseDelayMs: -1,
-  scenarioDefinitions: testScenarioDefinitions,
+  preparedScenes: testPreparedScenes,
  
   compileScene: (stored: StoredScene) => compileScene(stored, testPacks, { routing: createDirectRoutingAdapter() }),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(testPacks),

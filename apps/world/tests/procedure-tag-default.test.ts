@@ -14,7 +14,7 @@ import { composeDefault } from '../src/features/displays/compose/compose.ts'
 import type { ViewRun } from '../src/features/displays/compose/view.ts'
 import { procedureTagDisplayPlan } from '../src/ui/procedures/procedure-tag-display.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { PROCEDURE_TAGS } from './display-parity/states.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -38,7 +38,7 @@ const facts: Record<string, unknown> = {}
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-tag-default-'))
   registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions,
+    dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},

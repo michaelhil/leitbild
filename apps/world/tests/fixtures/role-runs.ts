@@ -10,7 +10,7 @@ import type { ScenarioRole, ScenarioRolePreset, ScenarioSide } from '../../src/c
 import type { WorldPack } from '../../src/core/packs/protocol.ts'
 import { scenarioAuthoringCatalogFor } from '../../src/core/scenarios/authoring.ts'
 import { compileScenarioDefinition } from '../../src/core/scenarios/compiler.ts'
-import { scenarioDefinitionSchema } from '../../src/core/scenarios/definition.ts'
+import { preparedOf } from './prepared.ts'
 import { createScenarioRuntimeResolver } from '../../src/core/scenarios/runtime-resolver.ts'
 import { compileScene } from '../../src/core/scenes/compile.ts'
 import type { StoredScene } from '../../src/core/scenes/stored.ts'
@@ -142,7 +142,7 @@ export const compileSceneWithRolePacks = async (stored: StoredScene, packs: Read
 
 const authoring = (packs: ReadonlyArray<WorldPack>, extraDefinitions: ReadonlyArray<unknown> = [], runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = []) => ({
   scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
-  scenarioDefinitions: [roleRunDefinition, openRunDefinition, ...extraDefinitions].map(definition => scenarioDefinitionSchema.parse(definition)),
+  preparedScenes: preparedOf([roleRunDefinition, openRunDefinition, ...extraDefinitions], packs),
  
   compileScene: (stored: StoredScene) => compileSceneWithRolePacks(stored, packs),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),

@@ -14,7 +14,7 @@ import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry
 import type { RecommendAnswer } from '../src/packs/einsatz/recommendation-schema.ts'
 import type { Situation } from '../src/packs/einsatz/situation/schema.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 
 /**
  * E.4, unpaid: an AI agent dispatches in the open halden-emergency Run
@@ -26,7 +26,7 @@ import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
 
 const routing = createDirectRoutingAdapter()
 const assembly = createWorldApplicationAssembly({ routing })
-const definitions = builtinScenarioDefinitions.filter(definition => ['halden-emergency', 'halden-border'].includes((definition as { readonly id: string }).id))
+const prepared = builtinScenes.filter(scene => ['halden-emergency', 'halden-border'].includes(scene.arranged.id))
 let dataDir = ''
 let workspaces: WorldWorkspaceRuntimeRegistry
 const workspaceId: WorkspaceId = newWorkspaceId()
@@ -36,7 +36,7 @@ beforeAll(async () => {
   workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir, moduleState: createWorldModuleState({ dataDir }), runtimeAdapters: assembly.runtimeAdapters,
     workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), scenarioDefinitions: definitions,
+    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), preparedScenes: prepared,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
   })
   await workspaces.provision(workspaceId)

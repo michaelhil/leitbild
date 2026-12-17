@@ -12,7 +12,7 @@ import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-res
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { SimulationRunId } from '../src/core/model/index.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenarioDefinitions, builtinScenes } from '../src/scenarios/definitions.ts'
 
 const cleanups: Array<() => Promise<void>> = []
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup() })
@@ -28,7 +28,7 @@ test('a scene takes its library\'s values each time it begins: every unit type i
   const dataDir = await mkdtemp(join(tmpdir(), 'scenario-publish-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
-    dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [supply], runtimeAdapters: assembly.runtimeAdapters,
+    dataDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes.filter(scene => scene.arranged.id === 'supply-run'), runtimeAdapters: assembly.runtimeAdapters,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
   })

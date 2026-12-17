@@ -1,6 +1,8 @@
 import { z } from 'zod'
-import type { ScenarioDefinition } from '../core/scenarios/definition.ts'
-import { builtinScenarioDefinitions } from './definitions.ts'
+import { sceneCast } from '../core/scenes/compile.ts'
+import type { FormGiven } from '../core/scenes/form.ts'
+import type { StoredScene } from '../core/scenes/stored.ts'
+import { builtinScenes, worldForm } from './definitions.ts'
 import featured from './featured.json'
 import listed from './listed.json'
 import { liveSurfaceListSchema, type LiveSurfaceItem, type LiveSurfaceView } from './live-surfaces.ts'
@@ -12,13 +14,19 @@ import { liveSurfaceListSchema, type LiveSurfaceItem, type LiveSurfaceView } fro
 
 const catalogueEntrySchema = z.object({ scenarioId: z.string().min(1), requiresModules: z.array(z.string()).optional() }).passthrough()
 
-const scenarioSourceSchema = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1),
-  roles: z.array(z.unknown()).optional(),
-  view: z.object({ map: z.unknown().optional() }).passthrough().optional(),
-  packs: z.array(z.object({ items: z.array(z.object({ type: z.string(), id: z.string(), label: z.string() }).passthrough()) }).passthrough()),
-}).passthrough()
+/** A prepared scene as the catalogue reads it: its id and name, whether it declares roles and opens on a map, and its
+ *  things, each as its plugin calls it (a plant, a grid). */
+interface Read {
+  readonly id: string
+  readonly title: string
+  readonly roles: boolean
+  readonly map: boolean
+  readonly things: ReadonlyArray<{ readonly type: string; readonly id: string; readonly label: string }>
+}
+const read = ({ arranged }: StoredScene, form: FormGiven): Read => ({
+  id: arranged.id, title: arranged.label, roles: Object.keys(arranged.roles ?? {}).length > 0, map: arranged.opens !== undefined,
+  things: sceneCast(arranged, form).things.map(({ thing }) => ({ type: thing.as, id: thing.id, label: thing.label ?? thing.id })),
+})
 
 /** The item ids other sites already store, kept as they are. */
 const KEPT_ITEM_IDS: Readonly<Record<string, string>> = { 'halden-offsite-power-restoration': 'offsite-power' }
@@ -37,8 +45,8 @@ const slug = (text: string): string => {
 /** An item's id: the one other sites store, else the words of its Scenario's title after any `place:` and before any `·`. */
 const itemIdOf = (scenarioId: string, title: string): string => KEPT_ITEM_IDS[scenarioId] ?? slug(title.split(':').at(-1)!.split('·')[0]!)
 
-const viewsOf = (scenario: z.infer<typeof scenarioSourceSchema>): Array<LiveSurfaceView> => {
-  const items = scenario.packs.flatMap(pack => pack.items)
+const viewsOf = (scenario: Read): Array<LiveSurfaceView> => {
+  const items = scenario.things
   const plants = items.filter(item => item.type === 'plant')
   const grids = items.filter(item => item.type === 'grid')
   // A plant numbered in its id is "Unit n"; another goes by its own label.
@@ -53,7 +61,7 @@ const viewsOf = (scenario: z.infer<typeof scenarioSourceSchema>): Array<LiveSurf
     ...grids.map((grid, index) => grids.length === 1
       ? { id: 'grid', label: 'Grid overview', surface: `display:${grid.id}` }
       : { id: `grid-${index + 1}`, label: `Grid ${index + 1} overview`, surface: `display:${grid.id}` }),
-    ...(scenario.view?.map === undefined ? [] : [{ id: 'map', label: 'Map', surface: 'map:run' }]),
+    ...(scenario.map ? [{ id: 'map', label: 'Map', surface: 'map:run' }] : []),
   ]
 }
 
@@ -62,31 +70,31 @@ const viewsOf = (scenario: z.infer<typeof scenarioSourceSchema>): Array<LiveSurf
  * left out), from its bundled Scenario. Throws for an entry whose Scenario is not bundled, or declares roles: a
  * screen of it would need a role set the catalogue does not name.
  */
-export const liveSurfaceItemsFor = (catalogue: ReadonlyArray<unknown>, scenarios: ReadonlyArray<{ readonly id: string }>): ReadonlyArray<LiveSurfaceItem> =>
+export const liveSurfaceItemsFor = (catalogue: ReadonlyArray<unknown>, scenes: ReadonlyArray<StoredScene>, form: FormGiven): ReadonlyArray<LiveSurfaceItem> =>
   liveSurfaceListSchema.parse(catalogue.map(entry => catalogueEntrySchema.parse(entry)).filter(entry => entry.requiresModules === undefined).map(entry => {
-    const source = scenarios.find(candidate => candidate.id === entry.scenarioId)
+    const source = scenes.find(candidate => candidate.arranged.id === entry.scenarioId)
     if (source === undefined) throw new Error(`The catalogue's Scenario ${entry.scenarioId} is not bundled`)
-    const scenario = scenarioSourceSchema.parse(source)
-    if (scenario.roles !== undefined) throw new Error(`The catalogue's Scenario ${entry.scenarioId} declares roles; a screen of it would need a role set`)
+    const scenario = read(source, form)
+    if (scenario.roles) throw new Error(`The catalogue's Scenario ${entry.scenarioId} declares roles; a screen of it would need a role set`)
     return { item: itemIdOf(scenario.id, scenario.title), label: scenario.title, scenarioId: scenario.id, views: viewsOf(scenario) }
   }))
 
 /** The list the catalogue makes now, from the bundled Scenarios. */
-export const catalogueLiveSurfaceItems = (): ReadonlyArray<LiveSurfaceItem> => liveSurfaceItemsFor([...featured, ...listed], builtinScenarioDefinitions)
+export const catalogueLiveSurfaceItems = (): ReadonlyArray<LiveSurfaceItem> => liveSurfaceItemsFor([...featured, ...listed], builtinScenes, worldForm)
 
 /**
  * Every item names a bundled Scenario, and every view a surface that
  * Scenario has: its map, the dashboard, or a display or procedures of one of
  * its items. Throws with what is wrong.
  */
-export const assertLiveSurfacesBundled = (items: ReadonlyArray<LiveSurfaceItem>, scenarios: ReadonlyArray<ScenarioDefinition>): void => {
+export const assertLiveSurfacesBundled = (items: ReadonlyArray<LiveSurfaceItem>, scenes: ReadonlyArray<StoredScene>, form: FormGiven): void => {
   for (const item of items) {
-    const scenario = scenarios.find(candidate => candidate.id === item.scenarioId)
-    if (scenario === undefined) throw new Error(`Live surface item ${item.item} names a Scenario that is not bundled: ${item.scenarioId}`)
-    const objectIds = new Set(scenario.packs.flatMap(pack => pack.items.map(entry => String(entry.id))))
+    const source = scenes.find(candidate => candidate.arranged.id === item.scenarioId)
+    if (source === undefined) throw new Error(`Live surface item ${item.item} names a Scenario that is not bundled: ${item.scenarioId}`)
+    const scenario = read(source, form), objectIds = new Set(scenario.things.map(thing => thing.id))
     for (const view of item.views) {
       if (view.surface === 'map:run') {
-        if (scenario.view.map === undefined) throw new Error(`Live surface ${item.item}/${view.id}: the Scenario has no map`)
+        if (!scenario.map) throw new Error(`Live surface ${item.item}/${view.id}: the Scenario has no map`)
         continue
       }
       if (view.surface === 'display:dashboard') continue

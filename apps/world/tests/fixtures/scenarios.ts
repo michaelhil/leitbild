@@ -2,7 +2,8 @@
 import { compileScenarioDefinition } from '../../src/core/scenarios/compiler.ts'
 import { scenarioDefinitionSchema } from '../../src/core/scenarios/definition.ts'
 import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../../src/scenarios/definitions.ts'
+import { builtinScenarioDefinitions, builtinScenes } from '../../src/scenarios/definitions.ts'
+import { preparedOf } from './prepared.ts'
 import { testPacks } from './test-packs.ts'
 
 const fixtures = [
@@ -944,6 +945,8 @@ const builtins = builtinIds.map(id => {
 })
 
 export const testScenarioDefinitions = [...fixtures.map(source => scenarioDefinitionSchema.parse(source)), ...builtins]
+/** The same scenes as a registry's prepared scenes: the fixtures as the test Packs' form holds them, the shipped ones as shipped. */
+export const testPreparedScenes = [...preparedOf(fixtures, testPacks), ...builtinIds.map(id => builtinScenes.find(scene => scene.arranged.id === id)!)]
 export const scenarios = await Promise.all(testScenarioDefinitions.map(source =>
   compileScenarioDefinition(source, testPacks, { routing: createDirectRoutingAdapter() })))
 export const responseScenario = scenarios.find(scenario => scenario.id === 'test-response')!

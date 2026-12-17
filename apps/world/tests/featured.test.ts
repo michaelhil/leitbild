@@ -10,13 +10,12 @@ import {
   newWorkspaceId,
   type ModuleFeaturedDefinitionCollection,
 } from '@leitbild/contracts'
-import { definitionRevisionIdFor } from '@leitbild/module-runtime'
 import { createServer } from '../src/core/api/server.ts'
 import { handleWorldFeaturedDefinitions, handleWorldModuleApi, worldModuleManifest } from '../src/core/api/workspace-module-api.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { preparedRevisionId } from '../src/core/scenes/prepared.ts'
+import { builtinScenarioDefinitions, builtinScenes } from '../src/scenarios/definitions.ts'
 import { featuredScenarioDefinitionsFor, scenarioPreviewPath } from '../src/scenarios/featured.ts'
 import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
 import { builtinWorldStartup } from '../src/builtin-startup.ts'
@@ -53,7 +52,7 @@ const listedEntry = {
   tags: ['Nuclear plant + grid', 'No scripted faults'],
 }
 const featuredFrom = (source: unknown, listedSource: unknown = []): ModuleFeaturedDefinitionCollection =>
-  featuredScenarioDefinitionsFor({ source, listedSource, scenarios: builtinScenarioDefinitions })
+  featuredScenarioDefinitionsFor({ source, listedSource, scenarios: builtinScenes })
 
 // Vite copies src/ui/public into the build unchanged, so a published preview
 // path is a file under it.
@@ -217,12 +216,12 @@ describe('World featured Scenarios', () => {
   })
 
   test('takes a listed title and revision from the bundled Scenario and rejects one that is not bundled, featured, long or untagged', () => {
-    const quiet = builtinScenarioDefinitions.find(scenario => scenario.id === 'halden-normal-operation')!
+    const quiet = builtinScenes.find(scene => scene.arranged.id === 'halden-normal-operation')!
     const [listed] = featuredFrom([entry], [listedEntry]).listed
     expect(listed).toEqual({
-      definition: { moduleId: 'world', type: 'world.scenario', id: quiet.id },
-      revisionId: definitionRevisionIdFor(scenarioDefinitionSchema, quiet),
-      title: quiet.title,
+      definition: { moduleId: 'world', type: 'world.scenario', id: quiet.arranged.id },
+      revisionId: preparedRevisionId(quiet),
+      title: quiet.arranged.label,
       summary: listedEntry.summary,
       tags: listedEntry.tags,
     } as never)
@@ -253,7 +252,7 @@ describe('World featured Scenarios', () => {
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
       compileScene: stored => compileScene(stored, assembly.packs, { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
-      scenarioDefinitions: startup.scenarioDefinitions,
+      preparedScenes: startup.preparedScenes,
       runtimeAdapters: assembly.runtimeAdapters,
     })
     cleanup.push(() => rm(dataDir, { recursive: true, force: true }), () => registry.shutdown())

@@ -4,7 +4,8 @@ import { assertLiveSurfacesBundled } from '../../scenarios/live-surfaces-catalog
 import { liveSurfaceItem, servedLiveSurfaceList, type LiveSurfaceItem } from '../../scenarios/live-surfaces.ts'
 import { EXTERNAL_RUN_ID_PATTERN } from '../external-screens.ts'
 import { simulationRunIdSchema, simulationTimeAt } from '../model/index.ts'
-import type { ScenarioDefinition } from '../scenarios/definition.ts'
+import type { FormGiven } from '../scenes/form.ts'
+import type { StoredScene } from '../scenes/stored.ts'
 import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
 import { apiError, json } from './responses.ts'
@@ -26,8 +27,8 @@ export interface ExternalScreens {
 }
 
 /** The list checked against the prepared scenes World ships. */
-export const externalScreensFor = (items: ReadonlyArray<LiveSurfaceItem>, scenarios: ReadonlyArray<ScenarioDefinition>): ExternalScreens => {
-  assertLiveSurfacesBundled(items, scenarios)
+export const externalScreensFor = (items: ReadonlyArray<LiveSurfaceItem>, scenes: ReadonlyArray<StoredScene>, form: FormGiven): ExternalScreens => {
+  assertLiveSurfacesBundled(items, scenes, form)
   return { items }
 }
 

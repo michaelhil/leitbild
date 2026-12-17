@@ -18,7 +18,7 @@ import { compileVignette, sampleVignette } from '../src/features/displays/compos
 import { dashboardsFileSchema } from '../src/features/displays/dashboards/store.ts'
 import { dashboardStateSchema } from '../src/ui/embed/dashboard/dashboard.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { createRoleRunWorkspaces, roleRunPacks, sidedRunDefinition } from './fixtures/role-runs.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
@@ -286,7 +286,7 @@ describe('T5: the four units\' steam generator levels side by side, and a person
   beforeAll(async () => {
     plantsDir = await mkdtemp(join(tmpdir(), 'leitbild-dashboards-'))
     plants = createSimulationRunRegistry({
-      dataDir: plantsDir, workspaceId: newWorkspaceId(), scenarioDefinitions: builtinScenarioDefinitions,
+      dataDir: plantsDir, workspaceId: newWorkspaceId(), preparedScenes: builtinScenes,
       compileScene: stored => compileScene(stored, assembly.packs, { routing: createDirectRoutingAdapter() }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), idleRuntimeCloseTimer: () => () => {},

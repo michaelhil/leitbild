@@ -10,7 +10,7 @@ import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { processPlantRuntimeStateSchema } from '../src/packs/process-plant/sim/runtime-state.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
@@ -30,7 +30,7 @@ afterAll(async () => { for (const cleanup of cleanups.splice(0).reverse()) await
 const registryFor = (dataDir: string, workspaceId: WorkspaceId): SimulationRunRegistry => createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
     dataDir,
     workspaceId,
-    scenarioDefinitions: builtinScenarioDefinitions,
+    preparedScenes: builtinScenes,
     compileScene: stored => compileScene(stored, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
     runtimeAdapters: assembly.runtimeAdapters,

@@ -2,7 +2,8 @@ import { describe, expect, test } from 'bun:test'
 import { RESERVED_WORKSPACE, newWorkspaceId } from '@leitbild/contracts'
 import { createExternalScreensApi, externalScreensFor, fromLeitbildPage } from '../src/core/api/external-screens-api.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import type { StoredScene } from '../src/core/scenes/stored.ts'
+import { builtinScenes, worldForm } from '../src/scenarios/definitions.ts'
 import { LIVE_SURFACE_PAGE, LIVE_SURFACE_RUNS, liveSurfaceItem, liveSurfaceItems, liveSurfaceListSchema, lookUpLiveSurface, servedLiveSurfaceList } from '../src/scenarios/live-surfaces.ts'
 import { assertLiveSurfacesBundled, catalogueLiveSurfaceItems, liveSurfaceItemsFor } from '../src/scenarios/live-surfaces-catalogue.ts'
 
@@ -11,10 +12,10 @@ const run = `run-ext-${'k3m9q2w7x5'.replace(/[0-9]/g, 'a')}${'b'.repeat(16)}`
 
 describe('the curated list of external screens', () => {
   test('every item names a bundled Scenario, and every view a surface it has', () => {
-    expect(() => assertLiveSurfacesBundled(liveSurfaceItems, builtinScenarioDefinitions)).not.toThrow()
+    expect(() => assertLiveSurfacesBundled(liveSurfaceItems, builtinScenes, worldForm)).not.toThrow()
     // That Runs start from the revision every Workspace stores is checked with the installed Packs in featured.test.ts.
-    expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, views: [{ id: 'x', label: 'X', surface: 'display:plant:nowhere' }] }], builtinScenarioDefinitions)).toThrow('has no item plant:nowhere')
-    expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, scenarioId: 'not-bundled' }], builtinScenarioDefinitions)).toThrow('not bundled')
+    expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, views: [{ id: 'x', label: 'X', surface: 'display:plant:nowhere' }] }], builtinScenes, worldForm)).toThrow('has no item plant:nowhere')
+    expect(() => assertLiveSurfacesBundled([{ ...liveSurfaceItems[0]!, scenarioId: 'not-bundled' }], builtinScenes, worldForm)).toThrow('not bundled')
   })
 
   test('the committed list is the one the catalogue makes now', () => {
@@ -59,18 +60,24 @@ describe('the curated list of external screens', () => {
   })
 
   test('the items are made from what each Scenario has; an entry needing another Module is left out, one without a source is refused', () => {
-    const scenario = (id: string, title: string, items: ReadonlyArray<{ type: string; id: string; label: string }>, extra: Record<string, unknown> = {}) =>
-      ({ id, title, view: { map: { center: [0, 0], zoom: 5 } }, packs: [{ id: 'any', items }], ...extra })
+    // Stored scenes of the parts of a shipped one: a plant, a grid and an area of weather, each as World's plugins play it.
+    const { arranged, told } = builtinScenes.find(scene => scene.arranged.id === 'halden-normal-operation')!
+    const { events: _events, connections: _connections, opens: _opens, ...shipped } = arranged
+    const part = (id: string, label: string) => { const { parts: _within, ...thing } = shipped.parts[id]!; return { ...thing, label } }
+    const scene = (id: string, label: string, parts: StoredScene['arranged']['parts'], more: { readonly map?: boolean; readonly roles?: StoredScene['arranged']['roles'] } = {}): StoredScene => ({
+      arranged: { ...shipped, id, label, parts, ...(more.map !== false && { opens: { lon: 0, lat: 0, zoom: 5 } }), ...(more.roles !== undefined && { roles: more.roles }) },
+      told,
+    })
     const sources = [
-      scenario('a-two-plants', 'Somewhere: two plants and two grids', [
-        { type: 'plant', id: 'plant:x-3', label: 'X Unit 3' }, { type: 'plant', id: 'plant:reference', label: 'Reference plant' },
-        { type: 'grid', id: 'grid:north', label: 'North' }, { type: 'grid', id: 'grid:south', label: 'South' },
-        { type: 'weather', id: 'weather:rain', label: 'Rain' },
-      ]),
-      scenario('b-planning', 'Planning only', []),
-      { ...scenario('c-no-map', 'Crème brûlée · a long title that runs on and on', []), view: {} },
+      scene('a-two-plants', 'Somewhere: two plants and two grids', {
+        'plant:x-3': part('plant:halden-1', 'X Unit 3'), 'plant:reference': part('plant:halden-1', 'Reference plant'),
+        'grid:north': part('grid:halden-four-unit', 'North'), 'grid:south': part('grid:halden-four-unit', 'South'),
+        'weather:rain': part('weather:halden-shower', 'Rain'),
+      }),
+      scene('b-planning', 'Planning only', {}),
+      scene('c-no-map', 'Crème brûlée · a long title that runs on and on', {}, { map: false }),
     ]
-    const items = liveSurfaceItemsFor([{ scenarioId: 'a-two-plants' }, { scenarioId: 'b-planning', requiresModules: ['planning'] }, { scenarioId: 'c-no-map' }], sources)
+    const items = liveSurfaceItemsFor([{ scenarioId: 'a-two-plants' }, { scenarioId: 'b-planning', requiresModules: ['planning'] }, { scenarioId: 'c-no-map' }], sources, worldForm)
     expect(items.map(item => item.item)).toEqual(['two-plants-and-two-grids', 'creme-brulee'])
     expect(items[0]!.views.map(view => [view.id, view.label, view.surface])).toEqual([
       ['dashboard', 'Dashboard', 'display:dashboard'],
@@ -83,8 +90,8 @@ describe('the curated list of external screens', () => {
       ['map', 'Map', 'map:run'],
     ])
     expect(items[1]!.views.map(view => view.id)).toEqual(['dashboard'])
-    expect(() => liveSurfaceItemsFor([{ scenarioId: 'missing' }], sources)).toThrow('is not bundled')
-    expect(() => liveSurfaceItemsFor([{ scenarioId: 'r' }], [scenario('r', 'Roles: a game', [], { roles: [{ id: 'red' }] })])).toThrow('declares roles')
+    expect(() => liveSurfaceItemsFor([{ scenarioId: 'missing' }], sources, worldForm)).toThrow('is not bundled')
+    expect(() => liveSurfaceItemsFor([{ scenarioId: 'r' }], [scene('r', 'Roles: a game', {}, { roles: { red: { label: 'Red' } } })], worldForm)).toThrow('declares roles')
   })
 
   test('the served list carries the neutral ids, labels, the page and the Runs route, and no internal id or surface', () => {
@@ -134,7 +141,7 @@ const post = (body: unknown, headers: Record<string, string> = {}, path = `${lis
 })
 
 describe('the external screens routes', () => {
-  const screens = externalScreensFor(liveSurfaceItems, builtinScenarioDefinitions)
+  const screens = externalScreensFor(liveSurfaceItems, builtinScenes, worldForm)
 
   test('the list is served to any site, never cached stale, and only from the reserved Workspace', async () => {
     const api = createExternalScreensApi({ workspaces: fakeWorkspaces(async () => 'existing').workspaces, screens })

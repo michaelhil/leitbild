@@ -15,7 +15,8 @@ import { assembleRunContext } from '../src/features/displays/context/run-context
 import { observationProviderFor } from '../src/features/displays/observation/port.ts'
 import { resolveName, searchObservables, type SearchRun } from '../src/features/displays/observation/search.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { builtinScenes } from '../src/scenarios/definitions.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 import { asTested } from './fixtures/form-library.ts'
 
@@ -37,7 +38,7 @@ const runOf = async (scenarioId: string, seconds = 5): Promise<SimulationRunRunt
   if (registry === undefined) {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-refs-'))
     registry = createSimulationRunRegistry({
-      dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [...builtinScenarioDefinitions, integrated],
+      dataDir, workspaceId: newWorkspaceId(), preparedScenes: [...builtinScenes, ...preparedOf([integrated], asTested(assembly.packs))],
       compileScene: stored => compileScene(stored, asTested(assembly.packs), { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }),

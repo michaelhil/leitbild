@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createHash } from 'node:crypto'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
+import { preparedOf } from './fixtures/prepared.ts'
 import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import type { StoredScene } from '../src/core/scenes/stored.ts'
@@ -178,7 +179,7 @@ describe('Physical layout admission and retained scene', () => {
   test('real Run restore retains exact admitted source and binding', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-physical-layout-'))
     const workspaceId = newWorkspaceId(), definition = source()
-    const config = { idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, scenarioDefinitions: [], compileScene: compileStored, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
+    const config = { idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, preparedScenes: [], compileScene: compileStored, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
     const registry = createSimulationRunRegistry(config)
     try {
       const run = await registry.create({ source: definition })
@@ -214,7 +215,7 @@ describe('Physical layout admission and retained scene', () => {
     const workspaceId = newWorkspaceId(), definition = source()
     const { validateRetainedObjects: _currentAdmission, ...historicalPack } = physicalLayoutPack
     const oldPacks = [historicalPack, processPlantPack]
-    const config = { dataDir, workspaceId, scenarioDefinitions: [definition], runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
+    const config = { dataDir, workspaceId, preparedScenes: preparedOf([definition], oldPacks), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
     const historicalRegistry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1, ...config, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(oldPacks),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: oldPacks }), compileScene: async stored => {
         const compiled = await compileStored(stored)

@@ -20,7 +20,8 @@ import { compileProcessPlant, createPwrReferencePlantDefinition } from '../../..
 import { decodeProcessPlantSampleTimeRuns, expandProcessPlantProcedureEvidence, readProcessPlantProcedureEvidence,
   type ProcessPlantProcedureEvidenceFrame, type ProcessPlantSampleTimeRun } from '../../../apps/world/src/packs/process-plant/procedure-evidence-facts.ts'
 import { builtinScenarioDefinitions } from '../../../apps/world/src/scenarios/definitions.ts'
-import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from '../../../apps/world/tests/helpers.ts'
+import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring } from '../../../apps/world/tests/helpers.ts'
+import { preparedOf } from '../../../apps/world/tests/fixtures/prepared.ts'
 
 const cleanup: Array<() => Promise<void>> = []
 afterEach(async () => { for (const operation of cleanup.splice(0).reverse()) await operation() })
@@ -156,7 +157,7 @@ const setup = async (richGuidance = false) => {
   ] })
   registry = createWorldWorkspaceRuntimeRegistry({
     dataDir, moduleState: createWorldModuleState({ dataDir }),
-    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), scenarioDefinitions: [definition],
+    scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), preparedScenes: preparedOf([definition], testPacks),
     runtimeAdapters: createTestPackRuntimeAdapters(),
     procedureSourceService: createProcedureSourceService({ sources: [{ sourceId, label: 'Protocol fixture', repository: 'test', ref: 'publication', procedurePath: 'procedures' }],
       retentionDirectory: join(dataDir, 'procedure-publications'), loadKnowledge: async () => knowledge }),
