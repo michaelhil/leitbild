@@ -3554,6 +3554,26 @@ architecture study, in one release ([D-61](20-decisions/decision-log.md#d-61)'s 
 - The agents' guide, the operating and assessing skills, [remote commands](80-reference/remote-commands.md),
   [the checks](40-method/checks.md), [the tools](80-reference/tools.md) and the pages on the store say so.
 
+## 2026-12-17 · A geo data section for scenery anywhere in Norway
+
+- **12:36** — On the owner's request, the "Anywhere in Norway" investigation of 16–17 December is written up as a new wiki section,
+  [Geo data](79-geo-data/overview.md): the open national sources with their sizes and licences, how they would be merged into one
+  map-data archive (`facts`) beside one ground pyramid, the data types, the process from download to scene, ten principles, every
+  proof with its bar and result, the options set aside, and eighteen ideas for later. It is linked from the
+  [summary](00-overview/summary.md), the [wiki guide](README.md) and the [glossary](00-overview/glossary.md) (15 new terms). The section is `79-geo-data`, because 77 and 78 were taken by the time it was committed.
+- The design is not built. A fresh reviewer checked every claim against the investigation's papers: 12 major and 18 minor problems,
+  all of framing (two estimates marked measured, three results stated more strongly than their proofs, the ground proof's re-set bar,
+  one wrong time, present tense for a plan). All majors and the main minors were fixed the same hour.
+- The owner's decisions of the morning are recorded there: the 3 GB server budget lifted, satellite pictures only map-wide and decided
+  later, `facts` as the single map-data layer, and "Sparse data is justified if it gives us practical value".
+- The label check against Statistics Norway ran at 12:00–12:18: no verdict on urban against rural (too few urban places in the nine
+  test municipalities), a fail on cabin areas; one default rule caused 16 of 21 misses
+  ([measurements](79-geo-data/measurements.md#the-proofs)).
+- On the coordinator's request, the section also describes the planned name index, so a link such as `?place=Halden&traffic=busy&roads=wet`
+  can open a scene at a place found by name: one table baked with the same `facts` edition from OpenStreetMap's place names, with one exact
+  rule for ambiguous names ([data types](79-geo-data/data-types.md#the-name-index-a-place-found-by-name)). The link itself is the
+  architecture's step 10. Nothing is built.
+
 ## 2026-12-17 · Plan 2b released (a49bb48), seen on the public site
 
 - Released on the owner's "Yes, release it", after a full check without a failure (97 checks, 44 min) and its dry run. Every check

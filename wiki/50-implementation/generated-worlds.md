@@ -103,4 +103,5 @@ machine. An ordinary office computer has not been tried.
 - The list of faults still to mend, then new films.
 - A second, very different place by the same commands (Aurlandsvangen is prepared, not published).
 - Into Leitbild: first a link from its map that opens this page at that spot; later the world as a component that a scene holds, once the
-  architecture's form of a place is settled; "anywhere in Norway" is a project of its own.
+  architecture's form of a place is settled; "anywhere in Norway" is a project of its own, designed
+  and partly proven, not built: [Geo data: start here](../79-geo-data/overview.md).
