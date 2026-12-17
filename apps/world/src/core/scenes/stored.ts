@@ -12,7 +12,7 @@ import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { semanticVersionSchema } from '@leitbild/contracts'
 import { stableJson } from '@leitbild/module-runtime'
-import { written, writtenFaults, type Scene, type Written } from '@shared/components'
+import { faults, written, writtenFaults, type Scene, type Written } from '@shared/components'
 import { z } from 'zod'
 import { compiledScenarioSchema, simulationRunIdSchema, type CompiledScenario, type SimulationRunId } from '../model/index.ts'
 import { scenarioDefinitionSchema, type ScenarioDefinition } from '../scenarios/definition.ts'
@@ -87,7 +87,8 @@ const differs = (a: unknown, b: unknown, path: ReadonlyArray<string> = []): stri
 
 /**
  * A scene written in today's words (the Builder, the API) as the form holds it. It must come back from the form as it
- * was written: what the form would change or lose is refused, naming it, never dropped.
+ * was written: what the form would change or lose is refused, naming it, never dropped. And it must be a scene without
+ * faults, as the library and the plugins answer (faults): each fault is said at its place.
  */
 export const formOf = (source: ScenarioDefinition, given: FormGiven): { readonly arranged: Scene; readonly texts: Texts } => {
   const parsed = scenarioDefinitionSchema.parse(source)
@@ -95,6 +96,8 @@ export const formOf = (source: ScenarioDefinition, given: FormGiven): { readonly
     const held = toScene(parsed, given)
     const lost = differs(asRead(parsed), asRead(scenarioDefinitionSchema.parse(toScenario(held.arranged, held.texts, given))))
     if (lost !== undefined) throw new Error(`${lost}: the form has no place for it`)
+    const found = faults(held.arranged, given.answers).filter(finding => finding.level === 'error')
+    if (found.length > 0) throw new Error(found.map(finding => finding.text).join('; '))
     return held
   } catch (error) { throw sceneFormRefusal(error instanceof Error ? error.message : String(error)) }
 }

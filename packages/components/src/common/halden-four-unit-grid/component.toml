@@ -1,6 +1,7 @@
 # The Norwegian transmission grid with a fictional station of four pressurised water reactor units at Halden added: its
 # 420 kV switchyard and the lines that join it to the grid, a bay for each unit. The station is designed, not real.
 label = "Norway transmission grid with a four-unit station at Halden"
+roles = ["power-grid"]
 
 [origin]
 made = "agent"

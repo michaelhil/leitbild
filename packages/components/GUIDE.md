@@ -223,8 +223,9 @@ only when the plain kinds do not do. A plugin may add words of its own to a comp
 A program reads its components one way: `answers(read([roots]), plugins)` (`src/answers.ts`) gives what a scene is checked
 with (`faults`) and brought to today with (`today`). A plugin adds its words to a component's settings and owns conditions
 of a scene, each written as a setting is; it judges a thing's settings taken together, says what a thing, or the plugin
-itself, can be told, and names the roles it brings. A word two say, and a plugin named twice, are faults in the answers'
-`findings`. Which scenes there are is the program's own, beside these answers.
+itself, can be told, and names the roles of the components whose things a person may play (a crew that commands units: a
+scene's role plays it as it plays another role). It is asked by a component's name and by its roles, its bases' included.
+A word two say, and a plugin named twice, are faults in the answers' `findings`. Which scenes there are is the program's own, beside these answers.
 
 A scene names what a component offers and holds no copy of it, so it follows the library. Whoever gives a component, a property,
 a frame or a port a new name writes the old one under `was`; `today` (`src/today.ts`) then puts the new name into every scene

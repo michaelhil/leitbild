@@ -1,6 +1,7 @@
 # A call for help at a place on the map: a task that dispatch units are sent to, what it needs of them and what they
 # carry away. What a call needs is set by the scene's own kinds of call, in the dispatch plugin's words.
 label = "Call"
+roles = ["call"]
 
 [origin]
 made = "agent"

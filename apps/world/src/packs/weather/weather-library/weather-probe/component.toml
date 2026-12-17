@@ -1,5 +1,6 @@
 # A point on the map where the weather is read out: what the weather is there, as the weather plugin works it out.
 label = "Weather probe"
+roles = ["weather-probe"]
 
 [origin]
 made = "agent"

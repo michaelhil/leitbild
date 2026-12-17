@@ -6,18 +6,22 @@
     "about": "A fictional 30-minute emergency dispatch exercise in Halden. Calls keep coming: falls, chest pain and a cardiac arrest for four road ambulances and an air ambulance; crashes, a fight and a break-in for three patrol cars; kitchen, grass, shed and car fires for two fire engines, one of which carries too little water for a building fire. Three moments test the dispatcher: a twisted ankle and chest pain arrive together, the Torget fight needs two patrol cars while one is on its way to a fallen tree, and a car catches fire beside the kitchen fire Engine 1 is about to finish. A rain shower moves northeast past Tistedal, where you can inspect local weather. Places, calls, crews and timings are invented for the exercise and make no claim about real services. How to play: tap a waiting call, then Dispatch to send the suggested unit. Or tap a unit, then tap a highlighted target. If the unit already has a plan, choose Replace current target or Add to plan. To choose where an ambulance delivers, select a receiving site and add it to the plan.",
     "conditions": {"date": "2026-09-03T18:00:00.000Z"},
     "parts": {
+      "ambulance": {"is": "group", "label": "Ambulances", "set": {"category": "Medical"}},
+      "air-ambulance": {"is": "group", "label": "Air ambulance", "set": {"category": "Medical"}},
+      "police": {"is": "group", "label": "Patrol cars", "set": {"category": "Police"}},
+      "fire": {"is": "group", "label": "Fire engines", "set": {"category": "Fire and rescue"}},
       "site:halden-clinic": {"is": "clinic", "label": "Halden emergency clinic — exercise", "at": {"lon": 11.384, "lat": 59.121}},
       "site:remmen-triage": {"is": "triage-post", "label": "Remmen triage post — exercise", "at": {"lon": 11.41, "lat": 59.138}},
-      "unit:amb-1": {"is": "ambulance-here", "label": "A1", "at": {"lon": 11.392, "lat": 59.126}, "set": {"group": "ambulance"}},
-      "unit:amb-2": {"is": "ambulance-here", "label": "A2", "at": {"lon": 11.392, "lat": 59.126}, "set": {"group": "ambulance"}},
-      "unit:amb-3": {"is": "ambulance-here", "label": "A3", "at": {"lon": 11.41, "lat": 59.14}, "set": {"group": "ambulance"}},
-      "unit:amb-4": {"is": "ambulance-here", "label": "A4", "at": {"lon": 11.437, "lat": 59.128}, "set": {"group": "ambulance"}},
-      "unit:air-1": {"is": "air-ambulance", "label": "H1", "at": {"lon": 11.43, "lat": 59.108}, "set": {"group": "air-ambulance"}},
-      "unit:patrol-1": {"is": "patrol-car-here", "label": "Patrol 1", "at": {"lon": 11.388, "lat": 59.124}, "set": {"group": "police"}},
-      "unit:patrol-2": {"is": "patrol-car-here", "label": "Patrol 2", "at": {"lon": 11.388, "lat": 59.124}, "set": {"group": "police"}},
-      "unit:patrol-3": {"is": "patrol-car-here", "label": "Patrol 3", "at": {"lon": 11.43, "lat": 59.131}, "set": {"group": "police"}},
-      "unit:engine-1": {"is": "fire-engine-here", "label": "Engine 1", "at": {"lon": 11.395, "lat": 59.122}, "set": {"group": "fire"}},
-      "unit:engine-2": {"is": "fire-engine-here", "label": "Engine 2", "at": {"lon": 11.365, "lat": 59.143}, "set": {"group": "fire", "waterL": 1500}},
+      "unit:amb-1": {"is": "ambulance-here", "label": "A1", "at": {"lon": 11.392, "lat": 59.126}, "set": {"group": {"to": "ambulance"}}},
+      "unit:amb-2": {"is": "ambulance-here", "label": "A2", "at": {"lon": 11.392, "lat": 59.126}, "set": {"group": {"to": "ambulance"}}},
+      "unit:amb-3": {"is": "ambulance-here", "label": "A3", "at": {"lon": 11.41, "lat": 59.14}, "set": {"group": {"to": "ambulance"}}},
+      "unit:amb-4": {"is": "ambulance-here", "label": "A4", "at": {"lon": 11.437, "lat": 59.128}, "set": {"group": {"to": "ambulance"}}},
+      "unit:air-1": {"is": "air-ambulance", "label": "H1", "at": {"lon": 11.43, "lat": 59.108}, "set": {"group": {"to": "air-ambulance"}}},
+      "unit:patrol-1": {"is": "patrol-car-here", "label": "Patrol 1", "at": {"lon": 11.388, "lat": 59.124}, "set": {"group": {"to": "police"}}},
+      "unit:patrol-2": {"is": "patrol-car-here", "label": "Patrol 2", "at": {"lon": 11.388, "lat": 59.124}, "set": {"group": {"to": "police"}}},
+      "unit:patrol-3": {"is": "patrol-car-here", "label": "Patrol 3", "at": {"lon": 11.43, "lat": 59.131}, "set": {"group": {"to": "police"}}},
+      "unit:engine-1": {"is": "fire-engine-here", "label": "Engine 1", "at": {"lon": 11.395, "lat": 59.122}, "set": {"group": {"to": "fire"}}},
+      "unit:engine-2": {"is": "fire-engine-here", "label": "Engine 2", "at": {"lon": 11.365, "lat": 59.143}, "set": {"group": {"to": "fire"}, "values": {"waterL": 1500}}},
       "task:tistedal-fall": {"is": "medical", "label": "C-1 Tistedal fall", "at": {"lon": 11.442, "lat": 59.124}, "set": {"loads": {"urgent": 1}}},
       "weather:halden-dispatch-shower": {"is": "weather-area", "label": "Rain shower over Halden", "at": {"lon": 11.423, "lat": 59.119}, "set": {"semiMajorAxisM": 3500, "semiMinorAxisM": 1900, "rotationDeg": 65, "falloff": "linear", "atmosphere": {"humidity": 0.95, "visibilityM": 4500, "cloudCover": 1, "precipitation": {"type": "rain", "intensityMmPerHour": 9}}, "keyframes": [{"atSeconds": 600, "center": [11.475, 59.142]}, {"atSeconds": 1200, "center": [11.522, 59.163], "atmosphere": {"precipitation": {"type": "none", "intensityMmPerHour": 0}}}]}},
       "weather-probe:tistedal": {"is": "weather-probe", "label": "Tistedal weather", "at": {"lon": 11.438, "lat": 59.121}}
@@ -56,7 +60,7 @@
       "allotment-shed-fire": {"at": 1650, "label": "A shed burns at the allotments", "do": [{"add": {"allotment-shed-fire": {"is": "outdoor-fire", "label": "C-20 Allotment shed fire", "at": {"lon": 11.375, "lat": 59.136}}}}]}
     },
     "rules": {
-      "einsatz": {"lexicon": {"calls": "Calls", "units": "Units", "noCalls": "No calls waiting", "close": "Close call", "send": "Dispatch", "on-task": "On scene", "at-site": "Handing over"}, "priorities": [{"id": "p1", "label": "Emergency", "code": "P1", "responseTargetS": 480}, {"id": "p2", "label": "Urgent", "code": "P2", "responseTargetS": 720}, {"id": "p3", "label": "Non-urgent", "code": "P3"}], "loadClasses": [{"id": "acute", "label": "Acute", "code": "A", "noun": {"one": "patient", "other": "patients"}}, {"id": "urgent", "label": "Urgent", "code": "U", "noun": {"one": "patient", "other": "patients"}}, {"id": "routine", "label": "Non-urgent", "code": "N", "noun": {"one": "patient", "other": "patients"}}], "groups": [{"id": "ambulance", "label": "Ambulances", "category": "Medical"}, {"id": "air-ambulance", "label": "Air ambulance", "category": "Medical"}, {"id": "police", "label": "Patrol cars", "category": "Police"}, {"id": "fire", "label": "Fire engines", "category": "Fire and rescue"}]},
+      "einsatz": {"lexicon": {"calls": "Calls", "units": "Units", "noCalls": "No calls waiting", "close": "Close call", "send": "Dispatch", "on-task": "On scene", "at-site": "Handing over"}, "priorities": [{"id": "p1", "label": "Emergency", "code": "P1", "responseTargetS": 480}, {"id": "p2", "label": "Urgent", "code": "P2", "responseTargetS": 720}, {"id": "p3", "label": "Non-urgent", "code": "P3"}], "loadClasses": [{"id": "acute", "label": "Acute", "code": "A", "noun": {"one": "patient", "other": "patients"}}, {"id": "urgent", "label": "Urgent", "code": "U", "noun": {"one": "patient", "other": "patients"}}, {"id": "routine", "label": "Non-urgent", "code": "N", "noun": {"one": "patient", "other": "patients"}}]},
       "weather": {"gridResolution": 7}
     },
     "opens": {"lon": 11.3985, "lat": 59.1275, "zoom": 12.4}

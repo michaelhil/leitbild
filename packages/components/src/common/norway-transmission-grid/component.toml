@@ -1,6 +1,7 @@
 # The Norwegian transmission grid of 132 kV and above as one thing: its buses, lines, generators and loads, at one hour of
 # a winter weekday. For studies of power flow and frequency, not for operating the real grid.
 label = "Norway transmission grid"
+roles = ["power-grid"]
 
 [origin]
 made = "agent"

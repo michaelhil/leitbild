@@ -1,6 +1,7 @@
 # The buildings of one four-loop pressurised water reactor unit, as a conceptual drawing: its machinery, service, turbine
 # and control, and refuelling floors. It stands in its plant. Fictional: a design, not a real unit.
 label = "Buildings of a four-loop pressurised water reactor unit"
+roles = ["site-layout"]
 
 [origin]
 made = "agent"

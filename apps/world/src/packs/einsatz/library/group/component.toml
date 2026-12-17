@@ -1,0 +1,17 @@
+# A group of dispatch units that one desk commands: the units that answer to it, listed under its category, on its side.
+# A person plays a group: the scene's role that plays it commands its units.
+label = "Group"
+roles = ["group"]
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "What a group is, as the dispatch plugin plays it; it states no value of a real organisation."
+
+[properties]
+category = { label = "Heading it is listed under, with related groups" }
+side     = { label = "Side it belongs to" }
+
+[offers]
+category = { property = "category", holds = "text", label = "Heading it is listed under, with related groups" }
+side     = { property = "side", holds = "text", label = "Side it belongs to" }

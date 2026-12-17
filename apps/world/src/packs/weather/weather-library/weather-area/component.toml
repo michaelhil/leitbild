@@ -1,6 +1,7 @@
 # An area over which the weather plugin makes its own weather: an ellipse on the map, its wind, rain and sight changing
 # from its middle to its edge and over time. What it holds is set in a scene, in the plugin's words.
 label = "Weather area"
+roles = ["weather-area"]
 
 [origin]
 made = "agent"

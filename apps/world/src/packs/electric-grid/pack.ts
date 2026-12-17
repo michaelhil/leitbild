@@ -15,6 +15,7 @@ import { gridObservationDeclarationsQuery } from './observation/declarations.ts'
 import { gridObservationReadQuery } from './observation/read.ts'
 import { gridObservationTopologyQuery } from './observation/topology.ts'
 import { describeElectricGridPhysicalTargets } from './physical-targets.ts'
+import { electricGridAnswers } from './form-answers.ts'
 
 export const electricGridPack: WorldPack = {
   inspectionReferences: () => [],
@@ -62,6 +63,7 @@ export const electricGridPack: WorldPack = {
     return sum + gridRecordingSeriesCount(gridModelCatalogEntry(data.model.ref).assetCounts, profileId)
   }, 0) },
   scenario: electricGridScenarioSupport,
+  answers: electricGridAnswers,
   observation: {
     categories: ['electric-grids'], declarations: gridObservationDeclarationsQuery.capability.id, read: gridObservationReadQuery.capability.id,
     topology: { family: 'network', capability: gridObservationTopologyQuery.capability.id },

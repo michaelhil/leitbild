@@ -24,7 +24,8 @@ export type Things = Readonly<Record<string, Thing>>
 export interface Link { readonly a: End; readonly b: End; readonly by?: string; readonly via?: readonly string[] }
 /** A component with settings under a name: a blue ambulance. Here it is this scene's own; kept in a project it reads the same. */
 export interface Kept { readonly is: string; readonly label?: string; readonly set?: Settings }
-/** "sees": everything, or the sides it names. "plays": it is several roles under one name, for one person who plays them all. */
+/** "sees": everything, or the sides it names. "plays": it is several roles, or things a person may play (a crew), under one
+ *  name, for one person who plays them all. */
 export interface Role { readonly label: string; readonly class?: string; readonly sees?: 'all' | readonly string[]; readonly plays?: readonly string[] }
 export interface Side { readonly label: string; readonly colour: string }
 /** What changes of a thing; a setting that becomes null is the component's own again. */
@@ -89,8 +90,8 @@ export interface Answers {
   /** What is wrong with a condition, or with a plugin's rules; undefined when nothing is. */
   readonly condition?: (name: string, value: Value) => string | undefined
   readonly rules?: (plugin: string, value: Settings) => string | undefined
-  /** Whether a plugin brings a role of this name (a group's own). */
-  readonly role?: (id: string) => boolean
+  /** Whether a person may play a thing of this component, as a role plays another: a crew that commands units, say. */
+  readonly role?: (is: string) => boolean
 }
 
 export const isRef = (x: unknown): x is Ref => isObj(x) && str(x.to) && Object.keys(x).every(k => k === 'to' || (k === 'view' && str(x.view)))
@@ -227,12 +228,14 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
   })
   named('sides', (_, x, where) => { words(x, ['label', 'colour'], where); if (!str(x.label) || !str(x.colour)) add('bad-shape', where, 'a side has a label and a colour') })
   const sides = isObj(raw.sides) ? raw.sides : {}, roles = isObj(raw.roles) ? raw.roles : {}
+  // A role plays other roles of the scene, or things a person may play.
+  const played = (r: string) => { const is = there.get(r); return is !== undefined && (!app.role || app.role(component(is))) }
   named('roles', (id, x, where) => {
     words(x, ['label', 'class', 'sees', 'plays'], where)
     if (!str(x.label)) add('bad-shape', where, 'a role has a label')
     if ((x.sees === undefined) === (x.plays === undefined)) add('bad-shape', where, 'a role says what it sees, or which roles it plays')
     if (x.sees !== undefined && x.sees !== 'all' && !(Array.isArray(x.sees) && x.sees.every((s: unknown) => str(s) && has(sides, s)))) add('no-side', where, 'sees is "all" or a list of sides of this scene')
-    if (x.plays !== undefined && !(Array.isArray(x.plays) && x.plays.length && x.plays.every((r: unknown) => str(r) && r !== id && (has(roles, r) || !app.role || app.role(r))))) add('no-role', where, 'plays is a list of other roles')
+    if (x.plays !== undefined && !(Array.isArray(x.plays) && x.plays.length && x.plays.every((r: unknown) => str(r) && r !== id && (has(roles, r) || played(r))))) add('no-role', where, 'plays is a list of other roles, or of things a person may play')
   })
   named('rules', (id, x, where) => { points(x, where); const wrong = app.rules?.(id, x as Settings); if (wrong) add('bad-rules', where, wrong) })
   // A thing an event brings may be told something by a later one, so events are read in the order they happen.

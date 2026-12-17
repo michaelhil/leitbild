@@ -1,6 +1,7 @@
 # The shared site of a four-unit pressurised water reactor station: the buildings the units share, the administration and
 # the 420 kV switchyard. It names the grid and the units it joins. Fictional: a design, not a real site.
 label = "Shared campus and switchyard of a four-unit station"
+roles = ["site-layout"]
 
 [origin]
 made = "agent"

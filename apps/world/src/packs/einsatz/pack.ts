@@ -4,6 +4,7 @@ import { einsatzAuthoring } from './authoring.ts'
 import { einsatzGuidance } from './capabilities.ts'
 import { einsatzConfigSchema } from './config-validation.ts'
 import { einsatzScenarioRoles } from './groups.ts'
+import { einsatzAnswers } from './form-answers.ts'
 import { createDroneObservationHandler } from './interactions/drone-observation.ts'
 import { dispatchLibraryRoot, publishEinsatzConfig } from './library.ts'
 import { validateEinsatzScenarioConfig } from './scenario-config.ts'
@@ -34,6 +35,7 @@ export const einsatzPack: WorldPack = {
   scenarioConfigSchema: einsatzConfigSchema,
   publishScenarioConfig: publishEinsatzConfig,
   components: [dispatchLibraryRoot],
+  answers: einsatzAnswers,
   authoring: einsatzAuthoring,
   knowledge: { wikiRefs: [{ name: 'Einsatz knowledge', url: '/wiki?path=world%2Fpacks%2Feinsatz%2Findex.md' }], guidance: einsatzGuidance },
   roleAware: true,

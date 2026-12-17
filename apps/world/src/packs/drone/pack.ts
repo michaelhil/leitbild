@@ -2,6 +2,7 @@ import type { WorldPack } from '../../core/packs/protocol.ts'
 import { dronePackConfigSchema } from './config.ts'
 import { createDroneAttackInteractionHandler } from './interactions.ts'
 import { defaultDroneVehicleModels, dronePackDataSchema } from './model.ts'
+import { droneAnswers } from './form-answers.ts'
 import { droneScenarioSupport } from './scenario.ts'
 import { dronePackView } from './ui-pack.ts'
 
@@ -48,4 +49,5 @@ export const dronePack: WorldPack = {
   knowledge: { wikiRefs: [{ name: 'Drone knowledge', url: '/wiki?path=world%2Fpacks%2Fdrone%2Findex.md' }] },
   interactions: { handlers: [createDroneAttackInteractionHandler()] },
   scenario: droneScenarioSupport,
+  answers: droneAnswers,
 }

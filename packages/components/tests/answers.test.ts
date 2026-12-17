@@ -17,13 +17,15 @@ const lib = library({
   },
   truck: { label: 'Truck', properties: { payload: { value: '500 kg', allowed: [100, 2000], label: 'Payload' } }, offers: { payload: { property: 'payload' } } },
   board: { label: 'Board', offers: { left: { holds: 'thing' } } },
+  crew: { label: 'Crew', roles: ['crew'] },
 })
 /** A program's plugins: one adds a lamp to everything and owns the light; the other plays trucks. */
 const lamps: Plugin = { id: 'lamps', words: () => ({ light: { holds: 'table' } }), conditions: { light: { holds: 'table' } } }
 const yard: Plugin = {
   id: 'yard', words: is => is === 'truck' ? { side: { values: ['blue', 'red'] } } : undefined, conditions: { weather: { holds: 'table' } }, roles: ['crew'],
   whole: (is, set) => is === 'truck' && set.side === 'red' && (set.payload as number) > 500 ? 'a red truck carries 500 kg at most' : undefined,
-  tells: is => is === 'truck' ? ['go', 'stop'] : undefined, pluginTells: ['close-road'],
+  // asked by the roles of the component and its bases, as well as by its name
+  tells: (is, roles) => is === 'truck' ? ['go', 'stop'] : roles.includes('crew') ? ['stand-down'] : undefined, pluginTells: ['close-road'],
 }
 const app = answers(lib, [lamps, yard])
 
@@ -58,8 +60,9 @@ test('a scene is checked with them', () => {
       'desk-1': { is: 'desk', at: { pos: [0, 0, 0] }, set: { top: 0.8, finish: 'dark', light: { on: true } } },
       'truck-1': { is: 'truck', at: { pos: [9, 0, 0] }, set: { side: 'red', payload: 400 } },
       board: { is: 'board', set: { left: { to: 'desk-1', view: 'S_left' } } },
+      'crew-1': { is: 'crew' },
     },
-    roles: { driver: { label: 'Driver', sees: 'all' }, both: { label: 'Driver and crew', plays: ['driver', 'crew'] } },
+    roles: { driver: { label: 'Driver', sees: 'all' }, both: { label: 'Driver and crew', plays: ['driver', 'crew-1'] } },
     events: { start: { at: 10, do: [{ tell: 'go', to: 'truck-1' }, { tell: 'close-road', by: 'yard' }] } },
     rules: { yard: {} },
   }
@@ -73,7 +76,10 @@ test('a scene is checked with them', () => {
   expect(thing('board', { is: 'board', set: { left: { to: 'desk-1', view: 'S_middle' } } })).toEqual(['no-view parts.board.set'])
   expect(codes({ conditions: { fog: 1, weather: 3 } })).toEqual(['bad-condition conditions.fog', 'bad-condition conditions.weather'])
   expect(codes({ rules: { nobody: {} } })).toEqual(['bad-rules rules.nobody'])
+  // a role plays other roles, or things a person may play: a crew, not a truck
   expect(codes({ roles: { ...scene.roles, two: { label: 'Two', plays: ['pilot'] } } })).toEqual(['no-role roles.two'])
+  expect(codes({ roles: { ...scene.roles, two: { label: 'Two', plays: ['truck-1'] } } })).toEqual(['no-role roles.two'])
+  expect(app.tells!('crew')).toEqual(['stand-down'])
   expect(codes({ events: { start: { at: 10, do: [{ tell: 'fly', to: 'truck-1' }, { tell: 'open-road', by: 'yard' }] } } })).toEqual(['cannot-be-told events.start', 'cannot-be-told events.start'])
   expect(codes({ connections: { cord: { a: { part: 'desk-1', port: 'power#3' }, b: { part: 'desk-1', port: 'power#1' } } } })).toEqual(['bad-socket connections.cord'])
 })

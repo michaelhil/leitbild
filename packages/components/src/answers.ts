@@ -14,17 +14,19 @@ import { body, type Body } from './sections.ts'
 export interface Plugin {
   /** Its name, as a scene's rules and an order's "by" name it. */
   readonly id: string
-  /** The words it adds to the settings of a component (a side, a lamp, what a screen shows); none when undefined. */
-  readonly words?: (is: string) => Readonly<Record<string, Offered>> | undefined
+  /** The words it adds to the settings of a component (a side, a lamp, what a screen shows); none when undefined. `roles`
+   *  are the component's roles and its bases', here and below. */
+  readonly words?: (is: string, roles: readonly string[]) => Readonly<Record<string, Offered>> | undefined
   /** The conditions of a scene it owns (weather, light), each written as a setting is. */
   readonly conditions?: Readonly<Record<string, Offered>>
   /** What is wrong with all the settings of a thing of a component taken together, once each is right by itself. */
-  readonly whole?: (is: string, set: Settings) => string | undefined
+  readonly whole?: (is: string, set: Settings, roles: readonly string[]) => string | undefined
   /** What a thing of a component can be told. */
-  readonly tells?: (is: string) => readonly string[] | undefined
+  readonly tells?: (is: string, roles: readonly string[]) => readonly string[] | undefined
   /** What the plugin itself can be told: an event's "tell" that names it by "by". */
   readonly pluginTells?: readonly string[]
-  /** The roles it brings, which a scene's role may play. */
+  /** The roles of the components whose things a person may play, as a scene's role plays another: a crew that commands
+   *  units, say. */
   readonly roles?: readonly string[]
   /** The roles it plays, and what it calls a thing of each: one word for "this role is mine", for plugins and engines
    *  alike. */
@@ -59,8 +61,10 @@ export function answers(library: Library, given: readonly Plugin[] = []): Answer
   /** The component of a name it has, or of an earlier one (names.ts, successor). */
   const types = Object.fromEntries([...library.comps].map(([id, c]) => [id, c.was ?? []])), named = (is: string) => comp(successor(types, is) ?? is)
   const plugin = (p: Plugin) => `the plugin ${p.id}`
+  /** The roles of a component and its bases. */
+  const roles = (is: string): string[] => { const c = comp(is); return c ? [...new Set(lineage(library, c).flatMap(x => x.roles))] : [] }
   for (const [id, c] of library.comps) {
-    const j = joined({ [id]: offers(library, c, of(c).frames).settings, ...Object.fromEntries(plugins.map(p => [plugin(p), p.words?.(id) ?? {}])) })
+    const j = joined({ [id]: offers(library, c, of(c).frames).settings, ...Object.fromEntries(plugins.map(p => [plugin(p), p.words?.(id, roles(id)) ?? {}])) })
     settings.set(id, j.settings); findings.push(...j.findings)
   }
   const conditions = joined(Object.fromEntries(plugins.map(p => [plugin(p), p.conditions ?? {}])))
@@ -71,11 +75,11 @@ export function answers(library: Library, given: readonly Plugin[] = []): Answer
     views: is => { const c = comp(is); return c && Object.keys(of(c).frames) },
     names: is => { const c = named(is); return c && names(library, c) },
     settings: is => settings.get(is),
-    whole: (is, set) => plugins.map(p => p.whole?.(is, set)).find(why => !!why),
-    tells: is => [...new Set(plugins.flatMap(p => p.tells?.(is) ?? []))],
+    whole: (is, set) => plugins.map(p => p.whole?.(is, set, roles(is))).find(why => !!why),
+    tells: is => [...new Set(plugins.flatMap(p => p.tells?.(is, roles(is)) ?? []))],
     pluginTells: id => plugins.find(p => p.id === id)?.pluginTells ?? [],
     condition: (name, value) => has(conditions.settings, name) ? misfit(conditions.settings[name]!, value) : 'no plugin here owns this condition',
     rules: id => ids.has(id) ? undefined : 'there is no plugin of this name here',
-    role: id => plugins.some(p => p.roles?.includes(id)),
+    role: is => roles(is).some(r => plugins.some(p => p.roles?.includes(r))),
   }
 }

@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import type { PackScenarioAuthoringField,WorldPack } from '../../core/packs/protocol.ts'
 import { precipitationTypeSchema, weatherKeyframeSchema, weatherPackConfigSchema, weatherPackDataSchema } from './model.ts'
 import { weatherQuantities, weatherRecordingProfiles } from './quantities.ts'
+import { weatherAnswers } from './form-answers.ts'
 import { weatherScenarioSupport } from './scenario.ts'
 import { areaDefault, weatherDataOf, weatherPackView } from './ui-pack.ts'
 
@@ -123,4 +124,5 @@ export const weatherPack: WorldPack = {
   // The runtime's Capabilities (observation/), named here so the main app never loads them; assembly checks they exist.
   observation: { categories: ['weather'], declarations: 'world.weather.observation.declarations', read: 'world.weather.observation.read' },
   components: [join(import.meta.dir, 'weather-library')],
+  answers: weatherAnswers,
 }

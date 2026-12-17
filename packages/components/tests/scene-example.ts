@@ -2,7 +2,7 @@
 import { type Answers, type Offer, type Offered, type Scene } from '../src/index.ts'
 
 const none: Offer = { frames: {}, ports: {} }, ports = (p: Record<string, { count: number }>): Offer => ({ frames: {}, ports: p })
-const LIBRARY: Record<string, Offer> = { desk: ports({ power: { count: 2 } }), plant: ports({ out: { count: 1 } }), grid: ports({ in: { count: 1 } }), board: ports({ feed: { count: 4 } }), room: none, wall: none, door: none, building: none, ambulance: none, call: none, tray: none, screen: none, loader: none, heap: none, dispatcher: none }
+const LIBRARY: Record<string, Offer> = { desk: ports({ power: { count: 2 } }), plant: ports({ out: { count: 1 } }), grid: ports({ in: { count: 1 } }), board: ports({ feed: { count: 4 } }), room: none, wall: none, door: none, building: none, ambulance: none, call: none, tray: none, screen: none, loader: none, heap: none, desk-crew: none }
 const SETTINGS: Record<string, Record<string, Offered>> = { ambulance: { colour: { values: ['yellow', 'blue'] }, crew: { allowed: [1, 4] } } }
 const TOLD: Record<string, string[]> = { ambulance: ['drive'], loader: ['dig'] }
 export const quarry: Scene = {
@@ -11,7 +11,7 @@ export const quarry: Scene = {
   events: { shift: { at: 40, do: [{ tell: 'dig', to: 'loader-a' }] }, late: { at: 900, do: [{ remove: ['heap'] }] } },
 }
 export const app: Answers = {
-  offer: is => LIBRARY[is], once: is => is !== 'board', settings: is => SETTINGS[is], tells: is => TOLD[is] ?? [], pluginTells: id => id === 'weather' ? ['clear-up'] : [], scene: is => is === 'quarry' ? quarry : undefined, role: id => id === 'group:ems',
+  offer: is => LIBRARY[is], once: is => is !== 'board', settings: is => SETTINGS[is], tells: is => TOLD[is] ?? [], pluginTells: id => id === 'weather' ? ['clear-up'] : [], scene: is => is === 'quarry' ? quarry : undefined, role: is => is === 'desk-crew',
   condition: (name, v) => name === 'light' || (name === 'weather' && typeof v === 'object') ? undefined : 'no plugin here knows this condition', rules: p => p === 'fieldwork' ? undefined : 'no plugin here has this name',
 }
 export const halden: Scene = {
@@ -22,10 +22,11 @@ export const halden: Scene = {
     'ambulance-1': { is: 'blue-ambulance', at: { lon: 11.39, lat: 59.12 }, set: { crew: 3 } },
     quarry: { is: 'quarry', at: { lon: 11.42, lat: 59.04, turn: 90 } },
     wall: { is: 'screen', set: { left: { to: 'unit-2', view: 'alarms' }, right: { to: 'quarry/loader-a' } } },
+    ems: { is: 'desk-crew', label: 'Ambulance desk' },
   },
   types: { 'blue-ambulance': { is: 'ambulance', label: 'Blue ambulance', set: { colour: 'blue', crew: 2 } } },
   connections: { line: { a: { part: 'unit-2', port: 'out' }, b: { part: 'grid', port: 'in' }, by: 'electrical' } },
-  sides: { blue: { label: 'Blue', colour: '#2563eb' } }, roles: { controller: { label: 'Controller', class: 'controller', sees: 'all' }, driver: { label: 'Driver', sees: ['blue'] }, one: { label: 'One person', plays: ['driver', 'group:ems'] } },
+  sides: { blue: { label: 'Blue', colour: '#2563eb' } }, roles: { controller: { label: 'Controller', class: 'controller', sees: 'all' }, driver: { label: 'Driver', sees: ['blue'] }, one: { label: 'One person', plays: ['driver', 'ems'] } },
   events: {
     answer: { at: 60, do: [{ tell: 'drive', to: 'ambulance-1', with: { call: { to: 'c-1' } } }, { alter: { 'c-1': { set: { priority: 'P1' } } } }, { tell: 'clear-up', by: 'weather' }] },
     call: { at: 30, label: 'A call', do: [{ add: { 'c-1': { is: 'call', at: { lon: 11.375, lat: 59.118 } } } }, { tell: 'dig', to: 'quarry/loader-a' }] },
