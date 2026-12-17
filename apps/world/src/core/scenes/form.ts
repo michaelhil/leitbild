@@ -176,8 +176,12 @@ export function toScene(s: Raw, given: FormGiven): { arranged: Scene; texts: Tex
   // A unit's building stands in its plant; the campus stands in the scene and names the things it joins.
   for (const { id, label, design, members, bearing } of pack('physical-layout')?.items ?? []) {
     if (bearing !== 0) throw new Error(`${id}: a turned drawing`)
-    if (design.id === BUILDING) parts[members.unit]!.parts = { [id]: { is: BUILDING, label } }
-    else place(id, { is: design.id, label, set: { joins: Object.fromEntries(Object.entries(members).map(([k, to]) => [k, { to }])) } })
+    if (design.id === BUILDING) {
+      // A unit has one building: a second drawing of it is refused, naming the unit and the building it has.
+      const unit: Raw = parts[members.unit]!, held = Object.keys(unit.parts ?? {}).find(k => unit.parts[k].is === BUILDING)
+      if (held !== undefined) throw new Error(`${id}: ${members.unit} has its building already, ${held}`)
+      unit.parts = { ...unit.parts, [id]: { is: BUILDING, label } }
+    } else place(id, { is: design.id, label, set: { joins: Object.fromEntries(Object.entries(members).map(([k, to]) => [k, { to }])) } })
   }
   const says: Raw[] = [], events: Record<string, Happening> = {}
   for (const cue of s.timeline?.cues ?? []) {

@@ -120,8 +120,8 @@ describe('Full PWR and shared campus admission', () => {
     const duplicated = source()
     const items = duplicated.packs.find(pack => pack.id === 'physical-layout')!.items
     items.push({ ...structuredClone(items.find(item => item.id === 'layout:halden-1')!), id: objectIdSchema.parse('layout:duplicate-unit-1') })
-    // A unit's building stands in its plant, one to a unit, so the scene cannot hold a second and refuses it as it is saved.
-    await expect(compile(duplicated)).rejects.toThrow('This scene cannot be saved yet: packs.physical-layout.items.layout:halden-1: the form has no place for it')
+    // A unit's building stands in its plant, one to a unit: a second is refused as the scene is saved, naming both.
+    await expect(compile(duplicated)).rejects.toThrow('This scene cannot be saved yet: layout:duplicate-unit-1: plant:halden-1 has its building already, layout:halden-1')
     const shifted = source()
     shifted.packs.find(pack => pack.id === 'process-plant')!.items[0]!.location = [11.470001, 59.087]
     await expect(compile(shifted)).rejects.toThrow('Physical layout dependency mismatch')
