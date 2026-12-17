@@ -18,6 +18,7 @@ import {
   workspaceSubjectReferenceSchema,
   type ModuleResourceDescriptor,
   type WorkspaceId,
+  relativeUiPathSchema,
 } from '@leitbild/contracts'
 import { createModuleCapabilityRegistry } from '@leitbild/module-runtime'
 import { asAIAgent } from '../agents/shared.ts'
@@ -108,7 +109,7 @@ const setRoomScopeInputSchema = z.object({
 }).strict()
 const assistantOpenResultSchema = z.object({
   resource: workspaceResourceReferenceSchema,
-  uiPath: z.string().min(1),
+  uiPath: relativeUiPathSchema,
   reused: z.boolean(),
 }).strict()
 const ROOM_DEFINITION_TYPE = 'agents.room-definition'

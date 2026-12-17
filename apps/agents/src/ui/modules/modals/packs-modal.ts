@@ -1,12 +1,14 @@
 // Settings > Packs modal — list of installed packs + install flow.
-// Reuses renderers from packs-panel.ts.
+// Reuses renderers from packs-panel.ts. Where shared changes are closed (shared-changes.ts) there is no install.
 
 import { createModal, createButton } from '../modals/detail-modal.ts'
 import { renderPacksInto, promptInstall } from '../panels/packs-panel.ts'
 import { icon } from '../icon.ts'
+import { sharedChangesNotice, sharedChangesOpen } from '../shared-changes.ts'
 
 export const openPacksModal = async (): Promise<void> => {
-  const modal = createModal({ title: 'Packs', width: 'max-w-2xl' })
+  const open = await sharedChangesOpen()
+  const modal = createModal({ title: 'Packs', width: 'max-w-2xl', notice: open ? undefined : sharedChangesNotice() })
   document.body.appendChild(modal.overlay)
 
   // Install button in the modal header. createModal no longer adds an ×
@@ -22,7 +24,7 @@ export const openPacksModal = async (): Promise<void> => {
       await renderPacksInto(listEl)
     },
   })
-  modal.header.appendChild(installBtn)
+  if (open) modal.header.appendChild(installBtn)
 
   const listEl = document.createElement('div')
   listEl.className = '-mx-6 -my-4'

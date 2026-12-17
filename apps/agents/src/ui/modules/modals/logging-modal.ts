@@ -4,9 +4,11 @@
 
 import { createModal } from '../modals/detail-modal.ts'
 import { renderLoggingInto } from '../panels/logging-panel.ts'
+import { sharedChangesNotice, sharedChangesOpen } from '../shared-changes.ts'
 
-export const openLoggingModal = (): void => {
-  const modal = createModal({ title: 'Logging', width: 'max-w-2xl' })
+export const openLoggingModal = async (): Promise<void> => {
+  const open = await sharedChangesOpen()
+  const modal = createModal({ title: 'Logging', width: 'max-w-2xl', notice: open ? undefined : sharedChangesNotice() })
   document.body.appendChild(modal.overlay)
 
   const { stop } = renderLoggingInto(modal.scrollBody)

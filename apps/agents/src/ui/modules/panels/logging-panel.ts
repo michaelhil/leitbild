@@ -1,5 +1,8 @@
 import { apiFetch } from "../api-client.ts"
 import { showToast } from '../toast.ts'
+import { sharedChangesOpen } from '../shared-changes.ts'
+
+// Where shared changes are closed (shared-changes.ts) the panel shows the state as text.
 
 interface LoggingState {
   enabled: boolean
@@ -48,9 +51,30 @@ const escapeHtml = (s: string): string =>
 const escapeAttr = (s: string): string =>
   escapeHtml(s).replace(/"/g, '&quot;')
 
-const renderPanel = (panel: HTMLElement, refresh: () => Promise<void>, state: LoggingState | null): void => {
+const renderPanel = (panel: HTMLElement, refresh: () => Promise<void>, state: LoggingState | null, open: boolean): void => {
   if (!state) {
     panel.innerHTML = '<div class="text-text-muted">Logging state unavailable.</div>'
+    return
+  }
+
+  const stats = `
+      <div class="pt-2 border-t border-border space-y-1 text-text-subtle">
+        <div>Current file: <span class="text-text font-mono break-all">${state.currentFile ? escapeHtml(state.currentFile) : '—'}</span></div>
+        <div>Events written: <span class="text-text">${state.stats.eventCount}</span> · queued: <span class="text-text">${state.stats.queuedCount}</span> · dropped: <span class="${state.stats.droppedCount > 0 ? 'text-warning' : 'text-text'}">${state.stats.droppedCount}</span></div>
+        <div>File size: <span class="text-text">${fmtBytes(state.stats.currentFileBytes)}</span></div>
+      </div>`
+
+  if (!open) {
+    panel.innerHTML = `
+    <div class="space-y-3 text-xs">
+      <div class="space-y-1 text-text-subtle">
+        <div>Recording: <span class="text-text">${state.enabled ? 'on' : 'off'}</span></div>
+        <div>Session id: <span class="text-text">${escapeHtml(state.sessionId)}</span></div>
+        <div>Output directory: <span class="text-text font-mono break-all">${escapeHtml(state.dir)}</span></div>
+        <div>Kind filter: <span class="text-text font-mono">${escapeHtml(state.kinds.join(', '))}</span></div>
+      </div>${stats}
+    </div>
+  `
     return
   }
 
@@ -87,11 +111,7 @@ const renderPanel = (panel: HTMLElement, refresh: () => Promise<void>, state: Lo
         </div>
       </div>
 
-      <div class="pt-2 border-t border-border space-y-1 text-text-subtle">
-        <div>Current file: <span class="text-text font-mono break-all">${state.currentFile ? escapeHtml(state.currentFile) : '—'}</span></div>
-        <div>Events written: <span class="text-text">${state.stats.eventCount}</span> · queued: <span class="text-text">${state.stats.queuedCount}</span> · dropped: <span class="${state.stats.droppedCount > 0 ? 'text-warning' : 'text-text'}">${state.stats.droppedCount}</span></div>
-        <div>File size: <span class="text-text">${fmtBytes(state.stats.currentFileBytes)}</span></div>
-      </div>
+${stats}
     </div>
   `
 
@@ -149,9 +169,9 @@ export const renderLoggingInto = (panel: HTMLElement): { stop: () => void } => {
   let disposed = false
   const refresh = async (): Promise<void> => {
     if (disposed || !panel.isConnected) { stop(); return }
-    const state = await fetchState()
+    const [state, open] = await Promise.all([fetchState(), sharedChangesOpen()])
     if (disposed || !panel.isConnected) return
-    renderPanel(panel, refresh, state)
+    renderPanel(panel, refresh, state, open)
   }
   const timer = setInterval(() => { if (!document.hidden) void refresh() }, 5_000)
   const stop = (): void => { disposed = true; clearInterval(timer) }

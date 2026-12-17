@@ -1,19 +1,13 @@
 import { apiFetch } from "../api-client.ts"
-// Skill inspector + editor.
+// Skill inspector + editor for Settings > Skills: renderSkillDetailInto(body, footer, {skillName, onDone})
+// populates the page's containers. Where shared changes are closed (shared-changes.ts) it only shows the skill,
+// with no buttons (the page carries the shared notice). A save or retirement the server refuses says nothing of success.
 //
-// Two entry points:
-//   - openSkillDetailModal(name?, onDone?)  — standalone modal (create a new
-//                                             skill if name is undefined)
-//   - renderSkillDetailInto(body, footer, {skillName, onDone})
-//                                           — populate existing containers
-//                                             (used by Settings > Skills)
-//
-// Bundled-tool pills close the host and defer tool-detail rendering to the
-// caller via onPillClick so the host can decide how to surface the tool
-// (standalone modal or replace the current detail pane).
+// Bundled-tool pills defer tool-detail rendering to the caller via onPillClick so the host can decide how to
+// surface the tool (standalone modal or replace the current detail pane).
 
 import {
-  createModal, createSectionLabel,
+  createSectionLabel,
   createButton, setButtonPending,
   createInput, createTextarea,
 } from '../modals/detail-modal.ts'
@@ -25,11 +19,11 @@ export interface RenderSkillDetailOptions {
   readonly onDone?: () => void           // called after save/delete
   readonly onPillClick?: (toolName: string) => void  // bundled-tool pill click
   readonly closeHost?: () => void        // dismiss the containing modal
+  readonly readOnly?: boolean            // shared changes closed: show the skill, change nothing
 }
 
 // Render the full skill editor into `body` (scrollable content) + `footer`
-// (button row). Used by both the standalone modal and the Settings > Skills
-// master-detail view.
+// (button row), as the Settings > Skills master-detail view shows it.
 export const renderSkillDetailInto = (
   body: HTMLElement,
   footer: HTMLElement,
@@ -37,7 +31,7 @@ export const renderSkillDetailInto = (
 ): void => {
   body.innerHTML = ''
   footer.innerHTML = ''
-  const { skillName, onDone, onPillClick, closeHost } = opts
+  const { skillName, onDone, onPillClick, closeHost, readOnly = false } = opts
   const isNew = !skillName
 
   const nameInput = createInput({ placeholder: 'skill-name', disabled: !isNew, mono: true })
@@ -52,6 +46,10 @@ export const renderSkillDetailInto = (
   body.appendChild(descInput)
   body.appendChild(createSectionLabel('Prompt'))
   body.appendChild(bodyArea)
+  if (readOnly) {
+    descInput.readOnly = true
+    bodyArea.readOnly = true
+  }
 
   let toolsContainer: HTMLDivElement | null = null
   if (!isNew) {
@@ -77,7 +75,7 @@ export const renderSkillDetailInto = (
           body: `Retire skill "${skillName}"? New calls stop using its contributions. Its source files are retained.`,
           confirmLabel: 'Retire',
         }))) return
-        await safeFetch(`/skills/${encodeURIComponent(skillName)}`, { method: 'DELETE' })
+        if (!(await safeFetch(`/skills/${encodeURIComponent(skillName)}`, { method: 'DELETE' }))) return
         onDone?.()
       },
     })
@@ -116,10 +114,11 @@ export const renderSkillDetailInto = (
       })
       if (!ok) return
     } else {
-      await safeFetch(`/skills/${encodeURIComponent(skillName)}`, {
+      const ok = await safeFetch(`/skills/${encodeURIComponent(skillName)}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ description: descInput.value, body: bodyArea.value }),
       })
+      if (!ok) return
     }
     savedDesc = descInput.value
     savedBody = bodyArea.value
@@ -129,14 +128,14 @@ export const renderSkillDetailInto = (
   }
 
   btnRow.appendChild(saveBtn)
-  footer.appendChild(btnRow)
+  if (!readOnly) footer.appendChild(btnRow)
 
   if (!isNew && toolsContainer) {
     apiFetch(`/skills/${encodeURIComponent(skillName)}`)
       .then(r => r.ok ? r.json() : null)
       .then((data: { description?: string; body?: string; tools?: string[]; editable?: boolean; owner?: { kind: string; id?: string } } | null) => {
         if (!data) return
-        if (data.editable === false) {
+        if (data.editable === false && !readOnly) {
           descInput.readOnly = true
           bodyArea.readOnly = true
           btnRow.hidden = true
@@ -177,15 +176,4 @@ export const renderSkillDetailInto = (
       })
       .catch(() => {})
   }
-}
-
-export const openSkillDetailModal = (skillName?: string, onDone?: () => void): void => {
-  const isNew = !skillName
-  const modal = createModal({ title: isNew ? 'Create Skill' : skillName, width: 'max-w-2xl' })
-  document.body.appendChild(modal.overlay)
-  renderSkillDetailInto(modal.scrollBody, modal.footer, {
-    skillName,
-    onDone,
-    closeHost: modal.close,
-  })
 }

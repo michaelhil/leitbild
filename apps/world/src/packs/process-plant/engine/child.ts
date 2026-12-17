@@ -7,6 +7,7 @@ import {
   type Ld01UnitOp,
   type Ld01UnitReply,
 } from './protocol.ts'
+import { expendableChild } from '@leitbild/module-runtime'
 
 // One `ld01-unit` child process over its stdin/stdout pipes (shell design §1, platform design §4 option i).
 // One request is in flight at a time; nothing is retried. A child that exits other than by CLOSE, writes
@@ -50,7 +51,7 @@ export const spawnLd01UnitChild = (config: {
   readonly onFailure?: (cause: string) => void
 }): Ld01UnitChild => {
   if (config.command.length === 0) throw new Error('ld01-unit command is empty')
-  const proc = Bun.spawn([...config.command], { stdin: 'pipe', stdout: 'pipe', stderr: 'pipe' })
+  const proc = Bun.spawn(expendableChild(config.command), { stdin: 'pipe', stdout: 'pipe', stderr: 'pipe' })
   const reader = createLd01UnitReplyReader()
   const stderrTail: string[] = []
   let failure: string | null = null

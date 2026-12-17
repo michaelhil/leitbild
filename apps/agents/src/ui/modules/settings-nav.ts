@@ -40,7 +40,7 @@ const openers: Record<SettingsRow, () => Promise<void> | void> = {
   },
   logging: async () => {
     const m = await import('./modals/logging-modal.ts')
-    m.openLoggingModal()
+    await m.openLoggingModal()
   },
   bug: async () => {
     const m = await import('./modals/bug-modal.ts')

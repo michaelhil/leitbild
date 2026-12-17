@@ -9,7 +9,7 @@
 import { json, errorResponse, parseBody } from './helpers.ts'
 import type { RouteEntry } from './types.ts'
 import {
-  loadProviderStore, saveProviderStore, maskKey, STORE_VERSION,
+  loadProviderStore, saveProviderStore, STORE_VERSION,
   type ProvidersFileShape, type StoredCloudEntry,
 } from '../../llm/providers-store.ts'
 import { isLocal } from '../../llm/providers-config.ts'
@@ -191,7 +191,6 @@ export const providersConfigRoutes: RouteEntry[] = [
         requiresRestart,
         provider: {
           name,
-          keyMask: maskKey(updated.apiKey ?? ''),
           enabled: updated.enabled ?? (updated.apiKey ? true : false),
           maxConcurrent: updated.maxConcurrent ?? null,
         },

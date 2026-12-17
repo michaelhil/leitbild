@@ -173,6 +173,7 @@ export interface ModalConfig {
   readonly title: string
   readonly width?: string        // Tailwind max-w class, default 'max-w-lg'
   readonly maxHeight?: string    // CSS value, default '90vh'
+  readonly notice?: HTMLElement  // a fixed line under the title, such as the shared-changes notice
 }
 
 export interface ModalElements {
@@ -269,6 +270,12 @@ export const createModal = (config: ModalConfig): ModalElements => {
   observer.observe(footer, { childList: true })
 
   card.appendChild(header)
+  if (config.notice) {
+    const noticeRow = document.createElement('div')
+    noticeRow.className = 'px-6 py-3 border-b border-border flex-shrink-0'
+    noticeRow.appendChild(config.notice)
+    card.appendChild(noticeRow)
+  }
   card.appendChild(scrollBody)
   card.appendChild(footer)
   overlay.appendChild(card)
@@ -303,6 +310,7 @@ export interface MasterDetailModalConfig {
                                      //   detail content height, or the list column
                                      //   collapses with the flex-1 scrollBody.
   readonly maxHeight?: string        // default '90vh'
+  readonly notice?: HTMLElement      // as ModalConfig.notice
 }
 
 export interface MasterDetailElements extends ModalElements {
@@ -315,6 +323,7 @@ export const createMasterDetailModal = (config: MasterDetailModalConfig): Master
     title: config.title,
     width: config.width ?? 'max-w-4xl',
     maxHeight: config.maxHeight,
+    notice: config.notice,
   })
 
   // Fixed canvas height so the master list has room even when the detail

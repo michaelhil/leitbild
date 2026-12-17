@@ -9,6 +9,7 @@
 
 import { readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { expendableChild } from '@leitbild/module-runtime'
 
 export interface EnsureCssOptions {
   // Path to the UI tree (typically derived from import.meta or process.cwd).
@@ -96,7 +97,7 @@ export const ensureCssBuilt = async (opts: EnsureCssOptions): Promise<boolean> =
 
   console.log(`[css] ${reason} — running one-shot tailwind build...`)
   const cmd = opts.buildCommand ?? DEFAULT_BUILD_COMMAND
-  const child = Bun.spawn([...cmd], {
+  const child = Bun.spawn(expendableChild(cmd), {
     stdout: 'inherit',
     stderr: 'inherit',
     env: process.env,

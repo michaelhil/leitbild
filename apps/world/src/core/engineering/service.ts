@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, open, readdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import type { StorageBudget } from '@leitbild/module-runtime'
+import { expendableChild, type StorageBudget } from '@leitbild/module-runtime'
 import { z } from 'zod'
 import { engineeringContinuationCancelSchema, engineeringContinuationInspectSchema, engineeringContinuationReceiptSchema, engineeringContinuationSubmitSchema, type EngineeringContinuationReceipt } from '@leitbild/contracts'
 import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
@@ -166,7 +166,7 @@ export const createEngineeringService = ({ registry, root, storageBudget }: { re
       const inputPath = join(folder(id), 'input.json'), outputPath = join(folder(id), 'output.json')
       await writeAtomic(inputPath, JSON.stringify({ token: record.token, codeDigest: record.codeDigest, seed, receipt: record.receipt }))
       if (control.cancelled || closed) return
-      const child = Bun.spawn([process.execPath, '--no-env-file', '--no-install', '--no-macros', join(import.meta.dir, '../../engineering-worker.ts'), inputPath, outputPath, scratch], {
+      const child = Bun.spawn(expendableChild([process.execPath, '--no-env-file', '--no-install', '--no-macros', join(import.meta.dir, '../../engineering-worker.ts'), inputPath, outputPath, scratch]), {
         cwd: scratch, env: { LANG: 'C', TZ: 'UTC' }, stdin: 'pipe', stdout: 'ignore', stderr: 'pipe',
       })
       control.child = child

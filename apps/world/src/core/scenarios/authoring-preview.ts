@@ -1,4 +1,4 @@
-import { scenarioEditorSceneSchema } from '@leitbild/contracts'
+import { relativeUiPathSchema, scenarioEditorSceneSchema } from '@leitbild/contracts'
 import { z } from 'zod'
 import { electricalConnectionDefinitionSchema, electricalPortDefinitionSchema, electricalPortsFromObject, geoJsonGeometrySchema, objectIdSchema, type CompiledScenario } from '../model/index.ts'
 import type { WorldPack } from '../packs/protocol.ts'
@@ -8,7 +8,7 @@ import { defaultHistorianLimits } from '../../features/historian/policy.ts'
 export const sceneMadeSchema = z.object({
   scene: scenarioEditorSceneSchema,
   title: z.string().min(1),
-  uiPath: z.string().min(1),
+  uiPath: relativeUiPathSchema,
   digest: z.string().min(1),
 }).strict()
 /** A scene arranged anew: its record's digest, which its next arrange names as seen, and whether it began again at once. */

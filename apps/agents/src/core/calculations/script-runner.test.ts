@@ -164,6 +164,27 @@ describe('bounded engineering scripts', () => {
     }
   }, 9000)
 
+  test('a worker the kernel kills, as it does when memory runs out, fails only its calculation; the next one runs', async () => {
+    const worker = fileURLToPath(new URL('./script-worker.ts', import.meta.url))
+    const pending = run('while(true){}; ({})')
+    let pid: number | undefined
+    const searchDeadline = performance.now() + 2000
+    while (!pid && performance.now() < searchDeadline) {
+      // This process's own child, whatever stage of its start it is in: the pid stays the same through each exec.
+      const text = Bun.spawnSync(['/bin/ps', '-axwwo', 'pid=,ppid=,command=']).stdout.toString()
+      const rows = text.split('\n').map(line => line.trim().split(/\s+/u)).filter(([, ppid]) => Number(ppid) === process.pid)
+        .filter(row => row.join(' ').includes(worker))
+      if (rows.length === 1) pid = Number(rows[0]![0]); else await Bun.sleep(20)
+    }
+    expect(pid).toBeDefined()
+    process.kill(pid!, 'SIGKILL')
+    const result = await pending
+    expect(result.status).toBe('failed')
+    expect(result.error?.code).toBe('worker_exit')
+    expect(result.elapsedMs).toBeLessThan(ENGINEERING_SCRIPT_LIMITS.wallTimeMs)
+    expect((await successful('1+1')).output).toBe(2)
+  }, 9000)
+
   test('refuses excess concurrency explicitly rather than queueing unbounded work', async () => {
     const controller = new AbortController()
     const pending = [0, 1, 2].map(() => runEngineeringScript({ source: 'while(true){}; ({})', input: {}, signal: controller.signal }))

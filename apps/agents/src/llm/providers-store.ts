@@ -161,7 +161,6 @@ export interface MergedProviderEntry {
   readonly source: 'env' | 'stored' | 'none'
   readonly enabled: boolean
   readonly maxConcurrent: number | undefined    // undefined → use default from PROVIDER_PROFILES
-  readonly maskedKey: string                    // safe for UI / logs
   readonly pinnedModels: ReadonlyArray<string>  // [] when none
   readonly baseUrl: string | undefined          // local providers: override of profile baseUrl
   readonly embeddingModel: string | undefined   // model id for /embeddings; '' / undefined → use provider default
@@ -172,12 +171,6 @@ export interface MergedProviders {
   readonly ollama: { readonly enabled: boolean; readonly maxConcurrent: number | undefined }
   // Stored router-order preference (unchanged from the file; env still wins).
   readonly order?: ReadonlyArray<string>
-}
-
-export const maskKey = (key: string): string => {
-  if (!key) return ''
-  if (key.length <= 4) return '•'.repeat(key.length)
-  return `•••${key.slice(-4)}`
 }
 
 export interface MergeOptions {
@@ -236,7 +229,6 @@ export const mergeWithEnv = (
 
     cloud[name] = {
       apiKey, source, enabled, maxConcurrent,
-      maskedKey: maskKey(apiKey),
       pinnedModels: stored?.pinnedModels ?? [],
       baseUrl,
       embeddingModel,

@@ -5,6 +5,7 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { json, errorResponse, parseBody } from './helpers.ts'
+import { sharedChangesOpen } from '../../core/shared-changes.ts'
 import type { RouteEntry } from './types.ts'
 import { authEnabled, buildSessionCookie, issueSession, validateToken, getAuthLimiter } from '../auth.ts'
 
@@ -66,8 +67,9 @@ const readPackageInfo = async (): Promise<SystemInfo> => {
   return cachedInfo
 }
 
+// Whether a page may change what is the same for everybody goes with the version: every page asks once.
 export const systemInfoResponse = async (): Promise<Response> =>
-  json(await readPackageInfo())
+  json({ ...await readPackageInfo(), sharedChangesOpen: sharedChangesOpen() })
 
 export const authResponse = async (req: Request, remoteAddress?: string): Promise<Response> => {
   if (req.method === 'GET') {

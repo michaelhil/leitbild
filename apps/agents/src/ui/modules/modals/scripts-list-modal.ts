@@ -2,10 +2,12 @@ import { apiFetch } from "../api-client.ts"
 // Settings > Scripts modal — master/detail.
 // Left: list of scripts + a "New" button.
 // Right: markdown source editor; server validates on save (line-precise errors).
+// Where shared changes are closed (shared-changes.ts) there is no "New", reload or delete, and a script is only shown.
 
 import { createMasterDetailModal, createButton, createInput } from '../modals/detail-modal.ts'
 import { icon } from '../icon.ts'
 import { showToast } from '../toast.ts'
+import { sharedChangesNotice, sharedChangesOpen } from '../shared-changes.ts'
 
 interface ScriptListItem {
   readonly id: string
@@ -70,7 +72,8 @@ Roles:
 `
 
 export const openScriptsListModal = async (): Promise<void> => {
-  const modal = createMasterDetailModal({ title: 'Scripts' })
+  const open = await sharedChangesOpen()
+  const modal = createMasterDetailModal({ title: 'Scripts', notice: open ? undefined : sharedChangesNotice() })
   document.body.appendChild(modal.overlay)
 
   const headerRow = document.createElement('div')
@@ -94,8 +97,10 @@ export const openScriptsListModal = async (): Promise<void> => {
   const right = document.createElement('div')
   right.style.display = 'flex'
   right.style.gap = '4px'
-  right.appendChild(reloadBtn)
-  right.appendChild(newBtn)
+  if (open) {
+    right.appendChild(reloadBtn)
+    right.appendChild(newBtn)
+  }
   headerRow.appendChild(right)
   modal.master.appendChild(headerRow)
 
@@ -107,7 +112,6 @@ export const openScriptsListModal = async (): Promise<void> => {
 
   const detailInner = document.createElement('div')
   detailInner.className = 'px-4 py-3 flex flex-col h-full'
-  detailInner.innerHTML = '<div class="text-xs text-text-muted">Select a script to edit, or click + to create.</div>'
   modal.detail.appendChild(detailInner)
 
   let catalog: ScriptListItem[] = []
@@ -152,7 +156,7 @@ export const openScriptsListModal = async (): Promise<void> => {
           showToast(document.body, 'Delete failed', { type: 'error', position: 'fixed' })
         }
       }
-      row.appendChild(del)
+      if (open) row.appendChild(del)
       listEl.appendChild(row)
     }
   }
@@ -164,7 +168,9 @@ export const openScriptsListModal = async (): Promise<void> => {
 
   const renderEmpty = (): void => {
     setTitle('Scripts')
-    detailInner.innerHTML = '<div class="text-xs text-text-muted">Select a script to edit, or click + to create.</div>'
+    detailInner.innerHTML = open
+      ? '<div class="text-xs text-text-muted">Select a script to edit, or click + to create.</div>'
+      : '<div class="text-xs text-text-muted">Select a script to read it.</div>'
   }
 
   const renderEditor = (initialName: string, initialSource: string, mode: 'edit' | 'new'): void => {
@@ -172,7 +178,7 @@ export const openScriptsListModal = async (): Promise<void> => {
     const status = document.createElement('div')
     status.className = 'text-xs text-text-muted mb-2'
     status.textContent = mode === 'new' ? 'New script — markdown format (see docs/scripts.md)' : 'Editing — server validates on save'
-    detailInner.appendChild(status)
+    if (open) detailInner.appendChild(status)
 
     const nameRow = document.createElement('div')
     nameRow.className = 'flex items-center gap-2 mb-2'
@@ -195,6 +201,7 @@ export const openScriptsListModal = async (): Promise<void> => {
     ta.style.flex = '1 1 0'
     ta.style.minHeight = '300px'
     ta.value = initialSource
+    ta.readOnly = !open
     detailInner.appendChild(ta)
 
     const errBox = document.createElement('div')
@@ -237,7 +244,7 @@ export const openScriptsListModal = async (): Promise<void> => {
     }
     buttons.appendChild(cancelBtn)
     buttons.appendChild(saveBtn)
-    detailInner.appendChild(buttons)
+    if (open) detailInner.appendChild(buttons)
   }
 
   const selectScript = async (name: string): Promise<void> => {
@@ -263,6 +270,7 @@ export const openScriptsListModal = async (): Promise<void> => {
 
   searchInput.oninput = renderList
   newBtn.onclick = createNew
+  renderEmpty()
   reloadBtn.onclick = async () => {
     await apiFetch('/scripts/reload', { method: 'POST' })
     await loadCatalog()

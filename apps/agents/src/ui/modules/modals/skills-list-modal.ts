@@ -2,6 +2,7 @@ import { apiFetch } from "../api-client.ts"
 // Settings > Skills modal — master/detail.
 // Left: list of skills + a "New" button.
 // Right: full skill editor (reuses skill-detail-modal's shared renderer).
+// Where shared changes are closed (shared-changes.ts) there is no "New" button and every skill is only shown.
 // Clicking a bundled-tool pill in the right pane swaps to tool detail with
 // a back-link.
 
@@ -9,6 +10,7 @@ import { createMasterDetailModal, createButton, createInput } from '../modals/de
 import { renderSkillDetailInto } from '../modals/skill-detail-modal.ts'
 import { renderToolDetailInto } from '../modals/tool-detail-modal.ts'
 import { icon } from '../icon.ts'
+import { sharedChangesNotice, sharedChangesOpen } from '../shared-changes.ts'
 
 interface SkillListItem {
   readonly name: string
@@ -25,7 +27,8 @@ const fetchSkills = async (): Promise<SkillListItem[]> => {
 }
 
 export const openSkillsListModal = async (): Promise<void> => {
-  const modal = createMasterDetailModal({ title: 'Skills' })
+  const open = await sharedChangesOpen()
+  const modal = createMasterDetailModal({ title: 'Skills', notice: open ? undefined : sharedChangesNotice() })
   document.body.appendChild(modal.overlay)
 
   // --- Master (left) — filter + new + list ---
@@ -40,7 +43,7 @@ export const openSkillsListModal = async (): Promise<void> => {
     className: 'icon-btn',
   })
   headerRow.appendChild(searchInput)
-  headerRow.appendChild(newBtn)
+  if (open) headerRow.appendChild(newBtn)
   modal.master.appendChild(headerRow)
 
   const listEl = document.createElement('div')
@@ -52,7 +55,9 @@ export const openSkillsListModal = async (): Promise<void> => {
   // --- Detail (right) — padded body, swapped per selection ---
   const detailInner = document.createElement('div')
   detailInner.className = 'px-6 py-4'
-  detailInner.innerHTML = '<div class="text-xs text-text-muted">Select a skill to edit, or click + to create.</div>'
+  detailInner.innerHTML = open
+    ? '<div class="text-xs text-text-muted">Select a skill to edit, or click + to create.</div>'
+    : '<div class="text-xs text-text-muted">Select a skill to read it.</div>'
   modal.detail.appendChild(detailInner)
 
   // --- State ---
@@ -106,6 +111,7 @@ export const openSkillsListModal = async (): Promise<void> => {
     modal.footer.innerHTML = ''
     renderSkillDetailInto(detailInner, modal.footer, {
       skillName: name,
+      readOnly: !open,
       onDone: () => void loadSkills(),
       closeHost: modal.close,
       onPillClick: (toolName) => void showToolFromSkill(toolName, name),

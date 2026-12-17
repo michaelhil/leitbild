@@ -10,6 +10,7 @@ import {
 export * from './revision-store.ts'
 export * from './operation-scope.ts'
 export * from './storage-budget.ts'
+export * from './expendable-child.ts'
 
 export type CapabilityRegistration<TContext, TResult> = Readonly<{
   descriptor: ModuleCapabilityDescriptorInput
