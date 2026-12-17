@@ -1,0 +1,120 @@
+---
+title: How the data is fused
+tldr: The designed architecture of Norway-wide scenery data: every map source filtered and joined once into one archive, `facts`, with the ground's height pyramid, custom sites and regional layers beside it on the same tiles. The visitor's browser and the server would build everything from those bytes with the same functions.
+status: living
+updated: 2026-12-17
+order: 3
+tags: [geo-data, architecture, data-model, fusion]
+---
+
+# How the data is fused
+
+**Status:** the architecture designed and partly proven on 16–17 December 2026. None of it is built yet; where this page says what something does, it means what it is designed to do. The special words are explained in [start here](overview.md#words-used-here).
+
+## TL;DR
+
+- **Three places:** baked once and served from our host (`facts`, coarse ground, `sites.json`); fetched near the visitor (fine ground); made in the browser and on the server, never stored (everything drawn).
+- **One source of map data:** `facts`. Every source is filtered and merged at the bake. A browser reads one small blob per map tile; nothing is joined or filtered while anyone plays.
+- **Beside it, on the same tiles:** the ground pyramid (far larger, and changing on another rhythm), custom sites and regional layers keyed by id, and the 2-D map, kept apart so 2-D users load nothing extra.
+- **Two grids:** z15 map tiles for storing, and 1 km squares on one national grid for building. Three seam rules make neighbours agree exactly.
+- **One ground and one set of rules** for the picture, the simulation and the 2-D map, equal to the bit in Bun, Chrome and WebKit (*measured*, E; the server, Firefox, Safari itself and phones not yet checked).
+
+## Three places data lives
+
+| Where | What | Why there |
+|---|---|---|
+| **Baked once, served from our host by digest** | `facts` (with the class field inside), coarse ground z0–z12, `sites.json` and site files | These are national, change slowly, and must be the same for every viewer. A file named by its SHA-256 is never changed, only replaced, between plays |
+| **Fetched on demand** | Fine ground z13–z15 from the Mapterhorn CDN; `facts` blobs and ground tiles by range read; photo-made models by digest | Only what lies near the visitor is fetched: about 25 z15 tiles for the first view, 1–2 s of fetching (*estimate* from P1's single-tile timings; no `facts` blob has been fetched yet) |
+| **Made, never stored** | In the visitor's worker: `height()`, road beds, levelled footprints, houses at rule heights, trees by seed, hedges, poles, parked cars, three levels of detail. In the server's scene process: the same, plus cars, people, signals and dug ground | A new look then needs no national rebuild. Stored finished shapes would cost 1.3–2.7 GB for houses alone, rebuilt at every change (*estimate*) |
+
+## One source of map data: facts
+
+`facts` is the project's own internal data API. The owner asked on 16 December: "could we have our own (internal) data api that can provide the right data slice ultra-fast? maybe across data sources?" On 17 December they asked whether to consolidate everything into "a unified single data layer". `facts` is that layer.
+
+**What is joined in, and how:**
+
+| Source | What it adds | How it joins |
+|---|---|---|
+| OpenStreetMap | outlines, ways, land use, furniture | **the base.** Every thing keeps its OSM id |
+| Building register | building type, status, pre-1900 flag | to the OSM outline by building number (`ref:bygningsnr`, on 3.98 of 4.18 million outlines); otherwise the register point inside the outline |
+| N50 | land cover | laid **beneath** OSM's own land use, so it fills only where OSM is blank |
+| SR16 | forest height, crown cover, species | as values on each N50 forest polygon: about 1.5 MB nationally, keeping about a quarter of the height spread (*estimate*) |
+| NVDB | sign plates, signals, crossing plates | each plate joined to the OSM way it faces, with its distance along it; signals one per junction |
+| The class field | a class for every 100 m cell, and one on each building | computed at the bake from OSM and N50 by fixed rules, and stored inside `facts` |
+
+**The rules of the join:**
+1. **OSM is the base; other sources add to it.** A thing that exists in OSM keeps OSM's geometry and id. Other sources add attributes by id, or fill only where OSM has nothing.
+2. **Measured beats rule.** A tagged height or storey count wins. Otherwise a rule gives one, from a small table per building type and class of place. The value is spread by a seed made from the building's id, so every viewer gets the same house.
+3. **Only what a rule reads is kept.** Two sources were dropped on 17 December because no rule read them: SEFRAK and the flight outlines. A field earns its bytes by being read.
+4. **Every source id is kept.** Shared things (a crossing, a sign, a signal) take their ids from the archive: an OSM, NVDB or building number. So the simulation, the record and every viewer name the same thing the same way.
+5. **Joined once, read many times.** No source is opened, joined or filtered while anyone plays. A browser reads one blob per z15 tile, 40–100 kB per km² in a small town (*measured* on Halden).
+
+**Names.** A place found by name (`?place=Halden`) uses a name index of the same edition: written by the same bake from the same OSM extract, its digest named in `facts`' metadata, with no town list of its own. See [data types](data-types.md#the-name-index-a-place-found-by-name).
+
+**Form.** `facts` is one PMTiles archive: one file, read by HTTP range requests, holding one blob per z15 tile. Each blob holds whole ways and a 64 m halo. The archive's metadata holds the ODbL notice and each source's date and checksum. See [data types](data-types.md).
+
+## Beside facts
+
+Some data stays beside `facts` on purpose, on the same tile grid and served the same way (by digest):
+
+| Kept beside | Why not inside `facts` |
+|---|---|
+| **The ground pyramid** (Terrarium heights, z0–z15) | It is a grid of heights, not things. It is far larger: z15 for all of Norway is 50–70 GB, against 0.2–0.4 GB for an edition of `facts` (*estimates*). It also changes on another rhythm: with new laser flights, not monthly map edits |
+| **Custom sites** (`sites.json`, for example the Halden quarry) | Authored by hand or by agents, not baked. A site's mask is applied when data is read, so adding or removing a site changes no archive |
+| **Optional regional layers** (street trees, a city model) | They exist only in some places. Each keys into `facts` by id and is read in "measured beats rule" order. Delete one, and the scene is what it was |
+| **The 2-D map** (its own 1.66 GB archive) | A 2-D map tile carries every layer in it, so 3-D data inside would ride on every 2-D request. The 3-D bake reads the raw OSM extract and never the 2-D tiles. The two share only the extract's checksum, so map, router and world are of one date |
+| **What moves** (cars, people, machines) | Not map data. It lives in the shared world's scenes on the server |
+
+**Why a regional layer leaves no seam:** both sides of its edge use the same rule. One side has an exact input and the other an estimate drawn from the same spread (the same species mix and heights). Holes are filled per thing, never per region, and no region gets a style or code of its own.
+
+## The ground
+
+| Distance from the eye | Zoom, cell at 59–68° N | From |
+|---|---|---|
+| to 1 km | z15, 0.9–1.2 m | Mapterhorn's CDN |
+| 1–3 km | z14, 1.8–2.5 m | CDN |
+| 3–8 km | z13, 3.6–5.0 m | CDN |
+| 8–20 km | z12, 7–10 m | our host |
+| 20 to about 60 km | z11, z10 | our host (the horizon, P6) |
+
+How close this ground is to Kartverket's survey, against the edition it was made from and against today's, is in [measurements](measurements.md#the-grounds-accuracy).
+
+- **One `height()` function** serves the browser, the server and the 2-D map's hill shading. It is extended from Leitbild's sampler.
+- **It takes Web Mercator metres, never degrees in the browser,** and uses only + − × ÷ inside. Chrome rounds `tan` differently in the last bit, so degrees gave different heights at 1,302 of 10,000 points; metres gave 0 differences (*measured*, E). This is the investigation's choice; the final frame of the shared ground function is the architecture session's decision.
+- **Tiles are decoded by our own 190-line WebP decoder, never through a canvas,** read "pixel is area", and sampled bilinearly across tile edges.
+- **The ground under every road bed and building footprint is levelled from `facts`,** by one rule on both sides.
+- **The ground is as old as its flight:** for example Klepp 2016, Aurland 2015, Halden 2022. On 0.8–2.8 % of land it is more than 0.5 m off today's (new buildings, roads and pits) (*measured*, M).
+
+## Two grids: one for storing, one for building
+
+- **Storing:** z15 tiles of the web map (Web Mercator), about 600 m across at 60° N. This is how Mapterhorn serves tiles and how PMTiles indexes them. `facts`, the ground and any later layer use it.
+- **Building:** 1 km squares on one fixed national grid, proposed as UTM zone 33 (the grid of Statistics Norway's and Kartverket's national products). Each square has a 100 m read-only halo and is drawn as 8 × 8 squares of 125 m.
+- **Where they meet:** a build square reads every z15 blob its 1.2 km window touches, keeps each way once by its id, and carries its own 42-number polynomial to Web Mercator, exact to 1.5 × 10⁻⁸ m.
+
+**The three seam rules** (*measured*, P2: 0 of 2,867 houses lost or doubled; 0.000 cm height step along 4 km of seams; a blind reviewer could not tell tiled from whole):
+1. **Every thing has one owner:** the tile that holds its anchor (a house's middle, a tree's cell, a parked car's slot). Neighbours compute it from the halo, but only the owner draws it.
+2. **Nothing depends on the frame.** Measuring and chance use national whole centimetres or metres, and move into the tile's frame only at the end.
+3. **A tile decides only what it fully sees.** Anything reaching past the halo is cut to a fixed reach: a wire runs at most 64 m back.
+
+## The class field: the kind of place
+
+- **What it is:** one class for every 100 m cell of the country, such as town, suburb, industry, farmland, fishing village, cabin, rural or empty. A place's kind (city, town, village, fishing village, farm) is read from its cells. It sets building heights, street profiles, cameras and the drawing kit.
+- **Why stored, not computed in the browser:** computed once over the whole country, every viewer and both sides of a seam agree, and no settlement is cut by a window's edge.
+- **What it reads:**
+  - OSM buildings within 6 km (footprint, kind, shops and amenities);
+  - OSM tags nearby (harbours, piers, coastline, water, wood, farmland, rock …);
+  - N50's fields;
+  - constants copied from Statistics Norway's *method*, not its data: 2.2 people per main building; 200, 1,500 and 50,000 people; gaps of 50 m and 200 m.
+- **What it never reads:** the building register, SR16, and every Statistics Norway field. Statistics Norway's registered residents stay free to check it. The register is not a fully independent check, because OSM's building kinds were imported from it (88–98 % of OSM buildings carry its number).
+- **Known gap:** there is no cabin kind. In the label check, 15 of 30 cabin places were labelled "village", mostly by the default kind; one hold-out (Beitostølen) was once labelled "town".
+
+## What the shared world needs from the data
+
+- **The street engine would read `facts`:** ways with node ids, road rank, one-way, lanes, speed, give-way plates, signals, crossings, and a density table of cars and walkers by road class and hour.
+- **Ids and the record:** see [data types](data-types.md#ids-units-and-frames). The shared world's own design (scenes, records, replay) is in the shared-world papers, not in this section.
+
+## Related pages
+
+- [Data types and formats](data-types.md): the fields inside each of these.
+- [From download to scene](process.md): the bake and the visit, step by step.
+- [Principles](principles.md): why it is built this way.

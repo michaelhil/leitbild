@@ -1,0 +1,102 @@
+---
+title: Geo data sizes, speeds and proofs
+tldr: The numbers behind the Norway scenery data, as of 17 December 2026. About 9–10 GB downloaded, 3.0–3.4 GB served and 2–9 MB a minute per visitor (estimates), with every proof listed against the bar written before its result.
+status: living
+updated: 2026-12-17
+order: 7
+tags: [geo-data, measurements, proofs, sizes]
+---
+
+# Geo data sizes, speeds and proofs
+
+**Status:** sizes for a design that is not built yet; proofs run on 16–17 December 2026 on the project's Mac under shared load, unless marked otherwise. The special words are explained in [start here](overview.md#words-used-here).
+
+## TL;DR
+
+- **Sizes** (*estimates* from *measured* rates): about 9–10 GB downloaded once, 3.0–3.4 GB served, 2–9 MB a minute per visitor.
+- **Passed:** the ground's accuracy against the edition it came from (M), the same heights to the last bit in the browsers tried (E), fetch speed (P1), tiles that join without a seam (P2), the horizon (P6), and the need for NVDB (S).
+- **Passed with limits:** tiles in time (P7), only on this Mac with light tiles and unlimited memory.
+- **Failed:** looks and kinds of place (P4, P4b, hold-outs), cabin areas (L), browser memory (P7), and the quarry's look and dig timing (P5).
+- **This is the one size table;** the other pages link here.
+
+## The size budget
+
+| Row | What | Size |
+|---|---|---|
+| **Downloaded once** | OSM 1.38 GB; N50 4.08 GB; building register 0.6 GB; SSB 0.1 GB; Mapterhorn z0–z12 about 1.9 GB; NVDB plates and signals about 1–2 GB; SR16 unknown | about 9–10 GB plus SR16 |
+| **Served from our host** | coarse ground 1.9 GB; `facts` in two editions with signs 0.42–0.86 GB; N50's forest outlines at full detail about 0.3 GB an edition (forest alone); the name index about 1.4 MB; sites and records under 0.1 GB | **3.0–3.4 GB.** The 3 GB budget was lifted on 17 December; the server has 37 GB free |
+| **Reserved** | the server's own fine ground: z13 for Norway 3.3–4.3 GB, or a growing copy capped at 5 GB | up to 5 GB |
+| **A visitor at 80 km/h** | Mapterhorn z13–z15 1.3–1.9 MB/min; our host 0.5–1.1 MB/min | 1.9–3.0 MB a minute |
+| **A visitor at 200 km/h in the air** | | 5.2–8.7 MB a minute |
+| **The first view after "go"** | about 25 z15 ground tiles, worked out from P1's single-tile timings; no `facts` blob has been fetched yet | 1–2 s of fetching; the first picture about 10 s (*estimates*) |
+
+**Bytes per km² of land** (*measured* on the Halden square unless marked):
+
+| Layer | kB per km² |
+|---|---|
+| `facts` in a small town | 40–100 |
+| The 2-D map (for comparison) | about 40 |
+| Today's 3-D square (for comparison) | 1,100 |
+| Ground z15 | 95–220 (95 where mostly sea) |
+| Ground z14 / z13 | 45–55 / 11–14 (*estimates*) |
+| Ground z12 | 3.0–4.8 |
+
+**For all of Norway** (*estimates*): z15 ground 50–70 GB, z14 14–18 GB, z13 3.3–4.3 GB, z0–z12 about 1.9 GB; `facts` 0.2–0.4 GB an edition; the class field 2–8 MB; NVDB plates 10–30 MB once packed.
+
+## The ground's accuracy
+
+Mapterhorn's ground compared with Kartverket's 1 m ground, on land under 30° slope, in five test squares (*measured*, proof M):
+
+| Compared with | Median / p95 / p99 | Against the bar (median ≤ 10 cm, p99 ≤ 50 cm) |
+|---|---|---|
+| Kartverket's **2025** edition, the one Mapterhorn was made from | 1.5 / 8.6 / 18.3 cm pooled; worst p99 41 cm (Trondheim, at a seam between two files) | **pass** in all five squares, nothing left out |
+| Kartverket's **2026** edition (today's) | p99 76–91 cm in three of five squares | fail, from land flown again since: new buildings, roads and pits. 0.8–2.8 % of land is more than 0.5 m off |
+| Today's edition, by distance ring (2026) | to 1 km (z15) 4.2 / 24 / 81 cm; 1–3 km (z14) 4.7 / 28 / 81; 3–8 km (z13) 6.3 / 43 / 96; 8–20 km (z12) 17.8 / 93 / 185 | for information |
+
+**The bar was re-set once.** The first run compared Mapterhorn with the 2026 edition and failed. At 20:50 on 16 December, before the next test ran, the bar was re-set to the 2025 edition, the one Mapterhorn was made from. The reason is on record: the question is whether Mapterhorn reproduces its source, while the age of the ground is a separate fact. Places flown again since need the refresh in [ideas for later](future-improvements.md#7-refresh-places-where-a-newer-flight-exists).
+
+## The proofs
+
+| Proof | Question | Bar | Result | Verdict |
+|---|---|---|---|---|
+| **P1** | How fast do the services answer? | Mapterhorn p90 ≤ 0.5 s | a z15 tile in 103 ms (p50) and 348 ms (p90); Kartverket 2 × 2 km in 1.4–1.9 s | pass |
+| **M** | Is Mapterhorn the ground? | see the table above (re-set once) | see above | pass against 2025; fail against 2026 |
+| **E** | Is the ground equal to the bit? | every value equal in Bun, Chrome, WebKit | 0 of 10,000 heights differ after the fix (the first run with degrees differed by 17 nm); 0 of 5.24 million decoded values. The server, Firefox, Safari itself and phones not checked | pass |
+| **P2** | Do 1 km tiles join? | no step, gap, doubled or missing thing; a blind reviewer cannot tell | 0 of 2,867 houses lost or doubled; 0.000 cm step; the reviewer "cannot tell" | pass |
+| **P7** | Do arriving tiles keep pictures smooth, in time and within memory? | no picture over 20 ms from a build; every tile ready before its edge; the tab within the device's budget | 1 of 17,453 pictures over 20 ms (33 ms); every tile 46 s or more early at 80 km/h, 16.7 s at 200 km/h; **the ring of tiles 1.5–1.7 GB**. Tiles were served from this Mac; 60 of 64 stood on z12 ground with no plants, traffic or people; memory was unlimited. Held to a laptop's budget, 16–18 tiles a run arrived 1.3–1.7 s late | frames pass but for one picture; time pass within those limits; **memory fail** |
+| **P6** | Mountains to the horizon, cheaply | truer than today's in 5 of 6 blind pairs and worse in none | truer in 6 of 6; real land to 31–66 km; 0.4–1.0 MB a square (lean mesh 0.2–0.26 MB); 3.5–5 ms a frame in flight with the lean mesh | pass |
+| **S** | Is OSM enough for signs and lights? | NVDB needed where OSM finds under 80 % | OSM has signals 73 %, give-way signs 6 %, speed signs 1 %, crossings 80 % | NVDB needed |
+| **F** | Can sources be dropped? | only if a blind reviewer notices nothing | without the register: 0 class cells changed, 0.5–5.2 % of buildings; N50 forest alone loses 16–72 % of trees; a blind reviewer saw a difference in 6 of 6 pairs | all used sources stay; two unread ones dropped |
+| **P4, P4b** | Do the same rules make places rightly different? | kinds right; believability 4 of 5 everywhere; drone views level with the reference; street views ≥ 4 of 5 | P4b: kinds 5 of 5; street views 5 of 5; believability 2–4; drone views level in 2 of 5 | fail (looks) |
+| **Hold-outs** | Do the rules carry to unseen places? | a blind reviewer names the kind; the place is believable | the reviewer named the kind rightly in 0 of 4; believability passed in 4 of 4. The rules' own label was right for one (Koppang, "village"), so there the drawing failed | fail |
+| **L** | Do the rules' labels agree with Statistics Norway? | urban against rural ≥ 0.85 overall and ≥ 0.75 a stratum; cabin places called a settlement ≤ 0.20 | 74 places, fewer than the 100 designed; urban 9 of 9 right; rural 29 of 35 (0.83); cabin places called a village 15 of 30, never a town; 16 of 21 misses from one default rule | **no verdict** on urban against rural (too few urban places); **fail** on cabins |
+| **P5** | A custom site in generated land, with digging | nothing inside, no rim step, no seam, exact digging, a dig shown within one frame | 0 things inside, 0 cm step, digging exact (0 of 2,097,152 cells differ by dig order); a dig shown after 28.8 ms (two frames); the look failed three reviews | mechanism pass; **look and dig timing fail** |
+
+**The label check in practice:**
+- The rules call a place "village" when nothing in it counts, and that one default made most of the misses. The fix is small: a cabin kind, and a default that is not a settlement.
+- The check used Statistics Norway's data only as its answer key. The scenery never reads it, so the result changes nothing about where the scenery works.
+
+## Memory in the browser
+
+- **One view of a 1 km tile:** 112–153 MB per copy, and three.js keeps two copies, so about 225–306 MB (*measured*). 94–95 % of it is geometry.
+- **The ring around a visitor:** about 1.5 GB driving and 1.7 GB flying (*measured*, P7).
+- **What a device can spare for the ring** (*estimates* from published sources, for the whole tab minus today's page):
+
+  | Device | Whole tab | Left for the ring |
+  |---|---|---|
+  | mid-range phone | 500 MB | about 90 MB |
+  | recent phone | 1,000 MB | about 590 MB |
+  | office laptop | 1,500 MB | about 1,100 MB |
+
+- **Four savings** would bring the ring to about 300 MB (*estimate*): geometry kept once; a smaller vertex with cars as instances; tile-sized ground maps; a builder that lets go of its plan.
+  - This assumes the builders' 190–325 MB of spare memory is reclaimed, which is not confirmed.
+  - 300 MB is enough for laptops and recent phones, not for a mid-range phone. Whether to shrink the page further or name that phone unmet waits for the owner.
+
+## Not measured yet
+
+- The time of a national bake, and `facts` cut into real z15 tiles outside Halden.
+- N50 land cover nationally in `facts`: only forest is estimated, at 0.3 GB an edition.
+- NVDB's national count of sign plates.
+- SR16's download size.
+- A bridge or tunnel across a tile seam.
+- Tiles fetched over the internet while driving, and full tiles with plants, traffic and people.

@@ -2,7 +2,7 @@
 title: Glossary
 tldr: Plain-language meanings of every technical term this wiki uses - from asset contract, blockout and camera solve to tier, triangulate and build folder - in one alphabetical table, each with the page where it matters most.
 status: living
-updated: 2026-12-09
+updated: 2026-12-17
 tags: [overview, glossary, reference]
 ---
 
@@ -33,6 +33,7 @@ tags: [overview, glossary, reference]
 | Asset definition and instance | A definition describes reusable rig geometry and capabilities. An instance is one placement in a scene. | [scene editor](../50-implementation/room-layout.md) |
 | Assumed | A size class: a value chosen without a measurement (by eye from a photo, or taken from another rig of the same product). Carries a range where possible | [filling gaps](../40-method/filling-gaps.md) |
 | Assumed adjustment, assumed range | A movement no photo shows (for example the seat's slide). The scene viewer marks such a control as assumed, commands need `allowAssumed`; the description file records it as assumed | [scene editor](../50-implementation/room-layout.md) |
+| Bake (geo data, planned) | The one heavy step that would filter and join the national sources into `facts` and cut the coarse ground, run before anyone plays, on our own machine | [from download to scene](../79-geo-data/process.md) |
 | Ball joint | A joint that turns about three axes, given as roll, pitch and yaw (the touchscreen arm) | [decomposition](../40-method/decomposition.md) |
 | Basis | For assumed or photo values: how exactly the value was obtained (two-view, single-view, by eye, cross-instance) | [filling gaps](../40-method/filling-gaps.md) |
 | Bellows | The pleated rubber boot round the base of a joystick | [modelling rounds](../50-implementation/modeling-rounds.md) |
@@ -43,6 +44,7 @@ tags: [overview, glossary, reference]
 | Build | Running the generator: parameter files and code become the model file and the description file (about 0.2 s) | [tool reference](../80-reference/tools.md) |
 | Build folder | A separate output folder per agent (`work/<name>/`) so parallel builds and renders do not overwrite each other; set with `--build` or `SYNERGON_BUILD_DIR` | [tool reference](../80-reference/tools.md#build-folders-and-environment-variables) |
 | Build hash | The SHA-256 fingerprint of the model file. Ties a render, a review and a deployed copy to exactly one build | |
+| Building register (Matrikkelen) | Kartverket's open list of every building in Norway: one point each, with its official type, number and status, but no storeys | [geo data sources](../79-geo-data/sources.md) |
 | Bundle adjustment | A calculation that adjusts camera positions, camera settings and 3D points together until the points' projections match the picked pixels as closely as possible | [measuring from photos](../40-method/measuring-from-photos.md) |
 | By eye | A basis: a proportion judged in a photo, with no measurement behind it and no range claimed | [measurement results](../50-implementation/measurement-results.md#counts-per-class) |
 | Cage (faceted cage) | A kit operation that builds an angular shell (seat back, pod fairing) from named corner points and flat faces, with soft chamfers between the faces | [generator note](../../generator/README.md) |
@@ -50,6 +52,7 @@ tags: [overview, glossary, reference]
 | Check | A script that verifies one property of every build (coverage, geometry, determinism, budgets and so on); 20 run in `bun run check` | [checks](../40-method/checks.md) |
 | Chord | The straight width of a curved monitor from edge to edge, as makers list it; shorter than the length along the curve (the arc) | [measurement results](../50-implementation/measurement-results.md#corrections-the-modellers-made-later) |
 | Class (size class, provenance class) | How a value is known, in order of trust: measured, document (a data sheet or drawing; `vendor` until December 2026), photo, assumed, invented. A component takes the least certain class among the non-cosmetic values it uses | [filling gaps](../40-method/filling-gaps.md) |
+| Class field (planned) | One byte for every 100 m cell of Norway (classes such as town, suburb, farmland, cabin, rural), to be computed once at the bake and stored inside `facts`. The kind of a place is read from it | [how the data is fused](../79-geo-data/fusion-architecture.md) |
 | Closure check | In planning: a final fresh agent checking that the adversarial reviewers' findings were actually dealt with | [patterns](../60-lessons/patterns.md#p-04) |
 | Closure, scale closure | After fixing the scale on one large feature, measuring other parts of known size in the same frame to see whether they come out right. Here: within 0–2 % | [measurement results](../50-implementation/measurement-results.md#scale-and-closure) |
 | Component | A named part of the model with its own node (`C_…`), for example the seat pan or the left joystick lever | [decomposition](../40-method/decomposition.md) |
@@ -66,6 +69,7 @@ tags: [overview, glossary, reference]
 | Detectability | How many pixels a given error (here 50 mm) would move a point in a photo. Near zero along the line of sight, which is why some positions cannot be checked | [measurement results](../50-implementation/measurement-results.md#what-cannot-be-checked-from-the-photos) |
 | Determinism | Building twice gives byte-identical files. Checked on every run | [checks](../40-method/checks.md#c-05) |
 | Deviation | A difference between what the approved plan said and what was done, numbered V-1 onward | [deviations](../30-plan/deviations.md) |
+| Digest (served by) | A file's SHA-256 fingerprint. A file served under its digest can never change unnoticed; a new version gets a new digest | [geo data types](../79-geo-data/data-types.md) |
 | Dimension table | The measurement stage's output: one record per needed dimension with value, range, class, basis, tier and evidence (118 records) | [measurement results](../50-implementation/measurement-results.md) |
 | Document | A class: a value from a data sheet or drawing, such as a maker's published data (monitor size, pedal pitch); called vendor before 2026-12-09 | [filling gaps](../40-method/filling-gaps.md) |
 | Draw call, draw primitive | One instruction to the graphics chip to draw one piece of the model with one material. Fewer is faster; the model has 67 | [asset contract](../40-method/asset-contract.md) |
@@ -75,6 +79,7 @@ tags: [overview, glossary, reference]
 | Expected-motion table | A list in the spec of which nodes each joint must move. A check poses every joint and compares | [checks](../40-method/checks.md#c-12) |
 | Exposure, tone curve | How bright the rendered picture is and how bright colours are compressed so that whites do not clip | [asset renderer](../50-implementation/asset-renderer.md#the-exposure-correction) |
 | Eye point | A reference frame where an operator's eyes would be: three of them (small woman, median adult, tall man), derived from the seat reference | [measurement results](../50-implementation/measurement-results.md#the-owners-three-figures) |
+| facts (archive, planned) | The designed single source of map data for 3-D scenery: every open source merged once into one PMTiles archive, one blob per z15 tile, every source id kept | [how the data is fused](../79-geo-data/fusion-architecture.md) |
 | Focal length | The camera setting that decides how wide the picture is; in pixels here (about 1515 px in the working frame) | [measuring from photos](../40-method/measuring-from-photos.md) |
 | Furniture (kind of asset) | An asset that is neither a station, a display, a desk nor equipment, such as the task chair. An asset's kind is its first *role* | [the control-room demo](../50-implementation/control-room-demo.md#the-task-chair) |
 | Functional surface | A surface that matters for use and has its own node (`S_…`), such as a screen's active area | [asset contract](../40-method/asset-contract.md) |
@@ -84,6 +89,7 @@ tags: [overview, glossary, reference]
 | GLB, glTF | glTF is the open standard file format for 3D scenes; GLB is its single-file binary form. Read by browsers, game engines and Blender | [options considered](../20-decisions/options-considered.md) |
 | Grip point | A reference frame on a joystick grip where the palm rests; used for reach | [decomposition](../40-method/decomposition.md) |
 | Group | One of five sets of components: platform, seat, pods, stand, pedals. Each had its own modeller | [decomposition](../40-method/decomposition.md#groups) |
+| Halo (of a tile) | The strip of neighbouring land a map tile reads but does not own (100 m for a build square, 64 m in `facts`), so things at its edge come out the same on both sides | [how the data is fused](../79-geo-data/fusion-architecture.md) |
 | Headless | A browser run without a window, driven by a script. Every render and page test here is made that way | [tool reference](../80-reference/tools.md) |
 | Hold-out (points) | Points a person picks and keeps away from the builders, used afterwards to test the model. Planned, not done in this run | [ideas](../60-lessons/ideas.md#i-02) |
 | ID colours | A render in which each component has its own flat colour, to check which part is which | [tool reference](../80-reference/tools.md#render-sets) |
@@ -99,6 +105,7 @@ tags: [overview, glossary, reference]
 | Locked | A joint the description file marks as not to be moved without saying so explicitly; used for assumed adjustments. A scene command moves it with `allowAssumed` | [remote commands](../80-reference/remote-commands.md) |
 | Loft | A kit operation that skins a surface through a series of cross-sections; used for cushions, grips and columns | |
 | Look sample | In the plan: one finished component shown to the owner before the rest is shaped. Not done as a gate in this run | [deviations](../30-plan/deviations.md) |
+| Mapterhorn | An open project that turns national height models (Kartverket's for Norway) into one world pyramid of height tiles. Our ground source at every distance | [geo data sources](../79-geo-data/sources.md) |
 | Matched view, photo-matched | The model rendered through a photo's solved camera, so that it can be compared with the photo; also with outlines drawn on the (masked) photo | [patterns](../60-lessons/patterns.md#p-12) |
 | Measured | The most certain class: a value measured on the real rig. Here only the owner's three verbal figures | [measurement results](../50-implementation/measurement-results.md#the-owners-three-figures) |
 | Mesh | The triangles of one part. A node may carry one mesh | |
@@ -106,7 +113,10 @@ tags: [overview, glossary, reference]
 | Model card | A one-page summary of an asset: what it is, how sure its sizes are, deviations, review verdicts | [model card](../70-results/rig-b-model-card.md) |
 | Model frame | The coordinate system of the asset: metres, X forward, Y to the operator's left, Z up, origin at the centre of the deck's top | [asset contract](../40-method/asset-contract.md) |
 | Mount frame | Where and how a part sits on its parent, written in the spec as small formulas over parameters | [decomposition](../40-method/decomposition.md) |
+| N50 (Kartdata) | Kartverket's open 1:50,000 map of Norway: land cover, water, contours, names. Fills land cover where OpenStreetMap is blank | [geo data sources](../79-geo-data/sources.md) |
+| Name index (planned) | One table from a place's name to the place (its OpenStreetMap id, kind, point, municipality and county), baked with the same `facts` edition, so a link such as `?place=Halden` can open a scene there | [geo data types](../79-geo-data/data-types.md#the-name-index-a-place-found-by-name) |
 | Node | One named element of the model's tree: a component (`C_`), joint frame (`J_`), reference frame (`D_`) or surface (`S_`) | [asset contract](../40-method/asset-contract.md#3-names) |
+| NVDB | The national road database of Statens vegvesen: signs, signals, lanes, bridges and more, open under NLOD | [geo data sources](../79-geo-data/sources.md) |
 | Omitted list | The list of components deliberately not built, each with a reason; printed on every contact sheet. Empty for Rig B | [checks](../40-method/checks.md#c-08) |
 | Operator's eye | A view from the median eye point, as the operator would see the station | [scene editor](../50-implementation/room-layout.md) |
 | Outline (of a room) | The room's corners, listed counter-clockwise, when the room is not a rectangle. Its walls are numbered from 0 in that order; width and depth are the outline's box | [scene editor](../50-implementation/room-layout.md#rooms-of-any-outline) |
@@ -116,6 +126,7 @@ tags: [overview, glossary, reference]
 | Photo (class) | A value measured in the photos: two-view or single-view | [filling gaps](../40-method/filling-gaps.md) |
 | Planted error | A deliberate mistake of known size put into a model to test whether a reviewer finds it. Planned, not done | [ideas](../60-lessons/ideas.md#i-01) |
 | Playbook | Part of the Skill holding knowledge for one type of object (here seated stations), as opposed to universal rules | [skills and agents](../80-reference/skills-and-agents.md) |
+| PMTiles | One file holding many map tiles, read one tile at a time with HTTP range requests; every geo archive uses it | [geo data types](../79-geo-data/data-types.md) |
 | Pod | One of the two armrest units beside the seat: a white shell, a black top plate with a joystick and buttons, and an armrest pad. They move with the seat | [decomposition](../40-method/decomposition.md) |
 | Pose, pose function | A set of joint values; the one shared piece of code (`shared/pose.ts`) that turns a joint value into a movement, used by both generator and viewer | [asset renderer](../50-implementation/asset-renderer.md#one-pose-function) |
 | Progressive discovery | Look up only the capabilities and targets needed for a task. | [Remote commands](../80-reference/remote-commands.md#discover-only-what-the-task-needs) |
@@ -141,10 +152,12 @@ tags: [overview, glossary, reference]
 | Small room | The furnished 8 × 6 m scene with two stations, a wall display, a freestanding display, an operator desk and four people. It was the demo until 2026-12-01 and is now the template `small`. What older pages call "the demo" is this room | [the control-room demo](../50-implementation/control-room-demo.md#the-small-room-as-a-template-of-its-own) |
 | Skill (Agent Skill) | A folder of instructions (`SKILL.md` plus references) that an agent loads for a kind of task; here `modeling-3d-assets-from-references` | [skills and agents](../80-reference/skills-and-agents.md) |
 | Spec | `assets/rig-b/spec/rig.toml`: the component tree, mount frames, joints, reference frames and the check tables | [asset contract](../40-method/asset-contract.md#5-the-spec-specrigtoml) |
+| SR16 | NIBIO's open forest map: tree species, height and crown cover per 16 m cell | [geo data sources](../79-geo-data/sources.md) |
 | Status plate | What a live screen shows while its page is not showing: *Starting…*, *Not answering*, *This view could not start.*, *The scenario has ended.* and so on, never something else | [live screen content](../50-implementation/live-screen-content.md) |
 | Structure from motion | A method that finds matching features across overlapping photos and solves the cameras and some 3D points together; used once, to seed the cameras | [measuring from photos](../40-method/measuring-from-photos.md) |
 | Supervisor's clock | How the control-room demo is laid out: directions seen from the supervisor desk, with 12 o'clock toward the head wall | [the control-room demo](../50-implementation/control-room-demo.md#what-stands-where-by-the-supervisors-clock) |
 | Subagent | An agent started by another agent (here by the coordinator) for one part of the work, with its own brief, returning a report | [agent process](../40-method/agent-process.md) |
+| Terrarium | A way to store heights in the red, green and blue of a picture: height in metres = R × 256 + G + B / 256 − 32768 | [geo data types](../79-geo-data/data-types.md) |
 | Tier | How much a value matters: critical (changes reach, posture or vision results), layout (clearances, fit, recognition), cosmetic (appearance only) | [filling gaps](../40-method/filling-gaps.md#the-tier-how-much-a-value-matters) |
 | Timeline | The file in which every tool and agent appends one line per step with a time stamp and measured seconds | [timeline and performance](../50-implementation/timeline-and-performance.md) |
 | Token | The unit in which AI models read and write text (roughly three quarters of a word). Token counts measure how much work an agent did | [timeline and performance](../50-implementation/timeline-and-performance.md#every-agent-run) |
@@ -155,4 +168,6 @@ tags: [overview, glossary, reference]
 | Use (a live screen) | Operating the page on a screen: double-click it or press *Use*; the view turns to the screen and clicks, drags and keys go to the page until *Done*. Never saved, never seen by others | [live screen content](../50-implementation/live-screen-content.md) |
 | Viewer, asset renderer | The viewer is the page that shows a scene to people; the asset renderer is the tool page that makes every render of a single asset | [scene editor](../50-implementation/room-layout.md), [asset renderer](../50-implementation/asset-renderer.md) |
 | Viewer report (seen) | What an open browser says each live screen shows (a closed state such as showing or awaiting_click, with the run and view). Agents read it in `content.list` to check a change; it is a report, not proof | [live screen content](../50-implementation/live-screen-content.md) |
+| Web Mercator | The flat map projection of web maps, in metres. The ground function takes positions in it so every browser computes the same heights | [how the data is fused](../79-geo-data/fusion-architecture.md) |
 | Workspace | The top level of the hierarchy Workspace → Project → Scene: a named collection of projects. (Before 2026-11-27 the word meant one shared scene; that product is retired.) | [workspaces, projects and scenes](../50-implementation/workspaces-projects-scenes.md) |
+| z15 (zoom level) | Level 15 of the web map's tile pyramid: a tile is about 600 m across at 60° N. `facts` and the fine ground are stored in z15 tiles | [how the data is fused](../79-geo-data/fusion-architecture.md) |

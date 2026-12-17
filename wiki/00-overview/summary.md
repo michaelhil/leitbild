@@ -2,11 +2,13 @@
 title: Summary
 tldr: Synergon supports work environment layout, design and evaluation, organised as Workspace → Project → Scene, in scenes that people and AI agents edit together, and shows a library of components, each with its facts, its model and the work done on it. Its first example is a photo-estimated remote operator’s station with an adjustable rig and a seated person.
 status: living
-updated: 2026-12-15
+updated: 2026-12-17
 tags: [overview, summary, results]
 ---
 
 # Summary
+
+**Geo data for anywhere in Norway** (2026-12-17): how open national data would be merged into one map-data archive (`facts`) beside one set of ground heights, so that scenery for any spot in Norway can be built on the fly in the visitor's browser. It covers the sources, sizes, architecture, data types, process, principles, the proofs so far and ideas for later. Designed and partly proven; not built. [Geo data: start here](../79-geo-data/overview.md)
 
 **The component library** (live since 2026-12-13): `/components/` shows every component on a page of its own, with its facts and how each is known. The first machine, a reactor coolant pump shared with Leitbild, can be cut open and taken apart, has a maintenance job with a briefing, says who can see and reach the work, and runs in a small simulation; every view has a link. The second, a Norwegian emergency ambulance shared with Leitbild (live since 2026-12-15), carries its equipment as parts and has the job of changing an oxygen cylinder. To make another, use the Skill `making-components`. [The component page](../50-implementation/component-page.md), [D-84](../20-decisions/decision-log.md#d-84)
 
