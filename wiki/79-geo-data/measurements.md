@@ -96,6 +96,12 @@ Mapterhorn's ground compared with Kartverket's 1 m ground, on land under 30° sl
   on one piece of Halden, levels 0 to 2); the largest error is 0.4 % of a colour and 0.23° of a direction. The sun's shadow keeps one byte of
   colour and 16 bits of depth: 48 MB instead of 128 (*computed*). Whether the pictures stay the same is checked pixel by pixel against the code
   before (bar in `work/anywhere-norway/proofs/N6-moving/BAR.md`).
+- **Parked cars as copies (17 December):** the page keeps three car bodies (an estate, a saloon and a smaller hatch, the estate's
+  body scaled) and draws each parked car as a copy of one of them: 44 bytes a car (body, place, turn, tilt along and across the ground,
+  paint) instead of about 43 kB of its own corners (*computed*). A copy keeps its wheels upright and follows the ground's slope as before;
+  its painted panels take the car's colour, glass, tyres and lights keep theirs. Against the cars as they were made before: normals,
+  colours and shading identical, positions within 3–5 cm, the ground's 2 cm steps; one car on a shore's kink 26.5 cm higher (*measured*
+  on Halden's square 293/6559, `sandbox/n6/cars-same.ts`).
   - This assumes the builders' 190–325 MB of spare memory is reclaimed, which is not confirmed.
   - 300 MB is enough for laptops and recent phones, not for a mid-range phone. Whether to shrink the page further or name that phone unmet waits for the owner.
 
