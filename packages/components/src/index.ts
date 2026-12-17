@@ -13,3 +13,4 @@ export { another, apply, change, changed, difference, edits, free, play, playing
 export { today, type Today } from './today.ts'
 export { check, joined, offers, type Offered } from './offers.ts'
 export { isMade, made, madeOf, type Made } from './made.ts'
+export { rewritten, written, writtenFaults, type Told, type Written } from './written.ts'
