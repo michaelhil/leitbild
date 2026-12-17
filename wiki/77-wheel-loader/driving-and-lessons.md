@@ -142,6 +142,8 @@ A walk round the machine before starting; a lesson on the remote station (delay,
 - **Ground.** No mud, ruts, slope or wet gravel, and no big stone that stops the bucket.
 - **Sound.** Engine, wheels, blows, horn and reversing signal are there, and gravel that is dug or poured, as loud as there is much of it; the pumps are not. The first sound was "super-annoying" (the owner). The engine is now heard an octave below its real beat,
   twice muffled, and all of it some 15 dB quieter to the ear: "better for sure" (the owner).
+  Since 2026-12-17 (branch `loader-sounds`, not released) a blow is heard as hard as it was and as what it struck (the lorry's body rings, its frame clanks,
+  the wall thuds), steel scrapes along what it touches, and after a hard blow the driver draws breath through his teeth: [Sound and voice of a driven machine](../50-implementation/sound-and-voice.md).
 - **People.** Nobody walks in this yard. In a real one that is the first danger.
 
 It is practice for the order of the work and not a qualification. In a published trial with three experienced operators, loading by remote control took 70 % longer a round and moved 42 % less ([study, 2018](https://www.ijeetc.com/uploadfile/2018/0720/20180720114614171.pdf)).

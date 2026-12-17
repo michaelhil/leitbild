@@ -1,7 +1,7 @@
 // The yard a machine stands in: a heap of gravel against a wall, a lorry to be filled, and what is falling between a bucket and them. It knows no
 // machine: a machine asks it how high the ground lies, takes from it and pours on it.
 import { Ground, inside, type GroundState } from "../../shared/ground.ts";
-import type { Place, World } from "../../shared/simulation.ts";
+import { MATERIALS, type Place, type World } from "../../shared/simulation.ts";
 
 /** The size of a square, m, and the squares along each side; how many slides fit in a second. */
 const CELL = .1, SIDE = 512, SLIDES = 60;
@@ -28,13 +28,13 @@ export function overlap(p: Box, q: Box) {
 }
 
 export class Yard {
-  /** The lorry and the wall: what steel and tyres cannot go into. */ readonly solid: readonly Box[];
+  /** The lorry and the wall: what steel and tyres cannot go into; what each of those boxes is made of, as its place in MATERIALS. */ readonly solid: readonly Box[]; readonly materials: readonly number[];
   readonly ground: Ground; readonly load: Ground; readonly state: YardState; readonly body: Place;
   constructor(readonly made: Made, state?: YardState) {
     this.ground = new Ground(SIDE, SIDE, CELL, made.repose, made.more, state?.ground); this.load = new Ground(Math.round(made.bodyLong / CELL), Math.round(made.bodyWide / CELL), CELL, made.repose, made.more, state?.load);
     const c = Math.cos(LORRY.yaw), s = Math.sin(LORRY.yaw), a = -made.bodyLong / 2, b = -made.bodyWide / 2; this.body = { ...LORRY, x: LORRY.x + a * c - b * s, y: LORRY.y + a * s + b * c, z: made.bodyFloor };
     const slope = Math.tan(made.repose * Math.PI / 180); if (!state) this.ground.lay((x, y) => made.heap - Math.hypot(SIDE * CELL - x, Math.max(0, Math.abs(y - SIDE * CELL / 2) - made.heapWidth / 2)) * slope);
-    this.solid = this.things().flatMap(({ at: o, boxes }) => boxes.map(({ at: [x, y, z], size: [l, w, h] }) => ({ x: o.x + x * Math.cos(o.yaw) - y * Math.sin(o.yaw), y: o.y + x * Math.sin(o.yaw) + y * Math.cos(o.yaw), yaw: o.yaw, a: l / 2, b: w / 2, lo: z - h / 2, hi: z + h / 2 }))); this.state = state ?? { slides: 0, ground: this.ground.state, load: this.load.state, air: [] };
+    this.solid = this.things().flatMap(({ at: o, boxes }) => boxes.map(({ at: [x, y, z], size: [l, w, h] }) => ({ x: o.x + x * Math.cos(o.yaw) - y * Math.sin(o.yaw), y: o.y + x * Math.sin(o.yaw) + y * Math.cos(o.yaw), yaw: o.yaw, a: l / 2, b: w / 2, lo: z - h / 2, hi: z + h / 2 }))); this.materials = this.things().flatMap((t) => t.boxes.map((b) => MATERIALS.indexOf(b.made!))); this.state = state ?? { slides: 0, ground: this.ground.state, load: this.load.state, air: [] };
   }
   /** How high the loose ground lies at a point of the yard, m. */
   high(x: number, y: number) { return this.ground.high(x - GROUND.x, y - GROUND.y); }
@@ -58,9 +58,10 @@ export class Yard {
   fields(): World["fields"] { return [{ id: "ground", field: this.ground, at: GROUND }, { id: "lorry-load", field: this.load, at: this.body }]; }
   things(): World["things"] {
     const { bodyLong: l, bodyWide: w, bodyFloor: f, bodySide: h } = this.made, t = .12, mid = (f + h) / 2;
+    // the floor with the frame under it is thick steel; the body's sides and ends, and the cab, are panels that ring
     return [{ id: "lorry", is: "lorry", at: LORRY, boxes: [
-      { at: [0, 0, (f + .9) / 2], size: [l + 2 * t, w + 2 * t, f - .9] }, { at: [0, w / 2 + t / 2, mid], size: [l + 2 * t, t, h - f] }, { at: [0, -w / 2 - t / 2, mid], size: [l + 2 * t, t, h - f] }, { at: [l / 2 + t / 2, 0, mid], size: [t, w, h - f] }, { at: [-l / 2 - t / 2, 0, mid], size: [t, w, h - f] },
-      { at: [l / 2 + 1.4, 0, 1.9], size: [2, w, 2.2] }] },
-      { id: "wall", is: "wall", at: { ...GROUND, x: WALL, y: 0 }, boxes: [{ at: [1.5, 0, 4], size: [3, SIDE * CELL, 8] }] }];
+      { at: [0, 0, (f + .9) / 2], size: [l + 2 * t, w + 2 * t, f - .9], made: "heavy steel" }, { at: [0, w / 2 + t / 2, mid], size: [l + 2 * t, t, h - f], made: "steel panel" }, { at: [0, -w / 2 - t / 2, mid], size: [l + 2 * t, t, h - f], made: "steel panel" }, { at: [l / 2 + t / 2, 0, mid], size: [t, w, h - f], made: "steel panel" }, { at: [-l / 2 - t / 2, 0, mid], size: [t, w, h - f], made: "steel panel" },
+      { at: [l / 2 + 1.4, 0, 1.9], size: [2, w, 2.2], made: "steel panel" }] },
+      { id: "wall", is: "wall", at: { ...GROUND, x: WALL, y: 0 }, boxes: [{ at: [1.5, 0, 4], size: [3, SIDE * CELL, 8], made: "concrete" }] }];
   }
 }

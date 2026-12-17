@@ -56,6 +56,8 @@ driver-ease = { value = "0.6 s", allowed = [0.3, 2], label = "Time in which the 
 driver-speed-high = { value = "4 km/h", allowed = [2, 6], label = "Speed the driver aims at, arms right up", class = "decided", evidence = "Our choice: it stands within a metre of where the key is let go." }
 driver-helps = { value = "16 m", allowed = [8, 20], label = "So near the lorry, with a load held above its side, the driver finds the way to its middle by himself and stops there", class = "decided", evidence = "Our choice, for guests (the owner, 2026-12-15). Who steers has the machine back for as long as he steers. Only coming in crooked loses a load: 2 m beside the middle up to 3 t, 3 m beside it 5 t." }
 driver-foot = { value = 0.7, range = 0.15, label = "How far the driver presses the left brake", class = "decided", evidence = "Our choice: some 2 m/s² off the speed; of a bucket filled to the brim a few hundredths fall out." }
+# what is heard
+hard-blow = { value = "1.2 m/s", allowed = [0.8, 2], label = "Speed at which the machine closes on the lorry or the wall from which the driver reacts aloud", class = "decided", evidence = "Our choice: a bump at walking pace or faster. A careful driver who touches the lorry slowly while placing the bucket is not surprised by it." }
 # the yard
 heap-height = { value = "5 m", range = 1, label = "Height of the heap, where it leans on the wall", class = "decided", evidence = "Our yard: enough for a hundred buckets, higher than the pins of a raised bucket." }
 heap-width = { value = "16 m", range = 4, label = "Width of the heap", class = "decided", evidence = "Our yard." }

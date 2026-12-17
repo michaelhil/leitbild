@@ -24,9 +24,13 @@ export interface Reading { id: string; label: string; short?: string; unit: stri
  *  like the signals, where each lever stands as the machine has it: after any delay. */
 export interface Control { signal: string; label: string; ends: readonly [string, string]; from: -1 | 0; by: readonly [readonly string[], readonly string[]] }
 /** What is heard of a machine that is steered. Each voice follows one reading: `beat`: how often a cylinder fires, Hz; `effort`: how hard the engine works,
- *  0 to 1; `rolls`: speed over loose ground, km/h; `slips`: how fast the tyres rub on it, m/s; `gravel`: how much of it is dug or poured, kg/s; `knock`: blows so far; `horn`: above nought while it sounds;
- *  `back`: below nought while it goes backwards. */
-export type Voice = "beat" | "effort" | "rolls" | "slips" | "gravel" | "knock" | "horn" | "back";
+ *  0 to 1; `rolls`: speed over loose ground, km/h; `slips`: how fast the tyres rub on it, m/s; `gravel`: how much of it is dug or poured, kg/s; `knock`: blows so far;
+ *  `blow`: how fast the machine closed on what it struck at the last blow, m/s; `struck`: what that is made of, its place in `MATERIALS`; `scrapes`: how fast it slides along
+ *  what it touches, m/s; `wince`: of the blows so far, those hard enough to make whoever drives react aloud; `horn`: above nought while it sounds; `back`: below nought while it goes backwards. */
+export type Voice = "beat" | "effort" | "rolls" | "slips" | "gravel" | "knock" | "blow" | "struck" | "scrapes" | "wince" | "horn" | "back";
+/** What a thing that can be struck is made of, as far as it is heard: thin steel that rings (a lorry's body), thick steel that hardly does (its frame), concrete. */
+export const MATERIALS = ["steel panel", "heavy steel", "concrete"] as const;
+export type Material = (typeof MATERIALS)[number];
 /** Where a thing stands: metres, radians; x forward, y left, z up; turned by yaw, then pitch, then roll, each the right-handed way: to the left, nose
  *  down, left side up. */
 export interface Place { x: number; y: number; z: number; yaw: number; pitch: number; roll: number }
@@ -34,11 +38,11 @@ export interface Place { x: number; y: number; z: number; yaw: number; pitch: nu
  *  at its place. `changed` counts up whenever a height has changed. */
 export interface Field { readonly long: number; readonly wide: number; readonly cell: number; readonly step: number; readonly heights: Int32Array; readonly changed: number }
 /** What is around a machine that moves about. A field or a thing lies in the yard, or moves with a node of the model (`on`): the heap in a bucket, the
- *  load of a lorry. A thing is drawn by what it `is`; `boxes` (middle and size, in metres) are what can be touched. `falling`: loose material on its way
+ *  load of a lorry. A thing is drawn by what it `is`; `boxes` (middle and size, in metres) are what can be touched, each `made` of a material. `falling`: loose material on its way
  *  from a line between two points down to a height, in kilograms a second. */
 export interface World {
   fields: readonly { id: string; field: Field; at: Place; on?: string }[];
-  things: readonly { id: string; is: string; at: Place; boxes: readonly { at: readonly [number, number, number]; size: readonly [number, number, number] }[] }[];
+  things: readonly { id: string; is: string; at: Place; boxes: readonly { at: readonly [number, number, number]; size: readonly [number, number, number]; made?: Material }[] }[];
   falling: readonly { from: readonly [number, number, number]; to: readonly [number, number, number]; floor: number; rate: number }[];
 }
 /** A number, or the least and most it can be where nobody knows it better. */

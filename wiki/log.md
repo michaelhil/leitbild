@@ -3439,3 +3439,16 @@ longer has goes from the scene, that alone, and is said.
   The same files had passed the whole check at 07:27 (receipt 20261217T072701Z-full-passed), and that one check passed again alone; so,
   with the coordinator's approval, released with `--force-check "shader programs"` on the failed receipt 20261217T121948Z-full-failed,
   as the deploy receipt says. That check counting a first look under load is to be mended, not forced again.
+
+## 2026-12-17 · Wheel loader: blows, scraping and the driver's breath, in place of the blip
+
+- **17:05**: The owner: the blip when the loader hits something is "very unrealistic. find some more realistic meaningful sound or sounds."
+  Built on branch `loader-sounds`, not released. The run now says how hard each blow was (its closing speed, within 3 % of the speed
+  just before, tested), what it struck (each box of the yard names its material: the lorry's body a steel panel, its floor and frame
+  heavy steel, the wall concrete) and how fast the machine slides along what it touches. The browser makes each blow from that: a crack
+  of noise, the material's own ringing, the machine's thump, through the cab, as loud as the blow was hard and never twice the same.
+  The steel scrapes quietly while it slides. After a blow of 1.2 m/s or more, the driver draws breath through his teeth 0.2–0.35 s
+  later, at most once in 8–12 s; the spoken word is deferred (owner: "keep it simple"). The breath was built by a second agent.
+- Tested: `tools/drive-sound.test.ts` (10, six runs in a row), `tools/drive-voice.test.ts` (5), `simulations/wheel-loading/model.test.ts`
+  (77). Listening page for the owner: `work/loader-sounds/voice/voice.html` (not committed). Detail and how to build on it:
+  [sound and voice of a driven machine](50-implementation/sound-and-voice.md).

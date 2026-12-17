@@ -11,6 +11,7 @@ import { STANDS, standing } from "../../shared/simulation.ts";
 import { controls, given, linkage, open, simulation } from "./model.ts";
 import { bite, cycle, drive, lines, nodes, ours, out, ready } from "./table.ts";
 import { LORRY } from "./yard.ts";
+import { MATERIALS } from "../../shared/simulation.ts";
 
 setDefaultTimeout(60_000);   // a busy machine takes ten times as long
 const DEG = 180 / Math.PI; type Rig = ReturnType<typeof open>; const read = (m: Rig) => m.run.read() as Record<string, number>, said = (m: Rig) => m.run.notes().map((n) => n.text).join(" "), /** What stands in the line now; all notes that say this. */ line = (m: Rig) => standing(m.run.notes(), m.run.time)?.text ?? "", told = (m: Rig, like: string) => m.run.notes().filter((n) => n.text.includes(like));
@@ -210,6 +211,14 @@ describe("what it says", () => {
     const m = ready("lorry", ours, "forward"); m.run.steer!({ throttle: 1 }); m.run.go(6); expect(line(m)).toBe("It touches the lorry. Back off a little."); m.run.steer!({}); m.run.go(6); m.run.steer!({ tilt: -1 }); m.run.go(3); m.run.steer!({ throttle: 1 }); m.run.go(6); expect(line(m)).toBe("It touches the lorry. Back off a little."); expect(m.run.notes().filter((n) => n.over === undefined).length).toBe(1); expect(read(m).touches).toBe(1);
     m.run.set({ direction: "reverse" }); m.run.go(2); expect(line(m)).toBe(""); expect(told(m, "It touches")[0]!.over).toBeLessThan(m.run.time - .5);
     const w = ready("yard", ours, "forward"); Object.assign(w.state, { x: 8, y: -22 }); w.run.steer!({ throttle: 1 }); w.run.go(8); expect(line(w)).toBe("It touches the wall. Back off a little.");
+  });
+  test("a blow is as hard as it closed, and on what it struck, and only a hard one makes the driver react; sliding along is heard while it touches, and neither pressed nor backed off", () => {
+    // into the wall, gently and with all of the pedal: the blow is the speed it had, within a tenth, on concrete; only the second is hard
+    const blow = (x: number, throttle: number) => { const m = ready("yard", ours, "forward"); Object.assign(m.state, { x, y: -22 }); m.run.steer!({ throttle }); let v = 0; for (let t = 0; !m.state.touches && t < 10; t += 1 / 120) { v = m.state.v; m.run.go(1 / 120); } const q = read(m); expect(q.touches).toBe(1); expect(q.blow).toBeWithin(v * .95, v * 1.1); expect(q.struck).toBe(MATERIALS.indexOf("concrete")); expect(q["hard-blows"]).toBe(q.blow! >= m.v.hardBlow ? 1 : 0); return q.blow!; };
+    expect(blow(14.95, .1)).toBeLessThan(.4); expect(blow(7, 1)).toBeGreaterThan(3);
+    // the bucket half up into the lorry's side, a panel: pressed on, it does not slide; pulled away at a slant it does, until it is off
+    const m = ready("lorry"); m.run.steer!({ lift: 1 }); m.run.go(3.5); m.run.steer!({}); m.run.set({ direction: "forward" }); m.run.go(.5); m.run.steer!({ throttle: 1 }); m.run.go(4); expect(read(m).struck).toBe(MATERIALS.indexOf("steel panel")); expect(read(m).scrape).toBeLessThan(.01);
+    let most = 0; m.run.set({ direction: "reverse" }); drive(m, (q, t) => { most = Math.max(most, q.scrape!); return t > 2 ? undefined : { steer: -1, throttle: .5 }; }, 3, 1 / 60); expect(most).toBeGreaterThan(.3); expect(m.state.touching).toBe(false); expect(read(m).scrape).toBeLessThan(.01);
   });
   test("what is refused says why, and says it once however often it is tried", () => { const m = ready("lorry"); for (let i = 0; i < 9; i++) { m.run.set({ float: "on" }); m.run.go(.2); } expect(told(m, "Float: the bucket is loaded.").length).toBe(1); m.run.go(STANDS); expect(line(m)).toBe(""); });
   test("the key that stops the engine starts it again, and a sentence stands meanwhile", () => {
