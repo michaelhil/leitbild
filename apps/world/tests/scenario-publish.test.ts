@@ -42,7 +42,7 @@ test('a scene is published each time it begins: every library type written out a
   expect(seeded.map(type => [type.id, type.is, type['expanded-from'], type.label])).toEqual([['depot', undefined, 'depot', 'Depot'], ['supply-truck', undefined, 'supply-truck', 'Supply truck']])
   expect(await registry.arrangement(prepared.id)).toEqual(supply)
 
-  const slow = { id: 'slow-truck', is: 'supply-truck', components: { mobility: { speedFactor: 0.5 } } }
+  const slow = { id: 'slow-truck', is: 'supply-truck', set: { 'speed-factor': 0.5 } }
   const made = await registry.create({ source: authored('publish-example', [...unitTypesOf(supply), slow]) })
   // Types are a set: found by id.
   expect(written((await began(made.id)).unitTypes).find(([id]) => id === 'slow-truck')).toEqual(['slow-truck', undefined, 'supply-truck'])

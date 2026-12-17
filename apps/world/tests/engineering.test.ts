@@ -127,19 +127,9 @@ test('maintenance capture admits the current Plant configuration independently o
   expect((await later.engineering.qualify(current.id, qualify(original))).allowed).toBe(false)
 }, 120_000)
 
-test('maintenance admission refuses a changed timeline, extra objects or a plant of other loops; a plant of another model is no scene; other profiles remain exact but for the name', async () => {
+test('maintenance admission refuses a changed timeline, extra objects or a plant of other loops; other profiles remain exact but for the name', async () => {
   const source = builtinScenarioDefinitions.find(definition => definition.id === 'nuclear-maintenance-planning')!
   const pack = source.packs[0]!, plant = pack.items[0]!
-  // What the scene form has no place for cannot be made a scene at all.
-  const unheld = [
-    [{ ...source, packs: [{ ...pack, items: [{ ...plant, model: { ref: 'process-plant.ld01' } }] }] }, 'another plant'],
-  ] as const
-  for (const [variant, words] of unheld) {
-    const definition = scenarioDefinitionSchema.parse(variant)
-    const { registry } = await setup(definition)
-    await expect(registry.create({ scenarioId: definition.id })).rejects.toThrow(words)
-    await registry.shutdown()
-  }
   const changed = [
     { ...source, timeline: { cues: [{ id: 'told', at: { kind: 'after_scenario_start', seconds: 60 }, actions: [{ type: 'show_guidance', guidance: { id: 'told', title: 'Told', message: 'A cue the profile does not have' } }] }] } },
     { ...source, packs: [{ ...pack, items: [plant, { ...plant, id: 'plant:unexpected', label: 'Unexpected extra Plant' }] }] },

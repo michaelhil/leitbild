@@ -428,8 +428,8 @@
       "issues": [{ "code": "library_type_refused", "path": ["unitTypes", 0] }]
     },
     {
-      "name": "a use's own value written with a unit, instead of a plain number in the Pack's unit",
-      "config": { "unitTypes": [{ "id": "mover", "is": "dispatch-unit", "components": { "mobility": { "mobilizeS": "2 min" } } }] },
+      "name": "a use's own value written with a unit, instead of a plain number in the library's unit",
+      "config": { "unitTypes": [{ "id": "mover", "is": "dispatch-unit", "set": { "mobilize-time": "2 min" } }] },
       "issues": [{ "code": "library_type_refused", "path": ["unitTypes", 0] }]
     }
   ]

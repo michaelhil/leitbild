@@ -34,3 +34,37 @@ return-after-idle     = { unit = "s", label = "Idle time before it returns to ba
 rules-of-engagement   = { label = "Rules of engagement" }
 withdraw-when-damaged = { label = "Withdraws when damaged" }
 described-by          = { label = "Shared component that describes the real thing" }
+
+# What a scene sets of a unit type made from this base or from a library type (a kept type of the scene, { is, label,
+# set }): each property under its own name, a number in the unit named last in its label.
+[offers]
+icon                  = { property = "icon", holds = "text", label = "Map icon" }
+tags                  = { property = "tags", holds = "text", list = true, label = "Tags" }
+public                = { property = "public", holds = "truth", label = "Seen by every side" }
+mobility-mode         = { property = "mobility-mode", values = ["road", "direct"], label = "How it moves: road or direct" }
+speed-factor          = { property = "speed-factor", label = "Speed on roads, as a share of the road's own speed (1 is the road's)" }
+speed                 = { property = "speed", label = "Speed in a straight line, m/s" }
+mobilize-time         = { property = "mobilize-time", label = "Time from alert to moving, s" }
+provides              = { property = "provides", holds = "text", list = true, label = "Services it brings" }
+on-scene-time         = { property = "on-scene-time", label = "Time spent at a task, s" }
+carry-capacity        = { property = "carry-capacity", label = "Loads it carries at once, count" }
+carry-classes         = { property = "carry-classes", holds = "text", list = true, label = "Load classes it carries" }
+accepts               = { property = "accepts", holds = "text", list = true, label = "Load classes it receives" }
+slots                 = { property = "slots", label = "Loads it receives at once, count" }
+handover-time         = { property = "handover-time", label = "Time to hand over one load, s" }
+accepting             = { property = "accepting", holds = "truth", label = "Receives loads" }
+detect-range          = { property = "detect-range", label = "Detection range, m" }
+identify-range        = { property = "identify-range", label = "Identification range, m" }
+signature-factor      = { property = "signature-factor", label = "How far it is seen, as a share of a sensor's range" }
+halted-factor         = { property = "halted-factor", label = "Share of that while halted" }
+conceal-after         = { property = "conceal-after", label = "Time standing still before it counts as halted, s" }
+fired-factor          = { property = "fired-factor", label = "Multiple of that after firing" }
+weapon-range          = { property = "weapon-range", label = "Weapon range, m" }
+fire-rate             = { property = "fire-rate", label = "Fire it adds to its target, as a multiple of one fire-second per second engaged" }
+targets               = { property = "targets", holds = "text", list = true, label = "Tags it may fire on" }
+step-fire-time        = { property = "step-fire-time", label = "Fire it takes before it is damaged, s" }
+deliver-rule          = { property = "deliver-rule", holds = "text", label = "Where it takes its loads" }
+return-after-idle     = { property = "return-after-idle", label = "Idle time before it returns to base, s" }
+rules-of-engagement   = { property = "rules-of-engagement", holds = "text", label = "Rules of engagement" }
+withdraw-when-damaged = { property = "withdraw-when-damaged", holds = "truth", label = "Withdraws when damaged" }
+described-by          = { property = "described-by", holds = "component", label = "Shared component that describes the real thing" }

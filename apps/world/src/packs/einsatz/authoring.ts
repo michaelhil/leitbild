@@ -1,4 +1,5 @@
 import type { PackScenarioAuthoringContribution, PackScenarioAuthoringField } from '../../core/packs/protocol.ts'
+import { engineWords, libraryMap } from './library.ts'
 
 /**
  * What the Scenario Builder offers for an Einsatz Pack Selection: a unit and
@@ -30,9 +31,12 @@ const side = (description: string): PackScenarioAuthoringField => ({
   control: { kind: 'text' },
 })
 
+/** What the guide says of a unit type: chosen from the dispatch library and set, never declared. */
+const unitTypes = `Each of unitTypes chooses a library type and sets what differs: { id, is, label, set }. is names a type of the dispatch library, made from its base; a type of the scene's own chooses the base itself, is "dispatch-unit", and sets every value it needs. Making the scene refuses a name the library does not hold. set is in the library's words, each number a plain number in the unit the library declares beside it: ${libraryMap.map(row => row.name).join(', ')}. Set tags and public on every type the library type leaves them unstated for; making the scene refuses a type that leaves them to a default, naming them. The library has no words for ${engineWords.map(word => word.name).join(', ')}: set them in the dispatch configuration's own words (its schema's unitTypes items).`
+
 export const einsatzAuthoring: PackScenarioAuthoringContribution = {
   configuration: {
-    beforeStart: "Declare unitTypes, taskTemplates, priorities (highest first), counted load classes, properties, groups and lexicon before authoring unit/task references. Units reference unitType; tasks reference template and may name a priority. A type that does not move is a site: give it receiving. Durations and rates use their owning schema units. Once groups exist, non-public units require a group; in a Scenario with sides, a group's side must agree with its units'. Load is counted per declared load class; the configuration defines its meaning.",
+    beforeStart: `${unitTypes} Declare taskTemplates, priorities (highest first), counted load classes, groups and lexicon before authoring unit/task references. Units reference unitType; tasks reference template and may name a priority. A type that does not move is a site: set what it accepts. Durations and rates use their owning schema units. Once groups exist, non-public units require a group; in a Scenario with sides, a group's side must agree with its units'. Load is counted per declared load class; the configuration defines its meaning.`,
     liveChanges: "The world.einsatz command schemas give units plans (world.einsatz.unit.order), remove a stop, undo an order, return a unit to base, adjust properties, create and close tasks and open or close sites; world.einsatz.situation shows what is running. An open Run declares no roles or sides: any caller, an AI agent included, commands every unit. A Run that declares roles refuses AI callers.",
     needsArranging: "Replacing unit/task type definitions, priorities, lexicon, groups, sides or role declarations is a change to the scene's arrangement and takes effect when it begins again. Runtime commands do not hot-replace the configuration language or admitted role picture.",
   },

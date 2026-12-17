@@ -346,18 +346,20 @@
           {
             "id": "supply-truck",
             "is": "supply-truck",
-            "properties": [
-              {
-                "id": "payloadKg",
-                "label": "Payload",
-                "kind": "number",
-                "unit": "kg",
-                "min": 0,
-                "max": 20000,
-                "default": 1000,
-                "show": true
-              }
-            ]
+            "set": {
+              "properties": [
+                {
+                  "id": "payloadKg",
+                  "label": "Payload",
+                  "kind": "number",
+                  "unit": "kg",
+                  "min": 0,
+                  "max": 20000,
+                  "default": 1000,
+                  "show": true
+                }
+              ]
+            }
           }
         ],
         "taskTemplates": [

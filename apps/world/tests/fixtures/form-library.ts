@@ -45,7 +45,8 @@ interface SidedUnitType {
 
 /**
  * An Einsatz selection of the sided fixture with each unit type named as its test component. What a dispatch library
- * type holds no value for, a table (the type's own properties, a standing order on a lost step), the use states in full.
+ * type holds no value for, a table (the type's own properties, a standing order on a lost step), the use sets in full,
+ * in the dispatch plugin's own words (library.ts, engineWords).
  */
 export const ofTestComponents = <S extends { readonly config: { readonly unitTypes: ReadonlyArray<SidedUnitType> } }>(selection: S): S => ({
   ...selection,
@@ -54,7 +55,8 @@ export const ofTestComponents = <S extends { readonly config: { readonly unitTyp
     unitTypes: selection.config.unitTypes.map(({ id, properties, standingOrders }) => {
       const is = TEST_COMPONENT[id]
       if (is === undefined) throw new Error(`${id}: no test component`)
-      return { id, is, ...(properties !== undefined && { properties }), ...(standingOrders?.onStepLost !== undefined && { standingOrders: { onStepLost: standingOrders.onStepLost } }) }
+      const set = { ...(properties !== undefined && { properties }), ...(standingOrders?.onStepLost !== undefined && { onStepLost: standingOrders.onStepLost }) }
+      return { id, is, ...(Object.keys(set).length > 0 && { set }) }
     }),
   },
 })

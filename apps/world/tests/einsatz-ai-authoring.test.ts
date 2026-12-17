@@ -10,14 +10,16 @@ import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
+import type { RecommendAnswer } from '../src/packs/einsatz/recommendation-schema.ts'
+import type { Situation } from '../src/packs/einsatz/situation/schema.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 
 /**
  * E.4, unpaid: an AI agent authors a new asset type with configuration only. It reads the authoring description and
- * makes a scene whose Einsatz configuration declares a rescue boat, a person-in-water template and a call. No code knows
- * the boat. A type of the scene's own, made from no component, has no place in the scene form yet, so making the scene
- * is refused, naming the type. It comes back as a round trip, made and then dispatched through situation, recommend and
- * unit.order, in place 3b's step 1 (work/architecture-2026-12-15/plan/FORM-NATIVE.md, Plan 1, step 1).
+ * makes a scene whose Einsatz configuration chooses the dispatch library's base for a rescue boat and a quay of its own
+ * and sets their values in the library's words, with a person-in-water template and a call. No code knows the boat.
+ * The scene keeps the types as kept settings of the base, and the boat is then dispatched through situation, recommend
+ * and unit.order.
  */
 
 const routing = createDirectRoutingAdapter()
@@ -60,10 +62,10 @@ const harbourRescue = {
       priorities: [{ id: 'urgent', label: 'Urgent', code: 'U1', responseTargetS: 600 }, { id: 'routine', label: 'Routine', code: 'U2' }],
       loadClasses: [{ id: 'swimmer', label: 'Swimmer', code: 'S', noun: { one: 'swimmer', other: 'swimmers' } }],
       unitTypes: [
-        { id: 'rescue-boat', label: 'Rescue boat', icon: 'life-buoy',
-          components: { mobility: { mode: 'direct', speedMps: 12, mobilizeS: 30 }, service: { provides: ['water-rescue'], onSceneS: 120 }, carry: { capacity: 2, classes: ['swimmer'] } },
-          standingOrders: { deliver: 'nearest-accepting', return: { afterIdleS: 60 } } },
-        { id: 'quay', label: 'Quay', icon: 'anchor', public: true, components: { receiving: { accepts: ['swimmer'], slots: 1, handoverS: 60, accepting: true } } },
+        { id: 'rescue-boat', is: 'dispatch-unit', label: 'Rescue boat', set: {
+          icon: 'life-buoy', tags: ['boat'], public: false, 'mobility-mode': 'direct', speed: 12, 'mobilize-time': 30, provides: ['water-rescue'],
+          'on-scene-time': 120, 'carry-capacity': 2, 'carry-classes': ['swimmer'], 'deliver-rule': 'nearest-accepting', 'return-after-idle': 60 } },
+        { id: 'quay', is: 'dispatch-unit', label: 'Quay', set: { icon: 'anchor', tags: [], public: true, accepts: ['swimmer'], slots: 1, 'handover-time': 60, accepting: true } },
       ],
       taskTemplates: [{ id: 'person-in-water', label: 'Person in water', icon: 'waves', priority: 'urgent', requires: [{ provides: 'water-rescue', count: 1, label: { one: 'boat', other: 'boats' } }] }],
     },
@@ -75,8 +77,8 @@ const harbourRescue = {
   }],
 }
 
-describe('an AI agent adds an asset type by configuration', () => {
-  test('describe, then making the scene is refused for its own type, naming it, until the form holds it', async () => {
+describe('an AI agent adds an asset type by configuration and dispatches it', () => {
+  test('describe, make the scene, then situation, recommend and unit.order', async () => {
     const described = await ai('world.scenario-authoring.describe', { detail: 'authoring', packIds: ['einsatz'] })
     expect(described.status).toBe(200)
     expect(JSON.stringify(described.body.result.packs[0])).toContain('priorities')
@@ -85,7 +87,35 @@ describe('an AI agent adds an asset type by configuration', () => {
     const controllerOnly = (described.body.result.commands as ReadonlyArray<{ readonly id: string; readonly description: string }>).filter(command => command.description.includes('controller only'))
     expect(controllerOnly.map(command => [command.id, command.description.startsWith('In a Run that declares roles: controller only.')])).toEqual(
       ['world.einsatz.task.create', 'world.einsatz.unit.create', 'world.einsatz.unit.adjust'].map(id => [id, true]))
+    // The guide says to choose a library type and set what differs, tags and public among them.
+    const guide = (await ai('world.scenario-authoring.describe', { detail: 'semantic', packIds: ['einsatz'] })).body.result.packs[0].configuration.beforeStart as string
+    for (const words of ['"dispatch-unit"', 'in the library\'s words', 'Set tags and public', 'lexicon, properties, onStepLost']) expect(guide).toContain(words)
     const created = await ai('world.scenario.create', { source: harbourRescue })
-    expect(created).toMatchObject({ status: 422, body: { error: { code: 'scene_form_refused', message: expect.stringContaining("rescue-boat: a type of the scene's own") } } })
+    expect(created.status).toBe(201)
+    const resource = { resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: created.body.result.scene.id } }
+    const situation = (await ai('world.einsatz.situation', {}, resource)).body.result as Situation
+    expect(situation.units.map(unit => [unit.label, unit.typeLabel])).toEqual([['Boat 1', 'Rescue boat']])
+    expect(situation.calls.map(call => [call.label, call.priority.code])).toEqual([['W-1 Person in water', 'U1']])
+    expect(situation.sites.map(site => site.label)).toEqual(['Guest quay'])
+    const recommendation = (await ai('world.einsatz.recommend', { taskId: 'task:piw-1' }, resource)).body.result as RecommendAnswer
+    expect(recommendation.proposal?.order).toEqual({ units: ['unit:boat-1'], stops: [{ taskId: 'task:piw-1' }] })
+    expect(recommendation.deliverTo).toMatchObject([{ unitId: 'unit:boat-1', sites: [{ siteId: 'site:quay' }] }])
+    const ordered = await ai('world.einsatz.unit.order', recommendation.proposal!.order, resource)
+    expect(ordered).toMatchObject({ status: 200, body: { result: { ok: true } } })
+    const after = (await ai('world.einsatz.situation', {}, resource)).body.result as Situation
+    expect(after.units[0]).toMatchObject({ plan: [{ verb: 'pick-up', label: 'W-1 Person in water' }], predictedDelivery: { siteId: 'site:quay' } })
+  }, 120_000)
+
+  test('a type that leaves tags and public to a default, or speaks the plugin\'s own keys, is refused by name', async () => {
+    const config = harbourRescue.packs[0]!.config, [boat, quay] = config.unitTypes
+    const { tags: _, public: __, ...unsaid } = boat!.set
+    const withBoat = (type: object) => ({ ...harbourRescue, id: 'harbour-rescue-refused', packs: [{ ...harbourRescue.packs[0]!, config: { ...config, unitTypes: [type, quay] } }] })
+    const left = await ai('world.scenario.create', { source: withBoat({ ...boat, set: unsaid }) })
+    // Refused as the configuration is published, as any configuration its plugin refuses.
+    expect(left.status).toBe(400)
+    expect(JSON.stringify(left.body)).toContain('neither it nor its library type states tags or public; set them')
+    const engine = await ai('world.scenario.create', { source: withBoat({ ...boat, set: { ...boat!.set, speed: undefined, components: { mobility: { speedMps: 12 } } } }) })
+    expect(engine.status).toBe(400)
+    expect(JSON.stringify(engine.body)).toContain('set.components: the library has no such word')
   }, 120_000)
 })

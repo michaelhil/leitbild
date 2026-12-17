@@ -23,9 +23,9 @@
       "weather-probe:tistedal": {"is": "weather-probe", "label": "Tistedal weather", "at": {"lon": 11.438, "lat": 59.121}}
     },
     "types": {
-      "ambulance-here": {"is": "ambulance", "set": {"components": {"mobility": {"mobilizeS": 3}, "service": {"provides": ["patient-care"], "onSceneS": 180}, "carry": {"classes": ["acute", "urgent", "routine"]}}}},
-      "patrol-car-here": {"is": "patrol-car", "set": {"components": {"mobility": {"speedFactor": 1, "mobilizeS": 3}, "service": {"provides": ["policing"], "onSceneS": 300}}, "standingOrders": {"return": {"afterIdleS": 60}}}},
-      "fire-engine-here": {"is": "fire-engine", "set": {"components": {"mobility": {"speedFactor": 0.8, "mobilizeS": 3}, "service": {"provides": ["fire-suppression"], "onSceneS": 480}}, "standingOrders": {"return": {"afterIdleS": 60}}, "properties": [{"id": "waterL", "label": "Water", "kind": "number", "unit": "l", "min": 0, "max": 10000, "default": 3000, "show": true}]}},
+      "ambulance-here": {"is": "ambulance", "set": {"mobilize-time": 3, "provides": ["patient-care"], "on-scene-time": 180, "carry-classes": ["acute", "urgent", "routine"]}},
+      "patrol-car-here": {"is": "patrol-car", "set": {"speed-factor": 1, "mobilize-time": 3, "provides": ["policing"], "on-scene-time": 300, "return-after-idle": 60}},
+      "fire-engine-here": {"is": "fire-engine", "set": {"speed-factor": 0.8, "mobilize-time": 3, "provides": ["fire-suppression"], "on-scene-time": 480, "return-after-idle": 60, "properties": [{"id": "waterL", "label": "Water", "kind": "number", "unit": "l", "min": 0, "max": 10000, "default": 3000, "show": true}]}},
       "medical": {"is": "call", "label": "Medical call", "set": {"icon": "heart-pulse", "priority": "p2"}},
       "road-accident": {"is": "call", "label": "Road accident", "set": {"icon": "car-front", "priority": "p2", "requires": [{"provides": "policing", "count": 1, "label": {"one": "patrol car", "other": "patrol cars"}}]}},
       "public-order": {"is": "call", "label": "Public order", "set": {"icon": "siren", "priority": "p2", "requires": [{"provides": "policing", "count": 2, "label": {"one": "patrol car", "other": "patrol cars"}}]}},

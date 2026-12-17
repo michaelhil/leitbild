@@ -56,10 +56,10 @@ describe('Einsatz library types', () => {
     }
   })
 
-  test('a use states only what differs; the nearest statement wins and the library fills in the rest', () => {
+  test('a use sets only what differs, in the library\'s words; the nearest statement wins and the library fills in the rest', () => {
     const libraryType = movingType()
     const stated = (property: string) => libraryType.props[property]!.stmts[0]!.value
-    const { unitTypes: [type] } = publishEinsatzConfig({ unitTypes: [{ id: 'u', is: libraryType.id, components: { mobility: { mobilizeS: 90 } }, lexicon: { 'on-task': 'Busy' } }] }) as { unitTypes: [Record<string, any>] }
+    const { unitTypes: [type] } = publishEinsatzConfig({ unitTypes: [{ id: 'u', is: libraryType.id, set: { 'mobilize-time': 90, lexicon: { 'on-task': 'Busy' } } }] }) as { unitTypes: [Record<string, any>] }
     expect(type).toMatchObject({ id: 'u', label: libraryType.label, icon: stated('icon'), 'expanded-from': libraryType.id, lexicon: { 'on-task': 'Busy' }, components: { mobility: { mode: stated('mobility-mode'), mobilizeS: 90 } } })
     expect(type.is).toBeUndefined()
   })
@@ -68,14 +68,17 @@ describe('Einsatz library types', () => {
     const libraryType = movingType(), mode = String(libraryType.props['mobility-mode']!.stmts[0]!.value)
     for (const [type, words] of [
       [{ is: 'no-such-type' }, 'there is no library type "no-such-type"'],
-      [{ is: libraryType.id, components: { mobility: { mobilizeS: '2 min' } } }, 'components.mobility.mobilizeS is a plain number in s, not "2 min"'],
-      [{ is: libraryType.id, components: { mobility: { mobilizeS: '5 ?' } } }, 'components.mobility.mobilizeS is a plain number in s, not "5 ?"'],
-      [{ is: libraryType.id, components: { mobility: { mobilizeS: { value: 2, unit: 'min' } } } }, 'components.mobility.mobilizeS is a plain number in s, not {'],
-      [{ is: libraryType.id, components: { mobility: { speedFactor: '50 %' } } }, 'components.mobility.speedFactor is a plain number, not "50 %"'],
-      [{ is: libraryType.id, icon: '5 s' }, 'icon is a word, true or false, or a list of words, not "5 s"'],
-      [{ is: libraryType.id, components: { mobility: { mode: mode === 'road' ? 'direct' : 'road' } } }, `it moves "${mode}"; a unit type that moves`],
-      [{ is: 'dispatch-unit', icon: 'circle', components: { effector: { rangeM: 100, fireRate: 1, targets: ['x'] } } }, 'neither it nor its library type states tags, public'],
-      [{ is: libraryType.id, components: 'none' }, ''],
+      [{ is: libraryType.id, set: { 'mobilize-time': '2 min' } }, 'set.mobilize-time is a plain number in s, not "2 min"'],
+      [{ is: libraryType.id, set: { 'mobilize-time': '5 ?' } }, 'set.mobilize-time is a plain number in s, not "5 ?"'],
+      [{ is: libraryType.id, set: { 'mobilize-time': { value: 2, unit: 'min' } } }, 'set.mobilize-time is a plain number in s, not {'],
+      [{ is: libraryType.id, set: { 'speed-factor': '50 %' } }, 'set.speed-factor is a plain number, not "50 %"'],
+      [{ is: libraryType.id, set: { icon: '5 s' } }, 'set.icon is a word, true or false, or a list of words, not "5 s"'],
+      [{ is: libraryType.id, set: { 'mobility-mode': mode === 'road' ? 'direct' : 'road' } }, `it moves "${mode}"; a unit type that moves`],
+      [{ is: 'dispatch-unit', set: { icon: 'circle', 'weapon-range': 100, 'fire-rate': 1, targets: ['x'] } }, 'neither it nor its library type states tags or public; set them'],
+      // The dispatch plugin's own keys are no words of a use: only its tables the library has no word for (engineWords).
+      [{ is: libraryType.id, components: { mobility: { mobilizeS: 90 } } }, 'components: a unit type says id, is, label and set'],
+      [{ is: libraryType.id, set: { mobilizeS: 90 } }, 'set.mobilizeS: the library has no such word'],
+      [{ is: libraryType.id, set: 'none' }, 'set is a table'],
     ] as const) {
       const issues = refusalOf({ unitTypes: [{ id: 'kept', label: 'Kept', icon: 'circle', components: {} }, { id: 'a', ...type }] })
       expect(issues.length).toBeGreaterThan(0)
@@ -85,7 +88,7 @@ describe('Einsatz library types', () => {
   })
 
   test('a use whose number neither it nor its library type states is refused by the schema, by its key', () => {
-    const published = publishEinsatzConfig({ unitTypes: [{ id: 'a', is: 'dispatch-unit', icon: 'circle', tags: ['x'], public: false, components: { effector: { rangeM: 100, targets: ['x'] } } }] })
+    const published = publishEinsatzConfig({ unitTypes: [{ id: 'a', is: 'dispatch-unit', set: { icon: 'circle', tags: ['x'], public: false, 'weapon-range': 100, targets: ['x'] } }] })
     expect(einsatzConfigSchema.safeParse(published).error?.issues.map(issue => [issue.path.join('.'), issue.message])).toEqual([['unitTypes.0.components.effector.fireRate', 'fireRate is not stated; state it, because no default decides it']])
   })
 })

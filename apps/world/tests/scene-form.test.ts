@@ -17,12 +17,14 @@ import { testPacks } from './fixtures/test-packs.ts'
 import { roleRunDefinition } from './fixtures/role-runs.ts'
 import { testScenarioDefinitions } from './fixtures/scenarios.ts'
 import { formGiven } from '../src/core/scenes/components.ts'
+import { engineWords } from '../src/packs/einsatz/library.ts'
 import { z } from 'zod'
 
 /** What the plugins that do not yet answer for themselves (WorldPack.answers) say of their things, written down:
- *  "vehicles" are the types of the dispatch library. The process-plant plugin answers for its plants. */
+ *  "vehicles" are the types of the dispatch library, whose values a scene sets in the library's words (the base's
+ *  offers), with the dispatch plugin's own words beside them. The process-plant plugin answers for its plants. */
 const words = (...w: string[]): Record<string, Offered> => Object.fromEntries(w.map(x => [x, {}]))
-const VEHICLE = { ...words('side', 'group', 'base', 'components', 'lexicon', 'standingOrders', 'properties', 'accepting'), payloadKg: { allowed: [0, 20_000] as const }, waterL: { allowed: [0, 20_000] as const } }
+const VEHICLE = { ...words('side', 'group', 'base', ...engineWords.map(word => word.name)), payloadKg: { allowed: [0, 20_000] as const }, waterL: { allowed: [0, 20_000] as const } }
 const CALLS = words('icon', 'priority', 'requires', 'side', 'loads', 'description', 'onComplete', 'steps')
 const vehicles = readdirSync(join(import.meta.dir, '../src/packs/einsatz/library')).filter(is => is !== CALL)
 const WRITTEN: Readonly<Record<string, Omit<Plugin, 'id'>>> = {
@@ -83,6 +85,13 @@ test('the check is awake: an unknown thing, port, setting, order or weather is a
   expect(codes({ conditions: { ...scene.conditions, weather: 'banana' } })).toEqual(['bad-condition'])
   expect(codes({ connections: Object.fromEntries(Object.entries(scene.connections!).map(([k, c]) => [k, { ...c, b: { ...c.b, port: 'cellar' } }])) })).toContain('no-port')
   expect(codes({ events: { e: { at: 1, do: [{ tell: 'fly', to: id }] } } })).toEqual(['cannot-be-told'])
+  // A unit type is set in the library's words, each number in the unit the library declares: another word, or a value
+  // with a unit, is a fault by its name.
+  const { arranged: halden } = read('halden-emergency.scene.json'), [kept, ambulance] = Object.entries(halden.types!).find(([, k]) => k.is === 'ambulance')!
+  const typed = (set: object) => faults({ ...halden, types: { ...halden.types, [kept]: { ...ambulance, set } } }, app).map(f => [f.code, f.text])
+  expect(typed({ 'mobilize-time': 30, lexicon: { 'on-task': 'Busy' } })).toEqual([])
+  expect(typed({ mobilizeS: 30 })).toEqual([['not-offered', expect.stringContaining('mobilizeS')]])
+  expect(typed({ 'mobilize-time': '2 min' })).toEqual([['not-allowed', expect.stringContaining('mobilize-time')]])
 })
 
 // The stored scene is the form and nothing else (core/scenes/stored.ts): what a Workspace keeps of a scene is the record
@@ -135,6 +144,9 @@ describe('the stored scene', () => {
       catch (error) { expect(isSceneFormRefusal(error)).toBe(true); return (error as Error).message }
     }
     expect(refused(s => s)).toBeUndefined()
+    // A plant of another model than the form's plant component has no place.
+    const otherModel = (s: ScenarioDefinition) => ({ ...s, packs: s.packs.map(p => p.id !== 'process-plant' ? p : { ...p, items: p.items.map(item => ({ ...item, model: { ref: 'process-plant.ld01', parameters: {} } })) }) })
+    expect(refused(otherModel)).toContain('another plant')
     // World's Drone Pack plays no role yet: a drone has no place.
     expect(refused(s => ({ ...s, packs: [...s.packs, { id: 'drone', config: {}, items: [{ id: 'drone:1', type: 'drone', label: 'D', position: [11, 59] }] }] }))).toContain('no place for drone')
     // A field of a unit that would come back as one of its properties.

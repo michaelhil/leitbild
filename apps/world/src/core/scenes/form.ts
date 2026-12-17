@@ -88,10 +88,11 @@ export function toScene(s: Raw, given: FormGiven): { arranged: Scene; texts: Tex
   const conditions: Raw = { date: s.world.startsAt }, kept = (type: string) => types[type + HERE] ? type + HERE : type
   const pack = (id: string) => s.packs.find((p: Raw) => p.id === id)
   const { unitTypes = [], taskTemplates = [], ...fieldwork } = pack('einsatz')?.config ?? {}
-  for (const { id, is, ...set } of unitTypes) {
-    // A kept type names the component it is made from; a type of the scene's own has no component yet.
-    if (is === undefined) throw new Error(`${id}: a type of the scene's own, made from no component of the library, has no place yet`)
-    if (id !== is || Object.keys(set).length) types[id === is ? id + HERE : id] = { is, ...some('set', set) }
+  // A unit type is a kept setting of the library type it is made from: { id, is, label, set }, set in the library's words.
+  // One of the scene's own is made from the base, dispatch-unit; anything else of it is left out, and so refused (formOf).
+  for (const { id, is, label, set } of unitTypes) {
+    if (is === undefined) throw new Error(`${id}: a unit type names the library type it is made from (is; "dispatch-unit" for a type of the scene's own) and sets what differs`)
+    if (id !== is || label !== undefined || set !== undefined) types[id === is ? id + HERE : id] = { is, ...(label !== undefined && { label }), ...some('set', set) }
   }
   for (const { id, label, ...set } of taskTemplates) types[id === CALL ? id + HERE : id] = { is: CALL, label, ...some('set', set) }
   Object.assign(rules, some('einsatz', fieldwork))
@@ -204,7 +205,7 @@ export function toScenario(scene: Scene, texts: Texts, given: FormGiven): Raw {
   for (const id of Object.keys(rules)) pack(id)
   for (const { id, plays } of given.plugins) if (plays !== undefined && rules[id] !== undefined) pack(id).config = rules[id]
   if (packs.einsatz) {
-    const own = Object.entries(types).filter(([, k]) => k.is !== CALL).map(([id, k]) => ({ id: bare(id), is: k.is, ...k.set as Raw }))
+    const own = Object.entries(types).filter(([, k]) => k.is !== CALL).map(([id, k]) => ({ id: bare(id), is: k.is, ...(k.label !== undefined && { label: k.label }), ...some('set', k.set) }))
     packs.einsatz.config = { ...rules.einsatz, unitTypes: [...own, ...[...used].filter(is => !types[is]).map(is => ({ id: is, is }))], taskTemplates: Object.entries(types).filter(([, k]) => k.is === CALL).map(([id, k]) => ({ id: bare(id), label: k.label, ...k.set as Raw })) }
   }
   for (const [id, r] of Object.entries(texts.records ?? {})) pack(id).recording = r
