@@ -3420,3 +3420,16 @@ longer has goes from the scene, that alone, and is said.
 - Measured old and new alternately on the same computer: ready after 4.8 to 5.6 s instead of 16.3 to 17.7 s; pictures a second unchanged.
 - Planned with a challenger; where the search runs (the release build instead of the place build) was approved as a deviation from
   the plan. Released on the owner's word ("release the faster loading when the check passes"), after a full check with no failures (35 min); live as d82fb6b at 23:10, seen on the public site: ready in 8.5 s over the line, 45 cars, people, credits, no errors.
+
+## 2026-12-17 · Halden: the same picture after a lost graphics context
+
+- If the graphics card loses the page's state (a phone's tab in the background, a driver reset), three.js puts every shape and
+  picture back from the page, but not the sky's light on every surface, which was drawn once into the card's memory. Forced on
+  the live page (`WEBGL_lose_context`): 75 % of the picture changed, warmer, the sky's blue cast gone from walls and fences.
+  The page now draws the sky's light again when the card comes back; the picture is then the same pixel for pixel.
+- The page check forces such a loss on every run, in a second visit whose clock is held, and fails when any pixel differs; it
+  fails on the live code (75.0 %) and passes on the new ([generated worlds](50-implementation/generated-worlds.md#what-the-visitors-browser-does)).
+- Tried and taken out (reverted on the branch, never released): letting the page drop its own copy of a square once it is on the
+  card. The page's copies fell from 153–249 MB to 1–17 MB, but Chrome kept the memory all the same (536–541 MB at rest either
+  way, measured in plain Chrome with forced collections), so visitors gained nothing, and after a loss the town took 5 s to come back.
+- A 10-minute visit of the live page in plain Chrome found no leak: 656 MB at the start, 652 MB at the end.
