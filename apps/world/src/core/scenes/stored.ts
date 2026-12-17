@@ -6,7 +6,8 @@
 //   begins/          only for a scene made from another as it stood: that moment (snapshot.json, runtimes/)
 //   now/             where it stands: began.json (what this now began from) and the engine's own files (snapshot.json,
 //                    events.jsonl, runtimes/, history.sqlite, execution.json, guides/). Reset removes it and begins again.
-// What World's compiler reads is made from the form at each beginning (`arrangementOf`); the form is the only shape stored.
+// World compiles the stored scene itself (compile.ts); `arrangementOf` gives it in the words the scene builder and the
+// API read until they edit scenes. The form is the only shape stored.
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'

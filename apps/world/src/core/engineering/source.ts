@@ -2,49 +2,56 @@ import { createHash } from 'node:crypto'
 import { engineeringCaptureInputSchema, engineeringInputBasisSchema, engineeringQualifyInputSchema, type EngineeringInputBasis, type EngineeringProfile } from '@leitbild/contracts'
 import { engineeringOwnerBasisSchema, engineeringOwnerOutputSchema } from '../../simulation/engineering-inputs.ts'
 import type { PackRuntimeQuery } from '../../simulation/protocol.ts'
-import type { ScenarioDefinition } from '../scenarios/definition.ts'
-import { builtinScenario, worldForm } from '../../scenarios/definitions.ts'
+import { builtinScenes } from '../../scenarios/definitions.ts'
 import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
 import type { SimulationRunId } from '../model/ids.ts'
 import type { SimulationRunStateSnapshot } from '../simulation-runs/state-store.ts'
-import { arrangementOf, compiledScenarioDigest, storedSceneOf } from '../scenes/stored.ts'
+import { compiledScenarioDigest, textsOf, type StoredScene } from '../scenes/stored.ts'
 
 export const engineeringDigest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 export const engineeringSourceRef = (registry: SimulationRunRegistry, id: SimulationRunId) => ({ workspaceId: registry.workspaceId, moduleId: 'world' as never, type: 'world.simulation-run' as never, id })
 export const engineeringRefusal = (code = 'engineering_source_unavailable', reason = 'This source is outside the shared engineering research profile'): never => {
   throw Object.assign(new Error(reason), { code, status: 409 })
 }
+/** A prepared scene as stored, by its id. */
+const prepared = (id: string): StoredScene => {
+  const found = builtinScenes.find(scene => scene.arranged.id === id)
+  if (found === undefined) throw new Error(`no prepared scene ${id}`)
+  return found
+}
 const profiles = {
-  'plant-thermal': { definition: builtinScenario('engineering-thermal'), subjectId: 'plant:engineering-thermal', capabilityId: 'world.process-plant.engineering-basis' },
-  'plant-maintenance': { definition: builtinScenario('nuclear-maintenance-planning'), subjectId: 'plant:maintenance', capabilityId: 'world.process-plant.engineering-basis' },
-  'grid-balance': { definition: builtinScenario('engineering-grid'), subjectId: 'grid:engineering', capabilityId: 'world.electric-grid.engineering-basis' },
+  'plant-thermal': { scene: prepared('engineering-thermal'), subjectId: 'plant:engineering-thermal', capabilityId: 'world.process-plant.engineering-basis' },
+  'plant-maintenance': { scene: prepared('nuclear-maintenance-planning'), subjectId: 'plant:maintenance', capabilityId: 'world.process-plant.engineering-basis' },
+  'grid-balance': { scene: prepared('engineering-grid'), subjectId: 'grid:engineering', capabilityId: 'world.electric-grid.engineering-basis' },
 } as const
 
 /**
- * A scene's name is no part of its configuration: a renamed scene is the same source. Maintenance admits read-only
- * pump observations at the Run's own observed time,
- * not a private continuation. Presentation and the absolute clock origin do not
- * define that Plant configuration. Keep every other authored field, including
- * Pack/model/operating-point choices, timeline, connections and
- * access scope. The receipt still binds the complete original compiled Scenario
- * digest and its own simulation time; no retained document is rewritten.
+ * A stored scene's configuration, compared as it is stored. Its label is no part of it: a renamed scene is the same
+ * source. Nor is where it began (`from`): a scene made from another as it stood is the same source, as one that has run
+ * on is. Nor is the record's version. Maintenance admits read-only pump observations at the Run's own observed time,
+ * not a private continuation: presentation (what it is about, its objectives and guide, where its map opens) and the
+ * absolute clock origin (its date) do not define that Plant configuration. Every other word is kept, including its
+ * parts and their settings, kept settings, events and what is said at them, connections, roles and sides. The receipt
+ * still binds the complete original compiled Scenario digest and its own simulation time; no retained document is
+ * rewritten.
  */
-const engineeringConfiguration = (definition: ScenarioDefinition, profile: EngineeringProfile) => {
-  if (profile !== 'plant-maintenance') { const { title: _title, ...named } = definition; return named }
-  const { title: _title, description: _description, objectives: _objectives, view: _view, guide: _guide, world, ...scope } = definition
-  const { startsAt: _startsAt, ...worldScope } = world
-  return { ...scope, world: worldScope }
+const engineeringConfiguration = (stored: StoredScene, profile: EngineeringProfile) => {
+  const { label: _label, from: _from, ...named } = stored.arranged, texts = textsOf(stored)
+  if (profile !== 'plant-maintenance') return { arranged: named, texts }
+  const { about: _about, opens: _opens, conditions: { date: _date, ...conditions }, ...scope } = named
+  const { objectives: _objectives, guide: _guide, ...said } = texts
+  return { arranged: { ...scope, conditions }, texts: said }
 }
 
 export const engineeringSourceContext = async (registry: SimulationRunRegistry, id: SimulationRunId, profile: EngineeringProfile, subjectId: string) => {
   const selected = profiles[profile]
   const runtime = await registry.load(id)
-  const arrangement = await registry.arrangement(id)
+  const stored = await registry.storedScene(id)
   const epoch = await registry.sourceEpoch(id)
   const snapshot = runtime.snapshot()
   const restrictions = snapshot.scenario?.agentRestrictions
-  // Compared as both are stored: the profile's prepared scene read through the form, as a scene made from it is.
-  if (!arrangement || !Bun.deepEquals(engineeringConfiguration(arrangement, profile), engineeringConfiguration(arrangementOf(storedSceneOf(selected.definition, worldForm), worldForm), profile)) || epoch === null || runtime.roles() !== null
+  // Compared as both are stored: the scene and the profile's prepared scene.
+  if (!stored || !Bun.deepEquals(engineeringConfiguration(stored, profile), engineeringConfiguration(selected.scene, profile)) || epoch === null || runtime.roles() !== null
     || subjectId !== selected.subjectId || !snapshot.objects.some(object => object.id === subjectId)
     || restrictions?.operationIds.length || restrictions?.objects.some(item => item.deny.length > 0)
     || snapshot.procedures?.runs.some(run => run.status === 'active' || run.status === 'transferred')) return engineeringRefusal()
