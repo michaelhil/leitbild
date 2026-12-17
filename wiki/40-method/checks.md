@@ -1,8 +1,8 @@
 ---
 title: Checks
-tldr: Every automatic check of the asset and the platform, C-01 to C-133, with what each verifies, the real failure it exists to catch and its result. 
+tldr: Every automatic check of the asset and the platform, C-01 to C-134, with what each verifies, the real failure it exists to catch and its result. 
 status: living
-updated: 2026-12-17
+updated: 2026-12-18
 tags: [checks, quality, method, viewer]
 ---
 
@@ -303,6 +303,18 @@ byte budget and the lower stream limits ([D-46](../20-decisions/decision-log.md#
 150 streams ended by the server, largest 527,904 bytes, server peak 66 MB, health 0–1 ms, TCP memory peak 28,698 pages
 (49 % of the threshold). Detail: [the server and its host setup](../50-implementation/server-and-host-setup.md#host-check-h14-live-streams-that-do-not-read).
 
+### The headset (2026-12-17)
+
+The [headset](../50-implementation/room-layout.md#headset) added one line to the full run, `headset` (`tools/headset-check.ts`,
+headless Chromium). No headset is attached to this Mac and Chrome has no headset of its own to offer, so the check makes one up: a
+small WebXR runtime put into the page before it loads, which hands out pictures with both eyes side by side (a projection layer, as a
+Quest's browser does), stops the page's own animation frames meanwhile, and has a head and two controllers the check moves.
+`SYNERGON_KEEP=1 bun tools/headset-check.ts` keeps what both eyes saw: a scene and a component, in virtual and in mixed reality.
+
+| Id | Where | Verifies, and how | The failure it exists to catch |
+|---|---|---|---|
+| C-134 | `headset` | Without a headset no headset button, and none of the headset's code is loaded. The wearer starts off the middle of their own space and turned in it. In a scene: standing where the view says, in no object and no person, and facing as it does, the eyes 1.6 m above the floor and the picture filled; the left stick walks at a calm pace, the right turns one step of 30° on the spot, A goes back to the start also after a real step and turn; people breathe; a grip holds nothing; afterwards the canvas has its size back and the page draws again. In the operator's eye, seated: the wearer's eyes exactly there, facing as it does. Mixed reality leaves the wearer's room showing. On a component: standing at the wearer's height, floor and sky fill the picture, a small one on a plinth with its top at 0.9 m; a grip moves the model's middle as far as the hand moved (0.3 m) and turns it a quarter turn with the hand; it stays where it is let go; A puts it back; the page has its clear picture back and is at rest; mixed reality leaves the room showing. No page errors | A headset that shows nothing, or the wrong place; a wearer who cannot move; a component that cannot be taken hold of; a page broken after the headset |
+
 ## Not checked by any script
 
 Knowing the holes matters as much as knowing the checks.
@@ -317,6 +329,7 @@ Knowing the holes matters as much as knowing the checks.
 | A `photo` value changed without a new measurement | — | the evidence text, read by a person |
 | `evidence: assumed` implies `locked: true` | true in the data | the spec loader does not enforce it |
 | Pivots inside the geometry of their hub | — | the reviewer |
+| A real headset: its browser, frame rate, comfort and controllers (C-134 draws to a made-up one on this Mac) | — | the owner's Quest 3, once the change is on the public site |
 
 The plan called for the first two as scripted checks (solid and collision tests in Python). They
 were not built in this run and are the most valuable next addition.
@@ -335,6 +348,6 @@ To `bun run check` (`tools/check.ts`):
    (a time limit and a message) and Chrome with `Browser.launch` or `launchChrome`, never by yourself.
 5. **Prove it can fail.** Break the model on purpose once and see the check go red with a useful
    message (the infrastructure agent did this with a zero-height cylinder and a misspelt key).
-6. Add a row here with the next free id (`C-130`), and say what it exists to catch.
+6. Add a row here with the next free id (`C-135`), and say what it exists to catch.
 
 To the scene page: a script `tools/room-*-check.ts` like the others, added to the list in the last block of `tools/check.ts`.

@@ -2,7 +2,7 @@
 title: Project log
 tldr: The dated, append-only record of the project - from the owner's first request through planning, plan approval, implementation, the owner's mid-run requests, the model reviews, the viewer redesign, the usage-limit interruption and recovery, to the final fixes. Newest entries at the bottom; append, never rewrite.
 status: living
-updated: 2026-12-17
+updated: 2026-12-18
 tags: [meta, log, history]
 ---
 
@@ -3573,6 +3573,31 @@ architecture study, in one release ([D-61](20-decisions/decision-log.md#d-61)'s 
   can open a scene at a place found by name: one table baked with the same `facts` edition from OpenStreetMap's place names, with one exact
   rule for ambiguous names ([data types](79-geo-data/data-types.md#the-name-index-a-place-found-by-name)). The link itself is the
   architecture's step 10. Nothing is built.
+
+## 2026-12-18 · Scenes and components in a VR headset (Quest 3)
+
+- **Asked for by the owner on 17 December:** "can we show 3d content like in synergon in the quest web browser in fully immersive 3D?",
+  then "Build it", and the component viewer too, with a way to move about and to turn the component. Built with WebXR, the browsers'
+  standard for headsets; begun by an earlier session, finished, checked and released by this one.
+- **What it does.** In a headset's own browser a scene's view tools and the component page's bar get **Virtual reality** and **Mixed
+  reality**. In a scene the wearer stands on free floor where the 3D view looks, or sits exactly in the operator's eye; on a component
+  page they stand beside it (a small one on a plinth at worktop height) and take hold of it with a grip button to move and turn it. The
+  left stick walks, the right stick turns 30° a step, A or X goes back to the start. Mixed reality leaves out the scene's floor, walls
+  and ceiling. Live web pages show as plates; nothing is edited in the headset
+  ([scene editor](50-implementation/room-layout.md#headset), [component page](50-implementation/component-page.md#in-a-headset)).
+- **Nothing changes without a headset.** `viewer/src/headset-offer.ts` asks the browser whether it has one, and only on a yes is the
+  headset's code loaded (a plain import had pulled three.js into a scene page's first load). Against the live version (a49bb48), every
+  scene page (3D, operator's eye, floor plan) and every component page with a model came out the same to the last pixel; a page loads
+  about 3 kB more script (`work/quest-3d/compare.ts`, outside the repository).
+- **One drawing a headset frame**, as a headset may forget depth between two: the controllers' marks are in the view's own scene, and
+  what is faded on a component has a depth twin, so the component page too draws its picture once where it drew it three times.
+- **Free floor** is one rule now, `freeFloor` in `shared/room-geometry.ts`: where the wearer starts and where a new standing person goes.
+- **The check, C-134** (`tools/headset-check.ts`), runs the real pages against a headset made up in the page. Before anybody put one on
+  it found a crash at the first grip (a headset's list of controllers is no array), a wearer starting inside a seated operator, and a
+  small component out of sight at the wearer's feet. A fresh reviewer's seven findings (people frozen, the start ignoring where the
+  wearer stands, a loop after leaving, Android phones offered the buttons among them) were fixed before it ran.
+- **Not known until the owner tries it:** frame rate, comfort and the controllers on a real Quest. The headset is offered only on a
+  secure page, so it can be tried only on the public site.
 
 ## 2026-12-17 · Plan 2b released (a49bb48), seen on the public site
 

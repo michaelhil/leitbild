@@ -15,7 +15,21 @@ import type { RoomPerson, RoomRelease } from "../../shared/room.ts";
 import { disposeRoomAsset, loadRoomAsset, PlacedAsset, type RoomAsset } from "./room-assets-renderer.ts";
 import { LIGHTING } from "./room-lighting-params.ts";
 import type { RoomAvatar } from "./room-person-renderer.ts";
+import type { HeadsetHost, HeadsetMode, HeadsetStart } from "./headset.ts";
 
+/** The component in a headset (headset.ts). The wearer starts on the floor on the side the model is seen from, as far
+ *  from its middle as its half size and `clear` metres more, and at least its half size times `fit` (so that all of it
+ *  comes into sight); in virtual reality the floor reaches `reach` metres and turns from its own colour into the plain sky's
+ *  between the two distances of `fade`. A component whose top is lower than `top` metres stands on a plinth that brings its top
+ *  there (seen as on a worktop, not at the wearer's feet), `margin` metres wider than it all round, unless somebody is shown with
+ *  it: people stand on the floor. Viewing choices. */
+const HEADSET_VIEW = { clear: .8, fit: 1.6, floor: 0xdfe2d9, sky: 0xeef0ea, reach: 60, fade: [15, 58] as [number, number], top: .9, margin: .05, plinth: 0xcdd1c7 };
+/** A level floor that turns into the sky far away. Coloured so itself: fog would have the shader of every material built again. */
+function openFloor() {
+  const { floor, sky, reach, fade } = HEADSET_VIEW, g = new THREE.RingGeometry(0, reach, 96, 30).rotateX(-Math.PI / 2), at = g.attributes.position!, near = new THREE.Color(floor), far = new THREE.Color(sky);
+  g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: at.count }, (_, i) => near.clone().lerp(far, THREE.MathUtils.smoothstep(Math.hypot(at.getX(i), at.getZ(i)), ...fade)).toArray()).flat(), 3));
+  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+}
 export type Axis = "x" | "y" | "z";
 export type Out = Readonly<Record<string, number>>;
 /** node ids are the model's. rest: what is drawn of everything but the chosen part. cut: where the plane stands between the model's
@@ -51,7 +65,7 @@ const standing = (x: number, y: number, z: number, height: number) => new THREE.
 const ACCENT = new THREE.Color(0x1d8f77), MARKS = { 1: new THREE.Color(0xe2a21c), 2: new THREE.Color(0xcf3b22) } as const, LID = 0xe0912f, CHOSEN = 0x80;
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** What is faded: only its outline shows, and of many layers over each other the nearest alone (render lays down its depth first), so that a
+/** What is faded: only its outline shows, and of many layers over each other the nearest alone (its depth is laid down first, FADED), so that a
  *  model of any density stays clear; never over the chosen part, which marks its own pixels in the stencil (CHOSEN; the count of the cut faces
  *  uses the other bits). */
 const faded = (planes: THREE.Plane[]) => new THREE.ShaderMaterial({
@@ -74,8 +88,9 @@ const faded = (planes: THREE.Plane[]) => new THREE.ShaderMaterial({
       gl_FragColor = vec4(ink, 1.) * (.04 + .55 * edge * edge * edge); }`,
 });
 
-/** The layer of what is faded: drawn after all else, over what stands behind it and never in front of the chosen part. */
-const FADED = 1;
+/** When what is faded is drawn: after all else, over what stands behind it and never in front of the chosen part. First how far away all
+ *  of it is (a twin of each mesh, `twins`), then, one later, its look, so that its nearest surface alone shows. */
+const FADED = 2e4;
 
 /** Whether every edge of a mesh joins two triangles: only a closed solid has a cut face that can be filled. */
 const CLOSED = new WeakMap<THREE.BufferGeometry, boolean>();
@@ -126,12 +141,18 @@ export class ComponentView {
   private ground = 0;
   private readonly plane = new THREE.Plane();
   private readonly planes: THREE.Plane[] = [];
-  private readonly fade = faded(this.planes); private readonly depth = new THREE.MeshBasicMaterial({ colorWrite: false, clippingPlanes: this.planes });
+  private readonly fade = faded(this.planes); private readonly depth = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, clippingPlanes: this.planes });
+  private readonly twins = new Map<THREE.Mesh, THREE.Mesh>();
   private readonly caps = new THREE.Group();
   private readonly people = new THREE.Group(); private readonly lids = new THREE.Group();
   private readonly environment: THREE.WebGLRenderTarget;
   /** Holds the model; turned only where a part of it that leans is shown as a component of its own. */
   private readonly footing = new THREE.Group();
+  /** The model with all that is shown with it (cut faces, lids, a person, a platform), and nothing else: where a headset's
+   *  wearer has put it is given to this group while a headset frame is drawn, and only then (headsetFrame). */
+  private readonly carried = new THREE.Group();
+  /** The key light with what it is aimed at: it goes with the model a headset's wearer has moved, so that the model keeps its shadows. */
+  private readonly lamp = new THREE.Group();
   private asset?: RoomAsset; placed?: PlacedAsset;
   private readonly own = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
   private readonly built = new Map<THREE.Mesh, THREE.Box3>();        // where each stood before anything moved
@@ -165,7 +186,9 @@ export class ComponentView {
     this.scene.environment = this.environment.texture; this.scene.environmentIntensity = LIGHTING.daylight.environment;
     this.key.castShadow = true; this.key.shadow.mapSize.set(2048, 2048); this.key.shadow.radius = LIGHTING.key.radius;
     this.floor.rotation.x = -Math.PI / 2; this.floor.receiveShadow = true;
-    this.scene.add(new THREE.HemisphereLight(0xebf1f3, 0x9da697, LIGHTING.daylight.sky), this.key, this.key.target, this.floor, this.caps, this.people, this.lids);
+    this.carried.add(this.caps, this.people, this.lids, this.sight);
+    this.lamp.add(this.key, this.key.target);
+    this.scene.add(new THREE.HemisphereLight(0xebf1f3, 0x9da697, LIGHTING.daylight.sky), this.lamp, this.floor, this.carried);
     this.controls = new OrbitControls(this.camera, c);
     Object.assign(this.controls, { enableDamping: !still(), dampingFactor: .12, zoomToCursor: true, maxPolarAngle: Math.PI * .93 });
     this.controls.addEventListener("change", () => { if (this.held || this.turning) this.byHand(); this.draw(); });
@@ -237,7 +260,7 @@ export class ComponentView {
     const p = this.placed = new PlacedAsset(asset, release, "component");
     // the area lights of lit screens are for a room; here they would only cost
     for (const l of p.screenLights) l.removeFromParent();
-    this.footing.add(p.holder); this.scene.add(this.footing); p.holder.updateMatrixWorld(true);
+    this.footing.add(p.holder); this.carried.add(this.footing); p.holder.updateMatrixWorld(true);
     // the ways are told in the model's own directions: each is kept turned as the model is built, before it is stood upright
     this.ways = ways;
     for (const w of ways) { const o = p.objects.get(w.node); if (o?.parent) this.rest.set(w.node, { o, at: o.position.clone(), turn: o.parent.getWorldQuaternion(new THREE.Quaternion()).invert() }); }
@@ -262,7 +285,7 @@ export class ComponentView {
   }
   private clear() {
     this.placed?.holder.removeFromParent(); this.footing.quaternion.identity();
-    this.uncap(); this.own.clear(); this.built.clear(); this.stood.clear(); this.shaded = undefined; this.rest.clear(); this.ways = []; this.run = this.move = this.seen = this.framed = this.kept = this.space = undefined; this.settled(); this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.atWork(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
+    this.uncap(); this.own.clear(); this.twins.clear(); this.built.clear(); this.stood.clear(); this.shaded = undefined; this.rest.clear(); this.ways = []; this.run = this.move = this.seen = this.framed = this.kept = this.space = undefined; this.settled(); this.placed = undefined; this.over = undefined; this.look = PLAIN; this.cover(); this.atWork(); this.asked = false; { const o = this.someone?.object(); if (o) o.visible = false; }
     if (this.asset) disposeRoomAsset(this.asset); this.asset = undefined; this.draw();
   }
   hide() { this.clear(); }
@@ -300,7 +323,7 @@ export class ComponentView {
     return { ...(free[0]! < most ? { turn: [Math.atan2(-z, x), Math.asin(clamp(y, -1, 1))].map((a) => radToDeg(a).toFixed(1)).join(",") } : {}), among: most > 2 && size.length() > this.box.getSize(new THREE.Vector3()).length() / 5 };
   }
   private free(sides: readonly Side[], points: readonly (readonly [number, number, number])[], but?: ReadonlySet<THREE.Mesh>): number[] {
-    const ray = new THREE.Raycaster(); ray.layers.enableAll(); const solid = (this.placed?.parts ?? []).filter((m) => m.visible && !but?.has(m)), up = new THREE.Vector3(0, 1, 0);
+    const ray = new THREE.Raycaster(), solid = (this.placed?.parts ?? []).filter((m) => m.visible && !but?.has(m)), up = new THREE.Vector3(0, 1, 0);
     return sides.map((s) => points.filter(([x, y, z]) => [-.14, 0, .14].every((turn) => {
       const way = new THREE.Vector3(...s).normalize().applyAxisAngle(up, turn), from = new THREE.Vector3(x, z, -y).add(this.placed!.modelFrame.position).addScaledVector(way, .05);
       ray.set(from, way); return !ray.intersectObjects(solid, false).length;
@@ -415,7 +438,7 @@ export class ComponentView {
   private atWork(w?: AtWork) {
     this.sight.traverse((o) => { if (o instanceof THREE.Sprite) o.material.map?.dispose(); else if (!(o instanceof THREE.Mesh)) return; if (o instanceof THREE.Mesh) o.geometry.dispose(); (o.material as THREE.Material).dispose(); }); this.sight.clear();
     const ground = this.ground; if (!this.box.isEmpty()) this.floor.position.y = ground;
-    this.scene.add(this.sight); if (!w || !this.placed) return; this.sight.position.copy(this.placed.modelFrame.position);
+    if (!w || !this.placed) return; this.sight.position.copy(this.placed.modelFrame.position);
     const o = w.work.opening, p = place(w.work, w.k), turn = p.turn, c = Math.cos(turn), s = Math.sin(turn), foot = this.sight.position.y + w.feet;
     // `out` from the front of the body, `v` beside the middle of it
     const at = (out: number, v: number, z: number) => new THREE.Vector3(p.x + out * c - v * s, z, -(p.y + out * s + v * c));
@@ -491,7 +514,7 @@ export class ComponentView {
     const chosen = part ? this.under(part) : undefined, over = this.over ? this.under(this.over) : undefined, gone = this.gone();
     for (const [m, own] of this.own) {
       const other = !!chosen && !chosen.has(m);
-      m.visible = !gone.has(m) && !(other && rest === "hidden"); m.material = (other && rest === "faded") || (outline.has(m) && !subject.has(m)) ? this.fade : own; m.layers.set(m.material === this.fade ? FADED : 0); m.castShadow = m.material !== this.fade && ![own].flat().some((x) => x.transparent);
+      m.visible = !gone.has(m) && !(other && rest === "hidden"); m.material = (other && rest === "faded") || (outline.has(m) && !subject.has(m)) ? this.fade : own; this.inTurn(m); m.castShadow = m.material !== this.fade && ![own].flat().some((x) => x.transparent);
       for (const x of [own].flat()) Object.assign(x, chosen?.has(m) || subject.has(m) ? { stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp } : { stencilWrite: false });
       const lit = (chosen?.has(m) && rest === "shown") || subject.has(m) || marked.has(m) ? .8 : over?.has(m) ? .35 : 0, hue = subject.has(m) ? ACCENT : marked.get(m) ?? ACCENT;
       // what moves stays whole, unless it lies wholly in what the cut takes away: then it goes too, and does not stand in front of the cut
@@ -505,13 +528,20 @@ export class ComponentView {
     this.cap(); this.draw();
   }
 
+  /** What is faded is drawn after all else, its depth first (FADED). */
+  private inTurn(m: THREE.Mesh) {
+    const fades = m.material === this.fade; let twin = this.twins.get(m);
+    if (fades && !twin) { this.twins.set(m, twin = new THREE.Mesh(m.geometry, this.depth)); twin.renderOrder = FADED; m.add(twin); }
+    if (twin) twin.visible = fades; m.renderOrder = fades ? FADED + 1 : 0;
+  }
+
   /** A lid over the opening a part has left: a disc as wide as the part, or, for a long one, a board as long and wide. It lies on the
    *  three highest places under its edge, or, where there are none, at the part's foot. */
   private cover() {
     for (const o of [...this.lids.children] as THREE.Mesh[]) { this.lids.remove(o); o.geometry.dispose(); (o.material as THREE.Material).dispose(); }
     if (!this.look.covers?.length) return;
     this.part({}); const at = this.look.covers.map((n) => this.bounds(n)); this.part(this.look.out);
-    const gone = this.gone(), solid = [...this.own.keys()].filter((m) => !gone.has(m)), ray = new THREE.Raycaster(); ray.layers.enableAll(); this.placed!.holder.updateMatrixWorld(true);
+    const gone = this.gone(), solid = [...this.own.keys()].filter((m) => !gone.has(m)), ray = new THREE.Raycaster(); this.placed!.holder.updateMatrixWorld(true);
     for (const b of at) {
       const size = b.getSize(new THREE.Vector3()), long = Math.max(size.x, size.z) > 1.5 * Math.min(size.x, size.z), r = (long ? Math.min(size.x, size.z) : Math.max(size.x, size.z)) / 2;
       const lid = new THREE.Mesh(long ? new THREE.BoxGeometry(size.x, r * .06, size.z) : new THREE.CylinderGeometry(r, r, r * .06, 48), new THREE.MeshStandardMaterial({ color: LID, roughness: .7, stencilWrite: true, stencilRef: CHOSEN, stencilWriteMask: CHOSEN, stencilZPass: THREE.ReplaceStencilOp }));
@@ -602,15 +632,8 @@ export class ComponentView {
   private render(now = performance.now()) {
     const [target, position] = this.goal(), c = this.camera, way = c.quaternion.clone(), t = this.move ? clamp((now - this.move.start) / TURN_MS, 0, 1) : 1, k = 1 - (1 - t) ** 3; if (t === 1) this.move = undefined;
     const at: [THREE.Vector3, THREE.Vector3] = this.move ? [this.move.from[0].clone().lerp(target, k), this.move.from[1].clone().lerp(position, k)] : [target, position];
-    if (this.move) { c.position.copy(at[1]); c.lookAt(at[0]); } this.picture(); c.position.copy(position); c.quaternion.copy(way); if (this.placed) this.seen = at;
+    if (this.move) { c.position.copy(at[1]); c.lookAt(at[0]); } this.renderer.shadowMap.needsUpdate = true; this.renderer.render(this.scene, c); c.position.copy(position); c.quaternion.copy(way); if (this.placed) this.seen = at;
     this.host.dataset.drawn = String(Number(this.host.dataset.drawn ?? 0) + 1);
-  }
-  /** Everything, then the nearest surface of what is faded: first how far away it is, then its look. */
-  private picture() {
-    const { renderer: r, scene: s, camera: c } = this; r.render(s, c); if (![...this.own.keys()].some((m) => m.visible && m.material === this.fade)) return;
-    r.autoClear = r.shadowMap.autoUpdate = false; c.layers.set(FADED);
-    for (const over of [this.depth, null]) { s.overrideMaterial = over; r.render(s, c); }
-    c.layers.set(0); r.autoClear = r.shadowMap.autoUpdate = true;
   }
   draw() { this.frame ||= requestAnimationFrame((now) => {
     this.frame = 0;
@@ -621,4 +644,51 @@ export class ComponentView {
     const swings = this.controls.update(); this.render(now); if (swings || this.move || this.run) this.draw();
   }); }
   dispose() { cancelAnimationFrame(this.frame); this.watch.disconnect(); this.controls.dispose(); this.clear(); this.environment.dispose(); this.renderer.dispose(); }
+
+  // ---- the headset ---------------------------------------------------------------------------------------------------
+  /** The model as a headset shows it (headset.ts): as it is shown now. */
+  headsetHost(): HeadsetHost {
+    return { renderer: this.renderer, scene: this.scene, start: () => this.headsetStart(), shown: (m) => this.headsetShown(m),
+      frame: (camera, held) => this.headsetFrame(camera, held), holdable: () => this.bounds().getCenter(new THREE.Vector3()) };
+  }
+  private headsetStart(): HeadsetStart {
+    const { clear, fit } = HEADSET_VIEW, box = this.bounds();
+    const middle = box.getCenter(new THREE.Vector3()), half = box.getSize(new THREE.Vector3()).length() / 2;
+    const [east, , south] = this.side(), away = new THREE.Vector3(east, 0, south);
+    if (away.lengthSq() < 1e-6) away.set(0, 0, 1);
+    away.normalize();
+    const at = middle.clone().addScaledVector(away, Math.max(half + clear, half * fit)).setY(this.floor.position.y);
+    return { at, look: away.negate(), seated: false, rest: new THREE.Matrix4().makeTranslation(0, this.lift(), 0) };
+  }
+  /** How far the model stands raised on its plinth in a headset (HEADSET_VIEW), 0 for none. */
+  private lift() { return this.asked || this.sight.children.length ? 0 : Math.max(0, HEADSET_VIEW.top - (this.bounds().max.y - this.floor.position.y)); }
+  private plinth?: THREE.Mesh;
+  /** In virtual reality a floor all round (openFloor); in mixed reality the wearer's own room. The model's shadow is the
+   *  page's (`floor`), on either. */
+  private vrFloor?: THREE.Mesh;
+  private headsetShown(mode: HeadsetMode | null) {
+    const r = this.renderer, vr = mode === "vr";
+    if (vr) { this.vrFloor ??= openFloor(); this.vrFloor.position.copy(this.floor.position).y -= .002; this.scene.add(this.vrFloor); r.setClearColor(HEADSET_VIEW.sky, 1); }
+    else { this.vrFloor?.removeFromParent(); r.setClearColor(0, 0); }
+    if (this.plinth) { this.plinth.removeFromParent(); this.plinth.geometry.dispose(); (this.plinth.material as THREE.Material).dispose(); this.plinth = undefined; }
+    const high = mode ? this.lift() : 0, { margin, plinth: colour } = HEADSET_VIEW, box = this.bounds(), size = box.getSize(new THREE.Vector3()), middle = box.getCenter(new THREE.Vector3());
+    if (high > 0) {
+      const p = this.plinth = new THREE.Mesh(new THREE.BoxGeometry(size.x + 2 * margin, high, size.z + 2 * margin), new THREE.MeshStandardMaterial({ color: colour, roughness: .85 }));
+      p.position.set(middle.x, this.floor.position.y + high / 2, middle.z); p.castShadow = p.receiveShadow = true; this.scene.add(p);
+    }
+    // the page has its shadows drawn every time; in a headset only when something moved (needsUpdate), as it draws all the time
+    r.shadowMap.autoUpdate = !mode; r.shadowMap.needsUpdate = true;
+    if (!mode) this.resize();
+  }
+  private readonly heldAt = new THREE.Matrix4();
+  /** One headset frame: the model where the wearer has put it (`held`), with its cut, then back where the page has it. */
+  private headsetFrame(camera: THREE.PerspectiveCamera, held: THREE.Matrix4) {
+    const c = this.carried, plane = this.plane.clone(), aim = this.key.target.position;
+    if (!held.equals(this.heldAt)) { this.heldAt.copy(held); this.renderer.shadowMap.needsUpdate = true; }
+    held.decompose(c.position, c.quaternion, c.scale);
+    this.lamp.position.copy(aim).applyMatrix4(held).sub(aim);
+    if (this.planes.length) this.plane.applyMatrix4(held);
+    try { this.renderer.render(this.scene, camera); }
+    finally { c.position.set(0, 0, 0); c.quaternion.identity(); c.scale.set(1, 1, 1); c.updateMatrixWorld(true); this.lamp.position.set(0, 0, 0); this.plane.copy(plane); }
+  }
 }

@@ -261,17 +261,16 @@ export class AssessLayer implements OrbitLayer {
   beforeRender(camera: THREE.Camera, _width: number, height: number) {
     if (!this.drawn.visible) return;
     // dashes in pixels: pixels per metre at the drawing (the room camera is orthographic: the same everywhere)
-    const ortho = camera as THREE.OrthographicCamera, eye = camera as THREE.PerspectiveCamera;
+    const ortho = camera as THREE.OrthographicCamera, eye = camera as THREE.PerspectiveCamera, at = camera.getWorldPosition(new THREE.Vector3());
     const perMetre = ortho.isOrthographicCamera ? height * ortho.zoom / (ortho.top - ortho.bottom)
-      : height / (2 * Math.max(.2, camera.position.distanceTo(this.centre)) * Math.tan(THREE.MathUtils.degToRad(eye.fov) / 2));
+      : height / (2 * Math.max(.2, at.distanceTo(this.centre)) * Math.tan(THREE.MathUtils.degToRad(eye.fov) / 2));
     for (const m of [...this.lines.values(), this.hidden]) if (m.dashed) m.dashScale = perMetre;
     const veil = this.drawn.getObjectByName("assessment-veil");
     if (veil) {
       // across the whole view, a little way in front of the camera
-      camera.updateMatrixWorld();
       const reach = ortho.isOrthographicCamera ? Math.max(ortho.right - ortho.left, ortho.top - ortho.bottom) / ortho.zoom : 4, near = (camera as THREE.OrthographicCamera).near;
-      veil.position.copy(camera.position).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(near * 1.5 + .05));
-      veil.quaternion.copy(camera.quaternion); veil.scale.setScalar(reach); veil.updateMatrixWorld();
+      veil.position.copy(at).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(near * 1.5 + .05));
+      camera.getWorldQuaternion(veil.quaternion); veil.scale.setScalar(reach); veil.updateMatrixWorld();
     }
   }
   afterRender(camera: THREE.Camera, width: number, height: number) {

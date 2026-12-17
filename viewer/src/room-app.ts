@@ -18,7 +18,7 @@ import { effectiveLighting, hasRole, PERSON_SELECTION, ROOM_PEOPLE_MAX, seatedAt
 import { catalogBuilds, type SceneView } from "../../shared/scene-view.ts";
 import { inPlaces, viewScene, withRoom, type RoomView } from "../../shared/scene-reader.ts";
 import type { Written } from "../../shared/scene-reader.ts";
-import { footprint } from '../../shared/room-geometry.ts';
+import { freeFloor } from '../../shared/room-geometry.ts';
 import { clean, generatedNumber, insideRoom, openingLabel, resizeRoom, ROOM_RULES, roomArea, roomMinimum, ruleThickness, wallEndWords, wallWords, type RoomPatch, type ShapeOpening, type ShapeWall } from '../../shared/room-shape.ts';
 import { compose } from '../../shared/components/src/place.ts';
 import { personControls, roomOperatorControls } from './room-operator-controls.ts';
@@ -133,16 +133,13 @@ export async function startRoomApp() {
  *  nearest the room's centre on a 0.25 m grid of its own, at least 0.6 m from every asset's footprint and every other
  *  person, in the scene's metres; facing the room's north. */
 function freeSpotIn(scene: SceneView, room: RoomView, releases: Map<string, RoomRelease>) {
-  const { width, depth } = room.room, boxes = scene.assets.flatMap(i => { const r = releases.get(i.release); return r ? [footprint(i, r).vertices] : []; });
+  const { width, depth } = room.room, clear = freeFloor(scene, [...releases.values()], .6);
   const there = (x: number, y: number) => { const p = compose(room.pose, { pos: [x, y, 0], turn: 0 }).pos; return { x: clean(p[0]), y: clean(p[1]) }; };
-  const clear = ({ x, y }: { x: number; y: number }) => boxes.every(v => { const xs = v.map(p => p[0]), ys = v.map(p => p[1]);
-    return Math.hypot(Math.max(0, Math.min(...xs) - x, x - Math.max(...xs)), Math.max(0, Math.min(...ys) - y, y - Math.max(...ys))) > .6; })
-    && scene.people.every(p => !p.stand || Math.hypot(p.stand.x - x, p.stand.y - y) > .6);
   const heading = clean(90 + room.pose.turn);
   let best = { ...there(width / 2, depth / 2), heading }, d = Infinity;
   for (let x = .5; x <= width - .5; x += .25) for (let y = .5; y <= depth - .5; y += .25) {
     const e = Math.hypot(x - width / 2, y - depth / 2), at = there(x, y);
-    if (e < d && insideRoom(room.room, x, y) && clear(at)) { d = e; best = { ...at, heading }; }
+    if (e < d && insideRoom(room.room, x, y) && clear(at.x, at.y)) { d = e; best = { ...at, heading }; }
   }
   return best;
 }

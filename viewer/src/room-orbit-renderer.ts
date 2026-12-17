@@ -17,8 +17,9 @@ const DAY = LIGHTING.daylight, LIT = LIGHTING.lighting_view;
 const MAX_CEILING_LIGHTS = 12;
 import { insideRoom, outlineOutside, roomChords, ROOM_RULES, shapeRuns, wallRunOn, type RoomWall } from "../../shared/room-shape.ts";
 import type { SceneView } from "../../shared/scene-view.ts";
-import type { RoomView } from "../../shared/scene-reader.ts";
+import { inRoomFrame, type RoomView } from "../../shared/scene-reader.ts";
 import { roomPoint, type RoomPoint, type RoomRelease } from "../../shared/room.ts";
+import { freeFloor } from "../../shared/room-geometry.ts";
 import type { CameraPreset, OrbitCamera, RoomViewLink } from "./room-camera-state.ts";
 import type { Drawing, RoomViewCallbacks } from "./room-plan-renderer.ts";
 import { roomDirectGrab } from "./room-direct-grab.ts";
@@ -30,6 +31,7 @@ import { wear } from "./room-assets-renderer.ts";
 import { ROOM_OBJECT, roomMarkAt } from "../../shared/room-design-names.ts";
 import type { DesignLook } from "../../shared/room-design.ts";
 import type { DesignMaterials, Silhouettes } from "./room-design-look.ts";
+import type { HeadsetMode, HeadsetStart } from "./headset.ts";
 
 const world = ([x,y,z]: RoomPoint) => new THREE.Vector3(x,z,-y);
 
@@ -87,7 +89,7 @@ export const passes = (root: THREE.Object3D): Pass[] => { const out: Pass[] = []
 
 export class RoomOrbit {
   readonly renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
-  private readonly scene = new THREE.Scene();
+  readonly scene = new THREE.Scene();
   private readonly room = new THREE.Group();
   /** One group per wall of the room's outline, cut away while the camera is on its outer side. */
   private readonly wallGroups: { wall: RoomWall; group: THREE.Group }[] = [];
@@ -435,7 +437,7 @@ export class RoomOrbit {
   private static readonly FRAME = { side: [[24, 16], [24, 28], [42, 22], [8, 20], [30, 40]], behind: [[50, 24], [38, 34], [62, 30], [50, 44]], above: [[26, 52], [12, 62], [40, 60], [0, 78]],
     about: .07, margin: 62 } as const;
   /** The camera of the current view (the room's orbit camera, or the operator's eye). */
-  currentCamera(): THREE.Camera { return this.eyeActive ? this.eyeCamera : this.camera; }
+  currentCamera(): THREE.Camera { return this.headset && this.wearer ? this.wearer : this.eyeActive ? this.eyeCamera : this.camera; }
   inEye() { return this.eyeActive; }
   /** Whether a room point lies in the view now. */
   sees(p: RoomPoint) { const v = world(p).project(this.currentCamera()); return Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 && v.z >= -1 && v.z <= 1; }
@@ -781,6 +783,79 @@ export class RoomOrbit {
     this.eyeActive=true;this.controls.enabled=false;
     this.eyeCamera.position.copy(p);this.eyeDirection.copy(target).sub(p).normalize();this.applyEyeLook();
     this.host.dataset.camera="operator";this.invalidate();
+  }
+  // ---- the headset (headset.ts) -------------------------------------------------------------------------------------
+  /** Shown in a headset: the view draws only the headset's frames meanwhile. */
+  private headset: HeadsetMode | null = null;
+  /** The headset's camera: whose view decides which people move, and how fine they are. */
+  private wearer?: THREE.PerspectiveCamera;
+  /** Where the wearer of a headset starts: in the operator's eye while that is the view (exactly there, seated), else
+   *  standing on the floor back from where the view looks toward the camera, facing the way the view looks: at the spot
+   *  nearest to `HEADSET.back` metres back that has `HEADSET.wall` metres to the walls and `HEADSET.gap` to every object and
+   *  every standing person. Viewing choices. */
+  static HEADSET = { back: 2, reach: 12, wall: .3, gap: .5 };
+  headsetStart(): HeadsetStart {
+    if (this.eyeActive) return { at: this.eyeCamera.position.clone(), look: this.eyeCamera.getWorldDirection(new THREE.Vector3()), seated: true };
+    const target = this.controls.target, ahead = target.clone().sub(this.camera.position).setY(0);
+    // looking straight down: ahead is up the picture
+    if (ahead.lengthSq() < 1e-6) ahead.set(0, 1, 0).applyQuaternion(this.camera.quaternion).setY(0);
+    if (ahead.lengthSq() < 1e-12) ahead.set(0, 0, -1);
+    ahead.normalize();
+    const { back, reach, wall: m, gap } = RoomOrbit.HEADSET, { scene, releases } = this.drawing!, free = freeFloor(scene, releases, gap), middle = new THREE.Vector3(target.x, 0, target.z);
+    const inside = (p: THREE.Vector3) => !scene.rooms.length || scene.rooms.some(r => { const at = inRoomFrame(r, p.x, -p.z); return [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([x, y]) => insideRoom(r.room, at.x + x!, at.y + y!)); });
+    const spots = Array.from({ length: reach * 10 + 1 }, (_, i) => i / 10).sort((a, b) => Math.abs(a - back) - Math.abs(b - back)).map(d => middle.clone().addScaledVector(ahead, -d)).filter(inside);
+    return { at: spots.find(p => free(p.x, -p.z)) ?? spots[0] ?? middle, look: ahead, seated: false };
+  }
+  /** The headset shows the view (names and badges hidden, the light table written for each eye; `ar`: see headsetFrame),
+   *  or no longer does (null): then the view is drawn as it was. */
+  headsetShown(mode: HeadsetMode | null) {
+    this.finishGrab(false); this.eyeDrag = undefined;
+    this.headset = mode; this.wearer = undefined;
+    this.tags.hidden = this.badges.hidden = !!mode;
+    if (mode) { this.scene.add(this.eyeTable); return; }
+    this.scene.remove(this.eyeTable);
+    this.room.visible = !this.drawing?.focused;
+    this.resize(this.width, this.height);
+  }
+  /** Drawn first for each eye, it writes the light table as that eye sees it: the table holds the lights in the view's own
+   *  frame, and the two eyes' frames differ (the scene's own call writes it once, for both). It draws nothing itself. */
+  private readonly eyeTable = (() => {
+    const m = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false }));
+    m.frustumCulled = false; m.renderOrder = Number.MIN_SAFE_INTEGER;
+    m.onBeforeRender = (_r, _s, camera) => this.table.write(camera);
+    return m;
+  })();
+  /** One headset frame: as a whole drawing (the walls by where the head is, the shadow maps when something moved), without
+   *  what is laid over the picture (names, badges, outlines, live pages). */
+  headsetFrame(camera: THREE.PerspectiveCamera) {
+    if (!this.drawing || this.lost || !this.headset) return;
+    this.wearer = camera;
+    // mixed reality: the room is not drawn; set every frame, as a change of the scene sets it back (the ceiling group holds
+    // lights only, which go with the light table)
+    if (this.headset === "ar") this.room.visible = false;
+    this.prepare(camera, false);
+    const undo = this.looks.swap();
+    try { this.renderer.render(this.scene, camera); } finally { undo(); }
+    if (this.timing === "asked") this.timeRender();
+  }
+  /** What every drawing does first, from where its camera is: the walls on the camera's inner side, the layers' and the
+   *  page's own preparation, and whether the shadow maps are drawn anew (only when the scene changed, never for a camera move
+   *  or people moving; not for a drawing of the live content alone). */
+  private prepare(camera: THREE.Camera, contentOnly: boolean) {
+    const at = camera.getWorldPosition(new THREE.Vector3());
+    for (const { wall, group: g } of this.wallGroups) {
+      // a wall shows while the camera is on its inner side; walls cast no shadow, so cutting one away leaves the maps as they are
+      const visible = (at.x - wall.a[0]) * wall.inward[0] + (-at.z - wall.a[1]) * wall.inward[1] > 0;
+      if (g.visible !== visible) g.visible = visible;
+    }
+    this.onDraw?.();
+    for (const layer of this.layers) layer.beforeRender(camera, this.width, this.height);
+    this.renders++;
+    this.renderer.shadowMap.autoUpdate = false;
+    const shadows = this.renderer.shadowMap.needsUpdate = this.peopleShadows || (this.shadowsDirty && !contentOnly);
+    this.peopleShadows = false; if (!contentOnly) this.shadowsDirty = false;
+    if (shadows) this.shadowRenders++;
+    return shadows;
   }
   leaveEye() { this.eyeActive=false;this.eyeDrag=undefined;this.controls.enabled=!this.using;delete this.host.dataset.camera;this.invalidate(); }
   fit(preset:CameraPreset="overview") {
@@ -1196,25 +1271,10 @@ export class RoomOrbit {
   }
   private draw(contentOnly = false, rect: [number, number, number, number] | null = null) {
     {
-      if (!this.drawing) return;
+      if (!this.drawing || this.headset) return;
       const camera=this.eyeActive?this.eyeCamera:this.camera;
-      const cam=camera.position;
-      for (const { wall, group: g } of this.wallGroups) {
-        // a wall shows while the camera is on its inner side
-        const visible = (cam.x - wall.a[0]) * wall.inward[0] + (-cam.z - wall.a[1]) * wall.inward[1] > 0;
-        // walls cast no shadow: cutting one away leaves the shadow maps as they are
-        if (g.visible !== visible) g.visible = visible;
-      }
       this.applyRatio(this.moving);
-      this.onDraw?.();
-      for (const layer of this.layers) layer.beforeRender(camera, this.width, this.height);
-      this.renders++;
-      const t0 = performance.now();
-      // the shadow maps are redrawn only when the scene changed (invalidate), never for a camera move or people moving
-      this.renderer.shadowMap.autoUpdate = false;
-      const shadows = this.renderer.shadowMap.needsUpdate = this.peopleShadows || (this.shadowsDirty && !contentOnly);
-      this.peopleShadows = false; if (!contentOnly) this.shadowsDirty = false;
-      if (shadows) this.shadowRenders++;
+      const shadows = this.prepare(camera, contentOnly), t0 = performance.now();
       if (contentOnly) {
         this.contentRenders++;
         const m = 2, x0 = Math.max(0, Math.floor(rect?.[0] ?? 0) - m), y0 = Math.max(0, Math.floor(rect?.[1] ?? 0) - m);

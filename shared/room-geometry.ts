@@ -1,4 +1,4 @@
-import { roomPoint, type AssetPlace, type RoomRelease } from "./room.ts";
+import { roomPoint, type AssetPlace, type RoomPerson, type RoomRelease } from "./room.ts";
 import { clean, type RoomWall, type XY } from "./room-shape.ts";
 /** A doorway: its id, its wall, and from…to along the wall from its first corner (a ShapeOpening is one). */
 type Doorway = { id: string; wall: RoomWall; from: number; to: number };
@@ -18,6 +18,14 @@ export function footprint(asset: AssetPlace, release: RoomRelease): Footprint {
     const world = roomPoint(asset, [x, y, 0]);
     return [world[0], world[1]];
   }) };
+}
+
+/** Whether a spot on the floor (the scene's metres) is free: `gap` metres to the box round every asset's footprint and to every standing person. */
+export function freeFloor({ assets, people }: { assets: readonly AssetPlace[]; people: readonly Pick<RoomPerson, "stand">[] }, releases: readonly RoomRelease[], gap: number): (x: number, y: number) => boolean {
+  const boxes = assets.flatMap(i => { const r = releases.find(r => r.id === i.release); return r ? [footprint(i, r).vertices] : []; })
+    .map(v => { const xs = v.map(p => p[0]), ys = v.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; });
+  return (x, y) => boxes.every(([x0, y0, x1, y1]) => Math.hypot(Math.max(0, x0 - x, x - x1), Math.max(0, y0 - y, y - y1)) > gap)
+    && people.every(p => !p.stand || Math.hypot(p.stand.x - x, p.stand.y - y) > gap);
 }
 
 type Intersection = { start: number; end: number; left: string; right: string; id: string };

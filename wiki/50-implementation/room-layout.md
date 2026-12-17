@@ -2,7 +2,7 @@
 title: Scene editor
 tldr: Arrange a scene's room, edit its assets and operator, and discover the same instance-qualified controls through HTTP, MCP or the CLI.
 status: living
-updated: 2026-12-17
+updated: 2026-12-18
 tags: [implementation, viewer, server, assets]
 ---
 
@@ -245,6 +245,10 @@ the wheel zooms in (the owner, 2026-12-07). Not in an eye view, whose wheel wide
 | Menu button | show the controls | | |
 
 A short note at the top of the view says what a button did. The view centre stays within the room and 1.5 m about it. The controller does nothing while a dialog asks a question, while another window is in front, while a live screen is used, or while a part is dragged; a button that is held when the window comes back has to be let go first; a mouse or touch gesture still works alongside it. While a controller is connected the page reads it once per frame and draws only when a stick, a trigger or the D-pad is off rest; with none connected nothing runs. A controller the browser does not report in the standard layout (Firefox on macOS with some Xbox controllers) is not read: the view says so and suggests Chrome or Edge. `viewer/src/gamepad.ts` reads it, for the scene and for a machine that is driven alike; speeds are `RoomOrbit.PAD` and `RoomPlan.PAD` in the source; the check is [C-108](../40-method/checks.md#the-game-controller-2026-12-02).
+
+<a id="headset"></a>
+
+**Headset.** In a VR headset's own browser (built for a Meta Quest 3; any headset whose browser offers WebXR, the browsers' standard for headsets) the view tools show two more buttons, **Virtual reality** and **Mixed reality**; a browser without a headset shows neither and loads none of the headset's code (`viewer/src/headset-offer.ts` asks the browser first). Virtual reality puts the wearer in the scene, all around them. Mixed reality shows the wearer's own room through the headset's cameras with the scene's furniture, screens and people standing in it; the scene's floor, walls and ceiling are left out. Wherever the wearer is in their own room and whichever way they face, they start where the view says. In the operator's eye they sit exactly in that eye, whatever their own height. Otherwise they stand on the floor, back from where the view looks toward the camera, at the spot nearest to 2 m back that has 0.3 m to the walls and 0.5 m to every object and every standing person, at their own height, facing the same way. The left stick walks where the head looks (1.2 m/s at full stick), the right stick turns 30° a step about the head, and A or X goes back to the start. The headset's own menu button leaves, and the page is as it was. A live web page on a screen is a page behind the picture, which a headset cannot show: there the screen shows a plate with its name and *Live page: shown outside the headset*. Nothing is edited in the headset. The headset's browser offers the headset only to a secure page: the public site, or `localhost`. `viewer/src/headset.ts` shows a view in the headset, for a scene and a component alike (speeds and steps are `HEADSET` there; where the wearer starts in a scene is `RoomOrbit.HEADSET`). A headset's browser may stop the page's own animation frames while it shows the headset (a Quest does); what waits for one (people breathing, poses arriving, a simulation) then runs with the headset's frames; the check is [C-134](../40-method/checks.md#the-headset-2026-12-17).
 
 **Reset all** restores neutral joint settings, component visibility and the camera. Undo restores the affected joint settings. To transfer a layout and saved versions to a colleague, see [Portable room projects](portable-projects.md).
 
