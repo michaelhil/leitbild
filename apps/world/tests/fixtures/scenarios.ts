@@ -397,7 +397,7 @@ const fixtures = [
           ]
         },
         {
-          "id": "task-delta-removed",
+          "id": "task-bravo-removed",
           "at": {
             "kind": "after_scenario_start",
             "seconds": 420
@@ -407,7 +407,7 @@ const fixtures = [
               "type": "invoke_capability",
               "capabilityId": "world.object.delete",
               "input": {
-                "objectId": "task:delta"
+                "objectId": "task:bravo"
               }
             }
           ]

@@ -170,9 +170,11 @@ test('same-time cues follow authored order, modify task priority and do not repl
 test('compound cue retains accepted, rejected and unattempted outcomes without replay after restore', async () => withRegistry(async registry => {
   const source = definition()
   source.packs[0]!.items = [{ type: 'task', id: 'task:once' as never, label: 'Once', position: [11.4, 59.1], priority: 'low' }]
+  // The form refuses removing a thing twice when the scene is saved, so the act refused here is one only the playing
+  // engine can refuse: setting the priority of the task the first act removed.
   source.timeline = { cues: [{ id: 'partial', at: { kind: 'after_scenario_start', seconds: 0 }, actions: [
     { type: 'invoke_capability', capabilityId: 'world.object.delete', input: { objectId: 'task:once' } },
-    { type: 'invoke_capability', capabilityId: 'world.object.delete', input: { objectId: 'task:once' } },
+    { type: 'invoke_capability', capabilityId: 'world.fixture.set-priority', input: { taskId: 'task:once', priority: 'high' } },
     { type: 'show_guidance', guidance: { id: 'never', title: 'Never', message: 'Must not run after refusal', objectIds: [], dismissible: true, tone: 'default' } },
   ] }] }
   const run = await registry.create({ source })

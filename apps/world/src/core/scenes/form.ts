@@ -3,6 +3,7 @@
 // itself. What the form has no place for is refused, naming it, never dropped: a save that does not come back as it was
 // written is refused (stored.ts, formOf), and tests/scene-form.test.ts holds every prepared scene to that.
 import { behind, lineage, player, resolve, type Act, type Answers, type Happening, type Kept, type Library, type Link, type Plugin, type Role, type Scene, type Thing, type Value } from '@shared/components'
+import { deleteObjectCommandKind } from '../model/commands.ts'
 
 type Raw = Record<string, any>
 /** The texts told about a scene beside its arrangement: what it teaches, what is said when, and what a study of it
@@ -111,7 +112,8 @@ export function toScene(s: Raw, given: FormGiven): { arranged: Scene; texts: Tex
     }
   }
   const { unitTypes = [], taskTemplates = [], groups = [], loadClasses = [], hostility = {}, lexicon } = pack('einsatz')?.config ?? {}
-  const keep = (id: string, is: string, kept: Raw) => { const name = id === is ? id + HERE : id; if (types[name] !== undefined) throw new Error(`${id}: two kept settings have this name`); types[name] = kept as Kept }
+  // A kept setting that has a component's name is named the scene's own (HERE), as one made from that component is.
+  const keep = (id: string, is: string, kept: Raw) => { const name = id === is || given.library.comps.has(id) ? id + HERE : id; if (types[name] !== undefined) throw new Error(`${id}: two kept settings have this name`); types[name] = kept as Kept }
   // Two things of one name would be one: refused, naming it.
   const place = (id: string, thing: Raw) => { if (parts[id] !== undefined) throw new Error(`${id}: two things have this name`); parts[id] = thing }
   // A group is a thing a person may play; its units point at it.
@@ -126,6 +128,13 @@ export function toScene(s: Raw, given: FormGiven): { arranged: Scene; texts: Tex
   for (const { id, label, ...set } of taskTemplates) keep(id, CALL, { is: CALL, label, ...some('set', set) })
   for (const { id, label, ...set } of loadClasses) keep(id, LOAD, { is: LOAD, label, ...some('set', set) })
   const wording: Record<string, Value> = { ...(lexicon !== undefined && { einsatz: lexicon }) }
+  // A plugin takes part in a scene by what it has there: its things, conditions, page words and records, and what events
+  // tell it. One the scene selects with none of these would be left out without a word: refused, naming it.
+  const told = new Set((s.timeline?.cues ?? []).flatMap((c: Raw) => c.actions.flatMap((a: Raw) => a.type === 'invoke_capability' ? [a.capabilityId.split('.')[1]] : [])))
+  const nothing = (v: unknown) => v === undefined || (typeof v === 'object' && v !== null && Object.keys(v).length === 0)
+  for (const p of s.packs) if (!p.items?.length && !p.recording && !told.has(p.id) && Object.values(p.config ?? {}).every(nothing)) {
+    throw new Error(`${p.id}: it has nothing in this scene; a plugin takes part by its things, its conditions, its page words, its records or what events tell it`)
+  }
   const { sources = [], areas = [] } = pack('situation-monitor')?.config ?? {}
   for (const { id, name, ...set } of sources) place(id, { is: FEED, label: name, ...some('set', set) })
   for (const { id, name, ...set } of areas) place(id, { is: WATCHED, label: name, ...some('set', set) })
@@ -204,6 +213,8 @@ function toAct({ capabilityId, input }: Raw, name: string, kept: (t: string) => 
     return { add: { [name]: { is: kept(type), ...(label && { label }), at: lonLat(at.coordinates), ...some('set', unitSet({ ...set, ...(base && { base: base.coordinates }) })) } as Thing } }
   }
   if (SETS[capabilityId]) { const { [SETS[capabilityId]!]: id, ...set } = input; return { alter: { [id]: { set } } } }
+  // A thing taken away is removed from the scene, whoever plays it.
+  if (capabilityId === deleteObjectCommandKind) return { remove: [input.objectId] }
   if (capabilityId === 'world.process-plant.control.write') return { alter: { [input.plantId]: { set: { [input.path]: input.value } } } }
   if (capabilityId === 'world.process-plant.action.invoke') return { tell: input.actionId, to: input.plantId, ...some('with', input.parameters) }
   const { [WHO[plugin]!]: to, ...rest } = input
@@ -241,7 +252,7 @@ export function toScenario(scene: Scene, texts: Texts, given: FormGiven): Raw {
     for (const [inner, x] of Object.entries(t.parts ?? {})) layout(inner, x, { unit: id })
   }
   const cues = new Map<string, Raw>(), cue = (id: string, at: number, label?: string) => { if (!cues.has(id)) cues.set(id, { id, at: { kind: 'after_scenario_start', seconds: at }, ...(label !== undefined && { title: label }), actions: [] }); return cues.get(id)! }
-  for (const [id, e] of Object.entries(scene.events ?? {})) cue(id, e.at, e.label).actions.push(...e.do.map(a => fromAct(a, pluginOf, isCall, unit, bare)))
+  for (const [id, e] of Object.entries(scene.events ?? {})) cue(id, e.at, e.label).actions.push(...e.do.flatMap(a => fromAct(a, pluginOf, isCall, unit, bare)))
   for (const x of texts.says ?? []) cue(x.event, x.at, x.label).actions.splice(x.place, 0, { type: 'show_guidance', guidance: x.guidance })
   // A condition goes back to the plugin that owns it; the date is the scene's own.
   for (const [word, value] of Object.entries(scene.conditions)) {
@@ -278,8 +289,9 @@ export function toScenario(scene: Scene, texts: Texts, given: FormGiven): Raw {
     ...(cues.size && { timeline: { cues: [...cues.values()].sort((a, b) => a.at.seconds - b.at.seconds) } }), ...(texts.guide ? { guide: texts.guide } : {}),
   }
 }
-function fromAct(a: Act, plugin: (thing: string) => string, isCall: (is: string) => boolean, unit: (is: string) => string, bare: (is: string) => string): Raw {
+function fromAct(a: Act, plugin: (thing: string) => string, isCall: (is: string) => boolean, unit: (is: string) => string, bare: (is: string) => string): Raw | Raw[] {
   const does = (capabilityId: string, input: Raw) => ({ type: 'invoke_capability', capabilityId, input })
+  if ('remove' in a) return a.remove.map(objectId => does(deleteObjectCommandKind, { objectId }))
   if ('add' in a) { const t = Object.values(a.add)[0]!, { lon, lat } = t.at as { lon: number; lat: number }, { base, ...set } = unitWords(t.set as Raw ?? {}), rest = { ...(t.label && { label: t.label }), at: { type: 'Point', coordinates: [lon, lat] }, ...set, ...(base && { base: { type: 'Point', coordinates: base } }) }; return isCall(t.is) ? does('world.einsatz.task.create', { template: bare(t.is), ...rest }) : does('world.einsatz.unit.create', { type: unit(t.is), ...rest }) }
   if ('alter' in a) { const [id, { set = {} }] = Object.entries(a.alter)[0]!; if (plugin(id) === 'einsatz') return does('world.einsatz.site.set', { siteId: id, ...set }); const [path, value] = Object.entries(set)[0]!; return does('world.process-plant.control.write', { plantId: id, path, value }) }
   if (!('tell' in a)) throw new Error('no capability does this yet')

@@ -34,6 +34,7 @@ import type {
 } from '../../src/simulation/protocol.ts'
 import {
   createFixtureObject,
+  fixtureCommandIds,
   fixtureConfigSchema,
   fixtureDataOf,
   fixtureItemSchema,
@@ -45,12 +46,7 @@ import {
   type FixtureData,
 } from './fixture-pack.ts'
 
-export const fixtureCommandIds = {
-  createItem: 'world.fixture.create-item',
-  assign: 'world.fixture.assign',
-  setPriority: 'world.fixture.set-priority',
-  announce: 'world.fixture.announce',
-} as const
+export { fixtureCommandIds }
 export const fixtureQueryIds = { state: 'world.fixture.state', object: 'world.fixture.object', viewer: 'world.fixture.viewer' } as const
 
 /** The runtime realtime message an announcement sends. */

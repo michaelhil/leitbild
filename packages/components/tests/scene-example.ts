@@ -2,7 +2,7 @@
 import { type Answers, type Offer, type Offered, type Scene } from '../src/index.ts'
 
 const none: Offer = { frames: {}, ports: {} }, ports = (p: Record<string, { count: number }>): Offer => ({ frames: {}, ports: p })
-const LIBRARY: Record<string, Offer> = { desk: ports({ power: { count: 2 } }), plant: ports({ out: { count: 1 } }), grid: ports({ in: { count: 1 } }), board: ports({ feed: { count: 4 } }), room: none, wall: none, door: none, building: none, ambulance: none, call: none, tray: none, screen: none, loader: none, heap: none, desk-crew: none }
+const LIBRARY: Record<string, Offer> = { desk: ports({ power: { count: 2 } }), plant: ports({ out: { count: 1 } }), grid: ports({ in: { count: 1 } }), board: ports({ feed: { count: 4 } }), room: none, wall: none, door: none, building: none, ambulance: none, call: none, tray: none, screen: none, loader: none, heap: none, 'desk-crew': none }
 const SETTINGS: Record<string, Record<string, Offered>> = { ambulance: { colour: { values: ['yellow', 'blue'] }, crew: { allowed: [1, 4] } } }
 const TOLD: Record<string, string[]> = { ambulance: ['drive'], loader: ['dig'] }
 export const quarry: Scene = {

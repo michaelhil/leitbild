@@ -18,7 +18,7 @@ import type { ActorId } from '../../core/model/index.ts'
 test('monitor-only Run uses native compilation, persists edits, isolates siblings and restores without physical objects', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-situation-runtime-'))
   const workspaceId = newWorkspaceId(), packs = [situationMonitorPack]
-  const source = scenarioDefinitionSchema.parse({ id: 'monitor', title: 'Worldwide', packs: [{ id: 'situation-monitor', config: {} }], world: { startsAt: '2026-09-03T00:00:00.000Z' }, view: { map: { center: [139,35], zoom: 3 } } })
+  const source = scenarioDefinitionSchema.parse({ id: 'monitor', title: 'Worldwide', packs: [{ id: 'situation-monitor', config: { areas: [{ id: 'tokyo', name: 'Tokyo', bounds: [139, 35, 140, 36] }] } }], world: { startsAt: '2026-09-03T00:00:00.000Z' }, view: { map: { center: [139,35], zoom: 3 } } })
   const registry = createSimulationRunRegistry({ dataDir, workspaceId, scenarioDefinitions: [source], runtimeAdapters: [createSituationMonitorRuntimeAdapter()], scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), compileScenarioDefinition: source => compileScenarioDefinition(source, packs, { routing: createDirectRoutingAdapter() }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs) })
   const actor = { id: 'actor:test' as ActorId, label: 'Test', role: 'operator' as const }
   try {

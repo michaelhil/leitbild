@@ -39,6 +39,14 @@ export const fixtureObservationIds = {
   declarations: 'world.fixture.observation.declarations', read: 'world.fixture.observation.read', topology: 'world.fixture.observation.topology',
 } as const
 
+/** What it can be told: its commands, said by the plugin. */
+export const fixtureCommandIds = {
+  createItem: 'world.fixture.create-item',
+  assign: 'world.fixture.assign',
+  setPriority: 'world.fixture.set-priority',
+  announce: 'world.fixture.announce',
+} as const
+
 export const prioritySchema = z.enum(['low', 'normal', 'high'])
 
 const lonLat = z.tuple([z.number().finite().min(-180).max(180), z.number().finite().min(-90).max(90)])
@@ -185,6 +193,7 @@ export const fixturePack: WorldPack = { inspectionReferences: () => [],
       return of && wordsOf(of, ['type', 'id', 'label', 'position'])
     },
     conditions: wordsOf(fixtureConfigSchema),
+    pluginTells: Object.values(fixtureCommandIds).map(id => id.slice(`world.${fixturePackId}.`.length)),
   },
   runtime: {
     runtimes: [{ id: fixtureRuntimeId, version: '1.0.0', label: 'Local fixture runtime', kind: 'local', clock: 'simulation' }],

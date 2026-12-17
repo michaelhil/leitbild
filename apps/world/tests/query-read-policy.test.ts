@@ -31,7 +31,7 @@ const smallSource = () => scenarioDefinitionSchema.parse({
       { type: 'drone', id: 'drone:visible', label: 'Visible', position: [11.4, 59.1] },
       { type: 'drone', id: 'drone:hidden', label: 'Hidden drone', position: [11.4001, 59.1] },
     ] },
-    { id: 'situation-monitor', config: { sources: [] }, items: [] },
+    { id: 'situation-monitor', config: { areas: [{ id: 'halden', name: 'Halden', bounds: [11.3, 59.0, 11.5, 59.2] }] }, items: [] },
   ],
 })
 
