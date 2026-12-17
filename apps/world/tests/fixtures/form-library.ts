@@ -37,10 +37,14 @@ const tested = new WeakMap<ReadonlyArray<WorldPack>, ReadonlyArray<WorldPack>>()
 export const testDronePack: WorldPack = asTested([dronePack])[0]!
 export const testEinsatzPack: WorldPack = asTested([einsatzPack])[0]!
 
-interface SidedUnitType {
-  readonly id: string
+interface SidedWords {
   readonly properties?: unknown
   readonly 'on-step-lost'?: unknown
+}
+/** A type declared in full, or one kept as a scene keeps it, with its words in its settings (run-harness chosenFromBase). */
+interface SidedUnitType extends SidedWords {
+  readonly id: string
+  readonly set?: SidedWords
 }
 
 /**
@@ -52,8 +56,8 @@ export const ofTestComponents = <S extends { readonly config: { readonly unitTyp
   ...selection,
   config: {
     ...selection.config,
-    unitTypes: selection.config.unitTypes.map(({ id, properties, 'on-step-lost': stepLost }) => {
-      const is = TEST_COMPONENT[id]
+    unitTypes: selection.config.unitTypes.map(type => {
+      const { id } = type, { properties, 'on-step-lost': stepLost } = type.set ?? type, is = TEST_COMPONENT[id]
       if (is === undefined) throw new Error(`${id}: no test component`)
       const set = { ...(properties !== undefined && { properties }), ...(stepLost !== undefined && { 'on-step-lost': stepLost }) }
       return { id, is, ...(Object.keys(set).length > 0 && { set }) }

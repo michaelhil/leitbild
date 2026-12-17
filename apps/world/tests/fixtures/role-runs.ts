@@ -150,7 +150,8 @@ export const compileSceneWithRolePacks = async (stored: StoredScene, packs: Read
 
 const authoring = (packs: ReadonlyArray<WorldPack>, extraDefinitions: ReadonlyArray<unknown> = [], runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = []) => ({
   scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
-  preparedScenes: preparedOf([roleRunDefinition, openRunDefinition, ...extraDefinitions], packs),
+  // The fixture's own two scenes are prepared when their plugins are here; a test's own scenes always are.
+  preparedScenes: preparedOf([...[roleRunDefinition, openRunDefinition].filter(definition => definition.packs.every(selection => packs.some(pack => pack.descriptor.id === selection.id))), ...extraDefinitions], packs),
  
   compileScene: (stored: StoredScene) => compileSceneWithRolePacks(stored, packs),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),
