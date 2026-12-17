@@ -1,7 +1,7 @@
 // One way to read components: a library and the plugins of a program answer what a scene is checked with and brought to
 // today with: test components and test plugins, and the shared folder as it is read.
 import { expect, test } from 'bun:test'
-import { answers, component, COMMON, faults, read, today, type Comp, type Finding, type Library, type Plugin, type Scene, type Settings } from '../src/index.ts'
+import { answers, component, COMMON, faults, player, read, today, type Comp, type Finding, type Library, type Plugin, type Scene, type Settings } from '../src/index.ts'
 
 const origin = { made: 'person', class: 'invented', evidence: 'a test' }
 const library = (raw: Record<string, object>): Library => {
@@ -95,4 +95,24 @@ test('the shared components, read from their folder: another scene on a screen n
   const room = (set: Settings): Scene => ({ format: 'scene/1', id: 'room', label: 'Room', conditions: {}, parts: { shown: { is: 'another-scene', label: 'Supply run', set } } })
   expect(faults(room({ app: 'world', item: 'supply-run' }), shared)).toEqual([])
   expect(faults(room({ app: 'world', run: 'r-1' }), shared).map(f => f.code + ' ' + f.where)).toEqual(['not-offered parts.shown.set.run'])
+})
+
+test('a thing has one player: the plugin or engine that plays one of its roles, its base\'s included, says what it calls it', () => {
+  const roles = library({
+    vehicle: { label: 'Vehicle', roles: ['moves'] },
+    van: { label: 'Van', is: 'vehicle', roles: ['carries'] },
+    cone: { label: 'Cone' },
+  })
+  const fleet = { id: 'fleet', plays: { carries: { as: 'unit' } } }, roads = { id: 'roads', plays: { moves: { as: 'mover' } } }
+  // one player, by the component's own role or by its base's
+  expect(player(roles, 'van', [fleet])).toEqual({ player: fleet, role: 'carries', as: 'unit' })
+  expect(player(roles, 'vehicle', [fleet, roads])).toEqual({ player: roads, role: 'moves', as: 'mover' })
+  // none: no given plays a role of it, or the library has no such component
+  expect(player(roles, 'cone', [fleet, roads])).toBeUndefined()
+  expect(player(roles, 'sofa', [fleet])).toBeUndefined()
+  // two would play it: each is named, never the first heard
+  const both = player(roles, 'van', [fleet, roads])
+  expect(both).toEqual({ finding: { level: 'error', code: 'two-players', where: 'van', text: 'van: fleet plays carries, roads plays moves; a thing has one player' } })
+  // one that plays two of its roles is two claims too
+  expect(player(roles, 'van', [{ id: 'depot', plays: { carries: { as: 'unit' }, moves: { as: 'mover' } } }])).toHaveProperty('finding.code', 'two-players')
 })

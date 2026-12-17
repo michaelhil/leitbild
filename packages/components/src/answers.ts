@@ -3,7 +3,7 @@
 // plugin adds its words to a component's settings and to a scene's conditions (one word has one owner: joined, offers.ts),
 // judges a thing whole, and says what a thing, or the plugin itself, can be told. Which scenes there are is the program's
 // own: it adds `scene` beside these answers.
-import { has, type Comp, type Finding, type Library } from './model.ts'
+import { has, lineage, type Comp, type Finding, type Library } from './model.ts'
 import { names, successor } from './names.ts'
 import { joined, offers, type Offered } from './offers.ts'
 import { offer } from './place.ts'
@@ -26,6 +26,21 @@ export interface Plugin {
   readonly pluginTells?: readonly string[]
   /** The roles it brings, which a scene's role may play. */
   readonly roles?: readonly string[]
+  /** The roles it plays, and what it calls a thing of each: one word for "this role is mine", for plugins and engines
+   *  alike. */
+  readonly plays?: Readonly<Record<string, { readonly as: string }>>
+}
+
+/** Who plays a thing of a component: the one of the given (plugins or engines) whose `plays` names one of the component's
+ *  roles, its base's included, with that role and its word for the thing. Undefined when none does; a finding naming
+ *  them all when more than one role or player would. */
+export function player<P extends Pick<Plugin, 'id' | 'plays'>>(library: Library, is: string, given: readonly P[]):
+  { readonly player: P; readonly role: string; readonly as: string } | { readonly finding: Finding } | undefined {
+  const c = library.comps.get(is), roles = c ? [...new Set(lineage(library, c).flatMap(x => x.roles))] : []
+  const claims = given.flatMap(p => roles.flatMap(role => p.plays && has(p.plays, role) ? [{ player: p, role, as: p.plays[role]!.as }] : []))
+  if (claims.length <= 1) return claims[0]
+  const text = `${is}: ${claims.map(x => `${x.player.id} plays ${x.role}`).join(', ')}; a thing has one player`
+  return { finding: { level: 'error', code: 'two-players', where: is, text } }
 }
 
 /** The answers of a library and its plugins. "findings": a word that two say, a plugin named twice (the first is heard). The
