@@ -3468,6 +3468,10 @@ architecture study, in one release ([D-61](20-decisions/decision-log.md#d-61)'s 
   ([the data folders](50-implementation/deployment.md#the-data-folders)). Going back is the release before on `scene-2` as
   it stands. **The loss window:** what is saved while this release is live stays in `scene-3` only, and the release before
   does not see it. The counts come from a copy of the live store, read only, before the yes; the first start logs them again.
+- **Several rooms and the undo fix go out with it.** The release of several rooms (above) never went out alone; this one
+  carries it, and the fix of undoing an object's first design decisions (here 9cb0ecc, the same change as the rooms
+  release's 51b010d). A scene with several rooms is then only ever stored in `scene-3`, so going back needs no copy put back.
+  `scene-2` is still copied beside itself right before the switch, as a second copy.
 - A slip in the branch's history: assessment-golden fails at 7a29c29 alone; the fixture went a commit early. Every later
   commit passes.
 - The agents' guide, the operating and assessing skills, [remote commands](80-reference/remote-commands.md),

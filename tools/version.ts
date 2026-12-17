@@ -49,8 +49,9 @@ export interface Version {
  *  which it never writes; the release before then finds its own store as it left it. <data>/scene-2 was made so on 16 December
  *  2026 by release e9b5b0b from <data>/scene-1, which is gone since; <data>/scene-3 is made so by plan 2b's release from
  *  <data>/scene-2 (server/convert-store.ts): the saved assessments of synergon-assessment/2, a thing named by its release and
- *  sources by their own id need no name. `rooms` (several rooms, read and written at once in its own release: work/DEVIATIONS.md
- *  case 3) left both lists with plan 2b's release, whose store the release before it never opens. */
+ *  sources by their own id need no name. Several rooms were to go out alone as `rooms`, read and written at once
+ *  (work/DEVIATIONS.md case 3); they go out with plan 2b's release instead, so a scene with several rooms is only ever in its
+ *  store, and `rooms` needs no name either. */
 export const READS: string[] = [];
 /** The names of READS that this release may write. */
 export const WRITES: string[] = [];

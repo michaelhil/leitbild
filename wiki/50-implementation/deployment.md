@@ -224,30 +224,24 @@ are then seen with the older commit's library, as with any: what it does not hav
 finds it (`store.selfCheck.loses`) and the deploy goes back.
 **Going back before e9b5b0b** is not possible: the store those releases read, `scene-1`, was deleted on the owner's yes on
 16 December, after `scene-2` was made from it.
-**Going back across several rooms** (the release after e9b5b0b): a release before it refuses to open a scene with several
-rooms and writes nothing to it; one-room scenes open there as before. Its own deploy therefore fails as long as the store
-holds such a scene (its health says scenes were skipped), and switches back. So the way back is by hand, the copy first:
-right before the rooms release goes live, `scene-2` is copied on the server beside itself with the administrator's login
-(`systemctl stop synergon-server`, `cp -a /var/lib/synergon/scene-2 /var/lib/synergon/scene-2.before-rooms`, start). To go
-back: stop the service, move `scene-2` aside as `scene-2.after-rooms`, `cp -a` the copy back as `scene-2`, start, and at once
-deploy the older commit from a clean checkout. What was saved after the copy is kept only in `scene-2.after-rooms`. Tried once
-locally on 16 December 2026.
-**Going back across plan 2b** (the release whose store is `scene-3`): the release before starts on `scene-2` as it stands,
-which plan 2b's release never writes; there is nothing to put back. What was saved while plan 2b's release was live is kept
-only in `scene-3`, and is not seen by the release before: that is the loss window, from the first start of plan 2b's release
-to the switch back. Deploying plan 2b again after that makes `scene-3` afresh from `scene-2` as the release before left it,
-and sets the earlier `scene-3` aside as `scene-3.replaced-<time>`, never deleting it ([the data folders](#the-data-folders)).
+**Going back across plan 2b** (the release whose store is `scene-3`, with several rooms in it): the release before starts on
+`scene-2` as it stands, which plan 2b's release never writes; there is nothing to put back. What was saved while plan 2b's
+release was live is kept only in `scene-3`, and is not seen by the release before: that is the loss window, from the first
+start of plan 2b's release to the switch back. Deploying plan 2b again after that makes `scene-3` afresh from `scene-2` as the
+release before left it, and sets the earlier `scene-3` aside as `scene-3.replaced-<time>`, never deleting it
+([the data folders](#the-data-folders)). Right before the switch `scene-2` is still copied beside itself with the
+administrator's login (`systemctl stop synergon-server`, `cp -a /var/lib/synergon/scene-2 /var/lib/synergon/scene-2.before-2b`,
+start): a second copy, which the way back does not need. Several rooms were first to go out alone, with that copy put back
+by hand on the way back, because a release before refuses to open a scene with several rooms (tried on 16 December 2026);
+they go out with plan 2b instead, so a scene with several rooms is only ever stored in `scene-3`.
 
 **When it does not go back by itself.** The failed release's `version.json` `writes` names something that the previous one's
 `reads` does not: a scene saved in between could not be opened there. The deploy says so before the switch, and the failed
 release stays live; deploy a fixed one. `reads` lists what a release can open in stored data that the one before could not (a
 scene field, a file format, a kind of history entry or of library edition), `writes` what it may put there. A new name goes
-out in two releases, the reader first ([D-61](../20-decisions/decision-log.md#d-61); `tools/version.ts`). One exception: the
-release of several rooms reads and writes `rooms` at once, because a release before it refuses to open a scene with several
-rooms and writes nothing to it, so going back would lose no data; a failed deploy of it stays live and says so. Its
-`scene-2` is copied on the server right before the switch, by hand with the administrator's login on the owner's yes, and
-put back by hand if ever needed (the steps are in the log entry of that release). `rooms` left both lists with plan 2b's
-release, whose new store keeps every release before it from meeting what it writes. `tools/deploy-tests/deploy-checks.ts` tests the rule, and
+out in two releases, the reader first ([D-61](../20-decisions/decision-log.md#d-61); `tools/version.ts`). A release that
+keeps its store in a new folder needs no name: the release before never opens that folder (plan 2b's `scene-3`, with several
+rooms in it). `tools/deploy-tests/deploy-checks.ts` tests the rule, and
 `tools/deploy-tests/switch-back.test.sh` publishes good and failing releases to a stand-in server.
 
 After any switch the service exits by itself (it watches where `current` points, every 2 s) and systemd starts it again from the
@@ -294,9 +288,10 @@ conversion would change in `<data>/scene-2`, reading only.
    same, byte for byte, as before plan 2b started.
 3. **The room for it**: `sudo du -sh /var/lib/synergon/scene-2; df -h /var/lib/synergon`; the start makes a second copy of
    the projects beside the first.
-4. On the day: the owner's two-minute notice, then `bun run deploy --prepared`. The loss window is stated in the log entry.
-5. `scene-2` is deleted later, on the owner's yes; `server/convert-store.ts` goes in the commit after that, as the converter
-   of `scene-1` did (1c5f619).
+4. On the day: `scene-2` copied beside itself as `scene-2.before-2b` ([going back](#rolling-back)), the owner's two-minute
+   notice, then `bun run deploy --prepared`. The loss window is stated in the log entry.
+5. `scene-2` and its copy are deleted later, on the owner's yes; `server/convert-store.ts` goes in the commit after that, as
+   the converter of `scene-1` did (1c5f619).
 
 **The deploy reads it.** The health says `data: "scene-3"`; `store.selfCheck.loses` (a saved scene that this release would
 take something from) fails the deploy and the link goes back, with no way past: put the library right, and deploy again.
