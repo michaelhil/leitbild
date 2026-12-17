@@ -10,8 +10,7 @@ import type { Release } from "../shared/components/src/index.ts";
 import { assetRoles, editions, loadRoomLibrary, peopleFiles } from "./room-library.ts";
 import { releaseOffer } from "./scene-answers.ts";
 import { newRoom, roomCommand } from "./room-model.ts";
-import { viewOf } from "./test-stored.ts";
-import { unwritten } from "../shared/scene-form.ts";
+import { unwritten, viewOf } from "./test-stored.ts";
 import { doorOf } from "../shared/scene-view.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "synergon-installed-room-"));

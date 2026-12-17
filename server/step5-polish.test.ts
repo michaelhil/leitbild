@@ -10,7 +10,7 @@ import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, restoredRecord, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
 import { ROOM_RULES } from "../shared/room-shape.ts";
 import type { OpeningPart, RoomPart } from "../shared/scene.ts";
-import { unwritten } from "../shared/scene-form.ts";
+import { unwritten } from "./test-stored.ts";
 
 type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
 const root = mkdtempSync(join(tmpdir(), "step5-polish-"));

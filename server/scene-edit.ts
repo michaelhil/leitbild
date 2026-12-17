@@ -41,12 +41,6 @@ export function writtenOf({ arranged: { parts, connections, ...arranged }, told:
     told: { ...told, ...(design && { design }), ...(full(runs) && { runs }), ...(full(waits) && { waiting: waits }), ...(unread && { unread }) },
   }));
 }
-/** Every room carries the scene's ceiling lights, as the room document gave them: the first room's that has any (the reader
- *  takes the first room's). After a command, or an undo of an older one, that changed one room's, they are the same again. */
-export function ceilings(d: Draft) {
-  const rooms = Object.values(d.arranged.parts).filter(t => t.is === "room"), ceiling = rooms.map(r => r.set?.ceiling).find(c => c !== undefined && c !== null);
-  for (const r of rooms) { const { ceiling: _, ...set } = r.set ?? {}; r.set = { ...set, ...(ceiling && { ceiling }) }; }
-}
 /** Every thing of the tree, in walk order. */
 function* every(holder: Table): Generator<OpenThing> { for (const t of Object.values(holder)) { yield t; const inner = sub(t); if (inner) yield* every(inner); } }
 /** A setting of each thing `by` names (its lamp, the pictures on its screens) written into the tree: an asset's own; kept for a
@@ -62,11 +56,12 @@ function writeEach(d: Draft, key: "light" | "shows", by: Raw) {
   const { [as]: _, ...rest } = d.told.waiting ?? {};
   d.told.waiting = { ...rest, ...(full(waits) && { [as]: waits }) };
 }
-/** The lighting written into the scene: daylight, the screens' glow and the lamps are its conditions; every room carries the
- *  ceiling lights (the reader takes the first room's); each lamp is its asset's setting. */
+/** The lighting written into the scene: daylight, the screens' glow and the lamps are its conditions; the ceiling lights are
+ *  the first room's setting, and no other room's; each lamp is its asset's setting. */
 export function writeLighting(d: Draft, { ceiling, parts: lamps = {}, ...light }: Raw) {
   if (full(light)) d.arranged.conditions.light = light; else delete d.arranged.conditions.light;
-  for (const t of Object.values(d.arranged.parts)) if (t.is === ROOM) { const { ceiling: _, ...set } = t.set ?? {}; t.set = { ...set, ...(ceiling && { ceiling }) }; }
+  const room = firstRoom(d.arranged);
+  if (room) { const { ceiling: _, ...set } = room.set ?? {}; room.set = { ...set, ...(ceiling && { ceiling }) }; }
   writeEach(d, "light", lamps);
 }
 /** Whether a content block holds only what a scene has a word for: apps and pages, and the screens that show them. */

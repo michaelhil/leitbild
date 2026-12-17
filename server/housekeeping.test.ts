@@ -17,11 +17,11 @@ import { assetRoles, editions, loadRoomLibrary } from "./room-library.ts";
 import { openPublicRoomLibrary, releaseLibrary } from "./room-public-library.ts";
 import { releasesFolder } from "./room-releases.ts";
 import { canonical, releaseDigest, type Release } from "../shared/components/src/index.ts";
-import { byHand, inForm, openFile, readStored, saveFile, unpack, viewOf } from "./test-stored.ts";
+import { byHand, inForm, openFile, readStored, saveFile, unpack, unwritten, viewOf } from "./test-stored.ts";
 import { FLOOR, isPerson, type AssetPart, type PersonPart, type SceneConnection, type SceneDoc } from "../shared/scene.ts";
 import type { SceneView, ViewAsset } from "../shared/scene-view.ts";
 import { draftView, HISTORY_CLEARED, newRoom, parseRoom, sceneView, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
-import { unwritten, written, type Written } from "../shared/scene-form.ts";
+import { written, type Written } from "../shared/scene-form.ts";
 
 type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
 type Catalogue = Pick<Library, "catalog">;

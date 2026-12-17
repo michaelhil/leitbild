@@ -1,12 +1,12 @@
-// Today's room document (shared/scene.ts) as a scene in the one form of every program (shared/components/src/scene.ts),
-// and back. A proof that the form holds every room, and the tool that rewrites them once; it goes when the server reads
-// scenes itself.
-import { things, type Link, type Scene, type Settings, type Thing } from "./components/src/scene.ts";
+// Today's room document (shared/scene.ts) as a scene in the one form of every program (shared/components/src/scene.ts):
+// how the templates are still made (server/room-model.ts newRoom) and the old view reads one (shared/scene-view.ts). It goes
+// with the room document (plan 2b, step 3); the way back is the tests' (server/test-stored.ts).
+import { things, type Link, type Scene, type Thing } from "./components/src/scene.ts";
 import type { Told, Written as Stored } from "./components/src/written.ts";
 import { contentShapeOk } from "./room-content.ts";
-import { aimsOf, reachesOf } from "./person-aims.ts";
-import { ROOM, SCENE_FORMAT, type SceneDoc } from "./scene.ts";
-import { DRAWN, drawnBy, SHOWN } from "./scene-reader.ts";
+import { reachesOf } from "./person-aims.ts";
+import { ROOM, type SceneDoc } from "./scene.ts";
+import { SHOWN } from "./scene-reader.ts";
 
 type Raw = Record<string, any>;
 /** Synergon's texts about a room, kept beside it: its design decisions, and which run of another scene plays on its screens
@@ -31,6 +31,7 @@ const split = (release: string): [string, { edition?: string }] => { const [is, 
 const legible = (c: unknown) => contentShapeOk(c) && Object.keys(c as object).every((k) => k === "sources" || k === "shows") && Object.values((c as unknown as Raw).sources as Raw).every((s) => s.kind === "app" || s.kind === "page");
 export function toScene(doc: SceneDoc): { scene: Scene; beside: Beside } {
   const { ceiling, parts: own = {}, ...light } = (doc.lighting ?? {}) as Raw, unread = doc.content !== undefined && !legible(doc.content) && { content: doc.content as unknown }, { sources = {}, shows: on = {} } = (unread ? {} : doc.content ?? {}) as Raw, shows: Raw = Object.fromEntries(Object.entries(on as Raw).map(([id, screens]) => [id, Object.fromEntries(Object.entries(screens as Raw).map(([k, { source, view }]) => [k, { to: SHOWN + source, ...(view !== undefined && { view }) }]))]));
+  const lit = Object.keys(doc.parts).find((id) => (doc.parts[id] as Raw).kind === ROOM);
   // The lamps and the screens of one thing are that thing's settings, wherever it stands.
   const ofThing = (id: string) => ({ ...(own[id] && { light: own[id] }), ...(shows[id] && { shows: shows[id] }) });
   const thing = (id: string, p: Raw, parent?: string): Thing => {
@@ -40,7 +41,8 @@ export function toScene(doc: SceneDoc): { scene: Scene; beside: Beside } {
     if (kind === "person") { const { state: { preset, aims: there, ...state }, drawn_by, aims = there } = x; return out("person", { ...state, ...(preset !== null && { preset }), ...(drawn_by && { drawn_by: split(drawn_by)[0] }), ...(aims && { reaches: reachesOf(aims, parent) }) }); }
     // Its walls are things of the floor, named for life; the room lists them, one for each edge, and another room may list
     // one too (in `walls`: its parts hold only the walls it draws). A room stands where `at` says, else at the scene's origin.
-    if (kind === ROOM) { const { walls: order, ...y } = x; return { is: ROOM, ...(label !== undefined && { label }), at: at ?? { pos: [0, 0, 0] }, set: { ...y, walls: ((order as string[] | undefined) ?? Object.keys(parts)).map((to) => ({ to })), ...(ceiling && { ceiling }) } } as Thing; }
+    // The ceiling lights are the first room's setting alone.
+    if (kind === ROOM) { const { walls: order, ...y } = x; return { is: ROOM, ...(label !== undefined && { label }), at: at ?? { pos: [0, 0, 0] }, set: { ...y, walls: ((order as string[] | undefined) ?? Object.keys(parts)).map((to) => ({ to })), ...(ceiling && id === lit && { ceiling }) } } as Thing; }
     return out(kind === "tray" ? "cable-way" : kind, x);
   };
   const table = (parts: Raw, parent?: string): Record<string, Thing> => Object.fromEntries(Object.entries(parts).flatMap(([id, p]) => [[id, thing(id, p, parent)], ...(p.kind === ROOM ? Object.entries(p.parts as Raw).map(([w, x]) => [w, thing(w, x)]) : [])]));
@@ -53,44 +55,7 @@ export function toScene(doc: SceneDoc): { scene: Scene; beside: Beside } {
   return { scene, beside: { version: doc.version, ...(doc.design && { design: doc.design }), ...some("runs", runs), ...some("waiting", waiting), ...(unread && { unread }) } };
 }
 
-/** The room document a scene came from. */
-export function toDoc(scene: Scene, beside: Beside): SceneDoc {
-  const release = (is: string, edition = FIRST) => is + "@" + edition, own: Raw = { ...beside.waiting?.lamps }, sources: Raw = {};
-  const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { to, view }]) => [k, { source: to.slice(SHOWN.length), ...(view !== undefined && { view }) }]));
-  const shows: Raw = Object.fromEntries(Object.entries(beside.waiting?.shows ?? {}).map(([id, on]) => [id, pictures(on as Raw)]));
-  let ceiling: Raw | undefined;
-  // a wall is in the parts of the room that draws it; another room that shares it names it in `walls`
-  const by = drawnBy(Object.entries(scene.parts).filter(([, t]) => t.is === ROOM).map(([id, t]) => ({ id, walls: ((t.set?.walls ?? []) as { to: string }[]).map((w) => w.to) })));
-  const part = (id: string, t: Thing, parent?: string): Raw => {
-    const x = { ...t.set } as Raw, label = t.label === undefined ? {} : { label: t.label }, at = t.at ? { at: t.at } : {}, inner = t.parts ? { parts: table(t.parts, id) } : {};
-    if (t.is === "person") { const { drawn_by, reaches, ...state } = x, station = drawn_by ? undefined : parent, aims = reaches && { aims: aimsOf(reaches, station) }; return { kind: "person", ...label, state: { ...state, preset: state.preset ?? null, ...(station && aims) }, ...(drawn_by && { drawn_by: release(drawn_by) }), ...(!station && aims), ...at }; }
-    if (t.is === ROOM) {
-      // the scene's ceiling lights are the first room's, as the reader takes them
-      const { ceiling: lights, walls, ...room } = x;
-      ceiling ??= lights;
-      const names = walls.map(({ to }: { to: string }) => to), own = names.filter((n: string) => by.get(n) === id);
-      const at = t.at && "pos" in t.at ? t.at : undefined, placed = at && (at.pos.some((n) => n !== 0) || at.turn) ? { at } : {};
-      return { kind: ROOM, ...label, ...placed, ...room, ...(own.length < names.length && { walls: names }), parts: Object.fromEntries(own.map((to: string) => [to, part(to, scene.parts[to]!)])) };
-    }
-    if (t.is === "cable-way") return { kind: "tray", ...label, ...x };
-    if ((DRAWN as readonly string[]).includes(t.is)) return { kind: t.is, ...label, ...at, ...x, ...inner };
-    const { edition, light, shows: on, ...pose } = x;
-    if (light) own[id] = light; if (on) shows[id] = pictures(on as Raw);
-    return { is: release(t.is, edition), ...label, ...at, pose, ...inner };
-  };
-  const table = (parts: Readonly<Record<string, Thing>>, parent?: string) => Object.fromEntries(Object.entries(parts).map(([id, t]) => [id, part(id, t, parent)]));
-  const placed = Object.entries(scene.parts).filter(([id, t]) => !id.startsWith(SHOWN) && t.is !== "wall");
-  for (const [id, t] of Object.entries(scene.parts)) if (id.startsWith(SHOWN)) sources[id.slice(SHOWN.length)] = { kind: t.is === "web-page" ? "page" : "app", label: t.label, ...t.set, ...(beside.runs?.[id.slice(SHOWN.length)] && { run: beside.runs[id.slice(SHOWN.length)] }) };
-  const parts = table(Object.fromEntries(placed)), light = scene.conditions.light as Settings | undefined, lighting = { ...(ceiling && { ceiling }), ...light, ...some("parts", own) };
-  return {
-    format: SCENE_FORMAT, id: scene.id, name: scene.label, version: beside.version, parts,
-    ...some("connections", Object.fromEntries(Object.entries(scene.connections ?? {}).map(([id, { by, ...k }]) => [id, { ...k, carrier: by }]))),
-    ...some("lighting", lighting), ...(beside.unread ? beside.unread : Object.keys(sources).length + Object.keys(shows).length > 0 && { content: { sources, shows } }), ...(beside.design && { design: beside.design }),
-  } as unknown as SceneDoc;
-}
-
 /** A scene as it is written to disk: as arranged, and what is told about it. */
 export type Written = Stored<Texts>
 export const written = (doc: SceneDoc): Written => { const { scene, beside } = toScene(doc); return { arranged: scene, told: beside }; };
-/** The room document of what is on disk. Throws on what is no room scene: check it with faults() first. */
-export const unwritten = ({ arranged, told }: Written): SceneDoc => toDoc(arranged, told);
+// (the way back, a room document of a stored scene, is the tests' alone: server/test-stored.ts unwritten)

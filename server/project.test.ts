@@ -87,13 +87,14 @@ test("project.compare reports room places: a moved workstation as its assets' x,
   await at.room(ws, "person.add", { person: "sitter", seat: chair.id });
   await at.room(ws, "person.add", { person: "visitor", stand: { x: 1, y: 1, heading: 0 } });
   const v1 = (await at.run("save", { project: made.id, scene: ws, name: "v1" })).versions[0].id;
-  // the whole added parts as compare reads them: room places, no at; the standing person's place inside stand
+  // the whole added thing as compare reads it, in the form: its room place, no at; the standing person's place inside stand,
+  // its state its own settings
   const fresh = await at.run("create", { name: "Empty", sceneName: "Empty" });
   const e = fresh.scenes[0].id, e1 = (await at.run("save", { project: fresh.id, scene: e, name: "e1" })).versions[0].id;
   await at.room(e, "person.add", { person: "visitor", stand: { x: 1, y: 1, heading: 0 } });
   const e2 = (await at.run("save", { project: fresh.id, scene: e, name: "e2" })).versions.find((v: { id: string }) => v.id !== e1).id;
   const whole = (await at.run("compare", { project: fresh.id, version: e1, other: e2 })).changes.find((c: { path: string }) => c.path === "parts/visitor");
-  expect(Object.keys(whole.after).sort()).toEqual(["kind", "label", "stand", "state"]);
+  expect(Object.keys(whole.after).sort()).toEqual(["is", "label", "set", "stand"]);
   expect(whole.after.stand).toMatchObject({ x: 1, y: 1, heading: 0 });
 
   await at.room(ws, "parts.move", { part: "ws", x: 5, y: 3, yaw: 90 });
@@ -403,7 +404,7 @@ test("export, then import into a new installation: the demo and the small room c
   expect([Object.keys(before.demo.connections ?? {}).length > 0, before.demo.design?.room !== undefined, before.demo.lighting?.ceiling.countX]).toEqual([true, true, 4]);
   expect(kinds(before.small)).toContain("person");
   const pkg: ProjectPackage = await src.run("export", { project: p.id });
-  expect(pkg.format).toBe("synergon-project/3");
+  expect(pkg.format).toBe("synergon-project/4");
   const receiver = installation("round-trip-target", library);
   const received: ProjectDetail = (await receiver.run("import", { package: pkg })).project;
   const opened: ProjectDetail = await src.run("open", { project: p.id });
@@ -440,17 +441,23 @@ test("a room with two doors and two windows travels whole: every opening, on its
   expect(bare(unpack(again.project.scenes[0]!))).toEqual(bare(doc));
 }, 60000);
 
-test("a package of another format is refused: synergon-project/1 and /2 as an earlier Synergon's", async () => {
+test("a package of another format is refused: synergon-project/1 to /3 as an earlier Synergon's", async () => {
   const src = installation("format-source", library), p = await src.run("create", { name: "Formats" });
   await src.room(p.scenes[0].id, "parts.add", { part: "screen", release: one });
   const pkg = await src.run("export", { project: p.id });
   const target = installation("format-target", library);
-  for (const format of ["synergon-project/1", "synergon-project/2", "synergon-project/4", undefined]) {
+  for (const format of ["synergon-project/1", "synergon-project/2", "synergon-project/3", "synergon-project/5", undefined]) {
     const res = await target.post("projects/command", { id: "project.import", args: { package: { ...pkg, format } } });
     const err = ((await res.json()) as any).error;
     expect([res.status, err.code]).toEqual([422, "unsupported_format"]);
-    expect(err.message).toContain("synergon-project/3 only");
-    if (format && format < "synergon-project/3") expect(err.message).toContain("made by an earlier Synergon (" + format + ")");
+    expect(err.message).toContain("synergon-project/4 only");
+    if (format && format < "synergon-project/4") expect(err.message).toContain("made by an earlier Synergon (" + format + ")");
+  }
+  // what an earlier release left beside a scene (told.scene, told.waiting, told.unread) has no place in a package
+  for (const [key, value] of [["scene", pkg.project.scenes[0].arranged.id], ["waiting", { lamps: { gone: { on: true } } }], ["unread", { content: {} }]] as const) {
+    const left = structuredClone(pkg); left.project.scenes[0].told[key] = value;
+    const err = ((await (await target.post("projects/command", { id: "project.import", args: { package: left } })).json()) as any).error;
+    expect([err.code, err.message]).toEqual(["newer_format", expect.stringContaining('"' + key + '"')]);
   }
   expect((await target.run("import", { package: pkg })).status).toBe("imported");
 });

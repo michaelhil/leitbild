@@ -177,49 +177,49 @@
   },
   {
    "id": "room.add",
-   "scene": "d843fc6659be4de296da",
+   "scene": "a716e21d2676f9c6a0b1",
    "order": "c3628829d9cc8cde9ad4",
    "result": "59b1bd882dd1eae3e3f3",
    "back": "cf6ae0869c842e53f789"
   },
   {
    "id": "room.set",
-   "scene": "a70da08c30aad4fb10e2",
+   "scene": "bddae6054983c47e3158",
    "order": "c3628829d9cc8cde9ad4",
    "result": "4a0faa1b03e961da6e2d",
-   "back": "7bd190ed1f27fa09065b"
+   "back": "48833f67d928b575ba63"
   },
   {
    "id": "parts.swap",
-   "scene": "e3b0ab4a3490c5a89eb3",
+   "scene": "4fdef7ecd62eaf2b4222",
    "order": "c3628829d9cc8cde9ad4",
    "result": "e19a872d87341d96a7e8",
    "back": "7db25ea24e84ad4bdfb4"
   },
   {
    "id": "scene.reset",
-   "scene": "0318ca2fc535b8119f77",
+   "scene": "739689a0454a3abd194a",
    "order": "c3628829d9cc8cde9ad4",
    "result": "fa18d1087d986ab4b556",
    "back": "29457184b743f5fcb582"
   },
   {
    "id": "person.remove",
-   "scene": "1fb6ee0bc9e70c3ad82b",
+   "scene": "102e978641a25fa8a76b",
    "order": "1f5d2454bd7427a193a8",
    "result": "b132852465e345e9b459",
    "back": "1b5dbe42abac22442d34"
   },
   {
    "id": "parts.remove",
-   "scene": "eb8a0b1bd7235715703a",
+   "scene": "ee551f0510e8a7b7db90",
    "order": "bcc7639e315471a90dc3",
    "result": "2327d082dccf63778e6f",
    "back": "92ebd607bf2a5cac7cc7"
   },
   {
    "id": "parts.remove",
-   "scene": "6e1166aed998fa32cac0",
+   "scene": "6bff98208b15a4909c2b",
    "order": "30aec0647e861b050d37",
    "result": "aaee1bb2d889a4b6b5cf",
    "back": "36f44ad05c98eff3b1f2"
@@ -228,42 +228,42 @@
  "undone": [
   {
    "id": "undo",
-   "scene": "678915fd0dc1def5dbeb",
+   "scene": "387db5533303d0942d12",
    "order": "06cfcc3fad5e4d6757e8",
    "result": "f35ed783e1be8af33aea",
    "back": "44b4f7b048ecbd5ceef2"
   },
   {
    "id": "undo",
-   "scene": "fc1cc9f3520693dec691",
+   "scene": "1caaebaa227b44d790d6",
    "order": "9275648c03c9595b487d",
    "result": "0ba35554a483c66a5101",
    "back": "074a06435fcf620f8ee2"
   },
   {
    "id": "undo",
-   "scene": "8eeb78517c71072bed3d",
+   "scene": "75bd1d2a807ea16266da",
    "order": "5da8ba76c4dbe0780a76",
    "result": "dd60fc16493982fc877b",
    "back": "d74942b808a11699f2b8"
   },
   {
    "id": "undo",
-   "scene": "7613de3c72bb56d97750",
+   "scene": "37c31c4db96f08cf6967",
    "order": "5da8ba76c4dbe0780a76",
    "result": "21c326d9aa9da486e352",
    "back": "8be3dbc19936bca4acdd"
   },
   {
    "id": "undo",
-   "scene": "c0bfee6dd26017ebf985",
+   "scene": "2dfc01b60495670d4537",
    "order": "5da8ba76c4dbe0780a76",
    "result": "e25f016f6c23be1feb09",
    "back": "3a1d1957867e0d469621"
   },
   {
    "id": "undo",
-   "scene": "124be8467a3c2353dee5",
+   "scene": "df4d172c8fc760619971",
    "order": "5da8ba76c4dbe0780a76",
    "result": "b696c66f9581cd29937e",
    "back": "f329d3cf5a91eac7fc95"
@@ -273,7 +273,7 @@
    "scene": "a35027046903ce97ce97",
    "order": "5e2d94e377575768d69e",
    "result": "999cef67e6d390bff45e",
-   "back": "12e9801d7f7bfe1dfd51"
+   "back": "12065c2d120244243940"
   },
   {
    "id": "undo",

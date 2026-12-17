@@ -13,7 +13,7 @@ import { written, type Written } from "../shared/scene-form.ts";
 import { faults, SCENE, type Scene } from "../shared/components/src/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
 import { catalogBuilds, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
-import { assetThing, cableWay, cablingIn, ceilings, draftOf, firstRoom, foldedIds, held, idOfKey, isAsset, keyOf, linkOf, ownAims, poseOf, setEdition, setPose, spotOf, takeAway, trayClash, writeContent, writeLighting, writePerson, writtenOf,
+import { assetThing, cableWay, cablingIn, draftOf, firstRoom, foldedIds, held, idOfKey, isAsset, keyOf, linkOf, ownAims, poseOf, setEdition, setPose, spotOf, takeAway, trayClash, writeContent, writeLighting, writePerson, writtenOf,
   type Draft, type OpenThing } from "./scene-edit.ts";
 import { cameOrWent, inTheWay, isBack, standing, takeBack, undoable as free, wayBack, type Back } from "./scene-back.ts";
 import { operatorFields,type OperatorPatch } from "../shared/room-person.ts";
@@ -1726,7 +1726,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       while (taken.has(wallId(n))) n++;
       taken.add(wallId(n)); names.push(wallId(n));
     }
-    // (it carries the scene's ceiling lights from the command's end on: ceilings)
+    // (no ceiling lights: they are the first room's alone)
     parts[id] = { is: ROOM, ...(called !== undefined && { label: called }), at: { pos: at.pos, ...(at.turn !== 0 && { turn: at.turn }) },
       set: { width: at.width, depth: at.depth, height: holder.room.height, wall_thickness: w.thickness, walls: names.map(to => ({ to })) } };
     // the shared wall keeps the thickness it has, its own from now on (neither room's all-walls thickness moves it)
@@ -1953,7 +1953,6 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     validatePeople(dv(), catalog);
     result = { part: i };
   } else throw invalid("Unsupported edit");
-  ceilings(draft);
   const now = writtenOf(draft);
   if (isDeepStrictEqual(was, now)) return reply(result);
   const version = record.told.version + 1, next: Written = { arranged: now.arranged, told: { ...now.told, version } };

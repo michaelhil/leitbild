@@ -16,7 +16,8 @@ import { DRAWN, inPlaces, viewScene, withRoom } from "../shared/scene-reader.ts"
 import { resizeRoom, type RoomPatch } from "../shared/room-shape.ts";
 import { answers } from "../server/scene-answers.ts";
 import { uses } from "../server/scene-edit.ts";
-import { toDoc, toScene, unwritten } from "../shared/scene-form.ts";
+import { toScene } from "../shared/scene-form.ts";
+import { toDoc, unwritten } from "../server/test-stored.ts";
 
 const ID = "00000000-0000-4000-8000-0000000000f0";
 let catalog: RoomCatalog;

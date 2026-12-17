@@ -13,7 +13,8 @@ import { createViewingCheck } from "./assess.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { draftView, newRoom } from "./room-model.ts";
-import { unwritten, written } from "../shared/scene-form.ts";
+import { written } from "../shared/scene-form.ts";
+import { unwritten } from "./test-stored.ts";
 
 const root = mkdtempSync(join(tmpdir(), "synergon-fingerprint-"));
 let library: Awaited<ReturnType<typeof loadRoomLibrary>>;

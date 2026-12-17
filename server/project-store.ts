@@ -6,9 +6,11 @@ import { PROJECT_FORMAT, type ImportLost, type ProjectDetail, type ProjectSnapsh
 import type { RoomCatalog } from "../shared/room.ts";
 import { cleared, follow, followed } from "./scene-today.ts";
 import { draftView, newRoom, parseRoom, recordOf, restoredRecord, RoomError, sceneView, storedRecord, validateAsset, validatePeople, type RoomRecord, type RoomTemplate } from "./room-model.ts";
-import { catalogBuilds, view, type Builds } from "../shared/scene-view.ts";
-import type { SceneDoc, ScenePart } from "../shared/scene.ts";
-import { unwritten, type Written } from "../shared/scene-form.ts";
+import { catalogBuilds, type Builds } from "../shared/scene-view.ts";
+import { viewScene } from "../shared/scene-reader.ts";
+import { difference } from "../shared/components/src/play.ts";
+import type { Thing } from "../shared/components/src/scene.ts";
+import type { Written } from "../shared/scene-form.ts";
 import { isId } from "./names.ts";
 import { LIMITS } from "./limits.ts";
 import { id, inspectPackage, invalid, makePackage, markdown, name, object, ProjectError, resolvePackage } from "./project-package.ts";
@@ -606,32 +608,45 @@ export class ProjectStore {
     return {status:existing?"copied":"imported",project:await this.detail(this.project(result.id)),...told};
   }
 }
-/** A scene of parts as compare reads it (DESIGN-v6 §6): every part by id at any depth with its own stored fields
- *  without its children and its `at`; an asset with the view's room x, y and yaw (so a moved workstation shows as its
- *  assets' room places, and an agent reads the numbers of `state`); a person as the view gives it (seat with sit, or
- *  stand with its room x, y and heading; the aims inside either), in place of its at, drawn_by and aims; an opening with
- *  its offset along its wall and its two room ends (a, b, DESIGN-v7 m5). */
-function comparable(doc:SceneDoc,builds:Builds) {
-  const parts:Record<string,Record<string,unknown>>={};
-  const walk=(of:Record<string,ScenePart>|undefined)=>{ for(const [key,part] of Object.entries(of??{})) { const {parts:children,at:_,...own}=part as ScenePart&{parts?:Record<string,ScenePart>;at?:unknown}; parts[key]=own; walk(children); } };
-  walk(doc.parts);
-  const v=view(doc,builds);
-  for(const a of v.assets) parts[a.id]={...parts[a.id],x:a.x,y:a.y,yaw:a.yaw};
-  for(const {id,label:_,state:__,...place} of v.people) { const {drawn_by:_d,aims:_a,...own}=parts[id]!; parts[id]={...own,...place}; }
-  for(const o of v.openings) parts[o.id]={...parts[o.id],offset:o.from,a:o.a,b:o.b};
-  return parts;
+/** A stored scene's things as compare reads them (DESIGN-v6 §6): each by its id, wherever it stands, without what stands in
+ *  it and without its stored place (`at`); in place of that, its room place as the view reads it, so a moved workstation
+ *  shows as its assets' room places and an agent reads the numbers of `state`: an asset's x, y and yaw; a person's seat
+ *  or stand, with its aims inside (not its `reaches`, nor which body draws it); an opening's offset along its wall and its
+ *  two room ends (a, b, DESIGN-v7 m5). */
+function comparable({arranged,told}:Written,builds:Builds) {
+  const own=new Map<string,Record<string,any>>(), place=new Map<string,Record<string,unknown>>();
+  const walk=(of:Readonly<Record<string,Thing>>)=>{ for(const [id,{parts,at:_,...thing}] of Object.entries(of)) { own.set(id,thing); if(parts) walk(parts); } };
+  walk(arranged.parts);
+  const v=viewScene(arranged,told,builds);
+  for(const a of v.assets) place.set(a.id,{x:a.x,y:a.y,yaw:a.yaw});
+  for(const {id,label:_,state:__,...p} of v.people) place.set(id,p);
+  for(const o of v.openings) place.set(o.id,{offset:o.from,a:o.a,b:o.b});
+  const thing=(id:string)=>{
+    const t=own.get(id); if(!t) return undefined;
+    if(t.is!=="person") return {...t,...place.get(id)};
+    const {set:_s,...rest}=t, {drawn_by:_d,reaches:_r,...set}=t.set??{};
+    return {...rest,...(Object.keys(set).length>0 && {set}),...place.get(id)};
+  };
+  return {thing,place};
 }
-/** Two scenes of parts compared: `name`, `lighting/…`, `content/…`, `design/…`, `connections/<id>/…` and
- *  `parts/<id>/<field>/…` for every part (comparable). */
+/** Two stored scenes compared on the form: what the package's difference finds changed (the scene's label, a thing, a
+ *  section's entry) and the things whose room place moved with what they stand in, each by its path with its value before
+ *  and after: `label`, `conditions/…`, `connections/<id>/…`, `parts/<id>/…` (comparable), then what is told, `design/…`
+ *  and `runs/…`. */
 function compare(a:Written,b:Written,builds:Builds) {
-  // read as room documents until they go (plan 2b, step 3)
-  const left=unwritten(a), right=unwritten(b), changes:{path:string;before:unknown;after:unknown}[]=[];
+  const changes:{path:string;before:unknown;after:unknown}[]=[];
   const walk=(path:string,a:unknown,b:unknown)=>{
     if(isDeepStrictEqual(a,b)) return;
     if(object(a)&&object(b)) for(const key of [...new Set([...Object.keys(a),...Object.keys(b)])].sort()) walk(path+"/"+key,a[key],b[key]);
     else changes.push({path,before:a??null,after:b??null});
   };
-  for(const k of ["name","lighting","content","design","connections"] as const) walk(k,left[k],right[k]);
-  walk("parts",comparable(left,builds),comparable(right,builds));
-  return {scene:left.id,fromRevision:left.version,toRevision:right.version,changes};
+  const [x,y]=[comparable(a,builds),comparable(b,builds)], {came,gone,other}=difference(a.arranged,b.arranged), found=[...came,...gone,...other];
+  const isThing=(k:string)=>x.thing(k)!==undefined || y.thing(k)!==undefined;
+  const moved=[...new Set([...x.place.keys(),...y.place.keys()])].filter(id=>!isDeepStrictEqual(x.place.get(id),y.place.get(id)));
+  const before=a.arranged as unknown as Record<string,any>, after=b.arranged as unknown as Record<string,any>;
+  for(const k of found.filter(k=>!isThing(k) && !k.includes("."))) walk(k,before[k],after[k]);
+  for(const k of found.filter(k=>!isThing(k) && k.includes(".")).sort()) { const at=k.indexOf("."), section=k.slice(0,at), entry=k.slice(at+1); walk(section+"/"+entry,before[section]?.[entry],after[section]?.[entry]); }
+  for(const id of [...new Set([...found.filter(isThing),...moved])].sort()) walk("parts/"+id,x.thing(id),y.thing(id));
+  walk("design",a.told.design,b.told.design); walk("runs",a.told.runs,b.told.runs);
+  return {scene:a.arranged.id,fromRevision:a.told.version,toRevision:b.told.version,changes};
 }

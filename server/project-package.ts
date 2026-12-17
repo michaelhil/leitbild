@@ -56,13 +56,12 @@ function array(value: unknown, max: number, desc: string): unknown[] {
   return value;
 }
 const newer = (what: string) => new ProjectError("newer_format", "A scene has fields this installation does not know (" + what + "): it was made by a newer Synergon.", "Update this installation, then try again.");
-/** What is told about a scene beside its arrangement (shared/scene-form.ts Beside). "scene" is the copy of the scene's name
- *  a package of the rooms release holds: the same name is not read (the name is arranged.id), another one is refused. */
-const TOLD = ["version"], TOLD_OPTIONAL = ["design", "runs", "waiting", "unread", "scene"];
+/** What is told about a scene beside its arrangement (shared/scene-form.ts Beside): its revision, its design decisions and
+ *  its apps' runs. Nothing else: a package holds nothing an earlier release left beside a scene. */
+const TOLD = ["version"], TOLD_OPTIONAL = ["design", "runs"];
 /** A scene or named version of the project file, checked without the library: what a newer release would write is refused as
  *  such, its name and portable id (`arranged.id`) are a project's, and it is read as a stored scene is (parseRoom: the form,
- *  Synergon's rules of it, the room's shape, the lighting). What waits for a thing that has gone is no fault, as in a stored
- *  scene. What needs the library is read on import (resolvePackage). */
+ *  Synergon's rules of it, the room's shape, the lighting). What needs the library is read on import (resolvePackage). */
 export function unpacked(arranged: unknown, told: unknown): Written {
   // a scene of another form (a flat scene of an earlier release) is refused as that
   if (!object(arranged) || arranged.format !== SCENE) throw invalid("Unsupported scene format: a package's scenes are arranged in " + SCENE + ".");
@@ -70,16 +69,14 @@ export function unpacked(arranged: unknown, told: unknown): Written {
   if (strange.length) throw newer(strange.slice(0, 5).map((f) => f.text).join("; "));
   if (object(told)) { const more = Object.keys(told).filter((k) => !TOLD.includes(k) && !TOLD_OPTIONAL.includes(k)); if (more.length) throw newer(more.slice(0, 5).map((k) => JSON.stringify(k.slice(0, 40))).join(", ")); }
   fields(told, [...TOLD, ...TOLD_OPTIONAL], TOLD);
-  const { scene: copy, ...rest } = told;
-  if (copy !== undefined && copy !== arranged.id) throw invalid("A scene of the package is " + String(arranged.id) + " but names itself " + JSON.stringify(copy) + " in told.scene; a scene's name is arranged.id alone.");
   id(arranged.id);
   name(arranged.label);
-  if (rest.design !== undefined && !object(rest.design)) throw invalid("Invalid design decisions.");
+  if (told.design !== undefined && !object(told.design)) throw invalid("Invalid design decisions.");
   try {
-    const read = parseRoom(JSON.stringify({ arranged, told: rest, history: [], historyStart: Number.isSafeInteger(rest.version) ? rest.version : 0 }));
+    const read = parseRoom(JSON.stringify({ arranged, told, history: [], historyStart: Number.isSafeInteger(told.version) ? told.version : 0 }));
     return { arranged: read.arranged, told: read.told };
   } catch (e) {
-    throw invalid("The scene " + JSON.stringify(arranged.label) + " (revision " + String(rest.version) + ") cannot be read: " + (e instanceof Error ? e.message : String(e)));
+    throw invalid("The scene " + JSON.stringify(arranged.label) + " (revision " + String(told.version) + ") cannot be read: " + (e instanceof Error ? e.message : String(e)));
   }
 }
 function snapshot(x: unknown): ProjectSnapshot {
@@ -110,7 +107,7 @@ const packed = (p: ProjectSnapshot): PackedProject => ({ ...p, scenes: p.scenes.
 export const makePackage = (p: ProjectSnapshot): ProjectPackage => ({ format: PACKAGE_FORMAT, project: packed(p) });
 /** A package of another format: one of an earlier Synergon has no reader here. */
 function unsupported(format: unknown) {
-  const earlier = typeof format === "string" && /^synergon-project\/[12]$/.test(format);
+  const earlier = typeof format === "string" && /^synergon-project\/[123]$/.test(format);
   return new ProjectError(
     "unsupported_format",
     earlier

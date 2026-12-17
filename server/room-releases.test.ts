@@ -2,9 +2,9 @@
 // scene names editions only and is read with the library of today: what a release gives a new name (was) gets it wherever the
 // scene says it, a number beyond a new limit is set to the limit, and what a component no longer has goes, and is said.
 import { answers } from "./scene-answers.ts";
-import { toDoc, toScene, unwritten, written } from "../shared/scene-form.ts";
+import { toScene, written } from "../shared/scene-form.ts";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { openFile, saveFile, unpack, viewOf } from "./test-stored.ts";
+import { followDoc, openFile, saveFile, toDoc, unpack, unwritten, viewOf } from "./test-stored.ts";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -26,9 +26,6 @@ beforeAll(async () => { library = await loadRoomLibrary(join(root, "lib", "build
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 const shipped = (asset: string) => library.catalog.releases.find(r => r.asset === asset && r.version === "1")!;
 const demo = () => newRoom("00000000-0000-4000-8000-0000000000f1", "T", library.catalog, "demo");
-/** A room document read with the library of today (followed), as a document: the same one when nothing changes. These cases
- *  are written on room documents until those go (plan 2b, step 3). */
-const followDoc = (doc: SceneDoc, catalog: RoomCatalog) => { const w = written(doc), f = followed(w, catalog); return { doc: f.written === w ? doc : unwritten(f.written), lost: f.lost }; };
 /** A part of a scene by its id, wherever it is placed in the tree. */
 const partAt = (parts: Record<string, ScenePart>, id: string): ScenePart | undefined => {
   for (const [k, p] of Object.entries(parts)) {

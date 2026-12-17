@@ -18,7 +18,8 @@ import { roomToolList } from "../shared/room-commands.ts";
 import { describeChange, refreshed } from "../tools/live-apps.ts";
 import type { AssetPlace } from "../shared/room.ts";
 import { Refusal } from "../shared/schema.ts";
-import { unwritten, written } from "../shared/scene-form.ts";
+import { written } from "../shared/scene-form.ts";
+import { unwritten } from "./test-stored.ts";
 import {
   appPage, appRunId, distribute, embeddable, frameAddress, LIVE, orderScreens, screenWhy, validateContent,
   type AddressPolicy, type ContentContext, type LiveApp, type LiveApps, type SurfaceInfo,

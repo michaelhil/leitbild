@@ -14,11 +14,11 @@ import { aimModes } from "../shared/person-aims.ts";
 import type { AssetPart, WorkstationPart } from "../shared/scene.ts";
 import runtimeScene from "../assets/manikin/params/runtime-scene.toml";
 import { windowOf } from "../shared/scene-view.ts";
-import { byHand, inForm, viewOf } from "./test-stored.ts";
+import { byHand, inForm, unwritten, viewOf } from "./test-stored.ts";
 import { footprint } from "../shared/room-geometry.ts";
 import { insideRoom } from "../shared/room-shape.ts";
 import { kindName, sceneWords } from "../shared/scene-words.ts";
-import { unwritten, written } from "../shared/scene-form.ts";
+import { written } from "../shared/scene-form.ts";
 
 type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
 const root = mkdtempSync(join(tmpdir(), "scene-commands-"));

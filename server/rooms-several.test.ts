@@ -9,11 +9,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
-import { unwritten, written } from "../shared/scene-form.ts";
+import { written } from "../shared/scene-form.ts";
 import { hasRole } from "../shared/room.ts";
 import { NEXT_DOOR_DEPTH, openingLabel } from "../shared/room-shape.ts";
 import type { SceneDoc } from "../shared/scene.ts";
-import { viewOf } from "./test-stored.ts";
+import { unwritten, viewOf } from "./test-stored.ts";
 import { createViewingCheck } from "./assess.ts";
 import { bindScene } from "../shared/assessment.ts";
 
@@ -133,7 +133,11 @@ describe("the room a command names", () => {
     const { record: r } = two();
     expect(refusal(() => run(r, "lighting.set", { ceiling: { on: false } })).code).toBe("invalid_args");
     expect(refusal(() => run(r, "lighting.set", { room: "room-2", ceiling: { on: false } })).code).toBe("first_room_only");
-    expect(v(run(r, "lighting.set", { room: "room", ceiling: { on: false } }).record).lighting?.ceiling?.on).toBe(false);
+    const lit = run(r, "lighting.set", { room: "room", ceiling: { on: false } }).record;
+    expect(v(lit).lighting?.ceiling?.on).toBe(false);
+    // stored on the first room alone: the second carries none, before and after
+    expect([r, lit].map((x) => x.arranged.parts["room-2"]!.set?.ceiling)).toEqual([undefined, undefined]);
+    expect(lit.arranged.parts.room!.set?.ceiling).toMatchObject({ on: false });
     expect(v(run(r, "lighting.set", { screens: { on: false } }).record).lighting?.screens?.on).toBe(false);
   });
   test("the raised floor is the first room's only; trays are the scene's", () => {

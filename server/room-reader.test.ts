@@ -2,8 +2,8 @@
 // exports, imports, compares and replays its assessments, although no command of this release writes `content`.
 // Records with `content` are made by hand here, as a later release would write them.
 import { testEditions } from "./test-editions.ts";
-import { inForm, openFile, repack, unpack, viewOf } from "./test-stored.ts";
-import { unwritten, written, type Written } from "../shared/scene-form.ts";
+import { inForm, openFile, repack, unpack, unwritten, viewOf } from "./test-stored.ts";
+import { written, type Written } from "../shared/scene-form.ts";
 import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -141,9 +141,9 @@ test("a scene with a malformed content block opens, edits and keeps the block; a
   expect((await at.room(ws, "undo")).undone).toBe(opened.version + 1);
   expect((await at.room(ws, "undo")).undone).toBe(opened.version);
   expect("content" in (await at.state(ws))).toBe(false);
-  // a project file's scene is read as a stored one is: content this release cannot read is kept as it was found
+  // a project file's scene holds nothing an earlier release left beside it: content kept unread is refused
   const { arranged, told } = newRoom("7a2d3b4f-6c8e-4dab-9f10-2b3c4d5e6f71", "Reader", catalog);
-  expect(unpacked(arranged, { ...told, unread: { content: malformed } }).told.unread).toEqual({ content: malformed });
+  expect(() => unpacked(arranged, { ...told, unread: { content: malformed } })).toThrow('("unread")');
 });
 
 test("export, import, named version, assessment save and replay of a scene with lighting and content", async () => {
@@ -196,13 +196,15 @@ test("project.compare reports lighting and content differences", async () => {
   await at.room(ws, "lighting.set", { ceiling: { countX: 2 } });
   at.writeContent(ws, blockB);
   const second = (await at.run("project.save", { project, scene: ws, name: "After" })).versions.find((v: { id: string }) => v.id !== first).id;
+  // in the form: the ceiling lights are the first room's setting, a picture its screen's, a source a thing, a run told
   const { changes } = await at.run("project.compare", { project, version: first, other: second });
-  expect(changes).toContainEqual({ path: "lighting/ceiling/countX", before: 4, after: 2 });
-  expect(changes).toContainEqual({ path: "content/shows/display/S_screen/source", before: "page", after: "process-one" });
-  expect(changes).toContainEqual({ path: "content/sources/page", before: blockA.sources.page, after: null });
-  expect(changes.every((c: { path: string }) => /^(lighting|content)\//.test(c.path))).toBe(true);
-  // against the current scene, with the block gone: one change at content
+  expect(changes).toContainEqual({ path: expect.stringMatching(/^parts\/[^/]+\/set\/ceiling\/countX$/), before: 4, after: 2 });
+  expect(changes).toContainEqual({ path: "parts/display/set/shows/S_screen/to", before: "shown.page", after: "shown.process-one" });
+  expect(changes).toContainEqual({ path: "parts/shown.page", before: { is: "web-page", label: "Page A", set: { url: "https://example.org/a" } }, after: null });
+  expect(changes).toContainEqual({ path: "runs", before: null, after: { "process-one": (blockB.sources["process-one"] as { run?: unknown }).run } });
+  expect(changes.every((c: { path: string }) => /^(parts\/|runs$)/.test(c.path))).toBe(true);
+  // against the current scene, with the block gone: the screen's picture, the source and its run
   at.writeContent(ws, undefined);
   const now = await at.run("project.compare", { project, version: second });
-  expect(now.changes).toEqual([{ path: "content", before: blockB, after: null }]);
+  expect(now.changes.map((c: { path: string }) => c.path)).toEqual(["parts/display/set", "parts/shown.process-one", "runs"]);
 });

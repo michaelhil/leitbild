@@ -5,8 +5,9 @@ import type { Written } from "./scene-form.ts";
 export const PROJECT_FORMAT = "synergon-project/2" as const;
 /** A package: scenes and named versions in the one form of every program, as they are stored (shared/scene-form.ts Written),
  *  and the saved runs. It carries no components: the receiving installation reads it with its own library, as it reads a
- *  stored scene. A package of another format is refused. */
-export const PACKAGE_FORMAT = "synergon-project/3" as const;
+ *  stored scene. A package of another format is refused; /3 (to 17 December 2026) could carry what its scenes' earlier
+ *  releases had left beside them, which nothing reads any more. */
+export const PACKAGE_FORMAT = "synergon-project/4" as const;
 export const PROJECT_BODY_BYTES = 128 * 1024 * 1024;
 /** Whether a build's files may be served to everybody (the public release ships only such builds). */
 export interface ProjectTransfer {

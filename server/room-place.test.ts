@@ -10,8 +10,8 @@ import { doorOf } from "../shared/scene-view.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { freePlace, outsideRoom } from "./room-place.ts";
-import { viewOf } from "./test-stored.ts";
-import { unwritten, written } from "../shared/scene-form.ts";
+import { unwritten, viewOf } from "./test-stored.ts";
+import { written } from "../shared/scene-form.ts";
 
 let catalog: RoomCatalog;
 beforeAll(async () => { catalog = (await loadRoomLibrary(mkdtempSync(join(tmpdir(), "room-place-")))).catalog; }, 120_000);

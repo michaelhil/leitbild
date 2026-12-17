@@ -3,7 +3,7 @@
 // assigning and reopening, the note and owner kept through every state, a confirmation that no longer matches, undo per object, edits of different objects at
 // the same version, history entry sizes, transfer and the MCP tools.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { viewOf } from "./test-stored.ts";
+import { unwritten, viewOf } from "./test-stored.ts";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,7 +14,6 @@ import { roomToolList } from "../shared/room-commands.ts";
 import { wallGaps } from "../shared/room-design.ts";
 import { roomWalls } from "../shared/room-shape.ts";
 import type { RoomCatalog } from "../shared/room.ts";
-import { unwritten } from "../shared/scene-form.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "room-design-"));
 let catalog: RoomCatalog;
