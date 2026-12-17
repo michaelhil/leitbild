@@ -59,8 +59,9 @@ function array(value: unknown, max: number, desc: string): unknown[] {
   return value;
 }
 const newer = (what: string) => new ProjectError("newer_format", "A scene has fields this installation does not know (" + what + "): it was made by a newer Synergon.", "Update this installation, then try again.");
-/** What is told about a scene beside its arrangement (shared/scene-form.ts Beside). */
-const TOLD = ["scene", "version"], TOLD_OPTIONAL = ["design", "runs", "waiting", "unread"];
+/** What is told about a scene beside its arrangement (shared/scene-form.ts Beside). "scene" is the copy of the scene's name
+ *  a package of the rooms release holds: it is not read (the name is arranged.id). */
+const TOLD = ["version"], TOLD_OPTIONAL = ["design", "runs", "waiting", "unread", "scene"];
 /** A scene or named version of the project file, from the form: its arrangement by the form's own rules, then the room it
  *  gives as packageScene reads it. What waits for a thing that has gone is no fault, as in a stored scene. */
 function unpacked(arranged: unknown, told: unknown): SceneDoc {

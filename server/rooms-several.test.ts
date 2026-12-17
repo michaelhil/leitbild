@@ -240,7 +240,10 @@ describe("a store of part 1 opens unchanged", () => {
     const file = JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "scene-part1-demo.json"), "utf8"));
     const r = parseRoom(JSON.stringify(file.record)), n = v(r).rooms[0]!.walls.length;
     expect([n, v(r).rooms.length]).toEqual([8, 1]);
-    expect(JSON.parse(storedRecord(r).text)).toEqual(file.record);
+    // written back the same, but for the copy of its name part 1 kept in told: it goes (the name is arranged.id)
+    const { scene: copy, ...told } = file.record.told;
+    expect(copy).toBe(file.record.arranged.id);
+    expect(JSON.parse(storedRecord(r).text)).toEqual({ ...file.record, told });
     const ids = Array.from({ length: n }, (_, k) => "wall-" + k);
     expect(walls(r, 0)).toEqual(ids);
     expect(((r.arranged.parts.room!.set as any).walls as { to: string }[]).map(w => w.to)).toEqual(ids);

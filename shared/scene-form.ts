@@ -2,20 +2,24 @@
 // and back. A proof that the form holds every room, and the tool that rewrites them once; it goes when the server reads
 // scenes itself.
 import { things, type Link, type Scene, type Settings, type Thing } from "./components/src/scene.ts";
+import type { Told, Written as Stored } from "./components/src/written.ts";
 import { contentShapeOk } from "./room-content.ts";
 import { aimsOf, reachesOf } from "./person-aims.ts";
 import { ROOM, SCENE_FORMAT, type SceneDoc } from "./scene.ts";
 import { drawnBy } from "./scene-reader.ts";
 
 type Raw = Record<string, any>;
-/** What is said about a room, kept beside it: its design decisions, how often it was edited, and which run of another scene
- *  plays on its screens (that belongs to what plays, not to what is arranged). */
-export interface Beside { readonly scene: string; readonly version: number; readonly design?: Raw; readonly runs?: Raw;
+/** Synergon's texts about a room, kept beside it: its design decisions, and which run of another scene plays on its screens
+ *  (that belongs to what plays, not to what is arranged). */
+export interface Texts { readonly design?: Raw; readonly runs?: Raw;
   /** The lamps and the pictures of things that have gone, until an undo brings the thing back. They go when a change takes
    *  them along and undo returns them (PLACE-2, step 4). */
   readonly waiting?: { readonly lamps?: Raw; readonly shows?: Raw };
   /** Content this release cannot read, as it was found: kept, and shown nowhere. */
   readonly unread?: { readonly content: unknown } }
+/** What is told about a room: how often it was edited (its version) and Synergon's texts. The scene's name is its
+ *  arrangement's id and nowhere else (shared/components/src/written.ts). */
+export type Beside = Told<Texts>
 
 /** The components Synergon draws itself, from their settings and not from a model. */
 export const DRAWN = ["room", "wall", "door", "window", "workstation", "person", "cable-way", "another-scene", "web-page"] as const;
@@ -51,7 +55,7 @@ export function toScene(doc: SceneDoc): { scene: Scene; beside: Beside } {
   const waiting = { ...some("lamps", gone(own)), ...some("shows", gone(shows)) };
   const connections = Object.fromEntries(Object.entries(doc.connections ?? {}).map(([id, { carrier, ...k }]) => [id, { ...k, by: carrier } as Link]));
   const scene = { format: "scene/1", id: doc.id, label: doc.name, conditions: some("light", light), parts: { ...table(doc.parts), ...Object.fromEntries(shown) }, ...some("connections", connections) } as unknown as Scene;
-  return { scene, beside: { scene: doc.id, version: doc.version, ...(doc.design && { design: doc.design }), ...some("runs", runs), ...some("waiting", waiting), ...(unread && { unread }) } };
+  return { scene, beside: { version: doc.version, ...(doc.design && { design: doc.design }), ...some("runs", runs), ...some("waiting", waiting), ...(unread && { unread }) } };
 }
 
 /** The room document a scene came from. */
@@ -91,7 +95,7 @@ export function toDoc(scene: Scene, beside: Beside): SceneDoc {
 }
 
 /** A scene as it is written to disk: as arranged, and what is told about it. */
-export interface Written { readonly arranged: Scene; readonly told: Beside }
+export type Written = Stored<Texts>
 export const written = (doc: SceneDoc): Written => { const { scene, beside } = toScene(doc); return { arranged: scene, told: beside }; };
 /** The room document of what is on disk. Throws on what is no room scene: check it with faults() first. */
 export const unwritten = ({ arranged, told }: Written): SceneDoc => toDoc(arranged, told);
