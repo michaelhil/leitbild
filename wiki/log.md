@@ -3419,7 +3419,7 @@ longer has goes from the scene, that alone, and is said.
   in the browser, are refused on the visitor's page.
 - Measured old and new alternately on the same computer: ready after 4.8 to 5.6 s instead of 16.3 to 17.7 s; pictures a second unchanged.
 - Planned with a challenger; where the search runs (the release build instead of the place build) was approved as a deviation from
-  the plan. Not released: the owner's yes is asked for.
+  the plan. Released on the owner's word ("release the faster loading when the check passes"), after a full check with no failures (35 min); live as d82fb6b at 23:10, seen on the public site: ready in 8.5 s over the line, 45 cars, people, credits, no errors.
 
 ## 2026-12-16 · Several rooms in one scene
 
@@ -3447,6 +3447,83 @@ one shape, live as e9b5b0b).
 - The agents' guide, both skills, [the scene editor](50-implementation/room-layout.md#several-rooms),
   [remote commands](80-reference/remote-commands.md#several-rooms) and the [viewing check](50-implementation/assessment.md) say so.
 
+## 2026-12-17 · Halden: the same picture after a lost graphics context
+
+- If the graphics card loses the page's state (a phone's tab in the background, a driver reset), three.js puts every shape and
+  picture back from the page, but not the sky's light on every surface, which was drawn once into the card's memory. Forced on
+  the live page (`WEBGL_lose_context`): 75 % of the picture changed, warmer, the sky's blue cast gone from walls and fences.
+  The page now draws the sky's light again when the card comes back; the picture is then the same pixel for pixel.
+- The page check forces such a loss on every run, in a second visit whose clock is held, and fails when any pixel differs; it
+  fails on the live code (75.0 %) and passes on the new ([generated worlds](50-implementation/generated-worlds.md#what-the-visitors-browser-does)).
+- Tried and taken out (reverted on the branch, never released): letting the page drop its own copy of a square once it is on the
+  card. The page's copies fell from 153–249 MB to 1–17 MB, but Chrome kept the memory all the same (536–541 MB at rest either
+  way, measured in plain Chrome with forced collections), so visitors gained nothing, and after a loss the town took 5 s to come back.
+- A 10-minute visit of the live page in plain Chrome found no leak: 656 MB at the start, 652 MB at the end.
+- **Released** on the owner's word ("proceed as you suggest"): live at 12:31 as cd8f073 (20261217T123156Z-cd8f073); the server
+  reports that revision. The release check failed on one item this change does not touch: the room viewer's shader programs ("a
+  returning visitor saw the first look three times"), on a busy Mac (3,072 s instead of 2,086; Halden drawn in 12.3 s instead of 4.7).
+  The same files had passed the whole check at 07:27 (receipt 20261217T072701Z-full-passed), and that one check passed again alone; so,
+  with the coordinator's approval, released with `--force-check "shader programs"` on the failed receipt 20261217T121948Z-full-failed,
+  as the deploy receipt says. That check counting a first look under load is to be mended, not forced again.
+
+## 2026-12-17 · Wheel loader: the simple way is simple again
+
+- The owner: "I can't any more just hit start and drive with WASD, then use 1-4 for actions." Any key of the real levers, W among
+  them, opened the real levers by itself: the parking brake and the gear came into the line, W became the accelerator in neutral,
+  and the digits went. Now only the button that opens the line changes it; no key does. While the line is closed, W A S D are the
+  arrows and the real levers' keys do nothing; opened, every key is the real levers' ([driving and lessons](77-wheel-loader/driving-and-lessons.md#the-simple-way)).
+  One rule for every machine that is steered: the drones and ground vehicles take W A S D as their arrows too in the closed line.
+- The closed line shows only what a guest uses: an upright lever for W and S and one across for A and D, drawn as the line's
+  other levers and moving as the keys do, speed and load (a run marks which of its readings a guest reads), and the digits.
+  Parking brake, forward, neutral and reverse are left to the driver in the run and not shown.
+- Kept from the real levers, as the owner asked: the gentle feel. The driver in the run moves the levers no faster than a held key
+  (0.35 s to the end, 0.15 s back, one number for both) and no longer speeds the engine up to bend faster. Standing, half way round:
+  A 1.7 s, the left arrow 0.8 s before and 1.7 s now. Rest to 5 km/h: W 1.1 s, the up arrow 1.2 s, both unchanged.
+- **Start again** is at the end of the line in every hand, closed or open, and puts a tipped machine back on its wheels where it
+  began; checked in the run, in the browser check (tipped by the run's own levers) and by hand in a muted headless browser.
+- The browser check holds W and A in the simple way, taps every real key there, and drives the open line with the real keys; it
+  passes on the loader, a drone and a ground vehicle. Not released.
+- The yard's opening line no longer speaks of the parking brake ("The engine runs; the bucket is rolled back and low."): a guest never
+  touches it, and a driver of the real levers sees it lit on the line.
+## 2026-12-17 · Wheel loader: blows, scraping and the driver's breath, in place of the blip
+
+- **17:05**: The owner: the blip when the loader hits something is "very unrealistic. find some more realistic meaningful sound or sounds."
+  Built on branch `loader-sounds`, not released. The run now says how hard each blow was (its closing speed, within 3 % of the speed
+  just before, tested), what it struck (each box of the yard names its material: the lorry's body a steel panel, its floor and frame
+  heavy steel, the wall concrete) and how fast the machine slides along what it touches. The browser makes each blow from that: a crack
+  of noise, the material's own ringing, the machine's thump, through the cab, as loud as the blow was hard and never twice the same.
+  The steel scrapes quietly while it slides. After a blow of 1.2 m/s or more, the driver draws breath through his teeth 0.2–0.35 s
+  later, at most once in 8–12 s; the spoken word is deferred (owner: "keep it simple"). The breath was built by a second agent.
+- Tested: `tools/drive-sound.test.ts` (10, six runs in a row), `tools/drive-voice.test.ts` (5), `simulations/wheel-loading/model.test.ts`
+  (77). Listening page for the owner: `work/loader-sounds/voice/voice.html` (not committed). Detail and how to build on it:
+  [sound and voice of a driven machine](50-implementation/sound-and-voice.md).
+
+## 2026-12-17 · Wheel loader: the simple way gets the bucket, a brake, round sticks and pictures
+
+- The owner's second round on the simple way. **The bucket is the guest's own:** I K raise and lower the arms, J L roll the bucket back and tip it, the real lever's own keys, at a hand's pace;
+  they end what `1` to `4` were doing. The real lever lowers pushed forward (I); the owner wants I to raise in the simple way, with the stick's top up. A lever's table row can now say
+  `simple: "reversed"`: the simple way's keys and drawn stick have it the other way round, the full line, the lessons and a controller keep the real lever.
+- **Space brakes and never reverses;** the driver lets go of the drive while it is held and holds the machine after. On touch, a Brake button beside the stick does the same.
+- **Two round sticks, Drive and Bucket**, by keys, mouse or fingers, all at once; pictures inside the rim, the letters small outside, a small see-through knob (a quarter of the circle); `1` to `4` as a picture of the pose and its number,
+  no word; play and pause as one round icon; one camera button, which goes on to the next view as `C` does and shows the one in use. The sliders and the switch between sliders and sticks, tried on the way, are gone.
+- One rule fits the line: one, two or three rows, then the letters round the sticks go, then Start again's word, before the words a guest still sees fall under 18 px. The drive check's limit for the closed line
+  rose from 8.5 % to 19 % of the picture for a machine with a lever of the guest's own or pictures (measured 18.3 % at 740 × 727).
+- Tested: `tools/drive-input.test.ts` (25), `simulations/wheel-loading/model.test.ts`, lessons, ground and flight (264 together); `tools/component-drive-check.ts` on all three kinds of machine, with two fingers at once,
+  a finger with W held, the held Brake, and the guest lesson's left stick. Pictures for the owner: `work/loader-simple-shots/` (not committed).
+
+## 2026-12-17 · Wheel loader: the synthesised sounds are taken out again (deferred)
+
+- The owner listened and rejected them ("they all sound like white noise or musical instruments"), then: "defer sound work". The merge of
+  the blows, scrape, breath and the readings behind them is reverted on this branch; the loader keeps the sounds it had. Kept for later on
+  branch `loader-sounds`; why and what next: [sound and voice of a driven machine](50-implementation/sound-and-voice.md).
+
+## 2026-12-17 · Wheel loader: the simple way released (3663ce9), seen on the public site
+
+- Released on the owner's "Yes, release" after a full check without a failure (96 checks, 36 min). Live at 18:38 UTC as 3663ce9.
+- Seen from outside as a first-time guest at `synergon.mightwork.ai/components/#wheel-loader?tab=run`: the line stays simple through
+  W, W+A, I and 1 (9.8 km/h with W+A), the two round sticks, the brake, the four pictures and the camera button show.
+- Not yet tried by a person on a phone or a tablet with touch.
+
 ## 2026-12-17 · Plan 2b: Synergon keeps its scenes, components and assessments in the shared form
 
 On the branch `form-native-2`, not released: the owner's yes is asked for, with the counts in front. Plan 2b of the
@@ -3468,10 +3545,10 @@ architecture study, in one release ([D-61](20-decisions/decision-log.md#d-61)'s 
   ([the data folders](50-implementation/deployment.md#the-data-folders)). Going back is the release before on `scene-2` as
   it stands. **The loss window:** what is saved while this release is live stays in `scene-3` only, and the release before
   does not see it. The counts come from a copy of the live store, read only, before the yes; the first start logs them again.
-- **Several rooms and the undo fix go out with it.** The release of several rooms (above) never went out alone; this one
-  carries it, and the fix of undoing an object's first design decisions (here 9cb0ecc, the same change as the rooms
-  release's 51b010d). A scene with several rooms is then only ever stored in `scene-3`, so going back needs no copy put back.
-  `scene-2` is still copied beside itself right before the switch, as a second copy.
+- **Several rooms and the undo fix go out with it.** The release of several rooms (16 December, above) never went out
+  alone; this one carries it, and the fix of undoing an object's first design decisions (here 9cb0ecc, the same change as
+  the rooms release's 51b010d). A scene with several rooms is then only ever stored in `scene-3`, so going back needs no
+  copy put back. `scene-2` is still copied beside itself right before the switch, as a second copy.
 - A slip in the branch's history: assessment-golden fails at 7a29c29 alone; the fixture went a commit early. Every later
   commit passes.
 - The agents' guide, the operating and assessing skills, [remote commands](80-reference/remote-commands.md),

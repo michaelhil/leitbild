@@ -7,6 +7,7 @@ import { drivenJob, readJobs } from "../../generator/jobs.ts";
 import { COMMON, read } from "../../shared/components/src/index.ts";
 import { open, simulation } from "../../simulations/wheel-loading/model.ts";
 import { cycle, ours } from "../../simulations/wheel-loading/table.ts";
+import { HAND } from "../../shared/simulation.ts";
 import { LORRY } from "../../simulations/wheel-loading/yard.ts";
 import { Lesson } from "../../viewer/src/component-lesson.ts";
 import { simply } from "../../viewer/src/drive-input.ts";
@@ -22,7 +23,7 @@ function play(id: string, hands: Record<string, (q: Now, t: number) => Hands>, m
   const l = new Lesson(lessons.get(id)!, loader, simulation, "#"), { run } = open(ours, l.job.begin!), levers: Record<string, number> = {}, told: string[] = []; let view = "cab";
   while (l.step && run.time < most) {
     const h = hands[l.step.id]?.({ ...run.read(), ...run.place!() } as Now, run.time) ?? {}; if (h.set) run.set(h.set); view = h.view ?? view;
-    for (const { signal } of simulation.controls!) { const to = h.levers?.[signal] ?? 0, was = levers[signal] ?? 0, by = 1 / 30 / (Math.abs(to) < Math.abs(was) ? .15 : .35); levers[signal] = Math.abs(to - was) <= by ? to : was + Math.sign(to - was) * by; }
+    for (const { signal } of simulation.controls!) { const to = h.levers?.[signal] ?? 0, was = levers[signal] ?? 0, by = 1 / 30 / (Math.abs(to) < Math.abs(was) ? HAND.fall : HAND.rise); levers[signal] = Math.abs(to - was) <= by ? to : was + Math.sign(to - was) * by; }
     run.steer!(levers); run.go(1 / 30); l.go(run, view); const say = l.mistake(run.time) ? "! " + l.mistake(run.time) : l.says(); if (say !== told.at(-1)) told.push(say);
   }
   return { l, told };

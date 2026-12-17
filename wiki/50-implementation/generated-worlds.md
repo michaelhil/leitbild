@@ -49,7 +49,11 @@ outside git, as the manikin's downloads are): `bun worlds/src/make-place.ts hald
    anew. A visitor's page without them, or with a broken one, says so and does not open. The films' views (`?view=drive`, `?view=tour`),
    which search in the browser for a car or flight known in advance, are refused on the visitor's page.
 3. A builder in the background (a Web Worker) makes the town in 256 squares of 125 m, each at three levels of detail, and the page asks for
-   the squares near the eye first. Squares blend into each other, so detail does not jump.
+   the squares near the eye first. Squares blend into each other, so detail does not jump. If the graphics card loses its state (a
+   phone's tab in the background, a driver reset), three.js puts every shape back from the page and the page draws the sky's light
+   again, which lived only on the card; the page check forces such a loss on every run and wants the same picture back. Letting the
+   page drop its own copy of a square once it is on the card was tried and taken out: the page's copies fell from about 150–250 MB to
+   under 20 MB, but Chrome kept the memory all the same, so visitors gained nothing.
 4. Traffic: 45 cars (the place's number, in `where.json`) on closed rounds through the road net, one-way streets kept; a small driving simulation keeps distance, obeys
    give-way signs and roundabouts, lets oncoming traffic pass before a left turn and enters a junction only when it is clear. It runs on
    for as long as the visitor stays: the page holds about a minute and a half of it and asks the builder for the next minute before the

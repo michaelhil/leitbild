@@ -1,8 +1,8 @@
 ---
 title: "Wheel loader: driving and lessons"
-tldr: The loader is driven with two levers, pedals and switches, by keys, mouse or game controller, or the simple way with four arrows and four digits. It digs, carries, tips and can fall over on a flat yard. Six lessons and a one-page brief use the same run. No person has tried the lessons yet.
+tldr: The loader is driven with two levers, pedals and switches, by keys, mouse or game controller, or the simple way: W A S D or the arrows, I J K L for the bucket, Space to brake and four digits, or two round sticks by finger. It digs, carries, tips and can fall over on a flat yard. Six lessons and a one-page brief use the same run. No person has tried the lessons yet.
 status: draft
-updated: 2026-12-15
+updated: 2026-12-17
 order: 4
 tags: [wheel-loader, driving, simulation, training, remote-operation]
 ---
@@ -12,7 +12,7 @@ tags: [wheel-loader, driving, simulation, training, remote-operation]
 ## TL;DR
 
 - **The levers go as in the machine:** back raises, forward lowers, left rolls the bucket back, right tips it. The steering lever sets how fast the machine bends; let go, it *stays* bent.
-- **For guests there is a simple way:** four arrows and four digits. A careful driver in the run moves the real levers.
+- **For guests there is a simple way:** W A S D or the arrows to drive, I J K L for the bucket, Space to brake, and four digits; or two round sticks by finger or mouse. A careful driver in the run moves the other real levers, no faster than a hand. Only the button that opens the line leaves it.
 - **Digging is worked out, not played back:** the gravel keeps its amount, the wheels can spin, the engine can be held down, the machine can tip over.
 - **Honest on flat ground and up to about 5 % slope.** Across a slope the model never tips, however steep. Do not use it to judge slopes.
 - **Tried by scripts.** The owner drove an early version; nobody else has, and no operator.
@@ -53,20 +53,37 @@ Until now only a made-up controller, worked by a script, has driven the loader. 
 
 ## The simple way
 
-Arrows go and turn. `1` Dig, `2` Carry, `3` Up, `4` Tip. The driver in the run goes 12 km/h straight on, 8 in the tightest bend and 4 with the arms right up.
-Told nothing more, he lets it roll and brakes more and more, within four metres; with the arms up at once. He stays in gear until it stands, so that short presses add up. He gives accelerator while he steers.
+W and S or the up and down arrows go, A and D or left and right turn. `1` Dig, `2` Carry, `3` Up, `4` Tip.
+**The bucket is the guest's own:** I and K move the arms, J and L the bucket, the keys of the real loader lever. In the simple way I raises the arms and K lowers them, and the top of the Bucket stick is up, as a guest expects (the owner, 2026-12-17);
+the opened line, the lessons and a controller keep the real lever, which lowers the arms pushed forward (I). The table says so (`simple = "reversed"` on the lever), not the viewer. J rolls the bucket back and L tips it everywhere.
+A key moves the lever as fast as a hand (0.35 s to its end). It ends whatever `1` to `4` was doing to the bucket; standing, the driver gives it the accelerator as he does for those.
+**Space brakes and never reverses:** held, it presses the real brake at a hand's pace, and the driver lets go of the drive meanwhile, even with W or S still held; let go, he holds the machine where it stands. Pulling back with S while going forward still brakes and then reverses, as before. The driver in the run goes 12 km/h straight on, 8 in the tightest bend and 4 with the arms right up.
+Told nothing more, he lets it roll and brakes more and more, within four metres; with the arms up at once. He stays in gear until it stands, so that short presses add up.
+**His hands and feet are no quicker than a person's:** a lever goes from rest to its end in 0.35 s and back in 0.15 s, as a held key moves it, and he no longer speeds the engine up to bend faster.
+Before, a held arrow bent the standing machine half way in 0.8 s and a held A in 1.7 s; now both take 1.7 s. From rest to 5 km/h takes 1.2 s with the up arrow and 1.1 s with the accelerator, as before (measured in the run, 2026-12-17).
+
+**The line shows what the guest uses and nothing else:** two round sticks, Drive (W A S D) and Bucket (I J K L), with a small picture inside the rim for each way (forward, back, left, right; arms up and down, roll back, tip) that lights while it is in use, and the key's letter small outside;
+a Brake button with its Space sign beside the Drive stick; speed and load, small (a run marks which of its readings a guest reads); `1` to `4`, each only a picture of the pose it leads to and its number, no word (its name, "Dig (1)", is its tooltip and what a screen reader says);
+play and pause as one round green button; one camera button for the view.
+Parking brake, forward, neutral and reverse are not shown: the driver sees to them. **What the sticks and pictures are comes from the run's table** (`simple`, `stick`, `glyphs`, `glyph`): the viewer names no machine.
+**Keys, mouse and fingers work together:** a stick can be dragged anywhere inside its circle, two at once on a touch screen, with a key held; each lever goes as far as whichever is further from rest. The knob is small (a quarter of the circle) and see-through, so the picture under it shows.
+**One rule fits the line to the window:** in one row, or `1` to `4` on a row of their own, or the rest above them between the sticks; if the words a guest still sees on its buttons (Brake, Start again) would get smaller than 18 px in all three, first the keys' letters round the sticks go, then the word of Start again (its picture stays). On touch every button is at least 44 px and each stick at least 72 px across.
+Measured 2026-12-17: closed, it takes 18 % of a 740 × 727 picture (two rows), against 8 % before the bucket stick and the pictures.
+**Only the button at the end of the line changes it** ("All levers and switches"). No key does. Opened, the keys are the real levers, W the accelerator in whatever gear is chosen; closed again, W goes forward once more.
+Before 2026-12-17, any key of the real levers, W among them, opened the real levers by itself, and the guest lost the digits ("I can't any more just hit start and drive", the owner).
+**Start again** stands at the end of the line in every hand, closed or open, and puts a machine that has tipped over back on its wheels where it began.
 The first driver kept to 8 km/h, braked at every letting go and changed gear at every press: "as if it has the handbrake on" (the owner, on the first evening). With a key held, a beginner's machine stood nearly still a third of the time.
 **He finds the lorry by himself.** With a load held above its side, and the lorry within 16 m and roughly ahead, he steers to the middle of its body and stops with the edge 1 m in. The guest only holds the up arrow. Whoever steers has the machine for as long as he steers.
 Why: the owner's own round ended with 2.2 t in 180 s. In the run, digging forgives nearly everything, but 2 m beside the lorry's middle costs up to 3 t and 3 m up to 5 t. Of 18 scripted beginners who backed off too short, too far or too crooked and then held only the up arrow, 14 now tip the whole load on it, against 2 before. The other four had backed off until they faced away from it.
 
-It gives way as soon as somebody takes a real lever, pedal, direction or parking brake. A scripted guest put 7.3 t on the lorry in 31 s from before the heap.
+It gives way as soon as somebody takes a real lever, pedal, direction or parking brake in the opened line. A scripted guest put 7.3 t on the lorry in 31 s from before the heap.
 At the end the view rises, so that the guest sees what lies on the lorry.
 Lessons 1 to 6 do not have this way.
 
 **With a controller in the guest's round** the left stick is the four arrows, the right and left trigger go forward and back, and A B X Y are `1` `2` `3` `4`; the words in the line carry those letters.
 Before, the controller had the real levers there too. The round then asked for Carry and Tip, for which it has no button, and began in neutral, so that the trigger did nothing.
 The reason against it still holds for the lessons: a hand that learns the real levers must not learn that pulling back reverses. A guest learns no levers.
-Escape, which many press to leave a full screen, stops the engine everywhere else; in the guest's round it only lets the run wait.
+Escape, which many press to leave a full screen, stops the engine in the opened line and in the lessons; in the simple way it only lets the run wait.
 
 ![The guest's round from outside: one sentence says what to do, the key to press is ringed](../img/wheel-loader/guest-round.jpg)
 *One sentence for each step, and the key to press has a ring round it.*
@@ -76,7 +93,7 @@ Escape, which many press to leave a full screen, stops the engine everywhere els
 - **Cab:** from the driver's eye, 75° across. The head turns by half the bend and goes up with the raised bucket. The large screen on the right shows the load in the bucket and on the lorry, and going backwards what the rear camera sees. With the bucket flat, **the cutting edge cannot be seen**, as in the real machine: its own back hides it.
 - **Outside:** turns with the machine. The best one for seeing the gap to the lorry. What stands between the eye and the machine gets out of the way, as walls do in the rooms:
   the wall is not drawn, the lorry is seen through, and gravel sinks to the line of sight. In the run nothing of it moves.
-- The simple way has the first two, side by side in the line; `C` goes from one to the other.
+- The simple way has the first two; one camera button, or `C`, goes from one to the other, and its picture shows which is in use. Opened, it goes through all three.
 - **Rear:** mirrored like a screen in a cab, from the skyline down to the machine's own tail.
 
 ## How the digging is worked out
