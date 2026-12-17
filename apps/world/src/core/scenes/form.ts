@@ -248,8 +248,9 @@ export function toScenario(scene: Scene, texts: Texts, given: FormGiven): Raw {
       pack(plugin).items.push(item)
     }
   }
-  // The components units are of without a kept setting, as their things and the things events bring first name them.
-  for (const { thing } of [...cast.things, ...cast.added.values()]) if (thing.as === 'unit') used.add(thing.is)
+  // The components the dispatch plugin's units are of without a kept setting, as their things and the things events
+  // bring first name them. Another plugin's units are its own.
+  for (const { pack: played, thing } of [...cast.things, ...cast.added.values()]) if (played.descriptor.id === 'einsatz' && thing.as === 'unit') used.add(thing.is)
   const cues = sceneCues(scene, texts, cast)
   // A condition goes back to the plugin that owns it; the date is the scene's own.
   for (const [word, value] of Object.entries(scene.conditions)) {

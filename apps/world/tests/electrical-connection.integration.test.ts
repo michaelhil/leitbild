@@ -76,10 +76,12 @@ describe('electrical Pack connection', () => {
   test('rejects unresolved and multiply connected electrical ports at Scenario compilation', async () => {
     const source = testScenarioDefinitions.find(candidate => candidate.id === 'halden-power-complex')
     if (!source) throw new Error('missing Halden four-unit Scenario source')
+    // A port its thing does not have is a fault of the scene (packages/components, faults), refused before anything is
+    // compiled and naming the ports the thing has.
     const badPort = structuredClone(source)
     badPort.connections[0]!.network.portId = 'missing-port'
     await expect(compileScenarioDefinition(badPort, packs, { routing: createDirectRoutingAdapter() }))
-      .rejects.toThrow('unknown network port')
+      .rejects.toThrow('has no port "missing-port"; its ports are unit-1-420kv, unit-2-420kv, unit-3-420kv, unit-4-420kv')
 
     const reversedRoles = structuredClone(source)
     const original = reversedRoles.connections[0]!

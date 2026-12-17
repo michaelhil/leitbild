@@ -11,8 +11,10 @@ import { dispatchLibraryRoot, tableWords, unitTypeWords } from './library.ts'
 // World's dispatch library, as the Einsatz Pack brings it.
 const dispatchLibrary = () => componentLibrary([dispatchLibraryRoot])
 
-/** A library type that states how it moves, found by its values, never by name. */
-const movingType = () => [...dispatchLibrary().comps.values()].find(type => type.is !== undefined && type.props['mobility-mode']?.stmts.length)!
+/** A library type that states how it moves and carries nothing (what a carrier carries are the scene's own load
+ *  classes), found by its values, never by name. */
+const movingType = () => [...dispatchLibrary().comps.values()]
+  .find(type => type.is !== undefined && type.props['mobility-mode']?.stmts.length && !type.props['carry-capacity']?.stmts.length)!
 
 describe('Einsatz library types', () => {
   test('the library checks clean, and the base declares exactly the words of a unit type', () => {

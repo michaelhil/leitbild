@@ -19,6 +19,7 @@ import { createWorldModuleState } from '../../src/core/workspaces/module-state.t
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../../src/core/workspaces/runtime-registry.ts'
 import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
 import type { PackRuntimeAdapter } from '../../src/simulation/protocol.ts'
+import { weatherPack } from '../../src/packs/weather/pack.ts'
 import { fixturePack } from './fixture-pack.ts'
 import { createFixturePackRuntimeAdapter } from './fixture-runtime.ts'
 
@@ -55,6 +56,13 @@ export const roleRunDefinition = {
   title: 'Role Run',
   roles: declaredRoles,
   rolePresets: declaredPresets,
+}
+
+/** The weather plugin, which is not role-aware, with one area of weather over the role Run: a plugin takes part in a
+ *  scene by its things, so one with nothing there is refused before anything asks whether it is role-aware. */
+export const weatherOverTheRun = () => {
+  const area = weatherPack.authoring!.itemTypes.find(item => item.id === 'weather_area')!.defaultItem
+  return { id: 'weather', config: {}, items: [{ ...area, type: 'weather_area', id: 'weather:role-run', label: 'Weather over the role Run', center: [10.75, 59.93] }] }
 }
 
 export const sides: ReadonlyArray<ScenarioSide> = [

@@ -20,6 +20,7 @@ import {
   openRunDefinition,
   roleAwareFixturePack,
   roleRunDefinition,
+  weatherOverTheRun,
 } from './fixtures/role-runs.ts'
 
 interface ApiResponse<T> {
@@ -98,7 +99,7 @@ describe('Scenario roles', () => {
 
   test('compiling a role Run refuses every Pack that is not role-aware', async () => {
     for (const packs of [[fixturePack], [roleAwareFixturePack, weatherPack]]) {
-      const source = packs.length === 1 ? roleRunDefinition : { ...roleRunDefinition, packs: [...roleRunDefinition.packs, { id: 'weather', config: {}, items: [] }] }
+      const source = packs.length === 1 ? roleRunDefinition : { ...roleRunDefinition, packs: [...roleRunDefinition.packs, weatherOverTheRun()] }
       let error: unknown
       try { await compileWithRolePacks(source, packs) } catch (caught) { error = caught }
       const issue = issueOf(error)

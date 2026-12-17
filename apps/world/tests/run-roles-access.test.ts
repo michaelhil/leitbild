@@ -21,7 +21,7 @@ import { dronePackDataSchema } from '../src/packs/drone/model.ts'
 import { droneManualIntentRealtimeInputType, droneManualIntentTtlMs } from '../src/packs/drone/realtime.ts'
 import { manualControlCommandKind } from '../src/packs/drone/commands.ts'
 import type { PackRuntimeSnapshot } from '../src/simulation/protocol.ts'
-import { createRoleRunWorkspaces, declaredRoles, openRunDefinition, roleAwareFixturePack, roleRunDefinition } from './fixtures/role-runs.ts'
+import { createRoleRunWorkspaces, declaredRoles, openRunDefinition, roleAwareFixturePack, roleRunDefinition, weatherOverTheRun } from './fixtures/role-runs.ts'
 import { waitForCondition } from './helpers.ts'
 
 const cleanups: Array<() => Promise<void>> = []
@@ -123,7 +123,7 @@ describe('Role Runs through the Host broker', () => {
 
   test('saving a role Scenario names the refusal code of a non-role-aware Pack; AI restrictions have no place in a scene', async () => {
     const { workspaces, workspaceId } = await setup([roleAwareFixturePack, weatherPack])
-    const withWeather = { ...roleRunDefinition, id: 'role-weather', packs: [...roleRunDefinition.packs, { id: 'weather', config: {}, items: [] }] }
+    const withWeather = { ...roleRunDefinition, id: 'role-weather', packs: [...roleRunDefinition.packs, weatherOverTheRun()] }
     const notRoleAware = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'human', input: { source: withWeather } })
     expect(notRoleAware).toMatchObject({ status: 400, body: { error: { code: 'role_run_pack_not_role_aware' } } })
     // A scene sets no AI restrictions, with roles or without: refused, naming them.

@@ -65,7 +65,7 @@ test('the check is awake: an unknown thing, port, setting, order or weather is a
   // A unit type is set in the library's words, each number in the unit the library declares: another word, or a value
   // with a unit, is a fault by its name.
   const { arranged: halden } = read('halden-emergency.scene.json'), [kept, ambulance] = Object.entries(halden.types!).find(([, k]) => k.is === 'ambulance')!
-  const typed = (set: object) => faults({ ...halden, types: { ...halden.types, [kept]: { ...ambulance, set } } }, app).map(f => [f.code, f.text])
+  const typed = (set: object) => faults({ ...halden, types: { ...halden.types, [kept]: { ...ambulance, set: { ...ambulance.set, ...set } } } }, app).map(f => [f.code, f.text])
   expect(typed({ 'mobilize-time': 30, lexicon: { 'on-task': 'Busy' } })).toEqual([])
   expect(typed({ turnout: 30 })).toEqual([['not-offered', expect.stringContaining('turnout')]])
   expect(typed({ 'mobilize-time': '2 min' })).toEqual([['not-allowed', expect.stringContaining('mobilize-time')]])
