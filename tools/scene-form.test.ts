@@ -1,11 +1,13 @@
 // The proof of the one form of a scene for Synergon: its rooms go into it without faults and come out the same.
-import { beforeAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { beforeAll, describe, expect, setSystemTime, spyOn, test } from "bun:test";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "../server/room-library.ts";
-import { newRoom, roomCommand, type RoomRecord } from "../server/room-model.ts";
-import { apply, difference, edits, faults, things, today, type Answers, type Scene } from "../shared/components/src/index.ts";
+import { newRoom, RoomError, roomCommand, sceneView, type ContentCtx, type RoomRecord } from "../server/room-model.ts";
+import { apply, canonical, difference, edits, faults, things, today, type Answers, type Scene } from "../shared/components/src/index.ts";
+import type { LiveApp } from "../shared/room-content.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import type { SceneDoc } from "../shared/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
@@ -128,4 +130,119 @@ describe("Synergon's rooms as scenes", () => {
       expect([patch, seen(withRoom(scene, b.id, r.room))]).toEqual([patch, seen(made)]);
     }
   });
+});
+
+// ---- The proof of plan 2, step 2 (FORM-NATIVE.md): every command gives the same scene as the code before the change ----
+// A script of every editing command on the demo, then undo after undo back to where it began, and the rig lab's own script.
+// After each step: the scene (its arrangement and what is told of it, canonical), the order the page lists its things in,
+// the answer, and the way back of the entry it wrote, each as a fingerprint, against server/fixtures/scene-form-proof.json.
+// That file is written by this test (SYNERGON_WRITE_FIXTURE=1) at a commit whose commands are trusted: before the change, and
+// again when the library changes (a build's digest is left out of the answers, but a new limit or member shows).
+const PROOF = join(import.meta.dir, "../server/fixtures/scene-form-proof.json");
+const sha = (x: unknown) => createHash("sha256").update(canonical(x ?? null)).digest("hex").slice(0, 20);
+/** Which build drew a thing says which library was installed, not what the command did. */
+const noDigests = (x: unknown) => JSON.parse(JSON.stringify(x ?? null).replace(/#[0-9a-f]{64}/g, "#"));
+/** A way back as a set: the order of its edits and of the names it touched says nothing. */
+const asSet = (b: any) => b && { edits: b.edits.map(canonical).sort(), told: b.told ?? null, touched: Object.fromEntries(Object.entries(b.touched).map(([k, v]) => [k, Array.isArray(v) ? v.map(canonical).sort() : v])) };
+interface Print { id: string; refused?: string; scene?: string; order?: string; result?: string; back?: string }
+/** With SYNERGON_PROOF_FULL=<file>: what each print is of, written there, to see where a print differs. */
+const FULL = process.env.SYNERGON_PROOF_FULL, full: unknown[] = [];
+function printOf(id: string, r: RoomRecord, result: unknown): Print {
+  const v = sceneView(r, catalog), of = { scene: { arranged: r.arranged, told: r.told }, order: [v.assets.map((a) => a.id), v.people.map((p) => p.id), v.rooms.map((x) => x.id), Object.keys(v.trays)],
+    result: noDigests(result), back: asSet(r.history.at(-1)?.back) };
+  if (FULL) full.push({ id, ...of });
+  return { id, scene: sha(of.scene), order: sha(of.order), result: sha(of.result), back: sha(of.back) };
+}
+/** Runs a step on a record: its print, and the record after it (the same one when it was refused). */
+function stepOf(r: RoomRecord, id: string, args: object, ctx: ContentCtx, expectedVersion?: number): [Print, RoomRecord] {
+  try {
+    const out = roomCommand(r, catalog, { id, args, ...(expectedVersion !== undefined && { expectedVersion }) }, 0, ctx);
+    return [printOf(id, out.record, out.result), out.record];
+  } catch (e) { if (e instanceof RoomError) return [{ id, refused: e.code }, r]; throw e; }
+}
+/** The same bytes every run where a command draws lots (a run's key), and the same day where it dates a decision. */
+function steady<T>(f: () => T): T {
+  let n = 0;
+  const spy = spyOn(crypto, "getRandomValues").mockImplementation(((a: ArrayBufferView) => { const b = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); for (let i = 0; i < b.length; i++) b[i] = (n++ * 37 + 11) & 255; return a; }) as typeof crypto.getRandomValues);
+  setSystemTime(new Date("2026-12-17T12:00:00Z"));
+  try { return f(); } finally { spy.mockRestore(); setSystemTime(); }
+}
+const APP: LiveApp = { id: "fixture-app", label: "Fixture app", origin: "https://app.example.org", list: "/api/list",
+  items: [{ id: "process-one", label: "Process one", page: "/w/runs/run-ext-{run}?item={item}&view={view}", views: ["dashboard", "map", "grid"].map((id) => ({ id, label: id })) }] };
+const proofCtx = (): ContentCtx => ({ content: { apps: { format: "live-surfaces/1", apps: [APP], publicSites: [] }, mode: "local", self: "http://127.0.0.1:4173" }, seen: new Map(), publicExample: false });
+
+/** Every editing command on the demo, its arguments read from the scene as it stands. */
+function everyCommand(): [string, (r: RoomRecord) => object, boolean?][] {
+  const view = (r: RoomRecord) => sceneView(r, catalog), release = (id: string) => catalog.releases.find((x) => x.id === id)!;
+  const chairs = () => catalog.releases.filter((x) => x.roles?.includes("seat") && !x.roles.includes("station")), seat = () => chairs()[0]!;
+  /** An asset of the scene and another edition of its component. */
+  const swap = (r: RoomRecord) => {
+    for (const a of view(r).assets) { const was = release(a.release), other = catalog.releases.find((x) => x.asset === was.asset && x.version !== was.version); if (other) return { part: a.id, release: other.id }; }
+    throw new Error("no component of the demo has a second edition");
+  };
+  const jointed = (r: RoomRecord) => { const a = view(r).assets.find((x) => release(x.release).joints.some((j) => j.type !== "ball" && !j.locked))!; return [a, release(a.release).joints.find((j) => j.type !== "ball" && !j.locked)!] as const; };
+  const screen = (r: RoomRecord, part: string) => release(view(r).byId.get(part)!.release).members.find((m) => m.id.startsWith("S_"))!.id;
+  const bare = (r: RoomRecord) => { const room = view(r).rooms[0]!; return room.walls.find((w) => w.length >= 3 && !room.openings.some((o) => o.wall.id === w.id))!.id; };
+  return [
+    ["parts.add", () => ({ release: seat().id, part: "c9", x: 2, y: 5 })],
+    ["parts.move", () => ({ part: "c9", x: 2.5, y: 5.2, yaw: 30 })],
+    ["pose.set", (r) => { const [a, j] = jointed(r); return { part: a.id, member: j.id, value: j.upper, allowAssumed: true }; }],
+    ["pose.apply", (r) => { const [a, j] = jointed(r); return { part: a.id, values: { [j.id]: null }, allowAssumed: true }; }],
+    ["workstation.add", () => ({ x: 6, y: 1.5, yaw: 180 })],
+    ["person.add", () => ({ person: "p9", seat: "c9", label: "Pat" })],
+    ["person.set", () => ({ person: "p9", stand: { x: 3, y: 3, heading: 90 } })],
+    ["person.set", (r) => ({ person: view(r).people[0]!.id, label: "Renamed" })],
+    ["person.set", (r) => ({ person: "p9", aims: { look: { part: "wall-display", member: screen(r, "wall-display") } } })],
+    ["lighting.set", () => ({ ceiling: { on: false } })],
+    ["lighting.set", () => ({ part: "display-a", lamps: { on: true, intensity: 0.5 } })],
+    ["lighting.set", () => ({ screens: { intensity: 0.7 }, live: true })],
+    ["content.show", () => ({ part: "wall-display", url: "https://example.org/a" })],
+    ["simulation.start", () => ({ app: APP.id, item: "process-one" })],
+    ["content.move", (r) => ({ from: { part: "wall-display", screen: screen(r, "wall-display") }, to: { part: "display-a", screen: screen(r, "display-a") } })],
+    ["content.restart", () => ({ source: "process-one" })],
+    ["simulation.stop", () => ({})],
+    ["content.clear", () => ({ part: "display-a" })],
+    ["content.set", () => ({ content: { sources: { page: { kind: "page", url: "https://example.org/b", label: "Page" } }, shows: {} } }), true],
+    ["layer.set", () => ({ trays: { T9: { way: "tray", points: [[1, 1, 2.5], [4, 1, 2.5]], section: [0.2, 0.05], carries: ["data"] } } })],
+    ["layer.connect", (r) => ({ from: view(r).assets.find((a) => a.parent === "workstation-1" && release(a.release).ports?.length)!.id })],
+    ["design.set", () => ({ object: "room", to: "confirmed" })],
+    ["design.set", (r) => ({ object: view(r).assets[0]!.id, to: "confirmed" })],
+    ["room.set", () => ({ height: 3.1 })],
+    ["room.set", () => ({ walls: { "*": { thickness: 0.25 } } })],
+    ["room.add", (r) => ({ beyond: bare(r) })],
+    ["room.set", (r) => ({ room: view(r).rooms[1]?.id ?? "room", label: "Store" })],
+    ["parts.swap", swap],
+    ["scene.reset", () => ({})],
+    ["person.remove", () => ({ person: "p9" })],
+    ["parts.remove", () => ({ part: "c9" })],
+    ["parts.remove", () => ({ part: "display-a" })],
+  ];
+}
+/** The prints of the script on the demo, of undo after undo back to where it began, and of the rig lab's script. */
+function proof() {
+  return steady(() => {
+    const ctx = proofCtx(), demo: Print[] = [], undone: Print[] = [], lab: Print[] = [];
+    let r = newRoom(ID, "Demo", catalog, "demo");
+    for (const [id, args, versioned] of everyCommand()) { const [p, next] = stepOf(r, id, args(r), ctx, versioned ? r.told.version : undefined); demo.push(p); r = next; }
+    // until undo refuses, or takes back nothing (a decision a later undo already took back: offered again and again, today)
+    for (let n = 0; n < 100; n++) { const [p, next] = stepOf(r, "undo", {}, ctx); undone.push(p); if (p.refused || next === r) break; r = next; }
+    let l = newRoom(ID, "Rig lab", catalog);
+    for (const { id, args = {} } of (Bun.TOML.parse(readFileSync(join(import.meta.dir, "../scenes/rig-lab.toml"), "utf8")) as any).step) { const [p, next] = stepOf(l, id, nulls(args), ctx); lab.push(p); l = next; }
+    return { demo, undone, lab };
+  });
+}
+
+describe("every command gives the scene it gave before the change (plan 2, step 2)", () => {
+  test("the demo edited by every command, undone back to the start, and the rig lab", () => {
+    const got = proof();
+    if (FULL) writeFileSync(FULL, JSON.stringify(full, null, 1) + "\n");
+    expect(got.demo.filter((p) => p.refused)).toEqual([]);
+    expect(got.undone.length).toBeGreaterThan(20);
+    if (process.env.SYNERGON_WRITE_FIXTURE === "1") { writeFileSync(PROOF, JSON.stringify(got, null, 1) + "\n"); return; }
+    const was = JSON.parse(readFileSync(PROOF, "utf8")) as typeof got;
+    for (const k of ["demo", "undone", "lab"] as const) {
+      got[k].forEach((p, n) => expect({ n, ...p }).toEqual({ n, ...was[k][n]! }));
+      expect(got[k].length).toBe(was[k].length);
+    }
+  }, 120_000);
 });
