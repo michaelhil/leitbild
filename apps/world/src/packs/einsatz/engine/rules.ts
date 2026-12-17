@@ -50,7 +50,7 @@ export const conditionReasons = (catalog: Catalog, unit: UnitRecord, requirement
   return requirement.where.flatMap(condition => {
     const property = type.properties.find(entry => entry.id === condition.property)
     if (property === undefined) return [`${declaredLabel(catalog, condition.property)} not declared on ${type.label}`]
-    const value = unit.properties[property.id]
+    const value = unit.values[property.id]
     if (value === undefined) throw new Error(`${unit.id}: property ${property.id} has no value`)
     const failed = (expected: string): string => `${unit.label} · ${property.label} ${propertyValueText(property, value)} · needs ${expected}`
     if ('equals' in condition) return value === condition.equals ? [] : [failed(propertyValueText(property, condition.equals))]

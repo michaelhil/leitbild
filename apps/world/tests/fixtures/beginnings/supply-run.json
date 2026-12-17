@@ -760,23 +760,23 @@
   "initialObjects": [
     [
       "site:brekke-depot",
-      "a4f5a6d8727d9c4d27bef2b92aca44faba96098c18b709b6ce30fb9b99d39ff8"
+      "d83a6d9cbaf2df2eb4f5aef6042f2cf43a29f185b202ccf4e9e9586e417dfa24"
     ],
     [
       "site:tosterod-depot",
-      "7ede3c182533f43c9b51f88d8ce77044855ecb3224370d3acde6694b4ca9ce6b"
+      "8d130d3b05e931c6ecc389faa7307871e2889eadc760d9dbe26f616a1d66260a"
     ],
     [
       "unit:truck-1",
-      "a9413197f6146326d8bd3d328b854651dd58f6443711485bbef8da8e43ca053f"
+      "db1bd34f925667adb8dc4f39bd036eb036a4f1e53dfb3b9d3a83b1e3f764e7d5"
     ],
     [
       "unit:truck-3",
-      "2f9cbed0ff0a9bd2e755940205ef34e2ad449e792da6697a7edc2390e02bd1b4"
+      "bb33b084e02ddd9498f963d08e16434f8f2f40205b5a120e1b38e043aac7da0a"
     ],
     [
       "unit:truck-4",
-      "19b8c83f48780316c663f68901f9abf4ee6237926e7f4c5efb75cf013291fec0"
+      "bd3008294631d2af8f088b07a113499f1142cc3ddb036f4b15b99c42b5e5a13b"
     ],
     [
       "task:field-kitchen",

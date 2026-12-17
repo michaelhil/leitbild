@@ -139,9 +139,9 @@ describe('Einsatz detection', () => {
       expect(Object.keys(object.packData as object).sort()).toEqual(['fix', 'tier', 'type', ...(data.identity === undefined ? [] : ['identity'])].sort())
       if (data.tier === 'contact') expect(data.identity).toBeUndefined()
       else expect(Object.keys(data.identity!).sort()).toEqual(['icon', 'rangeM', 'side', 'typeLabel'])
-      // Nothing of the unit's own id, label, phase, integrity or properties reaches the track.
+      // Nothing of the unit's own id, label, phase, integrity or values reaches the track.
       const wire = JSON.stringify(object)
-      for (const leak of [subject.id, subject.label, subject.phase, 'healthy', 'properties', 'crew', 'route', 'heading', 'speed']) expect(wire.includes(`"${leak}"`)).toBe(false)
+      for (const leak of [subject.id, subject.label, subject.phase, 'healthy', 'values', 'crew', 'route', 'heading', 'speed']) expect(wire.includes(`"${leak}"`)).toBe(false)
     }
     const index = trackIndexObject({ id: `tracks:${blue}`, label: 'Index', type: 'track-index', side: blue, next: 4, subjects: Object.fromEntries(tracks.map(track => [track.id, track.subjectId])) }, stamp)
     expect(index.audience).toEqual([])

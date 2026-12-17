@@ -961,51 +961,51 @@
   "initialObjects": [
     [
       "site:halden-clinic",
-      "fa6d3f7cb888c713d575e2af58ac9d789ec8207a21806c0638851ed6cbebba0e"
+      "a35661caea98e81576bde032aee5aa9448ad3af79b22f1150a32aa66fdefdb7f"
     ],
     [
       "site:remmen-triage",
-      "e3fb708bb309ac1f6641d34df7aa1dec378730e1ea71b0004be28dddfc313097"
+      "d7409fb6ab3d1a811515e08d552376f5d5badd2e3eb98dd2a5a4db55806b3604"
     ],
     [
       "unit:amb-1",
-      "6cf11663b375fcd83fce94e85167a1c6fb9d7213845e660a0157e20e298bb0bb"
+      "9ccba9e5a0d908168e034ab2ea919b1f366701275c35c435224dfa65ad202722"
     ],
     [
       "unit:amb-2",
-      "c0c989d23cb66c7f4c56953b753bcd2edc85b53193d320730af30b8a80292fe1"
+      "056863d0489cb3b3002a4c5dc8f9bd2a079b1772e7041ce70a8104e4a2ebc5df"
     ],
     [
       "unit:amb-3",
-      "336789484bf863d46d6133e85b9ca41d886b41d54d6570cc1ee81c031a2c2c14"
+      "47bf9e9117ee5c7cb3b65e003bd8a8c41b0a507439efe1bf07a42eb35491c932"
     ],
     [
       "unit:amb-4",
-      "10688e9de91fcb7ed5988cdfdae5a61995bd4e76f4b6fd508ddb4ff4132f0e22"
+      "c5e71d3a3c9d7916e7df4f90f382b931975fdcc05bf3b3018403a19e30daef62"
     ],
     [
       "unit:air-1",
-      "26984970054ffb1a51b5524a143b2887ff6cbea335552a560f994247b86b000e"
+      "ee48f07dee1b930d33755d32effef670ae36ef86510bef641abce181e91674d5"
     ],
     [
       "unit:patrol-1",
-      "abb01cd1c22d7ef921675b13193ecd1dd85f8673c193558ddaa00f9ddfa7501d"
+      "3c9bb9bd7664a664aaeeb4f8d68b51b02d0bf5f63e1ef4bbd36971dbe182d4ea"
     ],
     [
       "unit:patrol-2",
-      "b2d8f073be8745cfd2b7142b8dc190cfb2950d618a1ea34bc572ae19b3e86012"
+      "7adf5c2f807801b0a233ebe66ed2b52ee2aef229c2be3912a673b7cb4711ec62"
     ],
     [
       "unit:patrol-3",
-      "8140b3ac7fc517857f41427a14cffc8e273f9a626ca4072e76572bc98c03da12"
+      "2d7c81c7eb1cfcaf19a03438da2ad4d986189df2ca873baaff5012df7eb8d0fb"
     ],
     [
       "unit:engine-1",
-      "bf849c66fca0fb2c07b9d2b542119a33784ad6c4fb612d4103382470876db544"
+      "6e1a6a77d05fa1b1719e1e21d6abe2afdd9a7c96d0b83713fef1f6b33a94fdef"
     ],
     [
       "unit:engine-2",
-      "61393a9b88d59e9d9f4d1efb5315407c7b07f44d445e054bb0b58f7354beb08e"
+      "a167c97490746a7c5b2ab96e8e41881a5c9a26e1918e1ade27eef78770373bad"
     ],
     [
       "task:tistedal-fall",

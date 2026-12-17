@@ -54,7 +54,7 @@ export const planUnitCreate = (state: EngineState, intent: IntentOf<'unit.create
       presentation: { icon: type.icon, typeLabel: type.label },
       base,
       atBase: samePoint(base, intent.at),
-      properties: Object.fromEntries(type.properties.map(property => [property.id, intent.values?.[property.id] ?? property.default])),
+      values: Object.fromEntries(type.properties.map(property => [property.id, intent.values?.[property.id] ?? property.default])),
       phase: 'available',
       phaseSinceMs: draft.timeMs,
       integrity: 'healthy',
@@ -74,7 +74,7 @@ export const planUnitAdjust = (state: EngineState, intent: IntentOf<'unit.adjust
   if (unit === undefined) return notInPicture()
   const invalid = valuesRefusal(unitTypeOf(state.catalog, unit), intent.values)
   if (invalid) return invalid
-  const adjusted = patch(unit, { properties: { ...unit.properties, ...intent.values } })
+  const adjusted = patch(unit, { values: { ...unit.values, ...intent.values } })
   const task = unit.taskId === undefined ? undefined : state.tasks.get(unit.taskId)
   if (task !== undefined) {
     for (const requirement of templateOf(state.catalog, task).requires) {
@@ -84,7 +84,7 @@ export const planUnitAdjust = (state: EngineState, intent: IntentOf<'unit.adjust
     }
   }
   return applied(draft => {
-    putUnit(draft, patch(unitIn(draft, unit.id), { properties: adjusted.properties, lastAction: actionBy(draft, actor, 'adjust', undefined, intent.reason) }))
+    putUnit(draft, patch(unitIn(draft, unit.id), { values: adjusted.values, lastAction: actionBy(draft, actor, 'adjust', undefined, intent.reason) }))
   })
 }
 

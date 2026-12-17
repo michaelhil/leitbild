@@ -81,7 +81,7 @@ export const integrities = ['healthy', 'damaged', 'destroyed'] as const
 
 /**
  * A unit's `packData`. It changes only on transitions (phase, task, load,
- * leg, integrity, properties, alerts, last order, rules of engagement,
+ * leg, integrity, values, alerts, last order, rules of engagement,
  * targets, posture, chain); its position, leg progress and fire received are
  * per-cycle runtime state. A site is a unit whose type has
  * `receiving` and no `mobility`; it alone carries `accepting` and `received`.
@@ -97,7 +97,8 @@ export const unitDataSchema = z.object({
   presentation: presentationSchema,
   base: pointSchema,
   atBase: z.boolean(),
-  properties: z.record(configIdSchema, propertyValueSchema),
+  /** Its values of the properties its type declares, by property id. */
+  values: z.record(configIdSchema, propertyValueSchema),
   phase: z.enum(unitPhases),
   phaseSinceMs: simulationMs,
   phaseDueMs: simulationMs.optional(),

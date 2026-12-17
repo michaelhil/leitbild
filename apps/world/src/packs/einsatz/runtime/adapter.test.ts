@@ -69,7 +69,7 @@ describe('Einsatz scenario codec', () => {
     const [unit, site, task] = compiled.initialObjects
     const carrier = config.unitTypes.find(type => type.id === types.roadCarrier)!
     expect(unit).toMatchObject({ id: 'c1', kind: 'mobile_entity', packId: einsatzPackId, packData: {
-      type: 'unit', unitType: types.roadCarrier, phase: 'available', integrity: 'healthy', atBase: false, properties: { liftKg: 600 },
+      type: 'unit', unitType: types.roadCarrier, phase: 'available', integrity: 'healthy', atBase: false, values: { liftKg: 600 },
       presentation: { icon: carrier.icon, typeLabel: carrier.label }, lastAction: { verb: 'create', by: 'scenario' },
     } })
     expect(site).toMatchObject({ kind: 'facility', packData: { accepting: true, received: {} } })

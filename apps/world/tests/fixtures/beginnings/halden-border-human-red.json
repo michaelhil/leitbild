@@ -2285,95 +2285,95 @@
   "initialObjects": [
     [
       "site:halden-clinic",
-      "a0c949b8b7df04b048e42e0981559beb0d948d62bcfdbcdd7fd5d6da816d743f"
+      "8c1d8174257d61b71298ac15cbac1626e8b41a9bb633f42bf642af158cbb45cc"
     ],
     [
       "site:ystehede",
-      "7e79398bf1bef7bb79ccb70a0c11a56e9257e9cc467630698bcb557a5b4e4939"
+      "5be2434ce0a1816a87bac8d4478714c81a2c0182c234bee00795b77d7097a933"
     ],
     [
       "site:knut",
-      "de52c10c3a40830b69e3fd6360064ba726deb5f97d8a4e9a95a23b6d9df46ba3"
+      "5884e6d8f812a1d516d2c6f4f042de26e034e5f3f05ab640bbec8906df6317b4"
     ],
     [
       "unit:amb-1",
-      "6f2b8e0bb499303c526adfdcb6cd374e8cd851a69fde0389796c4eae89c0c49e"
+      "80a27969b928da3da605482ea5ee0ca4ac5559bcd4944ff0a3817c24628d8974"
     ],
     [
       "unit:amb-2",
-      "209005d622163642f9fbede6a35e60950531cf7279e92a3bb84260028a16f672"
+      "ce2ac479a3a7b7e35556dce5c347d286f7fa30740b244c6d6dd76206e537bb74"
     ],
     [
       "unit:amb-3",
-      "c7ac43c2f3efedcc897a4bb318aa0ba8e0e5098fb319fc98d08d33ba79297022"
+      "ab191df7c30340f1198354f4252c1f0f87cfe2348d2a84de2ce1b635989e91ba"
     ],
     [
       "unit:amb-4",
-      "9fa2a982f2ca3c6afa297c82b65378a3a9d0163126d8d957901546616cddac52"
+      "b478547b178d363a79fd497a05cde833d606b87dcf6df4bbbdbc39ec2bd35461"
     ],
     [
       "unit:amb-5",
-      "0cfe9b32acc23f000326e00aabde8becefc809e02a118f17ddf75ad62154f57f"
+      "464b3f88788d2e28d93bb67d03a23d1d7bb84402692ba4e5f215fdd086251625"
     ],
     [
       "unit:helo-1",
-      "36f59f624c6294803dabdeea4ebebf8fc6417df9f5691068c4b4d863b1f16324"
+      "3d49de20a5b52268eebd816f60833e00ab8ff78a9e0f56845d1a1a19d69e7b08"
     ],
     [
       "unit:pol-1",
-      "df8cca619ec8d5004cde2888d95cf34a52bf1ae1b8c92df4445ccf1d5594e33a"
+      "b15f90efc263f0c4c37049d977eb2c341c5a9caf8e31c7b2e0f54f1ed064941b"
     ],
     [
       "unit:pol-2",
-      "f3674d17a045046379adfd8e1a1db96d173f4d20fc023fab44ef85ab8374bd50"
+      "9900be2e2b7db321b5974a93a0df9efb3f1956339765f01e279f26afa1e235cf"
     ],
     [
       "unit:fire-1",
-      "cdb949c53ff567450e1ae5778cce1047df80fe5fa78785d3345151941d3e0d87"
+      "e1c3a3af6b256cbfa9bb0c830e4329994266b0dc75cf1425da20f034b4ca9dbc"
     ],
     [
       "unit:blue-op-1",
-      "015013014f17bac97f767a465f2d6ac92d780eef6572903e6cef6bc3de203b55"
+      "86783b0975539306d8fa7e892f45d4a4bd7a4dea3d5f0e73a72153caf2f4c221"
     ],
     [
       "unit:blue-recce-1",
-      "b55ecccf42fa18ccda2752960daa47e9ae5f060a91408f5111ea72c2c76f25a2"
+      "6ca2460ca0a9338cbb476f8bc9ed2746ce5699e5e6e019487d40f6a6bd8284c5"
     ],
     [
       "unit:blue-recce-2",
-      "eaea8db68f4bc0611f896f5e87c38251758fd322a0795ab4b6967124e61b2a55"
+      "8d47521e5efe357042e0e072e585e4d67787497d13e71daea7a8796bc5f00638"
     ],
     [
       "unit:blue-tank-1",
-      "60e27a91a6a4d564c6b61cfd2de4e38fd8160cad79c48bc9e931c69156138d22"
+      "e90a31c803bb1dcd13eebde552cf69ba3f5f1092671975317dd25f5dde6ce28a"
     ],
     [
       "unit:blue-tank-2",
-      "a86047fa11836836f9717b86ffb2ecebaa7d2041b50fe4bdd5e9487ce140d505"
+      "d9a21e998a7a2766446e2f3ee071da272f693bdb858002dbe90f2b6683210afe"
     ],
     [
       "unit:blue-tank-3",
-      "eba016c538f6a748dbb3977fc6ff22cd811e0a144b41b87175abb6e73c639b55"
+      "b060d6b5551a4fa41bba89354d3ec23c97f964099838fc0e5b984d2d545fe831"
     ],
     [
       "unit:red-recce-1",
-      "76597b238ca388996324137942e19c7dfb0b09f9116b00fb9374e633e6ee7b4e"
+      "3e9d181b47b326066a31250bb946723f54c276ebfe6889fd9333e2afaea0adac"
     ],
     [
       "unit:red-tank-1",
-      "d8827e34c04edc557656948ce62091159644b26973e2965cec091a1a6dd963e8"
+      "ecefa6df641122f6654382ecbd9ad83676bc82e05f88b89d77faf0f514361790"
     ],
     [
       "unit:red-tank-2",
-      "f3bd8c4f9782f6ee96db2bea843322e58ba5b95f05ffefbbd6d8449a017803dd"
+      "12cc7968a7ed9f9d21d512b6f0a8434da13ba2526af75b85bbc7b7b8810dddd1"
     ],
     [
       "unit:red-tank-3",
-      "f0a381d5dc1675761d5fd651f3b3c6bdc4819e789e1e1c5d12d940a2b0de79f9"
+      "8981388dd0e0471043824c044febae00d34e42d86fbbf8147a5f5a06b8b4375a"
     ],
     [
       "unit:red-tank-4",
-      "f40609316aa02b75f972f6a1cc6e514087c7e3db53c71269307ac184575ffe51"
+      "7e8a0f9c3930791f350c378d67d068943467a00ee9b3791697c15598e42a2132"
     ],
     [
       "task:blue-screen",

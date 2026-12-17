@@ -147,11 +147,11 @@
   "initialObjects": [
     [
       "site:delivery-depot",
-      "a24194ee48fd27bf880b45a21640759549abb79d7edcefcf1e8a84246eb01602"
+      "43d45d7c1569de52d0c57364e157344ca75dc1e08d4ec9d4fdaeb8cb4e67b920"
     ],
     [
       "unit:delivery-truck",
-      "a59b53c50fcc93d2c94b8066312839a7e383d0c4420206a3438531dfe68c091d"
+      "f4b7f456e55030676b8be24bfdcaa123ec47a2a61bb2dabed92f3620d24cbe34"
     ],
     [
       "task:school-delivery",

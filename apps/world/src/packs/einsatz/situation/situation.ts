@@ -140,7 +140,7 @@ const unitRow = (state: EngineState, viewer: EinsatzViewer, roles: ReadonlyArray
     predictedDelivery: estimate.delivery === undefined ? null : { siteId: estimate.delivery.site.id, label: estimate.delivery.site.label, eta: estimate.delivery.eta },
     lastOrder: last === undefined ? null : { by: actorWords(last.by, viewer), commandId: unit.lastCommand?.id ?? null, undo: undoVerdict(state, viewer, roles, unit, actor) },
     carry: carry === undefined ? null : { capacity: carry['carry-capacity'], load: loadCounts(state, unit.load) },
-    properties: type.properties.filter(property => property.show).map(property => ({ id: property.id, label: property.label, value: propertyValueText(property, unit.properties[property.id]!) })),
+    properties: type.properties.filter(property => property.show).map(property => ({ id: property.id, label: property.label, value: propertyValueText(property, unit.values[property.id]!) })),
     commandedBy: commandedByOf(state, viewer, roles, unit),
     states: unit.alerts.map(alert => ({ code: alert.code, text: alert.message })),
   }
