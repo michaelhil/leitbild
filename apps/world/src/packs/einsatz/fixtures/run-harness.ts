@@ -48,16 +48,12 @@ export interface RoleRunDeclaration {
 }
 
 /** A configuration as a scene keeps it: a unit type declared in full is chosen from the dispatch library's base and set
- *  in its words, for a scene keeps no components of its own; one chosen from a library type stays as it is. A word left
- *  empty says nothing (the configuration's schema reads every word as empty unless it is said), and a scene keeps none,
- *  so a configuration as it was compiled is kept as its scene says it. */
+ *  in its words, for a scene keeps no components of its own; one chosen from a library type stays as it is. */
 export const chosenFromBase = (config: unknown): unknown => {
   const { unitTypes, ...rest } = config as { readonly unitTypes?: ReadonlyArray<Readonly<Record<string, unknown>>> }
-  const said = Object.fromEntries(Object.entries(rest).filter(([, value]) => !isEmpty(value)))
-  if (unitTypes === undefined || unitTypes.length === 0) return said
-  return { ...said, unitTypes: unitTypes.map(({ id, label, ...words }) => words.is !== undefined ? { id, ...(label !== undefined && { label }), ...words } : { id, is: 'dispatch-unit', label, set: words }) }
+  if (unitTypes === undefined) return config
+  return { ...rest, unitTypes: unitTypes.map(({ id, label, ...words }) => words.is !== undefined ? { id, ...(label !== undefined && { label }), ...words } : { id, is: 'dispatch-unit', label, set: words }) }
 }
-const isEmpty = (value: unknown): boolean => Array.isArray(value) ? value.length === 0 : typeof value === 'object' && value !== null && Object.keys(value).length === 0
 /** A Definition whose dispatch configuration is kept as a scene keeps it (chosenFromBase). */
 const keptAsScene = (definition: unknown): unknown => {
   const d = definition as { readonly packs: ReadonlyArray<{ readonly id: string; readonly config?: unknown }> }

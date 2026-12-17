@@ -137,6 +137,13 @@ describe('what the form holds is what World reads', () => {
     const { timeline: _, ...untimed } = builtinScenario('engineering-grid')
     expect(() => storedSceneOf({ ...untimed, timeline: { cues: [] } }, worldForm)).not.toThrow()
   })
+  test('a plugin\'s configuration word left empty is unsaid, as a Builder save leaves one after a dispatch group is added and removed again', () => {
+    // A dispatch scene with no groups and no sides that fight.
+    const shipped = builtinScenario('supply-run'), at = shipped.packs.findIndex(p => p.id === 'einsatz')
+    expect([at >= 0, 'groups' in (shipped.packs[at]!.config as object), 'hostility' in (shipped.packs[at]!.config as object)]).toEqual([true, false, false])
+    const emptied = { ...shipped, packs: shipped.packs.map((p, i) => i === at ? { ...p, config: { ...(p.config as object), groups: [], hostility: {} } } : p) }
+    expect(storedSceneOf(emptied, worldForm)).toEqual(storedSceneOf(shipped, worldForm))
+  })
   test('without sides a role sees everything: the form says so, and World\'s words say nothing of it', () => {
     const given = formGiven(testPacks), source = scenarioDefinitionSchema.parse(roleRunDefinition)
     const stored = storedSceneOf(source, given)

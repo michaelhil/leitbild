@@ -92,7 +92,9 @@ const differs = (a: unknown, b: unknown, path: ReadonlyArray<string> = []): stri
  * faults, as the library and the plugins answer (faults): each fault is said at its place.
  */
 export const formOf = (source: ScenarioDefinition, given: FormGiven): { readonly arranged: Scene; readonly texts: Texts } => {
-  const parsed = scenarioDefinitionSchema.parse(source)
+  // In today's words a plugin's configuration word left empty is unsaid: the Builder leaves groups: [] when the last group
+  // goes. The form keeps no such word, so the scene is read, and compared, without it. A setting's empty value is said.
+  const written = scenarioDefinitionSchema.parse(source), parsed = { ...written, packs: written.packs.map(p => isTable(p.config) ? { ...p, config: Object.fromEntries(Object.entries(p.config).filter(([, v]) => !(Array.isArray(v) ? v.length === 0 : isTable(v) && Object.keys(v).length === 0))) } : p) }
   try {
     const held = toScene(parsed, given)
     const lost = differs(asRead(parsed), asRead(scenarioDefinitionSchema.parse(toScenario(held.arranged, held.texts, given))))
