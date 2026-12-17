@@ -232,6 +232,12 @@ itself, can be told, and names the roles of the components whose things a person
 scene's role plays it as it plays another role). It is asked by a component's name and by its roles, its bases' included.
 A word two say, and a plugin named twice, are faults in the answers' `findings`. Which scenes there are is the program's own, beside these answers.
 
+A thing's settings in force are its own and its kept settings' over what its component's library gives (`values`: the
+value of each setting that names a property). `inForce(scene, thing, answers)` is the one way to have them: the check hands
+them to the plugins' `whole`, and a program makes its things from them, so no plugin reads the library for a value. A value
+the library cannot give (contested, out of its limits, in another unit) is left out, and the scene is refused with its
+sentence (`library-fault`), so nothing is judged or made from values that are not all there.
+
 A scene names what a component offers and holds no copy of it, so it follows the library. Whoever gives a component, a property,
 a frame or a port a new name writes the old one under `was`; `today` (`src/today.ts`) then puts the new name into every scene
 that says the old one, and sets a number beyond a new limit to the limit. A name taken away without `was` is a fault in every

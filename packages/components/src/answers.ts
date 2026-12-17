@@ -3,11 +3,11 @@
 // plugin adds its words to a component's settings and to a scene's conditions (one word has one owner: joined, offers.ts),
 // judges a thing whole, and says what a thing, or the plugin itself, can be told. Which scenes there are is the program's
 // own: it adds `scene` beside these answers.
-import { has, lineage, type Comp, type Finding, type Library } from './model.ts'
+import { has, lineage, resolve, type Comp, type Finding, type Library } from './model.ts'
 import { names, successor } from './names.ts'
 import { joined, offers, type Offered } from './offers.ts'
 import { offer } from './place.ts'
-import { misfit, type Answers, type Settings } from './scene.ts'
+import { misfit, type Answers, type Settings, type Value, type Values } from './scene.ts'
 import { body, type Body } from './sections.ts'
 
 /** What a plugin says of the components it plays and of a scene. Each question it leaves out it has nothing to say to. */
@@ -19,7 +19,8 @@ export interface Plugin {
   readonly words?: (is: string, roles: readonly string[]) => Readonly<Record<string, Offered>> | undefined
   /** The conditions of a scene it owns (weather, light), each written as a setting is. */
   readonly conditions?: Readonly<Record<string, Offered>>
-  /** What is wrong with all the settings of a thing of a component taken together, once each is right by itself. */
+  /** What is wrong with all the settings of a thing of a component taken together, once each is right by itself. `set`
+   *  holds every setting in force (inForce, scene.ts): its own and its kept settings' over its component's values. */
   readonly whole?: (is: string, set: Settings, roles: readonly string[]) => string | undefined
   /** What a thing of a component can be told. */
   readonly tells?: (is: string, roles: readonly string[]) => readonly string[] | undefined
@@ -45,6 +46,9 @@ export function player<P extends Pick<Plugin, 'id' | 'plays'>>(library: Library,
   return { finding: { level: 'error', code: 'two-players', where: is, text } }
 }
 
+/** A value the library cannot give, as said. */
+const UNUSABLE: Readonly<Record<string, string>> = { contested: 'contested', 'out-of-limits': 'out of its limits', 'wrong-unit': 'in a unit it is not declared in' }
+
 /** The answers of a library and its plugins. "findings": a word that two say, a plugin named twice (the first is heard). The
  *  library's own faults stay in its findings. */
 export function answers(library: Library, given: readonly Plugin[] = []): Answers & { readonly findings: readonly Finding[] } {
@@ -69,6 +73,19 @@ export function answers(library: Library, given: readonly Plugin[] = []): Answer
     const j = joined({ [id]: offers(library, c, of(c).frames).settings, ...Object.fromEntries(plugins.map(p => [plugin(p), p.words?.(id, roles(id)) ?? {}])) })
     settings.set(id, j.settings); findings.push(...j.findings)
   }
+  const known = new Map<string, Values>()
+  const values = (is: string): Values => {
+    const found = known.get(is)
+    if (found !== undefined) return found
+    const c = comp(is), set: Record<string, Value> = {}, faults: string[] = []
+    if (c !== undefined) for (const [word, o] of Object.entries(settings.get(is) ?? {})) {
+      if (o.property === undefined) continue
+      const a = resolve(library, c, o.property)
+      if (a.status === 'value') set[word] = a.value as Value
+      else if (a.status !== 'unset') faults.push(`${word}: the library's value is ${UNUSABLE[a.status] ?? a.status} (${a.trail.join('; ')})`)
+    }
+    return known.set(is, { set, faults }).get(is)!
+  }
   const conditions = joined(Object.fromEntries(plugins.map(p => [plugin(p), p.conditions ?? {}])))
   findings.push(...conditions.findings)
   return {
@@ -77,6 +94,7 @@ export function answers(library: Library, given: readonly Plugin[] = []): Answer
     views: is => { const c = comp(is); return c && !open(c) ? Object.keys(of(c).frames) : undefined },
     names: is => { const c = named(is); return c && names(library, c) },
     settings: is => settings.get(is),
+    values,
     whole: (is, set) => plugins.map(p => p.whole?.(is, set, roles(is))).find(why => !!why),
     tells: is => [...new Set(plugins.flatMap(p => p.tells?.(is, roles(is)) ?? []))],
     pluginTells: id => plugins.find(p => p.id === id)?.pluginTells ?? [],

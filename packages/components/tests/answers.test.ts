@@ -1,7 +1,7 @@
 // One way to read components: a library and the plugins of a program answer what a scene is checked with and brought to
 // today with: test components and test plugins, and the shared folder as it is read.
-import { expect, test } from 'bun:test'
-import { answers, component, COMMON, faults, player, read, today, type Comp, type Finding, type Library, type Plugin, type Scene, type Settings } from '../src/index.ts'
+import { describe, expect, test } from 'bun:test'
+import { answers, component, COMMON, faults, inForce, player, read, today, type Comp, type Finding, type Library, type Plugin, type Scene, type Settings } from '../src/index.ts'
 
 const origin = { made: 'person', class: 'invented', evidence: 'a test' }
 const library = (raw: Record<string, object>): Library => {
@@ -41,6 +41,34 @@ test("a component's settings are its own and the words its plugins add", () => {
   // what a thing, or a plugin itself, can be told
   expect(app.tells!('truck')).toEqual(['go', 'stop']); expect(app.tells!('desk')).toEqual([]); expect(app.tells!('yard')).toEqual([])
   expect(app.pluginTells!('yard')).toEqual(['close-road']); expect(app.pluginTells!('lamps')).toEqual([]); expect(app.pluginTells!('truck')).toEqual([])
+})
+
+describe('settings in force', () => {
+  const lift = library({
+    truck: { label: 'Truck', properties: { payload: { value: '500 kg', allowed: [100, 2000], label: 'Payload' } }, offers: { payload: { property: 'payload' } } },
+    'heavy-truck': { label: 'Heavy truck', is: 'truck', properties: { payload: { value: '900 kg' } } },
+    'overloaded-truck': { label: 'Overloaded truck', is: 'truck', properties: { payload: { value: '3000 kg' } } },
+  })
+  const seen: Settings[] = []
+  const judge = answers(lift, [{ id: 'judge', whole: (_, set) => { seen.push(set); return undefined } }])
+  const scene = (parts: Scene['parts']): Scene => ({ format: 'scene/1', id: 'lift', label: 'Lift', conditions: {}, types: { light: { is: 'heavy-truck', set: { payload: 300 } } }, parts })
+
+  test("are a thing's own and its kept settings' over what its component's library gives, and the plugins judge those", () => {
+    expect(judge.values!('heavy-truck')).toEqual({ set: { payload: 900 }, faults: [] })
+    expect(inForce(scene({}), { is: 'light', set: { payload: 1200 } }, judge)).toEqual({ is: 'heavy-truck', set: { payload: 1200 }, faults: [] })
+    seen.length = 0
+    expect(faults(scene({ a: { is: 'heavy-truck' }, b: { is: 'light' }, c: { is: 'light', set: { payload: 1200 } } }), judge)).toEqual([])
+    expect(seen).toEqual([{ payload: 900 }, { payload: 300 }, { payload: 1200 }])
+  })
+
+  test('a value the library cannot give is left out and stops the scene, said once where it is first used; nothing is judged on what is left', () => {
+    expect(judge.values!('overloaded-truck')).toEqual({ set: {}, faults: [expect.stringContaining('payload: the library\'s value is out of its limits')] })
+    seen.length = 0
+    const found = faults(scene({ a: { is: 'overloaded-truck' }, b: { is: 'overloaded-truck', set: { payload: 600 } } }), judge)
+    expect(found.map(f => f.code + ' ' + f.where)).toEqual(['library-fault parts.a'])
+    expect(found[0]!.text).toStartWith("parts.a: overloaded-truck's payload: the library's value is out of its limits")
+    expect(seen).toEqual([])
+  })
 })
 
 test('one word has one owner: a word two say is a fault, and so is one plugin named twice', () => {

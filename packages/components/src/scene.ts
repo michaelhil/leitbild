@@ -79,7 +79,12 @@ export interface Answers {
   readonly once?: (is: string, port: string) => boolean
   /** The settings of a component: its own and those its plugin adds (offers.ts, joined). */
   readonly settings?: (is: string) => Readonly<Record<string, Offered>> | undefined
-  /** What a component's plugin finds wrong with all the settings of a thing taken together, once each is right by itself. */
+  /** What a thing of a component holds where neither it nor a kept setting sets a word (`set`: for each setting that
+   *  names a property, the value the library gives it, in the unit it is declared in), and a sentence for each value the
+   *  library cannot give: contested, out of its limits, or in another unit. Read through inForce. */
+  readonly values?: (is: string) => Values
+  /** What a component's plugin finds wrong with all the settings of a thing taken together, once each is right by itself;
+   *  `set` holds them all, as inForce gives them. */
   readonly whole?: (is: string, set: Settings) => string | undefined
   /** The scene of that name, as it stands at the address: in a played scene the one that plays there. */
   readonly scene?: (is: string, address: string) => Scene | undefined
@@ -110,6 +115,9 @@ export function misfit(o: Offered, v: unknown): string | undefined {
   return o.holds === 'table' && !isObj(v) ? 'is a table' : undefined
 }
 
+/** What a component's library gives a thing that sets nothing, and why it gives no more (Answers.values). */
+export type Values = { readonly set: Settings; readonly faults: readonly string[] }
+
 type Kinds = Pick<Scene, 'types'>
 /** The component behind a thing: its kept setting followed, and everything set on the way, the nearest last. */
 export function behind(scene: Kinds, thing: Pick<Thing, 'is' | 'set'>): { is: string; set: Settings } {
@@ -117,6 +125,15 @@ export function behind(scene: Kinds, thing: Pick<Thing, 'is' | 'set'>): { is: st
   let is = thing.is
   while (has(types, is) && !seen.has(is) && isObj(types[is]) && str(types[is]!.is)) { seen.add(is); sets.push(types[is]!.set ?? {}); is = types[is]!.is }
   return { is, set: Object.assign({}, ...sets.reverse()) }
+}
+
+/** The settings in force of a thing, or of a kept setting: its own and its kept settings' (behind) over what its
+ *  component's library gives (Answers.values), and a sentence for each value the library cannot give. The one way to
+ *  have them: the check hands them to the plugins' whole, and a program makes its things from them. A thing whose
+ *  library has faults is refused (faults), so nothing is made from values that are not all there. */
+export function inForce(scene: Kinds, thing: Pick<Thing, 'is' | 'set'>, app: Pick<Answers, 'values'>): { is: string; set: Settings; faults: readonly string[] } {
+  const all = behind(scene, thing), given = app.values?.(all.is)
+  return { is: all.is, set: { ...given?.set, ...all.set }, faults: given?.faults ?? [] }
 }
 
 /** The things of a scene by address, those of its inner scenes among them, with paths, parents and places (place.ts).
@@ -179,6 +196,12 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
   const scene = raw as unknown as Scene, component = (is: string) => behind(scene, { is }).is, offer: OfferOf | undefined = app.offer && (is => app.offer!(component(is)))
   const t = things(scene, app), there = new Map<string, string | undefined>([...t.parts].map(([id, p]) => [id, p.is]))
   const exists = (is: string, where: string, address = '') => { const c = component(is); if (app.offer && !app.offer(c) && !app.scene?.(c, address)) add('no-such-component', where, '"' + is + '" is neither a component, nor a scene, nor a kept setting of this scene') }
+  // A value the library cannot give is said once for its component, where the scene first uses it.
+  const blamed = new Set<string>(), blame = (held: { is: string; faults: readonly string[] }, where: string) => {
+    if (held.faults.length === 0) return
+    if (!blamed.has(held.is)) for (const fault of held.faults) add('library-fault', where, held.is + "'s " + fault)
+    blamed.add(held.is)
+  }
   const seen = (is: string | undefined, view: string, where: string) => { const views = is === undefined ? undefined : app.views?.(component(is)); if (views && !views.includes(view)) add('no-view', where, '"' + view + '" is nothing that ' + component(is!) + ' has') }
   const points = (v: unknown, where: string) => { for (const r of refs(v)) if (!there.has(r.to)) add('no-part', where, 'points at "' + r.to + '", which is not a thing of the scene'); else if (r.view !== undefined) seen(there.get(r.to), r.view, where) }
   const settings = (is: string, set: unknown, where: string, altered = false) => {
@@ -200,7 +223,9 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
       words(x, THING, where + '.' + id)
       if (str(x.is)) {
         const before = out.length; exists(x.is, where + '.' + id, id); settings(x.is, x.set, where + '.' + id)
-        const all = behind(scene, x as unknown as Thing), why = out.length === before ? app.whole?.(all.is, all.set) : undefined; if (why) add('not-allowed', where + '.' + id, why)
+        const held = inForce(scene, x as unknown as Thing, app); blame(held, where + '.' + id)
+        // Judged whole only when each setting is right and the library gave every value.
+        const why = out.length === before && held.faults.length === 0 ? app.whole?.(held.is, held.set) : undefined; if (why) add('not-allowed', where + '.' + id, why)
       }
       stand(x.parts, where + '.' + id + '.parts')
     }
@@ -223,7 +248,7 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
     if (!str(k.is) || !k.is) return add('bad-shape', where, 'is names a component')
     if (has(scene.types!, component(id))) return add('in-a-circle', where, 'a kept setting ends at a component, not at itself')
     if (app.offer?.(id)) add('same-name', where, 'there is a component of this name; a kept setting has its own')
-    exists(k.is, where); settings(k.is, k.set, where)
+    exists(k.is, where); settings(k.is, k.set, where); blame(inForce(scene, { is: id }, app), where)
   })
   named('sides', (id, x, where) => {
     words(x, ['label', 'colour', 'hostile'], where)
