@@ -56,7 +56,10 @@ describe("the undo history of a stored scene", () => {
     expect([undone.ok, undone.version]).toEqual([true, 251]);
     expect(s.stored().record.scene.parts).not.toEqual(before);
     expect((await s.command("undo", { version: 3 })).error.code).toBe("undo_unavailable");
-  });
+    // 250 edits, each written through the scene API as a file of up to half a megabyte: 3.6 to 4.7 s alone on this Mac, at
+    // 75bd600 as after it (bun's own times, 2026-12-17), so beside other jobs it can take longer than bun's 5 s. The limit
+    // here is no measure of speed.
+  }, 20_000);
   test("ordinary edits keep all of their 200 undo steps, and nothing is added to such a file", async () => {
     let r = newRoom("00000000-0000-4000-8000-0000000000b1", "T", catalog);
     r = roomCommand(r, catalog, { id: "parts.add", args: { release: box.id, part: "box-a", x: 1, y: 1 } }).record;
