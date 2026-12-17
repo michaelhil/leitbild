@@ -294,3 +294,34 @@ test('real private worker reaches both cases, keeps source immutable, supports k
   expect(replay.origin).toEqual(first.origin)
   expect((await registry.engineering.cancel(run.id, { jobId: replay.jobId })).status).toBe('cancelled')
 }, 120_000)
+
+test('a worker the kernel kills, as it does when memory runs out, fails only its comparison; World runs the next one', async () => {
+  const { registry } = await setup(), run = await registry.create({ scenarioId: 'engineering-thermal' })
+  const request = { ...thermal, horizonSeconds: 600, sampleEverySeconds: 1,
+    variant: { label: 'Trip at ten seconds', actions: [{ atSeconds: 10, path: 'manualReactorTrip.pushbutton', value: true }] } }
+  const first = await registry.engineering.submit(run.id, 'test', 'killed', request)
+  let result = first
+  for (let i = 0; i < 200 && result.cases.length === 0; i++) {
+    await Bun.sleep(50); result = await registry.engineering.inspect(run.id, { jobId: first.jobId })
+  }
+  expect(result.status).toBe('running')
+  // The worker is the one process whose arguments name this job.
+  let worker: number | undefined
+  for (let i = 0; i < 200 && worker === undefined; i++) {
+    const row = Bun.spawnSync(['ps', '-axwwo', 'pid=,command=']).stdout.toString().split('\n')
+      .find(line => line.includes(first.jobId) && line.includes('engineering-worker.ts'))
+    if (row) worker = Number(row.trim().split(/\s+/u)[0]); else await Bun.sleep(50)
+  }
+  expect(worker).toBeNumber()
+  process.kill(worker!, 'SIGKILL')
+  for (let i = 0; i < 200 && ['queued', 'running'].includes(result.status); i++) {
+    await Bun.sleep(50); result = await registry.engineering.inspect(run.id, { jobId: first.jobId })
+  }
+  expect(['failed', 'partial']).toContain(result.status)
+  expect(result.reason).toStartWith('Worker failed before confirmed completion')
+  expect(registry.engineering.busy()).toBe(false)
+  expect(run.snapshot().clock).toBeDefined()
+  const next = await registry.engineering.submit(run.id, 'test', 'after the kill', request)
+  expect(next.jobId).not.toBe(first.jobId)
+  expect((await registry.engineering.cancel(run.id, { jobId: next.jobId })).status).toBe('cancelled')
+}, 120_000)

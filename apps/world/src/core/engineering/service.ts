@@ -10,6 +10,7 @@ import { writeAtomic } from '../storage/atomic-write.ts'
 import { captureEngineeringInputs, engineeringBasis, engineeringDigest, engineeringRefusal, engineeringSourceContext, qualifyEngineeringInputs } from './source.ts'
 import { continuationSeedSchema, continuationWorkerOutputSchema } from './worker-protocol.ts'
 import { engineeringCodeDigest } from './fingerprint.ts'
+import { expendableChild } from '../expendable-child.ts'
 
 const WALL_SECONDS = 60
 const OUTPUT_BYTES = 2 * 1024 * 1024
@@ -166,7 +167,7 @@ export const createEngineeringService = ({ registry, root, storageBudget }: { re
       const inputPath = join(folder(id), 'input.json'), outputPath = join(folder(id), 'output.json')
       await writeAtomic(inputPath, JSON.stringify({ token: record.token, codeDigest: record.codeDigest, seed, receipt: record.receipt }))
       if (control.cancelled || closed) return
-      const child = Bun.spawn([process.execPath, '--no-env-file', '--no-install', '--no-macros', join(import.meta.dir, '../../engineering-worker.ts'), inputPath, outputPath, scratch], {
+      const child = Bun.spawn(expendableChild([process.execPath, '--no-env-file', '--no-install', '--no-macros', join(import.meta.dir, '../../engineering-worker.ts'), inputPath, outputPath, scratch]), {
         cwd: scratch, env: { LANG: 'C', TZ: 'UTC' }, stdin: 'pipe', stdout: 'ignore', stderr: 'pipe',
       })
       control.child = child
