@@ -8,3 +8,9 @@ test("on a bridge the wheels are on its deck, whatever lies beneath", () => { co
 test("on the road beneath a bridge the wheels stay on the ground", () => { const w = wayOf(road({}), 0, 0); expect(heightOn(w, 50, 2, at)).toBe(2); expect(heightOn(w, 50, undefined, at)).toBe(2); });
 test("on a road that runs onto a deck the wheels step onto it, as a walker does", () => { const w = wayOf(road({}), 0, 0); expect(heightOn(w, 50, 9.5, at)).toBe(10); });
 test("in a tunnel the floor is where the road register measured it, between its points, and unknown where it measured nothing", () => { const w = wayOf(road({ tunnel: true, heights: [1000, -2000, undefined] }), 0, 0); expect(heightOn(w, 25, 0, at)).toBe(2.5); expect(heightOn(w, 100, 0, at)).toBe(-20); expect(heightOn(w, 150, 0, at)).toBe(-20); expect(heightOn(wayOf(road({ tunnel: true }), 0, 0), 25, 0, at)).toBeUndefined(); });
+test("within 100 m of a mouth a tunnel's floor slides onto the ground there, smoothly, and deeper in it keeps the bake's heights", () => {
+  const w = wayOf(road({ tunnel: true, mouths: 1, heights: [1000, -2000, -2000] }), 0, 0), ground = (e: number) => e === 0 ? 2 : 50, at: Under = { ground: (e) => ground(e), deck: () => undefined, stand: (e) => ground(e) };
+  expect(heightOn(w, 0, undefined, at)).toBe(2); expect(heightOn(w, 100, undefined, at)).toBe(-20); expect(heightOn(w, 250, undefined, at)).toBe(-20);
+  const half = heightOn(w, 50, undefined, at)!; expect(half).toBeCloseTo((10 - 20) / 2 + (2 - 10) * .5, 6);
+  const both = wayOf(road({ tunnel: true, mouths: 3, heights: [1000, -2000, -2000] }), 0, 0); expect(heightOn(both, 300, undefined, { ...at, ground: (e, n) => n === 200 ? -15 : 2 })).toBe(-15);
+});

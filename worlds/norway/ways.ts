@@ -27,11 +27,17 @@ export interface Under {
   /** The deck under a point whose middle line lies nearest, or undefined where no deck is. */
   deck(e: number, n: number): number | undefined;
 }
+/** How far from a mouth a tunnel's floor slides from the heights of the bake onto the page's own ground, metres (cases/TUNNELS.md, 2). */
+export const SLIDE = 100;
 /** Metres above the sea on a road, `along` metres (national grid) from its first point; `now`: the height of the wheels a moment ago, if there was one.
- * In a tunnel the floor the road register measured; on a bridge its deck; elsewhere the road's ground, or a deck that begins on the bank, if the wheels can step onto it. */
+ * In a tunnel its floor (bake/tunnels.ts), which within 100 m of a mouth slides onto the ground there; on a bridge its deck; elsewhere the road's
+ * ground, or a deck that begins on the bank, if the wheels can step onto it. */
 export function heightOn(w: Way, along: number, now: number | undefined, at: Under): number | undefined {
   const p = pointAlong(w.line, along);
-  if (w.tunnel) { const h = w.heights, a = h?.[p.k], b = h?.[p.k + 1]; return a !== undefined && b !== undefined ? (a + (b - a) * p.u) / 100 : (a ?? b) !== undefined ? (a ?? b)! / 100 : undefined; }
+  if (w.tunnel) { const h = w.heights, a = h?.[p.k], b = h?.[p.k + 1], base = a !== undefined && b !== undefined ? (a + (b - a) * p.u) / 100 : (a ?? b) !== undefined ? (a ?? b)! / 100 : undefined; if (base === undefined || !w.mouths) return base;
+    let L = 0, y = base; const n = w.line.length / 2; for (let k = 1; k < n; k++) L += Math.hypot(w.line[k * 2]! - w.line[k * 2 - 2]!, w.line[k * 2 + 1]! - w.line[k * 2 - 1]!) / 100;
+    for (const end of [0, 1]) { if (!(w.mouths & (1 << end))) continue; const reach = Math.min(SLIDE, w.mouths === 3 ? L / 2 : L), d = end ? L - along : along, m = end ? n - 1 : 0, g = at.ground(w.line[m * 2]! / 100, w.line[m * 2 + 1]! / 100), hm = h?.[m]; if (d >= reach || g === undefined || hm === undefined) continue; const t = 1 - Math.max(0, d) / reach; y += (g - hm / 100) * t * t * (3 - 2 * t); }
+    return y; }
   if (w.bridge) { const d = at.deck(p.e, p.n); if (d !== undefined) return d; }
   return at.stand(p.e, p.n, now ?? at.ground(p.e, p.n) ?? 0);
 }
