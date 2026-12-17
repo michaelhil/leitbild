@@ -128,13 +128,11 @@ describe('object context, scenario, and mission model', () => {
       id: 'scenario:oslo-context-basic',
       schemaVersion: 1,
       title: 'Oslo context basic',
-      agentRestrictions: { operationIds: [], objects: [] },
       packs: [fixturePackId],
       packRuntimes: {},
       packConfigs: { [fixturePackId]: { adapter: 'fixture.local' } },
       world: {
         startsAt: nowIso(),
-        environment: { weather: 'clear' },
       },
       initialObjects: [object],
       view: {

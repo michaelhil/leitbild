@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { check, component, declOf, find, num, quantity, read, resolve, type Finding, type Library } from '@shared/components'
+import { check, component, declOf, find, num, quantity, resolve, type Finding, type Library } from '@shared/components'
 import { z } from 'zod'
 import { unitTypeSchema } from './config-schema.ts'
 import { refusal } from './refusal.ts'
@@ -82,20 +82,8 @@ const put = (value: Table, path: ReadonlyArray<string>, leaf: unknown): boolean 
   return true
 }
 
-/** World's dispatch library: the base `dispatch-unit` and each library type. */
+/** The folder of the dispatch library types this Pack brings: the base `dispatch-unit` and each library type. */
 export const dispatchLibraryRoot = join(import.meta.dir, 'library')
-
-/** A dispatch library read from its folders; one that does not check clean is never used. */
-export const readDispatchLibrary = (roots: ReadonlyArray<string>): Library => {
-  const library = read([...roots])
-  const errors = [...library.findings, ...[...library.comps.keys()].flatMap(id => check(library, id))].filter(finding => finding.level === 'error')
-  if (errors.length > 0) throw new Error(`The dispatch library does not check clean: ${errors.map(finding => `${finding.where}: ${finding.text}`).join('; ')}`)
-  return library
-}
-
-let loaded: Library | undefined
-/** World's dispatch library, read once. */
-export const dispatchLibrary = (): Library => loaded ??= readDispatchLibrary([dispatchLibraryRoot])
 
 /**
  * The document a Definition's unit type is read into. A program types its
@@ -156,13 +144,13 @@ const expandUnitType = (raw: Table, library: Library): { readonly type: Table } 
  * The publish hook (`WorldPack.publishScenarioConfig`): each unit type that
  * names a library type with `is` becomes a self-contained unit type. A
  * configuration without one is returned as it is, so publishing it again
- * changes nothing. Refusals are thrown at the unit type's path. The library
- * is World's; a test gives its own (World's and its test components).
+ * changes nothing. Refusals are thrown at the unit type's path. `library` is
+ * the program's component library, the dispatch library types among it.
  */
-export const publishEinsatzConfig = (config: unknown, libraryOf: () => Library = dispatchLibrary): unknown => {
+export const publishEinsatzConfig = (config: unknown, library: Library): unknown => {
   const unitTypes = isRecord(config) && Array.isArray(config.unitTypes) ? config.unitTypes : []
   if (!unitTypes.some(type => isRecord(type) && type.is !== undefined)) return config
-  const library = libraryOf(), issues: z.core.$ZodIssue[] = []
+  const issues: z.core.$ZodIssue[] = []
   const expanded = unitTypes.map((raw, index) => {
     if (!isRecord(raw) || raw.is === undefined) return raw
     const outcome = expandUnitType(raw, library)

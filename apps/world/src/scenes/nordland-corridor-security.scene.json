@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "nordland-corridor-security",
     "label": "Northern grid: one line trip, two futures",
@@ -55,8 +55,7 @@
       "zoom": 8
     }
   },
-  "beside": {
-    "scene": "nordland-corridor-security",
+  "told": {
     "objectives": [
       "Screen every branch outage (contingency.screen, all-branches). The base case already holds a few overloaded 132 kV lines in other regions, so look for outages that push branches over their ratings; identify the one that hits the Helgeland 132 kV network hardest.",
       "Evaluate candidate remedial actions with remedial-actions.evaluate (redispatch, load shedding, opening or closing branches) and choose one after which that outage no longer pushes any Helgeland branch over its rating, without islanding load or adding base-case overloads.",
@@ -204,6 +203,7 @@
       "electric-grid": {
         "profileId": "operations"
       }
-    }
+    },
+    "version": 0
   }
 }

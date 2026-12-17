@@ -143,7 +143,7 @@ test('regression: deleting during cold load does not resurrect a deleted Run', a
 test('regression: failed initial snapshot closes successful Pack connections', async () => {
   let closes = 0
   const hub = createRuntimeHub([{ id:'audit',version:'1.0.0',packId:'audit',clock:'simulation',capabilities:[],connect:async()=>({getSnapshot:async()=>{throw new Error('snapshot failure')},close:async()=>{closes++}} as never) }])
-  await expect(hub.connect({ simulationRunId:'run-audit' as never,scenario:{scenarioId:'audit',runtimeIds:['audit'],world:{startsAt:'2026-01-01T00:00:00.000Z' as never,environment:{}},initialObjects:[],connections:[],runtimeConfig:{}} })).rejects.toThrow('snapshot failure')
+  await expect(hub.connect({ simulationRunId:'run-audit' as never,scenario:{scenarioId:'audit',runtimeIds:['audit'],world:{startsAt:'2026-01-01T00:00:00.000Z' as never},initialObjects:[],connections:[],runtimeConfig:{}} })).rejects.toThrow('snapshot failure')
   expect(closes).toBe(1)
 })
 
@@ -197,7 +197,7 @@ test('regression: unrelated observation does not clear health during a persisten
     getSnapshot:async()=>({simulationRunId:config.simulationRunId,objects:[],capturedAt:'2026-09-02T00:00:00.000Z'}),
     subscribe:()=>()=>{},close:async()=>{},observeCommittedEvents:async()=>{},setClock:async()=>{},invokeQuery:async()=>{throw new Error('solver permanently stopped')},
   })}
-  const hub = await createRuntimeHub([adapter as never]).connect({simulationRunId:'audit-health' as never,scenario:{scenarioId:'audit',runtimeIds:[adapter.id],world:{startsAt:'2026-09-02T00:00:00.000Z' as never,environment:{}},initialObjects:[],connections:[],runtimeConfig:{}}})
+  const hub = await createRuntimeHub([adapter as never]).connect({simulationRunId:'audit-health' as never,scenario:{scenarioId:'audit',runtimeIds:[adapter.id],world:{startsAt:'2026-09-02T00:00:00.000Z' as never},initialObjects:[],connections:[],runtimeConfig:{}}})
   try {
     await expect(hub.invokeQuery({ readPolicy: unrestrictedQueryReadPolicy, capabilityId:'world.audit.status',input:{}})).rejects.toThrow('solver permanently stopped')
     expect(hub.health?.()[0]?.state).toBe('degraded')

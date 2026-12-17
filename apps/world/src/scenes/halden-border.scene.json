@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "halden-border",
     "label": "Halden border",
@@ -2000,8 +2000,7 @@
       "zoom": 11.4
     }
   },
-  "beside": {
-    "scene": "halden-border",
+  "told": {
     "objectives": [
       "Dispatch every call: all calls, civil and military, are closed by 30:00.",
       "Reach C-17 Bakke, the 22:30 top-priority call, within six minutes.",
@@ -2140,6 +2139,7 @@
           }
         }
       ]
-    }
+    },
+    "version": 0
   }
 }

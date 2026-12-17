@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "engineering-thermal",
     "label": "Engineering lab: thermal response",
@@ -26,8 +26,7 @@
       "zoom": 14
     }
   },
-  "beside": {
-    "scene": "engineering-thermal",
+  "told": {
     "objectives": [
       "Capture dated thermal readings and test a calculation.",
       "Compare a baseline and an explicitly chosen control alternative without changing the source Run."
@@ -56,6 +55,7 @@
           }
         }
       ]
-    }
+    },
+    "version": 0
   }
 }

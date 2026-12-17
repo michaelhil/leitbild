@@ -1,13 +1,13 @@
 // A scenario document as a scene (packages/components/src/scene.ts), and back. World reads its prepared scenes through
 // this: the file is turned into a scene, and the scene into what today's compiler reads. It goes when World reads scenes
-// itself. What the form has no place for yet is refused, naming it, never dropped; anything else that does not come back
-// is a fault of the form (tests/scene-form.test.ts holds every prepared scene to that).
-import type { Act, Happening, Kept, Link, Role, Scene, Settings, Thing, Value } from '@shared/components'
+// itself. What the form has no place for is refused, naming it, never dropped: a save that does not come back as it was
+// written is refused (stored.ts, formOf), and tests/scene-form.test.ts holds every prepared scene to that.
+import { lineage, player, type Act, type Happening, type Kept, type Library, type Link, type Plugin, type Role, type Scene, type Settings, type Thing, type Value } from '@shared/components'
 
 type Raw = Record<string, any>
-/** The texts about a scene, kept beside it: what it teaches, what is said when, and what a study of it records. */
-export interface Beside {
-  readonly scene: string
+/** The texts told about a scene beside its arrangement: what it teaches, what is said when, and what a study of it
+ *  records. The scene's name is the arrangement's id and nowhere else. */
+export interface Texts {
   readonly objectives?: readonly string[]
   readonly guide?: Value
   readonly says?: readonly { readonly event: string; readonly at: number; readonly label?: string; readonly place: number; readonly guidance: Value }[]
@@ -15,14 +15,15 @@ export interface Beside {
 }
 
 /**
- * The thing types the form's reader knows. World's are the 17 below (PLANT, GRIDS, CAMPUS, ...), written into toScene and
- * toScenario; a library may name more plugins, each of whose items stands as a thing of its own type
- * "<plugin>.<item type>", at its position, its other fields its settings, and comes back as it was. World's own library
- * names none, so the form refuses what it cannot hold; tests name their test plugins (tests/fixtures/form-library.ts).
- * The step that makes the 17 things components replaces this with the component library.
+ * What the form is read with: the program's component library and its plugins. A part whose component has a role that
+ * one plugin plays (`Plugin.plays`, base roles included) is an item of that plugin, of the type it names, at its
+ * position, its other fields its settings. World's own things are the 17 below (PLANT, GRIDS, CAMPUS, ...), written into
+ * toScene and toScenario; any other part is a dispatch unit or call of Einsatz.
  */
-export interface ThingLibrary { readonly plugins: readonly string[] }
-export const WORLD_THINGS: ThingLibrary = { plugins: [] }
+export interface FormGiven {
+  readonly library: Library
+  readonly plugins: ReadonlyArray<Pick<Plugin, 'id' | 'plays'>>
+}
 
 /** Component names for what is a definition in a plugin today. These are no components of the library yet. */
 export const PLANT = { is: 'pwr-4-loop', model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 4 } } }
@@ -38,27 +39,24 @@ const lonLat = ([lon, lat]: [number, number]) => ({ lon, lat })
 const short = (plugin: string, ref: string) => { if (!ref.startsWith(`${plugin}.`)) throw new Error(`${ref} is not ${plugin}'s`); return ref.slice(plugin.length + 1) }
 const keyed = <T extends Raw>(list: readonly T[] | undefined, key = 'id'): Record<string, Omit<T, string>> => Object.fromEntries((list ?? []).map(({ [key]: id, ...rest }) => [id, rest])) as never
 
-/** What a cue may do that the form has no place for yet, though World plays it: refused, never dropped. */
-const UNHELD_ACTS: Readonly<Record<string, string>> = {
-  hide_guidance: 'hiding a text said earlier (hide_guidance)',
-  highlight_objects: 'highlighting things on the map (highlight_objects)',
-  clear_highlights: 'clearing highlights on the map (clear_highlights)',
-  emit_signal: 'a signal the scene sends (emit_signal)',
+/** The one plugin that plays a part of this component, or none; two that would are refused, naming them. */
+const playerOf = (given: FormGiven, is: string) => {
+  const found = player(given.library, is, given.plugins)
+  if (found !== undefined && 'finding' in found) throw new Error(found.finding.text)
+  return found
 }
 
-/** What the form has no place for yet, though World reads it: refused, never dropped. */
-function unheld(s: Raw): string | undefined {
-  const restricted = s.agentRestrictions
-  if ((restricted?.operationIds?.length ?? 0) + (restricted?.objects?.length ?? 0) > 0) return 'AI restrictions set in the scene have no place yet'
-  if (s.view?.rail?.sections?.length) return 'the layout of the list beside the map (view.rail) has no place yet'
-  if (s.view?.map?.hiddenLayers?.length) return 'map layers hidden at the start (view.map.hiddenLayers) have no place yet'
-  if (Object.keys(s.world?.environment ?? {}).length) return 'a description of the world around the scene (world.environment) has no place yet'
-  return undefined
+/** The component of an item of a plugin that plays roles: the one component of the role it calls that item's type by. */
+function playedComponent(given: FormGiven, plugin: Pick<Plugin, 'id' | 'plays'>, item: string, type: string): string {
+  const roles = Object.entries(plugin.plays ?? {}).filter(([, word]) => word.as === type).map(([role]) => role)
+  if (roles.length !== 1) throw new Error(`${item}: ${plugin.id} calls ${roles.length === 0 ? 'no role it plays' : `the roles ${roles.join(', ')}`} "${type}"`)
+  const role = roles[0]!, of = [...given.library.comps.values()].filter(c => lineage(given.library, c).some(x => x.roles.includes(role))).map(c => c.id)
+  if (of.length !== 1) throw new Error(`${item}: ${of.length === 0 ? 'no component' : `the components ${of.join(', ')}`} of the role ${role}; one is needed`)
+  if (playerOf(given, of[0]!)?.player.id !== plugin.id) throw new Error(`${item}: ${of[0]} is not played by ${plugin.id} alone`)
+  return of[0]!
 }
 
-export function toScene(s: Raw, library: ThingLibrary = WORLD_THINGS): { scene: Scene; beside: Beside } {
-  const refused = unheld(s)
-  if (refused) throw new Error(refused)
+export function toScene(s: Raw, given: FormGiven): { arranged: Scene; texts: Texts } {
   const parts: Record<string, Raw> = {}, types: Record<string, Kept> = {}, rules: Record<string, Settings> = {}, records: Record<string, Value> = {}
   const conditions: Raw = { date: s.world.startsAt }, kept = (type: string) => types[type + HERE] ? type + HERE : type
   const pack = (id: string) => s.packs.find((p: Raw) => p.id === id)
@@ -68,7 +66,7 @@ export function toScene(s: Raw, library: ThingLibrary = WORLD_THINGS): { scene: 
     if (is === undefined) throw new Error(`${id}: a type of the scene's own, made from no component of the library, has no place yet`)
     if (id !== is || Object.keys(set).length) types[id === is ? id + HERE : id] = { is, ...some('set', set) }
   }
-  for (const { id, label, ...set } of taskTemplates) types[id] = { is: CALL, label, ...some('set', set) }
+  for (const { id, label, ...set } of taskTemplates) types[id === CALL ? id + HERE : id] = { is: CALL, label, ...some('set', set) }
   Object.assign(rules, some('einsatz', fieldwork))
   const { atmosphere, surface, ...weather } = pack('weather')?.config ?? {}
   if (atmosphere || surface) conditions.weather = { ...(atmosphere && { atmosphere }), ...(surface && { surface }) }
@@ -78,31 +76,31 @@ export function toScene(s: Raw, library: ThingLibrary = WORLD_THINGS): { scene: 
   for (const p of s.packs) {
     if (p.recording) records[p.id] = p.recording
     if (p.runtime) throw new Error(`${p.id}: a choice of runtime has no place`)
-    if (library.plugins.includes(p.id)) {
+    const plays = given.plugins.find(plugin => plugin.id === p.id && plugin.plays !== undefined)
+    if (plays !== undefined) {
       rules[p.id] = p.config ?? {}
       for (const { type, id, label, position, ...set } of p.items ?? []) {
         const placed = Array.isArray(position) && position.length === 2 && position.every(Number.isFinite)
-        parts[id] = { is: `${p.id}.${type}`, label, ...(placed && { at: lonLat(position as [number, number]) }), ...some('set', placed || position === undefined ? set : { position, ...set }) }
+        parts[id] = { is: playedComponent(given, plays, id, type), label, ...(placed && { at: lonLat(position as [number, number]) }), ...some('set', placed || position === undefined ? set : { position, ...set }) }
       }
       continue
     }
     if (!['einsatz', 'weather', 'situation-monitor'].includes(p.id) && Object.keys(p.config ?? {}).length) throw new Error(`${p.id}: its config has no place`)
     for (const { type, id, label, ...x } of p.items ?? []) {
-      if (x.context !== undefined) throw new Error(`${id}: an item's context has no place yet`)
       const put = (is: string, at: Raw | undefined, set: Raw) => { parts[id] = { is, label, ...(at && { at }), ...some('set', set) } }
       if (type === 'plant') {
         const { location, model, operatingPoint, automation, coolingWater, ...rest } = x
         if (!same(model, PLANT.model)) throw new Error(`${id}: another plant`)
-        const how = short(p.id, automation.ref)
-        put(PLANT.is, lonLat(location), { start: short(p.id, operatingPoint.ref), ...(how !== STANDARD && { automation: how }), ...(coolingWater && { 'cooling-water': coolingWater }), ...rest })
+        const how = short(p.id, automation.ref), { ref: start, ...overrides } = operatingPoint
+        put(PLANT.is, lonLat(location), { start: short(p.id, start), ...some('start-overrides', overrides), ...(how !== STANDARD && { automation: how }), ...(coolingWater && { 'cooling-water': coolingWater }), ...rest })
       } else if (type === 'grid') {
-        const { location, model, operatingPoint, automation, ...rest } = x, is = Object.keys(GRIDS).find(k => GRIDS[k] === model.ref)
+        const { location, model, operatingPoint: { ref: start, ...overrides }, automation, ...rest } = x, is = Object.keys(GRIDS).find(k => GRIDS[k] === model.ref)
         if (!is) throw new Error(`${id}: another grid`)
-        put(is, lonLat(location), { start: short(p.id, operatingPoint.ref), automation: short(p.id, automation.ref), ...rest })
+        put(is, lonLat(location), { start: short(p.id, start), ...some('start-overrides', overrides), automation: short(p.id, automation.ref), ...rest })
       } else if (type === 'weather_area') { const { center, ...set } = x; put(AREA, lonLat(center), set) }
       else if (type === 'weather_probe') { const { point, ...set } = x; put(PROBE, lonLat(point), set) }
       else if (type === 'unit') { const { unitType, position, properties, ...set } = x; put(kept(unitType), lonLat(position), { ...set, ...properties }) }
-      else if (type === 'task') { const { template, position, ...set } = x; put(template, lonLat(position), set) }
+      else if (type === 'task') { const { template, position, ...set } = x; put(kept(template), lonLat(position), set) }
       else if (type !== 'site-layout') throw new Error(`no place for ${type}`)
     }
   }
@@ -119,18 +117,19 @@ export function toScene(s: Raw, library: ThingLibrary = WORLD_THINGS): { scene: 
     cue.actions.forEach((a: Raw, place: number) => {
       if (a.type === 'show_guidance') says.push({ event: cue.id, ...head, place, guidance: a.guidance })
       else if (a.type === 'invoke_capability') acts.push(toAct(a, `${cue.id}${cue.actions.length > 1 ? `-${place}` : ''}`, kept))
-      else throw new Error(`${cue.id}: ${UNHELD_ACTS[a.type] ?? a.type} has no place yet`)
+      else throw new Error(`${cue.id}: ${a.type} has no place`)
     })
     if (acts.length) events[cue.id] = { ...head, do: acts }
   }
-  const roles = { ...keyed(s.roles), ...Object.fromEntries((s.rolePresets ?? []).map((r: Raw) => [r.id, { label: r.label, plays: r.roles }])) }
+  // Without sides every role sees everything, which the form says.
+  const roles = { ...keyed(s.roles?.map((r: Raw) => ({ ...r, sees: r.sees ?? 'all' }))), ...Object.fromEntries((s.rolePresets ?? []).map((r: Raw) => [r.id, { label: r.label, plays: r.roles }])) }
   const connections: Record<string, Link> = Object.fromEntries((s.connections ?? []).map((c: Raw) => [c.id, { a: { part: c.system.objectId, port: c.system.portId }, b: { part: c.network.objectId, port: c.network.portId }, by: c.type }]))
-  const scene = {
+  const arranged = {
     format: 'scene/1', id: s.id, label: s.title, ...(s.description && { about: s.description }), conditions, parts,
     ...some('connections', connections), ...some('types', types), ...some('roles', roles), ...some('sides', keyed(s.sides)),
     ...some('events', events), ...some('rules', rules), opens: { ...lonLat(s.view.map.center), zoom: s.view.map.zoom },
   } as unknown as Scene
-  return { scene, beside: { scene: s.id, ...(s.objectives?.length && { objectives: s.objectives }), ...(s.guide && { guide: s.guide }), ...(says.length && { says: says as never }), ...some('records', records) } }
+  return { arranged, texts: { ...(s.objectives?.length && { objectives: s.objectives }), ...(s.guide && { guide: s.guide }), ...(says.length && { says: says as never }), ...some('records', records) } }
 }
 
 /** What a capability does, said of the thing it does it to: a thing comes, its settings change, or it is told something. */
@@ -149,52 +148,53 @@ function toAct({ capabilityId, input }: Raw, name: string, kept: (t: string) => 
 
 const OF: Record<string, string> = { [PLANT.is]: 'process-plant', [CAMPUS]: 'physical-layout', [BUILDING]: 'physical-layout', [AREA]: 'weather', [PROBE]: 'weather', ...Object.fromEntries(Object.keys(GRIDS).map(k => [k, 'electric-grid'])) }
 /** The scenario a scene came from. A drawing is named by its id; the library gives its release when the scene begins. */
-export function toScenario(scene: Scene, beside: Beside, library: ThingLibrary = WORLD_THINGS): Raw {
+export function toScenario(scene: Scene, texts: Texts, given: FormGiven): Raw {
   const packs: Record<string, Raw> = {}, pack = (id: string) => packs[id] ??= { id, items: [] }
   const types = scene.types ?? {}, bare = (is: string) => is.endsWith(HERE) ? is.slice(0, -HERE.length) : is, isCall = (is: string) => types[is]?.is === CALL
   const at = (t: Thing) => { const a = t.at as { lon: number; lat: number }; return [a.lon, a.lat] }
   const layout = (id: string, t: Thing, members: Value) => pack('physical-layout').items.push({ type: 'site-layout', id, label: t.label, design: { id: t.is }, members, bearing: 0 })
   const used = new Set<string>(), unit = (is: string) => { used.add(is); return bare(is) }
-  const held = (is: string) => library.plugins.find(plugin => is.startsWith(`${plugin}.`))
   for (const [id, t] of Object.entries(scene.parts)) {
     const { ...set } = t.set as Raw ?? {}, plugin = OF[t.is] ?? 'einsatz', ref = (x: string) => ({ ref: `${plugin}.${x}` }), put = (x: Raw) => pack(plugin).items.push({ ...x, id, label: t.label })
-    const own = held(t.is)
-    if (own !== undefined) { pack(own).items.push({ type: t.is.slice(own.length + 1), id, label: t.label, ...(t.at && { position: at(t) }), ...set }); continue }
-    if (t.is === PLANT.is) { const { start, automation = STANDARD, 'cooling-water': coolingWater, ...rest } = set; put({ type: 'plant', location: at(t), model: PLANT.model, operatingPoint: ref(start), automation: ref(automation), ...(coolingWater && { coolingWater }), ...rest }) }
-    else if (GRIDS[t.is]) { const { start, automation, ...rest } = set; put({ type: 'grid', location: at(t), model: { ref: GRIDS[t.is] }, operatingPoint: ref(start), automation: ref(automation), ...rest }) }
+    const played = playerOf(given, t.is)
+    if (played !== undefined) { pack(played.player.id).items.push({ type: played.as, id, label: t.label, ...(t.at && { position: at(t) }), ...set }); continue }
+    if (t.is === PLANT.is) { const { start, 'start-overrides': overrides, automation = STANDARD, 'cooling-water': coolingWater, ...rest } = set; put({ type: 'plant', location: at(t), model: PLANT.model, operatingPoint: { ...ref(start), ...overrides }, automation: ref(automation), ...(coolingWater && { coolingWater }), ...rest }) }
+    else if (GRIDS[t.is]) { const { start, 'start-overrides': overrides, automation, ...rest } = set; put({ type: 'grid', location: at(t), model: { ref: GRIDS[t.is] }, operatingPoint: { ...ref(start), ...overrides }, automation: ref(automation), ...rest }) }
     else if (t.is === AREA) put({ type: 'weather_area', center: at(t), ...set })
     else if (t.is === PROBE) put({ type: 'weather_probe', point: at(t), ...set })
     else if (plugin === 'physical-layout') layout(id, t, Object.fromEntries(Object.entries(set.joins as Record<string, { to: string }>).map(([k, x]) => [k, x.to])))
-    else if (isCall(t.is)) put({ type: 'task', template: t.is, position: at(t), ...set })
+    else if (isCall(t.is)) put({ type: 'task', template: bare(t.is), position: at(t), ...set })
     else { const { side, group, base, ...properties } = set; put({ type: 'unit', unitType: unit(t.is), position: at(t), ...(side && { side }), ...(group && { group }), ...(base && { base }), ...some('properties', properties) }) }
     for (const [inner, x] of Object.entries(t.parts ?? {})) layout(inner, x, { unit: id })
   }
   const cues = new Map<string, Raw>(), cue = (id: string, at: number, label?: string) => { if (!cues.has(id)) cues.set(id, { id, at: { kind: 'after_scenario_start', seconds: at }, ...(label !== undefined && { title: label }), actions: [] }); return cues.get(id)! }
-  for (const [id, e] of Object.entries(scene.events ?? {})) cue(id, e.at, e.label).actions.push(...e.do.map(a => fromAct(a, is => OF[scene.parts[is]?.is ?? ''] ?? 'einsatz', isCall, unit)))
-  for (const x of beside.says ?? []) cue(x.event, x.at, x.label).actions.splice(x.place, 0, { type: 'show_guidance', guidance: x.guidance })
+  for (const [id, e] of Object.entries(scene.events ?? {})) cue(id, e.at, e.label).actions.push(...e.do.map(a => fromAct(a, is => OF[scene.parts[is]?.is ?? ''] ?? 'einsatz', isCall, unit, bare)))
+  for (const x of texts.says ?? []) cue(x.event, x.at, x.label).actions.splice(x.place, 0, { type: 'show_guidance', guidance: x.guidance })
   const rules = scene.rules as Raw ?? {}, weather = scene.conditions.weather as Raw | undefined
   if (weather || rules.weather) pack('weather').config = { ...rules.weather, ...weather }
   if (rules['situation-monitor']) pack('situation-monitor').config = rules['situation-monitor']
   for (const id of Object.keys(rules)) pack(id)
-  for (const id of library.plugins) if (rules[id] !== undefined) pack(id).config = rules[id]
+  for (const { id, plays } of given.plugins) if (plays !== undefined && rules[id] !== undefined) pack(id).config = rules[id]
   if (packs.einsatz) {
     const own = Object.entries(types).filter(([, k]) => k.is !== CALL).map(([id, k]) => ({ id: bare(id), is: k.is, ...k.set as Raw }))
-    packs.einsatz.config = { ...rules.einsatz, unitTypes: [...own, ...[...used].filter(is => !types[is]).map(is => ({ id: is, is }))], taskTemplates: Object.entries(types).filter(([, k]) => k.is === CALL).map(([id, k]) => ({ id, label: k.label, ...k.set as Raw })) }
+    packs.einsatz.config = { ...rules.einsatz, unitTypes: [...own, ...[...used].filter(is => !types[is]).map(is => ({ id: is, is }))], taskTemplates: Object.entries(types).filter(([, k]) => k.is === CALL).map(([id, k]) => ({ id: bare(id), label: k.label, ...k.set as Raw })) }
   }
-  for (const [id, r] of Object.entries(beside.records ?? {})) pack(id).recording = r
+  for (const [id, r] of Object.entries(texts.records ?? {})) pack(id).recording = r
   const chosen = (f: (r: Role) => boolean) => Object.fromEntries(Object.entries(scene.roles ?? {}).filter(([, r]) => f(r)))
   const list = (x: object | undefined): Raw[] => Object.entries(x ?? {}).map(([id, v]) => ({ id, ...v as Raw }))
+  // Without sides a role sees everything and World's words say nothing of it.
+  const seen = (r: Raw): Raw => { if (scene.sides !== undefined || r.sees !== 'all') return r; const { sees: _, ...rest } = r; return rest }
   return {
-    id: scene.id, title: scene.label, ...(scene.about && { description: scene.about }), objectives: beside.objectives ?? [],
-    ...some('roles', list(chosen(r => r.plays === undefined))), ...some('rolePresets', list(chosen(r => r.plays !== undefined)).map(({ plays, ...r }) => ({ ...r, roles: plays }))), ...(scene.sides && { sides: list(scene.sides) }),
+    id: scene.id, title: scene.label, ...(scene.about && { description: scene.about }), objectives: texts.objectives ?? [],
+    ...some('roles', list(chosen(r => r.plays === undefined)).map(seen)), ...some('rolePresets', list(chosen(r => r.plays !== undefined)).map(({ plays, ...r }) => ({ ...r, roles: plays }))), ...(scene.sides && { sides: list(scene.sides) }),
     packs: Object.values(packs), world: { startsAt: scene.conditions.date }, view: { map: { center: [scene.opens!.lon, scene.opens!.lat], zoom: scene.opens!.zoom } },
     ...(scene.connections && { connections: Object.entries(scene.connections).map(([id, c]) => ({ id, type: c.by, system: { objectId: c.a.part, portId: c.a.port }, network: { objectId: c.b.part, portId: c.b.port } })) }),
-    ...(cues.size && { timeline: { cues: [...cues.values()].sort((a, b) => a.at.seconds - b.at.seconds) } }), ...(beside.guide ? { guide: beside.guide } : {}),
+    ...(cues.size && { timeline: { cues: [...cues.values()].sort((a, b) => a.at.seconds - b.at.seconds) } }), ...(texts.guide ? { guide: texts.guide } : {}),
   }
 }
-function fromAct(a: Act, plugin: (thing: string) => string, isCall: (is: string) => boolean, unit: (is: string) => string): Raw {
+function fromAct(a: Act, plugin: (thing: string) => string, isCall: (is: string) => boolean, unit: (is: string) => string, bare: (is: string) => string): Raw {
   const does = (capabilityId: string, input: Raw) => ({ type: 'invoke_capability', capabilityId, input })
-  if ('add' in a) { const t = Object.values(a.add)[0]!, { lon, lat } = t.at as { lon: number; lat: number }, rest = { ...(t.label && { label: t.label }), at: { type: 'Point', coordinates: [lon, lat] }, ...t.set as Raw }; return isCall(t.is) ? does('world.einsatz.task.create', { template: t.is, ...rest }) : does('world.einsatz.unit.create', { type: unit(t.is), ...rest }) }
+  if ('add' in a) { const t = Object.values(a.add)[0]!, { lon, lat } = t.at as { lon: number; lat: number }, rest = { ...(t.label && { label: t.label }), at: { type: 'Point', coordinates: [lon, lat] }, ...t.set as Raw }; return isCall(t.is) ? does('world.einsatz.task.create', { template: bare(t.is), ...rest }) : does('world.einsatz.unit.create', { type: unit(t.is), ...rest }) }
   if ('alter' in a) { const [id, { set = {} }] = Object.entries(a.alter)[0]!; if (plugin(id) === 'einsatz') return does('world.einsatz.site.set', { siteId: id, ...set }); const [path, value] = Object.entries(set)[0]!; return does('world.process-plant.control.write', { plantId: id, path, value }) }
   if (!('tell' in a)) throw new Error('no capability does this yet')
   const p = a.to ? plugin(a.to) : a.by!

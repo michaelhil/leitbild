@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { actorIdSchema, geoPointFromLonLat, objectContextSchema } from '../src/core/model/index.ts'
+import { actorIdSchema, geoPointFromLonLat } from '../src/core/model/index.ts'
 import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
@@ -29,17 +29,6 @@ const withRegistry = async (testBody: (registry: ReturnType<typeof createSimulat
   try { await testBody(registry) }
   finally { for (const run of registry.list()) await registry.close(run.id); await rm(dataDir, { recursive: true, force: true }) }
 }
-
-test('Scenario AI restrictions compile as the initial Run policy without Pack-specific structure', async () => {
-  const source = definition()
-  source.packs[0]!.items = [{ type: 'unit', id: 'unit:restricted' as never, label: 'Restricted unit', position: [11.4, 59.1], ...unitSettings }]
-  source.agentRestrictions = {
-    operationIds: ['world.simulation-run.inspect'],
-    objects: [{ objectId: 'unit:restricted' as never, deny: ['change'] }],
-  }
-  const compiled = await compileScenarioDefinition(source, testPacks, { routing: createDirectRoutingAdapter() })
-  expect(compiled.agentRestrictions).toEqual(source.agentRestrictions)
-})
 
 test('five runtime Packs share one paused startup clock and retain static layouts through controls and restart', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-shared-clock-'))
@@ -119,15 +108,14 @@ test('save/preview reject unknown runtime, profile, command and missing conditio
   expect(await registry.listKnown()).toEqual([])
 }))
 
-test('forward asset references are independent of item order and core context survives strict Pack parsing', async () => {
+test('forward asset references are independent of item order', async () => {
   const source = definition()
   source.packs[0]!.items = [
-    { type: 'unit', id: 'unit:forward' as never, label: 'Forward', atObject: 'site:later', ...unitSettings, context: objectContextSchema.parse({ schemaVersion: 1 }) },
+    { type: 'unit', id: 'unit:forward' as never, label: 'Forward', atObject: 'site:later', ...unitSettings },
     { type: 'site', id: 'site:later' as never, label: 'Later site', position: [11.4, 59.1] },
   ]
   const compiled = await compileScenarioDefinition(source, testPacks, { routing: createDirectRoutingAdapter() })
   const unit = compiled.initialObjects.find(object => object.id === 'unit:forward')!
-  expect(unit.context?.schemaVersion).toBe(1)
   expect(unit.spatial.position?.point).toEqual(geoPointFromLonLat(11.4, 59.1))
   source.packs[0]!.items.pop()
   await expect(compileScenarioDefinition(source, testPacks, { routing: createDirectRoutingAdapter() })).rejects.toThrow('site:later')

@@ -16,7 +16,7 @@ import { observationProviderFor } from '../src/features/displays/observation/por
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
-import { TEST_THINGS } from './fixtures/form-library.ts'
+import { asTested } from './fixtures/form-library.ts'
 
 guardPlantTests()
 
@@ -36,10 +36,10 @@ describe('T12: observation coverage on the four-unit Halden', () => {
   for (const [scenarioId, packs] of [['halden-power-complex', ['process-plant', 'electric-grid', 'weather']], ['halden-offsite-power-restoration', ['process-plant', 'electric-grid']], [integrated.id, ['process-plant', 'electric-grid', 'weather']]] as const) test(`${scenarioId}: core quantities and codes, unique labels, one electric power`, async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-coverage-'))
     const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
-      dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [...builtinScenarioDefinitions, integrated], things: TEST_THINGS,
+      dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [...builtinScenarioDefinitions, integrated],
       compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
-      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
+      scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }),
     })
     cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
     const run = await registry.create({ scenarioId })

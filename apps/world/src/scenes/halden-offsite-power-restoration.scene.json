@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "halden-offsite-power-restoration",
     "label": "Halden: loss of offsite power",
@@ -218,8 +218,7 @@
       "zoom": 9.5
     }
   },
-  "beside": {
-    "scene": "halden-offsite-power-restoration",
+  "told": {
     "objectives": [
       "Before the fault, note the export of the four unit bays, the switchyard voltage and the loading of the Hasle and Tegneby circuits and the NO1 corridors (connection-points.list, power-flow.snapshot).",
       "When the switchyard is isolated, confirm that its bays are de-energised (no voltage, no frequency) and that the Plants report loss of offsite power; follow the island frequency, the LFDD stages that operate and the reserves.",
@@ -459,6 +458,7 @@
       "electric-grid": {
         "profileId": "operations"
       }
-    }
+    },
+    "version": 0
   }
 }

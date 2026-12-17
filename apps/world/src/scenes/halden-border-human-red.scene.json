@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "halden-border-human-red",
     "label": "Halden border — Red played by a person",
@@ -1994,8 +1994,7 @@
       "zoom": 11.5
     }
   },
-  "beside": {
-    "scene": "halden-border-human-red",
+  "told": {
     "objectives": [
       "Blue: dispatch every call, all closed by 30:00, and reach C-17 Bakke, the 22:30 top-priority call, within six minutes.",
       "Blue: hold Objective KNUT, so Red never completes an Attack call.",
@@ -2180,6 +2179,7 @@
           }
         }
       ]
-    }
+    },
+    "version": 0
   }
 }

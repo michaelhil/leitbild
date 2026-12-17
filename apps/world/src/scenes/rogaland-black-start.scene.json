@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "rogaland-black-start",
     "label": "Regional blackout and black start · Sør-Rogaland",
@@ -49,8 +49,7 @@
       "zoom": 9
     }
   },
-  "beside": {
-    "scene": "rogaland-black-start",
+  "told": {
     "objectives": [
       "Confirm the blackout: the region's island is de-energised, its units are tripped and its demand is out, while the main grid stays live (islands.list, assets.search with the island id).",
       "Prepare the black start: reset Lysebotn I's trip and disconnect the region's demand with emergency shedding (shed-load with emergency: true), leaving a starting block of about 45 MW in Ryfylke and Gjesdal (Forsand, Dalen, Jøssang, Nye Veland, Nye Hjelmeland and the Fagrafjell 132 kV bus) for Lysebotn I's 36 MW minimum stable output. A unit that is not black-start capable cannot start in the dead island.",
@@ -186,6 +185,7 @@
       "electric-grid": {
         "profileId": "operations"
       }
-    }
+    },
+    "version": 0
   }
 }

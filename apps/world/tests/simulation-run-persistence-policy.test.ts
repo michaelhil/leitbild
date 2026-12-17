@@ -15,7 +15,7 @@ import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 
 const simulationRunId = 'run-persistence-policy-test' as SimulationRunId
 const objectId = 'object:test-mobile' as ObjectId
-const testScenario = { id: 'scenario:test-persistence', startsAt: nowIso(), agentRestrictions: { operationIds: [], objects: [] } }
+const testScenario = { id: 'scenario:test-persistence', startsAt: nowIso() }
 
 const makeObject = (config?: {
   readonly point?: ReturnType<typeof geoPointFromLonLat>
@@ -200,7 +200,7 @@ describe('simulation run persistence policy', () => {
     } }
     const runtimeConnection = throughHub ? await createRuntimeHub([{
       id: 'test-runtime', packId: 'packId:test', version: '1', clock: 'none', capabilities: [], connect: async () => observer,
-    }]).connect({ simulationRunId, scenario: { scenarioId: testScenario.id, runtimeIds: ['test-runtime'], connections: [], initialObjects: [makeObject()], world: { startsAt: testScenario.startsAt, environment: {} }, runtimeConfig: {} } }) : observer
+    }]).connect({ simulationRunId, scenario: { scenarioId: testScenario.id, runtimeIds: ['test-runtime'], connections: [], initialObjects: [makeObject()], world: { startsAt: testScenario.startsAt }, runtimeConfig: {} } }) : observer
     const runtime = await createSimulationRunRuntime({ id: simulationRunId, scenario: testScenario, runtimeConnection,
       runtimeCapabilities: worldCoreCapabilities.map(capability => ({ packId: 'world', runtimeId: 'world.core', capability })),
       eventLog: journal, snapshotStore: snapshots,

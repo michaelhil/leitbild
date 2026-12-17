@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { agentRestrictionsAreEmpty, agentRestrictionsInRoleRunMessage, agentRestrictionsSchema, electricalConnectionSpecSchema, idSchema, objectContextSchema, objectIdSchema, roleDeclarationIssues, scenarioRecordingSelectionSchema, scenarioRolePresetSchema, scenarioRoleSchema, scenarioSideSchema } from '../model/index.ts'
+import { electricalConnectionSpecSchema, idSchema, objectIdSchema, roleDeclarationIssues, scenarioRecordingSelectionSchema, scenarioRolePresetSchema, scenarioRoleSchema, scenarioSideSchema } from '../model/index.ts'
 import { issueParams, scenarioTimelineSchema } from '../model/scenario.ts'
 import { guideDefinitionSchema } from '../guides/model.ts'
 
@@ -8,74 +8,57 @@ const lonLatSchema = z.tuple([
   z.number().finite().min(-90).max(90),
 ])
 
+/** A word a scene does not hold, named with its place: the same sentence for every table of the definition and for a
+ *  plugin's item (compiler.ts). */
+export const noPlaceFor = (path: ReadonlyArray<PropertyKey>, keys: ReadonlyArray<string>): string =>
+  `${keys.map(key => [...path, key].map(String).join('.')).join(', ')}: the form has no place for it`
+const noPlace = { error: (issue: z.core.$ZodRawIssue) =>
+  issue.code === 'unrecognized_keys' ? noPlaceFor(issue.path ?? [], issue.keys) : undefined }
+
+/** An item: its plugin's own fields pass here, and its plugin's strict item schema checks them when the scene compiles. */
 const scenarioItemSchema = z.object({
   type: z.string().min(1),
   id: objectIdSchema,
   label: z.string().min(1),
-  context: objectContextSchema.optional(),
 }).passthrough()
-const startingMapViewSchema = z.object({
-  center: lonLatSchema,
-  zoom: z.number().finite().min(0).max(24),
-  hiddenLayers: z.array(z.string().min(1)).default([]),
-}).strict()
 
-const startingRailSectionSchema = z.object({
-  categoryId: idSchema,
-  visible: z.boolean().default(true),
-  collapsed: z.boolean().default(false),
-  visibleFields: z.array(idSchema).default([]),
-}).strict()
+const scenarioViewSchema = z.strictObject({
+  map: z.strictObject({
+    center: lonLatSchema,
+    zoom: z.number().finite().min(0).max(24),
+  }, noPlace),
+}, noPlace)
 
-const startingRailViewSchema = z.object({
-  sections: z.array(startingRailSectionSchema).default([]),
-}).strict()
-
-const scenarioViewSchema = z.object({
-  map: startingMapViewSchema,
-  rail: startingRailViewSchema.optional(),
-}).strict()
-
-const scenarioPackSelectionSchema = z.object({
+const scenarioPackSelectionSchema = z.strictObject({
   id: idSchema,
   runtime: idSchema.optional(),
   config: z.unknown().default({}),
   items: z.array(scenarioItemSchema).default([]),
   recording: scenarioRecordingSelectionSchema.omit({ packId: true }).optional(),
-}).strict()
+}, noPlace)
 
-export const scenarioDefinitionSchema = z.object({
+export const scenarioDefinitionSchema = z.strictObject({
   id: idSchema,
   title: z.string().min(1),
   description: z.string().min(1).optional(),
   objectives: z.array(z.string().min(1)).default([]),
-  agentRestrictions: agentRestrictionsSchema.default({ operationIds: [], objects: [] }),
   /** Play perspectives; a Scenario without them runs in open mode. */
   roles: z.array(scenarioRoleSchema).min(1).optional(),
   rolePresets: z.array(scenarioRolePresetSchema).min(1).optional(),
   /** Visibility keys: what each role sees. Needs roles; without sides every role sees everything. */
   sides: z.array(scenarioSideSchema).min(1).optional(),
   packs: z.array(scenarioPackSelectionSchema).min(1),
-  world: z.object({
+  world: z.strictObject({
     startsAt: z.string().datetime(),
-    environment: z.record(z.string(), z.unknown()).default({}),
-  }).strict(),
+  }, noPlace),
   view: scenarioViewSchema,
   connections: z.array(electricalConnectionSpecSchema).default([]),
   timeline: scenarioTimelineSchema.optional(),
   guide: guideDefinitionSchema.optional(),
-}).strict().superRefine((source, ctx) => {
-  const checkIds = (values: ReadonlyArray<string>, path: Array<string | number>) => {
-    const seen = new Set<string>()
-    values.forEach((id, index) => { if (seen.has(id)) ctx.addIssue({ code: 'custom', path: [...path, index], message: `duplicate id: ${id}` }); seen.add(id) })
-  }
-  checkIds(source.view.rail?.sections.map(section => section.categoryId) ?? [], ['view', 'rail', 'sections'])
+}, noPlace).superRefine((source, ctx) => {
   // A preset may name a role a Pack derives; compile checks every member against the merged roles.
   for (const issue of roleDeclarationIssues(source.roles, source.rolePresets, source.sides, 'declared')) {
     ctx.addIssue({ code: 'custom', path: [...issue.path], message: issue.message, ...issueParams(issue) })
-  }
-  if (source.roles !== undefined && !agentRestrictionsAreEmpty(source.agentRestrictions)) {
-    ctx.addIssue({ code: 'custom', path: ['agentRestrictions'], message: agentRestrictionsInRoleRunMessage, params: { code: 'agent_restrictions_in_role_run' } })
   }
   const packs = new Set<string>()
   const items = new Set<string>()

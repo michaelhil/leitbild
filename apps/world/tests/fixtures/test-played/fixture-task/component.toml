@@ -1,0 +1,7 @@
+label = "Fixture task"
+roles = ["fixture-task"]
+
+[origin]
+made = "generated"
+class = "decided"
+evidence = "Test component: a task of the fixture plugin, which the tests' scenes name like any library thing. Its plugin says what it calls it."

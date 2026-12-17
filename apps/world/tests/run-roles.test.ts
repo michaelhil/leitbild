@@ -88,14 +88,12 @@ describe('Scenario roles', () => {
     expect(refused({ ...openRunDefinition, rolePresets: declaredPresets })).toContain('Role presets need declared roles')
   })
 
-  test('a role Definition refuses AI restrictions', () => {
-    const result = scenarioDefinitionSchema.safeParse({ ...roleRunDefinition, agentRestrictions: { operationIds: ['world.fixture.assign'] } })
-    expect(result.success).toBe(false)
-    const issue = issueOf(result.error)
-    expect(issue.params?.code).toBe('agent_restrictions_in_role_run')
-    expect(issue.message.startsWith('agent_restrictions_in_role_run:')).toBe(true)
-    // Empty restrictions are what every Definition carries by default.
-    expect(scenarioDefinitionSchema.safeParse({ ...roleRunDefinition, agentRestrictions: { operationIds: [], objects: [] } }).success).toBe(true)
+  test('a Definition has no place for AI restrictions, empty or not', () => {
+    for (const agentRestrictions of [{ operationIds: ['world.fixture.assign'] }, { operationIds: [], objects: [] }]) {
+      const result = scenarioDefinitionSchema.safeParse({ ...roleRunDefinition, agentRestrictions })
+      expect(result.success).toBe(false)
+      expect(issueOf(result.error).message).toBe('agentRestrictions: the form has no place for it')
+    }
   })
 
   test('compiling a role Run refuses every Pack that is not role-aware', async () => {
@@ -321,7 +319,7 @@ describe('Role Run gates on World-direct REST', () => {
       const run = await registry.create({ scenarioId: 'open-run' })
       const joined = await callRoute<{ snapshot: { objects: unknown[]; scenario: Record<string, unknown> }; scenario: Record<string, unknown> }>(registry, runPath(run.id))
       expect(joined.status).toBe(200)
-      expect(Object.keys(joined.body.snapshot.scenario).sort()).toEqual(['agentRestrictions', 'highlightedObjectIds', 'scenarioId'])
+      expect(Object.keys(joined.body.snapshot.scenario).sort()).toEqual(['agentRestrictions', 'scenarioId'])
       expect('roles' in joined.body.scenario || 'rolePresets' in joined.body.scenario).toBe(false)
       const presence = await callRoute<Record<string, unknown>>(registry, runPath(run.id, '/presence'))
       expect(Object.keys(presence.body).sort()).toEqual(['displayEpoch', 'execution', 'loaded', 'simulationRunId', 'snapshotSeq', 'title'])

@@ -79,7 +79,6 @@ describe('the wire oracle on a sided fixture Run', () => {
     expect(einsatzIds(controller)).toHaveLength(5)
     // The opening's guidance names the public depot for all.
     for (const side of [red, blue]) {
-      expect(side.stores?.scenarioState?.highlightedObjectIds).toEqual([])
       expect(side.stores?.scenarioState?.guidance?.objectIds as ReadonlyArray<string> | undefined).toEqual([names.depot.id])
       expect(side.stores?.compiledScenario.initialObjects).toEqual([])
     }
@@ -344,7 +343,6 @@ describe('the wire oracle on a sided fixture Run', () => {
     expect(controller.roleIds).toEqual(['blue-lead'])
     expect(objectIds(controller)).toEqual(objectIds(blue))
     expect(einsatzIds(controller)).toEqual(einsatzIds(blue))
-    expect(controller.stores?.scenarioState?.highlightedObjectIds).toEqual([])
     expect(controller.stores?.compiledScenario.initialObjects).toEqual([])
     // A late message of the old epoch is dropped at the gate.
     const socket = controller.socket!
@@ -356,9 +354,9 @@ describe('the wire oracle on a sided fixture Run', () => {
     expect(sinceReady.length).toBeGreaterThan(1)
     expect(sinceReady.map(entry => entry.epoch)).toEqual(sinceReady.map(() => 2))
     await expectNoLeak(controller, 'blue', { http: marks.http, ws: readyIndex })
-    // A Definition with roles may not restrict AI.
+    // A Definition sets no AI restrictions.
     const restricted = scenarioDefinitionSchema.safeParse({ ...definition, agentRestrictions: { operationIds: [fixtureCommandIds.assign] } })
-    expect(restricted.success ? null : restricted.error.issues.map(issue => (issue as { readonly params?: { readonly code?: string } }).params?.code)).toContain('agent_restrictions_in_role_run')
+    expect(restricted.success ? null : restricted.error.issues.map(issue => issue.message)).toContain('agentRestrictions: the form has no place for it')
   })
 
   test('case 9: every request this script\'s side screens made reached an allow-listed route with their role set, other routes refuse a side view, and after a reset a side screen re-joins through the Run read', async () => {
@@ -443,7 +441,7 @@ describe('the wire oracle itself', () => {
 
   test('its scene\'s test components publish to exactly the sided fixture\'s unit types', () => {
     const plain = einsatzSidedSelection(nonce, einsatzCrews.blue, einsatzCrews.red)
-    const published = publishEinsatzConfig(ofTestComponents(plain).config, testDispatchLibrary) as { readonly unitTypes: ReadonlyArray<unknown> }
+    const published = publishEinsatzConfig(ofTestComponents(plain).config, testDispatchLibrary()) as { readonly unitTypes: ReadonlyArray<unknown> }
     const parsed = (type: unknown) => { const { 'expanded-from': _, ...rest } = unitTypeSchema.parse(type); return rest }
     expect(published.unitTypes.map(parsed)).toEqual(plain.config.unitTypes.map(parsed))
   })

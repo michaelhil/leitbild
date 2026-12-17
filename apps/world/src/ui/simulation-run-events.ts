@@ -22,9 +22,7 @@ export interface SimulationRunEventPayload {
   readonly actionIndex?: number
   readonly outcome?: string
   readonly guidance?: ScenarioGuidance
-  readonly guidanceId?: string
   readonly notification?: OperationalNotification
-  readonly objectIds?: ReadonlyArray<ObjectId>
   readonly result?: CommandResult
   readonly clock?: SimulationClockState
   /** A procedure Run's start, resume, close or driver change, read whole: the screen follows the Runs an AI agent works by them. */
@@ -160,9 +158,7 @@ const parseEventPayload = (value: unknown): SimulationRunEventPayload => {
     ...(typeof value.actionIndex === 'number' ? { actionIndex: value.actionIndex } : {}),
     ...(typeof value.outcome === 'string' ? { outcome: value.outcome } : {}),
     ...(isRecord(value.guidance) ? { guidance: value.guidance as unknown as ScenarioGuidance } : {}),
-    ...(typeof value.guidanceId === 'string' ? { guidanceId: value.guidanceId } : {}),
     ...(isRecord(value.notification) ? { notification: value.notification as unknown as OperationalNotification } : {}),
-    ...(Array.isArray(value.objectIds) ? { objectIds: value.objectIds.filter((objectId): objectId is ObjectId => typeof objectId === 'string') } : {}),
     ...(isRealtimeCommandResult(value.result) ? { result: value.result } : {}),
     ...(isRecord(value.clock) ? { clock: value.clock as unknown as SimulationClockState } : {}),
     ...(procedureRun === undefined ? {} : { procedureRun }),
@@ -311,12 +307,6 @@ const applyScenarioEvents = (
     if (event.type === 'scenario.guidance.shown' && event.guidance) {
       nextState = { ...current, guidance: event.guidance }
     }
-    if (event.type === 'scenario.guidance.hidden') {
-      if (event.guidanceId === undefined || current.guidance?.id === event.guidanceId) {
-        const { guidance: _guidance, ...withoutGuidance } = current
-        nextState = withoutGuidance
-      }
-    }
     if (event.type === 'notification.emitted' && event.notification) {
       nextState = {
         ...current,
@@ -328,17 +318,6 @@ const applyScenarioEvents = (
           dismissible: true,
           tone: 'update',
         },
-      }
-    }
-    if (event.type === 'scenario.objects.highlighted' && event.objectIds) {
-      nextState = { ...current, highlightedObjectIds: [...event.objectIds] }
-    }
-    if (event.type === 'scenario.highlights.cleared') {
-      nextState = {
-        ...current,
-        highlightedObjectIds: event.objectIds === undefined
-          ? []
-          : current.highlightedObjectIds.filter(objectId => !event.objectIds?.includes(objectId)),
       }
     }
   }

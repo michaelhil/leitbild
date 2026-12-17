@@ -29,7 +29,6 @@ import { compiledScenarioSideViewRules, executionStateSideViewRules, snapshotSid
 import { simulationRunStateSnapshotSchema } from '../src/core/simulation-runs/state-store.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { fixturePack, fixtureRuntimeId } from './fixtures/fixture-pack.ts'
-import { TEST_THINGS } from './fixtures/form-library.ts'
 import { createFixturePackRuntimeAdapter, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import {
   compileWithRolePacks,
@@ -119,8 +118,8 @@ describe('Scenario sides and what each role sees', () => {
     expect(refusedDefinition(withoutRoles).map(issue => issue.message)).toContain('Sides need declared roles: a side is what a role sees')
     // Without sides every role sees everything, so sees has nothing to say.
     expect(refusedDefinition({ ...unsided, roles: sidedRoles })[0]!.message).toContain('declares no sides')
-    // AI restrictions stay refused in a sided Run, as in every role Run.
-    expect(refusedDefinition({ ...sided, agentRestrictions: { operationIds: ['world.fixture.assign'] } })).toContainEqual(expect.objectContaining({ code: 'agent_restrictions_in_role_run' }))
+    // A scene sets no AI restrictions, sided or not.
+    expect(refusedDefinition({ ...sided, agentRestrictions: { operationIds: ['world.fixture.assign'] } })).toContainEqual(expect.objectContaining({ message: 'agentRestrictions: the form has no place for it' }))
   })
 
   test('a screen\'s view is the union of its roles\' sees, and any truth role makes it a truth view', () => {
@@ -241,13 +240,16 @@ describe('object and event audience in a sided Run', () => {
     expect(visible({ type: 'object.deleted', objectId: names.redUnit.id, audience: ['red'] }, ['red'])).toBe(true)
     // A deletion without an audience reaches no side, whatever the object was.
     expect(visible({ type: 'object.deleted', objectId: names.redUnit.id }, ['red', 'blue'])).toBe(false)
-    for (const type of ['clock.updated', 'simulationRun.reset', 'scenario.guidance.shown', 'scenario.guidance.hidden']) {
+    for (const type of ['clock.updated', 'simulationRun.reset', 'scenario.guidance.shown']) {
       expect({ type, reach: eventReach(event({ type }), audienceOf).kind }).toEqual({ type, reach: 'public' })
     }
-    for (const type of ['command.issued', 'command.result', 'interaction.signal.received', 'notification.emitted', 'scenario.cue.started', 'scenario.objects.highlighted', 'scenario.highlights.cleared', 'scenario.agent-restrictions.set', 'procedure.run.started', 'procedure.observation.updated']) {
+    for (const type of ['command.issued', 'command.result', 'interaction.signal.received', 'notification.emitted', 'scenario.cue.started', 'scenario.agent-restrictions.set', 'procedure.run.started', 'procedure.observation.updated']) {
       expect({ type, visible: visible({ type }, ['red', 'blue']) }).toEqual({ type, visible: false })
       expect(eventVisibleTo(event({ type }), 'all', audienceOf)).toBe(true)
     }
+    // A type the filter does not know reaches no side: it is refused, so removing a type never widens what a side sees.
+    for (const type of ['scenario.objects.highlighted', 'scenario.guidance.hidden', 'a.new.event'])
+      expect(() => visible({ type }, ['red', 'blue'])).toThrow(`Unclassified Simulation Run event: ${type}`)
   })
 })
 
@@ -278,9 +280,8 @@ describe('side views on World-direct routes', () => {
         scenarioId: 'sided-run',
         agentRestrictions: { operationIds: [], objects: [], revision: 0 },
         guidance: expect.objectContaining({ id: 'brief', objectIds: [names.depot.id] }),
-        highlightedObjectIds: [],
       })
-      expect(red.body.scenario).toMatchObject({ id: 'sided-run', roles: [...sidedRoles], sides: [...sides], initialObjects: [], connections: [], agentRestrictions: { operationIds: [], objects: [] } })
+      expect(red.body.scenario).toMatchObject({ id: 'sided-run', roles: [...sidedRoles], sides: [...sides], initialObjects: [], connections: [] })
       expect('timeline' in red.body.scenario).toBe(false)
       expect(JSON.stringify(red.body)).not.toContain(names.blueUnit.id)
       expect(JSON.stringify(red.body)).not.toContain(names.hidden.id)
@@ -337,7 +338,7 @@ describe('side views on World-direct routes', () => {
       workspaceId: newWorkspaceId(),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: [fixturePack] }),
       scenarioDefinitions: [scenarioDefinitionSchema.parse(sided)],
-      things: TEST_THINGS,
+     
       compileScenarioDefinition: source => compileWithRolePacks(source),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(roleRunPacks),
       runtimeAdapters: [createFixturePackRuntimeAdapter()],

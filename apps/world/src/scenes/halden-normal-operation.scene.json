@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "halden-normal-operation",
     "label": "Halden: normal operation",
@@ -256,8 +256,7 @@
       "zoom": 9.5
     }
   },
-  "beside": {
-    "scene": "halden-normal-operation",
+  "told": {
     "objectives": [
       "Walk through steady full-power operation: each unit's live display, the export of the four unit bays, the switchyard voltage and the loading of the Hasle and Tegneby circuits and the NO1 corridors (connection-points.list, power-flow.snapshot).",
       "Follow the grid frequency and the reserves in steady state; nothing in this Scenario is scheduled to disturb them.",
@@ -404,6 +403,7 @@
         "profileId": "probes",
         "intervalMs": 5000
       }
-    }
+    },
+    "version": 0
   }
 }

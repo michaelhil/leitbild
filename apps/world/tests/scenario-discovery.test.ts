@@ -2,8 +2,8 @@ import { describe,expect,test } from 'bun:test'
 import { mkdtemp,rm,writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { toScene } from '../src/core/scenes/form.ts'
-import { builtinScenarioDefinitions,discoverScenarioDefinitions } from '../src/scenarios/definitions.ts'
+import { storedSceneOf } from '../src/core/scenes/stored.ts'
+import { builtinScenarioDefinitions,discoverScenarioDefinitions,worldForm } from '../src/scenarios/definitions.ts'
 
 describe('bundled scenario discovery', () => {
   test('ships editable physical examples and one live Norway observation scenario', () => {
@@ -52,7 +52,7 @@ describe('bundled scenario discovery', () => {
     const directory = await mkdtemp(join(tmpdir(), 'leitbild-scenario-discovery-'))
     try {
       expect(discoverScenarioDefinitions(directory)).toEqual([])
-      const file = (id: string) => JSON.stringify(toScene({ ...builtinScenarioDefinitions[0]!, id }))
+      const file = (id: string) => JSON.stringify(storedSceneOf({ ...builtinScenarioDefinitions[0]!, id }, worldForm))
       await writeFile(join(directory, 'z.scene.json'), file('last'))
       await writeFile(join(directory, 'a.scene.json'), file('first'))
       expect(discoverScenarioDefinitions(directory).map(entry => entry.id)).toEqual(['first', 'last'])

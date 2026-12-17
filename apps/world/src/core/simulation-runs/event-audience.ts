@@ -34,7 +34,6 @@ export const eventReach = (
     case 'clock.updated':
     case 'simulationRun.reset':
     case 'scenario.guidance.shown':
-    case 'scenario.guidance.hidden':
       return publicReach
     case 'command.issued':
     case 'command.result':
@@ -43,8 +42,6 @@ export const eventReach = (
     case 'scenario.cue.started':
     case 'scenario.cue.action':
     case 'scenario.cue.finished':
-    case 'scenario.objects.highlighted':
-    case 'scenario.highlights.cleared':
     case 'scenario.agent-restrictions.set':
     case 'procedure.run.started':
     case 'procedure.step.updated':

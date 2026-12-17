@@ -36,7 +36,7 @@ const source = () => scenarioDefinitionSchema.parse({
     { id: 'physical-layout', config: {}, items: [layoutItem('layout:a', 'plant:a'), layoutItem('layout:b', 'plant:b')] },
     { id: 'process-plant', config: {}, items: [ownerItem('plant:a'), ownerItem('plant:b', [11.477, 59.085])] },
   ],
-  world: { startsAt: '2026-10-24T00:00:00.000Z', environment: {} },
+  world: { startsAt: '2026-10-24T00:00:00.000Z' },
   view: { map: { center: [11.47, 59.087], zoom: 16 } },
 })
 const compile = (value: unknown) => compileScenarioDefinition(value, packs, { routing: createDirectRoutingAdapter() })

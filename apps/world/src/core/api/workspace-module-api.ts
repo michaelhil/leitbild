@@ -842,7 +842,6 @@ const visibleChangeEvents = (
   return page.filter(event => {
     if (event.type === 'scenario.agent-restrictions.set') return false // Administrative subjects are not observation history.
     if (event.type === 'scenario.guidance.shown') return event.guidance.objectIds.every(id => !denied.has(id))
-    if (event.type === 'scenario.objects.highlighted' || event.type === 'scenario.highlights.cleared') return (event.objectIds ?? []).every(id => !denied.has(id))
     if (event.type === 'procedure.run.started') return !denied.has(event.run.scope.plantId)
     if (event.type === 'procedure.run.reset') return !denied.has(event.scope.plantId)
     if (event.type.startsWith('procedure.') && 'runId' in event) {
@@ -1200,7 +1199,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     descriptor: {
       id: 'world.simulation-run.agent-restrictions.read', moduleId: WORLD_MODULE_ID, kind: 'query',
       scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Read AI restrictions', description: 'Reads the current AI restrictions for this Run. Scenario restrictions are only the initial value; this current state is authoritative.',
+      title: 'Read AI restrictions', description: 'Reads the current AI restrictions for this Run. A Run begins open to AI; this current state is authoritative.',
       risk: 'read', idempotent: true, inputSchema: capabilityJsonSchema(emptyInputSchema), outputSchema: capabilityJsonSchema(agentRestrictionsStateSchema),
     },
     invoke: async (registry, invocation) => {

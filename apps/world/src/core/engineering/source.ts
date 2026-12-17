@@ -3,7 +3,7 @@ import { engineeringCaptureInputSchema, engineeringInputBasisSchema, engineering
 import { engineeringOwnerBasisSchema, engineeringOwnerOutputSchema } from '../../simulation/engineering-inputs.ts'
 import type { PackRuntimeQuery } from '../../simulation/protocol.ts'
 import type { ScenarioDefinition } from '../scenarios/definition.ts'
-import { builtinScenario } from '../../scenarios/definitions.ts'
+import { builtinScenario, worldForm } from '../../scenarios/definitions.ts'
 import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
 import type { SimulationRunId } from '../model/ids.ts'
 import type { SimulationRunStateSnapshot } from '../simulation-runs/state-store.ts'
@@ -25,7 +25,7 @@ const profiles = {
  * pump observations at the Run's own observed time,
  * not a private continuation. Presentation and the absolute clock origin do not
  * define that Plant configuration. Keep every other authored field, including
- * Pack/model/operating-point choices, environment, timeline, connections and
+ * Pack/model/operating-point choices, timeline, connections and
  * access scope. The receipt still binds the complete original compiled Scenario
  * digest and its own simulation time; no retained document is rewritten.
  */
@@ -44,7 +44,7 @@ export const engineeringSourceContext = async (registry: SimulationRunRegistry, 
   const snapshot = runtime.snapshot()
   const restrictions = snapshot.scenario?.agentRestrictions
   // Compared as both are stored: the profile's prepared scene read through the form, as a scene made from it is.
-  if (!arrangement || !Bun.deepEquals(engineeringConfiguration(arrangement, profile), engineeringConfiguration(arrangementOf(storedSceneOf(selected.definition)), profile)) || epoch === null || runtime.roles() !== null
+  if (!arrangement || !Bun.deepEquals(engineeringConfiguration(arrangement, profile), engineeringConfiguration(arrangementOf(storedSceneOf(selected.definition, worldForm), worldForm), profile)) || epoch === null || runtime.roles() !== null
     || subjectId !== selected.subjectId || !snapshot.objects.some(object => object.id === subjectId)
     || restrictions?.operationIds.length || restrictions?.objects.some(item => item.deny.length > 0)
     || snapshot.procedures?.runs.some(run => run.status === 'active' || run.status === 'transferred')) return engineeringRefusal()

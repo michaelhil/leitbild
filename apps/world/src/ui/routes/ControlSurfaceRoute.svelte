@@ -473,7 +473,7 @@
   const focusedMapObject = $derived(focusedMapObjectId === null ? undefined : objectById.get(focusedMapObjectId))
   const focusedMapObjectLabel = $derived(focusedMapObject?.label ?? null)
   const mapHighlightedObjectIds = $derived([...new Set([
-    ...(scenarioState?.highlightedObjectIds ?? emptyStringArray), ...presentationObjectIds,
+    ...presentationObjectIds,
     ...(focusedMapObject ? [focusedMapObject.id] : []),
   ])])
   const hiddenObjectCategoryIds = $derived(

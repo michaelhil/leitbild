@@ -85,17 +85,14 @@ export const createEmptyScenarioDefinition = (): ScenarioDraft => ({
   id: `scenario-${crypto.randomUUID()}`,
   title: 'Untitled scenario',
   objectives: [],
-  agentRestrictions: { operationIds: [], objects: [] },
   connections: [],
   packs: [],
-  world: { startsAt: new Date().toISOString(), environment: {} },
+  world: { startsAt: new Date().toISOString() },
   view: {
     map: {
         center: [10.7522, 59.9139],
         zoom: 11,
-        hiddenLayers: [],
     },
-    rail: { sections: [] },
   },
   timeline: { cues: [] },
 })

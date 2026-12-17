@@ -12,7 +12,7 @@ import { createProcedureObservationPort,type ProcedureObservationPort } from '..
 import { createObservationCache, createObservationPort, observationProviderFor, type ObservationPort } from '../../features/displays/observation/port.ts'
 import { createProcedureSourceService,type ProcedureSourceService, type ProcedureDocumentRequest, type ProcedureEvidenceRequest, type ProcedureEvidence } from '../../features/procedures/source.ts'
 import type { CommandOrigin,PackRuntimeConnection,PackRuntimeEmission,PackRuntimeEvent,PackRuntimeHealth,PackRuntimeRealtimeInput,PackRuntimeRealtimeMessage,SimulationCapability } from '../../simulation/protocol.ts'
-import type { AgentRestrictions,RunRoles,ScenarioSide,CommandEnvelope,CommandResult,EventId,InteractionEffect,InteractionHandler,InteractionSignal,IsoTimestamp,ObjectId,OperationalObject,ProcedureCatalog,ProcedureDocument,ProcedureId,ProcedureSourceId,Provenance,RecordedSample,RecordingProfileDescriptor,RecordingSeriesDescriptor,RecordingSeriesQuery,ScenarioExecutionState,ScenarioRecordingSelection,ScenarioTimeline,ScenarioTimelineAction,ScenarioTimelineCue,SimulationClockState,SimulationClockUpdate,SimulationRunEvent,SimulationRunId } from '../model/index.ts'
+import type { AgentRestrictions,RunRoles,ScenarioSide,CommandEnvelope,CommandResult,EventId,InteractionEffect,InteractionHandler,InteractionSignal,IsoTimestamp,ObjectId,OperationalObject,ProcedureCatalog,ProcedureDocument,ProcedureId,ProcedureSourceId,Provenance,RecordedSample,RecordingProfileDescriptor,RecordingSeriesDescriptor,RecordingSeriesQuery,ScenarioExecutionState,ScenarioRecordingSelection,ScenarioTimeline,ScenarioTimelineCue,SimulationClockState,SimulationClockUpdate,SimulationRunEvent,SimulationRunId } from '../model/index.ts'
 import { procedureObservationUpdatedEventSchema, objectIdSchema, actorIdSchema,agentRestrictionsSchema,commandEnvelopeSchema,deleteObjectCommandKind,deleteObjectPayloadSchema,interactionEffectSchema,interactionSignalSchema,isSideView,notificationIdSchema,nowIso,sidedObjectAudienceIssue,simulationClockUpdateSchema,type AudienceIssue } from '../model/index.ts'
 import { createSimulationClock,type SimulationClock } from '../model/time.ts'
 import type { PackProcedureContribution,PackWikiRef,WorldPack } from '../packs/protocol.ts'
@@ -192,7 +192,6 @@ export const createSimulationRunRuntime = async (config: {
   readonly scenario: {
     readonly id: string
     readonly startsAt: IsoTimestamp
-    readonly agentRestrictions: AgentRestrictions
     /** Absent for a Scenario without roles: open mode. */
     readonly roles?: RunRoles
     readonly timeline?: ScenarioTimeline
@@ -692,50 +691,6 @@ export const createSimulationRunRuntime = async (config: {
     provenance: { source: 'system' },
   })
 
-  const simulationRunEventFromScenarioAction = (
-    action: ScenarioTimelineAction,
-    at: IsoTimestamp,
-  ): SimulationRunEvent | null => {
-    if (action.type === 'show_guidance') {
-      return { ...nextScenarioBase(at), type: 'scenario.guidance.shown', guidance: action.guidance }
-    }
-    if (action.type === 'hide_guidance') {
-      return {
-        ...nextScenarioBase(at),
-        type: 'scenario.guidance.hidden',
-        ...(action.guidanceId === undefined ? {} : { guidanceId: action.guidanceId }),
-      }
-    }
-    if (action.type === 'highlight_objects') {
-      return { ...nextScenarioBase(at), type: 'scenario.objects.highlighted', objectIds: action.objectIds }
-    }
-    if (action.type === 'clear_highlights') {
-      return {
-        ...nextScenarioBase(at),
-        type: 'scenario.highlights.cleared',
-        ...(action.objectIds === undefined ? {} : { objectIds: action.objectIds }),
-      }
-    }
-    return null // Commands and signals use their validated live dispatch paths.
-  }
-
-  const scenarioSignalForAction = (
-    action: Extract<ScenarioTimelineAction, { readonly type: 'emit_signal' }>,
-    at: IsoTimestamp,
-  ): InteractionSignal => ({
-    id: action.signal.id,
-    simulationRunId: config.id,
-    at,
-    source: action.signal.source,
-    targets: action.signal.targets,
-    type: action.signal.signalType,
-    payload: action.signal.payload,
-    ...(action.signal.severity === undefined ? {} : { severity: action.signal.severity }),
-    ...(action.signal.correlationId === undefined ? {} : { correlationId: action.signal.correlationId }),
-    ...(action.signal.causationId === undefined ? {} : { causationId: action.signal.causationId }),
-    ...(action.signal.ttlMs === undefined ? {} : { ttlMs: action.signal.ttlMs }),
-  })
-
   const scenarioCueStartedEvent = (cue: ScenarioTimelineCue, at: IsoTimestamp): SimulationRunEvent => ({
     ...nextScenarioBase(at),
     type: 'scenario.cue.started',
@@ -757,11 +712,6 @@ export const createSimulationRunRuntime = async (config: {
       targets: [{ kind: 'broadcast' }],
     },
   })
-
-  const simulationRunEventsForScenarioActions = (actions: ReadonlyArray<ScenarioTimelineAction>, at: IsoTimestamp): ReadonlyArray<SimulationRunEvent> =>
-    actions
-      .map(action => simulationRunEventFromScenarioAction(action, at))
-      .filter((event): event is SimulationRunEvent => event !== null)
 
   const nextBase = (simEvent: PackRuntimeEvent): Omit<SimulationRunEvent, 'type'> => ({
     id: eventId(),
@@ -1119,9 +1069,9 @@ export const createSimulationRunRuntime = async (config: {
 
   const initialScenarioState = (): ScenarioExecutionState => ({
     scenarioId: config.scenario.id,
-    agentRestrictions: { ...config.scenario.agentRestrictions, revision: 0 },
+    // A Run begins open to AI; its operator may restrict it while it runs (setAgentRestrictions).
+    agentRestrictions: { operationIds: [], objects: [], revision: 0 },
     ...(config.scenario.roles === undefined ? {} : { roles: config.scenario.roles }),
-    highlightedObjectIds: [],
     ...(config.scenario.timeline === undefined
       ? {}
       : {
@@ -1310,11 +1260,9 @@ export const createSimulationRunRuntime = async (config: {
     for (const [actionIndex, action] of cue.actions.entries()) {
       // Journal uncertainty before dispatch: a crash after domain acceptance must not imply safe retry.
       await publishOneGenerated(() => ({ ...nextScenarioBase(at), type: 'scenario.cue.action', cueId: cue.id, actionIndex, outcome: 'unknown' }))
-      if (action.type === 'emit_signal') {
-        await enqueuePublish(async () => {
-          await handleInteractionSignalNow(scenarioSignalForAction(action, at), { source: 'system' })
-        })
-      } else if (action.type === 'invoke_capability') {
+      // A cue says something, or asks a plugin to do something through its validated live dispatch path.
+      if (action.type === 'show_guidance') await publishOneGenerated(() => ({ ...nextScenarioBase(at), type: 'scenario.guidance.shown', guidance: action.guidance }))
+      else {
         const outcome = await invokeCapabilityThroughRuntime(scenarioRunnerActor, {
           capabilityId: action.capabilityId,
           input: action.input,
@@ -1326,7 +1274,7 @@ export const createSimulationRunRuntime = async (config: {
           await publishOneGenerated(() => ({ ...nextScenarioBase(at), type: 'scenario.cue.action', cueId: cue.id, actionIndex, outcome: 'failed' }))
           throw new Error(outcome.result.reason)
         }
-      } else await publishGenerated(() => simulationRunEventsForScenarioActions([action], at))
+      }
       await publishOneGenerated(() => ({ ...nextScenarioBase(at), type: 'scenario.cue.action', cueId: cue.id, actionIndex, outcome: 'accepted' }))
     }
     await publishOneGenerated(() => ({ ...nextScenarioBase(at), type: 'scenario.cue.finished', cueId: cue.id, outcome: 'complete' }))

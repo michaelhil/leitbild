@@ -14,7 +14,6 @@ import { mapWithConcurrency, workspaceFanOutLimit } from '../storage/bounded-fan
 import { createKeyedOperations } from '../storage/keyed-operations.ts'
 import type { WorldModuleMarker,WorldModuleState } from './module-state.ts'
 import { worldWorkspacePaths } from './paths.ts'
-import type { ThingLibrary } from '../scenes/form.ts'
 
 export interface WorldWorkspaceRuntime {
   readonly workspaceId: WorkspaceId
@@ -58,8 +57,6 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
   readonly compileScenarioDefinition: (source: unknown) => Promise<CompiledScenario>
   readonly scenarioAuthoringCatalog: ScenarioAuthoringCatalog
   readonly runtimeAdapters: ReadonlyArray<PackRuntimeAdapter>
-  /** The thing types the scene form knows (core/scenes/form.ts); World's own when not given. */
-  readonly things?: ThingLibrary
   readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
   readonly idleRuntimeCloseDelayMs?: number
   readonly procedureSourceService?: ProcedureSourceService
@@ -85,7 +82,6 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
       compileScenarioDefinition: config.compileScenarioDefinition,
       scenarioAuthoringCatalog: config.scenarioAuthoringCatalog,
       runtimeAdapters: config.runtimeAdapters,
-      ...(config.things === undefined ? {} : { things: config.things }),
       ...(config.readGuidePromptEvidence === undefined ? {} : { readGuidePromptEvidence: config.readGuidePromptEvidence }),
       ...(config.workspaceCapabilities === undefined ? {} : { workspaceCapabilities: config.workspaceCapabilities }),
       ...(config.idleRuntimeCloseDelayMs === undefined ? {} : { idleRuntimeCloseDelayMs: config.idleRuntimeCloseDelayMs }),

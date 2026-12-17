@@ -1,6 +1,6 @@
 import { semanticVersionSchema,workspaceResourceReferenceSchema,type WorkspaceId } from '@leitbild/contracts'
 import { createOperationScope, createStorageBudget, stableJson, type StorageBudget } from '@leitbild/module-runtime'
-import type { Scene } from '@shared/components'
+import { rewritten, written, type Scene } from '@shared/components'
 import { createCaptureAdmission } from '../../features/historian/capture-admission.ts'
 import { readDashboards, writeDashboards, type DashboardFile } from '../../features/displays/dashboards/store.ts'
 import { createHash, randomUUID } from 'node:crypto'
@@ -22,11 +22,10 @@ import {
 import { createSimulationClock,nowIso,pausedAsShown } from '../model/time.ts'
 import { scenarioPreviewFor,type ScenarioPreview } from '../scenarios/authoring-preview.ts'
 import type { ScenarioAuthoringCatalog } from '../scenarios/authoring.ts'
-import type { ScenarioDefinition } from '../scenarios/definition.ts'
+import { scenarioDefinitionSchema, type ScenarioDefinition } from '../scenarios/definition.ts'
 import type { ResolvedScenarioRuntime, ScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
-import { WORLD_THINGS, type ThingLibrary } from '../scenes/form.ts'
 import { createPreparedScenes, type PreparedScenes } from '../scenes/prepared.ts'
-import { arrangedDigest, arrangementOf, listStoredScenes, readBegan, readStoredScene, scenePaths, storedSceneOf, writeBegan, writeStoredScene, type Began, type StoredScene } from '../scenes/stored.ts'
+import { arrangedDigest, arrangementOf, listStoredScenes, readBegan, readStoredScene, scenePaths, storedSceneOf, textsOf, writeBegan, writeStoredScene, type Began, type StoredScene } from '../scenes/stored.ts'
 import { worldWorkspacePaths } from '../workspaces/paths.ts'
 import { createJsonlEventLog } from './event-log.ts'
 import type { SimulationRunRuntimeMetricsSnapshot } from './runtime-metrics.ts'
@@ -266,8 +265,6 @@ export const createSimulationRunRegistry = (config: {
   readonly scenarioDefinitions: ReadonlyArray<ScenarioDefinition>
   readonly compileScenarioDefinition: (source: unknown) => Promise<CompiledScenario>
   readonly scenarioAuthoringCatalog: ScenarioAuthoringCatalog
-  /** The thing types the form's reader knows; World's own by default (core/scenes/form.ts). */
-  readonly things?: ThingLibrary
   readonly storageBudget?: StorageBudget
   readonly idleRuntimeCloseDelayMs?: number
   readonly idleRuntimeCloseTimer?: IdleRuntimeCloseTimer
@@ -311,7 +308,8 @@ export const createSimulationRunRegistry = (config: {
   const storageBudget = config.storageBudget ?? createStorageBudget({ root: config.dataDir })
   const sceneRoot = workspacePaths.scenes
   const pathsOf = (id: SimulationRunId) => scenePaths(sceneRoot, id)
-  const things = config.things ?? WORLD_THINGS
+  // What the form is read with: the component library and the plugins of the installed Packs.
+  const form = config.scenarioRuntimeResolver.form
   // The prepared scenes, as shipped; a Workspace stores only its own scenes (core/scenes/stored.ts).
   const prepared = createPreparedScenes(config.scenarioDefinitions)
   // Compiled arrangements by digest of what the compiler reads: the library is this process's, so one arrangement
@@ -573,13 +571,13 @@ export const createSimulationRunRegistry = (config: {
     return facts
   }
 
-  /** A scene to make: from the prepared scene it names, or from an arrangement; what the form cannot hold is refused. */
-  const sceneToMake = (request: CreateSimulationRun): StoredScene => {
-    if (request.source !== undefined) return storedSceneOf(request.source, things)
+  /** A scene to make, in today's words: the prepared scene it names, or the arrangement as written. */
+  const sourceToMake = (request: CreateSimulationRun): ScenarioDefinition => {
+    if (request.source !== undefined) return scenarioDefinitionSchema.parse(request.source)
     const scenarioId = z.string().min(1).parse(request.scenarioId)
     const scene = prepared.current(scenarioId)
     if (scene === undefined) throw new Error(`unknown Scenario: ${scenarioId}`)
-    return storedSceneOf(scene.document, things)
+    return scene.document
   }
 
   /** What a now began from, checked against the plugins and engines installed now. */
@@ -639,7 +637,7 @@ export const createSimulationRunRegistry = (config: {
    */
   const begin = async (id: SimulationRunId, stored: StoredScene, options: { readonly initialSeq?: number; readonly autoPlay?: boolean; readonly paused?: boolean } = {}): Promise<SimulationRunRuntime> => {
     const paths = pathsOf(id)
-    const compiled = await compileArrangement(arrangementOf(stored, things))
+    const compiled = await compileArrangement(arrangementOf(stored, form))
     const scenarioRuntime = config.scenarioRuntimeResolver.resolve(compiled)
     validateRetainedObjects(scenarioRuntime, scenarioRuntime.initialObjects)
     const began = beganFrom(stored, compiled, scenarioRuntime)
@@ -797,7 +795,6 @@ export const createSimulationRunRegistry = (config: {
         scenario: {
           id: scenarioRuntime.scenarioId,
           startsAt: scenarioRuntime.scenario.world.startsAt,
-          agentRestrictions: scenarioRuntime.scenario.agentRestrictions,
           ...(scenarioRoles === null ? {} : { roles: scenarioRoles }),
           ...(scenarioRuntime.scenario.timeline === undefined ? {} : { timeline: scenarioRuntime.scenario.timeline }),
         },
@@ -880,9 +877,11 @@ export const createSimulationRunRegistry = (config: {
     // Conservative admission reservation for initial graphs/checkpoints; ongoing
     // observation growth is checked separately and never blocks control commands.
     const creating = withRoomFor(id, 16 * 1024 * 1024, async () => {
-      const stored = sceneToMake(createConfig)
-      // Compiled before anything is written: a scene that cannot begin is not stored.
-      await compileArrangement(arrangementOf(stored, things))
+      const source = sourceToMake(createConfig)
+      // Compiled before anything is written: a scene that cannot begin is not stored, and what a plugin refuses is named.
+      // Then the form holds it, and it comes back as it was or is refused (storedSceneOf), so it begins as compiled here.
+      await compileArrangement(source)
+      const stored = storedSceneOf(source, form)
       await writeScene(id, stored)
       return await begin(id, stored, { ...(createConfig.autoPlay ? { autoPlay: true } : {}), ...(createConfig.paused ? { paused: true } : {}) })
     }).finally(() => {
@@ -1190,10 +1189,8 @@ export const createSimulationRunRegistry = (config: {
       const at = clock === undefined || startsAt === undefined ? undefined : Math.max(0, Math.round((Date.parse(clock.currentTime) - Date.parse(startsAt)) / 1000))
       const id = newSimulationRunId()
       const paths = pathsOf(id)
-      const stored: StoredScene = {
-        scene: { ...sourceScene.scene, label: input.name ?? sourceScene.scene.label, from: { scene: sourceId, ...(at === undefined ? {} : { at }) } },
-        beside: sourceScene.beside,
-      }
+      // A new scene, made from the other as it stood: its record begins at version 0.
+      const stored = written({ ...sourceScene.arranged, label: input.name ?? sourceScene.arranged.label, from: { scene: sourceId, ...(at === undefined ? {} : { at }) } }, textsOf(sourceScene))
       await storageBudget.withGrowth(workspaceRoot, 32 * 1024 * 1024, async () => {
         await writeScene(id, stored)
         await createSimulationRunSnapshotStore({ simulationRunId: id, path: paths.beginsSnapshot }).save({
@@ -1274,7 +1271,7 @@ export const createSimulationRunRegistry = (config: {
         const stored = await sceneOrRefuse(id)
         const existing = simulationRuns.get(id)
         const resetEvent = existing && existing.failure() === null
-          ? await existing.publishResetBoundary({ scenarioId: stored.scene.id })
+          ? await existing.publishResetBoundary({ scenarioId: stored.arranged.id })
           : undefined
         await closeLoaded(id)
         return await begin(id, stored, resetEvent === undefined ? {} : { initialSeq: resetEvent.seq + 1 })
@@ -1362,14 +1359,14 @@ export const createSimulationRunRegistry = (config: {
     }
     return {
       id,
-      title: stored.scene.label,
-      scenarioId: stored.scene.id,
+      title: stored.arranged.label,
+      scenarioId: stored.arranged.id,
       arranged: storedScenes.get(id)?.arranged ?? arrangedDigest(stored),
       createdAt: began?.at ?? null,
       loaded: loaded !== undefined,
       ...standing,
       activeCapabilityIds: capabilityIdsForRuntimeIds(began?.engines.map(engine => engine.id) ?? []),
-      from: stored.scene.from ?? null,
+      from: stored.arranged.from ?? null,
       roles: began?.roles ?? null,
       ...(loadError === undefined ? {} : { loadError }),
     }
@@ -1401,10 +1398,10 @@ export const createSimulationRunRegistry = (config: {
   const renameRun = (id: SimulationRunId, name: string | null, expectedTitle: string): Promise<SimulationRunSummary> => {
     return lifecycle.run(id, async () => {
       const stored = await sceneOrRefuse(id)
-      if (stored.scene.label !== expectedTitle) throw Object.assign(new Error('Simulation Run name changed; refresh before renaming'), { code: 'simulation_run_name_changed' })
-      const label = name ?? prepared.current(stored.scene.id)?.document.title
+      if (stored.arranged.label !== expectedTitle) throw Object.assign(new Error('Simulation Run name changed; refresh before renaming'), { code: 'simulation_run_name_changed' })
+      const label = name ?? prepared.current(stored.arranged.id)?.document.title
       if (label === undefined) throw new ZodError([{ code: 'custom', path: ['name'], input: name, message: 'This scene was not made from a prepared scene: give it a name' }])
-      await writeScene(id, { ...stored, scene: { ...stored.scene, label: sceneNameSchema.parse(label) } })
+      await writeScene(id, rewritten(stored, { arranged: { ...stored.arranged, label: sceneNameSchema.parse(label) } }))
       return await summaryFor(id)
     })
   }
@@ -1496,7 +1493,7 @@ export const createSimulationRunRegistry = (config: {
     }
     if (stored === null) return await deleteSimulationRun(id) ? await fresh('recreated') : await fresh('created')
     // A Run of another Scenario under this name is someone's: a joiner never replaces it.
-    if (stored.scene.id !== request.scenarioId) throw sharedScreensOtherScenario()
+    if (stored.arranged.id !== request.scenarioId) throw sharedScreensOtherScenario()
     const loaded = simulationRuns.get(id)
     if (loaded !== undefined) return loaded.failure() === null ? 'existing' : await replace()
     try {
@@ -1661,18 +1658,18 @@ export const createSimulationRunRegistry = (config: {
     prepared,
     compilePrepared: async scenarioId => {
       const scene = prepared.current(scenarioId)
-      return scene === undefined ? undefined : await compileArrangement(arrangementOf(storedSceneOf(scene.document, things), things))
+      return scene === undefined ? undefined : await compileArrangement(arrangementOf(storedSceneOf(scene.document, form), form))
     },
     previewScenario: authored => definitionOperations.run(async () => {
       const compiled = await compileValidatedDefinition(config.scenarioRuntimeResolver.publish(authored))
       // A preview never passes what a save refuses: what the form cannot hold is refused here too, naming it.
-      storedSceneOf(authored, things)
+      storedSceneOf(authored, form)
       return scenarioPreviewFor(compiled, config.scenarioRuntimeResolver.resolve(compiled).packs)
     }),
     storedScene: readScene,
     arrangement: async id => {
       const stored = await readScene(id)
-      return stored === null ? undefined : arrangementOf(stored, things)
+      return stored === null ? undefined : arrangementOf(stored, form)
     },
     close,
   }

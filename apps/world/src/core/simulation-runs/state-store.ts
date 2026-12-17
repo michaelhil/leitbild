@@ -93,30 +93,6 @@ export const createSimulationRunStateStore = (): SimulationRunStateStore => {
       }))
       return
     }
-    if (event.type === 'scenario.guidance.hidden') {
-      updateScenario(current => {
-        if (event.guidanceId !== undefined && current.guidance?.id !== event.guidanceId) return current
-        const { guidance: _guidance, ...withoutGuidance } = current
-        return withoutGuidance
-      })
-      return
-    }
-    if (event.type === 'scenario.objects.highlighted') {
-      updateScenario(current => ({
-        ...current,
-        highlightedObjectIds: [...event.objectIds],
-      }))
-      return
-    }
-    if (event.type === 'scenario.highlights.cleared') {
-      updateScenario(current => ({
-        ...current,
-        highlightedObjectIds: event.objectIds === undefined
-          ? []
-          : current.highlightedObjectIds.filter(objectId => !event.objectIds?.includes(objectId)),
-      }))
-      return
-    }
     if (event.type === 'scenario.agent-restrictions.set') {
       updateScenario(current => ({
         ...current,

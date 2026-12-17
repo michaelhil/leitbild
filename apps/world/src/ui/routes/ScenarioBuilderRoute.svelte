@@ -3,7 +3,6 @@
     scenarioEditorOpenIssueSchema, scenarioEditorSceneSchema, type ScenarioEditorMessage,
   } from '@leitbild/contracts'
   import { untrack } from 'svelte'
-  import type { ObjectId } from '../../core/model/index.ts'
   import { scenarioAuthoringCatalogSchema, type ScenarioAuthoringCatalog } from '../../core/scenarios/authoring.ts'
   import { scenarioDefinitionSchema } from '../../core/scenarios/definition.ts'
   import { sceneMadeSchema, scenarioPreviewSchema, type ScenarioPreview } from '../../core/scenarios/authoring-preview.ts'
@@ -187,17 +186,10 @@
     placementItemId = null
   }
 
-  const updateRailSections = (): void => {
-    if (!draft.view.rail) return
-    const active = new Set(activePacks().flatMap(pack => pack.categoryIds))
-    draft.view.rail.sections = draft.view.rail.sections.filter(section => active.has(section.categoryId))
-  }
-
   const addPack = (): void => {
     const pack = catalog?.packs.find(candidate => candidate.id === packToAdd)
     if (!pack || selectionFor(draft, pack.id)) return
     draft.packs.push({ id: pack.id, config: deepCopy(pack.configDefaults), items: [] })
-    updateRailSections()
     draft = { ...draft }
     selection = { kind: 'pack', id: pack.id }
     packToAdd = ''
@@ -210,7 +202,6 @@
     const removedIds = new Set(removedItems.map(item => item.id))
     draft.connections = draft.connections.filter(connection =>
       !removedIds.has(connection.system.objectId) && !removedIds.has(connection.network.objectId))
-    updateRailSections()
     draft = { ...draft }
     selection = { kind: 'scenario' }
     if (placementItemId && removedItems.some(item => item.id === placementItemId)) cancelPlacement()
@@ -365,20 +356,6 @@
     draft = { ...draft }
   }
 
-  const scenarioObjectDenies = (objectId: ObjectId): ReadonlyArray<'inspect' | 'change'> =>
-    draft.agentRestrictions.objects.find(entry => entry.objectId === objectId)?.deny ?? []
-  const setScenarioObjectRestriction = (objectId: ObjectId, effect: 'inspect' | 'change', denied: boolean): void => {
-    const current = scenarioObjectDenies(objectId)
-    const deny = denied ? [...new Set([...current, effect])] : current.filter(value => value !== effect)
-    draft.agentRestrictions.objects = deny.length === 0
-      ? draft.agentRestrictions.objects.filter(entry => entry.objectId !== objectId)
-      : [...draft.agentRestrictions.objects.filter(entry => entry.objectId !== objectId), { objectId, deny }]
-    draft = { ...draft }
-  }
-  const setScenarioOperationRestrictions = (value: string): void => {
-    draft.agentRestrictions.operationIds = [...new Set(value.split('\n').map(entry => entry.trim()).filter(Boolean))]
-    draft = { ...draft }
-  }
 
   const validationError = (): string | null => {
     if (guideInvalid) return 'Complete or discard the unvalidated Guide changes in Scenario settings.'
@@ -538,12 +515,6 @@
           <TimelineEditor cues={draft.timeline.cues} commands={catalog.commands.filter(command => command.runtimeId === 'world.core' || activePacks().some(pack => command.packId === pack.id && command.runtimeId === (selectionFor(draft, pack.id)?.runtime ?? pack.defaultRuntimeId)))} onchange={cues => { draft.timeline = { cues } }} />
           <label>Objectives <textarea rows="3" placeholder="One objective per line" value={draft.objectives.join('\n')} onchange={event => { draft.objectives = event.currentTarget.value.split('\n').map(line => line.trim()).filter(Boolean) }}></textarea></label>
           <label>Description <textarea rows="4" placeholder="Optional" value={draft.description ?? ''} oninput={event => { draft.description = event.currentTarget.value; draft = { ...draft } }}></textarea></label>
-          <details class="agent-restrictions"><summary>Initial AI restrictions</summary><p>Runs start open to scoped Agents except for these entries. Inspection limits apply to object details, related evidence and collection results. A user can replace this policy while a Run is active.</p>
-            <label>Blocked operation IDs <textarea rows="3" placeholder="One operation ID per line" value={draft.agentRestrictions.operationIds.join('\n')} onchange={event => setScenarioOperationRestrictions(event.currentTarget.value)}></textarea></label>
-            {#each preview?.assets ?? [] as asset (asset.id)}
-              <div><span title={asset.id}>{asset.label}<small>{asset.packId}</small></span><label><input type="checkbox" checked={scenarioObjectDenies(asset.id).includes('inspect')} onchange={event => setScenarioObjectRestriction(asset.id, 'inspect', event.currentTarget.checked)} /> Details</label><label><input type="checkbox" checked={scenarioObjectDenies(asset.id).includes('change')} onchange={event => setScenarioObjectRestriction(asset.id, 'change', event.currentTarget.checked)} /> Change</label></div>
-            {/each}
-          </details>
           <dl><div><dt>Center</dt><dd>{mapCenter().map(value => value.toFixed(4)).join(', ')}</dd></div><div><dt>Zoom</dt><dd>{mapZoom().toFixed(1)}</dd></div></dl>
           <h3>Electrical connections</h3>
           {#if systemElectricalEndpoints().length === 0 || networkElectricalEndpoints().length === 0}

@@ -8,7 +8,7 @@ import { responseScenario } from './fixtures/scenarios.ts'
 
 test('side-specific instructions require visible typed references and never enter the public compiled view', () => {
   const guide = guideDefinitionSchema.parse({ id: 'side-guide', title: 'Orientation', steps: [{ id: 'blue-unit', title: 'Your unit', instruction: 'Inspect the unit in your picture', effects: [{ id: 'unit', target: { kind: 'object', objectId: 'unit:a12' }, action: { kind: 'highlight' } }], completion: { kind: 'acknowledge' } }] })
-  const scenario = { ...responseScenario, timeline: undefined, agentRestrictions: { operationIds: [], objects: [] },
+  const scenario = { ...responseScenario, timeline: undefined,
     sides: [{ id: 'blue', label: 'Blue', colour: '#112233' }, { id: 'red', label: 'Red', colour: '#445566' }],
     roles: [{ id: 'blue-role', label: 'Blue', class: 'operator', sees: ['blue'] }, { id: 'red-role', label: 'Red', class: 'operator', sees: ['red'] }],
     initialObjects: responseScenario.initialObjects.map(object => ({ ...object, audience: object.id === 'unit:a12' ? ['blue'] : 'public' })), guide }

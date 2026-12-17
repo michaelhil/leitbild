@@ -83,18 +83,6 @@ export type SimulationRunEvent =
       readonly guidance: ScenarioGuidance
     })
   | (EventEnvelopeBase & {
-      readonly type: 'scenario.guidance.hidden'
-      readonly guidanceId?: string
-    })
-  | (EventEnvelopeBase & {
-      readonly type: 'scenario.objects.highlighted'
-      readonly objectIds: ReadonlyArray<ObjectId>
-    })
-  | (EventEnvelopeBase & {
-      readonly type: 'scenario.highlights.cleared'
-      readonly objectIds?: ReadonlyArray<ObjectId>
-    })
-  | (EventEnvelopeBase & {
       readonly type: 'scenario.agent-restrictions.set'
       readonly restrictions: AgentRestrictions
       readonly revision: number
@@ -197,18 +185,6 @@ export const simulationRunEventSchema = z.discriminatedUnion('type', [
   eventBaseSchema.extend({
     type: z.literal('scenario.guidance.shown'),
     guidance: scenarioGuidanceSchema,
-  }),
-  eventBaseSchema.extend({
-    type: z.literal('scenario.guidance.hidden'),
-    guidanceId: z.string().min(1).optional(),
-  }),
-  eventBaseSchema.extend({
-    type: z.literal('scenario.objects.highlighted'),
-    objectIds: z.array(objectIdSchema),
-  }),
-  eventBaseSchema.extend({
-    type: z.literal('scenario.highlights.cleared'),
-    objectIds: z.array(objectIdSchema).optional(),
   }),
   eventBaseSchema.extend({
     type: z.literal('scenario.agent-restrictions.set'),

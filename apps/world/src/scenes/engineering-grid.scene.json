@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "engineering-grid",
     "label": "Engineering lab: Grid alternatives",
@@ -27,8 +27,7 @@
       "zoom": 6
     }
   },
-  "beside": {
-    "scene": "engineering-grid",
+  "told": {
     "objectives": [
       "Read owner-qualified power quantities with their original frame.",
       "Compare Grid remedial alternatives and the energy consequences of assumed durations."
@@ -57,6 +56,7 @@
           }
         }
       ]
-    }
+    },
+    "version": 0
   }
 }

@@ -10,7 +10,6 @@ import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/a
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import type { PackRuntimeAdapter,PackRuntimeConnectionConfig,PackScenarioRuntimeConfig } from '../src/simulation/protocol.ts'
 import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
-import { TEST_THINGS } from './fixtures/form-library.ts'
 import { testScenarioDefinitions } from './fixtures/scenarios.ts'
 import { testPacks } from './fixtures/test-packs.ts'
 
@@ -25,7 +24,7 @@ export const testScenarioAuthoring = () => ({
   // that closing sets its own delay after these fields.
   idleRuntimeCloseDelayMs: -1,
   scenarioDefinitions: testScenarioDefinitions,
-  things: TEST_THINGS,
+ 
   compileScenarioDefinition: (source: unknown) => compileScenarioDefinition(source, testPacks, { routing: createDirectRoutingAdapter() }),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(testPacks),
 })
@@ -54,7 +53,7 @@ export const testRuntimeConnectionConfig = (config: {
     scenarioId: 'scenario:test-runtime',
     runtimeIds: config.runtimeIds,
     connections: [],
-    world: { startsAt: '2026-01-01T00:00:00.000Z' as PackScenarioRuntimeConfig['world']['startsAt'], environment: { mode: 'test' } },
+    world: { startsAt: '2026-01-01T00:00:00.000Z' as PackScenarioRuntimeConfig['world']['startsAt'] },
     initialObjects: config.initialObjects ?? [],
     runtimeConfig: config.runtimeConfig ?? {},
   },

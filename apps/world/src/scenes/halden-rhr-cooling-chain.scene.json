@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "halden-rhr-cooling-chain",
     "label": "Halden: RHR cooling chain",
@@ -50,8 +50,7 @@
       "zoom": 16
     }
   },
-  "beside": {
-    "scene": "halden-rhr-cooling-chain",
+  "told": {
     "objectives": [
       "Follow the physical response to the primary release and wait for actual sump inventory and shutdown indications.",
       "Run RHR-1 on Unit 2, using achieved flow, both exchanger heat transfers and delivered injection to verify the represented chain.",
@@ -193,6 +192,7 @@
       "process-plant": {
         "profileId": "operations"
       }
-    }
+    },
+    "version": 0
   }
 }

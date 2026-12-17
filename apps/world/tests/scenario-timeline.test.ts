@@ -54,7 +54,6 @@ describe('scenario timeline model', () => {
       state: {
         scenarioId: responseScenario.id,
         agentRestrictions: { operationIds: [], objects: [], revision: 0 },
-        highlightedObjectIds: [],
         timeline: {
           startedAt,
           firedCueIds: ['scenario-started'],

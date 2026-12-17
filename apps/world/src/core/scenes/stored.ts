@@ -1,6 +1,7 @@
 // The stored scene: the one thing World keeps of a scene, in <workspace>/world/scenes/<id>/.
-//   scene.json       { scene, beside }: the scene in the form (packages/components/src/scene.ts), with `from` when it was
-//                    made from another as that one stood, and the texts about it (core/scenes/form.ts). Nothing else.
+//   scene.json       { arranged, told } (packages/components, written.ts): the scene as it is arranged, in the form, with
+//                    `from` when it was made from another as that one stood; and what is told about it, its version and
+//                    the texts (core/scenes/form.ts, Texts). Nothing else.
 //   dashboards.json  the dashboards of its screens, kept over Reset
 //   begins/          only for a scene made from another as it stood: that moment (snapshot.json, runtimes/)
 //   now/             where it stands: began.json (what this now began from) and the engine's own files (snapshot.json,
@@ -11,23 +12,21 @@ import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { semanticVersionSchema } from '@leitbild/contracts'
 import { stableJson } from '@leitbild/module-runtime'
-import type { Scene } from '@shared/components'
+import { written, writtenFaults, type Scene, type Written } from '@shared/components'
 import { z } from 'zod'
 import { compiledScenarioSchema, simulationRunIdSchema, type CompiledScenario, type SimulationRunId } from '../model/index.ts'
 import { scenarioDefinitionSchema, type ScenarioDefinition } from '../scenarios/definition.ts'
 import { writeAtomic } from '../storage/atomic-write.ts'
-import { toScenario, toScene, WORLD_THINGS, type Beside, type ThingLibrary } from './form.ts'
+import { toScenario, toScene, type FormGiven, type Texts } from './form.ts'
 
-const formSceneSchema = z.custom<Scene>(value => typeof value === 'object' && value !== null
-  && (value as { format?: unknown }).format === 'scene/1'
-  && typeof (value as { id?: unknown }).id === 'string'
-  && typeof (value as { label?: unknown }).label === 'string'
-  && typeof (value as { parts?: unknown }).parts === 'object', 'a scene in the form (scene/1)')
-const besideSchema = z.custom<Beside>(value => typeof value === 'object' && value !== null
-  && typeof (value as { scene?: unknown }).scene === 'string', 'the texts beside a scene')
+/** The one stored record of a scene. */
+export type StoredScene = Written<Texts>
 
-export const storedSceneSchema = z.object({ scene: formSceneSchema, beside: besideSchema }).strict()
-export type StoredScene = z.infer<typeof storedSceneSchema>
+/** A stored record as packages/components reads it: each fault a sentence at its place. The texts are World's own:
+ *  form.ts reads them, and the compiler's schema checks what they become. */
+export const storedSceneSchema = z.custom<StoredScene>().superRefine((value, context) => {
+  for (const finding of writtenFaults(value)) context.addIssue({ code: 'custom', message: finding.text })
+})
 
 /** What a now began from: the arrangement as compiled then, which arrangement that was, the plugins and engines it was
  *  built with, its planning epoch and when. */
@@ -51,16 +50,66 @@ export const sceneFormRefusal = (reason: string): Error =>
 export const isSceneFormRefusal = (error: unknown): error is Error =>
   error instanceof Error && (error as Error & { code?: unknown }).code === 'scene_form_refused'
 
-/** A scene written in today's words (the Builder, the API) as it is stored. What the form cannot hold is refused. */
-export const storedSceneOf = (source: ScenarioDefinition, library: ThingLibrary = WORLD_THINGS): StoredScene => {
+const isTable = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
+/**
+ * A document as World reads it, for comparing two: a timeline with no cues is none, and a list of named things (each
+ * entry with an id) is read by name, not by its place, but for the timeline's cues, which fire in their order. The form
+ * holds things by name, so the order of plugins, of a plugin's items and of its kept types is not held.
+ */
+const asRead = (value: unknown, path = ''): unknown => {
+  if (Array.isArray(value)) {
+    const each = value.map(x => asRead(x, `${path}[]`))
+    const named = path !== 'timeline.cues' && each.length > 0 && each.every(x => isTable(x) && typeof x.id === 'string')
+    return named ? Object.fromEntries(each.map(x => [(x as { id: string }).id, x])) : each
+  }
+  if (!isTable(value)) return value
+  return Object.fromEntries(Object.entries(value).flatMap(([key, x]) => {
+    const at = path === '' ? key : `${path}.${key}`
+    if (at === 'timeline' && isTable(x) && Array.isArray(x.cues) && x.cues.length === 0) return []
+    return [[key, asRead(x, at)]]
+  }))
+}
+
+/** The first place where two documents differ, as a dotted path; undefined when they are the same. */
+const differs = (a: unknown, b: unknown, path: ReadonlyArray<string> = []): string | undefined => {
+  if (Bun.deepEquals(a, b)) return undefined
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null || Array.isArray(a) !== Array.isArray(b)) return path.join('.') || 'the scene'
+  // What is gone is named before what it turned into.
+  const keys = Object.keys(a), gone = keys.filter(key => (a as Record<string, unknown>)[key] !== undefined && (b as Record<string, unknown>)[key] === undefined)
+  if (gone.length > 0) return [...path, gone[0]!].join('.')
+  for (const key of new Set([...keys, ...Object.keys(b)])) {
+    const found = differs((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], [...path, key])
+    if (found !== undefined) return found
+  }
+  return path.join('.') || 'the scene'
+}
+
+/**
+ * A scene written in today's words (the Builder, the API) as the form holds it. It must come back from the form as it
+ * was written: what the form would change or lose is refused, naming it, never dropped.
+ */
+export const formOf = (source: ScenarioDefinition, given: FormGiven): { readonly arranged: Scene; readonly texts: Texts } => {
   const parsed = scenarioDefinitionSchema.parse(source)
-  try { return toScene(parsed, library) as StoredScene }
-  catch (error) { throw sceneFormRefusal(error instanceof Error ? error.message : String(error)) }
+  try {
+    const held = toScene(parsed, given)
+    const lost = differs(asRead(parsed), asRead(scenarioDefinitionSchema.parse(toScenario(held.arranged, held.texts, given))))
+    if (lost !== undefined) throw new Error(`${lost}: the form has no place for it`)
+    return held
+  } catch (error) { throw sceneFormRefusal(error instanceof Error ? error.message : String(error)) }
+}
+
+/** A new scene's record, from today's words: version 0. */
+export const storedSceneOf = (source: ScenarioDefinition, given: FormGiven): StoredScene => {
+  const { arranged, texts } = formOf(source, given)
+  return written(arranged, texts)
 }
 
 /** The stored scene in the words World's compiler reads, made from the form. */
-export const arrangementOf = (stored: StoredScene, library: ThingLibrary = WORLD_THINGS): ScenarioDefinition =>
-  scenarioDefinitionSchema.parse(toScenario(stored.scene, stored.beside, library))
+export const arrangementOf = (stored: StoredScene, given: FormGiven): ScenarioDefinition =>
+  scenarioDefinitionSchema.parse(toScenario(stored.arranged, textsOf(stored), given))
+
+/** The texts told about a scene, without the record's version. */
+export const textsOf = (stored: StoredScene): Texts => { const { version: _, ...texts } = stored.told; return texts }
 
 /** Which arrangement this is: changes when, and only when, what is stored of the scene changes. */
 export const arrangedDigest = (stored: StoredScene): string => createHash('sha256').update(stableJson(stored)).digest('hex')

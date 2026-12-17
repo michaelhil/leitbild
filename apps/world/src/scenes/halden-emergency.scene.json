@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "halden-emergency",
     "label": "Halden dispatch: medical, police, fire",
@@ -903,8 +903,7 @@
       "zoom": 12.4
     }
   },
-  "beside": {
-    "scene": "halden-emergency",
+  "told": {
     "objectives": [
       "Get a unit on scene at every top-priority (P1) call within 8 minutes of the call.",
       "Get a fire engine to the guest harbour car fire within 4 minutes of the call.",
@@ -942,6 +941,7 @@
           "tone": "update"
         }
       }
-    ]
+    ],
+    "version": 0
   }
 }

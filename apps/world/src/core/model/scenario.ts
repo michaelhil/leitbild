@@ -1,8 +1,7 @@
 import { z } from 'zod'
 import { electricalConnectionDefinitionSchema,type ElectricalConnectionDefinition } from './electrical.ts'
 import { geoJsonPointSchema,type GeoJsonPoint } from './geo.ts'
-import { idSchema,objectIdSchema,signalIdSchema,type ObjectId,type SignalId } from './ids.ts'
-import { interactionEndpointSchema,type InteractionEndpoint } from './interactions.ts'
+import { idSchema,objectIdSchema,type ObjectId } from './ids.ts'
 import { operationalObjectSchema,type OperationalObject } from './object.ts'
 import { scenarioRecordingSelectionSchema,type ScenarioRecordingSelection } from './recording.ts'
 import { roleDeclarationIssues,runRolesSchema,scenarioRolePresetSchema,scenarioRoleSchema,scenarioSideSchema,seesForRoleSet,type RoleDeclarationIssue,type RunRoles,type ScenarioRole,type ScenarioRolePreset,type ScenarioSide } from './roles.ts'
@@ -13,7 +12,6 @@ import { guideDefinitionSchema, guideReferenceIssues, type GuideDefinition } fro
 
 export interface ScenarioWorldDefinition {
   readonly startsAt: IsoTimestamp
-  readonly environment: Record<string, unknown>
 }
 
 export type MapLayerId = string
@@ -68,7 +66,6 @@ export interface ScenarioExecutionState {
   /** The Run's roles, copied from its Compiled Scenario; absent in open mode. */
   readonly roles?: RunRoles
   readonly guidance?: ScenarioGuidance
-  readonly highlightedObjectIds: ReadonlyArray<ObjectId>
   readonly timeline?: ScenarioTimelineProgressState
 }
 
@@ -95,32 +92,6 @@ export type ScenarioTimelineAction =
       readonly guidance: ScenarioGuidance
     }
   | {
-      readonly type: 'hide_guidance'
-      readonly guidanceId?: string
-    }
-  | {
-      readonly type: 'highlight_objects'
-      readonly objectIds: ReadonlyArray<ObjectId>
-    }
-  | {
-      readonly type: 'clear_highlights'
-      readonly objectIds?: ReadonlyArray<ObjectId>
-    }
-  | {
-      readonly type: 'emit_signal'
-      readonly signal: {
-        readonly id: SignalId
-        readonly source: InteractionEndpoint
-        readonly targets: ReadonlyArray<InteractionEndpoint>
-        readonly signalType: string
-        readonly payload: unknown
-        readonly severity?: 'info' | 'notice' | 'warning' | 'critical'
-        readonly correlationId?: string
-        readonly causationId?: string
-        readonly ttlMs?: number
-      }
-    }
-  | {
       readonly type: 'invoke_capability'
       readonly capabilityId: string
       readonly input: unknown
@@ -143,7 +114,6 @@ export interface CompiledScenario {
   readonly title: string
   readonly description?: string
   readonly objectives?: ReadonlyArray<string>
-  readonly agentRestrictions: AgentRestrictions
   readonly roles?: ReadonlyArray<ScenarioRole>
   readonly rolePresets?: ReadonlyArray<ScenarioRolePreset>
   /** Visibility keys for the roles' pictures; absent when the Scenario declares none. */
@@ -162,8 +132,7 @@ export interface CompiledScenario {
 
 export const scenarioWorldDefinitionSchema = z.object({
   startsAt: isoTimestampSchema,
-  environment: z.record(z.string(), z.unknown()).default({}),
-})
+}).strict()
 
 export const mapLayerIdSchema = z.string().min(1)
 
@@ -209,7 +178,6 @@ export const scenarioExecutionStateSchema = z.object({
   agentRestrictions: z.lazy(() => agentRestrictionsStateSchema),
   roles: runRolesSchema.optional(),
   guidance: scenarioGuidanceSchema.optional(),
-  highlightedObjectIds: z.array(objectIdSchema).default([]),
   timeline: scenarioTimelineProgressStateSchema.optional(),
 }).strict().superRefine((state, ctx) => {
   if (state.roles === undefined) return
@@ -275,37 +243,15 @@ export const scenarioTimelineActionSchema = z.discriminatedUnion('type', [
     guidance: scenarioGuidanceSchema,
   }).strict(),
   z.object({
-    type: z.literal('hide_guidance'),
-    guidanceId: idSchema.optional(),
-  }).strict(),
-  z.object({
-    type: z.literal('highlight_objects'),
-    objectIds: z.array(objectIdSchema).min(1),
-  }).strict(),
-  z.object({
-    type: z.literal('clear_highlights'),
-    objectIds: z.array(objectIdSchema).optional(),
-  }).strict(),
-  z.object({
-    type: z.literal('emit_signal'),
-    signal: z.object({
-      id: signalIdSchema,
-      source: interactionEndpointSchema,
-      targets: z.array(interactionEndpointSchema),
-      signalType: idSchema,
-      payload: z.unknown(),
-      severity: z.enum(['info', 'notice', 'warning', 'critical']).optional(),
-      correlationId: idSchema.optional(),
-      causationId: idSchema.optional(),
-      ttlMs: z.number().finite().positive().optional(),
-    }).strict(),
-  }).strict(),
-  z.object({
     type: z.literal('invoke_capability'),
     capabilityId: z.string().regex(/^world\.[a-z][a-z0-9-]*(?:[._-][a-z0-9-]+)+$/),
     input: z.custom<unknown>(value => value !== undefined, 'input is required'),
   }).strict(),
-])
+], {
+  // A cue says something or asks a plugin to do something; any other act has no place in the form.
+  error: issue => issue.code === 'invalid_union' && 'note' in issue && issue.note === 'No matching discriminator'
+    ? `${[...issue.path ?? []].map(String).join('.')} "${String((issue.input as { readonly type?: unknown } | undefined)?.type)}": the form has no place for it` : undefined,
+})
 
 export const scenarioTimelineCueSchema = z.object({
   id: idSchema,
@@ -366,7 +312,6 @@ export const compiledScenarioSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1).optional(),
   objectives: z.array(z.string().trim().min(1).max(2048)).optional(),
-  agentRestrictions: agentRestrictionsSchema,
   roles: z.array(scenarioRoleSchema).min(1).optional(),
   rolePresets: z.array(scenarioRolePresetSchema).min(1).optional(),
   sides: z.array(scenarioSideSchema).min(1).optional(),
@@ -389,9 +334,6 @@ export const compiledScenarioSchema = z.object({
       ctx.addIssue({ code: 'custom', path: [...issue.path], message: issue.message, ...issueParams(issue) })
     }
   }
-  if (scenario.roles !== undefined && !agentRestrictionsAreEmpty(scenario.agentRestrictions)) {
-    ctx.addIssue({ code: 'custom', path: ['agentRestrictions'], message: agentRestrictionsInRoleRunMessage, params: { code: 'agent_restrictions_in_role_run' } })
-  }
   const objectIds = new Set(scenario.initialObjects.map(object => object.id))
   if (scenario.guide !== undefined) {
     for (const issue of guideReferenceIssues(scenario.guide, objectIds, new Set(scenario.roles?.map(role => role.id) ?? []))) {
@@ -412,11 +354,6 @@ export const compiledScenarioSchema = z.object({
       })
     }
   }
-  scenario.agentRestrictions.objects.forEach((entry, index) => {
-    if (!objectIds.has(entry.objectId)) {
-      ctx.addIssue({ code: 'custom', path: ['agentRestrictions', 'objects', index, 'objectId'], message: `AI restriction references unknown initial object: ${entry.objectId}` })
-    }
-  })
   const connectionIds = new Set<string>()
   const connectedPorts = new Set<string>()
   scenario.connections.forEach((connection, index) => {

@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "halden-cold-leg-recirculation",
     "label": "Halden: cold-leg recirculation",
@@ -50,8 +50,7 @@
       "zoom": 16
     }
   },
-  "beside": {
-    "scene": "halden-cold-leg-recirculation",
+  "told": {
     "objectives": [
       "Advance about two minutes to observe actual sump inventory and reactor shutdown; inspect current conditions before starting the task.",
       "Run ES-1.3 on Unit 2. Verify actual cooled delivery before closing either source stage, then use the same-train piggyback paths to supply both SI pumps.",
@@ -193,6 +192,7 @@
       "process-plant": {
         "profileId": "operations"
       }
-    }
+    },
+    "version": 0
   }
 }

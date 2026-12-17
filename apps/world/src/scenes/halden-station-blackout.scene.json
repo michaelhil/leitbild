@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "halden-station-blackout",
     "label": "Halden: station blackout and vital DC",
@@ -63,8 +63,7 @@
       "zoom": 16
     }
   },
-  "beside": {
-    "scene": "halden-station-blackout",
+  "told": {
     "objectives": [
       "Advance past the loss of AC power and inspect actual bus, reactor-trip, turbine-driven AFW and battery feedback.",
       "Ask the Assistant to run ECA-0.0 on Unit 2. Follow actual feedwater delivery and load-shedding evidence, then assign the next continuing duty.",
@@ -206,6 +205,7 @@
       "process-plant": {
         "profileId": "operations"
       }
-    }
+    },
+    "version": 0
   }
 }

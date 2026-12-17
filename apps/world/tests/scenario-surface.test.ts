@@ -2,9 +2,9 @@ import { expect,test } from 'bun:test'
 import { worldPacks } from '../src/app-assembly.ts'
 import { compiledScenarioSchema } from '../src/core/model/index.ts'
 import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { responseScenario,testScenarioDefinitions } from './fixtures/scenarios.ts'
-import { testPacks } from './fixtures/test-packs.ts'
 
 test('compiled Starting View contains no persisted screen composition', () => {
   const parsed = compiledScenarioSchema.parse(responseScenario)
@@ -16,22 +16,18 @@ test('compiled Starting View contains no persisted screen composition', () => {
   expect(() => compiledScenarioSchema.parse({ ...parsed, view: { map: {}, rail: { sections: [] } } })).toThrow()
 })
 
-test('adding Weather discovers layers and categories while preserving intentional preferences', async () => {
+test('adding Weather discovers its layers and categories: every layer shows and every list section opens at the start', async () => {
   const source = testScenarioDefinitions.find(source => source.id === 'halden-power-complex')!
-  const compiled = await compileScenarioDefinition({ ...source, view: {
-    ...source.view,
-    map: { ...source.view.map, hiddenLayers: ['routes'] },
-    rail: { sections: [{ categoryId: 'weather', visible: false, collapsed: true, visibleFields: [] }] },
-  } }, worldPacks, { routing: createDirectRoutingAdapter() })
+  const compiled = await compileScenarioDefinition(source, worldPacks, { routing: createDirectRoutingAdapter() })
   expect(compiled.view.map.layers).toContain('weather')
-  expect(compiled.view.map.layers).not.toContain('routes')
-  expect(compiled.view.rail.sections.find(section => section.categoryId === 'weather')?.visible).toBe(false)
+  expect(compiled.view.map.layers).toContain('routes')
+  expect(compiled.view.rail.sections.find(section => section.categoryId === 'weather')?.visible).toBe(true)
   expect(compiled.view.rail.sections.length).toBeGreaterThan(1)
 })
 
-test('rejects unknown starting-view categories instead of hiding them silently', async () => {
+test('a scene has no place for hidden layers or a list layout at the start: refused, naming them', () => {
   const source = testScenarioDefinitions[0]!
-  await expect(compileScenarioDefinition({ ...source, view: {
-    ...source.view, rail: { sections: [{ categoryId: 'missing' }] },
-  } }, testPacks, { routing: createDirectRoutingAdapter() })).rejects.toThrow('inactive category')
+  const said = (view: unknown) => scenarioDefinitionSchema.safeParse({ ...source, view }).error?.issues.map(issue => issue.message)
+  expect(said({ ...source.view, rail: { sections: [{ categoryId: 'weather' }] } })).toEqual(['view.rail: the form has no place for it'])
+  expect(said({ ...source.view, map: { ...source.view.map, hiddenLayers: ['routes'] } })).toEqual(['view.map.hiddenLayers: the form has no place for it'])
 })

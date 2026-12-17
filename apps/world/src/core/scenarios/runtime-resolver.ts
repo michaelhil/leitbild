@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import type { CompiledScenario,OperationalObject } from '../model/index.ts'
 import type { WorldPack } from '../packs/protocol.ts'
+import { formGiven } from '../scenes/components.ts'
+import type { FormGiven } from '../scenes/form.ts'
 import type { ScenarioDefinition } from './definition.ts'
 
 export interface ResolvedPackRuntime {
@@ -27,6 +29,9 @@ export interface ScenarioRuntimeResolver {
    * it), keeps its configuration as written.
    */
   readonly publish: (source: ScenarioDefinition) => ScenarioDefinition
+  /** What a scene's form is read with: the component library of the folders the Packs bring, and the Packs as the
+   *  plugins that play its roles (core/scenes/form.ts). */
+  readonly form: FormGiven
 }
 
 export const createScenarioRuntimeResolver = (config: {
@@ -38,6 +43,7 @@ export const createScenarioRuntimeResolver = (config: {
     if (packs.has(pack.descriptor.id)) throw new Error(`duplicate pack id: ${pack.descriptor.id}`)
     packs.set(pack.descriptor.id, pack)
   }
+  const form = formGiven(config.packs)
 
   const validateScenario = (scenario: CompiledScenario): void => {
     if (scenario.packs.length === 0) throw new Error(`scenario ${scenario.id} must declare at least one pack`)
@@ -120,7 +126,7 @@ export const createScenarioRuntimeResolver = (config: {
       const publishConfig = packs.get(selection.id)?.publishScenarioConfig
       if (publishConfig === undefined) return selection
       try {
-        const config = publishConfig(selection.config)
+        const config = publishConfig(selection.config, form.library)
         return config === selection.config ? selection : { ...selection, config }
       } catch (error) {
         if (!(error instanceof z.ZodError)) throw error
@@ -129,5 +135,5 @@ export const createScenarioRuntimeResolver = (config: {
     }),
   })
 
-  return { resolve: resolveRuntime, publish }
+  return { resolve: resolveRuntime, publish, form }
 }

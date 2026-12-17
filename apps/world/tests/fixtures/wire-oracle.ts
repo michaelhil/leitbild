@@ -41,7 +41,7 @@ import { createRoleRunWorkspaces } from './role-runs.ts'
 import { waitForCondition } from '../helpers.ts'
 
 /** Event types a side socket may receive at all. */
-export const sideVisibleEventTypes = new Set(['object.upserted', 'object.deleted', 'telemetry.sampled', 'clock.updated', 'simulationRun.reset', 'scenario.guidance.shown', 'scenario.guidance.hidden'])
+export const sideVisibleEventTypes = new Set(['object.upserted', 'object.deleted', 'telemetry.sampled', 'clock.updated', 'simulationRun.reset', 'scenario.guidance.shown'])
 
 export interface Screen {
   readonly name: string

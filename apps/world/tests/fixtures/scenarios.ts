@@ -185,8 +185,7 @@ const fixtures = [
       }
     ],
     "world": {
-      "startsAt": "2026-01-01T09:00:00.000Z",
-      "environment": {}
+      "startsAt": "2026-01-01T09:00:00.000Z"
     },
     "view": {
       "map": {
@@ -687,8 +686,7 @@ const fixtures = [
       }
     ],
     "world": {
-      "startsAt": "2026-01-01T10:00:00.000Z",
-      "environment": {}
+      "startsAt": "2026-01-01T10:00:00.000Z"
     },
     "view": {
       "map": {
@@ -842,8 +840,7 @@ const fixtures = [
       }
     ],
     "world": {
-      "startsAt": "2026-01-01T10:00:00.000Z",
-      "environment": {}
+      "startsAt": "2026-01-01T10:00:00.000Z"
     },
     "view": {
       "map": {
@@ -889,8 +886,7 @@ const fixtures = [
       }
     ],
     "world": {
-      "startsAt": "2026-01-01T10:00:00.000Z",
-      "environment": {}
+      "startsAt": "2026-01-01T10:00:00.000Z"
     },
     "view": {
       "map": {

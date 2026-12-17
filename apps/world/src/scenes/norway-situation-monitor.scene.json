@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "norway-situation-monitor",
     "label": "Norway · live situation",
@@ -56,8 +56,7 @@
       "zoom": 4
     }
   },
-  "beside": {
-    "scene": "norway-situation-monitor",
+  "told": {
     "objectives": [
       "Build a sourced picture across Norway; distinguish observations, scheduled roadworks, warnings and camera availability.",
       "Inspect original evidence, measurement times, warning validity and provider advice. Missing coverage is not proof that nothing happened.",
@@ -148,6 +147,7 @@
           }
         }
       ]
-    }
+    },
+    "version": 0
   }
 }

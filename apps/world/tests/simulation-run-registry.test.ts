@@ -148,9 +148,10 @@ describe('Simulation Run registry', () => {
       expect(source.snapshot().objects).toEqual(sourceBefore.objects)
       expect(copy.snapshot().scenario?.agentRestrictions).toEqual(sourceBefore.scenario?.agentRestrictions)
       expect((await registry.summary(copy.id)).title).toBe('What-if')
-      const stored = JSON.parse(await readFile(join(simulationRunDir(dataDir, workspaceId, copy.id), 'scene.json'), 'utf8')) as { scene: { from?: unknown; label: string } }
-      expect(stored.scene).toMatchObject({ label: 'What-if', from: { scene: source.id, at: expect.any(Number) } })
-      expect((await registry.summary(copy.id)).from).toEqual(stored.scene.from as never)
+      const stored = JSON.parse(await readFile(join(simulationRunDir(dataDir, workspaceId, copy.id), 'scene.json'), 'utf8')) as { arranged: { from?: unknown; label: string }; told: { version: number } }
+      expect(stored.arranged).toMatchObject({ label: 'What-if', from: { scene: source.id, at: expect.any(Number) } })
+      expect(stored.told.version).toBe(0)
+      expect((await registry.summary(copy.id)).from).toEqual(stored.arranged.from as never)
       // The copy's journal starts empty; it holds only the clock its own fast-forward stopped at.
       const journal = (await readFile(join(simulationRunDir(dataDir, workspaceId, copy.id), 'now', 'events.jsonl'), 'utf8'))
         .trim().split('\n').map(line => JSON.parse(line) as SimulationRunEvent)
@@ -344,7 +345,7 @@ describe('Simulation Run registry', () => {
       expect(results.map(result => result.status)).toEqual(['fulfilled', 'rejected'])
       expect((await registry.listKnown()).find(run => run.id === second.id)?.title).toBe(responseScenario.title)
       const named = await readFile(scenePath, 'utf8')
-      expect((JSON.parse(named) as { scene: { label: string } }).scene.label).toBe('Operations A')
+      expect((JSON.parse(named) as { arranged: { label: string } }).arranged.label).toBe('Operations A')
       await registry.reset(first.id)
       expect((await registry.listKnown()).find(run => run.id === first.id)?.title).toBe('Operations A')
       expect(await readFile(scenePath, 'utf8')).toBe(named)
@@ -371,8 +372,8 @@ describe('Simulation Run registry', () => {
       expect(runtime.id).toMatch(/^run-[0-9a-f-]{36}$/)
       const folder = simulationRunDir(dataDir, workspaceId, runtime.id)
       const stored = JSON.parse(await readFile(join(folder, 'scene.json'), 'utf8')) as Record<string, { readonly format?: string; readonly id?: string }>
-      expect(Object.keys(stored).sort()).toEqual(['beside', 'scene'])
-      expect(stored.scene).toMatchObject({ format: 'scene/1', id: 'test-response', label: responseScenario.title })
+      expect(Object.keys(stored).sort()).toEqual(['arranged', 'told'])
+      expect(stored.arranged).toMatchObject({ format: 'scene/1', id: 'test-response', label: responseScenario.title })
       const began = JSON.parse(await readFile(join(folder, 'now', 'began.json'), 'utf8')) as {
         readonly compiled: { readonly id: string }
         readonly arranged: string

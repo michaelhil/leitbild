@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "supply-run",
     "label": "Supply run",
@@ -523,8 +523,7 @@
       "zoom": 12.7
     }
   },
-  "beside": {
-    "scene": "supply-run",
+  "told": {
     "objectives": [
       "Get a heavy truck to every urgent bulk request within 4 minutes of the request.",
       "Let no request wait more than 10 minutes for a truck."
@@ -649,6 +648,7 @@
           "tone": "update"
         }
       }
-    ]
+    ],
+    "version": 0
   }
 }

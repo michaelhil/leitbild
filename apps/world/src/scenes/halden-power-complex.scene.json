@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "halden-power-complex",
     "label": "Halden four-unit power complex",
@@ -252,8 +252,7 @@
       "zoom": 11
     }
   },
-  "beside": {
-    "scene": "halden-power-complex",
+  "told": {
     "objectives": [
       "Operate four independent PWR units while monitoring their combined effect on the transmission grid and the export to Sweden.",
       "Assess the starting balance, the tie loading and the reserves before changing dispatch or tripping a unit; this source-derived network is not a calibrated four-unit operating baseline.",
@@ -379,6 +378,7 @@
         "profileId": "probes",
         "intervalMs": 5000
       }
-    }
+    },
+    "version": 0
   }
 }

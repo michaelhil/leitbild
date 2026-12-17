@@ -690,8 +690,8 @@ Action: Inspect «OTHER-STEP».
         body: JSON.stringify({ workspaceId, capabilityId: createId, input: { source: { ...previewSource, id: 'restricted', agentRestrictions: { operationIds: ['world.simulation-run.inspect'], objects: [] } } }, access }),
       },
     )
-    expect([refused.status, refused.body?.error.code]).toEqual([422, 'scene_form_refused'])
-    expect(refused.body?.error.message).toContain('AI restrictions')
+    expect([refused.status, refused.body?.error.code]).toEqual([400, 'invalid_request'])
+    expect(refused.body?.error.message).toContain('agentRestrictions: the form has no place for it')
   })
 
   test('discovers Scenario Definitions, starts an exact revision, and exposes agent-safe Run context', async () => {

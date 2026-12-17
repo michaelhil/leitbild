@@ -1,0 +1,7 @@
+label = "Fixture unit"
+roles = ["fixture-unit"]
+
+[origin]
+made = "generated"
+class = "decided"
+evidence = "Test component: a unit of the fixture plugin, which the tests' scenes name like any library thing. Its plugin says what it calls it."

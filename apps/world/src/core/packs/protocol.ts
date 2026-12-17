@@ -1,4 +1,5 @@
 import { packDescriptorSchema,type PackDescriptor } from '@leitbild/contracts'
+import type { Library, Plugin } from '@shared/components'
 import type { Component, Snippet } from 'svelte'
 import { z } from 'zod'
 import type { DatasetConfig,DatasetId } from '../../reference-data/types.ts'
@@ -893,9 +894,15 @@ export interface WorldPack extends WorldPackView {
    * outside the scene is written out with today's library, so what its now
    * began from compiles without it. A configuration that names nothing is
    * returned as it is. Refusals are thrown as a `ZodError` with paths within
-   * the configuration.
+   * the configuration. `library` is the program's component library: the
+   * folders its Packs bring (`components`).
    */
-  readonly publishScenarioConfig?: (config: unknown) => unknown
+  readonly publishScenarioConfig?: (config: unknown, library: Library) => unknown
+  /** The folders of components this Pack brings to the program's component library (packages/components, `read`). */
+  readonly components?: ReadonlyArray<string>
+  /** The roles it plays, and what it calls a thing of each (packages/components, `Plugin.plays`): a part of a scene whose
+   *  component has one of these roles is an item of this Pack, of that type. */
+  readonly plays?: Plugin['plays']
   /** Exact owner operations available before a Run, including Packs with no runtime. */
   readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
   readonly physicalTargets?: (object: OperationalObject) => PackPhysicalTargetDescription | Promise<PackPhysicalTargetDescription>

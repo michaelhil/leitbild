@@ -127,14 +127,12 @@ test('maintenance capture admits the current Plant configuration independently o
   expect((await later.engineering.qualify(current.id, qualify(original))).allowed).toBe(false)
 }, 120_000)
 
-test('maintenance admission refuses a changed timeline or extra objects; a changed Plant, environment or restrictions is no scene; other profiles remain exact but for the name', async () => {
+test('maintenance admission refuses a changed timeline or extra objects; another Plant is no scene; other profiles remain exact but for the name', async () => {
   const source = builtinScenarioDefinitions.find(definition => definition.id === 'nuclear-maintenance-planning')!
   const pack = source.packs[0]!, plant = pack.items[0]!
   // What the scene form has no place for cannot be made a scene at all.
   const unheld = [
     [{ ...source, packs: [{ ...pack, items: [{ ...plant, model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 3 } } }] }] }, 'another plant'],
-    [{ ...source, world: { ...source.world, environment: { ...source.world.environment, changedBoundary: true } } }, 'world.environment'],
-    [{ ...source, agentRestrictions: { operationIds: ['world.process-plant.control.write'], objects: [] } }, 'AI restrictions'],
   ] as const
   for (const [variant, words] of unheld) {
     const definition = scenarioDefinitionSchema.parse(variant)

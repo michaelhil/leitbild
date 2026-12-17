@@ -28,6 +28,7 @@ import {
   type PackScenarioConfigIssue,
   type WorldPack,
 } from '../../src/core/packs/protocol.ts'
+import { testPlayedRoot } from './form-library.ts'
 
 export const fixturePackId = 'fixture'
 export const fixtureRuntimeId = 'fixture.local'
@@ -172,6 +173,9 @@ export const fixturePack: WorldPack = { inspectionReferences: () => [],
     description: 'Test-only units, sites and tasks: a unit assigned to a task moves to it in a straight line.',
     contributions: ['runtime', 'recording', 'scenario', 'presentation', 'observation'],
   }),
+  // Its units, sites and tasks are things of the tests' roles (form-library.ts, test-played/).
+  components: [testPlayedRoot],
+  plays: { 'fixture-unit': { as: 'unit' }, 'fixture-site': { as: 'site' }, 'fixture-task': { as: 'task' } },
   runtime: {
     runtimes: [{ id: fixtureRuntimeId, version: '1.0.0', label: 'Local fixture runtime', kind: 'local', clock: 'simulation' }],
     defaultRuntimeId: fixtureRuntimeId,

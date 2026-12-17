@@ -20,7 +20,7 @@ import { weatherPack } from '../src/packs/weather/pack.ts'
 import { answerDroneQuery, droneSensorContactsQueryKind } from '../src/packs/drone/query.ts'
 import { createQueryReadPolicy, unrestrictedQueryReadPolicy } from '../src/simulation/query-read-policy.ts'
 import { validateWorldAssembly } from '../src/core/packs/assembly.ts'
-import { TEST_THINGS } from './fixtures/form-library.ts'
+import { asTested } from './fixtures/form-library.ts'
 import { rawObjectReadPolicy } from '../src/core/packs/inspection.ts'
 
 const operator = { id: actorIdSchema.parse('actor:policy-person'), label: 'Policy person', role: 'operator' as const }
@@ -44,8 +44,8 @@ const withWorld = async (body: (context: {
   const assembly = createWorldApplicationAssembly({ routing })
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
     runtimeAdapters: wrap ? assembly.runtimeAdapters.map(wrap) : assembly.runtimeAdapters,
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), scenarioDefinitions: [],
-    compileScenarioDefinition: source => compileScenarioDefinition(source, worldPacks, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks), things: TEST_THINGS,
+    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }), scenarioDefinitions: [],
+    compileScenarioDefinition: source => compileScenarioDefinition(source, worldPacks, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
   })
   try {
     await workspaces.provision(workspaceId)

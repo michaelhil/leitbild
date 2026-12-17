@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "nuclear-maintenance-planning",
     "label": "Nuclear maintenance and outage planning",
@@ -26,8 +26,7 @@
       "zoom": 14
     }
   },
-  "beside": {
-    "scene": "nuclear-maintenance-planning",
+  "told": {
     "objectives": [
       "Coordinate sixteen tasks across three A-train assets and qualified crews while protecting both B pumps from work.",
       "Compare checked schedules, inspect crew contention and see which handoffs set the finish.",
@@ -82,6 +81,7 @@
           }
         }
       ]
-    }
+    },
+    "version": 0
   }
 }

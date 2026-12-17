@@ -41,7 +41,6 @@ export const executionStateSideViewRules: SideViewRules<ScenarioExecutionState> 
   roles: 'drop',
   // Compilation refuses guidance that names an object other than a public one.
   guidance: 'pass',
-  highlightedObjectIds: { empty: () => [] },
   timeline: 'drop',
 }
 
@@ -59,7 +58,6 @@ export const compiledScenarioSideViewRules: SideViewRules<CompiledScenario> = {
   title: 'pass',
   description: 'pass',
   objectives: 'pass',
-  agentRestrictions: { empty: () => ({ operationIds: [], objects: [] }) },
   roles: 'pass',
   rolePresets: 'pass',
   sides: 'pass',

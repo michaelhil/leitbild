@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "halden-delivery-planning",
     "label": "Halden: plan two deliveries",
@@ -86,8 +86,7 @@
       "zoom": 13.6
     }
   },
-  "beside": {
-    "scene": "halden-delivery-planning",
+  "told": {
     "objectives": [
       "Find the truck and both delivery stops on the map.",
       "Compare the two delivery orders in Planning."
@@ -129,6 +128,7 @@
           }
         }
       ]
-    }
+    },
+    "version": 0
   }
 }

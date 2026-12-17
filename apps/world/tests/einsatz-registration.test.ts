@@ -11,6 +11,7 @@ import { groupConfig, groupItems, groupSides, groups } from '../src/packs/einsat
 import { definitionOf, lonLat, taskItem, unitItem } from '../src/packs/einsatz/fixtures/run-harness.ts'
 import { einsatzPackId, einsatzRuntimeId } from '../src/packs/einsatz/ids.ts'
 import type { RoutingAdapter } from '../src/routing/protocol.ts'
+import { asTested, withTestComponents } from './fixtures/form-library.ts'
 import { createRoleRunWorkspaces, roleRunPacks } from './fixtures/role-runs.ts'
 
 /**
@@ -36,27 +37,28 @@ const offlineRouting = () => {
   return { routing, calls }
 }
 
-const openDefinition = {
+// Its unit types are named as test components, as a scene names the types of a library.
+const openDefinition = withTestComponents({
   ...definitionOf([unitItem('c1', types.roadCarrier, lonLat(0)), taskItem('low1', templates.load, lonLat(0.01), { [low]: 1 })]),
   id: 'einsatz-registered-open',
-}
+})
 
 /** Groups and a Controller, and no other declared role: every operator role is derived from a group. */
-const groupsOnlyDefinition = {
+const groupsOnlyDefinition = withTestComponents({
   ...definitionOf(groupItems, undefined, {
     roles: [{ id: 'control', label: 'Control', class: 'controller', sees: 'all' }],
     sides: groupSides,
     config: groupConfig,
   }),
   id: 'einsatz-groups-only',
-}
+})
 
 const setup = async (routing: RoutingAdapter): Promise<{ readonly workspaces: WorldWorkspaceRuntimeRegistry; readonly workspaceId: WorkspaceId }> => {
   const assembly = createWorldApplicationAssembly({ routing })
   const einsatz = assembly.packs.find(pack => pack.descriptor.id === einsatzPackId)
   const adapter = assembly.runtimeAdapters.find(candidate => candidate.id === einsatzRuntimeId)
   if (einsatz === undefined || adapter === undefined) throw new Error('The World application assembly does not register Einsatz')
-  const { workspaces, dataDir } = await createRoleRunWorkspaces([...roleRunPacks, einsatz], [openDefinition, groupsOnlyDefinition], [adapter])
+  const { workspaces, dataDir } = await createRoleRunWorkspaces(asTested([...roleRunPacks, einsatz]), [openDefinition, groupsOnlyDefinition], [adapter])
   cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
   const workspaceId = newWorkspaceId()
   await workspaces.provision(workspaceId)

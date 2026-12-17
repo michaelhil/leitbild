@@ -1,0 +1,7 @@
+label = "Drone"
+roles = ["drone"]
+
+[origin]
+made = "generated"
+class = "decided"
+evidence = "Test component: a drone of the drone plugin, which the tests' scenes name like any library thing. Its plugin says what it calls it."

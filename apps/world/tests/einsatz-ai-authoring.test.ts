@@ -52,7 +52,7 @@ const ai = async (capabilityId: string, input: unknown, target: Record<string, u
 const harbourRescue = {
   id: 'harbour-rescue',
   title: 'Harbour rescue',
-  world: { startsAt: '2026-09-03T12:00:00.000Z', environment: {} },
+  world: { startsAt: '2026-09-03T12:00:00.000Z' },
   view: { map: { center: [11.38, 59.12], zoom: 13 } },
   packs: [{
     id: 'einsatz',

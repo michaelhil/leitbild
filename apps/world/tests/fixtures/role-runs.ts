@@ -18,7 +18,6 @@ import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry
 import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
 import type { PackRuntimeAdapter } from '../../src/simulation/protocol.ts'
 import { fixturePack } from './fixture-pack.ts'
-import { TEST_THINGS } from './form-library.ts'
 import { createFixturePackRuntimeAdapter } from './fixture-runtime.ts'
 
 export const roleAwareFixturePack: WorldPack = { ...fixturePack, roleAware: true }
@@ -140,7 +139,7 @@ export const compileWithRolePacks = async (source: unknown, packs: ReadonlyArray
 const authoring = (packs: ReadonlyArray<WorldPack>, extraDefinitions: ReadonlyArray<unknown> = [], runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = []) => ({
   scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
   scenarioDefinitions: [roleRunDefinition, openRunDefinition, ...extraDefinitions].map(definition => scenarioDefinitionSchema.parse(definition)),
-  things: TEST_THINGS,
+ 
   compileScenarioDefinition: (source: unknown) => compileWithRolePacks(source, packs),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),
   runtimeAdapters: [createFixturePackRuntimeAdapter(), ...runtimeAdapters],

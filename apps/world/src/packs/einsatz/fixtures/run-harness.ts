@@ -52,7 +52,7 @@ export const definitionOf = (items: ReadonlyArray<UnitItem | TaskItem>, timeline
   title: declared === undefined ? 'Einsatz open run' : 'Einsatz role run',
   ...(declared === undefined ? {} : { roles: declared.roles, ...(declared.sides === undefined ? {} : { sides: declared.sides }) }),
   packs: [{ id: einsatzPackId, config: declared === undefined ? fixture : declared.config, items }],
-  world: { startsAt: new Date(start).toISOString(), environment: {} },
+  world: { startsAt: new Date(start).toISOString() },
   view: { map: { center: lonLat(0), zoom: 12 } },
   ...(timeline === undefined ? {} : { timeline }),
 })
@@ -168,7 +168,6 @@ export const openRun = async (options: ({
     scenario: {
       id: compiled.id,
       startsAt: compiled.world.startsAt,
-      agentRestrictions: compiled.agentRestrictions,
       ...(runRoles === null ? {} : { roles: runRoles }),
       ...(compiled.timeline === undefined ? {} : { timeline: compiled.timeline }),
     },

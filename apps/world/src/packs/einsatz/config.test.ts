@@ -8,7 +8,8 @@ import combinations from './fixtures/combinations.config.json'
 import refused from './fixtures/refused-configs.json'
 import supplyRun from './fixtures/supply-run.config.json'
 import { neutralLexicon, wordFor } from './lexicon.ts'
-import { publishEinsatzConfig } from './library.ts'
+import { componentLibrary } from '../../core/scenes/components.ts'
+import { dispatchLibraryRoot, publishEinsatzConfig } from './library.ts'
 import { configurationRefusalCodes, refusal, refusalCode } from './refusal.ts'
 
 interface ExpectedIssue { readonly code: string; readonly path: ReadonlyArray<string | number> }
@@ -70,7 +71,7 @@ describe('Einsatz configuration', () => {
   for (const entry of publishedCases) {
     test(`refuses on publishing ${entry.name}`, () => {
       let issues: ExpectedIssue[] = []
-      try { publishEinsatzConfig(entry.config) } catch (error) {
+      try { publishEinsatzConfig(entry.config, componentLibrary([dispatchLibraryRoot])) } catch (error) {
         if (!(error instanceof z.ZodError)) throw error
         issues = error.issues.map(issue => ({ code: refusalCode(issue.message), path: issue.path.map(key => typeof key === 'symbol' ? String(key) : key) }))
       }

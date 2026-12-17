@@ -126,9 +126,6 @@ describe('Einsatz UI declarations', () => {
     const definition = scenarioDefinitionSchema.parse(definitionOf([unitItem('u1', engineTypes.roadCarrier, lonLat(0)), taskItem('t1', templates.load, lonLat(0.01), { [low]: 1 })]))
     const compiled = await compileScenarioDefinition(definition, [einsatzPack], { routing: createDirectRoutingAdapter() })
     expect(compiled.view.rail.sections).toEqual([])
-    // A Starting View may still name one.
-    const named = await compileScenarioDefinition({ ...definition, view: { ...definition.view, rail: { sections: [{ categoryId: categories[0]!.id, visible: true, collapsed: false, visibleFields: [] }] } } }, [einsatzPack], { routing: createDirectRoutingAdapter() })
-    expect(named.view.rail.sections.map(section => section.categoryId)).toEqual([categories[0]!.id])
   })
 
   test('the generic map path never sends an Einsatz order; units that move are map controllers, so their clicks reach the panel; sites, tasks and tracks never are', async () => {

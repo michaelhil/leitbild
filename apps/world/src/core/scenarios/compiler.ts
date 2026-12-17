@@ -20,7 +20,7 @@ import {
 import { issueParams } from '../model/scenario.ts'
 import type { PackScenarioItemContribution, PackScenarioItemSpec, WorldPack } from '../packs/protocol.ts'
 
-import { scenarioDefinitionSchema, type ScenarioDefinition } from './definition.ts'
+import { noPlaceFor, scenarioDefinitionSchema, type ScenarioDefinition } from './definition.ts'
 import { createScenarioRuntimeResolver } from './runtime-resolver.ts'
 const pointFromLonLat = (value: readonly [number, number]): GeoJsonPoint =>
   geoPointFromLonLat(value[0], value[1])
@@ -67,6 +67,8 @@ const registeredPackFor = (packs: ReadonlyMap<string, WorldPack>, packId: string
 const expandItem = async (
   spec: PackScenarioItemSpec,
   context: {
+    /** Where the item stands in the definition: packs, its selection, items, its index. */
+    readonly place: ReadonlyArray<PropertyKey>
     readonly at: IsoTimestamp
     readonly packs: ReadonlyMap<string, WorldPack>
     readonly objectMap: Map<ObjectId, OperationalObject>
@@ -78,8 +80,13 @@ const expandItem = async (
   const pack = packFor(context.packs, spec.pack)
   const itemSchema = pack.scenario?.itemSchemas[spec.type]
   if (!itemSchema) throw new Error(`Pack ${pack.descriptor.id} does not declare Scenario item type: ${spec.type}`)
-  const { context: _context, ...packSpec } = spec
-  const parsedSpec = itemSchema.parse(packSpec) as PackScenarioItemSpec
+  // The plugin's strict item schema checks the item's own fields; a field it does not know has no place, said as the
+  // definition says it (definition.ts, noPlaceFor), at the item's place.
+  const parsed = itemSchema.safeParse(spec)
+  if (!parsed.success) throw new z.ZodError(parsed.error.issues.map(issue => issue.code === 'unrecognized_keys'
+    ? { ...issue, path: [...context.place, ...issue.path], message: noPlaceFor([...context.place, ...issue.path], issue.keys) }
+    : { ...issue, path: [...context.place, ...issue.path] }))
+  const parsedSpec = parsed.data as PackScenarioItemSpec
   const expansionContext = {
     at: context.at,
     objects: [...context.objectMap.values()],
@@ -190,17 +197,13 @@ const assertPackConfigs = (source: ScenarioDefinition, packs: ReadonlyArray<Worl
 
 const startingView = (view: ScenarioDefinition['view'], packs: ReadonlyArray<WorldPack>): StartingView => {
   const layers = [...new Set(['objects', 'routes', 'highlights', ...packs.flatMap(pack => pack.presentation.mapFeatureLayers ?? [])])]
-  const overrides = new Map((view.rail?.sections ?? []).map(section => [section.categoryId, section]))
   const categories = packs.flatMap(pack => pack.presentation.categories)
-  for (const id of overrides.keys()) {
-    if (!categories.some(category => category.id === id)) throw new Error(`Starting View references inactive category: ${id}`)
-  }
   return {
-    map: { center: pointFromLonLat(view.map.center), zoom: view.map.zoom, layers: layers.filter(layer => !view.map.hiddenLayers.includes(layer)) },
+    map: { center: pointFromLonLat(view.map.center), zoom: view.map.zoom, layers },
     rail: {
       sections: categories
-        .filter(category => category.rail !== false || overrides.has(category.id))
-        .map(category => overrides.get(category.id) ?? { categoryId: category.id, visible: true, collapsed: false, visibleFields: [] }),
+        .filter(category => category.rail !== false)
+        .map(category => ({ categoryId: category.id, visible: true, collapsed: false, visibleFields: [] })),
     },
   }
 }
@@ -225,12 +228,13 @@ export const compileScenarioDefinition = async (
   const roles = runRoles?.roles
   const objectMap = new Map<ObjectId, OperationalObject>()
   const initialObjects: OperationalObject[] = []
-  const pending = source.packs.flatMap(selection => selection.items.map(item => ({ selection, item })))
+  const pending = source.packs.flatMap((selection, packIndex) => selection.items.map((item, itemIndex) => ({ selection, item, place: ['packs', packIndex, 'items', itemIndex] })))
   while (pending.length > 0) {
     const readyIndex = pending.findIndex(({ selection, item }) => (packsById.get(selection.id)?.scenario?.referencedObjects?.({ ...item, pack: selection.id }) ?? []).every(id => objectMap.has(id as ObjectId)))
     if (readyIndex < 0) throw new z.ZodError(pending.map(({ selection, item }) => ({ code: 'custom', path: ['packs', selection.id, 'items', item.id], message: `Unresolved or cyclic object references: ${(packsById.get(selection.id)?.scenario?.referencedObjects?.({ ...item, pack: selection.id }) ?? []).filter(id => !objectMap.has(id as ObjectId)).join(', ')}` })))
-    const { selection, item } = pending.splice(readyIndex, 1)[0]!
+    const { selection, item, place } = pending.splice(readyIndex, 1)[0]!
       const contribution = await expandItem({ ...item, pack: selection.id } as PackScenarioItemSpec, {
+        place,
         at: startsAt,
         packs: packsById,
         objectMap,
@@ -240,7 +244,7 @@ export const compileScenarioDefinition = async (
       })
       for (const expandedObject of contribution.objects) {
         if (objectMap.has(expandedObject.id)) throw new Error(`scenario ${source.id} has duplicate object id: ${expandedObject.id}`)
-        const object = (item.context === undefined ? expandedObject : { ...expandedObject, context: item.context }) as OperationalObject
+        const object = expandedObject as OperationalObject
         objectMap.set(object.id, object)
         initialObjects.push(object)
       }
@@ -257,7 +261,6 @@ export const compileScenarioDefinition = async (
     title: source.title,
     ...(source.description === undefined ? {} : { description: source.description }),
     objectives: source.objectives,
-    agentRestrictions: source.agentRestrictions,
     ...(roles === undefined ? {} : { roles }),
     ...(source.rolePresets === undefined ? {} : { rolePresets: source.rolePresets }),
     ...(source.sides === undefined ? {} : { sides: source.sides }),
@@ -268,7 +271,6 @@ export const compileScenarioDefinition = async (
     connections,
     world: {
       startsAt,
-      environment: source.world.environment,
     },
     initialObjects,
     view: startingView(source.view, activePacks),

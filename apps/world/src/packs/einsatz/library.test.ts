@@ -5,7 +5,12 @@ import { builtinScenarioDefinitions } from '../../scenarios/definitions.ts'
 import { einsatzConfigSchema } from './config-validation.ts'
 import { publishedDefinition } from './fixtures/published.ts'
 import { einsatzPackId } from './ids.ts'
-import { dispatchLibrary, libraryMap, publishEinsatzConfig } from './library.ts'
+import { componentLibrary } from '../../core/scenes/components.ts'
+import { dispatchLibraryRoot, libraryMap, publishEinsatzConfig as publishWith } from './library.ts'
+
+// World's dispatch library, as the Einsatz Pack brings it.
+const dispatchLibrary = () => componentLibrary([dispatchLibraryRoot])
+const publishEinsatzConfig = (config: unknown) => publishWith(config, dispatchLibrary())
 
 const einsatzConfigOf = (definition: { readonly packs: ReadonlyArray<{ readonly id: string; readonly config: unknown }> }) =>
   definition.packs.find(selection => selection.id === einsatzPackId)?.config as { readonly unitTypes?: ReadonlyArray<Record<string, unknown>> } | undefined

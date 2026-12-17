@@ -14,7 +14,7 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { currentPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
 import { deepCopy, setValueAtPath } from '../src/ui/scenario-builder-model.ts'
 import { allPackAuthoringExample } from './fixtures/all-pack-authoring.ts'
-import { TEST_THINGS } from './fixtures/form-library.ts'
+import { asTested } from './fixtures/form-library.ts'
 
 test('all seven owner selections survive discovered schema, preview, making a scene, its source, live changes and restore', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-all-pack-authoring-')), workspaceId = newWorkspaceId(), routing = createDirectRoutingAdapter()
@@ -23,7 +23,7 @@ test('all seven owner selections survive discovered schema, preview, making a sc
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
     runtimeAdapters: assembly.runtimeAdapters.map(adapter => ({ ...adapter, connect: async config => { connections++; return adapter.connect(config) } })),
     workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), scenarioDefinitions: [], things: TEST_THINGS,
+    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: asTested(assembly.packs) }), scenarioDefinitions: [],
     compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
   })
   const invoke = async (capabilityId: string, input: unknown, actor: 'ai' | 'human', target?: { definition?: unknown; resource?: unknown }) => {

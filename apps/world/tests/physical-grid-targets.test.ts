@@ -11,7 +11,7 @@ const gridObject = async () => (await compileScenarioDefinition({
     type: 'grid', id: 'grid:physical-target-test', label: 'Physical target owner', location: [11.48, 59.08],
     model: { ref: 'electric-grid.halden.four-unit' }, operatingPoint: { ref: 'electric-grid.norway.summer-night-low' }, automation: { ref: 'electric-grid.frequency.nordic-2025' },
   }] }],
-  world: { startsAt: '2026-10-25T00:00:00.000Z', environment: {} }, view: { map: { center: [11.48, 59.08], zoom: 16 } },
+  world: { startsAt: '2026-10-25T00:00:00.000Z' }, view: { map: { center: [11.48, 59.08], zoom: 16 } },
 }, [electricGridPack], { routing: createDirectRoutingAdapter() })).initialObjects[0]!
 
 describe('Grid-owned physical correspondence', () => {

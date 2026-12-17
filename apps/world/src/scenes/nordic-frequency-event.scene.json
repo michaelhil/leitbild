@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "nordic-frequency-event",
     "label": "Nordic frequency event · Kvilldal trip",
@@ -42,8 +42,7 @@
       "zoom": 6
     }
   },
-  "beside": {
-    "scene": "nordic-frequency-event",
+  "told": {
     "objectives": [
       "Before the trip, read the island frequency, the dispatch of the largest units and the allocated FCR-N, FCR-D, aFRR and mFRR volumes (grid.summary, islands.list).",
       "When Kvilldal trips, follow the nadir, the rate of change of frequency and the FCR-D activation that arrests the fall; confirm that no under-frequency load-shedding stage operates and no other unit trips.",
@@ -179,6 +178,7 @@
       "electric-grid": {
         "profileId": "operations"
       }
-    }
+    },
+    "version": 0
   }
 }

@@ -1,5 +1,5 @@
 {
-  "scene": {
+  "arranged": {
     "format": "scene/1",
     "id": "train-a-work-week",
     "label": "Train A work week",
@@ -26,8 +26,7 @@
       "zoom": 14
     }
   },
-  "beside": {
-    "scene": "train-a-work-week",
+  "told": {
     "objectives": [
       "Link this simulation to the Train A work week plan, so the plan reads live pump state.",
       "Compare the plan's assumptions with the plant's design values and running state."
@@ -56,6 +55,7 @@
           }
         }
       ]
-    }
+    },
+    "version": 0
   }
 }
