@@ -223,7 +223,7 @@ export const createPlanningModuleApi = (config: {
         ref: planReference(workspaceId, plan.id), title: plan.title,
         ...(plan.purpose === undefined ? {} : { description: plan.purpose }),
         ...linksOf(plan.id),
-        uiPath: `/workspaces/${workspaceId}/planning?plan=${plan.id}`,
+        uiPath: `/workspaces/${encodeURIComponent(workspaceId)}/planning?plan=${encodeURIComponent(plan.id)}`,
         capabilityIds: planCapabilities, inspectionCapabilityId: 'planning.plan.read', deleteCapabilityId: 'planning.plan.delete',
         summary: [
           { key: 'status', label: 'Status', kind: 'status', value: statusLabel(plan) },

@@ -3,7 +3,7 @@
 import { z } from 'zod'
 import {
   inspectionViewSchema, planningFactsOutputSchema, platformErrorSchema, workspaceCapabilityCatalogSchema, workspaceDefinitionCatalogSchema, workspaceResourceCatalogSchema,
-  workspaceResourceReferenceSchema,
+  relativeUiPathSchema, workspaceResourceReferenceSchema,
   type InspectionView, type ModuleDefinitionDescriptor, type PlanningFactsInput, type PlanningFactsOutput, type WorkspaceResourceReference,
 } from '@leitbild/contracts'
 import {
@@ -105,7 +105,7 @@ export const createPlanningClient = (workspaceId: string, transport: Transport =
       const run = workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type: RUN, id: runId })
       const answer = await invoke('agents.assistance.open', {
         input: { conversation: 'new', scope: { kind: 'workspace' }, title, prompt, focusedSubjects: [planRef(planId), run] },
-      }, z.object({ resource: workspaceResourceReferenceSchema, uiPath: z.string(), reused: z.boolean() }).strict(), signal)
+      }, z.object({ resource: workspaceResourceReferenceSchema, uiPath: relativeUiPathSchema, reused: z.boolean() }).strict(), signal)
       const room = answer.result.resource
       if (room.workspaceId !== workspaceId || room.moduleId !== 'agents' || room.type !== 'agents.room') {
         throw new Error('The Assistant returned a conversation outside this Workspace.')

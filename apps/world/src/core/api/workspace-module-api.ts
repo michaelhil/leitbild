@@ -24,6 +24,7 @@ import {
   type ModuleWorkspaceActivity,
   type ModuleResourceDescriptor,
   publishedContextSchema,
+  relativeUiPathSchema,
 } from '@leitbild/contracts'
 import { createModuleCapabilityRegistry } from '@leitbild/module-runtime'
 import { mapSymbolsInput, mapSymbolsOutput, searchMapSymbols } from '../map-symbols/catalog.ts'
@@ -289,7 +290,7 @@ const scenarioStartInputSchema = z.object({ playback: z.literal('playing').optio
 
 const scenarioStartResultSchema = z.object({
   id: simulationRunIdSchema,
-  uiPath: z.string().min(1),
+  uiPath: relativeUiPathSchema,
 }).strict()
 
 const definitionDeleteResultSchema = z.object({
