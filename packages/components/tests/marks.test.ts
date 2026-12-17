@@ -50,6 +50,13 @@ for (const [file, from, kb] of [['names.ts', ['./model.ts', './sections.ts'], 6]
     expect(statSync(join(src, file)).size).toBeLessThanOrEqual(kb * 1024)
   })
 }
+// What is installed (releases read into a library) lives beside the releases, pure like them, with its own mark.
+test('installed.ts touches no file, imports only the digest, the model, the releases and the sections, and stays under 6 KB', () => {
+  const text = readFileSync(join(src, 'installed.ts'), 'utf8')
+  expect(text).not.toMatch(/\bnode:|\bDate\b|\bprocess\b/)
+  expect([...text.matchAll(/\bfrom '([^']+)'/g)].map(m => m[1])).toEqual(['./digest.ts', './model.ts', './release.ts', './sections.ts'])
+  expect(statSync(join(src, 'installed.ts')).size).toBeLessThanOrEqual(6 * 1024)
+})
 // Step 5's placement lives beside the parts, pure like them, importing only the model and the parts, with its own mark.
 test('placement touches no file, clock or runtime, imports only the model and the parts, and stays under 10 KB (a mark set by step 5)', () => {
   const text = readFileSync(join(src, 'place.ts'), 'utf8')

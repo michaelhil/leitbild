@@ -126,7 +126,9 @@ checksum = "sha256:<64 hex digits>"
 tier = { seat-height = "layout" }
 ```
 
-A joint's position is a length for `prismatic` and an angle for `revolute` and `ball`. A ball joint names three
+A joint may say `locked = true` (it is not offered to a scene) and `assumed = true` (the joint is an assumption, not seen
+on the thing: a locked one is offered all the same, "What a component offers a scene"). A joint's position is a length
+for `prismatic` and an angle for `revolute` and `ball`. A ball joint names three
 properties, three different ones, roll, pitch and yaw, each with its own limits:
 `position = ["arm.roll", "arm.pitch", "arm.yaw"]`.
 
@@ -204,7 +206,8 @@ conversion of its own.
 
 A **scene** (`src/scene.ts`) holds **things**: each is a component by name, with a place and settings. It may set what the
 component offers and nothing else; anything else is a fault. A joint that is not locked is offered by itself, under its
-frame's name and within its property's limits. The rest is named in `[offers]`:
+frame's name and within its property's limits; so is a locked one whose joint says `assumed = true` (the joint is an
+assumption, not seen on the thing, and so is its lock). The rest is named in `[offers]`:
 
 ```toml
 [offers]
@@ -286,6 +289,15 @@ released. A document that uses a release holds a pin, `{ id, digest }`; `open` v
 (the id, the digest, the record and the lock) and never trusts it. Where releases are kept is the app's affair.
 
 A scene is not brought to a newer release by hand: it is read with the library of today ("What a component offers a scene").
+
+What an app has installed is its releases: `read(roots, releases)` reads each as a component of its own under the
+release's id, the component's name with an edition after "@" when it has one (`seat`, `seat@2`), as it was frozen
+(`src/installed.ts`). A thing of a scene names the release it is (`is = "seat@2"`) and is offered what that release
+offers. A release takes the place of a component of its name in the roots (what is installed is what was released); a type
+it reaches is shared with the library when the library holds it as frozen, and is read from the release otherwise. A
+release is not read, and a finding says why, when its id is not a release's, when two releases have one id (the first is
+read), or when it froze a type or a unit otherwise than the library holds it. A release freezes what a type offers
+(`[offers]`) with the rest, so a component read from a release offers what the library's copy offers.
 
 ```
 bun cli.ts release desk-station --lib core     # its digest, its lock and its files; refused on an error

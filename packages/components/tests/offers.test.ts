@@ -29,6 +29,13 @@ test('a joint that is not locked is offered by itself; the rest is named', () =>
   expect(codes(lib, 'long-desk')).toEqual([])
 })
 
+test('a locked joint whose lock is assumed is offered all the same; assumed is true or left out', () => {
+  const desk = (joint: object) => library({ d: { label: 'D', properties: { height: { value: '0.72 m', allowed: [0.65, 1.3] } }, frames: { top: { joint: { type: 'prismatic', axis: [0, 0, 1], locked: true, position: 'height', ...joint } } } } })
+  const offered = (l: Library) => offers(l, l.comps.get('d')!, body(l, 'd').frames).settings
+  expect([offered(desk({})), offered(desk({ assumed: true }))]).toEqual([{}, { top: { property: 'height', allowed: [0.65, 1.3], unit: 'm' } }])
+  expect([codes(desk({ assumed: true }), 'd'), codes(desk({ assumed: false }), 'd')]).toEqual([[], ['bad-joint']])
+})
+
 test('an offer that means nothing is a fault', () => {
   const wrong = (offer: object) => codes(library({ a: { label: 'A', properties: { crew: { value: 2, allowed: [1, 4] } }, offers: offer as never } }), 'a')
   expect(wrong({ x: {} })).toEqual(['bad-shape']); expect(wrong({ x: { property: 'wings' } })).toEqual(['undeclared'])
