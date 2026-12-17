@@ -58,6 +58,7 @@ describe('Einsatz group declarations', () => {
 
   test('each group becomes an operator role after the declared ones: its label, its category, and its side\'s picture', async () => {
     const compiled = await compile(definitionOf(items, undefined, declared))
+    // Exactly this shape, and nothing more: the role dialog's test copies it (tests/role-dialog.test.ts, declaration).
     expect(compiled.roles).toEqual([
       ...roles,
       { id: 'group:haul-a', label: 'Haulers A', class: 'operator', category: 'Haulers', sees: ['north'] },
@@ -74,6 +75,12 @@ describe('Einsatz group declarations', () => {
     const plain = await compile(unsided)
     expect(plain.roles).toBeUndefined()
     expect(plain.initialObjects.find(object => object.id === 'a1')?.packData).toMatchObject({ group: 'all' })
+  })
+
+  test('without sides a group makes no role, so compile refuses a preset that names one: the form holds it, as a group is a thing a person may play', async () => {
+    const unsided = roles.map(({ sees: _sees, ...role }) => role)
+    const source = { ...definitionOf([], undefined, { roles: unsided, config: { ...fixture, groups: [{ id: 'all', label: 'Everyone', category: 'Crews' }] } }), rolePresets: [{ id: 'everyone', label: 'Everyone', roles: [unsided[0]!.id, groupRoleId('all')] }] }
+    expect(await compileIssues(source)).toEqual([{ path: 'rolePresets.0.roles.1', message: 'role preset names an undeclared role: group:all' }])
   })
 
   test('a group names a declared side exactly when the Scenario declares sides', async () => {

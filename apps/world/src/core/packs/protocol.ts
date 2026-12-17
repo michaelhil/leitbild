@@ -1024,7 +1024,9 @@ export interface WorldPack extends WorldPackView {
    * (`derived_role_invalid`), each at the Pack's configuration. Derived roles
    * then count as declared everywhere: `validateScenarioConfig` receives
    * them, a declared preset may bundle them, the role dialog lists them,
-   * screens hold them and core stamps them on viewers.
+   * screens hold them and core stamps them on viewers. To be bundled in a
+   * preset, a derived role must be a thing a person may play (a dispatch
+   * group): a scene's preset plays its roles or such things, no other.
    */
   readonly scenarioRoles?: (config: unknown, context: PackScenarioRolesContext) => ReadonlyArray<ScenarioRole>
   readonly authoring?: PackScenarioAuthoringContribution

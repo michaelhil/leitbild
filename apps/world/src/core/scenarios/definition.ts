@@ -56,7 +56,8 @@ export const scenarioDefinitionSchema = z.strictObject({
   timeline: scenarioTimelineSchema.optional(),
   guide: guideDefinitionSchema.optional(),
 }, noPlace).superRefine((source, ctx) => {
-  // A preset may name a role a Pack derives; compile checks every member against the merged roles.
+  // A preset may name a role a Pack derives from a thing a person may play (a group); compile checks every member against
+  // the merged roles.
   for (const issue of roleDeclarationIssues(source.roles, source.rolePresets, source.sides, 'declared')) {
     ctx.addIssue({ code: 'custom', path: [...issue.path], message: issue.message, ...issueParams(issue) })
   }
