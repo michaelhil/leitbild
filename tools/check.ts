@@ -192,6 +192,15 @@ if (!own) {
   }
   for (const id of ids) if (lib.comps.get(id)?.is) problems.push(`assets/${id}/component.toml: no "is" yet; Synergon reads only an asset's own roles, while the package would show inherited ones`);
   report(!problems.length, "components", problems.length ? `${problems.length} problem(s)` : `${ids.length} assets' component.toml without an error, every edition's asset with a kind`, problems);
+  // the releases as the server reads them: the shipped library with Synergon's plugin (server/scene-answers.ts), which refuses a
+  // library the package finds an error in (a release it does not read, a word two say), so that no scene loses a thing to it
+  const { loadRoomLibrary } = await import("../server/room-library.ts"), { answers } = await import("../server/scene-answers.ts");
+  const shipped = mkdtempSync(join(tmpdir(), "synergon-releases-"));
+  let builds = 0, wrong = "";
+  try { const { catalog } = await loadRoomLibrary(join(shipped, "build")); answers(catalog); builds = catalog.releases.length; }
+  catch (e) { wrong = e instanceof Error ? e.message : String(e); }
+  finally { rmSync(shipped, { recursive: true, force: true }); }
+  report(!wrong, "releases", wrong ? wrong.split("; ")[0]! : `${builds} installed builds read as one library, with Synergon's plugin`, wrong ? wrong.split("; ").slice(1) : []);
 }
 
 // ---- 3. determinism: a second build in a separate process must give the same bytes -------------------

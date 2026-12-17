@@ -603,6 +603,20 @@ describe("content.set", () => {
     expect(Object.keys(d.content!.sources)).toEqual(["page-2"]);
     expect(d.record.arranged.parts["page-2"]).toMatchObject({ is: "web-page" });
   });
+  test("the parts commands take a source as any part: it has no place to move and is no asset to swap; removed, its pictures and its run go", () => {
+    const d = demo();
+    d.run("content.show", { part: "desk-a", item: "process-one" });
+    d.run("content.show", { part: "wall-display", url: "https://example.org/" });
+    expect(d.refused("parts.move", { part: "process-one", x: 1 }).code).toBe("no_place");
+    expect(d.refused("parts.swap", { part: "page", release: lib.catalog.releases[0]!.id }).code).toBe("not_asset");
+    const r = d.run("parts.remove", { part: "process-one" });
+    expect(r.removed).toEqual(["process-one"]);
+    expect(r.content.removed.map((s: { part: string }) => s.part)).toEqual(["desk-a", "desk-a", "desk-a", "desk-a", "desk-a"]);
+    expect([Object.keys(d.content!.sources), d.record.told.runs]).toEqual([["page"], undefined]);
+    // undone, it is back with its pictures and its run
+    d.run("undo");
+    expect([Object.keys(d.content!.sources).sort(), Object.keys(d.record.told.runs ?? {})]).toEqual([["page", "process-one"], ["process-one"]]);
+  });
   test("an empty block removes content, and undo restores the previous one", () => {
     const d = demo();
     d.run("content.set", { content: block() }, 0);

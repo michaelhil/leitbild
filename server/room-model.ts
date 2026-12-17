@@ -1442,12 +1442,12 @@ const assetsOf = (t: OpenThing) => held(t).filter(h => isAsset(h.thing)).map(h =
 function notWorkstation(t: OpenThing, id: string, what: string) {
   if (t.is === "workstation") throw new RoomError("workstation", labelOf(t, id) + " is a workstation: " + what + " one of its assets (" + assetsOf(t).join(", ") + ").", "Name the desk or the seat by its id.");
 }
-/** parts.* edits assets and workstations; the rooms, their walls and openings, trays and people have their own commands. */
+/** parts.* edits assets, workstations and the sources of what screens show (the content commands are names for the latter);
+ *  the rooms, their walls and openings, trays and people have their own commands. */
 function onlyParts(t: OpenThing, id: string, command: string) {
   if (t.is === "person") throw new RoomError("person", id + " is a person: " + (command === "parts.remove" ? "remove a person with person.remove" : "move a person with person.set (seat or stand)") + ".", "person.remove {\"person\": \"" + id + "\"} or person.set.");
   if (t.is === "cable-way") throw new RoomError("tray", id + " is a cable tray: trays are written with layer.set.", "layer.set {\"paths\": {\"" + id + "\": …}}.");
   if (t.is === "room" || t.is === "wall" || t.is === "door" || t.is === "window") throw new RoomError("room", id + " is part of the room: change it with room.set.", "room.set {width, depth, height, outline, walls, openings}.");
-  if (SOURCES.has(t.is)) throw new RoomError("content", id + " is a source of what the screens show: the content commands change it.", "content.list lists the sources; content.show, content.set and content.clear change them.");
 }
 /** The build a use of a release takes: the release's build of today (catalogBuilds), whatever build `given` names. `given`:
  *  a build pin or a release id ("desk", "wall-display@3"). */
@@ -1890,6 +1890,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     onlyParts(s.thing, id, wire.id);
     key = partKey(id); guard(record, wire.expectedVersion, [key]);
     if (wire.id === "parts.move") {
+      if (!s.thing.at) throw new RoomError("no_place", id + " has no place of its own to move.", "Move what holds it, or name a part placed in the room.");
       // places in and out are room coordinates; a thing inside another is placed relative to it
       const t = tree(draft.arranged.parts), x = t.parts.get(id)!, cur = x.pose!, parentPose = x.parent === undefined ? IDENTITY : t.parts.get(x.parent)!.pose!;
       const target = { pos: [a.x ?? cur.pos[0], a.y ?? cur.pos[1], 0] as [number, number, number], turn: a.yaw ?? cur.turn };
@@ -1903,6 +1904,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       result = s.thing.is === "workstation" ? { workstation: { id, at: target }, parts: moved } : { part: moved[0], ...(parted.length && { warnings: parted }) };
     } else if (wire.id === "parts.swap") {
       notWorkstation(s.thing, id, "swap");
+      if (!isAsset(s.thing)) throw new RoomError("not_asset", id + " is no asset: an asset is swapped for another release of its component.", "Name an asset by its id.");
       const old = scene.byId.get(id)!, r = releaseFor(catalog, old.release), use = useOf(catalog, a.release);
       for (const joint of Object.keys(poseOf(s.thing))) {
         const was = r.joints.find(j => j.id === joint), next = use.build.joints.find(j => j.id === joint);
@@ -1922,15 +1924,20 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       keys = gone.map(g => g.key); key = keys[0]!;
       guard(record, wire.expectedVersion, keys);
       const people = gone.filter(g => g.thing.is === "person").map(g => ({ id: g.id, label: labelOf(g.thing, g.id) }));
-      const ids = new Set(gone.map(g => g.id)), shown = allShows(readable(dv())).filter(s => ids.has(s.part)).map(({ part, screen }) => ({ part, screen }));
+      // the pictures on its screens go with it, and so do those of it on other screens (a source's)
+      const ids = new Set(gone.map(g => g.id)), shows = allShows(readable(dv())), screenOf = ({ part, screen }: { part: string; screen: string }) => ({ part, screen });
+      const shown = shows.filter(s => ids.has(s.part)).map(screenOf), showing = shows.filter(s => !ids.has(s.part) && ids.has(s.show.source)).map(screenOf);
       const cables = Object.entries(draft.arranged.connections ?? {}).filter(([, k]) => ids.has(k.a.part) || ids.has(k.b.part)).map(([w]) => w);
       const aims = aimedAt(draft, ids);
       takeAway(draft, root.id);
+      // the run told of a part goes with it, and the runs with the last (its design decisions are kept)
+      const runs = draft.told.runs;
+      if (runs) { for (const g of gone) delete runs[g.id]; if (!Object.keys(runs).length) delete draft.told.runs; }
       if (shown.length) { const c = editable(dv()); pruneSources(c); store(draft, c); }
       checkTree(draft, catalog);
       validatePeople(dv(), catalog);
       result = { part: { id, removed: true }, removed: gone.filter(g => g.thing.is !== "person").map(g => g.id), ...(people.length && { people }),
-        ...(shown.length && { content: { removed: shown } }), ...(cables.length && { layer: { cabling: { removed: cables } } }), ...(aims.length && { aims: { removed: aims } }) };
+        ...((shown.length || showing.length) && { content: { removed: [...shown, ...showing] } }), ...(cables.length && { layer: { cabling: { removed: cables } } }), ...(aims.length && { aims: { removed: aims } }) };
     }
     // What the new model has no screen or socket for waits, until the asset is swapped back or it is pointed elsewhere.
     if (wire.id === "parts.swap") {

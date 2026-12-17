@@ -2,7 +2,7 @@
 title: Live screen content
 tldr: Screens of a scene show their built-in pictures until a simulation is started (the panel's Simulation section, or simulation.start), then live app pages (Leitbild scenarios, Fieldwork's cameras, curved monitors included) or any web page; the scene stores what each screen shows, every viewer follows, people operate a screen with Use, and agents use the content.* and simulation.* commands.
 status: living
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [implementation, viewer, server, agents, security, live-content]
 ---
 
@@ -149,7 +149,7 @@ The agent guide `/llms.txt` has a section *Live screen content* with worked exam
 | `content.restart {source}` | A fresh run (a new key); undo rejoins the earlier one |
 | `content.set {content}` | Replaces the whole block in one edit, for example a setup read with `content.list` from another scene (its sources, and its shows by part and screen); `expectedVersion` required |
 
-The placement of the screens themselves uses the existing commands (`parts.add`, `parts.move`, `parts.swap`, `parts.remove`, `pose.set` for a tilt), which every viewer already follows and which are undoable. A removed or swapped asset keeps its shows: they wait, the reply says so (`content.waiting`), and Undo brings them back.
+The placement of the screens themselves uses the existing commands (`parts.add`, `parts.move`, `parts.swap`, `parts.remove`, `pose.set` for a tilt), which every viewer already follows and which are undoable. A swapped asset keeps its shows: those on a screen the new model lacks wait, the reply says so (`content.waiting`), and Undo or a swap back brings them back. A removed asset takes its shows along (`content.removed`), and Undo brings them back. A source is a part of the scene, by its own id (since plan 2b): `parts.remove` of it takes every show of it and its run along.
 
 **Checking what the screens show.** Each open viewer gets a private token on its live stream and reports, at most once a second, one closed state per screen (`starting`, `showing`, `waiting`, `ended`, `refused`, `not_answering`, `awaiting_click`, `not_allowed`, `off`) with the run id the page itself reported and the view the scene gives that screen. No free text crosses this channel. `content.list` shows the reports of the last 60 seconds per screen, each under a short alias of the viewer (never the token), with `viewers`, the number of open live streams. Because any visitor's browser can send reports, the guide says "the open viewers report", not proof. With no viewer open nothing can be confirmed.
 
