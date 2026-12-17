@@ -94,13 +94,15 @@ export const renameDefinition = (original: unknown): Renaming => {
   for (const type of objects(config.unitTypes)) {
     set(type, 'id', value => id('type', value))
     set(type, 'label', value => word(value))
-    setList(type, 'tags', value => id('tag', value))
-    renameLexicon(type.lexicon)
-    setList(type, 'provides', value => id('service', value))
-    setList(type, 'carry-classes', value => id('class', value))
-    setList(type, 'accepts', value => id('class', value))
-    setList(type, 'targets', value => id('tag', value))
-    for (const property of objects(type.properties)) {
+    // A type kept as a scene keeps it says its words in its settings (run-harness.ts, chosenFromBase).
+    const said = isObject(type.set) ? type.set : type
+    setList(said, 'tags', value => id('tag', value))
+    renameLexicon(said.lexicon)
+    setList(said, 'provides', value => id('service', value))
+    setList(said, 'carry-classes', value => id('class', value))
+    setList(said, 'accepts', value => id('class', value))
+    setList(said, 'targets', value => id('tag', value))
+    for (const property of objects(said.properties)) {
       enumTypes.set(String(property.id), property.kind === 'enum')
       set(property, 'id', value => id('property', value))
       set(property, 'label', value => word(value))
@@ -113,7 +115,7 @@ export const renameDefinition = (original: unknown): Renaming => {
         set(property, 'default', value => id('value', value))
       }
     }
-    const stepLost = type['on-step-lost']
+    const stepLost = said['on-step-lost']
     if (isObject(stepLost)) {
       set(stepLost, 'createTask', value => id('template', value))
       stepLost.perStep = renameKeys(stepLost.perStep, 'class') ?? null
