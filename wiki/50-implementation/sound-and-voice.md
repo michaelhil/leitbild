@@ -1,7 +1,7 @@
 ---
 title: Sound and voice of a driven machine
 tldr: How a machine that is driven in the browser is heard (engine, wheels, gravel, hits, scraping, horn, reversing signal) and how its operator reacts aloud. Everything is made by the browser from the run's readings, with no sound files, by one mechanism that knows no machine. The owner's bar is subtle and natural. This page says how it was done, why, how it is tested, and how to extend it.
-status: deferred
+status: draft
 updated: 2026-12-17
 tags: [sound, voice, simulation, viewer, wheel-loader, driving]
 ---
