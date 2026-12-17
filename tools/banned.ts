@@ -5,9 +5,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const dec = (s: string) => Buffer.from(s, "base64").toString("utf8");
+export const dec = (s: string) => Buffer.from(s, "base64").toString("utf8");
+/** the operator of the quarry that one scene shows ("the Halden quarry"), as two words or one, however they are joined: the first alone is an ordinary place name */
+const QUARRY = ["c3Rlbg==", "c3RlaW4="].flatMap((w) => ["", " ", "-", "_"].map((between) => dec("YnJla2tl") + between + dec(w)));
 /** never, in any spelling, in any file or file name (binary files included) */
-export const NEVER = ["aGl2ZQ==", "ZmVpcmluZw==", "cmlndHdpbg=="].map(dec);   // the third: the project's retired name (renamed 2026-11-25)
+export const NEVER = [...["aGl2ZQ==", "ZmVpcmluZw==", "cmlndHdpbg=="].map(dec), ...QUARRY];   // the third: the project's retired name (renamed 2026-11-25)
 /** device makers: only in parameter evidence */
 export const VENDORS = ["ZmFuYXRlYw==", "c2Ftc3VuZw==", "bG9naXRlY2g=", "ZWxv"].map(dec);
 /** a maker of a machine modelled from open documents, and the machine's model number: only inside a source's link in a text file */
