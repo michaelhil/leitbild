@@ -6,6 +6,7 @@
 // answered within a second, with the best plan found so far, or with no plan if the child does not answer
 // in time (it is then killed). A child that ends without an answer is reported as 'ended', never hidden.
 // Messages are JSON (wire.ts); a result is validated before it is used.
+import { expendableChild } from '@leitbild/module-runtime'
 import { planningError } from '../errors.ts'
 import { SOLVER_VERSIONS } from './search.ts'
 import type { Engine, EngineResult, NormalizedProblem } from './problem.ts'
@@ -181,7 +182,7 @@ export const createSolverPool = (options: PoolOptions = {}): SolverPool => {
       const settle = (answer: { readonly value: T; readonly record?: Omit<SolveRecord, 'id' | 'grantedCpuMs' | 'spawnToAnswerMs'> } | { readonly refuse: Error }): void =>
         'refuse' in answer ? finish(() => reject(answer.refuse)) : finish(() => resolve(answer.value), answer.record)
       const send = (request: ChildRequest): void => { if (!done) child.send(request) }
-      const child = Bun.spawn([process.execPath, ...(smol ? ['--smol'] : []), childEntry], {
+      const child = Bun.spawn(expendableChild([process.execPath, ...(smol ? ['--smol'] : []), childEntry]), {
         stdin: 'ignore', stdout: 'inherit', stderr: 'inherit', serialization: 'json', env: { ...process.env, ...CHILD_JSC_OPTIONS },
         ipc: (message: ChildResponse) => {
           if (message.id !== id) return

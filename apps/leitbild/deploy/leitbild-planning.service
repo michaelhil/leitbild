@@ -16,6 +16,8 @@ ExecStart=/opt/leitbild/runtime/bun run src/index.ts
 Restart=on-failure
 RestartSec=5s
 MemoryMax=256M
+# A solver child marks itself the first to go when memory runs out (module-runtime expendable-child.ts); Planning runs on.
+OOMPolicy=continue
 CPUQuota=50%
 LimitNOFILE=4096
 UMask=0077
