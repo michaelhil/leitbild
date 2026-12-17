@@ -48,7 +48,9 @@ export function aimsProblem(aims: unknown, state: boolean): string | undefined {
   }
   return undefined;
 }
-/** What is wrong with a thing's settings taken together, in the words the room's own rules use; undefined when nothing is. */
+/** What is wrong with a thing's settings taken together, in the words the room's own rules use; undefined when nothing is.
+ *  `x` holds every setting in force: the package (inForce) hands it the thing's own and its kept settings' over its
+ *  component's values. */
 export function whole(is: string, x: Settings): string | undefined {
   const v = x as Record<string, any>, above = (...keys: string[]) => keys.find((k) => v[k] !== undefined && !(v[k] > 0));
   if (is === "room") {

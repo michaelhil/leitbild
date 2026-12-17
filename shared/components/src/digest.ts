@@ -1,7 +1,7 @@
 // The type digest: sha256 over the meaning of a type. It covers the type, its base chain, every local type and its chain,
 // the type of every part and its chain, their frames, ports, shape, carried, parts, connections and offers, and the units their
 // values, declarations and limits are written in, no others: a unit added to the table moves no digest. Where any of them
-// has parts, also which of them the digest is of. Earlier names (was) count where stated.
+// has parts, also which of them the digest is of. Earlier names (was) and open views count where stated.
 // File names are left out, so moving a statement to another file does not change it.
 import { find, isObj, lineage, type Comp, type Library } from './model.ts'
 import { assembly, typeOf } from './parts.ts'
@@ -35,6 +35,7 @@ export function meaning(lib: Library, t: Comp) {
   if (Object.keys(joined.parts).length || Object.keys(joined.connections).length) Object.assign(more, joined)
   const offered = t.more.filter(m => m.offers !== undefined)
   if (offered.length) Object.assign(more, { offers: Object.assign({}, ...offered.map(m => m.offers)) })
+  if (t.more.some(m => m.views === 'open')) Object.assign(more, { views: 'open' })
   return {
     id: t.id, label: t.label, is: t.is, roles: t.roles, ...(t.was ? { was: t.was } : {}),
     props: Object.fromEntries(Object.entries(t.props).map(([n, p]) => [n, { decl: p.decl, stmts: p.stmts.map(({ file, ...s }) => canonical(s)).sort() }])),

@@ -1,0 +1,17 @@
+# The Norwegian transmission grid of 132 kV and above as one thing: its buses, lines, generators and loads, at one hour of
+# a winter weekday. For studies of power flow and frequency, not for operating the real grid.
+label = "Norway transmission grid"
+roles = ["power-grid"]
+
+[origin]
+made = "agent"
+class = "document"
+evidence = "The grid model the simulation reads: OpenStreetMap topology of 8 October 2026, the hydropower and wind registries of the water resources directorate, metered demand of 12 January 2026, 08:00 local time."
+
+[properties]
+nominal-frequency = { value = "50 Hz", label = "Nominal frequency" }
+lowest-voltage = { value = "132 kV", label = "Lowest voltage the grid holds" }
+buses = { value = "999 count", label = "Buses" }
+branches = { value = "1243 count", label = "Lines and transformers" }
+generators = { value = "852 count", label = "Generators" }
+loads = { value = "3121 count", label = "Loads" }

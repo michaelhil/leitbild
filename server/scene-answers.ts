@@ -2,13 +2,14 @@
 // shared package's answers (answers.ts) of one library, read by the package's one reader (reader.ts, read): the common
 // components (room, wall, person …) and every release this installation has, each a component of its own under its release
 // id ("desk", "desk@2"), as it was frozen. Synergon's plugin adds a lamp and what its screens show to every release with a
-// model, owns a scene's light, and says what is wrong with a thing's settings taken together (shared/scene-rules.ts, whole).
+// model, owns a scene's light, and says what is wrong with a thing's settings in force taken together (shared/scene-rules.ts,
+// whole; the package hands it each thing's own settings over its component's values, inForce). Another scene and a web page
+// say themselves that their views are open (views = "open" in their component.toml): any view of them is taken.
 import { copyFileSync, cpSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { answers as packageAnswers, COMMON, read, type Answers, type Plugin, type Release } from "../shared/components/src/index.ts";
 import { whole } from "../shared/scene-rules.ts";
 import { releaseOf, type RoomCatalog, type RoomEditions } from "../shared/room.ts";
-import { SOURCES } from "../shared/scene-reader.ts";
 import { catalogBuilds } from "../shared/scene-view.ts";
 
 /** The words Synergon adds to every component with a model: its lamp and what its screens show. */
@@ -40,8 +41,6 @@ export function answers(catalog: Pick<RoomCatalog, "releases" | "editions">): An
   const synergon: Plugin = { id: "synergon", words: (is) => modelled.has(is) ? ADDED : undefined, conditions: { light: { holds: "table" } }, whole };
   const said = packageAnswers(library, [synergon]), errors = [...library.findings, ...said.findings].filter((f) => f.level === "error");
   if (errors.length) throw new Error("The component library cannot be read: " + errors.map((f) => f.where + ": " + f.text).join("; "));
-  // what a screen shows of another scene or a page is a view of that program or page, which no library here knows: any is taken
-  const out: Answers = { ...said, views: (is) => SOURCES.has(is) ? undefined : said.views?.(is) };
-  kept.set(catalog.editions, { key, answers: out });
-  return out;
+  kept.set(catalog.editions, { key, answers: said });
+  return said;
 }

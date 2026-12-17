@@ -220,11 +220,23 @@ walls = { holds = "thing", list = true, label = "Its walls" } # things of the sc
 `holds` is one of number, text, truth, thing, component (its name) and table. A table is read and checked by the plugin whose word it is; use one
 only when the plain kinds do not do. A plugin may add words of its own to a component (a side, a lamp); one word has one owner.
 
+A pointer may name a **view** of the thing it points at (`{ to = "desk-a", view = "S_screen" }`): one of its component's frames.
+A component whose views are another program's says `views = "open"` beside its label (another scene, a web page: what a
+screen shows of it is a view of that scene or page), and a pointer may then name any view of it. A type based on it is open
+too. Another word there opens nothing, and the check says so.
+
 A program reads its components one way: `answers(read([roots]), plugins)` (`src/answers.ts`) gives what a scene is checked
 with (`faults`) and brought to today with (`today`). A plugin adds its words to a component's settings and owns conditions
 of a scene, each written as a setting is; it judges a thing's settings taken together, says what a thing, or the plugin
-itself, can be told, and names the roles it brings. A word two say, and a plugin named twice, are faults in the answers'
-`findings`. Which scenes there are is the program's own, beside these answers.
+itself, can be told, and names the roles of the components whose things a person may play (a crew that commands units: a
+scene's role plays it as it plays another role). It is asked by a component's name and by its roles, its bases' included.
+A word two say, and a plugin named twice, are faults in the answers' `findings`. Which scenes there are is the program's own, beside these answers.
+
+A thing's settings in force are its own and its kept settings' over what its component's library gives (`values`: the
+value of each setting that names a property). `inForce(scene, thing, answers)` is the one way to have them: the check hands
+them to the plugins' `whole`, and a program makes its things from them, so no plugin reads the library for a value. A value
+the library cannot give (contested, out of its limits, in another unit) is left out, and the scene is refused with its
+sentence (`library-fault`), so nothing is judged or made from values that are not all there.
 
 A scene names what a component offers and holds no copy of it, so it follows the library. Whoever gives a component, a property,
 a frame or a port a new name writes the old one under `was`; `today` (`src/today.ts`) then puts the new name into every scene
@@ -297,7 +309,8 @@ offers. A release takes the place of a component of its name in the roots (what 
 it reaches is shared with the library when the library holds it as frozen, and is read from the release otherwise. A
 release is not read, and a finding says why, when its id is not a release's, when two releases have one id (the first is
 read), or when it froze a type or a unit otherwise than the library holds it. A release freezes what a type offers
-(`[offers]`) with the rest, so a component read from a release offers what the library's copy offers.
+(`[offers]`) and whether its views are open with the rest, so a component read from a release offers what the library's
+copy offers.
 
 ```
 bun cli.ts release desk-station --lib core     # its digest, its lock and its files; refused on an error
