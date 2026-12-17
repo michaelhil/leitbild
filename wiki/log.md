@@ -3541,3 +3541,14 @@ longer has goes from the scene, that alone, and is said.
   measured in a browser; both are queued.
 - Norway bake: tunnel roads take the heights the road register measured along each tube (1,566 tubes, subsea ones included). The forest
   survey is read from its own files in cells of 16 m, and every source's date goes into the edition. The national run is queued.
+
+## 2026-12-18 · Anywhere in Norway, the build: outlines that would cross themselves are kept whole; bridges and seams mended
+
+- Map data, form 3: an area whose outline would cross itself after rounding to its steps is stored in whole centimetres. The rounding check
+  found 2 to 13 such outlines a place; it runs again on the new form before the national bake. Two of the check's bars were replaced after
+  their results were seen; the coordinator decided it, and it is logged with the reasons in the build's deviations.
+- Norway page: where a road runs onto a bridge, its ground is eased to the deck's end along that road, so the car meets no step. The bridge
+  bar was written before any result (wheels on the deck within 5 cm, no step over 2 cm); the check is queued.
+- Norway page: a street tree that fell exactly on a corner of its road stood 0.7 m apart in two neighbouring squares (found by the seam
+  check in Halden). A place on a corner now takes the segment before it in every square.
+- Norway page: a square's relief map covers its own kilometre (1000 by 1000 instead of 1200 by 1200), about 2.4 MB less a square.

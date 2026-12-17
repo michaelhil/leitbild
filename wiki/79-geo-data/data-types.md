@@ -46,6 +46,12 @@ The fields are those the rules read (*design*; encoding to be fixed at the bake)
 | Signal | one per junction, NVDB id | NVDB type 89, or OSM |
 | Class field | one byte per 100 m cell | made at the bake |
 
+**How outlines are stored** (facts form 3, 18 December 2026; *measured on the test places, checks running*):
+- houses in whole centimetres; roads on steps of 10 cm; areas on 25 cm; the broad 1:50,000 map on 2 m;
+- an area whose outline would cross itself on those steps is kept in whole centimetres instead, with a flag of its own; a crossing ring
+  can come out as a spike or a hole when the page cuts it into triangles;
+- rounding moves no point further than half a step's diagonal: 7 cm for a road, 18 cm for an area, 141 cm on the broad map.
+
 **Measured costs** (Halden square, packed; *measured*):
 - houses with outline, kind and register number: about 34 bytes each;
 - roads: about 240 bytes per km of way;
