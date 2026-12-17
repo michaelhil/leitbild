@@ -5,7 +5,7 @@ export { assembly, PART, typeOf, type Assembly, type Connection, type End, type 
 export { COMMON, read } from './reader.ts'
 export { digest, digestInput, canonical } from './digest.ts'
 export { show } from './show.ts'
-export { KINDS, names, renamed, type Kind, type Names } from './names.ts'
+export { KINDS, names, renamed, successor, type Kind, type Names } from './names.ts'
 export { FORMAT, FORMATS, HEX, open, release, releaseDigest, type Pin, type Release } from './release.ts'
 export { compose, ends, IDENTITY, offer, relative, socket, tree, type At, type Offer, type OfferOf, type Placed, type Pose, type Tree } from './place.ts'
 export { behind, faults, refs, SCENE, things, type Act, type Alteration, type Answers, type Edit, type Happening, type Kept, type Link, type Ref, type Role, type Scene, type Section, type Settings, type Side, type Thing, type Things, type Value } from './scene.ts'
