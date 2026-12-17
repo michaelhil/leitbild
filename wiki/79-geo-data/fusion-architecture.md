@@ -59,7 +59,7 @@ Some data stays beside `facts` on purpose, served the same way (by digest):
 
 | Kept beside | Why not inside `facts` |
 |---|---|
-| **The ground pyramid** (Terrarium heights, z0–z15) | It is a grid of heights, not things. It is far larger: z15 for all of Norway is 50–70 GB, against 0.2–0.4 GB for an edition of `facts` (*estimates*). It also changes on another rhythm: with new laser flights, not monthly map edits |
+| **The ground pyramid** (Terrarium heights, z0–z15) | It is a grid of heights, not things. It is far larger: z15 for all of Norway is 50–70 GB, against up to about 1.5 GB for an edition of `facts` (*estimates*). It also changes on another rhythm: with new laser flights, not monthly map edits |
 | **Custom sites** (`sites.json`, for example the Halden quarry) | Authored by hand or by agents, not baked. A site's mask is applied when data is read, so adding or removing a site changes no archive |
 | **Optional regional layers** (street trees, a city model) | They exist only in some places. Each keys into `facts` by id and is read in "measured beats rule" order. Delete one, and the scene is what it was |
 | **The 2-D map** (its own 1.66 GB archive) | A 2-D map tile carries every layer in it, so 3-D data inside would ride on every 2-D request. The 3-D bake reads the raw OSM extract and never the 2-D tiles. The two share only the extract's checksum, so map, router and world are of one date |

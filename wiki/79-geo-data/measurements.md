@@ -1,6 +1,6 @@
 ---
 title: Geo data sizes, speeds and proofs
-tldr: The numbers behind the Norway scenery data, as of 17 December 2026. About 9–10 GB downloaded, 3.0–3.4 GB served and 2–9 MB a minute per visitor (estimates), with every proof listed against the bar written before its result.
+tldr: The numbers behind the Norway scenery data, as of 17 December 2026. About 9–10 GB downloaded, about 3.4 GB served and 2–9 MB a minute per visitor (estimates), with every proof listed against the bar written before its result.
 status: living
 updated: 2026-12-17
 order: 7
@@ -13,7 +13,7 @@ tags: [geo-data, measurements, proofs, sizes]
 
 ## TL;DR
 
-- **Sizes** (*estimates* from *measured* rates): about 9–10 GB downloaded once, 3.0–3.4 GB served, 2–9 MB a minute per visitor.
+- **Sizes** (*estimates* from *measured* rates): about 9–10 GB downloaded once, about 3.4 GB served, 2–9 MB a minute per visitor.
 - **Passed:** the ground's accuracy against the edition it came from (M), the same heights to the last bit in the browsers tried (E), fetch speed (P1), tiles that join without a seam (P2), the horizon (P6), and the need for NVDB (S).
 - **Passed with limits:** tiles in time (P7), only on this Mac with light tiles and unlimited memory.
 - **Failed:** looks and kinds of place (P4, P4b, hold-outs), cabin areas (L), browser memory (P7), and the quarry's look and dig timing (P5).
@@ -24,7 +24,7 @@ tags: [geo-data, measurements, proofs, sizes]
 | Row | What | Size |
 |---|---|---|
 | **Downloaded once** | OSM 1.38 GB; N50 4.08 GB; building register 0.6 GB; SSB 0.1 GB; Mapterhorn z0–z12 about 1.9 GB; NVDB plates and signals about 1–2 GB; SR16 unknown | about 9–10 GB plus SR16 |
-| **Served from our host** | coarse ground 1.9 GB; `facts` in two editions with signs 0.42–0.86 GB; N50's forest outlines at full detail about 0.3 GB an edition (forest alone); the name index about 1.4 MB; sites and records under 0.1 GB | **3.0–3.4 GB.** The 3 GB budget was lifted on 17 December; the server has 37 GB free |
+| **Served from our host** | coarse ground 1.9 GB; `facts` up to about 1.5 GB an edition (scaled from the first bake on 17 December, which came to 2.5 GB before outlines were put on whole steps; the design had said 0.2–0.4 GB); the name index 1.3 MB; sites and records under 0.1 GB | **About 3.4 GB, 4.9 GB while one edition replaces another.** The 3 GB budget was lifted on 17 December; the server has 37 GB free |
 | **Reserved** | the server's own fine ground: z13 for Norway 3.3–4.3 GB, or a growing copy capped at 5 GB | up to 5 GB |
 | **A visitor at 80 km/h** | Mapterhorn z13–z15 1.3–1.9 MB/min; our host 0.5–1.1 MB/min | 1.9–3.0 MB a minute |
 | **A visitor at 200 km/h in the air** | | 5.2–8.7 MB a minute |
@@ -41,7 +41,7 @@ tags: [geo-data, measurements, proofs, sizes]
 | Ground z14 / z13 | 45–55 / 11–14 (*estimates*) |
 | Ground z12 | 3.0–4.8 |
 
-**For all of Norway** (*estimates*): z15 ground 50–70 GB, z14 14–18 GB, z13 3.3–4.3 GB, z0–z12 about 1.9 GB; `facts` 0.2–0.4 GB an edition; the class field 2–8 MB; NVDB plates 10–30 MB once packed.
+**For all of Norway** (*estimates*): z15 ground 50–70 GB, z14 14–18 GB, z13 3.3–4.3 GB, z0–z12 about 1.9 GB; `facts` up to about 1.5 GB an edition; the class field 2–8 MB; NVDB plates 10–30 MB once packed.
 
 ## The ground's accuracy
 
@@ -62,7 +62,7 @@ Mapterhorn's ground compared with Kartverket's 1 m ground, on land under 30° sl
 | **P1** | How fast do the services answer? | Mapterhorn p90 ≤ 0.5 s | a z15 tile in 103 ms (p50) and 348 ms (p90); Kartverket 2 × 2 km in 1.4–1.9 s | pass |
 | **M** | Is Mapterhorn the ground? | see the table above (re-set once) | see above | pass against 2025; fail against 2026 |
 | **E** | Is the ground equal to the bit? | every value equal in Bun, Chrome, WebKit | 0 of 10,000 heights differ after the fix (the first run with degrees differed by 17 nm); 0 of 5.24 million decoded values. The server, Firefox, Safari itself and phones not checked | pass |
-| **N3** | Does the ground module for the real page hold both lines above, and in more browsers? | the same accuracy in every square; 0 differ in Bun, Chrome, WebKit, Firefox and one phone | land under 30°: median 1.3–2.5 cm, p99 10–41 cm in the five squares (pooled 1.5 and 18.3 cm); 0 of 100,000 position numbers and 12,000 heights differ in the four engines; 634 tiles (166 million points) decode as a second decoder has them. No real phone has run it | pass; phone open |
+| **N3** | Does the ground module for the real page hold both lines above, and in more browsers? | the same accuracy in every square; 0 differ in Bun, Chrome, WebKit, Firefox and one phone | land under 30°: median 1.3–2.5 cm, p99 10–41 cm in the five squares (pooled 1.5 and 18.3 cm); 0 of 100,000 position numbers and 12,000 heights differ in the four engines; 634 tiles (166 million points) decode as a second decoder has them. No real phone has run it | passed, except on a phone |
 | **P2** | Do 1 km tiles join? | no step, gap, doubled or missing thing; a blind reviewer cannot tell | 0 of 2,867 houses lost or doubled; 0.000 cm step; the reviewer "cannot tell" | pass |
 | **P7** | Do arriving tiles keep pictures smooth, in time and within memory? | no picture over 20 ms from a build; every tile ready before its edge; the tab within the device's budget | 1 of 17,453 pictures over 20 ms (33 ms); every tile 46 s or more early at 80 km/h, 16.7 s at 200 km/h; **the ring of tiles 1.5–1.7 GB**. Tiles were served from this Mac; 60 of 64 stood on z12 ground with no plants, traffic or people; memory was unlimited. Held to a laptop's budget, 16–18 tiles a run arrived 1.3–1.7 s late | frames pass but for one picture; time pass within those limits; **memory fail** |
 | **P6** | Mountains to the horizon, cheaply | truer than today's in 5 of 6 blind pairs and worse in none | truer in 6 of 6; real land to 31–66 km; 0.4–1.0 MB a square (lean mesh 0.2–0.26 MB); 3.5–5 ms a frame in flight with the lean mesh | pass |

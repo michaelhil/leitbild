@@ -15,8 +15,8 @@ export class Packs {
   private head(name: string) { let h = this.heads.get(name); if (!h) { h = this.read(name, 0, HEAD).then((b) => { if (!b) return undefined; const v = new DataView(b.buffer, b.byteOffset), o = new Float64Array(REGION * REGION + 1); o[0] = HEAD; for (let k = 0; k < REGION * REGION; k++) o[k + 1] = o[k]! + v.getUint32(k * 4, true); return o; }); h.catch(() => this.heads.delete(name)); this.heads.set(name, h); } return h; }
   async get(i: number, j: number): Promise<Facts | undefined> { const { name, at } = regionOf(i, j), h = await this.head(name); if (!h || h[at] === h[at + 1]) return undefined; const b = await this.read(name, h[at]!, h[at + 1]!); if (!b) throw new Error(`facts ${name}: gone`); const f = unpack(await squeeze(b, new DecompressionStream("deflate-raw"))); if (f.i !== i || f.j !== j) throw new Error(`facts ${name}: square ${i}/${j} holds ${f.i}/${f.j}`); return f; }
 }
-/** What an edition is: when it was made, the form of its squares, what is in it. `trial`: not yet passed its checks, so for tests only. */
-export interface Edition { made: string; trial: boolean; west: number; form: number; squares: number; files: Record<string, string> }
+/** What an edition is: when it was made, of which day each source is, the form of its squares, what is in it. `trial`: not yet passed its checks; the page says so on the picture, and it is never uploaded. */
+export interface Edition { made: string; trial: boolean; sources: Record<string, string>; west: number; form: number; squares: number; files: Record<string, string> }
 /** A road somebody may drive a car on from where it stands. */
 export const isDriven = (r: RoadFact) => /^(residential|unclassified|living_street|tertiary|secondary|primary|trunk|service|track)$/.test(r.kind) && !r.closed && !r.tunnel && !r.bridge;
 // Which squares have a road to begin on: a bit a square over the box they lie in, squeezed. Four numbers before it: the box.

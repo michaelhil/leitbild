@@ -9,7 +9,7 @@ tags: [geo-data, overview, norway, scenery]
 
 # Geo data: start here
 
-**Status:** designed and partly proven in an investigation on 16–17 December 2026. The build began on the evening of 17 December, on a branch: the shared ground module is built and passes its checks (`packages/ground`), the bake, the squares and the page are written and under test (`worlds/norway`). Nothing of it is on the public site.
+**Status:** designed and partly proven in an investigation on 16–17 December 2026. The build began on the evening of 17 December, on a branch: the shared ground module is built and passes its checks except on a phone, which nobody has tried (`packages/ground`), the bake, the squares and the page are written and under test (`worlds/norway`). Nothing of it is on the public site.
 
 **What exists today:** [Generated worlds - Halden](../50-implementation/generated-worlds.md), a 2 × 2 km town made by rules from open map and height data, on the public site since 16 December. This section is the design for taking that to any spot in Norway; the page it leads to will replace the Halden page, with Halden as one of its places (decided 17 December).
 
@@ -17,7 +17,7 @@ tags: [geo-data, overview, norway, scenery]
 
 - **Goal:** any spot in Norway, drivable or flyable within moments, in scenery made by rules at the quality of the Halden films.
 - **Data:** free, open national data only. All map data is merged once into one archive, called `facts`; the ground's heights lie beside it in a second one, the ground pyramid. Only facts are stored, never finished houses, trees or roads: the visitor's browser makes those by rules.
-- **Size:** about 3.0–3.4 GB on our server for all of Norway, and 2–9 MB a minute per visitor (*estimates*; see [measurements](measurements.md)).
+- **Size:** about 3.4 GB on our server for all of Norway, and 2–9 MB a minute per visitor (*estimates*; see [measurements](measurements.md)).
 - **Proven:**
   - neighbouring pieces of land join without a seam;
   - the ground matches the survey it was made from;

@@ -68,7 +68,7 @@ On the project's Mac, or one of the owner's bigger machines for a national run:
 
 - Every archive is served from our host by digest (`/library/<sha256>`).
 - A new edition replaces the old one only between plays. A running scene keeps the edition it began with, and its record names it.
-- **Server today:** 75 GB disk with 37 GB free. The national files take about 3.0–3.4 GB with two editions (*estimate*). The owner lifted the earlier 3 GB budget on 17 December 2026.
+- **Server today:** 75 GB disk with 37 GB free. The national files take about 3.4 GB, and 4.9 GB while one edition replaces another (*estimate*). The owner lifted the earlier 3 GB budget on 17 December 2026.
 
 ## 5. At the visitor
 
