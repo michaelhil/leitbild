@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { Manifest } from "../shared/manifest.ts";
-import { editionOf, sceneReleases } from "../shared/room.ts";
+import { releaseOf, sceneReleases } from "../shared/room.ts";
 import { createRoomApi } from "./room-api.ts";
 import { follow, followed } from "./scene-today.ts";
 import { assetThing, draftOf, writeContent, writtenOf, type Draft } from "./scene-edit.ts";
@@ -58,24 +58,26 @@ describe("a scene read with the library of today", () => {
     const r = demo(), w: Written = { arranged: r.arranged, told: r.told }, f = followed(w, library.catalog);
     expect([f.written === w, f.lost]).toEqual([true, []]);
     expect(follow(r, library.catalog, at)).toBe(r);
-    const isCurrent = (p: string) => library.catalog.editions.current(editionOf(p))?.build === p;
+    const isCurrent = (p: string) => library.catalog.editions.current(releaseOf(p))?.build === p;
     expect(releasesIn(view(r)).every(isCurrent)).toBe(true);
   });
   test("a value beyond today's limits is set to the limit; what the component lacks goes, that alone, and is said; so does a component the library no longer has", () => {
     /** An empty room with one desk. */
-    const add = (edition: string, pose: Record<string, number>): Written => {
+    const add = (release: string, pose: Record<string, number>): Written => {
       const d = draftOf(newRoom("00000000-0000-4000-8000-0000000000e2", "T", library.catalog));
-      d.arranged.parts.desk = assetThing(edition, "Desk", { pos: [4, 3, 0], turn: 30, frame: FLOOR }, pose);
+      d.arranged.parts.desk = assetThing(release, "Desk", { pos: [4, 3, 0], turn: 30, frame: FLOOR }, pose);
       return writtenOf(d);
     };
-    const desk = current(library, "operator-desk"), edition = editionOf(desk.id), upper = desk.joints.find(j => j.id === "J_desk_height")!.upper;
+    const desk = current(library, "operator-desk"), edition = releaseOf(desk.id), upper = desk.joints.find(j => j.id === "J_desk_height")!.upper;
     const high = followed(add(edition, { J_desk_height: upper + 0.05 }), library.catalog);
     expect([high.lost, flatAsset(drawn(high).assets[0]!)]).toEqual([[], { id: "desk", label: "Desk", release: desk.id, x: 4, y: 3, yaw: 30, pose: { J_desk_height: upper } }]);
     const without = followed(add(edition, { J_gone: 0.1, J_desk_height: upper }), library.catalog);
     expect([without.lost, drawn(without).assets[0]!.pose, drawn(without).assets[0]!.release]).toEqual([["desk: J_gone 0.1 has gone"], { J_desk_height: upper }, desk.id]);
-    // an edition this installation does not have: the part goes, and is said
-    const old = followed(add("old-desk@1", {}), library.catalog);
-    expect(["desk" in old.written.arranged.parts, old.lost.length, old.lost[0]!.startsWith("desk: ")]).toEqual([false, 1, true]);
+    // a release this installation does not have: the part goes, and is said
+    const old = followed(add("old-desk", {}), library.catalog);
+    expect(["desk" in old.written.arranged.parts, old.lost]).toEqual([false, ["desk: old-desk has gone"]]);
+    const later = followed(add(edition + "@9", {}), library.catalog);
+    expect(["desk" in later.written.arranged.parts, later.lost]).toEqual([false, ["desk: " + edition + "@9 has gone"]]);
   });
   test("a person's aim, a screen with content and a cable that would find nothing go, each alone, and are said", () => {
     const scene = demo();

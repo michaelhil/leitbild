@@ -18,7 +18,7 @@
 // they were given (and its basis, when that is more than the value shown): when it is different now (the desk was moved, the
 // wall changed), the decision counts as unchecked again and says what it was. Values are formatted here, once, with fixed
 // decimals, so that the rounding is the tolerance and the server and the viewer agree.
-import { editionOf, roomPoint, type AssetPlace, type RoomJoint, type RoomRelease } from "./room.ts";
+import { roomPoint, type AssetPlace, type RoomJoint, type RoomRelease } from "./room.ts";
 import { clean, openingLabel, roomOutline, wallWords, type RoomWall, type ShapeOpening, type XY } from "./room-shape.ts";
 import { roomHolding, type RoomView } from "./scene-reader.ts";
 import type { JointValue } from "./pose.ts";
@@ -136,8 +136,8 @@ export function designObjects(scene: DesignScene, releases: readonly RoomRelease
     // and with several none when it stands in none
     const home = roomHolding(scene.rooms, i.x, i.y) ?? (scene.rooms.length === 1 ? first : undefined);
     const decisions: Decision[] = [
-      // the model by its name; which build of it is what a confirmation compares
-      { id: "model", label: "Model", value: r.label, basis: editionOf(r.id) || r.asset + "@" + r.version },
+      // the model by its name; which edition of it is what a confirmation compares
+      { id: "model", label: "Model", value: r.label, basis: r.asset + "@" + r.version },
       placement(i, r, home?.floor.walls ?? []),
     ];
     // the adjustments set up before use, one decision for each section of them ("Monitor: height" is in "Monitor")

@@ -9,9 +9,9 @@
  },
  "runs": [
   {
-   "id": "9a1e58e7-9720-4fca-9362-0c319c2177ef",
+   "id": "4ed7aeab-ca8a-4a22-b2c3-7ed44d029832",
    "name": "Golden fixture",
-   "savedAt": "2026-12-17T08:02:42.927Z",
+   "savedAt": "2026-12-17T09:37:31.603Z",
    "inputs": {
     "scene": {
      "arranged": {
@@ -178,7 +178,7 @@
         }
        },
        "wall-display": {
-        "is": "wall-display",
+        "is": "wall-display@2",
         "label": "Wall display",
         "at": {
          "pos": [
@@ -190,7 +190,6 @@
          "frame": "D_floor"
         },
         "set": {
-         "edition": "2",
          "J_mount_height": 0.54
         }
        },
@@ -897,7 +896,7 @@
     ],
     "rulePin": "8660d5cc6a23bf43a171e53edee88002adf357f0a85726339a3718093a6f9757",
     "bindingPin": "75ca1fbd26747a576122ba3f08f517709cfe590c119f844e5caa35503fe0a673",
-    "inputsPin": "8fc41c452897da0cc4ac9e4bbe662f4b387c9fb2285c94c4666c26d9d69fb0a4",
+    "inputsPin": "c8de411ea99a1c452faefed1bbad861ec8f69f274814cbe31d17f625beac44b0",
     "findings": [
      {
       "criterion": "osha.display-distance",
@@ -1145,7 +1144,7 @@
      "Operator desk: viewing distances and reach at the desk (no operator at the desk)"
     ]
    },
-   "digest": "47dd48df160d38b96b29e1e56a8a03382b98d057b3c3ffc2ce82537df14d8cc0"
+   "digest": "2bb9bed9328dfccef575b80bdfe288247bd9972c72f8386b3c067ac33b75d493"
   }
  ]
 }

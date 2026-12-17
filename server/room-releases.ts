@@ -1,7 +1,8 @@
 // Releases of the editions (component library step 4). Every build of an edition is frozen as a release of the shared
 // package (shared/components/src/release.ts): what the asset's component.toml and the build's lifted view say, a lock of every
 // type it reaches, the GLB's checksum, the release format, and the build's own pin (<asset>@<version>#<build digest>) as its
-// second key (`build`). A scene names editions only and is read with the library of today (server/scene-today.ts).
+// second key (`build`), under its release id ("desk", "wall-display@3"). A scene names releases only and is read with the
+// library of today (server/scene-today.ts).
 // The releases lie in <archive>/releases/<digest>.json; a release goes with its build (the archive's discard, at the start:
 // server/housekeeping.ts).
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -62,12 +63,12 @@ function editionsOver(byDigest: ReadonlyMap<string, Release>, shipped: Release[]
       const of = [...byDigest.values()].filter(r => r.build === build);
       return of.find(r => ships.has(r.digest)) ?? of.sort((a, b) => a.digest < b.digest ? -1 : 1)[0];
     },
-    current(edition) {
-      const now = current.get(edition);
+    current(id) {
+      const now = current.get(id);
       if (now) return now;
-      // an edition renamed: the shipped release of the same version whose type names the old asset as an earlier name
-      const at = edition.lastIndexOf("@"), asset = edition.slice(0, at), version = edition.slice(at + 1);
-      const named = shipped.filter(r => r.id.endsWith("@" + version) && (r.names.type[r.type] ?? []).includes(asset));
+      // a component renamed: the shipped release of the same edition whose type names the old one as an earlier name
+      const [asset, edition = ""] = id.split("@") as [string, string?], same = (r: Release) => (r.id.split("@")[1] ?? "") === edition;
+      const named = shipped.filter(r => same(r) && (r.names.type[r.type] ?? []).includes(asset));
       return named.length === 1 ? named[0] : undefined;
     },
   };

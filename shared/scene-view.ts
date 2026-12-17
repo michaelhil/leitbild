@@ -1,18 +1,18 @@
 // The view of a scene: its derived read model, never stored, written or sent as input. Every reader takes it; only writers,
 // the drag, the nested object list and the panel walk the tree. Built on the package's tree() (each part's place in the
 // room) and the room's shape (shared/room-shape.ts); shared/scene-reader.ts makes it (viewScene). An asset is an AssetPlace
-// (a placed asset in room coordinates), with the build of today of its edition; a person seated (seat), in a chair (sit)
+// (a placed asset in room coordinates), with the build of today of its release; a person seated (seat), in a chair (sit)
 // or standing (stand).
 import type { Tree } from "./components/src/place.ts";
-import { editionOf, type AssetPlace, type RoomPerson, type RoomLighting, type RoomRelease } from "./room.ts";
+import { releaseOf, type AssetPlace, type RoomPerson, type RoomLighting, type RoomRelease } from "./room.ts";
 import type { SceneContent } from "./room-content.ts";
 import type { RoomPart, SceneConnection, TrayPart } from "./scene.ts";
 import type { RoomView } from "./scene-reader.ts";
 import type { ShapeOpening, ShapeWall } from "./room-shape.ts";
 
-/** A placed asset as readers take it: room x, y and the unwrapped yaw (degrees), the build pin (`release`) of its edition
- *  (an AssetPlace), and where it sits in the tree. When this installation has no build of the edition, `release` is the
- *  edition itself ("desk@1"), which no build has: readers treat it as an unknown build. */
+/** A placed asset as readers take it: room x, y and the unwrapped yaw (degrees), the build pin (`release`) of its release
+ *  (an AssetPlace), and where it sits in the tree. When this installation has no build of the release, `release` is the
+ *  release id itself ("desk"), which no build has: readers treat it as an unknown build. */
 export interface ViewAsset extends AssetPlace { parent?: string; path: string[] }
 export interface SceneView {
   id: string; name: string; version: number;
@@ -35,12 +35,12 @@ export interface SceneView {
   /** What is wrong between rooms: a shared wall whose two sides do not meet. */
   problems: string[];
 }
-/** The build pin ("desk@1#<build digest>") of an edition ("desk@1") here, or undefined when this installation has none. */
-export type Builds = (edition: string) => string | undefined;
+/** The build pin ("desk@1#<build digest>") of a release ("desk") here, or undefined when this installation has none. */
+export type Builds = (release: string) => string | undefined;
 /** The builds of the library of today, the server's and a viewer's alike (owner, 2026-12-16: a scene follows the library, no
- *  old builds per scene): an edition's first build in the catalogue, which lists what it ships before what a project brought. */
-export const catalogBuilds = (releases: readonly RoomRelease[]): Builds => edition =>
-  releases.find(r => editionOf(r.id) === edition)?.id;
+ *  old builds per scene): a release's first build in the catalogue, which lists what it ships before what a project brought. */
+export const catalogBuilds = (releases: readonly RoomRelease[]): Builds => release =>
+  releases.find(r => releaseOf(r.id) === release)?.id;
 
 /** A view with one asset in another place or pose (a drag's step, never stored): its list and `byId` both hold the new one. */
 export function withAsset(v: SceneView, a: AssetPlace): SceneView {

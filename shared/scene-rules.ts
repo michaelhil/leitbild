@@ -97,7 +97,7 @@ export function formProblems(scene: unknown): string[] {
       if (!text(p.label)) say("label is a text");
       if (!plain(p.at) || p.at.frame !== FLOOR || !vec3(p.at.pos)) say("an asset is placed by its floor datum: at = { pos: [x, y, 0], turn, frame: \"" + FLOOR + "\" }");
       else if (p.at.pos[2] !== 0) say("an asset stands on the floor: at.pos's z is 0");
-      const { edition: _e, light: _l, shows: _s, ...joints } = set;
+      const { light: _l, shows: _s, ...joints } = set;
       if (!Object.values(joints).every(JOINT)) say("a joint is set to a number, or three");
       if (Object.keys(plain(p.parts) ? p.parts : {}).length > 1) say("one person per seat");
     } else if (kind === "person") {

@@ -13,12 +13,12 @@ import type { Written } from "../shared/scene-reader.ts";
 import { faults, SCENE, type Scene } from "../shared/components/src/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
 import { catalogBuilds, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
-import { assetThing, cableWay, cablingIn, draftOf, firstRoom, foldedIds, held, idOfKey, insertAt, isAsset, keyOf, linkOf, ownAims, poseOf, setEdition, setPose, spotOf, takeAway, trayClash, writeContent, writeLighting, writePerson, writtenOf,
+import { assetThing, cableWay, cablingIn, draftOf, firstRoom, foldedIds, held, idOfKey, insertAt, isAsset, keyOf, linkOf, ownAims, poseOf, setPose, spotOf, takeAway, trayClash, writeContent, writeLighting, writePerson, writtenOf,
   type Draft, type OpenThing } from "./scene-edit.ts";
 import { cameOrWent, inTheWay, isBack, standing, takeBack, undoable as free, wayBack, type Back } from "./scene-back.ts";
 import { operatorFields,type OperatorPatch } from "../shared/room-person.ts";
 import { roomCommands } from "../shared/room-commands.ts";
-import { editionOf, hasRole, ROOM_PEOPLE_MAX, STANDING, SEATED, seatedAt, roomPoint, effectiveLighting, DEFAULT_LIGHTING, LIGHTING_LIMITS,
+import { releaseOf, hasRole, ROOM_PEOPLE_MAX, STANDING, SEATED, seatedAt, roomPoint, effectiveLighting, DEFAULT_LIGHTING, LIGHTING_LIMITS,
   type RoomLighting, type RoomCatalog, type RoomEditions, type RoomDimensions, type AssetPlace, type RoomPerson, type RoomPoint, type RoomPort, type RoomRef, type RoomRelease,
   type RoomTarget, type SitAims, type StandAims, type StandHand, type StandPoints, type StandSpot } from "../shared/room.ts";
 import { deskOf, sitAround, type SitSource } from "../shared/room-sit.ts";
@@ -72,7 +72,7 @@ const clearedBy = (record: RoomRecord) => record.history.find(e => e.key === "bu
 export interface RoomRecord extends Written { history: Change[]; historyStart?: number }
 const views = new WeakMap<Scene, { told: Written["told"]; releases: readonly RoomRelease[]; view: SceneView }>();
 /** Where a scene's assets and people are in the room, as `state` answers it (`placed`): the view's assets (room x, y, the
- *  unwrapped yaw, the build of today of their edition, their parent and path in the tree) and people, in walk order. */
+ *  unwrapped yaw, the build of today of their release, their parent and path in the tree) and people, in walk order. */
 export const placedOf = (v: SceneView) => ({ assets: v.assets, people: v.people });
 /** The view of a committed scene on this installation, cached by what is arranged and told (a committed record is never
  *  changed in place; a command builds its draft's view fresh, draftView). Readers must not change what it holds. */
@@ -106,7 +106,7 @@ export function newRoom(id: string, name: string, catalog: RoomCatalog, template
   if (f.cabling?.raised_floor) f.room.raised_floor = { void: f.cabling.raised_floor.void };
   const bare: Scene = { format: SCENE, id, label: name, conditions: {}, parts: { [ROOM]: { is: ROOM, at: { pos: [0, 0, 0] } } } };
   const d = draftOf({ arranged: withRoom(bare, ROOM, f.room), told: { version: 0 } });
-  for (const i of f.assets) d.arranged.parts[i.id] = assetThing(editionOf(i.release), i.label, { pos: [i.x, i.y, 0], turn: i.yaw, frame: FLOOR }, { ...i.pose });
+  for (const i of f.assets) d.arranged.parts[i.id] = assetThing(releaseOf(i.release), i.label, { pos: [i.x, i.y, 0], turn: i.yaw, frame: FLOOR }, { ...i.pose });
   for (const [tray, t] of Object.entries(f.cabling?.trays ?? {})) d.arranged.parts[tray] = cableWay(structuredClone(t));
   const links = Object.entries(f.cabling?.connections ?? {});
   if (links.length) d.arranged.connections = Object.fromEntries(links.map(([w, c]) => [w, linkOf(structuredClone(c))]));
@@ -1417,7 +1417,7 @@ function simulationStart(draft: Draft, v: SceneView, catalog: RoomCatalog, c: Sc
 type Args = {
   allowAssumed?: boolean; part: string; member: string; x?: number; y?: number; yaw?: number; label?: string; release: string;
   values:Record<string,JointValue|null>; pose?: Record<string, JointValue>; value: JointValue | null; aims?: AimPatch;
-  person?: string; seat?: string; stand?: { x?: number; y?: number; heading?: number }; door?: string; edition: string;
+  person?: string; seat?: string; stand?: { x?: number; y?: number; heading?: number }; door?: string;
   version?: number; from: RoomRef; to: RoomRef; query?: string;
 };
 
@@ -1449,12 +1449,12 @@ function onlyParts(t: OpenThing, id: string, command: string) {
   if (t.is === "room" || t.is === "wall" || t.is === "door" || t.is === "window") throw new RoomError("room", id + " is part of the room: change it with room.set.", "room.set {width, depth, height, outline, walls, openings}.");
   if (SOURCES.has(t.is)) throw new RoomError("content", id + " is a source of what the screens show: the content commands change it.", "content.list lists the sources; content.show, content.set and content.clear change them.");
 }
-/** The build a use of a release takes: its edition's build of today (catalogBuilds), whatever build `given` names. `given`:
- *  a build pin or an edition ("desk@1"). */
-function useOf(catalog: RoomCatalog, given: string): { build: RoomRelease; edition: string } {
-  const edition = editionOf(given) || given, b = catalogBuilds(catalog.releases)(edition), r = catalog.releases.find(x => x.id === b);
-  if (!r) throw new RoomError("missing_release", "Exact release is not installed: " + given, "Read the installed pins with discover. Supply the exact pin.");
-  return { build: r, edition };
+/** The build a use of a release takes: the release's build of today (catalogBuilds), whatever build `given` names. `given`:
+ *  a build pin or a release id ("desk", "wall-display@3"). */
+function useOf(catalog: RoomCatalog, given: string): { build: RoomRelease; release: string } {
+  const release = releaseOf(given) || given, b = catalogBuilds(catalog.releases)(release), r = catalog.releases.find(x => x.id === b);
+  if (!r) throw new RoomError("missing_release", "Exact release is not installed: " + given, "Read the installed releases with discover. Supply a pin, or a release id such as desk or desk@2 (the first edition is unsaid).");
+  return { build: r, release };
 }
 /** Who looks at or reaches for one of these things, and with what: it goes with the thing, and the default is theirs again. */
 function aimedAt(d: Draft, ids: ReadonlySet<string>): { person: string; aim: string }[] {
@@ -1604,7 +1604,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     const f = dv();
     for (const item of f.assets) validateAsset(f, catalog, item);
     validatePeople(f, catalog);
-    // the builds restored assets are placed on (a restored part takes today's build of its edition)
+    // the builds restored assets are placed on (a restored part takes today's build of its release)
     const placed = target.back.touched.whole.flatMap(id => { const i = f.byId.get(id); return i ? [{ part: id, build: i.release }] : []; });
     result = { undone: undoes, ...(placed.length && { placed }) };
   } else if (EDITS.has(wire.id)) {
@@ -1846,7 +1846,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     refuseOutside(now.rooms, item, r);
     for (const [name, val] of Object.entries(a.pose ?? {})) item.pose[memberOf(r, name, true)] = val;
     validateAsset(now, catalog, item);
-    draft.arranged.parts[id] = assetThing(use.edition, label, { pos: [item.x, item.y, 0], turn: item.yaw, frame: FLOOR }, item.pose);
+    draft.arranged.parts[id] = assetThing(use.release, label, { pos: [item.x, item.y, 0], turn: item.yaw, frame: FLOOR }, item.pose);
     checkTree(draft, catalog);
     result = { part: bare(dv().byId.get(id)!), build: r.id };
   } else if (wire.id === "workstation.add") {
@@ -1878,8 +1878,8 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     }
     draft.arranged.parts[id] = { is: "workstation", label, at: { pos: [spot.x, spot.y, 0], turn: spot.yaw }, parts: {
       // each named by its kind and the workstation (shared/scene-words.ts kindName): "Desk, Workstation 1", "Task chair, Workstation 1"
-      [deskId]: assetThing(desk.edition, kindName(desk.build) + ", " + label, { pos: [0, 0, 0], frame: FLOOR }, {}),
-      [seatId]: assetThing(seat.edition, kindName(seat.build) + ", " + label, { pos: [seatAt[0], seatAt[1], 0], frame: FLOOR }, {}),
+      [deskId]: assetThing(desk.release, kindName(desk.build) + ", " + label, { pos: [0, 0, 0], frame: FLOOR }, {}),
+      [seatId]: assetThing(seat.release, kindName(seat.build) + ", " + label, { pos: [seatAt[0], seatAt[1], 0], frame: FLOOR }, {}),
     } };
     checkTree(draft, catalog);
     const now = dv(), placed = [deskId, seatId].map(p => bare(now.byId.get(p)!));
@@ -1908,7 +1908,8 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
         const was = r.joints.find(j => j.id === joint), next = use.build.joints.find(j => j.id === joint);
         if (was && next && was.type !== next.type) throw new RoomError("incompatible", joint + " changes joint type on the new release.", "Clear this setting with pose.set value null before swapping.");
       }
-      setEdition(s.thing, use.edition);
+      // another release is another thing in the same place: its way back takes it out and puts the one before back
+      s.thing.is = use.release;
       checkTree(draft, catalog);
       const now = dv(), item = now.byId.get(id)!;
       validateAsset(now, catalog, item); validatePeople(now, catalog);

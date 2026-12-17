@@ -188,7 +188,7 @@ metre, from higher up.
 ![After: the same view: the chairs and the desk's end screen read as blue fabric, the rig's platform as grey under its white rim, the floor and walls a little lighter](../img/lighting/demo-after-brighter.jpg)
 *After, the same camera.*
 
-Every scene is drawn with today's builds of the rig, the desks and the chair (since 2026-12-16 a scene names editions,
+Every scene is drawn with today's builds of the rig, the desks and the chair (since 2026-12-16 a scene names releases,
 never builds), so the new colours and the light are in every scene at once.
 
 ## The light table (2026-12-03)

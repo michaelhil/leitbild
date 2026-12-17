@@ -414,7 +414,7 @@ test("every shipped release has D_floor, with the identity rotation and no joint
   }
 });
 test("a release offers its own frames and ports, each port with its count", () => {
-  const desk = library.shipped.find(r => r.id === "operator-desk@1")!, o = releaseOffer(desk);
+  const desk = library.shipped.find(r => r.id === "operator-desk")!, o = releaseOffer(desk);
   const build = library.catalog.releases.find(b => b.id === desk.build)!;
   expect(Object.keys(o.ports).sort()).toEqual((build.ports ?? []).map(p => p.id).sort());
   for (const p of build.ports ?? []) expect(o.ports[p.id]!.count).toBe(p.count);

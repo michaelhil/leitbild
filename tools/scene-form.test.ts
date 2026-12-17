@@ -50,8 +50,8 @@ const check = (doc: SceneDoc) => {
 describe("Synergon's rooms as scenes", () => {
   for (const template of ["empty", "small", "demo"] as const) test("the template " + template, () => { check(unwritten(newRoom(ID, "Room", catalog, template))); });
   test("the rig lab, where one desk of three has a dark top", () => {
-    const s = check(unwritten(rigLab())), desks = [...things(s).parts.values()].filter((p) => p.is === "sit-stand-desk").map((p) => (p.part as any).set?.edition);
-    expect(Object.keys(s.parts).length).toBeGreaterThan(10); expect(desks).toEqual([undefined, "2", undefined]);
+    const s = check(unwritten(rigLab())), desks = [...things(s).parts.values()].map((p) => p.is).filter((is) => is?.startsWith("sit-stand-desk"));
+    expect(Object.keys(s.parts).length).toBeGreaterThan(10); expect(desks).toEqual(["sit-stand-desk", "sit-stand-desk@2", "sit-stand-desk"]);
   });
 
   test("every command it is built with is one of the changes a scene knows, and so is its undoing", () => {
@@ -96,13 +96,14 @@ describe("Synergon's rooms as scenes", () => {
     const scene = newRoom(ID, "Room", catalog, "small").arranged, codes = (x: object) => faults({ ...scene, ...x }, app).map((f) => f.code);
     const p = [...things(scene).parts.values()].find((p) => !(DRAWN as readonly string[]).includes(p.is!) && Object.values(app.settings!(p.is!)!).some((o) => o.allowed))!, [joint, { allowed }] = Object.entries(app.settings!(p.is!)!).find(([, o]) => o.allowed)!;
     const extra = (set: object, is = p.is) => codes({ parts: { ...scene.parts, extra: { is, set } } });
-    expect(extra({ [joint]: allowed![1] })).toEqual([]); expect(extra({ [joint]: allowed![1] + 1 })).toEqual(["not-allowed"]); expect(extra({ wings: 2 })).toEqual(["not-offered"]); expect(extra({ edition: "99" })).toEqual(["not-allowed"]);
-    expect(extra({}, "flying-carpet")).toContain("no-such-component"); expect(codes({ conditions: { tide: 1 } })).toEqual(["bad-condition"]);
+    expect(extra({ [joint]: allowed![1] })).toEqual([]); expect(extra({ [joint]: allowed![1] + 1 })).toEqual(["not-allowed"]); expect(extra({ wings: 2 })).toEqual(["not-offered"]); expect(extra({ edition: "2" })).toEqual(["not-offered"]);
+    // an edition is a release of its own: one this installation has not is no component
+    expect(extra({}, "flying-carpet")).toContain("no-such-component"); expect(extra({}, p.is + "@99")).toContain("no-such-component"); expect(codes({ conditions: { tide: 1 } })).toEqual(["bad-condition"]);
     expect(codes({ connections: { c: { a: { part: p.id, port: "cellar" }, b: { part: p.id, port: "attic" } } } })).toContain("no-port");
   });
 
   test("everything in the rig lab is a component: one with a model, or one Synergon draws", () => {
-    const drawn = new Set<string>(DRAWN), lab = rigLab(), built = new Set(uses(unwritten(lab)).map((e) => e.replace(/@[0-9]+$/, "")));
+    const drawn = new Set<string>(DRAWN), lab = rigLab(), built = new Set(uses(unwritten(lab)));
     for (const p of things(lab.arranged).parts.values()) expect(drawn.has(p.is!) || built.has(p.is!)).toBe(true);
   });
 

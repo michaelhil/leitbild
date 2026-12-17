@@ -39,7 +39,7 @@ export interface RoomView {
 export const SOURCES: ReadonlySet<string> = new Set(["another-scene", "web-page"]);
 /** The components Synergon draws itself, from their settings and not from a model; every other thing is an asset. */
 export const DRAWN = ["room", "wall", "door", "window", "workstation", "person", "cable-way", "another-scene", "web-page"] as const;
-const FIRST = "1", NOT_ASSETS = new Set<string>(DRAWN);
+const NOT_ASSETS = new Set<string>(DRAWN);
 const set = (p: Placed) => ((p.part as unknown as Thing).set ?? {}) as Raw, label = (p: Placed) => (p.part as unknown as Thing).label;
 /** How far apart the two faces of a shared wall may lie, and how much its ends may miss each other, metres. */
 const APART = 1, MEETS = 0.01;
@@ -158,11 +158,11 @@ function roomsOf(all: ReadonlyMap<string, Placed>): { rooms: RoomView[]; problem
   return { rooms: read.map((r) => r.view), problems };
 }
 
-/** The view of a scene. "build": the build a component's edition stands for here ("desk@2"); a scene follows the library, so
- *  there is one. */
-export function viewScene(scene: Scene, told: Told, build: (edition: string) => string | undefined): SceneView {
+/** The view of a scene. "build": the build a release a thing is ("desk", "desk@2") stands for here; a scene follows the
+ *  library, so there is one. */
+export function viewScene(scene: Scene, told: Told, build: (release: string) => string | undefined): SceneView {
   const t = things(scene), { rooms, problems } = roomsOf(t.parts);
-  const release = (is: string, edition = FIRST) => build(is + "@" + edition) ?? is + "@" + edition;
+  const release = (is: string) => build(is) ?? is;
   const assets: ViewAsset[] = [], seated: RoomPerson[] = [], standing: RoomPerson[] = [], trays: Record<string, TrayPart> = {}, sources: Raw = {}, lamps: Raw = {}, shows: Raw = {};
   const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { to, view }]) => [k, { source: to, ...(view !== undefined && { view }) }]));
   for (const [id, p] of t.parts) {
@@ -179,10 +179,10 @@ export function viewScene(scene: Scene, told: Told, build: (edition: string) => 
       const run = told.runs?.[id];
       sources[id] = { kind: is === "web-page" ? "page" : "app", label: label(p), ...x, ...(run !== undefined && { run }) };
     } else if (!NOT_ASSETS.has(is) && p.pose) {
-      const { edition, light, shows: on, ...pose } = x;
+      const { light, shows: on, ...pose } = x;
       if (light) lamps[id] = light;
       if (on) shows[id] = pictures(on as Raw);
-      assets.push({ id, label: label(p) ?? id, release: release(is, edition), x: p.pose.pos[0], y: p.pose.pos[1], yaw: p.pose.turn, pose: pose as Record<string, JointValue>, path: p.path, ...(p.parent !== undefined && { parent: p.parent }) });
+      assets.push({ id, label: label(p) ?? id, release: release(is), x: p.pose.pos[0], y: p.pose.pos[1], yaw: p.pose.turn, pose: pose as Record<string, JointValue>, path: p.path, ...(p.parent !== undefined && { parent: p.parent }) });
     }
   }
   // the ceiling lights are the first room's only (lighting.set refuses them for another room); daylight, screens and lamps

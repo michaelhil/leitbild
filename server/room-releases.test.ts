@@ -8,7 +8,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, wri
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { faults, today, open } from "../shared/components/src/index.ts";
-import { editionOf, sceneReleases, type RoomCatalog } from "../shared/room.ts";
+import { releaseId, releaseOf, sceneReleases, type RoomCatalog } from "../shared/room.ts";
 import { createRoomApi } from "./room-api.ts";
 import { follow, followed } from "./scene-today.ts";
 import { releaseInventory, servedAt } from "./room-installed.ts";
@@ -50,22 +50,22 @@ function ghostIn(record: { scene: SceneDoc }) {
 }
 
 describe("the releases of the editions", () => {
-  test("every edition's build is released: its id the edition, its second key the build's pin, and it opens by its pin", () => {
+  test("every edition's build is released: its id the release id (the first edition unsaid), its second key the build's pin, and it opens by its pin", () => {
     expect(library.shipped.length).toBe(editions.length);
     for (const r of library.shipped) {
       const build = library.catalog.releases.find(b => r.build === b.id)!;
-      expect([r.id, r.build, r.format]).toEqual([build.asset + "@" + build.version, build.id, "components-release/2"]);
+      expect([r.id, r.build, r.format]).toEqual([releaseId(build.asset, build.version), build.id, "components-release/2"]);
       expect("release" in open(r, { id: r.id, digest: r.digest })).toBe(true);
       expect(library.catalog.editions.of(build.id)!.digest).toBe(r.digest);
       expect(library.catalog.editions.current(r.id)!.digest).toBe(r.digest);
     }
     // the same build released twice gives the same digest (the release is of what the build is, not of when it was made)
-    const rig = library.shipped.find(r => r.id === "rig-b@1")!, again = editionRelease({ asset: "rig-b", version: "1", lifted: join(root, "lib", "build", "rig-b@1", "lifted"), build: rig.build!.slice(-64) });
+    const rig = library.shipped.find(r => r.id === "rig-b")!, again = editionRelease({ asset: "rig-b", version: "1", lifted: join(root, "lib", "build", "rig-b@1", "lifted"), build: rig.build!.slice(-64) });
     expect(again.digest).toBe(rig.digest);
   });
-  test("a scene names the editions it uses, never a build or a release; a stored release file that was changed does not verify, and is left out", () => {
+  test("a scene names the releases it uses, never a build; a stored release file that was changed does not verify, and is left out", () => {
     const room = demo(), v = viewOf(room, library.catalog), named = new Set(uses(unwritten(room)));
-    expect(sceneReleases(v.assets).every(b => named.has(editionOf(b)))).toBe(true);
+    expect(sceneReleases(v.assets).every(b => named.has(releaseOf(b)))).toBe(true);
     expect(JSON.stringify({ arranged: room.arranged, told: room.told })).not.toMatch(/[0-9a-f]{64}/);
     // a stored release file that was changed does not verify, and is left out of the store; a write left half done goes
     const folder = join(root, "tampered"), r = library.shipped[0]!;
@@ -112,7 +112,7 @@ describe("read with the library of today", () => {
     // the library of the release with the new build: the build before has gone (server/housekeeping.ts)
     const releases = library.catalog.releases.filter(r => r.id !== now.id);
     const store = join(root, "store-" + digest.slice(0, 8) + "-" + withWas);
-    const others = library.shipped.filter(r => r.id !== "video-wall@1");
+    const others = library.shipped.filter(r => r.id !== "video-wall");
     const catalog: RoomCatalog = { ...library.catalog, releases, editions: openEditions(store, [...others, release]).editions };
     return { catalog, pin };
   }
@@ -289,12 +289,12 @@ describe("a store", () => {
     expect([JSON.stringify(written.scene).includes("ghost-wall"), written.history[0].cleared.lost[0]]).toEqual([false, ghost + ": ghost-wall has gone"]);
     s.api.close();
   }, 120_000);
-  test("an edit writes the editions a scene uses, never a build or a release; opening the demo resets the visitor's own demo scene, whatever it held", async () => {
+  test("an edit writes the releases a scene uses, never a build; opening the demo resets the visitor's own demo scene, whatever it held", async () => {
     const s = await installation();
     const wall = (await s.viewAt(s.scene)).assets.find(i => i.release.startsWith("video-wall@1#"))!;
     expect((await s.post("scenes/" + s.scene + "/command", { id: "parts.move", args: { part: wall.id, x: wall.x + 0.1 } })).ok).toBe(true);
     expect(readFileSync(s.file(s.scene), "utf8")).not.toMatch(/[0-9a-f]{64}/);
-    expect(uses(s.stored(s.scene).record.scene)).toContain("video-wall@1");
+    expect(uses(s.stored(s.scene).record.scene)).toContain("video-wall");
     // the one demo scene of a visitor: reset to the furnished default of today's library each time it is opened
     const own = (await s.post("projects/command", { id: "demo.open", args: {} })).scene as string;
     const ownBad = s.stored(own), ghost = ghostIn(ownBad.record); saveFile(s.file(own), ownBad);
@@ -302,7 +302,7 @@ describe("a store", () => {
     const reset = await s.post("projects/command", { id: "demo.open", args: { scene: own } });
     expect(reset).toMatchObject({ scene: own, reset: true });
     expect((await s.get("scenes/" + own + "/meta")).lost).toBeUndefined();
-    expect(uses(s.stored(own).record.scene)).toContain("video-wall@1");
+    expect(uses(s.stored(own).record.scene)).toContain("video-wall");
     s.api.close();
   }, 120_000);
 });

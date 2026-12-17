@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
 import { canonical, things } from "../shared/components/src/index.ts";
-import { editionOf, type AssetPlace } from "../shared/room.ts";
+import { releaseOf, type AssetPlace } from "../shared/room.ts";
 import { aimModes } from "../shared/person-aims.ts";
 import runtimeScene from "../assets/manikin/params/runtime-scene.toml";
 import { windowOf } from "../shared/scene-view.ts";
@@ -26,7 +26,7 @@ afterAll(() => rmSync(root, { recursive: true, force: true }));
 const SETBACK = (runtimeScene as { workstation: { seat_setback: { value: number } } }).workstation.seat_setback.value;
 const empty = () => newRoom("00000000-0000-4000-8000-0000000000f1", "T", library.catalog, "empty");
 const pick = (asset: string) => library.catalog.releases.find(r => r.asset === asset)!;
-const edition = (asset: string) => editionOf(pick(asset).id);
+const edition = (asset: string) => releaseOf(pick(asset).id);
 const run = (r: RoomRecord, id: string, args: object = {}) => { const out = roomCommand(r, library.catalog, { id, args }); return { record: out.record, result: out.result as any }; };
 const refusal = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof RoomError) return e; throw e; } throw new Error("accepted"); };
 const v = (r: RoomRecord) => viewOf(r, library.catalog);
@@ -40,7 +40,7 @@ describe("a workstation: a desk and its seat as one part", () => {
     const ws = unwritten(r).parts[id] as WorkstationPart;
     expect([ws.kind, Object.keys(ws.parts)]).toEqual(["workstation", [desk.id, seat.id]]);
     expect(r.history.at(-1)).toMatchObject({ command: "workstation.add", key: "part/" + id, keys: ["part/" + id, "part/" + desk.id, "part/" + seat.id] });
-    expect(uses(unwritten(r)).sort()).toEqual([editionOf(desk.release), editionOf(seat.release)].sort());
+    expect(uses(unwritten(r)).sort()).toEqual([releaseOf(desk.release), releaseOf(seat.release)].sort());
     // the swivel axis: the setback behind the front edge along the desk's facing, on the edge's line across it, facing the desk
     const local = library.catalog.point(desk, "D_desk_front_edge"), yaw = desk.yaw * Math.PI / 180;
     const edge = [desk.x + local[0] * Math.cos(yaw) - local[1] * Math.sin(yaw), desk.y + local[0] * Math.sin(yaw) + local[1] * Math.cos(yaw)];
@@ -121,10 +121,10 @@ describe("a scene names editions, and is drawn with the library of today", () =>
     expect(uses(unwritten(back.record))).toEqual([edition("task-chair")]);
     expect(back.result).toEqual({ undone: r.told.version, placed: [{ part: "c2", build: chair.id }] });
   });
-  test("a part added by an earlier build's pin or by its edition takes the edition's build of today", () => {
-    const desk = pick("operator-desk"), old = editionOf(desk.id) + "#" + "0".repeat(64);
+  test("a part added by an earlier build's pin or by its release id takes the release's build of today", () => {
+    const desk = pick("operator-desk"), old = desk.id.slice(0, desk.id.lastIndexOf("#")) + "#" + "0".repeat(64);
     let r = run(empty(), "parts.add", { release: desk.id, part: "d1", x: 3, y: 3 }).record;
-    for (const release of [old, editionOf(desk.id)]) {
+    for (const release of [old, releaseOf(desk.id)]) {
       const added = run(r, "parts.add", { release, part: "d2", x: 6, y: 3 });
       expect([added.result.build, at(added.record, "d2").release, at(added.record, "d1").release]).toEqual([desk.id, desk.id, desk.id]);
     }

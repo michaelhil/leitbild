@@ -71,7 +71,8 @@ describe("room workspace", () => {
     expect(demo.assets.map(i => i.release)).toEqual([station.id, station.id, display.id, wall.id]);
     expect(demo.people[0]?.seat).toBe("station-a");
     expect((await ws.view()).assets).toEqual([]);
-    expect((await ws.command("parts.add", { release: station.asset })).error.code).toBe("missing_release");
+    // an edition this installation has none of; the first edition is unsaid, so "@1" is no release id either
+    for (const release of [station.asset + "@9", station.asset + "@1"]) expect((await ws.command("parts.add", { release })).error.code).toBe("missing_release");
     expect((await ws.command("parts.add", { part: "left", release: station.id, pose: { J_missing: .3 } })).error.code).toBe("unknown_member");
     for (const part of ["left", "right"]) expect((await ws.command("parts.add", { part, release: station.id })).ok).toBe(true);
     const ambiguous = await ws.command("parts.move", { part: "station", x: 99 });

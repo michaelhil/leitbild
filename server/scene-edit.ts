@@ -1,5 +1,5 @@
 // Editing a scene in the one form (shared/components/src/scene.ts): a command's copy of what is arranged and what is told,
-// where a thing is in the tree, putting one in at an index and taking it out, an asset's joints and edition, the cabling in
+// where a thing is in the tree, putting one in at an index and taking it out, an asset's joints, the cabling in
 // the cabling layer's words, a person written as its thing. The commands (server/room-model.ts) change their copy with
 // these; the way back from an edit is worked out from the scenes before and after it (server/scene-back.ts). Pure: nothing
 // here reads the library or throws a command's refusal.
@@ -12,7 +12,7 @@ import type { Scene } from "../shared/components/src/scene.ts";
 import { aimsOf, reachesOf } from "../shared/person-aims.ts";
 import type { Cabling } from "../shared/room-cabling.ts";
 import type { SceneContent } from "../shared/room-content.ts";
-import { editionOf, type RoomPerson } from "../shared/room.ts";
+import { releaseOf, type RoomPerson } from "../shared/room.ts";
 import { DRAWN, SOURCES, type Written } from "../shared/scene-reader.ts";
 import { plain, ROOM, type SceneConnection, type TrayPart } from "../shared/scene.ts";
 
@@ -82,26 +82,20 @@ export function takeAway(d: Draft, id: string) {
 
 /** Whether a thing is a built asset (a component of the library), not one Synergon draws from its settings. */
 export const isAsset = (t: Pick<OpenThing, "is">) => !(DRAWN as readonly string[]).includes(t.is);
-/** An asset's joint settings: its settings but its edition, its lamp and what its screens show. */
+/** An asset's joint settings: its settings but its lamp and what its screens show. */
 export function poseOf(t: OpenThing): Raw {
-  const { edition: _e, light: _l, shows: _s, ...pose } = t.set ?? {};
+  const { light: _l, shows: _s, ...pose } = t.set ?? {};
   return pose;
 }
-/** An asset's joints set anew; its edition, lamp and screens stay. */
+/** An asset's joints set anew; its lamp and screens stay. */
 export function setPose(t: OpenThing, pose: Raw) {
-  const { edition, light, shows } = t.set ?? {};
-  t.set = { ...(edition !== undefined && { edition }), ...pose, ...(light !== undefined && { light }), ...(shows !== undefined && { shows }) };
+  const { light, shows } = t.set ?? {};
+  t.set = { ...pose, ...(light !== undefined && { light }), ...(shows !== undefined && { shows }) };
 }
-/** An asset made another edition of a component ("desk@2"): the first edition is not said. */
-export function setEdition(t: OpenThing, edition: string) {
-  const [is, n = "1"] = edition.split("@") as [string, string?], { edition: _, ...set } = t.set ?? {};
-  t.is = is;
-  t.set = { ...(n !== "1" && { edition: n }), ...set };
-}
-/** An asset as a thing: a component in an edition ("desk@2"), placed, its joints set. */
-export function assetThing(edition: string, label: string, at: At, pose: Raw): OpenThing {
-  const t: OpenThing = { is: "", label, at };
-  setEdition(t, edition); setPose(t, pose);
+/** An asset as a thing: the release it is ("desk", "desk@2"), placed, its joints set. */
+export function assetThing(release: string, label: string, at: At, pose: Raw): OpenThing {
+  const t: OpenThing = { is: release, label, at };
+  setPose(t, pose);
   return t;
 }
 
@@ -195,12 +189,12 @@ export function ownAims(t: OpenThing, parent: string | undefined): Raw | undefin
 }
 /** A person edit written into the tree. The person commands work out a person in the view's shape (shared/scene-view.ts:
  *  in a seat, in a chair with the build that draws it, or standing); this writes it as its thing: in its seat, or standing
- *  at the root (`at`, its heading the turn), `drawn_by` the component of the build that draws it, its aims as what it
+ *  at the root (`at`, its heading the turn), `drawn_by` the release of the build that draws it, its aims as what it
  *  reaches for. It keeps its place when it stays where it was (in the same seat, or standing); a person that stands up goes
  *  to the end of the root, one that sits down into its seat. */
 export function writePerson(scene: { parts: Table }, p: RoomPerson) {
   const { preset, aims: own, ...state } = structuredClone(p.state) as RoomPerson["state"] & { aims?: unknown }, spot = p.sit ?? p.stand, parent = p.seat;
-  const aims = spot?.aims ?? own, drawnBy = spot && (editionOf(spot.release) || spot.release).split("@")[0];
+  const aims = spot?.aims ?? own, drawnBy = spot && (releaseOf(spot.release) || spot.release);
   const t: OpenThing = { is: "person", label: p.label, ...(p.stand && { at: { pos: [p.stand.x, p.stand.y, 0], turn: p.stand.heading } }),
     set: { ...state, ...(preset !== null && preset !== undefined && { preset }), ...(drawnBy && { drawn_by: drawnBy }), ...(aims && { reaches: reachesOf(structuredClone(aims) as never, parent) }) } };
   const was = spotOf(scene, p.id);

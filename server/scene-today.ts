@@ -5,10 +5,9 @@
 // the file takes it at its next change. A release that would take something from a saved scene goes back before anyone opens
 // one (ProjectStore.loses). Pure.
 import { isDeepStrictEqual } from "node:util";
-import { today, type Scene, type Thing, type Things } from "../shared/components/src/index.ts";
+import { today } from "../shared/components/src/index.ts";
 import { SEATED, STANDING, type RoomCatalog, type RoomPerson, type RoomRelease } from "../shared/room.ts";
 import type { Written } from "../shared/scene-reader.ts";
-import { catalogBuilds } from "../shared/scene-view.ts";
 import { draftView, HISTORY_CLEARED, recordOf, type RoomRecord } from "./room-model.ts";
 import { answers } from "./scene-answers.ts";
 import { draftOf, writePerson, writtenOf, type Draft } from "./scene-edit.ts";
@@ -27,26 +26,10 @@ function movePerson(p: RoomPerson, now: RoomRelease | undefined, catalog: RoomCa
   return isDeepStrictEqual(state, p.state) ? p.state : state;
 }
 
-/** The scene with each thing of an edition this installation has no build of named by that edition ("desk@3"), a component
- *  the library has not, so that today takes it out with all that stands in it and says so: an edition is a thing of its own,
- *  and another edition of the same component never stands in for it. The same scene when every edition has its build. */
-function unbuilt(scene: Scene, releases: readonly RoomRelease[]): Scene {
-  const builds = catalogBuilds(releases), modelled = new Set(releases.map(r => r.asset));
-  let changed = false;
-  const walk = (parts: Things): Things => Object.fromEntries(Object.entries(parts).map(([id, t]) => {
-    const edition = t.is + "@" + String(t.set?.edition ?? "1"), gone = modelled.has(t.is) && !builds(edition);
-    changed ||= gone;
-    const next: Thing = gone ? { ...t, is: edition } : t;
-    return [id, next.parts ? { ...next, parts: walk(next.parts) } : next];
-  }));
-  const parts = walk(scene.parts);
-  return changed ? { ...scene, parts } : scene;
-}
-
 /** A scene read with the library of today, and what went, a line each. `written` is `w` itself when nothing of it changes;
  *  else a copy as it is stored (writtenOf). */
 export function followed(w: Written, catalog: RoomCatalog): { written: Written; lost: string[] } {
-  const scene = unbuilt(w.arranged, catalog.releases), read = today(scene, answers(catalog)), lost = [...read.lost];
+  const read = today(w.arranged, answers(catalog)), lost = [...read.lost];
   const now: Written = read.scene === w.arranged ? w : { arranged: read.scene, told: w.told };
   const v = draftView(now, catalog), release = (pin: string | undefined) => catalog.releases.find(r => r.id === pin);
   let d: Draft | undefined = now === w ? undefined : draftOf(now);

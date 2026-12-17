@@ -148,7 +148,7 @@ function freeSpotIn(scene: SceneView, room: RoomView, releases: Map<string, Room
 }
 /** `lost`: what the library of today took out of the scene, said once. */
 function editor(first: Written, releases: RoomRelease[], where: Place, isPublic: boolean, demo: boolean, lost?: Lost) {
-  /** The scene's view (shared/scene-reader.ts), derived from the scene as the server sends it (arranged and told), each edition
+  /** The scene's view (shared/scene-reader.ts), derived from the scene as the server sends it (arranged and told), each release
    *  drawn by the build the served catalogue has of it, as the server reads it. Drafts (a slider's step) derive their own. */
   const viewFrom = ({ arranged, told }: Written) => viewScene(arranged, told, catalogBuilds(releases));
   /** The scene as saved (arranged and told), and its view. */
@@ -617,7 +617,7 @@ function editor(first: Written, releases: RoomRelease[], where: Place, isPublic:
   }
   /** A scene from the server. After a release of the server it can hold an asset this page's catalogue does not know yet. */
   async function receive(next: Snapshot) {
-    // an asset or a person of an edition the catalogue has no build of (the view then names the edition itself)
+    // an asset or a person of a release the catalogue has no build of (the view then names the release itself)
     // the view is built once per snapshot: here for the check, and handed to accept unless the catalogue changed under it
     let built = next.told.version >= scene.version ? viewFrom(next) : undefined;
     const unknown = (v: SceneView) => v.assets.some(i => !byRelease.has(i.release)) || v.people.some(p => { const r = (p.sit ?? p.stand)?.release; return r !== undefined && !byRelease.has(r); });

@@ -172,7 +172,7 @@ The placement of the screens themselves uses the existing commands (`parts.add`,
 
 | What | Where |
 |---|---|
-| Which page each screen shows | the scene: each source is a thing of the scene (`shown.<id>`), and each screen's `shows` in its asset's settings points at one (`content.list` reads them together); history key `content`: Undo, versions, export, import, compare and the live channel |
+| Which page each screen shows | the scene: each source is a part of the scene by its own id (an `another-scene` or a `web-page`; no other part has that id), and each screen's `shows` in its asset's settings points at one (`content.list` reads them together); history key `content`: Undo, versions, export, import, compare and the live channel |
 | The running scenario | the app (Leitbild), under the worked-out name, in a reserved workspace that Leitbild creates and protects itself |
 | The live-content switch, sites accepted with *Show*, addresses typed in *Web address…* | this browser only (`localStorage`); never changes what others see |
 | Apps, their origins, items and views; the sites allowed on the public site and the trusted ones; the simulation layout (`demo`) | `server/live-apps.json`, committed and deployed with Synergon; a local file can replace the apps (`SYNERGON_APPS=<path>`, local only); refreshed from an app's own list with `bun run live-apps refresh <app>` and compared with it by `bun run live-apps check` |

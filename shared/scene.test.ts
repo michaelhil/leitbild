@@ -88,8 +88,8 @@ test("a cable whose thing was removed waits: the form keeps it, as aims and show
 });
 
 describe("the view", () => {
-  const builds = (edition: string) => edition + "#" + "0".repeat(64);
-  test("assets in walk order, in room coordinates by their floor datum, on the builds of their editions", () => {
+  const builds = (release: string) => (release.includes("@") ? release : release + "@1") + "#" + "0".repeat(64);
+  test("assets in walk order, in room coordinates by their floor datum, on the builds of their releases", () => {
     const v = view(scene(), builds);
     expect(v.assets.map(a => [a.id, a.parent ?? "", a.release.split("#")[0]])).toEqual([["station-a", "", "rig@1"], ["desk-a", "workstation-a", "desk@1"], ["chair-a", "workstation-a", "chair@1"]]);
     const chair = v.byId.get("chair-a")!, c = Math.cos(Math.PI / 6), s = Math.sin(Math.PI / 6);
@@ -104,14 +104,14 @@ describe("the view", () => {
     expect(v.people[1]).toMatchObject({ seat: "chair-a", sit: { release: "rig@1#" + "0".repeat(64) } });
     expect(v.people[2]!.stand).toMatchObject({ x: 4, y: 4, heading: 370, release: "rig@1#" + "0".repeat(64) });
   });
-  test("the server and a viewer draw an edition with the catalogue's first build of it, never a build of another edition", () => {
+  test("the server and a viewer draw a release with the catalogue's first build of it, never a build of another edition", () => {
     const b = (id: string) => ({ id }) as never;
     const builds = catalogBuilds([b("desk@1#" + digest("2")), b("desk@1#" + digest("1")), b("chair@1#" + digest("3")), b("desk@2#" + digest("5"))]);
-    expect([builds("desk@1"), builds("chair@1"), builds("desk@2")]).toEqual(["desk@1#" + digest("2"), "chair@1#" + digest("3"), "desk@2#" + digest("5")]);
-    // an edition with no build here: nothing
-    expect(builds("shelf@1")).toBeUndefined();
+    expect([builds("desk"), builds("chair"), builds("desk@2")]).toEqual(["desk@1#" + digest("2"), "chair@1#" + digest("3"), "desk@2#" + digest("5")]);
+    // a release with no build here: nothing
+    expect([builds("shelf"), builds("desk@1")]).toEqual([undefined, undefined]);
   });
-  test("an edition this installation has no build of leaves the edition, which no build has", () => {
-    expect(view(scene(), () => undefined).assets[0]!.release).toBe("rig@1");
+  test("a release this installation has no build of leaves the release id, which no build has", () => {
+    expect(view(scene(), () => undefined).assets[0]!.release).toBe("rig");
   });
 });

@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { createRoomApi } from "./room-api.ts";
 import { assetRoles, loadRoomLibrary } from "./room-library.ts";
 import { createRoomLibrary } from "./room-installed.ts";
-import { editionOf, type RoomCatalog } from "../shared/room.ts";
+import { releaseOf, type RoomCatalog } from "../shared/room.ts";
 import type { ProjectPackage, ProjectDetail } from "../shared/project.ts";
 import type { Written } from "../shared/scene-reader.ts";
 import { repack, unpack, uses, written, type SceneDoc } from "./test-stored.ts";
@@ -472,7 +472,7 @@ test("a saved run whose scene had a standing person travels, and it replays on t
   await source.room(ws, "person.remove", { person: "visitor" });
   const pkg: ProjectPackage = await source.run("export", { project: p.id });
   const run = (pkg.project.assessment as { runs: { inputs: { scene: Written } }[] }).runs[0]!;
-  const named = uses(unpack(run.inputs.scene)), drawn = editionOf(drawnBy);
+  const named = uses(unpack(run.inputs.scene)), drawn = releaseOf(drawnBy);
   expect(named).toContain(drawn);
   expect(uses(unpack(pkg.project.scenes[0]!))).not.toContain(drawn);
   const receiver = installation("run-target", library);

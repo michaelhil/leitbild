@@ -6,7 +6,7 @@ import { aimsOf, reachesOf } from "../shared/person-aims.ts";
 import type { PersonState } from "../shared/person-state.ts";
 import type { JointValue } from "../shared/pose.ts";
 import type { SceneContent } from "../shared/room-content.ts";
-import type { RoomCatalog, RoomEditions, RoomLighting, SitAims, StandAims } from "../shared/room.ts";
+import { releaseId, type RoomCatalog, type RoomEditions, type RoomLighting, type SitAims, type StandAims } from "../shared/room.ts";
 import { FLOOR, plain, ROOM, type At, type RoomPart, type SceneConnection, type TrayPart, type WallPart, type OpeningPart } from "../shared/scene.ts";
 import type { SceneView } from "../shared/scene-view.ts";
 import { DRAWN, drawnBy, SOURCES, type Told, type Written } from "../shared/scene-reader.ts";
@@ -40,9 +40,9 @@ export const room = (scene: Pick<SceneDoc, "parts">) => Object.values(scene.part
 
 type Raw = Record<string, any>;
 const some = (key: string, x: object | undefined) => x !== undefined && Object.keys(x).length > 0 ? { [key]: x } : {};
-/** "desk@2" is the desk in its second edition; the first is not said. */
-const FIRST = "1";
-const split = (release: string): [string, { edition?: string }] => { const [is, edition = FIRST] = release.split("@") as [string, string?]; return [is, edition === FIRST ? {} : { edition }]; };
+/** A document names an edition ("desk@1", "desk@2"), a scene the release it is ("desk", "desk@2"). */
+const asRelease = (edition: string) => { const [asset, version = "1"] = edition.split("@") as [string, string?]; return releaseId(asset, version); };
+const asEdition = (release: string) => release.includes("@") ? release : release + "@1";
 
 /** A room document as a scene in the form: its rooms and walls, assets with their joints, lamps and screens as their
  *  settings, people, cable ways, the content's sources as things of their own (by their ids), and what is told beside it. A
@@ -54,8 +54,8 @@ export function toScene(doc: SceneDoc): { scene: Scene; beside: Told } {
   const thing = (id: string, p: Raw, parent?: string): Thing => {
     const { is, kind, label, at, parts, ...x } = p, inner = some("parts", parts && table(parts, id));
     const out = (type: string, set: Raw, place = at) => ({ is: type, ...(label !== undefined && { label }), ...(place && { at: place }), ...some("set", set), ...inner }) as Thing;
-    if (is !== undefined) { const { pose, ...rest } = x; if (Object.keys(rest).length) throw new Error(id + ": no place for " + Object.keys(rest).join(", ")); const [type, edition] = split(is); return out(type, { ...edition, ...pose, ...ofThing(id) }); }
-    if (kind === "person") { const { state: { preset, aims: there, ...state }, drawn_by, aims = there } = x; return out("person", { ...state, ...(preset !== null && { preset }), ...(drawn_by && { drawn_by: split(drawn_by)[0] }), ...(aims && { reaches: reachesOf(aims, parent) }) }); }
+    if (is !== undefined) { const { pose, ...rest } = x; if (Object.keys(rest).length) throw new Error(id + ": no place for " + Object.keys(rest).join(", ")); return out(asRelease(is), { ...pose, ...ofThing(id) }); }
+    if (kind === "person") { const { state: { preset, aims: there, ...state }, drawn_by, aims = there } = x; return out("person", { ...state, ...(preset !== null && { preset }), ...(drawn_by && { drawn_by: asRelease(drawn_by) }), ...(aims && { reaches: reachesOf(aims, parent) }) }); }
     if (kind === ROOM) { const { walls: order, ...y } = x; return { is: ROOM, ...(label !== undefined && { label }), at: at ?? { pos: [0, 0, 0] }, set: { ...y, walls: ((order as string[] | undefined) ?? Object.keys(parts)).map((to) => ({ to })), ...(ceiling && id === lit && { ceiling }) } } as Thing; }
     return out(kind === "tray" ? "cable-way" : kind, x);
   };
@@ -71,14 +71,14 @@ export const written = (doc: SceneDoc): Written => { const { scene, beside } = t
 
 /** The room document a scene in the form came from (toScene, the other way). */
 export function toDoc(scene: Scene, beside: Told): SceneDoc {
-  const release = (is: string, edition = "1") => is + "@" + edition, own: Raw = {}, sources: Raw = {}, shows: Raw = {};
+  const own: Raw = {}, sources: Raw = {}, shows: Raw = {};
   const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { to, view }]) => [k, { source: to, ...(view !== undefined && { view }) }]));
   let ceiling: Raw | undefined;
   // a wall is in the parts of the room that draws it; another room that shares it names it in `walls`
   const by = drawnBy(Object.entries(scene.parts).filter(([, t]) => t.is === ROOM).map(([id, t]) => ({ id, walls: ((t.set?.walls ?? []) as { to: string }[]).map((w) => w.to) })));
   const part = (id: string, t: Thing, parent?: string): Raw => {
     const x = { ...t.set } as Raw, label = t.label === undefined ? {} : { label: t.label }, at = t.at ? { at: t.at } : {}, inner = t.parts ? { parts: table(t.parts, id) } : {};
-    if (t.is === "person") { const { drawn_by, reaches, ...state } = x, station = drawn_by ? undefined : parent, aims = reaches && { aims: aimsOf(reaches, station) }; return { kind: "person", ...label, state: { ...state, preset: state.preset ?? null, ...(station && aims) }, ...(drawn_by && { drawn_by: release(drawn_by) }), ...(!station && aims), ...at }; }
+    if (t.is === "person") { const { drawn_by, reaches, ...state } = x, station = drawn_by ? undefined : parent, aims = reaches && { aims: aimsOf(reaches, station) }; return { kind: "person", ...label, state: { ...state, preset: state.preset ?? null, ...(station && aims) }, ...(drawn_by && { drawn_by: asEdition(drawn_by) }), ...(!station && aims), ...at }; }
     if (t.is === ROOM) {
       // the scene's ceiling lights are the first room's, as the reader takes them
       const { ceiling: lights, walls, ...room } = x;
@@ -89,9 +89,9 @@ export function toDoc(scene: Scene, beside: Told): SceneDoc {
     }
     if (t.is === "cable-way") return { kind: "tray", ...label, ...x };
     if ((DRAWN as readonly string[]).includes(t.is)) return { kind: t.is, ...label, ...at, ...x, ...inner };
-    const { edition, light, shows: on, ...pose } = x;
+    const { light, shows: on, ...pose } = x;
     if (light) own[id] = light; if (on) shows[id] = pictures(on as Raw);
-    return { is: release(t.is, edition), ...label, ...at, pose, ...inner };
+    return { is: asEdition(t.is), ...label, ...at, pose, ...inner };
   };
   const table = (parts: Readonly<Record<string, Thing>>, parent?: string) => Object.fromEntries(Object.entries(parts).map(([id, t]) => [id, part(id, t, parent)]));
   const placed = Object.entries(scene.parts).filter(([, t]) => !SOURCES.has(t.is) && t.is !== "wall");
@@ -105,14 +105,14 @@ export function toDoc(scene: Scene, beside: Told): SceneDoc {
 }
 /** The room document of a stored scene. Throws on what is no room scene. */
 export const unwritten = ({ arranged, told }: Written): SceneDoc => toDoc(arranged, told);
-/** The editions a room document uses: each asset's `is` and each person's `drawn_by`, in walk order. */
+/** The releases a room document uses ("desk", "desk@2"): each asset's `is` and each person's `drawn_by`, in walk order. */
 export function uses(doc: Pick<SceneDoc, "parts">): string[] {
   const out = new Set<string>();
   const walk = (holder: Record<string, ScenePart>) => {
     for (const p of Object.values(holder)) {
       if (!plain(p)) continue;
-      if (isAsset(p)) out.add(p.is);
-      else if (isPerson(p) && typeof p.drawn_by === "string") out.add(p.drawn_by);
+      if (isAsset(p)) out.add(asRelease(p.is));
+      else if (isPerson(p) && typeof p.drawn_by === "string") out.add(asRelease(p.drawn_by));
       const inner = (p as { parts?: unknown }).parts;
       if (plain(inner)) walk(inner as Record<string, ScenePart>);
     }

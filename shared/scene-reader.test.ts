@@ -4,7 +4,7 @@ import { expect, test } from "bun:test";
 import type { Scene, Thing } from "./components/src/index.ts";
 import { viewScene } from "./scene-reader.ts";
 
-const build = (edition: string) => edition + "#build", told = { version: 3 }, walls = (...ids: string[]) => ids.map((to) => ({ to })), wall: Thing = { is: "wall" };
+const build = (release: string) => release + "#build", told = { version: 3 }, walls = (...ids: string[]) => ids.map((to) => ({ to })), wall: Thing = { is: "wall" };
 /** Two rooms side by side, the second 6.1 m to the east: "between" is the first one's east wall and the second one's west. */
 const floor = (x = 6.1, turn = 0): Scene => ({
   format: "scene/1", id: "floor", label: "Second floor", conditions: { light: { screens: { on: true, intensity: 1 } } },
@@ -15,7 +15,7 @@ const floor = (x = 6.1, turn = 0): Scene => ({
     between: { is: "wall", set: { thickness: 0.1 }, parts: { "door-1": { is: "door", at: { pos: [1, 0, 0] }, set: { width: 0.9 } } } },
     desk: { is: "dark-desk", label: "Desk", at: { pos: [7, 1, 0], turn: 90, frame: "D_floor" }, set: { J_top: 0.7 } },
   },
-  types: { "dark-desk": { is: "sit-stand-desk", label: "Dark desk", set: { edition: "2", J_top: 0.9 } } },
+  types: { "dark-desk": { is: "sit-stand-desk@2", label: "Dark desk", set: { J_top: 0.9 } } },
 });
 
 test("two rooms share a wall, and the door in it is seen from both sides", () => {
