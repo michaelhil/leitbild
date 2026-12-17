@@ -186,7 +186,7 @@ describe("room.set on the room's parts", () => {
   test("a finding of a connection is listed once (m-f); an end whose part has gone waits and is none", () => {
     const r = empty(), raw = byHand(JSON.parse(storedRecord(r).text));
     raw.scene.connections = { W001: { a: { part: "nowhere", port: "D_port" }, b: { part: "room", port: "D_port" }, carrier: "cable-a" } };
-    const e = refusal(() => parseRoom(JSON.stringify(inForm(raw)), library.catalog.editions));
+    const e = refusal(() => parseRoom(JSON.stringify(inForm(raw))));
     expect([e.message.split("which has no ports").length - 1, e.message.includes("nowhere")]).toEqual([1, false]);
   });
 });
@@ -204,7 +204,7 @@ describe("undo never replaces a part that has since taken the same id (REVIEW-D 
     const real = (x: object) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, typeof v === "function" ? v() : v]));
     let r = run(empty(), "parts.add", { release: chair(), part: "c1", x: 2, y: 2 }).record;
     r = run(run(r, made, real(args)).record, left, real(gone)).record;
-    const removed = r.told.version; r = parseRoom(storedRecord(run(r, again, real(next)).record).text, library.catalog.editions);
+    const removed = r.told.version; r = parseRoom(storedRecord(run(r, again, real(next)).record).text);
     const e = refusal(() => run(r, "undo", { version: removed })), now = storedRecord(r).text;
     expect([e.code, e.message]).toEqual(["undo_unavailable", "Undo version " + r.told.version + " (" + again + " x1) first: it came later, and version " + removed + " (" + left + ") cannot be taken back from under it."]);
     expect(storedRecord(r).text).toBe(now);
@@ -247,7 +247,7 @@ describe("the REVIEW-D-2 fixes", () => {
       for (const form of [...bare.map(mode => ({ mode })), ...aimed.map(mode => ({ mode, target }))]) {
         try {
           const out = run(r, "person.set", { person, aims: { [limb]: form } });
-          const back = parseRoom(storedRecord(out.record).text, library.catalog.editions);
+          const back = parseRoom(storedRecord(out.record).text);
           expect([back.arranged, back.told]).toEqual([out.record.arranged, out.record.told]);
           accepted.push(person + " " + limb + " " + form.mode + ("target" in form ? " on" : ""));
         } catch (e) { expect([person, limb, form.mode, (e as RoomError).code]).toEqual([person, limb, form.mode, "invalid_args"]); }
@@ -352,12 +352,12 @@ describe("a stored scene that is malformed is reported, never thrown on (REVIEW-
     for (const bad of [true, { look: true }, { look: { part: "x" } }, { left_hand: { point: true } }, { feet: {} }]) {
       const d = inForm(structuredClone(base));
       d.arranged.parts[standing].set.reaches = bad;
-      const e = refusal(() => parseRoom(JSON.stringify(d), library.catalog.editions));
+      const e = refusal(() => parseRoom(JSON.stringify(d)));
       expect([e.code, e.message]).toEqual(["invalid_scene", expect.stringMatching(new RegExp(standing + "(\\.set\\.reaches: |: reaches is )"))]);
     }
   });
   test("no record, or no JSON", () => {
-    for (const text of ["undefined", "", "{\"record\":1}", "null"]) expect(refusal(() => parseRoom(text, library.catalog.editions)).code).toBe("unsupported_format");
+    for (const text of ["undefined", "", "{\"record\":1}", "null"]) expect(refusal(() => parseRoom(text)).code).toBe("unsupported_format");
   });
 });
 

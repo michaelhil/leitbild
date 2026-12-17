@@ -19,7 +19,7 @@ import { cameOrWent, inTheWay, isBack, standing, takeBack, undoable as free, way
 import { operatorFields,type OperatorPatch } from "../shared/room-person.ts";
 import { roomCommands } from "../shared/room-commands.ts";
 import { releaseOf, hasRole, ROOM_PEOPLE_MAX, STANDING, SEATED, seatedAt, roomPoint, effectiveLighting, DEFAULT_LIGHTING, LIGHTING_LIMITS,
-  type RoomLighting, type RoomCatalog, type RoomEditions, type RoomDimensions, type AssetPlace, type RoomPerson, type RoomPoint, type RoomPort, type RoomRef, type RoomRelease,
+  type RoomLighting, type RoomCatalog, type RoomDimensions, type AssetPlace, type RoomPerson, type RoomPoint, type RoomPort, type RoomRef, type RoomRelease,
   type RoomTarget, type SitAims, type StandAims, type StandHand, type StandPoints, type StandSpot } from "../shared/room.ts";
 import { deskOf, sitAround, type SitSource } from "../shared/room-sit.ts";
 import { chairFindings, MEASURED_FROM, REPORT_BY, REPORT_PARTS, standFindings, stationFindings, type Findings, type Solved } from "../shared/person-report.ts";
@@ -371,7 +371,7 @@ const DESIGN_PREFIX = layerKey(DESIGN) + "/", designKey = (object: string) => DE
 /** A stored scene: the form (what is arranged and what is told) and its undo history. What the library says of it is not
  *  asked here: the store reads it with the library of today (server/scene-today.ts), which takes out what a component no
  *  longer has. */
-export function parseRoom(text: string, _editions?: RoomEditions): RoomRecord {
+export function parseRoom(text: string): RoomRecord {
   let raw: { arranged?: unknown; told?: unknown; history?: Change[]; historyStart?: number } | null;
   // a file without a record, or no JSON at all, is reported, never thrown on (REVIEW-D m3)
   try { raw = JSON.parse(text); } catch { raw = null; }
@@ -381,9 +381,7 @@ export function parseRoom(text: string, _editions?: RoomEditions): RoomRecord {
   // A cable, a tray's name or a picture whose thing has gone waits for it; until changes take them along that is no fault.
   const wrong = faults(raw.arranged).filter(f => f.code !== "no-part");
   if (wrong.length) throw new RoomError("invalid_scene", "The stored scene is not well formed: " + wrong.slice(0, 3).map(f => f.text).join("; ") + ".", "Recover a complete copy of this scene.");
-  // the rooms release kept a copy of the scene's name in told: the same name is not read, and goes at the scene's next write
-  const { arranged } = raw as unknown as Written, { scene: copy, ...told } = (plain(raw.told) ? raw.told : {}) as Written["told"] & { scene?: unknown };
-  if (copy !== undefined && copy !== arranged.id) throw new RoomError("invalid_scene", "The stored scene is " + String(arranged.id) + " but names itself " + JSON.stringify(copy) + " in told.scene; a scene's name is arranged.id alone.", "Recover a complete copy of this scene.");
+  const { arranged } = raw as unknown as Written, told = (plain(raw.told) ? raw.told : {}) as Written["told"];
   const version = plain(raw.told) ? told.version : undefined, history = raw.history, start = raw.historyStart ?? 0;
   if (typeof arranged.id !== "string" || typeof arranged.label !== "string" || !Number.isSafeInteger(version) || version! < 0 || !Array.isArray(history) ||
     !Number.isSafeInteger(start) || start < 0 || start > version! || history.length !== Math.min(version! - start, ROOM_HISTORY) ||
@@ -1184,7 +1182,7 @@ function offeredScreen(scene: SceneView, catalog: RoomCatalog, ref: { part: stri
   if (why) throw notOffered(i, screen, why);
   return { asset: i, screen };
 }
-/** Shows that point at an S_ member the part's model does not have (after a swap), or, in an older scene, at a part that has gone. */
+/** Shows on an S_ member the part's model does not have: after a swap to a release without that screen. */
 function waitingShows(scene: SceneView, catalog: RoomCatalog, c: SceneContent) {
   return allShows(c).filter(({ part, screen }) => {
     const i = scene.assets.find(x => x.id === part), r = i && catalog.releases.find(x => x.id === i.release);

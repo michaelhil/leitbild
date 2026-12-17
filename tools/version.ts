@@ -44,17 +44,16 @@ export interface Version {
  *  with them: a package it exports of such a project carries its named versions' `pins`, which its own import refuses (step 4's
  *  release imports it). Export is local only, and the public site has no named version (deployment.md, going back).
  *
- *  One exception without a name (step 5, rooms made of parts; decision D-61's note): a release may keep its store in a folder the
- *  release before never opens, named for what it holds (server/project-store.ts). This store is <data>/scene-2, made on 16 December 2026
- *  by release e9b5b0b from <data>/scene-1, which is gone since.
- *
- *  `rooms`, a scene with several rooms: read and written in one release, not two (16 December 2026, work/DEVIATIONS.md case 3).
- *  A release before it refuses to open such a scene and writes nothing to it, so going back loses no data; a failed deploy of
- *  it stays live and says so, and scene-2 is copied on the server right before its switch. `rooms` leaves both lists with
- *  the next release. */
-export const READS: string[] = ["rooms"];
+ *  One exception without a name (step 5, rooms made of parts; decision D-61's notes): a release may keep its store in a folder the
+ *  release before never opens, named for what it holds (server/project-store.ts), made at its first start from the store before,
+ *  which it never writes; the release before then finds its own store as it left it. <data>/scene-2 was made so on 16 December
+ *  2026 by release e9b5b0b from <data>/scene-1, which is gone since; <data>/scene-3 is made so by plan 2b's release from
+ *  <data>/scene-2 (server/convert-store.ts): the saved assessments of synergon-assessment/2, a thing named by its release and
+ *  sources by their own id need no name. `rooms` (several rooms, read and written at once in its own release: work/DEVIATIONS.md
+ *  case 3) left both lists with plan 2b's release, whose store the release before it never opens. */
+export const READS: string[] = [];
 /** The names of READS that this release may write. */
-export const WRITES: string[] = ["rooms"];
+export const WRITES: string[] = [];
 
 const git = (...args: string[]) => { const r = spawnSync("git", ["-C", ROOT, ...args], { encoding: "utf8" }); return r.status === 0 ? r.stdout.trim() : null; };
 

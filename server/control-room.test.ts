@@ -47,7 +47,7 @@ describe("the demo: a control room", () => {
     expect((door.a[0] + door.b[0]) / 2).toBeCloseTo(room.width / 2, 9);
     expect(door.b[0] - door.a[0]).toBeCloseTo(2.4, 9);
     expect(windowOf(v)).toBeUndefined();
-    expect(view(parseRoom(storedRecord(demo()).text, catalog.editions)).room).toEqual(room);
+    expect(view(parseRoom(storedRecord(demo()).text)).room).toEqual(room);
     // a project carries its scenes as they are stored (project-package.ts unpacked reads them)
     const carried = unpacked(JSON.parse(JSON.stringify(record.arranged)), JSON.parse(JSON.stringify(record.told)));
     expect(viewOf(carried, catalog).room).toEqual(room);
@@ -217,7 +217,7 @@ describe("the demo: a control room", () => {
     // the scene stores, parses and transfers with its people on chairs
     // (in the room's order: seats in the tree's order, then the standing; step 5's declared difference)
     const byId = (people: typeof moved.people) => [...people].sort((x, y) => x.id < y.id ? -1 : 1);
-    expect(byId(view(parseRoom(storedRecord(record).text, catalog.editions)).people)).toEqual(byId(view(record).people));
+    expect(byId(view(parseRoom(storedRecord(record).text)).people)).toEqual(byId(view(record).people));
     const carried = unpacked(structuredClone(record.arranged), structuredClone(record.told));
     expect(viewOf(carried, catalog).people).toEqual(view(record).people);
     expect(carried).toEqual({ arranged: record.arranged, told: record.told });

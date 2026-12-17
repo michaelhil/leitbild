@@ -173,7 +173,7 @@ describe("the housekeeping of a start", () => {
     const aged = (id: string) => {
       const d = openFile(file(id));
       d.record.scene.parts["station-a"].pose.J_gone = 0.1;
-      saveFile(file(id), d); return unwritten(readStored(d.record, lib.catalog.editions));
+      saveFile(file(id), d); return unwritten(readStored(d.record));
     };
     return { dir, lib, rig, desk, get, post, state, viewAt, project, made, scene, file, aged, under, api: () => api, archived: (d: string) => existsSync(join(folder, d)),
       restart() { api.close(); api = createRoomApi({ dataDir: dir, catalog: lib.catalog, publicMode }); }, close() { api.close(); } };

@@ -16,6 +16,7 @@ import { demoFiles } from "./demo-files.ts";
 import { componentsPage } from "./room-dist.ts";
 import { ROOT } from "./timeline.ts";
 import { STORE } from "../server/project-store.ts";
+import { convertStore } from "../server/convert-store.ts";
 
 /** Pages of the local installation may frame any https page and loopback http (live screen content, §3.12). */
 export const LOCAL_FRAME_POLICY = "frame-src https: http://127.0.0.1:* http://localhost:*";
@@ -103,8 +104,11 @@ if (import.meta.main) {
     process.exit(0);
   }
   const flag = (key: string) => { const index = process.argv.indexOf(key); return index >= 0 ? process.argv[index+1] : undefined; };
-  // the store is <data>/scene-2, as on the public site (server/project-store.ts)
+  // the store is <data>/scene-3, as on the public site (server/project-store.ts), made once from <data>/scene-2 when it is not
+  // there yet (server/convert-store.ts); scene-2 is never written here, nor deleted: that is done by hand, later
   const data = resolve(flag("--data") ?? join(ROOT, "work", "synergon-data")), dataDir = join(data, STORE);
+  const converted = convertStore(data, "working copy");
+  if (converted) console.log("Made the store " + dataDir + " from the one of the releases before: " + JSON.stringify(converted));
   const service = await serveRoom({ port: Number(flag("--port") ?? 4173), dataDir, emptyLibrary: process.argv.includes("--empty-library") });
   console.log("Room editor", service.url.href, "· data", dataDir);
   for (const signal of ["SIGINT","SIGTERM"]) process.once(signal, () => { service.close(); process.exit(0); });

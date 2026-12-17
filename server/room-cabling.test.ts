@@ -162,7 +162,7 @@ describe("storage, transfer and agents", () => {
   test("a stored scene with a malformed tray is refused with the reason: in the scene of parts a tray is a part, checked as any", () => {
     const stored = byHand(JSON.parse(storedRecord(demo()).text)), tray = Object.keys(stored.scene.parts).find(id => stored.scene.parts[id].kind === "tray")!;
     stored.scene.parts[tray].points = "broken";
-    expect(() => parseRoom(JSON.stringify(inForm(stored)), catalog.editions)).toThrow(expect.objectContaining({ code: "invalid_scene", message: expect.stringContaining(tray + ".set.points: ") }));
+    expect(() => parseRoom(JSON.stringify(inForm(stored)))).toThrow(expect.objectContaining({ code: "invalid_scene", message: expect.stringContaining(tray + ".set.points: ") }));
   });
   test("a project transfer keeps the cabling (raised floor, trays, connections) and refuses a malformed tray", () => {
     const r = demo(), carried = unpacked(structuredClone(r.arranged), structuredClone(r.told));   // a project's scene travels as it is stored

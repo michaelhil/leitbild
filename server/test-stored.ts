@@ -6,7 +6,7 @@ import { aimsOf, reachesOf } from "../shared/person-aims.ts";
 import type { PersonState } from "../shared/person-state.ts";
 import type { JointValue } from "../shared/pose.ts";
 import type { SceneContent } from "../shared/room-content.ts";
-import { releaseId, type RoomCatalog, type RoomEditions, type RoomLighting, type SitAims, type StandAims } from "../shared/room.ts";
+import { releaseId, type RoomCatalog, type RoomLighting, type SitAims, type StandAims } from "../shared/room.ts";
 import { FLOOR, plain, ROOM, type At, type RoomPart, type SceneConnection, type TrayPart, type WallPart, type OpeningPart } from "../shared/scene.ts";
 import type { SceneView } from "../shared/scene-view.ts";
 import { DRAWN, drawnBy, SOURCES, type Told, type Written } from "../shared/scene-reader.ts";
@@ -126,7 +126,7 @@ export const byHand = (record: any): any => { const { arranged, told, ...rest } 
 /** Such a record back in the form, the only one the store reads. */
 export const inForm = (record: any): any => { const { scene, ...rest } = record; return scene === undefined ? record : { ...written(scene), ...rest }; };
 /** A file's record, by hand or in the form, as the store reads it. */
-export const readStored = (raw: unknown, editions: RoomEditions): RoomRecord => parseRoom(JSON.stringify(inForm(raw)), editions);
+export const readStored = (raw: unknown): RoomRecord => parseRoom(JSON.stringify(inForm(raw)));
 /** A record's view on a catalogue's builds, as every reader takes it (cached by its arranged scene: a test that changes what
  *  it holds takes a copy first, structuredClone). */
 export const viewOf = (record: Written, catalog: Pick<RoomCatalog, "releases">): SceneView => sceneView(record, catalog);

@@ -264,9 +264,9 @@ describe("storage, transfer and agents", () => {
     let r = demo();
     const item = view(r).assets[0]!;
     r = run(r, "design.set", { object: item.id, to: "confirmed" }).record;
-    const back = parseRoom(storedRecord(r).text, catalog.editions);
+    const back = parseRoom(storedRecord(r).text);
     expect(back.told.design).toEqual(r.told.design);
-    const broken = parseRoom(storedRecord({ ...r, told: { ...r.told, design: { [item.id]: { placement: { s: "confirmed" } }, room: 3 } } }).text, catalog.editions);
+    const broken = parseRoom(storedRecord({ ...r, told: { ...r.told, design: { [item.id]: { placement: { s: "confirmed" } }, room: 3 } } }).text);
     expect(run(broken, "design.list").result.statuses.open).toBe(view(r).assets.length + 1);
   });
   test("a project transfer keeps the design layer", () => {

@@ -2,7 +2,7 @@
 // with a door in it; a room that shares a wall keeps its size; the commands that change a room name it once there are
 // several; ceiling lights and the raised floor are the first room's only; things stand in any room; clearance over every
 // door; rooms and their problems in state and discover; the viewing check and the screening assessment take each seated
-// person in the room their seat stands in; a store of part 1 opens unchanged, its walls keeping their ids.
+// person in the room their seat stands in; a store of part 1, made into this release's, opens with its walls keeping their ids.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,6 +12,7 @@ import { newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord, typ
 import { hasRole } from "../shared/room.ts";
 import { NEXT_DOOR_DEPTH, openingLabel } from "../shared/room-shape.ts";
 import { unwritten, viewOf, written, type SceneDoc } from "./test-stored.ts";
+import { inScene3 } from "./convert-store.ts";
 import { createViewingCheck } from "./assess.ts";
 import { bindScene } from "../shared/assessment.ts";
 
@@ -235,19 +236,17 @@ describe("a scene without a room", () => {
   });
 });
 
-describe("a store of part 1 opens unchanged", () => {
-  test("the demo as part 1's converter wrote it: its walls keep their ids, it is written back the same; only new walls get ids of their own", () => {
+describe("a store of part 1 opens, made into this release's", () => {
+  test("the demo as part 1's converter wrote it, made into scene-3: its walls keep their ids, it is written back the same; only new walls get ids of their own", () => {
     // server/fixtures/scene-part1-demo.json: the demo's scene file as release e9b5b0b (part 1) wrote it when it made its
-    // store from the one before; the store reads its record so
+    // store from the one before; plan 2b's first start makes it into this release's store (server/convert-store.ts), which
+    // takes out only the copy of its name part 1 kept in told (the name is arranged.id), and the store reads its record so
     const file = JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "scene-part1-demo.json"), "utf8"));
-    const r = parseRoom(JSON.stringify(file.record)), n = v(r).rooms[0]!.walls.length;
+    const { scene: copy, ...told } = file.record.told, made = { ...file.record, ...inScene3(file.record.arranged, file.record.told) };
+    expect([copy, made]).toEqual([file.record.arranged.id, { ...file.record, told }]);
+    const r = parseRoom(JSON.stringify(made)), n = v(r).rooms[0]!.walls.length;
     expect([n, v(r).rooms.length]).toEqual([8, 1]);
-    // written back the same, but for the copy of its name part 1 kept in told: it goes (the name is arranged.id)
-    const { scene: copy, ...told } = file.record.told;
-    expect(copy).toBe(file.record.arranged.id);
-    expect(JSON.parse(storedRecord(r).text)).toEqual({ ...file.record, told });
-    // a copy that names another scene is refused, with why
-    expect(() => parseRoom(JSON.stringify({ ...file.record, told: { ...file.record.told, scene: "another" } }))).toThrow(/names itself "another" in told.scene/);
+    expect(JSON.parse(storedRecord(r).text)).toEqual(made);
     const ids = Array.from({ length: n }, (_, k) => "wall-" + k);
     expect(walls(r, 0)).toEqual(ids);
     expect(((r.arranged.parts.room!.set as any).walls as { to: string }[]).map(w => w.to)).toEqual(ids);

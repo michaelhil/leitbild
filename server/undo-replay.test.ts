@@ -53,7 +53,7 @@ describe("the undo replay of stored scenes with their history", () => {
   test.skipIf(scenes.length > 0)("no scene to replay under " + DIR + ": the release of plan 2 needs one", () => {});
   for (const file of scenes) test(file + (WRITE ? ": the answers of this code, written beside it" : ": the same answers as the code before the change"), () => {
     const stored = JSON.parse(readFileSync(join(DIR, file), "utf8")) as { record: unknown };
-    const record = parseRoom(JSON.stringify(stored.record), catalog.editions), got = replay(record), beside = join(DIR, file.replace(/\.json$/, ".replay.json"));
+    const record = parseRoom(JSON.stringify(stored.record)), got = replay(record), beside = join(DIR, file.replace(/\.json$/, ".replay.json"));
     expect(got.offered.length).toBeGreaterThan(0);
     if (WRITE) { writeFileSync(beside, JSON.stringify(got, null, 1) + "\n"); return; }
     if (!existsSync(beside)) throw new Error(beside + " is missing: write it first at a commit before the change, with SYNERGON_WRITE_FIXTURE=1.");

@@ -22,8 +22,9 @@ export interface LinkTarget { kind:"workspace"|"project"|"scene"; id:string; nam
 interface Location extends ProjectSummary { copiedFrom?:string; dir: string; device: number; inode: number; workspaces: string[] }
 /** Projects written before workspaces existed belong to this one. */
 /** The store's folder under <data>, named for what it holds: scenes in the one form of every program (shared/scene-reader.ts),
- *  read with the library of today. A store whose files change their kind gets a new name. A literal, never computed. */
-export const STORE = "scene-2";
+ *  read with the library of today. A store whose files change their kind gets a new name: scene-3, made at the first start
+ *  from scene-2 (server/convert-store.ts). A literal, never computed. */
+export const STORE = "scene-3";
 export const DEFAULT_WORKSPACE = "00000000-0000-4000-8000-000000000001";
 /** Demo scenes live here, one per browser, reset to the furnished default each time they are opened. Never listed. */
 export const DEMO_WORKSPACE = "00000000-0000-4000-8000-000000000002";
@@ -315,7 +316,7 @@ export class ProjectStore {
     catch { throw new RoomError("invalid_scene","The stored scene cannot be read.","Recover a complete copy of this scene."); }
     if (!object(raw) || !safeRevision(raw.sourceRevision)) throw invalid("Invalid folder scene revision.");
     if (!object(raw.record)) throw new RoomError("invalid_scene","The stored scene has no record.","Recover a complete copy of this scene.");
-    const record=parseRoom(JSON.stringify(raw.record),this.catalog.editions);
+    const record=parseRoom(JSON.stringify(raw.record));
     if (record.arranged.id!==ws) throw invalid("Workspace ID differs from its scene filename.");
     return {portableId:id(raw.portableId),sourceRevision:Number(raw.sourceRevision),record};
   }
@@ -324,7 +325,7 @@ export class ProjectStore {
    *  the record as a later read gives it, which is what is published and answered. */
   private writeScene(file:string, head:{portableId:string;sourceRevision:number}, record:RoomRecord, text?:string):RoomRecord {
     text??=storedRecord(record).text;
-    const read=parseRoom(text,this.catalog.editions);
+    const read=parseRoom(text);
     atom(file,sceneFile(head,record,text));
     return read;
   }
@@ -339,7 +340,7 @@ export class ProjectStore {
   private versionRecord(raw:unknown):RoomRecord {
     if(!object(raw) || !object(raw.arranged) || !object(raw.told)) throw new RoomError("invalid_scene","The named version holds no scene.","Recover a complete copy of this version.");
     const {arranged,told}=raw as Record<string,unknown>, version=(told as {version?:unknown}).version;
-    return parseRoom(JSON.stringify({arranged,told,history:[],historyStart:Number.isSafeInteger(version)?version:0}),this.catalog.editions);
+    return parseRoom(JSON.stringify({arranged,told,history:[],historyStart:Number.isSafeInteger(version)?version:0}));
   }
   /** The named versions as they are stored: each with its scene's record. */
   private storedVersions(p:Location) {

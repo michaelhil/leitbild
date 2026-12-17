@@ -108,7 +108,7 @@ describe("F8: undo after a restore, an undo of an undo, and nothing left", () =>
     const e = refusal(() => run(r, "undo"));
     expect([e.code, e.message]).toEqual(["undo_unavailable", "Nothing to undo since the restore of version Option B at 2026-12-11 09:30 UTC."]);
     expect(run(r, "history.list").result.restored).toMatchObject({ version: 7, name: "Option B" });
-    const again = parseRoom(storedRecord(r).text, library.catalog.editions);
+    const again = parseRoom(storedRecord(r).text);
     expect(refusal(() => run(again, "undo")).message).toStartWith("Nothing to undo since the restore of version Option B");
     // an edit after the restore is undone as usual, then the restore is the limit again
     const moved = run(again, "lighting.set", { ceiling: { on: false } }).record, undone = run(moved, "undo").record;

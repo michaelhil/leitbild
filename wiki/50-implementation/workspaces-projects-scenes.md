@@ -2,7 +2,7 @@
 title: Workspaces, projects and scenes
 tldr: Synergon is organised as Workspace → Project → Scene on both installations. A scene is the live layout (room, placed assets, people seated or standing, undo history) and opens at /workspaces/{scene}. One folder-based store holds everything; the older single-station product and the separate room store are retired.
 status: living
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [implementation, server, viewer, workspaces, projects, scenes]
 ---
 
@@ -44,7 +44,7 @@ The public site is an open sandbox without sign-in. The **Workspaces** menu list
 
 ## Storage
 
-One store for both installations: the project folders of [portable room projects](portable-projects.md), under `<data>/scene-2/projects/` ([the data folders](deployment.md#the-data-folders)). `workspaces.json` in that folder lists the workspaces; each `project.json` names its workspace. On the public server the in-memory index of projects is authoritative, so an unknown ID never makes the server walk the store.
+One store for both installations: the project folders of [portable room projects](portable-projects.md), under `<data>/scene-3/projects/` ([the data folders](deployment.md#the-data-folders)). `workspaces.json` in that folder lists the workspaces; each `project.json` names its workspace. On the public server the in-memory index of projects is authoritative, so an unknown ID never makes the server walk the store.
 
 **Undo history.** A scene file holds the scene and its undo entries: at most 200, and at most 512 KB of them, but always the newest 20 (`HISTORY_BYTES`, `HISTORY_KEEP` in `server/room-model.ts`). Ordinary edits keep all 200. A cabling edit stores the whole cabling block, so a scene of the demo's size keeps about 80 of those. When entries are dropped, `historyStart` moves with them; without it a scene does not open. Earlier releases open what this one stores.
 
@@ -64,7 +64,7 @@ Every read of a scene, named version, saved run's scene or imported package foll
 
 **Reading writes nothing.** The scene is seen so at once; its page says once in each browser what went ("Components in this scene were updated. … Trace shows the details."; `/meta` gives `lost`: the version and a line each); and its next change writes it. **When the library of today changes a scene its undo history is cleared**: it has one new revision whose history is the one entry that says when and what went (`history.list` `cleared: {version, at, lost?, note}`, the note saying that the undo history was cleared), and Undo answers that there is nothing to undo, with the note. A scene the library does not change keeps its history. What a part holds (its screens' content, its lamp, its adjustments) is its own setting: it goes with the part and comes back with the part's undo, and no new part takes an id the undo history still names. A new part takes its release's build of today, whatever build the pin given names. Swapping a part's release takes the part out and puts the other one in its place; undoing the swap puts the one before back, at the end of the scene's list (as undoing a removal does). Because the look at the start finds a loss first (`store.selfCheck.loses`) and the deploy goes back on it, the owner decides before a loss is written ([deployment](deployment.md)).
 
-**Housekeeping, once, at the start** (`server/housekeeping.ts`): no old builds on the server. When the library has installed what this release ships, the start of the scene API removes the half-made folder a stopped import or new project left (`.project-stage-*`), then every build this release does not ship, with its releases. It writes no stored scene. An archive outside the data folder (a test's, a tool's) is left alone. Locally the same happens at the start of `bun run serve`: the builds of `<data>/scene-2/library-archive` that the working copy no longer builds go. `GET /api/health` says what was deleted under `store.house`: `{deleted, stopped?}` (`stopped`: `disk` on a full disk, else `error`; the next start tries again).
+**Housekeeping, once, at the start** (`server/housekeeping.ts`): no old builds on the server. When the library has installed what this release ships, the start of the scene API removes the half-made folder a stopped import or new project left (`.project-stage-*`), then every build this release does not ship, with its releases. It writes no stored scene. An archive outside the data folder (a test's, a tool's) is left alone. Locally the same happens at the start of `bun run serve`: the builds of `<data>/scene-3/library-archive` that the working copy no longer builds go. `GET /api/health` says what was deleted under `store.house`: `{deleted, stopped?}` (`stopped`: `disk` on a full disk, else `error`; the next start tries again).
 
 **The public health gives no count that grows with what the site holds.** What could not be read and what the look found are yes or no there (`store.skipped.*`, `selfCheck.unreadable` and `loses`, `store.converted.lost`): a lost build or a release store that fails would make any of them as large as the store; a local server gives the numbers. The only numbers the public health gives of the store and the library are those of the builds and releases (`store.house.deleted`, `library.*`). It hides counts, not timing: how long the check at the start takes grows with the store.
 
@@ -78,7 +78,7 @@ Every read of a scene, named version, saved run's scene or imported package foll
 | Exported packages | carry no components; an import is read with the receiving library, and its reply says what went (`lost`) |
 | An older pin in a command (`parts.add`, `parts.swap`, `workstation.add`) | means that release's build of today; a command takes a release id too (`desk`, `wall-display@3`) |
 
-The store is `scene-2` ([the data folders](deployment.md#the-data-folders)).
+The store is `scene-3`, made at the first start of plan 2b's release from `scene-2`, which it never writes ([the data folders](deployment.md#the-data-folders)).
 
 **One server per data folder.** A server takes a lock on its data folder (`in-use.sqlite`, an empty file) and a second process on the same folder is refused, with the number of the first. The system frees the lock when the process ends, also after a kill. A restart waits up to 5 s for the server before it.
 

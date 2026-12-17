@@ -95,7 +95,7 @@ test("a scene of another format is refused, in storage and in a project file; on
   // a scene of the flat form (any release before step 5: synergon-room/1 or /2) has no reader, stored or in a project file
   const flat = { schema: "synergon-room/2", id: arranged.id, name: arranged.label, version: 0, room: { width: 8, depth: 6, height: 2.8, door: { offset: 1, width: 1 }, window: null }, instances: [], people: [] };
   for (const old of [{ ...flat, schema: "synergon-room/1" }, flat]) {
-    expect(() => parseRoom(JSON.stringify({ scene: old, history: [] }), catalog.editions)).toThrow("Unsupported stored scene format");
+    expect(() => parseRoom(JSON.stringify({ scene: old, history: [] }))).toThrow("Unsupported stored scene format");
     expect(() => unpacked(old, { version: 0 })).toThrow("Unsupported scene format");
   }
   expect(() => unpacked({ ...structuredClone(arranged), format: "synergon-room/2" }, told)).toThrow("Unsupported scene format");

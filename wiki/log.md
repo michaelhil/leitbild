@@ -2,7 +2,7 @@
 title: Project log
 tldr: The dated, append-only record of the project - from the owner's first request through planning, plan approval, implementation, the owner's mid-run requests, the model reviews, the viewer redesign, the usage-limit interruption and recovery, to the final fixes. Newest entries at the bottom; append, never rewrite.
 status: living
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [meta, log, history]
 ---
 
@@ -3446,3 +3446,28 @@ one shape, live as e9b5b0b).
   ([the data folders](50-implementation/deployment.md#the-data-folders)).
 - The agents' guide, both skills, [the scene editor](50-implementation/room-layout.md#several-rooms),
   [remote commands](80-reference/remote-commands.md#several-rooms) and the [viewing check](50-implementation/assessment.md) say so.
+
+## 2026-12-17 · Plan 2b: Synergon keeps its scenes, components and assessments in the shared form
+
+On the branch `form-native-2`, not released: the owner's yes is asked for, with the counts in front. Plan 2b of the
+architecture study, in one release ([D-61](20-decisions/decision-log.md#d-61)'s note of 17 December).
+
+- **One form, one reader.** A scene is stored and changed as the shared package holds it (`arranged` and `told`), with no
+  second shape beside it. Synergon reads every component, its own releases included, through the package Leitbild reads
+  them with; its plugin adds only a lamp and what screens show. A library the package cannot read stops the check by name
+  (C-133).
+- **A thing names the release it is.** A desk in its second edition is `desk@2`; the first edition is unsaid (`desk`).
+  `desk@1` is refused. A locked joint whose range is only assumed is marked so in its release, and can still be set, as before.
+- **What a screen shows comes from a part of the scene**, by its own id. The content commands are names for what is done to
+  it; `parts.remove` of a source takes its shows and its run along.
+- **Saved assessments are `synergon-assessment/2`.** One of /1 is refused with a sentence that says why.
+- **The store gets a new name, `scene-3`,** made at the first start from `scene-2`, which it never writes. On the way the
+  saved assessments of /1, what waited or was unread beside a scene, the old undo steps and the copy of a scene's id go, as
+  the owner decided; every scene and named version is rewritten in the form above
+  ([the data folders](50-implementation/deployment.md#the-data-folders)). Going back is the release before on `scene-2` as
+  it stands. **The loss window:** what is saved while this release is live stays in `scene-3` only, and the release before
+  does not see it. The counts come from a copy of the live store, read only, before the yes; the first start logs them again.
+- A slip in the branch's history: assessment-golden fails at 7a29c29 alone; the fixture went a commit early. Every later
+  commit passes.
+- The agents' guide, the operating and assessing skills, [remote commands](80-reference/remote-commands.md),
+  [the checks](40-method/checks.md), [the tools](80-reference/tools.md) and the pages on the store say so.

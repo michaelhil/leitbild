@@ -94,7 +94,7 @@ test("a record with a content entry and an entry of a newer release: content und
   const record = parseRoom(storedRecord(recordOf(written(scene), [
     first_, { version: 2, command: "content.set", key: "content", back: wayBack(written(scene), written(shown(blockA))) },
     { version: 3, command: "future.set", key: "future", before: ghost, index: 0 },
-  ] as RoomRecord["history"])).text, catalog.editions);
+  ] as RoomRecord["history"])).text);
   expect(unwritten(record).content).toEqual(blockB);
   const state = roomCommand(record, catalog, { id: "state" }).result as { undoable: number[] };
   expect(state.undoable).toEqual([2]);
@@ -109,14 +109,14 @@ test("a record with a content entry and an entry of a newer release: content und
   expect((roomCommand(undone.record, catalog, { id: "state" }).result as { undoable: number[] }).undoable).toEqual([1]);
   expect("content" in unwritten(roomCommand(undone.record, catalog, { id: "undo" }).record)).toBe(false);
   // undoing the first entry removes the block
-  const first = parseRoom(storedRecord(recordOf(written({ ...shown(blockA), version: 1 }), [first_])).text, catalog.editions);
+  const first = parseRoom(storedRecord(recordOf(written({ ...shown(blockA), version: 1 }), [first_])).text);
   const cleared = roomCommand(first, catalog, { id: "undo" }).record;
   expect("content" in unwritten(cleared)).toBe(false);
   expect(placed(cleared)).toEqual(assets);
   // the stored record survives another parse, unknown entry included
-  expect(parseRoom(storedRecord(undone.record).text, catalog.editions).history.map(e => e.key)).toEqual(["content", "content", "future", "content"]);
+  expect(parseRoom(storedRecord(undone.record).text).history.map(e => e.key)).toEqual(["content", "content", "future", "content"]);
   // an entry of an earlier release, or a damaged way back, is kept and never offered
-  for (const more of [{ before: blockA }, { back: { edits: "x" } }]) expect((roomCommand(parseRoom(storedRecord(recordOf(written({ ...scene, version: 1 }), [{ version: 1, command: "x", key: "content", ...more }] as unknown as RoomRecord["history"])).text, catalog.editions), catalog, { id: "state" }).result as { undoable: number[] }).undoable).toEqual([]);
+  for (const more of [{ before: blockA }, { back: { edits: "x" } }]) expect((roomCommand(parseRoom(storedRecord(recordOf(written({ ...scene, version: 1 }), [{ version: 1, command: "x", key: "content", ...more }] as unknown as RoomRecord["history"])).text), catalog, { id: "state" }).result as { undoable: number[] }).undoable).toEqual([]);
 });
 
 test("a malformed content block is no content; a project file's scene that keeps one unread is refused", async () => {
