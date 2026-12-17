@@ -12,6 +12,7 @@ import { arrangementOf, isSceneFormRefusal, sceneDigest, storedSceneOf, storedSc
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { CALL, PLANT, sceneFileText, toScenario, toScene } from '../src/core/scenes/form.ts'
+import { pwrReferenceParametersSchema } from '../src/packs/process-plant/assembly/pwr-reference-assembly.ts'
 import { builtinScenario, builtinScenarioDefinitions, worldForm } from '../src/scenarios/definitions.ts'
 import { testPacks } from './fixtures/test-packs.ts'
 import { roleRunDefinition } from './fixtures/role-runs.ts'
@@ -49,6 +50,13 @@ describe('every prepared scene', () => {
     expect(builtinScenarioDefinitions.map(s => s.id)).toEqual(files.map(f => read(f).arranged.id))
     for (const f of files) { const file = read(f); expect(builtinScenario(file.arranged.id)).toEqual(scenarioDefinitionSchema.parse(toScenario(file.arranged, textsOf(file), worldForm))) }
   })
+})
+
+test("a plant's loops are the library's: the reference model builds exactly the loop counts the plant component allows", () => {
+  // The library states the range (pwr's loops, allowed); the model's own schema is held to it, so the two never disagree.
+  const allowed = worldForm.library.comps.get(PLANT.is)?.props.loops?.decl.allowed, { minValue, maxValue } = pwrReferenceParametersSchema.shape.loopCount
+  expect(allowed).toBeDefined()
+  expect([minValue, maxValue]).toEqual([...allowed!])
 })
 
 test('the check is awake: an unknown thing, port, setting, order or weather is a fault, and so is a plant\'s word its loops do not have', () => {
