@@ -177,7 +177,8 @@ app's (src/place.ts). Nothing here enters a release or a digest.
   frame its own parts are placed in. A tilt lives inside a type, never in `at`.
 - A part is a type (`is`, the app's name for a release) or an untyped part of the app (`kind`, a word the app defines,
   such as `room` or `person`): one of the two, never both. This `kind` is not a port's `kind`, its connector class.
-  A part's id is a name, as a library part's is (`PART`).
+  A part's id is a name, as a library part's is (`PART`). A thing an engine makes while a scene plays is named by its
+  birth, `<engine>:<source>:<step>.<n>` (`made`, `madeOf`, `src/made.ts`).
 - `tree(parts, offerOf)` gives each part's path, parent and **pose**, depth-first in key order (JavaScript's order:
   integer-like ids come first). The pose is that of the frame the part is placed by (`at.frame`, its origin when none),
   in the root: an asset placed by `D_floor` has its `D_floor` there, which is not its origin when `D_floor` is offset in

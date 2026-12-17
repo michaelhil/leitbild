@@ -12,3 +12,4 @@ export { behind, faults, refs, SCENE, things, type Act, type Alteration, type An
 export { another, apply, change, changed, difference, edits, free, play, playing, reset, standsOn, touched, type Difference, type Played, type Stand, type State, type Touched } from './play.ts'
 export { today, type Today } from './today.ts'
 export { check, joined, offers, type Offered } from './offers.ts'
+export { isMade, made, madeOf, type Made } from './made.ts'
