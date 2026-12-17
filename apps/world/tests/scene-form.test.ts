@@ -124,10 +124,10 @@ describe('the stored scene', () => {
     expect(refused(otherModel)).toContain('another plant')
     // World's Drone Pack plays the role drone, but World's library has no component of it yet: a drone is refused, naming it.
     expect(refused(s => ({ ...s, packs: [...s.packs, { id: 'drone', config: {}, items: [{ id: 'drone:1', type: 'drone', label: 'D', position: [11, 59] }] }] }))).toContain('drone:1: no component of the role drone')
-    // A field of a unit that would come back as one of its properties.
+    // A field of a unit that its component does not offer: refused at the unit, naming it, with what the component offers.
     const supply = builtinScenario('supply-run'), einsatz = supply.packs.findIndex(p => p.id === 'einsatz'), unit = supply.packs[einsatz]!.items.findIndex(item => item.type === 'unit')
     const odd = { ...supply, packs: supply.packs.map((p, i) => i !== einsatz ? p : { ...p, items: p.items.map((item, j) => j !== unit ? item : { ...item, crewNote: 'two' }) }) }
-    expect(() => storedSceneOf(odd as ScenarioDefinition, worldForm)).toThrow(`packs.einsatz.items.${supply.packs[einsatz]!.items[unit]!.id}.crewNote: the form has no place for it`)
+    expect(() => storedSceneOf(odd as ScenarioDefinition, worldForm)).toThrow(new RegExp(`parts\\.${supply.packs[einsatz]!.items[unit]!.id}\\.set\\.crewNote: \\S+ offers `))
   })
 })
 
