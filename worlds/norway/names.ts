@@ -3,7 +3,7 @@
 export const RANKS = ["city", "town", "village", "suburb", "quarter", "hamlet", "neighbourhood"] as const;
 /** A row: the map's number of the place, its rank, metres east and north on the national grid, its municipality's row, its name, its other names. */
 export type Row = [id: number, rank: number, east: number, north: number, municipality: number, name: string, ...others: string[]];
-export interface Table { counties: string[]; municipalities: { name: string; others: string[]; county: number; /** The row of the place it is run from. */ centre: number }[]; places: Row[] }
+export interface Table { counties: string[]; municipalities: { name: string; others: string[]; county: number; /** The row of the place it is run from, or -1: the map seldom says. */ centre: number }[]; places: Row[] }
 export interface Place { id: number; kind: typeof RANKS[number]; name: string; east: number; north: number; municipality: string; county: string; /** What to write to mean exactly this place. */ exact: string }
 export type Found = { place: Place } | { several: Place[]; more: number } | { none: true; near: string[] };
 /** Names as they are compared: no capitals, one space for spaces and hyphens. */
@@ -23,9 +23,11 @@ export class Names {
   find(asked: string): Found {
     const [name = "", ...rest] = asked.split(",").map(plain), within = rest.filter(Boolean);
     const lies = (row: number) => { const m = this.t.municipalities[this.t.places[row]![4]]; return within.every((w) => m && ([m.name, ...m.others].some((v) => plain(v) === w) || (this.t.counties[m.county] ?? "").split(" - ").some((v) => plain(v) === w))); }, of = (k: string) => [...this.by.get(k) ?? []].filter(lies);
-    let rows = of(name); if (!rows.length) rows = of(older(name)); if (!rows.length) { const most = Math.max(1, Math.floor(name.length / 4)); return { none: true, near: name ? this.sorted.map((k) => [apart(name, k, most), k] as const).filter(([d, k]) => d <= most && of(k).length).sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)).slice(0, 3).map(([, k]) => this.place(this.best(of(k))[0]!).name) : [] }; }
+    let rows = of(name); if (!rows.length) rows = of(older(name)); if (!rows.length) rows = this.inside(name).filter(lies); if (!rows.length) { const most = Math.max(1, Math.floor(name.length / 4)); return { none: true, near: name ? this.sorted.map((k) => [apart(name, k, most), k] as const).filter(([d, k]) => d <= most && of(k).length).sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)).slice(0, 3).map(([, k]) => this.place(this.best(of(k))[0]!).name) : [] }; }
     const top = this.best(rows); return top.length === 1 ? { place: this.place(top[0]!) } : { several: top.slice(0, 5).map((r) => this.place(r)), more: Math.max(0, top.length - 5) };
   }
+  /** The places of a municipality of this name, where no place bears it: the same rule of rank then finds its one town, or names its several. */
+  private inside(name: string) { const m = new Set(this.t.municipalities.flatMap((m, k) => [m.name, ...m.others].some((v) => plain(v) === name) ? [k] : [])), rows: number[] = []; if (m.size) this.t.places.forEach((p, row) => { if (m.has(p[4])) rows.push(row); }); return rows; }
   private best(rows: number[]) { const top = Math.min(...rows.map((r) => this.t.places[r]![1])); return rows.filter((r) => this.t.places[r]![1] === top).sort((a, b) => this.t.places[a]![0] - this.t.places[b]![0]); }
   /** For a box somebody is typing in: places with a name that begins so, the larger kinds first, then by the alphabet. */
   suggest(begun: string, most = 8): Place[] {

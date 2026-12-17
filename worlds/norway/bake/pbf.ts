@@ -30,7 +30,7 @@ export class Extract {
   private first(kind: number): number { let lo = 0, hi = this.blobs.length; while (lo < hi) { const m = (lo + hi) >> 1; if (this.kind(m) >= kind) hi = m; else lo = m + 1; } return lo; }
   /** The blocks that can hold what `v` asks for. A block may hold the end of one kind and the start of the next. */
   range(v: Visit): [number, number] { if (this.firstWay < 0) { this.firstWay = this.first(1); this.firstRelation = this.first(2); } const from = v.points || v.tagged ? 0 : v.way ? this.firstWay : this.firstRelation, to = v.relation ? this.blobs.length : v.way ? this.firstRelation + 1 : this.firstWay + 1; return [from, Math.min(to, this.blobs.length)]; }
-  read(v: Visit, [from, to] = this.range(v)) { for (let k = from; k < to; k++) this.block(this.raw(k), v); }
+  read(v: Visit, [from, to] = this.range(v)) { for (let k = from; k < to; k++) { this.block(this.raw(k), v); if (k % 256 === 255) Bun.gc(true); } }   // a block unpacks to megabytes that the engine does not count as its own, so they are cleared away by hand
   private block(b: Uint8Array, v: Visit) {
     const c = new Cursor(b), words: Uint8Array[] = [], groups: Cursor[] = []; let grain = 100, lat0 = 0, lon0 = 0; const known: (string | undefined)[] = [];
     c.fields((t) => { if (t === 1) { const s = c.sub(); s.fields((u) => { if (u === 1) { const w = s.sub(); words.push(b.subarray(w.at, w.end)); return true; } }); return true; } if (t === 2) { groups.push(c.sub()); return true; } if (t === 17) { grain = c.u(); return true; } if (t === 19) { lat0 = c.u(); return true; } if (t === 20) { lon0 = c.u(); return true; } });
