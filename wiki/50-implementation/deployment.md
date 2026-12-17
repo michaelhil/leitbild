@@ -287,8 +287,8 @@ conversion would change in `<data>/scene-2`, reading only.
 **Plan 2b's release, before the yes** (the conditions of rule (b), work/DEVIATIONS.md):
 1. **The counts**, read only, of everything the conversion drops or rewrites, shown to the owner before the yes: a copy of the
    live `scene-2` taken with the administrator's read-only login (`ssh <admin> 'sudo tar -C /var/lib/synergon/scene-2 -cf -
-   projects'` into a folder under `private/`), then `bun server/convert-store.ts --count <that folder>`. The first start logs
-   them again.
+   projects'` unpacked into `<copy>/scene-2`, `<copy>` a folder under `private/`), then `bun server/convert-store.ts --count
+   <copy>`. The first start logs them again.
 2. **The way back, tried**: on that copy, plan 2b's server starts and makes `scene-3`; then the release live today starts on
    the same data folder, reads `scene-2` (its health: nothing skipped, nothing unreadable, nothing lost), and `scene-2` is the
    same, byte for byte, as before plan 2b started.
