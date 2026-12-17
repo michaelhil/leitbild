@@ -28,6 +28,18 @@ export function cut(r: Ring, b: Box, step = 1): Ring | undefined {
   return out.length > 4 ? out : undefined;
 }
 /** Hands every square of a grid (its box widened by `halo`) the part of these rings that reaches it. Halves the field again and again, so that a ring of a hundred thousand points is not read once for every square. */
+/** Whether a ring's outline crosses itself: two of its sides that share no corner pass through each other (touching is not crossing). Exact, in
+ * whole numbers; rings of more than 64 points are looked at through a grid of about one side to a cell. */
+export function crosses(r: ArrayLike<number>): boolean {
+  const n = r.length / 2; if (n < 4) return false; const X = (k: number) => r[(k % n) * 2]!, Y = (k: number) => r[(k % n) * 2 + 1]!, side = (ax: number, ay: number, bx: number, by: number, x: number, y: number) => Math.sign((bx - ax) * (y - ay) - (by - ay) * (x - ax));
+  const meet = (p: number, q: number) => { const ax = X(p), ay = Y(p), bx = X(p + 1), by = Y(p + 1), cx = X(q), cy = Y(q), dx = X(q + 1), dy = Y(q + 1); return side(ax, ay, bx, by, cx, cy) * side(ax, ay, bx, by, dx, dy) < 0 && side(cx, cy, dx, dy, ax, ay) * side(cx, cy, dx, dy, bx, by) < 0; };
+  if (n <= 64) { for (let p = 0; p < n; p++) for (let q = p + 2; q < n; q++) if (meet(p, q)) return true; return false; }
+  let w = Infinity, s = Infinity, e = -Infinity, no = -Infinity; for (let k = 0; k < n; k++) { w = Math.min(w, X(k)); e = Math.max(e, X(k)); s = Math.min(s, Y(k)); no = Math.max(no, Y(k)); }
+  const B = Math.max(1, Math.sqrt((e - w + 1) * (no - s + 1) / n)), across = Math.floor((e - w) / B) + 1, bins = new Map<number, number[]>();
+  for (let p = 0; p < n; p++) { const x0 = Math.floor((Math.min(X(p), X(p + 1)) - w) / B), x1 = Math.floor((Math.max(X(p), X(p + 1)) - w) / B), y0 = Math.floor((Math.min(Y(p), Y(p + 1)) - s) / B), y1 = Math.floor((Math.max(Y(p), Y(p + 1)) - s) / B);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const key = y * across + x, l = bins.get(key); if (!l) { bins.set(key, [p]); continue; } for (const q of l) if (meet(p, q)) return true; l.push(p); } }
+  return false;
+}
 export function share(rings: Ring[], side: number, halo: number, give: (i: number, j: number, rings: Ring[]) => void, step = 1, within?: { i0: number; i1: number; j0: number; j1: number }) {
   let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity; for (const r of rings) for (let k = 0; k < r.length; k += 2) { w = Math.min(w, r[k]!); e = Math.max(e, r[k]!); s = Math.min(s, r[k + 1]!); n = Math.max(n, r[k + 1]!); }
   const go = (rs: Ring[], i0: number, i1: number, j0: number, j1: number) => { if (i0 >= i1 || j0 >= j1) return; const b = { w: i0 * side - halo, s: j0 * side - halo, e: i1 * side + halo, n: j1 * side + halo }, part = rs.map((r) => cut(r, b, step)).filter((r) => r) as Ring[]; if (!part.length) return;
