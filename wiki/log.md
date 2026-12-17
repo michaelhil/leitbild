@@ -3457,6 +3457,8 @@ longer has goes from the scene, that alone, and is said.
   began; checked in the run, in the browser check (tipped by the run's own levers) and by hand in a muted headless browser.
 - The browser check holds W and A in the simple way, taps every real key there, and drives the open line with the real keys; it
   passes on the loader, a drone and a ground vehicle. Not released.
+- The yard's opening line no longer speaks of the parking brake ("The engine runs; the bucket is rolled back and low."): a guest never
+  touches it, and a driver of the real levers sees it lit on the line.
 ## 2026-12-17 · Wheel loader: blows, scraping and the driver's breath, in place of the blip
 
 - **17:05**: The owner: the blip when the loader hits something is "very unrealistic. find some more realistic meaningful sound or sounds."
