@@ -178,3 +178,9 @@ test('Caddy root delegates site ownership and refuses unprovisioned shared layou
     expect(await readFile(resolve(directory, 'Caddyfile'), 'utf8')).toBe('another.example { respond "keep" }\n')
   } finally { await rm(directory, { recursive: true, force: true }) }
 })
+
+test('World runs on when the kernel kills one of its children for memory', async () => {
+  const unit = await Bun.file(resolve(workspaceRoot, 'apps/leitbild/deploy/leitbild-world.service')).text()
+  expect(unit).toMatch(/^MemoryMax=/mu)
+  expect(unit).toMatch(/^OOMPolicy=continue$/mu)
+})
