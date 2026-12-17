@@ -2,7 +2,7 @@
 // scene names editions only and is read with the library of today: what a release gives a new name (was) gets it wherever the
 // scene says it, a number beyond a new limit is set to the limit, and what a component no longer has goes, and is said.
 import { answers } from "./scene-answers.ts";
-import { toDoc, toScene } from "../shared/scene-form.ts";
+import { toDoc, toScene, unwritten, written } from "../shared/scene-form.ts";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { openFile, saveFile, unpack, viewOf } from "./test-stored.ts";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -66,9 +66,9 @@ describe("the releases of the editions", () => {
     expect(again.digest).toBe(rig.digest);
   });
   test("a scene names the editions it uses, never a build or a release; a stored release file that was changed does not verify, and is left out", () => {
-    const room = demo(), v = viewOf(room, library.catalog), named = new Set(uses(room.doc));
+    const room = demo(), v = viewOf(room, library.catalog), named = new Set(uses(unwritten(room)));
     expect(sceneReleases(v.assets).every(b => named.has(editionOf(b)))).toBe(true);
-    expect(JSON.stringify(room.doc)).not.toMatch(/[0-9a-f]{64}/);
+    expect(JSON.stringify({ arranged: room.arranged, told: room.told })).not.toMatch(/[0-9a-f]{64}/);
     // a stored release file that was changed does not verify, and is left out of the store; a write left half done goes
     const folder = join(root, "tampered"), r = library.shipped[0]!;
     openEditions(folder, [r]);
@@ -120,7 +120,7 @@ describe("read with the library of today", () => {
   }
   /** The demo with the wall's lift set, a page on its screen, a person looking at it; its cables end at the wall's ports. */
   function holding(): { scene: SceneDoc; wall: string } {
-    const room = demo(), wall = viewOf(room, library.catalog).assets.find(i => i.release.startsWith("video-wall@1#"))!.id, scene = structuredClone(room.doc);
+    const room = demo(), wall = viewOf(room, library.catalog).assets.find(i => i.release.startsWith("video-wall@1#"))!.id, scene = structuredClone(unwritten(room));
     (partAt(scene.parts, wall) as AssetPart).pose = { J_mount_height: 0.1 };
     scene.content = { sources: { page: { kind: "page", url: "https://example.org/", label: "x" } }, shows: { [wall]: { S_screen: { source: "page" } } } };
     // the first standing person (people stand at the root)
@@ -132,7 +132,7 @@ describe("read with the library of today", () => {
   const at = "2026-12-16T09:00:00.000Z";
   test("a rename through was is followed: the adjustment, the screen, the looks and the cables, each said; the scene still names its editions", () => {
     const { catalog, pin } = renamed(), { scene, wall } = holding(), before = structuredClone(scene);
-    const f = followDoc(scene, catalog), v = viewOf(f, catalog);
+    const f = followDoc(scene, catalog), v = viewOf(written(f.doc), catalog);
     const now = v.byId.get(wall)!;
     expect([now.release, now.pose]).toEqual([pin, { J_lift: 0.1 }]);
     expect(f.doc.content!.shows![wall]).toEqual({ S_display: { source: "page" } });
@@ -147,8 +147,8 @@ describe("read with the library of today", () => {
     expect(scene).toEqual(before);
     expect(followDoc(f.doc, catalog).doc).toBe(f.doc);
     // the same for a stored record with its undo history (what a round writes): a second follow changes nothing
-    const once = follow(recordOf(scene, []), catalog, at), twice = follow(once, catalog, at);
-    expect([once.doc.version, twice === once]).toEqual([scene.version + 1, true]);
+    const once = follow(recordOf(written(scene), []), catalog, at), twice = follow(once, catalog, at);
+    expect([once.told.version, twice === once]).toEqual([scene.version + 1, true]);
   });
   test("a number beyond a limit of today is set to the limit and said; the scene breaks no rule, and reading it again changes nothing", () => {
     const { catalog } = renamed(), { scene } = holding(); (Object.values(scene.parts).find(p => (p as AssetPart).pose?.J_mount_height !== undefined) as AssetPart).pose = { J_mount_height: 9 };
@@ -173,11 +173,11 @@ describe("read with the library of today", () => {
     r = roomCommand(r, library.catalog, { id: "parts.remove", args: { part: "display-a" } }).record;
     // nothing to change: the same record, its history kept
     expect(follow(r, library.catalog, at)).toBe(r);
-    const round = follow(r, catalog, at), version = r.doc.version + 1;
+    const round = follow(r, catalog, at), version = r.told.version + 1;
     expect(round.history).toEqual([{ version, command: "builds.current", key: "builds", cleared: { at, note: HISTORY_CLEARED } }]);
     // stored and read back as it is; the stored text keeps no earlier name
     const text = storedRecord(round).text, back = parseRoom(text);
-    expect([back.doc, back.history]).toEqual([round.doc, round.history]);
+    expect([back.arranged, back.told, back.history]).toEqual([round.arranged, round.told, round.history]);
     expect(text).not.toContain("J_mount_height");
     // history.list says it; undo answers nothing to undo, with the note
     expect((roomCommand(back, catalog, { id: "history.list" }).result as { cleared?: unknown }).cleared).toEqual({ version, at, note: HISTORY_CLEARED });
@@ -185,7 +185,7 @@ describe("read with the library of today", () => {
     expect([e.code, e.message]).toEqual(["undo_unavailable", "Nothing to undo. " + HISTORY_CLEARED]);
     // an edit after it is undone as ever, back to the state it left
     const edited = roomCommand(back, catalog, { id: "pose.set", args: { part: "wall-display", member: "J_lift", value: 0.05, allowAssumed: true } }).record;
-    expect((roomCommand(edited, catalog, { id: "undo" }).record.doc.parts["wall-display"] as { pose: object }).pose).toEqual({ J_lift: 0.1 });
+    expect((unwritten(roomCommand(edited, catalog, { id: "undo" }).record).parts["wall-display"] as { pose: object }).pose).toEqual({ J_lift: 0.1 });
     // read again, nothing changes and the history is kept
     expect(follow(edited, catalog, at)).toBe(edited);
   });
@@ -196,12 +196,12 @@ describe("read with the library of today", () => {
     const { catalog } = renamed();
     let r = demo();
     r = roomCommand(r, library.catalog, { id: "parts.add", args: { release: shipped("video-wall").id, part: "second-wall", x: 5, y: 5 } }).record;
-    const whole = ofPart(r.doc, "wall-display"), gone = roomCommand(r, library.catalog, { id: "parts.remove", args: { part: "wall-display" } });
+    const whole = ofPart(unwritten(r), "wall-display"), gone = roomCommand(r, library.catalog, { id: "parts.remove", args: { part: "wall-display" } });
     expect([whole.look, whole.ends]).toEqual([{ part: "wall-display", member: "S_screen" }, ["W019:D_port_power", "W020:D_port_video"]]);
     expect((gone.result as { aims: { removed: { person: string; aim: string }[] } }).aims.removed.map(x => x.person + " " + x.aim).sort()).toEqual(["standing-1 look", "standing-1 right hand", "standing-2 look", "supervisor look"]);
-    expect(ofPart(roomCommand(gone.record, library.catalog, { id: "undo" }).record.doc, "wall-display")).toEqual(whole);
+    expect(ofPart(unwritten(roomCommand(gone.record, library.catalog, { id: "undo" }).record), "wall-display")).toEqual(whole);
     const read = follow(gone.record, catalog, at);
-    expect(ofPart(read.doc, "wall-display")).toEqual({ is: undefined, look: undefined, ends: [] });
+    expect(ofPart(unwritten(read), "wall-display")).toEqual({ is: undefined, look: undefined, ends: [] });
     expect((roomCommand(read, catalog, { id: "parts.add", args: { release: shipped("wall-display").id, part: "wall-display", x: 5, y: 5 } }).result as { part: { id: string } }).part.id).toBe("wall-display");
   });
 });
@@ -220,7 +220,7 @@ describe("a store", () => {
     const stored = (id: string) => openFile(file(id));
     /** A scene as the state route serves it (its scene of parts), and its view on this installation. */
     const state = async (id: string) => unpack(await get("scenes/" + id + "/state"));
-    const viewAt = async (id: string) => viewOf({ doc: await state(id) }, lib.catalog);
+    const viewAt = async (id: string) => viewOf(await get("scenes/" + id + "/state"), lib.catalog);
     return { dir, lib, api, post, get, state, viewAt, made, scene: made.scene as string, file, stored };
   }
   /** Everything the public health says of the start and the stored data, as it is asked every 2 ms until `until`. */

@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, roomCommand, type RoomRecord } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
-import { SCENE_FORMAT } from "../shared/scene.ts";
+import { SCENE } from "../shared/components/src/scene.ts";
+import { unwritten } from "../shared/scene-form.ts";
 import { packageScene } from "./project-package.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 
@@ -22,7 +23,7 @@ const session = (record: RoomRecord) => {
 
 test("the demo starts with four people: two seated operators and two standing at the desk, on the floor, eyes at standing height", () => {
   const s = session(newRoom("d2b0c1e4-3f5a-4b6c-8d7e-9f0a1b2c3d4e", "Demo", catalog, "small"));
-  expect(s.record.doc.format).toBe(SCENE_FORMAT);
+  expect(s.record.arranged.format).toBe(SCENE);
   expect(s.view.people.map(p => [p.id, p.seat ?? "stand"])).toEqual([["operator-a", "station-a"], ["operator-b", "station-b"], ["standing-1", "stand"], ["standing-2", "stand"]]);
   const [a, b, one, two] = s.view.people;
   expect(b.state.sex).toBe("female");
@@ -91,7 +92,7 @@ test("person commands: add seated and standing, move, aim at a screen and a pers
 });
 
 test("a scene of another format is refused, in storage and in a project file; one of a newer release is refused as that", () => {
-  const doc = newRoom("0f1e2d3c-4b5a-4968-8776-655443322110", "Now", catalog, "small").doc;
+  const doc = unwritten(newRoom("0f1e2d3c-4b5a-4968-8776-655443322110", "Now", catalog, "small"));
   // a scene of the flat form (any release before step 5: synergon-room/1 or /2) has no reader, stored or in a project file
   const flat = { schema: "synergon-room/2", id: doc.id, name: doc.name, version: 0, room: { width: 8, depth: 6, height: 2.8, door: { offset: 1, width: 1 }, window: null }, instances: [], people: [] };
   for (const old of [{ ...flat, schema: "synergon-room/1" }, flat]) {

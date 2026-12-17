@@ -13,9 +13,9 @@ export const byHand = (record: any): any => { const { arranged, told, ...rest } 
 export const inForm = (record: any): any => { const { scene, ...rest } = record; return scene === undefined ? record : { ...written(scene), ...rest }; };
 /** A file's record, by hand or in the form, as the store reads it. */
 export const readStored = (raw: unknown, editions: RoomEditions): RoomRecord => parseRoom(JSON.stringify(inForm(raw)), editions);
-/** A record's view on a catalogue's builds, as every reader takes it (cached by the doc: a test that changes what it
- *  holds takes a copy first, structuredClone). */
-export const viewOf = (record: Pick<RoomRecord, "doc">, catalog: Pick<RoomCatalog, "releases">): SceneView => sceneView(record.doc, catalog);
+/** A record's view on a catalogue's builds, as every reader takes it (cached by its arranged scene: a test that changes what
+ *  it holds takes a copy first, structuredClone). */
+export const viewOf = (record: Written, catalog: Pick<RoomCatalog, "releases">): SceneView => sceneView(record, catalog);
 /** A scene file opened by hand, and written back in the form. */
 export const openFile = (file: string): any => { const d = JSON.parse(readFileSync(file, "utf8")); return { ...d, record: byHand(d.record) }; };
 export const saveFile = (file: string, d: any) => writeFileSync(file, JSON.stringify({ ...d, record: inForm(d.record) }));

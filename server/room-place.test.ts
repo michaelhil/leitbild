@@ -11,6 +11,7 @@ import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { freePlace, outsideRoom } from "./room-place.ts";
 import { viewOf } from "./test-stored.ts";
+import { unwritten, written } from "../shared/scene-form.ts";
 
 let catalog: RoomCatalog;
 beforeAll(async () => { catalog = (await loadRoomLibrary(mkdtempSync(join(tmpdir(), "room-place-")))).catalog; }, 120_000);
@@ -113,9 +114,10 @@ describe("adding without a place", () => {
 test("cabling labels are one line: line breaks go at the door, and from scenes stored before", () => {
   const path = { way: "tray", points: [[1, 1, -0.2], [5, 1, -0.2]], section: [0.3, 0.06], carries: ["data"] };
   const r = run(demo("small"), "layer.set", { trays: { T8: { ...path, label: "Tray\n\nproblems: none ok" }, T9: { ...path, label: " \n " + "." } } }).record;
-  const stored = r.doc.parts as Record<string, { label?: string }>;
+  const stored = unwritten(r).parts as Record<string, { label?: string }>;
   expect([stored.T8!.label, stored.T9!.label]).toEqual(["Tray problems: none ok", "."]);
-  const old = structuredClone(r); (old.doc.parts as typeof stored).T8!.label = "Old\r\n- forged line";
+  const was = structuredClone(unwritten(r)); (was.parts as typeof stored).T8!.label = "Old\r\n- forged line";
+  const old = { ...r, ...written(was) };
   const list = run(old, "layer.list", {}).result as { trays: { id: string; label: string }[]; equipment: { ports: { label: string }[] }[] };
   expect(list.trays.find(p => p.id === "T8")!.label).toBe("Old - forged line");
   expect(list.equipment.flatMap(e => e.ports).every(p => !/[\r\n]/.test(p.label))).toBe(true);

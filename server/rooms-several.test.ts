@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord, type RoomRecord } from "./room-model.ts";
-import { written } from "../shared/scene-form.ts";
+import { unwritten, written } from "../shared/scene-form.ts";
 import { hasRole } from "../shared/room.ts";
 import { NEXT_DOOR_DEPTH, openingLabel } from "../shared/room-shape.ts";
 import type { SceneDoc } from "../shared/scene.ts";
@@ -67,7 +67,7 @@ describe("room.add: a room beyond a wall, sharing it, with a door in it", () => 
   test("one undo takes the room and its door back", () => {
     const r0 = empty(), { record: r } = run(r0, "room.add", { beyond: "wall-1" }), back = run(r, "undo").record;
     expect(v(back).rooms.length).toBe(1);
-    expect(written(back.doc).arranged).toEqual(written(r0.doc).arranged);
+    expect(back.arranged).toEqual(r0.arranged);
   });
   test("refused: a wall two rooms share, a wall the scene has not, too shallow, and a place another room's floor covers", () => {
     const { record: r } = two();
@@ -212,18 +212,18 @@ describe("rooms and their problems in state and discover", () => {
     expect(d.rooms).toEqual(s.rooms); expect(d.problems).toEqual([]);
   });
   test("a shared wall whose two sides do not meet is a problem, and the scene still opens", () => {
-    const { record: r } = two(), doc = structuredClone(r.doc) as SceneDoc & { parts: Record<string, any> };
+    const { record: r } = two(), doc = structuredClone(unwritten(r)) as SceneDoc & { parts: Record<string, any> };
     doc.parts["room-2"].at.pos = [9.5, 0, 0];
-    const s = run(recordOf(doc, []), "state").result;
+    const s = run(recordOf(written(doc), []), "state").result;
     expect(s.problems.length).toBe(1); expect(s.problems[0]).toContain("wall-1");
   });
 });
 
 describe("a scene without a room", () => {
   test("is read and drawn; nothing is placed in it, and no room is changed or added", () => {
-    const doc = structuredClone(empty().doc) as SceneDoc & { parts: Record<string, unknown> };
+    const doc = structuredClone(unwritten(empty())) as SceneDoc & { parts: Record<string, unknown> };
     delete doc.parts.room;
-    const r = parseRoom(storedRecord(recordOf(doc, [])).text);
+    const r = parseRoom(storedRecord(recordOf(written(doc), [])).text);
     expect(v(r).rooms).toEqual([]); expect(v(r).room).toBeUndefined();
     expect(run(r, "state").result.rooms).toEqual([]);
     expect(refusal(() => run(r, "parts.add", { release: desk().id })).message).toContain("no room");
@@ -243,11 +243,11 @@ describe("a store of part 1 opens unchanged", () => {
     expect(JSON.parse(storedRecord(r).text)).toEqual(file.record);
     const ids = Array.from({ length: n }, (_, k) => "wall-" + k);
     expect(walls(r, 0)).toEqual(ids);
-    expect(((written(r.doc).arranged.parts.room!.set as any).walls as { to: string }[]).map(w => w.to)).toEqual(ids);
+    expect(((r.arranged.parts.room!.set as any).walls as { to: string }[]).map(w => w.to)).toEqual(ids);
     // a change of a wall keeps every name
     const thick = run(r, "room.set", { walls: { "wall-0": { thickness: 0.3 } } }).record;
     expect(walls(thick, 0)).toEqual(ids);
-    expect(Object.entries(written(thick.doc).arranged.parts).filter(([, t]) => t.is === "wall").map(([k]) => k).sort()).toEqual([...ids].sort());
+    expect(Object.entries(thick.arranged.parts).filter(([, t]) => t.is === "wall").map(([k]) => k).sort()).toEqual([...ids].sort());
     // a room added beside it: its walls are new, the first room's stay
     const first = v(r).rooms[0]!, outer = first.floor.walls.find(w => w.length >= 3 && !first.openings.some(o => o.wall.id === w.id))!.id;
     const added = run(r, "room.add", { beyond: outer }).record;

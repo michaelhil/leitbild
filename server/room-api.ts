@@ -6,7 +6,7 @@ import { mkdirSync } from "node:fs";
 import { roomCommands } from "../shared/room-commands.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import { SCENE_FORMAT } from "../shared/scene.ts";
-import { written } from "../shared/scene-form.ts";
+import { unwritten } from "../shared/scene-form.ts";
 import { LIMITS } from "./limits.ts";
 import { NameError, isId } from "./names.ts";
 import { RateWindow } from "./http-guards.ts";
@@ -111,10 +111,10 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
   const viewersOf = (id: string) => listeners.get(id)?.send.size ?? 0;
   /** A change as every viewer gets it: the whole scene as `/state` gives it (arranged and told; the page derives its view), and
    *  `undoable`, whether Undo has something to take back now. */
-  const snapshot = (record: RoomRecord) => new LiveEvent("id: " + record.doc.version + "\nevent: snapshot\ndata: " + JSON.stringify({ ...written(record.doc), undoable: canUndo(record) }) + "\n\n", true);
+  const snapshot = (record: RoomRecord) => new LiveEvent("id: " + record.told.version + "\nevent: snapshot\ndata: " + JSON.stringify({ arranged: record.arranged, told: record.told, undoable: canUndo(record) }) + "\n\n", true);
   const ends = new Set<() => void>();
   function live(req: Request, record: RoomRecord) {
-    const room = record.doc, out = new LiveEncoder(takes(req.headers.get("accept-encoding"))("gzip"));
+    const room = record.arranged, out = new LiveEncoder(takes(req.headers.get("accept-encoding"))("gzip"));
     let stop: (why: "left" | "slow" | "budget" | "restart") => void;
     const left = () => stop("left");
     // What waits for this viewer's connection. It is handed over one event at a time, when the connection takes more: given
@@ -185,7 +185,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
       ...(out.gzip ? { "content-encoding": "gzip" } : {}) } });
   }
   function publish(record: RoomRecord) {
-    const group = listeners.get(record.doc.id);
+    const group = listeners.get(record.arranged.id);
     if (!group?.send.size) return;
     const e = group.last = snapshot(record);
     for (const send of [...group.send]) send(e);
@@ -226,13 +226,13 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
     try {
       if (wire.id === "lighting.set" && obj(wire.args) && wire.args.live === true && !liveAllowed(id))
         throw new RoomError("rate_limited", "At most 10 live lighting values a second per scene.", "Send fewer updates, or combine them.");
-      if (publicMode && wire.id === "person.report") mayReport(sceneView(current.doc, catalog), wire.args, visitor);
+      if (publicMode && wire.id === "person.report") mayReport(sceneView(current, catalog), wire.args, visitor);
       const { record, result, recorded, live } = roomCommand(current, catalog, wire, viewersOf(id), contentCtx(id, self));
       const changed = recorded !== null || (live && record !== current);
-      return { changed: changed ? projects.save(stored, record) : null, receipt: { ok: true, version: record.doc.version, recorded, result } };
+      return { changed: changed ? projects.save(stored, record) : null, receipt: { ok: true, version: record.told.version, recorded, result } };
     } catch (e) {
       if (!(e instanceof RoomError)) throw e;
-      return { changed: null, receipt: { ok: false, version: current.doc.version, error: e.wire() } };
+      return { changed: null, receipt: { ok: false, version: current.told.version, error: e.wire() } };
     }
   };
   // The viewing check: its memo and public allowance live as long as this API; made on its first call.
@@ -244,10 +244,10 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
       const record = read(id);
       try {
         viewingCheck ??= createViewingCheck({ checksDir: checksPath, publicMode });
-        return { ok: true, version: record.doc.version, recorded: null, result: viewingCheck(sceneView(record.doc, catalog), catalog, wire, visitor) };
+        return { ok: true, version: record.told.version, recorded: null, result: viewingCheck(sceneView(record, catalog), catalog, wire, visitor) };
       } catch (e) {
         if (!(e instanceof RoomError)) throw e;
-        return { ok: false, version: record.doc.version, error: e.wire() };
+        return { ok: false, version: record.told.version, error: e.wire() };
       }
     }
     if (wire.id.startsWith("assessment.")) {
@@ -258,12 +258,12 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
         const storage = { read: () => projects.readAssessment(id), write: (attachment: unknown) => projects.writeAssessment(id, attachment) };
         try {
           // a saved run stores the scene of parts as it is, under its portable id (shared/assessment.ts RunInputs)
-          const scene = { ...record.doc, id: projects.portableId(id) };
+          const scene = { ...unwritten(record), id: projects.portableId(id) };
           const result = assessmentCommand(scene,catalog,wire,storage,{ standardsPath,publicMode });
           return {ok:true,version:scene.version,recorded:null,result};
         } catch (e) {
           if (!(e instanceof RoomError)) throw e;
-          return { ok:false,version:record.doc.version,error:e.wire() };
+          return { ok:false,version:record.told.version,error:e.wire() };
         }
       }
     }
@@ -280,7 +280,7 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
     const viewer = seen.get(id)?.get(data.viewer);
     if (!viewer) return fail(404, "no_viewer", "No open live stream has this viewer token.", "Open the scene's live stream and use the token of its viewer event.");
     const entries = Object.entries(data.screens);
-    const shows = projects.read(id).doc.content;
+    const shows = sceneView(projects.read(id), catalog).content;
     const reports: Record<string, SeenReport> = {};
     for (const [key, value] of entries) {
       const [part, screen, extra] = key.split("/");
@@ -344,11 +344,11 @@ export function createRoomApi({ dataDir, catalog, publicMode = false, standardsP
         const record = read(id);
         const liveConnections = viewersOf(id);
         // what its components no longer have went out of it, and its page says so
-        if (action === "meta") { const gone = record.history.find(e => e.cleared?.lost); return json({id, name:record.doc.name, version:record.doc.version, liveConnections, ...projects.location(id), ...(gone && { lost: { version: gone.version, what: gone.cleared!.lost } })}); }
+        if (action === "meta") { const gone = record.history.find(e => e.cleared?.lost); return json({id, name:record.arranged.label, version:record.told.version, liveConnections, ...projects.location(id), ...(gone && { lost: { version: gone.version, what: gone.cleared!.lost } })}); }
         if (action === "discover") return json(roomCommand(record, catalog, { id: "discover", args: Object.fromEntries(url.searchParams) },liveConnections).result);
         if (action === "content") return json(roomCommand(record, catalog, { id: "content.list", args: Object.fromEntries(url.searchParams) }, liveConnections, contentCtx(id, url.origin)).result);
         // the scene as it is stored, in the form (arranged and told); the page derives its view (shared/scene-reader.ts)
-        return action === "live" ? live(req, record) : json(written(record.doc));
+        return action === "live" ? live(req, record) : json({ arranged: record.arranged, told: record.told });
       }
       if (req.method !== "POST") return method();
       if (action === "seen") return report(id, await body(req, LIVE.maxReportBytes));

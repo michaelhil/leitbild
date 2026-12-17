@@ -7,7 +7,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { today, type Scene, type Thing, type Things } from "../shared/components/src/index.ts";
 import { SEATED, STANDING, type RoomCatalog, type RoomPerson, type RoomRelease } from "../shared/room.ts";
-import { toDoc, toScene } from "../shared/scene-form.ts";
+import { toDoc, toScene, unwritten, written } from "../shared/scene-form.ts";
 import { catalogBuilds } from "../shared/scene-view.ts";
 import { isPerson, type SceneDoc } from "../shared/scene.ts";
 import { draftView, HISTORY_CLEARED, recordOf, type RoomRecord } from "./room-model.ts";
@@ -63,12 +63,12 @@ export function followDoc(doc: SceneDoc, catalog: RoomCatalog): { doc: SceneDoc;
  *  new revision whose history begins there (owner, 2026-12-10: no edit before it can be undone, its names may have gone), with
  *  one entry that says when, and what went. `at`: when this release began. */
 export function follow(record: RoomRecord, catalog: RoomCatalog, at: string): RoomRecord {
-  const { doc, lost } = followDoc(record.doc, catalog);
-  return doc === record.doc ? record : cleared(doc, lost, at);
+  const was = unwritten(record), { doc, lost } = followDoc(was, catalog);
+  return doc === was ? record : cleared(doc, lost, at);
 }
 /** A scene of parts that the library of today changed, as a record: one revision on from `doc`'s, whose history is the one entry
  *  that says when, and what went. */
 export function cleared(doc: SceneDoc, lost: readonly string[], at: string): RoomRecord {
   const version = doc.version + 1;
-  return recordOf({ ...doc, version }, [{ version, command: "builds.current", key: "builds", cleared: { at, ...(lost.length && { lost: [...lost] }), note: HISTORY_CLEARED } }], undefined, version - 1);
+  return recordOf(written({ ...doc, version }), [{ version, command: "builds.current", key: "builds", cleared: { at, ...(lost.length && { lost: [...lost] }), note: HISTORY_CLEARED } }], version - 1);
 }

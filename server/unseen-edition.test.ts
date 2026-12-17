@@ -41,7 +41,7 @@ const like = (...roles: string[]) => library.catalog.releases.find(r => roles.ev
  *  each component offers. */
 function released(catalog: RoomCatalog) { catalog.editions = withTestReleases(catalog.editions, catalog); return catalog; }
 function run(record: RoomRecord, catalog: RoomCatalog, id: string, args: object = {}) {
-  const r = roomCommand(record, catalog, { id, args, expectedVersion: record.doc.version });
+  const r = roomCommand(record, catalog, { id, args, expectedVersion: record.told.version });
   if (r.record) Object.assign(record, r.record);
   return r.result as any;
 }

@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom, parseRoom, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
+import { unwritten, written } from "../shared/scene-form.ts";
 import { packageScene } from "./project-package.ts";
 import { createViewingCheck } from "./assess.ts";
 import { freePlace } from "./room-place.ts";
@@ -50,17 +51,17 @@ describe("the demo: a control room", () => {
     expect(windowOf(v)).toBeUndefined();
     expect(view(parseRoom(storedRecord(demo()).text, catalog.editions)).room).toEqual(room);
     // a project carries its scenes of parts as they are stored (project-package.ts packageScene reads them)
-    const carried = packageScene(JSON.parse(JSON.stringify(record.doc)));
-    expect(carried.parts.room).toEqual(record.doc.parts.room);
-    expect(viewOf({ doc: carried }, catalog).room).toEqual(room);
-    expect(carried).toEqual(record.doc);
+    const doc = unwritten(record), carried = packageScene(JSON.parse(JSON.stringify(doc)));
+    expect(carried.parts.room).toEqual(doc.parts.room);
+    expect(viewOf(written(carried), catalog).room).toEqual(room);
+    expect(carried).toEqual(doc);
   });
   test("everything stands where the owner's clock puts it", () => {
     const v = view(demo()), at = (id: string) => v.byId.get(id)!;
     expect(v.assets.filter(i => !release(i).layer).map(i => i.id)).toEqual(
       ["station-a", "station-b", "display-a", "wall-display", "desk-a", "chair-a", "desk-b", "chair-b", "supervisor-desk", "chair-s"]);
     // each desk and its chair are one workstation, the desk at its origin (DESIGN-v6 section 1)
-    const { doc } = demo(), ws = (id: string) => doc.parts[id] as WorkstationPart;
+    const doc = unwritten(demo()), ws = (id: string) => doc.parts[id] as WorkstationPart;
     expect(Object.keys(doc.parts).filter(k => k.startsWith("workstation-"))).toEqual(["workstation-a", "workstation-b", "workstation-s"]);
     expect([["workstation-a", "desk-a", "chair-a"], ["workstation-b", "desk-b", "chair-b"], ["workstation-s", "supervisor-desk", "chair-s"]].map(([w, d, c]) =>
       [Object.keys(ws(w!).parts), (ws(w!).parts[d!] as AssetPart).at.pos, ws(w!).at.pos[0] === at(d!).x && ws(w!).at.turn === at(d!).yaw])).toEqual([
@@ -220,9 +221,9 @@ describe("the demo: a control room", () => {
     // (in the room's order: seats in the tree's order, then the standing; step 5's declared difference)
     const byId = (people: typeof moved.people) => [...people].sort((x, y) => x.id < y.id ? -1 : 1);
     expect(byId(view(parseRoom(storedRecord(record).text, catalog.editions)).people)).toEqual(byId(view(record).people));
-    const carried = packageScene(structuredClone(record.doc));
-    expect(viewOf({ doc: carried }, catalog).people).toEqual(view(record).people);
-    expect(carried).toEqual(record.doc);
+    const carried = packageScene(structuredClone(unwritten(record)));
+    expect(viewOf(written(carried), catalog).people).toEqual(view(record).people);
+    expect(carried).toEqual(unwritten(record));
   });
   test("the small room is still there as a template of its own", () => {
     const v = view(newRoom("00000000-0000-4000-8000-0000000000d2", "Small", catalog, "small")), w = windowOf(v)!;

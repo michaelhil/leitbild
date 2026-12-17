@@ -14,6 +14,7 @@ import { roomToolList } from "../shared/room-commands.ts";
 import { wallGaps } from "../shared/room-design.ts";
 import { roomWalls } from "../shared/room-shape.ts";
 import type { RoomCatalog } from "../shared/room.ts";
+import { unwritten } from "../shared/scene-form.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "room-design-"));
 let catalog: RoomCatalog;
@@ -21,7 +22,7 @@ beforeAll(async () => { catalog = (await loadRoomLibrary(join(dir, "build"))).ca
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const view = (r: RoomRecord) => viewOf(r, catalog);
 /** the design decisions a record stores (its scene of parts' design block) */
-const stored = (r: RoomRecord) => r.doc.design as any;
+const stored = (r: RoomRecord) => r.told.design as any;
 const demo = () => newRoom("00000000-0000-4000-8000-0000000000d1", "Demo", catalog, "small");
 function run(record: RoomRecord, id: string, args: object = {}, expectedVersion?: number) {
   const r = roomCommand(record, catalog, { id, args, ...(expectedVersion !== undefined ? { expectedVersion } : {}) });
@@ -201,7 +202,7 @@ describe("design.set", () => {
     expect(run(r, "design.list").result.removed).toBeUndefined();
     // its cables went with it, so nothing names it any more and its name is free; taking the removal back then waits for the new one
     const again = run(r, "parts.add", { release: item.release, part: item.id }).record;
-    expect(run(again, "state").result.undoable).not.toContain(gone.record.doc.version);
+    expect(run(again, "state").result.undoable).not.toContain(gone.record.told.version);
   });
   test("a room change reopens the room's confirmed ceiling and leaves its floor", () => {
     let r = demo();
@@ -226,12 +227,12 @@ describe("history and concurrency", () => {
     expect(Object.keys(design[b!.id])).toEqual(["model"]);
   });
   test("edits of different objects made at the same version both go through; a moved object refuses an old confirmation", () => {
-    const start = demo(), v = start.doc.version, [a, b] = view(start).assets;
+    const start = demo(), v = start.told.version, [a, b] = view(start).assets;
     let r = run(start, "design.set", { object: a!.id, to: "confirmed" }, v).record;
     r = run(r, "design.set", { object: b!.id, to: "confirmed" }, v).record;
     r = run(r, "design.set", { object: "room", to: "confirmed" }, v).record;
     expect(run(r, "design.list").result.statuses.done).toBe(3);
-    const w = r.doc.version;
+    const w = r.told.version;
     r = run(r, "parts.move", { part: a!.id, x: a!.x + 0.1 }, w).record;
     expect(refused(r, "design.set", { object: a!.id, decisions: ["placement"], to: "confirmed" }, w)).toBe("stale");
     expect(refused(r, "design.set", { object: b!.id, decisions: ["placement"], to: "open" }, w)).toBe("accepted");
@@ -254,18 +255,18 @@ describe("storage, transfer and agents", () => {
     const item = view(r).assets[0]!;
     r = run(r, "design.set", { object: item.id, to: "confirmed" }).record;
     const back = parseRoom(storedRecord(r).text, catalog.editions);
-    expect(back.doc.design).toEqual(r.doc.design);
-    const broken = parseRoom(storedRecord({ ...r, doc: { ...r.doc, design: { [item.id]: { placement: { s: "confirmed" } }, room: 3 } } }).text, catalog.editions);
+    expect(back.told.design).toEqual(r.told.design);
+    const broken = parseRoom(storedRecord({ ...r, told: { ...r.told, design: { [item.id]: { placement: { s: "confirmed" } }, room: 3 } } }).text, catalog.editions);
     expect(run(broken, "design.list").result.statuses.open).toBe(view(r).assets.length + 1);
   });
   test("a project transfer keeps the design layer", () => {
     let r = demo();
     r = run(r, "design.set", { object: "room", decisions: ["door-1"], to: "delegated", owner: "Architect" }).record;
     // a project carries its scenes of parts, the design decisions in them
-    expect(r.doc.design).toBeDefined();
-    const carried = packageScene(structuredClone(r.doc));
-    expect(carried.design).toEqual(r.doc.design);
-    expect(carried).toEqual(r.doc);
+    expect(r.told.design).toBeDefined();
+    const carried = packageScene(structuredClone(unwritten(r)));
+    expect(carried.design).toEqual(r.told.design);
+    expect(carried).toEqual(unwritten(r));
   });
   test("the MCP tool list has design_list (a read) and design_set (an edit with expectedVersion)", () => {
     const tools = roomToolList();

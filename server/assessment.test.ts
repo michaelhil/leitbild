@@ -7,6 +7,7 @@ import { NO_EDITIONS, type RoomCatalog, type RoomRelease } from "../shared/room.
 import type { AssetPart, PersonPart, SceneDoc } from "../shared/scene.ts";
 import { assessmentCommand,evaluate,parseAssessmentRules,validateAssessmentAttachment } from "./assessment.ts";
 import { newRoom } from "./room-model.ts";
+import { unwritten } from "../shared/scene-form.ts";
 
 const entry=readFileSync(resolve(import.meta.dir,"../wiki/85-standards/workstation-screening.md"),"utf8");
 const rules=parseAssessmentRules(entry),screen=rules.find(r=>r.measure==="eye-display")!;
@@ -23,7 +24,7 @@ catalog.editions = testEditions(catalog);   // one release per build: what each 
 const part=(r:RoomRelease,label:string,x:number,parts?:AssetPart["parts"]):AssetPart=>({is:r.asset+"@1",label,at:{pos:[x,2,0],turn:0,frame:"D_floor"},pose:{},...(parts&&{parts})});
 const operator:PersonPart={kind:"person",label:"Operator",state:{sex:"female",style:"clay",tone:"light",glasses:false,headset:false,preset:"Fixture",body:{},posture:"operating"}};
 function fixture() {
-  const {doc}=newRoom("22789024-3caa-409a-bccc-ea03966308f7","Test fixture",catalog);
+  const doc=unwritten(newRoom("22789024-3caa-409a-bccc-ea03966308f7","Test fixture",catalog));
   const scene:SceneDoc={...doc,
     parts:{...doc.parts,station:part(station,"Station",2,{operator}),detached:part(display,"Detached display",2.5)}};
   const settings={...initialSettings,jurisdiction:"us-general-industry",task:"seated-display-reading",exitAccess:"yes"} as const;

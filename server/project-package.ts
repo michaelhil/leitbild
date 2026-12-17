@@ -16,7 +16,7 @@ import { contentShapeOk } from "../shared/room-content.ts";
 import { room, SCENE_FORMAT, type SceneDoc } from "../shared/scene.ts";
 import { unwritten, written, type Written } from "../shared/scene-form.ts";
 import { formProblems } from "../shared/scene-rules.ts";
-import { parseRoom, sceneView, validateAsset, validatePeople, validateLighting } from "./room-model.ts";
+import { draftView, parseRoom, validateAsset, validatePeople, validateLighting } from "./room-model.ts";
 import { followDoc } from "./scene-today.ts";
 import { cleanName, isId } from "./names.ts";
 
@@ -154,7 +154,7 @@ function atTheDoor(doc: SceneDoc, catalog: RoomCatalog): { doc: SceneDoc; lost: 
   } catch (e) {
     throw invalid(what + " cannot be read: " + (e instanceof Error ? e.message : String(e)));
   }
-  const today = followDoc(doc, catalog), v = sceneView(today.doc, catalog);
+  const today = followDoc(doc, catalog), v = draftView(today.doc, catalog);
   try {
     for (const item of v.assets) validateAsset(v, catalog, item);
     validatePeople(v, catalog);

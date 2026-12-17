@@ -4,13 +4,13 @@ import { AIM_LIMBS, AIM_TARGETS, type PersonAims } from "../shared/person-aims.t
 import { limitViolation, type JointValue } from "../shared/pose.ts";
 import { doorClearance, footprint } from "../shared/room-geometry.ts";
 import { clean, NEXT_DOOR_DEPTH, nullWithoutRule, openingLabel, resizeRoom, ROOM_RULES, roomShape, roomWalls, shapeProblems, wallWords, type RoomPatch } from "../shared/room-shape.ts";
-import { inNames, inPlaces, roomHolding, withRoom, type RoomView } from "../shared/scene-reader.ts";
+import { inNames, inPlaces, roomHolding, viewScene, withRoom, type RoomView } from "../shared/scene-reader.ts";
 import { FLOOR, isAsset, isPerson, PART_ID, plain, PART_ID_MAX, partKind, reserved, room as roomOf, ROOM, SCENE_FORMAT, sceneTree, wallId, type AssetPart, type RoomPart, type SceneDoc, type SceneConnection, type ScenePart, type TrayPart, type WorkstationPart } from "../shared/scene.ts";
 import { ends, IDENTITY, relative } from "../shared/components/src/place.ts";
 
 import { answers } from "./scene-answers.ts";
 import { toDoc, toScene, unwritten, written, type Written } from "../shared/scene-form.ts";
-import { faults } from "../shared/components/src/scene.ts";
+import { faults, SCENE, type Scene } from "../shared/components/src/scene.ts";
 import { formProblems } from "../shared/scene-rules.ts";
 import { catalogBuilds, view, type SceneView, type ViewAsset } from "../shared/scene-view.ts";
 import { cablingIn, trayClash, foldedIds, held, idOfKey, keyOf, spotOf, writePerson } from "./scene-edit.ts";
@@ -52,8 +52,9 @@ export interface Restored { id: string; name: string; at: string }
 /** The history key of a restore's entry. */
 const RESTORE = "restore";
 /** A restored scene's record: the version's scene as the next revision, its history only the restore's own entry. */
-export function restoredRecord(doc: SceneDoc, restored: Restored): RoomRecord {
-  return recordOf(doc, [{ version: doc.version, command: "project.restore", key: RESTORE, restored }], undefined, doc.version - 1);
+export function restoredRecord(scene: Written, restored: Restored): RoomRecord {
+  const version = scene.told.version;
+  return recordOf(scene, [{ version, command: "project.restore", key: RESTORE, restored }], version - 1);
 }
 /** The entry after which nothing can be undone: the latest restore, or the round that cleared the history. */
 const boundaryOf = (record: RoomRecord) => record.history.findLast(e => e.key === RESTORE ? !!e.restored : e.key === "builds" && e.cleared !== undefined);
@@ -65,31 +66,30 @@ interface Cleared { at: string; lost?: string[]; note: string }
 export const HISTORY_CLEARED = "Undo history cleared: the library of today changed something this scene uses.";
 /** The round that cleared the history, if it did. */
 const clearedBy = (record: RoomRecord) => record.history.find(e => e.key === "builds" && e.cleared !== undefined);
-/** A scene's record: its scene of parts (`doc`, what is stored) and its undo history. Readers take its view (sceneView). */
-export interface RoomRecord { doc: SceneDoc; history: Change[]; historyStart?: number }
-const views = new WeakMap<SceneDoc, { releases: readonly RoomRelease[]; view: SceneView }>();
-/** The view of a committed scene of parts on this installation, cached by the doc (a committed doc is never changed in
- *  place; a command builds its draft's view fresh, draftView). Readers must not change what it holds. */
+/** A scene's record: the scene as it is arranged and what is told about it (what is stored, in the one form of every program),
+ *  and its undo history. Readers take its view (sceneView). */
+export interface RoomRecord extends Written { history: Change[]; historyStart?: number }
+const views = new WeakMap<Scene, { told: Written["told"]; releases: readonly RoomRelease[]; view: SceneView }>();
 /** Where a scene's assets and people are in the room, as `state` answers it (`placed`): the view's assets (room x, y, the
  *  unwrapped yaw, the build of today of their edition, their parent and path in the tree) and people, in walk order. */
 export const placedOf = (v: SceneView) => ({ assets: v.assets, people: v.people });
-export function sceneView(doc: SceneDoc, catalog: Pick<RoomCatalog, "releases">): SceneView {
-  const hit = views.get(doc);
-  if (hit?.releases === catalog.releases) return hit.view;
-  const v = draftView(doc, catalog);
-  views.set(doc, { releases: catalog.releases, view: v });
+/** The view of a committed scene on this installation, cached by what is arranged and told (a committed record is never
+ *  changed in place; a command builds its draft's view fresh, draftView). Readers must not change what it holds. */
+export function sceneView({ arranged, told }: Written, catalog: Pick<RoomCatalog, "releases">): SceneView {
+  const hit = views.get(arranged);
+  if (hit?.told === told && hit.releases === catalog.releases) return hit.view;
+  const v = viewScene(arranged, told, catalogBuilds(catalog.releases));
+  views.set(arranged, { told, releases: catalog.releases, view: v });
   return v;
 }
 /** A placed asset as replies give it: in room coordinates, without its place in the tree; a copy. */
 const bare = ({ parent: _p, path: _q, ...i }: ViewAsset): AssetPlace => ({ ...i, pose: { ...i.pose } });
 /** The view of a command's draft, built fresh every time it is read (DESIGN-v6 section 6). */
 export const draftView = (doc: SceneDoc, catalog: Pick<RoomCatalog, "releases">): SceneView => view(doc, catalogBuilds(catalog.releases));
-/** A record of a scene of parts. */
-export function recordOf(doc: SceneDoc, history: Change[], _editions?: RoomEditions, historyStart?: number): RoomRecord {
-  return { doc, history, ...(historyStart !== undefined && { historyStart }) };
+/** A record of a scene. */
+export function recordOf({ arranged, told }: Written, history: Change[], historyStart?: number): RoomRecord {
+  return { arranged, told, history, ...(historyStart !== undefined && { historyStart }) };
 }
-/** The same record with another scene of parts (a rename, a restore). */
-export const withDoc = (record: RoomRecord, doc: SceneDoc, _editions?: RoomEditions): RoomRecord => ({ ...record, doc });
 export interface RoomWire { id: string; args?: unknown; expectedVersion?: unknown }
 /** What a new scene starts with: nothing, the demo (a control room), or the small two-station room. */
 export type RoomTemplate = "demo" | "small" | "empty";
@@ -99,7 +99,7 @@ export function newRoom(id: string, name: string, catalog: RoomCatalog, template
     : { room: boxRoom(E.size, E.height, E.door, E.window), assets: [], people: [] };
   const doc = furnishedDoc(id, name, furnished);
   if (template === "demo") for (const [id, label, desk, seat] of demoWorkstations()) workstationOf(doc, id, label, desk, seat);
-  return recordOf(doc, [], catalog.editions);
+  return recordOf(written(doc), []);
 }
 /** What a template furnishes, before it is written into a scene of parts: the room part, the placed assets and the people in
  *  the view's shapes, the cabling in the tree's words (planConnections works on it), and the lighting when not the default. */
@@ -378,25 +378,21 @@ export function parseRoom(text: string, _editions?: RoomEditions): RoomRecord {
   try { raw = JSON.parse(text); } catch { raw = null; }
   const malformed = () => new RoomError("invalid_scene", "The stored room or its history is incomplete.", "Recover a complete copy of this scene.");
   // the form alone
-  let d: SceneDoc | undefined;
-  if (raw?.arranged !== undefined) {
-    // A cable, a tray's name or a picture whose thing has gone waits for it; until changes take them along that is no fault.
-    const wrong = faults(raw.arranged).filter(f => f.code !== "no-part");
-    if (wrong.length) throw new RoomError("invalid_scene", "The stored scene is not well formed: " + wrong.slice(0, 3).map(f => f.text).join("; ") + ".", "Recover a complete copy of this scene.");
-    try { d = unwritten(raw as unknown as Written); } catch { throw malformed(); }
-  }
-  if (!d || typeof d !== "object" || d.format !== SCENE_FORMAT) throw new RoomError("unsupported_format", "Unsupported stored scene format. Expected " + SCENE_FORMAT + ".", "Open a scene made by this release of Synergon.");
-  const history = raw!.history, start = raw!.historyStart ?? 0;
-  if (typeof d.id !== "string" || typeof d.name !== "string" || !Number.isSafeInteger(d.version) || d.version < 0 || !Array.isArray(history) ||
-    !Number.isSafeInteger(start) || start < 0 || start > d.version || history.length !== Math.min(d.version - start, ROOM_HISTORY) ||
-    history.some((entry, n) => !validHistoryEntry(entry, d.version - history.length + n + 1)))
+  if (raw?.arranged === undefined) throw new RoomError("unsupported_format", "Unsupported stored scene format. Expected " + SCENE + ".", "Open a scene made by this release of Synergon.");
+  // A cable, a tray's name or a picture whose thing has gone waits for it; until changes take them along that is no fault.
+  const wrong = faults(raw.arranged).filter(f => f.code !== "no-part");
+  if (wrong.length) throw new RoomError("invalid_scene", "The stored scene is not well formed: " + wrong.slice(0, 3).map(f => f.text).join("; ") + ".", "Recover a complete copy of this scene.");
+  const { arranged, told } = raw as unknown as Written, version = plain(told) ? told.version : undefined, history = raw.history, start = raw.historyStart ?? 0;
+  if (typeof arranged.id !== "string" || typeof arranged.label !== "string" || !Number.isSafeInteger(version) || version! < 0 || !Array.isArray(history) ||
+    !Number.isSafeInteger(start) || start < 0 || start > version! || history.length !== Math.min(version! - start, ROOM_HISTORY) ||
+    history.some((entry, n) => !validHistoryEntry(entry, version! - history.length + n + 1)))
     throw malformed();
-  const form = formProblems(d), rooms = form.length ? [] : view(d, () => undefined).rooms, problems = form.length ? form : roomProblems(rooms);
+  let d: SceneDoc;
+  try { d = unwritten({ arranged, told }); } catch { throw malformed(); }
+  const form = formProblems(d), seen = form.length ? undefined : viewScene(arranged, told, () => undefined), rooms = seen?.rooms ?? [], problems = form.length ? form : roomProblems(rooms);
   if (problems.length) throw new RoomError("invalid_scene", "The stored scene is not a well-formed scene of parts: " + problems.slice(0, 3).join("; ") + ".", "Recover a complete copy of this scene.");
-  let record: RoomRecord;
-  try { record = recordOf(d, history as Change[], undefined, raw!.historyStart); } catch { throw malformed(); }
-  if (d.lighting !== undefined) try { validateLighting(d.lighting, rooms[0]?.room.height ?? Infinity, rooms[0]?.room); } catch { throw malformed(); }
-  return record;
+  if (seen?.lighting !== undefined) try { validateLighting(seen.lighting, rooms[0]?.room.height ?? Infinity, rooms[0]?.room); } catch { throw malformed(); }
+  return recordOf({ arranged, told }, history as Change[], raw.historyStart);
 }
 function releaseFor(catalog: RoomCatalog, pin: string) {
   const r = catalog.releases.find(r => r.id === pin);
@@ -814,16 +810,16 @@ export function storedRecord(record: RoomRecord): { record: RoomRecord; text: st
   const entries = record.history.map(e => JSON.stringify(e));
   let bytes = 0, from = entries.length;
   while (from > 0 && ((bytes += Buffer.byteLength(entries[from - 1]!)) <= HISTORY_BYTES || entries.length - from < HISTORY_KEEP)) from--;
-  const kept: RoomRecord = from ? { ...record, history: record.history.slice(from), historyStart: record.doc.version - (entries.length - from) } : record;
+  const kept: RoomRecord = from ? { ...record, history: record.history.slice(from), historyStart: record.told.version - (entries.length - from) } : record;
   // what is stored is the scene in the one form of every program, and what is told about it
-  const head = { ...written(kept.doc), ...(kept.historyStart !== undefined && { historyStart: kept.historyStart }) };
+  const head = { arranged: kept.arranged, told: kept.told, ...(kept.historyStart !== undefined && { historyStart: kept.historyStart }) };
   // the entries' texts are used again: a scene with a long history is written out once, not twice
   return { record: kept, text: JSON.stringify(head).slice(0, -1) + ",\"history\":[" + entries.slice(from).join(",") + "]}" };
 }
 function guard(record: RoomRecord, expected: unknown, keys: string[]) {
   if (expected === undefined) return;
-  if (typeof expected !== "number" || !Number.isSafeInteger(expected) || expected < 0 || expected > record.doc.version) throw invalid("expectedVersion must be a known non-negative scene version.");
-  if (expected < record.doc.version - record.history.length || record.history.some(e => e.version > expected && (e.keys ?? [e.key]).some(k=>keys.includes(k))))
+  if (typeof expected !== "number" || !Number.isSafeInteger(expected) || expected < 0 || expected > record.told.version) throw invalid("expectedVersion must be a known non-negative scene version.");
+  if (expected < record.told.version - record.history.length || record.history.some(e => e.version > expected && (e.keys ?? [e.key]).some(k=>keys.includes(k))))
     throw new RoomError("stale", "The selected object changed since version " + expected + ", or that version is outside retained history.", "Read state and repeat the intended change at its current version.");
 }
 
@@ -1497,12 +1493,12 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
   if (unruled) throw invalid(unruled);
   const err = check(spec.inputSchema, args);
   if (err) throw invalid(err);
-  const a = args as Args, editions = catalog.editions, scene = sceneView(record.doc, catalog);
-  const reply = (result: unknown, next = record) => ({ record: next, result, recorded: next === record ? null : next.doc.version, live: false });
+  const a = args as Args, scene = sceneView(record, catalog);
+  const reply = (result: unknown, next = record) => ({ record: next, result, recorded: next === record ? null : next.told.version, live: false });
   switch (wire.id) {
     // the scene as stored, in the form (arranged and told, as GET …/state gives it), and where its assets and people are in
     // the room (DESIGN-v6 section 6): a flat list for agents
-    case "state": return reply({ ...written(record.doc), rooms: roomList(scene), problems: scene.problems, placed: placedOf(scene), undoable: undoable(record).map(e => e.version) });
+    case "state": return reply({ arranged: record.arranged, told: record.told, rooms: roomList(scene), problems: scene.problems, placed: placedOf(scene), undoable: undoable(record).map(e => e.version) });
     case "history.list": {
       const by = clearedBy(record), restore = record.history.findLast(e => e.key === RESTORE && e.restored);
       return reply({entries:record.history.slice().reverse().map(({version,command,key,undoes})=>({version,command,key,undoes})), ...(by && { cleared: { version: by.version, ...by.cleared } }),
@@ -1520,7 +1516,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       const several = scene.rooms.length > 1, doors = scene.rooms.flatMap((r, k) => r.floor.openings.filter(o => o.kind === "door" && r.own.includes(o.wall.id)).map(door => ({ door, r, k })));
       const named = a.door === undefined ? doors : doors.filter(o => o.door.id === a.door);
       if (!named.length) throw new RoomError("unknown_door", (several ? "The scene has no door " : "The room has no door ") + a.door + "; its doors are " + (doors.map(o => o.door.id).join(", ") || "none") + ".", "Name a door by its id, or leave door out.");
-      const s = partNamed(record.doc, scene, catalog, a.part);
+      const s = partNamed(unwritten(record), scene, catalog, a.part);
       notWorkstation(s.part, s.id, "measure");
       onlyParts(s.part, s.id, wire.id);
       const asset = getAsset(scene, catalog, s.id), each = named.map(({ door, r, k }) => ({ door: door.id, name: openingLabel(door), wall: wallWords(door.wall, r.floor.walls), ...(several && { room: roomNameOf(r, k) }), ...doorClearance(door, scene.assets, asset, catalog.releases) }));
@@ -1558,7 +1554,8 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
   }
 
   // Every edit works on a copy of the scene of parts, and reads it through its view, built fresh each time (dv).
-  let draft = structuredClone(record.doc);
+  const before = unwritten(record);
+  let draft = structuredClone(before);
   const dv = () => draftView(draft, catalog);
   let key: string, undoes: number | undefined;
   let result: unknown, keys:string[] | undefined;
@@ -1579,7 +1576,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     }
     key = target.key; undoes = target.version; keys = target.keys;
     guard(record, wire.expectedVersion, keys ?? [key]);
-    try { draft = takeBack(record.doc, target.back); }
+    try { draft = takeBack(before, target.back); }
     catch (e) { throw new RoomError("undo_unavailable", "The scene no longer holds what this edit changed: " + (e instanceof Error ? e.message : String(e)) + ".", "Read state for what the scene holds now."); }
     // rule 7 on undo: never a workstation without an asset (DESIGN-v7 m5)
     for (const x of sceneTree(draft).parts.values()) if (x.kind === "workstation" && !assetsOf(x.part as unknown as ScenePart).length)
@@ -1645,7 +1642,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     validateLighting(next, first?.room.height ?? Infinity, first?.room);
     draft.lighting = next; result = { lighting: next };
     // A live value (a simulation's): stored and sent to every viewer, but no revision and no undo entry.
-    if ((wire.args as { live?: boolean }).live) return { record: isDeepStrictEqual(record.doc.lighting ?? null, next) ? record : recordOf(draft, record.history, editions, record.historyStart), result, recorded: null, live: true };
+    if ((wire.args as { live?: boolean }).live) return { record: isDeepStrictEqual(before.lighting ?? null, next) ? record : recordOf(written(draft), record.history, record.historyStart), result, recorded: null, live: true };
   } else if (wire.id === "room.set") {
     const { room: named, label, ...patch } = wire.args as RoomPatch & { room?: string; label?: string | null };
     const v = roomNamed(scene, named), k = scene.rooms.indexOf(v), name = roomNameOf(v, k);
@@ -1738,7 +1735,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
       if ((a.seat === undefined) === (a.stand === undefined)) throw invalid("Give seat (a station) or stand ({x, y, heading}), not both.");
       if (v0.people.length >= ROOM_PEOPLE_MAX) throw new RoomError("too_many", "A scene holds at most " + ROOM_PEOPLE_MAX + " people.", "Remove a person first with person.remove.");
       // a person's id by the rule of every part's (the command's schema holds it to PERSON_ID too, until piece E)
-      const id = a.person !== undefined ? newId(record.doc, a.person) : freeId(record.doc, cameOrWent(record.history), "person", { numbered: true, from: v0.people.length + 1 });
+      const id = a.person !== undefined ? newId(before, a.person) : freeId(before, cameOrWent(record.history), "person", { numbered: true, from: v0.people.length + 1 });
       const seatRelease = a.seat !== undefined ? releaseFor(catalog, getAsset(v0, catalog, a.seat).release) : undefined;
       const release = addRelease = seatRelease?.people ? seatRelease.id : peopleRelease(v0, catalog);
       if (!release || !catalog.defaultPerson) throw new RoomError("incompatible", "No installed station release has person packages.", "Install a station release with its operator package.");
@@ -1945,8 +1942,8 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     validatePeople(dv(), catalog);
     result = { part: i };
   } else throw invalid("Unsupported edit");
-  if (isDeepStrictEqual(record.doc, draft)) return reply(result);
-  draft.version = record.doc.version + 1;
-  const change: Change = { command: wire.id, version: draft.version, key, ...(keys && (keys.length > 1 || keys[0] !== key) && { keys }), back: wayBack(draft, record.doc), ...(undoes !== undefined && { undoes }) };
-  return reply(result, recordOf(draft, [...record.history, change].slice(-ROOM_HISTORY), editions, record.historyStart));
+  if (isDeepStrictEqual(before, draft)) return reply(result);
+  draft.version = before.version + 1;
+  const change: Change = { command: wire.id, version: draft.version, key, ...(keys && (keys.length > 1 || keys[0] !== key) && { keys }), back: wayBack(draft, before), ...(undoes !== undefined && { undoes }) };
+  return reply(result, recordOf(written(draft), [...record.history, change].slice(-ROOM_HISTORY), record.historyStart));
 }

@@ -18,7 +18,8 @@ import { canonical, releaseDigest, type Release } from "../shared/components/src
 import { byHand, inForm, openFile, readStored, saveFile, unpack, viewOf } from "./test-stored.ts";
 import { FLOOR, isPerson, type AssetPart, type PersonPart, type SceneConnection, type SceneDoc } from "../shared/scene.ts";
 import type { SceneView, ViewAsset } from "../shared/scene-view.ts";
-import { HISTORY_CLEARED, newRoom, parseRoom, sceneView, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
+import { draftView, HISTORY_CLEARED, newRoom, parseRoom, sceneView, storedRecord, RoomError, roomCommand, type RoomRecord } from "./room-model.ts";
+import { unwritten, written, type Written } from "../shared/scene-form.ts";
 
 type Library = Awaited<ReturnType<typeof loadRoomLibrary>>;
 type Catalogue = Pick<Library, "catalog">;
@@ -40,7 +41,9 @@ function earlier(lib: Library, asset: string, change: (m: Manifest) => void, ver
   return { pin, digest, payload, release };
 }
 const demo = () => newRoom("00000000-0000-4000-8000-0000000000e1", "T", library.catalog, "demo");
-const view = (r: Pick<RoomRecord, "doc">) => viewOf(r, library.catalog);
+const view = (r: Written) => viewOf(r, library.catalog);
+/** A scene followDoc gave, drawn as a record's is. */
+const drawn = (f: { doc: SceneDoc }) => draftView(f.doc, library.catalog);
 /** A view's asset as a flat scene's instance (without its place in the tree). */
 const flatAsset = ({ parent: _parent, path: _path, ...a }: ViewAsset) => a;
 const releasesIn = (v: SceneView) => sceneReleases(v.assets, v.people);
@@ -49,8 +52,8 @@ const at = "2026-12-16T09:00:00.000Z";
 
 describe("a scene read with the library of today", () => {
   test("a scene the library has everything of is read as it is: the same document and record, nothing said, drawn by today's builds", () => {
-    const r = demo(), f = followDoc(r.doc, library.catalog);
-    expect([f.doc === r.doc, f.lost]).toEqual([true, []]);
+    const r = demo(), d = unwritten(r), f = followDoc(d, library.catalog);
+    expect([f.doc === d, f.lost]).toEqual([true, []]);
     expect(follow(r, library.catalog, at)).toBe(r);
     const isCurrent = (p: string) => library.catalog.editions.current(editionOf(p))?.build === p;
     expect(releasesIn(view(r)).every(isCurrent)).toBe(true);
@@ -58,21 +61,21 @@ describe("a scene read with the library of today", () => {
   test("a value beyond today's limits is set to the limit; what the component lacks goes, that alone, and is said; so does a component the library no longer has", () => {
     /** An empty room with one desk. */
     const add = (is: string, pose: AssetPart["pose"]): SceneDoc => {
-      const d = newRoom("00000000-0000-4000-8000-0000000000e2", "T", library.catalog).doc;
+      const d = unwritten(newRoom("00000000-0000-4000-8000-0000000000e2", "T", library.catalog));
       d.parts.desk = { is, label: "Desk", at: { pos: [4, 3, 0], turn: 30, frame: FLOOR }, pose };
       return d;
     };
     const desk = current(library, "operator-desk"), edition = editionOf(desk.id), upper = desk.joints.find(j => j.id === "J_desk_height")!.upper;
     const high = followDoc(add(edition, { J_desk_height: upper + 0.05 }), library.catalog);
-    expect([high.lost, flatAsset(view(high).assets[0]!)]).toEqual([[], { id: "desk", label: "Desk", release: desk.id, x: 4, y: 3, yaw: 30, pose: { J_desk_height: upper } }]);
+    expect([high.lost, flatAsset(drawn(high).assets[0]!)]).toEqual([[], { id: "desk", label: "Desk", release: desk.id, x: 4, y: 3, yaw: 30, pose: { J_desk_height: upper } }]);
     const without = followDoc(add(edition, { J_gone: 0.1, J_desk_height: upper }), library.catalog);
-    expect([without.lost, view(without).assets[0]!.pose, view(without).assets[0]!.release]).toEqual([["desk: J_gone 0.1 has gone"], { J_desk_height: upper }, desk.id]);
+    expect([without.lost, drawn(without).assets[0]!.pose, drawn(without).assets[0]!.release]).toEqual([["desk: J_gone 0.1 has gone"], { J_desk_height: upper }, desk.id]);
     // an edition this installation does not have: the part goes, and is said
     const old = followDoc(add("old-desk@1", {}), library.catalog);
     expect(["desk" in old.doc.parts, old.lost.length, old.lost[0]!.startsWith("desk: ")]).toEqual([false, 1, true]);
   });
   test("a person's aim, a screen with content and a cable that would find nothing go, each alone, and are said", () => {
-    const scene = demo().doc;
+    const scene = unwritten(demo());
     // the first standing person (people stand at the root)
     const looking = structuredClone(scene), rest = structuredClone(scene), [who] = Object.entries(looking.parts).find(([, p]) => isPerson(p) && p.at !== undefined)!;
     (looking.parts[who] as PersonPart).aims = { look: { part: "wall-display", member: "S_second" } }; delete (rest.parts[who] as PersonPart).aims;
@@ -86,7 +89,7 @@ describe("a scene read with the library of today", () => {
     expect([cut.lost, cut.doc.connections]).toEqual([["connection " + cable + " has gone"], others]);
   });
   test("a person whose package no longer has their posture, tone or a control gets the package's own, and it is said", () => {
-    const scene = demo().doc, [who, p] = Object.entries(scene.parts).find(([, p]) => isPerson(p) && p.at !== undefined)!;
+    const scene = unwritten(demo()), [who, p] = Object.entries(scene.parts).find(([, p]) => isPerson(p) && p.at !== undefined)!;
     const person = p as PersonPart, few = { ...library.catalog, operatorOptions: () => ({ presets: [], postures: [], tones: [{ id: "dark", label: "Dark" }], controls: [] }) } as typeof library.catalog;
     person.state = { ...person.state, style: "dressed", tone: "light", posture: "LEANING", body: { gone: 1 } } as PersonPart["state"];
     const { doc, lost } = followDoc(scene, few);
@@ -99,12 +102,12 @@ describe("a scene read with the library of today", () => {
     const joint = current(library, "rig-b").joints.find(j => j.type !== "ball" && !j.locked)!;
     go("parts.move", { part: "station-a", x: 4 }); go("pose.set", { part: "station-a", member: joint.id, value: joint.upper });
     // as a scene made when station-a had another adjustment
-    const doc = structuredClone(r.doc), station = doc.parts["station-a"] as AssetPart;
+    const doc = structuredClone(unwritten(r)), station = doc.parts["station-a"] as AssetPart;
     station.pose = { ...station.pose, J_gone: 0.1 };
-    const record = follow({ ...r, doc }, library.catalog, at), text = storedRecord(record).text;
+    const record = follow({ ...r, ...written(doc) }, library.catalog, at), text = storedRecord(record).text;
     expect(text.split("J_gone").length).toBe(2);   // the line that says it went
     const u = parseRoom(text);
-    expect([u.history.map(e => e.command), u.historyStart]).toEqual([["builds.current"], r.doc.version]);
+    expect([u.history.map(e => e.command), u.historyStart]).toEqual([["builds.current"], r.told.version]);
     expect(refusal(() => roomCommand(u, library.catalog, { id: "undo" })).message).toBe("Nothing to undo. " + HISTORY_CLEARED);
     // the scene itself is the one edited
     expect(view(u).byId.get("station-a")!.x).toBe(4);
@@ -155,7 +158,7 @@ describe("the housekeeping of a start", () => {
     const get = async (path: string) => (await api.fetch(new Request("http://localhost/api/" + path))).json() as Promise<any>;
     /** A scene as the state route serves it (its scene of parts), and its view on this installation. */
     const state = async (id: string) => unpack(await get("scenes/" + id + "/state"));
-    const viewAt = async (id: string) => sceneView(await state(id), lib.catalog);
+    const viewAt = async (id: string) => sceneView(await get("scenes/" + id + "/state"), lib.catalog);
     const project = (id: string, args: object = {}) => post("projects/command", { id, args });
     const made = await project("workspace.create", { template: "demo" }), scene: string = made.scene;
     const under = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? under(join(d, e.name)) : [join(d, e.name)]);
@@ -165,7 +168,7 @@ describe("the housekeeping of a start", () => {
     const aged = (id: string) => {
       const d = openFile(file(id));
       d.record.scene.parts["station-a"].pose.J_gone = 0.1;
-      saveFile(file(id), d); return readStored(d.record, lib.catalog.editions).doc;
+      saveFile(file(id), d); return unwritten(readStored(d.record, lib.catalog.editions));
     };
     return { dir, lib, rig, desk, get, post, state, viewAt, project, made, scene, file, aged, under, api: () => api, archived: (d: string) => existsSync(join(folder, d)),
       restart() { api.close(); api = createRoomApi({ dataDir: dir, catalog: lib.catalog, publicMode }); }, close() { api.close(); } };

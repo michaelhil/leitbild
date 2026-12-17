@@ -31,6 +31,7 @@ import type { AssetPart, SceneDoc } from "../shared/scene.ts";
 import { assessmentCommand, evaluate, validateAssessmentAttachment } from "./assessment.ts";
 import { loadRoomLibrary } from "./room-library.ts";
 import { newRoom } from "./room-model.ts";
+import { unwritten } from "../shared/scene-form.ts";
 
 const FIXTURE = join(import.meta.dir, "fixtures", "assessment-v1-demo.json");
 const SCENE = "5c1e0a11-0d00-4000-8000-000000000001";
@@ -50,7 +51,7 @@ beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "synergon-golden-"));
   catalog = (await loadRoomLibrary(join(dir, "build"))).catalog;
   if (process.env.SYNERGON_WRITE_FIXTURE === "1") {
-    const { doc: scene } = newRoom(SCENE, "Control room", catalog, "small");
+    const scene = unwritten(newRoom(SCENE, "Control room", catalog, "small"));
     let attachment: unknown;
     const store = { read: () => attachment, write: (a: AssessmentAttachment) => { attachment = a; } };
     assessmentCommand(scene, catalog, { id: "assessment.configure", args: SETTINGS }, store);

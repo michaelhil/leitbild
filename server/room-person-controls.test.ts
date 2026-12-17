@@ -25,7 +25,7 @@ test("room operator uses the pinned body definitions, named postures, scoped aim
     expect(Math.abs(eye().metres-baseline)).toBeGreaterThan(.005);
     set({style:"clay",body:{stature:1610,r_sittingheight:.2}});expect(people()[0]?.state.preset).toBeNull();
     expect(people()[0]?.state.body.stature).toBe(1610);
-    const version=current.doc.version;expect(()=>set({body:{stature:3000}})).toThrow();expect(current.doc.version).toBe(version);
+    const version=current.told.version;expect(()=>set({body:{stature:3000}})).toThrow();expect(current.told.version).toBe(version);
     set({aims:{right_hand:{mode:"point",target:"S_ts_screen"},left_foot:{mode:"floor"}}});
     set({aims:{right_hand:{mode:"touch",target:"S_ts_screen"}}});
     expect(people()[0]?.state.aims?.right_hand).toEqual({mode:"touch",target:"S_ts_screen"});

@@ -14,7 +14,7 @@ import { inPlaces, viewScene, withRoom } from "../shared/scene-reader.ts";
 import { resizeRoom, type RoomPatch } from "../shared/room-shape.ts";
 import { answers } from "../server/scene-answers.ts";
 import { uses } from "../server/scene-edit.ts";
-import { DRAWN, toDoc, toScene } from "../shared/scene-form.ts";
+import { DRAWN, toDoc, toScene, unwritten } from "../shared/scene-form.ts";
 
 const ID = "00000000-0000-4000-8000-0000000000f0";
 let catalog: RoomCatalog;
@@ -26,7 +26,7 @@ const nulls = (x: any): any => x === "null" ? null : Array.isArray(x) ? x.map(nu
 /** The photographed lab, built step by step from its script as the owner's own scene is. */
 function rigLab(step: (before: SceneDoc, after: SceneDoc, id: string) => void = () => {}): RoomRecord {
   let record = newRoom(ID, "Rig lab", catalog);
-  for (const { id, args = {} } of (Bun.TOML.parse(readFileSync(join(import.meta.dir, "../scenes/rig-lab.toml"), "utf8")) as any).step) { const before = record; record = roomCommand(record, catalog, { id, args: nulls(args) }).record; step(before.doc, record.doc, id); }
+  for (const { id, args = {} } of (Bun.TOML.parse(readFileSync(join(import.meta.dir, "../scenes/rig-lab.toml"), "utf8")) as any).step) { const before = record; record = roomCommand(record, catalog, { id, args: nulls(args) }).record; step(unwritten(before), unwritten(record), id); }
   return record;
 }
 const check = (doc: SceneDoc) => {
@@ -45,9 +45,9 @@ const check = (doc: SceneDoc) => {
 };
 
 describe("Synergon's rooms as scenes", () => {
-  for (const template of ["empty", "small", "demo"] as const) test("the template " + template, () => { check(newRoom(ID, "Room", catalog, template).doc); });
+  for (const template of ["empty", "small", "demo"] as const) test("the template " + template, () => { check(unwritten(newRoom(ID, "Room", catalog, template))); });
   test("the rig lab, where one desk of three has a dark top", () => {
-    const s = check(rigLab().doc), desks = [...things(s).parts.values()].filter((p) => p.is === "sit-stand-desk").map((p) => (p.part as any).set?.edition);
+    const s = check(unwritten(rigLab())), desks = [...things(s).parts.values()].filter((p) => p.is === "sit-stand-desk").map((p) => (p.part as any).set?.edition);
     expect(Object.keys(s.parts).length).toBeGreaterThan(10); expect(desks).toEqual([undefined, "2", undefined]);
   });
 
@@ -62,7 +62,7 @@ describe("Synergon's rooms as scenes", () => {
   });
 
   test("with a simulation and a page on its screens, a lamp of its own and a decision on record", () => {
-    const doc = structuredClone(newRoom(ID, "Room", catalog, "small").doc) as SceneDoc & Record<string, any>, part = Object.keys(doc.parts).find((k) => "is" in doc.parts[k]!)!;
+    const doc = structuredClone(unwritten(newRoom(ID, "Room", catalog, "small"))) as SceneDoc & Record<string, any>, part = Object.keys(doc.parts).find((k) => "is" in doc.parts[k]!)!;
     const [one, two] = catalog.releases.find((r) => r.id === view(doc, (e) => catalog.editions.current(e)?.build).byId.get(part)!.release)!.members.filter((m) => m.id.startsWith("S_")).map((m) => m.id);
     doc.content = { sources: { plant: { kind: "app", app: "leitbild", item: "blackout", label: "Blackout", run: { key: "abcdefghij" } }, news: { kind: "page", url: "https://example.org/", label: "Page" } }, shows: { [part]: { [one!]: { source: "plant", view: "alarms" }, [two!]: { source: "news" } } } };
     doc.lighting = { ceiling: { on: true, countX: 2, countY: 2, height: null, intensity: 1, spread: 0.5, cct: 4000, colour: null }, screens: { on: true, intensity: 1 }, lamps: { on: false, intensity: 1, colour: null }, parts: { [part]: { on: true } } };
@@ -74,7 +74,7 @@ describe("Synergon's rooms as scenes", () => {
   });
 
   test("two of them side by side are one scene, a floor, and share a wall", () => {
-    const first = newRoom(ID, "A", catalog, "small").doc, a = toScene(first).scene, b = toScene(newRoom(ID, "B", catalog, "small").doc).scene;
+    const a = newRoom(ID, "A", catalog, "small").arranged, b = newRoom(ID, "B", catalog, "small").arranged;
     // Names are one for the whole scene, so what comes from the second room gets that room's name in front, also where it is pointed at.
     const point = (x: any): any => Array.isArray(x) ? x.map(point) : x && typeof x === "object" ? typeof x.to === "string" ? { ...x, to: "b." + x.to } : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, point(v)])) : x;
     const named = (parts: Scene["parts"]): Scene["parts"] => Object.fromEntries(Object.entries(parts).map(([id, t]) => ["b." + id, { ...t, ...(t.set && { set: point(t.set) }), ...(t.parts && { parts: named(t.parts) }) }]));
@@ -90,7 +90,7 @@ describe("Synergon's rooms as scenes", () => {
   });
 
   test("the check is awake: an unknown thing, joint, socket or condition is a fault, and so is a joint beyond its limits", () => {
-    const doc = newRoom(ID, "Room", catalog, "small").doc, { scene } = toScene(doc), codes = (x: object) => faults({ ...scene, ...x }, app).map((f) => f.code);
+    const scene = newRoom(ID, "Room", catalog, "small").arranged, codes = (x: object) => faults({ ...scene, ...x }, app).map((f) => f.code);
     const p = [...things(scene).parts.values()].find((p) => !(DRAWN as readonly string[]).includes(p.is!) && Object.values(app.settings!(p.is!)!).some((o) => o.allowed))!, [joint, { allowed }] = Object.entries(app.settings!(p.is!)!).find(([, o]) => o.allowed)!;
     const extra = (set: object, is = p.is) => codes({ parts: { ...scene.parts, extra: { is, set } } });
     expect(extra({ [joint]: allowed![1] })).toEqual([]); expect(extra({ [joint]: allowed![1] + 1 })).toEqual(["not-allowed"]); expect(extra({ wings: 2 })).toEqual(["not-offered"]); expect(extra({ edition: "99" })).toEqual(["not-allowed"]);
@@ -99,18 +99,18 @@ describe("Synergon's rooms as scenes", () => {
   });
 
   test("everything in the rig lab is a component: one with a model, or one Synergon draws", () => {
-    const drawn = new Set<string>(DRAWN), doc = rigLab().doc, built = new Set(uses(doc).map((e) => e.replace(/@[0-9]+$/, "")));
-    for (const p of things(toScene(doc).scene).parts.values()) expect(drawn.has(p.is!) || built.has(p.is!)).toBe(true);
+    const drawn = new Set<string>(DRAWN), lab = rigLab(), built = new Set(uses(unwritten(lab)).map((e) => e.replace(/@[0-9]+$/, "")));
+    for (const p of things(lab.arranged).parts.values()) expect(drawn.has(p.is!) || built.has(p.is!)).toBe(true);
   });
 
   test("a room's change previewed on the scene, as the page does it, is the change room.set makes", () => {
     for (const template of ["small", "demo"] as const) {
-      const record = newRoom(ID, "Room", catalog, template), { scene, beside } = toScene(record.doc), seen = (s: Scene) => { const { tree: _, ...v } = viewScene(s, beside, () => undefined); return v; };
+      const record = newRoom(ID, "Room", catalog, template), { arranged: scene, told: beside } = record, seen = (s: Scene) => { const { tree: _, ...v } = viewScene(s, beside, () => undefined); return v; };
       const before = seen(scene), door = before.openings.find((o) => o.kind === "door")!, wall = before.walls[1]!.id;
       for (const patch of [{ width: before.room!.width + 1 }, { depth: before.room!.depth + 0.5 }, { height: 3.1 }, { walls: { "*": { thickness: 0.3 } } }, { walls: { [wall]: { thickness: 0.25 } } }, { openings: { [door.id]: { offset: door.from + 0.2 } } }] as RoomPatch[]) {
-        const r = resizeRoom(before.room!, patch), made = roomCommand(record, catalog, { id: "room.set", args: patch }).record.doc;
+        const r = resizeRoom(before.room!, patch), made = roomCommand(record, catalog, { id: "room.set", args: patch }).record.arranged;
         if (!("room" in r)) throw new Error(template + ": " + r.problem);
-        expect([template, patch, seen(withRoom(scene, before.rooms[0]!.id, r.room))]).toEqual([template, patch, seen(toScene(made).scene)]);
+        expect([template, patch, seen(withRoom(scene, before.rooms[0]!.id, r.room))]).toEqual([template, patch, seen(made)]);
         expect(seen(withRoom(scene, "room", r.room)).room).not.toEqual(before.room);
       }
     }
@@ -118,14 +118,14 @@ describe("Synergon's rooms as scenes", () => {
 
   test("so is a change of a second room, previewed on the picked room (its walls by name, the shared one's door from behind)", () => {
     const added = roomCommand(newRoom(ID, "Room", catalog, "empty"), catalog, { id: "room.add", args: { beyond: "wall-1" } }).record;
-    const { scene, beside } = toScene(added.doc), seen = (s: Scene) => { const { tree: _, ...v } = viewScene(s, beside, () => undefined); return v; };
+    const { arranged: scene, told: beside } = added, seen = (s: Scene) => { const { tree: _, ...v } = viewScene(s, beside, () => undefined); return v; };
     const b = seen(scene).rooms[1]!, own = b.own[1]!;
     for (const patch of [{ walls: { "*": { thickness: 0.3 } } }, { walls: { [own]: { thickness: 0.25 } } }, { openings: { "window-7": { kind: "window", wall: own } } }] as RoomPatch[]) {
       const placed = inPlaces(b, patch);
       if ("problem" in placed) throw new Error(placed.problem);
-      const r = resizeRoom(b.room, placed.patch), made = roomCommand(added, catalog, { id: "room.set", args: { room: b.id, ...patch } }).record.doc;
+      const r = resizeRoom(b.room, placed.patch), made = roomCommand(added, catalog, { id: "room.set", args: { room: b.id, ...patch } }).record.arranged;
       if (!("room" in r)) throw new Error(r.problem);
-      expect([patch, seen(withRoom(scene, b.id, r.room))]).toEqual([patch, seen(toScene(made).scene)]);
+      expect([patch, seen(withRoom(scene, b.id, r.room))]).toEqual([patch, seen(made)]);
     }
   });
 });

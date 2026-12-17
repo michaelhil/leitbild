@@ -11,6 +11,7 @@ import { assetRoles, editions, loadRoomLibrary, peopleFiles } from "./room-libra
 import { releaseOffer } from "./scene-answers.ts";
 import { newRoom, roomCommand } from "./room-model.ts";
 import { viewOf } from "./test-stored.ts";
+import { unwritten } from "../shared/scene-form.ts";
 import { doorOf } from "../shared/scene-view.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "synergon-installed-room-"));
@@ -111,7 +112,7 @@ test("scoped discovery reports the posed direction and footprint of just the cho
   for(let k=0;k<3;k++) expect((after[k]-before[k])/.02).toBeCloseTo(joint.axisRoom[k],6);
   const edited=call("discover",query);
   expect(edited.parts[0].joints[0].value).toBe(.02);
-  expect(edited.version).toBe(record.doc.version);
+  expect(edited.version).toBe(record.told.version);
   expect(call("discover",{part:"station-b",query:"C_seat_pan"}).parts[0].joints.map((j:any)=>j.id)).toContain("J_seat_slide");
   expect(call("discover",{part:"station-a",query:"J_seat_slide"}).parts[0].joints[0].value).toBe(0);
 });
@@ -156,7 +157,7 @@ test("the operator desk is a desk in the library and the demo room: placed clear
   expect(()=>call("person.set",{person:"operator-a",seat:"desk-a"})).toThrow("has no seat for a person");
   expect(()=>call("pose.set",{part:"desk-a",member:"J_desk_height",value:.01})).toThrow("allowAssumed");
   const {assessmentCommand}=await import("./assessment.ts");
-  const run=assessmentCommand(record.doc,catalog,{id:"assessment.run"},{read:()=>null,write(){}}) as any;
+  const run=assessmentCommand(unwritten(record),catalog,{id:"assessment.run"},{read:()=>null,write(){}}) as any;
   expect(run.report.findings.some((f:any)=>f.binding.includes("desk-a"))).toBe(false);
   expect(run.report.unassessed.some((u:string)=>u.startsWith("Operator desk"))).toBe(true);
 });

@@ -5,10 +5,10 @@ import { isDeepStrictEqual } from "node:util";
 import { PROJECT_FORMAT, type ImportLost, type ProjectDetail, type ProjectSnapshot, type ProjectSummary, type NamedVersion, type SceneLocation, type WorkspaceSummary, type WorkspaceTree } from "../shared/project.ts";
 import type { RoomCatalog } from "../shared/room.ts";
 import { cleared, follow, followDoc } from "./scene-today.ts";
-import { draftView, newRoom, parseRoom, recordOf, restoredRecord, RoomError, sceneView, storedRecord, validateAsset, validatePeople, withDoc, type RoomRecord, type RoomTemplate } from "./room-model.ts";
+import { draftView, newRoom, parseRoom, recordOf, restoredRecord, RoomError, sceneView, storedRecord, validateAsset, validatePeople, type RoomRecord, type RoomTemplate } from "./room-model.ts";
 import { catalogBuilds, view, type Builds } from "../shared/scene-view.ts";
 import type { SceneDoc, ScenePart } from "../shared/scene.ts";
-import { written } from "../shared/scene-form.ts";
+import { unwritten, written, type Written } from "../shared/scene-form.ts";
 import { isId } from "./names.ts";
 import { LIMITS } from "./limits.ts";
 import { id, inspectPackage, invalid, makePackage, markdown, name, object, ProjectError, resolvePackage } from "./project-package.ts";
@@ -76,7 +76,7 @@ export const sceneFile = (head:Omit<StoredScene,"record">, record:RoomRecord, te
 /** The text of a named version's file: its id, its name and the scene as a scene file holds it (shared/scene-form.ts). */
 export const versionFile = (v:{id:string;name:string}, doc:SceneDoc) => JSON.stringify({id:v.id,name:v.name,...written(doc)});
 /** A stored scene as a package and compare take it: its scene of parts under its portable id, at its source revision. */
-const portable = (s:StoredScene):SceneDoc => ({...s.record.doc,id:s.portableId,version:s.sourceRevision});
+const portable = (s:StoredScene):SceneDoc => ({...unwritten(s.record),id:s.portableId,version:s.sourceRevision});
 const notInDemo = () => new ProjectError("not_here","The demo workspace holds only each browser's own demo scene.","Make a workspace with workspace.create and work there.",403);
 const missing = (what:string) => new ProjectError("not_found","Unknown " + what + ".","Open the project and choose one of its current IDs.",404);
 const conflict = (message:string,hint:string) => new ProjectError("conflict",message,hint,409);
@@ -133,7 +133,7 @@ export class ProjectStore {
       if(over()) return;
       if(this.owners.get(ws)!==p) continue;
       const stored=this.readable(p,ws); found.scenes++;
-      if(stored) look(ws,this.stored(p,ws).record.doc);
+      if(stored) look(ws,unwritten(this.stored(p,ws).record));
     }
     for(const p of [...this.index.values()]) for(const v of existsSync(join(p.dir,"versions"))?fileIds(join(p.dir,"versions")):[]) {
       await pause();
@@ -141,7 +141,7 @@ export class ProjectStore {
       found.versions++;
       try {
         const raw=JSON.parse(load(join(p.dir,"versions",v+".json"))), record=this.versionRecord(raw);
-        look(v,record.doc);
+        look(v,unwritten(record));
       } catch { /* counted as unreadable */ }
     }
     found.done=true;
@@ -254,7 +254,7 @@ export class ProjectStore {
     // Every browser's demo scene sits in the demo workspace: never list them, or visitors could open each other's.
     if (w.id===DEMO_WORKSPACE) return {...w,projects:[]};
     const projects=[...this.index.values()].filter(p=>p.workspace===w.id).map(p=>({id:p.id,name:p.name,
-      scenes:this.readableScenes(this.project(p.id)).map(s=>({id:s.record.doc.id,name:s.record.doc.name})).sort(byName)})).sort(byName);
+      scenes:this.readableScenes(this.project(p.id)).map(s=>({id:s.record.arranged.id,name:s.record.arranged.label})).sort(byName)})).sort(byName);
     return {...w,projects};
   }
   /** The workspace and project that hold a scene. */
@@ -269,7 +269,7 @@ export class ProjectStore {
     const key_=id(key);
     const changed=(p:Location,ws:string)=>{try{return statSync(join(p.dir,"scenes",ws+".json")).mtimeMs;}catch{return 0;}};
     const newest=(p:Location)=>{
-      const scenes=this.readableScenes(p).map(s=>({id:s.record.doc.id,name:s.record.doc.name,at:changed(p,s.record.doc.id)}));
+      const scenes=this.readableScenes(p).map(s=>({id:s.record.arranged.id,name:s.record.arranged.label,at:changed(p,s.record.arranged.id)}));
       scenes.sort((a,b)=>b.at-a.at||byName(a,b));
       return scenes[0]&&{...scenes[0],project:p};
     };
@@ -279,7 +279,7 @@ export class ProjectStore {
       return {kind,id:key_,name,path:"/workspaces/"+key_,opens:{scene:{id:found.id,name:found.name},project,workspace}};
     };
     const owner=this.owner(key_), own=owner&&this.readable(owner,key_);
-    if(owner) return done("scene",own?own.record.doc.name:"",own&&{id:key_,name:own.record.doc.name,at:0,project:owner});
+    if(owner) return done("scene",own?own.record.arranged.label:"",own&&{id:key_,name:own.record.arranged.label,at:0,project:owner});
     const proj=this.index.get(key_);
     if(proj) return done("project",proj.name,newest(proj));
     const w=this.workspace(key_);
@@ -301,7 +301,7 @@ export class ProjectStore {
    *  file is written so at its next change. */
   private scene(p:Location, ws:string):StoredScene {
     const s=this.stored(p,ws), record=this.current(s.record);
-    return record===s.record ? s : {...s,sourceRevision:record.doc.version,record};
+    return record===s.record ? s : {...s,sourceRevision:record.told.version,record};
   }
   private current(record:RoomRecord):RoomRecord { return follow(record,this.catalog,this.since); }
   private stored(p:Location, ws:string):StoredScene {
@@ -312,7 +312,7 @@ export class ProjectStore {
     if (!object(raw) || !safeRevision(raw.sourceRevision)) throw invalid("Invalid folder scene revision.");
     if (!object(raw.record)) throw new RoomError("invalid_scene","The stored scene has no record.","Recover a complete copy of this scene.");
     const record=parseRoom(JSON.stringify(raw.record),this.catalog.editions);
-    if (record.doc.id!==ws) throw invalid("Workspace ID differs from its scene filename.");
+    if (record.arranged.id!==ws) throw invalid("Workspace ID differs from its scene filename.");
     return {portableId:id(raw.portableId),sourceRevision:Number(raw.sourceRevision),record};
   }
 
@@ -353,7 +353,7 @@ export class ProjectStore {
   /** The named versions as a package carries them: {id, name, scene} with the scene of parts, read with the library of today
    *  as a scene is. */
   private versions(p:Location):NamedVersion[] {
-    return this.storedVersions(p).map(v=>({id:v.id,name:v.name,scene:followDoc(v.record.doc,this.catalog).doc}));
+    return this.storedVersions(p).map(v=>({id:v.id,name:v.name,scene:followDoc(unwritten(v.record),this.catalog).doc}));
   }
   private attachment(p:Location) {
     const path=join(p.dir,"assessment.json");
@@ -377,18 +377,18 @@ export class ProjectStore {
     return this.scene(p,ws);
   }
   save(stored:StoredScene, changed:RoomRecord):RoomRecord {
-    const ws=changed.doc.id, p=this.owner(ws); if(!p) throw missing("scene");
+    const ws=changed.arranged.id, p=this.owner(ws); if(!p) throw missing("scene");
     const {record,text}=storedRecord(changed);
     if (this.publicMode) {
       // The limit is on the scene itself. Its undo history is bounded on its own (storedRecord) and not counted, or a scene
       // would lock after 157 cabling edits. A scene over the limit may still be made smaller.
       // the public limit counts assets (DESIGN-v6 section 7)
-      const weight=(s:SceneDoc)=>Buffer.byteLength(JSON.stringify(s)), bytes=weight(record.doc), was=stored.record.doc;
-      const assets=(d:SceneDoc)=>sceneView(d,this.catalog).assets.length, now=assets(record.doc);
+      const weight=({arranged,told}:Written)=>Buffer.byteLength(JSON.stringify({arranged,told})), bytes=weight(record), was=stored.record;
+      const assets=(s:Written)=>sceneView(s,this.catalog).assets.length, now=assets(record);
       if ((now>LIMITS.sceneInstances && now>=assets(was)) || (bytes>LIMITS.sceneBytes && bytes>=weight(was)))
         throw new RoomError("scene_limit","The scene reached the public storage limit.","Remove objects or continue on a local installation.");
     }
-    return this.current(this.writeScene(join(p.dir,"scenes",ws+".json"),{portableId:stored.portableId,sourceRevision:record.doc.version},record,text));
+    return this.current(this.writeScene(join(p.dir,"scenes",ws+".json"),{portableId:stored.portableId,sourceRevision:record.told.version},record,text));
   }
   edit(ws:string, mutate:(old:RoomRecord)=>RoomRecord) {
     const stored=this.open(ws), record=mutate(stored.record);
@@ -411,7 +411,7 @@ export class ProjectStore {
   private async detail(p:Location):Promise<ProjectDetail> {
     return this.withSnapshot(p,s=>({
       id:p.id,name:s.name,folder:this.project(p.id).folder,workspace:p.workspace,markdown:s.markdown,
-      scenes:this.readableScenes(this.project(p.id)).map(v=>({id:v.record.doc.id,portable:v.portableId,name:v.record.doc.name,revision:v.record.doc.version})),
+      scenes:this.readableScenes(this.project(p.id)).map(v=>({id:v.record.arranged.id,portable:v.portableId,name:v.record.arranged.label,revision:v.record.told.version})),
       versions:s.versions.map(v=>({id:v.id,name:v.name,scene:v.scene.id,revision:v.scene.version})),
     }));
   }
@@ -451,10 +451,10 @@ export class ProjectStore {
         write(join(stage,"project.json"),{format:PROJECT_FORMAT,id:project.id,name:project.name,workspace,...(copiedFrom?{copiedFrom}:{})});
         atom(join(stage,"project.md"),project.markdown);
         for(const scene of project.scenes) {
-          const live=randomUUID(), went=lost.get(scene.id), record=went ? cleared({...scene,id:live,version:0},went,at) : recordOf({...scene,id:live,version:0},[]);
+          const live=randomUUID(), went=lost.get(scene.id), record=went ? cleared({...scene,id:live,version:0},went,at) : recordOf(written({...scene,id:live,version:0}),[]);
           this.writeScene(join(stage,"scenes",live+".json"),{portableId:scene.id,sourceRevision:scene.version},record);
         }
-        for(const record of fresh) this.writeScene(join(stage,"scenes",record.doc.id+".json"),{portableId:randomUUID(),sourceRevision:0},record);
+        for(const record of fresh) this.writeScene(join(stage,"scenes",record.arranged.id+".json"),{portableId:randomUUID(),sourceRevision:0},record);
         for(const v of project.versions) this.writeVersion(join(stage,"versions",v.id+".json"),v,v.scene);
         if(project.assessment!==undefined) write(join(stage,"assessment.json"),project.assessment);
         renameSync(stage,dest);
@@ -493,8 +493,8 @@ export class ProjectStore {
         // a demo scene that cannot be read counts as gone: the browser then gets a new one
         const stored=this.readable(p,ws);
         if(!stored) throw new ProjectError("not_demo","That demo scene cannot be read.","Call demo.open without a scene for a new demo.",404);
-        const next=stored.record.doc.version+1, fresh=newRoom(ws,"Control room",this.catalog,this.demoTemplate);
-        const record=recordOf({...fresh.doc,id:ws,version:next},[],this.catalog.editions,next);
+        const next=stored.record.told.version+1, fresh=newRoom(ws,"Control room",this.catalog,this.demoTemplate);
+        const record=recordOf({arranged:fresh.arranged,told:{...fresh.told,version:next}},[],next);
         this.publish(this.writeScene(join(p.dir,"scenes",ws+".json"),{portableId:stored.portableId,sourceRevision:next},record));
         return {scene:ws,reset:true};
       }
@@ -529,7 +529,7 @@ export class ProjectStore {
     }
     if(command==="scene.rename") {
       const ws=id(a.scene), title=name(a.name);
-      const record=this.edit(ws,old=>withDoc(old,{...old.doc,name:title},this.catalog.editions));
+      const record=this.edit(ws,old=>({...old,arranged:{...old.arranged,label:title}}));
       this.publish(record);
       return {id:ws,name:title};
     }
@@ -548,16 +548,16 @@ export class ProjectStore {
       atom(join(p.dir,"project.md"),markdown(a.markdown));
     } else if(command==="project.scene") {
       if(p.workspace===DEMO_WORKSPACE) throw notInDemo();
-      const used=this.readableScenes(p).map(s=>s.record.doc.name), title=a.name===undefined?nextName("Scene 1","Scene",used):name(a.name), template=this.template(a.template);
+      const used=this.readableScenes(p).map(s=>s.record.arranged.label), title=a.name===undefined?nextName("Scene 1","Scene",used):name(a.name), template=this.template(a.template);
       this.roomForCreation(allow);
       const record=newRoom(randomUUID(),title,this.catalog,template);
-      this.writeScene(join(p.dir,"scenes",record.doc.id+".json"),{portableId:randomUUID(),sourceRevision:0},record); this.refresh();
-      return {...await this.detail(this.project(p.id)),scene:record.doc.id};
+      this.writeScene(join(p.dir,"scenes",record.arranged.id+".json"),{portableId:randomUUID(),sourceRevision:0},record); this.refresh();
+      return {...await this.detail(this.project(p.id)),scene:record.arranged.id};
     } else if(command==="project.save") {
-      const key=id(a.scene), stored=this.scenes(p).find(s=>s.portableId===key || s.record.doc.id===key);
+      const key=id(a.scene), stored=this.scenes(p).find(s=>s.portableId===key || s.record.arranged.id===key);
       if(!stored) throw missing("scene");
-      if(a.expectedVersion!==undefined && a.expectedVersion!==stored.record.doc.version) throw conflict("The scene changed.","Read its revision before saving.");
-      const v={id:randomUUID(),name:name(a.name)}, doc:SceneDoc={...stored.record.doc,id:stored.portableId,version:stored.sourceRevision};
+      if(a.expectedVersion!==undefined && a.expectedVersion!==stored.record.told.version) throw conflict("The scene changed.","Read its revision before saving.");
+      const v={id:randomUUID(),name:name(a.name)}, doc=portable(stored);
       this.writeVersion(join(p.dir,"versions",v.id+".json"),v,doc);
     } else if(command==="project.restore" || command==="project.compare") {
       const versions=this.versions(p), key=id(a.version), version=versions.find(v=>v.id===key);
@@ -569,12 +569,12 @@ export class ProjectStore {
         if(a.other!==undefined && (!other || other.scene.id!==version.scene.id)) throw invalid("Choose another version of the same scene.");
         return compare(version.scene,other?.scene??portable(stored),catalogBuilds(this.catalog.releases));
       }
-      if(a.expectedVersion!==stored.record.doc.version) throw conflict("The scene changed or its revision was omitted.","Read its current revision before restoring.");
-      const doc=version.scene, next=stored.record.doc.version+1;
+      if(a.expectedVersion!==stored.record.told.version) throw conflict("The scene changed or its revision was omitted.","Read its current revision before restoring.");
+      const doc=version.scene, next=stored.record.told.version+1;
       // the whole scene exactly as saved, design decisions included; its history is the restore's own entry: an undo then
       // says why there is nothing before it
-      const record=restoredRecord({...doc,id:stored.record.doc.id,version:next},{id:version.id,name:version.name,at:new Date().toISOString()});
-      this.publish(this.writeScene(join(p.dir,"scenes",record.doc.id+".json"),{portableId:stored.portableId,sourceRevision:next},record));
+      const record=restoredRecord(written({...doc,id:stored.record.arranged.id,version:next}),{id:version.id,name:version.name,at:new Date().toISOString()});
+      this.publish(this.writeScene(join(p.dir,"scenes",record.arranged.id+".json"),{portableId:stored.portableId,sourceRevision:next},record));
     } else if(command==="project.export") {
       return this.withSnapshot(p,makePackage);
     } else throw invalid("Unknown project command.");
