@@ -6,7 +6,7 @@
     "about": "Coordinate a planned A-train equipment outage at a fictional reference pressurised-water reactor. Sixteen tasks cover service water, component cooling, electrical work, independent verification, inspection and return-to-service testing. Compare existing crews with a qualified HX contractor against working shifts and a booked inspection window. Both B pumps are protected from planned work. Work scope, durations, qualifications, gates, costs and deadlines are authored exercise assumptions. World supplies the pre-maintenance plant readings.",
     "conditions": {"date": "2026-11-18T06:00:00.000Z"},
     "parts": {
-      "plant:maintenance": {"is": "pwr-4-loop", "label": "Fictional reference PWR", "at": {"lon": 11.47, "lat": 59.086}, "set": {"start": "pwr.full-power"}}
+      "plant:maintenance": {"is": "pwr", "label": "Fictional reference PWR", "at": {"lon": 11.47, "lat": 59.086}, "set": {"start": "pwr.full-power"}}
     },
     "opens": {"lon": 11.47, "lat": 59.086, "zoom": 14}
   },

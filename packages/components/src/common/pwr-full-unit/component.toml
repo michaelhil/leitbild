@@ -1,0 +1,13 @@
+# The buildings of one four-loop pressurised water reactor unit, as a conceptual drawing: its machinery, service, turbine
+# and control, and refuelling floors. It stands in its plant. Fictional: a design, not a real unit.
+label = "Buildings of a four-loop pressurised water reactor unit"
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "A conceptual drawing of a four-loop unit, its floors at levels chosen by judgement."
+
+[properties]
+loops = { value = "4 count", label = "Primary loops its drawing holds" }
+floors = { value = "4 count", label = "Floors of the drawing" }
+operating-floor = { value = "15 m", label = "Height of the turbine and main control floor" }

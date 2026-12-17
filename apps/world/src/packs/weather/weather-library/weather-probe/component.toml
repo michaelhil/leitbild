@@ -1,0 +1,7 @@
+# A point on the map where the weather is read out: what the weather is there, as the weather plugin works it out.
+label = "Weather probe"
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "What a weather probe is, as the weather plugin reads it out; it states no value of a real place."

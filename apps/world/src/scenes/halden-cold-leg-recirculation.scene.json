@@ -6,7 +6,7 @@
     "about": "A finite source-transfer exercise on the fictional current four-loop PWR. Unit 2 starts at the standard full-power operating point. An explicit primary boundary break begins at +10 seconds, filling the containment sump while primary pressure falls. Run the model-scoped ES-1.3 to establish cooled sump supply through each RHR train, demonstrate direct low-head or same-train RHR-to-SI piggyback delivery at the actual receiving pressure, and isolate the four ECCS RWST branches in checked order. The task ends at an explicit continuing-duty handoff; it does not qualify strainer performance, NPSH, long-term recirculation or plant recovery.",
     "conditions": {"date": "2026-10-30T04:00:00.000Z"},
     "parts": {
-      "plant:halden-2": {"is": "pwr-4-loop", "label": "Halden Unit 2", "at": {"lon": 11.477, "lat": 59.085}, "set": {"start": "pwr.full-power", "cooling-water": "Iddefjorden"}, "parts": {"layout:halden-2": {"is": "pwr-full-unit", "label": "Halden Unit 2 full plant"}}}
+      "plant:halden-2": {"is": "pwr", "label": "Halden Unit 2", "at": {"lon": 11.477, "lat": 59.085}, "set": {"start": "pwr.full-power", "cooling-water": "Iddefjorden"}, "parts": {"layout:halden-2": {"is": "pwr-full-unit", "label": "Halden Unit 2 full plant"}}}
     },
     "events": {
       "cold-leg-recirculation-primary-release": {"at": 10, "label": "Primary boundary release", "do": [{"alter": {"plant:halden-2": {"set": {"rcp-a-to-core.leak.areaFraction": 0.5}}}}]}

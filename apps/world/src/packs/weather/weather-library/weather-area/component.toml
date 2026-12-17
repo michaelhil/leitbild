@@ -1,0 +1,8 @@
+# An area over which the weather plugin makes its own weather: an ellipse on the map, its wind, rain and sight changing
+# from its middle to its edge and over time. What it holds is set in a scene, in the plugin's words.
+label = "Weather area"
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "What a weather area is, as the weather plugin draws and plays it; it states no value of a real place."

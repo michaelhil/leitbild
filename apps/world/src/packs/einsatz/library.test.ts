@@ -31,7 +31,8 @@ describe('Einsatz library types', () => {
 
   test('a library type that says what describes it names a component of the shared library', () => {
     const library = dispatchLibrary(), shared = read([COMMON])
-    const named = [...library.comps.keys()].map(id => resolve(library, id, 'described-by')).filter(answer => answer.status !== 'unset')
+    // A call is no vehicle type: "described-by" is not one of its words.
+    const named = [...library.comps.keys()].map(id => resolve(library, id, 'described-by')).filter(answer => answer.status !== 'unset' && answer.status !== 'undeclared')
     expect(named.length).toBeGreaterThan(0)
     for (const answer of named) expect([...shared.comps.keys()]).toContain(String(answer.value))
   })

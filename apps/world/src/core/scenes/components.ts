@@ -1,7 +1,7 @@
-// The program's component library: the folders of components its Packs bring (WorldPack.components), read with
-// packages/components. A scene's parts are read with it (form.ts: a component's roles say which plugin plays it) and a
+// The program's component library: the shared components (packages/components, common) and the folders of components its
+// Packs bring (WorldPack.components), read with packages/components. A scene's parts are read with it (form.ts: a component's roles say which plugin plays it) and a
 // Pack's configuration is published with it (WorldPack.publishScenarioConfig).
-import { check, read, type Library } from '@shared/components'
+import { check, COMMON, read, type Library } from '@shared/components'
 import type { WorldPack } from '../packs/protocol.ts'
 import type { FormGiven } from './form.ts'
 
@@ -19,9 +19,9 @@ export const componentLibrary = (roots: ReadonlyArray<string>): Library => {
   return library
 }
 
-/** What a scene's form is read with (form.ts): the library of the folders these Packs bring, and the Packs as the plugins
- *  that play its roles. */
+/** What a scene's form is read with (form.ts): the shared components and the folders these Packs bring, and the Packs as
+ *  the plugins that play its roles and answer about its things. */
 export const formGiven = (packs: ReadonlyArray<WorldPack>): FormGiven => ({
-  library: componentLibrary(packs.flatMap(pack => pack.components ?? [])),
-  plugins: packs.map(pack => ({ id: pack.descriptor.id, ...(pack.plays !== undefined && { plays: pack.plays }) })),
+  library: componentLibrary([COMMON, ...packs.flatMap(pack => pack.components ?? [])]),
+  plugins: packs.map(pack => ({ id: pack.descriptor.id, ...pack.answers, ...(pack.plays !== undefined && { plays: pack.plays }) })),
 })

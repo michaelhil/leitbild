@@ -6,7 +6,7 @@
     "about": "A finite cooling-path exercise on the fictional current four-loop PWR. Unit 2 starts at the standard full-power operating point. Ten seconds in, an explicit primary boundary break fills the containment sump and depressurizes the primary circuit. Use the RHR-1 task to establish actual cooled low-head injection through RHR, component cooling water and service water. This demonstrates measured finite heat transport; it does not qualify sump suction, source transfer, long-term recirculation, shutdown cooling or recovery of the plant.",
     "conditions": {"date": "2026-10-29T04:00:00.000Z"},
     "parts": {
-      "plant:halden-2": {"is": "pwr-4-loop", "label": "Halden Unit 2", "at": {"lon": 11.477, "lat": 59.085}, "set": {"start": "pwr.full-power", "cooling-water": "Iddefjorden"}, "parts": {"layout:halden-2": {"is": "pwr-full-unit", "label": "Halden Unit 2 full plant"}}}
+      "plant:halden-2": {"is": "pwr", "label": "Halden Unit 2", "at": {"lon": 11.477, "lat": 59.085}, "set": {"start": "pwr.full-power", "cooling-water": "Iddefjorden"}, "parts": {"layout:halden-2": {"is": "pwr-full-unit", "label": "Halden Unit 2 full plant"}}}
     },
     "events": {
       "rhr-chain-primary-release": {"at": 10, "label": "Primary boundary release", "do": [{"alter": {"plant:halden-2": {"set": {"rcp-a-to-core.leak.areaFraction": 0.5}}}}]}

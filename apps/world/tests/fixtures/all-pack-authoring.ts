@@ -1,5 +1,5 @@
 import { scenarioDefinitionSchema } from '../../src/core/scenarios/definition.ts'
-import { areaDefault } from '../../src/packs/weather/pack.ts'
+import { areaDefault } from '../../src/packs/weather/ui-pack.ts'
 import { builtinScenario } from '../../src/scenarios/definitions.ts'
 
 const offsite = builtinScenario('halden-offsite-power-restoration')

@@ -6,7 +6,7 @@
     "about": "A fictional four-loop reference pressurised-water reactor held at full power, for planning a maintenance week on its Train A equipment. Planning reads the pumps' design values and running state, each with its read time, and never changes this simulation. The model has no maintenance, isolation or out-of-service state: taking equipment out happens only in the plan.",
     "conditions": {"date": "2026-11-12T09:00:00.000Z"},
     "parts": {
-      "plant:train-a": {"is": "pwr-4-loop", "label": "Reference PWR", "at": {"lon": 11.47, "lat": 59.086}, "set": {"start": "pwr.full-power"}}
+      "plant:train-a": {"is": "pwr", "label": "Reference PWR", "at": {"lon": 11.47, "lat": 59.086}, "set": {"start": "pwr.full-power"}}
     },
     "opens": {"lon": 11.47, "lat": 59.086, "zoom": 14}
   },

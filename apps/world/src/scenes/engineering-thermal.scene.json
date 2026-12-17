@@ -6,7 +6,7 @@
     "about": "An open, paused fictional four-loop PWR for shared human/AI engineering research. No hidden future cues or injected failures are authored. Compare explicit control schedules from one reached state. Results describe this reduced simulator, not a real plant or a qualified cooldown procedure.",
     "conditions": {"date": "2026-11-08T10:00:00.000Z"},
     "parts": {
-      "plant:engineering-thermal": {"is": "pwr-4-loop", "label": "Thermal research plant", "at": {"lon": 11.47, "lat": 59.086}, "set": {"start": "pwr.full-power"}}
+      "plant:engineering-thermal": {"is": "pwr", "label": "Thermal research plant", "at": {"lon": 11.47, "lat": 59.086}, "set": {"start": "pwr.full-power"}}
     },
     "opens": {"lon": 11.47, "lat": 59.086, "zoom": 14}
   },

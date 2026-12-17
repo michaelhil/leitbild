@@ -2,7 +2,7 @@
 // this: the file is turned into a scene, and the scene into what today's compiler reads. It goes when World reads scenes
 // itself. What the form has no place for is refused, naming it, never dropped: a save that does not come back as it was
 // written is refused (stored.ts, formOf), and tests/scene-form.test.ts holds every prepared scene to that.
-import { lineage, player, type Act, type Happening, type Kept, type Library, type Link, type Plugin, type Role, type Scene, type Settings, type Thing, type Value } from '@shared/components'
+import { lineage, player, resolve, type Act, type Happening, type Kept, type Library, type Link, type Plugin, type Role, type Scene, type Settings, type Thing, type Value } from '@shared/components'
 
 type Raw = Record<string, any>
 /** The texts told about a scene beside its arrangement: what it teaches, what is said when, and what a study of it
@@ -18,19 +18,27 @@ export interface Texts {
 /**
  * What the form is read with: the program's component library and its plugins. A part whose component has a role that
  * one plugin plays (`Plugin.plays`, base roles included) is an item of that plugin, of the type it names, at its
- * position, its other fields its settings. World's own things are the 17 below (PLANT, GRIDS, CAMPUS, ...), written into
- * toScene and toScenario; any other part is a dispatch unit or call of Einsatz.
+ * position, its other fields its settings. The components of World's other things are named below (PLANT, GRIDS, CAMPUS,
+ * ...), each with what its plugin calls it, in toScene and toScenario; any other part is a dispatch unit or call of
+ * Einsatz.
  */
 export interface FormGiven {
   readonly library: Library
-  readonly plugins: ReadonlyArray<Pick<Plugin, 'id' | 'plays'>>
+  readonly plugins: ReadonlyArray<Plugin>
 }
 
-/** Component names for what is a definition in a plugin today. These are no components of the library yet. */
-export const PLANT = { is: 'pwr-4-loop', model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 4 } } }
+/** The components of the things whose plugins do not yet say what they play, and the definitions their plugins make
+ *  them from: a plant of the reference model, its loops its own setting; the two grids; the campus and the building
+ *  drawings; a weather area and probe; a call. */
+export const PLANT = { is: 'pwr', model: 'process-plant.pwr.reference' }
 export const GRIDS: Record<string, string> = { 'norway-transmission-grid': 'electric-grid.norway.transmission', 'halden-four-unit-grid': 'electric-grid.halden.four-unit' }
 export const CAMPUS = 'pwr-campus', BUILDING = 'pwr-full-unit', AREA = 'weather-area', PROBE = 'weather-probe', CALL = 'call', STANDARD = 'pwr.standard'
-export const WANTED = [PLANT.is, ...Object.keys(GRIDS), CAMPUS, BUILDING, AREA, PROBE, CALL] as const
+/** A plant's loops unless it sets them: its component's. */
+const loopsOf = (given: FormGiven): number => {
+  const loops = resolve(given.library, PLANT.is, 'loops')
+  if (loops.status !== 'value' || typeof loops.value !== 'number') throw new Error(`${PLANT.is}: its loops are ${loops.status}`)
+  return loops.value
+}
 /** A kept setting may not have its component's name: "ambulance", as this scene sets it. */
 const HERE = '-here'
 
@@ -109,9 +117,10 @@ export function toScene(s: Raw, given: FormGiven): { arranged: Scene; texts: Tex
       const put = (is: string, at: Raw | undefined, set: Raw) => { parts[id] = { is, label, ...(at && { at }), ...some('set', set) } }
       if (type === 'plant') {
         const { location, model, operatingPoint, automation, coolingWater, ...rest } = x
-        if (!same(model, PLANT.model)) throw new Error(`${id}: another plant`)
+        const { loopCount, ...parameters } = model.parameters ?? {}
+        if (model.ref !== PLANT.model || Object.keys(parameters).length > 0) throw new Error(`${id}: another plant`)
         const how = short(p.id, automation.ref), { ref: start, ...overrides } = operatingPoint
-        put(PLANT.is, lonLat(location), { start: short(p.id, start), ...some('start-overrides', overrides), ...(how !== STANDARD && { automation: how }), ...(coolingWater && { 'cooling-water': coolingWater }), ...rest })
+        put(PLANT.is, lonLat(location), { ...(loopCount !== undefined && loopCount !== loopsOf(given) && { loops: loopCount }), start: short(p.id, start), ...some('start-overrides', overrides), ...(how !== STANDARD && { automation: how }), ...(coolingWater && { 'cooling-water': coolingWater }), ...rest })
       } else if (type === 'grid') {
         const { location, model, operatingPoint: { ref: start, ...overrides }, automation, ...rest } = x, is = Object.keys(GRIDS).find(k => GRIDS[k] === model.ref)
         if (!is) throw new Error(`${id}: another grid`)
@@ -177,7 +186,7 @@ export function toScenario(scene: Scene, texts: Texts, given: FormGiven): Raw {
     const { ...set } = t.set as Raw ?? {}, plugin = OF[t.is] ?? 'einsatz', ref = (x: string) => ({ ref: `${plugin}.${x}` }), put = (x: Raw) => pack(plugin).items.push({ ...x, id, label: t.label })
     const played = playerOf(given, t.is)
     if (played !== undefined) { pack(played.player.id).items.push({ type: played.as, id, label: t.label, ...(t.at && { position: at(t) }), ...set }); continue }
-    if (t.is === PLANT.is) { const { start, 'start-overrides': overrides, automation = STANDARD, 'cooling-water': coolingWater, ...rest } = set; put({ type: 'plant', location: at(t), model: PLANT.model, operatingPoint: { ...ref(start), ...overrides }, automation: ref(automation), ...(coolingWater && { coolingWater }), ...rest }) }
+    if (t.is === PLANT.is) { const { loops = loopsOf(given), start, 'start-overrides': overrides, automation = STANDARD, 'cooling-water': coolingWater, ...rest } = set; put({ type: 'plant', location: at(t), model: { ref: PLANT.model, parameters: { loopCount: loops } }, operatingPoint: { ...ref(start), ...overrides }, automation: ref(automation), ...(coolingWater && { coolingWater }), ...rest }) }
     else if (GRIDS[t.is]) { const { start, 'start-overrides': overrides, automation, ...rest } = set; put({ type: 'grid', location: at(t), model: { ref: GRIDS[t.is] }, operatingPoint: { ...ref(start), ...overrides }, automation: ref(automation), ...rest }) }
     else if (t.is === AREA) put({ type: 'weather_area', center: at(t), ...set })
     else if (t.is === PROBE) put({ type: 'weather_probe', point: at(t), ...set })

@@ -903,6 +903,9 @@ export interface WorldPack extends WorldPackView {
   /** The roles it plays, and what it calls a thing of each (packages/components, `Plugin.plays`): a part of a scene whose
    *  component has one of these roles is an item of this Pack, of that type. */
   readonly plays?: Plugin['plays']
+  /** What it answers about a scene (packages/components, `Plugin`): the words it adds to a component's settings, what is
+   *  wrong with a thing's settings taken together, and what a thing, or the Pack itself, can be told. */
+  readonly answers?: Omit<Plugin, 'id' | 'plays'>
   /** Exact owner operations available before a Run, including Packs with no runtime. */
   readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
   readonly physicalTargets?: (object: OperationalObject) => PackPhysicalTargetDescription | Promise<PackPhysicalTargetDescription>

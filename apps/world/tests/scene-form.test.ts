@@ -1,7 +1,7 @@
 // The proof of the one form of a scene (packages/components/src/scene.ts): every prepared scene of Leitbild is a scene
 // without faults, the form keeps it as it is, and World reads it only through the form. That the 19 scenarios became
 // these scenes without loss, and compile to the same beginning, was proved when they were written (place 3, step 2).
-import { faults, things, writtenFaults, type Offered, type Scene, type Settings, type Value } from '@shared/components'
+import { answers, faults, things, writtenFaults, type Offered, type Plugin, type Scene, type Settings, type Value } from '@shared/components'
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -11,7 +11,7 @@ import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-res
 import { arrangementOf, isSceneFormRefusal, sceneDigest, storedSceneOf, storedSceneSchema, textsOf, type StoredScene } from '../src/core/scenes/stored.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
-import { AREA, BUILDING, CALL, CAMPUS, GRIDS, PLANT, PROBE, sceneFileText, STANDARD, toScenario, toScene, WANTED } from '../src/core/scenes/form.ts'
+import { AREA, CALL, GRIDS, PLANT, sceneFileText, toScenario, toScene } from '../src/core/scenes/form.ts'
 import { builtinScenario, builtinScenarioDefinitions, worldForm } from '../src/scenarios/definitions.ts'
 import { testPacks } from './fixtures/test-packs.ts'
 import { roleRunDefinition } from './fixtures/role-runs.ts'
@@ -19,28 +19,16 @@ import { testScenarioDefinitions } from './fixtures/scenarios.ts'
 import { formGiven } from '../src/core/scenes/components.ts'
 import { z } from 'zod'
 
-/** What each thing offers a scene today, written down: what its component.toml has to say when World reads scenes. */
+/** What the plugins that do not yet answer for themselves (WorldPack.answers) say of their things, written down:
+ *  "vehicles" are the types of the dispatch library. The process-plant plugin answers for its plants. */
 const words = (...w: string[]): Record<string, Offered> => Object.fromEntries(w.map(x => [x, {}]))
 const VEHICLE = { ...words('side', 'group', 'base', 'components', 'lexicon', 'standingOrders', 'properties', 'accepting'), payloadKg: { allowed: [0, 20_000] as const }, waterL: { allowed: [0, 20_000] as const } }
-const GRID = words('start', 'start-overrides', 'automation')
-const SETTINGS: Record<string, Record<string, Offered>> = {
-  [PLANT.is]: { start: { values: ['pwr.full-power'] }, 'start-overrides': {}, automation: { values: [STANDARD] }, 'cooling-water': {}, 'rcp-a-to-core.leak.areaFraction': { allowed: [0, 1] }, 'dieselGeneratorA.available': { values: [true, false] }, 'dieselGeneratorB.available': { values: [true, false] } }, ...Object.fromEntries(Object.keys(GRIDS).map(k => [k, GRID])),
-  [CAMPUS]: words('joins'), [BUILDING]: {}, [PROBE]: {}, [AREA]: words('semiMajorAxisM', 'semiMinorAxisM', 'rotationDeg', 'falloff', 'atmosphere', 'keyframes'),
-}
-const PORTS: Record<string, string[]> = { [PLANT.is]: ['grid-420kv'], 'halden-four-unit-grid': [1, 2, 3, 4].map(n => 'unit-' + n + '-420kv') }
-const TOLD: Record<string, string[]> = { [PLANT.is]: ['loss-offsite-power'], ...Object.fromEntries(Object.keys(GRIDS).map(k => [k, ['open-branch', 'close-branch', 'trip-generator']])), einsatz: ['unit.order'] }
-/** World's answers about a scene, written by hand until the things above are components. "vehicles": the types of the dispatch library; "checks": a plugin's own check of its words. */
-const answers = (vehicles: readonly string[], calls: Record<string, Offered>, checks: (plugin: string, value: Value) => string | undefined) => {
-  const known = (is: string) => vehicles.includes(is) || (WANTED as readonly string[]).includes(is)
-  return {
-    offer: (is: string) => known(is) ? { frames: {}, ports: Object.fromEntries((PORTS[is] ?? []).map(p => [p, { count: 1 }])) } : undefined,
-    once: () => true,
-    settings: (is: string) => is === CALL ? calls : SETTINGS[is] ?? (known(is) ? VEHICLE : undefined),
-    tells: (who: string) => TOLD[who] ?? (known(who) ? ['unit.adjust'] : undefined),
-    condition: (name: string, value: Value) => name === 'weather' ? checks('weather', value) : 'no plugin here knows this condition',
-    rules: (plugin: string, value: Settings) => checks(plugin, value),
-    role: (id: string) => id.startsWith('group:'),
-  }
+const CALLS = words('icon', 'priority', 'requires', 'side', 'loads', 'description', 'onComplete', 'steps')
+const vehicles = readdirSync(join(import.meta.dir, '../src/packs/einsatz/library')).filter(is => is !== CALL)
+const WRITTEN: Readonly<Record<string, Omit<Plugin, 'id'>>> = {
+  einsatz: { words: is => is === CALL ? CALLS : vehicles.includes(is) ? VEHICLE : undefined, tells: is => vehicles.includes(is) ? ['unit.adjust'] : undefined, pluginTells: ['unit.order'] },
+  'electric-grid': { words: is => GRIDS[is] ? words('start', 'start-overrides', 'automation') : undefined, tells: is => GRIDS[is] ? ['open-branch', 'close-branch', 'trip-generator'] : undefined },
+  weather: { words: is => is === AREA ? words('semiMajorAxisM', 'semiMinorAxisM', 'rotationDeg', 'falloff', 'atmosphere', 'keyframes') : undefined },
 }
 
 const folder = join(import.meta.dir, '../src/scenes')
@@ -52,10 +40,18 @@ const read = (f: string): StoredScene => storedSceneSchema.parse(JSON.parse(text
 const plain = (x: unknown) => JSON.parse(JSON.stringify(x))
 
 const routing = createDirectRoutingAdapter(), { packs } = createWorldApplicationAssembly({ routing })
-const vehicles = readdirSync(join(import.meta.dir, '../src/packs/einsatz/library'))
 /** A plugin's own check of its words. The dispatch plugin checks its rules only together with a scene's types: when it compiles. */
 const checks = (plugin: string, value: unknown) => { const p = packs.find(q => q.descriptor.id === plugin); return !p ? 'no plugin here has this name' : plugin === 'einsatz' ? undefined : p.scenarioConfigSchema.safeParse(value).error?.issues[0]?.message }
-const app = answers(vehicles, Object.fromEntries(['icon', 'priority', 'requires', 'side', 'loads', 'description', 'onComplete', 'steps'].map(k => [k, {}])), checks)
+/** World's answers about a scene: answers() of its library and its plugins (worldForm), with the words written above. A
+ *  plugin's rules and the weather are checked by the plugin's own schema, a socket takes one connection, and a role
+ *  played is a group, until the form has them as components and conditions. */
+const app = {
+  ...answers(worldForm.library, worldForm.plugins.map(plugin => ({ ...WRITTEN[plugin.id], ...plugin }))),
+  once: () => true,
+  condition: (name: string, value: Value) => name === 'weather' ? checks('weather', value) : 'no plugin here knows this condition',
+  rules: (plugin: string, value: Settings) => checks(plugin, value),
+  role: (id: string) => id.startsWith('group:'),
+}
 
 describe('every prepared scene', () => {
   test('there are nineteen', () => expect(files).toHaveLength(19))
@@ -77,10 +73,13 @@ describe('every prepared scene', () => {
   })
 })
 
-test('the check is awake: an unknown thing, port, setting, order or weather is a fault', () => {
+test('the check is awake: an unknown thing, port, setting, order or weather is a fault, and so is a plant\'s word its loops do not have', () => {
+  expect(app.findings).toEqual([])
   const { arranged: scene } = read('halden-power-complex.scene.json'), codes = (x: object) => [...new Set(faults({ ...scene, ...x }, app).map(f => f.code))], [id, plant] = Object.entries(scene.parts!).find(([, p]) => p.is === PLANT.is)!
   const other = (t: object) => codes({ parts: { ...scene.parts, [id]: { ...plant, ...t } } })
   expect(other({ is: 'flying-carpet' })).toContain('no-such-component'); expect(other({ set: { start: 'pwr.full-power', wings: 2 } })).toEqual(['not-offered']); expect(other({ set: { start: 'asleep' } })).toEqual(['not-allowed'])
+  expect(other({ set: { loops: 7 } })).toEqual(['not-allowed']); expect(other({ set: { loops: 3, 'rcp-c-to-core.leak.areaFraction': 0.1 } })).toEqual([])
+  expect(faults({ ...scene, parts: { ...scene.parts, [id]: { ...plant, set: { loops: 2, 'rcp-c-to-core.leak.areaFraction': 0.1 } } } }, app).map(f => f.text)).toEqual([`parts.${id}: a plant of 2 loops has no rcp-c-to-core.leak.areaFraction`])
   expect(codes({ conditions: { ...scene.conditions, weather: 'banana' } })).toEqual(['bad-condition'])
   expect(codes({ connections: Object.fromEntries(Object.entries(scene.connections!).map(([k, c]) => [k, { ...c, b: { ...c.b, port: 'cellar' } }])) })).toContain('no-port')
   expect(codes({ events: { e: { at: 1, do: [{ tell: 'fly', to: id }] } } })).toEqual(['cannot-be-told'])

@@ -23,6 +23,7 @@ import { processPlantRecordingProfiles, recordedPlantVariables } from './recordi
 import { processPlantObservationCapabilityIds } from './observation/query.ts'
 import { processPlantSimAdapterId } from './sim/constants.ts'
 import { processPlantPackView } from './ui-pack.ts'
+import { processPlantAnswers } from './form-answers.ts'
 import { describeProcessPlantPhysicalTargets } from './physical-targets.ts'
 import { processPlantWorkspaceCapabilities } from './workspace-capabilities.ts'
 
@@ -125,6 +126,7 @@ export const processPlantPack: WorldPack = {
   inspectionReferences: () => [],
   ...processPlantPackView,
   scenarioConfigSchema: processPlantPackConfigSchema,
+  answers: processPlantAnswers,
   workspaceCapabilities: processPlantWorkspaceCapabilities,
   physicalTargets: describeProcessPlantPhysicalTargets,
   authoring: {

@@ -137,9 +137,9 @@ describe('the Run\'s observed assets (E2 item 1)', () => {
   test('a Pack observes where its descriptor declares the observation contribution: the plant, the grid and the weather do, dispatch does not', async () => {
     const { processPlantPackView } = await import('../src/packs/process-plant/ui-pack.ts')
     const { electricGridPackView } = await import('../src/packs/electric-grid/ui-pack.ts')
-    const { weatherPack } = await import('../src/packs/weather/pack.ts')
+    const { weatherPackView } = await import('../src/packs/weather/ui-pack.ts')
     const { einsatzPackView } = await import('../src/packs/einsatz/ui-pack.ts')
-    expect([processPlantPackView, electricGridPackView, weatherPack, einsatzPackView].map(pack => packObserves(pack.descriptor))).toEqual([true, true, true, false])
+    expect([processPlantPackView, electricGridPackView, weatherPackView, einsatzPackView].map(pack => packObserves(pack.descriptor))).toEqual([true, true, true, false])
   })
 
   test('are listed in rail order, then those the rail does not list, never one whose Pack does not observe', () => {
