@@ -77,6 +77,8 @@ test('published guide operations persist honest learning evidence, restore it, a
   const refused = await call('guide.advance', { attemptId: second.attemptId, expectedRevision: second.revision, recipient, action: 'next' })
   expect(refused.body.error.code).toBe('guide_condition_unmet')
   await registry.advanceExecution(runtime.id, { minutes: 0.02 })
+  // An advance runs on after it is started: the copy below is of the scene where the advance ends.
+  for (let attempt = 0; attempt < 400 && (await registry.executionStatus(runtime.id)).acceleration?.status === 'running'; attempt += 1) await Bun.sleep(25)
   const finish = await call('guide.advance', { attemptId: second.attemptId, expectedRevision: second.revision, recipient, action: 'next' })
   const completed = guideReadingSchema.parse(finish.body.result)
   expect(completed.status).toBe('completed')
