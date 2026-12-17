@@ -220,6 +220,11 @@ walls = { holds = "thing", list = true, label = "Its walls" } # things of the sc
 `holds` is one of number, text, truth, thing, component (its name) and table. A table is read and checked by the plugin whose word it is; use one
 only when the plain kinds do not do. A plugin may add words of its own to a component (a side, a lamp); one word has one owner.
 
+A pointer may name a **view** of the thing it points at (`{ to = "desk-a", view = "S_screen" }`): one of its component's frames.
+A component whose views are another program's says `views = "open"` beside its label (another scene, a web page: what a
+screen shows of it is a view of that scene or page), and a pointer may then name any view of it. A type based on it is open
+too. Another word there opens nothing, and the check says so.
+
 A program reads its components one way: `answers(read([roots]), plugins)` (`src/answers.ts`) gives what a scene is checked
 with (`faults`) and brought to today with (`today`). A plugin adds its words to a component's settings and owns conditions
 of a scene, each written as a setting is; it judges a thing's settings taken together, says what a thing, or the plugin
@@ -298,7 +303,8 @@ offers. A release takes the place of a component of its name in the roots (what 
 it reaches is shared with the library when the library holds it as frozen, and is read from the release otherwise. A
 release is not read, and a finding says why, when its id is not a release's, when two releases have one id (the first is
 read), or when it froze a type or a unit otherwise than the library holds it. A release freezes what a type offers
-(`[offers]`) with the rest, so a component read from a release offers what the library's copy offers.
+(`[offers]`) and whether its views are open with the rest, so a component read from a release offers what the library's
+copy offers.
 
 ```
 bun cli.ts release desk-station --lib core     # its digest, its lock and its files; refused on an error

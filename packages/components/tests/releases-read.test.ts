@@ -5,7 +5,7 @@ import { expect, test } from 'bun:test'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { answers, body, faults, offers, read, release, resolve, type Release, type Scene } from '../src/index.ts'
+import { answers, body, check, faults, offers, read, release, resolve, type Release, type Scene } from '../src/index.ts'
 
 const corpus = join(import.meta.dir, '..', 'fixtures', 'corpus', '23-release')
 const root = (name: string) => join(corpus, name)
@@ -52,6 +52,29 @@ test('a component read from its release offers what the library\'s copy offers, 
   for (const id of ['desk', 'long-desk']) expect([id, settings(installed, id)]).toEqual([id, settings(lib, id)])
   // frozen again, each is what was frozen
   for (const id of ['desk', 'long-desk']) expect(release(installed, id, { id })).toEqual(release(lib, id, { id }))
+})
+test('open views: a pointer may name any view of a component that says so, or of a type based on it, as read and as released', () => {
+  const at = mkdtempSync(join(tmpdir(), 'views-')), write = (id: string, text: string) => { mkdirSync(join(at, id)); writeFileSync(join(at, id, 'component.toml'), text) }
+  const origin = '[origin]\nmade = "agent"\nclass = "invented"\nevidence = "a test"\n'
+  write('feed', `label = "Feed"\nviews = "open"\n${origin}`)
+  write('camera-feed', `label = "Camera feed"\nis = "feed"\n${origin}`)
+  write('screen', `label = "Screen"\n${origin}[frames.S_screen]\n[offers]\nshows = { holds = "thing" }\n`)
+  write('odd', `label = "Odd"\nviews = "all"\n${origin}`)
+  const lib = read([at]), ids = ['feed', 'camera-feed', 'screen']
+  // another word is read, opens nothing and is a fault of the check, as the other sections' are
+  expect(lib.findings).toEqual([])
+  const said = (id: string) => check(lib, id).filter(f => f.text.includes('views')).map(f => f.code + ' ' + f.text)
+  expect(['odd', ...ids].map(said)).toEqual([['bad-shape views is "open", or left out: its frames are its views'], [], [], []])
+  expect(answers(lib).views!('odd')).toEqual([])
+  const installed = read([], ids.map(id => release(lib, id, { id }) as Release))
+  expect(installed.findings).toEqual([])
+  for (const l of [lib, installed]) {
+    const app = answers(l), shown = (is: string, view: string) => faults(scene({ wall: { is: 'screen', set: { shows: { to: 'it', view } } }, it: { is } }), app).map(f => f.code)
+    expect(ids.map(id => app.views!(id))).toEqual([undefined, undefined, ['S_screen']])
+    expect([shown('feed', 'dashboard'), shown('camera-feed', 'map'), shown('screen', 'S_screen'), shown('screen', 'dashboard')]).toEqual([[], [], [], ['no-view']])
+  }
+  // frozen again, each is what was frozen
+  for (const id of ids) expect(release(installed, id, { id })).toEqual(release(lib, id, { id }))
 })
 test('a release id is a component\'s name and an edition; an id two releases have is read once', () => {
   const seat = of('core', 'seat', 'seat'), named = (id: string) => ({ ...seat, id })

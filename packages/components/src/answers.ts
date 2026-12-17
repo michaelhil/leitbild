@@ -63,6 +63,8 @@ export function answers(library: Library, given: readonly Plugin[] = []): Answer
   const plugin = (p: Plugin) => `the plugin ${p.id}`
   /** The roles of a component and its bases. */
   const roles = (is: string): string[] => { const c = comp(is); return c ? [...new Set(lineage(library, c).flatMap(x => x.roles))] : [] }
+  /** Whether a component, or a base of it, says views = "open": a pointer may name any view of it. */
+  const open = (c: Comp) => lineage(library, c).some(x => x.more.some(m => m.views === 'open'))
   for (const [id, c] of library.comps) {
     const j = joined({ [id]: offers(library, c, of(c).frames).settings, ...Object.fromEntries(plugins.map(p => [plugin(p), p.words?.(id, roles(id)) ?? {}])) })
     settings.set(id, j.settings); findings.push(...j.findings)
@@ -72,7 +74,7 @@ export function answers(library: Library, given: readonly Plugin[] = []): Answer
   return {
     findings,
     offer: is => { const c = comp(is); return c && offer(of(c)) },
-    views: is => { const c = comp(is); return c && Object.keys(of(c).frames) },
+    views: is => { const c = comp(is); return c && !open(c) ? Object.keys(of(c).frames) : undefined },
     names: is => { const c = named(is); return c && names(library, c) },
     settings: is => settings.get(is),
     whole: (is, set) => plugins.map(p => p.whole?.(is, set, roles(is))).find(why => !!why),

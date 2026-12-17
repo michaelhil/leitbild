@@ -1,5 +1,7 @@
 # Another scene, shown on a screen of this one: a scene of a program, live, as that program plays it.
 label = "Another scene"
+# what a screen shows of it is a view of that program's own: any is taken
+views = "open"
 
 [origin]
 made = "agent"

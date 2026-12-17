@@ -69,7 +69,8 @@ export interface Scene {
 export interface Answers {
   /** What a component offers in places and sockets; undefined when there is none of that name. */
   readonly offer?: OfferOf
-  /** Where a component can be looked at or touched, the names a pointer's "view" takes; undefined when nobody knows. */
+  /** Where a component can be looked at or touched, the names a pointer's "view" takes; undefined when nobody knows, and for
+   *  a component whose views are open (`views = "open"`: another program's, as another scene's or a page's are). */
   readonly views?: (is: string) => readonly string[] | undefined
   /** What a component is called today, and all it offers, each with its earlier names; asked by any name it ever had. */
   readonly names?: (is: string) => Names | undefined
