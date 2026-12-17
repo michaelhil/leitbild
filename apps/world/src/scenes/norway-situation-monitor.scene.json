@@ -5,9 +5,11 @@
     "label": "Norway · live situation",
     "about": "Explore Norway's live road cameras, measured road weather, traffic and roadworks, and MET warning areas. Cameras and stations are discovered from current provider catalogues, not a fixed list. Click map symbols and warning polygons to inspect evidence, advice and on-demand images or video.",
     "conditions": {"date": "2026-09-03T00:00:00.000Z"},
-    "parts": {},
-    "rules": {
-      "situation-monitor": {"areas": [], "sources": [{"id": "cameras", "name": "Road cameras", "adapter": "vegvesen", "dataset": "cameras", "intervalSeconds": 300, "retentionHours": 1, "attribution": "Statens vegvesen"}, {"id": "road-weather", "name": "Measured road weather", "adapter": "vegvesen", "dataset": "road-weather", "intervalSeconds": 600, "retentionHours": 2, "attribution": "Statens vegvesen"}, {"id": "traffic", "name": "Traffic and roadworks", "adapter": "vegvesen", "dataset": "traffic", "intervalSeconds": 300, "retentionHours": 2, "attribution": "Statens vegvesen"}, {"id": "warnings", "name": "Weather warnings", "adapter": "met-alerts", "intervalSeconds": 600, "retentionHours": 2, "attribution": "MET Norway"}]}
+    "parts": {
+      "cameras": {"is": "feed", "label": "Road cameras", "set": {"adapter": "vegvesen", "dataset": "cameras", "intervalSeconds": 300, "retentionHours": 1, "attribution": "Statens vegvesen"}},
+      "road-weather": {"is": "feed", "label": "Measured road weather", "set": {"adapter": "vegvesen", "dataset": "road-weather", "intervalSeconds": 600, "retentionHours": 2, "attribution": "Statens vegvesen"}},
+      "traffic": {"is": "feed", "label": "Traffic and roadworks", "set": {"adapter": "vegvesen", "dataset": "traffic", "intervalSeconds": 300, "retentionHours": 2, "attribution": "Statens vegvesen"}},
+      "warnings": {"is": "feed", "label": "Weather warnings", "set": {"adapter": "met-alerts", "intervalSeconds": 600, "retentionHours": 2, "attribution": "MET Norway"}}
     },
     "opens": {"lon": 13, "lat": 64.5, "zoom": 4}
   },

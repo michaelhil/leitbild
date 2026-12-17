@@ -1,3 +1,4 @@
 [roles.dispatch-unit]
 [roles.call]
 [roles.group]
+[roles.load-class]

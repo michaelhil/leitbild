@@ -1,0 +1,10 @@
+# A feed the situation monitor reads: a public source of reports, measurements or pictures (a news feed, road cameras, a
+# forecast), fetched at its interval and kept for its retention. What it reads and how is set in a scene, in the
+# monitor's words.
+label = "Feed"
+roles = ["feed"]
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "What a feed is, as the situation monitor reads it; it states no value of a real source."

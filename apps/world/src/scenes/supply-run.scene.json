@@ -4,7 +4,10 @@
     "id": "supply-run",
     "label": "Supply run",
     "about": "A fictional 30-minute logistics exercise in Halden: keep kitchens, shelters, a clinic and a pumping station supplied from two depots, Tosterød in the west and Brekke in the east, with trucks of different payloads. A routine request needs a truck of at least 500 kg and an urgent bulk request a heavy truck of at least 1,000 kg; only Truck 2 and Truck 4 are heavy. Truck 2 joins at 2 minutes, the 300 kg Truck 1 is upgraded to 600 kg at 3 and a hired 700 kg Truck 5 joins at 5½. Three choices matter: divert Truck 2 from a routine request to the pumping station; give the scout camp and the farm shop to Truck 3 in one plan, so Truck 4 stays home for the clinic; and add the guest harbour after a busy truck's current job rather than send Truck 4 across town. Places and requests are invented for the exercise. How to play: tap a request, then Send to send the suggested truck. Or tap a truck, then tap a highlighted request on the map. For two requests in one plan, tap Truck 3 and R-5, then tap R-6 and choose Add to plan. The arrows beside queued stops change their order.",
-    "conditions": {"date": "2026-09-03T08:00:00.000Z"},
+    "conditions": {
+      "date": "2026-09-03T08:00:00.000Z",
+      "priorities": [{"id": "P1", "label": "Urgent", "code": "P1"}, {"id": "P2", "label": "Routine", "code": "P2"}]
+    },
     "parts": {
       "site:brekke-depot": {"is": "depot", "label": "Brekke depot", "at": {"lon": 11.3944, "lat": 59.1229}},
       "site:tosterod-depot": {"is": "depot", "label": "Tosterød depot", "at": {"lon": 11.3531, "lat": 59.1439}},
@@ -40,9 +43,6 @@
       "allotments-request": {"at": 1470, "label": "The allotments ask for supplies", "do": [{"add": {"allotments-request": {"is": "supply", "label": "R-13 Allotments", "at": {"lon": 11.3681, "lat": 59.1266}}}}]},
       "bus-depot-request": {"at": 1620, "label": "The bus depot asks for supplies", "do": [{"add": {"bus-depot-request": {"is": "supply", "label": "R-14 Bus depot", "at": {"lon": 11.4094, "lat": 59.1191}}}}]}
     },
-    "rules": {
-      "einsatz": {"lexicon": {"calls": "Supply requests", "units": "Vehicles", "noCalls": "No requests waiting", "close": "Close request", "send": "Send", "on-task": "Unloading"}, "priorities": [{"id": "P1", "label": "Urgent", "code": "P1"}, {"id": "P2", "label": "Routine", "code": "P2"}]}
-    },
     "opens": {"lon": 11.3775, "lat": 59.1315, "zoom": 12.7}
   },
   "told": {
@@ -67,6 +67,9 @@
     "says": [
       {"event": "exercise-end", "at": 1800, "label": "Scheduled request sequence complete", "guidance": {"id": "exercise-end", "title": "End of the exercise", "message": "The authored 30-minute request sequence has ended; deliveries and the simulation may continue. Derive actual urgent-bulk response and maximum waiting times from history, then compare them with the 4-minute and 10-minute objectives. This card does not certify delivery.", "tone": "update"}}
     ],
+    "wording": {
+      "einsatz": {"calls": "Supply requests", "units": "Vehicles", "noCalls": "No requests waiting", "close": "Close request", "send": "Send", "on-task": "Unloading"}
+    },
     "version": 0
   }
 }

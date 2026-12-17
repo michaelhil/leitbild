@@ -67,8 +67,11 @@ test('what nobody offers or knows is a fault, never dropped', () => {
   expect(top({ packs: [] })).toEqual(['unknown-key scene']); expect(top({ format: 'scene/0' })).toEqual(['bad-format format'])
   expect(top({ place: 'here' })).toEqual(['bad-at place']); expect(top({ opens: 'north' })).toEqual(['bad-at opens'])
   for (const date of ['1', 'tomorrow', '2026-10-30', '2026-10-30T04:00:00']) expect(top({ conditions: { date } })).toEqual(['bad-date conditions.date'])
-  expect(top({ conditions: { tide: 1 } })).toEqual(['bad-condition conditions.tide']); expect(top({ rules: { tide: {} } })).toEqual(['bad-rules rules.tide'])
-  expect(top({ roles: { r: { label: 'R', sees: ['red'] } } })).toEqual(['no-side roles.r']); expect(top({ roles: { r: { label: 'R', plays: ['ghost'] } } })).toEqual(['no-role roles.r']); expect(top({ roles: { r: { label: 'R' } } })).toEqual(['bad-shape roles.r'])
+  expect(top({ conditions: { tide: 1 } })).toEqual(['bad-condition conditions.tide']); expect(top({ rules: { tide: {} } })).toEqual(['unknown-key scene'])
+  // a side fights other sides of the scene
+  expect(top({ sides: { blue: { label: 'Blue', colour: '#2563eb', hostile: ['green'] } } })).toEqual(['no-side sides.blue'])
+  expect(top({ sides: { blue: { label: 'Blue', colour: '#2563eb', hostile: ['blue'] } } })).toEqual(['no-side sides.blue'])
+  expect(top({ roles: { r: { label: 'R', sees: ['green'] } } })).toEqual(['no-side roles.r']); expect(top({ roles: { r: { label: 'R', plays: ['ghost'] } } })).toEqual(['no-role roles.r']); expect(top({ roles: { r: { label: 'R' } } })).toEqual(['bad-shape roles.r'])
   const line = halden.connections!.line!
   expect(top({ connections: { c: { ...line, b: { part: 'gird', port: 'in' } } } })).toEqual(['no-part connections.c'])
   expect(top({ connections: { line, again: { a: { part: 'desk', port: 'power#1' }, b: { part: 'grid', port: 'in' } } } })).toEqual(['socket-taken connections.again'])

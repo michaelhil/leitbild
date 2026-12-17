@@ -27,11 +27,12 @@ export interface Kept { readonly is: string; readonly label?: string; readonly s
 /** "sees": everything, or the sides it names. "plays": it is several roles, or things a person may play (a crew), under one
  *  name, for one person who plays them all. */
 export interface Role { readonly label: string; readonly class?: string; readonly sees?: 'all' | readonly string[]; readonly plays?: readonly string[] }
-export interface Side { readonly label: string; readonly colour: string }
+/** "hostile": the other sides it fights. */
+export interface Side { readonly label: string; readonly colour: string; readonly hostile?: readonly string[] }
 /** What changes of a thing; a setting that becomes null is the component's own again. */
 export interface Alteration { readonly label?: string; readonly at?: At | Earth; readonly set?: Settings }
 /** The named tables of a scene beside its things. */
-export type Section = 'conditions' | 'connections' | 'types' | 'roles' | 'sides' | 'events' | 'rules'
+export type Section = 'conditions' | 'connections' | 'types' | 'roles' | 'sides' | 'events'
 /** A change of a scene, the same whether a person makes it or an event. In "write", null takes a name out. */
 export type Edit =
   | { readonly add: Things; readonly in?: string }
@@ -60,8 +61,6 @@ export interface Scene {
   readonly roles?: Readonly<Record<string, Role>>
   readonly sides?: Readonly<Record<string, Side>>
   readonly events?: Readonly<Record<string, Happening>>
-  /** A plugin's own rules for this scene. A plugin named here is in the scene, with or without a thing of its own. */
-  readonly rules?: Readonly<Record<string, Settings>>
   /** The first look at the map. */
   readonly opens?: { readonly lon: number; readonly lat: number; readonly zoom: number }
 }
@@ -87,9 +86,8 @@ export interface Answers {
   readonly tells?: (is: string) => readonly string[] | undefined
   /** What a plugin itself can be told: an event's "tell" that names it by "by". */
   readonly pluginTells?: (id: string) => readonly string[] | undefined
-  /** What is wrong with a condition, or with a plugin's rules; undefined when nothing is. */
+  /** What is wrong with a condition; undefined when nothing is. */
   readonly condition?: (name: string, value: Value) => string | undefined
-  readonly rules?: (plugin: string, value: Settings) => string | undefined
   /** Whether a person may play a thing of this component, as a role plays another: a crew that commands units, say. */
   readonly role?: (is: string) => boolean
 }
@@ -143,7 +141,7 @@ export function things(scene: Pick<Scene, 'parts' | 'types'> & { id?: string }, 
   return enter(scene, '', scene.id === undefined ? [] : [scene.id])
 }
 
-const WORDS = ['format', 'id', 'label', 'about', 'from', 'place', 'conditions', 'parts', 'connections', 'types', 'roles', 'sides', 'events', 'rules', 'opens']
+const WORDS = ['format', 'id', 'label', 'about', 'from', 'place', 'conditions', 'parts', 'connections', 'types', 'roles', 'sides', 'events', 'opens']
 const THING = ['is', 'label', 'at', 'set', 'parts'], DATE = /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$/
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
@@ -226,7 +224,11 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
     if (app.offer?.(id)) add('same-name', where, 'there is a component of this name; a kept setting has its own')
     exists(k.is, where); settings(k.is, k.set, where)
   })
-  named('sides', (_, x, where) => { words(x, ['label', 'colour'], where); if (!str(x.label) || !str(x.colour)) add('bad-shape', where, 'a side has a label and a colour') })
+  named('sides', (id, x, where) => {
+    words(x, ['label', 'colour', 'hostile'], where)
+    if (!str(x.label) || !str(x.colour)) add('bad-shape', where, 'a side has a label and a colour')
+    if (x.hostile !== undefined && !(Array.isArray(x.hostile) && x.hostile.every((s: unknown) => str(s) && s !== id && isObj(raw.sides) && has(raw.sides, s)))) add('no-side', where, 'hostile is a list of other sides of this scene')
+  })
   const sides = isObj(raw.sides) ? raw.sides : {}, roles = isObj(raw.roles) ? raw.roles : {}
   // A role plays other roles of the scene, or things a person may play.
   const played = (r: string) => { const is = there.get(r); return is !== undefined && (!app.role || app.role(component(is))) }
@@ -237,7 +239,6 @@ export function faults(raw: unknown, app: Answers = {}, done: readonly string[] 
     if (x.sees !== undefined && x.sees !== 'all' && !(Array.isArray(x.sees) && x.sees.every((s: unknown) => str(s) && has(sides, s)))) add('no-side', where, 'sees is "all" or a list of sides of this scene')
     if (x.plays !== undefined && !(Array.isArray(x.plays) && x.plays.length && x.plays.every((r: unknown) => str(r) && r !== id && (has(roles, r) || played(r))))) add('no-role', where, 'plays is a list of other roles, or of things a person may play')
   })
-  named('rules', (id, x, where) => { points(x, where); const wrong = app.rules?.(id, x as Settings); if (wrong) add('bad-rules', where, wrong) })
   // A thing an event brings may be told something by a later one, so events are read in the order they happen.
   const events: [string, Record<string, any>][] = []
   named('events', (id, e, where) => {

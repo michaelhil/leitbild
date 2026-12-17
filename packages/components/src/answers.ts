@@ -12,7 +12,7 @@ import { body, type Body } from './sections.ts'
 
 /** What a plugin says of the components it plays and of a scene. Each question it leaves out it has nothing to say to. */
 export interface Plugin {
-  /** Its name, as a scene's rules and an order's "by" name it. */
+  /** Its name, as an order's "by" names it. */
   readonly id: string
   /** The words it adds to the settings of a component (a side, a lamp, what a screen shows); none when undefined. `roles`
    *  are the component's roles and its bases', here and below. */
@@ -79,7 +79,6 @@ export function answers(library: Library, given: readonly Plugin[] = []): Answer
     tells: is => [...new Set(plugins.flatMap(p => p.tells?.(is, roles(is)) ?? []))],
     pluginTells: id => plugins.find(p => p.id === id)?.pluginTells ?? [],
     condition: (name, value) => has(conditions.settings, name) ? misfit(conditions.settings[name]!, value) : 'no plugin here owns this condition',
-    rules: id => ids.has(id) ? undefined : 'there is no plugin of this name here',
     role: is => roles(is).some(r => plugins.some(p => p.roles?.includes(r))),
   }
 }

@@ -177,11 +177,15 @@ export const fixturePack: WorldPack = { inspectionReferences: () => [],
   // Its units, sites and tasks are things of the tests' roles (form-library.ts, the tests' library).
   components: testLibrary,
   plays: { 'fixture-unit': { as: 'unit' }, 'fixture-site': { as: 'site' }, 'fixture-task': { as: 'task' } },
-  // The words of its things are the fields of their items, but those the form says in its own words.
-  answers: { words: (_, roles) => {
-    const of = roles.includes('fixture-unit') ? unitItemSchema : roles.includes('fixture-site') ? siteItemSchema : roles.includes('fixture-task') ? taskItemSchema : undefined
-    return of && wordsOf(of, ['type', 'id', 'label', 'position'])
-  } },
+  // The words of its things are the fields of their items, but those the form says in its own words; what it sets for
+  // the whole scene are conditions in its words.
+  answers: {
+    words: (_, roles) => {
+      const of = roles.includes('fixture-unit') ? unitItemSchema : roles.includes('fixture-site') ? siteItemSchema : roles.includes('fixture-task') ? taskItemSchema : undefined
+      return of && wordsOf(of, ['type', 'id', 'label', 'position'])
+    },
+    conditions: wordsOf(fixtureConfigSchema),
+  },
   runtime: {
     runtimes: [{ id: fixtureRuntimeId, version: '1.0.0', label: 'Local fixture runtime', kind: 'local', clock: 'simulation' }],
     defaultRuntimeId: fixtureRuntimeId,

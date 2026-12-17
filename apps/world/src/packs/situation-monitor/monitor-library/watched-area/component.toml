@@ -1,0 +1,8 @@
+# An area the situation monitor watches: the bounds within which it shows what its feeds report.
+label = "Watched area"
+roles = ["watched-area"]
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "What a watched area is, as the situation monitor shows it; it states no value of a real place."

@@ -6,6 +6,7 @@
     "about": "Four fictional nuclear units at Halden run at full power on a summer night, with nothing scripted to happen. They export about 4.4 GW through one 420 kV switchyard, tied by three circuits each to Hasle and Tegneby, into the same Norwegian grid as the loss-of-offsite-power exercise. A rain shower drifts over the units from the southwest about 15 minutes in; weather is scenery here and does not change the Plants or the Grid. Use it to walk through the plants, the grid and the Assistant, or inject your own fault from a unit's Instructor actions.",
     "conditions": {
       "date": "2026-07-12T04:00:00.000Z",
+      "gridResolution": 7,
       "atmosphere": {
         "airTemperatureC": 15,
         "humidity": 0.75,
@@ -33,7 +34,6 @@
       "halden-unit-3-grid": {"a": {"part": "plant:halden-3", "port": "grid-420kv"}, "b": {"part": "grid:halden-four-unit", "port": "unit-3-420kv"}, "by": "electrical"},
       "halden-unit-4-grid": {"a": {"part": "plant:halden-4", "port": "grid-420kv"}, "b": {"part": "grid:halden-four-unit", "port": "unit-4-420kv"}, "by": "electrical"}
     },
-    "rules": {"weather": {"gridResolution": 7}},
     "opens": {"lon": 11.53, "lat": 59.18, "zoom": 9.5}
   },
   "told": {

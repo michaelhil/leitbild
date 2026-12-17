@@ -2,7 +2,7 @@
 // this: the file is turned into a scene, and the scene into what today's compiler reads. It goes when World reads scenes
 // itself. What the form has no place for is refused, naming it, never dropped: a save that does not come back as it was
 // written is refused (stored.ts, formOf), and tests/scene-form.test.ts holds every prepared scene to that.
-import { behind, lineage, player, resolve, type Act, type Answers, type Happening, type Kept, type Library, type Link, type Plugin, type Role, type Scene, type Settings, type Thing, type Value } from '@shared/components'
+import { behind, lineage, player, resolve, type Act, type Answers, type Happening, type Kept, type Library, type Link, type Plugin, type Role, type Scene, type Thing, type Value } from '@shared/components'
 
 type Raw = Record<string, any>
 /** The texts told about a scene beside its arrangement: what it teaches, what is said when, and what a study of it
@@ -13,6 +13,8 @@ export interface Texts {
   /** What is said at an event; `place` is its place among the event's acts. */
   readonly says?: readonly { readonly event: string; readonly at: number; readonly label?: string; readonly place: number; readonly guidance: Value }[]
   readonly records?: Readonly<Record<string, Value>>
+  /** The words a plugin's pages use in this scene, by plugin: a dispatch desk's "Calls" and "Dispatch". */
+  readonly wording?: Readonly<Record<string, Value>>
 }
 
 /**
@@ -33,9 +35,9 @@ export interface FormGiven {
  *  plant; a weather area and probe; a call; a group. */
 export const PLANT = { is: 'pwr', model: 'process-plant.pwr.reference' }
 export const GRIDS: Record<string, string> = { 'norway-transmission-grid': 'electric-grid.norway.transmission', 'halden-four-unit-grid': 'electric-grid.halden.four-unit' }
-export const BUILDING = 'pwr-full-unit', AREA = 'weather-area', PROBE = 'weather-probe', CALL = 'call', GROUP = 'group', STANDARD = 'pwr.standard'
+export const BUILDING = 'pwr-full-unit', AREA = 'weather-area', PROBE = 'weather-probe', CALL = 'call', GROUP = 'group', LOAD = 'load-class', FEED = 'feed', WATCHED = 'watched-area', STANDARD = 'pwr.standard'
 /** World's plugins whose items are said in words of their own, not as a thing is. */
-const OWN = new Set(['process-plant', 'electric-grid', 'weather', 'einsatz', 'physical-layout'])
+const OWN = new Set(['process-plant', 'electric-grid', 'weather', 'einsatz', 'physical-layout', 'situation-monitor'])
 /** The dispatch plugin's role of a group (packs/einsatz/groups.ts): a scene's role plays the group itself. */
 const GROUP_ROLE = 'group:'
 /** A plant's loops unless it sets them: its component's. */
@@ -93,10 +95,23 @@ function playedComponent(given: FormGiven, plugin: Pick<Plugin, 'id' | 'plays'>,
 }
 
 export function toScene(s: Raw, given: FormGiven): { arranged: Scene; texts: Texts } {
-  const parts: Record<string, Raw> = {}, types: Record<string, Kept> = {}, rules: Record<string, Settings> = {}, records: Record<string, Value> = {}
+  const parts: Record<string, Raw> = {}, types: Record<string, Kept> = {}, records: Record<string, Value> = {}
   const conditions: Raw = { date: s.world.startsAt }, kept = (type: string) => types[type + HERE] ? type + HERE : type
   const pack = (id: string) => s.packs.find((p: Raw) => p.id === id)
-  const { unitTypes = [], taskTemplates = [], groups = [], ...fieldwork } = pack('einsatz')?.config ?? {}
+  // What a plugin sets for the whole scene is a condition in its words (Plugin.conditions). The dispatch plugin's kinds of
+  // unit, call and load are kept settings, its groups things, which sides fight which its sides say, and its page words
+  // are told; the situation monitor's feeds and watched areas are things. Anything else of a plugin's has no place.
+  const said: Readonly<Record<string, readonly string[]>> = { einsatz: ['unitTypes', 'taskTemplates', 'groups', 'loadClasses', 'hostility', 'lexicon'], 'situation-monitor': ['sources', 'areas'] }
+  for (const p of s.packs) {
+    const owned = given.plugins.find(plugin => plugin.id === p.id)?.conditions ?? {}
+    for (const [word, value] of Object.entries(p.config ?? {})) {
+      if (said[p.id]?.includes(word)) continue
+      if (!Object.hasOwn(owned, word)) throw new Error(`${p.id}: its config's ${word} has no place`)
+      conditions[word] = value
+    }
+  }
+  const { unitTypes = [], taskTemplates = [], groups = [], loadClasses = [], hostility = {}, lexicon } = pack('einsatz')?.config ?? {}
+  const keep = (id: string, is: string, kept: Raw) => { const name = id === is ? id + HERE : id; if (types[name] !== undefined) throw new Error(`${id}: two kept settings have this name`); types[name] = kept as Kept }
   // Two things of one name would be one: refused, naming it.
   const place = (id: string, thing: Raw) => { if (parts[id] !== undefined) throw new Error(`${id}: two things have this name`); parts[id] = thing }
   // A group is a thing a person may play; its units point at it.
@@ -106,29 +121,25 @@ export function toScene(s: Raw, given: FormGiven): { arranged: Scene; texts: Tex
   // One of the scene's own is made from the base, dispatch-unit; anything else of it is left out, and so refused (formOf).
   for (const { id, is, label, set } of unitTypes) {
     if (is === undefined) throw new Error(`${id}: a unit type names the library type it is made from (is; "dispatch-unit" for a type of the scene's own) and sets what differs`)
-    if (id !== is || label !== undefined || set !== undefined) types[id === is ? id + HERE : id] = { is, ...(label !== undefined && { label }), ...some('set', set) }
+    if (id !== is || label !== undefined || set !== undefined) keep(id, is, { is, ...(label !== undefined && { label }), ...some('set', set) })
   }
-  for (const { id, label, ...set } of taskTemplates) types[id === CALL ? id + HERE : id] = { is: CALL, label, ...some('set', set) }
-  Object.assign(rules, some('einsatz', fieldwork))
-  // The air and the ground everywhere but in a weather area are conditions of the scene, in the weather plugin's words.
-  const { atmosphere, surface, ...weather } = pack('weather')?.config ?? {}
-  Object.assign(conditions, atmosphere && { atmosphere }, surface && { surface })
-  Object.assign(rules, some('weather', weather), some('situation-monitor', pack('situation-monitor')?.config))
-  // A plugin without a thing of its own is named by its rules, be they empty.
-  for (const p of s.packs) if (!p.items?.length) rules[p.id] ??= {}
+  for (const { id, label, ...set } of taskTemplates) keep(id, CALL, { is: CALL, label, ...some('set', set) })
+  for (const { id, label, ...set } of loadClasses) keep(id, LOAD, { is: LOAD, label, ...some('set', set) })
+  const wording: Record<string, Value> = { ...(lexicon !== undefined && { einsatz: lexicon }) }
+  const { sources = [], areas = [] } = pack('situation-monitor')?.config ?? {}
+  for (const { id, name, ...set } of sources) place(id, { is: FEED, label: name, ...some('set', set) })
+  for (const { id, name, ...set } of areas) place(id, { is: WATCHED, label: name, ...some('set', set) })
   for (const p of s.packs) {
     if (p.recording) records[p.id] = p.recording
     if (p.runtime) throw new Error(`${p.id}: a choice of runtime has no place`)
     const plays = given.plugins.find(plugin => plugin.id === p.id && plugin.plays !== undefined && !OWN.has(plugin.id))
     if (plays !== undefined) {
-      rules[p.id] = p.config ?? {}
       for (const { type, id, label, position, ...set } of p.items ?? []) {
         const placed = Array.isArray(position) && position.length === 2 && position.every(Number.isFinite)
         place(id, { is: playedComponent(given, plays, id, type), label, ...(placed && { at: lonLat(position as [number, number]) }), ...some('set', placed || position === undefined ? set : { position, ...set }) })
       }
       continue
     }
-    if (!['einsatz', 'weather', 'situation-monitor'].includes(p.id) && Object.keys(p.config ?? {}).length) throw new Error(`${p.id}: its config has no place`)
     for (const { type, id, label, ...x } of p.items ?? []) {
       const put = (is: string, at: Raw | undefined, set: Raw) => place(id, { is, label, ...(at && { at }), ...some('set', set) })
       if (type === 'plant') {
@@ -168,12 +179,17 @@ export function toScene(s: Raw, given: FormGiven): { arranged: Scene; texts: Tex
   // Without sides every role sees everything, which the form says.
   const roles = { ...keyed(s.roles?.map((r: Raw) => ({ ...r, sees: r.sees ?? 'all' }))), ...Object.fromEntries((s.rolePresets ?? []).map((r: Raw) => [r.id, { label: r.label, plays: r.roles.map((role: string) => isGroup(role) ? role.slice(GROUP_ROLE.length) : role) }])) }
   const connections: Record<string, Link> = Object.fromEntries((s.connections ?? []).map((c: Raw) => [c.id, { a: { part: c.system.objectId, port: c.system.portId }, b: { part: c.network.objectId, port: c.network.portId }, by: c.type }]))
+  const sides: Record<string, Raw> = keyed(s.sides)
+  for (const [side, foes] of Object.entries(hostility)) {
+    if (sides[side] === undefined) throw new Error(`hostility.${side}: not a side of this scene`)
+    sides[side] = { ...sides[side], hostile: foes }
+  }
   const arranged = {
     format: 'scene/1', id: s.id, label: s.title, ...(s.description && { about: s.description }), conditions, parts,
-    ...some('connections', connections), ...some('types', types), ...some('roles', roles), ...some('sides', keyed(s.sides)),
-    ...some('events', events), ...some('rules', rules), opens: { ...lonLat(s.view.map.center), zoom: s.view.map.zoom },
+    ...some('connections', connections), ...some('types', types), ...some('roles', roles), ...some('sides', sides),
+    ...some('events', events), opens: { ...lonLat(s.view.map.center), zoom: s.view.map.zoom },
   } as unknown as Scene
-  return { arranged, texts: filledTexts({ ...(s.objectives?.length && { objectives: s.objectives }), ...(s.guide && { guide: s.guide }), ...(says.length && { says: says as never }), ...some('records', records) }) }
+  return { arranged, texts: filledTexts({ ...(s.objectives?.length && { objectives: s.objectives }), ...(s.guide && { guide: s.guide }), ...(says.length && { says: says as never }), ...some('records', records), ...some('wording', wording) }) }
 }
 
 /** What a capability does, said of the thing it does it to: a thing comes, its settings change, or it is told something. */
@@ -196,7 +212,7 @@ function toAct({ capabilityId, input }: Raw, name: string, kept: (t: string) => 
 
 /** The scenario a scene came from. A drawing is named by its id; the library gives its release when the scene begins. */
 export function toScenario(scene: Scene, texts: Texts, given: FormGiven): Raw {
-  const packs: Record<string, Raw> = {}, pack = (id: string) => packs[id] ??= { id, items: [] }
+  const packs: Record<string, Raw> = {}, pack = (id: string) => packs[id] ??= { id, items: [] }, config = (id: string): Raw => pack(id).config ??= {}
   const types = scene.types ?? {}, bare = (is: string) => is.endsWith(HERE) ? is.slice(0, -HERE.length) : is
   // Things events bring are played as placed ones are.
   const adds: Record<string, Thing> = Object.assign({}, ...Object.values(scene.events ?? {}).flatMap(e => e.do.flatMap(a => 'add' in a ? [a.add] : [])))
@@ -218,6 +234,8 @@ export function toScenario(scene: Scene, texts: Texts, given: FormGiven): Raw {
     else if (played.as === 'site-layout') layout(id, t, Object.fromEntries(Object.entries(set.joins as Record<string, { to: string }>).map(([k, x]) => [k, x.to])))
     else if (played.as === 'task') put({ type: 'task', template: bare(t.is), position: at(t), ...set })
     else if (played.as === 'group') groups.push({ id, label: t.label, ...set })
+    else if (played.as === 'feed') ((config('situation-monitor').sources ??= []) as Raw[]).push({ id, name: t.label, ...set })
+    else if (played.as === 'watched-area') ((config('situation-monitor').areas ??= []) as Raw[]).push({ id, name: t.label, ...set })
     else if (played.as === 'unit') put({ type: 'unit', unitType: unit(t.is), position: at(t), ...unitWords(set) })
     else throw new Error(`${id}: ${plugin} calls it ${played.as}, which it has no item for`)
     for (const [inner, x] of Object.entries(t.parts ?? {})) layout(inner, x, { unit: id })
@@ -225,16 +243,27 @@ export function toScenario(scene: Scene, texts: Texts, given: FormGiven): Raw {
   const cues = new Map<string, Raw>(), cue = (id: string, at: number, label?: string) => { if (!cues.has(id)) cues.set(id, { id, at: { kind: 'after_scenario_start', seconds: at }, ...(label !== undefined && { title: label }), actions: [] }); return cues.get(id)! }
   for (const [id, e] of Object.entries(scene.events ?? {})) cue(id, e.at, e.label).actions.push(...e.do.map(a => fromAct(a, pluginOf, isCall, unit, bare)))
   for (const x of texts.says ?? []) cue(x.event, x.at, x.label).actions.splice(x.place, 0, { type: 'show_guidance', guidance: x.guidance })
-  const rules = scene.rules as Raw ?? {}, { atmosphere, surface } = scene.conditions as Raw
-  if (atmosphere || surface || rules.weather) pack('weather').config = { ...rules.weather, ...(atmosphere && { atmosphere }), ...(surface && { surface }) }
-  if (rules['situation-monitor']) pack('situation-monitor').config = rules['situation-monitor']
-  for (const id of Object.keys(rules)) pack(id)
-  for (const { id } of given.plugins) if (!OWN.has(id) && rules[id] !== undefined) pack(id).config = rules[id]
-  if (groups.length > 0) pack('einsatz')
+  // A condition goes back to the plugin that owns it; the date is the scene's own.
+  for (const [word, value] of Object.entries(scene.conditions)) {
+    if (word === 'date') continue
+    const owner = given.plugins.find(plugin => plugin.conditions !== undefined && Object.hasOwn(plugin.conditions, word))
+    if (owner === undefined) throw new Error(`conditions.${word}: no plugin here owns it`)
+    config(owner.id)[word] = value
+  }
+  // Which sides fight which, and the dispatch desk's words, are the dispatch plugin's.
+  const hostility = Object.fromEntries(Object.entries(scene.sides ?? {}).flatMap(([id, side]) => side.hostile ? [[id, side.hostile]] : []))
+  const { einsatz: lexicon, ...wording } = texts.wording ?? {}
+  if (Object.keys(wording).length > 0) throw new Error(`wording.${Object.keys(wording)[0]}: no plugin here has page words`)
+  const keptAs = (as: string) => Object.entries(types).filter(([id]) => playedBy(id, id).as === as)
+  if (groups.length > 0 || Object.keys(hostility).length > 0 || lexicon !== undefined || keptAs('load-class').length > 0) pack('einsatz')
   if (packs.einsatz) {
-    // The kept settings of units are its unit types, those of calls its task templates.
-    const own = Object.entries(types).filter(([id]) => playedBy(id, id).as === 'unit').map(([id, k]) => ({ id: bare(id), is: k.is, ...(k.label !== undefined && { label: k.label }), ...some('set', k.set) }))
-    packs.einsatz.config = { ...rules.einsatz, ...(groups.length > 0 && { groups }), unitTypes: [...own, ...[...used].filter(is => !types[is]).map(is => ({ id: is, is }))], taskTemplates: Object.entries(types).filter(([id]) => isCall(id)).map(([id, k]) => ({ id: bare(id), label: k.label, ...k.set as Raw })) }
+    // The kept settings of units are its unit types, those of calls its task templates, those of loads its load classes.
+    const own = keptAs('unit').map(([id, k]) => ({ id: bare(id), is: k.is, ...(k.label !== undefined && { label: k.label }), ...some('set', k.set) }))
+    const listed = (as: string) => keptAs(as).map(([id, k]) => ({ id: bare(id), label: k.label, ...k.set as Raw }))
+    Object.assign(config('einsatz'), {
+      ...(groups.length > 0 && { groups }), ...some('hostility', hostility), ...(lexicon !== undefined && { lexicon }), ...(keptAs('load-class').length > 0 && { loadClasses: listed('load-class') }),
+      unitTypes: [...own, ...[...used].filter(is => !types[is]).map(is => ({ id: is, is }))], taskTemplates: listed('task'),
+    })
   }
   for (const [id, r] of Object.entries(texts.records ?? {})) pack(id).recording = r
   const chosen = (f: (r: Role) => boolean) => Object.fromEntries(Object.entries(scene.roles ?? {}).filter(([, r]) => f(r)))
@@ -243,7 +272,7 @@ export function toScenario(scene: Scene, texts: Texts, given: FormGiven): Raw {
   const seen = (r: Raw): Raw => { if (scene.sides !== undefined || r.sees !== 'all') return r; const { sees: _, ...rest } = r; return rest }
   return {
     id: scene.id, title: scene.label, ...(scene.about && { description: scene.about }), objectives: texts.objectives ?? [],
-    ...some('roles', list(chosen(r => r.plays === undefined)).map(seen)), ...some('rolePresets', list(chosen(r => r.plays !== undefined)).map(({ plays, ...r }) => ({ ...r, roles: plays.map((p: string) => scene.parts[p]?.is === GROUP ? GROUP_ROLE + p : p) }))), ...(scene.sides && { sides: list(scene.sides) }),
+    ...some('roles', list(chosen(r => r.plays === undefined)).map(seen)), ...some('rolePresets', list(chosen(r => r.plays !== undefined)).map(({ plays, ...r }) => ({ ...r, roles: plays.map((p: string) => scene.parts[p]?.is === GROUP ? GROUP_ROLE + p : p) }))), ...(scene.sides && { sides: list(scene.sides).map(({ hostile: _, ...side }) => side) }),
     packs: Object.values(packs), world: { startsAt: scene.conditions.date }, view: { map: { center: [scene.opens!.lon, scene.opens!.lat], zoom: scene.opens!.zoom } },
     ...(scene.connections && { connections: Object.entries(scene.connections).map(([id, c]) => ({ id, type: c.by, system: { objectId: c.a.part, portId: c.a.port }, network: { objectId: c.b.part, portId: c.b.port } })) }),
     ...(cues.size && { timeline: { cues: [...cues.values()].sort((a, b) => a.at.seconds - b.at.seconds) } }), ...(texts.guide ? { guide: texts.guide } : {}),
@@ -260,10 +289,10 @@ function fromAct(a: Act, plugin: (thing: string) => string, isCall: (is: string)
 }
 
 type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json }
-/** Lists whose entries are written one to a line: every part, connection, type, role, side, event and rule, every text
- *  said, step of the guide and record. */
+/** Lists whose entries are written one to a line: every part, connection, type, role, side and event, every text said,
+ *  step of the guide, record and plugin's page words. */
 const ONE_TO_A_LINE = new Set(['arranged.parts', 'arranged.connections', 'arranged.types', 'arranged.roles', 'arranged.sides', 'arranged.events',
-  'arranged.rules', 'told.says', 'told.guide.steps', 'told.records'])
+  'told.says', 'told.guide.steps', 'told.records', 'told.wording'])
 const WIDTH = 120
 const oneLine = (value: Json): string => Array.isArray(value) ? `[${value.map(oneLine).join(', ')}]`
   : value !== null && typeof value === 'object' ? `{${Object.entries(value).map(([key, x]) => `${JSON.stringify(key)}: ${oneLine(x)}`).join(', ')}}`
@@ -278,8 +307,8 @@ const lines = (value: Json, path: string, indent: string, entry: boolean): strin
   const body = entries.map(([key, x]) => `${inner}${Array.isArray(value) ? '' : `${JSON.stringify(key)}: `}${lines(x, Array.isArray(value) ? path : path === '' ? key : `${path}.${key}`, inner, each)}`)
   return Array.isArray(value) ? `[\n${body.join(',\n')}\n${indent}]` : `{\n${body.join(',\n')}\n${indent}}`
 }
-/** A stored scene as people read it: one line to a part, connection, type, role, side, event and rule, to a text said,
- *  a step of the guide and a record; a short value on one line; the rest indented by two; what a text holds unless it
+/** A stored scene as people read it: one line to a part, connection, type, role, side and event, to a text said, a step
+ *  of the guide, a record and a plugin's page words; a short value on one line; the rest indented by two; what a text holds unless it
  *  says otherwise left out (FILLS). Every scene file is written so, by this one writer. */
 export const sceneFileText = (stored: { readonly arranged: unknown; readonly told: object }): string =>
   `${lines(JSON.parse(JSON.stringify({ arranged: stored.arranged, told: eachText(stored.told as Raw, leftOut) })) as Json, '', '', false)}\n`

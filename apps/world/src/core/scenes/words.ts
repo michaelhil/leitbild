@@ -14,6 +14,7 @@ type Json = {
   readonly items?: Json
   readonly prefixItems?: readonly Json[]
   readonly anyOf?: readonly Json[]
+  readonly oneOf?: readonly Json[]
   readonly properties?: Readonly<Record<string, Json>>
 }
 type Plain = string | number | boolean
@@ -38,10 +39,17 @@ const kind = (s: Json): Offered => {
   return { holds: 'table' }
 }
 
+/** The fields of an object, or of each object a union may be. */
+const fields = (s: Json): [string, Json][] => [...Object.entries(s.properties ?? {}), ...(s.oneOf ?? s.anyOf ?? []).flatMap(fields)]
+/** One word said by several kinds of a union: the values of them all, what they agree on, or anything. */
+const merged = (kinds: readonly Offered[]): Offered =>
+  kinds.every(k => k.values !== undefined) ? { values: [...new Set(kinds.flatMap(k => k.values!))] } : kinds.every(k => Bun.deepEquals(k, kinds[0])) ? kinds[0]! : {}
+
 /** The words of a thing: each field of the schema a plugin reads it with, but those the form holds in its own words. */
 export const wordsOf = (schema: z.ZodType, leave: readonly string[] = []): Record<string, Offered> => {
-  const json = z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }) as Json
-  return Object.fromEntries(Object.entries(json.properties ?? {}).filter(([word]) => !leave.includes(word)).map(([word, field]) => [word, kind(field)]))
+  const each = new Map<string, Offered[]>()
+  for (const [word, field] of fields(z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }) as Json)) if (!leave.includes(word)) each.set(word, [...each.get(word) ?? [], kind(field)])
+  return Object.fromEntries([...each].map(([word, kinds]) => [word, merged(kinds)]))
 }
 
 /** A plugin's commands, each by its name after the plugin's (`world.<plugin>.`) and with the words of its input. */

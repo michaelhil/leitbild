@@ -64,7 +64,6 @@ test('a scene is checked with them', () => {
     },
     roles: { driver: { label: 'Driver', sees: 'all' }, both: { label: 'Driver and crew', plays: ['driver', 'crew-1'] } },
     events: { start: { at: 10, do: [{ tell: 'go', to: 'truck-1' }, { tell: 'close-road', by: 'yard' }] } },
-    rules: { yard: {} },
   }
   const codes = (x: object) => faults({ ...scene, ...x }, app).map(f => f.code + ' ' + f.where)
   expect(codes({})).toEqual([])
@@ -75,7 +74,6 @@ test('a scene is checked with them', () => {
   expect(thing('x', { is: 'sofa' })).toEqual(['no-such-component parts.x'])
   expect(thing('board', { is: 'board', set: { left: { to: 'desk-1', view: 'S_middle' } } })).toEqual(['no-view parts.board.set'])
   expect(codes({ conditions: { fog: 1, weather: 3 } })).toEqual(['bad-condition conditions.fog', 'bad-condition conditions.weather'])
-  expect(codes({ rules: { nobody: {} } })).toEqual(['bad-rules rules.nobody'])
   // a role plays other roles, or things a person may play: a crew, not a truck
   expect(codes({ roles: { ...scene.roles, two: { label: 'Two', plays: ['pilot'] } } })).toEqual(['no-role roles.two'])
   expect(codes({ roles: { ...scene.roles, two: { label: 'Two', plays: ['truck-1'] } } })).toEqual(['no-role roles.two'])

@@ -1,0 +1,9 @@
+# A kind of load that dispatch units carry away from a call and hand over at a site: a patient of one urgency, a pallet.
+# A scene keeps its own kinds as settings of this one; unit types name those they carry and receive.
+label = "Kind of load"
+roles = ["load-class"]
+
+[origin]
+made = "agent"
+class = "decided"
+evidence = "What a kind of load is, as the dispatch plugin plays it; it states no value of a real load."

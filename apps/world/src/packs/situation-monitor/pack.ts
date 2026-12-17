@@ -1,4 +1,6 @@
+import { join } from 'node:path'
 import type { WorldPack } from '../../core/packs/protocol.ts'
+import { situationMonitorAnswers } from './form-answers.ts'
 import { situationConfigSchema } from './model.ts'
 import { situationMonitorPackView } from './ui-pack.ts'
 
@@ -9,6 +11,10 @@ export const situationMonitorPack: WorldPack = {
   presentation: situationMonitorPackView.presentation,
   ui: situationMonitorPackView.ui!,
   scenarioConfigSchema: situationConfigSchema,
+  // Its feeds and watched areas are things of a scene, of the components it brings.
+  components: [join(import.meta.dir, 'monitor-library')],
+  plays: { feed: { as: 'feed' }, 'watched-area': { as: 'watched-area' } },
+  answers: situationMonitorAnswers,
   authoring: {
     configuration: {
       beforeStart: "Configure bounded sources and watched areas; this Pack has no OperationalObject item types. world.situation-monitor.adapters explains supported formats and mapping. Sources may be disabled for an offline scenario. intervalSeconds is wall-clock acquisition cadence (60–86400); retentionHours is wall-clock evidence retention (1–168). Coordinates/bounds use longitude then latitude.",

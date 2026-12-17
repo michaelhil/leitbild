@@ -4,7 +4,14 @@
     "id": "halden-border-human-red",
     "label": "Halden border — Red played by a person",
     "about": "Halden border for two sides: Blue runs civil dispatch and the defence of Objective KNUT while a second player commands Red, whose recce and four tanks start on the border road, with more crossing at 15 and 23:30 minutes. Red gets a new call every few minutes (scout, probe, take the Tistedal heights, attack KNUT) and decides which to follow and when to strike; it sees Blue only through its own recces and tanks, as Blue sees Red only through its observation post and recces. Blue's calls follow the same timeline as the scripted exercise. A fictional exercise around Halden with no national markings: calls, forces and numbers are authored for play, not claims about real services or armed forces. How to play: Blue picks \"Blue (one person)\" or splits \"Civil desks\" and \"Blue military\", and Red picks \"Red commander\" on another iPad; the role chip reopens the groups dialog. Tap a call to see its suggested units, then tap Dispatch. Or tap one of your units, then tap a highlighted destination. If it already has a plan, choose Replace current target or Add to plan.",
-    "conditions": {"date": "2026-09-03T08:00:00.000Z"},
+    "conditions": {
+      "date": "2026-09-03T08:00:00.000Z",
+      "priorities": [
+        {"id": "P1", "label": "Acute", "code": "P1"},
+        {"id": "P2", "label": "Urgent", "code": "P2"},
+        {"id": "P3", "label": "Minor", "code": "P3"}
+      ]
+    },
     "parts": {
       "ems": {"is": "group", "label": "EMS", "set": {"category": "Civil", "side": "blue"}},
       "police": {"is": "group", "label": "Police", "set": {"category": "Civil", "side": "blue"}},
@@ -64,7 +71,10 @@
       "attack": {"is": "call", "label": "Attack", "set": {"icon": "swords", "priority": "P1", "requires": [{"provides": "assault", "count": 1, "label": {"one": "tank", "other": "tanks"}}]}},
       "scout": {"is": "call", "label": "Scout", "set": {"icon": "scan-eye", "priority": "P2", "requires": [{"provides": "scout", "count": 1, "label": {"one": "recce", "other": "recces"}}]}},
       "advance": {"is": "call", "label": "Advance", "set": {"icon": "route", "priority": "P2", "requires": [{"provides": "assault", "count": 3, "label": {"one": "tank", "other": "tanks"}}]}},
-      "probe": {"is": "call", "label": "Probe", "set": {"icon": "footprints", "priority": "P2", "requires": [{"provides": "assault", "count": 1, "label": {"one": "tank", "other": "tanks"}}]}}
+      "probe": {"is": "call", "label": "Probe", "set": {"icon": "footprints", "priority": "P2", "requires": [{"provides": "assault", "count": 1, "label": {"one": "tank", "other": "tanks"}}]}},
+      "P1": {"is": "load-class", "label": "Acute", "set": {"code": "P1", "noun": {"one": "patient", "other": "patients"}}},
+      "P2": {"is": "load-class", "label": "Urgent", "set": {"code": "P2", "noun": {"one": "patient", "other": "patients"}}},
+      "P3": {"is": "load-class", "label": "Minor", "set": {"code": "P3", "noun": {"one": "patient", "other": "patients"}}}
     },
     "roles": {
       "controller": {"label": "Controller", "class": "controller", "sees": "all"},
@@ -73,7 +83,10 @@
       "blue-military": {"label": "Blue military", "plays": ["blue-recce", "blue-armour"]},
       "red-commander": {"label": "Red commander", "plays": ["red-recce", "red-armour"]}
     },
-    "sides": {"blue": {"label": "Blue", "colour": "#2563eb"}, "red": {"label": "Red", "colour": "#dc2626"}},
+    "sides": {
+      "blue": {"label": "Blue", "colour": "#2563eb", "hostile": ["red"]},
+      "red": {"label": "Red", "colour": "#dc2626", "hostile": ["blue"]}
+    },
     "events": {
       "call-1": {"at": 30, "label": "C-1 Brekke", "do": [{"add": {"call-1": {"is": "medical", "label": "C-1 Brekke", "at": {"lon": 11.375, "lat": 59.118}, "set": {"side": "blue", "loads": {"P2": 1}, "priority": "P2"}}}}]},
       "call-2": {"at": 150, "label": "C-2 Rv21 Tistedal", "do": [{"add": {"call-2": {"is": "accident", "label": "C-2 Rv21 Tistedal", "at": {"lon": 11.43, "lat": 59.127}, "set": {"side": "blue", "loads": {"P2": 1}}}}}]},
@@ -123,9 +136,6 @@
       "screen-heights": {"at": 1590, "label": "Screen the Tistedal heights again", "do": [{"add": {"screen-heights": {"is": "screen", "label": "Screen the Tistedal heights again", "at": {"lon": 11.484, "lat": 59.154}, "set": {"side": "blue"}}}}]},
       "red-hold": {"at": 1590, "label": "Hold the Tistedal heights", "do": [{"add": {"red-hold": {"is": "probe", "label": "Hold the Tistedal heights", "at": {"lon": 11.4775, "lat": 59.1525}, "set": {"side": "red"}}}}]}
     },
-    "rules": {
-      "einsatz": {"hostility": {"blue": ["red"], "red": ["blue"]}, "lexicon": {"calls": "Calls", "units": "Units", "tracks": "Contacts", "contact": "Contact", "identified": "Identified", "noCalls": "No calls waiting", "close": "Close call", "send": "Dispatch"}, "priorities": [{"id": "P1", "label": "Acute", "code": "P1"}, {"id": "P2", "label": "Urgent", "code": "P2"}, {"id": "P3", "label": "Minor", "code": "P3"}], "loadClasses": [{"id": "P1", "label": "Acute", "code": "P1", "noun": {"one": "patient", "other": "patients"}}, {"id": "P2", "label": "Urgent", "code": "P2", "noun": {"one": "patient", "other": "patients"}}, {"id": "P3", "label": "Minor", "code": "P3", "noun": {"one": "patient", "other": "patients"}}]}
-    },
     "opens": {"lon": 11.4345, "lat": 59.135, "zoom": 11.5}
   },
   "told": {
@@ -151,6 +161,9 @@
         {"id": "perspective", "title": "Keep the perspective boundary", "instruction": "A role or side change invalidates this guide attempt and its pending cues. Start a fresh compatible attempt in the new picture. Debrief only from permitted observations/history unless acting as the instructor. Continue into the exercise without a guide-generated score.", "completion": {"kind": "acknowledge"}},
         {"id": "explore", "title": "Continue exploring", "instruction": "This guide is finished. The same Run remains available. Pause or stop guidance whenever you wish; those controls do not pause the shared simulation. Copy the Run before trying a different intervention. Acknowledgements record your choice to continue, not a qualification.", "completion": {"kind": "acknowledge"}}
       ]
+    },
+    "wording": {
+      "einsatz": {"calls": "Calls", "units": "Units", "tracks": "Contacts", "contact": "Contact", "identified": "Identified", "noCalls": "No calls waiting", "close": "Close call", "send": "Dispatch"}
     },
     "version": 0
   }

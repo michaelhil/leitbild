@@ -12,7 +12,7 @@ export const quarry: Scene = {
 }
 export const app: Answers = {
   offer: is => LIBRARY[is], once: is => is !== 'board', settings: is => SETTINGS[is], tells: is => TOLD[is] ?? [], pluginTells: id => id === 'weather' ? ['clear-up'] : [], scene: is => is === 'quarry' ? quarry : undefined, role: is => is === 'desk-crew',
-  condition: (name, v) => name === 'light' || (name === 'weather' && typeof v === 'object') ? undefined : 'no plugin here knows this condition', rules: p => p === 'fieldwork' ? undefined : 'no plugin here has this name',
+  condition: (name, v) => name === 'light' || (name === 'weather' && typeof v === 'object') ? undefined : 'no plugin here knows this condition',
 }
 export const halden: Scene = {
   format: 'scene/1', id: 'halden', label: 'Halden', conditions: { date: '2026-10-30T04:00:00Z', weather: { visibilityM: 4500 } },
@@ -26,11 +26,11 @@ export const halden: Scene = {
   },
   types: { 'blue-ambulance': { is: 'ambulance', label: 'Blue ambulance', set: { colour: 'blue', crew: 2 } } },
   connections: { line: { a: { part: 'unit-2', port: 'out' }, b: { part: 'grid', port: 'in' }, by: 'electrical' } },
-  sides: { blue: { label: 'Blue', colour: '#2563eb' } }, roles: { controller: { label: 'Controller', class: 'controller', sees: 'all' }, driver: { label: 'Driver', sees: ['blue'] }, one: { label: 'One person', plays: ['driver', 'ems'] } },
+  sides: { blue: { label: 'Blue', colour: '#2563eb', hostile: ['red'] }, red: { label: 'Red', colour: '#dc2626', hostile: ['blue'] } }, roles: { controller: { label: 'Controller', class: 'controller', sees: 'all' }, driver: { label: 'Driver', sees: ['blue'] }, one: { label: 'One person', plays: ['driver', 'ems'] } },
   events: {
     answer: { at: 60, do: [{ tell: 'drive', to: 'ambulance-1', with: { call: { to: 'c-1' } } }, { alter: { 'c-1': { set: { priority: 'P1' } } } }, { tell: 'clear-up', by: 'weather' }] },
     call: { at: 30, label: 'A call', do: [{ add: { 'c-1': { is: 'call', at: { lon: 11.375, lat: 59.118 } } } }, { tell: 'dig', to: 'quarry/loader-a' }] },
     rain: { at: 300, do: [{ write: { conditions: { weather: { visibilityM: 500 } } } }] },
   },
-  rules: { fieldwork: { priorities: ['P1', 'P2'] } }, opens: { lon: 11.4, lat: 59.1, zoom: 12 },
+  opens: { lon: 11.4, lat: 59.1, zoom: 12 },
 }
