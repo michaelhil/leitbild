@@ -79,7 +79,7 @@ const runWaitAnswerSchema = runWaitResultSchema.extend({
   nextUnavailable: z.string().optional(),
 })
 import { executionAdvanceInputSchema,executionSetInputSchema,runCopyInputSchema,runExecutionStateSchema } from '../simulation-runs/execution.ts'
-import { arrangedDigest, isSceneFormRefusal } from '../scenes/stored.ts'
+import { sceneDigest, isSceneFormRefusal } from '../scenes/stored.ts'
 import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
 import { aiRoleRunRefusal, hiddenInRoleRun, isRoleGateRefusal, roleRequiredRefusal, roleRunOpenCapabilityIds } from '../simulation-runs/role-gates.ts'
 import type { WorldWorkspaceActivity, WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
@@ -277,7 +277,7 @@ const readHistorySamplesInputSchema = recordingSeriesQuerySchema.safeExtend({
   limit: z.number().int().positive().max(10_000).default(500).describe('Raw page size only; not a summary or tool-use limit.'),
 })
 const createScenarioInputSchema = z.object({ source: scenarioDefinitionSchema }).strict()
-const arrangeInputSchema = z.object({ source: scenarioDefinitionSchema, arranged: z.string().regex(/^[a-f0-9]{64}$/) }).strict()
+const arrangeInputSchema = z.object({ source: scenarioDefinitionSchema, seen: z.string().regex(/^[a-f0-9]{64}$/) }).strict()
 const setAgentRestrictionsInputSchema = z.object({
   restrictions: agentRestrictionsSchema,
   expectedRevision: z.number().int().nonnegative(),
@@ -302,7 +302,7 @@ const simulationRunSummarySchema = z.object({
   id: simulationRunIdSchema,
   title: z.string().trim().min(1).max(256),
   scenarioId: z.string().min(1).nullable(),
-  arranged: z.string().regex(/^[a-f0-9]{64}$/).nullable(),
+  digest: z.string().regex(/^[a-f0-9]{64}$/).nullable(),
   createdAt: isoTimestampSchema.nullable(),
   loaded: z.boolean(),
   snapshotSeq: z.number().int().nonnegative().nullable(),
@@ -925,7 +925,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       }
       const scene = { workspaceId: registry.workspaceId, moduleId: WORLD_MODULE_ID, type: 'world.simulation-run', id: runtime.id }
       return json({
-        result: sceneMadeSchema.parse({ scene, title: (await registry.summary(runtime.id)).title, uiPath: runUiPath(registry.workspaceId, runtime.id), arranged: arrangedDigest((await registry.storedScene(runtime.id))!) }),
+        result: sceneMadeSchema.parse({ scene, title: (await registry.summary(runtime.id)).title, uiPath: runUiPath(registry.workspaceId, runtime.id), digest: sceneDigest((await registry.storedScene(runtime.id))!) }),
         createdResources: [scene],
       }, { status: 201 })
     },
@@ -1119,7 +1119,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     descriptor: {
       id: 'world.simulation-run.arrange',
       moduleId: WORLD_MODULE_ID, kind: 'command', scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Arrange the scene', description: 'Replaces the scene\'s arrangement with a Scenario source, over the arrangement whose digest you read (arranged, as world.simulation-run.inspect\'s identity gives it); a scene changed since is refused (scene_changed), and so is another id. The source is validated as world.scenario.create validates it. A scene that has not started (its clock stands where it began) begins again from the new arrangement at once; one that has started plays on as it is, and Reset begins it from the new arrangement. An AI caller arranges what is placed: the scene\'s timeline and guide stay as they are, and a source carrying either is refused.',
+      title: 'Arrange the scene', description: 'Replaces the scene\'s arrangement with a Scenario source, over the record whose digest you read (seen: the digest in world.simulation-run.inspect\'s identity); a scene changed since is refused (scene_changed), and so is another id. The source is validated as world.scenario.create validates it. A scene that has not started (its clock stands where it began: no command has moved it on) begins again from the new arrangement at once (began); one under way plays on as it is, and Reset begins it from the new arrangement. Returns the new digest. An AI caller arranges what is placed: the scene\'s timeline and guide stay as they are, and a source carrying either is refused.',
       risk: 'write', idempotent: false, inputSchema: capabilityJsonSchema(arrangeInputSchema), outputSchema: capabilityJsonSchema(sceneArrangedSchema),
     },
     invoke: async (registry, invocation) => {
@@ -1134,7 +1134,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
         if (current === undefined) return apiError(404, 'simulation_run_not_found', 'The scene is unavailable')
         source = { ...source, ...(current.timeline === undefined ? {} : { timeline: current.timeline }), ...(current.guide === undefined ? {} : { guide: current.guide }) }
       }
-      try { return json({ result: sceneArrangedSchema.parse(await registry.arrange(id, source, input.arranged)) }) }
+      try { return json({ result: sceneArrangedSchema.parse(await registry.arrange(id, source, input.seen)) }) }
       catch (error) {
         if (isSceneFormRefusal(error)) return apiError(422, 'scene_form_refused', error.message)
         if (error instanceof Error && (error as Error & { code?: unknown }).code === 'scene_changed') return apiError(409, 'scene_changed', error.message)

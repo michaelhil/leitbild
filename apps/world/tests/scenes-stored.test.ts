@@ -7,7 +7,7 @@ import { access, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { SimulationRunId } from '../src/core/model/index.ts'
-import { arrangedDigest, arrangementOf, scenePaths, storedSceneOf } from '../src/core/scenes/stored.ts'
+import { sceneDigest, arrangementOf, scenePaths, storedSceneOf } from '../src/core/scenes/stored.ts'
 import type { ScenarioDefinition } from '../src/core/scenarios/definition.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import type { PackRuntimeAdapter } from '../src/simulation/protocol.ts'
@@ -60,7 +60,7 @@ test('another as it stands begins at that moment, and Reset brings it back there
     const from = (await registry.storedScene(other.id))?.arranged.from
     expect([from?.scene, (from?.at ?? 0) >= 60]).toEqual([first.id, true])
     // Saving it unchanged writes nothing: it still begins at that moment.
-    const unchanged = await registry.arrange(other.id, (await registry.arrangement(other.id))!, arrangedDigest((await registry.storedScene(other.id))!))
+    const unchanged = await registry.arrange(other.id, (await registry.arrangement(other.id))!, sceneDigest((await registry.storedScene(other.id))!))
     expect([unchanged.began, (await registry.storedScene(other.id))?.told.version]).toEqual([false, 0])
     await advanced(registry, other.id, 1)
     expect((await registry.reset(other.id)).snapshot().clock?.currentTime).toBe(moment)
@@ -71,10 +71,10 @@ test('arranging a scene that has not started begins it again from the new arrang
   const { registry } = await setup()
   try {
     const made = await registry.create({ source: own, paused: true })
-    const read = arrangedDigest((await registry.storedScene(made.id))!)
+    const read = sceneDigest((await registry.storedScene(made.id))!)
     const arranged = await registry.arrange(made.id, renamed, read)
     expect(arranged).toMatchObject({ began: true })
-    expect(arranged.arranged).toBe(arrangedDigest((await registry.storedScene(made.id))!))
+    expect(arranged.digest).toBe(sceneDigest((await registry.storedScene(made.id))!))
     expect((await registry.storedScene(made.id))?.told.version).toBe(1)
     expect(labelIn(await registry.load(made.id))).toBe('Renamed unit')
   } finally { await registry.shutdown() }
@@ -86,7 +86,7 @@ test('arranging a scene that has started keeps its now; Reset begins it from the
     const made = await registry.create({ source: own, paused: true })
     await advanced(registry, made.id, 1)
     const moved = made.snapshot().clock!.currentTime
-    const arranged = await registry.arrange(made.id, renamed, arrangedDigest((await registry.storedScene(made.id))!))
+    const arranged = await registry.arrange(made.id, renamed, sceneDigest((await registry.storedScene(made.id))!))
     expect(arranged.began).toBe(false)
     const still = await registry.load(made.id)
     expect([still.snapshot().clock?.currentTime, labelIn(still)]).toEqual([moved, own.packs.flatMap(pack => pack.items).find(item => item.id === unitId)!.label])
@@ -98,10 +98,10 @@ test('arranging over a record written since it was read is refused, and so is an
   const { registry } = await setup()
   try {
     const made = await registry.create({ source: own, paused: true })
-    const read = arrangedDigest((await registry.storedScene(made.id))!)
+    const read = sceneDigest((await registry.storedScene(made.id))!)
     await registry.rename(made.id, 'Mine', own.title)
     await expect(registry.arrange(made.id, renamed, read)).rejects.toMatchObject({ code: 'scene_changed' })
-    const now = arrangedDigest((await registry.storedScene(made.id))!)
+    const now = sceneDigest((await registry.storedScene(made.id))!)
     await expect(registry.arrange(made.id, { ...renamed, id: 'another' }, now)).rejects.toThrow('id: a scene keeps its id, own-response')
     expect((await registry.storedScene(made.id))?.arranged.label).toBe('Mine')
   } finally { await registry.shutdown() }
@@ -117,7 +117,7 @@ test('a now saved by an engine of another version begins again from its beginnin
   try {
     const now = await later.load(made.id)
     expect(Date.parse(now.snapshot().clock!.currentTime) - Date.parse(own.world.startsAt)).toBeLessThan(1_000)
-    expect(now.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: 'Begun again: it was saved by other versions of its plugins or engines' })
+    expect(now.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: 'Begun again: what was saved no longer fits this release' })
   } finally { await later.shutdown() }
 })
 
@@ -138,7 +138,7 @@ test('a plant saved with an earlier plant model begins again from its beginning,
   const later = registryIn(dataDir, workspaceId)
   try {
     const now = await later.load(made.id)
-    expect(now.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: 'Begun again: this release cannot take up its saved state' })
+    expect(now.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: 'Begun again: what was saved no longer fits this release' })
   } finally { await later.shutdown() }
 })
 

@@ -101,10 +101,10 @@ describe('a Scenario\'s script is hidden from AI callers (D13)', () => {
     const source = (await scenes.arrangement(run))!
     const { timeline: _timeline, ...placed } = source
     const identity = (await invoke('world.simulation-run.inspect', { actor: 'ai' })).body.result.sections.find((section: { id: string }) => section.id === 'identity')
-    const arranged = identity.data.arranged as string
-    const refused = await invoke('world.simulation-run.arrange', { actor: 'ai', input: { source, arranged } })
+    const seen = identity.data.digest as string
+    const refused = await invoke('world.simulation-run.arrange', { actor: 'ai', input: { source, seen } })
     expect([refused.status, refused.body.error.code]).toEqual([403, 'scenario_script_hidden'])
-    const renamed = await invoke('world.simulation-run.arrange', { actor: 'ai', input: { source: { ...placed, title: 'Plant with a leak' }, arranged } })
+    const renamed = await invoke('world.simulation-run.arrange', { actor: 'ai', input: { source: { ...placed, title: 'Plant with a leak' }, seen } })
     expect(renamed.status).toBe(200)
     expect(await scenes.arrangement(run)).toEqual({ ...source, title: 'Plant with a leak' })
     expect(source.timeline?.cues.map(cue => cue.id)).toEqual(['scripted-leak'])

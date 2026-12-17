@@ -1,6 +1,6 @@
 import { isQueryReadRefusal } from '../../simulation/query-read-policy.ts'
 import { sharedScreensStatus } from '../simulation-runs/shared-screens.ts'
-import { arrangedDigest } from '../scenes/stored.ts'
+import { sceneDigest } from '../scenes/stored.ts'
 import { sourceDocumentPathSchema,sourceRevisionSchema,type AccessContext } from '@leitbild/contracts'
 import { z } from 'zod'
 import { actorIdSchema,clientIdSchema,interactionEndpointSchema,interactionSignalSchema,isSideView,nowIso,objectIdSchema,procedureIdSchema,procedureSourceIdSchema,runRolesOf,simulationRunIdSchema,type CompiledScenario,type InteractionSignal,type RoleSees,type SimulationRunId } from '../model/index.ts'
@@ -280,7 +280,7 @@ const handleSimulationRunApiInner = async (
     const stored = await config.registry.storedScene(simulationRunId)
     const source = await config.registry.arrangement(simulationRunId)
     if (stored === null || source === undefined) return apiError(404, 'simulation_run_not_found', 'simulation run not found')
-    return json({ source, arranged: arrangedDigest(stored) })
+    return json({ source, digest: sceneDigest(stored) })
   }
 
   const simulationRunMatch = pathname.match(/^\/simulation-runs\/([^/]+)$/)

@@ -33,7 +33,7 @@ export const storedSceneSchema = z.custom<StoredScene>().superRefine((value, con
 const beganShape = z.object({
   at: z.string().datetime({ offset: true }),
   compiled: compiledScenarioSchema,
-  arranged: z.string().regex(/^[a-f0-9]{64}$/),
+  digest: z.string().regex(/^[a-f0-9]{64}$/),
   packs: z.array(z.object({ id: z.string().min(1), version: semanticVersionSchema }).strict()),
   engines: z.array(z.object({
     id: z.string().min(1), version: semanticVersionSchema, packId: z.string().min(1), clock: z.enum(['simulation', 'live', 'none']),
@@ -111,8 +111,8 @@ export const arrangementOf = (stored: StoredScene, given: FormGiven): ScenarioDe
 /** The texts told about a scene, without the record's version. */
 export const textsOf = (stored: StoredScene): Texts => { const { version: _, ...texts } = stored.told; return texts }
 
-/** Which arrangement this is: changes when, and only when, what is stored of the scene changes. */
-export const arrangedDigest = (stored: StoredScene): string => createHash('sha256').update(stableJson(stored)).digest('hex')
+/** The stored record's digest: changes when, and only when, what is stored of the scene changes. */
+export const sceneDigest = (stored: StoredScene): string => createHash('sha256').update(stableJson(stored)).digest('hex')
 
 export const compiledScenarioDigest = (scenario: CompiledScenario): string =>
   createHash('sha256').update(JSON.stringify(compiledScenarioSchema.parse(scenario))).digest('hex')

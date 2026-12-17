@@ -376,13 +376,13 @@ describe('Simulation Run registry', () => {
       expect(stored.arranged).toMatchObject({ format: 'scene/1', id: 'test-response', label: responseScenario.title })
       const began = JSON.parse(await readFile(join(folder, 'now', 'began.json'), 'utf8')) as {
         readonly compiled: { readonly id: string }
-        readonly arranged: string
+        readonly digest: string
         readonly epoch: string
         readonly packs: ReadonlyArray<{ readonly id: string; readonly version: string }>
         readonly engines: ReadonlyArray<{ readonly id: string; readonly version: string; readonly clock: string }>
       }
       expect(began.compiled.id).toBe('test-response')
-      expect(began.arranged).toBe((await registry.summary(runtime.id)).arranged!)
+      expect(began.digest).toBe((await registry.summary(runtime.id)).digest!)
       expect(began.epoch).toBe((await registry.sourceEpoch(runtime.id))!)
       expect(began.packs.every(pack => pack.version.length > 0)).toBe(true)
       expect(began.engines.every(engine => engine.version.length > 0)).toBe(true)
@@ -479,7 +479,7 @@ describe('Simulation Run registry', () => {
     expect(known).toEqual([expect.objectContaining({
       id,
       scenarioId: 'test-response',
-      arranged: expect.stringMatching(/^[a-f0-9]{64}$/),
+      digest: expect.stringMatching(/^[a-f0-9]{64}$/),
       createdAt: expect.any(String),
       loaded: false,
       snapshotSeq: expect.any(Number),
@@ -514,15 +514,15 @@ describe('Simulation Run registry', () => {
     expect(await registry.listKnown()).toEqual([expect.objectContaining({
       id,
       scenarioId: null,
-      arranged: null,
+      digest: null,
       loadError: 'This scene has no scene.json',
     })])
     await expect(registry.load(id)).rejects.toThrow(`Simulation Run not found: ${id}`)
   })
 
   // A now that no longer fits begins again from its beginning, and its first event says why (the detail is logged).
-  const begunAgain = (runtime: SimulationRunRuntime, why: string) =>
-    expect(runtime.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: `Begun again: ${why}` })
+  const begunAgain = (runtime: SimulationRunRuntime) =>
+    expect(runtime.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: 'Begun again: what was saved no longer fits this release' })
 
   test('a now whose snapshot cannot be read begins again', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
@@ -533,7 +533,7 @@ describe('Simulation Run registry', () => {
     await firstRegistry.close(id)
     await writeFile(join(simulationRunDir(dataDir, workspaceId, id), 'now', 'snapshot.json'), '{', 'utf8')
 
-    begunAgain(await createRegistry(dataDir, workspaceId).load(id), 'this release cannot take up its saved state')
+    begunAgain(await createRegistry(dataDir, workspaceId).load(id))
   })
 
   test('a scene of one\'s own is listed by its label, without compiling it', async () => {
@@ -567,7 +567,7 @@ describe('Simulation Run registry', () => {
     began.packs[0].version = '99.0.0'
     await writeFile(beganPath, `${JSON.stringify(began, null, 2)}\n`, 'utf8')
 
-    begunAgain(await createRegistry(dataDir, workspaceId).load(id), 'it was saved by other versions of its plugins or engines')
+    begunAgain(await createRegistry(dataDir, workspaceId).load(id))
   })
 
   test('rejects cross-run interaction signals', async () => {
@@ -613,7 +613,7 @@ describe('Simulation Run registry', () => {
       'utf8',
     )
 
-    begunAgain(await createRegistry(dataDir, workspaceId).load(id), 'this release cannot take up its saved state')
+    begunAgain(await createRegistry(dataDir, workspaceId).load(id))
   })
 })
 

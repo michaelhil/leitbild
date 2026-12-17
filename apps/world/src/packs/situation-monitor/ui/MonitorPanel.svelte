@@ -60,11 +60,11 @@
     savingScenario = true; error = ''; notice = ''
     try {
       const response = await fetch(`/api/workspaces/${encodeURIComponent(workspaceId)}/world/simulation-runs/${encodeURIComponent(simulationRunId)}/arrangement`, { cache: 'no-store' })
-      const current = await response.json() as { source?: ScenarioDefinition; arranged?: string; error?: { message?: string } }
-      if (!response.ok || !current.source || !current.arranged) throw new Error(current.error?.message ?? `Request failed: ${response.status}`)
+      const current = await response.json() as { source?: ScenarioDefinition; digest?: string; error?: { message?: string } }
+      if (!response.ok || !current.source || !current.digest) throw new Error(current.error?.message ?? `Request failed: ${response.status}`)
       if (!current.source.packs.some(pack => pack.id === 'situation-monitor')) throw new Error('Situation Monitor is not part of this scene\'s arrangement. Add it in the editor first.')
       const source = { ...current.source, packs: current.source.packs.map(pack => pack.id === 'situation-monitor' ? { ...pack, config: status!.config } : pack) }
-      await invokeWorld('world.simulation-run.arrange', { source, arranged: current.arranged }, { simulationRunId })
+      await invokeWorld('world.simulation-run.arrange', { source, seen: current.digest }, { simulationRunId })
       notice = 'Saved to this scene\'s arrangement: a Reset begins it with these sources.'
     } catch (cause) { error = String(cause) }
     finally { savingScenario = false }

@@ -27,7 +27,7 @@ export interface ConnectedProcessPlants {
  * digest's sorted keys, or any changed model or library default) is refused whole, before any engine starts or any
  * slot is read: the saved values belong to another variable table, and there is no migration (AGENTS.md). The
  * adapter's refuseRestore asks it before any Pack of the Run connects, so no file of the Run is written, and the
- * scene begins again from its beginning and says why (registry.ts, noLongerFits); connect asks again.
+ * scene begins again from its beginning and says why (registry.ts, checkSaved); connect asks again.
  */
 export const refuseCheckpointsOfAnotherModel = (compiled: ReadonlyArray<CompiledProcessPlant>, runtimeState: ProcessPlantRuntimeState | null): void => {
   const changed = compiled.flatMap(plant => {

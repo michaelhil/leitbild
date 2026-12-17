@@ -238,7 +238,7 @@ describe('Physical layout admission and retained scene', () => {
       // The saved now no longer fits (the retired layout is refused): the scene begins again from what it is arranged
       // from, compiled today, and its first event says why.
       expect((await request('GET')).status).toBe(200)
-      expect(registry.get(run.id)!.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: 'Begun again: this release cannot take up its saved state' })
+      expect(registry.get(run.id)!.events()[0]).toMatchObject({ type: 'simulationRun.reset', reason: 'Begun again: what was saved no longer fits this release' })
       expect(revision()).not.toBe('pwr-full-unit-20261030-r9')
       expect((await request('POST', '/reset')).status).toBe(200)
       expect(revision()).not.toBe('pwr-full-unit-20261030-r9')

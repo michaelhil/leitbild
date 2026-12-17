@@ -25,7 +25,7 @@ import type { ScenarioAuthoringCatalog } from '../scenarios/authoring.ts'
 import { scenarioDefinitionSchema, type ScenarioDefinition } from '../scenarios/definition.ts'
 import type { ResolvedScenarioRuntime, ScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
 import { createPreparedScenes, type PreparedScenes } from '../scenes/prepared.ts'
-import { arrangedDigest, arrangementOf, formOf, listStoredScenes, sceneFormRefusal, readBegan, readStoredScene, scenePaths, storedSceneOf, textsOf, writeBegan, writeStoredScene, type Began, type StoredScene } from '../scenes/stored.ts'
+import { sceneDigest, arrangementOf, formOf, listStoredScenes, sceneFormRefusal, readBegan, readStoredScene, scenePaths, storedSceneOf, textsOf, writeBegan, writeStoredScene, type Began, type StoredScene } from '../scenes/stored.ts'
 import { worldWorkspacePaths } from '../workspaces/paths.ts'
 import { createJsonlEventLog } from './event-log.ts'
 import type { SimulationRunRuntimeMetricsSnapshot } from './runtime-metrics.ts'
@@ -64,8 +64,8 @@ export interface SimulationRunSummary {
   readonly title: string
   /** The id its form carries: the prepared scene it was made from, or the arrangement's own. */
   readonly scenarioId: string | null
-  /** Which arrangement is stored (arrangedDigest): changes when, and only when, the stored scene changes. */
-  readonly arranged: string | null
+  /** The stored record's digest (sceneDigest): changes when, and only when, the stored scene changes. */
+  readonly digest: string | null
   /** When its now began: made, or begun again by Reset. */
   readonly createdAt: string | null
   readonly loaded: boolean
@@ -100,23 +100,14 @@ const sceneNameSchema = z.string().trim().min(1).max(256)
 const arrangementKey = (source: ScenarioDefinition): string => createHash('sha256').update(stableJson(source)).digest('hex')
 
 /**
- * A now that no longer fits what is installed (an engine or plugin of another version or set, a saved state a plugin
- * refuses or that is unreadable): its error is marked with a plain reason, so load begins the scene again from its
- * beginning and says why. The reason names no object, since every side of a scene sees a reset; the error's own words
- * go to the log. A recovery marker is no misfit: reopening a scene that carries one is refused (Reset begins it again).
+ * What a scene that begins again because what it saved no longer fits says, as its new now's first event
+ * (simulationRun.reset). One sentence for every cause, naming no object, since every side of a scene sees a reset;
+ * the cause goes to the server log.
  */
-const doesNotFit = Symbol('why the now does not fit')
-const savedByOtherVersions = 'it was saved by other versions of its plugins or engines'
-const stateRefused = 'this release cannot take up its saved state'
-const marked = (error: unknown, why: string): never => {
-  if (error instanceof Error && (error as Error & { code?: unknown }).code === 'simulation_run_recovery_required') throw error
-  throw Object.assign(error instanceof Error ? error : new Error(String(error)), { [doesNotFit]: why })
-}
-const fits = <T>(why: string, work: () => T): T => { try { return work() } catch (error) { return marked(error, why) } }
-const fitsAsync = async <T>(why: string, work: () => Promise<T>): Promise<T> => { try { return await work() } catch (error) { return marked(error, why) } }
-/** Why a now no longer fits, when the error is marked so; undefined for any other failure. */
-const noLongerFits = (error: unknown): string | undefined =>
-  error instanceof Error ? (error as Error & { [doesNotFit]?: string })[doesNotFit] : undefined
+const savedNoLongerFits = 'Begun again: what was saved no longer fits this release'
+/** A recovery marker: reopening a scene that carries one is refused (Reset begins it again). */
+const recoveryRequired = (error: unknown): boolean =>
+  error instanceof Error && (error as Error & { code?: unknown }).code === 'simulation_run_recovery_required'
 /** Where a saved snapshot's clock stands; undefined when there is no snapshot or it cannot be read (such a now goes). */
 const clockIn = async (path: string): Promise<string | undefined> => {
   try { return (JSON.parse(await readFile(path, 'utf8')) as { readonly clock?: { readonly currentTime?: string } }).clock?.currentTime }
@@ -238,13 +229,12 @@ export interface SimulationRunRegistry {
   readonly reset: (id: SimulationRunId) => Promise<SimulationRunRuntime>
   /**
    * Arranges scene `id` anew from `source`, in today's words, over the stored record whose digest the writer read
-   * (`arranged`, arrangedDigest): a record written since is refused (scene_changed), and so is another id. The source is
+   * (`seen`, sceneDigest): a record written since is refused (scene_changed), and so is another id. The source is
    * compiled and held by the form as at making (refused, naming what it cannot hold). A scene made from another as that
-   * one stood begins from its own arrangement from now on. A scene that has not started (its clock stands where it began)
-   * begins again from the new arrangement at once (`began`); one that has started plays on, and Reset begins it from the
-   * new arrangement. Returns the new record's digest.
+   * one stood begins from its own arrangement from now on. A scene that has not started (notStarted) begins again at once
+   * (`began`); one under way plays on. Returns the new record's `digest`.
    */
-  readonly arrange: (id: SimulationRunId, source: unknown, arranged: string) => Promise<{ readonly arranged: string; readonly began: boolean }>
+  readonly arrange: (id: SimulationRunId, source: unknown, seen: string) => Promise<{ readonly digest: string; readonly began: boolean }>
   readonly delete: (id: SimulationRunId) => Promise<boolean>
   /** Names the scene: its label in the form (renameRun). */
   readonly rename: (id: SimulationRunId, name: string | null, expectedTitle: string) => Promise<SimulationRunSummary>
@@ -353,7 +343,7 @@ export const createSimulationRunRegistry = (config: {
   const compiledArrangements = new Map<string, Promise<CompiledScenario>>()
   // Each stored scene as read or last written, and the facts of what its now began from, kept so that a list or a
   // summary does not read the files of every scene each time. Every write here goes through these.
-  const storedScenes = new Map<SimulationRunId, { readonly stored: StoredScene; readonly arranged: string }>()
+  const storedScenes = new Map<SimulationRunId, { readonly stored: StoredScene; readonly digest: string }>()
   const beganFacts = new Map<SimulationRunId, BeganFacts | null>()
   // Where each Run not loaded now stands: as it was when last closed, or as its stored snapshot was first read. A summary
   // or execution read of such a Run answers from here, so a page polling it does not read its snapshot each time.
@@ -585,7 +575,7 @@ export const createSimulationRunRegistry = (config: {
     const known = storedScenes.get(id)
     if (known !== undefined) return known.stored
     const stored = await readStoredScene(pathsOf(id).scene)
-    if (stored !== null) storedScenes.set(id, { stored, arranged: arrangedDigest(stored) })
+    if (stored !== null) storedScenes.set(id, { stored, digest: sceneDigest(stored) })
     return stored
   }
   const sceneOrRefuse = async (id: SimulationRunId): Promise<StoredScene> => {
@@ -595,7 +585,7 @@ export const createSimulationRunRegistry = (config: {
   }
   const writeScene = async (id: SimulationRunId, stored: StoredScene): Promise<void> => {
     await writeStoredScene(pathsOf(id).scene, stored)
-    storedScenes.set(id, { stored, arranged: arrangedDigest(stored) })
+    storedScenes.set(id, { stored, digest: sceneDigest(stored) })
   }
   /** What scene `id`'s now began from, as a summary needs it; null for a scene at its beginning, with no now. */
   const beganOf = async (id: SimulationRunId): Promise<BeganFacts | null> => {
@@ -649,7 +639,7 @@ export const createSimulationRunRegistry = (config: {
     return {
       at: nowIso(),
       compiled,
-      arranged: arrangedDigest(stored),
+      digest: sceneDigest(stored),
       packs: scenarioRuntime.packs.map(pack => ({ id: pack.descriptor.id, version: semanticVersionSchema.parse(pack.descriptor.version) })),
       engines: scenarioRuntime.runtimes.map(runtime => {
         const adapter = adaptersById.get(runtime.runtimeId)
@@ -689,14 +679,15 @@ export const createSimulationRunRegistry = (config: {
     }
     await writeBegan(paths.began, began)
     beganFacts.set(id, factsOf(began))
-    const { reason, fromArrangement: _, ...building } = options
-    try { return await createRuntime({ id, began, scenarioRuntime, ...building, ...(reason === undefined ? {} : { begunAgainBecause: reason }) }) }
+    let saved
+    try { saved = await checkSaved(id, began, scenarioRuntime) }
     catch (error) {
-      const why = noLongerFits(error)
-      if (!fromMoment || why === undefined) throw error
+      if (!fromMoment || recoveryRequired(error)) throw error
       console.warn(`scene ${id}: the moment it was made from no longer fits: ${(error as Error).message}`)
-      return await begin(id, stored, { ...options, fromArrangement: true, reason: `${reason ?? 'Begun again'}; the moment it was made from no longer fits (${why}), so it begins from its arrangement` })
+      return await begin(id, stored, { ...options, fromArrangement: true, reason: savedNoLongerFits })
     }
+    const { reason, fromArrangement: _, ...building } = options
+    return await createRuntime({ id, saved, ...building, ...(reason === undefined ? {} : { begunAgainBecause: reason }) })
   }
 
   /**
@@ -711,11 +702,65 @@ export const createSimulationRunRegistry = (config: {
     return now === undefined || Date.parse(now) === Date.parse(await clockIn(paths.beginsSnapshot) ?? began.compiled.world.startsAt)
   }
 
+  /**
+   * What a now saved, read and checked before any plugin connects or the historian opens, so nothing of the now is
+   * written: the plugins and engines it began with (their set and versions) and what it began from (its retained
+   * objects: a layout since retired, say), both skipped when `given` is a beginning compiled just now; its snapshot,
+   * retained objects and each engine's refuseRestore (a plant's model digest); its event log. A failure here is a now
+   * that no longer fits, and load begins the scene again; a recovery marker is the one exception (reopening refuses it).
+   */
+  const checkSaved = async (id: SimulationRunId, began: Began, given?: ResolvedScenarioRuntime) => {
+    const scenarioRuntime = given ?? resolveBegan(id, began)
+    if (given === undefined) validateRetainedObjects(scenarioRuntime, scenarioRuntime.initialObjects)
+    const paths = pathsOf(id)
+    const eventLog = createJsonlEventLog(paths.events)
+    const snapshotStore = createSimulationRunSnapshotStore({ simulationRunId: id, path: paths.snapshot })
+    const runtimeStateStores = Object.fromEntries(scenarioRuntime.runtimes.map(runtime => [
+      runtime.runtimeId,
+      createJsonRuntimeStateStore({ runtimeId: runtime.runtimeId, path: paths.runtime(runtime.runtimeId) }),
+    ]))
+    let restoredSnapshot
+    try {
+      restoredSnapshot = await snapshotStore.load()
+    } catch (err) {
+      if (err instanceof Error && 'code' in err && err.code === 'simulation_run_recovery_required') throw err
+      throw new Error(`Simulation Run snapshot is unreadable for ${id}: ${unreadableSnapshotMessage(err)}`, { cause: err })
+    }
+    let restoredEvents: ReadonlyArray<SimulationRunEvent> = []
+    let maxEventSeq = 0
+    if (restoredSnapshot?.scenario?.scenarioId !== undefined && restoredSnapshot.scenario.scenarioId !== began.compiled.id) {
+      throw new Error(`Simulation Run snapshot Scenario mismatch for ${id}: expected ${began.compiled.id}, got ${restoredSnapshot.scenario.scenarioId}`)
+    }
+    if (restoredSnapshot) validateRetainedObjects(scenarioRuntime, restoredSnapshot.objects)
+    // A restore any active Pack refuses no longer fits (a connected Pack saves its state when it closes).
+    if (restoredSnapshot) {
+      for (const adapter of config.runtimeAdapters.filter(candidate => scenarioRuntime.runtimes.some(runtime => runtime.runtimeId === candidate.id))) {
+        if (adapter.refuseRestore === undefined) continue
+        adapter.refuseRestore({ objects: restoredSnapshot.objects.filter(object => object.packId === adapter.packId), runtimeState: (await runtimeStateStores[adapter.id]?.load()) ?? null })
+      }
+    }
+    const eventLogBytes = await eventLog.sizeBytes()
+    if (eventLogBytes <= maxRestoredEventHistoryBytes) {
+      restoredEvents = await eventLog.readAll()
+      validateRestoredEvents(id, restoredEvents)
+      maxEventSeq = restoredEvents.at(-1)?.seq ?? 0
+    } else {
+      const lastEvent = await eventLog.readLast()
+      validateRestoredEventTail(id, lastEvent)
+      maxEventSeq = lastEvent?.seq ?? 0
+      console.warn(`simulation run ${id} has a ${eventLogBytes} byte durable event log; restoring current state from snapshot without preloading full event history`)
+    }
+    if (restoredSnapshot && restoredSnapshot.seq < maxEventSeq) {
+      throw new Error(`snapshot sequence ${restoredSnapshot.seq} is behind event log sequence ${maxEventSeq} for ${id}`)
+    }
+    return { scenarioRuntime, eventLog, snapshotStore, runtimeStateStores, restoredSnapshot, restoredEvents, maxEventSeq }
+  }
+
+  /** Wakes scene `id` from what checkSaved read and checked. */
   const createRuntime = async (createConfig: {
     readonly id: SimulationRunId
-    readonly began: Began
+    readonly saved: Awaited<ReturnType<typeof checkSaved>>
     readonly initialSeq?: number
-    readonly scenarioRuntime?: ResolvedScenarioRuntime
     readonly autoPlay?: boolean
     readonly paused?: boolean
     readonly begunAgainBecause?: string
@@ -723,7 +768,7 @@ export const createSimulationRunRegistry = (config: {
     if (shuttingDown) throw new Error('Workspace runtime is closing')
     const id = createConfig.id
     standingRuns.delete(id)
-    const scenarioRuntime = fits(savedByOtherVersions, () => createConfig.scenarioRuntime ?? resolveBegan(id, createConfig.began))
+    const { scenarioRuntime, eventLog, snapshotStore, runtimeStateStores, restoredSnapshot, restoredEvents, maxEventSeq } = createConfig.saved
     const interactionHandlers = scenarioRuntime.packs.flatMap(pack => pack.interactions?.handlers ?? [])
     const interactionHandlerIds = new Set<string>()
     for (const handler of interactionHandlers) {
@@ -731,56 +776,6 @@ export const createSimulationRunRegistry = (config: {
       interactionHandlerIds.add(handler.id)
     }
     const paths = pathsOf(id)
-    const eventLog = createJsonlEventLog(paths.events)
-    const snapshotStore = createSimulationRunSnapshotStore({ simulationRunId: id, path: paths.snapshot })
-    const runtimeStateStores = Object.fromEntries(scenarioRuntime.runtimes.map(runtime => [
-      runtime.runtimeId,
-      createJsonRuntimeStateStore({
-        runtimeId: runtime.runtimeId,
-        path: paths.runtime(runtime.runtimeId),
-      }),
-    ]))
-    // What was saved is read and checked before any Pack connects or the historian opens, so no file of the now is
-    // written: what no longer fits is marked (noLongerFits), and load begins the scene again for it.
-    const { restoredSnapshot, restoredEvents, maxEventSeq } = await fitsAsync(stateRefused, async () => {
-      // What the now began from is saved state too (a layout since retired, say): checked with the rest of it.
-      if (createConfig.scenarioRuntime === undefined) validateRetainedObjects(scenarioRuntime, scenarioRuntime.initialObjects)
-      let restoredSnapshot
-      try {
-        restoredSnapshot = await snapshotStore.load()
-      } catch (err) {
-        if (err instanceof Error && 'code' in err && err.code === 'simulation_run_recovery_required') throw err
-        throw new Error(`Simulation Run snapshot is unreadable for ${id}: ${unreadableSnapshotMessage(err)}`, { cause: err })
-      }
-      let restoredEvents: ReadonlyArray<SimulationRunEvent> = []
-      let maxEventSeq = 0
-      if (restoredSnapshot?.scenario?.scenarioId !== undefined && restoredSnapshot.scenario.scenarioId !== createConfig.began.compiled.id) {
-        throw new Error(`Simulation Run snapshot Scenario mismatch for ${id}: expected ${createConfig.began.compiled.id}, got ${restoredSnapshot.scenario.scenarioId}`)
-      }
-      if (restoredSnapshot) validateRetainedObjects(scenarioRuntime, restoredSnapshot.objects)
-      // A restore any active Pack refuses no longer fits (a connected Pack saves its state when it closes).
-      if (restoredSnapshot) {
-        for (const adapter of config.runtimeAdapters.filter(candidate => scenarioRuntime.runtimes.some(runtime => runtime.runtimeId === candidate.id))) {
-          if (adapter.refuseRestore === undefined) continue
-          adapter.refuseRestore({ objects: restoredSnapshot.objects.filter(object => object.packId === adapter.packId), runtimeState: (await runtimeStateStores[adapter.id]?.load()) ?? null })
-        }
-      }
-      const eventLogBytes = await eventLog.sizeBytes()
-      if (eventLogBytes <= maxRestoredEventHistoryBytes) {
-        restoredEvents = await eventLog.readAll()
-        validateRestoredEvents(id, restoredEvents)
-        maxEventSeq = restoredEvents.at(-1)?.seq ?? 0
-      } else {
-        const lastEvent = await eventLog.readLast()
-        validateRestoredEventTail(id, lastEvent)
-        maxEventSeq = lastEvent?.seq ?? 0
-        console.warn(`simulation run ${id} has a ${eventLogBytes} byte durable event log; restoring current state from snapshot without preloading full event history`)
-      }
-      if (restoredSnapshot && restoredSnapshot.seq < maxEventSeq) {
-        throw new Error(`snapshot sequence ${restoredSnapshot.seq} is behind event log sequence ${maxEventSeq} for ${id}`)
-      }
-      return { restoredSnapshot, restoredEvents, maxEventSeq }
-    })
     const recordingByRuntimeId = Object.fromEntries(scenarioRuntime.scenario.recording.map(selection => {
       const runtime = scenarioRuntime.runtimes.find(candidate => candidate.packId === selection.packId)
       if (!runtime) throw new Error(`recording selection has no active Pack Runtime: ${selection.packId}`)
@@ -1286,22 +1281,21 @@ export const createSimulationRunRegistry = (config: {
     if (creating) return await creating
     const loading = (async (): Promise<SimulationRunRuntime> => {
       const stored = await sceneOrRefuse(id)
+      // A now that no longer fits goes: the scene begins again from its beginning and says why.
+      const again = (error: unknown): Promise<SimulationRunRuntime> => {
+        if (recoveryRequired(error)) throw error
+        console.warn(`scene ${id}: what it saved no longer fits: ${error instanceof Error ? error.message : String(error)}`)
+        return begin(id, stored, { reason: savedNoLongerFits })
+      }
       let began: Began | null
       try { began = await readBegan(pathsOf(id).began) }
-      catch (error) {
-        console.warn(`scene ${id}: what it began from is unreadable: ${error instanceof Error ? error.message : String(error)}`)
-        return await begin(id, stored, { reason: 'Begun again: what it began from could not be read' })
-      }
+      catch (error) { return await again(error) }
       // A scene with no now is at its beginning: it begins when it is opened.
       if (began === null) return await begin(id, stored)
-      try { return await createRuntime({ id, began }) }
-      catch (error) {
-        // A now that no longer fits goes: the scene begins again from its beginning and says why.
-        const why = noLongerFits(error)
-        if (why === undefined) throw error
-        console.warn(`scene ${id}: its now no longer fits: ${(error as Error).message}`)
-        return await begin(id, stored, { reason: `Begun again: ${why}` })
-      }
+      let saved
+      try { saved = await checkSaved(id, began) }
+      catch (error) { return await again(error) }
+      return await createRuntime({ id, saved })
     })().finally(() => {
       creatingSimulationRuns.delete(id)
       scheduleIdleRuntimeCloseIfUnleased(id)
@@ -1366,19 +1360,19 @@ export const createSimulationRunRegistry = (config: {
     return await begin(id, stored, resetEvent === undefined ? {} : { initialSeq: resetEvent.seq + 1 })
   }
 
-  const arrange = async (id: SimulationRunId, rawSource: unknown, arranged: string): Promise<{ readonly arranged: string; readonly began: boolean }> => {
+  const arrange = async (id: SimulationRunId, rawSource: unknown, seen: string): Promise<{ readonly digest: string; readonly began: boolean }> => {
     const source = scenarioDefinitionSchema.parse(rawSource)
     await registry.engineering.invalidateSource(id, true, true)
     try {
       return await lifecycle.run(id, async () => {
         const stored = await sceneOrRefuse(id)
-        if (arrangedDigest(stored) !== arranged) throw Object.assign(new Error('This scene was changed since it was read: read it again, then arrange it'), { code: 'scene_changed' })
+        if (sceneDigest(stored) !== seen) throw Object.assign(new Error('This scene was changed since it was read: read it again, then arrange it'), { code: 'scene_changed' })
         if (source.id !== stored.arranged.id) throw sceneFormRefusal(`id: a scene keeps its id, ${stored.arranged.id}`)
         await compileArrangement(source)
         const held = formOf(source, form)
         // Nothing changed: nothing is written, and a scene made from another as it stood still begins at that moment.
         const unchanged = { ...held.arranged, ...(stored.arranged.from === undefined ? {} : { from: stored.arranged.from }) }
-        if (stableJson(unchanged) === stableJson(stored.arranged) && stableJson(held.texts) === stableJson(textsOf(stored))) return { arranged, began: false }
+        if (stableJson(unchanged) === stableJson(stored.arranged) && stableJson(held.texts) === stableJson(textsOf(stored))) return { digest: seen, began: false }
         const from = stored.arranged.from === undefined ? {} : { from: { scene: stored.arranged.from.scene } }
         const next = rewritten(stored, { arranged: { ...held.arranged, ...from }, texts: held.texts })
         const atBeginning = await notStarted(id)
@@ -1391,14 +1385,24 @@ export const createSimulationRunRegistry = (config: {
           else {
             // Not awake: its now goes, and it begins from the new arrangement when it is opened.
             await rm(pathsOf(id).now, { recursive: true, force: true })
-            beganFacts.set(id, null)
-            standingRuns.delete(id)
-            executionStates.delete(id)
+            forget(id)
           }
         }
-        return { arranged: arrangedDigest(next), began: atBeginning }
+        return { digest: sceneDigest(next), began: atBeginning }
       })
     } finally { registry.engineering.releaseSource(id) }
+  }
+
+  /**
+   * Forgets what memory holds of scene `id` beside its files (its record, what its now began from, where it stands, its
+   * execution, a wait for its first screen), once its now is removed or it is deleted. Each is read again when needed.
+   */
+  const forget = (id: SimulationRunId): void => {
+    storedScenes.delete(id)
+    beganFacts.delete(id)
+    executionStates.delete(id)
+    standingRuns.delete(id)
+    awaitingFirstScreen.delete(id)
   }
 
   // Serialized with execution changes too, so none persists into a deleted Run's directory.
@@ -1416,10 +1420,7 @@ export const createSimulationRunRegistry = (config: {
     // Deleting is the owner's explicit decision: a Run an AI is waiting on or
     // a viewer is querying is stopped with it, never refused as busy.
     const wasLoaded = await closeLoaded(id, { interruptRequests: true })
-    storedScenes.delete(id)
-    beganFacts.delete(id)
-    executionStates.delete(id)
-    standingRuns.delete(id)
+    forget(id)
     const runDir = pathsOf(id).folder
     let existedOnDisk = true
     try {
@@ -1436,7 +1437,7 @@ export const createSimulationRunRegistry = (config: {
   const listPersistedIds = (): Promise<ReadonlyArray<SimulationRunId>> => listStoredScenes(sceneRoot)
 
   const unavailableSummary = (id: SimulationRunId, loadError: string): SimulationRunSummary => ({
-    id, title: id, scenarioId: null, arranged: null, createdAt: null, loaded: false,
+    id, title: id, scenarioId: null, digest: null, createdAt: null, loaded: false,
     snapshotSeq: null, objectCount: null, clock: null, activeCapabilityIds: [], from: null, roles: null, loadError,
   })
 
@@ -1483,7 +1484,7 @@ export const createSimulationRunRegistry = (config: {
       id,
       title: stored.arranged.label,
       scenarioId: stored.arranged.id,
-      arranged: storedScenes.get(id)?.arranged ?? arrangedDigest(stored),
+      digest: storedScenes.get(id)?.digest ?? sceneDigest(stored),
       createdAt: began?.at ?? null,
       loaded: loaded !== undefined,
       ...standing,
@@ -1662,7 +1663,7 @@ export const createSimulationRunRegistry = (config: {
       for (const [runtimeId, state] of Object.entries(seed.checkpoint.runtimeStates)) await createJsonRuntimeStateStore({ runtimeId, path: paths.runtime(runtimeId) }).save(state)
       await writeBegan(paths.began, seed.began)
       beganFacts.set(id, factsOf(seed.began))
-      return await createRuntime({ id, began: seed.began })
+      return await createRuntime({ id, saved: await checkSaved(id, seed.began) })
     },
     scenarioAuthoringCatalog: {
       ...config.scenarioAuthoringCatalog,

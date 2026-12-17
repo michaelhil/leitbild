@@ -9,10 +9,10 @@ export const sceneMadeSchema = z.object({
   scene: scenarioEditorSceneSchema,
   title: z.string().min(1),
   uiPath: z.string().min(1),
-  arranged: z.string().min(1),
+  digest: z.string().min(1),
 }).strict()
-/** A scene arranged anew: the digest its next arrange names, and whether it began again at once (it was at its beginning). */
-export const sceneArrangedSchema = z.object({ arranged: z.string().min(1), began: z.boolean() }).strict()
+/** A scene arranged anew: its record's digest, which its next arrange names as seen, and whether it began again at once. */
+export const sceneArrangedSchema = z.object({ digest: z.string().min(1), began: z.boolean() }).strict()
 export const scenarioPreviewSchema = z.object({
   scenarioId: z.string().min(1),
   packs: z.array(z.string()),

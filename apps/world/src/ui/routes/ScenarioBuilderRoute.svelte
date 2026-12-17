@@ -35,8 +35,8 @@
     readonly result: unknown
   }
 
-  /** The scene this document arranges: opened with ?scene=, or made by its first save; `arranged` is the digest its next save names. */
-  type Arranging = { readonly scene: import('zod').z.infer<typeof scenarioEditorSceneSchema>; readonly title: string; readonly arranged: string }
+  /** The scene this document arranges: opened with ?scene=, or made by its first save; `digest` is the record's digest its next save names as seen. */
+  type Arranging = { readonly scene: import('zod').z.infer<typeof scenarioEditorSceneSchema>; readonly title: string; readonly digest: string }
 
   type Selection = { readonly kind: 'scenario' } | { readonly kind: 'pack'; readonly id: string } | { readonly kind: 'item'; readonly id: string }
 
@@ -110,9 +110,9 @@
         sceneId === null
           ? Promise.resolve(null)
           : fetch(`/api/workspaces/${encodeURIComponent(workspaceId)}/world/simulation-runs/${encodeURIComponent(sceneId)}/arrangement`).then(async response => {
-              const body = await response.json() as { source?: ScenarioDraft; arranged?: string; error?: { message?: string } }
-              if (!response.ok || !body.source || !body.arranged) throw new Error(body.error?.message ?? `Request failed: ${response.status}`)
-              return body as { source: ScenarioDraft; arranged: string }
+              const body = await response.json() as { source?: ScenarioDraft; digest?: string; error?: { message?: string } }
+              if (!response.ok || !body.source || !body.digest) throw new Error(body.error?.message ?? `Request failed: ${response.status}`)
+              return body as { source: ScenarioDraft; digest: string }
             }),
       ])
       const { detail: _detail, ...editorCatalog } = catalogResponse.result as Record<string, unknown>
@@ -129,7 +129,7 @@
       if (sceneResponse && sceneId !== null) {
         const parsed = scenarioDefinitionSchema.parse(sceneResponse.source)
         draft = deepCopy({ ...parsed, timeline: parsed.timeline ?? { cues: [] } }) as ScenarioDraft
-        saved = { scene: scenarioEditorSceneSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: sceneId }), title: parsed.title, arranged: sceneResponse.arranged }
+        saved = { scene: scenarioEditorSceneSchema.parse({ workspaceId, moduleId: 'world', type: 'world.simulation-run', id: sceneId }), title: parsed.title, digest: sceneResponse.digest }
       }
       catalog = nextCatalog
       savedDocument = JSON.stringify(draft)
@@ -411,13 +411,13 @@
         const acknowledged = sceneMadeSchema.parse((await invoke<InvocationResponse>('world.scenario.create', { source })).result)
         const subject = scenarioEditorSceneSchema.parse(acknowledged.scene)
         if (subject.workspaceId !== workspaceId) throw new Error('The save made a scene in another Workspace.')
-        saved = { scene: subject, title: acknowledged.title, arranged: acknowledged.arranged }
+        saved = { scene: subject, title: acknowledged.title, digest: acknowledged.digest }
         nameInAddress(subject.id)
       } else {
         const scene = saved
         try {
-          const arranged = sceneArrangedSchema.parse((await invoke<InvocationResponse>('world.simulation-run.arrange', { source, arranged: scene.arranged }, scene.scene)).result)
-          saved = { ...scene, title: source.title, arranged: arranged.arranged }
+          const arranged = sceneArrangedSchema.parse((await invoke<InvocationResponse>('world.simulation-run.arrange', { source, seen: scene.digest }, scene.scene)).result)
+          saved = { ...scene, title: source.title, digest: arranged.digest }
         } catch (cause) {
           if ((cause as { code?: unknown }).code === 'scene_changed') throw new Error('This scene was changed elsewhere since you opened it, so your edits are not saved. Reload the page to see it as it is now.')
           throw cause
