@@ -4,59 +4,62 @@
 // these; the way back from an edit is worked out from the scenes before and after it (server/scene-back.ts). Pure: nothing
 // here reads the library or throws a command's refusal.
 
-import type { Earth } from "../shared/components/src/model.ts";
-import type { End } from "../shared/components/src/parts.ts";
 import type { At } from "../shared/components/src/place.ts";
 import { apply } from "../shared/components/src/play.ts";
-import type { Scene } from "../shared/components/src/scene.ts";
+import type { Link, Settings, Thing, Value } from "../shared/components/src/scene.ts";
 import { aimsOf, reachesOf } from "../shared/person-aims.ts";
 import type { Cabling } from "../shared/room-cabling.ts";
-import type { SceneContent } from "../shared/room-content.ts";
-import { releaseOf, type RoomPerson } from "../shared/room.ts";
+import type { SceneContent, Show } from "../shared/room-content.ts";
+import { releaseOf, type RoomLighting, type RoomPerson } from "../shared/room.ts";
 import { DRAWN, SOURCES, type Written } from "../shared/scene-reader.ts";
 import { plain, ROOM, type SceneConnection, type TrayPart } from "../shared/scene.ts";
 
-type Raw = Record<string, any>;
-/** A thing of a command's copy, open to change. */
-export interface OpenThing { is: string; label?: string; at?: At | Earth; set?: Raw; parts?: Table }
-export type Table = Record<string, OpenThing>;
-export interface OpenLink { a: End; b: End; by?: string; via?: readonly string[] }
+/** A record of the package, open to change: the same tables without their read-only marks (a list is replaced, never
+ *  changed in place). */
+type Open<T> = T extends readonly unknown[] ? T : T extends object ? { -readonly [K in keyof T]: Open<T[K]> } : T;
 /** A command's copy of a scene, open to change: what is arranged, and what is told of it (its version and Synergon's texts,
  *  shared/scene-reader.ts). */
-export interface Draft {
-  arranged: Omit<Scene, "conditions" | "parts" | "connections"> & { conditions: Raw; parts: Table; connections?: Record<string, OpenLink> };
-  told: { version: number; design?: Raw; runs?: Raw };
-}
+export type Draft = Open<Written>;
+/** A thing of a command's copy. */
+export type OpenThing = Open<Thing>;
+export type Table = Record<string, OpenThing>;
+type OpenLink = Open<Link>;
+/** A thing's settings in a command's copy. */
+type OpenSettings = Open<Settings>;
+/** A record of a view written as a setting: the views' shapes (lighting, a source's run, a person's state) are numbers,
+ *  texts, truths, null, lists and tables, as a setting is. */
+const setting = (x: object): { readonly [key: string]: Value } => x as { readonly [key: string]: Value };
 /** A copy of a stored scene, for a command to change. */
-export const draftOf = ({ arranged, told }: Written): Draft => structuredClone({ arranged, told }) as unknown as Draft;
+export const draftOf = ({ arranged, told }: Written): Draft => structuredClone({ arranged, told }) as Draft;
 const full = (x: object | undefined): x is object => x !== undefined && Object.keys(x).length > 0;
-/** A copy as it is stored: no empty settings, parts or tables beside the things, nothing undefined. */
+/** A copy as it is stored: no empty settings, parts or tables beside the things. (The commands write nothing undefined:
+ *  tools/scene-form.test.ts holds every one of them to it.) */
 export function writtenOf({ arranged: { parts, connections, ...arranged }, told: { design, runs, ...told } }: Draft): Written {
   const thing = ({ set, parts: inner, ...t }: OpenThing): OpenThing => ({ ...t, ...(full(set) && { set }), ...(full(inner) && { parts: table(inner) }) });
   const table = (x: Table): Table => Object.fromEntries(Object.entries(x).map(([id, t]) => [id, thing(t)]));
-  return JSON.parse(JSON.stringify({
+  return structuredClone({
     arranged: { ...arranged, parts: table(parts), ...(full(connections) && { connections }) },
     told: { ...told, ...(design && { design }), ...(full(runs) && { runs }) },
-  }));
+  });
 }
 /** Every thing of the tree, in walk order. */
 function* every(holder: Table): Generator<OpenThing> { for (const t of Object.values(holder)) { yield t; const inner = sub(t); if (inner) yield* every(inner); } }
 /** A setting of each asset `by` names (its lamp, the pictures on its screens) written into the tree, as the asset's own. The
  *  commands name only things that are there. */
-function writeEach(d: Draft, key: "light" | "shows", by: Raw) {
+function writeEach(d: Draft, key: "light" | "shows", by: Readonly<Record<string, object>>) {
   for (const t of every(d.arranged.parts)) if (t.set && key in t.set) delete t.set[key];
   for (const [id, x] of Object.entries(by)) {
     const t = spotOf(d.arranged, id)?.thing;
     if (!t || !isAsset(t)) throw new Error(id + " is no asset of the scene.");
-    t.set = { ...t.set, [key]: x };
+    t.set = { ...t.set, [key]: setting(x) };
   }
 }
 /** The lighting written into the scene: daylight, the screens' glow and the lamps are its conditions; the ceiling lights are
  *  the first room's setting, and no other room's; each lamp is its asset's setting. */
-export function writeLighting(d: Draft, { ceiling, parts: lamps = {}, ...light }: Raw) {
-  if (full(light)) d.arranged.conditions.light = light; else delete d.arranged.conditions.light;
+export function writeLighting(d: Draft, { ceiling, parts: lamps = {}, ...light }: RoomLighting) {
+  d.arranged.conditions.light = setting(light);
   const room = firstRoom(d.arranged);
-  if (room) { const { ceiling: _, ...set } = room.set ?? {}; room.set = { ...set, ...(ceiling && { ceiling }) }; }
+  if (room) { const { ceiling: _, ...set } = room.set ?? {}; room.set = { ...set, ceiling: setting(ceiling) }; }
   writeEach(d, "light", lamps);
 }
 /** The screens' content written into the scene: each source a part of its own, named by its id (without a place: an app is
@@ -65,14 +68,14 @@ export function writeLighting(d: Draft, { ceiling, parts: lamps = {}, ...light }
 export function writeContent(d: Draft, c: SceneContent | undefined) {
   for (const [id, t] of Object.entries(d.arranged.parts)) if (SOURCES.has(t.is)) delete d.arranged.parts[id];
   delete d.told.runs;
-  const { sources = {}, shows = {} } = c ?? {}, runs: Raw = {};
-  for (const [id, { kind, label, run, ...set }] of Object.entries(sources) as [string, Raw][]) {
+  const { sources = {}, shows = {} } = c ?? {}, runs: Record<string, Value> = {};
+  for (const [id, s] of Object.entries(sources)) {
     if (d.arranged.parts[id]) throw new Error("The scene already has a part " + id + ": a source cannot take its id.");
-    d.arranged.parts[id] = { is: kind === "app" ? "another-scene" : "web-page", label, ...(full(set) && { set }) };
-    if (run !== undefined) runs[id] = run;
+    d.arranged.parts[id] = s.kind === "app" ? { is: "another-scene", label: s.label, set: { app: s.app, item: s.item } } : { is: "web-page", label: s.label, set: { url: s.url } };
+    if (s.kind === "app") runs[id] = setting(s.run);
   }
   if (full(runs)) d.told.runs = runs;
-  const pictures = (on: Raw) => Object.fromEntries(Object.entries(on).map(([k, { source, view }]) => [k, { to: source, ...(view !== undefined && { view }) }]));
+  const pictures = (on: Record<string, Show>) => Object.fromEntries(Object.entries(on).map(([k, { source, view }]) => [k, { to: source, ...(view !== undefined && { view }) }]));
   writeEach(d, "shows", Object.fromEntries(Object.entries(shows).map(([id, on]) => [id, pictures(on)])));
 }
 /** Takes a thing out, with all it holds, everything pointing at it and every connection to it (the package's apply). */
@@ -83,17 +86,17 @@ export function takeAway(d: Draft, id: string) {
 /** Whether a thing is a built asset (a component of the library), not one Synergon draws from its settings. */
 export const isAsset = (t: Pick<OpenThing, "is">) => !(DRAWN as readonly string[]).includes(t.is);
 /** An asset's joint settings: its settings but its lamp and what its screens show. */
-export function poseOf(t: OpenThing): Raw {
+export function poseOf(t: OpenThing): OpenSettings {
   const { light: _l, shows: _s, ...pose } = t.set ?? {};
   return pose;
 }
 /** An asset's joints set anew; its lamp and screens stay. */
-export function setPose(t: OpenThing, pose: Raw) {
+export function setPose(t: OpenThing, pose: Settings) {
   const { light, shows } = t.set ?? {};
   t.set = { ...pose, ...(light !== undefined && { light }), ...(shows !== undefined && { shows }) };
 }
 /** An asset as a thing: the release it is ("desk", "desk@2"), placed, its joints set. */
-export function assetThing(release: string, label: string, at: At, pose: Raw): OpenThing {
+export function assetThing(release: string, label: string, at: At, pose: Settings): OpenThing {
   const t: OpenThing = { is: release, label, at };
   setPose(t, pose);
   return t;
@@ -171,7 +174,7 @@ export function cablingIn(scene: Draft["arranged"]): Cabling {
   const floor = firstRoom(scene)?.set?.raised_floor, trays: Cabling["trays"] = {};
   for (const [id, t] of Object.entries(scene.parts)) if (t.is === "cable-way") trays[id] = structuredClone({ kind: "tray", ...(t.label !== undefined && { label: t.label }), ...t.set } as TrayPart);
   const connections = Object.fromEntries(Object.entries(scene.connections ?? {}).map(([w, { by, ...k }]) => [w, structuredClone({ ...k, carrier: by })])) as Cabling["connections"];
-  return { ...(floor && { raised_floor: { ...floor } }), trays, connections };
+  return { ...(plain(floor) && { raised_floor: { ...floor } as Cabling["raised_floor"] }), trays, connections };
 }
 /** The one tray-id rule (REVIEW-D-2 m-i): a tray's id is no other thing's (ignoring case). The first of `trays` whose id a
  *  thing other than a cable way holds now, or undefined. layer.set refuses such a tray. */
@@ -183,9 +186,9 @@ export function trayClash(scene: { parts: Table }, trays: string[]): { tray: str
 
 /** A person's own aims, in the view's words: those of a person in a chair or standing (a person operating a station keeps
  *  its aims in its state). */
-export function ownAims(t: OpenThing, parent: string | undefined): Raw | undefined {
+export function ownAims(t: Pick<Thing, "set">, parent: string | undefined): unknown {
   const { drawn_by, reaches } = t.set ?? {};
-  return reaches && (drawn_by !== undefined || parent === undefined) ? aimsOf(reaches, undefined) as Raw : undefined;
+  return reaches && (drawn_by !== undefined || parent === undefined) ? aimsOf(reaches, undefined) : undefined;
 }
 /** A person edit written into the tree. The person commands work out a person in the view's shape (shared/scene-view.ts:
  *  in a seat, in a chair with the build that draws it, or standing); this writes it as its thing: in its seat, or standing
@@ -195,8 +198,8 @@ export function ownAims(t: OpenThing, parent: string | undefined): Raw | undefin
 export function writePerson(scene: { parts: Table }, p: RoomPerson) {
   const { preset, aims: own, ...state } = structuredClone(p.state) as RoomPerson["state"] & { aims?: unknown }, spot = p.sit ?? p.stand, parent = p.seat;
   const aims = spot?.aims ?? own, drawnBy = spot && (releaseOf(spot.release) || spot.release);
-  const t: OpenThing = { is: "person", label: p.label, ...(p.stand && { at: { pos: [p.stand.x, p.stand.y, 0], turn: p.stand.heading } }),
-    set: { ...state, ...(preset !== null && preset !== undefined && { preset }), ...(drawnBy && { drawn_by: drawnBy }), ...(aims && { reaches: reachesOf(structuredClone(aims) as never, parent) }) } };
+  const t: OpenThing = { is: "person", ...(p.label !== undefined && { label: p.label }), ...(p.stand && { at: { pos: [p.stand.x, p.stand.y, 0], turn: p.stand.heading } }),
+    set: { ...setting(state), ...(preset !== null && preset !== undefined && { preset }), ...(drawnBy && { drawn_by: drawnBy }), ...(aims && { reaches: setting(reachesOf(structuredClone(aims) as never, parent)) }) } };
   const was = spotOf(scene, p.id);
   if (was && was.parent === parent) was.holder[p.id] = t;
   else {

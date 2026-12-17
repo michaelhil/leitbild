@@ -150,6 +150,9 @@ interface Print { id: string; refused?: string; scene?: string; order?: string; 
 /** With SYNERGON_PROOF_FULL=<file>: what each print is of, written there, to see where a print differs. */
 const FULL = process.env.SYNERGON_PROOF_FULL, full: unknown[] = [];
 function printOf(id: string, r: RoomRecord, result: unknown): Print {
+  // what a command keeps is JSON as it stands, so that the file holds the same: nothing undefined, no -0
+  const kept = { arranged: r.arranged, told: r.told, back: r.history.at(-1)?.back ?? null };
+  expect({ id, kept: JSON.parse(JSON.stringify(kept)) }).toStrictEqual({ id, kept });
   const v = sceneView(r, catalog), of = { scene: { arranged: r.arranged, told: r.told }, order: [v.assets.map((a) => a.id), v.people.map((p) => p.id), v.rooms.map((x) => x.id), Object.keys(v.trays)],
     result: noDigests(result), back: asSet(r.history.at(-1)?.back) };
   if (FULL) full.push({ id, ...of });

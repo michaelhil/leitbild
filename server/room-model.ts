@@ -1459,7 +1459,7 @@ function useOf(catalog: RoomCatalog, given: string): { build: RoomRelease; relea
 /** Who looks at or reaches for one of these things, and with what: it goes with the thing, and the default is theirs again. */
 function aimedAt(d: Draft, ids: ReadonlySet<string>): { person: string; aim: string }[] {
   const at = (t: unknown) => plain(t) && [AIM_TARGETS.ref, AIM_TARGETS.person].some(s => ids.has(t[s.fields[0]] as string));
-  return [...tree(d.arranged.parts).parts.values()].flatMap(({ id, is, part, parent }) => { const aims = is === "person" ? ownAims(part as unknown as OpenThing, parent) : undefined; return !ids.has(id) && plain(aims)
+  return [...tree(d.arranged.parts).parts.values()].flatMap(({ id, is, part, parent }) => { const aims = is === "person" ? ownAims(part, parent) : undefined; return !ids.has(id) && plain(aims)
     ? [...(at(aims.look) ? ["look"] : []), ...AIM_LIMBS.filter(l => plain(aims[l]) && at((aims[l] as { target?: unknown }).target)).map(l => l.replace("_", " "))].map(aim => ({ person: id, aim })) : []; });
 }
 /** An unused id from a stem: the stem and its suffix, else with a number (from `from`), the stem cut so that the whole keeps
@@ -1598,7 +1598,7 @@ export function roomCommand(record: RoomRecord, catalog: RoomCatalog, wire: Room
     try { draft = draftOf(takeBack(record, target.back)); }
     catch (e) { throw new RoomError("undo_unavailable", "The scene no longer holds what this edit changed: " + (e instanceof Error ? e.message : String(e)) + ".", "Read state for what the scene holds now."); }
     // rule 7 on undo: never a workstation without an asset (DESIGN-v7 m5)
-    for (const x of tree(draft.arranged.parts).parts.values()) if (x.is === "workstation" && !assetsOf(x.part as unknown as OpenThing).length)
+    for (const x of tree(draft.arranged.parts).parts.values()) if (x.is === "workstation" && !assetsOf(spotOf(draft.arranged, x.id)!.thing).length)
       throw new RoomError("occupied", "Undo would leave " + (x.label ?? x.id) + " without an asset.", "Undo the edits of its assets first, or remove the workstation.");
     checkTree(draft, catalog);
     const f = dv();
