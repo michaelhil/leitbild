@@ -68,7 +68,7 @@ describe("a scene as scene-2 held it", () => {
     const later = JSON.stringify(now.arranged).match(/"is":"[^"]+@\d+"/g)?.length ?? 0;
     expect(later).toBeGreaterThan(0);
     const out = inScene3(then.arranged, then.told, n);
-    expect(out).toEqual(now as unknown as Raw);
+    expect(out as unknown).toEqual(now);
     expect(n).toMatchObject({ editions: later, sources: 2, renamed: 1, ceilings: 1, told: 1, leftovers: 1 });
     // and this release reads it, as it is
     const r = parseRoom(JSON.stringify({ ...out, history: [], historyStart: now.told.version }));
@@ -92,7 +92,9 @@ describe("the store", () => {
   /** <data>/scene-2 with one project: its scene as scene-2 held it, with undo steps; a named version; saved assessments of /1;
    *  a scene file no release reads. */
   async function before() {
-    const data = mkdtempSync(join(root, "data-")), old = new ProjectStore(join(data, PREVIOUS), library.catalog, () => {});
+    const data = mkdtempSync(join(root, "data-"));
+    mkdirSync(join(data, PREVIOUS));
+    const old = new ProjectStore(join(data, PREVIOUS), library.catalog, () => {});
     const { scene: ws } = await old.run("project.create", { name: "Study" }) as { scene: string };
     const projects = projectsOf(data, PREVIOUS), file = join(projects, readdirSync(projects, { recursive: true }).map(String).find((f) => f.endsWith(join("scenes", ws + ".json")))!);
     const dir = dirname(dirname(file)), now = scene(ws), then = aged(now, SOURCES), head = JSON.parse(readFileSync(file, "utf8"));
