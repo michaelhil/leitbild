@@ -126,7 +126,9 @@ checksum = "sha256:<64 hex digits>"
 tier = { seat-height = "layout" }
 ```
 
-A joint's position is a length for `prismatic` and an angle for `revolute` and `ball`. A ball joint names three
+A joint may say `locked = true` (it is not offered to a scene) and `assumed = true` (the joint is an assumption, not seen
+on the thing: a locked one is offered all the same, "What a component offers a scene"). A joint's position is a length
+for `prismatic` and an angle for `revolute` and `ball`. A ball joint names three
 properties, three different ones, roll, pitch and yaw, each with its own limits:
 `position = ["arm.roll", "arm.pitch", "arm.yaw"]`.
 
@@ -204,7 +206,8 @@ conversion of its own.
 
 A **scene** (`src/scene.ts`) holds **things**: each is a component by name, with a place and settings. It may set what the
 component offers and nothing else; anything else is a fault. A joint that is not locked is offered by itself, under its
-frame's name and within its property's limits. The rest is named in `[offers]`:
+frame's name and within its property's limits; so is a locked one whose joint says `assumed = true` (the joint is an
+assumption, not seen on the thing, and so is its lock). The rest is named in `[offers]`:
 
 ```toml
 [offers]

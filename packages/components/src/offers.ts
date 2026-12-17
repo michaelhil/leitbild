@@ -1,5 +1,5 @@
 // What a component offers a scene: the settings one may change without building it anew. [offers] names them; a joint that
-// is not locked is offered by itself, under its frame's name. Pure, like the model.
+// is not locked, or whose lock is assumed (assumed = true), is offered by itself, under its frame's name. Pure, like the model.
 import { declOf, find, has, isObj, lineage, num, str, type Comp, type Finding, type Library } from './model.ts'
 import { check as checkParts } from './parts.ts'
 import { body } from './sections.ts'
@@ -10,7 +10,7 @@ const KINDS = ['number', 'text', 'truth', 'thing', 'component', 'table'] as cons
  *  numbers, `each` within its own limits. `holds`: what else it is; a thing is `{ to = "wall-1" }`, a component its name, a table is for its plugin to read,
  *  and `by` says that its keys are the component's views. `list`: several. */
 export type Offered = { label?: string; property?: string; values?: readonly Plain[]; allowed?: readonly [number, number]; unit?: string; count?: number; holds?: typeof KINDS[number]; list?: true; each?: readonly (readonly [number, number])[]; by?: 'view' }
-type Frames = Record<string, { label?: string; joint?: { use?: string; locked?: boolean; position: string | string[] } }>
+type Frames = Record<string, { label?: string; joint?: { use?: string; locked?: boolean; assumed?: true; position: string | string[] } }>
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9_-]*$/, WORDS = ['property', 'values', 'allowed', 'label', 'count', 'holds', 'list']
 const limits = (lib: Library, c: Comp, property: string) => { const d = declOf(lib, c, property); return { ...(d?.allowed && { allowed: d.allowed }), ...(d?.unit && { unit: d.unit }) } }
@@ -18,7 +18,7 @@ const limits = (lib: Library, c: Comp, property: string) => { const d = declOf(l
 /** The settings of a component, its base's among them, and the faults of its own [offers]. */
 export function offers(lib: Library, c: Comp, frames: Frames = {}): { settings: Record<string, Offered>; findings: Finding[] } {
   const settings: Record<string, Offered> = {}, findings: Finding[] = []
-  for (const [n, f] of Object.entries(frames)) if (f.joint && !f.joint.locked) {
+  for (const [n, f] of Object.entries(frames)) if (f.joint && (!f.joint.locked || f.joint.assumed)) {
     const p = f.joint.position, ball = Array.isArray(p), each = ball ? p.flatMap(x => { const a = limits(lib, c, x).allowed; return a ? [a] : [] }) : []
     settings[n] = { ...(f.label && { label: f.label }), ...(ball ? { count: p.length, ...(each.length === p.length && { each }) } : { property: p, ...limits(lib, c, p) }) }
   }
