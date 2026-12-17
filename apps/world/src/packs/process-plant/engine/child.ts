@@ -7,7 +7,7 @@ import {
   type Ld01UnitOp,
   type Ld01UnitReply,
 } from './protocol.ts'
-import { expendableChild } from '../../../core/expendable-child.ts'
+import { expendableChild } from '@leitbild/module-runtime'
 
 // One `ld01-unit` child process over its stdin/stdout pipes (shell design §1, platform design §4 option i).
 // One request is in flight at a time; nothing is retried. A child that exits other than by CLOSE, writes

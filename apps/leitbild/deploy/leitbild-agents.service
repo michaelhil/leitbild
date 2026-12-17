@@ -20,6 +20,8 @@ ExecStart=/opt/leitbild/runtime/bun run src/main.ts
 Restart=on-failure
 RestartSec=5s
 MemoryMax=2G
+# A child Agents starts marks itself the first to go when memory runs out (module-runtime expendable-child.ts); Agents runs on.
+OOMPolicy=continue
 CPUQuota=180%
 LimitNOFILE=65536
 UMask=0077

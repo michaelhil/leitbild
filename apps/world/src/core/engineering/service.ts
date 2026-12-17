@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, open, readdir, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import type { StorageBudget } from '@leitbild/module-runtime'
+import { expendableChild, type StorageBudget } from '@leitbild/module-runtime'
 import { z } from 'zod'
 import { engineeringContinuationCancelSchema, engineeringContinuationInspectSchema, engineeringContinuationReceiptSchema, engineeringContinuationSubmitSchema, type EngineeringContinuationReceipt } from '@leitbild/contracts'
 import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
@@ -10,7 +10,6 @@ import { writeAtomic } from '../storage/atomic-write.ts'
 import { captureEngineeringInputs, engineeringBasis, engineeringDigest, engineeringRefusal, engineeringSourceContext, qualifyEngineeringInputs } from './source.ts'
 import { continuationSeedSchema, continuationWorkerOutputSchema } from './worker-protocol.ts'
 import { engineeringCodeDigest } from './fingerprint.ts'
-import { expendableChild } from '../expendable-child.ts'
 
 const WALL_SECONDS = 60
 const OUTPUT_BYTES = 2 * 1024 * 1024

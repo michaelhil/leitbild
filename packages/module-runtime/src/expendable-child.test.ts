@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { getPriority } from 'node:os'
-import { expendableChild } from '../src/core/expendable-child.ts'
+import { expendableChild } from './expendable-child.ts'
 
 // The highest niceness a process can have: 19 on Linux, 20 on macOS.
 const lowestPriority = process.platform === 'darwin' ? 20 : 19
@@ -9,7 +9,7 @@ const lowestPriority = process.platform === 'darwin' ? 20 : 19
 const report = `const fs = require('node:fs'); const oom = '/proc/self/oom_score_adj'
 console.log(JSON.stringify({ pid: process.pid, niceness: require('node:os').getPriority(), oom: fs.existsSync(oom) ? Number(fs.readFileSync(oom, 'utf8')) : null }))`
 
-test('a child World starts goes first when memory runs out, yields the processor, and keeps the process id World watches', async () => {
+test('a child a module starts goes first when memory runs out, yields the processor, and keeps the process id the module watches', async () => {
   const child = Bun.spawn(expendableChild([process.execPath, '-e', report]), { stdout: 'pipe', stderr: 'pipe' })
   const [text, code] = await Promise.all([new Response(child.stdout).text(), child.exited])
   expect(code).toBe(0)

@@ -179,8 +179,10 @@ test('Caddy root delegates site ownership and refuses unprovisioned shared layou
   } finally { await rm(directory, { recursive: true, force: true }) }
 })
 
-test('World runs on when the kernel kills one of its children for memory', async () => {
-  const unit = await Bun.file(resolve(workspaceRoot, 'apps/leitbild/deploy/leitbild-world.service')).text()
-  expect(unit).toMatch(/^MemoryMax=/mu)
-  expect(unit).toMatch(/^OOMPolicy=continue$/mu)
+test('World and Agents run on when the kernel kills one of their children for memory', async () => {
+  for (const module of ['world', 'agents']) {
+    const unit = await Bun.file(resolve(workspaceRoot, `apps/leitbild/deploy/leitbild-${module}.service`)).text()
+    expect(unit).toMatch(/^MemoryMax=/mu)
+    expect(unit).toMatch(/^OOMPolicy=continue$/mu)
+  }
 })

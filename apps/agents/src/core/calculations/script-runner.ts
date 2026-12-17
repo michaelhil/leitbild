@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { expendableChild } from '@leitbild/module-runtime'
 import { calculationError } from './engineering-methods'
 import { ENGINEERING_SCRIPT_LIMITS as limits, ENGINEERING_SCRIPT_PROFILE as profile, scriptWorkerResponseSchema } from './script-protocol'
 import type { EngineeringJson, EngineeringScriptReceipt } from './script-protocol'
@@ -113,7 +114,7 @@ export const runEngineeringScript = async ({ source, input, signal }: {
   try {
     scratch = await mkdtemp(join(tmpdir(), 'leitbild-engineering-'))
     if (signal?.aborted) return finish('cancelled', { code: 'cancelled', message: 'Calculation cancelled before process start' })
-    child = Bun.spawn([process.execPath, '--no-env-file', '--no-macros', '--no-install', '--smol', workerPath], {
+    child = Bun.spawn(expendableChild([process.execPath, '--no-env-file', '--no-macros', '--no-install', '--smol', workerPath]), {
       cwd: scratch,
       env: { PATH: '/usr/bin:/bin', TZ: 'UTC', LANG: 'C' },
       stdin: 'pipe', stdout: 'pipe', stderr: 'pipe',
