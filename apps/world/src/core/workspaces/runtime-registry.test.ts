@@ -89,6 +89,6 @@ describe('World Workspace runtime registry', () => {
 
     expect(await registry.remove(workspaceId)).toBe(true)
     expect(registry.getOrLoad(workspaceId)).rejects.toThrow('World Module not provisioned')
-    expect(Bun.file(join(worldWorkspacePaths(dataDir, workspaceId).simulationRuns, simulationRun.id, 'manifest.json')).exists()).resolves.toBe(false)
+    expect(Bun.file(join(worldWorkspacePaths(dataDir, workspaceId).scenes, simulationRun.id, 'scene.json')).exists()).resolves.toBe(false)
   })
 })

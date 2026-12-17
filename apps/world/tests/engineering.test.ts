@@ -13,7 +13,7 @@ import { createSimulationRunRegistry } from '../src/core/simulation-runs/registr
 import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
 import { scenarioDefinitionSchema, type ScenarioDefinition } from '../src/core/scenarios/definition.ts'
-import { compiledScenarioDigest } from '../src/core/simulation-runs/compiled-scenario-store.ts'
+import { compiledScenarioDigest } from '../src/core/scenes/stored.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()
@@ -66,7 +66,7 @@ test('a real coupled Plant/Grid clone is refused rather than silently dropping t
   expect(registry.loadedCompiledScenario(run.id).connections).toHaveLength(1)
   expect(run.snapshot().objects.some(object => object.id === 'grid:engineering-coupled')).toBe(true)
   const full = await registry.captureContinuation(run.id, [])
-  expect(full.manifest.runtimes).toHaveLength(2)
+  expect(full.began.engines).toHaveLength(2)
   expect(Object.keys(full.checkpoint.runtimeStates)).toHaveLength(2)
   await expect(registry.engineering.capture(run.id, thermal)).rejects.toThrow('shared engineering')
   await expect(registry.engineering.submit(run.id, 'test', 'coupled', { ...thermal, horizonSeconds: 1, variant: { label: 'Trip', actions: [{ atSeconds: 0, path: 'manualReactorTrip.pushbutton', value: true }] } })).rejects.toThrow('shared engineering')
@@ -114,7 +114,7 @@ test('maintenance capture admits the current Plant configuration independently o
   expect(retained.frame.simulationAt).toBe(original.frame.simulationAt)
   expect(retained.frame.scenarioDigest).toBe(original.frame.scenarioDigest)
   expect(retained.frame.epoch).toBe(original.frame.epoch)
-  expect((await restored.scenarioRevisionForRun(run.id))?.document).toEqual(presentation)
+  expect(await restored.arrangement(run.id)).toEqual(presentation)
   expect(await restored.engineering.qualify(run.id, qualify(original))).toEqual({ allowed: true })
   await restored.shutdown()
   // With today's prepared scene, a new Run is another source.
@@ -127,14 +127,23 @@ test('maintenance capture admits the current Plant configuration independently o
   expect((await later.engineering.qualify(current.id, qualify(original))).allowed).toBe(false)
 }, 120_000)
 
-test('maintenance admission still refuses changed Plant, environment, timeline, restrictions or extra objects; other profiles remain exact', async () => {
+test('maintenance admission refuses a changed timeline or extra objects; a changed Plant, environment or restrictions is no scene; other profiles remain exact but for the name', async () => {
   const source = builtinScenarioDefinitions.find(definition => definition.id === 'nuclear-maintenance-planning')!
   const pack = source.packs[0]!, plant = pack.items[0]!
+  // What the scene form has no place for cannot be made a scene at all.
+  const unheld = [
+    [{ ...source, packs: [{ ...pack, items: [{ ...plant, model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 3 } } }] }] }, 'another plant'],
+    [{ ...source, world: { ...source.world, environment: { ...source.world.environment, changedBoundary: true } } }, 'world.environment'],
+    [{ ...source, agentRestrictions: { operationIds: ['world.process-plant.control.write'], objects: [] } }, 'AI restrictions'],
+  ] as const
+  for (const [variant, words] of unheld) {
+    const definition = scenarioDefinitionSchema.parse(variant)
+    const { registry } = await setup(definition)
+    await expect(registry.create({ scenarioId: definition.id })).rejects.toThrow(words)
+    await registry.shutdown()
+  }
   const changed = [
-    { ...source, packs: [{ ...pack, items: [{ ...plant, model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 3 } } }] }] },
-    { ...source, world: { ...source.world, environment: { ...source.world.environment, changedBoundary: true } } },
-    { ...source, timeline: { cues: [] } },
-    { ...source, agentRestrictions: { operationIds: ['world.process-plant.control.write'], objects: [] } },
+    { ...source, timeline: { cues: [{ id: 'told', at: { kind: 'after_scenario_start', seconds: 60 }, actions: [{ type: 'show_guidance', guidance: { id: 'told', title: 'Told', message: 'A cue the profile does not have' } }] }] } },
     { ...source, packs: [{ ...pack, items: [plant, { ...plant, id: 'plant:unexpected', label: 'Unexpected extra Plant' }] }] },
   ]
   for (const variant of changed) {
@@ -146,7 +155,7 @@ test('maintenance admission still refuses changed Plant, environment, timeline, 
   }
   for (const [id, profile, subjectId] of [['engineering-thermal', 'plant-thermal', 'plant:engineering-thermal'], ['engineering-grid', 'grid-balance', 'grid:engineering']] as const) {
     const exact = builtinScenarioDefinitions.find(definition => definition.id === id)!
-    const definition = scenarioDefinitionSchema.parse({ ...exact, title: 'A presentation change outside the exact profile' })
+    const definition = scenarioDefinitionSchema.parse({ ...exact, description: 'A presentation change outside the exact profile' })
     const { registry } = await setup(definition)
     const run = await registry.create({ scenarioId: id })
     await expect(registry.engineering.capture(run.id, { profile, subjectId })).rejects.toThrow('shared engineering')

@@ -138,7 +138,7 @@ describe('World Workspace activity', () => {
     const ids = Array.from({ length: 40 }, () => newWorkspaceId())
     for (const workspaceId of ids) {
       await moduleState.provision(workspaceId)
-      await mkdir(join(worldWorkspacePaths(dataDir, workspaceId).simulationRuns, `run-${crypto.randomUUID()}`), { recursive: true })
+      await mkdir(join(worldWorkspacePaths(dataDir, workspaceId).scenes, `run-${crypto.randomUUID()}`), { recursive: true })
     }
     const activity = await readActivity(workspaces)
     expect(activity.workspaces.map(workspace => workspace.workspaceId).sort()).toEqual([...ids].sort())

@@ -14,8 +14,8 @@ guardPlantTests()
 
 // D-88 and D13 ("hide the script"), for the AI actor only: an injected fault's command and its result are withheld
 // from journal reads (changes, wait), counted without content; a Scenario's timeline is withheld from the Run's
-// inspection, refused with the Run's pinned source, and left out of a definition's source and inspection, and an
-// update from an AI keeps it as people wrote it. People, the instructor among them, keep every view.
+// inspection, refused with the scene's source, and left out of a prepared scene's source and inspection. People, the
+// instructor among them, keep every view.
 
 let workspaces: WorldWorkspaceRuntimeRegistry
 let dataDir: string
@@ -37,8 +37,8 @@ const invoke = async (capabilityId: string, config: { readonly actor: 'human' | 
   const response = (await handleWorldModuleApi(request, new URL(request.url), workspaces))!
   return { status: response.status, body: await response.json() }
 }
-/** The scenario the instructor wrote from the prepared plant fixture: a prepared scene itself is never changed. */
-const definition = async (id = 'own-plant') => {
+/** A prepared scene as the Workspace lists it. */
+const definition = async (id: string) => {
   const request = new Request(`http://world.test/internal/workspaces/${workspaceId}/definitions`)
   const listed = await (await handleWorldModuleApi(request, new URL(request.url), workspaces))!.json() as { definitions: Array<{ ref: { id: string }; currentRevisionId: string }> }
   return { id, revisionId: listed.definitions.find(entry => entry.ref.id === id)!.currentRevisionId }
@@ -49,14 +49,14 @@ beforeAll(async () => {
   workspaces = createWorldWorkspaceRuntimeRegistry({ dataDir, moduleState: createWorldModuleState({ dataDir }),
     scenarioRuntimeResolver: createTestScenarioRuntimeResolver(), ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters() })
   await workspaces.provision(workspaceId)
-  // A person scripts the same fault an hour in, in a scenario of their own, so the Run's timeline holds a scripted fault.
+  // A person scripts the same fault an hour in, in a scene of their own, so the Run's timeline holds a scripted fault.
   const source = (await invoke('world.scenario.read', { actor: 'human', definition: await definition('test-plant') })).body.result.source
   const scripted = await invoke('world.scenario.create', { actor: 'human', input: { source: { ...source, id: 'own-plant', timeline: { cues: [{
     id: 'scripted-leak', at: { kind: 'after_scenario_start', seconds: 3_600 },
     actions: [{ type: 'invoke_capability', capabilityId: 'world.process-plant.action.invoke', input: { plantId: 'plant:halden-a1', actionId: fault, parameters: { leakPercent: 1 } } }],
   }] } } } })
   expect(scripted.status).toBe(201)
-  run = await workspaces.withRuntime(workspaceId, async runtime => (await runtime.simulationRuns.create({ scenarioId: 'own-plant' })).id)
+  run = scripted.body.result.scene.id
   // The instructor injects a tube leak and trips the turbine; only the leak is a fault the model marks.
   expect((await invoke('world.process-plant.action.invoke', { actor: 'human', input: { plantId: 'plant:halden-a1', actionId: fault, parameters: { leakPercent: 1 } } })).status).toBe(200)
   expect((await invoke('world.process-plant.action.invoke', { actor: 'human', input: { plantId: 'plant:halden-a1', actionId: 'turbine-trip', parameters: {} } })).status).toBe(200)
@@ -96,7 +96,7 @@ describe('a Scenario\'s script is hidden from AI callers (D13)', () => {
     expect(sections(await invoke('world.simulation-run.inspect', { actor: 'human' }))).toContain('timeline')
   })
 
-  test('the Run\'s pinned source is refused to an AI caller; a person reads it with its timeline', async () => {
+  test('the scene\'s source is refused to an AI caller; a person reads it with its timeline', async () => {
     const ai = await invoke('world.simulation-run.scenario-source', { actor: 'ai' })
     expect([ai.status, ai.body.error.code]).toEqual([403, 'scenario_script_hidden'])
     const person = await invoke('world.simulation-run.scenario-source', { actor: 'human' })
@@ -104,30 +104,15 @@ describe('a Scenario\'s script is hidden from AI callers (D13)', () => {
     expect(person.body.result.source.timeline.cues.map((cue: { id: string }) => cue.id)).toEqual(['scripted-leak'])
   })
 
-  test('a definition\'s source and inspection come without the timeline for an AI caller; a person\'s with it', async () => {
-    const target = await definition()
+  test('a prepared scene\'s source and inspection come without the timeline for an AI caller; a person\'s with it', async () => {
+    const target = await definition('test-response')
     const read = await invoke('world.scenario.read', { actor: 'ai', definition: target })
     expect(read.status).toBe(200)
-    expect(read.body.result.source.title).toBe('Plant persistence fixture')
     expect(read.body.result.source.timeline).toBeUndefined()
-    expect(JSON.stringify(read.body)).not.toContain(fault)
-    expect((await invoke('world.scenario.read', { actor: 'human', definition: target })).body.result.source.timeline.cues.map((cue: { id: string }) => cue.id)).toEqual(['scripted-leak'])
+    expect((await invoke('world.scenario.read', { actor: 'human', definition: target })).body.result.source.timeline.cues.map((cue: { id: string }) => cue.id)).toContain('scenario-started')
     const inspected = await invoke('world.scenario.inspect', { actor: 'ai', definition: target })
     expect(inspected.body.result.sections.map((section: { id: string }) => section.id)).not.toContain('timeline')
     expect(inspected.body.result.sections.find((section: { id: string }) => section.id === 'authored-definition').data.timeline).toBeUndefined()
-    expect(JSON.stringify(inspected.body)).not.toContain(fault)
     expect((await invoke('world.scenario.inspect', { actor: 'human', definition: target })).body.result.sections.map((section: { id: string }) => section.id)).toContain('timeline')
-  })
-
-  test('an AI caller\'s update keeps the timeline people wrote, and may not replace it', async () => {
-    const target = await definition()
-    const before = (await invoke('world.scenario.read', { actor: 'human', definition: target })).body.result.source
-    const seen = (await invoke('world.scenario.read', { actor: 'ai', definition: target })).body.result.source
-    const updated = await invoke('world.scenario.update', { actor: 'ai', definition: target, input: { source: { ...seen, title: 'Plant persistence fixture, revised' } } })
-    expect(updated.status).toBe(200)
-    const after = (await invoke('world.scenario.read', { actor: 'human', definition: await definition() })).body.result.source
-    expect([after.title, after.timeline]).toEqual(['Plant persistence fixture, revised', before.timeline])
-    const replacing = await invoke('world.scenario.update', { actor: 'ai', definition: await definition(), input: { source: { ...seen, timeline: { cues: [] } } } })
-    expect([replacing.status, replacing.body.error.code]).toEqual([403, 'scenario_script_hidden'])
   })
 })

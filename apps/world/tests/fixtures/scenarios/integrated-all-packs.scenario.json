@@ -56,10 +56,7 @@
     }
   ],
   "world": {
-    "startsAt": "2026-01-01T10:00:00.000Z",
-    "environment": {
-      "city": "Halden"
-    }
+    "startsAt": "2026-01-01T10:00:00.000Z"
   },
   "view": {
     "map": {
@@ -344,34 +341,11 @@
         "unitTypes": [
           {
             "id": "depot",
-            "label": "Depot",
-            "icon": "warehouse",
-            "tags": [
-              "logistics"
-            ],
-            "public": true,
-            "components": {}
+            "is": "depot"
           },
           {
             "id": "supply-truck",
-            "label": "Supply truck",
-            "icon": "truck",
-            "tags": [
-              "logistics"
-            ],
-            "components": {
-              "mobility": {
-                "mode": "road",
-                "speedFactor": 1,
-                "mobilizeS": 0
-              },
-              "service": {
-                "provides": [
-                  "supply"
-                ],
-                "onSceneS": 180
-              }
-            },
+            "is": "supply-truck",
             "properties": [
               {
                 "id": "payloadKg",
@@ -383,12 +357,7 @@
                 "default": 1000,
                 "show": true
               }
-            ],
-            "standingOrders": {
-              "return": {
-                "afterIdleS": 60
-              }
-            }
+            ]
           }
         ],
         "taskTemplates": [

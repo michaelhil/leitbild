@@ -3,6 +3,7 @@ import { rm } from 'node:fs/promises'
 import {
   accessContextSchema,
   moduleCapabilityCollectionSchema,
+  moduleDefinitionCollectionSchema,
   moduleResourceCollectionSchema,
   newRequestId,
   newWorkspaceId,
@@ -63,7 +64,7 @@ const invoke = async <T = { error?: { code: string } }>(
 })
 
 describe('Role Runs through the Host broker', () => {
-  test('AI is refused on every Run-scoped Capability of a role Run and keeps Scenario Definitions', async () => {
+  test('AI is refused on every Run-scoped Capability of a role Run and keeps the prepared scenes', async () => {
     const { workspaces, workspaceId } = await setup()
     const run = await createRun(workspaces, workspaceId, 'role-run')
     const listed = moduleCapabilityCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/capabilities`)).body)
@@ -76,20 +77,14 @@ describe('Role Runs through the Host broker', () => {
     }
     expect((await workspaces.withRuntime(workspaceId, async runtime => runtime.simulationRuns.get(run)))?.events().some(event => event.type === 'command.issued')).toBe(false)
 
-    // Definitions are authoring material outside play: AI reads and updates them (a prepared scene is never
-    // changed, so this is one the Workspace wrote).
-    const created = await invoke<{ result: { definition: { revisionId: string } } }>(workspaces, workspaceId, 'world.scenario.create', { actor: 'human', input: { source: { ...roleRunDefinition, id: 'own-role-run' } } })
-    expect(created.status).toBe(201)
-    const own = { id: 'own-role-run', revisionId: created.body.result.definition.revisionId }
-    const read = await invoke<{ result: { source: { roles: unknown } } }>(workspaces, workspaceId, 'world.scenario.read', { actor: 'ai', definition: own })
+    // Prepared scenes are authoring material outside play: AI reads them and makes a scene of one.
+    const prepared = moduleDefinitionCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/definitions`)).body)
+      .definitions.find(definition => definition.ref.id === 'role-run')!
+    const read = await invoke<{ result: { source: { roles: unknown } } }>(workspaces, workspaceId, 'world.scenario.read', { actor: 'ai', definition: { id: 'role-run', revisionId: prepared.currentRevisionId } })
     expect(read.status).toBe(200)
     expect(read.body.result.source.roles).toEqual([...declaredRoles])
-    const updated = await invoke<{ result: { definition: { revisionId: string } } }>(workspaces, workspaceId, 'world.scenario.update', {
-      actor: 'ai',
-      definition: own,
-      input: { source: { ...roleRunDefinition, id: 'own-role-run', title: 'Role Run, revised' } },
-    })
-    expect(updated.status).toBe(200)
+    const made = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { source: { ...roleRunDefinition, id: 'own-role-run', title: 'Role Run, revised' } } })
+    expect(made.status).toBe(201)
   })
 
   test('a person without a role reaches only the open Run controls', async () => {
@@ -131,7 +126,9 @@ describe('Role Runs through the Host broker', () => {
     expect(notRoleAware).toMatchObject({ status: 400, body: { error: { code: 'role_run_pack_not_role_aware' } } })
     const restricted = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { source: { ...roleRunDefinition, id: 'role-restricted', agentRestrictions: { operationIds: ['world.fixture.assign'] } } } })
     expect(restricted).toMatchObject({ status: 400, body: { error: { code: 'agent_restrictions_in_role_run' } } })
-    expect((await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { source: { ...openRunDefinition, id: 'open-restricted', agentRestrictions: { operationIds: ['world.fixture.assign'] } } } })).status).toBe(201)
+    // Without roles, AI restrictions are a setting the scene form has no place for yet: refused, naming them.
+    expect(await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { source: { ...openRunDefinition, id: 'open-restricted', agentRestrictions: { operationIds: ['world.fixture.assign'] } } } }))
+      .toMatchObject({ status: 422, body: { error: { code: 'scene_form_refused', message: expect.stringContaining('AI restrictions') } } })
   })
 })
 

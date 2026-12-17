@@ -17,6 +17,7 @@ import { resolveName, searchObservables, type SearchRun } from '../src/features/
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
+import { TEST_THINGS } from './fixtures/form-library.ts'
 
 guardPlantTests()
 
@@ -36,7 +37,7 @@ const runOf = async (scenarioId: string, seconds = 5): Promise<SimulationRunRunt
   if (registry === undefined) {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-refs-'))
     registry = createSimulationRunRegistry({
-      dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [...builtinScenarioDefinitions, integrated],
+      dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [...builtinScenarioDefinitions, integrated], things: TEST_THINGS,
       compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),

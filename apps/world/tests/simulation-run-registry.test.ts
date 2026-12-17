@@ -1,6 +1,6 @@
 import { newWorkspaceId,type WorkspaceId } from '@leitbild/contracts'
 import { describe,expect,test } from 'bun:test'
-import { access,mkdir,mkdtemp,readFile,writeFile } from 'node:fs/promises'
+import { access,mkdir,mkdtemp,readdir,readFile,writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type {
@@ -17,7 +17,7 @@ import { fixtureDataOf, fixturePackId } from './fixtures/fixture-pack.ts'
 import { fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import { responseScenario, testScenarioDefinitions } from './fixtures/scenarios.ts'
 
-/** The response fixture as a scenario this Workspace writes itself: a prepared scene is never changed or deleted. */
+/** The response fixture as a scene's source written in this Workspace (the Builder's), not a prepared scene. */
 const ownResponse = { ...testScenarioDefinitions.find(source => source.id === 'test-response')!, id: 'own-response' }
 import { createTestPackRuntimeAdapters,createTestScenarioRuntimeResolver,testScenarioAuthoring } from './helpers.ts'
 
@@ -34,7 +34,7 @@ const simulationRunDir = (
   dataDir: string,
   workspaceId: WorkspaceId,
   simulationRunId: SimulationRunId,
-): string => join(dataDir, 'workspaces', workspaceId, 'world', 'simulation-runs', simulationRunId)
+): string => join(dataDir, 'workspaces', workspaceId, 'world', 'scenes', simulationRunId)
 
 const issueDispatchCommand = async (runtime: SimulationRunRuntime): Promise<void> => {
   const snapshot = runtime.snapshot()
@@ -148,10 +148,11 @@ describe('Simulation Run registry', () => {
       expect(source.snapshot().objects).toEqual(sourceBefore.objects)
       expect(copy.snapshot().scenario?.agentRestrictions).toEqual(sourceBefore.scenario?.agentRestrictions)
       expect((await registry.summary(copy.id)).title).toBe('What-if')
-      const manifest = JSON.parse(await readFile(join(simulationRunDir(dataDir, workspaceId, copy.id), 'manifest.json'), 'utf8')) as { origin?: unknown }
-      expect(manifest.origin).toMatchObject({ kind: 'copy', sourceRunId: source.id,sourceSequence: sourceBefore.seq })
+      const stored = JSON.parse(await readFile(join(simulationRunDir(dataDir, workspaceId, copy.id), 'scene.json'), 'utf8')) as { scene: { from?: unknown; label: string } }
+      expect(stored.scene).toMatchObject({ label: 'What-if', from: { scene: source.id, at: expect.any(Number) } })
+      expect((await registry.summary(copy.id)).from).toEqual(stored.scene.from as never)
       // The copy's journal starts empty; it holds only the clock its own fast-forward stopped at.
-      const journal = (await readFile(join(simulationRunDir(dataDir, workspaceId, copy.id), 'events.jsonl'), 'utf8'))
+      const journal = (await readFile(join(simulationRunDir(dataDir, workspaceId, copy.id), 'now', 'events.jsonl'), 'utf8'))
         .trim().split('\n').map(line => JSON.parse(line) as SimulationRunEvent)
       expect(journal.map(event => event.type === 'clock.updated' ? event.clock : event.type)).toEqual([
         { currentTime: completed.acceleration!.targetSimulationTime!, paused: true, updatedAt: expect.any(String) },
@@ -265,14 +266,11 @@ describe('Simulation Run registry', () => {
       const second = await registry.copy(first.id, { name: 'Second try' })
       await registry.delete(original.id)
       const third = await registry.copy(second.id, {})
-      const origins = await Promise.all([first.id, second.id, third.id].map(async id => {
-        const manifest = JSON.parse(await readFile(join(simulationRunDir(dataDir, workspaceId, id), 'manifest.json'), 'utf8')) as { origin: unknown }
-        return manifest.origin
-      }))
+      const origins = await Promise.all([first.id, second.id, third.id].map(async id => (await registry.summary(id)).from))
       expect(origins).toEqual([
-        expect.objectContaining({ kind: 'copy', sourceRunId: original.id }),
-        expect.objectContaining({ kind: 'copy', sourceRunId: first.id }),
-        expect.objectContaining({ kind: 'copy', sourceRunId: second.id }),
+        expect.objectContaining({ scene: original.id }),
+        expect.objectContaining({ scene: first.id }),
+        expect.objectContaining({ scene: second.id }),
       ])
       const originalTitle = (await registry.summary(first.id)).title
       expect((await registry.summary(second.id)).title).toBe('Second try')
@@ -311,7 +309,7 @@ describe('Simulation Run registry', () => {
       expect(snapshot.objects.some(object => object.id === 'weather:halden-complex')).toBe(true)
     } finally { await registry.shutdown() }
   })
-  test('an unreadable compiled artifact does not hide healthy sibling Runs or rewrite retained state', async () => {
+  test('an unreadable stored scene does not hide healthy sibling Runs or rewrite retained state', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-unreadable-'))
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
@@ -319,7 +317,7 @@ describe('Simulation Run registry', () => {
     const healthy = await registry.create({ scenarioId: 'test-response' })
     await registry.close(damaged.id)
     await registry.close(healthy.id)
-    const path = join(simulationRunDir(dataDir, workspaceId, damaged.id), 'compiled-scenario.json')
+    const path = join(simulationRunDir(dataDir, workspaceId, damaged.id), 'scene.json')
     await writeFile(path, '{"unsupported":true}')
     const reopened = createRegistry(dataDir, workspaceId)
     await reopened.summary(healthy.id)
@@ -330,15 +328,14 @@ describe('Simulation Run registry', () => {
     await expect(reopened.load(damaged.id)).rejects.toThrow()
     expect(await readFile(path, 'utf8')).toBe('{"unsupported":true}')
   })
-  test('keeps independent names across conflicts, reset, template deletion and restart', async () => {
+  test('a scene\'s name is its label: kept over conflicts, reset and restart; none gives back its prepared scene\'s', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-names-'))
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
-    await registry.createScenario(ownResponse)
-    const first = await registry.create({ scenarioId: 'own-response' })
-    const second = await registry.create({ scenarioId: 'own-response' })
-    const manifestPath = join(simulationRunDir(dataDir, workspaceId, first.id), 'manifest.json')
-    const manifest = await readFile(manifestPath, 'utf8')
+    const first = await registry.create({ scenarioId: 'test-response' })
+    const second = await registry.create({ scenarioId: 'test-response' })
+    const own = await registry.create({ source: ownResponse })
+    const scenePath = join(simulationRunDir(dataDir, workspaceId, first.id), 'scene.json')
     try {
       const results = await Promise.allSettled([
         registry.rename(first.id, 'Operations A', responseScenario.title),
@@ -346,60 +343,50 @@ describe('Simulation Run registry', () => {
       ])
       expect(results.map(result => result.status)).toEqual(['fulfilled', 'rejected'])
       expect((await registry.listKnown()).find(run => run.id === second.id)?.title).toBe(responseScenario.title)
+      const named = await readFile(scenePath, 'utf8')
+      expect((JSON.parse(named) as { scene: { label: string } }).scene.label).toBe('Operations A')
       await registry.reset(first.id)
       expect((await registry.listKnown()).find(run => run.id === first.id)?.title).toBe('Operations A')
-      expect(await readFile(manifestPath, 'utf8')).toBe(manifest)
+      expect(await readFile(scenePath, 'utf8')).toBe(named)
+      await expect(registry.rename(own.id, null, responseScenario.title)).rejects.toThrow('give it a name')
     } finally {
-      await registry.close(first.id)
-      await registry.close(second.id)
+      await registry.shutdown()
     }
     const reopened = createRegistry(dataDir, workspaceId)
-    expect((await reopened.listKnown()).find(run => run.id === first.id)).toMatchObject({ name: 'Operations A', title: 'Operations A', loaded: false })
-    const source = await reopened.currentScenario('own-response')
-    if (!source) throw new Error('missing test Scenario')
-    const updated = await reopened.updateScenario({ ...source.document, title: 'New template title' }, source.id)
-    expect(await reopened.deleteScenario('own-response', updated.id)).toBe(true)
+    expect((await reopened.listKnown()).find(run => run.id === first.id)).toMatchObject({ title: 'Operations A', loaded: false })
     const restored = await reopened.rename(first.id, null, 'Operations A')
     expect(restored.title).toBe(responseScenario.title)
-    expect(restored.name).toBeNull()
     expect(reopened.list()).toEqual([])
-    expect((await createRegistry(dataDir, workspaceId).listScenarios()).some(scenario => scenario.id === 'own-response')).toBe(false)
     await reopened.delete(first.id)
     await expect(reopened.rename(first.id, 'Must not resurrect', responseScenario.title)).rejects.toThrow('not found')
-    expect((await reopened.listKnown()).map(run => run.id)).toEqual([second.id])
+    expect((await reopened.listKnown()).map(run => run.id).sort()).toEqual([second.id, own.id].sort())
   })
 
-  test('creates an opaque server-owned id and an immutable resolved manifest', async () => {
+  test('stores the scene in the form, and what its now began from beside its own files', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
     const runtime = await registry.create({ scenarioId: 'test-response' })
     try {
       expect(runtime.id).toMatch(/^run-[0-9a-f-]{36}$/)
-      const manifest = JSON.parse(await readFile(
-        join(simulationRunDir(dataDir, workspaceId, runtime.id), 'manifest.json'),
-        'utf8',
-      )) as {
-        readonly id: string
-        readonly workspaceId: string
-        readonly scenario: { readonly id: string; readonly revisionId: string; readonly digest: string; readonly compiledDigest: string }
+      const folder = simulationRunDir(dataDir, workspaceId, runtime.id)
+      const stored = JSON.parse(await readFile(join(folder, 'scene.json'), 'utf8')) as Record<string, { readonly format?: string; readonly id?: string }>
+      expect(Object.keys(stored).sort()).toEqual(['beside', 'scene'])
+      expect(stored.scene).toMatchObject({ format: 'scene/1', id: 'test-response', label: responseScenario.title })
+      const began = JSON.parse(await readFile(join(folder, 'now', 'began.json'), 'utf8')) as {
+        readonly compiled: { readonly id: string }
+        readonly arranged: string
+        readonly epoch: string
         readonly packs: ReadonlyArray<{ readonly id: string; readonly version: string }>
-        readonly runtimes: ReadonlyArray<{ readonly id: string; readonly version: string; readonly clock: string }>
+        readonly engines: ReadonlyArray<{ readonly id: string; readonly version: string; readonly clock: string }>
       }
-      expect(manifest.id).toBe(runtime.id)
-      expect(manifest.workspaceId).toBe(workspaceId)
-      expect(manifest.scenario.id).toBe('test-response')
-      expect(manifest.scenario.revisionId).toMatch(/^revision-[a-f0-9]{32}$/)
-      expect(manifest.scenario.digest).toMatch(/^[a-f0-9]{64}$/)
-      expect(manifest.scenario.compiledDigest).toMatch(/^[a-f0-9]{64}$/)
-      expect(manifest.packs.every(pack => pack.version.length > 0)).toBe(true)
-      expect(manifest.runtimes.every(adapter => adapter.version.length > 0)).toBe(true)
-      expect(manifest.runtimes.map(adapter => adapter.clock).sort()).toEqual(['simulation', 'simulation'])
-      const compiledScenario = JSON.parse(await readFile(
-        join(simulationRunDir(dataDir, workspaceId, runtime.id), 'compiled-scenario.json'),
-        'utf8',
-      )) as { readonly id: string }
-      expect(compiledScenario.id).toBe(manifest.scenario.id)
+      expect(began.compiled.id).toBe('test-response')
+      expect(began.arranged).toBe((await registry.summary(runtime.id)).arranged!)
+      expect(began.epoch).toBe((await registry.sourceEpoch(runtime.id))!)
+      expect(began.packs.every(pack => pack.version.length > 0)).toBe(true)
+      expect(began.engines.every(engine => engine.version.length > 0)).toBe(true)
+      expect(began.engines.map(engine => engine.clock).sort()).toEqual(['simulation', 'simulation'])
+      expect((await readdir(folder)).sort()).toEqual(['now', 'scene.json'])
     } finally {
       await registry.close(runtime.id)
     }
@@ -457,14 +444,14 @@ describe('Simulation Run registry', () => {
     }
   })
 
-  test('reset preserves the pinned Scenario Revision and restores its initial state', async () => {
+  test('reset keeps the stored scene and begins its now again from its beginning', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
     const before = await registry.create({ scenarioId: 'test-response' })
     const id = before.id
-    const manifestPath = join(simulationRunDir(dataDir, workspaceId, id), 'manifest.json')
-    const manifestBefore = await readFile(manifestPath, 'utf8')
+    const scenePath = join(simulationRunDir(dataDir, workspaceId, id), 'scene.json')
+    const sceneBefore = await readFile(scenePath, 'utf8')
     await issueDispatchCommand(before)
 
     const after = await registry.reset(id)
@@ -472,13 +459,13 @@ describe('Simulation Run registry', () => {
       expect(after).not.toBe(before)
       expect(after.snapshot().scenario?.scenarioId).toBe('test-response')
       expect(after.snapshot().objects.some(object => object.id === 'site:north')).toBe(true)
-      expect(await readFile(manifestPath, 'utf8')).toBe(manifestBefore)
+      expect(await readFile(scenePath, 'utf8')).toBe(sceneBefore)
     } finally {
       await registry.close(id)
     }
   })
 
-  test('lists unloaded runs with pinned revision metadata', async () => {
+  test('lists unloaded runs with what they are arranged from', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const firstRegistry = createRegistry(dataDir, workspaceId)
@@ -491,11 +478,12 @@ describe('Simulation Run registry', () => {
     expect(known).toEqual([expect.objectContaining({
       id,
       scenarioId: 'test-response',
-      scenarioRevisionId: expect.stringMatching(/^revision-/),
+      arranged: expect.stringMatching(/^[a-f0-9]{64}$/),
       createdAt: expect.any(String),
       loaded: false,
       snapshotSeq: expect.any(Number),
       objectCount: responseScenario.initialObjects.length,
+      from: null,
     })])
     expect(known[0]!.snapshotSeq).toBeGreaterThanOrEqual(snapshotSeq)
   })
@@ -515,7 +503,7 @@ describe('Simulation Run registry', () => {
     expect(await registry.delete(id)).toBe(false)
   })
 
-  test('reports orphan run directories and refuses to invent their identity', async () => {
+  test('reports a scene folder without its scene and refuses to invent its identity', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const id = simulationRunIdSchema.parse('run-orphan')
@@ -525,8 +513,8 @@ describe('Simulation Run registry', () => {
     expect(await registry.listKnown()).toEqual([expect.objectContaining({
       id,
       scenarioId: null,
-      scenarioRevisionId: null,
-      loadError: 'Simulation Run Manifest is missing',
+      arranged: null,
+      loadError: 'This scene has no scene.json',
     })])
     await expect(registry.load(id)).rejects.toThrow(`Simulation Run not found: ${id}`)
   })
@@ -538,7 +526,7 @@ describe('Simulation Run registry', () => {
     const runtime = await firstRegistry.create({ scenarioId: 'test-response' })
     const id = runtime.id
     await firstRegistry.close(id)
-    await writeFile(join(simulationRunDir(dataDir, workspaceId, id), 'snapshot.json'), '{', 'utf8')
+    await writeFile(join(simulationRunDir(dataDir, workspaceId, id), 'now', 'snapshot.json'), '{', 'utf8')
 
     const secondRegistry = createRegistry(dataDir, workspaceId)
     await expect(secondRegistry.load(id)).rejects.toThrow('Simulation Run snapshot is unreadable')
@@ -548,72 +536,38 @@ describe('Simulation Run registry', () => {
     })])
   })
 
-  test('lists Run resources without parsing their authored revision bodies', async () => {
+  test('a scene of one\'s own is listed by its label, without compiling it', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
-    // Revisions on disk are the Workspace's own scenarios'; a prepared scene's is not stored.
-    await registry.createScenario(ownResponse)
-    const runtime = await registry.create({ scenarioId: 'own-response' })
+    const runtime = await registry.create({ source: ownResponse })
     const id = runtime.id
     await registry.close(id)
-    const manifest = JSON.parse(await readFile(
-      join(simulationRunDir(dataDir, workspaceId, id), 'manifest.json'),
-      'utf8',
-    )) as { readonly scenario: { readonly revisionId: string } }
-    const revisionPath = join(
-      dataDir,
-      'workspaces',
-      workspaceId,
-      'world',
-      'scenarios',
-      'revisions',
-      `${manifest.scenario.revisionId}.json`,
-    )
-    const revision = JSON.parse(await readFile(revisionPath, 'utf8')) as { document: Record<string, unknown> }
-    revision.document = { id: 'invalid-pinned-scenario' }
-    await writeFile(revisionPath, `${JSON.stringify(revision)}\n`, 'utf8')
 
-    expect(await registry.listKnown()).toEqual([expect.objectContaining({
+    expect(await createRegistry(dataDir, workspaceId).listKnown()).toEqual([expect.objectContaining({
       id,
       scenarioId: 'own-response',
-      scenarioTitle: 'Response fixture',
+      title: 'Response fixture',
     })])
   })
 
-  test('fails visibly when pinned Pack versions are unavailable', async () => {
+  test('fails visibly when the Pack versions its now began with are unavailable', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const firstRegistry = createRegistry(dataDir, workspaceId)
     const runtime = await firstRegistry.create({ scenarioId: 'test-response' })
     const id = runtime.id
     await firstRegistry.close(id)
-    const manifestPath = join(simulationRunDir(dataDir, workspaceId, id), 'manifest.json')
-    const manifest = JSON.parse(await readFile(manifestPath, 'utf8')) as {
+    const beganPath = join(simulationRunDir(dataDir, workspaceId, id), 'now', 'began.json')
+    const began = JSON.parse(await readFile(beganPath, 'utf8')) as {
       packs: Array<{ id: string; version: string }>
       [key: string]: unknown
     }
-    if (!manifest.packs[0]) throw new Error('expected resolved Pack')
-    manifest.packs[0].version = '99.0.0'
-    await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
+    if (!began.packs[0]) throw new Error('expected resolved Pack')
+    began.packs[0].version = '99.0.0'
+    await writeFile(beganPath, `${JSON.stringify(began, null, 2)}\n`, 'utf8')
 
     await expect(createRegistry(dataDir, workspaceId).load(id)).rejects.toThrow('Pack version mismatch')
-  })
-
-  test('rejects a modified compiled Scenario artifact', async () => {
-    const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
-    const workspaceId = newWorkspaceId()
-    const firstRegistry = createRegistry(dataDir, workspaceId)
-    const runtime = await firstRegistry.create({ scenarioId: 'test-response' })
-    const id = runtime.id
-    await firstRegistry.close(id)
-    const compiledPath = join(simulationRunDir(dataDir, workspaceId, id), 'compiled-scenario.json')
-    const compiled = JSON.parse(await readFile(compiledPath, 'utf8')) as { title: string; [key: string]: unknown }
-    compiled.title = 'Modified after Run creation'
-    await writeFile(compiledPath, `${JSON.stringify(compiled, null, 2)}\n`, 'utf8')
-
-    await expect(createRegistry(dataDir, workspaceId).load(id))
-      .rejects.toThrow('Compiled Scenario integrity mismatch')
   })
 
   test('rejects cross-run interaction signals', async () => {
@@ -654,7 +608,7 @@ describe('Simulation Run registry', () => {
       simulationRunId: simulationRunIdSchema.parse('run-other'),
     }
     await writeFile(
-      join(simulationRunDir(dataDir, workspaceId, id), 'events.jsonl'),
+      join(simulationRunDir(dataDir, workspaceId, id), 'now', 'events.jsonl'),
       `${JSON.stringify(wrongEvent)}\n`,
       'utf8',
     )

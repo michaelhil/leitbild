@@ -1,7 +1,7 @@
 // A scenario document as a scene (packages/components/src/scene.ts), and back. World reads its prepared scenes through
 // this: the file is turned into a scene, and the scene into what today's compiler reads. It goes when World reads scenes
-// itself. What is neither the scene's nor a text about it is in DROPPED, with the reason; anything else that does not
-// come back is a fault of the form (tests/scene-form.test.ts holds every prepared scene to that).
+// itself. What the form has no place for yet is refused, naming it, never dropped; anything else that does not come back
+// is a fault of the form (tests/scene-form.test.ts holds every prepared scene to that).
 import type { Act, Happening, Kept, Link, Role, Scene, Settings, Thing, Value } from '@shared/components'
 
 type Raw = Record<string, any>
@@ -13,13 +13,16 @@ export interface Beside {
   readonly says?: readonly { readonly event: string; readonly at: number; readonly label?: string; readonly place: number; readonly guidance: Value }[]
   readonly records?: Readonly<Record<string, Value>>
 }
-/** The first three are in the prepared files only: no scenario holds them any more. */
-export const DROPPED: Readonly<Record<string, string>> = {
-  'plant.clusterId': 'only a line on the plant\'s page',
-  'site-layout.group': 'a heading in the 3-D explorer, the same one everywhere',
-  'site-layout.design.revision, .digest': 'which release a drawing is: the library\'s, not the scene\'s',
-  'world.environment': 'a remark; only the compiler copies it',
-}
+
+/**
+ * The thing types the form's reader knows. World's are the 17 below (PLANT, GRIDS, CAMPUS, ...), written into toScene and
+ * toScenario; a library may name more plugins, each of whose items stands as a thing of its own type
+ * "<plugin>.<item type>", at its position, its other fields its settings, and comes back as it was. World's own library
+ * names none, so the form refuses what it cannot hold; tests name their test plugins (tests/fixtures/form-library.ts).
+ * The step that makes the 17 things components replaces this with the component library.
+ */
+export interface ThingLibrary { readonly plugins: readonly string[] }
+export const WORLD_THINGS: ThingLibrary = { plugins: [] }
 
 /** Component names for what is a definition in a plugin today. These are no components of the library yet. */
 export const PLANT = { is: 'pwr-4-loop', model: { ref: 'process-plant.pwr.reference', parameters: { loopCount: 4 } } }
@@ -35,12 +38,36 @@ const lonLat = ([lon, lat]: [number, number]) => ({ lon, lat })
 const short = (plugin: string, ref: string) => { if (!ref.startsWith(`${plugin}.`)) throw new Error(`${ref} is not ${plugin}'s`); return ref.slice(plugin.length + 1) }
 const keyed = <T extends Raw>(list: readonly T[] | undefined, key = 'id'): Record<string, Omit<T, string>> => Object.fromEntries((list ?? []).map(({ [key]: id, ...rest }) => [id, rest])) as never
 
-export function toScene(s: Raw): { scene: Scene; beside: Beside } {
+/** What a cue may do that the form has no place for yet, though World plays it: refused, never dropped. */
+const UNHELD_ACTS: Readonly<Record<string, string>> = {
+  hide_guidance: 'hiding a text said earlier (hide_guidance)',
+  highlight_objects: 'highlighting things on the map (highlight_objects)',
+  clear_highlights: 'clearing highlights on the map (clear_highlights)',
+  emit_signal: 'a signal the scene sends (emit_signal)',
+}
+
+/** What the form has no place for yet, though World reads it: refused, never dropped. */
+function unheld(s: Raw): string | undefined {
+  const restricted = s.agentRestrictions
+  if ((restricted?.operationIds?.length ?? 0) + (restricted?.objects?.length ?? 0) > 0) return 'AI restrictions set in the scene have no place yet'
+  if (s.view?.rail?.sections?.length) return 'the layout of the list beside the map (view.rail) has no place yet'
+  if (s.view?.map?.hiddenLayers?.length) return 'map layers hidden at the start (view.map.hiddenLayers) have no place yet'
+  if (Object.keys(s.world?.environment ?? {}).length) return 'a description of the world around the scene (world.environment) has no place yet'
+  return undefined
+}
+
+export function toScene(s: Raw, library: ThingLibrary = WORLD_THINGS): { scene: Scene; beside: Beside } {
+  const refused = unheld(s)
+  if (refused) throw new Error(refused)
   const parts: Record<string, Raw> = {}, types: Record<string, Kept> = {}, rules: Record<string, Settings> = {}, records: Record<string, Value> = {}
   const conditions: Raw = { date: s.world.startsAt }, kept = (type: string) => types[type + HERE] ? type + HERE : type
   const pack = (id: string) => s.packs.find((p: Raw) => p.id === id)
   const { unitTypes = [], taskTemplates = [], ...fieldwork } = pack('einsatz')?.config ?? {}
-  for (const { id, is, ...set } of unitTypes) if (id !== is || Object.keys(set).length) types[id === is ? id + HERE : id] = { is, ...some('set', set) }
+  for (const { id, is, ...set } of unitTypes) {
+    // A kept type names the component it is made from; a type of the scene's own has no component yet.
+    if (is === undefined) throw new Error(`${id}: a type of the scene's own, made from no component of the library, has no place yet`)
+    if (id !== is || Object.keys(set).length) types[id === is ? id + HERE : id] = { is, ...some('set', set) }
+  }
   for (const { id, label, ...set } of taskTemplates) types[id] = { is: CALL, label, ...some('set', set) }
   Object.assign(rules, some('einsatz', fieldwork))
   const { atmosphere, surface, ...weather } = pack('weather')?.config ?? {}
@@ -51,11 +78,20 @@ export function toScene(s: Raw): { scene: Scene; beside: Beside } {
   for (const p of s.packs) {
     if (p.recording) records[p.id] = p.recording
     if (p.runtime) throw new Error(`${p.id}: a choice of runtime has no place`)
+    if (library.plugins.includes(p.id)) {
+      rules[p.id] = p.config ?? {}
+      for (const { type, id, label, position, ...set } of p.items ?? []) {
+        const placed = Array.isArray(position) && position.length === 2 && position.every(Number.isFinite)
+        parts[id] = { is: `${p.id}.${type}`, label, ...(placed && { at: lonLat(position as [number, number]) }), ...some('set', placed || position === undefined ? set : { position, ...set }) }
+      }
+      continue
+    }
     if (!['einsatz', 'weather', 'situation-monitor'].includes(p.id) && Object.keys(p.config ?? {}).length) throw new Error(`${p.id}: its config has no place`)
     for (const { type, id, label, ...x } of p.items ?? []) {
+      if (x.context !== undefined) throw new Error(`${id}: an item's context has no place yet`)
       const put = (is: string, at: Raw | undefined, set: Raw) => { parts[id] = { is, label, ...(at && { at }), ...some('set', set) } }
       if (type === 'plant') {
-        const { location, model, operatingPoint, automation, clusterId: _, coolingWater, ...rest } = x
+        const { location, model, operatingPoint, automation, coolingWater, ...rest } = x
         if (!same(model, PLANT.model)) throw new Error(`${id}: another plant`)
         const how = short(p.id, automation.ref)
         put(PLANT.is, lonLat(location), { start: short(p.id, operatingPoint.ref), ...(how !== STANDARD && { automation: how }), ...(coolingWater && { 'cooling-water': coolingWater }), ...rest })
@@ -82,7 +118,8 @@ export function toScene(s: Raw): { scene: Scene; beside: Beside } {
     const acts: Act[] = [], head = { at: cue.at.seconds, ...(cue.title !== undefined && { label: cue.title }) }
     cue.actions.forEach((a: Raw, place: number) => {
       if (a.type === 'show_guidance') says.push({ event: cue.id, ...head, place, guidance: a.guidance })
-      else acts.push(toAct(a, `${cue.id}${cue.actions.length > 1 ? `-${place}` : ''}`, kept))
+      else if (a.type === 'invoke_capability') acts.push(toAct(a, `${cue.id}${cue.actions.length > 1 ? `-${place}` : ''}`, kept))
+      else throw new Error(`${cue.id}: ${UNHELD_ACTS[a.type] ?? a.type} has no place yet`)
     })
     if (acts.length) events[cue.id] = { ...head, do: acts }
   }
@@ -112,14 +149,17 @@ function toAct({ capabilityId, input }: Raw, name: string, kept: (t: string) => 
 
 const OF: Record<string, string> = { [PLANT.is]: 'process-plant', [CAMPUS]: 'physical-layout', [BUILDING]: 'physical-layout', [AREA]: 'weather', [PROBE]: 'weather', ...Object.fromEntries(Object.keys(GRIDS).map(k => [k, 'electric-grid'])) }
 /** The scenario a scene came from. A drawing is named by its id; the library gives its release when the scene begins. */
-export function toScenario(scene: Scene, beside: Beside): Raw {
+export function toScenario(scene: Scene, beside: Beside, library: ThingLibrary = WORLD_THINGS): Raw {
   const packs: Record<string, Raw> = {}, pack = (id: string) => packs[id] ??= { id, items: [] }
   const types = scene.types ?? {}, bare = (is: string) => is.endsWith(HERE) ? is.slice(0, -HERE.length) : is, isCall = (is: string) => types[is]?.is === CALL
   const at = (t: Thing) => { const a = t.at as { lon: number; lat: number }; return [a.lon, a.lat] }
   const layout = (id: string, t: Thing, members: Value) => pack('physical-layout').items.push({ type: 'site-layout', id, label: t.label, design: { id: t.is }, members, bearing: 0 })
   const used = new Set<string>(), unit = (is: string) => { used.add(is); return bare(is) }
+  const held = (is: string) => library.plugins.find(plugin => is.startsWith(`${plugin}.`))
   for (const [id, t] of Object.entries(scene.parts)) {
     const { ...set } = t.set as Raw ?? {}, plugin = OF[t.is] ?? 'einsatz', ref = (x: string) => ({ ref: `${plugin}.${x}` }), put = (x: Raw) => pack(plugin).items.push({ ...x, id, label: t.label })
+    const own = held(t.is)
+    if (own !== undefined) { pack(own).items.push({ type: t.is.slice(own.length + 1), id, label: t.label, ...(t.at && { position: at(t) }), ...set }); continue }
     if (t.is === PLANT.is) { const { start, automation = STANDARD, 'cooling-water': coolingWater, ...rest } = set; put({ type: 'plant', location: at(t), model: PLANT.model, operatingPoint: ref(start), automation: ref(automation), ...(coolingWater && { coolingWater }), ...rest }) }
     else if (GRIDS[t.is]) { const { start, automation, ...rest } = set; put({ type: 'grid', location: at(t), model: { ref: GRIDS[t.is] }, operatingPoint: ref(start), automation: ref(automation), ...rest }) }
     else if (t.is === AREA) put({ type: 'weather_area', center: at(t), ...set })
@@ -136,6 +176,7 @@ export function toScenario(scene: Scene, beside: Beside): Raw {
   if (weather || rules.weather) pack('weather').config = { ...rules.weather, ...weather }
   if (rules['situation-monitor']) pack('situation-monitor').config = rules['situation-monitor']
   for (const id of Object.keys(rules)) pack(id)
+  for (const id of library.plugins) if (rules[id] !== undefined) pack(id).config = rules[id]
   if (packs.einsatz) {
     const own = Object.entries(types).filter(([, k]) => k.is !== CALL).map(([id, k]) => ({ id: bare(id), is: k.is, ...k.set as Raw }))
     packs.einsatz.config = { ...rules.einsatz, unitTypes: [...own, ...[...used].filter(is => !types[is]).map(is => ({ id: is, is }))], taskTemplates: Object.entries(types).filter(([, k]) => k.is === CALL).map(([id, k]) => ({ id, label: k.label, ...k.set as Raw })) }

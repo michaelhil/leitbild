@@ -16,7 +16,6 @@ import type { AgentRestrictions,RunRoles,ScenarioSide,CommandEnvelope,CommandRes
 import { procedureObservationUpdatedEventSchema, objectIdSchema, actorIdSchema,agentRestrictionsSchema,commandEnvelopeSchema,deleteObjectCommandKind,deleteObjectPayloadSchema,interactionEffectSchema,interactionSignalSchema,isSideView,notificationIdSchema,nowIso,sidedObjectAudienceIssue,simulationClockUpdateSchema,type AudienceIssue } from '../model/index.ts'
 import { createSimulationClock,type SimulationClock } from '../model/time.ts'
 import type { PackProcedureContribution,PackWikiRef,WorldPack } from '../packs/protocol.ts'
-import type { ScenarioRevisionId } from '../scenarios/library.ts'
 import { canIssueCommand,type Actor } from './actors.ts'
 import { assertRunCapabilityAllowed,isAudienceRefusal,roleGateRefusal,roleViewNotSupportedRefusal,viewerForActor,type RoleGateRefusal } from './role-gates.ts'
 import {
@@ -146,7 +145,6 @@ export interface SimulationRunCapabilities {
   readonly workspaceId: WorkspaceId | null
   readonly simulationRunId: SimulationRunId
   readonly scenarioId: string | null
-  readonly scenarioRevisionId: ScenarioRevisionId | null
   readonly activePackIds: ReadonlyArray<string>
   readonly runtimes: ReadonlyArray<{
     readonly id: string
@@ -1786,7 +1784,6 @@ export const createSimulationRunRuntime = async (config: {
       workspaceId: config.capabilities?.workspaceId ?? null,
       simulationRunId: config.id,
       scenarioId: config.capabilities?.scenarioId ?? config.scenario.id,
-      scenarioRevisionId: config.capabilities?.scenarioRevisionId ?? null,
       activePackIds: config.capabilities?.activePackIds ?? [],
       runtimes: config.capabilities?.runtimes ?? [],
       capabilities: config.capabilities?.capabilities ?? [],

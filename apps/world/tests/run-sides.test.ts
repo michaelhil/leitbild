@@ -2,7 +2,7 @@ import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { accessContextSchema, moduleResourceCollectionSchema, newRequestId, newWorkspaceId, type WorkspaceId } from '@leitbild/contracts'
+import { accessContextSchema, moduleDefinitionCollectionSchema, moduleResourceCollectionSchema, newRequestId, newWorkspaceId, type WorkspaceId } from '@leitbild/contracts'
 import { handleSimulationRunApi } from '../src/core/api/simulation-run-routes.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import {
@@ -29,6 +29,7 @@ import { compiledScenarioSideViewRules, executionStateSideViewRules, snapshotSid
 import { simulationRunStateSnapshotSchema } from '../src/core/simulation-runs/state-store.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { fixturePack, fixtureRuntimeId } from './fixtures/fixture-pack.ts'
+import { TEST_THINGS } from './fixtures/form-library.ts'
 import { createFixturePackRuntimeAdapter, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import {
   compileWithRolePacks,
@@ -336,6 +337,7 @@ describe('side views on World-direct routes', () => {
       workspaceId: newWorkspaceId(),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: [fixturePack] }),
       scenarioDefinitions: [scenarioDefinitionSchema.parse(sided)],
+      things: TEST_THINGS,
       compileScenarioDefinition: source => compileWithRolePacks(source),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(roleRunPacks),
       runtimeAdapters: [createFixturePackRuntimeAdapter()],
@@ -418,7 +420,7 @@ describe('the Host broker on a sided Run', () => {
       access: accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: config.actor, id: config.actor === 'ai' ? 'sides-agent' : 'sides-person' } }),
     }))
 
-  test('AI is refused on every Run-scoped Capability and can still read and update a sided Definition; the Run lists no object count', async () => {
+  test('AI is refused on every Run-scoped Capability and can still read a sided prepared scene and make one; the Run lists no object count', async () => {
     const { workspaces, dataDir } = await createRoleRunWorkspaces(undefined, [sided, unsided])
     cleanups.push(async () => { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
     const workspaceId = newWorkspaceId()
@@ -429,14 +431,12 @@ describe('the Host broker on a sided Run', () => {
       const refused = await invoke(workspaces, workspaceId, capabilityId, { actor: 'ai', run })
       expect({ capabilityId, code: refused.body.error?.code }).toEqual({ capabilityId, code: 'ai_role_run_unsupported' })
     }
-    // A prepared scene is never changed: the Definition the AI updates is one this Workspace wrote.
-    const created = await invoke<{ result: { definition: { revisionId: string } } }>(workspaces, workspaceId, 'world.scenario.create', { actor: 'human', input: { source: { ...sided, id: 'own-sided-run' } } })
-    expect(created.status).toBe(201)
-    const own = { id: 'own-sided-run', revisionId: created.body.result.definition.revisionId }
-    const read = await invoke<{ result: { source: { sides: unknown } } }>(workspaces, workspaceId, 'world.scenario.read', { actor: 'ai', definition: own })
+    const prepared = moduleDefinitionCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/definitions`)).body)
+      .definitions.find(definition => definition.ref.id === 'sided-run')!
+    const read = await invoke<{ result: { source: { sides: unknown } } }>(workspaces, workspaceId, 'world.scenario.read', { actor: 'ai', definition: { id: 'sided-run', revisionId: prepared.currentRevisionId } })
     expect(read.body.result.source.sides).toEqual([...sides])
-    const updated = await invoke(workspaces, workspaceId, 'world.scenario.update', { actor: 'ai', definition: own, input: { source: { ...sided, id: 'own-sided-run', title: 'Sided Run, revised' } } })
-    expect(updated.status).toBe(200)
+    const made = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { source: { ...sided, id: 'own-sided-run', title: 'Sided Run, revised' } } })
+    expect(made.status).toBe(201)
     const { resources } = moduleResourceCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/resources`)).body)
     const summaryKeys = (id: SimulationRunId) => resources.find(resource => resource.ref.type === 'world.simulation-run' && String(resource.ref.id) === id)!.summary.map(item => item.key)
     expect(summaryKeys(run)).not.toContain('object-count')

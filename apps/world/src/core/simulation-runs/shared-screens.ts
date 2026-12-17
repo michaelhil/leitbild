@@ -44,11 +44,11 @@ export const sharedScreensStatus = (error: unknown): number | null => {
 }
 
 /**
- * When a stored external Run was last written: its snapshot (flushed while it
- * plays), else its manifest, else its directory.
+ * When a stored external Run was last written: its now's snapshot (flushed
+ * while it plays), else its stored scene, else its folder.
  */
 export const lastWrittenMs = async (runDirectory: string): Promise<number> => {
-  for (const path of [join(runDirectory, 'snapshot.json'), join(runDirectory, 'manifest.json'), runDirectory]) {
+  for (const path of [join(runDirectory, 'now', 'snapshot.json'), join(runDirectory, 'scene.json'), runDirectory]) {
     try { return (await stat(path)).mtimeMs } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
     }

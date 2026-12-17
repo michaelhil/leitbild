@@ -9,11 +9,12 @@ import type { ScenarioDefinition } from '../scenarios/definition.ts'
 import type { ScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry,type SimulationRunRegistry } from '../simulation-runs/registry.ts'
 import { SHARED_SCREENS } from '../simulation-runs/shared-screens.ts'
-import { listStoredSimulationRunIds } from '../simulation-runs/stored-runs.ts'
+import { listStoredScenes } from '../scenes/stored.ts'
 import { mapWithConcurrency, workspaceFanOutLimit } from '../storage/bounded-fan-out.ts'
 import { createKeyedOperations } from '../storage/keyed-operations.ts'
 import type { WorldModuleMarker,WorldModuleState } from './module-state.ts'
 import { worldWorkspacePaths } from './paths.ts'
+import type { ThingLibrary } from '../scenes/form.ts'
 
 export interface WorldWorkspaceRuntime {
   readonly workspaceId: WorkspaceId
@@ -57,6 +58,8 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
   readonly compileScenarioDefinition: (source: unknown) => Promise<CompiledScenario>
   readonly scenarioAuthoringCatalog: ScenarioAuthoringCatalog
   readonly runtimeAdapters: ReadonlyArray<PackRuntimeAdapter>
+  /** The thing types the scene form knows (core/scenes/form.ts); World's own when not given. */
+  readonly things?: ThingLibrary
   readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
   readonly idleRuntimeCloseDelayMs?: number
   readonly procedureSourceService?: ProcedureSourceService
@@ -82,6 +85,7 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
       compileScenarioDefinition: config.compileScenarioDefinition,
       scenarioAuthoringCatalog: config.scenarioAuthoringCatalog,
       runtimeAdapters: config.runtimeAdapters,
+      ...(config.things === undefined ? {} : { things: config.things }),
       ...(config.readGuidePromptEvidence === undefined ? {} : { readGuidePromptEvidence: config.readGuidePromptEvidence }),
       ...(config.workspaceCapabilities === undefined ? {} : { workspaceCapabilities: config.workspaceCapabilities }),
       ...(config.idleRuntimeCloseDelayMs === undefined ? {} : { idleRuntimeCloseDelayMs: config.idleRuntimeCloseDelayMs }),
@@ -141,7 +145,7 @@ export const createWorldWorkspaceRuntimeRegistry = (config: {
   const close = (id: WorkspaceId): Promise<boolean> => lifecycle.run(id, () => closeLoaded(id))
 
   const activityOf = async (workspaceId: WorkspaceId): Promise<WorldWorkspaceActivity> => {
-    const stored = await listStoredSimulationRunIds(worldWorkspacePaths(config.dataDir, workspaceId).simulationRuns)
+    const stored = await listStoredScenes(worldWorkspacePaths(config.dataDir, workspaceId).scenes)
     // Read after the listing, so the loaded Runs are as current as the answer.
     const runtime = loaded.get(workspaceId)
     if (!runtime) return { workspaceId, storedRuns: stored.length, advancingRuns: 0 }

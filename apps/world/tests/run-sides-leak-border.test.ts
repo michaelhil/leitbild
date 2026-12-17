@@ -10,14 +10,17 @@
 // overwatch calls included. After every minute the oracle deep-scans what
 // each side screen received and built, its Board included, for anything
 // outside its side: the other side's objects, labels and command ids. The
-// Definitions are read through the border harness.
+// shipped scenes play as shipped; their roles are read through the border
+// harness.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import type { OperationalObject, RunRoles } from '../src/core/model/index.ts'
 import type { ScenarioDefinition } from '../src/core/scenarios/definition.ts'
 import { einsatzCommandIds } from '../src/packs/einsatz/capabilities.ts'
-import { borderDefinitions, borderRoles } from '../src/packs/einsatz/fixtures/border-harness.ts'
+import { borderRoles } from '../src/packs/einsatz/fixtures/border-harness.ts'
+import { publishedDefinition } from '../src/packs/einsatz/fixtures/published.ts'
 import { createEinsatzSidedRuntimeAdapter } from '../src/packs/einsatz/fixtures/sided-run.ts'
 import { einsatzPack } from '../src/packs/einsatz/pack.ts'
+import { builtinScenario } from '../src/scenarios/definitions.ts'
 import { createWireOracle, sideVisibleEventTypes, type Screen } from './fixtures/wire-oracle.ts'
 import { waitForCondition } from './helpers.ts'
 import { withoutScenarioGuide } from './fixtures/scenario-domain.ts'
@@ -59,12 +62,15 @@ const withNonce = (source: ScenarioDefinition, nonce: string) => {
   }
 }
 
-/** One oracle run: a Definition, how many minutes it plays, and whether Red's screen gives orders. */
+/**
+ * One oracle run: a shipped scene, as shipped (its unit types name library types; each beginning publishes them), how
+ * many minutes it plays, and whether Red's screen gives orders.
+ */
 const oracleRun = (source: ScenarioDefinition, minutes: number, redOrders: boolean) => {
   const nonce = crypto.randomUUID().slice(0, 8)
   const definition = withNonce(source, nonce)
-  /** The Run's roles: the declared Controller and the role each group derives, as compile merges them. */
-  const roles = borderRoles(definition)
+  /** The Run's roles: the declared Controller and the role each group derives, as compile merges them from the published scene. */
+  const roles = borderRoles(publishedDefinition(definition))
   const declaration: RunRoles = { roles, presets: definition.rolePresets ?? [], sides: definition.sides ?? [] }
   const [blueSide, redSide] = (definition.sides ?? []).map(side => side.id) as [string, string]
   const sideRoles = (side: string) => roles.filter(role => role.class === 'operator' && role.sees !== 'all' && role.sees?.includes(side) === true).map(role => role.id)
@@ -227,5 +233,5 @@ const oracleRun = (source: ScenarioDefinition, minutes: number, redOrders: boole
   })
 }
 
-oracleRun(borderDefinitions.scripted, 30, false)
-oracleRun(borderDefinitions.humanRed, 15, true)
+oracleRun(builtinScenario('halden-border'), 30, false)
+oracleRun(builtinScenario('halden-border-human-red'), 15, true)

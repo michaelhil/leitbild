@@ -66,7 +66,7 @@ test('deleting a Run waits for the command it admitted, then leaves no directory
   const registry = createSimulationRunRegistry({ dataDir, workspaceId, ...testScenarioAuthoring(), runtimeAdapters: gated.adapters, scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
   try {
     const run = await registry.create({ scenarioId: 'test-response' })
-    const runDir = join(dataDir, 'workspaces', workspaceId, 'world', 'simulation-runs', run.id)
+    const runDir = join(dataDir, 'workspaces', workspaceId, 'world', 'scenes', run.id)
     const held = gated.hold()
     const release = registry.acquireLease(run.id, 'api')
     const command = run.invokeCapability(operator, announce)
@@ -93,7 +93,7 @@ test('closing a Workspace with a command in flight keeps the playing Run playing
   try {
     const { runtime } = await workspaces.provision(id)
     const run = await runtime.simulationRuns.create({ scenarioId: 'test-response' })
-    const runDir = join(dataDir, 'workspaces', id, 'world', 'simulation-runs', run.id)
+    const runDir = join(dataDir, 'workspaces', id, 'world', 'scenes', run.id, 'now')
     await runtime.simulationRuns.setExecution(run.id, { playback: 'playing' })
     const held = gated.hold()
     const request = workspaces.withRuntime(id, async workspace => {
@@ -154,5 +154,5 @@ test('a copy racing the Run registry\'s shutdown never leaves a live Run behind'
   await registry.shutdown()
   expect(await copying).toContain('closing')
   expect(registry.list()).toEqual([])
-  expect((await readdir(join(dataDir, 'workspaces', workspaceId, 'world', 'simulation-runs'))).length).toBe(1)
+  expect((await readdir(join(dataDir, 'workspaces', workspaceId, 'world', 'scenes'))).length).toBe(1)
 }, 120_000)

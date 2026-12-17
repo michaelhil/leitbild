@@ -290,7 +290,7 @@ describe('waiting through the World server', () => {
       expect(waited.status).toBe(409)
       expect((await waited.json() as { error: { code: string } }).error.code).toBe('simulation_run_closed')
       expect(performance.now() - started).toBeLessThan(5_000)
-      expect(await Bun.file(join(dataDir, 'workspaces', workspaceId, 'world', 'simulation-runs', run.id, 'manifest.json')).exists()).toBe(false)
+      expect(await Bun.file(join(dataDir, 'workspaces', workspaceId, 'world', 'scenes', run.id, 'scene.json')).exists()).toBe(false)
     } finally { await server.stop() }
   }, 120_000)
 

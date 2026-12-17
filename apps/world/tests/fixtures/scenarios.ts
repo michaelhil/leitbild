@@ -195,42 +195,6 @@ const fixtures = [
           59.9139
         ],
         "zoom": 12
-      },
-      "rail": {
-        "sections": [
-          {
-            "categoryId": "sites",
-            "visible": true,
-            "collapsed": false,
-            "visibleFields": []
-          },
-          {
-            "categoryId": "units",
-            "visible": true,
-            "collapsed": false,
-            "visibleFields": [
-              "speed"
-            ]
-          },
-          {
-            "categoryId": "tasks",
-            "visible": true,
-            "collapsed": false,
-            "visibleFields": [
-              "priority"
-            ]
-          },
-          {
-            "categoryId": "weather",
-            "visible": true,
-            "collapsed": false,
-            "visibleFields": [
-              "air-temperature",
-              "precipitation",
-              "surface"
-            ]
-          }
-        ]
       }
     },
     "timeline": {
@@ -254,13 +218,6 @@ const fixtures = [
                 ],
                 "dismissible": true
               }
-            },
-            {
-              "type": "highlight_objects",
-              "objectIds": [
-                "unit:a12",
-                "task:charlie"
-              ]
             }
           ]
         },
@@ -291,12 +248,6 @@ const fixtures = [
                 ],
                 "dismissible": true
               }
-            },
-            {
-              "type": "highlight_objects",
-              "objectIds": [
-                "task:bravo"
-              ]
             }
           ]
         },
@@ -334,12 +285,6 @@ const fixtures = [
                 ],
                 "dismissible": true
               }
-            },
-            {
-              "type": "highlight_objects",
-              "objectIds": [
-                "task:delta"
-              ]
             }
           ]
         },
@@ -419,12 +364,6 @@ const fixtures = [
                 ],
                 "dismissible": true
               }
-            },
-            {
-              "type": "highlight_objects",
-              "objectIds": [
-                "task:echo"
-              ]
             }
           ]
         },
@@ -758,42 +697,6 @@ const fixtures = [
           59.9139
         ],
         "zoom": 13.5
-      },
-      "rail": {
-        "sections": [
-          {
-            "categoryId": "drones",
-            "visible": true,
-            "collapsed": false,
-            "visibleFields": [
-              "model",
-              "link",
-              "mode",
-              "altitude",
-              "battery",
-              "health",
-              "payloads"
-            ]
-          },
-          {
-            "categoryId": "units",
-            "visible": true,
-            "collapsed": false,
-            "visibleFields": [
-              "speed",
-              "task"
-            ]
-          },
-          {
-            "categoryId": "tasks",
-            "visible": true,
-            "collapsed": false,
-            "visibleFields": [
-              "priority",
-              "unit"
-            ]
-          }
-        ]
       }
     },
     "timeline": {
@@ -996,14 +899,6 @@ const fixtures = [
           62.4
         ],
         "zoom": 5
-      },
-      "rail": {
-        "sections": [
-          {
-            "categoryId": "electric-grids",
-            "collapsed": true
-          }
-        ]
       }
     },
     "timeline": {

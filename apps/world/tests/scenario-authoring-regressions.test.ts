@@ -61,8 +61,7 @@ test('five runtime Packs share one paused startup clock and retain static layout
       { id: fixturePackId, config: {}, items: [{ id: 'unit:clock' as never, type: 'unit', label: 'Unit', position: [11.48, 59.08], ...unitSettings }] },
       { id: 'drone', config: {}, items: [{ id: 'drone:clock' as never, type: 'drone', label: 'Drone', position: [11.48, 59.08], modelId: 'native-survey-quad', altitudeM: 35, headingDeg: 0 }] },
     )
-    await registry.createScenario(source)
-    const run = await registry.create({ scenarioId: source.id })
+    const run = await registry.create({ source })
     expect(clocks).toHaveLength(5)
     expect(new Set(clocks).size).toBe(1)
     await Bun.sleep(40)
@@ -111,12 +110,13 @@ test('save/preview reject unknown runtime, profile, command and missing conditio
   ]
   for (const document of invalid) {
     await expect(registry.previewScenario(document)).rejects.toThrow()
-    await expect(registry.createScenario(document)).rejects.toThrow()
+    await expect(registry.create({ source: document })).rejects.toThrow()
   }
   const missingProvider = { ...source, packs: [{ ...source.packs[0]!, config: { requiredQueries: ['world.weather.sample-at-point'] } }] }
   await expect(registry.previewScenario(missingProvider)).rejects.toThrow('fixture requires an active query provider: world.weather.sample-at-point')
-  await expect(registry.createScenario(missingProvider)).rejects.toThrow('fixture requires an active query provider: world.weather.sample-at-point')
-  expect(await registry.currentScenario(source.id)).toBeUndefined()
+  await expect(registry.create({ source: missingProvider })).rejects.toThrow('fixture requires an active query provider: world.weather.sample-at-point')
+  // A scene that cannot begin is not stored.
+  expect(await registry.listKnown()).toEqual([])
 }))
 
 test('forward asset references are independent of item order and core context survives strict Pack parsing', async () => {
@@ -150,8 +150,7 @@ test('same-time cues follow authored order, modify task priority and do not repl
     inputKeys: ['item'],
     identifiers: { 'item.id': 'task:live' },
   })
-  await registry.createScenario(source)
-  const run = await registry.create({ scenarioId: source.id })
+  const run = await registry.create({ source })
   await run.setClock({ paused: true })
   expect(run.snapshot().scenario!.timeline!.firedCueIds).toEqual(['z-create-first', 'a-update-second'])
   const actor = { id: actorIdSchema.parse('test:operator'), label: 'Operator', role: 'system' as const }
@@ -188,8 +187,7 @@ test('compound cue retains accepted, rejected and unattempted outcomes without r
     { type: 'invoke_capability', capabilityId: 'world.object.delete', input: { objectId: 'task:once' } },
     { type: 'show_guidance', guidance: { id: 'never', title: 'Never', message: 'Must not run after refusal', objectIds: [], dismissible: true, tone: 'default' } },
   ] }] }
-  await registry.createScenario(source)
-  const run = await registry.create({ scenarioId: source.id })
+  const run = await registry.create({ source })
   await run.setClock({ paused: true })
   expect(run.snapshot().scenario?.timeline?.executions).toEqual([{ cueId: 'partial', status: 'failed', actions: ['accepted', 'failed', 'not_attempted'] }])
   expect(run.snapshot().scenario?.guidance).toBeUndefined()

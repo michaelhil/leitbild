@@ -1,12 +1,10 @@
 import { RESERVED_WORKSPACE, workspaceIdSchema } from '@leitbild/contracts'
-import { definitionRevisionIdFor } from '@leitbild/module-runtime'
 import { z } from 'zod'
 import { assertLiveSurfacesBundled } from '../../scenarios/live-surfaces-catalogue.ts'
 import { liveSurfaceItem, servedLiveSurfaceList, type LiveSurfaceItem } from '../../scenarios/live-surfaces.ts'
 import { EXTERNAL_RUN_ID_PATTERN } from '../external-screens.ts'
 import { simulationRunIdSchema, simulationTimeAt } from '../model/index.ts'
-import { scenarioDefinitionSchema, type ScenarioDefinition } from '../scenarios/definition.ts'
-import { scenarioRevisionIdSchema, type ScenarioRevisionId } from '../scenarios/library.ts'
+import type { ScenarioDefinition } from '../scenarios/definition.ts'
 import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
 import { apiError, json } from './responses.ts'
@@ -23,18 +21,14 @@ import { apiError, json } from './responses.ts'
 export const LEITBILD_PUBLIC_ORIGINS: ReadonlyArray<string> = ['https://leitbild.app', 'https://leitbild.ai']
 
 export interface ExternalScreens {
+  /** Each item names the prepared scene its Runs are made from. */
   readonly items: ReadonlyArray<LiveSurfaceItem>
-  /** The bundled revision each item's Runs are made from. */
-  readonly revisions: ReadonlyMap<string, ScenarioRevisionId>
 }
 
-/** The list checked against the bundled Scenarios as published, with each prepared scene's revision in every Workspace. */
+/** The list checked against the prepared scenes World ships. */
 export const externalScreensFor = (items: ReadonlyArray<LiveSurfaceItem>, scenarios: ReadonlyArray<ScenarioDefinition>): ExternalScreens => {
   assertLiveSurfacesBundled(items, scenarios)
-  return {
-    items,
-    revisions: new Map(items.map(item => [item.item, scenarioRevisionIdSchema.parse(definitionRevisionIdFor(scenarioDefinitionSchema, scenarios.find(scenario => scenario.id === item.scenarioId)!))])),
-  }
+  return { items }
 }
 
 const ensureInputSchema = z.object({
@@ -128,7 +122,6 @@ export const createExternalScreensApi = (config: {
     if (item === null) return apiError(404, 'unknown_item', 'Leitbild has nothing to show under this name.')
     const state = await config.workspaces.withRuntime(RESERVED_WORKSPACE.id, async runtime => await runtime.simulationRuns.ensure(simulationRunIdSchema.parse(input.run), {
       scenarioId: item.scenarioId,
-      scenarioRevisionId: config.screens.revisions.get(item.item)!,
     }))
     return json({ run: input.run, state }, { status: state === 'created' || state === 'recreated' ? 201 : 200 })
   }

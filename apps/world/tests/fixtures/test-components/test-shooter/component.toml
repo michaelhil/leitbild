@@ -1,0 +1,26 @@
+label = "Shooter"
+is = "dispatch-unit"
+
+[origin]
+made = "generated"
+class = "decided"
+evidence = "Test component: the sided fixture's unit type \"egun-type\" (src/packs/einsatz/fixtures/sided-run.ts), declared in full for the wire side-leak tests. Its values are the test's choice."
+
+[properties]
+icon                = "shield"
+tags                = ["crew"]
+public              = false
+mobility-mode       = "road"
+speed-factor        = 1
+mobilize-time       = "30 s"
+detect-range        = "1500 m"
+identify-range      = "1000 m"
+signature-factor    = 1
+halted-factor       = 0.5
+conceal-after       = "30 s"
+fired-factor        = 2
+weapon-range        = "2000 m"
+fire-rate           = 1
+targets             = ["scout"]
+step-fire-time      = "90 s"
+rules-of-engagement = "free"

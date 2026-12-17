@@ -10,16 +10,14 @@ import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import type { RecommendAnswer } from '../src/packs/einsatz/recommendation-schema.ts'
-import type { Situation } from '../src/packs/einsatz/situation/schema.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 
 /**
- * E.4, unpaid: an AI agent authors a new asset type with configuration only.
- * It reads the authoring description, creates a Scenario whose Einsatz
- * configuration declares a rescue boat, a person-in-water template and a
- * call, starts it, and dispatches the boat through situation, recommend and
- * unit.order. No code knows the boat.
+ * E.4, unpaid: an AI agent authors a new asset type with configuration only. It reads the authoring description and
+ * makes a scene whose Einsatz configuration declares a rescue boat, a person-in-water template and a call. No code knows
+ * the boat. A type of the scene's own, made from no component, has no place in the scene form yet, so making the scene
+ * is refused, naming the type. It comes back as a round trip, made and then dispatched through situation, recommend and
+ * unit.order, in place 3b's step 1 (work/architecture-2026-12-15/plan/FORM-NATIVE.md, Plan 1, step 1).
  */
 
 const routing = createDirectRoutingAdapter()
@@ -77,8 +75,8 @@ const harbourRescue = {
   }],
 }
 
-describe('an AI agent adds an asset type by configuration and dispatches it', () => {
-  test('describe, create, start, then situation, recommend and unit.order', async () => {
+describe('an AI agent adds an asset type by configuration', () => {
+  test('describe, then making the scene is refused for its own type, naming it, until the form holds it', async () => {
     const described = await ai('world.scenario-authoring.describe', { detail: 'authoring', packIds: ['einsatz'] })
     expect(described.status).toBe(200)
     expect(JSON.stringify(described.body.result.packs[0])).toContain('priorities')
@@ -88,20 +86,6 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
     expect(controllerOnly.map(command => [command.id, command.description.startsWith('In a Run that declares roles: controller only.')])).toEqual(
       ['world.einsatz.task.create', 'world.einsatz.unit.create', 'world.einsatz.unit.adjust'].map(id => [id, true]))
     const created = await ai('world.scenario.create', { source: harbourRescue })
-    expect(created.status).toBe(201)
-    const started = await ai('world.scenario.start', {}, { definition: created.body.result.definition })
-    expect(started.status).toBe(201)
-    const resource = { resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: started.body.result.id } }
-    const situation = (await ai('world.einsatz.situation', {}, resource)).body.result as Situation
-    expect(situation.units.map(unit => [unit.label, unit.typeLabel])).toEqual([['Boat 1', 'Rescue boat']])
-    expect(situation.calls.map(call => [call.label, call.priority.code])).toEqual([['W-1 Person in water', 'U1']])
-    expect(situation.sites.map(site => site.label)).toEqual(['Guest quay'])
-    const recommendation = (await ai('world.einsatz.recommend', { taskId: 'task:piw-1' }, resource)).body.result as RecommendAnswer
-    expect(recommendation.proposal?.order).toEqual({ units: ['unit:boat-1'], stops: [{ taskId: 'task:piw-1' }] })
-    expect(recommendation.deliverTo).toMatchObject([{ unitId: 'unit:boat-1', sites: [{ siteId: 'site:quay' }] }])
-    const ordered = await ai('world.einsatz.unit.order', recommendation.proposal!.order, resource)
-    expect(ordered).toMatchObject({ status: 200, body: { result: { ok: true } } })
-    const after = (await ai('world.einsatz.situation', {}, resource)).body.result as Situation
-    expect(after.units[0]).toMatchObject({ plan: [{ verb: 'pick-up', label: 'W-1 Person in water' }], predictedDelivery: { siteId: 'site:quay' } })
+    expect(created).toMatchObject({ status: 422, body: { error: { code: 'scene_form_refused', message: expect.stringContaining("rescue-boat: a type of the scene's own") } } })
   }, 120_000)
 })

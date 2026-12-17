@@ -401,10 +401,7 @@
     }
   ],
   "world": {
-    "startsAt": "2026-07-12T04:00:00.000Z",
-    "environment": {
-      "city": "Halden"
-    }
+    "startsAt": "2026-07-12T04:00:00.000Z"
   },
   "view": {
     "map": {

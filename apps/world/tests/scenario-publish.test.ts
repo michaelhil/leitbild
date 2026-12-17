@@ -10,6 +10,7 @@ import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
 import type { ScenarioDefinition } from '../src/core/scenarios/definition.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
+import type { SimulationRunId } from '../src/core/model/index.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
 
@@ -23,7 +24,7 @@ const authored = (id: string, unitTypes: ReadonlyArray<Record<string, unknown>>)
   ...supply, id, packs: supply.packs.map(selection => selection.id === 'einsatz' ? { ...selection, config: { ...selection.config as object, unitTypes } } : selection),
 })
 
-test('a Definition is stored published when it is seeded, created, previewed and updated: every library type written out and noted', async () => {
+test('a scene is published each time it begins: every library type written out and noted in what its now began from, its stored scene as written', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'scenario-publish-'))
   const routing = createDirectRoutingAdapter(), assembly = createWorldApplicationAssembly({ routing })
   const registry = createSimulationRunRegistry({ idleRuntimeCloseDelayMs: -1,
@@ -32,19 +33,23 @@ test('a Definition is stored published when it is seeded, created, previewed and
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
   })
   cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
+  const began = async (id: SimulationRunId) => (await registry.compiledScenarioForRun(id)).packConfigs.einsatz as { readonly unitTypes: ReadonlyArray<Record<string, unknown>> }
+  const written = (types: ReadonlyArray<Record<string, unknown>>) => types.map(type => [type.id, type.is, type['expanded-from']])
 
   // A prepared scene keeps no order of its types: they are a set.
-  const seeded = [...unitTypesOf((await registry.currentScenario('supply-run'))?.document)].sort((a, b) => String(a.id).localeCompare(String(b.id)))
+  const prepared = await registry.create({ scenarioId: 'supply-run' })
+  const seeded = [...(await began(prepared.id)).unitTypes].sort((a, b) => String(a.id).localeCompare(String(b.id)))
   expect(seeded.map(type => [type.id, type.is, type['expanded-from'], type.label])).toEqual([['depot', undefined, 'depot', 'Depot'], ['supply-truck', undefined, 'supply-truck', 'Supply truck']])
+  expect(await registry.arrangement(prepared.id)).toEqual(supply)
 
-  const written = (types: ReadonlyArray<Record<string, unknown>>) => types.map(type => [type.id, type.is, type['expanded-from']])
-  const created = await registry.createScenario(authored('publish-example', [...unitTypesOf(supply), { id: 'slow-truck', is: 'supply-truck', components: { mobility: { speedFactor: 0.5 } } }]))
-  expect(written(unitTypesOf(created.document)).at(-1)).toEqual(['slow-truck', undefined, 'supply-truck'])
+  const slow = { id: 'slow-truck', is: 'supply-truck', components: { mobility: { speedFactor: 0.5 } } }
+  const made = await registry.create({ source: authored('publish-example', [...unitTypesOf(supply), slow]) })
+  // Types are a set: found by id.
+  expect(written((await began(made.id)).unitTypes).find(([id]) => id === 'slow-truck')).toEqual(['slow-truck', undefined, 'supply-truck'])
+  expect(unitTypesOf(await registry.arrangement(made.id)).find(type => type.id === 'slow-truck')).toEqual(slow)
   expect((await registry.previewScenario(authored('publish-preview', unitTypesOf(supply)))).initialInventory.length).toBeGreaterThan(0)
-  const updated = await registry.updateScenario(authored('publish-example', [...unitTypesOf(supply), { id: 'fast-truck', is: 'supply-truck' }]), created.id)
-  expect(written(unitTypesOf(updated.document)).at(-1)).toEqual(['fast-truck', undefined, 'supply-truck'])
 
-  const refused = await registry.createScenario(authored('publish-refused', [{ id: 'odd', is: 'no-such-type' }])).catch((error: unknown) => error)
+  const refused = await registry.create({ source: authored('publish-refused', [{ id: 'odd', is: 'no-such-type' }]) }).catch((error: unknown) => error)
   expect(refused).toBeInstanceOf(z.ZodError)
   expect((refused as z.ZodError).issues.map(issue => [issue.path.join('.'), issue.message.split(':')[0]])).toEqual([['packs.0.config.unitTypes.0', 'library_type_refused']])
 })

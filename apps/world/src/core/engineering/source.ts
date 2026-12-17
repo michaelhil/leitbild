@@ -7,7 +7,7 @@ import { builtinScenario } from '../../scenarios/definitions.ts'
 import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
 import type { SimulationRunId } from '../model/ids.ts'
 import type { SimulationRunStateSnapshot } from '../simulation-runs/state-store.ts'
-import { compiledScenarioDigest } from '../simulation-runs/compiled-scenario-store.ts'
+import { arrangementOf, compiledScenarioDigest, storedSceneOf } from '../scenes/stored.ts'
 
 export const engineeringDigest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 export const engineeringSourceRef = (registry: SimulationRunRegistry, id: SimulationRunId) => ({ workspaceId: registry.workspaceId, moduleId: 'world' as never, type: 'world.simulation-run' as never, id })
@@ -21,7 +21,8 @@ const profiles = {
 } as const
 
 /**
- * Maintenance admits read-only pump observations at the Run's own observed time,
+ * A scene's name is no part of its configuration: a renamed scene is the same source. Maintenance admits read-only
+ * pump observations at the Run's own observed time,
  * not a private continuation. Presentation and the absolute clock origin do not
  * define that Plant configuration. Keep every other authored field, including
  * Pack/model/operating-point choices, environment, timeline, connections and
@@ -29,7 +30,7 @@ const profiles = {
  * digest and its own simulation time; no retained document is rewritten.
  */
 const engineeringConfiguration = (definition: ScenarioDefinition, profile: EngineeringProfile) => {
-  if (profile !== 'plant-maintenance') return definition
+  if (profile !== 'plant-maintenance') { const { title: _title, ...named } = definition; return named }
   const { title: _title, description: _description, objectives: _objectives, view: _view, guide: _guide, world, ...scope } = definition
   const { startsAt: _startsAt, ...worldScope } = world
   return { ...scope, world: worldScope }
@@ -38,11 +39,12 @@ const engineeringConfiguration = (definition: ScenarioDefinition, profile: Engin
 export const engineeringSourceContext = async (registry: SimulationRunRegistry, id: SimulationRunId, profile: EngineeringProfile, subjectId: string) => {
   const selected = profiles[profile]
   const runtime = await registry.load(id)
-  const revision = await registry.scenarioRevisionForRun(id)
+  const arrangement = await registry.arrangement(id)
   const epoch = await registry.sourceEpoch(id)
   const snapshot = runtime.snapshot()
   const restrictions = snapshot.scenario?.agentRestrictions
-  if (!revision || !Bun.deepEquals(engineeringConfiguration(revision.document, profile), engineeringConfiguration(selected.definition, profile)) || epoch === null || runtime.roles() !== null
+  // Compared as both are stored: the profile's prepared scene read through the form, as a scene made from it is.
+  if (!arrangement || !Bun.deepEquals(engineeringConfiguration(arrangement, profile), engineeringConfiguration(arrangementOf(storedSceneOf(selected.definition)), profile)) || epoch === null || runtime.roles() !== null
     || subjectId !== selected.subjectId || !snapshot.objects.some(object => object.id === subjectId)
     || restrictions?.operationIds.length || restrictions?.objects.some(item => item.deny.length > 0)
     || snapshot.procedures?.runs.some(run => run.status === 'active' || run.status === 'transferred')) return engineeringRefusal()

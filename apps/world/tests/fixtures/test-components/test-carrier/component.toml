@@ -1,0 +1,21 @@
+label = "Carrier"
+is = "dispatch-unit"
+
+[origin]
+made = "generated"
+class = "decided"
+evidence = "Test component: the sided fixture's unit type \"carrier\" (src/packs/einsatz/fixtures/sided-run.ts), declared in full for the wire side-leak tests. Its values are the test's choice."
+
+[properties]
+icon              = "car"
+tags              = ["crew"]
+public            = false
+mobility-mode     = "road"
+speed-factor      = 1
+mobilize-time     = "2 s"
+provides          = ["aid"]
+on-scene-time     = "3 s"
+carry-capacity    = "1 count"
+carry-classes     = ["L1", "L2", "L3"]
+deliver-rule      = "nearest-accepting"
+return-after-idle = "60 s"

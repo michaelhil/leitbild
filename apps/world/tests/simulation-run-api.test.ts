@@ -161,12 +161,7 @@ const createRun = async (
   scenarioId?: string,
 ): Promise<CreatedRunResponse> => {
   const runtime = await registry.create({ scenarioId: scenarioId ?? 'test-response' })
-  const revision = await registry.scenarioRevisionForRun(runtime.id)
-  return {
-    id: runtime.id,
-    snapshot: runtime.snapshot(),
-    ...(revision === undefined ? {} : { scenario: await registry.compileScenarioRevision(revision) }),
-  }
+  return { id: runtime.id, snapshot: runtime.snapshot(), scenario: await registry.compiledScenarioForRun(runtime.id) }
 }
 
 const runPath = (id: SimulationRunId, suffix = ''): string =>

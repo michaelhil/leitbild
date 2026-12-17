@@ -25,6 +25,7 @@ import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 import { fixtureComposeRun } from './fixtures/compose-runs.ts'
+import { TEST_THINGS } from './fixtures/form-library.ts'
 
 guardPlantTests()
 
@@ -41,7 +42,7 @@ let run: ViewRun
 beforeAll(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'leitbild-defaults-'))
   registry = createSimulationRunRegistry({
-    dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [...builtinScenarioDefinitions, integrated],
+    dataDir, workspaceId: newWorkspaceId(), scenarioDefinitions: [...builtinScenarioDefinitions, integrated], things: TEST_THINGS,
     compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs), runtimeAdapters: assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),

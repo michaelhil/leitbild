@@ -40,8 +40,7 @@ export const smokeLocalStack = async (origin: string, knowledgeRevision: string)
       packs: [{ id: 'weather', items: [{ type: 'weather_probe', id: 'weather:local', label: 'Local weather', point: [10.75, 59.91] }] }],
       world: { startsAt: '2026-01-01T12:00:00Z' }, view: { map: { center: [10.75, 59.91], zoom: 8 } },
     } } })
-    const started = await invoke('world.scenario.start', { definition: authored.result.definition, input: {} })
-    const resource = { workspaceId: workspace.id, moduleId: 'world', type: 'world.simulation-run', id: started.result.id }
+    const resource = authored.result.scene
     await invoke('world.simulation-run.execution.set', { resource, input: { playback: 'paused' } })
     const before = (await invoke('world.simulation-run.execution.read', { resource, input: {} })).result
     if (before.playback !== 'paused' || !Number.isFinite(Date.parse(before.currentSimulationTime))) throw new Error('Run execution unavailable')

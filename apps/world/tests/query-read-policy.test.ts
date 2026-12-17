@@ -20,6 +20,7 @@ import { weatherPack } from '../src/packs/weather/pack.ts'
 import { answerDroneQuery, droneSensorContactsQueryKind } from '../src/packs/drone/query.ts'
 import { createQueryReadPolicy, unrestrictedQueryReadPolicy } from '../src/simulation/query-read-policy.ts'
 import { validateWorldAssembly } from '../src/core/packs/assembly.ts'
+import { TEST_THINGS } from './fixtures/form-library.ts'
 import { rawObjectReadPolicy } from '../src/core/packs/inspection.ts'
 
 const operator = { id: actorIdSchema.parse('actor:policy-person'), label: 'Policy person', role: 'operator' as const }
@@ -44,7 +45,7 @@ const withWorld = async (body: (context: {
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
     runtimeAdapters: wrap ? assembly.runtimeAdapters.map(wrap) : assembly.runtimeAdapters,
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), scenarioDefinitions: [],
-    compileScenarioDefinition: source => compileScenarioDefinition(source, worldPacks, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks),
+    compileScenarioDefinition: source => compileScenarioDefinition(source, worldPacks, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(worldPacks), things: TEST_THINGS,
   })
   try {
     await workspaces.provision(workspaceId)
@@ -65,8 +66,7 @@ const withWorld = async (body: (context: {
 test('published Pack reads filter before relations, contacts and pages; safe source summaries and person reads remain usable', async () => withWorld(async ({ registry, invoke }) => {
   const source = smallSource()
   source.packs[0]!.items[0]!.modelId = 'incident-response-quadcopter'
-  await registry.createScenario(source)
-  const run = await registry.create({ scenarioId: source.id }); await run.setClock({ paused: true })
+  const run = await registry.create({ source }); await run.setClock({ paused: true })
   const observed = await run.invokeCapability(operator, { capabilityId: 'world.drone.observe-target', input: { droneId: 'drone:visible', targetId: 'drone:hidden' } })
   expect(observed).toMatchObject({ kind: 'command', result: { ok: true } })
   await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('drone:hidden'), deny: ['inspect'] }] }, 0)
@@ -88,8 +88,8 @@ test('published Pack reads filter before relations, contacts and pages; safe sou
 }))
 
 test('dense Drone contacts expose partial coverage and stable continuation after visibility filtering', async () => withWorld(async ({ registry }) => {
-  const source = smallSource(); await registry.createScenario(source)
-  const run = await registry.create({ scenarioId: source.id }); await run.setClock({ paused: true })
+  const source = smallSource()
+  const run = await registry.create({ source }); await run.setClock({ paused: true })
   const drone = run.snapshot().objects.find(object => object.id === 'drone:visible')!
   const targets = Array.from({ length: 501 }, (_, index) => ({ ...drone, id: objectIdSchema.parse(`target:${String(index).padStart(3, '0')}`), label: `Target ${index}` }))
   const query = (objects: typeof targets, input: unknown, hidden: string[] = []) => answerDroneQuery({ objects: [drone, ...objects], request: { capabilityId: droneSensorContactsQueryKind, input, readPolicy: createQueryReadPolicy(`test:${hidden.join(',')}`, hidden) } }) as any
@@ -114,8 +114,7 @@ test('dense Drone contacts expose partial coverage and stable continuation after
 
 test('Einsatz recommendations filter candidates before routing; merged Weather refuses only unsupported restricted-derived reads', async () => withWorld(async ({ registry, invoke }) => {
   const source = scenarioDefinitionSchema.parse({ ...builtinScenario('supply-run'), id: 'einsatz-policy', timeline: undefined })
-  await registry.createScenario(source)
-  const run = await registry.create({ scenarioId: source.id }); await run.setClock({ paused: true })
+  const run = await registry.create({ source }); await run.setClock({ paused: true })
   await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('unit:truck-4'), deny: ['inspect'] }] }, 0)
   const recommendation = await invoke(run.id, 'world.einsatz.recommend', { taskId: 'task:field-kitchen' })
   expect(recommendation.status).toBe(200)
@@ -127,8 +126,7 @@ test('Einsatz recommendations filter candidates before routing; merged Weather r
   weather.id = 'weather-policy'
   const defaults = weatherPack.authoring!.itemTypes.find(item => item.id === 'weather_area')!.defaultItem
   weather.packs.push({ id: 'weather', config: {}, items: [{ ...defaults, type: 'weather_area', id: objectIdSchema.parse('weather:hidden'), label: 'Hidden forcing', center: [11.4, 59.1] }] })
-  await registry.createScenario(weather)
-  const weatherRun = await registry.create({ scenarioId: weather.id }); await weatherRun.setClock({ paused: true })
+  const weatherRun = await registry.create({ source: weather }); await weatherRun.setClock({ paused: true })
   await weatherRun.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('weather:hidden'), deny: ['inspect'] }] }, 0)
   const input = { point: { type: 'Point', coordinates: [11.4, 59.1] } }
   expect(await invoke(weatherRun.id, 'world.weather.sample-at-point', input)).toMatchObject({ status: 403, body: { error: { code: 'query_read_scope_unavailable' } } })
@@ -154,8 +152,8 @@ test('an asynchronous query cannot return under a superseded AI policy, while hu
   const waiting = new Promise<void>(resolve => { entered = resolve }), gate = new Promise<void>(resolve => { release = resolve })
   let delay = true
   await withWorld(async ({ registry, invoke }) => {
-    const source = smallSource(); await registry.createScenario(source)
-    const run = await registry.create({ scenarioId: source.id }); await run.setClock({ paused: true })
+    const source = smallSource()
+    const run = await registry.create({ source }); await run.setClock({ paused: true })
     const pending = invoke(run.id, 'world.drone.scene', {})
     await waiting
     await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('drone:hidden'), deny: ['inspect'] }] }, 0)
@@ -178,8 +176,8 @@ test('a suspended AI read retains its caller policy while a person reads the sam
   const waiting = new Promise<void>(resolve => { entered = resolve }), gate = new Promise<void>(resolve => { release = resolve })
   let delay = true
   await withWorld(async ({ registry, invoke }) => {
-    const source = smallSource(); await registry.createScenario(source)
-    const run = await registry.create({ scenarioId: source.id }); await run.setClock({ paused: true })
+    const source = smallSource()
+    const run = await registry.create({ source }); await run.setClock({ paused: true })
     await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: objectIdSchema.parse('drone:hidden'), deny: ['inspect'] }] }, 0)
     const pending = invoke(run.id, 'world.drone.scene', {})
     await waiting
@@ -201,8 +199,7 @@ test('a suspended AI read retains its caller policy while a person reads the sam
 
 test('Plant, Grid, retained layout and history reads do not rediscover a restricted owner through other projections', async () => withWorld(async ({ registry, invoke }) => {
   const source = scenarioDefinitionSchema.parse({ ...builtinScenario('halden-offsite-power-restoration'), id: 'owner-policy', timeline: undefined })
-  await registry.createScenario(source)
-  const run = await registry.create({ scenarioId: source.id }); await run.setClock({ paused: true })
+  const run = await registry.create({ source }); await run.setClock({ paused: true })
   const hidden = objectIdSchema.parse('plant:halden-1')
   await run.setAgentRestrictions(operator, { operationIds: [], objects: [{ objectId: hidden, deny: ['inspect'] }] }, 0)
   for (const [id, input] of [
@@ -227,8 +224,8 @@ test('a suspended AI query refuses a changed restriction revision', async () => 
   let entered!: () => void, release!: () => void, delay = false
   const waiting = new Promise<void>(resolve => { entered = resolve }), gate = new Promise<void>(resolve => { release = resolve })
   await withWorld(async ({ registry }) => {
-    const source = smallSource(); await registry.createScenario(source)
-    const run = await registry.create({ scenarioId: source.id }); await run.setClock({ paused: true })
+    const source = smallSource()
+    const run = await registry.create({ source }); await run.setClock({ paused: true })
     const actor = { ...operator, id: actorIdSchema.parse('actor:ai:policy-read'), role: 'ai_agent' as const }
     delay = true
     const pending = run.invokeCapability(actor, { capabilityId: 'world.drone.scene', input: {} })

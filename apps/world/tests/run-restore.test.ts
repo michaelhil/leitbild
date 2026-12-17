@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { newWorkspaceId, type WorkspaceId } from '@leitbild/contracts'
-import type { ActorId, IsoTimestamp, SimulationRunId } from '../src/core/model/index.ts'
+import type { ActorId } from '../src/core/model/index.ts'
 import type { Actor } from '../src/core/simulation-runs/actors.ts'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
@@ -13,18 +13,13 @@ import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-res
 import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { processPlantRuntimeStateSchema } from '../src/packs/process-plant/sim/runtime-state.ts'
-import { unpackFixtureRun } from './run-restore/fixture-runs.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
-import { workspaceIdSchema } from '@leitbild/contracts'
-import { createLocalScenarioLibrary, scenarioRevisionIdSchema } from '../src/core/scenarios/library.ts'
-import { simulationRunManifestSchema } from '../src/core/simulation-runs/manifest.ts'
 import { worldWorkspacePaths } from '../src/core/workspaces/paths.ts'
 
 guardPlantTests()
 
-// T03: retain the exact historical artifacts, including the old PWR model's explicit refusal after the owner-authorized
-// controller/model-identity change. Current PWR state is created, persisted and restored through the real registry;
-// no old digest or variable slots are rewritten. The unrelated historical Einsatz Run still restores unchanged.
+// T03: a scene's now is stored and restored through the real registry: a current four-unit PWR loss is made,
+// persisted and loaded again unchanged.
 
 const routing = createDirectRoutingAdapter()
 const assembly = createWorldApplicationAssembly({ routing })
@@ -42,70 +37,16 @@ const registryFor = (dataDir: string, workspaceId: WorkspaceId): SimulationRunRe
     scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }),
   })
 
-const restore = async (name: string) => {
-  const { dataDir, runDir, meta } = await unpackFixtureRun(name)
-  const registry = registryFor(dataDir, meta.workspaceId as WorkspaceId)
-  cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-  const saved = {
-    snapshot: await Bun.file(join(runDir, 'snapshot.json')).json(),
-    execution: await Bun.file(join(runDir, 'execution.json')).json(),
-    events: (await Bun.file(join(runDir, 'events.jsonl')).text()).split('\n').filter(line => line.trim()).map(line => JSON.parse(line)),
-  }
-  const run = await registry.load(meta.runId as SimulationRunId)
-  return { run, runDir, meta, saved }
-}
-
 // Each object's identity, lifecycle and status as the Run shows it: what a restored Run must give back unchanged.
 const states = (objects: ReadonlyArray<any>) => objects.map(object => `${object.id} ${object.lifecycle} ${object.operational?.status ?? '-'}`).sort()
 
-const query = async (run: Awaited<ReturnType<typeof restore>>['run'], capabilityId: string, input: Record<string, unknown>): Promise<any> => {
+const query = async (run: Awaited<ReturnType<SimulationRunRegistry['load']>>, capabilityId: string, input: Record<string, unknown>): Promise<any> => {
   const outcome = await run.invokeCapability(viewer, { capabilityId, input })
   if (outcome.kind !== 'query') throw new Error(`${capabilityId} is not a query`)
   return outcome.result
 }
 
 describe('T03: saved Runs restore', () => {
-  test('today\'s prepared scene is current while the exact historical Scenario dependency is still read', async () => {
-    const { dataDir, runDir, meta } = await unpackFixtureRun('halden-loop')
-    try {
-      const workspaceId = workspaceIdSchema.parse(meta.workspaceId)
-      const library = createLocalScenarioLibrary({ workspaceId, rootDir: worldWorkspacePaths(dataDir, workspaceId).scenarios, prepared: builtinScenarioDefinitions })
-      const manifest = simulationRunManifestSchema.parse(await Bun.file(join(runDir, 'manifest.json')).json())
-      const requiredId = scenarioRevisionIdSchema.parse(manifest.scenario.revisionId)
-      const historical = await library.getRevision(requiredId)
-      expect(historical?.digest).toBe(manifest.scenario.digest)
-      const current = await library.currentRevision(meta.scenarioId)
-      expect(current?.id).not.toBe(requiredId)
-      expect(current?.document.packs.some(pack => pack.id === 'physical-layout')).toBe(true)
-      expect(await library.getRevision(requiredId)).toEqual(historical)
-      expect(historical?.document.packs.some(pack => pack.id === 'physical-layout')).toBe(false)
-    } finally { await rm(dataDir, { recursive: true, force: true }) }
-  })
-
-  test('the retained historical PWR checkpoint, saved by an earlier release, is refused whole with every file unchanged', async () => {
-    const { dataDir, runDir, meta } = await unpackFixtureRun('halden-loop')
-    const registry = registryFor(dataDir, meta.workspaceId as WorkspaceId)
-    cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-    const files = async (): Promise<Record<string, string>> => {
-      const out: Record<string, string> = {}
-      for (const path of new Bun.Glob('**/*').scanSync({ cwd: runDir, onlyFiles: true, dot: true })) out[path] = new Bun.CryptoHasher('sha256').update(await Bun.file(join(runDir, path)).arrayBuffer()).digest('hex')
-      return out
-    }
-    const before = await files()
-    const historical = processPlantRuntimeStateSchema.parse((await Bun.file(join(runDir, 'runtimes', 'process-plant.local.json')).json()).state)
-    expect(meta.commit).toBe('37e4431bb')
-    expect(new Set(historical.plants.map(plant => 'modelDigest' in plant.runtime ? plant.runtime.modelDigest : plant.runtime.engine))).toEqual(new Set(['47b82339adddd913ef20d24294ae9c595b104d1c10148bcfb5943bc30aeaf3ea']))
-    // Refused before any engine starts, every time; never converted. Its stored objects still carry a plant's clusterId,
-    // which a scenario no longer has, so it is refused for that before the plant model is compared.
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const refusal = await registry.load(meta.runId as SimulationRunId).then(() => null, (error: unknown) => error)
-      expect(refusal).toBeInstanceOf(Error)
-      expect((refusal as Error).message).toContain('clusterId')
-    }
-    // Nothing half-restored: no file written, added or removed.
-    expect(await files()).toEqual(before)
-  }, PLANT_HANG_GUARD_MS)
-
   test('a fresh four-unit Halden loss restores its actual saved clock, journal, objects and controller selections', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-restore-current-pwr-'))
     const workspaceId = newWorkspaceId()
@@ -132,7 +73,7 @@ describe('T03: saved Runs restore', () => {
     while ((await registry.executionStatus(fresh.id)).acceleration?.status === 'running') await new Promise<void>(resolve => setImmediate(resolve))
     expect(await registry.setExecution(fresh.id, { playback: 'paused' })).toMatchObject({ playback: 'paused', acceleration: { status: 'completed' } })
     const runId = fresh.id
-    const runDir = join(worldWorkspacePaths(dataDir, workspaceId).simulationRuns, runId)
+    const runDir = join(worldWorkspacePaths(dataDir, workspaceId).scenes, runId, 'now')
     const before = { objects: structuredClone(fresh.snapshot().objects), events: structuredClone(fresh.events()) }
     release()
     await registry.shutdown()
@@ -174,14 +115,4 @@ describe('T03: saved Runs restore', () => {
     expect(await registry.setExecution(runId, { playback: 'paused' })).toMatchObject({ playback: 'paused', acceleration: { status: 'completed' } })
     expect(Date.parse(run.snapshot().clock!.currentTime)).toBeGreaterThanOrEqual(at + 2_000)
   }, PLANT_HANG_GUARD_MS)
-
-  test('the retained Einsatz supply Run, saved before the dispatch rework, refuses to restore without rewriting its runtime file', async () => {
-    const { dataDir, runDir, meta } = await unpackFixtureRun('einsatz-supply-run')
-    const registry = registryFor(dataDir, meta.workspaceId as WorkspaceId)
-    cleanups.push(async () => { await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) })
-    const path = join(runDir, 'runtimes', 'einsatz.local.json')
-    const before = await Bun.file(path).text()
-    await expect(registry.load(meta.runId as SimulationRunId)).rejects.toThrow('einsatz_saved_state_invalid: ')
-    expect(await Bun.file(path).text()).toBe(before)
-  })
 })

@@ -1,4 +1,4 @@
-import { scenarioEditorMessageSchema, type ScenarioEditorMessage, type WorkspaceDefinitionRevisionReference } from '@leitbild/contracts'
+import { scenarioEditorMessageSchema, type ScenarioEditorMessage, type WorkspaceResourceReference } from '@leitbild/contracts'
 
 export const readScenarioEditorMessage = (
   event: Pick<MessageEvent, 'origin' | 'source' | 'data'>,
@@ -12,8 +12,7 @@ export const readScenarioEditorMessage = (
   return message
 }
 
-export const sameSavedScenario = (
-  saved: WorkspaceDefinitionRevisionReference, requested: WorkspaceDefinitionRevisionReference,
-): boolean =>
+/** Whether the editor asks to open the scene it last saved. */
+export const sameSavedScene = (saved: WorkspaceResourceReference, requested: WorkspaceResourceReference): boolean =>
   saved.workspaceId === requested.workspaceId && saved.moduleId === requested.moduleId && saved.type === requested.type
-  && saved.id === requested.id && saved.revisionId === requested.revisionId
+  && saved.id === requested.id

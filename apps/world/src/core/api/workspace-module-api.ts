@@ -70,7 +70,6 @@ import {
 } from '../model/index.ts'
 import { describeScenarioAuthoring, scenarioAuthoringCatalogSchema, scenarioAuthoringDescriptionSchema, scenarioAuthoringDetailSchema, scenarioAuthoringSelectionSchema } from '../scenarios/authoring.ts'
 import { scenarioDefinitionSchema } from '../scenarios/definition.ts'
-import { scenarioRevisionIdSchema } from '../scenarios/library.ts'
 import { CommandIdempotencyConflictError } from '../simulation-runs/command-idempotency.ts'
 import { drivenRunsOf, runWaitInputSchema, runWaitMaxMs, runWaitResultSchema, waitForRunChange } from '../simulation-runs/run-wait.ts'
 
@@ -79,7 +78,8 @@ const runWaitAnswerSchema = runWaitResultSchema.extend({
   next: procedureStepReadViewSchema.optional(),
   nextUnavailable: z.string().optional(),
 })
-import { executionAdvanceInputSchema,executionSetInputSchema,runCopyInputSchema,runCopyOriginSchema,runExecutionStateSchema } from '../simulation-runs/execution.ts'
+import { executionAdvanceInputSchema,executionSetInputSchema,runCopyInputSchema,runExecutionStateSchema } from '../simulation-runs/execution.ts'
+import { isSceneFormRefusal } from '../scenes/stored.ts'
 import type { SimulationRunRegistry } from '../simulation-runs/registry.ts'
 import { aiRoleRunRefusal, hiddenInRoleRun, isRoleGateRefusal, roleRequiredRefusal, roleRunOpenCapabilityIds } from '../simulation-runs/role-gates.ts'
 import type { WorldWorkspaceActivity, WorldWorkspaceRuntimeRegistry } from '../workspaces/runtime-registry.ts'
@@ -189,7 +189,7 @@ const scenarioAuthoringDescribeInputSchema = z.object({
   if (input.detail === 'semantic' && input.packIds?.length !== 1) context.addIssue({ code: 'custom', path: ['packIds'], message: 'Semantic detail requires exactly one selected Pack' })
   if (input.selection !== undefined && input.detail !== 'semantic') context.addIssue({ code: 'custom', path: ['selection'], message: 'Selection applies only to semantic detail' })
 })
-const runScenarioSourceSchema = z.object({ source: scenarioDefinitionSchema, definition: workspaceDefinitionRevisionReferenceSchema }).strict()
+const runScenarioSourceSchema = z.object({ source: scenarioDefinitionSchema, definition: workspaceDefinitionRevisionReferenceSchema.optional() }).strict()
 const readObjectInputSchema = z.object({
   objectId: z.string().trim().min(1).max(128),
 }).strict()
@@ -283,18 +283,13 @@ const setAgentRestrictionsInputSchema = z.object({
 }).strict()
 const scenarioWriteInputJsonSchema = z.toJSONSchema(createScenarioInputSchema, { unrepresentable: 'any' })
 
-import { scenarioPreviewSchema,scenarioWriteResultSchema } from '../scenarios/authoring-preview.ts'
+import { scenarioPreviewSchema,sceneMadeSchema } from '../scenarios/authoring-preview.ts'
 
 const scenarioStartInputSchema = z.object({ playback: z.literal('playing').optional() }).strict()
 
 const scenarioStartResultSchema = z.object({
   id: simulationRunIdSchema,
   uiPath: z.string().min(1),
-}).strict()
-
-const definitionDeleteResultSchema = z.object({
-  deleted: z.literal(true),
-  definitionId: z.string().min(1),
 }).strict()
 
 const simulationRunDeleteResultSchema = z.object({
@@ -304,18 +299,16 @@ const simulationRunDeleteResultSchema = z.object({
 
 const simulationRunSummarySchema = z.object({
   id: simulationRunIdSchema,
-  name: z.string().trim().min(1).max(256).nullable(),
   title: z.string().trim().min(1).max(256),
   scenarioId: z.string().min(1).nullable(),
-  scenarioTitle: z.string().min(1).nullable(),
-  scenarioRevisionId: z.string().min(1).nullable(),
+  arranged: z.string().regex(/^[a-f0-9]{64}$/).nullable(),
   createdAt: isoTimestampSchema.nullable(),
   loaded: z.boolean(),
   snapshotSeq: z.number().int().nonnegative().nullable(),
   objectCount: z.number().int().nonnegative().nullable(),
   clock: simulationClockStateSchema.nullable(),
   activeCapabilityIds: z.array(z.string().min(1)),
-  origin: runCopyOriginSchema.nullable(),
+  from: z.object({ scene: z.string().min(1), at: z.number().nonnegative().optional() }).strict().nullable(),
   loadError: z.string().min(1).optional(),
 }).strict()
 
@@ -388,13 +381,28 @@ const simulationHistorySamplesSchema = z.discriminatedUnion('mode', [
 ])
 
 const SCENARIO_DEFINITION_TYPE = 'world.scenario'
-const isPreparedRefusal = (error: unknown): error is Error => error instanceof Error && (error as Error & { code?: unknown }).code === 'scenario_prepared'
 
 const scenarioUiPath = (workspaceId: string, scenarioId: string, revisionId: string): string =>
   `/workspaces/${encodeURIComponent(workspaceId)}/world/scenarios/new?definition=${encodeURIComponent(scenarioId)}&revision=${encodeURIComponent(revisionId)}`
+const runUiPath = (workspaceId: string, id: string): string =>
+  `/workspaces/${encodeURIComponent(workspaceId)}/world/runs/${encodeURIComponent(id)}`
+
+/** The prepared scene a definition invocation names, at the revision it names; undefined when it is not, or no longer, that. */
+const preparedFor = (registry: SimulationRunRegistry, invocation: z.infer<typeof moduleCapabilityInvocationSchema>) => {
+  const scene = registry.prepared.current(requireScenarioDefinitionId(invocation))
+  return scene !== undefined && String(scene.id) === String(invocation.definition!.revisionId) ? scene : undefined
+}
+
+/** A scene whose form names a prepared scene was made from it: its card names that prepared scene as it is now. */
+const preparedSourceOf = (registry: SimulationRunRegistry, scenarioId: string) => {
+  const scene = registry.prepared.current(scenarioId)
+  return scene === undefined ? {} : {
+    sourceDefinition: { workspaceId: registry.workspaceId, moduleId: WORLD_MODULE_ID, type: SCENARIO_DEFINITION_TYPE, id: scenarioId, revisionId: scene.id },
+  }
+}
 
 const definitionsFor = async (registry: SimulationRunRegistry) => {
-  const scenarios = await registry.listScenarios()
+  const scenarios = registry.prepared.list()
   return moduleDefinitionCollectionSchema.parse({
     definitions: scenarios.map(scenario => ({
       ref: {
@@ -410,8 +418,6 @@ const definitionsFor = async (registry: SimulationRunRegistry) => {
       capabilityIds: worldCapabilities.idsForDefinitionType(SCENARIO_DEFINITION_TYPE),
       inspectionCapabilityId: 'world.scenario.inspect',
       primaryCapabilityId: 'world.scenario.start',
-      // A prepared scene is never deleted; only a scenario written in this Workspace is.
-      ...(registry.preparedScenario(scenario.id) ? {} : { deleteCapabilityId: 'world.scenario.delete' }),
     })),
   }).definitions
 }
@@ -433,10 +439,10 @@ const resourcesFor = async (registry: SimulationRunRegistry): Promise<ReadonlyAr
   type ListedRun = (typeof simulationRuns)[number]
   const copiesBySource = new Map<string, ListedRun[]>()
   for (const run of simulationRuns) {
-    if (run.origin !== null) {
-      const siblings = copiesBySource.get(run.origin.sourceRunId)
+    if (run.from !== null) {
+      const siblings = copiesBySource.get(run.from.scene)
       if (siblings) siblings.push(run)
-      else copiesBySource.set(run.origin.sourceRunId, [run])
+      else copiesBySource.set(run.from.scene, [run])
     }
   }
   return moduleResourceCollectionSchema.parse({
@@ -460,21 +466,13 @@ const resourcesFor = async (registry: SimulationRunRegistry): Promise<ReadonlyAr
         },
         title: simulationRun.title,
         ...(simulationRun.loadError === undefined ? {} : { description: simulationRun.loadError }),
-        ...(simulationRun.scenarioId === null || simulationRun.scenarioRevisionId === null ? {} : {
-          sourceDefinition: {
-            workspaceId: registry.workspaceId,
-            moduleId: WORLD_MODULE_ID,
-            type: SCENARIO_DEFINITION_TYPE,
-            id: simulationRun.scenarioId,
-            revisionId: simulationRun.scenarioRevisionId,
-          },
-        }),
+        ...(simulationRun.scenarioId === null ? {} : preparedSourceOf(registry, simulationRun.scenarioId)),
         links: [
-          ...(simulationRun.origin === null ? [] : [{ rel: 'copy-of', ref: runRef(simulationRun.origin.sourceRunId) }]),
+          ...(simulationRun.from === null ? [] : [{ rel: 'copy-of', ref: runRef(simulationRun.from.scene) }]),
           ...(copiesBySource.get(simulationRun.id) ?? [])
             .map(candidate => ({ rel: 'copy', ref: runRef(candidate.id), title: candidate.title })),
         ],
-        uiPath: `/workspaces/${encodeURIComponent(registry.workspaceId)}/world/runs/${encodeURIComponent(simulationRun.id)}`,
+        uiPath: runUiPath(registry.workspaceId, simulationRun.id),
         // A role Run offers no AI restrictions and no Inspect: AI is refused on
         // it, and the Host renders those controls only from these fields.
         capabilityIds: [
@@ -492,7 +490,7 @@ const resourcesFor = async (registry: SimulationRunRegistry): Promise<ReadonlyAr
             value: simulationRun.createdAt,
           }]),
           { key: 'status', label: 'Status', kind: 'status' as const, value: status },
-          ...(simulationRun.origin === null ? [] : [{
+          ...(simulationRun.from === null ? [] : [{
             key: 'lineage', label: 'Lineage', kind: 'status' as const, value: 'What-if copy',
           }]),
           { key: 'viewer-count', label: 'Viewers', kind: 'count' as const, value: viewers },
@@ -910,34 +908,26 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       moduleId: WORLD_MODULE_ID,
       kind: 'command',
       scope: { kind: 'workspace' },
-      title: 'Create Scenario',
-      description: 'Validates and saves a new editable Scenario Definition as an immutable revision. It runs the same validation as world.scenario.preview, so a preview first is optional.',
+      title: 'Make a scene',
+      description: 'Validates a Scenario source and makes a scene of it in this Workspace, stored as a scene in the form and paused at its beginning: open it to play it. It runs the same validation as world.scenario.preview, so a preview first is optional. What the form cannot hold yet is refused with a sentence naming it.',
       risk: 'write',
       idempotent: false,
       inputSchema: scenarioWriteInputJsonSchema,
-      outputSchema: capabilityJsonSchema(scenarioWriteResultSchema),
+      outputSchema: capabilityJsonSchema(sceneMadeSchema),
     },
     invoke: async (registry, invocation) => {
       const input = createScenarioInputSchema.parse(invocation.input)
-      try {
-        const revision = await registry.createScenario(input.source)
-        return json({ result: {
-          definition: {
-            workspaceId: registry.workspaceId,
-            moduleId: WORLD_MODULE_ID,
-            type: SCENARIO_DEFINITION_TYPE,
-            id: revision.definitionId,
-            revisionId: revision.id,
-          },
-          title: revision.document.title,
-          uiPath: scenarioUiPath(registry.workspaceId, revision.definitionId, revision.id),
-        } }, { status: 201 })
-      } catch (error) {
-        if (error instanceof Error && error.message.startsWith('Definition already exists:')) {
-          return apiError(409, 'scenario_already_exists', error.message)
-        }
+      let runtime
+      try { runtime = await registry.create({ source: input.source, paused: true }) }
+      catch (error) {
+        if (isSceneFormRefusal(error)) return apiError(422, 'scene_form_refused', error.message)
         throw error
       }
+      const scene = { workspaceId: registry.workspaceId, moduleId: WORLD_MODULE_ID, type: 'world.simulation-run', id: runtime.id }
+      return json({
+        result: sceneMadeSchema.parse({ scene, title: (await registry.summary(runtime.id)).title, uiPath: runUiPath(registry.workspaceId, runtime.id) }),
+        createdResources: [scene],
+      }, { status: 201 })
     },
   },
   {
@@ -947,7 +937,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       kind: 'query',
       scope: { kind: 'workspace' },
       title: 'Preview Scenario',
-      description: 'Validates an unsaved Scenario draft and returns its compiled asset and connection surface without creating a Definition. Optional before world.scenario.create, which runs the same validation.',
+      description: 'Validates an unsaved Scenario draft and returns its compiled asset and connection surface without making a scene. Optional before world.scenario.create, which runs the same validation.',
       risk: 'read',
       idempotent: true,
       inputSchema: scenarioWriteInputJsonSchema,
@@ -955,46 +945,13 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     },
     invoke: async (registry, invocation) => {
       const input = createScenarioInputSchema.parse(invocation.input)
-      const scenario = await registry.previewScenario(input.source)
-      return json({ result: scenario })
-    },
-  },
-  {
-    descriptor: {
-      id: 'world.scenario.update',
-      moduleId: WORLD_MODULE_ID,
-      kind: 'command',
-      scope: { kind: 'definition', definitionType: SCENARIO_DEFINITION_TYPE },
-      title: 'Update Scenario',
-      description: 'Creates a new immutable revision from edited Scenario Definition content.',
-      risk: 'write',
-      idempotent: false,
-      inputSchema: scenarioWriteInputJsonSchema,
-      outputSchema: capabilityJsonSchema(scenarioWriteResultSchema),
-    },
-    invoke: async (registry, invocation) => {
-      const input = createScenarioInputSchema.parse(invocation.input)
-      const scenarioId = requireScenarioDefinitionId(invocation)
-      if (input.source.id !== scenarioId) {
-        return apiError(409, 'scenario_identity_mismatch', 'Edited Scenario id does not match the target Definition')
-      }
-      try {
-        const revision = await registry.updateScenario(
-          input.source,
-          scenarioRevisionIdSchema.parse(invocation.definition!.revisionId),
-        )
-        return json({ result: {
-          definition: { ...invocation.definition, revisionId: revision.id },
-          title: revision.document.title,
-          uiPath: scenarioUiPath(registry.workspaceId, revision.definitionId, revision.id),
-        } })
-      } catch (error) {
-        if (error instanceof Error && error.message.startsWith('Definition Revision changed:')) {
-          return apiError(409, 'scenario_revision_changed', error.message)
-        }
-        if (isPreparedRefusal(error)) return apiError(409, 'scenario_prepared', error.message)
+      let scenario
+      try { scenario = await registry.previewScenario(input.source) }
+      catch (error) {
+        if (isSceneFormRefusal(error)) return apiError(422, 'scene_form_refused', error.message)
         throw error
       }
+      return json({ result: scenario })
     },
   },
   {
@@ -1004,7 +961,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       kind: 'query',
       scope: { kind: 'definition', definitionType: SCENARIO_DEFINITION_TYPE },
       title: 'Read Scenario Definition',
-      description: 'Reads the exact editable Scenario Definition for this current immutable revision without compiled assets or live Run state.',
+      description: 'Reads the source of this prepared scene, as shipped, without compiled assets or live Run state.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(emptyInputSchema, { io: 'input' }),
@@ -1012,15 +969,9 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     },
     invoke: async (registry, invocation) => {
       emptyInputSchema.parse(invocation.input)
-      const scenarioId = requireScenarioDefinitionId(invocation)
-      const revision = await registry.currentScenario(scenarioId)
-      if (!revision || String(revision.id) !== String(invocation.definition!.revisionId)) {
-        return apiError(404, 'scenario_revision_not_found', 'Scenario Revision not found')
-      }
-      return json({ result: runScenarioSourceSchema.parse({
-        source: revision.document,
-        definition: invocation.definition,
-      }) })
+      const prepared = preparedFor(registry, invocation)
+      if (!prepared) return apiError(404, 'scenario_revision_not_found', 'Scenario Revision not found')
+      return json({ result: runScenarioSourceSchema.parse({ source: prepared.document, definition: invocation.definition }) })
     },
   },
   {
@@ -1030,7 +981,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       kind: 'query',
       scope: { kind: 'definition', definitionType: SCENARIO_DEFINITION_TYPE },
       title: 'Inspect Scenario',
-      description: 'Shows the exact Scenario Revision configuration, Packs, initial assets, Plants, and timeline.',
+      description: 'Shows this prepared scene\'s configuration, Packs, initial assets, Plants, and timeline, as a scene made from it now begins.',
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(emptyInputSchema, { io: 'input' }),
@@ -1038,31 +989,23 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     },
     invoke: async (registry, invocation) => {
       emptyInputSchema.parse(invocation.input)
-      const scenarioId = requireScenarioDefinitionId(invocation)
-      const revision = await registry.currentScenario(scenarioId)
-      if (!revision || String(revision.id) !== String(invocation.definition!.revisionId)) {
-        return apiError(404, 'scenario_revision_not_found', 'Scenario Revision not found')
-      }
-      const definition = await registry.compileScenarioRevision(revision)
+      const prepared = preparedFor(registry, invocation)
+      const definition = prepared && await registry.compilePrepared(prepared.definitionId)
+      if (!prepared || !definition) return apiError(404, 'scenario_revision_not_found', 'Scenario Revision not found')
       return json({ result: serializableInspection({
         target: { kind: 'definition', definition: invocation.definition },
-        title: revision.document.title,
-        ...(revision.document.description === undefined ? {} : { description: revision.document.description }),
+        title: prepared.document.title,
+        ...(prepared.document.description === undefined ? {} : { description: prepared.document.description }),
         observedAt: new Date().toISOString(),
         sections: [{
           id: 'identity',
-          title: 'Identity and provenance',
-          data: {
-            scenarioId: revision.definitionId,
-            revisionId: revision.id,
-            digest: revision.digest,
-            createdAt: revision.createdAt,
-          },
+          title: 'Identity',
+          data: { scenarioId: prepared.definitionId, revisionId: prepared.id },
         }, {
           id: 'authored-definition',
-          title: 'Editable Scenario Definition',
-          description: 'The Pack-grouped authored source retained with this immutable revision.',
-          data: revision.document,
+          title: 'Prepared scene',
+          description: 'The Pack-grouped source of this prepared scene, as shipped.',
+          data: prepared.document,
         }, ...scenarioSections(definition)],
       }) })
     },
@@ -1074,7 +1017,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       kind: 'command',
       scope: { kind: 'definition', definitionType: SCENARIO_DEFINITION_TYPE },
       title: 'Start Scenario',
-      description: 'Creates a Simulation Run from the requested immutable Scenario Revision. Request playing to override the guide’s initial pause. For a Run with roles, automatic playback begins when the first screen holding roles joins, unless an execution command is used first.',
+      description: 'Makes a scene from this prepared scene, as it is now, and begins it. Request playing to override the guide’s initial pause. For a Run with roles, automatic playback begins when the first screen holding roles joins, unless an execution command is used first.',
       risk: 'write',
       idempotent: false,
       inputSchema: z.toJSONSchema(scenarioStartInputSchema, { io: 'input' }),
@@ -1082,12 +1025,9 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     },
     invoke: async (registry, invocation) => {
       const input = scenarioStartInputSchema.parse(invocation.input)
-      if (!invocation.definition) throw new Error('Scenario Capability requires a Definition')
-      const runtime = await registry.create({
-        scenarioId: requireScenarioDefinitionId(invocation),
-        scenarioRevisionId: scenarioRevisionIdSchema.parse(invocation.definition.revisionId),
-        autoPlay: input.playback === 'playing',
-      })
+      const prepared = preparedFor(registry, invocation)
+      if (!prepared) return apiError(409, 'scenario_revision_changed', 'This prepared scene has changed: reload and start it as it is now')
+      const runtime = await registry.create({ scenarioId: prepared.definitionId, autoPlay: input.playback === 'playing' })
       const resource = {
         workspaceId: registry.workspaceId,
         moduleId: WORLD_MODULE_ID,
@@ -1095,35 +1035,9 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
         id: runtime.id,
       }
       return json({
-        result: { id: runtime.id, uiPath: `/workspaces/${encodeURIComponent(registry.workspaceId)}/world/runs/${encodeURIComponent(runtime.id)}` },
+        result: { id: runtime.id, uiPath: runUiPath(registry.workspaceId, runtime.id) },
         createdResources: [resource],
       }, { status: 201 })
-    },
-  },
-  {
-    descriptor: {
-      id: 'world.scenario.delete',
-      moduleId: WORLD_MODULE_ID,
-      kind: 'command',
-      scope: { kind: 'definition', definitionType: SCENARIO_DEFINITION_TYPE },
-      title: 'Delete Scenario',
-      description: 'Removes this Scenario from the Workspace catalog. Existing Simulation Runs retain their pinned revision.',
-      risk: 'destructive',
-      idempotent: false,
-      inputSchema: z.toJSONSchema(emptyInputSchema, { io: 'input' }),
-      outputSchema: capabilityJsonSchema(definitionDeleteResultSchema),
-    },
-    invoke: async (registry, invocation) => {
-      emptyInputSchema.parse(invocation.input)
-      const scenarioId = requireScenarioDefinitionId(invocation)
-      try {
-        return await registry.deleteScenario(scenarioId, scenarioRevisionIdSchema.parse(invocation.definition!.revisionId))
-          ? json({ result: { deleted: true, definitionId: scenarioId } })
-          : apiError(404, 'scenario_not_found', 'Scenario not found')
-      } catch (error) {
-        if (isPreparedRefusal(error)) return apiError(409, 'scenario_prepared', error.message)
-        throw error
-      }
     },
   },
   {
@@ -1205,14 +1119,15 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
     descriptor: {
       id: 'world.simulation-run.scenario-source',
       moduleId: WORLD_MODULE_ID, kind: 'query', scope: { kind: 'resource', resourceType: 'world.simulation-run' },
-      title: 'Read pinned Scenario source', description: 'Read the exact editable Scenario Definition pinned by this Run, including authoring-only scenario instructions and its timeline. Does not reconstruct source from physical state or merge runtime edits. Refused to AI callers, from whom a Scenario\'s timeline is hidden.',
+      title: 'Read the scene\'s source', description: 'Reads the stored scene in the words of a Scenario source, including authoring-only scenario instructions and its timeline, with the prepared scene it was made from, if any. Does not reconstruct source from physical state or merge runtime edits. Refused to AI callers, from whom a Scenario\'s timeline is hidden.',
       risk: 'read', idempotent: true, inputSchema: capabilityJsonSchema(emptyInputSchema), outputSchema: capabilityJsonSchema(runScenarioSourceSchema),
     },
     invoke: async (registry, invocation) => {
       emptyInputSchema.parse(invocation.input)
-      const revision = await registry.scenarioRevisionForRun(requireSimulationRunResource(invocation))
-      if (!revision) return apiError(404, 'scenario_revision_not_found', 'Pinned Scenario source is unavailable')
-      return json({ result: runScenarioSourceSchema.parse({ source: revision.document, definition: { workspaceId: registry.workspaceId, moduleId: WORLD_MODULE_ID, type: SCENARIO_DEFINITION_TYPE, id: revision.definitionId, revisionId: revision.id } }) })
+      const source = await registry.arrangement(requireSimulationRunResource(invocation))
+      if (!source) return apiError(404, 'scenario_revision_not_found', 'The scene\'s source is unavailable')
+      const prepared = preparedSourceOf(registry, source.id)
+      return json({ result: runScenarioSourceSchema.parse({ source, ...('sourceDefinition' in prepared ? { definition: prepared.sourceDefinition } : {}) }) })
     },
   },
   {
@@ -1333,7 +1248,7 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       kind: 'command',
       scope: { kind: 'resource', resourceType: 'world.simulation-run' },
       title: 'Rename Simulation Run',
-      description: 'Sets an independent Run display name. Null restores the pinned Scenario title. Does not modify simulation state or its source Scenario.',
+      description: 'Names the scene. Null gives it back the name of the prepared scene it was made from; a scene of one\'s own needs a name. Does not modify simulation state.',
       risk: 'write',
       idempotent: false,
       inputSchema: capabilityJsonSchema(resourceRenameInputSchema),
@@ -1872,8 +1787,8 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
 
 /**
  * D13 "hide the script": an AI caller is never given a Scenario's timeline, its scripted cues (a fault a script injects
- * among them). A Run's pinned source is refused; a definition's source and an inspection come without it; an update
- * it sends keeps the timeline people wrote and may not replace one it cannot read. People keep every view.
+ * among them). A scene's source is refused; a prepared scene's source and an inspection come without it. People keep
+ * every view.
  */
 const scriptRefused: ReadonlySet<string> = new Set(['world.simulation-run.scenario-source'])
 const scriptRedacted: ReadonlySet<string> = new Set(['world.scenario.read', 'world.scenario.inspect', 'world.simulation-run.inspect'])
@@ -1892,22 +1807,6 @@ const withoutScript = async (response: Response): Promise<Response> => {
   const result = sections === undefined ? { ...body.result, source: withoutTimeline(body.result.source) }
     : { ...body.result, sections: sections.filter(section => section.id !== 'timeline' && section.id !== 'guide').map(section => ({ ...section, ...(section.data === undefined ? {} : { data: withoutTimeline(section.data) }) })) }
   return json({ ...body, result }, { status: response.status })
-}
-/** An AI caller's Scenario update: the stored timeline kept where it sends none; refused where it would replace one. */
-const scriptKept = async (registry: SimulationRunRegistry, invocation: ApiInvocation): Promise<ApiInvocation | Response> => {
-  const input = createScenarioInputSchema.parse(invocation.input)
-  const document = (await registry.currentScenario(requireScenarioDefinitionId(invocation)))?.document
-  const stored = document?.timeline
-  const guide = document?.guide
-  if (stored === undefined && guide === undefined) return invocation
-  // One it sends unchanged (a source it wrote whole) it already knows.
-  if (input.source.timeline !== undefined && JSON.stringify(input.source.timeline) !== JSON.stringify(stored)) {
-    return scriptHidden('This Scenario\'s timeline is hidden from AI callers; an update from one keeps it as people wrote it and may not replace it')
-  }
-  if (guide !== undefined && input.source.guide !== undefined && JSON.stringify(input.source.guide) !== JSON.stringify(guide)) {
-    return scriptHidden('This Scenario\'s guide source is hidden from AI callers; an update keeps it unchanged')
-  }
-  return { ...invocation, input: { ...input, source: { ...input.source, ...(stored === undefined ? {} : { timeline: stored }), ...(guide === undefined ? {} : { guide }) } } }
 }
 
 const invokeCapability = async (
@@ -1959,12 +1858,10 @@ const invokeCapability = async (
     }
 
     const ai = invocation.access.actor.kind === 'ai'
-    if (ai && scriptRefused.has(capabilityId)) return scriptHidden('A Run\'s pinned Scenario source carries its timeline, which is hidden from AI callers; world.simulation-run.inspect describes the Run without it')
-    const granted = ai && capabilityId === 'world.scenario.update' ? await scriptKept(registry, invocation) : invocation
-    if (granted instanceof Response) return granted
+    if (ai && scriptRefused.has(capabilityId)) return scriptHidden('A scene\'s source carries its timeline, which is hidden from AI callers; world.simulation-run.inspect describes the scene without it')
     const readRuntime = ai && invocation.resource?.type === 'world.simulation-run' && worldCapabilities.descriptors.find(descriptor => descriptor.id === capabilityId)?.kind === 'query' ? await registry.load(requireSimulationRunResource(invocation)) : undefined
     const readRevision = readRuntime?.snapshot().scenario?.agentRestrictions.revision
-    const response = await worldCapabilities.invoke(capabilityId, registry, granted)
+    const response = await worldCapabilities.invoke(capabilityId, registry, invocation)
     if (response && readRuntime && readRuntime.snapshot().scenario?.agentRestrictions.revision !== readRevision) return apiError(409, 'query_policy_superseded', 'AI inspection policy changed while the query ran; acquire a new result')
     if (response) return ai && scriptRedacted.has(capabilityId) ? await withoutScript(response) : response
 

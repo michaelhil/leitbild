@@ -13,8 +13,10 @@ import { querySimulationRunCapability, resetSimulationRun } from '../src/ui/simu
 import { einsatzCommandIds } from '../src/packs/einsatz/capabilities.ts'
 import { roeWords } from '../src/packs/einsatz/lexicon.ts'
 import { createEinsatzSidedRuntimeAdapter, einsatzCrossSideCue, einsatzSidedCombat, einsatzSidedNames, einsatzSidedSelection } from '../src/packs/einsatz/fixtures/sided-run.ts'
+import { unitTypeSchema } from '../src/packs/einsatz/config-schema.ts'
 import { groupRoleId } from '../src/packs/einsatz/ids.ts'
-import { einsatzPack } from '../src/packs/einsatz/pack.ts'
+import { publishEinsatzConfig } from '../src/packs/einsatz/library.ts'
+import { ofTestComponents, testDispatchLibrary, testEinsatzPack } from './fixtures/form-library.ts'
 import { fixtureRuntimeId } from './fixtures/fixture-pack.ts'
 import { fixtureAnnouncementType, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import { roleAwareFixturePack, sidedNames, sidedRoles, sidedRunDefinition, sides } from './fixtures/role-runs.ts'
@@ -31,9 +33,10 @@ const einsatz = (() => {
   return { blueCarrier: named.firstCarrier, redCarrier: named.secondCarrier, blueTask: named.firstTask, redTask: named.secondTask, site: named.site }
 })()
 const fixtureDefinition = sidedRunDefinition(nonce)
+/** The scene names the sided fixture's unit types as test components (fixtures/test-components), like any library type. */
 const definition = {
   ...fixtureDefinition,
-  packs: [...fixtureDefinition.packs, einsatzSidedSelection(nonce, einsatzCrews.blue, einsatzCrews.red)],
+  packs: [...fixtureDefinition.packs, ofTestComponents(einsatzSidedSelection(nonce, einsatzCrews.blue, einsatzCrews.red))],
   timeline: { cues: [...fixtureDefinition.timeline.cues, einsatzCrossSideCue(nonce)] },
 }
 /** The declared roles and, after them, the Einsatz crew groups' roles, as compile merges them. */
@@ -53,7 +56,7 @@ let controller: Screen
 
 beforeAll(async () => {
   await oracle.open({
-    packs: [roleAwareFixturePack, einsatzPack],
+    packs: [roleAwareFixturePack, testEinsatzPack],
     definitions: [definition, sidedRunDefinition(nonce, { sided: false })],
     runtimeAdapters: [createEinsatzSidedRuntimeAdapter()],
     scenarioId: 'sided-run',
@@ -74,8 +77,7 @@ describe('the wire oracle on a sided fixture Run', () => {
     expect(einsatzIds(red)).toEqual([einsatz.redCarrier.id, einsatz.redTask.id, einsatz.site.id].sort())
     expect(einsatzIds(blue)).toEqual([einsatz.blueCarrier.id, einsatz.blueTask.id, einsatz.site.id].sort())
     expect(einsatzIds(controller)).toHaveLength(5)
-    // The opening highlights the Red unit for truth views only; its guidance names the public depot for all.
-    expect(controller.stores?.scenarioState?.highlightedObjectIds as ReadonlyArray<string> | undefined).toEqual([names.redUnit.id])
+    // The opening's guidance names the public depot for all.
     for (const side of [red, blue]) {
       expect(side.stores?.scenarioState?.highlightedObjectIds).toEqual([])
       expect(side.stores?.scenarioState?.guidance?.objectIds as ReadonlyArray<string> | undefined).toEqual([names.depot.id])
@@ -409,7 +411,6 @@ describe('a Run without sides on the WebSocket', () => {
       await waitForCondition('unsided ready', () => received.some(message => message.type === 'realtime.ready'))
       const ready = received.find(message => message.type === 'realtime.ready') as unknown as { snapshot: { objects: unknown[]; scenario: Record<string, unknown> }; compiledScenario: { initialObjects: unknown[]; timeline?: unknown } }
       expect(ready.snapshot.objects).toHaveLength(6)
-      expect(ready.snapshot.scenario.highlightedObjectIds).toEqual([`unit:redunit-${nonce}`])
       expect(ready.compiledScenario.initialObjects).toHaveLength(6)
       expect(ready.compiledScenario.timeline).toBeDefined()
       const invoke = async (id: string, input: unknown) => {
@@ -438,6 +439,13 @@ describe('the wire oracle itself', () => {
     const planted: Screen = { ...createScreen('planted', ['blue-lead']), ws: [{ text: JSON.stringify({ type: 'events', events: [{ type: 'object.deleted', objectId: names.redTask.id }] }), type: 'events' }] }
     const leaks = forbiddenFor('blue').filter(token => [...planted.ws.map(entry => entry.text), storeText(planted.stores)].some(text => text.includes(token)))
     expect(leaks).toEqual([names.redTask.id])
+  })
+
+  test('its scene\'s test components publish to exactly the sided fixture\'s unit types', () => {
+    const plain = einsatzSidedSelection(nonce, einsatzCrews.blue, einsatzCrews.red)
+    const published = publishEinsatzConfig(ofTestComponents(plain).config, testDispatchLibrary) as { readonly unitTypes: ReadonlyArray<unknown> }
+    const parsed = (type: unknown) => { const { 'expanded-from': _, ...rest } = unitTypeSchema.parse(type); return rest }
+    expect(published.unitTypes.map(parsed)).toEqual(plain.config.unitTypes.map(parsed))
   })
 
   test('finds a token only as a whole id or label, never as the start of a longer id', () => {

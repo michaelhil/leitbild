@@ -188,11 +188,8 @@ if (import.meta.main) {
   await mkdir(directory, { recursive: true })
   const source = await Bun.file(fixturePath('fixture:integrated-all-packs')!).json()
   const { workspace } = await request('/api/workspaces', { name: 'Retrieval evaluation (local)' })
-  await invoke(workspace.id, 'world.scenario.create', { source })
-  const { definitions } = await request(`/api/workspaces/${workspace.id}/definitions`)
-  const definition = definitions.find((entry: { ref: { id: string } }) => entry.ref.id === source.id)
-  const launched = await invoke(workspace.id, 'world.scenario.start', {}, { definition: { ...definition.ref, revisionId: definition.currentRevisionId } })
-  const resource = launched.createdResources?.find((entry: { type: string }) => entry.type === 'world.simulation-run') ?? launched.result?.resource
+  // Making the fixture a scene is its launch: it waits at its beginning.
+  const resource = (await invoke(workspace.id, 'world.scenario.create', { source })).result.scene
   await invoke(workspace.id, 'world.simulation-run.execution.set', { playback: 'paused' }, { resource })
   const presence = async () => (await request(`/api/workspaces/${workspace.id}/world/simulation-runs/${encodeURIComponent(resource.id)}/presence`)).execution
   const target = Date.parse((await presence()).currentSimulationTime) + seconds * 1_000

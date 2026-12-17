@@ -5,7 +5,10 @@ import { faults, things, type Offered, type Scene, type Settings, type Value } f
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
+import { compileScenarioDefinition } from '../src/core/scenarios/compiler.ts'
+import { scenarioDefinitionSchema, type ScenarioDefinition } from '../src/core/scenarios/definition.ts'
+import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
+import { arrangementOf, isSceneFormRefusal, storedSceneOf } from '../src/core/scenes/stored.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { AREA, BUILDING, CALL, CAMPUS, GRIDS, PLANT, PROBE, STANDARD, toScenario, toScene, WANTED } from '../src/core/scenes/form.ts'
@@ -72,4 +75,38 @@ test('the check is awake: an unknown thing, port, setting, order or weather is a
   expect(codes({ conditions: { ...scene.conditions, weather: 'banana' } })).toEqual(['bad-condition'])
   expect(codes({ connections: Object.fromEntries(Object.entries(scene.connections!).map(([k, c]) => [k, { ...c, b: { ...c.b, port: 'cellar' } }])) })).toContain('no-port')
   expect(codes({ events: { e: { at: 1, do: [{ tell: 'fly', to: id }] } } })).toEqual(['cannot-be-told'])
+})
+
+// The stored scene is the form and nothing else (core/scenes/stored.ts): what a Workspace keeps of a scene is { scene,
+// beside }, and the compiler reads it through toScenario. Every prepared scene goes that way without a fault.
+describe('the stored scene', () => {
+  const resolver = createScenarioRuntimeResolver({ packs })
+  const compile = (source: unknown) => compileScenarioDefinition(resolver.publish(scenarioDefinitionSchema.parse(source)), packs, { routing })
+  for (const f of files) {
+    test(`${f}: stored as its file holds it, read back through toScenario, and it compiles the same`, async () => {
+      const prepared = builtinScenario(read(f).scene.id)
+      const stored = storedSceneOf(prepared)
+      expect(plain(stored)).toEqual(read(f))
+      expect(faults(stored.scene, app)).toEqual([])
+      expect(arrangementOf(stored)).toEqual(prepared)
+      expect(await compile(arrangementOf(stored))).toEqual(await compile(prepared))
+    })
+  }
+  test('what the form has no place for is refused, naming it, never dropped', () => {
+    const prepared = builtinScenario('halden-power-complex')
+    const refused = (change: (s: ScenarioDefinition) => unknown) => {
+      try { storedSceneOf(change(structuredClone(prepared)) as ScenarioDefinition); return undefined }
+      catch (error) { expect(isSceneFormRefusal(error)).toBe(true); return (error as Error).message }
+    }
+    expect(refused(s => ({ ...s, view: { ...s.view, rail: { sections: [{ categoryId: 'plants', visible: true, collapsed: true, visibleFields: [] }] } } }))).toContain('view.rail')
+    expect(refused(s => ({ ...s, view: { ...s.view, map: { ...s.view.map, hiddenLayers: ['weather'] } } }))).toContain('view.map.hiddenLayers')
+    expect(refused(s => ({ ...s, agentRestrictions: { operationIds: ['world.process-plant.control.write'], objects: [] } }))).toContain('AI restrictions')
+    expect(refused(s => ({ ...s, packs: s.packs.map(p => p.id !== 'process-plant' ? p : { ...p, items: p.items.map(i => ({ ...i, context: { schemaVersion: 1 } })) }) }))).toContain('context')
+    expect(refused(s => ({ ...s, packs: [...s.packs, { id: 'drone', config: {}, items: [{ id: 'drone:1', type: 'drone', label: 'D', position: [11, 59] }] }] }))).toContain('no place for drone')
+    const cue = (action: object) => (s: ScenarioDefinition) => ({ ...s, timeline: { cues: [{ id: 'cue', at: { kind: 'after_scenario_start', seconds: 0 }, actions: [action] }] } })
+    expect(refused(cue({ type: 'highlight_objects', objectIds: ['plant:halden-1'] }))).toContain('highlight_objects')
+    expect(refused(cue({ type: 'clear_highlights' }))).toContain('clear_highlights')
+    expect(refused(cue({ type: 'hide_guidance' }))).toContain('hide_guidance')
+    expect(refused(s => ({ ...s, world: { ...s.world, environment: { note: 'a remark' } } }))).toContain('world.environment')
+  })
 })

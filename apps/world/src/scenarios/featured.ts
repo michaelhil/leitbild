@@ -48,8 +48,7 @@ const listedScenarioSourceSchema = z.array(z.object({
  * Scenarios it lists beside them, in listed.json order. Every entry must name
  * a bundled Scenario, and a listed one must not also be featured; its
  * revision id is the prepared scene's in every Workspace, computed here from
- * the Scenario as published (`ScenarioRuntimeResolver.publish`), which is
- * what a Workspace reads.
+ * the prepared scene as shipped, as core/scenes/prepared.ts computes it.
  */
 export const featuredScenarioDefinitionsFor = (config: {
   readonly source: unknown
@@ -91,6 +90,6 @@ export const featuredScenarioDefinitionsFor = (config: {
 const readBundledJson = (file: string): unknown =>
   JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), file), 'utf8')) as unknown
 
-/** featured.json and listed.json over the bundled Scenarios as published. */
-export const builtinFeaturedScenarioDefinitionsFor = (published: ReadonlyArray<ScenarioDefinition>): ModuleFeaturedDefinitionCollection =>
-  featuredScenarioDefinitionsFor({ source: readBundledJson('featured.json'), listedSource: readBundledJson('listed.json'), scenarios: published })
+/** featured.json and listed.json over the prepared scenes. */
+export const builtinFeaturedScenarioDefinitionsFor = (prepared: ReadonlyArray<ScenarioDefinition>): ModuleFeaturedDefinitionCollection =>
+  featuredScenarioDefinitionsFor({ source: readBundledJson('featured.json'), listedSource: readBundledJson('listed.json'), scenarios: prepared })

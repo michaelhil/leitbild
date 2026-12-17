@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { isoTimestampSchema, simulationRunIdSchema } from '../model/index.ts'
+import { isoTimestampSchema } from '../model/index.ts'
 
 export const runPlaybackSchema = z.enum(['playing', 'paused'])
 export const runPaceSchema = z.enum(['realtime', 'maximum'])
@@ -57,15 +57,6 @@ export type ExecutionSetInput = z.infer<typeof executionSetInputSchema>
 export type AccelerationState = z.infer<typeof accelerationStateSchema>
 export type RunExecutionState = z.infer<typeof runExecutionStateSchema>
 
-export const runCopyOriginSchema = z.object({
-  kind: z.literal('copy'),
-  sourceRunId: simulationRunIdSchema,
-  sourceSequence: z.number().int().nonnegative(),
-  copiedAt: isoTimestampSchema,
-}).strict()
-
-export type RunCopyOrigin = z.infer<typeof runCopyOriginSchema>
-
 export interface SimulationRunCopyCheckpoint {
   readonly snapshot: import('./state-store.ts').SimulationRunStateSnapshot
   readonly runtimeStates: Readonly<Record<string, unknown>>
@@ -75,9 +66,8 @@ export interface SimulationRunCopyCheckpoint {
 
 /** Private in-process/worker handoff. Never a public cross-Module wire payload. */
 export interface RunContinuationSeed {
-  readonly manifest: import('./manifest.ts').SimulationRunManifest
-  readonly definition: import('../scenarios/definition.ts').ScenarioDefinition
-  readonly compiledScenario: import('../model/scenario.ts').CompiledScenario
+  readonly scene: import('../scenes/stored.ts').StoredScene
+  readonly began: import('../scenes/stored.ts').Began
   readonly checkpoint: SimulationRunCopyCheckpoint
 }
 

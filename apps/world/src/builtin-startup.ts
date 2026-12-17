@@ -9,16 +9,19 @@ import { liveSurfaceItems } from './scenarios/live-surfaces.ts'
 
 /**
  * What World starts with (`src/index.ts`): the prepared scenes, read through
- * the form and published once through the installed Packs, as every
- * Workspace reads them, and the featured list and the live screens, which
- * name those exact revisions.
+ * the form, and the featured list and the live screens, which name them. The
+ * library's values reach a scene when it begins (core/simulation-runs/registry.ts);
+ * each prepared scene is published once here, so one the installed Packs
+ * cannot read stops World at its start.
  */
 export const builtinWorldStartup = (packs: ReadonlyArray<WorldPack>): {
   readonly scenarioDefinitions: ReadonlyArray<ScenarioDefinition>
   readonly featuredDefinitions: ModuleFeaturedDefinitionCollection
   readonly externalScreens: ExternalScreens
 } => {
-  const scenarioDefinitions = builtinScenarioDefinitions.map(createScenarioRuntimeResolver({ packs }).publish)
+  const scenarioDefinitions = builtinScenarioDefinitions
+  const resolver = createScenarioRuntimeResolver({ packs })
+  for (const scenario of scenarioDefinitions) resolver.publish(scenario)
   return {
     scenarioDefinitions,
     featuredDefinitions: builtinFeaturedScenarioDefinitionsFor(scenarioDefinitions),

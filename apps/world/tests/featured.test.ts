@@ -274,8 +274,8 @@ describe('World featured Scenarios', () => {
       expect(featured.definition).toEqual(identity)
       expect([String(featured.definition.id), String(featured.revisionId)]).toEqual([String(featured.definition.id), stored.get(String(featured.definition.id))!])
     }
-    const screens = startup.externalScreens
-    for (const item of liveSurfaceItems) expect([item.item, String(screens.revisions.get(item.item))]).toEqual([item.item, stored.get(item.scenarioId)!])
+    // A screen's scene is made from a prepared scene the Workspace lists.
+    for (const item of liveSurfaceItems) expect([item.item, stored.has(item.scenarioId)]).toEqual([item.item, true])
   })
 
   test('serves the list from bundled memory without touching a Workspace runtime', async () => {

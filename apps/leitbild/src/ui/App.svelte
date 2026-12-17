@@ -11,8 +11,7 @@
     type ResourceSummaryItem,
     type Workspace,
     type ModuleQueryOutcome,
-    type ScenarioEditorStartIssue,
-    type WorkspaceDefinitionRevisionReference,
+    type ScenarioEditorOpenIssue,
     type WorkspaceResourceReference,
     type WorkspaceSubjectReference,
     type WorkspaceSurface,
@@ -51,10 +50,9 @@
   import { createWorkspaceAdmin } from './workspace-admin.ts'
   import { errorDiagnostic, plainError, plainErrorText } from './error-text.ts'
   import { bannerAfterRetract } from './recoverable-error.ts'
-  import { createStartRunner, outcomeUnknownText, startAnnouncement, type StartState, type StartTarget } from './definition-start.ts'
+  import { createStartRunner, startAnnouncement, type StartState, type StartTarget } from './definition-start.ts'
   import { readFeaturedCatalogue } from './featured-catalogue.ts'
-  import { readScenarioEditorMessage, sameSavedScenario } from './scenario-editor-messages.ts'
-  import { invokeDefinitionStart } from './start-invocation.ts'
+  import { readScenarioEditorMessage, sameSavedScene } from './scenario-editor-messages.ts'
   import { continueItems, featuredStartRevision, openedFromGuide, workspaceDemos, type FeaturedCard } from './workspace-page.ts'
   import ScreenBadge from './screens/ScreenBadge.svelte'
   import ScreensPanel from './screens/ScreensPanel.svelte'
@@ -139,11 +137,9 @@
   interface EditorSession {
     readonly document: Document
     lastRequest: number
-    saved: { readonly subject: WorkspaceDefinitionRevisionReference; refreshed: Promise<string | null> | null } | null
-    unknown: WorkspaceDefinitionRevisionReference | null
+    saved: WorkspaceResourceReference | null
   }
   let editorSession: EditorSession | null = null
-  let editorStart: { readonly controller: AbortController; dispatched: boolean } | null = null
   const workspaceTitle = $derived(workspace ? workspaceLabel(workspace, 'header') : 'Workspace')
   const showingComposer = $derived(selectedWorldRunId !== null || selectedAgentsRoomId !== null || selectedPlanningId !== null)
   const planningAvailable = $derived(capabilities.some(capability => capability.moduleId === 'planning'))
@@ -390,12 +386,8 @@
   }
 
   const clearEditorSession = (): void => {
-    if (editorStart?.dispatched) error = 'Stopped waiting. The simulation may have started. Check Continue before starting it again.'
-    editorStart?.controller.abort()
-    editorStart = null
     editorSession = null
   }
-  onDestroy(() => editorStart?.controller.abort())
 
   const editorLoaded = (): void => {
     if (editorSession && editorSession.document !== scenarioEditorFrame?.contentDocument) clearEditorSession()
@@ -411,98 +403,33 @@
     if (message === null) return
     if (editorSession?.document !== document) {
       clearEditorSession()
-      editorSession = { document, lastRequest: 0, saved: null, unknown: null }
+      editorSession = { document, lastRequest: 0, saved: null }
     }
     const session = editorSession
     const active = (): boolean => scenarioEditorFrame === frame && frame.contentDocument === document
       && workspace?.id === id && scenarioEditorPath !== null && !showingComposer
-    const refresh = (): Promise<string | null> => loadWorkspaceCatalog(id).then(() => null, cause => {
-      const text = plainErrorText(cause)
-      if (active()) error = text
-      return text
-    })
-    if (message.type !== 'leitbild:scenario-start') {
+    const refresh = (): void => { void loadWorkspaceCatalog(id).catch(cause => { if (active()) error = plainErrorText(cause) }) }
+    if (message.type !== 'leitbild:scene-open') {
       scenarioEditorDirty = message.dirty
       if (message.type === 'leitbild:scenario-saved') {
         scenarioEditorSubject = message.subject
-        session.saved = message.subject === null ? null : { subject: message.subject, refreshed: refresh() }
+        session.saved = message.subject
+        // The saved scene is a card of its own in Continue.
+        if (message.subject !== null) refresh()
       }
       return
     }
     if (message.requestId <= session.lastRequest) return
     session.lastRequest = message.requestId
     const subject = message.subject
-    const issue = (action: ScenarioEditorStartIssue['action'], text: string): void => {
+    if (session.saved === null || !sameSavedScene(session.saved, subject) || scenarioEditorDirty) {
       if (active()) source.postMessage({
-        type: 'leitbild:scenario-start-issue', documentId, requestId: message.requestId, action, message: text,
-      } satisfies ScenarioEditorStartIssue, origin)
-    }
-    const saved = session.saved
-    if (!saved || !sameSavedScenario(saved.subject, subject) || scenarioEditorDirty) {
-      issue('retry', 'Save the current revision before starting it.')
+        type: 'leitbild:scene-open-issue', documentId, requestId: message.requestId, message: 'Save the scene before opening it.',
+      } satisfies ScenarioEditorOpenIssue, origin)
       return
     }
-    if (session.unknown && sameSavedScenario(session.unknown, subject)) {
-      issue('check', outcomeUnknownText({ definition: subject }))
-      return
-    }
-    if (editorStart || startState.phase === 'busy') {
-      issue('retry', 'Another simulation is already starting.')
-      return
-    }
-    const attempt = { controller: new AbortController(), dispatched: false }
-    editorStart = attempt
-    const unknown = (text: string): void => {
-      session.unknown = subject
-      issue('check', text)
-    }
-    void (async () => {
-      try {
-        const refreshError = await (saved.refreshed ??= refresh())
-        if (!active() || editorStart !== attempt) return
-        if (refreshError !== null) {
-          saved.refreshed = null
-          issue('retry', refreshError)
-          return
-        }
-        if (session.saved !== saved || scenarioEditorDirty) {
-          issue('retry', 'The editor changed before the simulation started.')
-          return
-        }
-        const descriptor = definitions.find(({ ref }) => ref.workspaceId === id && ref.moduleId === subject.moduleId
-          && ref.type === subject.type && ref.id === subject.id)
-        const capability = descriptor && cardCapability(descriptor, 'primary', capabilities)
-        if (!capability) {
-          saved.refreshed = null
-          issue('retry', 'The saved scenario does not currently publish a Start action.')
-          return
-        }
-        const receipt = await invokeDefinitionStart({
-          workspaceId: id, definition: subject, capabilityId: capability.id,
-          fetch: (input, init) => fetch(input, init), signal: attempt.controller.signal,
-          onDispatch: () => { attempt.dispatched = true }, requiredResource: 'world.simulation-run',
-        })
-        if (!active() || editorStart !== attempt) return
-        if (receipt.kind === 'accepted') {
-          if (session.saved !== saved || scenarioEditorDirty) {
-            unknown('The simulation started. Open it from Continue after finishing your edits.')
-            return
-          }
-          const created = receipt.created.find(resource => resource.type === 'world.simulation-run')!
-          memory.remember(id, 'launched')
-          location.assign(workspaceUrl(id, { world: created.id }))
-        } else if (receipt.kind === 'outcome-unknown' || receipt.kind === 'aborted') {
-          unknown(outcomeUnknownText({ definition: subject }))
-        } else {
-          issue('retry', plainErrorText(receipt.cause))
-        }
-      } catch (cause) {
-        if (attempt.dispatched) unknown(outcomeUnknownText({ definition: subject }))
-        else issue('retry', plainErrorText(cause))
-      } finally {
-        if (editorStart === attempt) editorStart = null
-      }
-    })()
+    memory.remember(id, 'launched')
+    location.assign(workspaceUrl(id, { world: subject.id }))
   }
 
   const load = async (): Promise<void> => {
@@ -571,7 +498,6 @@
   // step; arriving opens what was created and makes this Workspace the default.
   const startFrom = async (target: StartTarget): Promise<void> => {
     if (!workspace) return
-    if (editorStart) { error = 'A saved scenario is already starting.'; return }
     const result = await startRunner.start(target)
     if (result === null) return
     if (result.destination !== null) {
@@ -596,7 +522,6 @@
     void startFrom({ key: definitionKey(definition), workspaceId: workspace.id, definition: definition.ref })
   }
   const retryStart = async (): Promise<void> => {
-    if (editorStart) { error = 'A saved scenario is already starting.'; return }
     const result = await startRunner.retry()
     if (result === null || !workspace) return
     if (result.destination !== null) {

@@ -181,20 +181,16 @@ const simulationRunResponse = async (
 ): Promise<{
   readonly id: typeof runtime.id
   readonly snapshot: ReturnType<SimulationRunRuntime['snapshot']>
-  readonly scenarioRevisionId?: string
   readonly scenario?: CompiledScenario
 }> => {
   const snapshot = runtime.snapshot()
-  // Join/get/reset already holds the loaded runtime. Its Scenario was checked
-  // against the retained manifest before construction; reuse that exact live
-  // artifact rather than rereading and hashing the same file for each response.
+  // Join/get/reset already holds the loaded runtime: reuse the Compiled Scenario its now began from rather than
+  // rereading it for each response.
   const scenario = registry.loadedCompiledScenario(runtime.id)
   const view = isSideView(sees) ? sideViewOfSnapshot(snapshot, sees) : snapshot
-  const summary = await registry.summary(runtime.id)
   return {
     id: runtime.id,
     snapshot: { ...view, objects: pageObjectsOf(runtime.packs(), view.objects) },
-    ...(summary.scenarioRevisionId === null ? {} : { scenarioRevisionId: summary.scenarioRevisionId }),
     scenario: isSideView(sees) ? sideViewOfCompiledScenario(scenario, sees) : declarations ? { ...scenario, initialObjects: [] } : scenario,
   }
 }
@@ -236,18 +232,12 @@ const handleSimulationRunApiInner = async (
   const scenarioMatch = pathname.match(/^\/scenarios\/([^/]+)$/)
   if (scenarioMatch && req.method === 'GET') {
     const scenarioId = decodeURIComponent(scenarioMatch[1] ?? '')
-    const revision = await config.registry.currentScenario(scenarioId)
-    if (!revision) return apiError(404, 'scenario_not_found', 'scenario not found')
-    const scenario = await config.registry.compileScenarioRevision(revision)
+    // A prepared scene, read only: an editor makes a scene of one's own from it.
+    const prepared = config.registry.prepared.current(scenarioId)
+    const scenario = await config.registry.compilePrepared(scenarioId)
+    if (!prepared || !scenario) return apiError(404, 'scenario_not_found', 'scenario not found')
     assertScenarioFetchView(url, scenario)
-    return json({
-      source: revision.document,
-      scenario,
-      revisionId: revision.id,
-      digest: revision.digest,
-      // A prepared scene is read only: an editor makes a scenario of one's own from it.
-      prepared: config.registry.preparedScenario(scenarioId),
-    })
+    return json({ source: prepared.document, scenario, revisionId: prepared.id })
   }
 
   // Presence never loads a Run or extends its lease. Embedded views poll it to

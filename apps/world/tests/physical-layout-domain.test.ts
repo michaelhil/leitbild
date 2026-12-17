@@ -172,23 +172,15 @@ describe('Physical layout admission and retained scene', () => {
     expect((await resolvePhysicalDesign(pwrShutdownCoolingUnitPhysicalDesignRef)).source).not.toEqual(retained.source)
   })
 
-  test('real Run restore and newer Scenario publication retain exact admitted source and binding', async () => {
+  test('real Run restore retains exact admitted source and binding', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-physical-layout-'))
     const workspaceId = newWorkspaceId(), definition = source()
     const config = { idleRuntimeCloseDelayMs: -1, dataDir, workspaceId, scenarioDefinitions: [], compileScenarioDefinition: compile, scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }), runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter()] }
     const registry = createSimulationRunRegistry(config)
     try {
-      // A scenario the Workspace writes, so a newer revision can be published (a prepared scene is never changed).
-      await registry.createScenario(definition)
-      const run = await registry.create({ scenarioId: definition.id })
+      const run = await registry.create({ source: definition })
       await run.setClock({ paused: true })
       const first = find(run.snapshot().objects, 'layout:a'), firstText = canonicalPhysicalJson(first.packData)
-      const revision = await registry.currentScenario(definition.id)
-      if (!revision) throw new Error('Missing test Scenario revision')
-      const replacement = source()
-      replacement.packs[0]!.items[0]!.bearing = 30
-      await registry.updateScenario(replacement, revision.id)
-      expect(canonicalPhysicalJson(find(run.snapshot().objects, 'layout:a').packData)).toBe(firstText)
       await registry.close(run.id)
       const restored = await registry.load(run.id)
       const after = find(restored.snapshot().objects, 'layout:a')
@@ -214,7 +206,7 @@ describe('Physical layout admission and retained scene', () => {
     expect(refused({ ...data, presentation: undefined })).toThrow('Start a fresh Run from a current Physical Design')
   })
 
-  test('a stored retired layout refuses Run admission and Reset before deletion is needed', async () => {
+  test('a stored retired layout refuses Run admission; Reset begins the scene again with the current Physical Design', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-retired-layout-'))
     const workspaceId = newWorkspaceId(), definition = source()
     const { validateRetainedObjects: _currentAdmission, ...historicalPack } = physicalLayoutPack
@@ -243,12 +235,14 @@ describe('Physical layout admission and retained scene', () => {
         return (await handleSimulationRunApi(req, new URL(req.url), { registry, accessContext, roleHolders: () => ({}) }))!
       }
       const before = await registry.summary(run.id)
-      for (const response of [await request('GET'), await request('POST', '/reset')]) {
-        expect(response.status).toBe(409)
-        expect(await response.json()).toMatchObject({ error: { code: 'simulation_run_failed', message: expect.stringContaining('Start a fresh Run from a current Physical Design') } })
-      }
+      const opened = await request('GET')
+      expect(opened.status).toBe(409)
+      expect(await opened.json()).toMatchObject({ error: { code: 'simulation_run_failed', message: expect.stringContaining('Start a fresh Run from a current Physical Design') } })
       expect(registry.get(run.id)).toBeUndefined()
       expect(await registry.summary(run.id)).toEqual(before)
+      // Reset is never refused: the scene begins again from what it is arranged from, compiled today.
+      expect((await request('POST', '/reset')).status).toBe(200)
+      expect(physicalLayoutDataSchema.parse(find(registry.get(run.id)!.snapshot().objects, 'layout:a').packData).design.revision).not.toBe('pwr-full-unit-20261030-r9')
       expect((await request('DELETE')).status).toBe(200)
       expect((await request('GET')).status).toBe(404)
     } finally {

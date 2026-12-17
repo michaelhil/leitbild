@@ -79,7 +79,6 @@ const others: ReadonlyArray<readonly [string, string]> = [
   ['search plant signals for pressurizer level', 'world.process-plant.signals.search'],
   ['copy this simulation run', 'world.simulation-run.copy'],
   ['list installed agent packs', 'agents.packs.list'],
-  ['delete the scenario', 'world.scenario.delete'],
   ['propose a control operation', 'world.process-plant.control.propose'],
   ['next procedure step', 'world.procedure.run.step.read'],
   ['write a new scenario', 'world.scenario.create'],

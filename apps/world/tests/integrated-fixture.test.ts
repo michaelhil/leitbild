@@ -15,6 +15,7 @@ import { builtinScenarioDefinitions } from '../src/scenarios/definitions.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createManualIdleTimer } from './helpers.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
+import { TEST_THINGS } from './fixtures/form-library.ts'
 
 guardPlantTests()
 
@@ -35,7 +36,7 @@ const registryOn = (dataDir: string, workspaceId: ReturnType<typeof newWorkspace
   dataDir,
   workspaceId,
   idleRuntimeCloseTimer: createManualIdleTimer().arm,
-  scenarioDefinitions: [...builtinScenarioDefinitions, fixture],
+  scenarioDefinitions: [...builtinScenarioDefinitions, fixture], things: TEST_THINGS,
   compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
   runtimeAdapters: assembly.runtimeAdapters,

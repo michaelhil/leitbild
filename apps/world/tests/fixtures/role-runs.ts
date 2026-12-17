@@ -18,6 +18,7 @@ import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry
 import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
 import type { PackRuntimeAdapter } from '../../src/simulation/protocol.ts'
 import { fixturePack } from './fixture-pack.ts'
+import { TEST_THINGS } from './form-library.ts'
 import { createFixturePackRuntimeAdapter } from './fixture-runtime.ts'
 
 export const roleAwareFixturePack: WorldPack = { ...fixturePack, roleAware: true }
@@ -87,8 +88,7 @@ export const sidedNames = (nonce: string) => {
 
 /**
  * A Run with Red and Blue: each side's unit and task, a public depot, and a
- * site only truth roles see. Its opening highlights the Red unit and shows
- * guidance naming the depot; a cue a minute in creates one unit per side.
+ * site only truth roles see. Its opening shows guidance naming the depot; a cue a minute in creates one unit per side.
  * Unsided, the same Run declares the same roles without sides or audiences,
  * so every role is a truth role.
  */
@@ -124,7 +124,6 @@ export const sidedRunDefinition = (nonce: string, options: { readonly sided: boo
           id: 'opening',
           at: { kind: 'after_scenario_start', seconds: 0 },
           actions: [
-            { type: 'highlight_objects', objectIds: [names.redUnit.id] },
             { type: 'show_guidance', guidance: { id: 'brief', title: 'Brief', message: 'Hold the depot.', objectIds: [names.depot.id] } },
           ],
         },
@@ -141,6 +140,7 @@ export const compileWithRolePacks = async (source: unknown, packs: ReadonlyArray
 const authoring = (packs: ReadonlyArray<WorldPack>, extraDefinitions: ReadonlyArray<unknown> = [], runtimeAdapters: ReadonlyArray<PackRuntimeAdapter> = []) => ({
   scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
   scenarioDefinitions: [roleRunDefinition, openRunDefinition, ...extraDefinitions].map(definition => scenarioDefinitionSchema.parse(definition)),
+  things: TEST_THINGS,
   compileScenarioDefinition: (source: unknown) => compileWithRolePacks(source, packs),
   scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs),
   runtimeAdapters: [createFixturePackRuntimeAdapter(), ...runtimeAdapters],

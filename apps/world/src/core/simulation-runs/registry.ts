@@ -1,8 +1,10 @@
 import { semanticVersionSchema,workspaceResourceReferenceSchema,type WorkspaceId } from '@leitbild/contracts'
-import { createOperationScope, createStorageBudget, type StorageBudget } from '@leitbild/module-runtime'
+import { createOperationScope, createStorageBudget, stableJson, type StorageBudget } from '@leitbild/module-runtime'
+import type { Scene } from '@shared/components'
 import { createCaptureAdmission } from '../../features/historian/capture-admission.ts'
 import { readDashboards, writeDashboards, type DashboardFile } from '../../features/displays/dashboards/store.ts'
-import { lstat,mkdir,readdir,rm } from 'node:fs/promises'
+import { createHash, randomUUID } from 'node:crypto'
+import { cp,lstat,mkdir,readdir,rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z,ZodError } from 'zod'
 import { openRunHistorian, recordedHistoryOf } from '../../features/historian/store.ts'
@@ -18,31 +20,23 @@ import {
   runRolesOf,
 } from '../model/index.ts'
 import { createSimulationClock,nowIso,pausedAsShown } from '../model/time.ts'
-import { createPlanningSourceEpoch, readPlanningSourceEpoch } from './planning-source-epoch.ts'
 import { scenarioPreviewFor,type ScenarioPreview } from '../scenarios/authoring-preview.ts'
 import type { ScenarioAuthoringCatalog } from '../scenarios/authoring.ts'
 import type { ScenarioDefinition } from '../scenarios/definition.ts'
-import { createLocalScenarioLibrary,preparedScenarioRefusal,type ScenarioLibrary,type ScenarioRecord,type ScenarioRevision,type ScenarioRevisionId } from '../scenarios/library.ts'
 import type { ResolvedScenarioRuntime, ScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
+import { WORLD_THINGS, type ThingLibrary } from '../scenes/form.ts'
+import { createPreparedScenes, type PreparedScenes } from '../scenes/prepared.ts'
+import { arrangedDigest, arrangementOf, listStoredScenes, readBegan, readStoredScene, scenePaths, storedSceneOf, writeBegan, writeStoredScene, type Began, type StoredScene } from '../scenes/stored.ts'
 import { worldWorkspacePaths } from '../workspaces/paths.ts'
-import { compiledScenarioDigest,createCompiledScenarioStore } from './compiled-scenario-store.ts'
-import { readRunDisplayName,runDisplayNameSchema,writeRunDisplayName } from './display-name.ts'
 import { createJsonlEventLog } from './event-log.ts'
-import {
-  createSimulationRunManifestStore,
-  scenarioRevisionIdFromManifest,
-  simulationRunManifestSchema,
-  type SimulationRunManifest,
-} from './manifest.ts'
 import type { SimulationRunRuntimeMetricsSnapshot } from './runtime-metrics.ts'
 import { defaultSimulationRunRuntimePolicy } from './runtime-persistence-policy.ts'
 import { createJsonRuntimeStateStore } from './runtime-state-store.ts'
-import { listStoredSimulationRunIds } from './stored-runs.ts'
 import { createExecutionStore } from './execution-store.ts'
-import { accelerationStateSchema,executionAdvanceInputSchema,executionCheckpointWallIntervalMs,executionSetInputSchema,runCopyInputSchema,runExecutionStateSchema,type AccelerationState,type AdvanceCompletion,type ExecutionSetInput,type RunCopyOrigin,type RunExecutionState,type RunPace,type RunPlayback } from './execution.ts'
+import { accelerationStateSchema,executionAdvanceInputSchema,executionCheckpointWallIntervalMs,executionSetInputSchema,runCopyInputSchema,runExecutionStateSchema,type AccelerationState,type AdvanceCompletion,type ExecutionSetInput,type RunExecutionState,type RunPace,type RunPlayback } from './execution.ts'
 import type { SimulationRunCapabilities } from './runtime.ts'
 import { createSimulationRunRuntime,type ActiveSimulationCapability,type SimulationRunRuntime } from './runtime.ts'
-import { assertSimulationRunRecoveryNotRequired,createSimulationRunSnapshotStore } from './snapshot-store.ts'
+import { assertSimulationRunRecoveryNotRequired, createSimulationRunSnapshotStore } from './snapshot-store.ts'
 import { createSimulationRunStateStore } from './state-store.ts'
 import { createKeyedOperations } from '../storage/keyed-operations.ts'
 import { readGuideAttempt, type GuideFile } from '../guides/store.ts'
@@ -67,11 +61,13 @@ export interface SimulationRunLeaseSummary {
 
 export interface SimulationRunSummary {
   readonly id: SimulationRunId
-  readonly name: string | null
+  /** The scene's name, its label in the form. */
   readonly title: string
+  /** The id its form carries: the prepared scene it was made from, or the arrangement's own. */
   readonly scenarioId: string | null
-  readonly scenarioTitle: string | null
-  readonly scenarioRevisionId: string | null
+  /** Which arrangement is stored (arrangedDigest): changes when, and only when, the stored scene changes. */
+  readonly arranged: string | null
+  /** When its now began: made, or begun again by Reset. */
   readonly createdAt: string | null
   readonly loaded: boolean
   // Of a loaded Run, live; of another, where it stood when last closed, or as its stored snapshot was first read.
@@ -79,7 +75,8 @@ export interface SimulationRunSummary {
   readonly objectCount: number | null
   readonly clock: SimulationClockState | null
   readonly activeCapabilityIds: ReadonlyArray<string>
-  readonly origin: RunCopyOrigin | null
+  /** The scene it was made from, as that one stood (the form's `from`). */
+  readonly from: NonNullable<Scene['from']> | null
   /** The roles the Run declares; null in open mode or when unreadable. */
   readonly roles: RunRoles | null
   readonly loadError?: string
@@ -87,6 +84,21 @@ export interface SimulationRunSummary {
 
 /** What a summary says of a Run's snapshot. */
 export type StandingRun = Pick<SimulationRunSummary, 'snapshotSeq' | 'objectCount' | 'clock'>
+
+/** What a summary needs of what a now began from, kept in memory: when, its roles, its engines and its epoch. */
+interface BeganFacts {
+  readonly at: string
+  readonly roles: RunRoles | null
+  readonly engines: Began['engines']
+  readonly epoch: string
+}
+const factsOf = (began: Began): BeganFacts => ({ at: began.at, roles: runRolesOf(began.compiled), engines: began.engines, epoch: began.epoch })
+
+/** A scene's name: its label in the form. */
+const sceneNameSchema = z.string().trim().min(1).max(256)
+
+/** Which arrangement the compiler reads: the key of the compile cache. */
+const arrangementKey = (source: ScenarioDefinition): string => createHash('sha256').update(stableJson(source)).digest('hex')
 
 const standingOf = (snapshot: { readonly seq: number; readonly objects: ReadonlyArray<unknown>; readonly clock?: SimulationClockState }): StandingRun =>
   ({ snapshotSeq: snapshot.seq, objectCount: snapshot.objects.length, clock: snapshot.clock ?? null })
@@ -132,16 +144,19 @@ interface MaximumPaceController {
   readonly done: Promise<void>
 }
 
-interface CreateSimulationRun {
-  readonly scenarioId: string
-  readonly scenarioRevisionId?: ScenarioRevisionId
+/** A scene is made from a prepared scene, by its id, or from an arrangement written in the Builder or by the API. */
+export type CreateSimulationRun = (
+  | { readonly scenarioId: string; readonly source?: never }
+  | { readonly source: ScenarioDefinition; readonly scenarioId?: never }
+) & {
   readonly autoPlay?: boolean
+  /** Made to wait at its beginning, paused, until someone plays it (a scene saved in the Builder). */
+  readonly paused?: boolean
 }
 
-/** What `ensure` asks for: an external Run of this Scenario revision, playing. */
+/** What `ensure` asks for: an external Run of this prepared scene, playing. */
 export interface EnsureSimulationRun {
   readonly scenarioId: string
-  readonly scenarioRevisionId: ScenarioRevisionId
 }
 
 /** How `ensure` found the Run: loaded already, loaded from disk, made fresh, or made fresh in place of a failed one. */
@@ -170,6 +185,7 @@ export interface SimulationRunRegistry {
   readonly ensure: (id: SimulationRunId, request: EnsureSimulationRun) => Promise<EnsuredSimulationRunState>
   /** Deletes stored external Runs not written for the policy's lifetime and not watched now; returns their ids. */
   readonly sweepExternalRuns: (now: number) => Promise<ReadonlyArray<SimulationRunId>>
+  /** Another scene as this one stands now (copyRun). */
   readonly copy: (sourceId: SimulationRunId, input: { readonly name?: string }) => Promise<SimulationRunRuntime>
   /** Whether this loaded Run advances, including a running maximum-pace job over its paused realtime clock. */
   readonly isAdvancing: (id: SimulationRunId) => boolean
@@ -195,8 +211,9 @@ export interface SimulationRunRegistry {
   readonly load: (id: SimulationRunId) => Promise<SimulationRunRuntime>
   readonly reset: (id: SimulationRunId) => Promise<SimulationRunRuntime>
   readonly delete: (id: SimulationRunId) => Promise<boolean>
+  /** Names the scene: its label in the form (renameRun). */
   readonly rename: (id: SimulationRunId, name: string | null, expectedTitle: string) => Promise<SimulationRunSummary>
-  /** The Run's stored dashboards (runs/<id>/dashboards.json): read when asked, never on load; a change is one step of the Run's lifecycle. */
+  /** The scene's stored dashboards (scenes/<id>/dashboards.json): read when asked, never on load; a change is one step of its lifecycle. */
   readonly dashboards: (id: SimulationRunId) => DashboardFile
   /** Participant progress is read by opaque attempt identity, never broadcast with the Run snapshot. */
   readonly guideFile: (id: SimulationRunId, attemptId: string) => GuideFile
@@ -206,7 +223,7 @@ export interface SimulationRunRegistry {
   readonly list: () => ReadonlyArray<SimulationRunRuntime>
   readonly listKnown: () => Promise<ReadonlyArray<SimulationRunSummary>>
   readonly summary: (id: SimulationRunId) => Promise<SimulationRunSummary>
-  /** The roles a Run declares, read from its pinned Compiled Scenario without loading it. */
+  /** The roles a Run declares, read from what its now began from without loading it. */
   readonly runRoles: (id: SimulationRunId) => Promise<RunRoles | null>
   readonly status: () => Promise<SimulationRunRegistryStatus>
   /**
@@ -217,16 +234,16 @@ export interface SimulationRunRegistry {
   readonly acquireLease: (id: SimulationRunId, kind: SimulationRunLeaseKind) => () => void
   readonly setBackgroundExecution: (id: SimulationRunId, enabled: boolean) => Promise<SimulationRunLeaseSummary>
   readonly leaseSummary: (id: SimulationRunId) => SimulationRunLeaseSummary
-  readonly listScenarios: () => Promise<ReadonlyArray<ScenarioRecord>>
-  readonly currentScenario: (id: string) => Promise<ScenarioRevision | undefined>
-  /** Whether this is a prepared scene World ships: read only, a scenario of one's own is made from it. */
-  readonly preparedScenario: (id: string) => boolean
-  readonly createScenario: (source: ScenarioDefinition) => Promise<ScenarioRevision>
+  /** The prepared scenes World ships, read only: a scene of one's own is made from one. */
+  readonly prepared: PreparedScenes
+  /** A prepared scene's arrangement compiled with today's library, as a scene made from it now would begin. */
+  readonly compilePrepared: (scenarioId: string) => Promise<CompiledScenario | undefined>
   readonly previewScenario: (source: ScenarioDefinition) => Promise<ScenarioPreview>
-  readonly updateScenario: (source: ScenarioDefinition, expectedRevisionId: ScenarioRevisionId) => Promise<ScenarioRevision>
-  readonly deleteScenario: (id: string, revisionId: ScenarioRevisionId) => Promise<boolean>
-  readonly scenarioRevisionForRun: (id: SimulationRunId) => Promise<ScenarioRevision | undefined>
-  readonly compileScenarioRevision: (revision: ScenarioRevision) => Promise<CompiledScenario>
+  /** The stored scene, in the form; null when there is none. */
+  readonly storedScene: (id: SimulationRunId) => Promise<StoredScene | null>
+  /** The stored scene in the words today's compiler and Builder read (arrangementOf). */
+  readonly arrangement: (id: SimulationRunId) => Promise<ScenarioDefinition | undefined>
+  /** The Compiled Scenario its now began from. */
   readonly compiledScenarioForRun: (id: SimulationRunId) => Promise<CompiledScenario>
   /** The Compiled Scenario a loaded Run started from, read without I/O; throws for a Run that is not loaded. */
   readonly loadedCompiledScenario: (id: SimulationRunId) => CompiledScenario
@@ -245,10 +262,12 @@ export const createSimulationRunRegistry = (config: {
   readonly runtimeAdapters: ReadonlyArray<PackRuntimeAdapter>
   readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
   readonly scenarioRuntimeResolver: ScenarioRuntimeResolver
+  /** The prepared scenes (src/scenes). */
   readonly scenarioDefinitions: ReadonlyArray<ScenarioDefinition>
   readonly compileScenarioDefinition: (source: unknown) => Promise<CompiledScenario>
   readonly scenarioAuthoringCatalog: ScenarioAuthoringCatalog
-  readonly scenarioLibrary?: ScenarioLibrary
+  /** The thing types the form's reader knows; World's own by default (core/scenes/form.ts). */
+  readonly things?: ThingLibrary
   readonly storageBudget?: StorageBudget
   readonly idleRuntimeCloseDelayMs?: number
   readonly idleRuntimeCloseTimer?: IdleRuntimeCloseTimer
@@ -270,7 +289,7 @@ export const createSimulationRunRegistry = (config: {
   const runSubject = (id: SimulationRunId) => workspaceResourceReferenceSchema.parse({ workspaceId: config.workspaceId, moduleId: 'world', type: 'world.simulation-run', id })
   let shuttingDown = false
   let closeRequested = false
-  const definitionOperations = createOperationScope('World scenario library')
+  const definitionOperations = createOperationScope('World scene previews')
   const procedureSourceService = config.procedureSourceService ?? createProcedureSourceService()
   const creatingSimulationRuns = new Map<SimulationRunId, Promise<SimulationRunRuntime>>()
   const leasesBySimulationRun = new Map<SimulationRunId, Map<string, SimulationRunLeaseKind>>()
@@ -290,17 +309,18 @@ export const createSimulationRunRegistry = (config: {
   const workspacePaths = worldWorkspacePaths(config.dataDir, config.workspaceId)
   const workspaceRoot = workspacePaths.root
   const storageBudget = config.storageBudget ?? createStorageBudget({ root: config.dataDir })
-  const simulationRunRoot = workspacePaths.simulationRuns
-  // The prepared scenes, as published, are served as they are; a Workspace stores only scenarios written in it.
-  const scenarioLibrary = config.scenarioLibrary ?? createLocalScenarioLibrary({
-    workspaceId: config.workspaceId,
-    rootDir: workspacePaths.scenarios,
-    prepared: config.scenarioDefinitions.map(config.scenarioRuntimeResolver.publish),
-  })
-  const compiledScenarios = new Map<ScenarioRevisionId, Promise<CompiledScenario>>()
-  // A Run's Compiled Scenario is immutable, so its title and roles are pinned
-  // once read, independent of later edits to the authored Definition.
-  const pinnedScenarioFacts = new Map<string, { readonly title: string; readonly roles: RunRoles | null }>()
+  const sceneRoot = workspacePaths.scenes
+  const pathsOf = (id: SimulationRunId) => scenePaths(sceneRoot, id)
+  const things = config.things ?? WORLD_THINGS
+  // The prepared scenes, as shipped; a Workspace stores only its own scenes (core/scenes/stored.ts).
+  const prepared = createPreparedScenes(config.scenarioDefinitions)
+  // Compiled arrangements by digest of what the compiler reads: the library is this process's, so one arrangement
+  // compiles the same each time; a small working set, not every edit forever.
+  const compiledArrangements = new Map<string, Promise<CompiledScenario>>()
+  // Each stored scene as read or last written, and the facts of what its now began from, kept so that a list or a
+  // summary does not read the files of every scene each time. Every write here goes through these.
+  const storedScenes = new Map<SimulationRunId, { readonly stored: StoredScene; readonly arranged: string }>()
+  const beganFacts = new Map<SimulationRunId, BeganFacts | null>()
   // Where each Run not loaded now stands: as it was when last closed, or as its stored snapshot was first read. A summary
   // or execution read of such a Run answers from here, so a page polling it does not read its snapshot each time.
   const standingRuns = new Map<SimulationRunId, StandingRun>()
@@ -348,15 +368,17 @@ export const createSimulationRunRegistry = (config: {
       .map(entry => entry.capability.id))].sort()
   }
 
-  const compileRevision = (revision: ScenarioRevision): Promise<CompiledScenario> => {
-    const existing = compiledScenarios.get(revision.id)
+  /** An arrangement as the compiler reads it, with the library's values (publish), compiled and checked. */
+  const compileArrangement = (arrangement: ScenarioDefinition): Promise<CompiledScenario> => {
+    const source = config.scenarioRuntimeResolver.publish(arrangement)
+    const key = arrangementKey(source)
+    const existing = compiledArrangements.get(key)
     if (existing) return existing
-    const compiling = compileValidatedDefinition(revision.document)
-    compiledScenarios.set(revision.id, compiling)
-    // Revisions are immutable; keep only a small working set, not every edit forever.
-    if (compiledScenarios.size > 32) compiledScenarios.delete(compiledScenarios.keys().next().value!)
+    const compiling = compileValidatedDefinition(source)
+    compiledArrangements.set(key, compiling)
+    if (compiledArrangements.size > 32) compiledArrangements.delete(compiledArrangements.keys().next().value!)
     void compiling.catch(() => {
-      if (compiledScenarios.get(revision.id) === compiling) compiledScenarios.delete(revision.id)
+      if (compiledArrangements.get(key) === compiling) compiledArrangements.delete(key)
     })
     return compiling
   }
@@ -429,7 +451,6 @@ export const createSimulationRunRegistry = (config: {
 
   const capabilitiesFor = (
     scenarioRuntime: ReturnType<ScenarioRuntimeResolver['resolve']>,
-    scenarioRevisionId: ScenarioRevision['id'],
   ): Omit<SimulationRunCapabilities, 'simulationRunId'> => {
     const activeRuntimeIds = new Set(scenarioRuntime.runtimes.map(runtime => runtime.runtimeId))
     const activeAdapters = config.runtimeAdapters.filter(adapter => activeRuntimeIds.has(adapter.id))
@@ -464,7 +485,6 @@ export const createSimulationRunRegistry = (config: {
     return {
       workspaceId: config.workspaceId,
       scenarioId: scenarioRuntime.scenarioId,
-      scenarioRevisionId,
       activePackIds: [...scenarioRuntime.scenario.packs],
       runtimes: activeAdapters.map(adapter => ({
         id: adapter.id,
@@ -516,11 +536,7 @@ export const createSimulationRunRegistry = (config: {
     return message.length <= 2_000 ? message : `${message.slice(0, 1_997)}...`
   }
 
-  const manifestStoreFor = (id: SimulationRunId) =>
-    createSimulationRunManifestStore(join(simulationRunRoot, id, 'manifest.json'))
-
-  const executionStoreFor = (id: SimulationRunId) =>
-    createExecutionStore(join(simulationRunRoot, id, 'execution.json'))
+  const executionStoreFor = (id: SimulationRunId) => createExecutionStore(pathsOf(id).execution)
 
   const validateRetainedObjects = (runtime: ResolvedScenarioRuntime, objects: ResolvedScenarioRuntime['initialObjects']): void => {
     for (const pack of runtime.packs) {
@@ -528,135 +544,142 @@ export const createSimulationRunRegistry = (config: {
     }
   }
 
-  const resolveManifest = async (manifest: SimulationRunManifest): Promise<{
-    readonly revision: ScenarioRevision
-    readonly scenarioRuntime: NonNullable<ReturnType<ScenarioRuntimeResolver['resolve']>>
-  }> => {
-    if (manifest.workspaceId !== config.workspaceId) {
-      throw new Error(`Simulation Run Workspace mismatch: expected ${config.workspaceId}, got ${manifest.workspaceId}`)
-    }
-    const revision = await scenarioLibrary.getRevision(scenarioRevisionIdFromManifest(manifest))
-    if (!revision) throw new Error(`Scenario Revision not found: ${manifest.scenario.revisionId}`)
-    if (revision.definitionId !== manifest.scenario.id || revision.digest !== manifest.scenario.digest) {
-      throw new Error(`Simulation Run Scenario Revision mismatch: ${manifest.id}`)
-    }
-    const compiledScenario = await createCompiledScenarioStore(join(simulationRunRoot, manifest.id, 'compiled-scenario.json')).load()
-    if (compiledScenario.id !== revision.definitionId) {
-      throw new Error(`Simulation Run Compiled Scenario mismatch for ${manifest.id}: expected ${revision.definitionId}, got ${compiledScenario.id}`)
-    }
-    if (compiledScenarioDigest(compiledScenario) !== manifest.scenario.compiledDigest) {
-      throw new Error(`Simulation Run Compiled Scenario integrity mismatch: ${manifest.id}`)
-    }
-    const scenarioRuntime = config.scenarioRuntimeResolver.resolve(compiledScenario)
+  const notFound = (id: SimulationRunId): Error => new Error(`Simulation Run not found: ${id}`)
+
+  /** Stored scene `id`, read once and then from memory; null when there is none. */
+  const readScene = async (id: SimulationRunId): Promise<StoredScene | null> => {
+    const known = storedScenes.get(id)
+    if (known !== undefined) return known.stored
+    const stored = await readStoredScene(pathsOf(id).scene)
+    if (stored !== null) storedScenes.set(id, { stored, arranged: arrangedDigest(stored) })
+    return stored
+  }
+  const sceneOrRefuse = async (id: SimulationRunId): Promise<StoredScene> => {
+    const stored = await readScene(id)
+    if (stored === null) throw notFound(id)
+    return stored
+  }
+  const writeScene = async (id: SimulationRunId, stored: StoredScene): Promise<void> => {
+    await writeStoredScene(pathsOf(id).scene, stored)
+    storedScenes.set(id, { stored, arranged: arrangedDigest(stored) })
+  }
+  /** What scene `id`'s now began from, as a summary needs it; null for a scene at its beginning, with no now. */
+  const beganOf = async (id: SimulationRunId): Promise<BeganFacts | null> => {
+    const known = beganFacts.get(id)
+    if (known !== undefined) return known
+    const began = await readBegan(pathsOf(id).began)
+    const facts = began === null ? null : factsOf(began)
+    beganFacts.set(id, facts)
+    return facts
+  }
+
+  /** A scene to make: from the prepared scene it names, or from an arrangement; what the form cannot hold is refused. */
+  const sceneToMake = (request: CreateSimulationRun): StoredScene => {
+    if (request.source !== undefined) return storedSceneOf(request.source, things)
+    const scenarioId = z.string().min(1).parse(request.scenarioId)
+    const scene = prepared.current(scenarioId)
+    if (scene === undefined) throw new Error(`unknown Scenario: ${scenarioId}`)
+    return storedSceneOf(scene.document, things)
+  }
+
+  /** What a now began from, checked against the plugins and engines installed now. */
+  const resolveBegan = (id: SimulationRunId, began: Began): ResolvedScenarioRuntime => {
+    const scenarioRuntime = config.scenarioRuntimeResolver.resolve(began.compiled)
     const packVersions = new Map(scenarioRuntime.packs.map(pack => [pack.descriptor.id, pack.descriptor.version]))
     const installedAdapters = new Map(config.runtimeAdapters.map(adapter => [adapter.id, adapter]))
-    const expectedPackIds = manifest.packs.map(pack => pack.id).sort()
-    const resolvedPackIds = scenarioRuntime.packs.map(pack => pack.descriptor.id).sort()
-    if (JSON.stringify(expectedPackIds) !== JSON.stringify(resolvedPackIds)) {
-      throw new Error(`Simulation Run resolved Pack set mismatch: ${manifest.id}`)
+    if (JSON.stringify(began.packs.map(pack => pack.id).sort()) !== JSON.stringify(scenarioRuntime.packs.map(pack => pack.descriptor.id).sort())) {
+      throw new Error(`Simulation Run resolved Pack set mismatch: ${id}`)
     }
-    const expectedRuntimeIds = manifest.runtimes.map(runtime => runtime.id).sort()
-    const resolvedRuntimeIds = scenarioRuntime.runtimes.map(runtime => runtime.runtimeId).sort()
-    if (JSON.stringify(expectedRuntimeIds) !== JSON.stringify(resolvedRuntimeIds)) {
-      throw new Error(`Simulation Run resolved Pack Runtime set mismatch: ${manifest.id}`)
+    if (JSON.stringify(began.engines.map(engine => engine.id).sort()) !== JSON.stringify(scenarioRuntime.runtimes.map(runtime => runtime.runtimeId).sort())) {
+      throw new Error(`Simulation Run resolved Pack Runtime set mismatch: ${id}`)
     }
-    for (const pack of manifest.packs) {
+    for (const pack of began.packs) {
       if (packVersions.get(pack.id) !== pack.version) {
         throw new Error(`Simulation Run Pack version mismatch for ${pack.id}: expected ${pack.version}, installed ${packVersions.get(pack.id) ?? 'missing'}`)
       }
     }
-    for (const runtime of manifest.runtimes) {
-      const installed = installedAdapters.get(runtime.id)
-      if (installed?.version !== runtime.version) {
-        throw new Error(`Simulation Run runtime version mismatch for ${runtime.id}: expected ${runtime.version}, installed ${installed?.version ?? 'missing'}`)
+    for (const engine of began.engines) {
+      const installed = installedAdapters.get(engine.id)
+      if (installed?.version !== engine.version) {
+        throw new Error(`Simulation Run runtime version mismatch for ${engine.id}: expected ${engine.version}, installed ${installed?.version ?? 'missing'}`)
       }
-      if (installed.packId !== runtime.packId || installed.clock !== runtime.clock) {
-        throw new Error(`Simulation Run Pack Runtime contract mismatch for ${runtime.id}`)
+      if (installed.packId !== engine.packId || installed.clock !== engine.clock) {
+        throw new Error(`Simulation Run Pack Runtime contract mismatch for ${engine.id}`)
       }
     }
     validateRetainedObjects(scenarioRuntime, scenarioRuntime.initialObjects)
-    return { revision, scenarioRuntime }
+    return scenarioRuntime
   }
 
-  const createManifest = async (id: SimulationRunId, scenarioId: string, scenarioRevisionId?: ScenarioRevisionId): Promise<{
-    readonly manifest: SimulationRunManifest
-    readonly compiledScenario: CompiledScenario
-  }> => {
-    const revision = scenarioRevisionId === undefined
-      ? await scenarioLibrary.currentRevision(scenarioId)
-      : await scenarioLibrary.getRevision(scenarioRevisionId)
-    if (!revision) throw new Error(`unknown Scenario: ${scenarioId}`)
-    if (revision.definitionId !== scenarioId) throw new Error(`Scenario Revision does not belong to Scenario: ${scenarioId}`)
-    const compiledScenario = await compileRevision(revision).catch(async (error: unknown) => {
-      // An older revision, such as one a Run is pinned to, may no longer compile: name the current one to start if it
-      // compiles, and otherwise what it still needs. The request's input is not wrong, so the refusal has its own code.
-      const current = await scenarioLibrary.currentRevision(scenarioId)
-      if (!(error instanceof ZodError) || current === undefined || current.id === revision.id) throw error
-      const currentFailure = await compileRevision(current).then(() => undefined, (failure: unknown) => failure)
-      if (currentFailure !== undefined && !(currentFailure instanceof ZodError)) throw currentFailure
-      const message = currentFailure === undefined
-        ? `Start the current revision ${current.id} instead: ${revision.id} no longer compiles`
-        : `The current revision ${current.id} does not compile either: state what follows in it, then start it (${revision.id} no longer compiles)`
-      throw new ZodError([{ code: 'custom', path: [], input: undefined, message, params: { code: 'scenario_revision_outdated' } }, ...(currentFailure ?? error).issues])
-    })
-    const scenarioRuntime = config.scenarioRuntimeResolver.resolve(compiledScenario)
+  const beganFrom = (stored: StoredScene, compiled: CompiledScenario, scenarioRuntime: ResolvedScenarioRuntime): Began => {
     const adaptersById = new Map(config.runtimeAdapters.map(adapter => [adapter.id, adapter]))
-    const manifest = simulationRunManifestSchema.parse({
-      schemaVersion: 1,
-      id,
-      workspaceId: config.workspaceId,
-      scenario: {
-        id: revision.definitionId,
-        revisionId: revision.id,
-        digest: revision.digest,
-        compiledDigest: compiledScenarioDigest(compiledScenario),
-      },
-      packs: scenarioRuntime.packs.map(pack => ({
-        id: pack.descriptor.id,
-        version: semanticVersionSchema.parse(pack.descriptor.version),
-      })),
-      runtimes: scenarioRuntime.runtimes.map(runtime => {
+    return {
+      at: nowIso(),
+      compiled,
+      arranged: arrangedDigest(stored),
+      packs: scenarioRuntime.packs.map(pack => ({ id: pack.descriptor.id, version: semanticVersionSchema.parse(pack.descriptor.version) })),
+      engines: scenarioRuntime.runtimes.map(runtime => {
         const adapter = adaptersById.get(runtime.runtimeId)
         if (!adapter) throw new Error(`missing Pack Runtime: ${runtime.runtimeId}`)
-        return {
-          id: runtime.runtimeId,
-          version: semanticVersionSchema.parse(adapter.version),
-          packId: runtime.packId,
-          clock: adapter.clock,
-        }
+        return { id: runtime.runtimeId, version: semanticVersionSchema.parse(adapter.version), packId: runtime.packId, clock: adapter.clock }
       }),
-      createdAt: new Date().toISOString(),
-    })
-    return { manifest, compiledScenario }
+      epoch: randomUUID(),
+    }
+  }
+
+  const copyIfThere = async (from: string, to: string): Promise<void> => {
+    try { await cp(from, to, { recursive: true }) }
+    catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error }
+  }
+
+  /**
+   * Begins scene `id` from its beginning: the moment of the scene it was made from (begins/), else its arrangement,
+   * compiled with today's library. Its now is removed first and began.json written last, so a beginning cut short
+   * is begun again at the next load, and the planning epoch of the old now is gone before anything else is written.
+   */
+  const begin = async (id: SimulationRunId, stored: StoredScene, options: { readonly initialSeq?: number; readonly autoPlay?: boolean; readonly paused?: boolean } = {}): Promise<SimulationRunRuntime> => {
+    const paths = pathsOf(id)
+    const compiled = await compileArrangement(arrangementOf(stored, things))
+    const scenarioRuntime = config.scenarioRuntimeResolver.resolve(compiled)
+    validateRetainedObjects(scenarioRuntime, scenarioRuntime.initialObjects)
+    const began = beganFrom(stored, compiled, scenarioRuntime)
+    beganFacts.set(id, null)
+    executionStates.delete(id)
+    await rm(paths.now, { recursive: true, force: true })
+    await mkdir(paths.now, { recursive: true })
+    await copyIfThere(paths.beginsSnapshot, paths.snapshot)
+    await copyIfThere(paths.beginsRuntimes, paths.runtimes)
+    await writeBegan(paths.began, began)
+    beganFacts.set(id, factsOf(began))
+    return await createRuntime({ id, began, scenarioRuntime, ...options })
   }
 
   const createRuntime = async (createConfig: {
-    readonly manifest: SimulationRunManifest
+    readonly id: SimulationRunId
+    readonly began: Began
     readonly initialSeq?: number
     readonly scenarioRuntime?: ResolvedScenarioRuntime
     readonly autoPlay?: boolean
+    readonly paused?: boolean
   }): Promise<SimulationRunRuntime> => {
     if (shuttingDown) throw new Error('Workspace runtime is closing')
-    standingRuns.delete(createConfig.manifest.id)
-    const scenarioRuntime = createConfig.scenarioRuntime ?? (await resolveManifest(createConfig.manifest)).scenarioRuntime
+    const id = createConfig.id
+    standingRuns.delete(id)
+    const scenarioRuntime = createConfig.scenarioRuntime ?? resolveBegan(id, createConfig.began)
     const interactionHandlers = scenarioRuntime.packs.flatMap(pack => pack.interactions?.handlers ?? [])
     const interactionHandlerIds = new Set<string>()
     for (const handler of interactionHandlers) {
       if (interactionHandlerIds.has(handler.id)) throw new Error(`duplicate active interaction handler id: ${handler.id}`)
       interactionHandlerIds.add(handler.id)
     }
-    const id = createConfig.manifest.id
-    const runDir = join(simulationRunRoot, id)
-    const eventLog = createJsonlEventLog(join(runDir, 'events.jsonl'))
-    const snapshotStore = createSimulationRunSnapshotStore({
-      simulationRunId: id,
-      path: join(runDir, 'snapshot.json'),
-    })
+    const paths = pathsOf(id)
+    const eventLog = createJsonlEventLog(paths.events)
+    const snapshotStore = createSimulationRunSnapshotStore({ simulationRunId: id, path: paths.snapshot })
     const runtimeStateStores = Object.fromEntries(scenarioRuntime.runtimes.map(runtime => [
       runtime.runtimeId,
       createJsonRuntimeStateStore({
         runtimeId: runtime.runtimeId,
-        path: join(runDir, 'runtimes', `${runtime.runtimeId}.json`),
+        path: paths.runtime(runtime.runtimeId),
       }),
     ]))
     let restoredSnapshot
@@ -668,8 +691,8 @@ export const createSimulationRunRegistry = (config: {
     }
     let restoredEvents: ReadonlyArray<SimulationRunEvent> = []
     let maxEventSeq = 0
-    if (restoredSnapshot?.scenario?.scenarioId !== undefined && restoredSnapshot.scenario.scenarioId !== createConfig.manifest.scenario.id) {
-      throw new Error(`Simulation Run snapshot Scenario mismatch for ${id}: expected ${createConfig.manifest.scenario.id}, got ${restoredSnapshot.scenario.scenarioId}`)
+    if (restoredSnapshot?.scenario?.scenarioId !== undefined && restoredSnapshot.scenario.scenarioId !== createConfig.began.compiled.id) {
+      throw new Error(`Simulation Run snapshot Scenario mismatch for ${id}: expected ${createConfig.began.compiled.id}, got ${restoredSnapshot.scenario.scenarioId}`)
     }
     if (restoredSnapshot) validateRetainedObjects(scenarioRuntime, restoredSnapshot.objects)
     // A restore any active Pack refuses is refused here, before any Pack connects or the historian opens: no file of
@@ -701,7 +724,7 @@ export const createSimulationRunRegistry = (config: {
     }))
     const historian = scenarioRuntime.scenario.recording.length === 0
       ? undefined
-      : openRunHistorian(join(runDir, 'history.sqlite'), { captureAdmission: await createCaptureAdmission(storageBudget, workspaceRoot) })
+      : openRunHistorian(paths.history, { captureAdmission: await createCaptureAdmission(storageBudget, workspaceRoot) })
     // Each recording runtime reads back only its own series, by simulation
     // time, as the displays it answers for read them.
     const recordedHistoryByRuntimeId = historian === undefined ? {} : Object.fromEntries(Object.keys(recordingByRuntimeId).map(runtimeId => [runtimeId, recordedHistoryOf(historian, runtimeId)]))
@@ -755,6 +778,7 @@ export const createSimulationRunRegistry = (config: {
     // only a choice, a join that started it, or a delete clears it.
     const guideStartsPaused = !createConfig.autoPlay && scenarioRuntime.scenario.guide?.startPaused === true
     const awaitsScreen = !restoredSnapshot && scenarioRoles !== null && !guideStartsPaused
+    const waits = createConfig.paused === true
     if (awaitsScreen) awaitingFirstScreen.add(id)
     let runtime
     try {
@@ -767,7 +791,7 @@ export const createSimulationRunRegistry = (config: {
         snapshotStore,
         ...(interactionHandlers.length === 0 ? {} : { interactionHandlers }),
         ...(restoredSnapshot ? { restoredSnapshot } : {}),
-        ...(!restoredSnapshot && (awaitsScreen || guideStartsPaused) ? { startPaused: true } : {}),
+        ...(!restoredSnapshot && (awaitsScreen || guideStartsPaused || waits) ? { startPaused: true } : {}),
         ...(restoredEvents.length === 0 ? {} : { restoredEvents }),
         ...(createConfig?.initialSeq === undefined && maxEventSeq === 0 ? {} : { initialSeq: Math.max(createConfig.initialSeq ?? 0, maxEventSeq) }),
         scenario: {
@@ -777,7 +801,7 @@ export const createSimulationRunRegistry = (config: {
           ...(scenarioRoles === null ? {} : { roles: scenarioRoles }),
           ...(scenarioRuntime.scenario.timeline === undefined ? {} : { timeline: scenarioRuntime.scenario.timeline }),
         },
-        capabilities: capabilitiesFor(scenarioRuntime, scenarioRevisionIdFromManifest(createConfig.manifest)),
+        capabilities: capabilitiesFor(scenarioRuntime),
         runtimeCapabilities: installedCapabilities.filter(entry =>
           entry.runtimeId === 'world.core'
           || scenarioRuntime.runtimes.some(runtime => runtime.runtimeId === entry.runtimeId)),
@@ -823,7 +847,7 @@ export const createSimulationRunRegistry = (config: {
     const candidates: Array<{ readonly id: SimulationRunId; readonly writtenMs: number }> = []
     for (const id of await listPersistedIds()) {
       if (id === keep || !isExternalRunId(id) || simulationRuns.has(id) || creatingSimulationRuns.has(id) || leaseCountFor(id) > 0) continue
-      candidates.push({ id, writtenMs: await lastWrittenMs(join(simulationRunRoot, id)) })
+      candidates.push({ id, writtenMs: await lastWrittenMs(pathsOf(id).folder) })
     }
     candidates.sort((left, right) => left.writtenMs - right.writtenMs || left.id.localeCompare(right.id))
     return candidates[0]?.id ?? null
@@ -852,16 +876,15 @@ export const createSimulationRunRegistry = (config: {
   /** Registers the Run `id` as being created and returns its construction. */
   const startCreate = async (id: SimulationRunId, createConfig: CreateSimulationRun): Promise<{ readonly creating: Promise<SimulationRunRuntime> }> => {
     if (shuttingDown) throw new Error('Workspace runtime is closing')
-    const requestedScenarioId = z.string().min(1).parse(createConfig.scenarioId)
     if (simulationRuns.has(id) || creatingSimulationRuns.has(id)) throw new Error(`simulation run already exists: ${id}`)
     // Conservative admission reservation for initial graphs/checkpoints; ongoing
     // observation growth is checked separately and never blocks control commands.
     const creating = withRoomFor(id, 16 * 1024 * 1024, async () => {
-      const { manifest, compiledScenario } = await createManifest(id, requestedScenarioId, createConfig?.scenarioRevisionId)
-      await manifestStoreFor(id).create(manifest)
-      await createPlanningSourceEpoch(join(simulationRunRoot, id, 'planning-source-epoch.json'))
-      await createCompiledScenarioStore(join(simulationRunRoot, id, 'compiled-scenario.json')).create(compiledScenario)
-      return await createRuntime({ manifest, ...(createConfig.autoPlay ? { autoPlay: true } : {}) })
+      const stored = sceneToMake(createConfig)
+      // Compiled before anything is written: a scene that cannot begin is not stored.
+      await compileArrangement(arrangementOf(stored, things))
+      await writeScene(id, stored)
+      return await begin(id, stored, { ...(createConfig.autoPlay ? { autoPlay: true } : {}), ...(createConfig.paused ? { paused: true } : {}) })
     }).finally(() => {
       creatingSimulationRuns.delete(id)
       scheduleIdleRuntimeCloseIfUnleased(id)
@@ -886,9 +909,9 @@ export const createSimulationRunRegistry = (config: {
   }
 
   const maximumPaceAvailability = async (id: SimulationRunId): Promise<RunExecutionState['maximumPace']> => {
-    const manifest = await manifestStoreFor(id).load()
-    if (!manifest) throw new Error(`Simulation Run not found: ${id}`)
-    return maximumPaceAvailabilityFor(manifest.runtimes)
+    const facts = await beganOf(id)
+    if (!facts) throw new Error(`Simulation Run has not begun: ${id}`)
+    return maximumPaceAvailabilityFor(facts.engines)
   }
 
   const executionStatus = async (id: SimulationRunId): Promise<RunExecutionState> => {
@@ -1152,42 +1175,39 @@ export const createSimulationRunRegistry = (config: {
     })
   }
 
+  /**
+   * Another scene as this one stands: the same arrangement, named as asked or as this one, `from` this scene at this
+   * moment, which is its beginning (begins/), so its Reset returns there. It holds this scene's dashboards as they stand.
+   */
   const copyRun = async (sourceId: SimulationRunId, rawInput: { readonly name?: string }) => {
     const input = runCopyInputSchema.parse(rawInput)
-    const sourceManifest = await manifestStoreFor(sourceId).load()
-    if (!sourceManifest) throw new Error(`Simulation Run not found: ${sourceId}`)
-    // A copy is a scene of its own: it names the scene it was made from, and has the name it is given or that scene's.
+    const sourceScene = await sceneOrRefuse(sourceId)
     return await copyOperations.run(sourceId, async () => {
       const source = await load(sourceId)
       const checkpoint = await source.checkpointForCopy()
+      const startsAt = loadedCompiledScenarios.get(sourceId)?.world.startsAt
+      const clock = checkpoint.snapshot.clock
+      const at = clock === undefined || startsAt === undefined ? undefined : Math.max(0, Math.round((Date.parse(clock.currentTime) - Date.parse(startsAt)) / 1000))
       const id = newSimulationRunId()
-      const copiedAt = nowIso()
-      const manifest = simulationRunManifestSchema.parse({
-        ...sourceManifest,
-        id,
-        createdAt: copiedAt,
-        origin: { kind: 'copy', sourceRunId: sourceId, sourceSequence: checkpoint.snapshot.seq, copiedAt },
-      })
-      const compiledScenario = await createCompiledScenarioStore(join(simulationRunRoot, sourceId, 'compiled-scenario.json')).load()
+      const paths = pathsOf(id)
+      const stored: StoredScene = {
+        scene: { ...sourceScene.scene, label: input.name ?? sourceScene.scene.label, from: { scene: sourceId, ...(at === undefined ? {} : { at }) } },
+        beside: sourceScene.beside,
+      }
       await storageBudget.withGrowth(workspaceRoot, 32 * 1024 * 1024, async () => {
-        await manifestStoreFor(id).create(manifest)
-        await createPlanningSourceEpoch(join(simulationRunRoot, id, 'planning-source-epoch.json'))
-        await createCompiledScenarioStore(join(simulationRunRoot, id, 'compiled-scenario.json')).create(compiledScenario)
-        await createSimulationRunSnapshotStore({ simulationRunId: id, path: join(simulationRunRoot, id, 'snapshot.json') }).save({
+        await writeScene(id, stored)
+        await createSimulationRunSnapshotStore({ simulationRunId: id, path: paths.beginsSnapshot }).save({
           ...checkpoint.snapshot,
           seq: 0,
-          ...(checkpoint.snapshot.clock ? { clock: pausedClock(checkpoint.snapshot.clock) } : {}),
+          ...(clock ? { clock: pausedClock(clock) } : {}),
         })
         for (const [runtimeId, runtimeState] of Object.entries(checkpoint.runtimeStates)) {
-          await createJsonRuntimeStateStore({ runtimeId, path: join(simulationRunRoot, id, 'runtimes', `${runtimeId}.json`) }).save(runtimeState)
+          await createJsonRuntimeStateStore({ runtimeId, path: join(paths.beginsRuntimes, `${runtimeId}.json`) }).save(runtimeState)
         }
-        const sourceSummary = await summaryFor(sourceId)
-        await writeRunDisplayName(join(simulationRunRoot, id, 'display-name.json'), input.name ?? sourceSummary.title)
-        // A copy holds the source's dashboards as they stand (A4).
-        const dashboards = await readDashboards(join(simulationRunRoot, sourceId, 'dashboards.json'))
-        if (dashboards.dashboards.length > 0) await writeDashboards(join(simulationRunRoot, id, 'dashboards.json'), dashboards)
+        const dashboards = await readDashboards(pathsOf(sourceId).dashboards)
+        if (dashboards.dashboards.length > 0) await writeDashboards(paths.dashboards, dashboards)
       })
-      return await createRuntime({ manifest })
+      return await begin(id, stored)
     })
   }
 
@@ -1201,9 +1221,10 @@ export const createSimulationRunRegistry = (config: {
     const creating = creatingSimulationRuns.get(id)
     if (creating) return await creating
     const loading = (async (): Promise<SimulationRunRuntime> => {
-      const manifest = await manifestStoreFor(id).load()
-      if (!manifest) throw new Error(`Simulation Run not found: ${id}`)
-      return await createRuntime({ manifest })
+      const stored = await sceneOrRefuse(id)
+      const began = await readBegan(pathsOf(id).began)
+      // A scene with no now is at its beginning: it begins when it is opened.
+      return began === null ? await begin(id, stored) : await createRuntime({ id, began })
     })().finally(() => {
       creatingSimulationRuns.delete(id)
       scheduleIdleRuntimeCloseIfUnleased(id)
@@ -1238,41 +1259,27 @@ export const createSimulationRunRegistry = (config: {
   }
   const close = (id: SimulationRunId): Promise<boolean> => lifecycle.run(id, () => closeLoaded(id))
 
+  /**
+   * Begins scene `id` again from its beginning, its arrangement compiled with today's library. Never refused for
+   * what its now holds, a failed one included: the now goes whole. Busy is said, as for a close.
+   */
   const reset = async (id: SimulationRunId): Promise<SimulationRunRuntime> => {
     await registry.engineering.invalidateSource(id, true, true)
-    try { return await lifecycle.run(id, async () => {
-    await assertSimulationRunRecoveryNotRequired(join(simulationRunRoot, id, 'snapshot.json'))
-    await settleCompletingMaximumPace(id)
-    const leases = leaseSummary(id).leasesByKind
-    if (leases.api > 0) throw Object.assign(new Error('Simulation Run has active requests; retry after they complete'), { code: 'simulation_run_busy' })
-    if (leases['maximum-pace'] > 0) throw Object.assign(new Error('Simulation Run is playing at maximum pace; pause it before resetting'), { code: 'simulation_run_busy' })
-    const manifest = await manifestStoreFor(id).load()
-    if (!manifest) throw new Error(`Simulation Run not found: ${id}`)
-    const { scenarioRuntime } = await resolveManifest(manifest)
-    const existing = simulationRuns.get(id)
-    const resetEvent = existing
-      ? await existing.publishResetBoundary({ scenarioId: manifest.scenario.id })
-      : undefined
-    await closeLoaded(id)
-    const runDir = join(simulationRunRoot, id)
-    // Revoke retained planning qualification before destructive reset writes,
-    // including a crash between removing the old snapshot and starting anew.
-    await createPlanningSourceEpoch(join(runDir, 'planning-source-epoch.json'))
-    await Promise.all([
-      rm(join(runDir, 'snapshot.json'), { force: true }),
-      rm(join(runDir, 'events.jsonl'), { force: true }),
-      rm(join(runDir, 'runtimes'), { recursive: true, force: true }),
-      rm(join(runDir, 'history.sqlite'), { force: true }),
-      rm(join(runDir, 'history.sqlite-wal'), { force: true }),
-      rm(join(runDir, 'history.sqlite-shm'), { force: true }),
-      rm(join(runDir, 'execution.json'), { force: true }),
-      rm(join(runDir, 'guides'), { recursive: true, force: true }),
-    ])
-    return createRuntime({
-      manifest, scenarioRuntime,
-      ...(resetEvent === undefined ? {} : { initialSeq: resetEvent.seq + 1 }),
-    })
-    }) } finally { registry.engineering.releaseSource(id) }
+    try {
+      return await lifecycle.run(id, async () => {
+        await settleCompletingMaximumPace(id)
+        const leases = leaseSummary(id).leasesByKind
+        if (leases.api > 0) throw Object.assign(new Error('Simulation Run has active requests; retry after they complete'), { code: 'simulation_run_busy' })
+        if (leases['maximum-pace'] > 0) throw Object.assign(new Error('Simulation Run is playing at maximum pace; pause it before resetting'), { code: 'simulation_run_busy' })
+        const stored = await sceneOrRefuse(id)
+        const existing = simulationRuns.get(id)
+        const resetEvent = existing && existing.failure() === null
+          ? await existing.publishResetBoundary({ scenarioId: stored.scene.id })
+          : undefined
+        await closeLoaded(id)
+        return await begin(id, stored, resetEvent === undefined ? {} : { initialSeq: resetEvent.seq + 1 })
+      })
+    } finally { registry.engineering.releaseSource(id) }
   }
 
   // Serialized with execution changes too, so none persists into a deleted Run's directory.
@@ -1290,10 +1297,11 @@ export const createSimulationRunRegistry = (config: {
     // Deleting is the owner's explicit decision: a Run an AI is waiting on or
     // a viewer is querying is stopped with it, never refused as busy.
     const wasLoaded = await closeLoaded(id, { interruptRequests: true })
-    pinnedScenarioFacts.delete(id)
+    storedScenes.delete(id)
+    beganFacts.delete(id)
     executionStates.delete(id)
     standingRuns.delete(id)
-    const runDir = join(simulationRunRoot, id)
+    const runDir = pathsOf(id).folder
     let existedOnDisk = true
     try {
       await lstat(runDir)
@@ -1306,36 +1314,26 @@ export const createSimulationRunRegistry = (config: {
     })
   })
 
-  const listPersistedIds = (): Promise<ReadonlyArray<SimulationRunId>> => listStoredSimulationRunIds(simulationRunRoot)
+  const listPersistedIds = (): Promise<ReadonlyArray<SimulationRunId>> => listStoredScenes(sceneRoot)
 
   const unavailableSummary = (id: SimulationRunId, loadError: string): SimulationRunSummary => ({
-    id, name: null, title: id, scenarioId: null, scenarioTitle: null,
-    scenarioRevisionId: null, createdAt: null, loaded: false,
-    snapshotSeq: null, objectCount: null, clock: null, activeCapabilityIds: [], origin: null, roles: null, loadError,
+    id, title: id, scenarioId: null, arranged: null, createdAt: null, loaded: false,
+    snapshotSeq: null, objectCount: null, clock: null, activeCapabilityIds: [], from: null, roles: null, loadError,
   })
-
-  const pinnedScenarioFactsFor = async (id: SimulationRunId): Promise<{ readonly title: string; readonly roles: RunRoles | null }> => {
-    const pinned = pinnedScenarioFacts.get(id)
-    if (pinned) return pinned
-    const scenario = await createCompiledScenarioStore(join(simulationRunRoot, id, 'compiled-scenario.json')).load()
-    const facts = { title: scenario.title, roles: runRolesOf(scenario) }
-    pinnedScenarioFacts.set(id, facts)
-    return facts
-  }
 
   const runRoles = async (id: SimulationRunId): Promise<RunRoles | null> => {
     const loaded = simulationRuns.get(id)
     if (loaded) return loaded.roles()
-    // A Run still being created has no manifest yet: its roles are known once it is built.
+    // A Run still being made has no now yet: its roles are known once it is built.
     const creating = creatingSimulationRuns.get(id)
     if (creating) return (await creating).roles()
-    if (!await manifestStoreFor(id).load()) throw new Error(`Simulation Run not found: ${id}`)
-    return (await pinnedScenarioFactsFor(id)).roles
+    await sceneOrRefuse(id)
+    return (await beganOf(id))?.roles ?? null
   }
 
   /** Where Run `id`, not loaded now, stands (`standingRuns`); its stored snapshot is read for it only the first time. */
   const standingRunOf = async (id: SimulationRunId): Promise<StandingRun> => {
-    const path = join(simulationRunRoot, id, 'snapshot.json')
+    const path = pathsOf(id).snapshot
     const known = standingRuns.get(id)
     if (known !== undefined) {
       await assertSimulationRunRecoveryNotRequired(path)
@@ -1349,14 +1347,10 @@ export const createSimulationRunRegistry = (config: {
   }
 
   const readSummary = async (id: SimulationRunId): Promise<SimulationRunSummary> => {
-    const manifest = await manifestStoreFor(id).load()
-    if (!manifest) return unavailableSummary(id, 'Simulation Run Manifest is missing')
+    const stored = await readScene(id)
+    if (stored === null) return unavailableSummary(id, 'This scene has no scene.json')
     const loaded = simulationRuns.get(id)
-    // Names must not follow a mutable or deleted catalog entry. Read the pinned
-    // compiled artifact independently of the authored revision.
-    const { title: scenarioTitle, roles } = await pinnedScenarioFactsFor(id)
-    const name = await readRunDisplayName(join(simulationRunRoot, id, 'display-name.json'))
-    const title = name ?? scenarioTitle
+    const began = await beganOf(id)
     let standing: StandingRun = { snapshotSeq: null, objectCount: null, clock: null }
     let loadError: string | undefined
     if (loaded) standing = standingOf(loaded.snapshot())
@@ -1368,17 +1362,15 @@ export const createSimulationRunRegistry = (config: {
     }
     return {
       id,
-      name,
-      title,
-      scenarioId: manifest.scenario.id,
-      scenarioTitle,
-      scenarioRevisionId: manifest.scenario.revisionId,
-      createdAt: manifest.createdAt,
+      title: stored.scene.label,
+      scenarioId: stored.scene.id,
+      arranged: storedScenes.get(id)?.arranged ?? arrangedDigest(stored),
+      createdAt: began?.at ?? null,
       loaded: loaded !== undefined,
       ...standing,
-      activeCapabilityIds: capabilityIdsForRuntimeIds(manifest.runtimes.map(runtime => runtime.id)),
-      origin: manifest.origin ?? null,
-      roles,
+      activeCapabilityIds: capabilityIdsForRuntimeIds(began?.engines.map(engine => engine.id) ?? []),
+      from: stored.scene.from ?? null,
+      roles: began?.roles ?? null,
       ...(loadError === undefined ? {} : { loadError }),
     }
   }
@@ -1402,21 +1394,19 @@ export const createSimulationRunRegistry = (config: {
     return summaries
   }
 
+  /**
+   * Names the scene: its label in the form. No name gives it back the name of the prepared scene it was made from;
+   * a scene of one's own without one is refused. Its now goes on; the new name is shown from now on.
+   */
   const renameRun = (id: SimulationRunId, name: string | null, expectedTitle: string): Promise<SimulationRunSummary> => {
     return lifecycle.run(id, async () => {
-      runDisplayNameSchema.parse(name)
-      const current = await summaryFor(id)
-      if (current.scenarioId === null) throw new Error(`Simulation Run not found: ${id}`)
-      if (current.title !== expectedTitle) throw Object.assign(new Error('Simulation Run name changed; refresh before renaming'), { code: 'simulation_run_name_changed' })
-      await writeRunDisplayName(join(simulationRunRoot, id, 'display-name.json'), name)
+      const stored = await sceneOrRefuse(id)
+      if (stored.scene.label !== expectedTitle) throw Object.assign(new Error('Simulation Run name changed; refresh before renaming'), { code: 'simulation_run_name_changed' })
+      const label = name ?? prepared.current(stored.scene.id)?.document.title
+      if (label === undefined) throw new ZodError([{ code: 'custom', path: ['name'], input: name, message: 'This scene was not made from a prepared scene: give it a name' }])
+      await writeScene(id, { ...stored, scene: { ...stored.scene, label: sceneNameSchema.parse(label) } })
       return await summaryFor(id)
     })
-  }
-
-  const scenarioRevisionForRun = async (id: SimulationRunId): Promise<ScenarioRevision | undefined> => {
-    const manifest = await manifestStoreFor(id).load()
-    if (!manifest) return undefined
-    return await scenarioLibrary.getRevision(scenarioRevisionIdFromManifest(manifest))
   }
 
   const measureDirectory = async (path: string): Promise<SimulationRunRegistryStatus['storage']> => {
@@ -1465,7 +1455,7 @@ export const createSimulationRunRegistry = (config: {
   /** Run `id` for /health/details (SimulationRunHealth): none of its files is read. */
   const runHealth = async (id: SimulationRunId): Promise<SimulationRunHealth> => {
     let snapshotBytes: number | null = null
-    try { snapshotBytes = (await lstat(join(simulationRunRoot, id, 'snapshot.json'))).size } catch (err) {
+    try { snapshotBytes = (await lstat(pathsOf(id).snapshot)).size } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err
     }
     const loaded = simulationRuns.get(id)
@@ -1486,11 +1476,11 @@ export const createSimulationRunRegistry = (config: {
     // A Run already being built or loaded is the one: its join waits for it.
     if (creatingSimulationRuns.has(id)) return 'existing'
     // A loaded, healthy Run of the item's Scenario is the one, read from memory: every screen of a Run ensures it,
-    // and a manifest read for each would hold the others behind this lock.
+    // and a read of its stored scene for each would hold the others behind this lock.
     const live = simulationRuns.get(id)
     if (live !== undefined && live.failure() === null && loadedCompiledScenarios.get(id)?.id === request.scenarioId) return 'existing'
     const fresh = async (state: 'created' | 'recreated'): Promise<EnsuredSimulationRunState> => {
-      const { creating } = await startCreate(id, { scenarioId: request.scenarioId, scenarioRevisionId: request.scenarioRevisionId, autoPlay: true })
+      const { creating } = await startCreate(id, { scenarioId: request.scenarioId, autoPlay: true })
       // The page joins next and waits for the Run there; a failure to build it is reported to that join.
       void creating.catch(error => console.error(`External Run ${id} could not be created:`, error))
       return state
@@ -1499,14 +1489,14 @@ export const createSimulationRunRegistry = (config: {
       await deleteSimulationRun(id)
       return await fresh('recreated')
     }
-    let manifest: SimulationRunManifest | null
-    try { manifest = await manifestStoreFor(id).load() } catch (error) {
-      console.error(`External Run ${id} has an unreadable manifest; it is made fresh:`, error)
+    let stored: StoredScene | null
+    try { stored = await readScene(id) } catch (error) {
+      console.error(`External Run ${id} has an unreadable scene; it is made fresh:`, error)
       return await replace()
     }
-    if (manifest === null) return await deleteSimulationRun(id) ? await fresh('recreated') : await fresh('created')
+    if (stored === null) return await deleteSimulationRun(id) ? await fresh('recreated') : await fresh('created')
     // A Run of another Scenario under this name is someone's: a joiner never replaces it.
-    if (manifest.scenario.id !== request.scenarioId) throw sharedScreensOtherScenario()
+    if (stored.scene.id !== request.scenarioId) throw sharedScreensOtherScenario()
     const loaded = simulationRuns.get(id)
     if (loaded !== undefined) return loaded.failure() === null ? 'existing' : await replace()
     try {
@@ -1525,7 +1515,7 @@ export const createSimulationRunRegistry = (config: {
     const swept: SimulationRunId[] = []
     for (const id of await listPersistedIds()) {
       if (!isExternalRunId(id) || leaseCountFor(id) > 0 || creatingSimulationRuns.has(id)) continue
-      if (now - await lastWrittenMs(join(simulationRunRoot, id)) <= policy.unwatchedLifetimeMs) continue
+      if (now - await lastWrittenMs(pathsOf(id).folder) <= policy.unwatchedLifetimeMs) continue
       if (await deleteSimulationRun(id)) swept.push(id)
     }
     return swept
@@ -1534,28 +1524,26 @@ export const createSimulationRunRegistry = (config: {
   const registry: SimulationRunRegistry = {
     workspaceId: config.workspaceId,
     get engineering() { return engineering ??= createEngineeringService({ registry, root: join(workspaceRoot, 'engineering'), storageBudget }) },
-    sourceEpoch: id => readPlanningSourceEpoch(join(simulationRunRoot, id, 'planning-source-epoch.json')),
+    sourceEpoch: async id => (await beganOf(id))?.epoch ?? null,
     captureContinuation: async (id, reads) => {
       const source = await load(id)
-      const manifest = await manifestStoreFor(id).load()
-      if (!manifest) throw new Error('Continuation source is unavailable')
-      const { revision } = await resolveManifest(manifest)
-      const compiledScenario = await createCompiledScenarioStore(join(simulationRunRoot, id, 'compiled-scenario.json')).load()
-      return { manifest, definition: revision.document, compiledScenario, checkpoint: await source.checkpointForCopy(reads) }
+      const scene = await readScene(id)
+      const began = await readBegan(pathsOf(id).began)
+      if (scene === null || began === null) throw new Error('Continuation source is unavailable')
+      return { scene, began, checkpoint: await source.checkpointForCopy(reads) }
     },
     restoreContinuation: async seed => {
-      // The worker's registry is made with this seed's Scenario as its one prepared scene (engineering-worker.ts).
+      // The worker's registry continues the scene where it stood, from what its now began from (engineering-worker.ts).
       const id = newSimulationRunId()
-      const manifest = simulationRunManifestSchema.parse({ ...seed.manifest, id, workspaceId: config.workspaceId })
-      if (compiledScenarioDigest(seed.compiledScenario) !== manifest.scenario.compiledDigest) throw new Error('Continuation compiled Scenario digest mismatch')
-      await manifestStoreFor(id).create(manifest)
-      await createCompiledScenarioStore(join(simulationRunRoot, id, 'compiled-scenario.json')).create(seed.compiledScenario)
-      await createSimulationRunSnapshotStore({ simulationRunId: id, path: join(simulationRunRoot, id, 'snapshot.json') }).save({
+      const paths = pathsOf(id)
+      await writeScene(id, seed.scene)
+      await createSimulationRunSnapshotStore({ simulationRunId: id, path: paths.snapshot }).save({
         ...seed.checkpoint.snapshot, seq: 0, ...(seed.checkpoint.snapshot.clock ? { clock: pausedClock(seed.checkpoint.snapshot.clock) } : {}),
       })
-      for (const [runtimeId, state] of Object.entries(seed.checkpoint.runtimeStates)) await createJsonRuntimeStateStore({ runtimeId, path: join(simulationRunRoot, id, 'runtimes', `${runtimeId}.json`) }).save(state)
-      await createPlanningSourceEpoch(join(simulationRunRoot, id, 'planning-source-epoch.json'))
-      return await createRuntime({ manifest })
+      for (const [runtimeId, state] of Object.entries(seed.checkpoint.runtimeStates)) await createJsonRuntimeStateStore({ runtimeId, path: paths.runtime(runtimeId) }).save(state)
+      await writeBegan(paths.began, seed.began)
+      beganFacts.set(id, factsOf(seed.began))
+      return await createRuntime({ id, began: seed.began })
     },
     scenarioAuthoringCatalog: {
       ...config.scenarioAuthoringCatalog,
@@ -1586,7 +1574,7 @@ export const createSimulationRunRegistry = (config: {
     delete: deleteSimulationRun,
     rename: renameRun,
     dashboards: id => {
-      const path = join(simulationRunRoot, id, 'dashboards.json')
+      const path = pathsOf(id).dashboards
       return {
         read: () => readDashboards(path),
         change: apply => lifecycle.run(id, async () => {
@@ -1600,12 +1588,12 @@ export const createSimulationRunRegistry = (config: {
     readGuidePromptEvidence: config.readGuidePromptEvidence ?? (async () => { throw Object.assign(new Error('This World instance has no Agents evidence reader'), { domain: 'world-guidance', code: 'guide_prompt_evidence_unavailable', status: 503 }) }),
     guideFile: (id, rawAttemptId) => {
       const attemptId = guideAttemptIdSchema.parse(rawAttemptId)
-      const directory = join(simulationRunRoot, id, 'guides')
+      const directory = pathsOf(id).guides
       const path = join(directory, `${attemptId}.json`)
       return {
         read: () => readGuideAttempt(path),
         change: apply => lifecycle.run(id, async () => {
-          if (!await manifestStoreFor(id).load()) throw new Error(`Simulation Run not found: ${id}`)
+          await sceneOrRefuse(id)
           const { next, result } = apply(await readGuideAttempt(path))
           const parsed = guideAttemptSchema.parse(next)
           if (parsed.id !== attemptId) throw new Error('Guide attempt identity does not match its stored file')
@@ -1627,10 +1615,12 @@ export const createSimulationRunRegistry = (config: {
     activity,
     acquireLease,
     compiledScenarioForRun: async id => {
-      const stored = await createCompiledScenarioStore(join(simulationRunRoot, id, 'compiled-scenario.json')).load()
-      const manifest = await manifestStoreFor(id).load()
-      if (!manifest || manifest.workspaceId !== config.workspaceId || stored.id !== manifest.scenario.id || compiledScenarioDigest(stored) !== manifest.scenario.compiledDigest) throw new Error(`Compiled Scenario integrity mismatch: ${id}`)
-      return stored
+      const loaded = loadedCompiledScenarios.get(id)
+      if (loaded !== undefined) return loaded
+      await sceneOrRefuse(id)
+      const began = await readBegan(pathsOf(id).began)
+      if (began === null) throw new Error(`Simulation Run has not begun: ${id}`)
+      return began.compiled
     },
     loadedCompiledScenario: id => {
       const scenario = loadedCompiledScenarios.get(id)
@@ -1658,8 +1648,9 @@ export const createSimulationRunRegistry = (config: {
       await Promise.allSettled([...creatingSimulationRuns.values()])
       await lifecycle.drain()
       const results = await Promise.allSettled([...simulationRuns.keys()].map(close))
-      compiledScenarios.clear()
-      pinnedScenarioFacts.clear()
+      compiledArrangements.clear()
+      storedScenes.clear()
+      beganFacts.clear()
       const failures = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected')
       if (failures.length) throw new AggregateError(failures.map(result => result.reason), 'Simulation Run shutdown failed')
     },
@@ -1667,32 +1658,22 @@ export const createSimulationRunRegistry = (config: {
     beginClose: () => { closeRequested = true },
     closing: () => closeRequested || shuttingDown,
     isIdle: () => simulationRuns.size === 0 && creatingSimulationRuns.size === 0 && definitionOperations.activeCount() === 0 && leasesBySimulationRun.size === 0 && !engineering?.busy(),
-    listScenarios: () => definitionOperations.run(async () => await scenarioLibrary.list()),
-    currentScenario: (id: string) => definitionOperations.run(async () => await scenarioLibrary.currentRevision(id)),
-    preparedScenario: (id: string) => scenarioLibrary.prepared(id),
-    createScenario: authored => definitionOperations.run(async () => {
-      const source = config.scenarioRuntimeResolver.publish(authored)
-      await compileValidatedDefinition(source)
-      return await storageBudget.withGrowth(workspaceRoot, Buffer.byteLength(JSON.stringify(source)) * 2, () => scenarioLibrary.create(source))
-    }),
+    prepared,
+    compilePrepared: async scenarioId => {
+      const scene = prepared.current(scenarioId)
+      return scene === undefined ? undefined : await compileArrangement(arrangementOf(storedSceneOf(scene.document, things), things))
+    },
     previewScenario: authored => definitionOperations.run(async () => {
       const compiled = await compileValidatedDefinition(config.scenarioRuntimeResolver.publish(authored))
+      // A preview never passes what a save refuses: what the form cannot hold is refused here too, naming it.
+      storedSceneOf(authored, things)
       return scenarioPreviewFor(compiled, config.scenarioRuntimeResolver.resolve(compiled).packs)
     }),
-    updateScenario: (authored, expectedRevisionId) => definitionOperations.run(async () => {
-      // Said before compiling, so the refusal is this and not what an edit of it lacks.
-      if (scenarioLibrary.prepared(authored.id)) throw preparedScenarioRefusal(authored.id)
-      const source = config.scenarioRuntimeResolver.publish(authored)
-      await compileValidatedDefinition(source)
-      return await storageBudget.withGrowth(workspaceRoot, Buffer.byteLength(JSON.stringify(source)) * 2, () => scenarioLibrary.update(source, expectedRevisionId))
-    }),
-    deleteScenario: (id: string, revisionId: ScenarioRevisionId) => definitionOperations.run(async () => {
-      const current = await scenarioLibrary.currentRevision(id)
-      if (!current || current.id !== revisionId) return false
-      return await scenarioLibrary.delete(id, revisionId)
-    }),
-    scenarioRevisionForRun,
-    compileScenarioRevision: compileRevision,
+    storedScene: readScene,
+    arrangement: async id => {
+      const stored = await readScene(id)
+      return stored === null ? undefined : arrangementOf(stored, things)
+    },
     close,
   }
   return registry

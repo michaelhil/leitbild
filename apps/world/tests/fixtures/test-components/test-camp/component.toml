@@ -1,0 +1,16 @@
+label = "Camp"
+is = "dispatch-unit"
+
+[origin]
+made = "generated"
+class = "decided"
+evidence = "Test component: the sided fixture's unit type \"camp\" (src/packs/einsatz/fixtures/sided-run.ts), declared in full for the wire side-leak tests. Its values are the test's choice."
+
+[properties]
+icon          = "tent"
+tags          = []
+public        = false
+accepts       = ["L1", "L2"]
+slots         = "1 count"
+handover-time = "4 s"
+accepting     = true

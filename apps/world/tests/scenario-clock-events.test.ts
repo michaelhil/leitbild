@@ -15,8 +15,7 @@ test('playing timeline cues and command issues use simulation time, including a 
       { id: 'clock-success', at: { kind: 'after_scenario_start' as const, seconds: 0.02 }, actions: [{ type: 'invoke_capability' as const, capabilityId: 'world.fixture.set-priority', input: { taskId: 'task:alpha', priority: 'normal' } }] },
       { id: 'clock-failure', at: { kind: 'after_scenario_start' as const, seconds: 0.04 }, actions: [{ type: 'invoke_capability' as const, capabilityId: 'world.object.delete', input: { objectId: 'missing:target' } }] },
     ] } }
-    await registry.createScenario(source)
-    const run = await registry.create({ scenarioId: source.id })
+    const run = await registry.create({ source })
     await waitForCondition('the playing cue and its failure notification finish', () => run.events().some(event => event.type === 'notification.emitted' && event.notification.title === 'Scenario cue failed'), { timeoutMs: 10_000 })
     await run.setClock({ paused: true })
     const started = Date.parse(source.world.startsAt), stopped = Date.parse(run.snapshot().clock!.currentTime)

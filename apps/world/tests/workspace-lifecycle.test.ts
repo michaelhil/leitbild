@@ -6,10 +6,11 @@ import { join } from 'node:path'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
+import { testScenarioDefinitions } from './fixtures/scenarios.ts'
 
 const deferred = () => { let resolve!: () => void; const promise = new Promise<void>(r => { resolve = r }); return { promise, resolve } }
 
-test('Workspace deletion drains a save in compilation and rejects stale library references', async () => {
+test('Workspace deletion drains a scene being made and refuses to make one after', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-delete-save-'))
   const workspaceId = newWorkspaceId()
   const entered = deferred(), gate = deferred()
@@ -21,18 +22,19 @@ test('Workspace deletion drains a save in compilation and rejects stale library 
   })
   try {
     const { runtime } = await registry.provision(workspaceId)
-    const original = await runtime.simulationRuns.currentScenario('test-response')
-    const source = { ...original!.document, id: 'race-save', title: 'Pending save' }
-    const saving = runtime.simulationRuns.createScenario(source)
+    const source = { ...testScenarioDefinitions.find(scene => scene.id === 'test-response')!, id: 'race-save', title: 'Pending save' }
+    const saving = runtime.simulationRuns.create({ source })
+    saving.catch(() => undefined)
     await entered.promise
     let deleted = false
     const deleting = registry.remove(workspaceId).then(() => { deleted = true })
     await Bun.sleep(10)
     expect(deleted).toBe(false)
     gate.resolve()
-    await saving
+    // The scene being made finishes its compiling; the closing Workspace begins nothing more.
+    await expect(saving).rejects.toThrow('closing')
     await deleting
-    await expect(runtime.simulationRuns.createScenario(source)).rejects.toThrow('closing')
+    await expect(runtime.simulationRuns.create({ source })).rejects.toThrow('closing')
     expect(await moduleState.get(workspaceId)).toBeNull()
     await expect(access(join(dataDir, 'workspaces', workspaceId, 'world'))).rejects.toThrow()
   } finally { gate.resolve(); await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }

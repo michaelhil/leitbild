@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { z } from 'zod'
-  import type { WorkspaceDefinitionRevisionReference } from '@leitbild/contracts'
   import type { ScenarioDefinition } from '../../../core/scenarios/definition.ts'
   import type { SimulationRunId } from '../../../core/model/index.ts'
   import { runOnMount } from '../../../ui/svelte-lifecycle.svelte.ts'
@@ -57,19 +56,14 @@
     try { await invokeSituation('source.refresh', { sourceId: id }, { simulationRunId }); await refresh() } catch (cause) { error = String(cause) }
   }
   async function saveScenario() {
-    if (!status || !confirm('Save this Run’s source and watched-area configuration to a new revision of its original Scenario? Other scenario settings are preserved.')) return
+    if (!status || !confirm('Save this scene with its source and watched-area configuration as a new scene of its own? Its other settings are kept, and this scene is unchanged.')) return
     savingScenario = true; error = ''; notice = ''
     try {
-      const original = await invokeWorld<{ source: ScenarioDefinition; definition: WorkspaceDefinitionRevisionReference }>('world.simulation-run.scenario-source', {}, { simulationRunId })
-      const response = await fetch(`/api/workspaces/${encodeURIComponent(workspaceId)}/world/scenarios/${encodeURIComponent(original.definition.id)}`)
-      if (!response.ok) throw new Error('The original Scenario is no longer available for editing')
-      const current = await response.json() as { source: ScenarioDefinition; revisionId: WorkspaceDefinitionRevisionReference['revisionId']; prepared: boolean }
+      const current = await invokeWorld<{ source: ScenarioDefinition }>('world.simulation-run.scenario-source', {}, { simulationRunId })
       if (!current.source.packs.some(pack => pack.id === 'situation-monitor')) throw new Error('Situation Monitor was removed from the Scenario. Add it in the editor before saving Run settings.')
       const source = { ...current.source, packs: current.source.packs.map(pack => pack.id === 'situation-monitor' ? { ...pack, config: status!.config } : pack) }
-      // A prepared scene is read only: its sources are saved as a scenario of one's own.
-      if (current.prepared) await invokeWorld('world.scenario.create', { source: { ...source, id: `scenario-${crypto.randomUUID()}` } })
-      else await invokeWorld('world.scenario.update', { source }, { definition: { ...original.definition, revisionId: current.revisionId } })
-      notice = current.prepared ? 'Saved as a new Scenario of your own. Existing Runs are unchanged.' : 'Saved a new Scenario revision. Existing Runs are unchanged.'
+      await invokeWorld('world.scenario.create', { source })
+      notice = 'Saved as a new scene of its own, at its beginning. This scene is unchanged.'
     } catch (cause) { error = String(cause) }
     finally { savingScenario = false }
   }
@@ -106,7 +100,7 @@
   {#if status && tab === 'sources'}
     <SourceEditor config={edited ?? status.config} {workspaceId} {mapView} onchange={value => { if (editRevision === null) editRevision = status!.revision; edited = value as SituationConfig; notice = '' }} />
     {#if edited}<div class="row"><button onclick={save}>Save Run configuration</button><button onclick={() => { edited = null; editRevision = null }}>Discard changes</button></div>{/if}
-    <button onclick={saveScenario} disabled={savingScenario || edited !== null}>{savingScenario ? 'Saving…' : 'Save sources to Scenario'}</button>
+    <button onclick={saveScenario} disabled={savingScenario || edited !== null}>{savingScenario ? 'Saving…' : 'Save sources as a new scene'}</button>
     <details><summary>Execution lifetime</summary><p>Collection runs while this Run is loaded. Without viewers or API activity, the normal idle-unload policy applies. Background execution lasts until disabled, unloaded or the service restarts; it is not a permanent scheduled monitor.</p><div class="row"><button onclick={() => background(true)}>Keep running without viewers</button><button onclick={() => background(false)}>Use normal idle policy</button></div></details>
     <h3>Collection status</h3>
     {#each status.sources as source}<article><strong>{status.config.sources.find(item => item.id === source.sourceId)?.name}</strong><p>{source.state} · {source.recordCount} retained records</p><small>Last success: {source.lastSuccessAt ? new Date(source.lastSuccessAt).toLocaleString() : 'Never'}<br />Next eligible request: {source.nextAttemptAt ? new Date(source.nextAttemptAt).toLocaleString() : '—'}</small>{#if source.error}<p role="alert">{source.error}</p>{/if}<button disabled={source.state === 'paused'} onclick={() => refreshSource(source.sourceId)}>Request refresh</button></article>{/each}

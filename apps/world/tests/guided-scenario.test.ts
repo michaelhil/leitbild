@@ -34,9 +34,8 @@ const setup = async (readGuidePromptEvidence?: GuidePromptEvidenceReader) => {
           completion: { kind: 'condition', condition: { kind: 'clock', afterSeconds: 1 } } },
       ] }),
   }
-  const revision = await registry.createScenario(source)
-  const runtime = await registry.create({ scenarioId: source.id })
-  return { workspaces, workspaceId, registry, runtime, source, revision }
+  const runtime = await registry.create({ source })
+  return { workspaces, workspaceId, registry, runtime, source }
 }
 
 const invoke = async (workspaces: WorldWorkspaceRuntimeRegistry, workspaceId: WorkspaceId, operation: string, input: unknown, target: { resource?: unknown; definition?: unknown }, kind = 'human') => {
@@ -109,8 +108,7 @@ test('a draft receipt cannot stand in for owner-verified submission and complete
     responses: [{ messageId: 'actual-ai-answer', senderId: 'analyst', at: Date.now(), kind: mode === 'chat' ? 'chat' : 'error', turnId: 'actual-turn', executionStatus: 'completed', finishedAt: Date.now() }],
   }))
   const promptSource = { ...source, id: 'prompt-guide', guide: guideDefinitionSchema.parse({ id: 'ask', title: 'Ask for a report', steps: [{ id: 'ask', title: 'Ask', instruction: 'Edit and send this prompt yourself. Skip if no provider is available.', effects: [{ id: 'prompt', target: { kind: 'composer' }, action: { kind: 'draft', text: 'Report on the current unit' } }], completion: { kind: 'prompt-response', effectId: 'prompt' } }] }) }
-  await registry.createScenario(promptSource)
-  const runtime = await registry.create({ scenarioId: promptSource.id })
+  const runtime = await registry.create({ source: promptSource })
   const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runtime.id }
   const call = (operation: string, input: unknown) => invoke(workspaces, workspaceId, `world.simulation-run.${operation}`, input, { resource })
   let recipient = presentationRecipientSchema.parse((await call('presentation.register', { clientId: 'screen', documentId: 'doc' })).body.result)
@@ -140,21 +138,16 @@ test('a draft receipt cannot stand in for owner-verified submission and complete
   expect((await call('guide.prompt', hint)).status).toBe(409)
 })
 
-test('AI reads omit future guide source and ordinary updates preserve hidden human-authored material', async () => {
-  const { registry, workspaces, workspaceId, runtime, source, revision } = await setup()
-  const definition = { workspaceId, moduleId: 'world', type: 'world.scenario', id: source.id, revisionId: revision.id }
-  const read = await invoke(workspaces, workspaceId, 'world.scenario.read', {}, { definition }, 'ai')
-  expect(read.status).toBe(200)
-  expect(JSON.stringify(read.body)).not.toContain('future-instructor-secret')
-  expect(read.body.result.source).not.toHaveProperty('guide')
-  expect(read.body.result.source).not.toHaveProperty('timeline')
-  const update = await invoke(workspaces, workspaceId, 'world.scenario.update', { source: { ...read.body.result.source, title: 'Edited safe title' } }, { definition }, 'ai')
-  expect(update.status).toBe(200)
-  expect((await registry.currentScenario(source.id))?.document.guide).toEqual(source.guide)
-  const current = (await registry.currentScenario(source.id))!
-  const replacement = await invoke(workspaces, workspaceId, 'world.scenario.update', { source: { ...current.document, guide: { ...source.guide, title: 'Replace protected source' } } }, { definition: { ...definition, revisionId: current.id } }, 'ai')
-  expect(replacement.body.error.code).toBe('scenario_script_hidden')
+test('AI reads of a scene omit its future guide source, and its source is refused', async () => {
+  const { workspaces, workspaceId, runtime } = await setup()
+  const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runtime.id }
+  const inspected = await invoke(workspaces, workspaceId, 'world.simulation-run.inspect', {}, { resource }, 'ai')
+  expect(inspected.status).toBe(200)
+  expect(JSON.stringify(inspected.body)).not.toContain('future-instructor-secret')
+  const source = await invoke(workspaces, workspaceId, 'world.simulation-run.scenario-source', {}, { resource }, 'ai')
+  expect(source.body.error.code).toBe('scenario_script_hidden')
+  expect(JSON.stringify((await invoke(workspaces, workspaceId, 'world.simulation-run.scenario-source', {}, { resource })).body)).toContain('future-instructor-secret')
   // AI cannot register a receiver in order to impersonate a learner or choose another browser.
-  const forbidden = await invoke(workspaces, workspaceId, 'world.simulation-run.presentation.register', { clientId: 'ai', documentId: 'fake' }, { resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runtime.id } }, 'ai')
+  const forbidden = await invoke(workspaces, workspaceId, 'world.simulation-run.presentation.register', { clientId: 'ai', documentId: 'fake' }, { resource }, 'ai')
   expect(forbidden.body.error.code).toBe('presentation_receiver_for_people')
 })

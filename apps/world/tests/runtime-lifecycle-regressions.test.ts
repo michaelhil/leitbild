@@ -15,7 +15,7 @@ import { testScenarioDefinitions } from './fixtures/scenarios.ts'
 const workspaceId = 'bc98c19c-af60-442b-b65a-6d0a1975cba3' as never
 const deferred = () => { let resolve!: () => void; const promise = new Promise<void>(r => { resolve = r }); return { promise, resolve } }
 
-test('Grid private-save then journal failure quarantines restore before reconnect and remains deletable', async () => {
+test('Grid private-save then journal failure quarantines restore before reconnect; Reset begins the scene again', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-grid-commit-failure-'))
   let failEmission = false
   let connectCount = 0
@@ -40,7 +40,7 @@ test('Grid private-save then journal failure quarantines restore before reconnec
   try {
     const run = await registry.create({ scenarioId: 'test-grid' })
     await run.setClock({ paused: true })
-    runDir = join(dataDir, 'workspaces', workspaceId, 'world', 'simulation-runs', run.id)
+    runDir = join(dataDir, 'workspaces', workspaceId, 'world', 'scenes', run.id, 'now')
     const actor = { id: 'actor:grid-failure' as never, role: 'operator' as const, label: 'Operator' }
     const query = await run.invokeCapability(actor, { capabilityId: 'world.electric-grid.assets.search', input: { gridId: 'grid:norway', kinds: ['generator'], limit: 1 } })
     if (query.kind !== 'query') throw new Error('expected query')
@@ -57,9 +57,10 @@ test('Grid private-save then journal failure quarantines restore before reconnec
     await expect(registry.load(run.id)).rejects.toThrow('requires recovery')
     expect(connectCount).toBe(connectedBeforeLoad)
     expect((await registry.listKnown()).find(item => item.id === run.id)?.loadError).toContain('requires recovery')
-    const privateAfterFailure = await readFile(privatePath, 'utf8')
-    await expect(registry.reset(run.id)).rejects.toThrow('requires recovery')
-    expect(await readFile(privatePath, 'utf8')).toBe(privateAfterFailure)
+    // Reset is never refused: the now goes with its marker, and the scene begins again from its stored form.
+    const again = await registry.reset(run.id)
+    expect(again.health().some(health => health.state === 'failed')).toBe(false)
+    expect((await registry.listKnown()).find(item => item.id === run.id)?.loadError).toBeUndefined()
     expect(await registry.delete(run.id)).toBe(true)
   } finally { errors.mockRestore(); await registry.shutdown(); await rm(dataDir, { recursive: true, force: true }) }
 })
@@ -98,7 +99,7 @@ test('damaged optional history does not prevent checkpoint restore or masquerade
     const run = await registry.create({ scenarioId: 'test-response' })
     const objectIds = run.snapshot().objects.map(object => object.id)
     await registry.close(run.id)
-    const path = join(dataDir, 'workspaces', workspaceId, 'world', 'simulation-runs', run.id, 'history.sqlite')
+    const path = join(dataDir, 'workspaces', workspaceId, 'world', 'scenes', run.id, 'now', 'history.sqlite')
     const damaged = new Database(path)
     damaged.exec('DROP TABLE recording_samples')
     damaged.close()
@@ -211,7 +212,7 @@ test('boundary: Save still rejects a separate unfinished cue after another cue i
   const registry=createSimulationRunRegistry({dataDir,workspaceId,...testScenarioAuthoring(),runtimeAdapters:createTestPackRuntimeAdapters(),scenarioRuntimeResolver:createTestScenarioRuntimeResolver()})
   try {
     const source=structuredClone(testScenarioDefinitions.find(source=>source.id==='test-response')!)
-    const validCue={id:'fixed-cue',at:{kind:'after_scenario_start',seconds:60},actions:[{type:'clear_highlights'}]}
+    const validCue={id:'fixed-cue',at:{kind:'after_scenario_start',seconds:60},actions:[{type:'show_guidance',guidance:{id:'fixed',title:'Fixed',message:'Fixed'}}]}
     const unfinishedCue={id:'unfinished-cue',at:{kind:'after_scenario_start',seconds:120},actions:[]}
     await expect(registry.previewScenario({...source,timeline:{cues:[validCue,unfinishedCue]}} as never)).rejects.toThrow()
     await expect(registry.previewScenario({...source,timeline:{cues:[validCue]}} as never)).resolves.toBeDefined()

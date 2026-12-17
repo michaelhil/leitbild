@@ -49,7 +49,7 @@ for (const caseId of ['baseline', 'variant'] as const) {
     status: 'running', reachedSeconds: 0, modelElapsedMs: 0, interventions: [], sampleCount: 0, samples: [] }
   receipt.cases.push(result)
   const registry = createSimulationRunRegistry({ dataDir: join(scratch, caseId), workspaceId: receipt.source.workspaceId,
-    scenarioDefinitions: [input.seed.definition], scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
+    scenarioDefinitions: [], scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(packs), compileScenarioDefinition: source => compileScenarioDefinition(source, packs, { routing: createDirectRoutingAdapter() }),
     runtimeAdapters: [createLocalProcessPlantPackRuntimeAdapter(), createLocalElectricGridPackRuntimeAdapter(), createLocalWeatherPackRuntimeAdapter()],
   })

@@ -81,7 +81,7 @@ export const freezeRun = async (spec: FrozenSpec, dataRoot: string): Promise<Fro
   const dataDir = await mkdtemp(join(dataRoot, `${spec.id}-`))
   const registry = createSimulationRunRegistry({
     dataDir, workspaceId: newWorkspaceId(),
-    scenarioDefinitions: source === null ? builtinScenarioDefinitions : [...builtinScenarioDefinitions, source],
+    scenarioDefinitions: builtinScenarioDefinitions,
     compileScenarioDefinition: input => compileScenarioDefinition(input, assembly.packs, { routing }),
     scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
     runtimeAdapters: assembly.runtimeAdapters,
@@ -89,7 +89,8 @@ export const freezeRun = async (spec: FrozenSpec, dataRoot: string): Promise<Fro
     // A frozen Run is asked for minutes after its last step: it must not close as idle.
     idleRuntimeCloseTimer: () => () => {},
   })
-  const run = await registry.create({ scenarioId: source?.id ?? spec.scenario })
+  // A fixture is made a scene of its own; a prepared scene is started.
+  const run = await registry.create(source === null ? { scenarioId: spec.scenario } : { source })
   await run.setClock({ paused: true })
   const startedAt = Date.parse(run.snapshot().clock!.currentTime)
   const playTo = async (seconds: number) => {

@@ -32,7 +32,7 @@ export const einsatzPack: WorldPack = {
   inspectionReferences: einsatzInspectionReferences,
   ...einsatzPackView,
   scenarioConfigSchema: einsatzConfigSchema,
-  publishScenarioConfig: publishEinsatzConfig,
+  publishScenarioConfig: config => publishEinsatzConfig(config),
   authoring: einsatzAuthoring,
   knowledge: { wikiRefs: [{ name: 'Einsatz knowledge', url: '/wiki?path=world%2Fpacks%2Feinsatz%2Findex.md' }], guidance: einsatzGuidance },
   roleAware: true,

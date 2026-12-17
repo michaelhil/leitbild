@@ -6,7 +6,6 @@ import { join } from 'node:path'
 import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { SHARED_SCREENS } from '../src/core/simulation-runs/shared-screens.ts'
 import { simulationRunIdSchema, type SimulationClockState, type SimulationRunId } from '../src/core/model/index.ts'
-import type { ScenarioRevisionId } from '../src/core/scenarios/library.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
 
 // Each playing demo Run's step held World's one thread 72-127 ms a second, and a Run played as long as any page held
@@ -25,7 +24,7 @@ const externalId = (): SimulationRunId => {
 const HOLD_MS = 30
 const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
-const withRegistry = async (work: (registry: SimulationRunRegistry, revision: ScenarioRevisionId) => Promise<void>): Promise<void> => {
+const withRegistry = async (work: (registry: SimulationRunRegistry) => Promise<void>): Promise<void> => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-unwatched-hold-'))
   const registry = createSimulationRunRegistry({
     dataDir, workspaceId: RESERVED_WORKSPACE.id,
@@ -34,15 +33,15 @@ const withRegistry = async (work: (registry: SimulationRunRegistry, revision: Sc
     idleRuntimeCloseDelayMs: -1,
     sharedScreens: { ...SHARED_SCREENS, unwatchedHoldDelayMs: HOLD_MS },
   })
-  try { await work(registry, (await registry.currentScenario('test-response'))!.id) } finally {
+  try { await work(registry) } finally {
     await registry.shutdown()
     await rm(dataDir, { recursive: true, force: true })
   }
 }
 
-const playing = async (registry: SimulationRunRegistry, revision: ScenarioRevisionId): Promise<SimulationRunId> => {
+const playing = async (registry: SimulationRunRegistry): Promise<SimulationRunId> => {
   const id = externalId()
-  await registry.ensure(id, { scenarioId: 'test-response', scenarioRevisionId: revision })
+  await registry.ensure(id, { scenarioId: 'test-response' })
   expect((await registry.load(id)).snapshot().clock?.paused).toBe(false)
   return id
 }
@@ -70,8 +69,8 @@ const clockChanges = (registry: SimulationRunRegistry, id: SimulationRunId) => {
 
 describe('a shared-screens Run nobody watches', () => {
   test('holds its clock once no screen is in sight for the hold delay, and plays on at once when one is', async () => {
-    await withRegistry(async (registry, revision) => {
-      const id = await playing(registry, revision)
+    await withRegistry(async registry => {
+      const id = await playing(registry)
       const changes = clockChanges(registry, id)
       registry.watching(id, false)
       const held = await until(registry, id, clock => clock.unwatched === true)
@@ -92,8 +91,8 @@ describe('a shared-screens Run nobody watches', () => {
   }, 120_000)
 
   test('out of sight for less than the hold delay, it plays on without a hold', async () => {
-    await withRegistry(async (registry, revision) => {
-      const id = await playing(registry, revision)
+    await withRegistry(async registry => {
+      const id = await playing(registry)
       const changes = clockChanges(registry, id)
       registry.watching(id, false)
       await sleep(HOLD_MS / 3)
@@ -105,9 +104,9 @@ describe('a shared-screens Run nobody watches', () => {
   }, 120_000)
 
   test('a person\'s pause survives: one made before the hold, and one made while it is held', async () => {
-    await withRegistry(async (registry, revision) => {
+    await withRegistry(async registry => {
       // Paused while watched, out of sight and in sight again: still paused, and the hold changed nothing.
-      const before = await playing(registry, revision)
+      const before = await playing(registry)
       await registry.setExecution(before, { playback: 'paused' })
       const changes = clockChanges(registry, before)
       registry.watching(before, false)
@@ -118,7 +117,7 @@ describe('a shared-screens Run nobody watches', () => {
       expect(clockOf(registry, before).unwatched).toBeUndefined()
       expect(changes).toEqual([])
       // Paused by a person while held: the pause is theirs, so a screen in sight does not play it on.
-      const during = await playing(registry, revision)
+      const during = await playing(registry)
       registry.watching(during, false)
       await until(registry, during, clock => clock.unwatched === true)
       expect((await registry.setExecution(during, { playback: 'paused' })).playback).toBe('paused')
@@ -130,8 +129,8 @@ describe('a shared-screens Run nobody watches', () => {
   }, 120_000)
 
   test('a person\'s play while it is held plays it and clears the hold', async () => {
-    await withRegistry(async (registry, revision) => {
-      const id = await playing(registry, revision)
+    await withRegistry(async registry => {
+      const id = await playing(registry)
       registry.watching(id, false)
       await until(registry, id, clock => clock.unwatched === true)
       expect((await registry.setExecution(id, { playback: 'playing' })).playback).toBe('playing')
@@ -141,8 +140,8 @@ describe('a shared-screens Run nobody watches', () => {
   }, 120_000)
 
   test('held and closed, it loads held and plays on when a screen is in sight', async () => {
-    await withRegistry(async (registry, revision) => {
-      const id = await playing(registry, revision)
+    await withRegistry(async registry => {
+      const id = await playing(registry)
       registry.watching(id, false)
       const held = await until(registry, id, clock => clock.unwatched === true)
       await registry.close(id)

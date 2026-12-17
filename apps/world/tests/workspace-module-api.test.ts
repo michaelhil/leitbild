@@ -22,7 +22,7 @@ import {
 } from '../src/core/workspaces/runtime-registry.ts'
 import { testScenarioDefinitions } from './fixtures/scenarios.ts'
 import { createTestPackRuntimeAdapters,createTestScenarioRuntimeResolver,testScenarioAuthoring } from './helpers.ts'
-import { actorIdSchema, objectIdSchema } from '../src/core/model/ids.ts'
+import { actorIdSchema, objectIdSchema, simulationRunIdSchema } from '../src/core/model/ids.ts'
 import { procedureTestDocument } from './procedure-fixtures.ts'
 import type { ProcedureDocument } from '../src/core/model/procedures.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
@@ -463,8 +463,7 @@ Action: Inspect «OTHER-STEP».
     await provision(registry, workspaceId)
     const runs = registry.getLoaded(workspaceId)!.simulationRuns
     const source = structuredClone(testScenarioDefinitions.find(item => item.id === 'halden-power-complex')!)
-    await runs.createScenario({ ...source, id: 'history-api', world: { ...source.world, startsAt: '2026-01-01T00:00:00.000Z' } })
-    const run = await runs.create({ scenarioId: 'history-api' })
+    const run = await runs.create({ source: { ...source, id: 'history-api', world: { ...source.world, startsAt: '2026-01-01T00:00:00.000Z' } } })
     for (let attempt = 0; attempt < 30 && (run.recordingStatus()?.sampleCount ?? 0) < 100; attempt++) await Bun.sleep(100)
     expect(run.recordingStatus()!.sampleCount).toBeGreaterThan(0)
     await run.setClock({ paused: true })
@@ -660,7 +659,7 @@ Action: Inspect «OTHER-STEP».
     const source = testScenarioDefinitions.find(source => source.id === 'test-response')!
     const definition = { ...source, id: 'custom-authoring-test', title: 'Custom authoring test' }
     const createId = capabilityIdSchema.parse('world.scenario.create')
-    const created = await call<{ result: { definition: { id: string; revisionId: string }; uiPath: string } }>(
+    const created = await call<{ result: { scene: { type: string; id: string }; title: string; uiPath: string } }>(
       registry,
       `/internal/workspaces/${workspaceId}/capabilities/${createId}/invoke`,
       {
@@ -670,69 +669,29 @@ Action: Inspect «OTHER-STEP».
       },
     )
     expect(created.status).toBe(201)
-    expect(created.body?.result.definition.id).toBe(definition.id)
-    expect(created.body?.result.uiPath).toContain(`definition=${definition.id}`)
+    const made = created.body!.result
+    expect(made).toMatchObject({ scene: { type: 'world.simulation-run' }, title: definition.title })
+    expect(made.uiPath).toContain(`/world/runs/${made.scene.id}`)
     const runs = registry.getLoaded(workspaceId)!.simulationRuns
-    const revision = await runs.currentScenario(definition.id)
-    expect(revision?.document.title).toBe(definition.title)
-    expect((await runs.compileScenarioRevision(revision!)).initialObjects.length).toBeGreaterThan(0)
-
-    const updateId = capabilityIdSchema.parse('world.scenario.update')
-    const updatedTitle = 'Updated authoring test'
-    const updated = await call<{ result: { definition: { id: string; revisionId: string }; title: string } }>(
+    // A scene of one's own is a Resource, not a definition, and waits at its beginning, paused.
+    expect(moduleDefinitionCollectionSchema.parse((await call(registry, `/internal/workspaces/${workspaceId}/definitions`)).body)
+      .definitions.some(candidate => candidate.ref.id === definition.id)).toBe(false)
+    expect(await runs.summary(simulationRunIdSchema.parse(made.scene.id))).toMatchObject({ title: definition.title, scenarioId: definition.id, from: null })
+    const scene = await runs.load(simulationRunIdSchema.parse(made.scene.id))
+    expect(scene.snapshot().clock?.paused).toBe(true)
+    expect(scene.snapshot().objects.length).toBeGreaterThan(0)
+    // What the form has no place for yet is refused with a sentence naming it.
+    const refused = await call<{ error: { code: string; message: string } }>(
       registry,
-      `/internal/workspaces/${workspaceId}/capabilities/${updateId}/invoke`,
+      `/internal/workspaces/${workspaceId}/capabilities/${createId}/invoke`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          workspaceId,
-          capabilityId: updateId,
-          definition: {
-            workspaceId,
-            moduleId: 'world',
-            type: 'world.scenario',
-            id: definition.id,
-            revisionId: revision!.id,
-          },
-          input: { source: { ...definition, title: updatedTitle } },
-          access,
-        }),
+        body: JSON.stringify({ workspaceId, capabilityId: createId, input: { source: { ...previewSource, id: 'restricted', agentRestrictions: { operationIds: ['world.simulation-run.inspect'], objects: [] } } }, access }),
       },
     )
-    expect(updated.status).toBe(200)
-    expect(updated.body?.result.title).toBe(updatedTitle)
-    expect(updated.body?.result.definition.revisionId).not.toBe(revision!.id)
-    const readId = capabilityIdSchema.parse('world.scenario.read')
-    const read = await call<{ result: { source: { title: string }; definition: { revisionId: string } } }>(
-      registry,
-      `/internal/workspaces/${workspaceId}/capabilities/${readId}/invoke`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          workspaceId,
-          capabilityId: readId,
-          definition: {
-            workspaceId,
-            moduleId: 'world',
-            type: 'world.scenario',
-            id: definition.id,
-            revisionId: updated.body!.result.definition.revisionId,
-          },
-          input: {},
-          access,
-        }),
-      },
-    )
-    expect(read.status).toBe(200)
-    expect(read.body?.result.source.title).toBe(updatedTitle)
-    expect(read.body?.result.definition.revisionId).toBe(updated.body?.result.definition.revisionId)
-    const updatedDescriptor = moduleDefinitionCollectionSchema.parse(
-      (await call(registry, `/internal/workspaces/${workspaceId}/definitions`)).body,
-    ).definitions.find(candidate => candidate.ref.id === definition.id)!
-    expect(updatedDescriptor.title).toBe(updatedTitle)
-    expect(updatedDescriptor.uiPath).toContain(`definition=${definition.id}`)
+    expect([refused.status, refused.body?.error.code]).toEqual([422, 'scene_form_refused'])
+    expect(refused.body?.error.message).toContain('AI restrictions')
   })
 
   test('discovers Scenario Definitions, starts an exact revision, and exposes agent-safe Run context', async () => {
@@ -985,7 +944,7 @@ Action: Inspect «OTHER-STEP».
     )
     expect(read.body?.result.id).toBe(created.body?.result.id)
 
-    // A prepared scene offers no delete and refuses one: it is what World ships, not the Workspace's.
+    // A prepared scene offers no delete, and there is none: it is what World ships, not the Workspace's.
     expect(scenario.deleteCapabilityId).toBeUndefined()
     const deleteCapabilityId = capabilityIdSchema.parse('world.scenario.delete')
     const refusedDelete = await call<{ error: { code: string } }>(registry, `/internal/workspaces/${workspaceId}/capabilities/${deleteCapabilityId}/invoke`, {
@@ -999,7 +958,7 @@ Action: Inspect «OTHER-STEP».
         access,
       }),
     })
-    expect([refusedDelete.status, refusedDelete.body?.error.code]).toEqual([409, 'scenario_prepared'])
+    expect([refusedDelete.status, refusedDelete.body?.error.code]).toEqual([404, 'capability_not_found'])
     expect(moduleDefinitionCollectionSchema.parse(
       (await call(registry, `/internal/workspaces/${workspaceId}/definitions`)).body,
     ).definitions.some(definition => definition.ref.id === scenario.ref.id)).toBe(true)

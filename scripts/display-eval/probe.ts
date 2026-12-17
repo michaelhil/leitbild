@@ -99,11 +99,14 @@ const seedOf = async (scenario: string): Promise<Record<string, string>> => {
   const fixture = fixturePath(scenario)
   const source = fixture === null ? null : await Bun.file(fixture).json()
   if (source !== null && `fixture:${source.id}` !== scenario) throw new Error(`${fixture} holds Scenario ${source.id}, not ${scenario}`)
-  if (source !== null) await invoke(workspaceId, 'world.scenario.create', { source })
-  const { definitions } = await request(`/api/workspaces/${workspaceId}/definitions`)
-  const definition = definitions.find((entry: { ref: { id: string } }) => entry.ref.id === (source?.id ?? scenario))
-  if (!definition) throw new Error(`Scenario ${scenario} is absent`)
-  const launched = await invoke(workspaceId, 'world.scenario.start', {}, { definition: { ...definition.ref, revisionId: definition.currentRevisionId } })
+  // A fixture is made a scene of its own; a prepared scene is started.
+  const start = async () => {
+    const { definitions } = await request(`/api/workspaces/${workspaceId}/definitions`)
+    const definition = definitions.find((entry: { ref: { id: string } }) => entry.ref.id === scenario)
+    if (!definition) throw new Error(`Scenario ${scenario} is absent`)
+    return await invoke(workspaceId, 'world.scenario.start', {}, { definition: { ...definition.ref, revisionId: definition.currentRevisionId } })
+  }
+  const launched = source === null ? await start() : await invoke(workspaceId, 'world.scenario.create', { source })
   const resource = launched.createdResources?.find((entry: { type: string }) => entry.type === 'world.simulation-run') ?? launched.result?.resource
   if (!resource) throw new Error('Launch did not return a Simulation Run reference')
   await invoke(workspaceId, 'world.simulation-run.execution.set', { playback: 'paused' }, { resource })

@@ -31,8 +31,7 @@ const fixture = async () => {
   await workspaces.provision(workspaceId)
   const registry = (await workspaces.getOrLoad(workspaceId)).simulationRuns
   const source = scenarioDefinitionSchema.parse(border)
-  await registry.createScenario(source)
-  const run = await registry.create({ scenarioId: source.id }); await run.setClock({ paused: true })
+  const run = await registry.create({ source }); await run.setClock({ paused: true })
   const ref = (type: string, id: string) => workspaceResourceReferenceSchema.parse({ workspaceId, moduleId: 'world', type, id })
   const invoke = async (capabilityId: string, resource: WorkspaceResourceReference, input: unknown, actor: 'human' | 'ai' = 'human') => {
     const access = accessContextSchema.parse({ workspaceId, requestId: newRequestId(), actor: { kind: actor, id: `test-${actor}` } })

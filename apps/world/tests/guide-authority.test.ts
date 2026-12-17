@@ -34,8 +34,7 @@ const setup = async () => {
     guide: guideDefinitionSchema.parse({ id: 'orientation', title: 'Orientation', steps: [{ id: 'locate', title: 'Locate', instruction: 'Locate the unit in your current picture',
       effects: [{ id: 'unit', target: { kind: 'object', objectId: 'unit:truck-1' }, action: { kind: 'highlight' } }], completion: { kind: 'acknowledge' } }] }),
   }
-  await registry.createScenario(source)
-  const runtime = await registry.create({ scenarioId: source.id })
+  const runtime = await registry.create({ source })
   const actor = (role: string): Actor => ({ id: `actor:${role}` as never, label: role, role: 'operator', roleIds: [role] })
   const blueCall = { registry, runId: runtime.id, actor: actor('blue') }, redCall = { registry, runId: runtime.id, actor: actor('red') }
   const blue = presentationRecipientSchema.parse(await runPresentationOperation('register', { clientId: 'blue-client', documentId: 'blue-doc' }, blueCall))

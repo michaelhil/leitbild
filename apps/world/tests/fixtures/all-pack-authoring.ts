@@ -1,5 +1,4 @@
 import { scenarioDefinitionSchema } from '../../src/core/scenarios/definition.ts'
-import { publishedDefinition } from '../../src/packs/einsatz/fixtures/published.ts'
 import { areaDefault } from '../../src/packs/weather/pack.ts'
 import { builtinScenario } from '../../src/scenarios/definitions.ts'
 
@@ -9,7 +8,7 @@ const supply = builtinScenario('supply-run')
 /** Authored test example, not an alternate production startup or default catalog. */
 export const allPackAuthoringExample = () => scenarioDefinitionSchema.parse({
   ...structuredClone(offsite), id: 'all-pack-authoring-example', title: 'All Pack authoring example', timeline: undefined,
-  packs: [...structuredClone(offsite.packs), ...publishedDefinition(supply).packs,
+  packs: [...structuredClone(offsite.packs), ...structuredClone(supply.packs),
     { id: 'drone', config: { stepIntervalMs: 25, projectionIntervalMs: 750, motionFrameIntervalMs: 100 }, items: [
       { type: 'drone', id: 'example:drone', label: 'Example drone', position: [11.4, 59.1], modelId: 'native-survey-quad', altitudeM: 35, headingDeg: 10 },
     ] },

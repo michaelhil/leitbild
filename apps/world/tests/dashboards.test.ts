@@ -54,7 +54,7 @@ const assistant = (runId: SimulationRunId, kind: 'read' | 'update', input: unkno
   method: 'POST', headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ workspaceId, capabilityId: `world.simulation-run.dashboard.${kind}`, resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runId }, input, access: access('ai') }),
 })
-const fileOf = async (runId: SimulationRunId): Promise<string> => join((await registry().status()).dataDir, 'simulation-runs', runId, 'dashboards.json')
+const fileOf = async (runId: SimulationRunId): Promise<string> => join((await registry().status()).dataDir, 'scenes', runId, 'dashboards.json')
 const speedOf = (unit: 'one' | 'two') => ({ spec: { title: `Unit ${unit} speed`, question: 'How fast?', subjects: [`unit:${unit}#speed`], views: [] } })
 const openRun = async () => registry().create({ scenarioId: 'open-run' })
 

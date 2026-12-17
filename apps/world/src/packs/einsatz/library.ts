@@ -6,11 +6,11 @@ import { refusal } from './refusal.ts'
 
 /**
  * Library types for dispatch units (component library programme, step 1).
- * A unit type in a Scenario Definition may name a library type with `is` and
- * state only what differs there, in this Pack's own keys. When the Definition
- * is published (created, updated or seeded) `publishEinsatzConfig` expands it
- * through `@shared/components` into a unit type that states every value and
- * keeps the note `expanded-from`, so the stored revision is self-contained
+ * A unit type in a scene may name a library type with `is` and state only
+ * what differs there, in this Pack's own keys. Each time the scene begins,
+ * `publishEinsatzConfig` expands it with today's library through
+ * `@shared/components` into a unit type that states every value and keeps
+ * the note `expanded-from`, so what its now began from is self-contained
  * and compiles without the library. The library types live in `library/`:
  * the base `dispatch-unit` declares each library property's name and unit
  * once, and each library type states its values. A use's own values are
@@ -82,15 +82,20 @@ const put = (value: Table, path: ReadonlyArray<string>, leaf: unknown): boolean 
   return true
 }
 
-let loaded: Library | undefined
-/** The library, read once; a library that does not check clean is never used. */
-export const dispatchLibrary = (): Library => {
-  if (loaded !== undefined) return loaded
-  const library = read([join(import.meta.dir, 'library')])
+/** World's dispatch library: the base `dispatch-unit` and each library type. */
+export const dispatchLibraryRoot = join(import.meta.dir, 'library')
+
+/** A dispatch library read from its folders; one that does not check clean is never used. */
+export const readDispatchLibrary = (roots: ReadonlyArray<string>): Library => {
+  const library = read([...roots])
   const errors = [...library.findings, ...[...library.comps.keys()].flatMap(id => check(library, id))].filter(finding => finding.level === 'error')
   if (errors.length > 0) throw new Error(`The dispatch library does not check clean: ${errors.map(finding => `${finding.where}: ${finding.text}`).join('; ')}`)
-  return loaded = library
+  return library
 }
+
+let loaded: Library | undefined
+/** World's dispatch library, read once. */
+export const dispatchLibrary = (): Library => loaded ??= readDispatchLibrary([dispatchLibraryRoot])
 
 /**
  * The document a Definition's unit type is read into. A program types its
@@ -151,12 +156,13 @@ const expandUnitType = (raw: Table, library: Library): { readonly type: Table } 
  * The publish hook (`WorldPack.publishScenarioConfig`): each unit type that
  * names a library type with `is` becomes a self-contained unit type. A
  * configuration without one is returned as it is, so publishing it again
- * changes nothing. Refusals are thrown at the unit type's path.
+ * changes nothing. Refusals are thrown at the unit type's path. The library
+ * is World's; a test gives its own (World's and its test components).
  */
-export const publishEinsatzConfig = (config: unknown): unknown => {
+export const publishEinsatzConfig = (config: unknown, libraryOf: () => Library = dispatchLibrary): unknown => {
   const unitTypes = isRecord(config) && Array.isArray(config.unitTypes) ? config.unitTypes : []
   if (!unitTypes.some(type => isRecord(type) && type.is !== undefined)) return config
-  const library = dispatchLibrary(), issues: z.core.$ZodIssue[] = []
+  const library = libraryOf(), issues: z.core.$ZodIssue[] = []
   const expanded = unitTypes.map((raw, index) => {
     if (!isRecord(raw) || raw.is === undefined) return raw
     const outcome = expandUnitType(raw, library)

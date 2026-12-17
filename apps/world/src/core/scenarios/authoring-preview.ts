@@ -1,11 +1,12 @@
-import { workspaceDefinitionRevisionReferenceSchema } from '@leitbild/contracts'
+import { scenarioEditorSceneSchema } from '@leitbild/contracts'
 import { z } from 'zod'
 import { electricalConnectionDefinitionSchema, electricalPortDefinitionSchema, electricalPortsFromObject, geoJsonGeometrySchema, objectIdSchema, type CompiledScenario } from '../model/index.ts'
 import type { WorldPack } from '../packs/protocol.ts'
 import { defaultHistorianLimits } from '../../features/historian/policy.ts'
 
-export const scenarioWriteResultSchema = z.object({
-  definition: workspaceDefinitionRevisionReferenceSchema,
+/** A scene made from a Scenario source: the scene, its name and its page. */
+export const sceneMadeSchema = z.object({
+  scene: scenarioEditorSceneSchema,
   title: z.string().min(1),
   uiPath: z.string().min(1),
 }).strict()

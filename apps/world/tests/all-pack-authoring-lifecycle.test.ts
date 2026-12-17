@@ -11,19 +11,19 @@ import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-res
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-import { dronePackConfigSchema } from '../src/packs/drone/config.ts'
 import { currentPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
 import { deepCopy, setValueAtPath } from '../src/ui/scenario-builder-model.ts'
 import { allPackAuthoringExample } from './fixtures/all-pack-authoring.ts'
+import { TEST_THINGS } from './fixtures/form-library.ts'
 
-test('all seven owner selections survive discovered schema, preview, published start/read, live changes, revision edits and restore', async () => {
+test('all seven owner selections survive discovered schema, preview, making a scene, its source, live changes and restore', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-all-pack-authoring-')), workspaceId = newWorkspaceId(), routing = createDirectRoutingAdapter()
   const assembly = createWorldApplicationAssembly({ routing })
   let connections = 0
   const workspaces = createWorldWorkspaceRuntimeRegistry({ idleRuntimeCloseDelayMs: -1, dataDir, moduleState: createWorldModuleState({ dataDir }),
     runtimeAdapters: assembly.runtimeAdapters.map(adapter => ({ ...adapter, connect: async config => { connections++; return adapter.connect(config) } })),
     workspaceCapabilities: assembly.packs.flatMap(pack => pack.workspaceCapabilities ?? []),
-    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), scenarioDefinitions: [],
+    scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: assembly.packs }), scenarioDefinitions: [], things: TEST_THINGS,
     compileScenarioDefinition: source => compileScenarioDefinition(source, assembly.packs, { routing }), scenarioAuthoringCatalog: scenarioAuthoringCatalogFor(assembly.packs),
   })
   const invoke = async (capabilityId: string, input: unknown, actor: 'ai' | 'human', target?: { definition?: unknown; resource?: unknown }) => {
@@ -40,9 +40,11 @@ test('all seven owner selections survive discovered schema, preview, published s
     setValueAtPath(source, ['packs', droneIndex, 'items', 0, 'headingDeg'], 12)
     expect(source.packs[droneIndex]!.config).toEqual({ stepIntervalMs: 25, projectionIntervalMs: 750, motionFrameIntervalMs: 100 })
     expect(new Set(source.packs.map(pack => pack.id))).toEqual(new Set(assembly.packs.map(pack => pack.descriptor.id)))
+    // A plugin's config schema reads the config as published: the library's types written out, as at each beginning.
+    const published = createScenarioRuntimeResolver({ packs: assembly.packs }).publish(source)
     for (const selection of source.packs) {
       const owner = assembly.packs.find(pack => pack.descriptor.id === selection.id)!
-      owner.scenarioConfigSchema.parse(selection.config)
+      owner.scenarioConfigSchema.parse(published.packs.find(pack => pack.id === selection.id)!.config)
       for (const item of selection.items) owner.scenario!.itemSchemas[item.type]!.parse({ ...item, pack: selection.id })
       for (const actor of ['human', 'ai'] as const) {
         const discovered = await invoke('world.scenario-authoring.describe', { detail: 'authoring', packIds: [selection.id] }, actor)
@@ -71,17 +73,14 @@ test('all seven owner selections survive discovered schema, preview, published s
       expect(preview.body.result.initialInventory.length).toBeGreaterThan(0)
     }
     expect(connections).toBe(0)
-    const revision = await registry.createScenario(source)
-    const definition = { workspaceId, moduleId: 'world', type: 'world.scenario', id: source.id, revisionId: revision.id }
-    for (const actor of ['human', 'ai'] as const) {
-      const read = await invoke('world.scenario.read', {}, actor, { definition })
-      expect(read.status).toBe(200)
-      expect(read.body.result.source.packs).toEqual(source.packs) // Advanced JSON fields do not pass through specialized forms.
-    }
-    const started = await invoke('world.scenario.start', {}, 'ai', { definition })
-    expect(started.status).toBe(201)
-    const run = await registry.load(started.body.result.id); await run.setClock({ paused: true })
+    const made = await invoke('world.scenario.create', { source }, 'ai')
+    expect(made).toMatchObject({ status: 201 })
+    const run = await registry.load(made.body.result.scene.id); await run.setClock({ paused: true })
     const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: run.id }
+    const read = await invoke('world.simulation-run.scenario-source', {}, 'human', { resource })
+    expect(read.status).toBe(200)
+    // Advanced JSON fields do not pass through specialized forms.
+    expect([...read.body.result.source.packs].sort((a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id))).toEqual([...source.packs].sort((a, b) => a.id.localeCompare(b.id)))
     const reads = [
       ['drone', 'world.drone.scene', {}],
       ['weather', 'world.weather.describe', {}], ['situation-monitor', 'world.situation-monitor.status', {}],
@@ -118,11 +117,6 @@ test('all seven owner selections survive discovered schema, preview, published s
     } while (performance.now() < deadline)
     await run.setClock({ paused: true })
     expect(plantValue).toBe(0)
-    const current = await registry.currentScenario(source.id)
-    const edited = structuredClone(source), drones = edited.packs.find(pack => pack.id === 'drone')!
-    drones.config = { ...dronePackConfigSchema.parse(drones.config), stepIntervalMs: 30 }
-    await registry.updateScenario(edited, current!.id)
-    expect((await registry.scenarioRevisionForRun(run.id))!.id).toBe(revision.id)
     expect((await registry.compiledScenarioForRun(run.id)).packConfigs.drone).toMatchObject({ stepIntervalMs: 25 })
     expect((await invoke('world.physical-layout.design.describe', { design: currentPhysicalDesignRef((source.packs.find(pack => pack.id === 'physical-layout')!.items[0] as { readonly design?: { readonly id: string } }).design!.id) }, 'ai')).body.result.liveDesignReplacement).toBe(false)
     expect((await invoke('world.process-plant.models.describe', {}, 'ai')).body.result.liveModelReplacement).toBe(false)

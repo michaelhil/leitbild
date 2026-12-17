@@ -5,8 +5,8 @@ export interface WorldWorkspacePaths {
   readonly workspaceRoot: string
   readonly root: string
   readonly marker: string
-  readonly simulationRuns: string
-  readonly scenarios: string
+  /** The stored scenes, one folder each (core/scenes/stored.ts). */
+  readonly scenes: string
 }
 
 export const worldWorkspacePaths = (
@@ -20,7 +20,6 @@ export const worldWorkspacePaths = (
     workspaceRoot,
     root,
     marker: join(root, 'workspace.json'),
-    simulationRuns: join(root, 'simulation-runs'),
-    scenarios: join(root, 'scenarios'),
+    scenes: join(root, 'scenes'),
   }
 }

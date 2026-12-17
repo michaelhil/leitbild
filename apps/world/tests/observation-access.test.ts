@@ -13,6 +13,7 @@ import { createSimulationRunRegistry, type SimulationRunRegistry } from '../src/
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { fixtureObservationIds, fixturePack } from './fixtures/fixture-pack.ts'
+import { TEST_THINGS } from './fixtures/form-library.ts'
 import { createFixturePackRuntimeAdapter } from './fixtures/fixture-runtime.ts'
 import { compileWithRolePacks, createRoleRunRegistry, createRoleRunWorkspaces, openRunDefinition, roleRunDefinition, sidedNames, sidedRunDefinition } from './fixtures/role-runs.ts'
 
@@ -135,6 +136,7 @@ describe('T06: the port reads only what its caller may', () => {
       dataDir, workspaceId: newWorkspaceId(),
       scenarioRuntimeResolver: createScenarioRuntimeResolver({ packs: [fixturePack] }),
       scenarioDefinitions: [sidedRunDefinition(nonce)].map(definition => scenarioDefinitionSchema.parse(definition)),
+      things: TEST_THINGS,
       compileScenarioDefinition: source => compileWithRolePacks(source),
       scenarioAuthoringCatalog: scenarioAuthoringCatalogFor([fixturePack]),
       runtimeAdapters: [createFixturePackRuntimeAdapter()],
