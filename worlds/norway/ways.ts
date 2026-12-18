@@ -2,15 +2,19 @@
 // that touches it is read, and is never let go. Its line stays in whole centimetres of the national grid: the scene's metres are worked out
 // afresh from them each time, never from metres worked out before.
 import type { RoadFact } from "./facts.ts";
-/** A road whole from one junction to the next; `from` and `long`: where on its way it begins and how long the way is, cm. Tunnels are `closed` until the page draws them. */
-export interface Way extends Omit<RoadFact, "line" | "service"> { /** East, north, whole centimetres of the national grid. */ line: Int32Array }
+/** How wide a road is drawn, metres, by its kind; ways of other kinds are paths. */
+export const WIDE: Record<string, number> = { motorway: 11, motorway_link: 6, trunk: 9, trunk_link: 6, primary: 8, primary_link: 6, secondary: 7, secondary_link: 6, tertiary: 6.5, tertiary_link: 5.5, residential: 5.5, unclassified: 5.5, living_street: 5, service: 3.6 };
+/** A drive or a parking aisle: painted on the ground as a path is, not let down a kerb as a road is. */
+export const isDrive = (kind: string, service?: string) => kind === "service" && (service === "driveway" || service === "parking_aisle");
+/** A road whole from one junction to the next; `from` and `long`: where on its way it begins and how long the way is, cm. A tunnel is `closed` where its floor is not known under every point: the page draws only those it knows (./tunnel.ts). */
+export interface Way extends Omit<RoadFact, "line" | "service"> { /** East, north, whole centimetres of the national grid. */ line: Int32Array; /** Drawn a kerb lower than the ground beside it, as every road is; drives and paths lie on the ground. */ low: boolean }
 /** Centimetres in a kilometre: a square's lines are counted from its south-west corner. */
 const KM = 100_000;
 export const wayKey = (w: { id: number; from: number }) => w.id + ":" + w.from;
 /** A square's road as the engine gets it. */
 export function wayOf(r: RoadFact, i: number, j: number): Way {
   const line = new Int32Array(r.line.length); for (let k = 0; k < line.length; k += 2) { line[k] = r.line[k]! + i * KM; line[k + 1] = r.line[k + 1]! + j * KM; }
-  const { service: _, line: __, ...rest } = r; return { ...rest, closed: r.closed || r.tunnel, line };
+  const { service: _, line: __, ...rest } = r; return { ...rest, closed: r.closed || (r.tunnel && !(WIDE[r.kind] && r.heights?.length && r.heights.every((h) => h !== undefined))), line, low: !!WIDE[r.kind] && !isDrive(r.kind, r.service) };
 }
 /** The point `along` metres from a line's first point (cm in, metres out), the segment it lies on and how far into it, 0 to 1. Before the start or past the end: the end. */
 export function pointAlong(line: ArrayLike<number>, along: number): { e: number; n: number; k: number; u: number } {
@@ -26,18 +30,21 @@ export interface Under {
   ground(e: number, n: number): number | undefined;
   /** The deck under a point whose middle line lies nearest, or undefined where no deck is. */
   deck(e: number, n: number): number | undefined;
+  /** How much lower a road is drawn than the ground beside it, metres. */
+  kerb: number;
 }
 /** How far from a mouth a tunnel's floor slides from the heights of the bake onto the page's own ground, metres (cases/TUNNELS.md, 2). */
 export const SLIDE = 100;
-/** Metres above the sea on a road, `along` metres (national grid) from its first point; `now`: the height of the wheels a moment ago, if there was one.
- * In a tunnel its floor (bake/tunnels.ts), which within 100 m of a mouth slides onto the ground there; on a bridge its deck; elsewhere the road's
- * ground, or a deck that begins on the bank, if the wheels can step onto it. */
+/** Metres above the sea of what the wheels touch on a road, `along` metres (national grid) from its first point; `now`: the height of the wheels a
+ * moment ago, if there was one. In a tunnel its floor (bake/tunnels.ts), which within 100 m of a mouth slides onto the road there; on a bridge its
+ * deck; elsewhere the road as drawn, a kerb below the ground beside it (a drive or a path: the ground), or a deck that begins on the bank, if the
+ * wheels can step onto it. Nothing is to be added or taken off. */
 export function heightOn(w: Way, along: number, now: number | undefined, at: Under): number | undefined {
-  const p = pointAlong(w.line, along);
+  const p = pointAlong(w.line, along), low = w.low ? at.kerb : 0;
   if (w.tunnel) { const h = w.heights, a = h?.[p.k], b = h?.[p.k + 1], base = a !== undefined && b !== undefined ? (a + (b - a) * p.u) / 100 : (a ?? b) !== undefined ? (a ?? b)! / 100 : undefined; if (base === undefined || !w.mouths) return base;
     let L = 0, y = base; const n = w.line.length / 2; for (let k = 1; k < n; k++) L += Math.hypot(w.line[k * 2]! - w.line[k * 2 - 2]!, w.line[k * 2 + 1]! - w.line[k * 2 - 1]!) / 100;
-    for (const end of [0, 1]) { if (!(w.mouths & (1 << end))) continue; const reach = Math.min(SLIDE, w.mouths === 3 ? L / 2 : L), d = end ? L - along : along, m = end ? n - 1 : 0, g = at.ground(w.line[m * 2]! / 100, w.line[m * 2 + 1]! / 100), hm = h?.[m]; if (d >= reach || g === undefined || hm === undefined) continue; const t = 1 - Math.max(0, d) / reach; y += (g - hm / 100) * t * t * (3 - 2 * t); }
+    for (const end of [0, 1]) { if (!(w.mouths & (1 << end))) continue; const reach = Math.min(SLIDE, w.mouths === 3 ? L / 2 : L), d = end ? L - along : along, m = end ? n - 1 : 0, g = at.ground(w.line[m * 2]! / 100, w.line[m * 2 + 1]! / 100), hm = h?.[m]; if (d >= reach || g === undefined || hm === undefined) continue; const t = 1 - Math.max(0, d) / reach; y += (g - low - hm / 100) * t * t * (3 - 2 * t); }
     return y; }
   if (w.bridge) { const d = at.deck(p.e, p.n); if (d !== undefined) return d; }
-  return at.stand(p.e, p.n, now ?? at.ground(p.e, p.n) ?? 0);
+  const g = at.ground(p.e, p.n), s = at.stand(p.e, p.n, now ?? (g ?? 0) - low); return s === undefined || g === undefined || s > g + 1e-6 ? s : g - low;
 }

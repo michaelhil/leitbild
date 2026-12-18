@@ -1,7 +1,7 @@
 // The squares around a visitor. Every square that comes within reach of where they are, or of where they will be in a few seconds, is asked
 // for, the nearest first; a square that both have left behind is let go. The scene's middle is the middle of one square: numbers stay small,
 // and when somebody has gone far it is laid under them anew.
-import * as THREE from "three"; import type { Ask, Opened, Told } from "./builder.ts"; import { heightOn } from "./data.ts"; import { SIDE } from "./facts.ts"; import { deckAt } from "./street.ts"; import type { Growth } from "./plants.ts"; import type { Ground, Pieces } from "./view.ts"; import { heightOn, wayKey, type Under, type Way } from "./ways.ts";
+import * as THREE from "three"; import type { Ask, Opened, Told } from "./builder.ts"; import { heightOn } from "./data.ts"; import { SIDE } from "./facts.ts"; import { deckAt } from "./street.ts"; import { REGION as R } from "./rules.ts"; import { crown, halfOf } from "./tunnel.ts"; import type { Growth } from "./plants.ts"; import type { Ground, Pieces } from "./view.ts"; import { heightOn as wayHeight, wayKey, type Under, type Way } from "./ways.ts";
 /** Metres: squares nearer than this are wanted; a little further they may go, so that standing on the line changes nothing. */
 const REACH = 1000, SLACK = 100;
 /** Seconds ahead a visitor's way is looked at: what is asked for now must stand when they come. */
@@ -19,6 +19,16 @@ export class Country {
   readonly ways = new Map<string, Way>();
   /** Told of the roads a square brings that were not known before. */
   onWays?: (fresh: Way[]) => void;
+  /** The tunnels that are drawn, each with its box in whole centimetres and its tube's half width and height in metres (./tunnel.ts). */
+  private tubes: { w: Way; box: [number, number, number, number]; half: number; top: number }[] = [];
+  /** Whether a point of the scene lies inside a drawn tunnel's tube: between its walls and its ends, from half a metre under its floor to half a metre over its vault. */
+  inTube(p: { x: number; y: number; z: number }) {
+    const [e, n] = this.out(p.x, p.z), E = e * 100, N = n * 100;
+    for (const { w, box, half, top } of this.tubes) { if (E < box[0] || E > box[1] || N < box[2] || N > box[3]) continue; const l = w.line; let run = 0;
+      for (let k = 2; k < l.length; k += 2) { const ax = l[k - 2]!, ay = l[k - 1]!, dx = l[k]! - ax, dy = l[k + 1]! - ay, len = Math.hypot(dx, dy), u = len ? ((E - ax) * dx + (N - ay) * dy) / (len * len) : -1;
+        if (u >= 0 && u <= 1 && Math.abs((E - ax) * dy - (N - ay) * dx) / len <= half * 100) { const f = wayHeight(w, (run + u * len) / 100, undefined, this.under); if (f !== undefined && p.y > f - .5 && p.y < f + top + .5) return true; } run += len; } }
+    return false;
+  }
   /** `middle`: the square whose middle is the scene's. */
   constructor(private readonly scene: THREE.Scene, private readonly ask: (m: Ask) => void, private readonly pieces: Pieces, private readonly growth: Growth, private readonly wet: THREE.Material, private middle: [number, number], /** For a test: every square lies this part of one aside. */ private readonly aside = 0) {}
   /** From the national grid into the scene, and back. */
@@ -36,9 +46,9 @@ export class Country {
     for (const d of t.told.decks) for (let k = 1; k < d.line.length; k++) { const a = d.line[k - 1]!, b = d.line[k]!, dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), u = ((px - a[0]) * dx + (pz - a[1]) * dz) / (l || 1), off = Math.abs((px - a[0]) * dz - (pz - a[1]) * dx) / (l || 1); if (u < 0 || u > l || off > d.half) continue; yield { h: deckAt(d, d.run[k - 1]! + u, d.run.at(-1)!), off }; }
   }
   /** Read on the national grid, for a road's height. */
-  private readonly under: Under = { stand: (e, n, feet) => this.stand(...this.into(e, n), feet), ground: (e, n) => this.height(...this.into(e, n)), deck: (e, n) => { let best: { h: number; off: number } | undefined; for (const d of this.decks(...this.into(e, n))) if (!best || d.off < best.off) best = d; return best?.h; } };
+  private readonly under: Under = { stand: (e, n, feet) => this.stand(...this.into(e, n), feet), ground: (e, n) => this.height(...this.into(e, n)), deck: (e, n) => { let best: { h: number; off: number } | undefined; for (const d of this.decks(...this.into(e, n))) if (!best || d.off < best.off) best = d; return best?.h; }, kerb: R.kerb.high };
   /** Metres above the sea of whoever is on a road, `along` metres of the national grid from its first point; `now`: their height a moment ago. Undefined where its square is not read yet. */
-  onRoad(id: number, from: number, along: number, now?: number) { const w = this.ways.get(wayKey({ id, from })); return w && heightOn(w, along, now, this.under); }
+  onRoad(id: number, from: number, along: number, now?: number) { const w = this.ways.get(wayKey({ id, from })); return w && wayHeight(w, along, now, this.under); }
   /** Off the road: the ground, or a deck no more than a step above `now`, at a place on the national grid. */
   ground(e: number, n: number, now: number) { return this.stand(...this.into(e, n), now); }
   /** The surface of the water at a place, metres above the sea, or undefined on dry land. */
@@ -54,7 +64,7 @@ export class Country {
   hear(m: Told) { if ("failed" in m) this.failed = m.failed; else if ("piece" in m) this.pieces.take(m.piece, m.i, m.j); else this.take(m.opened); }
   private take(o: Opened) {
     const key = o.i + "/" + o.j, t = this.tiles.get(key); if (!t) return; const { wide } = o, mid = new THREE.Vector2(...this.into((o.i + .5) * SIDE, (o.j + .5) * SIDE)), size = wide.n * wide.step, map = (d: Uint16Array | Uint8Array, n: number, type: THREE.TextureDataType, mip: boolean) => { const x = Object.assign(new THREE.DataTexture(d as Uint8Array<ArrayBuffer>, n, n, THREE.RGBAFormat, type), { minFilter: mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: mip, anisotropy: mip ? 4 : 1, needsUpdate: true }); t.end.push(() => x.dispose()); return x; };
-    const fresh = o.ways.filter((w) => !this.ways.has(wayKey(w))); for (const w of fresh) this.ways.set(wayKey(w), w); if (fresh.length) this.onWays?.(fresh);
+    const fresh = o.ways.filter((w) => !this.ways.has(wayKey(w))); for (const w of fresh) { this.ways.set(wayKey(w), w); if (w.tunnel && !w.closed) { const half = halfOf(w.kind), m = half * 100 + 100; let box: [number, number, number, number] = [Infinity, -Infinity, Infinity, -Infinity]; for (let k = 0; k < w.line.length; k += 2) box = [Math.min(box[0], w.line[k]! - m), Math.max(box[1], w.line[k]! + m), Math.min(box[2], w.line[k + 1]! - m), Math.max(box[3], w.line[k + 1]! + m)]; this.tubes.push({ w, box, half, top: crown(half) }); } } if (fresh.length) this.onWays?.(fresh);
     t.told = o; t.came = performance.now(); this.times.push(o.ms); t.ground = { i: o.i, j: o.j, mid, at: new THREE.Vector3(0, 0, size), wide: map(wide.data, wide.n, THREE.HalfFloatType, false), relief: map(o.relief, SIDE, THREE.UnsignedByteType, true) }; this.lay(t); this.pieces.add(t.ground); this.growth.add(key, o, mid.x, mid.y);
     if (o.water.idx.length) { const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(o.water.pos, 3)).setIndex(new THREE.BufferAttribute(o.water.idx, 1)); g.computeVertexNormals(); const m = new THREE.Mesh(g, this.wet); m.position.set(mid.x, 0, mid.y); m.name = key; this.scene.add(m); t.end.push(() => { this.scene.remove(m); g.dispose(); }); }
   }
