@@ -59,8 +59,7 @@ function meet(from: Body, to: Body, d: Vec3): { after: number; at: Vec3; points:
 /** `order`: which parts move, and which way; all of them out, without it. A job (shared/job.ts) has an order of its own, there and back. */
 export function ways(buildDir: string, asset: string, order?: readonly { node: string; back: boolean }[]): { steps: ManifestWay[]; meetings: Meeting[] } {
   // taken apart as the component's own page shows it, in a job too: a joint with `shown` stands there (a door stored shut stands open)
-  const { manifest, world } = scene(buildDir, asset), all = (manifest.ways ?? []) as ManifestWay[], meetings: Meeting[] = [];
-  const rest = world(Object.fromEntries((manifest.joints as { id: string; shown?: number }[]).flatMap((j) => j.shown === undefined ? [] : [[j.id, j.shown]])));
+  const { manifest, shown } = scene(buildDir, asset), all = (manifest.ways ?? []) as ManifestWay[], meetings: Meeting[] = [], rest = shown();
   const steps = order ? order.map(({ node, back }) => { const w = all.find((x) => x.node === node)!; return back ? { ...w, moves: w.moves.map((d) => mul(d, -1)).reverse() } : w; }) : all;
   const above = new Map<string, string | null>([...manifest.components, ...manifest.surfaces].map((c: { id: string; parent: string | null }) => [c.id, c.parent]));
   const bodies = new Map<string, Body>([...rest].map(([id, { part }]) => [id, { id, tris: part.tris, min: part.min, max: part.max }]));

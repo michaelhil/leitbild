@@ -249,7 +249,7 @@ value of its own, and stands wherever the joint it names takes it, in every pict
 A follower may lead another; a circle is refused.
 The stored pose is what a scene gets when it moves nothing, so a door is stored shut. Where the component's own page should first show it
 otherwise (doors open, to show what is behind them), the joint says `shown`, within its limits and not on a ball joint or a follower: the
-page, its gallery picture and the checks of the ways out (`[ways]`) and of its jobs use it; scenes and everything else use the stored pose.
+page, its gallery picture and the checks of the ways out (`[ways]`) and of its jobs, and what a person at work sees and reaches (`[work]`), use it; scenes and everything else use the stored pose.
 
 `says = ["Shut", "Open"]`: what a joint's lower and upper end are called on the page; without it a few words are guessed from the joint's name.
 

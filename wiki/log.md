@@ -3661,7 +3661,7 @@ architecture study, in one release ([D-61](20-decisions/decision-log.md#d-61)'s 
   when lit; the tail lamps light with the headlamps (a 103rd draw); a third brake lamp above the rear doors; one signal for the
   eight blue lamps; the steering wheel's lean and size accepted; the light version shown from about 40 m on. The doors are
   stored shut, so that a scene that does not move them has them shut; a joint may now say `shown`, where the component's own
-  page, its gallery picture and the check of the ways out first put it (asset contract), and the ambulance's doors are shown open.
+  page, its gallery picture, the checks of the ways out and of jobs, and what a person at work sees and reaches first put it (asset contract), and the ambulance's doors are shown open. The full check before release found what see and reach still read from the stored pose: a shut rear door hid the oxygen cylinder; it reads the shown pose now.
 - **Not built:** how a blue lamp flashes; it belongs to the ride-along step.
 - **Review:** five rounds by a fresh independent reviewer; round 5 accepted it with minor fixes (51 of 53 parts as they are,
   none rejected). What is left is looks, listed on the page for later.
