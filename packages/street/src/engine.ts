@@ -4,7 +4,7 @@
 // scene, no page and no vehicle by name, and takes nothing from them: the contract's types are written out here.
 import type { XY } from "./geo.ts";
 import type { Roads } from "./roads.ts";
-import { TICK, traffic, type Conditions, type Fact, type Traffic } from "./traffic.ts";
+import { TICK, traffic, type Ahead, type Conditions, type Fact, type Traffic } from "./traffic.ts";
 
 /** Metres east and north of the scene's anchor; heading in radians, 0 east, to the left. */
 export interface At { east: number; north: number; yaw: number }
@@ -27,6 +27,7 @@ export interface Stepper {
   step(inputs: readonly Input[], others: readonly Box[]): Out;
   /** A thing it plays was put somewhere (there it stands until it is told to go), or taken away; why it cannot be, if so. */ edited(thing: Played | { id: string; removed: true }): string | undefined;
   kept(): Uint8Array;
+  /** What a vehicle's driver sees ahead: its way, what the road allows, its set speed, the side chosen. */ ahead(id: string): Ahead | undefined;
 }
 
 const point = (v: unknown): XY | undefined => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isFinite(n)) ? [v[0] as number, v[1] as number] : undefined;
@@ -38,6 +39,8 @@ const WORDS: Record<string, Word & { does(T: Traffic, thing: string, say: Said):
   stop: { label: "Stop and stand", with: { ahead: "so many metres on; left out: as soon as it can" }, does: (T, id, w) => T.hold(id, Number.isFinite(w.ahead) ? w.ahead as number : 0) },
   go: { label: "Go on", with: {}, does: (T, id) => T.go(id) },
   "turn-round": { label: "Turn round on the spot", with: {}, does: (T, id) => T.turnRound(id) },
+  speed: { label: "Keep a speed", with: { kmh: "km/h, or road: as the road allows; left out: none (a vehicle a person drives without a goal then stands)" }, does: (T, id, w) => T.speed(id, w.kmh === undefined ? undefined : w.kmh as number | "road") },
+  turn: { label: "Take the next road on a side", with: { side: "left or right; left out: taken back" }, does: (T, id, w) => T.turn(id, w.side as "left" | "right" | undefined) },
   close: { label: "Close a road", with: { at: "a point on it, east and north, m", why: "said to whoever must go round" }, does: (T, _, w) => atRoad(T, w.at, (r) => T.close(r, typeof w.why === "string" ? w.why : undefined)) },
   open: { label: "Open a road again", with: { at: "a point on it, east and north, m" }, does: (T, _, w) => atRoad(T, w.at, (r) => T.open(r)) },
 };
@@ -70,6 +73,7 @@ export const street = {
       },
       edited: (p) => "removed" in p ? T.remove(p.id) : put(p),
       kept: () => new TextEncoder().encode(T.kept()),
+      ahead: (id) => T.ahead(id),
     };
   },
 };

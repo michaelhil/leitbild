@@ -124,10 +124,10 @@ test("a unit on scene stands at the road's edge, and the traffic passes it", () 
   expect(u.arrived).toBeDefined(); expect(u.lat).toBeGreaterThan(1.5); expect(worst).toBeLessThan(30); expect(T.stats.touches).toBe(0);
 });
 
-test("held by hand: off the road on levers, put back on the nearest road going its way, then on to where it was sent", () => {
+test("held by hand: off the road on levers; let go, it steers itself back onto the nearest road going its way, then on to where it was sent", () => {
   const T = traffic({ roads: line(), seed: "x", cars: 0 }), u = unit(T, "u", [-250, -1.7]); T.send("u", [250, 0]); run(T, 5);
   T.levers("u", { steer: 0.1, go: 0.5 }); run(T, 2); T.levers("u", { steer: -0.1, go: 0 }); run(T, 2);
-  expect(u.free).toBeDefined(); expect(T.levers("u")).toBeUndefined(); expect(u.free).toBeUndefined();
+  expect(u.free).toBeDefined(); expect(T.levers("u")).toBeUndefined(); run(T, 10); expect(u.free).toBeUndefined();
   run(T, 90); expect(u.arrived).toBeDefined(); expect(u.x).toBeGreaterThan(200);
 });
 
@@ -179,7 +179,7 @@ test("given back with nowhere to go, it stands at the road's edge and the traffi
   const watch = () => T.cars.forEach((c, k) => { if (c === u) return; still[k] = c.v < 0.05 ? still[k]! + 0.1 : 0; worst = Math.max(worst, still[k]!); });
   T.levers("u", { steer: 0, go: 1 }); run(T, 5, watch); expect(T.levers("u")).toBeUndefined(); run(T, 60, watch);
   expect(u.v).toBe(0); expect(u.lat).toBeGreaterThan(1.5); expect(T.facts.some((f) => f.what === "arrived")).toBe(false);
-  T.levers("u", { steer: 0, go: 0 }); expect(u.free).toBeDefined(); run(T, 300, watch); expect(u.lat).toBeGreaterThan(1.2);
+  T.levers("u", { steer: -0.2, go: 0 }); expect(u.free).toBeDefined(); run(T, 300, watch); expect(u.lat).toBeGreaterThan(1.2);
   expect(worst).toBeLessThan(30); expect(T.stats.touches).toBe(0);
 });
 
