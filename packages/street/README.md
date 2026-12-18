@@ -26,16 +26,22 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
     component. Nobody drives past the end of the way it knows;
   - with blue lights it goes first wherever it meets others (except one waiting in the queue behind them), and whoever is ahead of it,
     or coming the other way on the same road, makes way: on a road it pulls over and stops, in a junction it drives on slowly;
-  - `hold` and `go`; `wander`; `turnRound`; `close` and `open` a road (everybody who would drive into it gets a way round, and
-    whoever is on it drives off it; with no way round, a unit stands before it and says why, and goes on to the place it was sent to
-    when the road opens; a car turns round); `release`, `levers` and `capture` for a vehicle held by hand. Commands are for units
-    only;
+  - `hold` and `go`; `turnRound`; `close` and `open` a road (everybody who would drive into it gets a way round, and whoever is on
+    it drives off it; with no way round, a unit stands before it and says why, and goes on to the place it was sent to when the road
+    opens; a car turns round); `levers` take a unit off the road into the hands of whoever holds it, and without levers it is put back
+    and drives on to where it was sent, or stands. Commands are for units only;
+  - `others`: what else moves on the road (a vehicle of another engine, somebody walking); everybody keeps clear of it;
+  - `kept`: how the whole drive stands, as text. Begun from it on the same roads, it goes on to the last digit as if it had never
+    stopped; `test/engine.test.ts` keeps and begins a busy drive again every ten seconds and compares;
   - what happens to a unit (a route and why, arrived, blocked, turned) is a fact in `facts`, and `left` says what is left of its way.
   A refused command returns its reason.
+- `engine.ts`: the street as one engine of a playing scene. The scene begins it (roads, seed, number of cars, its things, or how it
+  stood), steps it ten times a second with what was said and where everything else is, and gets back a row for every vehicle, what was
+  born and ended, what happened, and an answer to every word (taken, or refused and why). It plays things of the role `road-vehicle`.
 - `chance.ts`: every draw is a hash of the seed and the draw's own keys, so the same setup always gives the same drive, and the order
   cars are kept in changes nothing.
 
-Not here yet: the engine surface a scene steps (tiles that fill and drop, the record), traffic lights, walkers, stop signs as a full
+Not here yet: roads that come in squares, and wake and sleep by distance; traffic lights, walkers, stop signs as a full
 stop (they count as give way). Known: where two roads meet at a very narrow angle their lanes can lie side by side before the node
 with no meeting place between them (one leads into the other), and cars there can touch (seen at one place in Aurland).
 

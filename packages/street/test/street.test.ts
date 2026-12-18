@@ -89,7 +89,7 @@ test("a car standing at the line of its next places holds none it has passed (Au
   const R = await place("aurland"), T = traffic({ roads: R, seed: "23", cars: 60 }); let bad = 0, standing = 0;
   for (let i = 0; i < 6000; i++) {
     T.step();
-    for (const c of T.cars) if (c.v < 0.05 && c.base - c.s < HALF + 1.5) { standing++; if (c.held.some((h) => h.chain.start < c.s)) bad++; }
+    for (const c of T.cars) if (c.v < 0.05 && c.base - c.s < HALF + 1.5) { standing++; if (c.held.some((h) => h.start < c.s)) bad++; }
   }
   expect(standing).toBeGreaterThan(0); expect(bad).toBe(0);
 });

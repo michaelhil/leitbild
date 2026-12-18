@@ -63,8 +63,8 @@ test("the same beginning and the same commands give the same drive, whatever ord
 
 test("unknown names and impossible commands give a reason, never a crash", () => {
   const T = traffic({ roads: line(), seed: "x", cars: 0 }); unit(T, "u", [-200, -1.7]);
-  expect(T.send("nobody", [100, 0])).toContain("no vehicle"); expect(T.unit("u", [0, 0])).toContain("already");
-  expect(T.levers("u", 0, 1)).toContain("not held"); expect(traffic({ roads: line(), seed: "x", cars: 2 }).send("car0", [0, 0])).toContain("not a unit"); expect(T.turnRound("nobody")).toContain("no vehicle");
+  expect(T.send("nobody", [100, 0])).toContain("no vehicle"); expect(T.unit("u", [200, 1.7], undefined, Math.PI)).toMatchObject({ id: "u" }); expect(T.cars).toHaveLength(1); expect(T.car("u")!.x).toBeGreaterThan(150);
+  expect(traffic({ roads: line(), seed: "x", cars: 2 }).send("car0", [0, 0])).toContain("not a unit"); expect(T.turnRound("nobody")).toContain("no vehicle");
 });
 
 test("a unit told to stand stands there, and keeps that place on the road when given the same way again", () => {
@@ -126,8 +126,8 @@ test("a unit on scene stands at the road's edge, and the traffic passes it", () 
 
 test("held by hand: off the road on levers, put back on the nearest road going its way, then on to where it was sent", () => {
   const T = traffic({ roads: line(), seed: "x", cars: 0 }), u = unit(T, "u", [-250, -1.7]); T.send("u", [250, 0]); run(T, 5);
-  expect(T.release("u")).toBeUndefined(); T.levers("u", 0.1, 0.5); run(T, 2); T.levers("u", -0.1, 0); run(T, 2);
-  expect(u.free).toBeDefined(); expect(T.capture("u")).toBeUndefined(); expect(u.free).toBeUndefined();
+  T.levers("u", { steer: 0.1, go: 0.5 }); run(T, 2); T.levers("u", { steer: -0.1, go: 0 }); run(T, 2);
+  expect(u.free).toBeDefined(); expect(T.levers("u")).toBeUndefined(); expect(u.free).toBeUndefined();
   run(T, 90); expect(u.arrived).toBeDefined(); expect(u.x).toBeGreaterThan(200);
 });
 
@@ -172,4 +172,19 @@ test("blue lights that cannot pass the car that made way for them (a one-way lan
   for (const [k, e] of [-185, -175, -165].entries()) { const o = T.unit(`o${k}`, [e, 4], POLICE, Math.PI); if (typeof o === "string") throw new Error(o); T.send(`o${k}`, [-290, 4]); T.hold(`o${k}`); }
   T.send("c", [150, 0]); T.send("u", [250, 0], { blue: true }); let worst = 0, still = 0; run(T, 90, () => { still = u.v < 0.05 && u.arrived === undefined ? still + 0.1 : 0; worst = Math.max(worst, still); });
   expect(u.arrived).toBeDefined(); expect(worst).toBeLessThan(15); expect(T.stats.touches).toBe(0);
+});
+
+test("given back with nowhere to go, it stands at the road's edge and the traffic passes; parked by hand at the edge, it is passed too", () => {
+  const T = traffic({ roads: line(), seed: "x", cars: 6 }), u = unit(T, "u", [-250, -1.7]), still = new Float64Array(T.cars.length); let worst = 0;
+  const watch = () => T.cars.forEach((c, k) => { if (c === u) return; still[k] = c.v < 0.05 ? still[k]! + 0.1 : 0; worst = Math.max(worst, still[k]!); });
+  T.levers("u", { steer: 0, go: 1 }); run(T, 5, watch); expect(T.levers("u")).toBeUndefined(); run(T, 60, watch);
+  expect(u.v).toBe(0); expect(u.lat).toBeGreaterThan(1.5); expect(T.facts.some((f) => f.what === "arrived")).toBe(false);
+  T.levers("u", { steer: 0, go: 0 }); expect(u.free).toBeDefined(); run(T, 300, watch); expect(u.lat).toBeGreaterThan(1.2);
+  expect(worst).toBeLessThan(30); expect(T.stats.touches).toBe(0);
+});
+
+test("turned round with nowhere to go, it stands on the other side; nothing is said but that it turned", () => {
+  const T = traffic({ roads: line(), seed: "x", cars: 0 }), u = unit(T, "u", [-250, -1.7]), x = u.x; run(T, 5); expect(T.turnRound("u")).toBeUndefined(); run(T, 60);
+  expect(Math.cos(u.h)).toBeLessThan(-0.9); expect(Math.abs(u.x - x)).toBeLessThan(5); expect(u.y).toBeGreaterThan(0); expect(u.lat).toBeGreaterThan(1.5); expect(T.facts.map((f) => f.what)).toEqual(["turned"]);
+  T.send("u", [-100, 1.7]); run(T, 60); const there = u.x; expect(T.turnRound("u")).toBeUndefined(); run(T, 60); expect(Math.abs(u.x - there)).toBeLessThan(5); expect(u.blocked).toBeUndefined();
 });

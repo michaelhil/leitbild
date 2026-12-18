@@ -1,0 +1,75 @@
+// The street as one engine of a playing scene: the scene begins it, steps it ten times a second, gives it what people, agents and
+// scripts say, and gets back where everything is, what was born and ended, what happened, and an answer to every word. It moves the
+// things of one role, vehicles on roads, and its own background cars; what else moves in the scene it is told as boxes. It knows no
+// scene, no page and no vehicle by name, and takes nothing from them: the contract's types are written out here.
+import type { XY } from "./geo.ts";
+import type { Roads } from "./roads.ts";
+import { TICK, traffic, type Conditions, type Fact, type Traffic } from "./traffic.ts";
+
+/** Metres east and north of the scene's anchor; heading in radians, 0 east, to the left. */
+export interface At { east: number; north: number; yaw: number }
+/** A number of a thing's state, as a page shows it. `lamps`: the lamp group it lights. */
+export interface Reading { id: string; label: string; unit: string; from: number; to: number; lamps?: string }
+/** A thing the scene gives it to play, with the facts of its component it needs. */
+export interface Played { id: string; at: At; /** m */ length: number; /** m/s */ top?: number }
+/** Anything else in the scene, as last written. */
+export interface Box { at: At; /** m */ long: number; /** m/s */ speed: number }
+/** What is said at a step: a word with its values, or levers (`null`: nobody holds them any more). `key` comes back with the answer. */
+export interface Input { thing?: string; word?: string; with?: Readonly<Record<string, unknown>>; levers?: { steer: number; go: number } | null; key?: string }
+/** Taken, or refused and why. */
+export interface Answer { key?: string; thing?: string; word?: string; refused?: string }
+/** One thing's row: its id, where it is, and its readings in the order they are declared. */
+export type Row = [id: string, at: At, readings: number[]];
+export interface Out { rows: Row[]; born: string[]; ended: string[]; facts: Fact[]; answers: Answer[] }
+export interface Word { label: string; /** Its values and what they are. */ with: Readonly<Record<string, string>> }
+export interface Begin { roads: Roads; seed: string; cars: number; conditions?: Conditions; things: readonly Played[]; /** How it stood (`Stepper.kept`): it goes on from there. */ kept?: Uint8Array }
+export interface Stepper {
+  step(inputs: readonly Input[], others: readonly Box[]): Out;
+  /** A thing it plays was put somewhere (there it stands until it is told to go), or taken away; why it cannot be, if so. */ edited(thing: Played | { id: string; removed: true }): string | undefined;
+  kept(): Uint8Array;
+}
+
+const point = (v: unknown): XY | undefined => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isFinite(n)) ? [v[0] as number, v[1] as number] : undefined;
+const atRoad = (T: Traffic, v: unknown, then: (road: number) => void) => { const p = point(v), road = p && T.roadAt(p); if (road === undefined) return p ? "no road within 15 m" : "which road? `at` is a point on it"; then(road); return undefined; };
+type Said = Readonly<Record<string, unknown>>;
+/** Every word, what it needs, and what it does: undefined, or why not. */
+const WORDS: Record<string, Word & { does(T: Traffic, thing: string, say: Said): string | undefined }> = {
+  send: { label: "Drive to a place", with: { to: "east and north, m", blue: "with blue lights, true or false" }, does: (T, id, w) => { const to = point(w.to); return to ? T.send(id, to, { blue: w.blue === true }) : "where to? `to` is a point"; } },
+  stop: { label: "Stop and stand", with: { ahead: "so many metres on; left out: as soon as it can" }, does: (T, id, w) => T.hold(id, Number.isFinite(w.ahead) ? w.ahead as number : 0) },
+  go: { label: "Go on", with: {}, does: (T, id) => T.go(id) },
+  "turn-round": { label: "Turn round on the spot", with: {}, does: (T, id) => T.turnRound(id) },
+  close: { label: "Close a road", with: { at: "a point on it, east and north, m", why: "said to whoever must go round" }, does: (T, _, w) => atRoad(T, w.at, (r) => T.close(r, typeof w.why === "string" ? w.why : undefined)) },
+  open: { label: "Open a road again", with: { at: "a point on it, east and north, m" }, does: (T, _, w) => atRoad(T, w.at, (r) => T.open(r)) },
+};
+
+export const street = {
+  id: "street", version: "1", step: TICK,
+  /** m: how far from an eye its things are drawn. */ reach: 300,
+  plays: { "road-vehicle": { as: "vehicle", readings: [
+    { id: "speed", label: "Speed", unit: "m/s", from: 0, to: 60 },
+    { id: "blue", label: "Blue lights", unit: "", from: 0, to: 1, lamps: "blue" },
+    { id: "level", label: "On a bridge (1) or in a tunnel (-1)", unit: "", from: -1, to: 1 },
+  ] satisfies Reading[] } },
+  words: WORDS as Readonly<Record<string, Word>>,
+  begin({ kept, things, ...setup }: Begin): Stepper {
+    const T = traffic({ ...setup, ...(kept ? { kept: new TextDecoder().decode(kept) } : {}) });
+    let born = kept ? [] : T.cars.map((c) => c.id), ended: string[] = [];
+    const put = (p: Played) => { const c = T.unit(p.id, [p.at.east, p.at.north], { len: p.length, ...(p.top === undefined ? {} : { top: p.top }) }, p.at.yaw); return typeof c === "string" ? c : undefined; };
+    if (!kept) for (const p of things) { const no = put(p); if (no) throw new Error(`${p.id}: ${no}`); }
+    const answer = ({ thing, word, levers, key, ...i }: Input): Answer => {
+      const w = word !== undefined && Object.hasOwn(WORDS, word) ? WORDS[word] : undefined;
+      const no = word === undefined ? (thing === undefined || levers === undefined ? "nothing was said" : T.levers(thing, levers ?? undefined)) : w ? w.does(T, thing ?? "", i.with ?? {}) : `there is no word "${word}"`;
+      return { ...(key === undefined ? {} : { key }), ...(thing === undefined ? {} : { thing }), ...(word === undefined ? {} : { word }), ...(no ? { refused: no } : {}) };
+    };
+    return {
+      step(inputs, others) {
+        T.others(others.map((o) => ({ x: o.at.east, y: o.at.north, h: o.at.yaw, half: o.long / 2, v: o.speed })));
+        const answers = inputs.map(answer); T.step();
+        const rows = T.cars.map((c): Row => [c.id, { east: c.x, north: c.y, yaw: c.h }, [c.v, c.blue ? 1 : 0, c.free ? 0 : T.lanes.pieces[c.path[0]!]!.level]]);
+        const out: Out = { rows, born, ended, facts: T.facts.splice(0), answers }; born = []; ended = []; return out;
+      },
+      edited: (p) => "removed" in p ? T.remove(p.id) : put(p),
+      kept: () => new TextEncoder().encode(T.kept()),
+    };
+  },
+};
