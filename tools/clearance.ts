@@ -202,13 +202,15 @@ export function scene(buildDir: string, asset: string) {
     return out;
   };
   const rest = world({});
+  /** The parts as the component's own page shows them: a joint with `shown` stands there (a door stored shut stands open). */
+  const shown = () => world(Object.fromEntries((manifest.joints as { id: string; shown?: number }[]).flatMap((j) => j.shown === undefined ? [] : [[j.id, j.shown]])));
   const measure = (x: Placed, y: Placed, reach = REACH) => { const k = `${x.key}|${y.key}|${reach}`; if (!pairs.has(k)) pairs.set(k, pair(x.part, y.part, reach)); return pairs.get(k)!; };
   /** The joints a pose names for this one: itself, or those it follows, also through others. And where the joints that follow `id` change their pace. */
   const lead = (id: string): string[] => { const f = all.find((j) => j.id === id)?.follows; return f ? [...new Set(leaders(f).flatMap(lead))] : [id]; };
   const bends = (id: string) => [...new Set(all.flatMap((j) => j.follows?.joint === id && j.follows.points.length <= STEPS ? (j.follows.points as number[][]).map((p) => p[0]!) : []))];   // a longer table is a linkage's curve, not a change of pace
   /** Pairs of joints that lead one follower together. */
   const together = [...new Set(all.map((j) => j.follows ? leaders(j.follows) : []).filter((l) => l.length === 2).map((l) => l.join()))].map((l) => l.split(",") as [string, string]);
-  return { manifest, joints, world, rest, measure, lead, bends, together };
+  return { manifest, joints, world, rest, shown, measure, lead, bends, together };
 }
 
 /** The sweep. `limit` overrides a joint's limit at the end `end` (used by the solver); `only` restricts pass 1 to one joint. */

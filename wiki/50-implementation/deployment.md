@@ -47,8 +47,7 @@ the single-station server.
 | `/standards/workstation-screening.md` | Public criteria read by the assessment engine, also rendered in the [standards wiki](../85-standards/workstation-screening.md) |
 | `/wiki/` | Public project documentation |
 
-The public store lives under `/var/lib/synergon/scene-3` (made from `scene-2` at the first start of plan 2b's release:
-[the data folders](#the-data-folders)).
+The public store lives under `/var/lib/synergon/scene-3` ([the data folders](#the-data-folders)).
 It holds the workspaces, projects and scenes, and its `public-library-v1` archive holds
 the editions this release ships, and nothing else. A new edition is verified and installed atomically. A scene names only
 the components and editions of its things and is seen with the library of today; the builds this release does not ship are
@@ -222,18 +221,8 @@ folder when it starts.
 minutes with the check). `bun run deploy --rollback` and the older release folders are gone since 2026-12-02. The stored scenes
 are then seen with the older commit's library, as with any: what it does not have would go from them, so the look at the start
 finds it (`store.selfCheck.loses`) and the deploy goes back.
-**Going back before e9b5b0b** is not possible: the store those releases read, `scene-1`, was deleted on the owner's yes on
-16 December, after `scene-2` was made from it.
-**Going back across plan 2b** (the release whose store is `scene-3`, with several rooms in it): the release before starts on
-`scene-2` as it stands, which plan 2b's release never writes; there is nothing to put back. What was saved while plan 2b's
-release was live is kept only in `scene-3`, and is not seen by the release before: that is the loss window, from the first
-start of plan 2b's release to the switch back. Deploying plan 2b again after that makes `scene-3` afresh from `scene-2` as the
-release before left it, and sets the earlier `scene-3` aside as `scene-3.replaced-<time>`, never deleting it
-([the data folders](#the-data-folders)). Right before the switch `scene-2` is still copied beside itself with the
-administrator's login (`systemctl stop synergon-server`, `cp -a /var/lib/synergon/scene-2 /var/lib/synergon/scene-2.before-2b`,
-start): a second copy, which the way back does not need. Several rooms were first to go out alone, with that copy put back
-by hand on the way back, because a release before refuses to open a scene with several rooms (tried on 16 December 2026);
-they go out with plan 2b instead, so a scene with several rooms is only ever stored in `scene-3`.
+**Going back before a49bb48** (17 December 2026) is not possible: the stores those releases read, `scene-1` and `scene-2`, were
+deleted on the owner's yes, each after the next was made from it.
 
 **When it does not go back by itself.** The failed release's `version.json` `writes` names something that the previous one's
 `reads` does not: a scene saved in between could not be opened there. The deploy says so before the switch, and the failed
@@ -259,39 +248,15 @@ reports a skipped edition, put the release folder right (deploy again) before an
 **One store, named for what it holds** (`server/project-store.ts`): `<data>/scene-3` (`/var/lib/synergon/scene-3`; locally
 `work/synergon-data/scene-3`), scenes in the one form of every program, `arranged` (what is arranged) and `told` (what is said
 beside it), read with the library of today. A store whose files change their kind gets a new name, so `READS` and `WRITES`
-stay empty (the note in `tools/version.ts`). `scene-2` was made on 16 December 2026 by release e9b5b0b from the store before
-it, `scene-1`, with nothing lost; `scene-1` was deleted on the owner's yes the same evening, and the code that read it went
-with the release after.
+stay empty (the note in `tools/version.ts`). `scene-3` was made on 17 December 2026 by release a49bb48 from `scene-2`, and
+that the day before by e9b5b0b from `scene-1`, with nothing lost. Both older stores were deleted on the owner's yes, and the code
+that read them went with the commit after ([the log](../log.md)).
 
-**`scene-3` is made from `scene-2` at the first start of plan 2b's release** (`server/convert-store.ts`; rule (b) of plan 2b,
-[D-61](../20-decisions/decision-log.md#d-61)'s note). Its projects are copied into a stage beside it, and in every scene and
-named version a thing names the release it is (`set.edition` 2 of a desk becomes `is: "desk@2"`), a source of what screens
-show is a part by its own id (`shown.<id>` becomes `<id>`, or the next free id), a room after the first loses its copy of the
-ceiling, and what scene-2 kept beside a scene goes: the copy of its id (`told.scene`), what waited for a removed thing
-(`told.waiting`), what that release could not read (`told.unread`) and the undo steps. The saved assessments of
-`synergon-assessment/1` go. Then the stage is renamed into place. `scene-2` is never written: only its lock is taken, so that
-the release before has stopped. A start cut off half way leaves the stage, which the next start throws away before it makes
-`scene-3` again. A file this release still cannot read is left as it was and counted, and the deploy goes back on it
-(`store.selfCheck.unreadable`). `scene-3/converted.json` holds the counts, which the first start also logs as one line
-(`{"converted": …}`, in the service's journal). After a deploy went back to the release before (which writes `scene-2`
-again), the next start of plan 2b sets `scene-3` aside as `scene-3.replaced-<time>` and makes it afresh; so does another
-release's start after a conversion that left a file unread. `bun server/convert-store.ts --count <data>` counts what the
-conversion would change in `<data>/scene-2`, reading only.
-
-**Plan 2b's release, before the yes** (the conditions of rule (b), work/DEVIATIONS.md):
-1. **The counts**, read only, of everything the conversion drops or rewrites, shown to the owner before the yes: a copy of the
-   live `scene-2` taken with the administrator's read-only login (`ssh <admin> 'sudo tar -C /var/lib/synergon/scene-2 -cf -
-   projects'` unpacked into `<copy>/scene-2`, `<copy>` a folder under `private/`), then `bun server/convert-store.ts --count
-   <copy>`. The first start logs them again.
-2. **The way back, tried**: on that copy, plan 2b's server starts and makes `scene-3`; then the release live today starts on
-   the same data folder, reads `scene-2` (its health: nothing skipped, nothing unreadable, nothing lost), and `scene-2` is the
-   same, byte for byte, as before plan 2b started.
-3. **The room for it**: `sudo du -sh /var/lib/synergon/scene-2; df -h /var/lib/synergon`; the start makes a second copy of
-   the projects beside the first.
-4. On the day: `scene-2` copied beside itself as `scene-2.before-2b` ([going back](#rolling-back)), the owner's two-minute
-   notice, then `bun run deploy --prepared`. The loss window is stated in the log entry.
-5. `scene-2` and its copy are deleted later, on the owner's yes; `server/convert-store.ts` goes in the commit after that, as
-   the converter of `scene-1` did (1c5f619).
+**A release that needs a new store** does what these two did: the first start makes the new folder from the one before, which it
+never writes, so the release before can start again on its own store; a file it cannot read is left, counted, and the deploy goes
+back. Before the yes, the owner sees the counts of what goes, read from a copy of the live store, and the way back is tried on that
+copy, every file compared (names with spaces too). Right before the switch the old store is copied beside itself with the
+administrator's login, at a quiet moment.
 
 **The deploy reads it.** The health says `data: "scene-3"`; `store.selfCheck.loses` (a saved scene that this release would
 take something from) fails the deploy and the link goes back, with no way past: put the library right, and deploy again.
@@ -299,9 +264,7 @@ take something from) fails the deploy and the link goes back, with no way past: 
 
 ### Left on purpose
 
-On the server, beside `scene-3`, and read by nothing since 16 December: `<data>/workspaces/` and `workspaces.sqlite` (the
-single-station product of November), `<data>/store-facts.json`, `<data>/secret` and `scene-2/converted.json`; and `scene-2`
-itself, read by nothing since plan 2b's release but the release before it. They go on the owner's yes.
+Nothing. On the server `/var/lib/synergon` holds `scene-3` alone (looked at on 18 December 2026, after `scene-2` and its copy were deleted).
 
 ## Live screen content in a release
 

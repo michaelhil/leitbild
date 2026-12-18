@@ -10,6 +10,7 @@ import type { SceneView } from "../../shared/scene-view.ts";
 import { PAD_STRANGE, watchPad, type Pad } from "./gamepad.ts";
 import { isPhone } from "./room-content.ts";
 import { clothingCredit } from "./room-credits.ts";
+import { headsetOffers } from "./headset-offer.ts";
 
 type Args = Record<string, unknown>;
 type View = ReturnType<typeof mountRoomView>;
@@ -40,6 +41,8 @@ const symbols = {
   cable: "M14 3v3m4-3v3 M12 6h8v2.5a4 4 0 0 1-8 0z M16 12.5v1.5c0 4.5-3 5-6 5s-6 .5-6 3",
   design: "M3.5 6.5l2 2 3.5-3.5 M12 7h8.5 M3.5 13.5l2 2 3.5-3.5 M12 14h8.5 M4 20h4 M12 20h8.5",
   close: "M5 5l14 14M19 5 5 19",
+  headset: "M3 8h18v8h-6l-1.5-2h-3L9 16H3z M7 8V6h10v2",
+  mixed: "M3 7V3h4 M17 3h4v4 M21 17v4h-4 M7 21H3v-4 M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z M7.5 9.5 12 12l4.5-2.5 M12 12v5",
 };
 function toolButton(label: string, glyph: keyof typeof symbols, run: () => void) {
   const button = h("button", "rm-button rm-icon-action rw-tool");
@@ -295,6 +298,11 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
   designButton.setAttribute("aria-pressed", "false");
   if (readLayersLink(location.hash).includes(DESIGN)) showDesign(true);
   camera.append(...(o.leading ?? []), viewMenu, lamp, cablingButton, designButton, eye, reset);
+  // The headset (headset-offer.ts): offered only where the browser has one; seated in the operator's eye while that is the view.
+  void headsetOffers().then((all) => reset.before(...all.map((o) => toolButton(o.label + ": " + o.title.toLowerCase(), o.mode === "vr" ? "headset" : "mixed", () => {
+    close();
+    void o.show(view.headsetHost).catch(report);
+  }))));
   for (const b of [viewMenu, trace, cog]) b.setAttribute("aria-expanded", "false");
   /** The person whose eyes the operator's view takes: the one seated at the focused or selected station, else the first seated, in the room's order. */
   function eyePerson(scene: SceneView) {

@@ -2,7 +2,7 @@
 title: Next steps
 tldr: What to do next, in priority order and by whom: platform step 1 is live (2026-11-24) and the owner tries it; then a tape session with four questions for the owner, a planted-error test of the reviewer, the Skill on a second object, small fixes, other rig configurations, the assessment and simulator phases, and routine maintenance.
 status: living
-updated: 2026-12-01
+updated: 2026-12-17
 tags: [next-steps, planning, open-questions]
 ---
 
@@ -10,6 +10,7 @@ tags: [next-steps, planning, open-questions]
 
 ## TL;DR
 
+- **Scenery for anywhere in Norway** (investigated 2026-12-16 and 17, not built): what waits for the owner is under [waiting for decisions](../79-geo-data/overview.md#waiting-for-decisions); eighteen improvements are in [ideas for later](../79-geo-data/future-improvements.md).
 - **The component library programme** (approved 2026-12-09): one library shared with Leitbild, and a clean house in ten steps; step 0 awaits the owner's review of both commits, then step 1 ([the programme](../30-plan/component-library-plan.md)).
 - **After the control-room demo** (live since 2026-12-01): three open steps, the largest of them seating a person in the task chair (started on 2026-12-01, not built); then an outline editor in the room panel and an independent review of the three concept assets ([below](#after-the-control-room-demo-2026-12-01)).
 - **Platform step 1 first** ([the platform plan](../30-plan/platform-plan.md)): it is built on the branch `platform-step1-main` and passes every check. It is live on mightwork.ai since 2026-11-24: the host was set up and the merge deployed, both with the owner's yes, and the two-browser check on the live site passed. What remains: the result of the ten-minute idle test, the owner trying it, and the re-forecast of the later steps ([below](#0-platform-step-1-the-rollout-and-after)). The public site gets it without the manikin ([D-44](../20-decisions/decision-log.md#d-44)).

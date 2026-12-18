@@ -12,7 +12,6 @@ import { newRoom, parseRoom, recordOf, RoomError, roomCommand, storedRecord, typ
 import { hasRole } from "../shared/room.ts";
 import { NEXT_DOOR_DEPTH, openingLabel } from "../shared/room-shape.ts";
 import { unwritten, viewOf, written, type SceneDoc } from "./test-stored.ts";
-import { inScene3 } from "./convert-store.ts";
 import { createViewingCheck } from "./assess.ts";
 import { bindScene } from "../shared/assessment.ts";
 
@@ -236,14 +235,10 @@ describe("a scene without a room", () => {
   });
 });
 
-describe("a store of part 1 opens, made into this release's", () => {
-  test("the demo as part 1's converter wrote it, made into scene-3: its walls keep their ids, it is written back the same; only new walls get ids of their own", () => {
-    // server/fixtures/scene-part1-demo.json: the demo's scene file as release e9b5b0b (part 1) wrote it when it made its
-    // store from the one before; plan 2b's first start makes it into this release's store (server/convert-store.ts), which
-    // takes out only the copy of its name part 1 kept in told (the name is arranged.id), and the store reads its record so
-    const file = JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "scene-part1-demo.json"), "utf8"));
-    const { scene: copy, ...told } = file.record.told, made = { ...file.record, ...inScene3(file.record.arranged, file.record.told) };
-    expect([copy, made]).toEqual([file.record.arranged.id, { ...file.record, told }]);
+describe("a stored scene keeps its walls' ids", () => {
+  test("the demo as the store holds it: its walls keep their ids, it is written back the same; only new walls get ids of their own", () => {
+    // server/fixtures/scene-demo.json: the demo's scene file as the store holds it since 17 December 2026
+    const made = JSON.parse(readFileSync(join(import.meta.dir, "fixtures", "scene-demo.json"), "utf8")).record;
     const r = parseRoom(JSON.stringify(made)), n = v(r).rooms[0]!.walls.length;
     expect([n, v(r).rooms.length]).toEqual([8, 1]);
     expect(JSON.parse(storedRecord(r).text)).toEqual(made);

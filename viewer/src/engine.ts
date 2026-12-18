@@ -136,7 +136,7 @@ controls.addEventListener('change', () => {
 export const S = {
   manifest: null as unknown as Manifest, root: null as unknown as THREE.Object3D,
   objects: new Map<string, THREE.Object3D>(), meshes: [] as THREE.Mesh[], items: [] as ManifestComponent[], byId: new Map<string, ManifestComponent>(), children: new Map<string, string[]>(),
-  joints: new Map<string, JointState>(), hidden: new Set<string>(), mode: 'normal', wire: false, frames: false,
+  joints: new Map<string, JointState>(), hidden: new Set<string>(), lit: new Set<string>(), mode: 'normal', wire: false, frames: false,
   cameras: null as Record<string, PhotoCamera> | null, photo: null as (PhotoCamera & { name: string }) | null, overlay: 'none', orthoHalf: 1, view: 'three_quarter' as string | null, aspect: null as number | null, hud: false, legend: false,
   shadowDirty: true, outlineDirty: false, helperList: null as THREE.Object3D[] | null,
   /** the operator's view at another sitting eye height (metres above the seat), or null for the median eye point */
@@ -265,6 +265,9 @@ function applyMaterials() {
     if (S.mode === 'plain' && mat.userData?.optional_texture) { const o = mat as THREE.MeshStandardMaterial; mat = variant(o, 'plain', () => { const c = o.clone(); c.map = null; c.color.multiplyScalar(Number(o.userData.texture_gain ?? 1)); return c; }); }
     if (S.mode === 'ids') mat = flat('id', id, idColor.get(id) ?? new THREE.Color('#888'));
     else if (S.mode === 'class') { const c = it?.class ?? S.byId.get(it?.parent ?? '')?.class ?? 'none'; mat = flat('class', c, CLASS_COLORS[c]); }
+    // a lamp switched on: its own meshes glow in its lit colour (the part's `lit`); a material other parts share is never changed
+    const glow = S.mode === 'normal' || S.mode === 'plain' ? S.lit.has(id) && it?.lit : undefined;
+    if (glow) { const o = mat as THREE.MeshStandardMaterial; mat = variant(o, 'lit' + glow, () => { const c = o.clone(); c.color.setRGB(0, 0, 0); c.emissive = new THREE.Color(glow); c.emissiveIntensity = LAMP_ON; return c; }); }
     const lit = mat as THREE.MeshStandardMaterial;
     if (S.wire) mat = variant(lit, 'wire', () => { const c = lit.clone(); c.wireframe = true; return c; });
     m.material = S.hidden.has(id) ? HIDDEN : mat;
@@ -272,6 +275,9 @@ function applyMaterials() {
   S.shadowDirty = true; S.outlineDirty = true;
   refreshLegend(); invalidate();
 }
+/** How strongly a lamp that is on glows: its lit colour times this. Its lens's own colour goes dark, or the daylight on it would pale the colour (amber
+ *  to peach), and more than this would bleach it under the tone mapping (blue to lavender); enough that it is plainly on by day. */
+const LAMP_ON = 1.6;
 function hide(list: string[]) { for (const id of expand(list)) S.hidden.add(id); applyMaterials(); }
 function showOnly(list: string[]) { const keep = new Set(expand(list)); S.hidden = new Set(S.items.filter((i) => i.triangles > 0 && !keep.has(i.id)).map((i) => i.id)); applyMaterials(); }
 
@@ -353,6 +359,7 @@ function leavePhoto() { if (S.photo) { S.photo = null; S.aspect = null; setOverl
 function operatorDirection() { return S.eyeHeight === null && hooks.operatorEye.some((f) => f()) ? hooks.operatorGaze.map((f) => f()).find((x) => x) ?? null : null; }
 
 function setView(name: string, opts: { ortho?: boolean; fit?: string[] | null; eye?: number | null } = {}) {
+  reach();
   const v = VIEWS[name];
   if (!v) throw new Error(`unknown view '${name}' (${Object.keys(VIEWS).join(', ')})`);
   leavePhoto(); S.view = name;
@@ -392,10 +399,18 @@ function setView(name: string, opts: { ortho?: boolean; fit?: string[] | null; e
   }
   controls.target.copy(target); controls.update(); invalidate(); emit('view');
 }
+/** The orbit's reach and the perspective camera's depth range: as always, or for a camera `d` metres from what it looks at when that is farther
+ *  than the orbit reaches (an explicit camera far away: the controls used to pull it in to LIMITS.maxDistance, and the far plane cut it off).
+ *  Then the near plane moves out with it, so that depth keeps its precision there. */
+function reach(d = 0) {
+  const far = d > LIMITS.maxDistance;
+  controls.maxDistance = far ? d : LIMITS.maxDistance; persp.near = far ? d / 8 : 0.05; persp.far = far ? d + 60 : 60; persp.updateProjectionMatrix();
+}
+/** A camera exactly where it is told to be, at any distance. */
 function setExplicitCamera(a: number[]) {
   leavePhoto(); useCamera(persp);
   persp.fov = a[6] ?? 35; persp.up.set(0, 1, 0); persp.position.copy(m2w(a.slice(0, 3))); controls.target.copy(m2w(a.slice(3, 6)));
-  persp.updateProjectionMatrix(); controls.update(); S.view = null; invalidate(); emit('view');
+  reach(persp.position.distanceTo(controls.target)); controls.update(); S.view = null; invalidate(); emit('view');
 }
 /** Projection and pose from OpenCV-style intrinsics/extrinsics: x_cam = R · X_model + t, pixels of the upright image. */
 function configurePhotoCamera(cam: THREE.PerspectiveCamera, c: PhotoCamera, near = 0.05, far = 60) {
@@ -600,6 +615,7 @@ function parsePose(v: unknown): Record<string, number | number[]> {
 export async function apply(o: Opts = {}) {
   S.hud = o.hud === true || o.hud === '1'; S.legend = o.legend === true || o.legend === '1';
   S.hidden.clear(); S.wire = o.wire === true || o.wire === '1';
+  S.lit = new Set(o.lit ? expand(list(o.lit)) : []);
   resetJoints();
   layout();
   if (o.cam) await setPhotoCamera(String(o.cam), String(o.overlay ?? 'none'));

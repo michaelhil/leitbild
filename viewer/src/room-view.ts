@@ -4,6 +4,7 @@ import { lastRefill, pictureCounts } from "./lean-pictures.ts";
 import { RoomPlan, type Drawing, type Lighting, type RoomMeasurement, type RoomViewCallbacks } from "./room-plan-renderer.ts";
 import type { Change, RoomOrbit } from "./room-orbit-renderer.ts";
 import { mountLiveContent } from "./room-frames.ts";
+import type { HeadsetHost } from "./headset.ts";
 import { LOCAL } from "./local.ts";
 import type { RoomAvatar } from "./room-person-renderer.ts";
 import type { PeopleMotion } from "./room-people-motion.ts";
@@ -91,6 +92,8 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
     /** the view's camera as a view link carries it, and how often the 3D view has drawn (game controller check) */
     link:()=>cameraState(),
     counts:()=>orbit?.counts() ?? null,
+    /** where a headset's wearer starts and which way they look (headset check) */
+    headsetStart:()=>{ const s=orbit?.headsetStart(); return s ? {at:s.at.toArray(),look:s.look.toArray()} : null; },
     /** who moves now and the renders asked for it (room-people-motion.ts); per person the eyes, lids and a chest point as posed */
     motion:()=>motion?.state() ?? null,
     bodies:()=>[...figures].flatMap(([id,f])=>up(f) && f.avatar ? [{id,...f.avatar.pose()}] : []),
@@ -713,6 +716,16 @@ export function mountRoomView(host: HTMLElement, callbacks: RoomViewCallbacks, o
       cameraChanged();
     },
     leaveEye,
+    /** The scene as a headset shows it (headset.ts): seated in the operator's eye while that is the view, else standing in the
+     *  room where the 3D view looks. */
+    async headsetHost():Promise<HeadsetHost> {
+      if (mode!=="3d") await switchView("3d");
+      const o=orbit;
+      if (!o || disposed) throw new Error("The 3D view could not open.");
+      flush();
+      return { renderer:o.renderer, scene:o.scene, start:()=>o.headsetStart(), frame:(camera)=>o.headsetFrame(camera),
+        shown:(on)=>{ o.headsetShown(on); live.inHeadset(!!on); } };
+    },
     cameraState,
     restoreLook(state:NonNullable<RoomViewLink["look"]>) {orbit?.restoreLook(state);},
     restoreCamera(state:RoomViewLink){size();flush();if(state.plan)plan.restoreCamera(state.plan);if(state.orbit)orbit?.restoreCamera(state.orbit);},

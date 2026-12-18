@@ -23,6 +23,8 @@ import { isCurve, KNOWN, quantity, sorted, spread } from "./component-facts.ts";
 import { away, button, h, link, linked, refill, relink } from "./dom.ts";
 import { brand, icon, iconAction, linkButton, wirePanel } from "./room-controls.ts";
 import { API } from "./room-paths.ts";
+import type { HeadsetOffer } from "./headset.ts";
+import { headsetOffers } from "./headset-offer.ts";
 
 const read = async <T>(url: string): Promise<T> => { const r = await fetch(url, { cache: "no-cache" }); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json() as Promise<T>; };
 /** Milliseconds one step of taking a model apart is shown in, and the longest putting it together again takes. */
@@ -117,13 +119,14 @@ export async function startComponentApp() {
   const cutOf = (): Look["cut"] => { const m = CUT.exec(at.cut ?? ""); if (!m) return undefined; const c = view!.cutAt(m[2] as Axis, part?.node); return { axis: c.axis, away: m[1] ? -1 : 1, at: m[3] ? Number(m[3]) : c.at }; };
   /** What a person moves here; a lever that a run reads is moved in the run. */
   const joints = () => card?.root ? [] : release()?.joints.filter((j) => !j.locked && typeof j.neutral === "number" && !(j.control && card!.simulation)) ?? [];
-  const poseOf = () => Object.fromEntries(joints().flatMap((j) => at["set." + j.id] ? [[j.id, Number(at["set." + j.id]) as JointValue]] : []));
+  /** Where the address puts each joint, or else where the page first shows it (`shown`), when that is not where it is stored. */
+  const poseOf = () => Object.fromEntries(joints().flatMap((j) => at["set." + j.id] ? [[j.id, Number(at["set." + j.id]) as JointValue]] : j.shown !== undefined ? [[j.id, j.shown as JointValue]] : []));
   const standing = (): Values => { const now = withFollowers(view?.placed?.asset.manifest.joints ?? [], look.pose ?? {}); return Object.fromEntries(joints().map((j) => [j.id, Number(now[j.id] ?? j.neutral)])); };
   /** Joints moved: shown while a hand is on them; in the address when it lets go, or at once, and then the picture goes there. The camera stays. */
   const moveTo: Change = (values, how) => {
     if (how === "live") { draw({ pose: { ...look.pose, ...values } }); return; }
     const from = standing(), all = new Map(joints().map((j) => [j.id, j])), ids = Object.keys(values), far = Math.max(...ids.map((id) => Math.abs(values[id]! - from[id]!) / (all.get(id)!.upper - all.get(id)!.lower)));
-    say({ ...Object.fromEntries(ids.map((id) => ["set." + id, Math.abs(values[id]! - Number(all.get(id)!.neutral)) < 1e-4 ? undefined : String(clamp(Number(values[id]!.toFixed(4)), all.get(id)!.lower, all.get(id)!.upper))])), view: here() }); drawMove();
+    say({ ...Object.fromEntries(ids.map((id) => ["set." + id, Math.abs(values[id]! - Number(all.get(id)!.shown ?? all.get(id)!.neutral)) < 1e-4 ? undefined : String(clamp(Number(values[id]!.toFixed(4)), all.get(id)!.lower, all.get(id)!.upper))])), view: here() }); drawMove();
     const there = standing(); if (how === "go") view?.play(GO_MS * far, (t) => draw({ pose: t === 1 ? poseOf() : { ...look.pose, ...Object.fromEntries(ids.map((id) => [id, from[id]! + (there[id]! - from[id]!) * t * t * (3 - 2 * t)])) } }));
   };
   /** The card over the picture: the joints that move the chosen part, its own or those of what leads them; with none chosen, or one that stands still, the parts that move. */
@@ -163,6 +166,15 @@ export async function startComponentApp() {
   const next = (change: At) => to({ fact: undefined, view: undefined, ...change });
   /** The card stands beside the bar while there is room, so that it takes little of the picture, and else above it. */
   const besideBar = () => { const bar = tools.firstElementChild?.getBoundingClientRect(), s = stage.getBoundingClientRect(); if (bar) move.style.bottom = s.bottom - (bar.left - s.left > 336 ? bar.bottom : bar.top - 8) + "px"; }; new ResizeObserver(besideBar).observe(stage);
+  /** The headset (headset-offer.ts): a button for each thing it can show, where the browser has one. */
+  let headset: HeadsetOffer[] = [];
+  void headsetOffers().then((all) => { headset = all; if (all.length && view?.placed && stage.dataset.state === "ready") drawTools(); });
+  const headsetButtons = () => headset.map((o) => {
+    const b = button(o.label, () => void o.show(() => view!.headsetHost()).catch((e) => {
+      const said = h("p", null, "The headset could not show it. " + (e instanceof Error ? e.message : "")); note.replaceChildren(said); setTimeout(() => said.remove(), 6000);
+    }), "cp-tool");
+    b.title = o.title; return b;
+  });
   function drawTools() {
     const v = view!, lift = () => { const foot = stage.getBoundingClientRect().bottom - tools.firstElementChild!.getBoundingClientRect().top; v.above(foot); besideBar(); }; move.hidden = true; v.grab = undefined;
     if (through) { tools.replaceChildren(); v.above(0); return; }
@@ -170,11 +182,11 @@ export async function startComponentApp() {
     const press = (label: string, on: boolean, run: () => void, title?: string) => { const b = button(label, run, "cp-tool"); b.setAttribute("aria-pressed", String(on)); if (title) b.title = title; return b; };
     // a part chosen among all the rest is framed with it; nearer than that is somebody's own view
     const closer = () => { v.fit(part!.node); seenFrom(here(true)); }, fit = button("", () => part?.node && at.rest === "shown" ? closer() : say({ view: work ? undefined : facing() }), "cp-tool cp-square"); fit.append(icon("fit")); fit.title = work ? "Show what the step is about" : part ? "Show the part closer" : "Show all of it"; fit.setAttribute("aria-label", fit.title);
-    if (work?.job.begin) { const a = h("a", "cp-tool cp-main", "Drive it"); a.href = next({ briefing: undefined }); refill(tools, h("div", "cp-bar", a, fit)); lift(); return; }
+    if (work?.job.begin) { const a = h("a", "cp-tool cp-main", "Drive it"); a.href = next({ briefing: undefined }); refill(tools, h("div", "cp-bar", a, fit, ...headsetButtons())); lift(); return; }
     if (work) {
       const all = stepsOf(work), go = (label: string, by: number, main = false) => { const b = press(label, false, () => { const there = walk(by); if (there) location.hash = there; }); b.removeAttribute("aria-pressed"); if (!walk(by)) b.setAttribute("aria-disabled", "true"); if (main) b.classList.add("cp-main"); return b; };
       const again = press("Again", false, replay, "Show the movement of this step again"); again.removeAttribute("aria-pressed"); again.disabled = !lookAt(card!, work, 1).moving || covered(work, seen);
-      refill(tools, h("div", "cp-bar", go("Back", -1), h("output", "cp-count", `${all.indexOf(work.at)} of ${all.length - 1}`), go("Next", 1, true), again, fit)); lift(); return;
+      refill(tools, h("div", "cp-bar", go("Back", -1), h("output", "cp-count", `${all.indexOf(work.at)} of ${all.length - 1}`), go("Next", 1, true), again, fit, ...headsetButtons())); lift(); return;
     }
     const cut = look.cut, cutAs = (axis?: Axis) => set({ cut: cutText(v.cutAt(axis, part?.node), false), apart: undefined, view: undefined });
     const row = h("div", "cp-bar", joints().length && !farOf() ? press("Move", !!at.move, () => set({ move: at.move ? undefined : "yes" }), "Open, turn or lift what moves; the chosen part can be dragged as well") : null, press("Cut open", !!cut, () => cut ? set({ cut: undefined, view: undefined }) : cutAs()));
@@ -195,7 +207,7 @@ export async function startComponentApp() {
       }
     }
     if (people && !farOf()) row.append(press("Person", stands(), () => set({ person: stands() ? "no" : "yes" }), "Somebody of average height beside it, for its size"));
-    row.append(fit); const off = hidden().length;
+    row.append(fit, ...headsetButtons()); const off = hidden().length;
     if (off) row.append(press(`Show ${off} hidden`, false, () => set({ hidden: undefined })));
     refill(tools, row); lift(); drawMove();
   }

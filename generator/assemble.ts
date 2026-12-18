@@ -21,7 +21,7 @@ export const NAME_PATTERN = /^(C|J|D|S)_[a-z0-9]+(_([a-z0-9]+|[LR]))*$/;
 
 /** `from`: where the component page looks at a part from at first, where that is not the front right: degrees round the model and up, as `view`
  *  in the page's address. */
-export interface NodeSpec { from?: [number, number]; parent?: string; group?: string; label?: string; pos?: (string | number)[]; rpy?: (string | number)[]; joints?: string[]; assembly?: boolean; tags?: string[]; profile?: ProfileSpec; surface?: SurfaceSpec; port?: PortSpec; view?: ViewSpec }
+export interface NodeSpec { from?: [number, number]; parent?: string; group?: string; label?: string; pos?: (string | number)[]; rpy?: (string | number)[]; joints?: string[]; assembly?: boolean; tags?: string[]; profile?: ProfileSpec; surface?: SurfaceSpec; port?: PortSpec; view?: ViewSpec; lit?: string; lamp?: string }
 /** On a D_ node: a connection point of the product (layer data). `class` is <system>.<connector> (power.c14, data.rj45),
  *  `dir` in | out | both, `wiring` the cables it takes (cord, the default; fixed; both), `count` identical sockets on the datum
  *  (a positive integer, default 1). `load` (W) and `rating` (A) name parameter keys, so their values carry class and evidence. */
@@ -78,6 +78,9 @@ export interface JointSpec {
   follows?: { joint: string; points: [string | number, string | number][] };
   /** What people call its two ends, the lower first: ["Shut", "Open"]. */
   says?: [string, string];
+  /** Where the component's own page first shows it, and takes the component apart, when that is not where it is stored: a door stored
+   *  shut, so that a scene that does not move it has it shut, shown open on the page. Not on a ball joint or one that follows. */
+  shown?: string | number;
 }
 /** `layer`: the information layer the product belongs to ("cabling"), copied to the manifest. `materials`: materials of this asset only, added to the shared palette (colour as "#rrggbb"; `screen` names a built-in picture of generator/textures.ts and makes the material a lit screen). `stage`: the fixed frame of the
  *  orthographic views. `budget`: limits for this asset where they differ from the toolkit's defaults, and `equal_once` (generator/glb.ts). `clearance`: run the clearance sweep at the joint
@@ -92,8 +95,9 @@ export interface JointSpec {
 export interface OpeningSpec { node: string; label: string; count: string; outer: string; inner: string; width: string; low: string; high: string }
 type Place = (string | number)[];
 export interface WorkSpec { node: string; label: string; things: string; through?: string; stand?: Place; on?: string; over?: string; points?: Place[]; count?: string; radius?: string; height?: string }
+/** `light`: a lighter version for far away: the groups it builds, materials put in place of others, its limit of triangles (generator/light.ts). */
 /** `loops`: linkages, pins that stay together while one or two joints lead (generator/loops.ts). */
-export interface Spec { loops?: Record<string, LoopSpec>; whole?: string[]; ways?: Record<string, { moves: string; with?: string }>; openings?: Record<string, OpeningSpec>; work?: Record<string, WorkSpec>; asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
+export interface Spec { light?: { groups: string[]; materials?: Record<string, string>; triangles: number }; loops?: Record<string, LoopSpec>; whole?: string[]; ways?: Record<string, { moves: string; with?: string }>; openings?: Record<string, OpeningSpec>; work?: Record<string, WorkSpec>; asset: string; title: string; frame?: string; layer?: string; groups: string[]; nodes: Record<string, NodeSpec>; joints: Record<string, JointSpec>; motion: Record<string, string[]>; symmetry?: { single?: string[]; free?: string[] };
   materials?: Record<string, { color: string; metallic?: number; roughness?: number; note?: string; texture?: string; tile?: number; gain?: number; emissive?: string; screen?: string; opacity?: number }>; stage?: Box; budget?: { triangles?: number; primitives?: number; bytes?: number; equal_once?: boolean }; clearance?: { min: number; watch?: [string, string][] } }
 
 /** The shared palette plus the spec's own materials (a spec may not redefine a shared one). */
@@ -204,6 +208,11 @@ export function loadSpec(dir: string): Spec {
     if (w.stand === undefined && (w.on ?? w.over) !== undefined) say("on and over belong to a stand");
     if (w.over !== undefined && (!w.over.startsWith("C_") || !spec.nodes[w.over])) say(`'${w.over}' is not a component`);
   }
+  if (spec.light) {
+    if (!Array.isArray(spec.light.groups) || !spec.light.groups.length) errs.push("[light] needs groups, the ones it builds");
+    else for (const g of spec.light.groups) if (!spec.groups.includes(g)) errs.push(`[light] builds '${g}', which is not a group (${spec.groups.join(", ")})`);
+    if (!(spec.light.triangles > 0)) errs.push("[light] needs triangles, the most it may have");
+  }
   for (const id of Object.keys(spec.motion)) if (!spec.joints[id]) errs.push(`[motion] lists '${id}', which is not a joint`);
   if (errs.length) throw new Error(`spec invalid (${errs.length}):\n  ` + errs.join("\n  "));
   return spec;
@@ -295,6 +304,8 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
           neutral = link?.neutral ?? r6(ev(j.neutral as string | number, reader, `joint ${jid} neutral`));
           if (neutral < lower - 1e-9 || neutral > upper + 1e-9) throw new Error(`joint ${jid}: neutral ${neutral} is outside [${lower}, ${upper}]`);
         }
+        const shown = j.shown === undefined ? undefined : r6(ev(j.shown, reader, `joint ${jid} shown`));
+        if (shown !== undefined && (j.type === "ball" || j.follows || shown < lower - 1e-9 || shown > upper + 1e-9)) throw new Error(`joint ${jid}: shown ${shown} must lie in [${lower}, ${upper}], on a joint that is neither a ball nor follows another`);
         // the one shared definition: node transform = mount · motion(value), stored at value = neutral
         const { t, q } = jointTransform(trsFromPose(pos, rpy), { type: j.type, axis }, neutral);
         if (!(lower <= upper)) throw new Error(`joint ${jid}: lower ${lower} > upper ${upper}`);
@@ -308,11 +319,11 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
         }
         const node: OutNode = {
           name: jid, translation: t, rotation: q, children: [],
-          extras: { id: jid, kind: "joint", joint: { type: j.type, axis: axis ? axis.map(r6) : null, lower: r6(lower), upper: r6(upper), neutral, unit: j.type === "prismatic" ? "m" : "rad", kind: j.kind, evidence: j.evidence, locked: j.locked, signal: j.signal ?? null, ...(follows ? { follows } : {}) } },
+          extras: { id: jid, kind: "joint", joint: { type: j.type, axis: axis ? axis.map(r6) : null, lower: r6(lower), upper: r6(upper), neutral, unit: j.type === "prismatic" ? "m" : "rad", kind: j.kind, evidence: j.evidence, locked: j.locked, signal: j.signal ?? null, ...(follows ? { follows } : {}), ...(shown !== undefined ? { shown } : {}) } },
         };
         (parentOut ? parentOut.children : []).push(node);
         parentWorld = matMul(parentWorld, matMul(translation(t), matFromQuat(q)));
-        joints.push({ id: jid, node: jid, parent: chainParent, child: id, type: j.type, axis: axis ? axis.map(r6) : null, lower: r6(lower), upper: r6(upper), neutral, unit: j.type === "prismatic" ? "m" : "rad", kind: j.kind, evidence: j.evidence, locked: j.locked, signal: j.signal ?? null, ...(follows ? { follows } : {}), ...(j.says ? { says: j.says } : {}), rest: { t: t.map(r6), q: q.map(r7) }, origin: originOf(parentWorld) });
+        joints.push({ id: jid, node: jid, parent: chainParent, child: id, type: j.type, axis: axis ? axis.map(r6) : null, lower: r6(lower), upper: r6(upper), neutral, unit: j.type === "prismatic" ? "m" : "rad", kind: j.kind, evidence: j.evidence, locked: j.locked, signal: j.signal ?? null, ...(follows ? { follows } : {}), ...(shown !== undefined ? { shown } : {}), ...(j.says ? { says: j.says } : {}), rest: { t: t.map(r6), q: q.map(r7) }, origin: originOf(parentWorld) });
         parentOut = node; chainParent = jid;
       }
       const pos = ev3(n.pos, reader, "pos"), rpy = ev3(n.rpy, reader, "rpy");
@@ -327,6 +338,8 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
         continue;
       }
       const isSurface = id.startsWith("S_");
+      if (n.lit !== undefined && (isSurface || !/^#[0-9a-f]{6}$/i.test(String(n.lit)))) throw new Error("lit is the colour a lamp glows in when it is switched on, '#rrggbb', on a part (not a surface)");
+      if ((n.lit === undefined) !== (n.lamp === undefined) || (n.lamp !== undefined && !/^[a-z][a-z0-9-]*$/.test(String(n.lamp)))) throw new Error("a lamp needs both lit, its colour when on, and lamp, the word of the signal that switches it on (blue, brake, left …)");
       const group = n.group ?? (isSurface ? spec.nodes[n.parent!].group : undefined) ?? null;
       let parts: Part[] = [];
       if (!n.assembly && group) {
@@ -366,7 +379,7 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
         bbox = { min: min.map(r6), max: max.map(r6) };
       }
       const rec: BuiltComponent = {
-        id, kind: isSurface ? "surface" : "component", group, parent: n.parent ?? null, label: n.label ?? id, tags: n.tags ?? [], assembly: !!n.assembly, ...(n.from ? { from: n.from } : {}),
+        id, kind: isSurface ? "surface" : "component", group, parent: n.parent ?? null, label: n.label ?? id, tags: n.tags ?? [], assembly: !!n.assembly, ...(n.from ? { from: n.from } : {}), ...(n.lit ? { lit: n.lit.toLowerCase(), lamp: n.lamp } : {}),
         class: null, class_counts: {}, params: [], triangles: tris, primitives: parts.length, materials: parts.map((p) => p.material), bbox, origin: originOf(W),
       };
       (isSurface ? surfaces : components).push(rec);
@@ -460,7 +473,7 @@ export async function assemble(spec: Spec, params: ParamTable, opts: { srcDir: s
     const keys = [...(params.usage.get(ownerOf(rec.id)) ?? [])].sort();
     rec.params = keys; rec.class_counts = params.classCounts(keys); rec.class = params.weakestClass(keys) as ParamClass | null;
     const node = out.get(rec.id);
-    if (node) node.extras = { id: rec.id, kind: rec.kind, group: rec.group, class: rec.class, label: rec.label, ...(rec.assembly ? { assembly: true } : {}), ...(node.lamps ? { lamps: node.lamps } : {}) };
+    if (node) node.extras = { id: rec.id, kind: rec.kind, group: rec.group, class: rec.class, label: rec.label, ...(rec.assembly ? { assembly: true } : {}), ...(rec.lit ? { lit: rec.lit, lamp: rec.lamp } : {}), ...(node.lamps ? { lamps: node.lamps } : {}) };
   }
   const rootId = Object.keys(spec.nodes).find((id) => !spec.nodes[id].parent)!;
   const root = out.get(rootId)!;

@@ -1,0 +1,116 @@
+---
+title: From download to scene
+tldr: The planned steps from national open data to scenery around a visitor: download once with the owner's yes, bake `facts` and the coarse ground on our own machine, check and serve by digest, then fetch and build near the visitor. Also a checklist for adding a new source, and the rules for proofs.
+status: living
+updated: 2026-12-17
+order: 5
+tags: [geo-data, process, pipeline]
+---
+
+# From download to scene
+
+**Status:** a plan. The steps were designed and partly proven on 16–17 December 2026; the national download, the bake and the serving are not built yet. Where this page says what a step does, it means what it is designed to do.
+
+## TL;DR
+
+- **Six steps:** download → bake → check → serve → fetch and build at the visitor → the server's own copy for the simulation.
+- **The bake is the only heavy step.** It would run for hours on the project's Mac or a bigger machine, never while anyone plays.
+- **A visitor's first view** needs about 25 ground tiles: 1–2 s of fetching (*estimate*). A 1 km tile is built in about 5–8 s (*measured*), against 45 s to cross it at 80 km/h.
+- **Updates:** `facts` monthly; coarse ground yearly; fine ground is whatever Mapterhorn serves, recorded by checksum.
+- **A new source** comes in only if a rule reads it, it is open, and a proof shows it adds something people notice.
+
+## 1. Download, once
+
+- **Each national download needs the owner's own yes,** item by item, in the conversation that does it.
+- **Free and open only:** no purchase and no account.
+- **No personal data in any request.** A plain client name is used where a service asks for one (NVDB's `X-Client` header).
+- **Downloads are untrusted data,** never run:
+  - one new, empty folder per item;
+  - a `record.json` beside it with every URL, licence, time, byte count and SHA-256;
+  - a byte cap at about 1.2 times the estimate, where the script stops.
+- **What the national bake needs** (*checked* and *estimates*):
+
+| Item | Size |
+|---|---|
+| OSM Norway extract | 1.38 GB (on the Mac) |
+| N50 Kartdata, whole country | 4.08 GB |
+| Building register | 0.6 GB |
+| Mapterhorn z0–z12 for Norway, with a margin past the border | about 1.9 GB |
+| NVDB sign plates and signals | about 1–2 GB as fetched |
+| SR16 | size not listed |
+| **In all** | **about 9–10 GB**, plus SR16 |
+
+## 2. Bake (plan step N4)
+
+On the project's Mac, or one of the owner's bigger machines for a national run:
+
+1. Read OSM as the base. Keep every thing's id.
+2. Join the building register by building number; otherwise by the register point inside the outline.
+3. Lay N50's land cover beneath OSM's land use; put SR16's forest values on N50's forest polygons.
+4. Join NVDB plates to the ways they face; add signals and missing crossings.
+5. Compute the class field over the whole country with the fixed rules, and store it inside `facts`.
+6. Cut everything into z15 blobs with whole ways and a 64 m halo.
+7. Cut Mapterhorn's z0–z12 for Norway and a margin past the border (about 0.1 GB, *estimate*), so horizons at the border are real.
+8. Write the metadata (ODbL notice, each source's date and checksum). Scan for banned names.
+
+**Time:** hours (*estimate*; the time of a national bake is not measured yet).
+
+## 3. Check before serving
+
+| Check | Passes when |
+|---|---|
+| The nine test places rebuilt from the national `facts` | they get the kinds the fixed rules gave them; every cell that differs is explained |
+| The 2-D map | a scripted 2-D session loads the same bytes as before, and the style's list of sources is unchanged |
+| Names | the banned-names scan is clean |
+| Size | the total for two editions is measured and recorded |
+
+## 4. Serve
+
+- Every archive is served from our host by digest (`/library/<sha256>`).
+- A new edition replaces the old one only between plays. A running scene keeps the edition it began with, and its record names it.
+- **Server today:** 75 GB disk with 37 GB free. The national files take about 3.0–3.4 GB with two editions (*estimate*). The owner lifted the earlier 3 GB budget on 17 December 2026.
+
+## 5. At the visitor
+
+1. **"Go":** the spot's z15 ground tiles (about 25) and `facts` blobs are fetched: 1–2 s (*estimate* from P1's single-tile timings; no `facts` blob has been fetched yet). The first picture is aimed at about 10 s after "go" (*estimate*).
+2. **The ring:** tiles are asked for by the time it takes to reach them. One builder (a worker) builds each 1 km square:
+   - assembling the tile (ground, road beds, footprints, houses, trees, water, hedges): 1.4–2.4 s;
+   - the plan of poles, parked cars and fields: 0.35–1.32 s;
+   - drawing squares at three distances: 3.3–5.3 s;
+   - in all about 5–8 s (*measured*, P2, on a shared Mac).
+3. **Ahead in time:** every tile was ready at least 46 s before its edge at 80 km/h, and 16.7 s at 200 km/h (*measured*, P7). That was with tiles served from this Mac, light tiles (mostly z12 ground, no plants, traffic or people) and memory unlimited. Held to a laptop's memory budget, 16–18 tiles a run arrived 1.3–1.7 s late.
+4. **Letting go:** a built tile stays in memory during the visit, never on disk. It goes once it is behind and beyond 1,000 m. A memory budget per device is the safety net, letting the furthest-behind go first, with a 5 s look-ahead. Turning back rebuilds a tile in 3–5 s.
+5. **Far away:** the land beyond the tiles comes from real z12–z10 heights out to about 60 km (*measured*, P6).
+
+## 6. On the server
+
+- **The same functions:** the server's scene process would run the same `height()`, road beds and obstacles as the browser, so the picture and the simulation stand on the same ground.
+- **Things that move:** cars and walkers would be stepped by junction rules on the server, from `facts`' ways, plates and signals. Browsers draw what the server sends.
+- **The gap:** the live server reaches nothing outside, so its simulation would have only z12 ground. Two ways to close it are planned: hosting z13 (3.3–4.3 GB), or a narrow relay keeping a growing copy capped at 5 GB. Either needs the owner's yes.
+
+## 7. Updates
+
+| Layer | Rhythm | How |
+|---|---|---|
+| `facts` | monthly | re-bake from fresh downloads; serve as a new digest; swap between plays |
+| Coarse ground | yearly | re-cut from Mapterhorn |
+| Fine ground | whatever Mapterhorn serves | recorded by each tile's SHA-256 as first fetched; a server and a browser that disagree are reported, never hidden |
+| Custom sites | when the site changes | a new entry and files by digest; no archive changes |
+
+## 8. Adding a new source: a checklist
+
+1. **Open?** A licence that allows use and derived data (CC BY, NLOD, ODbL). Write its credit line on the [sources page](sources.md).
+2. **Read by a rule?** If no rule reads it, it does not come in. Two sources were dropped for exactly this.
+3. **For all of Norway?** If it exists only in some places, it is an optional layer: keyed by id, "measured beats rule", and the scene unchanged when deleted. Never a branch of code for one region.
+4. **Joined how?** By an id that exists in `facts`, or laid beneath where `facts` is blank. Never a second geometry for the same thing.
+5. **Proved how?** Fix a bar first. If it changes the look, use a blind A/B review against today's look. Record the bytes it adds per km² and for Norway.
+6. **Fetched how?** One item, one folder, a record, a cap, and the owner's yes.
+7. **Documented where?** Update this section and append to the [log](../log.md).
+
+## 9. How proofs are run here
+
+- **The bar is written before the result:** in the investigation's log, with its time. A bar changed after a result is seen needs a reason on record.
+- **Looks are judged blind:** a fresh reviewer gets pairs in random order and writes a verdict before the key is opened. The key stays sealed until then.
+- **Hold-outs:** places the rules were never tuned on, sealed out of the builders' sight.
+- **Every team has a member asking "could this be simpler?"**
+- **Heavy jobs** go through the Mac's gate (`work/wheel-loader/slot.ts`), at most two at once.

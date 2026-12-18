@@ -10,7 +10,7 @@
 //              finds them there; not on a touch screen, a slow line or when the browser asks to save data (home-prefetch.ts)
 //
 // A package's people share their textures (person/family.ts), so one large person makes all of its package whole, and they stay so.
-import { Frustum, Matrix4, OrthographicCamera, PerspectiveCamera } from "three";
+import { Frustum, Matrix4, OrthographicCamera, PerspectiveCamera, Vector3 } from "three";
 import { fetchAhead, mayPrefetch, type Line } from "./home-prefetch.ts";
 import { section } from "./person/params.ts";
 import type { RoomAvatar } from "./room-person-renderer.ts";
@@ -40,7 +40,7 @@ export class PeopleDetail {
     if (!new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsBox(box)) return 0;
     if (camera instanceof OrthographicCamera) return px * camera.zoom / (camera.top - camera.bottom);
     const c = camera as PerspectiveCamera;
-    return px * c.zoom / (2 * Math.tan(c.fov * Math.PI / 360) * Math.max(box.distanceToPoint(c.position), RT.room_pad[1]));
+    return px * c.zoom / (2 * Math.tan(c.fov * Math.PI / 360) * Math.max(box.distanceToPoint(c.getWorldPosition(new Vector3())), RT.room_pad[1]));
   }
   /** Before every drawing: who is drawn larger than the half-size textures allow gets the whole ones. */
   look() {
