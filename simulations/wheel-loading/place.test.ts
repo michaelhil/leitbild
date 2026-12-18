@@ -50,3 +50,30 @@ describe("ramps", () => {
     for (const steep of [0, .1]) { const m = foot(steep), g = m.yard, high = g.loose.bind(g); g.loose = (x, y) => high(x, y) + Math.max(0, Math.min(2, (x + 410) * .5)); m.run.steer!({ throttle: 1 }); m.run.go(15); expect(read(m).speed).toBe(0); expect(m.state.x).toBeLessThan(-405); }
   });
 });
+
+/** On a floor that rises so much in each metre ahead and to the left, far from heap and lorry, as it stands there. */
+const slope = (start: string, ahead: number, left: number, more: object = {}) => { const m = begin(start, moved(0, 0, (x, y) => ahead * x + left * y)); Object.assign(m.state, { x: -500, y: 0, yaw: 0, z: ahead * -500, pitch: -ahead, roll: left, ...more }); return m; };
+describe("the weight on a slope", () => {
+  test("parked up or down a slope: the rear tyres carry what a calculation beside it says, within 2 % up to a slope of 15 %; before, they carried the same on every slope", () => {
+    const o = ours as Record<string, number>, rear = (start: string, ahead: number) => { const m = slope(start, ahead, 0); m.run.set({ "parking-brake": "on" }); m.run.go(6); expect(Math.abs(m.state.x + 500)).toBeLessThan(.02); return { t: read(m).rear!, q: read(m), kg: m.state.bucket * 1e-7 * o.density! }; };
+    for (const start of ["yard", "lorry"]) {
+      const level = rear(start, 0), { kg, q } = level, a = q.angle! * Math.PI / 180, all = o.mass! + kg, high = ((o.mass! - o.arms!) * o.middle! + o.arms! * (.75 * q.height! + .5) + kg * (q.height! + o.loadX! * Math.sin(a) + o.loadZ! * Math.cos(a))) / all;
+      for (const ahead of [-.15, -.1, .1, .15]) { const t = Math.atan(ahead); expect(rear(start, ahead).t / (level.t * Math.cos(t) + all / 1e3 * high * Math.sin(t) / (2 * o.half!))).toBeWithin(.98, 1.02); }
+      expect(rear(start, .1).t - level.t).toBeWithin(1, 1.6); expect(level.t - rear(start, -.1).t).toBeWithin(1, 1.6);
+    }
+  });
+  test("across a slope, bucket full and high, bent downhill: on 10 % it stands, on 30 % it goes over to the lower side; carried low and straight it still stands there", () => {
+    const lies = (left: number, bend: number, lift: number) => { const m = slope("lorry", 0, left, { bend, lift, tilt: .45 }); m.run.set({ "parking-brake": "on" }); m.run.go(12); return m.state; };
+    for (const way of [1, -1]) { const s = lies(.1 * way, -.64 * way, .768); expect(s.over).toBe(0); expect(Math.abs(s.roll)).toBeWithin(.12, .18); expect(lies(.3 * way, -.64 * way, .768).over).toBe(way); expect(lies(.3 * way, 0, .068).over).toBe(0); }
+  });
+  test("full pedal for 8 s: 24 km/h on the level, 14 up 10 %; and it brakes to a stand down 10 % and stays there", () => {
+    const [level, up] = [0, .1].map((ahead) => { const m = slope("yard", ahead, 0); m.run.set({ direction: "forward" }); m.run.steer!({ throttle: 1 }); m.run.go(8); return read(m).speed!; }); expect(level).toBeWithin(23, 25.5); expect(up).toBeWithin(13, 15);
+    const m = slope("lorry", -.1, 0); m.run.set({ direction: "forward" }); drive(m, (q) => q.speed! > 15 ? undefined : { throttle: 1 }); m.run.steer!({ brake: 1 }); m.run.go(6); const x = m.state.x; m.run.go(5); expect(read(m).speed).toBe(0); expect(m.state.x).toBe(x);
+  });
+  test("the simple way on 10 %, up and down: he gets away without rolling back a hand's breadth, stops when let go, and holds it there", () => {
+    for (const start of ["yard", "lorry"]) for (const ahead of [.1, -.1]) for (const go of [1, -1]) {
+      const m = slope(start, ahead, 0), s = m.state; s.driver = true; m.run.go(1); const x = s.x; let back = 0; for (let i = 0; i < 50; i++) { m.run.steer!({ go }); m.run.go(.1); back = Math.min(back, (s.x - x) * go); } expect(back).toBeGreaterThan(-.1); expect(read(m).speed).toBeGreaterThan(5);
+      m.run.steer!({}); m.run.go(8); const stands = s.x; m.run.go(20); expect(read(m).speed).toBe(0); expect(Math.abs(s.x - stands)).toBeLessThan(.02);
+    }
+  });
+});
