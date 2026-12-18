@@ -46,6 +46,11 @@ needs traffic: Leitbild's dispatch demo, and the generated world's driving page.
 - `engine.ts`: the street as one engine of a playing scene. The scene begins it (roads, seed, number of cars, its things, or how it
   stood), steps it ten times a second with what was said and where everything else is, and gets back a row for every vehicle, what was
   born and ended, what happened, and an answer to every word (taken, or refused and why). It plays things of the role `road-vehicle`.
+  Each row's readings are its speed, its blue lights, its level (bridge or tunnel) and its lamps (`signals`): one bit for each of
+  `SIGNALS` (brake, reverse, left, right, blue, head), from what the engine knows. Brake: slowing harder than 0.8 m/s² (lit for 0.5 s at least), or standing.
+  Left or right: the turn it takes at a junction, from 4 s or 30 m before it until it is made; turning round; pulling out or over.
+  Head: whenever it is in use. A unit put somewhere and not sent, or arrived, is parked and lights only its blue lights. A page lights
+  every lamp group whose bit is on, one mapping for every vehicle.
 - `chance.ts`: every draw is a hash of the seed and the draw's own keys, so the same setup always gives the same drive, and the order
   cars are kept in changes nothing.
 

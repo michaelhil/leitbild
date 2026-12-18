@@ -45,6 +45,17 @@ const SHORT = 1, PAST = 0.5;
 const ROOM = 6.5;
 /** m: how far a vehicle standing at the road's edge or making way pulls over to the right, and how far one passing it pulls left. */
 const ASIDE = 1.6, PASS = 1;
+/** The lamps a vehicle lights, one bit each in this order (`Traffic.signals`): a page lights every lamp group whose bit is on, and blinks
+ *  "left" and "right" (indicators, 1.5 times a second). */
+export const SIGNALS = ["brake", "reverse", "left", "right", "blue", "head"] as const;
+const BRAKE = 1, REVERSE = 2, LEFT = 4, RIGHT = 8, BLUE = 16, HEAD = 32;
+/** m/s²: slowing more than this lights the brake lamps (less is rolling out, or the engine holding it back), for BRAKE_HOLD s at least:
+ *  a driver's foot on the brake, not a lamp that flickers with every small change of speed. */
+const BRAKES = 0.8, BRAKE_HOLD = 0.5;
+/** rad: a way through a junction that turns more than this is a turn, and is indicated; less is straight on. */
+const TURNS = 0.5;
+/** A turn is indicated from INDICATE s before it at the speed the vehicle goes, but from INDICATE_M m at least, until it is made. */
+const INDICATE = 4, INDICATE_M = 30;
 /** Blue lights ahead within this many metres on its way: a vehicle makes way, on a road pulling over and stopping, in a junction driving
  *  on at MAKE_WAY m/s to clear it. */
 const BLUE_REACH = 90, MAKE_WAY = 4;
@@ -69,6 +80,7 @@ export interface Car {
   /** Half its length, m, and its top speed, m/s. */ half: number; top: number;
   /** The pieces of its way from the one it is on, and where each begins in its own metres. */ path: number[]; off: number[];
   /** Metres driven, and speed, m/s. */ s: number; v: number;
+  /** s: how much longer its brake lamps stay lit (BRAKE_HOLD). */ braking: number;
   /** The meeting places on its way not yet asked for, in order. */ entries: Part[]; zi: number;
   /** The next places it must ask for before it may pass `base`. */ next: Chain | undefined; base: number;
   held: Held[]; wait: number; still: number; stuck: boolean;
@@ -114,6 +126,7 @@ export interface Body { x: number; y: number; h: number; half: number; v: number
 export interface Traffic {
   roads: Roads; lanes: Lanes; zones: Zones; router: Router; cars: Car[]; stats: Stats; facts: Fact[];
   /** Seconds since the start. */ readonly t: number;
+  /** The lamps a vehicle lights now: a bit for each of SIGNALS. */ signals(c: Car): number;
   /** The roads closed (`Edge.piece`, both ways). */ readonly closed: ReadonlySet<number>;
   step(): void;
   car(id: string): Car | undefined;
@@ -170,6 +183,23 @@ export function traffic(setup: TrafficSetup): Traffic {
   while (L.fills < (was ? was.fills : R.fills.length)) take();
   let steps = 0, births = 0, bodies: Car[] = [];
   const now = () => steps * TICK;
+  /** Which way a vehicle indicates (1 left, -1 right, 0 neither): turning round (to the left), the next turn at a junction on its way
+   *  from INDICATE s or INDICATE_M m before it until it is made, else pulling out to pass (left) or over to the road's edge (right). By hand,
+   *  off its lane, neither. */
+  const indicates = (c: Car): 1 | -1 | 0 => {
+    if (c.free) return 0; if (c.turning > 0 || c.round) return 1;
+    const reach = Math.max(INDICATE_M, INDICATE * c.v);
+    for (let i = 0; i < c.path.length; i++) {
+      const p = P[c.path[i]!]!; if (c.off[i]! - c.s - c.half > reach) break;
+      if (p.kind !== "turn" || Math.abs(p.bend) < TURNS) continue;
+      // at a junction (three roads or more meet), not where one road bends at a node
+      const n = R.nodes[p.node]!, roads = new Set([...n.in, ...n.out].map((e) => R.edges[e]!.piece)); if (roads.size < 3) continue;
+      return p.bend > 0 ? 1 : -1;
+    }
+    return c.side < c.lat - 0.3 ? 1 : c.side > c.lat + 0.3 ? -1 : 0;
+  };
+  /** The brake lamps after a step in which the size of its speed changed by `acc`, m/s². */
+  const brakes = (c: Car, acc: number) => { c.braking = acc < -BRAKES ? BRAKE_HOLD : Math.max(0, c.braking - TICK); };
   const say = (c: Car, what: Fact["what"], because?: string, left?: { metres: number; seconds: number }) => {
     if (c.unit) facts.push({ t: +now().toFixed(1), car: c.id, what, ...(because ? { because } : {}), ...(left ? { metres: Math.round(left.metres), seconds: Math.round(left.seconds) } : {}) });
   };
@@ -243,7 +273,7 @@ export function traffic(setup: TrafficSetup): Traffic {
 
   const newCar = (n: number, id: string, unit: boolean, half: number, top: number, piece: number, m: number): Car => {
     const q = onPiece(P[piece]!, m);
-    return { n, id, unit, half, top, path: [piece], off: [0], s: m, v: 0, entries: [], zi: 0, next: undefined, base: Infinity, held: [], wait: 0, still: 0, stuck: false, calm: 0,
+    return { n, id, unit, half, top, path: [piece], off: [0], s: m, v: 0, braking: 0, entries: [], zi: 0, next: undefined, base: Infinity, held: [], wait: 0, still: 0, stuck: false, calm: 0,
       x: q.x, y: q.y, h: q.h, chose: 0, enter: undefined, route: [], goal: undefined, stop: Infinity, aim: undefined, hold: undefined,
       blue: false, arrived: undefined, blocked: undefined, retry: 0, lat: 0, turning: 0, free: undefined, levers: { steer: 0, go: 0 },
       driven: false, set: undefined, choice: undefined, round: false, level: P[piece]!.level, ...PASSING, seen: [] };
@@ -622,11 +652,12 @@ export function traffic(setup: TrafficSetup): Traffic {
           } else acc = -Math.sign(f.v) * Math.min(3 * L.grip, Math.abs(f.v) / TICK);
         }
         f.steer += Math.sign(aim - f.steer) * Math.min(Math.abs(aim - f.steer), 0.8 * TICK);
-        f.v = Math.max(-4, Math.min(Math.min(a.top, 40), f.v + acc * TICK)); if (acc <= 0 && Math.abs(f.v) < 0.1) f.v = 0;
+        const was = f.v; f.v = Math.max(-4, Math.min(Math.min(a.top, 40), f.v + acc * TICK)); if (acc <= 0 && Math.abs(f.v) < 0.1) f.v = 0;
+        brakes(a, (Math.abs(f.v) - Math.abs(was)) / TICK);
         a.h += f.v * Math.tan(f.steer) / (1.2 * a.half) * TICK; a.x += Math.cos(a.h) * f.v * TICK; a.y += Math.sin(a.h) * f.v * TICK;
         a.v = Math.abs(f.v); a.lat = right(a); a.still = a.v < 0.05 ? a.still + TICK : 0; stats.km += a.v * TICK / 1000; continue;
       }
-      if (a.turning > 0) { a.turning = Math.max(0, a.turning - TICK); a.v = 0; a.still += TICK; continue; }
+      if (a.turning > 0) { a.turning = Math.max(0, a.turning - TICK); a.v = 0; brakes(a, 0); a.still += TICK; continue; }
       const to = (gap: number, v: number) => { const s = 1.8 + Math.max(0, a.v * 1.1 + a.v * (a.v - v) / (2 * Math.sqrt(1.5 * 2))); return -1.5 * (s / Math.max(0.3, gap)) ** 2; };
       // a hand on it on its lane: going on wants what the road allows, braking brakes; a person's vehicle with no goal and no set speed stands
       const go = a.levers.go; let w = Math.max(0.5, want(a, a.s + a.v * 0.4, go <= 0)); if (a.making) w = Math.min(w, P[a.path[0]!]!.kind === "lane" ? 0 : MAKE_WAY);
@@ -637,7 +668,7 @@ export function traffic(setup: TrafficSetup): Traffic {
       const line = Math.min(a.base - SHORT - a.half, a.stop, holdAt(a), a.off.at(-1)! + P[a.path.at(-1)!]!.len - a.half - 0.5) - a.s, need = a.v * a.v / (2 * Math.max(0.05, line));
       if (need > 1.1 * L.grip) acc = Math.min(acc, -need * 1.08); if (line < 0.25) acc = Math.min(acc, -a.v / TICK);
       acc = Math.max(-7 * L.grip, acc); if (acc < -4 && a.v > 1) stats.hard++;
-      const v = Math.max(0, a.v + acc * TICK), ds = (a.v + v) / 2 * TICK; a.s += ds; a.v = v; stats.km += ds / 1000;
+      const v = Math.max(0, a.v + acc * TICK), ds = (a.v + v) / 2 * TICK; a.s += ds; brakes(a, (v - a.v) / TICK); a.v = v; stats.km += ds / 1000;
       a.still = v < 0.05 ? a.still + TICK : 0;
       a.calm = a.blue && a.still > BLUE_STANDS ? BLUE_CALM : Math.max(0, a.calm - v * TICK);
     }
@@ -771,6 +802,14 @@ export function traffic(setup: TrafficSetup): Traffic {
       if (!c.goal) c.driven = true; unchoose(c); c.choice = side ? { side: side === "left" ? 1 : -1 } : undefined;
       if (c.choice && !c.free) { if (c.driven && !c.goal && c.stop !== Infinity) { c.stop = Infinity; extend(c, AHEAD); if (!c.next) setNext(c); } choiceFound(c); }
       return undefined;
+    },
+    signals(c) {
+      // parked: a unit the scene put somewhere and has not sent, or one that has arrived, that nobody drives and that is not turning round;
+      // it lights its blue lights if it has them on, and nothing else
+      if (c.unit && !c.driven && !c.free && !c.round && c.turning === 0 && (c.arrived !== undefined || !c.goal)) return c.blue ? BLUE : 0;
+      const f = c.free, side = indicates(c);
+      return (c.braking > 1e-6 || c.v < 0.05 ? BRAKE : 0) | (f && (f.v < -0.01 || (c.levers.go < 0 && f.v <= 0.2)) ? REVERSE : 0)
+        | (side > 0 ? LEFT : side < 0 ? RIGHT : 0) | (c.blue ? BLUE : 0) | HEAD;
     },
     ahead(id, metres = 150) {
       const c = get(id); if (!c) return undefined; const points: XY[] = [], ch = c.choice;
