@@ -1,0 +1,131 @@
+# Farm buildings and fields by rule. Numbers only; every value is an estimate until the sources in HOUSE-TYPES.md say otherwise. Metres and degrees.
+# A farm building is drawn by the same code as a house; on top of the house fields it has:
+# lower: the byre's wall of stone or plaster under the boards (height; 0 none), lowkind: plaster, rubble, concrete; doors: big doors on the front
+# ramp: share with a bridge to the hay floor; shafts: air shafts on the ridge; silo: share with tower silos; bales: share with a stack of wrapped bales
+
+[types.bank]      # the big barn of about 1860-1960: byre below, hay above, a bridge up to it
+eave = [5.4, 6.8]
+pitch = [33, 42]
+lower = 2.5
+lowkind = { plaster = 6, rubble = 4 }
+boards = { upright = 1 }
+out = [0.4, 0.35]
+roof = { slate = 3, tile = 3, metal = 4 }
+ramp = 0.75
+shafts = [0, 2]
+silo = 0.3
+bales = 0.45
+trim = "white"
+[types.loe]       # the smaller, lower barn of the coast and of small farms
+eave = [3.2, 4.2]
+pitch = [35, 42]
+lower = 0.9
+lowkind = { rubble = 7, concrete = 3 }
+boards = { upright = 9, lying = 1 }
+out = [0.22, 0.16]
+roof = { slate = 4, tile = 3, metal = 3 }
+ramp = 0.0
+shafts = [0, 0]
+silo = 0.05
+bales = 0.3
+trim = "white"
+[types.hall]      # the cattle hall after about 1985: wide, low, metal, a band of light under the eaves, big sliding doors
+stone = 0
+eave = [3.8, 4.8]
+pitch = [15, 22]
+lower = 1.1
+lowkind = { concrete = 1 }
+boards = { seam = 7, upright = 3 }
+out = [0.45, 0.4]
+roof = { metal = 1 }
+ramp = 0.0
+shafts = [0, 0]
+silo = 0.35
+bales = 0.6
+trim = "dark"
+strip = 1
+[types.shed]      # the machine shed
+stone = 0
+eave = [3.0, 3.8]
+pitch = [16, 26]
+lower = 0.35
+lowkind = { concrete = 1 }
+boards = { upright = 7, seam = 3 }
+out = [0.3, 0.25]
+roof = { metal = 8, tile = 2 }
+ramp = 0.0
+shafts = [0, 0]
+silo = 0.0
+bales = 0.15
+trim = "white"
+[types.store]     # the old storehouse on posts: logs, an upper floor that stands out over the lower one, turf or slate
+eave = [4.3, 4.9]
+pitch = [27, 34]
+lower = 0.0
+lowkind = { rubble = 1 }
+boards = { log = 1 }
+out = [0.5, 0.55]
+roof = { turf = 4, slate = 4, tile = 2 }
+ramp = 0.0
+shafts = [0, 0]
+silo = 0.0
+bales = 0.0
+trim = "dark"
+
+[pick]            # which one: below `small` m2 a shed or loe, deeper than `deep` m or registered after 1983 a hall, else by region
+small = 110
+deep = 17
+[pick.old]        # taken up by about 1983, between small and deep: share of the low coastal barn, the rest is the bank barn
+southcoast = 0.35
+east = 0.1
+inland = 0.15
+west = 0.6
+trondelag = 0.1
+north = 0.55
+finnmark = 0.7
+[pick.store]      # share of buildings from before 1900, of 14 to 48 m2 and near square, on farms that are storehouses on posts
+southcoast = 0.15
+east = 0.5
+inland = 0.75
+west = 0.2
+trondelag = 0.65
+north = 0.15
+finnmark = 0.0
+
+[paint]           # walls of farm buildings
+southcoast = [["#7a2e24", 62], ["#e0dcd0", 20], ["#8b857a", 18]]
+east = [["#7a2e24", 76], ["#e0dcd0", 6], ["#8b857a", 12], ["#5a4532", 6]]
+inland = [["#7a2e24", 52], ["#8b857a", 20], ["#5a4532", 20], ["#4a3323", 8]]
+west = [["#7a2e24", 46], ["#e0dcd0", 26], ["#8b857a", 22], ["#5c6061", 6]]
+trondelag = [["#7a2e24", 80], ["#e0dcd0", 8], ["#8b857a", 12]]
+north = [["#7a2e24", 62], ["#e0dcd0", 14], ["#8b857a", 18], ["#c9a353", 6]]
+finnmark = [["#7a2e24", 60], ["#e0dcd0", 16], ["#8b857a", 24]]
+[paint_new]
+any = [["#8a8e8e", 26], ["#7a2e24", 40], ["#d9d8d2", 22], ["#4b5052", 12]]
+
+# ---- fields, as they look in August. A large field of the map is worked as plots side by side
+[plots]
+wide = { southcoast = 110, east = 130, inland = 80, west = 70, trondelag = 120, north = 60, finnmark = 60 }   # across the working direction
+long = 340
+balk = 1.1          # half the width of the strip of tall grass between plots
+no_grain_above = 450   # metres above the sea
+inland_above = { east = 250, southcoast = 150 }   # from here the crops of the inland valleys
+[crops]             # share of plots; grass: cut lately, growing again, standing tall, with bales; pasture; grain ripe and half ripe, stubble; rows: potatoes and vegetables
+southcoast = { cut = 1.5, bales = 1, again = 2, tall = 1, pasture = 1.2, ripe = 3, half = 1.5, stubble = 0.8, rows = 1 }
+east = { cut = 1, bales = 0.8, again = 1.4, tall = 0.8, pasture = 0.8, ripe = 4, half = 2, stubble = 1, rows = 0.6 }
+inland = { cut = 2, bales = 1.5, again = 3, tall = 1.5, pasture = 2, ripe = 0.7, half = 0.7, rows = 0.3 }
+west = { cut = 2, bales = 1.5, again = 3.5, tall = 1.5, pasture = 3, half = 0.3, rows = 0.3 }
+trondelag = { cut = 1.5, bales = 1.2, again = 2, tall = 1, pasture = 1, ripe = 2.5, half = 2.5, stubble = 0.3, rows = 0.5 }
+north = { cut = 2, bales = 2, again = 3, tall = 2, pasture = 2 }
+finnmark = { cut = 2, bales = 2, again = 2, tall = 3, pasture = 2 }
+# colour (linear light); swath: mowing stripes; tram: tractor lines in grain; rows: ridges; grow: height of what stands there near the eye
+[crop]
+cut = { col = [0.165, 0.160, 0.070], swath = 1 }
+bales = { col = [0.160, 0.155, 0.066], swath = 1 }
+again = { col = [0.088, 0.138, 0.036], swath = 0.35 }
+tall = { col = [0.112, 0.138, 0.048], swath = 0, grow = 0.55 }
+pasture = { col = [0.108, 0.124, 0.046], swath = 0 }
+ripe = { col = [0.345, 0.255, 0.105], swath = 0, tram = 1, grow = 0.8 }
+half = { col = [0.215, 0.200, 0.072], swath = 0, tram = 1, grow = 0.8 }
+stubble = { col = [0.300, 0.245, 0.135], swath = 0.6 }
+rows = { col = [0.052, 0.092, 0.028], swath = 0, rows = 1 }
