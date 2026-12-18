@@ -1,15 +1,22 @@
 import { describe, expect, test } from 'bun:test'
-import { COMMON, read, resolve, written, type Scene } from '@shared/components'
+import { COMMON, offers, read, resolve, written, type Library, type Scene } from '@shared/components'
 import { sceneCast, sceneConfigs } from '../../core/scenes/compile.ts'
 import { componentLibrary } from '../../core/scenes/components.ts'
 import { builtinScenes, worldForm } from '../../scenarios/definitions.ts'
 import { unitTypeSchema } from './config-schema.ts'
 import { einsatzConfigSchema } from './config-validation.ts'
 import { einsatzPackId } from './ids.ts'
-import { dispatchLibraryRoot, tableWords, unitTypeWords } from './library.ts'
+import { dispatchLibraryRoot } from './library.ts'
 
 // World's dispatch library, as the Einsatz Pack brings it.
 const dispatchLibrary = () => componentLibrary([dispatchLibraryRoot])
+/** The library's words a unit type states: each key of a unit type but its id and label, under the same name. */
+const unitTypeWords: ReadonlyArray<string> = Object.keys(unitTypeSchema.shape).filter(key => key !== 'id' && key !== 'label')
+/** The words a component offers as a table: each the plugin's to read and check, never a value of the library's. */
+const tableWords = (library: Library, type: string): ReadonlySet<string> => {
+  const comp = library.comps.get(type)
+  return new Set(comp === undefined ? [] : Object.entries(offers(library, comp).settings).filter(([, offered]) => offered.holds === 'table').map(([word]) => word))
+}
 
 /** A library type that states how it moves and carries nothing (what a carrier carries are the scene's own load
  *  classes), found by its values, never by name. */

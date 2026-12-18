@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import type { PackScenarioAuthoringField,WorldPack } from '../../core/packs/protocol.ts'
 import { precipitationTypeSchema, weatherKeyframeSchema, weatherPackConfigSchema, weatherPackDataSchema } from './model.ts'
 import { weatherQuantities, weatherRecordingProfiles } from './quantities.ts'
-import { weatherAnswers } from './form-answers.ts'
+import { weatherAnswers, weatherPlays } from './form-answers.ts'
 import { weatherScenarioSupport } from './scenario.ts'
 import { areaDefault, weatherDataOf, weatherPackView } from './ui-pack.ts'
 
@@ -45,9 +45,9 @@ export const weatherPack: WorldPack = {
   scenarioConfigSchema: weatherPackConfigSchema,
   authoring: {
     configuration: {
-      beforeStart: "Configure background atmosphere, initial surface and H3 gridResolution before start. Fractions are 0–1 heuristic intensities; windDirectionDeg is meteorological FROM, clockwise from north. Areas use metre radii and [longitude, latitude] centres. Keyframes are simulation-second endpoints measured from area creation, with interpolation and omitted-field inheritance described in the owning schema.",
-      liveChanges: "world.weather.create/update/set-enabled change areas or probes; world.weather.intervene-ground records an explicit ground intervention. Updating an area preserves its creation-time keyframe origin. Reading forecasts does not import external weather into this prescribed field.",
-      needsArranging: "Changing background atmosphere, initial surface or gridResolution is a change to the scene's arrangement and takes effect when it begins again. Mesh replacement during a Run is unsupported; restored ground state is not reseeded from the Scenario.",
+      beforeStart: "Its conditions are the air (atmosphere) and the ground (surface) wherever no weather area is, and gridResolution, how finely it reckons the ground (an H3 resolution). A weather area is a part of weather-area: at is its centre, its radii are in metres, and its keyframes are endpoints in seconds from when it is made, between which it changes smoothly. Fractions are 0 to 1; windDirectionDeg is where the wind comes FROM, clockwise from north. A weather probe is a part of weather-probe and sets nothing.",
+      liveChanges: "While the scene plays, tell the plugin (by: weather) create, update or set-enabled to change its areas and probes, and intervene-ground to record what is done to the ground; an updated area keeps the moment it was made. Reading forecasts does not bring the weather outside into the scene.",
+      needsArranging: "Changing its conditions changes the scene's arrangement and takes effect when it begins again; while it plays the ground's cells stay as they began, and a restored scene keeps its ground.",
     },
     configFields: [
       number(['gridResolution'], 'Ground H3 resolution (restart required)', 8, 0, 11),
@@ -124,6 +124,7 @@ export const weatherPack: WorldPack = {
   // The runtime's Capabilities (observation/), named here so the main app never loads them; assembly checks they exist.
   observation: { categories: ['weather'], declarations: 'world.weather.observation.declarations', read: 'world.weather.observation.read' },
   components: [join(import.meta.dir, 'weather-library')],
-  plays: { 'weather-area': { as: 'weather_area' }, 'weather-probe': { as: 'weather_probe' } },
+  plays: weatherPlays,
+  conditions: weatherPackConfigSchema,
   answers: weatherAnswers,
 }

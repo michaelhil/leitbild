@@ -42,6 +42,26 @@ export const textsSchema = z.strictObject({
 }) as unknown as z.ZodType<Texts>
 
 /**
+ * The form's own words, as World takes a scene at its doors: one short text for whoever writes a scene, which describe
+ * gives beside what each plugin offers (core/scenes/describe.ts). tests/scene-describe.test.ts holds it to the words the
+ * form reads (packages/components, faults) and these texts; a word World does nothing with yet is left out.
+ */
+export const sceneFormWords = [
+  'A scene is { arranged, told }.',
+  'arranged is in the form "scene/1": format "scene/1", id (its name), label, about, conditions, parts, connections, types, roles, sides, events, opens.',
+  'conditions: date, when it begins, like 2026-10-30T04:00:00Z, and those the plugins own.',
+  'parts: things by name, each { is, label, at, set, parts }. is names a component or a kept setting; at is { lon, lat }; parts are the things it holds. A thing holds what its component holds, its base\'s and its own: set only what differs. A setting that points at a thing is { to: "<its name>" }.',
+  'types: kept settings by name, each { is, label, set }; a thing whose is names one holds its settings.',
+  'connections: by name, each { a, b, by }: a and b are { part, port }, by the kind of connection.',
+  'sides: by name, each { label, colour, hostile }: hostile lists the sides it fights.',
+  'roles: by name, each { label, class } with sees ("all" or a list of sides), or { label, plays }: plays lists other roles, or things a person may play.',
+  'events: by name, each { at, label, do }: at in seconds from the beginning; do lists acts, each one of { add: { <name>: thing } }, { alter: { <name>: { set } } } (null gives back the component\'s value), { remove: [names] }, { write: { conditions } } and { tell, to: "<thing>" } or { tell, by: "<plugin>" }, with with: what it is told.',
+  'opens: where the map opens, { lon, lat, zoom }.',
+  'told: objectives, a list of texts; says, what is said at an event, each { event, at, label, place, guidance }; guide, the steps of a guide; records, what a plugin records, by plugin; wording, the words of a plugin\'s pages, by plugin.',
+  'World says itself which scene a copy was made from and which version its texts are: leave out from and told.version.',
+].join('\n')
+
+/**
  * What the form is read with: the program's component library and its plugins. A part is played by the one plugin that
  * plays a role of its component (`Plugin.plays`, base roles included), and a part no plugin plays is refused. It is an
  * item of that plugin (PackScenarioSupport.item); World's own plugins (OWN) say their items in words of their own, read

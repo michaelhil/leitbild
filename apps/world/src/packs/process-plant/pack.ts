@@ -5,10 +5,13 @@ import type { PackSceneThing, PackScenarioExpansionContext, PackScenarioItemCont
 import { processPlantActionInvokeCommandKind } from './command-kinds.ts'
 import { processPlantControlWriteCommandKind } from './commands.ts'
 import {
+  processPlantAiOperationSchema,
   processPlantAutomationSelectionSchema,
+  processPlantCoolingWaterSchema,
   processPlantModelSelectionSchema,
   processPlantOperatingPointSelectionSchema,
   processPlantPackConfigSchema,
+  processPlantStartOverridesSchema,
 } from './config.ts'
 import { processPlantElectricalPortDefinitions } from './electrical-ports.ts'
 import { emptyProcessPlantProjection,processPlantPackId,processPlantUnitPackDataSchema,type ProcessPlantUnitPackData } from './model.ts'
@@ -24,7 +27,7 @@ import { processPlantRecordingProfiles, recordedPlantVariables } from './recordi
 import { processPlantObservationCapabilityIds } from './observation/query.ts'
 import { processPlantSimAdapterId } from './sim/constants.ts'
 import { processPlantPackView } from './ui-pack.ts'
-import { processPlantAnswers } from './form-answers.ts'
+import { processPlantAnswers, processPlantPlays } from './form-answers.ts'
 import { describeProcessPlantPhysicalTargets } from './physical-targets.ts'
 import { processPlantWorkspaceCapabilities } from './workspace-capabilities.ts'
 
@@ -40,9 +43,8 @@ const processPlantScenarioItemSchema = z.object({
   model: processPlantModelSelectionSchema,
   operatingPoint: processPlantOperatingPointSelectionSchema,
   automation: processPlantAutomationSelectionSchema,
-  coolingWater: z.string().min(1).optional(),
-  /** Direct AI operation by default; propose is an explicit Plant review policy. */
-  aiOperation: z.enum(['direct', 'propose']).optional(),
+  coolingWater: processPlantCoolingWaterSchema.optional(),
+  aiOperation: processPlantAiOperationSchema.optional(),
 }).strict()
 
 /** A plant made from its item, of any model the plugin's catalog has. */
@@ -56,10 +58,10 @@ const ref = (name: unknown) => ({ ref: `${processPlantPackId}.${String(name)}` }
 /** A plant of a scene as an item of the reference model: its settings in force, the loops among them, named as the
  *  plugin's catalog names them. */
 const plantItem = (thing: PackSceneThing): Record<string, unknown> => {
-  const { loops, start, 'start-overrides': overrides, automation = STANDARD, 'cooling-water': coolingWater, ...rest } = thing.inForce
+  const { loops, start, 'start-overrides': overrides = {}, automation = STANDARD, 'cooling-water': coolingWater, ...rest } = thing.inForce
   return {
     type: 'plant', location: thing.at, model: { ref: processPlantPwrReferenceModelRef, parameters: { loopCount: loops } },
-    operatingPoint: { ...ref(start), ...overrides as object }, automation: ref(automation), ...(coolingWater !== undefined && { coolingWater }), ...rest,
+    operatingPoint: { ...ref(start), ...processPlantStartOverridesSchema.parse(overrides) }, automation: ref(automation), ...(coolingWater !== undefined && { coolingWater }), ...rest,
     id: thing.id, label: thing.label,
   }
 }
@@ -143,15 +145,15 @@ export const processPlantPack: WorldPack = {
   ...processPlantPackView,
   scenarioConfigSchema: processPlantPackConfigSchema,
   // A plant is a thing of a power plant's component (common/pwr).
-  plays: { 'power-plant': { as: 'plant' } },
+  plays: processPlantPlays,
   answers: processPlantAnswers,
   workspaceCapabilities: processPlantWorkspaceCapabilities,
   physicalTargets: describeProcessPlantPhysicalTargets,
   authoring: {
     configuration: {
-      beforeStart: "Pack configuration is intentionally empty. A plant item selects model, compatible operatingPoint and automation. world.process-plant.models.describe exposes pre-run parameter semantics; model.parameters.loopCount is a required integer from 2 to 6, with 4 in the editor example. Sparse initial parameter/value overrides are explicit advanced JSON data.",
-      liveChanges: "Discover the selected Plant control/action capabilities and writable signal metadata. Validated control writes and alarm/I&C lifecycle actions change current runtime state. aiOperation selects direct operation or explicit proposal review for AI commands.",
-      needsArranging: "Changing model parameters/topology, initial operatingPoint/overrides or the automation selection is a change to the scene's arrangement and takes effect when it begins again. Existing Runs restore saved state instead of reapplying authored initial conditions.",
+      beforeStart: "A plant is a part of pwr. Set loops (2 to 6) when it differs, start (the operating point it starts at), automation, and start-overrides only to set values of that operating point otherwise. Each variable a scene sets is one a plant of its loops has; world.process-plant.models.describe gives what the model's parameters mean.",
+      liveChanges: "While the scene plays, an event's alter sets a plant's variables, each a control written, and tell invokes one of its actions; its words give each variable's limits. aiOperation says whether an assistant operates the plant directly or proposes each change for review.",
+      needsArranging: "Changing loops, start, start-overrides or automation changes the scene's arrangement and takes effect when it begins again; a restored scene keeps its plants' saved state.",
     },
     itemTypes: [{
       id: 'plant',

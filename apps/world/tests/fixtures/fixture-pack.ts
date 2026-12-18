@@ -29,7 +29,7 @@ import {
   type WorldPack,
 } from '../../src/core/packs/protocol.ts'
 import { generalItem } from '../../src/core/scenes/compile.ts'
-import { wordsOf } from '../../src/core/scenes/words.ts'
+import { thingSchema } from '../../src/core/scenes/words.ts'
 import { testLibrary } from './form-library.ts'
 
 export const fixturePackId = 'fixture'
@@ -64,6 +64,11 @@ const crewSchema = z.string().trim().min(1).max(40)
 const unitItemSchema = z.object({ ...common, type: z.literal('unit'), speedMps: z.number().finite().positive().max(100), crew: crewSchema.optional() }).strict()
 const siteItemSchema = z.object({ ...common, type: z.literal('site') }).strict()
 const taskItemSchema = z.object({ ...common, type: z.literal('task'), priority: prioritySchema }).strict()
+
+/** What the form says of a thing in its own words: what it is, its name and label, and where it stands. */
+const FORM = { type: true, id: true, label: true, position: true } as const
+/** A thing it stands at is another thing of the scene, which is made first. */
+const AT = { atObject: thingSchema.optional().describe('The thing it stands at') }
 
 export const fixtureItemSchema = z.discriminatedUnion('type', [unitItemSchema, siteItemSchema, taskItemSchema])
   .superRefine((item, context) => {
@@ -185,16 +190,15 @@ export const fixturePack: WorldPack = { inspectionReferences: () => [],
   }),
   // Its units, sites and tasks are things of the tests' roles (form-library.ts, the tests' library).
   components: testLibrary,
-  plays: { 'fixture-unit': { as: 'unit' }, 'fixture-site': { as: 'site' }, 'fixture-task': { as: 'task' } },
-  // The words of its things are the fields of their items, but those the form says in its own words; what it sets for
-  // the whole scene are conditions in its words.
+  // Each is checked with the fields of its item, but those the form says in its own words; what it sets for the whole
+  // scene are conditions in its words.
+  plays: {
+    'fixture-unit': { as: 'unit', settings: unitItemSchema.omit(FORM).extend(AT) },
+    'fixture-site': { as: 'site', settings: siteItemSchema.omit(FORM).extend(AT) },
+    'fixture-task': { as: 'task', settings: taskItemSchema.omit(FORM).extend(AT) },
+  },
+  conditions: fixtureConfigSchema,
   answers: {
-    words: (_, roles) => {
-      const of = roles.includes('fixture-unit') ? unitItemSchema : roles.includes('fixture-site') ? siteItemSchema : roles.includes('fixture-task') ? taskItemSchema : undefined
-      // A thing it stands at is another thing of the scene, which is made first.
-      return of && { ...wordsOf(of, ['type', 'id', 'label', 'position']), atObject: { holds: 'thing', label: 'The thing it stands at' } }
-    },
-    conditions: wordsOf(fixtureConfigSchema),
     pluginTells: Object.values(fixtureCommandIds).map(id => id.slice(`world.${fixturePackId}.`.length)),
   },
   runtime: {

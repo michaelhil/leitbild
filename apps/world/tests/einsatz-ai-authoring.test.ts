@@ -78,15 +78,19 @@ describe('an AI agent adds an asset type by configuration and dispatches it', ()
   test('describe, make the scene, then situation, recommend and unit.order', async () => {
     const described = await ai('world.scenario-authoring.describe', { detail: 'authoring', packIds: ['einsatz'] })
     expect(described.status).toBe(200)
-    expect(JSON.stringify(described.body.result.packs[0])).toContain('priorities')
+    const einsatz = described.body.result.plugins[0]
+    expect(einsatz.conditions.priorities).toMatchObject({ holds: 'table', list: true, shape: { type: 'array' } })
     // What it reads keeps its own Run open to it (probe 5c) and names where icon ids come from.
-    for (const words of ['declares no roles or sides', 'declaring roles makes the Run refuse AI', 'world.map.symbols']) expect(described.body.result.packs[0].description).toContain(words)
+    for (const words of ['declares no roles or sides', 'declaring roles makes the Run refuse AI', 'world.map.symbols']) expect(einsatz.description).toContain(words)
     const controllerOnly = (described.body.result.commands as ReadonlyArray<{ readonly id: string; readonly description: string }>).filter(command => command.description.includes('controller only'))
     expect(controllerOnly.map(command => [command.id, command.description.startsWith('In a Run that declares roles: controller only.')])).toEqual(
       ['world.einsatz.task.create', 'world.einsatz.unit.create', 'world.einsatz.unit.adjust'].map(id => [id, true]))
-    // The guide says to choose a library type and set what differs, tags and public among them.
-    const guide = (await ai('world.scenario-authoring.describe', { detail: 'semantic', packIds: ['einsatz'] })).body.result.packs[0].configuration.beforeStart as string
-    for (const words of ['"dispatch-unit"', 'in the library\'s words', 'Set icon, tags and public', 'speed (m/s)', 'lexicon (a table)']) expect(guide).toContain(words)
+    // The guide says to choose a library type and set what differs, tags and public among them; the base's words say what
+    // each takes, a number in its unit and a table in its shape.
+    for (const words of ['"dispatch-unit"', 'set only what differs', 'icon, tags and public have no default']) expect(einsatz.guide.beforeStart).toContain(words)
+    const base = einsatz.plays['dispatch-unit'].components.find((component: { readonly name: string }) => component.name === 'dispatch-unit')
+    expect(base.settings.speed).toMatchObject({ unit: 'm/s' })
+    expect(base.settings.lexicon).toMatchObject({ holds: 'table', shape: { type: 'object' } })
     const created = await ai('world.scenario.create', { scene: harbourRescue })
     expect(created.status).toBe(201)
     const resource = { resource: { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: created.body.result.scene.id } }

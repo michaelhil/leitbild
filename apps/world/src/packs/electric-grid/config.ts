@@ -23,6 +23,10 @@ export const gridOperatingPointSelectionSchema = z.object({
 }).strict()
 export type GridOperatingPointSelection = z.infer<typeof gridOperatingPointSelectionSchema>
 
+/** What a grid of a scene sets otherwise of the operating point it starts at (its setting `start-overrides`): the
+ *  selection's words but the operating point it is, which is its setting `start` (scenario.ts). */
+export const gridStartOverridesSchema = gridOperatingPointSelectionSchema.omit({ ref: true })
+
 export const gridAutomationSelectionSchema = z.object({
   ref: z.string().min(1),
 }).strict()

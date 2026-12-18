@@ -1,9 +1,10 @@
 // The program's component library: the shared components (packages/components, common) and the folders of components its
 // Packs bring (WorldPack.components), read with packages/components. A scene is read with it: a component's roles say which
 // plugin plays a thing of it, and its values are a thing's settings in force (compile.ts).
-import { answers, behind, check, COMMON, player, read, type Library, type Scene } from '@shared/components'
+import { answers, behind, check, COMMON, lineage, player, read, type Answers, type Library, type Plugin, type Scene } from '@shared/components'
 import type { WorldPack } from '../packs/protocol.ts'
 import type { FormGiven } from './form.ts'
+import { wordsOf } from './words.ts'
 
 const libraries = new Map<string, Library>()
 
@@ -19,6 +20,26 @@ export const componentLibrary = (roots: ReadonlyArray<string>): Library => {
   return library
 }
 
+/** The words the library offers for any component of a role, its bases' among them: the library's, which a plugin that
+ *  plays the role reads and does not say. */
+const libraryWords = (library: Library, own: Answers, role: string): readonly string[] =>
+  [...new Set([...library.comps.values()].filter(c => lineage(library, c).some(x => x.roles.includes(role))).flatMap(c => Object.keys(own.settings?.(c.id) ?? {})))]
+
+/** A Pack as the plugin the form reads a scene with (packages/components, Plugin): what it calls a thing of each role it
+ *  plays; the words it adds to a component of a role, the fields of the schema it checks a thing of that role with but the
+ *  library's (WorldPack.plays); the conditions it owns, the fields of their schema (WorldPack.conditions); and the rest it
+ *  answers. A component of two of its roles has the words of the first it states. */
+const pluginOf = (pack: WorldPack, library: Library, own: Answers): Plugin => {
+  const roles = Object.entries(pack.plays ?? {})
+  const words = new Map(roles.flatMap(([role, { settings }]) => settings === undefined ? [] : [[role, wordsOf(settings, libraryWords(library, own, role))] as const]))
+  return {
+    id: pack.descriptor.id, ...pack.answers,
+    ...(roles.length > 0 && { plays: Object.fromEntries(roles.map(([role, { as }]) => [role, { as }])) }),
+    ...(words.size > 0 && { words: (_: string, of: readonly string[]) => { const role = [...words.keys()].find(r => of.includes(r)); return role === undefined ? undefined : words.get(role) } }),
+    ...(pack.conditions !== undefined && { conditions: wordsOf(pack.conditions) }),
+  }
+}
+
 const forms = new WeakMap<ReadonlyArray<WorldPack>, FormGiven>()
 
 /** What a scene's form is read with (form.ts): the shared components and the folders these Packs bring, the Packs as the
@@ -27,8 +48,8 @@ const forms = new WeakMap<ReadonlyArray<WorldPack>, FormGiven>()
 export const formGiven = (packs: ReadonlyArray<WorldPack>): FormGiven => {
   const known = forms.get(packs)
   if (known !== undefined) return known
-  const library = componentLibrary([COMMON, ...packs.flatMap(pack => pack.components ?? [])])
-  const plugins = packs.map(pack => ({ id: pack.descriptor.id, ...pack.answers, ...(pack.plays !== undefined && { plays: pack.plays }) }))
+  const library = componentLibrary([COMMON, ...packs.flatMap(pack => pack.components ?? [])]), own = answers(library)
+  const plugins = packs.map(pack => pluginOf(pack, library, own))
   const { findings, ...answered } = answers(library, plugins)
   if (findings.length > 0) throw new Error(`The plugins' answers do not agree: ${findings.map(finding => finding.text).join('; ')}`)
   const form = { library, plugins, answers: answered, packs }

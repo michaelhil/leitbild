@@ -24,6 +24,7 @@ import { scenarioPreviewFor,type ScenarioPreview } from '../scenarios/authoring-
 import type { ScenarioAuthoringCatalog } from '../scenarios/authoring.ts'
 import type { ResolvedScenarioRuntime, ScenarioRuntimeResolver } from '../scenarios/runtime-resolver.ts'
 import { playersOf, type Players } from '../scenes/components.ts'
+import type { FormGiven } from '../scenes/form.ts'
 import { createPreparedScenes, type PreparedScenes } from '../scenes/prepared.ts'
 import { sceneDigest, isSceneFormRefusal, listStoredScenes, readGivenScene, sceneFormRefusal, readBegan, readStoredScene, scenePaths, textsOf, writeBegan, writeStoredScene, type Began, type StoredScene } from '../scenes/stored.ts'
 import { worldWorkspacePaths } from '../workspaces/paths.ts'
@@ -192,6 +193,8 @@ export interface SimulationRunRegistry {
   /** Used by the private worker registry only, rooted outside public Run storage. */
   readonly restoreContinuation: (seed: RunContinuationSeed) => Promise<SimulationRunRuntime>
   readonly scenarioAuthoringCatalog: ScenarioAuthoringCatalog
+  /** What a scene's form is read with here: the library and the installed Packs as its plugins (core/scenes/components.ts). */
+  readonly form: FormGiven
   readonly installedCapabilities: ReadonlyArray<ActiveSimulationCapability>
   readonly workspaceCapabilities: ReadonlyArray<PackWorkspaceCapability>
   readonly create: (config: CreateSimulationRun) => Promise<SimulationRunRuntime>
@@ -1690,6 +1693,7 @@ export const createSimulationRunRegistry = (config: {
         packId: entry.packId, runtimeId: entry.runtimeId, inputSchema: z.toJSONSchema(entry.capability.input, { io: 'input' }),
       })),
     },
+    form,
     installedCapabilities,
     workspaceCapabilities: [...config.workspaceCapabilities ?? [], ...config.runtimeAdapters.flatMap(adapter => adapter.workspaceCapabilities ?? [])],
     create,

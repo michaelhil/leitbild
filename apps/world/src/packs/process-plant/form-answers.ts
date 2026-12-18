@@ -1,10 +1,13 @@
-// What the process-plant plugin answers about the plants of a scene (packages/components, Plugin): the words it adds to
-// the settings of a `pwr` (packages/components/src/common/pwr), what is wrong with a plant's settings taken together, and
-// what a plant can be told. All of it is read from the plugin's catalog, its actions and the plants its reference model
-// makes; nothing is written down twice.
-import type { Offered, Plugin, Settings } from '@shared/components'
+// What the process-plant plugin answers about the plants of a scene (packages/components, Plugin): the schema it checks a
+// plant's settings with (packages/components/src/common/pwr), which its words and the shapes describe gives are read from
+// (core/scenes/words.ts); what is wrong with a plant's settings taken together; and what a plant can be told. All of it is
+// read from the plugin's catalog, its actions and the plants its reference model makes; nothing is written down twice.
+import type { Plugin, Settings } from '@shared/components'
+import { z } from 'zod'
+import type { PackRole } from '../../core/packs/protocol.ts'
 import { pwrReferenceParametersSchema } from './assembly/pwr-reference-assembly.ts'
 import { processPlantActions } from './actions.ts'
+import { processPlantAiOperationSchema, processPlantCoolingWaterSchema, processPlantStartOverridesSchema } from './config.ts'
 import { processPlantPackId } from './model.ts'
 import { compileProcessPlant } from './plant-compiler.ts'
 import {
@@ -14,8 +17,8 @@ import {
   processPlantPwrReferenceModelRef,
 } from './plant-definitions.ts'
 
-/** The component a plant of the reference model is. */
-const PLANT = 'pwr'
+/** The role of a plant of the reference model. */
+export const PLANT = 'power-plant'
 
 const once = <T>(make: () => T): (() => T) => { let made: { value: T } | undefined; return () => (made ??= { value: make() }).value }
 
@@ -27,10 +30,11 @@ const loopCounts = once(() => {
   return Array.from({ length: high - low + 1 }, (_, i) => low + i)
 })
 
-/** The variables a scene may write of a plant with this many loops, each as a setting takes it; made once per count. */
+/** The variables a scene may write of a plant with this many loops, each with the schema a value of it is checked with;
+ *  made once per count. */
 const writable = (() => {
-  const made = new Map<number, ReadonlyMap<string, Offered>>()
-  return (count: number): ReadonlyMap<string, Offered> => {
+  const made = new Map<number, ReadonlyMap<string, z.ZodType>>()
+  return (count: number): ReadonlyMap<string, z.ZodType> => {
     const known = made.get(count)
     if (known !== undefined) return known
     const plant = compileProcessPlant({
@@ -41,10 +45,10 @@ const writable = (() => {
     })
     const variables = new Map(plant.graph.signalBindings.filter(binding => binding.writable).map(binding => {
       const range = binding.limits?.hardRange
-      const takes: Offered = binding.unit === 'boolean' ? { values: [true, false] }
-        : range !== undefined ? { allowed: [range.min, range.max] }
-        : binding.unit === 'fraction' ? { allowed: [0, 1] }
-        : { holds: 'number' }
+      const takes = binding.unit === 'boolean' ? z.boolean()
+        : range !== undefined ? z.number().min(range.min).max(range.max)
+        : binding.unit === 'fraction' ? z.number().min(0).max(1)
+        : z.number()
       return [String(binding.path), takes] as const
     }))
     made.set(count, variables)
@@ -52,40 +56,46 @@ const writable = (() => {
   }
 })()
 
-/** What the plugin says of every plant: where it starts and what holds it there, its automation, its cooling water, and
- *  how an assistant operates it. A catalog entry is named as a scene names it, without the plugin's name. */
-const ownWords = once((): Readonly<Record<string, Offered>> => {
+/** What the plugin says of every plant: how many loops it has, where it starts and what holds it there, its automation,
+ *  its cooling water, and how an assistant operates it. A catalog entry is named as a scene names it, without the plugin's
+ *  name. */
+const own = once(() => {
   const catalog = processPlantDefinitionCatalog()
   const ofModel = (entries: ReadonlyArray<{ readonly id: string; readonly compatibleModelRefs: ReadonlyArray<string> }>) =>
-    entries.filter(entry => entry.compatibleModelRefs.includes(processPlantPwrReferenceModelRef)).map(entry => entry.id.slice(processPlantPackId.length + 1))
+    z.enum(entries.filter(entry => entry.compatibleModelRefs.includes(processPlantPwrReferenceModelRef)).map(entry => entry.id.slice(processPlantPackId.length + 1)))
   return {
-    start: { values: ofModel(catalog.operatingPoints), label: 'Operating point it starts at' },
-    'start-overrides': { holds: 'table', label: 'Values of the operating point it starts at, set otherwise' },
-    automation: { values: ofModel(catalog.automations), label: 'Automation' },
-    'cooling-water': { holds: 'text', label: 'Where its cooling water comes from' },
-    aiOperation: { values: ['direct', 'propose'], label: 'How an assistant operates it: directly, or by proposing' },
+    loops: pwrReferenceParametersSchema.shape.loopCount.describe('Primary loops, a whole number; a plant of each count has variables of its own'),
+    start: ofModel(catalog.operatingPoints).describe('Operating point it starts at'),
+    'start-overrides': processPlantStartOverridesSchema.optional().describe('Values of the operating point it starts at, set otherwise'),
+    automation: ofModel(catalog.automations).optional().describe('Automation'),
+    'cooling-water': processPlantCoolingWaterSchema.optional().describe('Where its cooling water comes from'),
+    aiOperation: processPlantAiOperationSchema.optional().describe('How an assistant operates it: directly, or by proposing'),
   }
 })
 
-/** The words of a plant: its own, and every variable a plant of any loop count lets a scene write. */
-const plantWords = once((): Readonly<Record<string, Offered>> => {
-  const variables: Record<string, Offered> = {}
-  for (const count of loopCounts()) for (const [path, takes] of writable(count)) variables[path] ??= takes
-  return { ...ownWords(), ...variables }
+/** The schema a plant is checked with: its own words, and every variable a plant of any loop count lets a scene write. */
+const plantSettings = once(() => {
+  const variables: Record<string, z.ZodType> = {}
+  for (const count of loopCounts()) for (const [path, takes] of writable(count)) variables[path] ??= takes.optional()
+  return z.object({ ...own(), ...variables }).strict()
 })
 
-/** The process-plant plugin's answers (WorldPack.answers). */
-export const processPlantAnswers: Omit<Plugin, 'id' | 'plays'> = {
-  words: is => is === PLANT ? plantWords() : undefined,
+/** The role it plays, with the schema it checks a plant with, made when the form is first read. */
+export const processPlantPlays: Readonly<Record<string, PackRole>> = {
+  [PLANT]: { as: 'plant', get settings() { return plantSettings() } },
+}
+
+/** The process-plant plugin's other answers (WorldPack.answers). */
+export const processPlantAnswers: Omit<Plugin, 'id' | 'plays' | 'words' | 'conditions'> = {
   // Its loops (in force: the component's, unless the scene sets them) are a whole number, and each variable it sets is one
   // of a plant of its own loops.
-  whole: (is: string, set: Settings) => {
-    if (is !== PLANT) return undefined
+  whole: (_: string, set: Settings, roles) => {
+    if (!roles.includes(PLANT)) return undefined
     const count = set.loops
     if (typeof count !== 'number' || !Number.isInteger(count)) return 'loops is a whole number'
-    const own = ownWords(), every = plantWords(), variables = writable(count)
-    const foreign = Object.keys(set).filter(word => Object.hasOwn(every, word) && !Object.hasOwn(own, word) && !variables.has(word))
+    const every = plantSettings().shape, variables = writable(count)
+    const foreign = Object.keys(set).filter(word => Object.hasOwn(every, word) && !Object.hasOwn(own(), word) && !variables.has(word))
     return foreign.length === 0 ? undefined : `a plant of ${count} loops has no ${foreign.join(', ')}`
   },
-  tells: is => is === PLANT ? processPlantActions.map(action => action.id) : undefined,
+  tells: (_, roles) => roles.includes(PLANT) ? processPlantActions.map(action => action.id) : undefined,
 }

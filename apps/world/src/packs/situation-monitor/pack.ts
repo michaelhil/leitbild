@@ -1,8 +1,8 @@
 import { join } from 'node:path'
 import type { WorldPack } from '../../core/packs/protocol.ts'
-import { situationMonitorAnswers } from './form-answers.ts'
+import { situationMonitorPlays } from './form-answers.ts'
 import { situationConfigSchema } from './model.ts'
-import { configOfThings, FEED, WATCHED } from './scene-share.ts'
+import { configOfThings } from './scene-share.ts'
 import { situationMonitorPackView } from './ui-pack.ts'
 
 export const situationMonitorPack: WorldPack = {
@@ -14,8 +14,7 @@ export const situationMonitorPack: WorldPack = {
   scenarioConfigSchema: situationConfigSchema,
   // Its feeds and watched areas are things of a scene, of the components it brings.
   components: [join(import.meta.dir, 'monitor-library')],
-  plays: { [FEED]: { as: FEED }, [WATCHED]: { as: WATCHED } },
-  answers: situationMonitorAnswers,
+  plays: situationMonitorPlays,
   // Its feeds and watched areas are its configuration, each by its label (scene-share.ts): it makes no object of them.
   scenario: {
     make: () => ({ objects: [] }),
@@ -23,9 +22,9 @@ export const situationMonitorPack: WorldPack = {
   },
   authoring: {
     configuration: {
-      beforeStart: "Configure bounded sources and watched areas; this Pack has no OperationalObject item types. world.situation-monitor.adapters explains supported formats and mapping. Sources may be disabled for an offline scenario. intervalSeconds is wall-clock acquisition cadence (60–86400); retentionHours is wall-clock evidence retention (1–168). Coordinates/bounds use longitude then latitude.",
-      liveChanges: "world.situation-monitor.configuration.replace validates an expected revision before replacing Run configuration; source refresh is an explicit bounded network command. Ordinary records/status/config reads use retained evidence and do not fetch. Source publication/observation/validity times and retrieval/freshness wall time remain distinct from simulation time.",
-      needsArranging: "Editing the scene's arrangement takes effect when it begins again. Existing Run source edits use configuration.replace and persist separately; a restore resumes saved configuration/evidence, not the original authored source list.",
+      beforeStart: "A feed is a part of feed with an adapter and what that adapter reads (url, point, dataset, bounds or format); a watched area is a part of watched-area with its bounds. world.situation-monitor.adapters explains the formats and mappings. A feed may be disabled for a scene played offline. intervalSeconds is wall-clock time between fetches (60 to 86400), retentionHours how long evidence is kept (1 to 168). Coordinates and bounds are longitude, then latitude.",
+      liveChanges: "While the scene plays, world.situation-monitor.configuration.replace replaces its feeds and areas at a revision it checks, and a feed is fetched again only when told to. Reading records and status uses the evidence kept and fetches nothing. When a record was published, observed, valid and fetched is wall-clock time, not the scene's.",
+      needsArranging: "Changing its feeds and areas in the arrangement takes effect when the scene begins again; what configuration.replace changes while it plays is kept with the play, and a restored scene keeps that, not the arrangement's list.",
     },
     itemTypes: [], configFields: [],
   },

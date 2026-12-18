@@ -1,7 +1,4 @@
-import { declOf } from '@shared/components'
 import type { PackScenarioAuthoringContribution, PackScenarioAuthoringField } from '../../core/packs/protocol.ts'
-import { componentLibrary } from '../../core/scenes/components.ts'
-import { dispatchLibraryRoot, tableWords, unitTypeWords } from './library.ts'
 
 /**
  * What the Scenario Builder offers for an Einsatz Pack Selection: a unit and
@@ -33,22 +30,11 @@ const side = (description: string): PackScenarioAuthoringField => ({
   control: { kind: 'text' },
 })
 
-/** Each library word with the unit its number is in, as the dispatch library's base declares it (a share or a multiple has
- *  none), or "a table" where the base offers a table. */
-const base = componentLibrary([dispatchLibraryRoot]), dispatchUnit = base.comps.get('dispatch-unit')!, tables = tableWords(base, 'dispatch-unit')
-const libraryWords = unitTypeWords.map(word => {
-  const unit = declOf(base, dispatchUnit, word)?.unit
-  return tables.has(word) ? `${word} (a table)` : unit === undefined || unit === '1' ? word : `${word} (${unit})`
-}).join(', ')
-
-/** What the guide says of a unit type: chosen from the dispatch library and set, never declared. */
-const unitTypes = `Each of unitTypes chooses a library type and sets what differs: { id, is, label, set }. is names a type of the dispatch library, made from its base; a type of the scene's own chooses the base itself, is "dispatch-unit", and sets every value it needs. Making the scene refuses a name the library does not hold. set is in the library's words, each number a plain number in the unit the library declares, named here beside it: ${libraryWords}. Set icon, tags and public on every type whose library type leaves them unstated: nothing defaults them, and making the scene refuses a unit whose type does not state one, naming the type and the word. A table is written as the dispatch configuration's schema has it.`
-
 export const einsatzAuthoring: PackScenarioAuthoringContribution = {
   configuration: {
-    beforeStart: `${unitTypes} Declare taskTemplates, priorities (highest first), counted load classes, groups and lexicon before authoring unit/task references. Units reference unitType; tasks reference template and may name a priority. A type that does not move is a site: set what it accepts. Durations and rates use their owning schema units. Once groups exist, non-public units require a group; in a Scenario with sides, a group's side must agree with its units'. Load is counted per declared load class; the configuration defines its meaning.`,
-    liveChanges: "The world.einsatz command schemas give units plans (world.einsatz.unit.order), remove a stop, undo an order, return a unit to base, adjust a unit's values (values: by property id, as a unit is created with them), create and close tasks and open or close sites; world.einsatz.situation shows what is running. An open Run declares no roles or sides: any caller, an AI agent included, commands every unit. A Run that declares roles refuses AI callers.",
-    needsArranging: "Replacing unit/task type definitions, priorities, lexicon, groups, sides or role declarations is a change to the scene's arrangement and takes effect when it begins again. Runtime commands do not hot-replace the configuration language or admitted role picture.",
+    beforeStart: "A unit is a part of a type of the dispatch library, each made from its base \"dispatch-unit\": choose the type and set only what differs from it. A type the library does not hold is a kept setting (types) whose is is \"dispatch-unit\" and which sets every value a unit needs; icon, tags and public have no default, so set them on every type whose library type leaves them unstated. Each number is a plain number in the unit its word names. A call is a part of call, or of a kept setting made from it; its priority is one of the scene's priorities (a condition, the most urgent first) and its loads count kinds of load, parts of load-class. A group is a part of group; once a scene has one, every unit that is not public sets group, { to: \"<group>\" }, and in a scene with sides a group's side agrees with its units'. A unit that does not move and accepts load is a site.",
+    liveChanges: "While the scene plays, tell a unit (to) or the plugin (by: einsatz) its commands: give units plans (unit.order), remove a stop, undo an order, return a unit to its base, adjust a unit's values (by property id), create and close calls and open or close sites; world.einsatz.situation shows what is happening. A scene that declares no roles or sides is open: any caller, an AI agent among them, commands every unit. A scene that declares roles refuses AI callers.",
+    needsArranging: "Changing a unit's or a call's type, the priorities, the groups, sides or roles changes the scene's arrangement and takes effect when it begins again; commands while it plays do not change them.",
   },
   itemTypes: [
     {

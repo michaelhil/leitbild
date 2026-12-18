@@ -15,7 +15,7 @@ import { gridObservationDeclarationsQuery } from './observation/declarations.ts'
 import { gridObservationReadQuery } from './observation/read.ts'
 import { gridObservationTopologyQuery } from './observation/topology.ts'
 import { describeElectricGridPhysicalTargets } from './physical-targets.ts'
-import { electricGridAnswers } from './form-answers.ts'
+import { electricGridAnswers, electricGridPlays } from './form-answers.ts'
 
 export const electricGridPack: WorldPack = {
   inspectionReferences: () => [],
@@ -25,9 +25,9 @@ export const electricGridPack: WorldPack = {
   referenceData: { builders: [], datasetIds: electricGridPackView.referenceData?.datasetIds ?? [] },
   authoring: {
     configuration: {
-      beforeStart: "Pack configuration is intentionally empty. Each grid item selects a model, compatible operatingPoint and automation. Load and generation-availability scales are dimensionless multipliers; location is [longitude, latitude]. Model choices are admitted catalogs; external plant connections name exact published connection points.",
-      liveChanges: "Discover world.electric-grid.* command schemas for breaker, dispatch, storage, load and automation operations supported by the selected model. They mutate runtime state through validated commands, not model topology or the authored operating point.",
-      needsArranging: "Replacing topology/model, starting operatingPoint, automation selection or cross-Pack connection definitions is a change to the scene's arrangement and takes effect when it begins again. Restored Runs keep their admitted model identity and saved operating state.",
+      beforeStart: "A grid is a part of a grid component. Set start (the operating point it starts at), automation, and start-overrides only to set that operating point's values otherwise; the load and generation-availability scales are plain multipliers. A plant joins a grid at a connection point the grid publishes.",
+      liveChanges: "While the scene plays, tell a grid (to) one of its commands: breakers, dispatch, storage, load and automation, as its model has them (world.electric-grid.* gives their inputs). They change its state, never its model or the operating point it began at.",
+      needsArranging: "Changing a grid's component, start, start-overrides or automation, or what joins it, changes the scene's arrangement and takes effect when it begins again; a restored scene keeps its grids' models and saved state.",
     },
     itemTypes: [{
       id: 'grid',
@@ -63,7 +63,7 @@ export const electricGridPack: WorldPack = {
     return sum + gridRecordingSeriesCount(gridModelCatalogEntry(data.model.ref).assetCounts, profileId)
   }, 0) },
   scenario: electricGridScenarioSupport,
-  plays: { 'power-grid': { as: 'grid' } },
+  plays: electricGridPlays,
   answers: electricGridAnswers,
   observation: {
     categories: ['electric-grids'], declarations: gridObservationDeclarationsQuery.capability.id, read: gridObservationReadQuery.capability.id,

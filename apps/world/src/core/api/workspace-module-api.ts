@@ -69,7 +69,8 @@ import {
   simulationRunIdSchema,
   type OperationalObject
 } from '../model/index.ts'
-import { describeScenarioAuthoring, scenarioAuthoringCatalogSchema, scenarioAuthoringDescriptionSchema, scenarioAuthoringDetailSchema, scenarioAuthoringSelectionSchema } from '../scenarios/authoring.ts'
+import { scenarioAuthoringCatalogSchema, scenarioEditorDescriptionSchema } from '../scenarios/authoring.ts'
+import { describeScenes, sceneDescriptionDetailSchema, sceneDescriptionSchema } from '../scenes/describe.ts'
 import { textsSchema } from '../scenes/form.ts'
 import { CommandIdempotencyConflictError } from '../simulation-runs/command-idempotency.ts'
 import { drivenRunsOf, runWaitInputSchema, runWaitMaxMs, runWaitResultSchema, waitForRunChange } from '../simulation-runs/run-wait.ts'
@@ -183,13 +184,10 @@ export const handleWorldActivity = async (
 const lifecycleInputSchema = z.object({ workspaceId: workspaceIdSchema }).strict()
 const emptyInputSchema = z.object({}).strict()
 const scenarioAuthoringDescribeInputSchema = z.object({
-  packIds: z.array(z.string().trim().min(1).max(128)).min(1).optional(),
-  detail: scenarioAuthoringDetailSchema.default('catalog'),
-  selection: scenarioAuthoringSelectionSchema.optional(),
-}).strict().superRefine((input, context) => {
-  if (input.detail === 'semantic' && input.packIds?.length !== 1) context.addIssue({ code: 'custom', path: ['packIds'], message: 'Semantic detail requires exactly one selected Pack' })
-  if (input.selection !== undefined && input.detail !== 'semantic') context.addIssue({ code: 'custom', path: ['selection'], message: 'Selection applies only to semantic detail' })
-})
+  packIds: z.array(z.string().trim().min(1).max(128)).min(1).optional().describe('The plugins to describe; all when left out'),
+  detail: z.enum([...sceneDescriptionDetailSchema.options, 'editor']).default('catalog')
+    .describe('catalog: what each plugin plays and owns; authoring: also every word with what it takes, what each component holds, and each plugin\'s guide; editor: the scene builder\'s form'),
+}).strict()
 /**
  * A scene as World's doors describe it (stored.ts, GivenScene): the arrangement in the form, and the texts told about it.
  * A door's input is only its envelope (givenScene): the one reader reads the scene in it (readGivenScene), naming each
@@ -896,23 +894,25 @@ const worldCapabilities = createModuleCapabilityRegistry<SimulationRunRegistry, 
       moduleId: WORLD_MODULE_ID,
       kind: 'query',
       scope: { kind: 'workspace' },
-      title: 'Describe Scenario Authoring',
-      description: 'Discovers World Pack scenario inputs. Default catalog is compact; authoring returns machine schemas of selected Packs; editor returns form metadata. semantic requires exactly one packId and returns owner configuration/lifecycle guidance and one selected item or configuration schema; optional selection.itemTypeId and selection.path narrow to an item or field. Includes defaults/examples, schema units/limits and compatible choices without form layout. Preserves advanced fields through the Scenario source JSON.',
+      title: 'Describe how a scene is written',
+      description: "Says how a scene { arranged, told } is written: the form's own words, and of each plugin the roles it plays, the components of each role, the words a part of each sets (with what each takes, its description, and the shape of a table), what each component holds, what a thing and the plugin can be told, the conditions it owns, and its guide. catalog is compact; authoring gives every word; editor gives the scene builder's form. It describes words, never a scene.",
       risk: 'read',
       idempotent: true,
       inputSchema: z.toJSONSchema(scenarioAuthoringDescribeInputSchema, { io: 'input' }),
-      outputSchema: z.toJSONSchema(scenarioAuthoringDescriptionSchema),
+      outputSchema: z.toJSONSchema(z.union([sceneDescriptionSchema, scenarioEditorDescriptionSchema])),
     },
     invoke: async (registry, invocation) => {
-      const input = scenarioAuthoringDescribeInputSchema.parse(invocation.input)
-      const requested = new Set(input.packIds ?? registry.scenarioAuthoringCatalog.packs.map(pack => pack.id))
-      const missing = [...requested].filter(packId => !registry.scenarioAuthoringCatalog.packs.some(pack => pack.id === packId))
+      const { packIds, detail } = scenarioAuthoringDescribeInputSchema.parse(invocation.input)
+      const known = detail === 'editor' ? registry.scenarioAuthoringCatalog.packs.map(pack => pack.id) : registry.form.packs.map(pack => pack.descriptor.id)
+      const missing = (packIds ?? []).filter(packId => !known.includes(packId))
       if (missing.length > 0) return apiError(400, 'scenario_authoring_pack_not_found', `Unknown Scenario authoring Pack${missing.length === 1 ? '' : 's'}: ${missing.join(', ')}`)
+      const requested = packIds === undefined ? undefined : new Set(packIds)
+      if (detail !== 'editor') return json({ result: describeScenes(registry.form, detail, requested, registry.scenarioAuthoringCatalog.commands) })
       const catalog = scenarioAuthoringCatalogSchema.parse({
-        packs: registry.scenarioAuthoringCatalog.packs.filter(pack => requested.has(pack.id)),
-        commands: registry.scenarioAuthoringCatalog.commands.filter(command => requested.has(command.packId)),
+        packs: registry.scenarioAuthoringCatalog.packs.filter(pack => requested?.has(pack.id) ?? true),
+        commands: registry.scenarioAuthoringCatalog.commands.filter(command => requested?.has(command.packId) ?? true),
       })
-      return json({ result: scenarioAuthoringDescriptionSchema.parse(describeScenarioAuthoring(catalog, input.detail, input.selection)) })
+      return json({ result: scenarioEditorDescriptionSchema.parse({ detail, ...catalog }) })
     },
   },
   {

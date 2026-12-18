@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { objectIdSchema, packIdSchema, type OperationalObject } from '../../core/model/index.ts'
-import type { PackSceneThing, PackScenarioExpansionContext, PackScenarioItemContribution, WorldPack } from '../../core/packs/protocol.ts'
+import type { PackRole, PackSceneThing, PackScenarioExpansionContext, PackScenarioItemContribution, WorldPack } from '../../core/packs/protocol.ts'
 import { emptyPackScenarioConfigSchema } from '../../core/packs/protocol.ts'
 import { currentPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef, resolvePhysicalDesign } from './design.ts'
 import { isCurrentPhysicalDesign, physicalDesignRefSchema, physicalLayoutDataSchema, physicalLayoutPackId } from './model.ts'
@@ -11,6 +11,7 @@ import { physicalLayoutDependencyFacts, physicalLayoutDependencyFailure } from '
 import { physicalDesignTargets } from './targets.ts'
 import { physicalLayoutWorkspaceCapabilities } from './workspace-capabilities.ts'
 import { physicalTargetsDigest } from '../../core/packs/physical-targets.ts'
+import { thingSchema } from '../../core/scenes/words.ts'
 
 export const physicalLayoutScenarioItemSchema = z.object({
   pack: z.literal(physicalLayoutPackId), type: z.literal('site-layout'), id: objectIdSchema,
@@ -90,11 +91,18 @@ export const expandPhysicalLayout = async (spec: unknown, context: PackScenarioE
   return { objects: [object] }
 }
 
+/** What a layout's places join (its setting `joins`, which its component offers): for each member role of its drawing,
+ *  the thing of the scene that plays it. */
+const joinsSchema = z.record(z.string().min(1).max(200), thingSchema)
+
+/** The role it plays, with the schema it checks a layout with. */
+const plays: Readonly<Record<string, PackRole>> = { 'site-layout': { as: 'site-layout', settings: z.object({ joins: joinsSchema.optional() }).strict() } }
+
 /** A layout of a scene as the item its drawing is admitted from: the drawing is its component, and the things it joins
  *  are its members; a building of a unit stands in the unit, which owns it. A drawing is never turned. */
 const layoutItem = (thing: PackSceneThing): Record<string, unknown> => ({
   type: 'site-layout', id: thing.id, label: thing.label, design: { id: thing.is },
-  members: thing.in !== undefined ? { unit: thing.in } : Object.fromEntries(Object.entries((thing.inForce.joins ?? {}) as Record<string, { readonly to: string }>).map(([role, joined]) => [role, joined.to])),
+  members: thing.in !== undefined ? { unit: thing.in } : Object.fromEntries(Object.entries(joinsSchema.parse(thing.inForce.joins ?? {})).map(([role, joined]) => [role, joined.to])),
   bearing: 0,
 })
 
@@ -116,9 +124,9 @@ export const physicalLayoutPack: WorldPack = {
   knowledge: { wikiRefs: [{ name: 'Physical layouts', url: '/wiki?path=world%2Fphysical-layouts%2Findex.md' }] },
   authoring: {
     configuration: {
-      beforeStart: "Pack configuration is intentionally empty. Discover world.physical-layout.designs.list then design.describe. A Scenario item names its Design by id only ({ id }); it takes the current revision when the Scenario begins. Bind every required member role to an admitted object with the exact required model, the same digest of what the layout reads of it (subject and connection identities, ends and locations; not its numbers) and geography. Bearing is in degrees. The manifest reports correspondence/source/compiler pins.",
-      liveChanges: "No live Design/source/correspondence replacement capability is supported. Layout inspection and rendering read its retained admitted Design and operational owner; they do not own or advance owner physics.",
-      needsArranging: "Changing Design, membership, placement or correspondence is a change to the scene's arrangement and takes effect when it begins again. Current Runs retain their source, binding and compiler identity. An unknown Design id is refused.",
+      beforeStart: "A layout is a part of a drawing's component: a campus, or the buildings of a unit. A unit's buildings are a part of its plant; a campus sets joins, for each member its drawing requires the thing that plays it ({ to: \"<thing>\" }), each of the component that member requires. world.physical-layout.designs.list and design.describe give the drawings and what each requires. A scene takes a drawing's current revision when it begins.",
+      liveChanges: "Nothing of a layout changes while the scene plays: looking at it and drawing it read the drawing it began with and the plant it stands in.",
+      needsArranging: "Changing a layout's component, what it joins or where it stands changes the scene's arrangement and takes effect when it begins again. A drawing World does not hold is refused.",
     }, itemTypes: [{
     id: 'site-layout', label: 'Physical site layout',
     description: 'A physical Design, named by id, bound to its declared owner and related member roles. The Run retains the revision admitted when it began.',
@@ -126,7 +134,7 @@ export const physicalLayoutPack: WorldPack = {
     fields: [{ path: ['members', 'unit'], label: 'Owner unit', description: 'Required by a unit Design. Exact member roles are checked when the Scenario is admitted.', control: { kind: 'reference', itemTypes: ['plant'] } }, { path: ['bearing'], label: 'Local north bearing (degrees)', control: { kind: 'number', min: -360, max: 360 } }],
   }] },
   // A site layout is a thing of a drawing's component: a campus, or the buildings of a unit.
-  plays: { 'site-layout': { as: 'site-layout' } },
+  plays,
   scenario: {
     validateInitialObjects: (objects, _config, _at, _sides, connections) => {
       const layouts = objects.filter(object => object.packId === physicalLayoutPackId).map(object => ({ object, data: physicalLayoutDataSchema.parse(object.packData) }))

@@ -5,6 +5,7 @@ import {
   gridAutomationSelectionSchema,
   gridModelSelectionSchema,
   gridOperatingPointSelectionSchema,
+  gridStartOverridesSchema,
 } from './config.ts'
 import { electricGridPackId, emptyGridProjection, type ElectricGridPackData } from './model.ts'
 import { electricGridAdapterId } from './sim/constants.ts'
@@ -34,9 +35,9 @@ const ref = (name: unknown) => ({ ref: `${electricGridPackId}.${String(name)}` }
 const gridItem = (thing: PackSceneThing): Record<string, unknown> => {
   const model = GRIDS[thing.is]
   if (model === undefined) throw new Error(`${thing.id}: the electric-grid plugin has no model of ${thing.is}`)
-  const { start, 'start-overrides': overrides, automation, ...rest } = thing.inForce
+  const { start, 'start-overrides': overrides = {}, automation, ...rest } = thing.inForce
   return {
-    type: 'grid', location: thing.at, model: { ref: model }, operatingPoint: { ...ref(start), ...overrides as object }, automation: ref(automation), ...rest,
+    type: 'grid', location: thing.at, model: { ref: model }, operatingPoint: { ...ref(start), ...gridStartOverridesSchema.parse(overrides) }, automation: ref(automation), ...rest,
     id: thing.id, label: thing.label,
   }
 }

@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { rejectCapabilityInput } from '../../simulation/capability-rejection.ts'
 import type { PackScenarioAuthoringField,WorldPack } from '../packs/protocol.ts'
 
 const pathSegmentSchema = z.union([z.string().min(1), z.number().int().nonnegative()])
@@ -92,82 +91,13 @@ export const scenarioAuthoringCatalogSchema = z.object({
 
 export type ScenarioAuthoringCatalog = z.infer<typeof scenarioAuthoringCatalogSchema>
 
-export const scenarioAuthoringDetailSchema = z.enum(['catalog', 'authoring', 'editor', 'semantic'])
-export const scenarioAuthoringSelectionSchema = z.object({ itemTypeId: z.string().min(1).optional(), path: pathSchema.optional() }).strict()
-export type ScenarioAuthoringDetail = z.infer<typeof scenarioAuthoringDetailSchema>
-export const scenarioAuthoringDescriptionSchema = z.object({
-  detail: scenarioAuthoringDetailSchema,
+/** What describe gives the scene builder (its detail "editor"): the whole catalog, every form control with it. Its other
+ *  details are read from the form (core/scenes/describe.ts). */
+export const scenarioEditorDescriptionSchema = z.object({
+  detail: z.literal('editor'),
   packs: z.array(z.record(z.string(), z.unknown())),
   commands: z.array(z.record(z.string(), z.unknown())),
 }).strict()
-
-// Broad discovery should not carry every JSON Schema and form control. Callers
-// opt into machine-authoring data for selected Packs, while the interactive
-// editor asks for the complete form description.
-export const describeScenarioAuthoring = (
-  catalog: ScenarioAuthoringCatalog,
-  detail: ScenarioAuthoringDetail,
-  selection?: z.infer<typeof scenarioAuthoringSelectionSchema>,
-): unknown => {
-  if (detail === 'editor') return { detail, ...catalog }
-  if (detail === 'semantic') {
-    if (catalog.packs.length !== 1) return rejectCapabilityInput('Semantic authoring detail requires exactly one selected Pack')
-    const pack = catalog.packs[0]!
-    const item = selection?.itemTypeId === undefined ? undefined : pack.itemTypes.find(item => item.id === selection.itemTypeId)
-    if (selection?.itemTypeId !== undefined && item === undefined) return rejectCapabilityInput('Unknown authoring item type: ' + selection.itemTypeId)
-    const schema = (item?.itemSchema ?? pack.configSchema) as SchemaNode
-    const seed = item?.defaultItem ?? pack.configDefaults
-    const fields = item?.fields ?? pack.configFields
-    const at = selection?.path === undefined ? { node: schema, optional: false } : schemaAt(schema, selection.path)
-    if (selection?.path !== undefined && Object.keys(at.node).length === 0) return rejectCapabilityInput('Unknown authoring schema path: ' + selection.path.join('.'))
-    const semanticFields = fields.filter(field => selection?.path === undefined || JSON.stringify(field.path) === JSON.stringify(selection.path)).map(field => ({
-      path: field.path, label: field.label, ...(field.description === undefined ? {} : { description: field.description }), optional: field.optional,
-      ...(field.control.kind === 'select' ? { choices: field.control.options, ...(field.control.extendFromConfig === undefined ? {} : { choicesFromConfig: field.control.extendFromConfig }) } : {}),
-    }))
-    const value = selection?.path === undefined ? seed : valueAt(seed, selection.path) ?? at.node.default
-    return { detail, packs: [{ id: pack.id, title: pack.title, configuration: pack.configuration,
-      subject: item === undefined ? 'configuration' : 'item', ...(item === undefined ? {} : { itemTypeId: item.id, description: item.description, placement: item.placement }),
-      ...(selection?.path === undefined ? {} : { path: selection.path, optional: at.optional }), schema: at.node,
-      ...(value === undefined ? {} : { example: value }), fields: semanticFields,
-      ...(item === undefined || selection?.path !== undefined ? {} : { collections: item.collections.map(collection => ({ path: collection.path, label: collection.label, maxItems: collection.maxItems, example: collection.defaultItem })) }),
-    }], commands: [] }
-  }
-  return {
-    detail,
-    packs: catalog.packs.map(pack => ({
-      id: pack.id,
-      title: pack.title,
-      description: pack.description,
-      categoryIds: pack.categoryIds,
-      runtimes: pack.runtimes,
-      ...(pack.defaultRuntimeId === undefined ? {} : { defaultRuntimeId: pack.defaultRuntimeId }),
-      recordingProfiles: pack.recordingProfiles,
-      ...(detail === 'authoring' ? {
-        configSchema: pack.configSchema,
-        configDefaults: pack.configDefaults,
-      } : {}),
-      itemTypes: pack.itemTypes.map(itemType => ({
-        id: itemType.id,
-        label: itemType.label,
-        description: itemType.description,
-        idPrefix: itemType.idPrefix,
-        ...(itemType.placement === undefined ? {} : { placement: itemType.placement }),
-        ...(detail === 'authoring' ? {
-          defaultItem: itemType.defaultItem,
-          itemSchema: itemType.itemSchema,
-        } : {}),
-      })),
-    })),
-    commands: catalog.commands.map(command => ({
-      id: command.id,
-      title: command.title,
-      description: command.description,
-      packId: command.packId,
-      runtimeId: command.runtimeId,
-      ...(detail === 'authoring' ? { inputSchema: command.inputSchema } : {}),
-    })),
-  }
-}
 
 const valueAt = (root: Readonly<Record<string, unknown>>, path: ReadonlyArray<string | number>): unknown => {
   let value: unknown = root

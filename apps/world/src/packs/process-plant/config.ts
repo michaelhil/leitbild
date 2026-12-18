@@ -13,6 +13,15 @@ export const processPlantOperatingPointSelectionSchema = z.object({
 }).strict()
 export type ProcessPlantOperatingPointSelection = z.infer<typeof processPlantOperatingPointSelectionSchema>
 
+/** What a plant of a scene sets otherwise of the operating point it starts at (its setting `start-overrides`): the
+ *  selection's words but the operating point it is, which is its setting `start` (pack.ts). */
+export const processPlantStartOverridesSchema = processPlantOperatingPointSelectionSchema.omit({ ref: true })
+
+/** Where a plant's cooling water comes from. */
+export const processPlantCoolingWaterSchema = z.string().min(1)
+/** How an assistant operates a plant: directly, the default, or by proposing, an explicit Plant review policy. */
+export const processPlantAiOperationSchema = z.enum(['direct', 'propose'])
+
 export const processPlantAutomationSelectionSchema = z.object({
   ref: z.string().min(1),
 }).strict()

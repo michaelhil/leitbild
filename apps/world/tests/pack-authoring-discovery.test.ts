@@ -3,44 +3,15 @@ import { expect, test } from 'bun:test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createWorldApplicationAssembly, worldPacks } from '../src/app-assembly.ts'
+import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { validateWorldAssembly } from '../src/core/packs/assembly.ts'
-import { describeScenarioAuthoring, scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
+import { scenarioAuthoringCatalogFor } from '../src/core/scenarios/authoring.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
 import { createScenarioRuntimeResolver } from '../src/core/scenarios/runtime-resolver.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
-
-test('selected semantic discovery keeps broad tiers compact and reports owner lifecycle, units and compatible choices', () => {
-  const catalog = scenarioAuthoringCatalogFor(worldPacks)
-  for (const pack of catalog.packs) {
-    const selected = { ...catalog, packs: [pack], commands: [] }
-    const semantic = describeScenarioAuthoring(selected, 'semantic') as any
-    expect(semantic.packs[0].configuration).toMatchObject({ beforeStart: expect.any(String), liveChanges: expect.any(String), needsArranging: expect.any(String) })
-    expect(semantic.packs[0].schema).toEqual(pack.configSchema)
-    const compact = describeScenarioAuthoring(selected, 'catalog') as any
-    expect(compact.packs[0]).not.toHaveProperty('configuration')
-    expect(compact.packs[0]).not.toHaveProperty('configSchema')
-    const machine = describeScenarioAuthoring(selected, 'authoring') as any
-    expect(machine.packs[0].configSchema).toEqual(pack.configSchema)
-    expect(machine.packs[0]).not.toHaveProperty('configFields')
-  }
-  const plant = { ...catalog, packs: catalog.packs.filter(pack => pack.id === 'process-plant'), commands: [] }
-  const choice = (describeScenarioAuthoring(plant, 'semantic', { itemTypeId: 'plant', path: ['operatingPoint', 'ref'] }) as any).packs[0]
-  expect(choice.fields[0].choices[0].compatibleWith.values).toContain('process-plant.pwr.reference')
-  expect(choice.example).toBe('process-plant.pwr.full-power')
-  const weather = { ...catalog, packs: catalog.packs.filter(pack => pack.id === 'weather'), commands: [] }
-  const wind = (describeScenarioAuthoring(weather, 'semantic', { path: ['atmosphere', 'windDirectionDeg'] }) as any).packs[0]
-  expect(wind.schema.description).toContain('FROM')
-  expect(wind.example).toBe(240)
-  expect(wind.fields[0].description).toContain('FROM')
-  expect((describeScenarioAuthoring(weather, 'semantic', { itemTypeId: 'weather_probe', path: ['point', 0] }) as any).packs[0].schema.minimum).toBe(-180)
-  expect(() => describeScenarioAuthoring(catalog, 'semantic')).toThrow('exactly one')
-  expect(() => describeScenarioAuthoring(plant, 'semantic', { itemTypeId: 'missing' })).toThrow('Unknown authoring item type')
-  expect(() => describeScenarioAuthoring(plant, 'semantic', { path: ['missing'] })).toThrow('Unknown authoring schema path')
-})
 
 test('owned pre-run model and exact Design capabilities work through the published Module API without connecting any runtime', async () => {
   const dataDir = await mkdtemp(join(tmpdir(), 'world-cold-authoring-')), workspaceId = newWorkspaceId(), routing = createDirectRoutingAdapter()
@@ -77,9 +48,9 @@ test('owned pre-run model and exact Design capabilities work through the publish
       expect(described.body.result.manifest).not.toHaveProperty('source')
       expect((await invoke('world.physical-layout.design.describe', { design: { ...exact, digest: '0'.repeat(64) } }, actor)).status).toBe(400)
       expect((await invoke('world.process-plant.models.describe', { modelRef: 'unknown' }, actor)).status).toBe(400)
-      expect((await invoke('world.scenario-authoring.describe', { detail: 'semantic', packIds: ['weather'], selection: { path: ['gridResolution'] } }, actor)).body.result.packs[0].schema.description).toContain('H3 ground-cell resolution')
+      expect((await invoke('world.scenario-authoring.describe', { detail: 'authoring', packIds: ['weather'] }, actor)).body.result.plugins[0].conditions.gridResolution.description).toContain('H3 ground-cell resolution')
       expect((await invoke('world.scenario-authoring.describe', { detail: 'semantic' }, actor)).status).toBe(400)
-      expect((await invoke('world.scenario-authoring.describe', { detail: 'semantic', packIds: ['weather'], selection: { itemTypeId: 'missing' } }, actor)).status).toBe(400)
+      expect((await invoke('world.scenario-authoring.describe', { detail: 'authoring', packIds: ['weather'], selection: { path: ['gridResolution'] } }, actor)).status).toBe(400)
     }
     expect(connections).toBe(0)
   } finally { await workspaces.shutdown(); await rm(dataDir, { recursive: true, force: true }) }

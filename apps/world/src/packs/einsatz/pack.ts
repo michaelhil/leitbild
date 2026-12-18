@@ -4,7 +4,7 @@ import { einsatzAuthoring } from './authoring.ts'
 import { einsatzGuidance } from './capabilities.ts'
 import { einsatzConfigSchema } from './config-validation.ts'
 import { einsatzScenarioRoles } from './groups.ts'
-import { einsatzAnswers } from './form-answers.ts'
+import { einsatzAnswers, einsatzConditions, einsatzPlays } from './form-answers.ts'
 import { dispatchLibraryRoot } from './library.ts'
 import { validateEinsatzScenarioConfig } from './scenario-config.ts'
 import { einsatzScenarioSupport } from './scenario.ts'
@@ -31,7 +31,8 @@ export const einsatzPack: WorldPack = {
   scenarioConfigSchema: einsatzConfigSchema,
   components: [dispatchLibraryRoot],
   // Its units are things of the dispatch library's base, its calls, groups and kinds of load things of those components.
-  plays: { 'dispatch-unit': { as: 'unit' }, call: { as: 'task' }, group: { as: 'group' }, 'load-class': { as: 'load-class' } },
+  plays: einsatzPlays,
+  conditions: einsatzConditions,
   answers: einsatzAnswers,
   authoring: einsatzAuthoring,
   knowledge: { wikiRefs: [{ name: 'Einsatz knowledge', url: '/wiki?path=world%2Fpacks%2Feinsatz%2Findex.md' }], guidance: einsatzGuidance },

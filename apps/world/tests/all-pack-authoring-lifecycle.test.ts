@@ -49,7 +49,8 @@ test('all six owner selections survive discovered schema, preview, making a scen
       for (const actor of ['human', 'ai'] as const) {
         const discovered = await invoke('world.scenario-authoring.describe', { detail: 'authoring', packIds: [selection.id] }, actor)
         expect(discovered.status).toBe(200)
-        expect(discovered.body.result.packs[0].configSchema).toHaveProperty('type', 'object')
+        // The plugin as describe gives it: the roles it plays, with the components of each, and its guide.
+        expect(discovered.body.result.plugins).toMatchObject([{ id: selection.id, plays: expect.any(Object), guide: { beforeStart: expect.any(String) } }])
       }
     }
     // The doors take the scene in the form.

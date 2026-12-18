@@ -429,7 +429,8 @@ export interface PackScenarioAuthoringItemType {
 }
 
 export interface PackScenarioAuthoringContribution {
-  /** Pack-owned configuration boundaries; shown only in selected semantic detail. */
+  /** Its guide, in the form's words: what to set before a scene begins, what changes while it plays, and what changes
+   *  only when it begins again; describe gives it at its authoring detail (core/scenes/describe.ts). */
   readonly configuration?: {
     readonly beforeStart: string
     readonly liveChanges: string
@@ -452,6 +453,19 @@ export interface PackScenarioExpansionContext {
   readonly sides: ReadonlyArray<ScenarioSide>
 }
 
+
+/**
+ * A role a Pack plays, stated once (core/scenes/words.ts). `settings`: the schema it checks the settings of a thing of the
+ * role with, in the form's words: a thing's name, label and place are the form's own, and a setting that points at a thing
+ * is a thingSchema. The words it adds to a component of the role are that schema's fields the library offers for none of
+ * the role's components (those are the library's, which the Pack reads); describe gives each word's description and, for a
+ * table, its shape from the same field. None: it adds no words.
+ */
+export interface PackRole {
+  /** What it calls a thing of the role (packages/components, `Plugin.plays`). */
+  readonly as: string
+  readonly settings?: z.ZodType
+}
 
 /** A thing of a scene as the plugin that plays it reads it (core/scenes/compile.ts). */
 export interface PackSceneThing {
@@ -968,12 +982,17 @@ export interface WorldPack extends WorldPackView {
   readonly scenarioConfigSchema: z.ZodType
   /** The folders of components this Pack brings to the program's component library (packages/components, `read`). */
   readonly components?: ReadonlyArray<string>
-  /** The roles it plays, and what it calls a thing of each (packages/components, `Plugin.plays`): a part of a scene whose
-   *  component has one of these roles is an item of this Pack, of that type. A part no Pack plays is refused. */
-  readonly plays?: Plugin['plays']
-  /** What it answers about a scene (packages/components, `Plugin`): the words it adds to a component's settings, what is
-   *  wrong with a thing's settings taken together, and what a thing, or the Pack itself, can be told. */
-  readonly answers?: Omit<Plugin, 'id' | 'plays'>
+  /** The roles it plays (packages/components, `Plugin.plays`), each stated once: what it calls a thing of it, and the
+   *  schema it checks a thing's settings with (PackRole). A part of a scene whose component has one of these roles is a
+   *  thing of this Pack. A part no Pack plays is refused. */
+  readonly plays?: Readonly<Record<string, PackRole>>
+  /** The schema it checks the conditions of a scene it owns with, in the form's words: each field is one (weather, the
+   *  priorities of calls). Its conditions (`Plugin.conditions`) and what describe gives of each are read from it. */
+  readonly conditions?: z.ZodType
+  /** What else it answers about a scene (packages/components, `Plugin`): what is wrong with a thing's settings taken
+   *  together, what a thing, or the Pack itself, can be told, and which things a person may play. Its words and its
+   *  conditions are read from its schemas (plays, conditions). */
+  readonly answers?: Omit<Plugin, 'id' | 'plays' | 'words' | 'conditions'>
   /** Exact owner operations available before a Run, including Packs with no runtime. */
   readonly workspaceCapabilities?: ReadonlyArray<PackWorkspaceCapability>
   readonly physicalTargets?: (object: OperationalObject) => PackPhysicalTargetDescription | Promise<PackPhysicalTargetDescription>

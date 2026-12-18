@@ -1,6 +1,4 @@
 import { join } from 'node:path'
-import { offers, type Library } from '@shared/components'
-import { unitTypeSchema } from './config-schema.ts'
 
 /**
  * Library types for dispatch units. The base `dispatch-unit` (library/) declares each word of a unit type once, with the
@@ -12,14 +10,5 @@ import { unitTypeSchema } from './config-schema.ts'
  * configuration's own form, and the dispatch schema reads and checks it.
  */
 
-/** The library's words a unit type states: each key of a unit type but its id and label, under the same name. */
-export const unitTypeWords: ReadonlyArray<string> = Object.keys(unitTypeSchema.shape).filter(key => key !== 'id' && key !== 'label')
-
 /** The folder of the dispatch library types this Pack brings: the base `dispatch-unit` and each library type. */
 export const dispatchLibraryRoot = join(import.meta.dir, 'library')
-
-/** The words the base offers as a table: each the plugin's to read and check, never a value of the library's. */
-export const tableWords = (library: Library, type: string): ReadonlySet<string> => {
-  const comp = library.comps.get(type)
-  return new Set(comp === undefined ? [] : Object.entries(offers(library, comp).settings).filter(([, offered]) => offered.holds === 'table').map(([word]) => word))
-}

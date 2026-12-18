@@ -574,7 +574,12 @@ Action: Inspect «OTHER-STEP».
       actor: { kind: 'human', id: 'scenario-author' },
     })
     const describeId = capabilityIdSchema.parse('world.scenario-authoring.describe')
-    const described = await call<{ result: { detail: string; packs: Array<{ id: string; itemTypes: unknown[]; runtimes: unknown[]; configSchema?: unknown }>; commands: Array<{ packId: string }> } }>(
+    type Word = { readonly description?: string; readonly shape?: { readonly items?: { readonly properties: Readonly<Record<string, { readonly description: string }>> } } }
+    type Described = { result: {
+      detail: string; form: string; commands: Array<{ packId: string; inputSchema?: unknown }>
+      plugins: Array<{ id: string; guide?: unknown; plays?: Record<string, { as: string; components: Array<{ name: string; settings?: Record<string, Word> }> }> }>
+    } }
+    const described = await call<Described>(
       registry,
       `/internal/workspaces/${workspaceId}/capabilities/${describeId}/invoke`,
       {
@@ -583,13 +588,14 @@ Action: Inspect «OTHER-STEP».
         body: JSON.stringify({ workspaceId, capabilityId: describeId, input: {}, access }),
       },
     )
-    expect(described.body?.result.packs.find(pack => pack.id === 'fixture')?.itemTypes.length).toBeGreaterThan(0)
-    expect(described.body?.result.packs.find(pack => pack.id === 'process-plant')?.itemTypes.length).toBeGreaterThan(0)
-    expect(described.body?.result.packs.map(pack => pack.id).sort()).toEqual(['electric-grid', 'fixture', 'physical-layout', 'process-plant', 'weather'])
     expect(described.body?.result.detail).toBe('catalog')
-    expect(described.body?.result.packs.find(pack => pack.id === 'process-plant')?.configSchema).toBeUndefined()
+    expect(described.body?.result.form).toContain('A scene is { arranged, told }')
+    expect(described.body?.result.plugins.map(plugin => plugin.id).sort()).toEqual(['electric-grid', 'fixture', 'physical-layout', 'process-plant', 'weather'])
+    expect(Object.keys(described.body?.result.plugins.find(plugin => plugin.id === 'fixture')?.plays ?? {})).toEqual(['fixture-unit', 'fixture-site', 'fixture-task'])
+    expect(described.body?.result.plugins.find(plugin => plugin.id === 'process-plant')).not.toHaveProperty('guide')
+    expect(described.body?.result.commands.every(command => command.inputSchema === undefined)).toBe(true)
 
-    const focused = await call<{ result: { packs: Array<{ id: string }>; commands: Array<{ packId: string }> } }>(
+    const focused = await call<Described>(
       registry,
       `/internal/workspaces/${workspaceId}/capabilities/${describeId}/invoke`,
       {
@@ -599,20 +605,18 @@ Action: Inspect «OTHER-STEP».
       },
     )
     expect(focused.status).toBe(200)
-    expect(focused.body?.result.packs.map(pack => pack.id)).toEqual(['fixture', 'weather'])
-    expect(focused.body?.result.commands.every(command => ['fixture', 'weather'].includes(command.packId))).toBe(true)
-    expect((focused.body?.result.packs[0] as { configSchema?: unknown } | undefined)?.configSchema).toBeTruthy()
+    expect(focused.body?.result.plugins.map(plugin => plugin.id)).toEqual(['fixture', 'weather'])
+    expect(focused.body?.result.commands.length).toBeGreaterThan(0)
+    expect(focused.body?.result.commands.every(command => ['fixture', 'weather'].includes(command.packId) && command.inputSchema !== undefined)).toBe(true)
 
-    const weatherAuthoring = focused.body?.result.packs.find(pack => pack.id === 'weather') as {
-      id: string
-      itemTypes: Array<{ id: string; itemSchema: { properties: { keyframes: { description: string; items: { properties: { atSeconds: { description: string }; atmosphere: { description: string } } } } } } }>
-    }
-    const keyframes = weatherAuthoring.itemTypes.find(type => type.id === 'weather_area')!.itemSchema.properties.keyframes
+    // A weather area's keyframes: what the schema the plugin checks an area with says of them, and of each endpoint.
+    const area = focused.body?.result.plugins.find(plugin => plugin.id === 'weather')?.plays?.['weather-area']?.components.find(component => component.name === 'weather-area')
+    const keyframes = area!.settings!.keyframes!, endpoint = keyframes.shape!.items!.properties
     expect(keyframes.description).toContain('not timed step changes')
     expect(keyframes.description).toContain('final state holds')
-    expect(keyframes.items.properties.atSeconds.description).toContain('not when the change starts')
-    expect(keyframes.items.properties.atSeconds.description).toContain('{atSeconds:120}')
-    expect(keyframes.items.properties.atmosphere.description).toContain('Omitted quantities retain')
+    expect(endpoint.atSeconds!.description).toContain('not when the change starts')
+    expect(endpoint.atSeconds!.description).toContain('{atSeconds:120}')
+    expect(endpoint.atmosphere!.description).toContain('Omitted quantities retain')
 
     const editor = await call<{ result: { packs: Array<{ itemTypes: Array<{ id: string; collections: Array<{ fields: Array<{ path: string[]; description?: string }> }> }> }> } }>(
       registry,
@@ -624,7 +628,7 @@ Action: Inspect «OTHER-STEP».
     )
     expect(editor.status).toBe(200)
     const endpointTime = editor.body?.result.packs[0]?.itemTypes.find(type => type.id === 'weather_area')?.collections[0]?.fields.find(field => field.path[0] === 'atSeconds')
-    expect(endpointTime?.description).toBe(keyframes.items.properties.atSeconds.description)
+    expect(endpointTime?.description).toBe(endpoint.atSeconds!.description)
 
     const unknownPack = await call<{ error: { code: string } }>(
       registry,
