@@ -12,6 +12,7 @@ import { compiledScene as compile, engineSceneWith, lonLat, openRun, screenOf, u
 import { groupOfRoleId, groupRoleId } from './ids.ts'
 import type { RecommendAnswer as Recommendation } from './recommendation-schema.ts'
 import { refusalCode } from './refusal.ts'
+import { sceneWith } from '../../../tests/fixtures/scene.ts'
 
 /**
  * Groups: every unit of a configuration that declares groups belongs to
@@ -38,10 +39,6 @@ const withRun = async (body: (run: OpenRun) => Promise<void>): Promise<void> => 
 const roles = Object.entries(groupDeclaredRoles).map(([id, role]) => ({ id, ...role }) as ScenarioRole)
 /** Its roles without sides: each sees everything. */
 const unsided = Object.fromEntries(Object.entries(groupDeclaredRoles).map(([id, role]) => [id, { ...role, sees: 'all' as const }]))
-/** The group scene with other things, or other words of a scene. */
-const sceneWith = (arranged: Partial<StoredScene['arranged']>): StoredScene => ({ ...scene, arranged: { ...scene.arranged, ...arranged } })
-/** The engine scene without sides: these things and these roles. */
-const openScene = (parts: Readonly<Record<string, Thing>>, roles = {}): StoredScene => engineSceneWith(parts, Object.keys(roles).length === 0 ? {} : { roles })
 const compileIssues = async (refused: StoredScene): Promise<ReadonlyArray<{ readonly path: string; readonly message: string }>> => {
   const error = await compile(refused).then(() => null, (caught: unknown) => caught)
   if (!(error instanceof ZodError)) throw new Error(`Expected the scene to be refused, got ${String(error)}`)
@@ -78,36 +75,36 @@ describe('Einsatz group declarations', () => {
       { id: 'group:raid', label: 'Raiders', class: 'operator', category: 'Haulers', sees: ['south'] },
     ])
     // Without sides a group makes no role: the Run is open, with no role gate.
-    const open = await compile(openScene(unitItem('a1', types.roadCarrier, lonLat(0), { group: { to: 'all' } })))
+    const open = await compile(engineSceneWith(unitItem('a1', types.roadCarrier, lonLat(0), { group: { to: 'all' } })))
       .then(() => 'compiled', (error: Error) => error.message)
     // A unit's group is a thing of the scene, so one no scene declares is refused as it is saved.
     expect(open).toBe('This scene cannot be saved yet: parts.a1.set: points at "all", which is not a thing of the scene')
-    const plain = await compile(openScene({ ...groupThing('all', 'Everyone', 'Crews'), ...unitItem('a1', types.roadCarrier, lonLat(0), { group: { to: 'all' } }) }))
+    const plain = await compile(engineSceneWith({ ...groupThing('all', 'Everyone', 'Crews'), ...unitItem('a1', types.roadCarrier, lonLat(0), { group: { to: 'all' } }) }))
     expect(plain.roles).toBeUndefined()
     expect(plain.initialObjects.find(object => object.id === 'a1')?.packData).toMatchObject({ group: 'all' })
   })
 
   test('without sides a group makes no role, so compile refuses a preset that names one: the form holds it, as a group is a thing a person may play', async () => {
-    const everyone = openScene(groupThing('all', 'Everyone', 'Crews'), { ...unsided, everyone: { label: 'Everyone', plays: ['north-desk', 'all'] } })
+    const everyone = engineSceneWith(groupThing('all', 'Everyone', 'Crews'), { roles: { ...unsided, everyone: { label: 'Everyone', plays: ['north-desk', 'all'] } } })
     expect(await compileIssues(everyone)).toEqual([{ path: 'rolePresets.0.roles.1', message: 'role preset names an undeclared role: group:all' }])
   })
 
   test('a group names a declared side exactly when the Scenario declares sides', async () => {
-    const withGroup = (group: Record<string, Thing>, sided = true) => sided ? sceneWith({ parts: group }) : openScene(group, unsided)
+    const withGroup = (group: Record<string, Thing>, sided = true) => sided ? sceneWith(scene, { parts: group }) : engineSceneWith(group, { roles: unsided })
     expect(await compileIssues(withGroup(groupThing('g', 'G', 'C')))).toEqual([{ path: 'packs.einsatz.config.groups.0.side', message: 'group_side_required: Group "g" needs a side: north, south' }])
     expect(await compileIssues(withGroup(groupThing('g', 'G', 'C', 'east')))).toEqual([{ path: 'packs.einsatz.config.groups.0.side', message: 'unknown_side: Side "east" is not declared; the Scenario declares north, south' }])
     expect(await compileIssues(withGroup(groupThing('g', 'G', 'C', 'north'), false))).toEqual([{ path: 'packs.einsatz.config.groups.0.side', message: 'group_side_not_declared: Group "g" names side "north", but the Scenario declares no sides' }])
   })
 
   test('only a declared group\'s own role takes the form group:<id>', async () => {
-    const imitating = sceneWith({ roles: { ...groupDeclaredRoles, 'group:ghost': { label: 'Ghost', class: 'operator', sees: ['north'] } } })
+    const imitating = sceneWith(scene, { roles: { ...groupDeclaredRoles, 'group:ghost': { label: 'Ghost', class: 'operator', sees: ['north'] } } })
     expect(await compileIssues(imitating)).toEqual([{ path: 'packs.einsatz.config', message: 'reserved_role_id: Role "group:ghost" takes the form of a group\'s role, but no group "ghost" makes one: rename the role' }])
-    const taken = sceneWith({ roles: { ...groupDeclaredRoles, 'group:guards': { label: 'Guards', class: 'operator', sees: ['north'] } } })
+    const taken = sceneWith(scene, { roles: { ...groupDeclaredRoles, 'group:guards': { label: 'Guards', class: 'operator', sees: ['north'] } } })
     expect((await compileIssues(taken))[0]?.message).toStartWith('duplicate_role: Pack einsatz derives the role group:guards')
   })
 
   test('a declared preset may bundle group roles, which compile checks against the groups declared', async () => {
-    const preset = (plays: ReadonlyArray<string>) => sceneWith({ roles: { ...groupDeclaredRoles, 'north-haul': { label: 'North hauling', plays } } })
+    const preset = (plays: ReadonlyArray<string>) => sceneWith(scene, { roles: { ...groupDeclaredRoles, 'north-haul': { label: 'North hauling', plays } } })
     // A preset plays a group by the group's name: it takes on the group's role.
     const compiled = await compile(preset(['north-desk', 'haul-a', 'haul-b']))
     expect(compiled.rolePresets).toEqual([{ id: 'north-haul', label: 'North hauling', roles: ['north-desk', 'group:haul-a', 'group:haul-b'] }])
@@ -117,7 +114,7 @@ describe('Einsatz group declarations', () => {
   })
 
   test('a group labelled as a standing order is refused at its label', async () => {
-    const relabelled = sceneWith({ parts: { ...scene.arranged.parts, 'haul-b': { ...groups['haul-b']!, label: 'standing-order:hold' } } })
+    const relabelled = sceneWith(scene, { parts: { ...scene.arranged.parts, 'haul-b': { ...groups['haul-b']!, label: 'standing-order:hold' } } })
     expect(await compileIssues(relabelled)).toEqual([{
       path: 'packs.einsatz.config.groups.1.label',
       message: 'role_label_reserved: Group "haul-b" is labelled "standing-order:hold"; Einsatz names its standing orders "standing-order:…" where it names the roles that gave an order, so the label would make a person\'s order read as a standing order: relabel the group',
@@ -126,12 +123,12 @@ describe('Einsatz group declarations', () => {
 
   test('once groups are declared, every unit but a public one names exactly one group, of its own side', async () => {
     const refusedItem = async (extra: Readonly<Record<string, Thing>>): Promise<string> =>
-      await compile(sceneWith({ parts: { ...scene.arranged.parts, ...extra } })).then(() => 'compiled', (error: Error) => error.message)
+      await compile(sceneWith(scene, { parts: { ...scene.arranged.parts, ...extra } })).then(() => 'compiled', (error: Error) => error.message)
     expect(await refusedItem(unitItem('x', types.roadCarrier, lonLat(0), { side: 'north' }))).toBe('Einsatz item x: group_required: Name a group: haul-a, haul-b, guards, raid')
     expect(await refusedItem(unitItem('x', types.roadCarrier, lonLat(0), inGroup('north', 'ghost')))).toBe('This scene cannot be saved yet: parts.x.set: points at "ghost", which is not a thing of the scene')
     expect(await refusedItem(unitItem('x', types.roadCarrier, lonLat(0), inGroup('south', 'guards')))).toBe('Einsatz item x: group_side_mismatch: Group "guards" is on side "north", not "south"')
     expect(await refusedItem(unitItem('x', types.publicSite, lonLat(0), { group: { to: 'guards' } }))).toBe('Einsatz item x: public_takes_no_group: Clinic is public and belongs to no group')
-    const ungrouped = await compile(openScene(unitItem('x', types.roadCarrier, lonLat(0), { group: { to: 'guards' } })))
+    const ungrouped = await compile(engineSceneWith(unitItem('x', types.roadCarrier, lonLat(0), { group: { to: 'guards' } })))
       .then(() => 'compiled', (error: Error) => error.message)
     expect(ungrouped).toBe('This scene cannot be saved yet: parts.x.set: points at "guards", which is not a thing of the scene')
   })
@@ -227,7 +224,7 @@ describe('Einsatz group roles in a role Run', () => {
       const { group: _group, ...words } = set ?? {}
       return [id, { ...thing, ...(Object.keys(words).length > 0 && { set: words }) }]
     }))
-    const compiled = await compile(sceneWith({ parts: ungrouped }))
+    const compiled = await compile(sceneWith(scene, { parts: ungrouped }))
     expect<unknown>(compiled.roles).toEqual(roles)
     expect(compiled.initialObjects.filter(object => object.packId === 'einsatz').some(object => 'group' in (object.packData as object))).toBe(false)
   })

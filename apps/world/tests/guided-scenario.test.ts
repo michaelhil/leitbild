@@ -6,10 +6,9 @@ import { newRequestId, newWorkspaceId, presentationRecipientSchema, type Workspa
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { guideDefinitionSchema } from '../src/core/guides/model.ts'
 import { guideReadingSchema } from '../src/core/guides/wire.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
-import { sourceOf, testScene } from './fixtures/scene.ts'
+import { sceneWith, sourceOf, testScene } from './fixtures/scene.ts'
 import type { GuidePromptEvidenceReader } from '../src/core/guides/prompt-evidence.ts'
 
 const cleanup: Array<() => Promise<void>> = []
@@ -24,18 +23,17 @@ const setup = async (readGuidePromptEvidence?: GuidePromptEvidenceReader) => {
   const request = new Request(`http://world.test/internal/workspaces/${workspaceId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workspaceId }) })
   expect((await handleWorldModuleApi(request, new URL(request.url), workspaces))?.status).toBe(201)
   const registry = workspaces.getLoaded(workspaceId)!.simulationRuns
-  const source = {
-    ...sourceOf(testScene('test-response')), id: 'guided-test',
-    guide: guideDefinitionSchema.parse({ id: 'orientation', title: 'Learn the Run', startPaused: true,
+  const scene = sceneWith(testScene('test-response'), { id: 'guided-test' }, {
+    guide: { id: 'orientation', title: 'Learn the Run', startPaused: true,
       entry: { kind: 'clock', beforeSeconds: 1 }, steps: [
         { id: 'locate', title: 'Locate a unit', instruction: 'Observe the unit. Continue records acknowledgement, not understanding.',
           effects: [{ id: 'focus-unit', target: { kind: 'object', objectId: 'unit:a12' }, action: { kind: 'focus' } }], completion: { kind: 'acknowledge' } },
         { id: 'observe-time', title: 'Read actual simulation time', instruction: 'future-instructor-secret: advance the clock explicitly and inspect its result.',
           completion: { kind: 'condition', condition: { kind: 'clock', afterSeconds: 1 } } },
-      ] }),
-  }
-  const runtime = await registry.create({ source })
-  return { workspaces, workspaceId, registry, runtime, source }
+      ] },
+  })
+  const runtime = await registry.create({ source: sourceOf(scene) })
+  return { workspaces, workspaceId, registry, runtime, scene }
 }
 
 const invoke = async (workspaces: WorldWorkspaceRuntimeRegistry, workspaceId: WorkspaceId, operation: string, input: unknown, target: { resource?: unknown; definition?: unknown }, kind = 'human') => {
@@ -104,13 +102,13 @@ test('published guide operations persist honest learning evidence, restore it, a
 test('a draft receipt cannot stand in for owner-verified submission and completed Assistant response', async () => {
   let mode: 'wrong-source' | 'error' | 'chat' = 'wrong-source'
   let expectedSource = '', expectedExecution = ''
-  const { registry, workspaces, workspaceId, source } = await setup(async input => ({
+  const { registry, workspaces, workspaceId, scene } = await setup(async input => ({
     requestId: input.requestId, messageId: input.messageId, room: input.room, found: true,
     submission: { messageId: input.messageId, senderId: 'real-human', at: Date.now(), source: { requestId: input.requestId, subject: input.subject, sourceId: mode === 'wrong-source' ? 'another-guide' : expectedSource, sourceExecutionId: expectedExecution } },
     responses: [{ messageId: 'actual-ai-answer', senderId: 'analyst', at: Date.now(), kind: mode === 'chat' ? 'chat' : 'error', turnId: 'actual-turn', executionStatus: 'completed', finishedAt: Date.now() }],
   }))
-  const promptSource = { ...source, id: 'prompt-guide', guide: guideDefinitionSchema.parse({ id: 'ask', title: 'Ask for a report', steps: [{ id: 'ask', title: 'Ask', instruction: 'Edit and send this prompt yourself. Skip if no provider is available.', effects: [{ id: 'prompt', target: { kind: 'composer' }, action: { kind: 'draft', text: 'Report on the current unit' } }], completion: { kind: 'prompt-response', effectId: 'prompt' } }] }) }
-  const runtime = await registry.create({ source: promptSource })
+  const prompted = sceneWith(scene, { id: 'prompt-guide' }, { guide: { id: 'ask', title: 'Ask for a report', steps: [{ id: 'ask', title: 'Ask', instruction: 'Edit and send this prompt yourself. Skip if no provider is available.', effects: [{ id: 'prompt', target: { kind: 'composer' }, action: { kind: 'draft', text: 'Report on the current unit' } }], completion: { kind: 'prompt-response', effectId: 'prompt' } }] } })
+  const runtime = await registry.create({ source: sourceOf(prompted) })
   const resource = { workspaceId, moduleId: 'world', type: 'world.simulation-run', id: runtime.id }
   const call = (operation: string, input: unknown) => invoke(workspaces, workspaceId, `world.simulation-run.${operation}`, input, { resource })
   let recipient = presentationRecipientSchema.parse((await call('presentation.register', { clientId: 'screen', documentId: 'doc' })).body.result)

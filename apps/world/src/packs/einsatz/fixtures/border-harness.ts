@@ -6,12 +6,12 @@ import { prepareCommand } from '../commands.ts'
 import type { UnitType } from '../config-schema.ts'
 import { einsatzConfigSchema } from '../config-validation.ts'
 import { advanceEngine, executeIntent, type EnginePorts } from '../engine/engine.ts'
-import { unitTypeOf, type EngineState, type Transition, type UnitData, type UnitRecord } from '../engine/model.ts'
+import { unitTypeOf, type EngineState, type Transition, type UnitRecord } from '../engine/model.ts'
 import { readEngineState } from '../engine/objects.ts'
 import { einsatzPackId, groupRoleId } from '../ids.ts'
 import { openViewer, type EinsatzViewer } from '../viewer.ts'
 import { capabilityOf, hasCapability } from '../unit-capabilities.ts'
-import { compiledScene } from './run-harness.ts'
+import { compiledScene, thingsMade } from './run-harness.ts'
 
 /**
  * Test-only harness that plays the shipped halden-border scene headless on
@@ -49,17 +49,11 @@ export interface TimedOrder {
 export const timelineOf = (scene: CompiledScenario): TimedOrder[] => (scene.timeline?.cues ?? []).flatMap(cue => cue.actions.flatMap(action =>
   action.type === 'invoke_capability' ? [{ atS: cue.at.seconds, capabilityId: action.capabilityId, input: action.input }] : []))
 
-/** The dispatch units a compiled scene made, as the engine records them. */
-const unitsMade = (scene: CompiledScenario): ReadonlyArray<UnitData & { readonly id: string; readonly label: string }> => scene.initialObjects.flatMap(object => {
-  const data = object.packData as UnitData | undefined
-  return object.packId === einsatzPackId && data?.type === 'unit' ? [{ ...data, id: object.id, label: object.label }] : []
-})
-
 /** The unit types of each group, from the units the scene made and those its cues create. */
 const groupTypes = (scene: CompiledScenario): ReadonlyMap<string, ReadonlySet<string>> => {
   const created = timelineOf(scene).flatMap(order => order.capabilityId === einsatzCommandIds.unitCreate ? [order.input as { readonly type: string; readonly group?: string }] : [])
   const members = [
-    ...unitsMade(scene).map(unit => ({ type: unit.unitType, group: unit.group })),
+    ...thingsMade(scene).flatMap(made => made.type === 'unit' ? [{ type: made.unitType, group: made.group }] : []),
     ...created.map(input => ({ type: input.type, group: input.group })),
   ]
   const byGroup = new Map<string, Set<string>>()

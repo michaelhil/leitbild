@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test'
 import { createSimulationRunRegistry } from '../src/core/simulation-runs/registry.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testScenarioAuthoring } from './helpers.ts'
-import { sourceOf, testScene } from './fixtures/scene.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
+import { sourceOf } from './fixtures/scene.ts'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -14,7 +15,7 @@ test('Halden recording preview uses Pack-owned series selection and sampling cad
   const dataDir = await mkdtemp(join(tmpdir(), 'recording-preview-'))
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: 'a0b0402e-d94c-4d70-92d5-258c2cf9d202' as never, ...testScenarioAuthoring(), runtimeAdapters: createTestPackRuntimeAdapters(), scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
   try {
-    const scene = testScene('halden-normal-operation')
+    const scene = builtinScene('halden-normal-operation')
     const preview = await registry.previewScenario(sourceOf(scene))
     const plants = preview.recording.selections.find(selection => selection.packId === 'process-plant')!
     // Four current Plants, each with 955 operations series including the

@@ -5,7 +5,8 @@ import type { SimulationRunRegistry } from '../src/core/simulation-runs/registry
 import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.ts'
 import { assembleRunContext } from '../src/features/displays/context/run-context.ts'
 import { createFixtureObject, fixturePack } from './fixtures/fixture-pack.ts'
-import { createRoleRunRegistry, openSceneWith } from './fixtures/role-runs.ts'
+import { createRoleRunRegistry } from './fixtures/role-runs.ts'
+import { sceneOf } from './fixtures/scene.ts'
 import { geoPointFromLonLat } from '../src/core/model/index.ts'
 import { weatherAdvisories } from '../src/packs/weather/conditions.ts'
 import { weatherItemSchema, weatherPackConfigSchema, weatherPackDataSchema } from '../src/packs/weather/model.ts'
@@ -15,7 +16,7 @@ import { createWeatherObject } from '../src/packs/weather/scenario.ts'
 // The Run context (plan v3.1 §2.4, architecture A4): its line rules and caps, the count of what AI restrictions hide,
 // and one number, one source: nothing from a presentation summary or field reaches it.
 
-const scene = openSceneWith({ id: 'context-run', label: 'Context drill', parts: {
+const scene = sceneOf({ id: 'context-run', label: 'Context drill', parts: {
   'site:base': { is: 'fixture-site', label: 'Base', at: { lon: 10.7387, lat: 59.9365 } },
   'task:north': { is: 'fixture-task', label: 'North pickup', at: { lon: 10.7874, lat: 59.946 }, set: { priority: 'high' } },
   'task:south': { is: 'fixture-task', label: 'South pickup', at: { lon: 10.7874, lat: 59.846 }, set: { priority: 'low' } },

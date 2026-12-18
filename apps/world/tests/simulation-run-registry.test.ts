@@ -16,10 +16,10 @@ import type { SimulationRunRuntime } from '../src/core/simulation-runs/runtime.t
 import { fixtureDataOf, fixturePackId } from './fixtures/fixture-pack.ts'
 import { fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import { responseScenario } from './fixtures/scenarios.ts'
-import { sourceOf, testScene } from './fixtures/scene.ts'
+import { sceneWith, sourceOf, testScene } from './fixtures/scene.ts'
 
-/** The response fixture as a scene's source written in this Workspace (the Builder's), not a prepared scene. */
-const ownResponse = { ...sourceOf(testScene('test-response')), id: 'own-response' }
+/** The response fixture as a scene written in this Workspace (the Builder's), not a prepared scene. */
+const ownResponse = sceneWith(testScene('test-response'), { id: 'own-response' })
 import { createTestPackRuntimeAdapters,createTestScenarioRuntimeResolver,testScenarioAuthoring } from './helpers.ts'
 
 const createRegistry = (dataDir: string, workspaceId: WorkspaceId = newWorkspaceId()) =>
@@ -336,7 +336,7 @@ describe('Simulation Run registry', () => {
     const registry = createRegistry(dataDir, workspaceId)
     const first = await registry.create({ scenarioId: 'test-response' })
     const second = await registry.create({ scenarioId: 'test-response' })
-    const own = await registry.create({ source: ownResponse })
+    const own = await registry.create({ source: sourceOf(ownResponse) })
     const scenePath = join(simulationRunDir(dataDir, workspaceId, first.id), 'scene.json')
     try {
       const results = await Promise.allSettled([
@@ -541,7 +541,7 @@ describe('Simulation Run registry', () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-run-registry-'))
     const workspaceId = newWorkspaceId()
     const registry = createRegistry(dataDir, workspaceId)
-    const runtime = await registry.create({ source: ownResponse })
+    const runtime = await registry.create({ source: sourceOf(ownResponse) })
     const id = runtime.id
     await registry.close(id)
 

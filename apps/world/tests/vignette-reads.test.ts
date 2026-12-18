@@ -16,13 +16,14 @@ import { compileVignette, readNow, readsOf, sampleVignette, type ViewRun } from 
 import type { ObservationPort } from '../src/features/displays/observation/port.ts'
 import { recordedHoldMs } from '../src/features/historian/policy.ts'
 import { fixtureComposeRun, person } from './fixtures/compose-runs.ts'
-import { createRoleRunWorkspaces, openSceneWith } from './fixtures/role-runs.ts'
+import { createRoleRunWorkspaces, openScene } from './fixtures/role-runs.ts'
+import { sceneWith } from './fixtures/scene.ts'
 
 // T06 for vignettes (architecture A5): the view and sample read only what the state names (readsOf, plus what its
 // drawings bind), as the caller; a forged state shows nothing the caller may not see. The routes are for people; the
 // Assistant composes through its one Capability.
 
-const recorded = openSceneWith({ id: 'recorded-run' }, { records: { fixture: { profileId: 'operations' } } })
+const recorded = sceneWith(openScene, { id: 'recorded-run' }, { records: { fixture: { profileId: 'operations' } } })
 let fixture: Awaited<ReturnType<typeof fixtureComposeRun>>
 beforeAll(async () => { fixture = await fixtureComposeRun(recorded, 5) })
 afterAll(async () => { await fixture.close() })

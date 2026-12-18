@@ -4,30 +4,32 @@ import { z } from 'zod'
 import type { ScenarioDefinition } from '../../src/core/scenarios/definition.ts'
 import { formGiven } from '../../src/core/scenes/components.ts'
 import type { Texts } from '../../src/core/scenes/form.ts'
-import { compileScene } from '../../src/core/scenes/compile.ts'
+import { compileScene, sceneCast } from '../../src/core/scenes/compile.ts'
 import { arrangementOf, storedSceneSchema, type StoredScene } from '../../src/core/scenes/stored.ts'
 import type { WorldPack } from '../../src/core/packs/protocol.ts'
+import { physicalLayoutPackId } from '../../src/packs/physical-layout/model.ts'
 import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
-import { builtinScene, discoverScenes } from '../../src/scenarios/definitions.ts'
+import { discoverScenes, worldForm } from '../../src/scenarios/definitions.ts'
 import { testPacks } from './test-packs.ts'
 
 const own = discoverScenes(join(import.meta.dir, 'scenes'))
-/** One scene by its id, a copy of its own: of the tests' (scenes/*.scene.json), read and written as the shipped ones are, or one that World ships. */
+/** One of the tests' own scenes (scenes/*.scene.json) by its id, a copy of its own, read and written as the shipped ones
+ *  are. A scene World ships is builtinScene's. */
 export const testScene = (id: string): StoredScene => {
   const found = own.find(scene => scene.arranged.id === id)
-  return found === undefined ? builtinScene(id) : structuredClone(found)
+  if (found === undefined) throw new Error(`no test scene ${id}`)
+  return structuredClone(found)
 }
 
-/** A scene with other words in its arrangement, its texts, or both. */
+/** A scene with other words in its arrangement, its texts, or both. Not read again: a test may give it a word a door
+ *  refuses (compileScene, or the reader through refusalOf) and ask that door. */
 export const sceneWith = ({ arranged, told }: StoredScene, changed: Partial<StoredScene['arranged']>, texts: Partial<StoredScene['told']> = {}): StoredScene =>
   ({ arranged: { ...arranged, ...changed }, told: { ...told, ...texts } })
 
-/** The drawings of a scene, each by its own name and the component it is: those that stand in their plant, and those that join things. */
-export const drawingsOf = ({ arranged }: StoredScene): ReadonlyArray<{ readonly id: string; readonly is: string }> => {
-  const within = (parts: StoredScene['arranged']['parts']): { id: string; is: string }[] =>
-    Object.entries(parts).flatMap(([id, thing]) => [...(id.startsWith('layout:') ? [{ id, is: thing.is }] : []), ...within(thing.parts ?? {})])
-  return within(arranged.parts)
-}
+/** The drawings of a scene World ships, each by its own name and the component it is: the things the physical-layout
+ *  plugin plays, those that stand in their plant and those that join things. */
+export const drawingsOf = ({ arranged }: StoredScene): ReadonlyArray<{ readonly id: string; readonly is: string }> =>
+  sceneCast(arranged, worldForm).things.flatMap(({ pack, thing }) => pack.descriptor.id === physicalLayoutPackId ? [{ id: thing.id, is: thing.is }] : [])
 
 /** A four-loop plant at full power, with the drawings that stand in it, each by its name and label. */
 export const plantAt = (label: string, lon: number, lat: number, drawings: Readonly<Record<string, string>> = {}): Thing => ({
@@ -50,8 +52,8 @@ export const sourceOf = (scene: StoredScene, packs: ReadonlyArray<WorldPack> = t
 
 /**
  * A scene as a test writes it, as a Workspace stores it: what the test says of it, and, where it does not care, a label,
- * a beginning and a first look at the map. A changed one is a copy with other words; it needs no helper.
+ * a beginning and a first look at the map, as the one reader reads it (storedSceneSchema). A changed one is sceneWith's.
  */
-export const sceneOf = ({ conditions, ...arranged }: Pick<Scene, 'id' | 'parts'> & Partial<Scene>, texts: Texts = {}): StoredScene => written({
+export const sceneOf = ({ conditions, ...arranged }: Pick<Scene, 'id' | 'parts'> & Partial<Scene>, texts: Texts = {}): StoredScene => storedSceneSchema.parse(written({
   format: SCENE, label: arranged.id, conditions: { date: '2026-01-01T08:00:00.000Z', ...conditions }, opens: { lon: 10.75, lat: 59.93, zoom: 12 }, ...arranged,
-}, texts)
+}, texts))

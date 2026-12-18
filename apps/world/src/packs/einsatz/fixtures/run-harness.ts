@@ -16,7 +16,7 @@ import type { PackRuntimeConnection } from '../../../simulation/protocol.ts'
 import { createRuntimeHub } from '../../../simulation/runtime-hub.ts'
 import { weatherPack } from '../../weather/pack.ts'
 import { createLocalWeatherPackRuntimeAdapter } from '../../weather/sim/adapter.ts'
-import { einsatzDataSchema, type TaskData, type UnitData } from '../engine/model.ts'
+import { einsatzDataSchema, type TaskData, type TaskRecord, type UnitData, type UnitRecord } from '../engine/model.ts'
 import { einsatzPackId, einsatzRuntimeId } from '../ids.ts'
 import { einsatzPack } from '../pack.ts'
 import { refusalCode, type EinsatzRefusalCode } from '../refusal.ts'
@@ -49,12 +49,23 @@ export const taskItem = (id: string, template: string, position: readonly [numbe
   return { [id]: { is: keptName(template), label: id.toUpperCase(), at: placed(position), ...(Object.keys(words).length > 0 && { set: words }) } }
 }
 
-/** The engine scene with these things, and whatever else the scene says: its roles, sides, events. */
+/** The engine scene with these things, and whatever else the scene says: its roles, sides, events. Not read again, as
+ *  sceneWith's: a test may give it words compile refuses. */
 export const engineSceneWith = (parts: Readonly<Record<string, Thing>>, arranged: Partial<Scene> = {}): StoredScene =>
   ({ arranged: { ...engineScene.arranged, parts: { ...parts }, ...arranged }, told: engineScene.told })
 
 /** A scene compiled as a dispatch test plays it: with the dispatch plugin and the weather beside it, on the direct router. */
 export const compiledScene = (scene: StoredScene): Promise<CompiledScenario> => compileScene(scene, dispatchPacks, { routing: createDirectRoutingAdapter() })
+
+/** A dispatch unit or call a compiled scene made, as the engine records it, and where it stands as the scene starts. */
+export type MadeThing = (UnitRecord | TaskRecord) & { readonly position: readonly [number, number] }
+/** The dispatch units and calls a compiled scene made, each where it stands as the scene starts: a call at its point. */
+export const thingsMade = (scene: CompiledScenario): ReadonlyArray<MadeThing> => scene.initialObjects.flatMap(object => {
+  if (object.packId !== einsatzPackId) return []
+  const data = einsatzDataSchema.parse(object.packData)
+  const position = (data.type === 'task' ? data.point : object.spatial.position!.point).coordinates as readonly [number, number]
+  return [{ ...data, id: String(object.id), label: object.label, position }]
+})
 
 export const operator: Actor = { id: 'actor:operator' as Actor['id'], label: 'actor:operator', role: 'operator' }
 

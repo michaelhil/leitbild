@@ -20,7 +20,7 @@ import { createDirectRoutingAdapter } from '../../src/routing/direct-adapter.ts'
 import type { PackRuntimeAdapter } from '../../src/simulation/protocol.ts'
 import { fixturePack } from './fixture-pack.ts'
 import { createFixturePackRuntimeAdapter } from './fixture-runtime.ts'
-import { sceneOf } from './scene.ts'
+import { sceneOf, sceneWith } from './scene.ts'
 
 export const roleAwareFixturePack: WorldPack = { ...fixturePack, roleAware: true }
 
@@ -41,12 +41,8 @@ export const openScene = sceneOf({ id: 'open-run', label: 'Open Run', parts: {
   'unit:two': { is: 'fixture-unit', label: 'Unit Two', at: { lon: 10.7707, lat: 59.9146 }, set: { speedMps: 15 } },
   'task:one': { is: 'fixture-task', label: 'Task One', at: { lon: 10.7874, lat: 59.946 }, set: { priority: 'high' } },
 } })
-/** Another scene of the fixture's: other things, or anything else of it. */
-export const openSceneWith = (arranged: Partial<StoredScene['arranged']>, told: Partial<StoredScene['told']> = {}): StoredScene =>
-  ({ arranged: { ...openScene.arranged, ...arranged }, told: { ...openScene.told, ...told } })
-
 /** The same scene with the roles declared above and a preset that plays two of them. */
-export const roleScene: StoredScene = openSceneWith({ id: 'role-run', label: 'Role Run', roles: {
+export const roleScene: StoredScene = sceneWith(openScene, { id: 'role-run', label: 'Role Run', roles: {
   dispatch: { label: 'Dispatcher', class: 'operator', sees: 'all' },
   field: { label: 'Field lead', class: 'operator', sees: 'all' },
   control: { label: 'Controller', class: 'controller', sees: 'all' },

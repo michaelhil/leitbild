@@ -20,7 +20,8 @@ import {
   createWorldWorkspaceRuntimeRegistry,
   type WorldWorkspaceRuntimeRegistry,
 } from '../src/core/workspaces/runtime-registry.ts'
-import { sourceOf, testScene } from './fixtures/scene.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
+import { sceneWith, sourceOf, testScene } from './fixtures/scene.ts'
 import { createTestPackRuntimeAdapters,createTestScenarioRuntimeResolver,testScenarioAuthoring } from './helpers.ts'
 import { actorIdSchema, objectIdSchema, simulationRunIdSchema } from '../src/core/model/ids.ts'
 import { procedureTestDocument } from './procedure-fixtures.ts'
@@ -462,8 +463,8 @@ Action: Inspect «OTHER-STEP».
     const workspaceId = newWorkspaceId()
     await provision(registry, workspaceId)
     const runs = registry.getLoaded(workspaceId)!.simulationRuns
-    const source = sourceOf(testScene('halden-normal-operation'))
-    const run = await runs.create({ source: { ...source, id: 'history-api', world: { ...source.world, startsAt: '2026-01-01T00:00:00.000Z' } } })
+    const halden = builtinScene('halden-normal-operation')
+    const run = await runs.create({ source: sourceOf(sceneWith(halden, { id: 'history-api', conditions: { ...halden.arranged.conditions, date: '2026-01-01T00:00:00.000Z' } })) })
     for (let attempt = 0; attempt < 30 && (run.recordingStatus()?.sampleCount ?? 0) < 100; attempt++) await Bun.sleep(100)
     expect(run.recordingStatus()!.sampleCount).toBeGreaterThan(0)
     await run.setClock({ paused: true })
@@ -636,7 +637,7 @@ Action: Inspect «OTHER-STEP».
     expect(unknownPack.status).toBe(400)
     expect(unknownPack.body?.error.code).toBe('scenario_authoring_pack_not_found')
 
-    const previewSource = sourceOf(testScene('halden-normal-operation'))
+    const halden = builtinScene('halden-normal-operation')
     const previewId = capabilityIdSchema.parse('world.scenario.preview')
     const previewed = await call<{ result: { objectives: string[]; view: { center: [number, number]; zoom: number; layers: string[] }; assets: Array<{ id: string; electricalPorts: Array<{ role: string }> }>; connections: unknown[]; timeline: { cueCount: number; lastCueAtSeconds: number | null; cues: unknown[] } } }>(
       registry,
@@ -644,7 +645,7 @@ Action: Inspect «OTHER-STEP».
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId: previewId, input: { source: previewSource }, access }),
+        body: JSON.stringify({ workspaceId, capabilityId: previewId, input: { source: sourceOf(halden) }, access }),
       },
     )
     expect(previewed.status).toBe(200)
@@ -656,7 +657,7 @@ Action: Inspect «OTHER-STEP».
     expect(previewed.body?.result.view.center).toHaveLength(2)
     expect(previewed.body?.result.timeline).toEqual({ cueCount: 0, lastCueAtSeconds: null, cues: [] })
 
-    const definition = { ...sourceOf(testScene('test-response')), id: 'custom-authoring-test', title: 'Custom authoring test' }
+    const authored = sceneWith(testScene('test-response'), { id: 'custom-authoring-test', label: 'Custom authoring test' })
     const createId = capabilityIdSchema.parse('world.scenario.create')
     const created = await call<{ result: { scene: { type: string; id: string }; title: string; uiPath: string } }>(
       registry,
@@ -664,18 +665,18 @@ Action: Inspect «OTHER-STEP».
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId: createId, input: { source: definition }, access }),
+        body: JSON.stringify({ workspaceId, capabilityId: createId, input: { source: sourceOf(authored) }, access }),
       },
     )
     expect(created.status).toBe(201)
     const made = created.body!.result
-    expect(made).toMatchObject({ scene: { type: 'world.simulation-run' }, title: definition.title })
+    expect(made).toMatchObject({ scene: { type: 'world.simulation-run' }, title: authored.arranged.label })
     expect(made.uiPath).toContain(`/world/runs/${made.scene.id}`)
     const runs = registry.getLoaded(workspaceId)!.simulationRuns
     // A scene of one's own is a Resource, not a definition, and waits at its beginning, paused.
     expect(moduleDefinitionCollectionSchema.parse((await call(registry, `/internal/workspaces/${workspaceId}/definitions`)).body)
-      .definitions.some(candidate => candidate.ref.id === definition.id)).toBe(false)
-    expect(await runs.summary(simulationRunIdSchema.parse(made.scene.id))).toMatchObject({ title: definition.title, scenarioId: definition.id, from: null })
+      .definitions.some(candidate => candidate.ref.id === authored.arranged.id)).toBe(false)
+    expect(await runs.summary(simulationRunIdSchema.parse(made.scene.id))).toMatchObject({ title: authored.arranged.label, scenarioId: authored.arranged.id, from: null })
     const scene = await runs.load(simulationRunIdSchema.parse(made.scene.id))
     expect(scene.snapshot().clock?.paused).toBe(true)
     expect(scene.snapshot().objects.length).toBeGreaterThan(0)
@@ -686,7 +687,7 @@ Action: Inspect «OTHER-STEP».
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workspaceId, capabilityId: createId, input: { source: { ...previewSource, id: 'restricted', agentRestrictions: { operationIds: ['world.simulation-run.inspect'], objects: [] } } }, access }),
+        body: JSON.stringify({ workspaceId, capabilityId: createId, input: { source: { ...sourceOf(sceneWith(halden, { id: 'restricted' })), agentRestrictions: { operationIds: ['world.simulation-run.inspect'], objects: [] } } }, access }),
       },
     )
     expect([refused.status, refused.body?.error.code]).toEqual([400, 'invalid_request'])

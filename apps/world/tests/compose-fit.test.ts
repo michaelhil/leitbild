@@ -10,14 +10,15 @@ import { displaySpecSchema } from '../src/core/observation/spec.ts'
 import { assembleCard, valueItem } from '../src/features/displays/compose/card.ts'
 import { composeDefault, composeVignette } from '../src/features/displays/compose/compose.ts'
 import type { ViewRun } from '../src/features/displays/compose/view.ts'
-import { openScene, openSceneWith } from './fixtures/role-runs.ts'
+import { openScene } from './fixtures/role-runs.ts'
+import { sceneOf } from './fixtures/scene.ts'
 import { fixtureComposeRun } from './fixtures/compose-runs.ts'
 
 // Architecture A4: completion only adds; the fit holds the caps and never drops a subject, a named signal, an anchor or
 // a named medium, else compose refuses.
 
 const { 'site:base': base, 'task:one': task } = openScene.arranged.parts
-const fleet = openSceneWith({ id: 'fleet', label: 'Fleet', parts: {
+const fleet = sceneOf({ id: 'fleet', label: 'Fleet', parts: {
   'site:base': base!,
   ...Object.fromEntries(Array.from({ length: 10 }, (_, index) => [`unit:u${index}`, { is: 'fixture-unit', label: `Car ${index}`, at: { lon: 10.74 + index / 1000, lat: 59.93 }, set: { speedMps: 10 + index } }])),
   'task:one': task!,
@@ -34,7 +35,7 @@ const alert = (id: string, priority: 'caution' | 'alarm' | 'notice'): AlertState
 const withAlerts = (alerts: Record<string, ReadonlyArray<AlertState>>): ReadonlyArray<OperationalObject> => run.objects.map(object => ({ ...object, alerts: alerts[object.id] ?? object.alerts }))
 
 describe('a state names at most 48 objects a view; what that cuts is counted and said (Q15)', () => {
-  const crowded = openSceneWith({ id: 'crowded', label: 'Crowded', parts: {
+  const crowded = sceneOf({ id: 'crowded', label: 'Crowded', parts: {
     'site:base': base!,
     ...Object.fromEntries(Array.from({ length: 50 }, (_, index) => [`task:t${index}`, { ...task!, label: `Task ${index}`, at: { lon: 10.74 + index / 1000, lat: 59.94 } }])),
   } })

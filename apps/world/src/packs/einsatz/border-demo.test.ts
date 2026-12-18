@@ -4,8 +4,8 @@ import { builtinScene } from '../../scenarios/definitions.ts'
 import { startingZoomFor } from '../../ui/map/map-camera.ts'
 import { borderConfig, borderDefinitions, borderStart, groupOf, isScout, sideTypes, timelineOf, unitsWhere } from './fixtures/border-harness.ts'
 import { addToEnd, askThenAddToEnd, commandIds, playDemo, slowedRouting, unitVerb, type Beat, type DemoContext, type DemoOutcome } from './fixtures/border-demo.ts'
-import { unitTypeOf, type TaskData, type UnitData } from './engine/model.ts'
-import { einsatzPackId } from './ids.ts'
+import { thingsMade } from './fixtures/run-harness.ts'
+import { unitTypeOf } from './engine/model.ts'
 import { panelBottomClearancePx, panelEdgeGapPx, panelLayoutFor, panelTopClearancePx } from './ui/dispatch-layout.ts'
 import { capabilityOf } from './unit-capabilities.ts'
 
@@ -173,7 +173,7 @@ describe('halden-border demo plays', () => {
   test('the fighting reaches the civil desks: a top-priority call beside Objective KNUT arrives in the burst, as Red attacks, and a carrier reaches it', async () => {
     const outcome = await played('good')
     const farm = cueInput('call-9')
-    const knut = itemsOf(definition).find(item => item.id === 'site:knut')!.position
+    const knut = thingsMade(definition).find(item => item.id === 'site:knut')!.position
     const [east, north] = farm.at!.coordinates
     const distanceM = Math.hypot((east - knut[0]) * 111_320 * Math.cos(north * Math.PI / 180), (north - knut[1]) * 110_540)
     expect(distanceM).toBeLessThan(1_000)
@@ -221,14 +221,6 @@ describe('halden-border demo plays', () => {
 
 const definitions = [borderDefinitions.scripted] as const
 const configOf = (source: CompiledScenario) => borderConfig(source)
-/** The units, sites and calls a scene places, each where it stands as the scene starts. */
-const itemsOf = (source: CompiledScenario) => source.initialObjects.flatMap(object => {
-  const data = object.packData as UnitData | TaskData | undefined
-  if (object.packId !== einsatzPackId || (data?.type !== 'unit' && data?.type !== 'task')) return []
-  const position = (data.type === 'task' ? data.point : object.spatial.position!.point).coordinates as readonly [number, number]
-  return [{ id: String(object.id), label: object.label, position, ...data }]
-})
-
 /** Every point a Definition places or names: its items' positions and every point its cues name. */
 const pointsOf = (source: CompiledScenario): ReadonlyArray<{ readonly name: string; readonly lonLat: readonly [number, number] }> => {
   const found: Array<{ name: string; lonLat: readonly [number, number] }> = []
@@ -239,7 +231,7 @@ const pointsOf = (source: CompiledScenario): ReadonlyArray<{ readonly name: stri
     if (record.type === 'Point' && Array.isArray(record.coordinates)) found.push({ name, lonLat: record.coordinates as [number, number] })
     for (const entry of Object.values(record)) walk(entry, name)
   }
-  for (const item of itemsOf(source)) found.push({ name: item.id, lonLat: item.position })
+  for (const item of thingsMade(source)) found.push({ name: item.id, lonLat: item.position })
   for (const entry of source.timeline?.cues ?? []) walk(entry.actions, entry.id)
   return found
 }
@@ -254,7 +246,7 @@ const project = (lonLat: readonly [number, number], zoom: number): readonly [num
 /** The tasks a side can be given: placed, created by a cue, or created by a standing order of a type its groups hold. */
 const sideTasks = (source: CompiledScenario, side: string): ReadonlyArray<{ readonly template: string; readonly classes: ReadonlyArray<string>; readonly name: string }> => {
   const config = configOf(source)
-  const placed = itemsOf(source).flatMap(task =>
+  const placed = thingsMade(source).flatMap(task =>
     task.type === 'task' && task.side === side ? [{ template: task.template, classes: Object.keys(task.loads).filter(classId => (task.loads[classId] ?? 0) > 0), name: task.id }] : [])
   const cued = timelineOf(source).flatMap(order => {
     const input = order.input as { readonly side?: string; readonly template?: string; readonly loads?: Readonly<Record<string, number>>; readonly label?: string }
@@ -298,7 +290,7 @@ describe('halden-border Definitions as demos', () => {
     for (const source of definitions) {
       for (const [kind, create] of [['unit', commandIds.unitCreate], ['task', commandIds.taskCreate]] as const) {
         const labels = [
-          ...itemsOf(source).filter(item => item.type === kind).map(item => item.label),
+          ...thingsMade(source).filter(item => item.type === kind).map(item => item.label),
           ...timelineOf(source).filter(order => order.capabilityId === create).map(order => (order.input as { readonly label: string }).label),
         ]
         expect([source.id, kind, labels.filter((label, index) => labels.indexOf(label) !== index)]).toEqual([source.id, kind, []])

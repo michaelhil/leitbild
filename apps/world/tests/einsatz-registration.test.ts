@@ -4,7 +4,6 @@ import { accessContextSchema, moduleResourceCollectionSchema, newRequestId, newW
 import { createWorldApplicationAssembly } from '../src/app-assembly.ts'
 import { handleWorldModuleApi } from '../src/core/api/workspace-module-api.ts'
 import type { SimulationRunId } from '../src/core/model/index.ts'
-import type { StoredScene } from '../src/core/scenes/stored.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { einsatzCommandIds, einsatzQueryIds } from '../src/packs/einsatz/capabilities.ts'
 import { low, templates, types } from '../src/packs/einsatz/fixtures/engine-harness.ts'
@@ -13,6 +12,7 @@ import { engineSceneWith, lonLat, taskItem, unitItem } from '../src/packs/einsat
 import { einsatzPackId, einsatzRuntimeId } from '../src/packs/einsatz/ids.ts'
 import type { RoutingAdapter } from '../src/routing/protocol.ts'
 import { createRoleRunWorkspaces, roleRunPacks } from './fixtures/role-runs.ts'
+import { sceneWith } from './fixtures/scene.ts'
 
 /**
  * Einsatz as production registers it: the application
@@ -37,14 +37,11 @@ const offlineRouting = () => {
   return { routing, calls }
 }
 
-/** A scene under its own name, as a registry holds it. */
-const named = (scene: StoredScene, id: string): StoredScene => ({ ...scene, arranged: { ...scene.arranged, id } })
-
 // Its unit types and templates are the engine scene's, kept as the scene's own settings.
-const openScene = named(engineSceneWith({ ...unitItem('c1', types.roadCarrier, lonLat(0)), ...taskItem('low1', templates.load, lonLat(0.01), { [low]: 1 }) }), 'einsatz-registered-open')
+const openScene = engineSceneWith({ ...unitItem('c1', types.roadCarrier, lonLat(0)), ...taskItem('low1', templates.load, lonLat(0.01), { [low]: 1 }) }, { id: 'einsatz-registered-open' })
 
 /** Groups and a Controller, and no other declared role: every operator role is derived from a group. */
-const groupsOnlyScene = named({ ...groupScene, arranged: { ...groupScene.arranged, roles: { control: { label: 'Control', class: 'controller', sees: 'all' } } } }, 'einsatz-groups-only')
+const groupsOnlyScene = sceneWith(groupScene, { id: 'einsatz-groups-only', roles: { control: { label: 'Control', class: 'controller', sees: 'all' } } })
 
 const setup = async (routing: RoutingAdapter): Promise<{ readonly workspaces: WorldWorkspaceRuntimeRegistry; readonly workspaceId: WorkspaceId }> => {
   const assembly = createWorldApplicationAssembly({ routing })

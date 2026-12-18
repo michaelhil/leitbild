@@ -29,6 +29,7 @@ import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/a
 import { layoutLiveResponseSchema } from '../src/ui/physical-layout/read-model.ts'
 import { physicalLayoutStatusSummary } from '../src/ui/physical-layout/status.ts'
 import { subjectOf } from '../src/features/displays/alerts/rows.ts'
+import { sceneWith } from './fixtures/scene.ts'
 
 const packs = [processPlantPack, electricGridPack, weatherPack, physicalLayoutPack]
 const source = () => builtinScene('halden-normal-operation')
@@ -39,7 +40,6 @@ const changed = (things: Readonly<Record<string, Thing | undefined>>): StoredSce
   return { ...scene, arranged: { ...scene.arranged, parts: Object.fromEntries(Object.entries(parts).filter((entry): entry is [string, Thing] => entry[1] !== undefined)) } }
 }
 const thing = (id: string): Thing => source().arranged.parts[id]!
-const joined = (connections: Readonly<Record<string, Link>>): StoredScene => { const scene = source(); return { ...scene, arranged: { ...scene.arranged, connections } } }
 const objectFor = (objects: ReadonlyArray<OperationalObject>, id: string): OperationalObject => objects.find(object => object.id === id) ?? (() => { throw new Error(`Missing test object ${id}`) })()
 const withRun = async (work: (registry: SimulationRunRegistry, run: SimulationRunRuntime) => Promise<void>) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'leitbild-campus-api-'))
@@ -101,8 +101,8 @@ describe('Full PWR and shared campus admission', () => {
 
   test('physical unit feeders require the actual role-qualified Scenario endpoint pairs', async () => {
     const connections = source().arranged.connections!, [[one, first], [two, second], ...others] = Object.entries(connections) as [[string, Link], [string, Link], ...[string, Link][]]
-    await expect(compile(joined({ ...connections, [one]: { ...first, b: second.b }, [two]: { ...second, b: first.b } }))).rejects.toThrow('Physical layout connection mismatch')
-    await expect(compile(joined(Object.fromEntries([[two, second], ...others])))).rejects.toThrow('Physical layout connection mismatch')
+    await expect(compile(sceneWith(source(), { connections: { ...connections, [one]: { ...first, b: second.b }, [two]: { ...second, b: first.b } } }))).rejects.toThrow('Physical layout connection mismatch')
+    await expect(compile(sceneWith(source(), { connections: Object.fromEntries([[two, second], ...others]) }))).rejects.toThrow('Physical layout connection mismatch')
   })
 
   test('shared routing requires exactly one unit physical Design with its admitted bearing and anchor', async () => {

@@ -1,13 +1,16 @@
 import { describe, expect, test } from 'bun:test'
-import { geoPointFromLonLat, type IsoTimestamp } from '../src/core/model/index.ts'
-import { atmosphereAt } from '../src/packs/weather/influence.ts'
-import { weatherAreaSchema, weatherPackConfigSchema } from '../src/packs/weather/model.ts'
-import { builtinScene, worldForm } from '../src/scenarios/definitions.ts'
-import { sceneConfigs } from '../src/core/scenes/compile.ts'
-import { textsOf } from '../src/core/scenes/stored.ts'
+import { worldPacks } from '../src/app-assembly.ts'
+import { compileScene } from '../src/core/scenes/compile.ts'
+import { processPlantPackId } from '../src/packs/process-plant/model.ts'
+import { atmosphereAt, weatherInfluences } from '../src/packs/weather/influence.ts'
+import { weatherPackConfigSchema, weatherPackId } from '../src/packs/weather/model.ts'
+import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
 
-const { arranged: quiet, told } = builtinScene('halden-normal-operation')
+const scene = builtinScene('halden-normal-operation'), { arranged: quiet, told } = scene
 const { arranged: offsite } = builtinScene('halden-offsite-power-restoration')
+/** The scene as World compiles it: the weather and the plants as their plugins make them. */
+const compiled = await compileScene(scene, worldPacks, { routing: createDirectRoutingAdapter() })
 
 // The walkthrough Scenario: the loss-of-offsite-power demo's setup with
 // nothing scheduled, plus a rain shower that drifts over the units.
@@ -27,17 +30,12 @@ describe('Halden: normal operation', () => {
   })
 
   test('moves a rain shower over the four units and on past them', () => {
-    const scene = builtinScene('halden-normal-operation')
-    const baseline = weatherPackConfigSchema.parse(sceneConfigs(quiet, textsOf(scene), worldForm).packConfigs.weather).atmosphere
-    const startsAt = quiet.conditions.date! as IsoTimestamp
-    const [id, shower] = Object.entries(quiet.parts).find(([, thing]) => thing.is === 'weather-area')!
-    const centre = shower.at as { readonly lon: number; readonly lat: number }
-    const area = weatherAreaSchema.parse({ type: 'weather_area', pack: 'weather', id, label: shower.label, center: [centre.lon, centre.lat], ...shower.set })
-    const entries = [{ objectId: area.id, label: area.label, area, startsAt }]
-    const units = Object.values(quiet.parts).filter(thing => thing.is === 'pwr').map(({ at }) => { const { lon, lat } = at as { lon: number; lat: number }; return [lon, lat] as [number, number] })
+    const baseline = weatherPackConfigSchema.parse(compiled.packConfigs[weatherPackId]).atmosphere
+    const entries = weatherInfluences(compiled.initialObjects)
+    const units = compiled.initialObjects.filter(object => object.packId === processPlantPackId).map(object => object.spatial.position!.point)
     expect(units).toHaveLength(4)
-    const rainAt = (seconds: number): number[] => units.map(([lon, lat]) => atmosphereAt(
-      baseline, entries, geoPointFromLonLat(lon, lat), new Date(Date.parse(startsAt) + seconds * 1000).toISOString(),
+    const rainAt = (seconds: number): number[] => units.map(point => atmosphereAt(
+      baseline, entries, point, new Date(Date.parse(compiled.world.startsAt) + seconds * 1000).toISOString(),
     ).atmosphere.precipitation.intensityMmPerHour)
     expect(rainAt(0).every(rain => rain === 0)).toBe(true)
     expect(rainAt(900).every(rain => rain > 5)).toBe(true)

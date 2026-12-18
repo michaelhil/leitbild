@@ -5,6 +5,7 @@ import { compileScene } from '../src/core/scenes/compile.ts'
 import { scenarioDefinitionSchema } from '../src/core/scenarios/definition.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { responseScenario } from './fixtures/scenarios.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
 import { sourceOf, testScene } from './fixtures/scene.ts'
 
 test('compiled Starting View contains no persisted screen composition', () => {
@@ -18,7 +19,7 @@ test('compiled Starting View contains no persisted screen composition', () => {
 })
 
 test('adding Weather discovers its layers and categories: every layer shows and every list section opens at the start', async () => {
-  const compiled = await compileScene(testScene('halden-normal-operation'), worldPacks, { routing: createDirectRoutingAdapter() })
+  const compiled = await compileScene(builtinScene('halden-normal-operation'), worldPacks, { routing: createDirectRoutingAdapter() })
   expect(compiled.view.map.layers).toContain('weather')
   expect(compiled.view.map.layers).toContain('routes')
   expect(compiled.view.rail.sections.find(section => section.categoryId === 'weather')?.visible).toBe(true)

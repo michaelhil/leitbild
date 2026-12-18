@@ -6,14 +6,11 @@ import { compileScene } from '../src/core/scenes/compile.ts'
 import { storedSceneSchema, type StoredScene } from '../src/core/scenes/stored.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScene } from '../src/scenarios/definitions.ts'
-import { refusalOf, sceneOf } from './fixtures/scene.ts'
+import { refusalOf, sceneOf, sceneWith } from './fixtures/scene.ts'
 
-type Arranged = StoredScene['arranged']
 const refusal = (scene: unknown) => refusalOf(scene, worldPacks)
 
 const monitor = builtinScene('norway-situation-monitor'), border = builtinScene('halden-border'), emergency = builtinScene('halden-emergency')
-const told = (texts: object) => ({ ...monitor, told: { ...monitor.told, ...texts } })
-const arranged = (scene: StoredScene, change: object): StoredScene => ({ ...scene, arranged: { ...scene.arranged, ...change } as Arranged })
 
 test('a scene nothing is wrong with begins', async () => {
   for (const scene of [monitor, border, emergency]) expect(await refusal(scene)).toBeUndefined()
@@ -27,7 +24,7 @@ describe('the texts told about a scene', () => {
     ['a guide without steps', { guide: { id: 'g', title: 'G' } }, 'told.guide.steps: '],
     ['texts said that are no list', { says: { event: 'e' } }, 'told.says: '],
     ['a record that names its own plugin', { records: { 'situation-monitor': { profileId: 'p', packId: 'weather' } } }, 'told.records.situation-monitor: "packId" is not a word here'],
-  ] as const) test(`${name}: refused as the record is read`, async () => expect(await refusal(told(texts))).toStartWith(why))
+  ] as const) test(`${name}: refused as the record is read`, async () => expect(await refusal({ ...monitor, told: { ...monitor.told, ...texts } })).toStartWith(why))
 
   test('a text said at an event at another second, or under another label, is refused', async () => {
     const [event, happening] = Object.entries(emergency.arranged.events!)[0]!, at = happening.at
@@ -49,21 +46,22 @@ describe('what the form can say and World does nothing with', () => {
     ['a thing an event brings with parts', on({ add: { new: { ...task, parts: { inner: { ...task } } } } }), 'events.late.do.0.add.new.parts'],
     ['a label an event changes', on({ alter: { [call]: { label: 'New' } } }), `events.late.do.0.alter.${call}.label`],
     ['a place an event changes', on({ alter: { [call]: { at: { lon: 11, lat: 59 } } } }), `events.late.do.0.alter.${call}.at`],
-  ] as const) test(`${name}: refused, naming it`, async () => expect(await refusal(arranged({ ...emergency, told: { version: 0 } }, change))).toContain(`${where}: World does nothing with it yet`))
+  ] as const) test(`${name}: refused, naming it`, async () => expect(await refusal(sceneWith({ ...emergency, told: { version: 0 } }, change as Partial<StoredScene['arranged']>))).toContain(`${where}: World does nothing with it yet`))
 
   test('what a connection runs through: refused, naming it', async () => {
     const scene = builtinScene('halden-offsite-power-restoration'), [id, link] = Object.entries(scene.arranged.connections!)[0]!
-    expect(await refusal(arranged(scene, { connections: { ...scene.arranged.connections, [id]: { ...link, via: [link.a.part] } } }))).toContain(`connections.${id}.via: World does nothing with it yet`)
+    expect(await refusal(sceneWith(scene, { connections: { ...scene.arranged.connections, [id]: { ...link, via: [link.a.part] } } }))).toContain(`connections.${id}.via: World does nothing with it yet`)
   })
 })
 
 test('a side is what a role sees: sides without roles are refused', async () => {
-  expect(await refusal(arranged(border, { roles: undefined }))).toContain('sides')
+  const { roles: _roles, ...unroled } = border.arranged
+  expect(await refusal({ ...border, arranged: unroled })).toContain('sides')
 })
 
 test('a name that is a role and a group is refused where a role plays it, for it decides what a person sees', async () => {
   const roles = { ...border.arranged.roles, ems: { label: 'EMS desk', class: 'operator', sees: ['red'] } }
-  expect(await refusal(arranged(border, { roles }))).toContain('roles.ems: it is a role and a thing a person may play; give one of them another name')
+  expect(await refusal(sceneWith(border, { roles }))).toContain('roles.ems: it is a role and a thing a person may play; give one of them another name')
 })
 
 test('a unit has a drawing once, with no campus there too', async () => {
@@ -76,7 +74,7 @@ describe('what a thing is told cannot name another thing', () => {
   for (const [id, event, word] of [['supply-run', 'lighter-truck-upgraded', 'unitId'], ['nordic-frequency-event', 'kvilldal-trip', 'gridId']] as const) test(id, async () => {
     const scene = builtinScene(id), happening = scene.arranged.events![event]!
     const told = happening.do.map(act => 'tell' in act ? { ...act, with: { ...act.with, [word]: 'another' } } : act), [act] = told
-    const compiled = await compileScene(storedSceneSchema.parse(arranged(scene, { events: { ...scene.arranged.events, [event]: { ...happening, do: told } } })), worldPacks, { routing: createDirectRoutingAdapter() })
+    const compiled = await compileScene(storedSceneSchema.parse(sceneWith(scene, { events: { ...scene.arranged.events, [event]: { ...happening, do: told } } })), worldPacks, { routing: createDirectRoutingAdapter() })
     const inputs = compiled.timeline!.cues.find(cue => cue.id === event)!.actions.flatMap(action => action.type === 'invoke_capability' ? [action.input] : [])
     expect(inputs).toHaveLength(1)
     expect(inputs[0]).toMatchObject({ [word]: 'tell' in act! ? act.to : undefined })

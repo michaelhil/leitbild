@@ -5,11 +5,9 @@ import atlas from '../../core/map-symbols/common.json'
 import { builtinScene } from '../../scenarios/definitions.ts'
 import { startingZoomFor } from '../../ui/map/map-camera.ts'
 import { einsatzCommandIds as ids, einsatzQueryIds } from './capabilities.ts'
-import type { TaskData, UnitData } from './engine/model.ts'
 import { openCardScreen, type CardScreen } from './fixtures/card-harness.ts'
 import { afterNearestBusy, bothToOne, configOf, lonLatOf, metresBetween, playDemo, slowedRouting, type Beat, type CallLog, type PlayLog, type Policy } from './fixtures/demo-play.ts'
-import { compiledScene, openRun, type OpenRun } from './fixtures/run-harness.ts'
-import { einsatzPackId } from './ids.ts'
+import { compiledScene, openRun, thingsMade, type OpenRun } from './fixtures/run-harness.ts'
 import type { RecommendAnswer } from './recommendation-schema.ts'
 import type { Situation, UnitOptions } from './situation/schema.ts'
 import { einsatzPackView } from './ui-pack.ts'
@@ -159,12 +157,7 @@ for (const demo of Object.values(demos)) {
   const { definition } = demo
   const config = configOf(definition)
   /** The scene's units, sites and calls as it starts, each where it stands. */
-  const items = definition.initialObjects.flatMap(object => {
-    const data = object.packData as UnitData | TaskData | undefined
-    if (object.packId !== einsatzPackId || data === undefined) return []
-    const position = (data.type === 'task' ? data.point : object.spatial.position!.point).coordinates as readonly [number, number]
-    return [{ type: data.type, id: String(object.id), label: object.label, position, ...(data.type === 'unit' ? { unitType: data.unitType } : { template: data.template, loads: data.loads }) }]
-  }) as ReadonlyArray<{ readonly type: string; readonly id: string; readonly label: string; readonly position: readonly [number, number]; readonly unitType?: string; readonly template?: string; readonly loads?: Record<string, number> }>
+  const items = thingsMade(definition)
   const created = definition.timeline.cues.flatMap(cue => cue.actions.flatMap(action =>
     action.type === 'invoke_capability' && (action.capabilityId === ids.taskCreate || action.capabilityId === ids.unitCreate)
       ? [{ atS: cue.at.seconds, capabilityId: action.capabilityId, input: action.input as { readonly template?: string; readonly type?: string; readonly at: { readonly coordinates: readonly [number, number] }; readonly loads?: Record<string, number> } }]
@@ -221,7 +214,7 @@ for (const demo of Object.values(demos)) {
         expect(Math.min(top - panelTopClearancePx, surface.height - panelBottomClearancePx - top)).toBeGreaterThanOrEqual(24)
       }
       const mobile = new Set(config.unitTypes.filter(type => hasCapability(type, 'mobility')).map(type => type.id))
-      const starts = [...items.filter(item => item.type === 'unit' && mobile.has(item.unitType!)).map(item => item.position), ...created.filter(entry => entry.capabilityId === ids.unitCreate).map(entry => entry.input.at.coordinates)]
+      const starts = [...items.filter(item => item.type === 'unit' && mobile.has(item.unitType)).map(item => item.position), ...created.filter(entry => entry.capabilityId === ids.unitCreate).map(entry => entry.input.at.coordinates)]
       const calls = [...items.filter(item => item.type === 'task').map(item => item.position), ...created.filter(entry => entry.capabilityId === ids.taskCreate).map(entry => entry.input.at.coordinates)]
       for (const call of calls) expect(Math.min(...starts.map(start => metresBetween(start, call)))).toBeLessThanOrEqual(3_000)
     })
@@ -231,9 +224,9 @@ for (const demo of Object.values(demos)) {
       // Open mode (plan C.5, decision 2): no role gate, so groups create no roles.
       expect([definition.roles ?? [], definition.rolePresets ?? []]).toEqual([[], []])
       // Every call needs a service, or holds load, or both: never a report, which only the Controller could close; and some unit serves each part.
-      const tasks = [...items.filter(item => item.type === 'task').map(item => ({ template: item.template!, loads: item.loads })), ...created.filter(entry => entry.capabilityId === ids.taskCreate).map(entry => ({ template: entry.input.template!, loads: entry.input.loads }))]
+      const tasks = [...items.flatMap(item => item.type === 'task' ? [{ template: item.template, loads: item.loads }] : []), ...created.filter(entry => entry.capabilityId === ids.taskCreate).map(entry => ({ template: entry.input.template!, loads: entry.input.loads }))]
       const typeOf = (id: string) => config.unitTypes.find(type => type.id === id)!
-      const units = [...items.filter(item => item.type === 'unit').map(item => typeOf(item.unitType!)), ...created.filter(entry => entry.capabilityId === ids.unitCreate).map(entry => typeOf(entry.input.type!))]
+      const units = [...items.flatMap(item => item.type === 'unit' ? [typeOf(item.unitType)] : []), ...created.filter(entry => entry.capabilityId === ids.unitCreate).map(entry => typeOf(entry.input.type!))]
       for (const task of tasks) {
         const template = config.taskTemplates.find(entry => entry.id === task.template)!
         const loads = Object.keys(task.loads ?? {}).filter(classId => (task.loads![classId] ?? 0) > 0)

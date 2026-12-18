@@ -31,7 +31,7 @@ import { createLocalWeatherPackRuntimeAdapter } from '../src/packs/weather/sim/a
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createRuntimeHub } from '../src/simulation/runtime-hub.ts'
 import { scenarios } from './fixtures/scenarios.ts'
-import { testScene } from './fixtures/scene.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
 
 const simulationRunId = 'run:halden-four-unit-integration' as SimulationRunId
 const packs = [processPlantPack, physicalLayoutPack, electricGridPack, weatherPack]
@@ -59,7 +59,7 @@ const connectScenario = (scenario: CompiledScenario) => {
 describe('electrical Pack connection', () => {
   test('Weather composes without modifying Plant/Grid definitions or their electrical connections', async () => {
     // The connection comparison intentionally removes Weather, all a scene says of it, and the tutorial that points at it.
-    const { arranged, told: { guide: _guide, records: { weather: _records, ...records } = {}, ...told } } = testScene('halden-normal-operation')
+    const { arranged, told: { guide: _guide, records: { weather: _records, ...records } = {}, ...told } } = builtinScene('halden-normal-operation')
     const standalone = await compile({
       arranged: { ...arranged, conditions: { date: arranged.conditions.date! }, parts: Object.fromEntries(Object.entries(arranged.parts).filter(([, thing]) => !thing.is.startsWith('weather-'))) },
       told: { ...told, records },
@@ -77,7 +77,7 @@ describe('electrical Pack connection', () => {
     } finally { await connection.close() }
   })
   test('rejects unresolved and multiply connected electrical ports at Scenario compilation', async () => {
-    const source = testScene('halden-normal-operation'), [[first, one], [, two]] = Object.entries(source.arranged.connections!) as [[string, Link], [string, Link]]
+    const source = builtinScene('halden-normal-operation'), [[first, one], [, two]] = Object.entries(source.arranged.connections!) as [[string, Link], [string, Link]]
     const joined = (connections: Readonly<Record<string, Link>>) => compile({ ...source, arranged: { ...source.arranged, connections: { ...source.arranged.connections, ...connections } } })
     // A port its thing does not have is a fault of the scene (packages/components, faults), refused before anything is
     // compiled and naming the ports the thing has.

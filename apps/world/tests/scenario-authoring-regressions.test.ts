@@ -10,7 +10,8 @@ import { compileScene } from '../src/core/scenes/compile.ts'
 import { isoTimestampSchema, type SimulationClockReader } from '../src/core/model/time.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { createTestPackRuntimeAdapters, createTestScenarioRuntimeResolver, testPacks, testScenarioAuthoring } from './helpers.ts'
-import { sceneOf, sourceOf, testScene } from './fixtures/scene.ts'
+import { builtinScene } from '../src/scenarios/definitions.ts'
+import { sceneOf, sceneWith, sourceOf } from './fixtures/scene.ts'
 import { fixtureDataOf, fixturePackId } from './fixtures/fixture-pack.ts'
 import { physicalLayoutDataSchema, canonicalPhysicalJson } from '../src/packs/physical-layout/model.ts'
 import { pwrShutdownCoolingCampusPhysicalDesignRef, pwrShutdownCoolingUnitPhysicalDesignRef } from '../src/packs/physical-layout/design.ts'
@@ -44,7 +45,7 @@ test('five runtime Packs share one paused startup clock and retain static layout
   }))
   const registry = createSimulationRunRegistry({ dataDir, workspaceId: newWorkspaceId(), ...testScenarioAuthoring(), runtimeAdapters: adapters, scenarioRuntimeResolver: createTestScenarioRuntimeResolver() })
   try {
-    const { arranged, told } = testScene('halden-normal-operation'), at = { lon: 11.48, lat: 59.08 }
+    const { arranged, told } = builtinScene('halden-normal-operation'), at = { lon: 11.48, lat: 59.08 }
     const source = sourceOf({ told, arranged: { ...arranged, id: 'all-packs-clock', parts: { ...arranged.parts,
       'unit:clock': { is: 'fixture-unit', label: 'Unit', at, set: unitSettings },
       'drone:clock': { is: 'test-drone', label: 'Drone', at, set: { modelId: 'native-survey-quad', altitudeM: 35, headingDeg: 0 } },
@@ -113,11 +114,12 @@ test('forward asset references are independent of item order', async () => {
     'unit:forward': { is: 'fixture-unit', label: 'Forward', set: { atObject: { to: 'site:later' }, ...unitSettings } },
     'site:later': { is: 'fixture-site', label: 'Later site', at: { lon: 11.4, lat: 59.1 } },
   }
-  const compiled = await compileScene(sceneOf({ id: 'authoring-test', parts }), testPacks, { routing: createDirectRoutingAdapter() })
+  const scene = sceneOf({ id: 'authoring-test', parts })
+  const compiled = await compileScene(scene, testPacks, { routing: createDirectRoutingAdapter() })
   const unit = compiled.initialObjects.find(object => object.id === 'unit:forward')!
   expect(unit.spatial.position?.point).toEqual(geoPointFromLonLat(11.4, 59.1))
   const { 'site:later': _later, ...withoutSite } = parts
-  await expect(compileScene(sceneOf({ id: 'authoring-test', parts: withoutSite }), testPacks, { routing: createDirectRoutingAdapter() })).rejects.toThrow('site:later')
+  await expect(compileScene(sceneWith(scene, { parts: withoutSite }), testPacks, { routing: createDirectRoutingAdapter() })).rejects.toThrow('site:later')
 })
 
 test('same-time cues follow authored order, modify task priority and do not replay after restore', async () => withRegistry(async registry => {

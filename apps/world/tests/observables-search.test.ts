@@ -10,12 +10,13 @@ import type { WorldPack } from '../src/core/packs/protocol.ts'
 import type { ObservationPort } from '../src/features/displays/observation/port.ts'
 import { createFixtureObject } from './fixtures/fixture-pack.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
-import { createRoleRunWorkspaces, openSceneWith, roleRunPacks } from './fixtures/role-runs.ts'
+import { createRoleRunWorkspaces, roleRunPacks } from './fixtures/role-runs.ts'
+import { sceneOf } from './fixtures/scene.ts'
 
 // world.simulation-run.observables.search (architecture A4, R23): every Pack's observables, elements and objects,
 // folded for æ, ø and å both ways, ranked exact → qualified → all words → some words, read as the caller.
 
-const scene = openSceneWith({ id: 'search-run', label: 'Search Run', parts: {
+const scene = sceneOf({ id: 'search-run', label: 'Search Run', parts: {
   'site:base': { is: 'fixture-site', label: 'Base', at: { lon: 10.7387, lat: 59.9365 } },
   'unit:kjolberg': { is: 'fixture-unit', label: 'Kjølberg', set: { atObject: { to: 'site:base' }, speedMps: 15 } },
   'unit:asgard': { is: 'fixture-unit', label: 'Åsgård', at: { lon: 10.7707, lat: 59.9146 }, set: { speedMps: 12 } },

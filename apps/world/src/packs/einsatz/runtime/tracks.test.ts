@@ -34,7 +34,7 @@ const scout = (id: string, side: string, position: readonly [number, number]): R
   ({ [id]: { is: keptName(scoutOf(side).typeId, scripted), label: id.toUpperCase(), at: { lon: position[0], lat: position[1] }, set: { side, group: { to: scoutOf(side).group } } } })
 
 /** halden-border's kinds, groups, roles and sides over these things, without its other things, its events or its guide. */
-const sceneWith = (things: Readonly<Record<string, Thing>>, kinds: Readonly<Record<string, Kept>> = {}): StoredScene => {
+const borderOver = (things: Readonly<Record<string, Thing>>, kinds: Readonly<Record<string, Kept>> = {}): StoredScene => {
   const { events: _events, ...arranged } = scripted.arranged
   const { guide: _guide, ...told } = scripted.told
   const groups = Object.fromEntries(Object.entries(arranged.parts).filter(([, thing]) => thing.is === 'group'))
@@ -74,7 +74,7 @@ const journalUpserts = (journal: ReadonlyArray<SimulationRunEvent>) =>
 describe('Einsatz track publication in a sided Run', () => {
   test('records only at transitions, sightings snapshot-only, a deletion for the observing side on drop, and only the source named, a side command among them', async () => {
     // Two scouts 500 m apart: each identifies the other, halted or not, and neither carries a weapon.
-    const run = await openRun({ scene: sceneWith({ ...scout('unit:b1', blue, origin), ...scout('unit:r1', red, kmEast(origin, 0.5)) }) })
+    const run = await openRun({ scene: borderOver({ ...scout('unit:b1', blue, origin), ...scout('unit:r1', red, kmEast(origin, 0.5)) }) })
     const emitted = emissionsOf(run)
     try {
       await runFor(run, 60_000)
@@ -117,7 +117,7 @@ describe('Einsatz track publication in a sided Run', () => {
   test('a command that brings the first sensor into the Run at a 2 s boundary commits the tracks it opens there, naming no command', async () => {
     // A test-only type that can be seen but sees nothing, so no engagement runs until a sensor arrives.
     const beacon = { is: 'dispatch-unit', label: 'Beacon', set: { icon: 'radio-tower', tags: [], public: false, 'mobility-mode': 'road', 'speed-factor': 1, 'mobilize-time': 30, 'signature-factor': 1, 'halted-factor': 0.5, 'conceal-after': 30, 'fired-factor': 2 } }
-    const run = await openRun({ scene: sceneWith({ 'unit:beacon': { is: 'beacon', label: 'BEACON', at: { lon: origin[0], lat: origin[1] }, set: { side: blue, group: { to: scoutOf(blue).group } } } }, { beacon }) })
+    const run = await openRun({ scene: borderOver({ 'unit:beacon': { is: 'beacon', label: 'BEACON', at: { lon: origin[0], lat: origin[1] }, set: { side: blue, group: { to: scoutOf(blue).group } } } }, { beacon }) })
     const emitted = emissionsOf(run)
     try {
       await runFor(run, 10_000)

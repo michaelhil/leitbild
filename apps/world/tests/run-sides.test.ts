@@ -31,7 +31,7 @@ import { compiledScenarioSideViewRules, executionStateSideViewRules, snapshotSid
 import { simulationRunStateSnapshotSchema } from '../src/core/simulation-runs/state-store.ts'
 import type { WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { fixturePack, fixtureRuntimeId } from './fixtures/fixture-pack.ts'
-import { refusalOf, sourceOf } from './fixtures/scene.ts'
+import { refusalOf, sceneWith, sourceOf } from './fixtures/scene.ts'
 import { createFixturePackRuntimeAdapter, fixtureCommandIds, fixtureQueryIds } from './fixtures/fixture-runtime.ts'
 import {
   compileWithRolePacks,
@@ -445,7 +445,7 @@ describe('the Host broker on a sided Run', () => {
       .definitions.find(definition => definition.ref.id === 'sided-run')!
     const read = await invoke<{ result: { source: { sides: unknown } } }>(workspaces, workspaceId, 'world.scenario.read', { actor: 'ai', definition: { id: 'sided-run', revisionId: prepared.currentRevisionId } })
     expect(read.body.result.source.sides).toEqual([...sides])
-    const made = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { source: { ...sided, id: 'own-sided-run', title: 'Sided Run, revised' } } })
+    const made = await invoke(workspaces, workspaceId, 'world.scenario.create', { actor: 'ai', input: { source: sourceOf(sceneWith(sidedRun, { id: 'own-sided-run', label: 'Sided Run, revised' })) } })
     expect(made.status).toBe(201)
     const { resources } = moduleResourceCollectionSchema.parse((await call(workspaces, `/internal/workspaces/${workspaceId}/resources`)).body)
     const summaryKeys = (id: SimulationRunId) => resources.find(resource => resource.ref.type === 'world.simulation-run' && String(resource.ref.id) === id)!.summary.map(item => item.key)
